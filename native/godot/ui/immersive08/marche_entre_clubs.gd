@@ -18,11 +18,15 @@ const Budget = preload("res://ui/transfer_budget.gd")
 const Staff = preload("res://ui/notation_staff.gd")
 const Tenue = preload("res://ui/tenue_club.gd")
 const Rapport = preload("res://ui/immersive08/rapport_recruteur.gd")
+const Salaire = preload("res://ui/salary_display.gd")
 
 const LARGEUR := 2248.0
 const LIGNE := 64.0
 const HAUT_LISTE := 256.0
 const PAR_LOT := 40
+## Vue du pré-contrat : haut de la vue dans la page (sous le retour) et hauteur minimale ; elle s'étire jusqu'au bas visible.
+const HAUT_VUE := 56.0
+const HAUTEUR_VUE := 1150.0
 const CRANS := [[1.0, "Demande"], [1.05, "+5 %"], [1.10, "+10 %"]]
 const AGES := [["tous", "Tous âges"], ["jeunes", "≤ 23"], ["coeur", "24-29"], ["anciens", "30 +"]]
 ## Colonnes [clé de tri, en-tête, x] (x dans la ligne, unités de la page 2248).
@@ -51,6 +55,10 @@ static func candidat(app: Control, id: String) -> Dictionary:
 		if p is Dictionary and str(p.get("id", "")) == id: return p
 	return {}
 
+## La page demandée est-elle la vue du pré-contrat d'un joueur (retour et en-tête différents de la liste) ?
+static func vue_ouverte(app: Control, courant: Dictionary) -> bool:
+	return candidat(app, str(courant.get("precontrat", ""))).get("preContract") is Dictionary
+
 static func construire(app: Control, cadre: Control, titre: Label, courant: Dictionary) -> void:
 	D.place(cadre, Rect2(0, 146, LARGEUR, 1000))
 	titre.text = "MARCHÉ ENTRE CLUBS"
@@ -62,16 +70,22 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		e.famille = "tous"; e.age = "tous"; e.fins = false; e.limite = PAR_LOT
 		courant.erase("club_id"); courant.erase("nom")
 		if int(e.club) >= 0: load("res://ui/immersive08/club_sheet_canvas.gd").request(app, int(e.club))
-	T.bandeau_budget(app, cadre, Rect2(24, 18, LARGEUR - 48, 62))
+	var fiche := vue_ouverte(app, courant)
+	if not fiche: T.bandeau_budget(app, cadre, Rect2(24, 18, LARGEUR - 48, 62))
 	var racine := Control.new()
 	racine.name = "InterclubMarket"
 	racine.mouse_filter = Control.MOUSE_FILTER_PASS
 	cadre.add_child(racine)
 	D.place(racine, Rect2(0, 0, LARGEUR, 1000))
-	# Vue du pré-contrat : posée sur la page courante (`precontrat` = id du joueur) ; revenir au Recrutement la referme.
-	var pre := candidat(app, str(courant.get("precontrat", "")))
-	if not pre.is_empty() and pre.get("preContract") is Dictionary:
-		_vue_precontrat(app, racine, pre)
+	# Vue du pré-contrat : posée sur la page courante (`precontrat` = id du joueur), plein cadre sans le titre de la liste ;
+	# « ← Marché entre clubs » (ou Échap) la referme.
+	if fiche:
+		titre.visible = false
+		D.place(cadre, Rect2(0, HAUT_VUE, LARGEUR, HAUTEUR_VUE))
+		cadre.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		cadre.clip_contents = false
+		D.place(racine, Rect2(0, 0, LARGEUR, HAUTEUR_VUE))
+		_vue_precontrat(app, racine, candidat(app, str(courant.precontrat)))
 		return
 	courant.erase("precontrat")
 	_filtres(app, racine)
@@ -431,32 +445,115 @@ static func prime(pre: Dictionary, salaire: int) -> int:
 static func proposer(app: Control, p: Dictionary, salaire: int, annees: int) -> bool:
 	return T.envoyer(app, "precontract_offer", {"playerId": str(p.id), "sellerId": int(float(str(p.clubId))), "salary": salaire, "years": annees, "confirmed": true})
 
-## Fiche cible (choix B de l'audit du 07/12/2026) : un écran par joueur, jamais vide. Bandeau aux couleurs du club vendeur
-## (portrait, écusson, nom cliquable, poste, âge, lettres du staff, chiffres exacts), frise « Calendrier des mutations »
-## (aujourd'hui, ouverture, fin de contrat, arrivée, lues dans le devis du moteur), puis l'état : signé (arrivée et termes),
-## fermé (compte à rebours ou raison du jeu) ou ouvert (durée et crans : un clic envoie). À droite : nos joueurs au poste
-## (lettres) et les actions réelles (offre de transfert, dossier, club). Rien d'inventé : alerte, suivi, fourchettes,
-## intérêt, rôle souhaité et concurrence n'existent pas dans le jeu et ne sont pas montrés.
+## Fiche cible (choix B de l'audit du 07/12/2026) : un écran par joueur, qui remplit la hauteur. Bandeau aux couleurs du
+## club vendeur (portrait, écusson, nom cliquable, poste, âge, lettres du staff, chiffres exacts), carte « Calendrier des
+## mutations » (compte à rebours, budget, frise lue dans le devis du moteur), crans de salaire quand la fenêtre est ouverte,
+## rangée d'informations réelles (nos joueurs au poste, derniers matchs, transfert immédiat, termes signés) et les actions
+## réelles en grands boutons. Rien d'inventé : alerte, suivi, comparaison, fourchettes, intérêt, rôle souhaité et
+## concurrence n'existent pas pour un joueur d'un autre club et ne sont pas montrés.
 static func _vue_precontrat(app: Control, racine: Control, p: Dictionary) -> void:
-	var e := etat(app)
 	var pre: Dictionary = p.preContract
-	var id := str(p.get("id", ""))
-	var signe: Variant = pre.get("signed")
-	var est_signe := signe is Dictionary or str(p.get("reason", "")).begins_with("Pré-contrat signé")
+	var est_signe := _est_signe(p)
 	var ouvert := not est_signe and bool(pre.get("available", false))
-	racine.set_meta("page", {"vue": "precontrat", "player_id": id, "signe": est_signe, "etat": "signe" if est_signe else "ouvert" if ouvert else "ferme"})
-	Kit.lien(racine, Rect2(24, 100, 0, 36), "← Joueurs", func():
-		ouvrir_precontrat(app, "")
-		app._render(false), "PreContractRetour", 20)
-	_cible_heros(app, racine, Rect2(24, 146, LARGEUR - 48, 290), p, pre, est_signe, ouvert)
-	_frise_mutations(app, racine, Rect2(24, 450, LARGEUR - 48, 250), pre, est_signe, ouvert)
-	var droite := 780.0
-	var bas := Rect2(24, 714, LARGEUR - 48, 282)
-	_cible_actions(app, racine, Rect2(bas.end.x - droite, bas.position.y, droite, bas.size.y), p, est_signe, ouvert)
-	var gauche := Rect2(bas.position, Vector2(bas.size.x - droite - 20, bas.size.y))
-	if est_signe: _etat_signe(app, racine, gauche, signe if signe is Dictionary else {}, p)
-	elif not ouvert: _etat_ferme(app, racine, gauche, pre)
-	else: _etat_ouvert(app, racine, gauche, p, pre, e)
+	racine.set_meta("page", {"vue": "precontrat", "player_id": str(p.get("id", "")), "signe": est_signe, "etat": "signe" if est_signe else "ouvert" if ouvert else "ferme"})
+	var vue := Control.new()
+	vue.name = "PreContractVue"
+	vue.mouse_filter = Control.MOUSE_FILTER_PASS
+	racine.add_child(vue)
+	D.place(vue, Rect2(0, 0, LARGEUR, HAUTEUR_VUE))
+	_dessiner_vue(app, vue, p, HAUTEUR_VUE)
+	_remplir.call_deferred(app, vue.get_instance_id(), p)
+
+static func _est_signe(p: Dictionary) -> bool:
+	return p.preContract.get("signed") is Dictionary or str(p.get("reason", "")).begins_with("Pré-contrat signé")
+
+## La vue descend jusqu'au bas visible de l'espace de travail (connu une image après la pose) : redessinée une seule fois.
+static func _remplir(app: Control, vue_id: int, p: Dictionary) -> void:
+	var vue := instance_from_id(vue_id) as Control
+	if vue == null or not vue.is_inside_tree(): return
+	await vue.get_tree().process_frame
+	vue = instance_from_id(vue_id) as Control
+	if vue == null or not vue.is_inside_tree() or not is_instance_valid(app.body_scroll): return
+	var echelle := vue.get_global_transform().get_scale().y * C.density
+	if echelle <= 0.0: return
+	var bas: float = (app.body_scroll as Control).get_global_rect().end.y
+	var hauteur := floorf((bas - vue.get_global_rect().position.y) / echelle) - 4.0
+	if hauteur <= HAUTEUR_VUE + 4.0: return
+	for enfant in vue.get_children():
+		vue.remove_child(enfant)
+		enfant.queue_free()
+	var racine := vue.get_parent() as Control
+	D.place(vue, Rect2(0, 0, LARGEUR, hauteur))
+	D.place(racine, Rect2(0, 0, LARGEUR, hauteur))
+	D.place(racine.get_parent() as Control, Rect2(0, HAUT_VUE, LARGEUR, hauteur))
+	_dessiner_vue(app, vue, p, hauteur)
+
+static func _dessiner_vue(app: Control, vue: Control, p: Dictionary, hauteur: float) -> void:
+	var pre: Dictionary = p.preContract
+	var est_signe := _est_signe(p)
+	var ouvert := not est_signe and bool(pre.get("available", false))
+	var haut := roundf(clampf(hauteur * .30, 330.0, 400.0) if ouvert else clampf(hauteur * .34, 350.0, 440.0))
+	_cible_heros(app, vue, Rect2(24, 0, LARGEUR - 48, haut), p, pre, est_signe, ouvert)
+	var zone := Rect2(24, haut + 18, LARGEUR - 48, hauteur - haut - 18)
+	var carte := D.rect(vue, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	carte.name = "PreContractCalendrier"
+	# De bas en haut : actions, informations, crans (fenêtre ouverte) ; la frise prend tout le reste.
+	var h_actions := 84.0 if ouvert else 96.0
+	var h_infos := 108.0 if ouvert else 128.0
+	var y_actions := zone.size.y - 24 - h_actions
+	var y_infos := y_actions - 16 - h_infos
+	var bas_frise := y_infos - 8
+	if ouvert:
+		var h_crans := 250.0
+		bas_frise = y_infos - 16 - h_crans
+		_etat_ouvert(app, vue, Rect2(zone.position.x + 28, zone.position.y + y_infos - 16 - h_crans, zone.size.x - 56, h_crans), p, pre, etat(app))
+	_entete_calendrier(app, carte, zone.size.x, pre, est_signe, ouvert)
+	_frise_mutations(app, carte, Rect2(0, 68, zone.size.x, bas_frise - 68), pre)
+	_infos(app, carte, Rect2(28, y_infos, zone.size.x - 56, h_infos), p, pre, est_signe)
+	_cible_actions(app, carte, Rect2(28, y_actions, zone.size.x - 56, h_actions), p, est_signe, ouvert)
+
+## Couleur de fond du bandeau : celle du club vendeur, ramenée à une clarté où le texte ivoire reste lisible (un maillot
+## blanc ou gris cède la place à la seconde couleur ; un maillot très sombre est un peu éclairci).
+static func teinte_bandeau(teinte: Color, seconde: Color) -> Color:
+	var base := seconde if teinte.s < .2 and seconde.s >= .2 else teinte
+	var clarte := base.get_luminance()
+	if clarte > .24: return base.darkened(1.0 - .24 / clarte)
+	if clarte < .08: return base.lerp(Color(.36, .42, .48), .3)
+	return base
+
+## Fond du bandeau : un seul dégradé continu (couleur du club puis nuit) et des rayures diagonales, coins arrondis.
+static func _fond_bandeau(parent: Control, taille: Vector2, couleur: Color) -> void:
+	var fond := ColorRect.new()
+	fond.name = "PreContractFond"
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shader := Shader.new()
+	shader.code = """shader_type canvas_item;
+uniform vec4 bord : source_color;
+uniform vec4 club : source_color;
+uniform vec4 nuit : source_color;
+uniform vec2 taille;
+uniform float rayon;
+uniform float pas;
+void fragment() {
+	vec2 p = UV * taille;
+	vec3 c = UV.x < 0.3 ? mix(bord.rgb, club.rgb, smoothstep(0.0, 0.3, UV.x)) : mix(club.rgb, nuit.rgb, smoothstep(0.3, 1.0, UV.x));
+	float bande = abs(fract((p.x + p.y) / pas) - 0.5) * 2.0;
+	c = mix(c, vec3(1.0), smoothstep(0.46, 0.54, bande) * 0.055);
+	vec2 q = abs(p - taille * 0.5) - (taille * 0.5 - vec2(rayon));
+	float d = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - rayon;
+	COLOR = vec4(c, 1.0 - smoothstep(-0.8, 0.8, d));
+}"""
+	var matiere := ShaderMaterial.new()
+	matiere.shader = shader
+	matiere.set_shader_parameter("bord", couleur.darkened(.4))
+	matiere.set_shader_parameter("club", couleur)
+	matiere.set_shader_parameter("nuit", Charte.PANNEAU.lerp(couleur, .14))
+	matiere.set_shader_parameter("taille", taille * C.density)
+	matiere.set_shader_parameter("rayon", float(C.px(Charte.RAYON_PANNEAU)))
+	matiere.set_shader_parameter("pas", 76.0 * C.density)
+	fond.material = matiere
+	parent.add_child(fond)
+	D.place(fond, Rect2(Vector2.ZERO, taille))
 
 ## Bandeau aux couleurs du club vendeur : portrait, écusson (clic = fiche du club), club, état du pré-contrat, nom (clic =
 ## fiche complète, (i) = mini-fiche), poste, âge, lettres du staff, puis les chiffres exacts déjà connus du jeu.
@@ -467,85 +564,104 @@ static func _cible_heros(app: Control, racine: Control, zone: Rect2, p: Dictiona
 	var teintes: Array[Color] = Tenue.couleurs(T.club_vue(app, club_id, club_nom))
 	var teinte: Color = teintes[0] if not teintes.is_empty() else Charte.BANDEAU_ENTETE
 	var claire: Color = teintes[1] if teintes.size() > 1 else teinte
-	# Couleur du club assombrie : le texte ivoire reste lisible quelle que soit la couleur du maillot.
-	var fond_couleur := teinte.lerp(Charte.BANDEAU_ENTETE, .5)
-	if fond_couleur.get_luminance() > .26: fond_couleur = fond_couleur.darkened(.5)
-	var fond := D.rect(racine, zone, fond_couleur, Charte.RAYON_CARTE)
+	var couleur := teinte_bandeau(teinte, claire)
+	var fond := D.rect(racine, zone, Color.TRANSPARENT)
 	fond.name = "PreContractCible"
-	fond.clip_contents = true
-	D.rect(fond, Rect2(zone.size.x * .55, 0, zone.size.x * .45, zone.size.y), Color(0, 0, 0, .16))
-	var cadre := D.rect(fond, Rect2(40, 24, 242, 242), claire.lerp(fond_couleur, .45), Charte.RAYON_CARTE)
+	fond.set_meta("teinte", couleur)
+	_fond_bandeau(fond, zone.size, couleur)
+	var cote := zone.size.y - 72.0
+	var cadre := D.rect(fond, Rect2(40, 36, cote, cote), claire.lerp(couleur, .55), Charte.RAYON_PANNEAU)
 	cadre.name = "PreContractPortraitCadre"
 	cadre.clip_contents = true
-	T.visage(app, cadre, Rect2(8, 8, 226, 226), id, {"nom": p.get("name", "")})
-	T.ecusson_lien(app, fond, Rect2(226, 160, 112, 112), club_id, club_nom, "PreContractEcusson")
-	var x0 := 372.0
+	T.visage(app, cadre, Rect2(8, 8, cote - 16, cote - 16), id, {"nom": p.get("name", "")})
+	T.ecusson_lien(app, fond, Rect2(40 + cote - 76, 36 + cote - 112, 124, 124), club_id, club_nom, "PreContractEcusson")
+	var x0 := 40.0 + cote + 84.0
+	var haut := (zone.size.y - 310.0) / 2.0
 	var x := x0
 	if club_id != null and not club_nom.is_empty():
-		x += T.pastille(fond, x, 24, club_nom, Charte.IVOIRE, "shield", "PreContractClub", func(): T.ouvrir_club(app, club_id)) + 12
+		x += T.pastille(fond, x, haut, club_nom, Charte.IVOIRE, "shield", "PreContractClub", func(): T.ouvrir_club(app, club_id)) + 12
 	if est_signe:
 		var detail: Dictionary = pre.get("signed") if pre.get("signed") is Dictionary else {}
-		T.pastille(fond, x, 24, "Pré-contrat signé", Pieces.VERT, "check", "PreContractStatus", Callable(), str(detail.get("label", p.get("reason", ""))))
+		T.pastille(fond, x, haut, "Pré-contrat signé", Pieces.VERT, "check", "PreContractStatus", Callable(), str(detail.get("label", p.get("reason", ""))))
 	elif ouvert:
-		T.pastille(fond, x, 24, "Pré-contrat ouvert", Charte.CONFIANCE, "calendar", "PreContractOuvert")
+		T.pastille(fond, x, haut, "Pré-contrat ouvert", Charte.CONFIANCE, "calendar", "PreContractOuvert")
 	else:
-		T.pastille(fond, x, 24, "Pré-contrat fermé", Pieces.ORANGE, "lock", "PreContractFerme", Callable(), str(pre.get("reason", "")))
+		T.pastille(fond, x, haut, "Pré-contrat fermé", Pieces.ORANGE, "lock", "PreContractFerme", Callable(), str(pre.get("reason", "")))
 	var nom_joueur := str(p.get("name", "—"))
-	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(64))).x / C.density + 16.0, zone.size.x - x0 - 24)
-	T.nom(app, fond, Rect2(x0, 64, largeur_nom, 80), nom_joueur, id, "PreContractNom", 64, Charte.IVOIRE, Charte.TITRE_FICHE)
+	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(78))).x / C.density + 16.0, zone.size.x - x0 - 80)
+	T.nom(app, fond, Rect2(x0, haut + 44, largeur_nom, 96), nom_joueur, id, "PreContractNom", 78, Charte.IVOIRE, Charte.TITRE_FICHE)
 	# Poste, âge, Niveau et Potentiel (lettres du staff, jamais un chiffre du moteur).
+	var ligne := haut + 182.0
 	x = x0
 	var poste := str(p.get("pos", "—"))
-	T.texte(fond, x, 186, poste, Charte.IVOIRE, 26, 0, HORIZONTAL_ALIGNMENT_LEFT, 700).name = "PreContractPoste"
-	x += Kit.largeur(poste, 26) + 34
+	T.texte(fond, x, ligne, poste, Charte.IVOIRE, 30, 0, HORIZONTAL_ALIGNMENT_LEFT, 700).name = "PreContractPoste"
+	x += Kit.largeur(poste, 30) + 40
 	var age := "%s ans" % G.n(p.get("age", "—"))
-	T.texte(fond, x, 186, age, Charte.IVOIRE, 26, 0, HORIZONTAL_ALIGNMENT_LEFT, 700).name = "PreContractAge"
-	x += Kit.largeur(age, 26) + 40
+	T.texte(fond, x, ligne, age, Charte.IVOIRE, 30, 0, HORIZONTAL_ALIGNMENT_LEFT, 700).name = "PreContractAge"
+	x += Kit.largeur(age, 30) + 48
 	var q := T.personne(app, id)
 	if not q.is_empty() and q.get("clubId") != null: load("res://ui/prospect_profile.gd").demander_qualites(app, q)
 	var lu := q if not q.is_empty() else _personne_niveau(app, p)
 	if _connu(lu) or not q.is_empty():
-		T.legende(fond, x, 186, "Niv.")
-		Staff.pastille_note(fond, x + 56, 178, Staff.lettre_niveau(app.model, lu, false), 40, "PreContractNiveau")
-		x += 140
+		T.legende(fond, x, ligne, "Niv.")
+		Staff.pastille_note(fond, x + 58, ligne - 9, Staff.lettre_niveau(app.model, lu, false), 44, "PreContractNiveau")
+		x += 146
 		if not q.is_empty():
-			T.legende(fond, x, 186, "Pot.")
-			Staff.pastille(fond, x + 60, 178, int(Staff.resume(app.model, q, false).potentiel), 40, "PreContractPotentiel")
+			T.legende(fond, x, ligne, "Pot.")
+			Staff.pastille(fond, x + 62, ligne - 9, int(Staff.resume(app.model, q, false).potentiel), 44, "PreContractPotentiel")
 	# Chiffres exacts du jeu : fin de contrat, salaire, indemnité (ou clause), demande du pré-contrat s'il est ouvert.
 	var cases: Array = [["Fin de contrat", str(pre.get("endsLabel", G.contract_year(p.get("contractEnd", 0)))), Pieces.ORANGE, "PreContractFin"],
 		["Salaire", G.salary(p.get("salary", 0)), Pieces.BLEU, "PreContractSalaireActuel"],
 		["Clause" if p.get("clauseRequise", false) else "Indemnité", G.euros(int(_valeur_tri(p, "fee"))), Pieces.TURQUOISE, "PreContractIndemnite"]]
-	if ouvert: cases.append(["Demande", G.salary(pre.get("salary", 0)), Charte.CONFIANCE, "PreContractDemande"])
-	var bande := D.rect(fond, Rect2(x0, 206, zone.size.x - x0 - 24, 72), Color(0, 0, 0, .30), Charte.RAYON_CARTE)
+	if ouvert: cases.append(["Demande", Salaire.exact(pre.get("salary", 0)), Charte.CONFIANCE, "PreContractDemande"])
+	var largeur := minf(zone.size.x - x0 - 40, 1500.0)
+	var bande := D.rect(fond, Rect2(x0, haut + 214, largeur, 96), Color(0, 0, 0, .34), Charte.RAYON_CARTE)
 	bande.name = "PreContractChiffres"
-	var lc := (zone.size.x - x0 - 24) / cases.size()
+	var lc := largeur / cases.size()
 	for i in cases.size():
 		var c: Array = cases[i]
-		if i > 0: D.rect(bande, Rect2(i * lc, 12, 1, 48), Color(Charte.IVOIRE, .10))
-		T.legende(bande, i * lc + 22, 26, str(c[0]), lc - 30)
-		T.chiffre(bande, i * lc + 22, 62, str(c[1]), c[2], 30, lc - 30).name = str(c[3])
+		if i > 0: D.rect(bande, Rect2(i * lc, 16, 1, 64), Color(Charte.IVOIRE, .12))
+		T.legende(bande, i * lc + 28, 34, str(c[0]), lc - 40)
+		T.chiffre(bande, i * lc + 28, 76, str(c[1]), c[2], 38, lc - 40).name = str(c[3])
 
-## Frise des mutations (lecture seule du devis : opens, ends, arrival ; aujourd'hui = date du calendrier de la carrière).
-static func _frise_mutations(app: Control, racine: Control, zone: Rect2, pre: Dictionary, est_signe: bool, ouvert: bool) -> void:
-	var carte := D.rect(racine, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	carte.name = "PreContractCalendrier"
-	var icone := C.icon("calendar", 26, Charte.IVOIRE_2)
+## En-tête de la carte : titre, ce que vaut l'accord, puis à droite le compte à rebours (une seule fois) et le budget.
+static func _entete_calendrier(app: Control, carte: Control, largeur: float, pre: Dictionary, est_signe: bool, ouvert: bool) -> void:
+	var icone := C.icon("calendar", 28, Charte.DORE)
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carte.add_child(icone)
-	D.place(icone, Rect2(24, 22, 26, 26))
-	var titre := T.chiffre(carte, 62, 46, "CALENDRIER DES MUTATIONS", Charte.IVOIRE, 26, 0)
+	D.place(icone, Rect2(28, 24, 28, 28))
+	var titre := T.chiffre(carte, 68, 49, "CALENDRIER DES MUTATIONS", Charte.IVOIRE, 30, 0)
 	titre.name = "PreContractCalendrierTitre"
-	var x := 62.0 + Charte.TITRE_EXTRA_ITALIQUE.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(26))).x / C.density + 30.0
-	# Compte à rebours : ouverture (fermé), clôture (ouvert) ou arrivée (signé).
-	var visee: Variant = pre.get("arrival") if est_signe else pre.get("ends") if ouvert else pre.get("opens")
-	var reste := T.jours_avant(app, visee)
-	if reste > 0:
-		var mot := ("" if est_signe else "Clôture · " if ouvert else "Ouverture · ") + "J-%d" % reste
-		x += T.pastille(carte, x, 18, mot, Pieces.VERT if est_signe else Charte.CONFIANCE if ouvert else Charte.DORE, "calendar", "PreContractCompte") + 10
+	var x := 68.0 + Charte.TITRE_EXTRA_ITALIQUE.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(30))).x / C.density + 36.0
 	if ouvert or pre.has("arrivalLabel"):
-		x += T.pastille(carte, x, 18, "Arrivée · " + str(pre.get("arrivalLabel", "—")), Pieces.BLEU, "calendar", "PreContractArrivee") + 10
-		x += T.pastille(carte, x, 18, "Sans indemnité", Pieces.VERT, "shield", "PreContractSansIndemnite") + 10
-		if not est_signe: T.pastille(carte, x, 18, "Prime à la signature", Pieces.ORANGE, "money", "PreContractPrimeMot")
+		x += T.pastille(carte, x, 22, "Sans indemnité", Pieces.VERT, "shield", "PreContractSansIndemnite") + 10
+		if not est_signe: x += T.pastille(carte, x, 22, "Prime à la signature", Pieces.ORANGE, "money", "PreContractPrimeMot") + 10
+		# Sans frise (dates absentes), l'arrivée reste écrite ici.
+		if _unix(pre.get("arrival")) < 0 or _unix(app.model.get("meta", {}).get("calendarToday", "")) < 0:
+			T.pastille(carte, x, 22, "Arrivée · " + str(pre.get("arrivalLabel", "—")), Pieces.BLEU, "calendar", "PreContractArrivee")
+	var droite: Array = []
+	# Compte à rebours : ouverture (fermé), clôture (ouvert) ou arrivée (signé).
+	var reste := T.jours_avant(app, pre.get("arrival") if est_signe else pre.get("ends") if ouvert else pre.get("opens"))
+	if reste > 0: droite.append([("Arrivée · " if est_signe else "Clôture · " if ouvert else "") + "J-%d" % reste, Pieces.VERT if est_signe else Charte.CONFIANCE if ouvert else Charte.DORE, "calendar", "PreContractCompte"])
+	var budget := Budget.data(app.model)
+	if budget.is_empty():
+		var caisse: Variant = app.model.get("finance", {}).get("cash")
+		if caisse is int or caisse is float: droite.append(["Trésorerie " + G.euros(caisse), Pieces.TURQUOISE, "money", "PreContractBudget"])
+	else:
+		droite.append(["Budget %s / %s" % [G.euros(int(budget.get("disponible", 0))), G.euros(Budget.season_total(budget))], Pieces.TURQUOISE, "money", "PreContractBudget"])
+		var ferme := Budget.extension_closed(budget)
+		var epuisee := int(budget.get("demandes", 0)) >= int(budget.get("rallongeMax", 2)) and int(budget.get("rallongeMax", 2)) > 0
+		var mot := "Rallonge fermée · " + ferme if not ferme.is_empty() else "Rallonge épuisée" if epuisee else "Rallonge possible"
+		droite.append([mot, Pieces.ORANGE if not ferme.is_empty() else Charte.IVOIRE_3 if epuisee else Charte.CONFIANCE, "renew" if ferme.is_empty() and not epuisee else "lock", "PreContractRallonge"])
+	var fin := largeur - 24.0
+	for i in range(droite.size() - 1, -1, -1):
+		var d: Array = droite[i]
+		fin -= Pieces.largeur_pastille(str(d[0]), str(d[2]))
+		T.pastille(carte, fin, 22, str(d[0]), d[1], str(d[2]), str(d[3]))
+		fin -= 12
+
+## Frise des mutations (lecture seule du devis : opens, ends, arrival ; aujourd'hui = date du calendrier de la carrière).
+static func _frise_mutations(app: Control, carte: Control, zone: Rect2, pre: Dictionary) -> void:
 	var t0 := _unix(app.model.get("meta", {}).get("calendarToday", ""))
 	var t_ouv := _unix(pre.get("opens"))
 	var t_fin := _unix(pre.get("ends"))
@@ -555,39 +671,71 @@ static func _frise_mutations(app: Control, racine: Control, zone: Rect2, pre: Di
 	var fin := _mois_suivant(t_arr)
 	var ax := 50.0
 	var aw := zone.size.x - 100.0
-	var y := 132.0
+	# La frise grandit avec la place : fenêtre plus haute et repères plus écartés.
+	var g := clampf((zone.size.y - 180.0) / 150.0, 0.0, 1.0)
+	var demi := lerpf(28.0, 58.0, g)
+	var dessus := demi + lerpf(38.0, 58.0, g)
+	var mois_y := demi + lerpf(28.0, 38.0, g)
+	var date_y := mois_y + lerpf(34.0, 44.0, g)
+	var y := roundf(zone.position.y + dessus + maxf(0.0, zone.size.y - dessus - date_y - 8.0) / 2.0)
 	var px := func(t: int) -> float: return ax + aw * clampf(float(t - debut) / float(maxi(1, fin - debut)), 0.0, 1.0)
-	D.rect(carte, Rect2(ax, y - 4, aw, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE).name = "PreContractAxe"
+	D.rect(carte, Rect2(ax, y - 5, aw, 10), Charte.PANNEAU_3, Charte.RAYON_PILULE).name = "PreContractAxe"
 	# Mois : trait de début et nom au milieu du mois.
 	var m := debut
 	while m < fin:
 		var suivant := _mois_suivant(m)
 		var xm: float = px.call(m)
-		D.rect(carte, Rect2(xm, y - 10, 1, 20), Color(Charte.IVOIRE, .18))
+		D.rect(carte, Rect2(xm, y - 14, 1, 28), Color(Charte.IVOIRE, .18))
 		var mois := int(Time.get_datetime_dict_from_unix_time(m).month)
 		var l := (float(px.call(suivant)) - xm)
-		T.texte(carte, xm, 186, str(T.MOIS[mois - 1]).to_upper(), Charte.IVOIRE_2 if m >= _debut_mois(t0) else Charte.IVOIRE_3, 18, l, HORIZONTAL_ALIGNMENT_CENTER, 700)
+		D.text(carte, xm + l / 2.0, y + mois_y, str(T.MOIS[mois - 1]).to_upper(), 22, Charte.IVOIRE_2 if m >= _debut_mois(t0) else Charte.IVOIRE_3, 700, l, HORIZONTAL_ALIGNMENT_CENTER)
 		m = suivant
 	# Fenêtre du pré-contrat (ouverture → fin de contrat), hachurée en doré.
 	if t_ouv >= 0 and t_fin > t_ouv:
 		var x1: float = px.call(t_ouv)
 		var x2: float = px.call(t_fin)
-		var fenetre := D.rect(carte, Rect2(x1, y - 30, maxf(8.0, x2 - x1), 60), Color(Charte.DORE, .13), 12, Charte.DORE)
+		var fenetre := D.rect(carte, Rect2(x1, y - demi, maxf(8.0, x2 - x1), demi * 2.0), Color(Charte.DORE, .10), 14, Charte.DORE)
 		fenetre.name = "PreContractFenetre"
-		if x2 - x1 > 260: T.texte(fenetre, 16, 24, "FENÊTRE DE PRÉ-CONTRAT", Charte.DORE, 16, x2 - x1 - 24, HORIZONTAL_ALIGNMENT_LEFT, 800)
+		_hachures(fenetre, Color(Charte.DORE, .11))
+		if x2 - x1 > 300: D.text(fenetre, 20, 28, "FENÊTRE DE PRÉ-CONTRAT", 22, Charte.DORE, 800, x2 - x1 - 28)
 		# Ouverture déjà passée : la date reste écrite sous le début de la fenêtre, sans sortir de la carte.
-		var xo := clampf(x1 - 200, 12, zone.size.x - 412)
-		T.texte(carte, xo, 230, "Ouverture " + str(pre.get("opensLabel", "")), Charte.DORE, 19, 400, HORIZONTAL_ALIGNMENT_LEFT if xo == 12.0 else HORIZONTAL_ALIGNMENT_CENTER, 700).name = "PreContractOuverture"
+		_date_frise(carte, x1, y + date_y, zone.size.x, "Ouverture " + str(pre.get("opensLabel", "")), Charte.DORE, "PreContractOuverture")
 	# Écoulé : d'aujourd'hui au début de la frise, en turquoise ; repère « Aujourd'hui ».
 	var xt: float = px.call(t0)
-	D.rect(carte, Rect2(ax, y - 4, maxf(0.0, xt - ax), 8), Pieces.TURQUOISE, Charte.RAYON_PILULE)
-	D.rect(carte, Rect2(xt - 1.5, y - 46, 3, 76), Charte.IVOIRE).name = "PreContractAujourdhui"
-	var xj := clampf(xt - 130, 12, zone.size.x - 272)
-	T.texte(carte, xj, y - 52, "Aujourd’hui", Charte.IVOIRE, 17, 260, HORIZONTAL_ALIGNMENT_LEFT if xj == 12.0 else HORIZONTAL_ALIGNMENT_CENTER, 700).name = "PreContractAujourdhuiMot"
-	# Arrivée au club : point vert et date.
+	D.rect(carte, Rect2(ax, y - 5, maxf(0.0, xt - ax), 10), Pieces.TURQUOISE, Charte.RAYON_PILULE)
+	D.rect(carte, Rect2(xt - 1.5, y - dessus + 26, 3, dessus - 26 + demi * .8), Charte.IVOIRE).name = "PreContractAujourdhui"
+	var lj := Kit.largeur("AUJOURD’HUI", 19) + 36.0
+	var pilule := D.rect(carte, Rect2(clampf(xt - lj / 2.0, 16, zone.size.x - lj - 16), y - dessus - 8, lj, 34), Charte.IVOIRE, Charte.RAYON_PILULE)
+	D.text(pilule, lj / 2.0, 24, "AUJOURD’HUI", 19, Charte.PANNEAU, 800, lj, HORIZONTAL_ALIGNMENT_CENTER).name = "PreContractAujourdhuiMot"
+	# Arrivée au club : fin de contrat, point vert et date.
 	var xa: float = px.call(t_arr)
-	D.rect(carte, Rect2(xa - 14, y - 14, 28, 28), Pieces.VERT, 14).name = "PreContractPointArrivee"
-	T.texte(carte, minf(xa - 200, zone.size.x - 420), 230, "Arrivée " + str(pre.get("arrivalLabel", "")), Pieces.VERT, 19, 400, HORIZONTAL_ALIGNMENT_CENTER if xa - 200 <= zone.size.x - 420 else HORIZONTAL_ALIGNMENT_RIGHT, 700).name = "PreContractArriveeFrise"
+	D.rect(carte, Rect2(xa - 18, y - 18, 36, 36), Pieces.VERT, 18).name = "PreContractPointArrivee"
+	var lf := Pieces.largeur_pastille("Fin de contrat", "hourglass")
+	T.pastille(carte, minf(xa - lf / 2.0, zone.size.x - lf - 24), y - dessus - 8, "Fin de contrat", Pieces.ORANGE, "hourglass", "PreContractFinFrise")
+	_date_frise(carte, xa, y + date_y, zone.size.x, "Arrivée " + str(pre.get("arrivalLabel", "")), Pieces.VERT, "PreContractArriveeTexte")
+
+## Date sous la frise, centrée sur son repère sans sortir de la carte (capitales à l'affichage seulement).
+static func _date_frise(carte: Control, x: float, base: float, largeur: float, mot: String, couleur: Color, nom: String) -> void:
+	var etiquette := D.text(carte, clampf(x, 232, largeur - 232), base, mot, 26, couleur, 800, 440, HORIZONTAL_ALIGNMENT_CENTER)
+	etiquette.uppercase = true
+	etiquette.name = nom
+
+## Hachures diagonales d'une zone (rognées par elle).
+static func _hachures(parent: Control, couleur: Color) -> void:
+	var trame := Control.new()
+	trame.name = "PreContractHachures"
+	trame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	trame.clip_contents = true
+	parent.add_child(trame)
+	trame.position = Vector2.ONE * 3.0
+	trame.size = parent.size - Vector2.ONE * 6.0
+	trame.draw.connect(func():
+		var pas := maxf(10.0, 34.0 * C.density)
+		var x := -trame.size.y
+		while x < trame.size.x:
+			trame.draw_line(Vector2(x, trame.size.y), Vector2(x + trame.size.y, 0), couleur, pas * .42, true)
+			x += pas)
+	trame.queue_redraw()
 
 static func _unix(iso: Variant) -> int:
 	if iso == null or str(iso).length() < 10: return -1
@@ -603,73 +751,137 @@ static func _mois_suivant(t: int) -> int:
 	var annee := int(d.year) + (1 if mois > 12 else 0)
 	return int(Time.get_unix_time_from_datetime_string("%04d-%02d-01T00:00:00" % [annee, 1 if mois > 12 else mois]))
 
-## Nos joueurs au poste (lettres du staff, du meilleur au moins bon) et les actions réelles, deux par rangée.
-static func _cible_actions(app: Control, racine: Control, zone: Rect2, p: Dictionary, est_signe: bool, ouvert: bool) -> void:
+## Rangée d'informations réelles : termes signés, raison du jeu quand le pré-contrat est fermé hors attente de l'ouverture,
+## nos joueurs au poste (lettres du staff, du meilleur au moins bon), derniers matchs du joueur, transfert immédiat.
+static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre: Dictionary, est_signe: bool) -> void:
+	var rangee := D.rect(carte, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE, Color(Charte.IVOIRE, .10))
+	rangee.name = "PreContractSigne" if est_signe else "PreContractFermeCarte" if not bool(pre.get("available", false)) else "PreContractInfos"
+	var base := zone.size.y / 2.0 + 30.0
+	var haut := zone.size.y / 2.0 - 22.0
+	# [clé, largeur relative]
+	var cases: Array = []
+	var detail: Dictionary = pre.get("signed") if pre.get("signed") is Dictionary else {}
+	if est_signe:
+		cases.append(["arrivee", 1.3])
+		if detail.has("salary"): cases.append(["salaire", 1.0])
+		if detail.has("years") or detail.has("premium"): cases.append(["termes", 1.4])
+		if detail.is_empty(): cases.append(["raison", 1.6])
+	if not est_signe and not bool(pre.get("available", false)) and T.jours_avant(app, pre.get("opens")) <= 0: cases.append(["raison", 2.0])
+	cases.append(["poste", 1.9])
+	var forme: Dictionary = load("res://ui/interclub_market_view.gd").forme_recente(p, {})
+	if not est_signe and not forme.is_empty(): cases.append(["forme", 1.1])
+	if not est_signe: cases.append(["transfert", 1.0])
+	var total := 0.0
+	for c: Array in cases: total += float(c[1])
+	var x := 0.0
+	for i in cases.size():
+		var l := zone.size.x * float(cases[i][1]) / total
+		if i > 0: D.rect(rangee, Rect2(x, 1, 1, zone.size.y - 2), Color(Charte.IVOIRE, .10))
+		var xc := x + 28.0
+		var lc := l - 44.0
+		match str(cases[i][0]):
+			"arrivee":
+				T.legende(rangee, xc, haut, "Arrivée", lc)
+				T.chiffre(rangee, xc, base, str(detail.get("dateLabel", pre.get("arrivalLabel", "—"))), Pieces.VERT, 40, lc).name = "PreContractArriveeSignee"
+			"salaire":
+				T.legende(rangee, xc, haut, "Salaire", lc)
+				T.chiffre(rangee, xc, base, Salaire.exact(detail.salary), Charte.IVOIRE, 40, lc).name = "PreContractSalaireSigne"
+			"termes":
+				T.legende(rangee, xc, haut, "Contrat", lc)
+				var xt := xc
+				if detail.has("years"): xt += T.pastille(rangee, xt, base - 28, "%d saison%s" % [int(detail.years), "s" if int(detail.years) > 1 else ""], Charte.IVOIRE_2, "calendar", "PreContractAnneesSigne") + 10
+				if detail.has("premium"): T.pastille(rangee, xt, base - 28, "Prime ▼ " + G.euros(detail.premium), Pieces.ROUGE, "money", "PreContractPrimePayee")
+			"raison":
+				T.legende(rangee, xc, haut, "Pré-contrat", lc)
+				var raison := str(p.get("reason", "")) if est_signe else str(pre.get("reason", ""))
+				T.texte(rangee, xc, base - 6, raison, Charte.IVOIRE, 24, lc).name = "PreContractRaison"
+			"poste":
+				var cellule := D.rect(rangee, Rect2(x, 0, l, zone.size.y), Color.TRANSPARENT)
+				cellule.name = "PreContractAuPoste"
+				T.legende(cellule, 28, haut, str(p.get("pos", "Poste")) + " chez nous", lc)
+				var nos := _nos_au_poste(app, p)
+				if nos.is_empty(): T.pastille(cellule, 28, base - 28, "Aucun", Charte.IVOIRE_3, "people", "PreContractAuPosteVide")
+				var xn := 28.0
+				for n in mini(nos.size(), clampi(int((l - 40.0) / 128.0), 1, 5)):
+					var j: Dictionary = nos[n].joueur
+					var jid := str(j.get("id", ""))
+					var porte := D.rect(cellule, Rect2(xn, base - 36, 112, 52), Color.TRANSPARENT)
+					porte.name = "PreContractNotre_%d" % n
+					T.visage(app, porte, Rect2(0, 2, 48, 48), jid, j)
+					Staff.pastille_note(porte, 56, 26, nos[n].lettre, 40)
+					Pieces.rendre_cliquable(porte, Vector2(112, 52), func(): T.ouvrir_fiche(app, jid), "PreContractNotre_%dLien" % n, str(j.get("name", "")), str(j.get("name", "")), Charte.RAYON_CARTE)
+					xn += 128
+			"forme":
+				T.legende(rangee, xc, haut, "Derniers matchs", lc)
+				var matchs: Array = forme.matchs
+				var xf := xc
+				for n in mini(matchs.size(), clampi(int(lc / 74.0), 1, 5)):
+					var note := float(matchs[matchs.size() - 1 - n].note)
+					var pion := D.rect(rangee, Rect2(xf, base - 30, 64, 40), Charte.couleur_note(note), Charte.RAYON_PILULE)
+					pion.name = "PreContractForme_%d" % n
+					D.text(pion, 32, 29, ("%.1f" % note).replace(".", ","), 22, Charte.encre_note(note), 800, 60, HORIZONTAL_ALIGNMENT_CENTER)
+					xf += 74
+			"transfert":
+				T.legende(rangee, xc, haut, "Transfert immédiat", lc)
+				if p.get("available", false): T.pastille(rangee, xc, base - 28, "Possible", Pieces.VERT, "check", "PreContractTransfert")
+				elif p.get("clauseRequise", false): T.pastille(rangee, xc, base - 28, "Clause", Pieces.ORANGE, "lock", "PreContractTransfert", Callable(), str(p.get("garde", "")))
+				else: T.pastille(rangee, xc, base - 28, "Indisponible", Charte.IVOIRE_3, "lock", "PreContractTransfert", Callable(), str(p.get("reason", "")))
+		x += l
+
+## Nos joueurs au poste du joueur visé. Le catalogue entre clubs donne parfois la seule famille (« Troisième ligne ») :
+## sans ce détour la case disait « Aucun » à tort, et un demi d'ouverture était comparé à nos demis de mêlée.
+static func _nos_au_poste(app: Control, p: Dictionary) -> Array:
+	var poste := str(p.get("pos", "")).replace("'", "’")
+	var numeros: Array = []
+	var principaux: Variant = p.get("primaryPositions")
+	if principaux is Array and not principaux.is_empty(): numeros = [int(Rapport._poste(p))]
+	elif poste in Rapport.POSTES: numeros = [Rapport.POSTES.find(poste) + 1]
+	elif poste.begins_with("Deuxième"): numeros = [4]
+	elif poste.begins_with("Troisième"): numeros = [6, 8]
+	else: numeros = [int(Rapport._poste(p))]
+	var liste: Array = []
+	var vus := {}
+	for numero: int in numeros:
+		if numero < 1: continue
+		for ligne: Dictionary in Rapport.comparaison(app, numero):
+			var id := str(ligne.joueur.get("id", ""))
+			if vus.has(id): continue
+			vus[id] = true
+			liste.append(ligne)
+	liste.sort_custom(func(a: Dictionary, b: Dictionary):
+		if float(a.note) != float(b.note): return float(a.note) > float(b.note)
+		return str(a.joueur.get("name", "")) < str(b.joueur.get("name", "")))
+	return liste
+
+## Les actions réelles, en grands boutons sur toute la largeur : l'offre de transfert (dorée quand le pré-contrat n'est pas
+## la voie ouverte), le dossier, la fiche du club.
+static func _cible_actions(app: Control, carte: Control, zone: Rect2, p: Dictionary, est_signe: bool, ouvert: bool) -> void:
 	var id := str(p.get("id", ""))
-	var panneau := D.rect(racine, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	panneau.name = "PreContractAuPoste"
-	var numero := int(Rapport._poste(p))
-	T.legende(panneau, 22, 38, str(p.get("pos", "Poste")) + " chez nous", zone.size.x - 44)
-	var nos: Array = Rapport.comparaison(app, numero) if numero > 0 else []
-	if nos.is_empty():
-		T.pastille(panneau, 22, 54, "Aucun", Charte.IVOIRE_3, "people", "PreContractAuPosteVide")
-	var xn := 22.0
-	for i in mini(nos.size(), 5):
-		var j: Dictionary = nos[i].joueur
-		var jid := str(j.get("id", ""))
-		var porte := D.rect(panneau, Rect2(xn, 50, 132, 52), Color.TRANSPARENT)
-		porte.name = "PreContractNotre_%d" % i
-		T.visage(app, porte, Rect2(0, 2, 48, 48), jid, j)
-		Staff.pastille_note(porte, 56, 26, nos[i].lettre, 40)
-		Pieces.rendre_cliquable(porte, Vector2(110, 52), func(): T.ouvrir_fiche(app, jid), "PreContractNotre_%dLien" % i, str(j.get("name", "")), str(j.get("name", "")), Charte.RAYON_CARTE)
-		xn += 140
-	# Actions : l'offre de transfert (dorée quand le pré-contrat n'est pas la voie ouverte), le dossier, le club.
 	var actions: Array = []
 	var dispo := bool(p.get("available", false)) and not est_signe
-	if dispo: actions.append(["Faire une offre", "PreContractOffre", func(): T.approcher(app, id, {"kind": "interclub"}), not ouvert])
-	actions.append(["Dossier complet", "PreContractDossier", func(): T.ouvrir_fiche(app, id), not dispo and not ouvert and not est_signe])
-	if p.get("clubId") != null: actions.append(["Fiche du club", "PreContractFicheClub", func(): T.ouvrir_club(app, p.get("clubId")), false])
-	var lb := (zone.size.x - 44 - 16) / 2.0
-	var hb := 60.0
-	var yb := zone.size.y - 2 * hb - 16 - 18
+	if dispo: actions.append(["Faire une offre", "PreContractOffre", func(): T.approcher(app, id, {"kind": "interclub"}), not ouvert, "money"])
+	actions.append(["Dossier complet", "PreContractDossier", func(): T.ouvrir_fiche(app, id), not dispo and not ouvert and not est_signe, "people"])
+	if p.get("clubId") != null: actions.append(["Fiche du club", "PreContractFicheClub", func(): T.ouvrir_club(app, p.get("clubId")), false, "shield"])
+	var lb := (zone.size.x - 18.0 * (actions.size() - 1)) / actions.size()
 	for i in actions.size():
 		var a: Array = actions[i]
-		var b := T.action(panneau, Rect2(22 + (i % 2) * (lb + 16), yb + floori(i / 2.0) * (hb + 16), lb, hb), str(a[0]), str(a[1]), a[2])
+		var cadre := Rect2(zone.position.x + i * (lb + 18), zone.position.y, lb, zone.size.y)
+		var b := T.action(carte, cadre, str(a[0]), str(a[1]), a[2])
 		b.disabled = app.waiting
-		if bool(a[3]): C.style_bouton_ivoire_plein(b, 22)
-
-static func _etat_signe(_app: Control, racine: Control, zone: Rect2, detail: Dictionary, p: Dictionary) -> void:
-	var panneau := D.rect(racine, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	panneau.name = "PreContractSigne"
-	var colonnes: Array = [["Arrivée", str(detail.get("dateLabel", "—")), Pieces.VERT, "PreContractArriveeSignee"]]
-	if detail.has("salary"): colonnes.append(["Salaire", G.salary(detail.salary), Charte.IVOIRE, "PreContractSalaireSigne"])
-	var lc := zone.size.x / 3.0
-	for i in colonnes.size():
-		T.legende(panneau, 28 + i * lc, 52, str(colonnes[i][0]), lc - 40)
-		T.chiffre(panneau, 28 + i * lc, 120, str(colonnes[i][1]), colonnes[i][2], 46, lc - 40).name = str(colonnes[i][3])
-	var x := 28.0
-	if detail.has("years"): x += T.pastille(panneau, x, 160, "%d saison%s" % [int(detail.years), "s" if int(detail.years) > 1 else ""], Charte.IVOIRE_2, "calendar", "PreContractAnneesSigne") + 12
-	if detail.has("premium"): T.pastille(panneau, x, 160, "Prime ▼ " + G.euros(detail.premium), Pieces.ROUGE, "money", "PreContractPrimePayee")
-	if detail.is_empty(): T.texte(panneau, 28, 120, str(p.get("reason", "")), Charte.IVOIRE_2, 20, zone.size.x - 56)
-
-static func _etat_ferme(app: Control, racine: Control, zone: Rect2, pre: Dictionary) -> void:
-	var panneau := D.rect(racine, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	panneau.name = "PreContractFermeCarte"
-	var avant := T.jours_avant(app, pre.get("opens"))
-	if avant > 0:
-		T.legende(panneau, 28, 52, "Ouverture du pré-contrat")
-		T.chiffre(panneau, 28, 128, str(pre.get("opensLabel", "—")), Charte.DORE, 56, zone.size.x * .6).name = "PreContractOuvertureDate"
-		T.chiffre(panneau, zone.size.x * .62, 128, "J-%d" % avant, Charte.IVOIRE, 56, zone.size.x * .34).name = "PreContractOuvertureCompte"
-		return
-	# Fenêtre déjà passée ou fermée pour une autre raison : la raison du jeu, telle quelle.
-	T.legende(panneau, 28, 52, "Pré-contrat fermé")
-	T.texte(panneau, 28, 112, str(pre.get("reason", "")), Charte.IVOIRE, 24, zone.size.x - 56).name = "PreContractRaison"
+		if bool(a[3]): C.style_bouton_ivoire_plein(b, 30)
+		else: b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(30)))
+		D.place(b, cadre)
+		var mot := b.get_theme_font("font").get_string_size(b.text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x / C.density
+		var icone := C.icon(str(a[4]), 30, Charte.PANNEAU if bool(a[3]) else Charte.IVOIRE_2)
+		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(icone)
+		D.place(icone, Rect2(maxf(20.0, (lb - mot) / 2.0 - 48.0), (zone.size.y - 30.0) / 2.0, 30, 30))
 
 ## Ouvert : durée en pastilles (1 à maxYears saisons, un clic choisit, rien n'est envoyé) ; salaire en crans : chaque carte
 ## montre le salaire et la prime (budget du manager, chiffres exacts) ; un clic envoie `precontract_offer`.
 static func _etat_ouvert(app: Control, racine: Control, zone: Rect2, p: Dictionary, pre: Dictionary, e: Dictionary) -> void:
 	e.annees = clampi(int(e.annees), int(pre.get("minYears", 1)), int(pre.get("maxYears", 1)))
-	T.legende(racine, zone.position.x, zone.position.y + 26, "Durée")
+	T.legende(racine, zone.position.x, zone.position.y + 28, "Durée")
 	var xa := zone.position.x + 126.0
 	for n in range(int(pre.get("minYears", 1)), int(pre.get("maxYears", 1)) + 1):
 		var annees := n
@@ -682,9 +894,10 @@ static func _etat_ouvert(app: Control, racine: Control, zone: Rect2, p: Dictiona
 		var cout := prime(pre, salaire)
 		var hors := not budget.is_empty() and cout > int(budget.get("disponible", 0))
 		var cadre := Rect2(zone.position.x + i * (lc + 20), zone.position.y + 66, lc, zone.size.y - 66)
-		var carte := T.carte_palier(racine, cadre, G.salary(salaire), "PreContractCran_%d" % i, "", "", func():
+		# Montant exact : celui que le clic envoie (jamais « 1 300 € » pour 1 250 €).
+		var carte := T.carte_palier(racine, cadre, Salaire.exact(salaire), "PreContractCran_%d" % i, "", "", func():
 			if app.waiting: return
-			proposer(app, p, salaire, int(e.annees)), hors, str(CRANS[i][1]))
+			proposer(app, p, salaire, int(e.annees)), hors, str(CRANS[i][1]) if i == 0 else "+%d %%" % roundi((salaire - salaire_cran(pre, 1.0)) * 100.0 / salaire_cran(pre, 1.0)))
 		carte.set_meta("salaire", salaire)
 		carte.set_meta("prime", cout)
 		if not hors: T.pastille(carte, 18, cadre.size.y - 52, "Prime " + G.euros(cout), Pieces.ORANGE, "money", "PreContractCran_%d_prime" % i)
