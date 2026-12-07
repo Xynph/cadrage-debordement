@@ -1,0 +1,70 @@
+{
+  "_note": "Imprévus rares (gel, car bloqué, polémique d'arbitrage) : toutes les valeurs de jeu en un seul endroit (native/engine/imprevus.cjs). Fréquences, montants et effets : HYPOTHÈSES DE JEU (aucune statistique réelle, montants d'amende LNR non confirmés, cadrage du 07/12/2026). Règles réelles reprises : Livre 2 LNR 2026-2027 (coup d'envoi décalé de 30 min au plus, présence 1 h 15 avant, terrain de substitution, décision de l'arbitre le jour même) ; Livre 8 (déclarations publiques : amende). Pas de report, pas de forfait, pas d'interdiction de banc (chantier suspensions).",
+  "version": 1,
+  "liguesLnr": ["elite", "accession"],
+  "plafonds": {
+    "parSaison": 3,
+    "ecartJours": 42,
+    "dossiersGardes": 40,
+    "sansDerniereJournee": true,
+    "phases": ["league"]
+  },
+  "frequences": {
+    "_hypothese": "Espérance par saison pour le club joué (cadrage : gel 0,5, car 0,3, polémique 0,8) ; divisée par le nombre d'occasions de la saison.",
+    "gel": { "parSaison": 0.5, "mois": [12, 1, 2], "domicile": true, "occasionsParDefaut": 6 },
+    "car": { "parSaison": 0.3, "exterieur": true, "occasionsParDefaut": 12 },
+    "polemique": { "parSaison": 0.8, "ecartMax": 7, "minuteTardive": 70, "occasionsParDefaut": 4 }
+  },
+  "gel": {
+    "_hypothese": "Gel dur (bâches insuffisantes) : un tiers des alertes, soit environ une saison sur six. Le match se joue toujours le même jour.",
+    "alerteJoursAvant": 2,
+    "probaDur": 0.34,
+    "fiabiliteExpert": 0.8,
+    "causes": ["gel", "neige", "givre"],
+    "choix": {
+      "bacher": { "cout": 12000, "sauve": 0.5, "role": "intendant" },
+      "substitution": { "cout": 22000, "sauve": 1, "role": "directeur" },
+      "attendre": { "cout": 0, "sauve": 0, "role": "preparateur" },
+      "decaler_heure": { "cout": 3000, "sauve": 0.3, "role": "manager_general" }
+    },
+    "urgence": { "cout": 30000, "coupEnvoiDecale": 30, "billetterie": 0.35 },
+    "billetterieSubstitution": 0.55,
+    "factureJoursApres": 3
+  },
+  "car": {
+    "_hypothese": "Retards en minutes par rapport à l'arrivée prévue 1 h 15 avant le coup d'envoi (Livre 2). Décalage du coup d'envoi : 30 min au plus. Jamais de forfait.",
+    "presenceAvantMinutes": 75,
+    "echauffementMinutes": 40,
+    "decalageMax": 30,
+    "causes": ["panne", "accident", "barrage", "neige"],
+    "retardBrut": [60, 150],
+    "choix": {
+      "attendre": { "gain": 0, "cout": 0, "fraicheur": 3, "role": "intendant" },
+      "detour": { "gain": 0.35, "alea": 0.5, "cout": 1500, "fraicheur": 2, "role": "intendant" },
+      "navettes": { "gain": 0.6, "alea": 0.2, "cout": 6000, "fraicheur": 1, "role": "directeur" },
+      "demander_delai": { "gain": 0, "cout": 0, "fraicheur": 3, "delai": true, "role": "manager_general" }
+    },
+    "fraicheurParDemiHeure": 1,
+    "fraicheurMax": 6,
+    "probaConvocation": 0.6,
+    "amende": 5000,
+    "verdictJoursApres": 10
+  },
+  "polemique": {
+    "_hypothese": "Amendes : valeurs de jeu, barème LNR non confirmé. Effets vestiaire, supporters, presse de -2 à +2.",
+    "causes": ["essai_refuse", "carton_tardif", "penalite_finale"],
+    "verdictJoursApres": 7,
+    "choix": {
+      "se_taire": { "vestiaire": -1, "supporters": -1, "presse": 0, "convocation": 0, "amende": [0, 0], "role": "attache_presse" },
+      "regretter": { "vestiaire": 1, "supporters": 0, "presse": 1, "convocation": 0.1, "amende": [0, 0], "role": "attache_presse" },
+      "accuser": { "vestiaire": 2, "supporters": 2, "presse": -2, "convocation": 0.85, "amende": [5000, 15000], "role": "manager_general" },
+      "saisir_prive": { "vestiaire": 0, "supporters": -1, "presse": 1, "convocation": 0, "amende": [0, 0], "reconnaissance": 0.3, "role": "directeur" }
+    },
+    "instances": { "lnr": "Commission de discipline", "autre": "Ligue" }
+  },
+  "avis": {
+    "_hypothese": "Avis du staff : estimation, jamais l'effet exact ; une fois sur cinq le staff se trompe d'un cran.",
+    "erreur": 0.2,
+    "tons": ["defavorable", "reserve", "favorable"]
+  }
+}
