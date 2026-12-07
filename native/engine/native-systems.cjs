@@ -15,7 +15,10 @@ const commands=Object.freeze(Object.values(domains).flatMap(d=>d.commands));
 if(new Set(commands).size!==commands.length)throw Error('Commandes natives de domaine en double.');
 function bootstrap(){
  const definitions=Object.entries(domains).map(([key,d])=>JSON.stringify(key)+':('+d.factory.toString()+')()').join(',');
- return `${domains.clubMail.prelude}
+ return `// Accord des textes qui parlent du manager ou s'adressent à lui (identite-manager.cjs) : forme féminine pour une
+ // manager, masculine sinon (toutes les carrières d'avant, sans identité : textes inchangés).
+ function accordManager(masculin,feminin){return typeof S!=='undefined'&&S&&S.identiteManager&&S.identiteManager.genre==='f'?feminin:masculin;}
+ ${domains.clubMail.prelude}
  ${domains.affairesTransferts.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
