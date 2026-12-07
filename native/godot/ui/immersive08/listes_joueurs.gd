@@ -182,7 +182,15 @@ static func groupe_de(joueur: Dictionary) -> String:
 
 static func filtrer_groupe(joueurs: Array, groupe: String) -> Array:
 	if groupe.is_empty(): return joueurs
+	if groupe.begins_with("poste:"):
+		# Un seul poste, choisi dans la fenêtre « Équilibre par poste » : « poste:4,5:Deuxième ligne ».
+		var numeros := Array(groupe.get_slice(":", 1).split(",")).map(func(n: String): return int(n))
+		return joueurs.filter(func(p: Variant): return p is Dictionary and _joue_a(p, numeros))
 	return joueurs.filter(func(p: Variant): return p is Dictionary and groupe_de(p) == groupe)
+
+static func _joue_a(joueur: Dictionary, numeros: Array) -> bool:
+	var source: Variant = joueur.get("primaryPositions", [joueur.get("primaryPosition")])
+	return source is Array and (source as Array).any(func(v: Variant): return (v is int or v is float) and int(v) in numeros)
 
 static func compter_groupes(joueurs: Array) -> Dictionary:
 	var n := {}
@@ -203,6 +211,8 @@ static func pastilles_postes(parent: Control, origine: Vector2, comptes: Diction
 	var x := 0.0
 	var definitions: Array = [["", "Tous postes", total]]
 	for g: Array in GROUPES: definitions.append([g[0], g[1], comptes.get(g[0], 0)])
+	# Filtre sur un seul poste : sa pastille en bout de rangée, un clic la retire.
+	if actif.begins_with("poste:"): definitions.append([actif, actif.get_slice(":", 2), "✕"])
 	for d: Array in definitions:
 		var id: String = d[0]
 		var est := id == actif
@@ -210,7 +220,8 @@ static func pastilles_postes(parent: Control, origine: Vector2, comptes: Diction
 		var nombre := str(d[2])
 		var l := R.largeur(texte, 19, 600) + 12.0 + R.largeur(nombre, 19, 700) + 36.0
 		var b := Button.new()
-		b.name = "PostePastille_" + (id if not id.is_empty() else "tous")
+		var seul := id.begins_with("poste:")
+		b.name = "PostePastille_choisi" if seul else "PostePastille_" + (id if not id.is_empty() else "tous")
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.accessibility_name = "%s, %s%s" % [texte, nombre, " · actif" if est else ""]
@@ -233,7 +244,7 @@ static func pastilles_postes(parent: Control, origine: Vector2, comptes: Diction
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var c := D.text(b, 18 + R.largeur(texte, 19, 600) + 12.0, 27, nombre, 19, Charte.PANNEAU if est else Charte.IVOIRE_2, 700, 40)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.pressed.connect(func(): choisir.call(id))
+		b.pressed.connect(func(): choisir.call("" if seul else id))
 		x += l + 8.0
 	return rangee
 
