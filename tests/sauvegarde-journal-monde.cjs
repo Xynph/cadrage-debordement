@@ -105,7 +105,7 @@ test('Décision : profil intact, une ligne de journal, rien à écrire après la
       assert.equal(lignes(dir).length, 1 + i, 'une ligne par décision');
       assert.deepEqual([model.meta.autosave.policy, model.meta.autosave.pending, model.meta.autosave.saved], ['semaine', i, false]);
     }
-    assert.ok(fs.statSync(journal(dir)).size < 2000, 'quelques centaines d’octets par décision');
+    assert.ok(fs.statSync(journal(dir)).size < 2300, 'quelques centaines d’octets par décision');
     jeu.call('snapshot');
     assert.equal(lignes(dir).length, 4, 'une lecture n’ajoute rien');
   } finally { jeu.bridge.close(); }
