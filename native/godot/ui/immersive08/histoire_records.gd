@@ -1,5 +1,5 @@
 extends RefCounted
-## Club › Histoire : barre des sous-onglets (Saisons, Records ; Légendes et Anciens et recrues viendront s'y ajouter) et
+## Club › Histoire : barre des sous-onglets (Saisons, Records, Légendes ; Anciens et recrues viendra s'y ajouter) et
 ## page Records, option C validée par Léo (07/12/2026) : « Record | À ton arrivée | Aujourd'hui | Qui s'en approche ».
 ## Données : model.recordsClub (contrat docs/records-club-contrat.md). Rose = avec toi, gris = avant toi, « – » = inconnu.
 ## Un nom de joueur présent dans le jeu ouvre sa fiche (comme l'Effectif) ; sans défilement ni texte coupé.
@@ -13,7 +13,7 @@ const Competition = preload("res://ui/immersive08/competition_canvas.gd")
 
 const KEY := "club_history_sub"
 ## Sous-onglets existants, dans l'ordre de la barre : [clé, libellé]. Les suivants s'ajoutent ici.
-const SOUS_ONGLETS := [["saisons", "Saisons"], ["records", "Records"]]
+const SOUS_ONGLETS := [["saisons", "Saisons"], ["records", "Records"], ["legendes", "Légendes"]]
 const ROSE := Color("f07aa8")
 const GRIS := Color("8f9c97")
 const ORANGE := Color("f39a45")
@@ -48,9 +48,13 @@ static func _n(etiquette: Label, nom: String) -> Label:
 	etiquette.name = nom
 	return etiquette
 
+## Sous-onglets montrés : « Légendes » seulement quand le moteur en fournit (model.legendesClub).
+static func onglets(app: Control) -> Array:
+	return SOUS_ONGLETS.filter(func(o: Array) -> bool: return o[0] != "legendes" or app.model.get("legendesClub") is Dictionary)
+
 static func actif(app: Control) -> String:
 	var cle := str(app.management_ui.get(KEY, "saisons"))
-	for onglet: Array in SOUS_ONGLETS:
+	for onglet: Array in onglets(app):
 		if onglet[0] == cle: return cle
 	return "saisons"
 
@@ -65,23 +69,24 @@ static func choisir(app: Control, cle: String) -> void:
 ## Barre des sous-onglets, à droite de la rangée des onglets du club (y = 70, hauteur 46), dans un rail sombre.
 static func barre(app: Control, canvas: Control) -> void:
 	var courant := actif(app)
+	var visibles := onglets(app)
 	var taille := maxi(12, C.px(20))
 	var largeurs: Array[float] = []
 	var total := 0.0
-	for onglet: Array in SOUS_ONGLETS:
+	for onglet: Array in visibles:
 		var l: float = C.DISPLAY.get_string_size(str(onglet[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x / C.density + 40
 		largeurs.append(l)
 		total += l
-	total += 4.0 * (SOUS_ONGLETS.size() - 1)
+	total += 4.0 * (visibles.size() - 1)
 	var x := LARGEUR - total - 4
 	var rail := D.rect(canvas, Rect2(x - 4, 66, total + 8, 54), Charte.NOIR_PANNEAU, 999)
 	rail.name = "ClubHistorySubTabs"
-	for i in SOUS_ONGLETS.size():
-		var cle: String = SOUS_ONGLETS[i][0]
+	for i in visibles.size():
+		var cle: String = visibles[i][0]
 		var id := "ClubHistorySub_" + cle
 		var bouton := Button.new()
 		bouton.name = id
-		bouton.text = str(SOUS_ONGLETS[i][1])
+		bouton.text = str(visibles[i][1])
 		bouton.focus_mode = Control.FOCUS_ALL
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		bouton.add_theme_font_override("font", C.DISPLAY)
@@ -94,8 +99,8 @@ static func barre(app: Control, canvas: Control) -> void:
 		bouton.pressed.connect(func(): choisir(app, cle))
 		bouton.gui_input.connect(func(evenement: InputEvent):
 			if evenement is InputEventKey and evenement.pressed and not evenement.echo and evenement.keycode in [KEY_LEFT, KEY_RIGHT]:
-				var cible := clampi(i + (1 if evenement.keycode == KEY_RIGHT else -1), 0, SOUS_ONGLETS.size() - 1)
-				if cible != i: choisir(app, str(SOUS_ONGLETS[cible][0]))
+				var cible := clampi(i + (1 if evenement.keycode == KEY_RIGHT else -1), 0, visibles.size() - 1)
+				if cible != i: choisir(app, str(visibles[cible][0]))
 				bouton.accept_event())
 		canvas.add_child(bouton)
 		D.place(bouton, Rect2(x, 70, largeurs[i], 46))

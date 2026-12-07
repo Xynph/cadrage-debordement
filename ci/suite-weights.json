@@ -502,6 +502,7 @@
       "tests/godot-chargement-da.cjs": 31,
       "tests/godot-club-da.cjs": 68,
       "tests/godot-club-history-clicks.cjs": 80,
+      "tests/godot-club-legendes.cjs": 190,
       "tests/godot-club-records.cjs": 150,
       "tests/godot-club-organigramme.cjs": 36,
       "tests/godot-coherence-chiffres.cjs": 23,
