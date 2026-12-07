@@ -93,6 +93,16 @@ test('Carrière Monde : historique, tests de reprise, message du médecin, sauve
     m = cmd('set_delegation', { key: 'lineup', enabled: false });
     let h = m.clubLife.testsPhysiques.historique[id];
     assert.ok(h && h.length === 1 && h[0].enCours && h[0].type === 'mollet' && h[0].semaines === 2 && h[0].cause === 'entrainement', JSON.stringify(h));
+    // Blessure pas encore typée (survenue en avançant le jour) : le type est écrit dès ce relevé, celui que le courrier
+    // posera ensuite sur le joueur — la sauvegarde ne garde jamais une ligne sans type.
+    const autre = val(`S.lineup.filter(Boolean)[1]`);
+    const second = `S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(autre)})`;
+    vm.run(`{const p=${second};p.injury=3;delete p.injuryType;delete p.injuryDate;}`);
+    m = cmd('set_delegation', { key: 'lineup', enabled: true });
+    const typee = m.clubLife.testsPhysiques.historique[autre]?.[0];
+    assert.ok(typee?.type && typee.type === val(`${second}.injuryType`), 'type écrit tout de suite : ' + JSON.stringify(typee));
+    vm.run(`${second}.injury=0`);
+    m = cmd('set_delegation', { key: 'lineup', enabled: false });
     // Guérison : la ligne se ferme à la date du jour.
     vm.run(`${joueur}.injury=0`);
     m = cmd('advance_day', { fromDate: m.meta.calendarToday });
