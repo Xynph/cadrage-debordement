@@ -41,18 +41,41 @@ test('un club qui entre dans une zone ou en sort est annoncé ; minutes reconsti
   assert.deepEqual(fil({matchs: [{...m, reconstitue: true}], bonus, classement, zones}), []);
 });
 
-test('carrière world-champ : le fil des déroulés réels retombe sur les scores du multiplex', () => {
+test('rien avant sa minute ; même état que le multiplex quand les minutes reculent à la mi-temps', () => {
+  const m = {id: 'm', homeId: 1, awayId: 2, rows: [[0, 0, 0, 0, 0], [5, 5, 0, 1, 0]]};
+  assert.deepEqual(fil({matchs: [m], minute: 4}), []);
+  assert.deepEqual(resume(fil({matchs: [m], minute: 5})), ['5 essai 1 5']);
+  // Arrêts de jeu de la 1re période (43') puis reprise comptée à 41' : comme le multiplex, la lecture s'arrête à la
+  // première ligne plus tardive que la minute montrée.
+  const recul = {...m, rows: [[0, 0, 0, 0, 0], [43, 5, 0, 1, 0], [41, 10, 0, 2, 0]]};
+  assert.deepEqual(fil({matchs: [recul], minute: 42}), []);
+  assert.deepEqual(resume(fil({matchs: [recul]})), ['43 essai 1 10']);
+});
+
+test("un changement de rang à l'intérieur d'une zone n'est pas annoncé", () => {
+  const m = {id: 'm', homeId: 1, awayId: 2, rows: [[0, 0, 0, 0, 0], [10, 0, 3, 0, 0], [20, 7, 3, 1, 0]]};
+  const zones = [{from: 1, to: 2, kind: 'playoff'}];
+  const ordre = ([e]) => (e.score[1] > e.score[0] ? [2, 1, 3] : [1, 2, 3]).map(clubId => ({clubId}));
+  assert.deepEqual(fil({matchs: [m], classement: ordre, zones}).filter(e => e.type === 'zone'), []);
+  const sortie = ([e]) => (e.score[1] > e.score[0] ? [2, 3, 1] : [1, 2, 3]).map(clubId => ({clubId}));
+  assert.deepEqual(resume(fil({matchs: [m], classement: sortie, zones}).filter(e => e.type === 'zone')),
+    ['10 zone 3 2 playoff', '10 zone 1 3', '20 zone 1 1 playoff', '20 zone 3 3']);
+});
+
+test('carrière world-champ : le fil des déroulés réels retombe sur les scores, bonus et zones du jeu', () => {
   const { ouvrir, jusquAuMatch } = require('./helpers/carriere-monde.cjs');
   const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
-  const jeu = ouvrir({ testVm: true });
+  const jeu = ouvrir({ testVm: true, rapide: true });
   try {
     let model = jusquAuMatch(jeu, jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 0 })));
     if (!model.selection.valid) model = jeu.call('auto_lineup');
     if (!model.selection.valid) model = jeu.call('promote_cover', { confirmed: true });
     skipMatchTalk(jeu.call('begin_match'), jeu.call);
-    const lire = (minute, fini) => JSON.parse(jeu.bridge.vm.run(
-      `JSON.stringify(nativeSystems.domain('multiplex').journee(${minute},${fini},[0,0],[0,0]))`)).matchs;
-    const finaux = lire(200, true);
+    const vm = source => JSON.parse(jeu.bridge.vm.run(`JSON.stringify(${source})`));
+    const journee = (minute, fini) => vm(`nativeSystems.domain('multiplex').journee(${minute},${fini},[0,0],[0,0])`);
+    const lire = (minute, fini) => journee(minute, fini).matchs;
+    const {matchs: finaux, classement: officiel} = journee(200, true);
+    const notre = vm('CDWorldCareer.userFixture(S)');
     const deroules = finaux.map(m => ({id: m.id, homeId: m.home.id, awayId: m.away.id, rows: [[0, 0, 0, 0, 0]]}));
     for (let minute = 1; minute <= Math.max(...finaux.map(m => m.minute)); minute++) {
       for (const m of lire(minute, false)) {
@@ -61,15 +84,30 @@ test('carrière world-champ : le fil des déroulés réels retombe sur les score
         if (row.some((v, i) => i && v !== last[i])) rows.push(row);
       }
     }
-    const clubs = deroules.flatMap(m => [m.homeId, m.awayId]);
-    const classement = etats => C.table(clubs, etats.map(e => ({fixtureId: String(e.id), competitionId: 'elite', phase: 'league',
-      round: 0, season: 1, pair: [e.homeId, e.awayId], score: e.score, tries: e.tries})), 'elite');
+    // Notre match reste à 0-0, comme demandé à journee() ; classement : celui du jeu (CDWorldCareer.rows).
+    deroules.push({id: notre.id, homeId: notre.homeId, awayId: notre.awayId, rows: [[0, 0, 0, 0, 0]]});
+    const classement = etats => vm(`(() => { const W = CDWorldCareer.multiplex(S), fx = CDWorldCareer.fixtures(S);
+      return W.rows(${JSON.stringify(notre.competitionId)}, ${JSON.stringify(etats)}.map(e => W.entry(fx.find(f => f.id === e.id),
+        {...W.live(), pair: [e.homeId, e.awayId], score: e.score, tries: e.tries}))); })()`);
     const tout = fil({matchs: deroules, bonus, classement, zones: ZONES});
     assert.ok(finaux.length >= 5);
     for (const m of finaux) for (const cote of [m.home, m.away]) {
       const marques = tout.filter(e => e.clubId === cote.id && e.points !== undefined);
       assert.equal(marques.reduce((n, e) => n + e.points, 0), cote.score, 'points');
       assert.equal(marques.reduce((n, e) => n + e.essais, 0), cote.essais, 'essais');
+    }
+    // Bonus et zones en fin de journée, rejoués depuis le fil, contre le classement montré par le jeu.
+    const zoneDe = rang => ZONES.find(z => rang >= z.from && rang <= z.to)?.kind ?? null;
+    const depart = classement(deroules.map(m => ({id: m.id, homeId: m.homeId, awayId: m.awayId, score: [0, 0], tries: [0, 0]})));
+    assert.equal(officiel.length, depart.length);
+    for (const r of officiel) {
+      for (const [nom, cle] of [['offensif', 'bonusOff'], ['defensif', 'bonusDef']]) {
+        const dernier = tout.filter(e => e.type === 'bonus' && e.bonus === nom && e.clubId === r.clubId).at(-1);
+        assert.equal(dernier?.acquis ? 1 : 0, r[cle], `bonus ${nom} du club ${r.clubId}`);
+      }
+      const dernier = tout.filter(e => e.type === 'zone' && e.clubId === r.clubId).at(-1);
+      const zone = dernier ? dernier.vers : zoneDe(depart.findIndex(x => x.clubId === r.clubId) + 1);
+      assert.equal(zone, zoneDe(r.rang), `zone du club ${r.clubId}`);
     }
     assert.deepEqual(fil({matchs: deroules, minute: 40, bonus, classement, zones: ZONES}), tout.filter(e => e.minute <= 40));
     console.log(`# ${tout.length} faits : ${tout.filter(e => e.type === 'bonus').length} de bonus, ${tout.filter(e => e.type === 'zone').length} de place`);

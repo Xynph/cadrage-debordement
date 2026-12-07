@@ -301,7 +301,7 @@ budget() {
     tests/reprise-ancienne-sauvegarde-date-passee.cjs) echo 300s ;;
     # Multiplex de la journée (16/11) : trois carrières Monde, matchs joués en direct jusqu'au bout, 234 s en local sous charge.
     # 20/11 : 323 à 362 s en local (barème V3), 600 s dépassées en CI sur main (run 44755683874) et sur la PR #1057 ; budget ≈ 2,5 fois.
-    # Fil du multiplex : un coup d'envoi réel (~210 s sur un PC chargé), au-delà des 180 s par défaut.
+    # Fil du multiplex : un coup d'envoi réel, ~100 s sur le PC ; marge trop courte sous 180 s pour un runner lent (voir ci-dessus).
     tests/multiplex-fil.cjs) echo 420s ;;
     tests/multiplex-direct.cjs) echo 900s ;;
     tests/progression-policies.cjs|tests/native-academy-groups.cjs|tests/profile-safety-worker.cjs) echo 420s ;;
