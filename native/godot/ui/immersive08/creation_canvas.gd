@@ -842,39 +842,44 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	back.add_child(home)
 	back.add_child(_touche("Échap"))
 	row.add_child(_filet_vertical())
-	# Fil des étapes « 1 Toi › 2 Club › 3 Carrière » : l'étape en cours soulignée ; « 1 Toi » ramène à la fiche du
-	# manager ; « 2 Club » s'ouvre une fois la fiche complète ; « 3 Carrière » une fois un club choisi.
-	var steps := C.h(14)
+	# Fil des étapes « 1 Identité › 2 Visage › 3 Parcours › 4 Club › 5 Carrière » : l'étape en cours soulignée ;
+	# chaque écran du manager s'ouvre dès que les précédents sont remplis ; « 4 Club » une fois la fiche complète ;
+	# « 5 Carrière » une fois un club choisi.
+	var steps := C.h(12)
 	steps.name = "CreationSteps"
 	steps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(steps)
 	var identite := str(ctx.get("etape", "club")) == "toi"
 	var Identite: GDScript = load("res://ui/immersive08/creation_identite.gd")
-	if identite: _etape_active(steps, "1  Toi")
-	else:
-		var toi := _lien("1  TOI", func():
-			app.management_ui[Entry.CREATION_STEP] = "toi"
-			app._render(), "CreationStepIdentity", 23)
-		toi.add_theme_font_override("font", Charte.TITRE_GRAS)
-		steps.add_child(toi)
-	steps.add_child(C.label("›", 20, C.FAINT, false))
+	var fiche: Dictionary = Identite.etat(app)
+	for k in Identite.PAGES.size():
+		var ecran: Array = Identite.PAGES[k]
+		var texte := "%d  %s" % [k + 1, ecran[1]]
+		if identite and str(ctx.get("page", "")) == str(ecran[0]): _etape_active(steps, texte)
+		else:
+			var cible: String = ecran[0]
+			var lien := _lien(texte.to_upper(), func(): Identite.aller(app, cible), str(ecran[2]), 23)
+			lien.add_theme_font_override("font", Charte.TITRE_GRAS)
+			lien.disabled = not Identite.accessible(fiche, cible)
+			steps.add_child(lien)
+		steps.add_child(C.label("›", 20, C.FAINT, false))
 	if identite:
-		var club := _lien("2  CLUB", func(): Identite.suivant(app), "CreationStepClub", 23)
+		var club := _lien("4  CLUB", func(): Identite.aller_club(app), "CreationStepClub", 23)
 		club.add_theme_font_override("font", Charte.TITRE_GRAS)
-		club.disabled = not Identite.complet(Identite.etat(app))
+		club.disabled = not Identite.complet(fiche)
 		steps.add_child(club)
-	else: _etape_active(steps, "2  Club")
+	else: _etape_active(steps, "4  Club")
 	steps.add_child(C.label("›", 20, C.FAINT, false))
 	var selected: Dictionary = ctx.get("selected", {})
 	if selected.is_empty():
-		var second := C.label("3  Carrière".to_upper(), 23, C.MUTED, true, 700)
+		var second := C.label("5  Carrière".to_upper(), 23, C.MUTED, true, 700)
 		second.add_theme_font_override("font", Charte.TITRE_GRAS)
 		second.name = "CreationStepCareer"
 		second.tooltip_text = "Choisis d’abord un club"
 		second.mouse_filter = Control.MOUSE_FILTER_PASS
 		steps.add_child(second)
 	else:
-		var go := _lien("3  CARRIÈRE  →", func(): suivant(app, ctx), "CreationStepCareer", 23)
+		var go := _lien("5  CARRIÈRE  →", func(): suivant(app, ctx), "CreationStepCareer", 23)
 		go.add_theme_font_override("font", Charte.TITRE_GRAS)
 		steps.add_child(go)
 	row.add_child(C.fill(Control.new()))

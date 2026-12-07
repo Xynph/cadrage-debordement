@@ -173,6 +173,7 @@ static func begin_creation(app: Control, identite: bool = false) -> void:
 	app.management_ui.erase(CREATION_SELECTION)
 	app.management_ui.erase(CREATION_STEP)
 	app.management_ui.erase("creation_manager")
+	app.management_ui.erase("creation_toi")
 	if identite: app.management_ui[CREATION_STEP] = "toi"
 	app.management_ui.erase(LeagueDetail.SELECTION)
 	app.management_ui.erase("creation_role")

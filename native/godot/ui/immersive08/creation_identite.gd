@@ -1,9 +1,12 @@
 extends RefCounted
-## Écran 02 · Création de carrière, étape « 1 Toi » : « Qui es-tu ? » (maquette A choisie par Léo le 07/12/2026).
-## Gauche : genre d'abord (Femme / Homme), puis les 8 visages du genre et de la tranche d'âge (banque
-## art/managers, ui/visage_manager.gd) et une case pour importer sa photo (ui/visage_manager_photo.gd).
-## Droite : la fiche (prénom, nom, naissance et âge, nationalité, passé, ancien poste, diplôme, ton rugby, caractère,
-## club de cœur), le résultat en grand au-dessus. Un clic choisit ; seul « Choisir mon club » change d'étape.
+## Écran 02 · Création de carrière, le manager en trois écrans successifs (maquette A de Léo du 07/12/2026, découpée
+## le même jour : un seul écran était trop chargé) :
+## 1. « Qui es-tu ? » (Identité) : genre, prénom, nom, naissance et âge, nationalité, club de cœur ;
+## 2. « Ton visage » : les 8 visages du genre et de la tranche d'âge (banque art/managers, ui/visage_manager.gd), une case
+##    pour importer sa photo (ui/visage_manager_photo.gd) et « Au hasard » ;
+## 3. « Ton parcours » : passé, ancien poste, diplôme, ton rugby, caractère.
+## À droite, la fiche résumé se remplit d'un écran à l'autre. Un clic choisit ; le gros bouton avance, « ← » revient
+## sans rien perdre (l'état reste dans management_ui) ; le dernier ouvre le choix du club.
 ## L'âge (révolu au début de la carrière, 13/07/2026) est borné à ce que couvrent les visages (30 à 69 ans) ; changer
 ## le genre ou l'âge ne laisse jamais choisi un visage qui ne colle plus. L'identité part au moteur avec la carrière
 ## (champ `manager` de new_career, native/engine/identite-manager.cjs) ; rien n'est enregistré avant « Prendre les rênes ».
@@ -17,6 +20,12 @@ const Identity = preload("res://ui/player_identity.gd")
 
 const ETAT := "creation_manager"
 const ETAPE := "creation_step"
+## Écran de l'étape « toi » : identite → visage → parcours (07/12/2026 : l'écran unique était trop chargé).
+const PAGE := "creation_toi"
+## [écran, libellé du fil, nom du lien du fil, titre, bouton pour avancer]
+const PAGES := [["identite", "Identité", "CreationStepIdentity", "QUI ES-TU ?", "Visage  →"],
+	["visage", "Visage", "CreationStepFace", "TON VISAGE", "Parcours  →"],
+	["parcours", "Parcours", "CreationStepPath", "TON PARCOURS", "Choisir mon club  →"]]
 ## Début de la carrière Monde (worker.cjs, identite-manager.cjs DEBUT_CARRIERE) : l'âge affiché est celui de ce jour.
 const DEBUT := [2026, 7, 13]
 const MOIS := ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
@@ -89,8 +98,7 @@ static func nom_valide(texte: String) -> bool:
 	return RegEx.create_from_string(NOM_VALIDE).search(texte) != null
 
 static func complet(e: Dictionary) -> bool:
-	return str(e.genre) in ["f", "h"] and nom_valide(str(e.prenom)) and nom_valide(str(e.nom)) \
-		and (not str(e.visage).is_empty() or photo_active(e))
+	return identite_ok(e) and (not str(e.visage).is_empty() or photo_active(e))
 
 ## Champ `manager` de new_career ; {} tant que la fiche n'est pas complète (création comme avant).
 static func payload(app: Control) -> Dictionary:
@@ -122,40 +130,66 @@ static func _changer(app: Control, cle: String, valeur: Variant) -> void:
 	borner(e)
 	app._render(false)
 
-## Tranche choisie d'un clic : l'âge passe au milieu de la tranche (jour et mois gardés).
-static func _choisir_tranche(app: Control, debut: int) -> void:
-	var e := etat(app)
-	if Visage.tranche(age(e)) == debut: return
-	e.annee = DEBUT[0] - (debut + 5)
-	borner(e)
-	app._render(false)
-
-## « Au hasard » : genre (s'il n'est pas choisi), âge, visage et fiche tirés côté écran (jamais le hasard du jeu) ;
-## prénom et nom restent ceux tapés.
+## « Au hasard » : un visage de la banque tiré parmi ceux du genre et de l'âge (côté écran, jamais le hasard du jeu) ;
+## une photo importée reste dans sa case.
 static func au_hasard(app: Control) -> void:
 	var e := etat(app)
+	if not str(e.genre) in ["f", "h"]: return
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	if not str(e.genre) in ["f", "h"]: e.genre = ["f", "h"][rng.randi_range(0, 1)]
-	e.annee = DEBUT[0] - rng.randi_range(Visage.AGE_MIN + 1, Visage.AGE_MAX - 1)
-	e.mois = rng.randi_range(1, 12)
-	e.jour = rng.randi_range(1, 28)
-	borner(e)
 	var choix := Visage.visages(str(e.genre), Visage.tranche(age(e)))
 	e.visage = choix[rng.randi_range(0, choix.size() - 1)]
 	e.photo_choisie = false
-	e.nation = NATIONS[rng.randi_range(0, NATIONS_PASTILLES - 1)][0]
-	e.passe = PASSES[rng.randi_range(0, PASSES.size() - 1)][0]
-	e.poste = rng.randi_range(1, 9)
-	e.diplome = DIPLOMES[rng.randi_range(0, DIPLOMES.size() - 1)][0]
-	e.rugby = RUGBY[rng.randi_range(0, RUGBY.size() - 1)][0]
-	e.caractere = CARACTERES[rng.randi_range(0, CARACTERES.size() - 1)][0]
 	app._render(false)
 
+# ---------------------------------------------------------------- écrans successifs
+
+## Genre, prénom et nom valides : l'écran « Visage » s'ouvre.
+static func identite_ok(e: Dictionary) -> bool:
+	return str(e.genre) in ["f", "h"] and nom_valide(str(e.prenom)) and nom_valide(str(e.nom))
+
+## Écran de l'étape en cours (identite, visage, parcours).
+static func page(app: Control) -> String:
+	var p := str(app.management_ui.get(PAGE, "identite"))
+	return p if p in ["identite", "visage", "parcours"] else "identite"
+
+static func accessible(e: Dictionary, p: String) -> bool:
+	match p:
+		"identite": return true
+		"visage": return identite_ok(e)
+	return complet(e)
+
+## L'écran peut-il passer au suivant ?
+static func page_ok(e: Dictionary, p: String) -> bool:
+	return identite_ok(e) if p == "identite" else complet(e)
+
+static func aller(app: Control, p: String) -> void:
+	if not accessible(etat(app), p): return
+	app.management_ui[ETAPE] = "toi"
+	app.management_ui[PAGE] = p
+	app._render()
+
 static func suivant(app: Control) -> void:
+	var e := etat(app)
+	var p := page(app)
+	if not page_ok(e, p): return
+	match p:
+		"identite": aller(app, "visage")
+		"visage": aller(app, "parcours")
+		_:
+			app.management_ui[ETAPE] = "club"
+			app._render()
+
+## « 4 Club » du fil : seulement une fois la fiche complète.
+static func aller_club(app: Control) -> void:
 	if not complet(etat(app)): return
 	app.management_ui[ETAPE] = "club"
 	app._render()
+
+static func precedent(app: Control) -> void:
+	match page(app):
+		"visage": aller(app, "identite")
+		"parcours": aller(app, "visage")
 
 # ================================================================ page
 
@@ -173,34 +207,59 @@ static func build(app: Control) -> Control:
 	var pack_label := "Jeu de base"
 	for pack: Dictionary in installed:
 		if str(pack.get("id", "")) == preferred: pack_label = load("res://ui/pack_views.gd").titre_personnalisation(app, preferred, "creation")
-	page.set_meta("creation_ctx", {"etape": "toi", "selected": {}, "teams": [], "preferred": preferred, "pack_name": pack_label})
+	var p := page(app)
+	if not accessible(e, p):
+		p = "identite"
+		app.management_ui[PAGE] = p
+	var index := ["identite", "visage", "parcours"].find(p)
+	page.set_meta("creation_ctx", {"etape": "toi", "page": p, "selected": {}, "teams": [], "preferred": preferred, "pack_name": pack_label})
 	G.fill(page, true)
 	page.theme = load("res://ui/immersive08/legacy_style.gd").theme(C.IVORY)
-	var titre := C.label("QUI ES-TU ?", 37, C.IVORY, true, 800)
+	var titre := C.label(str(PAGES[index][3]), 37, C.IVORY, true, 800)
 	titre.name = "CreationIdentityTitle"
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	page.add_child(titre)
 	var ecart := Control.new()
 	ecart.custom_minimum_size.y = C.px(14)
 	page.add_child(ecart)
-	var rangee := C.h(24)
+	# Gauche : l'écran en cours ; droite : la fiche résumé qui se remplit d'un écran à l'autre, et Gabi.
+	var rangee := C.h(28)
 	rangee.name = "CreationIdentityRow"
 	C.fill(rangee, true)
 	page.add_child(rangee)
-	_visages(app, rangee, e, screen)
-	_fiche(app, rangee, e, screen)
+	match p:
+		"identite": _page_identite(app, rangee, e, screen)
+		"visage": _visages(app, rangee, e)
+		_: _page_parcours(app, rangee, e, screen)
+	var cote := C.v(18)
+	cote.name = "CreationSheet"
+	cote.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cote.size_flags_stretch_ratio = 1.55 if p == "visage" else 1.0
+	rangee.add_child(cote)
+	if p == "visage":
+		_scene_visage(cote, e)
+	else:
+		_resultat(app, cote, e)
+		cote.add_child(C.fill(Control.new(), true))
+		var gabi := C.h(0)
+		cote.add_child(gabi)
+		_gabi(gabi)
 	var bas := C.h(16)
 	bas.name = "CreationIdentityFoot"
 	var ecart_bas := Control.new()
 	ecart_bas.custom_minimum_size.y = C.px(14)
 	page.add_child(ecart_bas)
 	page.add_child(bas)
-	_gabi(bas)
+	if p != "identite":
+		var retour: Button = load("res://ui/immersive08/creation_canvas.gd")._lien("←  " + str(PAGES[index - 1][1]), func(): precedent(app), "CreationIdentityBack", 20)
+		retour.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bas.add_child(retour)
 	bas.add_child(C.fill(Control.new()))
-	var go: Button = load("res://ui/creation_lignes.gd")._bouton_or("Choisir mon club  →", func(): suivant(app), "CreationIdentityNext", complet(e))
+	var go: Button = load("res://ui/creation_lignes.gd")._bouton_or(str(PAGES[index][4]), func(): suivant(app), "CreationIdentityNext", page_ok(e, p))
 	go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	go.clip_text = false
 	go.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	go.custom_minimum_size.x = maxf(go.custom_minimum_size.x, C.px(340))
 	bas.add_child(go)
 	return page
 
@@ -238,54 +297,20 @@ static func _pilule(texte: String, actif: bool, couleur: Color, action: Callable
 
 # ---------------------------------------------------------------- visages
 
-static func _visages(app: Control, rangee: HBoxContainer, e: Dictionary, screen: Vector2i) -> void:
-	var col := _panneau(rangee, "CreationFaces", 0.8)
-	var tete := C.h(10)
-	tete.name = "CreationFacesFilters"
-	col.add_child(tete)
-	if screen.x >= 1600:
-		tete.add_child(_caps("Ton visage"))
-		tete.add_child(C.fill(Control.new()))
-	for g in [["f", "Femme"], ["h", "Homme"]]:
-		var valeur: String = g[0]
-		tete.add_child(_pilule(g[1], str(e.genre) == valeur, Charte.IVOIRE_2, func(): _changer(app, "genre", valeur), "CreationGenre_" + valeur, 18))
-	if screen.x < 1600: tete.add_child(C.fill(Control.new()))
-	else:
-		var filet := ColorRect.new()
-		filet.color = Charte.FILET
-		filet.custom_minimum_size = Vector2(1, C.px(30))
-		filet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		tete.add_child(filet)
+## Écran « Visage » : la grille seule, en grand ; les 8 visages du genre et de l'âge saisis à l'écran « Identité »,
+## plus la case « importer » et « Au hasard ».
+static func _visages(app: Control, rangee: HBoxContainer, e: Dictionary) -> void:
+	var col := _panneau(rangee, "CreationFaces", 1.0)
 	var tranche := Visage.tranche(age(e))
-	for debut: int in Visage.TRANCHES:
-		var d := debut
-		tete.add_child(_pilule("%d-%d" % [d, d + 9], tranche == d, Charte.IVOIRE_2, func(): _choisir_tranche(app, d), "CreationTranche_%d" % d, 16))
 	var grille := GrilleVisages.new()
 	grille.name = "CreationFacesGrid"
-	grille.ecart = C.px(14)
+	grille.ecart = C.px(16)
 	C.fill(grille, true)
 	col.add_child(grille)
 	if str(e.genre) in ["f", "h"]:
 		for id: String in Visage.visages(str(e.genre), tranche):
 			var visage_id := id
 			grille.add_child(_case(Visage.banque(id), str(e.visage) == id and not photo_active(e), func(): _choisir_visage(app, visage_id), "CreationFace_" + id, id))
-	else:
-		# Genre à choisir d'abord : deux grandes cases.
-		grille.colonnes = 2
-		grille.lignes = 1
-		for g in [["f", "Femme", "manager-f13"], ["h", "Homme", "manager-h13"]]:
-			var valeur: String = g[0]
-			var c := _case(Visage.banque(g[2]), false, func(): _changer(app, "genre", valeur), "CreationGenreCase_" + valeur, g[1])
-			var l := _caps(g[1], 30, Charte.IVOIRE)
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-			l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .8))
-			l.add_theme_constant_override("shadow_offset_y", 2)
-			c.add_child(l)
-			l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			l.offset_bottom = -C.px(16)
-			grille.add_child(c)
-	if str(e.genre) in ["f", "h"]:
 		# Case « importer » : disponible quels que soient le genre et l'âge.
 		var photo := Visage.photo(str(e.photo)) if not str(e.photo).is_empty() else null
 		# Photo gardée dans sa case : un clic la choisit de nouveau ; déjà choisie, un clic en importe une autre.
@@ -412,26 +437,32 @@ class GrilleVisages extends Container:
 
 # ---------------------------------------------------------------- fiche
 
-static func _fiche(app: Control, rangee: HBoxContainer, e: Dictionary, screen: Vector2i) -> void:
-	var colonne := C.v(14)
-	colonne.name = "CreationSheet"
-	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colonne.size_flags_stretch_ratio = 1.0
-	rangee.add_child(colonne)
-	_resultat(app, colonne, e)
+## Panneau des lignes d'un écran (fond rayé, une ligne par donnée).
+static func _lignes(rangee: HBoxContainer) -> VBoxContainer:
 	var cadre := PanelContainer.new()
 	cadre.name = "CreationSheetFields"
 	var s := Visuel._boite(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PANNEAU, 0)
-	s.content_margin_top = C.px(8); s.content_margin_bottom = C.px(8)
+	s.content_margin_top = C.px(10); s.content_margin_bottom = C.px(10)
 	cadre.add_theme_stylebox_override("panel", Charte.ombrer(s, Charte.RAYON_PANNEAU))
+	cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cadre.size_flags_stretch_ratio = 1.7
 	cadre.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	colonne.add_child(cadre)
+	rangee.add_child(cadre)
 	var lignes := C.v(0)
 	cadre.add_child(lignes)
+	return lignes
+
+## Écran « Identité » : genre, prénom et nom, naissance, nationalité, club de cœur.
+static func _page_identite(app: Control, rangee: HBoxContainer, e: Dictionary, screen: Vector2i) -> void:
+	var lignes := _lignes(rangee)
 	var compact := screen.x < 1600
 	var i := 0
+	var r := _ligne(lignes, "CreationRowGender", "Tu es", i); i += 1
+	for g in [["f", "Femme"], ["h", "Homme"]]:
+		var valeur: String = g[0]
+		r.add_child(_pilule(g[1], str(e.genre) == valeur, Charte.IVOIRE_2, func(): _changer(app, "genre", valeur), "CreationGenre_" + valeur, 20))
 	# Prénom et nom.
-	var r := _ligne(lignes, "CreationRowName", "Prénom", i); i += 1
+	r = _ligne(lignes, "CreationRowName", "Prénom", i); i += 1
 	r.add_child(_champ(app, "prenom", "CreationFirstName"))
 	var nom_caps := _caps("Nom", 16)
 	r.add_child(nom_caps)
@@ -475,8 +506,24 @@ static func _fiche(app: Control, rangee: HBoxContainer, e: Dictionary, screen: V
 		for k in NATIONS.size():
 			if NATIONS[k][0] == str(e.nation): autre.set_item_icon(choisi, Identity.flag_texture(NATIONS[k][1]))
 	r.add_child(autre)
+	# Club de cœur (facultatif).
+	r = _ligne(lignes, "CreationRowHeartClub", "Club de cœur", i); i += 1
+	var clubs: Array = app.pack_manager.creation_catalogue().filter(func(c: Dictionary): return c.get("playable", true))
+	clubs.sort_custom(func(a: Dictionary, b: Dictionary): return G.club_name(a) < G.club_name(b))
+	var noms: Array = ["—"]
+	var club_choisi := 0
+	for k in clubs.size():
+		noms.append(G.club_name(clubs[k]))
+		if int(clubs[k].id) == int(e.club): club_choisi = k + 1
+	r.add_child(_menu(noms, club_choisi, func(k: int): _changer(app, "club", int(clubs[k - 1].id) if k > 0 else -1), "CreationHeartClub", C.px(420)))
+
+## Écran « Parcours » : passé, ancien poste, diplôme, ton rugby, caractère.
+static func _page_parcours(app: Control, rangee: HBoxContainer, e: Dictionary, screen: Vector2i) -> void:
+	var lignes := _lignes(rangee)
+	var compact := screen.x < 1600
+	var i := 0
 	# Passé : joueur puis technicien.
-	r = _ligne(lignes, "CreationRowPast", "Passé", i); i += 1
+	var r := _ligne(lignes, "CreationRowPast", "Passé", i); i += 1
 	if not compact: r.add_child(_caps("Joueur", 13, Charte.IVOIRE_3))
 	for k in PASSES.size():
 		var p: Array = PASSES[k]
@@ -505,16 +552,6 @@ static func _fiche(app: Control, rangee: HBoxContainer, e: Dictionary, screen: V
 	for d: Array in CARACTERES:
 		var valeur: String = d[0]
 		r.add_child(_pilule(_accord(e, d[1], d[2]), str(e.caractere) == valeur, d[3], func(): _changer(app, "caractere", valeur), "CreationCharacter_" + valeur, 16))
-	# Club de cœur (facultatif).
-	r = _ligne(lignes, "CreationRowHeartClub", "Club de cœur", i); i += 1
-	var clubs: Array = app.pack_manager.creation_catalogue().filter(func(c: Dictionary): return c.get("playable", true))
-	clubs.sort_custom(func(a: Dictionary, b: Dictionary): return G.club_name(a) < G.club_name(b))
-	var noms: Array = ["—"]
-	var club_choisi := 0
-	for k in clubs.size():
-		noms.append(G.club_name(clubs[k]))
-		if int(clubs[k].id) == int(e.club): club_choisi = k + 1
-	r.add_child(_menu(noms, club_choisi, func(k: int): _changer(app, "club", int(clubs[k - 1].id) if k > 0 else -1), "CreationHeartClub", C.px(420)))
 
 ## Ligne de la fiche (fond rayé) : étiquette en capitales à gauche, contenu à droite.
 static func _ligne(parent: Node, id: String, titre: String, index: int) -> HBoxContainer:
@@ -568,9 +605,10 @@ static func _rafraichir(app: Control) -> void:
 	var nom := app.find_child("CreationIdentityLast", true, false) as Label
 	if nom != null: nom.text = str(e.nom).strip_edges().to_upper() if not str(e.nom).strip_edges().is_empty() else "NOM"
 	var go := app.find_child("CreationIdentityNext", true, false) as Button
-	if go != null: go.disabled = not complet(e)
-	var etape := app.find_child("CreationStepClub", true, false) as Button
-	if etape != null: etape.disabled = not complet(e)
+	if go != null: go.disabled = not page_ok(e, page(app))
+	for lien: Array in [["CreationStepFace", "visage"], ["CreationStepPath", "parcours"], ["CreationStepClub", "club"]]:
+		var etape := app.find_child(lien[0], true, false) as Button
+		if etape != null: etape.disabled = not accessible(e, lien[1])
 
 static func _menu(items: Array, choisi: int, action: Callable, id: String, largeur: int) -> OptionButton:
 	var o := OptionButton.new()
@@ -610,6 +648,71 @@ static func _resultat(app: Control, parent: Node, e: Dictionary) -> void:
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	C.fill(col)
 	r.add_child(col)
+	_noms_puces(col, e, C.h(10))
+
+## Écran « Visage » : le visage choisi en grand, la fiche (prénom, NOM, pastilles) dessous ;
+## la colonne d'à côté garde la place des futurs réglages du visage (une catégorie à la fois), Gabi en bas.
+static func _scene_visage(parent: Node, e: Dictionary) -> void:
+	var cadre := PanelContainer.new()
+	cadre.name = "CreationIdentityCard"
+	var s := Visuel._boite(Charte.PANNEAU.lerp(Charte.OR, .08), Color.TRANSPARENT, Charte.RAYON_PANNEAU, 0)
+	s.content_margin_left = C.px(24); s.content_margin_right = C.px(24)
+	s.content_margin_top = C.px(20); s.content_margin_bottom = C.px(20)
+	cadre.add_theme_stylebox_override("panel", Charte.ombrer(s, Charte.RAYON_PANNEAU))
+	cadre.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(cadre)
+	var r := C.h(24)
+	cadre.add_child(r)
+	var scene := C.v(10)
+	scene.name = "CreationFaceStage"
+	scene.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scene.size_flags_stretch_ratio = 1.5
+	r.add_child(scene)
+	var cadre_visage := AspectRatioContainer.new()
+	cadre_visage.ratio = 1.0
+	cadre_visage.stretch_mode = AspectRatioContainer.STRETCH_FIT
+	cadre_visage.alignment_horizontal = AspectRatioContainer.ALIGNMENT_BEGIN
+	C.fill(cadre_visage, true)
+	scene.add_child(cadre_visage)
+	var tex := texture(e)
+	var portrait := Panel.new()
+	portrait.name = "CreationIdentityPortrait"
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	portrait.add_theme_stylebox_override("panel", Visuel._boite(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
+	cadre_visage.add_child(portrait)
+	if tex != null:
+		var face := Visage.vue(tex, "Face")
+		portrait.add_child(face)
+		face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	else:
+		var vide := C.icon("people", 110, Charte.IVOIRE_3)
+		portrait.add_child(vide)
+		vide.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	var anneau := Panel.new()
+	anneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bord := Visuel._boite(Color.TRANSPARENT, Charte.OR, Charte.RAYON_CARTE, 0)
+	bord.set_border_width_all(maxi(2, C.px(5)))
+	anneau.add_theme_stylebox_override("panel", bord)
+	portrait.add_child(anneau)
+	anneau.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var puces := HFlowContainer.new()
+	puces.add_theme_constant_override("h_separation", C.px(10))
+	puces.add_theme_constant_override("v_separation", C.px(6))
+	_noms_puces(scene, e, puces)
+	# Place réservée aux réglages du visage ; Gabi en bas.
+	var reglages := C.v(0)
+	reglages.name = "CreationFaceTools"
+	reglages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reglages.size_flags_stretch_ratio = 1.0
+	r.add_child(reglages)
+	reglages.add_child(C.fill(Control.new(), true))
+	var gabi := C.h(0)
+	reglages.add_child(gabi)
+	_gabi(gabi)
+
+## Prénom, NOM en grand et pastilles (nationalité, âge, passé, ancien poste) de la fiche.
+static func _noms_puces(col: Node, e: Dictionary, puces: Container) -> void:
 	var prenom := C.label(str(e.prenom).strip_edges() if not str(e.prenom).strip_edges().is_empty() else "Prénom", 34, Charte.IVOIRE if not str(e.prenom).strip_edges().is_empty() else Charte.IVOIRE_3, true, 700)
 	prenom.name = "CreationIdentityFirst"
 	prenom.add_theme_font_override("font", Charte.TITRE_GRAS)
@@ -620,7 +723,6 @@ static func _resultat(app: Control, parent: Node, e: Dictionary) -> void:
 	nom.add_theme_font_override("font", Charte.TITRE_FICHE)
 	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(nom)
-	var puces := C.h(10)
 	puces.name = "CreationIdentityChips"
 	col.add_child(puces)
 	for n: Array in NATIONS:
