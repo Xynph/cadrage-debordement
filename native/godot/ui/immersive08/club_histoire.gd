@@ -188,7 +188,7 @@ static func _infrastructure_detail(app: Control, corps: Control) -> void:
 		Kit.texte(projects, 24, 104, "Installations du club · niveau %s / 10" % G.n(quote.level), Charte.IVOIRE, 740, 26).add_theme_font_override("font", Kit.texte_gras())
 		var tuile_niveau := Pastilles.tuile(Pastilles.euros_courts(quote.cost), "niveau %s" % G.n(quote.nextLevel), Pastilles.BLEU, Charte.PANNEAU_2, 26, "ClubFacilityNextLevel", true, func(): app._navigate("Finances"))
 		Pastilles.poser(projects, tuile_niveau, 24, 108)
-		var action := Kit.bouton_ivoire(projects, Rect2(24, 158, 300, 46), "Examiner le devis", func(): Strategy._send(app, "club_facility_upgrade", {"cost": quote.cost, "level": quote.level}, "Investir %s pour passer les installations au niveau %s ?" % [G.euros(quote.cost), G.n(quote.nextLevel)]), "ClubFacilityQuote")
+		var action := Kit.bouton_ivoire(projects, Rect2(24, 158, 300, 46), "Engager", func(): Strategy._appliquer(app, "club_facility_upgrade", {"cost": quote.cost, "level": quote.level}, true), "ClubFacilityQuote")
 		action.disabled = not data.get("available", false) or app.waiting or app.model.meta.get("trained", false) or app.model.meta.get("phase", "") != "league" or quote.used or not quote.affordable
 		var reason := Pastilles.pastille("1 par saison", Charte.IVOIRE_2, "calendar", "Un investissement par saison, avant la séance de la semaine.", 18, "ClubFacilityReason")
 		if quote.used: reason = Pastilles.pastille("Déjà engagée cette saison", Charte.IVOIRE_2, "check", "Une amélioration a déjà été engagée cette saison.", 18, "ClubFacilityReason")
