@@ -87,7 +87,7 @@ static func _bandeau_photo(app: Control, canvas: Control, data: Dictionary) -> v
 	hero.add_child(crest)
 	D.place(crest, Rect2(26, 46, 124, 135))
 	D.line(hero, Vector2(180, 41), Vector2(180, 184), Charte.IVOIRE_3, 2)
-	D.text(hero, 211, 118, "LE PARCOURS DU MANAGER", 70, Charte.IVOIRE, 700, 1248).add_theme_font_override("font", Charte.TITRE_FICHE)
+	D.text(hero, 211, 118, preload("res://ui/accord_manager.gd").a(app.model, "LE PARCOURS DU MANAGER", "LE PARCOURS DE LA MANAGER"), 70, Charte.IVOIRE, 700, 1248).add_theme_font_override("font", Charte.TITRE_FICHE)
 	var club := R.pastille(hero, 211, 172, G.club_name(app.model.club) + "  ·  " + P.league_name(app.model), Charte.IVOIRE_2, "shield", "CareerSousTitre")
 	var since: Variant = data.get("currentFrom", app.model.meta.get("season", 1))
 	R.pastille(hero, 211 + club.size.x / C.density + 10, 172, "Mandat depuis " + G.season_label(since), SEMAINES, "calendar", "CareerMandatDepuis")

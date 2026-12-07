@@ -28,12 +28,15 @@ Règles :
 - `compteurs.meilleurRang` : plus petit rang de championnat parmi ces saisons passées, null si aucun rang connu.
 - `saisons[].finale` : finale PERDUE (jamais vrai avec `titre`). `titre` : champion de ce championnat.
 - Saisons d'avant carrière (club-history.json) : seulement les années où le club a un rang, un titre ou une finale de
-  championnat ; elles peuvent être espacées (ex. 2008-09 puis 2025-26). `nbClubs` y vaut toujours null.
+  championnat ; une année de coupe gagnée ou en finale sans fait de championnat a sa ligne au nom de la coupe. Elles
+  peuvent être espacées (ex. 2008-09 puis 2025-26). `nbClubs` y vaut toujours null.
+- `rang` de la saison en cours : null tant qu'aucun match du championnat n'est joué.
 - `division.court` : nom court du jeu (identité), sinon le nom complet.
 - `objectif` : verdict des objectifs de la direction déjà archivés (tous tenus = atteint, aucun = rate, sinon moyen) ;
   null pour la saison en cours et les saisons sans objectif évalué.
-- `capitaine` : leader du vestiaire en fin de saison (le jeu ne note pas de capitaine par match) ; pour la saison en
-  cours, le leader du moment.
+- `capitaine` : joueur le plus souvent signataire du courrier du capitaine dans la saison (le jeu ne note pas de
+  capitaine par match) ; sans courrier, le premier au mental parmi les joueurs alignés, à défaut de l'effectif. Même
+  règle pour la saison en cours.
 - `compteurs.recordAffluence` : plus forte affluence d'un match à domicile enregistrée, null si rien d'enregistré.
 - `coupes` : au plus 5. `nombre` = titres dans cette compétition ; `etat` = "titre" si au moins un titre,
   "finale" si au moins une finale sans titre, sinon "aucune" ; `saison` = dernière saison du titre (ou de la finale).

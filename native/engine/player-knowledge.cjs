@@ -145,7 +145,7 @@ function factory(){
  // cost : coût d’observation, calculé une fois par vue par visibility() (le bonus du staff relit tout le staff).
  function scouting(s,p,staff=scout(s),cost=coutObservation(s)){
   const job=(s?.playerKnowledge?.jobs||[]).find(j=>j.playerId===p.id&&j.status!=='done'),workCycles=job?.workCycles??(staff?.level>=70?1:2),context={season:s.season,week:week(s),club:s.club};
-  const reason=p.owned?'Les joueurs du club sont déjà suivis.':s?.national?.role?.club===false?'Observation réservée au manager d’un club.':s.live?'Observation indisponible pendant le match.':s.phase==='ended'?'Saison terminée.':job?'Observation en cours.':pending(s).length>=4?'Quatre missions sont déjà en attente.':(s.clubs[s.club]?.cash??0)<cost?'Trésorerie insuffisante ('+montant(cost)+' €).':'';
+  const reason=p.owned?'Les joueurs du club sont déjà suivis.':s?.national?.role?.club===false?(s.identiteManager?.genre==='f'?'Observation réservée à la manager d’un club.':'Observation réservée au manager d’un club.'):s.live?'Observation indisponible pendant le match.':s.phase==='ended'?'Saison terminée.':job?'Observation en cours.':pending(s).length>=4?'Quatre missions sont déjà en attente.':(s.clubs[s.club]?.cash??0)<cost?'Trésorerie insuffisante ('+montant(cost)+' €).':'';
   return {available:!reason,reason,cost,workCycles,workUnit:'week',sourceScoutId:job?job.sourceScoutId:staff?.id??null,sourceScoutLevel:job?job.sourceScoutLevel:staff?.level??null,pending:!!job,job:job?{id:job.id,status:job.status,remaining:job.remaining,remainingWeeks:job.remaining}:null,context};
  }
  function plan(s,payload,effects={}){

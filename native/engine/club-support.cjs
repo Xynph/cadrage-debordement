@@ -42,7 +42,10 @@ function factory(){
  const calendarDay=s=>{try{return typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)?CDWorldCareer.calendarToday(s):null;}catch(e){return null;}};
  // Jour de référence des disponibilités : aujourd'hui (calendrier journalier) ; en cadence hebdomadaire, le jour du match
  // du club dans la semaine en cours (la semaine n'a pas d'autre jour), sinon son lundi.
- const referenceDay=s=>{const d=calendarDay(s);if(!d||s.worldMode?.day!==undefined)return d;try{return CDWorldCareer.userFixture(s)?.date||d;}catch(e){return d;}};
+ // Avant-saison : le calendrier du moteur est encore à l'ouverture ; la référence est le jour de la préparation (sinon
+ // une commotion d'amical serait close aussitôt). Lignes de journal d'avant les amicaux joués : comme alors.
+ const jourPreparation=s=>globalThis.nativeAncienAmicaux!==true&&typeof CDPreseason!=='undefined'?CDPreseason.pending(s)?.today??null:null;
+ const referenceDay=s=>{const p=jourPreparation(s);if(p)return p;const d=calendarDay(s);if(!d||s.worldMode?.day!==undefined)return d;try{return CDWorldCareer.userFixture(s)?.date||d;}catch(e){return d;}};
  const protocolOf=p=>p?.commotion?.protocole||null;
  const MOTIFS=Object.freeze({1:'signes évidents de commotion, sortie définitive',2:'évaluation HIA non concluante pendant le match',3:'commotion diagnostiquée après le match (HIA2 ou HIA3)'});
  // Antécédent au sens de World Rugby, lu avant d'inscrire la commotion du `date`.

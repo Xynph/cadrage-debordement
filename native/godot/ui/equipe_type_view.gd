@@ -519,7 +519,7 @@ func _entraineur(equipe: Dictionary) -> void:
 		return
 	var cadre := _boite(scene, zone, PANNEAU, 14, Tableau.OR, 2)
 	cadre.name = "EquipeTypeBas"
-	_texte(cadre, Rect2(18, 10, 372, 30), "ENTRAÎNEUR DE LA JOURNÉE", 24, Tableau.OR, HORIZONTAL_ALIGNMENT_LEFT, Tableau.CHIFFRES)
+	_texte(cadre, Rect2(18, 10, 372, 30), preload("res://ui/accord_manager.gd").a(app.model, "ENTRAÎNEUR DE LA JOURNÉE", "ENTRAÎNEUSE DE LA JOURNÉE") if equipe.get("entraineur") is Dictionary and bool(equipe.entraineur.get("manager", false)) else "ENTRAÎNEUR DE LA JOURNÉE", 24, Tableau.OR, HORIZONTAL_ALIGNMENT_LEFT, Tableau.CHIFFRES)
 	var coach: Variant = equipe.get("entraineur")
 	if not coach is Dictionary:
 		_paragraphe(cadre, Rect2(18, 46, 372, 80), "Pas d'entraîneur de la journée (aucune victoire).", 21, Tableau.FAIBLE, HORIZONTAL_ALIGNMENT_LEFT)

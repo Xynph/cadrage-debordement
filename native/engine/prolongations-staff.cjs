@@ -254,8 +254,8 @@ function dsContratsLiguesJuillet(){
  if(!destinations.has(S.club)||destinations.get(S.club)===budgetLigue(S.club))return null;
  return S.clubs.map(c=>destinations.get(c.id)??budgetLigue(c.id));
 }
-function dsContratsPlafond(joueurs,ligue){
- const plafond=typeof budgetActif==='function'&&budgetActif()?budgetPlafondAnnuel(club(),joueurs,ligue):null;
+function dsContratsPlafond(joueurs,ligue,saison){
+ const plafond=typeof budgetActif==='function'&&budgetActif()?budgetPlafondAnnuel(club(),joueurs,ligue,saison):null;
  return plafond?plafond/52:Infinity;
 }
 function dsContratsDirecteur(){const d=S.clubDirections?.clubs?.[S.club]?.director;return {nom:typeof d?.name==='string'?d.name:'',evaluation:Number.isFinite(d?.traits?.evaluation)?d.traits.evaluation:50};}
@@ -385,7 +385,7 @@ function dsContratsRefus(kind,playerId){
   }else{
    const projet=dsContratsProjection(mouvements).concat(dsContratsJoueurProjete(p,dsContratsSalaireDemande(p)));
    const ligue=typeof budgetActif==='function'&&budgetActif()?dsContratsLiguesJuillet()?.[S.club]:undefined;
-   masse=dsContratsMasseProjetee(projet);plafond=dsContratsPlafond(projet,ligue);
+   masse=dsContratsMasseProjetee(projet);plafond=dsContratsPlafond(projet,ligue,S.season+1);
   }
   if(masse>plafond)return 'Le plafond salarial de la ligue ne le permet pas.';
   if((club().cash??0)<contractFee(p,'renew'))return 'Trésorerie insuffisante pour la prime de signature.';

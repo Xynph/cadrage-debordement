@@ -85,7 +85,7 @@ static func nouvelle_carriere(app: Control) -> void:
 	if app.waiting: return
 	app.bridge.career_slots_changed.connect(func(_slots: Dictionary):
 		liberer(app)
-		if app.bridge.last_response_ok: Entry.begin_creation(app), CONNECT_ONE_SHOT)
+		if app.bridge.last_response_ok: Entry.begin_creation(app, true), CONNECT_ONE_SHOT)
 	app._command("career_slots", {"action": "new"})
 
 ## Sans carrière, le moteur répond « career_slots » sans modèle : l'attente de l'application ne se lèverait jamais.
@@ -249,7 +249,7 @@ class Carrieres extends VBoxContainer:
 		var fait := _pending
 		_pending = ""
 		if fait in ["open", "new"] and _app.bridge.last_response_ok:
-			if fait == "new": Entry.begin_creation(_app)
+			if fait == "new": Entry.begin_creation(_app, true)
 			return
 		_render()
 		if fait == "delete": _etat.text = "Carrière supprimée."

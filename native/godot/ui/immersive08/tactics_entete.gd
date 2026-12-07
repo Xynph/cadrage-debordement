@@ -158,7 +158,7 @@ static func _feuille(app: Control, page: Control, x: float, limite: float, rappe
 	if bool(quota.get("applies", false)):
 		var compte := int(quota.get("currentSheet", 0)) + int(quota.get("doublon", 0))
 		var alerte := bool(quota.get("alert", false))
-		var texte := "%s %d/%d" % [str(quota.get("label", "JIFF")), compte, int(quota.get("target", 16))]
+		var texte := "%s %d/%s" % [str(quota.get("label", "JIFF")), compte, String.num(float(quota.get("target", 16)), 1).trim_suffix(".0").replace(".", ",")]
 		var bulle: String = app.SquadViews.quota_line(quota) + "\n" + app.SquadViews.quota_tooltip(quota)
 		var q := _pastille(page, x, y, texte, "warning" if alerte else "flag", "LineupJiffNotice", Pieces.ROUGE if alerte else Pieces.BLEU, Callable(), bulle)
 		x += float(q[1]) + 10

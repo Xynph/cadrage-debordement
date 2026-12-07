@@ -107,7 +107,8 @@ func _navigation() -> void:
 		tabs.append(control)
 	for entry: Array in [[1486, "Classements", "trophy"], [1691, "Calendrier", "calendar"], [1896, "Parcours du manager", "flag"]]:
 		var destination: String = "Carrière" if entry[1] == "Parcours du manager" else entry[1]
-		D.button(self, Rect2(entry[0], 333, 352 if destination == "Carrière" else 192, 43), entry[1], func(): app._navigate(destination), false, entry[2], true, PRIMARY, "Section_" + destination)
+		var libelle: String = preload("res://ui/accord_manager.gd").a(app.model, entry[1], "Parcours de la manager") if destination == "Carrière" else str(entry[1])
+		D.button(self, Rect2(entry[0], 333, 352 if destination == "Carrière" else 192, 43), libelle, func(): app._navigate(destination), false, entry[2], true, PRIMARY, "Section_" + destination)
 
 func _display() -> void:
 	_clear(workspace)

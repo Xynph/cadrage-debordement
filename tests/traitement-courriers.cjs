@@ -16,7 +16,8 @@ const horloge = require('../native/engine/horloge.cjs');
 
 const sha = text => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 const ouvrir = dir => M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false });
-const APPUIS = Number(process.env.TRAITEMENT_APPUIS || 6);
+// Sept appuis : une blessure d’amical ajoute un arrêt en préparation ; il en faut un après l’ouverture, où arrivent les courriers.
+const APPUIS = Number(process.env.TRAITEMENT_APPUIS || 7);
 
 function creer() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-traitement-'));

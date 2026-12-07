@@ -348,7 +348,7 @@ static func build_sidebar(m: Control, parent: Node) -> void:
 	left.add_child(G.separator())
 	var navigation := G.scroll(left)
 	navigation.get_parent().name = "CareerNavigation"
-	navigation.add_child(G.label("CARNET DE L'ENTRAÎNEUR", 10, G.MUTED))
+	navigation.add_child(G.label(preload("res://ui/accord_manager.gd").a(m.model, "CARNET DE L'ENTRAÎNEUR", "CARNET DE L'ENTRAÎNEUSE"), 10, G.MUTED))
 	for chapter: Dictionary in m.NAV_CHAPTERS:
 		var active: bool = m.route in chapter.routes
 		var destination: String = str(m.route if active else m.chapter_routes.get(chapter.label, chapter.routes[0]))

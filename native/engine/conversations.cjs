@@ -135,7 +135,7 @@ function factory(donnees){
   if(rivaux[0]&&texte(rivaux[0].name,80))v.concurrent=rivaux[0].name;
   return v;
  }
- const remplir=(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(v,k)?v[k]:m);
+ const remplir=(t,v)=>(typeof accordTexte==='function'?accordTexte(t):t).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(v,k)?v[k]:m);
  const complet=(t,v)=>(t.match(/\{(\w+)\}/g)||[]).every(m=>Object.hasOwn(v,m.slice(1,-1)));
  // Choix d'une formulation : celles du caractère d'abord, l'intensité (fort) aux degrés extrêmes, sans les variables
  // manquantes ni les formulations dites récemment à ce joueur ; départage par hachage.

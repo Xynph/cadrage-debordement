@@ -267,6 +267,15 @@ func creation_sans_pack() -> void:
 	check(app.pack_manager.mode("creation") == "world-champ" and app.pack_manager.selected_id("creation") == "base", "Le modèle présente effectivement la base en mode Monde")
 	check(press("EntryNewCareer"), "La préférence absente laisse Nouvelle carrière utilisable")
 	await wait_engine()
+	# Étape « 1 Toi » d'abord (qui es-tu ?, 07/12/2026) ; le catalogue des clubs suit (étape 2).
+	check(app.route == "Création" and node("CreationIdentityTitle") != null, "Nouvelle carrière ouvre d'abord l'étape 1 Toi")
+	app.management_ui["creation_step"] = "club"
+	app._render()
+	await settle()
+	await wait_engine()
+	var attente := Time.get_ticks_msec() + 60000
+	while node("CreationClubGrid") == null and Time.get_ticks_msec() < attente: await process_frame
+	await settle()
 	var grille := node("CreationClubGrid")
 	var clubs: Array[Node] = []
 	if grille != null: clubs = grille.find_children("CreationClub*", "Button", true, false)

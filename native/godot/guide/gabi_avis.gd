@@ -439,8 +439,9 @@ static func quota(model: Dictionary) -> Dictionary:
 	var data := quota_donnees(model)
 	if data.is_empty(): return {}
 	var label := str(data.get("label", "JIFF"))
-	var cible := int(_nombre(data.get("target"), 16))
-	var need := int(_nombre(data.get("need"), cible))
+	var objectif := float(_nombre(data.get("target"), 16))
+	var cible := String.num(objectif, 1).trim_suffix(".0").replace(".", ",")
+	var need := int(_nombre(data.get("need"), ceilf(objectif)))
 	var current := int(_nombre(data.get("current"), 0))
 	var changes: Array = []
 	for change: Variant in data.get("changes", []) if data.get("changes") is Array else []:
@@ -452,8 +453,8 @@ static func quota(model: Dictionary) -> Dictionary:
 	var moyenne := ""
 	if data.get("average") != null: moyenne = " (moyenne de la saison %s)" % _virgule(float(data.average))
 	var perdu := bool(data.get("outOfReach", false))
-	var court := "%s, il en faut %d à ce match pour tenir les %d de moyenne%s." % [situation, need, cible, moyenne]
-	if perdu: court = "%s, mais même une feuille pleine ne tiendrait plus les %d de moyenne%s. Limite la casse." % [situation, cible, moyenne]
+	var court := "%s, il en faut %d à ce match pour tenir les %s de moyenne%s." % [situation, need, cible, moyenne]
+	if perdu: court = "%s, mais même une feuille pleine ne tiendrait plus les %s de moyenne%s. Limite la casse." % [situation, cible, moyenne]
 	if changes.is_empty():
 		var sans := _resultat(court + " Je n'ai personne de qualifié et disponible au bon poste : il faudra aller chercher un joueur.", "mise_en_garde", NEGATIF)
 		sans["plus"] = sans.texte

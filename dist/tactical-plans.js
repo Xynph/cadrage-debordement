@@ -308,7 +308,7 @@ function numericalStaffAdvice(l){
  if(yellows.length)clockNote='Carton jaune : fin d’exclusion dans '+Math.min(...yellows)+' minute(s) de jeu au plus tôt.';
  else if(replaceable.length)clockNote='Rouge remplaçable : remplacement envisageable dans '+Math.min(...replaceable)+' minute(s) de jeu au plus tôt, si un joueur éligible est disponible.';
  else if((sh.redCards||[]).some(c=>c.until===null))clockNote='Rouge définitif : aucun remplacement autorisé pour cette exclusion.';
- const scoreNote=margin>0?'tu mènes de '+margin+' point(s)':margin<0?'tu es mené de '+(-margin)+' point(s)':'le score est à égalité';
+ const scoreNote=margin>0?'tu mènes de '+margin+' point(s)':margin<0?'tu es '+(typeof accordManager==='function'?accordManager('mené','menée'):'mené')+' de '+(-margin)+' point(s)':'le score est à égalité';
  const recommended=[
   {kind:'attack',value:attack,reason:attackWhy},
   {kind:'defence',value:defence,reason:defenceWhy}

@@ -296,6 +296,11 @@ func _run() -> void:
 		return
 	app.timer.stop()
 	await press(named("EntryNewCareer"))
+	# Étape « 1 Toi » d'abord (qui es-tu ?, 07/12/2026) ; le choix du club suit (étape 2).
+	check(named("CreationIdentityTitle") != null, "Nouvelle carrière ouvre d'abord l'étape 1 Toi")
+	app.management_ui["creation_step"] = "club"
+	app._render()
+	await settle()
 	var start := named("CreationNext") as Button
 	check(named("CreationCompetitionSummary") != null and named("CreationClubTitle") == null and start != null and start.disabled, "La création présente le championnat avant le choix d’un club")
 	check(named("CreationPagination") == null and app.find_children("CreationClub*", "Button", true, false).size() == 14, "Toute l’Élite est présente dans une seule liste")

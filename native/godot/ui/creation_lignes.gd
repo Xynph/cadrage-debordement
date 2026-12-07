@@ -571,24 +571,35 @@ static func cadre2(app: Control, page: Control) -> Control:
 	var etapes := C.h(14)
 	etapes.name = "CreationSteps"
 	rangee.add_child(_centrer(etapes))
-	# Fil « 1 Club › 2 Carrière » : libellés en capitales à l'affichage ; « 1 Club » ramène au choix du club.
-	var club_lien := _lien("", func():
+	# Fil « 1 Identité › 2 Visage › 3 Parcours › 4 Club › 5 Carrière » : libellés en capitales à l'affichage ; les trois
+	# premiers ramènent aux écrans du manager, « 4 Club » au choix du club.
+	var Identite: GDScript = load("res://ui/immersive08/creation_identite.gd")
+	var fiche: Dictionary = Identite.etat(app)
+	var liens: Array = []
+	for k in Identite.PAGES.size():
+		var ecran: Array = Identite.PAGES[k]
+		var cible: String = ecran[0]
+		liens.append(["%d  %s" % [k + 1, ecran[1]], str(ecran[2]), func(): Identite.aller(app, cible), not Identite.accessible(fiche, cible)])
+	liens.append(["4  Club", "CreationStepClub", func():
 		app.management_ui["creation_step"] = "club"
-		app._render(), "CreationStepClub", 23)
-	var club_t := C.label("1  Club", 23, Charte.IVOIRE_2, true, 700)
-	club_t.uppercase = true
-	club_t.add_theme_font_override("font", Charte.TITRE_GRAS)
-	club_t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	club_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	club_t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	club_lien.add_child(club_t)
-	club_t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	club_lien.custom_minimum_size.x = Charte.TITRE_GRAS.get_string_size("1  CLUB", HORIZONTAL_ALIGNMENT_LEFT, -1, club_t.get_theme_font_size("font_size")).x + C.px(10)
-	etapes.add_child(_centrer(club_lien))
-	etapes.add_child(_centrer(_fixe(_t("›", 20, Charte.IVOIRE_3))))
+		app._render(), false])
+	for l: Array in liens:
+		var lien := _lien("", l[2], l[1], 23)
+		lien.disabled = l[3]
+		var texte := C.label(str(l[0]), 23, Charte.IVOIRE_2, true, 700)
+		texte.uppercase = true
+		texte.add_theme_font_override("font", Charte.TITRE_GRAS)
+		texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lien.add_child(texte)
+		texte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		lien.custom_minimum_size.x = Charte.TITRE_GRAS.get_string_size(str(l[0]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, texte.get_theme_font_size("font_size")).x + C.px(10)
+		etapes.add_child(_centrer(lien))
+		etapes.add_child(_centrer(_fixe(_t("›", 20, Charte.IVOIRE_3))))
 	var actif := C.v(2)
 	etapes.add_child(_centrer(actif))
-	var actif_t := C.label("2  Carrière", 23, Charte.IVOIRE, true, 800)
+	var actif_t := C.label("5  Carrière", 23, Charte.IVOIRE, true, 800)
 	actif_t.uppercase = true
 	actif_t.name = "CreationStepCareer"
 	actif_t.add_theme_font_override("font", Charte.TITRE_EXTRA)

@@ -141,7 +141,7 @@ function a2rDecision(id){
 // versées à la clôture, sont comptées avant le soutien ordinaire du propriétaire (une seule fois : rien n'est écrit ici).
 function a2rReglementLigue(compte){
  const prime=nativeClubBudget.primeClassement(compte.division,compte.rang,compte.taille);
- return prime-nativeClubBudget.regles({division:compte.division,masseAnnuelle:compte.masse,recettes:compte.recettes+prime}).amende;
+ return prime-nativeClubBudget.regles({division:compte.division,masseAnnuelle:compte.masse,recettes:compte.recettes+prime,saison:S.clubBudget?.saison??S.season,reglesOfficielles:S.reglesOfficielles?.version===1}).amende;
 }
 function a2rSituation(c,ancien=globalThis.nativeReglesDettesJournal===0,reglement=false){
  const b=S.clubBudget,compte=b?.clubs?.[c.id],info=worldClub(c.id);

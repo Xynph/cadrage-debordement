@@ -22,6 +22,12 @@ const HISTORIQUES = Object.freeze({
   'sr-au': 'Championnat australien 2020–21', 'sr-nz': 'Championnat néo-zélandais 2020–21',
   'sr-trans-tasman': 'Championnat trans-tasman 2021',
 });
+// Leurs noms courts (colonne de la frise : le nom complet y serait coupé).
+const COURTS = Object.freeze({
+  'eng-third': 'D3 anglaise', 'jlo-d3': 'Japon D3', 'jp-top-league': 'Ancienne élite', 'jp-company': 'Japon entreprises',
+  'jp-national': 'Japon national', 'jp-top-challenge': 'Ancienne D2', 'sr-au': 'Australie',
+  'sr-nz': 'Nouvelle-Zélande', 'sr-trans-tasman': 'Trans-tasman',
+});
 const MAX_SAISONS = 10, MAX_COUPES = 5;
 const ANNEE_CARRIERE = 2026; // saison 1 = 2026-27 : année de fin 2027
 
@@ -32,12 +38,14 @@ const entier = x => Number.isSafeInteger(x) ? x : null;
 function nomDe(identities, id) {
   const i = identities?.[id];
   const nom = typeof i?.name === 'string' && i.name ? i.name : HISTORIQUES[id] || String(id);
-  const court = typeof i?.shortName === 'string' && i.shortName ? i.shortName : nom;
+  const court = typeof i?.shortName === 'string' && i.shortName ? i.shortName : COURTS[id] || nom;
   return { nom, court };
 }
 const division = (identities, id) => ({ id: String(id), ...nomDe(identities, id) });
 
-// Saisons d'avant carrière : une ligne par année où le club a un rang, un titre ou une finale de championnat.
+// Saisons d'avant carrière : une ligne par année où le club a un rang, un titre ou une finale de championnat ; une
+// année sans fait de championnat mais avec une coupe gagnée ou en finale a sa ligne au nom de la coupe (le trophée de
+// la salle mène ainsi à sa colonne).
 function saisonsAvant(history) {
   const parAnnee = new Map();
   for (const r of array(history?.results)) {
@@ -51,6 +59,14 @@ function saisonsAvant(history) {
     if (rang !== null) { l.competition = r.competition; l.rang = rang; }
     l.titre = l.titre || titre; l.finale = (l.finale || finale) && !l.titre;
     parAnnee.set(r.year, l);
+  }
+  for (const r of array(history?.results)) {
+    if (!r || !COUPES.includes(r.competition) || !Number.isSafeInteger(r.year) || r.year > ANNEE_CARRIERE) continue;
+    const titre = Number.isSafeInteger(r.titles) && r.titles > 0 || r.finish === 'final' && r.wonFinal === true;
+    const finale = r.finish === 'final' && r.wonFinal !== true;
+    const l = parAnnee.get(r.year);
+    if (!titre && !finale || l && !COUPES.includes(l.competition)) continue;
+    if (!l || titre && !l.titre) parAnnee.set(r.year, { year: r.year, competition: r.competition, rang: null, titre, finale });
   }
   return [...parAnnee.values()].sort((a, b) => a.year - b.year).map(l => ({ year: l.year, competition: l.competition, rang: l.rang, nbClubs: null, titre: l.titre, finale: l.finale, source: 'histoire' }));
 }

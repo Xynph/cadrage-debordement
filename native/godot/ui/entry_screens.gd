@@ -115,7 +115,7 @@ static func home(app: Control) -> Control:
 		choices.add_child(G.label("Saison %s · %s" % [G.season_label(app.model.meta.get("season", 1)), app.model.meta.get("roundLabel", "Journée " + G.n(int(app.model.meta.get("round", 0)) + 1))], 12, G.MUTED))
 		choices.add_child(G.button("REPRENDRE LA CARRIÈRE  →", func(): app._navigate("Réception"), true))
 	var locked:bool=app.model.is_empty() or app.model.get("meta",{}).get("recoveryRequired",false)
-	var new_career:=G.button("NOUVELLE CARRIÈRE", func(): begin_creation(app), club.is_empty())
+	var new_career:=G.button("NOUVELLE CARRIÈRE", func(): begin_creation(app, true), club.is_empty())
 	new_career.disabled=locked
 	choices.add_child(new_career)
 	var importing:=G.button("IMPORTER UNE CARRIÈRE", func(): app.open_file(true))
@@ -167,9 +167,14 @@ static func creation_format(app: Control, division: String) -> Array:
 static func creation_season(app: Control, division: String) -> String:
 	return str(_competition_identity(app, division).get("startSeasonLabel", ""))
 
-static func begin_creation(app: Control) -> void:
+## Création remise à zéro. `identite` (boutons « Nouvelle carrière » du joueur) : la création s'ouvre sur l'étape
+## « 1 Toi » (qui es-tu ?, creation_identite.gd) ; sans elle (outils, tests), directement sur le choix du club.
+static func begin_creation(app: Control, identite: bool = false) -> void:
 	app.management_ui.erase(CREATION_SELECTION)
 	app.management_ui.erase(CREATION_STEP)
+	app.management_ui.erase("creation_manager")
+	app.management_ui.erase("creation_toi")
+	if identite: app.management_ui[CREATION_STEP] = "toi"
 	app.management_ui.erase(LeagueDetail.SELECTION)
 	app.management_ui.erase("creation_role")
 	app.management_ui.erase("creation_nation")
@@ -595,6 +600,9 @@ static func _create(app: Control, selected: Dictionary, mode: String) -> void:
 		payload.nationalRole = role
 		payload.nation = app.management_ui.get("creation_nation", "")
 	# « Je connais déjà » (options de carrière) : lu par Gabi à la création (l'état d'écran peut être rejoué par l'historique).
+	# Identité du manager (étape « 1 Toi ») : envoyée seulement si la fiche est complète.
+	var manager: Dictionary = load("res://ui/immersive08/creation_identite.gd").payload(app)
+	if not manager.is_empty(): payload.manager = manager
 	var connu := bool(app.management_ui.get("creation_connu", false)) and role != "nation"
 	var action := func():
 		app.set_meta("creation_connu", connu)
@@ -644,6 +652,9 @@ static func creation(app: Control) -> Control:
 	var screen := app.get_window().size
 	C.configure(screen.y, screen.x)
 	var modern: bool = app.pack_manager.creation_mode == "auto"
+	# Étape « 1 Toi » : qui es-tu ? (visage et fiche du manager), avant le club et le rôle.
+	if modern and str(app.management_ui.get(CREATION_STEP, "club")) == "toi":
+		return load("res://ui/immersive08/creation_identite.gd").build(app)
 	var page := C.v(10) if modern else G.v(16)
 	page.name="CarnetCreation"
 	G.fill(page,true)
