@@ -244,6 +244,19 @@ func controles_donnees() -> void:
 		for s: Dictionary in D.filtrer(archives, filtre, ""):
 			check(not s.articles.is_empty(), "Aucune semaine vide avec le filtre « %s » (semaine %s)" % [filtre, str(s.numero)])
 			for a: Dictionary in s.articles: check(str(a.journaliste.outlet) == filtre, "Le filtre « %s » ne garde que ce média" % filtre)
+	# Rubrique (Historique en journal, choix 46) : ne garde que cette rubrique, sur toutes les semaines ; « » = toutes.
+	check(D.filtrer(archives, "", "", "").size() == archives.size(), "Sans rubrique : toutes les semaines")
+	for rubrique: String in ["Match", "Terrain"]:
+		var attendu_r := 0
+		for s: Dictionary in archives:
+			for a: Dictionary in s.articles:
+				if str(a.rubrique) == rubrique: attendu_r += 1
+		var obtenu_r := 0
+		for s: Dictionary in D.filtrer(archives, "", "", rubrique):
+			for a: Dictionary in s.articles:
+				obtenu_r += 1
+				check(str(a.rubrique) == rubrique, "La rubrique « %s » ne garde qu'elle (%s)" % [rubrique, str(a.titre)])
+		check(obtenu_r == attendu_r, "La rubrique « %s » garde tous ses articles (%d / %d)" % [rubrique, obtenu_r, attendu_r])
 	# Espaces insécables : nombre et unité, milliers.
 	var typo: String = D._typo("2 340 spectateurs, 60 % et 7 points")
 	check(typo == "2 340 spectateurs, 60 % et 7 points", "Espaces insécables dans les milliers et entre le nombre et son unité : " + typo.replace(" ", "_"))
@@ -648,6 +661,16 @@ func run() -> void:
 		check(petite_fenetre("RevueArticle") != null, "Un article des archives ouvre sa petite fenêtre")
 		fermer_petite_fenetre()
 		await settle(4)
+	# Historique en journal (choix 46) : bande des semaines, numéro en kiosque, colonne « En kiosque » en 1080p ; son bouton rend le Journal.
+	# Carrière neuve sans rencontre archivée : la bande n'a que le numéro en kiosque.
+	check(page().find_child("RevueSemaineKiosque", true, false) != null and (archives.is_empty() or not page().find_children("RevueSemaine_*", "Button", true, false).is_empty()), "Historique : bande des semaines et numéro en kiosque")
+	check(page().find_child("RevueRecherche", true, false) != null and page().find_child("RevueArchives", true, false).is_ancestor_of(page().find_child("RevueRecherche", true, false)), "Historique : la recherche est dans l'en-tête de la feuille")
+	var bouton_journal := page().find_child("RevueKiosqueJournal", true, false) as Button
+	check(bouton_journal != null, "Historique 1080p : colonne « En kiosque » et bouton du Journal")
+	if bouton_journal != null:
+		await click(bouton_journal)
+		check(page().find_child("RevuePapier", true, false) != null, "Le bouton du kiosque ouvre le Journal")
+		await click(page().find_child("RevueVueHistorique", true, false))
 	# Retour au Journal ; 1280 × 720 : même feuille, cibles de 24 px.
 	await click(page().find_child("RevueVueJournal", true, false))
 	root.size = Vector2i(1280, 720)

@@ -586,6 +586,46 @@ static func _lettrine(parent: Control, x: float, y: float, w: float, texte: Stri
 	return h + 10.0
 
 # ---- L'Historique ---------------------------------------------------------------------------------------------------------
+## Choix 46 de Léo (mélange validé du 07/12/2026) : les archives se lisent comme un vrai journal. À gauche le kiosque de la
+## région (médias, signatures, part de chaque rubrique) ; à droite l'en-tête « Les archives » (recherche, rubriques), la bande des
+## semaines et la page de la semaine choisie : la une et sa photo, deux articles, puis la colonne « En kiosque » du numéro en cours.
+## Recherche, média et rubrique portent sur toutes les archives ; `page` est la semaine choisie (0 = la plus récente).
+## Petite fenêtre (densité < 0,75) : sans la colonne « En kiosque », sans dates ni médias secondaires (maquette 1280).
+
+const HAUT_FEUILLE := 1050.0
+const PAPIER_CARTE := Color("fbf7ec")
+const ROUGE_KIOSQUE := Color("b8432f")
+const ORDRE_RUBRIQUES := ["Match", "Terrain", "Mercato", "Le club", "Affiche", "Classement", "Infirmerie", "Coulisses"]
+const COULEURS_RUBRIQUES := {"Match": Color("c0392b"), "Terrain": Color("1f7a5a"), "Mercato": Color("7b4fb0"), "Le club": Color("1f5fa0"),
+	"Affiche": Color("1f5fa0"), "Classement": Color("8a5d10"), "Infirmerie": Color("b8432f"), "Coulisses": Color("4a5a66")}
+
+static func _couleur_rubrique(r: String) -> Color:
+	return COULEURS_RUBRIQUES.get(r, ENCRE_2)
+
+## « 12 sept. » : la date courte sans le jour de la semaine.
+static func _jour_mois(d: String) -> String:
+	var morceaux := Donnees.date_courte(d).split(" ")
+	return " ".join(morceaux.slice(1)) if morceaux.size() > 1 else ""
+
+## Largeur d'un texte sur une ligne, en unités du gabarit (plancher de 12 px compris).
+static func _largeur(texte: String, police: Font, taille: float) -> float:
+	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+
+## Hauteur que prendrait `_t` pour ce texte, sans rien poser.
+static func _haut(texte: String, police: Font, taille: float, w: float, max_lignes: int = 0, ratio: float = 1.25) -> float:
+	var px := maxi(12, C.px(taille))
+	var n := _lignes(police, texte, px, float(C.px(w)))
+	if max_lignes > 0: n = mini(n, max_lignes)
+	return n * float(roundi(px * ratio)) / C.density
+
+## Pastille arrondie (nombre, score) ; rend sa largeur.
+static func _pastille(parent: Control, x: float, y: float, h: float, texte: String, fond: Color, encre: Color, taille: float = 18.0, nom: String = "") -> float:
+	var w := maxf(h, _largeur(texte, C.BOLD, taille) + h * 0.8)
+	var rond := D.rect(parent, Rect2(x, y, w, h), fond, ceili(h / 2.0))
+	if not nom.is_empty(): rond.name = nom
+	var ht := _haut(texte, C.BOLD, taille, w, 1, 1.2)
+	_t(parent, x, y + (h - ht) / 2.0, w, texte, C.BOLD, taille, encre, HORIZONTAL_ALIGNMENT_CENTER, 1, 1.2)
+	return w
 
 static func _historique(page: Control, ctx: Dictionary) -> float:
 	var etat: Dictionary = ctx.etat
@@ -593,56 +633,52 @@ static func _historique(page: Control, ctx: Dictionary) -> float:
 	var tous: Array = []
 	for s: Dictionary in archives: tous.append_array(s.articles)
 	ctx["lecture"] = tous
-	# Filtres : médias, recherche
-	var y := HAUT + 66.0
-	D.text(page, 0, y + 33, "ARCHIVES DE LA SAISON", 21, Charte.IVOIRE_2, 700, 330)
-	var compte := {}
-	for a: Dictionary in tous:
-		var o := str(a.get("journaliste", {}).get("outlet", ""))
-		compte[o] = int(compte.get(o, 0)) + 1
-	var fx := 340.0
-	var choisir := func(f: String):
-		etat["filtre"] = f
-		etat["page"] = 0
-		page.app._render(false)
-	var filtre := str(etat.get("filtre", ""))
-	var lab := "Tous  %d" % tous.size()
-	var wp := _largeur_bold(lab) + 44.0
-	var noms := compte.keys()
-	noms.sort()
-	# Un seul média parmi les archives : les filtres n'apportent rien, seul le champ de recherche reste.
-	if noms.size() < 2: noms = []
-	else:
-		_pilule(page, Rect2(fx, y, wp, 52), lab, filtre == "", func(): choisir.call(""), "RevueFiltreTous")
-		fx += wp + 10.0
-	for o: Variant in noms:
-		if str(o).is_empty(): continue
-		var nom := str(o)
-		var lb := "%s  %d" % [nom, int(compte[o])]
-		var wf := _largeur_bold(lb) + 44.0
-		_pilule(page, Rect2(fx, y, wf, 52), lb, filtre == nom, func(): choisir.call(nom), "RevueFiltre_" + nom.validate_node_name())
-		fx += wf + 10.0
+	var dense := C.dense()
+	var y0 := HAUT + 66.0
+	var feuille := _feuille(page, y0, "RevueArchives")
+	feuille.size.y = C.px(HAUT_FEUILLE)
+	var p := 28.0
+	var kw := 400.0 if dense else 430.0
+	_kiosque_gauche(feuille, ctx, tous, Rect2(p, 18, kw, HAUT_FEUILLE - 36))
+	_filet_v(feuille, p + kw + 20, 18, HAUT_FEUILLE - 36)
+	var rx := p + kw + 40.0
+	var rw := W - p - rx
+	ctx["zone_droite"] = Rect2(rx, 0, rw, HAUT_FEUILLE)
+	# En-tête : saison, « Les archives », recherche, nombre d'articles, rubriques.
+	var saison := G.season_label(ctx.numero.saison) if str(ctx.numero.saison) != "" else ""
+	if not dense: _t(feuille, rx, 12, 500, "SAISON %s" % saison, C.BOLD, 16, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "ArchivesSaison")
+	var titre_w := _largeur("Les archives", _police_titre(900), 58) + 12.0
+	_t(feuille, rx, 30, titre_w, "Les archives", _police_titre(900), 58, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15, "ArchivesTitre")
+	var sx := rx + titre_w + 24.0
+	var sw := 420.0 if dense else 520.0
 	var champ := LineEdit.new()
 	champ.name = "RevueRecherche"
 	champ.placeholder_text = "Rechercher un titre"
 	champ.text = str(etat.get("recherche", ""))
 	champ.clear_button_enabled = true
-	champ.add_theme_font_override("font", C.BODY)
-	champ.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
-	champ.add_theme_color_override("font_color", Charte.IVOIRE)
-	champ.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_3)
+	champ.add_theme_font_override("font", _police_texte(400))
+	champ.add_theme_font_size_override("font_size", maxi(12, C.px(22)))
+	champ.add_theme_color_override("font_color", ENCRE)
+	champ.add_theme_color_override("font_placeholder_color", Color(ENCRE, 0.55))
+	champ.add_theme_color_override("caret_color", ENCRE)
+	champ.add_theme_color_override("clear_button_color", ENCRE)
+	champ.add_theme_color_override("clear_button_color_pressed", ENCRE_2)
 	var sc := StyleBoxFlat.new()
-	sc.bg_color = Charte.PANNEAU_3
-	sc.border_color = Color(Charte.IVOIRE, 0.22)
+	sc.bg_color = Color(ENCRE, 0.06)
+	sc.border_color = Color(ENCRE, 0.32)
 	sc.set_border_width_all(maxi(1, C.px(2)))
 	sc.set_corner_radius_all(Charte.RAYON_PILULE)
 	sc.content_margin_left = C.px(22)
-	sc.content_margin_right = C.px(16)
-	for etat_s: String in ["normal", "focus", "read_only"]: champ.add_theme_stylebox_override(etat_s, sc)
-	page.add_child(champ)
-	D.place(champ, C.reach_rect(Rect2(W - 380, y, 380, 52)))
-	var feuille_y := y + 62.0
-	var feuille := _feuille(page, feuille_y, "RevueArchives")
+	sc.content_margin_right = C.px(14)
+	var sf := sc.duplicate() as StyleBoxFlat
+	sf.border_color = ENCRE
+	champ.add_theme_stylebox_override("normal", sc)
+	champ.add_theme_stylebox_override("read_only", sc)
+	champ.add_theme_stylebox_override("focus", sf)
+	feuille.add_child(champ)
+	D.place(champ, C.reach_rect(Rect2(sx, 40, sw, 54)))
+	ctx["compte_x"] = sx + sw + 14.0
+	_rubriques(feuille, ctx, tous, rx + rw)
 	var tenir := Control.new()
 	tenir.name = "RevueArchivesContenu"
 	tenir.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -651,90 +687,392 @@ static func _historique(page: Control, ctx: Dictionary) -> float:
 		for e in tenir.get_children():
 			tenir.remove_child(e)
 			e.queue_free()
-		var h := _dessiner_archives(feuille, tenir, ctx)
-		feuille.size.y = C.px(h)
+		_dessiner_archives(feuille, tenir, ctx)
 	champ.text_changed.connect(func(t: String):
 		etat["recherche"] = t
 		etat["page"] = 0
 		dessiner.call())
 	dessiner.call()
-	return feuille_y + feuille.size.y / C.density + 12.0
+	return y0 + HAUT_FEUILLE + 10.0
 
-static func _largeur_bold(texte: String) -> float:
-	return C.BOLD.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(24))).x / C.density
+## Pastilles des rubriques présentes dans les archives, alignées à droite de l'en-tête : un clic garde la rubrique, un second l'ôte.
+static func _rubriques(feuille: Control, ctx: Dictionary, tous: Array, droite: float) -> void:
+	var etat: Dictionary = ctx.etat
+	var presentes: Array = []
+	for r: String in ORDRE_RUBRIQUES:
+		if tous.any(func(a: Dictionary): return str(a.rubrique) == r): presentes.append(r)
+	for a: Dictionary in tous:
+		if not presentes.has(str(a.rubrique)): presentes.append(str(a.rubrique))
+	var choisie := str(etat.get("type", ""))
+	var x := droite
+	for i in range(presentes.size() - 1, -1, -1):
+		var r := str(presentes[i])
+		var lib := r.to_upper()
+		var w := _largeur(lib, C.BOLD, 16) + 50.0
+		x -= w
+		var couleur := _couleur_rubrique(r)
+		var on := choisie == r
+		D.rect(feuille, Rect2(x, 46, w, 40), couleur if on else Color(0, 0, 0, 0), 20, couleur)
+		D.rect(feuille, Rect2(x + 14, 62, 9, 9), Charte.PAPIER if on else couleur, 5)
+		_t(feuille, x + 30, 46 + (40 - _haut(lib, C.BOLD, 16, w, 1, 1.2)) / 2.0, w - 34, lib, C.BOLD, 16, Charte.PAPIER if on else couleur, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+		var garder := r
+		var basculer := func():
+			etat["type"] = "" if str(etat.get("type", "")) == garder else garder
+			etat["page"] = 0
+			ctx.app._render(false)
+		_zone(feuille, Rect2(x, 46, w, 40), basculer, "RevueType_" + r.validate_node_name(), "Rubrique : " + r)
+		x -= 10.0
 
-## « 12 sept. » : la date courte sans le jour de la semaine.
-static func _jour_mois(d: String) -> String:
-	var morceaux := Donnees.date_courte(d).split(" ")
-	return " ".join(morceaux.slice(1)) if morceaux.size() > 1 else ""
+## Colonne de gauche : les médias de la région (clic = leurs seuls articles), les signatures, la part de chaque rubrique.
+static func _kiosque_gauche(feuille: Control, ctx: Dictionary, tous: Array, zone: Rect2) -> void:
+	var dense := C.dense()
+	var etat: Dictionary = ctx.etat
+	var filtre := str(etat.get("filtre", ""))
+	var par_media := {}
+	var par_auteur := {}
+	for a: Dictionary in tous:
+		var jn: Dictionary = a.get("journaliste", {})
+		var o := str(jn.get("outlet", ""))
+		if not o.is_empty(): par_media[o] = int(par_media.get(o, 0)) + 1
+		var k := str(jn.get("id", "")) if str(jn.get("id", "")) != "" else str(jn.get("name", ""))
+		if not k.is_empty(): par_auteur[k] = int(par_auteur.get(k, 0)) + 1
+	var gens: Array = ctx.gens
+	var compte_de := func(g: Dictionary) -> int: return int(par_auteur.get(str(g.id) if str(g.id) != "" else str(g.name), 0))
+	var medias: Array = []
+	for g: Dictionary in gens:
+		if not str(g.outlet).is_empty() and not medias.has(str(g.outlet)): medias.append(str(g.outlet))
+	for o: Variant in par_media.keys():
+		if not medias.has(str(o)): medias.append(str(o))
+	medias.sort_custom(func(a, b): return int(par_media.get(a, 0)) > int(par_media.get(b, 0)) or (int(par_media.get(a, 0)) == int(par_media.get(b, 0)) and str(a) < str(b)))
+	var x := zone.position.x
+	var y := zone.position.y
+	var w := zone.size.x - 10.0
+	for o: String in medias.slice(0, 2):
+		var hc := 100.0 if dense else 166.0
+		var choisi := filtre == o
+		# Pile de journaux : deux feuilles décalées sous la carte.
+		D.rect(feuille, Rect2(x + 8, y + 8, w, hc), Color("e9e0ca"), 10, Color(ENCRE, 0.12))
+		D.rect(feuille, Rect2(x + 4, y + 4, w, hc), Color("efe7d3"), 10, Color(ENCRE, 0.14))
+		D.rect(feuille, Rect2(x, y, w, hc), PAPIER_CARTE, 10, ENCRE if choisi else Color(ENCRE, 0.16))
+		var garder := o
+		var basculer := func():
+			etat["filtre"] = "" if str(etat.get("filtre", "")) == garder else garder
+			etat["page"] = 0
+			ctx.app._render(false)
+		_zone(feuille, Rect2(x, y, w, hc), basculer, "RevueFiltre_" + o.validate_node_name(), "Média : " + o)
+		var genre := Donnees.genre_du_media(o)
+		var lm := 28.0 * (1.7 if genre == "radio" else 1.0)
+		_marque(feuille, genre, x + 16, y + 18, 28, ENCRE)
+		var pw := _pastille(feuille, x + w - 16 - maxf(40.0, _largeur(str(int(par_media.get(o, 0))), C.BOLD, 20) + 32.0), y + 14, 36, str(int(par_media.get(o, 0))), ENCRE if int(par_media.get(o, 0)) > 0 else Color(ENCRE, 0.12), Charte.PAPIER if int(par_media.get(o, 0)) > 0 else ENCRE, 20)
+		_t(feuille, x + 16 + lm + 10, y + 16, w - 32 - lm - 10 - pw - 8, o.to_upper(), C.BOLD, 22, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "Media_" + o.validate_node_name())
+		if dense:
+			y += hc + 22.0
+			continue
+		var kick: String = {"radio": "RADIO", "hebdomadaire": "HEBDOMADAIRE"}.get(genre, "QUOTIDIEN")
+		_t(feuille, x + 16, y + 60, w - 32, kick, C.BOLD, 15, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+		# Les journalistes du média et leur nombre d'articles archivés : clic = leur fiche.
+		var cx := x + 16
+		for g: Dictionary in gens.filter(func(gg: Dictionary): return str(gg.outlet) == o).slice(0, 3):
+			var n := int(compte_de.call(g))
+			var lw := 44.0 + 8.0 + maxf(34.0, _largeur(str(n), C.BOLD, 18) + 27.0) + 10.0
+			if cx + lw > x + w - 10: break
+			D.rect(feuille, Rect2(cx, y + 98, lw, 54), Color(ENCRE, 0.07), 27)
+			_silhouette(feuille, g, Rect2(cx + 5, y + 103, 44, 44))
+			_pastille(feuille, cx + 57, y + 108, 34, str(n), ENCRE if n > 0 else Color(ENCRE, 0.12), Charte.PAPIER if n > 0 else ENCRE, 18)
+			var gg := g
+			_zone(feuille, Rect2(cx, y + 98, lw, 54), func(): _ouvrir_journaliste(ctx, gg), "RevueArchAuteur_" + str(g.id).validate_node_name(), "Journaliste : " + str(g.name))
+			cx += lw + 10.0
+		y += hc + 22.0
+	# Signatures : tous les journalistes de la région, les plus lus d'abord.
+	var bas_sig := zone.end.y - (0.0 if dense else 96.0)
+	_t(feuille, x, y, w, "SIGNATURES", C.BOLD, 16, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+	y += 28.0
+	var tries := gens.duplicate()
+	tries.sort_custom(func(a: Dictionary, b: Dictionary): return int(compte_de.call(a)) > int(compte_de.call(b)) or (int(compte_de.call(a)) == int(compte_de.call(b)) and str(a.name) < str(b.name)))
+	var pas := 56.0 if dense else 66.0
+	for g: Dictionary in tries:
+		if y + pas > bas_sig: break
+		var n := int(compte_de.call(g))
+		_silhouette(feuille, g, Rect2(x, y + (pas - 44.0) / 2.0, 44, 44))
+		var npw := maxf(34.0, _largeur(str(n), C.BOLD, 18) + 27.0)
+		_pastille(feuille, x + w - npw, y + (pas - 34.0) / 2.0, 34, str(n), ENCRE if n > 0 else Color(ENCRE, 0.12), Charte.PAPIER if n > 0 else ENCRE, 18)
+		var tw := w - 56 - npw - 10
+		if dense:
+			_t(feuille, x + 56, y + (pas - _haut("A", C.BOLD, 19, tw, 1, 1.15)) / 2.0, tw, str(g.name).to_upper(), C.BOLD, 19, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
+		else:
+			_t(feuille, x + 56, y + 10, tw, str(g.name).to_upper(), C.BOLD, 19, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15)
+			_t(feuille, x + 56, y + 34, tw, str(g.outlet), _police_texte(400), 15, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+		_filet(feuille, x, y + pas - 1, w, 1, Color(ENCRE, 0.14))
+		var gg := g
+		_zone(feuille, Rect2(x, y, w, pas - 2), func(): _ouvrir_journaliste(ctx, gg), "RevueArchSignature_" + str(g.id).validate_node_name(), "Journaliste : " + str(g.name))
+		y += pas
+	if dense or tous.is_empty(): return
+	# Part de chaque rubrique dans les archives de la saison.
+	var compte := {}
+	for a: Dictionary in tous: compte[str(a.rubrique)] = int(compte.get(str(a.rubrique), 0)) + 1
+	var rubs: Array = ORDRE_RUBRIQUES.filter(func(r: String): return compte.has(r))
+	for r: Variant in compte.keys():
+		if not rubs.has(r): rubs.append(r)
+	var yb := zone.end.y - 80.0
+	_t(feuille, x, yb, w, "PAR RUBRIQUE", C.BOLD, 16, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+	D.rect(feuille, Rect2(x, yb + 30, w, 14), Color(ENCRE, 0.08), 7)
+	var bx := x
+	for r: Variant in rubs:
+		var part := w * int(compte[r]) / float(tous.size())
+		D.rect(feuille, Rect2(bx, yb + 30, part, 14), _couleur_rubrique(str(r)), 0)
+		bx += part
+	var lx := x
+	var pas_l := w / maxf(1.0, rubs.size())
+	for r: Variant in rubs:
+		var lib := "%s %d" % [str(r).to_upper(), int(compte[r])]
+		D.rect(feuille, Rect2(lx, yb + 60, 9, 9), _couleur_rubrique(str(r)), 5)
+		_t(feuille, lx + 14, yb + 52, pas_l - 16, lib, C.BOLD, 15, _couleur_rubrique(str(r)), HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+		lx += pas_l
 
-## Dessine l'en-tête et les colonnes de semaines dans `tenir` (vidé avant) ; rend la hauteur de la feuille.
+## Redessine le nombre d'articles, la bande des semaines et la page de la semaine choisie (vidé avant chaque frappe de recherche).
 static func _dessiner_archives(feuille: Control, tenir: Control, ctx: Dictionary) -> float:
 	var etat: Dictionary = ctx.etat
-	# Recherche et filtre de média portent sur toutes les archives ; la pagination vient après (semaines vides retirées).
-	var archives: Array = Donnees.filtrer(ctx.archives, str(etat.get("filtre", "")), str(etat.get("recherche", "")))
-	var page_i := clampi(int(etat.get("page", 0)), 0, maxi(0, (archives.size() - 1) / Donnees.SEMAINES_PAR_PAGE))
+	var dense := C.dense()
+	var zd: Rect2 = ctx.zone_droite
+	var rx := zd.position.x
+	var rw := zd.size.x
+	var archives: Array = Donnees.filtrer(ctx.archives, str(etat.get("filtre", "")), str(etat.get("recherche", "")), str(etat.get("type", "")))
+	var page_i := clampi(int(etat.get("page", 0)), 0, maxi(0, archives.size() - 1))
 	etat["page"] = page_i
-	var pages := maxi(1, int(ceil(archives.size() / float(Donnees.SEMAINES_PAR_PAGE))))
-	var semaines: Array = archives.slice(page_i * Donnees.SEMAINES_PAR_PAGE, (page_i + 1) * Donnees.SEMAINES_PAR_PAGE)
 	var total := 0
-	var visibles: Array = []
-	for s: Dictionary in semaines:
-		var liste: Array = s.articles
-		visibles.append(liste)
-		total += liste.size()
-	var saison := G.season_label(ctx.numero.saison) if str(ctx.numero.saison) != "" else ""
-	var y := 20.0
-	var plage := ""
-	if not semaines.is_empty(): plage = " · SEMAINES %d À %d" % [int(semaines[semaines.size() - 1].numero), int(semaines[0].numero)]
-	_t(tenir, MARGE, y + 28, 800, "SAISON %s%s" % [saison, plage], C.BOLD, 18, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "ArchivesPlage")
-	_t(tenir, MARGE + 400, y - 2, INT - 800, "Les archives du club", _police_titre(900), 68, ENCRE, HORIZONTAL_ALIGNMENT_CENTER, 1, 1.15, "ArchivesTitre")
-	_t(tenir, W - MARGE - 400, y + 28, 400 - 130, "%d ARTICLE%s" % [total, "S" if total > 1 else ""], C.BOLD, 18, ENCRE, HORIZONTAL_ALIGNMENT_RIGHT, 1, 1.2, "ArchivesNombre")
-	# Pages : semaines plus récentes / plus anciennes
-	var tourner := func(d: int):
-		etat["page"] = clampi(page_i + d, 0, pages - 1)
-		ctx.app._render(false)
-	var precedent := _fleche(tenir, Rect2(W - MARGE - 118, y + 14, 52, 52), "‹", page_i > 0, func(): tourner.call(-1), "RevueArchivesRecentes", "Semaines plus récentes")
-	var suivant := _fleche(tenir, Rect2(W - MARGE - 58, y + 14, 52, 52), "›", page_i < pages - 1, func(): tourner.call(1), "RevueArchivesAnciennes", "Semaines plus anciennes")
-	precedent.set_meta("revue_fleche", true)
-	suivant.set_meta("revue_fleche", true)
-	y += 92
-	_filet(tenir, MARGE, y, INT, 4)
-	_filet(tenir, MARGE, y + 7, INT, 1.5)
-	y += 22
+	for s: Dictionary in archives: total += (s.articles as Array).size()
+	_pastille(tenir, float(ctx.compte_x), 44, 46, str(total), ENCRE, Charte.PAPIER, 22, "ArchivesNombre")
+	var y := 118.0
+	_filet(tenir, rx, y, rw, 4)
+	_filet(tenir, rx, y + 7, rw, 1.5)
+	y += 16.0
+	_bande_semaines(tenir, ctx, archives, page_i, Rect2(rx, y, rw, 60))
+	y += 66.0
+	_filet(tenir, rx, y, rw, 1.5)
+	y += 16.0
+	var bas := HAUT_FEUILLE - 22.0
+	var kq_w := 0.0 if dense else 330.0
+	if not dense:
+		var kx := rx + rw - kq_w
+		_filet_v(tenir, kx - 20, y, bas - y)
+		_en_kiosque(tenir, ctx, Rect2(kx, y, kq_w, bas - y))
+	var pw := rw - (0.0 if dense else kq_w + 40.0)
 	if total == 0:
-		_t(tenir, MARGE, y + 30, INT, "Aucun article archivé.", _police_texte(500), 28, ENCRE_2, HORIZONTAL_ALIGNMENT_CENTER)
-		return y + 120.0
-	var col_w := (INT - 3.0 * 22.0) / 4.0
-	var bas := y
-	var separateurs: Array[ColorRect] = []
-	for k in semaines.size():
-		var s: Dictionary = semaines[k]
-		var cx := MARGE + k * (col_w + 22.0)
-		if k > 0: separateurs.append(_filet_v(tenir, cx - 11, y, 700))
-		var cy := y
-		_filet(tenir, cx, cy, col_w, 3)
-		cy += 6
-		var hs := _t(tenir, cx, cy, col_w * 0.62, "SEMAINE %d" % int(s.numero), Charte.TITRE_FICHE, 40, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.1, "Semaine_%d" % int(s.numero))
-		_t(tenir, cx + col_w * 0.62, cy + 18, col_w * 0.38, _jour_mois(str(s.date)).to_upper(), C.BOLD, 16, ENCRE_2, HORIZONTAL_ALIGNMENT_RIGHT, 1, 1.2)
-		cy += hs + 6
-		var liste: Array = visibles[k]
-		for j in liste.size():
-			var a: Dictionary = liste[j]
-			var kk := "%d_%d" % [int(s.numero), j]
-			var h := 0.0
-			h += _t(tenir, cx, cy + h, col_w, ("%s · %s" % [str(a.rubrique), str(a.date_courte)]).to_upper(), C.BOLD, 14, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "ArchRubrique_" + kk) + 2
-			h += _t(tenir, cx, cy + h, col_w, str(a.titre), _police_titre(800), 26, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 3, 1.1, "ArchTitre_" + kk) + 4
-			h += _t(tenir, cx, cy + h, col_w, str(a.chapo), _police_texte(400), 17, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 6, 1.3, "ArchChapo_" + kk) + 4
-			var hh := _signature(tenir, ctx, a, cx, cy + h + 4, 36, "arch_" + kk, col_w)
-			_zone(tenir, Rect2(cx, cy, col_w, h), func(): _ouvrir(ctx, a), "RevueArchive_" + kk, "Ouvrir l'article : " + str(a.titre))
-			cy += h + 4.0 + hh + 8.0
-			if j < liste.size() - 1:
-				_filet(tenir, cx, cy, col_w, 1, FILET)
-				cy += 10
-		bas = maxf(bas, cy)
-	for sep: ColorRect in separateurs: sep.size.y = C.px(bas - y)
-	return bas + 24.0
+		_t(tenir, rx, y + 60, pw, "Aucun article archivé.", _police_texte(500), 28, ENCRE_2, HORIZONTAL_ALIGNMENT_CENTER, 1, 1.25, "ArchivesVide")
+		return HAUT_FEUILLE
+	var s: Dictionary = archives[page_i]
+	var liste: Array = s.articles
+	var une_w := pw if liste.size() == 1 else roundf((pw - 40.0) * 0.57)
+	_une_archive(tenir, ctx, liste[0], s, Rect2(rx, y, une_w, bas - y))
+	if liste.size() > 1:
+		var mx := rx + une_w + 40.0
+		var mw := pw - une_w - 40.0
+		_filet_v(tenir, mx - 20, y, bas - y)
+		var n := mini(liste.size() - 1, 2)
+		var hh := (bas - y - (n - 1) * 28.0) / n
+		for k in n:
+			var yy := y + k * (hh + 28.0)
+			if k > 0: _filet(tenir, mx, yy - 14, mw, 1, FILET)
+			_article_archive(tenir, ctx, liste[1 + k], s, 1 + k, Rect2(mx, yy, mw, hh))
+	return HAUT_FEUILLE
+
+## Bande des semaines : les plus anciennes à gauche ; la semaine choisie en noir avec son nombre d'articles ; au bout, le numéro
+## en kiosque (clic = le Journal). Flèches : semaine précédente ou suivante.
+static func _bande_semaines(parent: Control, ctx: Dictionary, archives: Array, page_i: int, zone: Rect2) -> void:
+	var etat: Dictionary = ctx.etat
+	var dense := C.dense()
+	var n := archives.size()
+	var choisir := func(i: int):
+		etat["page"] = clampi(i, 0, maxi(0, n - 1))
+		ctx.app._render(false)
+	var yz := zone.position.y + 4.0
+	var anc := _fleche(parent, Rect2(zone.position.x, yz, 52, 52), "‹", page_i < n - 1, func(): choisir.call(page_i + 1), "RevueArchivesAnciennes", "Semaine précédente")
+	var rec := _fleche(parent, Rect2(zone.end.x - 52, yz, 52, 52), "›", page_i > 0, func(): choisir.call(page_i - 1), "RevueArchivesRecentes", "Semaine suivante")
+	anc.set_meta("revue_fleche", true)
+	rec.set_meta("revue_fleche", true)
+	var x0 := zone.position.x + 62.0
+	var x1 := zone.end.x - 62.0
+	var numero := int(ctx.numero.numero)
+	var lib_k := "S%d" % numero
+	var lib_k2 := "KIOSQUE"
+	var kiosque_w := _largeur(lib_k, C.BOLD, 22) + 10.0 + _largeur(lib_k2, C.BOLD, 15) + 36.0
+	var kr := Rect2(x1 - kiosque_w, yz, kiosque_w, 52)
+	D.rect(parent, kr, Color(0, 0, 0, 0), 8, ROUGE_KIOSQUE)
+	var hk := _haut(lib_k, C.BOLD, 22, kiosque_w, 1, 1.2)
+	_t(parent, kr.position.x + 18, yz + (52 - hk) / 2.0, kiosque_w, lib_k, C.BOLD, 22, ROUGE_KIOSQUE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+	_t(parent, kr.position.x + 18 + _largeur(lib_k, C.BOLD, 22) + 10.0, yz + (52 - _haut(lib_k2, C.BOLD, 15, 200, 1, 1.2)) / 2.0, 200, lib_k2, C.BOLD, 15, ROUGE_KIOSQUE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+	_zone(parent, kr, func(): _vers_journal(ctx), "RevueSemaineKiosque", "Numéro de la semaine")
+	if n == 0: return
+	var largeur := kr.position.x - 10.0 - x0
+	var visibles := 6 if dense else 8
+	var fin := maxi(0, page_i - int(visibles / 2.0))
+	var debut := mini(n - 1, fin + visibles - 1)
+	fin = maxi(0, debut - visibles + 1)
+	var nb := debut - fin + 1
+	var poids := 1.9
+	# Peu de semaines : des cases de taille normale, serrées à gauche (pas d'étirement sur toute la bande).
+	var unite := minf(largeur / (nb - 1 + poids), 190.0)
+	var x := x0
+	for i in range(debut, fin - 1, -1):
+		var s: Dictionary = archives[i]
+		var on := i == page_i
+		var cw := unite * (poids if on else 1.0) - 6.0
+		var r := Rect2(x, yz, cw, 52)
+		if on: D.rect(parent, r, ENCRE, 8)
+		var lib := "S%d" % int(s.numero)
+		var date := _jour_mois(str(s.date)).to_upper()
+		var nbr := str((s.articles as Array).size())
+		var w1 := _largeur(lib, C.BOLD, 22)
+		var w2 := _largeur(date, C.BOLD, 14) + 8.0
+		var w3 := maxf(30.0, _largeur(nbr, C.BOLD, 16) + 24.0) + 8.0 if on else 0.0
+		if (dense and not on) or w1 + w2 + w3 > cw - 12.0: w2 = 0.0
+		var tx := x + (cw - w1 - w2 - w3) / 2.0
+		var encre := Charte.PAPIER if on else ENCRE
+		_t(parent, tx, yz + (52 - _haut(lib, C.BOLD, 22, w1 + 4, 1, 1.2)) / 2.0, w1 + 4, lib, C.BOLD, 22, encre, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "Semaine_%d" % int(s.numero))
+		if w2 > 0.0: _t(parent, tx + w1 + 8.0, yz + (52 - _haut(date, C.BOLD, 14, w2, 1, 1.2)) / 2.0 + 1.0, w2, date, C.BOLD, 14, Color(encre, 0.7), HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+		if on: _pastille(parent, tx + w1 + w2 + 8.0, yz + 11, 30, nbr, Charte.PAPIER, ENCRE, 16)
+		var ii := i
+		_zone(parent, r, func(): choisir.call(ii), "RevueSemaine_%d" % int(s.numero), "Semaine %d" % int(s.numero))
+		x += cw + 6.0
+
+## Rubrique dans son bandeau de couleur, puis la date ; rend la hauteur.
+static func _kick(parent: Control, a: Dictionary, x: float, y: float) -> float:
+	var lib := str(a.rubrique).to_upper()
+	var w := _largeur(lib, C.BOLD, 17) + 18.0
+	D.rect(parent, Rect2(x, y, w, 30), _couleur_rubrique(str(a.rubrique)), 3)
+	_t(parent, x, y + (30 - _haut(lib, C.BOLD, 17, w, 1, 1.2)) / 2.0, w, lib, C.BOLD, 17, Charte.PAPIER, HORIZONTAL_ALIGNMENT_CENTER, 1, 1.2)
+	var d := str(a.date_courte).to_upper()
+	_t(parent, x + w + 12.0, y + (30 - _haut(d, C.BOLD, 16, 300, 1, 1.2)) / 2.0, 300, d, C.BOLD, 16, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+	return 30.0
+
+## Écussons et score d'un compte rendu (notre club d'abord, V/D/N de notre point de vue) ; `x` est le bord droit si `droite`.
+## Rend la largeur posée (0 sans score).
+static func _score(parent: Control, ctx: Dictionary, a: Dictionary, x: float, y: float, h: float, droite: bool, cadre: bool) -> float:
+	var r: Dictionary = a.get("resultat", {})
+	var sc: Variant = r.get("score")
+	var paire: Variant = r.get("pair")
+	if not sc is Array or (sc as Array).size() < 2 or not paire is Array or (paire as Array).size() < 2: return 0.0
+	var nous := A._cle_id(ctx.app.model.get("club", {}).get("id", "-"))
+	var k := 1 if A._cle_id(paire[1]) == nous else 0
+	var pa := int(A._n(sc[k]))
+	var pb := int(A._n(sc[1 - k]))
+	var texte := "%d-%d" % [pa, pb]
+	var fond := Color(ENCRE, 0.1)
+	var encre := ENCRE
+	if A._cle_id(paire[k]) == nous:
+		texte = ("V " if pa > pb else "D " if pa < pb else "N ") + texte
+		fond = Color("2f7d4a") if pa > pb else Color("c0392b") if pa < pb else Color("8a5d10")
+		encre = Charte.PAPIER
+	var page: Control = ctx.page
+	var cs := h * 0.78
+	var taille := h * 0.42
+	var pw := maxf(h, _largeur(texte, C.BOLD, taille) + h * 0.8)
+	var marge := 12.0 if cadre else 0.0
+	var total := marge + cs + 8.0 + pw + 8.0 + cs + marge
+	var x0 := x - total if droite else x
+	if cadre: D.rect(parent, Rect2(x0, y, total, h), Charte.PAPIER, 0)
+	var cx := x0 + marge
+	for j in 2:
+		var club: Dictionary = page._target_club(page.app, A._cle_id(paire[k if j == 0 else 1 - k]))
+		if not club.is_empty():
+			var cr := G.crest(club, C.px(cs))
+			cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			parent.add_child(cr)
+			D.place(cr, Rect2(cx, y + (h - cs) / 2.0, cs, cs))
+		cx += cs + 8.0
+		if j == 0:
+			_pastille(parent, cx, y + (h - h * 0.72) / 2.0, h * 0.72, texte, fond, encre, taille)
+			cx += pw + 8.0
+	return total
+
+## La une de la semaine : rubrique, grand titre, photo tramée avec le score, chapeau, signature.
+static func _une_archive(parent: Control, ctx: Dictionary, a: Dictionary, s: Dictionary, zone: Rect2) -> void:
+	var x := zone.position.x
+	var y := zone.position.y
+	var w := zone.size.x
+	var bas := zone.end.y
+	var kk := "%d_0" % int(s.numero)
+	var yy := y + _kick(parent, a, x, y) + 8.0
+	yy += _t(parent, x, yy, w, str(a.titre), _police_titre(800), 54, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 3, 1.08, "ArchTitre_" + kk) + 12.0
+	var y_sig := bas - 54.0
+	var chapo := str(a.chapo)
+	var hc := _haut(chapo, _police_texte(400), 24, w, 2, 1.3)
+	var y_chapo := y_sig - 10.0 - hc
+	_t(parent, x, y_chapo, w, chapo, _police_texte(400), 24, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 2, 1.3, "ArchChapo_" + kk)
+	var img_h := y_chapo - 12.0 - yy
+	if img_h >= 120.0:
+		_image(parent, str(a.get("image", "")), Rect2(x, yy, w, img_h), true, "ArchImage_" + kk)
+		_score(parent, ctx, a, x, yy + img_h - 66.0, 66.0, false, true)
+	_zone(parent, Rect2(x, y, w, y_chapo + hc - y), func(): _ouvrir(ctx, a), "RevueArchive_" + kk, "Ouvrir l'article : " + str(a.titre))
+	_signature(parent, ctx, a, x, y_sig, 44, "arch_" + kk, minf(w, 620.0))
+
+## Article secondaire de la semaine : rubrique, titre, photo, chapeau (grande fenêtre), signature et score.
+static func _article_archive(parent: Control, ctx: Dictionary, a: Dictionary, s: Dictionary, j: int, zone: Rect2) -> void:
+	var dense := C.dense()
+	var x := zone.position.x
+	var y := zone.position.y
+	var w := zone.size.x
+	var bas := zone.end.y
+	var kk := "%d_%d" % [int(s.numero), j]
+	var yy := y + _kick(parent, a, x, y) + 6.0
+	yy += _t(parent, x, yy, w, str(a.titre), _police_titre(800), 32, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 2 if dense else 3, 1.1, "ArchTitre_" + kk) + 8.0
+	var y_sig := bas - 52.0
+	var hc := 0.0
+	if not dense:
+		hc = _haut(str(a.chapo), _police_texte(400), 18, w, 2, 1.3)
+		_t(parent, x, y_sig - 6.0 - hc, w, str(a.chapo), _police_texte(400), 18, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 2, 1.3, "ArchChapo_" + kk)
+	var y_ch := y_sig - 6.0 - hc
+	var img_h := y_ch - 8.0 - yy
+	if img_h >= 70.0: _image(parent, str(a.get("image", "")), Rect2(x, yy, w, img_h), true, "ArchImage_" + kk)
+	_zone(parent, Rect2(x, y, w, y_ch - y), func(): _ouvrir(ctx, a), "RevueArchive_" + kk, "Ouvrir l'article : " + str(a.titre))
+	var sw := _score(parent, ctx, a, x + w, y_sig + 6.0, 40.0, true, false)
+	_signature(parent, ctx, a, x, y_sig, 40, "arch_" + kk, w - sw - 16.0, false)
+
+## Colonne « En kiosque » : les premiers titres du numéro en cours (clic = l'article), puis le bouton du Journal.
+static func _en_kiosque(parent: Control, ctx: Dictionary, zone: Rect2) -> void:
+	var n: Dictionary = ctx.numero
+	var x := zone.position.x
+	var y := zone.position.y
+	var w := zone.size.x
+	var bas := zone.end.y
+	D.rect(parent, Rect2(x, y, w, 40), ROUGE_KIOSQUE, 0)
+	var hb := _haut("EN KIOSQUE", C.BOLD, 20, w, 1, 1.2)
+	_t(parent, x + 12, y + (40 - hb) / 2.0, w / 2.0, "EN KIOSQUE", C.BOLD, 20, Charte.PAPIER, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+	_t(parent, x + w / 2.0, y + (40 - hb) / 2.0, w / 2.0 - 12.0, "SEM. %d" % int(n.numero), C.BOLD, 20, Charte.PAPIER, HORIZONTAL_ALIGNMENT_RIGHT, 1, 1.2)
+	var ordre: Array = n.get("ordre", [])
+	var y_btn := bas - 54.0
+	var items := ordre.slice(0, 3)
+	var top := y + 52.0
+	var hh := (y_btn - 14.0 - top) / maxf(1.0, items.size())
+	for k in items.size():
+		var a: Dictionary = items[k]
+		var ty := top + k * hh
+		_t(parent, x, ty + 10, w - 80, str(a.rubrique).to_upper(), C.BOLD, 15, _couleur_rubrique(str(a.rubrique)), HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
+		var cx := x + w
+		var page: Control = ctx.page
+		for c: Variant in (a.get("clubs", []) as Array).slice(0, 2):
+			var club: Dictionary = page._target_club(page.app, A._cle_id(c))
+			if club.is_empty(): continue
+			cx -= 32.0
+			var cr := G.crest(club, C.px(28))
+			cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			parent.add_child(cr)
+			D.place(cr, Rect2(cx, ty + 6, 28, 28))
+		var ht := _t(parent, x, ty + 40, w, str(a.titre), _police_titre(800), 25, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 3, 1.12, "KiosqueTitre_%d" % k)
+		var cible := a
+		_zone(parent, Rect2(x, ty, w, 40 + ht), func(): _article(ctx, cible, ordre), "RevueKiosque_%d" % k, "Ouvrir l'article : " + str(a.titre))
+		if ty + 40 + ht + 8 + 52 <= ty + hh: _signature(parent, ctx, a, x, ty + 40 + ht + 8, 34, "kiosque_%d" % k, w, false)
+		if k < items.size() - 1: _filet(parent, x, ty + hh - 1, w, 1, Color(ENCRE, 0.3))
+	var br := Rect2(x, y_btn, w, 50)
+	D.rect(parent, br, ENCRE, 25)
+	var lib := "Journal · %d" % ordre.size()
+	_t(parent, x, y_btn + (50 - _haut(lib, C.BOLD, 22, w, 1, 1.2)) / 2.0, w, lib, C.BOLD, 22, Charte.PAPIER, HORIZONTAL_ALIGNMENT_CENTER, 1, 1.2, "KiosqueJournal")
+	_zone(parent, br, func(): _vers_journal(ctx), "RevueKiosqueJournal", "Le Journal de la semaine", true)
+
+static func _vers_journal(ctx: Dictionary) -> void:
+	ctx.etat["vue"] = "journal"
+	ctx.etat["page"] = 0
+	ctx.app._render(false)
 
 static func _fleche(parent: Control, zone: Rect2, glyphe: String, actif: bool, action: Callable, id: String, aide: String) -> Button:
 	var b := Button.new()
