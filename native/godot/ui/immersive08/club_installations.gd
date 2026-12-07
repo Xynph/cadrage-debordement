@@ -26,7 +26,7 @@ static func _installations(panneau: Panel, app: Control, finance: Dictionary, st
 	var academie_suite := "Installations du centre"
 	if academie == null and centre_ouvert:
 		academie_niveau = "%s / %s" % [G.n(suivi.get("total", 0)), G.n(suivi.get("capacity", 75))]
-		academie_suite = "%s Crabos · %s Espoirs" % [G.n(suivi.get("crabos", {}).get("count", 0)), G.n(suivi.get("espoirs", {}).get("count", 0))]
+		academie_suite = "%s Juniors · %s Espoirs" % [G.n(suivi.get("juniors", {}).get("count", 0)), G.n(suivi.get("espoirs", {}).get("count", 0))]
 	rangees.append({"id": "ClubFacilityAcademy", "nom": "Académie", "niveau": academie_niveau, "segments": [3, int(academie)] if academie != null else [], "suite": academie_suite, "cout": "", "statut": "", "action": func(): app._navigate("Centre")})
 	rangees.append({"id": "ClubFacilityStadium", "nom": str(G.identity(app.model.club).get("stadium", "Le stade")), "niveau": _milliers(fans.capacity) + " places" if fans.has("capacity") else "—", "segments": [], "suite": "Affluence " + _milliers(fans.expectedAttendance) if fans.has("expectedAttendance") else "Photo, ville et crédits", "cout": "", "statut": "", "action": func(): _tab(app, "territory", "ClubTab_overview")})
 	for i in rangees.size():

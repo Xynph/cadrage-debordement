@@ -54,7 +54,7 @@ function factory(editionIds = {
 
   function summarize(selected, {season, clubId, evidenceByPlayerId = {}}) {
     if (!Array.isArray(selected) || selected.length > 23 || !validSeason(season) || !Number.isSafeInteger(clubId)) {
-      throw Error('Nationale — projection de feuille invalide.');
+      throw Error('Division fédérale française — projection de feuille invalide.');
     }
     const playerIds = selected.filter(isId);
     const unique = [...new Set(playerIds)];

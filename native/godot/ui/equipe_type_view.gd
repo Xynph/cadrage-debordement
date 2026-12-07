@@ -1,6 +1,6 @@
 extends Control
 ## XV type : « XV de la journée » (note du match) et « XV de la saison » (moyenne de la saison
-## régulière) d'un championnat, en carte à partager façon visuel hebdomadaire du Top 14 : un terrain
+## régulière) d'un championnat, en carte à partager façon visuel hebdomadaire de l’élite française : un terrain
 ## vu de dessus, quinze joueurs en formation de rugby, chacun sur sa carte aux couleurs de son club
 ## (portrait, numéro, nom, écusson, note). Données du moteur (clubLife.matchNotes.equipeType, notes de
 ## match déterministes) ; rien n'est tiré ici. Écussons et portraits passent par G.crest / G.portrait :
@@ -595,7 +595,7 @@ func _bouton(nom: String, zone: Rect2, texte: String, actif: bool, rappel: Calla
 	var b := Button.new()
 	b.name = nom
 	b.text = texte
-	# Un nom de championnat long (« Japan Rugby League One · Division 1 ») ne doit pas élargir le bouton
+	# Un nom de championnat long (« Élite japonaise · Division 1 ») ne doit pas élargir le bouton
 	# au-delà de la colonne ni sortir de l'écran : texte tronqué (…), nom complet en infobulle.
 	b.clip_text = true
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

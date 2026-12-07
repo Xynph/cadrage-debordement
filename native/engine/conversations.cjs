@@ -1,0 +1,333 @@
+'use strict';
+// Vraies conversations avec les joueurs (demande de Léo du 05/12/2026 : « il faut qu'il puisse nous répondre et qu'on lui
+// re-réponde si besoin »). Lot 1 : moteur commun et répliques « temps de jeu » et « mécontent » (banque
+// native/engine/conversations-repliques.json, écrite à l'avance : aucune génération en ligne).
+//  - Déroulé : le joueur ouvre (il a demandé à te voir) ; le manager dit une phrase parmi 3 (clic = envoi) ; le joueur
+//    réagit, et sa réplique ouvre le moment suivant (confidence, objection, question…) dont les phrases répondent à ce
+//    qu'il vient de dire. Fin naturelle : phrase de conclusion du manager (une est toujours proposée à partir du 2e
+//    échange), réplique finale du joueur, patience épuisée (il se lève) ou plafond de 4 phrases du manager.
+//  - Réaction à une phrase (fonction pure, rejouable, aucun Math.random) = base de la nature + caractère du joueur
+//    (le mot de CDLivingLockerRoom.personality, le même que « Discuter », inchangé) + nuance des traits cachés
+//    (professionnalisme, ambition) + sujet + rang (relais, cadre, jeune) + humeur (satisfaction) + paroles rompues +
+//    usure (même nature déjà dite) + imprévu (hachage FNV de la graine, de la saison, de la semaine, du joueur et du tour),
+//    bornée à ±5, rangée en 5 degrés (très bien … très mal). La réplique et la suite dépendent du degré.
+//  - Effet sur la satisfaction : réaction entière au 1er échange, moitié (arrondie en s'éloignant de zéro) ensuite,
+//    total borné à ±6, appliqué tour après tour (comme « Discuter »). À la fin, un relais ou un cadre fait bouger le
+//    moral du groupe (CDDiscussionJoueur.moralGroupe). Une phrase « promesse » enregistre la promesse de temps de jeu
+//    existante (makePlayingPromise : suivie et jugée comme aujourd'hui) ; elle n'est proposée que si elle est possible.
+//  - Rien de chiffré n'est projeté pendant l'échange : attitude (6 paliers), répliques et gestes ; à la fin, des
+//    tendances (▲▲ … ▼▼). Le caractère est découvert (mot affiché) après 2 conversations avec le joueur.
+//  - Variantes : 1 à n formulations par moment, filtrées par caractère et intensité, jamais une formulation dite
+//    récemment à ce joueur (mémoire des 8 dernières).
+// Sauvegarde (créée à la première conversation seulement : une carrière qui n'en ouvre aucune reste identique) :
+// S.conversations = {version:1, courante:C|null, historique:[H] (60 au plus), connus:{idJoueur:n}, dits:{idJoueur:[clé]}}.
+// Commandes : conversation_ouvrir {context, playerId, sujet}, conversation_dire {context, id, phrase}.
+// Projection : model.clubLife.conversations = {version, sujets:[{playerId, sujet}], courante:vue|null}.
+const DATA=require('./conversations-repliques.json');
+const files=Object.freeze([]),commands=Object.freeze(['conversation_ouvrir','conversation_dire']);
+const prelude='const nativeConversationsData=JSON.parse('+JSON.stringify(JSON.stringify(DATA))+');';
+function factory(donnees){
+ const BANQUE=donnees||(typeof nativeConversationsData!=='undefined'?nativeConversationsData:null);
+ const NATURES=Object.freeze(['ecoute','soutien','eloge','franchise','exigence','collectif','promesse','conclure']);
+ const BASE=Object.freeze({ecoute:2,soutien:1,eloge:2,franchise:-1,exigence:0,collectif:1,promesse:2,conclure:0});
+ // Mêmes tendances que « Discuter » (discussion-joueur.cjs) pour les natures communes ; franchise = critique.
+ const TRAITS=Object.freeze({
+  ecoute:Object.freeze({Sensible:2,Discret:1,Loyal:1,Exigeant:-1,Competiteur:-1}),
+  soutien:Object.freeze({Sensible:1,Loyal:1,Collectif:1,Protecteur:1,Ambitieux:-1,Competiteur:-1}),
+  eloge:Object.freeze({Ambitieux:1,Competiteur:1,Sensible:1,Discret:-1,Exigeant:-1}),
+  franchise:Object.freeze({Exigeant:3,Competiteur:1,Discret:-1,Protecteur:-1,Ambitieux:-3,Sensible:-3}),
+  exigence:Object.freeze({Exigeant:2,Ambitieux:1,Competiteur:1,Sensible:-1}),
+  collectif:Object.freeze({Collectif:2,Protecteur:2,Loyal:1,Ambitieux:-2}),
+  promesse:Object.freeze({Ambitieux:1,Competiteur:1,Exigeant:-1}),
+  conclure:Object.freeze({Discret:1,Loyal:1,Ambitieux:-1})});
+ const SUJETS_MOD=Object.freeze({
+  temps_jeu:Object.freeze({ecoute:1,soutien:-1,promesse:1}),
+  mecontent:Object.freeze({ecoute:1,franchise:-1}),
+  // Lot 3 (« Discuter » sur le même écran) : mêmes tendances que les situations de discussion-joueur.cjs.
+  blesse:Object.freeze({soutien:1,exigence:-1,franchise:-1}),
+  banc:Object.freeze({soutien:1}),
+  en_forme:Object.freeze({eloge:1,franchise:-1}),
+  normal:Object.freeze({})});
+ const RANGS=Object.freeze({
+  jeune:Object.freeze({soutien:1,franchise:-1}),
+  cadre:Object.freeze({ecoute:1,collectif:1}),
+  relais:Object.freeze({ecoute:1,collectif:1}),
+  groupe:Object.freeze({})});
+ const DEGRES=Object.freeze(['tres_bien','bien','neutre','mal','tres_mal']);
+ const SEUILS_ATTITUDE=Object.freeze([30,45,55,65,80]);
+ const BORNE=5,BORNE_TOTAL=6,MAX_TOURS=4,MAX_HISTORIQUE=60,MAX_JOUEURS=400,MEMOIRE=8,DECOUVERTE=2;
+ const PATIENTS=Object.freeze(['Loyal','Discret','Collectif','Protecteur']),IMPATIENTS=Object.freeze(['Ambitieux','Exigeant']);
+ const vm=()=>typeof S==='undefined'?null:S;
+ const borne=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const entier=(x,a=-1e9,b=1e9)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
+ const texte=(x,max=300)=>typeof x==='string'&&x.length>0&&x.length<=max&&!/[\u0000-\u001f]/.test(x);
+ const objet=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const cles=(x,ok)=>objet(x)&&Object.keys(x).every(k=>ok.includes(k));
+ // FNV-1a 32 bits (comme ton-agent.cjs).
+ function hache(t){let h=0x811c9dc5;for(const c of String(t)){h^=c.codePointAt(0);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+ const graine=s=>Number.isInteger(s?.careerVariation?.seed)?s.careerVariation.seed:0;
+ const semaine=s=>s?.economy?.week??0;
+ // --- Banque -------------------------------------------------------------------------------------------------------
+ const sujet=id=>BANQUE&&Object.hasOwn(BANQUE.sujets,id)?BANQUE.sujets[id]:null;
+ const moment=id=>BANQUE&&Object.hasOwn(BANQUE.moments,id)?BANQUE.moments[id]:null;
+ const phrase=id=>BANQUE&&Object.hasOwn(BANQUE.phrases,id)?BANQUE.phrases[id]:null;
+ const bucket=d=>d==='tres_bien'||d==='bien'?'bien':d==='neutre'?'neutre':'mal';
+ // --- Lecture du joueur --------------------------------------------------------------------------------------------
+ const traitDe=p=>{try{return typeof CDLivingLockerRoom!=='undefined'?String(CDLivingLockerRoom.personality(p)?.trait||''):'';}catch(e){return '';}};
+ const score=p=>Number.isFinite(p?.satisfaction?.score)?p.satisfaction.score:65;
+ const palier=v=>SEUILS_ATTITUDE.filter(x=>v>=x).length;
+ function rompues(p,s){
+  let n=0;for(const h of p?.satisfaction?.history||[])if(h?.status==='broken'&&h.season===s.season)n++;
+  for(const c of s?.livingLockerRoom?.commitments||[])if(c?.playerId===p?.id&&c.status==='broken'&&c.originSeason===s.season)n++;
+  return n;
+ }
+ const effectif=s=>s?.clubs?.[s.club]?.players||[];
+ function rangDe(p,s){
+  if(typeof CDDiscussionJoueur==='undefined'||typeof CDRelationsV70==='undefined')return 'groupe';
+  try{return CDDiscussionJoueur.hierarchie(effectif(s),CDRelationsV70.leader(s)?.id??null).get(p.id)||'groupe';}catch(e){return 'groupe';}
+ }
+ function situationDe(p,s){
+  if(typeof CDDiscussionJoueur==='undefined')return Number(p?.injury)>0?'blesse':score(p)<45?'mecontent':'normal';
+  return CDDiscussionJoueur.situation(p,s);
+ }
+ // Sujet d'une conversation possible avec ce joueur maintenant ('' sinon).
+ function sujetPossible(p,s){
+  if(!p||Number(p.injury)>0)return '';
+  const sit=situationDe(p,s);
+  // Lot 3 : un joueur seulement peu utilisé ne demande pas à te voir (sujet « banc » de « Discuter », voulu par le manager).
+  if(sit==='temps_jeu')return 'temps_jeu';
+  if(sit==='mecontent')return 'mecontent';
+  return '';
+ }
+ // Sujet de « Discuter » (le manager fait venir le joueur) : toujours un sujet, selon la situation du joueur.
+ // Blessé : blesse ; temps de jeu promis ou humeur : les sujets qu'il aurait pu demander ; peu utilisé : banc ; en forme ; sinon normal.
+ function sujetDiscuter(p,s){
+  if(!p)return '';
+  if(Number(p.injury)>0)return 'blesse';
+  const sit=situationDe(p,s);
+  if(sit==='temps_jeu')return 'temps_jeu';
+  if(sit==='peu_utilise')return 'banc';
+  if(sit==='mecontent')return 'mecontent';
+  if(sit==='en_forme')return 'en_forme';
+  return 'normal';
+ }
+ // Variables glissées dans les répliques : moyenne de minutes, matchs comptés, concurrent au poste.
+ function variables(p,s){
+  const v={};
+  const t=typeof roleContratTempsJeu==='function'?roleContratTempsJeu(p):null;
+  if(t&&Number.isInteger(t.juges)&&t.juges>0){v.minutes=String(t.moyenne);v.matchs=String(t.juges);}
+  const rivaux=effectif(s).filter(x=>x&&x.id!==p.id&&x.pos===p.pos&&!(Number(x.injury)>0)&&Number.isFinite(x.rating)&&x.rating>(p.rating||0));
+  rivaux.sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1));
+  if(rivaux[0]&&texte(rivaux[0].name,80))v.concurrent=rivaux[0].name;
+  return v;
+ }
+ const remplir=(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(v,k)?v[k]:m);
+ const complet=(t,v)=>(t.match(/\{(\w+)\}/g)||[]).every(m=>Object.hasOwn(v,m.slice(1,-1)));
+ // Choix d'une formulation : celles du caractère d'abord, l'intensité (fort) aux degrés extrêmes, sans les variables
+ // manquantes ni les formulations dites récemment à ce joueur ; départage par hachage.
+ function choisir(liste,cleBase,trait,degre,vars,deja,cle){
+  const ok=liste.map((x,i)=>({x,i})).filter(({x})=>complet(x.t,vars));
+  const car=ok.filter(({x})=>x.car&&[].concat(x.car).includes(trait)),gen=ok.filter(({x})=>!x.car);
+  let pool=car.length?car:gen;if(!pool.length)pool=ok;
+  const extreme=degre==='tres_bien'||degre==='tres_mal';
+  const fort=pool.filter(({x})=>!!x.fort===extreme);if(fort.length)pool=fort;
+  const neufs=pool.filter(({i})=>!deja.includes(cleBase+'#'+i));if(neufs.length)pool=neufs;
+  if(!pool.length)return null;
+  const c=pool[hache(cle)%pool.length];
+  return {i:c.i,cle:cleBase+'#'+c.i,t:remplir(c.x.t,vars)};
+ }
+ const geste=(m,cle)=>Array.isArray(m?.geste)&&m.geste.length?m.geste[hache(cle+':geste')%m.geste.length]:'';
+ // --- Réaction -----------------------------------------------------------------------------------------------------
+ function reaction(c,nature,p,s,cle){
+  const h=p?.hiddenTraitsV2||{},pro=Number(h.professionalism),amb=Number(h.ambition),sat=score(p);
+  let r=BASE[nature]+(TRAITS[nature][c.trait]||0)+(SUJETS_MOD[c.sujet]?.[nature]||0)+(RANGS[c.rang]?.[nature]||0);
+  if(pro>=70&&(nature==='exigence'||nature==='franchise'))r++;
+  if(pro<=30&&nature==='exigence')r--;
+  if(amb>=70&&nature==='promesse')r++;
+  if(sat<35)r--;else if(sat>=70)r++;
+  if(rompues(p,s)>0&&(nature==='promesse'||nature==='soutien'))r-=2;
+  if(nature!=='conclure'&&c.tours.some(t=>phrase(t.p)?.nature===nature))r--;
+  r+=[-1,0,0,1][hache(cle+':imprevu')%4];
+  return borne(r,-BORNE,BORNE);
+ }
+ const degreDe=r=>r>=3?'tres_bien':r>=1?'bien':r===0?'neutre':r>=-2?'mal':'tres_mal';
+ const poids=(r,i)=>i===0?r:Math.sign(r)*Math.ceil(Math.abs(r)/2);
+ const total=rs=>borne(rs.reduce((n,r,i)=>n+poids(r,i),0),-BORNE_TOTAL,BORNE_TOTAL);
+ const tendance=e=>e>=3?'▲▲':e>0?'▲':e<=-3?'▼▼':e<0?'▼':'=';
+ // --- État ---------------------------------------------------------------------------------------------------------
+ function etat(s,ecrire){
+  if(objet(s?.conversations))return s.conversations;
+  const neuf={version:1,courante:null,historique:[],connus:{},dits:{}};
+  if(ecrire&&s)s.conversations=neuf;
+  return neuf;
+ }
+ const joueur=(s,id)=>effectif(s).find(p=>p&&p.id===id)||null;
+ const faiteCetteSemaine=(e,id,s)=>e.historique.some(h=>h.playerId===id&&h.season===s.season&&h.week===semaine(s))
+  ||!!(e.courante&&e.courante.playerId===id&&e.courante.season===s.season&&e.courante.week===semaine(s));
+ function promessePossible(p,s,cible){
+  if(typeof PROMISE_MINUTES==='undefined'||!Object.hasOwn(PROMISE_MINUTES,cible))return false;
+  if(s.satisfactionVersion!==1||s.live||s.phase!=='league'||s.round>23||Object.keys(s.economy?.talks||{}).length)return false;
+  return !!p&&!(Number(p.injury)>0)&&!p.satisfaction?.promise;
+ }
+ // Phrases proposées au manager dans le moment courant (3 au plus ; à partir du 2e échange, une conclusion au moins).
+ function options(c,p,s){
+  if(!c||c.fin)return [];
+  const m=moment(c.moment);if(!m)return [];
+  const vars=variables(p,s);
+  let l=m.choix.filter(id=>{const ph=phrase(id);return ph&&complet(ph.texte,vars)&&(!ph.promesse||promessePossible(p,s,ph.promesse));});
+  const fins=l.filter(id=>phrase(id).fin);
+  l=l.slice(0,3);
+  if(c.tours.length>=1&&!l.some(id=>phrase(id).fin)&&fins.length)l[Math.min(l.length,3)-1]=fins[0];
+  return l.map(id=>({id,texte:remplir(phrase(id).texte,vars),nature:phrase(id).nature,...(phrase(id).promesse?{promesse:true}:{})}));
+ }
+ function noterDit(e,id,cle){
+  const l=(e.dits[id]||[]).filter(x=>x!==cle);l.push(cle);
+  if(Object.hasOwn(e.dits,id))delete e.dits[id];
+  const ids=Object.keys(e.dits);if(ids.length>=MAX_JOUEURS)for(const k of ids.slice(0,ids.length-MAX_JOUEURS+1))delete e.dits[k];
+  e.dits[id]=l.slice(-MEMOIRE);
+ }
+ function ouvrir(s,p){
+  const id=p.playerId,pj=joueur(s,id);
+  if(!texte(id,180)||!pj)throw Error('Conversation : joueur absent de l’effectif.');
+  if(s.satisfactionVersion!==1||s.relationsVersion!==1)throw Error('Conversation : suivi du vestiaire inactif.');
+  const su=sujetPossible(pj,s);
+  const ancien=p.sujet==='temps_jeu'&&!(Number(pj?.injury)>0)&&situationDe(pj,s)==='peu_utilise'; // anciennes sauvegardes : le peu utilisé pouvait demander à te voir
+  if(!sujet(p.sujet)||(su!==p.sujet&&sujetDiscuter(pj,s)!==p.sujet&&!ancien))throw Error('Conversation : sujet indisponible pour ce joueur.');
+  // Tout est vérifié avant d'écrire : une ouverture refusée ne crée pas S.conversations.
+  // Une seule discussion par joueur et par semaine, toutes commandes confondues (« Discuter », entretien, conversation).
+  const rdv=pj.satisfaction?.coachMeeting;
+  if(faiteCetteSemaine(etat(s,false),id,s)||(rdv&&rdv.season===s.season&&rdv.week===semaine(s)))throw Error('Conversation : déjà tenue cette semaine.');
+  if(Object.keys(s.economy?.talks||{}).length)throw Error('Conversation : indisponible pendant une négociation.');
+  const su2=sujet(p.sujet),m=moment(su2.ouverture);
+  if(!m)throw Error('Conversation : sujet indisponible pour ce joueur.');
+  const trait=traitDe(pj),cle=graine(s)+':'+s.season+':'+semaine(s)+':'+id+':conv:0',vars=variables(pj,s);
+  const dit=choisir(m.dit,su2.ouverture,trait,'neutre',vars,etat(s,false).dits[id]||[],cle);
+  if(!dit)throw Error('Conversation : sujet indisponible pour ce joueur.');
+  const e=etat(s,true);
+  if(e.courante&&!e.courante.fin)clore(s,e,'interrompue');
+  if(typeof ensureSatisfaction==='function')ensureSatisfaction(pj);
+  // L'entretien de la semaine est tenu : « Discuter », l'entretien en scène et coachConversation le refusent ensuite.
+  if(pj.satisfaction)pj.satisfaction.coachMeeting={season:s.season,week:semaine(s),choice:'ecouter'};
+  const patience=borne(3+(PATIENTS.includes(trait)?1:0)-(IMPATIENTS.includes(trait)?1:0)-(score(pj)<35?1:0),2,4);
+  e.courante={id:s.season+':'+semaine(s)+':'+id,playerId:id,sujet:p.sujet,season:s.season,week:semaine(s),trait,
+   rang:rangDe(pj,s),avant:score(pj),patience,moment:su2.ouverture,ouverture:{t:dit.t,g:geste(m,cle)},tours:[],effet:0,fin:''};
+  noterDit(e,id,dit.cle);
+ }
+ function clore(s,e,issue){
+  const c=e.courante;c.fin=issue;c.moment='';
+  const pj=joueur(s,c.playerId);
+  if(issue!=='interrompue'&&typeof CDDiscussionJoueur!=='undefined')s.morale=borne(s.morale+CDDiscussionJoueur.moralGroupe(c.rang,c.effet),25,98);
+  e.connus[c.playerId]=(e.connus[c.playerId]||0)+1;
+  const ids=Object.keys(e.connus);if(ids.length>MAX_JOUEURS)for(const k of ids.slice(0,ids.length-MAX_JOUEURS))delete e.connus[k];
+  e.historique.unshift({id:c.id,playerId:c.playerId,sujet:c.sujet,season:c.season,week:c.week,chemin:c.tours.map(t=>t.p),
+   reactions:c.tours.map(t=>t.r),effet:c.effet,issue,avant:c.avant,apres:score(pj)});
+  e.historique=e.historique.slice(0,MAX_HISTORIQUE);
+ }
+ function dire(s,p){
+  const e=etat(s,false),c=e.courante;
+  if(!c||c.fin||c.id!==p.id)throw Error('Conversation : aucune conversation en cours.');
+  if(c.season!==s.season||c.week!==semaine(s))throw Error('Conversation périmée.');
+  const pj=joueur(s,c.playerId);if(!pj)throw Error('Conversation : joueur absent de l’effectif.');
+  const offertes=options(c,pj,s);
+  if(!texte(p.phrase,80)||!offertes.some(o=>o.id===p.phrase))throw Error('Conversation : phrase indisponible.');
+  const ph=phrase(p.phrase),i=c.tours.length,cle=graine(s)+':'+s.season+':'+semaine(s)+':'+c.playerId+':conv:'+(i+1)+':'+p.phrase;
+  const r=reaction(c,ph.nature,pj,s,cle),d=degreDe(r),vars=variables(pj,s),deja=e.dits[c.playerId]||[];
+  if(ph.promesse&&typeof makePlayingPromise==='function'&&!makePlayingPromise(c.playerId,ph.promesse))throw Error('Conversation : promesse impossible.');
+  // Effet tour après tour (écart avec l'effet déjà appliqué).
+  const rs=[...c.tours.map(t=>t.r),r],tot=total(rs),st=pj.satisfaction;
+  if(st&&Number.isFinite(st.score))st.score=borne(Math.round(st.score+tot-c.effet),20,95);
+  c.effet=tot;
+  c.patience-=d==='tres_mal'?2:d==='mal'?1:0;
+  const su=sujet(c.sujet);let issue='',m=null,base,liste;
+  if(ph.fin){issue='conclue';base=c.sujet+'.fin.'+d;liste=su.fins[d];}
+  else if(c.patience<=0){issue='rupture';base=c.sujet+'.rupture';liste=su.rupture;}
+  else{const suite=ph.suite[bucket(d)];m=moment(suite);base=suite;liste=m.dit;if(m.final)issue='close';}
+  const rep=choisir(liste,base,c.trait,d,vars,deja,cle);
+  c.tours.push({p:p.phrase,r,t:rep.t,g:m?geste(m,cle):''});
+  noterDit(e,c.playerId,rep.cle);
+  if(!issue&&m)c.moment=base;
+  if(!issue&&c.tours.length>=MAX_TOURS)issue='limite';
+  if(issue)clore(s,e,issue);
+ }
+ // --- Vue (rien de chiffré) ----------------------------------------------------------------------------------------
+ function vue(c,s,e){
+  const pj=joueur(s,c.playerId),vars=pj?variables(pj,s):{};
+  const fil=[{qui:'lui',texte:c.ouverture.t,...(c.ouverture.g?{geste:c.ouverture.g}:{})}];
+  for(const t of c.tours){const ph=phrase(t.p);
+   fil.push({qui:'toi',texte:ph?remplir(ph.texte,vars):'',nature:ph?.nature||'',...(ph?.promesse?{promesse:true}:{})});
+   fil.push({qui:'lui',texte:t.t,...(t.g?{geste:t.g}:{})});}
+  const avant=palier(c.avant),apres=borne(avant+(c.effet>=3?2:c.effet>0?1:c.effet<=-3?-2:c.effet<0?-1:0),0,5);
+  return {id:c.id,playerId:c.playerId,nom:pj?.name||'',sujet:c.sujet,titre:sujet(c.sujet)?.titre||'',echange:c.tours.length,
+   attitudeAvant:avant,attitude:apres,caractere:(e.connus[c.playerId]||0)>=DECOUVERTE||(c.fin&&(e.connus[c.playerId]||0)>=DECOUVERTE)?c.trait:'',
+   fil,phrases:pj&&!c.fin?options(c,pj,s):[],fini:!!c.fin,issue:c.fin||'',...(c.fin?{bilan:{satisfaction:tendance(c.effet)}}:{})};
+ }
+ function project(){
+  const s=vm();if(!s||s.satisfactionVersion!==1)return null;
+  const e=etat(s,false),sujets=[];
+  for(const p of effectif(s)){const su=sujetPossible(p,s);if(su&&moment(sujet(su)?.ouverture)&&!faiteCetteSemaine(e,p.id,s))sujets.push({playerId:p.id,sujet:su});}
+  // « Discuter » : le sujet de chaque joueur qu'on peut encore faire venir cette semaine.
+  const discussions=[];
+  for(const p of effectif(s)){const su=sujetDiscuter(p,s);if(su&&moment(sujet(su)?.ouverture)&&!faiteCetteSemaine(e,p.id,s)&&!(p.satisfaction?.coachMeeting?.season===s.season&&p.satisfaction.coachMeeting.week===semaine(s)))discussions.push({playerId:p.id,sujet:su});}
+  const c=e.courante&&e.courante.season===s.season&&e.courante.week===semaine(s)?e.courante:null;
+  return {version:1,sujets,discussions,courante:c?vue(c,s,e):null};
+ }
+ const context=s=>({season:s.season,week:semaine(s),club:s.club});
+ function execute(command,p){
+  const s=vm();if(!s)throw Error('Aucune carrière.');
+  if(!objet(p)||!cles(p.context,['season','week','club'])||JSON.stringify(context(s))!==JSON.stringify({season:p.context.season,week:p.context.week,club:p.context.club}))throw Error('Conversation : contexte périmé.');
+  if(s.live&&!s.live.finished)throw Error('Conversation : indisponible pendant un match.');
+  if(command==='conversation_ouvrir'){if(!cles(p,['context','playerId','sujet']))throw Error('Conversation invalide.');ouvrir(s,p);}
+  else if(command==='conversation_dire'){if(!cles(p,['context','id','phrase']))throw Error('Conversation invalide.');dire(s,p);}
+  else throw Error('Commande de conversation inconnue.');
+  validate(s);
+  return {conversation:{command,context:context(s)}};
+ }
+ // --- Validation stricte de la sauvegarde --------------------------------------------------------------------------
+ const tourValide=t=>cles(t,['p','r','t','g'])&&texte(t.p,80)&&entier(t.r,-BORNE,BORNE)&&texte(t.t)&&typeof t.g==='string'&&t.g.length<=80;
+ const courValide=c=>c===null||(cles(c,['id','playerId','sujet','season','week','trait','rang','avant','patience','moment','ouverture','tours','effet','fin'])
+  &&texte(c.id,250)&&texte(c.playerId,180)&&texte(c.sujet,40)&&entier(c.season,1)&&entier(c.week,0)&&typeof c.trait==='string'&&c.trait.length<=40
+  &&Object.hasOwn(RANGS,c.rang)&&Number.isFinite(c.avant)&&entier(c.patience,-2,4)&&typeof c.moment==='string'&&c.moment.length<=80
+  &&cles(c.ouverture,['t','g'])&&texte(c.ouverture.t)&&typeof c.ouverture.g==='string'&&Array.isArray(c.tours)&&c.tours.length<=MAX_TOURS&&c.tours.every(tourValide)
+  &&entier(c.effet,-BORNE_TOTAL,BORNE_TOTAL)&&['','conclue','close','rupture','limite','interrompue'].includes(c.fin));
+ const histValide=h=>cles(h,['id','playerId','sujet','season','week','chemin','reactions','effet','issue','avant','apres'])&&texte(h.id,250)&&texte(h.playerId,180)
+  &&texte(h.sujet,40)&&entier(h.season,1)&&entier(h.week,0)&&Array.isArray(h.chemin)&&h.chemin.length<=MAX_TOURS&&h.chemin.every(x=>texte(x,80))
+  &&Array.isArray(h.reactions)&&h.reactions.length===h.chemin.length&&h.reactions.every(x=>entier(x,-BORNE,BORNE))&&entier(h.effet,-BORNE_TOTAL,BORNE_TOTAL)
+  &&['conclue','close','rupture','limite','interrompue'].includes(h.issue)&&Number.isFinite(h.avant)&&Number.isFinite(h.apres);
+ function validate(s){
+  const e=s?.conversations;if(e===undefined)return true;
+  const ok=cles(e,['version','courante','historique','connus','dits'])&&e.version===1&&courValide(e.courante)&&Array.isArray(e.historique)
+   &&e.historique.length<=MAX_HISTORIQUE&&e.historique.every(histValide)&&objet(e.connus)&&Object.keys(e.connus).length<=MAX_JOUEURS
+   &&Object.values(e.connus).every(n=>entier(n,1))&&objet(e.dits)&&Object.keys(e.dits).length<=MAX_JOUEURS
+   &&Object.values(e.dits).every(l=>Array.isArray(l)&&l.length<=MEMOIRE&&l.every(x=>texte(x,120)));
+  if(!ok)throw Error('Conversations invalides.');
+  return true;
+ }
+ function installHooks(){return true;}
+ return {project,validate,execute,installHooks,NATURES,BASE,TRAITS,DEGRES,MAX_TOURS,BORNE_TOTAL,degreDe,total,poids,palier,
+  reaction,options,sujetPossible,sujetDiscuter,variables,choisir,hache};
+}
+// Contrôle de la banque (tests et chargement) : sujets, moments, phrases, suites, natures, longueurs.
+function verifierBanque(d=DATA){
+ const err=[],natures=['ecoute','soutien','eloge','franchise','exigence','collectif','promesse','conclure'],degres=['tres_bien','bien','neutre','mal','tres_mal'];
+ const variante=(x,ou)=>{if(!x||typeof x.t!=='string'||x.t.length<4||x.t.length>220)err.push(ou+' : texte');if(/'/.test(x?.t||''))err.push(ou+' : apostrophe droite');
+  for(const k of Object.keys(x||{}))if(!['t','car','fort'].includes(k))err.push(ou+' : champ '+k);};
+ const liste=(l,ou)=>{if(!Array.isArray(l)||!l.length)return err.push(ou+' : vide');l.forEach((x,i)=>variante(x,ou+'#'+i));
+  if(!l.some(x=>!x.car&&!/\{\w+\}/.test(x.t)))err.push(ou+' : aucune formulation générique sans variable');};
+ for(const [id,s] of Object.entries(d.sujets||{})){
+  if(!d.moments[s.ouverture])err.push(id+' : ouverture absente');
+  for(const g of degres)liste(s.fins?.[g],id+'.fin.'+g);liste(s.rupture,id+'.rupture');
+ }
+ for(const [id,m] of Object.entries(d.moments||{})){
+  liste(m.dit,id);
+  if(!m.final&&(!Array.isArray(m.choix)||m.choix.length<2))err.push(id+' : moins de 2 phrases');
+  for(const p of m.choix||[])if(!d.phrases[p])err.push(id+' : phrase absente '+p);
+ }
+ for(const [id,p] of Object.entries(d.phrases||{})){
+  if(!natures.includes(p.nature))err.push(id+' : nature');
+  if(typeof p.texte!=='string'||p.texte.length<4||p.texte.length>140||/'/.test(p.texte))err.push(id+' : texte');
+  if(p.fin!==true)for(const b of ['bien','neutre','mal'])if(!d.moments[p.suite?.[b]])err.push(id+' : suite '+b);
+  if(p.promesse!==undefined&&!['rotation','regulier','titulaire'].includes(p.promesse))err.push(id+' : promesse');
+ }
+ return err;
+}
+module.exports={files,commands,factory,prelude,DATA,verifierBanque};

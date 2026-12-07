@@ -8,7 +8,7 @@ function factory(geometry) {
   const DAY = 86_400_000;
   const EXTRA_TIME = Object.freeze({halves: Object.freeze([10, 10]), startDelay: 0, interval: 1});
   const DATES = Object.freeze({quarter: '2027-05-08', semi: '2027-05-15', final: '2027-05-29'});
-  const fail = (valid, reason) => { if (!valid) throw Error('Champ Rugby — ' + reason + '.'); };
+  const fail = (valid, reason) => { if (!valid) throw Error('Division d’accession anglaise — ' + reason + '.'); };
   const integer = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
   const nat = n => Number.isSafeInteger(n) && n >= 0;
   const id = x => nat(x) || typeof x === 'string' && /^[A-Za-z0-9:_-]{1,180}$/.test(x);

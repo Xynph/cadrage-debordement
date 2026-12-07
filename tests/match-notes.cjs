@@ -264,7 +264,7 @@ test('Carrière internationale : le match joué par la sélection est noté et r
   assert.equal(lignes.length, 1, 'le joueur du club a sa note de sélection');
   assert.equal(lignes[0][0], '2027-02-06');
   assert.ok(lignes[0][4] >= 10 && lignes[0][4] <= 100);
-  assert.match(lignes[0][2], /Six Nations/);
+  assert.match(lignes[0][2], /Tournoi du Nord/);
   // Notes enregistrées sans toucher au résultat ni à la carrière internationale.
   const apres = resultat();
   run('CDMatchNotes.validate(S)');

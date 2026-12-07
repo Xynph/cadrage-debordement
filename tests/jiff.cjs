@@ -185,7 +185,7 @@ test('Fin de saison : centre, licence, retrait la saison suivante et prime du fo
   assert.equal(r.results, 3);
   assert.equal(r.counts, 0, 'Les feuilles sont remises à zéro pour la nouvelle saison');
   assert.equal(r.validate, true);
-  assert.ok(news.some(t => t.includes('fonds JIFF')));
+  assert.ok(news.some(t => t.includes('fonds des joueurs formés')));
 });
 
 test('Validation stricte : un état JIFF altéré est refusé', () => {
@@ -197,7 +197,7 @@ test('Validation stricte : un état JIFF altéré est refusé', () => {
     'S.jiff.extra = 1',
     'S.jiff.results.push({ season: 1, clubId: 0, league: "elite", sheets: 1, average: 30, deduction: 0, bonus: 0 })',
   ]) {
-    assert.throws(() => run(`(() => { const saved = JSON.parse(JSON.stringify(S.jiff)); try { ${breakage}; CDJiff.validate(S); } finally { S.jiff = saved; } })()`), /JIFF/);
+    assert.throws(() => run(`(() => { const saved = JSON.parse(JSON.stringify(S.jiff)); try { ${breakage}; CDJiff.validate(S); } finally { S.jiff = saved; } })()`), /Quota de joueurs formés/);
   }
   assert.equal(run('CDJiff.validate(S)'), true);
 });

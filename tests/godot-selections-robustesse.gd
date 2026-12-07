@@ -69,6 +69,8 @@ func courrier(id: String) -> bool:
 func offres() -> void:
 	if not await courrier(PREMIER_COURRIER): return
 	if not await activate("InternationalTab_callups"): return
+	# Format B (05/12/2026) : la liste des sélections est derrière la bascule « Sélections » quand il y a des convoqués.
+	if button("ConvocMode_selections") != null and not await activate("ConvocMode_selections"): return
 	if not await activate("SelectionLigne_FRA"): return
 	check(str(app.management_ui.international.get("navigation_id", "")) == "FRA", "Fiche France ouverte avant de relire le courrier")
 	if not await courrier(PREMIER_COURRIER): return
@@ -101,6 +103,7 @@ func convocations() -> void:
 	app.management_ui.international_section = "callups"
 	app._navigate("Sélections", false)
 	await settle()
+	if button("ConvocMode_selections") != null and not await activate("ConvocMode_selections"): return
 	var tri := button(TRI)
 	if not check(tri != null and tri.is_visible_in_tree(), "Tri de Convocations disponible"): return
 	tri.grab_focus()

@@ -115,7 +115,7 @@ function careerBoardWeekReview(fixture){
 }
 function careerRecordChampion(id){
  if(!careerIntegrated()||!Number.isInteger(id)||id<0||id>=14)return false;
- return careerRecord('trophy','Bouclier de Brennus · champion de France',id,'champion');
+ return careerRecord('trophy','Le Grand Bouclier · champion de France',id,'champion');
 }
 function careerSeasonEnd(){
  if(!careerIntegrated())return false;

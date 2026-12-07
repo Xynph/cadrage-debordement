@@ -10,11 +10,15 @@
 // Format (une valeur JSON par ligne, terminée par « \n ») :
 //   {"journal":1,"base":"<sha256 du donnees.json auquel le journal s'applique>"}          en-tête
 //   {"c":"set_tactics","p":{…},"k":<horloge>,"s":<graine avant>,"e":<graine après>}       action
+//   renvoiScoreVersion sur une action : version du renvoi des rencontres mises au calendrier et des matchs créés pendant
+//   celle-ci (absent avant le lot : ancien renvoi, même pour une rencontre marquée).
 //   {"publication":"<sha256>"}                                                            sauvegarde complète en cours
 // Chaque action porte "contrats" : la version des règles de contrat du moteur qui l'a écrite (economy.js,
 // CONTRACT_RULES_VERSION). 3 : règles de main et salaires (prix accepté, calcul de juillet du directeur sportif) ;
 // 2 : règles de main seules (#1497). Sans ce champ (-3 au rejeu), calcul du jeu de base. La valeur explicite -4
 // garde les primes intermédiaires sur 52 semaines et le calcul de base du directeur sportif.
+// "effetsSimules":true : matchs suivis de loin avec le mécanisme commun d'effets (effets-simules.cjs) ; sans ce champ,
+// ancien calcul de league-detail.cjs, quelle que soit la version de la sauvegarde complète.
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

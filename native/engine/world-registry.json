@@ -59,7 +59,7 @@
     },
     {
       "id": "prem",
-      "name": "PREM",
+      "name": "Élite anglaise",
       "clubIds": [
         30,
         31,
@@ -77,7 +77,7 @@
     },
     {
       "id": "urc",
-      "name": "United Rugby",
+      "name": "Ligue intercontinentale",
       "clubIds": [
         40,
         41,
@@ -399135,8 +399135,8 @@
       }
     },
     "inputHashes": {
-      "catalogue": "6d24d284caff6af6e93cda2992cd9bb1d025c026f792d844e613795528d9e62c",
-      "policy": "78a43093e04fc8b933c2b61e9e20ff86b7de03543ed90fc985e9e72194f455b0",
+      "catalogue": "2690726518acb4a641c67482e032424f3e5b0d8c58acf9f87024b6717222759b",
+      "policy": "a28d19fd03bde8fbd59ec6dc04594b0d7a5b14ffad5f3ecd6060d40aa2a11aa1",
       "foreignInputs": "55101bd0f6df02d2ecad3d6fa343fcffcf6dd3975b69d3eee70bf1677df8b022",
       "initialFixtures": "f719b0d4b53989f8ac1d3fa98fee93b3c91a15c0c89b2a8925fff8beed20eb14"
     },

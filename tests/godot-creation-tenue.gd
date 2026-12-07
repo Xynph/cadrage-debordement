@@ -131,7 +131,7 @@ func defis_choisis(rapide: bool) -> int:
 			var contexte := "%d × %d · défi %s · %s" % [root.size.x, root.size.y, defi.id, Club.club_name(catalogue[int(offre.club)])]
 			etape1(contexte)
 			var lien := node("CreationDefi_" + str(defi.id)) as Button
-			check(lien != null and lien.text.begins_with("✓ ") and str(defi.titre).get_slice(" Nationale", 0).get_slice(" Fédérale", 0) in lien.text, "Le défi retenu garde son titre (%s) · %s" % ["" if lien == null else lien.text, contexte])
+			check(lien != null and lien.text.begins_with("✓ ") and str(defi.titre).get_slice(" Division fédérale française", 0) in lien.text, "Le défi retenu garde son titre (%s) · %s" % ["" if lien == null else lien.text, contexte])
 			var attendues := 0
 			for autre: Dictionary in defi.clubs:
 				if int(autre.club) == int(offre.club): continue

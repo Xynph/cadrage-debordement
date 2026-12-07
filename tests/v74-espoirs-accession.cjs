@@ -23,7 +23,7 @@ assert.equal(run('CDEspoirsAccessionV74.select(S,"plan","formation",()=>true)'),
 assert.equal(run('CDEspoirsAccessionV74.read(S).plan'), 'formation');
 assert.equal(run('CDEspoirsAccessionV74.select(S,"follow",20,()=>true)'),false);
 assert.equal(run('CDEspoirsAccessionV74.select(S,"plan","superpuissance",()=>true)'),false);
-assert.ok(run('CDEspoirsAccessionV74.panel(S).includes("Reichel Espoirs Accession")'));
+assert.ok(run('CDEspoirsAccessionV74.panel(S).includes("Espoirs Accession")'));
 const before=run('JSON.stringify(S)');
 run('CDEspoirsAccessionV74.panel(S)');
 assert.equal(run('JSON.stringify(S)'),before,'lecture de la Formation sans mutation');

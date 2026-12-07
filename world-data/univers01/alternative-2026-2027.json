@@ -25,13 +25,13 @@
     {
       "id": "competition:fictional-premiere",
       "name": "Championnat Élite XV",
-      "realCalendarReference": "TOP 14",
+      "realCalendarReference": "ÉLITE FRANÇAISE",
       "regularRounds": 26
     },
     {
       "id": "competition:fictional-deuxieme",
       "name": "Division Pro XV",
-      "realCalendarReference": "PRO D2",
+      "realCalendarReference": "ACCESSION FRANÇAISE",
       "regularRounds": 30
     }
   ],

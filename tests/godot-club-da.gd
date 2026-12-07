@@ -228,7 +228,7 @@ func staff_services() -> void:
 			if str(s.id) == choisi: apres = s
 		check(int(apres.get("cible", 0)) == 1 and (apres.get("enPlus", []) as Array).size() == 1, "« + » : un poste en plus tenu (%s)" % JSON.stringify(apres.get("cible")))
 		var bonus := node("StaffBonus_" + choisi) as Label
-		check(bonus != null and (bonus.text.begins_with("+") or bonus.text.begins_with("−")), "Bonus non nul affiché : %s" % (bonus.text if bonus else "?"))
+		check(bonus != null and (bonus.text.begins_with("▲") or bonus.text.begins_with("▼")), "Bonus non nul affiché en flèches : %s" % (bonus.text if bonus else "?"))
 		var salaire := node("StaffSalaire_" + choisi) as Label
 		check(salaire != null and salaire.text.begins_with("−"), "Salaire du poste affiché : %s" % (salaire.text if salaire else "?"))
 		var compte := node("StaffServiceCompte_" + choisi) as Label

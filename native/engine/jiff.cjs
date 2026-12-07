@@ -27,17 +27,17 @@ function factory(){
  const POLICY='lnr-2026-27-v1',TARGET=16,BONUS_FROM=17,HISTORY=120,BUCKETS=64,SHEET=23;
  // Règles par championnat (clé de ligue du calendrier Monde).
  const RULES=Object.freeze({
-  elite:Object.freeze({kind:'jiff',label:'JIFF',target:16,bonusFrom:17}),
-  accession:Object.freeze({kind:'jiff',label:'JIFF',target:16,bonusFrom:17}),
+  elite:Object.freeze({kind:'jiff',label:'Quota de joueurs formés',target:16,bonusFrom:17}),
+  accession:Object.freeze({kind:'jiff',label:'Quota de joueurs formés',target:16,bonusFrom:17}),
   // 250 000 £ au plus ; 100 000 £ valent 115 000 € dans l'économie du jeu (club-budget.cjs, crédit académie).
-  prem:Object.freeze({kind:'eqp',label:'EQP',target:15,fineMaxGbp:250000,fineFullGap:3,eurPerGbp:1.15})
+  prem:Object.freeze({kind:'eqp',label:'Quota de joueurs qualifiés',target:15,fineMaxGbp:250000,fineFullGap:3,eurPerGbp:1.15})
  });
  const ruleOf=league=>RULES[league]||RULES.elite;
  const copy=x=>JSON.parse(JSON.stringify(x)),object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const shape=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&Object.keys(x).every(k=>keys.includes(k));
  const int=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b,num=(n,a,b)=>typeof n==='number'&&Number.isFinite(n)&&n>=a&&n<=b;
  const id=x=>typeof x==='string'&&/^[A-Za-z0-9:_.-]{1,180}$/.test(x);
- const check=(yes,message)=>{if(!yes)throw Error('JIFF : '+message+'.');};
+ const check=(yes,message)=>{if(!yes)throw Error('Quota de joueurs formés : '+message+'.');};
  const state=()=>typeof S==='undefined'?null:S;
  const hash=x=>{let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
  const franceActive=s=>typeof CDFranceCompetition!=='undefined'&&CDFranceCompetition.active(s);
@@ -193,42 +193,52 @@ function factory(){
   const top=league==='elite'?320000:280000,base=league==='elite'?220000:190000;
   return Math.min(top,Math.round((base+(average-BONUS_FROM)*100000)/1000)*1000);
  }
+ function closingAmounts(league,row){
+  if(!row||!row[0])return null;
+  const average=Math.round(row[1]/row[0]*100)/100;
+  return ruleOf(league).kind==='eqp'
+   ? {average,bonus:0,fine:fineEuros(fineFor(average))}
+   : {average,bonus:bonusFor(league,average),fine:0};
+ }
+ function closingClub(s,clubId){
+  const q=quota(s,clubId);
+  return q?closingAmounts(q.league,s.jiff.counts[clubId]):null;
+ }
  // Fin de saison : moyennes, retraits de points pour la saison suivante, primes, puis
  // une saison de plus au centre ou en club pour chaque jeune français.
  function closeSeason(s,completed){
   if(!active(s))return false;
   const deductions={},results=[];
   for(const [league,ids]of Object.entries(quotaLeagues(s)))for(const ci of ids){
-   const row=s.jiff.counts[ci];if(!row||!row[0])continue;
-   const rule=ruleOf(league),c=s.clubs[ci],average=Math.round(row[1]/row[0]*100)/100;
+   const row=s.jiff.counts[ci],amounts=closingAmounts(league,row);if(!amounts)continue;
+   const rule=ruleOf(league),c=s.clubs[ci],{average,bonus,fine:eur}=amounts;
    if(rule.kind==='eqp'){
     // Premiership : amende en euros (jamais de retrait de points), débitée du club.
-    const fine=fineFor(average),eur=fineEuros(fine);
-    if(eur&&c&&Number.isFinite(c.cash)){if(ci===s.club&&typeof ledgerEntry==='function'&&typeof club==='function'&&club()===c)ledgerEntry('Amende de la ligue (quota EQP)',-eur);else c.cash-=eur;}
+    if(eur&&c&&Number.isFinite(c.cash)){if(ci===s.club&&typeof ledgerEntry==='function'&&typeof club==='function'&&club()===c)ledgerEntry('Amende de la ligue (quota de joueurs qualifiés)',-eur);else c.cash-=eur;}
     results.push({season:completed,clubId:ci,league,sheets:row[0],average,deduction:0,bonus:0,fine:eur});
-    if(ci===s.club&&typeof news==='function')news(eur?`EQP : moyenne de ${average.toLocaleString('fr-FR')} par feuille, sous les ${rule.target} exigés. La ligue inflige une amende de ${eur.toLocaleString('fr-FR')} €.`:`EQP : moyenne de ${average.toLocaleString('fr-FR')} par feuille, quota respecté.`);
+    if(ci===s.club&&typeof news==='function')news(eur?`Quota de joueurs qualifiés : moyenne de ${average.toLocaleString('fr-FR')} par feuille, sous les ${rule.target} exigés. La ligue inflige une amende de ${eur.toLocaleString('fr-FR')} €.`:`Quota de joueurs qualifiés : moyenne de ${average.toLocaleString('fr-FR')} par feuille, quota respecté.`);
     continue;
    }
-   const deduction=deductionFor(average),bonus=bonusFor(league,average);
+   const deduction=deductionFor(average);
    if(deduction)deductions[ci]=deduction;
    // Prime au club ; pour le club du manager, elle passe par la comptabilité.
-   if(bonus&&c&&Number.isFinite(c.cash)){if(ci===s.club&&typeof ledgerEntry==='function'&&typeof club==='function'&&club()===c)ledgerEntry('Fonds JIFF',bonus);else c.cash+=bonus;}
+   if(bonus&&c&&Number.isFinite(c.cash)){if(ci===s.club&&typeof ledgerEntry==='function'&&typeof club==='function'&&club()===c)ledgerEntry('Fonds des joueurs formés',bonus);else c.cash+=bonus;}
    results.push({season:completed,clubId:ci,league,sheets:row[0],average,deduction,bonus});
-   if(ci===s.club&&typeof news==='function')news(deduction?`JIFF : moyenne de ${average.toLocaleString('fr-FR')} par feuille, sous les ${TARGET} exigés. Retrait de ${deduction} point${deduction>1?'s':''} la saison prochaine.`:bonus?`JIFF : moyenne de ${average.toLocaleString('fr-FR')} par feuille. Le fonds JIFF verse ${bonus.toLocaleString('fr-FR')} € au club.`:`JIFF : moyenne de ${average.toLocaleString('fr-FR')} par feuille, quota respecté.`);
+   if(ci===s.club&&typeof news==='function')news(deduction?`Quota de joueurs formés : moyenne de ${average.toLocaleString('fr-FR')} par feuille, sous les ${TARGET} exigés. Retrait de ${deduction} point${deduction>1?'s':''} la saison prochaine.`:bonus?`Quota de joueurs formés : moyenne de ${average.toLocaleString('fr-FR')} par feuille. Le fonds des joueurs formés verse ${bonus.toLocaleString('fr-FR')} € au club.`:`Quota de joueurs formés : moyenne de ${average.toLocaleString('fr-FR')} par feuille, quota respecté.`);
   }
   const french=new Set(frenchClubs(s));
   for(const c of s.clubs){
    if(!french.has(c.id))continue;
    for(const p of academyOf(s,c.id)){
     const e=getStatus(s,p.id)||[0,0,0];if(e[0]){setStatus(s,p.id,e);continue;}
-    e[1]=Math.min(9,e[1]+1);if(e[1]>=3){e[0]=1;if(c.id===s.club&&typeof news==='function')news(`${p.name} obtient le statut JIFF après trois saisons au centre de formation.`);}
+    e[1]=Math.min(9,e[1]+1);if(e[1]>=3){e[0]=1;if(c.id===s.club&&typeof news==='function')news(`${p.name} obtient le statut de joueur formé après trois saisons au centre de formation.`);}
     setStatus(s,p.id,e);
    }
    for(const p of c.players){
     const e=getStatus(s,p.id)||[0,0,0];
     // Un Espoir passé pro reste rattaché au centre de son club formateur jusqu'à 21 ans.
-    if(!e[0]&&(p.age|0)<=21&&frenchYouth(p,french)){e[1]=Math.min(9,e[1]+1);if(e[1]>=3){e[0]=1;if(c.id===s.club&&typeof news==='function')news(`${p.name} obtient le statut JIFF après trois saisons au centre de formation.`);}}
-    if(!e[0]&&(p.age|0)<=23){e[2]=Math.min(9,e[2]+1);if(e[2]>=5){e[0]=1;if(c.id===s.club&&typeof news==='function')news(`${p.name} obtient le statut JIFF après cinq saisons de licence en France.`);}}
+    if(!e[0]&&(p.age|0)<=21&&frenchYouth(p,french)){e[1]=Math.min(9,e[1]+1);if(e[1]>=3){e[0]=1;if(c.id===s.club&&typeof news==='function')news(`${p.name} obtient le statut de joueur formé après trois saisons au centre de formation.`);}}
+    if(!e[0]&&(p.age|0)<=23){e[2]=Math.min(9,e[2]+1);if(e[2]>=5){e[0]=1;if(c.id===s.club&&typeof news==='function')news(`${p.name} obtient le statut de joueur formé après cinq saisons de licence en France.`);}}
     setStatus(s,p.id,e);
    }
   }
@@ -293,7 +303,7 @@ function factory(){
   check(object(st.deductions)&&Object.entries(st.deductions).every(([k,v])=>int(+k,0,s.clubs.length-1)&&int(v,1,10)),'retraits de points invalides');
   return true;
  }
- function execute(){throw Error('JIFF : aucune commande.');}
+ function execute(){throw Error('Quota de joueurs formés : aucune commande.');}
  // Matchs de saison régulière restant à jouer (le prochain compris) et date du prochain, pour un club.
  function leagueFixtures(s,clubId,league){
   if(!worldActive(s)||!s.worldMode?.fixtures)return null;
@@ -420,6 +430,6 @@ function factory(){
   }
   return true;
  }
- return {target:TARGET,beforeWeek,project,validate,execute,installHooks,initialize,openSeason,getStatus,setStatus,recordWeek,closeSeason,comply,isJiff,isEqp,qualifierFor,deduction,deductionsFor,deductionFor,bonusFor,fineFor,fineEuros,subjectLeagues,quotaLeagues,quota,qualifies,standing,doublon,advise,pressure,recruitBonus,marketBadge,frenchClubs};
+ return {target:TARGET,beforeWeek,project,validate,execute,installHooks,initialize,openSeason,getStatus,setStatus,recordWeek,closeSeason,closingClub,comply,isJiff,isEqp,qualifierFor,deduction,deductionsFor,deductionFor,bonusFor,fineFor,fineEuros,subjectLeagues,quotaLeagues,quota,qualifies,standing,doublon,advise,pressure,recruitBonus,marketBadge,frenchClubs};
 }
 module.exports={files,commands,factory};

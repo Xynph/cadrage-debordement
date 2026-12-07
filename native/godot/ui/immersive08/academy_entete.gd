@@ -114,7 +114,7 @@ func _group_upgrade(depart: float) -> void:
 			note.add_child(texte)
 			D.place(texte, Rect2(16, 10, 868, 52))
 		return
-	var texte_confirmation := "Compléter les Crabos et Espoirs des %d clubs ? %d jeunes rejoindront les centres. Les joueurs en place garderont leur fiche et leurs acquis." % [int(apercu.centers), int(apercu.additions)]
+	var texte_confirmation := "Compléter les Juniors et Espoirs des %d clubs ? %d jeunes rejoindront les centres. Les joueurs en place garderont leur fiche et leurs acquis." % [int(apercu.centers), int(apercu.additions)]
 	var lien := Kit.lien(self, zone, "Compléter les centres de formation →", func():
 		var bloc := EnPlace.ouvrir(app, self, "AcademyGroupsConfirm", "30 U18 et 30 U21 par club", [texte_confirmation], "Compléter les centres", func():
 			app._command("academy_groups_enable", {"confirmed": true, "context": apercu.context}))

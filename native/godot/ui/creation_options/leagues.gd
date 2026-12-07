@@ -10,7 +10,7 @@ const Kit = preload("res://ui/creation_options/kit.gd")
 const GROUPS := [
 	["FR", "France", ["fr"], ["elite", "accession", "nationale"]],
 	["GB", "Angleterre", ["gb-eng"], ["prem", "champ"]],
-	["URC", "Irlande · Galles · Écosse · Italie · Afrique du Sud", ["ie", "gb-wls", "gb-sct", "it", "za"], ["urc"]],
+	["INT", "Irlande · Galles · Écosse · Italie · Afrique du Sud", ["ie", "gb-wls", "gb-sct", "it", "za"], ["urc"]],
 	["SRP", "Nouvelle-Zélande · Australie · Pacifique", ["nz", "au", "fj"], ["srp"]],
 	["JP", "Japon", ["jp"], ["jlo-d1", "jlo-d2"]],
 ]

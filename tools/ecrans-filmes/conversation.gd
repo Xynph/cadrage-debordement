@@ -1,0 +1,196 @@
+extends SceneTree
+## Écran de conversation (lot 2) filmé dans le VRAI jeu : importe la carrière préparée par preparer-conversation.cjs (un joueur a
+## demandé à voir le manager), ouvre Vestiaire › Entretiens, clique « Le recevoir », puis clique de vraies pilules (vrai moteur)
+## jusqu'à la fin ; captures du panneau au milieu de l'échange et à la fin, à chaque taille demandée, et vérifications dans le
+## jeu même (avance bloquée, bilan en tendances, bouton Fermer). Le profil est jetable (CD_GODOT_DATA_DIR obligatoire).
+##
+##   godot --path native/godot --rendering-driver opengl3 --audio-driver Dummy --windowed --script tools/ecrans-filmes/conversation.gd -- \
+##     --sortie <dossier> --export <carriere.json> [--tailles 2560x1440,1280x720] [--choix 0,1,0,0]
+##
+## Point d'entrée : scripts/conversation-filmee.ps1 (bureau séparé, son coupé). Chaque taille réimporte la carrière : l'entretien
+## d'un joueur est unique par semaine.
+var app: Control
+var verifs := 0
+var echecs: Array[String] = []
+
+func _initialize() -> void: call_deferred("run")
+
+func verifier(ok: bool, message: String) -> void:
+	verifs += 1
+	print("CONVERSATION_FILMEE ", "ok " if ok else "ECHEC ", message)
+	if not ok: echecs.append(message)
+
+func profil() -> String:
+	var dossier := OS.get_environment("CD_GODOT_DATA_DIR").strip_edges()
+	if dossier.replace("\\", "/").trim_suffix("/").get_file() != "PrototypeGodot": dossier = dossier.path_join("PrototypeGodot")
+	return dossier
+
+func stabiliser() -> void:
+	await create_timer(0.15).timeout
+	for k in 8: await process_frame
+	var limite := Time.get_ticks_msec() + 20000
+	while app.waiting and Time.get_ticks_msec() < limite: await process_frame
+	for k in 4: await process_frame
+
+func fermer_aide() -> void:
+	var coach: Variant = app.get("coach")
+	if not is_instance_valid(coach): return
+	if coach.has_method("fermer_bulle"): coach.fermer_bulle()
+	if coach.get("expanded") == true and coach.has_method("close"): coach.close()
+
+func appliquer_taille(taille: Vector2i) -> void:
+	root.mode = Window.MODE_WINDOWED
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	root.borderless = true
+	root.size = taille
+	DisplayServer.window_set_size(taille)
+	await create_timer(0.3).timeout
+	await stabiliser()
+
+func image_stable() -> Image:
+	var precedente: Image = null
+	for essai in 8:
+		await RenderingServer.frame_post_draw
+		var image := root.get_texture().get_image()
+		if image != null and precedente != null and image.get_data() == precedente.get_data(): return image
+		if image != null: precedente = image
+		await create_timer(0.25).timeout
+	return precedente
+
+func capturer(sortie: String, nom: String, taille: Vector2i) -> void:
+	fermer_aide()
+	await stabiliser()
+	var image := await image_stable()
+	var fichier := "%s-%d.png" % [nom, taille.x]
+	if image == null or image.save_png(sortie.path_join(fichier)) != OK: verifier(false, "capture " + fichier)
+	else: print("CONVERSATION_FILMEE capture ", fichier, " ", image.get_size())
+
+func importer(export: String) -> bool:
+	if not app._command("import", {"text": FileAccess.get_file_as_string(export)}): return false
+	var limite := Time.get_ticks_msec() + 180000
+	while app.waiting and Time.get_ticks_msec() < limite: await process_frame
+	if not app._has_career(): return false
+	if app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene") is Dictionary:
+		var salles = load("res://qa_runner.gd")
+		await salles.settle_club_meetings(app, self, func(_ok: bool, _message: String): pass)
+		if app.timer.is_stopped(): app.timer.start()
+	await stabiliser()
+	return true
+
+func panneau() -> Control:
+	return app.get_node_or_null("ConversationEcran") as Control
+
+func phrases_libres() -> Array:
+	var p := panneau()
+	if p == null: return []
+	return p.find_children("ConversationPhrase_*", "Button", true, false).filter(func(b: Variant): return not (b as Button).disabled)
+
+func run() -> void:
+	var o := {"sortie": "", "export": "", "tailles": [Vector2i(2560, 1440), Vector2i(1280, 720)], "choix": "0,1,0,0", "discuter": ""}
+	var args := OS.get_cmdline_user_args()
+	var i := 0
+	while i < args.size() - 1:
+		match args[i]:
+			"--sortie": o.sortie = args[i + 1]
+			"--export": o.export = args[i + 1]
+			"--choix": o.choix = args[i + 1]
+			"--discuter": o.discuter = args[i + 1]
+			"--tailles":
+				o.tailles = []
+				for t in args[i + 1].split(","):
+					var xy := t.to_lower().split("x")
+					if xy.size() == 2: o.tailles.append(Vector2i(int(xy[0]), int(xy[1])))
+		i += 2
+	if OS.get_environment("CD_GODOT_DATA_DIR").is_empty() or DisplayServer.get_name() == "headless" or not FileAccess.file_exists(o.export):
+		printerr("CONVERSATION_FILMEE erreur : CD_GODOT_DATA_DIR, affichage réel et --export attendus.")
+		quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(o.sortie)
+	for bus in AudioServer.bus_count: AudioServer.set_bus_mute(bus, true)
+	DirAccess.make_dir_recursive_absolute(profil())
+	var reglages := FileAccess.open(profil().path_join("interface.json"), FileAccess.WRITE)
+	reglages.store_string(JSON.stringify({"version": 1, "volume": 0, "reduced_motion": false, "quality": "balanced", "camera": "tv"}, "  "))
+	reglages.close()
+	Engine.max_fps = 30
+	app = load("res://main.tscn").instantiate()
+	app.closing = true
+	root.add_child(app)
+	for signal_fenetre: Signal in [root.size_changed, root.focus_entered]:
+		if signal_fenetre.is_connected(app._keep_filled_display): signal_fenetre.disconnect(app._keep_filled_display)
+	await process_frame
+	app.closing = false
+	var limite := Time.get_ticks_msec() + 120000
+	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < limite: await process_frame
+	var rangs := str(o.choix).split(",", false)
+	for taille: Vector2i in o.tailles:
+		if not await importer(o.export):
+			printerr("CONVERSATION_FILMEE erreur : import impossible ", app.last_error)
+			quit(2)
+			return
+		await appliquer_taille(taille)
+		# --discuter <sujet> : lot 3, la carte « Discuter » (le manager fait venir un joueur dont la situation donne ce sujet).
+		var sujets: Array = app.model.get("clubLife", {}).get("conversations", {}).get("sujets", [])
+		var prefixe := ""
+		if not str(o.discuter).is_empty():
+			sujets = app.model.get("clubLife", {}).get("conversations", {}).get("discussions", []).filter(func(s: Variant): return s is Dictionary and str(s.get("sujet", "")) == str(o.discuter))
+			prefixe = "discuter-"
+		verifier(sujets.size() >= 1, "un joueur a demandé à voir le manager, ou peut être fait venir (%d sujet)" % sujets.size())
+		if sujets.is_empty(): continue
+		var joueur := str(sujets[0].playerId)
+		app.management_ui["immersive08_locker_tab"] = "people"
+		app.management_ui["relationships"] = {"playerId": joueur}
+		app._navigate("Vestiaire")
+		await stabiliser()
+		fermer_aide()
+		var jour: String = str(app.model.get("meta", {}).get("calendarToday", ""))
+		var carte := app.find_child("DiscussionOuvrir" if not prefixe.is_empty() else "ConversationOuvrir", true, false) as Button
+		verifier(carte != null and not carte.disabled, "carte « Le recevoir » ou « Discuter » du Vestiaire")
+		if carte == null: continue
+		await capturer(o.sortie, prefixe + "vestiaire-entretiens", taille)
+		carte.pressed.emit()
+		await stabiliser()
+		verifier(panneau() != null, "le panneau de droite est ouvert")
+		verifier(app.primary_text() == "ACTION À FAIRE", "Continuer devient « ACTION À FAIRE » pendant l'entretien (%s)" % app.primary_text())
+		# Trois pilules sur la première réplique.
+		verifier(phrases_libres().size() >= 2, "pilules de réponse (%d)" % phrases_libres().size())
+		await capturer(o.sortie, prefixe + "conversation-ouverture", taille)
+		var tour := 0
+		var milieu := false
+		while panneau() != null and not bool(app.model.clubLife.conversations.courante.get("fini", false)) and tour < 6:
+			var libres := phrases_libres()
+			if libres.is_empty(): break
+			# Au 2e échange on s'arrête pour la capture « milieu », pilules visibles.
+			if tour == 2 and not milieu:
+				milieu = true
+				await capturer(o.sortie, prefixe + "conversation-milieu", taille)
+				app.primary_action()
+				await stabiliser()
+				verifier(str(app.model.get("meta", {}).get("calendarToday", "")) == jour, "Continuer n'avance pas pendant l'entretien")
+				verifier(panneau() != null, "le panneau reste ouvert")
+				libres = phrases_libres()
+			var rang := clampi(int(rangs[tour]) if tour < rangs.size() else 0, 0, libres.size() - 1)
+			# À partir du 3e échange, la conclusion si elle est proposée.
+			if tour >= 2:
+				for k in libres.size():
+					if str(libres[k].name).begins_with("ConversationPhrase_") and (libres[k] as Button).tooltip_text.length() > 0 and libres[k].get_parent().find_child("ConversationPhraseNature", true, false) != null:
+						if (libres[k].get_parent().find_child("ConversationPhraseNature", true, false) as Label).text == "CONCLURE": rang = k
+			(libres[rang] as Button).pressed.emit()
+			await stabiliser()
+			tour += 1
+		var courante: Dictionary = app.model.clubLife.conversations.courante if app.model.clubLife.conversations.courante is Dictionary else {}
+		verifier(bool(courante.get("fini", false)), "l'entretien va jusqu'à sa fin (%s après %d échanges)" % [str(courante.get("issue", "")), tour])
+		verifier(app.actions_obligatoires().is_empty(), "l'avance est rendue à la fin")
+		var texte := ""
+		for l: Node in panneau().find_children("*", "Label", true, false): texte += (l as Label).text + " | "
+		print("CONVERSATION_FILMEE textes fin : ", texte)
+		verifier(panneau().find_child("ConversationFermer", true, false) != null and panneau().find_child("ConversationTendance", true, false) != null, "bilan en tendances et bouton Fermer")
+		verifier(RegEx.create_from_string("[+−]\\s?\\d|point").search(texte) == null, "aucun chiffre d'effet à l'écran")
+		await capturer(o.sortie, prefixe + "conversation-fin", taille)
+		(panneau().find_child("ConversationFermer", true, false) as Button).pressed.emit()
+		await stabiliser()
+		verifier(panneau() == null, "Fermer ferme le panneau")
+	print("CONVERSATION_FILMEE_FIN verifs=%d echecs=%d" % [verifs, echecs.size()])
+	app.closing = true
+	app.bridge.stop()
+	for k in 10: await process_frame
+	quit(0 if echecs.is_empty() else 3)

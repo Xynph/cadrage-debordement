@@ -5,7 +5,7 @@
 // par Échap ; tout ce qui a l'air cliquable ouvre quelque chose, aucune fenêtre hors exceptions, un seul aplat doré.
 // Carrière Monde préparée ici ; ignoré sans SDK.
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), assert = require('node:assert/strict');
-const {spawnSync} = require('node:child_process');
+const {spawn} = require('node:child_process');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 if (!godot || !fs.existsSync(godot)) { console.log('SKIP godot-match-direct-da : SDK Godot absent (CD_GODOT_EXECUTABLE/CD_GODOT_EXE).'); process.exit(0); }
 const {createBridge} = require('../native/engine/worker.cjs'), {settleClubMeetings} = require('./helpers/club-meetings.cjs');
@@ -30,15 +30,27 @@ for (const name of ['CD_MATCH_GESTES', 'CD_MATCH_CHOREGRAPHE', 'CD_MATCH_TEMPS_F
 // CD_MATCH_DIRECT_DA_CAPTURES=<dossier> : jeu rendu (pas --headless ; à lancer sur le bureau caché de godot-slot.ps1),
 // captures du direct (1920 et 1280) et de chaque petite fenêtre copiées dans ce dossier.
 const captures = process.env.CD_MATCH_DIRECT_DA_CAPTURES || '';
-const result = spawnSync(godot, [...(captures ? [] : ['--headless']), '--audio-driver', 'Dummy', '--max-fps', '60', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-match-direct-da.gd')],
-  {env, encoding: 'utf8', windowsHide: true, timeout: 900000});
-const output = (result.stdout || '') + (result.stderr || ''); console.log(output);
+(async () => {
+// Sortie écrite au fil de l'eau, délai interne de 240 s (sous la coupure de 300 s de la CI) : un blocage laisse une trace.
+const result = await new Promise(resolve => {
+  const child = spawn(godot, [...(captures ? [] : ['--headless']), '--audio-driver', 'Dummy', '--max-fps', '60', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-match-direct-da.gd')],
+    {env, windowsHide: true});
+  let out = '', timedOut = false;
+  const collect = stream => { stream.setEncoding('utf8'); stream.on('data', d => { out += d; process.stdout.write(d); }); };
+  collect(child.stdout); collect(child.stderr);
+  const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, 240000);
+  child.on('error', error => { clearTimeout(timer); resolve({error, output: out}); });
+  child.on('close', status => { clearTimeout(timer); resolve({status, timedOut, output: out}); });
+});
+const output = result.output;
 if (captures) {
   fs.mkdirSync(captures, {recursive: true});
   for (const name of fs.readdirSync(directory).filter(n => n.endsWith('.png'))) fs.copyFileSync(path.join(directory, name), path.join(captures, name));
 }
 fs.rmSync(directory, {recursive: true, force: true});
 if (result.error) throw result.error;
+assert.equal(result.timedOut, false, 'Godot interrompu après 240 s (blocage)');
 assert.equal(result.status, 0, output);
 assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error/);
 assert.match(output, /MATCH_DIRECT_DA \d+ controles, 0 echec/);
+})().catch(error => { console.error(error); process.exit(1); });

@@ -96,20 +96,23 @@ jobs:
         run: node ci/test-coverage.cjs
 
   shards:
-    name: Suites ${{ matrix.shard }}/13
+    name: Suites ${{ matrix.shard }}/17
     needs: classification
     if: ${{ needs.classification.result == 'success' && needs.classification.outputs.coverage != 'documentation' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.deja_vert != 'true' }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     # Treize lots équilibrés (ci/shard-tests.cjs, poids ci/suite-weights.json), toutes
     # les suites conservées (mode rapide : suites courtes et modifiées seulement), trois au plus par runner (deux dès qu'une suite exclusive
     # tourne : 2 cœurs physiques) sous budget mémoire.
     # Nombre de shards et parallélisme : ci/ci-jobs.cjs (SHARD_COUNT, SHARD_PARALLEL).
     # Marge globale finie ; chaque suite garde aussi son propre délai maximal.
-    timeout-minutes: 50
+    # 07/12/2026 : 90 min au lieu de 50. Le lot 4/17 du run de main 47707165061 a été coupé à 50 min : pire lot simulé 38,8 min,
+    # mais runner ~1,3 fois plus lent que les poids et suites grossies (jusqu'à 1,9 fois leur poids) = ~52 min. Un lot lent ne doit
+    # plus faire un faux rouge ; la limite propre de chaque suite (ci/run-shard-suites.sh) reste la vraie protection contre un blocage.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
         with:
@@ -130,7 +133,7 @@ jobs:
           CD_RAPIDE_TESTS: ${{ needs.classification.outputs.tests_modifies }}
         run: |
           set -euo pipefail
-          node ci/shard-tests.cjs "$SHARD" "$COVERAGE" 13 > "$RUNNER_TEMP/shard-suites.txt"
+          node ci/shard-tests.cjs "$SHARD" "$COVERAGE" 17 > "$RUNNER_TEMP/shard-suites.txt"
           if grep -q -F -x -f ci/mobilite-suites.txt "$RUNNER_TEMP/shard-suites.txt"; then echo "mobilite=true" >> "$GITHUB_OUTPUT"; fi
           echo "CD_MOBILITE_DIR=$RUNNER_TEMP/mobilite" >> "$GITHUB_ENV"
       - name: Cache de la sauvegarde de fin de saison
@@ -167,13 +170,13 @@ jobs:
             # Couverture ciblée (web, native-art) : moins de suites que de shards.
             # En couverture complète (hors mode rapide), un shard vide est une erreur de planification.
             [[ "$COVERAGE" != full || "$RAPIDE" == true ]] || exit 1
-            echo "### Shard $SHARD/13 ($COVERAGE) : aucune suite attribuée" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Shard $SHARD/17 ($COVERAGE) : aucune suite attribuée" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           # Trois suites au plus (4 vCPU = 2 cœurs physiques) : deux dès qu'une suite
           # exclusive (longue ou machine virtuelle à délai interne) tourne ; budget mémoire
           # de 12 Go. Budgets par suite, journaux groupés et résumé : ci/run-shard-suites.sh.
-          bash ci/run-shard-suites.sh "$RUNNER_TEMP/shard-suites.txt" "Shard $SHARD/13 ($COVERAGE)" 3
+          bash ci/run-shard-suites.sh "$RUNNER_TEMP/shard-suites.txt" "Shard $SHARD/17 ($COVERAGE)" 3
   godot:
     name: Godot ${{ matrix.shard }}/10
     needs: classification

@@ -18,7 +18,7 @@ assert.equal(run('CDEspoirsV73.setMode(S,"developpement",()=>true)'),true);
 const youth=run('S.development.academy.find(p=>p.pos===POS[0]).id');
 assert.equal(run('CDEspoirsV73.setPlayer(S,0,'+JSON.stringify(youth)+',()=>true)'),true);
 assert.equal(run('CDEspoirsV73.setPlayer(S,0,"nonexistent",()=>true)'),false);
-assert.ok(run('CDEspoirsV73.panel(S).includes("Reichel Espoirs")'));
+assert.ok(run('CDEspoirsV73.panel(S).includes("Espoirs Élite")'));
 assert.equal(run('CDEspoirsV73.advance(S)'),true);
 assert.equal(run('S.v73Espoirs.round'),0,'aucun match avant fin de journee');
 run('S.round=10; CDEspoirsV73.advance(S)');

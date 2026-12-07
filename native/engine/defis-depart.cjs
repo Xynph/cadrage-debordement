@@ -23,7 +23,7 @@ const LIBELLES = ['', 'Accessible', 'Abordable', 'Exigeant', 'Difficile', 'Très
 const DEFIS = Object.freeze([
   { id: 'douceur', titre: 'Débuter en douceur', accroche: 'Un club sain, un effectif solide, du temps pour apprendre le métier.' },
   { id: 'promu', titre: 'Sauver un promu', accroche: 'Ils viennent de monter. Personne ne les voit rester. Toi, si.' },
-  { id: 'nationale', titre: 'Faire monter un club de Nationale', accroche: 'Petits moyens, grande faim : un seul billet direct pour l’étage au-dessus.' },
+  { id: 'nationale', titre: 'Faire monter un club de la Division fédérale française', accroche: 'Petits moyens, grande faim : un seul billet direct pour l’étage au-dessus.' },
   { id: 'petit-budget', titre: 'Gagner avec un petit budget', accroche: 'Moins d’argent que les autres, pas moins d’ambition.' },
   { id: 'geant', titre: 'Relancer un géant en crise', accroche: 'Un palmarès qui pèse lourd, un présent qui fait mal.' },
 ]);

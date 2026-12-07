@@ -64,7 +64,7 @@
     "il communique beaucoup avec les capitaines, la discipline paie avec lui"
   ],
   "blessures": {
-    "_doc": "Type de blessure tiré quand un joueur se blesse (match, entraînement, simulation) : parmi les types dont la durée (semaines) couvre l'indisponibilité, au poids selon la ligne (avants, arrières), par empreinte stable (ni hasard du moteur, ni dépendance à l'ordre). Commotion : protocole de retour progressif World Rugby (pas de reprise avant la fin du protocole, au moins 12 jours hors cas particuliers). « conseil » : recommandation du médecin dans le bulletin. Sauvegarde : p.injuryType (clé), p.injuryCause (match | entrainement), p.injuryDate ; type absent : « Blessure ».",
+    "_doc": "Type de blessure tiré quand un joueur se blesse (match, entraînement, simulation) : parmi les types dont la durée (semaines) couvre l'indisponibilité, au poids selon la ligne (avants, arrières), par empreinte stable (ni hasard du moteur, ni dépendance à l'ordre). Commotion : protocole de retour progressif de la fédération mondiale (pas de reprise avant la fin du protocole, au moins 12 jours hors cas particuliers). « conseil » : recommandation du médecin dans le bulletin. Sauvegarde : p.injuryType (clé), p.injuryCause (match | entrainement), p.injuryDate ; type absent : « Blessure ».",
     "rechute": { "_doc": "Risque de rechute (%) à la guérison d'un blessé suivi par le médecin : base, modifiée par l'effet « rechute » (points) des réponses au bulletin ; tirage par empreinte stable du joueur et du jour ; rechute = nouvelle indisponibilité de « semaines ». Effet « retour » : semaines d'indisponibilité en plus ou en moins (au moins une). Sauvegarde : p.injuryRelapse.", "base": 12, "semaines": 2 },
     "avants": ["pilier", "talonneur", "deuxieme ligne", "troisieme ligne", "numero 8", "flanker", "3e ligne", "2e ligne"],
     "types": {
@@ -750,7 +750,7 @@
       "expediteur": "Le directeur du centre de formation",
       "intervalle": 27,
       "formulations": [
-        { "sujet": "Rapport du centre : Crabos et Espoirs", "corps": "Le point mensuel du centre, coach. On compte {n} jeune{n_s} entre Crabos et Espoirs, note moyenne {note}.\n\n{prometteurs} : {liste}. {entrainement_centre} à regarder vers le groupe pro.\n\nRien à décider pour l'instant ; je te préviendrai dès qu'un garçon sera prêt à franchir le cap." },
+        { "sujet": "Rapport du centre : Juniors et Espoirs", "corps": "Le point mensuel du centre, coach. On compte {n} jeune{n_s} entre Juniors et Espoirs, note moyenne {note}.\n\n{prometteurs} : {liste}. {entrainement_centre} à regarder vers le groupe pro.\n\nRien à décider pour l'instant ; je te préviendrai dès qu'un garçon sera prêt à franchir le cap." },
         { "sujet": "Les nouvelles du centre", "corps": "{n} jeune{n_s} à l'entraînement au centre cette semaine, pour une note moyenne de {note}.\n\nÀ suivre de près : {liste}. Les éducateurs sont contents de l'état d'esprit.\n\nSi tu passes au centre, ils seront ravis de te voir. Ça compte, pour un gamin, que le coach des pros connaisse son prénom." }
       ],
       "reponses": []
@@ -943,8 +943,8 @@
       "categorie": "direction", "declencheur": "proprietaire_arrivee", "priorite": 16, "intervalle": 300, "nature": "action", "ecran": "Club",
       "expediteur": "Le nouvel actionnaire",
       "formulations": [
-        {"sujet": "Le club change de mains", "corps": "Coach, je suis le nouveau propriétaire du club. J'ai racheté les parts{de_ancien} et je compte investir sur ma fortune : le club devient un club de mécène.\n\nJe ne suis pas venu pour la Pro D2. Je veux voir le club grandir, et vite. Ma confiance, tu l'as pour l'instant ; elle se gagnera sur le terrain.\n\nDis-moi comment tu vois la suite."},
-        {"sujet": "Un nouveau propriétaire pour le club", "corps": "Coach, c'est signé : je rachète le club{a_ancien}. À partir d'aujourd'hui, c'est mon argent qui couvrira les coups durs.\n\nJe n'ai pas investi pour regarder la Pro D2 depuis les tribunes. Je veux un club qui joue la montée. Tu gardes ma confiance, mais je jugerai sur pièces.\n\nQuel cap veux-tu qu'on affiche ?"}
+        {"sujet": "Le club change de mains", "corps": "Coach, je suis le nouveau propriétaire du club. J'ai racheté les parts{de_ancien} et je compte investir sur ma fortune : le club devient un club de mécène.\n\nJe ne suis pas venu pour la Division d’accession française. Je veux voir le club grandir, et vite. Ma confiance, tu l'as pour l'instant ; elle se gagnera sur le terrain.\n\nDis-moi comment tu vois la suite."},
+        {"sujet": "Un nouveau propriétaire pour le club", "corps": "Coach, c'est signé : je rachète le club{a_ancien}. À partir d'aujourd'hui, c'est mon argent qui couvrira les coups durs.\n\nJe n'ai pas investi pour regarder la Division d’accession française depuis les tribunes. Je veux un club qui joue la montée. Tu gardes ma confiance, mais je jugerai sur pièces.\n\nQuel cap veux-tu qu'on affiche ?"}
       ],
       "reponses": [
         {"id": "ambition", "libelle": "Partager l'ambition de la montée", "effets": {"confiance": 3, "pression": 3}, "resultat": "Le nouveau propriétaire repart conquis. La barre est placée haut."},
@@ -973,12 +973,12 @@
       "expediteur": "La ligue",
       "formulations": [
         {
-          "sujet": "Quota JIFF : retrait de points",
-          "corps": "Ta saison s'est terminée avec une moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, sous les {objectif} exigés. Le règlement est net : {points} point{points_s} de pénalité à valoir sur le classement de cette saison.\n\nLe retrait figure déjà au classement. Pour ne plus le subir, il faudra plus de joueurs issus de nos filières de formation sur la feuille, et les recruter ou les former à temps."
+          "sujet": "Quota de joueurs formés : retrait de points",
+          "corps": "Ta saison s'est terminée avec une moyenne de {moyenne} joueurs formés par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, sous les {objectif} exigés. Le règlement est net : {points} point{points_s} de pénalité à valoir sur le classement de cette saison.\n\nLe retrait figure déjà au classement. Pour ne plus le subir, il faudra plus de joueurs issus de nos filières de formation sur la feuille, et les recruter ou les former à temps."
         },
         {
           "sujet": "Commission des quotas : pénalité",
-          "corps": "Moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, pour {objectif} attendus : la commission nous retire {points} point{points_s} cette saison.\n\nIl nous manquait des joueurs formés en France sur les feuilles de match. Regarde le classement, et pense à ta politique de jeunes avant la prochaine fenêtre de recrutement."
+          "corps": "Moyenne de {moyenne} joueurs formés par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, pour {objectif} attendus : la commission nous retire {points} point{points_s} cette saison.\n\nIl nous manquait des joueurs formés en France sur les feuilles de match. Regarde le classement, et pense à ta politique de jeunes avant la prochaine fenêtre de recrutement."
         }
       ],
       "reponses": [
@@ -1016,15 +1016,15 @@
       "expediteur": "La ligue",
       "formulations": [
         {
-          "sujet": "Quota EQP : amende de la ligue",
+          "sujet": "Quota de joueurs qualifiés : amende de la ligue",
           "bilan": "Sur la saison {de_ligue}, nos feuilles de match ont compté {moyenne} {joueurs_selectionnables} pour l'Angleterre en moyenne, pour {objectif} exigés.",
           "bilan_sans_moyenne": "Sur la saison {de_ligue}, le quota de joueurs sélectionnables pour l'Angleterre n'a pas été atteint.",
           "corps": "{bilan_eqp} La ligue nous inflige une amende de {montant}, déjà prélevée sur la trésorerie. Pas de retrait de points : c'est une sanction financière.\n\nSi l'effectif ne change pas, elle se reproduira."
         },
         {
-          "sujet": "Les EQP : la ligue nous sanctionne",
-          "bilan": "La moyenne de {moyenne} EQP par feuille{sur_feuilles} {de_ligue} est sous le seuil de {objectif}.",
-          "bilan_sans_moyenne": "Le quota EQP {de_ligue} n'a pas été atteint{sur_feuilles}.",
+          "sujet": "Joueurs qualifiés : la ligue nous sanctionne",
+          "bilan": "La moyenne de {moyenne} joueurs qualifiés par feuille{sur_feuilles} {de_ligue} est sous le seuil de {objectif}.",
+          "bilan_sans_moyenne": "Le quota de joueurs qualifiés {de_ligue} n'a pas été atteint{sur_feuilles}.",
           "corps": "{bilan_eqp} Amende : {montant}, prélevée sur le compte du club.\n\nAvant la prochaine saison, il faut des joueurs du cru dans le groupe, au recrutement comme au centre de formation."
         }
       ],
@@ -1063,12 +1063,12 @@
       "expediteur": "La ligue",
       "formulations": [
         {
-          "sujet": "Fonds JIFF : la prime est versée",
-          "corps": "Moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue} : le quota est tenu et le fonds JIFF verse {prime} au club.\n\nLa formation locale paie. On continue ?"
+          "sujet": "Fonds des joueurs formés : la prime est versée",
+          "corps": "Moyenne de {moyenne} joueurs formés par feuille sur {feuilles} journée{feuilles_s} {de_ligue} : le quota est tenu et le fonds des joueurs formés verse {prime} au club.\n\nLa formation locale paie. On continue ?"
         },
         {
-          "sujet": "Prime du fonds JIFF",
-          "corps": "Tu as aligné {moyenne} JIFF en moyenne sur la saison {de_ligue}, au-dessus des {objectif} exigés : le fonds JIFF nous verse {prime}.\n\nC'est le bon moment pour décider quoi faire de ce coup de pouce."
+          "sujet": "Prime du fonds des joueurs formés",
+          "corps": "Tu as aligné {moyenne} joueurs formés en moyenne sur la saison {de_ligue}, au-dessus des {objectif} exigés : le fonds des joueurs formés nous verse {prime}.\n\nC'est le bon moment pour décider quoi faire de ce coup de pouce."
         }
       ],
       "reponses": [
@@ -1198,7 +1198,7 @@
       "formulations": [
         {
           "sujet": "Commotion confirmée : {joueur}",
-          "corps": "Le protocole commotion a tranché pour {joueur} ({poste}) après le match du {match} : {motif}.\n\nC'est la règle de World Rugby, il n'y a rien à négocier : {jours} jours de repos au minimum, avec une reprise par paliers. Il ne pourra pas rejouer avant le {retour}. {antecedents}\n\nPrépare son remplacement pour {prochain}, je te tiens au courant à chaque palier."
+          "corps": "Le protocole commotion a tranché pour {joueur} ({poste}) après le match du {match} : {motif}.\n\nC'est la règle de la fédération mondiale, il n'y a rien à négocier : {jours} jours de repos au minimum, avec une reprise par paliers. Il ne pourra pas rejouer avant le {retour}. {antecedents}\n\nPrépare son remplacement pour {prochain}, je te tiens au courant à chaque palier."
         },
         {
           "sujet": "{joueur} au repos : protocole commotion",
@@ -1245,7 +1245,7 @@
         },
         {
           "sujet": "Commotion de {joueur} : on demande un avis ?",
-          "corps": "{joueur} a passé son HIA3 sans symptôme après sa commotion du {match} ({motif}). {antecedents}\n\nDans ce cas précis, World Rugby autorise un retour au 7e jour ({septieme}) avec l'accord d'un spécialiste indépendant. Sinon, il rejoue au plus tôt le {retour}.\n\nVeux-tu que je sollicite le spécialiste ? Son avis sera sans appel, dans un sens comme dans l'autre."
+          "corps": "{joueur} a passé son HIA3 sans symptôme après sa commotion du {match} ({motif}). {antecedents}\n\nDans ce cas précis, la fédération mondiale autorise un retour au 7e jour ({septieme}) avec l'accord d'un spécialiste indépendant. Sinon, il rejoue au plus tôt le {retour}.\n\nVeux-tu que je sollicite le spécialiste ? Son avis sera sans appel, dans un sens comme dans l'autre."
         }
       ],
       "reponses": [
