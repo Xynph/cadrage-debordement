@@ -10,7 +10,7 @@ extends Control
 ## L'heure est celle de la barre du haut (ui/barre_temps.gd, présentation) ; les séances n'ont pas d'heure dans le jeu.
 ## Seuls des visuels du jeu de base : blasons (GameSkin.crest), drapeaux (InternationalView.nation_badge), portraits
 ## (GameSkin.portrait, banque d'images), pictogrammes du jeu.
-## « Arrêter » ou Espace : l'avance s'arrête à la fin du jour en cours, la fenêtre reste et montre l'arrivée.
+## « Arrêter » ou Espace : l'avance s'arrête au plus tôt (tranche suivante du moteur, comme « Continuer » sur main), la fenêtre reste et montre l'arrivée.
 ## Croix (ou Échap) : la fenêtre se ferme, le temps continue dans la barre du haut (TRAITEMENT), et l'avance s'arrête
 ## au plus tôt ({stop:true} à la tranche suivante). Un clic sur TRAITEMENT la rouvre (rouvrir, décision de Léo du 04/12
 ## « comme FM ») sans rien envoyer au moteur.
@@ -164,6 +164,13 @@ var _mail_arret := ""
 var _vus: Dictionary = {}
 var _cible: Dictionary = {}
 var _grille_lundi := ""
+## Heure du moteur au départ (meta.horloge.heure) : les courriers du jour de départ arrivés plus tard sont de l'avance.
+var _heure_depart := ""
+## Fil vide : la colonne montre le prochain match, la dernière nouvelle du monde et ce qui vient (amicaux, matchs).
+var _repos := VBoxContainer.new()
+var _repos_cle := ""
+var _repos_de: Dictionary = {}
+var _serre := false
 
 
 func _ready() -> void:
@@ -428,6 +435,11 @@ func _colonne_droite() -> Control:
 	_messages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_messages.add_theme_constant_override("separation", 2)
 	scroll.add_child(_messages)
+	_repos.name = "ContinueProgressIdle"
+	_repos.add_theme_constant_override("separation", 12)
+	_repos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_repos.hide()
+	_messages_box.add_child(_repos)
 	return _droite_marge
 
 
@@ -517,6 +529,11 @@ func _layout() -> void:
 
 
 func _resserrer(serre: bool) -> void:
+	if serre != _serre:
+		_serre = serre
+		if _repos.visible:
+			_repos_cle = ""
+			_remplir_repos()
 	var cote := 256.0 if serre else 300.0
 	_horloge.custom_minimum_size = Vector2(cote, cote)
 	_jour_num.add_theme_font_size_override("font_size", 100 if serre else 120)
@@ -568,6 +585,9 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	_filtre = ""
 	_mail_arret = ""
 	_grille_lundi = ""
+	_repos_cle = ""
+	var horloge: Variant = _model.get("meta", {}).get("horloge") if _model.get("meta") is Dictionary else null
+	_heure_depart = str(horloge.get("heure", "")) if horloge is Dictionary else ""
 	_poser_heure_du_modele()
 	_show_date(_from)
 	_rebuild_messages()
@@ -613,7 +633,7 @@ func _poser_heure_du_modele() -> void:
 	_ecrire_heure(load("res://ui/barre_temps.gd").heure_du_modele(_model) if _model.get("meta") is Dictionary else "")
 
 
-## « Arrêter » ou Espace : l'avance s'arrête à la fin du jour en cours ; la fenêtre reste et montre l'arrivée.
+## « Arrêter » ou Espace : l'avance s'arrête au plus tôt (tranche suivante du moteur, comme « Continuer » sur main) ; la fenêtre reste et montre l'arrivée.
 func arreter() -> void:
 	if not running or stopping: return
 	stopping = true
@@ -633,7 +653,7 @@ func _habiller_bas() -> void:
 	_halt_touche.visible = running
 
 
-## Fermeture pendant l'avance (croix, Échap) : la fenêtre se cache, l'avance s'arrête à la fin du jour en cours. Une
+## Fermeture pendant l'avance (croix, Échap) : la fenêtre se cache, l'avance s'arrête au plus tôt (tranche suivante du moteur, comme « Continuer » sur main). Une
 ## fenêtre rouverte (rouvrir) se referme de même, sans nouvelle demande : l'arrêt est déjà demandé.
 func request_stop() -> void:
 	if not running or ferme: return
@@ -771,7 +791,9 @@ func _show_date(iso: String) -> void:
 
 
 func _compter() -> void:
-	var valeurs := [_seances_faites().size(), _blesses(), _courriers.size()]
+	# Le courrier qui a arrêté l'avance compte toujours, même absent du modèle rendu.
+	var arret_hors_fil := 1 if not _mail_arret.is_empty() and not _courriers.has(_mail_arret) else 0
+	var valeurs := [_seances_faites().size(), _blesses(), _courriers.size() + arret_hors_fil]
 	for i in _comptes.size():
 		var c: Array = _comptes[i]
 		(c[0] as Label).text = str(valeurs[i])
@@ -936,9 +958,17 @@ func _courriers_du_modele(model: Dictionary, to: String) -> void:
 	var maintenant := str(horloge.get("heure", ""))
 	var liste: Array = []
 	for m: Variant in mails:
-		if not m is Dictionary or str(m.get("date", "")) <= _from: continue
-		var heure := str(heures.get(str(m.get("id", "")), ""))
-		if str(m.date) == to and maintenant.length() == 5 and heure.length() == 5 and heure > maintenant: continue
+		if not m is Dictionary: continue
+		var id := str(m.get("id", ""))
+		var d := str(m.get("date", ""))
+		var heure := str(heures.get(id, ""))
+		# Le courrier qui a arrêté l'avance en est toujours ; ceux du jour de départ, s'ils sont arrivés après l'heure du
+		# départ (les autres étaient déjà là, ou dans l'avance précédente).
+		var arret := not id.is_empty() and id == _mail_arret
+		if not arret:
+			if d < _from: continue
+			if d == _from and not (_heure_depart.length() == 5 and heure.length() == 5 and heure > _heure_depart): continue
+			if d == to and maintenant.length() == 5 and heure.length() == 5 and heure > maintenant: continue
 		liste.append({"id": str(m.id), "date": str(m.date), "heure": heure, "categorie": str(m.get("categorie", "")),
 			"categorieLabel": str(m.get("categorieLabel", "")), "expediteur": str(m.get("expediteur", "")), "sujet": str(m.get("sujet", "")),
 			"type": m.get("type"), "joueur": m.get("joueur"), "club": m.get("club"), "agent": m.get("agent")})
@@ -947,7 +977,7 @@ func _courriers_du_modele(model: Dictionary, to: String) -> void:
 	if maintenant.length() == 5:
 		for id: String in _courriers.keys():
 			var c: Dictionary = _courriers[id]
-			if str(c.get("date", "")) == to and str(c.get("heure", "")).length() == 5 and str(c.heure) > maintenant:
+			if id != _mail_arret and str(c.get("date", "")) == to and str(c.get("heure", "")).length() == 5 and str(c.heure) > maintenant:
 				_courriers.erase(id)
 				retires = true
 	if retires: _rebuild_messages()
@@ -999,6 +1029,11 @@ func _rebuild_messages() -> void:
 			var t := ligne.create_tween()
 			t.tween_property(ligne, "modulate:a", 1.0, 0.25)
 		_vus[e.cle] = true
+	# Rien dans le fil : la colonne garde du contenu (prochain match, dernière nouvelle, ce qui vient), comme sur main.
+	var vide := liste.is_empty() and _filtre.is_empty()
+	(_messages.get_parent() as Control).visible = not vide
+	_repos.visible = vide
+	if vide: _remplir_repos()
 	_compter()
 
 
@@ -1059,6 +1094,390 @@ func _titre_jour(iso: String) -> Label:
 	filet.offset_bottom = -7.0
 	l.add_child(filet)
 	return l
+
+
+# ---------------------------------------------------------------- fil vide
+
+## Thème d'une actualité (Dans le monde) → catégorie affichée (comme sur main).
+const CATEGORIES_ACTU := {
+	"victoire-large": "Résultats", "victoire-serree": "Résultats", "defaite-lourde": "Résultats", "defaite-courte": "Résultats",
+	"essai": "Résultats", "melee": "Résultats", "touche": "Résultats", "penalite": "Résultats", "plaquage": "Résultats",
+	"ballon-porte": "Résultats", "supporters": "Affluence", "stade": "Affiche", "presse": "Classement",
+	"transfert": "Transferts", "blessure": "Blessures", "entrainement": "Série",
+}
+const BLASON_REPOS := 84
+const BLASON_ACTU := 34
+
+## Fil vide : prochain match en grand, dernière nouvelle du monde, puis ce qui vient (amicaux, matchs). Données du jeu
+## seulement ; refait au changement de jour, de modèle ou de taille.
+func _remplir_repos() -> void:
+	var cle := "%s|%s" % [_today, str(_serre)]
+	if cle == _repos_cle and is_same(_repos_de, _model): return
+	_repos_cle = cle
+	_repos_de = _model
+	for child in _repos.get_children():
+		_repos.remove_child(child)
+		child.queue_free()
+	var f := _prochain_match()
+	if not f.is_empty(): _repos.add_child(_repos_match(f))
+	var a := _derniere_nouvelle()
+	if a.is_empty(): a = _affiche_du_club(f)
+	if not a.is_empty():
+		_repos.add_child(_intertitre("À la une", "ContinueProgressIdleNewsHead"))
+		_repos.add_child(_repos_une(a))
+	var suite := _a_venir(f)
+	var places := 3
+	if _serre: places = 2 if not a.is_empty() else 4
+	elif a.is_empty(): places = 5
+	if not suite.is_empty():
+		_repos.add_child(_intertitre("À venir", "ContinueProgressIdleNextHead"))
+		for e: Dictionary in suite.slice(0, places): _repos.add_child(_repos_ligne(e))
+
+
+func _intertitre(texte: String, nom: String) -> Label:
+	var l := Label.new()
+	_style_label(l, texte.to_upper(), 14, Charte.IVOIRE_3, Charte.TITRE_GRAS)
+	l.name = nom
+	l.custom_minimum_size = Vector2(0, 24)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	var filet := ColorRect.new()
+	filet.color = Charte.FILET
+	filet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	filet.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	filet.offset_left = Charte.TITRE_GRAS.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 10.0
+	filet.offset_top = -8.0
+	filet.offset_bottom = -7.0
+	l.add_child(filet)
+	return l
+
+
+## Prochain match en grand : blason et nom de chaque club (qui reçoit à gauche), délai, jour, heure, lieu.
+func _repos_match(f: Dictionary) -> Control:
+	var carte := PanelContainer.new()
+	carte.name = "ContinueProgressIdleMatch"
+	carte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fond := Charte.sans_ombre(Charte.style_panneau(Color(Charte.PERTE, 0.10), 16, 14 if _serre else 20))
+	fond.border_color = Color(Charte.PERTE, 0.45)
+	fond.set_border_width_all(1)
+	carte.add_theme_stylebox_override("panel", fond)
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 16)
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte.add_child(rangee)
+	var G: Variant = load("res://ui/game_skin.gd")
+	var d := str(f.get("date", "")).left(10)
+	var jours := _day_number(d) - _day_number(_today)
+	var cotes: Array = [[f.get("home", {}), "Home"], [null, ""], [f.get("away", {}), "Away"]]
+	for cote: Array in cotes:
+		if cote[0] == null:
+			var centre := VBoxContainer.new()
+			centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			centre.alignment = BoxContainer.ALIGNMENT_CENTER
+			centre.add_theme_constant_override("separation", -2)
+			centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rangee.add_child(centre)
+			var quand := Label.new()
+			_style_label(quand, "Jour J" if jours <= 0 else "J-%d" % jours, 48 if _serre else 60, Charte.PERTE, Charte.TITRE_EXTRA, HORIZONTAL_ALIGNMENT_CENTER)
+			quand.name = "ContinueProgressIdleWhen"
+			centre.add_child(quand)
+			var p := _parts(d)
+			var morceaux := PackedStringArray()
+			if not p.is_empty(): morceaux.append("%s %s %s" % [_majuscule(WEEKDAYS_SHORT[int(p.wd)]), p.day, str(MOIS_ENTIERS[int(d.substr(5, 2)) - 1]).to_lower()])
+			var coup := str(f.get("kickoffLocal", ""))
+			if coup.length() == 5: morceaux.append(coup)
+			var ligne := Label.new()
+			_style_label(ligne, " · ".join(morceaux), 17, Charte.IVOIRE, Charte.TITRE_GRAS, HORIZONTAL_ALIGNMENT_CENTER)
+			ligne.name = "ContinueProgressIdleDate"
+			centre.add_child(ligne)
+			var lieu := Label.new()
+			_style_label(lieu, ("terrain neutre" if bool(f.get("neutral", false)) else ("domicile" if _domicile(f) else "extérieur")).to_upper(), 14, Charte.IVOIRE_3, Charte.TITRE_GRAS, HORIZONTAL_ALIGNMENT_CENTER)
+			lieu.name = "ContinueProgressIdlePlace"
+			centre.add_child(lieu)
+			continue
+		var club: Dictionary = cote[0] if cote[0] is Dictionary else {}
+		var colonne := VBoxContainer.new()
+		colonne.custom_minimum_size = Vector2(210, 0)
+		colonne.alignment = BoxContainer.ALIGNMENT_CENTER
+		colonne.add_theme_constant_override("separation", 6)
+		colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rangee.add_child(colonne)
+		var taille := BLASON_REPOS - (16 if _serre else 0)
+		var boite := CenterContainer.new()
+		boite.custom_minimum_size = Vector2(taille, taille)
+		boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		boite.add_child(_embleme(club, taille, "ContinueProgressIdle%sCrest" % cote[1]))
+		colonne.add_child(boite)
+		var nom := Label.new()
+		_style_label(nom, str(G.club_name(club)).to_upper(), 18, Charte.IVOIRE, Charte.TITRE_EXTRA, HORIZONTAL_ALIGNMENT_CENTER)
+		nom.name = "ContinueProgressIdle%sName" % cote[1]
+		nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nom.add_theme_constant_override("line_spacing", -4)
+		nom.custom_minimum_size = Vector2(210, 0)
+		colonne.add_child(nom)
+	var ouvrir := _zone_cliquable("ContinueProgressIdleMatchOpen", {"route": "Calendrier"}, "Calendrier")
+	carte.add_child(ouvrir)
+	return carte
+
+
+## Dernière nouvelle du monde (Dans le monde) à la date atteinte : la plus récente, sinon la une.
+func _derniere_nouvelle() -> Dictionary:
+	if _model.is_empty() or _today.is_empty(): return {}
+	var page: Dictionary = load("res://ui/immersive08/dans_le_monde_actus.gd").page(_model)
+	var meilleur: Dictionary = {}
+	var meilleure := ""
+	for a: Variant in page.get("tous", []):
+		if not a is Dictionary: continue
+		var d := date_article(a)
+		if d.length() == 10 and d <= _today and d > meilleure:
+			meilleur = a
+			meilleure = d
+	for k: String in ["une", "derniere"]:
+		if meilleur.is_empty() and page.get(k) is Dictionary: meilleur = page[k]
+	return meilleur
+
+
+## Sans article du monde (avant-saison) : l'affiche de notre prochain match, au ton d'un média de la compétition (mêmes
+## titres et images que Dans le monde, comme sur main).
+func _affiche_du_club(f: Dictionary) -> Dictionary:
+	if f.is_empty() or _model.is_empty(): return {}
+	var actus: Variant = load("res://ui/immersive08/dans_le_monde_actus.gd")
+	var h: Dictionary = f.get("home", {}) if f.get("home") is Dictionary else {}
+	var w: Dictionary = f.get("away", {}) if f.get("away") is Dictionary else {}
+	var lid := str(f.get("competitionId", ""))
+	if lid.is_empty(): lid = str(_model.get("meta", {}).get("leagueId", "")) if _model.get("meta") is Dictionary else ""
+	var d := str(f.get("date", "")).left(10)
+	var cle := "affiche:%s:%s:%s" % [str(h.get("id", "")), str(w.get("id", "")), d]
+	var jn: Dictionary = actus.journaliste(_model, lid, "stade", cle)
+	var G: Variant = load("res://ui/game_skin.gd")
+	var pastilles: Array = [[d.substr(8, 2) + "/" + d.substr(5, 2), "calendar"]]
+	if str(f.get("kickoffLocal", "")).length() == 5: pastilles.append([str(f.kickoffLocal), "clock"])
+	var a := {"cle": cle, "theme": "stade", "titre": actus._titre("stade", str(jn.get("style", "")), G.club_name(h), G.club_name(w), ""),
+		"ligue": lid, "resultat": {}, "clubs": [h.get("id")], "journaliste": jn, "pastilles": pastilles}
+	actus.images(_model, [a])
+	return a
+
+
+static func date_article(a: Dictionary) -> String:
+	var r: Dictionary = a.get("resultat", {}) if a.get("resultat") is Dictionary else {}
+	return str(r.get("date", a.get("date", ""))).left(10)
+
+
+## Pastilles de l'article sur une ligne (typographie de la revue de presse).
+static func chapeau(a: Dictionary) -> String:
+	var morceaux: Array[String] = []
+	for p: Variant in a.get("pastilles", []):
+		if p is Array and not p.is_empty(): morceaux.append(str(p[0]))
+	return load("res://ui/immersive08/revue_de_presse_donnees.gd")._typo(" · ".join(morceaux))
+
+
+## « Il y a 3 h » (moins de deux jours) ou « Il y a 4 j » : depuis le résultat ou la date de l'article.
+func _age(a: Dictionary) -> String:
+	var r: Dictionary = a.get("resultat", {}) if a.get("resultat") is Dictionary else {}
+	var d := str(r.get("date", a.get("date", ""))).left(10)
+	if _parts(d).is_empty() or _today.is_empty() or d > _today: return ""
+	var coup := str(r.get("kickoffLocal", "15:00"))
+	var h_article := int(coup.left(2)) + 2 if coup.length() == 5 else 17
+	var horloge: Variant = _model.get("meta", {}).get("horloge") if _model.get("meta") is Dictionary else null
+	var maintenant := str(horloge.get("heure", "09:00")) if horloge is Dictionary else "09:00"
+	var heures := (_day_number(_today) - _day_number(d)) * 24 + int(maintenant.left(2)) - h_article
+	if heures < 1: return ""
+	return "Il y a %d h" % heures if heures < 48 else "Il y a %d j" % (heures / 24)
+
+
+## Article illustré : image, catégorie, titre, pastilles, clubs (blason et nom), âge.
+func _repos_une(a: Dictionary) -> Control:
+	var actus: Variant = load("res://ui/immersive08/dans_le_monde_actus.gd")
+	var carte := PanelContainer.new()
+	carte.name = "ContinueProgressIdleNews"
+	carte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte.clip_contents = true
+	carte.add_theme_stylebox_override("panel", Charte.sans_ombre(Charte.style_panneau(Charte.PANNEAU_2, 16, 0)))
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 18)
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte.add_child(rangee)
+	var image := _image(actus.texture(str(a.get("image", ""))), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	image.name = "ContinueProgressIdleNewsImage"
+	image.custom_minimum_size = Vector2(260, 170) if _serre else Vector2(320, 210)
+	image.clip_contents = true
+	rangee.add_child(image)
+	var texte := VBoxContainer.new()
+	texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texte.add_theme_constant_override("separation", 6)
+	texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_child(texte)
+	var haut := Control.new()
+	haut.custom_minimum_size = Vector2(0, 6)
+	texte.add_child(haut)
+	var cat := str(CATEGORIES_ACTU.get(str(a.get("theme", "")), ""))
+	if not cat.is_empty():
+		var l := Label.new()
+		_style_label(l, cat.to_upper(), 14, Charte.OR, Charte.TITRE_GRAS)
+		l.name = "ContinueProgressIdleNewsCategory"
+		texte.add_child(l)
+	var titre := Label.new()
+	_style_label(titre, str(a.get("titre", "")), 22 if _serre else 26, Charte.IVOIRE, Charte.TITRE_EXTRA)
+	titre.name = "ContinueProgressIdleNewsTitle"
+	titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	titre.custom_minimum_size = Vector2(240, 0)
+	texte.add_child(titre)
+	var ch := chapeau(a)
+	if not ch.is_empty() and not _serre:
+		var l := Label.new()
+		_style_label(l, ch, 15, Charte.IVOIRE_2, Charte.TEXTE)
+		l.name = "ContinueProgressIdleNewsLead"
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(240, 0)
+		texte.add_child(l)
+	var vide := Control.new()
+	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	texte.add_child(vide)
+	var pied := HBoxContainer.new()
+	pied.add_theme_constant_override("separation", 8)
+	pied.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texte.add_child(pied)
+	var G: Variant = load("res://ui/game_skin.gd")
+	var clubs: Array = a.get("clubs", []) if a.get("clubs") is Array else []
+	for i in mini(clubs.size(), 2):
+		var club := _club(clubs[i])
+		if club.is_empty(): continue
+		var boite := CenterContainer.new()
+		boite.custom_minimum_size = Vector2(BLASON_ACTU, BLASON_ACTU)
+		boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		boite.add_child(_embleme(club, BLASON_ACTU, "ContinueProgressIdleNewsCrest%d" % i))
+		pied.add_child(boite)
+		var nom := Label.new()
+		_style_label(nom, str(G.club_name(club)), 15, Charte.IVOIRE, Charte.TITRE_GRAS)
+		nom.name = "ContinueProgressIdleNewsClub%d" % i
+		nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nom.custom_minimum_size = Vector2(40, 0)
+		pied.add_child(nom)
+	var age := _age(a)
+	if not age.is_empty():
+		var l := Label.new()
+		_style_label(l, age, 14, Charte.IVOIRE_3, Charte.TEXTE)
+		l.name = "ContinueProgressIdleNewsAge"
+		texte.add_child(l)
+	var bas := Control.new()
+	bas.custom_minimum_size = Vector2(0, 8)
+	texte.add_child(bas)
+	var marge := Control.new()
+	marge.custom_minimum_size = Vector2(6, 0)
+	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_child(marge)
+	return carte
+
+
+## Dates des amicaux de la préparation en cours (La reprise), saison en cours seulement.
+func _amicaux() -> Array:
+	var vie: Variant = _model.get("clubLife")
+	var r: Variant = vie.get("reprise") if vie is Dictionary else null
+	if not r is Dictionary or not bool(r.get("available", false)) or bool(r.get("nextSeason", false)): return []
+	var club: Variant = r.get("club")
+	var dates: Variant = club.get("friendlies") if club is Dictionary else null
+	if not dates is Array: return []
+	var out: Array = []
+	for d: Variant in dates: out.append(str(d).left(10))
+	return out
+
+
+## Ce qui vient après aujourd'hui, hors prochain match déjà en grand : amicaux et matchs du club, par date.
+func _a_venir(prochain: Dictionary) -> Array:
+	var out: Array = []
+	var deja := str(prochain.get("date", "")).left(10)
+	for f: Dictionary in _matchs_du_club():
+		var d := str(f.get("date", "")).left(10)
+		if bool(f.get("played", false)) or d < _today or d == deja: continue
+		out.append({"date": d, "match": f})
+	for d: String in _amicaux():
+		if d >= _today: out.append({"date": d, "match": {}})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.date) < str(b.date))
+	return out
+
+
+## Ligne « à venir » au style du fil : jour, blason ou ballon, adversaire et lieu, délai.
+func _repos_ligne(e: Dictionary) -> Control:
+	var f: Dictionary = e.get("match", {})
+	var d := str(e.date)
+	var ligne := PanelContainer.new()
+	ligne.name = "ContinueProgressIdleUpcoming" if not f.is_empty() else "ContinueProgressIdleFriendly"
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne.custom_minimum_size = Vector2(0, 58)
+	var fond := StyleBoxFlat.new()
+	fond.bg_color = RIEN
+	fond.content_margin_left = 12
+	fond.content_margin_right = 14
+	fond.content_margin_top = 4
+	fond.content_margin_bottom = 4
+	ligne.add_theme_stylebox_override("panel", fond)
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 14)
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne.add_child(rangee)
+	var p := _parts(d)
+	var jour := Label.new()
+	_style_label(jour, ("%s %s/%s" % [WEEKDAYS[int(p.wd)], p.day, d.substr(5, 2)]) if not p.is_empty() else d, 15, Charte.IVOIRE_2, Charte.TITRE_GRAS)
+	jour.name = "ContinueProgressIdleUpcomingDay"
+	jour.custom_minimum_size = Vector2(92, 0)
+	rangee.add_child(jour)
+	var cadre := PanelContainer.new()
+	cadre.custom_minimum_size = Vector2(AVATAR, AVATAR)
+	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre.add_theme_stylebox_override("panel", Charte.sans_ombre(Charte.style_panneau(Charte.PANNEAU.lerp(Charte.PERTE, 0.16), 11, 0 if not f.is_empty() else 9)))
+	rangee.add_child(cadre)
+	var G: Variant = load("res://ui/game_skin.gd")
+	var titre := "Match amical"
+	var sous := ""
+	if not f.is_empty():
+		var adv: Variant = f.get("away", {}) if _domicile(f) else f.get("home", {})
+		var rival: Dictionary = adv if adv is Dictionary else {}
+		cadre.add_child(_embleme(rival, AVATAR - 6, "ContinueProgressIdleUpcomingCrest"))
+		titre = str(G.club_name(rival))
+		var morceaux := PackedStringArray(["terrain neutre" if bool(f.get("neutral", false)) else ("domicile" if _domicile(f) else "extérieur")])
+		if str(f.get("kickoffLocal", "")).length() == 5: morceaux.append(str(f.kickoffLocal))
+		sous = _majuscule(" · ".join(morceaux))
+	else:
+		cadre.add_child(_picto("ball", Charte.PERTE, 20))
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", -1)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_child(v)
+	for texte: Array in [["ContinueProgressIdleUpcomingName", titre.to_upper(), 18, Charte.IVOIRE, Charte.TITRE_GRAS], ["ContinueProgressIdleUpcomingLine", sous, 14, Charte.IVOIRE_2, Charte.TEXTE]]:
+		if str(texte[1]).is_empty(): continue
+		var l := Label.new()
+		_style_label(l, texte[1], texte[2], texte[3], texte[4])
+		l.name = texte[0]
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(60, 0)
+		v.add_child(l)
+	var jours := _day_number(d) - _day_number(_today)
+	var delai := Label.new()
+	_style_label(delai, "Jour J" if jours <= 0 else "J-%d" % jours, 18, Charte.PERTE, Charte.TITRE_EXTRA)
+	delai.name = "ContinueProgressIdleUpcomingWhen"
+	rangee.add_child(delai)
+	ligne.add_child(_zone_cliquable("ContinueProgressIdleUpcomingOpen", {"route": "Calendrier"}, titre))
+	return ligne
+
+
+## Toute la zone se clique (voile au survol) : ouvre la cible, après arrêt pendant l'avance.
+func _zone_cliquable(nom: String, cible: Dictionary, accessible: String) -> Button:
+	var ouvrir := Button.new()
+	ouvrir.name = nom
+	ouvrir.focus_mode = Control.FOCUS_ALL
+	ouvrir.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	ouvrir.mouse_filter = Control.MOUSE_FILTER_PASS
+	ouvrir.accessibility_name = accessible
+	for etat: Array in [["normal", RIEN], ["hover", Color(Charte.IVOIRE, 0.06)], ["pressed", Color(Charte.IVOIRE, 0.10)], ["focus", Color(Charte.IVOIRE, 0.06)]]:
+		var voile := StyleBoxFlat.new()
+		voile.bg_color = etat[1]
+		voile.set_corner_radius_all(12)
+		ouvrir.add_theme_stylebox_override(etat[0], voile)
+	ouvrir.pressed.connect(func() -> void: _ouvrir(cible))
+	return ouvrir
 
 
 ## Ligne du fil : heure, image, expéditeur et sujet, flèche ; les lignes du jour affiché sont marquées d'or. Toute la
@@ -1188,9 +1607,11 @@ func _show_calendar() -> void:
 			if s is Dictionary: (seances.get_or_add(str(s.get("date", "")), []) as Array).append(s)
 	var matchs := {}
 	for f: Dictionary in _matchs_du_club(): matchs[str(f.date).left(10)] = f
+	var amicaux := {}
+	for d: String in _amicaux(): amicaux[d] = true
 	for i in 14:
 		var iso := _shift(lundi, i)
-		_grille.add_child(_case(iso, seances.get(iso, []), matchs.get(iso, {})))
+		_grille.add_child(_case(iso, seances.get(iso, []), matchs.get(iso, {}), amicaux.has(iso)))
 	_surligner()
 
 
@@ -1205,8 +1626,9 @@ func _style_seance(s: Dictionary) -> Array:
 	return ["ball", Charte.CONDITION]
 
 
-## Jour en pastille : match (trophée rouge), séance principale du jour, sinon repos ; « L21 » dessous.
-func _case(iso: String, seances: Array, f: Dictionary) -> Control:
+## Jour en pastille : match (trophée rouge), amical de la préparation (ballon rouge), séance principale du jour, sinon
+## repos ; « L21 » dessous.
+func _case(iso: String, seances: Array, f: Dictionary, amical := false) -> Control:
 	var cell := VBoxContainer.new()
 	cell.name = "ContinueProgressDay_" + iso
 	cell.set_meta("iso", iso)
@@ -1225,6 +1647,10 @@ func _case(iso: String, seances: Array, f: Dictionary) -> Control:
 		icone = "trophy"
 		couleur = Charte.PERTE
 		rond.name = "ContinueProgressMatch"
+	elif amical:
+		icone = "ball"
+		couleur = Charte.PERTE
+		rond.name = "ContinueProgressFriendly"
 	elif not principale.is_empty():
 		var style := _style_seance(principale)
 		icone = style[0]
