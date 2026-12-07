@@ -28,12 +28,13 @@ const files=Object.freeze([]),commands=Object.freeze(['conversation_ouvrir','con
 const prelude='const nativeConversationsData=JSON.parse('+JSON.stringify(JSON.stringify(DATA))+');';
 function factory(donnees){
  const BANQUE=donnees||(typeof nativeConversationsData!=='undefined'?nativeConversationsData:null);
- const NATURES=Object.freeze(['ecoute','soutien','franchise','exigence','collectif','promesse','conclure']);
- const BASE=Object.freeze({ecoute:2,soutien:1,franchise:-1,exigence:0,collectif:1,promesse:2,conclure:0});
+ const NATURES=Object.freeze(['ecoute','soutien','eloge','franchise','exigence','collectif','promesse','conclure']);
+ const BASE=Object.freeze({ecoute:2,soutien:1,eloge:2,franchise:-1,exigence:0,collectif:1,promesse:2,conclure:0});
  // Mêmes tendances que « Discuter » (discussion-joueur.cjs) pour les natures communes ; franchise = critique.
  const TRAITS=Object.freeze({
   ecoute:Object.freeze({Sensible:2,Discret:1,Loyal:1,Exigeant:-1,Competiteur:-1}),
   soutien:Object.freeze({Sensible:1,Loyal:1,Collectif:1,Protecteur:1,Ambitieux:-1,Competiteur:-1}),
+  eloge:Object.freeze({Ambitieux:1,Competiteur:1,Sensible:1,Discret:-1,Exigeant:-1}),
   franchise:Object.freeze({Exigeant:3,Competiteur:1,Discret:-1,Protecteur:-1,Ambitieux:-3,Sensible:-3}),
   exigence:Object.freeze({Exigeant:2,Ambitieux:1,Competiteur:1,Sensible:-1}),
   collectif:Object.freeze({Collectif:2,Protecteur:2,Loyal:1,Ambitieux:-2}),
@@ -41,7 +42,12 @@ function factory(donnees){
   conclure:Object.freeze({Discret:1,Loyal:1,Ambitieux:-1})});
  const SUJETS_MOD=Object.freeze({
   temps_jeu:Object.freeze({ecoute:1,soutien:-1,promesse:1}),
-  mecontent:Object.freeze({ecoute:1,franchise:-1})});
+  mecontent:Object.freeze({ecoute:1,franchise:-1}),
+  // Lot 3 (« Discuter » sur le même écran) : mêmes tendances que les situations de discussion-joueur.cjs.
+  blesse:Object.freeze({soutien:1,exigence:-1,franchise:-1}),
+  banc:Object.freeze({soutien:1}),
+  en_forme:Object.freeze({eloge:1,franchise:-1}),
+  normal:Object.freeze({})});
  const RANGS=Object.freeze({
   jeune:Object.freeze({soutien:1,franchise:-1}),
   cadre:Object.freeze({ecoute:1,collectif:1}),
@@ -88,9 +94,22 @@ function factory(donnees){
  function sujetPossible(p,s){
   if(!p||Number(p.injury)>0)return '';
   const sit=situationDe(p,s);
-  if(sit==='temps_jeu'||sit==='peu_utilise')return 'temps_jeu';
+  // Lot 3 : un joueur seulement peu utilisé ne demande pas à te voir (sujet « banc » de « Discuter », voulu par le manager).
+  if(sit==='temps_jeu')return 'temps_jeu';
   if(sit==='mecontent')return 'mecontent';
   return '';
+ }
+ // Sujet de « Discuter » (le manager fait venir le joueur) : toujours un sujet, selon la situation du joueur.
+ // Blessé : blesse ; temps de jeu promis ou humeur : les sujets qu'il aurait pu demander ; peu utilisé : banc ; en forme ; sinon normal.
+ function sujetDiscuter(p,s){
+  if(!p)return '';
+  if(Number(p.injury)>0)return 'blesse';
+  const sit=situationDe(p,s);
+  if(sit==='temps_jeu')return 'temps_jeu';
+  if(sit==='peu_utilise')return 'banc';
+  if(sit==='mecontent')return 'mecontent';
+  if(sit==='en_forme')return 'en_forme';
+  return 'normal';
  }
  // Variables glissées dans les répliques : moyenne de minutes, matchs comptés, concurrent au poste.
  function variables(p,s){
@@ -172,7 +191,8 @@ function factory(donnees){
   if(!texte(id,180)||!pj)throw Error('Conversation : joueur absent de l’effectif.');
   if(s.satisfactionVersion!==1||s.relationsVersion!==1)throw Error('Conversation : suivi du vestiaire inactif.');
   const su=sujetPossible(pj,s);
-  if(!sujet(p.sujet)||su!==p.sujet)throw Error('Conversation : sujet indisponible pour ce joueur.');
+  const ancien=p.sujet==='temps_jeu'&&!(Number(pj?.injury)>0)&&situationDe(pj,s)==='peu_utilise'; // anciennes sauvegardes : le peu utilisé pouvait demander à te voir
+  if(!sujet(p.sujet)||(su!==p.sujet&&sujetDiscuter(pj,s)!==p.sujet&&!ancien))throw Error('Conversation : sujet indisponible pour ce joueur.');
   // Tout est vérifié avant d'écrire : une ouverture refusée ne crée pas S.conversations.
   // Une seule discussion par joueur et par semaine, toutes commandes confondues (« Discuter », entretien, conversation).
   const rdv=pj.satisfaction?.coachMeeting;
@@ -245,8 +265,11 @@ function factory(donnees){
   const s=vm();if(!s||s.satisfactionVersion!==1)return null;
   const e=etat(s,false),sujets=[];
   for(const p of effectif(s)){const su=sujetPossible(p,s);if(su&&moment(sujet(su)?.ouverture)&&!faiteCetteSemaine(e,p.id,s))sujets.push({playerId:p.id,sujet:su});}
+  // « Discuter » : le sujet de chaque joueur qu'on peut encore faire venir cette semaine.
+  const discussions=[];
+  for(const p of effectif(s)){const su=sujetDiscuter(p,s);if(su&&moment(sujet(su)?.ouverture)&&!faiteCetteSemaine(e,p.id,s)&&!(p.satisfaction?.coachMeeting?.season===s.season&&p.satisfaction.coachMeeting.week===semaine(s)))discussions.push({playerId:p.id,sujet:su});}
   const c=e.courante&&e.courante.season===s.season&&e.courante.week===semaine(s)?e.courante:null;
-  return {version:1,sujets,courante:c?vue(c,s,e):null};
+  return {version:1,sujets,discussions,courante:c?vue(c,s,e):null};
  }
  const context=s=>({season:s.season,week:semaine(s),club:s.club});
  function execute(command,p){
@@ -281,11 +304,11 @@ function factory(donnees){
  }
  function installHooks(){return true;}
  return {project,validate,execute,installHooks,NATURES,BASE,TRAITS,DEGRES,MAX_TOURS,BORNE_TOTAL,degreDe,total,poids,palier,
-  reaction,options,sujetPossible,variables,choisir,hache};
+  reaction,options,sujetPossible,sujetDiscuter,variables,choisir,hache};
 }
 // Contrôle de la banque (tests et chargement) : sujets, moments, phrases, suites, natures, longueurs.
 function verifierBanque(d=DATA){
- const err=[],natures=['ecoute','soutien','franchise','exigence','collectif','promesse','conclure'],degres=['tres_bien','bien','neutre','mal','tres_mal'];
+ const err=[],natures=['ecoute','soutien','eloge','franchise','exigence','collectif','promesse','conclure'],degres=['tres_bien','bien','neutre','mal','tres_mal'];
  const variante=(x,ou)=>{if(!x||typeof x.t!=='string'||x.t.length<4||x.t.length>220)err.push(ou+' : texte');if(/'/.test(x?.t||''))err.push(ou+' : apostrophe droite');
   for(const k of Object.keys(x||{}))if(!['t','car','fort'].includes(k))err.push(ou+' : champ '+k);};
  const liste=(l,ou)=>{if(!Array.isArray(l)||!l.length)return err.push(ou+' : vide');l.forEach((x,i)=>variante(x,ou+'#'+i));

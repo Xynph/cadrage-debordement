@@ -5,6 +5,7 @@ extends SceneTree
 ## « Fermer » ; un jeu rechargé en pleine conversation retrouve l'entretien.
 const Panneau = preload("res://ui/conversation_panneau.gd")
 const Obligatoire = preload("res://ui/action_obligatoire.gd")
+const Discussion = preload("res://ui/discussion_joueur.gd")
 var checks := 0
 var failures: Array[String] = []
 
@@ -191,5 +192,39 @@ func run() -> void:
 	# Autre semaine : plus de conversation, le panneau se retire.
 	neuf.model = modele(null); await settle()
 	check(Panneau.ouvert(neuf) == null, "Plus d'entretien : le panneau se retire")
+	# Lot 3 : « Discuter » sur le même écran. Un joueur sans sujet demandé a un sujet de discussion voulu par le manager ; la carte
+	# « Discuter » envoie conversation_ouvrir sur ce sujet et ouvre le panneau (« TU L'AS FAIT VENIR »), éloge comprise.
+	var discu := Hote.new()
+	discu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(discu)
+	discu.model = modele(null)
+	discu.model.clubLife.conversations["discussions"] = [{"playerId": "p1", "sujet": "en_forme"}, {"playerId": "p2", "sujet": "blesse"}]
+	check(Panneau.sujet_discuter(discu.model, "p1") == "en_forme" and Panneau.sujet_discuter(discu.model, "p4") == "", "Sujet de discussion lu du moteur")
+	var carte_discuter := Discussion.bouton(discu, {"id": "p1"})
+	discu.add_child(carte_discuter); await settle()
+	var bouton_discuter := discu.find_child("DiscussionOuvrir", true, false) as Button
+	check(bouton_discuter != null and not bouton_discuter.disabled, "Carte « Discuter » cliquable")
+	bouton_discuter.pressed.emit(); await settle()
+	check(not discu.commands.is_empty() and discu.commands.back()[0] == "conversation_ouvrir" and discu.commands.back()[1].get("playerId") == "p1" and discu.commands.back()[1].get("sujet") == "en_forme",
+		"« Discuter » envoie conversation_ouvrir sur le sujet du joueur : %s" % [discu.commands])
+	check(Panneau.ouvert(discu) != null and discu.find_child("DiscussionFenetre", true, false) == null, "Le même panneau s'ouvre, pas l'ancienne petite fenêtre")
+	var c_discu := {"id": "1:3:p1", "playerId": "p1", "nom": "Shaun BOWKER", "sujet": "en_forme", "titre": "Forme", "echange": 0, "attitudeAvant": 3, "attitude": 3, "caractere": "",
+		"fil": [{"qui": "lui", "texte": "Coach ? Tu voulais me voir ?"}], "fini": false, "issue": "",
+		"phrases": [{"id": "ef.eloge", "texte": "Tu as été énorme ces dernières semaines.", "nature": "eloge"}, {"id": "ef.exigence", "texte": "Ne te relâche pas maintenant.", "nature": "exigence"}, {"id": "ef.fin", "texte": "Continue comme ça.", "nature": "conclure"}]}
+	discu.waiting = false
+	discu.model = modele(c_discu); await settle()
+	var ecran_discu: Control = Panneau.ouvert(discu)
+	var sujet_pastille: Node = ecran_discu.find_child("ConversationSujet", true, false)
+	check(sujet_pastille != null and textes(sujet_pastille)[0].contains("FORME") and textes(sujet_pastille)[0].contains("FAIT VENIR") and not textes(sujet_pastille)[0].contains("DEMANDÉ"), "Pastille « TU L'AS FAIT VENIR » pour un sujet voulu par le manager")
+	check(ecran_discu.find_child("ConversationPhrase_ef_eloge", true, false) != null and textes(ecran_discu).has("ÉLOGE"), "Pilule d'éloge avec son étiquette")
+	# Une discussion déjà ouverte avec ce joueur : « Discuter » la rouvre (aucune nouvelle commande).
+	Panneau.fermer(discu); await settle()
+	discu.commands.clear()
+	Panneau.discuter(discu, "p1"); await settle()
+	check(discu.commands.is_empty() and Panneau.ouvert(discu) != null, "« Discuter » rouvre la conversation en cours sans commande")
+	# Sans aucune donnée de conversation (ancienne partie, discussion tenue avec l'ancienne commande) : l'ancienne petite fenêtre.
+	Panneau.fermer(discu)
+	discu.model = modele(null); discu.model.clubLife.conversations = {}
+	check(Panneau.sujet_discuter(discu.model, "p1") == "" and Panneau.sujet_de(discu.model, "p1") == "", "Pas de sujet sans projection")
 	print("CONVERSATIONS_ECRAN checks=%d failures=%d" % [checks, failures.size()])
 	quit(1 if not failures.is_empty() else 0)

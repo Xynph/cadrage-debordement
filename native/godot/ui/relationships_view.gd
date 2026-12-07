@@ -277,10 +277,10 @@ static func _player(app: Control, parent: VBoxContainer, data: Dictionary, p: Di
 	parent.add_child(scene)
 	# Discussion avec un joueur (revue FM27, idée 23) : une carte « Discuter » ouvre la petite fenêtre (données à gauche,
 	# fil et phrases à droite) ; elle remplace les trois lignes d'entretien.
-	parent.add_child(load("res://ui/discussion_joueur.gd").bouton(app, p))
-	# Entretien : le joueur a demandé à te voir (sujet de conversations.cjs) ; scène obligatoire, panneau de droite.
+	# Lot 3 : « Discuter » ouvre le même panneau de droite que l'entretien. Quand le joueur a demandé à te voir (sujet de
+	# conversations.cjs) ou que l'entretien attend, la carte « Le recevoir » / « Reprendre » tient lieu de « Discuter ».
 	var entretien: Control = load("res://ui/conversation_panneau.gd").carte(app, p)
-	if entretien != null: parent.add_child(entretien)
+	parent.add_child(entretien if entretien != null else load("res://ui/discussion_joueur.gd").bouton(app, p))
 	_promesses(app, parent, data, p, context)
 	# Nos derniers échanges : une ligne visuelle par souvenir (réponse en pastille, date, satisfaction avant → après).
 	var entretiens: Array = data.get("conversationHistory", []).filter(func(h): return h.playerId == p.id).slice(0, 3)

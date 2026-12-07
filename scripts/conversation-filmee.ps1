@@ -4,6 +4,7 @@ param(
   [string]$Sortie = '',
   [ValidatePattern('^\s*\d+x\d+(\s*,\s*\d+x\d+)*\s*$')][string]$Tailles = '2560x1440,1280x720',
   [string]$Choix = "0,1,0,0",
+  [string]$Discuter = '',
   [string]$Export = '',
   [ValidateRange(30, 14400)][int]$DureeMax = 900,
   [int]$Club = 102,
@@ -61,6 +62,7 @@ try {
   $arguments = @('--path', (& $q $projet), '--rendering-driver', 'opengl3', '--audio-driver', 'Dummy', '--windowed', '--resolution', $premiere,
     '--log-file', (& $q (Join-Path $Sortie 'godot.log')), '--script', (& $q $outil), '--',
     '--sortie', (& $q $Sortie), '--export', (& $q $Export), '--tailles', $Tailles, '--choix', $Choix)
+  if ($Discuter) { $arguments += @('--discuter', $Discuter) }
 
   # Démarrage, import et coup d'envoi en plus de -DureeMax (les captures s'arrêtent seules à -DureeMax).
   $bilan = Invoke-GodotSurBureauCache -Godot $Godot -Arguments $arguments -Sortie $Sortie -Prefixe 'EcransFilmes' -LimiteSecondes ($DureeMax + 600)

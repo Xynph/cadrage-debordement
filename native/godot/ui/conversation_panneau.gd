@@ -32,8 +32,10 @@ const NATURES := {
 	"ecoute": ["Écoute", "heart", Color("5b9bd5")], "soutien": ["Soutien", "shield", Color("7fbf7a")],
 	"franchise": ["Franchise", "target", Color("d4e35c")], "exigence": ["Exigence", "flag", Color("e0a04a")],
 	"promesse": ["Promesse", "check", Color("a88bd6")], "conclure": ["Conclure", "home", Color("abb7b1")],
-	"collectif": ["Collectif", "people", Color("4fb3a9")]}
-const TITRES := {"temps_jeu": "Temps de jeu", "mecontent": "Moral"}
+	"collectif": ["Collectif", "people", Color("4fb3a9")], "eloge": ["Éloge", "star", Color("4ec9c0")]}
+const TITRES := {"temps_jeu": "Temps de jeu", "mecontent": "Moral", "blesse": "Blessure", "banc": "Banc", "en_forme": "Forme", "normal": "Point de situation"}
+## Sujets qu'un joueur demande lui-même (courrier, humeur) ; les autres sont ceux d'un « Discuter » voulu par le manager.
+const SUJETS_DEMANDES := ["temps_jeu", "mecontent"]
 ## Fin de l'entretien, en deux mots (jamais une phrase).
 const ISSUES := {"conclue": "Entretien conclu", "close": "Sujet clos", "rupture": "Il se lève", "limite": "On s'arrête là", "interrompue": "Interrompu"}
 
@@ -71,6 +73,12 @@ static func _contexte(app: Control) -> Dictionary:
 	var rel: Variant = app.model.get("clubLife", {}).get("relationships", {})
 	return rel.get("context", {}) if rel is Dictionary else {}
 
+## Sujet de « Discuter » (le manager fait venir le joueur) : toujours un sujet, "" si la discussion de la semaine est déjà tenue.
+static func sujet_discuter(model: Dictionary, id: String) -> String:
+	for s: Variant in donnees(model).get("discussions", []):
+		if s is Dictionary and str(s.get("playerId", "")) == id: return str(s.get("sujet", ""))
+	return ""
+
 # ---- Entrée et sortie ---------------------------------------------------------------------------------------------
 
 ## Carte « Le recevoir » (Vestiaire › Entretiens) : seulement pour un joueur qui a un sujet, ou dont l'entretien attend.
@@ -100,6 +108,20 @@ static func carte(app: Control, p: Dictionary) -> Control:
 	fleche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(fleche)
 	return V.carte(ligne, func(): parler(app, id, sujet), "ConversationOuvrir", "Recevoir le joueur", Pastilles.ORANGE)
+
+## Carte « Discuter » : le même écran que l'entretien. Reprend ou rouvre la conversation de ce joueur ; sinon l'ouvre sur son sujet.
+## Sans sujet (discussion déjà tenue avec l'ancienne commande, joueur non suivi), la petite fenêtre d'avant s'ouvre : anciennes parties comprises.
+static func discuter(app: Control, id: String) -> void:
+	var c := courante(app.model)
+	if not c.is_empty() and str(c.get("playerId", "")) == id:
+		ouvrir(app)
+		return
+	var sujet := sujet_de(app.model, id)
+	if sujet.is_empty(): sujet = sujet_discuter(app.model, id)
+	if sujet.is_empty():
+		Discussion.ouvrir(app, id)
+		return
+	parler(app, id, sujet)
 
 ## Reçoit le joueur : reprend l'entretien en cours, sinon l'ouvre (commande conversation_ouvrir) et affiche le panneau.
 static func parler(app: Control, id: String, sujet: String) -> void:
