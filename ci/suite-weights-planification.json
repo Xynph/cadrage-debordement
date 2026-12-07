@@ -328,6 +328,7 @@
     "tests/season-recap-barrage-japon-monde.cjs": 20,
     "tests/season-recap-trophees-monde.cjs": 20,
     "tests/season-recap.cjs": 478,
+    "tests/selectionneur-seul-ete-nomination.cjs": 120,
     "tests/selections-agenda-edition-sans-classement.cjs": 10,
     "tests/selections-agenda-refus-acquitte.cjs": 11,
     "tests/selections-choix-manager.cjs": 13,
