@@ -521,6 +521,7 @@ func absents_listes(titre: String, ids: Array, numeros: Array) -> void:
 		if not textes_de(named("PreparationAbsentNumero%d" % i)).has(str(numeros[i])): ecarts.append("%d numéro" % i)
 		if named("PreparationAbsentDuree%d" % i) == null: ecarts.append("%d sans motif" % i)
 	check(ecarts.is_empty() and named("PreparationAbsent%d" % ids.size()) == null, "%s : les %d absents listés %s" % [titre, ids.size(), str(ecarts)])
+	colonne_alignee(titre)
 	var compte := named("PreparationTheirXIAbsentsTexte") as Label
 	check(compte != null and entiers(compte.text) == [ids.size()], "%s : en-tête = %d absents (%s)" % [titre, ids.size(), compte.text if compte != null else "absent"])
 	check(chevauchements(panneau).is_empty(), "%s : colonne sans chevauchement %s" % [titre, str(chevauchements(panneau))])
@@ -534,6 +535,46 @@ func vue(sous: String) -> void:
 	app._render()
 	await settle()
 
+## Rectangle d'un contrôle à l'écran, échelle du gabarit comprise.
+func a_l_ecran(controle: Control) -> Rect2:
+	return controle.get_global_transform() * Rect2(Vector2.ZERO, controle.size)
+
+## Colonne de droite : chaque (i) à côté de son nom (centré, sans mordre sur les lettres) ; toutes les lignes de
+## remplaçants alignées pareil, nom entier au même départ et lettre à droite, à la même place.
+func colonne_alignee(titre: String) -> void:
+	var panneau := named("PreparationThreats") as Control
+	var ecarts: Array[String] = []
+	var departs: Array = []
+	var lettres: Array = []
+	for prefixe: String in ["PreparationThreatName", "PreparationAbsent", "PreparationRemplacant"]:
+		for i in 15:
+			var lien := named(prefixe + str(i)) as Button
+			if lien == null: continue
+			var infos := lien.find_children("CarteJoueurInfo_*", "", false, false)
+			if infos.is_empty():
+				ecarts.append("%s%d sans (i)" % [prefixe, i])
+				continue
+			var cadre := a_l_ecran(lien)
+			var echelle := cadre.size.x / maxf(1.0, lien.size.x)
+			var marge := lien.get_theme_stylebox("normal").get_margin(SIDE_LEFT)
+			var large := lien.get_theme_font("font").get_string_size(lien.text, HORIZONTAL_ALIGNMENT_LEFT, -1, lien.get_theme_font_size("font_size")).x
+			var fin := cadre.position.x + (marge + large) * echelle
+			var info := a_l_ecran(infos[0] as Control)
+			if info.position.x < fin - .5: ecarts.append("(i) sur « %s » (%.1f)" % [lien.text, fin - info.position.x])
+			if absf(info.get_center().y - cadre.get_center().y) > 2.0: ecarts.append("(i) pas à côté de « %s » (%.1f)" % [lien.text, info.get_center().y - cadre.get_center().y])
+			if not a_l_ecran(panneau).grow(1).encloses(info): ecarts.append("(i) de « %s » hors panneau" % lien.text)
+			if prefixe != "PreparationRemplacant": continue
+			if lien.text.contains("…") or large > lien.size.x + 1.0: ecarts.append("remplaçant coupé « %s »" % lien.text)
+			departs.append(snappedf(cadre.position.x, 1.0))
+			var niveau := named("PreparationRemplacantNiveau%d" % i) as Control
+			if niveau == null: continue
+			var pastille := a_l_ecran(niveau)
+			lettres.append(snappedf(pastille.position.x, 1.0))
+			if absf(pastille.get_center().y - cadre.get_center().y) > 3.0 or pastille.position.x < info.end.x - .5: ecarts.append("lettre de « %s » pas à droite sur sa ligne" % lien.text)
+	for liste: Array in [departs, lettres]:
+		if not liste.is_empty() and liste.max() - liste.min() > 1.0: ecarts.append("lignes désalignées %s" % str(liste))
+	check(ecarts.is_empty(), "%s : colonne de droite alignée, (i) à côté des noms %s" % [titre, str(ecarts)])
+
 ## Choix B de Léo (07/12/2026) à 6, 10, 12 et 15 absents avec trois joueurs à surveiller, aux trois tailles.
 func absents_nombreux(fiche: Dictionary, preparation: Dictionary, effectif: Dictionary, maillot: Dictionary, libres: Array) -> void:
 	check(libres.size() >= 17, "Carrière d'essai : assez de joueurs hors XV (%d)" % libres.size())
@@ -543,6 +584,10 @@ func absents_nombreux(fiche: Dictionary, preparation: Dictionary, effectif: Dict
 	for i in longs.size():
 		noms[i] = effectif[maillot[i + 1]].get("name", "")
 		effectif[maillot[i + 1]]["name"] = longs[i]
+	# Remplaçants aux noms longs (vu en jeu à 1280 : la lettre de « JACQUEMIN » passait dessous).
+	var noms_remplacants: Array = [effectif[libres[0]].get("name", ""), effectif[libres[5]].get("name", "")]
+	effectif[libres[0]]["name"] = "Émile JACQUEMIN"
+	effectif[libres[5]]["name"] = "Hugo TAOFIFENUA"
 	for nombre: int in [6, 10, 12, 15]:
 		var absents: Array = [1, 2, 3, 4, 6, 10, 5, 7, 8, 9, 11, 13, 12, 14, 15].slice(0, nombre)
 		absents.sort()
@@ -590,6 +635,8 @@ func absents_nombreux(fiche: Dictionary, preparation: Dictionary, effectif: Dict
 	await vue("")
 	terrain_probable("Maillots sans joueur disponible", "PreparationTheirXICell", "PreparationTheirXIName_", trou, effectif, [trou[9], trou[11]])
 	check(named("PreparationRemplacant0") == null, "Maillot vide : aucun remplaçant inventé")
+	effectif[libres[0]]["name"] = noms_remplacants[0]
+	effectif[libres[5]]["name"] = noms_remplacants[1]
 	for i in longs.size(): effectif[maillot[i + 1]]["name"] = noms[i]
 
 func controle_du_verificateur() -> void:
@@ -671,6 +718,7 @@ func controle_du_verificateur() -> void:
 		check(textes_de(named("PreparationThreat2")).any(func(s: String): return s.to_lower().contains("hors xv")), "%s : la carte du joueur hors XV le dit" % t)
 		for numero: int in [2, 8, 9]: check(named("PreparationAbsent%d" % [2, 8, 9].find(numero)) != null, "%s : absent n° %d listé" % [t, numero])
 		check(named("PreparationAbsentsPlusTexte") == null, "%s : pas de « +1 » quand la liste tient" % t)
+		colonne_alignee(t + " trois absents")
 		for ligne in 3:
 			var nom := named("PreparationAbsent%d" % ligne) as Control
 			if nom != null: check((named("PreparationThreats") as Control).get_global_rect().grow(1).encloses(nom.get_global_rect()), "%s : absent %d dans le panneau" % [t, ligne])

@@ -166,7 +166,7 @@ func _surveiller(section: Control, rectangle: Rect2) -> void:
 		var nom_complet := str(menace.get("name", ""))
 		if grande:
 			_visage(carte, Rect2(10, (h - 70) / 2.0, 70, 70), menace, AVOIR, false, false)
-			_lien_joueur(carte, Rect2(92, h / 2.0 - 36, minf(330.0, _largeur_nom(nom_complet, 25)), 38), menace, 25, "PreparationThreatName%d" % i, club_id)
+			_nom_colonne(carte, Rect2(92, h / 2.0 - 36, 330, 38), menace, 25, "PreparationThreatName%d" % i, club_id, nom_complet)
 			# « Hors XV » n'est jamais coupé : l'âge puis le poste cèdent la place quand la ligne est courte (720p).
 			var libre := minf(330.0, l - 108.0 - large_role - 108.0) if C.dense() else 330.0
 			_texte(carte, 96, h / 2.0 + 28, _premier_qui_tient(essais, libre - 6.0), 18, Charte.IVOIRE_2, libre)
@@ -176,17 +176,17 @@ func _surveiller(section: Control, rectangle: Rect2) -> void:
 			_visage(carte, Rect2(10, 3, d, d), menace, AVOIR, false, false)
 			var x_role := l - 72.0 - large_role
 			var ajuste := _nom_ajuste(nom_complet, 22, 190.0)
-			var large_nom := _largeur_nom(ajuste[0], ajuste[1])
+			var large_nom := _large_bouton(ajuste[0], ajuste[1]) + _large_info()
 			var x_nom := 18.0 + d
-			_lien_joueur(carte, Rect2(x_nom, h / 2.0 - 19, large_nom, 38), menace, ajuste[1], "PreparationThreatName%d" % i, club_id, ajuste[0])
+			_nom_colonne(carte, Rect2(x_nom, h / 2.0 - 19, large_nom, 38), menace, ajuste[1], "PreparationThreatName%d" % i, club_id, ajuste[0])
 			var x_poste := x_nom + large_nom + 8.0
 			var libre := x_role - x_poste - 8.0
 			var ligne := _premier_qui_tient(essais + ([poste] if mention.is_empty() else []), libre - 6.0)
 			if _largeur(ligne, 17) <= libre - 6.0: _texte(carte, x_poste, h / 2.0 + 7, ligne, 17, Charte.IVOIRE_2, libre)
 			_pill(carte, x_role, h / 2.0, str(role[0]).to_upper(), AVOIR, role[1], "PreparationThreatRole%d" % i, 17)
 		else:
-			var ajuste := _nom_ajuste(nom_complet, 21, l - 8.0 - _largeur_nom("", 21))
-			_lien_joueur(carte, Rect2(2, 4, minf(l - 4.0, _largeur_nom(ajuste[0], ajuste[1])), 40), menace, ajuste[1], "PreparationThreatName%d" % i, club_id, ajuste[0])
+			var ajuste := _nom_ajuste(nom_complet, 21, _place_texte(l - 4.0))
+			_nom_colonne(carte, Rect2(2, 4, l - 4.0, 40), menace, ajuste[1], "PreparationThreatName%d" % i, club_id, ajuste[0])
 			_visage(carte, Rect2(6, 56, 44, 44), menace, AVOIR, false, false)
 			_pill(carte, 56, 66, str(role[0]).to_upper(), AVOIR, "", "PreparationThreatRole%d" % i, 16)
 			var libre := place_note.x - 58.0 - 4.0
@@ -243,11 +243,43 @@ func _absents(panneau: Control, plan: Dictionary, taille: Vector2, xv: Dictionar
 	var pas: float = plan.pas
 	var rangs := ceili(absents.size() / float(colonnes))
 	var largeur := (taille.x - 16.0) / colonnes
+	var mise := _mise_remplacants(absents, taille.x, colonnes == 1 and pas >= 58.0)
 	for i in absents.size():
 		var zone := Rect2(8.0 + largeur * (i / rangs), y + pas * (i % rangs), largeur, pas)
-		_ligne_absent(panneau, zone, i, absents[i], club_id, menaces, colonnes)
+		_ligne_absent(panneau, zone, i, absents[i], club_id, menaces, colonnes, mise)
 
-func _ligne_absent(panneau: Control, zone: Rect2, i: int, absent: Dictionary, club_id: int, menaces: Dictionary, colonnes: int) -> void:
+## Colonnes communes à toutes les lignes de remplaçants, d'après le nom et la lettre les plus larges : visage et motif en
+## toutes lettres tant que le plus long nom tient, sinon motif abrégé, sinon sans visage (il est sur le terrain).
+func _mise_remplacants(absents: Array, large: float, riche: bool) -> Dictionary:
+	var nom_large := 0.0
+	var note := 36.0 if riche else 30.0
+	var large_note := 0.0
+	var motif_large := 0.0
+	var absent_large := 0.0
+	for absent: Dictionary in absents:
+		motif_large = maxf(motif_large, _largeur_pill(str(_absence(absent.joueur)[1]).to_upper(), "", 16))
+		absent_large = maxf(absent_large, R.largeur(PersonName.surname(str(absent.joueur.get("name", ""))), 15))
+		var suivant: Dictionary = absent.remplacant
+		if suivant.is_empty(): continue
+		nom_large = maxf(nom_large, R.largeur(PersonName.surname(str(suivant.get("name", ""))), 20))
+		var lettre := Notation.lettre_champ(suivant, "rating", false, app.model)
+		if int(lettre.get("bas", -1)) >= 0: large_note = maxf(large_note, Notation.largeur_note(lettre, int(note)))
+	var x_note := large - 8.0 - maxf(note, large_note)
+	var essais: Array = [{"court": true, "fleche": 386.0, "visage": -1.0, "nom": 424.0}]
+	if riche: essais = [{"court": false, "fleche": 436.0, "visage": 464.0, "nom": 516.0}, {"court": true, "fleche": 394.0, "visage": 424.0, "nom": 476.0}, {"court": true, "fleche": 394.0, "visage": -1.0, "nom": 424.0}]
+	var mise: Dictionary = essais.back()
+	# Motif en toutes lettres : détaché de la flèche, sans couper le nom de l'absent à sa gauche.
+	var x_motif := 322.0 if riche else 316.0
+	var plein := minf(x_motif, 436.0 - 8.0 - motif_large)
+	for essai: Dictionary in essais:
+		if not bool(essai.court) and absent_large > _place_texte(plein - 86.0): continue
+		if nom_large <= _place_texte(x_note - 4.0 - float(essai.nom)):
+			mise = essai
+			break
+	mise.merge({"x_note": x_note, "note": note, "x_motif": x_motif if bool(mise.court) else plein})
+	return mise
+
+func _ligne_absent(panneau: Control, zone: Rect2, i: int, absent: Dictionary, club_id: int, menaces: Dictionary, colonnes: int, mise: Dictionary) -> void:
 	var joueur: Dictionary = absent.joueur
 	var centre := zone.get_center().y
 	var x := zone.position.x
@@ -263,37 +295,47 @@ func _ligne_absent(panneau: Control, zone: Rect2, i: int, absent: Dictionary, cl
 		x_nom = x_visage + d + 8.0
 	else: _numero_absent(panneau, x + 10.0, centre, int(absent.numero), i)
 	var motif := str(_absence(joueur)[1]).to_upper()
-	if not riche: motif = _motif_court(motif)
+	if colonnes > 1 or bool(mise.court): motif = _motif_court(motif)
 	var large_motif := _largeur_pill(motif, "", 16)
-	var x_motif := zone.end.x - 6.0 - large_motif if colonnes > 1 else 322.0 if riche else 316.0
-	var ajuste := _nom_ajuste(str(joueur.get("name", "")), 21, x_motif - x_nom - 4.0 - _largeur_nom("", 21))
-	var nom := _lien_joueur(panneau, Rect2(x_nom, centre - (30 if riche else 19), minf(x_motif - x_nom - 4.0, _largeur_nom(ajuste[0], ajuste[1])), 34 if riche else 38), joueur, ajuste[1], "PreparationAbsent%d" % i, club_id, ajuste[0])
+	var x_motif: float = zone.end.x - 6.0 - large_motif if colonnes > 1 else float(mise.x_motif)
+	var ajuste := _nom_ajuste(str(joueur.get("name", "")), 21, _place_texte(x_motif - x_nom - 4.0))
+	var nom := _nom_colonne(panneau, Rect2(x_nom, centre - (30 if riche else 19), x_motif - x_nom - 4.0, 34 if riche else 38), joueur, ajuste[1], "PreparationAbsent%d" % i, club_id, ajuste[0])
 	if nom is Button:
 		for etat in ["font_color", "font_focus_color"]: (nom as Button).add_theme_color_override(etat, ALERTE.lightened(.3))
 	if riche: _texte(panneau, x_nom + 4.0, centre + 22, str(joueur.get("pos", "")), 16, Charte.IVOIRE_2, x_motif - x_nom - 10.0)
 	_pill(panneau, x_motif, centre, motif, ALERTE, "", "PreparationAbsentDuree%d" % i, 16)
 	var suivant: Dictionary = absent.remplacant
 	if colonnes > 1 or suivant.is_empty(): return
-	var large := zone.end.x + 8.0
 	var a_suivre := menaces.has(str(suivant.get("id", "")))
-	var lettre := Notation.lettre_champ(suivant, "rating", false, app.model)
+	_icone(panneau, mise.fleche, centre, 20, "arrow", Charte.IVOIRE_2)
+	var x_suivant: float = mise.nom
+	var x_visage: float = mise.visage
+	if x_visage >= 0.0: _visage(panneau, Rect2(x_visage, centre - 24, 48, 48), suivant, AVOIR if a_suivre else PRET.darkened(.25))
+	if a_suivre: _marque(panneau, x_visage + 36.0 if x_visage >= 0.0 else x_suivant - 18.0, centre - 20 if x_visage >= 0.0 else centre, 16, "losange", AVOIR).name = "PreparationRemplacantLosange%d" % i
+	var libre: float = float(mise.x_note) - 4.0 - x_suivant
 	var famille := PersonName.surname(str(suivant.get("name", "")))
-	var x_suivant := 424.0
-	var dessous := false
-	_icone(panneau, 440 if riche else 394, centre, 22, "arrow", Charte.IVOIRE_2)
-	if riche:
-		_visage(panneau, Rect2(476, centre - 27, 54, 54), suivant, AVOIR if a_suivre else PRET.darkened(.25))
-		if a_suivre: _marque(panneau, 516, centre - 22, 18, "losange", AVOIR).name = "PreparationRemplacantLosange%d" % i
-		x_suivant = 534.0
-		# Nom long : il prend toute la fin de ligne et le niveau passe dessous, pour ne pas le couper.
-		dessous = R.largeur(famille, 20) > 84.0
-	elif a_suivre: _marque(panneau, 420, centre, 18, "losange", AVOIR).name = "PreparationRemplacantLosange%d" % i
-	if not riche and a_suivre: x_suivant = 436.0
-	var place_nom := large - x_suivant - (12.0 if dessous else 58.0 if riche else 54.0)
-	var court := RapportAdverse._couper(famille, 20, place_nom - _largeur_nom("", 20) if dessous or not riche else 84.0)
-	if riche and not dessous: place_nom = 122.0
-	_lien_joueur(panneau, Rect2(x_suivant, centre - (29 if dessous else 19), minf(place_nom, _largeur_nom(court, 20)), 29 if dessous else 38), suivant, 20, "PreparationRemplacant%d" % i, club_id, court)
-	if int(lettre.get("bas", -1)) >= 0: Notation.pastille_note(panneau, 554.0 if dessous else large - 54.0, centre + (14 if dessous else 0), lettre, 28 if dessous else 36 if riche else 30, "PreparationRemplacantNiveau%d" % i)
+	var corps := 20
+	while corps > 15 and R.largeur(famille, corps) > _place_texte(libre): corps -= 1
+	_nom_colonne(panneau, Rect2(x_suivant, centre - 19, libre, 38), suivant, corps, "PreparationRemplacant%d" % i, club_id, RapportAdverse._couper(famille, corps, _place_texte(libre)))
+	var lettre := Notation.lettre_champ(suivant, "rating", false, app.model)
+	if int(lettre.get("bas", -1)) >= 0: Notation.pastille_note(panneau, mise.x_note, centre, lettre, int(mise.note), "PreparationRemplacantNiveau%d" % i)
+
+## Colonne de droite : le (i) se pose À CÔTÉ du nom, centré sur sa ligne, jamais en exposant sur les lettres.
+func _large_info() -> float:
+	return (maxf(14.0, float(C.px(18))) + 3.0) / C.density
+
+func _large_bouton(texte: String, taille: int) -> float:
+	return R.largeur(texte, taille) + (2.0 * C.px(4) + 2.0) / C.density
+
+## Largeur de texte disponible quand le nom et son (i) doivent tenir dans `largeur`.
+func _place_texte(largeur: float) -> float:
+	return largeur - _large_info() - (2.0 * C.px(4) + 2.0) / C.density
+
+func _nom_colonne(parent: Node, rectangle: Rect2, joueur: Dictionary, taille: int, id: String, club_id: int, legende: String) -> Control:
+	var large := minf(rectangle.size.x - _large_info(), _large_bouton(legende, taille))
+	var lien := _lien_joueur(parent, Rect2(rectangle.position, Vector2(large, rectangle.size.y)), joueur, taille, id, club_id, legende)
+	lien.set_meta("info_dehors", 0.0)
+	return lien
 
 ## Numéro du maillot de l'absent : le même rond que sur le terrain.
 func _numero_absent(parent: Control, x: float, centre_y: float, numero: int, i: int) -> void:
