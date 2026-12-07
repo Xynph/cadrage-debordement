@@ -1,0 +1,7 @@
+tests/godot-club-da.cjs
+tests/godot-club-organigramme.cjs
+tests/godot-staff-reponse-contrat.cjs
+tests/godot-menu-vue-generale.cjs
+tests/godot-staff-mentoring.cjs
+tests/godot-ecran-club.cjs
+tests/godot-analysis-club-graphics.cjs

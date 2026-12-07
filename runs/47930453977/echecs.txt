@@ -1,0 +1,3 @@
+Suite godot-lifecycle EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-immersive-reception EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-staff-decisions EXCLUE, non exécutée (ancien mode de carrière)

@@ -1,6 +1,0 @@
-== suites (1) (code 1)
-not ok 1 - Recette de démarrage : autovérification du jeu sans erreur Godot
-    ERROR: Lambda capture at index 3 was freed. Passed "null" instead.
-    ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-  code: 'ERR_TEST_FAILURE'
-::error file=tests/godot-recette-demarrage.cjs::Godot : ECHEC (1), durée 1380 s, limite 1500s

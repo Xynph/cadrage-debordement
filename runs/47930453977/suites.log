@@ -1,0 +1,136 @@
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+ok 1 - Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+  ---
+  duration_ms: 67819.761943
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67826.803972
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=70.42 system_s=2.24 wall_s=67.87 cpu_pct=107% max_rss_kb=1609472
+PASS tests/godot-club-da.cjs (68 s)
+::endgroup::
+::group::tests/godot-club-organigramme.cjs
+organigramme : 184 vérifications
+TAP version 13
+# Subtest: Club Organigramme : survol, chaque membre ouvre et ferme sa petite fenêtre
+ok 1 - Club Organigramme : survol, chaque membre ouvre et ferme sa petite fenêtre
+  ---
+  duration_ms: 43153.383404
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43160.093998
+CD_CPU_PROFILE suite=tests/godot-club-organigramme.cjs user_s=46.56 system_s=2.00 wall_s=43.19 cpu_pct=112% max_rss_kb=1500420
+PASS tests/godot-club-organigramme.cjs (43 s)
+::endgroup::
+::group::tests/godot-staff-reponse-contrat.cjs
+TAP version 13
+# Subtest: Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+ok 1 - Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+  ---
+  duration_ms: 66234.58951
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66240.94014
+CD_CPU_PROFILE suite=tests/godot-staff-reponse-contrat.cjs user_s=80.50 system_s=5.40 wall_s=66.71 cpu_pct=128% max_rss_kb=1407644
+PASS tests/godot-staff-reponse-contrat.cjs (67 s)
+::endgroup::
+::group::tests/godot-menu-vue-generale.cjs
+MENU VUE GENERALE : 119 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Menu de gauche : vue générale à chaque clic
+ok 1 - Menu de gauche : vue générale à chaque clic
+  ---
+  duration_ms: 33871.825286
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33879.797007
+CD_CPU_PROFILE suite=tests/godot-menu-vue-generale.cjs user_s=34.94 system_s=1.79 wall_s=33.91 cpu_pct=108% max_rss_kb=1175444
+PASS tests/godot-menu-vue-generale.cjs (34 s)
+::endgroup::
+::group::tests/godot-staff-mentoring.cjs
+TAP version 13
+# Subtest: Godot mentorat : activation, choix du jeune et commande contextualisée
+ok 1 - Godot mentorat : activation, choix du jeune et commande contextualisée
+  ---
+  duration_ms: 446.590505
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 453.371082
+CD_CPU_PROFILE suite=tests/godot-staff-mentoring.cjs user_s=0.40 system_s=0.05 wall_s=0.48 cpu_pct=94% max_rss_kb=133212
+PASS tests/godot-staff-mentoring.cjs (1 s)
+::endgroup::
+::group::tests/godot-ecran-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_MS Club 744
+GABI Club position=(1290.0, 690.265) recouvrement_px2=12278.8568668365
+GABI_MS Bureau 751
+GABI Bureau position=(1290.0, 690.265) recouvrement_px2=28383.6983947754
+GABI_MS Effectif 752
+GABI Effectif position=(1290.0, 690.265) recouvrement_px2=23910.4014892578
+CLUB_CHECKS 57 echecs=0
+
+CD_CPU_PROFILE suite=tests/godot-ecran-club.cjs user_s=28.43 system_s=1.68 wall_s=28.22 cpu_pct=106% max_rss_kb=1183544
+PASS tests/godot-ecran-club.cjs (28 s)
+::endgroup::
+::group::tests/godot-analysis-club-graphics.cjs
+TAP version 13
+# Subtest: Analyse, Club et Bureau graphiques : résultat réel, lecteurs et retours exacts en 1440p
+ok 1 - Analyse, Club et Bureau graphiques : résultat réel, lecteurs et retours exacts en 1440p # SKIP Recette graphique opt-in : CD_ANALYSIS_CLUB_GRAPHICS=1
+  ---
+  duration_ms: 0.624085
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 7.18277
+CD_CPU_PROFILE suite=tests/godot-analysis-club-graphics.cjs user_s=0.03 system_s=0.01 wall_s=0.04 cpu_pct=102% max_rss_kb=50384
+PASS tests/godot-analysis-club-graphics.cjs (0 s)
+::endgroup::

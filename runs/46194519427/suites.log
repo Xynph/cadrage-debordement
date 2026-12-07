@@ -1,3 +1,0 @@
-::group::tests/godot-recette-demarrage.cjs
-::error file=tests/godot-recette-demarrage.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
-::endgroup::
