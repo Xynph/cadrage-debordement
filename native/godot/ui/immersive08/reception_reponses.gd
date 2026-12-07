@@ -54,6 +54,14 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 					indisponible = true
 		var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, ouverture),not ClubMail.awaiting(app.model, mail),"" if indisponible else "arrow",false,app.accent,"InboxClubMailOpen")
 		action.disabled = indisponible
+		# Lot 5 : il demande à te voir -> « Le recevoir » ouvre l'entretien dans le panneau de droite (le moteur répond au courrier à
+		# la fin). Absent si l'entretien n'est pas possible cette semaine : les réponses du courrier restent les seules.
+		var entretien: Dictionary = load("res://ui/conversation_panneau.gd").courrier(app.model, str(mail.get("id", "")))
+		if not entretien.is_empty():
+			var recevoir := D.button(card,_action_rect(1,top),"Reprendre l’entretien" if entretien.get("reprise", false) else "Le recevoir",
+				_recevoir.bind(app, str(entretien.get("playerId", "")), str(entretien.get("sujet", "")), str(mail.get("id", ""))),true,"people",false,app.accent,"InboxClubMailRecevoir")
+			recevoir.disabled = app.waiting
+			recevoir.tooltip_text = "Le recevoir en tête à tête"
 	elif message.get("calendar_notice", {}).get("status") == "pending":
 		var recalibrate := D.button(card,_action_rect(0,top),"Recaler la préparation",
 			_choose_calendar_preparation.bind(app,card,message.id,"recalibrate"),true,"calendar",false,app.accent,"InboxRecalibratePreparation")
@@ -92,6 +100,7 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		if id.begins_with("InboxOpen") or id in ["InboxClubMailOpen", "InboxRecalibratePreparation"]:
 			if awaiting_reply: C.style_bouton_lien(action, 19)
 			else: C.style_bouton_contour(action, 19)
+		# « Le recevoir » (lot 5) reste l'action principale (aplat doré) : c'est elle qui ouvre l'entretien.
 		elif id == "InboxKeepPreparation":
 			C.style_bouton_lien(action, 19)
 
@@ -103,6 +112,11 @@ static func _art_fade(parent: Node, area: Rect2, horizontal: bool = true) -> Gra
 	var overlay := C.veil(fade,horizontal)
 	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	return overlay.texture as GradientTexture2D
+
+## « Le recevoir » d'un courrier (lot 5) : le même panneau de droite que le Vestiaire, sur le sujet du courrier.
+static func _recevoir(app: Control, joueur: String, sujet: String, mail_id: String) -> void:
+	if app.waiting or joueur.is_empty() or sujet.is_empty(): return
+	load("res://ui/conversation_panneau.gd").parler(app, joueur, sujet, mail_id)
 
 ## Réponse à un mail du club (identifiant de réponse, ou « deleguer » : Gabi répond à ta place), envoyée dès le clic.
 static func _reply_club_mail(app: Control, mail_id: String, choice: String) -> void:
