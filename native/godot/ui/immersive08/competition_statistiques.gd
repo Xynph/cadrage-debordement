@@ -77,7 +77,9 @@ static func donnees(page) -> Dictionary:
 	var moment := "%s|%s" % [ligue, ClubSheet.stamp(app)]
 	var cache: Variant = app.get_meta("competition_stats_cache", {})
 	var frais: Variant = app.model.get("competitionStats")
-	if frais is Dictionary and str(frais.get("league", "")) == ligue and not (cache is Dictionary and cache.get("cle") == moment):
+	# Seule la réponse à notre propre demande, pour ce même instant, est gardée (jamais une projection restée d'avant).
+	var notre_reponse: bool = str(app.get("last_command")) == "competition_stats" and app.get_meta("competition_stats_demande", "") == moment and not bool(app.get("waiting"))
+	if notre_reponse and frais is Dictionary and str(frais.get("league", "")) == ligue and not (cache is Dictionary and cache.get("cle") == moment):
 		cache = {"cle": moment, "donnees": frais}
 		app.set_meta("competition_stats_cache", cache)
 	if cache is Dictionary and cache.get("cle") == moment: return cache.donnees
@@ -296,6 +298,17 @@ static func _barre(parent: Node, zone: Rect2, part: float, teinte: Color) -> voi
 	D.rect(parent, zone, Charte.PANNEAU_3, 3)
 	if part > 0.0: D.rect(parent, Rect2(zone.position, Vector2(maxf(6.0, zone.size.x * clampf(part, 0.0, 1.0)), zone.size.y)), teinte, 3)
 
+## Poste en quelques lettres (colonnes étroites des classements).
+static func _poste_court(pos: String) -> String:
+	var plein := Postes.position_label(pos)
+	return {"Pilier gauche": "Pilier", "Pilier droit": "Pilier", "Talonneur": "Talon.", "Deuxième ligne": "2e ligne", "Troisième ligne aile": "3e l. aile",
+		"Troisième ligne centre": "N° 8", "Demi de mêlée": "Mêlée", "Demi d’ouverture": "Ouvreur", "Demi d'ouverture": "Ouvreur"}.get(plein, Postes.position_label(pos, true))
+
+## Nom de club réduit jusqu'à tenir sur une ligne, sans points de suspension.
+static func _nom_club(parent: Node, x: float, base: float, club: Variant, taille: int, couleur: Color, largeur: float, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := D.text(parent, x, base, G.club_name(club), taille, couleur, 700, largeur, align)
+	return D.fit_title(l, largeur, l.size.y / maxf(C.density, 0.01) + 2, 1, 12)
+
 ## Ligne de joueur d'un classement : rang, visage, nom et poste, blason, barre, valeur.
 static func _ligne_joueur(page, parent: Node, y: float, largeur: float, hauteur: float, rang: int, j: Dictionary, valeur: float, maxi_v: float, cle: String, teinte: Color, id: String) -> void:
 	var nous := _est_nous(page, j.get("club"))
@@ -307,9 +320,13 @@ static func _ligne_joueur(page, parent: Node, y: float, largeur: float, hauteur:
 	_portrait(ligne, j, Rect2(42, mi - face / 2.0, face, face))
 	var x_nom := 42 + face + 10
 	var reste := largeur - x_nom - 214
-	var nom := D.text(ligne, x_nom, mi + 7, _nom_court(str(j.get("name", ""))), 20, C.IVORY, 700, reste * 0.68)
+	# En 1280, les trois colonnes sont trop étroites pour le poste : le nom prend toute la place (poste au survol).
+	var avec_poste := C.density >= 0.6 or reste * 0.32 >= 120.0
+	var part_nom := 0.68 if avec_poste else 1.0
+	var nom := D.text(ligne, x_nom, mi + 7, _nom_court(str(j.get("name", ""))), 20, C.IVORY, 700, reste * part_nom)
 	nom.name = "StatsNom"
-	D.text(ligne, x_nom + reste * 0.68 + 6, mi + 7, Postes.position_label(str(j.get("pos", "")), true), 15, C.MUTED, 500, reste * 0.32 - 6)
+	if avec_poste: D.text(ligne, x_nom + reste * 0.68 + 6, mi + 7, _poste_court(str(j.get("pos", ""))), 15, C.MUTED, 500, reste * 0.32 - 6)
+	else: nom.tooltip_text = "%s · %s" % [str(j.get("name", "")), Postes.position_label(str(j.get("pos", "")))]
 	page._crest(ligne, club, Rect2(largeur - 206, mi - 13, 26, 26))
 	_barre(ligne, Rect2(largeur - 170, mi - 4, 96, 8), valeur / maxi_v if maxi_v > 0 else 0.0, teinte)
 	var v := D.text(ligne, largeur - 8, mi + 9, texte_joueur(cle, valeur), 24, teinte, 800, 64, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -528,12 +545,12 @@ static func _resultats(page, zone: Rect2) -> void:
 		var l := _ligne(page, p, Rect2(12, 64 + i * 38, zone.size.x - 24, 36), i, nous, {"kind": "fixture", "id": fixture}, "%s %s %s" % [G.club_name(clubs[0]), page._score(r), G.club_name(clubs[1])], "StatsResultat_%d" % i)
 		if not page.target_available(page.app, "fixture", fixture):
 			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(l, milieu - 92, 25, G.club_name(clubs[0]), 20, C.IVORY, 700, milieu - 110, HORIZONTAL_ALIGNMENT_RIGHT)
+		_nom_club(l, milieu - 92, 25, clubs[0], 20, C.IVORY, milieu - 110, HORIZONTAL_ALIGNMENT_RIGHT)
 		page._crest(l, clubs[0], Rect2(milieu - 86, 5, 26, 26))
 		var score := D.text(l, milieu - 12, 25, page._score(r), 21, C.IVORY, 800, 96, HORIZONTAL_ALIGNMENT_CENTER)
 		score.add_theme_font_override("font", Charte.TITRE_GRAS)
 		page._crest(l, clubs[1], Rect2(milieu + 50, 5, 26, 26))
-		D.text(l, milieu + 84, 25, G.club_name(clubs[1]), 20, C.IVORY, 700, milieu - 110)
+		_nom_club(l, milieu + 84, 25, clubs[1], 20, C.IVORY, milieu - 110)
 	if res.is_empty(): _pastille(p, Rect2(24, 74, 220, 40), "AUCUN RÉSULTAT")
 
 static func _pastille(parent: Node, zone: Rect2, texte: String) -> void:
@@ -560,7 +577,7 @@ static func _meilleurs(page, zone: Rect2) -> void:
 			continue
 		var club := _club(page, best.id)
 		page._crest(p, club, Rect2(24, y + 52, 40, 40))
-		D.text(p, 74, y + 80, G.club_name(club), 22, C.IVORY, 700, zone.size.x - 210)
+		_nom_club(p, 74, y + 80, club, 22, C.IVORY, zone.size.x - 210)
 		var v := D.text(p, zone.size.x - 24, y + 88, G.n(_n(best[cle])), 52, teinte, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 		v.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		v.name = "StatsMeilleur_" + cle
@@ -603,13 +620,13 @@ static func _bandeau_prochain(page, zone: Rect2) -> void:
 	var dom: Dictionary = nf.get("home", {})
 	var ext: Dictionary = nf.get("away", {})
 	page._crest(p, dom, Rect2(x, 22, 46, 46))
-	D.text(p, x + 56, 56, G.club_name(dom), 24, C.IVORY, 800, 300)
+	_nom_club(p, x + 56, 56, dom, 24, C.IVORY, 300)
 	x += 380
 	var date := D.text(p, x, 56, page._date(nf), 24, Charte.OR, 800, 330, HORIZONTAL_ALIGNMENT_CENTER)
 	date.name = "StatsBandeauDate"
 	x += 180
 	page._crest(p, ext, Rect2(x, 22, 46, 46))
-	D.text(p, x + 56, 56, G.club_name(ext), 24, C.IVORY, 800, 300)
+	_nom_club(p, x + 56, 56, ext, 24, C.IVORY, 300)
 	page._entity_area(p, Rect2(x - 560 - 10, 14, 360, 62), {"kind": "club", "id": str(dom.get("id", ""))}, "StatsBandeauDomicile", "Ouvrir le club · " + G.club_name(dom))
 	page._entity_area(p, Rect2(x - 4, 14, 360, 62), {"kind": "club", "id": str(ext.get("id", ""))}, "StatsBandeauExterieur", "Ouvrir le club · " + G.club_name(ext))
 	var app: Control = page.app
@@ -699,7 +716,10 @@ static func _nuage(page, zone: Rect2, st: Dictionary, etat: Dictionary) -> void:
 		if lien != null:
 			lien.set_meta("x", q[1])
 			lien.set_meta("y", q[2])
-		if nous: D.text(p, centre.x + taille * 0.72, centre.y + 7, G.club_name(club), 17, Charte.OR, 800, 220)
+		if nous:
+			var place_droite := cadre.end.x - centre.x - taille * 0.72 - 4
+			if place_droite >= 150.0: _nom_club(p, centre.x + taille * 0.72, centre.y + 7, club, 17, Charte.OR, minf(220.0, place_droite))
+			else: _nom_club(p, centre.x - taille * 0.72, centre.y + 7, club, 17, Charte.OR, minf(220.0, centre.x - cadre.position.x - taille), HORIZONTAL_ALIGNMENT_RIGHT)
 
 ## Chiffres clés du club (ou du premier du championnat si ton club n'y joue pas) : valeur, rang, barre contre la ligue.
 static func _chiffres_club(page, zone: Rect2, st: Dictionary) -> void:
@@ -916,7 +936,7 @@ static func _grande_liste(page, zone: Rect2, st: Dictionary, etat: Dictionary) -
 	var y := 64.0
 	for cle: String in cles:
 		var spec := _spec(JOUEUR, cle)
-		var w := 28.0 + str(spec[1]).length() * 10.0
+		var w := 28.0 + str(spec[1]).length() * (10.0 if C.density >= 0.6 else 12.0)
 		if x + w > zone.size.x - 24:
 			x = 24.0
 			y += 44

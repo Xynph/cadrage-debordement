@@ -44,9 +44,17 @@ func coupes(racine: Node) -> Array:
 		var l := n as Label
 		if not l.is_visible_in_tree() or l.text.is_empty() or l.autowrap_mode != TextServer.AUTOWRAP_OFF: continue
 		if l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 1.5: sortie.append(l.text)
+	for n: Node in racine.find_children("Stats*", "Button", true, false):
+		var b := n as Button
+		if not b.is_visible_in_tree() or b.text.is_empty(): continue
+		var marge := b.get_theme_stylebox("normal").get_minimum_size().x if b.get_theme_stylebox("normal") != null else 0.0
+		if b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x + marge > b.size.x + 1.5: sortie.append(b.text)
 	return sortie
 
 func sans_defilement(contexte: String) -> void:
+	if not is_instance_valid(app.body) or not is_instance_valid(app.body_scroll):
+		check(false, contexte + " : page absente")
+		return
 	check(app.body.get_combined_minimum_size().y <= app.body_scroll.size.y + 1.0, contexte + " : page sans défilement (%d > %d)" % [app.body.get_combined_minimum_size().y, app.body_scroll.size.y])
 
 func capture(nom: String) -> void:
@@ -107,7 +115,8 @@ func premiere_journee() -> void:
 	controle_page("J0 clubs", "StatsNuage")
 	await press("StatsVue_saison")
 	controle_page("J0 saison", "StatsTrajectoire")
-	check(found("StatsTrajectoireTrace") != null, "J0 : courbe posée sans point")
+	var trace := app.find_child("StatsTrajectoireTrace", true, false) as Line2D
+	check(trace != null and trace.get_point_count() == 0,"J0 : courbe posée sans point")
 
 # ---------------------------------------------------------------- 2. après deux matchs
 
@@ -201,6 +210,9 @@ func run() -> void:
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
 	check(await Flow.command_wait(app, self, check, "new_career", {"mode": "world-champ", "club": 0, "start": "premiers-clubs"}), "Carrière Monde créée")
+	await wait_worker()
+	await Flow.settle_club_meetings(app, self, check)
+	await wait_worker()
 	if is_instance_valid(app.coach): app.coach.close()
 	if not captures.is_empty() and app.coach.profile != null: app.coach.profile.data.enabled = false
 	await premiere_journee()
