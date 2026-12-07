@@ -114,7 +114,7 @@ function matchCockpitCoachBrief(l){
  }
  if(m.penalties>o.penalties+2)notes.push('Discipline : tu as concédé '+(m.penalties-o.penalties)+' pénalités de plus que ton adversaire.');
  if(m.yellows>o.yellows)notes.push('Infériorité disciplinaire : surveille tes joueurs sanctionnés.');
- if(margin<0)notes.push('Tu es mené de '+(-margin)+' points : adapte ta gestion du risque au temps restant.');
+ if(margin<0)notes.push('Tu es '+(typeof accordManager==='function'?accordManager('mené','menée'):'mené')+' de '+(-margin)+' points : adapte ta gestion du risque au temps restant.');
  else if(margin>0)notes.push('Tu mènes de '+margin+' points : protège cet avantage sans abandonner le terrain.');
  else notes.push('Score à égalité : la prochaine séquence sera importante.');
  return '<section class="card v40-coach-brief" aria-label="Débrief tactique en direct"><div class="v40-panel-heading"><h2>Lecture du match</h2><small>'+matchClock(l)+'</small></div>'+

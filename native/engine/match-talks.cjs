@@ -147,7 +147,9 @@ module.exports={
   }
   function project(){
    const st=S?.contextualMatch,r=st?.current,p=r&&matches(S,r)?pending(r):null;
-   return {scene:p?{key:r.key,phase:p.phase,context:{...copy(r.context),...copy(p.context)},participants:copy(r.participants),options:options(r.key,p),decision:copy(p.decision)}:null,receipts:copy(st?.receipts||[])};
+   // Déclarations du manager accordées à la présentation seulement : la carrière enregistre le texte de la banque.
+   const dit=x=>x&&typeof accordTexte==='function'?{...x,text:accordTexte(x.text)}:x;
+   return {scene:p?{key:r.key,phase:p.phase,context:{...copy(r.context),...copy(p.context)},participants:copy(r.participants),options:options(r.key,p).map(dit),decision:dit(copy(p.decision))}:null,receipts:copy(st?.receipts||[])};
   }
   function decide(r,p,choice,audience,ids,par){
    const feedback=reactions(S,r,ids,choice.tone,p.phase,p.context);
