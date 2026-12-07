@@ -347,7 +347,7 @@ static func _formulaire(app: Control, scene: Control, cadre: Control, e: Diction
 		var essai := Identite._sur(titre)
 		large = maxf(large, essai.get_combined_minimum_size().x + Identite._r(.4))
 		essai.free()
-	var motifs: Control = _ligne(col, "Motif", large, 1.4)
+	var motifs: Control = _ligne(col, "Motif", large, 1.7 if Identite.U < 13.0 else 1.4)
 	var vignette := Identite._ri(2.7)
 	# Petit écran : vignettes plus grandes sur deux rangées (maquette 1280).
 	if Identite.U < 13.0:
