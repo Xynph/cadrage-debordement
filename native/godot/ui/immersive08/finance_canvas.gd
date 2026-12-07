@@ -177,7 +177,7 @@ static func build(app: Control, canvas: Control) -> void:
 		"cash": Journal._cash(app, canvas, zone, ledger)
 		"wages": Listes._wages(app, canvas, zone, finance)
 		"transfers": Listes._transfers(app, canvas, zone, ledger)
-		"clubs": Listes._clubs(app, canvas, zone, accounts)
+		"clubs": preload("res://ui/immersive08/finance_classement.gd").construire(app, canvas, zone, accounts)
 		_: OngletBudget._budget(app, canvas, zone, finance)
 
 static func hospitality(parent: Node, rectangle: Rect2) -> void:

@@ -1,12 +1,11 @@
 extends RefCounted
-## Finances : onglets Salaires, Transferts et Classement des clubs.
+## Finances : onglets Salaires et Transferts (le Classement des clubs est dans finance_classement.gd).
 const FocusLater = preload("res://ui/focus_later.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Link = preload("res://ui/entity_link.gd")
 const G = preload("res://ui/game_skin.gd")
-const Health = preload("res://ui/immersive08/finance_health.gd")
 const Charte = preload("res://ui/charte.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
@@ -174,47 +173,3 @@ static func _echeances(app: Control, canvas: Control, zone: Rect2) -> void:
 		Brique._texte(panel, 470, y + 23, str(player.get("pos", "—")), 18, Charte.IVOIRE_2, 220).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_echeance(panel, 700, y, player, saison)
 		_salaire(panel, largeur - 230, y, float(player.get("salary", 0)), plus_haut)
-
-# Classement financier du championnat (native/engine/club-finance-health.cjs) : du club le plus solide au plus fragile,
-# avec l’étiquette, le propriétaire et la courbe des trois dernières saisons. Aucun montant : un club ne publie pas sa caisse.
-static func _clubs(app: Control, canvas: Control, zone: Rect2, accounts: Dictionary) -> void:
-	var clubs: Array = accounts.get("clubs", [])
-	var largeur := zone.size.x
-	var panel := Brique._panneau(canvas, Rect2(zone.position.x, zone.position.y, largeur, zone.size.y), "Santé financière des clubs · %s" % P.league_name(app.model), "FinanceClubsHealth")
-	if clubs.is_empty():
-		Brique._titre(panel, 25, 140, "Les comptes des clubs ne sont pas encore connus.", 28, Charte.IVOIRE_2, largeur - 50)
-		return
-	# Sans saison close, la même phrase sur chaque ligne n'apprend rien : elle est dite une fois, ici.
-	var sans_courbe := clubs.all(func(club: Dictionary): return not (club.get("courbe") is Array) or (club.courbe as Array).is_empty())
-	Brique._info_titre(panel, "Santé financière des clubs · %s" % P.league_name(app.model), "Du plus solide au plus fragile, d’après la trésorerie de chaque club rapportée à la réserve qu’il se fixe.", "FinanceClubsInfo")
-	var head := [["#",25,60],["Club",95,440],["Santé",560,170],["Propriétaire",760,300],["Trois dernières saisons" + (" · à venir" if sans_courbe else ""),1090,480]]
-	for h: Array in head: D.text(panel, h[1], 126, h[0], 15, Charte.IVOIRE_2, 600, h[2])
-	var row_height := minf(52.0,(zone.size.y - 150.0) / maxf(1.0, clubs.size()))
-	for i in clubs.size():
-		var club: Dictionary = clubs[i]
-		var y := 140.0 + i * row_height
-		var own := bool(club.get("own", false))
-		if own:
-			# Ton club : fond relevé + liseré ivoire à gauche (pas de cadre complet), et « · ton club » écrit.
-			Brique._bloc(panel, Rect2(14, y + 1, largeur - 28, row_height - 2), Charte.PANNEAU_3)
-			Brique._bloc(panel, Rect2(14, y + 1, 5, row_height - 2), Charte.IVOIRE)
-		else: Brique._rayer(panel, Rect2(14, y + 1, largeur - 28, row_height - 2), i)
-		var base := y + row_height * .72
-		D.text(panel, 25, base, str(i + 1), 20, Charte.IVOIRE_2, 600, 60)
-		var caption := G.club_name(club) + (" · ton club" if own else "")
-		Link.name_link(app, panel, Rect2(95, y + 3, 440, row_height - 6), "club", str(int(club.get("id", -1))), caption, 21, Charte.IVOIRE, "FinanceClubName" + str(i))
-		# Santé : liseré teinté + mot (charte : ni pastille arrondie ni cadre complet, la couleur jamais seule).
-		var sante := Control.new()
-		sante.name = "FinanceClubHealth" + str(i)
-		sante.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.add_child(sante)
-		D.place(sante, Rect2(560, y + (row_height - 32) * .5, 180, 32))
-		Brique._bloc(sante, Rect2(0, 5, 8, 22), Health.color(club))
-		D.text(sante, 20, 24, Health.label(club), 20, Health.color(club), 700, 160).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(panel, 760, base, Health.owner(club), 20, Charte.IVOIRE_2, 500, 300)
-		Health.sparkline(panel, Rect2(1090, y + 3, 120, row_height - 6), club, "FinanceClubCurve" + str(i))
-		var derniere := Health.derniere(club)
-		if not sans_courbe and not derniere.is_empty():
-			var couleur := Charte.GAIN if derniere == "dans le vert" else Charte.PERTE if derniere == "en perte" else Charte.IVOIRE_2
-			var signe := "▲ " if derniere == "dans le vert" else "▼ " if derniere == "en perte" else "= "
-			D.text(panel, 1230, base, signe + derniere, 18, couleur, 700, largeur - 1250)
