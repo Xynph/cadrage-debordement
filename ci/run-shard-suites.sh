@@ -269,6 +269,11 @@ budget() {
     # Écrans du match (#1533) : carrières Monde et reprises répétées ; 83 s et 108 s en local, les deux coupées à 180 s en CI
     # (run 47316344583) ; limite 300 s, contrôles inchangés.
     tests/bilan-validation-monde.cjs|tests/reprise-direct-coupures-multiples.cjs) echo 300s ;;
+    # Reprise d'un ancien journal et d'une ancienne sauvegarde (#1532) : carrières Monde en fin de saison, reprises rejouées
+    # jusqu'à la saison suivante ; coupées à 180 s en CI (run 47519949701). Après partage des carrières préparées : 111 et 58 s
+    # en local, 203 et 99 s en CI (run 47528214424). Budget ≈ 2,7 et 3 fois, contrôles inchangés.
+    tests/reprise-ancien-journal-decisions.cjs) echo 540s ;;
+    tests/reprise-ancienne-sauvegarde-date-passee.cjs) echo 300s ;;
     # Multiplex de la journée (16/11) : trois carrières Monde, matchs joués en direct jusqu'au bout, 234 s en local sous charge.
     # 20/11 : 323 à 362 s en local (barème V3), 600 s dépassées en CI sur main (run 44755683874) et sur la PR #1057 ; budget ≈ 2,5 fois.
     tests/multiplex-direct.cjs) echo 900s ;;

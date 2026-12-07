@@ -1432,6 +1432,17 @@ function groupeReleve(){
   if(h.length>70)h.splice(0,h.length-70);
  }catch(e){}
 }
+const budgetCalculCloture=(compte,tresorerie,joue,creditAcademie=0)=>nativeClubBudget.cloture({division:compte.division,compte,tresorerie,rang:compte.rang,taille:compte.taille,joue,creditAcademie,reglesDettes:budgetReglesDettes()});
+// Le récap anticipe les écritures de la saison close sans toucher à la caisse ni au grand livre.
+function budgetBilanCloture(){
+ const b=S.clubBudget;
+ if(!budgetActif()||!budgetMonde()||!budgetLisible(b)||b.saison!==S.season)return null;
+ const compte=b.clubs[S.club],quota=typeof CDJiff!=='undefined'?CDJiff.closingClub(S,S.club):null;
+ const bonus=quota?.bonus||0,amende=quota?.fine||0;
+ if(compte.clos===true)return {cash:club().cash+bonus-amende,recettes:compte.recettes+bonus,charges:compte.charges+amende};
+ const bilan=nativeArreteClub(S);
+ return {cash:bilan.cash,recettes:bilan.recettes+bonus,charges:bilan.charges+amende};
+}
 // Fin de saison : la prime de classement, la sanction éventuelle et l'apport du
 // propriétaire remplacent le versement identique pour tous. Chaque club n'est clôturé qu'une fois.
 function budgetCloturer(seulementGeres){
@@ -1442,7 +1453,7 @@ function budgetCloturer(seulementGeres){
   if(compte.clos===true||(joue&&seulementGeres))continue;
   const creditAcademie=compte.creditAcademie||0;
   if(budgetMonde())budgetRetrouverApportA2R(compte,c.id,b.saison);
-  const r=budgetCopie(nativeClubBudget.cloture({division:compte.division,compte,tresorerie:c.cash,rang:compte.rang,taille:compte.taille,joue,creditAcademie,reglesDettes:budgetReglesDettes()}));
+  const r=budgetCopie(budgetCalculCloture(compte,c.cash,joue,creditAcademie));
   compte.clos=true;
   if(!creditAcademie)delete compte.creditAcademie;
   // Propriétaire prêteur (club-owner.cjs) : l'apport devient un prêt, remboursé les saisons suivantes.
