@@ -16,6 +16,7 @@ const LeagueDetail = preload("res://ui/league_detail_view.gd")
 const Pays = preload("res://ui/creation_options/leagues.gd")
 const PlayerIdentity = preload("res://ui/player_identity.gd")
 const SalaryDisplay = preload("res://ui/salary_display.gd")
+const ShellBarre = preload("res://ui/immersive08/shell_barre.gd")
 
 const BLEU := Color("64aefc")
 const ORANGE := Color("f4a24c")
@@ -363,6 +364,7 @@ static func _ecran_de_jeu(parent: Node, profile: RefCounted, majs: Array[Callabl
 	var fond := _pastille(Charte.PANNEAU_2, 18)
 	for etat: String in ["normal", "hover", "pressed", "disabled"]: liste.add_theme_stylebox_override(etat, fond)
 	liste.add_theme_stylebox_override("focus", _anneau())
+	_styler_menu(liste.get_popup())
 	for valeur: String in libelles: liste.add_item(valeur)
 	liste.disabled = nombre == 0
 	liste.tooltip_text = "Automatique conserve l’écran choisi au lancement. Un écran sélectionné est mémorisé."
@@ -377,6 +379,34 @@ static func _ecran_de_jeu(parent: Node, profile: RefCounted, majs: Array[Callabl
 			liste.set_item_disabled(liste.selected, true)
 		else:
 			liste.select(memorise + 1))
+
+## Liste déroulée aux couleurs de la charte : cadre net, lignes à la taille du bouton, ronds de choix visibles.
+static func _styler_menu(menu: PopupMenu) -> void:
+	var cadre := C.box(Charte.PANNEAU_3, Charte.IVOIRE_3, Charte.RAYON_CARTE, 6)
+	cadre.set_border_width_all(maxi(1, C.px(2)))
+	menu.add_theme_stylebox_override("panel", Charte.sans_ombre(cadre))
+	menu.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_PETIT, 4))
+	menu.add_theme_font_override("font", C.BOLD)
+	menu.add_theme_font_size_override("font_size", C.font_px(22))
+	for etat: String in ["font_color", "font_hover_color"]: menu.add_theme_color_override(etat, Charte.IVOIRE)
+	menu.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
+	menu.add_theme_icon_override("radio_checked", _rond(true))
+	menu.add_theme_icon_override("radio_checked_disabled", _rond(true))
+	menu.add_theme_icon_override("radio_unchecked", _rond(false))
+	menu.add_theme_icon_override("radio_unchecked_disabled", _rond(false))
+	menu.add_theme_constant_override("v_separation", maxi(4, C.px(18)))
+	menu.add_theme_constant_override("h_separation", maxi(4, C.px(14)))
+	menu.add_theme_constant_override("item_start_padding", maxi(4, C.px(14)))
+	menu.add_theme_constant_override("item_end_padding", maxi(4, C.px(18)))
+
+## Rond de choix à sa taille d'affichage (une icône de menu ne se redimensionne pas).
+static func _rond(plein: bool) -> Texture2D:
+	var cote := maxi(10, C.px(24))
+	var teinte := (VIOLET if plein else Charte.IVOIRE_2).to_html(false)
+	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#%s" stroke-width="2.4"/>%s</svg>' % [cote, cote, teinte, '<circle cx="12" cy="12" r="5" fill="#%s"/>' % teinte if plein else ""]
+	var image := Image.new()
+	if image.load_svg_from_string(svg) != OK: return null
+	return ImageTexture.create_from_image(image)
 
 static func _bande_monde(parent: Node, app: Control, ligues: Dictionary) -> void:
 	var parts := _bande(parent, "Monde", SVG_GLOBE, "MONDE", VERT)
@@ -481,6 +511,7 @@ static func _championnat(app: Control, ligue: Dictionary, mien: String, detaille
 
 static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs: Array[Callable], regler: Callable) -> void:
 	var parts := _bande(parent, "Partie", "M5 4h12l3 3v13H4V4z M8 4v6h8V4 M8 20v-6h8v6", "PARTIE", TURQUOISE)
+	_derniere_sauvegarde(parts[1], app)
 	var zone: HBoxContainer = parts[2]
 	var sauvegarde := _groupe(zone, "SAUVEGARDE AUTOMATIQUE")
 	var tuiles := C.h(10)
@@ -522,6 +553,33 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		rang.add_child(touche)
 		rang.add_child(C.label(str(ligne[1]), 21, Charte.IVOIRE_2))
 		grille.add_child(rang)
+
+## Pastille « ✓ date » de la dernière sauvegarde complète ; elle suit une sauvegarde faite depuis la page.
+static func _derniere_sauvegarde(parent: Node, app: Control) -> void:
+	var pastille := C.chip("", TURQUOISE)
+	pastille.name = "ReglagesSauvegarde"
+	pastille.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	pastille.tooltip_text = "Dernière sauvegarde complète"
+	var texte := pastille.get_child(0) as Label
+	texte.name = "ReglagesSauvegardeDate"
+	pastille.remove_child(texte)
+	var rang := C.h(8)
+	rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pastille.add_child(rang)
+	rang.add_child(_image("M5 12.5l4.5 4.5L19 7.5", TURQUOISE, 22))
+	rang.add_child(texte)
+	parent.add_child(pastille)
+	var lire := func():
+		var info: Variant = app.model.get("meta", {}).get("autosave")
+		var date := str(info.get("lastSave", "")) if info is Dictionary and info.get("lastSave") != null else ""
+		texte.text = ShellBarre._short_date(date)
+		pastille.visible = not texte.text.is_empty()
+	lire.call()
+	var suivi := Timer.new()
+	suivi.wait_time = .5
+	suivi.autostart = true
+	suivi.timeout.connect(lire)
+	pastille.add_child(suivi)
 
 ## Gabi : son visage, la pastille « Premiers pas » et l'accès à son aide.
 static func _gabi(parent: Node, app: Control) -> void:

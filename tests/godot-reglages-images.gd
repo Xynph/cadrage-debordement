@@ -94,8 +94,31 @@ func executer() -> void:
 	verifier(p.data.reduced_motion and camera.disabled, "mode calme : caméra différée")
 	calme.button_pressed = false; await poser()
 	verifier(not p.data.reduced_motion and not camera.disabled, "mode calme retiré")
-	verifier(nomme("PreferencesDisplayScreen") is OptionButton, "choix de l'écran de jeu")
-	verifier(nomme("PreferencesFullscreen") is Button and nomme("PreferencesWindowed") is Button, "plein écran et fenêtré")
+	# Mode de fenêtre : un clic change la fenêtre (affichage graphique) et la pastille allumée suit le mode réel.
+	var graphique := DisplayServer.get_name() != "headless"
+	var mode_initial := root.mode
+	for paire: Array in [["PreferencesFullscreen", Window.MODE_FULLSCREEN], ["PreferencesWindowed", Window.MODE_MAXIMIZED]]:
+		await appuyer(paire[0])
+		await create_timer(.3).timeout
+		if graphique: verifier(root.mode == paire[1], "%s : mode appliqué (%d)" % [paire[0], root.mode])
+		var entier: bool = root.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+		verifier(choisi("PreferencesFullscreen") == entier and choisi("PreferencesWindowed") != entier, paire[0] + " : pastille allumée")
+	if graphique: root.mode = mode_initial
+	await poser(3)
+	# Écran de jeu : la liste déroulée est habillée, un choix s'enregistre.
+	var liste := nomme("PreferencesDisplayScreen") as OptionButton
+	verifier(liste != null and liste.item_count >= 1 and liste.get_item_text(0) == "Écran auto", "choix de l'écran de jeu")
+	var menu := liste.get_popup()
+	verifier(menu.has_theme_stylebox_override("panel") and menu.has_theme_icon_override("radio_checked") and menu.has_theme_icon_override("radio_unchecked"), "liste des écrans habillée")
+	verifier(menu.get_theme_font_size("font_size") == liste.get_theme_font_size("font_size"), "liste à la taille du bouton")
+	var choix_ecrans: Array = [1, 0] if liste.item_count > 1 else [0]
+	for index: int in choix_ecrans:
+		liste.select(index)
+		liste.item_selected.emit(index)
+		await poser(3)
+		verifier(int(p.data.display_screen) == index - 1 and liste.selected == index, "écran %d enregistré (%s)" % [index, p.data.display_screen])
+	var date := nomme("ReglagesSauvegardeDate") as Label
+	verifier(date != null and date.is_visible_in_tree() and not date.text.is_empty(), "date de la dernière sauvegarde")
 	# Son : curseurs, rouge et « Muet » à zéro, sons de match.
 	var general := nomme("PreferencesVolume") as VSlider
 	general.value = 0; await poser()
@@ -144,6 +167,12 @@ func executer() -> void:
 			await process_frame
 			await RenderingServer.frame_post_draw
 			verifier(root.get_texture().get_image().save_png(sortie.path_join("options-%d.png" % valeur.x)) == OK, "capture %d" % valeur.x)
+			var deroulee := nomme("PreferencesDisplayScreen") as OptionButton
+			deroulee.show_popup()
+			await create_timer(.4).timeout
+			await RenderingServer.frame_post_draw
+			verifier(root.get_texture().get_image().save_png(sortie.path_join("options-liste-%d.png" % valeur.x)) == OK, "capture de la liste %d" % valeur.x)
+			deroulee.get_popup().hide()
 	print("REGLAGES ", JSON.stringify({"checks": controles, "failures": echecs}))
 	app.closing = true
 	app.bridge.stop()
