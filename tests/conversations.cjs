@@ -159,9 +159,9 @@ k.go('shutdown');
 // --- Lot 3 : « Discuter » sur le même écran (sujets voulus par le manager : blessé, banc, en forme, normal) -------------
 const q=carriere();
 m=settleClubMeetings(q.go('new_career',{mode:'world-champ',club:29}),q.go);
-const [N1,N2,N3,N4,N5]=JSON.parse(q.forcer(`JSON.stringify((()=>{const l=S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction).slice(0,5);
+const [N1,N2,N3,N4,N5,NA]=JSON.parse(q.forcer(`JSON.stringify((()=>{const l=S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction).slice(0,6);
  for(const p of l)p.satisfaction.score=70;l[1].injury=6;l[1].injuryType='ischios';l[4].satisfaction.score=38;
- const force={[l[2].id]:'peu_utilise',[l[3].id]:'en_forme'},base=CDDiscussionJoueur.situation;
+ const force={[l[2].id]:'peu_utilise',[l[3].id]:'en_forme',[l[5].id]:'peu_utilise'},base=CDDiscussionJoueur.situation;
  CDDiscussionJoueur.situation=(p,s,tj)=>Object.hasOwn(force,p.id)?force[p.id]:base(p,s,tj);
  return l.map(p=>p.id);})())`));
 m=settleClubMeetings(q.go('snapshot'),q.go);// le point médical du blessé forcé est une scène du club : on le règle d'abord
@@ -194,9 +194,13 @@ for(const [id,mauvais] of [[N2,'normal'],[N2,'temps_jeu'],[N3,'blesse'],[N3,'nor
  assert.equal(q.brut('conversation_ouvrir',{context:qctx(),playerId:id,sujet:mauvais}).ok,false,id+' : '+mauvais+' refusé');
 assert.equal(q.b.vm.run('JSON.stringify(S.conversations)'),avantRefus,'un refus n’écrit rien');
 for(const [id,su] of Object.entries(attendus))if(id!==N1)jouerSujet(id,su);
+// Anciennes sauvegardes : un joueur peu utilisé pouvait demander à te voir (sujet temps_jeu) ; une reprise en pleine conversation doit rester possible.
+jouerSujet(NA,'temps_jeu');
+// Aucun chiffre ni nombre de matchs dans les répliques des sujets voulus par le manager.
+for(const su of ['blesse','banc','en_forme','normal'])for(const mo of Object.entries(D.moments).filter(([k])=>k.startsWith(D.sujets[su].ouverture.split('.')[0]+'.')))assert.ok(!/{(matchs|minutes)}|[0-9]/.test(JSON.stringify(mo[1].dit)),mo[0]+' : aucun chiffre dans ses mots');
 assert.ok(vuesNatures.has('eloge'),'une phrase d’éloge est proposée au moins une fois');
 // L'ancienne commande reste utilisable sur un autre joueur (anciennes parties et journaux rejouables).
-const [N6]=JSON.parse(q.forcer(`JSON.stringify(S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction&&p.satisfaction.coachMeeting===undefined).slice(5,6).map(p=>p.id))`));
+const [N6]=JSON.parse(q.forcer(`JSON.stringify(S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction&&p.satisfaction.coachMeeting===undefined).slice(6,7).map(p=>p.id))`));
 if(N6){m=q.go('snapshot');const p6=m.clubLife.relationships.players.find(x=>x.id===N6);if(p6?.discussion?.phrases?.length){const ph=p6.discussion.phrases[0];q.go('relationship_conversation',{context:qctx(),playerId:N6,choice:ph.choice,phrase:ph.id});}}
 q.go('shutdown');
 

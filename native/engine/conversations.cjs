@@ -191,7 +191,8 @@ function factory(donnees){
   if(!texte(id,180)||!pj)throw Error('Conversation : joueur absent de l’effectif.');
   if(s.satisfactionVersion!==1||s.relationsVersion!==1)throw Error('Conversation : suivi du vestiaire inactif.');
   const su=sujetPossible(pj,s);
-  if(!sujet(p.sujet)||(su!==p.sujet&&sujetDiscuter(pj,s)!==p.sujet))throw Error('Conversation : sujet indisponible pour ce joueur.');
+  const ancien=p.sujet==='temps_jeu'&&!(Number(pj?.injury)>0)&&situationDe(pj,s)==='peu_utilise'; // anciennes sauvegardes : le peu utilisé pouvait demander à te voir
+  if(!sujet(p.sujet)||(su!==p.sujet&&sujetDiscuter(pj,s)!==p.sujet&&!ancien))throw Error('Conversation : sujet indisponible pour ce joueur.');
   // Tout est vérifié avant d'écrire : une ouverture refusée ne crée pas S.conversations.
   // Une seule discussion par joueur et par semaine, toutes commandes confondues (« Discuter », entretien, conversation).
   const rdv=pj.satisfaction?.coachMeeting;
