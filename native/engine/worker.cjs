@@ -45,6 +45,7 @@ const competitionEditor=require('./competition-editor.cjs');
 const leagueDetail=require('./league-detail.cjs');
 const defisDepart=require('./defis-depart.cjs');
 const identiteManager=require('./identite-manager.cjs');
+const clubCree=require('./club-cree.cjs');
 const {calendarContext}=require('./calendar-clock.cjs');
 const franceCalendar=require('./france-calendar-cadence.cjs');
 const confirmMatchResult=require('./match-result.cjs');
@@ -417,6 +418,7 @@ function createBridge(options={}){
    const nativePublishedVenue=(${publishedVenue.factory.toString()})(${JSON.stringify(publishedVenue.data)});
    const nativeWorldVenue=(${publishedVenue.resolve.toString()}).bind(null,nativePublishedVenue);
    const nativeWorldSchedule=(${worldModel.schedule.toString()})();
+    const nativeClubCree=(${clubCree.factory.toString()})();
    const nativeBaseModel=${projection.toString()};const nativeModel=(${worldModel.toString()})(nativeBaseModel,nativeWorldVenue,${JSON.stringify(clubHistory)},${rotationPremiereLigne.toString()},nativeWorldSchedule);const nativeDecisions=${decisions.toString()};const nativeSeasonRecap=(${seasonRecap.toString()})();const nativeGestion=${gestion.toString()};const nativeContratSigner=${gestion.contratSigner.toString()};`,'native-bootstrap');
   ctx.nativeStaffCareerSourcesText=JSON.stringify(Object.fromEntries([run('CDCommonRosters.id'),...worldEditions.entries.map(e=>e.id)].map(id=>[id,staff.forDatabase(id).registry.clubs])));
   run(systems.bootstrap(),'native-systems');delete ctx.nativeStaffCareerSourcesText;
@@ -544,11 +546,11 @@ function createBridge(options={}){
   // son finally) : une partie enregistrée en plein match porte donc déjà la valeur durable, matchLineup n'y compte pas.
   // Les carrières de test (createBridge sans partieJoueur) restent « historique ».
   run(`function nativeFeuilleReprise(){const d=S?.manager?.delegation;if(${options.partieJoueur===true}&&d&&d.feuille===undefined)reglerFeuille(d.lineup===true?'staff':'manuel');}`);
-  run('function nativeStadesDuJeu(s){if(!s?.worldMode)return;for(const c of s.clubs){const r=c.id<58&&CDWorldRegistry.clubs[c.id];if(r)c.stadium=r.stadium;}}');
+  run('function nativeStadesDuJeu(s){if(!s?.worldMode)return;for(const c of s.clubs){const r=c.id<58&&CDWorldRegistry.clubs[c.id];if(r&&c.id!==s.clubCree?.clubId)c.stadium=r.stadium;}}');
   // Seule la lecture du profil (ou son import) atteste que l'offre sans marque était déjà annoncée.
   run('function nativeReprendreOffresVente(s){for(const o of s.economy?.offers||[])if(o.plafondIndemnite===undefined)o.plafondIndemnite=false;}');
   // Deux clubs renommés (ids 34 et 81) : la sauvegarde exige les noms de l'édition, une partie plus ancienne les reprend.
-  run('{const verifier=validateCareer;validateCareer=s=>{if(s?.worldMode&&Array.isArray(s.clubs)){const clubs=CDWorldCareer.edition(s)?.registry.clubs;for(const id of [34,81]){const c=s.clubs[id],r=clubs?.[id];if(c&&r){c.name=r.name;c.abbr=r.abbr;}}}return verifier(s);};}');
+  run('{const verifier=validateCareer;validateCareer=s=>{if(s?.worldMode&&Array.isArray(s.clubs)){const clubs=CDWorldCareer.edition(s)?.registry.clubs;for(const id of [34,81]){const c=s.clubs[id],r=clubs?.[id];if(c&&r&&id!==s.clubCree?.clubId){c.name=r.name;c.abbr=r.abbr;}}}return verifier(s);};}');
   try{
    run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){nativeSystems.domain('press').repairArchivedDelegations(S);validateCareer(S);}");
    // Une carrière abîmée passe directement en récupération, avant toute suppression (purgeLegacyCareers).
@@ -783,7 +785,7 @@ function createBridge(options={}){
    catch(error){if(ctx.nativeVerifyMemo)throw error;run('nativeSystems.clearMemo();nativeSectionsFresh=false;');return readProjection('nativeSystems.project()');}
   };
   // Palmarès connu dès le jour 1 (club-history.json) fusionné aux saisons archivées : club du manager et fiche club.
-  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id))model.club.palmares=clubPalmares.build({history:clubHistory[model.club.id],archives:model.archives,clubId:model.club.id,clubName:model.club.name});if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);return model;};
+  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id))model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:model.archives,clubId:model.club.id,clubName:model.club.name});if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);return model;};
   // Réactivité (lot 19) : sections lourdes du modèle reprises d'une réponse à l'autre (projection-sections.cjs) et
   // versions des sections de la carrière à la place de leur texte pour la mémoire des domaines (state-versions.cjs).
   // CD_SECTIONS_PROJECTION=0 (ou projectionSections:false, ou sans mémoire des domaines) : projection complète d'avant.
@@ -922,7 +924,7 @@ function createBridge(options={}){
    }
   };
   const snapshotProjection=(operation,bypass=true)=>{updatePressPolicy();projectionState=null;const [m,catalogueTokens]=sub('model',()=>sectionsOn?JSON.parse(run('nativeCatalogueSections.read()')):[readProjection('nativeModel()'),null]);if(sectionsOn&&peek('!!S'))projectionState={sections:true,bypass,live:!!operation&&LIVE_COMMANDS.has(operation.command)&&!!m.live&&!m.live.finished&&!(operation.command==='match_talk_continue'&&operation.payload?.phase==='post'),staff:null,result:null};if(projectionState){sub('versions',()=>refreshVersions(operation));sub('visibility',()=>beginSections(m));}if(catalogueTokens)sub('catalogues',()=>carryCatalogues(m,catalogueTokens));sub('france',()=>projectFranceCalendar(m));if(projectionState)m.decisions=sub('decisions',()=>projectDecisionSections());else{m.decisions=sub('decisions',()=>readProjection('nativeDecisions()'));if(m.decisions?.recruitment)sub('reports',()=>m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)')));}if(projectionState){try{m.clubLife=sub('clubLife',()=>projectLifeSections(m,operation));}catch(error){if(ctx.nativeVerifyMemo||verifyProjection)throw error;/* Repli : calcul complet comme avant (la mémoire ne fait jamais perdre une réponse). */sectionMemo.abort();projectionState=null;run('nativeSystems.clearMemo();nativeStateVersions.reset();');m.decisions=readProjection('nativeDecisions()');if(m.decisions?.recruitment)m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)'));m.clubLife=readProjection('nativeSystems.project()');}}else m.clubLife=sub('clubLife',()=>memoDomains?projectClubLife():readProjection('nativeSystems.project()'));
-   const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('coupes',()=>packs.projectLate(epcrPreparation.project(result)));sub('calendar',()=>projectCalendar(result,operation));if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */try{result.live.direct=sub('direct',()=>matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography}));}catch(error){result.live.directError=String(error?.message||error);}}return result;};
+   const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null,JSON.parse(peek('JSON.stringify(S?.clubCree?{cree:S.clubCree,origine:(({name,stadium})=>({name,stadium}))(CDWorldCareer.edition(S).registry.clubs[S.clubCree.clubId])}:null)'))));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('coupes',()=>packs.projectLate(epcrPreparation.project(result)));sub('calendar',()=>projectCalendar(result,operation));if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */try{result.live.direct=sub('direct',()=>matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography}));}catch(error){result.live.directError=String(error?.message||error);}}return result;};
   // Raw models stay private; every protocol path still applies the final
   // knowledge boundary after attaching receipts, previews or export metadata.
   const snapshot=operation=>{const m=snapshotRaw(operation);continuePlan(m);return projectKnowledge(m);};
@@ -1324,7 +1326,7 @@ function createBridge(options={}){
      if(!Number.isSafeInteger(payload.club)||Object.keys(payload).some(k=>k!=='club'))throw Error('Paramètres de fiche club invalides.');
      if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
      ctx.nativePayload={club:payload.club};
-     const model=snapshotRaw();model.clubSheet=JSON.parse(run('JSON.stringify(nativeSystems.domain("clubSheet").sheet(nativePayload.club))'));model.clubSheet.palmares=clubPalmares.build({history:clubHistory[payload.club],archives:model.archives,clubId:payload.club,clubName:model.clubSheet.name});
+     const model=snapshotRaw();model.clubSheet=JSON.parse(run('JSON.stringify(nativeSystems.domain("clubSheet").sheet(nativePayload.club))'));model.clubSheet.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,payload.club,clubHistory[payload.club]),archives:model.archives,clubId:payload.club,clubName:model.clubSheet.name});
      // La fiche est lue à part : même présentation que le modèle (noms, logos, compétitions du pack actif).
      model.clubSheet=packs.projectExtra(model.clubSheet);
      return {id,ok:true,model:projectKnowledge(model)};
@@ -1466,6 +1468,12 @@ function createBridge(options={}){
        const ids=new Set((projectKnowledge(snapshotRaw()).meta.champCatalogue||[]).map(c=>c&&c.id));
        ctx.nativeIdentiteManager=identiteManager.valider(payload.manager,identiteManager.DEBUT_CARRIERE,id=>ids.has(id));
       }else delete ctx.nativeIdentiteManager;
+      // Club créé (« Créer mon club », club-cree.cjs) : facultatif, contrôlé ici, posé dans la carrière à sa création.
+      if(payload.clubCree!==undefined){
+       const monde=worldEditions.forMode(payload.mode);
+       if(!monde||payload.nationalRole==='nation'||payload.challenge!==undefined)throw Error('Créer son club n’est possible ni en sélectionneur seul ni avec un défi de départ.');
+       ctx.nativeClubNouveau=clubCree.nouveau(payload.clubCree,payload.club,monde.registry.clubs);
+      }else delete ctx.nativeClubNouveau;
      }
      if(command!=='new_career'&&command!=='import'&&!peek('!!S'))throw Error('Crée ou importe une carrière.');
      ctx.nativeCommand=command;
@@ -1533,7 +1541,7 @@ function createBridge(options={}){
        if(worldEdition){
         // Les talents et la présentation utilisent le même pack validé. Une préférence sans archive utilise la base.
         ctx.nativePackTalents=selected?.talents??null;
-        try{run('CDWorldCareer.start(nativePayload.club,nativePayload.mode,'+(options.dailyCalendar===true)+',nativePayload.feuille)');}finally{ctx.nativePackTalents=null;}
+        try{run('CDWorldCareer.start(nativePayload.club,nativePayload.mode,'+(options.dailyCalendar===true)+',nativePayload.feuille)');}finally{ctx.nativePackTalents=null;delete ctx.nativeClubNouveau;}
        }
        if(payload.detailedLeagues!==undefined){
         if(!worldEdition)throw Error('Championnats actifs : réservé à la carrière Monde.');

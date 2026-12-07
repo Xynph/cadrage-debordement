@@ -11,6 +11,8 @@ const pressIdentities=require('./press-identities.cjs');
 const boardIdentities=require('./board-identities.cjs');
 // Rubrique facultative `venues` (carrières Monde) : enceintes sans club, nom et photo créditée, par identifiant `venue:…`.
 const venueIdentities=require('./venue-identities.cjs');
+// Club créé par le joueur : même remplacement des noms, et aucun fichier de personnalisation ne le recouvre.
+const clubCree=require('./club-cree.cjs');
 // Rubrique facultative `talents` (carrières Monde) : potentiels relevés et joueurs ajoutés, par identifiant.
 const packTalents=require('./pack-talents.cjs');
 const legacyAliases=require('./world-legacy-aliases.json');
@@ -251,7 +253,7 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
  // `hooks` (projection-sections.cjs, facultatif) : sections reprises d'une réponse à l'autre. Une section reprise est une
  // sentinelle laissée telle quelle par le parcours ; ses noms portés (carried) sont ceux mémorisés à son dernier calcul,
  // relus à la même place et dans le même ordre ; `signature` reçoit l'empreinte des remplacements de noms.
- function project(model,binding,creation,worldCreation='base',pacificCreation='base',japanCreation='base',nationaleCreation='base',champCreation='base',hooks=null){
+ function project(model,binding,creation,worldCreation='base',pacificCreation='base',japanCreation='base',nationaleCreation='base',champCreation='base',hooks=null,cree=null){
   const memo=new Map(),getOnce=id=>{if(id==='base')return null;if(!memo.has(id))memo.set(id,read(id));return memo.get(id);};
   const world=model.meta.mode==='world',edition=world?databaseFor(model.meta.database?.id??worldDatabase.id):database;
   const champ=world&&edition.id===champDatabase?.id,nationale=world&&edition.id===nationaleDatabase?.id,japan=world&&edition.id===japanDatabase?.id,pacific=world&&edition.id===pacificDatabase?.id,staff=staffRegistry.forDatabase(edition.id);
@@ -263,7 +265,8 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   const nationalePack=nationaleDatabase?compatible(getOnce(nationaleCreation),nationaleDatabase.id):null;
   const champPack=champDatabase?compatible(getOnce(champCreation),champDatabase.id):null;
    const creationPack=champ?champPack:nationale?nationalePack:japan?japanPack:pacific?pacificPack:world?internationalCreation:legacyCreation;
-  const chosen=binding&&active?.meta.digest===binding.digest?active:null;
+  const bound=binding&&active?.meta.digest===binding.digest?active:null;
+  const chosen=cree&&bound?.clubs[cree.cree.clubId]?{...bound,clubs:Object.fromEntries(Object.entries(bound.clubs).filter(([id])=>Number(id)!==cree.cree.clubId))}:bound;
   const coachEntries=world?Object.entries(chosen?.boards||{}).filter(([id])=>id.startsWith('coach-')):[];
   const coaches=new Map(),dismissals=[];
   if(coachEntries.length){
@@ -336,9 +339,12 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
    if(report.next)after=after.replace(' ; '+report.next+' prend l’équipe.',()=>' ; '+(replacements.get(report.next)??report.next)+' prend l’équipe.');
    replacements.set(report.text,club+lead+name+after);
   }
+  // Club créé : ancien nom complet et ancien stade → les siens ; après tous les autres, ils l'emportent.
+  const creeRows=cree?clubCree.remplacements(cree.cree,cree.origine):null;
+  for(const [from,to]of creeRows||[])replacements.set(from,to);
   // Les catalogues de création repris dépendent aussi des packs de création réellement lus (un média corrompu les écarte).
   const creations=[legacyCreation,internationalCreation,pacificPack,japanPack,nationalePack,champPack].map(p=>p?p.meta.id:'-').join(',');
-  if(hooks)hooks.signature((chosen?chosen.meta.id+'|'+chosen.meta.digest+'|'+JSON.stringify([...replacements]):'base')+'|'+creations+(coaches.size?'|'+JSON.stringify([...coaches]):''));
+  if(hooks)hooks.signature((chosen?chosen.meta.id+'|'+chosen.meta.digest+'|'+JSON.stringify([...replacements]):'base')+'|'+creations+(coaches.size?'|'+JSON.stringify([...coaches]):'')+(cree?'|'+JSON.stringify(cree):''));
   const escaped=[...replacements.keys()].filter(Boolean).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));const pattern=escaped.length?new RegExp(escaped.join('|'),'gu'):null;
   // Les textes habituels servent aux identifiants de Réception. Pour l'affichage,
   // transmettre séparément les morceaux du gabarit et les noms fournis par le pack.
@@ -361,7 +367,7 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   }
   // Clés gardées telles quelles (identifiants, chemins, export) : jamais renommées par le pack.
   const KEPT_KEYS=new Set(['id','playerId','outId','inIds','eligibleIds','captain','kicker','pair','slug','dataDir','database','exportText']);
-  function walk(value,pack,replace){if(value&&typeof value==='object'&&value[SECTION_SENTINEL])return value;if(typeof value==='string')return replace&&pattern?value.replace(pattern,s=>replacements.get(s)):value;if(!value||typeof value!=='object')return value;if(Array.isArray(value))return value.map(x=>walk(x,pack,replace));const out={};for(const k of Object.keys(value)){const v=value[k];out[k]=k==='coachNotebook'?walk(v,pack,false):KEPT_KEYS.has(k)?v:walk(v,pack,replace);}if(pack){if(typeof value.slug==='string'&&Number.isInteger(value.id))projectTerritory(out,pack);if(typeof value.playerId==='string'&&Object.hasOwn(value,'playerName')&&playerIdentity(pack,value.playerId)?.name)out.playerName=playerIdentity(pack,value.playerId).name;if(Number.isInteger(value.clubId)&&Object.hasOwn(value,'clubName')&&pack.clubs[value.clubId]?.name)out.clubName=pack.clubs[value.clubId].name;if(typeof value.venue==='string'&&Number.isInteger(value.home?.id)&&!value.neutral&&value.venue===value.home.stadium&&pack.clubs[value.home.id]?.stadium)out.venue=pack.clubs[value.home.id].stadium;if(replace&&pack===chosen&&venueRows&&typeof value.venue==='string'){const venueId=venueIdentities.idOf(value.venue,venueBank);if(venueId&&venueRows[venueId]){out.venueId=venueId;if(venueRows[venueId].photo)out.venuePhoto={...venueRows[venueId].photo};}}const item=typeof value.id==='number'?pack.clubs[value.id]:playerIdentity(pack,value.id)||pack.staff?.[value.id];if(item){if(staff.ids.has(value.id)){out.identityStatus='custom';if(!item.portrait)out.portraitStatus='missing';}if(item.name)out.name=item.name;if(item.abbr)out.abbr=item.abbr;if(item.city)out.city=item.city;if(item.stadium)out.stadium=item.stadium;if(item.role)out.role=item.role;if(item.logo)out.logoPath=path.join(pack.folder,item.logo);if(item.portrait){out.portraitPath=path.join(pack.folder,item.portrait);out.portraitStatus=item.portraitStatus;}}}return out;}
+  function walk(value,pack,replace){if(value&&typeof value==='object'&&value[SECTION_SENTINEL])return value;if(typeof value==='string')return replace&&pattern?value.replace(pattern,s=>replacements.get(s)):value;if(!value||typeof value!=='object')return value;if(Array.isArray(value))return value.map(x=>walk(x,pack,replace));const out={};for(const k of Object.keys(value)){const v=value[k];out[k]=k==='coachNotebook'?walk(v,pack,false):KEPT_KEYS.has(k)||cree&&k==='clubCree'?v:walk(v,pack,replace);}if(pack){if(typeof value.slug==='string'&&Number.isInteger(value.id))projectTerritory(out,pack);if(typeof value.playerId==='string'&&Object.hasOwn(value,'playerName')&&playerIdentity(pack,value.playerId)?.name)out.playerName=playerIdentity(pack,value.playerId).name;if(Number.isInteger(value.clubId)&&Object.hasOwn(value,'clubName')&&pack.clubs[value.clubId]?.name)out.clubName=pack.clubs[value.clubId].name;if(typeof value.venue==='string'&&Number.isInteger(value.home?.id)&&!value.neutral&&value.venue===value.home.stadium&&pack.clubs[value.home.id]?.stadium)out.venue=pack.clubs[value.home.id].stadium;if(replace&&pack===chosen&&venueRows&&typeof value.venue==='string'){const venueId=venueIdentities.idOf(value.venue,venueBank);if(venueId&&venueRows[venueId]){out.venueId=venueId;if(venueRows[venueId].photo)out.venuePhoto={...venueRows[venueId].photo};}}const item=typeof value.id==='number'?pack.clubs[value.id]:playerIdentity(pack,value.id)||pack.staff?.[value.id];if(item){if(staff.ids.has(value.id)){out.identityStatus='custom';if(!item.portrait)out.portraitStatus='missing';}if(item.name)out.name=item.name;if(item.abbr)out.abbr=item.abbr;if(item.city)out.city=item.city;if(item.stadium)out.stadium=item.stadium;if(item.role)out.role=item.role;if(item.logo)out.logoPath=path.join(pack.folder,item.logo);if(item.portrait){out.portraitPath=path.join(pack.folder,item.portrait);out.portraitStatus=item.portraitStatus;}}}if(cree&&replace)clubCree.habiller(cree.cree,cree.origine,value,out);return out;}
   const quotaMails=chosen?.competitions?model.clubLife?.clubMail?.mails:null;
   const catalogue=model.meta.catalogue,worldCatalogue=model.meta.worldCatalogue,legacyCatalogue=model.meta.legacyCatalogue,pacificCatalogue=model.meta.pacificCatalogue,japanCatalogue=model.meta.japanCatalogue,nationaleCatalogue=model.meta.nationaleCatalogue,champCatalogue=model.meta.champCatalogue;model=walk(model,chosen,true);
   if(Object.keys(messageParts).length)model.messageParts=messageParts;
@@ -381,6 +387,13 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   const projectCatalogue=(clubs,pack)=>{const out=walk(clubs,pack,false)||[],rename=pack&&leagues.renamer(databaseFor(pack.meta.databaseId),pack);return rename?rename(out):out;};
   lastRename=leagues.renamer(edition,chosen);
   model.meta.catalogue=projectCatalogue(catalogue,creationPack);
+  if(cree){
+   // Données jointes après coup (coupes, arrêts de « Continuer ») : mêmes noms.
+   const renameCree=clubCree.renommeur(cree.cree,cree.origine),renameLeagues=lastRename;
+   lastRename=value=>renameCree(renameLeagues?renameLeagues(value):value);
+   // Catalogue de la partie en cours seulement : les catalogues de création gardent les clubs d'origine.
+   model.meta.catalogue=model.meta.catalogue.map((row,index)=>row.id===cree.cree.clubId?clubCree.ligneCatalogue(cree.cree,catalogue[index]):renameCree(row));
+  }
   const selectedId=pack=>pack?.meta.id??'base';
   for(const [key,clubs,pack] of [['world',worldCatalogue,internationalCreation],['legacy',legacyCatalogue,legacyCreation],['pacific',pacificCatalogue,pacificPack],['japan',japanCatalogue,japanPack],['nationale',nationaleCatalogue,nationalePack],['champ',champCatalogue,champPack]]){
    if(!clubs)continue;

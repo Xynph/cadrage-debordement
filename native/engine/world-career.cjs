@@ -548,6 +548,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   S={version:2,commonDatabase:copy(REG.marker),rosterFoundation:copy(CDRosterFoundation.marker),club:id,season:1,round:0,
    clubs:REG.clubs.map(c=>({id:c.id,name:c.name,abbr:c.abbr,color:c.color,base:c.base,cash:c.cashMillions*1e6,goal:c.goal||'Développer le projet sportif',stadium:c.stadium,stadiumCapacity:stadiumCapacity(c.id),points:0,played:0,won:0,drawn:0,lost:0,pf:0,pa:0,bonus:0,form:[],players:initialRoster(c)})),
    schedule:[],lineup:[],reserves:[],tactic:'equilibre',training:'normal',physicalLoadVersion:1,collectivePrepVersion:1,collectiveFocus:'aucune',developmentFocusVersion:1,recruitmentIntelVersion:1,salaryDemandVersion:1,satisfactionVersion:1,relationsVersion:1,objectivesVersion:1,v39Version:1,integratedManagementVersion:1,worldVersion:1,morale:75,trust:60,history:[],news:['Le vestiaire t’attend. À toi de donner le cap pour cette nouvelle saison.'],market:[],marketWeek:-1,phase:'league',playoff:null,live:null,lastReport:null,ledger:[],trained:false};
+  // Club créé (club-cree.cjs) : son identité remplace celle du club géré avant tout texte écrit dans la carrière.
+  if(typeof nativeClubNouveau!=='undefined'&&nativeClubNouveau)nativeClubCree.appliquer(S,nativeClubNouveau);
   // Noms inventés selon la nationalité (07/12/2026) : carrières créées à partir d'ici seulement.
   // CD_NOMS_NATIONALITE=0 (tests de rejeu seulement) : carrière créée comme avant le 07/12/2026, sans repère.
   if(typeof nativeNomsNationalite!=='undefined'&&(typeof nativeNomsCreation==='undefined'||nativeNomsCreation))S.nomsNationaliteVersion=nativeNomsNationalite.VERSION;

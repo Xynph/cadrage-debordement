@@ -1070,7 +1070,7 @@ function budgetBilletterieClub(c,statut=null){
   statut.ligues.forEach((d,j)=>{if(d===division){min=Math.min(min,statut.statuts[j]);max=Math.max(max,statut.statuts[j]);}});
   rep=max>min?(base-min)/(max-min):0.5;
  }
- return nativeClubBudget.billetterieAnnuelle({capacite,abonnes:nativeClubBudget.abonnesEstimes(capacite,base,String(c.abbr??c.name??c.id)),prix:budgetPrixReference(c,rep,division).base,receptions,demande:budgetDemande(c,rep,division)});
+ return nativeClubBudget.billetterieAnnuelle({capacite,abonnes:nativeClubBudget.abonnesEstimes(capacite,base,String((typeof nativeClubCree!=='undefined'?nativeClubCree.cle(S,c):c.abbr)??c.name??c.id)),prix:budgetPrixReference(c,rep,division).base,receptions,demande:budgetDemande(c,rep,division)});
 }
 const budgetPolitique=c=>c.id===S.club&&S.v111to116&&typeof S.v111to116.price==='string'?S.v111to116.price:'equilibree';
 const budgetCapacite=c=>Number.isInteger(c.stadiumCapacity)&&c.stadiumCapacity>0?c.stadiumCapacity:typeof CDWorldStadiumCapacities!=='undefined'&&Number.isInteger(CDWorldStadiumCapacities[c.id])?CDWorldStadiumCapacities[c.id]:12000;
@@ -1140,7 +1140,7 @@ function budgetAffiche(c,f){
 // Abonnés : ceux du club (campagnes comprises) ou l'estimation par le stade et le rang, puis le prix de l'abonnement :
 // moins cher, il en attire plus (élasticité 0,5), plus cher, il en perd vite (2) ; au plus 90 % des places.
 function budgetAbonnes(c,capacite=budgetCapacite(c),prixAbonnement=null){
- const socle=c.id===S.club&&Number.isInteger(S.v111to116?.subscribers)?Math.min(capacite,S.v111to116.subscribers):nativeClubBudget.abonnesEstimes(capacite,c.base,String(c.abbr??c.name??c.id));
+ const socle=c.id===S.club&&Number.isInteger(S.v111to116?.subscribers)?Math.min(capacite,S.v111to116.subscribers):nativeClubBudget.abonnesEstimes(capacite,c.base,String((typeof nativeClubCree!=='undefined'?nativeClubCree.cle(S,c):c.abbr)??c.name??c.id));
  const ref=budgetPrixReference(c).abonnement,prix=prixAbonnement??budgetPrixSaison(c).abonnement,r=prix/ref;
  const facteur=Math.max(0.4,Math.min(1.3,r<=1?r**-0.5:r**-2));
  return Math.min(Math.round(capacite*0.9),Math.round(socle*facteur));
@@ -1635,8 +1635,9 @@ function salaryDemandBreakdownRecrue(p,kind,s){
  if(s!==S||!budgetActif()||!p||typeof p.id!=='string')return plancher?{...r,asked:Math.max(r.asked,Math.round(plancher/10)*10)}:r;
  const juste=recrueMemo?recrueJuste(p):nativeStartingSalaries.demande(S,budgetForcesDemande(),S.club,p,nativeLeagueEconomy);
  if(kind==='renew'){const base=Math.max(p.salary,juste);return {...r,base,asked:Math.max(p.salary,Math.round(base*(1+(r.modifier||0))/10)*10)};}
- const parNom=nom=>{const c=S.clubs.find(x=>x.name===nom);return c?budgetLigue(c.id):null;};
- const a=nativeLeagueEconomy.attrait({origine:nativeLeagueEconomy.origine(p,id=>S.clubs[id]?budgetLigue(id):null,parNom),destination:budgetLigue(S.club),joueurId:p.id,age:p.age,situation:nativeLeagueEconomy.situation(p,S.season,S.club,club().name)});
+ const clubNomme=nom=>typeof nativeClubCree!=='undefined'?nativeClubCree.designe(S,nom):S.clubs.find(x=>x.name===nom);
+ const parNom=nom=>{const c=clubNomme(nom);return c?budgetLigue(c.id):null;},passe=nativeLeagueEconomy.dernierClub(p);
+ const a=nativeLeagueEconomy.attrait({origine:nativeLeagueEconomy.origine(p,id=>S.clubs[id]?budgetLigue(id):null,parNom),destination:budgetLigue(S.club),joueurId:p.id,age:p.age,situation:nativeLeagueEconomy.situation(p,S.season,S.club,passe&&clubNomme(passe)?.id===S.club?passe:club().name)});
  if(plancher)return {...r,base:juste,asked:Math.max(Math.ceil(p.salary/10)*10,Math.round(Math.max(juste,plancher)*a.multiplicateur/10)*10)};
  return {...r,base:juste,asked:Math.max(10,Math.round(juste*a.multiplicateur/10)*10)};
 }

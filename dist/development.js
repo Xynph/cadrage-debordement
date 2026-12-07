@@ -191,7 +191,9 @@ function academyFormationStaffBonus(club){
 }
 function academyRecruitmentWeight(club){
  const stature=clamp(Math.floor((club.base-65)/7),0,2);
- const training=S?.commonDatabase?(ACADEMY_TRAINING_WEIGHT[club.abbr]??0):0;
+ // Club créé (« Créer mon club ») : sa formation reste celle du club remplacé, repéré par son sigle d'origine.
+ const sigle=typeof nativeClubCree!=='undefined'?nativeClubCree.cle(S,club):club.abbr;
+ const training=S?.commonDatabase?(ACADEMY_TRAINING_WEIGHT[sigle]??0):0;
  const extra=academyCountryBonus(club)+academyFacilitiesBonus(club)+academyFormationStaffBonus(club);
  return clamp(Math.round((Math.min(5,stature+training)+extra)*2)/2,0,6);
 }
