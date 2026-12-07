@@ -1,24 +1,8 @@
 extends "res://ui/immersive08/preparation_socle.gd"
-## Préparation, panneaux du dossier adverse : danger, rapport, à faire, forme et face-à-face. Hérite du socle (preparation_socle.gd) ;
+## Préparation, panneaux du dossier adverse : rapport de force et plan du staff, à faire, forme et face-à-face. Hérite du socle (preparation_socle.gd) ;
 ## l'écran se lit par preparation_canvas.gd.
 
-## Bandeau « Danger » : la menace principale, lue dans les vrais chiffres du dossier ; le plan conseillé mène aux conseils.
-func _danger(section: Control, rectangle: Rect2) -> void:
-	var bande := Panel.new()
-	bande.name = "PreparationDanger"
-	bande.add_theme_stylebox_override("panel", Charte.ombrer_droit(_style(Charte.PANNEAU)))
-	section.add_child(bande)
-	D.place(bande, rectangle)
-	_barre(bande, Rect2(0, 0, 6, rectangle.size.y), Charte.club_trait(app.accent))
-	_etiquette(bande, 28, 46, "Danger", 110)
-	var texte := _texte(bande, 140, 48, _danger_phrase(), 24, Charte.IVOIRE, 1340)
-	texte.name = "PreparationDangerText"
-	var conseil: Dictionary = reports.get("advice", {})
-	if not conseil.is_empty():
-		var tactiques: Dictionary = app.model.get("tactics", {})
-		var plan := "Plan conseillé : %s · %s" % [_tactic_label(tactiques.get("attacks", []), conseil.get("attack")), _tactic_label(tactiques.get("defenses", []), conseil.get("defence"))]
-		_bouton(bande, Rect2(1520, 13, 708, 50), plan, func(): _ouvrir_sous("conseils"), "lien", "arrow", "PreparationPlanLink")
-
+## Le danger principal (secteur le plus à leur avantage, signal) : infobulle de la ligne rouge du rapport de force.
 func _danger_phrase() -> String:
 	for signal_row: Dictionary in reports.get("signals", []):
 		if signal_row.get("kind") == "warning": return "%s — %s" % [str(signal_row.get("title", "")), str(signal_row.get("evidence", ""))]
@@ -42,7 +26,6 @@ func _danger_phrase() -> String:
 
 const SECTEURS := {"scrum":"comp", "lineout":"comp", "power":"train", "backs":"plan", "kick":"plan", "discipline":"train"}
 const DESTINATIONS := {"comp":"Composition", "plan":"Plan de jeu", "train":"Entraînement"}
-const ICONES_ACTION := {"comp":"people", "plan":"tactic", "train":"train"}
 
 func _agir(code: String) -> void:
 	match code:
@@ -50,105 +33,164 @@ func _agir(code: String) -> void:
 		"plan": app._navigate("Plan de jeu")
 		"train": _choose(2)
 
-## Rapport de force : nous (plein) face à eux (anneau), chiffres écrits, écart en mots ; chaque ligne mène à l'écran d'action.
-## Pas des lignes du rapport de force : en petite fenêtre, assez haut pour le secteur et son action écrits l'un sous l'autre.
-func _pas_rapport() -> float:
-	return maxf(C.reach(44.0), 50.0) if C.dense() else C.reach(44.0)
+const ICONES_SECTEUR := {"scrum":"people", "lineout":"person", "power":"train", "backs":"arrow", "kick":"ball", "discipline":"flag"}
 
-func _rapport(section: Control, rectangle: Rect2) -> void:
-	var domaines: Array = reports.get("domains", [])
-	var pas := maxf(_pas_rapport(), (rectangle.size.y - 152.0) / 6.0)
-	var panneau := _panneau(section, rectangle, "Rapport de force", "PreparationComparison")
-	R.rond(panneau, 20 + R.largeur("RAPPORT DE FORCE", 26, 800) + 16, 31, "Lettres du staff, ajustées à la condition.\nÉcart « pour toi » ou « contre toi ».\nClic sur un secteur : composition, plan de jeu ou entraînement.", "i", "PreparationComparisonInfo")
-	var nous: Dictionary = app.model.club
-	var eux := _opponent()
-	for i in 2:
-		var club: Dictionary = nous if i == 0 else eux
-		var couleur := _couleur_club(club, i == 0)
-		var lisere: Color = Charte.club_trait(couleur if couleur.a > 0.0 else Charte.CLUB)
-		var x := 24.0 if i == 0 else 1344.0 - 24.0 - 360.0
-		var plaque := Panel.new()
-		plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		plaque.name = "PreparationTagUs" if i == 0 else "PreparationTagThem"
-		plaque.add_theme_stylebox_override("panel", _style(Color(lisere, .28), Color.TRANSPARENT) if i == 0 else _style(Color.TRANSPARENT, lisere, 2))
-		panneau.add_child(plaque)
-		D.place(plaque, Rect2(x, 60, 360, 38))
-		if i == 0: _barre(panneau, Rect2(x, 60, 6, 38), lisere)
-		if club.get("id") != null and Link.available(app, "club", str(int(club.get("id")))):
-			_zone(panneau, C.reach_rect(Rect2(x, 60, 360, 38)), _ouvrir_club.bind(club), "PreparationTagZone" + ("Us" if i == 0 else "Them"), "Ouvrir la fiche · " + G.club_name(club))
-		var nom := G.club_name(club)
-		var lien := Link.name_link(app, panneau, C.reach_rect(Rect2(x + 14, 60, 250, 38)), "club", str(int(club.get("id", -1))) if club.get("id") != null else "", nom.to_upper(), 21, Charte.IVOIRE, "PreparationOwnLink" if i == 0 else "PreparationOpponentLink")
-		if lien is Label: (lien as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_texte(panneau, x + 346, 86, "nous" if i == 0 else "eux", 17, Charte.IVOIRE_2, 80, HORIZONTAL_ALIGNMENT_RIGHT)
-	if domaines.is_empty():
-		_texte(panneau, 28, 190, "La comparaison par secteur n’est pas disponible.", 22, Charte.IVOIRE_2, 1270)
-	var echelle := 330.0
+## Indice du secteur le plus à leur avantage (écart en crans de lettre montrés) ; -1 s'ils ne dominent nulle part.
+func _pire_secteur(domaines: Array) -> int:
+	var ref := Notation.reference_effectif(app.model)
+	var pire := -1
+	var ecart := 0
 	for i in domaines.size():
 		var domaine: Dictionary = domaines[i]
-		var y := 108.0 + pas * i
+		if not (_nombre(domaine.get("own")) and _nombre(domaine.get("opponent"))): continue
+		var difference := Notation.indice(domaine.opponent, ref) - Notation.indice(domaine.own, ref)
+		if difference > ecart:
+			ecart = difference
+			pire = i
+	return pire
+
+## Rapport de force en miroir : notre lettre et notre barre à gauche, les leurs à droite ; chaque ligne mène à l'écran
+## d'action, la plus défavorable est rouge ; en pied, le plan du staff et « Adopter ».
+func _rapport(section: Control, rectangle: Rect2) -> void:
+	var domaines: Array = reports.get("domains", [])
+	var panneau := _carte(section, rectangle, "PreparationComparison")
+	var large := rectangle.size.x
+	var milieu := large / 2.0
+	for i in 2:
+		var club: Dictionary = app.model.club if i == 0 else _opponent()
+		var mot := "NOUS" if i == 0 else "EUX"
+		var l := R.largeur(mot, 32, 800) + 16.0
+		var x := 68.0 if i == 0 else large - 68.0 - l
+		var plaque := Control.new()
+		plaque.name = "PreparationTagUs" if i == 0 else "PreparationTagThem"
+		plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panneau.add_child(plaque)
+		D.place(plaque, Rect2(16 if i == 0 else large - 68.0, 10, 52, 46))
+		if club.get("id") != null and Link.available(app, "club", str(int(club.get("id")))):
+			_zone(panneau, C.reach_rect(Rect2(plaque.position / C.density, Vector2(52, 46))), _ouvrir_club.bind(club), "PreparationTagZone" + ("Us" if i == 0 else "Them"), "Ouvrir la fiche · " + G.club_name(club)).add_theme_stylebox_override("hover", C.box(Color(Charte.IVOIRE, .08), Color.TRANSPARENT, 10, 0))
+		_crest(panneau, club, Rect2(20 if i == 0 else large - 60.0, 12, 40, 42))
+		var lien := Link.name_link(app, panneau, C.reach_rect(Rect2(x, 12, l, 42)), "club", str(int(club.get("id", -1))) if club.get("id") != null else "", mot, 32, NOUS if i == 0 else EUX, "PreparationOwnLink" if i == 0 else "PreparationOpponentLink")
+		lien.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		lien.tooltip_text = G.club_name(club)
+	var titre := D.text(panneau, milieu, 44, "RAPPORT DE FORCE", 31, Charte.IVOIRE, 800, 520, HORIZONTAL_ALIGNMENT_CENTER)
+	titre.add_theme_font_override("font", Charte.TITRE_EXTRA)
+	titre.name = "CardTitle"
+	var pas := 52.0
+	var haut := 62.0
+	if domaines.is_empty(): _pill(panneau, milieu - 200, 220, "Comparaison par secteur non disponible", R.BLEU, "info", "PreparationComparisonEmpty", 22)
+	var ref := Notation.reference_effectif(app.model)
+	var pire := _pire_secteur(domaines)
+	var demi_libelle := 200.0
+	var longueur := milieu - demi_libelle - 80.0
+	for i in mini(6, domaines.size()):
+		var domaine: Dictionary = domaines[i]
+		var y := haut + pas * i
+		var centre := y + pas / 2.0
 		var code: String = SECTEURS.get(str(domaine.get("key", "")), "")
 		var libelle := str(domaine.get("label", "Secteur"))
-		_rayer(panneau, Rect2(0, y, 1344, pas - 2), i)
+		D.line(panneau, Vector2(16, y), Vector2(large - 16, y), Color(Charte.FILET, .9))
+		if i == pire:
+			var danger := D.rect(panneau, Rect2(8, y + 3, large - 16, pas - 6), Color(ALERTE, .12), 14, ALERTE.darkened(.35))
+			danger.name = "PreparationDanger"
 		if not code.is_empty():
 			var destination: String = DESTINATIONS[code]
-			_survol_ligne(_zone(panneau, Rect2(0, y, 1344, pas), _agir.bind(code), "PreparationSector_" + str(domaine.get("key", i)), "%s : agir dans « %s »" % [libelle, destination]))
-		var centre := y + pas / 2.0
+			var infobulle := "%s : agir dans « %s »" % [libelle, destination]
+			if i == pire: infobulle = _danger_phrase() + "\n" + infobulle
+			_survol_ligne(_zone(panneau, Rect2(8, y + 1, large - 16, pas - 2), _agir.bind(code), "PreparationSector_" + str(domaine.get("key", i)), infobulle))
 		var propre: Variant = domaine.get("own")
 		var adverse: Variant = domaine.get("opponent")
 		# Notation façon FM : lettres du staff (échelle du Niveau, relative à notre effectif), barres au cran de la lettre.
-		var ref := Notation.reference_effectif(app.model)
 		var i_nous := Notation.indice(propre, ref) if _nombre(propre) else -1
 		var i_eux := Notation.indice(adverse, ref) if _nombre(adverse) else -1
 		var part := func(k: int) -> float: return float(k + 1) / float(Notation.LETTRES.size())
-		Notation.pastille_noeud(panneau, 24, centre, i_nous, 40, "PreparationOwnLevel" + str(i))
-		if _nombre(propre): _barre(panneau, Rect2(430.0 - echelle * part.call(i_nous), centre - 7, echelle * part.call(i_nous), 14), Charte.VERT_CLAIR)
-		_texte(panneau, 590, centre + 7, libelle, 20, Charte.IVOIRE, 300, HORIZONTAL_ALIGNMENT_CENTER).add_theme_font_override("font", Charte.TITRE_GRAS)
-		if not code.is_empty():
-			# Une icône dit l'écran d'action (la ligne entière est cliquable ; le nom de l'écran est dans l'infobulle).
-			var outil := C.icon(ICONES_ACTION[code], 20, Charte.IVOIRE_2)
-			outil.name = "PreparationSectorIcon_" + str(domaine.get("key", i))
-			panneau.add_child(outil)
-			D.place(outil, Rect2(590 + R.largeur(libelle, 20) / 2.0 + 14, centre - 10, 20, 20))
-		if _nombre(adverse): _barre(panneau, Rect2(750, centre - 7, echelle * part.call(i_eux), 14), R.ORANGE).name = "PreparationBarreAdverse" + str(i)
-		Notation.pastille_noeud(panneau, 1090, centre, i_eux, 40, "PreparationOpponentLevel" + str(i))
-		if _nombre(propre) and _nombre(adverse):
-			var delta := i_nous - i_eux
-			var mot := "pour toi" if delta > 0 else "contre toi" if delta < 0 else "égalité"
-			var couleur_delta: Color = R.VERT if delta > 0 else R.ROUGE if delta < 0 else Charte.N
-			_marque(panneau, 1168, centre, 16, "haut" if delta > 0 else "bas" if delta < 0 else "egal", couleur_delta)
-			_texte(panneau, 1194, centre + 7, mot, 19, couleur_delta, 140).add_theme_font_override("font", C.font(700))
+		if i_nous >= 0:
+			Notation.pastille_noeud(panneau, 20, centre, i_nous, 42, "PreparationOwnLevel" + str(i))
+			var l_nous: float = longueur * part.call(i_nous)
+			D.rect(panneau, Rect2(milieu - demi_libelle - l_nous, centre - 9, l_nous, 18), NOUS, 999).name = "PreparationBarreNous" + str(i)
+		if i_eux >= 0:
+			var l_eux: float = longueur * part.call(i_eux)
+			D.rect(panneau, Rect2(milieu + demi_libelle, centre - 9, l_eux, 18), EUX, 999).name = "PreparationBarreAdverse" + str(i)
+			Notation.pastille_noeud(panneau, large - 62, centre, i_eux, 42, "PreparationOpponentLevel" + str(i))
+		var large_texte := R.largeur(libelle, 23) + 4.0
+		var debut := milieu - (large_texte + 34.0) / 2.0
+		var icone := _icone(panneau, debut, centre, 23, ICONES_SECTEUR.get(str(domaine.get("key", "")), "info"), Charte.IVOIRE_2)
+		icone.name = "PreparationSectorIcon_" + str(domaine.get("key", i))
+		D.text(panneau, debut + 34, centre + 8, libelle, 23, Charte.IVOIRE, 700, large_texte)
+		if i == pire: _icone(panneau, debut + 34 + large_texte + 10, centre, 22, "warning", ALERTE)
+	_plan_du_staff(panneau, Vector2(large, haut + pas * 6.0))
 
+## Pied du rapport : adjoint, les deux intentions conseillées (clic : conseils), signaux, « Conseils détaillés », « Adopter ».
+func _plan_du_staff(panneau: Control, coin: Vector2) -> void:
+	var large := coin.x
+	var centre := coin.y + 33.0
+	D.line(panneau, Vector2(16, coin.y), Vector2(large - 16, coin.y), Color(Charte.FILET, .9))
+	var conseil: Dictionary = reports.get("advice", {})
+	var x := 20.0
+	var adjoint := _adjoint()
+	if not adjoint.is_empty():
+		_visage(panneau, Rect2(x, centre - 26, 52, 52), adjoint)
+		if Link.available(app, "staff", str(adjoint.get("id", ""))):
+			var zone := _zone(panneau, Rect2(x, centre - 26, 52, 52), func(): app.navigation_controller.open_entity({"kind":"staff", "id":str(adjoint.get("id", ""))}), "PreparationPlanStaff", "%s · %s" % [str(adjoint.get("name", "")), str(adjoint.get("roleLabel", "Adjoint"))])
+			zone.add_theme_stylebox_override("hover", C.box(Color(Charte.IVOIRE, .12), Charte.IVOIRE, 999, 0))
+		x += 66.0
+	if not conseil.is_empty():
+		D.text(panneau, x, centre + 7, "PLAN DU STAFF", 19, Charte.IVOIRE_2, 800, R.largeur("PLAN DU STAFF", 19) + 6.0)
+		x += R.largeur("PLAN DU STAFF", 19) + 22.0
+		var tactiques: Dictionary = app.model.get("tactics", {})
+		for cote: Array in [["attacks", "attack", ATTAQUE, "ball", "PreparationPlanLink"], ["defenses", "defence", DEFENSE, "shield", "PreparationPlanDefence"]]:
+			var nom := _tactic_label(tactiques.get(cote[0], []), conseil.get(cote[1])).to_upper()
+			var pastille := R.pastille(panneau, x, centre + 6, nom, cote[2], cote[3], str(cote[4]) + "Texte", 22)
+			_cliquable(pastille, func(): _ouvrir_sous("conseils"), cote[4], "Conseils du staff")
+			x += pastille.size.x / C.density + 14.0
+	var signaux: Array = reports.get("signals", [])
+	if not signaux.is_empty() and not C.dense():
+		var texte := "%d SIGNA%s" % [signaux.size(), "UX" if signaux.size() > 1 else "L"]
+		var pastille := R.pastille(panneau, x, centre + 6, texte, AVOIR, "warning", "PreparationSignalsTexte", 20)
+		_cliquable(pastille, func(): _ouvrir_sous("conseils"), "PreparationSignalsLink", "Signaux relevés : détails dans les conseils")
+	var adopte := _plan_adopte(conseil)
+	var large_or := maxf(230.0, R.largeur("Plan adopté", 26, 800) + 90.0)
+	var adopter := _bouton_or(panneau, Rect2(large - 16 - large_or, centre - 27, large_or, 54), "Plan adopté" if adopte else "Adopter", func(): app._command("set_tactics", {"attack":conseil.attack, "defense":conseil.defence}), "PreparationAdoptPlan", adopte, 26)
+	adopter.tooltip_text = "Adopter le plan du staff"
+	adopter.disabled = adopte or conseil.is_empty() or not app._live().is_empty() or app.model.meta.get("phase") == "ended"
+	_lien_entete(panneau, large - 30 - large_or, centre, "Conseils" if C.dense() else "Conseils détaillés", "", func(): _ouvrir_sous("conseils"), "OpenOppositionDossier", 22, true)
 
-## À faire avant le match : une ligne cliquable par repère, mêmes vraies données qu'avant.
+const ICONES_REPERE := {"selection":"folder", "day":"home", "international":"globe", "injuries":"cross", "sheet":"folder", "calendar":"clock", "tactics":"check", "live":"ball", "ended":"trophy"}
+
+func _couleur_repere(check: Dictionary) -> Color:
+	return ALERTE if check.level == "urgent" else AVOIR if check.level == "important" else PRET
+
+## À faire avant le match : un rond cliquable par repère, avec son nom et son état ; « Tous » ouvre la petite fenêtre.
 func _a_faire(section: Control, rectangle: Rect2) -> void:
-	var briefing := Briefing.project(app.model)
-	var verifs: Array = briefing.checks
+	var verifs: Array = Briefing.project(app.model).checks
 	var en_ordre := verifs.filter(func(check: Dictionary): return check.level == "info").size()
-	var panneau := _panneau(section, rectangle, "À faire avant le match", "PreparationRecommendation", "%d sur %d en ordre" % [en_ordre, verifs.size()])
-	var pas := C.reach(62.0)
+	var panneau := _carte(section, rectangle, "PreparationRecommendation")
+	var large := rectangle.size.x
+	_intitule(panneau, 24, 46, "À faire")
+	var prise := _lien_entete(panneau, large - 10, 34, "Tous", "", func(): _ouvrir_sous("reperes"), "PreparationBriefingAll", 21, true)
+	var compte := "%d/%d" % [en_ordre, verifs.size()]
+	var score := D.text(panneau, large - 22 - prise, 45, compte, 34, Charte.IVOIRE, 800, 110, HORIZONTAL_ALIGNMENT_RIGHT)
+	score.add_theme_font_override("font", Charte.TITRE_EXTRA)
+	score.name = "PreparationBriefingCount"
+	var colonne := (large - 12.0) / 5.0
 	var limite := mini(verifs.size(), 5)
+	var x := 6.0 + (5 - limite) * colonne / 2.0
 	for index in limite:
 		var check: Dictionary = verifs[index]
-		var y := 56.0 + pas * index
-		_rayer(panneau, Rect2(0, y, rectangle.size.x, pas - 2), index)
-		var zone := _survol_ligne(_zone(panneau, Rect2(0, y, rectangle.size.x, pas - 2), Briefing.open_action.bind(app, check.action, _choose.bind(1)), "PreparationBriefing_" + str(check.id), check.detail + "\n" + check.caption))
+		var teinte := _couleur_repere(check)
+		var zone := _zone(panneau, Rect2(x + 1, 62, colonne - 2, rectangle.size.y - 66), Briefing.open_action.bind(app, check.action, _choose.bind(1)), "PreparationBriefing_" + str(check.id), check.detail + "\n" + check.caption)
+		zone.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 14, 0))
 		zone.accessibility_name = check.title + " · " + check.detail
-		# Repère en pastille ✓ / ! + deux mots (21/11) : le titre et le détail restent dans l'infobulle de la ligne.
-		var grave: bool = check.level in ["urgent", "important"]
-		var teinte: Color = R.ROUGE if check.level == "urgent" else R.ORANGE if check.level == "important" else R.VERT
-		_etiquette(panneau, 22, y + pas / 2.0 + 5, str(REPERES.get(str(check.id), "REPÈRE")), 150)
-		R.pastille(panneau, 190, y + pas / 2.0 + 7, _repere_court(check), teinte, "warning" if grave else "check", "PreparationBriefingTitle_" + str(check.id), 18).tooltip_text = str(check.title) + " · " + str(check.detail)
-		_texte(panneau, rectangle.size.x - 52, y + pas / 2.0 + 5, str(check.caption), 16, Charte.IVOIRE, 215, HORIZONTAL_ALIGNMENT_RIGHT)
-		_marque(panneau, rectangle.size.x - 40, y + pas / 2.0, 14, "droite", Charte.IVOIRE_2)
-	var pied := 56.0 + pas * limite + 10.0
-	var tous := _bouton(panneau, Rect2(14, pied, 330, 44), "Tous les repères (%d)" % verifs.size(), func(): _ouvrir_sous("reperes"), "lien", "", "PreparationBriefingAll")
-	tous.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var conseil: Dictionary = reports.get("advice", {})
-	var detail := _bouton(panneau, Rect2(350, pied, 250, 44), "Conseils détaillés", func(): _ouvrir_sous("conseils"), "lien", "arrow", "OpenOppositionDossier")
-	detail.disabled = reports.is_empty()
-	var adopte := _plan_adopte(conseil)
-	var adopter := _bouton(panneau, Rect2(rectangle.size.x - 14 - 280, pied, 280, 44), "Plan du staff adopté" if adopte else "Adopter le plan du staff", func(): app._command("set_tactics", {"attack":conseil.attack, "defense":conseil.defence}), "lien", "check" if adopte else "arrow", "PreparationAdoptPlan")
-	adopter.disabled = adopte or conseil.is_empty() or not app._live().is_empty() or app.model.meta.get("phase") == "ended"
+		var centre := x + colonne / 2.0
+		var rond := D.rect(panneau, Rect2(centre - 37, 66, 74, 74), Color(teinte, .13), 999, teinte)
+		(rond.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(2, C.px(3.5)))
+		_icone(rond, 20, 37, 34, str(ICONES_REPERE.get(str(check.id), "info")), teinte)
+		var nom := D.text(panneau, centre, 168, str(REPERES.get(str(check.id), "REPÈRE")), 18, Charte.IVOIRE, 700, colonne, HORIZONTAL_ALIGNMENT_CENTER)
+		nom.name = "PreparationBriefingName_" + str(check.id)
+		# « Jour J » est déjà le nom du repère : la pastille dit son état, comme dans la petite fenêtre.
+		var court := "À VOIR" if str(check.id) == "day" else _repere_court(check).to_upper()
+		if _largeur_pill(court, "", 16) > colonne - 4: court = "OK" if check.level == "info" else str({"selection":"INCOMPLÈTE", "ended":"CLOSE"}.get(str(check.id), "À VOIR"))
+		_pill(panneau, centre - _largeur_pill(court, "", 16) / 2.0, 200, court, teinte, "", "PreparationBriefingTitle_" + str(check.id), 16)
+		x += colonne
 
 ## Les consignes en place sont déjà celles du plan conseillé par le staff.
 func _plan_adopte(conseil: Dictionary) -> bool:
@@ -165,7 +207,7 @@ func _repere_court(check: Dictionary) -> String:
 		"tactics": return "Consignes OK"
 		"international":
 			var nombre := RegEx.create_from_string("^(\\d+)").search(str(check.detail))
-			return (nombre.get_string(1) + " absents") if nombre != null else "Absences"
+			return ("%s absent%s" % [nombre.get_string(1), "" if nombre.get_string(1) == "1" else "s"]) if nombre != null else "Absences"
 		"calendar":
 			var heure := RegEx.create_from_string("(\\d{1,2}):(\\d{2})").search(str(check.detail))
 			return ("%s h %s" % [heure.get_string(1), heure.get_string(2)]) if heure != null else "À vérifier"
@@ -184,65 +226,86 @@ func _issue(resultat: Dictionary) -> String:
 	var eux := int(score[1 - cote])
 	return "V" if nous > eux else "D" if nous < eux else "N"
 
-## Forme récente : pastilles V/N/D, derniers résultats cliquables, confrontations directes. Renvoie la hauteur.
-func _forme(section: Control, rectangle: Rect2) -> float:
+## Étape d'une rencontre listée (« J1 » ou le nom du tour).
+func _etape(resultat: Dictionary) -> String:
+	return "J" + G.n(int(resultat.get("round", 0)) + 1) if resultat.get("phase") == "league" else str(resultat.get("phase", ""))
+
+## Forme adverse : pastilles V/N/D (clic : leur fiche), leur dernier score, puis les confrontations directes.
+func _forme(section: Control, rectangle: Rect2) -> void:
 	var recent: Array = reports.get("recent", [])
-	var pas := C.reach(26.0)
-	var hauteur := 100.0 + 4.0 * pas + 44.0
-	var panneau := _panneau(section, Rect2(rectangle.position, Vector2(rectangle.size.x, hauteur)), "Forme récente", "PreparationRecent", "%d résultat%s observé%s" % [recent.size(), "s" if recent.size() > 1 else "", "s" if recent.size() > 1 else ""] if not recent.is_empty() else "")
+	var panneau := _carte(section, rectangle, "PreparationRecent")
+	var large := rectangle.size.x
 	var adversaire := _opponent()
 	var nom := G.club_name(adversaire)
-	Link.name_link(app, panneau, C.reach_rect(Rect2(20, 54, 250, 36)), "club", str(int(adversaire.get("id", -1))) if adversaire.get("id") != null else "", nom.to_upper(), 19, Charte.IVOIRE, "PreparationFormClub")
-	var issues: Array[String] = []
+	var ouvrable := adversaire.get("id") != null and Link.available(app, "club", str(int(adversaire.get("id"))))
+	var titre := Link.name_link(app, panneau, C.reach_rect(Rect2(18, 36, 100, 42)), "club", str(int(adversaire.get("id", -1))) if adversaire.get("id") != null else "", "FORME", 22, Charte.IVOIRE_2, "PreparationFormClub")
+	titre.tooltip_text = "Fiche de " + nom
+	var posees := 0
+	# Même sens que partout dans le jeu : le plus récent à droite (la liste commence par lui).
+	var jouees: int = recent.slice(0, 5).filter(func(r: Dictionary): return not _issue(r).is_empty()).size()
 	for i in mini(5, recent.size()):
 		var issue := _issue(recent[i])
 		if issue.is_empty(): continue
-		issues.append(issue)
-		var pastille := _pastille(panneau, Rect2(290 + (issues.size() - 1) * 48, 58, 40, 28), issue, "PreparationOpponentForm%d" % (issues.size() - 1))
-		if Link.available(app, "club", str(int(adversaire.get("id", -1)))):
-			var cible := _zone(panneau, C.reach_rect(Rect2(290 + (issues.size() - 1) * 48, 58, 40, 28)), _ouvrir_club.bind(adversaire), "PreparationOpponentFormZone%d" % (issues.size() - 1), "Résultats de %s : ouvrir sa fiche" % nom)
-			cible.move_to_front()
-			pastille.move_to_front()
-	if not issues.is_empty():
-		_texte(panneau, 880, 80, "%d V · %d N · %d D" % [issues.count("V"), issues.count("N"), issues.count("D")], 17, Charte.IVOIRE_2, 300, HORIZONTAL_ALIGNMENT_RIGHT)
-	if recent.is_empty():
-		_texte(panneau, 24, 130, "Résultats adverses non publiés dans ce dossier." if reports.is_empty() else "Aucun résultat adverse enregistré cette saison.", 19, Charte.IVOIRE_2, 850)
-	for i in mini(4, recent.size()):
-		var resultat: Dictionary = recent[i]
-		var score: Array = resultat.get("score", [])
-		var cote := int(resultat.get("side", 0))
-		var autre := _club(resultat.get("opponentId"))
-		var y := 100.0 + pas * i
-		var etape := "J" + G.n(int(resultat.get("round", 0)) + 1) if resultat.get("phase") == "league" else str(resultat.get("phase", ""))
-		_rayer(panneau, Rect2(0, y, 900, pas - 2), i)
+		var x := 124.0 + (jouees - 1 - posees) * 56.0
+		var teinte := ALERTE if issue == "D" else Charte.IVOIRE_2 if issue == "N" else PRET
+		var autre := _club(recent[i].get("opponentId"))
+		var score: Array = recent[i].get("score", [])
+		var cote := int(recent[i].get("side", 0))
+		var detail := "%s · %s · %s" % [_etape(recent[i]), G.club_name(autre), "%s-%s" % [G.n(score[cote]), G.n(score[1 - cote])] if score.size() == 2 else ""]
+		if ouvrable:
+			var cible := _zone(panneau, C.reach_rect(Rect2(x - 3, 34, 52, 46)), _ouvrir_club.bind(adversaire), "PreparationOpponentFormZone%d" % posees, detail)
+			cible.add_theme_stylebox_override("hover", C.box(Color(Charte.IVOIRE, .14), Charte.IVOIRE, 999, 0))
+		var pastille := D.rect(panneau, Rect2(x, 34, 46, 46), Color(teinte, .18), 999)
+		pastille.name = "PreparationOpponentForm%d" % posees
+		D.text(pastille, 23, 31, issue, 22, teinte, 800, 46, HORIZONTAL_ALIGNMENT_CENTER)
+		posees += 1
+	var score_dernier: Array = recent[0].get("score", []) if not recent.is_empty() else []
+	if score_dernier.size() == 2:
+		var cote := int(recent[0].get("side", 0))
+		var autre := _club(recent[0].get("opponentId"))
 		if autre.get("id") != null and Link.available(app, "club", str(int(autre.get("id")))):
-			_survol_ligne(_zone(panneau, Rect2(0, y, 900, pas), _ouvrir_club.bind(autre), "PreparationFormRow%d" % i, "%s · %s : ouvrir la fiche de %s" % [etape, G.club_name(autre), G.club_name(autre)]))
-		_texte(panneau, 24, y + pas / 2.0 + 6, etape, 16, Charte.IVOIRE_2, 110)
-		Link.name_link(app, panneau, Rect2(130, y, 420, pas), "club", str(int(autre.get("id", -1))) if autre.get("id") != null else "", G.club_name(autre), 18, Charte.IVOIRE, "PreparationFormOpponent%d" % i)
-		_titre(panneau, 700, y + pas / 2.0 + 8, "%s–%s" % [G.n(score[cote]), G.n(score[1 - cote])] if score.size() == 2 else "—", 24, Charte.IVOIRE, 120, HORIZONTAL_ALIGNMENT_RIGHT)
-		_texte(panneau, 840, y + pas / 2.0 + 6, "dom." if cote == 0 else "ext.", 16, Charte.IVOIRE_2, 54, HORIZONTAL_ALIGNMENT_RIGHT)
-	_face_a_face(panneau, 100.0 + 4.0 * pas + 8.0)
-	return hauteur
+			_survol_ligne(_zone(panneau, Rect2(412, 14, large - 422, 52), _ouvrir_club.bind(autre), "PreparationFormRow0", "%s · ouvrir la fiche de %s" % [_etape(recent[0]), G.club_name(autre)]))
+		var chiffres := D.text(panneau, large - 24, 58, "%s – %s" % [G.n(score_dernier[cote]), G.n(score_dernier[1 - cote])], 46, Charte.IVOIRE, 800, 260, HORIZONTAL_ALIGNMENT_RIGHT)
+		chiffres.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		var libelle := "%s · %s" % [_etape(recent[0]), G.club_name(autre)]
+		var l := minf(290.0, R.largeur(libelle, 18) + 12.0)
+		var lien := Link.name_link(app, panneau, C.reach_rect(Rect2(large - 20 - l, 68, l, 32)), "club", str(int(autre.get("id", -1))) if autre.get("id") != null else "", libelle, 18, Charte.IVOIRE_2, "PreparationFormOpponent0")
+		if lien is Button: (lien as Button).alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		else: (lien as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	elif recent.is_empty(): _pill(panneau, 124, 57, "Aucun match joué", R.BLEU, "", "PreparationFormEmpty", 18)
+	D.line(panneau, Vector2(20, 114), Vector2(large - 20, 114), Color(Charte.FILET, .9))
+	_face_a_face(panneau, 154.0, large)
 
-## Confrontations directes (cinq dernières rencontres entre les deux clubs) : pastilles V/N/D et dernier score.
-func _face_a_face(panneau: Panel, y: float) -> void:
+## Confrontations directes (cinq dernières rencontres entre les deux clubs) : écussons, pastilles V/N/D, bilan.
+func _face_a_face(panneau: Panel, centre: float, large: float) -> void:
 	var lignes: Array = reports.get("headToHead", [])
 	var issues: Array[String] = []
 	for i in mini(5, lignes.size()):
 		var issue := _issue(lignes[i])
 		if not issue.is_empty(): issues.append(issue)
-	_etiquette(panneau, 24, y + 24, "Face à eux")
 	var adversaire := _opponent()
 	var ouvrable := adversaire.get("id") != null and Link.available(app, "club", str(int(adversaire.get("id"))))
+	D.text(panneau, 24, centre + 7, "FACE À EUX", 19, Charte.IVOIRE_2, 800, R.largeur("FACE À EUX", 19) + 6.0)
+	var x := 24.0 + R.largeur("FACE À EUX", 19) + 18.0
+	_crest(panneau, app.model.club, Rect2(x, centre - 20, 38, 40))
+	D.text(panneau, x + 58, centre + 7, "—", 20, Charte.IVOIRE_2, 600, 28, HORIZONTAL_ALIGNMENT_CENTER)
+	_crest(panneau, adversaire, Rect2(x + 78, centre - 20, 38, 40))
 	if issues.is_empty():
-		var aucune := R.tuile(panneau, C.reach_rect(Rect2(150, y - 2, 250, 36)), "0", "confrontation", Charte.IVOIRE, "PreparationHeadToHeadNone", 26)
-		if ouvrable: R.cliquable(aucune, _ouvrir_club.bind(adversaire), "PreparationHeadToHeadNoneOuvrir", "Fiche de " + G.club_name(adversaire))
+		var aucune := D.rect(panneau, Rect2(large - 80, centre - 24, 56, 48), Color.TRANSPARENT, 10)
+		aucune.name = "PreparationHeadToHeadNone"
+		aucune.tooltip_text = "0 confrontation"
+		var zero := D.text(aucune, 44, 36, "0", 36, Charte.IVOIRE, 800, 44, HORIZONTAL_ALIGNMENT_RIGHT)
+		zero.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		if ouvrable: _cliquable(aucune, _ouvrir_club.bind(adversaire), "PreparationHeadToHeadNoneOuvrir", "0 confrontation · fiche de " + G.club_name(adversaire))
 		return
-	if ouvrable:
-		_zone(panneau, C.reach_rect(Rect2(0, y - 4, 900, 40)), _ouvrir_club.bind(adversaire), "PreparationHeadToHeadRow", "Confrontations avec %s : ouvrir sa fiche" % G.club_name(adversaire))
-		_texte(panneau, 880, y + 26, "Plus", 17, Charte.IVOIRE, 60, HORIZONTAL_ALIGNMENT_RIGHT).add_theme_font_override("font", C.font(700))
 	var dernier: Array = lignes[0].get("score", [])
 	var cote := int(lignes[0].get("side", 0))
 	var lieu := "à domicile" if bool(lignes[0].get("home", cote == 0)) else "à l’extérieur"
-	for i in issues.size(): _pastille(panneau, Rect2(150 + i * 44, y + 4, 38, 28), issues[i], "PreparationHeadToHead%d" % i)
-	_texte(panneau, 150 + issues.size() * 44 + 12, y + 26, "%d V · %d N · %d D — dernier : %d-%d %s" % [issues.count("V"), issues.count("N"), issues.count("D"), int(dernier[cote]), int(dernier[1 - cote]), lieu], 17, Charte.IVOIRE_2, 560)
+	var bilan := "%d V · %d N · %d D — dernier : %d-%d %s" % [issues.count("V"), issues.count("N"), issues.count("D"), int(dernier[cote]), int(dernier[1 - cote]), lieu]
+	if ouvrable: _survol_ligne(_zone(panneau, C.reach_rect(Rect2(10, centre - 24, large - 20, 48)), _ouvrir_club.bind(adversaire), "PreparationHeadToHeadRow", "%s\nFiche de %s" % [bilan, G.club_name(adversaire)]))
+	x += 142.0
+	for i in issues.size(): _pastille(panneau, Rect2(x + i * 44, centre - 15, 38, 30), issues[i], "PreparationHeadToHead%d" % i)
+	if dernier.size() == 2:
+		var score := D.text(panneau, large - 24, centre + 11, "%d – %d" % [int(dernier[cote]), int(dernier[1 - cote])], 30, Charte.IVOIRE, 800, 140, HORIZONTAL_ALIGNMENT_RIGHT)
+		score.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		score.tooltip_text = bilan
