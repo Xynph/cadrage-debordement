@@ -12,6 +12,7 @@ const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const EnPlace = preload("res://ui/confirmation_en_place.gd")
 const PHOTO := "chargement-08"
+const MARQUE = preload("res://branding/rugby-legacy-27-logo.png")
 const LIGNES_MAX := 4
 const COLONNE := 820.0
 const HAUTEUR_LIGNE := 150.0
@@ -101,8 +102,9 @@ static func dernier_score(model: Dictionary) -> Variant:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	# Sous le voile d'attente du moteur (z 100), au-dessus de la coque.
-	z_index = 60
+	# Même plan que les scènes immersives et le voile d'attente du moteur (z 100) : ajouté après une scène ouverte, l'écran
+	# la couvre ; le voile d'attente, replacé en dernier à chaque commande, reste au-dessus de lui.
+	z_index = 100
 	_app.bridge.career_slots_changed.connect(_on_slots)
 	_app.bridge.command_failed.connect(_on_failure)
 	get_viewport().size_changed.connect(_rendre_plus_tard)
@@ -301,6 +303,9 @@ func _render() -> void:
 	photo.name = "CareerSlotsPhoto"
 	add_child(photo)
 	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Photo plus large que l'écran à gauche : le manager qui marche vers les poteaux (aux 4/5 de l'image) tombe au
+	# milieu de la colonne de gauche, comme sur la maquette.
+	photo.anchor_left = -.6
 	photo.anchor_right = .68
 	_voile(Vector2.RIGHT, Vector2(.38, 0), Color(Charte.PANNEAU, 0.0), Charte.PANNEAU, .68)
 	_voile(Vector2.DOWN, Vector2(0, .45), Color(Charte.PANNEAU, 0.0), Color(Charte.PANNEAU, .82), .68)
@@ -351,8 +356,15 @@ func _voile(sens: Vector2, depart: Vector2, de: Color, vers: Color, droite: floa
 
 ## Colonne de gauche : logo, puis la carrière en cours en grand, ses quatre repères et Reprendre.
 func _gauche(colonne: VBoxContainer, largeur: float) -> void:
-	var logo := C.photo("brand", Vector2(270, 92), false)
+	# Logo officiel transparent (même fichier que l'Accueil), au ratio de la texture.
+	var logo := TextureRect.new()
 	logo.name = "CareerSlotsLogo"
+	logo.texture = MARQUE
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var largeur_logo := C.px(330)
+	logo.custom_minimum_size = Vector2(largeur_logo, roundf(largeur_logo * MARQUE.get_height() / maxf(1.0, MARQUE.get_width())))
 	logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	colonne.add_child(logo)
 	var vide := Control.new()
