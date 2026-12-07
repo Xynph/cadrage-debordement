@@ -33,6 +33,16 @@ function factory(){
   prem:Object.freeze({kind:'eqp',label:'EQP',target:15,fineMaxGbp:250000,fineFullGap:3,eurPerGbp:1.15})
  });
  const ruleOf=league=>RULES[league]||RULES.elite;
+ // Règlement officiel 2026-27 (livre 4, art. 4018), carrières qui portent S.reglesOfficielles : moyenne de 13 la saison de la
+ // montée (Top 14 ou Pro D2), 14,5 la suivante en cas de maintien, 16 sinon ; retrait de 6, 8, 10 ou 12 points.
+ // s.jiff.promus : {clubId:[saison, championnat]} des montées vécues dans la carrière.
+ const PROMOTED=13,PROMOTED_KEPT=14.5;
+ const lnr=s=>s?.reglesOfficielles?.version===1;
+ function targetOf(s,clubId,league){
+  const r=ruleOf(league);if(r.kind!=='jiff'||!lnr(s))return r.target;
+  const up=s.jiff?.promus?.[clubId];if(!up||up[1]!==league)return r.target;
+  return up[0]===s.season?PROMOTED:up[0]===s.season-1?PROMOTED_KEPT:r.target;
+ }
  const copy=x=>JSON.parse(JSON.stringify(x)),object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const shape=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&Object.keys(x).every(k=>keys.includes(k));
  const int=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b,num=(n,a,b)=>typeof n==='number'&&Number.isFinite(n)&&n>=a&&n<=b;
@@ -64,7 +74,7 @@ function factory(){
  function quota(s,clubId){
   if(!s||!active(s))return null;
   const league=leagueOf(s,clubId);if(league===null)return null;
-  const r=ruleOf(league);return {league,kind:r.kind,label:r.label,target:r.target,size:SHEET};
+  const r=ruleOf(league);return {league,kind:r.kind,label:r.label,target:targetOf(s,clubId,league),size:SHEET};
  }
  // EQP : sélectionnable pour l'Angleterre. Éligibilité documentée (sélections, nations d'éligibilité, jeunes
  // formés au club) ; à défaut, nation sportive du joueur. Statique par joueur : mémorisé.
@@ -179,8 +189,13 @@ function factory(){
   }
   s.jiff.lastCount=key;return true;
  }
- // Barème inventé (le réel est progressif mais non publié) : 1 point par demi-JIFF manquant.
+ // Carrières sans S.reglesOfficielles : barème inventé d’alors, 1 point par demi-JIFF manquant.
  const deductionFor=average=>average>=TARGET?0:Math.min(10,Math.ceil((TARGET-average)*2));
+ // Règlement officiel : manque jusqu'à 1 JIFF, 6 points ; jusqu'à 2, 8 ; jusqu'à 3, 10 ; au-delà, 12.
+ function officialDeduction(average,target){
+  if(average>=target)return 0;
+  const gap=Math.round((target-average)*100)/100;return gap<=1?6:gap<=2?8:gap<=3?10:12;
+ }
  // Amende EQP en livres, proportionnelle à l'écart à l'objectif (barème réel non public) : le plafond de
  // 250 000 £ est atteint à 3 EQP de moins que les 15 exigés en moyenne ; arrondie au millier de livres supérieur.
  function fineFor(average){
@@ -219,12 +234,12 @@ function factory(){
     if(ci===s.club&&typeof news==='function')news(eur?`EQP : moyenne de ${average.toLocaleString('fr-FR')} par feuille, sous les ${rule.target} exigés. La ligue inflige une amende de ${eur.toLocaleString('fr-FR')} €.`:`EQP : moyenne de ${average.toLocaleString('fr-FR')} par feuille, quota respecté.`);
     continue;
    }
-   const deduction=deductionFor(average);
+   const target=targetOf(s,ci,league),deduction=lnr(s)?officialDeduction(average,target):deductionFor(average);
    if(deduction)deductions[ci]=deduction;
    // Prime au club ; pour le club du manager, elle passe par la comptabilité.
    if(bonus&&c&&Number.isFinite(c.cash)){if(ci===s.club&&typeof ledgerEntry==='function'&&typeof club==='function'&&club()===c)ledgerEntry('Fonds JIFF',bonus);else c.cash+=bonus;}
-   results.push({season:completed,clubId:ci,league,sheets:row[0],average,deduction,bonus});
-   if(ci===s.club&&typeof news==='function')news(deduction?`JIFF : moyenne de ${average.toLocaleString('fr-FR')} par feuille, sous les ${TARGET} exigés. Retrait de ${deduction} point${deduction>1?'s':''} la saison prochaine.`:bonus?`JIFF : moyenne de ${average.toLocaleString('fr-FR')} par feuille. Le fonds JIFF verse ${bonus.toLocaleString('fr-FR')} € au club.`:`JIFF : moyenne de ${average.toLocaleString('fr-FR')} par feuille, quota respecté.`);
+   results.push({season:completed,clubId:ci,league,sheets:row[0],average,deduction,bonus,...(target!==TARGET?{target}:{})});
+   if(ci===s.club&&typeof news==='function')news(deduction?`JIFF : moyenne de ${average.toLocaleString('fr-FR')} par feuille, sous les ${target.toLocaleString('fr-FR')} exigés. Retrait de ${deduction} point${deduction>1?'s':''} la saison prochaine.`:bonus?`JIFF : moyenne de ${average.toLocaleString('fr-FR')} par feuille. Le fonds JIFF verse ${bonus.toLocaleString('fr-FR')} € au club.`:`JIFF : moyenne de ${average.toLocaleString('fr-FR')} par feuille, quota respecté.`);
   }
   const french=new Set(frenchClubs(s));
   for(const c of s.clubs){
@@ -254,8 +269,17 @@ function factory(){
   s.jiff.results=s.jiff.results.concat(results).slice(-HISTORY);
   return deductions;
  }
- function openSeason(s,deductions){
+ // before : membres des championnats de la saison close ; un club arrivé d'en dessous est un promu.
+ function recordPromotions(s,before){
+  const now=subjectLeagues(s),up={};
+  for(const [pid,e]of Object.entries(s.jiff.promus||{}))if(e[0]>=s.season-1)up[pid]=e;
+  for(const [league,ids]of Object.entries(now))for(const ci of ids)
+   if(!before[league]?.includes(ci)&&!(league==='accession'&&before.elite?.includes(ci)))up[ci]=[s.season,league];
+  if(Object.keys(up).length)s.jiff.promus=up;else delete s.jiff.promus;
+ }
+ function openSeason(s,deductions,before=null){
   if(!active(s))return false;s.jiff.deductions=copy(deductions||{});s.jiff.deductionSeason=s.season;
+  if(before&&lnr(s))recordPromotions(s,before);
   // Carrière Monde : le classement recopié dans les clubs intègre aussitôt le retrait.
   if(worldActive(s)&&!franceActive(s)&&typeof CDWorldCareer.rows==='function')for(const k of ['elite','accession'])if(s.worldMode?.leagues?.[k])for(const r of CDWorldCareer.rows(s,k))if(s.clubs[r.clubId])s.clubs[r.clubId].points=r.points;
   return true;
@@ -294,13 +318,15 @@ function factory(){
  function validate(s){
   if(!s||s.jiff===undefined)return true;
   const st=s.jiff;
-  check(shape(st,['version','policy','since','players','counts','lastCount','results','deductions','deductionSeason'])&&st.version===1&&st.policy===POLICY&&int(st.since,1,s.season)&&int(st.deductionSeason,1,s.season+1),'état invalide');
+  check(shape(st,['version','policy','since','players','counts','lastCount','results','deductions','deductionSeason',...(st?.promus!==undefined?['promus']:[])])&&st.version===1&&st.policy===POLICY&&int(st.since,1,s.season)&&int(st.deductionSeason,1,s.season+1),'état invalide');
   check(object(st.players)&&Object.keys(st.players).length<=BUCKETS&&Object.entries(st.players).every(([b,bucket])=>/^b\d{1,2}$/.test(b)&&object(bucket)&&Object.keys(bucket).length>0&&Object.keys(bucket).length<=2000&&Object.entries(bucket).every(([k,e])=>id(k)&&bucketOf(k)===b&&Array.isArray(e)&&e.length===3&&int(e[0],0,1)&&int(e[1],0,9)&&int(e[2],0,9))),'statuts invalides');
   check(object(st.counts)&&Object.entries(st.counts).every(([k,r])=>int(+k,0,s.clubs.length-1)&&Array.isArray(r)&&r.length===2&&int(r[0],0,200)&&int(r[1],0,23*r[0])),'feuilles comptées invalides');
   check(st.lastCount===null||typeof st.lastCount==='string'&&/^\d+:\d+$/.test(st.lastCount),'dernière feuille invalide');
-  const resultKeys=['season','clubId','league','sheets','average','deduction','bonus'];
-  check(Array.isArray(st.results)&&st.results.length<=HISTORY&&st.results.every(r=>object(r)&&(shape(r,resultKeys)&&r.league!=='prem'||shape(r,[...resultKeys,'fine'])&&r.league==='prem'&&int(r.fine,0,Math.round(RULES.prem.fineMaxGbp*RULES.prem.eurPerGbp)))&&int(r.season,1,s.season)&&int(r.clubId,0,s.clubs.length-1)&&['elite','accession','prem'].includes(r.league)&&int(r.sheets,1,200)&&num(r.average,0,23)&&int(r.deduction,0,10)&&int(r.bonus,0,320000)),'bilans invalides');
-  check(object(st.deductions)&&Object.entries(st.deductions).every(([k,v])=>int(+k,0,s.clubs.length-1)&&int(v,1,10)),'retraits de points invalides');
+  check(st.promus===undefined||lnr(s)&&object(st.promus)&&Object.entries(st.promus).every(([k,e])=>int(+k,0,s.clubs.length-1)&&Array.isArray(e)&&e.length===2&&int(e[0],1,s.season)&&['elite','accession'].includes(e[1])),'montées invalides');
+  const resultKeys=['season','clubId','league','sheets','average','deduction','bonus'],maxDeduction=lnr(s)?12:10;
+  const jiffKeys=r=>shape(r,resultKeys)||lnr(s)&&shape(r,[...resultKeys,'target'])&&[PROMOTED,PROMOTED_KEPT].includes(r.target);
+  check(Array.isArray(st.results)&&st.results.length<=HISTORY&&st.results.every(r=>object(r)&&(jiffKeys(r)&&r.league!=='prem'||shape(r,[...resultKeys,'fine'])&&r.league==='prem'&&int(r.fine,0,Math.round(RULES.prem.fineMaxGbp*RULES.prem.eurPerGbp)))&&int(r.season,1,s.season)&&int(r.clubId,0,s.clubs.length-1)&&['elite','accession','prem'].includes(r.league)&&int(r.sheets,1,200)&&num(r.average,0,23)&&int(r.deduction,0,maxDeduction)&&int(r.bonus,0,320000)),'bilans invalides');
+  check(object(st.deductions)&&Object.entries(st.deductions).every(([k,v])=>int(+k,0,s.clubs.length-1)&&int(v,1,lnr(s)?12:10)),'retraits de points invalides');
   return true;
  }
  function execute(){throw Error('JIFF : aucune commande.');}
@@ -342,7 +368,7 @@ function factory(){
   const academy=academyOf(s,s.club).map(p=>({id:p.id,jiff:isJiff(s,p),centreSeasons:entry(s,p)[1],seasonsToStatus:isJiff(s,p)?0:Math.max(0,3-entry(s,p)[1])}));
   const rule=league?ruleOf(league):RULES.elite,effective=current+twice;
   const alert=!!st&&st.nextIsLeague&&st.need!==null&&effective<st.need;
-  return {available:true,applies:league!==null,league,kind:rule.kind,label:rule.label,target:league?rule.target:TARGET,bonusFrom:rule.kind==='jiff'?BONUS_FROM:null,
+  return {available:true,applies:league!==null,league,kind:rule.kind,label:rule.label,target:league?targetOf(s,s.club,league):TARGET,bonusFrom:rule.kind==='jiff'?BONUS_FROM:null,
    currentSheet:current,doublon:twice,effective,sheets:row[0],average:row[0]?Math.round(row[1]/row[0]*100)/100:null,margin:st?.margin??0,remaining:st?.remaining??null,
    need:st?.need??null,outOfReach:st?.outOfReach??false,alert,deduction:deduction(s,s.club),squadJiff:squad.filter(p=>p.jiff).length,squadQualified:squad.filter(p=>p.qualified).length,
    squad,academy,lastResults:s.jiff.results.filter(r=>r.clubId===s.club).slice(-5)};
@@ -396,8 +422,8 @@ function factory(){
  // Pastille de recrutement du club du manager : {label, ok, useful, note} ou null si le club n'a pas de quota.
  function marketBadge(s,p){
   const q=quota(s,s.club);if(!q||!p)return null;
-  const ok=qualifier(s,q)(p),pr=ok?pressure(s,s.club):0;
-  return {label:q.label,ok,useful:ok&&pr>0,note:ok?(pr>0?`${q.label} : compte pour tes ${q.target} par feuille, il t'en manque`:`${q.label} : compte pour tes ${q.target} par feuille`):`Hors ${q.label}`};
+  const ok=qualifier(s,q)(p),pr=ok?pressure(s,s.club):0,cible=String(q.target).replace('.',',');
+  return {label:q.label,ok,useful:ok&&pr>0,note:ok?(pr>0?`${q.label} : compte pour tes ${cible} par feuille, il t'en manque`:`${q.label} : compte pour tes ${cible} par feuille`):`Hors ${q.label}`};
  }
  // La feuille de la journée est comptée avant que la journée ne se termine.
  function beforeWeek(s){if(!s)return;if(!active(s)&&frenchClubs(s).length)initialize(s);
@@ -412,10 +438,10 @@ function factory(){
   }
   if(typeof advanceSeason==='function'&&!advanceSeason.__jiff){
    // Bilan avant le passage de saison : les feuilles et les centres sont ceux de la saison finie.
-   const original=advanceSeason,wrapped=function(){const s=state(),completed=s?.season,snapshot=s&&active(s)?copy(s.jiff):null,cash=s?s.clubs.map(c=>c.cash):null;
+   const original=advanceSeason,wrapped=function(){const s=state(),completed=s?.season,before=s&&active(s)?subjectLeagues(s):null,snapshot=s&&active(s)?copy(s.jiff):null,cash=s?s.clubs.map(c=>c.cash):null;
     const pending=snapshot?closeSeason(s,completed):null;
     try{const result=original.apply(this,arguments);
-     if(snapshot&&S===s&&s.season===completed+1)openSeason(s,pending);
+     if(snapshot&&S===s&&s.season===completed+1)openSeason(s,pending,before);
      // Si la saison n'a pas changé (passage refusé), on restaure l'état JIFF et les trésoreries.
      if(snapshot&&S===s&&s.season!==completed+1){s.jiff=snapshot;s.clubs.forEach((c,i)=>{c.cash=cash[i];});}
      return result;
@@ -430,6 +456,6 @@ function factory(){
   }
   return true;
  }
- return {target:TARGET,beforeWeek,project,validate,execute,installHooks,initialize,openSeason,getStatus,setStatus,recordWeek,closeSeason,closingClub,comply,isJiff,isEqp,qualifierFor,deduction,deductionsFor,deductionFor,bonusFor,fineFor,fineEuros,subjectLeagues,quotaLeagues,quota,qualifies,standing,doublon,advise,pressure,recruitBonus,marketBadge,frenchClubs};
+ return {target:TARGET,beforeWeek,project,validate,execute,installHooks,initialize,openSeason,getStatus,setStatus,recordWeek,closeSeason,closingClub,comply,isJiff,isEqp,qualifierFor,deduction,deductionsFor,deductionFor,officialDeduction,bonusFor,fineFor,fineEuros,subjectLeagues,quotaLeagues,quota,qualifies,standing,doublon,advise,pressure,recruitBonus,marketBadge,frenchClubs};
 }
 module.exports={files,commands,factory};

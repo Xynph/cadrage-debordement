@@ -1782,6 +1782,10 @@ function createBridge(options={}){
       // pour les carrières créées (décision de Léo du 13 novembre). CD_SALAIRES_PAR_NIVEAU=0 le coupe (tests,
       // comparaisons). Les carrières déjà commencées gardent leur économie : la marque S.startingSalaries ne se
       // pose qu'ici, à la création (voir docs/salaires-par-niveau-20261111.md, « Activation par défaut »).
+      // Règlement officiel 2026-27 (plafond salarial par saison, JIFF des promus et barème des retraits) : carrières créées
+      // depuis le 07/12/2026 dans la partie du joueur (comme la feuille). Posée avant les salaires de départ, qui lisent le
+      // plafond. Carrières de test (createBridge sans partieJoueur) : anciennes règles, sauf `reglesOfficielles: true`.
+      if(options.reglesOfficielles??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.reglesOfficielles={version:1};');
       if(process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run("if(budgetFrance()||budgetMonde()){nativeStartingSalaries.apply(S,budgetForces(),nativeLeagueEconomy,budgetLimites(true));[...S.economy.freeAgents,...S.market].forEach(budgetValeur);budgetOuvrir(true);}");
       run('if(nativePayload.feuille!==undefined)reglerFeuille(nativePayload.feuille);feuilleDepart();');
       // Directions des clubs gérés : carrières mondiales nouvelles seulement ; CD_DIRECTIONS_CLUBS=0 les coupe.

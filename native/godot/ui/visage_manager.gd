@@ -2,9 +2,11 @@ extends RefCounted
 ## Visage du manager (identité choisie à la création, `model.meta.identiteManager`, moteur identite-manager.cjs) :
 ## seul composant qui le résout et l'affiche (création, organigramme, et tous les écrans à venir).
 ##   visage = {type:"banque", id:"manager-f07"} : banque `art/managers/manager-<f|h><01..32>.webp` (catalogue.json) ;
+##     avec `reglages` (atelier du visage) : portrait composé par `ui/visage_atelier.gd` ;
 ##   visage = {type:"photo", id, fichier:"<sha256>.webp"} : photo importée, copie locale 512×512 dans
 ##   `user://visages-manager/` ; fichier absent (sauvegarde copiée ailleurs) : repli sur le visage `id` de la banque.
-## Un futur atelier de visage ajoutera un `type` (et ses réglages) : il se résout ici, nulle part ailleurs.
+## Un visage se résout ici, nulle part ailleurs.
+const Atelier = preload("res://ui/visage_atelier.gd")
 const DOSSIER_BANQUE := "res://art/managers/"
 const DOSSIER_PHOTOS := "user://visages-manager/"
 ## Tranches d'âge couvertes : 8 visages par genre et par tranche, numérotés dans l'ordre des tranches
@@ -61,12 +63,16 @@ static func _fichier_valide(fichier: String) -> bool:
 	var re := RegEx.create_from_string("^[0-9a-f]{64}\\.webp$")
 	return re.search(fichier) != null
 
-## Texture du visage d'un `visage` ({type, id, fichier?}) : photo si présente, sinon visage de la banque.
+## Texture du visage d'un `visage` ({type, id, fichier?, reglages?}) : photo si présente, sinon visage de la banque,
+## avec ses réglages.
 static func texture_visage(visage: Dictionary) -> Texture2D:
 	if str(visage.get("type", "")) == "photo":
 		var tex := photo(str(visage.get("fichier", "")))
 		if tex != null: return tex
-	return banque(str(visage.get("id", "")))
+	var id := str(visage.get("id", ""))
+	var reglages: Variant = visage.get("reglages")
+	if str(visage.get("type", "")) == "banque" and reglages is Dictionary: return Atelier.texture(id, banque(id), reglages)
+	return banque(id)
 
 ## Texture du visage du manager d'une carrière (modèle du moteur) ; null sans identité (carrières d'avant).
 static func texture(model: Dictionary) -> Texture2D:

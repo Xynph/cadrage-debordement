@@ -3,11 +3,13 @@
 // new_career, écrit tel quel (normalisé) dans S.identiteManager. Aucun tirage du hasard, aucun effet de jeu dans ce lot :
 // une carrière sans la clé (toutes celles d'avant) se joue au bit près comme avant.
 //
-// S.identiteManager = {version:1, genre:'f'|'h', prenom, nom, naissance:'AAAA-MM-JJ', nation, visage, passe, poste,
+// S.identiteManager = {version:1 (2 avec des réglages de visage), genre:'f'|'h', prenom, nom, naissance:'AAAA-MM-JJ', nation, visage, passe, poste,
 //   diplome, rugby, caractere, clubCoeur}
 //   visage = {type:'banque', id:'manager-f07'} ou {type:'photo', id:'manager-f07', fichier:'<sha256>.webp'}
 //     (photo importée, copie locale dans le dossier des données du jeu ; `id` = visage de la banque de repli quand le
-//     fichier manque). Place gardée pour un futur atelier de visage : nouveau `type` ou champ `reglages` en version 2.
+//     fichier manque).
+//   Atelier du visage (07/12/2026) : un visage de la banque peut porter `reglages` (REGLAGES ci-dessous), dessinés par
+//   l'écran seul (ui/visage_atelier.gd) : aucun effet de jeu, et sans la clé la carrière s'écrit comme avant.
 //   poste : 1 à 9 (pilier … arrière) pour un passé de joueur, null sinon ; clubCoeur : id d'un club ou null.
 const GENRES = Object.freeze(['f', 'h']);
 const NATIONS = Object.freeze(['FRA', 'ENG', 'IRL', 'RSA', 'NZL', 'SCO', 'WAL', 'ITA', 'AUS', 'ARG', 'FIJ', 'SAM', 'TGA', 'JPN', 'GEO', 'ESP', 'POR', 'ROU', 'USA', 'CAN']);
@@ -20,6 +22,11 @@ const CARACTERES = Object.freeze(['calme', 'passionne', 'methodique', 'franc']);
 // carrière Monde (lundi 13 juillet 2026, worker.cjs ; l'écran calcule l'âge à la même date).
 const AGE_MIN = 30, AGE_MAX = 69, DEBUT_CARRIERE = '2026-07-13';
 const CLES = Object.freeze(['genre', 'prenom', 'nom', 'naissance', 'nation', 'visage', 'passe', 'poste', 'diplome', 'rugby', 'caractere', 'clubCoeur']);
+// Réglages du visage : clé absente = comme sur la photo. L'ordre est celui de l'écriture dans la carrière.
+const REGLAGES = Object.freeze({
+  cheveux: ['courte', 'carre', 'tondu'], teinte: ['blonds', 'gris'], barbe: ['rase', 'moustache', 'bouc'], barbeGrise: [true],
+  yeux: ['bleus', 'verts'], lunettes: [true], tenue: ['rouge', 'bordeaux', 'vert', 'noir'], casquette: [true], micro: [true],
+});
 const objet = v => !!v && typeof v === 'object' && !Array.isArray(v);
 // Lettres (accents compris), espace, apostrophe et trait d'union ; 1 à 24 caractères, sans espace au bord.
 const NOM = /^[\p{L}](?:[\p{L}' ’-]{0,22}[\p{L}])?$/u;
@@ -38,10 +45,24 @@ function dateValide(texte) {
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === texte;
 }
 
+// Coupe courte et barbe : hommes ; carré : femmes. Jamais une autre couleur de cheveux sous la casquette ou sur un crâne
+// tondu, ni une barbe grise rasée.
+function reglages(r, genre) {
+  if (!objet(r) || !Object.keys(r).length) throw invalide('réglages du visage');
+  for (const k of Object.keys(r)) if (!Object.hasOwn(REGLAGES, k) || !REGLAGES[k].includes(r[k])) throw invalide('réglage ' + k);
+  if ((r.cheveux === 'courte' && genre !== 'h') || (r.cheveux === 'carre' && genre !== 'f')) throw invalide('réglage cheveux');
+  if (genre !== 'h' && (r.barbe !== undefined || r.barbeGrise !== undefined)) throw invalide('réglage barbe');
+  if (r.teinte !== undefined && (r.casquette || r.cheveux === 'tondu')) throw invalide('réglage teinte');
+  if (r.barbeGrise && r.barbe === 'rase') throw invalide('réglage barbeGrise');
+  return Object.fromEntries(Object.keys(REGLAGES).filter(k => Object.hasOwn(r, k)).map(k => [k, r[k]]));
+}
+
 function visage(v, genre) {
   if (!objet(v)) throw invalide('visage');
   const banque = typeof v.id === 'string' && new RegExp('^manager-' + genre + '(0[1-9]|[12][0-9]|3[0-2])$').test(v.id);
   if (v.type === 'banque' && Object.keys(v).length === 2 && banque) return { type: 'banque', id: v.id };
+  if (v.type === 'banque' && Object.keys(v).length === 3 && banque && Object.hasOwn(v, 'reglages'))
+    return { type: 'banque', id: v.id, reglages: reglages(v.reglages, genre) };
   if (v.type === 'photo' && Object.keys(v).length === 3 && banque && typeof v.fichier === 'string' && /^[0-9a-f]{64}\.webp$/.test(v.fichier))
     return { type: 'photo', id: v.id, fichier: v.fichier };
   throw invalide('visage');
@@ -64,11 +85,12 @@ function valider(m, debut, clubValide = () => false) {
   if (!RUGBY.includes(m.rugby)) throw invalide('ton rugby');
   if (!CARACTERES.includes(m.caractere)) throw invalide('caractère');
   if (m.clubCoeur !== null && !(Number.isInteger(m.clubCoeur) && clubValide(m.clubCoeur))) throw invalide('club de cœur');
+  const choisi = visage(m.visage, m.genre);
   return {
-    version: 1, genre: m.genre, prenom: m.prenom, nom: m.nom, naissance: m.naissance, nation: m.nation,
-    visage: visage(m.visage, m.genre), passe: m.passe, poste: m.poste, diplome: m.diplome, rugby: m.rugby,
+    version: choisi.reglages ? 2 : 1, genre: m.genre, prenom: m.prenom, nom: m.nom, naissance: m.naissance, nation: m.nation,
+    visage: choisi, passe: m.passe, poste: m.poste, diplome: m.diplome, rugby: m.rugby,
     caractere: m.caractere, clubCoeur: m.clubCoeur,
   };
 }
 
-module.exports = { valider, age, DEBUT_CARRIERE, GENRES, NATIONS, PASSES, PASSES_JOUEUR, DIPLOMES, RUGBY, CARACTERES, AGE_MIN, AGE_MAX };
+module.exports = { valider, age, REGLAGES, DEBUT_CARRIERE, GENRES, NATIONS, PASSES, PASSES_JOUEUR, DIPLOMES, RUGBY, CARACTERES, AGE_MIN, AGE_MAX };
