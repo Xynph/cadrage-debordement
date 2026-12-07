@@ -1251,7 +1251,7 @@
   "mec.exigence_rigueur": {"texte":"Garde ta routine : sommeil, soins, entraînement. Le reste suivra.","nature":"exigence","suite":{"bien":"mec.demande","neutre":"mec.vague","mal":"mec.reproche"}},
   "mec.collectif_vestiaire": {"texte":"Le vestiaire, c’est toi aussi. On va te remettre au centre.","nature":"collectif","suite":{"bien":"mec.apaise","neutre":"mec.vague","mal":"mec.ferme"}},
   "mec.collectif_diner": {"texte":"On se retrouve tous vendredi soir. Viens, ça te fera du bien.","nature":"collectif","suite":{"bien":"mec.apaise","neutre":"mec.vague","mal":"mec.ferme"}},
-  "mec.collectif_binome": {"texte":"Je te mets avec un joueur d’expérience cette semaine. Il t’aidera.","nature":"collectif","suite":{"bien":"mec.apaise","neutre":"mec.vague","mal":"mec.ferme"}},
+  "mec.collectif_binome": {"texte":"Appuie-toi sur les anciens du groupe. Tu n’es pas seul.","nature":"collectif","suite":{"bien":"mec.apaise","neutre":"mec.vague","mal":"mec.ferme"}},
   "mec.promesse_regulier": {"texte":"Tu auras du temps de jeu à chaque match sur les trois prochains.","nature":"promesse","promesse":"regulier","suite":{"bien":"mec.merci","neutre":"mec.apaise","mal":"mec.ferme"}},
   "mec.conclure_porte": {"texte":"Ma porte reste ouverte.","nature":"conclure","fin":true},
   "mec.conclure_semaine": {"texte":"Ça reste entre nous. Je suis de ton côté.","nature":"conclure","fin":true},
