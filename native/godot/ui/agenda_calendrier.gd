@@ -15,6 +15,7 @@ const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const ClubViews = preload("res://ui/club_views.gd")
 const CompetitionTag = preload("res://ui/competition_tag.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const MOIS_LONGS := ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
@@ -198,6 +199,7 @@ static func _code_club(f: Dictionary, own: Variant) -> String:
 static func _phase_club(f: Dictionary) -> String:
 	var phase := str(f.get("phase", ""))
 	var cid := str(f.get("competitionId", ""))
+	if cid == "amical": return "%d/%d" % [int(f.get("numero", 1)), int(f.get("total", 1))]
 	if phase in ["league", "pool", ""]:
 		var etiquette := str(f.get("label", ""))
 		var n := ""
@@ -230,7 +232,7 @@ static func lignes_club(app: Control) -> Array:
 	var modele: Dictionary = app.model
 	var own: Variant = modele.get("club", {}).get("id")
 	var meta: Dictionary = modele.get("meta", {})
-	var fixtures: Array = modele.get("calendar", [])
+	var fixtures: Array = Amicaux.avec(modele, modele.get("calendar", []))
 	var prochaine := ""
 	for f: Dictionary in fixtures:
 		var d := str(f.get("date", ""))
@@ -248,7 +250,7 @@ static func lignes_club(app: Control) -> Array:
 		var a: Dictionary = {"id": str(away.get("id", "")), "nom": GameSkin.club_name(away), "brut": away}
 		sortie.append({
 			"genre": "club", "id": str(f.get("id", "")), "iso": d, "heure": str(f.get("kickoffLocal", "")) if f.get("kickoffLocal") is String else "",
-			"phase": _phase_club(f), "comp_cle": cid, "comp_nom": ClubViews.competition_name(cid, modele), "couleur": _couleur_comp(cid, modele),
+			"phase": _phase_club(f), "comp_cle": cid, "comp_nom": CompetitionTag.texte(cid, modele) if cid == "amical" else ClubViews.competition_name(cid, modele), "couleur": _couleur_comp(cid, modele),
 			"joue": bool(f.get("played", false)), "code": _code_club(f, own), "score": _score_club(f, own),
 			"prochain": not bool(f.get("played", false)) and not d.is_empty() and d == prochaine and not sortie.any(func(x: Dictionary): return bool(x.prochain)),
 			"lieu_genre": genre, "lieu": _lieu_club(f), "dom": h, "ext": a, "adv": a if domicile else h, "brut": f, "nous": own,

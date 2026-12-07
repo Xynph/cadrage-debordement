@@ -198,6 +198,9 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   }
   const venue=f=>fixtureVenue(f,S.season,S.clubs);
   m.calendar=S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>{const r=confirmedResult?.worldContext.id===f.id?confirmedResult:S.history.find(r=>r.fixtureId===f.id);return{id:f.id,label:(R.leagues.find(l=>l.id===f.competitionId)?.name||names[f.competitionId]||f.competitionId)+' · '+(f.phase==='league'||f.phase==='pool'?'J'+(f.round+1):f.phase==='promotion'?'Manche '+f.leg:phaseLabels[f.phase]||(f.competitionId==='champ'?champPhases[f.phase]:null)||f.phase),week:f.week,date:f.date,home:clubSummary(f.homeId),away:clubSummary(f.awayId),score:r?.score||null,played:!!r,phase:f.phase,leagueId:f.competitionId,competitionId:f.competitionId,neutral:f.neutral,competitionRound:f.round,venue:venue(f),winner:r?.winner??null,...dateProof(f)};}).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+  // Amicaux du club (reprise.cjs) : section à part, absente tant qu'aucun n'est figé.
+  const amicaux=typeof CDReprise!=='undefined'?CDReprise.amicauxVus(S):[];
+  if(amicaux.length)m.amicaux=amicaux.map(a=>{const dom=a.dom?S.club:a.adv,ext=a.dom?a.adv:S.club;return {id:'amical:'+a.date,competitionId:'amical',phase:'amical',label:'Amical '+a.numero+'/'+a.total,numero:a.numero,total:a.total,date:a.date,kickoffLocal:'18:00',home:clubSummary(dom),away:clubSummary(ext),neutral:false,venue:S.clubs[dom]?.stadium??null,score:a.score?(a.dom?a.score:[a.score[1],a.score[0]]):null,played:!!a.score};});
   // Prochain match de chaque club des tableaux publiés (mini-carte club au survol d'un écusson) : la première rencontre non
   // jouée du calendrier mondial, toutes compétitions confondues ; {opponent, home, neutral, date, week} par id de club.
   {const joues=new Set(S.history.map(r=>r.fixtureId));if(confirmedResult?.worldContext)joues.add(confirmedResult.worldContext.id);
