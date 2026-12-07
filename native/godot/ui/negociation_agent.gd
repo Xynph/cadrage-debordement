@@ -98,18 +98,13 @@ static func _demande_role(ctx: Dictionary, role: String, repli: int = -1) -> int
 	if s < 0: s = repli
 	return maxi(s, plancher(ctx)) if s >= 0 else s
 
-## « Trop bas. » : l'agent refuserait ce salaire pour ce rôle et cette durée (prolongation) ; Signer ne l'envoie pas.
-static func trop_bas(d: Dictionary) -> bool:
-	return bool(d.prolongation) and bool(d.get("disponible", false)) and not bool(d.accord) and str(d.prime) == "ok" \
-		and str(d.salaire) != "ok" and not bool(d.get("duree_hors", false)) and not bool(d.signe) and not bool(d.retrait)
-
-## Signature impossible : rôle à promettre, prime de prolongation hors trésorerie (le moteur refuserait) ou salaire trop bas
-## (Signer ne grille jamais une proposition).
+## Signature impossible : rôle à promettre ou prime de prolongation hors trésorerie (le moteur refuserait). Un salaire sous la
+## demande reste envoyable : c'est ainsi qu'on obtient une contre-offre ou la rupture.
 static func signature_bloquee(ctx: Dictionary) -> bool:
 	if role_manquant(ctx): return true
 	if not bool(ctx.get("prolongation", false)): return false
 	var d := donnees(ctx)
-	return str(d.prime) != "ok" or trop_bas(d)
+	return str(d.prime) != "ok"
 
 ## Offre guidée au recrutement : prime en crans et clause libératoire négociables (devis `offre` du moteur).
 static func offre_guidee(ctx: Dictionary) -> bool:
@@ -334,7 +329,7 @@ static func _dessiner(toile: Control, dessin: Control, ctx: Dictionary) -> void:
 	_recap(toile, dessin, ctx, d, Rect2(w - RECAP, 0, RECAP, h), manque)
 	Offre._marquer(toile)
 	var maj: Variant = ctx.get("maj_signature")
-	if maj is Callable and (maj as Callable).is_valid(): (maj as Callable).call(manque or str(d.prime) != "ok" or trop_bas(d))
+	if maj is Callable and (maj as Callable).is_valid(): (maj as Callable).call(manque or str(d.prime) != "ok")
 
 ## Clic sur un rôle : promis tout de suite ; la proposition suit la demande du rôle si elle y était.
 static func choisir_role(ctx: Dictionary, role: String) -> void:

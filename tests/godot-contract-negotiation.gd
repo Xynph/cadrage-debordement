@@ -124,21 +124,11 @@ func low_offer(id: String, recruiting: bool) -> void:
 	var years := part(dialog,"OfferYears") as SpinBox
 	salary.value=1000
 	years.value=years.min_value
-	if recruiting:
-		await send(dialog)
-		await wait_response()
-		return
-	# Prolongation (correctif du 07/12/2026) : Signer ne grille jamais une proposition ; salaire trop bas = « Trop bas. » et
-	# Signer grisé. La proposition basse (rôle promis compris, conditions gardées par le moteur comme depuis l'écran) part par
-	# la commande publique, pour obtenir la vraie contre-offre puis le retrait.
-	await settle()
-	var envoi := {"playerId":id,"salary":Salary.input_weekly(salary),"years":int(years.value),"confirmed":true,"memoriser":true}
-	if not promis_prolong.is_empty(): envoi["role"] = promis_prolong
-	check(dialog.get_ok_button().disabled and "Trop bas." in fil_agent(dialog),"Trop bas : Signer grisé, rien n'est envoyé (%s)" % str(fil_agent(dialog)))
-	dialog.confirmed.emit();await settle()
-	check(not app.waiting,"Trop bas : Valider ne part pas")
-	dialog.canceled.emit();await settle()
-	await command("extend_contract",envoi)
+	if not recruiting:
+		await settle()
+		check(not dialog.get_ok_button().disabled and "Trop bas." in fil_agent(dialog),"Trop bas : l'offre basse reste envoyable (%s)" % str(fil_agent(dialog)))
+	await send(dialog)
+	await wait_response()
 ## Répliques de l'agent dans le fil de la prolongation.
 func fil_agent(dialog: ConfirmationDialog) -> Array:
 	var out := []
