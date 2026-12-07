@@ -79,11 +79,14 @@ static func affaire(app: Control, id: String) -> Dictionary:
 	var recue: Variant = app.model.get("meta", {}).get("affaire")
 	return recue if recue is Dictionary and str(recue.get("id", "")) == id else {}
 
-## Affaire encore ouverte (à traiter, en attente, réservée) d'un joueur, ou {}.
-static func affaire_du_joueur(app: Control, player_id: String) -> Dictionary:
+## Affaire ouverte du joueur ou, pour une approche, son accord signé en attente d'arrivée.
+static func affaire_du_joueur(app: Control, player_id: String, inclure_accord: bool = false) -> Dictionary:
+	var ouverte: Dictionary = {}
 	for a: Variant in affaires(app):
-		if a is Dictionary and str(a.get("playerId", "")) == player_id and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"]: return a
-	return {}
+		if not a is Dictionary or str(a.get("playerId", "")) != player_id: continue
+		if inclure_accord and bool(a.get("accordEnAttente", false)): return a
+		if ouverte.is_empty() and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"]: ouverte = a
+	return ouverte
 
 static func vente(a: Dictionary) -> bool:
 	return str(a.get("sens", "achat")) == "vente"
@@ -275,7 +278,7 @@ static func apres_reponse(app: Control, commande: String, ok: bool) -> void:
 	var perdue := recue is Dictionary and str((recue as Dictionary).get("statut", "")) == "perdu"
 	if commande == "affaire_abandonner" and not perdue:
 		app.management_ui.recrutement_page = {"kind": "affaires"}
-	elif commande in ["affaire_offre", "affaire_accepter_demande", "affaire_contrat", "affaire_signer", "affaire_surencherir", "affaire_abandonner"] and recue is Dictionary:
+	elif commande in ["affaire_devis", "affaire_offre", "affaire_accepter_demande", "affaire_contrat", "affaire_signer", "affaire_surencherir", "affaire_abandonner"] and recue is Dictionary:
 		var courant: Dictionary = (etat as Dictionary)
 		var suite := {"kind": page_de(recue), "id": str(recue.get("id", "")), "player_id": str(recue.get("playerId", "")), "seller_id": int(float(str(recue.get("clubId", -1))))}
 		if courant.has("retour_page"): suite["retour_page"] = courant.retour_page
@@ -315,7 +318,7 @@ static func candidat_interclub(app: Control, id: String) -> Dictionary:
 ## l'écran « Contrat avec l'agent » (affaire libre, créée à la première proposition). Une affaire ouverte reprend où elle en est.
 static func approcher(app: Control, id: String, retour: Dictionary = {}) -> void:
 	var candidat := candidat_interclub(app, id)
-	var ouverte := affaire_du_joueur(app, id)
+	var ouverte := affaire_du_joueur(app, id, true)
 	if not ouverte.is_empty(): ouvrir_affaire(app, ouverte, retour)
 	elif candidat.is_empty():
 		var args := {"player_id": id, "libre": true}
