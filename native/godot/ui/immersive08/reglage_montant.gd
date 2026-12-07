@@ -1,0 +1,128 @@
+extends RefCounted
+## Réglage d'un montant « comme FM » (salaire, prime, clause ; demande de Léo du 07/12/2026) : − / + autour du montant
+## (maintien : de plus en plus vite), clic sur le montant = saisie exacte (Entrée valide, bornée et ramenée au pas ; Échap
+## ou clic ailleurs annule sans quitter l'écran ; saisie qui n'est pas un nombre : reste ouverte, contour rouge).
+## Réutilisable : la valeur vit dans etat[cle] ; relâcher ou valider redessine la page (app._render) ; bornes {min, max, pas}
+## du moteur ; zero = 0 permis sous le minimum (« Sans »). Nœuds : id, id+"_montant", id+"_moins"/"_plus" (Button),
+## id+"_valeur" (Button de saisie), id+"_saisie" (LineEdit ouvert).
+const C = preload("res://ui/immersive08/components.gd")
+const D = preload("res://ui/immersive08/primitives.gd")
+const Charte = preload("res://ui/charte.gd")
+const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
+const T = preload("res://ui/immersive08/transfert_kit.gd")
+
+## Couleurs par défaut (fond sombre « Ton offre ») ; palette : remplacements.
+const DEFAUT := {"fond": Color("0b1517"), "trait": Color(0.949, 0.925, 0.863, 0.12), "survol": Color(0.949, 0.925, 0.863, 0.06),
+	"texte": Color("f2ecdc"), "texte_2": Color("abb7b1"), "ferme": Color("ef5a50")}
+
+## Pas suivant d'un réglage : ±pas × multiplicateur, borné ; `zero` : 0 permis sous le minimum (« Sans »).
+static func pas_suivant(v: int, sens: int, bornes: Dictionary, zero: bool, mult: int = 1) -> int:
+	var mn := int(bornes.min)
+	var mx := int(bornes.max)
+	if zero and v <= 0: return mn if sens > 0 else 0
+	if zero and sens < 0 and v <= mn: return 0
+	return clampi(v + sens * int(bornes.pas) * maxi(1, mult), mn, mx)
+
+## Montant saisi : chiffres seuls (espaces et « € » ignorés), borné et ramené au pas de saisie depuis le minimum ; -1 si
+## la saisie n'est pas un nombre. `zero` : 0 = « Sans ».
+static func lire_saisie(texte: String, bornes: Dictionary, pas_saisie: int, zero: bool) -> int:
+	var t := texte.strip_edges().replace(" ", "").replace(" ", "").replace(" ", "").replace("€", "").replace(".", "")
+	if zero and t.to_lower() == "sans": return 0
+	if t.is_empty() or not t.is_valid_int(): return -1
+	var v := int(t)
+	if zero and v <= 0: return 0
+	if v < 0: return -1
+	var mn := int(bornes.min)
+	var mx := int(bornes.max)
+	v = clampi(v, mn, mx)
+	if pas_saisie > 1: v = clampi(mn + roundi(float(v - mn) / float(pas_saisie)) * pas_saisie, mn, mx)
+	return v
+
+## Réglage d'un montant (salaire, prime, clause) : − / + (maintien : de plus en plus vite), clic sur le montant = saisie.
+## La valeur vit dans `etat[cle]` ; relâcher ou valider redessine la page (le devis du moteur suit).
+static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: Dictionary, cle: String, bornes: Dictionary, couleur: Color, formater: Callable, zero: bool, pas_saisie: int, palette: Dictionary = {}) -> Panel:
+	var P := DEFAUT.merged(palette, true)
+	var fond := D.rect(parent, zone, Color.TRANSPARENT, Charte.RAYON_CARTE, P.trait)
+	fond.name = id
+	fond.set_meta("valeur", int(etat[cle]))
+	fond.set_meta("bornes", bornes)
+	var b := 64.0
+	var valeur_l := T.chiffre(fond, zone.size.x / 2.0, zone.size.y / 2.0 + 13, str(formater.call(int(etat[cle]))), couleur, 34, zone.size.x - 2.0 * b - 12.0, HORIZONTAL_ALIGNMENT_CENTER)
+	valeur_l.name = id + "_montant"
+	var appliquer := func(v: int) -> void:
+		etat[cle] = v
+		if is_instance_valid(valeur_l): valeur_l.text = str(formater.call(v))
+	var redessiner := func() -> void:
+		if is_instance_valid(app): app._render.call_deferred()
+	for sens: int in [-1, 1]:
+		var porte := D.rect(fond, Rect2(0.0 if sens < 0 else zone.size.x - b, 0, b, zone.size.y), P.survol, Charte.RAYON_CARTE)
+		porte.name = id + ("_moins_fond" if sens < 0 else "_plus_fond")
+		var signe := D.text(porte, b / 2.0, zone.size.y / 2.0 + 13, "−" if sens < 0 else "+", 36, P.texte, 800, b, HORIZONTAL_ALIGNMENT_CENTER)
+		signe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var bouton: Button
+		var action := func() -> void:
+			if bouton == null: return
+			if int(bouton.get_meta("repete", 0)) == 0: appliquer.call(pas_suivant(int(etat[cle]), sens, bornes, zero))
+			bouton.set_meta("repete", 0)
+			redessiner.call()
+		bouton = Pieces.rendre_cliquable(porte, Vector2(b, zone.size.y), action, id + ("_moins" if sens < 0 else "_plus"), "Moins" if sens < 0 else "Plus", "", Charte.RAYON_CARTE)
+		var minuteur := Timer.new()
+		minuteur.name = "Maintien"
+		bouton.add_child(minuteur)
+		bouton.button_down.connect(func() -> void:
+			bouton.set_meta("repete", 0)
+			minuteur.wait_time = 0.4
+			minuteur.start())
+		bouton.button_up.connect(func() -> void: minuteur.stop())
+		minuteur.timeout.connect(func() -> void:
+			var n := int(bouton.get_meta("repete", 0)) + 1
+			bouton.set_meta("repete", n)
+			appliquer.call(pas_suivant(int(etat[cle]), sens, bornes, zero, 1 if n < 12 else 5 if n < 30 else 20))
+			minuteur.wait_time = maxf(0.03, 0.14 * pow(0.88, float(n))))
+	var zone_valeur := Rect2(b, 0, zone.size.x - 2.0 * b, zone.size.y)
+	var porteur := Control.new()
+	porteur.name = id + "_valeur_zone"
+	fond.add_child(porteur)
+	D.place(porteur, zone_valeur)
+	Pieces.rendre_cliquable(porteur, zone_valeur.size, func() -> void: _saisie(fond, zone_valeur, id, etat, cle, bornes, pas_saisie, zero, appliquer, redessiner, valeur_l, P), id + "_valeur", "Saisir le montant", "", Charte.RAYON_CARTE)
+	return fond
+
+## Saisie directe d'un montant : Entrée valide (borné, ramené au pas), Échap ou clic ailleurs annule sans quitter l'écran ;
+## une saisie qui n'est pas un nombre reste ouverte, contour rouge.
+static func _saisie(fond: Control, zone: Rect2, id: String, etat: Dictionary, cle: String, bornes: Dictionary, pas_saisie: int, zero: bool, appliquer: Callable, redessiner: Callable, valeur_l: Label, P: Dictionary) -> void:
+	if fond.get_node_or_null(id + "_saisie") != null: return
+	var champ := LineEdit.new()
+	champ.name = id + "_saisie"
+	champ.text = str(int(etat[cle])) if int(etat[cle]) > 0 else ""
+	champ.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	champ.add_theme_font_size_override("font_size", C.font_px(30))
+	champ.add_theme_color_override("font_color", P.texte)
+	var style := C.box(P.fond, P.texte_2, Charte.RAYON_CARTE, 8)
+	champ.add_theme_stylebox_override("normal", style)
+	champ.add_theme_stylebox_override("focus", style)
+	fond.add_child(champ)
+	D.place(champ, zone.grow(-4))
+	valeur_l.visible = false
+	var fermer := func() -> void:
+		if is_instance_valid(champ): champ.queue_free()
+		if is_instance_valid(valeur_l): valeur_l.visible = true
+	champ.text_submitted.connect(func(texte: String) -> void:
+		var v := lire_saisie(texte, bornes, pas_saisie, zero)
+		if v < 0:
+			champ.set_meta("invalide", true)
+			var rouge := C.box(P.fond, P.ferme, Charte.RAYON_CARTE, 8)
+			rouge.set_border_width_all(2)
+			champ.add_theme_stylebox_override("normal", rouge)
+			champ.add_theme_stylebox_override("focus", rouge)
+			return
+		appliquer.call(v)
+		fermer.call()
+		redessiner.call())
+	champ.gui_input.connect(func(e: InputEvent) -> void:
+		var touche := e as InputEventKey
+		if touche != null and touche.pressed and touche.keycode == KEY_ESCAPE:
+			champ.accept_event()
+			fermer.call())
+	champ.focus_exited.connect(func() -> void: fermer.call_deferred())
+	champ.grab_focus.call_deferred()
+	champ.select_all.call_deferred()

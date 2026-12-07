@@ -244,38 +244,67 @@ test('Carrière Monde : clause à montant libre, bornes de l’offre, signature,
   } finally { jeu.fermer(); fs.rmSync(dataDir, { recursive: true, force: true }); }
 });
 
-// Pas de clause libératoire en France (club du registre en FR) : montant libre refusé, projection clauseInterdite ; la forme
-// « niveau » reste acceptée telle quelle (rejeu des anciens journaux) ; sans clé de clause, aucune clause posée.
-test('Carrière Monde en France : montant libre refusé, offre sans bornes de clause, forme « niveau » inchangée', { timeout: 600000 }, () => {
+// Club en France (registre FR ; convention collective 2026-27, décision de Léo du 07/12/2026) : « clause de départ » à
+// montant libre, marquée depart sur le contrat, exerçable seulement en fin de saison, interdite aux espoirs (22 ans et
+// moins) ; la forme « niveau » reste acceptée telle quelle (rejeu des anciens journaux) ; sans clé de clause, aucune clause.
+test('Carrière Monde en France : clause de départ (fin de saison, pas d’espoir), forme « niveau » inchangée', { timeout: 600000 }, () => {
   const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
   const jeu = ouvrir({ testVm: true, hebdomadaire: true });
   const lire = code => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + code + ')'));
+  const dom = 'nativeSystems.domain("clausesContrat")';
   try {
-    const model = creer(jeu, 17);
-    assert.equal(lire('nativeSystems.domain("clausesContrat").paysClub()'), 'FR');
+    let model = creer(jeu, 17);
+    assert.equal(lire(dom + '.paysClub()'), 'FR');
     jeu.bridge.vm.run('S.clubs[S.club].cash=Math.max(S.clubs[S.club].cash,9e6);(()=>{const e=budgetTransfertsEtat(true);e.enveloppe=Math.max(e.enveloppe,5e6);})()');
+    // Un espoir parmi les joueurs libres (âge ramené à 21 ans si besoin), lu après une commande neutre.
+    const libres0 = model.market.filter(p => p.available && p.offre).sort((a, b) => b.salary - a.salary || (a.id < b.id ? -1 : 1));
+    assert.ok(libres0.length > 3, 'joueurs libres avec offre');
+    const jeune = libres0.find(p => p.age <= 22) || libres0.at(-1);
+    jeu.bridge.vm.run(`S.market.find(x=>x.id===${JSON.stringify(jeune.id)}).age=Math.min(21,S.market.find(x=>x.id===${JSON.stringify(jeune.id)}).age);nativeSystems.clearMemo();`);
+    model = jeu.brut('affaire_devis_contrat', { playerId: jeune.id }).model;
     const libres = model.market.filter(p => p.available && p.offre);
-    assert.ok(libres.length > 3, 'joueurs libres avec offre');
     for (const p of libres) {
-      assert.equal(p.offre.clauseInterdite, true);
-      assert.equal(p.offre.clauseBornes, undefined);
+      assert.equal(p.offre.clauseDepart, true, 'France : clause de départ');
       assert.deepEqual(p.offre.clauses.map(c => c.niveau), ['sans', 'haute', 'moyenne', 'basse'], 'forme « niveau » inchangée');
       assert.ok(p.offre.primeBornes.max >= p.offre.primeBornes.min);
+      if (p.age <= 22) { assert.equal(p.offre.clauseInterdite, true, 'espoir : pas de clause'); assert.equal(p.offre.clauseBornes, undefined); }
+      else { assert.equal(p.offre.clauseInterdite, undefined); assert.ok(p.offre.clauseBornes.max > p.offre.clauseBornes.min); }
     }
-    const [cible, autre] = libres.slice().sort((a, b) => b.salary - a.salary || (a.id < b.id ? -1 : 1)), annees = Math.min(2, cible.maxYears);
-    const basse = cible.offre.clauses.find(c => c.niveau === 'basse').montant;
-    const interdit = 'Pas de clause libératoire dans le championnat français.';
-    assert.equal(jeu.brut('recruit', { playerId: cible.id, salary: 5000, years: annees, confirmed: true, clauseMontant: basse }).error, interdit);
-    assert.equal(jeu.brut('affaire_devis_contrat', { playerId: cible.id, clauseMontant: basse }).error, interdit);
-    assert.equal(jeu.brut('affaire_contrat', { playerId: cible.id, salaire: 5000, saisons: annees, clauseMontant: basse }).error, interdit);
-    // Forme « niveau » : seuil abaissé comme avant.
-    const seuil = (joueur, charge) => lire(`(()=>{const p=S.market.find(x=>x.id===${JSON.stringify(joueur)});clausesPreparer(p,'recruit',${JSON.stringify({ years: annees, ...charge })});try{return reservationWage(p,'recruit',${annees});}finally{clausesFin();}})()`);
-    assert.ok(seuil(cible.id, { clause: 'basse' }) < seuil(cible.id, {}), 'clause basse : seuil abaissé');
+    const espoir = libres.find(p => p.id === jeune.id), annees = Math.min(2, espoir.maxYears);
+    assert.equal(espoir.offre.clauseInterdite, true);
+    const basseJ = espoir.offre.clauses.find(c => c.niveau === 'basse').montant, interdit = 'Pas de clause de départ pour un espoir.';
+    assert.equal(jeu.brut('recruit', { playerId: espoir.id, salary: 5000, years: annees, confirmed: true, clauseMontant: basseJ }).error, interdit);
+    assert.equal(jeu.brut('affaire_devis_contrat', { playerId: espoir.id, clauseMontant: basseJ }).error, interdit);
+    assert.equal(jeu.brut('affaire_contrat', { playerId: espoir.id, salaire: 5000, saisons: annees, clauseMontant: basseJ }).error, interdit);
+    const adultes = libres.filter(p => p.age > 22 && p.id !== espoir.id).sort((a, b) => b.salary - a.salary || (a.id < b.id ? -1 : 1));
+    const [cible, autre] = adultes, ac = Math.min(2, cible.maxYears);
+    const seuil = (joueur, ans, charge) => lire(`(()=>{const p=S.market.find(x=>x.id===${JSON.stringify(joueur)});clausesPreparer(p,'recruit',${JSON.stringify({ years: ans, ...charge })});try{return reservationWage(p,'recruit',${ans});}finally{clausesFin();}})()`);
+    // Forme « niveau » : seuil abaissé comme avant, contrat sans marque depart (anciens journaux).
+    assert.ok(seuil(cible.id, ac, { clause: 'basse' }) < seuil(cible.id, ac, {}), 'clause basse : seuil abaissé');
+    // Montant libre : signé, marqué clause de départ.
+    const montant = cible.offre.clauseBornes.min, s1 = seuil(cible.id, ac, { clauseMontant: montant });
+    const r1 = jeu.brut('recruit', { playerId: cible.id, salary: s1, years: ac, confirmed: true, clauseMontant: montant });
+    assert.equal(r1.ok, true, r1.error);
+    assert.equal(r1.model.meta.negotiation.status, 'signed', JSON.stringify(r1.model.meta.negotiation));
+    const signe = lire(`S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(cible.id)}).clauseLiberatoire`);
+    assert.equal(signe.depart, true, 'nouveau contrat français marqué');
+    assert.equal(signe.montant, montant);
+    assert.equal(lire('(validateCareer(S),true)'), true);
     // Sans clé de clause : signé sans clause.
-    const s0 = seuil(autre.id, {}), r = jeu.brut('recruit', { playerId: autre.id, salary: s0, years: annees, confirmed: true });
+    const s0 = seuil(autre.id, Math.min(2, autre.maxYears), {}), r = jeu.brut('recruit', { playerId: autre.id, salary: s0, years: Math.min(2, autre.maxYears), confirmed: true });
     assert.equal(r.ok, true, r.error);
-    assert.equal(r.model.meta.negotiation.status, 'signed', JSON.stringify(r.model.meta.negotiation));
     assert.equal(r.model.meta.negotiation.clause, 'sans');
     assert.equal(lire(`S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(autre.id)}).clauseLiberatoire===undefined`), true);
+    // Exercice : hors fin de saison, une clause de départ n'est jamais payée (même forcée) ; en fin de saison, si.
+    assert.equal(lire(dom + '.finSaison()'), false, 'début de carrière : pas la fin de saison');
+    jeu.bridge.vm.run(`for(const p of S.clubs[S.club].players)if(p.contractEnd>S.season)p.clauseLiberatoire={niveau:'basse',montant:20000,saison:S.season-1,fin:p.contractEnd,club:S.club,depart:true};nativeSystems.clearMemo();`);
+    assert.equal(lire(dom + '.activer({force:true})'), null, 'clause de départ : pas en cours de saison');
+    assert.equal(lire(dom + ".finSaison(\"2027-05-15\")"), true, "mi-mai : fin de saison");
+    assert.equal(lire(dom + ".finSaison(\"2027-01-15\")"), false, "janvier : pas la fin de saison");
+    const act = lire(dom + ".activer({force:true,jourTest:\"2027-05-15\"})");
+    assert.ok(act && act.montant === 20000, "fin de saison : clause de départ payée " + JSON.stringify(act));
+    assert.equal(lire('(validateCareer(S),true)'), true);
+    jeu.bridge.vm.run('S.clubs[S.club].players.find(p=>p.clauseLiberatoire).clauseLiberatoire.depart=false;');
+    assert.throws(() => jeu.bridge.vm.run('validateCareer(S)'), /Clause libératoire invalide/);
   } finally { jeu.fermer(); }
 });
