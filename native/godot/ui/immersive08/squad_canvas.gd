@@ -44,6 +44,10 @@ func _build() -> void:
 		# Planificateur d'effectif (revue FM27, idée 11) : terrain en visages + poste choisi, saisons à venir (planificateur.gd).
 		preload("res://ui/immersive08/planificateur.gd").construire(self, app, HAUT_PAGE - 4)
 		return
+	if int(state.get("immersive_tab", 0)) == 5:
+		# Style de jeu (maquette A du 07/12/2026) : mon effectif sait-il jouer le style que je veux ? (style_page.gd).
+		preload("res://ui/immersive08/style_page.gd").construire(self, app, HAUT_PAGE - 4)
+		return
 	_dy = DY_RANGEES
 	_poste = int(state.get("etoiles_poste", 0))
 	# Panneaux latéraux à gauche : bandeau des filtres, totaux, pastilles de poste et tableau prennent la largeur restante.

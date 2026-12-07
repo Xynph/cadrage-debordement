@@ -143,7 +143,14 @@ function factory(){
   }
   return true;
  }
- function entry(s,p){return getStatus(s,p.id)||[0,0,0];}
+ // Règlement officiel : un joueur sans statut (libre, nouvel arrivant) reçoit celui de l'initialisation. Faute de club,
+ // la formation française se lit à sa nation d'origine ; même empreinte, environ 70 % de JIFF. Calculé, jamais tiré :
+ // le même avant et après la signature. Les jeunes des centres (youth-) gagnent le leur par leurs saisons.
+ function unrecorded(s,p){
+  const yes=lnr(s)&&!String(p.id).startsWith('youth-')&&typeof nativeFacts!=='undefined'&&typeof nativeFacts?.origin==='function'&&nativeFacts.origin(p.id)==='FRA'&&hash(p.id+':jiff')%10<7;
+  return yes?[1,0,5]:[0,0,0];
+ }
+ function entry(s,p){return getStatus(s,p.id)||unrecorded(s,p);}
  const isJiff=(s,p)=>!!p&&active(s)&&entry(s,p)[0]===1;
  function sheetIds(s,c){
   if(c.id===s.club)return [...(s.lineup||[]),...(s.reserves||[])].filter(Boolean);
@@ -245,12 +252,12 @@ function factory(){
   for(const c of s.clubs){
    if(!french.has(c.id))continue;
    for(const p of academyOf(s,c.id)){
-    const e=getStatus(s,p.id)||[0,0,0];if(e[0]){setStatus(s,p.id,e);continue;}
+    const e=entry(s,p);if(e[0]){setStatus(s,p.id,e);continue;}
     e[1]=Math.min(9,e[1]+1);if(e[1]>=3){e[0]=1;if(c.id===s.club&&typeof news==='function')news(`${p.name} obtient le statut JIFF après trois saisons au centre de formation.`);}
     setStatus(s,p.id,e);
    }
    for(const p of c.players){
-    const e=getStatus(s,p.id)||[0,0,0];
+    const e=entry(s,p);
     // Un Espoir passé pro reste rattaché au centre de son club formateur jusqu'à 21 ans.
     if(!e[0]&&(p.age|0)<=21&&frenchYouth(p,french)){e[1]=Math.min(9,e[1]+1);if(e[1]>=3){e[0]=1;if(c.id===s.club&&typeof news==='function')news(`${p.name} obtient le statut JIFF après trois saisons au centre de formation.`);}}
     if(!e[0]&&(p.age|0)<=23){e[2]=Math.min(9,e[2]+1);if(e[2]>=5){e[0]=1;if(c.id===s.club&&typeof news==='function')news(`${p.name} obtient le statut JIFF après cinq saisons de licence en France.`);}}
@@ -259,6 +266,8 @@ function factory(){
   }
   const known=new Set(s.clubs.flatMap(c=>[...c.players,...academyOf(s,c.id)].map(p=>p.id)));
   // On garde le statut acquis d'un joueur parti (libre, étranger) ; on oublie le reste.
+  // Règlement officiel : un libre garde aussi un statut non acquis, sans quoi il serait recalculé autrement.
+  if(lnr(s))for(const p of [...(s.market||[]),...(s.economy?.freeAgents||[])])known.add(p.id);
   for(const [pid,e] of allStatuses(s))if(!known.has(pid)&&!e[0])dropStatus(s,pid);
   // Les retraits ne valent que pour la saison suivante : le classement final de la saison
   // terminée (barrage, promotions, archives) n'est jamais modifié après coup. Ils sont

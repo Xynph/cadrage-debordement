@@ -27,6 +27,11 @@ static func value(item: Dictionary, column: String, reports: Dictionary, archive
 	if column == "Niveau": return load("res://ui/notation_staff.gd").tri_champ(item,"rating",Knowledge.owned(item))
 	if NUMERIC.has(column): return _number(item.get(NUMERIC[column]))
 	if column == "Potentiel": return load("res://ui/notation_staff.gd").tri_champ(item,"potential",Knowledge.owned(item))
+	if column == "Notre jeu":
+		# La recrue dans le style du plan, comme au rapport (ui/style_lecture.gd) ; inconnu en dernier.
+		var style: Script = load("res://ui/style_lecture.gd")
+		var modele: Dictionary = load("res://ui/notation_staff.gd").modele
+		return style.recrue(modele, item, style.plan(modele), load("res://ui/immersive08/rapport_recruteur.gd")._poste(item)).ecart
 	if column == "Date du rapport": return _date_week(report)
 	if column == "Rapport":
 		var status := report_status(report)
