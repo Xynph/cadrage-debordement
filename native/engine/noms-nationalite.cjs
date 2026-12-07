@@ -148,7 +148,6 @@ module.exports = function nomsNationalite(clubsNation = {}, origine = null, rese
   const nationDuClub = id => (Object.hasOwn(clubsNation, id) ? clubsNation[id] : null) ?? null;
   // Carrière concernée : créée après ce lot.
   const actif = s => s?.nomsNationaliteVersion === 1;
-  // Joueur généré : nation donnée (pack) ou nation que le jeu lui affiche.
   // Joueurs de complément des sélections (08/12/2026) : nom d'AFFICHAGE seul, jamais enregistré, tiré de l'identifiant
   // (aucun repère : les carrières en cours les reçoivent aussi), sans doublon dans le vivier ni avec `homonymes`.
   // Lions (BIL) : les quatre nations britanniques et irlandaise à tour de rôle.
@@ -165,6 +164,7 @@ module.exports = function nomsNationalite(clubsNation = {}, origine = null, rese
   }
   // Noms qu'aucune personne inventée ne doit porter (staff : ajoutés à ses noms pris).
   const reserves_ = () => [...RESERVES, ...bureauxDeDepart()];
+  // Joueur généré : nation donnée (pack) ou nation que le jeu lui affiche.
   const joueur = (id, pris = null, nation = null) => { const n = nation ?? (typeof origine === 'function' ? origine(id) : null); return n ? nom(n, id, pris) : null; };
 
   // Joueurs de la base (décision du directeur, 07/12/2026) : seul le NOM change, et seulement quand il détonne vraiment
