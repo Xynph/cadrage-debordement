@@ -2,7 +2,7 @@
 // Vente de joueurs (docs/gdd/vente-joueurs.md, décisions de Léo du 19/11/2026). Le manager propose un joueur aux autres
 // clubs (liste existante de dist/economy.js), reçoit leurs offres à la clôture de la semaine, et les clubs font aussi
 // quelques offres spontanées pour ses meilleurs joueurs non proposés. Réponses : accepter (confirmation), demander plus
-// (une fois, montant au millier), refuser. Garde d'effectif (même seuil que le marché entre clubs), mention du quota de joueurs formés non
+// (une fois, montant au millier), refuser. Garde d'effectif (même seuil que le marché entre clubs), mention JIFF non
 // bloquante, fenêtre des transferts réglable (réglage en attente de décision), courrier « offre_transfert ».
 // Correction de coût : pendant economyWeek, les besoins de recrutement sont calculés une fois par club (même résultat).
 // Réglages : vente-joueurs.json (lu à chaque calcul). Mode Monde.
@@ -136,12 +136,12 @@ function venteGarde(p,c=club(),departs){
  if(restants.filter(q=>q.fam===p.fam).length<2)return 'Tu dois garder au moins deux joueurs de cette famille de poste.';
  return '';
 }
-// Mention du quota de joueurs formés (non bloquante) : « Pour le quota…, tu en garderas n. » si le joueur compte pour le quota.
+// Mention JIFF (non bloquante) : « Tu garderas n JIFF. » si le joueur compte pour le quota.
 function venteJiff(p){
  if(typeof CDJiff==='undefined'||!CDJiff||typeof CDJiff.quota!=='function'||S.jiff?.version!==1)return '';
  const q=CDJiff.quota(S,S.club);if(!q||!CDJiff.qualifies(S,S.club,p))return '';
  const n=club().players.filter(x=>x.id!==p.id&&CDJiff.qualifies(S,S.club,x)).length;
- return 'Pour le '+q.label.toLowerCase()+', tu en garderas '+n+' dans l’effectif.';
+ return 'Tu garderas '+n+' '+q.label+' dans l’effectif.';
 }
 const venteBesoin=(c,p)=>Math.max(0,...recruitmentNeeds(c).filter(n=>slotEligible(p,n.slot)).map(n=>n.score));
 // Offre spontanée de la semaine (au plus une), pour un des meilleurs joueurs non proposés : null si rien.

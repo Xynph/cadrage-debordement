@@ -11,6 +11,8 @@ const LIBRES := [KEY_TAB, KEY_BACKTAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KE
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 100
+	# Espace passe aux pilules (LIBRES) : sans cela, il atteignait « Continuer » resté ciblé derrière le panneau.
+	preload("res://ui/petite_fenetre.gd").rendre_muet(self)
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(app): load(Panneau).surveiller(self)

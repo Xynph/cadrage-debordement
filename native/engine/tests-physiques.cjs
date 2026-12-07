@@ -88,7 +88,10 @@ function factory(){
     if(e&&e.t!==null&&!commotion&&text(p.injuryType,40)&&p.injuryType!==e.t&&date(p.injuryDate)&&p.injuryDate>e.d){e.f=p.injuryDate;n++;}
     if(!ouverte(h[id])){
      const debut=commotion?.date||(date(p.injuryDate)?p.injuryDate:auj);
-     (h[id]??=[]).push({d:debut>auj?auj:debut,t:commotion?'commotion':(text(p.injuryType,40)?p.injuryType:null),s:borne(Math.ceil(Number(p.injury)),1,MAX_SEMAINES),c:commotion?'match':cause(p),f:null});
+     // Blessure pas encore typée : le courrier du jour passe après ce relevé ; son type (empreinte stable du joueur et
+     // du jour, aucun tirage) est noté tout de suite, sinon une sauvegarde faite ici garde une ligne sans type.
+     const prevu=text(p.injuryType,40)?p.injuryType:(typeof nativeSystems!=='undefined'?nativeSystems.domain('clubMail')?.blessures?.type(p,s,auj)??null:null);
+     (h[id]??=[]).push({d:debut>auj?auj:debut,t:commotion?'commotion':prevu,s:borne(Math.ceil(Number(p.injury)),1,MAX_SEMAINES),c:commotion?'match':cause(p),f:null});
      if(h[id].length>PAR_JOUEUR)h[id]=h[id].slice(-PAR_JOUEUR);
      n++;continue;
     }

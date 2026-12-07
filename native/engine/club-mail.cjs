@@ -18,7 +18,7 @@
 //    « info » est rangé dans l'arrêt d'info du jour (un seul par jour) ; « routine » n'arrête jamais à lui seul
 //    (continuer.cjs). Rien ne disparaît : tout reste en Réception.
 const DATA = require('./club-mail.json');
-const { baseName, deChampionnat, nameOf, QUOTAS } = require('./competition-identities.cjs');
+const { baseName, deChampionnat, nameOf } = require('./competition-identities.cjs');
 // Noms lus à la source unique (competition-identities.cjs), précédés de l'article (« de l’Élite… » → « l’Élite… »).
 const LIGUES_QUOTA = Object.fromEntries(['elite', 'accession', 'prem'].map(id => [id, deChampionnat(baseName(id)).replace(/^de /, '')]));
 const COUPES = { champions: nameOf('champions'), challenge: nameOf('challenge') };
@@ -348,7 +348,7 @@ function factory() {
     if (!r || !keep(r)) return [];
     const ligue = nativeClubMailLiguesQuota[r.league] || 'ton championnat';
     const eqp = r.league === 'prem';
-    return [{ key: 'quota:' + r.season, vars: { ligue, ligue_id: r.league, regle: eqp ? 'qualifies' : 'formes', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : 16, points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
+    return [{ key: 'quota:' + r.season, vars: { ligue, ligue_id: r.league, regle: eqp ? 'EQP' : 'JIFF', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : 16, points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
   };
 
   // ------------------------------------------------------------------ déclencheurs : [{key, vars, player?}]

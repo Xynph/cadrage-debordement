@@ -47,6 +47,8 @@ func _bouton_hud(texte: String, touche: String, action: Callable, nom: String, p
 	var puce := _touche(touche)
 	bouton.add_child(puce)
 	bouton.resized.connect(_placer_puce.bind(bouton))
+	# La puce connaît sa nouvelle largeur une image après un changement de police : elle se replace alors.
+	puce.minimum_size_changed.connect(_placer_puce.bind(bouton))
 	return bouton
 
 func _placer_puce(bouton: Button) -> void:
@@ -64,7 +66,12 @@ func _habiller_bouton_hud(bouton: Button) -> void:
 	var taille := roundi(BANDEAU_TAILLES.pause * eh)
 	bouton.add_theme_font_size_override("font_size", taille)
 	if puce != null: (puce.get_child(0) as Label).add_theme_font_size_override("font_size", taille)
-	var largeur_puce := puce.get_combined_minimum_size().x if puce != null else 0.0
+	# Largeur de la puce tirée de sa police : sa taille minimale en cache date encore de l'ancienne échelle ici, et
+	# « Reprendre » sortait rogné après 1280 → 2560 en plein match.
+	var largeur_puce := 0.0
+	if puce != null:
+		var lettre := puce.get_child(0) as Label
+		largeur_puce = ceilf(lettre.get_theme_font("font").get_string_size(lettre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x) + puce.get_theme_stylebox("panel").get_minimum_size().x
 	var a_gauche := bool(bouton.get_meta("puce_a_gauche", false))
 	for etat in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var couleur := Color(Charte.PANNEAU, 0.9)

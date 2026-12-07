@@ -79,10 +79,19 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	app._clear_dialogs()
 	var dialog := ConfirmationDialog.new()
 	dialog.name = "ContractOffer"
-	var taille := Vector2i(1540,860)
-	# Prolongation : fenêtre à la hauteur de la toile de la négociation.
-	if not recruiting: taille = Vector2i(roundi(Nego.LARGEUR * C.density) + 70, roundi((Nego.HAUTEUR + 100) * C.density))
+	# Prolongation (choix C du 07/12/2026) : fenêtre sans barre de titre sur voile sombre, à la taille de la toile ; sous
+	# 1920 × 1080 elle prend tout l'écran.
+	var ecran := app.get_viewport().get_visible_rect().size if app.get_viewport() != null else Vector2.ZERO
+	var taille := Nego.taille_fenetre(ecran)
 	app._prepare_dialog(dialog,taille.x)
+	dialog.borderless = true
+	dialog.transparent_bg = true
+	var fond := C.box(C.PANEL, Color.TRANSPARENT, 24, 0)
+	fond.content_margin_left = Nego.MARGE_X / 2.0
+	fond.content_margin_right = Nego.MARGE_X / 2.0
+	fond.content_margin_top = 30
+	fond.content_margin_bottom = 30
+	dialog.add_theme_stylebox_override("panel", fond)
 	dialog.title = "Offre à " + str(player.name)
 	dialog.dialog_text = ""
 	var content := C.v(10)
@@ -156,6 +165,8 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	var initial_salary := float(quote.get("salary",player.get("salary",5000)))
 	var salary := _spin(proposal,"OfferSalary",Salary.field_label(),floor_salary,100000,initial_salary,100,"")
 	Salary.bind_input(salary,initial_salary,floor_salary,100000)
+	# Négociation : le champ et les crans à l’euro près, le montant affiché est le montant envoyé.
+	Salary.bind_input_exact(salary)
 	var years := _spin(proposal,"OfferYears","Durée du contrat",float(quote.get("minYears",1)),float(quote.get("maxYears",3)),maxf(float(quote.get("minYears",1)),2),1,"saison(s)")
 	var difference := C.wrap("",16,C.GOLD)
 	difference.name = "ContractOfferDifference"
@@ -218,8 +229,14 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	# Les blocs ci-dessus restent construits (mêmes nœuds, mêmes champs) mais masqués : la toile de la négociation les remplace.
 	for ancien: Variant in [identity, status, progress, columns, summary_panel, action, body.get_node_or_null("ContractTransferBudget")]:
 		if ancien != null: (ancien as Control).visible = false
+	# Valider et Annuler de la fenêtre posés sur la toile : « Signer » doré dans la carte du contrat, croix en haut à droite
+	# (mêmes boutons, mêmes signaux : get_ok_button / get_cancel_button) ; la barre de boutons vide est masquée.
+	var barre := dialog.get_ok_button().get_parent() as Control
+	dialog.get_ok_button().name = "NegoSigner"
+	dialog.get_cancel_button().name = "NegoFermer"
 	var ctx := {"app":app, "player":player, "quote":quote, "salary":salary, "years":years, "first_season":first_season,
-		"negotiation":negotiation, "phase":phase, "reuse":reuse, "prolongation":not recruiting}
+		"negotiation":negotiation, "phase":phase, "reuse":reuse, "prolongation":not recruiting, "ecran":ecran,
+		"signer":dialog.get_ok_button(), "fermer":dialog.get_cancel_button()}
 	salary.value_changed.connect(func(value: float):
 		if value != float(salary.get_meta("salary_initial_display", value)): ctx["salaire_personnalise"] = true)
 	salary.get_line_edit().text_changed.connect(func(_value: String): ctx["salaire_personnalise"] = true)
@@ -233,14 +250,14 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		salary.editable = not indisponible
 		years.editable = not indisponible
 		reuse.disabled = indisponible or negotiation.get("status") != "counter"
-		if reason != null: reason.visible = indisponible
+		# La raison du refus est dite par l'agent dans le fil (negociation_agent.fil) : l'ancien libellé reste masqué.
+		if reason != null: reason.visible = false
 		if is_instance_valid(rallonge) and autre_carriere.call(): rallonge.disabled = true
-		dialog.get_cancel_button().text = "FERMER" if indisponible else "ANNULER"
 	ctx["maj_signature"] = maj_signature
 	maj_signature.call(true)
 	Nego.construire(body, ctx)
-	dialog.get_ok_button().text = "SIGNER SI ACCORD"
-	dialog.get_ok_button().tooltip_text = "Envoie ces conditions. Si le joueur accepte, le contrat est signé et la prime est débitée ; sinon, seule la discussion est enregistrée. Annuler ne transmet aucune proposition."
+	barre.visible = false
+	dialog.get_ok_button().tooltip_text = ""
 	# La réponse actualise les commandes de la fenêtre en conservant la proposition en cours.
 	if is_instance_valid(bridge):
 		var maj_apres_reponse := func(_modele: Dictionary):
@@ -275,18 +292,34 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		if not evenement.is_action_pressed("ui_cancel", false, true): return
 		dialog.set_input_as_handled()
 		if not PetiteFenetre.fermer_derniere(dialog.get_tree()): dialog.get_cancel_button().pressed.emit())
+	# Voile sombre sous la fenêtre, retiré avec elle.
+	var voile := ColorRect.new()
+	voile.name = "ContractOfferVoile"
+	voile.color = Color(0, 0, 0, .62)
+	voile.mouse_filter = Control.MOUSE_FILTER_STOP
+	app.add_child(voile)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dialog.tree_exiting.connect(func(): if is_instance_valid(voile): voile.queue_free(), CONNECT_ONE_SHOT)
 	app.add_child(dialog)
 	Dialogs.show_centered(dialog,taille)
-	dialog.add_theme_font_size_override("title_font_size",C.px(20))
-	for button in [dialog.get_ok_button(),dialog.get_cancel_button()]:
-		button.add_theme_font_size_override("font_size",C.px(18))
-		button.custom_minimum_size.y = C.px(40)
-	# Doré réservé à la validation : le cadre de focus d'Annuler reste ivoire.
-	var focus_annuler := dialog.get_cancel_button().get_theme_stylebox("focus")
-	if focus_annuler is StyleBoxFlat:
-		var ivoire := (focus_annuler as StyleBoxFlat).duplicate() as StyleBoxFlat
-		ivoire.border_color = preload("res://ui/charte.gd").IVOIRE
-		dialog.get_cancel_button().add_theme_stylebox_override("focus", ivoire)
+	# L'habillage commun (Dialogs._dress) vient de restyler les boutons : la toile reprend Signer doré et la croix.
+	(ctx.redessiner as Callable).call()
+	# Fenêtre du jeu redimensionnée : toile et fenêtre suivent (la saisie en cours est gardée, mêmes champs).
+	var vue := app.get_viewport()
+	if vue != null:
+		var dialog_id := dialog.get_instance_id()
+		var suivre := func():
+			var fenetre := instance_from_id(dialog_id) as AcceptDialog
+			if fenetre == null or not fenetre.is_inside_tree(): return
+			var e := fenetre.get_parent().get_viewport().get_visible_rect().size
+			ctx["ecran"] = e
+			fenetre.set_meta("immersive_dialog_size", Nego.taille_fenetre(e))
+			fenetre.set_meta("immersive_dialog_minimum", Vector2i(Nego.taille_fenetre(e).x, 0))
+			(ctx.redessiner as Callable).call()
+			Dialogs._fit(dialog_id)
+		vue.size_changed.connect(suivre, CONNECT_DEFERRED)
+		dialog.tree_exiting.connect(func():
+			if is_instance_valid(vue) and vue.size_changed.is_connected(suivre): vue.size_changed.disconnect(suivre), CONNECT_ONE_SHOT)
 	dialog.get_cancel_button().grab_focus()
 
 ## Rallonge demandée au conseil depuis le refus : confirmation (focus sur Annuler), puis devis rouvert avec la réponse.

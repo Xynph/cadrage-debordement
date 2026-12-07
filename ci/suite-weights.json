@@ -758,6 +758,7 @@
       "tests/godot-match-gestes.cjs": 1408,
       "tests/hierarchie-penalites-monde.cjs": 1792,
       "tests/homme-du-match-postes.cjs": 3200,
+      "tests/horloge-journee.cjs": 6400,
       "tests/import-carriere-apres-match.cjs": 3200,
       "tests/import-rapide.cjs": 3264,
       "tests/incidents-match.cjs": 3328,

@@ -77,7 +77,7 @@ function analyse(file,database,pressCatalogue=pressIdentities.defaultCatalogue()
  if(custom)manifest=readJson('pack.json');else{check(!world,'base de données incompatible.');const found=[...entries.keys()].filter(n=>n.endsWith('/inventaire.json')||n==='inventaire.json');check(found.length===1,'un seul manifeste requis.');root=found[0].slice(0,-'inventaire.json'.length);const source=readJson(found[0]);check(source.schema==='rugby-real-unified-pack-v2'&&Array.isArray(source.entries),'format non pris en charge.');manifest={schema:'cd-identity-pack-v1',id:'rugby-reel',name:name(source.packName),version:name(source.season),databaseId:database.id,rightsStatus:'not-cleared-for-public-distribution',clubs:[],players:[],assets:[]};
   for(const entry of source.entries){check(object(entry)&&['logo','portrait'].includes(entry.kind)&&(entry.kind==='logo'||typeof entry.synthetic==='boolean')&&['downloaded','generated-ai'].includes(entry.status),'inventaire invalide.');const aid='asset-'+manifest.assets.length;manifest.assets.push({id:aid,path:root+entry.path,sha256:entry.sha256,bytes:entry.bytes});if(entry.kind==='logo'){const club=database.clubs.find(c=>c.slug===entry.id);check(club,'club inconnu.');const gallery=entries.get(root+'Photos/'+entry.id+'/index.html');check(gallery,'titre de club absent.');const title=/<title>([^<]{1,500})<\/title>/i.exec(utf8(gallery.read(LIMITS.manifest)));check(title,'titre de club invalide.');manifest.clubs.push({id:club.id,name:name(textEntity(title[1])),abbr:deriveAbbreviation(textEntity(title[1])),logo:aid});}else manifest.players.push({id:entry.id,name:name(entry.name),portrait:aid,synthetic:entry.synthetic});}
  }
- const v4=manifest.schema==='cd-identity-pack-v4';keys(manifest,['schema','id','name','version','databaseId','rightsStatus','clubs','players','assets','staff',...(v4?['competitions']:[]),...(custom?['press','boards']:[]),...(custom&&world?['talents','venues']:[])]);const addedCount=packTalents.addedIds(manifest.talents).size;const v3=v4||manifest.schema==='cd-identity-pack-v3';const v2=v3||manifest.schema==='cd-identity-pack-v2';check((v2||manifest.schema==='cd-identity-pack-v1')&&manifest.databaseId===database.id&&(!v3||world&&database.version>=5),'base de données incompatible.');check(v2?Array.isArray(manifest.staff)&&manifest.staff.length<=staffIds.size:!Object.hasOwn(manifest,'staff'),'liste staff incompatible.');check(typeof manifest.id==='string'&&/^[a-z0-9][a-z0-9-]{0,39}$/.test(manifest.id),'identifiant de fichier invalide.');manifest.name=name(manifest.name);manifest.version=name(manifest.version);manifest.rightsStatus=name(manifest.rightsStatus);check(Array.isArray(manifest.clubs)&&manifest.clubs.length<=(world?database.clubCount:30)&&Array.isArray(manifest.players)&&manifest.players.length<=identityPlayers(database).length+addedCount&&Array.isArray(manifest.assets)&&manifest.assets.length<=(world?identityPlayers(database).length+addedCount+database.clubCount:1622)+(v2?staffIds.size:0)+(v3?2*database.clubCount:0)+(v4?leagues.allowed(database).size:0)+(v3&&Array.isArray(manifest.venues)?Math.min(manifest.venues.filter(x=>x&&x.photo!==undefined).length,venueCatalogue.venues.size):0),'listes invalides.');
+ const v5=manifest.schema==='cd-identity-pack-v5',v4=v5||manifest.schema==='cd-identity-pack-v4';keys(manifest,['schema','id','name','version','databaseId','rightsStatus','clubs','players','assets','staff',...(v4?['competitions']:[]),...(custom?['press','boards']:[]),...(custom&&world?['talents','venues']:[])]);const addedCount=packTalents.addedIds(manifest.talents).size;const v3=v4||manifest.schema==='cd-identity-pack-v3';const v2=v3||manifest.schema==='cd-identity-pack-v2';check((v2||manifest.schema==='cd-identity-pack-v1')&&manifest.databaseId===database.id&&(!v3||world&&database.version>=5),'base de données incompatible.');check(v2?Array.isArray(manifest.staff)&&manifest.staff.length<=staffIds.size:!Object.hasOwn(manifest,'staff'),'liste staff incompatible.');check(typeof manifest.id==='string'&&/^[a-z0-9][a-z0-9-]{0,39}$/.test(manifest.id),'identifiant de fichier invalide.');manifest.name=name(manifest.name);manifest.version=name(manifest.version);manifest.rightsStatus=name(manifest.rightsStatus);check(Array.isArray(manifest.clubs)&&manifest.clubs.length<=(world?database.clubCount:30)&&Array.isArray(manifest.players)&&manifest.players.length<=identityPlayers(database).length+addedCount&&Array.isArray(manifest.assets)&&manifest.assets.length<=(world?identityPlayers(database).length+addedCount+database.clubCount:1622)+(v2?staffIds.size:0)+(v3?2*database.clubCount:0)+(v4?leagues.allowedPack(database,v5).size:0)+(v3&&Array.isArray(manifest.venues)?Math.min(manifest.venues.filter(x=>x&&x.photo!==undefined).length,venueCatalogue.venues.size):0),'listes invalides.');
  const players=new Set(identityPlayers(database).map(p=>p.id)),talentRubric=Object.hasOwn(manifest,'talents')?packTalents.ingest(manifest.talents,database,players):null;for(const p of talentRubric?.talents.added||[])players.add(p.id);const clubs=new Set(database.clubs.map(c=>c.id)),assetMap=new Map(),photoAssets=v3?new Map():null,used=new Set(),files=new Map();
  for(const a of manifest.assets){keys(a,['id','path','sha256','bytes']);check(typeof a.id==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(a.id)&&!assetMap.has(a.id),'identifiant de média invalide/dupliqué.');check(typeof a.sha256==='string'&&/^[0-9a-f]{64}$/.test(a.sha256)&&Number.isSafeInteger(a.bytes)&&a.bytes>0&&a.bytes<=LIMITS.image,'empreinte/taille média invalide.');a.path=zipPath(a.path);check(!used.has(a.path),'média déclaré plusieurs fois.');used.add(a.path);const e=entries.get(a.path);check(e&&!e.dir&&e.length===a.bytes,'média absent/taille incorrecte.');const data=e.read(),info=imageInfo(data);check(hash(data)===a.sha256,'empreinte SHA256 incorrecte.');const filename=a.sha256+'.'+info.ext;assetMap.set(a.id,filename);if(photoAssets)photoAssets.set(a.id,{file:filename,bytes:a.bytes,...info});files.set(filename,data);}
  const extended=v2&&database.version>=4;
@@ -87,14 +87,15 @@ function analyse(file,database,pressCatalogue=pressIdentities.defaultCatalogue()
  for(const p of manifest.staff||[]){keys(p,['id','name','portrait','synthetic',...(extended?['role']:[])]);check(staffIds.has(p.id)&&!mappedStaff[p.id],'membre du staff inconnu/dupliqué.');check(p.name!==undefined||p.portrait!==undefined||p.role!==undefined,'fiche du staff vide.');const out={};if(p.name!==undefined)out.name=name(p.name);if(p.role!==undefined)out.role=name(p.role);if(p.portrait!==undefined){check(assetMap.has(p.portrait)&&typeof p.synthetic==='boolean','portrait staff ou mention synthétique invalide.');out.portrait=assetMap.get(p.portrait);out.portraitStatus=p.synthetic?'synthetic':'official';referenced.add(p.portrait);p.synthetic?staffSynthetic++:staffOfficial++;}else check(p.synthetic===undefined,'mention synthétique sans portrait staff.');mappedStaff[p.id]=out;}
  let competitions,competitionLogos=0;
  if(v4){
-  const allowed=leagues.allowed(database);
+  const allowed=leagues.allowedPack(database,v5);
   check(Array.isArray(manifest.competitions)&&manifest.competitions.length<=allowed.size,'liste compétitions incompatible.');
   competitions=Object.create(null);
   for(const item of manifest.competitions){
-   keys(item,['id','name','shortName','logo']);
+   keys(item,['id','name','shortName','logo',...(v5?['article']:[])]);
    check(allowed.has(item.id)&&!Object.hasOwn(competitions,item.id),'compétition inconnue/dupliquée.');
    const entry={name:name(item.name)};
    if(item.shortName!==undefined){entry.shortName=name(item.shortName);check(entry.shortName.length<=40,'nom court trop long.');}
+   if(item.article!==undefined){check(leagues.ARTICLES.includes(item.article),'article de compétition invalide.');entry.article=item.article;}
    if(item.logo!==undefined){check(assetMap.has(item.logo),'logo de compétition inconnu.');entry.logo=assetMap.get(item.logo);referenced.add(item.logo);competitionLogos++;}
    competitions[item.id]=entry;
   }
@@ -112,7 +113,7 @@ function analyse(file,database,pressCatalogue=pressIdentities.defaultCatalogue()
   if(!/\.(json|csv|txt|html)$/i.test(e.name))throw Error('Fichier refusé : fichier supplémentaire interdit.',{cause:Error(e.name)});
   e.read(LIMITS.manifest);
  }
- const meta={id:manifest.id+'-'+zip.digest,name:manifest.name,version:manifest.version,digest:zip.digest,databaseId:manifest.databaseId,counts:{clubs:manifest.clubs.length,players:manifest.players.length,logos,official,synthetic,...(v2?{staff:manifest.staff.length,staffOfficial,staffSynthetic}:{}),...(v3?{cityPhotos,stadiumPhotos}:{}),...(v4?{competitions:manifest.competitions.length,competitionLogos}:{}),...(pressRubric?pressRubric.counts:{}),...(boardRubric?boardRubric.counts:{}),...(talentRubric?talentRubric.counts:{}),...(venueRubric?venueRubric.counts:{})},rightsStatus:manifest.rightsStatus,...(v3?{venueMediaVersion:1}:{}),...(v4?{competitionIdentityVersion:1}:{}),...(pressRubric?{pressIdentityVersion:1}:{}),...(boardRubric?{boardIdentityVersion:1}:{}),...(talentRubric?{talentsVersion:1}:{}),...(venueRubric?{venueIdentityVersion:1}:{})};
+ const meta={id:manifest.id+'-'+zip.digest,name:manifest.name,version:manifest.version,digest:zip.digest,databaseId:manifest.databaseId,counts:{clubs:manifest.clubs.length,players:manifest.players.length,logos,official,synthetic,...(v2?{staff:manifest.staff.length,staffOfficial,staffSynthetic}:{}),...(v3?{cityPhotos,stadiumPhotos}:{}),...(v4?{competitions:manifest.competitions.length,competitionLogos}:{}),...(pressRubric?pressRubric.counts:{}),...(boardRubric?boardRubric.counts:{}),...(talentRubric?talentRubric.counts:{}),...(venueRubric?venueRubric.counts:{})},rightsStatus:manifest.rightsStatus,...(v3?{venueMediaVersion:1}:{}),...(v4?{competitionIdentityVersion:v5?2:1}:{}),...(pressRubric?{pressIdentityVersion:1}:{}),...(boardRubric?{boardIdentityVersion:1}:{}),...(talentRubric?{talentsVersion:1}:{}),...(venueRubric?{venueIdentityVersion:1}:{})};
  return {meta,clubs:mappedClubs,players:mappedPlayers,staff:mappedStaff,competitions,press:pressRubric?.press,boards:boardRubric?.boards,talents:talentRubric?.talents,venues:venueRubric?.venues,files};
 }
 function* mediaFiles(pack){
@@ -127,7 +128,7 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
  const venueBank=venueCatalogue||venueIdentities.defaultCatalogue();
  const databases=new Map([database,worldDatabase,pacificDatabase,japanDatabase,nationaleDatabase,champDatabase].filter(Boolean).map(db=>[db.id,db]));
  const databaseFor=id=>{const found=databases.get(id);check(found,'base de données incompatible.');return found;};
- const physical=fs.realpathSync.native(dataDir),root=path.join(physical,'packs');let preview=null,storageWarning=null;const cache=new Map();let lastWalk=null;
+ const physical=fs.realpathSync.native(dataDir),root=path.join(physical,'packs');let preview=null,storageWarning=null;const cache=new Map();let lastWalk=null,lastRename=null;
  function confined(target){let p=path.resolve(target);while(!fs.existsSync(p))p=path.dirname(p);const real=fs.realpathSync.native(p),rel=path.relative(physical,real);check(rel===''||!rel.startsWith('..'+path.sep)&&rel!=='..'&&!path.isAbsolute(rel),'stockage hors du profil physique.');let ancestor=p;while(ancestor!==physical){check(!fs.lstatSync(ancestor).isSymbolicLink(),'lien de stockage interdit.');const parent=path.dirname(ancestor);if(parent===ancestor)break;ancestor=parent;}}
  function mediaSignature(pack,folder){
   const names=new Set(mediaFiles(pack));
@@ -190,13 +191,14 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
    check(pack.meta.boardIdentityVersion===1?pack.boards!==undefined&&!!boardIdentities.validateInstalled(pack.boards,edition):pack.meta.boardIdentityVersion===undefined&&pack.boards===undefined,'fiches des directions installées invalides.');
    check(pack.meta.venueIdentityVersion===1?world&&pack.venues!==undefined&&!!venueIdentities.validateInstalled(pack.venues,venueBank):pack.meta.venueIdentityVersion===undefined&&pack.venues===undefined,'fiches des lieux installées invalides.');
    check(!Object.values(pack.venues||{}).some(v=>v.photo)||atlas,'photo de lieu installée hors atlas.');
-   const branded=pack.meta.competitionIdentityVersion===1;
+   const extended=pack.meta.competitionIdentityVersion===2,branded=extended||pack.meta.competitionIdentityVersion===1;
    check(branded?atlas&&object(pack.competitions):pack.meta.competitionIdentityVersion===undefined&&pack.competitions===undefined,'fiches de compétition installées invalides.');
    if(branded){
-    const allowed=leagues.allowed(edition);
+    const allowed=leagues.allowedPack(edition,extended);
     for(const [id,item]of Object.entries(pack.competitions)){
      check(allowed.has(id),'compétition installée inconnue.');
-     keys(item,['name','shortName','logo']);name(item.name);
+     keys(item,['name','shortName','logo',...(extended?['article']:[])]);name(item.name);
+     if(item.article!==undefined)check(leagues.ARTICLES.includes(item.article),'article de compétition installé invalide.');
      if(item.shortName!==undefined)check(name(item.shortName).length<=40,'nom court trop long.');
      if(item.logo!==undefined)check(typeof item.logo==='string','logo de compétition installé invalide.');
     }
@@ -367,15 +369,17 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   if(ownCoach&&model.clubLife?.staffServices?.direction)model.clubLife.staffServices.direction.coach=ownCoach.name;
   const scopes=[['common',database,legacyCreation],['world',worldDatabase,internationalCreation],['world-pacific',pacificDatabase,pacificPack],['world-japan',japanDatabase,japanPack],['world-nationale',nationaleDatabase,nationalePack],['world-champ',champDatabase,champPack]];
   model.meta.creationCompetitions=Object.fromEntries(scopes.filter(([,db])=>db).map(([mode,db,pack])=>[mode,leagues.presentation(db,pack)]));
-  if(world)leagues.apply(model,leagues.presentation(edition,chosen));
+  if(world)leagues.apply(model,leagues.presentation(edition,chosen),chosen);
   // Le nom du pack entre après les autres remplacements et garde sa graphie exacte.
   for(const [index,mail] of (quotaMails||[]).entries()){
    if(!mail.ligueId||!Object.hasOwn(chosen.competitions,mail.ligueId))continue;
    const nom=model.meta.competitionIdentities[mail.ligueId].name;
    const morceaux=mail.corps.split(leagues.deChampionnat(leagues.baseName(mail.ligueId)));
-   model.clubLife.clubMail.mails[index].corps=morceaux.map(texte=>walk(texte,chosen,true)).join(leagues.deChampionnat(nom));
+   model.clubLife.clubMail.mails[index].corps=morceaux.map(texte=>walk(texte,chosen,true)).join(leagues.deChampionnat(nom,chosen.competitions[mail.ligueId].article));
   }
-  const projectCatalogue=(clubs,pack)=>walk(clubs,pack,false)||[];
+  // Pack v5 : les histoires de clubs du catalogue citent aussi le trophée ; elles suivent les noms de compétitions.
+  const projectCatalogue=(clubs,pack)=>{const out=walk(clubs,pack,false)||[],rename=pack&&leagues.renamer(databaseFor(pack.meta.databaseId),pack);return rename?rename(out):out;};
+  lastRename=leagues.renamer(edition,chosen);
   model.meta.catalogue=projectCatalogue(catalogue,creationPack);
   const selectedId=pack=>pack?.meta.id??'base';
   for(const [key,clubs,pack] of [['world',worldCatalogue,internationalCreation],['legacy',legacyCatalogue,legacyCreation],['pacific',pacificCatalogue,pacificPack],['japan',japanCatalogue,japanPack],['nationale',nationaleCatalogue,nationalePack],['champ',champCatalogue,champPack]]){
@@ -397,6 +401,9 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
  }
  // Données lues à part (fiche d'un club…) : même présentation que la dernière projection du modèle (pack actif compris).
  function projectExtra(value){return lastWalk?lastWalk(value):value;}
- return {inspect,install,get,project,installed,projectExtra};
+ // Donnée ajoutée après la projection du modèle (arrêts de « Continuer », coupes, édition archivée) : un pack v5
+ // y présente ses noms de compétitions ; sinon elle est rendue telle quelle.
+ function projectLate(value){return lastRename?lastRename(value):value;}
+ return {inspect,install,get,project,installed,projectExtra,projectLate};
 }
 module.exports={createStore,playerIdentity,analyse,readZip,imageInfo,crc32,LIMITS,WORLD_LIMITS};
