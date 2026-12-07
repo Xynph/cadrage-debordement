@@ -30,6 +30,9 @@ func executer() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	app._navigate("Composition"); await poser(20)
+	var onglet := app.find_child("TacticsVue_face", true, false) as Button
+	verifier(onglet != null, "onglet Face-à-face")
+	if onglet != null: onglet.pressed.emit(); await poser(20) # l'avis du staff y est (maquette A, 07/12/2026)
 	var bandeau := app.find_child("TacticsStaffAdvice", true, false)
 	verifier(bandeau != null, "bandeau de l'avis du staff")
 	var lignes: Array = []

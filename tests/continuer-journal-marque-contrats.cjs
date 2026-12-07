@@ -18,8 +18,9 @@ test('Monde : les jours de « Continuer » sont écrits marqués de la version d
     let model = jeu.regler(jeu.call('snapshot'));
     let jours = 0;
     for (let i = 0; i < 3; i++) {
-      model = jeu.regler(jeu.call('advance_until_event', { fromDate: model.meta.calendarToday }));
-      jours += model.meta.advanceUntilEvent.days;
+      const avance = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday });
+      jours += avance.meta.advanceUntilEvent.days;
+      model = jeu.regler(avance);
     }
     assert.ok(jours > 1, 'plusieurs jours avancés');
     const dir = path.join(dataDir, 'PrototypeGodot');

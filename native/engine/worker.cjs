@@ -114,7 +114,8 @@ COMMANDS.add('calendar_mail_decide');
 // Remplacer une seule séance d'un jour (Entraînement › Mois, fiche de séance ; calendar-planning.cjs swapSession).
 COMMANDS.add('calendar_session');
 // national_set_sheet, national_set_feuille_mode : feuille de match de la sélection et son réglage propre (international-native.cjs, 04/12/2026).
-const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match','national_set_sheet','national_set_feuille_mode'];
+// national_apply : candidature à un poste de sélectionneur (international-native.cjs, 07/12/2026).
+const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_apply','national_play_match','national_set_sheet','national_set_feuille_mode'];
 // Décisions courantes de la feuille de sélection (comme set_lineup) : réponse d'abord, écriture différée.
 const NATIONAL_SHEET_COMMANDS=new Set(['national_set_sheet','national_set_feuille_mode']);
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
@@ -562,9 +563,12 @@ function createBridge(options={}){
    }))run('S=null;loadedSaveText=null;');
    run("if(S){if(S.lnrMode)throw Error('Cette édition de carrière n’est pas prise en charge.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeFeuilleReprise();nativeReprendreOffresVente(S);nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());run("{const clubWorld=nativeSystems.domain('clubWorld');if(clubWorld.recoverHistory(S))clubWorld.validate(S);}");
   }catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
-  const national=makeNational(run,ctx,nationalFacts,options.internationalCareer===true,peek);
+  // Harnais de test (07/12/2026) : une carrière de test (createBridge sans `partieJoueur`, ou `posteDirect: true`) prend
+  // encore un poste libre de sélectionneur sans offre ; le jeu (partieJoueur) passe toujours par une candidature.
+  const national=makeNational(run,ctx,nationalFacts,options.internationalCareer===true,peek,
+   {posteDirect:options.posteDirect===undefined?options.partieJoueur!==true:options.posteDirect===true});
   // Avant-saison d'un sélectionneur seul (avant-saison.cjs) : les sélections suivent le jour du jeu.
-  ctx.nativeNationalTo=date=>national.advanceTo(date);ctx.nativeNationalToward=date=>national.advanceToward(date);
+  ctx.nativeNationalTo=date=>national.advanceTo(date);ctx.nativeNationalToward=date=>national.advanceToward(date);ctx.nativeNationalAvantSaison=()=>national.avantSaison();
   // Récap de fin de saison (season-recap.cjs) : même règle que « saison suivante » grisée (international-native.cjs),
   // pour une sélection dans l'intersaison du club (date ≥ jour du club : seul cas admis au chargement, initialize).
   // Une date restée avant le jour du club (état recomposé) garde le récap, comme main.
@@ -1119,7 +1123,7 @@ function createBridge(options={}){
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     // La première décision prise après la reprise part de la pause imposée au manager.
@@ -1284,6 +1288,8 @@ function createBridge(options={}){
      ctx.nativeAncienEffetsSimules=replay.effetsSimules!==true;
      // Avant effetsSelections : matchs de sélection sans fatigue ni blessure (international-native.cjs, lot F2).
      ctx.nativeAncienEffetsSelections=replay.effetsSelections!==true;
+     // Avant offresSelections : postes de sélectionneur d'avant le 07/12/2026 (offres d'office, prise de poste libre directe).
+     ctx.nativeAncienOffresSelections=replay.offresSelections!==true;
      // Avant staffSansRecu : une séance jouée sans reçu laissait la clôture retirer de la paie ordinaire les renforts
      // réglés après elle, et la prévision comptait leur forfait de la semaine.
      ctx.nativeAncienSansRecuStaff=replay.staffSansRecu!==true;
@@ -1947,6 +1953,7 @@ function createBridge(options={}){
      delete ctx.nativeAncienRecuStaff;
      delete ctx.nativeAncienEffetsSimules;
      delete ctx.nativeAncienEffetsSelections;
+     delete ctx.nativeAncienOffresSelections;
      delete ctx.nativeAncienSansRecuStaff;
      delete ctx.nativeAncienPrevisionSemaineOuverte;
     }
@@ -2124,7 +2131,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,transferts:actionJournal.TRANSFERTS});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,transferts:actionJournal.TRANSFERTS});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).
@@ -2458,7 +2465,7 @@ if(require.main===module){
  const careerSlotHost={get bridge(){return bridge;},set bridge(value){bridge=value;},get options(){return bridgeOptions;},create:createBridge,archivedOnExit:null};
  const careerSlotCommand=request=>careerSlots.command(request,careerSlotHost);
  const careerLoadCommands=new Set(['new_career','import','restore_checkpoint','recover_profile']);
- try{const rawSeed=process.env.CD_GODOT_SEED;let seed;if(rawSeed!==undefined){seed=Number(rawSeed);if(!/^(0|[1-9]\d*)$/.test(rawSeed)||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('CD_GODOT_SEED doit être un entier entre 0 et 4294967295.');}const index=process.argv.indexOf('--data-dir');/* Match en temps forts : mode de base du jeu. Repli sur le direct d'origine : CD_MATCH_TEMPS_FORTS=0. */const niveauTempsForts=process.env.CD_MATCH_TEMPS_FORTS==='0'?null:(process.env.CD_MATCH_TEMPS_FORTS_NIVEAU||'dynamique');bridgeOptions={partieJoueur:process.env.CD_HARNAIS_FEUILLE_HISTORIQUE!=='1',dailyCalendar:true,mandatoryPress:true,internationalCareer:true,deferredCommits:true,journal:true,lightErrors:true,...(process.argv.includes('--events')||process.env.CD_EVENTS==='1'?{onEvent:e=>{try{process.stderr.write('CD_EVENT '+JSON.stringify(e)+'\n');}catch{}}}:{}),...(niveauTempsForts?{matchHighlights:niveauTempsForts}:{}),...(seed===undefined?{}:{seed}),dataDir:index>=0?process.argv[index+1]:path.join(process.env.LOCALAPPDATA||require('node:os').homedir(),'CadrageDebordement','PrototypeGodot')};
+ try{const rawSeed=process.env.CD_GODOT_SEED;let seed;if(rawSeed!==undefined){seed=Number(rawSeed);if(!/^(0|[1-9]\d*)$/.test(rawSeed)||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('CD_GODOT_SEED doit être un entier entre 0 et 4294967295.');}const index=process.argv.indexOf('--data-dir');/* Match en temps forts : mode de base du jeu. Repli sur le direct d'origine : CD_MATCH_TEMPS_FORTS=0. */const niveauTempsForts=process.env.CD_MATCH_TEMPS_FORTS==='0'?null:(process.env.CD_MATCH_TEMPS_FORTS_NIVEAU||'dynamique');bridgeOptions={partieJoueur:process.env.CD_HARNAIS_FEUILLE_HISTORIQUE!=='1',dailyCalendar:true,mandatoryPress:true,internationalCareer:true,deferredCommits:true,journal:true,lightErrors:true,/* Poste de sélectionneur sans candidature : jamais dans le jeu (explicitement faux ici, quel que soit partieJoueur) ; seul l'argument du harnais, posé par engine_bridge.gd dans l'éditeur, l'active. */posteDirect:process.argv.includes('--harnais-poste-direct'),...(process.argv.includes('--events')||process.env.CD_EVENTS==='1'?{onEvent:e=>{try{process.stderr.write('CD_EVENT '+JSON.stringify(e)+'\n');}catch{}}}:{}),...(niveauTempsForts?{matchHighlights:niveauTempsForts}:{}),...(seed===undefined?{}:{seed}),dataDir:index>=0?process.argv[index+1]:path.join(process.env.LOCALAPPDATA||require('node:os').homedir(),'CadrageDebordement','PrototypeGodot')};
   bridgeOptions.archivedCareer=dataDir=>careerSlots.archivedCareer(dataDir,careerSlotHost.archivedOnExit);
   bridge=createBridge(bridgeOptions);
  }

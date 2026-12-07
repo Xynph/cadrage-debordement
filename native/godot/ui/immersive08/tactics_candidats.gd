@@ -18,8 +18,10 @@ const P = preload("res://ui/immersive08/projection.gd")
 const Carte = preload("res://ui/carte_joueur_survol.gd")
 const Poste = preload("res://ui/immersive08/tactics_poste.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const LIGNE := 33.0
 const ENCART := 720.0
+const ENCART_DESSOUS := 262.0
 
 static func lecture(app: Control) -> Dictionary:
 	if not app.management_ui.get("candidates_reading") is Dictionary:
@@ -70,12 +72,16 @@ static func build(app: Control, page: Control, zone: Rect2, premiere: Dictionary
 	compte.name = "TacticsCandidateCount"
 	D.line(bloc, Vector2(22, 48), Vector2(w - 22, 48), Charte.FILET)
 	var haut := 48.0 + avis_haut
-	var encart := Selection.place_premiere_ligne(app.model, slot)
-	var largeur_table := w - 44 - (encart_l + 24 if encart else 0.0)
-	if encart: _encart(app, bloc, Rect2(w - 22 - encart_l, haut + 8, encart_l, zone.size.y - haut - 16), slot, premiere, choisir)
-	var message := Kit.texte(bloc, 22, zone.size.y - 12, str(Selection.state(app).get("message", "")), Charte.IVOIRE_2, largeur_table)
+	var avec_encart := Selection.place_premiere_ligne(app.model, slot)
+	# Petite fenêtre : à côté, le tableau n'aurait plus la place de ses colonnes ; l'encart passe dessous.
+	var dessous := ENCART_DESSOUS if avec_encart and C.dense() else 0.0
+	var largeur_table := w - 44 - (encart_l + 24 if avec_encart and dessous == 0.0 else 0.0)
+	if avec_encart:
+		var place := Rect2(w - 22 - encart_l, haut + 8, encart_l, zone.size.y - haut - 16) if dessous == 0.0 else Rect2(22, zone.size.y - dessous, w - 44, dessous - 8)
+		encart(app, bloc, place, slot, premiere, choisir)
+	var message := Kit.texte(bloc, 22, zone.size.y - dessous - 12, str(Selection.state(app).get("message", "")), Charte.IVOIRE_2, largeur_table)
 	message.name = "TacticsCandidateMessage"
-	var colonnes := _colonnes(largeur_table)
+	var colonnes := _colonnes(app, slot, largeur_table)
 	var entete := Control.new()
 	entete.name = "TacticsCandidateHeader"
 	entete.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -86,7 +92,7 @@ static func build(app: Control, page: Control, zone: Rect2, premiere: Dictionary
 	defilement.follow_focus = true
 	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	bloc.add_child(defilement)
-	var bas := zone.size.y - 30
+	var bas := zone.size.y - dessous - 30
 	D.place(defilement, Rect2(22, haut + 38, largeur_table, bas - haut - 38))
 	var lignes := Control.new()
 	lignes.name = "TacticsCandidateRows"
@@ -105,18 +111,74 @@ static func build(app: Control, page: Control, zone: Rect2, premiere: Dictionary
 	defilement.get_v_scroll_bar().value_changed.connect(func(valeur: float): Selection.state(app).scroll = int(valeur))
 	return bloc
 
-## Colonnes du tableau selon sa largeur : [clé, titre, x, largeur, alignement à droite].
-## Statut court (« Titulaire n° 1 », « Rempl. n° 17 » : le lien d'action dit déjà « Échanger ») : sa place va à la colonne
-## Joueur, pour l'initiale et le nom complet à 1280 (demande du 04/12/2026). La condition (barre + pourcentage, ≈ 94 unités)
-## finit avant le statut.
-static func _colonnes(largeur: float) -> Dictionary:
-	var k := largeur / 2204.0
-	return {"name":[8, 782 * k], "positions":[800 * k, 112 * k], "note":[920 * k, 200 * k], "condition":[1140 * k, 270 * k],
-		"status":[1420 * k, largeur - 1420 * k - 200 * k], "action":[largeur - 190 * k, 180 * k]}
+## Colonnes du tableau, mesurées sur leur contenu (police plancher comprise) : [x, largeur] par clé. Faute de place
+## (encart première ligne, petite fenêtre) : marques abrégées, postes resserrés, barre de condition plus courte puis
+## retirée ; jamais une colonne sur sa voisine. La place libre va surtout au nom et au statut.
+static func _colonnes(app: Control, slot: int, largeur: float) -> Dictionary:
+	var nom := 0.0
+	var postes := 0.0
+	var serres := 0.0
+	var statut_lien := Kit.largeur("Titulaire n° 15", 18)
+	var statut_seul := 0.0
+	for person: Dictionary in app.model.get("squad", []):
+		nom = maxf(nom, Kit.largeur(Kit.casse(str(person.get("name", "")), true), 18))
+		var t := Selection.positions(person)
+		postes = maxf(postes, Kit.largeur(t, 16))
+		serres = maxf(serres, Kit.largeur(t.replace(" · ", "·"), 16))
+		var s := statut(app, person, slot)
+		if str(s.action).is_empty(): statut_seul = maxf(statut_seul, Kit.largeur(str(s.texte), 18))
+		else: statut_lien = maxf(statut_lien, Kit.largeur(str(s.texte), 18))
+	var info := (maxf(14.0, C.px(18)) + 8.0) / C.density
+	nom += 40.0 + info + 8.0
+	var action := Kit.largeur("Échanger →", 18) + 14.0
+	var valeur := maxf(64.0, Kit.largeur("! 100 %", 18) + 10.0)
+	var barre := 76.0
+	var courte := false
+	var ecart := 14.0
+	var titre_note := Kit.largeur("AU POSTE ▼", 16) + 4.0
+	var titre_postes := Kit.largeur("POSTES ▼", 16) + 4.0
+	var statut_l := maxf(Kit.largeur("Titulaire n° 15", 18), statut_seul - action) + 8.0
+	var l := {}
+	for essai in 6:
+		var marque := maxf(Poste.largeur_marque(1, courte), Poste.largeur_marque(2, courte))
+		l = {"name":nom, "positions":maxf(titre_postes, (serres if essai >= 3 else postes) + 8.0),
+			"note":maxf(titre_note, 32.0 + Poste.ecart_marque() + marque + 4.0), "condition":barre + valeur, "status":statut_l}
+		var total := 8.0 + action
+		for cle: String in l: total += float(l[cle]) + ecart
+		if total <= largeur: break
+		match essai:
+			0: courte = true
+			1: ecart = 8.0
+			2: barre = 30.0
+			4: barre = 0.0
+	var libre := largeur - 8.0 - action
+	for cle: String in l: libre -= float(l[cle]) + ecart
+	if libre < 0.0: l.positions = maxf(titre_postes, float(l.positions) + libre)
+	else:
+		var parts := {"name":.42, "positions":.14, "note":.06, "condition":.08, "status":.30}
+		for cle: String in l: l[cle] = float(l[cle]) + libre * float(parts[cle])
+	var colonnes := {"barre":barre, "valeur":valeur, "courte":courte}
+	var x := 8.0
+	for cle: String in ["name", "positions", "note", "condition", "status"]:
+		colonnes[cle] = [x, l[cle]]
+		x += float(l[cle]) + ecart
+	colonnes.action = [largeur - action, action - 10.0]
+	return colonnes
+
+## Postes d'un candidat dans sa colonne : « 11 · 12 · 13 », resserré s'il le faut ; au-delà, les premiers et « +n ».
+static func texte_postes(texte: String, largeur: float, taille: int = 16) -> String:
+	if Kit.largeur(texte, taille) <= largeur: return texte
+	var postes := texte.split(" · ")
+	var serre := "·".join(postes)
+	var n := postes.size() - 1
+	while n > 0 and Kit.largeur(serre, taille) > largeur:
+		serre = "·".join(postes.slice(0, n)) + " +%d" % (postes.size() - n)
+		n -= 1
+	return serre
 
 static func _entete(app: Control, entete: Control, colonnes: Dictionary, remplir: Callable) -> void:
 	var etat := lecture(app)
-	var large := float(colonnes.note[1]) >= 180
+	var large := float(colonnes.positions[1]) >= Kit.largeur("POSTES MAÎTRISÉS ▼", 16)
 	for colonne: Array in [["name", "Joueur"], ["positions", "Postes maîtrisés" if large else "Postes"], ["note", "Au poste"], ["condition", "Condition"], ["status", "Statut"]]:
 		var cle: String = colonne[0]
 		var place: Array = colonnes[cle]
@@ -153,7 +215,9 @@ static func statut(app: Control, person: Dictionary, slot: int) -> Dictionary:
 		var raison := "Non qualifié au poste" if dispo.etat in ["apte", "reprise"] else str(dispo.texte)
 		return {"texte":raison, "couleur":Charte.IVOIRE_2, "eligible":false, "action":""}
 	if source >= 0:
-		return {"texte":("Titulaire n° %d" if source < 15 else "Rempl. n° %d") % (source + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":"Échanger →"}
+		# Maillot visé vide : le joueur y est déplacé, il n'y a personne avec qui échanger.
+		var action := "Déplacer →" if Selection.slot(app.model, slot).get("playerId") == null else "Échanger →"
+		return {"texte":("Titulaire n° %d" if source < 15 else "Rempl. n° %d") % (source + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":action}
 	var texte := "Hors groupe"
 	if dispo.etat in ["selection", "reprise"]: texte += " · " + str(dispo.texte).to_lower()
 	return {"texte":texte, "couleur":Charte.IVOIRE, "eligible":true, "action":"Choisir →"}
@@ -224,8 +288,11 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 	var bouton := Selection.PlayerButton.new()
 	bouton.name = "TacticsCandidate_" + id.validate_node_name()
 	bouton.set_meta("player_id", id)
-	Kit.styler_ligne(bouton, Charte.PANNEAU_2 if rang % 2 == 1 else Charte.PANNEAU, actuel)
 	parent.add_child(bouton)
+	# Rayure et survol communs à toutes les listes du jeu ; la place tenue garde son fond et son repère.
+	bouton.focus_mode = Control.FOCUS_ALL
+	var fond_ligne = SurvolLigne.appliquer(bouton, actuel, Charte.PANNEAU_3 if actuel else Charte.PANNEAU, app.accent)
+	fond_ligne.rang_fixe = rang
 	D.place(bouton, Rect2(0, rang * LIGNE, largeur, LIGNE))
 	Selection.wire(bouton, app, id, source, -1, str(person.get("name", "")))
 	if actuel: Kit.marqueur(bouton, Rect2(1, 5, 4, LIGNE - 10))
@@ -247,22 +314,24 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 	var place_nom := maxf(40.0, float(colonnes.name[1]) - 40.0 - (maxf(14.0, C.px(18)) + 8.0) / C.density)
 	var lien_nom := Kit.nom(app, bouton, Rect2(colonnes.name[0] + 36, 3, minf(place_nom, Kit.largeur(nom_joueur, 18) + 6), 27), nom_joueur, id, "TacticsCandidateName_" + id.validate_node_name(), encre)
 	lien_nom.accessibility_name = nom_complet + " · fiche joueur"
-	Kit.texte(bouton, colonnes.positions[0], 23, Selection.positions(person), Charte.IVOIRE_3 if gris else Charte.IVOIRE_2, colonnes.positions[1], 16)
+	var postes := Kit.texte(bouton, colonnes.positions[0], 23, texte_postes(Selection.positions(person), float(colonnes.positions[1]) - 4.0), Charte.IVOIRE_3 if gris else Charte.IVOIRE_2, colonnes.positions[1], 16)
+	postes.name = "TacticsCandidatePositions"
 	var non_qualifie := str(s.texte) == "Non qualifié au poste"
 	# Note au poste en lettre + familiarité (les étoiles ont été rejetées par Léo le 21/11/2026, le chiffre le 24/11) ;
 	# le tri reste sur la note cachée.
 	# Non qualifié : sa lettre reste visible (grisée), jamais une pastille vide.
 	var note: Dictionary = Selection.lettre(app.model, person, slot)
 	var familiarite := -1 if non_qualifie else Selection.familiarite(app.model, person, slot)
-	Poste.poser(bouton, Rect2(colonnes.note[0], 8, colonnes.note[1], 18), note, familiarite, "TacticsCandidateRating", true, false, gris)
-	# Colonne Condition : barre + pourcentage tiennent dans la colonne (la barre rétrécit quand le tableau est étroit),
-	# jamais sur le statut qui suit.
-	var barre := clampf(float(colonnes.condition[1]) - 70.0, 30.0, 76.0)
+	Poste.poser(bouton, Rect2(colonnes.note[0], 8, colonnes.note[1], 18), note, familiarite, "TacticsCandidateRating", true, bool(colonnes.courte), gris)
+	# Colonne Condition : barre + pourcentage tiennent dans la colonne (barre courte ou absente quand le tableau est
+	# étroit), jamais sur le statut qui suit.
+	var barre := float(colonnes.barre)
+	var valeur := float(colonnes.valeur)
 	if gris:
 		var v: Variant = person.get("condition")
-		Kit.texte(bouton, colonnes.condition[0] + barre + 64, 23, ("%d %%" % roundi(float(v))) if v is int or v is float else "—", Charte.IVOIRE_3, 74, 18, HORIZONTAL_ALIGNMENT_RIGHT)
+		Kit.texte(bouton, colonnes.condition[0] + barre + valeur, 23, ("%d %%" % roundi(float(v))) if v is int or v is float else "—", Charte.IVOIRE_3, valeur - 4.0, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 	else:
-		Kit.condition(bouton, colonnes.condition[0], 23, person.get("condition"), barre)
+		Kit.condition(bouton, colonnes.condition[0], 23, person.get("condition"), barre, valeur)
 	# Sans lien d'action (non qualifié, blessé) : le statut prend aussi la place de l'action (« Non qualifié au poste » entier à 1280).
 	var place_statut: float = colonnes.status[1] if not str(s.action).is_empty() and Selection.editable(app) else largeur - float(colonnes.status[0]) - 8.0
 	var texte := Kit.texte(bouton, colonnes.status[0], 23, str(s.texte), s.couleur, place_statut)
@@ -319,7 +388,9 @@ static func liberer(app: Control, id: String, slot: int) -> void:
 
 static func _message(app: Control) -> void:
 	var label := app.root_content.find_child("TacticsCandidateMessage", true, false) as Label
-	if label != null: label.text = str(Selection.state(app).get("message", ""))
+	if label == null: return
+	label.text = str(Selection.state(app).get("message", ""))
+	label.visible = not label.text.is_empty()
 
 ## Nom dans l'encart : « K. Fairclough » ; écran compact : le nom de famille seul, l'initiale coûtait la place du nom.
 static func _nom_encart(nom_complet: String) -> String:
@@ -343,11 +414,12 @@ static func _phrase_regle(premiere: Dictionary, slot: int) -> String:
 	var poste_courant := {}
 	for poste: Dictionary in premiere.postes:
 		if int(poste.titulaire) == slot or int(poste.remplacant) == slot: poste_courant = poste
+	if slot < 0: return "Loi 3 · %d formés requis · %d sur la feuille" % [cible, formes]
 	return "Loi 3 · %d formés requis · le n° %d reste %s formé" % [cible, slot + 1, str(poste_courant.get("libelle", "première ligne")).to_lower()]
 
 ## Encart « Première ligne formée » (emprunt de la variante 3) : la règle en une phrase, puis pilier gauche, talonneur,
 ## pilier droit avec le titulaire, le remplaçant désigné et le nombre de formés parmi eux.
-static func _encart(app: Control, bloc: Control, zone: Rect2, slot: int, premiere: Dictionary, choisir: Callable) -> void:
+static func encart(app: Control, bloc: Control, zone: Rect2, slot: int, premiere: Dictionary, choisir: Callable) -> void:
 	var cadre := D.rect(bloc, zone, Charte.PANNEAU, Charte.RAYON_CARTE)
 	cadre.name = "TacticsFrontRowRule"
 	cadre.mouse_filter = Control.MOUSE_FILTER_PASS
