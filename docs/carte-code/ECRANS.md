@@ -156,6 +156,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Centre compact : onglet Centre (détection, centre, rencontres, équipe première) | `ui/immersive08/centre_compact_page_centre.gd` | `_centre` L6 |
 | Centre compact : onglets Parcours et Centres | `ui/immersive08/centre_compact_parcours_centres.gd` | `_parcours` L7, `_centres` L73 |
 | Centre compact : onglets Filières, Passerelle pro, Générations | `ui/immersive08/centre_compact_filieres_passerelle.gd` | `_filieres` L6, `_passerelle` L106, `_generations` L171 |
+| Centre › Générations (la rivière : rubans par saison, génération choisie à droite, liste en petite fenêtre) ; données `riviere` en lecture seule dans `native/engine/academy.cjs` | `ui/immersive08/centre_generations.gd` | `poser`, `generations`, `_riviere`, `_panneau`, `fenetre` |
 | Suivi des jeunes | `ui/academy_follow_up_view.gd` | — |
 
 ## Compétition

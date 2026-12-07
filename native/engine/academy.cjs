@@ -208,7 +208,26 @@ function factory(){
   office(s,s.club);check(obj(n.offices)&&Object.keys(n.offices).length<=s.clubs.length-1,'bureaux invalides.');for(const [c,o]of Object.entries(n.offices)){check(/^\d+$/.test(c)&&int(Number(c),0,s.clubs.length-1)&&Number(c)!==s.club,'bureau invalide.');if(worldTopology(s))shape(o,keys.slice(0,4).join(' '),keys.slice(4).join(' '));else shape(o,keys.join(' '));office(o,Number(c));}
   loanReturnPlan(s);finiteTree(n);return true;
  }catch(error){if(String(error.message).startsWith("Formation :"))throw error;throw Error("Formation : données incohérentes.");}}
- return {project,validate,execute,installHooks};
+ // Rivière des générations (07/12/2026), lecture seule : passés pro de chaque saison gardée, leur chemin depuis (minutes
+ // et sélections), et les jeunes suivis qui ont quitté le centre. Rien n'est ajouté à la carrière ni inventé : une saison
+ // dont les pros ou les départs ne sont plus connus est absente de la liste correspondante.
+ function riviere(base){const s=S,st=s?.v101to104,pro=s?.v77Promotions;if(!base?.active||!st||!pro||(!st.archive.length&&!pro.promotions.length))return base;
+  const promos=new Map([...(pro.history||[]).map(h=>[h.season,h.promotions]),[pro.season,pro.promotions]]),saisons=new Map(st.archive.map(h=>[h.season,h]));
+  const ou=new Map();for(const p of s.economy?.freeAgents||[])ou.set(p.id,{p,clubId:null});for(const a of s.aiRoster?.academies||[])for(const p of a.players)ou.set(p.id,{p,clubId:a.clubId});for(const c of s.clubs)for(const p of c.players)ou.set(p.id,{p,clubId:c.id});
+  const retraites=new Map((s.development.retired||[]).map(p=>[p.id,p.minutes||0])),caps=s.national?.career&&typeof nativeCallups!=='undefined'?nativeCallups.internationalStatus(s.national.career).caps:new Map();
+  const ici=new Set(s.development.academy.map(p=>p.id)),passes=new Set([...promos.values()].flatMap(l=>l.map(x=>x.playerId)));
+  const promus=[...promos].map(([season,l])=>({season,joueurs:l.map(x=>{const f=ou.get(x.playerId);return {id:x.playerId,name:x.name,pos:x.pos,clubId:f?f.clubId:null,minutes:f?f.p.dev?.careerMinutes||0:retraites.get(x.playerId)||0,selections:caps.get(x.playerId)?.career||0};})}));
+  const partis=[];for(const h of st.archive){if(h.season>=s.season)continue;const suite=saisons.get(h.season+1);
+   // Sans les pros de la saison suivante, un départ ne se distingue plus d'un passage pro : saison laissée inconnue.
+   if(!suite&&h.season!==s.season-1)continue;if(!promos.has(h.season+1)&&!(suite&&suite.graduates===0))continue;
+   const restes=new Set(suite?suite.players.map(p=>p.id):[]);
+   // La photo de saison s'arrête à 35 jeunes : les sortis d'âge gardent en plus leur origine (centre et saison).
+   const sortis=new Map(h.players.filter(p=>!restes.has(p.id)).map(p=>[p.id,p]));
+   for(const {p} of ou.values())if(p.population?.origin==='academy'&&p.population.clubId===s.club&&p.population.season===h.season)sortis.set(p.id,p);
+   partis.push({season:h.season,joueurs:[...sortis.values()].filter(p=>!ici.has(p.id)&&!passes.has(p.id)&&ou.get(p.id)?.clubId!==s.club).map(p=>({id:p.id,name:p.name,pos:p.pos,clubId:ou.get(p.id)?.clubId??null}))});}
+  base.riviere={promus,partis};return base;
+ }
+ return {project:()=>riviere(project()),riviere,validate,execute,installHooks};
 }
 module.exports={files,commands,factory};
 
