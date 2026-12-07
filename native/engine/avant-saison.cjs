@@ -6,10 +6,15 @@
 // commande qui fait avancer le calendrier du moteur (finir une semaine, jouer, s'entraîner,
 // préparation sans match) ouvre d'abord le calendrier : les séquences du moteur sont identiques
 // à celles d'une carrière ouverte le 17 août. Détail : docs/debut-13-juillet-20261113.md.
+// Calendrier des sélections (06/12/2026) : le marqueur `calendrierInternational`, écrit seulement à la création
+// d'une carrière (new_career), dit comment les sélections vivent l'avant-saison. « avant-saison » (sélectionneur seul) :
+// elles suivent le jour du jeu, la sélection dirigée joue ses matchs d'été ; absent (club, carrières d'avant) : elles restent
+// datées du 17 août jusqu'à l'ouverture, comme avant, rien ne change. « ouverture » : valeur réservée au lot B
+// (nomination en plein été), acceptée par la validation, non écrite à ce jour.
 const files=Object.freeze([]),commands=Object.freeze(['preseason_advance']);
 const FIRST_DAY='2026-07-13';
 function factory(){
- const g=globalThis,DAY=86400000,FIRST_DAY='2026-07-13';
+ const g=globalThis,DAY=86400000,FIRST_DAY='2026-07-13',MARKERS=['avant-saison','ouverture'];
  const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const dayOf=iso=>Math.floor(Date.parse(iso+'T00:00:00Z')/DAY);
  const iso=day=>new Date(day*DAY).toISOString().slice(0,10);
@@ -19,24 +24,50 @@ function factory(){
  // Ouverture du calendrier du moteur : premier jour de la semaine 0 de la saison en cours.
  const opening=s=>W().calendarToday({...s,round:0,worldMode:{...s.worldMode,day:0}});
  function pending(s){return world(s)&&object(s.preseason)&&s.round===0&&!(s.worldMode.day>0)?s.preseason:null;}
- function create(s){
+ // `marker` : écrit seulement par new_career (« avant-saison » ou « ouverture ») ; absent, l'état garde ses 2 clés.
+ function create(s,marker){
   if(!world(s)||s.season!==1||s.round!==0)return null;
   if(dayOf(FIRST_DAY)>=dayOf(opening(s)))return null;
-  s.preseason={version:1,today:FIRST_DAY};
+  if(marker!==undefined&&!MARKERS.includes(marker))throw Error('Calendrier des sélections inconnu.');
+  s.preseason={version:1,today:FIRST_DAY,...(marker===undefined?{}:{calendrierInternational:marker})};
   return s.preseason;
  }
- function open(s){if(s&&s.preseason!==undefined)delete s.preseason;return true;}
+ // Les sélections suivent le jour de l'avant-saison (sélectionneur seul, partie créée avec le marqueur).
+ const follows=s=>pending(s)?.calendrierInternational==='avant-saison';
+ // Jour des sélections quand elles suivent l'avant-saison, sinon null.
+ const followDay=s=>follows(s)?s.preseason.today:null;
+ // Les sélections rejoignent `date` (international-native.cjs, advanceTo) ; refusé, sans rien changer, si un match de leur
+ // sélection dirigée tombe avant.
+ function followTo(date){
+  if(typeof nativeNationalTo!=='function')throw Error('Les sélections ne suivent pas l’avant-saison.');
+  nativeNationalTo(date);
+ }
+ function open(s){
+  if(s&&s.preseason!==undefined){
+   if(follows(s))followTo(opening(s));
+   delete s.preseason;
+  }
+  return true;
+ }
  function advanceDay(s,from){
   const st=pending(s);if(!st)throw Error('Aucune avant-saison en cours.');
   if(from!==st.today)throw Error('La date de carrière a changé.');
   const next=dayOf(st.today)+1;
+  // Sélections d'abord : un match de la sélection dirigée refuse le jour suivant, la date du jeu ne bouge pas.
+  if(follows(s))followTo(iso(Math.min(next,dayOf(opening(s)))));
   if(next>=dayOf(opening(s)))open(s);else st.today=iso(next);
   return true;
  }
  function advance(s,payload){
   const st=pending(s);if(!st)throw Error('Aucune avant-saison en cours.');
   if(!object(payload)||payload.fromDate!==st.today||!['semaine','saison'].includes(payload.until))throw Error('Avance d’avant-saison invalide.');
-  const goal=payload.until==='saison'?dayOf(opening(s)):dayOf(st.today)+7;
+  let goal=payload.until==='saison'?dayOf(opening(s)):dayOf(st.today)+7;
+  // Sélections : l'avance s'arrête au jour du match de la sélection dirigée, qu'il faut jouer.
+  if(follows(s)){
+   if(typeof nativeNationalToward!=='function')throw Error('Les sélections ne suivent pas l’avant-saison.');
+   goal=dayOf(nativeNationalToward(iso(Math.min(goal,dayOf(opening(s))))));
+   if(goal===dayOf(st.today))throw Error('Joue ton match international avant de changer de jour.');
+  }
   if(goal>=dayOf(opening(s)))open(s);else st.today=iso(goal);
   return {preseasonAdvance:{today:pending(s)?.today??null}};
  }
@@ -60,7 +91,8 @@ function factory(){
  }
  function validate(s){
   const st=s?.preseason;if(st===undefined)return true;
-  if(!(object(st)&&Object.keys(st).length===2&&st.version===1&&valid(st.today)&&s.season===1&&s.round===0&&!s.live&&st.today>=FIRST_DAY&&dayOf(st.today)<dayOf(opening(s))))throw Error('Avant-saison : état invalide.');
+  const marked=object(st)&&Object.hasOwn(st,'calendrierInternational');
+  if(!(object(st)&&Object.keys(st).length===(marked?3:2)&&(!marked||MARKERS.includes(st.calendrierInternational))&&st.version===1&&valid(st.today)&&s.season===1&&s.round===0&&!s.live&&st.today>=FIRST_DAY&&dayOf(st.today)<dayOf(opening(s))))throw Error('Avant-saison : état invalide.');
   return true;
  }
  // Toute avance du calendrier du moteur (entraînement de la semaine, fin de semaine), y compris
@@ -73,7 +105,7 @@ function factory(){
    Object.assign(wrapped,original);g[name]=wrapped;}
   return true;
  }
- const api=Object.freeze({FIRST_DAY,create,pending,open,advanceDay,decorate,opening});
+ const api=Object.freeze({FIRST_DAY,create,pending,open,advanceDay,decorate,opening,follows,followDay});
  g.CDPreseason=api;
  return {project,validate,execute,installHooks};
 }

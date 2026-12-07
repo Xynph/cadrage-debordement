@@ -60,7 +60,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   const lionsTeam = { id: competitions.LIONS, name: teamNames[competitions.LIONS], flagCode: null };
   const read = (source = 'S') => JSON.parse(run(`JSON.stringify(${source}?.national??null)`));
   const supported = () => !!run('CDWorldCareer.active(S)&&S.worldMode.day!==undefined');
-  const worldDay = () => run('CDWorldCareer.calendarToday(S)');
+  // Jour des sélections : le jour de l'avant-saison quand elles la suivent (sélectionneur seul, marqueur
+  // `calendrierInternational` = « avant-saison », avant-saison.cjs), sinon la date du calendrier du moteur.
+  const worldDay = () => run("typeof CDPreseason!=='undefined'?CDPreseason.followDay(S):null") ?? run('CDWorldCareer.calendarToday(S)');
   const ended = () => peek("S.phase==='ended'");
   const nextOpening = () => run('CDWorldCareer.nextOpening(S)');
   // Saison du club close, sélection en attente de la prochaine ouverture : « saison suivante » grisée (project,
@@ -373,6 +375,27 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return offSeason;
   }
 
+  // Avant-saison d'un sélectionneur seul : les sélections rejoignent `goal` jour par jour, sur une copie du profil, écrite une
+  // seule fois à l'arrivée ; la carrière ne bouge pas si un match de la sélection dirigée tombe avant (« Joue ton match
+  // international avant de changer de jour. »). `toward` : s'arrête plutôt au jour de ce match et rend la date atteinte.
+  function advanceTo(goal, toward = false) {
+    let profile = read();
+    if (!profile) throw Error('Les sélections sont indisponibles dans cette carrière.');
+    if (goal < profile.career.date) throw Error('La date de carrière a changé.');
+    if (goal === profile.career.date) return goal;
+    let moved = profile;
+    while (moved.career.date < goal) {
+      try { moved = advanceProfile(moved, dateAfter(moved.career.date)); }
+      catch (error) {
+        if (!toward || error.code !== 'INTERNATIONAL_MATCH_PENDING') throw error;
+        break;
+      }
+    }
+    if (moved !== profile) { validate(moved); write(moved); }
+    return moved.career.date;
+  }
+  const advanceToward = goal => advanceTo(goal, true);
+
   function checkSeason() {
     const profile = read();
     if (profile && ended() && profile.career.date !== nextOpening()) throw Error('Termine les journées de l’intersaison avant de changer de saison.');
@@ -484,6 +507,10 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       model.meta.calendarCadence={day:(new Date(date+'T00:00:00Z').getUTCDay()+6)%7,matchReady:false,canAdvance:waiting&&!current};
     }
     if (current && !model.live) model.meta.nationalMatchToday=true;
+    // Avant-saison d'un sélectionneur seul : le jour du match de sa sélection, pas de jour suivant avant de l'avoir joué.
+    if (current && model.meta.calendarCadence?.preseason && run("typeof CDPreseason!=='undefined'&&CDPreseason.follows(S)")) {
+      model.meta.calendarCadence = {...model.meta.calendarCadence, canAdvance:false};
+    }
     if (!managedClub) { model.next=null; model.calendar=[]; }
   }
   // Offres de poste (30/11/2026) : un courrier par offre et par saison, mémorisé dans `offersAnnounced`
@@ -677,6 +704,6 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return withTables(edition);
   }
 
-  return { initialize, validate, advance, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, attenteReouverture };
+  return { initialize, validate, advance, advanceTo, advanceToward, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, attenteReouverture };
 };
 module.exports.regleAttenteReouverture = regleAttenteReouverture;

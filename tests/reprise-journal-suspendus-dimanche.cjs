@@ -39,7 +39,11 @@ function ecrire(partie, coupure) {
     model = jeu.regler(jeu.call('snapshot'));
     for (let j = 0; j < 200 && model.meta.calendarToday < FIN; j++) {
       model = jeu.regler(model);
-      const r = jeu.brut('advance_day', { fromDate: model.meta.calendarToday });
+      // La sélection joue ses matchs : le jour de la rencontre, on la joue (calendrier d'été des sélections).
+      const match = model.international?.currentManagedFixture;
+      const r = match && match.date === model.meta.calendarToday
+        ? jeu.brut('national_play_match', { fromDate: match.date, fixtureId: match.id })
+        : jeu.brut('advance_day', { fromDate: model.meta.calendarToday });
       assert.equal(r.ok, true, 'advance_day ' + model.meta.calendarToday + ' : ' + r.error);
       model = r.model;
     }

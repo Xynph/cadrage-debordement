@@ -112,6 +112,8 @@ const NATIONAL_SHEET_COMMANDS=new Set(['national_set_sheet','national_set_feuill
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
 COMMANDS.add('national_edition');
 const NATIONAL_ONLY_COMMANDS=new Set(['new_career','import','save','advance_day','next_season',...NATIONAL_COMMANDS]);
+// Avant-saison d'un sélectionneur seul : l'avance par semaine ou jusqu'à l'ouverture lui est aussi permise.
+const NATIONAL_ONLY_PRESEASON='preseason_advance';
 const FULL_VALIDATION=new Set(['new_career','import','finish_round','next_season']);
 const BLOCKED_AFTER_RESULT=new Set(['begin_match','tick','pause','delegate','train','auto_lineup','substitute','next_season','match_incident_choice']);
 function applicationRoot(engineDirectory=__dirname){
@@ -534,6 +536,8 @@ function createBridge(options={}){
    run("if(S){if(S.lnrMode)throw Error('Cette édition de carrière n’est pas prise en charge.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeFeuilleReprise();nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());run("{const clubWorld=nativeSystems.domain('clubWorld');if(clubWorld.recoverHistory(S))clubWorld.validate(S);}");
   }catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
   const national=makeNational(run,ctx,nationalFacts,options.internationalCareer===true,peek);
+  // Avant-saison d'un sélectionneur seul (avant-saison.cjs) : les sélections suivent le jour du jeu.
+  ctx.nativeNationalTo=date=>national.advanceTo(date);ctx.nativeNationalToward=date=>national.advanceToward(date);
   // Récap de fin de saison (season-recap.cjs) : même règle que « saison suivante » grisée (international-native.cjs),
   // pour une sélection dans l'intersaison du club (date ≥ jour du club : seul cas admis au chargement, initialize).
   // Une date restée avant le jour du club (état recomposé) garde le récap, comme main.
@@ -1366,7 +1370,7 @@ function createBridge(options={}){
     }
     const advancesCareer=PRESS_PROGRESSION.has(command)||debrief(command,payload);
     updatePressPolicy();
-    if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command))throw Error('Cette décision est réservée au manager d’un club.');
+    if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command)&&!(command===NATIONAL_ONLY_PRESEASON&&run("typeof CDPreseason!=='undefined'&&CDPreseason.follows(S)")))throw Error('Cette décision est réservée au manager d’un club.');
     if(ctx.nativeMandatoryPress&&advancesCareer)run('nativeSystems.domain("press").guardProgress()');
     mark('garde');
     // Copie d'annulation : le magasin ne contient que des chaînes (immuables), une copie superficielle
@@ -1732,7 +1736,10 @@ function createBridge(options={}){
       if(process.env.CD_DIRECTIONS_CLUBS!=='0')run('nativeClubDirections.create(S,nativeCreationVariation.seed)');
       delete ctx.nativeCreationVariation;
       // Début de carrière Monde : lundi 13 juillet 2026 (club seul ; les rôles de sélection gardent leur agenda).
-      if(payload.nationalRole===undefined||payload.nationalRole==='club')run('CDPreseason.create(S)');
+      // Marqueur du calendrier des sélections (avant-saison.cjs) : le sélectionneur seul les joue dès le 13/07 ; le club
+      // (sans marqueur, sélections à l'ouverture comme avant) et le double poste (hors lot, sans avant-saison) ne changent pas.
+      if(payload.nationalRole==='nation')run("CDPreseason.create(S,'avant-saison')");
+      else if(payload.nationalRole===undefined||payload.nationalRole==='club')run('CDPreseason.create(S)');
       // Départ de la partie (reprise.cjs) : juillet par défaut, date du club, ou veille de la 1re journée.
       // Sans « start » (outils, tests hérités, intégrations), la carrière s'ouvre comme avant, le 17 août,
       // sans préparation choisie : les séquences figées restent identiques. L'écran de création l'envoie toujours.
