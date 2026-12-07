@@ -56,7 +56,7 @@ func installations_direct() -> void:
 	# Le devis peut être non engageable (phase, trésorerie : le moteur arbitre) : le clic part quand même, sans boîte.
 	check(node("ClubFacilityNextLevel") != null, "Installations : coût et niveau suivant lus sur la tuile avant le clic")
 	engager.pressed.emit()
-	check(app.last_command == "club_facility_upgrade" and node("ClubConfirmation") == null and windows().is_empty(), "Installations : un clic engage, sans confirmation (" + str(app.last_command) + ")")
+	check(app.last_command == "club_facility_upgrade" and node("ClubConfirmation") == null and windows().is_empty(), "Installations : le clic envoie la commande, sans confirmation (bouton " + ("grisé dans cette carrière : clic simulé, le moteur arbitre" if engager.disabled else "actif") + ", " + str(app.last_command) + ")")
 	await wait_engine()
 
 func command(id: String, payload: Dictionary = {}) -> bool:

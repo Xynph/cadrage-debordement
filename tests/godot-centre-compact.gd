@@ -110,6 +110,12 @@ func controler(taille: Vector2i) -> void:
 	var listes: int = donnees.get("centers", []).filter(func(c: Dictionary): return not c.get("own", false) and (not donnees.get("world", false) or c.get("scouted", false) or int(c.get("count", 0)) > 15)).size()
 	var onglet_centres := app.find_child("CentreOnglet_Centres", true, false) as Button
 	verifier(listes > 0 and onglet_centres != null and onglet_centres.text.ends_with(" %d" % listes), cle + " : compteur de l'onglet Centres = centres listés (" + str(listes) + ", « " + (onglet_centres.text if onglet_centres != null else "absent") + " »)")
+	# Passerelle pro = jeunes pros et prêtables + prêts ; Générations = passées + « En cours » : jamais « 0 » quand la page liste des lignes.
+	var jeunes_pros: int = donnees.get("seniors", []).filter(func(s: Dictionary): return int(s.age) <= 23 or s.get("loanEligible", false)).size() + donnees.get("loans", []).size()
+	var onglet_passerelle := app.find_child("CentreOnglet_Passerelle pro", true, false) as Button
+	var onglet_generations := app.find_child("CentreOnglet_Générations", true, false) as Button
+	verifier(jeunes_pros > 0 and onglet_passerelle != null and onglet_passerelle.text.ends_with(" %d" % jeunes_pros), cle + " : compteur Passerelle pro = lignes listées (" + str(jeunes_pros) + ", « " + (onglet_passerelle.text if onglet_passerelle != null else "absent") + " »)")
+	verifier(onglet_generations != null and onglet_generations.text.ends_with(" %d" % (donnees.get("generations", []).size() + 1)), cle + " : compteur Générations = passées + en cours (« " + (onglet_generations.text if onglet_generations != null else "absent") + " »)")
 
 ## Parcours des clics : liens entre onglets, filtre, tri, petites fenêtres.
 func clics(taille: Vector2i) -> void:
