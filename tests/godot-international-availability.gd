@@ -291,6 +291,13 @@ func verifier_clics() -> void:
 	for tuile: String in ["DispoTuileConvoques", "DispoTuileRetour", "DispoTuileFenetre"]:
 		check(app.find_child(tuile, true, false) is Button, "Chiffre cliquable " + tuile)
 	# Offres : une puce drapeau par poste, rangées par compétition ; la petite fenêtre porte les deux choix.
+	# Candidatures (07/12/2026) : plus d'offre au départ ; trois postes libres sont montrés « offre reçue » à l'écran
+	# seulement (aucune écriture) pour la petite fenêtre, les autres postes libres portent « Postuler ».
+	var simulees := 0
+	for job: Dictionary in app.model.international.get("jobs", []):
+		if simulees < 3 and str(job.get("status", "")) in ["vacant", "interim"]:
+			job.status = "offre"
+			simulees += 1
 	app.management_ui.international_section = "offers"
 	app._navigate("Sélections")
 	await settle()
@@ -299,6 +306,10 @@ func verifier_clics() -> void:
 	var postes_a_prendre: Array = app.model.international.get("jobs", []).filter(func(job): return str(job.get("status", "")) != "en_place")
 	check(pays.size() == postes_a_prendre.size(), "Offres · une action par poste à prendre (%d)" % pays.size())
 	check(not app.find_children("OffresGroupe_*", "PanelContainer", true, false).is_empty(), "Offres rangées par compétition")
+	var offres_recues: Array = pays.filter(func(b): return not (b as Button).text.contains("Postuler"))
+	check(offres_recues.size() == simulees, "Offres · « Ouvrir » sur chaque offre reçue (%d)" % offres_recues.size())
+	check(pays.size() - offres_recues.size() == postes_a_prendre.size() - simulees, "Offres · « Postuler » sur chaque poste libre")
+	pays = offres_recues
 	for index in mini(3, pays.size()):
 		(pays[index] as Button).pressed.emit()
 		await settle()
@@ -318,6 +329,22 @@ func verifier_clics() -> void:
 		check(not str(app.management_ui.get("international", {}).get("navigation_id", "")).is_empty(), "La tuile fiche ouvre la sélection")
 		app.management_ui.international.navigation_id = ""
 	app.management_ui.international_section = "availability"
+
+## Candidatures (07/12/2026) : un clic sur « Postuler » envoie la candidature ; la ligne affiche alors son état.
+func verifier_postuler() -> void:
+	app.management_ui.international_section = "offers"
+	app._navigate("Sélections")
+	await settle()
+	var postuler: Array = app.find_children("OffrePays_*", "Button", true, false).filter(func(b): return (b as Button).text.contains("Postuler"))
+	check(not postuler.is_empty(), "Postuler · bouton sur un poste libre")
+	if postuler.is_empty(): return
+	var nom := str((postuler[0] as Button).name).trim_prefix("OffrePays_")
+	(postuler[0] as Button).pressed.emit()
+	for _i in 40:
+		await settle()
+		if app.find_child("OffreCandidature_" + nom, true, false) != null: break
+	check(app.find_child("OffreCandidature_" + nom, true, false) != null, "Postuler · un clic, la ligne affiche « Candidature envoyée »")
+	check(app.find_child("OffrePays_" + nom, true, false) == null, "Postuler · plus de bouton sur la ligne")
 
 func run() -> void:
 	var dimension := OS.get_environment("QA_RESOLUTION").split("x")
@@ -438,6 +465,7 @@ func run() -> void:
 	await settle()
 	check(app.route == "Composition", "Le suivi conduit à la composition")
 	check(before == FileAccess.get_sha256(profile), "Consultation et liens sans écriture sportive")
+	await verifier_postuler()
 	print("DISPONIBILITÉS INTERNATIONALES : %d contrôles ; %d échecs" % [checks, failures.size()])
 	var output := OS.get_environment("CD_INTERNATIONAL_AVAILABILITY_OUTPUT")
 	if not output.is_empty():
