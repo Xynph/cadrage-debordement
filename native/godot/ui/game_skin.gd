@@ -407,7 +407,8 @@ static func _venue_texture(path: String) -> Texture2D:
 	return texture
 
 static func _territory_texture(club: Dictionary, kind: String, allow_fallback: bool) -> Texture2D:
-	var id := int(club.get("id", -1))
+	# Club créé (clé `blason`) : les photos rangées par numéro sont celles du club remplacé ; visuel neutre.
+	var id := -1 if club.get("blason") is Dictionary else int(club.get("id", -1))
 	var direct := "res://art/territories/%d-%s.png" % [id, kind]
 	if ResourceLoader.exists(direct): return load(direct) as Texture2D
 	if id >= 0 and id < 116 and id not in TERRITORY_STANDALONE:
