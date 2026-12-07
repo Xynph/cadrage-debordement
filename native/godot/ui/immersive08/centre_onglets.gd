@@ -352,6 +352,10 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 
 # --- Centres : centre_centres.gd (carte du monde en points et registre par pays, choix 47 du 07/12/2026) ---------
 
+## Candidats d'un centre observé en petite fenêtre (aussi appelé par l'affichage compact).
+static func _fenetre_candidats(ctx: Dictionary, c: Dictionary) -> void:
+	load("res://ui/immersive08/centre_centres.gd")._fenetre_candidats(ctx, c)
+
 # --- Filières : régions, clubs formateurs et jeunes repérés --------------------------------------------------------
 
 static func _filieres(ctx: Dictionary, zone: Rect2) -> void:
