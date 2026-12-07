@@ -250,7 +250,7 @@ func _maj_remarque() -> void:
 		texte = str(Avis.avis(str(app.route), app.model, focus).get("texte", ""))
 		if texte.is_empty():
 			var fragments: Array = Content.fragments(Content.for_route(str(app.route), app.model))
-			if not fragments.is_empty(): texte = str(fragments[mini(1, fragments.size() - 1)].get("text", ""))
+			if not fragments.is_empty(): texte = Content.accorder(app.model, str(fragments[mini(1, fragments.size() - 1)].get("text", "")))
 	_bandeau_titre.text = titre
 	_bandeau_titre.add_theme_color_override("font_color", C.GOLD if _attente.is_empty() else C.AMBER)
 	if texte != _remarque:

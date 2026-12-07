@@ -415,7 +415,7 @@ function calCapaciteBascule(){
  const prets=new Set((S.clubDirections?.loans||[]).map(l=>l.playerId)),recrue=p=>p.joinedSeason===S.season+1&&(p.joinedRound||0)===0;
  for(const c of S.clubs){
   const cap=professionalCapacity(c),n=c.players.length;if(n<=cap)continue;
-  if(c.id===S.club){const t='Effectif au-dessus du maximum ('+n+'/'+cap+') : aucune nouvelle recrue tant que tu n’es pas revenu sous ce nombre.';if(typeof news==='function')news(t);else calActu(t);continue;}
+  if(c.id===S.club){const t='Effectif au-dessus du maximum ('+n+'/'+cap+') : aucune nouvelle recrue tant que tu n’es pas '+(typeof accordManager==='function'?accordManager('revenu','revenue'):'revenu')+' sous ce nombre.';if(typeof news==='function')news(t);else calActu(t);continue;}
   const prio=p=>typeof aiRosterPriority==='function'?aiRosterPriority(c,p):roleNote(p);
   const pool=c.players.filter(p=>!recrue(p)&&!prets.has(p.id)).sort((a,b)=>prio(a)-prio(b)||b.salary-a.salary||(a.id<b.id?-1:1));
   const gone=new Set();
