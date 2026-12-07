@@ -45,7 +45,7 @@ static func construire(page, section: Control) -> float:
 	_colonne(page, section, etat, donnees, points, false)
 	_centre(page, section, etat, donnees)
 	_hommes_cles(page, section, etat, donnees)
-	return 1006.0
+	return 1006.0 + page.supplement
 
 ## ---- Les deux colonnes --------------------------------------------------------------------------------
 
@@ -53,8 +53,9 @@ static func _colonne(page, section: Control, etat: Dictionary, donnees: Dictiona
 	var couleur := VERT if pour else ROUGE
 	var x := 0.0 if pour else 1536.0
 	var large := 712.0
-	var colonne: Panel = page._carte(section, Rect2(x, 0, large, 1006), "RapportAdverseAttaque" if pour else "RapportAdverseDefense")
-	page._degrade(colonne, Rect2(0, 0, large, 1006), [[0.0, Charte.PANNEAU.lerp(couleur, .12)], [.45, Charte.PANNEAU], [1.0, Charte.PANNEAU]]).vertical = true
+	var plus: float = page.supplement
+	var colonne: Panel = page._carte(section, Rect2(x, 0, large, 1006 + plus), "RapportAdverseAttaque" if pour else "RapportAdverseDefense")
+	page._degrade(colonne, Rect2(0, 0, large, 1006 + plus), [[0.0, Charte.PANNEAU.lerp(couleur, .12)], [.45, Charte.PANNEAU], [1.0, Charte.PANNEAU]]).vertical = true
 	var essais: Array = Rapport._filtre(etat.essais, pour)
 	var titre := "LEUR ATTAQUE" if pour else "LEUR DÉFENSE"
 	var large_titre := R.largeur(titre, 34, 800) + 10.0
@@ -67,27 +68,32 @@ static func _colonne(page, section: Control, etat: Dictionary, donnees: Dictiona
 	total.name = "RapportAdversePour" if pour else "RapportAdverseContre"
 	total.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	colonne.add_child(total)
-	D.place(total, Rect2(large - 320 if pour else 24, 14, 300, 112))
 	var mot := ("ESSAI" if essais.size() < 2 else "ESSAIS") if pour else ("ENCAISSÉ" if essais.size() < 2 else "ENCAISSÉS")
 	var chiffre := "%d" % essais.size()
-	var large_chiffre := C.font(800).get_string_size(chiffre, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(116)).x / C.density + 6.0
+	# Mesuré dans la police qui le dessine (Anton) : un total à deux ou trois chiffres reste entier.
+	var large_chiffre: float = page._large_police(chiffre, Charte.TITRE_FICHE, 116) + 6.0
 	var large_mot := R.largeur(mot, 32, 800) + 8.0
-	var debut := 300.0 - large_chiffre - large_mot - 10.0 if pour else 8.0
+	var large_total := maxf(300.0, large_chiffre + large_mot + 18.0)
+	D.place(total, Rect2(large - 20.0 - large_total if pour else 24.0, 14, large_total, 112))
+	var debut := large_total - large_chiffre - large_mot - 10.0 if pour else 8.0
 	page._zone(total, Rect2(debut - 8, 4, large_chiffre + large_mot + 26, 106), Rapport._fenetre_essais.bind(etat, essais, "Essais marqués" if pour else "Essais encaissés"), "RapportAdverseTotal" + ("Pour" if pour else "Contre"), "Liste des essais")
 	var grand := D.text(total, debut, 100, chiffre, 116, couleur, 800, large_chiffre)
 	grand.add_theme_font_override("font", Charte.TITRE_FICHE)
+	# Anton monte plus haut que la police qui a servi à placer la case : même ligne de base que le mot.
+	grand.position.y = C.px(98) - Charte.TITRE_FICHE.get_ascent(C.font_px(116))
+	grand.size.y = Charte.TITRE_FICHE.get_height(C.font_px(116))
 	var legende := D.text(total, debut + large_chiffre + 10.0, 98, mot, 32, Charte.IVOIRE, 800, large_mot)
 	legende.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	# Sans point saillant relevé, les barres prennent la place : pas de grand vide.
 	var aere := not points.any(func(p: Dictionary): return bool(p.fort) == pour)
-	_zones(page, colonne, etat, essais, pour, large, 98.0 if aere else 74.0)
-	_origines(page, colonne, etat, essais, pour, large, 560.0 if aere else 444.0)
+	_zones(page, colonne, etat, essais, pour, large, (98.0 if aere else 74.0) + plus / 8.0)
+	_origines(page, colonne, etat, essais, pour, large, (560.0 if aere else 444.0) + plus / 2.0)
 	_points(page, colonne, donnees, points, pour, large)
 	_temps(page, colonne, etat, essais, pour, large)
 	# Début de saison : aucun match encore vu, dit à la place du meilleur marqueur ou plaqueur.
 	if int(etat.matchs) == 0 and essais.is_empty():
 		var mot_vide := "AUCUN MATCH VU"
-		page._pill(colonne, large / 2.0 - page._largeur_pill(mot_vide, "search", 22) / 2.0, 712, mot_vide, R.BLEU, "search", "RapportAdverseAucun" + ("Pour" if pour else "Contre"), 22)
+		page._pill(colonne, large / 2.0 - page._largeur_pill(mot_vide, "search", 22) / 2.0, 712 + plus, mot_vide, R.BLEU, "search", "RapportAdverseAucun" + ("Pour" if pour else "Contre"), 22)
 
 ## Barres par zone de départ de l'action, de la plus proche (0-5 m) à la plus lointaine (+50 m), en miroir.
 static func _zones(page, colonne: Panel, etat: Dictionary, essais: Array, pour: bool, large: float, pas: float) -> void:
@@ -106,11 +112,12 @@ static func _zones(page, colonne: Panel, etat: Dictionary, essais: Array, pour: 
 		var y := rang * pas
 		var h := pas - 10.0
 		var libelle := str(Rapport.ZONES[i][0]).to_upper()
-		var l := maxf(h, course * float(n) / float(plus)) if n > 0 else h
+		var large_nombre: float = maxf(80.0, page._large_police(str(n), Charte.TITRE_FICHE, 40) + 4.0)
+		var l := maxf(maxf(h, page._large_police(str(n), Charte.TITRE_FICHE, 40) + 36.0), course * float(n) / float(plus)) if n > 0 else h
 		var x_barre := large - 172.0 - l if pour else 172.0
 		var fond := D.rect(boite, Rect2(x_barre, y, l, h), couleur if n > 0 else Charte.PANNEAU_3, 14)
 		fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var nombre := D.text(boite, x_barre + 20 if pour else x_barre + l - 20, y + h / 2.0 + 15, str(n), 40, Charte.ENCRE if n > 0 else Charte.IVOIRE_3, 800, 80, HORIZONTAL_ALIGNMENT_LEFT if pour else HORIZONTAL_ALIGNMENT_RIGHT)
+		var nombre := D.text(boite, x_barre + 20 if pour else x_barre + l - 20, y + h / 2.0 + 15, str(n), 40, Charte.ENCRE if n > 0 else Charte.IVOIRE_3, 800, large_nombre, HORIZONTAL_ALIGNMENT_LEFT if pour else HORIZONTAL_ALIGNMENT_RIGHT)
 		nombre.add_theme_font_override("font", Charte.TITRE_FICHE)
 		D.text(boite, large - 152 if pour else 152, y + h / 2.0 + 8, libelle, 21, Charte.IVOIRE_2, 800, 130, HORIZONTAL_ALIGNMENT_LEFT if pour else HORIZONTAL_ALIGNMENT_RIGHT)
 		var zone: Button = page._zone(boite, Rect2(24, y, large - 48, h), Rapport._fenetre_essais.bind(etat, Rapport._filtre_zone(essais, i), "%s · %s" % ["Marqués" if pour else "Encaissés", Rapport.ZONES[i][0]]), "RapportAdverseZone%s%d" % ["Pour" if pour else "Contre", i], "%d essai%s · %s" % [n, "s" if n > 1 else "", Rapport.ZONES[i][0]])
@@ -120,14 +127,16 @@ static func _origines(page, colonne: Panel, etat: Dictionary, essais: Array, pou
 	var x := 32.0
 	if not pour:
 		var total := 0.0
-		for origine: Array in ORIGINES: total += 96.0 + R.largeur(str(origine[1]).to_upper(), 18, 800)
+		for origine: Array in ORIGINES:
+			total += 52.0 + _large_origine(page, essais, str(origine[0])) + R.largeur(str(origine[1]).to_upper(), 18, 800) + 12.0
 		x = large - 24.0 - total
 	for origine: Array in ORIGINES:
 		var code := str(origine[0])
 		var liste := essais.filter(func(e: Dictionary): return str(e.get("origin", "")) == code)
 		var couleur := Color(str(origine[3]))
 		var mot := str(origine[1]).to_upper()
-		var l := 84.0 + R.largeur(mot, 18, 800)
+		var large_nombre := _large_origine(page, essais, code)
+		var l := 40.0 + large_nombre + R.largeur(mot, 18, 800)
 		var boite := Control.new()
 		boite.name = "RapportAdverseOrigine%s%s" % ["Pour" if pour else "Contre", code]
 		boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -136,10 +145,15 @@ static func _origines(page, colonne: Panel, etat: Dictionary, essais: Array, pou
 		page._survol_ligne(page._zone(boite, Rect2(0, 0, l, 52), Rapport._fenetre_essais.bind(etat, liste, "%s · %s" % ["Marqués" if pour else "Encaissés", Rapport.ORIGINES[code][0]]), "RapportAdverseOrigineLien%s%s" % ["Pour" if pour else "Contre", code], "%s : %d" % [Rapport.ORIGINES[code][0], liste.size()]))
 		if liste.is_empty(): couleur = couleur.darkened(.45)
 		page._icone(boite, 4, 26, 24, str(origine[2]), couleur)
-		var nombre := D.text(boite, 36, 40, "%d" % liste.size(), 38, couleur, 800, 44)
+		var nombre := D.text(boite, 36, 40, "%d" % liste.size(), 38, couleur, 800, large_nombre)
 		nombre.add_theme_font_override("font", Charte.TITRE_FICHE)
-		D.text(boite, 80, 34, mot, 18, Charte.IVOIRE_2 if not liste.is_empty() else Charte.IVOIRE_3, 800, R.largeur(mot, 18, 800) + 4)
+		D.text(boite, 36 + large_nombre, 34, mot, 18, Charte.IVOIRE_2 if not liste.is_empty() else Charte.IVOIRE_3, 800, R.largeur(mot, 18, 800) + 4)
 		x += l + 12.0
+
+## Place du nombre d'une origine : 44 unités, davantage dès qu'il a plusieurs chiffres.
+static func _large_origine(page, essais: Array, code: String) -> float:
+	var n := essais.filter(func(e: Dictionary): return str(e.get("origin", "")) == code).size()
+	return maxf(44.0, page._large_police(str(n), Charte.TITRE_FICHE, 38) + 6.0)
 
 ## Leurs armes (ou leurs failles) : les points relevés contre la moyenne du championnat ; un absent clé ouvre sa fiche.
 static func _points(page, colonne: Panel, donnees: Dictionary, points: Array, pour: bool, large: float) -> void:
@@ -147,7 +161,7 @@ static func _points(page, colonne: Panel, donnees: Dictionary, points: Array, po
 	boite.name = "AdversaireForces" + ("Forts" if pour else "Faibles")
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	colonne.add_child(boite)
-	D.place(boite, Rect2(0, 508, large, 140))
+	D.place(boite, Rect2(0, 508 + page.supplement / 2.0, large, 140))
 	var liste := points.filter(func(p: Dictionary): return bool(p.fort) == pour)
 	var forces: Dictionary = donnees.get("forces") if donnees.get("forces") is Dictionary else {}
 	var ligue := str(forces.get("ligue")) if forces.get("ligue") is String else ""
@@ -191,7 +205,7 @@ static func _temps(page, colonne: Panel, etat: Dictionary, essais: Array, pour: 
 	boite.name = "RapportAdverseTemps" if pour else "RapportAdverseTempsContre"
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	colonne.add_child(boite)
-	D.place(boite, Rect2(24, 804, large - 48, 186))
+	D.place(boite, Rect2(24, 804 + page.supplement, large - 48, 186))
 	var tranches: Array = Rapport._par_tranche(essais)
 	var plus := maxi(1, tranches.max())
 	var pas := (large - 48.0) / Rapport.TRANCHES
@@ -217,7 +231,7 @@ static func _hommes_cles(page, section: Control, etat: Dictionary, donnees: Dict
 	boite.name = "AdversaireCles"
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	section.add_child(boite)
-	D.place(boite, Rect2(0, 0, 2248, 1006))
+	D.place(boite, Rect2(0, 0, 2248, 1006 + page.supplement))
 	var index := 0
 	for homme: Array in Forces.cles(donnees):
 		var categorie := str(homme[0])
@@ -234,7 +248,7 @@ static func _ligne_cle(boite: Control, zone: Rect2, index: int, fond: Color) -> 
 
 static func _carte_cle(page, boite: Control, etat: Dictionary, categorie: String, icone: String, joueur: Dictionary, valeur: String, gauche: bool, index: int) -> void:
 	var l := 664.0
-	var ligne := _ligne_cle(boite, Rect2(24 if gauche else 1560, 662, l, 128), index, Charte.PANNEAU_2)
+	var ligne := _ligne_cle(boite, Rect2(24 if gauche else 1560, 662 + page.supplement, l, 128), index, Charte.PANNEAU_2)
 	var club_id: int = etat.club_id
 	page._survol_ligne(page._zone_joueur(ligne, Rect2(0, 0, l, 128), joueur, club_id, "AdversaireCleLien%d" % index))
 	var absence: Array = page._absence(joueur)
@@ -264,7 +278,7 @@ static func _carte_cle(page, boite: Control, etat: Dictionary, categorie: String
 
 static func _meilleure_note(page, boite: Control, etat: Dictionary, joueur: Dictionary, valeur: String, index: int) -> void:
 	var l := 306.0
-	var ligne := _ligne_cle(boite, Rect2(731 + 786 - 24 - l, 944, l, 52), index, Charte.PANNEAU_2)
+	var ligne := _ligne_cle(boite, Rect2(731 + 786 - 24 - l, 944 + page.supplement, l, 52), index, Charte.PANNEAU_2)
 	var club_id: int = etat.club_id
 	page._survol_ligne(page._zone_joueur(ligne, Rect2(0, 0, l, 52), joueur, club_id, "AdversaireCleLien%d" % index))
 	page._visage(ligne, Rect2(6, 5, 42, 42), joueur, Charte.DORE)
@@ -277,7 +291,7 @@ static func _meilleure_note(page, boite: Control, etat: Dictionary, joueur: Dict
 ## ---- Centre : entraîneur et leur XV sur le terrain -------------------------------------------------------
 
 static func _centre(page, section: Control, etat: Dictionary, donnees: Dictionary) -> void:
-	var panneau: Panel = page._carte(section, Rect2(731, 0, 786, 1006), "RapportAdverseXV")
+	var panneau: Panel = page._carte(section, Rect2(731, 0, 786, 1006 + page.supplement), "RapportAdverseXV")
 	var coach := str(donnees.get("coach")) if donnees.get("coach") is String else ""
 	var style := str(donnees.get("coachStyle", "")) if donnees.get("coachStyle") is String else ""
 	var entraineur := Control.new()
@@ -297,24 +311,29 @@ static func _centre(page, section: Control, etat: Dictionary, donnees: Dictionar
 			page._cliquable(pastille, func(): Forces._fenetre_style(page, coach, style), "AdversaireCoachStyleLien", str(definition[0]))
 		else:
 			D.text(entraineur, 88, 66, "Entraîneur", 17, Charte.IVOIRE_2, 500, 200, HORIZONTAL_ALIGNMENT_LEFT, true)
-	var pelouse: Panel = page._pelouse(panneau, Rect2(18, 100, 750, 828), false)
+	var pelouse: Panel = page._pelouse(panneau, Rect2(18, 100, 750, 828 + page.supplement), false)
 	var terrain := Control.new()
 	terrain.name = "RapportAdverseXVPelouse"
 	terrain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panneau.add_child(terrain)
-	D.place(terrain, Rect2(0, 0, 786, 1006))
+	D.place(terrain, Rect2(0, 0, 786, 1006 + page.supplement))
 	pelouse.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var modes := Control.new()
 	modes.name = "RapportAdverseXVModes"
 	modes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panneau.add_child(modes)
 	D.place(modes, Rect2(0, 0, 786, 94))
-	_modes(page, modes, terrain, etat)
+	var pied := Control.new()
+	pied.name = "RapportAdverseXVPied"
+	pied.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panneau.add_child(pied)
+	D.place(pied, Rect2(0, 0, 786, 1006 + page.supplement))
+	_modes(page, modes, terrain, pied, etat)
 	_joueurs(page, terrain, etat)
-	_pied(page, panneau, etat)
+	_pied(page, pied, etat)
 
 ## Un clic change le XV montré, sans autre bouton.
-static func _modes(page, barre: Control, terrain: Control, etat: Dictionary) -> void:
+static func _modes(page, barre: Control, terrain: Control, pied: Control, etat: Dictionary) -> void:
 	for enfant in barre.get_children():
 		barre.remove_child(enfant)
 		enfant.queue_free()
@@ -326,11 +345,13 @@ static func _modes(page, barre: Control, terrain: Control, etat: Dictionary) -> 
 		droite -= l
 		var bouton: Button = page._bouton(barre, Rect2(droite, 26, l, 44), texte, func():
 			Rapport.mode_xv = mode
-			for enfant in terrain.get_children():
-				terrain.remove_child(enfant)
-				enfant.queue_free()
-			_modes(page, barre, terrain, etat)
+			for conteneur: Control in [terrain, pied]:
+				for enfant in conteneur.get_children():
+					conteneur.remove_child(enfant)
+					enfant.queue_free()
+			_modes(page, barre, terrain, pied, etat)
 			_joueurs(page, terrain, etat)
+			_pied(page, pied, etat)
 			var nouveau := barre.find_child("RapportAdverseXVModeLien_" + mode, true, false) as Button
 			if nouveau != null: nouveau.grab_focus(), "onglet", "", "RapportAdverseXVModeLien_" + mode, mode == Rapport.mode_xv)
 		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -345,7 +366,7 @@ static func _au_maillot(etat: Dictionary, numero: int) -> Array:
 	return Rapport._au_maillot(etat, numero - 1, "habituel")
 
 static func _joueurs(page, terrain: Control, etat: Dictionary) -> void:
-	var zone := Rect2(18, 100, 750, 828)
+	var zone := Rect2(18, 100, 750, 828 + page.supplement)
 	var menaces: Dictionary = page._menaces_par_id()
 	for numero: int in PLACES.keys():
 		var choix: Array = _au_maillot(etat, numero)
@@ -357,26 +378,30 @@ static func _joueurs(page, terrain: Control, etat: Dictionary) -> void:
 		for morceau: String in [str(joueur.get("name", "")), str(absence[0]), frequence]:
 			if not morceau.is_empty(): infobulle += " · " + morceau
 		page._jeton(terrain, centre, joueur, numero, {"absent": absence[0], "absent_court": absence[1], "surveiller": menaces.has(str(joueur.get("id", ""))), "etoile": page._etoile(joueur), "face": Rapport._fenetre_maillot.bind(etat, numero - 1), "face_id": "RapportAdverseMaillot%d" % numero, "face_aide": infobulle}, etat.club_id, "RapportAdverseCase%d" % numero, "RapportAdverseNom%d" % numero, 52 if C.dense() else 60, 192)
+	page._ranger_absences(terrain, zone)
 
-static func _pied(page, panneau: Panel, etat: Dictionary) -> void:
+static func _pied(page, panneau: Control, etat: Dictionary) -> void:
 	var matchs := int(etat.matchs)
 	var x := 18.0
 	var texte := "%d MATCH%s" % [matchs, "S" if matchs > 1 else ""]
-	var pastille := R.pastille(panneau, x, 976, texte, Charte.IVOIRE, "search", "RapportAdverseMatchs", 18)
+	var pastille := R.pastille(panneau, x, 976 + page.supplement, texte, Charte.IVOIRE, "search", "RapportAdverseMatchs", 18)
 	page._cliquable(pastille, Rapport._fenetre_essais.bind(etat, etat.essais, "Tous les essais vus"), "RapportAdverseMatchsLien", "Essais des matchs vus")
 	x += pastille.size.x / maxf(.01, C.density) + 10.0
-	var xv: Dictionary = page._xv_adverse(etat.club_id)
-	if xv.is_empty(): return
+	if page._xv_adverse(etat.club_id).is_empty(): return
 	var menaces: Dictionary = page._menaces_par_id()
 	var surveilles := 0
+	var absents := 0
 	for numero in range(1, 16):
-		# Compté sur le XV montré (habituel, dernier ou probable), comme les losanges du terrain.
+		# Comptés sur le XV montré (habituel, dernier ou probable), comme les croix et les losanges du terrain.
 		var choix: Array = _au_maillot(etat, numero)
-		if not choix.is_empty() and menaces.has(str(choix[0])): surveilles += 1
+		if choix.is_empty(): continue
+		if menaces.has(str(choix[0])): surveilles += 1
+		var joueur: Dictionary = etat.effectif.get(str(choix[0]), {})
+		if not joueur.is_empty() and not str(page._absence(joueur)[0]).is_empty(): absents += 1
 	var compteurs: Array = []
-	if not xv.absents.is_empty(): compteurs.append(["%d ABSENT%s" % [xv.absents.size(), "S" if xv.absents.size() > 1 else ""], page.ALERTE, "RapportAdverseAbsents"])
+	if absents > 0: compteurs.append(["%d ABSENT%s" % [absents, "S" if absents > 1 else ""], page.ALERTE, "RapportAdverseAbsents"])
 	if surveilles > 0: compteurs.append(["%d À SURVEILLER" % surveilles, page.AVOIR, "RapportAdverseSurveiller"])
 	for compteur: Array in compteurs:
-		var nouvelle := R.pastille(panneau, x, 976, compteur[0], compteur[1], "", str(compteur[2]), 18)
+		var nouvelle := R.pastille(panneau, x, 976 + page.supplement, compteur[0], compteur[1], "", str(compteur[2]), 18)
 		page._cliquable(nouvelle, func(): page._ouvrir_sous("xv"), str(compteur[2]) + "Lien", "Tableau détaillé de leur XV")
 		x += nouvelle.size.x / maxf(.01, C.density) + 10.0

@@ -6,6 +6,7 @@ const ContextualFlow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const Notation = preload("res://ui/notation_staff.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -363,7 +364,17 @@ func maquettes_du_07_12() -> void:
 			for id: String in vue[1]:
 				var bloc := app.find_child(id, true, false) as Control
 				check(bloc != null and bloc.is_visible_in_tree(), "%s : bloc %s" % [titre, id])
-			check(sans_defilement(), titre + " : aucun défilement de page")
+			check(sans_defilement() and not (app.body_scroll as ScrollContainer).get_v_scroll_bar().visible, titre + " : aucun défilement de page, aucune barre")
+			# Les panneaux descendent jusqu'au bas de la zone de travail (comme le Bureau), sans bande vide.
+			if vue[0] != "reperes":
+				var fond: float = (app.body_scroll as Control).get_global_rect().end.y
+				var bas := 0.0
+				for id: String in vue[1]:
+					var bloc := app.find_child(id, true, false) as Control
+					if bloc != null: bas = maxf(bas, bloc.get_global_rect().end.y)
+				var panneau := app.find_child({"": "PreparationTheirXI", "adversaire": "RapportAdverseAttaque", "conseils": "PreparationAdvice"}[vue[0]], true, false) as Control
+				bas = panneau.get_global_rect().end.y if panneau != null else bas
+				check(fond - bas >= -1.0 and fond - bas <= taille.y * .008, "%s : panneaux jusqu'en bas (reste %.0f px)" % [titre, fond - bas])
 			var page := app.find_child("ImmersivePreparation", true, false)
 			var mauvais := coupes(page) if page != null else ["page absente"]
 			check(mauvais.is_empty(), "%s : textes entiers et dans la page %s" % [titre, str(mauvais)])
@@ -377,6 +388,247 @@ func maquettes_du_07_12() -> void:
 			if not DisplayServer.get_name() == "headless" and not proof.is_empty():
 				await RenderingServer.frame_post_draw
 				check(root.get_texture().get_image().save_png(proof.path_join("preparation-%s-%d.png" % [nom, taille.x])) == OK, "Capture " + titre)
+
+## ---- Contrôle du 07/12/2026 : gros totaux, pastilles d'absence, nombres concordants, une seule lettre ----------
+
+## Rectangle réellement dessiné par un texte (alignement et police comptés), hauteur ramenée à l'encre.
+func encre(control: Control) -> Rect2:
+	var police := control.get_theme_font("font")
+	var corps := control.get_theme_font_size("font_size")
+	var large := police.get_string_size(str(control.get("text")), HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+	var boite := control.get_global_rect()
+	var echelle: float = control.get_global_transform().get_scale().x
+	large *= echelle
+	var aligne: int = control.get("horizontal_alignment") if control is Label else (control as Button).alignment
+	var x := boite.position.x
+	if aligne == HORIZONTAL_ALIGNMENT_RIGHT: x = boite.end.x - large
+	elif aligne == HORIZONTAL_ALIGNMENT_CENTER: x = boite.get_center().x - large / 2.0
+	var base: float = boite.position.y + police.get_ascent(corps) * echelle if control is Label else boite.get_center().y + (police.get_ascent(corps) - police.get_descent(corps)) / 2.0 * echelle
+	return Rect2(x, base - corps * .7 * echelle, large, corps * .72 * echelle)
+
+## Textes visibles d'un bloc qui se recouvrent : liste vide attendue.
+func chevauchements(racine: Node) -> Array[String]:
+	var textes: Array[Control] = []
+	for noeud: Node in racine.find_children("*", "Control", true, false):
+		if not (noeud is Label or noeud is Button) or noeud.is_queued_for_deletion(): continue
+		var control := noeud as Control
+		if control.is_visible_in_tree() and not str(control.get("text")).strip_edges().is_empty(): textes.append(control)
+	var trouves: Array[String] = []
+	for i in textes.size():
+		for j in range(i + 1, textes.size()):
+			if encre(textes[i]).grow(-1).intersects(encre(textes[j]).grow(-1)): trouves.append("« %s » / « %s »" % [textes[i].get("text"), textes[j].get("text")])
+	return trouves
+
+func textes_de(racine: Node) -> Array[String]:
+	var trouves: Array[String] = []
+	if racine == null: return trouves
+	for noeud: Node in racine.find_children("*", "Control", true, false):
+		if (noeud is Label or noeud is Button) and (noeud as Control).is_visible_in_tree() and not noeud.is_queued_for_deletion(): trouves.append(str(noeud.get("text")))
+	return trouves
+
+func entiers(texte: String) -> Array[int]:
+	var trouves: Array[int] = []
+	for m: RegExMatch in RegEx.create_from_string("\\d+").search_all(texte): trouves.append(int(m.get_string()))
+	return trouves
+
+func ouvrir_vue(sous: String) -> void:
+	await reset()
+	if sous.is_empty(): return
+	app.management_ui.preparation.sub = sous
+	app._render()
+	await settle()
+
+func essais_fictifs(pour: bool, lots: Array) -> Array:
+	var liste: Array = []
+	for lot: Array in lots:
+		for i in int(lot[0]): liste.append({"for": pour, "depth": lot[1], "origin": lot[2], "minute": lot[3], "score": [104, 87], "opponent": app.model.club.get("id")})
+	return liste
+
+## La pastille d'absence ne recouvre aucun visage, nom, repère ou autre pastille, et reste sur le terrain.
+func pastilles_absence(prefixe: String, titre: String, attendues: Array) -> void:
+	var cases: Array[Control] = []
+	for n in range(1, 16):
+		var case := app.find_child(prefixe + str(n), true, false) as Control
+		if case != null and not case.is_queued_for_deletion(): cases.append(case)
+	check(cases.size() == 15, "%s : quinze maillots (%d)" % [titre, cases.size()])
+	var pelouse := (cases[0].get_parent().find_child("Pelouse", false, false) if not cases.is_empty() else null) as Control
+	if pelouse == null and not cases.is_empty(): pelouse = cases[0].get_parent().get_parent().find_child("Pelouse", false, false) as Control
+	var recouvrements: Array[String] = []
+	for case in cases:
+		var pastille := case.get_node_or_null(str(case.name) + "Absence") as Control
+		if pastille == null or not pastille.is_visible_in_tree(): continue
+		var rect := pastille.get_global_rect().grow(-1)
+		if pelouse != null and not pelouse.get_global_rect().grow(2).encloses(rect): recouvrements.append("%s hors terrain" % pastille.name)
+		for autre in cases:
+			for enfant: Node in autre.get_children():
+				if enfant == pastille or not enfant is Control or not (enfant as Control).is_visible_in_tree(): continue
+				if rect.intersects((enfant as Control).get_global_rect().grow(-1)): recouvrements.append("%s sur %s/%s" % [pastille.name, autre.name, enfant.name])
+	check(recouvrements.is_empty(), "%s : aucune pastille d'absence sur un voisin %s" % [titre, str(recouvrements)])
+	for numero: int in attendues:
+		var pastille := app.find_child(prefixe + str(numero) + "Absence", true, false) as Control
+		check(pastille != null and pastille.is_visible_in_tree() and not textes_de(pastille).is_empty(), "%s : absence écrite au maillot %d" % [titre, numero])
+
+func controle_du_verificateur() -> void:
+	await reset()
+	var preparation: Dictionary = app.model.decisions.preparation
+	var club_id := int(preparation.get("opponent", {}).get("id", -1))
+	for i in 240:
+		if not ClubSheet.cached(app, club_id).is_empty(): break
+		await process_frame
+	var fiche: Dictionary = ClubSheet.cached(app, club_id)
+	var places: Array = fiche.get("xv", {}).get("slots", [])
+	check(places.size() == 15 and preparation.get("threats", []).size() == 3, "Carrière d'essai : XV adverse complet et trois joueurs à surveiller")
+	if places.size() != 15 or preparation.get("threats", []).size() != 3: return
+	var fiche_avant: Dictionary = fiche.duplicate(true)
+	var preparation_avant: Dictionary = preparation.duplicate(true)
+	var effectif := {}
+	for joueur: Dictionary in fiche.get("squad", []): effectif[str(joueur.get("id", ""))] = joueur
+	var maillot := {}
+	for place: Dictionary in places: maillot[int(place.get("jersey", 0))] = str(place.get("id", ""))
+	# XV probable = XV habituel, trois joueurs à surveiller dont un hors XV, trois absents (2, 8, 9).
+	var libres: Array = []
+	for joueur: Dictionary in fiche.get("squad", []):
+		joueur["injury"] = 0
+		joueur["suspension"] = 0
+		joueur["onInternationalDuty"] = false
+		if not maillot.values().has(str(joueur.get("id", ""))): libres.append(str(joueur.get("id", "")))
+	check(libres.size() >= 4, "Carrière d'essai : remplaçants disponibles")
+	var probable: Array = []
+	for n in range(1, 16): probable.append(maillot[n])
+	probable[1] = libres[0]
+	probable[7] = libres[1]
+	probable[8] = libres[2]
+	fiche.rapport["probable"] = probable
+	fiche.rapport["dernier"] = range(1, 16).map(func(n: int): return maillot[n] if n != 10 else libres[3])
+	effectif[maillot[2]]["onInternationalDuty"] = true
+	effectif[maillot[8]]["injury"] = 1
+	effectif[maillot[9]]["onInternationalDuty"] = true
+	# Remplaçants aux noms longs (vu en jeu à 1280 : « BAUDO… »).
+	effectif[libres[0]]["name"] = "Jean BAUDOUIN"
+	effectif[libres[2]]["name"] = "Luc DELACROIX"
+	var designes: Array = [maillot[10], maillot[12], libres[3]]
+	for i in 3:
+		var menace: Dictionary = preparation.threats[i]
+		menace["id"] = designes[i]
+		menace["name"] = effectif[designes[i]].get("name", "")
+		menace.erase("note")
+		menace.erase("knowledge")
+		menace.erase("scouting")
+	# Cas le plus long vu en jeu : poste long, joueur hors XV.
+	preparation.threats[2]["pos"] = "Demi d’ouverture"
+	preparation.threats[2]["age"] = 21
+	# Gros totaux : 104 essais marqués, 29 encaissés ; 29 essais pour le marqueur, 104 plaquages ; scores à 3 chiffres.
+	fiche.rapport["essais"] = essais_fictifs(true, [[29, 3, "j", 4], [13, 15, "b", 15], [60, 40, "j", 33], [2, 70, "m", 79]]) + essais_fictifs(false, [[13, 3, "b", 2], [16, 70, "j", 75]])
+	fiche.rapport["sheets"] = 29
+	effectif[maillot[14]]["tries"] = 104
+	effectif[maillot[6]]["tackles"] = 1040
+	preparation["recent"] = [{"score": [104, 87], "side": 0, "phase": "league", "round": 28, "opponentId": app.model.club.get("id")}]
+	preparation["headToHead"] = preparation.recent.duplicate(true)
+	preparation["signals"] = [
+		{"kind": "opportunity", "title": "Conquête adverse fragile : mêlée", "evidence": "7 / 18 ballons conservés (39 %) sur 3 matchs documentés.", "advice": "Comparer tes titulaires à ce poste."},
+		{"kind": "warning", "title": "Adversaire discipliné", "evidence": "104 pénalités concédées sur 29 matchs (3,6 par match).", "advice": "Ne pas construire le plan sur des pénalités."}]
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		root.size = taille
+		DisplayServer.window_set_size(taille)
+		await settle()
+		var t := "%dx%d" % [taille.x, taille.y]
+		# Dossier : nombres concordants, absents tous listés, une seule lettre, pastilles d'absence.
+		await ouvrir_vue("")
+		var page := app.find_child("ImmersivePreparation", true, false)
+		check(coupes(page).is_empty(), "%s dossier gros nombres : textes entiers %s" % [t, str(coupes(page))])
+		var entete: Array[Control] = []
+		for id in ["PreparationTheirXIAbsentsTexte", "PreparationTheirXIWatchTexte", "PreparationTheirXIAll", "PreparationRapportAdverseLien"]:
+			if named(id) != null: entete.append(named(id))
+		for i in entete.size():
+			for j in range(i + 1, entete.size()): check(not entete[i].get_global_rect().grow(-1).intersects(entete[j].get_global_rect().grow(-1)), "%s : en-tête du XV sans chevauchement %s / %s" % [t, entete[i].name, entete[j].name])
+		var compte := named("PreparationTheirXIWatchTexte") as Label
+		var nombres := entiers(compte.text) if compte != null else []
+		check(nombres == [2, 1], "%s : « à surveiller » = 2 sur le terrain + 1 hors XV = 3 cartes (%s)" % [t, compte.text if compte != null else "absent"])
+		check(textes_de(named("PreparationThreat2")).any(func(s: String): return s.to_lower().contains("hors xv")), "%s : la carte du joueur hors XV le dit" % t)
+		for numero: int in [2, 8, 9]: check(named("PreparationAbsent%d" % [2, 8, 9].find(numero)) != null, "%s : absent n° %d listé" % [t, numero])
+		check(named("PreparationAbsentsPlusTexte") == null, "%s : pas de « +1 » quand la liste tient" % t)
+		for ligne in 3:
+			var nom := named("PreparationAbsent%d" % ligne) as Control
+			if nom != null: check((named("PreparationThreats") as Control).get_global_rect().grow(1).encloses(nom.get_global_rect()), "%s : absent %d dans le panneau" % [t, ligne])
+		for ligne in 3:
+			var remplacant := named("PreparationRemplacant%d" % ligne) as Button
+			var entier := remplacant != null and not remplacant.text.contains("…")
+			if entier: entier = remplacant.get_theme_font("font").get_string_size(remplacant.text, HORIZONTAL_ALIGNMENT_LEFT, -1, remplacant.get_theme_font_size("font_size")).x <= remplacant.size.x + 1.0
+			check(entier, "%s : nom du remplaçant %d entier (%s)" % [t, ligne, remplacant.text if remplacant != null else "absent"])
+		pastilles_absence("PreparationTheirXICell", t + " dossier", [2, 8, 9])
+		check(chevauchements(named("PreparationThreats")).is_empty(), "%s : cartes et absents sans chevauchement %s" % [t, str(chevauchements(named("PreparationThreats")))])
+		var lettres := {}
+		for i in 3:
+			var attendue := Notation.texte_note(Notation.lettre_champ(effectif[designes[i]], "rating", false, app.model))
+			var pastille := named("PreparationThreatLevel%d" % i)
+			lettres[i] = attendue
+			check(attendue != "?" and pastille != null and str(pastille.get_meta("lettre", "")) == attendue, "%s : carte « à surveiller » %d, lettre %s du terrain (%s)" % [t, i, attendue, str(pastille.get_meta("lettre", "")) if pastille != null else "absente"])
+		for numero: int in [10, 12]:
+			var terrain := named("PreparationTheirXICell%dLettre" % numero)
+			var rang := designes.find(maillot[numero])
+			check(terrain != null and str(terrain.get_meta("lettre", "")) == lettres[rang], "%s : lettre du terrain au %d" % [t, numero])
+		check(not textes_de(named("PreparationThreats")).any(func(s: String): return s.to_lower().contains("non observé")), "%s : plus de « non observé » quand une lettre existe" % t)
+		# Conseils : observations en chiffres courts, rien de coupé, mêmes lettres.
+		await ouvrir_vue("conseils")
+		page = app.find_child("ImmersivePreparation", true, false)
+		check(coupes(page).is_empty(), "%s conseils : textes entiers %s" % [t, str(coupes(page))])
+		var observations := textes_de(named("PreparationObservations"))
+		check(not observations.any(func(s: String): return s.split(" ", false).size() >= 7), "%s : aucune phrase dans les observations %s" % [t, str(observations)])
+		for attendu: String in ["7/18", "39 %", "104", "3,6"]:
+			check(observations.any(func(s: String): return s.contains(attendu)), "%s : observation chiffrée « %s »" % [t, attendu])
+		check(chevauchements(named("PreparationObservations")).is_empty(), "%s : observations sans chevauchement %s" % [t, str(chevauchements(named("PreparationObservations")))])
+		for i in 3:
+			var pastille := named("PreparationAdviceThreatLevel%d" % i)
+			check(pastille != null and str(pastille.get_meta("lettre", "")) == lettres[i], "%s : conseils, même lettre %s pour le joueur %d" % [t, lettres[i], i])
+		# Rapport adverse : totaux entiers, sans chevauchement, au-dessus des barres.
+		preload("res://ui/immersive08/preparation_adversaire.gd").mode_xv = "habituel"
+		await ouvrir_vue("adversaire")
+		page = app.find_child("ImmersivePreparation", true, false)
+		check(coupes(page).is_empty(), "%s rapport gros totaux : textes entiers %s" % [t, str(coupes(page))])
+		for cas: Array in [["RapportAdversePour", "104"], ["RapportAdverseContre", "29"]]:
+			# Le grand chiffre et son mot sont sur la même ligne de base.
+			var bases: Array = (named(cas[0]) as Control).find_children("*", "Label", true, false).map(func(l: Label): return l.get_global_rect().position.y + l.get_theme_font("font").get_ascent(l.get_theme_font_size("font_size")) * l.get_global_transform().get_scale().y)
+			check(bases.size() == 2 and absf(bases[0] - bases[1]) <= taille.y * .006, "%s : chiffre %s posé sur la ligne de son mot %s" % [t, cas[1], str(bases)])
+		for cas: Array in [["RapportAdverseAttaque", "RapportAdversePour", "104", "RapportAdverseZones"], ["RapportAdverseDefense", "RapportAdverseContre", "29", "RapportAdverseZonesContre"]]:
+			var bloc := named(cas[1]) as Control
+			var grands := bloc.find_children("*", "Label", true, false).filter(func(l: Label): return l.text == cas[2])
+			check(grands.size() == 1, "%s : total %s écrit en entier" % [t, cas[2]])
+			var colonne := named(cas[0]) as Control
+			check(chevauchements(colonne).is_empty(), "%s %s : aucun texte l'un sur l'autre %s" % [t, cas[0], str(chevauchements(colonne))])
+			for label: Label in bloc.find_children("*", "Label", true, false):
+				check(encre(label).end.y <= (named(cas[3]) as Control).get_global_rect().position.y + 1.0 and colonne.get_global_rect().encloses(encre(label)), "%s : « %s » au-dessus des barres et dans la colonne" % [t, label.text])
+		check(chevauchements(named("AdversaireCles")).is_empty(), "%s : hommes clés sans chevauchement %s" % [t, str(chevauchements(named("AdversaireCles")))])
+		pastilles_absence("RapportAdverseCase", t + " rapport", [2, 8, 9])
+		# Chaque mode : les compteurs du bas suivent le XV montré ; le focus reste rond et visible.
+		for mode: String in ["dernier", "probable", "habituel"]:
+			(named("RapportAdverseXVModeLien_" + mode) as Button).pressed.emit()
+			await settle()
+			var surveilles := 0
+			var absents := 0
+			for n in range(1, 16):
+				var nom := named("RapportAdverseNom%d" % n)
+				if nom != null and designes.has(str(nom.get_meta("entity_id", ""))): surveilles += 1
+				var pastille := app.find_child("RapportAdverseCase%dAbsence" % n, true, false)
+				if pastille != null and not pastille.is_queued_for_deletion(): absents += 1
+			for compteur: Array in [["RapportAdverseSurveiller", surveilles], ["RapportAdverseAbsents", absents]]:
+				var label := named(compteur[0]) as Label
+				var lu := entiers(label.text)[0] if label != null else 0
+				check(lu == compteur[1], "%s mode %s : %s = %d (affiché %d)" % [t, mode, compteur[0], compteur[1], lu])
+			var focus := root.gui_get_focus_owner() as Button
+			var style := focus.get_theme_stylebox("focus") as StyleBoxFlat if focus != null else null
+			check(style != null and style.corner_radius_top_left >= int(focus.size.y / 2.0) and style.border_width_top >= 2 and style.expand_margin_top >= 1.0, "%s mode %s : focus rond, visible autour de la pastille" % [t, mode])
+		# Tous les absents : aucune pastille ne chevauche, quel que soit le texte.
+		for n in range(1, 16): effectif[maillot[n]]["onInternationalDuty"] = true
+		for vue: Array in [["", "PreparationTheirXICell"], ["adversaire", "RapportAdverseCase"]]:
+			await ouvrir_vue(vue[0])
+			pastilles_absence(vue[1], "%s quinze absents %s" % [t, vue[1]], [])
+		for n in range(1, 16): effectif[maillot[n]]["onInternationalDuty"] = n in [2, 9]
+	fiche.clear()
+	fiche.merge(fiche_avant)
+	preparation.clear()
+	preparation.merge(preparation_avant)
+	app._render()
+	await settle()
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -568,6 +820,7 @@ func run() -> void:
 	await consignes_direct()
 	await plan_du_staff()
 	await maquettes_du_07_12()
+	await controle_du_verificateur()
 	if not DisplayServer.get_name() == "headless" and not proof.is_empty():
 		await reset()
 		await settle()

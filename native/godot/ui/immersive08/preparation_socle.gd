@@ -46,6 +46,8 @@ var focus_ready := false
 var reports: Dictionary
 var fixture: Dictionary
 var match_context := MatchContext.new()
+## Unités du gabarit libres sous les 1230 de la page : les panneaux du dossier s'allongent d'autant.
+var supplement := 0.0
 
 
 ## ---- Pièces des maquettes du 07/12/2026 : dégradé, visages, pastilles, liens, bouton doré, terrain et jetons -----
@@ -81,6 +83,33 @@ func _degrade(parent: Node, rectangle: Rect2, arrets: Array, rayon: float = 24.0
 	parent.add_child(fond)
 	D.place(fond, rectangle)
 	return fond
+
+## Largeur d'un texte dans la police qui le DESSINE (unités du gabarit) : Anton est plus large que la police par défaut
+## de `D.text`, un chiffre mesuré autrement est coupé (« 29 » affiché « 2… »).
+static func _large_police(texte: String, police: Font, taille: int) -> float:
+	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(taille)).x / maxf(.01, C.density)
+
+## Hauteur libre de l'espace de travail au-delà des 1230 unités de la page (le Bureau descend jusque-là). Calculée avant
+## la mise en page, avec les mesures de la coque (shell.gd) : barre du haut, rail, marges et pied de page.
+func _place_en_plus() -> float:
+	var marge: Control = app.get("workspace_inset")
+	if marge == null or not is_instance_valid(marge): return 0.0
+	var scene := marge.get_parent() as Control
+	var travail := scene.get_parent() as Control
+	var coque := travail.get_parent() as Control
+	var gabarit := coque.get_parent() as Control
+	var dessus := 0.0
+	for enfant: Control in travail.get_children():
+		if enfant != scene and enfant.visible: dessus += enfant.get_combined_minimum_size().y
+	var rail := 0.0
+	for enfant: Control in coque.get_children():
+		if enfant != travail and enfant.visible: rail += enfant.get_combined_minimum_size().x
+	var facteur := minf(1.0, (gabarit.size.x - rail) / float(C.px(2312)))
+	if facteur <= 0.0 or gabarit.scale.y <= 0.0: return 0.0
+	var pied := maxf(C.px(44), 38.0 / gabarit.scale.y)
+	var libre := (gabarit.size.y - dessus) / facteur - marge.get_theme_constant("margin_top") - marge.get_theme_constant("margin_bottom") - pied - C.px(16)
+	# 4 unités de marge : les arrondis au pixel ne font jamais apparaître de barre de défilement (720p).
+	return clampf(floorf(libre / C.density - 1230.0) - 4.0, 0.0, 160.0)
 
 func _icone(parent: Node, x: float, centre_y: float, cote: float, id: String, couleur: Color) -> TextureRect:
 	var image := C.icon(id, int(cote), couleur)
@@ -220,6 +249,7 @@ func _jeton(parent: Node, centre: Vector2, joueur: Dictionary, numero: int, drap
 	var h_plaque := C.reach(30.0) if C.dense() else 30.0
 	var case := Panel.new()
 	case.name = id_case
+	case.set_meta("jeton", true)
 	case.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	case.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	parent.add_child(case)
@@ -245,12 +275,8 @@ func _jeton(parent: Node, centre: Vector2, joueur: Dictionary, numero: int, drap
 	if not absence.is_empty():
 		var croix := D.rect(case, Rect2(milieu + d / 2.0 - 20.0, d - 22.0, 24, 24), ALERTE, 999)
 		_croix(croix, 24)
-		var court := str(drapeaux.get("absent_court", absence)).to_upper()
-		var large_court := R.largeur(court, 16) + 18.0
-		var duree := D.rect(case, Rect2(minf(milieu + d / 2.0 + 2.0, large - large_court), 2, large_court, 28), ALERTE, 999)
-		duree.name = id_case + "Absence"
-		duree.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(duree, large_court / 2.0, 20, court, 16, Charte.ENCRE, 800, large_court, HORIZONTAL_ALIGNMENT_CENTER)
+		# La pastille de l'absence est posée quand tout le terrain est dessiné (`_ranger_absences`).
+		case.set_meta("absence", {"texte": str(drapeaux.get("absent_court", absence)).to_upper(), "milieu": milieu, "d": d, "bas": d + 5.0 + h_plaque})
 	elif drapeaux.get("surveiller", false):
 		_marque(case, milieu + d / 2.0 - 14.0, 8, 20, "losange", AVOIR)
 	elif not str(drapeaux.get("etoile", "")).is_empty():
@@ -273,6 +299,41 @@ func _jeton(parent: Node, centre: Vector2, joueur: Dictionary, numero: int, drap
 		for etat in ["font_color", "font_focus_color"]: (lien as Button).add_theme_color_override(etat, ALERTE.lightened(.3))
 	if a_lettre: Notation.pastille_note(case, milieu + plaque_l / 2.0 - 28.0, d + 5.0 + h_plaque / 2.0, lettre, 25, id_case + "Lettre")
 	return case
+
+## Pose la pastille d'absence de chaque jeton là où elle ne recouvre ni visage, ni nom, ni repère, ni autre pastille :
+## à droite du visage, sinon à gauche, au-dessus ou sous le nom ; texte abrégé si le mot entier ne trouve pas de place,
+## et à défaut la croix rouge seule (le motif reste dans l'infobulle du joueur). `terrain` : unités, repère des cases.
+func _ranger_absences(parent: Node, terrain: Rect2) -> void:
+	var echelle := maxf(.01, C.density)
+	var cases: Array = parent.get_children().filter(func(n: Node): return n is Panel and not n.is_queued_for_deletion() and n.has_meta("jeton"))
+	var prises: Array[Rect2] = []
+	for case: Control in cases:
+		for enfant: Node in case.get_children():
+			if enfant is Control: prises.append(Rect2((case.position + enfant.position) / echelle, (enfant as Control).size / echelle))
+	for case: Control in cases:
+		if not case.has_meta("absence"): continue
+		var infos: Dictionary = case.get_meta("absence")
+		var milieu: float = infos.milieu
+		var d: float = infos.d
+		var court := str(infos.texte)
+		var abrege := str({"SÉLECTION": "SÉL.", "SUSPENDU": "SUSP."}.get(court, court.replace(" SEM.", " S.")))
+		var origine := case.position / echelle
+		var posee := false
+		for texte: String in [court, abrege]:
+			var large := R.largeur(texte, 16) + 14.0
+			var haut := maxf(26.0, float(C.font_px(16)) / echelle + 8.0)
+			var droite := milieu + d / 2.0 + 2.0
+			var gauche := milieu - d / 2.0 - 2.0 - large
+			for place: Vector2 in [Vector2(droite, 2), Vector2(gauche, 2), Vector2(droite - 6, -8), Vector2(gauche + 6, -8), Vector2(milieu - large / 2.0, -haut), Vector2(droite, d / 2.0), Vector2(gauche, d / 2.0 - 8), Vector2(milieu - large / 2.0, float(infos.bas) + 2.0)]:
+				var zone := Rect2(origine + place, Vector2(large, haut))
+				if not terrain.encloses(zone) or prises.any(func(autre: Rect2): return autre.intersects(zone)): continue
+				var duree := D.rect(case, Rect2(place, zone.size), ALERTE, 999)
+				duree.name = str(case.name) + "Absence"
+				D.text(duree, large / 2.0, haut / 2.0 + 6.0, texte, 16, Charte.ENCRE, 800, large, HORIZONTAL_ALIGNMENT_CENTER)
+				prises.append(zone)
+				posee = true
+				break
+			if posee: break
 
 ## Survol et focus ronds d'une zone posée sur un visage.
 func _rond_cliquable(zone: Button) -> void:
@@ -431,6 +492,11 @@ func _bouton(parent: Node, rectangle: Rect2, libelle: String, action: Callable, 
 		inactif = _pilule(Color.TRANSPARENT, Charte.FILET if mode == "ivoire" else Color.TRANSPARENT)
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			bouton.add_theme_color_override(etat, Charte.PANNEAU if plein else (Charte.IVOIRE_2 if mode == "onglet" and etat == "font_color" else Charte.IVOIRE))
+	# Focus clavier : arrondi comme la pilule et tracé autour d'elle (visible aussi sur la pilule ivoire de l'actif).
+	if mode in ["onglet", "ivoire"]:
+		focus = _pilule(Color.TRANSPARENT, Charte.IVOIRE)
+		focus.set_border_width_all(2)
+		focus.set_expand_margin_all(maxf(2.0, C.px(4)))
 	# Choix d'une consigne : pilule aussi (choisie = contour crème, sinon contour FILET), jamais un rectangle à angles vifs.
 	if mode == "choix":
 		normal = _pilule(Charte.PANNEAU_3 if choisi else Charte.PANNEAU_2, Charte.IVOIRE if choisi else Charte.FILET)

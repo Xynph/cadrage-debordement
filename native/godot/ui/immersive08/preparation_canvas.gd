@@ -115,6 +115,7 @@ func _build() -> void:
 	active_tab = clampi(int(state.tab), 0, 1)
 	reports = app.model.get("decisions", {}).get("preparation") if app.model.get("decisions", {}).get("preparation") is Dictionary else {}
 	fixture = app.model.get("next") if app.model.get("next") is Dictionary else {}
+	supplement = _place_en_plus()
 	_heading()
 	var hauteur := 1230.0
 	if active_tab == 0: hauteur = maxf(hauteur, _dossier())
@@ -311,7 +312,7 @@ func _entete_conseils() -> void:
 	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hero)
 	D.place(hero, Rect2(0, 0, 2248, 130))
-	app.heading = D.text(hero, 0, 68, "PRÉPARATION", 58, Charte.IVOIRE, 800, R.largeur("PRÉPARATION", 58, 800) + 40.0)
+	app.heading = D.text(hero, 0, 68, "PRÉPARATION", 58, Charte.IVOIRE, 800, _large_police("PRÉPARATION", Charte.TITRE_FICHE, 58) + 12.0)
 	app.heading.add_theme_font_override("font", Charte.TITRE_FICHE)
 	var x: float = app.heading.get_theme_font("font").get_string_size(app.heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, app.heading.get_theme_font_size("font_size")).x / C.density + 22.0
 	D.text(hero, x, 66, "· CONSEILS DU STAFF", 36, Charte.DORE, 800, 620)
@@ -418,10 +419,10 @@ func _dossier() -> float:
 		_a_faire(section, Rect2(1532, 0, 716, 232))
 		_forme(section, Rect2(1532, 246, 716, 194))
 	if not opponent.is_empty():
-		_xv_bande(section, Rect2(0, 454, 1514, 552), opponent)
-		_surveiller(section, Rect2(1532, 454, 716, 552))
+		_xv_bande(section, Rect2(0, 454, 1514, 552 + supplement), opponent)
+		_surveiller(section, Rect2(1532, 454, 716, 552 + supplement))
 	if sous == "reperes": _fenetre_reperes()
-	return HAUT + 1006.0
+	return HAUT + 1006.0 + supplement
 
 ## ---- Onglet « Consignes » ----------------------------------------------------------------------------
 

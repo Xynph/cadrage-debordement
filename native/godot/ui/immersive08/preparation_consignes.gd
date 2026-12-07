@@ -356,25 +356,26 @@ const COTES := [["attack", "Avec le ballon", "ball", "ff8a3d"], ["defense", "San
 
 static func conseils(page, section: Control) -> float:
 	var conseil: Dictionary = page.reports.get("advice", {})
-	var gauche: Panel = page._carte(section, Rect2(0, 0, 1532, 1090), "PreparationAdvice")
+	var plus: float = page.supplement
+	var gauche: Panel = page._carte(section, Rect2(0, 0, 1532, 1090 + plus), "PreparationAdvice")
 	_entete_plan(page, gauche, conseil)
 	var domaines := {}
 	for domaine: Dictionary in page.reports.get("domains", []): domaines[str(domaine.get("key", ""))] = domaine
 	for i in COTES.size():
-		_cote(page, gauche, Rect2(28 + 754 * i, 134, 722, 836), COTES[i], conseil, domaines)
-	var legende_y := 1034.0
+		_cote(page, gauche, Rect2(28 + 754 * i, 134, 722, 836 + plus), COTES[i], conseil, domaines)
+	var legende_y := 1034.0 + plus
 	page._barre(gauche, Rect2(32, legende_y - 6, 34, 14), page.NOUS)
 	page._etiquette(gauche, 76, legende_y + 7, "Nous", 80)
 	page._barre(gauche, Rect2(170, legende_y - 18, 6, 36), page.EUX)
 	page._etiquette(gauche, 188, legende_y + 7, "Eux", 80)
 	var adopte: bool = page._plan_adopte(conseil)
-	var adopter: Button = page._bouton_or(gauche, Rect2(1084, 992, 420, 78), "Plan adopté" if adopte else "Adopter ce plan", func():
+	var adopter: Button = page._bouton_or(gauche, Rect2(1084, 992 + plus, 420, 78), "Plan adopté" if adopte else "Adopter ce plan", func():
 		# Retour au dossier : le plan adopté s'y lit tout de suite.
 		page.state.sub = ""
 		page.app._command("set_tactics", {"attack":conseil.attack, "defense":conseil.defence}), "AdoptDossierPlan", adopte, 32)
 	adopter.disabled = adopte or conseil.is_empty() or not page.app._live().is_empty()
 	_observations(page, section)
-	return 1090.0
+	return 1090.0 + plus
 
 ## L'adjoint qui propose, le rond « i » (priorité des zones, remarque du moteur) et le plan en place.
 static func _entete_plan(page, panneau: Panel, conseil: Dictionary) -> void:
@@ -427,7 +428,7 @@ static func _cote(page, panneau: Panel, zone: Rect2, cote: Array, conseil: Dicti
 	var vers_consignes := Callable(page, "_choose").bind(1)
 	var raison := _raison_sans_chiffres(str(conseil.get("attackReason" if cle == "attack" else "defenceReason", "")))
 	var infobulle := str(cote[1]) + " · " + nom + ("\n" + raison if not raison.is_empty() else "")
-	var porte: Button = page._zone(carte, Rect2(10, 56, zone.size.x - 20, 458), vers_consignes, "PreparationAdviceIntent_" + cle, infobulle)
+	var porte: Button = page._zone(carte, Rect2(10, 56, zone.size.x - 20, 458 + page.supplement), vers_consignes, "PreparationAdviceIntent_" + cle, infobulle)
 	porte.add_theme_stylebox_override("hover", C.box(Color(Charte.IVOIRE, .07), Color(couleur, .8), 14, 0))
 	porte.add_theme_stylebox_override("pressed", C.box(Color(Charte.IVOIRE, .1), couleur, 14, 0))
 	porte.add_theme_stylebox_override("focus", C.box(Color.TRANSPARENT, Charte.IVOIRE, 14, 0))
@@ -445,8 +446,8 @@ static func _cote(page, panneau: Panel, zone: Rect2, cote: Array, conseil: Dicti
 	schema.bandes = true
 	schema.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carte.add_child(schema)
-	D.place(schema, Rect2(24, 128, zone.size.x - 48, 380))
-	var y := 524.0
+	D.place(schema, Rect2(24, 128, zone.size.x - 48, 380 + page.supplement))
+	var y: float = 524.0 + page.supplement
 	for secteur: String in SECTEURS_CONSEIL.get(cle, {}).get(choisi, []):
 		var domaine: Dictionary = domaines.get(secteur, {})
 		if domaine.is_empty(): continue
@@ -457,7 +458,7 @@ static func _cote(page, panneau: Panel, zone: Rect2, cote: Array, conseil: Dicti
 		if condition >= 0:
 			_ligne_condition(page, carte, y, zone.size.x, condition)
 			y += 62.0
-	pastilles(page, carte, 24, maxf(y + 18.0, 724.0), zone.size.x - 48.0, EFFETS.get(cle, {}).get(choisi, []), 20, vers_consignes, "PreparationAdviceEffect_" + cle + "_")
+	pastilles(page, carte, 24, maxf(y + 18.0, 724.0 + page.supplement), zone.size.x - 48.0, EFFETS.get(cle, {}).get(choisi, []), 20, vers_consignes, "PreparationAdviceEffect_" + cle + "_")
 
 ## Un secteur : notre lettre, la jauge au cran de la lettre avec leur repère, leur lettre et l'écart en flèches.
 static func _ligne_secteur(page, carte: Panel, y: float, large: float, domaine: Dictionary) -> void:
@@ -528,10 +529,20 @@ static func _leur_arme(page, panneau: Panel, y: float, large: float) -> bool:
 	Notation.pastille(cadre, large - 120, 40, Notation.indice(domaine.opponent, ref), 40)
 	return true
 
+## Le constat du moteur en chiffres courts (jamais la phrase, gardée en infobulle) : conquête ou pénalités.
+static func _chiffres_signal(preuve: String) -> PackedStringArray:
+	var conquete := RegEx.create_from_string("^(\\d+) / (\\d+) ballons conservés \\((\\d+) %\\) sur (\\d+) match").search(preuve)
+	if conquete != null:
+		return PackedStringArray(["%s/%s GARDÉS" % [conquete.get_string(1), conquete.get_string(2)], "%s %%" % conquete.get_string(3), "%s MATCHS" % conquete.get_string(4)])
+	var fautes := RegEx.create_from_string("^(\\d+) pénalités concédées sur (\\d+) matchs \\(([\\d,]+) par match").search(preuve)
+	if fautes != null:
+		return PackedStringArray(["%s PÉNALITÉS" % fautes.get_string(1), "%s / MATCH" % fautes.get_string(3), "%s MATCHS" % fautes.get_string(2)])
+	return PackedStringArray()
+
 ## Colonne de droite : signaux observés, leur plan attendu (entraîneur et style), leur arme, les joueurs pressentis.
 static func _observations(page, section: Control) -> void:
 	var large := 698.0
-	var droite: Panel = page._carte(section, Rect2(1550, 0, large, 1090), "PreparationObservations")
+	var droite: Panel = page._carte(section, Rect2(1550, 0, large, 1090 + page.supplement), "PreparationObservations")
 	page._intitule(droite, 32, 56, "Observations sur l’adversaire", 28)
 	var adversaire: Dictionary = page._opponent()
 	var club_id := int(adversaire.get("id", -1))
@@ -550,11 +561,19 @@ static func _observations(page, section: Control) -> void:
 		y += 132.0
 	for signal_row: Dictionary in signaux.slice(0, 2):
 		var cadre := D.rect(droite, Rect2(32, y, large - 64, 92), Charte.PANNEAU.lerp(page.AVOIR, .1), 14)
-		cadre.tooltip_text = str(signal_row.get("advice", ""))
+		var preuve := str(signal_row.get("evidence", ""))
+		cadre.tooltip_text = preuve + "\n" + str(signal_row.get("advice", ""))
+		cadre.mouse_filter = Control.MOUSE_FILTER_PASS
 		page._icone(cadre, 18, 30, 24, "target", page.AVOIR)
 		D.text(cadre, 52, 38, str(signal_row.get("title", "")), 22, Charte.IVOIRE, 800, large - 130)
-		var preuve := str(signal_row.get("evidence", ""))
-		D.text(cadre, 52, 72, preuve, 17, Charte.IVOIRE_2, 500, large - 130, HORIZONTAL_ALIGNMENT_LEFT, true).tooltip_text = preuve
+		var x := 52.0
+		for i in _chiffres_signal(preuve).size():
+			var mot: String = _chiffres_signal(preuve)[i]
+			var l: float = page._largeur_pill(mot, "", 17)
+			if x + l > large - 64.0 - 8.0: break
+			var pastille := R.pastille(cadre, x, 71, mot, page.AVOIR if i == 0 else Charte.IVOIRE, "", "", 17)
+			pastille.name = "PreparationSignalChiffre%d" % i
+			x += l + 10.0
 		y += 102.0
 	# Leur plan attendu : l'entraîneur et son style d'après la fiche du club (lecture seule).
 	var donnees: Dictionary = ClubSheet.cached(page.app, club_id) if club_id >= 0 else {}
@@ -579,7 +598,7 @@ static func _observations(page, section: Control) -> void:
 	page._etiquette(droite, 32, y + 30, "Joueurs pressentis", 400)
 	y += 44.0
 	var nombre := mini(3, menaces.size())
-	var pas := minf(140.0, (1010.0 - y) / maxf(1.0, float(nombre)))
+	var pas: float = minf(140.0 + page.supplement / 3.0, (1010.0 + page.supplement - y) / maxf(1.0, float(nombre)))
 	for i in nombre:
 		var menace: Dictionary = menaces[i]
 		var haut := y + pas * i
@@ -594,8 +613,7 @@ static func _observations(page, section: Control) -> void:
 		D.text(droite, texte_x, haut + pas / 2.0 + 8, str(menace.get("pos", "")) + age, 17, Charte.IVOIRE_2, 500, large - texte_x - 90, HORIZONTAL_ALIGNMENT_LEFT, true)
 		var role: Array = page.ROLES.get(str(menace.get("role", "")), [str(menace.get("role", "")), "info"])
 		page._pill(droite, texte_x, haut + pas / 2.0 + 36, str(role[0]).to_upper(), page.AVOIR, role[1], "PreparationAdviceThreatRole%d" % i, 17)
-		var note: Variant = menace.get("note")
-		var lettre := Notation.lettre_note(page.app.model, menace, float(note) if page._nombre(note) else -1.0, false, "poste" if page._nombre(note) else "niveau")
+		var lettre: Dictionary = page._lettre_menace(menace)[0]
 		Notation.pastille_note(droite, large - 54 - Notation.largeur_note(lettre, 44) / 2.0, haut + pas / 2.0, lettre, 44, "PreparationAdviceThreatLevel%d" % i)
 	if club_id >= 0:
-		page._lien_entete(droite, large - 18, 1048, "Rapport adverse", "", func(): page._ouvrir_sous("adversaire"), "PreparationAdviceRapport", 21, true)
+		page._lien_entete(droite, large - 18, 1048 + page.supplement, "Rapport adverse", "", func(): page._ouvrir_sous("adversaire"), "PreparationAdviceRapport", 21, true)

@@ -78,13 +78,15 @@ func _xv_bande(section: Control, rectangle: Rect2, adversaire: Dictionary) -> vo
 	var surveilles := 0
 	for numero in range(1, 16):
 		if menaces.has(str(xv.titulaires.get(numero, {}).get("id", ""))): surveilles += 1
+	# Les cartes « À surveiller » peuvent compter un joueur hors du XV probable : l'en-tête le dit, les nombres concordent.
+	var hors_xv := mini(3, reports.get("threats", []).size()) - surveilles
 	var x := 24.0 + R.largeur("LEUR XV PROBABLE", 30, 800) + 26.0
 	var blesses: int = xv.absents.filter(func(a: Dictionary): return int(a.joueur.get("injury", 0)) > 0).size()
 	var compteurs: Array = []
 	if not xv.absents.is_empty():
 		var mot := "BLESSÉ" if blesses == xv.absents.size() else "ABSENT"
 		compteurs.append(["%d %s%s" % [xv.absents.size(), mot, "S" if xv.absents.size() > 1 else ""], ALERTE, "PreparationTheirXIAbsents"])
-	if surveilles > 0: compteurs.append(["%d À SURVEILLER" % surveilles, AVOIR, "PreparationTheirXIWatch"])
+	if surveilles > 0 or hors_xv > 0: compteurs.append(["%d À SURVEILLER%s" % [surveilles, " · %d HORS XV" % hors_xv if hors_xv > 0 else ""], AVOIR, "PreparationTheirXIWatch"])
 	for compteur: Array in compteurs:
 		var pastille := R.pastille(panneau, x, 41, compteur[0], compteur[1], "", str(compteur[2]) + "Texte", 19)
 		_cliquable(pastille, func(): _ouvrir_sous("xv"), compteur[2], "Tableau détaillé de leur XV")
@@ -101,6 +103,21 @@ func _xv_bande(section: Control, rectangle: Rect2, adversaire: Dictionary) -> vo
 		var centre: Vector2 = zone_terrain.position + zone_terrain.size * (PLACES_XV[numero] as Vector2) / 100.0
 		var absence: Array = absences.get(numero, ["", ""])
 		_jeton(panneau, centre, joueur, numero, {"absent": absence[0], "absent_court": absence[1], "surveiller": menaces.has(str(joueur.get("id", ""))), "etoile": _etoile(joueur)}, club_id, "PreparationTheirXICell%d" % numero, "PreparationTheirXIName_%d" % numero, 56 if C.dense() else 68, 206)
+	_ranger_absences(panneau, zone_terrain)
+
+## Lettre d'un joueur à surveiller : celle du terrain (fiche de son club) ; à défaut la note au poste publiée par le
+## dossier, puis le Niveau observé ; « ? » seulement quand le jeu n'a aucune note. Rend [lettre, mot dessous].
+func _lettre_menace(menace: Dictionary) -> Array:
+	var club_id := int(_opponent().get("id", -1))
+	var donnees: Dictionary = ClubSheet.cached(app, club_id) if club_id >= 0 else {}
+	for joueur: Dictionary in donnees.get("squad", []):
+		if str(joueur.get("id", "")) != str(menace.get("id", "")): continue
+		var du_terrain := Notation.lettre_champ(joueur, "rating", false, app.model)
+		if int(du_terrain.get("bas", -1)) >= 0: return [du_terrain, "Niveau"]
+	var note: Variant = menace.get("note")
+	var fourchette := Savoir.bounds(menace, "rating")
+	var lettre := Notation.lettre_note(app.model, menace, float(note) if _nombre(note) else -1.0, false, "poste" if _nombre(note) else "niveau")
+	return [lettre, "Au poste" if _nombre(note) else "Niveau" if not fourchette.is_empty() and int(lettre.bas) >= 0 else "Non observé"]
 
 ## Colonne de droite : les joueurs à surveiller (portrait, nom, rôle, lettre du staff) puis les absents et leurs remplaçants.
 func _surveiller(section: Control, rectangle: Rect2) -> void:
@@ -132,13 +149,23 @@ func _surveiller(section: Control, rectangle: Rect2) -> void:
 		_visage(carte, Rect2(10, (h - 70) / 2.0, 70, 70), menace, AVOIR, false, false)
 		_lien_joueur(carte, Rect2(92, h / 2.0 - 36, minf(330.0, _largeur_nom(str(menace.get("name", "")), 25)), 38), menace, 25, "PreparationThreatName%d" % i, club_id)
 		var age := " · %d ans" % int(menace.get("age", 0)) if _nombre(menace.get("age")) else ""
-		_texte(carte, 96, h / 2.0 + 28, "%s%s" % [str(menace.get("pos", "")), age], 18, Charte.IVOIRE_2, 300)
-		# Danger du joueur : sa note au poste en lettre E- à S+ si elle est connue, sinon le Niveau estimé d'après
-		# l'observation du recrutement, sinon « ? » non observé ; mot toujours écrit dessous (ou en infobulle).
-		var note: Variant = menace.get("note")
-		var fourchette := Savoir.bounds(menace, "rating")
-		var lettre := Notation.lettre_note(app.model, menace, float(note) if _nombre(note) else -1.0, false, "poste" if _nombre(note) else "niveau")
-		var legende := "Au poste" if _nombre(note) else "Niveau" if not fourchette.is_empty() and int(lettre.bas) >= 0 else "Non observé"
+		var xv_vu: Dictionary = _xv_adverse(club_id).get("titulaires", {})
+		var hors := not xv_vu.is_empty() and not xv_vu.values().any(func(p: Dictionary): return str(p.get("id", "")) == str(menace.get("id", "")))
+		var role: Array = ROLES.get(str(menace.get("role", "")), [str(menace.get("role", "")), "info"])
+		var large_role := _largeur_pill(str(role[0]).to_upper(), role[1], 17)
+		# « Hors XV » n'est jamais coupé : l'âge puis le poste cèdent la place quand la ligne est courte (720p).
+		var libre := minf(330.0, l - 108.0 - large_role - 108.0) if C.dense() else 330.0
+		var poste := str(menace.get("pos", ""))
+		var ligne_poste := poste + age
+		if hors:
+			for essai: String in [poste + age + " · hors XV", poste + " · hors XV", "Hors XV" + age, "Hors XV"]:
+				ligne_poste = essai
+				if _largeur(essai, 18) <= libre - 6.0: break
+		_texte(carte, 96, h / 2.0 + 28, ligne_poste, 18, Charte.IVOIRE_2, libre)
+		# Danger du joueur : la même lettre que sur le terrain ; mot toujours écrit dessous (ou en infobulle).
+		var vue := _lettre_menace(menace)
+		var lettre: Dictionary = vue[0]
+		var legende: String = vue[1]
 		var large_note := Notation.largeur_note(lettre, 46)
 		var x_note := l - 50.0 - large_note / 2.0
 		var pastille := Notation.pastille_note(carte, x_note, h / 2.0 - 9.0, lettre, 46, "PreparationThreatLevel%d" % i)
@@ -148,8 +175,6 @@ func _surveiller(section: Control, rectangle: Rect2) -> void:
 		if C.dense():
 			etiquette.visible = false
 			pastille.tooltip_text = legende
-		var role: Array = ROLES.get(str(menace.get("role", "")), [str(menace.get("role", "")), "info"])
-		var large_role := _largeur_pill(str(role[0]).to_upper(), role[1], 17)
 		_pill(carte, l - 108.0 - large_role, h / 2.0 + (18.0 if C.dense() else 0.0), str(role[0]).to_upper(), AVOIR, role[1], "PreparationThreatRole%d" % i, 17)
 		y += pas
 	_absents(panneau, y + 14.0, rectangle.size, adversaire)
@@ -169,8 +194,10 @@ func _absents(panneau: Control, haut: float, taille: Vector2, adversaire: Dictio
 	if absents.is_empty():
 		_pill(panneau, 24, y + 34, "AUCUN ABSENT DANS LEUR XV", PRET, "check", "PreparationAbsentsNone", 18)
 		return
-	var pas := 64.0
-	var places := mini(absents.size(), mini(4, int((taille.y - y - 6.0) / pas)))
+	# Lignes resserrées (64 → 58) tant que cela évite de renvoyer un absent au tableau.
+	var libre := taille.y - y - 2.0
+	var places := mini(absents.size(), int(libre / 58.0))
+	var pas := minf(64.0, libre / maxf(1.0, float(places)))
 	for i in places:
 		var absent: Dictionary = absents[i]
 		var joueur: Dictionary = absent.joueur
@@ -188,10 +215,14 @@ func _absents(panneau: Control, haut: float, taille: Vector2, adversaire: Dictio
 		if suivant.is_empty(): continue
 		_icone(panneau, 440, centre, 22, "arrow", Charte.IVOIRE_2)
 		_visage(panneau, Rect2(476, centre - 27, 54, 54), suivant, AVOIR if _menaces_par_id().has(str(suivant.get("id", ""))) else PRET.darkened(.25))
-		var court_suivant := RapportAdverse._couper(PersonName.surname(str(suivant.get("name", ""))), 20, 84)
-		_lien_joueur(panneau, Rect2(534, centre - 20, minf(122.0, _largeur_nom(court_suivant, 20)), 40), suivant, 20, "PreparationRemplacant%d" % i, club_id, court_suivant)
+		# Nom long : il prend toute la fin de ligne et le niveau passe dessous, pour ne pas le couper.
+		var famille := PersonName.surname(str(suivant.get("name", "")))
+		var dessous := R.largeur(famille, 20) > 84.0
+		var place_nom := taille.x - 546.0 if dessous else 122.0
+		var court_suivant := RapportAdverse._couper(famille, 20, place_nom - _largeur_nom("", 20) if dessous else 84.0)
+		_lien_joueur(panneau, Rect2(534, centre - (29 if dessous else 20), minf(place_nom, _largeur_nom(court_suivant, 20)), 29 if dessous else 40), suivant, 20, "PreparationRemplacant%d" % i, club_id, court_suivant)
 		var lettre := Notation.lettre_champ(suivant, "rating", false, app.model)
-		if int(lettre.get("bas", -1)) >= 0: Notation.pastille_note(panneau, taille.x - 54, centre, lettre, 36, "PreparationRemplacantNiveau%d" % i)
+		if int(lettre.get("bas", -1)) >= 0: Notation.pastille_note(panneau, 554.0 if dessous else taille.x - 54, centre + (14 if dessous else 0), lettre, 28 if dessous else 36, "PreparationRemplacantNiveau%d" % i)
 	if absents.size() > places:
 		var reste := R.pastille(panneau, taille.x - 100, haut + 28, "+%d" % (absents.size() - places), ALERTE, "", "PreparationAbsentsPlusTexte", 18)
 		_cliquable(reste, func(): _ouvrir_sous("xv"), "PreparationAbsentsPlus", "Tableau détaillé de leur XV")
@@ -269,7 +300,7 @@ func _xv_tableau(section: Control, rectangle: Rect2, adversaire: Dictionary) -> 
 		var niveau: Variant = joueur.get("rating")
 		# Niveau adverse : lettre du staff (échelle de notre effectif), jamais le chiffre du moteur.
 		if niveau_connu:
-			var l_adv := Notation.lettre_champ(joueur, "rating", _nombre(niveau), app.model) if _nombre(niveau) else {"bas": -1, "haut": -1}
+			var l_adv := Notation.lettre_champ(joueur, "rating", false, app.model) if _nombre(niveau) else {"bas": -1, "haut": -1}
 			if int(l_adv.bas) >= 0: Notation.pastille_note(panneau, 1020 - Notation.largeur_note(l_adv, 30), centre, l_adv, 30, "PreparationTheirXILevel_%d" % (index + 1))
 			else: _texte(panneau, 1020, centre + 7, "—", 19, Charte.IVOIRE_3, 90, HORIZONTAL_ALIGNMENT_RIGHT)
 		_texte(panneau, 1120, centre + 7, str(int(joueur.get("matches", 0))), 18, Charte.IVOIRE, 90, HORIZONTAL_ALIGNMENT_RIGHT)
