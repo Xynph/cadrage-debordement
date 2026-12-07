@@ -1,18 +1,15 @@
 extends RefCounted
-## Négociation avec l'agent (idée FM 18, choix A de Léo du 23/11/2026) : écran de l'offre au recrutement ET à la
-## prolongation, en trois colonnes :
-##  - gauche : le joueur, l'effet sur la masse salariale (plafond de la ligue) et sur le budget de transferts (trésorerie
-##    en prolongation) ;
-##  - centre : 1 · Promesses (rôle promis Titulaire / Rotation / Espoir / Appoint, OBLIGATOIRE avant le contrat), puis
-##    2 · Contrat, une ligne par clause ; chaque ligne acceptée par l'agent passe au vert ;
-##  - droite : l'agent nommé du joueur (portrait, nom cliquable → sa petite fenêtre, agence ; ui/agent_joueur.gd), ses réponses en bulles.
-## Clic = appliqué : un rôle cliqué est promis, les champs règlent la proposition ; seul le bouton de signature (fenêtre
-## de l'offre ou pied de la page Recrutement) envoie, en un clic (exception tolérée : signature d'un contrat).
+## Négociation de la prolongation avec l'agent (choix C « La conversation » de Léo, 07/12/2026) :
+##  - en-tête : le joueur (portrait et nom → fiche, Niveau / Potentiel en lettres, poste · âge), son agent (portrait →
+##    la discussion, nom → sa petite fenêtre, agence, caractère s'il est découvert), les trois propositions, la croix ;
+##  - à gauche, le fil : contrat actuel et conseil du staff, bulles de l'agent, tes réponses en rangées de pastilles
+##    (rôle promis, crans de salaire autour de sa demande, durée) ; un clic applique, rien n'est envoyé ;
+##  - à droite : masse salariale, trésorerie, et la carte du contrat qui se remplit (pointillés tant qu'aucun rôle n'est
+##    promis) avec le seul bouton doré « Signer » (bouton Valider de la fenêtre). Sous 1920 × 1080 la fenêtre prend
+##    tout l'écran et la carte passe sous le fil.
 ## Données moteur : quote.roles {attendu, liste[{role, salary, refus}]} (native/engine/role-contrat.cjs) : demande et refus
-## de chaque rôle ; ctx.role est envoyé avec l'offre (contract_negotiation.gd).
-## Offre guidée (idée 17, native/engine/clauses-contrat.cjs, ui/offre_guidee.gd) : au recrutement, la prime à la signature
-## (crans) et la clause libératoire (sans, haute, moyenne, basse) sont deux lignes du contrat, réglées d'un clic ; le
-## conseil du recruteur est entouré d'orange.
+## de chaque rôle ; ctx.role est envoyé avec l'offre (contract_negotiation.gd). Le moteur ne garde que la dernière
+## contre-offre : le fil n'invente aucun historique.
 ## Petite fenêtre « Disponibilité » (fiche joueur) : remplace le bouton « Proposer aux autres clubs ».
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -26,8 +23,11 @@ const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Role = preload("res://ui/role_contrat.gd")
 const Guidee = preload("res://ui/offre_guidee.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
-const LARGEUR := 1500.0
-const HAUTEUR := 860.0
+const LARGEUR := 1900.0
+const HAUTEUR := 1160.0
+## Marges de la fenêtre autour de la toile (pixels réels).
+const MARGE_X := 70
+const MARGE_Y := 70
 ## Repères du temps de jeu promis (idée 16, native/engine/role-contrat.cjs SEUILS) : minutes par match.
 const ROLE_MINUTES := {"titulaire":"50 min / match", "rotation":"20 min / match", "espoir":"1 match / 4", "appoint":"—"}
 const ROLE_ICONE := {"titulaire":"ball", "rotation":"renew", "espoir":"school", "appoint":"people"}
@@ -144,47 +144,71 @@ static func ecart_role(d: Dictionary, quote: Dictionary, role: String) -> String
 	var pct := roundi((affiche - base) / base * 100.0)
 	return "" if pct == 0 else ("+%d %%" % pct if pct > 0 else "−%d %%" % absi(pct))
 
-## Bulles de l'agent (réponses courtes, chiffrées) : [texte, couleur, agent?].
-static func bulles(d: Dictionary, quote: Dictionary) -> Array:
+## Fil de la conversation (choix C de Léo, 07/12/2026) : [genre, texte, couleur] ; genre « agent » (bulle de l'agent) ou
+## « rangee » (texte = role / salaire / duree : tes réponses en pastilles). Seulement ce que le jeu sait : la demande de
+## chaque rôle, la dernière contre-offre du moteur, l'état d'accord déjà calculé (donnees).
+static func fil(d: Dictionary, quote: Dictionary) -> Array:
 	var liste: Array = []
 	if d.retrait:
-		liste.append(["On arrête là pour aujourd’hui.", Pieces.ROUGE, true])
+		liste.append(["agent", "On arrête là pour aujourd’hui.", Pieces.ROUGE])
 		return liste
 	var choisi := str(d.choisi)
-	if bool(d.requis) and choisi.is_empty():
-		liste.append(["Quel rôle pour lui ?", Pieces.BLEU, true])
-		if not str(d.attendu).is_empty(): liste.append(["%s, il demande %s." % [Role.libelle(str(d.attendu)), G.salary(d.base)], Charte.IVOIRE, true])
-		return liste
-	if not choisi.is_empty():
-		liste.append([Role.libelle(choisi), Role.couleur(choisi), false])
+	if bool(d.requis):
+		liste.append(["agent", "Quel rôle pour lui ?", Pieces.BLEU])
+		if not str(d.attendu).is_empty(): liste.append(["agent", _phrase("%s, il demande %s" % [Role.libelle(str(d.attendu)), G.salary(d.base)]), Charte.IVOIRE])
+		liste.append(["rangee", "role", Charte.IVOIRE])
+		if choisi.is_empty():
+			if not bool(quote.get("available", false)) and not str(quote.get("reason", "")).is_empty(): liste.append(["agent", str(quote.reason), Pieces.ROUGE])
+			return liste
 		var rang := Role.rang(choisi) - Role.rang(str(d.attendu))
 		var ecart := ecart_role(d, quote, choisi)
-		if str(d.attendu).is_empty() or rang == 0: liste.append(["Ça lui va.", Pieces.VERT, true])
-		elif rang < 0: liste.append(["Il signe des deux mains." + (" " + ecart if not ecart.is_empty() else ""), Pieces.VERT, true])
-		else: liste.append(["Il espérait mieux." + (" " + ecart if not ecart.is_empty() else ""), Pieces.ORANGE, true])
-	liste.append(["Mon client demande %s." % G.salary(d.demande), Charte.IVOIRE, true])
-	if int(d.min) != int(d.max): liste.append(["%d à %d saisons." % [int(d.min), int(d.max)], Charte.IVOIRE, true])
-	else: liste.append(["%d saison." % int(d.min), Charte.IVOIRE, true])
-	if d.contre:
-		liste.append(["Pas sous %s." % G.salary(d.cible), Pieces.ORANGE, true])
-		# Agent d'une recrue : sa réplique se durcit avec son humeur (seul indice de sa patience cachée).
-		var agent: Variant = quote.get("agent")
-		if agent is Dictionary:
-			var h: Array = load("res://ui/discussion_agent.gd").HUMEURS.get(str(agent.get("humeur", "calme")), [])
-			if not h.is_empty(): liste.append([str(h[3]), h[1], true])
-	liste.append([G.salary(d.propose) + " · %d an%s" % [int(d.annees), "s" if int(d.annees) > 1 else ""], Pieces.BLEU, false])
-	if str(d.salaire) != "ok": liste.append(["Trop bas.", couleur_etat(str(d.salaire)), true])
-	elif str(d.prime) != "ok": liste.append(["La prime ne passe pas.", Pieces.ROUGE, true])
-	elif bool(d.accord): liste.append(["Marché conclu si tu signes.", Pieces.VERT, true])
+		if str(d.attendu).is_empty() or rang == 0: liste.append(["agent", "Ça lui va.", Pieces.VERT])
+		elif rang < 0: liste.append(["agent", "Il signe des deux mains." + (" " + ecart if not ecart.is_empty() else ""), Pieces.VERT])
+		else: liste.append(["agent", "Il espérait mieux." + (" " + ecart if not ecart.is_empty() else ""), Pieces.ORANGE])
+	liste.append(["agent", _phrase("Mon client demande %s" % G.salary(d.demande)), Charte.IVOIRE])
+	if d.contre: liste.append(["agent", _phrase("Pas sous %s" % G.salary(d.cible)), Pieces.ORANGE])
+	liste.append(["rangee", "salaire", Charte.IVOIRE])
+	liste.append(["agent", ("%d à %d saisons." % [int(d.min), int(d.max)]) if int(d.min) != int(d.max) else "%d saison." % int(d.min), Charte.IVOIRE])
+	liste.append(["rangee", "duree", Charte.IVOIRE])
+	if not bool(quote.get("available", false)):
+		if not str(quote.get("reason", "")).is_empty(): liste.append(["agent", str(quote.reason), Pieces.ROUGE])
+	elif str(d.salaire) != "ok": liste.append(["agent", "Trop bas.", couleur_etat(str(d.salaire))])
+	elif str(d.prime) != "ok": liste.append(["agent", "La prime ne passe pas.", Pieces.ROUGE])
+	elif bool(d.accord): liste.append(["agent", "Marché conclu si tu signes.", Pieces.VERT])
 	return liste
+
+## Phrase de l'agent terminée par un point (sans doubler celui d'une abréviation : « /sem. »).
+static func _phrase(texte: String) -> String:
+	return texte if texte.ends_with(".") else texte + "."
 
 # --- Construction ------------------------------------------------------------------------------------------------------
 
-## Toile de l'offre (recrutement et prolongation) : remplace l'ancienne présentation, mêmes champs envoyés.
+## Fenêtre compacte (sous 1920 × 1080) : elle prend tout l'écran et la carte du contrat passe sous le fil.
+static func compacte() -> bool:
+	return C.density < .75
+
+## Toile en unités du gabarit : LARGEUR × HAUTEUR dès 1920 × 1080 ; plus petit, tout l'écran moins les marges de la fenêtre.
+static func taille_toile(ecran: Vector2) -> Vector2:
+	if not compacte() or ecran.x <= 0: return Vector2(LARGEUR, HAUTEUR)
+	return Vector2(maxf(1200.0, (ecran.x - 28 - MARGE_X) / C.density), maxf(700.0, (ecran.y - 68 - MARGE_Y) / C.density))
+
+static func taille_fenetre(ecran: Vector2) -> Vector2i:
+	var t := taille_toile(ecran)
+	return Vector2i(roundi(t.x * C.density) + MARGE_X, roundi(t.y * C.density) + MARGE_Y)
+
+## Taille de police du gabarit qui donne au moins 13 px réels (1280 × 720 : 26 unités).
+static func _ft(taille: float) -> int:
+	return ceili(maxf(taille, 13.0 / C.density))
+
+static func _mesure(texte: String, taille: int, police: Font = null) -> float:
+	var f: Font = police if police != null else C.BODY
+	return f.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
+
+## Toile de la prolongation : remplace l'ancienne présentation, mêmes champs envoyés. ctx.signer / ctx.fermer : boutons
+## Valider et Annuler de la fenêtre, posés sur la toile (Signer doré, croix).
 static func construire(body: Control, ctx: Dictionary) -> Control:
 	var toile := Control.new()
 	toile.name = "OffreVisuelle"
-	toile.custom_minimum_size = Vector2(LARGEUR, HAUTEUR) * C.density
 	toile.mouse_filter = Control.MOUSE_FILTER_PASS
 	body.add_child(toile)
 	body.move_child(toile, 0)
@@ -192,9 +216,9 @@ static func construire(body: Control, ctx: Dictionary) -> Control:
 	dessin.name = "NegoDessin"
 	dessin.mouse_filter = Control.MOUSE_FILTER_PASS
 	toile.add_child(dessin)
-	D.place(dessin, Rect2(0, 0, LARGEUR, HAUTEUR))
-	for champ: SpinBox in [ctx.salary, ctx.years]:
-		if champ.get_parent() != null: champ.get_parent().remove_child(champ)
+	for champ: Variant in [ctx.salary, ctx.years, ctx.get("signer"), ctx.get("fermer")]:
+		if not champ is Control: continue
+		if (champ as Control).get_parent() != null: (champ as Control).get_parent().remove_child(champ)
 		toile.add_child(champ)
 	if not ctx.has("role"):
 		var repris := _role_repris(ctx)
@@ -212,8 +236,25 @@ static func construire(body: Control, ctx: Dictionary) -> Control:
 static func _dessiner(toile: Control, dessin: Control, ctx: Dictionary) -> void:
 	if not is_instance_valid(dessin): return
 	Offre._vider(dessin)
+	var taille := taille_toile(Vector2(ctx.get("ecran", Vector2.ZERO)))
+	toile.custom_minimum_size = taille * C.density
+	D.place(dessin, Rect2(Vector2.ZERO, taille))
 	var d := donnees(ctx)
-	_colonnes(toile, dessin, ctx, d)
+	var w := taille.x
+	var h := taille.y
+	_entete(toile, dessin, ctx, d, w)
+	var y0 := 118.0
+	if compacte():
+		var bas := 300.0
+		var droite := 600.0
+		_fil(toile, dessin, ctx, d, Rect2(0, y0, w - droite - 24, h - y0 - bas - 20))
+		_budgets(toile, dessin, d, Rect2(w - droite, y0, droite, h - y0 - bas - 20))
+		_carte(toile, dessin, ctx, d, Rect2(0, h - bas, w, bas), true)
+	else:
+		var droite := 560.0
+		_fil(toile, dessin, ctx, d, Rect2(0, y0, w - droite - 32, h - y0))
+		_budgets(toile, dessin, d, Rect2(w - droite, y0, droite, 300))
+		_carte(toile, dessin, ctx, d, Rect2(w - droite, y0 + 320, droite, h - y0 - 320), false)
 	Offre._marquer(toile)
 	var maj: Variant = ctx.get("maj_signature")
 	if maj is Callable and (maj as Callable).is_valid(): (maj as Callable).call(role_manquant(ctx))
@@ -283,14 +324,196 @@ static func _icone(parent: Node, zone: Rect2, id: String, couleur: Color) -> Tex
 	D.place(image, zone)
 	return image
 
-## Rond d'état (forme + couleur) : ✓ accord, ↻ écart, ⚠ refus, cadenas à faire.
-static func _rond(parent: Node, x: float, y: float, etat: String, diametre: float = 38) -> void:
-	var couleur := couleur_etat(etat)
-	var rond := D.rect(parent, Rect2(x, y, diametre, diametre), Color(couleur, .2), Charte.RAYON_PILULE, couleur)
-	rond.name = "NegoEtat"
-	_icone(rond, Rect2(diametre * .22, diametre * .22, diametre * .56, diametre * .56), icone_etat(etat), couleur)
+static func _avatar_agent(parent: Node, x: float, y: float, d: float) -> Panel:
+	var rond := D.rect(parent, Rect2(x, y, d, d), Color(Pieces.BLEU, .18), Charte.RAYON_PILULE, Pieces.BLEU)
+	rond.name = "NegoAgentAvatar"
+	_icone(rond, Rect2(d * .2, d * .2, d * .6, d * .6), "people", Pieces.BLEU)
+	return rond
 
-## Bulle : à gauche pour l'agent (fond panneau), à droite pour toi. Renvoie la hauteur prise.
+## Ferme la fenêtre puis ouvre la fiche complète du joueur (clic sur son nom ou son portrait).
+static func _ouvrir_fiche(ctx: Dictionary) -> void:
+	var app: Control = ctx.app
+	var fiche := {"kind":"player", "id":str(ctx.player.get("id", ""))}
+	var fermer: Variant = ctx.get("fermer")
+	if fermer is Button and is_instance_valid(fermer): (fermer as Button).pressed.emit()
+	if "navigation_controller" in app and app.navigation_controller != null: app.navigation_controller.open_entity(fiche)
+
+## Pastille du bandeau : fond teinté, icône, mot. Renvoie sa largeur (unités).
+static func _tag(parent: Node, x: float, y: float, h: float, texte: String, couleur: Color, icone: String = "", id: String = "", taille: int = 18) -> float:
+	var ft := _ft(taille)
+	var gauche := 14.0 + (ft + 8.0 if not icone.is_empty() else 0.0)
+	var largeur := gauche + _mesure(texte.to_upper(), ft, Charte.TITRE_GRAS_ITALIQUE) + 16.0
+	var pilule := D.rect(parent, Rect2(x, y, largeur, h), Charte.PANNEAU_3.lerp(couleur, .22), Charte.RAYON_PILULE)
+	if not id.is_empty(): pilule.name = id
+	if not icone.is_empty(): _icone(pilule, Rect2(12, (h - ft) / 2.0, ft, ft), icone, couleur)
+	var l := _titre(pilule, gauche, h / 2.0 + ft * .36, texte, couleur, ft, largeur - gauche - 6)
+	l.name = (id if not id.is_empty() else "NegoTag") + "Texte"
+	return largeur
+
+# --- En-tête : le joueur, l'agent, les propositions, la croix -----------------------------------------------------------
+
+static func _entete(toile: Control, parent: Control, ctx: Dictionary, d: Dictionary, w: float) -> void:
+	var joueur: Dictionary = ctx.player
+	var app: Control = ctx.app
+	var bloc := D.rect(parent, Rect2(0, 0, w * .56, 100), Color.TRANSPARENT)
+	bloc.name = "NegoIdentite"
+	var cote := 88.0
+	var anneau := D.rect(bloc, Rect2(0, 6, cote, cote), Charte.PANNEAU_3, Charte.RAYON_CARTE)
+	anneau.name = "OffrePortraitCadre"
+	anneau.clip_contents = true
+	var portrait := G.portrait(0, int(cote), joueur)
+	portrait.name = "ContractPlayerPortrait"
+	portrait.set_meta("player_id", str(joueur.get("id", "")))
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.custom_minimum_size = Vector2.ZERO
+	anneau.add_child(portrait)
+	D.place(portrait, Rect2(0, 0, cote, cote))
+	Pieces.rendre_cliquable(anneau, Vector2(cote, cote), func(): _ouvrir_fiche(ctx), "OffrePortraitLien", "Fiche · " + str(joueur.get("name", "")), "", Charte.RAYON_CARTE)
+	var x := cote + 20
+	_titre(bloc, x, 30, "Prolongation", Charte.OR, _ft(17), 300).name = "NegoSurtitre"
+	var taille_nom := 46
+	var nom_texte := str(joueur.get("name", "—")).to_upper()
+	var largeur_nom := minf(_mesure(nom_texte, taille_nom, Charte.TITRE_EXTRA_ITALIQUE) + 8, w * .56 - x - 300)
+	var nom := _gros(bloc, x, 82, nom_texte, Charte.IVOIRE, taille_nom, largeur_nom)
+	nom.name = "OffreNom"
+	D.fit_title(nom, largeur_nom, 56, 1, 24)
+	var cadre_nom := D.rect(bloc, Rect2(x - 4, 38, largeur_nom + 8, 56), Color.TRANSPARENT, Charte.RAYON_PETIT)
+	cadre_nom.name = "OffreNomCadre"
+	Pieces.rendre_cliquable(cadre_nom, Vector2(largeur_nom + 8, 56), func(): _ouvrir_fiche(ctx), "OffreNomLien", "Fiche · " + str(joueur.get("name", "")), "", Charte.RAYON_PETIT)
+	x += largeur_nom + 18
+	var Staff: Variant = load("res://ui/notation_staff.gd")
+	var model: Dictionary = app.model if app.model is Dictionary else {}
+	var niveau: Dictionary = Staff.lettre_niveau(model, joueur, true)
+	var potentiel: Dictionary = Staff.lettre_champ(joueur, "potential", true, model)
+	Staff.pastille_note(bloc, x, 60, niveau, 46, "OffreNiveau")
+	x += Staff.largeur_note(niveau, 46) + 10
+	Staff.pastille_note(bloc, x, 60, potentiel, 46, "OffrePotentiel")
+	x += Staff.largeur_note(potentiel, 46) + 14
+	x += _tag(bloc, x, 43, 34, "%s · %s ans" % [str(joueur.get("pos", "—")), G.n(joueur.get("age", "—"))], Pieces.BLEU, "", "OffreDetail", 17)
+	# L'agent du joueur : portrait (clic = la discussion), nom (clic = sa petite fenêtre), agence, caractère s'il est connu.
+	var xa := maxf(x + 40, w * .5)
+	D.rect(parent, Rect2(xa - 28, 14, 2, 72), Color(Charte.IVOIRE, .12))
+	var agent := D.rect(parent, Rect2(xa, 0, w - xa - 420, 100), Color.TRANSPARENT)
+	agent.name = "NegoAgent"
+	var pid := str(joueur.get("id", ""))
+	var ag := AgentJoueur.de_joueur(app, pid)
+	var largeur_agent := w - xa - 420 - 104
+	if ag.is_empty():
+		_avatar_agent(agent, 0, 6, cote)
+		_titre(agent, 104, 46, "Agent", Pieces.VIOLET, _ft(26), largeur_agent)
+		D.text(agent, 104, 80, "de " + str(joueur.get("name", "")), _ft(17), Charte.IVOIRE_2, 600, largeur_agent, HORIZONTAL_ALIGNMENT_LEFT, true).name = "NegoAgentNom"
+	else:
+		AgentJoueur.poser_portrait(agent, Rect2(0, 6, cote, cote), ag, "NegoAgentAvatar", Pieces.VIOLET)
+		AgentJoueur.lien_nom(app, toile, agent, Rect2(104, 10, minf(largeur_agent, _mesure(str(ag.get("nom", "")), 30, Charte.TITRE_EXTRA_ITALIQUE) + 30), 46), ag, _ft(30), "NegoAgentNom", Charte.IVOIRE, pid, AgentJoueur.ligne_de(joueur, "effectif"))
+		var agence := D.text(agent, 104, 84, str(ag.get("agence", "")), _ft(17), Charte.IVOIRE_2, 600, minf(largeur_agent, _mesure(str(ag.get("agence", "")), _ft(17)) + 6), HORIZONTAL_ALIGNMENT_LEFT, true)
+		agence.name = "NegoAgentAgence"
+		var mot := str(ag.get("caractere", ""))
+		if not mot.is_empty():
+			_tag(agent, 104 + agence.size.x / C.density + 12, 62, 28, mot, Pieces.ORANGE, "", "NegoAgentCaractere", 14)
+	Pieces.rendre_cliquable(agent.get_node("NegoAgentAvatar"), Vector2(cote, cote), func(): Offre._fenetre_discussion(toile, ctx, d), "NegoAgentLien", str(ag.get("nom", "Agent de " + str(joueur.get("name", "")))), "", Charte.RAYON_CARTE)
+	# Propositions de la journée : trois pastilles (la discussion en petite fenêtre au clic).
+	var etape := D.rect(parent, Rect2(w - 400, 26, 300, 52), Color.TRANSPARENT, Charte.RAYON_PILULE)
+	etape.name = "OffreEtape"
+	_titre(etape, 10, 34, "Discussion close" if d.retrait else "Propositions", Pieces.ROUGE if d.retrait else Charte.IVOIRE_2, _ft(15), 150)
+	for n in 3:
+		var faite := n < int(d.tentatives)
+		var en_cours: bool = n == int(d.tentatives) and not d.retrait
+		var couleur := Pieces.ROUGE if d.retrait else Charte.IVOIRE if en_cours else Pieces.ORANGE if faite else Charte.IVOIRE_3
+		var rond := D.rect(etape, Rect2(170 + n * 44, 7, 38, 38), couleur if en_cours else Charte.PANNEAU_3.lerp(couleur, .3 if faite else 0.0), Charte.RAYON_PILULE, couleur)
+		rond.name = "NegoPropo_%d" % (n + 1)
+		D.text(rond, 19, 27, str(n + 1), _ft(17), Charte.PANNEAU if en_cours else couleur, 800, 36, HORIZONTAL_ALIGNMENT_CENTER)
+	Pieces.rendre_cliquable(etape, Vector2(300, 52), func(): Offre._fenetre_discussion(toile, ctx, d), "OffreEtapeLien", "Propositions", "", Charte.RAYON_PILULE)
+	var fermer: Variant = ctx.get("fermer")
+	if fermer is Button:
+		var b := fermer as Button
+		b.text = "✕"
+		C.style_bouton_contour(b, 26)
+		b.tooltip_text = "Fermer"
+		D.place(b, Rect2(w - 64, 24, 58, 58))
+
+# --- Le fil (gauche) ---------------------------------------------------------------------------------------------------
+
+static func _fil(toile: Control, parent: Control, ctx: Dictionary, d: Dictionary, zone: Rect2) -> void:
+	var fond := D.rect(parent, zone, Charte.PANNEAU_2, Charte.RAYON_PANNEAU)
+	fond.name = "NegoFil"
+	ctx["salaire_place"] = false
+	var joueur: Dictionary = ctx.player
+	var ft := _ft(19)
+	# Bandeau du contrat actuel : rôle, salaire, échéance, conseil du staff (moteur : conseilStaff).
+	var morceaux: Array = []
+	var actuel := Role.role(joueur)
+	if not actuel.is_empty(): morceaux.append([Role.libelle(actuel), Role.couleur(actuel), "star"])
+	morceaux.append([G.salary(joueur.get("salary")), Charte.IVOIRE, ""])
+	var fin: Variant = joueur.get("contractEnd")
+	if fin != null: morceaux.append(["Fin " + G.contract_year(fin), Pieces.ORANGE, "hourglass"])
+	var Socle: Variant = load("res://ui/contract_review_socle.gd")
+	var conseil: String = Socle.conseil(joueur)
+	if conseil != "aucun":
+		var c: Array = Socle.CONSEILS[conseil]
+		morceaux.append(["Staff : " + str(c[0]), c[2], "check"])
+	var hb := 40.0
+	var largeur_bandeau := 32.0 + _mesure("CONTRAT ACTUEL", _ft(15), Charte.TITRE_GRAS_ITALIQUE) + 16
+	for m: Array in morceaux: largeur_bandeau += 14.0 + (_ft(17) + 8.0 if not str(m[2]).is_empty() else 0.0) + _mesure(str(m[0]).to_upper(), _ft(17), Charte.TITRE_GRAS_ITALIQUE) + 16 + 10
+	largeur_bandeau = minf(largeur_bandeau, zone.size.x - 40)
+	var bandeau := D.rect(fond, Rect2((zone.size.x - largeur_bandeau) / 2.0, 22, largeur_bandeau, hb + 24), Charte.PANNEAU_3, Charte.RAYON_CARTE)
+	bandeau.name = "NegoContratActuel"
+	var bx := 16.0
+	_titre(bandeau, bx, 12 + hb / 2.0 + _ft(15) * .36, "Contrat actuel", Charte.IVOIRE_2, _ft(15), 200)
+	bx += _mesure("CONTRAT ACTUEL", _ft(15), Charte.TITRE_GRAS_ITALIQUE) + 16
+	for i in morceaux.size():
+		var m: Array = morceaux[i]
+		if bx > largeur_bandeau - 60: break
+		bx += _tag(bandeau, bx, 12, hb, str(m[0]), m[1], str(m[2]), "NegoActuel_%d" % i, 17) + 10
+	# Fil : séparateur, bulles de l'agent et rangées de pastilles, calé en bas (les plus anciennes bulles sortent s'il manque de la place).
+	var elements: Array = fil(d, ctx.quote)
+	var hb_bulle := maxf(50.0, ft + 26.0)
+	var hr := maxf(52.0, ft + 30.0)
+	var pas := 14.0
+	var haut := 22.0 + hb + 24 + 24
+	var dispo := zone.size.y - haut - 24 - 48
+	var total := 0.0
+	for e: Array in elements: total += (hr if e[0] == "rangee" else hb_bulle) + pas
+	while total > dispo and not elements.is_empty():
+		var premier: Array = elements[0]
+		if premier[0] == "rangee": break
+		total -= hb_bulle + pas
+		elements.remove_at(0)
+	var y := maxf(haut + 48, zone.size.y - 24 - total)
+	# Séparateur « Proposition n ».
+	var etiquette := "Discussion close" if d.retrait else "Proposition %d" % (int(d.tentatives) + 1)
+	var we := _mesure(etiquette.to_upper(), _ft(15), Charte.TITRE_GRAS_ITALIQUE) + 24
+	D.line(fond, Vector2(32, y - 30), Vector2((zone.size.x - we) / 2.0, y - 30), Charte.FILET)
+	D.line(fond, Vector2((zone.size.x + we) / 2.0, y - 30), Vector2(zone.size.x - 32, y - 30), Charte.FILET)
+	_titre(fond, (zone.size.x - we) / 2.0 + 12, y - 30 + _ft(15) * .36, etiquette, Pieces.ROUGE if d.retrait else Charte.IVOIRE_3, _ft(15), we).name = "NegoSeparateur"
+	var ag := AgentJoueur.de_joueur(ctx.app, str(joueur.get("id", "")))
+	var i := 0
+	for e: Array in elements:
+		if e[0] == "rangee":
+			_rangee(toile, fond, ctx, d, str(e[1]), Rect2(32, y, zone.size.x - 64, hr))
+			y += hr + pas
+		else:
+			_bulle_fil(fond, 32, y, zone.size.x - 64, hb_bulle, str(e[1]), e[2], "NegoBulle_%d" % i, ag)
+			i += 1
+			y += hb_bulle + pas
+
+## Bulle de l'agent : son visage, puis le texte sur un fond teinté de la couleur du message.
+static func _bulle_fil(parent: Node, x: float, y: float, largeur_max: float, h: float, texte: String, couleur: Color, id: String, ag: Dictionary) -> void:
+	var ft := _ft(19)
+	var v := h - 8
+	if ag.is_empty():
+		var rond := D.rect(parent, Rect2(x, y + 4, v, v), Color(Pieces.BLEU, .18), Charte.RAYON_PILULE)
+		rond.name = id + "Visage"
+		_icone(rond, Rect2(v * .2, v * .2, v * .6, v * .6), "people", Pieces.BLEU)
+	else:
+		AgentJoueur.poser_portrait(parent, Rect2(x, y + 4, v, v), ag, id + "Visage")
+	var w := minf(largeur_max - v - 14, _mesure(texte, ft) + 36)
+	var fond := Charte.PANNEAU_3 if couleur == Charte.IVOIRE else Charte.PANNEAU_3.lerp(couleur, .28)
+	var bulle := D.rect(parent, Rect2(x + v + 14, y, w, h), fond, Charte.RAYON_CARTE)
+	bulle.name = id
+	var t := D.text(bulle, 18, h / 2.0 + ft * .36, texte, ft, couleur if couleur != Charte.IVOIRE else Charte.IVOIRE, 600, w - 30, HORIZONTAL_ALIGNMENT_LEFT, true)
+	t.name = id + "Texte"
+
+## Bulle : à gauche pour l'agent (fond panneau), à droite pour toi. Renvoie la hauteur prise (petite fenêtre Disponibilité).
 static func _bulle(parent: Node, x: float, y: float, largeur_max: float, texte: String, couleur: Color, agent: bool, id: String) -> float:
 	var px := maxi(12, C.px(19))
 	var w := minf(largeur_max, C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x / C.density + 32)
@@ -300,254 +523,141 @@ static func _bulle(parent: Node, x: float, y: float, largeur_max: float, texte: 
 	bulle.name = id
 	D.text(bulle, 16, 29, texte, 19, couleur, 600, w - 24, HORIZONTAL_ALIGNMENT_LEFT, true).name = id + "Texte"
 	return 52.0
+## Une pastille de réponse : icône, mot, petit chiffre. Renvoie sa largeur (unités).
+static func _pilule(parent: Node, x: float, y: float, h: float, texte: String, petit: String, couleur: Color, allumee: bool, id: String, icone: String = "", eteinte: bool = false) -> Panel:
+	var ft := _ft(22)
+	var fp := _ft(16)
+	var gauche := 18.0 + (ft + 8.0 if not icone.is_empty() else 0.0)
+	var largeur := gauche + _mesure(texte, ft, Charte.TITRE_EXTRA_ITALIQUE) + (10.0 + _mesure(petit, fp) if not petit.is_empty() else 0.0) + 20
+	var teinte := Charte.IVOIRE_3 if eteinte else couleur
+	var pilule := D.rect(parent, Rect2(x, y, largeur, h), teinte if allumee else Color.TRANSPARENT, Charte.RAYON_PILULE, Color.TRANSPARENT if allumee else Color(teinte, .55))
+	pilule.name = id
+	var encre := Charte.PANNEAU if allumee else (Charte.IVOIRE_3 if eteinte else Charte.IVOIRE)
+	if not icone.is_empty(): _icone(pilule, Rect2(16, (h - ft) / 2.0, ft, ft), icone, encre if allumee else teinte)
+	var mot := _gros(pilule, gauche, h / 2.0 + ft * .36, texte, encre, ft, largeur)
+	mot.name = id + "Texte"
+	if not petit.is_empty():
+		var l := D.text(pilule, gauche + _mesure(texte, ft, Charte.TITRE_EXTRA_ITALIQUE) + 10, h / 2.0 + ft * .36, petit, fp, encre if allumee else Charte.IVOIRE_2, 600, _mesure(petit, fp) + 6, HORIZONTAL_ALIGNMENT_LEFT, true)
+		l.name = id + "Petit"
+	if eteinte: D.line(pilule, Vector2(14, h / 2.0), Vector2(largeur - 14, h / 2.0), Color(Charte.IVOIRE_3, .9), 2)
+	return pilule
 
-static func _avatar_agent(parent: Node, x: float, y: float, d: float) -> Panel:
-	var rond := D.rect(parent, Rect2(x, y, d, d), Color(Pieces.BLEU, .18), Charte.RAYON_PILULE, Pieces.BLEU)
-	rond.name = "NegoAgentAvatar"
-	_icone(rond, Rect2(d * .2, d * .2, d * .6, d * .6), "people", Pieces.BLEU)
-	return rond
+## Largeur d'une pastille de réponse (mêmes calculs que _pilule).
+static func _largeur_pilule(texte: String, petit: String, icone: String) -> float:
+	var ft := _ft(22)
+	return 18.0 + (ft + 8.0 if not icone.is_empty() else 0.0) + _mesure(texte, ft, Charte.TITRE_EXTRA_ITALIQUE) + (10.0 + _mesure(petit, _ft(16)) if not petit.is_empty() else 0.0) + 20
 
-static func _identite(toile: Control, parent: Node, ctx: Dictionary, zone: Rect2, d: Dictionary) -> void:
-	var joueur: Dictionary = ctx.player
-	var cote := 116.0
-	var portrait := G.portrait(0, int(cote), joueur)
-	portrait.name = "ContractPlayerPortrait"
-	portrait.set_meta("player_id", str(joueur.get("id", "")))
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait.custom_minimum_size = Vector2.ZERO
-	portrait.clip_contents = true
-	parent.add_child(portrait)
-	D.place(portrait, Rect2(zone.position.x + 16, zone.position.y + 16, cote, cote))
-	var app: Control = ctx.app
-	var fiche := {"kind":"player", "id":str(joueur.get("id", ""))} if ctx.get("prolongation", false) else {"kind":"market", "id":str(joueur.get("id", ""))}
-	var cadre := D.rect(parent, Rect2(zone.position.x + 16, zone.position.y + 16, cote, cote), Color.TRANSPARENT, Charte.RAYON_CARTE, Charte.FILET)
-	cadre.name = "OffrePortraitCadre"
-	Pieces.rendre_cliquable(cadre, Vector2(cote, cote), func(): app.navigation_controller.open_entity(fiche), "OffrePortraitLien", "Fiche · " + str(joueur.get("name", "")), "", Charte.RAYON_CARTE)
-	var x := zone.position.x + cote + 32
-	var largeur := zone.size.x - cote - 44
-	var nom := _gros(parent, x, zone.position.y + 50, str(joueur.get("name", "—")).to_upper(), Charte.IVOIRE, 32, largeur)
-	nom.name = "OffreNom"
-	D.fit_title(nom, largeur, 60, 2, 18)
-	D.text(parent, x, zone.position.y + 82, "%s · %s ans" % [str(joueur.get("pos", "—")), G.n(joueur.get("age", "—"))], 17, Charte.IVOIRE_2, 600, largeur, HORIZONTAL_ALIGNMENT_LEFT, true).name = "OffreDetail"
-	var tentative := int(d.tentatives) + 1
-	Pieces.pastille(parent, x, zone.position.y + 100, "Discussion close" if d.retrait else "Proposition %d" % tentative, "lock" if d.retrait else "renew", "OffreEtape", "",
-		Pieces.ROUGE if d.retrait else Pieces.BLEU, Charte.PANNEAU_3, func(): Offre._fenetre_discussion(toile, ctx, d))
-	var role_actuel := Role.role(joueur) if ctx.get("prolongation", false) else ""
-	if not role_actuel.is_empty():
-		Pieces.pastille(parent, zone.position.x + 16, zone.position.y + 148, "Rôle actuel · " + Role.libelle(role_actuel), "flag", "NegoRoleActuel", "", Role.couleur(role_actuel))
-
-# --- Trois colonnes ------------------------------------------------------------------------------------------------------
-
-static func _colonnes(toile: Control, parent: Control, ctx: Dictionary, d: Dictionary) -> void:
-	# Gauche : joueur, masse salariale, budget de transferts (ou trésorerie en prolongation).
-	var gauche := D.rect(parent, Rect2(0, 0, 400, 200), Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	gauche.name = "NegoIdentite"
-	_identite(toile, gauche, ctx, Rect2(0, 0, 400, 200), d)
-	_carte_masse(toile, parent, Rect2(0, 216, 400, 310), d)
-	_carte_transferts(toile, parent, Rect2(0, 542, 400, 300), d)
-	_centre(toile, parent, ctx, d)
-	_agent(toile, parent, ctx, d)
-
-static func _centre(toile: Control, parent: Control, ctx: Dictionary, d: Dictionary) -> void:
-	var centre := D.rect(parent, Rect2(416, 0, 660, 842), Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	centre.name = "NegoContrat"
-	var accords := int(d.accords)
-	var total := int(d.clauses)
-	D.text(centre, 636, 40, "%d / %d accords" % [accords, total], 18, Pieces.VERT if accords == total else Charte.IVOIRE_2, 700, 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoAccords"
+## Rangée de tes réponses (alignée à droite) : rôles, crans de salaire autour de la demande, durées.
+static func _rangee(toile: Control, parent: Node, ctx: Dictionary, d: Dictionary, genre: String, zone: Rect2) -> void:
 	var manque := bool(d.requis) and str(d.choisi).is_empty()
-	_titre(centre, 24, 40, "1 · Rôle promis", Pieces.ORANGE if manque else Pieces.BLEU, 18)
-	var roles := roles_offre(ctx.quote)
-	if roles.is_empty():
-		D.text(centre, 24, 110, "—", 28, Charte.IVOIRE_3, 700, 200)
-	var x := 12.0
-	var largeur := 153.0
-	for role: String in Role.ROLES:
-		if roles.is_empty(): break
-		var info: Dictionary = roles.get(role, {})
-		var refus := str(info.get("refus", ""))
-		var choisi := str(d.choisi) == role
-		var couleur: Color = Role.couleur(role) if refus.is_empty() else Charte.IVOIRE_3
-		var carte := D.rect(centre, Rect2(x, 58, largeur, 160), Charte.PANNEAU_3.lerp(couleur, .30 if choisi else .06), Charte.RAYON_CARTE, couleur if choisi else (Color(Pieces.ORANGE, .55) if manque and refus.is_empty() else Color.TRANSPARENT))
-		carte.name = "NegoRoleCarte_" + role
-		D.rect(carte, Rect2(0, 0, largeur, 6), couleur, 3)
-		_icone(carte, Rect2(14, 20, 24, 24), ROLE_ICONE[role], couleur)
-		_titre(carte, 46, 40, Role.libelle(role), couleur if role != "appoint" or not refus.is_empty() else Charte.IVOIRE, 19, largeur - 54)
-		if refus.is_empty():
-			_gros(carte, 14, 86, G.salary_amount(info.get("salary", 0)), Charte.IVOIRE if not choisi else couleur, 26, largeur - 24).name = "NegoRoleDemande_" + role
-			var ecart := ecart_role(d, ctx.quote, role)
-			D.text(carte, 14, 114, ecart if not ecart.is_empty() else G.salary_period(true), 16, Pieces.ORANGE if ecart.begins_with("+") else Pieces.VERT if ecart.begins_with("−") else Charte.IVOIRE_2, 700, largeur - 24)
-		else:
-			D.text(carte, 14, 90, "✕", 30, Pieces.ROUGE, 800, 40).name = "NegoRoleRefus_" + role
-			D.line(carte, Vector2(14, 34), Vector2(largeur - 14, 34), Color(Charte.IVOIRE_3, .8), 2)
-			carte.tooltip_text = refus
-			carte.mouse_filter = Control.MOUSE_FILTER_STOP
-		D.text(carte, 14, 146, ROLE_MINUTES[role], 16, Charte.IVOIRE_2, 600, largeur - 24, HORIZONTAL_ALIGNMENT_LEFT, true)
-		if role == str(d.attendu): _icone(carte, Rect2(largeur - 34, 18, 22, 22), "flag", Pieces.ORANGE).name = "NegoRoleAttendu"
-		if choisi: _icone(carte, Rect2(largeur - 38, 120, 26, 26), "check", Pieces.VERT).name = "NegoRoleChoisi"
-		if refus.is_empty() and not bool(d.retrait):
+	var ferme: bool = bool(d.retrait) or not ctx.salary.editable
+	# [texte, petit, couleur, allumée, id, icône, éteinte, action]
+	var pilules: Array = []
+	var libelle := ""
+	if genre == "role":
+		libelle = "Rôle"
+		var roles := roles_offre(ctx.quote)
+		for role: String in Role.ROLES:
+			var info: Dictionary = roles.get(role, {})
+			var refus := str(info.get("refus", ""))
 			var r := role
-			Pieces.rendre_cliquable(carte, Vector2(largeur, 160), func(): choisir_role(ctx, r), "NegoRole_" + role, Role.libelle(role), "", Charte.RAYON_CARTE)
-		x += largeur + 8
-	_titre(centre, 24, 256, "2 · Contrat", Charte.IVOIRE_3 if manque else Pieces.BLEU, 18)
-	var guidee := bool(d.guidee)
-	var cs := Guidee.conseil(ctx, d) if guidee and not manque else {}
-	var lignes := [
-		["Salaire " + G.salary_period(true), d.salaire, G.salary(d.propose), "Agent " + G.salary(d.cible), "NegoLigneSalaire", func(): Offre._fenetre_salaire(toile, d)],
-		["Durée", d.duree, "%d an%s · fin %s" % [int(d.annees), "s" if int(d.annees) > 1 else "", str(d.fin)], ("Agent %d à %d ans" % [int(d.min), int(d.max)]) if not d.contre else ("Agent %d an%s" % [int(d.contre_annees), "s" if int(d.contre_annees) > 1 else ""]), "NegoLigneDuree", func(): Offre._fenetre_duree(toile, d)],
-		["Prime de prolongation" if d.prolongation else "Prime à la signature", d.prime, G.euros(maxi(0, int(d.fee))) if int(d.fee) >= 0 else "—", "" if guidee else "Fixe", "NegoLignePrime", func(): Offre._fenetre_budget(toile, d)],
-	]
-	if guidee:
-		var niveau := str(Guidee.extras(ctx).clause)
-		lignes.append(["Clause libératoire", "ok", "Sans" if niveau == "sans" else G.euros(int(d.get("clause_montant", 0))), "", "NegoLigneClause", Callable()])
-	var pas := 104.0 if lignes.size() <= 3 else 96.0
-	var hauteur := pas - 10
-	var y := 270.0
-	var y_champs := {}
-	for l: Array in lignes:
-		var etat: String = "attente" if manque else str(l[1])
-		var ligne := _ligne(centre, Rect2(12, y, 636, hauteur), str(l[0]), etat, str(l[4]))
-		if manque:
-			D.text(ligne, 72, hauteur - 20, "—", 24, Charte.IVOIRE_3, 700, 120)
-		else:
-			var valeur := _gros(ligne, 72, hauteur - 16, str(l[2]), couleur_etat(etat), 26, 260)
-			valeur.name = str(l[4]) + "Valeur"
-			if str(l[4]) == "NegoLigneClause": valeur.add_theme_color_override("font_color", Guidee.COULEURS_CLAUSE.get(str(Guidee.extras(ctx).clause), Charte.IVOIRE))
-			if not str(l[3]).is_empty(): D.text(ligne, 620, 30, str(l[3]), 17, Charte.IVOIRE_2, 600, 240, HORIZONTAL_ALIGNMENT_RIGHT, true)
-			if (l[5] as Callable).is_valid(): Pieces.rendre_cliquable(ligne, Vector2(330, hauteur), l[5], str(l[4]) + "Lien", str(l[0]), "", Charte.RAYON_CARTE)
-			if guidee and str(l[4]) == "NegoLignePrime": _crans_prime(ctx, ligne, d, cs, hauteur)
-			if guidee and str(l[4]) == "NegoLigneClause": _niveaux_clause(ctx, ligne, cs, hauteur)
-		y_champs[str(l[4])] = y
-		y += pas
-	# Champs réglables posés sur les lignes Salaire et Durée (cachés tant qu'aucun rôle n'est promis).
-	D.place(ctx.salary, Rect2(416 + 12 + 400, float(y_champs.NegoLigneSalaire) + hauteur - 54, 220, 46))
-	D.place(ctx.years, Rect2(416 + 12 + 400, float(y_champs.NegoLigneDuree) + hauteur - 54, 220, 46))
-	ctx.salary.visible = not manque
-	ctx.years.visible = not manque
-	# Conseils du recruteur (offre guidée) posés sur les lignes Salaire et Durée : un clic les applique.
-	if guidee and not cs.is_empty():
-		var l_salaire := centre.get_node_or_null("NegoLigneSalaire") as Control
-		var l_duree := centre.get_node_or_null("NegoLigneDuree") as Control
-		if l_salaire != null:
-			Pieces.pastille(l_salaire, 84 + Pieces.largeur_titre(("Salaire " + G.salary_period(true)).to_upper(), 18), 10, "Conseil " + G.salary_amount(cs.ouverture), "search", "NegoConseilSalaire", "", Pieces.ORANGE, Charte.PANNEAU_3,
-				func(): Guidee.appliquer(ctx, int(cs.ouverture), 0))
-		if l_duree != null and int(cs.duree) != int(d.annees):
-			Pieces.pastille(l_duree, 84 + Pieces.largeur_titre("DURÉE", 18), 10, "Conseil %d an%s" % [int(cs.duree), "s" if int(cs.duree) > 1 else ""], "search", "NegoConseilDuree", "", Pieces.ORANGE, Charte.PANNEAU_3,
-				func(): Guidee.appliquer(ctx, 0, int(cs.duree)))
-	# Sous les lignes, s'il reste la place : coût immédiat / par saison / total (offre guidée), sinon écart et fin de contrat.
-	if not manque and y + 84 <= 760 and guidee:
-		var c := Guidee.couts(d)
-		var fenetre_total := func(): Offre._fenetre(toile, "NegoFenetreCout", "Coût total", [[G.euros(c.immediat), "Prime", Offre.COULEUR_PRIME, "money"],
-			[G.euros(c.saison), "Salaire / saison", Pieces.BLEU, "calendar"], ["× %d" % int(c.annees), "Saisons", Offre.COULEUR_DUREE, "flag"], [G.euros(c.total), "Total", Charte.IVOIRE, "shield"]], Pieces.BLEU)
-		Pieces.tuile(centre, Rect2(24, y + 10, 196, 84), Guidee.court(int(c.immediat)), "immédiat", Offre.COULEUR_PRIME, "NegoCoutImmediat", 28, "", "money", true, func(): Offre._fenetre_budget(toile, d))
-		Pieces.tuile(centre, Rect2(232, y + 10, 196, 84), Guidee.court(int(c.saison)), "par saison", Pieces.BLEU, "NegoCoutSaison", 28, "", "calendar", true, fenetre_total)
-		Pieces.tuile(centre, Rect2(440, y + 10, 196, 84), Guidee.court(int(c.total)), "total · %d saison%s" % [int(c.annees), "s" if int(c.annees) > 1 else ""], Charte.IVOIRE, "NegoCoutTotal", 28, "", "shield", true, fenetre_total)
-	elif not manque and y + 84 <= 760:
-		var ecart := roundi(float(int(d.propose) - int(d.cible)) / 100.0) * 100
-		Pieces.tuile(centre, Rect2(24, y + 10, 300, 84), ("+" if ecart > 0 else "−" if ecart < 0 else "") + G.salary_amount(absi(ecart)), "écart avec l’agent", couleur_etat(str(d.salaire)), "NegoTuileEcart", 30, "", icone_etat(str(d.salaire)), true, func(): Offre._fenetre_salaire(toile, d))
-		Pieces.tuile(centre, Rect2(336, y + 10, 300, 84), str(d.fin), "fin du contrat", Offre.COULEUR_DUREE, "NegoTuileFin", 30, "", "calendar", true, func(): Offre._fenetre_duree(toile, d))
-	if d.contre:
-		var reprendre: Button = ctx.reuse
-		Pieces.pastille(centre, 24, 790, "Contre-offre %s · %d an(s)" % [G.salary(ctx.negotiation.get("salary")), int(ctx.negotiation.get("years", 1))], "mail", "OffreContreOffre", "", Pieces.ORANGE, Charte.PANNEAU_3,
-			func(): if is_instance_valid(reprendre) and not reprendre.disabled and not manque: reprendre.pressed.emit())
-
-## Crans de la prime à la signature dans sa ligne (offre guidée) : un clic applique ; conseil du recruteur en orange.
-static func _crans_prime(ctx: Dictionary, ligne: Control, d: Dictionary, cs: Dictionary, hauteur: float) -> void:
-	var liste := Guidee.crans(ctx, int(d.annees))
-	var choisi := clampi(int(Guidee.extras(ctx).cran), 0, liste.size() - 1)
-	var conseille := clampi(int(cs.get("cran", -1)), -1, liste.size() - 1)
-	var pilules: Array = []
-	for i in liste.size():
-		var extra := int(liste[i])
-		var cran := i
-		pilules.append(["Base" if extra == 0 else "+" + Guidee.court(extra), Offre.COULEUR_PRIME, i == choisi, i == conseille, "NegoPrimeCran_%d" % i, func(): Guidee.choisir_cran(ctx, cran)])
-	_pilules(ligne, hauteur, pilules)
-
-## Niveaux de la clause libératoire dans sa ligne (offre guidée) : un clic applique ; conseil du recruteur en orange.
-static func _niveaux_clause(ctx: Dictionary, ligne: Control, cs: Dictionary, hauteur: float) -> void:
-	var niveau := str(Guidee.extras(ctx).clause)
-	var pilules: Array = []
-	for c: Variant in Guidee.clauses(ctx):
-		if not c is Dictionary: continue
-		var nom := str(c.get("niveau", "sans"))
-		pilules.append([str(Guidee.NOMS.get(nom, nom)), Guidee.COULEURS_CLAUSE.get(nom, Charte.IVOIRE), nom == niveau, nom == str(cs.get("clause", "")), "NegoClause_" + nom, func(): Guidee.choisir_clause(ctx, nom)])
-	_pilules(ligne, hauteur, pilules)
-
-## Pilules cliquables à droite d'une ligne du contrat : [mot, couleur, choisi, conseil, id, action].
-static func _pilules(ligne: Control, hauteur: float, pilules: Array) -> void:
-	var n := pilules.size()
-	if n <= 0: return
-	var w := 72.0
-	var x := 636.0 - 16 - n * (w + 6) + 6
-	for p: Array in pilules:
-		var couleur: Color = p[1]
-		var choisi := bool(p[2])
-		var bord: Color = couleur if choisi else Pieces.ORANGE if bool(p[3]) else Charte.FILET
-		var pilule := D.rect(ligne, Rect2(x, hauteur - 50, w, 36), Charte.PANNEAU_3.lerp(couleur, .3 if choisi else 0.0), Charte.RAYON_PILULE, bord)
-		pilule.name = str(p[4])
-		D.text(pilule, w / 2.0, 24, str(p[0]), 15, couleur if choisi else Charte.IVOIRE, 700, w - 8, HORIZONTAL_ALIGNMENT_CENTER)
-		if bool(p[3]): pilule.set_meta("conseil", true)
-		Pieces.rendre_cliquable(pilule, Vector2(w, 36), p[5], str(p[4]) + "Lien", str(p[0]), "Conseil du recruteur" if bool(p[3]) else "", Charte.RAYON_PILULE)
-		x += w + 6
-
-static func _agent(toile: Control, parent: Control, ctx: Dictionary, d: Dictionary) -> void:
-	var droite := D.rect(parent, Rect2(1092, 0, 408, 842), Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	droite.name = "NegoAgent"
-	# Agent nommé (ui/agent_joueur.gd) : son portrait d'adulte (clic = la discussion), son nom (clic = sa petite fenêtre),
-	# son agence ; sans annuaire projeté, l'ancien avatar « Agent de <joueur> ».
-	var pid := str(ctx.player.get("id", ""))
-	var ag := AgentJoueur.de_joueur(ctx.app, pid)
-	if ag.is_empty():
-		_avatar_agent(droite, 20, 20, 64)
-		_titre(droite, 100, 50, "Agent", Pieces.BLEU, 22, 280)
-		D.text(droite, 100, 78, "de " + str(ctx.player.get("name", "")), 18, Charte.IVOIRE_2, 600, 290, HORIZONTAL_ALIGNMENT_LEFT, true).name = "NegoAgentNom"
+			pilules.append([Role.libelle(role), "" if not refus.is_empty() else G.salary_amount(info.get("salary", 0)), Pieces.VIOLET, str(d.choisi) == role, "NegoRoleCarte_" + role,
+				"check" if str(d.choisi) == role else ROLE_ICONE[role], not refus.is_empty(), (func(): choisir_role(ctx, r)) if refus.is_empty() and not bool(d.retrait) else Callable(), refus, role])
+	elif genre == "salaire":
+		libelle = "Salaire"
+		var cible := int(d.cible)
+		var pas_salaire := maxi(100, roundi(cible * .05 / 100.0) * 100)
+		var minimum := roundi(float(ctx.salary.get_meta("salary_minimum_weekly", 0)))
+		var vus := {}
+		if d.contre:
+			var reprendre: Button = ctx.reuse
+			var reprise := func():
+				if is_instance_valid(reprendre) and not reprendre.disabled: reprendre.pressed.emit()
+			pilules.append(["Contre-offre", G.salary_amount(ctx.negotiation.get("salary")), Pieces.ORANGE, false, "OffreContreOffre", "mail", false, reprise, "", ""])
+		for k in [-2, -1, 0, 1, 2]:
+			var v := maxi(minimum, roundi((cible + k * pas_salaire) / 100.0) * 100)
+			if vus.has(v): continue
+			vus[v] = true
+			var montant := v
+			# Cran allumé : celui que la carte affiche (montant arrondi à la centaine, comme le champ du salaire).
+			var allume := roundi(float(d.propose) / 100.0) * 100 == v
+			pilules.append([G.salary_amount(v), "", Pieces.VIOLET, allume, "NegoSalaireCran_%d" % (k + 2), "check" if allume else "",
+				false, func(): Salary.set_input_weekly(ctx.salary, float(montant)), "", ""])
 	else:
-		AgentJoueur.poser_portrait(droite, Rect2(20, 20, 64, 64), ag, "NegoAgentAvatar", Pieces.BLEU)
-		AgentJoueur.lien_nom(ctx.app, toile, droite, Rect2(100, 16, 290, 40), ag, 22, "NegoAgentNom", Pieces.BLEU, pid, AgentJoueur.ligne_de(ctx.player, "effectif" if ctx.get("prolongation", false) else "marche"))
-		D.text(droite, 100, 80, str(ag.get("agence", "")), 16, Charte.IVOIRE_2, 600, 290, HORIZONTAL_ALIGNMENT_LEFT, true).name = "NegoAgentAgence"
-	Pieces.rendre_cliquable(droite.get_node("NegoAgentAvatar"), Vector2(64, 64), func(): Offre._fenetre_discussion(toile, ctx, d), "NegoAgentLien", str(ag.get("nom", "Agent de " + str(ctx.player.get("name", "")))), "", Charte.RAYON_PILULE)
-	D.line(droite, Vector2(20, 104), Vector2(388, 104), Charte.FILET)
-	var by := 122.0
-	var i := 0
-	for b: Array in bulles(d, ctx.quote):
-		if by > 620: break
-		by += _bulle(droite, 20, by, 368, str(b[0]), b[1], bool(b[2]), "NegoBulle_%d" % i)
-		i += 1
-	# Agent d'une recrue (idée 24) : relation (cran), caractère (« ? » tant qu'inconnu) et humeur ; sa patience reste cachée.
-	if ctx.quote.get("agent") is Dictionary:
-		_relation_agent(droite, ctx.quote)
-		return
-	# Prolongation : trois propositions, une pastille par proposition en bas de la colonne.
-	_titre(droite, 20, 790, "Propositions", Charte.IVOIRE_2, 16, 160)
-	for n in 3:
-		var faite := n < int(d.tentatives)
-		var couleur := Pieces.ROUGE if d.retrait else Pieces.ORANGE if faite else Charte.IVOIRE_3
-		D.rect(droite, Rect2(196 + n * 64, 766, 52, 34), Charte.PANNEAU_3.lerp(couleur, .3 if faite else 0.0), Charte.RAYON_PILULE, couleur).name = "NegoPropo_%d" % (n + 1)
-		D.text(droite, 196 + n * 64 + 26, 790, str(n + 1), 18, couleur if faite else Charte.IVOIRE_2, 700, 40, HORIZONTAL_ALIGNMENT_CENTER)
+		libelle = "Durée"
+		for n in range(int(ctx.years.min_value), int(ctx.years.max_value) + 1):
+			var annees := n
+			var choisie := int(d.annees) == n
+			pilules.append(["%d saison%s" % [n, "s" if n > 1 else ""] if choisie else str(n), G.contract_year(int(d.premiere) + n - 1), Pieces.VIOLET, choisie, "NegoDuree_%d" % n,
+				"check" if choisie else "", false, func(): ctx.years.value = annees, "", ""])
+	var largeur := 0.0
+	for p: Array in pilules: largeur += _largeur_pilule(str(p[0]), str(p[1]), str(p[5])) + 10
+	var wl := _mesure(libelle.to_upper(), _ft(17), Charte.TITRE_GRAS_ITALIQUE) + 20
+	# Salaire : le champ exact (OfferSalary) au bout de la rangée, après les crans ; la carte affiche le montant retenu.
+	var bout := zone.end.x
+	if genre == "salaire" and not ferme:
+		var wchamp := maxf(200.0, _mesure("00 000 € " + G.salary_period(true), _ft(18), Charte.texte_moyen()) + 70)
+		var hchamp := minf(zone.size.y, maxf(46.0, 25.0 / C.density))
+		bout -= wchamp + 12
+		var decalage := Vector2.ZERO
+		var n: Node = parent
+		while n != null and n != toile:
+			if n is Control: decalage += (n as Control).position / C.density
+			n = n.get_parent()
+		D.place(ctx.salary, Rect2(decalage + Vector2(bout + 12, zone.position.y + (zone.size.y - hchamp) / 2.0), Vector2(wchamp, hchamp)))
+		ctx["salaire_place"] = true
+	var x := maxf(zone.position.x + wl, bout - largeur)
+	_titre(parent, x - wl, zone.position.y + zone.size.y / 2.0 + _ft(17) * .36, libelle, Charte.IVOIRE_3, _ft(17), wl).name = "NegoRangee_" + genre
+	for p: Array in pilules:
+		var w := _largeur_pilule(str(p[0]), str(p[1]), str(p[5]))
+		if x + w > bout + 1: break
+		var pilule := _pilule(parent, x, zone.position.y, zone.size.y, str(p[0]), str(p[1]), p[2], bool(p[3]), str(p[4]), str(p[5]), bool(p[6]))
+		if genre == "role":
+			var role := str(p[9])
+			var demande := pilule.get_node_or_null(str(p[4]) + "Petit")
+			if demande != null: demande.name = "NegoRoleDemande_" + role
+			if bool(p[6]):
+				(pilule.get_node(str(p[4]) + "Texte") as Control).name = "NegoRoleRefus_" + role
+				pilule.tooltip_text = str(p[8])
+				pilule.mouse_filter = Control.MOUSE_FILTER_STOP
+			if role == str(d.attendu): _icone(pilule, Rect2(w - 22, 4, 16, 16), "flag-solid", Pieces.ORANGE).name = "NegoRoleAttendu"
+			if bool(p[3]): pilule.get_child(0).name = "NegoRoleChoisi"
+		var action: Callable = p[7]
+		if action.is_valid() and not (ferme and genre != "role"):
+			var lien_id := ("NegoRole_" + str(p[9])) if genre == "role" else str(p[4]) + "Lien"
+			Pieces.rendre_cliquable(pilule, Vector2(w, zone.size.y), action, lien_id, str(p[0]), "", Charte.RAYON_PILULE)
+		elif genre == "role" and manque and not bool(p[6]):
+			pass
+		x += w + 10
 
-## Agent d'une recrue en bas de la colonne : relation (mot du cran), caractère et humeur (discussion_agent.gd), sans chiffre.
-static func _relation_agent(droite: Control, quote: Dictionary) -> void:
-	var a: Dictionary = quote.get("agent")
-	var Agent: Variant = load("res://ui/discussion_agent.gd")
-	var Pastilles: Variant = load("res://ui/immersive08/pastilles_club.gd")
-	var cran: Array = Agent.RELATIONS[clampi(int(a.get("cran", 2)), 0, 4)]
-	var humeur := "rompu" if str((quote.get("negotiation", {}) if quote.get("negotiation") is Dictionary else {}).get("status", "")) == "withdrawn" else str(a.get("humeur", "calme"))
-	D.line(droite, Vector2(20, 664), Vector2(388, 664), Charte.FILET)
-	Pastilles.poser(droite, Pastilles.pastille(str(cran[0]), cran[1], "heart", "Relation avec l’agent", 28, "NegoRelationAgent"), 20, 674)
-	Pastilles.poser(droite, Agent.caractere(str(a.get("caractere", "")), "Nego", 28), 20, 724)
-	_titre(droite, 20, 806, "Humeur", Charte.IVOIRE_2, 16, 160)
-	Pastilles.poser(droite, Agent.humeur(humeur, "Nego", 28), 150, 780)
+# --- Budgets (droite) ----------------------------------------------------------------------------------------------------
 
-## Ligne du contrat (grammaire de l'Effectif) : liseré et fond verts quand l'agent accepte.
-static func _ligne(parent: Node, zone: Rect2, libelle: String, etat: String, id: String) -> Panel:
-	var couleur := couleur_etat(etat)
-	var fond := Charte.PANNEAU.lerp(couleur, .14) if etat == "ok" else Charte.PANNEAU
-	var ligne := D.rect(parent, zone, fond, Charte.RAYON_PETIT)
-	ligne.name = id
-	ligne.set_meta("etat", etat)
-	D.rect(ligne, Rect2(0, 0, 6, zone.size.y), couleur if etat != "attente" else Charte.FILET, 3)
-	_rond(ligne, 20, 14, etat, 36)
-	_titre(ligne, 72, 38, libelle, Charte.IVOIRE if etat != "attente" else Charte.IVOIRE_3, 18, 330)
-	return ligne
+static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2) -> void:
+	var hm := minf(150.0, (zone.size.y - 16) / 2.0)
+	var masse := D.rect(parent, Rect2(zone.position, Vector2(zone.size.x, hm)), Charte.PANNEAU_2, Charte.RAYON_PANNEAU)
+	masse.name = "NegoMasse"
+	var w := zone.size.x
+	var ajout := int(d.ajout)
+	var semaines := int(d.semaines) if int(d.semaines) > 0 else 52
+	var plafond := float(d.saison.get("plafondSalarial", 0)) if d.saison.get("plafondSalarial") != null else 0.0
+	var repere := plafond / semaines if plafond > 0 else -1.0
+	_titre(masse, 22, 40, "Masse salariale " + G.salary_period(true), Charte.IVOIRE_2, _ft(15), w - 220)
+	_gros(masse, w - 22, 44, G.salary_amount(d.apres), Charte.IVOIRE, _ft(30), 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
+	var total := maxf(maxf(float(d.apres), float(d.masse)) * 1.08, repere * 1.04)
+	_barre(masse, Rect2(22, 62, w - 44, 14), [[d.masse, Pieces.BLEU], [maxi(0, ajout), Pieces.VIOLET]], total, repere)
+	_tag(masse, 22, hm - 48, 32, "Ce contrat " + ("+" if ajout >= 0 else "−") + G.salary_amount(absi(ajout)), Pieces.VIOLET if ajout > 0 else Pieces.VERT, "", "NegoMasseAjout", 14)
+	if plafond > 0: D.text(masse, w - 22, hm - 24, "plafond " + G.salary_amount(repere), _ft(15), Charte.IVOIRE_2, 700, 240, HORIZONTAL_ALIGNMENT_RIGHT)
+	Pieces.rendre_cliquable(masse, Vector2(w, hm), func(): _fenetre_masse(toile, d), "NegoMasseLien", "Masse salariale", "", Charte.RAYON_PANNEAU)
+	var tresor := D.rect(parent, Rect2(zone.position.x, zone.position.y + hm + 16, w, hm), Charte.PANNEAU_2, Charte.RAYON_PANNEAU)
+	tresor.name = "NegoTransferts"
+	var fee := maxi(0, int(d.fee))
+	var cash := float(d.cash) if (d.cash is int or d.cash is float) else 0.0
+	_titre(tresor, 22, 40, "Trésorerie", Charte.IVOIRE_2, _ft(15), w - 220)
+	_gros(tresor, w - 22, 44, G.euros(cash - fee), Pieces.VERT if cash >= fee else Pieces.ROUGE, _ft(30), 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoTresorerieApres"
+	_barre(tresor, Rect2(22, 62, w - 44, 14), [[maxf(0, cash - fee), Pieces.VERT], [fee, Offre.COULEUR_PRIME]], maxf(1.0, cash))
+	_tag(tresor, 22, hm - 48, 32, "Prime −" + G.euros(fee), Offre.COULEUR_PRIME, "", "NegoTresoreriePrime", 14)
+	D.text(tresor, w - 22, hm - 24, "avant " + G.euros(cash), _ft(15), Charte.IVOIRE_2, 700, 260, HORIZONTAL_ALIGNMENT_RIGHT)
+	Pieces.rendre_cliquable(tresor, Vector2(w, hm), func(): Offre._fenetre_budget(toile, d), "NegoTransfertsLien", "Trésorerie", "", Charte.RAYON_PANNEAU)
 
 static func _barre(parent: Node, zone: Rect2, parts: Array, total: float, repere: float = -1.0) -> void:
 	D.rect(parent, zone, Charte.PANNEAU_3, Charte.RAYON_PILULE)
@@ -561,41 +671,146 @@ static func _barre(parent: Node, zone: Rect2, parts: Array, total: float, repere
 		var rx := zone.position.x + zone.size.x * clampf(repere / maxf(1.0, total), 0, 1)
 		D.rect(parent, Rect2(rx - 2, zone.position.y - 8, 4, zone.size.y + 16), Pieces.ROUGE, 2).name = "NegoBarreRepere"
 
-static func _carte_masse(toile: Control, parent: Node, zone: Rect2, d: Dictionary) -> void:
-	var carte := D.rect(parent, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	carte.name = "NegoMasse"
-	_titre(carte, 20, 36, "Masse salariale " + G.salary_period(true), Pieces.BLEU, 17, zone.size.x - 40)
-	var ajout := int(d.ajout)
-	var plafond := float(d.saison.get("plafondSalarial", 0)) if d.saison.get("plafondSalarial") != null else 0.0
-	var semaines := int(d.semaines) if int(d.semaines) > 0 else 52
-	var total := maxf(float(d.apres), float(d.masse)) * 1.08
-	if plafond > 0: total = maxf(total, plafond / semaines * 1.04)
-	var largeur := zone.size.x - 40
-	var tuiles := [[G.salary_amount(d.masse), "actuelle", Charte.IVOIRE, "lock"], [("+" if ajout >= 0 else "−") + G.salary_amount(absi(ajout)), "ce contrat", Pieces.ORANGE if ajout > 0 else Pieces.VERT, "people"], [G.salary_amount(d.apres), "après", Pieces.BLEU, "money"]]
-	for i in 3:
-		var t: Array = tuiles[i]
-		Pieces.tuile(carte, Rect2(20, 54 + i * 74, largeur, 66), t[0], t[1], t[2], "NegoMasseTuile_%d" % i, 28, "", t[3], i > 0)
-	_barre(carte, Rect2(20, 284, largeur, 14), [[d.masse, Charte.IVOIRE_3], [maxi(0, ajout), Pieces.ORANGE]], total, plafond / semaines if plafond > 0 else -1.0)
-	Pieces.rendre_cliquable(carte, zone.size, func(): _fenetre_masse(toile, d), "NegoMasseLien", "Masse salariale", "", Charte.RAYON_CARTE)
+# --- La carte du contrat ---------------------------------------------------------------------------------------------------
 
-static func _carte_transferts(toile: Control, parent: Node, zone: Rect2, d: Dictionary) -> void:
-	var carte := D.rect(parent, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	carte.name = "NegoTransferts"
-	var budget: Dictionary = d.budget
-	var fee := maxi(0, int(d.fee))
-	var titre := "Trésorerie" if budget.is_empty() else "Budget transferts"
-	_titre(carte, 20, 36, titre, Offre.COULEUR_PRIME, 17, zone.size.x - 40)
-	var dispo := float(budget.get("disponible", 0)) if not budget.is_empty() else float(d.cash) if (d.cash is int or d.cash is float) else 0.0
-	var engage := float(budget.get("depense", 0)) if not budget.is_empty() else 0.0
-	var reste := dispo - fee
-	var largeur := zone.size.x - 40
-	var total := maxf(1.0, engage + dispo)
-	var tuiles := [[G.euros(dispo), "disponible", Charte.IVOIRE, "shield"], [("−" if fee > 0 else "") + G.euros(fee), "cette signature", Offre.COULEUR_PRIME, "money"], [G.euros(reste), "reste", Pieces.VERT if reste >= 0 else Pieces.ROUGE, "check" if reste >= 0 else "warning"]]
-	for i in 3:
-		var t: Array = tuiles[i]
-		Pieces.tuile(carte, Rect2(20, 54 + i * 74, largeur, 66), t[0], t[1], t[2], "NegoTransfertsTuile_%d" % i, 28, "", t[3], i > 0)
-	_barre(carte, Rect2(20, 280, largeur, 14), [[engage, Charte.IVOIRE_3], [fee, Offre.COULEUR_PRIME], [maxf(0, reste), Pieces.VERT]], total)
-	Pieces.rendre_cliquable(carte, zone.size, func(): Offre._fenetre_budget(toile, d), "NegoTransfertsLien", titre, "", Charte.RAYON_CARTE)
+## Cadre en pointillé (carte vierge).
+static func _pointilles(parent: Control, zone: Rect2, couleur: Color) -> void:
+	var c := Control.new()
+	c.name = "NegoCartePointilles"
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(c)
+	D.place(c, zone)
+	c.draw.connect(func():
+		var r := Rect2(Vector2.ONE, c.size - Vector2(2, 2))
+		var a := r.position
+		var b := Vector2(r.end.x, r.position.y)
+		var e := r.end
+		var f := Vector2(r.position.x, r.end.y)
+		for s: Array in [[a, b], [b, e], [e, f], [f, a]]:
+			c.draw_dashed_line(s[0], s[1], couleur, maxf(1.5, C.px(3)), maxf(4.0, C.px(14))))
+	c.queue_redraw()
+
+## Ligne (vertical) ou case (compact) de la carte : libellé, état (liseré), valeur posée par l'appelant.
+static func _case(parent: Node, zone: Rect2, libelle: String, etat: String, id: String) -> Panel:
+	var case := D.rect(parent, zone, Color.TRANSPARENT)
+	case.name = id
+	case.set_meta("etat", etat)
+	D.line(case, Vector2(0, 0), Vector2(zone.size.x, 0), Color(Charte.IVOIRE, .12))
+	if etat != "attente" and etat != "": D.rect(case, Rect2(0, 10, 5, zone.size.y - 20), couleur_etat(etat), 2).name = id + "Etat"
+	D.text(case, 14, zone.size.y / 2.0 + _ft(17) * .36, libelle, _ft(17), Charte.IVOIRE_2 if etat != "attente" else Charte.IVOIRE_3, 500, zone.size.x * .45, HORIZONTAL_ALIGNMENT_LEFT, true).name = id + "Libelle"
+	return case
+
+static func _carte(toile: Control, parent: Control, ctx: Dictionary, d: Dictionary, zone: Rect2, horizontale: bool) -> void:
+	var manque := bool(d.requis) and str(d.choisi).is_empty()
+	var vierge := manque or bool(d.retrait)
+	var carte := D.rect(parent, zone, Charte.PANNEAU_2 if vierge else Charte.PANNEAU_2.lerp(Pieces.VIOLET, .16), Charte.RAYON_PANNEAU, Color.TRANSPARENT if vierge else Color(Pieces.VIOLET, .7))
+	carte.name = "NegoCarte"
+	if vierge: _pointilles(carte, Rect2(Vector2.ZERO, zone.size), Color(Charte.IVOIRE_3, .8))
+	var joueur: Dictionary = ctx.player
+	# En-tête : portrait, « Contrat », nom court, rôle choisi.
+	var largeur_tete := 400.0 if horizontale else zone.size.x - 48
+	var cote := 64.0
+	var anneau := D.rect(carte, Rect2(24, 22, cote, cote), Charte.PANNEAU_3, Charte.RAYON_CARTE)
+	anneau.clip_contents = true
+	var portrait := G.portrait(0, int(cote), joueur)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.custom_minimum_size = Vector2.ZERO
+	anneau.add_child(portrait)
+	D.place(portrait, Rect2(0, 0, cote, cote))
+	_titre(carte, 24 + cote + 16, 44, "Contrat", Pieces.VIOLET, _ft(15), 200)
+	var mots := str(joueur.get("name", "")).split(" ", false)
+	var court := (mots[0].left(1) + ". " + " ".join(mots.slice(1))) if mots.size() > 1 else str(joueur.get("name", ""))
+	var nom := _gros(carte, 24 + cote + 16, 80, court.to_upper(), Charte.IVOIRE, _ft(26), largeur_tete - cote - 40 - (0.0 if horizontale else 170.0))
+	nom.name = "NegoCarteNom"
+	if not str(d.choisi).is_empty():
+		var tx := (24.0 + cote + 16) if horizontale else zone.size.x - 24 - _largeur_pilule(Role.libelle(str(d.choisi)), "", "renew") + 10
+		_tag(carte, tx, 98 if horizontale else 34, 32, Role.libelle(str(d.choisi)), Role.couleur(str(d.choisi)), str(ROLE_ICONE[str(d.choisi)]), "NegoCarteRole", 15)
+	# Cases : rôle, temps de jeu, salaire, durée, prime, écart.
+	var cases: Array = []
+	var signer_zone: Rect2
+	if horizontale:
+		var x0 := largeur_tete + 24.0
+		var ws := 380.0
+		var wg := zone.size.x - x0 - ws - 48
+		var wc := wg / 3.0
+		var hc := (zone.size.y - 48) / 2.0
+		# Grille en colonnes : Rôle / Temps de jeu, Salaire / Durée, Prime / Écart.
+		for i in 6: cases.append(Rect2(x0 + floori(i / 2.0) * wc, 24 + (i % 2) * hc, wc - 16, hc))
+		signer_zone = Rect2(zone.size.x - ws - 24, (zone.size.y - 96) / 2.0, ws, 96)
+	else:
+		var hs := 96.0
+		var y := 118.0
+		var hc := minf(64.0, (zone.size.y - y - hs - 48) / 6.0)
+		for i in 6: cases.append(Rect2(24, y + i * hc, zone.size.x - 48, hc))
+		signer_zone = Rect2(24, zone.size.y - hs - 24, zone.size.x - 48, hs)
+	var choisi := str(d.choisi)
+	var vf := _ft(22)
+	# Rôle
+	var c_role := _case(carte, cases[0], "Rôle", "attente" if manque else str(d.role), "NegoLigneRole")
+	var cw: float = (cases[0] as Rect2).size.x
+	var ch: float = (cases[0] as Rect2).size.y
+	if choisi.is_empty():
+		_gros(c_role, cw - 12, ch / 2.0 + vf * .36, "—", Charte.IVOIRE_3, vf, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	else:
+		var avant := Role.role(joueur)
+		var wn := _largeur_pilule(Role.libelle(choisi), "", "") - 14
+		_tag(c_role, cw - 12 - wn, (ch - 30) / 2.0, 30, Role.libelle(choisi), Role.couleur(choisi), "", "NegoCarteRoleNouveau", 14)
+		if not avant.is_empty() and avant != choisi:
+			var wa := _largeur_pilule(Role.libelle(avant), "", "") - 14
+			_icone(c_role, Rect2(cw - 12 - wn - 30, (ch - 20) / 2.0, 20, 20), "arrow", Charte.IVOIRE_2)
+			_tag(c_role, cw - 12 - wn - 40 - wa, (ch - 30) / 2.0, 30, Role.libelle(avant), Role.couleur(avant), "", "NegoCarteRoleAvant", 14)
+			(c_role.get_node("NegoCarteRoleAvant") as Control).modulate.a = .6
+	# Temps de jeu
+	var c_temps := _case(carte, cases[1], "Temps de jeu", "attente" if choisi.is_empty() else "", "NegoLigneTemps")
+	_gros(c_temps, cw - 12, ch / 2.0 + vf * .36, str(ROLE_MINUTES.get(choisi, "—")), Charte.IVOIRE if not choisi.is_empty() else Charte.IVOIRE_3, vf, cw * .55, HORIZONTAL_ALIGNMENT_RIGHT)
+	# Salaire : le champ réglable sur la ligne.
+	var etat_s := "attente" if manque else str(d.salaire)
+	var c_sal := _case(carte, cases[2], "Salaire " + G.salary_period(true), etat_s, "NegoLigneSalaire")
+	var hchamp := minf(ch - 8, maxf(46.0, 25.0 / C.density))
+	var wchamp := 0.0
+	if not manque and not bool(d.retrait):
+		_gros(c_sal, cw - 12, ch / 2.0 + vf * .36, G.salary(d.propose), couleur_etat(str(d.salaire)), vf, cw * .6, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoLigneSalaireValeur"
+	# Durée : champ + fin du contrat.
+	var etat_d := "attente" if manque else str(d.duree)
+	var c_dur := _case(carte, cases[3], "Durée", etat_d, "NegoLigneDuree")
+	var r_dur: Rect2 = cases[3]
+	var wfin := _mesure("→ " + str(d.fin), vf, Charte.TITRE_EXTRA_ITALIQUE) + 16
+	var wan := minf(cw * .42, 210.0)
+	D.place(ctx.years, Rect2(zone.position.x + r_dur.end.x - wfin - wan - 12, zone.position.y + r_dur.position.y + (ch - hchamp) / 2.0, wan, hchamp))
+	# Prime de prolongation (fixe).
+	var etat_p := "attente" if manque else str(d.prime)
+	var c_prime := _case(carte, cases[4], "Prime" if horizontale else "Prime de prolongation", etat_p, "NegoLignePrime")
+	# Écart avec l'agent.
+	var c_ecart := _case(carte, cases[5], "Écart avec l’agent", "attente" if manque else str(d.salaire), "NegoTuileEcart")
+	ctx.salary.visible = not manque and bool(ctx.get("salaire_place", false))
+	ctx.years.visible = not manque
+	if manque or bool(d.retrait):
+		for c: Control in [c_sal, c_dur, c_prime, c_ecart]:
+			_gros(c, cw - 12, ch / 2.0 + vf * .36, "—", Charte.IVOIRE_3, vf, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	else:
+		var fin_cadre := D.rect(c_dur, Rect2(cw - wfin - 4, (ch - 40) / 2.0, wfin, 40), Color.TRANSPARENT, Charte.RAYON_PILULE)
+		fin_cadre.name = "NegoTuileFin"
+		_gros(fin_cadre, wfin - 8, 20 + vf * .36, "→ " + str(d.fin), Offre.COULEUR_DUREE, vf, wfin - 8, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoTuileFinValeur"
+		Pieces.rendre_cliquable(fin_cadre, Vector2(wfin, 40), func(): Offre._fenetre_duree(toile, d), "NegoTuileFinLien", "Fin du contrat", "", Charte.RAYON_PILULE)
+		var wpv := _mesure(G.euros(maxi(0, int(d.fee))), vf, Charte.TITRE_EXTRA_ITALIQUE) + 8
+		_gros(c_prime, cw - 12, ch / 2.0 + vf * .36, G.euros(maxi(0, int(d.fee))) if int(d.fee) >= 0 else "—", couleur_etat(etat_p) if etat_p != "ok" else Charte.IVOIRE, vf, wpv, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoLignePrimeValeur"
+		_tag(c_prime, cw - 12 - wpv - _largeur_pilule("FIXE", "", "lock") + 4, (ch - 28) / 2.0, 28, "Fixe", Charte.IVOIRE_2, "lock", "NegoLignePrimeFixe", 13)
+		var ecart := roundi(float(int(d.propose) - int(d.cible)) / 100.0) * 100
+		_gros(c_ecart, cw - 12, ch / 2.0 + vf * .36, ("+" if ecart > 0 else "−" if ecart < 0 else "") + G.salary_amount(absi(ecart)), couleur_etat(str(d.salaire)), vf, cw * .5, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoTuileEcartValeur"
+		Pieces.rendre_cliquable(c_sal, Vector2(cw - wchamp - 14, ch), func(): Offre._fenetre_salaire(toile, d), "NegoLigneSalaireLien", "Salaire", "", Charte.RAYON_PETIT)
+		Pieces.rendre_cliquable(c_dur, Vector2(cw - wfin - wan - 22, ch), func(): Offre._fenetre_duree(toile, d), "NegoLigneDureeLien", "Durée", "", Charte.RAYON_PETIT)
+		Pieces.rendre_cliquable(c_prime, Vector2(cw, ch), func(): Offre._fenetre_budget(toile, d), "NegoLignePrimeLien", "Prime de prolongation", "", Charte.RAYON_PETIT)
+		Pieces.rendre_cliquable(c_ecart, Vector2(cw, ch), func(): Offre._fenetre_salaire(toile, d), "NegoTuileEcartLien", "Écart avec l’agent", "", Charte.RAYON_PETIT)
+	# Signer : le bouton de validation de la fenêtre, seul aplat doré.
+	var signer: Variant = ctx.get("signer")
+	if signer is Button:
+		var b := signer as Button
+		b.text = "Signer"
+		C.style_bouton_ivoire_plein(b, _ft(30))
+		b.icon = C.icon_texture("check", Charte.PANNEAU)
+		b.expand_icon = false
+		b.add_theme_constant_override("icon_max_width", C.px(_ft(26)))
+		D.place(b, Rect2(zone.position + signer_zone.position, signer_zone.size))
 
 static func _fenetre_masse(toile: Control, d: Dictionary) -> void:
 	var tuiles: Array = [[G.salary(d.masse), "Actuelle", Charte.IVOIRE, "lock"], [("+" if int(d.ajout) >= 0 else "−") + G.salary(absi(int(d.ajout))), "Ce contrat", Pieces.ORANGE, "people"], [G.salary(d.apres), "Après", Pieces.BLEU, "money"]]
@@ -605,6 +820,7 @@ static func _fenetre_masse(toile: Control, d: Dictionary) -> void:
 		var apres := float(marge) - float(d.ajout) * semaines
 		tuiles.append([G.euros(apres), "Marge plafond / an", Pieces.VERT if apres >= 0 else Pieces.ROUGE, "shield"])
 	Offre._fenetre(toile, "NegoFenetreMasse", "Masse salariale", tuiles, Pieces.BLEU)
+
 
 # --- Petite fenêtre « Disponibilité » (fiche joueur, Marché des transferts) ------------------------------------------------
 # Remplace le bouton « Proposer aux autres clubs » : phrase de l'agent, puis trois lignes cliquables (clic = appliqué) :
