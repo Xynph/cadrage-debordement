@@ -44,6 +44,7 @@ const epcrPreparation=require('./epcr-preparation.cjs'),clubPreview=require('./c
 const competitionEditor=require('./competition-editor.cjs');
 const leagueDetail=require('./league-detail.cjs');
 const defisDepart=require('./defis-depart.cjs');
+const identiteManager=require('./identite-manager.cjs');
 const {calendarContext}=require('./calendar-clock.cjs');
 const franceCalendar=require('./france-calendar-cadence.cjs');
 const confirmMatchResult=require('./match-result.cjs');
@@ -1460,6 +1461,11 @@ function createBridge(options={}){
        ctx.nativeDefi=defisDepart.trouver(projectKnowledge(snapshotRaw()).meta.champCatalogue,ch.id,ch.club);
        if(!ctx.nativeDefi)throw Error('Ce défi n’est pas proposé pour ce club.');
       }else delete ctx.nativeDefi;
+      // Identité du manager (écran « Qui es-tu ? ») : facultative, contrôlée ici, écrite après la création.
+      if(payload.manager!==undefined){
+       const ids=new Set((projectKnowledge(snapshotRaw()).meta.champCatalogue||[]).map(c=>c&&c.id));
+       ctx.nativeIdentiteManager=identiteManager.valider(payload.manager,identiteManager.DEBUT_CARRIERE,id=>ids.has(id));
+      }else delete ctx.nativeIdentiteManager;
      }
      if(command!=='new_career'&&command!=='import'&&!peek('!!S'))throw Error('Crée ou importe une carrière.');
      ctx.nativeCommand=command;
@@ -1766,11 +1772,17 @@ function createBridge(options={}){
       run('nativeProfessionalDepth.fill(S);nativeCareerVariation.apply(S,nativeCreationVariation);nativeAttributeStore.complete(S);');
       // Option « Qualités des joueurs » (notation façon FM) : en fourchette tant que le staff ne les a pas assez suivis
       // (player-knowledge.cjs, suivi). Absente = « Précises » (défaut, carrières d'avant).
+      // Identité du manager (identite-manager.cjs) : absente = carrière d'avant, rien ne change.
+      if(ctx.nativeIdentiteManager){run('S.identiteManager=JSON.parse('+JSON.stringify(JSON.stringify(ctx.nativeIdentiteManager))+')');delete ctx.nativeIdentiteManager;}
       if(payload.qualites==='fourchette')run("S.qualitesJoueurs={version:1,mode:'fourchette',debut:{season:S.season,week:S.worldMode?.week??S.franceMode?.week??S.round??0}}");
       // Budget de saison réaliste (salaires par niveau, budget du club, centre de formation) : activé par défaut
       // pour les carrières créées (décision de Léo du 13 novembre). CD_SALAIRES_PAR_NIVEAU=0 le coupe (tests,
       // comparaisons). Les carrières déjà commencées gardent leur économie : la marque S.startingSalaries ne se
       // pose qu'ici, à la création (voir docs/salaires-par-niveau-20261111.md, « Activation par défaut »).
+      // Règlement officiel 2026-27 (plafond salarial par saison, JIFF des promus et barème des retraits) : carrières créées
+      // depuis le 07/12/2026 dans la partie du joueur (comme la feuille). Posée avant les salaires de départ, qui lisent le
+      // plafond. Carrières de test (createBridge sans partieJoueur) : anciennes règles, sauf `reglesOfficielles: true`.
+      if(options.reglesOfficielles??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.reglesOfficielles={version:1};');
       if(process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run("if(budgetFrance()||budgetMonde()){nativeStartingSalaries.apply(S,budgetForces(),nativeLeagueEconomy,budgetLimites(true));[...S.economy.freeAgents,...S.market].forEach(budgetValeur);budgetOuvrir(true);}");
       run('if(nativePayload.feuille!==undefined)reglerFeuille(nativePayload.feuille);feuilleDepart();');
       // Directions des clubs gérés : carrières mondiales nouvelles seulement ; CD_DIRECTIONS_CLUBS=0 les coupe.

@@ -148,7 +148,7 @@ func _on_slots(_slots: Dictionary) -> void:
 	_pending = ""
 	if done in ["open", "new"] and _app.bridge.last_response_ok:
 		queue_free()
-		if done == "new": preload("res://ui/entry_screens.gd").begin_creation(_app)
+		if done == "new": preload("res://ui/entry_screens.gd").begin_creation(_app, true)
 		return
 	_render()
 	if done == "delete": _status.text = "Carrière supprimée."

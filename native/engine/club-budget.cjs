@@ -20,7 +20,7 @@
 //     se gagne au guichet, selon les résultats récents ; les phases finales rapportent plus ;
 //   - le propriétaire (mécène, entreprise, association) annonce en début de saison ce
 //     qu'il comblera, et le comble en fin de saison ;
-//   - la ligue plafonne les salaires des joueurs : 10,7 M€ en première division, et
+//   - la ligue plafonne les salaires des joueurs en première division (league-economy.cjs, plafondSalarial), et
 //     52 % des recettes dans les deux divisions.
 const ECONOMIE = require('./league-economy.cjs');
 // Une entrée par championnat de la base ; les deux divisions françaises sont relevées, les autres en partie estimées.
@@ -425,7 +425,7 @@ function objectifGestion(forces, clubId, typeConnu = null) {
 // l'amende, jamais le plafond de la ligue.
 // À la création, personne ne dépasse.
 // remboursements : {id: remboursement annuel du prêt de l'actionnaire} (club-owner.cjs) : autant de moins pour les salaires.
-function limites(forces, saison, { creation = false, types = null, credits = null, remboursements = null, clubId = null } = {}) {
+function limites(forces, saison, { creation = false, types = null, credits = null, remboursements = null, clubId = null, reglesOfficielles = false, saisonPlafond = saison } = {}) {
   const annuels = recettes(forces), resultat = new Map();
   for (const force of forces) {
     if (clubId !== null && force.id !== clubId) continue;
@@ -444,7 +444,8 @@ function limites(forces, saison, { creation = false, types = null, credits = nul
     const rembourse = Number.isFinite(remboursements?.[force.id]) ? Math.max(0, remboursements[force.id]) : 0;
     const bornes = [['budget', (annuel - fonctionnementAnnuel(annuel) - prudence + aPerdre + economies - rembourse) / (1 + COTISATIONS)]];
     const credit = credits?.[force.id] ?? 0;
-    if (regle.plafond !== null) bornes.push(['plafond', regle.plafond + credit]);
+    const plafondLigue = ECONOMIE.plafondSalarial(force.division, saisonPlafond, reglesOfficielles);
+    if (plafondLigue !== null) bornes.push(['plafond', plafondLigue + credit]);
     if (regle.ratio) bornes.push(['recettes', annuel * RATIO_SALAIRES]);
     if (creation && regle.masseDepart) bornes.push(['budget', annuel * regle.masseDepart]);
     bornes.sort((x, y) => x[1] - y[1]);
@@ -452,7 +453,7 @@ function limites(forces, saison, { creation = false, types = null, credits = nul
     const tolerance = audace ? 1.01 + 0.04 * rigueur : 0.93 + 0.065 * rigueur;
     // Le plafond salarial d'une ligue n'est jamais dépassé volontairement, même par un mécène
     // audacieux (décision de Léo du 12 novembre) : l'audace ne joue que sous les autres bornes.
-    const limite = regle.plafond !== null ? Math.min(regle.plafond + credit, bornes[0][1] * tolerance) : bornes[0][1] * tolerance;
+    const limite = plafondLigue !== null ? Math.min(plafondLigue + credit, bornes[0][1] * tolerance) : bornes[0][1] * tolerance;
     resultat.set(force.id, { limite: rond(limite), regle: bornes[0][0], tolerance, audace });
   }
   return resultat;
@@ -573,9 +574,9 @@ function primeClassement(division, rang, taille) {
 
 // Les règles de la ligue, pour une masse salariale annuelle et des recettes données :
 // plafond salarial là où il existe, 52 % des recettes dans les championnats français.
-function regles({ division, masseAnnuelle, recettes: recettesClub, creditAcademie: credit = 0 }) {
+function regles({ division, masseAnnuelle, recettes: recettesClub, creditAcademie: credit = 0, saison = 1, reglesOfficielles = false }) {
   if (!DIVISIONS[division]) throw Error('Règles de la ligue : division inconnue.');
-  const plafondBrut = PLAFOND_SALARIAL[division] ?? null;
+  const plafondBrut = ECONOMIE.plafondSalarial(division, saison, reglesOfficielles);
   const plafond = plafondBrut === null ? null : plafondBrut + credit, limiteRecettes = ECONOMIE.CHAMPIONNATS[division].ratio ? rond(recettesClub * RATIO_SALAIRES) : null;
   const depassementPlafond = plafond === null ? 0 : Math.max(0, masseAnnuelle - plafond), depassementRecettes = limiteRecettes === null ? 0 : Math.max(0, masseAnnuelle - limiteRecettes);
   const depassement = Math.max(depassementPlafond, depassementRecettes);
@@ -706,7 +707,7 @@ function annonceClauses(sens, avant, apres, touches) {
 //   compte : compteur du club ; tresorerie : caisse actuelle ; reste : semaines restantes ;
 //   receptionsRestantes : matchs de saison régulière à domicile encore à jouer ; rang, taille : classement actuel.
 //   billets : billetterie réelle {abonnementsHebdo, attendu} (même calcul que les écritures de la semaine) ; staff : masseStaff.
-function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, reste, receptions, receptionsRestantes, rang, taille, billets = null, staff = null, formation = null, creditAcademie = 0, monde = true, reglesDettes = monde ? 2 : 1, encoursPret = null, paieNominative = 0, forfaitDejaPaye = 0 }) {
+function prevision({ saison = 1, reglesOfficielles = false, forces, clubId, compte, tresorerie, masseHebdo, semaines, reste, receptions, receptionsRestantes, rang, taille, billets = null, staff = null, formation = null, creditAcademie = 0, monde = true, reglesDettes = monde ? 2 : 1, encoursPret = null, paieNominative = 0, forfaitDejaPaye = 0 }) {
   const { force, regle, annuel, modele } = regleDe(forces, clubId), division = force.division, masseAnnuelle = Math.round(masseHebdo * 52);
   const prime = primeClassement(division, rang, taille), reels = Number.isFinite(billets?.abonnementsHebdo) && Number.isFinite(billets?.attendu);
   const aideRelegationRestante = aideRestante(compte.aideRelegation, semaines, reste);
@@ -734,7 +735,7 @@ function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, r
   const ecartTrain = prime - rond(regle.moyenne * regle.ligue * PART_PRIME) - Math.max(0, -horsBudget) - Math.max(0, investi) + manque - surcoutReference(centreFormation(annuel, division, formation), staff);
   const fonctionnement = fonctionnementAnnuel(annuel) + ajustement(annuel, masseHebdo * 52, compte.enveloppe, margeTrain(division, annuel, 0, -horsBudget), null, ecartTrain, MARGE_PLANCHER * annuel) + investi + ecartStaff;
   const chargesPrevues = rond(compte.charges + (masseHebdo * 52 / semaines * (1 + COTISATIONS) + fonctionnement / semaines) * reste) + paieNominative * reste - (reste > 0 ? forfaitDejaPaye : 0);
-  const ligue = regles({ division, masseAnnuelle, recettes: recettesPrevues, creditAcademie });
+  const ligue = regles({ division, masseAnnuelle, recettes: recettesPrevues, creditAcademie, saison, reglesOfficielles });
   const apportExceptionnel = reglesDettes > 0 && Number.isFinite(compte.apportExceptionnel) ? compte.apportExceptionnel : 0;
   const resultatPrevu = rond(recettesPrevues - chargesPrevues + horsBudget - ligue.amende - apportExceptionnel);
   const caissePrevue = compte.depart + resultatPrevu + apportExceptionnel - rembourse - aRembourser;
@@ -761,9 +762,9 @@ function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, r
 
 // Clôture de la saison d'un club : prime de classement, sanction de la ligue, apport du propriétaire.
 //   tresorerie : caisse avant clôture ; joue : club du manager (messages et confiance).
-function cloture({ division, compte, tresorerie, rang, taille, joue = false, creditAcademie = 0, reglesDettes = 2 }) {
+function cloture({ division, compte, tresorerie, rang, taille, joue = false, creditAcademie = 0, reglesDettes = 2, saison = 1, reglesOfficielles = false }) {
   const prime = primeClassement(division, rang, taille), recettesSaison = compte.recettes + prime;
-  const ligue = regles({ division, masseAnnuelle: compte.masse, recettes: recettesSaison, creditAcademie });
+  const ligue = regles({ division, masseAnnuelle: compte.masse, recettes: recettesSaison, creditAcademie, saison, reglesOfficielles });
   const ecritures = [{ title: `Prime de classement de la ligue (${rang}${rang === 1 ? 'er' : 'e'} sur ${taille})`, amount: prime }], messages = [];
   let confiance = 0;
   if (joue) messages.push(`La ligue verse ${euros(prime)} au club pour sa ${rang}${rang === 1 ? 're' : 'e'} place.`);
@@ -926,9 +927,12 @@ let budgetLimitesMemo=null;
 // Depuis le 25/11/2026, ses recettes et sa billetterie sont lues avec son statut (budgetStatuts), qui ne bouge qu'à
 // l'intersaison : les forces du budget sont celles des limites, saison 1 comprise.
 const budgetForcesLimites=()=>budgetForces();
+// Règlement officiel 2026-27 (S.reglesOfficielles, posée à la création seulement) : plafond salarial par saison.
+const budgetReglesLnr=()=>S?.reglesOfficielles?.version===1;
+const budgetPlafondLigue=(division,saison=S.season)=>nativeLeagueEconomy.plafondSalarial(division,saison,budgetReglesLnr());
 const budgetLimites=(creation,clubProjete)=>{
  const entrees=()=>({forces:budgetForcesLimites(creation),types:budgetTypes(),credits:budgetCredits(clubProjete),remboursements:budgetRemboursements()});
- const calcul=(x=entrees())=>nativeClubBudget.limites(x.forces,S.season,{creation:creation===true,types:x.types,credits:x.credits,remboursements:x.remboursements});
+ const calcul=(x=entrees())=>nativeClubBudget.limites(x.forces,S.season,{creation:creation===true,types:x.types,credits:x.credits,remboursements:x.remboursements,reglesOfficielles:budgetReglesLnr()});
  // Clé complète : forces (division, niveau, billetterie), types de propriétaires, crédits de formation (effectifs) et
  // remboursements. L'ancienne clé (somme des niveaux) gardait la limite d'avant un départ de jeune formé ou un prêt.
  // Carrière Monde : clé « brute », relevée sans calculer la billetterie des clubs (budgetBilletterieClub, jusqu'à deux fois
@@ -957,12 +961,13 @@ const budgetLimites=(creation,clubProjete)=>{
 // Pour un plan de prolongations, le budget et le plafond lisent le même effectif de juillet.
 function budgetBornesJuillet(c,ligues){
  const forces=budgetForces(ligues),types=budgetTypes(),remboursements=budgetRemboursements(),clubId=c.id;
- const division=forces[clubId].division,plafondBrut=nativeClubBudget.PLAFOND_SALARIAL[division];
+ // Contrats de juillet : plafond de la saison suivante.
+ const division=forces[clubId].division,plafondBrut=budgetPlafondLigue(division,S.season+1);
  const parCredit=new Map();
  return joueurs=>{
   const credit=nativeClubBudget.creditAcademie(division,joueurs,clubId);
   if(!parCredit.has(credit)){
-   const l=nativeClubBudget.limites(forces,S.season,{types,credits:{[clubId]:credit},remboursements,clubId}).get(clubId);
+   const l=nativeClubBudget.limites(forces,S.season,{types,credits:{[clubId]:credit},remboursements,clubId,reglesOfficielles:budgetReglesLnr(),saisonPlafond:S.season+1}).get(clubId);
    parCredit.set(credit,{limite:l?l.limite/52:Infinity,plafond:plafondBrut?(plafondBrut+credit)/52:Infinity});
   }
   return parCredit.get(credit);
@@ -1273,7 +1278,7 @@ const budgetPrevisionDettes=k=>k.remboursement>0||k.rembourse>0||k.rembourseAnti
 function budgetCalculPrevision(forces,repere,paie=budgetPaieStaff(club())){
  const b=S.clubBudget,c=club(),compte=b.clubs[c.id],semaines=wageForecastWeeks(),k=repere.classement[c.id]||compte,staff=budgetStaff(c);
  const ecart=paie.semaineOuverte?budgetEcartSemaineStaff(c,staff):0;
- return budgetCopie(nativeClubBudget.prevision({forces,clubId:c.id,compte,tresorerie:c.cash,masseHebdo:budgetMasse(c),semaines,reste:Math.max(0,semaines-b.semaines),monde:budgetMonde(),
+ return budgetCopie(nativeClubBudget.prevision({saison:b.saison,reglesOfficielles:budgetReglesLnr(),forces,clubId:c.id,compte,tresorerie:c.cash,masseHebdo:budgetMasse(c),semaines,reste:Math.max(0,semaines-b.semaines),monde:budgetMonde(),
   reglesDettes:budgetReglesDettes(),encoursPret:S.phase==='ended'?0:typeof pretRestant==='function'?pretRestant(c.id):null,
   receptions:repere.receptions[c.id]||12,receptionsRestantes:repere.restantes[c.id]||0,rang:k.rang,taille:k.taille,billets:budgetBillets(c,null,repere),staff,formation:budgetCentre(c),
   creditAcademie:nativeClubBudget.creditAcademie(compte.division,c.players,c.id),paieNominative:paie.hebdo,forfaitDejaPaye:paie.dejaAuForfait+ecart}));
@@ -1441,7 +1446,7 @@ function groupeReleve(){
   if(h.length>70)h.splice(0,h.length-70);
  }catch(e){}
 }
-const budgetCalculCloture=(compte,tresorerie,joue,creditAcademie=0)=>nativeClubBudget.cloture({division:compte.division,compte,tresorerie,rang:compte.rang,taille:compte.taille,joue,creditAcademie,reglesDettes:budgetReglesDettes()});
+const budgetCalculCloture=(compte,tresorerie,joue,creditAcademie=0)=>nativeClubBudget.cloture({division:compte.division,compte,tresorerie,rang:compte.rang,taille:compte.taille,joue,creditAcademie,reglesDettes:budgetReglesDettes(),saison:S.clubBudget?.saison??S.season,reglesOfficielles:budgetReglesLnr()});
 // Le récap anticipe les écritures de la saison close sans toucher à la caisse ni au grand livre.
 function budgetBilanCloture(){
  const b=S.clubBudget;
@@ -1654,7 +1659,7 @@ aiRosterWageLimit=function(c){
 };
 // Plafond de la ligue d'un club géré (crédit de formation compris, comme sa limite) et plancher de contrat :
 // les arrivées, renouvellements et retours de prêt s'y arrêtent avant que la retenue forcée ne serve.
-const budgetPlafondAnnuel=(c,joueurs=c.players,l=budgetLigue(c.id))=>{const p=nativeClubBudget.PLAFOND_SALARIAL[l];return p?p+nativeClubBudget.creditAcademie(l,joueurs,c.id):null;};
+const budgetPlafondAnnuel=(c,joueurs=c.players,l=budgetLigue(c.id),saison=S.season)=>{const p=budgetPlafondLigue(l,saison);return p?p+nativeClubBudget.creditAcademie(l,joueurs,c.id):null;};
 const aiRosterLeagueCapV1=aiRosterLeagueCap,aiRosterFloorWageV1=aiRosterFloorWage;
 aiRosterLeagueCap=function(c){const p=budgetActif()&&c.id!==S.club?budgetPlafondAnnuel(c):null;return p?Math.floor(p/52):aiRosterLeagueCapV1(c);};
 aiRosterFloorWage=function(c){return budgetActif()?nativeStartingSalaries.plancherHebdo(S,budgetLigue(c.id)):aiRosterFloorWageV1(c);};

@@ -106,7 +106,7 @@ static func lineup(app:Control) -> Control:
 	if bool(quota.get("applies", false)):
 		# 13 px et couleur d'état (capture 1280×720 du 18/11 : à 11 px gris atténué, la ligne passait inaperçue) :
 		# rouge sous la trajectoire, vert quand la feuille atteint la moyenne exigée, gris sinon.
-		var quota_ok := int(quota.get("currentSheet", 0)) + int(quota.get("doublon", 0)) >= int(quota.get("target", 16))
+		var quota_ok := int(quota.get("currentSheet", 0)) + int(quota.get("doublon", 0)) >= float(quota.get("target", 16))
 		var quota_bloc := G.wrap(quota_line(quota), 13, G.ALERT if bool(quota.get("alert", false)) else (G.GOOD if quota_ok else G.MUTED))
 		quota_bloc.name = "LineupJiffNotice"
 		quota_bloc.tooltip_text = quota_tooltip(quota)
@@ -249,20 +249,22 @@ static func bleus_resume(app: Control) -> Dictionary:
 	return {"noms": noms, "lignes": lignes, "echanges": echanges, "lot": lot,
 		"titre": "BLEUS  ·  %s %s souffler ce week-end" % [qui, "doit" if noms.size() == 1 else "doivent"]}
 
+static func quota_cible(valeur: Variant) -> String: return String.num(float(valeur), 1).trim_suffix(".0").replace(".", ",")
+
 static func quota_line(quota: Dictionary) -> String:
 	var label := str(quota.get("label", "JIFF"))
-	var target := int(quota.get("target", 16))
+	var target := quota_cible(quota.get("target", 16))
 	var current := int(quota.get("currentSheet", 0))
 	var doublon := int(quota.get("doublon", 0))
 	var line := "%s  ·  %d sur cette feuille" % [label, current]
 	if doublon > 0:
 		line += " + %d convoqué%s en équipe de France" % [doublon, "s" if doublon > 1 else ""]
-	line += "  ·  %d exigés en moyenne" % target
+	line += "  ·  %s exigés en moyenne" % target
 	if quota.get("average") != null:
 		line += "  ·  moyenne de la saison %s" % String.num(float(quota.average), 2)
-		var margin := int(quota.get("margin", 0))
+		var margin := float(quota.get("margin", 0))
 		if margin != 0:
-			line += "  ·  marge %s%d" % ["+" if margin > 0 else "−", absi(margin)]
+			line += "  ·  marge %s%s" % ["+" if margin > 0 else "−", quota_cible(absf(margin))]
 	if quota.get("need") != null and bool(quota.get("alert", false)):
 		line += "  ·  il en faut %d à ce match pour tenir la moyenne" % int(quota.need)
 		if bool(quota.get("outOfReach", false)):
@@ -272,7 +274,7 @@ static func quota_line(quota: Dictionary) -> String:
 	return line
 
 static func quota_tooltip(quota: Dictionary) -> String:
-	var target := int(quota.get("target", 16))
+	var target := quota_cible(quota.get("target", 16))
 	if str(quota.get("kind", "jiff")) == "eqp":
-		return "Joueurs sélectionnables pour l'Angleterre (EQP). L’élite anglaise exige %d EQP par feuille de 23 en moyenne sur la saison ; en dessous, la ligue inflige une amende (jusqu'à 250 000 £), sans retrait de points." % target
-	return "Joueurs issus des filières de formation : 3 saisons en centre de formation français ou 5 saisons de licence en France avant 22 ans. Sous la moyenne de %d par feuille sur la saison, le club perd des points la saison suivante ; à partir de %d, le fonds JIFF verse une prime. Les jours de doublon, les JIFF convoqués en équipe de France comptent dans la feuille du club." % [target, int(quota.get("bonusFrom", 17))]
+		return "Joueurs sélectionnables pour l'Angleterre (EQP). L’élite anglaise exige %s EQP par feuille de 23 en moyenne sur la saison ; en dessous, la ligue inflige une amende (jusqu'à 250 000 £), sans retrait de points." % target
+	return "Joueurs issus des filières de formation : 3 saisons en centre de formation français ou 5 saisons de licence en France avant 22 ans. Sous la moyenne de %s par feuille sur la saison, le club perd des points la saison suivante ; à partir de %d, le fonds JIFF verse une prime. Les jours de doublon, les JIFF convoqués en équipe de France comptent dans la feuille du club." % [target, int(quota.get("bonusFrom", 17))]
