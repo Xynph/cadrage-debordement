@@ -131,8 +131,8 @@ func run() -> void:
 	check(score!=null and str(score.get_meta("entity_id",""))==str(target.id),"Vrai score collectif rendu comme lien exact")
 	if score==null: finish(); return
 	await reveal(score); score.grab_focus(); await settle()
-	var scroll:=found("ClubMemoryScroll") as ScrollContainer
-	var source_scroll: int=scroll.scroll_vertical
+	# Page sans défilement (07/12/2026) : « même défilement » devient « même place à l'écran ».
+	var source_place: Rect2=score.get_global_rect()
 	await capture("analyse-rencontre-reelle-2560")
 	await activate(score)
 	var detail:=found("CompetitionFixtureDetails") as Control
@@ -141,8 +141,7 @@ func run() -> void:
 	await key(KEY_LEFT,true)
 	check(not nav._blocked(),"Back rencontre rend la navigation disponible")
 	score=found("PerformanceMatchScore_"+str(target.id).validate_node_name()) as Button
-	scroll=found("ClubMemoryScroll") as ScrollContainer
-	check(score!=null and score.is_visible_in_tree() and scroll!=null and scroll.scroll_vertical==source_scroll,"Retour exact au score source : même défilement")
+	check(score!=null and score.is_visible_in_tree() and score.get_global_rect()==source_place,"Retour exact au score source : même place à l'écran")
 	var opponent:=found("PerformanceOpponent_"+str(target.id).validate_node_name()) as Button
 	var opponent_name:=str(opponent.name)
 	await activate(opponent,true)

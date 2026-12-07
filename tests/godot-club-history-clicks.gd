@@ -69,7 +69,7 @@ func run() -> void:
 	app.coach.close()
 	await history_page()
 	check(found("ClubHistoryVisual")!=null and found("PerformanceAnalysis")!=null,"Frise et barres affichées dans Club › Histoire")
-	# Frise : chaque étape ; le présent -> Classements, le passé -> archives des saisons.
+	# Frise : chaque saison montre son ruban ; depuis le ruban, le présent -> Classements, le passé -> archives des saisons.
 	var etapes: Array=app.root_content.find_children("ClubHistoryStep_*","Control",true,false)
 	check(etapes.size()>=1,"Frise : au moins la saison en cours (%d étape(s))" % etapes.size())
 	var tronques:=0
@@ -78,10 +78,15 @@ func run() -> void:
 		if police!=null and l.is_visible_in_tree() and police.get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,l.get_theme_font_size("font_size")).x>l.size.x+1.0: tronques+=1
 	check(tronques==0,"Aucun texte tronqué dans la frise et les barres (%d)" % tronques)
 	var noms: Array[String]=[]
-	for e: Node in etapes: noms.append(str(e.name))
+	var saisons: Array[String]=[]
+	for e: Node in etapes:
+		noms.append(str(e.name))
+		saisons.append(str(e.get_meta("saison","")))
 	for i in noms.size():
 		var present:=i==noms.size()-1
-		await press(noms[i],func() -> bool: return app.route=="Classements" and (present or found("CompetitionPageBack")!=null),"Étape "+noms[i])
+		var saison:=saisons[i]
+		await press(noms[i],func() -> bool: return app.route=="Club" and found("ClubHistoryRibbonOpen")!=null and str((found("ClubHistoryRibbonOpen") as Button).text).begins_with(saison),"Étape "+noms[i])
+		await press("ClubHistoryRibbonOpen",func() -> bool: return app.route=="Classements" and (present or found("CompetitionPageBack")!=null),"Ruban "+noms[i])
 	# Bilan et barres -> Classements (statistiques pour les barres).
 	await press("ClubHistoryBilanB",func() -> bool: return app.route=="Classements","Bilan")
 	await press("ClubHistoryBars",func() -> bool: return app.route=="Classements" and str(app.management_ui.get("competition",{}).get("tab",""))=="stats","Barres de statistiques")

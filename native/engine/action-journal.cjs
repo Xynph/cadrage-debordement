@@ -23,6 +23,8 @@
 // international-native.cjs) ; sans ce champ, aucun effet de sélection, comme avant ce lot.
 // "offresSelections":true : postes de sélectionneur du 07/12/2026 (candidatures et réponses, rares offres spontanées, aucune
 // offre d'office, réputation gardée en quittant son club) ; sans ce champ, règles d'avant (international-native.cjs).
+// "memoireClub":true : au passage de saison, ligne de la mémoire du club (S.memoireClub : bilan, capitaine, joueurs,
+// affluence ; memoire-club.cjs, 07/12/2026) ; sans ce champ, rien n'est écrit, comme avant.
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

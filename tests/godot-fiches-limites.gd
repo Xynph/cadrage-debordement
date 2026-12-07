@@ -298,18 +298,31 @@ func _frise_histoire() -> void:
 		{"season":3,"standings":{"elite":[club_id,autre]}},
 		{"season":4,"standings":{"elite":[club_id,autre]},"champions":[{"leagueId":"elite","clubId":club_id}]},
 	]}
+	# Frise lue de la projection `histoireClub` (une colonne par saison) ; les faits de chaque saison sont dans son ruban.
+	var histoire: Variant = _app.model.get("histoireClub")
+	var colonnes: Array = []
+	for saison: String in ["2030-31","2025-26","2026-27","2027-28","2028-29","2029-30"]:
+		colonnes.append({"saison":saison,"division":{"id":"elite","nom":"Élite","court":"Élite"},"rang":null,"nbClubs":null,"titre":false,"finale":false,"enCours":saison=="2030-31","objectif":null,"bilan":null,"capitaine":null,"marqueur":null,"affluence":null})
+	_app.model.histoireClub = {"compteurs":{"titres":0,"finales":0,"saisons":0,"meilleurRang":null,"recordAffluence":null},"coupes":[],"saisons":colonnes}
 	_app.management_ui.immersive08_club_tab = "history"
+	_app.management_ui.erase("club_history_season")
+	_app.management_ui.erase("club_history_compare")
 	_app._navigate("Club", false)
 	var saisons: Array[String] = []
 	var faits: Array[String] = []
-	for etape: Node in _app.root_content.find_children("ClubHistoryStep_*", "MarginContainer", true, false):
-		var textes := etape.find_children("*", "Label", true, false)
-		if textes.size() < 2: continue
-		saisons.append((textes[0] as Label).text)
-		faits.append((textes[1] as Label).text.get_slice(" · ", 0))
+	for etape: Node in _app.root_content.find_children("ClubHistoryStep_*", "Button", true, false):
+		(etape as Button).pressed.emit()
+		var ruban: Node = _app.root_content.find_child("ClubHistoryRibbon", true, false)
+		for fait: Node in ruban.find_children("ClubHistoryFact*", "PanelContainer", true, false):
+			var textes := fait.find_children("*", "Label", true, false)
+			if textes.is_empty(): continue
+			saisons.append(str(etape.get_meta("saison")))
+			faits.append((textes[0] as Label).text.get_slice(" · ", 0))
 	_expect(saisons == ["2025-26","2026-27","2026-27","2026-27","2027-28","2028-29","2029-30","2030-31"], "Histoire · les étapes uniques sont dans l’ordre des saisons")
 	_expect(faits == ["Champion","Champion","Finaliste","2e place","2e place","1re place","Champion","En cours"], "Histoire · titres, rangs et finale distincts sont conservés")
 	_app.model.meta.season = annee
 	club.palmares = palmares
 	_app.model.archives = archives
+	_app.model.histoireClub = histoire
+	_app.management_ui.erase("club_history_season")
 	_app._navigate("Bureau", false)
