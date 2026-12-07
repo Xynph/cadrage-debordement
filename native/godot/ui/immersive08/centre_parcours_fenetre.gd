@@ -286,7 +286,8 @@ static func _avenir(f: Dictionary, bloc: Control) -> void:
 	for an in [1, 2, 3]:
 		var frais := int(p.contractFees[an - 1]) if p.get("contractFees") is Array and p.contractFees.size() >= an else 0
 		var en_cours: bool = couvert == an
-		var montant := V.euros(int(signe.fee) if en_cours and signe.has("fee") else frais)
+		# Engagement en cours : « Signé », jamais une somme qui se lirait comme le prix de la durée restante.
+		var montant := "SIGNÉ" if en_cours else V.euros(frais)
 		var zone := _r(f, 16, 100 + (an - 1) * 40, 136.0 + (an - 1) * 140.0, 36)
 		# Une durée déjà couverte par l'engagement en cours ne se signe plus (le moteur la refuse).
 		var libre: bool = a and an > couvert

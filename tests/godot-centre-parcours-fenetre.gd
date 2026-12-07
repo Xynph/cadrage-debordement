@@ -106,6 +106,16 @@ func cliquer(nom: String, confirmation := false) -> void:
 	await attendre_moteur()
 	verifier(app.find_child(NOM, true, false) != null, "fenêtre rouverte après " + nom)
 
+func ouvrir_sa_fiche() -> void:
+	await ouvrir()
+	(noeud(NOM + "Fiche") as Button).pressed.emit(); await poser(30)
+	verifier(app.find_child(NOM, true, false) == null, "Fiche : la fenêtre se ferme")
+	var retour := app.find_child("PlayerBackToSquad", true, false) as Button
+	verifier(retour != null and retour.is_visible_in_tree() and "formation" in retour.text, "Fiche : la page du jeune est affichée")
+	var nom := str(joueur().name).to_upper()
+	var affiches := app.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and nom.split(" ")[-1] in l.text.to_upper())
+	verifier(not affiches.is_empty(), "Fiche : le nom du jeune est à l'écran (%s)" % nom)
+
 func executer() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
@@ -157,6 +167,8 @@ func executer() -> void:
 	verifier((noeud("CVAccompagnement_technique") as Button).disabled, "un accompagnement par semaine")
 	await cliquer("CVEngagement_2", true)
 	verifier(choisi("CVEngagement_2") and (noeud("CVEngagement_1") as Button).disabled and not (noeud("CVEngagement_3") as Button).disabled, "contrat Espoir posé sur deux saisons")
+	var textes: Array = noeud("CVEngagement_2").find_children("*", "Label", true, false).map(func(l: Label): return l.text)
+	verifier(textes.has("SIGNÉ") and not textes.any(func(t: String): return "€" in t), "contrat en cours marqué « Signé », sans somme : " + str(textes))
 	var stage := noeud("CVAutres_u20") as Button
 	if stage != null and not stage.disabled:
 		await cliquer("CVAutres_u20")
@@ -176,10 +188,20 @@ func executer() -> void:
 		await capture("fenetre-reglee-" + cle)
 		load("res://ui/petite_fenetre.gd").fermer_derniere(self)
 		await poser(8)
-	# La fiche complète du jeune depuis la fenêtre.
-	await ouvrir()
-	(noeud(NOM + "Fiche") as Button).pressed.emit(); await poser(20)
-	verifier(app.find_child(NOM, true, false) == null and str(app.selected_player) == cible, "Fiche : la fenêtre se ferme et la fiche s'ouvre")
+	# La fiche complète du jeune depuis la fenêtre : elle s'affiche à son nom.
+	await ouvrir_sa_fiche()
+	await capture("fiche-1280x720")
+	# Précédent (barre haute) ramène au Centre ; « Retour à la formation » (et Échap) mène à la Formation.
+	var precedent: Button = app.navigation_controller._back
+	verifier(is_instance_valid(precedent) and not precedent.disabled, "Précédent disponible depuis la fiche")
+	if is_instance_valid(precedent): precedent.pressed.emit()
+	await poser(30)
+	verifier(app.route == "Centre" and app.find_child("PlayerBackToSquad", true, false) == null, "Précédent : retour au Centre (%s)" % app.route)
+	await ouvrir_sa_fiche()
+	var retour := app.find_child("PlayerBackToSquad", true, false) as Button
+	if retour != null: retour.pressed.emit()
+	await poser(30)
+	verifier(app.route == "Formation" and app.find_child("PlayerBackToSquad", true, false) == null, "« Retour à la formation » : Formation (%s)" % app.route)
 	print("PARCOURS_FENETRE ", JSON.stringify({"controles": controles, "joueur": cible, "failures": echecs}))
 	app.closing = true
 	app.bridge.stop()

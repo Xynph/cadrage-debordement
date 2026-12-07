@@ -561,8 +561,10 @@ static func _entree(liste_: Array, id: String, champ: String) -> String:
 
 static func ouvrir_fiche(ctx: Dictionary, id: String) -> void:
 	if PetiteFenetre.ouverte(ctx.page.get_tree()) != null: PetiteFenetre.fermer_derniere(ctx.page.get_tree())
-	ctx.app.selected_player = id
-	ctx.app.navigation_controller.open_entity({"kind": "player", "id": id, "section": ""})
+	# Un Espoir a sa fiche dans la Formation ; un jeune professionnel, dans l'effectif.
+	var espoir := not joueur(ctx.data, id).is_empty()
+	if not espoir: ctx.app.selected_player = id
+	ctx.app.navigation_controller.open_entity({"kind": "academy" if espoir else "player", "id": id, "section": ""})
 
 # --- Petite fenêtre du parcours individuel --------------------------------------------------------------------------
 
