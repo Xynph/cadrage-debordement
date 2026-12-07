@@ -301,12 +301,19 @@ func _jeton(parent: Node, centre: Vector2, joueur: Dictionary, numero: int, drap
 	return case
 
 ## Pose la pastille d'absence de chaque jeton là où elle ne recouvre ni visage, ni nom, ni repère, ni autre pastille :
-## à droite du visage, sinon à gauche, au-dessus ou sous le nom ; texte abrégé si le mot entier ne trouve pas de place,
+## à droite du visage, sinon à gauche ou au-dessus, toujours auprès de son joueur ; texte abrégé si le mot entier ne trouve pas de place,
 ## et à défaut la croix rouge seule (le motif reste dans l'infobulle du joueur). `terrain` : unités, repère des cases.
-func _ranger_absences(parent: Node, terrain: Rect2) -> void:
+func _ranger_absences(parent: Node, terrain: Rect2, obstacles: Array = []) -> void:
 	var echelle := maxf(.01, C.density)
 	var cases: Array = parent.get_children().filter(func(n: Node): return n is Panel and not n.is_queued_for_deletion() and n.has_meta("jeton"))
 	var prises: Array[Rect2] = []
+	for obstacle: Rect2 in obstacles: prises.append(obstacle)
+	# Visage de chaque jeton (premier enfant) : une pastille reste plus près du sien que de tout autre.
+	var visages: Array[Rect2] = []
+	for case: Control in cases:
+		var visage := case.get_child(0) as Control
+		visages.append(Rect2((case.position + visage.position) / echelle, visage.size / echelle))
+	var marge := maxf(6.0, 3.0 / echelle)
 	for case: Control in cases:
 		for enfant: Node in case.get_children():
 			if enfant is Control: prises.append(Rect2((case.position + enfant.position) / echelle, (enfant as Control).size / echelle))
@@ -318,15 +325,18 @@ func _ranger_absences(parent: Node, terrain: Rect2) -> void:
 		var court := str(infos.texte)
 		var abrege := str({"SÉLECTION": "SÉL.", "SUSPENDU": "SUSP."}.get(court, court.replace(" SEM.", " S.")))
 		var origine := case.position / echelle
+		var sien := visages[cases.find(case)]
 		var posee := false
 		for texte: String in [court, abrege]:
 			var large := R.largeur(texte, 16) + 14.0
 			var haut := maxf(26.0, float(C.font_px(16)) / echelle + 8.0)
-			var droite := milieu + d / 2.0 + 2.0
+			var droite := milieu + d / 2.0 + 4.0
 			var gauche := milieu - d / 2.0 - 2.0 - large
-			for place: Vector2 in [Vector2(droite, 2), Vector2(gauche, 2), Vector2(droite - 6, -8), Vector2(gauche + 6, -8), Vector2(milieu - large / 2.0, -haut), Vector2(droite, d / 2.0), Vector2(gauche, d / 2.0 - 8), Vector2(milieu - large / 2.0, float(infos.bas) + 2.0)]:
+			for place: Vector2 in [Vector2(droite, 2), Vector2(gauche, 2), Vector2(droite, -4), Vector2(gauche, -4), Vector2(gauche - 8, 2), Vector2(droite, 10), Vector2(gauche - 8, 10), Vector2(droite, 18), Vector2(gauche - 8, 18), Vector2(droite - 6, -8), Vector2(gauche + 6, -8), Vector2(milieu - large / 2.0, -haut), Vector2(droite, d / 2.0), Vector2(gauche, d / 2.0 - 8)]:
 				var zone := Rect2(origine + place, Vector2(large, haut))
 				if not terrain.encloses(zone) or prises.any(func(autre: Rect2): return autre.intersects(zone)): continue
+				var chez_lui := _ecart(zone, sien) + marge
+				if visages.any(func(autre: Rect2): return autre != sien and _ecart(zone, autre) < chez_lui): continue
 				var duree := D.rect(case, Rect2(place, zone.size), ALERTE, 999)
 				duree.name = str(case.name) + "Absence"
 				D.text(duree, large / 2.0, haut / 2.0 + 6.0, texte, 16, Charte.ENCRE, 800, large, HORIZONTAL_ALIGNMENT_CENTER)
@@ -334,6 +344,10 @@ func _ranger_absences(parent: Node, terrain: Rect2) -> void:
 				posee = true
 				break
 			if posee: break
+
+## Distance entre deux rectangles (0 s'ils se touchent).
+static func _ecart(a: Rect2, b: Rect2) -> float:
+	return Vector2(maxf(0.0, maxf(a.position.x - b.end.x, b.position.x - a.end.x)), maxf(0.0, maxf(a.position.y - b.end.y, b.position.y - a.end.y))).length()
 
 ## Survol et focus ronds d'une zone posée sur un visage.
 func _rond_cliquable(zone: Button) -> void:
@@ -497,6 +511,10 @@ func _bouton(parent: Node, rectangle: Rect2, libelle: String, action: Callable, 
 		focus = _pilule(Color.TRANSPARENT, Charte.IVOIRE)
 		focus.set_border_width_all(2)
 		focus.set_expand_margin_all(maxf(2.0, C.px(4)))
+	# Lien : focus arrondi lui aussi, jamais un cadre à angles vifs.
+	if mode == "lien":
+		focus = _pilule(Color.TRANSPARENT, Charte.IVOIRE)
+		focus.set_border_width_all(2)
 	# Choix d'une consigne : pilule aussi (choisie = contour crème, sinon contour FILET), jamais un rectangle à angles vifs.
 	if mode == "choix":
 		normal = _pilule(Charte.PANNEAU_3 if choisi else Charte.PANNEAU_2, Charte.IVOIRE if choisi else Charte.FILET)
@@ -536,7 +554,9 @@ func _zone(parent: Node, rectangle: Rect2, action: Callable, id: String, infobul
 	zone.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	zone.add_theme_stylebox_override("hover", _style(Charte.PANNEAU_2))
 	zone.add_theme_stylebox_override("pressed", _style(Charte.PANNEAU_3))
-	zone.add_theme_stylebox_override("focus", _style(Color.TRANSPARENT, Charte.IVOIRE, 2))
+	var cadre := _style(Color.TRANSPARENT, Charte.IVOIRE, 2)
+	cadre.set_corner_radius_all(maxi(8, C.px(14)))
+	zone.add_theme_stylebox_override("focus", cadre)
 	zone.tooltip_text = infobulle
 	zone.accessibility_name = infobulle
 	zone.pressed.connect(action)

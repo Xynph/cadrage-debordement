@@ -40,6 +40,12 @@ static func construire(page, section: Control) -> float:
 		return 160.0
 	var etat := Rapport._etat(page, page, club_id, donnees)
 	etat.habituel = donnees.get("xv", {}).get("slots", [])
+	# « Probable » : le même XV que le dossier et le tableau (remplaçants d'absents compris).
+	var vu: Dictionary = page._xv_adverse(club_id)
+	if not vu.is_empty():
+		etat.rapport = (etat.rapport as Dictionary).duplicate()
+		etat.rapport["probable"] = range(1, 16).map(func(n: int): return str(vu.probable[n].get("id", "")) if vu.probable.has(n) else null)
+	if Rapport.mode_xv == "dernier" and not _a_dernier(etat): Rapport.mode_xv = "habituel"
 	var points := Forces.points(donnees)
 	_colonne(page, section, etat, donnees, points, true)
 	_colonne(page, section, etat, donnees, points, false)
@@ -277,8 +283,9 @@ static func _carte_cle(page, boite: Control, etat: Dictionary, categorie: String
 	grand.add_theme_font_override("font", Charte.TITRE_EXTRA)
 
 static func _meilleure_note(page, boite: Control, etat: Dictionary, joueur: Dictionary, valeur: String, index: int) -> void:
-	var l := 306.0
-	var ligne := _ligne_cle(boite, Rect2(731 + 786 - 24 - l, 944 + page.supplement, l, 52), index, Charte.PANNEAU_2)
+	var place := _place_note(page, _note_sur_le_terrain(page, etat))
+	var l := place.size.x
+	var ligne := _ligne_cle(boite, Rect2(place.position + Vector2(731, 0), place.size), index, Charte.PANNEAU_2)
 	var club_id: int = etat.club_id
 	page._survol_ligne(page._zone_joueur(ligne, Rect2(0, 0, l, 52), joueur, club_id, "AdversaireCleLien%d" % index))
 	page._visage(ligne, Rect2(6, 5, 42, 42), joueur, Charte.DORE)
@@ -332,6 +339,11 @@ static func _centre(page, section: Control, etat: Dictionary, donnees: Dictionar
 	_joueurs(page, terrain, etat)
 	_pied(page, pied, etat)
 
+## Un dernier XV a été relevé (début de saison : aucun).
+static func _a_dernier(etat: Dictionary) -> bool:
+	var liste: Variant = etat.rapport.get("dernier")
+	return liste is Array and liste.any(func(id: Variant): return id != null)
+
 ## Un clic change le XV montré, sans autre bouton.
 static func _modes(page, barre: Control, terrain: Control, pied: Control, etat: Dictionary) -> void:
 	for enfant in barre.get_children():
@@ -354,6 +366,9 @@ static func _modes(page, barre: Control, terrain: Control, pied: Control, etat: 
 			_pied(page, pied, etat)
 			var nouveau := barre.find_child("RapportAdverseXVModeLien_" + mode, true, false) as Button
 			if nouveau != null: nouveau.grab_focus(), "onglet", "", "RapportAdverseXVModeLien_" + mode, mode == Rapport.mode_xv)
+		if mode == "dernier" and not _a_dernier(etat):
+			bouton.disabled = true
+			bouton.tooltip_text = "Aucun match joué"
 		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bouton.add_theme_font_size_override("font_size", C.font_px(19))
 		droite -= 6.0
@@ -378,7 +393,43 @@ static func _joueurs(page, terrain: Control, etat: Dictionary) -> void:
 		for morceau: String in [str(joueur.get("name", "")), str(absence[0]), frequence]:
 			if not morceau.is_empty(): infobulle += " · " + morceau
 		page._jeton(terrain, centre, joueur, numero, {"absent": absence[0], "absent_court": absence[1], "surveiller": menaces.has(str(joueur.get("id", ""))), "etoile": page._etoile(joueur), "face": Rapport._fenetre_maillot.bind(etat, numero - 1), "face_id": "RapportAdverseMaillot%d" % numero, "face_aide": infobulle}, etat.club_id, "RapportAdverseCase%d" % numero, "RapportAdverseNom%d" % numero, 52 if C.dense() else 60, 192)
-	page._ranger_absences(terrain, zone)
+	var obstacles: Array = []
+	if _note_sur_le_terrain(page, etat): obstacles.append(_place_note(page, true))
+	page._ranger_absences(terrain, zone, obstacles)
+
+## Compteurs du XV montré (habituel, dernier ou probable), comme les croix et les losanges du terrain.
+static func _compteurs(page, etat: Dictionary) -> Array:
+	var menaces: Dictionary = page._menaces_par_id()
+	var surveilles := 0
+	var absents := 0
+	for numero in range(1, 16):
+		var choix: Array = _au_maillot(etat, numero)
+		if choix.is_empty(): continue
+		var joueur: Dictionary = etat.effectif.get(str(choix[0]), {})
+		if not joueur.is_empty() and not str(page._absence(joueur)[0]).is_empty(): absents += 1
+		elif menaces.has(str(choix[0])): surveilles += 1
+	var compteurs: Array = []
+	if absents > 0: compteurs.append(["%d ABSENT%s" % [absents, "S" if absents > 1 else ""], page.ALERTE, "RapportAdverseAbsents"])
+	if surveilles > 0: compteurs.append(["%d À SURVEILLER" % surveilles, page.AVOIR, "RapportAdverseSurveiller"])
+	return compteurs
+
+## La carte « meilleure note » tient à droite des compteurs, dans les trois modes ; sinon (720p) elle monte dans le
+## coin libre de la pelouse.
+static func _note_sur_le_terrain(page, etat: Dictionary) -> bool:
+	var choisi := Rapport.mode_xv
+	var matchs := int(etat.matchs)
+	var fin := 0.0
+	for mode: Array in MODES:
+		Rapport.mode_xv = mode[0]
+		var x: float = 18.0 + page._largeur_pill("%d MATCH%s" % [matchs, "S" if matchs > 1 else ""], "search", 18) + 10.0
+		for compteur: Array in _compteurs(page, etat): x += page._largeur_pill(compteur[0], "", 18) + 10.0
+		fin = maxf(fin, x)
+	Rapport.mode_xv = choisi
+	return fin + 6.0 > _place_note(page, false).position.x
+
+## Place de la carte dans le panneau central.
+static func _place_note(page, sur_le_terrain: bool) -> Rect2:
+	return Rect2(786 - 24 - 306, (868.0 if sur_le_terrain else 944.0) + page.supplement, 306, 52)
 
 static func _pied(page, panneau: Control, etat: Dictionary) -> void:
 	var matchs := int(etat.matchs)
@@ -388,20 +439,7 @@ static func _pied(page, panneau: Control, etat: Dictionary) -> void:
 	page._cliquable(pastille, Rapport._fenetre_essais.bind(etat, etat.essais, "Tous les essais vus"), "RapportAdverseMatchsLien", "Essais des matchs vus")
 	x += pastille.size.x / maxf(.01, C.density) + 10.0
 	if page._xv_adverse(etat.club_id).is_empty(): return
-	var menaces: Dictionary = page._menaces_par_id()
-	var surveilles := 0
-	var absents := 0
-	for numero in range(1, 16):
-		# Comptés sur le XV montré (habituel, dernier ou probable), comme les croix et les losanges du terrain.
-		var choix: Array = _au_maillot(etat, numero)
-		if choix.is_empty(): continue
-		if menaces.has(str(choix[0])): surveilles += 1
-		var joueur: Dictionary = etat.effectif.get(str(choix[0]), {})
-		if not joueur.is_empty() and not str(page._absence(joueur)[0]).is_empty(): absents += 1
-	var compteurs: Array = []
-	if absents > 0: compteurs.append(["%d ABSENT%s" % [absents, "S" if absents > 1 else ""], page.ALERTE, "RapportAdverseAbsents"])
-	if surveilles > 0: compteurs.append(["%d À SURVEILLER" % surveilles, page.AVOIR, "RapportAdverseSurveiller"])
-	for compteur: Array in compteurs:
+	for compteur: Array in _compteurs(page, etat):
 		var nouvelle := R.pastille(panneau, x, 976 + page.supplement, compteur[0], compteur[1], "", str(compteur[2]), 18)
 		page._cliquable(nouvelle, func(): page._ouvrir_sous("xv"), str(compteur[2]) + "Lien", "Tableau détaillé de leur XV")
 		x += nouvelle.size.x / maxf(.01, C.density) + 10.0

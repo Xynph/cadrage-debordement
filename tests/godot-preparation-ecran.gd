@@ -310,7 +310,9 @@ func verifier_xv_probable() -> void:
 	app.management_ui.preparation.sub = "xv"
 	app._render()
 	await settle()
-	for attendu: Array in [[1, probable[0]], [2, probable[1]], [3, libre.get("id", "")]]:
+	var signale := named("PreparationTheirAbsent0")
+	check(signale != null and str(signale.get_meta("entity_id", "")) == str(libre.get("id", "")), "Tableau détaillé : l'habituel blessé est signalé parmi les absents")
+	for attendu: Array in [[1, probable[0]], [2, probable[1]], [3, probable[2]]]:
 		var lien := named("PreparationTheirXIName_%d" % attendu[0])
 		var nom := str(effectif.get(str(attendu[1]), {}).get("name", "")).to_upper()
 		var texte := "" if lien == null else str(lien.get("text")).to_upper()
@@ -444,6 +446,10 @@ func essais_fictifs(pour: bool, lots: Array) -> Array:
 		for i in int(lot[0]): liste.append({"for": pour, "depth": lot[1], "origin": lot[2], "minute": lot[3], "score": [104, 87], "opponent": app.model.club.get("id")})
 	return liste
 
+## Distance entre deux rectangles (0 s'ils se touchent).
+func ecart(a: Rect2, b: Rect2) -> float:
+	return Vector2(maxf(0.0, maxf(a.position.x - b.end.x, b.position.x - a.end.x)), maxf(0.0, maxf(a.position.y - b.end.y, b.position.y - a.end.y))).length()
+
 ## La pastille d'absence ne recouvre aucun visage, nom, repère ou autre pastille, et reste sur le terrain.
 func pastilles_absence(prefixe: String, titre: String, attendues: Array) -> void:
 	var cases: Array[Control] = []
@@ -464,6 +470,15 @@ func pastilles_absence(prefixe: String, titre: String, attendues: Array) -> void
 				if enfant == pastille or not enfant is Control or not (enfant as Control).is_visible_in_tree(): continue
 				if rect.intersects((enfant as Control).get_global_rect().grow(-1)): recouvrements.append("%s sur %s/%s" % [pastille.name, autre.name, enfant.name])
 	check(recouvrements.is_empty(), "%s : aucune pastille d'absence sur un voisin %s" % [titre, str(recouvrements)])
+	# Chaque pastille est plus près du visage de son joueur que de tout autre visage (jamais posée « sur la tête » d'un voisin).
+	var egarees: Array[String] = []
+	for case in cases:
+		var pastille := case.get_node_or_null(str(case.name) + "Absence") as Control
+		if pastille == null: continue
+		var chez_lui := ecart(pastille.get_global_rect(), (case.get_child(0) as Control).get_global_rect())
+		for autre in cases:
+			if autre != case and ecart(pastille.get_global_rect(), (autre.get_child(0) as Control).get_global_rect()) < chez_lui + 2.0: egarees.append("%s près de %s" % [pastille.name, autre.name])
+	check(egarees.is_empty(), "%s : chaque pastille reste auprès de son joueur %s" % [titre, str(egarees)])
 	for numero: int in attendues:
 		var pastille := app.find_child(prefixe + str(numero) + "Absence", true, false) as Control
 		check(pastille != null and pastille.is_visible_in_tree() and not textes_de(pastille).is_empty(), "%s : absence écrite au maillot %d" % [titre, numero])
@@ -623,6 +638,87 @@ func controle_du_verificateur() -> void:
 			await ouvrir_vue(vue[0])
 			pastilles_absence(vue[1], "%s quinze absents %s" % [t, vue[1]], [])
 		for n in range(1, 16): effectif[maillot[n]]["onInternationalDuty"] = n in [2, 9]
+	# Deuxième contrôle : un à surveiller remplace un absent, six absents voisins, forme, focus, « Dernier » sans donnée.
+	for n in range(1, 16):
+		effectif[maillot[n]]["onInternationalDuty"] = n in [2, 8, 9]
+		effectif[maillot[n]]["injury"] = 0
+	fiche.rapport["dernier"] = null
+	preparation.threats[0]["id"] = libres[0]
+	preparation.threats[0]["name"] = effectif[libres[0]].get("name", "")
+	preparation["recent"] = []
+	for score: Array in [[31, 3], [3, 31], [9, 9]]: preparation.recent.append({"score": score, "side": 0, "phase": "league", "round": 5 - preparation.recent.size(), "opponentId": app.model.club.get("id")})
+	effectif[maillot[6]]["average"] = 9.9
+	effectif[maillot[6]]["matches"] = 29
+	effectif[maillot[6]]["name"] = "Julien DELACROIX"
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		root.size = taille
+		DisplayServer.window_set_size(taille)
+		await settle()
+		var t := "%dx%d" % [taille.x, taille.y]
+		for n in range(1, 16): effectif[maillot[n]]["onInternationalDuty"] = n in [2, 8, 9]
+		await ouvrir_vue("")
+		var compte := named("PreparationTheirXIWatchTexte") as Label
+		check(compte != null and entiers(compte.text) == [2, 1], "%s : un remplaçant d'absent compte dans le XV (%s)" % [t, compte.text if compte != null else "absent"])
+		var carte := textes_de(named("PreparationThreat0"))
+		check(carte.any(func(v: String): return v.contains("n° 2")) and not carte.any(func(v: String): return v.to_lower().contains("hors xv")), "%s : sa carte dit son numéro, pas « hors XV » %s" % [t, str(carte)])
+		var premier := named("PreparationRemplacant0")
+		check(premier != null and str(premier.get_meta("entity_id", "")) == libres[0] and named("PreparationRemplacantLosange0") != null, "%s : son losange est dans les remplaçants" % t)
+		for forme: String in ["PreparationOpponentForm", "PreparationHeroForm"]:
+			var ronds: Array = range(3).map(func(i: int): return named(forme + str(i)) as Control)
+			check(not ronds.has(null) and ronds[0].global_position.x > ronds[1].global_position.x and ronds[1].global_position.x > ronds[2].global_position.x, "%s : %s, le plus récent à droite" % [t, forme])
+		for id: String in ["PreparationRapportAdverseLien", "PreparationBriefingAll", "PreparationTheirXIAll"]:
+			var lien := named(id) as Button
+			var style := lien.get_theme_stylebox("focus") as StyleBoxFlat if lien != null else null
+			check(style != null and style.corner_radius_top_left >= 8 and style.border_width_top >= 2, "%s : focus arrondi sur %s" % [t, id])
+		var canevas := app.find_child("ImmersivePreparation", true, false)
+		check(canevas.has_method("_repere_court") and canevas._repere_court({"id": "international", "detail": "1 joueur retenu"}) == "1 absent" and canevas._repere_court({"id": "international", "detail": "7 joueurs retenus"}) == "7 absents", "%s : « 1 absent » accordé" % t)
+		await ouvrir_vue("adversaire")
+		var dernier := named("RapportAdverseXVModeLien_dernier") as Button
+		check(dernier != null and dernier.disabled, "%s : « Dernier » inactif sans dernier XV" % t)
+		(named("RapportAdverseXVModeLien_probable") as Button).pressed.emit()
+		await settle()
+		var vus := named("RapportAdverseSurveiller") as Label
+		check(vus != null and entiers(vus.text) == [2], "%s : « Probable » compte les mêmes 2 à surveiller (%s)" % [t, vus.text if vus != null else "absent"])
+		await ouvrir_vue("xv")
+		for paire: Array in [[2, libres[0]], [8, libres[1]], [9, libres[2]]]:
+			var nom := named("PreparationTheirXIName_%d" % paire[0])
+			check(nom != null and str(nom.get_meta("entity_id", "")) == str(paire[1]), "%s tableau : le remplaçant est titulaire au %d" % [t, paire[0]])
+		var losanges := app.find_children("PreparationTheirXILosange_*", "", true, false).filter(func(n: Node): return not n.is_queued_for_deletion())
+		check(losanges.size() == 2, "%s tableau : 2 losanges comme l'en-tête (%d)" % [t, losanges.size()])
+		for i in 3:
+			var absent := named("PreparationTheirAbsent%d" % i)
+			check(absent != null and str(absent.get_meta("entity_id", "")) == maillot[[2, 8, 9][i]], "%s tableau : absent %d signalé" % [t, i])
+		var tableau := named("PreparationTheirXITable")
+		check(not textes_de(tableau).any(func(v: String): return v.begins_with("Remarques lues") or v.contains("tirées des statistiques")), "%s tableau : pas de phrase explicative" % t)
+		check(coupes(app.find_child("ImmersivePreparation", true, false)).is_empty(), "%s tableau : textes entiers %s" % [t, str(coupes(app.find_child("ImmersivePreparation", true, false)))])
+		var mordus: Array[String] = []
+		for banc: Node in app.find_children("PreparationTheirBench*", "Button", true, false):
+			var bouton := banc as Button
+			var infos := bouton.find_children("CarteJoueurInfo_*", "", false, false)
+			if infos.is_empty() or bouton.is_queued_for_deletion(): continue
+			var fin := bouton.get_theme_stylebox("normal").get_margin(SIDE_LEFT) + bouton.get_theme_font("font").get_string_size(bouton.text, HORIZONTAL_ALIGNMENT_LEFT, -1, bouton.get_theme_font_size("font_size")).x
+			if (infos[0] as Control).position.x < fin - 1.0: mordus.append(bouton.text)
+		check(mordus.is_empty(), "%s tableau : les (i) du banc ne mordent pas les noms %s" % [t, str(mordus)])
+		# Six absents voisins : pastilles auprès de leur joueur ; compteurs du bas jamais recouverts.
+		for n in range(1, 16): effectif[maillot[n]]["onInternationalDuty"] = n in [2, 3, 5, 10, 11, 15]
+		await ouvrir_vue("")
+		pastilles_absence("PreparationTheirXICell", t + " six absents dossier", [2, 3, 5, 10, 11, 15])
+		await ouvrir_vue("adversaire")
+		(named("RapportAdverseXVModeLien_habituel") as Button).pressed.emit()
+		await settle()
+		pastilles_absence("RapportAdverseCase", t + " six absents rapport", [2, 3, 5, 10, 11, 15])
+		var meilleure := named("AdversaireCle0") as Control
+		check(meilleure != null, "%s : carte de la meilleure note" % t)
+		for id: String in ["RapportAdverseMatchs", "RapportAdverseAbsents", "RapportAdverseSurveiller"]:
+			var label := named(id) as Control
+			var pastille := label.get_parent() as Control if label is Label else label
+			check(pastille != null and meilleure != null and not meilleure.get_global_rect().intersects(pastille.get_global_rect()), "%s : %s pas recouvert" % [t, id])
+		var sous_la_carte: Array[String] = []
+		for n in range(1, 16):
+			for enfant: Node in named("RapportAdverseCase%d" % n).get_children():
+				if meilleure != null and enfant is Control and (enfant as Control).is_visible_in_tree() and meilleure.get_global_rect().grow(-1).intersects((enfant as Control).get_global_rect().grow(-1)): sous_la_carte.append("%d/%s" % [n, enfant.name])
+		check(sous_la_carte.is_empty(), "%s : la carte ne couvre aucun joueur %s" % [t, str(sous_la_carte)])
+		if meilleure != null: check(coupes(meilleure).is_empty() and not textes_de(meilleure).any(func(v: String): return v.contains("…")), "%s : meilleure note entière %s" % [t, str(textes_de(meilleure))])
 	fiche.clear()
 	fiche.merge(fiche_avant)
 	preparation.clear()

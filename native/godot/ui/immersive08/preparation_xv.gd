@@ -50,11 +50,26 @@ func _xv_adverse(club_id: int) -> Dictionary:
 				suivant = candidat
 				pris[str(candidat.get("id", ""))] = true
 		absents.append({"numero": numero, "joueur": manquants[numero], "remplacant": suivant})
-	return {"donnees": donnees, "effectif": effectif, "titulaires": titulaires, "absents": absents}
+	# « Dans le XV » = titulaire probable, remplaçants d'absents compris : une seule définition (en-tête, cartes,
+	# rapport « Probable », tableau des remarques).
+	var onze_probable := {}
+	for numero: int in titulaires.keys():
+		if not manquants.has(numero): onze_probable[numero] = titulaires[numero]
+	for absent: Dictionary in absents:
+		if not (absent.remplacant as Dictionary).is_empty(): onze_probable[absent.numero] = absent.remplacant
+	return {"donnees": donnees, "effectif": effectif, "titulaires": titulaires, "absents": absents, "probable": onze_probable}
+
+## Numéro de chaque joueur du XV probable, par identifiant.
+func _numeros_probables(xv: Dictionary) -> Dictionary:
+	var numeros := {}
+	for numero: int in (xv.get("probable", {}) as Dictionary).keys(): numeros[str(xv.probable[numero].get("id", ""))] = numero
+	return numeros
 
 func _menaces_par_id() -> Dictionary:
 	var menaces := {}
-	for menace: Dictionary in reports.get("threats", []): menaces[str(menace.get("id", ""))] = str(menace.get("role", ""))
+	# Les trois des cartes, partout : mêmes losanges, mêmes nombres.
+	var liste: Array = reports.get("threats", [])
+	for menace: Dictionary in liste.slice(0, 3): menaces[str(menace.get("id", ""))] = str(menace.get("role", ""))
 	return menaces
 
 ## Homme du match déjà élu : étoile sur son jeton.
@@ -75,9 +90,7 @@ func _xv_bande(section: Control, rectangle: Rect2, adversaire: Dictionary) -> vo
 		_pill(panneau, large / 2.0 - 150, zone_terrain.get_center().y, "Le XV de %s se prépare…" % G.club_abbr(adversaire), Charte.IVOIRE, "clock", "PreparationTheirXIWait", 20)
 		return
 	var menaces := _menaces_par_id()
-	var surveilles := 0
-	for numero in range(1, 16):
-		if menaces.has(str(xv.titulaires.get(numero, {}).get("id", ""))): surveilles += 1
+	var surveilles := _numeros_probables(xv).keys().filter(func(id: String): return menaces.has(id)).size()
 	# Les cartes « À surveiller » peuvent compter un joueur hors du XV probable : l'en-tête le dit, les nombres concordent.
 	var hors_xv := mini(3, reports.get("threats", []).size()) - surveilles
 	var x := 24.0 + R.largeur("LEUR XV PROBABLE", 30, 800) + 26.0
@@ -149,16 +162,22 @@ func _surveiller(section: Control, rectangle: Rect2) -> void:
 		_visage(carte, Rect2(10, (h - 70) / 2.0, 70, 70), menace, AVOIR, false, false)
 		_lien_joueur(carte, Rect2(92, h / 2.0 - 36, minf(330.0, _largeur_nom(str(menace.get("name", "")), 25)), 38), menace, 25, "PreparationThreatName%d" % i, club_id)
 		var age := " · %d ans" % int(menace.get("age", 0)) if _nombre(menace.get("age")) else ""
-		var xv_vu: Dictionary = _xv_adverse(club_id).get("titulaires", {})
-		var hors := not xv_vu.is_empty() and not xv_vu.values().any(func(p: Dictionary): return str(p.get("id", "")) == str(menace.get("id", "")))
+		var vu := _xv_adverse(club_id)
+		var numeros := _numeros_probables(vu)
+		var pid := str(menace.get("id", ""))
+		var hors := not vu.is_empty() and not numeros.has(pid)
+		# Remplaçant d'un absent : il n'est pas à son maillot sur le terrain, la carte dit son numéro.
+		var remplace: bool = vu.get("absents", []).any(func(a: Dictionary): return str(a.remplacant.get("id", "")) == pid)
+		var mention := "hors XV" if hors else "n° %d" % int(numeros.get(pid, 0)) if remplace else ""
 		var role: Array = ROLES.get(str(menace.get("role", "")), [str(menace.get("role", "")), "info"])
 		var large_role := _largeur_pill(str(role[0]).to_upper(), role[1], 17)
 		# « Hors XV » n'est jamais coupé : l'âge puis le poste cèdent la place quand la ligne est courte (720p).
 		var libre := minf(330.0, l - 108.0 - large_role - 108.0) if C.dense() else 330.0
 		var poste := str(menace.get("pos", ""))
 		var ligne_poste := poste + age
-		if hors:
-			for essai: String in [poste + age + " · hors XV", poste + " · hors XV", "Hors XV" + age, "Hors XV"]:
+		if not mention.is_empty():
+			var seule := mention.left(1).to_upper() + mention.substr(1)
+			for essai: String in [poste + age + " · " + mention, poste + " · " + mention, seule + age, seule]:
 				ligne_poste = essai
 				if _largeur(essai, 18) <= libre - 6.0: break
 		_texte(carte, 96, h / 2.0 + 28, ligne_poste, 18, Charte.IVOIRE_2, libre)
@@ -184,7 +203,10 @@ func _absents(panneau: Control, haut: float, taille: Vector2, adversaire: Dictio
 	var club_id := int(adversaire.get("id", -1))
 	var xv := _xv_adverse(club_id)
 	if xv.is_empty(): return
-	var absents: Array = xv.absents
+	# Un remplaçant à surveiller passe en tête : son losange reste visible quand la liste déborde.
+	var menaces := _menaces_par_id()
+	var suivi := func(a: Dictionary): return menaces.has(str(a.remplacant.get("id", "")))
+	var absents: Array = xv.absents.filter(suivi) + xv.absents.filter(func(a: Dictionary): return not suivi.call(a))
 	var seulement_blesses: bool = absents.all(func(a: Dictionary): return int(a.joueur.get("injury", 0)) > 0)
 	var croix := D.rect(panneau, Rect2(24, haut + 6, 28, 28), ALERTE, 999)
 	_croix(croix, 28)
@@ -214,7 +236,9 @@ func _absents(panneau: Control, haut: float, taille: Vector2, adversaire: Dictio
 		var suivant: Dictionary = absent.remplacant
 		if suivant.is_empty(): continue
 		_icone(panneau, 440, centre, 22, "arrow", Charte.IVOIRE_2)
-		_visage(panneau, Rect2(476, centre - 27, 54, 54), suivant, AVOIR if _menaces_par_id().has(str(suivant.get("id", ""))) else PRET.darkened(.25))
+		var a_suivre := menaces.has(str(suivant.get("id", "")))
+		_visage(panneau, Rect2(476, centre - 27, 54, 54), suivant, AVOIR if a_suivre else PRET.darkened(.25))
+		if a_suivre: _marque(panneau, 516, centre - 22, 18, "losange", AVOIR).name = "PreparationRemplacantLosange%d" % i
 		# Nom long : il prend toute la fin de ligne et le niveau passe dessous, pour ne pas le couper.
 		var famille := PersonName.surname(str(suivant.get("name", "")))
 		var dessous := R.largeur(famille, 20) > 84.0
@@ -253,7 +277,6 @@ func _xv_tableau(section: Control, rectangle: Rect2, adversaire: Dictionary) -> 
 	var donnees: Dictionary = ClubSheet.cached(app, club_id) if club_id >= 0 else {}
 	var pas := C.reach(34.0)
 	var adjoint := _adjoint()
-	var legende := "Remarques de %s" % str(adjoint.get("name", "")) if not adjoint.is_empty() else "Remarques du staff"
 	if donnees.is_empty():
 		var attente := _panneau(section, Rect2(rectangle.position, Vector2(rectangle.size.x, 150)), "Leur XV probable", "PreparationTheirXITable")
 		_texte(attente, 24, 100, "Le XV probable de %s se prépare…" % G.club_name(adversaire), 22, Charte.IVOIRE_2, 1500)
@@ -262,9 +285,38 @@ func _xv_tableau(section: Control, rectangle: Rect2, adversaire: Dictionary) -> 
 	var xv: Dictionary = donnees.get("xv", {})
 	var effectif := {}
 	for joueur: Dictionary in donnees.get("squad", []): effectif[str(joueur.get("id", ""))] = joueur
-	var menaces := {}
-	for menace: Dictionary in reports.get("threats", []): menaces[str(menace.get("id", ""))] = str(menace.get("role", ""))
-	var hauteur := 100.0 + 15.0 * pas + 92.0
+	var menaces := _menaces_par_id()
+	var vu := _xv_adverse(club_id)
+	var affiche: Dictionary = vu.get("probable", {})
+	var dans_le_xv := _numeros_probables(vu)
+	# Banc et absents rangés à la suite, sur autant de lignes qu'il faut : [joueur, texte, x, ligne, largeur].
+	var banc: Array = xv.get("bench", [])
+	var ids: Array = banc.map(func(e: Dictionary): return str(e.get("id", ""))) if not banc.is_empty() else xv.get("probableBench", [])
+	var remplacants: Array = []
+	for pid: Variant in ids:
+		var candidat: Dictionary = effectif.get(str(pid), {})
+		if candidat.is_empty() or remplacants.size() >= 8 or dans_le_xv.has(str(pid)) or not str(_absence(candidat)[0]).is_empty(): continue
+		remplacants.append([candidat, str(candidat.get("name", "")), ""])
+	var absents: Array = []
+	for absent: Dictionary in vu.get("absents", []):
+		var absent_joueur: Dictionary = absent.joueur
+		absents.append([absent_joueur, str(absent_joueur.get("name", "")), str(_absence(absent_joueur)[1]).to_upper()])
+	var rangees: Array = []
+	var lignes := 0
+	for groupe: Array in [["Banc probable", remplacants], ["Absents", absents]]:
+		if (groupe[1] as Array).is_empty() and groupe[0] == "Absents": continue
+		rangees.append([groupe[0], null, 24.0, lignes, 0.0])
+		var x := 200.0
+		for element: Array in groupe[1]:
+			var large_nom := _largeur_nom(element[1], 18)
+			var large := large_nom + (_largeur_pill(element[2], "", 15) + 6.0 if not str(element[2]).is_empty() else 0.0)
+			if x + large > rectangle.size.x - 24.0 and x > 200.0:
+				x = 200.0
+				lignes += 1
+			rangees.append([groupe[0], element, x, lignes, large_nom])
+			x += large + 14.0
+		lignes += 1
+	var hauteur := 100.0 + 15.0 * pas + 92.0 + 40.0 * maxi(0, lignes - 1)
 	var panneau := _panneau(section, Rect2(rectangle.position, Vector2(rectangle.size.x, hauteur)), "Leur XV probable", "PreparationTheirXITable", "Entrée sur un joueur : sa fiche · losange : à surveiller")
 	var colonnes := [["N°", 24.0, 60.0, HORIZONTAL_ALIGNMENT_RIGHT], ["Joueur", 108.0, 420.0, HORIZONTAL_ALIGNMENT_LEFT], ["Poste", 548.0, 300.0, HORIZONTAL_ALIGNMENT_LEFT], ["Âge", 850.0, 70.0, HORIZONTAL_ALIGNMENT_RIGHT], ["Matchs", 1030.0, 90.0, HORIZONTAL_ALIGNMENT_RIGHT], ["Titul.", 1130.0, 90.0, HORIZONTAL_ALIGNMENT_RIGHT], ["Essais", 1230.0, 90.0, HORIZONTAL_ALIGNMENT_RIGHT], ["Note moy.", 1330.0, 110.0, HORIZONTAL_ALIGNMENT_RIGHT]]
 	# Le niveau n'est affiché que si le staff le connaît (données de la fiche du club) : jamais une colonne de tirets.
@@ -274,14 +326,11 @@ func _xv_tableau(section: Control, rectangle: Rect2, adversaire: Dictionary) -> 
 		var gauche: float = colonne[1] + (colonne[2] if colonne[3] == HORIZONTAL_ALIGNMENT_RIGHT else 0.0)
 		_etiquette(panneau, gauche, 86, str(colonne[0]), colonne[2], colonne[3])
 	_etiquette(panneau, 1480, 86, "Remarque de ton adjoint" if not adjoint.is_empty() else "Remarque du staff", 740)
-	var affiche: Dictionary = _xv_adverse(club_id).get("titulaires", {})
-	var sur_le_terrain := {}
-	for titulaire: Dictionary in affiche.values(): sur_le_terrain[str(titulaire.get("id", ""))] = true
 	for index in 15:
 		var emplacement: Dictionary = {}
 		for candidat: Dictionary in xv.get("slots", []):
 			if int(candidat.get("jersey", 0)) == index + 1: emplacement = candidat
-		# Même XV que sur le terrain du dossier ; les titularisations ne valent que si le maillot est le sien.
+		# Le XV probable, remplaçants d'absents compris ; les titularisations ne valent que si le maillot est le sien.
 		var joueur: Dictionary = affiche.get(index + 1, {})
 		if str(emplacement.get("id", "")) != str(joueur.get("id", "")): emplacement = {}
 		var y := 100.0 + pas * index
@@ -292,7 +341,7 @@ func _xv_tableau(section: Control, rectangle: Rect2, adversaire: Dictionary) -> 
 			_texte(panneau, 108, centre + 7, "Poste non pourvu", 18, Charte.IVOIRE_2, 420)
 			continue
 		var menace := str(menaces.get(str(joueur.get("id", "")), ""))
-		if not menace.is_empty(): _marque(panneau, 6, centre, 12, "losange", Charte.IVOIRE)
+		if not menace.is_empty(): _marque(panneau, 6, centre, 12, "losange", Charte.IVOIRE).name = "PreparationTheirXILosange_%d" % (index + 1)
 		var nom := _lien_joueur(panneau, Rect2(108, y, 420, pas), joueur, 19, "PreparationTheirXIName_%d" % (index + 1), club_id)
 		nom.set_meta("jersey", index + 1)
 		_texte(panneau, 548, centre + 7, str(joueur.get("pos", "")), 17, Charte.IVOIRE_2, 300)
@@ -313,23 +362,26 @@ func _xv_tableau(section: Control, rectangle: Rect2, adversaire: Dictionary) -> 
 			var ligne := _texte(panneau, 1480, centre + 7, str(remarque[0]), 17, Charte.D if remarque[1] else Charte.IVOIRE, 740)
 			ligne.name = "PreparationTheirXIRemark_%d" % (index + 1)
 	var bas := 100.0 + 15.0 * pas + 38.0
-	_etiquette(panneau, 24, bas, "Banc probable")
-	var banc: Array = xv.get("bench", [])
-	var ids: Array = banc.map(func(e: Dictionary): return str(e.get("id", ""))) if not banc.is_empty() else xv.get("probableBench", [])
-	var x := 200.0
-	var pose := 0
-	for pid: Variant in ids:
-		var joueur: Dictionary = effectif.get(str(pid), {})
-		if joueur.is_empty() or pose >= 8 or sur_le_terrain.has(str(pid)): continue
-		var nom := str(joueur.get("name", ""))
-		var largeur := _largeur(nom, 18, true) + 16
-		_lien_joueur(panneau, Rect2(x, bas - 26, largeur, 34), joueur, 18, "PreparationTheirBench%d" % pose, club_id)
-		x += largeur + 14
-		pose += 1
+	var places := {"Banc probable": 0, "Absents": 0}
+	for rangee: Array in rangees:
+		var ligne_y: float = bas + 40.0 * int(rangee[3])
+		if rangee[1] == null:
+			_etiquette(panneau, rangee[2], ligne_y, str(rangee[0]))
+			continue
+		var element: Array = rangee[1]
+		var absent: bool = rangee[0] == "Absents"
+		var rang: int = places[rangee[0]]
+		var lien := _lien_joueur(panneau, Rect2(rangee[2], ligne_y - 26, rangee[4], 34), element[0], 18, ("PreparationTheirAbsent%d" if absent else "PreparationTheirBench%d") % rang, club_id)
+		if absent:
+			if lien is Button:
+				for etat in ["font_color", "font_focus_color"]: (lien as Button).add_theme_color_override(etat, ALERTE.lightened(.3))
+			_pill(panneau, float(rangee[2]) + float(rangee[4]) + 4.0, ligne_y - 9.0, element[2], ALERTE, "", "PreparationTheirAbsentMotif%d" % rang, 15)
+		places[rangee[0]] = rang + 1
+	# L'auteur des remarques : son nom (fiche), sans phrase.
 	if not adjoint.is_empty():
-		_texte(panneau, 24, hauteur - 14, "Remarques lues dans les statistiques du dossier par", 15, Charte.IVOIRE_2, 520)
-		Link.name_link(app, panneau, C.reach_rect(Rect2(520, hauteur - 40, 500, 34)), "staff", str(adjoint.get("id", "")), "%s, %s" % [str(adjoint.get("name", "")), str(adjoint.get("roleLabel", "adjoint")).to_lower()], 17, Charte.IVOIRE, "PreparationAdjointLink")
-	else: _texte(panneau, 24, hauteur - 14, legende + " : tirées des statistiques de la saison.", 15, Charte.IVOIRE_2, 1200)
+		var signature := "%s, %s" % [str(adjoint.get("name", "")), str(adjoint.get("roleLabel", "adjoint")).to_lower()]
+		var auteur := Link.name_link(app, panneau, C.reach_rect(Rect2(24, hauteur - 40, 620, 34)), "staff", str(adjoint.get("id", "")), signature, 17, Charte.IVOIRE, "PreparationAdjointLink")
+		auteur.tooltip_text = "Auteur des remarques"
 	return hauteur
 
 ## Remarque de l'adjoint pour un joueur adverse : disponibilité, rôle signalé par le dossier, puis statistiques ; omise sans donnée.

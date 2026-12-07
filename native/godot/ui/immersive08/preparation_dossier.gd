@@ -207,7 +207,7 @@ func _repere_court(check: Dictionary) -> String:
 		"tactics": return "Consignes OK"
 		"international":
 			var nombre := RegEx.create_from_string("^(\\d+)").search(str(check.detail))
-			return (nombre.get_string(1) + " absents") if nombre != null else "Absences"
+			return ("%s absent%s" % [nombre.get_string(1), "" if nombre.get_string(1) == "1" else "s"]) if nombre != null else "Absences"
 		"calendar":
 			var heure := RegEx.create_from_string("(\\d{1,2}):(\\d{2})").search(str(check.detail))
 			return ("%s h %s" % [heure.get_string(1), heure.get_string(2)]) if heure != null else "À vérifier"
@@ -241,10 +241,12 @@ func _forme(section: Control, rectangle: Rect2) -> void:
 	var titre := Link.name_link(app, panneau, C.reach_rect(Rect2(18, 36, 100, 42)), "club", str(int(adversaire.get("id", -1))) if adversaire.get("id") != null else "", "FORME", 22, Charte.IVOIRE_2, "PreparationFormClub")
 	titre.tooltip_text = "Fiche de " + nom
 	var posees := 0
+	# Même sens que partout dans le jeu : le plus récent à droite (la liste commence par lui).
+	var jouees: int = recent.slice(0, 5).filter(func(r: Dictionary): return not _issue(r).is_empty()).size()
 	for i in mini(5, recent.size()):
 		var issue := _issue(recent[i])
 		if issue.is_empty(): continue
-		var x := 124.0 + posees * 56.0
+		var x := 124.0 + (jouees - 1 - posees) * 56.0
 		var teinte := ALERTE if issue == "D" else Charte.IVOIRE_2 if issue == "N" else PRET
 		var autre := _club(recent[i].get("opponentId"))
 		var score: Array = recent[i].get("score", [])

@@ -238,6 +238,7 @@ func _bandeau(sous: String) -> void:
 			if issue.is_empty(): continue
 			droite -= 40.0
 			var rond := D.rect(hero, Rect2(droite, 90, 34, 34), Color(_couleur_issue(issue), .22), 999)
+			rond.name = "PreparationHeroForm%d" % i
 			rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			D.text(rond, 17, 24, issue, 18, _couleur_issue(issue), 800, 34, HORIZONTAL_ALIGNMENT_CENTER)
 	if active_tab == 1:
