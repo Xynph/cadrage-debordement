@@ -31,6 +31,9 @@ const ETATS := {
 const ENCRE_PASTILLE := Color("0b1517")
 const FENETRE := "FenetreSante"
 const PLATEAU := "SantePlateau"
+const SOURIS := "SanteSouris"
+## Au-delà de ce déplacement entre l'appui et le relâchement, ce n'est plus un clic (seuil du glisser de Godot).
+const SEUIL_CLIC := 10.0
 ## Raisons du risque : clé du moteur → [icône, mot].
 const RAISONS := {"condition": ["heart", "Condition"], "enchainement": ["calendar", "Enchaînement"],
 	"fragilite": ["shield", "Fragilité"], "retour": ["renew", "Reprise"]}
@@ -128,6 +131,39 @@ static func pastille(parent: Control, x: float, y: float, cle: String, nom: Stri
 	code.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return fond
 
+## Observateur du bouton gauche (un par application). Tant qu'il est enfoncé, rien ne se déploie ni ne se replie : le
+## bouton pressé disparaîtrait sous la souris et le glisser ne partirait plus.
+class Souris extends Node:
+	var tenue := false
+	var appui := Vector2.ZERO
+	var ecart := 0.0
+	func _input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			tenue = event.pressed
+			if event.pressed:
+				appui = event.position
+				ecart = 0.0
+			else:
+				# Valable pour ce relâchement seulement : une activation au clavier ensuite n'est pas un glisser.
+				ecart = appui.distance_to(event.position)
+				set_deferred("ecart", 0.0)
+		elif event is InputEventMouseMotion and tenue and not (event.button_mask & MOUSE_BUTTON_MASK_LEFT): tenue = false
+
+static func _souris(app: Control) -> Souris:
+	var n := app.get_node_or_null(SOURIS) as Souris
+	if n != null and not n.is_queued_for_deletion(): return n
+	n = Souris.new()
+	n.name = SOURIS
+	app.add_child(n)
+	return n
+
+static func _tenue(app: Control) -> bool:
+	return _souris(app).tenue
+
+## Clic sur une pastille : la fenêtre ne s'ouvre que si la souris n'a pas été tirée entre l'appui et le relâchement.
+static func _clic(app: Control, joueur: Dictionary, ancre: Control) -> void:
+	if _souris(app).ecart <= SEUIL_CLIC: ouvrir(app, joueur, ancre)
+
 static func _bouton_nu(bouton: Button) -> void:
 	for etat in ["normal", "hover", "pressed", "hover_pressed", "disabled"]: bouton.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
 	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 0)
@@ -175,6 +211,7 @@ static func poser(app: Control, parent: Control, zone: Rect2, joueur: Dictionary
 	parent.add_child(bouton)
 	D.place(bouton, zone)
 	relayer(bouton, parent)
+	_souris(app)
 	var t := taille()
 	var decalage := 6.0
 	var visibles := mini(liste.size(), 3)
@@ -186,7 +223,7 @@ static func poser(app: Control, parent: Control, zone: Rect2, joueur: Dictionary
 		dos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pastille(bouton, x, y, liste[0], "SanteDevant")
 	bouton.mouse_entered.connect(func(): deployer(app, bouton, joueur))
-	bouton.pressed.connect(func(): ouvrir(app, joueur, bouton))
+	bouton.pressed.connect(func(): _clic(app, joueur, bouton))
 	return bouton
 
 ## UNE seule pastille au plus (maillots du terrain) : la plus grave, cliquable.
@@ -205,8 +242,9 @@ static func une(app: Control, parent: Control, x: float, y: float, joueur: Dicti
 	parent.add_child(bouton)
 	D.place(bouton, Rect2(x, y, t.x, t.y))
 	relayer(bouton, parent)
+	_souris(app)
 	pastille(bouton, 0, 0, liste[0], "SanteDevant")
-	bouton.pressed.connect(func(): ouvrir(app, joueur, bouton))
+	bouton.pressed.connect(func(): _clic(app, joueur, bouton))
 	return bouton
 
 # ---------------------------------------------------------------- plateau déployé
@@ -230,6 +268,7 @@ static func _zone_dans(app: Control, controle: Control) -> Rect2:
 ## Pastilles côte à côte par-dessus la case ; le mot de la pastille visée au-dessus (la première par défaut).
 static func deployer(app: Control, case_: Button, joueur: Dictionary) -> Control:
 	if plateau(app) != null and plateau(app).get_meta("case", null) == case_: return plateau(app)
+	if _tenue(app): return null
 	replier(app)
 	if fenetre(app) != null or not case_.is_inside_tree() or case_.get_viewport().gui_is_dragging(): return null
 	var liste := etats(app, joueur)
@@ -292,7 +331,7 @@ static func deployer(app: Control, case_: Button, joueur: Dictionary) -> Control
 		pastille(item, 0, 0, cle)
 		var centre := (x + t.x / 2.0) * C.density
 		item.mouse_entered.connect(func(): nommer.call(cle, centre))
-		item.pressed.connect(func(): ouvrir(app, joueur, case_))
+		item.pressed.connect(func(): _clic(app, joueur, case_))
 	fond.add_child(bulle)
 	nommer.call(liste[0], (6.0 + t.x / 2.0) * C.density)
 	return fond
@@ -312,7 +351,7 @@ class Plateau extends Panel:
 		if not is_instance_valid(case_) or not (case_ as Control).is_visible_in_tree() or (case_ as Control).is_queued_for_deletion():
 			load("res://ui/pastilles_sante.gd").replier(app)
 			return
-		if get_meta("tenu", false) or souris.x < 0: return
+		if get_meta("tenu", false) or souris.x < 0 or load("res://ui/pastilles_sante.gd")._tenue(app): return
 		if not get_global_rect().grow(2.0).has_point(souris) and not (case_ as Control).get_global_rect().has_point(souris):
 			load("res://ui/pastilles_sante.gd").replier(app)
 

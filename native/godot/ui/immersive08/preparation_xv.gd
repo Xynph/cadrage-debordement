@@ -232,7 +232,7 @@ func _remarque(joueur: Dictionary, menace: String) -> Array:
 	var morceaux := PackedStringArray()
 	var grave := false
 	if int(joueur.get("injury", 0)) > 0:
-		morceaux.append("Blessé (%d sem.)" % int(joueur.get("injury", 0)))
+		morceaux.append("Blessé (%s)" % preload("res://ui/club_mail.gd").duree_blessure(joueur, "%d sem." % int(joueur.get("injury", 0))))
 		grave = true
 	elif int(joueur.get("suspension", 0)) > 0:
 		morceaux.append("Suspendu")

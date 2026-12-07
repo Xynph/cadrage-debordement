@@ -70,6 +70,11 @@ test('Commotion : HIA et six étapes déduites des dates, retour inchangé ; une
   assert.equal(dossier.commotion.etapes.length, 6);
   assert.equal(dossier.commotion.etapes[5].debut, retour);
   assert.equal(dossier.commotion.possible, null);
+  // Fiches de club (XV adverse compris) et Vestiaire : le protocole accompagne le joueur, l'écran écrit la même date.
+  for (const vue of ["nativeSystems.domain('clubSheet').sheet(S.club).squad", "nativeSystems.domain('relationships').project().players"]) {
+    const p = json(`${vue}.find(x=>x.id===${JSON.stringify(id)})`);
+    assert.deepEqual(p.commotion, { retour, enCours: true }, vue);
+  }
   // Les étapes avancent avec le jour, sans jamais reculer, et le match tombe au retour.
   let avant = 0;
   for (let n = 0; n <= 12; n++) {

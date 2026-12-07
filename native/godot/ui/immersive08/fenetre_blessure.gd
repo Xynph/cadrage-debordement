@@ -102,9 +102,9 @@ static func donnees(model: Dictionary, j: Dictionary) -> Dictionary:
 	d.type = str(j.get("injuryType", ""))
 	d.libelle = str(preload("res://ui/club_mail.gd").injury_label(model, j))
 	d.retour = _date(model, semaines * 7)
-	var commotion: Variant = j.get("commotion")
-	if commotion is Dictionary and bool(commotion.get("enCours", false)) and str(commotion.get("retour", "")).length() >= 10:
-		d.retour = _jj_mm(str(commotion.retour))
+	var protocole := str(preload("res://ui/club_mail.gd").retour_commotion(j))
+	d.commotion = not protocole.is_empty()
+	if d.commotion: d.retour = protocole
 	d.depuis = _jj_mm(str(j.get("injuryDate", "")))
 	d.cause = str(j.get("injuryCause", ""))
 	var suivi := {}
@@ -222,13 +222,13 @@ static func _contenu(fond: Panel, page: Control, app: Control, j: Dictionary, d:
 		cx += R.pastille(fond, cx, 284, CAUSES[d.cause][0], R.ORANGE, CAUSES[d.cause][1], "FenetreBlessureCause", 21).size.x / C.density + 10
 	if PROTOCOLES.has(d.protocole):
 		R.pastille(fond, cx, 284, PROTOCOLES[d.protocole], R.BLEU, "heart", "FenetreBlessureProtocole", 21)
-	# Retour : gros chiffre + date + une case par semaine restante.
-	R.tuile(fond, Rect2(x, 312, 330, 84), str(d.semaines), "sem. · retour " + (d.retour if not d.retour.is_empty() else "?"), R.ROUGE, "FenetreBlessureRetour", 46, true)
-	var cases := mini(d.semaines, 12)
+	# Retour : gros chiffre + date + une case par semaine restante ; en protocole commotion, la date seule.
+	R.tuile(fond, Rect2(x, 312, 330, 84), d.retour if d.commotion else str(d.semaines), "retour" if d.commotion else "sem. · retour " + (d.retour if not d.retour.is_empty() else "?"), R.ROUGE, "FenetreBlessureRetour", 46, true)
+	var cases := 0 if d.commotion else mini(d.semaines, 12)
 	for i in cases:
 		var cse := D.rect(fond, Rect2(x + 350 + i * 36, 336, 28, 36), Color(R.ROUGE, 1.0 - .5 * float(i) / maxf(1.0, cases)), 4)
 		cse.name = "FenetreBlessureSemaine%d" % (i + 1)
-	if d.semaines > 12: D.text(fond, x + 350 + 12 * 36, 362, "+%d" % (d.semaines - 12), 20, R.ROUGE, 700, 60)
+	if d.semaines > 12 and not d.commotion: D.text(fond, x + 350 + 12 * 36, 362, "+%d" % (d.semaines - 12), 20, R.ROUGE, 700, 60)
 	if not d.depuis.is_empty(): D.text(fond, x + 350, 392, "depuis le " + d.depuis, 17, Charte.IVOIRE_3, 600, 260)
 	# Jauges en lignes (grammaire de l'Effectif : libellé, barre, mot coloré, chiffre).
 	var y := 424.0
