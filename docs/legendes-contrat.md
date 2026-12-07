@@ -12,6 +12,7 @@ legendesClub = {
           titulaire?: { id, nom, poste, nation, age, appearanceId?, appearanceBuild?, appearanceBankVersion? } } ],  // toujours 15, dans l'ordre des maillots
   pantheon: [Legende],
   adieux: [ Legende & { motif:"retraite"|"finContrat" } ],
+  cadres: [Legende],          // 2 au plus : l'effectif au plus grand nombre de matchs pour le club
   scenes: [ {
     cle: "adieux:2032-33:<id>",            // stable : l'écran note qu'il l'a montrée
     joueur: Legende & { motif },
@@ -19,13 +20,15 @@ legendesClub = {
     rangMatchs: int|null,                  // rang du club au nombre de matchs (1 = recordman), légendes d'avant comprises
     saisons: [ { saison:"2027-28", matchs:int, essais:int, points:int|null, titre:bool } ],  // saisons avec toi
     match: { pour:int, contre:int, adversaire:{id:int, nom:string|null}|null, affluence:int|null, minutes:int|null }
+           | null                          // joueur non aligné à ce match
   } ]
 }
 Legende = {
   id: string|null,            // identifiant du joueur du jeu ; null pour une légende d'avant sans joueur du jeu
   nom: string, poste: string|null, nation: "FRA"|…|null, age: int|null,
   appearanceId?, appearanceBuild?, appearanceBankVersion?,   // visage (même calcul que l'Effectif) si id et poste connus
-  de: int|null, a: int|null, periode: "2021-2033"|"2021-"|null,  // années ; a = null : encore au club
+  de: int|null, a: int|null,  // années
+  periode: "2021-2033"|"2021-"|"jusqu’en 2033"|"2021"|null,  // « 2021- » : encore au club (effectif ou prêté)
   matchs: int|null, essais: int|null, points: int|null,       // pour le club, cumul d'avant compris
   titres: int|null,           // titres du club pendant ses saisons jouées avec toi ; null = légende d'avant seule
   capitaine: int,             // saisons comme capitaine (mémoire du club)
@@ -46,11 +49,17 @@ Legende = {
 
 ## Règles (déterministes, `legendes-club.cjs`)
 
+- **Seuil de légende** (`LEGENDE_MATCHS` = 50) : un joueur de la carrière n'entre au XV de légende ou au Panthéon qu'à partir
+  de 50 matchs officiels pour le club (total connu, matchs d'avant carrière compris). Les légendes d'avant carrière (données)
+  restent sans condition.
+- **Période** : se ferme dès que le joueur quitte le club, même en pleine saison (un prêt ne la ferme pas). Seul le connu est
+  écrit : arrivée inconnue « jusqu’en 2033 » ; départ inconnu hors effectif « 2021 » ; jamais de tiret orphelin.
+- **Les cadres** : montrés à la place de « Bientôt les adieux » quand personne n'est sur le départ.
 - **Panthéon** : toutes les légendes d'avant carrière du club ; un joueur de la carrière y entre dès qu'il atteint, pour le
-  club (cumul d'avant compris), 100 matchs, ou 50 matchs et 2 titres, ou 1 000 points, ou 50 essais. Il y reste (retraité ou
+  club (cumul d'avant compris), au moins 50 matchs et : 100 matchs, ou 2 titres, ou 1 000 points, ou 50 essais. Il y reste (retraité ou
   parti). Ordre : rose d'abord, puis titres, matchs, nom.
-- **XV de légende** : candidats = tous les joueurs connus du club avec un poste et au moins un match (légendes d'avant,
-  joueurs de la carrière). Score = matchs + 25 × titres (égalité : points, essais, nom). Chaque joueur, du meilleur score au
+- **XV de légende** : candidats = les joueurs avec un poste : légendes d'avant (au moins un match connu) et joueurs de la
+  carrière au seuil de légende. Score = matchs + 25 × titres (égalité : points, essais, nom). Chaque joueur, du meilleur score au
   plus faible, prend le premier maillot libre de son poste (pilier gauche 1, droit 3, pilier 1 ou 3, talonneur 2, deuxième
   ligne 4-5, troisième ligne 6-7, numéro 8 n° 8, demi de mêlée 9, ouvreur 10, ailiers 11-14, centres 12-13, arrière 15) ;
   puis les maillots restés libres sont donnés aux suivants par repli (pilier de l'autre côté, troisième ligne ↔ n° 8).
@@ -62,7 +71,8 @@ Legende = {
   la fiche : « Retraite prévue à l'issue de la saison ») ou dont le contrat s'achève cette saison sans prolongation ; seulement
   les **cadres** : au moins 80 matchs pour le club (cumul d'avant compris) ou 4 saisons enregistrées au club. Ordre : matchs.
 - **Scène d'adieux** : une par cadre qui part, disponible **après le dernier match à domicile de la saison** (match joué au
-  stade du club et plus aucune rencontre à domicile au calendrier). `match` = ce dernier match, `minutes` = minutes du joueur.
+  stade du club et plus aucune rencontre à domicile au calendrier). `match` = ce dernier match, `minutes` = minutes du joueur ;
+  non aligné : `match: null` (aucun bloc à l'écran).
   Avant ce match : `scenes` vide.
 
 ## Point d'accroche proposé pour la scène

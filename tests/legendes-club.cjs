@@ -75,9 +75,9 @@ test('assemblage : Panthéon, XV de légende, adieux, scène, inconnues à null'
   assert.deepEqual(m.xv.map(p => p.numero), Array.from({ length: 15 }, (_, i) => i + 1));
   const xv = Object.fromEntries(m.xv.map(p => [p.numero, p.joueur?.nom ?? null]));
   assert.deepEqual(xv, { 1: 'Pilier CADRE', 2: null, 3: 'Vieux PILIER', 4: null, 5: null, 6: 'Troisième LIGNE', 7: 'Numéro HUIT', 8: 'Autre HUIT', 9: null, 10: 'Ouvreur JEU',
-    11: 'Jeune AILIER', 12: 'Parti CENTRE', 13: null, 14: null, 15: null });
+    11: null, 12: null, 13: null, 14: null, 15: null });
+  assert.equal(m.xv[10].titulaire.id, 'c2', '4 matchs : titulaire du moment, pas une légende');
   assert.deepEqual([m.xv[0].poste, m.xv[9].poste], ['Pilier gauche', 'Demi d’ouverture']);
-  assert.equal(m.xv[11].joueur.a, 2027, 'parti : année de fin');
 
   // Titulaires du moment : maillots sans légende seulement ; la feuille d'abord, sinon le poste ; jamais deux fois.
   assert.ok(m.xv.every(p => !p.joueur || p.titulaire === undefined), 'pas de titulaire sur une légende');
@@ -96,7 +96,7 @@ test('assemblage : Panthéon, XV de légende, adieux, scène, inconnues à null'
 
   // Bientôt les adieux : cadres seulement (le jeune ailier en fin de contrat n'en est pas un).
   assert.deepEqual(m.adieux.map(a => [a.nom, a.motif]), [['Ouvreur JEU', 'finContrat'], ['Pilier CADRE', 'retraite']]);
-  assert.deepEqual(m.compteurs, { pantheon: 7, xvAvecToi: 5, adieux: 2 });
+  assert.deepEqual(m.compteurs, { pantheon: 7, xvAvecToi: 3, adieux: 2 });
 
   // Scène d'adieux : après le dernier match à domicile.
   const sc = m.scenes.find(s => s.joueur.id === 'c1');
@@ -118,6 +118,58 @@ test('assemblage : Panthéon, XV de légende, adieux, scène, inconnues à null'
   // Familles de postes (textes du jeu et des données d'avant carrière).
   assert.deepEqual(['Pilier gauche', 'Pilier', 'Talonneur', 'Deuxième ligne', 'Troisième ligne', 'Numéro 8', 'Demi de mêlée', 'Demi d’ouverture', "Demi d'ouverture", 'Ailier', 'Centre', 'Arrière', null]
     .map(legendes.famille), ['pilierG', 'pilier', 'talonneur', 'deuxieme', 'troisieme', 'huit', 'demi', 'ouvreur', 'ouvreur', 'ailier', 'centre', 'arriere', null]);
+});
+
+// Joueur de la carrière seule : [matchs, première saison, dernière saison] pour le club 9, saison 3 en cours.
+const carriere = (lignes, { effectif = Object.keys(lignes), legendes: anciennes = [], ...plus } = {}) => ({
+  releve: { club: 9, saison: 3, termine: false, debut: 1, effectif: effectif.map(id => [id, 60, 9, null]),
+    fiches: Object.keys(lignes).map(id => [id, 'Joueur ' + id, 'Talonneur', 25, null, null, null]),
+    saisons: [], mouvements: [], partis: [], carrieres: [], dernierDomicile: null, ...plus },
+  records: { type: 'club', club: 9, totaux: Object.entries(lignes).map(([id, [matchs, de, a, points = 0]]) => [id, 'Joueur ' + id, matchs, 0, points, de, a]) },
+  historiques: { clubs: { 9: { legendes: anciennes } } },
+});
+
+test('XV et Panthéon : un joueur de la carrière n’est une légende qu’à partir de 50 matchs pour le club', () => {
+  assert.equal(legendes.LEGENDE_MATCHS, 50);
+  for (const [matchs, legende] of [[1, false], [49, false], [50, true]]) {
+    const m = legendes.build(carriere({ x: [matchs, 1, 3] }));
+    assert.deepEqual([m.xv[1].joueur?.id ?? null, m.xv[1].titulaire?.id ?? null, m.compteurs.xvAvecToi], legende ? ['x', null, 1] : [null, 'x', 0], matchs + ' match(s)');
+  }
+  assert.deepEqual(legendes.build(carriere({ x: [30, 1, 3, 1200] })).pantheon, [], '1 200 points en 30 matchs : pas encore au Panthéon');
+  // Légende des données : elle reste, même sous le seuil ; son total d'avant compte.
+  const ancienne = { id: 'x', nom: 'Joueur x', poste: 'Talonneur', de: 2020, a: null, matchs: 49, essais: 0, points: 0 };
+  assert.equal(legendes.build(carriere({ x: [1, 3, 3] }, { legendes: [ancienne] })).xv[1].joueur.matchs, 50);
+  assert.equal(legendes.build(carriere({}, { legendes: [{ ...ancienne, id: null, matchs: 12, a: 2022 }] })).xv[1].joueur.matchs, 12);
+});
+
+test('départ en cours de saison : la période se ferme aussitôt ; un prêt ne la ferme pas', () => {
+  const periodes = d => legendes.build(d).pantheon.map(x => [x.a, x.periode]);
+  assert.deepEqual(periodes(carriere({ x: [120, 1, 3] }, { effectif: [] })), [[2029, '2026-2029']]);
+  assert.deepEqual(periodes(carriere({ x: [120, 1, 3] }, { effectif: [], pretes: ['x'] })), [[null, '2026-']]);
+  assert.deepEqual(periodes(carriere({ x: [120, 1, 3] })), [[null, '2026-']]);
+  // Légende d'avant partie sans avoir rejoué : fermée à la saison du départ.
+  const ancienne = { id: 'h', nom: 'Parti AVANT', poste: 'Talonneur', de: 2018, a: null, matchs: 90, essais: 0, points: 0 };
+  assert.deepEqual(periodes(carriere({}, { legendes: [ancienne], mouvements: [[2, -1, 'h', 3, null, 60, 'depart', 4]] })), [[2028, '2018-2028']]);
+  assert.deepEqual(periodes(carriere({}, { legendes: [ancienne] })), [[null, '2018']], 'ni à l’effectif ni départ connu : pas de tiret');
+});
+
+test('arrivée inconnue : jamais de période « -2029 »', () => {
+  const ancienne = { id: 'x', nom: 'Joueur x', poste: 'Talonneur', de: null, a: null, matchs: 90, essais: 0, points: 0 };
+  const [x] = legendes.build(carriere({ x: [5, 3, 3] }, { effectif: [], legendes: [ancienne] })).pantheon;
+  assert.deepEqual([x.de, x.a, x.periode], [null, 2029, 'jusqu’en 2029']);
+  assert.equal(legendes.build(carriere({}, { effectif: ['x'], legendes: [ancienne] })).pantheon[0].periode, null);
+});
+
+test('scène d’adieux : cadre non aligné au dernier match, pas de « 0′ »', () => {
+  const m = legendes.build({ releve: { ...releve, dernierDomicile: { ...releve.dernierDomicile, minutes: [['c1', 0], ['h1', 80]] } }, records, memoire, historiques, titres });
+  assert.equal(m.scenes.find(s => s.joueur.id === 'c1').match, null);
+  assert.equal(m.scenes.find(s => s.joueur.id === 'h1').match.minutes, 80);
+});
+
+test('« Les cadres » : les deux joueurs de l’effectif qui ont le plus de matchs pour le club', () => {
+  const m = legendes.build(carriere({ a: [4, 3, 3], b: [12, 1, 3], c: [12, 1, 3], parti: [40, 1, 3], neuf: [0, 3, 3] }, { effectif: ['a', 'b', 'c', 'neuf'] }));
+  assert.deepEqual(m.cadres.map(x => [x.id, x.matchs, x.age]), [['b', 12, 25], ['c', 12, 25]]);
+  assert.deepEqual(legendes.build(carriere({}, { effectif: [] })).cadres, []);
 });
 
 test('records-historiques.json : légendes lisibles par l’écran', () => {

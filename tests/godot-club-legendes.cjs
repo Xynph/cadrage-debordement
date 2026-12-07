@@ -9,6 +9,16 @@ const { test } = require('node:test');
 // Carrière préparée par le vrai moteur (club 32, qui compte un cadre en fin de contrat) : quelques matchs joués, puis la
 // saison est close par des scores fixes (comme tests/legendes-club.cjs) : le dernier match à domicile est passé, la scène
 // d'adieux existe. Le vrai Godot rouvre cette partie.
+function debutDeSaison(dossier) {
+  const M = require('./helpers/carriere-monde.cjs');
+  const jeu = M.ouvrir({ dataDir: dossier, journal: true, deferredCommits: true, savePolicy: 'mois', hebdomadaire: true, testVm: true });
+  try {
+    const model = M.jouer(jeu, M.creer(jeu, 29), 3);
+    assert.ok(model.legendesClub.adieux.length === 0 && model.legendesClub.cadres.length === 2, 'personne sur le départ, deux cadres');
+    jeu.call('save');
+  } finally { jeu.fermer(); }
+}
+
 function preparer(dossier) {
   const M = require('./helpers/carriere-monde.cjs');
   const creerMoteur = require('../native/engine/world-career.cjs');
@@ -45,15 +55,20 @@ test('Club › Histoire › Légendes : XV, Panthéon, adieux et scène d’un c
   skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent',
   timeout: 900000,
 }, () => {
+  jouerGodot(preparer, '');
+  jouerGodot(debutDeSaison, 'cadres');
+});
+
+function jouerGodot(preparation, partie) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-legui-club-legendes-'));
-  preparer(profile);
+  preparation(profile);
   const graphique = !!process.env.CD_LEGENDES_CAPTURES;
   const result = spawnSync(process.env.CD_GODOT_EXECUTABLE, [
     ...(graphique ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless']),
     '--audio-driver', 'Dummy', '--max-fps', '120', '--path', 'native/godot',
     '--script', path.resolve(__dirname, 'godot-club-legendes.gd'),
   ], {
-    env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile },
+    env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile, CD_LEGENDES_PARTIE: partie },
     encoding: 'utf8', windowsHide: true, timeout: 600000,
   });
   const output = (result.stdout || '') + (result.stderr || '');
@@ -65,4 +80,4 @@ test('Club › Histoire › Légendes : XV, Panthéon, adieux et scène d’un c
   assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error|ERROR:/);
   assert.match(output, /CLUB LEGENDES : [1-9][0-9]* contrôles, 0 échec/);
   fs.rmSync(profile, { recursive: true, force: true });
-});
+}

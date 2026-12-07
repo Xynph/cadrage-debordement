@@ -164,7 +164,7 @@ func _dessiner(ecran: Vector2) -> void:
 
 	_chiffres(toile, joueur, rose)
 	_saisons(toile, scene.get("saisons", []))
-	_dernier(toile, club, scene.get("match", {}))
+	if scene.get("match") is Dictionary: _dernier(toile, club, scene.match)
 
 	var au_pantheon_possible: bool = app.model.get("legendesClub", {}).get("pantheon", []).any(func(x_: Dictionary) -> bool: return str(x_.get("id", "")) == id)
 	var largeur := 380.0 if au_pantheon_possible else 0.0

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Club › Histoire › Légendes, maquette A validée par Léo (07/12/2026) : à gauche le XV de légende sur la pelouse, à droite
-## le Panthéon puis « Bientôt les adieux » (bouton « Les adieux » : histoire_adieux.gd). Données : model.legendesClub
+## le Panthéon puis « Bientôt les adieux » (bouton « Les adieux » : histoire_adieux.gd), ou « Les cadres ». Données : model.legendesClub
 ## (contrat docs/legendes-contrat.md). Rose = avec toi, gris = avant toi, « – » = inconnu. Un joueur encore dans le jeu
 ## ouvre sa fiche ; la page ne défile pas, seules les deux listes de droite défilent.
 const C = preload("res://ui/immersive08/components.gd")
@@ -43,10 +43,13 @@ static func construire(app: Control, canvas: Control) -> void:
 	var d := data(app)
 	_xv(app, page, d)
 	var adieux: Array = d.get("adieux", [])
-	# Le panneau des départs prend la place d'une ou deux lignes ; le Panthéon garde le reste.
-	var bas := _hauteur_adieux(adieux) + 18.0 if not adieux.is_empty() else 0.0
+	# Personne sur le départ : les cadres de l'effectif prennent la place.
+	var lignes: Array = adieux if not adieux.is_empty() else d.get("cadres", [])
+	# Ce panneau prend la place d'une ou deux lignes ; le Panthéon garde le reste.
+	var bas := _hauteur_adieux(lignes) + 18.0 if not lignes.is_empty() else 0.0
 	_pantheon(app, page, d, HAUTEUR - bas)
 	if not adieux.is_empty(): _adieux(app, page, d, adieux)
+	elif not lignes.is_empty(): _cadres(app, page, lignes)
 
 # --- Outils communs (aussi utilisés par la scène) -----------------------------------------------------------------------
 
@@ -386,27 +389,58 @@ static func _adieux(app: Control, page: Control, d: Dictionary, adieux: Array) -
 		var l: Dictionary = adieux[i]
 		var rangee := _rangee(fond, Rect2(0, i * ADIEU_H, DROITE_W - 36, ADIEU_H - 2), "ClubFarewellRow_%d" % i, false)
 		D.line(fond, Vector2(12, i * ADIEU_H), Vector2(DROITE_W - 36, i * ADIEU_H), Charte.FILET)
-		portrait(app, rangee, Rect2(16, 13, 64, 64), l, Charte.VERT_CLAIR)
-		var cible := cible_de(app, l)
-		Records._nom(app, rangee, Rect2(92, 11, 360, 36), court(txt(l.get("nom")), 25, 350), cible, "ClubFarewellName_%d" % i, 25)
-		var lien := rangee.find_child("ClubFarewellName_%d" % i, false, false) as Control
-		if lien != null: mini_fiche(app, lien, l, false)
-		V.ecrire(rangee, 96, 72, txt(l.get("poste")), V.taille_pour(txt(l.get("poste")), 18, 360), Charte.IVOIRE_3, 600, 360)
+		var cible := _identite(app, rangee, i, l, "ClubFarewellName_%d" % i)
 		var retraite := str(l.get("motif", "")) == "retraite"
 		var motif := "Retraite" if retraite else "Fin de contrat"
 		var couleur := VIOLET if retraite else Records.ORANGE
 		var w := V.largeur_texte(motif, 20) + 56
 		V.puce(rangee, 486 + w / 2.0, 28, motif, Color(couleur, .18), couleur, "", 20, 36, "ClubFarewellReason_%d" % i)
-		var valeur := nombre(l.get("matchs"))
-		var vw := V.largeur_texte(valeur, 32, 800) + 6
-		V.ecrire(rangee, 736, 57, valeur, 32, Records.ROSE if avec_toi(l) else Charte.IVOIRE, 800, vw)
-		V.ecrire(rangee, 736 + vw + 6, 57, "MATCHS", 18, Charte.IVOIRE_3, 700, 100)
+		_matchs(rangee, l)
 		var scene: Variant = scenes.get(txt(l.get("id")))
 		if scene is Dictionary:
 			_bouton(rangee, Rect2(920, 18, 210, 54), "ClubFarewellScene_%d" % i, "Les adieux", func(): Adieux.ouvrir(app, scene))
-		elif not cible.is_empty():
-			var fiche := _bouton(rangee, Rect2(920, 18, 210, 54), "ClubFarewellProfile_%d" % i, "Sa fiche", func(): pass)
-			EntityLink.bind(fiche, app, cible, txt(l.get("nom")))
+		else:
+			_fiche(app, rangee, cible, l, "ClubFarewellProfile_%d" % i)
+
+## Visage et nom cliquable, poste ; rend la cible de la fiche (vide si le joueur n'en a pas).
+static func _identite(app: Control, rangee: Control, i: int, l: Dictionary, id: String) -> Dictionary:
+	portrait(app, rangee, Rect2(16, 13, 64, 64), l, Charte.VERT_CLAIR)
+	var cible := cible_de(app, l)
+	Records._nom(app, rangee, Rect2(92, 11, 360, 36), court(txt(l.get("nom")), 25, 350), cible, id, 25)
+	var lien := rangee.find_child(id, false, false) as Control
+	if lien != null: mini_fiche(app, lien, l, false)
+	V.ecrire(rangee, 96, 72, txt(l.get("poste")), V.taille_pour(txt(l.get("poste")), 18, 360), Charte.IVOIRE_3, 600, 360)
+	return cible
+
+static func _matchs(rangee: Control, l: Dictionary) -> void:
+	var valeur := nombre(l.get("matchs"))
+	var vw := V.largeur_texte(valeur, 32, 800) + 6
+	V.ecrire(rangee, 736, 57, valeur, 32, Records.ROSE if avec_toi(l) else Charte.IVOIRE, 800, vw)
+	V.ecrire(rangee, 736 + vw + 6, 57, "MATCH" if l.get("matchs") != null and int(l.matchs) == 1 else "MATCHS", 18, Charte.IVOIRE_3, 700, 100)
+
+static func _fiche(app: Control, rangee: Control, cible: Dictionary, l: Dictionary, id: String) -> void:
+	if cible.is_empty(): return
+	var fiche := _bouton(rangee, Rect2(920, 18, 210, 54), id, "Sa fiche", func(): pass)
+	EntityLink.bind(fiche, app, cible, txt(l.get("nom")))
+
+# --- Les cadres ---------------------------------------------------------------------------------------------------------
+
+static func _cadres(app: Control, page: Control, cadres: Array) -> void:
+	var h := _hauteur_adieux(cadres)
+	var carte := V.panneau(page, Rect2(DROITE_X, HAUTEUR - h, DROITE_W, h), "ClubLegendsRegulars")
+	V.picto(carte, Rect2(26, 25, 28, 28), "clock", Records.ORANGE)
+	V.ecrire(carte, 68, 50, "LES CADRES", 31, Charte.IVOIRE, 700, 600).name = "CardTitle"
+	for i in mini(2, cadres.size()):
+		var l: Dictionary = cadres[i]
+		var rangee := _rangee(carte, Rect2(12, 70 + i * ADIEU_H, DROITE_W - 36, ADIEU_H - 2), "ClubRegularRow_%d" % i, false)
+		D.line(carte, Vector2(24, 70 + i * ADIEU_H), Vector2(DROITE_W - 24, 70 + i * ADIEU_H), Charte.FILET)
+		var cible := _identite(app, rangee, i, l, "ClubRegularName_%d" % i)
+		if l.get("age") != null:
+			var age := "%d ans" % int(l.age)
+			var w := V.largeur_texte(age, 20) + 56
+			V.puce(rangee, 486 + w / 2.0, 28, age, Color(Charte.IVOIRE, .08), Charte.IVOIRE_2, "clock", 20, 36, "ClubRegularAge_%d" % i)
+		_matchs(rangee, l)
+		_fiche(app, rangee, cible, l, "ClubRegularProfile_%d" % i)
 
 static func _bouton(parent: Control, zone: Rect2, id: String, texte: String, action: Callable) -> Button:
 	var b := V.zone_cliquable(parent, zone, id, texte, 999)

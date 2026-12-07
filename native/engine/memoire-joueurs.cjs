@@ -32,7 +32,7 @@
 //  fiches:[[id, nom, poste, âge, appearanceId, banque, nationCode]], mouvements:[[saison, sens, id, semaine, montant, niveau,
 //  motif, destination]], saisons:[[saison, matchs, [[id, minutes, niveau]]]] (saison en cours provisoire en dernier),
 //  partis:[[id, club|-1|null, retraité, Niveau estimé|null]], carrieres:[[id, [[saison, matchs, essais, points]]]],
-//  dernierDomicile:{semaine, adversaire, pour, contre, affluence, dernier, minutes:[[id, minutes]]}|null} | null ; tuples seulement (la connaissance des joueurs et les portraits du
+//  dernierDomicile:{semaine, adversaire, pour, contre, affluence, dernier, minutes:[[id, minutes]]}|null, pretes:[id]} | null ; tuples seulement (la connaissance des joueurs et les portraits du
 // worker ne s'y appliquent pas : le Niveau d'un joueur des autres clubs y est déjà réduit à ce que sait le staff).
 const files=Object.freeze([]),commands=Object.freeze([]);
 function factory(){
@@ -252,7 +252,10 @@ function factory(){
     return [e[0],l?Math.max(0,Number(l[MINUTES])|0):0];
    });
   }
-  return {club,saison:s.season,termine:s.phase==='ended',debut:m?.debut??null,effectif:eff,fiches,mouvements,saisons,partis:lieuxPartis,carrieres,dernierDomicile:dom};
+  // Joueurs prêtés par le club cette saison (espoirs-parcours) : hors effectif, mais toujours du club.
+  const pretes=[s.v78to81,...Object.values(s.nativeAcademy?.offices||{}).map(o=>o?.v78to81)].flatMap(o=>o?.loans||[])
+   .filter(l=>l&&l.from===club&&l.season===s.season).map(l=>String(l.id));
+  return {club,saison:s.season,termine:s.phase==='ended',debut:m?.debut??null,pretes,effectif:eff,fiches,mouvements,saisons,partis:lieuxPartis,carrieres,dernierDomicile:dom};
  }
  function validate(s){
   if(!s||s.memoireJoueurs===undefined)return true;

@@ -162,6 +162,13 @@ func contenu(cle: String) -> void:
 		check((nom is Button) == (pantheon[i].get("id") != null and EntityLink.available(app, "player", pantheon[i].id)), "%s : nom %d cliquable ssi le joueur existe" % [cle, i])
 	var adieux: Array = data.get("adieux", [])
 	check((found("ClubLegendsFarewells") != null) == (not adieux.is_empty()), cle + " : « Bientôt les adieux » seulement s'il y a des départs")
+	var cadres: Array = data.get("cadres", [])
+	check((found("ClubLegendsRegulars") != null) == (adieux.is_empty() and not cadres.is_empty()), cle + " : « Les cadres » à la place des départs")
+	if adieux.is_empty():
+		for i in cadres.size():
+			check((found("ClubRegularName_%d" % i) is Button) and found("ClubRegularProfile_%d" % i) is Button, "%s : cadre %d cliquable" % [cle, i])
+			var rangee := found("ClubRegularRow_%d" % i)
+			check(rangee != null and rangee.find_children("*", "Label", true, false).any(func(n: Node) -> bool: return (n as Label).text == str(int(cadres[i].matchs))), "%s : cadre %d, ses matchs" % [cle, i])
 	var cles: Array = data.get("scenes", []).map(func(s: Dictionary) -> String: return str(s.joueur.id))
 	for i in adieux.size():
 		check((found("ClubFarewellScene_%d" % i) != null) == (str(adieux[i].id) in cles), "%s : bouton « Les adieux » ssi la scène existe (%d)" % [cle, i])
@@ -204,8 +211,10 @@ func scene(nom: String) -> void:
 		if s == null: return
 		check(s.get_global_rect().encloses(Rect2(Vector2.ZERO, Vector2(root.size))), cle + " : plein écran")
 		tient(s.find_child("ClubFarewellCanvas", true, false) as Control, cle)
-		for id: String in ["ClubFarewellKind", "ClubFarewellName", "ClubFarewellStats", "ClubFarewellMatch", "ClubFarewellSalute"]:
+		for id: String in ["ClubFarewellKind", "ClubFarewellName", "ClubFarewellStats", "ClubFarewellSalute"]:
 			check(s.find_child(id, true, false) != null, cle + " : " + id)
+		var aligne: bool = (s.get("scene") as Dictionary).get("match") is Dictionary
+		check((s.find_child("ClubFarewellMatch", true, false) != null) == aligne, cle + " : dernier match seulement s'il a joué")
 		# Les saisons, les chiffres, le bandeau du bas et les boutons ne se chevauchent pas.
 		var bandes: Array = []
 		for id: String in ["ClubFarewellName", "ClubFarewellStats", "ClubFarewellSeason_0", "ClubFarewellMatch", "ClubFarewellSalute"]:
@@ -243,6 +252,34 @@ func scene(nom: String) -> void:
 		var vises: Array = app.root_content.find_children("ClubLegendRow_*", "Panel", true, false).filter(func(r: Node) -> bool: return r.has_meta("surligne"))
 		check(vises.size() == 1, "Sa ligne est mise en avant au Panthéon (%s)" % id)
 		await capture("%s-au-pantheon-1920" % nom)
+
+func cadres_en_saison() -> void:
+	if not await Flow.settle_club_meetings(app, self, check): return
+	app.coach.close()
+	var d: Dictionary = app.model.get("legendesClub", {})
+	check(d.get("adieux", []).is_empty() and d.get("cadres", []).size() == 2, "Début de saison : personne sur le départ, deux cadres")
+	check(int(d.get("compteurs", {}).get("xvAvecToi", -1)) == 0, "Début de saison : personne n'entre au XV de légende")
+	await ecran("cadres")
+	var cadres: Array = d.get("cadres", [])
+	if cadres.is_empty(): return
+	await presser("ClubRegularName_0", app.root_content, "Nom d'un cadre")
+	check(app.route != "Club", "Le cadre ouvre sa fiche (route %s)" % app.route)
+
+## Scène d'un cadre non aligné au dernier match : aucun bloc « dernier match », donc jamais « 0′ ».
+func scene_sans_match() -> void:
+	var d := charge()
+	d.scenes[0].match = null
+	app.model["legendesClub"] = d
+	await taille(Vector2i(1280, 720))
+	await page()
+	if not await presser("ClubFarewellScene_0", app.root_content, "Les adieux, non aligné"): return
+	var s := scene_ouverte()
+	check(s != null and s.find_child("ClubFarewellSalute", true, false) != null, "Non aligné : scène complète")
+	if s == null: return
+	check(s.find_child("ClubFarewellMatch", true, false) == null and s.find_child("ClubFarewellMinutes", true, false) == null, "Non aligné : pas de dernier match")
+	tient(s.find_child("ClubFarewellCanvas", true, false) as Control, "scène non aligné")
+	await capture("charge-adieux-non-aligne-1280")
+	await presser("ClubFarewellSalute", s, "Saluer")
 
 ## Page chargée au maximum, noms inventés : longs noms, 23 membres, 4 départs, 12 saisons.
 func charge() -> Dictionary:
@@ -286,6 +323,11 @@ func run() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app)
 	app.coach.speech.set_muted(true)
 	await attendre()
+	# 0. Seconde partie préparée (début de saison, quelques matchs) : personne sur le départ, « Les cadres ».
+	if OS.get_environment("CD_LEGENDES_PARTIE") == "cadres":
+		await cadres_en_saison()
+		finish()
+		return
 	# 1. Saison close : un cadre part vraiment.
 	var data: Variant = app.model.get("legendesClub")
 	check(data is Dictionary and not data.get("scenes", []).is_empty(), "Partie préparée : scène d'adieux fournie par le moteur")
@@ -318,6 +360,7 @@ func run() -> void:
 	if not noms.is_empty():
 		await presser(str(noms[0].name), app.root_content, "Nom du Panthéon")
 		check(app.route != "Club", "Le nom ouvre la fiche (route %s)" % app.route)
+	await scene_sans_match()
 	# Années connues, ni essais ni points : frise des années à la place.
 	await taille(Vector2i(1280, 720))
 	var peu := charge()

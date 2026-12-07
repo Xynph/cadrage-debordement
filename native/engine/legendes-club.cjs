@@ -11,9 +11,14 @@
 const { seasonLabel } = require('./club-palmares.cjs');
 
 const ANNEE_CARRIERE = 2026; // saison 1 = 2026-27 (année de fin 2027)
+// Un joueur de la carrière n'est une légende (XV, Panthéon) qu'à partir de ce nombre de matchs officiels pour le club (total
+// connu, matchs d'avant carrière compris). Les légendes d'avant carrière (données) le restent sans condition.
+const LEGENDE_MATCHS = 50;
+// « Les cadres » (personne sur le départ) : joueurs de l'effectif montrés.
+const CADRES_AFFICHES = 2;
 // Panthéon (joueurs de la carrière ; toutes les légendes d'avant carrière y sont déjà) : au moins un de ces seuils, chiffres
-// pour le club, cumul d'avant compris.
-const PANTHEON = Object.freeze({ matchs: 100, matchsAvecTitres: 50, titres: 2, points: 1000, essais: 50 });
+// pour le club, cumul d'avant compris, et jamais sous LEGENDE_MATCHS (50 matchs : le seuil avec titres).
+const PANTHEON = Object.freeze({ matchs: 100, titres: 2, points: 1000, essais: 50 });
 // XV de légende : score = matchs + POIDS_TITRE × titres (égalité : points, essais, nom).
 const POIDS_TITRE = 25;
 // Cadre (« Bientôt les adieux ») : au moins 80 matchs pour le club (cumul) ou 4 saisons enregistrées au club.
@@ -82,6 +87,10 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
     if (minutes > 0) { if (!joueesPar.has(id)) joueesPar.set(id, new Set()); joueesPar.get(id).add(s); }
   }
   const capitaines = new Map();
+  // Prêtés par le club : ils en font toujours partie. Départs notés (saison du dernier).
+  const pretes = new Set(array(releve.pretes));
+  const departs = new Map(array(releve.mouvements).filter(m => m[1] === -1).map(m => [m[2], m[0]]));
+  const auClub = id => effectif.has(id) || pretes.has(id);
   for (const s of array(memoire?.saisons)) if (s?.capitaine?.id) capitaines.set(s.capitaine.id, (capitaines.get(s.capitaine.id) ?? 0) + 1);
   const titresDe = id => { let n = 0; for (const s of joueesPar.get(id) ?? []) n += titres.get(s) ?? 0; return n; };
 
@@ -99,18 +108,18 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
   for (const t of totaux.values()) {
     const [id, nom, matchs, essais, points, premiere, derniere] = t;
     const f = fiches.get(id) ?? [];
-    const enCours = derniere === saison && releve.termine !== true;
-    const auClub = effectif.has(id);
+    // Parti : sa période se ferme aussitôt, même en pleine saison.
+    const fin = auClub(id) ? null : ANNEE_CARRIERE + derniere;
     const carriere = { matchs, essais, points, saisons: (joueesPar.get(id) ?? new Set()).size || null };
     let x = parId.get(id);
     if (x) {
       x.matchs = x.matchs === null ? null : x.matchs + matchs;
       x.essais = x.essais === null ? null : x.essais + essais;
       x.points = somme(x.points, points);
-      x.a = auClub || enCours ? null : ANNEE_CARRIERE + derniere;
+      x.a = fin;
     } else {
       x = { id, nom: f[0] || nom || null, poste: null, nation: null, age: null, de: ANNEE_CARRIERE + premiere - 1,
-        a: auClub || enCours ? null : ANNEE_CARRIERE + derniere, matchs, essais, points, titres: null, capitaine: 0, avant: false, avecToi: null };
+        a: fin, matchs, essais, points, titres: null, capitaine: 0, avant: false, avecToi: null };
       tous.push(x); parId.set(id, x);
     }
     x.nom = f[0] || nom || x.nom;
@@ -133,20 +142,25 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
     if (f[3]) x.appearanceId = f[3];
     if (f[4]) x.appearanceBankVersion = f[4];
   }
+  // Légende d'avant partie sans avoir rejoué : fermée à la saison de son départ noté.
+  for (const x of tous) if (x.a === null && x.id && departs.has(x.id) && !auClub(x.id)) x.a = ANNEE_CARRIERE + departs.get(x.id);
+  // Période : seulement ce qui est connu, jamais de tiret orphelin (« 2021- » = encore au club).
+  const periode = x => x.de === null ? (x.a === null ? null : 'jusqu’en ' + x.a)
+    : x.a !== null ? x.de + '-' + x.a : x.id && auClub(x.id) ? x.de + '-' : String(x.de);
   const vue = x => {
     const { avant, ...reste } = x;
-    return { ...reste, periode: x.de === null && x.a === null ? null : (x.de ?? '') + '-' + (x.a ?? ''), etat: x.avecToi && x.avecToi.matchs > 0 ? 'avecToi' : 'avant' };
+    return { ...reste, periode: periode(x), etat: x.avecToi && x.avecToi.matchs > 0 ? 'avecToi' : 'avant' };
   };
   const ordre = (a, b) => (b.etat === 'avecToi') - (a.etat === 'avecToi') || (b.titres ?? -1) - (a.titres ?? -1) || (b.matchs ?? -1) - (a.matchs ?? -1) || tri(a.nom ?? "", b.nom ?? "");
 
   // Panthéon.
-  const entre = x => x.avant || (x.matchs ?? 0) >= PANTHEON.matchs || ((x.matchs ?? 0) >= PANTHEON.matchsAvecTitres && (x.titres ?? 0) >= PANTHEON.titres)
-    || (x.points ?? 0) >= PANTHEON.points || (x.essais ?? 0) >= PANTHEON.essais;
+  const entre = x => x.avant || (x.matchs ?? 0) >= LEGENDE_MATCHS && ((x.matchs ?? 0) >= PANTHEON.matchs || (x.titres ?? 0) >= PANTHEON.titres
+    || (x.points ?? 0) >= PANTHEON.points || (x.essais ?? 0) >= PANTHEON.essais);
   const pantheon = tous.filter(entre).map(vue).sort(ordre);
 
   // XV de légende : un joueur par maillot, meilleurs scores d'abord ; maillots de repli ensuite.
   const score = x => (x.matchs ?? 0) + POIDS_TITRE * (x.titres ?? 0);
-  const candidats = tous.filter(x => famille(x.poste) && (x.matchs ?? 0) > 0)
+  const candidats = tous.filter(x => famille(x.poste) && (x.matchs ?? 0) >= (x.avant ? 1 : LEGENDE_MATCHS))
     .sort((a, b) => score(b) - score(a) || (b.points ?? -1) - (a.points ?? -1) || (b.essais ?? -1) - (a.essais ?? -1) || tri(a.nom ?? "", b.nom ?? ""));
   const maillots = new Map(), pris = new Set();
   for (const passe of [0, 1]) for (const x of candidats) {
@@ -192,6 +206,11 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
   }
   adieux.sort((a, b) => (b.matchs ?? -1) - (a.matchs ?? -1) || tri(a.nom ?? "", b.nom ?? ""));
 
+  // Les cadres (montrés quand personne n'est sur le départ) : l'effectif au plus grand nombre de matchs pour le club.
+  const cadres = [...effectif.values()].filter(e => (parId.get(e[0])?.matchs ?? 0) > 0)
+    .sort((a, b) => parId.get(b[0]).matchs - parId.get(a[0]).matchs || (b[1] ?? -1) - (a[1] ?? -1) || tri(a[0], b[0]))
+    .slice(0, CADRES_AFFICHES).map(e => vue(parId.get(e[0])));
+
   // Scène d'adieux : après le dernier match à domicile de la saison (plus aucun au calendrier), pour chaque cadre qui part.
   const dom = releve.dernierDomicile;
   const rang = x => x.matchs === null ? null : 1 + tous.filter(y => y !== x && (y.matchs ?? -1) > x.matchs).length;
@@ -204,7 +223,8 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
       motif: a.motif,
       rangMatchs: rang(x),
       saisons: array(carrieres.get(a.id)).map(([s, matchs, essais, points]) => ({ saison: libelle(s), matchs, essais, points, titre: (titres.get(s) ?? 0) > 0 })),
-      match: { pour: dom.pour, contre: dom.contre, adversaire: dom.adversaire === null ? null : { id: dom.adversaire, nom: nomClub(dom.adversaire) ?? null }, affluence: dom.affluence, minutes },
+      // Pas aligné : pas de « dernier match » (jamais « 0′ »).
+      match: minutes === 0 ? null : { pour: dom.pour, contre: dom.contre, adversaire: dom.adversaire === null ? null : { id: dom.adversaire, nom: nomClub(dom.adversaire) ?? null }, affluence: dom.affluence, minutes },
     };
   }) : [];
 
@@ -215,8 +235,9 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
     xv,
     pantheon,
     adieux,
+    cadres,
     scenes,
   };
 }
 
-module.exports = { build, famille, PANTHEON, POIDS_TITRE, CADRE, POSTES };
+module.exports = { build, famille, LEGENDE_MATCHS, PANTHEON, POIDS_TITRE, CADRE, POSTES };
