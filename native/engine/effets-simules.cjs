@@ -37,7 +37,7 @@ function fabrique(){
  const testPhysique=(p,m,match)=>typeof facteurTestPhysique==='function'?facteurTestPhysique(p,m,match):1;
  const prevention=p=>typeof CDStaffServices!=='undefined'&&typeof CDStaffServices.facteurPrevention==='function'?CDStaffServices.facteurPrevention(p):1;
  const commotion=()=>typeof nativeSystems!=='undefined'?nativeSystems.domain('clubSupport')?.commotion||null:null;
- // `s` : la carrière ; `o` : {cle, clubId, joueurs:[{p, minutes}], intensite?, rencontre?, match?, origine?}.
+ // `s` : la carrière ; `o` : {cle, clubId, joueurs:[{p, minutes}], intensite?, rencontre?, match?, origine?, figurants?}.
  //  cle : empreinte propre au match et au camp (carrière, saison, rencontre, club) ; rencontre : {id, date} pour la
  //  commotion ; match : objet lu par le test physique (worldContext.id) ; origine : injuryOrigin des nouveaux blessés.
  // Rend la liste des nouveaux blessés [{id, semaines, incident}].
@@ -47,10 +47,14 @@ function fabrique(){
   // Incidents en cours de match : tirés avant l'usure (le blessé sort, comme au moteur complet).
   const incidents=new Map(),lambda=INCIDENTS.parEquipe*k,u=tirage(cle,'incidents'),p0=Math.exp(-lambda);
   const nombre=!joues.length?0:u<p0?0:u<p0*(1+lambda)?1:2;
+  // `figurants` (facultatif, sélections F2) : minutes des joueurs alignés hors de la carrière (renforts du vivier d'une
+  // sélection) ; ils reçoivent leur part des incidents de l'équipe, sans effet. Absent : calcul de F1 inchangé.
+  const figurants=Array.isArray(o.figurants)?o.figurants.map(Number).filter(m=>m>0):[];
   for(let n=0;n<nombre;n++){
-   const poids=joues.map(([p,m])=>m*fragilitePropre(p)*testPhysique(p,m,o.match));
-   let reste=tirage(cle,'incident-joueur|'+n)*poids.reduce((a,b)=>a+b,0),[p]=joues[joues.length-1];
+   const poids=joues.map(([p,m])=>m*fragilitePropre(p)*testPhysique(p,m,o.match)),somme=poids.reduce((a,b)=>a+b,0);
+   let reste=tirage(cle,'incident-joueur|'+n)*(figurants.length?somme+figurants.reduce((a,b)=>a+b,0):somme),p=figurants.length?null:joues[joues.length-1][0];
    for(let i=0;i<joues.length;i++){reste-=poids[i];if(reste<0){[p]=joues[i];break;}}
+   if(!p)continue;
    const r=prevention(p);if(r<1&&tirage(cle,'prevention|'+n)>=r)continue;
    incidents.set(p.id,Math.max(incidents.get(p.id)||0,gravite(tirage(cle,'gravite|'+n+'|'+p.id))));
   }
