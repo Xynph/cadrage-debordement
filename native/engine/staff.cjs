@@ -3,6 +3,12 @@ const fs=require('node:fs'),path=require('node:path');
 const registry=require('./staff-registry.json');
 const worldRegistry=require('./world-staff-registry.json');
 const completion=require('./staff-completion.cjs');
+// Présentation des fonctions : certains intitulés du registre (et des anciennes sauvegardes, qui les ont recopiés) citent un
+// vrai club. Les données restent intactes (validation et rejeu identiques) ; seul le libellé affiché est remplacé. Les
+// intitulés d'origine sont reconnus par leur empreinte (sha256 tronqué), jamais écrits en clair ici.
+const ROLES_AFFICHES=Object.freeze({'b30cf94a96508d9d':'Defence and Transition Coach','719d8d6a0d3ef5b7':'Head of the Academy','1b3be261049c4b6c':'Skills and Transition Coach','0469affa13a1f0e9':'Head Coach','9d7e901a071e5ff5':'Attack Coach'});
+const roleAffiche=r=>typeof r==='string'?(ROLES_AFFICHES[require('node:crypto').createHash('sha256').update(r).digest('hex').slice(0,16)]??r):r;
+function presenterRoles(model){for(const team of model.staff?.teams||[])for(const p of team.members||[]){if(p.roleLabel!==undefined)p.roleLabel=roleAffiche(p.roleLabel);if(p.role!==undefined)p.role=roleAffiche(p.role);}return model;}
 const COMMON_ID='rugby-common-2026-10-31-v1';
 const WORLD_ID='rugby-world-2026-11-08-v1';
 const PACIFIC_ID='rugby-world-2026-11-09-pacific-v2';
@@ -114,13 +120,14 @@ function forDatabase(id){
 function project(model){
  const mode=model.meta?.mode,id=model.meta?.database?.id,selected=mode==='world'?forDatabase(id??WORLD_ID).registry:mode==='common'?forDatabase(COMMON_ID).registry:null;
  const career=model.clubLife?.staffCareer;
- if(career?.active&&Array.isArray(career.teams))return {...model,staff:{version:career.version,observedAt:null,teams:career.teams.map(c=>({...c,name:model.meta.catalogue.find(x=>x.id===c.id)?.name||'Club '+c.id,members:c.members.map(p=>({...p,personState:'career',portraitStatus:p.portraitStatus??'anonymous',identityStatus:p.identityStatus??'base'}))})),notice:career.notice||'Encadrement de carrière : contrats et passages de saison suivis. Aucun bonus sportif ni salaire ajouté au budget.'}};
+ if(career?.active&&Array.isArray(career.teams))return presenterRoles({...model,staff:{version:career.version,observedAt:null,teams:career.teams.map(c=>({...c,name:model.meta.catalogue.find(x=>x.id===c.id)?.name||'Club '+c.id,members:c.members.map(p=>({...p,personState:'career',portraitStatus:p.portraitStatus??'anonymous',identityStatus:p.identityStatus??'base'}))})),notice:career.notice||'Encadrement de carrière : contrats et passages de saison suivis. Aucun bonus sportif ni salaire ajouté au budget.'}});
  const teams=selected?selected.clubs.map(c=>({id:c.id,name:model.meta.catalogue.find(x=>x.id===c.id)?.name||'Club '+c.id,members:c.members.map(p=>/^\s*directeur sportif\s*$/i.test(String(p.roleLabel??p.role??''))?{...p,roleLabel:'Responsable du recrutement'}:{...p})})):[];
- return {...model,staff:{version:registry.version,observedAt:[PACIFIC_ID,JAPAN_ID,NATIONALE_ID,CHAMP_ID].includes(id)?selected.observedAt:registry.observedAt,teams,notice:'Retrouve les membres du staff et leurs fonctions. Les anciens membres restent consultables dans les archives.'}};
+ return presenterRoles({...model,staff:{version:registry.version,observedAt:[PACIFIC_ID,JAPAN_ID,NATIONALE_ID,CHAMP_ID].includes(id)?selected.observedAt:registry.observedAt,teams,notice:'Retrouve les membres du staff et leurs fonctions. Les anciens membres restent consultables dans les archives.'}});
 }
 function applyCareerPresentation(model){
+ for(const list of [model.clubLife?.staffEmployment?.own,model.clubLife?.staffEmployment?.candidates])for(const p of list||[])if(p&&typeof p.roleLabel==='string')p.roleLabel=roleAffiche(p.roleLabel);
  const career=model.clubLife?.staffCareer;if(!career?.active)return model;
- const person=p=>{const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=identity.role;if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
+ const person=p=>{if(p&&typeof p.roleLabel==='string')p.roleLabel=roleAffiche(p.roleLabel);const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=roleAffiche(identity.role);if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
  for(const team of model.staff?.teams||[])for(const p of team.members)person(p);
  for(const team of career.teams||[])for(const p of team.members)person(p);
  for(const list of [career.candidates,career.market])for(const p of list||[])person(p);

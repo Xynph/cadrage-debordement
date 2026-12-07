@@ -516,7 +516,7 @@ static func finance(app: Control) -> Control:
 		var line := G.h(12)
 		line.custom_minimum_size.y=32
 		list.add_child(line)
-		line.add_child(G.cell(entry.get("title","Opération"),180,G.INK,true))
+		line.add_child(G.cell(preload("res://ui/immersive08/finance_journal.gd").titre_affiche(str(entry.get("title","Opération"))),180,G.INK,true))
 		line.add_child(G.cell(G.euros(entry.get("amount",0)),140,G.GOOD if float(entry.get("amount",0)) >= 0 else G.ALERT))
 		list.add_child(G.separator())
 	var side := G.panel(page,.85)

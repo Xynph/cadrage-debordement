@@ -1,15 +1,20 @@
 'use strict';
 // LNR-01 : mode de nouvelle carrière facultatif. Aucun état fictif préexistant modifié.
 let lnrWelcomeMode='fiction',lnrBrowseIndex=0,lnrBrowsePlayerId=null;
+// Noms des clubs de la base du jeu (mêmes slugs que dist/france-clubs.js et data/world/catalogue.json).
 const LNR_NAMES={
- 'clermont':['ASM Clermont Auvergne','ASM'],'bayonne':['Aviron Bayonnais','AB'],
- 'castres':['Castres Olympique','CO'],'lyon':['LOU Rugby','LOU'],
- 'montpellier':['Montpellier Hérault Rugby','MHR'],'toulon':['RC Toulon','RCT'],
- 'vannes':['RC Vannes','RCV'],'racing-92':['Racing 92','R92'],
- 'pau':['Section Paloise','SP'],'paris':['Stade Français Paris','SFP'],
- 'la-rochelle':['Stade Rochelais','SR'],'toulouse':['Stade Toulousain','ST'],
- 'perpignan':['USA Perpignan','USAP'],'bordeaux-begles':['Union Bordeaux-Bègles','UBB']
+ 'clermont':['Clermont-Ferrand Volcans XV','CVX'],'bayonne':['Bayonne Nive Rugby','BNR'],
+ 'castres':['Castres Tarn Rugby','CTR'],'lyon':['Lyon Confluences XV','LCX'],
+ 'montpellier':['Montpellier Garrigues XV','MGX'],'toulon':['Toulon Rade Rugby','TRR'],
+ 'vannes':['Vannes Morbihan XV','VMX'],'racing-92':['Nanterre Ciel XV','NCX'],
+ 'pau':['Pau Béarn XV','PBX'],'paris':['Paris Deux-Rives XV','PDX'],
+ 'la-rochelle':['La Rochelle Océan XV','LOX'],'toulouse':['Toulouse Capitole XV','TCX'],
+ 'perpignan':['Perpignan Catalan XV','PCX'],'bordeaux-begles':['Bordeaux Estuaire Rugby','BER']
 };
+// Carrières de ce mode créées avant le 07/12/2026 : identité d'alors gardée en lecture seule, sous forme de
+// condensat SHA-256 de « nom|abréviation » (dist/saves.js, saveLegacyIdentity).
+const LNR_LEGACY_DIGESTS={"clermont":"12cb89a810a984371099413af10dff87361fb0d9666cc554a98d1694e0e420dc","bayonne":"b1b2611a989a7237c10fee4a3bbfa9e1d01a1ad1ddebc98c93e252bcb602277d","castres":"f33c5ce5d1f0914e156bdc6aaeebf32be8b787cf1130a0dc9d0fc5e781883478","lyon":"a4e5c8bd146ab52e1cff6498a37246b4173b898bb988f47b2b8ffca8572d292c","montpellier":"592db38bbe497e02185af3a90ca2f5252f571716026d1840eb411410caafff89","toulon":"ddad99f4bbab49bdc7a6d35ddc0ba41bfe398be56d70336f479129802af270b4","vannes":"8275a1ca1e9a0e8e0b910a4e2fb61110635f6199c6b40955942b6de1bbb10901","racing-92":"bba7da0ee79cfb466ce3387ded2a5fe7901f4ef311fa1a5fc7532261aac583fd","pau":"52704307f285659e9b7cef8626e76eedbdff2c7d3e6b4ed4f05857c34d094fd5","paris":"38220ad52ea9f54d1480c27f232f725fa7d9ec4105600bdb6a0cf5e7aa903f73","la-rochelle":"528b89ae3fb3943fdaadb10ee6e772d40bea032df4167b81e77721a6a529a782","toulouse":"326f9d6245d4e8f7c929e209ca245c2134d0eba509bd0e675ef07c70e1078c24","perpignan":"40491c17c6cd3759227efbe945e018742e26ba9f8c893336bc34281bea5b21c8","bordeaux-begles":"885d600ad831e93e6eccc01f282973747caec0f23a5f2f122c2dee0d564fd60f"};
+function lnrLegacyDigest(i){const source=LNR_TOP14[i];return source?LNR_LEGACY_DIGESTS[source[0]]:undefined;}
 const LNR_TOP14=LNR_CATALOGUE.clubs.filter(c=>c[1]==='top14');
 const LNR_PROD2=LNR_CATALOGUE.clubs.filter(c=>c[1]==='prod2');
 function lnrGameClub(i){
