@@ -496,6 +496,7 @@
       "tests/godot-candidatures-monde.cjs": 33,
       "tests/godot-career-slots.cjs": 38,
       "tests/godot-centre-720.cjs": 36,
+      "tests/godot-centre-centres.cjs": 38,
       "tests/godot-centre-cartes.cjs": 33,
       "tests/godot-centre-compact.cjs": 39,
       "tests/godot-championnats-suivis.cjs": 31,

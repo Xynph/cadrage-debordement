@@ -20,7 +20,7 @@ const ECART := 16.0
 static func onglet(ctx: Dictionary, nom: String, zone: Rect2) -> void:
 	match nom:
 		"Parcours": _parcours(ctx, zone)
-		"Centres": _centres(ctx, zone)
+		"Centres": load("res://ui/immersive08/centre_centres.gd").construire(ctx, zone)  # carte du monde + registre (choix 47)
 		"Filières": _filieres(ctx, zone)
 		"Passerelle pro": _passerelle(ctx, zone)
 		"Générations": _generations(ctx, zone)
@@ -350,101 +350,7 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 		ctx.state.filtre_traj = str(v)
 		(ctx.reconstruire as Callable).call(), "CentreFiltreTrajectoire")
 
-# --- Centres : les centres des autres clubs -----------------------------------------------------------------------
-
-static func _centres(ctx: Dictionary, zone: Rect2) -> void:
-	var data: Dictionary = ctx.data
-	var world: bool = data.get("world", false)
-	var verrou: bool = data.get("locked", false)
-	var observe := V.cout(ctx, "centerScout", 1200)
-	var centres: Array = data.get("centers", []).filter(func(c: Dictionary): return not c.get("own", false) and (not world or c.scouted or c.count > 15))
-	var vus: Array = centres.filter(func(c: Dictionary): return c.scouted)
-	var candidats: Array = []
-	for c: Dictionary in vus:
-		for p: Dictionary in c.get("candidates", []):
-			var q := p.duplicate()
-			q.centre = str(c.name)
-			candidats.append(q)
-	candidats.sort_custom(_par_potentiel)
-	# Colonne : l'observation puis les candidats des centres observés (cartes visage + potentiel).
-	var obs := V.panneau(ctx.racine, Rect2(0, zone.position.y, GAUCHE, 236), "Observation", "search", "CentresObservation")
-	_ligne_chiffre(obs, Rect2(22, 74, GAUCHE - 44, 50), "search", "Centres observés", "%d / %d" % [vus.size(), centres.size()], V.MINUTES, Callable(), "")
-	_ligne_chiffre(obs, Rect2(22, 124, GAUCHE - 44, 50), "money", "Une observation", V.euros(observe), V.DEPENSE, Callable(), "")
-	_ligne_chiffre(obs, Rect2(22, 174, GAUCHE - 44, 50), "money", "Enveloppe", V.mille(data.get("recruitBudget", 0)) + " €", V.DEPENSE, Callable(), "")
-	var hc := zone.size.y - 236 - ECART
-	var cand := V.panneau(ctx.racine, Rect2(0, zone.position.y + 236 + ECART, GAUCHE, hc), "Candidats", "people", "CentresCandidats", Callable(), G.n(candidats.size()), V.PROGRES)
-	var yk := V.ENTETE + 4.0
-	for i in candidats.size():
-		if yk + 84 > hc - 8: break
-		var p: Dictionary = candidats[i]
-		var fee := int(p.get("fee", 0))
-		var pid := str(p.id)
-		var pt := V.couleur_champ(p, "potential")
-		var b := V.zone_cliquable(cand, Rect2(12, yk, GAUCHE - 24, 80), func(): V.envoyer(ctx, "academy_recruit", {"playerId": pid, "offer": fee}, fee, "Recruter " + str(p.name)), "CentresCandidat%d" % i, str(p.name), Charte.RAYON_CARTE)
-		V.portrait(b, Rect2(10, 10, 60, 60), p, pt, true)
-		V.texte(b, 84, 34, str(p.name), 20, Charte.IVOIRE, 220, HORIZONTAL_ALIGNMENT_LEFT, 700)
-		V.texte(b, 84, 60, str(p.pos), 16, Charte.IVOIRE_2, 220)
-		V.chiffre(b, GAUCHE - 40, 44, V.potentiel_txt(p), 32, pt, 130, HORIZONTAL_ALIGNMENT_RIGHT)
-		V.texte(b, GAUCHE - 40, 68, V.euros(fee), 17, V.DEPENSE, 130, HORIZONTAL_ALIGNMENT_RIGHT, 700, false)
-		yk += 86.0
-	# Liste des centres.
-	var filtre := str(ctx.state.get("filtre_centres", ""))
-	var montres: Array = centres.filter(func(c: Dictionary): return filtre.is_empty() or (filtre == "vus") == bool(c.scouted))
-	var max_n := 1
-	for c: Dictionary in centres: max_n = maxi(max_n, int(c.count))
-	var colonnes := [
-		{"k": "nom", "t": "CENTRE", "x": 16.0, "w": 520.0, "tri": true, "desc": false},
-		{"k": "n", "t": "JEUNES", "x": 560.0, "w": 380.0, "tri": true},
-		{"k": "cand", "t": "CANDIDATS", "x": 970.0, "w": 330.0},
-		{"k": "pot", "t": "MEILLEUR POT.", "x": 1300.0, "w": 150.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "act", "t": "", "x": 1500.0, "w": 220.0},
-	]
-	var meilleur := func(c: Dictionary) -> float:
-		var m := -1.0
-		for p: Dictionary in c.get("candidates", []): m = maxf(m, V.valeur(p, "potential"))
-		return m
-	var cellule := func(ligne: Control, col: Dictionary, c: Dictionary, h: float, base: float):
-		var x: float = col.ax
-		var w: float = col.w
-		match str(col.k):
-			"nom":
-				V.blason(ligne, Rect2(x, 5, 32, 32), str(c.name), V.MINUTES if c.scouted else Charte.IVOIRE_3)
-				V.texte(ligne, x + 46, base, str(c.name), 20, Charte.IVOIRE, w - 50)
-			"n": V.barre(ligne, Rect2(x, 0, w, h), float(c.count) / max_n, V.MINUTES if c.scouted else Charte.IVOIRE_2, G.n(c.count))
-			"cand":
-				var k := 0
-				for p: Dictionary in c.get("candidates", []).slice(0, 7):
-					V.portrait(ligne, Rect2(x + k * 40, (h - 34) / 2.0, 34, 34), p, V.couleur_champ(p, "potential"), true)
-					k += 1
-			"pot":
-				var m: float = meilleur.call(c)
-				V.texte(ligne, x, base, "—" if m < 0 else str(roundi(m)), 21, V.couleur(m), w, HORIZONTAL_ALIGNMENT_RIGHT, 700, false)
-			"act":
-				if c.scouted: R.pastille(ligne, x, base, "Observé", V.PROGRES, "check", "", 18)
-				else: R.pastille(ligne, x, base, "Observer · " + V.euros(observe), V.DEPENSE, "search", "", 18)
-	var cle := func(c: Dictionary, k: String) -> Variant:
-		match k:
-			"nom": return str(c.name)
-			"n": return int(c.count)
-			"pot": return meilleur.call(c)
-		return null
-	var au_clic := func(c: Dictionary, _l: Control):
-		if verrou: return
-		if c.scouted: _fenetre_candidats(ctx, c)
-		else: V.envoyer(ctx, "academy_center_scout", {"centerId": str(c.id)}, observe, "Observer " + str(c.name))
-	var groupes: Array = [["Observés", V.MINUTES, func(c: Dictionary): return c.scouted], ["À observer", Charte.IVOIRE_3, func(c: Dictionary): return not c.scouted]]
-	var table := V.liste(ctx, Rect2(X_LISTE, zone.position.y, L_LISTE, zone.size.y), 62, colonnes, montres, cellule, cle, au_clic, func(c: Dictionary, _r: int): return "CentreLigne_" + str(c.id).validate_node_name(), "CentresListe", groupes, ["n", true])
-	V.pilules(table, 16, 12, [["", "Tous", Charte.IVOIRE, G.n(centres.size())], ["vus", "Observés", V.MINUTES, G.n(vus.size())], ["avoir", "À observer", Charte.IVOIRE_2, G.n(centres.size() - vus.size())]], filtre, func(v: Variant):
-		ctx.state.filtre_centres = str(v)
-		(ctx.reconstruire as Callable).call(), "CentresFiltre")
-
-static func _fenetre_candidats(ctx: Dictionary, c: Dictionary) -> void:
-	var elements: Array = []
-	for p: Dictionary in c.get("candidates", []):
-		elements.append({"id": str(p.id), "libelle": str(p.name), "sous": "%s · pot. %s · %s" % [p.pos, V.potentiel_txt(p), V.euros(p.get("fee", 0))], "couleur": V.couleur_champ(p, "potential")})
-	V.fenetre_liste(ctx, "CentresCandidatsFenetre", str(c.name), "people", elements, func(id: Variant):
-		for p: Dictionary in c.get("candidates", []):
-			if str(p.id) == str(id): V.envoyer(ctx, "academy_recruit", {"playerId": str(p.id), "offer": int(p.fee)}, int(p.fee), "Recruter " + str(p.name)))
+# --- Centres : centre_centres.gd (carte du monde en points et registre par pays, choix 47 du 07/12/2026) ---------
 
 # --- Filières : régions, clubs formateurs et jeunes repérés --------------------------------------------------------
 
