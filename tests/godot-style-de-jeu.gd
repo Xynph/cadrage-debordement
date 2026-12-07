@@ -65,7 +65,7 @@ func calculs() -> void:
 	check(Style.lettre_style(modele, "conquete") > Style.lettre_style(modele, "large"), "Des avants forts et des ailiers faibles : meilleure lettre au près qu'au large")
 	# Recrue non observée : qualités présentes dans les données mais jamais lues.
 	var cachee := joueur("x", 10, 30.0, {"owned": false, "stage": "unobserved"})
-	check(Style.lecture(modele, cachee, "large", 10, false).is_empty() and Style.signe({}) == "—" and Style.duel(modele, cachee, "large", 10).signe == "—", "Qualités non publiées : « — », rien d'inventé")
+	check(Style.lecture(modele, cachee, "large", 10, false).is_empty() and Style.signe({}) == "—" and Style.recrue(modele, cachee, "large", 10).signe == "—", "Qualités non publiées : « — », rien d'inventé")
 	# Fourchettes : seules les bornes publiées comptent.
 	var floue := joueur("y", 10, 0.0, {"owned": false, "stage": "observed", "qualitesLargeur": 9})
 	check(Style.lecture(modele, floue, "large", 10, false).is_empty(), "En fourchettes sans bornes : inconnu")
@@ -75,7 +75,7 @@ func calculs() -> void:
 	floue.attributesV2.passing = 99.0
 	check(not avant.is_empty() and Style.lecture(modele, floue, "large", 10, false) == avant, "En fourchettes : la valeur cachée ne change rien")
 	var forte := joueur("z", 10, 25.0, {"owned": false, "exact": true})
-	check(Style.duel(modele, forte, "large", 10).signe == "▲▲" and Style.duel(modele, joueur("w", 10, -25.0, {"owned": false, "exact": true}), "large", 10).signe == "▼", "Recrue contre notre titulaire : ▲▲ ou ▼")
+	check(Style.recrue(modele, forte, "large", 10).signe == "▲▲" and Style.recrue(modele, joueur("w", 10, -25.0, {"owned": false, "exact": true}), "large", 10).signe == "▼", "Recrue contre le niveau de notre XV : ▲▲ ou ▼")
 	# Ouvreur et demi de mêlée sans numéro.
 	check(Rapport._poste({"pos": "Demi d’ouverture"}) == 10 and Rapport._poste({"pos": "Demi d'ouverture"}) == 10 and Rapport._poste({"pos": "Ouvreur"}) == 10, "Ouvreur sans numéro : 10")
 	check(Rapport._poste({"pos": "Demi de mêlée"}) == 9 and Rapport._poste({"pos": "Pilier droit"}) == 3 and Rapport._poste({"pos": "Talonneur"}) == 2, "Demi de mêlée : 9, autres postes inchangés")
@@ -154,6 +154,16 @@ func page_style() -> void:
 		check(found("StyleLigne_%d" % i) != null and found("StyleTitulaire_%d_0" % i) != null and found("StyleDoublure_%d" % i) != null, "Ligne · " + Style.RANGEES[i].nom)
 	await press("StyleBandeauOuvrir_conquete")
 	check(bool(found("StyleBandeau_conquete").get_meta("en_avant", false)), "Clic sur un bandeau : sa colonne en avant")
+	# Changement de plan : le bandeau cliqué ne reste pas en avant.
+	var plan_avant := str(app.model.tactics.get("attack", ""))
+	app.model.tactics.attack = "occupation"
+	app._render(false)
+	await settle(16)
+	check(bool(found("StyleBandeau_occupation").get_meta("en_avant", false)) and not bool(found("StyleBandeau_conquete").get_meta("en_avant", false)), "Plan changé : la colonne du nouveau plan en avant")
+	app.model.tactics.attack = plan_avant
+	app._render(false)
+	await settle(16)
+	await press("StyleBandeauOuvrir_conquete")
 	for taille_voulue: Vector2i in TAILLES:
 		await taille(taille_voulue)
 		sans_defilement("Style %d" % taille_voulue.x)
@@ -223,6 +233,35 @@ func recrutement() -> void:
 	for i in range(1, signes.size()): trie = trie and int(rang[signes[i - 1]]) >= int(rang[signes[i]])
 	check(trie and signes.size() > 3, "Tri « Notre jeu » : les meilleures d'abord (%s)" % str(signes.slice(0, 12)))
 
+## Signes de la recrue tels que le bloc du rapport les écrit (le bloc est monté à part, sans changer d'écran).
+func signes_rapport(p: Dictionary) -> Dictionary:
+	var cadre := Control.new()
+	root.add_child(cadre)
+	Rapport._notre_jeu(app, cadre, Rapport.lire(app, p), Rect2(0, 0, 704, 786))
+	var sortie := {}
+	for s: Dictionary in Style.STYLES:
+		var l := cadre.find_child("RapportJeuSigneRecrue_" + str(s.id), true, false) as Label
+		sortie[s.id] = l.text if l != null else "absent"
+	root.remove_child(cadre)
+	cadre.free()
+	return sortie
+
+## Une seule référence : pour toutes les recrues et les quatre styles du plan, la liste dit ce que dit le rapport.
+func liste_egale_rapport() -> void:
+	var tactique: Dictionary = app.model.tactics
+	var avant := str(tactique.get("attack", ""))
+	var rapports := {}
+	for p: Dictionary in app.model.market: rapports[str(p.id)] = signes_rapport(p)
+	for s: Dictionary in Style.STYLES:
+		tactique.attack = s.id
+		var ecarts: Array = app.model.market.filter(func(p: Dictionary): return Style.recrue(app.model, p, s.id, Rapport._poste(p)).signe != rapports[str(p.id)][s.id])
+		check(not rapports.is_empty() and ecarts.is_empty(), "%s : liste == rapport pour les %d recrues (%d écarts)" % [s.id, rapports.size(), ecarts.size()])
+		await liste_recrutement()
+		var cellules: Array = app.find_children("MarketNotreJeu", "Label", true, false)
+		var faux: Array = cellules.filter(func(n: Node): return str(n.get_meta("signe")) != str(rapports.get(str(n.get_meta("joueur")), {}).get(s.id, "")))
+		check(not cellules.is_empty() and faux.is_empty(), "%s : lignes affichées == rapport (%d lignes, %d écarts)" % [s.id, cellules.size(), faux.size()])
+	tactique.attack = avant
+
 func rapport() -> void:
 	var marche: Array = app.model.get("market", [])
 	var piste: Array = marche.filter(func(p: Dictionary): return Rapport._poste(p) == 9)
@@ -266,6 +305,7 @@ func run() -> void:
 	await page_style()
 	await onglets_planificateur()
 	await recrutement()
+	await liste_egale_rapport()
 	await rapport()
 	print("STYLE_DE_JEU %d controles, %d echec(s)" % [checks, failures.size()])
 	quit(1 if not failures.is_empty() else 0)

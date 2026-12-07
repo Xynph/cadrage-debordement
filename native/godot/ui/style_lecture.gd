@@ -74,7 +74,6 @@ const MARGE_XV := 2.0
 const CRANS := 1.5     ## lettre d’un style : crans par point d’écart moyen (la moyenne de quinze joueurs resserre tout)
 const SEUIL := 2.5      ## atout au-dessus, manque en dessous (points de qualité, autour de notre niveau habituel)
 const SEUIL_FORT := 6.0 ## ▲▲
-const SEUIL_DUEL := 2.0 ## recrue contre notre titulaire : « = » entre les deux
 
 static func nombre(v: Variant) -> bool:
 	return (v is int or v is float) and is_finite(float(v))
@@ -129,17 +128,11 @@ static func signe(l: Dictionary) -> String:
 	if e >= SEUIL: return "▲"
 	return "▼" if e <= -SEUIL else "="
 
-## Recrue contre notre titulaire au même poste : {signe, ecart} ; signe « — » si l'un des deux est inconnu.
-static func duel(model: Dictionary, recrue: Dictionary, id_style: String, numero: int) -> Dictionary:
-	var a := lecture(model, recrue, id_style, numero, false)
-	var b := lecture(model, titulaire(model, numero), id_style, numero, true)
-	if a.is_empty() or b.is_empty(): return {"signe": "—", "ecart": null}
-	var d := float(a.ecart) - float(b.ecart)
-	var s := "="
-	if d >= SEUIL_FORT: s = "▲▲"
-	elif d >= SEUIL_DUEL: s = "▲"
-	elif d <= -SEUIL_DUEL: s = "▼"
-	return {"signe": s, "ecart": d}
+## La lecture d'une recrue, la même pour la colonne « Notre jeu » (liste et tri) et le bloc du rapport (maquette R) :
+## son signe contre le niveau habituel de notre XV. Le titulaire se lit à côté, dans le rapport.
+static func recrue(model: Dictionary, p: Dictionary, id_style: String, numero: int) -> Dictionary:
+	var l := lecture(model, p, id_style, numero, false)
+	return {"signe": signe(l), "ecart": l.get("ecart"), "qualites": l.get("qualites", [])}
 
 static func joueur(model: Dictionary, id: String) -> Dictionary:
 	if id.is_empty(): return {}

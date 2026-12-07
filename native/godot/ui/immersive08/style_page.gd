@@ -24,13 +24,16 @@ const H_ENTETE := 44.0
 const HAUTEUR_MIN := 1180.0
 const ETATS := {"atout": ["▲", "ATOUT", Color("57d98a")], "correct": ["=", "CORRECT", Color("b9c4bf")], "manque": ["▼", "MANQUE", Color("ff6b66")], "inconnu": ["", "—", Color("7f8c87")]}
 
-## Style mis en avant : celui choisi, sinon le style du plan de jeu.
+## Style mis en avant : celui choisi, sinon le style du plan de jeu. Le choix tombe dès que le plan change.
 static func choisi(app: Control) -> String:
-	var id := str(app.management_ui.roster.get(CLE, ""))
-	return str(S.style(id).id) if not id.is_empty() else S.plan(app.model)
+	var plan := S.plan(app.model)
+	var choix: Variant = app.management_ui.roster.get(CLE)
+	if choix is Dictionary and str(choix.get("plan", "")) == plan: return str(S.style(str(choix.get("id", ""))).id)
+	app.management_ui.roster.erase(CLE)
+	return plan
 
 static func choisir(app: Control, id: String) -> void:
-	app.management_ui.roster[CLE] = id
+	app.management_ui.roster[CLE] = {"id": id, "plan": S.plan(app.model)}
 	app.management_ui.roster.focus = "StyleBandeauOuvrir_" + id
 	app._render(false)
 
@@ -183,13 +186,20 @@ static func _ligne(table: Control, app: Control, i: int, zone: Rect2, colonnes: 
 	bouton.icon = C.icon_texture("search", Charte.IVOIRE)
 	bouton.expand_icon = true
 	bouton.add_theme_constant_override("icon_max_width", C.px(20))
+	bouton.set_meta("centre", true)
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+	var corps_texte := maxi(12, C.px(19))
+	bouton.add_theme_font_size_override("font_size", corps_texte)
+	# Loupe et mot centrés ensemble : l'icône colle à la marge gauche, les marges prennent donc tout le vide.
+	var icone_px := C.px(20)
+	bouton.add_theme_constant_override("h_separation", C.px(8))
+	var mot_px: float = Charte.TITRE_GRAS.get_string_size(bouton.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_texte).x
+	var marge := maxi(C.px(6), floori((largeur * C.density - icone_px - C.px(8) - mot_px) / 2.0) - 1)
 	for etat_bouton: String in ["normal", "hover", "pressed", "focus"]:
 		var style := C.box(Charte.PANNEAU_3 if etat_bouton in ["hover", "pressed"] else Charte.PANNEAU_2, Charte.IVOIRE if etat_bouton == "focus" else Color(Charte.CREME, .16), Charte.RAYON_PILULE, 0)
-		style.content_margin_left = C.px(6)
-		style.content_margin_right = C.px(6)
+		style.content_margin_left = marge
+		style.content_margin_right = marge
 		bouton.add_theme_stylebox_override(etat_bouton, style)
 	bouton.accessibility_name = "Recruter : " + str(rangee.nom)
 	ligne.add_child(bouton)

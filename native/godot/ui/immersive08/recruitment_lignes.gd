@@ -101,10 +101,11 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		if not jeu.is_empty():
 			var style := Style.plan(app.model)
 			D.rect(row, Rect2(jeu.x - 10, 0, jeu.w + 20, _h_ligne() - 1), Color(Style.style(style).couleur, .10)).mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var signe: String = Style.duel(app.model, item, style, load("res://ui/immersive08/rapport_recruteur.gd")._poste(item)).signe
+			var signe: String = Style.recrue(app.model, item, style, load("res://ui/immersive08/rapport_recruteur.gd")._poste(item)).signe
 			var marque := D.text(row, jeu.x + jeu.w / 2.0, 22 + dy, signe, 19, SIGNES_JEU[signe], 800, jeu.w, HORIZONTAL_ALIGNMENT_CENTER)
 			marque.name = "MarketNotreJeu"
 			marque.set_meta("signe", signe)
+			marque.set_meta("joueur", str(item.get("id", "")))
 		var forme := _col("forme")
 		if not forme.is_empty() and item.get("formeRecente") is Dictionary:
 			# Cinq cases à la largeur de la colonne (plus étroite à 720p, où les attributs restent visibles).

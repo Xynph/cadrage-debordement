@@ -624,14 +624,14 @@ static func _notre_jeu(app: Control, cadre: Control, r: Dictionary, zone: Rect2)
 			var marque := D.rect(ligne, Rect2(20, haut / 2.0 + 12, l, 28), Charte.CREME, 8)
 			marque.name = "RapportJeuNotrePlan"
 			D.text(marque, l / 2.0, 20, "NOTRE PLAN", 15, Charte.ENCRE, 800, l, HORIZONTAL_ALIGNMENT_CENTER)
-		var recrue := Style.lecture(app.model, r.piste, s.id, numero, false)
-		var notre := Style.lecture(app.model, titulaire, s.id, numero, true)
-		for duo: Array in [[recrue, x_recrue, "RapportJeuSigneRecrue_"], [notre, x_titulaire, "RapportJeuSigneTitulaire_"]]:
-			var signe := Style.signe(duo[0])
+		var recrue := Style.recrue(app.model, r.piste, s.id, numero)
+		var notre := Style.signe(Style.lecture(app.model, titulaire, s.id, numero, true))
+		for duo: Array in [[recrue.signe, x_recrue, "RapportJeuSigneRecrue_"], [notre, x_titulaire, "RapportJeuSigneTitulaire_"]]:
+			var signe := str(duo[0])
 			var couleur: Color = {"▲▲": Color("2ee676"), "▲": Color("9be0ad"), "▼": Color("ff6b66")}.get(signe, Charte.IVOIRE_2)
 			var marque := D.text(ligne, float(duo[1]), haut / 2.0 + 11, signe, 32, couleur, 800, 100, HORIZONTAL_ALIGNMENT_CENTER)
 			marque.name = str(duo[2]) + str(s.id)
-		var qualites: Array = recrue.get("qualites", [])
+		var qualites: Array = recrue.qualites
 		for k in qualites.size():
 			var ecart := float(qualites[k].ecart)
 			var teinte := Pieces.VERT if ecart >= Style.SEUIL else (Pieces.ROUGE if ecart <= -Style.SEUIL else Charte.IVOIRE_2)
