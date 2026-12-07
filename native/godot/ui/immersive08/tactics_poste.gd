@@ -26,7 +26,7 @@ static func _connue(lettre: Dictionary) -> bool:
 ## Largeur (unités du gabarit) que prend la valeur au poste ; `court` = mots abrégés (carte du terrain encombrée).
 static func largeur(lettre: Dictionary, familiarite: int, hauteur: float, court: bool = false) -> float:
 	var l := Notation.largeur_note(lettre, _diametre(hauteur)) if _connue(lettre) else 30.0
-	if familiarite in [1, 2]: l += 5.0 + _largeur_marque(familiarite, court)
+	if familiarite in [1, 2]: l += 5.0 + largeur_marque(familiarite, court)
 	return l
 
 ## Pastille un peu plus haute que la ligne : la lettre garde la taille de l'ancien chiffre (17).
@@ -34,13 +34,15 @@ static func _diametre(hauteur: float) -> float:
 	# Lisible en 1920 (revue du 24/11 : ~14 px trop petit) : au moins 32 unités, 1,6 × la ligne.
 	return maxf(32.0, hauteur * 1.6)
 
-static func _largeur_marque(familiarite: int, court: bool) -> float:
+static func largeur_marque(familiarite: int, court: bool) -> float:
 	return Kit.largeur(str((MOTS_COURTS if court else MOTS).get(familiarite, "")), 13) + 12.0
 
 ## Pose la valeur au poste dans `zone` (alignée à gauche, ou à droite si `droite`). Le conteneur porte les méta
 ## « lettre » (texte de la pastille : « B ») et « familiarite » ; la pastille est l'enfant « Pastille ».
 ## Note inconnue (non qualifié, place hors XV) : « — » seul.
-static func poser(parent: Control, zone: Rect2, lettre: Dictionary, familiarite: int, nom: String, droite: bool = false, court: bool = false, attenue: bool = false) -> Control:
+## `marque_a` (facultatif, dans le repère de `parent`) : « 2e poste » / « Dépanne » posé là plutôt qu'à côté de la lettre
+## (maillot du terrain, sous le nom).
+static func poser(parent: Control, zone: Rect2, lettre: Dictionary, familiarite: int, nom: String, droite: bool = false, court: bool = false, attenue: bool = false, marque_a: Rect2 = Rect2()) -> Control:
 	var boite := Control.new()
 	boite.name = nom
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -60,8 +62,9 @@ static func poser(parent: Control, zone: Rect2, lettre: Dictionary, familiarite:
 	# Pastille lettre + marque hors poste naturel.
 	var p := Notation.largeur_note(lettre, d)
 	var avec_marque := familiarite in [1, 2]
-	var lm := _largeur_marque(familiarite, court) if avec_marque else 0.0
-	var l2 := p + ((5.0 + lm) if avec_marque else 0.0)
+	var ailleurs := marque_a.size.x > 0
+	var lm := largeur_marque(familiarite, court) if avec_marque else 0.0
+	var l2 := p + ((5.0 + lm) if avec_marque and not ailleurs else 0.0)
 	var x1 := zone.size.x - l2 if droite else 0.0
 	D.place(boite, Rect2(zone.position.x + x1, zone.position.y, l2, h))
 	boite.set_meta("largeur", l2)
@@ -71,9 +74,10 @@ static func poser(parent: Control, zone: Rect2, lettre: Dictionary, familiarite:
 	if avec_marque:
 		var couleur_m := couleur_familiarite(familiarite)
 		var xm := 0.0 if droite else p + 5.0
-		var marque := D.rect(boite, Rect2(xm, 1, lm, h - 2), Color(couleur_m, 0.16), Charte.RAYON_PILULE)
+		var cadre := Rect2(marque_a.position - zone.position - Vector2(x1, 0), marque_a.size) if ailleurs else Rect2(xm, 1, lm, h - 2)
+		var marque := D.rect(boite, cadre, Color(couleur_m, 0.16), Charte.RAYON_PILULE)
 		marque.name = "Marque"
-		var texte := D.text(marque, lm / 2.0, (h - 2) / 2.0 + 5, str((MOTS_COURTS if court else MOTS).get(familiarite, "")), 13, couleur_m, 700, lm, HORIZONTAL_ALIGNMENT_CENTER, true)
+		var texte := D.text(marque, lm / 2.0, cadre.size.y / 2.0 + 5, str((MOTS_COURTS if court else MOTS).get(familiarite, "")), 13, couleur_m, 700, lm, HORIZONTAL_ALIGNMENT_CENTER, true)
 		texte.name = "MarqueMot"
 	if attenue: boite.modulate = Color(1, 1, 1, .45)
 	return boite

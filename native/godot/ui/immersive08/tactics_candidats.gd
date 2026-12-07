@@ -70,9 +70,9 @@ static func build(app: Control, page: Control, zone: Rect2, premiere: Dictionary
 	compte.name = "TacticsCandidateCount"
 	D.line(bloc, Vector2(22, 48), Vector2(w - 22, 48), Charte.FILET)
 	var haut := 48.0 + avis_haut
-	var encart := Selection.place_premiere_ligne(app.model, slot)
-	var largeur_table := w - 44 - (encart_l + 24 if encart else 0.0)
-	if encart: _encart(app, bloc, Rect2(w - 22 - encart_l, haut + 8, encart_l, zone.size.y - haut - 16), slot, premiere, choisir)
+	var avec_encart := Selection.place_premiere_ligne(app.model, slot)
+	var largeur_table := w - 44 - (encart_l + 24 if avec_encart else 0.0)
+	if avec_encart: encart(app, bloc, Rect2(w - 22 - encart_l, haut + 8, encart_l, zone.size.y - haut - 16), slot, premiere, choisir)
 	var message := Kit.texte(bloc, 22, zone.size.y - 12, str(Selection.state(app).get("message", "")), Charte.IVOIRE_2, largeur_table)
 	message.name = "TacticsCandidateMessage"
 	var colonnes := _colonnes(largeur_table)
@@ -153,7 +153,9 @@ static func statut(app: Control, person: Dictionary, slot: int) -> Dictionary:
 		var raison := "Non qualifié au poste" if dispo.etat in ["apte", "reprise"] else str(dispo.texte)
 		return {"texte":raison, "couleur":Charte.IVOIRE_2, "eligible":false, "action":""}
 	if source >= 0:
-		return {"texte":("Titulaire n° %d" if source < 15 else "Rempl. n° %d") % (source + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":"Échanger →"}
+		# Maillot visé vide : le joueur y est déplacé, il n'y a personne avec qui échanger.
+		var action := "Déplacer →" if Selection.slot(app.model, slot).get("playerId") == null else "Échanger →"
+		return {"texte":("Titulaire n° %d" if source < 15 else "Rempl. n° %d") % (source + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":action}
 	var texte := "Hors groupe"
 	if dispo.etat in ["selection", "reprise"]: texte += " · " + str(dispo.texte).to_lower()
 	return {"texte":texte, "couleur":Charte.IVOIRE, "eligible":true, "action":"Choisir →"}
@@ -319,7 +321,9 @@ static func liberer(app: Control, id: String, slot: int) -> void:
 
 static func _message(app: Control) -> void:
 	var label := app.root_content.find_child("TacticsCandidateMessage", true, false) as Label
-	if label != null: label.text = str(Selection.state(app).get("message", ""))
+	if label == null: return
+	label.text = str(Selection.state(app).get("message", ""))
+	label.visible = not label.text.is_empty()
 
 ## Nom dans l'encart : « K. Fairclough » ; écran compact : le nom de famille seul, l'initiale coûtait la place du nom.
 static func _nom_encart(nom_complet: String) -> String:
@@ -343,11 +347,12 @@ static func _phrase_regle(premiere: Dictionary, slot: int) -> String:
 	var poste_courant := {}
 	for poste: Dictionary in premiere.postes:
 		if int(poste.titulaire) == slot or int(poste.remplacant) == slot: poste_courant = poste
+	if slot < 0: return "Loi 3 · %d formés requis · %d sur la feuille" % [cible, formes]
 	return "Loi 3 · %d formés requis · le n° %d reste %s formé" % [cible, slot + 1, str(poste_courant.get("libelle", "première ligne")).to_lower()]
 
 ## Encart « Première ligne formée » (emprunt de la variante 3) : la règle en une phrase, puis pilier gauche, talonneur,
 ## pilier droit avec le titulaire, le remplaçant désigné et le nombre de formés parmi eux.
-static func _encart(app: Control, bloc: Control, zone: Rect2, slot: int, premiere: Dictionary, choisir: Callable) -> void:
+static func encart(app: Control, bloc: Control, zone: Rect2, slot: int, premiere: Dictionary, choisir: Callable) -> void:
 	var cadre := D.rect(bloc, zone, Charte.PANNEAU, Charte.RAYON_CARTE)
 	cadre.name = "TacticsFrontRowRule"
 	cadre.mouse_filter = Control.MOUSE_FILTER_PASS

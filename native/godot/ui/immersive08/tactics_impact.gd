@@ -4,7 +4,8 @@ extends RefCounted
 ## effectif ; jamais le chiffre du moteur), écart en ▲ / ▼ / = (jamais la couleur seule),
 ## vigilance physique de la feuille, lecture « au près » et « au large », lien vers le dossier adverse, bulle de Gabi
 ## qui porte l'avis du staff sur la feuille (selection.staffAdvice).
-## Exemple : `Impact.build(app, page, Rect2(1684, 200, 564, 696), "Northmere Blues")`.
+## Onglet « Face à … » de la liste de la Composition : panneau large, duels à gauche et avis du staff à droite.
+## Exemple : `Impact.build(app, page, Rect2(794, 248, 1454, 1050), "Northmere Blues")`.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -36,16 +37,19 @@ static func build(app: Control, page: Control, zone: Rect2, adversaire: String, 
 	for domaine: Variant in domaines:
 		if domaine is Dictionary: valeurs[str(domaine.get("key", ""))] = domaine
 	var y := 74.0
+	var large := w > 1000
+	var colonne := 760.0 if large else w
 	if valeurs.is_empty():
-		var attente := Kit.texte(bloc, 22, y, "Projection livrée la semaine du match", Charte.IVOIRE_2, w - 44)
+		var attente := Kit.texte(bloc, 22, y, "Projection livrée la semaine du match", Charte.IVOIRE_2, colonne - 44)
 		attente.name = "TacticsNoReport"
 		y += 30
 	else:
 		for i in DUELS.size():
-			_duel(app, bloc, i, y + i * 38, w, DUELS[i], valeurs.get(DUELS[i][0], {}))
+			_duel(app, bloc, i, y + i * 38, colonne, DUELS[i], valeurs.get(DUELS[i][0], {}))
 		y += DUELS.size() * 38 + 16
-	_lignes(app, bloc, y, w, valeurs)
-	_gabi(app, bloc, w, zone.size.y, choisir)
+	_lignes(app, bloc, y, colonne, valeurs)
+	if large: _gabi(app, bloc, Rect2(colonne, 70, w - colonne - 22, 270), choisir)
+	else: _gabi(app, bloc, Rect2(22, zone.size.y - 210, w - 44, 196), choisir)
 	return bloc
 
 static func _nombre(valeur: Variant) -> Variant:
@@ -173,10 +177,10 @@ static func _resume(valeurs: Dictionary, cles: Array) -> String:
 
 ## Bulle de Gabi : l'avis du staff sur la feuille, au plus trois conseils sur deux lignes chacun, jamais coupés en
 ## « … » ; les deux noms ouvrent la fiche (survol = mini-fiche), « n° X → » montre les candidats du poste.
-static func _gabi(app: Control, bloc: Control, w: float, h: float, choisir: Callable) -> void:
+static func _gabi(app: Control, bloc: Control, zone: Rect2, choisir: Callable) -> void:
 	var portrait := 120.0
-	var largeur := w - 44 - portrait - 8
-	var bulle := D.rect(bloc, Rect2(22, h - 210, largeur, 196), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	var largeur := zone.size.x - portrait - 8
+	var bulle := D.rect(bloc, Rect2(zone.position, Vector2(largeur, zone.size.y)), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	bulle.name = "TacticsStaffAdvice"
 	bulle.mouse_filter = Control.MOUSE_FILTER_PASS
 	Kit.marqueur(bulle, Rect2(6, 10, 4, 24), Charte.club_trait(app.accent))
@@ -218,7 +222,7 @@ static func _gabi(app: Control, bloc: Control, w: float, h: float, choisir: Call
 	cadre_gabi.clip_contents = true
 	cadre_gabi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bloc.add_child(cadre_gabi)
-	D.place(cadre_gabi, Rect2(w - 22 - portrait, h - 160, portrait, 146))
+	D.place(cadre_gabi, Rect2(zone.end.x - portrait, zone.position.y + 50, portrait, 146))
 	var visage := PORTRAIT.new() as TextureRect
 	visage.name = "TacticsGabiFace"
 	cadre_gabi.add_child(visage)
