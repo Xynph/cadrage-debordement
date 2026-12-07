@@ -48,6 +48,7 @@ function factory(){
  const finImposee=(a,auj)=>{const min=retourMinimum(a.debut,auj),r=a.retour>min?a.retour:min,max=dates(auj).fin;return r<max?r:max;};
  const slotDe=p=>Math.max(0,POS.indexOf(p.pos));
  const premiereLigne=p=>slotDe(p)<3;
+ // naturalSlot et non slotEligible (qui admet tout joueur partout) : le joker se prend au poste du blessé.
  const trouve=(s,id)=>s.clubs[s.club].players.find(p=>p.id===id)||null;
  const enCours=s=>actif(s)?s.jokerMedical.contrats.filter(c=>c.termine===null):[];
  const deLaSaison=s=>s.jokerMedical.contrats.filter(c=>c.saison===s.season&&c.club===s.club);
@@ -167,7 +168,7 @@ function factory(){
  }
  // Son club le laisse-t-il partir ? Un titulaire part rarement. Réponse fixée pour la saison, jamais montrée avant.
  function clubRefuse(s,p,origine){
-  const slot=slotDe(p),devant=origine.players.filter(q=>q.id!==p.id&&!(Number(q.injury)>0)&&slotEligible(q,slot)&&roleNote(q)>roleNote(p)).length;
+  const slot=slotDe(p),devant=origine.players.filter(q=>q.id!==p.id&&!(Number(q.injury)>0)&&naturalSlot(q,slot)&&roleNote(q)>roleNote(p)).length;
   return hash('joker-club|'+graine(s)+'|'+s.season+'|'+origine.id+'|'+p.id)%100<[90,65,35,15][Math.min(devant,3)];
  }
  function conditions(s,p,origine,blesse,absence,salaire){
@@ -206,7 +207,7 @@ function factory(){
   requis(!ferme,ferme);
   requis(Number.isInteger(salary)&&salary>=plancher()&&salary<=CONTRACT_MAX_WEEKLY_WAGE,'Salaire hebdomadaire invalide.');
   const x=chercher(s,playerId);
-  requis(x&&disponible(s,x.p)&&slotEligible(x.p,slotDe(blesse)),'Ce joueur ne peut pas être joker à ce poste.');
+  requis(x&&disponible(s,x.p)&&naturalSlot(x.p,slotDe(blesse)),'Ce joueur ne peut pas être joker à ce poste.');
   const {p,origine}=x,a=s.jokerMedical.absences[blesse.id],k=conditions(s,p,origine,blesse,a,salary);
   requis(!k.verrou,k.raison+'.');
   const reponse=status=>({jokerMedical:{status,playerId:p.id,blesseId:blesse.id,salary,message:status==='refus_joueur'?p.name+' demande davantage.':status==='refus_club'?origine.name+' refuse de laisser partir '+p.name+'.':p.name+' rejoint le club.'}});
@@ -240,17 +241,21 @@ function factory(){
   const avis=p=>roleNote(p)+hash('joker-avis|'+seed+p.id)%9-4;
   const plafondNiveau=roleNote(blesse)+4;
   const tri=liste=>liste.map(x=>({...x,n:avis(x.p)})).filter(x=>x.n<=plafondNiveau).sort((a,b)=>b.n-a.n||(a.p.id<b.p.id?-1:1)).slice(0,CANDIDATS);
-  const libres=(s.economy?.freeAgents||[]).filter(p=>slotEligible(p,slot)&&disponible(s,p)).map(p=>({p,origine:null}));
+  const libres=(s.economy?.freeAgents||[]).filter(p=>naturalSlot(p,slot)&&disponible(s,p)).map(p=>({p,origine:null}));
   const ailleurs=[];
   for(const c of s.clubs){
    if(c.id===s.club)continue;
-   const poste=c.players.filter(p=>slotEligible(p,slot)).sort((a,b)=>roleNote(b)-roleNote(a)||(a.id<b.id?-1:1));
+   const poste=c.players.filter(p=>naturalSlot(p,slot)).sort((a,b)=>roleNote(b)-roleNote(a)||(a.id<b.id?-1:1));
    // Ni son titulaire ni son premier remplaçant, et le club garde deux joueurs au poste.
    for(const p of poste.slice(2))if(disponible(s,p)&&p.contractEnd!=null&&p.contractEnd>=s.season)ailleurs.push({p,origine:c});
   }
   return [...tri(libres),...tri(ailleurs)].map(({p,origine})=>{
    const salaire=demande(s,p,origine),k=conditions(s,p,origine,blesse,absence,salaire);
-   return {playerId:p.id,name:p.name,pos:p.pos,age:p.age,origine:origine?'club':'libre',clubId:origine?origine.id:null,clubName:origine?origine.name:null,
+   // Présentation comme sur le marché : la frontière de connaissance (player-knowledge.cjs) masque ensuite ce que le
+   // staff ne sait pas, et tire de là l'estimation affichée.
+   const copie=JSON.parse(JSON.stringify(p)),fiche=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(copie):{};
+   return {...fiche,...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),
+    rating:p.rating,condition:p.condition??null,playerId:p.id,name:p.name,pos:p.pos,age:p.age,origine:origine?'club':'libre',clubId:origine?origine.id:null,clubName:origine?origine.name:null,
     salaire,formeFrance:k.formeFrance,masseApres:k.masseApres,horsPlafond:k.horsPlafond,verrou:k.verrou,raison:k.raison};
   });
  }

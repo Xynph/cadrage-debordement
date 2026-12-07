@@ -29,6 +29,7 @@ try {
   const cands = absent(a.id).candidats;
   const libres = cands.filter(x => x.origine === 'libre'), ailleurs = cands.filter(x => x.origine === 'club');
   assert.ok(libres.length >= 2 && ailleurs.length >= 1, 'candidats libres et sous contrat');
+  assert.ok(cands.every(x => lire(`(()=>{const p=[...S.economy.freeAgents,...S.clubs.flatMap(c=>c.players)].find(p=>p.id===${JSON.stringify(x.playerId)});return naturalSlot(p,POS.indexOf(${JSON.stringify(a.pos)}))})()`)), 'candidats au poste du blessé');
   for (const x of cands) {
     assert.equal(typeof x.formeFrance, 'boolean');
     assert.ok(x.salaire > 0 && x.masseApres > 0, 'salaire et masse');
