@@ -1,8 +1,9 @@
 extends RefCounted
-## Préparation › onglet « Consignes » et sous-page « Le plan proposé par le staff » (option A de la revue visuelle du
-## 21/11/2026, n° 5, choisie par Léo ; listes à lignes depuis le 29/11/2026) : une ligne par intention, miniature du
-## schéma de terrain dessiné, nom et pastilles d'effet ▲/▼ ; le plan du staff montre les barres du rapport de force qui le fondent. Aucune phrase à l'écran :
-## les explications vont dans les ronds « i » et les infobulles. Commande inchangée : `set_tactics`.
+## Préparation › onglet « Consignes » (option A de la revue visuelle du 21/11/2026, n° 5 ; listes à lignes depuis le
+## 29/11/2026 : miniature du schéma de terrain, nom, pastilles d'effet ▲/▼) et sous-page « Le plan du staff »
+## (maquette « preparation-conseils A » du 07/12/2026 : l'adjoint, les deux intentions sur leur terrain, les secteurs du
+## rapport de force en lettres, ce que l'on attend d'eux). Aucune phrase à l'écran : les explications vont dans le rond
+## « i » et les infobulles. Commande inchangée : `set_tactics`.
 ## `page` : le canevas de la Préparation (preparation_canvas.gd), dont on réutilise les aides (_titre, _zone, _marque…).
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -10,6 +11,10 @@ const G = preload("res://ui/game_skin.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
 const Charte = preload("res://ui/charte.gd")
 const MatchContext = preload("res://ui/preparation_match_context.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const Link = preload("res://ui/entity_link.gd")
+const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const Forces = preload("res://ui/immersive08/adversaire_forces.gd")
 
 ## Effets tirés de la description de chaque intention : [mot, sens (haut/bas/egal), couleur].
 const EFFETS := {
@@ -72,6 +77,10 @@ class Schema extends Control:
 	var cote := "attack"
 	var id := "equilibre"
 	var accent := Color("7fbf7a")
+	var nous := Charte.IVOIRE
+	var eux := Color(R.ORANGE, .9)
+	## Terrain à bandes et ligne médiane en tirets (maquette des conseils) au lieu du tracé des miniatures.
+	var bandes := false
 
 	func _fleche(a: Vector2, b: Vector2, couleur: Color, epaisseur: float) -> void:
 		draw_line(a, b, couleur, epaisseur, true)
@@ -92,14 +101,17 @@ class Schema extends Control:
 		var w := size.x
 		var h := size.y
 		var terrain := Charte.VERT_FRANC
-		draw_rect(Rect2(Vector2.ZERO, size), terrain)
 		var ligne := Color(Charte.IVOIRE, .35)
 		var e := maxf(1.0, h * .012)
-		draw_rect(Rect2(Vector2(w * .03, h * .06), Vector2(w * .94, h * .88)), ligne, false, e)
-		draw_line(Vector2(w * .5, h * .06), Vector2(w * .5, h * .94), ligne, e)
-		for x in [.27, .73]: draw_line(Vector2(w * x, h * .06), Vector2(w * x, h * .94), Color(ligne, .18), e)
-		var nous := Charte.IVOIRE
-		var eux := Color(R.ORANGE, .9)
+		if bandes:
+			draw_rect(Rect2(Vector2.ZERO, size), Color("23663f"))
+			for i in range(1, 8, 2): draw_rect(Rect2(Vector2(w * i / 8.0, 0), Vector2(w / 8.0, h)), Color("1e5a37"))
+			for i in 12: draw_line(Vector2(w * .66, h * i / 12.0), Vector2(w * .66, h * (i + .55) / 12.0), Color(Charte.IVOIRE, .5), maxf(2.0, e))
+		else:
+			draw_rect(Rect2(Vector2.ZERO, size), terrain)
+			draw_rect(Rect2(Vector2(w * .03, h * .06), Vector2(w * .94, h * .88)), ligne, false, e)
+			draw_line(Vector2(w * .5, h * .06), Vector2(w * .5, h * .94), ligne, e)
+			for x in [.27, .73]: draw_line(Vector2(w * x, h * .06), Vector2(w * x, h * .94), Color(ligne, .18), e)
 		var r := maxf(3.2, h * .045)  # miniature des listes : joueurs encore lisibles
 		var epais := maxf(2.0, h * .028)
 		if cote == "attack":
@@ -173,7 +185,7 @@ static func pastille_effet(page, parent: Control, x: float, haut: float, effet: 
 	page._marque(fond, 12, h / 2.0, 16, str(effet[1]), couleur)
 	var libelle := D.text(fond, 36, h / 2.0 + float(taille) * .36, mot, taille, couleur, 700, R.largeur(mot, taille) + 4)
 	libelle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if action.is_valid(): R.cliquable(fond, action, id + "Zone", mot)
+	if action.is_valid(): page._cliquable(fond, action, id + "Zone", mot)
 	return w
 
 ## Pastilles en ligne, retour à la ligne si la largeur manque. Renvoie le bas de la dernière ligne.
@@ -337,108 +349,271 @@ static func _lignes_schema(page, zone: Control, pair: Array, options: Array, cho
 		if choisi: coche(tuile, w - 20, 14)
 		_ignorer(tuile)
 
-## ---- Sous-page « Le plan proposé par le staff » --------------------------------------------------------
+## ---- Sous-page « Le plan du staff » -----------------------------------------------------------------------
+
+## Côté du plan : [clé des effets, titre, icône, couleur].
+const COTES := [["attack", "Avec le ballon", "ball", "ff8a3d"], ["defense", "Sans le ballon", "shield", "3fd0e0"]]
 
 static func conseils(page, section: Control) -> float:
-	page._retour(section)
 	var conseil: Dictionary = page.reports.get("advice", {})
-	var tactiques: Dictionary = page.app.model.get("tactics", {})
-	var gauche: Panel = page._panneau(section, Rect2(0, 66, 1100, 760), "Le plan proposé par le staff", "PreparationAdvice")
-	var aide := AIDE_ZONES
-	if not str(page.reports.get("notice", "")).is_empty(): aide += "\n" + str(page.reports.get("notice", ""))
-	R.rond(gauche, 20 + R.largeur("LE PLAN PROPOSÉ PAR LE STAFF", 26, 800) + 16, 31, aide, "i", "PreparationAdviceInfo")
-	var paires := [["attack", "Avec le ballon", page._tactic_label(tactiques.get("attacks", []), conseil.get("attack")), str(conseil.get("attack", "")), str(conseil.get("attackReason", ""))], ["defense", "Sans le ballon", page._tactic_label(tactiques.get("defenses", []), conseil.get("defence")), str(conseil.get("defence", "")), str(conseil.get("defenceReason", ""))]]
-	var bas := _conseils_barres(page, gauche, paires)
-	var adopte: bool = page._plan_adopte(conseil)
-	var adopter: Button = page._bouton(gauche, Rect2(24, bas, 440, 54), "Plan adopté" if adopte else "Adopter ce plan", func():
-		# Retour au dossier : le plan adopté s'y lit tout de suite.
-		page.state.sub = ""
-		page.app._command("set_tactics", {"attack":conseil.attack, "defense":conseil.defence}), "lien", "check" if adopte else "arrow", "AdoptDossierPlan")
-	adopter.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	adopter.disabled = adopte or conseil.is_empty() or not page.app._live().is_empty()
-	_observations(page, section)
-	return 66.0 + 760.0
-
-## Pour chaque côté : l'intention conseillée (clic : onglet Consignes), les barres du rapport de force qui la fondent
-## (clic : où agir), les effets en pastilles (clic : onglet Consignes). La raison complète est dans le « i ».
-static func _conseils_barres(page, gauche: Control, paires: Array) -> float:
+	var plus: float = page.supplement
+	var gauche: Panel = page._carte(section, Rect2(0, 0, 1532, 1090 + plus), "PreparationAdvice")
+	_entete_plan(page, gauche, conseil)
 	var domaines := {}
 	for domaine: Dictionary in page.reports.get("domains", []): domaines[str(domaine.get("key", ""))] = domaine
-	var vers_consignes := Callable(page, "_choose").bind(1)
-	var y := 70.0
-	for paire: Array in paires:
-		page._etiquette(gauche, 24, y + 22, str(paire[1]))
-		var largeur_titre := R.largeur(str(paire[2]), 36, 800)
-		page._zone(gauche, Rect2(14, y + 28, largeur_titre + 20, 44), vers_consignes, "PreparationAdviceIntent_" + str(paire[0]), str(paire[1]) + " · " + str(paire[2]))
-		page._titre(gauche, 24, y + 62, str(paire[2]), 36)
-		R.rond(gauche, 24 + largeur_titre + 16, y + 50, str(paire[4]), "i", "PreparationAdviceReason_" + str(paire[0]))
-		var cles: Array = SECTEURS_CONSEIL.get(paire[0], {}).get(str(paire[3]), [])
-		var ligne := y + 84.0
-		var condition := _condition(str(paire[4]))
-		for cle: String in cles:
-			var domaine: Dictionary = domaines.get(cle, {})
-			if domaine.is_empty(): continue
-			_barre_rapport(page, gauche, ligne, domaine)
-			ligne += 50.0
-		if paire[0] == "defense" and condition >= 0:
-			_barre_condition(page, gauche, ligne, condition)
-			ligne += 50.0
-		var effets: Array = EFFETS.get(paire[0], {}).get(str(paire[3]), [])
-		ligne = pastilles(page, gauche, 24, ligne + 8, 1050, effets, 18, vers_consignes, "PreparationAdviceEffect_" + str(paire[0]) + "_")
-		y = ligne + 30.0
-	return y
+	for i in COTES.size():
+		_cote(page, gauche, Rect2(28 + 754 * i, 134, 722, 836 + plus), COTES[i], conseil, domaines)
+	var legende_y := 1034.0 + plus
+	page._barre(gauche, Rect2(32, legende_y - 6, 34, 14), page.NOUS)
+	page._etiquette(gauche, 76, legende_y + 7, "Nous", 80)
+	page._barre(gauche, Rect2(170, legende_y - 18, 6, 36), page.EUX)
+	page._etiquette(gauche, 188, legende_y + 7, "Eux", 80)
+	var adopte: bool = page._plan_adopte(conseil)
+	var adopter: Button = page._bouton_or(gauche, Rect2(1084, 992 + plus, 420, 78), "Plan adopté" if adopte else "Adopter ce plan", func():
+		# Retour au dossier : le plan adopté s'y lit tout de suite.
+		page.state.sub = ""
+		page.app._command("set_tactics", {"attack":conseil.attack, "defense":conseil.defence}), "AdoptDossierPlan", adopte, 32)
+	adopter.disabled = adopte or conseil.is_empty() or not page.app._live().is_empty()
+	_observations(page, section)
+	return 1090.0 + plus
 
-static func _barre_rapport(page, parent: Control, y: float, domaine: Dictionary) -> void:
-	var code: String = SECTEURS.get(str(domaine.get("key", "")), "")
+## L'adjoint qui propose, le rond « i » (priorité des zones, remarque du moteur) et le plan en place.
+static func _entete_plan(page, panneau: Panel, conseil: Dictionary) -> void:
+	var adjoint: Dictionary = page._adjoint()
+	var x := 28.0
+	if not adjoint.is_empty():
+		page._visage(panneau, Rect2(28, 22, 94, 94), adjoint, Color(Charte.IVOIRE, .18))
+		x = 140.0
+	D.text(panneau, x, 46, "LE PLAN DU STAFF", 21, Charte.DORE, 800, 300)
+	var nom := str(adjoint.get("name", "")).to_upper()
+	var large_nom := 0.0
+	if not adjoint.is_empty():
+		large_nom = minf(460.0, R.largeur(nom, 36, 800) + 12.0)
+		var lien := Link.name_link(page.app, panneau, C.reach_rect(Rect2(x - 4, 54, large_nom, 40)), "staff", str(adjoint.get("id", "")), nom, 36, Charte.IVOIRE, "PreparationAdviceStaff")
+		lien.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		D.text(panneau, x, 114, str(adjoint.get("roleLabel", "Entraîneur adjoint")), 17, Charte.IVOIRE_2, 500, 460, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var aide := AIDE_ZONES
+	if not str(page.reports.get("notice", "")).is_empty(): aide += "\n" + str(page.reports.get("notice", ""))
+	R.rond(panneau, x + (large_nom + 14.0 if large_nom > 0.0 else R.largeur("LE PLAN DU STAFF", 21, 800) + 16.0), 74 if large_nom > 0.0 else 40, aide, "i", "PreparationAdviceInfo", 32)
+	var tactiques: Dictionary = page.app.model.get("tactics", {})
+	var droite := 1504.0
+	for paire: Array in [["defenses", "defense", page.DEFENSE], ["attacks", "attack", page.ATTAQUE]]:
+		var mot: String = page._tactic_label(tactiques.get(paire[0], []), tactiques.get(paire[1])).to_upper()
+		droite -= page._largeur_pill(mot, "", 20)
+		var pastille := R.pastille(panneau, droite, 70, mot, paire[2], "", "PreparationAdviceNow_" + str(paire[1]), 20)
+		page._cliquable(pastille, Callable(page, "_choose").bind(1), "PreparationAdviceNow_" + str(paire[1]) + "Zone", "Ouvrir les consignes")
+		droite -= 14.0
+	D.text(panneau, droite - 4, 72, "PLAN ACTUEL", 17, Charte.IVOIRE_2, 800, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+
+## La raison du moteur sans ses nombres : les phrases chiffrées sortent (aucun chiffre d'effet avant d'agir).
+static func _raison_sans_chiffres(raison: String) -> String:
+	var chiffre := RegEx.create_from_string("[0-9]")
+	var gardees := PackedStringArray()
+	for phrase: String in raison.split(". ", false):
+		if chiffre.search(phrase) == null: gardees.append(phrase.strip_edges().trim_suffix("."))
+	return ". ".join(gardees) + "." if not gardees.is_empty() else ""
+
+## Une carte par côté : intention conseillée et son terrain (clic : Consignes), les secteurs qui la fondent (clic : où
+## agir), les effets en pastilles (clic : Consignes).
+static func _cote(page, panneau: Panel, zone: Rect2, cote: Array, conseil: Dictionary, domaines: Dictionary) -> void:
+	var cle := str(cote[0])
+	var couleur := Color(str(cote[3]))
+	var carte := D.rect(panneau, zone, Charte.PANNEAU.lerp(couleur, .06), 20, Color(couleur, .5))
+	carte.name = "PreparationAdviceCard_" + cle
+	page._icone(carte, 24, 36, 26, str(cote[2]), couleur)
+	D.text(carte, 60, 45, str(cote[1]).to_upper(), 23, couleur, 800, 420)
+	var choisi := str(conseil.get("attack" if cle == "attack" else "defence", ""))
+	var tactiques: Dictionary = page.app.model.get("tactics", {})
+	var nom: String = page._tactic_label(tactiques.get("attacks" if cle == "attack" else "defenses", []), choisi)
+	var vers_consignes := Callable(page, "_choose").bind(1)
+	var raison := _raison_sans_chiffres(str(conseil.get("attackReason" if cle == "attack" else "defenceReason", "")))
+	var infobulle := str(cote[1]) + " · " + nom + ("\n" + raison if not raison.is_empty() else "")
+	var porte: Button = page._zone(carte, Rect2(10, 56, zone.size.x - 20, 458 + page.supplement), vers_consignes, "PreparationAdviceIntent_" + cle, infobulle)
+	porte.add_theme_stylebox_override("hover", C.box(Color(Charte.IVOIRE, .07), Color(couleur, .8), 14, 0))
+	porte.add_theme_stylebox_override("pressed", C.box(Color(Charte.IVOIRE, .1), couleur, 14, 0))
+	porte.add_theme_stylebox_override("focus", C.box(Color.TRANSPARENT, Charte.IVOIRE, 14, 0))
+	var taille := 52
+	while taille > 30 and R.largeur(nom.to_upper(), taille, 800) > zone.size.x - 48.0: taille -= 2
+	var titre := D.text(carte, 24, 108, nom.to_upper(), taille, couleur, 800, zone.size.x - 48.0)
+	titre.add_theme_font_override("font", Charte.TITRE_EXTRA)
+	var schema := Schema.new()
+	schema.name = "PreparationAdviceSchema_" + cle
+	schema.cote = cle
+	schema.id = choisi
+	schema.accent = couleur
+	schema.nous = page.NOUS
+	schema.eux = Color(page.EUX, .6)
+	schema.bandes = true
+	schema.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte.add_child(schema)
+	D.place(schema, Rect2(24, 128, zone.size.x - 48, 380 + page.supplement))
+	var y: float = 524.0 + page.supplement
+	for secteur: String in SECTEURS_CONSEIL.get(cle, {}).get(choisi, []):
+		var domaine: Dictionary = domaines.get(secteur, {})
+		if domaine.is_empty(): continue
+		_ligne_secteur(page, carte, y, zone.size.x, domaine)
+		y += 62.0
+	if cle == "defense":
+		var condition := _condition(str(conseil.get("defenceReason", "")))
+		if condition >= 0:
+			_ligne_condition(page, carte, y, zone.size.x, condition)
+			y += 62.0
+	pastilles(page, carte, 24, maxf(y + 18.0, 724.0 + page.supplement), zone.size.x - 48.0, EFFETS.get(cle, {}).get(choisi, []), 20, vers_consignes, "PreparationAdviceEffect_" + cle + "_")
+
+## Un secteur : notre lettre, la jauge au cran de la lettre avec leur repère, leur lettre et l'écart en flèches.
+static func _ligne_secteur(page, carte: Panel, y: float, large: float, domaine: Dictionary) -> void:
+	var cle := str(domaine.get("key", ""))
+	var code: String = SECTEURS.get(cle, "")
 	var libelle := str(domaine.get("label", "Secteur"))
-	if not code.is_empty(): page._zone(parent, Rect2(14, y, 1072, 44), Callable(page, "_agir").bind(code), "PreparationAdviceSector_" + str(domaine.get("key", "")), "%s : agir dans « %s »" % [libelle, DESTINATIONS[code]])
-	var propre: Variant = domaine.get("own")
-	var adverse: Variant = domaine.get("opponent")
-	page._texte(parent, 24, y + 30, libelle, 19, Charte.IVOIRE, 240).add_theme_font_override("font", Charte.TITRE_GRAS)
-	var echelle := 250.0
-	page._titre(parent, 270, y + 32, G.n(propre) if page._nombre(propre) else "—", 28, Charte.IVOIRE, 52, HORIZONTAL_ALIGNMENT_RIGHT)
-	page._barre(parent, Rect2(330, y + 10, echelle, 22), Charte.PANNEAU_3)
-	if page._nombre(propre): page._barre(parent, Rect2(330, y + 10, echelle * clampf(float(propre) / 100.0, 0, 1), 22), R.VERT)
-	page._barre(parent, Rect2(600, y + 10, echelle, 22), Charte.PANNEAU_3)
-	if page._nombre(adverse): page._barre(parent, Rect2(600, y + 10, echelle * clampf(float(adverse) / 100.0, 0, 1), 22), R.ORANGE)
-	page._titre(parent, 860, y + 32, G.n(adverse) if page._nombre(adverse) else "—", 28, Charte.IVOIRE, 52)
-	if page._nombre(propre) and page._nombre(adverse):
-		var delta := int(propre) - int(adverse)
-		var couleur: Color = R.VERT if delta > 0 else R.ROUGE if delta < 0 else Charte.N
-		pastille_effet(page, parent, 930, y + 5, [("+%d" % delta) if delta > 0 else ("−%d" % -delta) if delta < 0 else "0", "haut" if delta > 0 else "bas" if delta < 0 else "egal", couleur], 18)
+	D.line(carte, Vector2(24, y), Vector2(large - 24, y), Color(Charte.FILET, .9))
+	if not code.is_empty(): page._survol_ligne(page._zone(carte, Rect2(12, y + 2, large - 24, 58), Callable(page, "_agir").bind(code), "PreparationAdviceSector_" + cle, "%s : agir dans « %s »" % [libelle, DESTINATIONS[code]]))
+	var centre := y + 31.0
+	page._icone(carte, 26, centre, 24, str(page.ICONES_SECTEUR.get(cle, "info")), Charte.IVOIRE_2)
+	D.text(carte, 62, centre + 8, libelle, 22, Charte.IVOIRE, 700, 240)
+	var ref := Notation.reference_effectif(page.app.model)
+	var i_nous := Notation.indice(domaine.own, ref) if page._nombre(domaine.get("own")) else -1
+	var i_eux := Notation.indice(domaine.opponent, ref) if page._nombre(domaine.get("opponent")) else -1
+	var crans := float(Notation.LETTRES.size())
+	var rail := Rect2(366, centre - 9, 190, 18)
+	D.rect(carte, rail, Charte.PANNEAU_3, 999)
+	if i_nous >= 0:
+		Notation.pastille(carte, 312, centre, i_nous, 40, "PreparationAdviceOwn_" + cle)
+		D.rect(carte, Rect2(rail.position.x, rail.position.y, rail.size.x * float(i_nous + 1) / crans, rail.size.y), page.NOUS, 999)
+	if i_eux >= 0:
+		D.rect(carte, Rect2(rail.position.x + rail.size.x * float(i_eux + 1) / crans - 3, centre - 18, 6, 36), page.EUX, 3)
+		Notation.pastille(carte, 570, centre, i_eux, 40, "PreparationAdviceThem_" + cle)
+	if i_nous < 0 or i_eux < 0: return
+	var ecart := i_nous - i_eux
+	if ecart == 0:
+		page._marque(carte, 628, centre, 18, "egal", Charte.IVOIRE_2)
+		return
+	for k in (2 if absi(ecart) >= 3 else 1):
+		page._marque(carte, 628 + 24 * k, centre, 18, "haut" if ecart > 0 else "bas", page.PRET if ecart > 0 else page.ALERTE)
 
 static func _condition(raison: String) -> int:
 	var motif := RegEx.create_from_string("Condition[^0-9]*(\\d+)\\s*%")
 	var trouve := motif.search(raison)
 	return int(trouve.get_string(1)) if trouve != null else -1
 
-static func _barre_condition(page, parent: Control, y: float, valeur: int) -> void:
-	page._zone(parent, Rect2(14, y, 1072, 44), func(): page.app._navigate("Effectif"), "PreparationAdviceCondition", "Condition du XV : %d %%" % valeur)
-	page._texte(parent, 24, y + 30, "Condition du XV", 19, Charte.IVOIRE, 240).add_theme_font_override("font", Charte.TITRE_GRAS)
-	page._titre(parent, 270, y + 32, "%d" % valeur, 28, Charte.IVOIRE, 52, HORIZONTAL_ALIGNMENT_RIGHT)
-	page._barre(parent, Rect2(330, y + 10, 520, 22), Charte.PANNEAU_3)
-	var couleur: Color = R.VERT if valeur >= 84 else R.ORANGE if valeur >= 70 else R.ROUGE
-	page._barre(parent, Rect2(330, y + 10, 520 * clampf(valeur / 100.0, 0, 1), 22), couleur)
-	pastille_effet(page, parent, 930, y + 5, ["%d %%" % valeur, "haut" if valeur >= 84 else "bas", couleur], 18)
+## Fraîcheur du XV : jauge et un mot (Bonne, Juste, Basse) ; clic : l'Effectif.
+static func _ligne_condition(page, carte: Panel, y: float, large: float, valeur: int) -> void:
+	var mot := "Bonne" if valeur >= 84 else "Juste" if valeur >= 70 else "Basse"
+	var teinte: Color = page.PRET if valeur >= 84 else page.AVOIR if valeur >= 70 else page.ALERTE
+	D.line(carte, Vector2(24, y), Vector2(large - 24, y), Color(Charte.FILET, .9))
+	page._survol_ligne(page._zone(carte, Rect2(12, y + 2, large - 24, 58), func(): page.app._navigate("Effectif"), "PreparationAdviceCondition", "Condition du XV : " + mot))
+	var centre := y + 31.0
+	page._icone(carte, 26, centre, 24, "heart", Charte.IVOIRE_2)
+	D.text(carte, 62, centre + 8, "Condition du XV", 22, Charte.IVOIRE, 700, 240)
+	D.rect(carte, Rect2(366, centre - 9, 190, 18), Charte.PANNEAU_3, 999)
+	D.rect(carte, Rect2(366, centre - 9, 190 * clampf(valeur / 100.0, 0, 1), 18), teinte, 999)
+	page._pill(carte, 580, centre, mot.to_upper(), teinte, "", "PreparationAdviceConditionWord", 19)
 
-## Option B : carte de l'adjoint (portrait, nom), deux pilules des intentions conseillées, puis deux bandeaux photo.
+## Le secteur où leur avantage est le plus net, d'après les mêmes lettres que le rapport de force.
+static func _leur_arme(page, panneau: Panel, y: float, large: float) -> bool:
+	var domaines: Array = page.reports.get("domains", [])
+	var i: int = page._pire_secteur(domaines)
+	if i < 0: return false
+	var domaine: Dictionary = domaines[i]
+	var cle := str(domaine.get("key", ""))
+	var code: String = SECTEURS.get(cle, "")
+	var cadre := D.rect(panneau, Rect2(32, y, large - 64, 80), Charte.PANNEAU.lerp(page.ALERTE, .14), 14)
+	cadre.name = "PreparationAdviceWeapon"
+	if not code.is_empty(): page._survol_ligne(page._zone(cadre, Rect2(0, 0, large - 64, 80), Callable(page, "_agir").bind(code), "PreparationAdviceWeaponLink", "%s : agir dans « %s »" % [str(domaine.get("label", "")), DESTINATIONS[code]]))
+	page._icone(cadre, 18, 26, 24, "warning", page.ALERTE)
+	D.text(cadre, 52, 33, "LEUR ARME", 20, page.ALERTE, 800, 200)
+	var ref := Notation.reference_effectif(page.app.model)
+	page._icone(cadre, 20, 58, 20, str(page.ICONES_SECTEUR.get(cle, "info")), Charte.IVOIRE_2)
+	D.text(cadre, 52, 65, str(domaine.get("label", "")), 20, Charte.IVOIRE, 700, large - 270)
+	Notation.pastille(cadre, large - 200, 40, Notation.indice(domaine.own, ref), 40)
+	page._marque(cadre, large - 148, 40, 18, "droite", Charte.IVOIRE_2)
+	Notation.pastille(cadre, large - 120, 40, Notation.indice(domaine.opponent, ref), 40)
+	return true
+
+## Le constat du moteur en chiffres courts (jamais la phrase, gardée en infobulle) : conquête ou pénalités.
+static func _chiffres_signal(preuve: String) -> PackedStringArray:
+	var conquete := RegEx.create_from_string("^(\\d+) / (\\d+) ballons conservés \\((\\d+) %\\) sur (\\d+) match").search(preuve)
+	if conquete != null:
+		return PackedStringArray(["%s/%s GARDÉS" % [conquete.get_string(1), conquete.get_string(2)], "%s %%" % conquete.get_string(3), "%s MATCHS" % conquete.get_string(4)])
+	var fautes := RegEx.create_from_string("^(\\d+) pénalités concédées sur (\\d+) matchs \\(([\\d,]+) par match").search(preuve)
+	if fautes != null:
+		return PackedStringArray(["%s PÉNALITÉS" % fautes.get_string(1), "%s / MATCH" % fautes.get_string(3), "%s MATCHS" % fautes.get_string(2)])
+	return PackedStringArray()
+
+## Colonne de droite : signaux observés, leur plan attendu (entraîneur et style), leur arme, les joueurs pressentis.
 static func _observations(page, section: Control) -> void:
-	var droite: Panel = page._panneau(section, Rect2(1116, 66, 1132, 760), "Observations sur l’adversaire", "PreparationObservations")
+	var large := 698.0
+	var droite: Panel = page._carte(section, Rect2(1550, 0, large, 1090 + page.supplement), "PreparationObservations")
+	page._intitule(droite, 32, 56, "Observations sur l’adversaire", 28)
+	var adversaire: Dictionary = page._opponent()
+	var club_id := int(adversaire.get("id", -1))
 	var signaux: Array = page.reports.get("signals", [])
-	var ligne := 90.0
+	var y := 84.0
 	if signaux.is_empty():
-		R.pastille(droite, 24, ligne + 22, "Aucun signal net", R.BLEU, "", "PreparationObservationsVide", 18)
-		R.rond(droite, 24 + R.largeur("Aucun signal net", 18) + 44, ligne + 16, "Il faut au moins trois matchs et dix phases de conquête observés.", "i", "PreparationObservationsInfo")
-		ligne += 56.0
-	for signal_row: Dictionary in signaux:
-		page._titre(droite, 24, ligne + 24, str(signal_row.get("title", "")), 24)
-		page._texte(droite, 24, ligne + 52, str(signal_row.get("evidence", "")), 17, Charte.IVOIRE_2, 1080)
-		page._texte(droite, 24, ligne + 78, str(signal_row.get("advice", "")), 17, Charte.IVOIRE, 1080)
-		ligne += 104.0
-	var club_id := int(page._opponent().get("id", -1))
-	page._etiquette(droite, 24, ligne + 30, "Joueurs pressentis à surveiller")
+		var cadre := D.rect(droite, Rect2(32, y, large - 64, 116), Charte.PANNEAU.lerp(R.BLEU, .12), 14)
+		var rond := D.rect(cadre, Rect2(18, 28, 60, 60), Color(R.BLEU, .18), 999)
+		page._icone(rond, 15, 30, 30, "target", R.BLEU)
+		page._pill(cadre, 96, 42, "AUCUN SIGNAL NET", R.BLEU, "", "PreparationObservationsVide", 20)
+		R.rond(cadre, 110 + page._largeur_pill("AUCUN SIGNAL NET", "", 20), 42, "Il faut au moins trois matchs et dix phases de conquête observés.", "i", "PreparationObservationsInfo", 30)
+		var vus := mini(3, page.reports.get("recent", []).size())
+		page._icone(cadre, 98, 84, 24, "search", Charte.IVOIRE_2)
+		for k in 3: D.rect(cadre, Rect2(134 + 54 * k, 79, 44, 10), page.AVOIR if k < vus else Charte.PANNEAU_3, 999)
+		if not adversaire.is_empty(): page._crest(cadre, adversaire, Rect2(large - 168, 20, 72, 76))
+		y += 132.0
+	for signal_row: Dictionary in signaux.slice(0, 2):
+		var cadre := D.rect(droite, Rect2(32, y, large - 64, 92), Charte.PANNEAU.lerp(page.AVOIR, .1), 14)
+		var preuve := str(signal_row.get("evidence", ""))
+		cadre.tooltip_text = preuve + "\n" + str(signal_row.get("advice", ""))
+		cadre.mouse_filter = Control.MOUSE_FILTER_PASS
+		page._icone(cadre, 18, 30, 24, "target", page.AVOIR)
+		D.text(cadre, 52, 38, str(signal_row.get("title", "")), 22, Charte.IVOIRE, 800, large - 130)
+		var x := 52.0
+		for i in _chiffres_signal(preuve).size():
+			var mot: String = _chiffres_signal(preuve)[i]
+			var l: float = page._largeur_pill(mot, "", 17)
+			if x + l > large - 64.0 - 8.0: break
+			var pastille := R.pastille(cadre, x, 71, mot, page.AVOIR if i == 0 else Charte.IVOIRE, "", "", 17)
+			pastille.name = "PreparationSignalChiffre%d" % i
+			x += l + 10.0
+		y += 102.0
+	# Leur plan attendu : l'entraîneur et son style d'après la fiche du club (lecture seule).
+	var donnees: Dictionary = ClubSheet.cached(page.app, club_id) if club_id >= 0 else {}
+	if donnees.is_empty() and club_id >= 0: ClubSheet.request(page.app, club_id)
+	var coach := str(donnees.get("coach")) if donnees.get("coach") is String else ""
+	if not coach.is_empty():
+		page._etiquette(droite, 32, y + 24, "Leur plan attendu", 300)
+		var coach_id := str(donnees.get("coachId", "")) if donnees.get("coachId") != null else ""
+		page._visage(droite, Rect2(32, y + 40, 66, 66), {"id": coach_id, "name": coach}, Color(Charte.IVOIRE, .18))
+		var lien := Link.name_link(page.app, droite, C.reach_rect(Rect2(110, y + 44, 300, 34)), "staff", coach_id, coach, 24, Charte.IVOIRE, "PreparationAdviceCoach")
+		lien.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		D.text(droite, 114, y + 100, "Entraîneur", 17, Charte.IVOIRE_2, 500, 200, HORIZONTAL_ALIGNMENT_LEFT, true)
+		var style := str(donnees.get("coachStyle", "")) if donnees.get("coachStyle") is String else ""
+		if Forces.STYLES.has(style):
+			var definition: Array = Forces.STYLES[style]
+			var mot := str(definition[0]).to_upper()
+			var pastille := R.pastille(droite, large - 32 - page._largeur_pill(mot, str(definition[2]), 19), y + 80, mot, definition[1], str(definition[2]), "PreparationAdviceStyle", 19)
+			page._cliquable(pastille, func(): Forces._fenetre_style(page, coach, style), "PreparationAdviceStyleLien", mot)
+		y += 124.0
+	if _leur_arme(page, droite, y + 8.0, large): y += 98.0
 	var menaces: Array = page.reports.get("threats", [])
-	for i in menaces.size():
+	page._etiquette(droite, 32, y + 30, "Joueurs pressentis", 400)
+	y += 44.0
+	var nombre := mini(3, menaces.size())
+	var pas: float = minf(140.0 + page.supplement / 3.0, (1010.0 + page.supplement - y) / maxf(1.0, float(nombre)))
+	for i in nombre:
 		var menace: Dictionary = menaces[i]
-		page._lien_joueur(droite, Rect2(20, ligne + 44 + i * 40, 420, 36), menace, 20, "PreparationAdviceThreat%d" % i, club_id)
-		page._texte(droite, 460, ligne + 70 + i * 40, "%s  ·  %s" % [str(menace.get("pos", "")), str(menace.get("role", ""))], 17, Charte.IVOIRE_2, 640)
+		var haut := y + pas * i
+		D.line(droite, Vector2(32, haut), Vector2(large - 32, haut), Color(Charte.FILET, .9))
+		var d := minf(100.0, pas - 20.0)
+		var porte: Button = page._zone_joueur(droite, Rect2(32, haut + (pas - d) / 2.0, d, d), menace, club_id, "PreparationAdviceThreatZone%d" % i) if page._joueur_ouvrable(menace, club_id) else null
+		page._visage(droite, Rect2(32, haut + (pas - d) / 2.0, d, d), menace, page.AVOIR)
+		if porte != null: porte.add_theme_stylebox_override("hover", C.box(Color(Charte.IVOIRE, .12), Charte.IVOIRE, 999, 0))
+		var texte_x := 48.0 + d
+		page._lien_joueur(droite, Rect2(texte_x - 4, haut + pas / 2.0 - 48, minf(large - texte_x - 90, page._largeur_nom(str(menace.get("name", "")), 27)), 36), menace, 27, "PreparationAdviceThreat%d" % i, club_id)
+		var age := " · %d ans" % int(menace.get("age", 0)) if page._nombre(menace.get("age")) else ""
+		D.text(droite, texte_x, haut + pas / 2.0 + 8, str(menace.get("pos", "")) + age, 17, Charte.IVOIRE_2, 500, large - texte_x - 90, HORIZONTAL_ALIGNMENT_LEFT, true)
+		var role: Array = page.ROLES.get(str(menace.get("role", "")), [str(menace.get("role", "")), "info"])
+		page._pill(droite, texte_x, haut + pas / 2.0 + 36, str(role[0]).to_upper(), page.AVOIR, role[1], "PreparationAdviceThreatRole%d" % i, 17)
+		var lettre: Dictionary = page._lettre_menace(menace)[0]
+		Notation.pastille_note(droite, large - 54 - Notation.largeur_note(lettre, 44) / 2.0, haut + pas / 2.0, lettre, 44, "PreparationAdviceThreatLevel%d" % i)
+	if club_id >= 0:
+		page._lien_entete(droite, large - 18, 1048 + page.supplement, "Rapport adverse", "", func(): page._ouvrir_sous("adversaire"), "PreparationAdviceRapport", 21, true)

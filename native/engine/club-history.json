@@ -19,18 +19,6 @@
         "titles": 6,
         "year": 2024
       }
-    ],
-    "sources": [
-      "https://www.ccomptes.fr/sites/default/files/2024-07/OCR2024-29.pdf",
-      "https://www.stadetoulousain.fr/le-stade-toulousain-se-raconte",
-      "https://www.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://historical-stats.epcrugby.com/champions-cup/history/roll-of-honour/",
-      "https://archives.toulouse.fr/creation-du-stade-toulousain/",
-      "https://www.stadetoulousain.fr/media/video/12364-notre-histoire-secrit-ensemble-stade-toulousain-x-actual",
-      "https://top14.lnr.fr/actualite/finale-top-14-le-stade-toulousain-est-champion-de-france-pour-la-quatrieme-fois-de-suite",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://www.epcrugby.com/champions-cup/content/30-years-of-the-champions-cup-multiple-winners",
-      "https://www.epcrugby.com/fr/champions-cup/contenu/le-stade-toulousain-soffre-une-sixieme-couronne"
     ]
   },
   "1": {
@@ -47,10 +35,6 @@
         "titles": 2,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.ubbrugby.com/club/notre-histoire.html",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby"
     ]
   },
   "2": {
@@ -72,18 +56,11 @@
         "finish": "final",
         "year": 2019
       }
-    ],
-    "sources": [
-      "https://www.staderochelais.com/club/histoire/histoire-du-club",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://www.epcrugby.com/champions-cup/content/30-years-of-the-champions-cup-multiple-winners",
-      "https://www.epcrugby.com/fr/champions-cup/contenu/les-cinq-annees-de-domination-des-clubs-francais-en-champions-cup",
-      "https://tournamentguides.epcrugby.com/challenge-cup/statistics/records-copy/"
     ]
   },
   "3": {
     "founded": 1908,
-    "bio": "La rade a donné au club son port d’attache. Dans les années 2010, trois couronnes européennes d’affilée ont ajouté un chapitre à la légende des Rouge et Noir.",
+    "bio": "La rade a donné au club son port d’attache. Dans les années 2010, trois couronnes européennes d’affilée ont ajouté un chapitre à la légende du club.",
     "results": [
       {
         "competition": "elite",
@@ -105,18 +82,11 @@
         "titles": 1,
         "year": 2023
       }
-    ],
-    "sources": [
-      "https://rctoulon.com/histoire/",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://rctoulon.com/palmares/",
-      "https://www.epcrugby.com/champions-cup/content/30-years-of-the-champions-cup-multiple-winners",
-      "https://tournamentguides.epcrugby.com/challenge-cup/statistics/records-copy/"
     ]
   },
   "4": {
     "founded": 1902,
-    "bio": "L’équipe béarnaise est née dans le sillage d’un médecin qui voulait éduquer par le sport. En 1964, le Vert et Blanc décroche son troisième Grand Bouclier.",
+    "bio": "L’équipe béarnaise est née dans le sillage d’un médecin qui voulait éduquer par le sport. En 1964, elle décroche son troisième Grand Bouclier.",
     "results": [
       {
         "competition": "elite",
@@ -138,12 +108,6 @@
         "titles": 1,
         "year": 2000
       }
-    ],
-    "sources": [
-      "https://www.section-paloise.com/presentation/historique",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/heineken-cup-semi-final-trivia",
-      "https://tournamentguides.epcrugby.com/challenge-cup/statistics/records-copy/"
     ]
   },
   "5": {
@@ -172,13 +136,6 @@
         "wonFinal": true,
         "year": 2022
       }
-    ],
-    "sources": [
-      "https://www.assoabrugby.fr/association/",
-      "https://top14.lnr.fr/club/bayonne/informations",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://prod2.lnr.fr/actualite/pro-d2-l-aviron-bayonnais-champion-2019",
-      "https://prod2.lnr.fr/calendrier-et-resultats/2021-2022/finale"
     ]
   },
   "6": {
@@ -200,20 +157,11 @@
         "titles": 3,
         "year": 2019
       }
-    ],
-    "sources": [
-      "https://top14.lnr.fr/actualite/stade-de-france-saint-denis-29-mai-2010",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/clermont-aim-to-go-one-better",
-      "https://tournamentguides.epcrugby.com/statistics/winners-2/",
-      "https://tournamentguides.epcrugby.com/challenge-cup/statistics/records-copy/",
-      "https://top14.lnr.fr/actualite/michalak-empereur-invincibilite-rochelaise-clermont-patron-les-stats-des-coupes-deurope",
-      "https://top14.lnr.fr/club/clermont/informations"
     ]
   },
   "7": {
     "founded": 1896,
-    "bio": "Des lycéens ont donné l’impulsion à un club qui conquiert deux Grands Boucliers dans les années 1930. La victoire européenne de 2022 remet les Rouge et Noir au premier plan.",
+    "bio": "Des lycéens ont donné l’impulsion à un club qui conquiert deux Grands Boucliers dans les années 1930. La victoire européenne de 2022 remet le club au premier plan.",
     "results": [
       {
         "competition": "elite",
@@ -230,15 +178,11 @@
         "titles": 1,
         "year": 2022
       }
-    ],
-    "sources": [
-      "https://www.lourugby.fr/histoire-du-lou/",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby"
     ]
   },
   "8": {
     "founded": 1986,
-    "bio": "La fusion de deux équipes en 1986 donne naissance au club à la fleur de ciste. Le premier Grand Bouclier arrive en 2022 et une troisième couronne dans la petite coupe d’Europe suit en 2026.",
+    "bio": "La fusion de deux équipes en 1986 donne naissance au club actuel. Le premier Grand Bouclier arrive en 2022 et une troisième couronne dans la petite coupe d’Europe suit en 2026.",
     "results": [
       {
         "competition": "elite",
@@ -266,12 +210,6 @@
         "wonFinal": true,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.montpellier-rugby.com/club/histoire-du-club",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://www.epcrugby.com/challenge-cup/content/live-epcr-challenge-cup-final-montpellier-herault-rugby-vs-ulster-rugby",
-      "https://www.montpellier-rugby.com/news/champions-cup-un-crunch-en-ouverture"
     ]
   },
   "9": {
@@ -293,17 +231,11 @@
         "finish": "final",
         "year": 2000
       }
-    ],
-    "sources": [
-      "https://castres-olympique.com/club/historique/",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://tournamentguides.epcrugby.com/challenge-cup/statistics/records-copy/",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/in-focus-castres-olympique"
     ]
   },
   "10": {
     "founded": 1882,
-    "bio": "Le Ciel et Blanc remporte la toute première finale du championnat de France en 1892. En 2016, il retrouve le Grand Bouclier vingt-six ans après son précédent sacre.",
+    "bio": "Le club remporte la toute première finale du Grand Bouclier en 1892. En 2016, il retrouve le Grand Bouclier vingt-six ans après son précédent sacre.",
     "results": [
       {
         "competition": "elite",
@@ -326,12 +258,6 @@
         "finish": "final",
         "year": 2020
       }
-    ],
-    "sources": [
-      "https://racingclubdefrance.fr/fr/rugby",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://www.racing92.fr/article/rendez-vous-chez-henry/38823/",
-      "https://tournamentguides.epcrugby.com/statistics/winners-2/"
     ]
   },
   "11": {
@@ -353,16 +279,11 @@
         "titles": 1,
         "year": 2017
       }
-    ],
-    "sources": [
-      "https://top14.lnr.fr/club/paris/informations",
-      "https://www.stade.fr/palmares/",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby"
     ]
   },
   "12": {
     "founded": 1902,
-    "bio": "Du blanc au bleu horizon, puis au sang et or, les couleurs racontent la mémoire du club catalan. Le Grand Bouclier revient en 2009 après cinquante-quatre ans d’attente.",
+    "bio": "Les changements de maillot racontent la mémoire du club catalan. Le Grand Bouclier revient en 2009 après cinquante-quatre ans d’attente.",
     "results": [
       {
         "competition": "elite",
@@ -379,12 +300,6 @@
         "finish": "final",
         "year": 2003
       }
-    ],
-    "sources": [
-      "https://top14.lnr.fr/actualite/histoire-de-blason-usa-perpignan-de-sang-et-dor",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://prod2.lnr.fr/actualite/choc-des-extremes-malediction-du-leader-et-duel-dartificiers-place-a-la-finale-de-prod2",
-      "https://tournamentguides.epcrugby.com/statistics/winners-2/"
     ]
   },
   "13": {
@@ -402,15 +317,11 @@
         "wonFinal": true,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://top14.lnr.fr/club/vannes/informations",
-      "https://prod2.lnr.fr/actualite/finale-pro-d2-mission-reconquete-reussie-par-les-vannetais-sacres-champions"
     ]
   },
   "14": {
     "founded": 1911,
-    "bio": "Le jeu d’avants a fait la réputation des Rouge et Bleu. Sous un entraîneur resté célèbre puis après son départ, le club a remporté dix Grands Boucliers entre 1971 et 1984.",
+    "bio": "Le jeu d’avants a fait la réputation du club. Sous un entraîneur resté célèbre puis après son départ, le club a remporté dix Grands Boucliers entre 1971 et 1984.",
     "results": [
       {
         "competition": "elite",
@@ -422,16 +333,11 @@
         "titles": 1,
         "year": 2000
       }
-    ],
-    "sources": [
-      "https://prod2.lnr.fr/club/beziers/informations",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://www.asbh.net/lhistoire-de-lasbh/"
     ]
   },
   "15": {
     "founded": 1913,
-    "bio": "Les Rouge et Blanc ont connu deux âges d’or, dans les années 1930 puis au début des années 2000. Les grandes soirées européennes ont prolongé l’histoire écrite au Parc de la Grande Houle.",
+    "bio": "Le club a connu deux âges d’or, dans les années 1930 puis au début des années 2000. Les grandes soirées européennes ont prolongé l’histoire écrite au Parc de la Grande Houle.",
     "results": [
       {
         "competition": "elite",
@@ -453,19 +359,11 @@
         "titles": 1,
         "year": 2012
       }
-    ],
-    "sources": [
-      "https://www.bo-pb.com/notre-histoire",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://prod2.lnr.fr/actualite/usa-perpignan-biarritz-olympique-affiche-historique-pour-le",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/heineken-cup-2011-and-2012-finals",
-      "https://tournamentguides.epcrugby.com/statistics/winners-2/",
-      "https://tournamentguides.epcrugby.com/challenge-cup/statistics/records-copy/"
     ]
   },
   "16": {
     "founded": 1910,
-    "bio": "Le club corrézien perd quatre finales nationales avant de soulever la coupe d’Europe en 1997. Cette couronne reste le point culminant de l’épopée des Noir et Blanc.",
+    "bio": "Le club corrézien perd quatre finales nationales avant de soulever la coupe d’Europe en 1997. Cette couronne reste le point culminant de l’histoire du club.",
     "results": [
       {
         "competition": "elite",
@@ -487,19 +385,11 @@
         "finish": "semi",
         "year": 2012
       }
-    ],
-    "sources": [
-      "https://prod2.lnr.fr/club/brive/informations",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://prod2.lnr.fr/feuille-de-match/2018-2019/finale/8973-brive-bayonne",
-      "https://top14.lnr.fr/actualite/michalak-empereur-invincibilite-rochelaise-clermont-patron-les-stats-des-coupes-deurope",
-      "https://historical-stats.epcrugby.com/la-champions-cup/historique/palmares/",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/european-rugby-challenge-cup-spotlight-brive"
     ]
   },
   "17": {
     "founded": 1963,
-    "bio": "Une poignée d’anciens et de jeunes joueurs relance le club en 1963. La Colombe gagne une coupe d’Europe en 1998 et atteint la finale du Grand Bouclier deux ans plus tard.",
+    "bio": "Une poignée d’anciens et de jeunes joueurs relance le club en 1963. Le club gagne une coupe d’Europe en 1998 et atteint la finale du Grand Bouclier deux ans plus tard.",
     "results": [
       {
         "competition": "elite",
@@ -521,14 +411,6 @@
         "titles": 1,
         "year": 1998
       }
-    ],
-    "sources": [
-      "https://colomiers-rugby.com/notre-histoire/",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://prod2.lnr.fr/calendrier-et-resultats/2025-2026/demi-finale",
-      "https://prod2.lnr.fr/actualite/histoire-de-blason-colomiers-la-colombe-a-pris-son-envol",
-      "https://tournamentguides.epcrugby.com/statistics/winners-2/",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/colomiers-put-agen-to-the-sword-on-this-day-in-1998"
     ]
   },
   "18": {
@@ -550,12 +432,6 @@
         "finish": "semi",
         "year": 2016
       }
-    ],
-    "sources": [
-      "https://fcgrugby.com/fr/club",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://entreprises.fcgrugby.com/articles/2025/07/02/merci-kappa-pour-ces-17-ans-d-emotions",
-      "https://historical-stats.epcrugby.com/report/report-roberts-sets-quins-on-victory-march-to-lyon/"
     ]
   },
   "19": {
@@ -567,10 +443,6 @@
         "titles": 1,
         "year": 2024
       }
-    ],
-    "sources": [
-      "https://nissarugby.fr/notre-histoire",
-      "https://prod2.lnr.fr/actualite/stade-nicois-quand-les-aigles-rattaquent"
     ]
   },
   "20": {
@@ -587,11 +459,6 @@
         "titles": 3,
         "year": 2023
       }
-    ],
-    "sources": [
-      "https://oyonnaxrugby.com/histoire-des-oyomen-oyonnax-rugby",
-      "https://prod2.lnr.fr/actualite/victoires-consecutives-records-de-points-et-dessais-les-stats-marquantes-de-prod2",
-      "https://prod2.lnr.fr/actualite/pro-d2-i-oyonnax-remporte-le-titre-et-le-derby"
     ]
   },
   "21": {
@@ -603,10 +470,6 @@
         "finish": "final",
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.provencerugby.com/notre-histoire/",
-      "https://prod2.lnr.fr/actualite/finale-pro-d2-mission-reconquete-reussie-par-les-vannetais-sacres-champions"
     ]
   },
   "22": {
@@ -628,11 +491,6 @@
         "finish": "final",
         "year": 2001
       }
-    ],
-    "sources": [
-      "https://www.rcnarbonnais.fr/notre-histoire/",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://monclubhouse.ffr.fr/actualites/nationale-narbonne-retrouve-la-pro-d2"
     ]
   },
   "23": {
@@ -654,18 +512,11 @@
         "finish": "final",
         "year": 1998
       }
-    ],
-    "sources": [
-      "https://prod2.lnr.fr/actualite/armandie-le-stade-qui-fait-rimer-memoire-et-ambition-pour-le-su-agen",
-      "https://prod2.lnr.fr/club/agen/informations",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://prod2.lnr.fr/actualite/le-su-agen-champion-de-france-et-en-rugby-top-14-orange",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/colomiers-put-agen-to-the-sword-on-this-day-in-1998"
     ]
   },
   "24": {
     "founded": 2010,
-    "bio": "Le violet et le parme réunissent les deux clubs charentais à l’origine du projet. Le canon du blason rappelle ceux restaurés pour la frégate Hermione.",
+    "bio": "Le violet et le parme réunissent les deux clubs charentais à l’origine du projet. Le canon du blason rappelle ceux restaurés pour une frégate historique.",
     "results": [
       {
         "competition": "accession",
@@ -677,11 +528,6 @@
         "finish": "final",
         "year": 2022
       }
-    ],
-    "sources": [
-      "https://prod2.lnr.fr/actualite/histoire-de-blason-soyaux-angouleme-xv-le-coup-de-canon",
-      "https://prod2.lnr.fr/calendrier-et-resultats/2024-2025/barrage",
-      "https://api.ligueidf.ffr.fr/wp-content/uploads/2023/03/2122-proces-verbal-13eme-assemblee-generale-ordinaire-18-06-22.pdf"
     ]
   },
   "25": {
@@ -693,11 +539,6 @@
         "finish": "final",
         "year": 2016
       }
-    ],
-    "sources": [
-      "https://www.stade-aurillacois.fr/club/",
-      "https://prod2.lnr.fr/actualite/la-finale-d-accession-guichets-fermes",
-      "https://prod2.lnr.fr/actualite/pro-d2-l-historique-des-finales-d-accession"
     ]
   },
   "26": {
@@ -719,17 +560,11 @@
         "finish": "final",
         "year": 2023
       }
-    ],
-    "sources": [
-      "https://www.usdaxomnisports.fr/notre-histoire/",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://prod2.lnr.fr/actualite/pro-d2-l-historique-des-finales-d-accession",
-      "https://api.ligueaura.ffr.fr/wp-content/uploads/2024/05/pv-ago-08-07-23-riom-es-montagnes.pdf"
     ]
   },
   "27": {
     "founded": 1903,
-    "bio": "Le noir a remplacé le blanc sur le maillot en hommage aux morts de la Grande Guerre. Le Grand Bouclier de 1967 a inscrit le Vert et Noir au palmarès national.",
+    "bio": "Le noir a remplacé le blanc sur le maillot en hommage aux morts de la Grande Guerre. Le Grand Bouclier de 1967 a inscrit le club au palmarès national.",
     "results": [
       {
         "competition": "elite",
@@ -741,11 +576,6 @@
         "titles": 3,
         "year": 2025
       }
-    ],
-    "sources": [
-      "https://prod2.lnr.fr/actualite/histoire-de-blason-us-montauban-le-noir-du-souvenir-et-le-vert-de-lespoir",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://prod2.lnr.fr/actualite/victoires-consecutives-records-de-points-et-dessais-les-stats-marquantes-de-prod2"
     ]
   },
   "28": {
@@ -757,10 +587,6 @@
         "finish": "semi",
         "year": 2022
       }
-    ],
-    "sources": [
-      "https://www.usonneversrugby.com/notre-histoire",
-      "https://prod2.lnr.fr/calendrier-et-resultats/2021-2022/demi-finales"
     ]
   },
   "29": {
@@ -777,10 +603,6 @@
         "titles": 1,
         "year": 2023
       }
-    ],
-    "sources": [
-      "https://prod2.lnr.fr/actualite/histoire-de-blason-valence-romans-le-rugissement-des-damiers",
-      "https://prod2.lnr.fr/calendrier-et-resultats/2025-2026/barrage"
     ]
   },
   "30": {
@@ -808,15 +630,6 @@
         "titles": 2,
         "year": 2025
       }
-    ],
-    "sources": [
-      "https://www.bathrugby.com/club/honours-board",
-      "https://www.bathrugby.com/content/bath-rugby-unique-player-numbers",
-      "https://historical-stats.epcrugby.com/champions-cup/history/roll-of-honour/",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://www.bathrugby.com/content/match-highlights-bath-rugby-v-leicester-tigers-gallagher-premiership-final",
-      "https://www.epcrugby.com/challenge-cup/content/official-investec-champions-cup-and-epcr-challenge-pools-confirmed-for-202627-season",
-      "https://www.quins.co.uk/bath-rugby-club"
     ]
   },
   "31": {
@@ -838,13 +651,6 @@
         "finish": "semi",
         "year": 2025
       }
-    ],
-    "sources": [
-      "https://bristolrugbycombination.co.uk/history",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://www.premrugby.com/clubs/bristol-bears/fixtures-results",
-      "https://www.bathrugby.com/content/match-roundup-bath-rugby-34-20-bristol-bears-gp-play-off",
-      "https://shura.shu.ac.uk/32542/1/Catlin_2022_PhD_ProfessionalisationAndCompetitiveBalance.pdf"
     ]
   },
   "32": {
@@ -871,13 +677,6 @@
         "finish": "semi",
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.exeterchiefs.co.uk/club/history",
-      "https://premrugby.com/content/premiership-final-records-2003-2020",
-      "https://www.exeterchiefs.co.uk/match-center/northampton-saints-v-exeter-chiefs-prem-final",
-      "https://historical-stats.epcrugby.com/champions-cup/history/roll-of-honour/",
-      "https://www.epcrugby.com/challenge-cup/content/ulster-rugby-book-bilbao-spot-after-dominant-semi-final"
     ]
   },
   "33": {
@@ -899,14 +698,6 @@
         "finish": "semi",
         "year": 2001
       }
-    ],
-    "sources": [
-      "https://www.gloucesterrugby.co.uk/club",
-      "https://www.gloucestershire.gov.uk/archives/learning-for-all/online-exhibitions/kingsholm-gloucester-centurions-and-kings/",
-      "https://premrugby.com/content/premiership-final-records-2003-2020",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://www.gloucesterrugbyheritage.org.uk/content/people/player_profiles/tony-windo",
-      "https://www.gloucesterrugbyheritage.org.uk/content/people/player_profiles/andy_hazell"
     ]
   },
   "34": {
@@ -933,15 +724,6 @@
         "titles": 1,
         "year": 2006
       }
-    ],
-    "sources": [
-      "https://worldrugbymuseum.com/from-the-vaults/museum-collection/fromthevaults-harlequins-cap-1920-21",
-      "https://premrugby.com/content/greatest-comebacks-in-premiership-rugby-history",
-      "https://premrugby.com/content/premiership-rugby-final-stat-attack",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://www.epcrugby.com/champions-cup/matches/276408/match-report",
-      "https://premrugby.com/content/bt-sport-to-showcase-rugbys-stories",
-      "https://shura.shu.ac.uk/32542/1/Catlin_2022_PhD_ProfessionalisationAndCompetitiveBalance.pdf"
     ]
   },
   "35": {
@@ -975,14 +757,6 @@
         "finish": "final",
         "year": 2021
       }
-    ],
-    "sources": [
-      "https://www.leicestertigers.com/club/history",
-      "https://www.premrugby.com/content/play-off-preview-leicester-tigers-v-sale-sharks",
-      "https://www.premrugby.com/match-centre/267747/season-stats",
-      "https://historical-stats.epcrugby.com/champions-cup/history/roll-of-honour/",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://www.bathrugby.com/content/match-highlights-bath-rugby-v-leicester-tigers-gallagher-premiership-final"
     ]
   },
   "36": {
@@ -1009,17 +783,6 @@
         "finish": "quarter",
         "year": 2005
       }
-    ],
-    "sources": [
-      "https://www.premrugby.com/clubs/newcastle-redbulls/squad",
-      "https://research.ncl.ac.uk/decte/toon/photo.html?src=.%2Fassets%2Fimages%2Fthemes%2Fsport%2Fdectepicf201.jpg",
-      "https://premrugby.com/content/a-statistical-look-back-through-the-premiership-rugby-archives",
-      "https://d2eq6t2r9q1quu.cloudfront.net/wp-content/uploads/2022/12/20221112_GRH.pdf",
-      "https://premrugby.com/content/four-more-years-for-captain-will-welch-at-newcastle-falcons",
-      "https://tournamentguides.epcrugby.com/gallery/",
-      "https://shura.shu.ac.uk/32542/1/Catlin_2022_PhD_ProfessionalisationAndCompetitiveBalance.pdf",
-      "https://www.quins.co.uk/newcastle-falcons-rugby-club",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/heineken-champions-cup-spotlight-pool-5"
     ]
   },
   "37": {
@@ -1052,17 +815,6 @@
         "titles": 3,
         "year": 2008
       }
-    ],
-    "sources": [
-      "https://www.northamptonsaintsfoundation.org/heritage",
-      "https://www.northamptonsaints.co.uk/sites/default/files/2025-07/saints-accounts-2014.pdf",
-      "https://www.northamptonsaints.co.uk/news/george-furbank-named-northampton-saints-new-club-captain",
-      "https://www.exeterchiefs.co.uk/match-center/northampton-saints-v-exeter-chiefs-prem-final",
-      "https://historical-stats.epcrugby.com/champions-cup/history/roll-of-honour/",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://www.northamptonsaints.co.uk/club/history/all-time-records",
-      "https://www.northamptonsaints.co.uk/news/an-audience-with-bruce-reihana",
-      "https://www.quins.co.uk/northampton-saints-rugby-club"
     ]
   },
   "38": {
@@ -1089,15 +841,6 @@
         "finish": "quarter",
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.salesharks.com/25-years-of-sale-sharks/history-3/",
-      "https://www.salefc.com/about-us",
-      "https://premrugby.com/content/premiership-final-records-2003-2020",
-      "https://saracens.com/famous-fixtures-saracens-see-off-sale-for-premiership-title/",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://www.salesharks.com/about-history/",
-      "https://www.epcrugby.com/champions-cup/matches/288419/season-stats"
     ]
   },
   "39": {
@@ -1124,13 +867,6 @@
         "finish": "semi",
         "year": 2022
       }
-    ],
-    "sources": [
-      "https://saracens.com/early-days/",
-      "https://saracens.com/famous-fixtures-saracens-see-off-sale-for-premiership-title/",
-      "https://saracens.com/saracens-confirm-departing-players/",
-      "https://historical-stats.epcrugby.com/champions-cup/history/roll-of-honour/",
-      "https://historical-stats.epcrugby.com/report/toulon-edge-out-london-irish-to-book-saracens-semi-final/"
     ]
   },
   "40": {
@@ -1152,11 +888,6 @@
         "titles": 1,
         "year": 2013
       }
-    ],
-    "sources": [
-      "https://www.irishrugby.ie/2005/09/02/celtic-league-2005-06-leinster",
-      "https://www.leinsterrugby.ie/teams/stats/",
-      "https://stats.unitedrugby.com/match-centre/table/2025-26"
     ]
   },
   "41": {
@@ -1179,11 +910,6 @@
         "titles": 2,
         "year": 2008
       }
-    ],
-    "sources": [
-      "https://www.munsterrugby.ie/timeline/1879/",
-      "https://www.munsterrugby.ie/the-club/about-munster-rugby/history-timeline/",
-      "https://www.munsterrugby.ie/report/report-munster-win-incredible-urc-decider/"
     ]
   },
   "42": {
@@ -1205,11 +931,6 @@
         "finish": "final",
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.irishrugby.ie/2005/09/02/celtic-league-2005-06-ulster/amp/",
-      "https://ulster.rugby/rugby-in-ulster/ulster-branch/about-us",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/"
     ]
   },
   "43": {
@@ -1226,10 +947,6 @@
         "finish": "semi",
         "year": 2010
       }
-    ],
-    "sources": [
-      "https://www.connachtrugby.ie/about/history/272/",
-      "https://www.irishrugby.ie/2010/04/29/amlin-challenge-cup-preview-connacht-v-toulon/"
     ]
   },
   "44": {
@@ -1251,12 +968,6 @@
         "finish": "quarter",
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://glasgowwarriors.org/about-us/history/",
-      "https://glasgowwarriors.org/about-us/",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://www.epcrugby.com/champions-cup/matches/288418/news"
     ]
   },
   "45": {
@@ -1278,12 +989,6 @@
         "finish": "final",
         "year": 2015
       }
-    ],
-    "sources": [
-      "https://edinburghrugby.org/about-us/history/",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/heineken-champions-cup-spotlight-pool-5",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://www.irishrugby.ie/2009/05/18/magners-league-round-18-review-2"
     ]
   },
   "46": {
@@ -1305,13 +1010,6 @@
         "finish": "final",
         "year": 1996
       }
-    ],
-    "sources": [
-      "https://www.cardiffrugby.wales/about-us/",
-      "https://www.cardiffrugby.wales/news/reintroducing-cardiff-rugby/",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://www.irishrugby.ie/2007/05/14/magners-league-review",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/heineken-cup-still-the-ultimate-prize-15-years-on"
     ]
   },
   "47": {
@@ -1328,11 +1026,6 @@
         "finish": "semi",
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.dragonsrfc.wales/about.html",
-      "https://www.epcrugby.com/challenge-cup/content/official-investec-champions-cup-and-epcr-challenge-pools-confirmed-for-202627-season",
-      "https://www.irishrugby.ie/2007/05/14/magners-league-review"
     ]
   },
   "48": {
@@ -1354,12 +1047,6 @@
         "finish": "quarter",
         "year": 2025
       }
-    ],
-    "sources": [
-      "https://www.ospreysrugby.com/club/our-story",
-      "https://cdn.ospreysrugby.com/news/ospreys-through-years-successes-throughout-our-history",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/can-you-name-ospreys-starting-xv-from-the-2010-heineken-cup-quarter-final",
-      "https://www.epcrugby.com/challenge-cup/matches/282784/news"
     ]
   },
   "49": {
@@ -1376,12 +1063,6 @@
         "finish": "semi",
         "year": 2018
       }
-    ],
-    "sources": [
-      "https://www.scarlets.wales/article/150-years-of-scarlets-the-2003-04-title-showdown/",
-      "https://www.scarlets.wales/article/once-a-scarlet-always-a-scarlet-club-expands-former-players-programme/",
-      "https://www.epcrugby.com/european-professional-club-rugby/content/on-this-day-scarlets-29-la-rochelle-17",
-      "https://www.scarlets.wales/article/scarlets-statement-llanelli-rfc/"
     ]
   },
   "50": {
@@ -1398,13 +1079,6 @@
         "finish": "semi",
         "year": 2024
       }
-    ],
-    "sources": [
-      "https://benettonrugby.it/club/la-storia/",
-      "https://benettonrugby.it/21665-2/",
-      "https://benettonrugby.it/a-pretoria-dei-leoni-gladiatori-sfiorano-l%E2%80%B2impresa-30-23-per-i-bulls/",
-      "https://www.epcrugby.com/champions-cup/content/cardiff-crash-out-at-benetton",
-      "https://www.epcrugby.com/challenge-cup/content/epcr-challenge-cup-confirmed-semi-final-matches-details-venues-dates-times"
     ]
   },
   "51": {
@@ -1416,11 +1090,6 @@
         "rank": 16,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.zebreparma.it/en-ww/who-we-are.aspx",
-      "https://www.epcrugby.com/challenge-cup/content/round-of-16-dates-kick-off-times",
-      "https://saru-umbraco.azurewebsites.net/tournaments/vodacom-united-rugby-championship/"
     ]
   },
   "52": {
@@ -1442,11 +1111,6 @@
         "finish": "quarter",
         "year": 2023
       }
-    ],
-    "sources": [
-      "https://stormers.co.za/our-history/",
-      "https://stormers.co.za/fixtures-announced-for-dhl-stormers-vodacom-urc-title-defence/",
-      "https://www.epcrugby.com/champions-cup/content/dhl-stormers-too-good-for-quins"
     ]
   },
   "53": {
@@ -1468,12 +1132,6 @@
         "finish": "quarter",
         "year": 2024
       }
-    ],
-    "sources": [
-      "https://bullsrugby.co.za/1997-british-irish-lions-tamers/",
-      "https://super.rugby/superrugby/about-super-rugby/past-winners/",
-      "https://stats.unitedrugby.com/match-centre/table/2025-26",
-      "https://www.epcrugby.com/champions-cup/matches/276406/news"
     ]
   },
   "54": {
@@ -1500,14 +1158,6 @@
         "year": 2023
       }
     ],
-    "sources": [
-      "https://sharksrugby.co.za/pages/about",
-      "https://sharksrugby.co.za/blogs/news/when-the-odds-were-against-us-ten-great-sharks-underdog-wins",
-      "https://www.epcrugby.com/challenge-cup/content/penalty-pandemonium-at-hollywoodbets-sharks-munster-as-urc-and-prem-semis-take-shape",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://sharksrugby.co.za/blogs/news/global-partnerships-continue-for-the-sharks",
-      "https://historical-stats.epcrugby.com/report/le-stade-toulousain-retrouve-le-leinster-en-demi-finale/"
-    ],
     "founded": 1995
   },
   "55": {
@@ -1529,13 +1179,6 @@
         "year": 2023
       }
     ],
-    "sources": [
-      "https://lionsrugby.co.za/about-us",
-      "https://stats.unitedrugby.com/match-centre/table/2025-26",
-      "https://www.epcrugby.com/challenge-cup/content/epcr-challenge-cup-final-to-see-new-winner-crowned",
-      "https://www.fscheetahs.co.za/news/toyota-cheetahs-sailing-into-unchartered-waters-20130718",
-      "https://super.rugby/superrugby/news/grand-finalists-the-following-season/"
-    ],
     "founded": 2006
   },
   "56": {
@@ -1552,23 +1195,12 @@
         "finish": "quarter",
         "year": 2018
       }
-    ],
-    "sources": [
-      "https://www.fscheetahs.co.za/news/beserings-balbesit-en-verdediging-pla-toyota-cheetahs-20140311",
-      "https://www.fscheetahs.co.za/news/toyota-cheetahs-out-of-vodacom-super-rugby-qualifiers-review-20130722",
-      "https://www.fscheetahs.co.za/news/a-special-milestone-for-oupa-mohoje-20230426",
-      "https://www.epcrugby.com/challenge-cup/content/black-lion-and-toyota-cheetahs-to-continue-challenge-cup-participation"
     ]
   },
   "57": {
     "founded": 2021,
     "bio": "Cette équipe professionnelle de Tbilissi s’est imposée dans les quatre premières éditions de la compétition européenne créée pour les fédérations émergentes. Elle a rejoint le deuxième tournoi continental sur invitation en 2023.",
-    "results": [],
-    "sources": [
-      "https://www.epcrugby.com/challenge-cup/content/black-lion-georgian-rugby-epcr-challenge-cup-levan-ghvaberidze-interview",
-      "https://www.rugbyeurope.eu/news/black-lion-win-fourth-super-cup-title",
-      "https://www.rugbyeurope.eu/news/two-exciting-match-ups-as-pool-a-of-the-re-super-cup-gets-underway"
-    ]
+    "results": []
   },
   "58": {
     "founded": 1996,
@@ -1584,10 +1216,6 @@
         "titles": 1,
         "year": 2021
       }
-    ],
-    "sources": [
-      "https://www.blues.rugby/who-we-are",
-      "https://super.rugby/superrugby/about-super-rugby/past-winners/"
     ]
   },
   "59": {
@@ -1604,11 +1232,6 @@
         "titles": 1,
         "year": 2020
       }
-    ],
-    "sources": [
-      "https://brumbies.rugby/about/about-us/history",
-      "https://brumbies.rugby/news/2020/09/21/brumbies-claim-super-rugby-title",
-      "https://super.rugby/superrugby/about-super-rugby/past-winners/"
     ]
   },
   "60": {
@@ -1625,12 +1248,6 @@
         "finish": "final",
         "year": 2021
       }
-    ],
-    "sources": [
-      "https://chiefs.co.nz/about-us",
-      "https://super.rugby/superrugby/about-super-rugby/past-winners/",
-      "https://super.rugby/superrugby/about-super-rugby/",
-      "https://super.rugby/superrugby/news/hurricanes-claim-2026-super-rugby-pacific-title-with-record-victory-over-chiefs/"
     ]
   },
   "61": {
@@ -1647,11 +1264,6 @@
         "titles": 2,
         "year": 2021
       }
-    ],
-    "sources": [
-      "https://www.crusaders.co.nz/about/our-legacy",
-      "https://super.rugby/superrugby/about-super-rugby/past-winners/",
-      "https://super.rugby/superrugby/competition-stats/all-time-records/"
     ]
   },
   "62": {
@@ -1663,13 +1275,6 @@
         "finish": "quarter",
         "year": 2024
       }
-    ],
-    "sources": [
-      "https://www.rugby.com.au/news/2017/09/30/perth-brisbane-nrc-match",
-      "https://drua.rugby/content/the-sledgehammer-returns-to-the-drua",
-      "https://super.rugby/superrugby/about-super-rugby/tournament-format/",
-      "https://super.rugby/superrugby/news/drua-seal-super-rugby-finals-berth-as-reds-wilt-in-fiji/",
-      "https://super.rugby/superrugby/news/2024-super-rugby-pacific-semi-finals-confirmed/"
     ]
   },
   "63": {
@@ -1686,11 +1291,6 @@
         "finish": "final",
         "year": 2021
       }
-    ],
-    "sources": [
-      "https://thehighlanders.co.nz/club/heritage-and-history/",
-      "https://super.rugby/superrugby/about-super-rugby/past-winners/",
-      "https://super.rugby/superrugby/fixtures/archives/2021-super-rugby-trans-tasman/"
     ]
   },
   "64": {
@@ -1708,11 +1308,6 @@
         "wonFinal": true,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.hurricanes.co.nz/about-us/history",
-      "https://super.rugby/superrugby/about-super-rugby/past-winners/",
-      "https://super.rugby/superrugby/news/hurricanes-claim-2026-super-rugby-pacific-title-with-record-victory-over-chiefs/"
     ]
   },
   "65": {
@@ -1729,12 +1324,6 @@
         "titles": 1,
         "year": 2021
       }
-    ],
-    "sources": [
-      "https://reds.rugby/about/history/queensland-reds-history",
-      "https://reds.rugby/about/history",
-      "https://reds.rugby/about/history/super-rugby-history",
-      "https://super.rugby/superrugby/about-super-rugby/past-winners/"
     ]
   },
   "66": {
@@ -1746,11 +1335,6 @@
         "titles": 1,
         "year": 2014
       }
-    ],
-    "sources": [
-      "https://waratahs.rugby/news/nsw-waratahs-ready-to-live-up-to-the-history-pride-and-stakes-of-queensland-reds-derby-2025313",
-      "https://www.rugby.com.au/news/waratahs-and-wallabies-great-tim-gavin-inducted-into-hall-of-champions-2024109",
-      "https://super.rugby/superrugby/about-super-rugby/past-winners/"
     ]
   },
   "67": {
@@ -1767,12 +1351,6 @@
         "finish": "semi",
         "year": 2021
       }
-    ],
-    "sources": [
-      "https://westernforce.rugby/news/force-celebrate-20th-anniversary-brumbies-game-202557",
-      "https://westernforce.rugby/news/special-message-from-the-ceo",
-      "https://super.rugby/superrugby/competition-stats/",
-      "https://brumbies.rugby/news/2021/05/01/super-rugby-au-brumbies-match-report-western-force-semi-final"
     ]
   },
   "68": {
@@ -1789,11 +1367,6 @@
         "titles": 2,
         "year": 1973
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2025",
-      "https://league-one.jp/news/2671"
     ]
   },
   "69": {
@@ -1810,11 +1383,6 @@
         "rank": 2,
         "year": 2023
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2022",
-      "https://league-one.jp/standings/?year=2025"
     ]
   },
   "70": {
@@ -1831,12 +1399,6 @@
         "titles": 2,
         "year": 2019
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2025",
-      "https://league-one.jp/en/news/181",
-      "https://www.rugby-japan.jp/news/49617"
     ]
   },
   "71": {
@@ -1854,10 +1416,6 @@
         "wonFinal": true,
         "year": 2023
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2022"
     ]
   },
   "72": {
@@ -1874,12 +1432,6 @@
         "rank": 3,
         "year": 2022
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2021",
-      "https://league-one.jp/standings/?year=2024",
-      "https://www.mhi.com/dynaboars/jp/team.html"
     ]
   },
   "73": {
@@ -1896,15 +1448,11 @@
         "titles": 5,
         "year": 2021
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2021"
     ]
   },
   "74": {
     "founded": 1982,
-    "bio": "Vingt-six salariés lancent l’équipe en 1982. Deux décennies plus tard, elle participe à la première édition de la ligue nationale, puis remporte la coupe du Japon en 2015.",
+    "bio": "Vingt-six salariés lancent l’équipe en 1982. Deux décennies plus tard, elle participe à la première édition de la ligue nationale, puis remporte le championnat national du Japon en 2015.",
     "results": [
       {
         "competition": "jlo-d1",
@@ -1916,10 +1464,6 @@
         "titles": 1,
         "year": 2015
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2024"
     ]
   },
   "75": {
@@ -1936,10 +1480,6 @@
         "titles": 5,
         "year": 2018
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2021"
     ]
   },
   "76": {
@@ -1956,11 +1496,6 @@
         "titles": 5,
         "year": 2010
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2023",
-      "https://league-one.jp/standings/?year=2024"
     ]
   },
   "77": {
@@ -1977,10 +1512,6 @@
         "titles": 3,
         "year": 1987
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2021"
     ]
   },
   "78": {
@@ -1997,13 +1528,6 @@
         "titles": 2,
         "year": 2024
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2022",
-      "https://league-one.jp/standings/?year=2023",
-      "https://league-one.jp/standings/?year=2025",
-      "https://league-one.jp/news/1551"
     ]
   },
   "79": {
@@ -2015,10 +1539,6 @@
         "rank": 3,
         "year": 2023
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2022"
     ]
   },
   "80": {
@@ -2040,13 +1560,6 @@
         "rank": 3,
         "year": 2011
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2022",
-      "https://league-one.jp/standings/?year=2024",
-      "https://league-one.jp/news/6012",
-      "https://league-one.jp/en/news/200"
     ]
   },
   "81": {
@@ -2072,16 +1585,11 @@
         "competition": "jp-national",
         "titles": 6
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2021",
-      "https://league-one.jp/standings/?year=2023"
     ]
   },
   "82": {
     "founded": 1976,
-    "bio": "L’équipe d’un groupe de construction a longtemps joué dans les ligues régionales. Son titre régional de 2019 marque un tournant sur le chemin de sa deuxième place en Division 2 en 2026.",
+    "bio": "L’équipe d’un groupe de construction a longtemps joué dans les ligues régionales. Son titre régional de 2019 marque un tournant sur le chemin de sa deuxième place en deuxième division en 2026.",
     "results": [
       {
         "competition": "jlo-d2",
@@ -2093,11 +1601,6 @@
         "rank": 2,
         "year": 2024
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2023",
-      "https://league-one.jp/standings/?year=2025"
     ]
   },
   "83": {
@@ -2114,13 +1617,6 @@
         "rank": 2,
         "year": 2023
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2022",
-      "https://league-one.jp/standings/?year=2025",
-      "https://www.kyudenvoltex.com/special/37",
-      "https://www.kyudenvoltex.com/backnumber/voltex/history/1953/"
     ]
   },
   "84": {
@@ -2142,12 +1638,6 @@
         "titles": 1,
         "year": 2023
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2021",
-      "https://league-one.jp/standings/?year=2022",
-      "https://league-one.jp/standings/?year=2024"
     ]
   },
   "85": {
@@ -2159,10 +1649,6 @@
         "rank": 2,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2025"
     ]
   },
   "86": {
@@ -2179,13 +1665,6 @@
         "titles": 1,
         "year": 2022
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2021",
-      "https://league-one.jp/standings/?year=2024",
-      "https://league-one.jp/standings/?year=2025",
-      "https://league-one.jp/news/6010"
     ]
   },
   "87": {
@@ -2201,14 +1680,6 @@
         "titles": 2,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://league-one.jp/lp/pdf-viewer/web/file/2024-25_media_guide.pdf",
-      "https://league-one.jp/standings/?year=2021",
-      "https://league-one.jp/standings/?year=2024",
-      "https://league-one.jp/standings/?year=2025",
-      "https://www.mazda.com/ja/about/sports/",
-      "https://newsroom.mazda.com/ja/publicity/release/2021/202110/211004a.html"
     ]
   },
   "88": {
@@ -2220,11 +1691,6 @@
         "rank": 6,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://monclubhouse.ffr.fr/clubs/c-a-perigourdin",
-      "https://perigueux.fr/fileadmin/user_upload/fichiers/02-MA-MAIRIE-PRATIQUE/02-03-les-conseils-municipaux/PDF/2025/D2025-081-ConvMAD-Filature-CAPRugby.pdf",
-      "https://monclubhouse.ffr.fr/nationales/nationale/qualification-44286/classements"
     ]
   },
   "89": {
@@ -2257,17 +1723,11 @@
         "wonFinal": true,
         "year": 1997
       }
-    ],
-    "sources": [
-      "https://csbj-rugby.fr/le-club/notre-histoire/",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://prod2.lnr.fr/actualite/victoires-consecutives-records-de-points-et-dessais-les-stats-marquantes-de-prod2",
-      "https://monclubhouse.ffr.fr/nationales/nationale/qualification-38190/classements"
     ]
   },
   "90": {
     "founded": 1899,
-    "bio": "Des collégiens ont lancé l’aventure au bord du Rhône. En 1937, les Bleu et Blanc battent Clermont-Ferrand Volcans XV en finale et rapportent le Grand Bouclier.",
+    "bio": "Des collégiens ont lancé l’aventure au bord du Rhône. En 1937, les Viennois battent Clermont-Ferrand Volcans XV en finale et rapportent le Grand Bouclier.",
     "results": [
       {
         "competition": "elite",
@@ -2285,11 +1745,6 @@
         "rank": 13,
         "year": 2024
       }
-    ],
-    "sources": [
-      "https://csvienne-rugby.com/histoire/",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://monclubhouse.ffr.fr/nationales/nationale/qualification-38190/classements"
     ]
   },
   "91": {
@@ -2301,19 +1756,12 @@
         "rank": 12,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.omrugby.com/histoire-du-club/",
-      "https://monclubhouse.ffr.fr/nationales/nationale/qualification-44286/classements"
     ]
   },
   "92": {
     "founded": 1966,
     "bio": "Le club a gravi les échelons jusqu’à affronter les grandes équipes des années 1980. En 1993, il gagne le championnat du groupe B2 et la coupe fédérale.",
-    "results": [],
-    "sources": [
-      "https://rugbycluborleans.com/le-club/histoire-palmares/"
-    ]
+    "results": []
   },
   "93": {
     "founded": 1961,
@@ -2324,10 +1772,6 @@
         "rank": 11,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.rennes-rugby.bzh/vie-du-club/plus-de-50-ans-de-passion",
-      "https://monclubhouse.ffr.fr/nationales/nationale/qualification-44286/classements"
     ]
   },
   "94": {
@@ -2339,10 +1783,6 @@
         "finish": "semi",
         "year": 2025
       }
-    ],
-    "sources": [
-      "https://rouennormandierugby.fr/le-club/",
-      "https://amp.ligueoccitanie.ffr.fr/actualites/nationale-la-finale-en-direct-sur-france-rugby"
     ]
   },
   "95": {
@@ -2354,25 +1794,17 @@
         "rank": 5,
         "year": 2024
       }
-    ],
-    "sources": [
-      "https://www.rcsuresnes.fr/presentation-du-rugby-club-suresnes/",
-      "https://monclubhouse.ffr.fr/nationales/nationale/qualification-38190/classements"
     ]
   },
   "96": {
     "founded": 1971,
-    "bio": "Le lion des Bleu et Noir accompagne une identité de club formateur. L’équipe première a suivi la même voie ascendante jusqu’au rugby professionnel.",
+    "bio": "L’emblème au lion accompagne une identité de club formateur. L’équipe première a suivi la même voie ascendante jusqu’au rugby professionnel.",
     "results": [
       {
         "competition": "nationale",
         "titles": 1,
         "year": 2022
       }
-    ],
-    "sources": [
-      "https://www.rcmessonne.com/notre-histoire/",
-      "https://api.ligueidf.ffr.fr/wp-content/uploads/2023/03/2122-proces-verbal-13eme-assemblee-generale-ordinaire-18-06-22.pdf"
     ]
   },
   "97": {
@@ -2389,11 +1821,6 @@
         "finish": "semi",
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.sca-albi.fr/histoire-du-club/",
-      "https://monclubhouse.ffr.fr/nationales/nationale/phase-finale-47803",
-      "https://prod2.lnr.fr/actualite/pro-d2-l-historique-des-finales-d-accession"
     ]
   },
   "98": {
@@ -2410,12 +1837,6 @@
         "titles": 2,
         "year": 2002
       }
-    ],
-    "sources": [
-      "https://www.stademontoisrugby.fr/club/la-sasp/historique.html",
-      "https://top14.lnr.fr/actualite/palmares-top-14-tous-les-champions-du-championnat-de-france-de-rugby",
-      "https://prod2.lnr.fr/actualite/histoire-de-blason-mont-de-marsan-des-couleurs-originales-et-inimitables",
-      "https://www.stademontoisrugby.fr/actualites/toutes-les-actualites/pros/6474-un-peuple-un-maillot-une-histoire.html"
     ]
   },
   "99": {
@@ -2427,11 +1848,6 @@
         "finish": "final",
         "year": 2025
       }
-    ],
-    "sources": [
-      "https://soc-rugby.com/manifesto/",
-      "https://monclubhouse.ffr.fr/actualites/les-champions-2025",
-      "https://prod2.lnr.fr/actualite/carcassonne-sacre-champion-de-nationale-retrouve-la-prod2"
     ]
   },
   "100": {
@@ -2448,12 +1864,6 @@
         "titles": 1,
         "year": 2021
       }
-    ],
-    "sources": [
-      "https://monclubhouse.ffr.fr/clubs/u-s-bressane",
-      "https://monclubhouse.ffr.fr/actualites/nationale-la-finale-a-bourg-en-bresse",
-      "https://usbparugby.com/wp-content/uploads/PLAQUETTE-SEMINAIRE-2.pdf",
-      "https://prod2.lnr.fr/actualite/victoires-consecutives-records-de-points-et-dessais-les-stats-marquantes-de-prod2"
     ]
   },
   "101": {
@@ -2470,16 +1880,11 @@
         "titles": 1,
         "year": 2025
       }
-    ],
-    "sources": [
-      "https://www.uscarcassonne.com/historique/",
-      "https://prod2.lnr.fr/actualite/carcassonne-sacre-champion-de-nationale-retrouve-la-prod2",
-      "https://www.uscarcassonne.com/2025/05/20/le-bouclier-presente-a-la-cite-medievale/"
     ]
   },
   "102": {
     "founded": 1881,
-    "bio": "Le premier capitaine était le neveu du fondateur d’une célèbre distillerie de gin. Après avoir frôlé la disparition dans les années 1950, le club a gravi cinq échelons entre 2006 et 2019.",
+    "bio": "Le premier capitaine était le neveu d’un distillateur. Après avoir frôlé la disparition dans les années 1950, le club a gravi cinq échelons entre 2006 et 2019.",
     "results": [
       {
         "competition": "eng-third",
@@ -2491,10 +1896,6 @@
         "rank": 5,
         "year": 2020
       }
-    ],
-    "sources": [
-      "https://www.ampthillrufc.com/from-tanqueray-to-the-championship/",
-      "https://www.ampthillrufc.com/wp-content/uploads/2020/03/1stXV_Nottingham_12102019.pdf"
     ]
   },
   "103": {
@@ -2511,13 +1912,6 @@
         "titles": 1,
         "year": 1995
       }
-    ],
-    "sources": [
-      "https://bedfordrugby.co.uk/club",
-      "https://bedfordrugby.co.uk/news/2020/04/rfu-club-competition-victory-45-years",
-      "https://bedfordrugby.co.uk/news/2026/05/report-heartbreak-champ-final",
-      "https://ealingtrailfinders.com/table/championship-2025-2026/",
-      "https://bedfordrugby.co.uk/news/2025/04/30-years-courage-league-three-success"
     ]
   },
   "104": {
@@ -2529,12 +1923,6 @@
         "rank": 2,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://blackheathrugby.co.uk/our-history/",
-      "https://nationalleaguerugby.com/round-26-rotherham-and-bury-st-edmunds-clinch-titles-on-breathless-final-day/",
-      "https://nationalleaguerugby.com/the-previews-national-one/",
-      "https://blackheathrugby.co.uk/a-welcome-message-from-our-president/"
     ]
   },
   "105": {
@@ -2551,11 +1939,6 @@
         "rank": 11,
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://caldyrugbyclub.com/about-caldy-rfc/",
-      "https://nationalleaguerugby.com/caldy-are-championship-material-and-hull-hit-historic-heights/",
-      "https://ealingtrailfinders.com/table/championship-2025-2026/"
     ]
   },
   "106": {
@@ -2572,12 +1955,6 @@
         "finish": "quarter",
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.chinnor-rfc.com/news/champions-2845160.html",
-      "https://nationalleaguerugby.com/a-champion-weekend-chinnor-esher-and-dings-claim-promotion-but-for-some-it-all-rests-on-the-final-day/",
-      "https://warriors.co.uk/news/warriors-victorious-at-sixways-in-champ-quarter-final/",
-      "https://www.chinnor-rfc.com/news/welcome-to-the-bird-in-hand-2606683.html"
     ]
   },
   "107": {
@@ -2594,11 +1971,6 @@
         "titles": 1,
         "year": 2003
       }
-    ],
-    "sources": [
-      "https://cornish-pirates.com/about-us/our-history/",
-      "https://www.pirates-rfc.co.uk/honours/league_cup_honours.htm",
-      "https://ealingtrailfinders.com/table/championship-2023-2024/"
     ]
   },
   "108": {
@@ -2615,11 +1987,6 @@
         "finish": "semi",
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://coventryrugby.co.uk/our-club/heritage",
-      "https://www.drfc.co.uk/clubs/coventry/",
-      "https://coventryrugby.co.uk/news/coventry%E2%80%99s-play-off-journey-ends-at-goldington-road"
     ]
   },
   "109": {
@@ -2636,12 +2003,6 @@
         "titles": 2,
         "year": 2014
       }
-    ],
-    "sources": [
-      "https://www.drfc.co.uk/history/",
-      "https://www.drfc.co.uk/our-heritage/",
-      "https://www.drfc.co.uk/wp-content/uploads/2023/04/Commercial-Brochure.pdf",
-      "https://ealingtrailfinders.com/table/championship-2024-2025/"
     ]
   },
   "110": {
@@ -2658,16 +2019,6 @@
         "titles": 2,
         "year": 2015
       }
-    ],
-    "sources": [
-      "https://ealingtrailfinders.com/product/trailfinders-est-1871-nike-express-hoodie/",
-      "https://ealingtrailfinders.com/event/caldy-vs-ealing-trailfinders-4/",
-      "https://ealingtrailfinders.com/tag/2025-26/",
-      "https://ealingtrailfinders.com/event/ealing-trailfinders-semi-final/",
-      "https://ealingtrailfinders.com/event/2176/",
-      "https://ealingtrailfinders.com/table/championship-2025-2026/",
-      "https://www.drfc.co.uk/clubs/ealing-trailfinders/",
-      "https://ealingtrailfinders.com/thank-you-to-our-2023-2024-leavers/"
     ]
   },
   "111": {
@@ -2684,10 +2035,6 @@
         "finish": "quarter",
         "year": 2026
       }
-    ],
-    "sources": [
-      "https://www.hartpury.ac.uk/rugby/the-hartpury-rfc-story/",
-      "https://www.hartpury.ac.uk/rugby/hartpury-rfc-match-reports-news/hartpury-rfc-vs-coventry-a-champ-quarter-final-match-report-28-25/"
     ]
   },
   "112": {
@@ -2699,11 +2046,6 @@
         "finish": "semi",
         "year": 2013
       }
-    ],
-    "sources": [
-      "https://www.nottinghamrugby.co.uk/150-years-of-nottingham-rugby",
-      "https://www.drfc.co.uk/clubs/nottingham-rugby/",
-      "https://bedfordrugby.co.uk/download_file/force/502/2055"
     ]
   },
   "113": {
@@ -2720,13 +2062,6 @@
         "titles": 1,
         "year": 1997
       }
-    ],
-    "sources": [
-      "https://www.richmondfc.co.uk/news/welcome-to-richmond-rugby-rugbys-original-2982839.html",
-      "https://ramsrugby.com/news/the-history-of-richmond/",
-      "https://www.richmondfc.co.uk/a/club-history-60700.html?page=1",
-      "https://shura.shu.ac.uk/32542/1/Catlin_2022_PhD_ProfessionalisationAndCompetitiveBalance.pdf",
-      "https://www.richmondfc.co.uk/news/back-where-we-want-to-be-richmond-promoted-to-the-championship-2911343.html"
     ]
   },
   "114": {
@@ -2743,12 +2078,6 @@
         "titles": 3,
         "year": 2003
       }
-    ],
-    "sources": [
-      "https://ramsrugby.com/news/the-history-of-rotherham-titans/",
-      "https://titans-rugby.com/match-reports/titans-34-sale-fc-26/",
-      "https://titans-rugby.com/news/team-news-titans-vs-bedford-blues/",
-      "https://shura.shu.ac.uk/32542/1/Catlin_2022_PhD_ProfessionalisationAndCompetitiveBalance.pdf"
     ]
   },
   "115": {
@@ -2765,15 +2094,6 @@
         "finish": "final",
         "year": 2008
       }
-    ],
-    "sources": [
-      "https://warriors.co.uk/about/club-history/",
-      "https://warriors.co.uk/news/worcester-warriors-return-to-professional-rugby/",
-      "https://warriors.co.uk/news/chairmans-end-of-season-statement-2026/",
-      "https://cornish-pirates.com/about-us/our-history/",
-      "https://historical-stats.epcrugby.com/challenge-cup/history/roll-of-honour/",
-      "https://premrugby.com/content/worcester-warriors-legend-chris-pennell-to-leave-sixways",
-      "https://shura.shu.ac.uk/32542/1/Catlin_2022_PhD_ProfessionalisationAndCompetitiveBalance.pdf"
     ]
   }
 }
