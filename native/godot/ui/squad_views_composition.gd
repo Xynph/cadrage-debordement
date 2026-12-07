@@ -96,7 +96,7 @@ static func lineup(app:Control) -> Control:
 		side.add_child(action)
 	var licences: Dictionary = selection.get("nationaleQualification", {})
 	if not licences.is_empty():
-		var bloc := G.wrap("FFR  ·  4 licences B/C dont 1 C maximum  ·  %d à vérifier" % int(licences.unverified), 11, G.MUTED)
+		var bloc := G.wrap("FNR  ·  4 licences B/C dont 1 C maximum  ·  %d à vérifier" % int(licences.unverified), 11, G.MUTED)
 		bloc.name = "NationaleLicenceNotice"
 		var note: Dictionary = licences.get("notice", {})
 		bloc.tooltip_text = str(note.get("summary", "")) + "\n" + str(note.get("detail", ""))
