@@ -38,7 +38,7 @@ const EXTRA={
 };
 
 // Noms inventés (décision de Léo, 06/12/2026) : le jeu de base ne porte aucun nom réel de compétition ; les vrais noms
-// n'existent que dans un pack privé. Tout texte visible lit ces noms ici (nameOf, shortOf, TEAMS, TROPHY, QUOTAS), jamais une chaîne en dur.
+// n'existent que dans un pack privé. Tout texte visible lit ces noms ici (nameOf, shortOf, TEAMS, TROPHY), jamais une chaîne en dur.
 // Noms des compétitions de jeunes (ids de native/engine/youth-matches.cjs et youth-national.cjs).
 const YOUTH={
  'fr-crabos':'Élite Juniors',
@@ -58,7 +58,6 @@ const YOUTH={
 // Équipe invitée de la tournée (compétition « lions-tour »), trophée des clubs français, quotas de joueurs.
 const TEAMS={lions:'Sélection des Îles britanniques'};
 const TROPHY={name:'Le Grand Bouclier',short:'Grand Bouclier'};
-const QUOTAS={formes:'quota de joueurs formés',qualifies:'quota de joueurs qualifiés'};
 // Fédérations et organismes du jeu de base (lot N2) : noms inventés, jamais les vrais sigles. `sigle` sert aux libellés courts.
 const ORGS=Object.freeze({
  fr_federation:{nom:'Fédération nationale de rugby',court:'la Fédération',sigle:'FNR'},
@@ -245,4 +244,4 @@ function apply(model,identities,pack){
  }
 }
 
-module.exports={extras,allIds,allowed,allowedPack,presentation,apply,replacements,renamer,ARTICLES,HORS_CLUBS,baseName,deChampionnat,nameOf,shortOf,YOUTH,TEAMS,TROPHY,QUOTAS,ORGS};
+module.exports={extras,allIds,allowed,allowedPack,presentation,apply,replacements,renamer,ARTICLES,HORS_CLUBS,baseName,deChampionnat,nameOf,shortOf,YOUTH,TEAMS,TROPHY,ORGS};

@@ -70,7 +70,7 @@ const referenceClubs=(champRegistry??nationaleRegistry??japanRegistry??pacificRe
 const clubCountry=nomsNationalite.nationDuClubRegistre;
 const factClubs=Object.fromEntries(referenceClubs.map(club=>[club.id,clubCountry(club)]));
 const factOrigins=Object.fromEntries(referenceClubs.flatMap(club=>club.players.map(player=>[player.id,factClubs[club.id]])));
-// Éligibilité anglaise (joueurs qualifiés) des joueurs non documentés, club par club : native/engine/eqp_eligibilite.json.
+// Éligibilité anglaise (EQP) des joueurs non documentés, club par club : native/engine/eqp_eligibilite.json.
 const eqpEligibilite=JSON.parse(fs.readFileSync(path.join(__dirname,'eqp_eligibilite.json'),'utf8'));
 const factHomes=Object.fromEntries(referenceClubs.flatMap(club=>club.players.map(player=>[player.id,club.id])));
 const nationalFacts=makePlayerFacts(playerFactsCatalogue,factOrigins,factClubs,{regles:eqpEligibilite,homes:factHomes});
@@ -1631,7 +1631,7 @@ function createBridge(options={}){
          }else{
         // Match délégué : « Confier aussi la composition au staff » (cochée par défaut, mémorisée dans la
         // carrière). Cochée, le staff refait la feuille du jour (sélection automatique : autoLineup avant et
-        // après l'entraînement, règle du quota de joueurs formés comprise) ; décochée, la feuille du joueur est inchangée.
+        // après l'entraînement, règle JIFF comprise) ; décochée, la feuille du joueur est inchangée.
         const nativeDelegation=nativePayload.delegated===true&&S.manager?.delegation?S.manager.delegation:null;
         const nativeStaffSheet=!!nativeDelegation&&(nativePayload.composition??nativeDelegation.matchLineup!==false);
         const nativeLineupFlag=nativeDelegation?.lineup;
