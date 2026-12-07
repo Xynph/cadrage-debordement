@@ -31,8 +31,9 @@ function signerInterclub(jeu) {
  const fee = lire(jeu, `nativeSystems.domain('interclubMarket').devisVendeur(${JSON.stringify(c.id)},${c.clubId}).plancher`);
  const offre = jeu.call('affaire_offre', { playerId: c.id, sellerId: c.clubId, fee }).meta.affaire;
  assert.equal(offre.etape, 3);
- const contrat = jeu.call('affaire_devis_contrat', { id: offre.id }).meta.devis.agent.demande;
- assert.equal(jeu.call('affaire_contrat', { id: offre.id, ...contrat }).meta.affaire.etape, 4);
+ // Montant et durée seuls, comme l'écran : la demande du devis porte aussi l'indication « hors » (#1570), refusée par la commande.
+ const { salaire, saisons } = jeu.call('affaire_devis_contrat', { id: offre.id }).meta.devis.agent.demande;
+ assert.equal(jeu.call('affaire_contrat', { id: offre.id, salaire, saisons }).meta.affaire.etape, 4);
  return jeu.call('affaire_signer', { id: offre.id }).meta.affaire;
 }
 
