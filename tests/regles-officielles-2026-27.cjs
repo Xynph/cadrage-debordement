@@ -1,6 +1,6 @@
 'use strict';
-// Règlement LNR 2026-27 (carrière Monde, world-champ) : plafond salarial du Top 14 par saison, moyenne JIFF des promus
-// et barème des retraits de points. Nouvelles carrières seulement (S.reglesLnr, posée à la création) ; sans la marque,
+// Règlement officiel 2026-27 (carrière Monde, world-champ) : plafond salarial du Top 14 par saison, moyenne JIFF des promus
+// et barème des retraits de points. Nouvelles carrières seulement (S.reglesOfficielles, posée à la création) ; sans la marque,
 // les anciennes règles restent. Déterministe (graine fixe), sans Godot.
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
@@ -14,25 +14,25 @@ assert.deepEqual([1, 2, 3, 4, 7].map(s => ECONOMIE.plafondSalarial('elite', s, t
 assert.deepEqual([1, 4].map(s => ECONOMIE.plafondSalarial('elite', s, false)), [10.7e6, 10.7e6]);
 assert.equal(ECONOMIE.plafondSalarial('accession', 1, true), null, 'pas de plafond en deuxième division');
 const ligue = { division: 'elite', masseAnnuelle: 10.9e6, recettes: 33e6 };
-assert.equal(budget.regles({ ...ligue, saison: 1, reglesLnr: true }).depassementPlafond, 0);
+assert.equal(budget.regles({ ...ligue, saison: 1, reglesOfficielles: true }).depassementPlafond, 0);
 assert.equal(budget.regles(ligue).depassementPlafond, 200000);
-assert.equal(budget.regles({ ...ligue, saison: 3, reglesLnr: true, creditAcademie: 100000 }).plafond, 11.3e6);
+assert.equal(budget.regles({ ...ligue, saison: 3, reglesOfficielles: true, creditAcademie: 100000 }).plafond, 11.3e6);
 
 // La partie du joueur pose la marque ; une carrière de test ordinaire non (rejeux figés inchangés).
 for (const [options, attendue] of [[{ partieJoueur: true }, true], [{}, false]]) {
   const essai = ouvrir({ hebdomadaire: true, testVm: true, ...options });
   try {
     essai.call('new_career', { mode: 'world-champ', club: 0 });
-    assert.equal(essai.bridge.vm.run('S.reglesLnr!==undefined'), attendue);
+    assert.equal(essai.bridge.vm.run('S.reglesOfficielles!==undefined'), attendue);
   } finally { essai.fermer(); }
 }
 
-const jeu = ouvrir({ hebdomadaire: true, testVm: true, reglesLnr: true });
+const jeu = ouvrir({ hebdomadaire: true, testVm: true, reglesOfficielles: true });
 try {
   creer(jeu, 0);
   const run = src => jeu.bridge.vm.run(src);
   const lire = src => JSON.parse(run('JSON.stringify(' + src + ')'));
-  assert.deepEqual(lire('S.reglesLnr'), { version: 1 }, 'marque posée à la création');
+  assert.deepEqual(lire('S.reglesOfficielles'), { version: 1 }, 'marque posée à la création');
 
   // Salaires de départ : aucun club du Top 14 (ordinateur compris) au-dessus du plafond ni de sa limite.
   const clubs = lire(`S.worldMode.leagues.elite.members.map(id=>{const c=S.clubs[id];return {id,masse:budgetMasse(c)*52,
@@ -52,15 +52,15 @@ try {
   assert.equal(lire('dsContratsPlafond(club().players)*52').toFixed(0), String(11e6 + credit));
 
   // Sans la marque (carrière commencée avant) : plafond d'alors partout.
-  run('delete S.reglesLnr');
+  run('delete S.reglesOfficielles');
   assert.equal(ecran(), 10.7e6 + credit);
   assert.equal(lire('budgetBornesJuillet(club(),null)(club().players).plafond*52').toFixed(0), String(10.7e6 + credit));
   assert.equal(lire('budgetPlafondAnnuel(club())'), 10.7e6 + credit);
-  run('S.reglesLnr={version:1}');
+  run('S.reglesOfficielles={version:1}');
 
   // La marque survit à la sauvegarde.
   jeu.call('import', { text: jeu.call('export').meta.exportText });
-  assert.deepEqual(lire('S.reglesLnr'), { version: 1 });
+  assert.deepEqual(lire('S.reglesOfficielles'), { version: 1 });
 
   // JIFF : montées lues d'une saison à l'autre, dans une VM isolée sur l'état Monde réel.
   jeu.call('finish_round');
@@ -69,7 +69,7 @@ try {
   const local = factory();
   const saison = marque => {
     const s = JSON.parse(JSON.stringify(etat));
-    if (!marque) delete s.reglesLnr;
+    if (!marque) delete s.reglesOfficielles;
     const ctx = vm.createContext({ S: s, news: () => {}, CDWorldCareer: { active: () => true, fixtures: () => [], rows: () => [], clubReleaseOn: () => null } });
     vm.runInContext(`var CDJiff=(${factory.toString()})();`, ctx);
     return { s, jiff: src => JSON.parse(vm.runInContext('JSON.stringify(' + src + ')', ctx)) };
@@ -103,7 +103,7 @@ try {
   assert.deepEqual([16, 15.99, 15, 14.99, 14, 13.99, 13, 12.99, 5].map(a => local.officialDeduction(a, 16)), [0, 6, 6, 8, 8, 10, 10, 12, 12]);
   assert.deepEqual([14.5, 13.5, 13.49, 11.5, 11.49].map(a => local.officialDeduction(a, 14.5)), [0, 6, 8, 10, 12]);
   assert.deepEqual([13, 12, 11, 10, 9.99].map(a => local.officialDeduction(a, 13)), [0, 6, 8, 10, 12]);
-  console.log('Règlement LNR 2026-27 : OK');
+  console.log('Règlement officiel 2026-27 : OK');
 } finally {
   jeu.fermer();
 }

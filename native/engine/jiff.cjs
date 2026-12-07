@@ -33,11 +33,11 @@ function factory(){
   prem:Object.freeze({kind:'eqp',label:'EQP',target:15,fineMaxGbp:250000,fineFullGap:3,eurPerGbp:1.15})
  });
  const ruleOf=league=>RULES[league]||RULES.elite;
- // Règlement LNR 2026-27 (livre 4, art. 4018), carrières qui portent S.reglesLnr : moyenne de 13 la saison de la
+ // Règlement officiel 2026-27 (livre 4, art. 4018), carrières qui portent S.reglesOfficielles : moyenne de 13 la saison de la
  // montée (Top 14 ou Pro D2), 14,5 la suivante en cas de maintien, 16 sinon ; retrait de 6, 8, 10 ou 12 points.
  // s.jiff.promus : {clubId:[saison, championnat]} des montées vécues dans la carrière.
  const PROMOTED=13,PROMOTED_KEPT=14.5;
- const lnr=s=>s?.reglesLnr?.version===1;
+ const lnr=s=>s?.reglesOfficielles?.version===1;
  function targetOf(s,clubId,league){
   const r=ruleOf(league);if(r.kind!=='jiff'||!lnr(s))return r.target;
   const up=s.jiff?.promus?.[clubId];if(!up||up[1]!==league)return r.target;
@@ -189,9 +189,9 @@ function factory(){
   }
   s.jiff.lastCount=key;return true;
  }
- // Carrières sans S.reglesLnr : barème inventé d’alors, 1 point par demi-JIFF manquant.
+ // Carrières sans S.reglesOfficielles : barème inventé d’alors, 1 point par demi-JIFF manquant.
  const deductionFor=average=>average>=TARGET?0:Math.min(10,Math.ceil((TARGET-average)*2));
- // Règlement LNR : manque jusqu'à 1 JIFF, 6 points ; jusqu'à 2, 8 ; jusqu'à 3, 10 ; au-delà, 12.
+ // Règlement officiel : manque jusqu'à 1 JIFF, 6 points ; jusqu'à 2, 8 ; jusqu'à 3, 10 ; au-delà, 12.
  function officialDeduction(average,target){
   if(average>=target)return 0;
   const gap=Math.round((target-average)*100)/100;return gap<=1?6:gap<=2?8:gap<=3?10:12;
