@@ -83,7 +83,7 @@ static func choix(parent: Control, zone: Rect2, mot: String, couleur: Color, cho
 ## (et `_nom`, `_niveau`, `_potentiel`, `_libre` / `_club`), `Transfert_contrat_agent` (et `_visage`, `_humeur`, `_nom`,
 ## `_agence`), `TransfertContratRelationAgent`, `TransfertContratCaractere`, `Transfert_contrat_reaction_*` (meta allumee).
 static func entete(app: Control, cadre: Control, parent: Control, W: float, joueur: Dictionary, player_id: String, club: Dictionary, agent: Dictionary) -> void:
-	var bloc := D.rect(parent, Rect2(0, 0, 640, 150), Color.TRANSPARENT, 0)
+	var bloc := D.rect(parent, Rect2(0, 0, 740, 150), Color.TRANSPARENT, 0)
 	bloc.name = "Transfert_commun_joueur"
 	T.visage(app, bloc, Rect2(28, 26, 96, 96), player_id, joueur)
 	var nom_joueur := Kit.casse(str(joueur.get("nom", joueur.get("name", "—"))))
@@ -109,8 +109,9 @@ static func entete(app: Control, cadre: Control, parent: Control, W: float, joue
 	x += 52.0
 	if bool(club.get("libre", false)): T.pastille(bloc, x, base - 25, "Libre", Pieces.TURQUOISE, "people", "Transfert_commun_libre")
 	else: T.club(app, bloc, x, base - 26, club.get("id"), str(club.get("nom", "—")), 34, 19, "Transfert_commun_club")
-	D.line(parent, Vector2(652, 26), Vector2(654, 124), COULEURS.trait)
-	_agent(app, cadre, parent, Rect2(670, 10, W - 670 - 16, 132), agent, player_id)
+	# Marge pour la ligne poste · âge · Niv. · Pot. · club : en 1280 la police dense est plus large que la mesure.
+	D.line(parent, Vector2(752, 26), Vector2(754, 124), COULEURS.trait)
+	_agent(app, cadre, parent, Rect2(770, 10, W - 770 - 16, 132), agent, player_id)
 	D.line(parent, Vector2(24, 150), Vector2(W - 24, 150), COULEURS.trait)
 
 static func _agent(app: Control, cadre: Control, parent: Control, zone: Rect2, agent: Dictionary, player_id: String) -> void:
