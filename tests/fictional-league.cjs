@@ -16,7 +16,10 @@ assert.equal(run('club().name'),names[0]);
 assert.equal(run('S.clubs.length'),14);
 assert.ok(run('!!parseSaveDocument(JSON.stringify(createSaveDocument()))'));
 // Une sauvegarde historique garde son nom sérialisé, même si les nouveaux clubs changent.
-run('S.clubs.forEach((c,i)=>{c.name=LEGACY_CLUB_NAMES[i];c.abbr=LEGACY_CLUB_ABBR[i]})');
+// Identités historiques : le jeu n'en garde que les condensats (LEGACY_CLUB_DIGESTS, dist/saves.js).
+const LEGACY_CLUB_NAMES=["Stade Toulousain","Union Bordeaux-Bègles","Stade Rochelais","RC Toulon","Section Paloise","Aviron Bayonnais","ASM Clermont","LOU Rugby","Montpellier Hérault Rugby","Castres Olympique","Racing 92","Stade Français Paris","USA Perpignan","RC Vannes"];
+const LEGACY_CLUB_ABBR=["ST","UBB","SR","RCT","SP","AB","ASM","LOU","MHR","CO","R92","SFP","USAP","RCV"];
+run('S.clubs.forEach((c,i)=>{c.name='+JSON.stringify(LEGACY_CLUB_NAMES)+'[i];c.abbr='+JSON.stringify(LEGACY_CLUB_ABBR)+'[i]})');
 const historical=run('JSON.stringify(createSaveDocument())');
 assert.equal(run('parseSaveDocument('+JSON.stringify(historical)+').state.clubs[0].name'),
  'Stade Toulousain','ancienne sauvegarde non renommée');
