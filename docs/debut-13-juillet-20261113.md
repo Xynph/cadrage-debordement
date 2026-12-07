@@ -38,14 +38,23 @@ Décision de Léo : un sélectionneur sans club JOUE les matchs d'été.
   - `'avant-saison'` (« Sélection seule ») : la partie commence le 13/07, la carrière internationale est
     tirée à cette date (les rencontres d'avant le 13/07 en historique, celles du 13/07 au 16/08 jouées
     normalement, avec apparitions et classement) et suit ensuite le jour du jeu ;
-  - absent (club, carrières d'avant) : sélections datées du 17/08, comme avant (aucun changement de séquence) ;
-  - `'ouverture'` : valeur acceptée, réservée à la nomination en plein été (lot B), non écrite à ce jour.
+  - `'ouverture'` (club créé depuis le lot B du 07/12/2026) : sélections datées du 17/08 pendant l'avant-saison, comme avant ;
+  - absent (carrières d'avant, double poste, sélectionneur seul créé avec un départ `start` choisi par l'API) : sélections
+    datées du 17/08 (ou de la date de départ), comme avant le lot A (aucun changement de séquence).
 - Avances : `advance_day`, « Continuer » et `preseason_advance` font avancer les sélections avant la date du jeu ;
   le jour du match de la sélection dirigée, pas de jour suivant avant de l'avoir joué (feuille confiable au staff).
   L'ouverture du calendrier (jour du 17/08, ou commande qui l'ouvre) rejoint d'abord le 17/08.
 - Preuve de rejeu : sauvegardes écrites par main en pleine avant-saison (club, club puis sélection,
   sélection seule), journal compris, rechargées et prolongées sur la branche : états identiques.
-- Tests : `tests/selectionneur-seul-ete-creation.cjs`, `tests/selectionneur-ete-anciennes.cjs`.
+- Nomination en plein été (lot B, 07/12/2026) : un manager de club (`'ouverture'`) qui prend une sélection seule
+  (`national_take_job`, rôle `nation`) avant le 17/08, sélections encore à l'ouverture, sans apparition, classement
+  ni mandat antérieur : poste et offre validés sur le tableau du jour, carrière internationale retirée au jour du jeu
+  (`initial(jour, graine)` : les rencontres d'avant ce jour, 04/07 et 11/07, identiques à celles de la création), mandat
+  de club et nomination datés du jour, courriers postérieurs retirés (liste des postes et offres redatées du jour),
+  rassemblements du jour ouverts, marqueur passé à `'avant-saison'` ; les matchs suivants (18/07…) se jouent.
+  Double poste, poste pris le 17/08 ou après, carrières sans marqueur : rien ne change.
+- Tests : `tests/selectionneur-seul-ete-creation.cjs`, `tests/selectionneur-ete-anciennes.cjs`,
+  `tests/selectionneur-seul-ete-nomination.cjs`.
 
 ## 1re journée de l'Élite 2026-2027
 

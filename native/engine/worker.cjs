@@ -1737,9 +1737,11 @@ function createBridge(options={}){
       delete ctx.nativeCreationVariation;
       // Début de carrière Monde : lundi 13 juillet 2026 (club seul ; les rôles de sélection gardent leur agenda).
       // Marqueur du calendrier des sélections (avant-saison.cjs) : le sélectionneur seul les joue dès le 13/07 ; le club
-      // (sans marqueur, sélections à l'ouverture comme avant) et le double poste (hors lot, sans avant-saison) ne changent pas.
-      if(payload.nationalRole==='nation')run("CDPreseason.create(S,'avant-saison')");
-      else if(payload.nationalRole===undefined||payload.nationalRole==='club')run('CDPreseason.create(S)');
+      // (« ouverture » : sélections à l'ouverture comme avant, retirées au jour du jeu s'il prend une sélection seule avant le
+      // 17/08, lot B) ; le double poste (hors lot, sans avant-saison) ne change pas. Sélectionneur seul avec un départ choisi
+      // (« start », jamais envoyé par l'écran pour lui) : comme avant le lot A, ni avant-saison ni marqueur.
+      if(payload.nationalRole==='nation'){if(payload.start===undefined)run("CDPreseason.create(S,'avant-saison')");}
+      else if(payload.nationalRole===undefined||payload.nationalRole==='club')run("CDPreseason.create(S,'ouverture')");
       // Départ de la partie (reprise.cjs) : juillet par défaut, date du club, ou veille de la 1re journée.
       // Sans « start » (outils, tests hérités, intégrations), la carrière s'ouvre comme avant, le 17 août,
       // sans préparation choisie : les séquences figées restent identiques. L'écran de création l'envoie toujours.
