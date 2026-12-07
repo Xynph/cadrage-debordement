@@ -1,21 +1,21 @@
 extends RefCounted
-## Sous-pages de l'écran Avant-match (décision de Léo du 19/11/2026 : jamais de petite fenêtre, un clic change d'écran).
-## « Déléguer le match » et « Feuille incomplète » (appel d'un espoir ou match à 22 au coup d'envoi) remplacent les anciennes
-## fenêtres de confirmation : la page occupe la place des vérifications, sous le même bandeau ; « Retour à l'avant-match »,
-## Échap et Alt+← la ferment (étape d'historique `management_ui.avant_page`).
-## Délégation : le choix de feuille de match est partagé avec la Composition.
-## Commandes : begin_match { delegated: true, composition } puis delegate
-## (chaînées par app.queued_action) ; begin_match { espoirs } ou { reducedBench } pour la feuille incomplète.
+## Sous-pages de l'écran Avant-match. « Feuille incomplète » (décision de Léo du 19/11/2026 : jamais de petite fenêtre, un
+## clic change d'écran) : appel d'un espoir ou match à 22 au coup d'envoi. La page occupe la place des vérifications, sous
+## le même bandeau ; « Retour à l'avant-match », Échap et Alt+← la ferment (étape d'historique
+## `management_ui.avant_page`). Commande : begin_match { espoirs } ou { reducedBench }.
+## « Déléguer le match » est construite par avant_match_delegation.gd.
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
-const Delegation = preload("res://ui/delegation_dialog.gd")
-const Feuille = preload("res://ui/feuille_match.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
+const Delegue = preload("res://ui/immersive08/avant_match_delegation.gd")
 
-## Page demandée (« delegation » ou « espoir »), prête à être ajoutée sous le bandeau.
-static func construire(ecran, app: Control, model: Dictionary, page: String) -> Control:
+## Page « delegation » ou « espoir », prête à être ajoutée sous le bandeau.
+static func construire(ecran, app: Control, model: Dictionary, page: String, data: Dictionary = {}, play: Button = null, pied: Control = null) -> Control:
+	if page == "delegation":
+		var next: Dictionary = model.get("next") if model.get("next") is Dictionary else {}
+		return Delegue.construire(ecran, app, model, next, data, play, pied)
 	var zone := MarginContainer.new()
 	zone.name = "MatchPage"
 	C.fill(zone, true)
@@ -24,7 +24,7 @@ static func construire(ecran, app: Control, model: Dictionary, page: String) -> 
 	zone.add_theme_constant_override("margin_top", ecran.M(24))
 	zone.add_theme_constant_override("margin_bottom", ecran.M(8))
 	var cadre := PanelContainer.new()
-	cadre.name = "MatchDelegationPage" if page == "delegation" else "FeuilleIncompletePage"
+	cadre.name = "FeuilleIncompletePage"
 	cadre.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	cadre.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	cadre.custom_minimum_size.x = ecran.M(780)
@@ -37,11 +37,10 @@ static func construire(ecran, app: Control, model: Dictionary, page: String) -> 
 	cadre.add_theme_stylebox_override("panel", Charte.ombrer(style))
 	zone.add_child(cadre)
 	var corps := VBoxContainer.new()
-	corps.name = "MatchDelegationBody" if page == "delegation" else "FeuilleIncompleteBody"
+	corps.name = "FeuilleIncompleteBody"
 	corps.add_theme_constant_override("separation", ecran.M(12))
 	cadre.add_child(corps)
-	if page == "delegation": _delegation(ecran, app, model, corps)
-	else: _espoir(ecran, app, model, corps)
+	_espoir(ecran, app, model, corps)
 	return zone
 
 static func _titre(ecran, corps: VBoxContainer, texte: String) -> void:
@@ -77,64 +76,6 @@ static func _actions(ecran, corps: VBoxContainer, libelle: String, nom_confirmer
 	# Action irréversible : le focus part sur « Annuler » (fiche UX 12 §6.5).
 	annuler.grab_focus.call_deferred()
 	return ok
-
-## Pastille d'état : icône et un mot de la couleur du jeton (jamais la couleur seule), explication en infobulle.
-static func _pastille(ecran, icone: String, mot: String, couleur: Color, aide: String) -> Control:
-	var pastille := PanelContainer.new()
-	pastille.name = "MatchPastille_" + icone
-	pastille.tooltip_text = aide
-	pastille.accessibility_name = aide
-	pastille.mouse_default_cursor_shape = Control.CURSOR_HELP
-	var style := Charte.style_pilule(Color(couleur, .15), Color.TRANSPARENT, ecran.M(12), ecran.M(5))
-	pastille.add_theme_stylebox_override("panel", style)
-	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", ecran.M(6))
-	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var image := C.icon(icone, 22, couleur)
-	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ligne.add_child(image)
-	var label: Label = ecran.texte(mot, 15, couleur, false, 700)
-	label.add_theme_font_override("font", C.BODY)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_child(label)
-	pastille.add_child(ligne)
-	return pastille
-
-static func _delegation(ecran, app: Control, model: Dictionary, corps: VBoxContainer) -> void:
-	_titre(ecran, corps, "Déléguer le match")
-	var vacant := P.reduced_bench_number(model)
-	var incomplete := vacant != 0 or not Espoir.offer(model).is_empty()
-	var pastilles := HBoxContainer.new()
-	pastilles.name = "MatchDelegationPastilles"
-	pastilles.add_theme_constant_override("separation", ecran.M(8))
-	pastilles.add_child(_pastille(ecran, "people", "L'adjoint joue", Charte.MORAL, "L'adjoint joue la rencontre à ta place, du coup d'envoi au coup de sifflet final"))
-	pastilles.add_child(_pastille(ecran, "rating", "Récit et notes", Charte.CONDITION, "Tu retrouveras le résultat, le récit et les notes du match"))
-	pastilles.add_child(_pastille(ecran, "lock", "Définitif à la validation", Charte.INTENSIF, "Le résultat sera définitif quand tu le valideras au bilan"))
-	corps.add_child(pastilles)
-	var choix: Array = [Callable()]
-	var bouton_ok: Array = [null]
-	var maj := func():
-		var ch: Dictionary = choix[0].call() if choix[0].is_valid() else {}
-		if is_instance_valid(bouton_ok[0]): bouton_ok[0].text = "DÉLÉGUER À 22" if ch.get("id") == "a22" else "DÉLÉGUER LE MATCH"
-	if incomplete:
-		var reduit := _paragraphe(ecran, Espoir.vacancy_text(model), 15, Charte.N)
-		reduit.name = "MatchDelegationReduced"
-		corps.add_child(reduit)
-		choix[0] = Espoir.add_choices(corps, model, true, maj)
-	var feuille := Feuille.liste(app, Delegation.composition_confiee(model))
-	feuille.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	corps.add_child(feuille)
-	var deleguer := _actions(ecran, corps, "DÉLÉGUER LE MATCH", "MatchDelegationConfirm", "MatchDelegationCancel", func():
-		var payload := {"delegated": true, "composition": Delegation.composition_confiee(app.model)}
-		if choix[0].is_valid(): payload.merge(choix[0].call().payload)
-		Delegation.valider(app, payload))
-	var meta: Dictionary = model.get("meta", {})
-	if Feuille.incomplete(meta):
-		deleguer.disabled = true
-		deleguer.tooltip_text = Feuille.infobulle(meta)
-	bouton_ok[0] = deleguer
-	maj.call()
 
 static func _espoir(ecran, app: Control, model: Dictionary, corps: VBoxContainer) -> void:
 	_titre(ecran, corps, "Feuille incomplète")

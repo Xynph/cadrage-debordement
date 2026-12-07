@@ -11,6 +11,8 @@ extends "res://ui/immersive08/match_avant_adversaire.gd"
 ## (native/engine/avant-match.cjs). Rien n'est inventé : une donnée absente devient une phrase ou une ligne omise.
 ## Tailles données en pixels d'un écran 1080p (`M`), à l'échelle de la fenêtre comme le reste de l'interface.
 
+const Delegue = preload("res://ui/immersive08/avant_match_delegation.gd")
+
 ## Le corps est réparti en chaîne d'héritage (même objet, mêmes noms) : match_avant_socle.gd ← match_avant_outils.gd ← match_avant_bandeau.gd ← match_avant_affiche.gd ← match_avant_verifications.gd ← match_avant_adversaire.gd ← ce fichier (construction de l'écran).
 
 func _construire(model: Dictionary, next: Dictionary, play: Button, etat: Dictionary, page: String) -> void:
@@ -22,6 +24,7 @@ func _construire(model: Dictionary, next: Dictionary, play: Button, etat: Dictio
 	C.fill(fond, true)
 	content.add_child(fond)
 	_fond(fond, model, next)
+	if page == "delegation" and not next.is_empty(): Delegue.decor(self, fond, model, next)
 	var colonne := VBoxContainer.new()
 	colonne.add_theme_constant_override("separation", 0)
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -31,6 +34,10 @@ func _construire(model: Dictionary, next: Dictionary, play: Button, etat: Dictio
 	if next.is_empty():
 		colonne.add_child(_vide(model))
 		colonne.add_child(_pied(false))
+		return
+	if page == "delegation":
+		# L'affiche à gauche porte le pied (aide et état) : la page prend toute la hauteur sous le bandeau.
+		colonne.add_child(Pages.construire(self, app, model, page, data, play, _pied(true)))
 		return
 	if not page.is_empty():
 		# Tests physiques d'avant-match (idée FM27 n° 36) : sous-page en liste.
