@@ -114,7 +114,8 @@ static func _staff(tabs: TabContainer, app: Control, data: Dictionary) -> void:
 		# Un reçu importé de l’ancienne version peut précéder le contexte natif.
 		var matching_receipt: bool = receipt is Dictionary and receipt.get("title") == "Réunion de staff : " + str(option.label)
 		var applied: bool = last_decision.get("plan") == option.key if current_decision else matching_receipt
-		var detail := str(receipt.body) if applied and matching_receipt else str(option.detail)
+		# Avant la réunion, jamais l'effet exact (règle « incertitude ») : le texte du plan sans ses chiffres.
+		var detail := str(receipt.body) if applied and matching_receipt else preload("res://ui/relationships_visuals.gd").sans_chiffres(str(option.detail))
 		var pv: Dictionary = option.get("preview", {})
 		var etat := "" if meeting_data.available else ("Réunion tenue cette semaine · Moral actuel %d/100 · Confiance actuelle %d/100" % [d.morale, d.trust] if applied else lock)
 		var bouton := Tuile.pilule("Réunion effectuée" if applied else "Réunir le staff", "SupportMeeting_" + str(option.key), meeting_data.available, etat, func(): app._command("staff_meeting", {"context":data.context,"plan":option.key}))
@@ -261,23 +262,28 @@ static func _medical(tabs: TabContainer, app: Control, data: Dictionary) -> void
 		G.person(list, identity, _name(app, p.id), "Suivi médical du joueur", 48)
 		list.add_child(G.section(_name(app, p.id), "%d semaine(s) d’indisponibilité · condition %.0f · charge %.0f" % [p.injury, p.condition, p.fatigue]))
 		if p.injury > 0:
-			var picker := OptionButton.new()
-			picker.name = "MedicalProtocol_" + str(p.id).replace(":", "_")
-			picker.custom_minimum_size.y = 44
-			picker.disabled = not data.medical.available
+			# Un clic sur le suivi le choisit et le valide (règle de Léo du 23/11 : plus de bouton Confirmer) ; la description reste en infobulle.
+			var suivis := Cc.h(10)
+			list.add_child(suivis)
 			for protocol: Dictionary in data.medical.protocols:
-				picker.add_item(protocol.label)
-				picker.set_item_metadata(picker.item_count - 1, protocol.key)
-				if protocol.key == p.protocol: picker.select(picker.item_count - 1)
-			list.add_child(picker)
-			var explanation := G.wrap(str(data.medical.protocols[picker.selected].description), 14)
-			list.add_child(explanation)
-			picker.item_selected.connect(func(index: int): explanation.text = str(data.medical.protocols[index].description))
-			_action(list, "CONFIRMER LE SUIVI", "MedicalChoose_" + str(p.id), data.medical.available, func(): app._command("medical_protocol", {"context":data.context,"id":p.id,"protocol":picker.get_item_metadata(picker.selected)}))
+				var cle := str(protocol.key)
+				var en_cours := cle == str(p.protocol)
+				var suivi := Tuile.pilule(("✓ " if en_cours else "") + str(protocol.label), "MedicalProtocol_" + str(p.id) + "_" + cle, bool(data.medical.available), "Suivi indisponible cette semaine", func(): app._command("medical_protocol", {"context":data.context,"id":p.id,"protocol":cle}))
+				if bool(data.medical.available): suivi.tooltip_text = str(protocol.description)
+				if en_cours: suivi.add_theme_color_override("font_color", Charte.GAIN)
+				suivi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				suivis.add_child(suivi)
 		else:
-			list.add_child(G.wrap("Reprise progressive : repos, condition +8, charge −12. Retour complet : condition −7, charge +12 et risque de rechute.", 14))
-			_action(list, "REPRISE PROGRESSIVE", "MedicalReturnProgressive_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"progressif"}))
-			_action(list, "RETOUR COMPLET À RISQUE", "MedicalReturnFull_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"complet"}))
+			var retours := Cc.h(10)
+			list.add_child(retours)
+			var progressif := Tuile.pilule("Reprise progressive", "MedicalReturnProgressive_" + str(p.id), bool(data.medical.available), "Retour indisponible cette semaine", func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"progressif"}))
+			var complet := Tuile.pilule("Retour complet à risque", "MedicalReturnFull_" + str(p.id), bool(data.medical.available), "Retour indisponible cette semaine", func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"complet"}))
+			if bool(data.medical.available):
+				progressif.tooltip_text = "condition ▲ · charge ▼"
+				complet.tooltip_text = "condition ▼ · charge ▲ · rechute ▲"
+			for retour: Button in [progressif, complet]:
+				retour.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				retours.add_child(retour)
 		list.add_child(G.separator())
 
 ## Protocole commotion (World Rugby) : décision du médecin, sans choix du staff ; antécédents de l'effectif.

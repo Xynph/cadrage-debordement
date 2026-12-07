@@ -214,7 +214,8 @@ static func _position_footer(row: Control) -> void:
 	status.size = Vector2(maxf(0.0,right-status.position.x),font.get_height(pixels))
 	_fit_status(status,pixels,smallest)
 	if shortcuts==null: return
-	shortcuts.visible=compact or side_by_side
+	# Panneau de conversation ouvert (scène obligatoire) : ces touches ne font plus rien, le pied de page reste caché.
+	shortcuts.visible=(compact or side_by_side) and row.get_tree().root.find_child("ConversationEcran",true,false)==null
 	var shortcut_font := C.MEDIUM if compact else C.BODY
 	var shortcut_px := pixels if compact else maxi(12,C.px(17))
 	var shortcut_height := shortcut_font.get_height(shortcut_px)

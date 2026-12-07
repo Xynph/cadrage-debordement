@@ -149,6 +149,7 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 
 - Équilibre financier Pro D2 / D2 japonaise : clubs dans le rouge en saisons 2 et 3 corrigés par un propriétaire qui dépasse jusqu'à 30 % de sa promesse (choix à faire, voir [decisions-a-valider.md](decisions-a-valider.md)). Un vérificateur doit rejouer la VRAIE saison (graines 4242, 7, 2026) avant tout « c'est fait ».
 - Bug de sauvegarde en saison 2 (club 80, D2 japonaise) corrigé à la source pour les gros staffs (#1280), cas exact jamais reproduit : en attente de la carrière du créateur.
+- Récap de fin de saison, écart préexistant (constaté le 03/12 sur le lot calendrier, hors périmètre) : B) ancienne carrière Monde sans budget de saison (`S.startingSalaries` absent) : le récap annonce 700 000 €, le compte est clos à 413 000 € après l'amende EQP (`club-budget.cjs:1269` puis `season-recap.cjs:227`). A) compte déjà clos : récap 413 000 €, clos 285 000 € (`club-budget.cjs:1272`), cas quasi inatteignable. Piste : rendre `nativeArreteClub` utilisable sans budget, avec un arrêt à « Financement de début de saison ». Lot à part.
 
 ## P3 — Restes 3D connus (non traités, décision du directeur et du créateur)
 

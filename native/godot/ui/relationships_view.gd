@@ -26,13 +26,13 @@ static func effets(detail: String) -> HBoxContainer:
 		var apres := partie.get_slice(":", 1).strip_edges() if ":" in partie else partie
 		var trouve := expression.search(apres)
 		if trouve == null:
-			rangee.add_child(Pastilles.pastille("", Pastilles.ORANGE, "clock", complet, 18))
+			rangee.add_child(Pastilles.pastille("", Pastilles.ORANGE, "clock", V.sans_chiffres(complet), 18))
 			continue
 		var positif := trouve.get_string(2) == "+"
 		var libelle := trouve.get_string(1).strip_edges().to_lower()
 		var court: String = LIBELLES_EFFET.get(libelle, libelle)
-		var signe := "+" if positif else "−"
-		rangee.add_child(Pastilles.pastille("%s %s%s %s" % ["▲" if positif else "▼", signe, trouve.get_string(3), court], Pastilles.VERT if positif else Pastilles.ROUGE, "", complet, 18))
+		# Jamais l'effet exact avant d'agir (règle « incertitude », 23/11/2026) : la flèche et le mot seulement.
+		rangee.add_child(Pastilles.pastille("%s %s" % ["▲" if positif else "▼", court], Pastilles.VERT if positif else Pastilles.ROUGE, "", V.sans_chiffres(complet), 18))
 	return rangee
 
 ## Cause de la décision de la semaine, en une pastille (la phrase du moteur reste en infobulle).
@@ -278,6 +278,9 @@ static func _player(app: Control, parent: VBoxContainer, data: Dictionary, p: Di
 	# Discussion avec un joueur (revue FM27, idée 23) : une carte « Discuter » ouvre la petite fenêtre (données à gauche,
 	# fil et phrases à droite) ; elle remplace les trois lignes d'entretien.
 	parent.add_child(load("res://ui/discussion_joueur.gd").bouton(app, p))
+	# Entretien : le joueur a demandé à te voir (sujet de conversations.cjs) ; scène obligatoire, panneau de droite.
+	var entretien: Control = load("res://ui/conversation_panneau.gd").carte(app, p)
+	if entretien != null: parent.add_child(entretien)
 	_promesses(app, parent, data, p, context)
 	# Nos derniers échanges : une ligne visuelle par souvenir (réponse en pastille, date, satisfaction avant → après).
 	var entretiens: Array = data.get("conversationHistory", []).filter(func(h): return h.playerId == p.id).slice(0, 3)

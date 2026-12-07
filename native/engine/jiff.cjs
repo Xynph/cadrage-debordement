@@ -193,23 +193,33 @@ function factory(){
   const top=league==='elite'?320000:280000,base=league==='elite'?220000:190000;
   return Math.min(top,Math.round((base+(average-BONUS_FROM)*100000)/1000)*1000);
  }
+ function closingAmounts(league,row){
+  if(!row||!row[0])return null;
+  const average=Math.round(row[1]/row[0]*100)/100;
+  return ruleOf(league).kind==='eqp'
+   ? {average,bonus:0,fine:fineEuros(fineFor(average))}
+   : {average,bonus:bonusFor(league,average),fine:0};
+ }
+ function closingClub(s,clubId){
+  const q=quota(s,clubId);
+  return q?closingAmounts(q.league,s.jiff.counts[clubId]):null;
+ }
  // Fin de saison : moyennes, retraits de points pour la saison suivante, primes, puis
  // une saison de plus au centre ou en club pour chaque jeune français.
  function closeSeason(s,completed){
   if(!active(s))return false;
   const deductions={},results=[];
   for(const [league,ids]of Object.entries(quotaLeagues(s)))for(const ci of ids){
-   const row=s.jiff.counts[ci];if(!row||!row[0])continue;
-   const rule=ruleOf(league),c=s.clubs[ci],average=Math.round(row[1]/row[0]*100)/100;
+   const row=s.jiff.counts[ci],amounts=closingAmounts(league,row);if(!amounts)continue;
+   const rule=ruleOf(league),c=s.clubs[ci],{average,bonus,fine:eur}=amounts;
    if(rule.kind==='eqp'){
     // Premiership : amende en euros (jamais de retrait de points), débitée du club.
-    const fine=fineFor(average),eur=fineEuros(fine);
     if(eur&&c&&Number.isFinite(c.cash)){if(ci===s.club&&typeof ledgerEntry==='function'&&typeof club==='function'&&club()===c)ledgerEntry('Amende de la ligue (quota EQP)',-eur);else c.cash-=eur;}
     results.push({season:completed,clubId:ci,league,sheets:row[0],average,deduction:0,bonus:0,fine:eur});
     if(ci===s.club&&typeof news==='function')news(eur?`EQP : moyenne de ${average.toLocaleString('fr-FR')} par feuille, sous les ${rule.target} exigés. La ligue inflige une amende de ${eur.toLocaleString('fr-FR')} €.`:`EQP : moyenne de ${average.toLocaleString('fr-FR')} par feuille, quota respecté.`);
     continue;
    }
-   const deduction=deductionFor(average),bonus=bonusFor(league,average);
+   const deduction=deductionFor(average);
    if(deduction)deductions[ci]=deduction;
    // Prime au club ; pour le club du manager, elle passe par la comptabilité.
    if(bonus&&c&&Number.isFinite(c.cash)){if(ci===s.club&&typeof ledgerEntry==='function'&&typeof club==='function'&&club()===c)ledgerEntry('Fonds JIFF',bonus);else c.cash+=bonus;}
@@ -420,6 +430,6 @@ function factory(){
   }
   return true;
  }
- return {target:TARGET,beforeWeek,project,validate,execute,installHooks,initialize,openSeason,getStatus,setStatus,recordWeek,closeSeason,comply,isJiff,isEqp,qualifierFor,deduction,deductionsFor,deductionFor,bonusFor,fineFor,fineEuros,subjectLeagues,quotaLeagues,quota,qualifies,standing,doublon,advise,pressure,recruitBonus,marketBadge,frenchClubs};
+ return {target:TARGET,beforeWeek,project,validate,execute,installHooks,initialize,openSeason,getStatus,setStatus,recordWeek,closeSeason,closingClub,comply,isJiff,isEqp,qualifierFor,deduction,deductionsFor,deductionFor,bonusFor,fineFor,fineEuros,subjectLeagues,quotaLeagues,quota,qualifies,standing,doublon,advise,pressure,recruitBonus,marketBadge,frenchClubs};
 }
 module.exports={files,commands,factory};

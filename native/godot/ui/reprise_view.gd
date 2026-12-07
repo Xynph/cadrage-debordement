@@ -20,13 +20,13 @@ static func weeks_text(weeks: float) -> String:
 
 static func consequences(effects: Dictionary) -> String:
 	var parts: Array[String] = []
-	if int(effects.get("fatigue", 0)) > 0: parts.append("joueurs moins reposés (charge +%d)" % int(effects.fatigue))
+	if int(effects.get("fatigue", 0)) > 0: parts.append("joueurs moins reposés (charge ▲)")
 	if int(effects.get("lateCondition", 0)) > 0: parts.append("fraîcheur entamée en fin de saison")
-	if int(effects.get("conditionGap", 0)) > 0: parts.append("condition en retard aux premiers matchs (−%d)" % int(effects.conditionGap))
+	if int(effects.get("conditionGap", 0)) > 0: parts.append("condition en retard aux premiers matchs (▼)")
 	if float(effects.get("injuryRisk", 0)) > 0: parts.append("risque de blessure plus élevé en début de saison")
 	var auto := int(effects.get("automatismes", 0))
-	if auto > 0: parts.append("automatismes en avance (+%d %%)" % auto)
-	elif auto < 0: parts.append("automatismes en retard au départ (%d %%), le temps que le groupe soit au complet" % auto)
+	if auto > 0: parts.append("automatismes en avance (▲)")
+	elif auto < 0: parts.append("automatismes en retard au départ (▼), le temps que le groupe soit au complet")
 	var morale := int(effects.get("morale", 0))
 	if morale > 0: parts.append("effectif frais, bon moral")
 	elif morale < 0: parts.append("moral un peu entamé")
