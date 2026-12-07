@@ -2,6 +2,7 @@
 // Identité du manager (écran « Qui es-tu ? », 07/12/2026) : champ facultatif `manager` de new_career, contrôlé
 // strictement, écrit dans S.identiteManager, projeté dans meta.identiteManager, conservé à la reprise et à l'export ;
 // carrière sans identité : aucune clé, et la même carrière au bit près avec ou sans identité (aucun tirage du hasard).
+// Atelier du visage : réglages contrôlés (version 2), tout ce que propose un calque est accepté, aucun effet de jeu.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -56,6 +57,50 @@ const base = {
   identite.valider({ ...base, genre: 'h', naissance: '1957-07-13', visage: { type: 'banque', id: 'manager-h30' }, passe: 'international', poste: 1 }, identite.DEBUT_CARRIERE);
 }
 
+// Atelier du visage : réglages du visage de la banque.
+{
+  const h = { ...base, genre: 'h', visage: { type: 'banque', id: 'manager-h15' } };
+  const avec = (m, reglages) => identite.valider({ ...m, visage: { ...m.visage, reglages } }, identite.DEBUT_CARRIERE);
+  const refus = (m, reglages, motif) => assert.throws(() => avec(m, reglages), motif);
+  assert.equal(identite.valider(h, identite.DEBUT_CARRIERE).version, 1, 'sans réglages : écrit comme avant');
+  const ok = avec(h, { micro: true, barbe: 'bouc', cheveux: 'courte', barbeGrise: true });
+  assert.equal(ok.version, 2);
+  assert.deepEqual(Object.keys(ok.visage.reglages), ['cheveux', 'barbe', 'barbeGrise', 'micro'], 'ordre d’écriture stable');
+  assert.equal(avec(base, { cheveux: 'carre', teinte: 'gris', yeux: 'verts', lunettes: true, tenue: 'noir' }).version, 2);
+  refus(h, {}, /réglages/);
+  refus(h, null, /réglages/);
+  refus(h, { nez: 'long' }, /réglage nez/);
+  refus(h, { tenue: 'jaune' }, /réglage tenue/);
+  refus(h, { casquette: false }, /réglage casquette/);
+  refus(h, { cheveux: 'carre' }, /cheveux/);
+  refus(base, { cheveux: 'courte' }, /cheveux/);
+  refus(base, { barbe: 'bouc' }, /barbe/);
+  refus(base, { barbeGrise: true }, /barbe/);
+  refus(h, { teinte: 'gris', casquette: true }, /teinte/);
+  refus(h, { teinte: 'gris', cheveux: 'tondu' }, /teinte/);
+  refus(h, { barbe: 'rase', barbeGrise: true }, /barbeGrise/);
+  assert.throws(() => identite.valider({ ...base, visage: { type: 'photo', id: 'manager-f15', fichier: 'a'.repeat(64) + '.webp', reglages: { micro: true } } }, identite.DEBUT_CARRIERE), /visage/);
+  // Chaque visage a ses calques, et le moteur accepte tout ce qu'ils permettent de choisir.
+  for (const v of catalogueVisages.visages) {
+    const octets = fs.readFileSync(path.join(__dirname, '..', 'native', 'godot', 'art', 'managers', 'atelier', v.id + '.atelier'));
+    assert.equal(octets.subarray(0, 4).toString('latin1'), 'RLVA', v.id);
+    const { calques, teintes } = JSON.parse(octets.subarray(8, 8 + octets.readUInt32LE(4)).toString('utf8'));
+    const m = { ...base, genre: v.genre, visage: { type: 'banque', id: v.id } };
+    const proposes = [];
+    if (calques.coupe) proposes.push({ cheveux: v.genre === 'f' ? 'carre' : 'courte' });
+    if (calques.tondu) proposes.push({ cheveux: 'tondu' });
+    for (const t of ['blonds', 'gris']) if (calques[t]) proposes.push({ teinte: t });
+    for (const b of ['rase', 'moustache', 'bouc']) if (calques[b]) proposes.push({ barbe: b });
+    if (calques.barbe_grise) proposes.push({ barbeGrise: true });
+    for (const y of ['bleus', 'verts']) if (calques['yeux_' + y]) proposes.push({ yeux: y });
+    for (const c of Object.keys(teintes.tenue?.tables || {})) proposes.push({ tenue: c });
+    for (const a of ['lunettes', 'casquette', 'micro']) if (calques[a]) proposes.push({ [a]: true });
+    assert.ok(calques.casquette && calques.micro, v.id + ' : accessoires');
+    for (const r of proposes) assert.equal(avec(m, r).version, 2, v.id + ' ' + JSON.stringify(r));
+    if (v.genre === 'f') assert.ok(!proposes.some(r => r.barbe || r.barbeGrise || r.cheveux === 'courte'), v.id);
+  }
+}
+
 const ouvrir = dataDir => createBridge({ dataDir, seed: 4242, now: 1794315600000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true });
 const sansIdentite = m => JSON.parse(JSON.stringify(m));
 const dossiers = [];
@@ -101,6 +146,17 @@ try {
   assert.equal(homme.meta.identiteManager.genre, 'h');
   egal(sans, homme, 'création d\'un manager homme identique au caractère près à une carrière sans identité');
   h.bridge.close();
+  // Réglages du visage : même carrière que sans eux, conservés à la reprise.
+  const r = carriere();
+  const reglages = { teinte: 'gris', barbe: 'bouc', tenue: 'rouge', lunettes: true };
+  const regle = r.call('new_career', { ...payload, manager: { ...base, genre: 'h', prenom: 'Jules', visage: { type: 'banque', id: 'manager-h15', reglages } } });
+  assert.deepEqual(regle.meta.identiteManager.visage, { type: 'banque', id: 'manager-h15', reglages });
+  egal(sans, regle, 'réglages du visage : aucun effet sur la carrière');
+  r.call('save');
+  r.bridge.close();
+  const rr = ouvrir(r.dataDir);
+  assert.deepEqual(rr.handle({ id: 1, command: 'snapshot', payload: {} }).model.meta.identiteManager.visage.reglages, reglages, 'réglages conservés à la reprise');
+  rr.close();
   // Reprise : l'identité est conservée.
   b.call('save');
   b.bridge.close();
