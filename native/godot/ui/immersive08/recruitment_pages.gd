@@ -317,7 +317,7 @@ static func _dossier(app: Control, cadre: Control, titre: Label, courant: Dictio
 	# Joueur d'un autre club : « Faire une offre » ouvre l'écran de l'offre au club (ou de l'affaire déjà ouverte).
 	if source == "interclub" and personne.get("clubId") != null:
 		var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
-		var ouverte: Dictionary = Transfert.affaire_du_joueur(app, id)
+		var ouverte: Dictionary = Transfert.affaire_du_joueur(app, id, true)
 		var retour := {"kind": "dossier", "source": source, "id": id, "retour": str(courant.get("retour", "interclub"))}
 		# Vrai bouton (contour ivoire marqué, grand), dans la tête du dossier près du nom et du contrat : l'entrée de l'achat.
 		var offrir: Button = Transfert.action(cadre, Rect2(LARGEUR - 24 - 400, 28, 400, 64), "Suivre l’affaire" if not ouverte.is_empty() else "Faire une offre", "TransfertFaireUneOffre", func():

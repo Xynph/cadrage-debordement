@@ -336,6 +336,8 @@ function calSemaine(){
   const p=x.clubId===S.club?player(x.playerId):null;
   if(!p){x.etat='tombe';continue;}
   if(p.contractEnd>x.saison){x.etat='annule';x.fin=j;transferEvent(p.name+' prolonge : '+x.autre+' renonce à le recruter.');continue;}
+  // Clôture d'un ancien journal : l'approche suit l'ancienne règle (elle reste ouverte jusqu'à son échéance).
+  if(x.echeance>x.arrivee&&!globalThis.nativeRejeuAncienneCloture){x.etat='tombe';x.fin=j;continue;}
   if(j>=x.echeance){
    x.etat='signe';x.fin=j;calProlongerCarriere(p,S.season+x.annees);
    // Seule la presse en parle : le joueur reste pleinement professionnel jusqu'à son départ.
@@ -343,6 +345,8 @@ function calSemaine(){
   }
  }
  if(!A.actives)return;
+ const echeance=nativeCalendrierMutations.decaler(j,A.delaiJours);
+ if(echeance>calArrivee()&&!globalThis.nativeRejeuAncienneCloture)return;
  const semaine=S.worldMode?.week??S.round,graine=venteGraine();
  if(!nativeCalendrierMutations.approcheTiree(graine,S.season,semaine,calR()))return;
  if(calEtat().preContrats.filter(x=>x.sens==='depart'&&x.saison===S.season&&x.clubId===S.club).length>=A.maxParSaison)return;
@@ -357,13 +361,13 @@ function calSemaine(){
   if(!buyers.length)continue;
   const b=buyers[h%Math.min(3,buyers.length)].c,st=calEtat(true),d=calPreDates(p);st.seq++;
   st.preContrats.push({id:'pre-'+st.seq,sens:'depart',etat:'approche',clubId:S.club,playerId:p.id,nom:p.name,pos:p.pos,autreId:b.id,autre:b.name,
-   salaire:Math.min(100000,Math.ceil(p.salary*A.majorationSalaire/100)*100),annees:Math.max(1,Math.min(3,careerContractYears(p)-1)),prime:0,date:j,echeance:nativeCalendrierMutations.decaler(j,A.delaiJours),arrivee:d.arrivee,saison:S.season});
+   salaire:Math.min(100000,Math.ceil(p.salary*A.majorationSalaire/100)*100),annees:Math.max(1,Math.min(3,careerContractYears(p)-1)),prime:0,date:j,echeance,arrivee:d.arrivee,saison:S.season});
   return;
  }
 }
 // Bascule de saison (1er juillet) : les pré-contrats s'exécutent avant le départ des joueurs libres.
 function calExecuterPreContrats(){
- const st=S.calendrierMutations;
+ const st=S.calendrierMutations,jour=calJour(),arrivee=calArrivee(),dateBascule=jour&&jour>arrivee?jour:arrivee;
  for(const x of st.preContrats){
   if(x.saison!==S.season||(x.etat!=='signe'&&x.etat!=='approche'))continue;
   if(x.clubId!==S.club){x.etat='tombe';continue;}
@@ -371,6 +375,8 @@ function calExecuterPreContrats(){
   if(x.sens==='depart'){
    const own=club(),p=own.players.find(q=>q.id===x.playerId),b=S.clubs[x.autreId];
    if(!p||!b||p.contractEnd>S.season){x.etat=p&&p.contractEnd>S.season?'annule':'tombe';continue;}
+   // Une ancienne approche encore ouverte à la bascule ne vaut pas un engagement.
+   if(x.etat==='approche'&&!globalThis.nativeRejeuAncienneCloture&&(x.echeance>x.arrivee||x.echeance>dateBascule)){x.etat='tombe';x.fin=dateBascule;continue;}
    own.players=own.players.filter(q=>q!==p);S.lineup=S.lineup.map(id=>id===p.id?null:id);S.reserves=S.reserves.map(id=>id===p.id?null:id);
    if(S.economy){delete S.economy.listings[p.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==p.id);}
    p.formerClub=own.name;p.salary=x.salaire;p.contractEnd=S.season+x.annees;p.joinedSeason=S.season+1;p.joinedRound=0;b.players.push(p);
@@ -380,7 +386,12 @@ function calExecuterPreContrats(){
    const c=S.clubs[x.autreId],p=c?.players.find(q=>q.id===x.playerId);
    if(!p||p.contractEnd>S.season){
     x.etat='tombe';
-    if(x.prime>0)ledgerEntry('Prime de pré-contrat remboursée : '+x.nom,x.prime);
+    if(x.prime>0){
+     ledgerEntry('Prime de pré-contrat remboursée : '+x.nom,x.prime);
+     // Clôture d'un journal écrit avant le lot : l'ancien moteur ne rendait la prime qu'en caisse.
+     const e=S.budgetTransferts;
+     if(!globalThis.nativeRejeuAncienneCloture&&e?.clubId===x.clubId&&e.saison===x.saison&&typeof budgetTransfertsRendre==='function')budgetTransfertsRendre(e,x.prime);
+    }
     transferEvent('Le pré-contrat de '+x.nom+' tombe : il ne fait plus partie de '+(c?.name||x.autre)+' en fin de contrat. La prime est remboursée.');continue;
    }
    c.players=c.players.filter(q=>q!==p);
@@ -422,7 +433,7 @@ settleContracts=function(){
  const du=!!S.economy&&S.economy.settled!==S.season&&calActif(),v2=du&&calBascule();let n=0;
  // L'argent rendu au budget de transferts pendant la bascule (part des ventes, achats tombés) va à la saison qui commence.
  const bascule=fn=>typeof budgetTransfertsPendantBascule==='function'?budgetTransfertsPendantBascule(fn):fn();
- if(du&&calEtatValide(S.calendrierMutations))calExecuterPreContrats();
+ if(du&&calEtatValide(S.calendrierMutations))bascule(calExecuterPreContrats);
  if(v2){n+=bascule(()=>venteExecuterAccords('achats'))||0;n+=calIAExecuter();}
  const r=settleContractsCalV1.apply(this,arguments);
  if(v2)calIAMasseBascule();else calIAArrivees=null;
@@ -714,12 +725,18 @@ function calIAExecuter(){
 // Offres reçues par le club joué (vente-joueurs.cjs, clôture de semaine) : indemnité plafonnée ; aucun club n'achète un
 // joueur dont le contrat s'achève cette saison (offres retirées, hors accords exécutés).
 function calOffresBascule(){
- if(!calBascule()||!S.economy)return;
+ if(!S.economy)return;
+ const bascule=calBascule();
  S.economy.offers=S.economy.offers.filter(o=>{
   if(String(o.id).startsWith('accord-'))return true;
   const p=player(o.playerId);if(!p)return true;
-  if(p.contractEnd!=null&&p.contractEnd<=S.season)return false;
-  if(!o.countered)o.fee=calIndemnite(p,o.fee);return true;
+  if(bascule&&p.contractEnd!=null&&p.contractEnd<=S.season)return false;
+  // Fixer le prix une seule fois, à la création. Une clôture déjà jouée se rejoue au règlement de son journal.
+  if(o.plafondIndemnite===undefined||globalThis.nativeRejeuAncienneCloture){
+   if(bascule&&!o.countered)o.fee=calIndemnite(p,o.fee);
+   if(o.plafondIndemnite===undefined)o.plafondIndemnite=!globalThis.nativeRejeuAncienneCloture;
+  }
+  return true;
  });
 }
 // Joueur du club joué en fin de contrat : plus de vente possible (v2).
