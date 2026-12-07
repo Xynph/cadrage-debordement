@@ -74,7 +74,19 @@ La limite v5 est de 1 600 résultats, 24 Mio d’export UTF-8 et 50 Mio pour une
 
 Les finales de l’édition de départ indiquent le terrain neutre publié : Stade des Deux Fleuves, Lyon, le 21 mai 2027 pour le Challenge et le 22 mai pour la Champions Cup. Les saisons générées gardent leur terrain à désigner. Les contraintes de la composition initiale des poules Challenge sont vérifiées. [Programme et tirage de l’EPCR](https://www.epcrugby.com/european-professional-club-rugby/content/epcr-pool-draws-for-202627-season)
 
-Le texte détaillé URC 2026–27 n’a pas été retrouvé. Le profil de repli v5 applique l’annexe 3 du [règlement URC 2025–26](https://d19fc3vd0ojo3m.cloudfront.net/irfu/wp-content/uploads/2025/09/26090041/001.-Championship-Rules-25_26__CLEAN.pdf) : six séries complètes avant verdict, puis paires complètes en mort subite. Les preuves plus courtes des éditions v1 à v4 gardent leur règle de lecture. Le jeu ne déduit pas une suspension décidée en commission d’un carton du match.
+Le texte détaillé URC 2026–27 n’a pas été retrouvé. Le profil de repli v5 applique l’annexe 3 du [règlement URC 2025–26](https://d19fc3vd0ojo3m.cloudfront.net/irfu/wp-content/uploads/2025/09/26090041/001.-Championship-Rules-25_26__CLEAN.pdf) : six séries complètes avant verdict, puis paires complètes en mort subite. Les preuves plus courtes des éditions v1 à v4 gardent leur règle de lecture.
+
+## Suspensions après carton (07/12/2026)
+
+Carrières créées depuis cette date seulement (`S.suspensionsCartons`, `native/engine/suspensions.cjs`) ; les autres se rejouent sans. Référence : [règlement LNR 2026-27, livre 8, version du 18/11/2026](https://assets.lnr.fr/3/0/7/3/5/6/LIVRE-8_Discipline-et-%C3%A9thique_2627_V181126_b32f4ac902f16db34da6e8a272158019.pdf), art. 8027, 8039, 8042, 8043.
+
+- Rouge : sanction à la clôture de la semaine. Entrée 2 / 6 / 10 semaines (jeu dangereux), contact à la tête au moins « moyen », réduction au plus de moitié, majoration et réduction diminuée en cas de récidive.
+- Deux jaunes dans un match : 1 semaine, hors cumul.
+- Trois jaunes en saison régulière de championnat : 1 semaine, posée quand le prochain match du club est de saison régulière (reportée à la saison suivante sinon).
+- Coupes continentales (toutes phases) et sélections (par édition) : trois jaunes, 1 semaine.
+- Une semaine vaut un match officiel du club ; les amicaux ne comptent pas ; la suspension suit le joueur et ferme la porte des sélections.
+
+Simplifications : barème LNR appliqué à tous les championnats, coupes et sélections ; un seul motif de rouge (plaquage dangereux) ; ni citation, ni appel, ni stage de remplacement de la dernière semaine, ni gravité au-delà du point d'entrée supérieur, ni délai de 72 h ; les tests manqués ne comptent pas dans la purge ; l'unique semaine de coupe ou de sélection se purge en club. Suivi de loin et sélections : porteurs des cartons tirés par empreinte (aucun tirage de la carrière).
 
 ## Zones de classement et mouvements (19/11/2026)
 
