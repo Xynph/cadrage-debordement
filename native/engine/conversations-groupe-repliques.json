@@ -59,11 +59,11 @@
    ]
   },
   "grp.cap.exiger.bien": {
-   "geste": ["Il serre le poing.","Le vestiaire se redresse d’un coup."],
+   "geste": ["Il hoche la tête, mâchoires serrées.","Le vestiaire se tait un instant."],
    "dit": [
-    {"t":"Message reçu. Les gars vont mettre la barre plus haut."},
-    {"t":"Enfin. C’est exactement ce que j’attendais, coach.","car":"Exigeant"},
-    {"t":"Tu vas voir, on va mordre dès la prochaine séance.","car":"Competiteur"}
+    {"t":"Message reçu. Ça secoue, mais les gars encaissent."},
+    {"t":"C’est dur à entendre, mais il fallait le dire, coach.","car":"Exigeant"},
+    {"t":"Ça pique. On te répondra sur le terrain.","car":"Competiteur"}
    ]
   },
   "grp.cap.exiger.neutre": {

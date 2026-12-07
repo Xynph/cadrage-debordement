@@ -44,7 +44,7 @@ const CTX := {"season": 1, "week": 6, "club": 29}
 func modele(courante: Variant, reunions: Array = [{"invitation": "inv-g", "sujet": "consolider"}], avec_groupe: bool = true) -> Dictionary:
 	var squad: Array = []
 	for i in 6:
-		squad.append({"id": "p%d" % i, "name": ["Lucas MARTIN", "Shaun BOWKER", "Kai ANDERSEN", "Edward BREWER", "Mateo ROSSI", "Ian CLARK"][i], "pos": "Centre", "age": 24 + i,
+		squad.append({"id": "p%d" % i, "name": ["Loris VARNEL", "Shaun BOWKER", "Kai ANDERSEN", "Edward BREWER", "Mateo ROSSI", "Ian CLARK"][i], "pos": "Centre", "age": 24 + i,
 			"rating": 70 - i, "injury": 0, "portraitIndex": i, "flagCode": "gb-eng"})
 	var m := {"squad": squad, "club": {"id": 29, "name": "Alder Fen XV"}, "meta": {"season": 1},
 		"clubLife": {"relationships": {"context": CTX}, "conversations": {"version": 1, "sujets": [], "courante": null},
@@ -61,16 +61,16 @@ func phrases(n: int) -> Array:
 		{"id": "grp.v.exigence", "texte": "Ta place, elle se gagne à l’entraînement. Comme pour tout le monde.", "nature": "exigence"}]
 
 func courante(n: int, fini: bool = false) -> Dictionary:
-	var fil: Array = [{"qui": "lui", "playerId": "p0", "nom": "Lucas MARTIN", "texte": "Coach, les gars sont bien. On voudrait savoir comment tu vois la suite.", "geste": "Il se tient debout devant le groupe."}]
+	var fil: Array = [{"qui": "lui", "playerId": "p0", "nom": "Loris VARNEL", "texte": "Coach, les gars sont bien. On voudrait savoir comment tu vois la suite.", "geste": "Il se tient debout devant le groupe."}]
 	if n >= 1:
 		fil.append({"qui": "toi", "texte": "Cette série, c’est celle de tout le groupe. On continue ensemble.", "nature": "collectif", "decision": "Rassembler"})
-		fil.append({"qui": "lui", "playerId": "p0", "nom": "Lucas MARTIN", "texte": "Ça, le groupe l’attendait."})
+		fil.append({"qui": "lui", "playerId": "p0", "nom": "Loris VARNEL", "texte": "Ça, le groupe l’attendait."})
 		fil.append({"qui": "lui", "playerId": "p2", "nom": "Kai ANDERSEN", "texte": "Moi, j’ai un truc à dire, coach. Je me sens à l’écart de tout ça.", "geste": "Il se lève au fond du vestiaire."})
 	if n >= 2:
 		fil.append({"qui": "toi", "texte": "Je t’entends. Ce que tu ressens compte aussi.", "nature": "ecoute"})
 		fil.append({"qui": "lui", "playerId": "p2", "nom": "Kai ANDERSEN", "texte": "Merci, coach. Ça me suffit pour l’instant."})
-		fil.append({"qui": "lui", "playerId": "p0", "nom": "Lucas MARTIN", "texte": "On sort de là plus soudés."})
-	var c := {"id": "1:6:inv-g", "invitation": "inv-g", "groupe": true, "sujet": "consolider", "titre": "Bonne série", "playerId": "p0", "nom": "Lucas MARTIN",
+		fil.append({"qui": "lui", "playerId": "p0", "nom": "Loris VARNEL", "texte": "On sort de là plus soudés."})
+	var c := {"id": "1:6:inv-g", "invitation": "inv-g", "groupe": true, "sujet": "consolider", "titre": "Bonne série", "playerId": "p0", "nom": "Loris VARNEL",
 		"voixId": "p2" if n >= 1 else null, "voixNom": "Kai ANDERSEN" if n >= 1 else "", "echange": n, "attitudeAvant": 3, "attitude": 4 if n >= 1 else 3, "caractere": "",
 		"decision": "Rassembler" if n >= 1 else "", "fil": fil, "phrases": [] if fini else phrases(n), "fini": fini, "issue": ""}
 	if fini: c.merge({"issue": "conclue", "bilan": {"moral": "▲", "cohesion": "▲", "voix": "▲"}}, true)
@@ -114,9 +114,9 @@ func run() -> void:
 	check(textes(ecran.find_child("ConversationBandeau", true, false)).any(func(t: String): return t.contains("RÉUNION")), "Bandeau « RÉUNION » : %s" % [textes(ecran.find_child("ConversationBandeau", true, false))])
 	var points: Node = ecran.find_child("ConversationPoints", true, false)
 	check(points != null and points.get_child_count() == 2, "Bandeau : deux échanges au plus (%d)" % [points.get_child_count() if points != null else -1])
-	check((ecran.find_child("ConversationNom", true, false) as Label).text == "MARTIN", "Capitaine en titre")
+	check((ecran.find_child("ConversationNom", true, false) as Label).text == "VARNEL", "Capitaine en titre")
 	check(textes(ecran.find_child("ConversationFiche", true, false)).any(func(t: String): return t.contains("Capitaine")), "Fiche : « Capitaine »")
-	check(signe(ecran, "ConversationBulleLui0Qui") == "MARTIN", "Bulle du capitaine signée de son nom")
+	check(signe(ecran, "ConversationBulleLui0Qui") == "VARNEL", "Bulle du capitaine signée de son nom")
 	var lettre := str(ecran.find_child("ConversationNote", true, false).get_meta("lettre", ""))
 	check(lettre.length() > 0 and not lettre.is_valid_int(), "Niveau en lettre (%s)" % lettre)
 	var pilules := ecran.find_children("ConversationPhrase_*", "Button", true, false)
@@ -203,5 +203,10 @@ func run() -> void:
 	Panneau.discuter(vest, "p4"); await settle()
 	check(vest.commands.size() == 1 and not vest.commands[0][1].has("courrier") and vest.commands[0][1].get("sujet") == "en_forme", "Sans courrier : la commande d'avant, sans champ courrier (%s)" % [vest.commands])
 	Panneau.fermer(vest)
+	# Compte rendu de la réunion dans la Réception : des tendances, jamais les chiffres du moteur ; le reste inchangé.
+	var Copy := load("res://ui/management_copy.gd")
+	for ligne: Array in [["rassembler · moral +2 · cohésion +3", "rassembler · Moral ▲ · Cohésion ▲▲"], ["exiger · moral -1 · cohésion +5", "exiger · Moral ▼ · Cohésion ▲▲"], ["apaiser · moral +3 · cohésion +1", "apaiser · Moral ▲▲ · Cohésion ▲"]]:
+		check(Copy.news("Vestiaire : " + ligne[0] + ".") == "Vestiaire : " + ligne[1], "Compte rendu en tendances : " + ligne[1])
+	check(Copy.news("Vestiaire : le groupe se retrouve.") == "Vestiaire : le groupe se retrouve.", "Autre actualité du vestiaire inchangée")
 	print("CONVERSATIONS_GROUPE_ECRAN checks=%d failures=%d" % [checks, failures.size()])
 	quit(1 if not failures.is_empty() else 0)
