@@ -235,7 +235,7 @@ func subpages() -> void:
 	check(node("FormationRetour") != null and node("YouthReviewFilter") != null, "Sous-page : retour et contenu du suivi")
 	check(windows().is_empty(), "Le suivi des jeunes n'ouvre aucune fenêtre")
 	# Style de la charte : plus de carte claire du carnet, noms de jeunes = fiche au clic et mini-fiche au survol.
-	var zone := node("FormationAdopte")
+	var zone := node("FormationSubpage_suivi")
 	var claires := zone.find_children("*", "PanelContainer", true, false).filter(func(p: Control): return p.name != "_focus" and p.has_theme_stylebox_override("panel") and (p.get_theme_stylebox("panel") as StyleBoxFlat) != null and (p.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.get_luminance() > .5) if zone != null else []
 	check(zone != null and claires.is_empty(), "Suivi des jeunes : aucune carte claire de l'ancienne vue (%d)" % claires.size())
 	var jeunes: Array = app.model.get("clubLife", {}).get("youthDevelopment", {}).get("players", [])
@@ -282,21 +282,20 @@ func notation_tailles_et_jauge() -> void:
 	for nom in ["YouthLevelLettre", "YouthPotentialLettre"]:
 		var ronds: Array = app.root_content.find_children(nom, "Control", true, false)
 		check(not ronds.is_empty() and ronds.all(func(n: Node) -> bool: return str(n.get_meta("lettre", "")) != ""), "Suivi : %s en pastille ronde (%d)" % [nom, ronds.size()])
-	var ref: float = NotationStaff.reference_effectif(app.model)
-	var barres: Array = app.root_content.find_children("YouthLevelRange", "Control", true, false)
+	var barres: Array = app.root_content.find_children("YouthTrack", "Control", true, false)
 	check(not barres.is_empty(), "Jauges niveau / potentiel du suivi")
 	for barre: Control in barres:
-		var n: float = barre.get("niveau")
+		var n: int = barre.get_meta("niveau")
 		if n < 0: continue
-		var crans: float = (n - ref) / NotationStaff.PAS * 2.0
-		check(absf(crans - roundf(crans)) < 0.01, "Jauge du suivi posée sur une lettre montrée (%.2f, référence %.2f)" % [n, ref])
+		var rond := barre.get_parent().find_child("YouthLevelLettre", false, false) as Control
+		check(rond != null and str(rond.get_meta("lettre")) == NotationStaff.LETTRES[n] and absf(float(barre.get("niveau")) - float(barre.get("crans")[n])) < 0.01, "Jauge du suivi posée sur la lettre montrée (%s)" % NotationStaff.LETTRES[n])
 
 func open_youth_page() -> bool:
 	app._navigate("Formation", false)
 	await settle(8)
 	return await press("OpenYouthDevelopment") and page_kind() == "suivi"
 
-## Suivi des jeunes : tout ce qui ressemble à une tuile, une jauge, une pastille ou un chiffre ouvre quelque chose.
+## Suivi des jeunes : compteurs, pastille d'objectif, échelle, jauges et minutes ouvrent tous quelque chose.
 func youth_clicks() -> void:
 	check(await open_youth_page(), "Clics suivi : sous-page ouverte")
 	var youth: Dictionary = app.management_ui.get("youth_development", {})
@@ -304,29 +303,36 @@ func youth_clicks() -> void:
 	for tile_name: String in filters:
 		var tile := node(tile_name)
 		check(tile != null and tile.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "Compteur cliquable · " + tile_name)
-		if tile == null: continue
-		await click(tile)
+		check(await press(tile_name), "Compteur actif · " + tile_name)
 		var expected: Array = filters[tile_name]
 		check(int(youth.get("stage", -1)) == int(expected[0]) and bool(youth.get("review", false)) == bool(expected[1]), "Compteur → filtre de la liste · " + tile_name)
-		check((node("YouthDevelopmentStage") as OptionButton).selected == int(expected[0]) and (node("YouthReviewFilter") as CheckButton).button_pressed == bool(expected[1]), "Compteur → contrôles de filtre synchronisés · " + tile_name)
-	var state_pill := node("YouthReviewState")
-	if state_pill != null:
-		var detail := state_pill.get_parent().get_parent().get_parent().get_parent().find_child("YouthTileDetail", true, false) as Control
-		var before := detail != null and detail.visible
-		await click(state_pill)
-		check(detail != null and detail.visible != before, "Pastille d'état → détail du suivi déplié")
-	# Chaque destination de fiche : tuile entière, niveau, barre niveau / potentiel, jauges, minutes.
-	var targets := {"YouthTile_*": 0, "YouthLevelBlock": 4, "YouthLevelRange": 4, "YouthCondition": 0, "YouthFatigue": 0, "YouthInjury": 0}
+		var puce := node("YouthReviewFilter" if expected[1] else "YouthStage_%d" % int(expected[0]))
+		check(puce != null and puce.get_meta("active") == true, "Compteur → puces de filtre synchronisées · " + tile_name)
+	var pastilles: Array = app.root_content.find_children("YouthGoal_*", "Button", true, false)
+	check(not pastilles.is_empty(), "Pastille d'objectif sur les lignes")
+	if not pastilles.is_empty():
+		(pastilles[0] as Button).pressed.emit()
+		await settle(10)
+		check(node("YouthDetail") != null and node("YouthReviewState") != null and windows().is_empty(), "Pastille d'objectif → suivi détaillé, sans fenêtre")
+		check(await press("YouthDetailClose") and node("YouthDetail") == null, "Suivi détaillé refermé")
+	# Chaque destination de fiche : échelle niveau / potentiel, jauges, blessure, minutes.
+	var targets := {"YouthLevelRange": 4, "YouthCondition": 0, "YouthFatigue": 0, "YouthInjury": 0, "YouthMinutes": 2}
 	for target: String in targets:
 		check(await open_youth_page(), "Clics suivi : réouverture · " + target)
-		var control := (app.root_content.find_children(target, "Control", true, false).front() if target.ends_with("*") else node(target)) as Control
+		var control := node(target) as Button
 		check(control != null and control.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "Cliquable · " + target)
 		if control == null: continue
-		if target.ends_with("*"): check(str(control.get_meta("carte_joueur", "")) != "", "Tuile du jeune liée à la carte (bouton (i))")
+		var ligne := control
+		var parent: Node = control.get_parent()
+		while parent != null and not parent.has_meta("player_id"): parent = parent.get_parent()
+		var id := str(parent.get_meta("player_id"))
+		var pro: bool = app.model.clubLife.youthDevelopment.players.any(func(p: Dictionary): return str(p.id) == id and str(p.stage) == "professional")
+		var attendu: int = int(targets[target]) if pro or int(targets[target]) != 2 else 0
 		app.management_ui.immersive_player_tab = -1
-		await click(control)
+		control.pressed.emit()
+		await settle(10)
 		check(windows().is_empty() and node("YouthReviewFilter") == null, "Clic → fiche du joueur en plein écran, sans fenêtre · " + target)
-		check(int(app.management_ui.get("immersive_player_tab", -1)) == int(targets[target]), "Clic → bon onglet de la fiche · " + target)
+		check(int(app.management_ui.get("immersive_player_tab", -1)) == attendu, "Clic → bon onglet de la fiche · " + target)
 
 func colors() -> void:
 	app._navigate("Formation", false)
