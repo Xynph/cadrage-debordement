@@ -407,8 +407,11 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 				label_nom.text = nom
 				label_nom.tooltip_text = nom
 			# La pastille laisse la place du (i) posé juste après le nom.
-			var marque := R.pastille(card, x_texte + largeur_nom + 16 + info_px() / C.density, ligne2, "✚ %s sem." % blessure.get_string(2), R.ROUGE, "", "OfficeJournalBlessure" + rang, 15 if deux_lignes else 18)
 			var blesses := names_in(app.model, nom)
+			# Commotion : la date du protocole remplace la durée annoncée par la brève.
+			var duree := "%s sem." % blessure.get_string(2)
+			if not blesses.is_empty() and blesses[0] is Dictionary: duree = preload("res://ui/club_mail.gd").duree_blessure(blesses[0], duree)
+			var marque := R.pastille(card, x_texte + largeur_nom + 16 + info_px() / C.density, ligne2, "✚ " + duree, R.ROUGE, "", "OfficeJournalBlessure" + rang, 15 if deux_lignes else 18)
 			if not blesses.is_empty() and blesses[0] is Dictionary and blesses[0].has("id"):
 				var cible := {"kind": "player", "id": str(blesses[0].id)}
 				if app.navigation_controller.entity_available(cible):

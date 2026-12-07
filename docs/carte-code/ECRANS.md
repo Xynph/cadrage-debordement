@@ -76,11 +76,13 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Fiche joueur | `ui/immersive08/player_canvas.gd`, `fiche_page.gd`, `fiche_commune.gd`, `fiche_*.gd` | `build` L97 |
 | Composition / tactique | `ui/immersive08/tactics_canvas.gd` + `tactics_*.gd` | `build` L51 |
 | · Composition : panneau de droite « la feuille, comme FM » (onglets Feuille, Face-à-face, Doublures, Première ligne ; liste titulaires, remplaçants, hors groupe) | `ui/immersive08/tactics_liste.gd` ; terrain et maillots `tactics_vertical.gd`, candidats `tactics_candidats.gd`, face-à-face `tactics_impact.gd` | `build`, `colonnes`, `_remplir`, `_ligne` |
-| Préparation (semaine) | `ui/immersive08/preparation_canvas.gd` (fichier public : `build`, `compact`, `ouvrir_sous_page`, en-tête, onglets, `_dossier`), `preparation_adversaire.gd`, `preparation_consignes.gd` | `build` L6, `compact` L15 |
+| Préparation (semaine) | `ui/immersive08/preparation_canvas.gd` (fichier public : `build`, `compact`, `ouvrir_sous_page`, bandeau des deux clubs, onglets et liens, `_dossier`), `preparation_consignes.gd` (onglet Consignes et conseils du staff) | `build`, `compact`, `_bandeau`, `_dossier` |
 | Préparation › Préparer la suite | `ui/manager_planning.gd` | `open`, `_scenario` |
-| · socle de Préparation | `ui/immersive08/preparation_socle.gd` (constantes, état, marque, panneaux, boutons, zones, fiches club/joueur) | chaîne d'héritage socle ← dossier ← xv ← canvas |
-| · Dossier : panneaux | `ui/immersive08/preparation_dossier.gd` (danger, rapport, à faire, forme, face-à-face) | `_rapport`, `_a_faire`, `_forme` |
-| · Dossier : bas et sous-pages | `ui/immersive08/preparation_xv.gd` (à surveiller, leur XV probable, repères, conseils, planning, reprise) | `_surveiller`, `_xv_bande`, `_sous_reperes` |
+| · socle de Préparation | `ui/immersive08/preparation_socle.gd` (constantes, état, pièces des maquettes : visage, pastille, bouton doré, pelouse et jeton de joueur, zones, fiches club/joueur) | chaîne d'héritage socle ← dossier ← xv ← canvas ; `_jeton`, `_pelouse`, `_visage` |
+| · Dossier : panneaux | `ui/immersive08/preparation_dossier.gd` (rapport de force en miroir et plan du staff, « À faire », forme et face à face) | `_rapport`, `_plan_du_staff`, `_a_faire`, `_forme` |
+| · Dossier : bas, fenêtre des repères et sous-pages | `ui/immersive08/preparation_xv.gd` (leur XV probable sur le terrain, à surveiller, blessés et remplaçants, fenêtre des repères, tableau détaillé, planning, reprise) | `_xv_adverse` (XV probable et absents, terrain et tableau), `_xv_bande`, `_surveiller`, `_fenetre_reperes`, `_xv_tableau` |
+| · Préparation › Rapport adverse (attaque contre défense) | `ui/immersive08/preparation_rapport.gd` (deux colonnes et leur XV) ; calculs et petites fenêtres : `preparation_adversaire.gd` (aussi onglet « Rapport » de la fiche club), `adversaire_forces.gd` | `construire`, `_colonne`, `_centre` |
+| · Préparation › Conseils du staff | `ui/immersive08/preparation_consignes.gd` (`conseils`, deux terrains, observations) | `conseils`, `_cote`, `_observations` |
 | Préparation › Préparer la suite (rencontres, effectif futur, objectif) | `ui/manager_planning.gd` | `embed`, `_scenario` |
 | Plan de jeu | `ui/immersive08/playbook_canvas.gd` | `build` L56 |
 | Entraînement | `ui/immersive08/training_canvas.gd`, `training_*.gd` | `build` L56 |
