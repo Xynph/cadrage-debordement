@@ -637,6 +637,36 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   };
  }
 
+ // Feuille probable d'une nation (fiche d'une sélection). LECTURE SEULE : mêmes choix que les convocations (openCamps)
+ // et que la feuille de match (nationalSheet), sur des copies de surface ; rien n'est écrit, aucun tirage.
+ function probableSheet(state, { nation, date = state.date, players = [], preferredLineup = [], preferredReserves = [] }) {
+  check(validDate(date) && nations.has(nation), 'Sélection inconnue.');
+  const current = upgrade(state);
+  const editions = restore(current, calendar(current, yearOf(date), Math.min(lastYear, yearOf(date) + 1)));
+  const fixture = editions.flatMap(edition => edition.fixtures)
+   .filter(row => involves(row, nation) && row.date >= date && !row.result)
+   .sort((a, b) => compare(a.date, b.date))[0] ?? null;
+  let camp = current.callups.find(row => row.nation === nation && isActive(row, date)) ?? null;
+  let callups_ = current.callups;
+  let target = camp && { competitionId: camp.competitionId, date };
+  if (!camp) {
+   if (!fixture) return null;
+   const period = windows(editions).find(row => row.nation === nation && row.competitionId === fixture.competitionId &&
+    isActive(row, fixture.date)) ?? { competitionId: fixture.competitionId, nation, from: fixture.date, through: fixture.date };
+   const represented = representedNations(current);
+   const playerIds = callups.selectCallups({
+    players: [...players, ...pool(nation)], nation, date, size: campSize(period.competitionId),
+    unavailableIds: current.callups.filter(row => overlap(row, period)).flatMap(row => row.playerIds),
+    isEligible: (player, id) => knownEligibility(player.id, id) && mayRepresent(represented, player.id, id),
+   });
+   camp = { ...period, playerIds };
+   callups_ = [...current.callups, camp];
+   target = { competitionId: period.competitionId, date: fixture.date };
+  }
+  const { sheet, byId } = nationalSheet({ ...current, callups: callups_ }, target, nation, players, preferredLineup, preferredReserves);
+  return { called: current.callups.includes(camp), playerIds: camp.playerIds, lineup: sheet.lineup, byId };
+ }
+
  function currentFixture(state, nation) {
   if (!nation) return null;
   const year = yearOf(state.date);
@@ -645,7 +675,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
    .find(fixture => fixture.date === state.date && !fixture.result && involves(fixture, nation)) ?? null;
  }
 
- return Object.freeze({ initial, upgrade, validate, advance, play, project, currentFixture, archivedEdition,
+ return Object.freeze({ initial, upgrade, validate, advance, play, project, probableSheet, currentFixture, archivedEdition,
   rankingPoints: (state, ids) => rankingPoints(state, ids) });
 }
 

@@ -172,6 +172,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Rivalités | `ui/immersive08/rivalry_canvas.gd` | `build` L35 |
 | Europe | `ui/immersive08/europe_canvas.gd` | `build` L40 |
 | Sélections / nationale | `ui/international_view.gd`, `ui/national_sheet.gd` | `build`, `calendar` |
+| · Sélections › fiche d'une sélection (bandeau, XV sur terrain, frise de la saison, listes, classement) | `ui/selections_nation.gd` (appelé par `international_view._nation_details`) ; XV : commande en lecture seule `national_xv` (`engine/international-native.cjs` `probableXV`, `international-career.cjs` `probableSheet`) | `page`, `lire`, `_bandeau`, `_bloc_xv`, `_frise`, `_classement` |
 | · Sélections › Feuille de match (écran Composition du club pour la sélection, relais `Relais`) | `ui/immersive08/tactics_nation.gd` (page dédiée : `shell._dedicated_page` → `TacticsNation.active` ; branche `Selection.nation(app)` dans `tactics_canvas.gd` et `tactics_vertical.gd`) | `build`, `modele`, `feuille_apres`, `entete`, `panneau` |
 | · Sélections › Convocations (vue d'ensemble : cartes, frise, liste « Sélections » / « Mes convoqués ») | `ui/selections_vue.gd` ; groupes par sélection (bandeau drapeau, nom, nombre, dates, état) et compte des convoqués : `ui/selections_groupes.gd` | `apercu`, `_remplir` ; `compte`, `convoques`, `bandeau`, `remplir_convoques` |
 | · Sélections › Disponibilités (joueurs groupés par sélection) | `ui/selections_visuel.gd` (bandeaux de `ui/selections_groupes.gd`) | `disponibilites`, `_lignes_dispo`, `_ligne_joueur` |
