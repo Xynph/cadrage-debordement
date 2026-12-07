@@ -276,12 +276,12 @@ func delegation_a_22() -> void:
 	check(par_defaut != null and par_defaut.button_pressed and par_defaut.text.begins_with("Appeler un espoir :"), "Choix par défaut : appeler un espoir (" + (par_defaut.text if par_defaut != null else "absent") + ")")
 	check(a_22 != null and not a_22.button_pressed and a_22.text == "Jouer à 22", "Second choix : « Jouer à 22 »")
 	var confirmer := dialogue.find_child("MatchDelegationConfirm", true, false) as Button
-	check(confirmer != null and confirmer.text == "DÉLÉGUER LE MATCH", "Espoir retenu : bouton « DÉLÉGUER LE MATCH »")
+	check(confirmer != null and confirmer.text == "CONFIER", "Espoir retenu : bouton « CONFIER »")
 	await capture("delegation-espoir")
 	if a_22 == null: return
 	a_22.button_pressed = true
 	await settle(6)
-	check(confirmer != null and confirmer.text == "DÉLÉGUER À 22", "Bouton de confirmation « DÉLÉGUER À 22 » quand le match à 22 est choisi")
+	check(confirmer != null and confirmer.text == "CONFIER À 22", "Bouton de confirmation « CONFIER À 22 » quand le match à 22 est choisi")
 	var liste := dialogue.find_child("FeuilleMode", true, false) as OptionButton
 	check(liste != null and liste.item_count == 3 and liste.selected == 2 and liste.text == "Le staff fait la composition", "La liste de la feuille affiche le choix historique du staff")
 	await capture("delegation-22")
