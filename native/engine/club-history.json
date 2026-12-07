@@ -1,7 +1,7 @@
 {
   "0": {
     "founded": 1907,
-    "bio": "Pierre Villepreux et Jean-Claude Skrela ont fait du jeu de mouvement la marque de fabrique du club. La génération suivante a prolongé cet héritage avec quatre titres nationaux d’affilée, de 1994 à 1997.",
+    "bio": "Deux entraîneurs visionnaires ont fait du jeu de mouvement la marque de fabrique du club. La génération suivante a prolongé cet héritage avec quatre titres nationaux d’affilée, de 1994 à 1997.",
     "results": [
       {
         "competition": "elite",
@@ -276,7 +276,7 @@
   },
   "9": {
     "founded": 1906,
-    "bio": "Né autour d’une table au Café Holmière, le club gagne deux Grands Boucliers de suite au tournant des années 1950. Son cinquième bouclier arrive en 2018.",
+    "bio": "Né autour d’une table de café, le club gagne deux Grands Boucliers de suite au tournant des années 1950. Son cinquième bouclier arrive en 2018.",
     "results": [
       {
         "competition": "elite",
@@ -431,7 +431,7 @@
   },
   "15": {
     "founded": 1913,
-    "bio": "Les Rouge et Blanc ont connu deux âges d’or, dans les années 1930 puis au début des années 2000. Les grandes soirées européennes ont prolongé l’histoire écrite à Aguiléra.",
+    "bio": "Les Rouge et Blanc ont connu deux âges d’or, dans les années 1930 puis au début des années 2000. Les grandes soirées européennes ont prolongé l’histoire écrite au Parc de la Grande Houle.",
     "results": [
       {
         "competition": "elite",
@@ -575,7 +575,7 @@
   },
   "20": {
     "founded": 1909,
-    "bio": "En 2013, les Oyomen prennent la tête de la deuxième division dès la quatrième journée et la gardent jusqu’au titre. Ce parcours ouvre au club les portes de l’élite pour la première fois.",
+    "bio": "En 2013, les joueurs du Haut-Bugey prennent la tête de la deuxième division dès la quatrième journée et la gardent jusqu’au titre. Ce parcours ouvre au club les portes de l’élite pour la première fois.",
     "results": [
       {
         "competition": "elite",
@@ -611,7 +611,7 @@
   },
   "22": {
     "founded": 1907,
-    "bio": "Né du rapprochement de deux équipes après un match-défi, le club décroche deux Grands Boucliers. Didier Codorniou porte ensuite ses couleurs jusque dans le XV vainqueur des All Blacks à Auckland en 1979.",
+    "bio": "Né du rapprochement de deux équipes après un match-défi, le club décroche deux Grands Boucliers. Un de ses joueurs porte ensuite ses couleurs jusque dans le XV de France vainqueur de la Nouvelle-Zélande à Auckland en 1979.",
     "results": [
       {
         "competition": "elite",
@@ -750,7 +750,7 @@
   },
   "28": {
     "founded": 1903,
-    "bio": "Le rugby nivernais s’organise dès 1903 autour de l’union sportive locale. Plus d’un siècle après, une victoire contre Chambéry ouvre enfin l’accès au rugby professionnel.",
+    "bio": "Le rugby nivernais s’organise dès 1903 autour de l’union sportive locale. Plus d’un siècle après, une victoire contre Chambéry Massif XV ouvre enfin l’accès au rugby professionnel.",
     "results": [
       {
         "competition": "accession",
@@ -765,7 +765,7 @@
   },
   "29": {
     "founded": 2016,
-    "bio": "Les Damiers ont conservé le signe distinctif de leurs maillots au moment de l’union drômoise. Le titre de 2023 a donné à ce jeune club sa première grande réussite commune.",
+    "bio": "Le motif en damier du maillot a survécu à l’union drômoise. Le titre de 2023 a donné à ce jeune club sa première grande réussite commune.",
     "results": [
       {
         "competition": "accession",
@@ -1337,7 +1337,7 @@
   },
   "48": {
     "founded": 2003,
-    "bio": "Cette équipe a réuni les forces de Neath et de Swansea à la création des régions galloises. Elle a remporté quatre fois le championnat transfrontalier, la dernière en 2012.",
+    "bio": "Cette équipe a réuni les forces de deux clubs historiques de la baie à la création des régions galloises. Elle a remporté quatre fois le championnat transfrontalier, la dernière en 2012.",
     "results": [
       {
         "competition": "urc",
@@ -2267,7 +2267,7 @@
   },
   "90": {
     "founded": 1899,
-    "bio": "Des collégiens ont lancé l’aventure au bord du Rhône. En 1937, les Bleu et Blanc battent Montferrand en finale et rapportent le Grand Bouclier.",
+    "bio": "Des collégiens ont lancé l’aventure au bord du Rhône. En 1937, les Bleu et Blanc battent Clermont-Ferrand Volcans XV en finale et rapportent le Grand Bouclier.",
     "results": [
       {
         "competition": "elite",
@@ -2309,7 +2309,7 @@
   },
   "92": {
     "founded": 1966,
-    "bio": "Le club a gravi les échelons jusqu’à affronter les grandes équipes des années 1980. En 1993, il gagne le championnat du groupe B2 et la Coupe du Président.",
+    "bio": "Le club a gravi les échelons jusqu’à affronter les grandes équipes des années 1980. En 1993, il gagne le championnat du groupe B2 et la coupe fédérale.",
     "results": [],
     "sources": [
       "https://rugbycluborleans.com/le-club/histoire-palmares/"
@@ -2347,7 +2347,7 @@
   },
   "95": {
     "founded": 1973,
-    "bio": "L’école de Léon Dussert et les White Harriers sont à l’origine du club. Sur le blason, une grappe de raisin rappelle les vendanges auxquelles participaient les joueurs.",
+    "bio": "Une école de rugby et un club d’athlétisme sont à l’origine du club. Sur le blason, une grappe de raisin rappelle les vendanges auxquelles participaient les joueurs.",
     "results": [
       {
         "competition": "nationale",
@@ -2377,7 +2377,7 @@
   },
   "97": {
     "founded": 1906,
-    "bio": "Né comme club omnisports, le Sporting gagne son premier grand titre régional en 1926 en battant les Toulousains. Le rugby à XV s’impose ensuite durablement sous ses couleurs.",
+    "bio": "Né comme club omnisports, il gagne son premier grand titre régional en 1926 en battant Toulouse Capitole XV. Le rugby à XV s’impose ensuite durablement sous ses couleurs.",
     "results": [
       {
         "competition": "accession",
@@ -2398,7 +2398,7 @@
   },
   "98": {
     "founded": 1908,
-    "bio": "Les passes croisées des frères Boniface ont donné au jeu landais une signature. Le Grand Bouclier de 1963 en reste le trophée le plus marquant.",
+    "bio": "Les passes croisées de deux frères légendaires ont donné au jeu landais une signature. Le Grand Bouclier de 1963 en reste le trophée le plus marquant.",
     "results": [
       {
         "competition": "elite",

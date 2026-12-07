@@ -681,7 +681,7 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				"changes": [{"slot": 1, "playerId": slots[15].get("playerId"), "sortant": titulaires[0], "entrantCondition": 94}, {"slot": 9, "playerId": slots[20].get("playerId"), "sortant": titulaires[1], "entrantCondition": 88}]}
 			var entrees: Array = []
 			for i in 23: entrees.append({"playerId": str(slots[i].get("playerId", "")), "code": ["A", "A", "B", "A", "C", null, "A", "B"][i % 8]})
-			app.model.selection["nationaleQualification"] = {"notice": {"title": "Qualifications FFR", "summary": "", "detail": "", "tone": "alert"},
+			app.model.selection["nationaleQualification"] = {"notice": {"title": "Qualifications FNR", "summary": "", "detail": "", "tone": "alert"},
 				"verified": {"A": 12, "B": 6, "C": 3}, "limits": {"bc": 8, "c": 2}, "unverified": 2, "entries": entrees}
 			app._render()
 			await stabiliser()

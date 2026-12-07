@@ -21,7 +21,7 @@
       ],
       "note": "Le 13e se déplace chez le finaliste de la division inférieure pour le barrage d’accession.",
       "shortNote": "13e : barrage à l’extérieur",
-      "source": "world-competitions.cjs rules.elite.playoffs=6, knockoutFixtures barrage 3-6 / 4-5 puis demi-finales des deux premiers, access [finaliste de la Division d’accession française à domicile, 13e] ; world-career.cjs planStages (atRisk=rang 13, relegated=dernier) ; LNR 2026/27 art. 2008, 2013, 2085"
+      "source": "world-competitions.cjs rules.elite.playoffs=6, knockoutFixtures barrage 3-6 / 4-5 puis demi-finales des deux premiers, access [finaliste de la Division d’accession française à domicile, 13e] ; world-career.cjs planStages (atRisk=rang 13, relegated=dernier) ; règlement de la Ligue 2026/27 art. 2008, 2013, 2085"
     },
     "accession": {
       "scope": "league",
@@ -33,7 +33,7 @@
       ],
       "note": "Le champion monte ; le finaliste joue le barrage d’accession. Le 15e se déplace chez le finaliste de la division inférieure.",
       "shortNote": "15e : barrage à l’extérieur",
-      "source": "world-competitions.cjs rules.accession.playoffs=6 ; world-career.cjs planStages (champion promu, finaliste en access) ; nationale.cjs accessPlan ([challenger, bottom]=deux derniers, finaliste de la Division fédérale française à domicile) ; LNR 2026/27 art. 2011-2013"
+      "source": "world-competitions.cjs rules.accession.playoffs=6 ; world-career.cjs planStages (champion promu, finaliste en access) ; nationale.cjs accessPlan ([challenger, bottom]=deux derniers, finaliste de la Division fédérale française à domicile) ; règlement de la Ligue 2026/27 art. 2011-2013"
     },
     "nationale": {
       "scope": "league",
