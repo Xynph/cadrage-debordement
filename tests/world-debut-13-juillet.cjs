@@ -49,7 +49,7 @@ test('la carrière Monde commence le lundi 13 juillet 2026 et avance jusqu’à 
 test('sauvegarde : avant-saison exportée, réimportée et contrôlée',t=>{
  const {go,send}=career(t);
  const text=go('export').meta.exportText,doc=JSON.parse(text);
- assert.deepEqual(doc.state.preseason,{version:1,today:'2026-07-13'});
+ assert.deepEqual(doc.state.preseason,{version:1,today:'2026-07-13',calendrierInternational:'ouverture'});
  assert.equal(go('import',{text}).meta.calendarToday,'2026-07-13');
  for(const bad of [{version:1,today:'2026-08-17'},{version:1,today:'2026-07-01'},{version:2,today:'2026-07-13'},{version:1,today:'2026-07-13',x:1}]){
   const broken=JSON.parse(text);broken.state.preseason=bad;
