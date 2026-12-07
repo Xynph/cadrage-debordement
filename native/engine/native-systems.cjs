@@ -201,4 +201,8 @@ domains.blessuresSaison=require('./blessures-saison.cjs');
 const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
 const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');
-module.exports={files:allFiles,commands:allCommands,bootstrap};
+// Prêts de pros sortants (native/engine/prets-pros.cjs) : commandes refusées hors du marqueur de journal `vPrets`.
+domains.pretsPros=require('./prets-pros.cjs');
+const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands]);
+if(new Set(commandesPrets).size!==commandesPrets.length)throw Error('Commandes natives de domaine en double.');
+module.exports={files:allFiles,commands:commandesPrets,bootstrap};
