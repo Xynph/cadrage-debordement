@@ -283,7 +283,8 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   // Journalistes et rédactions : le texte archivé garde les noms de base, le pack actif les présente.
   if(chosen)for(const [from,to]of pressIdentities.replacements(chosen.press,pressBank))replacements.set(from,to);
   // Présidents et directeurs sportifs de départ : nom inventé de la base → nom du pack.
-  if(chosen)for(const [from,to]of boardIdentities.replacements(chosen.boards,edition))replacements.set(from,to);
+  // Carrière créée après le 07/12/2026 : noms de base des dirigeants tirés au pays du club (board-identities.cjs).
+  if(chosen)for(const [from,to]of boardIdentities.replacements(chosen.boards,edition,chosen.boards?readCoachContext?.nomsNationalite?.()===true:false))replacements.set(from,to);
   // Pack portant la rubrique des lieux : les textes (calendrier, finales, courriers, récap) citent aussi le stade de base
   // d'un club (base de l'édition ou catalogue de la partie) → stade du pack, puis les enceintes sans club du registre.
   // Un pack sans cette rubrique garde exactement la présentation d'avant.

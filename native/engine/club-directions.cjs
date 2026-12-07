@@ -87,6 +87,8 @@ module.exports=function clubDirections(T,N){
   try{return CDWorldCareer.edition(S).registry.clubs.find(r=>r.id===clubId)?.country||'FR';}catch{return 'FR';}
  }
  function boardName(id,clubId){
+  // Carrière créée après le 07/12/2026 : nom du pays du club (noms-nationalite.cjs).
+  if(typeof nativeNomsNationalite!=='undefined'&&nativeNomsNationalite.actif(S)){const depart=id==='pres-'+clubId||id==='ds-'+clubId,name=depart?nativeNomsNationalite.nomBureau(clubId,id):nativeNomsNationalite.nom(nativeNomsNationalite.nationDuClub(clubId),'board:'+id);if(name)return name;}
   if(N?.profile)return N.profile('board:'+id,{function:'teamManager',country:clubCountry(clubId)}).name;
   return (id.startsWith('pres-')?'Président':'Directeur sportif')+' de '+(S.clubs[clubId]?.name||'club');
  }
