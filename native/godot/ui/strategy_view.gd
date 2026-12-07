@@ -33,17 +33,6 @@ static func _appliquer(app: Control, command: String, payload: Dictionary, engag
 	if engage: values.confirmed = true
 	app._command(command, values)
 
-## Ancien envoi avec confirmation en place : gardé tel quel pour Club > Installations (club_histoire.gd, « Examiner le
-## devis »), qui n'est pas l'écran Stratégie. Stratégie n'appelle plus que `_appliquer`.
-static func _send(app: Control, command: String, payload: Dictionary, confirmation: String = "") -> void:
-	if confirmation.is_empty():
-		_appliquer(app, command, payload)
-		return
-	var values := payload.duplicate(true)
-	values.context = app.model.clubLife.clubStrategy.context.duplicate(true)
-	values.confirmed = true
-	app.confirm_decision(command, values, "Engager le club", confirmation, func(): app._command(command, values))
-
 ## Panneau de la charte : PANNEAU, rayon 18, sans bordure, ombre 4 px ; renvoie la colonne de contenu.
 static func _panneau(parent: Node) -> VBoxContainer:
 	var cadre := PanelContainer.new()

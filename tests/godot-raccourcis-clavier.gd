@@ -195,6 +195,19 @@ func run() -> void:
 	check(app.route == "Effectif", "Dialogue ouvert : touche 5 ignorée (" + app.route + ")")
 	app._clear_dialogs()
 	await settle()
+	# Petite fenêtre du jeu (un calque inscrit dans PetiteFenetre, pas une `Window`) : 1 à 9 restent muets tant qu'elle est
+	# ouverte, puis agissent de nouveau une fois fermée.
+	var calque := Control.new()
+	calque.name = "EssaiPetiteFenetre"
+	app.add_child(calque)
+	preload("res://ui/petite_fenetre.gd").enregistrer(calque, func(): calque.queue_free())
+	await settle()
+	await key(KEY_6)
+	check(app.route == "Effectif", "Petite fenêtre ouverte : touche 6 ignorée (" + app.route + ")")
+	check(not gestionnaire.actif(), "Petite fenêtre ouverte : raccourcis du bureau inactifs")
+	preload("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
+	await settle()
+	check(gestionnaire.actif(), "Petite fenêtre fermée : raccourcis du bureau actifs de nouveau")
 
 	# Rappels : une seule table pour le pied de page, les paramètres et l'aide F1.
 	var Table = load("res://ui/raccourcis_clavier.gd")
