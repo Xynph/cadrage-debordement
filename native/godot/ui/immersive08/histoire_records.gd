@@ -111,7 +111,7 @@ static func construire(app: Control, canvas: Control) -> void:
 	D.place(page, Rect2(0, 214, LARGEUR, HAUTEUR))
 	var data: Dictionary = app.model.get("recordsClub") if app.model.get("recordsClub") is Dictionary else {}
 	var carte := V.panneau(page, Rect2(0, 0, LARGEUR, HAUTEUR), "ClubRecordsTable")
-	_entete(carte, data.get("compteurs", {}))
+	_entete(carte, data.get("compteurs", {}), str(data.get("libelleTombes", "")))
 	var parId := {}
 	for r: Variant in data.get("records", []):
 		if r is Dictionary: parId[str(r.get("id", ""))] = r
@@ -126,15 +126,15 @@ static func construire(app: Control, canvas: Control) -> void:
 			_ligne(app, carte, y, id, parId.get(id, {}))
 			y += LIGNE_H
 
-static func _entete(carte: Control, compteurs: Dictionary) -> void:
+static func _entete(carte: Control, compteurs: Dictionary, tombes: String) -> void:
 	D.rect(carte, Rect2(0, 0, LARGEUR, ENTETE_H), Charte.BANDEAU_ENTETE, 24)
 	D.rect(carte, Rect2(0, ENTETE_H / 2.0, LARGEUR, ENTETE_H / 2.0), Charte.BANDEAU_ENTETE, 0)
 	for col: Array in [[LIB_X, "Record", Charte.IVOIRE_3], [ARR_X + 14, "À ton arrivée", GRIS], [AUJ_X + 14, "Aujourd’hui", ROSE], [APP_X + 8, "Qui s’en approche", ORANGE]]:
 		V.ecrire(carte, float(col[0]), 37, str(col[1]).to_upper(), 19, col[2], 700, 300)
 	# Compteurs : à droite de la colonne « Qui s'en approche ».
 	var droite := LARGEUR - 24.0
-	for c: Array in [["aPortee", "%s à portée", "target", ORANGE, Color(ORANGE, .16)], ["tombes", "%s tombés avec toi", "trophy", ROSE, Color(ROSE, .16)]]:
-		var texte := str(c[1]) % G.n(int(compteurs.get(c[0], 0)))
+	for c: Array in [["aPortee", "%s à portée" % G.n(int(compteurs.get("aPortee", 0))), "target", ORANGE, Color(ORANGE, .16)], ["tombes", tombes, "trophy", ROSE, Color(ROSE, .16)]]:
+		var texte := str(c[1])
 		var l := V.largeur_texte(texte, 18) + 18 + 8 + 28
 		var puce := V.puce(carte, droite - l / 2.0, 11, texte, c[4], c[3], str(c[2]), 18, 34, "ClubRecordsCount_" + str(c[0]))
 		droite -= puce.size.x / C.density + 10
@@ -224,16 +224,42 @@ static func _carte(app: Control, parent: Control, zone: Rect2, id: String, colon
 
 ## Nom : lien vers la fiche (joueur ou club) quand il existe dans le jeu, texte simple sinon.
 static func _nom(app: Control, parent: Control, zone: Rect2, texte: String, cible: Dictionary, id: String, taille: float) -> void:
-	var t := V.taille_pour(texte, taille, zone.size.x - 8, 700, 14)
-	var ligne := zone.size.y / 2.0 + t * .36
+	var place := zone.size.x - 8
+	var affiche := texte
+	var t := V.taille_pour(affiche, taille, place, 700, 14)
+	if V.largeur_texte(affiche, t) > place:
+		affiche = abrege(texte)
+		t = V.taille_pour(affiche, taille, place, 700, 14)
+	# Encore trop long : deux lignes (coupure après une espace ou un trait d’union), la zone grandit vers le haut.
+	var lignes: Array[String] = [affiche]
+	if V.largeur_texte(affiche, t) > place:
+		# Coupures possibles : après une espace ou un trait d'union.
+		var morceaux := affiche.replace(" ", " |").replace("-", "-|").split("|", false)
+		var coupe := 1
+		while coupe < morceaux.size() - 1 and V.largeur_texte("".join(morceaux.slice(0, coupe + 1)).strip_edges(), t) <= place: coupe += 1
+		if morceaux.size() > 1: lignes = ["".join(morceaux.slice(0, coupe)).strip_edges(), "".join(morceaux.slice(coupe)).strip_edges()]
+	var haut := 24.0 if lignes.size() > 1 else 0.0
+	var boite := Rect2(zone.position - Vector2(0, haut * .6), zone.size + Vector2(0, haut * .6))
+	var ligne := zone.size.y / 2.0 + t * .36 - haut * .4
+	var large := 0.0
+	for l: String in lignes: large = maxf(large, V.largeur_texte(l, t))
 	if cible.is_empty():
-		_n(V.ecrire(parent, zone.position.x + 4, zone.position.y + ligne, texte, t, Charte.IVOIRE, 700, zone.size.x - 8), id + "_texte")
+		for i in lignes.size():
+			_n(V.ecrire(parent, zone.position.x + 4, zone.position.y + ligne + haut * i, lignes[i], t, Charte.IVOIRE, 700, place), id + "_texte" + ("" if i == 0 else str(i)))
 		return
-	var largeur := minf(V.largeur_texte(texte, t) + 8, zone.size.x)
-	var lien := V.zone_cliquable(parent, Rect2(zone.position, Vector2(largeur, zone.size.y)), id, texte, 6)
-	V.ecrire(lien, 4, ligne, texte, t, Charte.IVOIRE, 700, largeur - 4)
-	D.line(lien, Vector2(4, zone.size.y - 3), Vector2(largeur - 4, zone.size.y - 3), Color(Charte.IVOIRE, .35))
+	var largeur := minf(large + 8, zone.size.x)
+	var lien := V.zone_cliquable(parent, Rect2(boite.position, Vector2(largeur, boite.size.y)), id, texte, 6)
+	var base := zone.position.y - boite.position.y + ligne
+	for i in lignes.size():
+		V.ecrire(lien, 4, base + haut * i, lignes[i], t, Charte.IVOIRE, 700, largeur - 4)
+	D.line(lien, Vector2(4, boite.size.y - 3), Vector2(largeur - 4, boite.size.y - 3), Color(Charte.IVOIRE, .35))
 	EntityLink.bind(lien, app, cible, texte)
+
+## « Maximilien DE LA TOUR » -> « M. DE LA TOUR ».
+static func abrege(nom: String) -> String:
+	var mots := nom.split(" ", false)
+	if mots.size() < 2: return nom
+	return mots[0].left(1) + ". " + " ".join(mots.slice(1))
 
 static func _approche(app: Control, parent: Control, zone: Rect2, id: String, approche: Variant, couleur: Color, equipe: bool) -> void:
 	if not approche is Dictionary:
@@ -258,11 +284,11 @@ static func _approche(app: Control, parent: Control, zone: Rect2, id: String, ap
 		V.visage(app, boite, Rect2(8, (zone.size.y - cote) / 2.0, cote, cote), approche.get("id"), nom, Color(Charte.VERT_CLAIR, .7))
 		if approche.get("id") != null and EntityLink.available(app, "player", approche.get("id")): cible = EntityLink.target("player", approche.get("id"))
 		if nom.is_empty(): nom = "–"
-	_nom(app, boite, Rect2(60, zone.size.y / 2.0 - 30, 210, 34), nom, cible, "ClubRecordChaserName_" + id, 20)
+	_nom(app, boite, Rect2(60, zone.size.y / 2.0 - 30, 270, 34), nom, cible, "ClubRecordChaserName_" + id, 20)
 	V.ecrire(boite, 64, zone.size.y / 2.0 + 24, V.milliers(approche.get("valeur")), 16, Charte.IVOIRE_3, 600, 200)
 	var ratio := clampf(float(approche.get("ratio", 0.0)), 0.0, 1.0)
 	var a_portee := bool(approche.get("aPortee", false))
-	var barre := Rect2(282, zone.size.y / 2.0 - 5, 208, 10)
+	var barre := Rect2(340, zone.size.y / 2.0 - 5, 150, 10)
 	D.rect(boite, barre, Charte.PANNEAU_3, 999)
 	if ratio > 0.0: D.rect(boite, Rect2(barre.position, Vector2(maxf(10.0, barre.size.x * ratio), barre.size.y)), ORANGE if a_portee else couleur, 999)
 	var ecart := "à " + V.milliers(approche.get("ecart", 0))

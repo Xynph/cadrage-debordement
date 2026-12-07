@@ -130,6 +130,24 @@ func cliquer(nom: String, attendu: Callable, label: String) -> void:
 	check(bool(attendu.call()), "%s -> destination attendue (route %s)" % [label, app.route])
 	check(windows().is_empty(), label + " : aucune fenêtre")
 
+## Très longs noms (inventés) à 1280×720 : prénom abrégé ou deux lignes, jamais de coupure.
+func noms_longs() -> void:
+	var avant: Dictionary = app.model.recordsClub.duplicate(true)
+	var longs := ["Maximilien-Alexandre VANDERSCHRICKEL-MONTAUBRIAC", "Barthélemy DE LA ROCHEFOUCAULDIÈRE", "Christopher VAN DER WESTHUIZENBERG"]
+	var i := 0
+	for r: Dictionary in app.model.recordsClub.records:
+		if r.get("approche") is Dictionary and str(r.groupe) == "joueurs":
+			r.approche.nom = longs[i % longs.size()]
+			i += 1
+	check(i > 0, "Noms longs : au moins un « qui s'en approche »")
+	for t: Vector2i in TAILLES:
+		await taille(t)
+		await page("records")
+		tient(found("ClubRecords"), "noms longs %dx%d" % [t.x, t.y])
+		await capture("noms-longs-records-%dx%d" % [t.x, t.y])
+	app.model.recordsClub = avant
+	await taille(Vector2i(1920, 1080))
+
 func carriere(club: int) -> bool:
 	if not await command("new_career", {"mode": "world-champ", "club": club}): return false
 	# Réunion d'arrivée avec la direction réglée : la page Club redevient visible.
@@ -177,6 +195,7 @@ func run() -> void:
 	# 3. Club riche après un match : rose avec toi, clic sur un nom de joueur de l'effectif.
 	if not await jouer(): finish(); return
 	await ecran("riche-match")
+	await noms_longs()
 	await page("records")
 	var noms: Array = app.root_content.find_children("ClubRecordChaserName_*", "Button", true, false)
 	noms.append_array(app.root_content.find_children("ClubRecordName_*", "Button", true, false).filter(func(b: Node) -> bool: return str(b.get_meta("entity_kind", "")) == "player"))
@@ -185,6 +204,15 @@ func run() -> void:
 		var nom := str(noms[0].name)
 		await cliquer(nom, func() -> bool: return app.route != "Club", "Nom " + nom)
 		await capture("riche-match-fiche-joueur")
+	# 4. Vétéran du club 1 : sa marque de matchs reste grise, compteur accordé.
+	if not await carriere(1): finish(); return
+	if not await jouer(): finish(); return
+	await ecran("veteran")
+	var releve: Dictionary = app.model.recordsClub
+	var matchs: Dictionary = releve.records[0]
+	check(matchs.arrivee == null and str(matchs.etat) == "avant", "Club 1 : marque de matchs d'avant la carrière en gris")
+	var n := int(releve.compteurs.tombes)
+	check(str(releve.libelleTombes) == "%d %s avec toi" % [n, "tombés" if n > 1 else "tombé"], "Compteur accordé : " + str(releve.libelleTombes))
 	finish()
 
 func finish() -> void:

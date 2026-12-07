@@ -26,8 +26,9 @@ const memeTenant = (a, b) => a.valeur === b.valeur && a.id === b.id && a.nom ===
 
 // Une ligne du tableau. `etat` : "avecToi" si le record a changé pendant la carrière (rose), "avant" sinon (gris), null
 // si aucun record connu. `tombe` : record d'avant carrière battu (ou prolongé par son tenant) avec toi.
-function ligne(id, groupe, arrivee, aujourdhui, approche, plusPetit = false) {
-  const avecToi = !!aujourdhui && (!arrivee || !memeTenant(aujourdhui, arrivee));
+// `dejaDetenu` : sans record vérifié, la marque est toujours à celui qui la détenait avant la carrière (gris).
+function ligne(id, groupe, arrivee, aujourdhui, approche, plusPetit = false, dejaDetenu = false) {
+  const avecToi = !!aujourdhui && !dejaDetenu && (!arrivee || !memeTenant(aujourdhui, arrivee));
   let proche = null;
   if (approche && aujourdhui) {
     const ecart = plusPetit ? approche.valeur - aujourdhui.valeur : aujourdhui.valeur - approche.valeur;
@@ -38,18 +39,25 @@ function ligne(id, groupe, arrivee, aujourdhui, approche, plusPetit = false) {
   return { id, groupe, arrivee, aujourdhui, etat: aujourdhui ? (avecToi ? 'avecToi' : 'avant') : null, tombe: avecToi && !!arrivee, approche: proche };
 }
 
-// Valeurs d'avant carrière connues par identifiant de joueur (légendes et records), et première année connue.
+// Valeurs d'avant carrière connues par identifiant de joueur (légendes et records) ; joueurs connus avant la carrière et
+// leur année d'arrivée au club quand elle est donnée (légende, sinon début des années d'un record).
 function bases(entree) {
-  const out = { matchs: new Map(), essais: new Map(), points: new Map(), debut: new Map() };
+  const out = { matchs: new Map(), essais: new Map(), points: new Map(), debut: new Map(), connus: new Set() };
   for (const l of array(entree?.legendes)) {
     if (!l?.id) continue;
     const id = String(l.id);
+    out.connus.add(id);
     for (const k of ['matchs', 'essais', 'points']) if (entier(l[k]) !== null) out[k].set(id, l[k]);
     if (entier(l.de) !== null) out.debut.set(id, l.de);
   }
   for (const k of ['matchs', 'essais', 'points']) {
     const r = entree?.records?.[k];
-    if (r?.id && entier(r.valeur) !== null) out[k].set(String(r.id), Math.max(r.valeur, out[k].get(String(r.id)) ?? 0));
+    if (!r?.id) continue;
+    const id = String(r.id);
+    out.connus.add(id);
+    if (entier(r.valeur) !== null) out[k].set(id, Math.max(r.valeur, out[k].get(id) ?? 0));
+    const annee = /^\d{4}/.exec(r.annees ?? '');
+    if (annee && !out.debut.has(id)) out.debut.set(id, Number(annee[0]));
   }
   return out;
 }
@@ -64,11 +72,12 @@ function recordJoueur(k, col, entree, releve, base) {
     if (t && t[col] === null) return null;
     return (base[k].get(id) ?? 0) + (t ? t[col] : 0);
   };
+  // Période d'un total : depuis la vraie année d'arrivée ; joueur d'avant carrière sans année connue : aucune période.
   const periode = id => {
     const t = totaux.get(id);
-    if (!t) return null;
-    const debut = base.debut.get(id) ?? ANNEE_CARRIERE + t[5] - 1;
-    const enCours = t[6] === releve.saison && releve.termine !== true;
+    const debut = base.debut.get(id) ?? (t && !base.connus.has(id) ? ANNEE_CARRIERE + t[5] - 1 : null);
+    if (debut === null) return null;
+    const enCours = !t || t[6] === releve.saison && releve.termine !== true;
     return debut + '-' + (enCours ? '' : ANNEE_CARRIERE + t[6]);
   };
   // Tenant d'avant : son total grandit s'il a joué pour le club pendant la carrière.
@@ -76,6 +85,14 @@ function recordJoueur(k, col, entree, releve, base) {
   if (arrivee?.id && totaux.has(arrivee.id)) {
     const v = valeur(arrivee.id);
     if (v !== null && v > arrivee.valeur) meilleur = { ...arrivee, valeur: v, periode: periode(arrivee.id) };
+  }
+  const noms = new Map([...array(releve?.effectif), ...array(releve?.totaux)].map(([id, nom]) => [id, nom]));
+  // Sans record vérifié : la meilleure marque déjà acquise avant la carrière par un joueur du club compte dès l'arrivée
+  // (aucune valeur « à ton arrivée » pour autant : rien ne prouve que ce soit le record du club).
+  let ancien = null;
+  if (!arrivee) {
+    for (const id of noms.keys()) if (base[k].get(id) > (base[k].get(ancien) ?? 0)) ancien = id;
+    if (ancien !== null && valeur(ancien) !== null) meilleur = tenant(ancien, noms.get(ancien), valeur(ancien), periode(ancien));
   }
   for (const t of totaux.values()) {
     if (arrivee?.id && t[0] === arrivee.id) continue;
@@ -91,7 +108,7 @@ function recordJoueur(k, col, entree, releve, base) {
     if (v === null || v <= 0 || (approche && v <= approche.valeur)) continue;
     approche = { id, nom: nom || totaux.get(id)?.[1] || null, valeur: v };
   }
-  return ligne(k, 'joueurs', arrivee, meilleur, approche);
+  return ligne(k, 'joueurs', arrivee, meilleur, approche, false, ancien !== null && meilleur?.id === ancien);
 }
 
 // Record d'une saison (aucune valeur d'avant carrière) : meilleure saison, battue strictement ; qui s'en approche : la
@@ -157,11 +174,13 @@ function build({ releve = null, historiques: h = null, nomClub = () => null } = 
     recordSaison('affluenceMoyenne', 'equipe', finies, s => entier(s.affluenceMoyenne) !== null && { valeur: s.affluenceMoyenne }, { approche: false }),
   ];
   const records = [...joueurs, ...equipe];
+  const tombes = records.filter(r => r.tombe).length;
   return {
     type: releve.type,
     ...(selection ? { nation: releve.nation } : { club: releve.club }),
     saison: libelle(releve.saison),
-    compteurs: { tombes: records.filter(r => r.tombe).length, aPortee: records.filter(r => r.approche?.aPortee).length },
+    compteurs: { tombes, aPortee: records.filter(r => r.approche?.aPortee).length },
+    libelleTombes: tombes + (tombes > 1 ? ' tombés' : ' tombé') + ' avec toi',
     records,
   };
 }

@@ -52,7 +52,7 @@ test('assemblage : avant carrière, cumul, records de saison, équipe, qui s’e
 
   // Matchs : aucun record connu avant ; le meilleur total de carrière (joueur parti compris), légende cumulée d'abord.
   assert.equal(r.matchs.arrivee, null);
-  assert.deepEqual([r.matchs.aujourdhui.id, r.matchs.aujourdhui.valeur, r.matchs.etat, r.matchs.tombe], ['p2', 210, 'avecToi', false]);
+  assert.deepEqual([r.matchs.aujourdhui.id, r.matchs.aujourdhui.valeur, r.matchs.etat, r.matchs.tombe], ['p2', 210, 'avant', false], 'sa marque d’avant la carrière : gris');
   assert.equal(r.matchs.aujourdhui.periode, '2015-', 'période : début connu de la légende, encore en cours');
   assert.deepEqual([r.matchs.approche.id, r.matchs.approche.valeur, r.matchs.approche.ecart], ['p3', 70, 140]);
 
@@ -90,6 +90,46 @@ test('assemblage : avant carrière, cumul, records de saison, équipe, qui s’e
   assert.ok(vide.records.every(l => l.arrivee === null && l.aujourdhui === null && l.etat === null && l.approche === null));
   assert.deepEqual(vide.compteurs, { tombes: 0, aPortee: 0 });
   assert.equal(records.build({ releve: null }), null);
+});
+
+// Joueurs connus avant la carrière : vétéran sans record de matchs vérifié, recordman daté, légende sans année.
+const anciens = () => ({ version: 1, clubs: { 7: {
+  records: { matchs: null, essais: null, points: { id: 'h1', nom: 'Ancien MARQUEUR', poste: null, annees: '2017-', valeur: 1000 }, victoire: null, affluence: null },
+  legendes: [
+    { id: 'v1', nom: 'Vieux VETERAN', de: null, a: null, matchs: 287, essais: null, points: null },
+    { id: 'h1', nom: 'Ancien MARQUEUR', de: null, a: null, matchs: null, essais: null, points: 1000 },
+  ],
+} }, selections: {} });
+const apres = totaux => parId(records.build({ historiques: anciens(), releve: { type: 'club', club: 7, saison: 1, termine: false,
+  effectif: [['v1', 'Vétéran'], ['h1', 'Marqueur'], ['j1', 'Jeune']], totaux, saisons: [] } }));
+
+test('période : part de la vraie année connue, jamais de l’année de la carrière', () => {
+  const r = apres([['v1', 'Vétéran', 2, 1, 0, 1, 1], ['h1', 'Marqueur', 2, 0, 12, 1, 1], ['j1', 'Jeune', 2, 1, 5, 1, 1]]);
+  assert.equal(r.points.aujourdhui.periode, '2017-', 'année du record d’avant carrière');
+  assert.equal(r.matchs.aujourdhui.periode, null, 'vétéran sans année d’arrivée connue : rien');
+  assert.equal(r.essais.aujourdhui.periode, null, 'idem pour ses essais');
+  const neuf = apres([['j1', 'Jeune', 2, 3, 5, 1, 1]]);
+  assert.equal(neuf.essais.aujourdhui.periode, '2026-', 'joueur de la carrière : première saison jouée');
+});
+
+test('compteur : « 1 tombé avec toi » au singulier', () => {
+  const releve = { type: 'club', club: 7, saison: 1, termine: false, effectif: [], totaux: [['h1', 'Marqueur', 1, 0, 12, 1, 1]], saisons: [] };
+  const m = records.build({ historiques: anciens(), releve });
+  assert.equal(m.compteurs.tombes, 1);
+  assert.equal(m.libelleTombes, '1 tombé avec toi');
+  assert.equal(records.build({ historiques: anciens(), releve: { ...releve, totaux: [] } }).libelleTombes, '0 tombé avec toi');
+  const deux = { ...releve, saisons: [{ saison: 1, enCours: true, matchs: 1, victoires: 1, pour: 10, contre: 0, affluenceMoyenne: null, affluenceMax: null, largeVictoire: null, points: null, essais: null }] };
+  const h = anciens();
+  h.clubs[7].records.affluence = { valeur: 100, saison: 1990 };
+  deux.saisons[0].affluenceMax = 200;
+  assert.equal(records.build({ historiques: h, releve: deux }).libelleTombes, '2 tombés avec toi');
+});
+
+test('marque détenue avant la carrière sans record vérifié : grise dès l’arrivée, rose seulement si un autre la prend', () => {
+  const vue = r => [r.matchs.arrivee, r.matchs.aujourdhui?.id, r.matchs.aujourdhui?.valeur, r.matchs.etat, r.matchs.tombe];
+  assert.deepEqual(vue(apres([])), [null, 'v1', 287, 'avant', false], 'à l’arrivée');
+  assert.deepEqual(vue(apres([['v1', 'Vétéran', 2, 0, 0, 1, 1], ['j1', 'Jeune', 2, 0, 0, 1, 1]])), [null, 'v1', 289, 'avant', false], 'après deux matchs');
+  assert.deepEqual(vue(apres([['v1', 'Vétéran', 2, 0, 0, 1, 1], ['j1', 'Jeune', 300, 0, 0, 1, 1]])), [null, 'j1', 300, 'avecToi', false], 'dépassé avec toi');
 });
 
 test('sélection nationale : records d’avant carrière seuls, en gris', () => {
@@ -152,7 +192,11 @@ test('Monde : records projetés, relevé sans écriture ni tirage ; sélectionne
     const sien = r.totaux.find(t => t[0] === hist.points.id);
     if (sien && sien[4] > 0) assert.equal(p.points.aujourdhui.valeur, hist.points.valeur + sien[4]);
     assert.equal(p.matchs.arrivee, null);
-    assert.ok(p.matchs.aujourdhui.valeur >= 1 && p.matchs.etat === 'avecToi');
+    // Vétéran de l'effectif connu avant la carrière : sa marque reste grise, sans année inventée.
+    const ancien = require('../native/engine/records-historiques.json').clubs['1'].legendes.find(l => l.matchs);
+    assert.equal(p.matchs.aujourdhui.id, ancien.id);
+    assert.ok(p.matchs.aujourdhui.valeur >= ancien.matchs && p.matchs.etat === 'avant');
+    assert.equal(p.matchs.aujourdhui.periode, null);
     assert.equal(p.moinsEncaisses.aujourdhui, null, 'saison en cours non comptée');
     assert.equal(p.pointsMarques.aujourdhui.valeur, r.saisons[0].pour);
     // Réponse suivante : même contenu.
