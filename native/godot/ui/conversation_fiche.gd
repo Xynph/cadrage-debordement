@@ -150,7 +150,8 @@ static func fiche(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
 	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var demande := ["temps_jeu", "mecontent"].has(str(c.get("sujet", "")))
+	# Il a demandé à te voir : sujet qu'il amène lui-même (temps de jeu, moral, cadre) ou courrier de la Réception (lot 5).
+	var demande := ["temps_jeu", "mecontent", "cadre"].has(str(c.get("sujet", ""))) or not str(c.get("courrier", "")).is_empty()
 	var sujet := Pastilles.pastille(("%s · IL A DEMANDÉ À TE VOIR" if demande else "%s · TU L'AS FAIT VENIR") % str(c.get("titre", "")).to_upper(), Pastilles.ORANGE, "clock", "Sujet de l'entretien", 22, "ConversationSujet")
 	colonne.add_child(sujet)
 	var n := noms(str(identite.get("name", c.get("nom", ""))))

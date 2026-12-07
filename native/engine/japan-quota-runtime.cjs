@@ -208,8 +208,8 @@ function factory(eligibility){
    if(vacancy.length)news(vacancy.length+' espoir(s) promu(s) pour compléter la feuille de match.');
    save();render();toast(vacancy.length?vacancy.length+' espoir(s) rejoint le groupe.':'Ta feuille de match est complète.');
   };
-  legalChange=function(l,side,slot,incoming){
-   return originalLegal(l,side,slot,incoming)&&matchChange(S,l,side,l.sheets[side].on[slot],incoming,slot);
+  legalChange=function(l,side,slot,incoming,reason,credit){
+   return originalLegal(l,side,slot,incoming,reason,credit)&&matchChange(S,l,side,l.sheets[side].on[slot],incoming,slot);
   };
  }
  function project(s,m){

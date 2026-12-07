@@ -172,13 +172,13 @@ func _option(nom: String, libelle: String, precision: String, droite: Variant, a
 	rangee.add_child(pile)
 	var titre := _texte(libelle, Charte.texte_moyen(), Charte.IVOIRE)
 	titre.name = "Libelle"
-	titre.add_theme_font_size_override("font_size", roundi(17 * e))
+	titre.add_theme_font_size_override("font_size", maxi(12, roundi(17 * e)))
 	pile.add_child(titre)
 	if not precision.is_empty():
 		var sous := _texte(precision, Charte.TEXTE, Charte.IVOIRE_2)
 		sous.name = "Precision"
 		sous.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		sous.add_theme_font_size_override("font_size", roundi(13 * e))
+		sous.add_theme_font_size_override("font_size", maxi(12, roundi(13 * e)))
 		pile.add_child(sous)
 	if droite is Dictionary:
 		# Vitesse : ◂ ralentit, ▸ accélère (deux zones distinctes) ; la ligne elle-même avance d'un cran.
@@ -196,13 +196,13 @@ func _option(nom: String, libelle: String, precision: String, droite: Variant, a
 			fleche.pressed.connect(_changer_vitesse.bind(sens))
 			C.style_bouton_lien(fleche, 16)
 			fleche.add_theme_font_override("font", Charte.texte_moyen())
-			fleche.add_theme_font_size_override("font_size", roundi(16 * e))
+			fleche.add_theme_font_size_override("font_size", maxi(12, roundi(16 * e)))
 			fleche.custom_minimum_size = Vector2(roundf(28 * e), roundf(32 * e))
 			fleche.alignment = HORIZONTAL_ALIGNMENT_CENTER
 			if sens > 0:
 				var valeur := _texte(str(droite.get("vitesse", "")), Charte.texte_moyen(), Charte.IVOIRE)
 				valeur.name = "Valeur"
-				valeur.add_theme_font_size_override("font_size", roundi(16 * e))
+				valeur.add_theme_font_size_override("font_size", maxi(12, roundi(16 * e)))
 				reglage.add_child(valeur)
 			reglage.add_child(fleche)
 		rangee.add_child(reglage)
@@ -215,14 +215,14 @@ func _option(nom: String, libelle: String, precision: String, droite: Variant, a
 		touches.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		for nom_touche: Variant in droite:
 			var puce := _touche(str(nom_touche))
-			(puce.get_child(0) as Label).add_theme_font_size_override("font_size", roundi(13 * e))
+			(puce.get_child(0) as Label).add_theme_font_size_override("font_size", maxi(12, roundi(13 * e)))
 			touches.add_child(puce)
 		rangee.add_child(touches)
 	elif not str(droite).is_empty():
 		var texte_droite := str(droite)
 		var indication := _texte(texte_droite, Charte.texte_moyen(), Charte.IVOIRE if texte_droite.begins_with("◂") else Charte.IVOIRE_2)
 		indication.name = "Droite"
-		indication.add_theme_font_size_override("font_size", roundi((16 if texte_droite.begins_with("◂") else 15) * e))
+		indication.add_theme_font_size_override("font_size", maxi(12, roundi((16 if texte_droite.begins_with("◂") else 15) * e)))
 		rangee.add_child(indication)
 	bouton.custom_minimum_size.y = maxf(roundf(52 * e), (pile.get_combined_minimum_size().y if not precision.is_empty() else 0.0) + roundf(16 * e))
 	return bouton
@@ -309,7 +309,7 @@ func _actualiser_page() -> void:
 	retour.pressed.connect(fermer_page)
 	retour.set_meta("contextual_enabled", true)
 	C.style_bouton_lien(retour, 19, true)
-	retour.add_theme_font_size_override("font_size", roundi(16 * echelle))
+	retour.add_theme_font_size_override("font_size", maxi(12, roundi(16 * echelle)))
 	tete.add_child(retour)
 	if _page_sorte in ["reglages", "relecture"]:
 		var titre := _texte("RÉGLAGES" if _page_sorte == "reglages" else "RELIRE LES ACTIONS", Charte.TITRE_GRAS, Charte.IVOIRE)

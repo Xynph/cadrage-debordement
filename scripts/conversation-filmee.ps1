@@ -1,4 +1,4 @@
-﻿<# Écran de conversation filmé dans le vrai jeu (bureau séparé, son coupé) : tools/ecrans-filmes/conversation.gd sur une carrière préparée par preparer-conversation.cjs. Paramètres : -Sortie, -Tailles (défaut 2560x1440,1280x720), -Choix, -Discuter, -Staff adjoint,medical,preparateur (lot 4), -Export. Code 0 si tout passe. #>
+﻿<# Écran de conversation filmé dans le vrai jeu (bureau séparé, son coupé) : tools/ecrans-filmes/conversation.gd sur une carrière préparée par preparer-conversation.cjs. Paramètres : -Sortie, -Tailles (défaut 2560x1440,1280x720), -Choix, -Discuter, -Staff adjoint,medical,preparateur (lot 4), -Courrier temps_jeu|cadre (lot 5 : la Réception, « Le recevoir »), -Export. Code 0 si tout passe. #>
 [CmdletBinding()]
 param(
   [string]$Sortie = '',
@@ -7,6 +7,8 @@ param(
   [string]$Discuter = '',
   # Lot 4 : entretien avec le staff (fiche + panneau) ; un ou plusieurs rôles séparés par des virgules.
   [ValidatePattern('^((adjoint|medical|preparateur)(,(adjoint|medical|preparateur))*)?$')][string]$Staff = '',
+  # Lot 5 : courrier où le joueur demande à te voir (temps de jeu, ou un cadre après une série), reçu depuis la Réception.
+  [ValidateSet('', 'temps_jeu', 'cadre')][string]$Courrier = '',
   [string]$Export = '',
   [ValidateRange(30, 14400)][int]$DureeMax = 900,
   [int]$Club = 102,
@@ -48,7 +50,7 @@ try {
   } else {
     $Export = Join-Path $travail 'carriere.json'
     Write-Host 'Préparation de la carrière Monde de test (environ une minute)…'
-    & $Node $preparer $Export --club $Club --graine $Graine
+    if ($Courrier) { & $Node $preparer $Export --club $Club --graine $Graine --courrier $Courrier } else { & $Node $preparer $Export --club $Club --graine $Graine }
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Export)) { throw 'Préparation de la carrière impossible.' }
   }
   if ($GarderCarriere) { Copy-Item $Export (Join-Path $Sortie 'carriere.json') -Force }
@@ -66,6 +68,7 @@ try {
     '--sortie', (& $q $Sortie), '--export', (& $q $Export), '--tailles', $Tailles, '--choix', $Choix)
   if ($Discuter) { $arguments += @('--discuter', $Discuter) }
   if ($Staff) { $arguments += @('--staff', $Staff) }
+  if ($Courrier) { $arguments += @('--courrier', $Courrier) }
 
   # Démarrage, import et coup d'envoi en plus de -DureeMax (les captures s'arrêtent seules à -DureeMax).
   $bilan = Invoke-GodotSurBureauCache -Godot $Godot -Arguments $arguments -Sortie $Sortie -Prefixe 'EcransFilmes' -LimiteSecondes ($DureeMax + 600)

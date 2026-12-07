@@ -15,6 +15,9 @@ extends RefCounted
 ## model.clubLife.conversationsStaff = {context, discussions, courante} (native/engine/conversations-staff.cjs) ; commandes
 ## conversation_staff_ouvrir {context, staffId, sujet[, invitation]} et conversation_staff_dire {context, id, phrase}. La phrase
 ## « CONSEIL » est appliquée par le moteur lui-même : l'interface n'envoie rien d'autre. Fiche : conversation_fiche.fiche_staff.
+## Lot 5 : un courrier où le joueur demande à te voir (temps de jeu, relance, promesse rompue, cadre après une série) ouvre ce
+## panneau par « Le recevoir » (Réception) : conversation_ouvrir {..., courrier: id du mail} ; model.clubLife.conversations.courriers
+## liste ceux qu'on peut recevoir cette semaine. Le moteur répond lui-même au courrier à la fin de l'entretien.
 const C =preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
@@ -37,9 +40,9 @@ const NATURES := {
 	"franchise": ["Franchise", "target", Color("d4e35c")], "exigence": ["Exigence", "flag", Color("e0a04a")],
 	"promesse": ["Promesse", "check", Color("a88bd6")], "conclure": ["Conclure", "home", Color("abb7b1")],
 	"collectif": ["Collectif", "people", Color("4fb3a9")], "eloge": ["Éloge", "star", Color("4ec9c0")]}
-const TITRES := {"temps_jeu": "Temps de jeu", "mecontent": "Moral", "blesse": "Blessure", "banc": "Banc", "en_forme": "Forme", "normal": "Point de situation"}
+const TITRES := {"temps_jeu": "Temps de jeu", "mecontent": "Moral", "blesse": "Blessure", "banc": "Banc", "en_forme": "Forme", "normal": "Point de situation", "cadre": "Mot des cadres"}
 ## Sujets qu'un joueur demande lui-même (courrier, humeur) ; les autres sont ceux d'un « Discuter » voulu par le manager.
-const SUJETS_DEMANDES := ["temps_jeu", "mecontent"]
+const SUJETS_DEMANDES := ["temps_jeu", "mecontent", "cadre"]
 ## Fin de l'entretien, en deux mots (jamais une phrase).
 const ISSUES := {"conclue": "Entretien conclu", "close": "Sujet clos", "rupture": "Il se lève", "limite": "On s'arrête là", "interrompue": "Interrompu"}
 ## Staff : titre de l'entretien selon le rôle (en attendant la réponse du moteur, qui donne le sien).
@@ -125,6 +128,18 @@ static func discussion_staff(model: Dictionary, person: Dictionary) -> Dictionar
 		if d is Dictionary and meme_staff(d, person): return d
 	return {}
 
+## Courrier « il demande à te voir » (lot 5) : {mailId, playerId, sujet} s'il peut être reçu cette semaine, avec « reprise » si son
+## entretien est commencé et pas fini ; {} sinon (déjà répondu, discussion de la semaine tenue, ancienne partie sans conversations).
+static func courrier(model: Dictionary, mail_id: String) -> Dictionary:
+	if mail_id.is_empty(): return {}
+	var c := courante(model)
+	if not c.is_empty() and str(c.get("courrier", "")) == mail_id:
+		if bool(c.get("fini", false)): return {}
+		return {"mailId": mail_id, "playerId": str(c.get("playerId", "")), "sujet": str(c.get("sujet", "")), "reprise": true}
+	for d: Variant in donnees(model).get("courriers", []):
+		if d is Dictionary and str(d.get("mailId", "")) == mail_id: return d
+	return {}
+
 ## Sujet de « Discuter » (le manager fait venir le joueur) : toujours un sujet, "" si la discussion de la semaine est déjà tenue.
 static func sujet_discuter(model: Dictionary, id: String) -> String:
 	for s: Variant in donnees(model).get("discussions", []):
@@ -176,7 +191,8 @@ static func discuter(app: Control, id: String) -> void:
 	parler(app, id, sujet)
 
 ## Reçoit le joueur : reprend l'entretien en cours, sinon l'ouvre (commande conversation_ouvrir) et affiche le panneau.
-static func parler(app: Control, id: String, sujet: String) -> void:
+## `courrier` : id du mail de la Réception où il demande à te voir (lot 5).
+static func parler(app: Control, id: String, sujet: String, courrier: String = "") -> void:
 	var c := courante(app.model)
 	if not c.is_empty() and not bool(c.get("fini", false)):
 		ouvrir(app)
@@ -185,8 +201,10 @@ static func parler(app: Control, id: String, sujet: String) -> void:
 	var st := etat(app)
 	st.erase("envoi")
 	st.erase("cible")
-	st["attend"] = {"playerId": id, "sujet": sujet, "t": Time.get_ticks_msec()}
-	app._command("conversation_ouvrir", {"context": _contexte(app), "playerId": id, "sujet": sujet})
+	st["attend"] = {"playerId": id, "sujet": sujet, "courrier": courrier, "t": Time.get_ticks_msec()}
+	var charge := {"context": _contexte(app), "playerId": id, "sujet": sujet}
+	if not courrier.is_empty(): charge["courrier"] = courrier
+	app._command("conversation_ouvrir", charge)
 	ouvrir(app)
 
 ## Carte « Discuter » de la fiche d'un membre du staff (lot 4) : seulement s'il peut être reçu cette semaine, ou si son
@@ -340,7 +358,7 @@ static func rendre(app: Control, ecran) -> void:
 				"titre": str(TITRES_STAFF.get(role, "")), "echange": 0, "attitude": 2, "attitudeAvant": 2, "temperament": "", "fil": [], "phrases": [], "fini": false}
 		else:
 			var id := str(st.attend.get("playerId", ""))
-			c = {"playerId": id, "nom": str(Fiche.joueur(app.model, id).get("name", "")), "titre": str(TITRES.get(str(st.attend.get("sujet", "")), "")), "echange": 0, "attitude": 2, "attitudeAvant": 2, "caractere": "", "fil": [], "phrases": [], "fini": false}
+			c = {"playerId": id, "nom": str(Fiche.joueur(app.model, id).get("name", "")), "sujet": str(st.attend.get("sujet", "")), "titre": str(TITRES.get(str(st.attend.get("sujet", "")), "")), "echange": 0, "attitude": 2, "attitudeAvant": 2, "caractere": "", "fil": [], "phrases": [], "fini": false}
 	var p := Fiche.visage_staff(app.model, c) if staff else Fiche.joueur(app.model, str(c.get("playerId", "")))
 	var fini := bool(c.get("fini", false))
 	var voile := ColorRect.new()

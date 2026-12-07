@@ -192,6 +192,10 @@ module.exports={
    // A pre-existing private conversation gets to finish before queued rooms.
    if(!st.current&&S.sceneInvitations?.activeId&&['scene_invitation_reply','scene_invitation_close'].includes(command)&&payload.id===S.sceneInvitations.activeId)return true;
    if(['club_meeting_ack','club_meeting_continue'].includes(command))return true;
+   // Discussion avec la direction (07/12/2026) : la première décision achève le rendez-vous et en garde le reçu ; les
+   // décisions suivantes de la même discussion (jalons, projet) restent permises tant qu'il est ouvert, dans son contexte.
+   // Règle plus permissive seulement : une ligne de journal acceptée avant elle l'est toujours, rejouée à l'identique.
+   if(st.current===e&&e.kind==='board'&&e.completed&&['club_board_priority','club_board_project','club_board_objective'].includes(command)){check(!S.live&&same(e.context,context())&&same(payload.context,e.context),'contexte de direction périmé');return true;}
    if(!st.current||e.completed)check(false,pending(st,e));
    check(!S.live&&same(e.context,context()),'contexte périmé');
    if(e.kind==='press'&&['press_conference','press_delegate'].includes(command)){check(same(payload.context,e.context),'contexte de presse périmé');return true;}

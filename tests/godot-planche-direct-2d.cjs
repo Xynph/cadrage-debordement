@@ -1,6 +1,6 @@
 'use strict';
-// Écran 2D du direct « Bord de terrain » (choix de Léo du 21/11/2026) capturé en jeu (CD_PLANCHE_TAILLES, 2560x1440 puis
-// 1920x1080 par défaut) ; chaque type d'élément cliqué ouvre sa petite fenêtre, Échap la ferme, on reste dans le match. Jeu rendu : à lancer sur le bureau caché
+// Écran 2D du direct « Bord de terrain » (choix de Léo du 21/11/2026) capturé en jeu (CD_PLANCHE_TAILLES, 2560x1440, 1920x1080
+// et 1280x720 par défaut) ; chaque type d'élément cliqué ouvre sa petite fenêtre, Échap la ferme, on reste dans le match. Jeu rendu : à lancer sur le bureau caché
 // (godot-slot.ps1). CD_PLANCHE_DIRECT_2D=<dossier> reçoit <variante>/direct-2d-*.png. Carrière Monde préparée ici.
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');

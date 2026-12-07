@@ -30,36 +30,28 @@ func commande(nom: String, payload: Dictionary) -> bool:
 	await poser()
 	return verifier(app.bridge.last_response_ok, nom + " : " + app.last_error)
 
+## Point avec la direction à 1280 × 720 (discussion du 07/12/2026) : rien ne défile, les réponses tiennent à l'écran,
+## la touche 1 répond au président (réponse d'affichage seul) sans envoyer de décision.
 func verifier_jalon() -> void:
 	app.contextual_director.open_room("board")
 	await poser()
 	var salle := app.find_child("ContextualBoardRoom", true, false) as Control
 	if not verifier(salle != null, "Rendez-vous Direction ouvert à 1280 × 720"): return
-	var defilement := salle.find_child("BoardRoomActionsScroll", true, false) as ScrollContainer
-	var types := salle.find_child("BoardObjectiveType", true, false) as HFlowContainer
-	if not verifier(defilement != null and types != null and types.get_child_count() > 1, "Plusieurs types de jalon accessibles"): return
-	var choix := types.get_child(1) as Button
-	var nom := str(choix.name)
-	choix.grab_focus()
-	await poser()
-	var barre := defilement.get_v_scroll_bar()
-	defilement.scroll_vertical = int(barre.max_value - barre.page)
-	var position := defilement.scroll_vertical
-	if not verifier(choix.has_focus() and position > 0, "Choix de jalon focalisé dans la colonne défilée"): return
-	var entree := InputEventKey.new()
-	entree.keycode = KEY_ENTER
-	entree.pressed = true
-	root.push_input(entree)
+	verifier(salle.find_children("*", "ScrollContainer", true, false).is_empty(), "Aucune colonne défilante dans la discussion")
+	var reponse := salle.find_child("BoardReply_ok", true, false) as Button
+	if not verifier(reponse != null and reponse.is_visible_in_tree() and not reponse.disabled, "Première réponse au président accessible"): return
+	verifier(Rect2(Vector2.ZERO, Vector2(root.size)).encloses(reponse.get_global_rect()), "La réponse tient dans l'écran")
+	var touche := InputEventKey.new()
+	touche.keycode = KEY_1
+	touche.pressed = true
+	root.push_input(touche)
 	var relachement := InputEventKey.new()
-	relachement.keycode = KEY_ENTER
+	relachement.keycode = KEY_1
 	root.push_input(relachement)
 	await poser()
-	var nouveau_choix := salle.find_child(nom, true, false) as Button
-	var nouveau_defilement := salle.find_child("BoardRoomActionsScroll", true, false) as ScrollContainer
-	verifier(salle.draft_type == nom.trim_prefix("BoardObjectiveType_"), "Entrée sélectionne le type de jalon focalisé")
-	verifier(nouveau_choix != null and nouveau_choix.has_focus(), "Le choix activé conserve le focus")
-	verifier(nouveau_defilement != null and nouveau_defilement.scroll_vertical == position, "La colonne conserve sa position")
-	verifier(not app.waiting, "Le choix local n'envoie aucune décision")
+	verifier(salle.get("_noeud") == "prio", "La touche 1 répond au président")
+	verifier(salle.find_child("BoardReply_performance", true, false) != null, "Les priorités suivent")
+	verifier(not app.waiting, "Une réponse d'affichage seul n'envoie aucune décision")
 
 func choisir_mentorat(mentor: int, jeune: int, axe: int) -> Dictionary:
 	var mentors := app.find_child("StaffMentorChoice", true, false) as OptionButton

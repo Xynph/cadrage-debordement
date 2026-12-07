@@ -6,6 +6,17 @@ extends "res://ui/contextual/match_between_etat.gd"
 static func densite_pour(taille: Vector2) -> float:
 	return clampf(minf(taille.y / 1440.0, taille.x / 2560.0), 0.5, 1.0)
 
+## Fenêtre plus petite que 1920 × 1080 (densité sous 0,75, 1280 × 720 : 0,5) : les planchers (texte de 12 px, hauteur
+## minimale du terrain) ne se réduisent plus, quelques blocs se resserrent pour que tout tienne sans défilement ;
+## 1920 × 1080, 2560 × 1440 et toute fenêtre d'au moins ≈ 1900 × 1000 (fenêtre sur écran 1080p) ne passent jamais par là.
+static func compacte_pour(taille: Vector2) -> bool:
+	return densite_pour(taille) < 0.74 and not (taille.x >= 1900.0 and taille.y >= 1000.0)
+
+var _fenetre_compacte := false
+
+func _compact() -> bool:
+	return _fenetre_compacte
+
 func px(valeur: float) -> int:
 	return roundi(valeur * _densite)
 

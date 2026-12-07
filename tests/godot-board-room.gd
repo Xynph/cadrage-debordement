@@ -1,7 +1,9 @@
 extends SceneTree
+## Le point avec la direction (discussion 2D avec les cinq dirigeants, 07/12/2026) : chaque réponse passe par les
+## commandes déjà inscrites, une réponse d'affichage seul n'envoie rien, aucune confirmation, petites fenêtres pures,
+## feuille finale et grand « Continuer », aucune barre de défilement de 1280 × 720 à 2560 × 1440.
 const BoardView = preload("res://ui/contextual/board_room_view.gd")
-const BoardRoom = preload("res://ui/contextual/rooms/board_room.gd")
-const Identity = preload("res://ui/contextual/rooms/room_identity.gd")
+const D = preload("res://ui/contextual/board_discussion.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Charte = preload("res://ui/charte.gd")
 
@@ -13,14 +15,47 @@ class Host extends Control:
 	func confirm_decision(command: String, payload: Dictionary, title: String, question: String, callback: Callable) -> void:
 		confirmations.append({"command":command,"payload":payload.duplicate(true),"title":title,"question":question,"callback":callback})
 
+## Directeur de test : la commande part (attente), puis `repondre` joue la règle du moteur sur le modèle et rend la main
+## à la vue avec la scène à jour, comme le vrai directeur après la réponse du moteur.
 class TestDirector extends Node:
 	var app: Host
+	var view: Control
 	var sent: Array = []
 	var closed := false
+	var refuse := ""
 	func command(command_name: String, payload: Dictionary = {}) -> void:
-		if not app.waiting: sent.append([command_name,payload.duplicate(true)])
+		if app.waiting: return
+		sent.append([command_name,payload.duplicate(true)])
+		app.waiting = true
 	func close_room() -> void: closed = true
 	func _refresh_controls() -> void: pass
+	func scene_data() -> Dictionary:
+		var scene: Dictionary = app.model.clubLife.clubMeetings.scene
+		var data := scene.duplicate(true)
+		data["meetingId"] = scene.id
+		return data
+	func repondre() -> void:
+		var last: Array = sent.back()
+		var p: Dictionary = last[1]
+		var s: Dictionary = app.model.clubLife.clubStrategy
+		var scene: Dictionary = app.model.clubLife.clubMeetings.scene
+		app.waiting = false
+		if refuse != "":
+			app.last_error = refuse
+		else:
+			app.last_error = ""
+			match str(last[0]):
+				"club_board_priority": s.board.priority = p.key
+				"club_board_objective": s.board.objectives.append({"id":"goal:2:7:"+str(p.type),"type":p.type,"target":p.target,"deadline":p.deadline,"status":"pending"})
+				"club_board_project":
+					for o: Dictionary in s.board.projectOptions:
+						if o.id == p.kind:
+							o.used = true
+							s.finance.cash -= o.cost
+			if str(last[0]) != "club_meeting_continue":
+				scene.completed = true
+				scene.ackAllowed = false
+		view.update_frame(app.model,scene_data())
 
 var checks := 0
 var failures := 0
@@ -30,186 +65,258 @@ func check(ok: bool, message: String) -> void:
 func _initialize() -> void: call_deferred("run")
 func settle() -> void:
 	for i in 5: await process_frame
-func fixture() -> Dictionary:
-	return {"club":{"id":7,"name":"Club direction","color":"#1d6389","goal":"Projet du club"},"live":null,"meta":{"phase":"league","trust":72},"clubLife":{"clubStrategy":{"context":{"season":2,"week":8,"club":7},"available":true,"finance":{"cash":45000,"weeklyWages":12000,"weeklyIncome":160000,"weeklyCosts":13000,"baseForecast":70000,"remainingWeeks":21,"weeksPerSeason":29,"notice":"Montants de jeu fictifs. Projection hors primes futures.","boardHistory":[]},"board":{"priority":"stabilite","organizationScore":55,"readiness":{"warnings":["Signal enregistré"],"available":25,"coverage":80},"objectives":[{"id":"goal:points","type":"points","target":40,"deadline":20,"status":"pending"},{"id":"goal:rank","type":"rank","target":6,"deadline":29,"status":"pending"}],"metrics":{"points":22,"wins":4,"rank":9,"cash":45000},"projectOptions":[{"id":"video","label":"Analyse vidéo","cost":12000,"used":false},{"id":"medical","label":"Organisation médicale","cost":18000,"used":true}],"history":[{"season":1,"score":48}],"notice":"Organisation distincte de la confiance. Aucun bonus de match."}}}}
+
+const GENS := [["tres","tresorier","Hervé Castagnet",61,"prudent"],["com","commercial","Joël Trémouille",54,"jovial"],["pres","president","Bernard Lavaysse",66,"ambitieux"],["ds","director","Didier Rouquette",57,"bourru"],["form","formation","Alain Pujolas",63,"prudent"]]
+
+func fixture(season: int = 2, seed: int = 4242) -> Dictionary:
+	var people: Array = []
+	for g: Array in GENS: people.append({"key":g[0],"role":g[1],"id":g[0]+"-7","name":g[2],"age":g[3],"temper":g[4]})
+	var calendar: Array = []
+	for w in range(1,19): calendar.append({"id":"f%d"%w,"season":season,"week":w,"home":{"id":7 if w%2==0 else 3+w},"away":{"id":3+w if w%2==0 else 7}})
+	var rows: Array = []
+	for i in 10: rows.append({"id":7 if i==8 else 100+i,"rank":i+1})
+	return {"club":{"id":7,"name":"Club direction","color":"#1d6389"},"live":null,"meta":{"phase":"league","trust":72,"careerVariation":{"seed":seed}},
+		"calendar":calendar,"leagues":[{"id":"champ","rows":rows}],
+		"clubLife":{"clubMeetings":{"scene":{"id":"board:test","kind":"board","completed":false,"ackAllowed":true,"reason":"Prendre connaissance du projet du club"}},
+		"clubStrategy":{"context":{"season":season,"week":1,"club":7},"available":true,
+		"finance":{"cash":450000,"weeklyWages":120000,"weeklyIncome":160000,"weeklyCosts":13000,"baseForecast":700000,"remainingWeeks":28,"weeksPerSeason":29,"boardHistory":[]},
+		"board":{"priority":"stabilite","organizationScore":55,"objectives":[{"id":"pres:%d:7:rank"%season,"type":"rank","target":6,"deadline":29,"status":"pending"}],
+		"metrics":{"points":22,"wins":4,"rank":9,"cash":450000},"people":people,
+		"projectOptions":[{"id":"video","label":"Analyse vidéo","cost":12000,"used":false},{"id":"medical","label":"Organisation médicale","cost":18000,"used":true},{"id":"logistique","label":"Logistique","cost":10000,"used":false}],
+		"history":[{"season":1,"score":48}]}}}}
+
+func btn(view: Control, nom: String) -> BaseButton:
+	return view.find_child(nom,true,false) as BaseButton
+
+func clic(view: Control, director: TestDirector, nom: String, decide: bool) -> void:
+	var b := btn(view,nom)
+	check(b!=null and b.is_visible_in_tree() and not b.disabled and b.mouse_default_cursor_shape==Control.CURSOR_POINTING_HAND,"clickable reply "+nom)
+	if b==null: return
+	var avant := director.sent.size()
+	b.pressed.emit()
+	await settle()
+	check(director.sent.size()==avant+(1 if decide else 0),nom+(" sends exactly one command" if decide else " sends nothing"))
+	if decide and director.sent.size()>avant:
+		check(view.find_child("BoardReply_"+nom.trim_prefix("BoardReply_"),true,false)==null or btn(view,nom).disabled,"replies wait for the engine after "+nom)
+		director.repondre()
+		await settle()
 
 func window_has(view: Control, inside: String) -> bool:
 	var window := view.find_child("BoardRoomWindow",true,false)
 	return window!=null and window.is_visible_in_tree() and window.find_child(inside,true,false)!=null
 
-## Chaque anneau, tuile, bilan, jalon (frise et carte) ouvre sa petite fenêtre ; Échap, ✕ et clic à côté la ferment.
-func clicks(view: Control, director: TestDirector, host: Host) -> void:
-	var targets := {"BoardRoomTrust":"BoardWindowTrust","BoardRoomOrganization":"BoardWindowOrganization","BoardHistory_0":"BoardWindowOrganization",
-		"BoardFriseGoal_goal_points":"BoardWindowGoalNow","BoardFriseGoal_goal_rank":"BoardWindowGoalNow","BoardObjective_goal_points":"BoardWindowGoalNow"}
-	for key in ["cash","weeklyWages","weeklyIncome","weeklyCosts","baseForecast"]:targets["BoardFinance_"+key]="BoardWindowCash"
+## Rings, means, faces open a small window ; Escape, ✕ and click beside close it ; nothing is sent.
+func windows(view: Control, director: TestDirector, host: Host) -> void:
+	var targets := {"BoardRoomTrust":"BoardWindowTrust","BoardRoomOrganization":"BoardWindowOrganization"}
+	for key in ["cash","weeklyWages","weeklyIncome","weeklyCosts","baseForecast"]: targets["BoardFinance_"+key]="BoardWindowCash"
+	for g: Array in GENS: targets["BoardMember_"+g[0]]="BoardMemberName"
 	var closers := ["escape","cross","veil"]
 	var i := 0
 	for target: String in targets:
-		var button: BaseButton = view.find_child(target,true,false)
+		var button := btn(view,target)
 		check(button!=null and button.is_visible_in_tree() and not button.disabled and button.mouse_default_cursor_shape==Control.CURSOR_POINTING_HAND,"clickable "+target)
-		if button==null:continue
-		button.pressed.emit();await settle()
+		if button==null: continue
+		button.pressed.emit(); await settle()
 		check(window_has(view,targets[target]),target+" opens its window ("+targets[target]+")")
 		check(PetiteFenetre.ouverte(self)!=null,target+" window is registered for Escape")
-		var how: String=closers[i%closers.size()];i+=1
+		if target.begins_with("BoardMember_"):
+			var nom: Label = view.find_child("BoardRoomWindow",true,false).find_child("BoardMemberName",true,false)
+			var attendu: String = GENS.filter(func(g: Array): return "BoardMember_"+g[0]==target)[0][2]
+			check(nom!=null and nom.text==attendu,target+" window shows the director's name")
+			check(window_has(view,"BoardMemberTemper") and window_has(view,"BoardMemberMood"),target+" window shows temper and mood, no figure")
+		var how: String = closers[i%closers.size()]; i+=1
 		match how:
-			"escape":check(PetiteFenetre.fermer_derniere(self),"Escape closes "+target)
-			"cross":(view.find_child("BoardRoomWindowClose",true,false) as BaseButton).pressed.emit()
-			"veil":(view.find_child("BoardRoomWindowVeil",true,false) as BaseButton).pressed.emit()
+			"escape": check(PetiteFenetre.fermer_derniere(self),"Escape closes "+target)
+			"cross": btn(view,"BoardRoomWindowClose").pressed.emit()
+			"veil": btn(view,"BoardRoomWindowVeil").pressed.emit()
 		await settle()
 		check(view.find_child("BoardRoomWindow",true,false)==null and PetiteFenetre.ouverte(self)==null,how+" closes the window of "+target)
 	check(not PetiteFenetre.fermer_derniere(self),"Escape without window is left to the pause menu")
 	check(director.sent.is_empty() and host.confirmations.is_empty(),"opening windows sends nothing")
-	# Cartes de décision : priorités, projets, confirmation, nouveau jalon.
-	for key in ["performance","finances","effectif","stabilite"]:
-		director.sent.clear()
-		(view.find_child("BoardPriority_"+key,true,false) as BaseButton).pressed.emit()
-		check(director.sent.size()==1 and director.sent[0][0]=="club_board_priority" and director.sent[0][1].key==key,"priority card "+key+" sends its command")
-	director.sent.clear()
-	(view.find_child("BoardProject_video",true,false) as BaseButton).pressed.emit()
-	check(director.sent.is_empty() and host.confirmations.size()==1 and host.confirmations[0].payload.kind=="video","project card asks the confirmation first")
-	host.confirmations.clear()
-	var medical: BaseButton = view.find_child("BoardProject_medical",true,false)
-	check(medical!=null and medical.disabled,"engaged project card is shown but locked")
-	(view.find_child("BoardMeetingAck",true,false) as BaseButton).pressed.emit()
-	check(not director.sent.is_empty() and director.sent.back()==["club_meeting_ack",{"meetingId":"board:test"}],"confirm card acknowledges the meeting")
-	director.sent.clear()
-	(view.find_child("BoardObjectiveType_wins",true,false) as BaseButton).pressed.emit();await settle()
-	check(view.draft_type=="wins","objective type chip selects its type")
-	(view.find_child("BoardObjectiveCreate",true,false) as BaseButton).pressed.emit()
-	check(director.sent.size()==1 and director.sent[0][0]=="club_board_objective" and director.sent[0][1].type=="wins","save chip sends the new milestone")
-	director.sent.clear()
 
-## Chaque ballon de match et le drapeau de fin ouvrent la petite fenêtre du match (main, halo au survol) ; Échap la
-## ferme et la réunion reste ouverte (aucune navigation, aucune commande).
-func frise_matches(view: Control, director: TestDirector, host: Host) -> void:
-	var cases := {"BoardFriseMatch_S3":["S3","2026-09-12"],"BoardFriseMatch_S12":["S12","2026-11-14"],"BoardFriseFin":["S12","2026-11-14"]}
-	for target: String in cases:
-		var button: Button = view.find_child(target,true,false)
-		check(button!=null and button.is_visible_in_tree() and button.mouse_default_cursor_shape==Control.CURSOR_POINTING_HAND,"clickable "+target)
-		if button==null:continue
-		var halo: StyleBoxFlat = button.get_theme_stylebox("hover")
-		check(halo!=null and halo.bg_color.a>0.0 and (button.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.a==0.0,target+" shows a light halo on hover only")
-		button.pressed.emit();await settle()
-		check(window_has(view,"BoardMatchWindow") and PetiteFenetre.ouverte(self)!=null,target+" opens the match window")
-		var date: Control = view.find_child("BoardMatchDate",true,false)
-		var jour: Label = date.find_child("Valeur",true,false) if date!=null else null
-		var semaine: Label = date.find_child("Legende",true,false) if date!=null else null
-		check(jour!=null and semaine!=null and jour.text==cases[target][1].right(2)+"/"+cases[target][1].substr(5,2) and semaine.text==cases[target][0],target+" window shows date and week "+str(cases[target]))
-		check(window_has(view,"BoardMatchHome") and window_has(view,"BoardMatchAway") and window_has(view,"BoardMatchVenue"),target+" window shows both clubs and the venue")
-		check(PetiteFenetre.fermer_derniere(self),"Escape closes the match window of "+target)
-		await settle()
-		check(view.find_child("BoardRoomWindow",true,false)==null and view.is_visible_in_tree() and not director.closed,"meeting stays open after "+target)
-	(view.find_child("BoardFriseMatch_S3",true,false) as BaseButton).pressed.emit();await settle()
-	var score: Label = view.find_child("BoardMatchScore",true,false)
-	check(score!=null and score.text=="20 – 10" and score.get_theme_color("font_color")==Charte.GAIN,"played match shows its score in win green")
-	check(window_has(view,"BoardMatchForm") and window_has(view,"BoardMatchRankThem"),"opponent form and ranks are shown when known")
-	PetiteFenetre.fermer_derniere(self);await settle()
-	(view.find_child("BoardFriseMatch_S12",true,false) as BaseButton).pressed.emit();await settle()
-	check(window_has(view,"BoardMatchVs") and view.find_child("BoardMatchScore",true,false)==null,"upcoming match shows VS, no invented score")
-	(view.find_child("BoardRoomWindowVeil",true,false) as BaseButton).pressed.emit();await settle()
-	check(view.find_child("BoardRoomWindow",true,false)==null,"click beside closes the match window")
-	check(director.sent.is_empty() and host.confirmations.is_empty(),"match windows send nothing")
+func texte(view: Control, nom: String) -> String:
+	var l := view.find_child(nom,true,false)
+	return str(l.text) if l is Label else ""
 
-## Le jalon dû en fin de saison ne recouvre pas le drapeau de fin : les deux restent visibles et cliquables.
-func flag_free(view: Control, size: Vector2i) -> void:
-	var flag: Button = view.find_child("BoardFriseFin",true,false)
-	var goal: Button = view.find_child("BoardFriseGoal_goal_rank",true,false)
-	var frise: Control = view.find_child("BoardSeasonFrise",true,false)
-	if flag==null or goal==null or frise==null:
-		check(false,"flag and season-end milestone exist at "+str(size));return
-	var mast := Rect2(frise.global_position+Vector2(frise.x_de(frise.fin)-17.0,frise.ligne_y()-31.0),Vector2(18.0,28.0))
-	check(not goal.get_global_rect().intersects(mast) and not goal.get_global_rect().intersects(flag.get_global_rect()),"season-end milestone leaves the end flag uncovered at "+str(size))
-	check(goal.get_global_rect().intersects(Rect2(frise.global_position+Vector2(frise.x_de(frise.fin)-1.0,0),Vector2(2.0,frise.size.y))),"season-end milestone stays above its deadline at "+str(size))
+## Nothing scrolls, nothing is cut, every target is at least 24 px, at 1280 × 720, 1920 × 1080 and 2560 × 1440.
+func layout(view: Control, moment: String) -> void:
+	for size in [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440)]:
+		root.content_scale_size=size; root.size=size; await settle()
+		var screen := Rect2(Vector2.ZERO,Vector2(size)).grow(.5)
+		check(view.find_children("*","ScrollContainer",true,false).is_empty(),"no scroll in %s at %s"%[moment,size])
+		for button: BaseButton in view.find_children("*","BaseButton",true,false):
+			if not button.is_visible_in_tree(): continue
+			var r := button.get_global_rect()
+			check(r.size.x>=24.0 and r.size.y>=24.0,"target %s is at least 24 px in %s at %s"%[button.name,moment,size])
+			check(screen.encloses(r),"%s stays on screen in %s at %s"%[button.name,moment,size])
+		for label: Label in view.find_children("*","Label",true,false):
+			if label.is_visible_in_tree() and not label.text.is_empty():
+				check(screen.encloses(label.get_global_rect()),"label %s not cut in %s at %s"%[label.text,moment,size])
+	root.content_scale_size=Vector2i(1920,1080); root.size=Vector2i(1920,1080); await settle()
 
-func run() -> void:
-	var host := Host.new()
-	host.model = fixture()
-	host.model.calendar=[{"id":"f1","season":2,"week":3,"date":"2026-09-12","home":{"id":7},"away":{"id":3},"score":[20,10]},{"id":"f2","season":2,"week":12,"date":"2026-11-14","home":{"id":4},"away":{"id":7}},{"id":"f3","season":2,"week":5,"home":{"id":4},"away":{"id":9}},{"id":"f0","season":1,"week":9,"home":{"id":7},"away":{"id":9}}]
-	host.model.leagues=[{"id":"champ","rows":[{"id":7,"rank":2,"form":["V","V","D"]},{"id":3,"rank":9,"form":["D","N","V","D"]},{"id":4,"rank":5,"form":["V"]}]}]
-	host.model.clubLife.clubMeetings={"scene":{"id":"board:test","kind":"board","completed":false,"ackAllowed":true}}
-	var meeting_data := {"meetingId":"board:test","completed":false,"ackAllowed":true}
+func monter(host: Host) -> Array:
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(host)
 	var director := TestDirector.new(); director.app = host; host.add_child(director)
-	var view := BoardView.new(); view.director = director
+	var view := BoardView.new(); view.director = director; director.view = view
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); host.add_child(view)
-	view.update_frame(host.model,meeting_data)
+	view.update_frame(host.model,director.scene_data())
 	await settle()
+	return [director,view]
+
+func run() -> void:
+	root.content_scale_size=Vector2i(1920,1080); root.size=Vector2i(1920,1080)
+	var host := Host.new()
+	host.model = fixture()
+	var monte: Array = await monter(host)
+	var director: TestDirector = monte[0]
+	var view: Control = monte[1]
 	var before := JSON.stringify(host.model)
-	check(view.find_child("BoardRoomTrust",true,false).tooltip_text.contains("72"),"true confidence is shown")
-	check(view.find_child("BoardRoomOrganization",true,false).tooltip_text.contains("55"),"organization stays distinct")
-	check(view.find_child("BoardObjective_goal_points",true,false).tooltip_text.contains("22"),"objective uses actual measured points")
-	check(view.find_child("BoardRoomFinanceNotice",true,false).tooltip_text.contains("Projection") and not view.find_child("BoardRoomFinanceNotice",true,false).tooltip_text.contains("fictifs"),"useful forecast context without fiction warning")
+
+	# Moment 1 : le président ouvre, les cinq dirigeants sont à table.
 	var title: Label = view.find_child("BoardRoomTitle",true,false)
-	check(title!=null and title.get_theme_font("font")==Charte.TITRE_FICHE and title.get_theme_color("font_color")==Charte.IVOIRE,"page title in Anton, ivory (gold kept for Continue)")
-	var frise: Control = view.find_child("BoardSeasonFrise",true,false)
-	check(frise!=null and frise.fin==29 and frise.semaine==8 and frise.matchs.map(func(m: Dictionary):return m.semaine)==[3,12],"season frieze: actual weeks and only the club's own fixtures of this season")
-	check(frise!=null and frise.get_global_rect().size.y<=140.0,"frieze height follows the stacked milestones, no empty band")
-	await frise_matches(view,director,host)
-	await clicks(view,director,host)
-	check(JSON.stringify(host.model)==before and director.sent.is_empty(),"visits and projections are pure")
-	view._acknowledge();check(director.sent.back()==["club_meeting_ack",{"meetingId":"board:test"}],"confirming existing priorities uses only the active server meeting ID")
-	director.sent.clear()
-	view._set_priority("finances")
-	check(director.sent.back()==["club_board_priority",{"context":{"season":2,"week":8,"club":7},"key":"finances"}],"priority uses real context")
-	director.sent.clear()
-	view._request_project("video")
-	check(director.sent.is_empty() and host.confirmations.size()==1,"investment requires confirmation")
-	var quote: Dictionary = host.confirmations.back()
-	check(quote.command=="club_board_project" and quote.payload.kind=="video" and quote.payload.confirmed and quote.question.contains("12"),"confirmation carries exact offered project cost")
-	quote.callback.call()
-	check(director.sent.size()==1 and director.sent[0][1].kind=="video","confirmed project uses existing command once")
-	view._request_project("medical");view._request_project("forged")
-	check(host.confirmations.size()==1,"used and unoffered projects cannot be financed")
-	view._request_project("video");var stale: Dictionary = host.confirmations.back()
-	host.model.clubLife.clubStrategy.finance.cash=100
-	stale.callback.call()
-	check(director.sent.size()==1,"funds rechecked at confirmation")
-	host.model.clubLife.clubStrategy.finance.cash=45000
-	view.draft_target=123;view.draft_deadline=17;view.draft_type="cash"
-	host.last_error="Décision refusée par le serveur."
-	view.update_frame(host.model,meeting_data);await settle()
-	check(view.draft_target==123 and view.draft_deadline==17 and view.draft_type=="cash","refusal preserves the local objective draft")
-	check(view.find_child("BoardRoomServerError",true,false).text==host.last_error,"server refusal remains visible")
-	host.waiting=true;view.update_frame(host.model,meeting_data);await settle()
-	var sent_count := director.sent.size();view._set_priority("effectif");view._create_objective();view._request_project("video");view._acknowledge()
-	check(director.sent.size()==sent_count,"waiting blocks commands and confirmations")
-	check(not view.find_child("BoardObjectiveTarget",true,false).editable,"waiting locks numeric draft")
-	host.waiting=false;host.last_error=""
-	host.model.clubLife.clubStrategy.context.week=9;view.update_frame(host.model,meeting_data);await settle()
-	check(view.draft_target!=123 and view.draft_deadline>9,"new context resets prior draft")
-	host.model.clubLife.clubStrategy.board.metrics.erase("points");view.update_frame(host.model,meeting_data);await settle()
-	check(view.find_child("BoardObjective_goal_points",true,false).tooltip_text.contains("— /") and not view.find_child("BoardObjective_goal_points",true,false).tooltip_text.contains(" 0 /"),"missing metric is never fabricated as zero")
-	for size in [Vector2i(1280,720),Vector2i(1600,900),Vector2i(1920,1080)]:
-		root.content_scale_size=size;root.size=size;await settle()
-		var screen := Rect2(Vector2.ZERO,Vector2(size)).grow(.5)
-		var close: Button = view.find_child("BoardRoomClose",true,false)
-		check(screen.encloses(close.get_global_rect()),"close stays reachable at "+str(size))
-		flag_free(view,size)
-		var scroll: ScrollContainer = view.find_child("BoardRoomActionsScroll",true,false)
-		check(scroll.get_global_rect().size.y>250 and scroll.get_global_rect().end.x<=size.x,"actions scroll stays inside at "+str(size))
-		for button: BaseButton in view.find_children("*","BaseButton",true,false):
-			if not button.is_visible_in_tree():continue
-			var r := button.get_global_rect()
-			check(r.size.x>=24.0 and r.size.y>=24.0,"target %s is at least 24 px at %s"%[button.name,size])
-			if not scroll.is_ancestor_of(button):check(screen.encloses(r),"%s stays on screen at %s"%[button.name,size])
-		for label: Label in view.find_children("*","Label",true,false):
-			if label.is_visible_in_tree() and not scroll.is_ancestor_of(label) and not label.text.is_empty():
-				check(screen.encloses(label.get_global_rect()),"label %s not cut at %s"%[label.text,size])
-	view.find_child("BoardRoomClose",true,false).pressed.emit();check(not director.closed,"required meeting cannot be left before server completion")
-	host.model.clubLife.clubMeetings.scene.completed=true
-	view.update_frame(host.model,{"meetingId":"board:test","completed":true,"ackAllowed":false});await settle()
-	var done_count := director.sent.size();view._set_priority("performance");view._create_objective();view._request_project("video");view._acknowledge()
-	check(director.sent.size()==done_count,"completed meetings disable further decisions")
-	view.find_child("BoardRoomClose",true,false).pressed.emit();check(director.closed,"server-completed meeting can return to management")
-	var room := BoardRoom.new();room.configure({"name":"Actual club","color":"#b14c61"},null)
-	var viewport := SubViewport.new();viewport.own_world_3d=true;root.add_child(viewport);viewport.add_child(room);await settle()
-	check(room.get_meta("primary_color")==Color("b14c61") and room.crest_texture==null,"actual identity and no fabricated missing crest")
-	check(room.find_children("*","Camera3D",true,false).size()==1,"room has one camera")
-	check(room.find_children("*","Control",true,false).is_empty(),"room contains geometry only")
-	room.free();viewport.free()
-	var neutral := BoardRoom.new();neutral.configure({},null);check(neutral.get_meta("primary_color")==Identity.NEUTRAL_PRIMARY,"missing color is neutral");neutral.free()
-	host.queue_free();await settle()
+	check(title!=null and title.text=="LE POINT AVEC LA DIRECTION" and title.get_theme_color("font_color")==Charte.IVOIRE,"page title in ivory")
+	for i in 5: check(view.find_child("BoardStep_%d"%i,true,false)!=null,"step pill %d is drawn"%i)
+	for g: Array in GENS:
+		check(view.find_child("BoardFace_"+g[0],true,false)!=null and view.find_child("BoardMood_"+g[0],true,false)!=null,"director "+g[0]+" has a face and a mood")
+		check(texte(view,"BoardMemberName_"+g[0])==g[2].to_upper() or texte(view,"BoardMemberName_"+g[0])==g[2],"director "+g[0]+" shows the engine's name")
+	check(texte(view,"BoardBubbleWho").contains("BERNARD LAVAYSSE"),"the president speaks first")
+	var cellules := {}
+	for k: String in D.SIEGES: cellules[D._cellule(view._ctx.visages[k])] = true
+	check(cellules.size()==5,"five different faces at the table")
+	var doublons := 0
+	for c in range(1,80):
+		var vis := D.visages(D.personnes({"club":{"id":c}}),str(c))
+		var vus := {}
+		for k: String in D.SIEGES: vus[D._cellule(vis[k])] = true
+		if vus.size()!=5: doublons += 1
+	check(doublons==0,"no club seats the same face twice (%d clubs with a double)"%doublons)
+	check(view._ctx.visages.pres.id=="pres-7" and view._ctx.visages.ds.id=="ds-7","president and sporting director keep their organigram face")
+	check(not texte(view,"BoardBubbleText").is_empty() and not texte(view,"BoardBubbleText").contains("{"),"opening line is filled")
+	check(btn(view,"BoardReply_ok")!=null and btn(view,"BoardReply_haut")!=null and btn(view,"BoardReply_serre")!=null,"three answers to the president's target")
+	check(view.find_child("BoardRoomClose",true,false)==null,"no Continue before the end of the talk")
+	await windows(view,director,host)
+	await layout(view,"opening")
+	check(JSON.stringify(host.model)==before and director.sent.is_empty(),"visits, windows and layout are pure")
+	for r: Dictionary in D.noeud("cap",view._ctx).reponses:
+		check(not str(r.texte).contains("+") and not str(r.texte).contains("%"),"answer '"+str(r.texte)+"' shows no numeric effect")
+
+	# Clavier : 1 choisit la première réponse (cap accepté : affichage seul).
+	var key := InputEventKey.new(); key.keycode = KEY_1; key.pressed = true
+	view._input(key); await settle()
+	check(director.sent.is_empty() and view._noeud=="prio","key 1 answers the president, nothing is sent")
+	check(view.find_child("BoardToi",true,false)!=null and not view._echos.is_empty(),"your answer and the table's reactions are shown")
+	check(texte(view,"BoardBubbleWho").contains("DIDIER ROUQUETTE"),"the sporting director asks for the priority")
+	await layout(view,"priority")
+
+	# Moment 2 : la priorité part au moteur avec le vrai contexte ; aucune confirmation.
+	await clic(view,director,"BoardReply_finances",true)
+	check(director.sent[0]==["club_board_priority",{"context":{"season":2,"week":1,"club":7},"key":"finances"}],"priority uses real context")
+	check(host.confirmations.is_empty(),"one click decides, no confirmation")
+	check(view._noeud=="cash","the treasurer speaks next")
+	var offre: Dictionary = view._ctx.cash
+	check(offre.cible>0.0 and offre.echeance>1 and offre.echeance<=29 and offre.moins<offre.cible and offre.contre>offre.moins and offre.contre<offre.cible,"treasurer offer and counter-offer are coherent "+str(offre))
+
+	# Désaccord : « moins » ouvre la contre-proposition du président (affichage seul), puis l'accord part au moteur.
+	await clic(view,director,"BoardReply_moins",false)
+	check(view._noeud=="cashNeg" and texte(view,"BoardBubbleWho").contains("BERNARD LAVAYSSE"),"the president counters")
+	await layout(view,"counter-offer")
+	host.last_error = ""
+	director.refuse = "Décision refusée par le serveur."
+	await clic(view,director,"BoardReply_ok",true)
+	check(view._noeud=="cashNeg" and texte(view,"BoardRoomServerError")==director.refuse,"a refusal keeps the question and shows the engine's words")
+	director.refuse = ""; host.last_error = ""
+	view.update_frame(host.model,director.scene_data()); await settle()
+	await clic(view,director,"BoardReply_ok",true)
+	var dernier: Array = director.sent.back()
+	check(dernier[0]=="club_board_objective" and dernier[1].type=="cash" and is_equal_approx(float(dernier[1].target),float(offre.contre)) and dernier[1].deadline==offre.echeance,"counter-offer is sent as the existing objective command")
+	check(view._noeud=="wins","the president asks for wins")
+
+	# Victoires : trois paliers.
+	var vict: Array = view._ctx.wins.valeurs
+	check(vict.size()==3 and vict[0]<vict[1] and vict[1]<vict[2],"three increasing win targets "+str(vict))
+	await clic(view,director,"BoardReply_%d"%vict[1],true)
+	check(director.sent.back()[1].type=="wins" and int(director.sent.back()[1].target)==vict[1],"wins target sent")
+	check(view._noeud=="proj","the sporting director proposes a project")
+
+	# Moment 3 : projet engagé (coût montré, aucun effet), projet déjà engagé absent.
+	check(btn(view,"BoardReply_medical")==null and btn(view,"BoardReply_video")!=null and btn(view,"BoardReply_rien")!=null,"engaged project is not offered again")
+	await layout(view,"project")
+	await clic(view,director,"BoardReply_video",true)
+	check(director.sent.back()==["club_board_project",{"context":{"season":2,"week":1,"club":7},"kind":"video","confirmed":true}],"project uses the existing command once")
+	check(host.confirmations.is_empty(),"no confirmation window for the project")
+
+	# Moment 4 : feuille de la saison et grand « Continuer ».
+	check(view._noeud=="fin","the talk ends on the season sheet")
+	var close: BaseButton = btn(view,"BoardRoomClose")
+	check(close!=null and not close.disabled and close.get_global_rect().size.y>=150.0,"big Continue at the end")
+	check(view.find_child("BoardSheetValidated",true,false)!=null,"sheet is validated")
+	for id in ["cap","prio","cash","wins","proj"]:
+		check(view.find_child("BoardCard_"+id,true,false)!=null,"sheet shows "+id)
+	check(texte(view,"BoardCardValue_wins").contains(str(vict[1])),"sheet shows the chosen wins")
+	await layout(view,"sheet")
+	btn(view,"BoardRoomClose").pressed.emit(); await settle()
+	check(director.closed,"Continue closes the completed meeting")
+
+	# Rendez-vous déjà décidé (reprise) : il s'ouvre sur sa feuille.
+	host.queue_free(); await settle()
+	host = Host.new(); host.model = fixture()
+	host.model.clubLife.clubMeetings.scene.completed = true
+	host.model.clubLife.clubMeetings.scene.ackAllowed = false
+	monte = await monter(host); director = monte[0]; view = monte[1]
+	check(view._noeud=="fin" and btn(view,"BoardRoomClose")!=null and not btn(view,"BoardRoomClose").disabled,"a decided meeting reopens on its sheet")
+	var space := InputEventKey.new(); space.keycode = KEY_SPACE; space.pressed = true
+	view._input(space); await settle()
+	check(director.closed and director.sent.is_empty(),"Space continues a decided meeting")
+
+	# Plus de décision possible (match en cours) : la discussion suit, « Continuer » confirme les priorités (club_meeting_ack).
+	host.queue_free(); await settle()
+	host = Host.new(); host.model = fixture()
+	host.model.clubLife.clubStrategy.available = false
+	monte = await monter(host); director = monte[0]; view = monte[1]
+	var garde := 0
+	while view._noeud!="fin" and garde<10:
+		var reps: Array = D.noeud(view._noeud,view._ctx).reponses
+		var dernier_choix: Dictionary = reps.back()
+		view.choisir(reps.size()-1 if dernier_choix.get("action","")!="noeud" else 0); await settle(); garde += 1
+	check(view._noeud=="fin" and director.sent.is_empty(),"without decision rights the talk still reaches the sheet, nothing sent")
+	btn(view,"BoardRoomClose").pressed.emit(); await settle()
+	check(director.sent==[["club_meeting_ack",{"meetingId":"board:test"}]],"Continue acknowledges the meeting with its server ID")
+	check(not director.closed,"the room waits for the engine before closing")
+	director.repondre(); await settle()
+	check(director.closed,"the room closes once the engine completed the meeting")
+
+	# Attente : aucune commande ne part.
+	host.queue_free(); await settle()
+	host = Host.new(); host.model = fixture()
+	monte = await monter(host); director = monte[0]; view = monte[1]
+	view.choisir(0); await settle()
+	host.waiting = true; view.update_frame(host.model,director.scene_data()); await settle()
+	view.choisir(0); view._continuer()
+	check(director.sent.is_empty(),"waiting blocks every answer")
+	host.waiting = false
+
+	# Sans noms (projection ancienne) : la fonction seule, jamais un nom inventé.
+	host.queue_free(); await settle()
+	host = Host.new(); host.model = fixture()
+	host.model.clubLife.clubStrategy.board.erase("people")
+	monte = await monter(host); director = monte[0]; view = monte[1]
+	check(texte(view,"BoardBubbleWho").contains("PRÉSIDENT") and not texte(view,"BoardBubbleWho").contains("LAVAYSSE"),"without names the role is shown")
+
+	# Répliques variées d'une saison à l'autre, stables pour un même rendez-vous ; aucun accroc de gabarit.
+	var vues := {}
+	for saison in range(2,8):
+		var ctx := D.contexte(fixture(saison),{"meetingId":"board:s%d"%saison,"reason":"Prendre connaissance du projet du club"})
+		var cap_txt := str(D.noeud("cap",ctx).texte)
+		vues[cap_txt] = true
+		check(cap_txt==str(D.noeud("cap",D.contexte(fixture(saison),{"meetingId":"board:s%d"%saison,"reason":"Prendre connaissance du projet du club"})).texte),"same meeting, same line (season %d)"%saison)
+		for cle in ["cap","prio","cash","cashNeg","wins","proj","fin"]:
+			var n := D.noeud(cle,ctx)
+			check(not str(n.texte).contains("{"),"line %s filled (season %d)"%[cle,saison])
+			for r: Dictionary in n.reponses:
+				check(not str(r.texte).contains("{"),"answer %s/%s filled"%[cle,r.id])
+				for reac: Array in r.reactions: check(not str(reac[1]).contains("{"),"reaction %s/%s filled"%[cle,r.id])
+	check(vues.size()>=2,"opening lines vary across seasons")
+	host.queue_free(); await settle()
 	print("BOARD_ROOM_CHECKS ",JSON.stringify({"checks":checks,"failures":failures}))
 	quit(0 if failures==0 else 1)
