@@ -101,18 +101,19 @@ test('Plafonds : 3 par saison, 42 jours d’écart, ni dernière journée ni pha
   assert.equal(I.peutOuvrir(s, 'polemique', ctxPol(F[20]), avance(F[20].date, 1)).raison, 'plafond');
   // Polémique : défaite de 7 points au plus, fait tardif.
   const t = etat('score');
-  assert.equal(I.peutOuvrir(t, 'polemique', { fixture: F[0], pour: 10, contre: 18, minuteFait: 75 }, F[0].date).raison, 'score');
-  assert.equal(I.peutOuvrir(t, 'polemique', { fixture: F[0], pour: 20, contre: 20, minuteFait: 75 }, F[0].date).raison, 'score');
-  assert.equal(I.peutOuvrir(t, 'polemique', { fixture: F[0], pour: 20, contre: 22, minuteFait: 40 }, F[0].date).raison, 'fait');
+  const j1 = avance(F[0].date, 1);
+  assert.equal(I.peutOuvrir(t, 'polemique', { fixture: F[0], pour: 10, contre: 18, minuteFait: 75 }, j1).raison, 'score');
+  assert.equal(I.peutOuvrir(t, 'polemique', { fixture: F[0], pour: 20, contre: 20, minuteFait: 75 }, j1).raison, 'score');
+  assert.equal(I.peutOuvrir(t, 'polemique', { fixture: F[0], pour: 20, contre: 22, minuteFait: 40 }, j1).raison, 'fait');
   // Gel : domicile en décembre-février ; car : à l'extérieur.
   const ete = F.find(f => f.homeId === CLUB && f.date.slice(5, 7) === '09');
   assert.equal(I.peutOuvrir(t, 'gel', { fixture: ete }, ete.date).raison, 'rencontre');
   assert.equal(I.peutOuvrir(t, 'car', { fixture: rencontreGel(t) }, rencontreGel(t).date).raison, 'rencontre');
 });
 
-test('Étranger : polémique seule, instance « Ligue » ; règles LNR en France', () => {
+test('Étranger : polémique seule, instance « Ligue » ; règles françaises en France', () => {
   const s = etat('etr', { ligue: 'prem' });
-  assert.equal(I.lnr(s), false);
+  assert.equal(I.france(s), false);
   const fg = rencontreGel(s), fc = rencontreCar(s), fp = rencontrePol(s);
   assert.equal(I.peutOuvrir(s, 'gel', { fixture: fg }, recule(fg.date, 2)).raison, 'etranger');
   assert.equal(I.peutOuvrir(s, 'car', { fixture: fc }, fc.date).raison, 'etranger');
@@ -122,7 +123,7 @@ test('Étranger : polémique seule, instance « Ligue » ; règles LNR en France
   const f = etat('fr');
   const e = I.ouvrir(f, 'polemique', ctxPol(rencontrePol(f)), avance(rencontrePol(f).date, 1));
   I.decider(f, e.id, 'accuser', avance(rencontrePol(f).date, 1));
-  assert.equal(I.effets(f, e.id).instance, R.polemique.instances.lnr);
+  assert.equal(I.effets(f, e.id).instance, R.polemique.instances.france);
 });
 
 test('Gel : 4 choix avec avis du staff, frise alerte → décision → verdict → facture, match toujours le même jour', () => {
@@ -211,6 +212,70 @@ test('Sans réponse à l’échéance : le staff choisit (avis le plus favorable
   assert.equal(d.choisi.id, I.choixStaff(d));
   assert.equal(d.choisi.date, d.echeance);
   assert.throws(() => I.decider(s, d.id, 'accuser', avance(j1, 3)), /déjà tranché/);
+});
+
+test('Gel et car sans réponse : le staff tranche avant le match, effets connus au coup d’envoi', () => {
+  for (let g = 0; g < 50; g++) {
+    const s = etat('avant' + g), f = rencontreGel(s);
+    const d = I.ouvrir(s, 'gel', { fixture: f }, recule(f.date, 2));
+    assert.equal(d.echeance, recule(f.date, 1));
+    assert.deepEqual(I.avancer(s, recule(f.date, 1)), []);
+    // Jour du match : la décision du staff existe déjà, datée de la veille.
+    assert.ok(I.avancer(s, f.date).some(x => x.etape === 'decision'));
+    assert.equal(d.choisi.parStaff, true);
+    assert.equal(d.choisi.date, recule(f.date, 1));
+    assert.ok(I.effets(s, d.id));
+    const t = etat('avantcar' + g), fc = rencontreCar(t);
+    const c = I.ouvrir(t, 'car', { fixture: fc }, fc.date);
+    assert.equal(c.echeance, fc.date);
+    const avant = I.avantCoupEnvoi(t, fc.id);
+    assert.equal(avant.length, 1);
+    assert.ok(avant[0].effets && avant[0].effets.coupEnvoiDecale <= 30);
+    assert.deepEqual(c.choisi, { id: I.choixStaff(c), date: fc.date, parStaff: true });
+    // Décision déjà prise : rien ne change, les mêmes effets reviennent.
+    assert.deepEqual(I.avantCoupEnvoi(t, fc.id), avant);
+  }
+});
+
+test('Ouverture hors fenêtre refusée (jamais après le match pour gel et car), avancer ne bloque jamais', () => {
+  const s = etat('fenetre'), fg = rencontreGel(s), fc = rencontreCar(s), fp = rencontrePol(s);
+  for (const [type, ctx, d] of [
+    ['gel', { fixture: fg }, fg.date], ['gel', { fixture: fg }, avance(fg.date, 1)], ['gel', { fixture: fg }, recule(fg.date, 3)],
+    ['car', { fixture: fc }, avance(fc.date, 1)], ['car', { fixture: fc }, recule(fc.date, 1)],
+    ['polemique', ctxPol(fp), fp.date], ['polemique', ctxPol(fp), avance(fp.date, 3)],
+  ]) {
+    assert.equal(I.peutOuvrir(s, type, ctx, d).raison, 'date', type + ' ' + d);
+    assert.equal(I.ouvrir(s, type, ctx, d), null);
+  }
+  assert.equal(s.imprevus, undefined);
+  // Un dossier régulier suivi d'avancées tardives ne lève jamais d'erreur.
+  I.ouvrir(s, 'gel', { fixture: fg }, recule(fg.date, 2));
+  for (let j = 0; j < 30; j++) assert.doesNotThrow(() => I.avancer(s, avance(fg.date, j)));
+  assert.equal(s.imprevus.dossiers[0].etat, 'clos');
+});
+
+test('Réponse du manager après l’échéance refusée', () => {
+  const s = etat('tard'), f = rencontreGel(s);
+  const d = I.ouvrir(s, 'gel', { fixture: f }, recule(f.date, 2));
+  assert.throws(() => I.decider(s, d.id, 'bacher', f.date), /Échéance/);
+  assert.equal(d.etat, 'alerte');
+  const t = etat('tardpol'), fp = rencontrePol(t), j1 = avance(fp.date, 1);
+  const p = I.ouvrir(t, 'polemique', ctxPol(fp), j1);
+  assert.throws(() => I.decider(t, p.id, 'accuser', avance(j1, 3)), /Échéance/);
+  assert.doesNotThrow(() => I.decider(t, p.id, 'accuser', avance(j1, 2)));
+});
+
+test('Car bloqué par la neige seulement de décembre à février', () => {
+  const vues = { ete: new Set(), hiver: new Set() };
+  for (let g = 0; g < 300; g++) {
+    for (const saison of ['ete', 'hiver']) {
+      const s = etat('neige' + g);
+      const f = s.worldMode.fixtures.find(x => x.phase === 'league' && x.awayId === CLUB && (saison === 'hiver' ? x.date.slice(5, 7) === '01' : x.date.slice(5, 7) === '09'));
+      vues[saison].add(I.ouvrir(s, 'car', { fixture: f }, f.date).cause);
+    }
+  }
+  assert.equal(vues.ete.has('neige'), false);
+  assert.ok(vues.hiver.has('neige'));
 });
 
 test('Sauvegarde : aller-retour JSON valide, altérations refusées', () => {

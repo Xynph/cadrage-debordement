@@ -11,7 +11,7 @@
 // le flux Math.random ne change pas. Valeurs de jeu en un seul endroit : imprevus.json (hypothèses signalées).
 //
 // Règles retenues (recommandations du cadrage) : pas de vrai report, pas de forfait, pas d'interdiction de banc ;
-// le match se joue toujours le même jour. Gel et car : clubs des ligues LNR seulement ; ailleurs, polémique seule.
+// le match se joue toujours le même jour. Gel et car : clubs des ligues françaises seulement ; ailleurs, polémique seule.
 //
 // Dossier : alerte → décision (3 ou 4 choix, avis du staff, jamais l'effet exact) → verdict → facture.
 // Les effets chiffrés (`resultat`) sont gardés pour le moteur et ne sortent jamais de `vue`.
@@ -30,8 +30,8 @@ const pick=(list,u)=>list[Math.min(list.length-1,Math.floor(u*list.length))];
 const check=(ok,message)=>{if(!ok)throw Error(message);};
 
 const actif=s=>!!s&&s.imprevusVersion===1;
-// Club joué dans une ligue LNR (règles françaises : gel, car, commission de discipline).
-const lnr=s=>R.liguesLnr.some(id=>{const m=s?.worldMode?.leagues?.[id]?.members;return Array.isArray(m)&&m.includes(s.club);});
+// Club joué dans une ligue française (règles françaises : gel, car, commission de discipline).
+const france=s=>R.liguesFrance.some(id=>{const m=s?.worldMode?.leagues?.[id]?.members;return Array.isArray(m)&&m.includes(s.club);});
 const dossiers=s=>s?.imprevus?.dossiers??[];
 const trouver=(s,id)=>dossiers(s).find(d=>d.id===id)||null;
 const options=type=>Object.keys(R[type].choix);
@@ -39,7 +39,7 @@ const options=type=>Object.keys(R[type].choix);
 // Rencontres du club joué de la saison qui peuvent porter un imprévu (championnat, hors dernière journée).
 function rencontresClub(s){
  const all=Array.isArray(s?.worldMode?.fixtures)?s.worldMode.fixtures:[];
- return all.filter(f=>f&&(f.homeId===s.club||f.awayId===s.club)&&R.plafonds.phases.includes(f.phase)&&R.liguesLnr.includes(f.competitionId)&&!derniereJournee(s,f));
+ return all.filter(f=>f&&(f.homeId===s.club||f.awayId===s.club)&&R.plafonds.phases.includes(f.phase)&&R.liguesFrance.includes(f.competitionId)&&!derniereJournee(s,f));
 }
 function derniereJournee(s,f,ctx={}){
  if(ctx.derniereJournee===true)return true;
@@ -70,10 +70,13 @@ function peutOuvrir(s,type,ctx,date){
  const f=ctx?.fixture;
  if(!f||typeof f.id!=='string'||!DATE.test(String(f.date))||!DATE.test(String(date)))return {ok:false,raison:'rencontre'};
  if(f.homeId!==s.club&&f.awayId!==s.club)return {ok:false,raison:'club'};
- if(type!=='polemique'&&!lnr(s))return {ok:false,raison:'etranger'};
+ if(type!=='polemique'&&!france(s))return {ok:false,raison:'etranger'};
  if(!R.plafonds.phases.includes(f.phase))return {ok:false,raison:'phase'};
  if(R.plafonds.sansDerniereJournee&&derniereJournee(s,f,ctx))return {ok:false,raison:'derniere-journee'};
  if(!eligibleRencontre(s,type,f))return {ok:false,raison:'rencontre'};
+ // Fenêtre d'ouverture : la décision doit pouvoir être prise avant le match (gel, car), ou dans les jours qui le suivent.
+ const j=daysBetween(f.date,date),[de,a]=fenetre(type);
+ if(j<de||j>a)return {ok:false,raison:'date'};
  if(type==='polemique'){
   const P=R.frequences.polemique,ecart=Number(ctx.contre)-Number(ctx.pour);
   if(!(ecart>=1&&ecart<=P.ecartMax))return {ok:false,raison:'score'};
@@ -89,6 +92,11 @@ function peutOuvrir(s,type,ctx,date){
  return {ok:true,raison:null};
 }
 const idDe=(s,type,f)=>'imprevu-'+type+'-'+s.season+'-'+f.id;
+// Jours d'ouverture permis par rapport au match : gel de J-2 à la veille, car le jour même, polémique les deux jours suivants.
+const fenetre=type=>type==='gel'?[-R.gel.alerteJoursAvant,-1]:type==='car'?[0,0]:[1,R.polemique.ouvertureJoursMax];
+// Dernier jour de réponse : la veille du match (gel), le jour du match avant le coup d'envoi (car), J+2 (polémique).
+const echeanceDe=(type,match,ouvert)=>type==='gel'?addDays(match,-1):type==='car'?match:addDays(ouvert,R.polemique.reponseJours);
+const hiver=d=>R.frequences.gel.mois.includes(moisDe(d));
 
 // Avis du staff : une estimation à trois tons, parfois fausse d'un cran ; jamais l'effet chiffré.
 function avisDe(s,type,cle,base){
@@ -117,17 +125,17 @@ function choixStaff(d){
 function ouvrir(s,type,ctx,date){
  const p=peutOuvrir(s,type,ctx,date);if(!p.ok)return null;
  const f=ctx.fixture,id=idDe(s,type,f),C=R[type];
- const d={id,type,saison:s.season,fixtureId:f.id,match:f.date,ouvert:date,lnr:lnr(s),cause:pick(C.causes,draw(s,'cause|'+id)),faits:{},
-  choix:options(type),avis:{},echeance:date,etat:'alerte',choisi:null,resultat:null,verdict:null,facture:null,frise:[{etape:'alerte',date}]};
+ // Causes d'hiver (neige) seulement de décembre à février.
+ const causes=C.causes.filter(c=>!(C.causesHiver||[]).includes(c)||hiver(f.date));
+ const d={id,type,saison:s.season,fixtureId:f.id,match:f.date,ouvert:date,france:france(s),cause:pick(causes,draw(s,'cause|'+id)),faits:{},
+  choix:options(type),avis:{},echeance:echeanceDe(type,f.date,date),etat:'alerte',choisi:null,resultat:null,verdict:null,facture:null,frise:[{etape:'alerte',date}]};
  if(type==='gel'){
   const dur=draw(s,'gravite|'+id)<C.probaDur,juste=draw(s,'expert|'+id)<C.fiabiliteExpert;
   d.faits={domicile:true,expert:(dur===juste)?'dur':'leger'};
-  d.echeance=f.date;
  }else if(type==='car'){
-  const [a,b]=C.retardBrut;d.faits={domicile:false,annonce:[a,b]};d.echeance=f.date;
+  const [a,b]=C.retardBrut;d.faits={domicile:false,annonce:[a,b]};
  }else{
   d.faits={pour:Number(ctx.pour),contre:Number(ctx.contre),minuteFait:Number(ctx.minuteFait),domicile:domicile(s,f)};
-  d.echeance=addDays(date,2);
  }
  d.avis=avisDe(s,type,id,avisBase(type,d));
  if(!s.imprevus)s.imprevus={dossiers:[]};
@@ -169,7 +177,7 @@ function resoudreCar(s,d,choix){
  if(o.delai)decale=Math.min(C.decalageMax,Math.max(0,Math.ceil((C.echauffementMinutes-marge)/5)*5));
  else if(marge<0)decale=Math.min(C.decalageMax,Math.ceil(-marge/5)*5);
  const dispo=marge+decale,echauffement=dispo>=C.echauffementMinutes?'complet':dispo>=15?'ecourte':'bacle';
- const convocation=!o.delai&&marge<0&&d.lnr&&draw(s,'convocation|'+d.id)<C.probaConvocation;
+ const convocation=!o.delai&&marge<0&&d.france&&draw(s,'convocation|'+d.id)<C.probaConvocation;
  const amende=convocation?C.amende:0;
  const fraicheur=Math.min(C.fraicheurMax,o.fraicheur+Math.floor(retard/30)*C.fraicheurParDemiHeure);
  const res={cause:d.cause,retard,coupEnvoiDecale:decale,echauffement,fraicheur,convocation,amende,facture:facturer([{poste:choix,montant:o.cout},{poste:'amende',montant:amende}])};
@@ -180,7 +188,7 @@ function resoudrePolemique(s,d,choix,date){
  const convocation=draw(s,'convocation|'+d.id)<o.convocation;
  const [a,b]=o.amende,amende=convocation&&b>0?arrondi(a+(b-a)*draw(s,'amende|'+d.id)):0;
  const reconnaissance=!!o.reconnaissance&&draw(s,'reconnaissance|'+d.id)<o.reconnaissance;
- const res={vestiaire:o.vestiaire,supporters:o.supporters,presse:o.presse,convocation,amende,reconnaissance,instance:d.lnr?C.instances.lnr:C.instances.autre,facture:facturer([{poste:'amende',montant:amende}])};
+ const res={vestiaire:o.vestiaire,supporters:o.supporters,presse:o.presse,convocation,amende,reconnaissance,instance:d.france?C.instances.france:C.instances.autre,facture:facturer([{poste:'amende',montant:amende}])};
  const v=addDays(date,C.verdictJoursApres);
  return {res,verdict:v,facture:v};
 }
@@ -192,6 +200,8 @@ function decider(s,id,choix,date,parStaff=false){
  check(d.etat==='alerte','Imprévu déjà tranché.');
  check(d.choix.includes(choix),'Choix d’imprévu invalide.');
  check(DATE.test(String(date))&&date>=d.ouvert,'Date de décision invalide.');
+ // Le manager répond au plus tard à l'échéance ; ensuite seul le staff tranche (à la date de l'échéance).
+ check(parStaff?date===d.echeance:date<=d.echeance,'Échéance de l’imprévu dépassée.');
  const r=d.type==='gel'?resoudreGel(s,d,choix):d.type==='car'?resoudreCar(s,d,choix):resoudrePolemique(s,d,choix,date);
  d.choisi={id:choix,date,parStaff:!!parStaff};
  d.resultat=r.res;d.verdict=r.verdict<date?date:r.verdict;d.facture=r.res.facture.length?(r.facture<d.verdict?d.verdict:r.facture):null;
@@ -207,6 +217,18 @@ function avancer(s,date){
   if(d.etat==='alerte'&&date>d.echeance){decider(s,d.id,choixStaff(d),d.echeance,true);out.push({id:d.id,etape:'decision'});}
   if(d.etat==='decide'&&date>=d.verdict){d.etat=d.facture?'verdict':'clos';d.frise.push({etape:'verdict',date:d.verdict});out.push({id:d.id,etape:'verdict'});}
   if(d.etat==='verdict'&&date>=d.facture){d.etat='clos';d.frise.push({etape:'facture',date:d.facture});out.push({id:d.id,etape:'facture'});}
+ }
+ return out;
+}
+// Juste avant le coup d'envoi de la rencontre : un gel ou un car encore sans réponse est tranché par le staff, pour que
+// le match se joue avec une décision. Rend les effets à appliquer au match (gel et car de cette rencontre).
+function avantCoupEnvoi(s,fixtureId){
+ if(!actif(s)||!s.imprevus)return [];
+ const out=[];
+ for(const d of s.imprevus.dossiers){
+  if(d.fixtureId!==fixtureId||d.type==='polemique')continue;
+  if(d.etat==='alerte')decider(s,d.id,choixStaff(d),d.echeance,true);
+  out.push({id:d.id,type:d.type,effets:effets(s,d.id)});
  }
  return out;
 }
@@ -232,7 +254,7 @@ function effets(s,id){const d=trouver(s,id);return d&&d.resultat?JSON.parse(JSON
 
 const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x,keys)=>obj(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
-const KEYS=['id','type','saison','fixtureId','match','ouvert','lnr','cause','faits','choix','avis','echeance','etat','choisi','resultat','verdict','facture','frise'];
+const KEYS=['id','type','saison','fixtureId','match','ouvert','france','cause','faits','choix','avis','echeance','etat','choisi','resultat','verdict','facture','frise'];
 // Sauvegarde : sans marqueur, aucun bloc ; avec marqueur, dossiers stricts.
 function valider(s){
  if(s?.imprevusVersion===undefined){check(s?.imprevus===undefined,'Imprévus sans version.');return true;}
@@ -241,7 +263,7 @@ function valider(s){
  check(exact(s.imprevus,['dossiers'])&&Array.isArray(s.imprevus.dossiers)&&s.imprevus.dossiers.length<=R.plafonds.dossiersGardes,'Imprévus invalides.');
  const ids=new Set();
  for(const d of s.imprevus.dossiers){
-  check(exact(d,KEYS)&&TYPES.includes(d.type)&&typeof d.id==='string'&&!ids.has(d.id)&&Number.isInteger(d.saison)&&typeof d.fixtureId==='string'&&DATE.test(d.match)&&DATE.test(d.ouvert)&&DATE.test(d.echeance)&&typeof d.lnr==='boolean'&&R[d.type].causes.includes(d.cause)&&obj(d.faits)&&ETATS.includes(d.etat),'Imprévu invalide.');
+  check(exact(d,KEYS)&&TYPES.includes(d.type)&&typeof d.id==='string'&&!ids.has(d.id)&&Number.isInteger(d.saison)&&typeof d.fixtureId==='string'&&DATE.test(d.match)&&DATE.test(d.ouvert)&&DATE.test(d.echeance)&&typeof d.france==='boolean'&&R[d.type].causes.includes(d.cause)&&obj(d.faits)&&ETATS.includes(d.etat),'Imprévu invalide.');
   ids.add(d.id);
   const ch=options(d.type);
   check(Array.isArray(d.choix)&&d.choix.length>=3&&d.choix.length<=4&&d.choix.every(x=>ch.includes(x))&&exact(d.avis,d.choix)&&d.choix.every(x=>exact(d.avis[x],['role','ton'])&&R.avis.tons.includes(d.avis[x].ton)),'Choix d’imprévu invalide.');
@@ -256,4 +278,4 @@ function valider(s){
  return true;
 }
 
-module.exports=Object.freeze({REGLES:R,TYPES,actif,lnr,occasions,probabilite,peutOuvrir,ouvrir,tirer,decider,avancer,vue,effets,valider,choixStaff,_draw:draw});
+module.exports=Object.freeze({REGLES:R,TYPES,actif,france,occasions,probabilite,peutOuvrir,ouvrir,tirer,decider,avancer,avantCoupEnvoi,vue,effets,valider,choixStaff,_draw:draw});

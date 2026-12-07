@@ -1,7 +1,7 @@
 {
-  "_note": "Imprévus rares (gel, car bloqué, polémique d'arbitrage) : toutes les valeurs de jeu en un seul endroit (native/engine/imprevus.cjs). Fréquences, montants et effets : HYPOTHÈSES DE JEU (aucune statistique réelle, montants d'amende LNR non confirmés, cadrage du 07/12/2026). Règles réelles reprises : Livre 2 LNR 2026-2027 (coup d'envoi décalé de 30 min au plus, présence 1 h 15 avant, terrain de substitution, décision de l'arbitre le jour même) ; Livre 8 (déclarations publiques : amende). Pas de report, pas de forfait, pas d'interdiction de banc (chantier suspensions).",
+  "_note": "Imprévus rares (gel, car bloqué, polémique d'arbitrage) : toutes les valeurs de jeu en un seul endroit (native/engine/imprevus.cjs). Fréquences, montants et effets : HYPOTHÈSES DE JEU (aucune statistique réelle, montants d'amende officiels non confirmés, cadrage du 07/12/2026). Règles reprises du règlement français 2026-2027 (coup d'envoi décalé de 30 min au plus, présence 1 h 15 avant, terrain de substitution, décision de l'arbitre le jour même) ; règlement disciplinaire (déclarations publiques : amende). Pas de report, pas de forfait, pas d'interdiction de banc (chantier suspensions).",
   "version": 1,
-  "liguesLnr": ["elite", "accession"],
+  "liguesFrance": ["elite", "accession"],
   "plafonds": {
     "parSaison": 3,
     "ecartJours": 42,
@@ -32,11 +32,12 @@
     "factureJoursApres": 3
   },
   "car": {
-    "_hypothese": "Retards en minutes par rapport à l'arrivée prévue 1 h 15 avant le coup d'envoi (Livre 2). Décalage du coup d'envoi : 30 min au plus. Jamais de forfait.",
+    "_hypothese": "Retards en minutes par rapport à l'arrivée prévue 1 h 15 avant le coup d'envoi. Décalage du coup d'envoi : 30 min au plus. Jamais de forfait.",
     "presenceAvantMinutes": 75,
     "echauffementMinutes": 40,
     "decalageMax": 30,
     "causes": ["panne", "accident", "barrage", "neige"],
+    "causesHiver": ["neige"],
     "retardBrut": [60, 150],
     "choix": {
       "attendre": { "gain": 0, "cout": 0, "fraicheur": 3, "role": "intendant" },
@@ -51,8 +52,10 @@
     "verdictJoursApres": 10
   },
   "polemique": {
-    "_hypothese": "Amendes : valeurs de jeu, barème LNR non confirmé. Effets vestiaire, supporters, presse de -2 à +2.",
+    "_hypothese": "Amendes : valeurs de jeu, barème officiel non confirmé. Effets vestiaire, supporters, presse de -2 à +2.",
     "causes": ["essai_refuse", "carton_tardif", "penalite_finale"],
+    "ouvertureJoursMax": 2,
+    "reponseJours": 2,
     "verdictJoursApres": 7,
     "choix": {
       "se_taire": { "vestiaire": -1, "supporters": -1, "presse": 0, "convocation": 0, "amende": [0, 0], "role": "attache_presse" },
@@ -60,7 +63,7 @@
       "accuser": { "vestiaire": 2, "supporters": 2, "presse": -2, "convocation": 0.85, "amende": [5000, 15000], "role": "manager_general" },
       "saisir_prive": { "vestiaire": 0, "supporters": -1, "presse": 1, "convocation": 0, "amende": [0, 0], "reconnaissance": 0.3, "role": "directeur" }
     },
-    "instances": { "lnr": "Commission de discipline", "autre": "Ligue" }
+    "instances": { "france": "Commission de discipline", "autre": "Ligue" }
   },
   "avis": {
     "_hypothese": "Avis du staff : estimation, jamais l'effet exact ; une fois sur cinq le staff se trompe d'un cran.",
