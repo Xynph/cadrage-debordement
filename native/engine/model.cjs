@@ -26,6 +26,8 @@ module.exports=function nativeModel(){
      !talk.clause&&talk.fee===contractFee(p,kind)&&club().cash>=talk.fee&&
      (typeof dsContratsRefusMasse!=='function'||!dsContratsRefusMasse(p,talk.acceptedSalary));
    }
+   // Conditions de la dernière offre (clé `memoriser`, gestion.cjs) : reprises par l'écran après un rechargement.
+   if(talk.offreGardee)offre.offreGardee={...talk.offreGardee};
    return offre;
   }
   if(talk?.status==='withdrawn')return {status:talk.status};

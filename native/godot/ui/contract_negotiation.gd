@@ -292,9 +292,9 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		var envoi := {"playerId":player.id,"salary":Salary.input_weekly(salary),"years":int(years.value),"confirmed":true}
 		# Rôle promis (idées 16 et 18) : choisi dans l'offre, gardé par le moteur à la signature.
 		if ctx.has("role"): envoi["role"] = str(ctx.role)
-		# Rôle de cette offre gardé pour un rechargement en pleine négociation (negociation_agent._role_repris).
-		if ctx.has("role") and not recruiting:
-			preload("res://ui/memoire_offres.gd").garder(app, "prolong|" + player_id, {"role": str(ctx.role), "n": tentatives(quote) + 1, "fin": player.get("contractEnd")})
+		# Conditions de cette offre gardées par le moteur dans la discussion (offreGardee) : un rechargement en pleine
+		# négociation reprend le rôle promis (negociation_agent._role_repris).
+		if not recruiting: envoi["memoriser"] = true
 		# Offre guidée (idée 17) : prime à la signature et clause libératoire choisies dans les lignes du contrat (recrutement).
 		if recruiting: envoi.merge(preload("res://ui/offre_guidee.gd").charge(ctx, int(years.value)))
 		# La fenêtre reste ouverte : champs et Signer se verrouillent pendant l'attente, puis la réponse arrive dans le fil.

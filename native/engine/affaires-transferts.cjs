@@ -85,7 +85,9 @@ function factory() {
   && (a.libre === undefined || a.libre === true && a.sens === 'achat' && a.clubId === -1 && a.etape >= 3 && typeof a.journee === 'string')
   // Concurrence (champs facultatifs : une ancienne sauvegarde n'en a pas).
   && (a.rival === undefined || rivalValide(a.rival)) && (a.surprises === undefined || entier(a.surprises) && a.surprises >= 0 && a.surprises <= 9)
-  && (a.suiviRecrue === undefined || a.sens === 'achat' && a.statut === 'conclu' && suiviValide(a.suiviRecrue));
+  && (a.suiviRecrue === undefined || a.sens === 'achat' && a.statut === 'conclu' && suiviValide(a.suiviRecrue))
+  // Conditions de la dernière offre (clé `memoriser`) : joueur libre seulement.
+  && (a.offreGardee === undefined || a.libre === true && obj(a.offreGardee));
  const fini = x => Number.isFinite(x);
  const rivalValide = r => obj(r) && entier(r.clubId) && typeof r.nom === 'string' && r.nom.length <= 120 && ['club', 'contrat'].includes(r.etape) && ['en_lice', 'ecarte', 'gagne'].includes(r.statut)
   && (r.notre === undefined || fini(r.notre)) && (r.offre === undefined || fini(r.offre)) && (r.saisons === undefined || entier(r.saisons))
@@ -694,7 +696,8 @@ function factory() {
  }
  function contratLibre(p) {
   const plancher = plancherLibre();
-  if (Object.keys(p).some(k => !['id', 'playerId', 'salaire', 'saisons', ...CLES_OFFRE].includes(k)) || !entier(p.salaire) || p.salaire < plancher || p.salaire > 100000 || ![1, 2, 3].includes(p.saisons)) fail('proposition de contrat invalide');
+  if (Object.keys(p).some(k => !['id', 'playerId', 'salaire', 'saisons', 'memoriser', ...CLES_OFFRE].includes(k)) || !entier(p.salaire) || p.salaire < plancher || p.salaire > 100000 || ![1, 2, 3].includes(p.saisons)
+   || p.memoriser !== undefined && p.memoriser !== true) fail('proposition de contrat invalide');
   const s = vm(), e = etat(true);
   expirer(e);
   let a = affaireLibre(p, 3);
@@ -721,6 +724,9 @@ function factory() {
     return { indemnite: prime, salaire: p.salaire, saisons: p.saisons, arrivee: 'immediate', budgetApres: v.actif ? Math.max(0, v.disponible - prime) : Math.max(0, Math.round(s.clubs[s.club].cash) - prime), masseApres: masse() + p.salaire };
    });
   });
+  // Conditions de cette offre gardées dans l'affaire (clé explicite `memoriser`, écran « Contrat avec l'agent » du
+  // 07/12/2026) : un rechargement en pleine négociation reprend rôle, prime et clause. Sans la clé, rien n'est écrit.
+  if (p.memoriser === true) a.offreGardee = { ...o };
   return reponse(a);
  }
  // Bilan du dossier : photographie prise avant que l'effectif ne change, puis lecture des feuilles terminées.

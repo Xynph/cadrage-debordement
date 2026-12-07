@@ -190,7 +190,7 @@ module.exports=function nativeGestion(command,p){
 module.exports.contratSigner=function nativeContratSigner(command,p,options){
  const requireThat=(ok,message)=>{if(!ok)throw Error(message);};
  const sansTon=options?.sansTon===true;
- requireThat(p.confirmed===true,'Confirme le salaire, la durée et la prime avant cette offre.');requireThat(typeof p.playerId==='string'&&Number.isInteger(p.salary)&&p.salary>=(typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():1000)&&p.salary<=CONTRACT_MAX_WEEKLY_WAGE&&[1,2,3].includes(p.years)&&(p.role===undefined||['titulaire','rotation','espoir','appoint'].includes(p.role))&&(p.prime===undefined||Number.isSafeInteger(p.prime))&&(p.clause===undefined||['sans','haute','moyenne','basse'].includes(p.clause)),'Offre invalide.');
+ requireThat(p.confirmed===true,'Confirme le salaire, la durée et la prime avant cette offre.');requireThat(typeof p.playerId==='string'&&Number.isInteger(p.salary)&&p.salary>=(typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():1000)&&p.salary<=CONTRACT_MAX_WEEKLY_WAGE&&[1,2,3].includes(p.years)&&(p.role===undefined||['titulaire','rotation','espoir','appoint'].includes(p.role))&&(p.prime===undefined||Number.isSafeInteger(p.prime))&&(p.clause===undefined||['sans','haute','moyenne','basse'].includes(p.clause))&&(p.memoriser===undefined||p.memoriser===true),'Offre invalide.');
  const kind=command==='recruit'?'recruit':'renew',target=talkPlayer(p.playerId,kind);requireThat(target,'Joueur indisponible ou offre périmée.');
  // Calendrier du recrutement (calendrier-mutations.cjs) : joueurs sans club jusqu'au 31 décembre, deux supplémentaires en
  // janvier ; un joueur qui a signé un pré-contrat ailleurs ne se prolonge plus.
@@ -234,6 +234,9 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  if(talk.status==='signed'&&p.role&&typeof roleContratPoser==='function'){const signe=club().players.find(x=>x.id===p.playerId);if(signe)roleContratPoser(signe,p.role,false);}
  // Clause de départ (France) gardée sur la discussion pour une confirmation ultérieure (agent_confirm, club-support.cjs).
  if(extras?.depart===true&&talk&&talk.clause&&talk.clauseMontant===extras.montant)talk.clauseDepart=true;
+ // Conditions de l'offre gardées dans la discussion (clé explicite `memoriser`, écran de prolongation du 07/12/2026) : un
+ // rechargement en pleine négociation reprend le rôle promis. Sans la clé, rien n'est écrit (carrières rejouées à l'identique).
+ if(p.memoriser===true&&talk&&talk.status==='counter')talk.offreGardee={...(p.role?{role:p.role}:{}),...(p.prime!==undefined?{prime:p.prime}:{}),...(p.clause!==undefined?{clause:p.clause}:{}),...(p.clauseMontant!==undefined?{clauseMontant:p.clauseMontant}:{})};
  if(talk.status==='signed'&&extras&&typeof clausesPoser==='function'){const signe=club().players.find(x=>x.id===p.playerId);if(signe)clausesPoser(signe,extras);}
  // Le président reprend la main si l'achat fait passer la trésorerie sous la réserve (president-reprise.cjs),
  // sauf pour un achat dans l'enveloppe de transferts fixée par le conseil.

@@ -78,26 +78,38 @@ static func _role_repris(ctx: Dictionary) -> String:
 	if str(ctx.negotiation.get("status", "")) != "counter": return ""
 	var id := str(ctx.player.get("id", ""))
 	var r := str(ctx.negotiation.get("role", _roles_memoire(ctx.app).get(id, "")))
-	# Après un rechargement : le rôle de la dernière offre envoyée (ui/memoire_offres.gd), si la discussion en est restée là.
+	# Après un rechargement : le rôle de la dernière offre, gardé par le moteur dans la discussion (offreGardee, envoyée avec
+	# la clé `memoriser`).
 	if r.is_empty():
-		var m := preload("res://ui/memoire_offres.gd").lire(ctx.app, "prolong|" + id)
-		if int(m.get("n", -1)) == load("res://ui/contract_negotiation.gd").tentatives(ctx.quote) and roundi(str(m.get("fin", "")).to_float()) == roundi(str(ctx.player.get("contractEnd", "")).to_float()):
-			r = str(m.get("role", ""))
+		var gardee: Variant = ctx.negotiation.get("offreGardee")
+		if gardee is Dictionary: r = str((gardee as Dictionary).get("role", ""))
 	var roles := roles_offre(ctx.quote)
 	return r if roles.has(r) and str(roles[r].get("refus", "")).is_empty() else ""
 
+## Plus petit salaire qu'une prolongation peut porter (le plancher du champ, celui du moteur).
+static func plancher(ctx: Dictionary) -> int:
+	return roundi(float(ctx.salary.get_meta("salary_minimum_weekly", 0))) if ctx.get("salary") is SpinBox else 0
+
 ## Demande affichée d'un rôle pour la durée choisie : le seuil de l'agent (prolongation, role-contrat.cjs seuils[annees - 1]),
-## sinon la demande du rôle ; `repli` sans rôle connu.
+## sinon la demande du rôle ; `repli` sans rôle connu ; jamais sous le plancher (le moteur refuserait ce montant).
 static func _demande_role(ctx: Dictionary, role: String, repli: int = -1) -> int:
 	var s := Offre.seuil_du_role(ctx.quote, role, int(ctx.years.value))
-	if s >= 0: return s
-	var r := Offre.demande_du_role(ctx.quote, role)
-	return r if r >= 0 else repli
+	if s < 0: s = Offre.demande_du_role(ctx.quote, role)
+	if s < 0: s = repli
+	return maxi(s, plancher(ctx)) if s >= 0 else s
 
-## Signature impossible : rôle à promettre ou prime de prolongation hors trésorerie (le moteur refuserait).
+## « Trop bas. » : l'agent refuserait ce salaire pour ce rôle et cette durée (prolongation) ; Signer ne l'envoie pas.
+static func trop_bas(d: Dictionary) -> bool:
+	return bool(d.prolongation) and bool(d.get("disponible", false)) and not bool(d.accord) and str(d.prime) == "ok" \
+		and str(d.salaire) != "ok" and not bool(d.get("duree_hors", false)) and not bool(d.signe) and not bool(d.retrait)
+
+## Signature impossible : rôle à promettre, prime de prolongation hors trésorerie (le moteur refuserait) ou salaire trop bas
+## (Signer ne grille jamais une proposition).
 static func signature_bloquee(ctx: Dictionary) -> bool:
 	if role_manquant(ctx): return true
-	return bool(ctx.get("prolongation", false)) and str(donnees(ctx).prime) != "ok"
+	if not bool(ctx.get("prolongation", false)): return false
+	var d := donnees(ctx)
+	return str(d.prime) != "ok" or trop_bas(d)
 
 ## Offre guidée au recrutement : prime en crans et clause libératoire négociables (devis `offre` du moteur).
 static func offre_guidee(ctx: Dictionary) -> bool:
@@ -112,7 +124,9 @@ static func donnees(ctx: Dictionary) -> Dictionary:
 	# Signé : la contre-offre est close (plus de pastille « CONTRE »).
 	var contre := str(negociation.get("status", "")) == "counter" and not signe
 	var retrait := bool(ctx.phase.get("blocked", false)) and not signe
-	var cible := int(negociation.get("salary", val.demande)) if contre else int(val.demande)
+	# Demande et contre-offre jamais sous le plancher : le moteur refuse un salaire plus bas.
+	if val.prolongation: val.demande = maxi(int(val.demande), plancher(ctx))
+	var cible := maxi(int(negociation.get("salary", val.demande)), plancher(ctx)) if contre else int(val.demande)
 	# Offre guidée : la clause libératoire et la prime en plus abaissent ce qu'il demande (même calcul que le moteur).
 	if not contre and offre_guidee(ctx):
 		cible -= Guidee.baisse(ctx, int(val.demande), int(val.annees), str(Guidee.extras(ctx).clause), Guidee.prime_en_plus(ctx, int(val.annees)))
@@ -153,7 +167,10 @@ static func donnees(ctx: Dictionary) -> Dictionary:
 		"contre_annees":int(negociation.get("years", 0)), "salaire":etat_salaire, "duree":etat_duree, "prime":etat_prime, "accord":accord,
 		"attendu":attendu, "choisi":choisi, "role":etat_role, "requis":role_requis(ctx), "masse":masse, "ajout":ajout, "apres":masse + ajout,
 		"semaines":int(paie.weeks), "saison":saison if saison is Dictionary else {}, "guidee":offre_guidee(ctx),
-		"base":_demande_role(ctx, attendu, int(ctx.quote.get("salary", val.demande))), "signe":signe, "duree_hors":duree_hors, "prime_payee":signe})
+		"base":_demande_role(ctx, attendu, int(ctx.quote.get("salary", val.demande))), "signe":signe, "duree_hors":duree_hors,
+		"disponible":bool(ctx.quote.get("available", false)),
+		# Rien à payer : signé (la trésorerie du modèle a déjà payé la prime) ou rompu (aucune prime ne sera payée).
+		"prime_payee":signe or retrait})
 	var etats: Array = [etat_role, etat_salaire, etat_duree, etat_prime]
 	# Clause libératoire : l'agent l'accepte toujours (plus elle est basse, plus il baisse sa demande).
 	if d.guidee: etats.append("ok")
@@ -259,6 +276,12 @@ static func construire(body: Control, ctx: Dictionary) -> Control:
 	if not ctx.has("role"):
 		var repris := _role_repris(ctx)
 		if not repris.is_empty(): ctx["role"] = repris
+	# Discussion rouverte sur une contre-offre (avec ou sans rechargement) : la durée de la contre-offre, puis le salaire
+	# demandé pour ce rôle et cette durée (jamais le salaire du devis, demandé sans rôle).
+	if str(ctx.negotiation.get("status", "")) == "counter":
+		var annees := int(ctx.negotiation.get("years", 0))
+		if annees >= int(ctx.years.min_value) and annees <= int(ctx.years.max_value): ctx.years.set_value_no_signal(annees)
+	if ctx.has("role"): actualiser_salaire_prolongation(ctx)
 	# À l'ouverture, la discussion commence par le rôle promis (repris d'une contre-offre : déjà allumé, un clic le confirme).
 	if role_requis(ctx) and not ctx.has("sujet"): ctx["sujet"] = "role"
 	# ctx est rangé sur la toile ; les fonctions rangées dans ctx ne capturent que des nœuds (jamais ctx lui-même : un
@@ -311,7 +334,7 @@ static func _dessiner(toile: Control, dessin: Control, ctx: Dictionary) -> void:
 	_recap(toile, dessin, ctx, d, Rect2(w - RECAP, 0, RECAP, h), manque)
 	Offre._marquer(toile)
 	var maj: Variant = ctx.get("maj_signature")
-	if maj is Callable and (maj as Callable).is_valid(): (maj as Callable).call(manque or str(d.prime) != "ok")
+	if maj is Callable and (maj as Callable).is_valid(): (maj as Callable).call(manque or str(d.prime) != "ok" or trop_bas(d))
 
 ## Clic sur un rôle : promis tout de suite ; la proposition suit la demande du rôle si elle y était.
 static func choisir_role(ctx: Dictionary, role: String) -> void:
@@ -348,7 +371,7 @@ static func actualiser_salaire_prolongation(ctx: Dictionary) -> bool:
 	if not salaire.editable: return false
 	ctx.erase("salaire_role_attente")
 	if bool(ctx.get("salaire_personnalise", false)): return false
-	var demande := _demande_role(ctx, str(ctx.get("role", "")), int(ctx.quote.get("salary", Salary.input_weekly(salaire))))
+	var demande := _demande_role(ctx, str(ctx.get("role", "")), maxi(int(ctx.quote.get("salary", Salary.input_weekly(salaire))), plancher(ctx)))
 	var minimum := roundi(float(salaire.get_meta("salary_minimum_weekly")))
 	var maximum := roundi(float(salaire.get_meta("salary_maximum_weekly")))
 	demande = clampi(demande, minimum, maximum)
@@ -513,7 +536,9 @@ static func _rangee_sujets(toile: Control, M: Control, ctx: Dictionary, d: Dicti
 static func _fil(M: Control, ctx: Dictionary, d: Dictionary, zone: Rect2) -> void:
 	var fond := D.rect(M, zone, Color.TRANSPARENT, 0)
 	fond.name = "NegoFil"
-	var joueur: Dictionary = ctx.player
+	# Contrat actuel lu dans le modèle (après une signature dans cette fenêtre : le nouveau contrat).
+	var joueur: Dictionary = P.player(ctx.app.model, str(ctx.player.get("id", "")))
+	if joueur.is_empty(): joueur = ctx.player
 	var morceaux: Array = []
 	var actuel := Role.role(joueur)
 	if not actuel.is_empty(): morceaux.append([Role.libelle(actuel), Role.couleur(actuel), "star"])
@@ -708,7 +733,7 @@ static func _carte_salaire(toile: Control, barre: Control, ctx: Dictionary, d: D
 		var reprendre: Button = ctx.reuse
 		var reprise := func() -> void:
 			if is_instance_valid(reprendre) and not reprendre.disabled: reprendre.pressed.emit()
-		var mot_c := "Contre-offre " + Salary.exact_amount(ctx.negotiation.get("salary"))
+		var mot_c := "Contre-offre " + Salary.exact_amount(d.cible)
 		Dc.choix(carte, Rect2(x, yr, minf(Kit.largeur(mot_c, 19) + 64.0, zone.size.x - x - 16.0), 40), mot_c, K.reponse, int(d.propose) == int(d.cible), "OffreContreOffre", reprise, true, "", "mail", 19)
 
 static func _carte_duree(barre: Control, ctx: Dictionary, d: Dictionary, zone: Rect2, choisie: bool) -> void:
@@ -901,7 +926,7 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	_titre(tresor, 22, 40, "Trésorerie", Charte.IVOIRE_2, _ft(15), w - 220)
 	_gros(tresor, w - 22, 44, G.euros(cash - fee), Pieces.VERT if cash >= fee else Pieces.ROUGE, _ft(30), 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoTresorerieApres"
 	_barre(tresor, Rect2(22, 62, w - 44, 14), [[maxf(0, cash - fee), Pieces.VERT], [fee, Offre.COULEUR_PRIME]], maxf(1.0, cash))
-	# Prime déjà payée (signé) : la trésorerie du modèle l'a déjà déduite.
+	# Signé : la trésorerie du modèle a déjà payé la prime ; rompu : aucune prime ne sera payée.
 	if not bool(d.get("prime_payee", false)):
 		_tag(tresor, 22, hm - 48, 32, "Prime −" + G.euros(fee), Offre.COULEUR_PRIME, "", "NegoTresoreriePrime", 14)
 		D.text(tresor, w - 22, hm - 24, "avant " + G.euros(cash), _ft(15), Charte.IVOIRE_2, 700, 260, HORIZONTAL_ALIGNMENT_RIGHT)

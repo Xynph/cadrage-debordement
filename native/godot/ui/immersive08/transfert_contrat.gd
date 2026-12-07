@@ -22,7 +22,6 @@ const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const Reglage = preload("res://ui/immersive08/reglage_montant.gd")
 const Dc = preload("res://ui/immersive08/discussion_contrat.gd")
 const Salary = preload("res://ui/salary_display.gd")
-const Memoire = preload("res://ui/memoire_offres.gd")
 
 const K := Dc.COULEURS
 const ROLE_COULEUR := {"titulaire": Color("5cb0f0"), "rotation": Color("b08cff"), "espoir": Color("4fd0c8"), "appoint": Color("abb7b1")}
@@ -216,19 +215,16 @@ static func devis_fm(app: Control, id: String, player_id: String, libre: bool, c
 		if not libre: etat.dernier["contrat|" + id] = recu
 	return {"d": recu if not recu.is_empty() else etat.dernier.get(garde, {}), "frais": not recu.is_empty()}
 
-## Rechargement en pleine négociation (joueur libre) : rôle promis, prime et clause de la dernière offre envoyée reviennent
-## (ui/memoire_offres.gd), seulement si l'affaire en est encore à cette offre (même nombre de propositions, même salaire).
+## Rechargement en pleine négociation (joueur libre) : rôle promis, prime et clause de la dernière offre envoyée reviennent,
+## gardés par le moteur dans l'affaire elle-même (offreGardee, envoyée avec la clé `memoriser`).
 static func _reprendre_conditions(app: Control, a: Dictionary, c: Dictionary, player_id: String) -> void:
 	c["repris"] = true
-	var m := Memoire.lire(app, "libre|" + player_id)
-	var derniere := derniere_proposition(a)
-	if m.is_empty() or derniere.is_empty(): return
-	var prop: Dictionary = a.get("propositions", {}) if a.get("propositions") is Dictionary else {}
-	if int(prop.get("n", -1)) != int(m.get("n", -2)) or int(derniere.get("montant", -1)) != int(m.get("salaire", -2)): return
+	var m: Variant = a.get("offreGardee")
+	if not m is Dictionary: return
 	var cond := T.conditions_libre(app, player_id)
 	if str(cond.get("role", "")).is_empty() and not str(m.get("role", "")).is_empty(): cond.role = str(m.role)
-	if int(c.prime) < 0 and int(m.get("prime", -1)) >= 0: c.prime = int(m.prime)
-	if int(c.clause) <= 0 and int(m.get("clause", 0)) > 0: c.clause = int(m.clause)
+	if int(c.prime) < 0 and (m.get("prime") is int or m.get("prime") is float): c.prime = int(m.prime)
+	if int(c.clause) <= 0 and int(m.get("clauseMontant", 0)) > 0: c.clause = int(m.clauseMontant)
 
 ## Rôles proposables au joueur libre : {role: {refus}} et le rôle attendu (hiérarchie du club).
 static func _roles(app: Control, player_id: String) -> Dictionary:
@@ -329,6 +325,11 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		{"fiche": ag, "visage": fiche_visage, "nom": nom_agent, "reaction": reaction, "relation": relation, "caractere": caractere})
 	# Demande de l'agent pour la durée choisie (moteur : devis `demandes`) ; ses saisons voulues restent dans `voulues`.
 	var voulue := demande_duree(demande(a, d), d, int(c.duree))
+	# Demande jamais sous le plancher hebdomadaire (le moteur refuserait ce montant) : le plancher à sa place.
+	var plancher_v := int(bornes_salaire(app, d, libre).min)
+	if int(voulue.get("salaire", 0)) > 0 and int(voulue.salaire) < plancher_v:
+		voulue = voulue.duplicate()
+		voulue["salaire"] = plancher_v
 	var proposee := derniere_proposition(a)
 	var mot_derniere := Salary.exact(proposee.get("montant", 0)) if not proposee.is_empty() else "—"
 	var redessiner := func() -> void: app._render()
@@ -656,11 +657,9 @@ static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, f
 	else: envoi["id"] = id
 	var possible := bool(etat_page.get("envoi", false))
 	var resume := "%s · %d saison%s" % [Salary.exact(int(c.salaire)), int(c.duree), "s" if int(c.duree) > 1 else ""]
-	# Joueur libre : conditions de cette offre gardées pour un rechargement en pleine négociation (_reprendre_conditions).
-	var garde := {"n": int(prop.get("n", 0)) + 1, "salaire": int(c.salaire), "role": str(cond.get("role", "")), "prime": int(c.prime), "clause": int(c.clause)} if libre else {}
-	var envoyer := func() -> void:
-		if not garde.is_empty(): Memoire.garder(app, "libre|" + player_id, garde)
-		T.envoyer(app, "affaire_contrat", envoi)
+	# Joueur libre : conditions de cette offre gardées par le moteur dans l'affaire, pour un rechargement en pleine
+	# négociation (_reprendre_conditions).
+	var envoyer := func() -> void: T.envoyer(app, "affaire_contrat", envoi.merged({"memoriser": true}) if libre else envoi)
 	var bouton := Dc.envoyer(R, Rect2(16, recap_zone().size.y - 92, W - 32, 76), possible, envoyer, resume)
 	bouton.set_meta("envoi", envoi.duplicate())
 	bouton.set_meta("salaire", int(c.salaire))

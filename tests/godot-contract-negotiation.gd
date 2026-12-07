@@ -124,13 +124,33 @@ func low_offer(id: String, recruiting: bool) -> void:
 	var years := part(dialog,"OfferYears") as SpinBox
 	salary.value=1000
 	years.value=years.min_value
-	await send(dialog)
-	await wait_response()
+	if recruiting:
+		await send(dialog)
+		await wait_response()
+		return
+	# Prolongation (correctif du 07/12/2026) : Signer ne grille jamais une proposition ; salaire trop bas = « Trop bas. » et
+	# Signer grisé. La proposition basse (rôle promis compris, conditions gardées par le moteur comme depuis l'écran) part par
+	# la commande publique, pour obtenir la vraie contre-offre puis le retrait.
+	await settle()
+	var envoi := {"playerId":id,"salary":Salary.input_weekly(salary),"years":int(years.value),"confirmed":true,"memoriser":true}
+	if not promis_prolong.is_empty(): envoi["role"] = promis_prolong
+	check(dialog.get_ok_button().disabled and "Trop bas." in fil_agent(dialog),"Trop bas : Signer grisé, rien n'est envoyé (%s)" % str(fil_agent(dialog)))
+	dialog.confirmed.emit();await settle()
+	check(not app.waiting,"Trop bas : Valider ne part pas")
+	dialog.canceled.emit();await settle()
+	await command("extend_contract",envoi)
+## Répliques de l'agent dans le fil de la prolongation.
+func fil_agent(dialog: ConfirmationDialog) -> Array:
+	var out := []
+	for i in 12:
+		var l := dialog.find_child("NegoBulle_%dTexte" % i,true,false) as Label if is_instance_valid(dialog) else null
+		if l != null: out.append(l.text)
+	return out
 ## Écran « Contrat avec l'agent » (recrutement d'une piste du marché, accord de Léo via le directeur, 30/11).
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
-const MemoireOffres = preload("res://ui/memoire_offres.gd")
 const Offre = preload("res://ui/offre_visuelle.gd")
+const NegoAgent = preload("res://ui/negociation_agent.gd")
 const Retour = preload("res://ui/decision_feedback.gd")
 const G = preload("res://ui/game_skin.gd")
 var promis := ""
@@ -366,12 +386,11 @@ func run() -> void:
 	a = T.affaire_du_joueur(app,id)
 	var counter: Dictionary=(a.get("agent",{}) as Dictionary).get("demande",{})
 	var counter_disk := FileAccess.get_sha256(profile)
-	# Rechargement en pleine négociation : l'état de l'écran est perdu (rôle, prime, clause) ; seule reste la carrière et
-	# l'offre gardée sur disque (ui/memoire_offres.gd).
+	# Rechargement en pleine négociation : l'état de l'écran est perdu (rôle, prime, clause) ; seule reste la carrière, où le
+	# moteur garde les conditions de l'offre envoyée dans l'affaire (offreGardee, clé `memoriser`).
 	app.management_ui.erase("transfert")
-	MemoireOffres._memoire = null
-	var garde := MemoireOffres.lire(app,"libre|"+id)
-	check(int(garde.get("n",0)) == 1 and str(garde.get("role","")) == promis,"Offre envoyée gardée pour un rechargement (%s)" % JSON.stringify(garde))
+	var garde: Variant = a.get("offreGardee")
+	check(garde is Dictionary and str((garde as Dictionary).get("role","")) == promis,"Offre envoyée gardée pour un rechargement (%s)" % JSON.stringify(garde))
 	await approcher(id)
 	var ouvert_c := not cases().is_empty()
 	var promis_c: bool = await role_choisi(promis)
@@ -467,12 +486,29 @@ func run() -> void:
 	var renewal_id := str(renewal.id)
 	await low_offer(renewal_id,false)
 	check(current(renewal_id,false).renewal.negotiation.status=="counter","Contre-offre réelle pour prolongation")
-	# Rechargement en pleine prolongation : le rôle promis de l'offre envoyée revient (ui/memoire_offres.gd).
+	# Rechargement en pleine prolongation : le rôle promis de l'offre envoyée revient (gardé par le moteur dans la discussion).
 	app.management_ui.erase("negociation_roles")
-	MemoireOffres._memoire = null
+	check(str(current(renewal_id,false).renewal.negotiation.get("offreGardee",{}).get("role","")) == promis_prolong,"Prolongation : rôle de l'offre gardé dans la discussion")
 	dialog=await open(renewal_id,false)
 	check(not promis_prolong.is_empty() and str(ctx_of(dialog).get("role","")) == promis_prolong,"Prolongation rechargée : rôle promis repris (%s / %s)" % [str(ctx_of(dialog).get("role","")), promis_prolong])
 	var c_p := ctx_of(dialog)
+	# Contre-offre rouverte (correctif du 07/12/2026) : la durée de la contre-offre et le salaire demandé pour ce rôle et cette
+	# durée (jamais le salaire du devis, demandé sans rôle), au plancher au moins.
+	var nego_r: Dictionary = current(renewal_id,false).renewal.negotiation
+	var ans_r := int((c_p.years as SpinBox).value) if c_p.get("years") is SpinBox else -1
+	var attendu_r := maxi(Offre.seuil_du_role(current(renewal_id,false).renewal, promis_prolong, ans_r), NegoAgent.plancher(c_p)) if not c_p.is_empty() else -1
+	check(ans_r == int(nego_r.get("years",0)) and c_p.get("salary") is SpinBox and Salary.input_weekly(c_p.salary) == attendu_r,"Contre-offre rouverte : durée %d / %d, salaire %d / %d" % [ans_r, int(nego_r.get("years",0)), Salary.input_weekly(c_p.salary) if c_p.get("salary") is SpinBox else -1, attendu_r])
+	# Demande sous le plancher (jeunes à petit salaire, club 102 : seuil 200 € pour un plancher de 210 €) : la demande affichée
+	# et la contre-offre restent au plancher, le montant que le moteur accepte.
+	if not c_p.is_empty() and c_p.quote.get("roles") is Dictionary:
+		var c_bas: Dictionary = c_p.duplicate()
+		c_bas["quote"] = (c_p.quote as Dictionary).duplicate(true)
+		for r: Dictionary in c_bas.quote.roles.liste:
+			r["salary"] = 1
+			r["seuils"] = [1, 1, 1]
+		var d_bas := NegoAgent.donnees(c_bas)
+		var plancher_p := NegoAgent.plancher(c_p)
+		check(plancher_p >= 1000 and NegoAgent._demande_role(c_bas, promis_prolong) == plancher_p and int(d_bas.demande) == plancher_p and int(d_bas.cible) >= plancher_p,"Demande jamais sous le plancher (%d · %d · %d / %d)" % [NegoAgent._demande_role(c_bas, promis_prolong), int(d_bas.demande), int(d_bas.cible), plancher_p])
 	var sujet_salaire := dialog.find_child("NegoSujet_salaireLien",true,false) as Button
 	if sujet_salaire != null: sujet_salaire.pressed.emit()
 	elif c_p.get("redessiner") is Callable:
@@ -501,6 +537,12 @@ func run() -> void:
 	var tresor_apres := dialog.find_child("NegoTresorerieApres",true,false) as Label if is_instance_valid(dialog) else null
 	check(is_instance_valid(dialog) and bool(ctx_of(dialog).get("signe",false)) and apres.is_empty(),"Après signature : ni CONTRE, ni ajout à la masse, ni prime en plus (%s)" % str(apres))
 	check(tresor_apres != null and tresor_apres.text == G.euros(app.model.finance.cash),"Après signature : trésorerie affichée = trésorerie réelle (%s)" % (tresor_apres.text if tresor_apres != null else "absente"))
+	# Bandeau « Contrat actuel » : le contrat signé (nouvelle échéance, nouveau salaire), pas l'ancien.
+	var bandeau_c := dialog.find_child("NegoContratActuel",true,false) if is_instance_valid(dialog) else null
+	var mots_c: Array = bandeau_c.find_children("*","Label",true,false).map(func(n: Node): return (n as Label).text) if bandeau_c != null else []
+	var signe_j := current(renewal_id,false)
+	var fin_c := ("Fin " + G.contract_year(signe_j.get("contractEnd"))).to_upper()
+	check(fin_c in mots_c and Salary.exact(signe_j.get("salary")).to_upper() in mots_c,"Après signature : bandeau Contrat actuel à jour (%s attendu %s · %s)" % [str(mots_c), fin_c, Salary.exact(signe_j.get("salary"))])
 	if is_instance_valid(dialog): dialog.canceled.emit();await settle()
 	var second_renewal: Dictionary = {}
 	for player: Dictionary in app.model.squad:
@@ -514,6 +556,11 @@ func run() -> void:
 		dialog=await open(second_id,false)
 		check(dialog.get_ok_button().disabled and not dialog.find_child("OfferSalary",true,false).editable,"Prolongation retirée : champs et confirmation verrouillés")
 		check(app.model.finance.cash==before_withdrawal,"Trois refus de prolongation sans débit")
+		# Rupture : aucune prime ne sera payée, la trésorerie affichée est la vraie, sans étiquette « Prime ».
+		await settle()
+		var tresor_r := dialog.find_child("NegoTresorerieApres",true,false) as Label
+		var prime_r := dialog.find_child("NegoTresoreriePrime",true,false) as Control
+		check(tresor_r != null and tresor_r.text == G.euros(app.model.finance.cash) and (prime_r == null or not prime_r.is_visible_in_tree()),"Rupture : trésorerie sans prime (%s · étiquette %s)" % [tresor_r.text if tresor_r != null else "absente", str(prime_r != null)])
 		await capture("contrat-prolongation-retrait-1440")
 		dialog.canceled.emit();await settle()
 	# Prolongation : la demande affichée est le seuil du rôle promis pour la durée choisie, et l'envoyer signe.
