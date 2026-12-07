@@ -170,6 +170,8 @@ func _build() -> void:
 	visite.tooltip_text = "Visite guidée du club"
 	_habiller(visite, false, Palette.PANNEAU)
 	_expanded = VBoxContainer.new(); _expanded.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_expanded)
+	# Aide ou visite en grand (visible seulement ouverte) : 1 à 9 et Espace muets sur l'écran derrière.
+	preload("res://ui/petite_fenetre.gd").rendre_muet(_expanded, self)
 	_expanded.add_theme_constant_override("separation", 3)
 	var top := HBoxContainer.new(); top.mouse_filter = Control.MOUSE_FILTER_IGNORE; _expanded.add_child(top)
 	_title = _label(top, "GABI", 14); _title.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -101,7 +101,7 @@ static func lineup(app:Control) -> Control:
 		var note: Dictionary = licences.get("notice", {})
 		bloc.tooltip_text = str(note.get("summary", "")) + "\n" + str(note.get("detail", ""))
 		side.add_child(bloc)
-	# Quota du championnat : joueurs formés (élite et accession françaises) ou joueurs qualifiés (élite anglaise), même ligne (nom LineupJiffNotice conservé).
+	# Quota du championnat : JIFF (élite et accession françaises) ou EQP (élite anglaise), même ligne (nom LineupJiffNotice conservé).
 	var quota: Dictionary = app.model.get("clubLife", {}).get("jiff", {})
 	if bool(quota.get("applies", false)):
 		# 13 px et couleur d'état (capture 1280×720 du 18/11 : à 11 px gris atténué, la ligne passait inaperçue) :
@@ -250,7 +250,7 @@ static func bleus_resume(app: Control) -> Dictionary:
 		"titre": "BLEUS  ·  %s %s souffler ce week-end" % [qui, "doit" if noms.size() == 1 else "doivent"]}
 
 static func quota_line(quota: Dictionary) -> String:
-	var label := str(quota.get("label", "Quota de joueurs qualifiés" if str(quota.get("kind", "jiff")) == "eqp" else "Quota de joueurs formés"))
+	var label := str(quota.get("label", "JIFF"))
 	var target := int(quota.get("target", 16))
 	var current := int(quota.get("currentSheet", 0))
 	var doublon := int(quota.get("doublon", 0))
@@ -274,5 +274,5 @@ static func quota_line(quota: Dictionary) -> String:
 static func quota_tooltip(quota: Dictionary) -> String:
 	var target := int(quota.get("target", 16))
 	if str(quota.get("kind", "jiff")) == "eqp":
-		return "Joueurs qualifiés pour l'Angleterre. L’élite anglaise exige %d joueurs qualifiés par feuille de 23 en moyenne sur la saison ; en dessous, la ligue inflige une amende (jusqu'à 250 000 £), sans retrait de points." % target
-	return "Joueurs issus des filières de formation : 3 saisons en centre de formation français ou 5 saisons de licence en France avant 22 ans. Sous la moyenne de %d par feuille sur la saison, le club perd des points la saison suivante ; à partir de %d, le fonds des joueurs formés verse une prime. Les jours de doublon, les joueurs formés convoqués en équipe de France comptent dans la feuille du club." % [target, int(quota.get("bonusFrom", 17))]
+		return "Joueurs sélectionnables pour l'Angleterre (EQP). L’élite anglaise exige %d EQP par feuille de 23 en moyenne sur la saison ; en dessous, la ligue inflige une amende (jusqu'à 250 000 £), sans retrait de points." % target
+	return "Joueurs issus des filières de formation : 3 saisons en centre de formation français ou 5 saisons de licence en France avant 22 ans. Sous la moyenne de %d par feuille sur la saison, le club perd des points la saison suivante ; à partir de %d, le fonds JIFF verse une prime. Les jours de doublon, les JIFF convoqués en équipe de France comptent dans la feuille du club." % [target, int(quota.get("bonusFrom", 17))]

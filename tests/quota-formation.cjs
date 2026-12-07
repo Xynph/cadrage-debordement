@@ -122,7 +122,7 @@ test('Recrutement : badge JIFF/EQP, valorisation modérée par les clubs IA quan
   assert.equal(r.calm, 0, 'aucune valorisation quand le quota est tenu');
   assert.ok(r.hot >= 4 && r.hot <= 14, 'effet modéré : ' + r.hot);
   assert.equal(r.cold, 0, 'un joueur qui ne compte pas n’est pas valorisé');
-  assert.ok(r.badge && ['Quota de joueurs formés', 'Quota de joueurs qualifiés'].includes(r.badge.label) && typeof r.badge.ok === 'boolean');
+  assert.ok(r.badge && ['JIFF', 'EQP'].includes(r.badge.label) && typeof r.badge.ok === 'boolean');
   const market = h.command('snapshot').market;
   assert.ok(market.some(p => p.quota), 'le modèle du recrutement porte le statut quand le club a un quota');
 });

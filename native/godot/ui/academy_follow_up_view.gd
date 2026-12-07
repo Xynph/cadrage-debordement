@@ -2,7 +2,7 @@ extends RefCounted
 # Page « Suivi des jeunes » (Formation › onglet) en lecture seule : suivre les jeunes sans les gérer.
 # Toutes les valeurs viennent de la projection native clubLife.academyFollowUp. Refonte du 29/11/2026 (Léo : « pas de
 # tuiles ») : une LIGNE par jeune façon Effectif (visage, nom + (i), lettres du staff, tendance ▲▼=, temps de jeu,
-# plafond en mini-barre, pastilles infirmerie / formé / suivi), en-têtes triables, filtres en pastilles, défilement au
+# plafond en mini-barre, pastilles infirmerie / JIFF / suivi), en-têtes triables, filtres en pastilles, défilement au
 # lieu de pages ; à gauche des chiffres colorés au lieu des phrases, compétitions en pastilles cliquables.
 const G = preload("res://ui/carnet_skin.gd")
 const Notation = preload("res://ui/notation_staff.gd")
@@ -77,7 +77,7 @@ static func _summary(parent: Node, data: Dictionary, ctx: Dictionary) -> void:
 		[G.n(injured), "Infirmerie", P.ROUGE if injured > 0 else P.VERT, "Infirmerie", "heart"],
 		[G.n(summary.get("cracks", 0)), "Cracks", P.VIOLET, "Cracks", "star"],
 		[G.n(ending), "Fin de contrat", P.ORANGE if ending > 0 else Charte.IVOIRE, "FinContrat", "hourglass", "Espoirs en fin de contrat ou en dernière saison au centre"],
-		[G.n(summary.get("jiff", 0)), "Formés", P.VERT, "Jiff", "flag"],
+		[G.n(summary.get("jiff", 0)), "JIFF", P.VERT, "Jiff", "flag"],
 		["S%s" % G.n(report) if report != null else "—", "Rapport", P.BLEU, "Rapport", "calendar", "Rapport du responsable de la formation toutes les quatre semaines"],
 	]:
 		# Juniors / Espoirs : la liste montre ce groupe ; Infirmerie et Cracks : la liste se trie sur leur colonne ;
@@ -187,7 +187,7 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 		{"k": "min", "t": "MIN.", "w": w.call(40), "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 		{"k": "plafond", "t": "MATCHS", "w": w.call(84), "tri": true},
 		{"k": "infirmerie", "t": "INFIRMERIE", "w": w.call(68), "tri": true},
-		{"k": "jiff", "t": "FORMÉ", "w": w.call(46), "tri": true},
+		{"k": "jiff", "t": "JIFF", "w": w.call(42), "tri": true},
 		{"k": "suivi", "t": "SUIVI", "w": w.call(66), "tri": true},
 	]
 	var lettre := (16.0 + 4.0 * s) / L.C.density
@@ -225,7 +225,7 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 			"jiff":
 				var jiff: Variant = e.get("jiff")
 				if not jiff is Dictionary: L._txt(cel, "—", f, Charte.IVOIRE_3, null, al, true)
-				elif jiff.get("status", false): _pastille(cel, "Formé", P.VERT, f - 1).name = "FollowUpJiff"
+				elif jiff.get("status", false): _pastille(cel, "JIFF", P.VERT, f - 1).name = "FollowUpJiff"
 				else: _pastille(cel, "%s/3" % G.n(jiff.get("centreSeasons", 0)), P.BLEU, f - 1).name = "FollowUpJiff"
 			"suivi":
 				if e.get("crack", false): _pastille(cel, "★ " + ("Prodige" if e.get("prodigy", false) else "Crack"), P.VIOLET, f - 1).name = "FollowUpCrack"
