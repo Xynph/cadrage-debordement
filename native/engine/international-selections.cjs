@@ -90,8 +90,9 @@ function baseStatus(seed, date, nation) {
 }
 
 // Postes de sélectionneur de toutes les sélections sauf celle que je dirige. Exigence et salaire suivent le rang
-// mondial ; les postes ouverts dont l'exigence est à ma portée deviennent des offres reçues (3 au plus).
-function jobBoard({ teams, rankings, managedNation = null, seed = 0, date, reputation = 50 }) {
+// mondial. `offres` (règle d'avant les candidatures du 07/12/2026, rejeu des anciens journaux) : les postes ouverts dont
+// l'exigence est à ma portée deviennent des offres reçues (3 au plus).
+function jobBoard({ teams, rankings, managedNation = null, seed = 0, date, reputation = 50, offres = true }) {
  // Exigence et salaire suivent la place parmi les sélections dirigeables (1 = la mieux classée).
  const playable = new Set(teams.map(team => team.id));
  const ordered = rankings.filter(row => playable.has(row.nation));
@@ -112,10 +113,28 @@ function jobBoard({ teams, rankings, managedNation = null, seed = 0, date, reput
    contractMin: top ? 2 : 1, contractMax: top ? 4 : 3,
    chance: status === 'en_place' ? null : gap >= 5 ? 'elevees' : gap >= -5 ? 'moyennes' : 'faibles', offerReceived: false };
  });
- rows.filter(row => row.status !== 'en_place' && row.reputationRequired <= reputation)
+ if (offres) rows.filter(row => row.status !== 'en_place' && row.reputationRequired <= reputation)
   .sort((a, b) => a.tier - b.tier).slice(0, 3)
   .forEach(row => { row.status = 'offre'; row.offerReceived = true; });
  return rows.sort((a, b) => JOB_STATUSES.indexOf(a.status) - JOB_STATUSES.indexOf(b.status) || a.tier - b.tier);
+}
+
+// Tirage uniforme dans [0, 1) par empreinte (FNV puis mélange des bits).
+const unite = text => { let h = hash(text); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+const plusMois = (date, mois) => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + mois, d)).toISOString().slice(0, 10); };
+// Offre spontanée (décision de Léo, 07/12/2026 : « on doit postuler la plupart du temps, quelques rares offres arrivent ») :
+// un seul jour tiré par saison (1er septembre - 31 mai), jamais dans les 3 premiers mois de la carrière (`debut`) ; chance
+// croissante avec la réputation ; seulement un poste libre (vacant, intérim) sans candidature dont l'exigence est nettement
+// sous la réputation (écart d'au moins 10) : le mieux classé. Rend le poste, ou null.
+function offreSpontanee({ jobs, seed = 0, date, reputation = 50, debut = date }) {
+ if (date < plusMois(debut, 3)) return null;
+ const year = seasonYear(date);
+ if (date !== shift(year + '-09-01', Math.floor(unite(['spontanee-jour', seed, year].join('/')) * 273))) return null;
+ // Mesure (07/12/2026, 300 graines × 3 saisons) : une saison sur 10 environ avec une offre pour une réputation de 50,
+ // 1 sur 5 à 72, 1 sur 3 à 84.
+ if (unite(['spontanee', seed, year].join('/')) >= Math.min(0.6, 0.25 + 0.011 * Math.max(0, reputation - 72))) return null;
+ return jobs.filter(job => ['vacant', 'interim'].includes(job.status) && !job.candidature && reputation - job.reputationRequired >= 10)
+  .sort((a, b) => a.tier - b.tier)[0] ?? null;
 }
 
 // Article français de chaque sélection jouable : [article, pluriel]. Hong Kong n'en prend pas.
@@ -128,4 +147,4 @@ function offerTitle(nation, name) {
  return `${article}${name} te ${plural ? 'veulent' : 'veut'} comme sélectionneur`;
 }
 
-module.exports = { offerTitle, ARTICLES, worldRankings, seasonWindows, nationWindows, pressentis, jobBoard, baseStatus, seasonBounds, CHANCES, JOB_STATUSES, hash };
+module.exports = { offerTitle, ARTICLES, worldRankings, seasonWindows, nationWindows, pressentis, jobBoard, offreSpontanee, baseStatus, seasonBounds, CHANCES, JOB_STATUSES, hash };

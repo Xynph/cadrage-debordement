@@ -21,8 +21,8 @@
 // ancien calcul de league-detail.cjs, quelle que soit la version de la sauvegarde complète.
 // "effetsSelections":true : matchs de sélection (simulés) avec fatigue et blessures des joueurs de club (lot F2,
 // international-native.cjs) ; sans ce champ, aucun effet de sélection, comme avant ce lot.
-// "offresSelections":true : offres de poste de sélectionneur du 07/12/2026 (réputation gardée en quittant son club,
-// offre acceptée qui garde sa place) ; sans ce champ, règles d'avant (international-native.cjs).
+// "offresSelections":true : postes de sélectionneur du 07/12/2026 (candidatures et réponses, rares offres spontanées, aucune
+// offre d'office, réputation gardée en quittant son club) ; sans ce champ, règles d'avant (international-native.cjs).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
