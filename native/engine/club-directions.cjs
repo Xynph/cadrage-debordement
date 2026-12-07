@@ -808,9 +808,13 @@ module.exports=function clubDirections(T,N){
   if(!S||!S.clubs?.[clubId])return [];
   const seed=S.careerVariation?.seed??S.clubDirections?.seed??0,x=S.clubDirections?.clubs?.[clubId];
   const e=(...k)=>seedHash('conseil|'+seed+'|'+clubId+'|'+k.join('|'));
+  // Pas deux fois le même nom de famille autour de la table : le président et le directeur sportif de la direction gardent
+  // le leur, les autres sièges en tirent un nouveau (essais bornés, même lecture pure).
+  const famille=n=>String(n).trim().split(/\s+/).pop().toLowerCase(),pris=new Set([x?.president,x?.director].filter(p=>p?.name).map(p=>famille(p.name)));
+  const libre=siege=>{let name=boardName(siege,clubId);for(let n=1;n<12&&pris.has(famille(name));n++)name=boardName(siege+':'+n,clubId);pris.add(famille(name));return name;};
   return BOARD_SEATS.map(([key,role])=>{
    const own=key==='pres'?x?.president:key==='ds'?x?.director:null;
-   const id=own?.id||key+'-'+clubId,name=own?.name||boardName(key+'-'+clubId,clubId);
+   const id=own?.id||key+'-'+clubId,name=own?.name||libre(key+'-'+clubId);
    const temper=(key==='pres'?presidentTemper(own?.traits):null)||TEMPERS[e(id,'temperament')%TEMPERS.length];
    return {key,role,id,name,age:48+e(id,'age')%25,temper,...(own?{traits:{...own.traits}}:{})};
   });

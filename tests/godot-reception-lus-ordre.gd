@@ -10,6 +10,7 @@ const Flow = preload("helpers/contextual_flow.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
+const BarreTemps = preload("res://ui/barre_temps.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -87,6 +88,9 @@ func run() -> void:
 	app._navigate("Réception", false)
 	await settle()
 	await ordre()
+	heures_moteur()
+	heures_jamais_futures()
+	ordre_arrivee_selections()
 	await non_lus()
 	await persistance()
 	finish()
@@ -118,6 +122,86 @@ func ordre() -> void:
 	var labels := []
 	for node in app.root_content.find_children("*", "Label", true, false): labels.append(str(node.text))
 	check(not labels.any(func(text: String): return "TRAITER EN PRIORIT" in text.to_upper()), "Plus de bloc « à traiter en priorité » épinglé")
+
+## Défaut de Léo (07/12/2026, « la Réception calcule ses propres heures ») : un courrier du club porte dans la Réception
+## (liste et lettre) l'heure du moteur (`meta.horloge.courriers`, horloge.cjs), la même que la fenêtre TRAITEMENT et que
+## celle sur laquelle s'arrête l'horloge de la barre ; jamais une heure recalculée par l'écran.
+func heures_moteur() -> void:
+	var heures: Dictionary = app.model.get("meta", {}).get("horloge", {}).get("courriers", {})
+	check(not heures.is_empty(), "Heures des courriers du club fournies par le moteur")
+	var compares := 0
+	var ecarts: Array = []
+	for message: Dictionary in reception()._messages(app):
+		if not message.has("club_mail") or not heures.has(str(message.id)): continue
+		compares += 1
+		if str(message.get("hour", "")) != str(heures[str(message.id)]):
+			ecarts.append("%s %s : Réception %s, moteur %s" % [message.id, reception()._day(message), message.get("hour", ""), heures[str(message.id)]])
+	check(compares >= 3, "Plusieurs courriers du club horodatés (%d)" % compares)
+	if not ecarts.is_empty(): printerr("heures : ", ecarts.slice(0, 5))
+	check(ecarts.is_empty(), "Réception à l'heure du moteur pour chaque courrier du club (%d écarts sur %d)" % [ecarts.size(), compares])
+	# L'heure affichée sur la ligne de la liste est bien celle-là.
+	var lignes := 0
+	for node in app.root_content.find_children("*", "Button", true, false):
+		if not node.has_meta("message_id") or not heures.has(str(node.get_meta("message_id"))): continue
+		var etiquette := node.find_child("InboxRowHour", true, false) as Label
+		if etiquette == null: continue
+		lignes += 1
+		check(etiquette.text == str(heures[str(node.get_meta("message_id"))]), "Ligne %s à l'heure du moteur (%s / %s)" % [node.get_meta("message_id"), etiquette.text, heures[str(node.get_meta("message_id"))]])
+	check(lignes >= 1, "Au moins une ligne de courrier du club avec son heure")
+
+## Défaut de Léo (07/12/2026) : aucun courrier sans heure du moteur n'est daté avant le début de journée du moteur
+## (09:00, horloge.json) ni, le jour même, après l'heure montrée par la barre du haut.
+func heures_jamais_futures() -> void:
+	var barre := BarreTemps.heure_du_modele(app.model)
+	check(barre.length() == 5, "Horloge de la barre (%s)" % barre)
+	var heures: Dictionary = app.model.get("meta", {}).get("horloge", {}).get("courriers", {})
+	var ecarts: Array = []
+	var vus := 0
+	for message: Dictionary in reception()._messages(app):
+		var jour: String = reception()._day(message)
+		if jour.is_empty(): continue
+		var heure := str(message.get("hour", ""))
+		var moteur := message.has("club_mail") and heures.has(str(message.id))
+		if jour == aujourd_hui() and heure > barre: ecarts.append("%s %s après la barre %s" % [message.id, heure, barre])
+		if moteur: continue
+		vus += 1
+		if heure < "09:00" and not (jour == aujourd_hui() and heure == barre): ecarts.append("%s %s avant 09:00" % [message.id, heure])
+	if not ecarts.is_empty(): printerr("heures futures : ", ecarts.slice(0, 6))
+	check(vus >= 1, "Courriers datés sans heure du moteur (%d)" % vus)
+	check(ecarts.is_empty(), "Aucune heure avant 09:00 ni après la barre (%d écarts)" % ecarts.size())
+
+## Défaut reproduit (club 102, graine 4242, nommé sélectionneur des USA le 15/07) : « Mandat international confirmé »
+## à 09:19 puis les offres reçues AVANT lui affichées après (14:07, 17:07). Courriers de sélection du jour posés comme
+## le moteur les donne (international-native.cjs : du plus récent au plus ancien) ; heures et liste suivent l'arrivée.
+func ordre_arrivee_selections() -> void:
+	var avant: Variant = app.model.get("international")
+	var jour := aujourd_hui()
+	var annee := jour.left(4)
+	var recus := [ # ordre d'arrivée : offres annoncées, puis la nomination
+		{"id":"national-offer/%s/USA" % annee, "kind":"international_job", "title":"Offre : USA", "body":"Offre.", "date":jour, "action":"national_job", "nation":"USA"},
+		{"id":"national-offer/%s/TGA" % annee, "kind":"international_job", "title":"Offre : Tonga", "body":"Offre.", "date":jour, "action":"national_job", "nation":"TGA"},
+		{"id":"national-offer/%s/FJI" % annee, "kind":"international_job", "title":"Offre : Fidji", "body":"Offre.", "date":jour, "action":"national_job", "nation":"FJI"},
+		{"id":"national-job/%s/0/USA" % jour, "kind":"international_job", "title":"Mandat international confirmé", "body":"Mandat.", "date":jour, "action":"international", "nation":"USA"},
+	]
+	var international: Dictionary = avant.duplicate(true) if avant is Dictionary else {"role":"club"}
+	var mail: Array = recus.duplicate(true)
+	mail.reverse()
+	international.mail = mail + (international.get("mail", []) if international.get("mail") is Array else [])
+	app.model.international = international
+	var messages: Array = reception()._messages(app).filter(func(message: Dictionary): return message.has("international_event") and str(message.international_event.get("id", "")) in recus.map(func(r: Dictionary): return r.id))
+	var ordre: Array = reception()._display_order(app, messages, {}).items.map(func(message: Dictionary): return str(message.international_event.id))
+	var attendu: Array = recus.map(func(r: Dictionary): return r.id)
+	attendu.reverse()
+	if ordre != attendu: printerr("ordre sélections : ", ordre, " / attendu ", attendu, " / heures ", messages.map(func(message: Dictionary): return str(message.international_event.id) + " " + str(message.get("hour", ""))))
+	check(ordre == attendu, "Courriers de sélection du jour du plus récent au plus ancien, dans leur ordre d'arrivée")
+	var heures_ok := true
+	for index in range(1, recus.size()):
+		var plus_tot: Dictionary = messages.filter(func(message: Dictionary): return message.international_event.id == recus[index - 1].id)[0]
+		var plus_tard: Dictionary = messages.filter(func(message: Dictionary): return message.international_event.id == recus[index].id)[0]
+		if str(plus_tard.get("hour", "")) < str(plus_tot.get("hour", "")): heures_ok = false
+	check(heures_ok, "Heure d'un courrier de sélection jamais avant celle d'un courrier arrivé plus tôt")
+	if avant is Dictionary: app.model.international = avant
+	else: app.model.erase("international")
 
 ## 1) Lu au clic, y compris sous « Non lus ».
 func non_lus() -> void:

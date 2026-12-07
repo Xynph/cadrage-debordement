@@ -70,8 +70,8 @@ func update_frame(value: Dictionary, data: Dictionary = {}) -> void:
 	_fingerprint = fingerprint
 	_draw_page()
 
-## Nouveau rendez-vous : étapes, dirigeants et humeurs fixés à l'ouverture ; un rendez-vous déjà décidé (reprise après un
-## redémarrage) s'ouvre sur sa feuille.
+## Nouveau rendez-vous : étapes, dirigeants et humeurs fixés à l'ouverture. Un rendez-vous dont la priorité est déjà
+## enregistrée (reprise après un redémarrage) revient à la première décision qui manque, sinon à sa feuille.
 func _ouvrir(id: String) -> void:
 	_rdv = id
 	_etapes = D.etapes(model)
@@ -83,7 +83,19 @@ func _ouvrir(id: String) -> void:
 	_envoi = {}
 	_continuer_apres_ack = false
 	_local_notice = ""
-	_noeud = "fin" if bool(meeting_data.get("completed", false)) else "cap"
+	_noeud = _etape_de_reprise() if bool(meeting_data.get("completed", false)) else "cap"
+
+## Trésorerie et Victoires sans jalon, puis Organisation si aucun projet n'est encore payé ; sinon la feuille.
+func _etape_de_reprise() -> String:
+	for cle: String in _etapes:
+		if cle in ["cash", "wins"] or (cle == "proj" and _projets_payes().is_empty()): return cle
+	return "fin"
+
+func _projets_payes() -> Array:
+	var out: Array = []
+	for p: Variant in _board().get("projectOptions", []):
+		if p is Dictionary and bool(p.get("used", false)) and D.PROJETS.has(str(p.get("id", ""))): out.append(p)
+	return out
 
 func _strategie() -> Dictionary:
 	return D.strategie(model)
@@ -314,7 +326,9 @@ func _case(parent: Node, id: String, couleur: Color, x: float, y: float, cote: f
 func _pp(parent: Node, x: float, y: float, txt: String, couleur: Color, icone: String = "", droite: bool = false, taille: float = 14.0, nom: String = "") -> float:
 	var h := taille + 12.0
 	var ico := taille if not icone.is_empty() else 0.0
-	var w := 20.0 + o.largeur(txt.to_upper(), BARLOW_GRAS, taille) + (ico + 5.0 if ico > 0.0 else 0.0)
+	# En capitales, l'unité « k€ » garde sa minuscule.
+	var capitales := txt.to_upper().replace("K€", "k€")
+	var w := 20.0 + o.largeur(capitales, BARLOW_GRAS, taille) + (ico + 5.0 if ico > 0.0 else 0.0)
 	var x0 := x - w if droite else x
 	var fond := o.aplat(parent, x0, y, w, h, Color(couleur, 0.16), 999)
 	if not nom.is_empty(): fond.name = nom
@@ -322,7 +336,7 @@ func _pp(parent: Node, x: float, y: float, txt: String, couleur: Color, icone: S
 	if ico > 0.0:
 		_picto(parent, icone, tx, y + (h - ico) * 0.5, ico, couleur)
 		tx += ico + 5.0
-	o.texte(parent, txt.to_upper(), BARLOW_GRAS, taille, couleur, tx, y + (h - o.hauteur(BARLOW_GRAS, taille)) * 0.5)
+	o.texte(parent, capitales, BARLOW_GRAS, taille, couleur, tx, y + (h - o.hauteur(BARLOW_GRAS, taille)) * 0.5)
 	return w
 
 # Haut : écusson, titre, étapes, semaine.
@@ -348,7 +362,7 @@ func _haut() -> void:
 		o.texte(toile, libelle, BARLOW_GRAS, taille, Charte.ENCRE if cur else Charte.GAIN if fait else Charte.IVOIRE_3, tx, 29 + (h - o.hauteur(BARLOW_GRAS, taille)) * 0.5)
 		x += w + 6.0
 	var s := D.semaine(model)
-	var sem := "S%d / S%d" % [s, D.fin_saison(model)]
+	var sem := "S%d / S%d" % [s, D.fin_saison(model)] if s > 0 else "Présaison"
 	var ts := _t(18, 22)
 	var ws := 46.0 + o.largeur(sem, BARLOW_GRAS, ts)
 	o.aplat(toile, 1890 - ws, 30, ws, 34, Color(Charte.CREME, 0.08), 999)
@@ -642,6 +656,9 @@ func _lignes() -> Array:
 	out.append({"id": "wins", "icone": "trophy", "couleur": Charte.GAIN, "libelle": "Victoires", "valeur": str(int(wins.target)) if not wins.is_empty() else "",
 		"couleur_valeur": Charte.GAIN, "tags": [["S%d" % int(wins.deadline), Charte.IVOIRE_2, ""]] if not wins.is_empty() else [], "courant": _noeud == "wins"})
 	var pj := str(_choix.get("proj", ""))
+	# Projet payé avant une reprise (ou à un rendez-vous précédent) : la case reste écrite.
+	var payes := _projets_payes()
+	if pj in ["", "aucun"] and not payes.is_empty(): pj = str(payes[-1].id)
 	var dp: Array = D.PROJETS.get(pj, [])
 	var cout := ""
 	for p: Variant in _board().get("projectOptions", []):

@@ -19,6 +19,7 @@ const Liste = preload("res://ui/immersive08/reception_liste.gd")
 const Lettre = preload("res://ui/immersive08/reception_lettre.gd")
 const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
+const BarreTemps = preload("res://ui/barre_temps.gd")
 
 const CATEGORIES = ["Tous", "Staff", "Médical", "Conseil", "Transferts", "Compétitions"]
 const ICONS = {"Staff":"train", "Médical":"heart", "Conseil":"shield", "Transferts":"search", "Formation":"school", "Compétitions":"trophy", "Club":"mail", "Météo":"cloud"}
@@ -195,21 +196,28 @@ static func _messages(app: Control) -> Array[Dictionary]:
 		if not _day(message).is_empty(): continue
 		var vu := Memoire.jour_vu(app, message)
 		if vu.length() >= 10: message.jour = vu
-	_assign_hours(messages)
+	var horloge: Variant = app.model.get("meta", {}).get("horloge", {}) if app.model.get("meta") is Dictionary else {}
+	_assign_hours(messages, horloge.get("courriers", {}) if horloge is Dictionary and horloge.get("courriers") is Dictionary else {}, _today(app), BarreTemps.heure_du_modele(app.model))
 	return messages
 
-## Ordre d'arrivée dans une journée : courrier du club par numéro, puis les autres courriers datés (stable).
+## Ordre d'arrivée dans une journée : les courriers datés hors courrier du club dans leur ordre d'arrivée (`position`,
+## croissante avec l'arrivée : sélections, presse, avis du calendrier), puis le courrier du club par numéro (stable).
 static func _arrival(message: Dictionary) -> float:
 	# Courrier du club : le plus important du jour en tête (réponse attendue, puis info, puis routine ; moteur :
 	# club-mail.cjs « importance »), puis l'ordre d'arrivée.
 	if message.has("club_mail"):
 		var mail: Dictionary = message.club_mail
 		return float(int(mail.get("importance", 0))) * 1000000.0 + float(str(message.id).trim_prefix("mail-").to_int())
-	return -1000.0 + float(absi(hash(str(message.id))) % 1000)
+	return -100000000.0 + float(int(message.get("position", 0)))
 
-## Heure de réception (heure de jeu plausible et stable) : les courriers d'un même jour s'échelonnent de 7 h 30
-## à 21 h 40 dans leur ordre d'arrivée ; quelques minutes dérivées de l'identifiant évitent les heures rondes.
-static func _assign_hours(messages: Array) -> void:
+## Heure de réception (défauts signalés par Léo le 07/12/2026 : l'écran n'invente plus d'heure) :
+##  - courrier du club : l'heure du moteur (`meta.horloge.courriers`, native/engine/horloge.cjs), la même que la fenêtre
+##    TRAITEMENT et que l'horloge de la barre ;
+##  - autre courrier (sélections, presse, avis, invitations : le moteur ne leur donne pas d'heure) : début de journée du
+##    moteur (DEBUT_JOURNEE), jamais après l'horloge de la barre le jour même ; leur ordre est celui d'arrivée (`arrival`).
+## `aujourd_hui` / `horloge` : date du jeu et heure montrée par la barre (BarreTemps.heure_du_modele).
+const DEBUT_JOURNEE := 9 * 60 # native/engine/horloge.json « debutJournee »
+static func _assign_hours(messages: Array, heures_moteur: Dictionary = {}, aujourd_hui: String = "", horloge: String = "") -> void:
 	var days := {}
 	for message: Dictionary in messages:
 		var day := _day(message)
@@ -219,10 +227,11 @@ static func _assign_hours(messages: Array) -> void:
 	for day: String in days:
 		var list: Array = days[day]
 		list.sort_custom(func(a: Dictionary, b: Dictionary): return _arrival(a) < _arrival(b) or (_arrival(a) == _arrival(b) and str(a.id) < str(b.id)))
-		var step := minf(95.0, 830.0 / maxf(1.0, list.size()))
+		var debut := DEBUT_JOURNEE
+		if day == aujourd_hui and horloge.length() == 5: debut = mini(debut, horloge.left(2).to_int() * 60 + horloge.right(2).to_int())
 		for index in list.size():
-			var minutes := mini(450 + roundi(index * step) + absi(hash(str(list[index].id))) % mini(25, maxi(1, roundi(step) - 1)), 21 * 60 + 40)
-			list[index].hour = "%02d:%02d" % [minutes / 60, minutes % 60]
+			var moteur := str(heures_moteur.get(str(list[index].id), "")) if list[index].has("club_mail") else ""
+			list[index].hour = moteur if moteur.length() == 5 else "%02d:%02d" % [debut / 60, debut % 60]
 			list[index].arrival = index
 
 static func _is_season_expiry_mail(message: String) -> bool:
