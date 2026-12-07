@@ -755,7 +755,7 @@ static func _usage(card:Panel,app:Control,player:Dictionary) -> void:
 	D.button(card,Rect2(946,181,670,48),"Ouvrir ma note",func():Notes.open(app,str(player.id)),false,"mail",true,app.accent,"OpenPlayerNoteFromUsage")
 
 ## Nom lisible de la compétition d'une ligne d'historique : le nom affiché du championnat (identités de compétition
-## appliquées au modèle, comme partout dans le jeu), pas l'identifiant interne du registre (« Champ Rugby »).
+## appliquées au modèle, comme partout dans le jeu), pas l'identifiant interne du registre (nom du registre).
 static func _competition(model:Dictionary,ligne:Dictionary) -> String:
 	var id := str(ligne.get("competitionId",""))
 	if not id.is_empty():

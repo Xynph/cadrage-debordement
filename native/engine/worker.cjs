@@ -68,7 +68,7 @@ function clubCountry(club){
 }
 const factClubs=Object.fromEntries(referenceClubs.map(club=>[club.id,clubCountry(club)]));
 const factOrigins=Object.fromEntries(referenceClubs.flatMap(club=>club.players.map(player=>[player.id,factClubs[club.id]])));
-// Éligibilité anglaise (EQP) des joueurs non documentés, club par club : native/engine/eqp_eligibilite.json.
+// Éligibilité anglaise (joueurs qualifiés) des joueurs non documentés, club par club : native/engine/eqp_eligibilite.json.
 const eqpEligibilite=JSON.parse(fs.readFileSync(path.join(__dirname,'eqp_eligibilite.json'),'utf8'));
 const factHomes=Object.fromEntries(referenceClubs.flatMap(club=>club.players.map(player=>[player.id,club.id])));
 const nationalFacts=makePlayerFacts(playerFactsCatalogue,factOrigins,factClubs,{regles:eqpEligibilite,homes:factHomes});
@@ -1588,7 +1588,7 @@ function createBridge(options={}){
          }else{
         // Match délégué : « Confier aussi la composition au staff » (cochée par défaut, mémorisée dans la
         // carrière). Cochée, le staff refait la feuille du jour (sélection automatique : autoLineup avant et
-        // après l'entraînement, règle JIFF comprise) ; décochée, la feuille du joueur est inchangée.
+        // après l'entraînement, règle du quota de joueurs formés comprise) ; décochée, la feuille du joueur est inchangée.
         const nativeDelegation=nativePayload.delegated===true&&S.manager?.delegation?S.manager.delegation:null;
         const nativeStaffSheet=!!nativeDelegation&&(nativePayload.composition??nativeDelegation.matchLineup!==false);
         const nativeLineupFlag=nativeDelegation?.lineup;
@@ -1601,7 +1601,7 @@ function createBridge(options={}){
         // Plus de plancher de 40 pour le club joué (décision de Léo du 19/11/2026) : feuille encore incomplète au coup
         // d'envoi, sans choix du joueur (ni jeunes désignés, ni match à 22) : les meilleurs espoirs aptes du centre
         // montent pour ce match seulement (prêt espoirLoan, rendus au centre une fois la rencontre passée).
-        // Sauf quand « Jouer à 22 » est ouvert (Nationale, pilier manquant) : ce choix reste au manager, et un coup
+        // Sauf quand « Jouer à 22 » est ouvert (Division fédérale française, pilier manquant) : ce choix reste au manager, et un coup
         // d'envoi sans réponse est refusé sans écriture (tests/native-nationale-reduced-bench.cjs).
         else if(!nativeAt22&&nativeProfessionalDepth.playedClubExempt(S)&&!(typeof CDNationaleReducedBench!=='undefined'&&CDNationaleReducedBench?.vacancy(S))){const nativeMontes=nativeEspoirs.callUpProposed(S);if(nativeMontes.length)managerMessage('Des espoirs montent pour le match',(nativeMontes.length>1?nativeMontes.length+' jeunes du centre de formation complètent':'Un jeune du centre de formation complète')+' la feuille de 23 pour ce match : '+nativeMontes.map(id=>S.clubs[S.club].players.find(p=>p.id===id)?.name).filter(Boolean).join(', ')+'. '+(nativeMontes.length>1?'Ils retourneront':'Il retournera')+' au centre après la rencontre.','staff','team');}
         if(nativeAt22)nativeEspoirs.setOff(true);

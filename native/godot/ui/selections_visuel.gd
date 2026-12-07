@@ -233,7 +233,7 @@ static func annuaire(app: Control, parent: Control, international: Dictionary) -
 
 const FAMILLES_COULEURS := {"six-nations": Charte.CONFIANCE, "rugby-world-cup": Charte.INTENSIF, "nations-championship": Charte.REPOS, "rugby-championship": Charte.CONDITION, "tournee-ete": Charte.MORAL}
 
-## Clé d'une compétition sans suffixe d'année (six-nations-2027 → six-nations).
+## Clé d'une compétition sans suffixe d'année (id avec année → id de la famille).
 static func _cle_comp(identifiant: String) -> String:
 	var r := RegEx.new()
 	r.compile("-\\d{4}$")

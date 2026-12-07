@@ -2,7 +2,7 @@
 const files=Object.freeze([]),commands=Object.freeze([]);
 // Suivi des jeunes sans les gérer (point 11 des compléments du centre de formation, décision
 // de Léo du 12/11/2026) : page « Centre de formation » en lecture seule et alertes du fil
-// d'actualités. Crabos 16-17 ans (35 places), Espoirs 18-21 ans, 75 jeunes au plus.
+// d'actualités. Juniors 16-17 ans (35 places), Espoirs 18-21 ans, 75 jeunes au plus.
 // - crack repéré : potentiel très élevé (85 et plus, ou prodige de 15 ans), une fois par joueur ;
 // - fin de contrat Espoir proche : contrat qui expire en fin de saison, ou dernière saison au
 //   centre (21 ans), annoncée une fois par saison vers la fin de l'hiver ;
@@ -12,7 +12,7 @@ const files=Object.freeze([]),commands=Object.freeze([]);
 // Les résultats et classements des compétitions de jeunes viennent du même branchement ; sans
 // lui, la page affiche leur emplacement sans rien inventer.
 function factory(){
- const CRACK=85,CAP=30,CAP_WARNINGS=[25,30],CRABOS_CAP=35,CAPACITY=75,LIMIT=300;
+ const CRACK=85,CAP=30,CAP_WARNINGS=[25,30],JUNIORS_CAP=35,CAPACITY=75,LIMIT=300;
  const copy=x=>JSON.parse(JSON.stringify(x)),object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const shape=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&Object.keys(x).every(k=>keys.includes(k));
  const int=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b,finite=n=>typeof n==='number'&&Number.isFinite(n);
@@ -61,7 +61,7 @@ function factory(){
  function row(s,p,ends,previous){
   const dev=p.dev||{},start=finite(dev.seasonStart)?dev.seasonStart:p.rating,before=previous&&finite(previous[p.id])?previous[p.id]:null;
   const count=matchCount(s,p),junior=s.v73Espoirs?.minutes?.[p.id];
-  return {id:p.id,name:p.name,pos:p.pos,age:p.age,group:p.age<=17?'crabos':'espoirs',rating:p.rating,potential:potentialOf(p),
+  return {id:p.id,name:p.name,pos:p.pos,age:p.age,group:p.age<=17?'juniors':'espoirs',rating:p.rating,potential:potentialOf(p),
    progression:{season:Math.round(p.rating-start),month:before===null?null:Math.round(p.rating-before)},
    minutes:Math.round(dev.minutes||0),appearances:dev.appearances|0,juniorMinutes:finite(junior)?Math.round(junior):null,
    injury:p.injury|0,condition:finite(p.condition)?Math.round(p.condition):null,prodigy:!!p.prodigy,crack:isCrack(p),
@@ -71,12 +71,12 @@ function factory(){
   const s=state();if(!s||!active(s))return {available:false};
   const ends=contracts(s),previous=s.academyReport?.season===s.season?s.academyReport.ratings:null;
   const players=academy(s).filter(p=>p&&id(p.id)).map(p=>row(s,p,ends,previous))
-   .sort((a,b)=>(a.group===b.group?0:a.group==='crabos'?-1:1)||b.rating-a.rating||(a.id<b.id?-1:1));
-  const crabos=players.filter(p=>p.group==='crabos'),espoirs=players.filter(p=>p.group==='espoirs');
+   .sort((a,b)=>(a.group===b.group?0:a.group==='juniors'?-1:1)||b.rating-a.rating||(a.id<b.id?-1:1));
+  const juniors=players.filter(p=>p.group==='juniors'),espoirs=players.filter(p=>p.group==='espoirs');
   const ending=players.filter(p=>p.group==='espoirs'&&(p.contractEnd===s.season||p.lastSeason));
   const gains=players.map(p=>p.progression.season);
   return {available:true,season:s.season,week:week(s),
-   crabos:{count:crabos.length,cap:CRABOS_CAP},espoirs:{count:espoirs.length},capacity:CAPACITY,total:players.length,
+   juniors:{count:juniors.length,cap:JUNIORS_CAP},espoirs:{count:espoirs.length},capacity:CAPACITY,total:players.length,
    summary:{injured:players.filter(p=>p.injury>0).length,cracks:players.filter(p=>p.crack).length,ending:ending.length,
     jiff:players.filter(p=>p.jiff?.status).length,progression:gains.length?Math.round(gains.reduce((a,b)=>a+b,0)/gains.length*10)/10:0,
     lastReport:s.academyReport?.season===s.season?s.academyReport.week:null},

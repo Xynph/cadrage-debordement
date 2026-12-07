@@ -186,8 +186,8 @@ static func _revue(app: Control, cadre: Control) -> void:
 		if id not in ids_candidats: garder.erase(id)
 	for id: String in liberer.keys():
 		if id not in ids_centre: liberer.erase(id)
-	var crabos_maintenant := int(donnees.get("crabos", 0))
-	var plafond := int(donnees.get("crabosCap", 35))
+	var crabos_maintenant := int(donnees.get("juniors", 0))
+	var plafond := int(donnees.get("juniorsCap", 35))
 	var capacite := int(donnees.get("capacity", 75))
 	var texte_effectif := D.text(cadre, 28, 52, "", 20, Charte.IVOIRE, 700, 1500)
 	texte_effectif.name = "AcademyIntakeCounter"
@@ -211,7 +211,7 @@ static func _revue(app: Control, cadre: Control) -> void:
 		var total_crabos := crabos_maintenant - crabos_liberes + garder.size()
 		var tous := int(donnees.get("academy", 0)) - liberer.size() + garder.size()
 		var plein := total_crabos > plafond or tous > capacite
-		texte_effectif.text = "Crabos après ton choix : %d / %d · centre : %d / %d" % [total_crabos, plafond, tous, capacite]
+		texte_effectif.text = "Juniors après ton choix : %d / %d · centre : %d / %d" % [total_crabos, plafond, tous, capacite]
 		info_blocage.text = "Fais de la place avant de valider." if plein else ""
 		valider.disabled = plein or app.waiting
 	var annuler_confirmation := func():
@@ -245,7 +245,7 @@ static func _revue(app: Control, cadre: Control) -> void:
 		liste.add_child(rang)
 		var case_ := CheckBox.new()
 		case_.name = "Release_" + str(joueur.id).replace("-", "_")
-		case_.text = ("Crabos · " if int(joueur.age) <= 17 else "Espoirs · ") + _ligne(joueur)
+		case_.text = ("Juniors · " if int(joueur.age) <= 17 else "Espoirs · ") + _ligne(joueur)
 		case_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		case_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		Kit.styler_case(case_)

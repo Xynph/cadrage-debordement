@@ -61,7 +61,7 @@ module.exports=function nativeGestion(command,p){
   const previous=p.playerId===null?-1:all.indexOf(p.playerId),out=all[p.slot];
   if(previous>=0&&previous!==p.slot){const old=player(out);all[previous]=available(old)&&eligible(old,previous)?out:null;}
   all[p.slot]=p.playerId;
-  if(typeof CDWorldJapanQuota!=='undefined')requireThat(CDWorldJapanQuota.nominations(S,club(),all.slice(0,15),all.slice(15),{partial:true}),'League One : inscription ou quota de composition dépassé.');
+  if(typeof CDWorldJapanQuota!=='undefined')requireThat(CDWorldJapanQuota.nominations(S,club(),all.slice(0,15),all.slice(15),{partial:true}),'Championnat japonais : inscription ou quota de composition dépassé.');
   requireThat(new Set(all.filter(Boolean)).size===all.filter(Boolean).length,'Un joueur ne peut occuper deux postes.');
   S.lineup=all.slice(0,15);S.reserves=all.slice(15);
   if(typeof nativePositionAptitudes!=='undefined')nativePositionAptitudes.noterRepos?.(club(),p.slot,out,p.playerId);

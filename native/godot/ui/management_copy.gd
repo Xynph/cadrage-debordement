@@ -7,7 +7,7 @@ const CLAUSES = {
 	"support": {
 		"Arbitrages fictifs du jeu. ": "",
 		"Le suivi médical générique ne représente ni une commotion, ni un protocole HIA, ni un avis de santé.": "Les commotions et les protocoles HIA ne sont pas couverts par ce suivi.",
-		"Commotions : protocole HIA de World Rugby, repos de 12 jours au moins décidé par le médecin, sans arbitrage du staff.": "Commotions : protocole HIA de World Rugby, 12 jours de repos au moins, décision du médecin.",
+		"Commotions : protocole HIA de la fédération internationale, repos de 12 jours au moins décidé par le médecin, sans arbitrage du staff.": "Commotions : protocole HIA de la fédération internationale, 12 jours de repos au moins, décision du médecin.",
 		" Les budgets sont fictifs.": ""
 	},
 	"academy": {
@@ -60,7 +60,7 @@ static func notice(domain: String, source: Variant) -> String:
 # uniquement les formulations du moteur pour préserver les noms et citations.
 static var _legacy_competition: RegEx
 static var _legacy_direct: RegEx
-static var _legacy_crabos: RegEx
+static var _legacy_jeunes: RegEx
 static var _legacy_academy: RegEx
 static var _legacy_injury: RegEx
 
@@ -89,9 +89,10 @@ static func news_at(model: Dictionary, index: int, contracts_link: String, strai
 
 static func news(source: String) -> String:
 	# Le texte brut de cette annonce sert à calculer son identifiant de courrier.
-	var rachat_association := " change de mains : un investisseur reprend le club et promet de l’amener en Top 14. Le club passe d’un association à un mécène."
-	if source.ends_with(rachat_association):
-		return source.trim_suffix("d’un association à un mécène.") + "d’une association à un mécène."
+	# Ancien courrier de rachat : « d’un association » devient « d’une association » (le nom de la division promise n’est pas comparé).
+	var rachat_association := " à un mécène."
+	if source.contains(" change de mains : un investisseur reprend le club et promet de l’amener en ") and source.ends_with("d’un association" + rachat_association):
+		return source.trim_suffix("d’un association" + rachat_association) + "d’une association" + rachat_association
 	if _legacy_competition == null:
 		var space := "[ \\x{00A0}\\x{202F}]"
 		var amount := "[0-9]+(?:" + space + "[0-9]{3})*" + space + "€"
@@ -99,12 +100,12 @@ static func news(source: String) -> String:
 		_legacy_competition.compile("^.+ rejoint .+ après concurrence entre ([0-9]+ club\\(s\\)), pour " + amount + "(?: \\(accord fictif\\))?\\.$")
 		_legacy_direct = RegEx.new()
 		_legacy_direct.compile("^.+ rejoint .+ depuis .+ : accord fictif de " + amount + ", fin de contrat (?:S[1-9][0-9]*|[0-9]{4}-[0-9]{4})\\.$")
-		_legacy_crabos = RegEx.new()
-		_legacy_crabos.compile("^(Génération (?:S?[0-9]+|[0-9]{4}-[0-9]{4}) : )([0-9]+) jeune\\(s\\) rejoignent les Crabos(?:, ([0-9]+) quittent le centre)?\\.$")
+		_legacy_jeunes = RegEx.new()
+		_legacy_jeunes.compile("^(Génération (?:S?[0-9]+|[0-9]{4}-[0-9]{4}) : )([0-9]+) jeune\\(s\\) rejoignent les ([^ ,.]+)(?:, ([0-9]+) quittent le centre)?\\.$")
 		_legacy_academy = RegEx.new()
 		var academy_prefix := "^(?:Le centre accueille |Le responsable de la formation a retenu )"
 		var academy_count := "(([0-9]+) (nouveau\\(x\\) )?jeune\\(s\\))"
-		var academy_suffix := "(?:\\. Le centre compte désormais [0-9]+ jeunes : [0-9]+ (?:Crabos et [0-9]+ Espoirs|U18 et [0-9]+ U21)| de la nouvelle génération)\\.$"
+		var academy_suffix := "(?:\\. Le centre compte désormais [0-9]+ jeunes : [0-9]+ (?:[^ .]+ et [0-9]+ [^ .]+)| de la nouvelle génération)\\.$"
 		_legacy_academy.compile(academy_prefix + academy_count + academy_suffix)
 		var injury_prefix := "(?: s’est blessé à l’entraînement : indisponible | (?:est blessé après la rencontre|se blesse en début de saison, encore court physiquement) : )"
 		_legacy_injury = RegEx.new()
@@ -123,11 +124,12 @@ static func news(source: String) -> String:
 		var marker := " : accord fictif de "
 		var at := source.rfind(marker)
 		return source.left(at) + " : accord de " + source.substr(at + marker.length())
-	var crabos := _legacy_crabos.search(source)
-	if crabos != null:
-		var kept := crabos.get_string(2)
-		var released := crabos.get_string(3)
-		var text := crabos.get_string(1) + kept + (" jeune rejoint les Crabos" if kept.to_int() < 2 else " jeunes rejoignent les Crabos")
+	var jeunes := _legacy_jeunes.search(source)
+	if jeunes != null:
+		var kept := jeunes.get_string(2)
+		var released := jeunes.get_string(4)
+		var groupe := jeunes.get_string(3)
+		var text := jeunes.get_string(1) + kept + (" jeune rejoint les " if kept.to_int() < 2 else " jeunes rejoignent les ") + groupe
 		if not released.is_empty():
 			text += ", " + released + (" quitte le centre" if released.to_int() < 2 else " quittent le centre")
 		return text + "."

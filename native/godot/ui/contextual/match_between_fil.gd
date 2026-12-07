@@ -225,7 +225,7 @@ func _remplir_fil() -> void:
 	else: fil.add_child(_texte("Le coup d’envoi approche.", 19, DOUX))
 
 ## Occasion de la photo de fin de match : finale, victoire bonifiée selon la règle du championnat (`fin.bonus`,
-## calculé par le moteur : 3 essais d'écart en Top 14, 4 essais marqués en Premiership et URC…), sinon championnat.
+## calculé par le moteur : 3 essais d'écart en élite française, 4 essais marqués en élite anglaise et en ligue intercontinentale…), sinon championnat.
 ## Sans bonus en jeu (élimination directe, amical), jamais de victoire bonifiée.
 static func occasion_fin(fin: Dictionary, resultat: String) -> String:
 	if fin.get("finale", false) and resultat != "nul": return "finale"

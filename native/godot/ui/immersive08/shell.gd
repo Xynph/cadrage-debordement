@@ -50,7 +50,7 @@ const Entete = preload("res://ui/immersive08/shell_entete.gd")
 ## Préparation (Entraînement compris), Plan de jeu et Centre en font partie : sous la densité 0,75, leurs commandes
 ## serrées gardent une cible d'au moins 25 px de fenêtre (C.reach, C.reach_controls) et se réorganisent au besoin
 ## (XV en colonnes, repères et vigilance sur des lignes plus hautes). Seul le Calendrier en tableau hors
-## Nationale/Champ garde sa page simple. Le Match (avant le coup d'envoi) suit le même seuil RICH_MIN_SIZE ;
+## Division fédérale et accession anglaise gardent leur page simple. Le Match (avant le coup d'envoi) suit le même seuil RICH_MIN_SIZE ;
 ## le direct est l'écran contextuel.
 ## Titre de page = nom de l'écran en capitales : plus de slogan de héros (revue « phrases à retirer » du 21/11/2026).
 const RICH_MIN_SIZE := Vector2i(1280,720)

@@ -6,7 +6,7 @@ module.exports = function champMatchFactory(rules, editionId = 'rugby-world-2026
   const ruleId = 'champ-rfu-2026-27-schedule5-v1';
   const phases = ['quarter', 'semi', 'final', 'relegation', 'access'];
   const sportKeys = ['score', 'tries', 'goals', 'goalAttempts', 'conversions', 'conversionAttempts'];
-  const fail = (valid, reason) => { if (!valid) throw Error('Champ Rugby — ' + reason + '.'); };
+  const fail = (valid, reason) => { if (!valid) throw Error('Division d’accession anglaise — ' + reason + '.'); };
   const integer = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
   const vector = (v, max) => Array.isArray(v) && v.length === 2 && Array.from(v).every(n => integer(n, 0, max));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -179,7 +179,7 @@ module.exports = function champMatchFactory(rules, editionId = 'rugby-world-2026
     'contexte de match incompatible');
     const p = l.champExtra;
     if (p === undefined) {
-      fail(l.knockout === undefined, 'prolongation sans preuve Champ');
+      fail(l.knockout === undefined, 'prolongation sans preuve de la Division d’accession anglaise');
       validateSport(sport(l));
     } else {
       validateExtra(p, sport(l), l.minute, l.finished);

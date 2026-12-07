@@ -1,7 +1,9 @@
 'use strict';
 
+const { nameOf } = require('./competition-identities.cjs');
+
 const id = 'rugby-championship-2027';
-const name = 'Rugby Championship 2027';
+const name = nameOf('rugby-championship') + ' 2027';
 const teams = ['ARG', 'AUS', 'NZL', 'RSA'];
 const provenance = {
   calendar: 'https://super.rugby/therugbychampionship/news/sanzaar-confirms-new-and-exciting-international-rugby-calendar-2026-2030/',

@@ -288,7 +288,7 @@ static func _medical(tabs: TabContainer, app: Control, data: Dictionary) -> void
 				retours.add_child(retour)
 		list.add_child(G.separator())
 
-## Protocole commotion (World Rugby) : décision du médecin, sans choix du staff ; antécédents de l'effectif.
+## Protocole commotion (fédération internationale) : décision du médecin, sans choix du staff ; antécédents de l'effectif.
 static func _date(iso: Variant) -> String:
 	var text := str(iso)
 	return text.substr(8, 2) + "/" + text.substr(5, 2) if text.length() == 10 else text
@@ -297,7 +297,7 @@ static func _concussions(list: VBoxContainer, app: Control, medical: Dictionary)
 	var cases: Array = medical.get("commotions", [])
 	var history: Array = medical.get("antecedents", [])
 	if cases.is_empty() and history.is_empty(): return
-	list.add_child(G.section("Protocole commotion", "Règle de World Rugby : 12 jours de repos au moins, 7 jours seulement sans antécédent et avec l’avis favorable d’un spécialiste indépendant. Décision médicale."))
+	list.add_child(G.section("Protocole commotion", "Règle de la fédération internationale : 12 jours de repos au moins, 7 jours seulement sans antécédent et avec l’avis favorable d’un spécialiste indépendant. Décision médicale."))
 	for c: Dictionary in cases:
 		var card := G.card(list, G.ALERT)
 		card.name = "Concussion_" + str(c.id).replace(":", "_")

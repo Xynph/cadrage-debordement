@@ -114,7 +114,9 @@ try {
     assert.equal(reprise.bridge.vm.seed(), seedRetour);
     // Empreinte recalculée après le rebase sur main (23bf99028) : la carrière de départ créée par main a changé
     // (rôles du staff, entraîneurs des clubs IA), le rejeu du journal reste identique à lui-même.
-    assert.equal(empreinte(reprise), '8b2028e2232d369d3eb0ea1036d23de16e8cbddcf96877ea97b49a82dcfcc81c');
+    // Noms de compétitions inventés (lot N1, 07/12/2026, accord du directeur) : seuls 15 libellés changent (14 objectifs + 1 actualité),
+    // aucun état, score, finance, id ni graine. Ancienne empreinte : 8b2028e2232d369d3eb0ea1036d23de16e8cbddcf96877ea97b49a82dcfcc81c.
+    assert.equal(empreinte(reprise), 'd1fbc2b94aa743a0c36215fe1f9d0b0a153f27a09b6aa8752b27329c4ba0fb51');
     console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques.');
   } finally { reprise.fermer(); }
 } finally {

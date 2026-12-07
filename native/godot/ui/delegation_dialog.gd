@@ -4,7 +4,7 @@ extends RefCounted
 ## En historique, elle suit le choix de délégation propre au match (decisions.delegation.matchLineup).
 ## Feuille incomplète (pilier de remplacement manquant...) : la page propose « Appeler un espoir : nom, âge, poste,
 ## note » (choix par défaut : le meilleur jeune du centre apte au poste, prêté pour ce match) ou « Jouer à 22 » quand la
-## règle le permet (Nationale) : begin_match { espoirs } ou { reducedBench }.
+## règle le permet (division fédérale) : begin_match { espoirs } ou { reducedBench }.
 ## Commandes : begin_match { delegated: true, composition } puis delegate (chaînées par app.queued_action).
 const Feuille = preload("res://ui/feuille_match.gd")
 

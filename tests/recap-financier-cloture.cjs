@@ -34,8 +34,8 @@ test('Monde : le récap présente les écritures de clôture sans les comptabili
     const apres = lire('({ cash: club().cash, ledger: S.ledger })');
     const ecritures = apres.ledger.filter(e => /^(Prime de classement|Amende de la ligue|Apport du propriétaire)/.test(e.title));
     assert.equal(ecritures.filter(e => /^Prime de classement/.test(e.title)).length, 1);
-    assert.equal(ecritures.filter(e => /Amende de la ligue \(quota EQP\)/.test(e.title)).length, 1);
-    assert.equal(ecritures.filter(e => /Amende de la ligue \((?!quota EQP)/.test(e.title)).length, 1);
+    assert.equal(ecritures.filter(e => /Amende de la ligue \(quota de joueurs qualifiés\)/.test(e.title)).length, 1);
+    assert.equal(ecritures.filter(e => /Amende de la ligue \((?!quota de joueurs qualifiés)/.test(e.title)).length, 1);
     assert.equal(ecritures.filter(e => e.title === 'Apport du propriétaire').length, 1);
     const prolongations = apres.ledger.filter(e => e.title.startsWith('Prolongation : '));
     const primesVersees = prolongations.reduce((somme, e) => somme - e.amount, 0);

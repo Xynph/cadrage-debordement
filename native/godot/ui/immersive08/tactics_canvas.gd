@@ -87,7 +87,7 @@ static func _construire(app: Control, page: Control) -> Control:
 	# Terrain vertical vert, banc en tuiles, doublures, impact (option A de Léo, 22/11/2026), candidats dessous à droite.
 	Vertical.build(app, page, choisir_cb, clavier_cb, avis, bleus, premiere)
 	# Bas à droite : candidats du poste choisi, ou tout le reste de l'effectif (« Hors groupe »), au choix en pilules.
-	# Alertes des sélections (Bleus, Nationale) : pastilles de la ligne des onglets (Onglets.alertes), plus de bandeau.
+	# Alertes des sélections (Bleus, division fédérale) : pastilles de la ligne des onglets (Onglets.alertes), plus de bandeau.
 	if str(Selection.state(app).get("bas", "candidats")) == "hors_groupe":
 		Vertical.hors_groupe(app, page, Vertical.CANDIDATS, 0.0)
 	else:

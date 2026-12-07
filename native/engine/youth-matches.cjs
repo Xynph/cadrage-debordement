@@ -7,6 +7,7 @@
 // simulé par un moteur de résultat rapide (score, temps de jeu, blessures, progression), jamais
 // par le moteur de match complet, sans composition ni stratégie à choisir.
 // Provenance : docs/matchs-jeunes-20261113.md (réel / estimé / inventé, compétition par compétition).
+const {YOUTH}=require('./competition-identities.cjs');
 const files=Object.freeze([]),commands=Object.freeze([]);
 function factory(){
  const g=globalThis,DAY=86400000,CAP=30,RISK_FROM=25,TARGET=20,HISTORY_SEASONS=20,OWN_RESULTS=12;
@@ -27,35 +28,35 @@ function factory(){
  const CATALOG=[
   // France — FFR 2025-26 (livrets officiels) : Élite Crabos 42 clubs, 7 poules de 6 aller-retour,
   // puis 24 en championnat (poules de 4) et 18 en Challenge (poules de 6), phases finales en juin.
-  {id:'fr-crabos',name:'Élite Crabos',cat:'C',from:'fr',take:[0,42],level:.6,stages:[
+  {id:'fr-crabos',name:YOUTH['fr-crabos'],cat:'C',from:'fr',take:[0,42],level:.6,stages:[
    {k:'rr',key:'p',size:6,dates:W('10-04','10-11','10-18','11-08','11-15','11-22','12-06','12-13','01-10','01-17')},
    {k:'split',from:'p',share:24/42,upper:{key:'u',size:4,dates:W('02-14','02-21','03-07','04-11','04-18','04-25')},lower:{key:'l',size:6,dates:W('02-14','02-21','02-28','03-07','04-11','04-18','04-25','05-09','05-16','05-23')}},
    {k:'ko',key:'ku',from:'u',n:8,dates:W('06-06','06-13','06-27'),title:true},
    {k:'ko',key:'kl',from:'l',n:4,dates:W('06-06','06-13'),label:'Challenge'}]},
-  {id:'fr-crabos7',name:'Crabos à 7',cat:'C',from:'fr',take:[0,42],level:.35,stages:[
+  {id:'fr-crabos7',name:YOUTH['fr-crabos7'],cat:'C',from:'fr',take:[0,42],level:.35,stages:[
    {k:'tour',key:'q',dates:W('09-06','09-13')},{k:'tour',key:'f',dates:W('03-21'),top:16,title:true}]},
   {id:'fr-u18-nat',name:'Championnat National U18',cat:'C',from:'fr',take:[42,999],level:.45,virtual:'Club fédéral U18',stages:[
    {k:'virtual',key:'v',dates:W('09-20','09-27','10-04','10-11','10-18','11-08','11-15','11-29','12-06','01-10','01-17','01-31','02-14','03-07','03-14','04-11')}]},
-  // Reichel-Espoirs Élite 2025-26 : 24 clubs, 4 poules de 6, puis 16 en championnat et 8 en Challenge.
+  // Espoirs Élite 2025-26 : 24 clubs, 4 poules de 6, puis 16 en championnat et 8 en Challenge.
   {id:'fr-espoirs',name:'Espoirs Élite',cat:'E',from:'fr',take:[0,24],level:.65,stages:[
    {k:'rr',key:'p',size:6,dates:W('09-13','09-20','09-27','10-11','10-18','10-25','11-22','11-29','12-13','12-20')},
    {k:'split',from:'p',share:16/24,upper:{key:'u',size:4,dates:W('03-21','03-28','04-04','04-18','04-25','05-09')},lower:{key:'l',size:4,dates:W('03-21','03-28','04-04','04-18','04-25','05-09')}},
    {k:'ko',key:'ku',from:'u',n:8,dates:W('05-23','05-30','06-06'),title:true},
    {k:'ko',key:'kl',from:'l',n:4,dates:W('05-23','05-30'),label:'Challenge'}]},
   {id:'fr-espoirs7',name:'Espoirs à 7',cat:'E',from:'fr',take:[0,44],level:.35,stages:[{k:'tour',key:'q',dates:W('08-22','08-29')}]},
-  // Reichel-Espoirs Accession 2025-26 : 20 clubs, 2 poules de 10 aller-retour (18 journées).
+  // Espoirs Accession 2025-26 : 20 clubs, 2 poules de 10 aller-retour (18 journées).
   {id:'fr-espoirs-acc',name:'Espoirs Accession',cat:'E',from:'fr',take:[24,44],level:.55,stages:[
    {k:'rr',key:'p',size:10,dates:W('09-06','09-13','09-27','10-04','10-11','10-25','11-01','11-22','11-29','12-13','12-20','01-10','01-17','03-21','03-28','04-18','04-25','05-09')},
    {k:'ko',key:'k',from:'p',n:8,dates:W('05-23','05-30','06-06'),title:true}]},
   {id:'fr-espoirs-nat',name:'Espoirs Nationaux',cat:'E',from:'fr',take:[44,999],level:.45,virtual:'Club fédéral Espoirs',stages:[
    {k:'virtual',key:'v',dates:W('09-13','09-27','10-11','10-25','11-08','11-22','12-06','01-10','01-24','02-07','02-21','03-07','03-21','04-04','04-18','05-02')}]},
   // Angleterre — PREM Next Gen U18 2026-27 (calendrier des clubs) puis journée des finales (28/02).
-  {id:'eng-nextgen',name:'PREM Next Gen U18',cat:'C',from:'eng-prem',level:.6,stages:[
+  {id:'eng-nextgen',name:YOUTH['eng-nextgen'],cat:'C',from:'eng-prem',level:.6,stages:[
    {k:'rr',key:'p',size:10,dates:W('08-08','08-14','08-22','10-24','01-02','01-09','01-16','01-23','01-30')},
    {k:'ko',key:'k',from:'p',n:2,dates:W('02-28'),title:true}]},
-  {id:'eng-rosslyn',name:'Tournoi scolaire à 7 de Rosslyn Park',cat:'C',from:'eng',level:.35,stages:[{k:'tour',key:'q',dates:W('03-22')}]},
+  {id:'eng-rosslyn',name:YOUTH['eng-rosslyn'],cat:'C',from:'eng',level:.35,stages:[{k:'tour',key:'q',dates:W('03-22')}]},
   // PREM Rugby Cup 2025-26 : 10 clubs, 2 poules de 5, 8 matchs, demies et finale (15/03).
-  {id:'eng-premcup',name:'PREM Rugby Cup',cat:'E',from:'eng-prem',level:.7,stages:[
+  {id:'eng-premcup',name:YOUTH['eng-premcup'],cat:'E',from:'eng-prem',level:.7,stages:[
    {k:'rr',key:'p',size:5,dates:W('09-12','09-26','10-31','11-07','11-28','12-05','01-30','02-06','02-20','02-27')},
    {k:'ko',key:'k',from:'p',n:4,dates:W('03-07','03-15'),title:true}]},
   // Irlande — interprovinciaux PwC 2026 (U18 écoles : 6 journées, U19 : 3 journées), en août.
@@ -73,16 +74,16 @@ function factory(){
   {id:'sco-derby',name:'Rencontres des académies écossaises',cat:'C',from:'sco',level:.5,stages:[{k:'rr',key:'p',size:2,dates:W('08-22','01-09')}]},
   {id:'sco-derby-e',name:'Rencontres des académies écossaises',cat:'E',from:'sco',level:.5,stages:[{k:'rr',key:'p',size:2,dates:W('08-15','01-16')}]},
   // Italie — championnat national U18 Élite (adversaires : clubs du championnat).
-  {id:'ita-u18',name:'Campionato Under 18 Élite',cat:'C',from:'ita',level:.5,virtual:'Club du championnat U18',stages:[
+  {id:'ita-u18',name:'Championnat italien U18 Élite',cat:'C',from:'ita',level:.5,virtual:'Club du championnat U18',stages:[
    {k:'virtual',key:'v',dates:W('09-27','10-04','10-11','10-25','11-08','11-15','11-29','12-13','01-17','01-31','02-14','02-28','03-14','03-28')}]},
   // Afrique du Sud — Craven Week (6-11 juillet 2026) et championnat provincial U21.
-  {id:'rsa-craven',name:'Craven Week',cat:'C',from:'rsa',level:.6,stages:[{k:'rr',key:'p',size:5,dates:W('07-06','07-08','07-11')}]},
+  {id:'rsa-craven',name:YOUTH['rsa-craven'],cat:'C',from:'rsa',level:.6,stages:[{k:'rr',key:'p',size:5,dates:W('07-06','07-08','07-11')}]},
   {id:'rsa-u21',name:'Championnat provincial U21',cat:'E',from:'rsa',level:.6,stages:[
    {k:'rr',key:'p',size:5,dates:W('07-25','08-01','08-08','08-15','08-22')},{k:'ko',key:'k',from:'p',n:4,dates:W('09-05','09-12'),title:true}]},
   // Nouvelle-Zélande / Pacifique — Super Rugby U20 (Taupō, mars : 3 matchs par équipe).
-  {id:'nz-su20',name:'Super Rugby U20',cat:'E',from:'nzl+fij',level:.65,stages:[{k:'rr',key:'p',size:6,dates:W('03-14','03-17','03-21'),title:true}]},
+  {id:'nz-su20',name:YOUTH['nz-su20'],cat:'E',from:'nzl+fij',level:.65,stages:[{k:'rr',key:'p',size:6,dates:W('03-14','03-17','03-21'),title:true}]},
   // Australie — Super Rugby Next Gen 2026 (4 équipes, 3 journées en février).
-  {id:'aus-nextgen',name:'Super Rugby Next Gen',cat:'E',from:'aus',level:.65,stages:[{k:'rr',key:'p',size:4,dates:W('02-07','02-14','02-21'),title:true}]},
+  {id:'aus-nextgen',name:YOUTH['aus-nextgen'],cat:'E',from:'aus',level:.65,stages:[{k:'rr',key:'p',size:4,dates:W('02-07','02-14','02-21'),title:true}]},
   // Japon — aucun championnat de centres : rencontres entre centres (inventé) + lycées/clubs.
   {id:'jpn-centres',name:'Rencontres des centres japonais',cat:'C',from:'jpn',level:.5,stages:[{k:'friendly',key:'f',dates:W('09-12','10-17','11-21','02-13','03-20','04-17')}]},
   {id:'jpn-centres-e',name:'Rencontres des centres japonais',cat:'E',from:'jpn',level:.5,stages:[{k:'friendly',key:'f',dates:W('09-19','10-24','11-28','02-20','03-27','04-24')}]},
@@ -93,10 +94,10 @@ function factory(){
  const FILL={
   fr:{C:'Pôle Espoirs régional',E:'Équipe réserve fédérale'},
   'eng-prem':{C:'École (1st XV)',E:'Club partenaire (double licence)'},'eng-champ':{C:'École (1st XV)',E:'Club partenaire (double licence)'},
-  irl:{C:'École (Schools Cup)',E:'Club de l’All-Ireland League'},wal:{C:'École ou collège',E:'Club de Super Rygbi Cymru'},
-  sco:{C:'École ou club régional',E:'Club de Super Series'},ita:{C:'Club du championnat U18',E:'Club de Serie A Élite'},
+  irl:{C:'École (coupe des écoles)',E:'Club du championnat irlandais'},wal:{C:'École ou collège',E:'Club du championnat gallois'},
+  sco:{C:'École ou club régional',E:'Club du championnat écossais'},ita:{C:'Club du championnat U18',E:'Club du championnat italien'},
   rsa:{C:'École (1st XV)',E:'Club universitaire ou provincial'},nzl:{C:'Lycée (1st XV)',E:'Club local'},aus:{C:'Lycée (1st XV)',E:'Club local'},
-  fij:{C:'Lycée (Deans Trophy)',E:'Club local'},jpn:{C:'Lycée',E:'Club amateur'},geo:{C:'Club de jeunes',E:'Club du championnat'},other:{C:'Club local',E:'Club local'}};
+  fij:{C:'Lycée (coupe des lycées)',E:'Club local'},jpn:{C:'Lycée',E:'Club amateur'},geo:{C:'Club de jeunes',E:'Club du championnat'},other:{C:'Club local',E:'Club local'}};
  const URC={ulster:'irl',leinster:'irl',munster:'irl',connacht:'irl',glasgow:'sco',edinburgh:'sco',cardiff:'wal',dragons:'wal',ospreys:'wal',scarlets:'wal',benetton:'ita',zebre:'ita',stormers:'rsa',bulls:'rsa',sharks:'rsa',lions:'rsa',cheetahs:'rsa'};
 
  // ---------------------------------------------------------------- outils d'état
@@ -385,7 +386,7 @@ function factory(){
  function crown(s,compId,clubId){
   const st=s.youthMatches,comp=st.comps[compId];if(clubId===undefined||comp.champ!==null)return;comp.champ=clubId;
   st.history.push([st.season,compId,clubId]);
-  if(clubId===s.club&&typeof news==='function')news(`Titre pour le centre de formation : ${specOf(compId).name} ${year(s)}-${year(s)+1} remporté par nos ${specOf(compId).cat==='C'?'Crabos':'Espoirs'}.`);
+  if(clubId===s.club&&typeof news==='function')news(`Titre pour le centre de formation : ${specOf(compId).name} ${year(s)}-${year(s)+1} remporté par nos ${specOf(compId).cat==='C'?'Juniors':'Espoirs'}.`);
  }
  // Avance le calendrier des jeunes jusqu'au jour donné (inclus).
  function process(s,until){
@@ -422,7 +423,7 @@ function factory(){
  function summary(s){
   if(!active(s)||!s.youthMatches)return null;const view=projectFor(s);
   return {season:view.season,date:view.date,competitions:view.competitions.map(c=>({id:c.id,name:c.name,category:c.category,champion:c.champion,standings:c.tables.flatMap(t=>t.rows.map(r=>({...r,phase:t.phase}))),
-   results:(c.category==='Crabos'?view.results.crabos:view.results.espoirs).filter(r=>r.competition===c.name)})),results:view.results,upcoming:view.upcoming};
+   results:(c.category==='Juniors'?view.results.juniors:view.results.espoirs).filter(r=>r.competition===c.name)})),results:view.results,upcoming:view.upcoming};
  }
 
  // ---------------------------------------------------------------- projection, validation, crochets
@@ -440,12 +441,12 @@ function factory(){
   for(const [id,comp]of Object.entries(st.comps)){
    if(!comp.m.includes(s.club))continue;const spec=specOf(id);
    const tables=Object.entries(comp.t).map(([key,pools])=>({phase:key,rows:(pools.find(p=>p.some(r=>r[0]===s.club))||[]).length?sorted(pools.find(p=>p.some(r=>r[0]===s.club))).map(r=>({club:name(r[0]),own:r[0]===s.club,played:r[1],won:r[2],drawn:r[3],lost:r[4],for:r[5],against:r[6],points:r[7]})):[]})).filter(t=>t.rows.length);
-   mine.push({id,name:spec.name,category:spec.cat==='C'?'Crabos':'Espoirs',tables,champion:name(comp.champ??-1)});
+   mine.push({id,name:spec.name,category:spec.cat==='C'?'Juniors':'Espoirs',tables,champion:name(comp.champ??-1)});
   }
   const results=cat=>ownResults(s,cat).map(({day,opponentId,...r})=>r);
-  const plan=schedule(s),upcoming=plan.days.filter(d=>d>st.day).slice(0,40).flatMap(day=>plan.events.get(day).filter(e=>e.fill===s.club||e.comp&&st.comps[e.comp].m.includes(s.club)).map(e=>({date:iso(day),competition:e.fill!==undefined?'Match de club ou d’école':specOf(e.comp).name,category:(e.cat||specOf(e.comp).cat)==='C'?'Crabos':'Espoirs'}))).slice(0,6);
+  const plan=schedule(s),upcoming=plan.days.filter(d=>d>st.day).slice(0,40).flatMap(day=>plan.events.get(day).filter(e=>e.fill===s.club||e.comp&&st.comps[e.comp].m.includes(s.club)).map(e=>({date:iso(day),competition:e.fill!==undefined?'Match de club ou d’école':specOf(e.comp).name,category:(e.cat||specOf(e.comp).cat)==='C'?'Juniors':'Espoirs'}))).slice(0,6);
   const players=s.development.academy.map(p=>{const y=Array.isArray(p.youthLoad)&&p.youthLoad[0]===s.season?p.youthLoad:[0,0,0,0,0,0,0,0,0,0];return {id:p.id,matches:y[1],starts:y[2],minutes:y[3],tries:y[8],selection:selections(s,p,y),cap:CAP,fatigue:y[4],injuredWeeks:Math.ceil(y[5]/7),returning:y[6]>0?y[6]:0};});
-  return {available:true,season:st.season,date:iso(st.day),competitions:mine,results:{crabos:results('C'),espoirs:results('E')},upcoming,players,titles:st.history.filter(r=>r[2]===s.club).map(([season,comp])=>({season,competition:specOf(comp)?.name||comp}))};
+  return {available:true,season:st.season,date:iso(st.day),competitions:mine,results:{juniors:results('C'),espoirs:results('E')},upcoming,players,titles:st.history.filter(r=>r[2]===s.club).map(([season,comp])=>({season,competition:specOf(comp)?.name||comp}))};
  }
  function validate(s){
   const fail=m=>{throw Error('Matchs des jeunes : '+m+'.');},check=(ok,m)=>{if(!ok)fail(m);};
@@ -480,4 +481,9 @@ function factory(){
  g.CDYouthCompetitions=Object.freeze({appearances,summary});
  return {project,validate,execute,installHooks,process,recordSelection,matches};
 }
-module.exports={files,commands,factory};
+// La fabrique est recopiée en texte dans la machine virtuelle des systèmes natifs (native-systems.cjs) : les noms de
+// compétitions de la source unique y sont donc écrits en littéral avant elle, sans require ni clôture.
+const direct=factory;
+function exported(){return direct();}
+exported.toString=()=>'()=>{const YOUTH='+JSON.stringify(YOUTH)+';return ('+direct.toString()+')();}';
+module.exports={files,commands,factory:exported};

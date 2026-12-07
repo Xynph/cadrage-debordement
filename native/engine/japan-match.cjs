@@ -6,7 +6,7 @@ module.exports = function japanMatchFactory(rules) {
   const editions = {3:'rugby-world-2026-11-09-japan-v3',4:'rugby-world-2026-11-09-nationale-v4',5:'rugby-world-2026-11-09-champ-v5'};
   const cause = 'jlo-golden';
   const sportKeys = ['score','tries','goals','goalAttempts','conversions','conversionAttempts'];
-  const check = (ok,reason) => { if (!ok) throw Error('League One — ' + reason); };
+  const check = (ok,reason) => { if (!ok) throw Error('Championnat japonais — ' + reason); };
   const integer = (v,min,max) => Number.isSafeInteger(v) && v>=min && v<=max;
   const pair = (v,max) => Array.isArray(v) && v.length===2 && v.every(n=>integer(n,0,max));
   const equal = (a,b) => JSON.stringify(a)===JSON.stringify(b);

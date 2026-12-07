@@ -1,9 +1,9 @@
 extends RefCounted
 ## « Appeler un espoir » : feuille de match incomplète (l'effectif pro ne suffit pas à compléter les 23).
 ## Le moteur propose, pour chaque place vide, le meilleur jeune du centre apte au poste (selection.espoirs :
-## 18 ans au moins, non blessé, JIFF préféré quand la feuille est sous l'exigence). Les deux choix, comme en vrai :
+## 18 ans au moins, non blessé, joueur formé préféré quand la feuille est sous l'exigence). Les deux choix, comme en vrai :
 ##  - « Appeler un espoir : nom, âge, poste, note au poste en lettre » (choix par défaut quand il existe), prêté pour ce match seulement ;
-##  - « Jouer à 22 » quand la règle le permet (selection.reducedBench, Nationale).
+##  - « Jouer à 22 » quand la règle le permet (selection.reducedBench, division fédérale).
 ## Commandes : begin_match { espoirs: [{slot, playerId}] } ou { reducedBench: true } ; espoir_appeler { assignments }.
 const FocusLater := preload("res://ui/focus_later.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -46,7 +46,7 @@ static func choices(model: Dictionary, with_22: bool = true) -> Array:
 				var c: Dictionary = candidates[index]
 				var label := "Appeler un espoir : %s" % describe(c, model)
 				if index > 0: label = "Ou plutôt : %s" % describe(c, model)
-				if c.get("jiff", false): label += " · JIFF"
+				if c.get("jiff", false): label += " · joueur formé"
 				result.append({"id": "espoir%d" % index, "label": label, "payload": {"espoirs": [{"slot": int(slots[0].slot), "playerId": c.id}]}})
 		else:
 			var parts: PackedStringArray = []

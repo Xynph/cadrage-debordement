@@ -360,7 +360,7 @@ static func composition(model: Dictionary) -> Dictionary:
 	var selection: Dictionary = model.get("selection", {}) if model.get("selection") is Dictionary else {}
 	var slots: Array = selection.get("slots", []) if selection.get("slots") is Array else []
 	if slots.is_empty(): return _resultat("Pas de feuille de match à regarder pour l'instant. Reviens me voir quand le prochain match approche.", "consigne", NEUTRE)
-	# Quota du championnat (JIFF, EQP) sous la trajectoire de la moyenne exigée : la règle passe avant les gains de note.
+	# Quota du championnat (joueurs formés ou qualifiés) sous la trajectoire de la moyenne exigée : la règle passe avant les gains de note.
 	var alerte_quota := quota(model)
 	if not alerte_quota.is_empty(): return alerte_quota
 	var starters := {}
@@ -424,7 +424,7 @@ static func buteur_mediocre(model: Dictionary) -> Dictionary:
 	var texte := "Tu as confié les tirs à %s (%d au but). %s tire à %d : je lui rendrais les tirs, chaque pénalité manquée coûte trois points." % [str(alerte.get("name", "")), int(_nombre(alerte.get("value"))), str(alerte.get("staffName", "")), int(_nombre(alerte.get("staffValue")))]
 	return _resultat(texte, "mise_en_garde", NEUTRE)
 
-## Alerte de quota (JIFF en Top 14 / Pro D2, EQP en Premiership) : la feuille du prochain match de championnat aligne moins
+## Alerte de quota (quota de joueurs formés en élite et accession françaises, quota de joueurs qualifiés en élite anglaise) : la feuille du prochain match de championnat aligne moins
 ## de qualifiés que la trajectoire de la moyenne exigée. Le moteur (selection.quota, position-aptitudes.cjs) propose pour chaque
 ## manque un échange concret (un non qualifié sort, un qualifié du même poste et de niveau proche entre) ; « Suivre le conseil »
 ## les fait avec les commandes set_lineup du conseil de composition. Vide : rien à signaler.
@@ -438,7 +438,7 @@ static func quota_donnees(model: Dictionary) -> Dictionary:
 static func quota(model: Dictionary) -> Dictionary:
 	var data := quota_donnees(model)
 	if data.is_empty(): return {}
-	var label := str(data.get("label", "JIFF"))
+	var label := str(data.get("label", "Quota de joueurs formés"))
 	var cible := int(_nombre(data.get("target"), 16))
 	var need := int(_nombre(data.get("need"), cible))
 	var current := int(_nombre(data.get("current"), 0))
@@ -539,7 +539,7 @@ static func repos_bleus(model: Dictionary) -> Dictionary:
 
 ## Alerte de fatigue : des titulaires de la feuille du prochain match sont sous 70 % de condition.
 ## Le moteur (selection.fatigue, position-aptitudes.cjs) propose pour chacun le meilleur remplaçant frais au
-## poste, règle JIFF et admissibilité comprises ; Gabi le dit et « Suivre le conseil » les fait souffler
+## poste, règle du quota de joueurs formés et admissibilité comprises ; Gabi le dit et « Suivre le conseil » les fait souffler
 ## (mêmes commandes set_lineup que le conseil de composition). Vide : aucune alerte.
 const FATIGUE_CHANGEMENTS_MAX := 6
 
@@ -683,14 +683,14 @@ static func _moyenne_poste(model: Dictionary, pos: String) -> Variant:
 
 ## Avis sur une cible du marché, à partir de ce que le club en sait (note connue, fourchette observée,
 ## ou rien). {texte, categorie, ton, action {type: "recrutement", verdict: fonce|a_suivre|passe, playerId}}.
-## La piste compte pour le quota du club (JIFF, EQP) et ce quota est menacé (moteur : market[].quota).
+## La piste compte pour le quota du club (joueurs formés ou qualifiés) et ce quota est menacé (moteur : market[].quota).
 static func _quota_utile(cible: Dictionary) -> bool:
 	var badge: Variant = cible.get("quota")
 	return badge is Dictionary and bool(badge.get("useful", false))
 
 static func _quota_mot(cible: Dictionary) -> String:
 	if not _quota_utile(cible): return ""
-	return "Il compte pour notre quota %s, et il nous en manque. " % str(cible.quota.get("label", "JIFF"))
+	return "Il compte pour notre %s, et il nous en manque. " % str(cible.quota.get("label", "Quota de joueurs formés")).to_lower()
 
 static func recrutement(model: Dictionary, cible: Dictionary) -> Dictionary:
 	var id := str(cible.get("id", ""))
@@ -748,7 +748,7 @@ static func recrutement(model: Dictionary, cible: Dictionary) -> Dictionary:
 		return _resultat("%s (%s) ferait un renfort honnête là où on manque. Garde-le dans ta liste, et cherche mieux avant de signer." % [nom, range_text], "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
 	if _quota_utile(cible) and average != null and ecart >= -2:
 		action.verdict = "a_suivre"
-		return _resultat("%s (%s) n'est pas un grand renfort, mais il compte pour notre quota %s et il nous en manque. Garde-le dans ta liste." % [nom, range_text, str(cible.quota.get("label", "JIFF"))], "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
+		return _resultat("%s (%s) n'est pas un grand renfort, mais il compte pour notre %s et il nous en manque. Garde-le dans ta liste." % [nom, range_text, str(cible.quota.get("label", "Quota de joueurs formés")).to_lower()], "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
 	action.verdict = "passe"
 	var comparaison := " ; notre moyenne au poste est %s" % moyenne_lettre if average != null else ""
 	return _resultat("%s est noté %s%s. Il n'apporterait rien de plus : passe ton chemin." % [nom, range_text, comparaison], "mise_en_garde", NEUTRE, action.merged({"libelle": "Passer mon chemin"}))

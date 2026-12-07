@@ -79,7 +79,7 @@ static func arrive_at(m: Control, target: String) -> void:
 		if target in chapter.routes: m.chapter_routes[chapter.label] = target
 
 ## Vue générale d'une catégorie du rail (clic menu) : onglets, sous-vues, fiche, filtres, recherches, pages et défilements
-## remis à zéro ; les tris du joueur restent. Les brouillons de saisie (transfert, négociation, Coupe d'Europe) ne sont pas touchés.
+## remis à zéro ; les tris du joueur restent. Les brouillons de saisie (transfert, négociation, coupe continentale) ne sont pas touchés.
 static func reset_categorie(m: Control, target: String) -> void:
 	var ui: Dictionary = m.management_ui
 	var categorie := ""
