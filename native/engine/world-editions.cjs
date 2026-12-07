@@ -4,8 +4,8 @@
 // simulation VM. Existing saves are selected by their exact catalogue and
 // version, never by whichever registry is newest.
 function createWorldEditions(base,pacific=null,japan=null,nationale=null,champ=null){
- if(champ&&!nationale)throw Error('Configuration d’édition mondiale invalide : base Nationale absente pour le Champ.');
- if(nationale&&!japan)throw Error("Configuration d’édition mondiale invalide : base Japon absente pour la Nationale.");
+ if(champ&&!nationale)throw Error('Configuration d’édition mondiale invalide : base Division fédérale française absente pour la Division d’accession anglaise.');
+ if(nationale&&!japan)throw Error("Configuration d’édition mondiale invalide : base Japon absente pour la Division fédérale française.");
  if(japan&&!pacific)throw Error('Configuration d’édition mondiale invalide : base Pacifique absente.');
  const definitions=[
   {mode:'world',id:'rugby-world-2026-11-08-v1',version:1,rules:'world-pro-2026-27-v1',registry:base,clubCount:58,members:{elite:14,accession:16,prem:10,urc:16}},

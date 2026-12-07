@@ -30,9 +30,11 @@ const VISAGES := [["leader", "Le cadre"], ["best", "Le meilleur"], ["prospect", 
 ## Colonnes de la liste des clubs : titre, clé de tri (vide = non triable), poids.
 const COLS := [["#", "", .5], ["CLUB", "nom", 4.4], ["NIVEAU", "niveau", 2.6], ["TRÉSORERIE", "tresorerie", 1.5], ["JOUEURS", "joueurs", 1.2], ["CONSEIL", "conseil", 2.1], ["SAISON PASSÉE", "saison", 1.7]]
 ## Attente du conseil : une couleur franche par palier d'exigence (toujours doublée du mot).
-const COULEURS_CONSEIL := {"Jouer le titre": Charte.PERTE, "Viser la montée": Charte.CONFIANCE, "Viser le barrage d’accession": Charte.CONFIANCE, "Top 4": Charte.CONFIANCE, "Phases finales": Charte.MORAL, "Se mêler à la course aux phases finales": Charte.MORAL, "Se mêler à la lutte pour les finales": Charte.MORAL, "Top 6": Charte.MORAL, "Top 8": Charte.REPOS, "Construire un effectif compétitif en Champ Rugby": Charte.REPOS, "Maintien": Charte.REPOS}
+const COULEURS_CONSEIL := {"Jouer le titre": Charte.PERTE, "Viser la montée": Charte.CONFIANCE, "Viser le barrage d’accession": Charte.CONFIANCE, "Top 4": Charte.CONFIANCE, "Phases finales": Charte.MORAL, "Se mêler à la course aux phases finales": Charte.MORAL, "Se mêler à la lutte pour les finales": Charte.MORAL, "Top 6": Charte.MORAL, "Top 8": Charte.REPOS, "Maintien": Charte.REPOS}
 ## Attentes longues du catalogue écrites court dans la liste et les filtres (le panneau du club garde le texte entier).
-const CONSEIL_COURT := {"Se mêler à la course aux phases finales": "Phases finales", "Se mêler à la lutte pour les finales": "Phases finales", "Viser le barrage d’accession": "Barrage d’accession", "Construire un effectif compétitif en Champ Rugby": "Effectif compétitif"}
+const CONSEIL_COURT := {"Se mêler à la course aux phases finales": "Phases finales", "Se mêler à la lutte pour les finales": "Phases finales", "Viser le barrage d’accession": "Barrage d’accession"}
+## Attente « Construire un effectif compétitif en <division> » : le nom de la division vient des données, jamais comparé.
+const PREFIXE_EFFECTIF := "Construire un effectif compétitif en "
 ## Paliers écrits du niveau (Amateur → Classe mondiale) : les six couleurs du barème des attributs.
 const COULEURS_PALIER := [Charte.ATTRIBUT_0, Charte.ATTRIBUT_40, Charte.ATTRIBUT_55, Charte.ATTRIBUT_65, Charte.ATTRIBUT_75, Charte.ATTRIBUT_85]
 
@@ -191,7 +193,11 @@ class Crans extends Control:
 			if haut >= 0 and i <= haut: c = couleur if i <= bas else Color(couleur, .45)
 			draw_rect(Rect2(i * (w + ecart), 0, w, size.y), c)
 
+static func _conseil_court(goal: String) -> String:
+	return "Effectif compétitif" if goal.begins_with(PREFIXE_EFFECTIF) else str(CONSEIL_COURT.get(goal, goal))
+
 static func _conseil_couleur(goal: String) -> Color:
+	if goal.begins_with(PREFIXE_EFFECTIF): return Charte.REPOS
 	return COULEURS_CONSEIL.get(goal, Charte.IVOIRE_2)
 
 static func _rang_couleur(rang: int, total: int) -> Color:
@@ -374,7 +380,7 @@ static func _barre_filtres(app: Control, ctx: Dictionary) -> Control:
 	for g: String in buts.keys():
 		if g not in ordre: ordre.append(g)
 	for g: String in ordre:
-		if buts.has(g): pastilles.append(Visuel._filtre_pastille(app, etat, "Creation", g, str(CONSEIL_COURT.get(g, g)), int(buts[g]), _conseil_couleur(g), "trophy"))
+		if buts.has(g): pastilles.append(Visuel._filtre_pastille(app, etat, "Creation", g, _conseil_court(g), int(buts[g]), _conseil_couleur(g), "trophy"))
 	var selected: Dictionary = ctx.selected
 	if not selected.is_empty():
 		var n := 0
@@ -514,7 +520,7 @@ static func _ligne_club(app: Control, corps: GridContainer, club: Dictionary, in
 	c = SelVue._cellule(COLS[5][2])
 	rang.add_child(c.get_meta("enveloppe"))
 	var but := str(club.get("goal", "")).strip_edges()
-	c.add_child(_puce(str(CONSEIL_COURT.get(but, but)), _conseil_couleur(but), "", 17) if not but.is_empty() else _t("—", 20, Charte.IVOIRE_3))
+	c.add_child(_puce(_conseil_court(but), _conseil_couleur(but), "", 17) if not but.is_empty() else _t("—", 20, Charte.IVOIRE_3))
 	# Saison passée
 	c = SelVue._cellule(COLS[6][2])
 	rang.add_child(c.get_meta("enveloppe"))
@@ -745,7 +751,7 @@ static func _bloc_president(app: Control, parent: Node, selected: Dictionary, da
 		var s := Visuel._boite(Charte.PANNEAU_3.lerp(_conseil_couleur(but), .2), Color.TRANSPARENT, Charte.RAYON_PETIT, 4)
 		s.content_margin_left = C.px(10); s.content_margin_right = C.px(10)
 		objectif.add_theme_stylebox_override("panel", s)
-		objectif.add_child(C.label(str(CONSEIL_COURT.get(but, but)), 17, _conseil_couleur(but).lerp(Charte.IVOIRE, .2), true, 700))
+		objectif.add_child(C.label(_conseil_court(but), 17, _conseil_couleur(but).lerp(Charte.IVOIRE, .2), true, 700))
 		objectif.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.add_child(_centrer(objectif))
 	if not defi.is_empty():

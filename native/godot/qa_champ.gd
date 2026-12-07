@@ -67,7 +67,7 @@ func _reception() -> void:
 	var deadline := Time.get_ticks_msec()+60000
 	while app.model.get("meta",{}).get("champCatalogue",[]).size() == 0 and Time.get_ticks_msec()<deadline:
 		await get_tree().process_frame
-	if not _check(app.model.get("meta",{}).get("champCatalogue",[]).size()==116,"catalogue Champ chargé"): return
+	if not _check(app.model.get("meta",{}).get("champCatalogue",[]).size()==116,"catalogue de la Division d’accession anglaise chargé"): return
 	_check(app.model.meta.worldCatalogue.size()==58 and app.model.meta.pacificCatalogue.size()==68 and app.model.meta.japanCatalogue.size()==88 and app.model.meta.nationaleCatalogue.size()==102 and app.model.meta.legacyCatalogue.size()==30,"cinq catalogues précédents préservés")
 	app._navigate("Création")
 	await _settle()
@@ -77,7 +77,7 @@ func _reception() -> void:
 	var pack := OS.get_environment("CD_GODOT_CHAMP_PACK")
 	var final_doc := OS.get_environment("CD_GODOT_CHAMP_FINAL_EXPORT")
 	var full := OS.get_environment("CD_GODOT_CHAMP_EXPECT_COMPLETE") == "1"
-	if not _check(FileAccess.file_exists(pack),"ZIP Champ fourni"): return
+	if not _check(FileAccess.file_exists(pack),"ZIP de la Division d’accession anglaise fourni"): return
 	app.pack_manager.open("creation")
 	await _settle()
 	app.pack_manager.choose_file()
@@ -87,7 +87,7 @@ func _reception() -> void:
 	app.pack_manager.picker.file_selected.emit(pack)
 	if not await _wait(): return
 	var preview: Dictionary = app.pack_manager.preview()
-	if not _check(not preview.is_empty(),"pack Champ reconnu"): return
+	if not _check(not preview.is_empty(),"pack de la Division d’accession anglaise reconnu"): return
 	pack_id = str(preview.id)
 	counts = preview.counts
 	if full:
@@ -119,7 +119,7 @@ func _reception() -> void:
 	if not await _wait(): return
 	_check(int(app.model.club.id)==102 and app.model.meta.leagueId=="champ" and app.model.meta.edition==mode and app.model.calendar.size()==26 and app.model.leagues.size()==11,"création Champ, 26 matchs et onze classements")
 	_check(app.model.packs.career==pack_id and app.model.staff.teams.size()==116,"liaison privée de carrière et staff")
-	_check(app.model.selection.valid,"composition Champ complète")
+	_check(app.model.selection.valid,"composition de la Division d’accession anglaise complète")
 	if full:
 		_check(FileAccess.file_exists(app.model.club.get("logoPath","")),"logo privé accessible")
 		_check(app.model.squad.all(func(p):return FileAccess.file_exists(p.get("portraitPath",""))),"portraits privés de l’effectif accessibles")
@@ -133,13 +133,13 @@ func _reception() -> void:
 	await _settle()
 	var first_date := str(app.model.calendar[0].date)
 	if not await qa._reach_world_match_day(): return
-	if not _check(app.model.get("next") is Dictionary and str(app.model.next.date)==first_date and str(app.model.next.scheduleSource).begins_with("rfu-published"),"arrêt au premier match du calendrier RFU"): return
+	if not _check(app.model.get("next") is Dictionary and str(app.model.next.date)==first_date and str(app.model.next.scheduleSource).begins_with("rfu-published"),"arrêt au premier match du calendrier publié"): return
 	if not await _ask("begin_match",{},"Match"): return
 	await _capture("champ-match-2560")
 	if not await _ask("delegate"): return
 	if not await _ask("finish_round",{},"Bureau"): return
 	if not await qa._close_world_match_week(): return
-	_check(app.model.history.any(func(r):return r.competitionId=="champ" and r.pair.any(func(id):return int(id)==102)),"résultat Champ enregistré")
+	_check(app.model.history.any(func(r):return r.competitionId=="champ" and r.pair.any(func(id):return int(id)==102)),"résultat de la Division d’accession anglaise enregistré")
 	if final_doc.is_empty(): return
 	if not _check(FileAccess.file_exists(final_doc),"témoin de saison complète fourni"): return
 	app.open_file(true)
@@ -152,7 +152,7 @@ func _reception() -> void:
 	if not await _wait(): return
 	if not _check(app.bridge.last_response_ok and app.model.meta.canAdvanceSeason and app.model.meta.edition==mode,"saison complète importée par fichier"): return
 	var championship: Dictionary = app.model.leagues.filter(func(l):return l.id=="champ")[0]
-	_check(championship.get("champion") is Dictionary and not app.model.champBoundary.get("premExchange",true),"titre Champ et frontière PREM sans échange")
+	_check(championship.get("champion") is Dictionary and not app.model.champBoundary.get("premExchange",true),"titre de la Division d’accession anglaise et frontière avec l’Élite anglaise sans échange")
 	if not await _ask("next_season",{"confirmed":true}): return
 	completed_champ_season = _check(int(app.model.meta.season)==2 and app.model.archives.seasons.size()==1,"saison 2 et archive persistantes")
 	if OS.get_environment("CD_GODOT_CHAMP_EXPECT_077") == "1": _receive_077_pools()
@@ -169,7 +169,7 @@ func _reception() -> void:
 
 func _receive_atlas() -> void:
 	var club_id := 30
-	if not _check(int(counts.get("cityPhotos",0)) >= 10 and int(counts.get("stadiumPhotos",0)) >= 10,"inventaire des photos du territoire complet pour la PREM"): return
+	if not _check(int(counts.get("cityPhotos",0)) >= 10 and int(counts.get("stadiumPhotos",0)) >= 10,"inventaire des photos du territoire complet pour l’Élite anglaise"): return
 	if not await _ask("new_career",{"mode":mode,"club":club_id},"Club"): return
 	var photos: Dictionary = app.model.club.presentation.get("photos",{})
 	if not _check(int(app.model.club.id)==club_id and app.model.packs.career==pack_id and photos.has("city") and photos.has("stadium"),"bon club et les deux photos liées au pack"): return
@@ -184,7 +184,7 @@ func _receive_atlas() -> void:
 		_check(credit != null and credit.is_visible_in_tree() and credit.text.contains(photos[key].credit) and credit.tooltip_text.contains(photos[key].source),"crédit visible dans l’EXE : "+key)
 	if OS.get_environment("CD_GODOT_CHAMP_EXPECT_078") == "1":
 		var terms: Array = app.model.squad.filter(func(p):return p.id=="world:prem:112684" or p.id=="world:prem:130283")
-		contracts_verified = _check(terms.size()==2 and terms.all(func(p):return int(p.contractEnd)==1),"deux échéances PREM documentées à la création de carrière")
+		contracts_verified = _check(terms.size()==2 and terms.all(func(p):return int(p.contractEnd)==1),"deux échéances de l’Élite anglaise documentées à la création de carrière")
 		var postponed: Array = app.model.calendar.filter(func(f):return f.competitionId=="prem" and int(f.home.id)==30 and f.venue=="Stade à confirmer")
 		_check(postponed.size()==2,"les deux rencontres déplacées ne sont pas annoncées au stade habituel")
 	await _capture("atlas-prem-territoire-2560")
@@ -211,9 +211,9 @@ func _receive_077_pools() -> void:
 			var league := "urc" if id >= 40 and id < 56 else ("prem" if id >= 30 and id < 40 else ("guest" if id == 56 or id == 57 else "elite"))
 			types[league] += 1
 		counts_by_pool.append(int(types.urc))
-		_check(int(types.elite)==2 and int(types.prem)<=1 and int(types.guest)<=1,"poule Challenge générée équilibrée")
+		_check(int(types.elite)==2 and int(types.prem)<=1 and int(types.guest)<=1,"poule de la Coupe continentale Accession générée équilibrée")
 	counts_by_pool.sort()
-	_check(counts_by_pool==[2,3,3],"URC réparti dans les trois poules futures")
+	_check(counts_by_pool==[2,3,3],"Ligue intercontinentale répartie dans les trois poules futures")
 
 func _receive_077_venue() -> void:
 	if not await _ask("new_career",{"mode":mode,"club":47},"Calendrier"): return

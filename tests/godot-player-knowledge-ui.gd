@@ -204,9 +204,7 @@ func run() -> void:
 	app._navigate("Recrutement");await settle()
 	var observe: Button=app.find_child("ObservePlayer_"+str(target.id).replace(":","_"),true,false)
 	if observe!=null:
-		observe.pressed.emit();await settle()
-		for child in app.get_children():
-			if child is AcceptDialog and child.visible and child!=app.file_dialog:child.confirmed.emit();break
+		observe.pressed.emit();await settle()  # clic direct : plus de boîte de confirmation à valider
 		if not await ready_engine():await stop_failed();return
 		var after: Dictionary=app.model.market.filter(func(p:Dictionary):return p.id==target.id)[0]
 		check(after.scouting.pending and after.knowledge.stage=="unobserved","Confirmation réelle planifie sans révéler immédiatement le joueur")

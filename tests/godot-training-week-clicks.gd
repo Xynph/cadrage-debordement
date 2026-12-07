@@ -160,6 +160,9 @@ func focus_apres_seance() -> void:
 	check(choix != null and choix.visible, "Préparation spécifique ouverte pendant la séance")
 	var boutons: Array[Node] = choix.find_children("CollectiveFocus_*", "Button", true, false) if choix != null else []
 	check(not boutons.is_empty() and boutons.all(func(bouton: Button) -> bool: return not bouton.disabled), "Choix actifs avant la réponse")
+	# Jamais l'effet exact avant d'agir : la préparation spécifique annonce le sens (▲ ▼), pas « +4 points » ni « −2,5 ».
+	var textes_choix := " ".join(PackedStringArray((choix.find_children("*", "Label", true, false) if choix != null else []).map(func(l: Label) -> String: return l.text)))
+	check(not textes_choix.is_empty() and RegEx.create_from_string("[+−]\\d|Jusqu").search(textes_choix) == null, "Préparation spécifique : aucun effet chiffré avant d'agir : " + textes_choix)
 	while app.waiting: await process_frame
 	app.timer.stop()
 	await process_frame

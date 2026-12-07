@@ -1,27 +1,29 @@
 'use strict';
 const legacyAliases=require('./world-legacy-aliases.json');
+// Noms des compétitions : source unique competition-identities.cjs.
+const {nameOf}=require('./competition-identities.cjs');
 
 const PACIFIC=Object.freeze({
  id:'rugby-world-2026-11-09-pacific-v2',version:2,baseId:'rugby-world-2026-11-08-v1',baseCount:58,count:10,
  label:'Pacifique',prefix:'srp:',group:()=> 'srp',provenance:'pacificExtension',
- leagues:[{id:'srp',name:'Super Rugby Pacific',country:'NZ/AU/FJ'}],
+ leagues:[{id:'srp',name:nameOf('srp'),country:'NZ/AU/FJ'}],
 });
 const JAPAN=Object.freeze({
  id:'rugby-world-2026-11-09-japan-v3',version:3,baseId:PACIFIC.id,baseCount:68,count:20,
  label:'Japon',prefix:'jlo:',group:i=>i<12?'jlo-d1':'jlo-d2',provenance:'japanExtension',
- leagues:[{id:'jlo-d1',name:'Japan Rugby League One · Division 1',country:'JP'},{id:'jlo-d2',name:'Japan Rugby League One · Division 2',country:'JP'}],
+ leagues:[{id:'jlo-d1',name:nameOf('jlo-d1'),country:'JP'},{id:'jlo-d2',name:nameOf('jlo-d2'),country:'JP'}],
 });
 
 const NATIONALE=Object.freeze({
  id:'rugby-world-2026-11-09-nationale-v4',version:4,baseId:JAPAN.id,baseCount:88,count:14,
- label:'Nationale',prefix:'nat:slot-',group:()=> 'nationale',provenance:'nationaleExtension',
- leagues:[{id:'nationale',name:'Nationale',country:'FR'}],
+ label:nameOf('nationale'),prefix:'nat:slot-',group:()=> 'nationale',provenance:'nationaleExtension',
+ leagues:[{id:'nationale',name:nameOf('nationale'),country:'FR'}],
 });
 
 const CHAMP=Object.freeze({
  id:'rugby-world-2026-11-09-champ-v5',version:5,baseId:NATIONALE.id,baseCount:102,count:14,
- label:'Champ Rugby',prefix:'champ:slot-',group:()=> 'champ',provenance:'champExtension',
- leagues:[{id:'champ',name:'Champ Rugby',country:'ENG'}],
+ label:nameOf('champ'),prefix:'champ:slot-',group:()=> 'champ',provenance:'champExtension',
+ leagues:[{id:'champ',name:nameOf('champ'),country:'ENG'}],
 });
 
 function compose(base,extension,variant){
@@ -62,7 +64,7 @@ function compose(base,extension,variant){
   const roles=['Pilier gauche','Talonneur','Pilier droit','Deuxième ligne','Troisième ligne','Numéro 8','Demi de mêlée','Demi d’ouverture','Centre','Ailier','Arrière'];
   check(object(position)&&Object.entries(position).every(([pid,item])=>expected.has(pid)&&object(item)&&Object.keys(item).length===2&&
    Array.isArray(item.roles)&&item.roles.length>=1&&new Set(item.roles).size===item.roles.length&&item.roles.every(x=>roles.includes(x))&&
-   Array.isArray(item.sources)&&item.sources.length>=1&&item.sources.every(x=>/^nat-source-[0-9a-f]{16}$/.test(x))),'qualifications de la Nationale');
+   Array.isArray(item.sources)&&item.sources.length>=1&&item.sources.every(x=>/^nat-source-[0-9a-f]{16}$/.test(x))),'qualifications de la Division fédérale française');
  }
  if(version===3&&extension.japanCategories!==undefined){
   const categories=extension.japanCategories,expected=new Set([...newIds,...moves]);

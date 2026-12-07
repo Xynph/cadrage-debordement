@@ -79,6 +79,18 @@ func run() -> void:
    await capture("support-"+str(index)+"-"+str(dimensions.x))
  await command("snapshot")
  check(app.model.hash() == before and FileAccess.get_sha256(disk) == bytes, "Navigation et devis purs")
+ # Décision de Léo (23/11) : aucun chiffre d'effet exact avant d'agir ; flèches et estimation du staff seulement.
+ root.size = Vector2i(1280,720)
+ var staff_page: Node = await open_tab(0)
+ var interdits := ["→", "prévu", "+", "−"]
+ var lus := 0
+ for prefixe in ["SupportLienCondition_","SupportLienMoral_","SupportLienConfiance_","SupportLienGain_"]:
+  for zone: Node in staff_page.find_children(prefixe + "*", "Control", true, false):
+   lus += 1
+   for enfant: Node in [zone] + zone.find_children("*", "Control", true, false):
+    var lu: String = (enfant as Control).tooltip_text + (" " + (enfant as Label).text if enfant is Label else "")
+    check(interdits.all(func(m: String): return not lu.contains(m)), "Aucun effet chiffré avant d'agir · " + str(zone.name) + " · " + lu)
+ check(lus >= 6, "Jauges et gains du staff lus (" + str(lus) + ")")
  # Règle de Léo : chaque anneau, jauge, chiffre ou pastille ouvre l'écran qui le détaille (vrai clic, jamais de fenêtre).
  root.size = Vector2i(1920,1080)
  var liens := [["SupportLien_Condition","Effectif"],["SupportLien_Moral","Vestiaire"],["SupportLien_Confiance","Stratégie"],["SupportLien_Sous65","Effectif"],["SupportLien_Sous85","Effectif"],["SupportLienCondition_cohesion","Effectif"],["SupportLienMoral_cohesion","Vestiaire"],["SupportLienConfiance_cohesion","Stratégie"],["SupportLienJoueurs_cohesion","Effectif"],["SupportLienPlan_proteger","Préparation"],["SupportLienGain_proteger","Préparation"]]
@@ -112,19 +124,27 @@ func run() -> void:
  page.find_child("SupportBriefing_pack",true,false).pressed.emit(); await wait_command()
  check(app.model.clubLife.clubSupport.briefing.selected == "pack", "Briefing réel enregistré")
  page = await open_tab(1)
+ # Aucun chiffre d'effet avant d'agir dans l'onglet Médical : ni « +8 », ni « −12 », ni infobulle chiffrée.
+ var chiffre_effet := ""
+ var onglet_medical: Control = page.find_child("SupportTabs", true, false).get_tab_control(1)
+ for noeud: Node in onglet_medical.find_children("*", "Label", true, false) + onglet_medical.find_children("*", "Button", true, false):
+  var texte := str(noeud.get("text")) + " " + str(noeud.get("tooltip_text"))
+  for i in texte.length() - 1:
+   if (texte[i] == "+" or texte[i] == "−") and texte[i + 1] >= "0" and texte[i + 1] <= "9": chiffre_effet = texte
+ check(chiffre_effet.is_empty(), "Onglet Médical : aucun effet chiffré avant d'agir · " + chiffre_effet)
  # La liste médicale contient aussi les joueurs en reprise (sans blessure) : le choix de protocole ne concerne que les blessés.
  var injured: Dictionary = {}
  for candidate: Dictionary in app.model.clubLife.clubSupport.medical.players:
   if int(candidate.injury) > 0: injured = candidate; break
  check(not injured.is_empty(), "Le blessé préparé est présent : parcours médical obligatoire")
  if injured.is_empty():
-  check(page.find_children("MedicalProtocol_*", "OptionButton", true, false).is_empty(), "Aucun sélecteur de protocole sans joueur blessé")
+  check(page.find_children("MedicalProtocol_*", "Button", true, false).is_empty(), "Aucun choix de protocole sans joueur blessé")
  else:
-  var picker: OptionButton = page.find_child("MedicalProtocol_"+str(injured.id).replace(":","_"),true,false)
-  check(picker != null, "Sélecteur de protocole du blessé")
+  # Clic direct : le premier suivi de la liste se choisit et se valide d'un seul clic (plus de sélecteur ni de bouton Confirmer).
+  var picker: Button = page.find_child("MedicalProtocol_"+str(injured.id).replace(":","_")+"_"+str(app.model.clubLife.clubSupport.medical.protocols[0].key),true,false)
+  check(picker != null and page.find_child("MedicalChoose_"+str(injured.id).replace(":","_"),true,false) == null, "Choix de protocole du blessé, sans bouton Confirmer")
   if picker != null:
-   picker.select(0)
-   page.find_child("MedicalChoose_"+str(injured.id).replace(":","_"),true,false).pressed.emit(); await wait_command()
+   picker.pressed.emit(); await wait_command()
    var followed: Array = app.model.clubLife.clubSupport.medical.players.filter(func(x: Dictionary): return x.id == injured.id)
    check(not followed.is_empty() and followed[0].protocol == "prudent", "Protocole du contrôle médical")
  page = await open_tab(2)

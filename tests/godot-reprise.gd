@@ -122,7 +122,7 @@ func run() -> void:
 	check(suivis!=null and format_compte.search(suivis.text)!=null,"Championnats suivis : compte affiché")
 	check(app.find_child("CreationLeagueDetailNames",true,false)==null and app.find_child("CreationLeagueDetailOpen",true,false)==null,"Anciens nœuds de la liste de noms retirés")
 	var pays := 0
-	for code in ["FR","GB","URC","SRP","JP"]:
+	for code in ["FR","GB","INT","SRP","JP"]:
 		if app.find_child("CreationLeagueCountry_"+code,true,false)!=null: pays += 1
 	check(pays>=3,"Au moins 3 blocs pays (%d)" % pays)
 	var mine := app.find_child("CreationLeagueCard_elite",true,false) as Button

@@ -103,12 +103,12 @@ test('Une amende EQP enregistrée sans moyenne explique la sanction dans les deu
   const saison = courrier('quota_amende', 0, faits).corps;
   const bilan = courrier('quota_amende', 1, faits).corps;
   assert.match(saison, /Sur la saison de l’Élite anglaise, le quota de joueurs sélectionnables pour l'Angleterre n'a pas été atteint\. La ligue nous inflige une amende de 50 000 €/);
-  assert.match(bilan, /Le quota EQP de l’Élite anglaise n'a pas été atteint sur 26 journées\. Amende : 50 000 €/);
-  assert.match(courrier('quota_amende', 1, { ...faits, feuilles: undefined }).corps, /Le quota EQP de l’Élite anglaise n'a pas été atteint\. Amende : 50 000 €/);
+  assert.match(bilan, /Le quota de joueurs qualifiés de l’Élite anglaise n'a pas été atteint sur 26 journées\. Amende : 50 000 €/);
+  assert.match(courrier('quota_amende', 1, { ...faits, feuilles: undefined }).corps, /Le quota de joueurs qualifiés de l’Élite anglaise n'a pas été atteint\. Amende : 50 000 €/);
   for (const [moyenne, joueurs] of [[0, 'joueur sélectionnable'], ['1,5', 'joueur sélectionnable'], ['2,5', 'joueurs sélectionnables']]) {
     const avecMoyenne = { ...faits, moyenne };
     assert.ok(courrier('quota_amende', 0, avecMoyenne).corps.includes(`ont compté ${moyenne} ${joueurs} pour l'Angleterre`));
-    assert.ok(courrier('quota_amende', 1, avecMoyenne).corps.includes(`La moyenne de ${moyenne} EQP par feuille`));
+    assert.ok(courrier('quota_amende', 1, avecMoyenne).corps.includes(`La moyenne de ${moyenne} joueurs qualifiés par feuille`));
   }
 });
 
@@ -252,5 +252,5 @@ test('La Réception reprend les noms du pack sans changer les courriers sauvegar
   assert.equal(mails.find(mail => mail.id === doublon.id).sujet, 'Doublon face à Sporting (s) : 1 international manque');
   const amende = mails.find(mail => mail.id === quota.id);
   assert.equal(amende.status, 'classe');
-  assert.ok(amende.corps.includes(`Le quota EQP de la ${nomLigue} n'a pas été atteint sur 26 journées`), amende.corps);
+  assert.ok(amende.corps.includes(`Le quota de joueurs qualifiés de la ${nomLigue} n'a pas été atteint sur 26 journées`), amende.corps);
 });

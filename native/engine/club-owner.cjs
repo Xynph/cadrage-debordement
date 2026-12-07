@@ -72,7 +72,7 @@ function changements(clubs, saison, reputation) {
 }
 const LIBELLES = Object.freeze({ association: 'association', entreprise: 'groupe actionnaire', mecene: 'mécène' });
 function annonce(nom, x) {
-  if (x.vers === 'mecene') return `${nom} change de mains : un investisseur reprend le club et promet de l’amener en Top 14. Le club passe d’un ${LIBELLES[x.de] ?? 'propriétaire'} à un mécène.`;
+  if (x.vers === 'mecene') return `${nom} change de mains : un investisseur reprend le club et promet de l’amener dans l’Élite française. Le club passe d’un ${LIBELLES[x.de] ?? 'propriétaire'} à un mécène.`;
   const pourquoi = { descente: 'après la descente', resultats: 'après une saison au fond du classement', pertes: 'après trois saisons de pertes' }[x.raison] ?? '';
   return `${nom} : le mécène se retire ${pourquoi}. Le club ${x.vers === 'association' ? 'revient à ses adhérents, sans personne pour combler un déficit' : 'est repris par un groupe actionnaire, plus regardant sur les comptes'}.`;
 }

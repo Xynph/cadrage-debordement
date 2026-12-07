@@ -331,11 +331,17 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	hero.add_child(identite)
 	D.place(identite,Rect2(300,106,1220,34))
 	var autres := Roster.secondary_tooltip(player,app.model)
-	# Petite fenêtre : le plancher de 12 px ne laisse pas la place à cette ligne ; les postes restent dans la carte Postes.
-	if autres != "—" and not C.dense():
+	if autres != "—":
 		var noms: Array[String] = []
 		for ligne: String in autres.split("\n"): noms.append(ligne.get_slice(" · ",1))
-		D.text(hero,300,166,"Autres postes : "+", ".join(noms),19,Charte.IVOIRE_2,500,1220,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerOtherRoles"
+		if not C.dense():
+			D.text(hero,300,166,"Autres postes : "+", ".join(noms),19,Charte.IVOIRE_2,500,1220,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerOtherRoles"
+		else:
+			# Petite fenêtre (plancher de 12 px) : pas de place entre l'identité et le verdict ; les autres postes suivent
+			# le poste principal sur la ligne du haut, jusqu'au filet du Niveau (04/12/2026).
+			var haut := hero.get_node("FullPlayerKicker") as Label
+			var debut := 300.0 + haut.get_theme_font("font").get_string_size(haut.text,HORIZONTAL_ALIGNMENT_LEFT,-1,haut.get_theme_font_size("font_size")).x/C.density + 4.0
+			D.text(hero,debut,36,"· AUTRES POSTES : "+", ".join(noms).to_upper(),17,Charte.IVOIRE_2,700,1580.0-debut).name = "PlayerOtherRoles"
 	_verdict(hero,app,player,source)
 	# Niveau et potentiel, à droite du bandeau.
 	D.line(hero,Vector2(1600,22),Vector2(1601,188),Color(Charte.FILET,.9))
@@ -385,10 +391,9 @@ static func _verdict(hero: Panel, app: Control, player: Dictionary, source: Stri
 	var fin := Commune.echeance(app,player)
 	if source == "squad" and fin != "—":
 		var police := C.BODY
-		var x := 322.0 + (police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(C.plancher,C.px(22))).x/C.density if not texte.is_empty() else 0.0)
-		if not texte.is_empty():
-			D.text(hero,x+4,202,"·",22,Charte.IVOIRE,600,20)
-			x += 18
+		var corps_verdict := maxi(C.plancher,C.px(22))
+		var fin_texte := 322.0 + (police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,corps_verdict).x/C.density if not texte.is_empty() else 0.0)
+		var x := fin_texte + (18.0 if not texte.is_empty() else 0.0)
 		var lien := _lien(hero,Rect2(x,172,0,36),"contrat jusqu’en "+fin,func():
 			app.management_ui.immersive_player_tab = 3
 			app._render()
@@ -403,6 +408,14 @@ static func _verdict(hero: Panel, app: Control, player: Dictionary, source: Stri
 		var marge_bas := style_lien.get_margin(SIDE_BOTTOM) if style_lien != null else 0.0
 		var base_locale := marge_haut + (lien.size.y - marge_haut - marge_bas - police_lien.get_height(corps_lien)) / 2.0 + police_lien.get_ascent(corps_lien)
 		lien.position.y = ligne.position.y + ligne.get_theme_font("font").get_ascent(ligne.get_theme_font_size("font_size")) - base_locale
+		# Point centré entre la fin du verdict et le début du TEXTE du lien (marge de son style comprise), même police
+		# que le verdict : « 100 % · contrat » garde deux espaces égaux à toute résolution (04/12/2026, 1280 × 720).
+		if not texte.is_empty():
+			var largeur_point := police.get_string_size("·",HORIZONTAL_ALIGNMENT_LEFT,-1,corps_verdict).x/C.density
+			var debut_lien := x + (style_lien.get_margin(SIDE_LEFT) if style_lien != null else 0.0)/C.density
+			var point := D.text(hero,fin_texte + (debut_lien - fin_texte - largeur_point)/2.0,202,"·",22,Charte.IVOIRE,600,0,HORIZONTAL_ALIGNMENT_LEFT,true)
+			point.name = "PlayerVerdictPoint"
+			point.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 static func _onglet(page: Control, app: Control, zone: Rect2, texte: String, index: int, choisi: bool) -> void:
 	var id := "FullPlayerTab"+str(index)
@@ -742,7 +755,7 @@ static func _usage(card:Panel,app:Control,player:Dictionary) -> void:
 	D.button(card,Rect2(946,181,670,48),"Ouvrir ma note",func():Notes.open(app,str(player.id)),false,"mail",true,app.accent,"OpenPlayerNoteFromUsage")
 
 ## Nom lisible de la compétition d'une ligne d'historique : le nom affiché du championnat (identités de compétition
-## appliquées au modèle, comme partout dans le jeu), pas l'identifiant interne du registre (« Champ Rugby »).
+## appliquées au modèle, comme partout dans le jeu), pas l'identifiant interne du registre (nom du registre).
 static func _competition(model:Dictionary,ligne:Dictionary) -> String:
 	var id := str(ligne.get("competitionId",""))
 	if not id.is_empty():

@@ -39,9 +39,21 @@ static func effets(detail: String, taille: int = 16) -> HFlowContainer:
 		var positif := trouve.get_string(2) == "+"
 		var libelle := trouve.get_string(1).strip_edges().to_lower()
 		var court: String = LIBELLES.get(libelle, libelle)
-		flux.add_child(Pastilles.pastille("%s %s%s %s" % ["▲" if positif else "▼", "+" if positif else "−", trouve.get_string(3), court], Pastilles.VERT if positif else Pastilles.ROUGE, "", detail, taille))
-	if not trouve_un or not suivi.is_empty(): flux.add_child(Pastilles.pastille("", Pastilles.ORANGE, "clock", detail, taille))
+		# Jamais l'effet exact avant d'agir (règle « incertitude », 23/11/2026) : la flèche et le mot, ni chiffre ni infobulle chiffrée.
+		flux.add_child(Pastilles.pastille("%s %s" % ["▲" if positif else "▼", court], Pastilles.VERT if positif else Pastilles.ROUGE, "", sans_chiffres(detail), taille))
+	if not trouve_un or not suivi.is_empty(): flux.add_child(Pastilles.pastille("", Pastilles.ORANGE, "clock", sans_chiffres(detail), taille))
 	return flux
+
+## Texte du moteur sans ses chiffres d'effet (« Satisfaction +4 ; moral +1 » → « Satisfaction ▲ ; moral ▲ »).
+static func sans_chiffres(detail: String) -> String:
+	var expression := RegEx.create_from_string("\\s*([+\\-−])\\s*\\d+")
+	var texte := detail
+	# Quantités en « points » (« jusqu'à 5 points de condition », « 1 point de condition ») : jamais le nombre avant d'agir.
+	texte = RegEx.create_from_string("(jusqu['’]à\\s+)?\\d+\\s+points?\\s+de\\s+").sub(texte, "de la ", true)
+	texte = RegEx.create_from_string("(jusqu['’]à\\s+)?\\d+\\s+points?").sub(texte, "des points", true)
+	for trouve in expression.search_all(texte):
+		texte = texte.replace(trouve.get_string(0), " ▲" if trouve.get_string(1) == "+" else " ▼")
+	return texte
 
 ## Carte cliquable : contenu libre, survol et focus de la charte, toute la surface déclenche l'action.
 static func carte(contenu: Control, action: Callable, id: String, bulle: String, couleur: Color, actif: bool = true, choisi: bool = false) -> PanelContainer:
@@ -109,7 +121,7 @@ static func ligne_action(id_reponse: String, libelle: String, detail: String, ac
 	var fleche := C.label("›", 26, Charte.IVOIRE_2, true, 700)
 	fleche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(fleche)
-	return carte(ligne, action, id, "%s · %s" % [libelle, detail], style[1], actif)
+	return carte(ligne, action, id, "%s · %s" % [libelle, sans_chiffres(detail)], style[1], actif)
 
 ## Tuile de promesse : chrono, minutes, ▲ respect / ▼ non-respect.
 static func tuile_promesse(minutes: int, action: Callable, id: String, actif: bool) -> PanelContainer:
@@ -120,8 +132,9 @@ static func tuile_promesse(minutes: int, action: Callable, id: String, actif: bo
 	tete.add_child(chiffre)
 	colonne.add_child(tete)
 	var pastilles := C.h(6)
-	pastilles.add_child(Pastilles.pastille("▲ +8", Pastilles.VERT, "", "Promesse tenue : +8 satisfaction.", 15))
-	pastilles.add_child(Pastilles.pastille("▼ −10", Pastilles.ROUGE, "", "Promesse rompue : −10 satisfaction.", 15))
+	# Jamais l'effet exact avant d'agir : tendances seules (règle « incertitude »).
+	pastilles.add_child(Pastilles.pastille("▲", Pastilles.VERT, "", "Promesse tenue : sa satisfaction monte.", 15))
+	pastilles.add_child(Pastilles.pastille("▼", Pastilles.ROUGE, "", "Promesse rompue : sa satisfaction chute.", 15))
 	pastilles.add_child(Pastilles.pastille("3 m.", Pastilles.BLEU, "calendar", "Sur trois rencontres.", 15))
 	colonne.add_child(pastilles)
 	var tuile := carte(colonne, action, id, "Promettre %d minutes sur trois rencontres" % minutes, Pastilles.TURQUOISE, actif)

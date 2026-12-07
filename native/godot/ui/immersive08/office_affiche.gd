@@ -10,7 +10,7 @@ static func compte_a_rebours(app: Control, fixture: Dictionary) -> String:
 	var arrivee := Time.get_unix_time_from_datetime_string(date)
 	if depart <= 0 or arrivee <= 0: return ""
 	var jours := int(roundf((arrivee - depart) / 86400.0))
-	var nom: String = JOURS[int(Time.get_datetime_dict_from_datetime_string(date, false).get("weekday", 0))]
+	var nom: String = JOURS[int(Time.get_datetime_dict_from_unix_time(arrivee).weekday)]
 	if jours < 0: return ""
 	if jours == 0: return "AUJOURD’HUI"
 	if jours == 1: return "DEMAIN"

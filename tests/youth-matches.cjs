@@ -41,8 +41,8 @@ test('Une saison mondiale : 116 centres, vraies compétitions, ~20 matchs par é
  // Projection lisible du club joué (Toulouse) sans écriture.
  const before=again.run('JSON.stringify(S)'),view=json(again,`nativeSystems.domain('youthMatches').project()`);
  assert.equal(again.run('JSON.stringify(S)'),before);
- assert.equal(view.available,true);assert.ok(view.competitions.some(c=>c.name==='Élite Crabos'&&c.tables.length));
- assert.ok(view.results.crabos.length&&view.players.length===json(again,'S.development.academy.length'));
+ assert.equal(view.available,true);assert.ok(view.competitions.some(c=>c.name==='Élite Juniors'&&c.tables.length));
+ assert.ok(view.results.juniors.length&&view.players.length===json(again,'S.development.academy.length'));
  again.close();
 });
 
@@ -84,7 +84,7 @@ test('Page de suivi du centre branchée (#626) et compteur des sélections jeune
  const page=json(h,`nativeSystems.domain('academyFollowUp').project()`);
  assert.equal(page.matchCap.connected,true);
  assert.equal(page.competitions.available,true);
- assert.ok(page.competitions.competitions.some(c=>c.name==='Élite Crabos'&&c.standings.length&&c.results.length));
+ assert.ok(page.competitions.competitions.some(c=>c.name==='Élite Juniors'&&c.standings.length&&c.results.length));
  const row=page.players.find(p=>p.matchCap&&p.matchCap.count>0);assert.ok(row,'charge affichée');
  const id=JSON.stringify(row.id);
  assert.equal(h.run(`CDYouthCompetitions.appearances(S,${id})`),row.matchCap.count);
