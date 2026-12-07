@@ -153,7 +153,7 @@ func _voile() -> void:
 	add_child(voile)
 
 func _placer() -> void:
-	if not is_instance_valid(panneau): return
+	if not is_inside_tree() or not is_instance_valid(panneau): return
 	var marge := float(m(10, 6))
 	var bas := score.get_global_rect().end.y - get_global_rect().position.y if is_instance_valid(score) else 0.0
 	var haut := bas + marge
@@ -229,6 +229,9 @@ func _redessiner() -> void:
 	_remplir.call_deferred()
 
 func _remplir() -> void:
+	# Un choix qui redimensionne le jeu (mode de fenêtre, écran) reconstruit la fenêtre avant ce redessin différé :
+	# l'ancienne, sortie de l'arbre, n'a plus rien à redessiner.
+	if not is_inside_tree(): return
 	var focalise := get_viewport().gui_get_focus_owner()
 	var garde := ""
 	if focalise != null and (_corps.is_ancestor_of(focalise) or _barre.is_ancestor_of(focalise)): garde = str(focalise.name)
@@ -282,12 +285,13 @@ func _confort() -> void:
 		["tv", "tactical", "action"].find(profile.data.camera), VIOLET, func(i: int): _regler("camera", ["tv", "tactical", "action"][i]))
 	for bouton: Button in cameras:
 		bouton.disabled = calme
-		bouton.tooltip_text = "Mode calme : caméra tactique fixe." if calme else ""
+		bouton.tooltip_text = "Choix différé : le mode calme utilise une caméra tactique fixe." if calme else "Caméra appliquée à la scène du match."
 	_segments(_ligne("Qualité de la scène", "oeil", VIOLET), "PreferencesQuality", ["Économie", "Équilibrée", "Détaillée"],
 		["economy", "balanced", "detail"].find(profile.data.quality), VIOLET, func(i: int): _regler("quality", ["economy", "balanced", "detail"][i]))
 	var mouvements := _ligne("Mouvements réduits", "calme", VIOLET)
 	var motion := _bascule(mouvements, "PreferencesMotion", calme, VIOLET, func(v: bool): _regler("reduced_motion", v))
-	motion.tooltip_text = "Mode calme : caméra tactique fixe."
+	motion.tooltip_text = "Le mode calme garde une caméra tactique fixe. Les joueurs, les sons et les bulles restent disponibles."
+	_infobulle(mouvements, motion.tooltip_text)
 	motion.accessibility_name = "Mouvements réduits"
 	var championnats := _monde()
 	if not championnats.is_empty():
@@ -296,6 +300,7 @@ func _confort() -> void:
 			if bool(league.get("next", league.get("detailed", true))): suivis.append(str(league.get("id", "")))
 		_groupe("Vitesse du monde", "monde", ORANGE)
 		var ligne := _ligne("Championnats suivis", "monde", ORANGE)
+		_infobulle(ligne, "Les autres championnats sont suivis en consultation.")
 		var nombre := _texte(str(suivis.size()), Charte.TITRE_EXTRA, m(24, 20), ORANGE)
 		nombre.name = "PreferencesLeagueCount"
 		ligne.add_child(nombre)
@@ -304,7 +309,7 @@ func _confort() -> void:
 	_groupe("Sauvegarde", "sauve", SARCELLE)
 	var rangs := _segments(_ligne("Automatique", "sauve", SARCELLE), "PreferencesAutosave", ["Chaque jour", "Chaque semaine", "Chaque mois"],
 		maxi(0, profile.AUTOSAVE.find(str(profile.data.get("autosave", "semaine")))), SARCELLE, func(i: int): _regler("autosave", profile.AUTOSAVE[i]))
-	for bouton: Button in rangs: bouton.tooltip_text = "Chaque décision est notée aussitôt."
+	for bouton: Button in rangs: bouton.tooltip_text = "Sauvegarde complète à la fin d’une avance du calendrier. Chaque décision est notée aussitôt ; la fermeture et « Sauvegarder » enregistrent toujours tout."
 	var guide: Variant = app.coach.profile if is_instance_valid(app.get("coach")) and app.coach.get("profile") != null else null
 	if guide != null:
 		_groupe("Gabi", "gabi", DORE)
@@ -313,7 +318,7 @@ func _confort() -> void:
 			else: PremiersPasGuide.masquer(guide))
 		pas.accessibility_name = "Premiers pas · Gabi"
 
-## Cinq crans, comme les cinq étoiles de la jauge commune (ui/league_detail_view.gd).
+## Cinq crans, comme les cinq étoiles de la jauge commune (ui/league_detail_view.gd), à la couleur de son niveau.
 func _vitesse(ligne: HBoxContainer, suivis: Array) -> void:
 	var crans := _h(5)
 	crans.name = "PreferencesLeagueSpeed"
@@ -326,16 +331,18 @@ func _vitesse(ligne: HBoxContainer, suivis: Array) -> void:
 		crans.add_child(cran)
 	ligne.add_child(crans)
 	var rafraichir := func():
-		var pleins := int(LeagueDetail.estimate(LeagueDetail.benchmark(app).get("costs", {}), suivis).get("stars", 0))
+		var estimation := LeagueDetail.estimate(LeagueDetail.benchmark(app).get("costs", {}), suivis)
+		var pleins := int(estimation.get("stars", 0))
+		var teinte := LeagueDetail.state_color(estimation.get("level", {}), true)
 		crans.set_meta("stars", pleins)
 		for cran: Panel in crans.get_children():
-			cran.add_theme_stylebox_override("panel", _boite(ORANGE if cran.get_index() < pleins else Color(1, 1, 1, .12), 4))
+			cran.add_theme_stylebox_override("panel", _boite(teinte if cran.get_index() < pleins else Color(1, 1, 1, .12), 4))
 	rafraichir.call()
 	LeagueDetail.watch_benchmark(app, crans, rafraichir)
 
 func _sons() -> void:
 	var titre := _groupe("Interface et stade", "son", BLEU)
-	var info := PastillesClub.info("Les sons d’interface et l’ambiance du stade ont chacun leur volume. 0 coupe le canal.", "i", "PreferencesSoundInfo")
+	var info := PastillesClub.info("Les sons d’interface et l’ambiance du stade ont chacun leur volume. 0 coupe le canal. L’ambiance accompagne le direct visible. Le volume global garde son réglage.", "i", "PreferencesSoundInfo")
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	titre.add_child(info)
 	var interface := _volume(_ligne("Sons d’interface", "son", BLEU), "PreferencesInterfaceVolume", int(son.get_value("interface_volume")) if son != null else 0, BLEU,
@@ -359,21 +366,24 @@ func _affichage() -> void:
 		app._set_display_mode(Window.MODE_FULLSCREEN if i == 0 else Window.MODE_MAXIMIZED)
 		_redessiner())
 	modes[0].name = "PreferencesFullscreen"
+	modes[0].tooltip_text = "Mode par défaut à chaque lancement du jeu. Le mode de fenêtre s’applique à cette session."
 	modes[1].name = "PreferencesWindowed"
+	modes[1].tooltip_text = "Occupe tout l’espace disponible sur l’écran choisi, avec la barre des tâches accessible."
 	var salaires := _segments(_ligne("Salaires", "salaire", BLEU), "PreferencesSalaryPeriod", ["Semaine", "Mois", "Année"],
 		["weekly", "monthly", "annual"].find(profile.data.salary_period), BLEU, func(i: int):
 			_regler("salary_period", ["weekly", "monthly", "annual"][i])
 			app.call_deferred("_render", false))
 	for bouton: Button in salaires: bouton.tooltip_text = Salaires.CONVENTION
-	_segments(_ligne("Éclairage du stade", "lumiere", BLEU), "PreferencesStadiumLighting", ["Jour", "Soirée"],
+	var eclairage := _segments(_ligne("Éclairage du stade", "lumiere", BLEU), "PreferencesStadiumLighting", ["Jour", "Soirée"],
 		1 if profile.data.stadium == "evening" else 0, BLEU, func(i: int): _regler("stadium", ["day", "evening"][i]))
+	for bouton: Button in eclairage: bouton.tooltip_text = "Le réglage s’applique au stade 3D et est conservé pour les prochains matchs."
 	_groupe("Continuer s’arrête sur", "message", SARCELLE)
 	var messages := _segments(_ligne("Messages", "message", SARCELLE), "PreferencesContinueMessages", ["Importants", "Tous", "Aucun"],
 		maxi(0, ["importants", "tous", "aucun"].find(str(profile.data.get("continue_messages", "importants")))), SARCELLE,
 		func(i: int): _regler("continue_messages", ["importants", "tous", "aucun"][i]))
 	var blessures := _segments(_ligne("Blessures", "soin", SARCELLE), "PreferencesContinueInjuries", ["Titulaires", "Tout l’effectif"],
 		1 if profile.data.get("continue_injuries") == "effectif" else 0, SARCELLE, func(i: int): _regler("continue_injuries", ["titulaires", "effectif"][i]))
-	for bouton: Button in messages + blessures: bouton.tooltip_text = "Matchs, rendez-vous et décisions obligatoires arrêtent toujours « Continuer »."
+	for bouton: Button in messages + blessures: bouton.tooltip_text = "Les matchs, rendez-vous et décisions obligatoires arrêtent toujours « Continuer », comme les moments à savoir (veille et lendemain de match, rapport médical, fin de phase, mi-saison, marché, recruteur), parfois plusieurs fois le même jour."
 	_groupe("Ailleurs", "cadenas", DORE)
 	_apres_le_match(_ligne("Personnalisation", "perso", DORE), "PreferencesPack")
 	_apres_le_match(_ligne("Aide du coach", "aide", DORE), "PreferencesCoachHelp")
@@ -394,14 +404,34 @@ func _ecrans(ligne: HBoxContainer) -> void:
 	else:
 		liste.select(choisi + 1)
 	liste.disabled = nombre == 0
-	liste.tooltip_text = "Automatique : l’écran du lancement."
+	liste.tooltip_text = "Automatique conserve l’écran choisi au lancement. Un écran sélectionné est mémorisé."
 	liste.custom_minimum_size = Vector2(m(300, 250), m(34, 30))
 	liste.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	liste.clip_text = true
 	_police(liste, Charte.TITRE_GRAS, m(16, 14), Charte.IVOIRE)
 	_habiller(liste, Color(0, 0, 0, .3), Color(1, 1, 1, .10), Color(0, 0, 0, 0), m(14, 12))
+	_habiller_liste(liste.get_popup())
 	liste.item_selected.connect(func(i: int): _regler("display_screen", i - 1))
 	ligne.add_child(liste)
+
+## La liste déroulée suit la fenêtre : même police, même taille à toute résolution, fond anthracite.
+func _habiller_liste(deroulant: PopupMenu) -> void:
+	deroulant.add_theme_font_override("font", Charte.TITRE_GRAS)
+	deroulant.add_theme_font_size_override("font_size", m(18, 15))
+	deroulant.add_theme_constant_override("v_separation", m(14, 10))
+	deroulant.add_theme_constant_override("h_separation", m(10, 8))
+	for cle in ["font_color", "font_hover_color"]: deroulant.add_theme_color_override(cle, Charte.IVOIRE)
+	deroulant.add_theme_color_override("font_disabled_color", GRIS)
+	var fond := _boite(MenuJoueur.PAL.fond, m(12, 10))
+	fond.set_content_margin_all(m(8, 6))
+	fond.border_color = Color(1, 1, 1, .18)
+	fond.set_border_width_all(1)
+	deroulant.add_theme_stylebox_override("panel", fond)
+	deroulant.add_theme_stylebox_override("hover", _boite(MenuJoueur.PAL.case, m(8, 6)))
+	var mis := _rond(BLEU, m(14, 12))
+	var vide := _rond(Color("5a6266"), m(14, 12))
+	for cle in ["radio_checked", "radio_checked_disabled"]: deroulant.add_theme_icon_override(cle, mis)
+	for cle in ["radio_unchecked", "radio_unchecked_disabled"]: deroulant.add_theme_icon_override(cle, vide)
 
 ## Touches : une puce et le nom de l'action ; l'explication reste au survol.
 func _touches() -> void:
@@ -440,6 +470,11 @@ func _ligne(nom: String, icone: String, teinte: Color) -> HBoxContainer:
 	libelle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.add_child(libelle)
 	return ligne
+
+## Infobulle sur toute la ligne (libellé compris).
+func _infobulle(ligne: Control, texte: String) -> void:
+	ligne.tooltip_text = texte
+	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
 
 ## Choix en pilule : un bouton par valeur, un clic choisit et enregistre.
 func _segments(ligne: HBoxContainer, nom: String, libelles: Array, choisi: int, teinte: Color, action: Callable) -> Array[Button]:

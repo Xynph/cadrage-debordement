@@ -925,8 +925,47 @@ func reglages_en_fenetre(view: Control) -> void:
 	(view.page.find_child("PreferencesMotion", true, false) as Button).button_pressed = false
 	await settle(3)
 	preferences.set_value("camera", camera_avant)
+	await reglages_reconstruits(view)
 	app.management_ui["reglages_onglet"] = onglet_avant
 
+## Mode de fenêtre et écran de jeu redimensionnent le jeu pendant le clic : la fenêtre des réglages est reconstruite
+## avant le redessin demandé par l'ancienne, qui ne doit rien faire (toute « SCRIPT ERROR » fait échouer la suite).
+## Sans rendu le jeu ne change pas de taille : la reconstruction est demandée juste avant le clic, dans le même ordre.
+## Avec rendu, les vrais clics suivent aussi.
+func reglages_reconstruits(view: Control) -> void:
+	(view.page.find_child("MatchReglagesOngletAffichage", true, false) as Button).pressed.emit()
+	await settle(4)
+	var rendus := [false] if DisplayServer.get_name() == "headless" else [false, true]
+	for vrai: bool in rendus:
+		for nom: String in ["PreferencesWindowed", "PreferencesFullscreen", "PreferencesDisplayScreen"]:
+			var ancienne: Node = view.page.find_child("MatchReglages", true, false)
+			var commande: BaseButton = view.page.find_child(nom, true, false)
+			if not vrai:
+				view.set("_page_cle", "")
+				view.call_deferred("_actualiser_page")
+			if commande is OptionButton: (commande as OptionButton).item_selected.emit(0)
+			else: commande.pressed.emit()
+			await settle(20)
+			var nouvelle: Node = view.page.find_child("MatchReglages", true, false)
+			check(nouvelle != null and (vrai or nouvelle != ancienne) and view.page.find_child("PreferencesFullscreen", true, false) != null, "Réglages : « %s » garde la fenêtre sur l'onglet Affichage" % nom)
+			if vrai and proof != "": await capture("reglages-apres-" + nom.to_lower())
+	if not DisplayServer.get_name() == "headless":
+		root.mode = Window.MODE_WINDOWED
+		root.size = Vector2i(1920, 1080)
+		root.content_scale_size = root.size
+		await settle(20)
+		var liste: OptionButton = view.page.find_child("PreferencesDisplayScreen", true, false)
+		for taille: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+			root.size = taille
+			root.content_scale_size = taille
+			await settle(10)
+			liste = view.page.find_child("PreferencesDisplayScreen", true, false)
+			liste.show_popup()
+			await settle(8)
+			check(liste.get_popup().get_theme_font_size("font_size") >= liste.get_theme_font_size("font_size"), "Réglages %d : la liste des écrans a la taille de la fenêtre" % taille.x)
+			if proof != "": await capture("reglages-liste-%d" % taille.x)
+			liste.get_popup().hide()
+			await settle(3)
 func capture(nom: String) -> void:
 	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
