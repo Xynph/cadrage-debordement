@@ -4,8 +4,8 @@ extends RefCounted
 ## gris en dessous) ; à droite, les bandes du terrain d'où partent les essais marqués / encaissés (profondeur du
 ## départ de l'action) et les essais par tranche de 10 minutes. Données réelles de la fiche du club
 ## (club-sheet.cjs `rapport`) : essais de l'historique (minute, origine, profondeur) et feuilles de match.
-## Deux entrées : la sous-page « Rapport adverse » de la Préparation (`construire`, avec en tête les points forts /
-## faibles de l'idée 29, adversaire_forces.gd) et l'onglet « Rapport » de la fiche du club (`onglet_club`).
+## Cette présentation est celle de l'onglet « Rapport » de la fiche du club (`onglet_club`). La sous-page « Rapport
+## adverse » de la Préparation (preparation_rapport.gd) en réutilise les calculs et les petites fenêtres.
 ## Le petit terrain montre au choix (un clic sur la pastille) le XV habituel, celui du dernier match ou le XV probable. Tout chiffre de zone / tranche / maillot ouvre une petite fenêtre visuelle
 ## (Échap, ✕, clic à côté la ferment).
 ## `page` : un canevas de Préparation (preparation_canvas.gd), dont on réutilise les aides de dessin ;
@@ -35,31 +35,6 @@ const ROND := 44.0
 const PLAQUE := Vector2(132, 28)
 ## Largeur du terrain du XV (gauche) ; la colonne des essais prend le reste des 2248 du gabarit.
 const LARGEUR_XV := 760.0
-
-## Sous-page de la Préparation ; rend sa hauteur (unités du gabarit).
-static func construire(page, section: Control) -> float:
-	page._retour(section)
-	var adversaire: Dictionary = page._opponent()
-	if adversaire.is_empty(): return 70.0
-	var club_id := int(adversaire.get("id", -1))
-	var donnees: Dictionary = ClubSheet.cached(page.app, club_id) if club_id >= 0 else {}
-	if donnees.is_empty():
-		var attente: Panel = page._panneau(section, Rect2(0, 66, 2248, 150), "Rapport adverse", "PreparationRapportAdverse")
-		page._texte(attente, 24, 100, "…", 22, Charte.IVOIRE_2, 300)
-		if club_id >= 0: ClubSheet.request(page.app, club_id)
-		return 216.0
-	var etat := _etat(page, page, club_id, donnees)
-	var x := 600.0
-	page._crest(section, adversaire, Rect2(x, 4, 44, 44))
-	Link.name_link(page.app, section, C.reach_rect(Rect2(x + 54, 6, 520, 42)), "club", str(club_id), G.club_name(adversaire).to_upper(), 24, Charte.IVOIRE, "RapportAdverseClub")
-	# Points forts / faibles et hommes clés (revue FM27, idée 29) en tête ; le rapport dessous.
-	var forces: float = load("res://ui/immersive08/adversaire_forces.gd").construire(page, section, donnees)
-	var bas := Control.new()
-	bas.name = "RapportAdverseBas"
-	bas.mouse_filter = Control.MOUSE_FILTER_PASS
-	section.add_child(bas)
-	D.place(bas, Rect2(0, 66.0 + forces, 2248, 946))
-	return 66.0 + forces + _dessiner(etat, bas, 880.0, 0.0)
 
 ## Onglet « Rapport » de la fiche du club (club_sheet_canvas.gd) : `zone` = l'espace de l'onglet (2248 × `hauteur`),
 ## `hote` = la fiche, qui reçoit les petites fenêtres. Les aides de dessin sont celles de la Préparation, portées par
