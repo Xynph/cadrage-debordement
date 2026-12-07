@@ -262,9 +262,9 @@ static func quota_line(quota: Dictionary) -> String:
 	line += "  ·  %s exigés en moyenne" % target
 	if quota.get("average") != null:
 		line += "  ·  moyenne de la saison %s" % String.num(float(quota.average), 2)
-		var margin := int(quota.get("margin", 0))
+		var margin := float(quota.get("margin", 0))
 		if margin != 0:
-			line += "  ·  marge %s%d" % ["+" if margin > 0 else "−", absi(margin)]
+			line += "  ·  marge %s%s" % ["+" if margin > 0 else "−", quota_cible(absf(margin))]
 	if quota.get("need") != null and bool(quota.get("alert", false)):
 		line += "  ·  il en faut %d à ce match pour tenir la moyenne" % int(quota.need)
 		if bool(quota.get("outOfReach", false)):

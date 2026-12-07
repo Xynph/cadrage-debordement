@@ -422,8 +422,8 @@ function factory(){
  // Pastille de recrutement du club du manager : {label, ok, useful, note} ou null si le club n'a pas de quota.
  function marketBadge(s,p){
   const q=quota(s,s.club);if(!q||!p)return null;
-  const ok=qualifier(s,q)(p),pr=ok?pressure(s,s.club):0;
-  return {label:q.label,ok,useful:ok&&pr>0,note:ok?(pr>0?`${q.label} : compte pour tes ${q.target} par feuille, il t'en manque`:`${q.label} : compte pour tes ${q.target} par feuille`):`Hors ${q.label}`};
+  const ok=qualifier(s,q)(p),pr=ok?pressure(s,s.club):0,cible=String(q.target).replace('.',',');
+  return {label:q.label,ok,useful:ok&&pr>0,note:ok?(pr>0?`${q.label} : compte pour tes ${cible} par feuille, il t'en manque`:`${q.label} : compte pour tes ${cible} par feuille`):`Hors ${q.label}`};
  }
  // La feuille de la journée est comptée avant que la journée ne se termine.
  function beforeWeek(s){if(!s)return;if(!active(s)&&frenchClubs(s).length)initialize(s);
