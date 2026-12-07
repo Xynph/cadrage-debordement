@@ -348,7 +348,7 @@ function factory() {
     if (!r || !keep(r)) return [];
     const ligue = nativeClubMailLiguesQuota[r.league] || 'ton championnat';
     const eqp = r.league === 'prem';
-    return [{ key: 'quota:' + r.season, vars: { ligue, ligue_id: r.league, regle: eqp ? 'EQP' : 'JIFF', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : 16, points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
+    return [{ key: 'quota:' + r.season, vars: { ligue, ligue_id: r.league, regle: eqp ? 'EQP' : 'JIFF', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : String(r.target ?? 16).replace('.', ','), points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
   };
 
   // ------------------------------------------------------------------ déclencheurs : [{key, vars, player?}]
