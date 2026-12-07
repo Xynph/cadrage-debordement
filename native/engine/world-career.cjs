@@ -972,13 +972,14 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   createRugbyMatch=function(pair,legacy=null,automated=false,preparation=null){
    if(!active(S))return oldCreate(pair,legacy,automated,preparation);
    const fixture=context(pair);
-   // Rencontre sans version du banc (au calendrier avant le lot) : son match, direct ou de l'IA, garde l'ancien banc.
+   // Le régime du match est celui de sa rencontre, direct ou de l'IA : sans version du banc (au calendrier avant le lot),
+   // l'ancien banc ; avec, le banc v1, même pendant le rejeu d'une ligne de journal sans marque.
    // Le contexte vm garde une copie des globales écrites de l'intérieur : bancForce (dist/rugby.js) plutôt que nativeBancVersion.
-   const ancienBanc=typeof BANC_VERSION!=='undefined'&&fixture.bancVersion!==BANC_VERSION;
+   const regimeRencontre=typeof BANC_VERSION==='undefined'?null:fixture.bancVersion===BANC_VERSION?BANC_VERSION:0;
    const forceAvant=typeof bancForce==='undefined'?null:bancForce;let match;
-   if(ancienBanc)bancForce=0;
+   if(regimeRencontre!==null)bancForce=regimeRencontre;
    try{match=createClubMatch(oldCreate,fixture,pair,legacy,automated,preparation);}
-   finally{if(ancienBanc)bancForce=forceAvant;}
+   finally{if(regimeRencontre!==null)bancForce=forceAvant;}
    match.worldContext=fixture;
    // Renvoi disputé après des points : rencontre mise au calendrier depuis le lot, match créé par une action du lot
    // (une ligne de journal écrite avant le lot se rejoue avec l'ancien renvoi).
