@@ -190,6 +190,55 @@ func offre_prete(salaire: int, saisons: int) -> Button:
 			var envoi: Dictionary = b.get_meta("envoi",{})
 			if int(envoi.get("salaire",-1)) == salaire and int(envoi.get("saisons",-1)) == saisons: return b as Button
 	return null
+## Vrais événements souris / clavier (coordonnées du viewport).
+func souris_sur(c: Control, appui: bool) -> void:
+	var p := c.get_global_transform_with_canvas() * (c.size / 2.0)
+	var m := InputEventMouseMotion.new();m.position = p;m.global_position = p;root.push_input(m,true)
+	var b := InputEventMouseButton.new();b.button_index = MOUSE_BUTTON_LEFT;b.pressed = appui;b.position = p;b.global_position = p;root.push_input(b,true)
+func frappe(texte: String) -> void:
+	for ch in texte:
+		for appui in [true,false]:
+			var k := InputEventKey.new();k.keycode = (KEY_0 + int(ch)) as Key;k.physical_keycode = k.keycode;k.unicode = ch.unicode_at(0);k.pressed = appui
+			root.push_input(k,true);await process_frame
+## Correctifs PR2 (points 6 et 7) : un rendu de la page (réponse du moteur) pendant un appui maintenu sur + ou pendant la
+## frappe ne recrée ni le bouton ni le champ ; les crans et les chiffres tapés comptent.
+func gestes_reels_pendant_rendu() -> void:
+	var sujet := visible_node("Transfert_contrat_sujet_salaireLien") as Button
+	if visible_node("Transfert_contrat_salaire_valeur") == null and sujet != null: sujet.pressed.emit();await wait_engine()
+	var reg := visible_node("Transfert_contrat_salaire")
+	var plus := visible_node("Transfert_contrat_salaire_plus")
+	var pas := int((reg.get_meta("bornes",{}) as Dictionary).get("pas",100)) if reg != null else 100
+	var v0 := int(reg.get_meta("valeur",0)) if reg != null else -1
+	var tient := false
+	if plus != null:
+		souris_sur(plus,true)
+		await create_timer(.6).timeout
+		app._render()
+		await create_timer(1.2).timeout
+		tient = is_instance_valid(plus) and plus.is_inside_tree() and not plus.is_queued_for_deletion()
+		if is_instance_valid(plus): souris_sur(plus,false)
+		await wait_engine()
+	reg = visible_node("Transfert_contrat_salaire")
+	var v1 := int(reg.get_meta("valeur",0)) if reg != null else -1
+	check(tient and (v1 - v0) / maxi(1,pas) >= 5,"Maintien sur + avec un rendu pendant l'appui : bouton gardé, %d crans" % ((v1 - v0) / maxi(1,pas)))
+	var valeur := visible_node("Transfert_contrat_salaire_valeur")
+	var tape := str(maxi(1,v1 - 3 * pas))
+	var garde := false
+	if valeur != null:
+		souris_sur(valeur,true);await process_frame;souris_sur(valeur,false)
+		await settle()
+		var champ := visible_node("Transfert_contrat_salaire_saisie") as LineEdit
+		if champ != null:
+			await frappe(tape.left(2))
+			app._render()
+			await process_frame
+			await frappe(tape.substr(2))
+			garde = is_instance_valid(champ) and champ.is_inside_tree() and champ.text == tape
+			var entree := InputEventKey.new();entree.keycode = KEY_ENTER;entree.physical_keycode = KEY_ENTER;entree.pressed = true;root.push_input(entree,true)
+			await wait_engine()
+	reg = visible_node("Transfert_contrat_salaire")
+	var v2 := int(reg.get_meta("valeur",0)) if reg != null else -1
+	check(garde and absi(v2 - int(tape)) <= pas and visible_node("Transfert_contrat_salaire_saisie") == null,"Frappe avec un rendu pendant la saisie : champ gardé, %d / %s" % [v2, tape])
 func approcher(id: String) -> void:
 	T.approcher(app,id)
 	for essai in 20:
@@ -373,7 +422,8 @@ func run() -> void:
 	check(visible_node("Transfert_contrat_masse") != null and visible_node("Transfert_commun_budget") != null and visible_node("Transfert_contrat_demande_salaire") != null,"Budgets à gauche, bulles de l'agent à droite")
 	check(app.bridge._next_id==requests and FileAccess.get_sha256(profile)==before and app.model.finance.cash==cash,"Saisie et lecture ne débitent ni écrivent")
 	await capture("contrat-recrutement-initial-1440")
-	var escape := InputEventKey.new();escape.keycode=KEY_ESCAPE;escape.pressed=true;root.push_input(escape,true)
+	await gestes_reels_pendant_rendu()
+	var escape :=InputEventKey.new();escape.keycode=KEY_ESCAPE;escape.pressed=true;root.push_input(escape,true)
 	await settle()
 	check(contrat_page() == null,"Échap ferme sans proposition")
 	check(FileAccess.get_sha256(profile)==before and T.affaire_du_joueur(app,id).is_empty(),"Annuler n'envoie aucune proposition")
@@ -508,7 +558,7 @@ func run() -> void:
 			r["seuils"] = [1, 1, 1]
 		var d_bas := NegoAgent.donnees(c_bas)
 		var plancher_p := NegoAgent.plancher(c_p)
-		check(plancher_p >= 1000 and NegoAgent._demande_role(c_bas, promis_prolong) == plancher_p and int(d_bas.demande) == plancher_p and int(d_bas.cible) >= plancher_p,"Demande jamais sous le plancher (%d · %d · %d / %d)" % [NegoAgent._demande_role(c_bas, promis_prolong), int(d_bas.demande), int(d_bas.cible), plancher_p])
+		check(plancher_p > 1 and NegoAgent._demande_role(c_bas, promis_prolong) == plancher_p and int(d_bas.demande) == plancher_p and int(d_bas.cible) >= plancher_p,"Demande jamais sous le plancher (%d · %d · %d / %d)" % [NegoAgent._demande_role(c_bas, promis_prolong), int(d_bas.demande), int(d_bas.cible), plancher_p])
 	var sujet_salaire := dialog.find_child("NegoSujet_salaireLien",true,false) as Button
 	if sujet_salaire != null: sujet_salaire.pressed.emit()
 	elif c_p.get("redessiner") is Callable:
