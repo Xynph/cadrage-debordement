@@ -340,7 +340,7 @@ func real_market_and_archives() -> void:
 		if page==null:continue
 		var nom_offre := named(app,"Transfert_commun_nom")
 		check(nom_offre!=null and str(app.management_ui.get("recrutement_page",{}).get("player_id",""))==player_id,"L’offre concerne le joueur sélectionné")
-		check(named(app,"Transfert_contrat_prime_0")!=null and named(app,"Transfert_contrat_masse")!=null,"Recrutement distingue acquisition (prime) et ajout hebdomadaire (masse salariale)")
+		check(named(app,"Transfert_contrat_recap_prime")!=null and named(app,"Transfert_contrat_masse")!=null,"Recrutement distingue acquisition (prime) et ajout hebdomadaire (masse salariale)")
 		await capture("offre-"+str(resolution.x))
 		# L'offre est une sous-page du Recrutement : « ← Retour » la ferme sans rien envoyer.
 		var retour := named(app,"Transfert_contrat_retour") as Button
