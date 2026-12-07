@@ -43,9 +43,11 @@ const manager = {
 };
 
 // Carrière Monde à la semaine : rendez-vous réglés (conférences comprises), préparation puis `matchs` matchs délégués.
-// `simulation` : écritures différées, sans sauvegarde à chaque commande (même carrière au bit près, carriere-monde.cjs).
+// `rapide` : écritures différées, modèle réduit (ni frontière de connaissance ni copie d'annulation) ; même carrière au
+// bit près et mêmes textes de la vie du club relevés qu'avec `simulation` (comparé le 07/12/2026 : textes, unités et
+// état identiques), deux fois plus vite (109 s → 55 s pour une carrière d'un match).
 function jouer(identite, matchs) {
-  const jeu = ouvrir({ testVm: true, hebdomadaire: true, simulation: true });
+  const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true });
   try {
     const textes = { raisons: [], questions: [], reponses: [], causeries: [], entretiens: [] };
     const relever = model => {

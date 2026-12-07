@@ -135,6 +135,13 @@ func tenue(contexte: String) -> void:
 	for b: Control in app.root_content.find_children("CreationDiploma_*", "Button", true, false) + app.root_content.find_children("CreationHeartClub*", "Button", true, false):
 		var nom := b.find_child("Nom", true, false) as Label
 		if nom != null and nom.autowrap_mode == TextServer.AUTOWRAP_OFF: check(b.get_global_rect().grow(1).encloses(nom.get_global_rect()) and nom.get_combined_minimum_size().x <= nom.size.x + 1, "Nom de %s dans sa case · %s" % [b.name, contexte])
+		# Nom sur plusieurs lignes : toutes visibles, jamais coupé par « … ».
+		if nom != null and nom.autowrap_mode != TextServer.AUTOWRAP_OFF: check(nom.max_lines_visible < 0 or nom.get_line_count() <= nom.max_lines_visible, "Nom de %s entier, sans « … » (%d lignes) · %s" % [b.name, nom.get_line_count(), contexte])
+	# Fiche : aucune valeur coupée par « … » (un nom trop long passe sous son titre).
+	var cartes := node("CreationIdentityChips")
+	if cartes != null:
+		for v: Node in cartes.find_children("Texte", "Label", true, false):
+			check(not (v as Label).text.ends_with("…") and (v as Label).get_combined_minimum_size().x <= (v as Label).size.x + 1, "Fiche : « %s » entier · %s" % [(v as Label).text, contexte])
 	# Lignes de la fiche : chaque contenu tient dans sa ligne.
 	var champs := node("CreationSheetFields")
 	if champs != null:
@@ -254,7 +261,7 @@ func trois_ecrans(contexte: String, captures: bool) -> void:
 		await aller(p)
 		check(Identite.page(app) == p, "Écran %s ouvert · %s" % [p, contexte])
 		tenue("%s · %s" % [p, contexte])
-		if captures: await shot("v4-ecrans-" + p)
+		if captures: await shot("v5-ecrans-" + p)
 
 func run() -> void:
 	await taille(1920, 1080)
@@ -294,9 +301,11 @@ func run() -> void:
 		check(int(etat().club) == premier and fiche()[2] != "", "Un clic choisit le club de cœur, la fiche l'affiche")
 	await press("CreationHeartClub_none")
 	check(int(etat().club) == -1 and fiche()[2] == "AUCUN", "« Aucun » : plus de club de cœur")
+	# L'écran a été reconstruit : la liste d'avant est libérée (et vaut null), on relit la nouvelle.
+	tous = node("CreationHeartClub") as OptionButton
+	check(tous != null, "« Tous les clubs » toujours là après « Aucun »")
 	if tous != null:
 		var ailleurs := -1
-		tous = node("CreationHeartClub") as OptionButton
 		for k in tous.item_count:
 			if tous.is_item_separator(k): continue
 			if not directs.any(func(b: Node) -> bool: return str(b.name) == "CreationHeartClub_%d" % tous.get_item_id(k)): ailleurs = k; break
@@ -305,6 +314,23 @@ func run() -> void:
 			tous.select(ailleurs); tous.item_selected.emit(ailleurs)
 			await settle()
 			check(int(etat().club) == id_ailleurs and node("CreationHeartClub_%d" % id_ailleurs) != null and bool(node("CreationHeartClub_%d" % id_ailleurs).get_meta("choisi", false)), "Club pris dans la liste : son écusson passe en accès direct, choisi")
+		# Club au nom le plus long : entier dans la fiche et sous son écusson, à 1280 comme à 1920.
+		var plus_long := -1
+		var long_texte := ""
+		tous = node("CreationHeartClub") as OptionButton
+		for k in tous.item_count:
+			if not tous.is_item_separator(k) and tous.get_item_text(k).length() > long_texte.length():
+				plus_long = tous.get_item_id(k)
+				long_texte = tous.get_item_text(k)
+		check(plus_long >= 0, "Club au nom le plus long trouvé (%s)" % long_texte)
+		print("CREATION_CLUB_LONG %s" % long_texte)
+		if plus_long >= 0:
+			Identite._changer(app, "club", plus_long)
+			for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+				await taille(format.x, format.y)
+				check(fiche()[2] == long_texte.to_upper(), "Fiche : « %s » entier (%s)" % [long_texte, fiche()[2]])
+				tenue("%d × %d · club de cœur au nom long" % [format.x, format.y])
+				await shot("v5-club-long")
 	await press("CreationHeartClub_none")
 	check((node("CreationStepFace") as Button).disabled and (node("CreationStepPath") as Button).disabled, "Fil : « Visage » et « Parcours » fermés tant que l'identité manque")
 	await shot("identite-vide")
@@ -364,7 +390,10 @@ func run() -> void:
 	await press("CreationFace_manager-f15")
 	check(not (node("CreationIdentityNext") as Button).disabled, "Visage choisi : « Parcours » s'allume")
 	check(await press("CreationIdentityNext") and Identite.page(app) == "parcours", "« Parcours » ouvre l'écran du parcours")
-	check(fiche().slice(3) == ["", "", "", "", ""] and app.root_content.find_children("CreationPast_*", "Button", true, false).all(func(b: Node) -> bool: return not bool(b.get_meta("choisi", false))), "Parcours ouvert : rien de choisi d'office, fiche vide")
+	# Parcours ouvert : les valeurs enregistrées par défaut sont présélectionnées et lues dans la fiche (demande du 07/12).
+	var choisis_parcours: Array = app.root_content.find_children("CreationPast_*", "Button", true, false).filter(func(b: Node) -> bool: return bool(b.get_meta("choisi", false))).map(func(b: Node) -> String: return str(b.name))
+	check(choisis_parcours == ["CreationPast_pro"] and bool(node("CreationJersey_9").get_meta("choisi", false)) and bool(node("CreationDiploma_confirme").get_meta("choisi", false)), "Parcours ouvert : pro, 9 et Confirmé présélectionnés (%s)" % [choisis_parcours])
+	check(fiche()[3] == "ANCIENNE PRO" and fiche()[4] in ["DEMI DE MÊLÉE · 9", "MÊLÉE · 9"] and not "" in fiche().slice(5), "Parcours ouvert : fiche remplie des valeurs par défaut (%s)" % [fiche()])
 	var defaut := Identite.payload(app)
 	check(defaut.passe == "pro" and defaut.poste == 5 and defaut.diplome == "confirme" and defaut.rugby == "equilibre" and defaut.caractere == "calme", "Sans clic, les valeurs par défaut d'avant partent au moteur (%s)" % JSON.stringify(defaut))
 	await press("CreationPast_pro")
@@ -374,6 +403,8 @@ func run() -> void:
 	groupe.sort()
 	check(int(etat().poste) == 4 and groupe == ["6", "7", "8"] and bool(node("CreationJersey_7").get_meta("choisi", false)), "Terrain : le 7 choisit la 3e ligne, 6-7-8 allumés (%s)" % [groupe])
 	check(fiche()[4] == "3E LIGNE · 7", "Fiche : ancien poste « 3e ligne · 7 » (%s)" % fiche()[4])
+	var nom_poste_l := node("CreationPositionName") as Label
+	check(nom_poste_l != null and nom_poste_l.text == "3E LIGNE" and not node("CreationPositionField").get_global_rect().intersects(nom_poste_l.get_global_rect()), "Nom du poste en tête du terrain, hors des maillots")
 	await press("CreationJersey_9")
 	# Escalier : marches de plus en plus hautes ; un clic choisit.
 	var marches := ["initial", "confirme", "avance", "elite"].map(func(d: String) -> float: return node("CreationDiploma_" + d).size.y)
@@ -405,15 +436,15 @@ func run() -> void:
 	check(node("CreationNation_NZL") != null, "« Nouvelle-Zélande » en pastille")
 	var autre := node("CreationNationOther") as OptionButton
 	var index_nz := -1
-	for k in autre.item_count: if autre.get_item_text(k) == "États-Unis": index_nz = k
+	for k in autre.item_count: if autre.get_item_text(k) == "ÉTATS-UNIS": index_nz = k
 	check(index_nz > 0, "« États-Unis » dans « + » à 1280")
 	if index_nz > 0:
 		autre.select(index_nz); autre.item_selected.emit(index_nz)
 		await settle(12)
 		autre = node("CreationNationOther") as OptionButton
 		var police := autre.get_theme_font("font")
-		var texte_l := police.get_string_size("États-Unis", HORIZONTAL_ALIGNMENT_LEFT, -1, autre.get_theme_font_size("font_size")).x
-		check(str(etat().nation) == "USA" and autre.get_item_text(autre.selected) == "États-Unis" and bool(autre.get_meta("choisi", false)), "« + » choisit les États-Unis, affichés choisis")
+		var texte_l := police.get_string_size("ÉTATS-UNIS", HORIZONTAL_ALIGNMENT_LEFT, -1, autre.get_theme_font_size("font_size")).x
+		check(str(etat().nation) == "USA" and autre.get_item_text(autre.selected) == "ÉTATS-UNIS" and bool(autre.get_meta("choisi", false)), "« + » choisit les États-Unis, affichés choisis en capitales comme les pastilles")
 		check(autre.size.x >= texte_l + autre.get_theme_constant("icon_max_width"), "« États-Unis » entier à 1280 (%d px pour %d)" % [roundi(autre.size.x), roundi(texte_l)])
 		check(autre.get_theme_constant("icon_max_width") <= (node("CreationNation_FRA") as Button).get_theme_constant("icon_max_width"), "Drapeau de « Autre » pas plus grand que ceux des pastilles")
 		tenue("1280 × 720 · nationalité au nom long")

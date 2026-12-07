@@ -450,6 +450,12 @@ class Recadreur extends Control:
 			b.add_theme_font_size_override("font_size", taille_police)
 			b.add_theme_constant_override("icon_max_width", roundi(26.0 * u))
 			b.add_theme_constant_override("h_separation", roundi(8.0 * u))
+			# Icône et texte décollés du bord de la pilule.
+			for etat: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+				var s := b.get_theme_stylebox(etat) as StyleBoxFlat
+				if s != null:
+					s.content_margin_left = roundf(18.0 * u)
+					s.content_margin_right = roundf(18.0 * u)
 		autre.position = Vector2(x0, yz + pas + 26.0 * u)
 		autre.size = Vector2(droite, hb)
 		var yb := y0 + q - hb
@@ -488,9 +494,9 @@ class Recadreur extends Control:
 		refus.visible = not ok
 		refus_texte.text = "" if ok else str(lu.get("erreur", ILLISIBLE))
 		apercu.visible = ok
+		# Sans image (refus) : ni curseur de zoom ni « − + », il n'y a rien à cadrer.
 		curseur.editable = ok
-		moins.modulate.a = 1.0 if ok else .35
-		plus.modulate.a = moins.modulate.a
+		for z: Control in [curseur, moins, plus]: z.visible = ok
 		valider.disabled = not ok
 		if ok: curseur.set_value_no_signal(cadre.zoom())
 		_suivre()
@@ -501,6 +507,7 @@ class Recadreur extends Control:
 		refus_texte.text = erreur
 		if source == null:
 			apercu.visible = false
+			for z: Control in [curseur, moins, plus]: z.visible = false
 			valider.disabled = true
 
 	func _suivre() -> void:

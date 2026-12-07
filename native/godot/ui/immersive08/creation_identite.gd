@@ -49,8 +49,6 @@ const POSTES := [[1, "Pilier"], [2, "Talonneur"], [3, "2e ligne"], [4, "3e ligne
 ## Terrain de l'ancien poste (on attaque vers la droite) : maillot → [x %, y %, poste du moteur].
 const MAILLOTS := {1: [70, 32, 1], 2: [70, 50, 2], 3: [70, 68, 1], 4: [60, 42, 3], 5: [60, 58, 3], 6: [50, 24, 4], 7: [50, 76, 4], 8: [48, 50, 4],
 	9: [38, 40, 5], 10: [30, 54, 6], 12: [23, 66, 7], 13: [18, 78, 7], 11: [28, 13, 8], 14: [11, 89, 8], 15: [9, 50, 9]}
-## Nom court d'un poste quand la fiche est étroite (1280 × 720).
-const POSTES_COURTS := {5: "Mêlée"}
 ## Maillot montré pour un poste choisi avant le terrain (carrière reprise sans numéro).
 const MAILLOT_DU_POSTE := {1: 1, 2: 2, 3: 4, 4: 6, 5: 9, 6: 10, 7: 12, 8: 11, 9: 15}
 ## [valeur, nom, couleur] ; hauteurs de l'escalier en part de la place.
@@ -88,7 +86,7 @@ static var _icones: Dictionary = {}
 # ================================================================ état
 
 ## État de la fiche (management_ui) avec ses valeurs de départ : homme, 45 ans, France ; le parcours garde ses valeurs
-## par défaut (envoyées au moteur si on n'y touche pas) mais n'est montré qu'une fois choisi (`choix`).
+## par défaut (envoyées au moteur si on n'y touche pas), montrées dans la fiche dès l'écran du parcours ouvert (`choix`).
 static func etat(app: Control) -> Dictionary:
 	if not app.management_ui.get(ETAT) is Dictionary:
 		app.management_ui[ETAT] = {"genre": "h", "prenom": "", "nom": "", "jour": 1, "mois": 1, "annee": DEBUT[0] - 45,
@@ -777,7 +775,7 @@ static func _autres_nations(app: Control, e: Dictionary) -> OptionButton:
 	var autres: Array = ["+ %d" % (NATIONS.size() - NATIONS_PASTILLES)]
 	var choisi_ := 0
 	for k in range(NATIONS_PASTILLES, NATIONS.size()):
-		autres.append(NATIONS[k][2])
+		autres.append(str(NATIONS[k][2]).to_upper())
 		if str(e.nation) == NATIONS[k][0]: choisi_ = autres.size() - 1
 	var o := _menu(autres, choisi_, func(k: int):
 		if k > 0: _changer(app, "nation", NATIONS[NATIONS_PASTILLES + k - 1][0]), "CreationNationOther")
@@ -870,14 +868,17 @@ static func _case_club(nom: String, actif: bool, visuel: Control, action: Callab
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.max_lines_visible = 2
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	l.add_theme_constant_override("line_spacing", -_ri(.15))
 	col.add_child(l)
 	var police: Font = l.get_theme_font("font")
-	var ligne := police.get_height(l.get_theme_font_size("font_size"))
-	b.custom_minimum_size = Vector2(_r(7.6), _r(.7 + 3.6 + .45 + .55) + ligne * 2.0 + 4.0)
+	var corps := l.get_theme_font_size("font_size")
+	var ligne := police.get_height(corps)
+	# Nom entier, jamais « … » : deux lignes d'ordinaire, trois si le nom l'exige (14 px à 1280).
+	var largeur := _r(7.6) - 2.0 * _ri(.3)
+	var lignes := clampi(roundi(police.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, largeur, corps).y / ligne), 2, 3)
+	l.max_lines_visible = lignes
+	b.custom_minimum_size = Vector2(_r(7.6), _r(.7 + 3.6 + .45 + .55) + ligne * lignes + 4.0)
 	return b
 
 ## « Tous les clubs » : la liste entière du jeu, rangée par championnat.
@@ -1063,6 +1064,8 @@ class GrilleVisages extends Container:
 # ---------------------------------------------------------------- 3 · parcours
 
 static func _page_parcours(app: Control, scene: Control, e: Dictionary) -> void:
+	# Les valeurs enregistrées par défaut sont présélectionnées dès l'ouverture du parcours, et lues dans la fiche.
+	for cle in ["passe", "poste", "diplome", "rugby", "caractere"]: _marquer(e, cle)
 	var cadre := _panneau("CreationSheetFields", .93, 2.6, 2.0)
 	_poser(scene, cadre, 2.5, 7, 62, 51)
 	var col := VBoxContainer.new()
@@ -1090,7 +1093,16 @@ static func _page_parcours(app: Control, scene: Control, e: Dictionary) -> void:
 	duo_cadre.add_child(duo)
 	var gauche := VBoxContainer.new()
 	gauche.add_theme_constant_override("separation", _ri(.85))
-	gauche.add_child(_sur("Ancien poste"))
+	# Nom du poste choisi en tête du terrain (sur le terrain, il recouvrait les maillots voisins du 9).
+	var tete := HBoxContainer.new()
+	tete.add_theme_constant_override("separation", _ri(.6))
+	tete.add_child(_sur("Ancien poste"))
+	tete.add_child(C.fill(Control.new()))
+	if passe_joueur(str(e.passe)):
+		var nom_l := _t(nom_poste(int(e.poste)).to_upper(), .95, Charte.CREME, Charte.TITRE_EXTRA, .06)
+		nom_l.name = "CreationPositionName"
+		tete.add_child(nom_l)
+	gauche.add_child(tete)
 	gauche.add_child(_terrain(app, e))
 	duo.add_child(gauche)
 	var droite := VBoxContainer.new()
@@ -1159,26 +1171,6 @@ static func _terrain(app: Control, e: Dictionary) -> Control:
 		b.offset_left = -d / 2.0; b.offset_right = d / 2.0
 		b.offset_top = -d / 2.0; b.offset_bottom = d / 2.0
 		b.custom_minimum_size = Vector2(d, d)
-		if actif:
-			var l := _t(nom_poste(int(info[2])).to_upper(), .9, Charte.CREME, Charte.TITRE_EXTRA, .06)
-			l.name = "CreationPositionName"
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .6))
-			l.add_theme_constant_override("shadow_offset_y", 1)
-			terrain.add_child(l)
-			l.anchor_left = info[0] / 100.0; l.anchor_right = l.anchor_left
-			l.anchor_top = info[1] / 100.0; l.anchor_bottom = l.anchor_top
-			l.grow_horizontal = Control.GROW_DIRECTION_BOTH
-			var largeur := l.get_combined_minimum_size().x
-			var haut := l.get_combined_minimum_size().y
-			l.offset_left = -largeur / 2.0; l.offset_right = largeur / 2.0
-			# Sous le maillot, au-dessus s'il est en bas du terrain ; jamais hors du terrain sur les côtés.
-			var dessous: bool = int(info[1]) < 85
-			l.offset_top = d / 2.0 + _r(.2) if dessous else -d / 2.0 - _r(.2) - haut
-			l.offset_bottom = l.offset_top + haut
-			var gauche: float = float(info[0]) / 100.0 * _r(28) - largeur / 2.0
-			if gauche < _r(.3):
-				l.offset_left += _r(.3) - gauche; l.offset_right += _r(.3) - gauche
 	return terrain
 
 ## Bandes de pelouse et lignes (en-but, 22, médiane) du terrain de l'ancien poste.
@@ -1580,8 +1572,7 @@ static func _fiche(app: Control, scene: Control, e: Dictionary) -> void:
 		if p[0] == str(e.passe): passe_c = p[3]
 	lignes.append(["Passé", _passe_texte(e, false) if choisi(e, "passe") else "", passe_c, null])
 	var poste_vu := choisi(e, "poste") and passe_joueur(str(e.passe))
-	lignes.append(["Ancien poste", "%s · %d" % [nom_poste(int(e.poste)), maillot(e)] if poste_vu else "", Charte.VERT_CLAIR, null,
-		"%s · %d" % [POSTES_COURTS.get(int(e.poste), nom_poste(int(e.poste))), maillot(e)] if poste_vu else ""])
+	lignes.append(["Ancien poste", "%s · %d" % [nom_poste(int(e.poste)), maillot(e)] if poste_vu else "", Charte.VERT_CLAIR, null])
 	for bloc in [["Diplôme", "diplome", DIPLOMES], ["Ton rugby", "rugby", RUGBY], ["Caractère", "caractere", CARACTERES]]:
 		var texte := ""
 		var teinte: Color = Charte.GRIS_VERT
@@ -1604,17 +1595,33 @@ static func _fiche(app: Control, scene: Control, e: Dictionary) -> void:
 		ligne.add_theme_stylebox_override("panel", s)
 		ligne.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		col.add_child(ligne)
+		var titre := _t(str(l[0]).to_upper(), .95, Charte.IVOIRE_3, Charte.TITRE_GRAS, .07)
+		var place := largeur_utile - titre.get_combined_minimum_size().x - _r(.6)
+		var court := str(l[4]) if l.size() > 4 else ""
+		var tag := _tag(str(l[1]), l[2], l[3], place, court)
+		if not tag.tooltip_text.is_empty():
+			# Trop long à côté du titre (nom de club) : la valeur passe sous le titre, sur toute la largeur.
+			var icone_l: Control = l[3]
+			if icone_l != null and icone_l.get_parent() != null: icone_l.get_parent().remove_child(icone_l)
+			tag.free()
+			tag = _tag(str(l[1]), l[2], l[3], largeur_utile, court, true)
+			var pile := VBoxContainer.new()
+			pile.name = "Pile"
+			pile.add_theme_constant_override("separation", _ri(.2))
+			pile.alignment = BoxContainer.ALIGNMENT_CENTER
+			ligne.add_child(pile)
+			pile.add_child(titre)
+			pile.add_child(tag)
+			continue
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", _ri(.6))
 		ligne.add_child(r)
-		var titre := _t(str(l[0]).to_upper(), .95, Charte.IVOIRE_3, Charte.TITRE_GRAS, .07)
 		r.add_child(titre)
 		r.add_child(C.fill(Control.new()))
-		var place := largeur_utile - titre.get_combined_minimum_size().x - _r(.6)
-		r.add_child(_tag(str(l[1]), l[2], l[3], place, str(l[4]) if l.size() > 4 else ""))
+		r.add_child(tag)
 
 ## Étiquette de la fiche : teinte à 18 % sur le panneau, texte de la teinte (crème pour les neutres) ; vide : pointillés.
-static func _tag(texte: String, teinte: Color, icone: Control, place: float, court := "") -> PanelContainer:
+static func _tag(texte: String, teinte: Color, icone: Control, place: float, court := "", a_la_ligne := false) -> PanelContainer:
 	var tag := PanelContainer.new()
 	tag.name = "Valeur"
 	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1638,7 +1645,12 @@ static func _tag(texte: String, teinte: Color, icone: Control, place: float, cou
 	# Trop long pour la ligne : forme courte s'il y en a une (poste), sinon coupé avec « … » (nom de club).
 	var corps := l.get_theme_font_size("font_size")
 	if not court.is_empty() and police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + marge > place: l.text = court.to_upper()
-	if police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + marge > place:
+	if a_la_ligne and police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + marge > place:
+		# Valeur sous son titre, encore trop longue (club à 1280) : sur deux lignes, jamais coupée.
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = place - marge
+		l.add_theme_constant_override("line_spacing", -_ri(.15))
+	elif police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + marge > place:
 		var coupe := l.text
 		while coupe.length() > 2 and police.get_string_size(coupe.strip_edges() + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + marge > place:
 			coupe = coupe.left(coupe.length() - 1)
