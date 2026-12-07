@@ -354,7 +354,8 @@ static func argent(v: Variant) -> String:
 
 ## Montant d'un échange : indemnité en euros, salaire à la semaine.
 static func montant(e: Dictionary) -> String:
-	if str(e.get("unite", "eur")) == "eur_sem": return G.salary(e.get("montant", 0))
+	# Salaire d'un échange de contrat : le montant exact envoyé ou dit (jamais arrondi à la centaine).
+	if str(e.get("unite", "eur")) == "eur_sem": return load("res://ui/salary_display.gd").exact(e.get("montant", 0))
 	return G.euros(e.get("montant", 0))
 
 static func initiales(nom: String) -> String:

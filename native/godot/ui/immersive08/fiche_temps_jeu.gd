@@ -154,12 +154,21 @@ static func primes(card: Panel, app: Control, player: Dictionary, largeur: float
 		["Prolongation", "Ouverte" if bool(renewal.get("available", false)) else "Fermée", Pieces.VERT if bool(renewal.get("available", false)) else Pieces.ROUGE, "prolonger"],
 		["Marché", vente if not vente.is_empty() else "Non proposé", Pieces.ORANGE if not vente.is_empty() else Charte.GRIS_VERT, ""],
 	]
+	# Clause signée au contrat (moteur : squad[].clauseContrat) : « Clause de départ » en France, sinon « Clause libératoire ».
+	var clause: Variant = player.get("clauseContrat")
+	var ligne_clause := -1
+	if clause is Dictionary and (clause.get("montant") is int or clause.get("montant") is float):
+		ligne_clause = lignes.size() - 1
+		lignes.insert(ligne_clause, ["Clause de départ" if bool(clause.get("depart", false)) else "Clause libératoire", G.euros(clause.montant), Pieces.ORANGE, ""])
+	# Une ligne de plus : même cadre, lignes un peu plus serrées.
+	var p := pas * 6.0 / lignes.size() if lignes.size() > 6 else pas
 	for i in lignes.size():
 		var l: Array = lignes[i]
 		var action := Callable()
 		if l[3] == "prolonger" and _prolongation_disponible(app, player): action = func(): _prolonger(app, player)
 		elif l[3] == "temps": action = func(): _ouvrir_historique(app)
-		_ligne(card, i, y0 + i * pas, pas, largeur, l[0], l[1], l[2], "TempsJeuPrime" + str(i), action, 24 if pas >= 50 else 21)
+		var id := "TempsJeuClause" if i == ligne_clause else "TempsJeuPrime" + str(i if ligne_clause < 0 or i < ligne_clause else i - 1)
+		_ligne(card, i, y0 + i * p, p, largeur, l[0], l[1], l[2], id, action, 24 if p >= 50 else 21)
 
 # --- Temps de jeu : rôle, 10 pastilles, liste des matchs, satisfaction -----------------------------------------------
 

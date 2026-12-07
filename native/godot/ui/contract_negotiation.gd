@@ -279,7 +279,7 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 			if bool(ctx.get("envoye", false)) and app.last_command == "extend_contract" and reponse is Dictionary \
 					and str(reponse.get("playerId", "")) == player_id and str(reponse.get("status", "")) == "signed":
 				ctx["signe"] = true
-			maj_signature.call(Nego.role_manquant(ctx))
+			maj_signature.call(Nego.signature_bloquee(ctx))
 			if not Nego.actualiser_salaire_prolongation(ctx):
 				refresh.call()
 				(ctx.redessiner as Callable).call()
@@ -288,16 +288,19 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 			if is_instance_valid(bridge) and bridge.model_changed.is_connected(maj_apres_reponse):
 				bridge.model_changed.disconnect(maj_apres_reponse), CONNECT_ONE_SHOT)
 	dialog.confirmed.connect(func():
-		if blocked.call() or Nego.role_manquant(ctx): return
+		if blocked.call() or Nego.signature_bloquee(ctx): return
 		var envoi := {"playerId":player.id,"salary":Salary.input_weekly(salary),"years":int(years.value),"confirmed":true}
 		# Rôle promis (idées 16 et 18) : choisi dans l'offre, gardé par le moteur à la signature.
 		if ctx.has("role"): envoi["role"] = str(ctx.role)
+		# Rôle de cette offre gardé pour un rechargement en pleine négociation (negociation_agent._role_repris).
+		if ctx.has("role") and not recruiting:
+			preload("res://ui/memoire_offres.gd").garder(app, "prolong|" + player_id, {"role": str(ctx.role), "n": tentatives(quote) + 1, "fin": player.get("contractEnd")})
 		# Offre guidée (idée 17) : prime à la signature et clause libératoire choisies dans les lignes du contrat (recrutement).
 		if recruiting: envoi.merge(preload("res://ui/offre_guidee.gd").charge(ctx, int(years.value)))
 		# La fenêtre reste ouverte : champs et Signer se verrouillent pendant l'attente, puis la réponse arrive dans le fil.
 		ctx["envoye"] = true
 		app._command("recruit" if recruiting else "extend_contract",envoi)
-		maj_signature.call(Nego.role_manquant(ctx)))
+		maj_signature.call(Nego.signature_bloquee(ctx)))
 	dialog.canceled.connect(dialog.queue_free)
 	# Échap ferme d'abord la petite fenêtre ouverte dans l'offre, puis seulement l'offre elle-même.
 	dialog.dialog_close_on_escape = false

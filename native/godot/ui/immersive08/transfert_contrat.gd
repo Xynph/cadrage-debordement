@@ -22,11 +22,12 @@ const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const Reglage = preload("res://ui/immersive08/reglage_montant.gd")
 const Dc = preload("res://ui/immersive08/discussion_contrat.gd")
 const Salary = preload("res://ui/salary_display.gd")
+const Memoire = preload("res://ui/memoire_offres.gd")
 
 const K := Dc.COULEURS
 const ROLE_COULEUR := {"titulaire": Color("5cb0f0"), "rotation": Color("b08cff"), "espoir": Color("4fd0c8"), "appoint": Color("abb7b1")}
 const ROLE_ICONE := {"titulaire": "ball", "rotation": "renew", "espoir": "school", "appoint": "people"}
-const MOT_REFUS := {"match": "Match en cours", "calendrier": "Marché fermé", "ferme": "Fermé jusqu’à demain", "places": "Effectif complet",
+const MOT_REFUS := {"match": "Match en cours", "calendrier": "Marché fermé", "ferme": "Fermé jusqu’à la journée suivante", "places": "Effectif complet",
 	"caisse": "Trésorerie", "budget": "Hors budget", "retraite": "Fin de carrière", "role": "Rôle refusé"}
 const ICONE_REFUS := {"match": "clock", "calendrier": "lock", "ferme": "lock", "places": "people", "caisse": "money", "budget": "shield", "retraite": "hourglass", "role": "flag"}
 
@@ -107,6 +108,28 @@ static func demande(a: Dictionary, d: Dictionary) -> Dictionary:
 			return avec
 		return propre
 	return agent if agent is Dictionary else {}
+
+## Demande pour la durée choisie (devis `demandes` du moteur : jamais sous son minimum pour cette durée, la reprendre
+## conclut) ; `voulues` garde les saisons qu'il demande. Sans `demandes` (ancien devis) : la demande telle quelle.
+static func demande_duree(voulue: Dictionary, d: Dictionary, duree: int) -> Dictionary:
+	if voulue.is_empty(): return voulue
+	var r := voulue.duplicate()
+	r["voulues"] = int(voulue.get("saisons", 0))
+	var par: Variant = d.get("demandes")
+	if duree <= 0 or not par is Dictionary or not ((par as Dictionary).has(str(duree)) or (par as Dictionary).has(duree)): return r
+	var s := int((par as Dictionary).get(str(duree), (par as Dictionary).get(duree, 0)))
+	if s <= 0: return r
+	if s != int(voulue.get("salaire", 0)): r["hors"] = s > 100000
+	r["salaire"] = s
+	r["saisons"] = duree
+	return r
+
+## Salaire de départ : la demande (exacte) pour la durée choisie, sinon le dernier palier ; borné.
+static func salaire_depart(app: Control, d: Dictionary, voulue: Dictionary, libre: bool) -> int:
+	var b := bornes_salaire(app, d, libre)
+	var paliers: Array = d.get("paliers", []) if d.get("paliers") is Array else []
+	var depart := int(voulue.get("salaire", 0)) if not voulue.is_empty() and not bool(voulue.get("hors", false)) else int((paliers.back() as Dictionary).get("salaire", 0)) if not paliers.is_empty() else int(b.min)
+	return clampi(depart, int(b.min), int(b.max))
 
 ## Montant proposable pour reprendre la demande : son montant exact, sauf demande au-delà de la marge salariale ou du plafond
 ## (`hors`, devis du moteur) : le palier proposé à sa place (jamais un montant refusé au clic).
@@ -193,6 +216,20 @@ static func devis_fm(app: Control, id: String, player_id: String, libre: bool, c
 		if not libre: etat.dernier["contrat|" + id] = recu
 	return {"d": recu if not recu.is_empty() else etat.dernier.get(garde, {}), "frais": not recu.is_empty()}
 
+## Rechargement en pleine négociation (joueur libre) : rôle promis, prime et clause de la dernière offre envoyée reviennent
+## (ui/memoire_offres.gd), seulement si l'affaire en est encore à cette offre (même nombre de propositions, même salaire).
+static func _reprendre_conditions(app: Control, a: Dictionary, c: Dictionary, player_id: String) -> void:
+	c["repris"] = true
+	var m := Memoire.lire(app, "libre|" + player_id)
+	var derniere := derniere_proposition(a)
+	if m.is_empty() or derniere.is_empty(): return
+	var prop: Dictionary = a.get("propositions", {}) if a.get("propositions") is Dictionary else {}
+	if int(prop.get("n", -1)) != int(m.get("n", -2)) or int(derniere.get("montant", -1)) != int(m.get("salaire", -2)): return
+	var cond := T.conditions_libre(app, player_id)
+	if str(cond.get("role", "")).is_empty() and not str(m.get("role", "")).is_empty(): cond.role = str(m.role)
+	if int(c.prime) < 0 and int(m.get("prime", -1)) >= 0: c.prime = int(m.prime)
+	if int(c.clause) <= 0 and int(m.get("clause", 0)) > 0: c.clause = int(m.clause)
+
 ## Rôles proposables au joueur libre : {role: {refus}} et le rôle attendu (hiérarchie du club).
 static func _roles(app: Control, player_id: String) -> Dictionary:
 	var p := T.personne(app, player_id)
@@ -227,23 +264,37 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var ouvert := statut == "a_traiter" and etape == 3 and not en_lice
 	var id := str(a.get("id", ""))
 	var c := choix(app, player_id if libre else "achat|" + id)
-	var lu := devis_fm(app, id, player_id, libre, c) if ouvert else {"d": {}, "frais": false}
+	if libre and ouvert and not c.has("repris"): _reprendre_conditions(app, a, c, player_id)
+	var lu :=devis_fm(app, id, player_id, libre, c) if ouvert else {"d": {}, "frais": false}
 	var d: Dictionary = lu.d
-	# Premiers réglages : la durée voulue et le salaire demandé (exact) ; la prime de base ; sans clause.
+	# Premiers réglages : la durée voulue et le salaire demandé (exact) ; la prime de base ; sans clause. Tant que le montant
+	# n'a pas été touché (il vaut encore le dernier montant posé ici, `auto`), il suit la demande du rôle et de la durée.
 	if ouvert and not d.is_empty():
-		var voulue := demande(a, d)
+		var voulue_base := demande(a, d)
 		var saisons: Array = (d.get("saisons", [1, 2, 3]) if d.get("saisons") is Array else [1, 2, 3]).map(func(x): return int(x))
 		if int(c.duree) not in saisons:
-			c.duree = int(voulue.get("saisons", 0)) if int(voulue.get("saisons", 0)) in saisons else int(saisons.back()) if not saisons.is_empty() else 1
-		if int(c.salaire) <= 0:
-			var b := bornes_salaire(app, d, libre)
-			var paliers: Array = d.get("paliers", [])
-			var depart := int(voulue.get("salaire", 0)) if not voulue.is_empty() and not bool(voulue.get("hors", false)) else int((paliers.back() as Dictionary).get("salaire", 0)) if not paliers.is_empty() else int(b.min)
-			c.salaire = clampi(depart, int(b.min), int(b.max))
-			lu = devis_fm(app, id, player_id, libre, c)
-			d = lu.d
+			c.duree = int(voulue_base.get("saisons", 0)) if int(voulue_base.get("saisons", 0)) in saisons else int(saisons.back()) if not saisons.is_empty() else 1
+		if int(c.salaire) <= 0 or int(c.salaire) == int(c.get("auto", -1)):
+			var depart := salaire_depart(app, d, demande_duree(voulue_base, d, int(c.duree)), libre)
+			if depart != int(c.salaire):
+				c.salaire = depart
+				lu = devis_fm(app, id, player_id, libre, c)
+				d = lu.d
+			c["auto"] = int(c.salaire)
 		var bp := bornes_prime(_offre_joueur(app, player_id))
 		if libre and int(c.prime) < 0 and not bp.is_empty(): c.prime = int(bp.min)
+	# Rupture avec l'agent ce jour (refus « ferme » du devis) : discussion close jusqu'à la journée suivante, jamais un
+	# brouillon neuf aux réglages actifs ; l'affaire rompue du jour donne le fil et la dernière proposition.
+	var raison_ferme := ""
+	var refus_devis: Array = d.get("refus", []) if d.get("refus") is Array else []
+	if ouvert and libre and refus_devis.any(func(r: Variant) -> bool: return r is Dictionary and str(r.get("code", "")) == "ferme"):
+		ouvert = false
+		statut = "refuse"
+		for r: Variant in refus_devis:
+			if r is Dictionary and str(r.get("code", "")) == "ferme": raison_ferme = str(r.get("raison", ""))
+		if sans_affaire:
+			for x: Variant in T.affaires(app):
+				if x is Dictionary and T.libre(x) and str(x.get("playerId", "")) == player_id and str(x.get("statut", "")) == "refuse": a = x
 	# Sujets : rôle promis d'abord tant qu'il manque (le moteur refuse une offre sans rôle), puis le salaire.
 	var r_info := _roles(app, player_id) if libre else {"liste": {}, "attendu": ""}
 	var cond := T.conditions_libre(app, player_id) if libre else {}
@@ -276,9 +327,10 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		caractere = str(vue_agent.get("caractere", ""))
 	Dc.entete(app, cadre, M, W, joueur, player_id, {"libre": libre, "id": a.get("clubId", club.get("id")), "nom": str(club.get("nom", "—"))},
 		{"fiche": ag, "visage": fiche_visage, "nom": nom_agent, "reaction": reaction, "relation": relation, "caractere": caractere})
-	var voulue := demande(a, d)
+	# Demande de l'agent pour la durée choisie (moteur : devis `demandes`) ; ses saisons voulues restent dans `voulues`.
+	var voulue := demande_duree(demande(a, d), d, int(c.duree))
 	var proposee := derniere_proposition(a)
-	var mot_derniere := G.salary(proposee.get("montant", 0)) if not proposee.is_empty() else "—"
+	var mot_derniere := Salary.exact(proposee.get("montant", 0)) if not proposee.is_empty() else "—"
 	var redessiner := func() -> void: app._render()
 	var choisir := func(cle: String) -> void:
 		c["sujet"] = cle
@@ -287,7 +339,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	Dc.sujets(M, Y_SUJETS, W, liste if discussion_ouverte else [], str(c.sujet), choisir, prop, {"cadre": cadre, "tuiles": [
 		["%d / %d" % [int(prop.get("n", 0)), int(prop.get("max", 3))], "Propositions", Pieces.BLEU, "renew"],
 		[mot_derniere, "Dernière proposition", Charte.IVOIRE, "mail"],
-		[G.salary(voulue.get("salaire", 0)) if not voulue.is_empty() else "—", "Demande", Pieces.ORANGE, "money"]]})
+		[Salary.exact(voulue.get("salaire", 0)) if not voulue.is_empty() else "—", "Demande", Pieces.ORANGE, "money"]]})
 	var echanges: Array = a.get("echanges", []) if a.get("echanges") is Array else []
 	var ctx := {"nom_agent": nom_agent, "visage": fiche_visage, "nom_club": str(club.get("nom", "")), "club_id": a.get("clubId"), "reaction": reaction, "rival": T.rival_de(a)}
 	Dc.fil(app, M, Rect2(24, FIL_Y, W - 48, barre_y() - FIL_Y - 14.0), echanges, ctx, _replique_agent(cadre, d, a, voulue, proposee, str(c.sujet), r_info, str(cond.get("role", ""))) if discussion_ouverte else {})
@@ -304,7 +356,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	elif statut == "perdu":
 		T.ferme_perdu(app, M, Rect2(barre.position.x, barre.position.y, barre.size.x, minf(200.0, barre.size.y)), a, "contrat")
 	else:
-		_ferme(app, M, barre, a, statut)
+		_ferme(app, M, barre, a, statut, libre, raison_ferme)
 	# --- Récapitulatif (droite) ---
 	_recap(app, cadre, a, d, bool(lu.frais), c, player_id, libre, statut, etape, en_lice, discussion_ouverte, prop, voulue, proposee, cond, offre, choisir, etat_page)
 	var abandon: Callable = (func(): T.envoyer(app, "affaire_abandonner", {"id": id})) if statut == "a_traiter" and not id.is_empty() else Callable()
@@ -344,11 +396,11 @@ static func _replique_agent(cadre: Control, d: Dictionary, a: Dictionary, voulue
 			var h := bulle.size.y / C.density
 			var l := bulle.size.x / C.density
 			Dc.lien_fenetre(cadre, bulle, Rect2(0, 0, l * .55, h), "Transfert_contrat_demande_salaire", "Salaire " + G.salary_period(true), [
-				[G.salary(salaire_demande) if salaire_demande > 0 else "—", "Demande", Pieces.ORANGE, "money"],
-				[G.salary(proposee.get("montant", 0)) if not proposee.is_empty() else "—", "Ta proposition", Pieces.BLEU, "people"],
+				[Salary.exact(salaire_demande) if salaire_demande > 0 else "—", "Demande", Pieces.ORANGE, "money"],
+				[Salary.exact(proposee.get("montant", 0)) if not proposee.is_empty() else "—", "Ta proposition", Pieces.BLEU, "people"],
 				[G.salary(masse_actuelle) if masse_actuelle != null else "—", "Masse salariale", Charte.IVOIRE, "rating"]], Pieces.BLEU)
 			Dc.lien_fenetre(cadre, bulle, Rect2(l * .55, 0, l * .45, h), "Transfert_contrat_demande_saisons", "Durée du contrat", [
-				["%d" % saisons if saisons > 0 else "—", "Saisons voulues", Pieces.VIOLET, "calendar"],
+				["%d" % int(voulue.get("voulues", saisons)) if int(voulue.get("voulues", saisons)) > 0 else "—", "Saisons voulues", Pieces.VIOLET, "calendar"],
 				["%d à %d" % [int(saisons_possibles.front()), int(saisons_possibles.back())] if saisons_possibles.size() > 1 else "%d" % int(saisons_possibles.front()) if not saisons_possibles.is_empty() else "—", "Possibles", Pieces.VERT, "people"],
 				[str(proposee.get("saisons", "—")) if not proposee.is_empty() else "—", "Ta proposition", Pieces.BLEU, "flag"]], Pieces.BLEU)
 		# Ce que dit l'agent : sa demande d'ouverture (devis), ou son minimum après une contre-demande (« Pas en dessous »).
@@ -470,7 +522,7 @@ static func _carte_duree(barre: Control, zone: Rect2, c: Dictionary, saisons: Ar
 		pd.set_meta("accueil", acc)
 		# Estimation du staff pour le salaire affiché et cette durée (moteur).
 		if not acc.is_empty(): T.pastille_accueil(carte, zx, 144, acc, "Transfert_contrat_duree_%d_accueil" % s)
-		if not voulue.is_empty() and int(voulue.get("saisons", 0)) == s:
+		if not voulue.is_empty() and int(voulue.get("voulues", voulue.get("saisons", 0))) == s:
 			var lv := Kit.largeur("VOULUE", 14) + 18.0
 			var v := D.rect(carte, Rect2(zx + lx - lv - 6, 52, lv, 24), K.demande, Charte.RAYON_PILULE)
 			v.name = "Transfert_contrat_duree_voulue"
@@ -603,8 +655,13 @@ static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, f
 		else: envoi["id"] = id
 	else: envoi["id"] = id
 	var possible := bool(etat_page.get("envoi", false))
-	var resume := "%s · %d saison%s" % [G.salary(int(c.salaire)), int(c.duree), "s" if int(c.duree) > 1 else ""]
-	var bouton := Dc.envoyer(R, Rect2(16, recap_zone().size.y - 92, W - 32, 76), possible, func() -> void: T.envoyer(app, "affaire_contrat", envoi), resume)
+	var resume := "%s · %d saison%s" % [Salary.exact(int(c.salaire)), int(c.duree), "s" if int(c.duree) > 1 else ""]
+	# Joueur libre : conditions de cette offre gardées pour un rechargement en pleine négociation (_reprendre_conditions).
+	var garde := {"n": int(prop.get("n", 0)) + 1, "salaire": int(c.salaire), "role": str(cond.get("role", "")), "prime": int(c.prime), "clause": int(c.clause)} if libre else {}
+	var envoyer := func() -> void:
+		if not garde.is_empty(): Memoire.garder(app, "libre|" + player_id, garde)
+		T.envoyer(app, "affaire_contrat", envoi)
+	var bouton := Dc.envoyer(R, Rect2(16, recap_zone().size.y - 92, W - 32, 76), possible, envoyer, resume)
 	bouton.set_meta("envoi", envoi.duplicate())
 	bouton.set_meta("salaire", int(c.salaire))
 	bouton.set_meta("saisons", int(c.duree))
@@ -712,7 +769,7 @@ static func _refus(app: Control, fond: Control, x0: float, y0: float, limite: fl
 
 # --- État fermé (rupture, abandon, accord) ------------------------------------------------------------------------------------
 
-static func _ferme(app: Control, parent: Control, zone: Rect2, a: Dictionary, statut: String) -> void:
+static func _ferme(app: Control, parent: Control, zone: Rect2, a: Dictionary, statut: String, libre: bool = false, raison: String = "") -> void:
 	var fond := D.rect(parent, zone, K.fond_2, Charte.RAYON_CARTE, K.trait)
 	fond.name = "Transfert_contrat_ferme"
 	var rouge := statut == "refuse"
@@ -722,12 +779,12 @@ static func _ferme(app: Control, parent: Control, zone: Rect2, a: Dictionary, st
 	var x := 24.0
 	x += T.pastille(fond, x, 24, mot, teinte, forme, "Transfert_contrat_ferme_etat") + 12.0
 	# Joueur libre après une rupture (D4) : plus de négociation avant la journée suivante.
-	if rouge and T.libre(a): x += T.pastille(fond, x, 24, str(MOT_REFUS.ferme), Pieces.ROUGE, "lock", "Transfert_contrat_refus_ferme") + 12.0
+	if rouge and (libre or T.libre(a)): x += T.pastille(fond, x, 24, str(MOT_REFUS.ferme), Pieces.ROUGE, "lock", "Transfert_contrat_refus_ferme", Callable(), raison) + 12.0
 	if rouge: T.pastille_reaction(fond, x, 24, "agace", "Transfert_contrat_ferme_reaction")
 	var derniere := derniere_proposition(a)
 	if not derniere.is_empty():
 		T.legende(fond, 24, 104, "Dernière proposition", 400)
-		T.chiffre(fond, 24, 160, "%d saison%s · %s" % [int(derniere.get("saisons", 0)), "s" if int(derniere.get("saisons", 0)) > 1 else "", G.salary(derniere.get("montant", 0))], K.texte, 44, 760)
+		T.chiffre(fond, 24, 160, "%d saison%s · %s" % [int(derniere.get("saisons", 0)), "s" if int(derniere.get("saisons", 0)) > 1 else "", Salary.exact(derniere.get("montant", 0))], K.texte, 44, 760)
 	var prop: Dictionary = a.get("propositions", {"n": 0, "max": 3}) if a.get("propositions") is Dictionary else {"n": 0, "max": 3}
 	T.legende(fond, 860, 104, "Propositions", 300)
 	T.propositions(fond, 860, 126, int(prop.get("n", 0)), int(prop.get("max", 3)), "Transfert_contrat_ferme_propositions")

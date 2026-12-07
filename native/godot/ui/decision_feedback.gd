@@ -29,6 +29,16 @@ func receipts() -> Array: return _receipts.duplicate(true)
 func status_text() -> String:
 	return str(_receipts.back().summary) if not _receipts.is_empty() else ""
 
+## Réponse de négociation du moteur écrite comme le reste du jeu : espace des milliers (« 1 900 € », jamais « 1900 € ») et
+## pluriel accordé (« 3 saisons », jamais « 3 saison(s) »).
+static func _ecrit(texte: String) -> String:
+	var milliers := RegEx.create_from_string("(?<!\\d)(\\d{1,3})(\\d{3}) €")
+	texte = milliers.sub(texte, "$1 $2 €", true)
+	var saisons := RegEx.create_from_string("\\b(\\d+) saison\\(s\\)")
+	for m: RegExMatch in saisons.search_all(texte):
+		texte = texte.replace(m.get_string(), "%s saison%s" % [m.get_string(1), "s" if int(m.get_string(1)) > 1 else ""])
+	return texte
+
 func begin(command: String, payload: Dictionary, model: Dictionary) -> void:
 	# À appeler à l'envoi réel, après la file d'attente et les refus locaux.
 	if command in ["new_career","import","recover_profile","restore_checkpoint"]:
@@ -60,7 +70,7 @@ func complete(command: String, ok: bool, model: Dictionary) -> void:
 		elif state == "ready": title = "Accord à confirmer"
 		elif state == "withdrawn": title = "Négociation retirée"
 		else: return
-		detail = str(talk.get("message",""))
+		detail = _ecrit(str(talk.get("message","")))
 		if detail.is_empty(): detail = title + "."
 		if not str(pending.detail).is_empty(): detail = str(pending.detail) + " · " + detail
 	else:

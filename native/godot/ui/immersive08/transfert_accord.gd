@@ -13,6 +13,7 @@ const P = preload("res://ui/immersive08/projection.gd")
 const G = preload("res://ui/game_skin.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const Bilan = preload("res://ui/immersive08/transfert_bilan.gd")
+const Salary = preload("res://ui/salary_display.gd")
 
 const LIGNE := 70.0
 const FAMILLES := {"Pilier gauche": "Piliers", "Pilier droit": "Piliers", "Talonneur": "Talonneurs", "Deuxième ligne": "2e ligne", "Troisième ligne": "3e ligne", "Numéro 8": "3e ligne",
@@ -61,6 +62,12 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	_bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, joueur, conclu)
 	var rangees := [["money", "Prime à la signature" if libre else "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", "Budget de transferts"], ["rating", "Masse salariale"], ["flag", "Clubs écartés"], ["people", "Effectif"]]
 	if libre: rangees.remove_at(5)
+	# Joueur libre : rôle promis et clause convenus (affaire.contrat du moteur, lecture seule), sous le contrat.
+	var contrat: Dictionary = a.get("contrat", {}) if a.get("contrat") is Dictionary else {}
+	var k := 2 if libre else 0
+	if libre:
+		rangees.insert(2, ["flag", "Rôle promis"])
+		rangees.insert(3, ["lock", libelle_clause(app, player_id)])
 	var zone_recap := Rect2(corps.position.x, corps.position.y + 100, corps.size.x, float(rangees.size()) * LIGNE + 12.0)
 	var fond := D.rect(cadre, zone_recap, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_accord_recap"
@@ -74,13 +81,14 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		T.legende(fond, 60, y + 43, str(rangees[i][1]), 300)
 	_indemnite(app, fond, 6.0, accord, club, seller_id, nom_club, libre, conclu or statut == "a_traiter")
 	_contrat(fond, 6.0 + LIGNE, accord, conclu)
+	if libre: _role_clause(fond, 6.0 + 2 * LIGNE, contrat)
 	if conclu or statut == "a_traiter":
-		_arrivee(app, fond, 6.0 + 2 * LIGNE, accord, conclu, bilan)
-		_budget(app, fond, 6.0 + 3 * LIGNE, accord)
-		_masse(app, fond, 6.0 + 4 * LIGNE, accord)
-		_effectif(app, fond, 6.0 + (5 if libre else 6) * LIGNE, accord, joueur, player_id)
+		_arrivee(app, fond, 6.0 + (2 + k) * LIGNE, accord, conclu, bilan)
+		_budget(app, fond, 6.0 + (3 + k) * LIGNE, accord)
+		_masse(app, fond, 6.0 + (4 + k) * LIGNE, accord)
+		_effectif(app, fond, 6.0 + (rangees.size() - 1) * LIGNE, accord, joueur, player_id)
 	else:
-		for rang: int in [2, 3, 4, rangees.size() - 1]:
+		for rang: int in [2 + k, 3 + k, 4 + k, rangees.size() - 1]:
 			T.chiffre(fond, 380, 6.0 + rang * LIGNE + 52, "—", Charte.IVOIRE_3, 38, 120)
 	if not libre: _ecartes(app, fond, 6.0 + 5 * LIGNE, a)
 	if conclu and not bilan.is_empty():
@@ -118,8 +126,25 @@ static func _indemnite(app: Control, fond: Control, y: float, accord: Dictionary
 	montant.name = "Transfert_accord_indemnite"
 	if engage: T.pastille(fond, x + 270, y + 18, "Payée à la signature", Pieces.VERT, "check", "Transfert_accord_paiement")
 
+## Nom de la clause : « Clause de départ » pour un club en France (moteur : clauseDepart de l'offre ou clause signée).
+static func libelle_clause(app: Control, player_id: String) -> String:
+	var p := T.personne(app, player_id)
+	var signee: Variant = p.get("clauseContrat")
+	var offre: Variant = p.get("offre")
+	if not offre is Dictionary and p.get("renewal") is Dictionary: offre = p.renewal.get("offre")
+	var depart := (signee is Dictionary and bool(signee.get("depart", false))) or (offre is Dictionary and bool(offre.get("clauseDepart", false)))
+	return "Clause de départ" if depart else "Clause libératoire"
+
+## Rôle promis et clause du contrat convenu (lecture seule) : Transfert_accord_role, Transfert_accord_clause.
+static func _role_clause(fond: Control, y: float, contrat: Dictionary) -> void:
+	var Role: Script = load("res://ui/role_contrat.gd")
+	var role := str(contrat.get("role", ""))
+	T.chiffre(fond, 380, y + 52, str(Role.libelle(role)) if not role.is_empty() else "—", Role.couleur(role) if not role.is_empty() else Charte.IVOIRE_3, 38, 400).name = "Transfert_accord_role"
+	var montant := int(contrat.get("clauseMontant", 0)) if contrat.get("clauseMontant") is int or contrat.get("clauseMontant") is float else 0
+	T.chiffre(fond, 380, y + LIGNE + 52, T.argent(montant) if montant > 0 else "Sans", Pieces.ORANGE if montant > 0 else Charte.IVOIRE_3, 38, 400).name = "Transfert_accord_clause"
+
 static func _contrat(fond: Control, y: float, accord: Dictionary, conclu: bool) -> void:
-	var salaire := T.chiffre(fond, 380, y + 52, G.salary(accord.get("salaire", 0)), Charte.IVOIRE, 38, 280)
+	var salaire := T.chiffre(fond, 380, y + 52, Salary.exact(accord.get("salaire", 0)), Charte.IVOIRE, 38, 280)
 	salaire.name = "Transfert_accord_salaire"
 	var saisons := int(accord.get("saisons", 0))
 	T.chiffre(fond, 700, y + 52, str(saisons), Charte.IVOIRE, 38, 50).name = "Transfert_accord_saisons"
@@ -165,7 +190,7 @@ static func _masse(app: Control, fond: Control, y: float, accord: Dictionary) ->
 	var apres := float(accord.get("masseApres", 0))
 	var ajout := float(accord.get("salaire", 0))
 	T.chiffre(fond, 380, y + 52, G.salary(apres), Charte.IVOIRE, 38, 300).name = "Transfert_accord_masse_apres"
-	T.chiffre(fond, 700, y + 50, "▲ " + G.salary(ajout), Pieces.ORANGE, 30, 240).name = "Transfert_accord_masse_delta"
+	T.chiffre(fond, 700, y + 50, "▲ " + Salary.exact(ajout), Pieces.ORANGE, 30, 240).name = "Transfert_accord_masse_delta"
 	var finance: Dictionary = app.model.get("finance", {}) if app.model.get("finance") is Dictionary else {}
 	var budget: Variant = finance.get("budget")
 	var plafond_annuel: Variant = (budget as Dictionary).get("plafondSalarial") if budget is Dictionary else null

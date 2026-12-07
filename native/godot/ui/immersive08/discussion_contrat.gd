@@ -16,6 +16,7 @@ const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const G = preload("res://ui/game_skin.gd")
+const Salary = preload("res://ui/salary_display.gd")
 const Agent = preload("res://ui/agent_joueur.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 
@@ -254,7 +255,9 @@ static func fil(app: Control, parent: Control, zone: Rect2, echanges: Array, ctx
 		if not nous and kind in ["contre", "demande"]: couleur = COULEURS.demande
 		if kind in ["accord", "signature"]: couleur = COULEURS.accord
 		if kind == "refus": couleur = COULEURS.ferme
-		var somme := T.chiffre(bulle, 16, 68, "—" if annonce_rival else T.montant(e), couleur, 28, largeur * .45)
+		# Montant exact (celui envoyé ou dit par l'agent), jamais arrondi à la centaine.
+		var exact := Salary.exact(e.get("montant", 0)) if str(e.get("unite", "eur")) == "eur_sem" else T.montant(e)
+		var somme := T.chiffre(bulle, 16, 68, "—" if annonce_rival else exact, couleur, 28, largeur * .45)
 		somme.name = "Transfert_commun_fil_montant_%d" % i
 		var vx := 16.0 + minf(largeur * .45, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(somme.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density) + 10.0
 		if semaine and e.get("saisons") != null and not annonce_rival:
@@ -380,14 +383,16 @@ static func recap(parent: Control, y: float, W: float, lignes: Array, choisi: St
 		ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		boite.add_child(ico)
 		D.place(ico, Rect2(9, 9, 18, 18))
-		D.text(fond, 56, 38, str(l.titre).to_upper(), 17, COULEURS.texte_2, 800, 190)
+		var titre_l := D.text(fond, 56, 38, str(l.titre).to_upper(), 17, COULEURS.texte_2, 800, 190)
 		var valeur := T.chiffre(fond, zone.size.x - 8, 42, str(l.valeur), l.couleur if str(l.valeur) != "—" else COULEURS.texte_3, 28, 210, HORIZONTAL_ALIGNMENT_RIGHT)
 		valeur.name = "Transfert_contrat_recap_%s_valeur" % cle
 		var pastille: Array = l.get("pastille", [])
 		if not pastille.is_empty():
 			var lw := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(valeur.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density
 			var lp := Pieces.largeur_pastille(str(pastille[0]), "x")
-			if zone.size.x - 8 - lw - 10 - lp > 240: T.pastille(fond, zone.size.x - 8 - lw - 10 - lp, 14, str(pastille[0]), pastille[1], str(pastille[2]), "Transfert_contrat_recap_%s_pastille" % cle)
+			# Place réelle du titre (« SALAIRE /AN » comme « /SEM. ») : l'estimation reste dès qu'elle tient entre titre et montant.
+			var lt := minf(190.0, titre_l.get_theme_font("font").get_string_size(titre_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, titre_l.get_theme_font_size("font_size")).x / C.density)
+			if zone.size.x - 8 - lw - 10 - lp >= 56 + lt + 8: T.pastille(fond, zone.size.x - 8 - lw - 10 - lp, 14, str(pastille[0]), pastille[1], str(pastille[2]), "Transfert_contrat_recap_%s_pastille" % cle)
 		if bool(l.get("actif", true)) and appel.is_valid():
 			Pieces.rendre_cliquable(fond, zone.size, func() -> void: appel.call(cle), "Transfert_contrat_recap_%sLien" % cle, str(l.titre), "", Charte.RAYON_CARTE)
 		y += h

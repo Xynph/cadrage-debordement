@@ -13,6 +13,10 @@ const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Salary = preload("res://ui/salary_display.gd")
 
 ## Couleurs par défaut (fond sombre « Ton offre ») ; palette : remplacements.
+## Maintien sur − / + : au plus 5 crans par répétition, une répétition toutes les 0,08 s au plus vite (810 € ne doit
+## pas devenir 60 910 € en 3 s).
+const MAINTIEN_MAX := 5
+const MAINTIEN_DELAI_MIN := 0.08
 const DEFAUT := {"fond": Color("0b1517"), "trait": Color(0.949, 0.925, 0.863, 0.12), "survol": Color(0.949, 0.925, 0.863, 0.06),
 	"texte": Color("f2ecdc"), "texte_2": Color("abb7b1"), "ferme": Color("ef5a50")}
 
@@ -122,8 +126,8 @@ static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: 
 		minuteur.timeout.connect(func() -> void:
 			var n := int(bouton.get_meta("repete", 0)) + 1
 			bouton.set_meta("repete", n)
-			appliquer.call(pas_suivant_unite(int(etat[cle]), sens, bornes, zero, unite, 1 if n < 12 else 5 if n < 30 else 20))
-			minuteur.wait_time = maxf(0.03, 0.14 * pow(0.88, float(n))))
+			appliquer.call(pas_suivant_unite(int(etat[cle]), sens, bornes, zero, unite, 1 if n < 12 else MAINTIEN_MAX))
+			minuteur.wait_time = maxf(MAINTIEN_DELAI_MIN, 0.14 * pow(0.88, float(n))))
 	var zone_valeur := Rect2(b, 0, zone.size.x - 2.0 * b, zone.size.y)
 	var porteur := Control.new()
 	porteur.name = id + "_valeur_zone"
@@ -178,8 +182,8 @@ static func equiper_champ(parent: Control, champ: SpinBox, id: String, pas: int,
 		minuteur.timeout.connect(func() -> void:
 			var n := int(b.get_meta("repete", 0)) + 1
 			b.set_meta("repete", n)
-			cran.call(1 if n < 12 else 5 if n < 30 else 20)
-			minuteur.wait_time = maxf(0.03, 0.14 * pow(0.88, float(n))))
+			cran.call(1 if n < 12 else MAINTIEN_MAX)
+			minuteur.wait_time = maxf(MAINTIEN_DELAI_MIN, 0.14 * pow(0.88, float(n))))
 		parent.add_child(b)
 		boutons.append(b)
 	return boutons

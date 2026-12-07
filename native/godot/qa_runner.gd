@@ -794,19 +794,27 @@ func _contract_offer_reception(candidate: Dictionary) -> void:
 	var bar := _visible_node("Transfert_contrat_grille")
 	var steps: Array = bar.get_meta("paliers", []) if bar != null else []
 	var amount := _visible_node("Transfert_contrat_salaire_valeur") as Button
+	_check(not steps.is_empty() and amount != null, "Contract offer page exposes the salary steps and the salary entry")
+	var entered := false
 	if not steps.is_empty() and amount != null:
 		amount.pressed.emit()
 		await get_tree().process_frame
 		var field := _visible_node("Transfert_contrat_salaire_saisie") as LineEdit
+		_check(field != null, "Contract salary entry opens on click")
 		if field != null:
 			field.text = str(int(steps[-1]))
 			field.text_submitted.emit(field.text)
 			for attempt in 20:
 				await _transfer_idle()
 				var ready := _contract_cases()
-				if not ready.is_empty() and int((ready[0] as Button).get_meta("salaire", 0)) == int(steps[-1]): break
+				if not ready.is_empty() and int((ready[0] as Button).get_meta("salaire", 0)) == int(steps[-1]):
+					entered = true
+					break
+	# Saisie ratée : l'offre par défaut n'est jamais envoyée à sa place.
+	_check(entered, "Contract offer carries the entered salary %s" % str(steps[-1] if not steps.is_empty() else "—"))
 	var offer: Button = null
-	for button: Button in _contract_cases(): offer = button
+	if entered:
+		for button: Button in _contract_cases(): offer = button
 	_check(offer != null, "Contract offer can be sent from the offer page")
 	if offer == null:
 		RecruitmentPages.fermer(app); await _settle()
