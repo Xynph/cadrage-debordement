@@ -10,14 +10,16 @@ const boardIdentities=require('./board-identities.cjs');
 
 // Calcul dans la machine du moteur : `nativePayload` = {club, daily}.
 const VM_SOURCE=`(()=>{const id=nativePayload.club,E=CDWorldEditions.forMode('world-champ'),R=E.registry,c=R.clubs[id];
+ // Carrière créée avec le repère nomsNationaliteVersion : noms de la base et président tels que start() les donne.
+ const repere=typeof nativeNomsNationalite!=='undefined'&&(typeof nativeNomsCreation==='undefined'||nativeNomsCreation),renommes=repere?CDWorldCareer.previewBaseNames(R.id):null;
  const fixtures=CDWorldCareer.previewFixtures('world-champ',nativePayload.daily).filter(f=>f.homeId===id||f.awayId===id)
   .sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id))
   .map(f=>({id:f.id,date:f.date,homeId:f.homeId,awayId:f.awayId,competitionId:f.competitionId,phase:f.phase,round:f.round,kickoffLocal:f.kickoffLocal??null,kickoffUtc:f.kickoffUtc??null,timezone:f.timezone??null}));
- const roster=CDWorldCareer.previewRoster(R.id,id,true).map(p=>({id:p.id,name:p.name,pos:p.pos,age:p.age,rating:p.rating,potential:Number.isFinite(p.dev?.potential)?roleNote({...p,rating:p.dev.potential}):p.potential??null,
+ const roster=CDWorldCareer.previewRoster(R.id,id,true).map(p=>({id:p.id,name:renommes?.get(p.id)??p.name,pos:p.pos,age:p.age,rating:p.rating,potential:Number.isFinite(p.dev?.potential)?roleNote({...p,rating:p.dev.potential}):p.potential??null,
   injury:p.injury||0,leadership:p.attributesV2?.leadership??0,appearanceId:p.appearanceId,appearanceBankVersion:p.appearanceBankVersion,portraitIndex:p.portraitIndex}));
  const rivals=DERBYS.rivalites.filter(([a,b])=>a!==b&&(a===id||b===id)).map(([a,b,t])=>({id:a===id?b:a,tension:t}));
  const first=fixtures[0]?.date??null;
- return JSON.stringify({leagueId:c.leagueId,fixtures,roster,rivals,reprise:first?CDReprise.preview(id,c.leagueId,first):null});
+ return JSON.stringify({leagueId:c.leagueId,fixtures,roster,rivals,president:repere?nativeNomsNationalite.nomBureau(id,'pres-'+id):null,reprise:first?CDReprise.preview(id,c.leagueId,first):null});
 })()`;
 
 const byId=(a,b)=>String(a.id).localeCompare(String(b.id));
@@ -61,7 +63,8 @@ function build({clubId,raw,names,pack,playerName,patchLook,registry}){
  const rivals=raw.rivals.map(r=>({id:r.id,name:nameOf(r.id),tension:r.tension,
   dates:raw.fixtures.filter(x=>x.phase==='league'&&(x.homeId===r.id||x.awayId===r.id)).map(x=>x.date)}))
   .sort((a,b)=>b.tension-a.tension||a.id-b.id);
- const presidentId='pres-'+clubId,baseName=boardIdentities.baseName(presidentId,registry);
+ // Carrière avec repère : nom du pays du club (club-directions.cjs boardName), sinon le nom de base d'origine.
+ const presidentId='pres-'+clubId,ancien=boardIdentities.baseName(presidentId,registry),baseName=ancien&&(raw.president||ancien);
  const president=baseName?{name:pack?.boards?.[presidentId]?.name||baseName}:null;
  return {
   club:clubId,

@@ -33,6 +33,12 @@ func _appliquer_puce(id: String) -> void:
 	else: state.contract = "Fin de saison"
 	app.roster_filter = state.family
 	state.scroll = 0
+	# Onglet sans tableau (Contrats, Planificateur) : retour à la liste, le filtre posé (comme la tuile « Niveau »).
+	if rows == null:
+		state.immersive_tab = 0
+		state.focus = {"aptes": "EffectifTuileAptes", "indisponibles": "EffectifTuileIndisponibles", "fin": "EffectifTuileContrats"}.get(id, "")
+		app._render(false)
+		return
 	if etait_surveillance != (state.family == U.WATCH_FILTER):
 		state.focus = "RosterChip_" + id
 		app._render(false)

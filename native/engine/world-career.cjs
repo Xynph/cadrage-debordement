@@ -497,6 +497,14 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   if(seniorCalibration)seniorCalibration.apply(players,SOURCES,{clubId:id,leagueId:REG.clubs[id].leagueId,registry:REG},{ratingsOnly:!full});
   return players;
  }
+ // Aperçu de création d'une carrière avec repère nomsNationaliteVersion : noms de la base renommés par start(),
+ // même calcul sur des copies (tous les effectifs de départ), gardé une fois calculé ; null sans le module.
+ let previewNames=null;
+ function previewBaseNames(){
+  if(typeof nativeNomsNationalite==='undefined')return null;
+  previewNames??=new Map(nativeNomsNationalite.renommerBase(REG.clubs.flatMap(c=>initialRoster(c).map(p=>({id:p.id,name:p.name})))).map(([id,,name])=>[id,name]));
+  return previewNames;
+ }
  // Aperçu de création (club_preview, aucune carrière) : rencontres initiales de la saison 1, celles que
  // newSeason(S,true,dailyCalendar) installe à la création (même construction, sans état ni tirage).
  function previewFixtures(dailyCalendar=false){
@@ -509,7 +517,9 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  const packTalents=()=>typeof nativePackTalents!=='undefined'&&nativePackTalents&&seniorCalibration?.calibrateAdded?nativePackTalents:null;
  // Nom de base inventé (comme les joueurs de complément) : prénom et nom pris à deux coéquipiers, unique dans le monde ;
  // le pack le présente sous le vrai nom.
- function talentName(id,roster,taken){
+ function talentName(id,roster,taken,nation){
+  // Carrière récente : nom de sa nation (celle du pack, sinon celle que le jeu lui donne).
+  if(typeof nativeNomsNationalite!=='undefined'&&nativeNomsNationalite.actif(S)){const n=nativeNomsNationalite.joueur(id,taken,nation||null);if(n)return n;}
   const parts=roster.map(p=>String(p.name).trim().split(/\s+/)).filter(p=>p.length>1);
   for(let k=0;k<60&&parts.length;k++){const name=parts[(seedHash(id)+k*7)%parts.length][0]+' '+parts[(seedHash(id+':nom')+k*13)%parts.length].at(-1);if(!taken.has(name))return name;}
   for(let k=0;;k++){const name=FIRST[(seedHash(id)+k)%FIRST.length]+' '+LAST[(seedHash(id+':nom')+3*k)%LAST.length];if(!taken.has(name))return name;}
@@ -519,7 +529,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   for(const t of talents.added||[]){
    const club=S.clubs[t.clubId];if(!club||club.players.some(p=>p.id===t.id))continue;
    const index=POS.indexOf(t.position);if(index<0)continue;
-   const p={id:t.id,name:talentName(t.id,club.players,taken),pos:t.position,fam:FAMILIES[index],gameplayPosition:t.position,age:2026-t.birthYear,birthYear:t.birthYear,ageEstimated:false,
+   const p={id:t.id,name:talentName(t.id,club.players,taken,t.nation),pos:t.position,fam:FAMILIES[index],gameplayPosition:t.position,age:2026-t.birthYear,birthYear:t.birthYear,ageEstimated:false,
     rating:60,condition:92+seedHash(t.id)%9,injury:0,salary:1400,contractEnd:2+seedHash(t.id+':contrat')%2,appearanceBankVersion:2};
    if(t.nation)p.nationCode=t.nation;
    // Note et potentiel : barème du championnat, avec le statut et le U20 donnés par le pack.
@@ -538,6 +548,11 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   S={version:2,commonDatabase:copy(REG.marker),rosterFoundation:copy(CDRosterFoundation.marker),club:id,season:1,round:0,
    clubs:REG.clubs.map(c=>({id:c.id,name:c.name,abbr:c.abbr,color:c.color,base:c.base,cash:c.cashMillions*1e6,goal:c.goal||'Développer le projet sportif',stadium:c.stadium,stadiumCapacity:stadiumCapacity(c.id),points:0,played:0,won:0,drawn:0,lost:0,pf:0,pa:0,bonus:0,form:[],players:initialRoster(c)})),
    schedule:[],lineup:[],reserves:[],tactic:'equilibre',training:'normal',physicalLoadVersion:1,collectivePrepVersion:1,collectiveFocus:'aucune',developmentFocusVersion:1,recruitmentIntelVersion:1,salaryDemandVersion:1,satisfactionVersion:1,relationsVersion:1,objectivesVersion:1,v39Version:1,integratedManagementVersion:1,worldVersion:1,morale:75,trust:60,history:[],news:['Le vestiaire t’attend. À toi de donner le cap pour cette nouvelle saison.'],market:[],marketWeek:-1,phase:'league',playoff:null,live:null,lastReport:null,ledger:[],trained:false};
+  // Noms inventés selon la nationalité (07/12/2026) : carrières créées à partir d'ici seulement.
+  // CD_NOMS_NATIONALITE=0 (tests de rejeu seulement) : carrière créée comme avant le 07/12/2026, sans repère.
+  if(typeof nativeNomsNationalite!=='undefined'&&(typeof nativeNomsCreation==='undefined'||nativeNomsCreation))S.nomsNationaliteVersion=nativeNomsNationalite.VERSION;
+  // Joueurs de la base au nom qui détonne avec leur nationalité affichée : seul le nom change (même repère).
+  if(S.nomsNationaliteVersion===1)nativeNomsNationalite.renommerBase(S.clubs.flatMap(c=>c.players));
   if(startingTerms)for(const club of S.clubs){
    if(!['prem','urc','champ'].includes(REG.clubs[club.id].leagueId))continue;
    for(const player of club.players){
@@ -994,5 +1009,5 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   };
  }
  // Aliases prevent named inner functions shadowing the globals they replace.
- return Object.freeze({active,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
+ return Object.freeze({active,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
 };
