@@ -198,7 +198,7 @@ static func _requise(zone: Panel, app: Control, message: Dictionary, largeur: fl
 		var tuile := _tuile(zone, app, Rect2(x, 64, w, h), "InboxClubMailReply_" + id, str(option.get("libelle", "")), famille[0], famille[1], _effets(option), dispo, envoyer.bind(id))
 		tuile.set_meta("option_id", id)
 		tuile.set_meta("genre", str(option.get("genre", "neutre")))
-		var detail := str(option.get("effets", ""))
+		var detail: String = load("res://ui/immersive08/reception_canvas.gd").effets_sans_chiffre(str(option.get("effets", "")))
 		tuile.tooltip_text = str(option.get("libelle", "")) + ("\n" + detail if not detail.is_empty() else "") + ("" if dispo else "\n" + str(option.get("raison", "")))
 		x += w + GAP
 	var sans_gabi := [] if adjoint is String else [["×", "Ta décision", C.FAINT]]
