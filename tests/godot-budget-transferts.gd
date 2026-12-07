@@ -116,9 +116,10 @@ func executer() -> void:
 					break
 			for essai in 10:
 				await attendre_moteur(); await poser(4)
-				if app.find_child("Transfert_contrat_refus_budget", true, false) != null and app.find_child("Transfert_contrat_role_rotation", true, false) != null: break
+				if app.find_child("Transfert_contrat_refus_budget", true, false) != null and app.find_child("Transfert_contrat_recap_role", true, false) != null and str(app.find_child("Transfert_contrat_recap_role", true, false).get_meta("valeur", "—")) != "—": break
 			refus = app.find_child("Transfert_contrat_refus_budget", true, false) as Control
-			verifier(app.root_content.find_children("Transfert_contrat_case_*", "Button", true, false).is_empty(), "bouton d'envoi grisé hors budget (aucune case cliquable)")
+			# Discussion sujet par sujet (07/12/2026) : un seul bouton d'envoi, « Envoyer l'offre » (avant : les cases de la grille).
+			verifier(app.find_child("Transfert_contrat_envoyer", true, false) != null and not envoi_actif(), "bouton d'envoi grisé hors budget (« Envoyer l'offre » grisé)")
 			verifier(refus != null and refus.tooltip_text == str(hors_budget.get("reason", "")), "raison écrite : « %s »" % (refus.tooltip_text if refus != null else "—"))
 			verifier(visible_a_l_ecran("Transfert_contrat_refus_budget"), "raison visible dans l'écran")
 			verifier(texte("Transfert_commun_budget_disponible").contains(reste), "part du budget restant au-dessus de l'offre : " + texte("Transfert_commun_budget_disponible"))
@@ -136,12 +137,12 @@ func executer() -> void:
 				verifier(app.find_child("TransferBudgetExtensionConfirm", true, false) == null, "aucun bloc de confirmation")
 				await poser(2); await attendre_moteur(); await poser(12)
 				for essai in 10:
-					if app.root_content.find_children("Transfert_contrat_case_*", "Button", true, false).size() > 0: break
+					if envoi_actif(): break
 					await attendre_moteur(); await poser(4)
 				var reponse := app.find_child("Transfert_contrat_rallonge_reponse", true, false) as Control
 				verifier(page is Dictionary and str(app.management_ui.get("recrutement_page", {}).get("kind", "")) == "contrat_agent" and app.find_child("Transfert_contrat_grille", true, false) != null, "devis rouvert après la réponse du conseil")
 				verifier(reponse != null and reponse.tooltip_text.begins_with("Le conseil accorde une rallonge de " + G.euros(montant)), "réponse du conseil : « %s »" % (reponse.tooltip_text if reponse != null else "—"))
-				verifier(not app.root_content.find_children("Transfert_contrat_case_*", "Button", true, false).is_empty(), "offre possible après la rallonge accordée (rôle promis)")
+				verifier(envoi_actif(), "offre possible après la rallonge accordée (rôle promis)")
 				var apres: Variant = app.model.get("finance", {}).get("transferBudget")
 				verifier(apres is Dictionary and int(apres.get("rallonge", 0)) == montant, "rallonge inscrite au budget : " + str(apres))
 				await capturer("budget-rallonge-accordee.png")
@@ -150,3 +151,8 @@ func executer() -> void:
 	app.closing = true
 	app.bridge.stop()
 	quit(0 if echecs.is_empty() else 1)
+
+## « Envoyer l'offre » de l'écran Contrat avec l'agent, actif (l'offre peut partir).
+func envoi_actif() -> bool:
+	var bouton := app.find_child("Transfert_contrat_envoyer", true, false) as Button
+	return bouton != null and not bouton.disabled and bouton.is_visible_in_tree()

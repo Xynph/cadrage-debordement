@@ -189,7 +189,8 @@ func rival_au_contrat() -> void:
 	await attendre("Transfert_contrat_rival")
 	check(page_kind() == "contrat_agent", "B : page du contrat (%s)" % page_kind())
 	bandeau("contrat", a, B)
-	check(page().find_children("Transfert_contrat_case*", "", true, false).is_empty() and node("Transfert_contrat_suite") == null, "B : grille des salaires masquée tant que le rival est en lice")
+	# Discussion sujet par sujet (07/12/2026) : ni réglages (barre « Ta réplique ») ni « Envoyer l'offre » tant que le rival est en lice.
+	check(page().find_children("Transfert_contrat_case*", "", true, false).is_empty() and node("Transfert_contrat_grille") == null and node("Transfert_contrat_envoyer") == null and node("Transfert_contrat_suite") == null, "B : réglages et envoi masqués tant que le rival est en lice")
 	shot("rival-en-lice-contrat")
 	check(await press("Transfert_contrat_abandonner"), "B : clic sur Se retirer")
 	a = affaire(str(B.id))
