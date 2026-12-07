@@ -294,6 +294,7 @@
     "tests/qualites-fourchette.cjs": 102,
     "tests/reactivite-projection-rapide.cjs": 54,
     "tests/recherche-ciblee.cjs": 242,
+    "tests/records-club.cjs": 40,
     "tests/regen-portrait-persistence.cjs": 56,
     "tests/rejeu-integral-barrage-japon.cjs": 109,
     "tests/releve-groupe-prochains.cjs": 82,
