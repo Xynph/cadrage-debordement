@@ -65,7 +65,10 @@ static func construire(card: Panel, app: Control, player: Dictionary) -> void:
 		var libelle := ClubMail.injury_label(app.model, {"injuryType": type}) if not type.is_empty() else "Blessure"
 		D.text(ligne, 504, 54, libelle, 22, R.ROUGE if actif else Charte.IVOIRE, 700, 430).name = "FicheBlessuresType%d" % i
 		var semaines := int(Tests._n(e.get("semaines"), 1.0))
-		D.text(ligne, 944, 54, "%d sem." % semaines, 24, R.ORANGE if semaines >= 4 else Charte.IVOIRE, 700, 160).name = "FicheBlessuresDuree%d" % i
+		# Commotion en cours : la date du protocole, comme dans les listes.
+		var duree := "%d sem." % semaines
+		if actif and type == "commotion": duree = ClubMail.duree_blessure(player, duree)
+		D.text(ligne, 944, 54, duree, 24, R.ORANGE if semaines >= 4 else Charte.IVOIRE, 700, 160).name = "FicheBlessuresDuree%d" % i
 		var cause: Array = CAUSES.get(str(e.get("cause", "")), [])
 		if not cause.is_empty(): R.pastille(ligne, 1114, 54, str(cause[0]), cause[1], cause[2], "FicheBlessuresOrigine%d" % i, 19)
 		if actif: R.pastille(ligne, 1354, 54, "En cours", R.ROUGE, "warning", "FicheBlessuresEtat%d" % i, 19)
