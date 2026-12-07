@@ -977,12 +977,12 @@
       "expediteur": "La ligue",
       "formulations": [
         {
-          "sujet": "Quota de joueurs formés : retrait de points",
-          "corps": "Ta saison s'est terminée avec une moyenne de {moyenne} joueurs formés par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, sous les {objectif} exigés. Le règlement est net : {points} point{points_s} de pénalité à valoir sur le classement de cette saison.\n\nLe retrait figure déjà au classement. Pour ne plus le subir, il faudra plus de joueurs issus de nos filières de formation sur la feuille, et les recruter ou les former à temps."
+          "sujet": "Quota JIFF : retrait de points",
+          "corps": "Ta saison s'est terminée avec une moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, sous les {objectif} exigés. Le règlement est net : {points} point{points_s} de pénalité à valoir sur le classement de cette saison.\n\nLe retrait figure déjà au classement. Pour ne plus le subir, il faudra plus de joueurs issus de nos filières de formation sur la feuille, et les recruter ou les former à temps."
         },
         {
           "sujet": "Commission des quotas : pénalité",
-          "corps": "Moyenne de {moyenne} joueurs formés par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, pour {objectif} attendus : la commission nous retire {points} point{points_s} cette saison.\n\nIl nous manquait des joueurs formés en France sur les feuilles de match. Regarde le classement, et pense à ta politique de jeunes avant la prochaine fenêtre de recrutement."
+          "corps": "Moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, pour {objectif} attendus : la commission nous retire {points} point{points_s} cette saison.\n\nIl nous manquait des joueurs formés en France sur les feuilles de match. Regarde le classement, et pense à ta politique de jeunes avant la prochaine fenêtre de recrutement."
         }
       ],
       "reponses": [
@@ -1020,15 +1020,15 @@
       "expediteur": "La ligue",
       "formulations": [
         {
-          "sujet": "Quota de joueurs qualifiés : amende de la ligue",
+          "sujet": "Quota EQP : amende de la ligue",
           "bilan": "Sur la saison {de_ligue}, nos feuilles de match ont compté {moyenne} {joueurs_selectionnables} pour l'Angleterre en moyenne, pour {objectif} exigés.",
           "bilan_sans_moyenne": "Sur la saison {de_ligue}, le quota de joueurs sélectionnables pour l'Angleterre n'a pas été atteint.",
           "corps": "{bilan_eqp} La ligue nous inflige une amende de {montant}, déjà prélevée sur la trésorerie. Pas de retrait de points : c'est une sanction financière.\n\nSi l'effectif ne change pas, elle se reproduira."
         },
         {
-          "sujet": "Joueurs qualifiés : la ligue nous sanctionne",
-          "bilan": "La moyenne de {moyenne} joueurs qualifiés par feuille{sur_feuilles} {de_ligue} est sous le seuil de {objectif}.",
-          "bilan_sans_moyenne": "Le quota de joueurs qualifiés {de_ligue} n'a pas été atteint{sur_feuilles}.",
+          "sujet": "Les EQP : la ligue nous sanctionne",
+          "bilan": "La moyenne de {moyenne} EQP par feuille{sur_feuilles} {de_ligue} est sous le seuil de {objectif}.",
+          "bilan_sans_moyenne": "Le quota EQP {de_ligue} n'a pas été atteint{sur_feuilles}.",
           "corps": "{bilan_eqp} Amende : {montant}, prélevée sur le compte du club.\n\nAvant la prochaine saison, il faut des joueurs du cru dans le groupe, au recrutement comme au centre de formation."
         }
       ],
@@ -1067,12 +1067,12 @@
       "expediteur": "La ligue",
       "formulations": [
         {
-          "sujet": "Fonds des joueurs formés : la prime est versée",
-          "corps": "Moyenne de {moyenne} joueurs formés par feuille sur {feuilles} journée{feuilles_s} {de_ligue} : le quota est tenu et le fonds des joueurs formés verse {prime} au club.\n\nLa formation locale paie. On continue ?"
+          "sujet": "Fonds JIFF : la prime est versée",
+          "corps": "Moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue} : le quota est tenu et le fonds JIFF verse {prime} au club.\n\nLa formation locale paie. On continue ?"
         },
         {
-          "sujet": "Prime du fonds des joueurs formés",
-          "corps": "Tu as aligné {moyenne} joueurs formés en moyenne sur la saison {de_ligue}, au-dessus des {objectif} exigés : le fonds des joueurs formés nous verse {prime}.\n\nC'est le bon moment pour décider quoi faire de ce coup de pouce."
+          "sujet": "Prime du fonds JIFF",
+          "corps": "Tu as aligné {moyenne} JIFF en moyenne sur la saison {de_ligue}, au-dessus des {objectif} exigés : le fonds JIFF nous verse {prime}.\n\nC'est le bon moment pour décider quoi faire de ce coup de pouce."
         }
       ],
       "reponses": [
