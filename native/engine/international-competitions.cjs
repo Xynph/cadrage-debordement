@@ -14,6 +14,7 @@ const {
   confirmedWorldCupCountryId, worldCupGroups, worldCupCalendar, simulatedProvenance,
 } = require('./international-edition-calendar.cjs');
 const extra = require('./international-tests.cjs');
+const { nameOf } = require('./competition-identities.cjs');
 
 const COMPETITION_IDS = Object.freeze([SIX_NATIONS, WORLD_CUP, nations.id, rugbyChampionship.id]);
 const homeUnions = ['ENG', 'IRE', 'SCO', 'WAL'];
@@ -85,7 +86,7 @@ function createEdition(competitionId, { rankings = defaultRankings, drawSeed = 0
       fixture('r' + (r + 1) + '-' + (i + 1), day, kickoff, r + 1, 'league', null, home, away,
         recurring ? null : sixNationsVenues[home])));
   } else if (nationsChampionship) {
-    assert(typeof drawSeed === 'string' || Number.isFinite(drawSeed), 'invalid Nations Championship draw seed');
+    assert(typeof drawSeed === 'string' || Number.isFinite(drawSeed), 'invalid draw seed');
     const { leagueSchedule, finalsSchedule } = recurring ? nationsCalendar(year) : nations;
     fixtures = leagueSchedule.flatMap((matches, r) => matches.map(([day, kickoff, home, away, venue, neutral], i) =>
       fixture('r' + (r + 1) + '-' + (i + 1), day, kickoff, r + 1, 'league', null, home, away, venue, neutral)));
@@ -125,8 +126,8 @@ function createEdition(competitionId, { rankings = defaultRankings, drawSeed = 0
 
   return {
     id: competitionId,
-    name: (sixNations ? 'Tournoi des Six Nations' :
-      nationsChampionship ? 'Nations Championship' : trc ? 'Rugby Championship' : 'Coupe du monde de rugby') + ' ' + year,
+    name: nameOf(sixNations ? 'six-nations' :
+      nationsChampionship ? 'nations-championship' : trc ? 'rugby-championship' : 'rugby-world-cup') + ' ' + year,
     year,
     ...(nationsChampionship ? { drawSeed } : {}),
     ...(recurring && cupHost ? { hostCountryId: cupHost.id } : {}),

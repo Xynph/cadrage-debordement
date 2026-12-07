@@ -24,7 +24,7 @@ test('Le Challenge gagné en S5 figure dans le récap sans titre national', () =
   const recap = jeu.call('snapshot').seasonRecap;
   assert.equal(recap.season, 5);
   assert.notEqual(recap.verdict.code, 'champion');
-  assert.deepEqual(recap.trophies, ['Challenge européen']);
+  assert.deepEqual(recap.trophies, ['Coupe continentale Accession']);
 });
 
 test('La Coupe du monde 2031 achevée reste consultable en janvier 2033', () => {

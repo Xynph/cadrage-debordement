@@ -10,6 +10,10 @@ const GENERATED_TITLE := "Joueur généré pour compléter l’effectif"
 static func is_generated(player: Dictionary) -> bool:
 	return str(player.get("id", "")).begins_with(GENERATED_ID_PREFIX)
 
+## Formes courtes des noms de qualité trop longs pour leur colonne au plancher de 12 px (1280 × 720) ; le nom complet
+## reste dans la bulle. Fiche joueur : carte Attributs et colonnes du rôle (05/12/2026).
+const COURTS := {"kickChase": "Chasse au pied"}
+
 # Clés du registre attributesV2. Ces groupes organisent seulement la lecture.
 const GROUPS = [
 	["Ballon et jeu au pied", [

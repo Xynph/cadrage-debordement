@@ -76,7 +76,7 @@ static func bouton(app: Control, p: Dictionary) -> Control:
 	fleche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(fleche)
 	var id := str(p.get("id", ""))
-	return V.carte(ligne, func(): ouvrir(app, id), "DiscussionOuvrir", "Discuter", Pastilles.BLEU)
+	return V.carte(ligne, func(): load("res://ui/conversation_panneau.gd").discuter(app, id), "DiscussionOuvrir", "Discuter", Pastilles.BLEU)
 
 ## Rouvre la fenêtre après un nouveau rendu du Vestiaire (réponse du moteur).
 static func reprendre(app: Control, canvas: Control) -> void:

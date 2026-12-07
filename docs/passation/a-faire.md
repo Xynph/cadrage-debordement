@@ -152,6 +152,7 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Transferts, deux défauts déjà sur `main` relevés le 03/12/2026 (relecture du lot « plafond des indemnités », petit lot à part demandé par le directeur) :
   1. Page de vente : avant une vente de 50 000 €, elle annonce 25 000 € disponibles pour recruter ; le club encaisse bien 50 000 €, mais sa caisse reste sous la réserve et le disponible reste à 0 € (`native/godot/ui/immersive08/transfert_vente.gd` ~l.201). Critère : la prévision affichée égale le disponible réel après la vente.
   2. Président qui « solde » un prêt de 1 000 000 € : il propose et paie 90 000 € pour un joueur sans clause, plafonné à 16 640 € ; après acceptation, le club doit encore 910 000 € (`native/engine/club-owner.cjs` ~l.120-132, texte du courrier l.132). Critère : la somme proposée respecte le plafond et le courrier dit vrai sur ce qui reste dû.
+- Récap de fin de saison, écart préexistant (constaté le 03/12 sur le lot calendrier, hors périmètre) : B) ancienne carrière Monde sans budget de saison (`S.startingSalaries` absent) : le récap annonce 700 000 €, le compte est clos à 413 000 € après l'amende EQP (`club-budget.cjs:1269` puis `season-recap.cjs:227`). A) compte déjà clos : récap 413 000 €, clos 285 000 € (`club-budget.cjs:1272`), cas quasi inatteignable. Piste : rendre `nativeArreteClub` utilisable sans budget, avec un arrêt à « Financement de début de saison ». Lot à part.
 
 ## P3 — Restes 3D connus (non traités, décision du directeur et du créateur)
 

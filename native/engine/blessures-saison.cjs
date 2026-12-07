@@ -26,6 +26,10 @@ function factory(){
  const neuf=(s,ouvertes={})=>({version:VERSION,saison:s.season,nombre:0,semaines:0,plusLongue:null,joueurs:{},ouvertes});
  // Blessures en cours connues sans être comptées (ancienne sauvegarde, nouvelle saison).
  const enCours=s=>{const o={};for(const p of joueurs(s)){const w=semaines(p);if(w&&p.id!=null)o[String(p.id)]=[w,w];}return o;};
+ function reporter(s){
+  const ouvertes=enCours(s);
+  if(Object.keys(ouvertes).length)s.blessuresSaison=neuf(s,ouvertes);
+ }
  function assurer(s){
   let st=s.blessuresSaison;
   if(!obj(st)||st.version!==VERSION)st=s.blessuresSaison=neuf(s,enCours(s));
@@ -85,6 +89,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute(){throw Error('Aucune commande des blessures de la saison.');},installHooks,observe,releve};
+ return {project,validate,execute(){throw Error('Aucune commande des blessures de la saison.');},installHooks,observe,releve,reporter};
 }
 module.exports={files,commands,factory};

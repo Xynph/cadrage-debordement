@@ -37,10 +37,10 @@ test('Projection : effectifs Crabos/Espoirs, niveau, progression, temps de jeu, 
     const { S, api } = world();
     const view = plain(api.project());
     assert.equal(view.available, true);
-    assert.deepEqual(view.crabos, { count: 3, cap: 35 });
+    assert.deepEqual(view.juniors, { count: 3, cap: 35 });
     assert.deepEqual(view.espoirs, { count: 3 });
     assert.equal(view.capacity, 75);
-    assert.equal(view.players[0].group, 'crabos');
+    assert.equal(view.players[0].group, 'juniors');
     assert.equal(view.players.at(-1).group, 'espoirs');
     const one = view.players.find(p => p.id === 'youth-0-1-1');
     assert.deepEqual(one.progression, { season: 2, month: 3 });

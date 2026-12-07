@@ -9,6 +9,7 @@ const Charte = preload("res://ui/charte.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const Availability = preload("res://ui/international_availability.gd")
+const Groupes = preload("res://ui/selections_groupes.gd")
 
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const MOIS_LONGS := ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
@@ -219,7 +220,9 @@ static func donnees(app: Control, international: Dictionary, names: Dictionary) 
 		lignes.append(ligne)
 	var liste_familles: Array = familles.values()
 	liste_familles.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.titre) < str(b.titre))
-	return {"today": today, "dispo": dispo, "windows": windows, "saison": saison, "lignes": lignes, "familles": liste_familles, "avenir": avenir, "classement": not classement.is_empty(), "names": names}
+	# Convoqués (format B, 05/12/2026) : groupés par sélection, compte juste (une fois par joueur, sans la tournée d'été).
+	return {"today": today, "dispo": dispo, "windows": windows, "saison": saison, "lignes": lignes, "familles": liste_familles, "avenir": avenir, "classement": not classement.is_empty(), "names": names,
+		"convoques": Groupes.convoques(app, international), "compte": Groupes.compte(international)}
 
 static func famille(edition: Dictionary) -> String:
 	var id := str(edition.get("id", ""))
@@ -349,9 +352,8 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 	var rangee := C.h(14)
 	rangee.name = "InternationalKeyFigures"
 	var dispo: Dictionary = donnees.dispo
-	var appeles := 0
-	for callup: Dictionary in international.get("callups", []): appeles += callup.get("players", []).size()
-	if dispo.get("clubManaged", false): appeles = int(dispo.get("absentCount", appeles))
+	# Joueurs uniques convoqués (clubCallupCounts), jamais absentCount qui compte aussi la tournée d'été.
+	var appeles: int = donnees.compte
 	var today: String = donnees.today
 	var proche := {}
 	for w: Dictionary in donnees.windows:
@@ -399,11 +401,11 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 
 static func _groupe(app: Control, international: Dictionary, donnees: Dictionary, aller: Callable) -> Control:
 	var dispo: Dictionary = donnees.dispo
-	var joueurs: Array = dispo.get("players", []) if dispo.get("players") is Array else []
-	var appeles: int = joueurs.size()
-	if not dispo.get("clubManaged", false):
-		appeles = 0
-		for callup: Dictionary in international.get("callups", []): appeles += callup.get("players", []).size()
+	var joueurs: Array = []
+	for g: Dictionary in donnees.convoques:
+		if str(g.etat) != "revenu": joueurs.append_array(g.joueurs)
+	if joueurs.is_empty() and dispo.get("players") is Array: joueurs = (dispo.players as Array).filter(func(p: Variant): return p is Dictionary and str(p.get("competitionId", "")) != "tournee-ete")
+	var appeles: int = donnees.compte
 	var squad: Array = app.model.get("squad", []) if app.model.get("squad") is Array else []
 	var cadre := PanelContainer.new()
 	cadre.name = "InternationalGroupe"
@@ -433,7 +435,16 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	pastilles.add_theme_constant_override("h_separation", C.px(10))
 	pastilles.add_theme_constant_override("v_separation", C.px(6))
 	mots.add_child(pastilles)
-	pastilles.add_child(_pastille("%d convoqué%s" % [appeles, "" if appeles < 2 else "s"], Charte.REPOS, "people", 18))
+	# Une pastille drapeau + nombre par sélection (format B) ; sinon le nombre seul.
+	var par_nation: Array = (donnees.convoques as Array).filter(func(g: Dictionary): return str(g.etat) != "revenu")
+	if par_nation.is_empty(): pastilles.add_child(_pastille("%d convoqué%s" % [appeles, "" if appeles < 2 else "s"], Charte.REPOS, "people", 18))
+	for g: Dictionary in par_nation:
+		var puce := C.h(C.px(6))
+		puce.name = "InternationalGroupeNation_" + str(g.nation).validate_node_name()
+		puce.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		puce.add_child(_drapeau(app, g.nation, 30))
+		puce.add_child(_texte_ligne(str((g.joueurs as Array).size()), Charte.IVOIRE, 21))
+		pastilles.add_child(puce)
 	var today: String = donnees.today
 	var proche := {}
 	for w: Dictionary in donnees.windows:
@@ -448,15 +459,7 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	# Le pavé entier est un bouton : il ouvre les disponibilités (le test des phrases l'exige).
 	var bouton := _plat(cadre, func(): Availability.open(app), "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
 	bouton.flat = true
-	if not vert and not international.get("callups", []).is_empty():
-		var enveloppe := C.v(C.px(10))
-		enveloppe.name = "InternationalGroupeBloc"
-		var detail: Control = _iv()._callups(app, international, donnees.names)
-		var conteneur := _optionnel(_panneau("InternationalConvocations"), 10.0)
-		conteneur.add_child(detail)
-		enveloppe.add_child(cadre)
-		enveloppe.add_child(conteneur)
-		return enveloppe
+	# Le détail des convoqués vit dans la liste de droite (« Mes convoqués », groupée par sélection, format B).
 	return cadre
 
 # ---------------------------------------------------------------- frise des fenêtres internationales
@@ -851,6 +854,19 @@ static func _remplir(app: Control, col: VBoxContainer, donnees: Dictionary, defi
 	filtres.add_theme_constant_override("h_separation", C.px(8))
 	filtres.add_theme_constant_override("v_separation", C.px(6))
 	col.add_child(filtres)
+	# Bascule « Sélections » / « Mes convoqués » (format B, 05/12/2026) : par défaut les convoqués s'il y en a.
+	var mode := str(etat.get("mode", "convoques" if int(donnees.compte) > 0 else "selections"))
+	for m: Array in [["selections", "Sélections  %d" % lignes.size()], ["convoques", "Mes convoqués  %d" % int(donnees.compte)]]:
+		var choix: String = m[0]
+		filtres.add_child(Groupes.bouton_mode(m[1], mode == choix, func():
+			etat.mode = choix
+			rafraichir.call(), "ConvocMode_" + choix))
+	if mode == "convoques":
+		Groupes.remplir_convoques(app, col, donnees.convoques, str(donnees.today))
+		return
+	var separateur := VSeparator.new()
+	separateur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	filtres.add_child(separateur)
 	var compte_avenir := 0
 	var compte_encours := 0
 	var compte_fin := 0

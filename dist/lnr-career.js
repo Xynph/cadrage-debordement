@@ -83,7 +83,7 @@ function lnrWelcomeToggle(){
   '<button type="button" aria-pressed="'+(lnrWelcomeMode==='fiction')+'" onclick="lnrChooseMode(\'fiction\')">Univers fictif classique</button>'+
   '<button type="button" aria-pressed="'+(lnrWelcomeMode==='lnr')+'" onclick="lnrChooseMode(\'lnr\')">Effectifs LNR · 31/10/2026</button></div>'+
   '<p class="help">'+(lnrWelcomeMode==='lnr'?
-  'Mode optionnel : 14 clubs du catalogue TOP 14, joueurs et groupes de postes issus des pages LNR au 31/10/2026. Postes précis, notes, contrats, salaires, trésoreries, calendrier et résultats sont SIMULÉS. Âges calculés à partir des années de naissance disponibles : lorsque seul le millésime est connu, l’âge retenu au 01/07/2026 est conservateur et estimé. Pas de reconstitution des effectifs au 01/07/2026. Les 16 clubs PRO D2 restent consultables, non jouables dans cette ligue à 14.':
+  'Mode optionnel : 14 clubs du catalogue de l’Élite française, joueurs et groupes de postes issus des pages LNR au 31/10/2026. Postes précis, notes, contrats, salaires, trésoreries, calendrier et résultats sont SIMULÉS. Âges calculés à partir des années de naissance disponibles : lorsque seul le millésime est connu, l’âge retenu au 01/07/2026 est conservateur et estimé. Pas de reconstitution des effectifs au 01/07/2026. Les 16 clubs de la Division d’accession française restent consultables, non jouables dans cette ligue à 14.':
   'Carrière fictive historique inchangée : clubs, joueurs, contrats et résultats inventés pour le jeu.')+
   '</p></section>';
 }
@@ -126,13 +126,13 @@ function lnrEscape(value){
 function lnrCatalogueView(){
  if(!S||!lnrCareerMode(S))return '';
  const opts=LNR_CATALOGUE.clubs.map((c,i)=>'<option value="'+i+'"'+(i===lnrBrowseIndex?' selected':'')+'>'+
-  lnrEscape((c[1]==='top14'?'TOP 14':'PRO D2')+' · '+(LNR_NAMES[c[0]]?.[0]||c[0]))+'</option>').join('');
+  lnrEscape((c[1]==='top14'?'Élite française':'Division d’accession française')+' · '+(LNR_NAMES[c[0]]?.[0]||c[0]))+'</option>').join('');
  const c=LNR_CATALOGUE.clubs[lnrBrowseIndex];
  const rows=c[3].map(p=>{const born=typeof LNR_BIRTHYEARS_DATA==='undefined'?null:lnrBirthAge(p[0]);return '<tr><td><button type="button" onclick="lnrSelectPlayer('+JSON.stringify(p[0]).replace(/\"/g,'&quot;')+')">'+lnrEscape(p[1])+'</button></td><td>'+lnrEscape(p[2])+
   '</td><td>'+lnrEscape(p[3]||'Non renseignée')+'</td><td>'+(born?born.age+(born.ageEstimated?' (estimé)':''):'Non disponible')+'</td></tr>';}).join('');
  return '<section class="card lnr-catalogue" aria-label="Catalogue officiel LNR">'+
   '<div class="cardtitle"><h2>Catalogue LNR · 30 clubs</h2><span class="tag">SNAPSHOT 31/10/2026</span></div>'+
-  '<p class="help">1 592 joueurs recensés au 31 octobre 2026 ; 14 clubs TOP 14 dans cette carrière, 16 clubs PRO D2 en lecture seule. Les postes précis, capacités, contrats et finances de la simulation ne sont pas des données officielles. Aucune certitude sur le 01/07/2026.</p>'+
+  '<p class="help">1 592 joueurs recensés au 31 octobre 2026 ; 14 clubs de l’Élite française dans cette carrière, 16 clubs de la Division d’accession française en lecture seule. Les postes précis, capacités, contrats et finances de la simulation ne sont pas des données officielles. Aucune certitude sur le 01/07/2026.</p>'+
   '<label for="lnr-club">Consulter un club</label><select id="lnr-club" onchange="lnrBrowseClub(this.value)">'+opts+'</select>'+
   '<p><a href="'+lnrEscape(c[2])+'" target="_blank" rel="noopener noreferrer">Source officielle : effectif et staff LNR</a></p>'+
   '<p class="help">Âges au 01/07/2026 ; les âges déduits de la seule année de naissance sont conservateurs et estimés.</p>'+ 

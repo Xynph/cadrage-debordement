@@ -14,12 +14,13 @@ const ClubMail = preload("res://ui/club_mail.gd")
 ## Huit teintes de données existent dans la charte pour douze catégories : quatre sont des mélanges calculés de
 ## deux jetons (pas de couleur en dur), chacune restant doublée du mot et du pictogramme. Le citron est réservé aux
 ## notes 55-64 : « Presse » prend la framboise (perte et confiance mêlées).
+## « Sélections » en bleu (maquette A choisie par Léo, décision du directeur du 05/12/2026).
 static var FRAMBOISE := Charte.PERTE.lerp(Charte.CONFIANCE, .5)
 static var INDIGO := Charte.MORAL.lerp(Charte.CONFIANCE, .5)
 static var VERT_EAU := Charte.REPOS.lerp(Charte.GAIN, .5)
 static var CIEL := Charte.MORAL.lightened(.45)
 static var COULEURS := {"Médical":Charte.PERTE, "Staff":Charte.INTENSIF, "Conseil":Charte.CONFIANCE, "Transferts":Charte.MORAL,
-	"Formation":Charte.REPOS, "Compétitions":Charte.GAIN, "Presse":FRAMBOISE, "Sélections":Charte.CREME,
+	"Formation":Charte.REPOS, "Compétitions":Charte.GAIN, "Presse":FRAMBOISE, "Sélections":Charte.MORAL,
 	"Calendrier":VERT_EAU, "Invitation":INDIGO, "Club":Charte.GRIS_VERT, "Météo":CIEL}
 ## Famille d'une réponse (moteur : club-mail.cjs, genre) -> [couleur franche, pictogramme] ; pictogramme "" = ✕ écrit.
 static var GENRES := {
@@ -197,7 +198,7 @@ static func _requise(zone: Panel, app: Control, message: Dictionary, largeur: fl
 		var tuile := _tuile(zone, app, Rect2(x, 64, w, h), "InboxClubMailReply_" + id, str(option.get("libelle", "")), famille[0], famille[1], _effets(option), dispo, envoyer.bind(id))
 		tuile.set_meta("option_id", id)
 		tuile.set_meta("genre", str(option.get("genre", "neutre")))
-		var detail := str(option.get("effets", ""))
+		var detail: String = load("res://ui/immersive08/reception_canvas.gd").effets_sans_chiffre(str(option.get("effets", "")))
 		tuile.tooltip_text = str(option.get("libelle", "")) + ("\n" + detail if not detail.is_empty() else "") + ("" if dispo else "\n" + str(option.get("raison", "")))
 		x += w + GAP
 	var sans_gabi := [] if adjoint is String else [["×", "Ta décision", C.FAINT]]

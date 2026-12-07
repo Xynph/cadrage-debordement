@@ -464,7 +464,7 @@ function factory(){
  }
  const regulier=(s,l)=>(l.worldContext?.phase??l.franceContext?.phase??s.phase)==='league';
  function nomLigueAffiche(s,id){
-  if(s.franceMode?.leagues&&!s.worldMode?.leagues)return id==='elite'?'Top 14':id==='accession'?'Pro D2':libelle(s,id);
+  if(s.franceMode?.leagues&&!s.worldMode?.leagues)return id==='elite'?'Élite française':id==='accession'?'Division d’accession française':libelle(s,id);
   if(!s.worldMode?.leagues&&!s.franceMode?.leagues)return 'Ligue Première';
   return nomLigue(id)||libelle(s,id);
  }
@@ -614,7 +614,7 @@ function factory(){
  }
  // Libellé d'une compétition enregistrée (phase France ou identifiant de compétition mondiale).
  const PHASES={league:'Championnat',barrage:'Barrage',semi:'Demi-finale',final:'Finale',playoff:'Phase finale'};
- const COUPES={champions:'Coupe des champions',challenge:'Challenge européen'};let ligues=null;
+ const COUPES={champions:'Coupe continentale Élite',challenge:'Coupe continentale Accession'};let ligues=null;
  function nomLigue(id){
   if(!ligues){ligues={};try{for(const t of [typeof nativeWorldRegistryText==='string'?nativeWorldRegistryText:null,typeof nativeWorldChampRegistryText==='string'?nativeWorldChampRegistryText:null])if(t)for(const l of JSON.parse(t).leagues||[])ligues[l.id]=l.name;}catch(e){}}
   return ligues[id]||null;

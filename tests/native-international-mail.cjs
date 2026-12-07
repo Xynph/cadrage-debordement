@@ -55,7 +55,7 @@ test('international mail explains the camp and records the club return exactly o
  const released = initial.read().mail.find(mail => mail.kind === 'international_release');
  assert.equal(released.nation, 'FRA');
  assert.equal(released.action, 'international');
- assert.match(released.body, /Tournoi des Six Nations 2027/);
+ assert.match(released.body, /Tournoi du Nord 2027/);
  assert.match(released.body, /31 janvier 2027/);
  assert.match(released.body, /février 2027/);
  const camp = initial.read().mail.find(mail => mail.kind === 'international_callup');
@@ -85,7 +85,7 @@ test('international mail explains the camp and records the club return exactly o
  assert.equal(returns[0].action, 'international');
  assert.equal(returns[0].title, 'Retour des internationaux : 1 joueur');
  assert.deepEqual(returns[0].players, [player.id], 'lien vers la fiche du joueur');
- assert.match(returns[0].body, /Tournoi des Six Nations 2027/);
+ assert.match(returns[0].body, /Tournoi du Nord 2027/);
  const afterReturn = JSON.parse(JSON.stringify(reopened.read()));
  const again = bridge({ date: afterReturn.career.date, profile: afterReturn });
  assert.deepEqual(again.project().international.mail.filter(mail => mail.kind === 'international_return'), returns);
@@ -143,8 +143,8 @@ test('one call-up wave with several nations produces a single club mail listing 
  assert.equal(released.length, 1, JSON.stringify(released.map(mail => mail.title)));
  assert.equal(released[0].title, 'Convocations internationales : 2 joueurs');
  assert.deepEqual([...released[0].players].sort(), [english.id, player.id].sort());
- assert.match(released[0].body, /France \(Tournoi des Six Nations 2027\) : Joueur de référence/);
- assert.match(released[0].body, /Angleterre \(Tournoi des Six Nations 2027\) : Talonneur anglais/);
+ assert.match(released[0].body, /France \(Tournoi du Nord 2027\) : Joueur de référence/);
+ assert.match(released[0].body, /Angleterre \(Tournoi du Nord 2027\) : Talonneur anglais/);
  assert.equal(released[0].nation, undefined, 'plusieurs sélections : pas de pays unique');
 });
 

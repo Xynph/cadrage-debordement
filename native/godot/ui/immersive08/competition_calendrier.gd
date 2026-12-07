@@ -4,6 +4,7 @@ extends "res://ui/immersive08/competition_classement.gd"
 
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const FenetreVisuelle = preload("res://ui/immersive08/fenetre_visuelle.gd")
+const CompetitionTag = preload("res://ui/competition_tag.gd")
 
 func _filtre(parent: Node, area: Rect2, caption: String, selected: bool, callback: Callable, id: String) -> Button:
 	var button := _lien(parent, area, caption, callback, id, 21, selected)
@@ -162,7 +163,7 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 	var middle := line_height / 2.0 + 7
 	var fid := str(fixture.get("id", y)).validate_node_name()
 	if compact:
-		D.text(row, 12, middle, _round_code(fixture), 19, C.MUTED, 700, 66)
+		D.text(row, 12, middle, _round_code(fixture), 19, CompetitionTag.couleur(competition_id, app.model), 700, 66)
 		var short_label := D.text(row, 72, middle, _short_date(fixture) if not _short_date(fixture).is_empty() else _fixture_label(fixture), 19, C.IVORY, 600, 0)
 		if not date.is_empty(): D.line(row, Vector2(72, middle + 4), Vector2(72 + short_label.size.x / C.density, middle + 4), Charte.IVOIRE_3)
 		_crest(row, opponent, Rect2(170, (line_height - 26) / 2.0, 26, 26))
@@ -216,8 +217,8 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 	else:
 		var lieu := venue if not venue.is_empty() else _location(fixture)
 		D.text(row,place_x+25,middle,lieu,_taille_dans(lieu, 262.0, 21, 500),C.IVORY,500,262)
-	D.text(row,954,middle,World.short_name(_competition_id(fixture),competition,app.model),21,C.MUTED,500,185)
-	_entity_area(row, Rect2(954,0,185,line_height), {"kind":"competition", "id":competition_id}, "CalendarCompetition_" + fid, "Voir le classement · " + competition)
+	CompetitionTag.build(row, Rect2(954, 0, 360, line_height), competition_id, app.model, {"texte": World.short_name(competition_id, competition, app.model), "taille": 21, "poids": 700, "logo": 40, "nom": "CalendarCompetitionTag_" + fid})
+	_entity_area(row, Rect2(954,0,360,line_height), {"kind":"competition", "id":competition_id}, "CalendarCompetition_" + fid, "Voir le classement · " + competition)
 	var result_x := width - 157
 	var code := _fixture_outcome(fixture)
 	var score := _score(fixture, own.id)

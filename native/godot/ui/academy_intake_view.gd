@@ -1,6 +1,6 @@
 extends RefCounted
-# Nouvelle génération du 1er juillet : choisir les jeunes gardés en Crabos et, si besoin,
-# libérer d'abord des jeunes du centre (Crabos 16-17 ans, plafond de 35 places).
+# Nouvelle génération du 1er juillet : choisir les jeunes gardés en Juniors et, si besoin,
+# libérer d'abord des jeunes du centre (Juniors 16-17 ans, plafond de 35 places).
 const G = preload("res://ui/carnet_skin.gd")
 
 static func entry(app: Control, parent: Node) -> void:
@@ -38,8 +38,8 @@ static func open(app: Control) -> AcceptDialog:
 	var release := {}
 	var counter := G.wrap("", 16, G.INK)
 	counter.name = "AcademyIntakeCounter"
-	var crabos_now := int(data.get("crabos", 0))
-	var cap := int(data.get("crabosCap", 35))
+	var crabos_now := int(data.get("juniors", 0))
+	var cap := int(data.get("juniorsCap", 35))
 	var refresh := func():
 		var released_crabos := 0
 		for p: Dictionary in academy:
@@ -48,7 +48,7 @@ static func open(app: Control) -> AcceptDialog:
 		var everyone := int(data.get("academy", 0)) - release.size() + keep.size()
 		var limit := int(data.get("capacity", 75))
 		var full := total > cap or everyone > limit
-		counter.text = "Crabos après ton choix : %d / %d · centre : %d / %d%s" % [total, cap, everyone, limit, "  — fais de la place avant de valider" if full else ""]
+		counter.text = "Juniors après ton choix : %d / %d · centre : %d / %d%s" % [total, cap, everyone, limit, "  — fais de la place avant de valider" if full else ""]
 		dialog.get_ok_button().disabled = full
 	list.add_child(counter)
 	list.add_child(G.section("Les candidats", "Garde ceux que tu veux former. Les autres quittent le centre."))
@@ -67,7 +67,7 @@ static func open(app: Control) -> AcceptDialog:
 	for p: Dictionary in academy:
 		var box := CheckBox.new()
 		box.name = "Release_" + str(p.id).replace("-", "_")
-		box.text = ("Crabos · " if int(p.age) <= 17 else "Espoirs · ") + _line(p)
+		box.text = ("Juniors · " if int(p.age) <= 17 else "Espoirs · ") + _line(p)
 		box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.toggled.connect(func(on: bool):
 			if on: release[str(p.id)] = true

@@ -139,7 +139,7 @@ func _repere(offre: String, joueurs: Array) -> int:
 			for p: Dictionary in joueurs: postes[str(p.get("pos", ""))] = true
 			return postes.size()
 	var resultats: Dictionary = app.model.get("clubLife", {}).get("youthMatches", {}).get("results", {})
-	return (resultats.get("crabos", []) as Array).size() + (resultats.get("espoirs", []) as Array).size()
+	return (resultats.get("juniors", []) as Array).size() + (resultats.get("espoirs", []) as Array).size()
 
 ## Espoirs à surveiller : liste triable du gabarit de l'Effectif (mêmes colonnes que l'onglet Parcours actif).
 func _espoirs(surface: Panel, y: float, joueurs: Array) -> void:
@@ -208,7 +208,7 @@ func _lettre(parent: Control, cx: float, cy: float, p: Dictionary, champ: String
 
 ## Destination de chaque carte : Détection → Recrutement › Relève (jeunes des centres et petits clubs),
 ## Mentorat → Staff › Mentorat (un membre du staff accompagne un jeune), Compétition junior → petite fenêtre des
-## matchs Crabos et Espoirs.
+## matchs Juniors et Espoirs.
 func _destination(offre: String) -> Callable:
 	match offre:
 		"Detection": return func(): load("res://ui/immersive08/recruitment_releve.gd").ouvrir(app)
@@ -242,13 +242,13 @@ func _summary() -> void:
 		_rangee(panel, 66 + i * 46.0, r[0], r[1], G.n(r[2]), r[3], func(): app._navigate("Formation"), r[4])
 	D.line(panel, Vector2(17, 262), Vector2(699, 262))
 	D.text(panel, 22, 300, "SAISON JUNIOR", 22, C.IVORY, 700, 660)
-	# Bilan des Crabos et des Espoirs (victoires lues du moteur), clic = petite fenêtre Compétition junior.
+	# Bilan des Juniors et des Espoirs (victoires lues du moteur), clic = petite fenêtre Compétition junior.
 	var resultats: Dictionary = app.model.get("clubLife", {}).get("youthMatches", {}).get("results", {})
 	var x := 22.0
-	for cat: Array in [["Crabos", "crabos", Reperes.TURQUOISE], ["Espoirs", "espoirs", Reperes.BLEU]]:
+	for cat: Array in [["Juniors", "juniors", Reperes.TURQUOISE, "Juniors"], ["Espoirs", "espoirs", Reperes.BLEU, "Espoirs"]]:
 		var liste: Array = resultats.get(cat[1], [])
 		var gagnes := liste.filter(func(r: Dictionary) -> bool: return int(r.get("for", 0)) > int(r.get("against", 0))).size()
-		var p := Reperes.pastille(panel, x, 344,"%s ▲ %d / %d" % [cat[0], gagnes, liste.size()], cat[2], "trophy", "CentreSaison" + str(cat[0]))
+		var p := Reperes.pastille(panel, x, 344,"%s ▲ %d / %d" % [cat[3], gagnes, liste.size()], cat[2], "trophy", "CentreSaison" + str(cat[0]))
 		var zone := Control.new()
 		zone.name = "CentreSaison%sZone" % cat[0]
 		zone.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -256,7 +256,7 @@ func _summary() -> void:
 		# Zone de clic plus haute que la pastille (30 unités) : au moins 24 px affichés en 1280 × 720 (50 unités).
 		var zone_taille := Vector2(p.size.x / C.density, 50.0)
 		D.place(zone, Rect2(p.position / C.density - Vector2(0, 10), zone_taille))
-		Pieces.rendre_cliquable(zone, zone_taille, func(): Juniors.ouvrir(app, self), "CentreSaison%sLien" % cat[0], "Saison junior, %s" % cat[0], "", 8)
+		Pieces.rendre_cliquable(zone, zone_taille, func(): Juniors.ouvrir(app, self), "CentreSaison%sLien" % cat[0], "Saison junior, %s" % cat[3], "", 8)
 		x += p.size.x / C.density + 12
 	D.button(panel, Rect2(21, 378, 676, 55), "Consulter les Espoirs", func(): app._navigate("Formation"), false, "arrow", false, ACCENT, "CentreOpenAcademy")
 	# De l'académie à l'équipe première : mêmes lignes (places pro libres, effectif pro, retours de prêt), sans photo.

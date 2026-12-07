@@ -1,6 +1,6 @@
 extends RefCounted
 ## Petite fenêtre « Compétition junior » du Centre (décision de Léo du 21/11/2026 : chaque carte mène quelque part).
-## Crabos et Espoirs côte à côte, avec les vrais matchs des jeunes du moteur (clubLife.youthMatches) : bilan en tuiles,
+## Juniors et Espoirs côte à côte, avec les vrais matchs des jeunes du moteur (clubLife.youthMatches) : bilan en tuiles,
 ## cinq derniers résultats en cases colorées (lettre + score), rang au classement, prochain match ; pastille vers
 ## Suivi des jeunes. Échap, ✕ ou clic à côté la ferment.
 const C = preload("res://ui/immersive08/components.gd")
@@ -12,7 +12,8 @@ const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const NOM := "CentreJuniorsFenetre"
 const LARGEUR := 1060.0
 const HAUTEUR := 640.0
-const CATEGORIES := [["Crabos", "crabos", "CentreJuniorsCrabos"], ["Espoirs", "espoirs", "CentreJuniorsEspoirs"]]
+# Clé de catégorie du moteur, clé des résultats, nom du nœud, libellé affiché.
+const CATEGORIES := [["Juniors", "juniors", "CentreJuniorsCrabos", "Juniors"], ["Espoirs", "espoirs", "CentreJuniorsEspoirs", "Espoirs"]]
 
 static func ouvrir(app: Control, page: Control) -> void:
 	var ancienne := page.find_child(NOM, false, false)
@@ -73,7 +74,7 @@ static func _colonne(parent: Control, zone: Rect2, donnees: Dictionary, cat: Arr
 	boite.name = str(cat[2])
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var w := zone.size.x
-	D.text(boite, 22, 44, str(cat[0]).to_upper(), 28, Charte.DORE, 800, w - 44).add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
+	D.text(boite, 22, 44, str(cat[3]).to_upper(), 28, Charte.DORE, 800, w - 44).add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 	var resultats: Array = donnees.get("results", {}).get(str(cat[1]), [])
 	var bilan := [0, 0, 0]
 	for r: Dictionary in resultats:

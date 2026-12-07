@@ -106,7 +106,7 @@ func run() -> void:
 		for nom in ["CentreJuniorsCrabos", "CentreJuniorsEspoirs", "CentreJuniorsCrabosVictoires", "CentreJuniorsEspoirsRang", "CentreJuniorsFenetreSuivi"]:
 			check(fenetre != null and fenetre.find_child(nom, true, false) != null, "Fenêtre junior : %s" % nom)
 		var juniors: Dictionary = app.model.get("clubLife", {}).get("youthMatches", {})
-		var crabos: Array = juniors.get("results", {}).get("crabos", [])
+		var crabos: Array = juniors.get("results", {}).get("juniors", [])
 		if fenetre != null and not crabos.is_empty():
 			var valeur := fenetre.find_child("CentreJuniorsCrabosVictoiresValeur", true, false) as Label
 			var gagnes := crabos.filter(func(r: Dictionary) -> bool: return int(r.get("for", 0)) > int(r.get("against", 0))).size()

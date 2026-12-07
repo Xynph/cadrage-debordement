@@ -37,9 +37,9 @@ const fonctionnementAnnuel = annuel => FONCTIONNEMENT * Math.min(annuel, SEUIL_F
 
 // Salaires du staff (choix de Léo du 23/11/2026) : chaque membre est payé selon son rôle, son niveau et la division du club.
 // Salaire annuel de référence en première division française, pour un niveau 54 ; repères publiés (entraîneur principal de
-// Top 14 : 250 000 à 500 000 € ; kinésithérapeute de club pro : 40 000 à 60 000 €). Les autres divisions suivent le rapport de
-// leur masse salariale à celle du Top 14, à la puissance 0,75 (un staff se paie un peu moins bas que les joueurs : Pro D2 × 0,43,
-// Nationale × 0,23).
+// Élite française : 250 000 à 500 000 € ; kinésithérapeute de club pro : 40 000 à 60 000 €). Les autres divisions suivent le rapport de
+// leur masse salariale à celle du Élite française, à la puissance 0,75 (un staff se paie un peu moins bas que les joueurs : Division d’accession française × 0,43,
+// Division fédérale française × 0,23).
 // Niveau : × 0,6 au niveau 40, × 1 au niveau 54, × 1,46 au niveau 70, × 1,89 au niveau 85 : un meilleur kiné coûte plus cher.
 // Ces salaires sortent de l'enveloppe de fonctionnement : le reste (« Fonctionnement du club ») est l'enveloppe moins le staff
 // d'un club de ce rang (niveau attendu, 21 + 0,6 × base, comme l'avis des dirigeants) ; un staff meilleur que le rang du club
@@ -83,10 +83,10 @@ function masseStaff(membres, division, base) {
 // maintenant les vraies recettes de son stade.
 // statut (carrière Monde, budgetStatuts) : rang du club dans sa division pour ses recettes, à la place de son niveau du moment.
 // Les recettes sont réparties entre le plus modeste (bas) et le plus riche (haut) de la division selon ce rang ; dans un
-// championnat serré (Premiership, championnat celte, Super Rugby : niveaux de 72 à 74 à la création), 1 point de niveau
+// championnat serré (Élite anglaise, championnat celte, Ligue du Pacifique : niveaux de 72 à 74 à la création), 1 point de niveau
 // faisait passer un club de 7 à 17 M€ de recettes. Le niveau bouge chaque saison (vieillissement, espoirs, recrues) : mesure
 // du 25/11/2026 (carrière Monde réelle, graines 4242, 7 et 2026), recettes d'un même club de -67 % à +146 % entre la saison 1
-// et la saison 3 du championnat celte, -25 % à +36 % en Pro D2, et jusqu'à -39 % / +76 % en cours de saison, quand sa masse
+// et la saison 3 du championnat celte, -25 % à +36 % en Division d’accession française, et jusqu'à -39 % / +76 % en cours de saison, quand sa masse
 // salariale et l'enveloppe de son propriétaire restaient celles du budget voté : la cause commune des clubs dans le rouge
 // (associations jusqu'à -2,2 M€, entreprises et mécènes jusqu'à 2,6 fois leur enveloppe, club du manager à -0,57 M€ en
 // saison 3). Le statut, lui, ne bouge qu'à l'intersaison et d'un quart de l'écart (budgetStatutsAvancer) : sponsors, public
@@ -138,7 +138,7 @@ const EXCEDENTS = Object.freeze({
 // Deuxième division française : réserve de 20 à 30 % des recettes (league-economy.cjs, reserve). Ses clubs démarrent avec
 // 20 à 33 % de leurs recettes en caisse ; avec la réserve générale, cette trésorerie de départ était tout entière engagée
 // en investissements dès la deuxième saison et toute la division finissait dans le rouge (14 à 16 clubs sur 16).
-// Un club de Pro D2 garde un matelas plus large : une descente en troisième division coupe ses recettes de moitié,
+// Un club de Division d’accession française garde un matelas plus large : une descente en troisième division coupe ses recettes de moitié,
 // et le contrôle de gestion lui demande des garanties.
 const reserveCible = (annuel, clubId, division = null) => {
   const propre = ECONOMIE.CHAMPIONNATS[division]?.reserve, regle = propre ? { ...RESERVE, ...propre } : RESERVE;
@@ -147,7 +147,7 @@ const reserveCible = (annuel, clubId, division = null) => {
 };
 // Part de l'excédent engagée à l'ouverture : la part propre au propriétaire, ou davantage pour qu'il
 // ne reste pas plus d'une demi-réserve qui dort.
-// plafond : engagement maximal de la saison (championnat encadré, engagementMax) : un bon élève de Pro D2 qui a dégagé
+// plafond : engagement maximal de la saison (championnat encadré, engagementMax) : un bon élève de Division d’accession française qui a dégagé
 // +0,5 M€ ne les réinvestit plus tous la saison suivante (il repassait dans le rouge un an sur deux) ; il reconstitue
 // ses fonds propres et engage le reste au fil des saisons.
 function engagement(surplus, reserve, type, plafond = Infinity) {
@@ -168,10 +168,10 @@ function apportProprietaire(compte, deficit, fin) {
 }
 
 // Centre de formation (demande de Léo du 13 novembre : cohérent entre les pays).
-// Le coût fait partie du fonctionnement : un centre de référence (30 Crabos, 30 Espoirs) coûte
+// Le coût fait partie du fonctionnement : un centre de référence (30 Juniors, 30 Espoirs) coûte
 // PART_FORMATION des recettes, ce qui est déjà dans les 58 % de fonctionnement. Ce montant est
 // sorti de la ligne « Staff et fonctionnement » et montré à part ; un centre plus garni coûte plus,
-// un centre réduit coûte moins. Un Espoir coûte plus qu'un Crabos (indemnité, hébergement, staff).
+// un centre réduit coûte moins. Un Espoir coûte plus qu'un Junior (indemnité, hébergement, staff).
 // Repères : Stade Toulousain, Cour des comptes 2024 (OCR2024-29) : environ 19 000 € par jeune et par
 //   an facturés pour 35 jeunes, hors indemnités ; reversement LNR selon le classement des centres
 //   (~180 000 à 260 000 €) et aide régionale de 100 000 €. Les autres pays sont estimés à partir de
@@ -179,7 +179,7 @@ function apportProprietaire(compte, deficit, fin) {
 //   celtes, italienne, sud-africaine et du Pacifique financées surtout par la fédération, clubs
 //   japonais d'entreprise sans aide publique.
 const PART_FORMATION = 0.055;
-const POIDS_CRABOS = 0.6, POIDS_ESPOIR = 1.4, REFERENCE_CRABOS = 30, REFERENCE_ESPOIRS = 30;
+const POIDS_JUNIORS = 0.6, POIDS_ESPOIR = 1.4, REFERENCE_JUNIORS = 30, REFERENCE_ESPOIRS = 30;
 const FORMATION = Object.freeze({
   france: Object.freeze({ aide: 0.25, libelle: 'Aides LNR et région à la formation' }),
   angleterre: Object.freeze({ aide: 0.4, libelle: 'Fonds des académies de la fédération' }),
@@ -194,13 +194,13 @@ const CREDIT_ACADEMIE = Object.freeze({ divisions: Object.freeze(['prem']), mont
 function reglesFormation(division) {
   return FORMATION[ECONOMIE.CHAMPIONNATS[division]?.pays] ?? FORMATION.autre;
 }
-// formation : {crabos, espoirs} présents au centre ; renvoie les montants annuels.
+// formation : {juniors, espoirs} présents au centre ; renvoie les montants annuels.
 function centreFormation(annuel, division, formation) {
   const regle = reglesFormation(division);
   const reference = annuel * PART_FORMATION;
-  const parPoids = reference / (REFERENCE_CRABOS * POIDS_CRABOS + REFERENCE_ESPOIRS * POIDS_ESPOIR);
-  const crabos = Math.max(0, formation?.crabos ?? REFERENCE_CRABOS), espoirs = Math.max(0, formation?.espoirs ?? REFERENCE_ESPOIRS);
-  const cout = parPoids * (crabos * POIDS_CRABOS + espoirs * POIDS_ESPOIR);
+  const parPoids = reference / (REFERENCE_JUNIORS * POIDS_JUNIORS + REFERENCE_ESPOIRS * POIDS_ESPOIR);
+  const juniors = Math.max(0, formation?.juniors ?? formation?.crabos ?? REFERENCE_JUNIORS), espoirs = Math.max(0, formation?.espoirs ?? REFERENCE_ESPOIRS);
+  const cout = parPoids * (juniors * POIDS_JUNIORS + espoirs * POIDS_ESPOIR);
   return { reference, referenceNette: reference * (1 - regle.aide), cout, aide: cout * regle.aide, libelleAide: regle.libelle };
 }
 function creditAcademie(division, joueurs, clubId) {
@@ -353,7 +353,7 @@ const TRAIN_DE_VIE = 0.7;
 // Épargne du championnat (league-economy.cjs, epargne) : part des recettes que le train de vie ne dépense jamais ; elle
 // sert de plancher à la marge (la plus haute des deux compte), pour le club du manager comme pour les clubs gérés.
 // depense : ce que la saison a déjà coûté hors budget (indemnités de transfert, entretien des installations ; positif) :
-// là où le championnat épargne, le train de vie ne le dépense pas une deuxième fois (24/11/2026, Pro D2, graine 4242 :
+// là où le championnat épargne, le train de vie ne le dépense pas une deuxième fois (24/11/2026, Division d’accession française, graine 4242 :
 // un club à 22 % de salaires payait 0,73 M€ d'indemnités et son train de vie dépensait encore 0,39 M€ : -33 000 €).
 const epargne = (division, annuel) => Math.max(0, (ECONOMIE.CHAMPIONNATS[division]?.epargne ?? 0) * (Number.isFinite(annuel) ? annuel : 0));
 const margeTrain = (division, annuel, marge = 0, depense = 0) => Math.max(Number.isFinite(marge) ? marge : 0, epargne(division, annuel)) +
@@ -399,8 +399,8 @@ function cibleGestion(forces, clubId, typeConnu = null) {
 // Gestion des clubs gérés partout ailleurs (règle de Léo du 25/11/2026, toutes les ligues, étrangères comprises) : une
 // association finit dans le vert (+1 à +3 % de ses recettes), une entreprise ou un mécène peut perdre, jamais au-delà de
 // l'enveloppe de son propriétaire (30 à 80 % pour une entreprise, 60 à 90 % pour un mécène : le reste couvre les surprises de
-// fin de saison). Avant (mesure du 25/11/2026, carrière Monde réelle, graines 4242, 7 et 2026, saison 3) : hors Pro D2, aucun
-// club géré n'avait d'objectif ; les associations du championnat celte, du Super Rugby, du Japon et du Championship finissaient
+// fin de saison). Avant (mesure du 25/11/2026, carrière Monde réelle, graines 4242, 7 et 2026, saison 3) : hors Division d’accession française, aucun
+// club géré n'avait d'objectif ; les associations du championnat celte, du Ligue du Pacifique, du Japon et du Division d’accession anglaise finissaient
 // dans le rouge (jusqu'à -2,2 M€), des entreprises et mécènes jusqu'à 0,96 M€ au-delà de leur enveloppe.
 // Elle ne règle que le fonctionnement (ajustement) et l'investissement des excédents (ouverture) : la masse autorisée (limites)
 // garde ses bornes.
@@ -434,7 +434,7 @@ function limites(forces, saison, { creation = false, types = null, credits = nul
     const annuel = annuels.get(force.id), p = proprietaire(forces, force.id, types?.[force.id]);
     // Deuxième division française (encadrement) : la masse ne s'appuie que sur les recettes et ce que le propriétaire
     // comble. Sans cela, chaque club visait ~40 % de ses recettes en salaires (point mort : 30 %), comptait sur 15 % d'économies
-    // que le train de vie ne rend qu'en partie, et la Pro D2 entière finissait dans le rouge, caisse vidée en trois saisons.
+    // que le train de vie ne rend qu'en partie, et la Division d’accession française entière finissait dans le rouge, caisse vidée en trois saisons.
     // Repère réel (A2R/CCCP 2024-2025) : salaires des joueurs à 30 % des produits en moyenne ; 2 clubs sur 16 en bénéfice,
     // 5 ou 6 proches de l'équilibre (Charente -0,07 M€, Valence -0,13), les autres en perte, comblée par les actionnaires.
     // Marge de prudence (prudence, part des recettes, league-economy.cjs) : la saison réelle coûte plus que le budget voté
@@ -480,7 +480,7 @@ const SEMAINES_AVANT_MANQUE = 6;
 const MARGE_PLANCHER = 0.03;
 // Charges au-dessus de leur référence que le résultat du budget (ajustement) ne voit pas : staff payé plus que le staff de
 // référence (cotisations comprises) et centre de formation net d'aide plus cher que sa référence nette. Seulement à la hausse.
-// Mesure du 25/11/2026 (carrière Monde réelle, graine 4242, saison 3, club du manager en Pro D2) : budget voté à +1,17 M€,
+// Mesure du 25/11/2026 (carrière Monde réelle, graine 4242, saison 3, club du manager en Division d’accession française) : budget voté à +1,17 M€,
 // train de vie de 0,42 M€ dépensé sur cette base, saison finie à -102 k€ ; ces charges manquaient à la saison connue.
 function surcoutReference(centre, staff) {
   const annuelStaff = staff?.annuelAvantAdoption ?? staff?.annuel;
@@ -591,7 +591,7 @@ function regles({ division, masseAnnuelle, recettes: recettesClub, creditAcademi
 // joue : club du manager. L'investissement des excédents ne prend que ce que le budget de la saison laisse au-dessus du résultat
 // visé (objectifGestion pour un club géré ; épargne du championnat, sinon 0, pour le club du manager) : la trésorerie au-dessus
 // de la réserve ne se dépense plus d'un coup en une saison déficitaire (25/11/2026, carrière Monde réelle, graines 4242, 7 et
-// 2026 : 1 à 2,4 M€ réinvestis en saison 2 par des clubs du Top 14, de Premiership, du championnat celte et du Japon, associations
+// 2026 : 1 à 2,4 M€ réinvestis en saison 2 par des clubs du Élite française, de Élite anglaise, du championnat celte et du Japon, associations
 // jusqu'à -4,4 M€). Le dividende d'un groupe actionnaire ne change pas (il sort de la caisse, pas du résultat).
 function ouverture({ forces, saison, clubs, types = null, excedents = false, aides = null, joue = null }) {
   const tailles = new Map(), annuels = recettes(forces);
@@ -604,7 +604,7 @@ function ouverture({ forces, saison, clubs, types = null, excedents = false, aid
     const projete = annuel - fonctionnementAnnuel(annuel) - (Number.isFinite(club.masse) ? club.masse : 0) * (1 + COTISATIONS) + aide;
     const vise = club.id === joue ? epargne(division, annuel) : objectifGestion(forces, club.id, p.type) ?? 0;
     // Jamais réinvesti dans une perte prévue (entreprise ou mécène dont l'objectif est une perte comblée) : 25/11/2026, graine
-    // 4242, saison 3, Premiership, une entreprise réinvestissait 1,07 M€ et finissait à 133 % de l'enveloppe de son propriétaire.
+    // 4242, saison 3, Élite anglaise, une entreprise réinvestissait 1,07 M€ et finissait à 133 % de l'enveloppe de son propriétaire.
     const investissement = Math.min(engage.investissement, rond(Math.max(0, projete - Math.max(0, vise))));
     return { type: p.type, enveloppe: p.enveloppe, ...(p.rallonge ? { rallonge: p.rallonge } : {}), depart: club.cash - dividende, recettes: 0, charges: 0, salaires: 0, semainesComptees: 0, masse: Math.round(club.masse), division, rang: Math.ceil(taille / 2), taille,
       reserve, investissement, dividende, aideRelegation: Number.isFinite(aides?.[club.id]) && aides[club.id] > 0 ? rond(aides[club.id]) : 0 };
@@ -907,7 +907,7 @@ const chiffresContrats=()=>{
 };
 // Effectif du centre d'un club : celui du club joué, sinon celui que l'ordinateur gère pour lui.
 const budgetCentre=c=>{const jeunes=c.id===S.club?S.development?.academy:S.aiRoster?.academies?.find(a=>a.clubId===c.id)?.players;
- if(!Array.isArray(jeunes))return null;let crabos=0,espoirs=0;for(const p of jeunes)if(p.age<=17)crabos++;else espoirs++;return {crabos,espoirs};};
+ if(!Array.isArray(jeunes))return null;let juniors=0,espoirs=0;for(const p of jeunes)if(p.age<=17)juniors++;else espoirs++;return {juniors,espoirs};};
 const budgetCredits=clubProjete=>{const credits={};for(const c of S.clubs){const joueurs=c.id===clubProjete?.id?clubProjete.players:c.players,v=nativeClubBudget.creditAcademie(budgetLigue(c.id),joueurs,c.id);if(v)credits[c.id]=v;}return credits;};
 const budgetTypes=()=>budgetLisible(S.clubBudget)?S.clubBudget.clubs.map(c=>c.type):null;
 const budgetRemboursements=()=>{const r={};if(typeof nativeClubOwner!=='undefined')for(const [id,p] of Object.entries(S.pretsActionnaires||{}))r[id]=nativeClubOwner.remboursementSaison(p,S.season)||Math.min(p.restant||0,p.annuite||0);return r;};
@@ -917,7 +917,7 @@ let budgetLimitesMemo=null;
 // noté à l'ouverture du budget (budgetOuvrir, juste après la remise à niveau des contrats). Le niveau qui bouge ensuite
 // (arrivée des espoirs, aiRosterPopulationYouthIntake : ±2) ne recalcule plus la limite en cours de saison : les recettes
 // étant réparties selon le rang de niveau dans la ligue, 2 points suffisaient à retirer 25 à 30 % de la limite d'un club
-// de Championship ou de Nationale, juste après qu'il eut été recalé dessous (mesure du 20/11/2026). Sauvegarde sans niveau
+// de la Division d’accession anglaise ou de la Division fédérale française, juste après qu'il eut été recalé dessous (mesure du 20/11/2026). Sauvegarde sans niveau
 // noté : niveau actuel, comme avant.
 // La billetterie du club (budgetBilletterieClub : abonnés estimés et rang de réputation) est elle aussi lue avec ce niveau
 // noté : lue avec le niveau actuel, elle faisait bouger la limite en cours de saison ; seule l'ancienne mémoire (clé : somme
@@ -1008,7 +1008,15 @@ function budgetPaieStaff(c,semaineCloturee=false){
  const paie=budgetEmploiStaff()?.payrollForecast(S,c.id)??{hebdo:0,dejaAuForfait:0};
  const forfait=globalThis.CDStaffServices?.forfaitForecast(S,c.id);
  if(!forfait)return paie;
- return {hebdo:paie.hebdo+forfait.hebdo,dejaAuForfait:paie.dejaAuForfait+(semaineCloturee?0:forfait.dejaAuForfait)};
+ return {hebdo:paie.hebdo+forfait.hebdo,dejaAuForfait:paie.dejaAuForfait+(semaineCloturee?0:forfait.dejaAuForfait),...(semaineCloturee?{}:{semaineOuverte:true})};
+}
+// Semaine ouverte, séance jouée : la clôture débitera la paie ordinaire fixée par la séance (reçu, budgetStaff(c,true)), pas
+// celle de la répartition du moment que la prévision compte sur toutes les semaines restantes. Écart de cette seule semaine,
+// cotisations comprises (même formule que le staff dans la prévision). Journal d'avant previsionSemaineOuverte : aucun écart.
+function budgetEcartSemaineStaff(c,actuel){
+ if(c.id!==S.club||globalThis.nativeAncienPrevisionSemaineOuverte||!globalThis.CDStaffServices?.payesParSeance?.(S,c.id))return 0;
+ const ecart=k=>k&&Number.isFinite(k.annuel)&&Number.isFinite(k.reference)?k.annuel-k.reference:0;
+ return Math.round((ecart(actuel)-ecart(budgetStaff(c,true)))*(1+nativeClubBudget.COTISATIONS)/wageForecastWeeks()/100)*100;
 }
 // cloture : paie ordinaire débitée par la clôture de la semaine (budgetSemaine) ; ailleurs, répartition actuelle.
 function budgetStaff(c,cloture=false){
@@ -1263,11 +1271,12 @@ function budgetRetrouverApportA2R(compte,id,saison){
 // Compte touché par le prêt de l'actionnaire ou par l'apport A2R : seul cas où les règles courantes changent la prévision.
 const budgetPrevisionDettes=k=>k.remboursement>0||k.rembourse>0||k.rembourseAnticipe>0||k.apportExceptionnel>0;
 function budgetCalculPrevision(forces,repere,paie=budgetPaieStaff(club())){
- const b=S.clubBudget,c=club(),compte=b.clubs[c.id],semaines=wageForecastWeeks(),k=repere.classement[c.id]||compte;
+ const b=S.clubBudget,c=club(),compte=b.clubs[c.id],semaines=wageForecastWeeks(),k=repere.classement[c.id]||compte,staff=budgetStaff(c);
+ const ecart=paie.semaineOuverte?budgetEcartSemaineStaff(c,staff):0;
  return budgetCopie(nativeClubBudget.prevision({forces,clubId:c.id,compte,tresorerie:c.cash,masseHebdo:budgetMasse(c),semaines,reste:Math.max(0,semaines-b.semaines),monde:budgetMonde(),
   reglesDettes:budgetReglesDettes(),encoursPret:S.phase==='ended'?0:typeof pretRestant==='function'?pretRestant(c.id):null,
-  receptions:repere.receptions[c.id]||12,receptionsRestantes:repere.restantes[c.id]||0,rang:k.rang,taille:k.taille,billets:budgetBillets(c,null,repere),staff:budgetStaff(c),formation:budgetCentre(c),
-  creditAcademie:nativeClubBudget.creditAcademie(compte.division,c.players,c.id),paieNominative:paie.hebdo,forfaitDejaPaye:paie.dejaAuForfait}));
+  receptions:repere.receptions[c.id]||12,receptionsRestantes:repere.restantes[c.id]||0,rang:k.rang,taille:k.taille,billets:budgetBillets(c,null,repere),staff,formation:budgetCentre(c),
+  creditAcademie:nativeClubBudget.creditAcademie(compte.division,c.players,c.id),paieNominative:paie.hebdo,forfaitDejaPaye:paie.dejaAuForfait+ecart}));
 }
 function budgetPrevoir(forces,repere,annoncer=true,semaineCloturee=false){
  const b=S.clubBudget,c=club(),compte=b.clubs[c.id],monde=budgetMonde();
@@ -1432,6 +1441,17 @@ function groupeReleve(){
   if(h.length>70)h.splice(0,h.length-70);
  }catch(e){}
 }
+const budgetCalculCloture=(compte,tresorerie,joue,creditAcademie=0)=>nativeClubBudget.cloture({division:compte.division,compte,tresorerie,rang:compte.rang,taille:compte.taille,joue,creditAcademie,reglesDettes:budgetReglesDettes()});
+// Le récap anticipe les écritures de la saison close sans toucher à la caisse ni au grand livre.
+function budgetBilanCloture(){
+ const b=S.clubBudget;
+ if(!budgetActif()||!budgetMonde()||!budgetLisible(b)||b.saison!==S.season)return null;
+ const compte=b.clubs[S.club],quota=typeof CDJiff!=='undefined'?CDJiff.closingClub(S,S.club):null;
+ const bonus=quota?.bonus||0,amende=quota?.fine||0;
+ if(compte.clos===true)return {cash:club().cash+bonus-amende,recettes:compte.recettes+bonus,charges:compte.charges+amende};
+ const bilan=nativeArreteClub(S);
+ return {cash:bilan.cash,recettes:bilan.recettes+bonus,charges:bilan.charges+amende};
+}
 // Fin de saison : la prime de classement, la sanction éventuelle et l'apport du
 // propriétaire remplacent le versement identique pour tous. Chaque club n'est clôturé qu'une fois.
 function budgetCloturer(seulementGeres){
@@ -1442,7 +1462,7 @@ function budgetCloturer(seulementGeres){
   if(compte.clos===true||(joue&&seulementGeres))continue;
   const creditAcademie=compte.creditAcademie||0;
   if(budgetMonde())budgetRetrouverApportA2R(compte,c.id,b.saison);
-  const r=budgetCopie(nativeClubBudget.cloture({division:compte.division,compte,tresorerie:c.cash,rang:compte.rang,taille:compte.taille,joue,creditAcademie,reglesDettes:budgetReglesDettes()}));
+  const r=budgetCopie(budgetCalculCloture(compte,c.cash,joue,creditAcademie));
   compte.clos=true;
   if(!creditAcademie)delete compte.creditAcademie;
   // Propriétaire prêteur (club-owner.cjs) : l'apport devient un prêt, remboursé les saisons suivantes.
@@ -1590,7 +1610,7 @@ aiRosterFloorWage=function(c){return budgetActif()?nativeStartingSalaries.planch
 // Arrivée chez un club géré (urgence : poste non couvert, espoir promu faute de titulaire ; ou promotion au mérite) : sans plafond de ligue,
 // elle passait à n'importe quel salaire (aiRosterFitWage : « l'urgence passe comme avant »). À la bascule, un club dont la
 // moitié du groupe s'achève (contrats de départ de 3 ans, caisse trop basse pour prolonger) promouvait ses espoirs à 2 000 €
-// par semaine, après la remise à niveau des contrats : 7 clubs de Championship et de Nationale finissaient 5 à 80 % au-dessus de
+// par semaine, après la remise à niveau des contrats : 7 clubs de la Division d’accession anglaise et de la Division fédérale française finissaient 5 à 80 % au-dessus de
 // leur limite (mesure du 20/11/2026). Le contrat d'urgence se signe au plus à ce qui reste sous la limite du club, jamais sous le plancher.
 const aiRosterFitWageV1=aiRosterFitWage;
 aiRosterFitWage=function(c,p,urgent=false){
@@ -1610,7 +1630,7 @@ aiRosterFitWage=function(c,p,urgent=false){
 const budgetValeur=p=>{if(budgetActif()&&p&&typeof p.id==='string'&&Number.isFinite(p.rating)){p.salary=nativeStartingSalaries.marche(p);p.price=Math.max(0,Math.round(p.salary*2/1000)*1000);}return p;};
 aiRosterSmallClubPlayer=function(slot,index){return budgetValeur(aiRosterSmallClubPlayerV1(slot,index));};
 aiRosterPoolEntry=function(p,origin,clubId=null){if(budgetActif()&&origin!=='released')budgetValeur(p);return aiRosterPoolEntryV1(p,origin,clubId);};
-// Un joueur libéré d'un club à échelle réduite (Nationale, Japon…) arrive sur le marché libre avec son salaire de club,
+// Un joueur libéré d'un club à échelle réduite (Division fédérale française, Japon…) arrive sur le marché libre avec son salaire de club,
 // parfois sous le plancher de la règle : libre, il redemande au moins ce plancher (14 000 € par an, 270 € par semaine).
 const aiRosterTrimFreeAgentsV1=aiRosterTrimFreeAgents;
 aiRosterTrimFreeAgents=function(){

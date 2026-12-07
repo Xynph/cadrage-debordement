@@ -34,8 +34,8 @@ test('Suivi du centre · carrière', t => {
   let model = go('new_career', { mode: 'world-champ', club: 29 });
   let view = model.clubLife.academyFollowUp;
   assert.equal(view.available, true);
-  assert.ok(view.crabos.count > 0 && view.espoirs.count > 0);
-  assert.equal(view.crabos.count + view.espoirs.count, view.total);
+  assert.ok(view.juniors.count > 0 && view.espoirs.count > 0);
+  assert.equal(view.juniors.count + view.espoirs.count, view.total);
   assert.equal(view.competitions.available, false, 'pas de résultats de jeunes inventés');
   assert.ok(view.players.every(p => Number.isFinite(p.rating) && p.potential === null && p.potentialRange && p.potentialRange.max >= p.potentialRange.min),
     'niveau exact pour nos jeunes, potentiel en fourchette');

@@ -13,7 +13,12 @@ var checks := 0
 var failures: Array[String] = []
 var proof := OS.get_environment("CD_MATCH_DIRECT_DA_ARTIFACTS")
 
-func _initialize() -> void: call_deferred("run")
+func _initialize() -> void:
+	# Filet : si le test se fige (Godot resterait vivant), sortie en échec franc au bout de 200 s, avant la coupure de la CI.
+	create_timer(200.0).timeout.connect(func() -> void:
+		printerr("ECHEC : minuterie de 200 s écoulée, test interrompu")
+		quit(2))
+	call_deferred("run")
 
 func check(ok: bool, message: String) -> void:
 	checks += 1
@@ -501,10 +506,16 @@ func run() -> void:
 
 	# 5. Échap : pause et menu du match (Reprendre en tête, Réglages, Vitesse, Quitter), voile sous le bandeau.
 	if app.model.live.get("paused", false): await command("pause", {"paused": false})
+	# Échap pendant le ralenti d'un essai n'abrège que le ralenti (voulu) : on attend la fin du ralenti avant d'appuyer.
+	await until(func(): return not view.regie.rejeu_en_cours(), 60000)
 	touche(KEY_ESCAPE)
 	await until(func(): return bool(app.model.live.get("paused", false)) and not app.waiting, 20000)
 	await settle(4)
 	var menu: Control = view.get("menu")
+	if menu == null:
+		check(false, "Échap : le menu du match ne s'est pas ouvert")
+		await finir()
+		return
 	check(menu != null and menu.visible and app.model.live.paused, "Échap : match en pause et menu du match ouvert")
 	check(app.find_child("ImmersivePauseMenu", true, false) == null and fenetres().is_empty(), "Échap n'ouvre jamais le menu de carrière ni une fenêtre")
 	var noms := ["MatchMenuReprendre", "MatchMenuReglages", "MatchMenuVitesse", "MatchMenuQuitter"]

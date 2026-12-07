@@ -1,7 +1,9 @@
 'use strict';
 
+const { nameOf } = require('./competition-identities.cjs');
+
 const id = 'nations-championship-2026';
-const name = 'Nations Championship 2026';
+const name = nameOf('nations-championship') + ' 2026';
 const year = 2026;
 const hemispheres = {
   north: ['ENG', 'FRA', 'IRE', 'ITA', 'SCO', 'WAL'],

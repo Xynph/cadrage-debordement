@@ -100,11 +100,11 @@ test('Monde : le courrier du centre de formation donne l’effectif total, ident
  try{
   const m=settleClubMeetings(call('new_career',{mode:'world-champ',club:LYON}),call);
   const total=(m.decisions.development.academy||[]).length;
-  const lettre=m.messages.map(t=>/Le centre compte désormais (\d+) jeunes : (\d+) Crabos et (\d+) Espoirs/.exec(String(t.text||t))).find(Boolean);
+  const lettre=m.messages.map(t=>/Le centre compte désormais (\d+) jeunes : (\d+) Juniors et (\d+) Espoirs/.exec(String(t.text||t))).find(Boolean);
   if(lettre){
    assert.equal(Number(lettre[1]),total,'courrier = effectif de Formation');
-   assert.equal(Number(lettre[2])+Number(lettre[3]),total,'Crabos + Espoirs = effectif');
+   assert.equal(Number(lettre[2])+Number(lettre[3]),total,'Juniors + Espoirs = effectif');
   }
-  assert.ok(m.messages.every(t=>!/Effectif : \d+ Crabos/.test(String(t.text||t))),'plus de décompte partiel ambigu');
+  assert.ok(m.messages.every(t=>!/Effectif : \d+ Juniors/.test(String(t.text||t))),'plus de décompte partiel ambigu');
  }finally{call('shutdown');bridge.close?.();fs.rmSync(dir,{recursive:true,force:true});}
 });
