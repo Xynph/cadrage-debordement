@@ -68,6 +68,40 @@ carrière. Les calendriers, les résultats et les identifiants de compétition
 restent indépendants de ces éléments visuels. Les logos du pack privé
 Rugby Réel sont fournis avec le pack local.
 
+### Schéma `cd-identity-pack-v5` : internationales, jeunes, équipe invitée, trophée
+
+Le v5 reprend le v4 et accepte en plus, dans `competitions`, les identifiants
+suivants (liste `HORS_CLUBS` de `native/engine/competition-identities.cjs`) :
+
+- internationales : les identifiants sans année de la table `EXTRA`
+  (`six-nations`, `rugby-world-cup`, `lions-tour`…), sauf `amical`,
+  `test-matches` et `tournee-ete`, qui restent génériques ;
+- jeunes : les identifiants de la table `YOUTH` (`u20-six-nations`,
+  `fr-crabos`…) ;
+- `lions` : l’équipe invitée de la tournée (`TEAMS.lions`) ;
+- `trophy` : le trophée des clubs français (`TROPHY`).
+
+Chaque entrée porte `id`, `name`, et au besoin `shortName`, `logo` et
+`article` (`"du"`, `"de la"` ou `"de l’"`, avec l’apostrophe ’). L’article est
+aussi accepté sur les championnats de clubs.
+
+```json
+{ "id": "six-nations", "name": "Joutes des Clochers", "shortName": "Clochers", "article": "de la" }
+```
+
+Le nom du pack remplace à l’affichage le nom complet de base, y compris dans
+« nom + année ». Les noms courts ne sont pas remplacés dans le texte libre (sauf
+celui du trophée, qui n’est pas générique). Un nom de base plus long qui en
+contient un renommé (le tournoi U20 d’un tournoi, par exemple) reste intact tant
+que le pack ne le renomme pas lui aussi. Avec `article`, les formes « du … »,
+« le … » et « au … » (et leurs équivalents féminins ou élidés) sont accordées ;
+sans article, seul le nom change. Un texte déjà enregistré dans une sauvegarde
+sous un nom plus ancien n’est pas converti.
+
+La sauvegarde et le journal ne reçoivent jamais ces noms. Un jeu antérieur
+refuse un pack v5 ; les packs v3 et v4 gardent leur comportement.
+`tests/pack-noms-competitions-v5.cjs` couvre le schéma avec des noms inventés.
+
 ## Identités de presse
 
 Le jeu de base présente des journalistes et des rédactions propres au jeu. Un

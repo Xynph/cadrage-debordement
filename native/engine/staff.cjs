@@ -4,9 +4,9 @@ const registry=require('./staff-registry.json');
 const worldRegistry=require('./world-staff-registry.json');
 const completion=require('./staff-completion.cjs');
 // Présentation des fonctions : certains intitulés du registre (et des anciennes sauvegardes, qui les ont recopiés) citent un
-// vrai club. Les données restent intactes (validation et rejeu identiques) ; seul le libellé affiché est remplacé. Les
+// vrai club ou abrègent une vraie compétition. Les données restent intactes (validation et rejeu identiques) ; seul le libellé affiché est remplacé. Les
 // intitulés d'origine sont reconnus par leur empreinte (sha256 tronqué), jamais écrits en clair ici.
-const ROLES_AFFICHES=Object.freeze({'b30cf94a96508d9d':'Defence and Transition Coach','719d8d6a0d3ef5b7':'Head of the Academy','1b3be261049c4b6c':'Skills and Transition Coach','0469affa13a1f0e9':'Head Coach','9d7e901a071e5ff5':'Attack Coach'});
+const ROLES_AFFICHES=Object.freeze({'b30cf94a96508d9d':'Defence and Transition Coach','719d8d6a0d3ef5b7':'Head of the Academy','1b3be261049c4b6c':'Skills and Transition Coach','0469affa13a1f0e9':'Head Coach','9d7e901a071e5ff5':'Attack Coach','0fe5f39c51e25f19':'Assistant Strength & Conditioning Coach'});
 const roleAffiche=r=>typeof r==='string'?(ROLES_AFFICHES[require('node:crypto').createHash('sha256').update(r).digest('hex').slice(0,16)]??r):r;
 function presenterRoles(model){for(const team of model.staff?.teams||[])for(const p of team.members||[]){if(p.roleLabel!==undefined)p.roleLabel=roleAffiche(p.roleLabel);if(p.role!==undefined)p.role=roleAffiche(p.role);}return model;}
 const COMMON_ID='rugby-common-2026-10-31-v1';

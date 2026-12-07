@@ -31,6 +31,37 @@ static func ouverte(arbre: SceneTree) -> Node:
 			derniere = noeud
 	return derniere
 
+## Calques qui captent l'interaction sans entrer dans la pile d'Échap (bulle et aide de Gabi, panneau de conversation,
+## qui gèrent Échap eux-mêmes) : tant que l'un est visible, 1 à 9 et Espace restent muets (raccourcis_clavier.gd).
+const MUET := &"raccourcis_muets"
+
+## Inscrit `calque` : visible, il rend muets les raccourcis du bureau ; caché ou libéré, il ne compte plus.
+## `zone` : nœud dont les contrôles gardent Espace (par défaut le calque lui-même), p. ex. Gabi entier pour son aide.
+static func rendre_muet(calque: Node, zone: Node = null) -> void:
+	if calque == null: return
+	calque.add_to_group(MUET)
+	if zone != null: calque.set_meta(&"raccourcis_muets_zone", zone)
+
+## Un calque inscrit par `rendre_muet` est-il visible à l'écran ?
+static func muet(arbre: SceneTree) -> bool:
+	if arbre == null: return false
+	for noeud: Node in arbre.get_nodes_in_group(MUET):
+		if noeud.is_queued_for_deletion() or not noeud.is_inside_tree(): continue
+		if noeud is CanvasItem and not (noeud as CanvasItem).is_visible_in_tree(): continue
+		return true
+	return false
+
+## `noeud` (le contrôle ciblé au clavier) est-il dans une petite fenêtre ouverte ou un calque muet visible ?
+static func dans_calque(arbre: SceneTree, noeud: Node) -> bool:
+	if arbre == null or noeud == null: return false
+	for groupe: StringName in [GROUPE, MUET]:
+		for calque: Node in arbre.get_nodes_in_group(groupe):
+			if calque is CanvasItem and not (calque as CanvasItem).is_visible_in_tree(): continue
+			var zone: Variant = calque.get_meta(&"raccourcis_muets_zone", calque)
+			if not (zone is Node and is_instance_valid(zone)): zone = calque
+			if zone == noeud or (zone as Node).is_ancestor_of(noeud): return true
+	return false
+
 ## Ferme la petite fenêtre ouverte la plus récente ; true si une fenêtre a été fermée (Échap s'arrête là).
 static func fermer_derniere(arbre: SceneTree) -> bool:
 	var fenetre := ouverte(arbre)

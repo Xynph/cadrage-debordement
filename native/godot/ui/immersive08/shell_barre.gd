@@ -275,7 +275,13 @@ static func _page_caption(app: Control) -> String:
 	if app.route == "Recherche":
 		var query := str(app.management_ui.get("search_query", "")).strip_edges()
 		return "« %s »" % query if not query.is_empty() else "Résultats"
-	return {"Effectif":"Vue d'ensemble", "Composition":"Composition", "Classements":"Classements", "Réception":"Courrier"}.get(app.route, app.route)
+	# Effectif : l'onglet courant (Condition, Contrats, Développement, Planificateur), pas toujours la vue d'ensemble.
+	if app.route == "Effectif" and app.management_ui.get("roster") is Dictionary:
+		var onglet := int(app.management_ui.roster.get("immersive_tab", 0))
+		# Chargé ici et non en tête : la page Effectif dépend elle-même de la coque.
+		var vues: Array = load("res://ui/immersive08/squad_socle.gd").VUES
+		if onglet > 0: return str(vues[clampi(onglet, 0, vues.size() - 1)])
+	return {"Effectif":"Vue d'ensemble","Composition":"Composition", "Classements":"Classements", "Réception":"Courrier"}.get(app.route, app.route)
 
 static func _crumbs_width(crumbs: Array) -> float:
 	var total := 0.0
