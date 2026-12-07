@@ -26,6 +26,7 @@ const Visuels = preload("res://ui/contextual/training_visuels.gd")
 const TableOrder = preload("res://ui/player_table_order.gd")
 const FocusLater := preload("res://ui/focus_later.gd")
 const Carte = preload("res://ui/carte_joueur_survol.gd")
+const SurvolLigne = preload("res://ui/survol_ligne.gd")
 
 const GAUCHE := 794.0
 const HAUT := 192.0
@@ -190,7 +191,8 @@ static func colonnes(nation: bool) -> Dictionary:
 		c.erase("forme")
 		c.erase("moral")
 		if C.dense():
-			c.autres = [868, 176]
+			c.autres = [866, 270]
+			c.etat = [1144, 286]
 		else:
 			c.autres = [820, 260]
 			c.etat = [1090, 342]
@@ -606,8 +608,10 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 		bouton.name = "TacticsOutside_" + id.validate_node_name()
 		bouton.set_meta("player_id", id)
 	bouton.set_meta("y", y_liste)
-	Kit.styler_ligne(bouton, Charte.PANNEAU, choisi, Charte.VOILE_DORE)
 	parent.add_child(bouton)
+	# Survol commun à toutes les listes du jeu ; la place choisie garde son voile doré, comme son maillot.
+	bouton.focus_mode = Control.FOCUS_ALL
+	SurvolLigne.appliquer(bouton, choisi, Charte.VOILE_DORE if choisi else Charte.PANNEAU, app.accent).sans_rayure = true
 	D.place(bouton, zone)
 	Selection.wire(bouton, app, id, slot, slot, str(person.get("name", "Poste vacant")))
 	Vertical.glisser(app, bouton, person, slot >= 0)
@@ -720,9 +724,13 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 			for a: Variant in person.get("secondaryPositions", []):
 				if a is int or a is float: autres.append(str(int(a)))
 			var texte := " · ".join(autres) if not autres.is_empty() else "—"
-			if Kit.largeur(texte, taille - 1) > float(cols.autres[1]): texte = "·".join(autres) # forme serrée de la maquette
-			D.text(contenu, cols.autres[0], base, texte, taille - 1, Charte.IVOIRE_2, 600, cols.autres[1], HORIZONTAL_ALIGNMENT_LEFT, true).name = "TacticsRowOthers"
-			if not autres.is_empty(): accessible += " · autres postes " + texte
+			var ta := taille - 1
+			var place_autres := float(cols.autres[1]) - 6.0
+			while ta > 12 and Kit.largeur("·".join(autres), ta) > place_autres: ta -= 1
+			# Resserré (forme de la maquette), puis les premiers et « +n » : jamais coupé au milieu d'un numéro.
+			texte = Candidats.texte_postes(texte, place_autres, ta)
+			D.text(contenu, cols.autres[0], base, texte, ta, Charte.IVOIRE_2, 600, cols.autres[1], HORIZONTAL_ALIGNMENT_LEFT, true).name = "TacticsRowOthers"
+			if not autres.is_empty(): accessible += " · autres postes " + " · ".join(autres)
 
 	accessible += _etats(app, bouton, contenu, zone, entree, ctx, dispo, choisi)
 	var pris: Dictionary = ctx.pris

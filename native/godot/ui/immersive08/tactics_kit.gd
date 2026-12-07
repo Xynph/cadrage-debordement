@@ -158,13 +158,15 @@ static func flux(app: Control, parent: Control, x: float, ligne: float, largeur_
 	var poses := 0
 	var espace := largeur(" ", taille)
 	var omis := 0
+	# Place du bouton (i) posé à droite d'un nom (icône et marges en pixels réels, plus grandes en petite fenêtre).
+	var apres_nom := maxf(22.0, (maxf(14.0, C.px(18)) + 6.0) / C.density + 2.0)
 	for i in morceaux.size():
 		var morceau: Dictionary = morceaux[i]
 		var mots: Array = [str(morceau.texte)]
 		if not (morceau.has("joueur") or morceau.has("action")): mots = Array(str(morceau.texte).split(" ", false))
 		for mot: String in mots:
 			var w := largeur(mot, taille)
-			if curseur > 0 and curseur + espace + w > largeur_max:
+			if curseur > 0 and curseur + espace + w + (apres_nom if morceau.has("joueur") else 0.0) > largeur_max:
 				rang += 1
 				curseur = 0.0
 			if rang >= max_lignes:
@@ -180,7 +182,7 @@ static func flux(app: Control, parent: Control, x: float, ligne: float, largeur_
 				texte(parent, gauche, y, mot, morceau.get("couleur", Charte.IVOIRE), w + 4, taille)
 			curseur = gauche - x + w
 			# Le bouton (i) de la carte joueur se pose à droite du nom : on lui laisse sa place pour qu'il ne couvre pas le mot suivant.
-			if morceau.has("joueur"): curseur += 22.0
+			if morceau.has("joueur"): curseur += apres_nom
 			poses += 1
 	return {"lignes": mini(rang + 1, max_lignes) if poses > 0 else 0, "omis": omis}
 
@@ -256,15 +258,16 @@ static func touche(parent: Control, x: float, ligne: float, valeur: String, droi
 	return large
 
 ## Barre de condition (remplissage ivoire-2, repère à 80 %) et valeur ; « ! 78 % » en rouge sous 80 %.
-static func condition(parent: Control, x: float, ligne: float, valeur: Variant, barre: float = 76) -> Label:
+static func condition(parent: Control, x: float, ligne: float, valeur: Variant, barre: float = 76, place: float = 64) -> Label:
 	if not (valeur is int or valeur is float):
-		return texte(parent, x + barre + 64, ligne, "—", Charte.IVOIRE_3, 60, 18, HORIZONTAL_ALIGNMENT_RIGHT)
+		return texte(parent, x + barre + place, ligne, "—", Charte.IVOIRE_3, 60, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 	var v := clampf(float(valeur), 0, 100)
-	D.rect(parent, Rect2(x, ligne - 10, barre, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE)
-	if v > 0: D.rect(parent, Rect2(x, ligne - 10, barre * v / 100.0, 8), Charte.IVOIRE_2, Charte.RAYON_PILULE)
-	D.rect(parent, Rect2(x + barre * .8, ligne - 14, 1.4, 16), Charte.IVOIRE_3, 0)
+	if barre > 0:
+		D.rect(parent, Rect2(x, ligne - 10, barre, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE)
+		if v > 0: D.rect(parent, Rect2(x, ligne - 10, barre * v / 100.0, 8), Charte.IVOIRE_2, Charte.RAYON_PILULE)
+		D.rect(parent, Rect2(x + barre * .8, ligne - 14, 1.4, 16), Charte.IVOIRE_3, 0)
 	var bas := v < 80
-	var label := texte(parent, x + barre + 64, ligne, ("! " if bas else "") + "%d %%" % roundi(v), Charte.D if bas else Charte.IVOIRE, 74, 18, HORIZONTAL_ALIGNMENT_RIGHT)
+	var label := texte(parent, x + barre + place, ligne, ("! " if bas else "") + "%d %%" % roundi(v), Charte.D if bas else Charte.IVOIRE, 74 if place <= 64 else place - 4, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 	if bas: label.add_theme_font_override("font", texte_gras())
 	return label
 

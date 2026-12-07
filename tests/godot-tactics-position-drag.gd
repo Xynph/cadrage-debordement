@@ -83,10 +83,14 @@ func partition() -> void:
 		outside.sort()
 		check(outside==expected,"Partition exacte XV / Banc / Hors groupe")
 	check(named("BenchPlayerRows").get_child_count()==8,"Huit places légales du banc conservées")
-func bottom(tab: String) -> void:
-	var pill:=named("TacticsBottomOutside" if tab=="hors" else "TacticsBottomCandidates") as Button
-	check(pill!=null,"Pilule du bas "+tab)
-	if pill!=null:pill.pressed.emit();await settle()
+## Onglet du panneau de droite (maquette A, 07/12/2026) : « feuille » (liste et Hors groupe) ou « doublures » (candidats).
+func vue(cle: String) -> void:
+	var onglet:=named("TacticsVue_"+cle) as Button
+	check(onglet!=null,"Onglet du panneau "+cle)
+	if onglet!=null:onglet.pressed.emit();await settle()
+## Amène une ligne de la liste sous les yeux avant de la viser à la souris.
+func montrer(control: Control) -> void:
+	(named("TacticsOutsideScroll") as ScrollContainer).ensure_control_visible(control);await settle()
 func run() -> void:
 	root.size=Vector2i(2560,1440)
 	app=load("res://main.tscn").instantiate();root.add_child(app)
@@ -96,10 +100,10 @@ func run() -> void:
 	app.timer.stop();app._command("new_career",{"mode":"common","club":0});await worker()
 	if not await Rooms.settle_club_meetings(app,self,check):await app._close(1);return
 	app._navigate("Composition");await settle();app.coach.close()
-	check(named("TacticsPitch")!=null and named("TacticsBench")!=null and named("TacticsCandidates")!=null,"Terrain vertical, banc en tuiles et candidats présents")
+	check(named("TacticsPitch")!=null and named("TacticsBench")!=null and named("TacticsFeuille")!=null,"Terrain vertical, liste et banc présents")
 	check(named("TacticsOutside")==null and named("TacticsIdentity")==null and named("TacticsSelectedPlayer")==null and named("TacticsRosterTab")==null,"Plus d'ancienne mise en page (colonnes, identité, carte sélectionnée)")
-	check(named("TacticsBottomCandidates")!=null and named("TacticsBottomOutside")!=null and named("TacticsHorsGroupe")==null,"Pilules Candidats / Hors groupe : candidats d'abord")
-	check(named("TacticsPitch").get_global_rect().end.x<=named("TacticsBench").get_global_rect().position.x+1 and named("TacticsCandidates").get_global_rect().position.y>=named("TacticsBench").get_global_rect().end.y-1,"Terrain à gauche, banc à droite, candidats sous le banc")
+	check(named("TacticsVue_feuille")!=null and named("TacticsVue_doublures")!=null and named("TacticsHorsGroupe")!=null and named("TacticsCandidates")==null,"Onglets : la feuille (Hors groupe compris) d'abord, candidats dans Doublures")
+	check(named("TacticsPitch").get_global_rect().end.x<=named("TacticsBench").get_global_rect().position.x+1 and named("TacticsHorsGroupe").get_global_rect().position.y>=named("TacticsBench").get_global_rect().end.y-1,"Terrain à gauche, liste à droite, Hors groupe sous le banc")
 	partition()
 	for i in 15:
 		var portrait:=named("TacticsFace%02d" % (i+1))
@@ -121,11 +125,14 @@ func run() -> void:
 	var profile:=str(app.model.meta.dataDir).path_join("donnees.json")
 	var before:=FileAccess.get_sha256(profile)
 	await enter(named("LineupSlot10"))
-	check(app.selected_slot==9 and (named("TacticsCandidatesTitle") as Label).text.contains("N° 10"),"Clavier choisit cible10 et ses candidats")
+	check(app.selected_slot==9,"Clavier choisit cible10")
 	check(named("LineupSlot10").has_focus(),"Focus conservé sur cible10")
+	await enter(named("LineupSlot10"))
+	check(app.selected_slot==9 and named("TacticsCandidatesTitle")!=null and (named("TacticsCandidatesTitle") as Label).text.contains("N° 10"),"Second Entrée : candidats de la cible10")
 	check(FileAccess.get_sha256(profile)==before,"Consultation des postes ne modifie pas le profil")
 	await capture("tactique-portraits-horsgroupe-1440")
 	if OS.get_environment("CD_TACTICS_DRAG_PREVIEW")=="1":finish();return
+	await vue("feuille")
 	var from:=named("LineupSlot11");var to:=named("LineupSlot14")
 	var source_id:=str(assignment(10).playerId);var displaced:=str(assignment(13).playerId)
 	var payload:Variant=Selection.payload(app,source_id,10)
@@ -146,8 +153,8 @@ func run() -> void:
 	await drag(named("LineupSlot21"),named("LineupSlot09"))
 	check(str(assignment(8).playerId)==bench_id and str(assignment(20).playerId)==field_id,"Banc21 vers terrain9 : échange réel sans doublon")
 	partition()
-	app.selected_slot=9;await bottom("hors")
-	check(named("TacticsHorsGroupe")!=null and named("TacticsOutsideTiles")!=null,"Onglet Hors groupe : tuiles des joueurs hors feuille")
+	app.selected_slot=9;app._render();await settle()
+	check(named("TacticsHorsGroupe")!=null and named("TacticsOutsideTiles")!=null,"Liste : lignes des joueurs hors feuille")
 	partition()
 	var candidate:Control
 	for row in named("TacticsOutsideTiles").get_children():
@@ -178,7 +185,8 @@ func run() -> void:
 		partition()
 	# Terrain vers Hors groupe : la place se libère, le joueur rejoint les tuiles.
 	var released:=str(assignment(10).playerId)
-	await drag(named("LineupSlot11"),named("TacticsHorsGroupe"))
+	await montrer(named("TacticsOutsideHeader"))
+	await drag(named("LineupSlot11"),named("TacticsOutsideHeader"))
 	check(assignment(10).playerId==null and Selection.source(app.model,released)==-1,"Terrain11 vers Hors groupe : place libérée")
 	check(named("TacticsOutside_"+released.validate_node_name())!=null,"Joueur libéré visible dans Hors groupe")
 	partition()
@@ -186,7 +194,7 @@ func run() -> void:
 	(named("TacticsOutsideScroll") as ScrollContainer).ensure_control_visible(back);await settle()
 	await drag(back,named("LineupSlot11"))
 	check(str(assignment(10).playerId)==released,"Hors groupe vers terrain11 : retour réel")
-	await bottom("candidats")
+	app.selected_slot=9;await vue("doublures")
 	var current_id:=str(assignment(9).playerId)
 	var valid_payload:Variant=Selection.payload(app,current_id,9)
 	app._command("save")
@@ -195,7 +203,7 @@ func run() -> void:
 	var consultation_hash:=FileAccess.get_sha256(profile)
 	await enter(named("LineupSlot10"))
 	var rows:=named("TacticsCandidateRows")
-	check(rows!=null and rows.get_child_count()>0,"Liste des candidats du poste actif accessible au clavier")
+	check(rows!=null and rows.get_child_count()>0 and root.gui_get_focus_owner()!=null and root.gui_get_focus_owner().get_parent()==rows,"Liste des candidats du poste actif accessible au clavier")
 	if rows!=null:
 		for row in rows.get_children():
 			var id:=str(row.get_meta("player_id",""))
@@ -216,6 +224,7 @@ func run() -> void:
 		check(Notation.rang_lettre(lettre_10)<Notation.rang_lettre(Notation.lettre_poste(app.model,Selection.player(app.model,pillar_id),1,true)),"Lettre du pilier au n°10 sous celle de son poste")
 		check(Selection.player(app.model,pillar_id).get("note")==pillar.get("note"),"Note principale du joueur inchangée après déplacement")
 		if not swap_back:check(app.model.meta.get("lineupChange",{}).get("vacatedSlot")==0,"Reçu moteur explicite la place source laissée vacante")
+		await vue("feuille")
 		partition()
 		await capture("tactique-pilier-au10-1440")
 	# Le mode hebdomadaire fictif permet un vrai coup d'envoi sans avancer le calendrier commun.

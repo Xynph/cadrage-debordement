@@ -17,6 +17,7 @@ const Notation = preload("res://ui/notation_staff.gd")
 const Visuels = preload("res://ui/contextual/training_visuels.gd")
 const Terrain2D = preload("res://ui/contextual/match_terrain_2d.gd")
 const Discussion = preload("res://ui/discussion_joueur.gd")
+const Carte = preload("res://ui/carte_joueur_survol.gd")
 
 ## Bandeau du terrain (titre, légende) au-dessus de la pelouse.
 const BANDEAU := Rect2(0, 190, 770, 40)
@@ -37,7 +38,9 @@ const PLACES := {1: Vector2(.27, .19), 2: Vector2(.5, .19), 3: Vector2(.73, .19)
 	11: Vector2(.11, .78), 12: Vector2(.37, .78), 13: Vector2(.63, .78), 14: Vector2(.89, .78), 15: Vector2(.5, .905)}
 ## Taille d'une carte du XV (unités du gabarit) ; petite fenêtre : un peu plus large, la police y a un plancher.
 const CARTE := Vector2(156, 128)
-const CARTE_COMPACTE := Vector2(168, 128)
+const CARTE_COMPACTE := Vector2(180, 128)
+## Petite fenêtre : cartes plus larges, les rangs serrés s'écartent d'autant (aucune carte sur une autre ni hors terrain).
+const PLACES_COMPACTES := {1: .26, 3: .74, 11: .12, 14: .88}
 
 # --- Terrain ---------------------------------------------------------------------------------------------------------
 
@@ -113,6 +116,7 @@ static func _reperes(page: Control, pelouse: Pelouse) -> void:
 ## Centre d'un numéro (unités du gabarit, dans la page).
 static func _place(pelouse: Pelouse, numero: int) -> Vector2:
 	var f: Vector2 = PLACES[numero]
+	if C.dense(): f.x = float(PLACES_COMPACTES.get(numero, f.x))
 	return pelouse.point(f.x * LARGEUR, f.y * LONGUEUR) / C.density + TERRAIN.position
 
 # --- Cartes du XV ----------------------------------------------------------------------------------------------------
@@ -144,6 +148,8 @@ static func _taille_nom(texte: String, largeur: float, taille: int) -> int:
 
 ## Carte d'une place du XV : portrait rond (anneau = condition) et niveau au poste en grand, ovale du numéro aux
 ## couleurs du club, nom entier (clic = fiche, (i) = carte joueur), puis condition, « 2e » / « Dép. » et moral.
+## Le (i) suit le nom quand les deux tiennent dans la carte ; sinon (toujours en petite fenêtre) il ferme la ligne du
+## dessous, jamais sur le nom du voisin ni hors du terrain.
 static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: Callable, clavier: Callable, avis: Dictionary, bleus: Dictionary, pris: Dictionary) -> Button:
 	var person := Selection.occupant(app.model, slot)
 	var id := str(person.get("id", ""))
@@ -195,9 +201,17 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 		pilule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		# Nom entier : à défaut de place (petite fenêtre), le nom de famille seul plutôt qu'un nom coupé.
 		var taille := _taille_nom(court, w - 16, 18)
-		if Kit.largeur(court, taille) + 6 > w - 8 and court.find(". ") > 0: court = court.substr(court.find(". ") + 2)
-		var largeur_nom := minf(w - 8, Kit.largeur(court, taille) + 6)
-		Kit.nom(app, bouton, Rect2((w - largeur_nom) / 2.0, bas_y + 1, largeur_nom, 28), court, id, "TacticsName%02d" % (slot + 1), Charte.IVOIRE, taille)
+		var cote_info := maxf(14.0, C.px(18)) / C.density
+		var apres := 4.0 / C.density + cote_info
+		# Grand écran : un nom long rétrécit un peu pour que son (i) reste à côté, comme les autres.
+		while not C.dense() and taille > 15 and Kit.largeur(court, taille) + 6 + apres > w - 4: taille -= 1
+		if Kit.largeur(court, taille) + 2 > w - 6 and court.find(". ") > 0: court = court.substr(court.find(". ") + 2)
+		var largeur_nom := minf(w - 6, Kit.largeur(court, taille) + (2 if C.dense() else 6))
+		var nom := Kit.nom(app, bouton, Rect2((w - largeur_nom) / 2.0, bas_y + 1, largeur_nom, 28), court, id, "TacticsName%02d" % (slot + 1), Charte.IVOIRE, taille)
+		var avec_info := largeur_nom + apres
+		var info_dessous := C.dense() or avec_info > w - 4
+		# Nom long : le couple nom + (i) glisse vers la gauche pour rester dans la carte.
+		if not info_dessous: nom.position.x = minf(nom.position.x, (w - 2 - avec_info) * C.density)
 		var note := Selection.lettre(app.model, person, slot)
 		var familiarite := Selection.familiarite(app.model, person, slot)
 		# Sous le nom : condition (couleur), poste d'appoint, visage du moral (pas à 1280, comme la maquette).
@@ -209,6 +223,7 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 		if not texte_forme.is_empty(): morceaux.append(Kit.largeur(texte_forme, 17) + 6)
 		if marque_l > 0: morceaux.append(marque_l)
 		if palier != null: morceaux.append(22.0)
+		if info_dessous: morceaux.append(cote_info)
 		var total := maxf(0.0, morceaux.size() - 1) * 6.0
 		for l: float in morceaux: total += l
 		var x := (w - total) / 2.0
@@ -225,6 +240,8 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 			x += marque_l + 6
 		if palier != null:
 			humeur(bouton, Rect2(x, y + 1, 22, 22), int(palier)).name = "TacticsMood%02d" % (slot + 1)
+			x += 22.0 + 6
+		if info_dessous: Carte.deplacer_info(nom, Vector2(x, y + 12 - cote_info / 2.0) * C.density - nom.position)
 		var d := 48.0
 		Poste.poser(bouton, Rect2(w / 2.0 + 8.0, (cote - d / 1.6) / 2.0 + 2.0, d, d / 1.6), note, familiarite, "TacticsPositionRating%02d" % (slot + 1), false, true, false, marque)
 		accessible += "%s · %s" % [str(person.get("name", "")), Poste.accessible(note, familiarite)]

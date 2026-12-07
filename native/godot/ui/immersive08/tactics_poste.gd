@@ -12,6 +12,11 @@ const Notation = preload("res://ui/notation_staff.gd")
 
 const MOTS := {2: "2e poste", 1: "Dépanne"}
 const MOTS_COURTS := {2: "2e", 1: "Dép."}
+const C = preload("res://ui/immersive08/components.gd")
+
+## Écart entre la marque et la lettre : élargi en petite fenêtre, où 5 unités ne font que 2 ou 3 pixels.
+static func ecart_marque() -> float:
+	return 10.0 if C.dense() else 5.0
 
 ## Couleur de la familiarité : vert clair au poste naturel, bleu au 2e poste, rouge en dépanne (toujours avec un mot).
 static func couleur_familiarite(familiarite: int) -> Color:
@@ -26,7 +31,7 @@ static func _connue(lettre: Dictionary) -> bool:
 ## Largeur (unités du gabarit) que prend la valeur au poste ; `court` = mots abrégés (carte du terrain encombrée).
 static func largeur(lettre: Dictionary, familiarite: int, hauteur: float, court: bool = false) -> float:
 	var l := Notation.largeur_note(lettre, _diametre(hauteur)) if _connue(lettre) else 30.0
-	if familiarite in [1, 2]: l += 5.0 + largeur_marque(familiarite, court)
+	if familiarite in [1, 2]: l += ecart_marque() + largeur_marque(familiarite, court)
 	return l
 
 ## Pastille un peu plus haute que la ligne : la lettre garde la taille de l'ancien chiffre (17).
@@ -64,7 +69,7 @@ static func poser(parent: Control, zone: Rect2, lettre: Dictionary, familiarite:
 	var avec_marque := familiarite in [1, 2]
 	var ailleurs := marque_a.size.x > 0
 	var lm := largeur_marque(familiarite, court) if avec_marque else 0.0
-	var l2 := p + ((5.0 + lm) if avec_marque and not ailleurs else 0.0)
+	var l2 := p + ((ecart_marque() + lm) if avec_marque and not ailleurs else 0.0)
 	var x1 := zone.size.x - l2 if droite else 0.0
 	D.place(boite, Rect2(zone.position.x + x1, zone.position.y, l2, h))
 	boite.set_meta("largeur", l2)
@@ -73,8 +78,8 @@ static func poser(parent: Control, zone: Rect2, lettre: Dictionary, familiarite:
 	Notation.pastille_note(boite, xp, h / 2.0, lettre, d, "Pastille")
 	if avec_marque:
 		var couleur_m := couleur_familiarite(familiarite)
-		var xm := 0.0 if droite else p + 5.0
-		var cadre := Rect2(marque_a.position - zone.position - Vector2(x1, 0), marque_a.size) if ailleurs else Rect2(xm, 1, lm, h - 2)
+		var xm := 0.0 if droite else p + ecart_marque()
+		var cadre := Rect2(marque_a.position - zone.position - Vector2(x1, 0), marque_a.size) if ailleurs else Rect2(xm, -2 if C.dense() else 1, lm, h + (4 if C.dense() else -2))
 		var marque := D.rect(boite, cadre, Color(couleur_m, 0.16), Charte.RAYON_PILULE)
 		marque.name = "Marque"
 		var texte := D.text(marque, lm / 2.0, cadre.size.y / 2.0 + 5, str((MOTS_COURTS if court else MOTS).get(familiarite, "")), 13, couleur_m, 700, lm, HORIZONTAL_ALIGNMENT_CENTER, true)
