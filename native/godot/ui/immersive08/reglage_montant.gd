@@ -20,6 +20,40 @@ const MAINTIEN_DELAI_MIN := 0.08
 const DEFAUT := {"fond": Color("0b1517"), "trait": Color(0.949, 0.925, 0.863, 0.12), "survol": Color(0.949, 0.925, 0.863, 0.06),
 	"texte": Color("f2ecdc"), "texte_2": Color("abb7b1"), "ferme": Color("ef5a50")}
 
+## Geste en cours (− / + tenu, saisie ouverte) : le nœud qui le porte retient le rendu de la page (main.gd, _render). Une
+## réponse du moteur (devis) arrivée pendant le geste ne reconstruit pas la page : elle est rendue à la fin du geste, une
+## fois la souris relâchée (sinon le clic qui termine la saisie sur un autre montant serait perdu).
+const RETENU := "reglage_rendu_retenu"
+const EN_ATTENTE := "reglage_rendu_en_attente"
+
+## Vrai si un geste retient le rendu (le rendu est alors noté en attente). Un porteur libéré ou sorti de l'arbre ne retient rien.
+static func rendu_retenu(app: Node) -> bool:
+	var porteur := instance_from_id(int(app.get_meta(RETENU, 0))) as Node if app.has_meta(RETENU) else null
+	if porteur == null or not porteur.is_inside_tree() or porteur.is_queued_for_deletion():
+		if app.has_meta(RETENU): app.remove_meta(RETENU)
+		return false
+	app.set_meta(EN_ATTENTE, true)
+	return true
+
+static func retenir(app: Node, porteur: Node) -> void:
+	if is_instance_valid(app) and is_instance_valid(porteur): app.set_meta(RETENU, porteur.get_instance_id())
+
+## Fin du geste porté par `porteur` : le rendu en attente part dès que la souris est relâchée et qu'aucun autre geste ne le
+## retient.
+static func liberer(app: Node, porteur: Node) -> void:
+	if not is_instance_valid(app) or int(app.get_meta(RETENU, 0)) != porteur.get_instance_id(): return
+	app.remove_meta(RETENU)
+	if bool(app.get_meta(EN_ATTENTE, false)): _rendre_en_attente(app)
+
+static func _rendre_en_attente(app: Node) -> void:
+	if not is_instance_valid(app) or not app.is_inside_tree() or not bool(app.get_meta(EN_ATTENTE, false)): return
+	if rendu_retenu(app): return
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		app.get_tree().process_frame.connect(func() -> void: _rendre_en_attente(app), CONNECT_ONE_SHOT)
+		return
+	app.remove_meta(EN_ATTENTE)
+	app._render.call_deferred()
+
 ## Pas suivant d'un réglage : ±pas × multiplicateur, borné ; `zero` : 0 permis sous le minimum (« Sans »).
 static func pas_suivant(v: int, sens: int, bornes: Dictionary, zero: bool, mult: int = 1) -> int:
 	var mn := int(bornes.min)
@@ -93,6 +127,7 @@ static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: 
 	fond.set_meta("valeur", int(etat[cle]))
 	fond.set_meta("bornes", bornes)
 	fond.set_meta("unite", unite)
+	fond.set_meta("app", app)
 	var b := 64.0
 	var valeur_l := T.chiffre(fond, zone.size.x / 2.0, zone.size.y / 2.0 + 13, str(formater.call(int(etat[cle]))), couleur, 34, zone.size.x - 2.0 * b - 12.0, HORIZONTAL_ALIGNMENT_CENTER)
 	valeur_l.name = id + "_montant"
@@ -100,7 +135,10 @@ static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: 
 		etat[cle] = v
 		if is_instance_valid(valeur_l): valeur_l.text = str(formater.call(v))
 	var redessiner := func() -> void:
-		if is_instance_valid(app): app._render.call_deferred()
+		if not is_instance_valid(app): return
+		# Ce rendu remplace celui qu'un geste retenait.
+		if app.has_meta(EN_ATTENTE): app.remove_meta(EN_ATTENTE)
+		app._render.call_deferred()
 	for sens: int in [-1, 1]:
 		var porte := D.rect(fond, Rect2(0.0 if sens < 0 else zone.size.x - b, 0, b, zone.size.y), P.survol, Charte.RAYON_CARTE)
 		porte.name = id + ("_moins_fond" if sens < 0 else "_plus_fond")
@@ -120,9 +158,12 @@ static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: 
 		bouton.add_child(minuteur)
 		bouton.button_down.connect(func() -> void:
 			bouton.set_meta("repete", 0)
+			retenir(app, bouton)
 			minuteur.wait_time = 0.4
 			minuteur.start())
-		bouton.button_up.connect(func() -> void: minuteur.stop())
+		bouton.button_up.connect(func() -> void:
+			minuteur.stop()
+			liberer(app, bouton))
 		minuteur.timeout.connect(func() -> void:
 			var n := int(bouton.get_meta("repete", 0)) + 1
 			bouton.set_meta("repete", n)
@@ -216,7 +257,11 @@ static func _saisie(fond: Control, zone: Rect2, id: String, etat: Dictionary, cl
 	fond.add_child(champ)
 	D.place(champ, zone.grow(-4))
 	valeur_l.visible = false
+	# Saisie ouverte : une réponse du moteur ne reconstruit pas la page pendant la frappe (rendue à la fermeture).
+	var hote: Node = fond.get_meta("app") if fond.has_meta("app") else null
+	retenir(hote, champ)
 	var fermer := func() -> void:
+		if is_instance_valid(hote) and is_instance_valid(champ): liberer(hote, champ)
 		if is_instance_valid(champ): champ.queue_free()
 		if is_instance_valid(valeur_l): valeur_l.visible = true
 	champ.text_submitted.connect(func(texte: String) -> void:
@@ -229,8 +274,9 @@ static func _saisie(fond: Control, zone: Rect2, id: String, etat: Dictionary, cl
 			champ.add_theme_stylebox_override("focus", rouge)
 			return
 		appliquer.call(v)
-		fermer.call()
-		redessiner.call())
+		# Rendu demandé d'abord : il remplace celui que la saisie retenait (un seul rendu).
+		redessiner.call()
+		fermer.call())
 	champ.gui_input.connect(func(e: InputEvent) -> void:
 		var touche := e as InputEventKey
 		if touche != null and touche.pressed and touche.keycode == KEY_ESCAPE:
