@@ -209,6 +209,9 @@ static func _poser_heure(app: Control, minutes: float) -> void:
 	app.set_meta(META_MINUTES, minutes)
 	var etiquette := app.find_child("BarreHeure", true, false) as Label
 	if etiquette != null: etiquette.text = _heure(int(minutes))
+	# La fenêtre TRAITEMENT montre la même heure que la barre (ui/continue_progress.gd).
+	var fenetre: Variant = app.get("continue_progress")
+	if is_instance_valid(fenetre): fenetre.heure(_heure(int(minutes)))
 
 ## Tranche d'avance reçue : la date défile ; l'heure repart de 09:00 au changement de date et glisse vers 22:00.
 static func sur_tranche(app: Control, progress: Dictionary) -> void:

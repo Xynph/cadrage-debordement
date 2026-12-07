@@ -1,10 +1,10 @@
 extends SceneTree
-## Fenêtre TRAITEMENT de « Continuer » (lot L3 « le temps qui défile », maquette de Léo du 04/12/2026, choix A) dans le vrai
-## jeu, worker réel, carrière Monde au 13/07/2026 : fenêtre posée sur l'écran pendant l'avance avec ses 4 zones (affiche
-## du prochain match sans grande date du jour, nouveaux messages, actualité, calendrier de 2 semaines), images (blasons,
-## visages et icônes des expéditeurs), messages avec leur heure groupés par jour, croix =
-## fenêtre fermée + barre en TRAITEMENT + arrêt au plus tôt (aucune journée après la fermeture), mode calme.
-## CD_TRAITEMENT_CAPTURES=<dossier> : captures de la fenêtre en 1280×720 et 2560×1440 (rendu fenêtré requis).
+## Fenêtre TRAITEMENT de « Continuer » (« horloge et fil en direct », maquette B choisie par Léo le 07/12/2026) dans le vrai
+## jeu, worker réel, carrière Monde au 13/07/2026 : fenêtre posée sur l'écran pendant l'avance avec ses 4 zones (horloge,
+## 14 jours, prochain match, fil par jour), courriers avec leur heure, « Arrêter » et Espace (la fenêtre reste), croix =
+## fenêtre fermée + barre en TRAITEMENT + arrêt au plus tôt (aucune journée après la fermeture), filtres, lignes
+## cliquables, mode calme.
+## CD_TRAITEMENT_CAPTURES=<dossier> : captures de la fenêtre en 1280×720, 1920×1080 et 2560×1440 (rendu fenêtré requis).
 const Flow = preload("helpers/contextual_flow.gd")
 const Progression = preload("res://ui/career_progression.gd")
 ## Jeu réel, avec pour les captures : tranches d'un jour, et une tranche retenue (fenêtre et barre à jour, suite pas encore
@@ -139,7 +139,7 @@ func messages_affiches(fenetre: Control) -> Array:
 	for c in liste.get_children():
 		if c.is_queued_for_deletion(): continue
 		if c is Label: jour = (c as Label).text
-		elif c is PanelContainer:
+		elif c is PanelContainer and not c.has_meta("seance"):
 			out.append([jour, (n(c, "ContinueProgressMessageHour") as Label).text, (n(c, "ContinueProgressMessageTitle") as Label).text])
 	return out
 
@@ -207,7 +207,7 @@ func run() -> void:
 	check(n(carte, "ContinueProgressKicker") != null and (n(carte, "ContinueProgressKicker") as Label).text == "TRAITEMENT", "Titre TRAITEMENT")
 	var croix := n(carte, "ContinueProgressStop") as Button
 	check(croix != null and croix.is_visible_in_tree() and croix.text == "✕", "Croix de fermeture")
-	for zone: String in ["ContinueProgressSheet", "ContinueProgressMessages", "ContinueProgressNews", "ContinueProgressCalendar"]:
+	for zone: String in ["ContinueProgressSheet", "ContinueProgressMessages", "ContinueProgressClock", "ContinueProgressCalendar"]:
 		var z := n(carte, zone)
 		check(z != null and z.is_visible_in_tree() and r.grow(1.0).encloses(z.get_global_rect()), "Zone présente dans la fenêtre : " + zone)
 	verifier_affiche(fenetre, "1920", 0.0)
@@ -215,9 +215,9 @@ func run() -> void:
 	var cases := grille.get_children().filter(func(c): return str(c.name).begins_with("ContinueProgressDay_")) if grille != null else []
 	check(grille != null and grille.columns == 7 and cases.size() == 14, "Calendrier : 2 lignes de 7 jours (%d)" % cases.size())
 	check(n(grille, "ContinueProgressMatch") != null or n(grille, "ContinueProgressSession") != null, "Calendrier : séances ou match")
-	var actu_titre := n(carte, "ContinueProgressNewsTitle") as Label
-	var image := n(carte, "ContinueProgressNewsImage") as TextureRect
-	check(actu_titre != null and not actu_titre.text.is_empty() and image != null and image.texture != null, "Actualité illustrée : titre et image")
+	verifier_horloge(fenetre, "Départ")
+	var arreter := n(carte, "ContinueProgressHalt") as Button
+	check(arreter != null and arreter.is_visible_in_tree() and (n(arreter, "ContinueProgressHaltText") as Label).text == "Arrêter" and (n(arreter, "ContinueProgressHaltKey") as Label).is_visible_in_tree(), "Bouton « Arrêter » avec sa touche Espace")
 	for l: Label in carte.find_children("*", "Label", true, false):
 		if l.is_visible_in_tree() and not l.text.is_empty():
 			check(float(l.get_theme_font_size("font_size")) * carte.scale.y >= 11.99, "Texte lisible (%s, %.1f px)" % [l.name, l.get_theme_font_size("font_size") * carte.scale.y])
@@ -228,7 +228,8 @@ func run() -> void:
 	check(fenetre.visible and not fenetre.running and not fenetre.title.text.is_empty(), "Arrivée : motif d'arrêt dans la fenêtre (%s)" % fenetre.title.text)
 	verifier_motif(fenetre, "premier arrêt")
 	check((n(carte, "ContinueProgressClose") as Button).is_visible_in_tree(), "Arrivée : croix pour fermer")
-	var une_debut := verifier_actu(fenetre, "Premier arrêt")
+	var jour_debut := str(fenetre._today)
+	verifier_horloge(fenetre, "Premier arrêt")
 	verifier_nom(fenetre, "Premier arrêt")
 	verifier_images(fenetre, "Premier arrêt")
 	# 2. Messages avec leur heure, groupés par jour (le plus récent d'abord) : Continuer jusqu'à ce que des courriers arrivent.
@@ -324,27 +325,146 @@ func run() -> void:
 	await settle(2)
 	check(not fenetre.visible, "Échap à l'arrivée : fenêtre fermée")
 	await gabi_revient("Échap à l'arrivée")
-	await avance_tardive(OS.get_environment("CD_TRAITEMENT_CAPTURES"), une_debut)
+	await avance_tardive(OS.get_environment("CD_TRAITEMENT_CAPTURES"), jour_debut)
 	check(motifs_vus > 0, "Au moins une arrivée avec un motif d'arrêt affiché (%d)" % motifs_vus)
 	await reception_medicale(OS.get_environment("CD_TRAITEMENT_CAPTURES"))
 	await nom_long_et_blesse(OS.get_environment("CD_TRAITEMENT_CAPTURES"))
 	await motif_courrier_synthetique()
+	# Carrière neuve : l'essai d'arrêt et du fil a ses jours devant lui, sans décaler ceux des sections précédentes.
+	await wait_idle()
+	await command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
+	if is_instance_valid(app.coach): app.coach.close()
+	await arreter_et_fil(OS.get_environment("CD_TRAITEMENT_CAPTURES"))
 	finish()
 
-## Marge droite du bloc actu (demande du directeur, 04/12 nuit) : titre, chapeau et noms de clubs à au moins la marge
-## gauche (écart image → texte) du bord droit du panneau. Cas long : « Mont-de-Marsan Landes XV » forcé dans l'article.
-func verifier_marge_actu(fenetre: Control, quand: String) -> void:
+## Horloge : jour, date et mois du jour atteint ; heure = celle de la barre du haut (même présentation).
+func verifier_horloge(fenetre: Control, quand: String) -> void:
+	var p: Dictionary = fenetre._parts(fenetre._today)
+	var num := n(fenetre.card, "ContinueProgressClockDay") as Label
+	var jour := n(fenetre.card, "ContinueProgressClockWeekday") as Label
+	var mois := n(fenetre.card, "ContinueProgressClockMonth") as Label
+	check(num != null and num.is_visible_in_tree() and num.text == str(p.get("day", "?")), "%s : grande date du jour dans l'horloge (%s)" % [quand, num.text if num != null else "absent"])
+	check(jour != null and not jour.text.is_empty() and mois != null and not mois.text.is_empty(), "%s : jour et mois dans l'horloge" % quand)
+	var heure := n(fenetre.card, "ContinueProgressClockHour") as Label
+	var barre := app.find_child("BarreHeure", true, false) as Label
+	check(heure != null and RegEx.create_from_string("^\\d\\d:\\d\\d$").search(heure.text) != null, "%s : heure dans l'horloge (%s)" % [quand, heure.text if heure != null else "absent"])
+	if not fenetre.running and barre != null: check(heure.text == barre.text, "%s : même heure que la barre du haut (%s / %s)" % [quand, heure.text, barre.text])
+
+func lignes_fil(carte: Control) -> Array:
+	return n(carte, "ContinueProgressMessagesList").get_children().filter(func(c): return c is PanelContainer and not c.is_queued_for_deletion())
+
+func touche(code: int) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.physical_keycode = code
+	ev.pressed = true
+	root.push_input(ev)
+	var relache := ev.duplicate() as InputEventKey
+	relache.pressed = false
+	root.push_input(relache)
+
+## Maquette B (07/12) : « Arrêter » et Espace arrêtent sans fermer la fenêtre ; les filtres trient le fil ; un clic sur
+## une ligne ouvre le courrier en Réception, après arrêt si l'avance est en cours.
+func arreter_et_fil(dossier: String) -> void:
+	etape("arrêter et fil")
+	var fenetre: Control = app.continue_progress
 	var carte: Control = fenetre.card
-	var panneau := n(carte, "ContinueProgressNews")
-	var image := n(carte, "ContinueProgressNewsImage")
-	# Marge gauche de la colonne de texte : écart entre l'image et le titre (bord gauche de la colonne).
-	var gauche := n(carte, "ContinueProgressNewsTitle").get_global_rect().position.x - image.get_global_rect().end.x
-	for nom: String in ["ContinueProgressNewsTitle", "ContinueProgressNewsLead", "ContinueProgressNewsClub", "ContinueProgressNewsClub2"]:
-		var l := n(carte, nom) as Label
-		if l == null or not l.is_visible_in_tree() or l.text.is_empty(): continue
-		var r := l.get_global_rect()
-		var droite := panneau.get_global_rect().end.x - r.end.x
-		check(gauche > 0.0 and droite >= gauche - 0.5, "%s : marge droite de %s (%.1f px, gauche %.1f px)" % [quand, nom, droite, gauche])
+	await wait_idle()
+	if fenetre.visible: fenetre.dismiss()
+	app.tranche_courte = true
+	for mode: String in ["bouton", "Espace"]:
+		check(await continuer_retenu("Arrêter (%s)" % mode), "Continuer pour « Arrêter » (%s)" % mode)
+		await settle(4)
+		if app.retenue == null: break
+		var envoyees: int = app.bridge._next_id
+		if mode == "bouton": (n(carte, "ContinueProgressHalt") as Button).pressed.emit()
+		else:
+			# Comme après un clic à la souris : « Continuer » reste ciblé, Espace arrête quand même.
+			var barre := app.find_child("ImmersiveContinue", true, false) as Button
+			if barre != null and not barre.disabled and barre.focus_mode != Control.FOCUS_NONE: barre.grab_focus()
+			touche(KEY_SPACE)
+		await settle(3)
+		check(fenetre.visible and fenetre.running and fenetre.stopping and (n(carte, "ContinueProgressHalt") as Button).disabled, "%s : arrêt demandé, la fenêtre reste" % mode)
+		check(app.bridge._next_id == envoyees, "%s : rien d'envoyé avant la tranche suivante" % mode)
+		app.relacher()
+		await wait_idle()
+		await settle(2)
+		var info: Dictionary = app.model.get("meta", {}).get("advanceUntilEvent", {})
+		check(fenetre.visible and not fenetre.running and str(info.get("stop", {}).get("kind", "")) in ["arret", "info", "match", "decision", "rendez_vous"], "%s : arrivée montrée dans la fenêtre (%s)" % [mode, str(info.get("stop", {}).get("kind", ""))])
+		check((n(carte, "ContinueProgressHaltText") as Label).text == "Fermer" and not (n(carte, "ContinueProgressHaltKey") as Label).is_visible_in_tree(), "%s : « Fermer » à l'arrivée, sans touche Espace" % mode)
+		(n(carte, "ContinueProgressHalt") as Button).pressed.emit()
+		await settle(2)
+		check(not fenetre.visible, "%s : « Fermer » ferme la fenêtre" % mode)
+	app.tranche_courte = false
+	await wait_idle()
+	# Filtres et lignes, à l'arrivée : fil posé avec un courrier réel de la boîte et un second service.
+	var reel: Dictionary = {}
+	# Une carrière neuve n'a pas encore de courrier : avancer jusqu'au premier.
+	for essai in 12:
+		var boite: Variant = app.model.get("clubLife", {}).get("clubMail")
+		if boite is Dictionary and boite.get("mails") is Array and not boite.mails.is_empty():
+			reel = boite.mails[0]
+			break
+		if not await cliquer_continuer(): break
+		await wait_idle()
+		await settle(2)
+		if fenetre.visible: fenetre.dismiss()
+	check(not reel.is_empty(), "Fil : un courrier réel dans la boîte (%s, bouton « %s »)" % [today(), libelle()])
+	if reel.is_empty(): return
+	var jour := today()
+	var messages := [
+		{"id": str(reel.id), "date": jour, "heure": "10:00", "categorie": str(reel.categorie), "categorieLabel": str(reel.categorieLabel), "expediteur": str(reel.expediteur), "sujet": str(reel.sujet)},
+		{"id": "fil-presse", "date": jour, "heure": "09:30", "categorie": "presse" if str(reel.categorie) != "presse" else "direction", "expediteur": "Le quotidien régional", "sujet": "Brève"}]
+	fenetre.begin({"date": jour, "model": app.model}, false)
+	fenetre.advance_to({"today": jour, "days": 1, "messages": messages})
+	fenetre.finish({"to": jour, "stop": {"kind": "info", "label": "À noter", "detail": "Deux courriers"}}, {})
+	await settle(4)
+	var tout := lignes_fil(carte).size()
+	var filtres := n(carte, "ContinueProgressFilters").get_children().filter(func(c): return not c.is_queued_for_deletion())
+	check(filtres.size() >= 2, "Fil : un filtre par service (%d)" % filtres.size())
+	check((n(carte, "ContinueProgressNewCount").get_child(0) as Label).text == "2 NOUVEAUX", "Fil : nombre de courriers en tête")
+	var cle: String = fenetre.service(messages[1])
+	var filtre := n(carte, "ContinueProgressFilter_" + cle) as Button
+	var present := filtre != null
+	if present: filtre.pressed.emit()
+	await settle(3)
+	check(present and lignes_fil(carte).size() == 1, "Fil : un clic sur un filtre ne garde que son service (%d / %d)" % [lignes_fil(carte).size(), tout])
+	capture(dossier, "traitement-filtre-1920")
+	filtre = n(carte, "ContinueProgressFilter_" + cle) as Button
+	if filtre != null: filtre.pressed.emit()
+	await settle(3)
+	check(lignes_fil(carte).size() == tout, "Fil : un second clic rend tout le fil")
+	var ouvrir: Button = null
+	for l in lignes_fil(carte):
+		if (n(l, "ContinueProgressMessageTitle") as Label).text == str(reel.sujet): ouvrir = n(l, "ContinueProgressMessageOpen") as Button
+	check(ouvrir != null, "Fil : ligne cliquable")
+	if ouvrir != null: ouvrir.pressed.emit()
+	await settle(6)
+	var etat: Dictionary = load("res://ui/immersive08/reception_canvas.gd")._state(app)
+	check(not fenetre.visible and app.route == "Réception" and str(etat.selected) == str(reel.id), "Fil : un clic ouvre le courrier en Réception (%s, %s)" % [app.route, str(etat.selected)])
+	app._navigate("Bureau")
+	await settle(3)
+	# Pendant l'avance : le clic arrête, puis ouvre à l'arrivée.
+	app.tranche_courte = true
+	check(await continuer_retenu("Ligne pendant l'avance"), "Continuer pour le clic pendant l'avance (bouton « %s »)" % libelle())
+	await settle(4)
+	if app.retenue != null:
+		fenetre.advance_to({"today": fenetre._today, "days": 0, "messages": [messages[0].merged({"date": fenetre._today}, true)]})
+		await settle(3)
+		ouvrir = null
+		for l in lignes_fil(carte):
+			if (n(l, "ContinueProgressMessageTitle") as Label).text == str(reel.sujet): ouvrir = n(l, "ContinueProgressMessageOpen") as Button
+		if ouvrir != null: ouvrir.pressed.emit()
+		await settle(2)
+		check(ouvrir != null and fenetre.stopping, "Clic pendant l'avance : arrêt demandé")
+		app.relacher()
+		await wait_idle()
+		await settle(6)
+		check(not fenetre.visible and (app.route == "Réception" or app.contextual_director.active()), "Clic pendant l'avance : le courrier s'ouvre à l'arrivée (%s)" % app.route)
+	app.tranche_courte = false
+	app.retenir = false
+	await wait_idle()
+	if fenetre.visible: fenetre.dismiss()
 
 ## Blessure réelle posée dans le modèle (forme du moteur : injury, injuryType, injuryCause, injuryDate) et bulletin du
 ## médecin rédigé comme club-mail.json (type « blessure ») ; la fenêtre s'arrête sur ce courrier : visage du joueur en tête
@@ -394,32 +514,25 @@ func nom_long_et_blesse(dossier: String) -> void:
 		check(visage != null and visage.is_visible_in_tree() and str(visage.get_meta("source", "")) == "joueur", "%d : visage du blessé sur sa ligne (%s)" % [taille.x, str(visage.get_meta("source", "")) if visage != null else "absent"])
 		verifier_tete_de_liste(fenetre, str(mail.sujet), "blessé %d" % taille.x)
 		check(not fenetre.title.is_visible_in_tree() and not fenetre.detail.is_visible_in_tree(), "%d : motif « Courrier » retiré, le courrier est dans la liste (« %s » / « %s »)" % [taille.x, fenetre.title.text, fenetre.detail.text])
-		verifier_marge_actu(fenetre, "blessé %d" % taille.x)
+		rien_de_coupe(fenetre, "blessé %d" % taille.x)
 		capture(dossier, "traitement-blesse-%d" % taille.x)
-	# Nom long dans l'article affiché.
-	fenetre._actu_club_2.text = "Mont-de-Marsan Landes XV"
-	fenetre._actu_club_2.visible = true
-	fenetre._actu_club.visible = true
-	if fenetre._actu_club.text.length() < 12: fenetre._actu_club.text = "Pau Béarn XV"
-	# Titre cohérent avec le club affiché (jamais de vrai nom), au moins aussi long que le cas d'origine (64 caractères).
-	fenetre._actu_title.text = "Choc au sommet : %s tient tête à Mont-de-Marsan Landes XV" % fenetre._actu_club.text
-	check(fenetre._actu_title.text.length() >= 64, "Nom long : titre d'au moins 64 caractères (%d)" % fenetre._actu_title.text.length())
-	# Chapeau d'un match : nombres d'un seul bloc (« 14 020 » jamais coupé en deux lignes) et accord au singulier (demande du
-	# directeur, 05/12). Pastilles de la forme produite par Dans le monde (dans_le_monde_actus.gd).
+	# Nom long : adversaire et sujet entiers, sur deux lignes au plus.
+	var G: Variant = load("res://ui/game_skin.gd")
+	fenetre._adversaire.text = fenetre._nom_sur_deux_lignes("Mont-de-Marsan Landes XV", "MDM", fenetre._adversaire).to_upper()
+	check(fenetre._adversaire.text == "MONT-DE-MARSAN LANDES XV", "Nom long : adversaire entier (%s)" % fenetre._adversaire.text)
+	for ligne in lignes_fil(fenetre.card):
+		var sujet := n(ligne, "ContinueProgressMessageTitle") as Label
+		sujet.text = "Choc au sommet : Pau Béarn XV tient tête à Mont-de-Marsan Landes XV"
+		break
+	# Chapeau d'un match : accord au singulier (demande du directeur, 05/12), toujours vérifié dans Dans le monde.
 	var DLM: Variant = load("res://ui/immersive08/dans_le_monde_actus.gd")
 	var accord_ok: bool = DLM.has_method("compte") and DLM.compte(1, "essai", "essais") == "1 essai" and DLM.compte(1, "pénalité en mêlée", "pénalités en mêlée") == "1 pénalité en mêlée" and DLM.compte(3, "essai", "essais") == "3 essais"
 	check(accord_ok, "Chapeau : « 1 essai », « 1 pénalité en mêlée », « 3 essais »")
-	var pastilles := [["7 essais", "ball"], ["Mêlées 4/7", "shield"], [DLM.compte(1, "pénalité en mêlée", "pénalités en mêlée") if accord_ok else "1 pénalités en mêlée", "warning"], ["14 020 spectateurs", "people"]]
-	var bloc_ok: bool = fenetre.has_method("chapeau")
-	if bloc_ok: fenetre._actu_chapeau.text = fenetre.chapeau({"pastilles": pastilles})
-	var coupure := RegEx.create_from_string("[0-9] [0-9]{3}|[0-9] [a-zé]")
-	check(bloc_ok and coupure.search(fenetre._actu_chapeau.text) == null, "Chapeau : nombres et unités d'un seul bloc (« %s »)" % fenetre._actu_chapeau.text.replace(" ", "_"))
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
 		root.size = taille
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 		await settle(8)
 		fenetre._closing.stop()
-		verifier_marge_actu(fenetre, "nom long %d" % taille.x)
 		rien_de_coupe(fenetre, "nom long %d" % taille.x)
 		capture(dossier, "traitement-nom-long-%d" % taille.x)
 	fenetre.dismiss()
@@ -572,41 +685,21 @@ func ligne_reception(id: String) -> Control:
 		if b.has_meta("message_id") and str(b.get_meta("message_id")) == id: return b as Control
 	return null
 
-func date_article(a: Dictionary) -> String:
-	var r: Dictionary = a.get("resultat", {}) if a.get("resultat") is Dictionary else {}
-	return str(r.get("date", a.get("date", ""))).left(10)
-
-## Une de l'actualité : la plus récente des articles datés à la date atteinte ; dates disponibles imprimées (preuve).
-func verifier_actu(fenetre: Control, quand: String) -> Dictionary:
-	var A = load("res://ui/immersive08/dans_le_monde_actus.gd")
-	var page: Dictionary = A.page(app.model)
-	var dates: Array[String] = []
-	var plus_recente := ""
-	for a: Dictionary in page.get("tous", []):
-		var d: String = date_article(a)
-		dates.append(d)
-		if d.length() == 10 and d <= today() and d > plus_recente: plus_recente = d
-	print("ACTUS %s (%s) : dates disponibles %s" % [quand, today(), ",".join(dates)])
-	var montre: Dictionary = fenetre._actu_article
-	if not plus_recente.is_empty():
-		check(date_article(montre) == plus_recente, "%s : actualité la plus récente (%s ; montrée %s)" % [quand, plus_recente, date_article(montre)])
-	return montre
-
-## Noms de l'affiche du prochain match : sous chaque blason, nom entier sur deux lignes au plus, sinon mots retirés par la
-## fin, sigle en dernier recours ; jamais coupé par « … ».
+## Prochain match : nom de l'adversaire sur deux lignes au plus, sinon mots retirés par la fin, sigle en dernier recours ;
+## jamais coupé par « … ».
 func verifier_nom(fenetre: Control, quand: String) -> void:
 	var f: Dictionary = fenetre._prochain_match()
-	if f.is_empty() or not fenetre._next_box.is_visible_in_tree(): return
+	if f.is_empty() or not fenetre._sheet.is_visible_in_tree(): return
 	var G = load("res://ui/game_skin.gd")
-	for cote: Array in [["home", "ContinueProgressHomeName"], ["away", "ContinueProgressAwayName"]]:
-		var club: Dictionary = f.get(cote[0], {}) if f.get(cote[0]) is Dictionary else {}
-		var nom: String = G.club_name(club)
-		var l := n(fenetre.card, cote[1]) as Label
-		var texte := l.text if l != null else "absent"
-		var regle: bool = texte == nom or nom.begins_with(texte + " ") or texte == G.club_abbr(club)
-		check(l != null and l.is_visible_in_tree() and regle and l.get_line_count() <= 2 and not texte.ends_with("…"), "%s : nom %s sous son blason (%s / %s)" % [quand, cote[0], texte, nom])
+	var cote := "away" if fenetre._domicile(f) else "home"
+	var club: Dictionary = f.get(cote, {}) if f.get(cote) is Dictionary else {}
+	var nom: String = G.club_name(club).to_upper()
+	var l := n(fenetre.card, "ContinueProgressOpponentName") as Label
+	var texte := l.text if l != null else "absent"
+	var regle: bool = texte == nom or nom.begins_with(texte + " ") or texte == str(G.club_abbr(club)).to_upper()
+	check(l != null and l.is_visible_in_tree() and regle and l.get_line_count() <= 2 and not texte.ends_with("…"), "%s : nom de l'adversaire (%s / %s)" % [quand, texte, nom])
 
-## Carte dorée = affiche du prochain match : plus de grande date du jour ; deux blasons visibles, non vides, dans la carte
+## Carte du prochain match : la grande date du jour n'y est pas (elle est dans l'horloge) ; deux blasons visibles, non vides
 ## (au moins `mini` px réels), celui du club qui reçoit à gauche ; délai du match.
 func verifier_affiche(fenetre: Control, quand: String, mini: float) -> void:
 	var sheet := n(fenetre.card, "ContinueProgressSheet")
@@ -628,10 +721,10 @@ func verifier_affiche(fenetre: Control, quand: String, mini: float) -> void:
 		if cote == "Home": gauche = r.position.x
 		else: check(gauche >= 0.0 and gauche < r.position.x, "%s : le club qui reçoit à gauche, le visiteur à droite" % quand)
 	var delai := n(sheet, "ContinueProgressNextWhen") as Label
-	check(delai != null and RegEx.create_from_string("^(Dans \\d+ j|Demain|Aujourd'hui)$").search(delai.text) != null, "%s : délai du match (%s)" % [quand, delai.text if delai != null else "absent"])
+	check(delai != null and RegEx.create_from_string("^(J-\\d+|Jour J)$").search(delai.text) != null, "%s : délai du match (%s)" % [quand, delai.text if delai != null else "absent"])
 
-## Fenêtre imagée : visage ou icône de l'expéditeur sur chaque message, blason du (des) club(s) de l'actualité, blason de
-## l'adversaire dans chaque case de match du calendrier (et case du prochain match s'il tombe dans les deux semaines).
+## Fenêtre imagée : visage ou pictogramme sur chaque ligne du fil, trophée sur chaque pastille de match des 14 jours (et
+## pastille du prochain match s'il tombe dans ces deux semaines).
 func verifier_images(fenetre: Control, quand: String) -> void:
 	var carte: Control = fenetre.card
 	var liste := n(carte, "ContinueProgressMessagesList")
@@ -644,37 +737,23 @@ func verifier_images(fenetre: Control, quand: String) -> void:
 		var ok := av != null and av.is_visible_in_tree() and av.get_child_count() > 0 and not str(av.get_meta("source", "")).is_empty()
 		if ok and av.get_child(0) is TextureRect: ok = (av.get_child(0) as TextureRect).texture != null
 		var expe := n(ligne, "ContinueProgressMessageSender") as Label
-		check(ok, "%s : image de l'expéditeur sur le message (%s)" % [quand, expe.text if expe != null else "?"])
+		check(ok, "%s : image sur la ligne (%s)" % [quand, expe.text if expe != null else "?"])
 		sources.append(str(av.get_meta("source", "")) if av != null else "absent")
 	print("EXPEDITEURS %s : %s" % [quand, ", ".join(sources)])
-	var a: Dictionary = fenetre._actu_article
-	var clubs: Array = a.get("clubs", []) if a.get("clubs") is Array else []
-	var b1 := n(carte, "ContinueProgressNewsCrest")
-	var nom1 := n(carte, "ContinueProgressNewsClub") as Label
-	check(not clubs.is_empty() and b1 != null and b1.is_visible_in_tree() and nom1 != null and not nom1.text.is_empty(), "%s : blason du club de l'actualité (%s)" % [quand, nom1.text if nom1 != null else "absent"])
-	if clubs.size() >= 2:
-		var b2 := n(carte, "ContinueProgressNewsCrest2")
-		check(b2 != null and b2.is_visible_in_tree(), "%s : blason de l'autre club de la rencontre" % quand)
-	# Noms des clubs de l'actualité en ivoire, plus la couleur du championnat (décision de Léo, 04/12).
-	var ivoire: Color = load("res://ui/charte.gd").IVOIRE
-	for nom_club: String in ["ContinueProgressNewsClub", "ContinueProgressNewsClub2"]:
-		var l := n(carte, nom_club) as Label
-		if nom_club == "ContinueProgressNewsClub" or (l != null and l.is_visible_in_tree()):
-			check(l != null and l.get_theme_color("font_color").is_equal_approx(ivoire), "%s : %s en ivoire (%s)" % [quand, nom_club, l.get_theme_color("font_color").to_html() if l != null else "absent"])
 	var grille := n(carte, "ContinueProgressCalendarGrid")
 	var puces: Array = []
 	if grille != null: puces = grille.find_children("ContinueProgressMatch", "", true, false)
 	for puce: Node in puces:
-		var b := n(puce, "ContinueProgressMatchCrest")
-		check(b != null and b.is_visible_in_tree(), "%s : blason de l'adversaire dans la case de match" % quand)
+		var b := n(puce, "ContinueProgressDayIcon") as TextureRect
+		check(b != null and b.is_visible_in_tree() and b.texture != null and str(puce.get_meta("icone", "")) == "trophy", "%s : trophée sur la pastille de match" % quand)
 	var f: Dictionary = fenetre._prochain_match()
 	var d := str(f.get("date", "")).left(10)
 	if not d.is_empty() and d >= fenetre._grille_lundi and d <= fenetre._shift(fenetre._grille_lundi, 13):
-		check(not puces.is_empty(), "%s : case du prochain match dans le calendrier (%s)" % [quand, d])
+		check(not puces.is_empty(), "%s : pastille du prochain match dans les 14 jours (%s)" % [quand, d])
 
 ## Fin de parcours : Continuer jusqu'à deux semaines du prochain match, puis une avance réelle pendant laquelle la fenêtre
-## est vérifiée (barre en TRAITEMENT, nom du prochain match, une de l'actualité) et capturée en 1280 et 2560.
-func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
+## est vérifiée (barre en TRAITEMENT, nom du prochain match, horloge) et capturée en 1280, 1920 et 2560.
+func avance_tardive(dossier: String, jour_debut: String) -> void:
 	etape("avance tardive")
 	var fenetre: Control = app.continue_progress
 	for essai in 14:
@@ -687,8 +766,7 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 		if not await cliquer_continuer(): break
 		await wait_idle()
 	await settle(2)
-	var une_fin := verifier_actu(fenetre, "Arrêt tardif")
-	check(str(une_fin.get("titre", "")) != str(une_debut.get("titre", "")), "La une a changé entre deux arrêts éloignés (%s → %s)" % [une_debut.get("titre", ""), une_fin.get("titre", "")])
+	check(today() > jour_debut, "L'horloge a avancé entre deux arrêts éloignés (%s → %s)" % [jour_debut, today()])
 	fenetre.dismiss()
 	if not dossier.is_empty(): DirAccess.make_dir_recursive_absolute(dossier)
 	# Avance par tranches d'un jour ; une tranche est retenue (au moins deux courriers ou trois jours) pour observer la
@@ -707,7 +785,7 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 			app.retenir = false
 			continue
 		observee = true
-		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 			root.size = taille
 			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 			await settle(8)
@@ -729,7 +807,7 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 				if liste.is_ancestor_of(l) and not defilement.get_global_rect().intersects(l.get_global_rect()): continue
 				if not liste.is_ancestor_of(l): check(r.grow(1.0).encloses(l.get_global_rect()), "%d : %s dans la fenêtre" % [taille.x, l.name])
 				check(float(l.get_theme_font_size("font_size")) * carte.scale.y >= 11.99, "%d : %s lisible" % [taille.x, l.name])
-			mesurer_carte(fenetre, "avance")
+			if taille.x != 1920: mesurer_carte(fenetre, "avance")
 			if not dossier.is_empty():
 				var image := root.get_texture().get_image()
 				var fichier := "%s/traitement-%d.png" % [dossier, taille.x]
@@ -739,11 +817,12 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 		await settle(2)
 		# Arrivée : même fenêtre, plus petite, rien de coupé, en 2560 puis en 1280.
 		if observee and fenetre.visible and not fenetre.running:
-			for taille: Vector2i in [Vector2i(2560, 1440), Vector2i(1280, 720)]:
+			for taille: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
 				root.size = taille
 				if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 				await settle(8)
-				mesurer_carte(fenetre, "arrivee")
+				fenetre._closing.stop()
+				if taille.x != 1920: mesurer_carte(fenetre, "arrivee")
 				capture(dossier, "traitement-arrivee-%d" % taille.x)
 		elif observee: check(false, "Arrivée de l'avance observée : fenêtre ouverte (%s)" % fenetre.title.text)
 	check(observee, "Fenêtre observée pendant une avance")
@@ -752,13 +831,9 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 	root.size = Vector2i(1920, 1080)
 	await settle(4)
 
-## Fenêtre plus petite (demande de Léo, 04/12) : taille affichée de la carte (taille × échelle) au plus 0,87 × celle d'avant
-## (mesurée sur le code du 04/12 avant réduction), centrée, et rien de coupé.
-const CARTE_AVANT := {
-	"neuve-avance-1280": Vector2(945, 567), "neuve-avance-2560": Vector2(1643, 986),
-	"neuve-arrivee-1280": Vector2(945, 567), "neuve-arrivee-2560": Vector2(1643, 986),
-	"avance-1280": Vector2(945, 567), "avance-2560": Vector2(1643, 986),
-	"arrivee-1280": Vector2(945, 567), "arrivee-2560": Vector2(1643, 986)}
+## Taille de la maquette B (07/12) : carte affichée (taille × échelle) de 1180×660 à 1280×720 et de 1400×880 à
+## l'échelle de l'écran à 2560×1440, centrée, et rien de coupé.
+const CARTE_MAQUETTE := {1280: Vector2(1180, 660), 2560: Vector2(1867, 1173)}
 ## Mesure et capture en 1280 puis en 2560, retour en 1280.
 func taille_en_deux_ecrans(fenetre: Control, quand: String, dossier: String) -> void:
 	var tailles: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1280, 720)]
@@ -775,8 +850,8 @@ func mesurer_carte(fenetre: Control, quand: String) -> void:
 	var t := carte.size * carte.scale
 	var cle := "%s-%d" % [quand, root.size.x]
 	print("TAILLE_CARTE %s : %.0f x %.0f (dims %s, échelle %.3f, minimum %s)" % [cle, t.x, t.y, str(carte.size), carte.scale.x, str(carte.get_combined_minimum_size())])
-	var avant: Vector2 = CARTE_AVANT.get(cle, Vector2.ZERO)
-	check(avant != Vector2.ZERO and t.x <= avant.x * 0.87 and t.y <= avant.y * 0.87, "%s : fenêtre plus petite (%.0f x %.0f, avant %.0f x %.0f)" % [cle, t.x, t.y, avant.x, avant.y])
+	var attendu: Vector2 = CARTE_MAQUETTE.get(root.size.x, Vector2.ZERO)
+	check(attendu != Vector2.ZERO and (t - attendu).abs().x <= 2.0 and (t - attendu).abs().y <= 2.0, "%s : taille de la maquette (%.0f x %.0f, attendu %.0f x %.0f)" % [cle, t.x, t.y, attendu.x, attendu.y])
 	var centre := carte.position + t * 0.5
 	check(centre.distance_to(Vector2(root.size) * 0.5) <= 2.0, "%s : fenêtre centrée (%s)" % [cle, str(centre)])
 	rien_de_coupe(fenetre, cle)

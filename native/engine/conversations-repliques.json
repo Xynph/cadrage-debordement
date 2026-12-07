@@ -4,6 +4,7 @@
   "temps_jeu": {
    "titre": "Temps de jeu",
    "ouverture": "tj.debut",
+   "courrier": {"temps_de_jeu":"tjc.ecrit","relance_temps_de_jeu":"tjc.relance","promesse_rompue":"tjc.rompue"},
    "fins": {
     "tres_bien": [
      {"t":"Ça, c’est clair. Merci, coach. Je te décevrai pas.","fort":true},
@@ -36,7 +37,7 @@
    "rupture": [
     {"t":"Je crois qu’on a tout dit."},
     {"t":"Bon, je vais pas rester là à t’écouter. À plus, coach."},
-    {"t":"Je préfère m’arrêter là, coach. On en rediscutera."},
+    {"t":"Je préfère m’arrêter là, coach. J’ai assez parlé."},
     {"t":"… Je vais y aller, coach. J’ai plus rien à dire.","car":"Discret"}
    ]
   },
@@ -59,7 +60,7 @@
     "neutre": [
      {"t":"D’accord. On verra."},
      {"t":"Si tu veux. Je vais réfléchir à tout ça."},
-     {"t":"Bon. On fera le point, alors.","car":"Exigeant"}
+     {"t":"Bon. Si tu le dis.","car":"Exigeant"}
     ],
     "mal": [
      {"t":"Très bien. Je peux y aller ?"},
@@ -75,7 +76,7 @@
    "rupture": [
     {"t":"Je préfère qu’on en reste là."},
     {"t":"Je peux pas continuer comme ça, coach. Je m’en vais."},
-    {"t":"Écoute, je vais te laisser. On verra plus tard."},
+    {"t":"Écoute, je vais te laisser. J’ai besoin d’air."},
     {"t":"… Je vais y aller, coach. Merci d’avoir essayé.","car":"Discret"}
    ]
   },
@@ -114,7 +115,7 @@
    "rupture": [
     {"t":"Je crois que je vais retourner à ma séance, coach."},
     {"t":"Bon, je vais pas t’embêter plus longtemps. À plus."},
-    {"t":"Je préfère m’arrêter là, coach. On en reparlera."},
+    {"t":"Je préfère m’arrêter là, coach. Ça suffit pour moi."},
     {"t":"… Je vais y aller, coach. J’ai plus grand-chose à dire.","car":"Discret"}
    ]
   },
@@ -153,7 +154,7 @@
    "rupture": [
     {"t":"Je crois qu’on a fait le tour, coach."},
     {"t":"Bon, je vais pas rester là à tourner en rond. À plus tard."},
-    {"t":"Je préfère m’arrêter là. On en reparlera si tu veux."},
+    {"t":"Je préfère m’arrêter là. Ça sert à rien d’insister."},
     {"t":"… Je vais y aller, coach. J’ai plus grand-chose à dire.","car":"Discret"}
    ]
   },
@@ -192,7 +193,7 @@
    "rupture": [
     {"t":"Je crois qu’on s’est tout dit, coach."},
     {"t":"Bon, je vais pas rester là. À plus tard, coach."},
-    {"t":"Je préfère m’arrêter là. On en reparlera quand tu auras le temps."},
+    {"t":"Je préfère m’arrêter là. Tu as sûrement autre chose à faire."},
     {"t":"… Je vais y aller, coach. J’ai plus grand-chose à ajouter.","car":"Discret"}
    ]
   },
@@ -230,9 +231,48 @@
    },
    "rupture": [
     {"t":"Bon, je crois qu’on s’est tout dit. Je file, coach."},
-    {"t":"Je préfère m’arrêter là. On en reparlera un autre jour."},
+    {"t":"Je préfère m’arrêter là. J’ai dit l’essentiel."},
     {"t":"Écoute, j’ai l’impression qu’on tourne en rond. Je te laisse."},
     {"t":"… Je vais y aller, coach. Je crois qu’on n’a plus rien à se dire.","car":"Discret"}
+   ]
+  },
+  "cadre": {
+   "titre": "Mot des cadres",
+   "ouverture": "cad.debut",
+   "fins": {
+    "tres_bien": [
+     {"t":"Ça, les gars vont l’entendre. Merci, coach. On repart au combat.","fort":true},
+     {"t":"Merci, coach. Je passe le message ce soir, ils seront derrière toi."},
+     {"t":"Merci de nous avoir écoutés. On va sortir de cette série ensemble.","car":"Collectif"},
+     {"t":"Compris. Je serai le premier à montrer l’exemple, coach.","car":"Exigeant"}
+    ],
+    "bien": [
+     {"t":"D’accord, coach. Je transmets aux anciens."},
+     {"t":"OK. Ça me va, on avance comme ça."},
+     {"t":"Merci. Je dirai aux gars que ta porte est ouverte.","car":"Loyal"},
+     {"t":"Bien. On va bosser, il n’y a pas d’autre chemin.","car":"Competiteur"}
+    ],
+    "neutre": [
+     {"t":"D’accord. On verra sur le terrain."},
+     {"t":"Je transmettrai. Après, c’est le résultat qui parlera."},
+     {"t":"… Bon. Je vais voir comment les gars le prennent.","car":"Discret"}
+    ],
+    "mal": [
+     {"t":"Bon. Je pensais repartir avec plus que ça."},
+     {"t":"D’accord. Je dirai aux gars que tu as entendu, sans plus."},
+     {"t":"Je vais tenir le vestiaire comme je peux, alors.","car":"Protecteur"}
+    ],
+    "tres_mal": [
+     {"t":"Je suis venu pour aider, coach. Je repars les mains vides.","fort":true},
+     {"t":"Les gars vont pas aimer ce que je vais leur rapporter.","fort":true},
+     {"t":"Si c’est comme ça, je m’occupe de mes affaires.","car":"Ambitieux","fort":true}
+    ]
+   },
+   "rupture": [
+    {"t":"Je crois que je vais en rester là, coach."},
+    {"t":"On tourne en rond. Je retourne voir les gars."},
+    {"t":"Laisse, coach. C’est pas le moment."},
+    {"t":"… Je vais y aller. J’ai dit ce que j’avais à dire.","car":"Discret"}
    ]
   }
  },
@@ -1014,6 +1054,163 @@
     {"t":"Merci, coach. Pour le club et pour les gars, je donnerai tout.","car":"Loyal"}
    ],
    "geste": ["se lève, ravi","sourit largement","te serre la main"]
+  },
+  "cad.debut": {
+   "dit": [
+    {"t":"Merci de me recevoir, coach. La série pèse sur tout le monde. Les anciens et moi, on voulait t’en parler."},
+    {"t":"Coach, je viens au nom du groupe. Ça cogite au vestiaire depuis ces défaites."},
+    {"t":"Je vais être direct, coach : on ne peut pas continuer comme ça. On veut trouver des solutions avec toi.","car":"Exigeant"},
+    {"t":"Coach, les gars sont touchés. Je suis là pour eux, et pour le club.","car":"Loyal"},
+    {"t":"Moi, perdre, je supporte pas. Je suis venu pour qu’on arrête ça vite.","car":"Competiteur"},
+    {"t":"Coach… je voulais te voir. Le vestiaire est lourd en ce moment, et je sais pas trop comment le porter.","car":"Sensible"},
+    {"t":"Le groupe a besoin qu’on se parle, coach. Je préfère venir te voir plutôt que de laisser couver.","car":"Collectif"}
+   ],
+   "geste": ["ferme la porte derrière lui","s’assoit face à toi","pose les coudes sur la table"],
+   "choix": ["cad.ecoute","cad.collectif_ensemble","cad.franchise_responsabilite","cad.exigence_travail","cad.conclure_confiance"]
+  },
+  "cad.idees": {
+   "dit": [
+    {"t":"Les gars ont deux ou trois idées : plus de vidéo, un plan plus simple, et que les anciens parlent davantage."},
+    {"t":"Ce qui revient, c’est la clarté. Les gars veulent savoir exactement ce qu’on attend d’eux le samedi."},
+    {"t":"Il faut qu’on se parle plus entre nous. Les jeunes n’osent pas, les anciens se taisent.","car":"Collectif"},
+    {"t":"Il faut plus d’exigence à l’entraînement. Les séances sont trop molles, je le dis comme je le pense.","car":"Exigeant"},
+    {"t":"Je crois que les gars ont besoin de sentir qu’on croit en eux. Ils doutent.","car":"Sensible"}
+   ],
+   "geste": ["compte sur ses doigts","parle plus vite","se penche en avant"],
+   "choix": ["cad.ecoute_detail","cad.collectif_relais","cad.eloge_initiative","cad.franchise_decision","cad.conclure_retenu"]
+  },
+  "cad.vague": {
+   "dit": [
+    {"t":"C’est difficile à dire. Rien de précis, juste une mauvaise ambiance."},
+    {"t":"Je sais pas trop, coach. Tout le monde sent que ça coince, personne sait où."},
+    {"t":"… C’est compliqué à expliquer.","car":"Discret"},
+    {"t":"On est à côté, c’est tout. Il manque un truc.","car":"Competiteur"}
+   ],
+   "geste": ["hausse les épaules","regarde par la fenêtre"],
+   "choix": ["cad.ecoute_precis","cad.exigence_exemple","cad.collectif_ensemble","cad.conclure_semaine"]
+  },
+  "cad.ferme": {
+   "dit": [
+    {"t":"Laisse, coach. On va s’en sortir, comme d’habitude."},
+    {"t":"Bon. Je crois que j’ai été clair, pas besoin d’en rajouter."},
+    {"t":"Si tu le prends comme ça, je vais pas insister.","car":"Exigeant"},
+    {"t":"… D’accord.","car":"Discret"}
+   ],
+   "geste": ["se recule sur sa chaise","croise les bras","baisse les yeux"],
+   "choix": ["cad.soutien_porte","cad.ecoute_precis","cad.conclure_semaine"]
+  },
+  "cad.reproche": {
+   "dit": [
+    {"t":"Les gars ont l’impression qu’on ne les écoute pas. C’est pour ça que je suis là."},
+    {"t":"Avec tout le respect, coach, on a parfois le sentiment de parler dans le vide."},
+    {"t":"Je te le dis parce que personne d’autre ne le fera : le vestiaire se sent un peu lâché.","car":"Protecteur"},
+    {"t":"On mérite mieux que ça, coach. Le groupe mérite mieux.","car":"Ambitieux"}
+   ],
+   "geste": ["serre la mâchoire","te regarde droit dans les yeux"],
+   "choix": ["cad.ecoute_entendu","cad.franchise_decision","cad.collectif_relais","cad.conclure_porte"]
+  },
+  "cad.tension": {
+   "dit": [
+    {"t":"Il y a de la tension entre les anciens et les jeunes. Chacun rejette la faute sur l’autre."},
+    {"t":"Ça grince dans le vestiaire. Quelques mots de trop après le dernier match."},
+    {"t":"Les jeunes se sentent visés, les anciens se sentent seuls. Moi, je suis au milieu.","car":"Collectif"},
+    {"t":"Certains ne jouent plus les uns pour les autres. Ça, ça me fait peur.","car":"Loyal"}
+   ],
+   "geste": ["soupire","se frotte la nuque"],
+   "choix": ["cad.collectif_relais","cad.exigence_exemple","cad.soutien_porte","cad.conclure_semaine"]
+  },
+  "cad.engage": {
+   "dit": [
+    {"t":"On est avec toi, coach. Dis-moi ce que tu attends des anciens."},
+    {"t":"Ça me va. Le groupe a besoin d’un cap, et je suis prêt à le porter."},
+    {"t":"Compte sur moi. Je serai le premier à l’entraînement demain.","car":"Exigeant"},
+    {"t":"C’est ce que je voulais entendre. Les gars vont suivre.","car":"Loyal"},
+    {"t":"On va se battre. Personne ne lâchera rien, je m’en porte garant.","car":"Competiteur"}
+   ],
+   "geste": ["se redresse","hoche la tête","serre le poing"],
+   "choix": ["cad.exigence_exemple","cad.collectif_relais","cad.eloge_initiative","cad.conclure_confiance"]
+  },
+  "cad.doute": {
+   "dit": [
+    {"t":"Honnêtement, certains commencent à douter du plan de jeu."},
+    {"t":"Il y a des gars qui ne comprennent plus ce qu’on leur demande sur le terrain."},
+    {"t":"Moi, je crois au plan. Mais je ne suis pas sûr que tout le monde y croie encore.","car":"Loyal"},
+    {"t":"Le plan est peut-être bon, mais on ne l’applique pas. Et ça, ça se travaille.","car":"Exigeant"}
+   ],
+   "geste": ["hésite un instant","baisse la voix"],
+   "choix": ["cad.franchise_plan","cad.ecoute_detail","cad.soutien_porte","cad.conclure_semaine"]
+  },
+  "cad.defensif": {
+   "dit": [
+    {"t":"Tu nous mets tout sur le dos ? On se défonce, coach."},
+    {"t":"Je suis pas venu pour me faire reprocher la série."},
+    {"t":"Facile de taper sur les joueurs. On est tous dans le même bateau.","car":"Ambitieux"},
+    {"t":"Ça me fait mal d’entendre ça, coach. On donne tout.","car":"Sensible"}
+   ],
+   "geste": ["se raidit","hausse le ton","se lève à moitié"],
+   "choix": ["cad.soutien_porte","cad.collectif_ensemble","cad.conclure_porte"]
+  },
+  "cad.fier": {
+   "dit": [
+    {"t":"Merci, coach. Ça compte pour moi. Les anciens vont le sentir."},
+    {"t":"Ça me touche. Je vais mériter ta confiance."},
+    {"t":"… Merci. Je ferai ce qu’il faut.","car":"Discret"},
+    {"t":"C’est mon rôle. Je vais pas me cacher.","car":"Competiteur"}
+   ],
+   "geste": ["sourit à peine","se redresse"],
+   "choix": ["cad.collectif_relais","cad.exigence_exemple","cad.conclure_confiance"]
+  },
+  "cad.accord": {
+   "final": true,
+   "dit": [
+    {"t":"Ça marche, coach. Je passe le message aux gars ce soir."},
+    {"t":"Merci de m’avoir écouté. On va sortir de là ensemble."},
+    {"t":"C’est clair pour moi. Les anciens seront devant, comme il faut.","fort":true},
+    {"t":"Les gars vont être contents de savoir qu’on a parlé.","car":"Collectif"}
+   ],
+   "geste": ["te serre la main","se lève, décidé"]
+  },
+  "cad.froid": {
+   "final": true,
+   "dit": [
+    {"t":"Bon. Je dirai aux gars que tu as entendu."},
+    {"t":"D’accord. Je retourne au vestiaire."},
+    {"t":"Je vais faire avec. Comme toujours.","car":"Protecteur"}
+   ],
+   "geste": ["se lève sans un mot","remet sa chaise en place"]
+  },
+  "tjc.ecrit": {
+   "dit": [
+    {"t":"Merci de me recevoir, coach. Tu as lu ma lettre. Je joue trop peu, et je voulais te le dire en face."},
+    {"t":"Coach, je t’ai écrit parce que ça me ronge. Je veux savoir où j’en suis."},
+    {"t":"Je préférais l’écrire d’abord, coach. Maintenant je suis là : je veux jouer plus.","car":"Ambitieux"},
+    {"t":"Tu as eu mon mot, coach. J’aime ce club, mais rester en tribune me pèse.","car":"Loyal"},
+    {"t":"Ma lettre, c’était sincère, coach. Je suis pas venu faire un scandale.","car":"Discret"}
+   ],
+   "geste": ["tient sa lettre pliée dans la main","assis au bord de la chaise"],
+   "choix": ["tj.ecoute","tj.franchise_concurrent","tj.promesse_rotation","tj.collectif_groupe","tj.conclure_porte"]
+  },
+  "tjc.relance": {
+   "dit": [
+    {"t":"Coach, tu m’avais dit qu’on en reparlerait. Je suis revenu, comme promis."},
+    {"t":"On devait en reparler, coach. J’attends toujours ma chance."},
+    {"t":"Je reviens à la charge, coach. Je lâcherai pas l’affaire.","car":"Competiteur"},
+    {"t":"Je t’ai écrit une deuxième fois, coach. J’ai besoin d’une réponse claire, cette fois.","car":"Exigeant"},
+    {"t":"J’ai patienté, coach. Mais ça commence à faire long pour moi.","car":"Sensible"}
+   ],
+   "geste": ["entre sans s’asseoir","garde les yeux sur toi"],
+   "choix": ["tj.ecoute","tj.franchise_concurrent","tj.promesse_rotation","tj.exigence_entrainement","tj.conclure_porte"]
+  },
+  "tjc.rompue": {
+   "dit": [
+    {"t":"Tu m’avais promis du temps de jeu, coach. Je l’ai pas eu. Je veux comprendre."},
+    {"t":"On s’était mis d’accord, coach. Et rien n’a suivi. Je t’écoute."},
+    {"t":"Une parole, c’est une parole, coach. Là, je me sens trahi.","car":"Loyal"},
+    {"t":"Tu m’as promis, et les gars l’ont vu. J’ai l’air de quoi, moi ?","car":"Ambitieux"},
+    {"t":"Je t’en veux un peu, je te le cache pas. J’y croyais.","car":"Sensible"}
+   ],
+   "geste": ["croise les bras","reste debout près de la porte"],
+   "choix": ["tj.ecoute","tj.franchise_parole","tj.soutien_confiance","tj.collectif_groupe","tj.conclure_porte"]
   }
  },
  "phrases": {
@@ -1035,10 +1232,10 @@
   "tj.promesse_rotation": {"texte":"Tu auras ta chance dans les trois prochains matchs.","nature":"promesse","promesse":"rotation","suite":{"bien":"tj.remerciement","neutre":"tj.mefiance","mal":"tj.mefiance"}},
   "tj.promesse_regulier": {"texte":"Tu auras du temps de jeu à chaque match sur les trois prochains.","nature":"promesse","promesse":"regulier","suite":{"bien":"tj.remerciement","neutre":"tj.mefiance","mal":"tj.mefiance"}},
   "tj.promesse_titulaire": {"texte":"Au prochain match, tu démarres.","nature":"promesse","promesse":"titulaire","suite":{"bien":"tj.remerciement","neutre":"tj.mefiance","mal":"tj.mefiance"}},
-  "tj.conclure_quinze": {"texte":"On en reparle dans quinze jours.","nature":"conclure","fin":true},
+  "tj.conclure_quinze": {"texte":"Reste prêt. Je garde un œil sur toi.","nature":"conclure","fin":true},
   "tj.conclure_semaine": {"texte":"Montre-le-moi à l’entraînement cette semaine.","nature":"conclure","fin":true},
   "tj.conclure_porte": {"texte":"Ma porte reste ouverte.","nature":"conclure","fin":true},
-  "tj.conclure_gabi": {"texte":"Va voir Gabi. Il te donnera du travail précis.","nature":"conclure","fin":true},
+  "tj.conclure_gabi": {"texte":"Écoute Gabi à l’entraînement. Il sait ce qui te manque.","nature":"conclure","fin":true},
   "mec.ecoute": {"texte":"Je t’écoute. Dis-moi ce qui ne va pas.","nature":"ecoute","suite":{"bien":"mec.isolement","neutre":"mec.vague","mal":"mec.ferme"}},
   "mec.ecoute_critique": {"texte":"Est-ce que c’est ce qu’on t’a dit après le dernier match ?","nature":"ecoute","suite":{"bien":"mec.critique","neutre":"mec.vague","mal":"mec.reproche"}},
   "mec.ecoute_horsterrain": {"texte":"Est-ce que quelque chose te pèse en dehors du terrain ?","nature":"ecoute","suite":{"bien":"mec.hors","neutre":"mec.vague","mal":"mec.ferme"}},
@@ -1054,12 +1251,12 @@
   "mec.exigence_rigueur": {"texte":"Garde ta routine : sommeil, soins, entraînement. Le reste suivra.","nature":"exigence","suite":{"bien":"mec.demande","neutre":"mec.vague","mal":"mec.reproche"}},
   "mec.collectif_vestiaire": {"texte":"Le vestiaire, c’est toi aussi. On va te remettre au centre.","nature":"collectif","suite":{"bien":"mec.apaise","neutre":"mec.vague","mal":"mec.ferme"}},
   "mec.collectif_diner": {"texte":"On se retrouve tous vendredi soir. Viens, ça te fera du bien.","nature":"collectif","suite":{"bien":"mec.apaise","neutre":"mec.vague","mal":"mec.ferme"}},
-  "mec.collectif_binome": {"texte":"Je te mets avec un joueur d’expérience cette semaine. Il t’aidera.","nature":"collectif","suite":{"bien":"mec.apaise","neutre":"mec.vague","mal":"mec.ferme"}},
+  "mec.collectif_binome": {"texte":"Appuie-toi sur les anciens du groupe. Tu n’es pas seul.","nature":"collectif","suite":{"bien":"mec.apaise","neutre":"mec.vague","mal":"mec.ferme"}},
   "mec.promesse_regulier": {"texte":"Tu auras du temps de jeu à chaque match sur les trois prochains.","nature":"promesse","promesse":"regulier","suite":{"bien":"mec.merci","neutre":"mec.apaise","mal":"mec.ferme"}},
   "mec.conclure_porte": {"texte":"Ma porte reste ouverte.","nature":"conclure","fin":true},
-  "mec.conclure_semaine": {"texte":"On refait le point la semaine prochaine, toi et moi.","nature":"conclure","fin":true},
-  "mec.conclure_repos": {"texte":"Prends le temps qu’il faut. On en reparle dès que tu veux.","nature":"conclure","fin":true},
-  "mec.conclure_gabi": {"texte":"Gabi passera te voir cette semaine. Parle-lui comme à moi.","nature":"conclure","fin":true},
+  "mec.conclure_semaine": {"texte":"Ça reste entre nous. Je suis de ton côté.","nature":"conclure","fin":true},
+  "mec.conclure_repos": {"texte":"Prends le temps qu’il faut. Le groupe compte sur toi.","nature":"conclure","fin":true},
+  "mec.conclure_gabi": {"texte":"Gabi est là aussi. Parle-lui comme à moi.","nature":"conclure","fin":true},
   "bl.ecoute": {"texte":"Je t’écoute. Comment tu vis tout ça, vraiment ?","nature":"ecoute","suite":{"bien":"bl.kine","neutre":"bl.vague","mal":"bl.ferme"}},
   "bl.ecoute_douleur": {"texte":"Raconte-moi comment ça se passe avec le kiné, au quotidien.","nature":"ecoute","suite":{"bien":"bl.kine","neutre":"bl.vague","mal":"bl.ferme"}},
   "bl.ecoute_peur": {"texte":"Qu’est-ce qui t’inquiète le plus pour la suite ?","nature":"ecoute","suite":{"bien":"bl.peur","neutre":"bl.vague","mal":"bl.ferme"}},
@@ -1073,10 +1270,10 @@
   "bl.collectif_match": {"texte":"Viens au vestiaire les jours de match. Les gars ont besoin de te voir.","nature":"collectif","suite":{"bien":"bl.apaise","neutre":"bl.ennui","mal":"bl.reproche"}},
   "bl.franchise_reprise": {"texte":"Je ne sais pas quand tu reviendras, ni toi. On avance semaine après semaine.","nature":"franchise","suite":{"bien":"bl.peur","neutre":"bl.vague","mal":"bl.reproche"}},
   "bl.franchise_patience": {"texte":"Le retour ne se décrète pas. Il faudra de la patience, et ça sera long.","nature":"franchise","suite":{"bien":"bl.apaise","neutre":"bl.reprise","mal":"bl.reproche"}},
-  "bl.conclure_porte": {"texte":"Ma porte reste ouverte. Viens quand tu veux.","nature":"conclure","fin":true},
-  "bl.conclure_semaine": {"texte":"On refait un point la semaine prochaine, toi et moi.","nature":"conclure","fin":true},
-  "bl.conclure_gabi": {"texte":"Gabi passera te voir à la salle de soins. Parle-lui comme à moi.","nature":"conclure","fin":true},
-  "bl.conclure_repos": {"texte":"Soigne-toi bien. On en reparle dès que tu en as envie.","nature":"conclure","fin":true},
+  "bl.conclure_porte": {"texte":"Ma porte reste ouverte. Je suis là.","nature":"conclure","fin":true},
+  "bl.conclure_semaine": {"texte":"Pense à tes soins. Le reste attendra.","nature":"conclure","fin":true},
+  "bl.conclure_gabi": {"texte":"Gabi suit tes soins de près. Parle-lui comme à moi.","nature":"conclure","fin":true},
+  "bl.conclure_repos": {"texte":"Soigne-toi bien. Le groupe t’attend.","nature":"conclure","fin":true},
   "bc.ecoute": {"texte":"Je t’ai fait venir pour t’écouter. Comment tu vis ton rôle en ce moment ?","nature":"ecoute","suite":{"bien":"bc.confidence","neutre":"bc.resigne","mal":"bc.ferme"}},
   "bc.ecoute_vrai": {"texte":"Dis-moi vraiment ce que tu ressens. Sans filtre, ça reste entre nous.","nature":"ecoute","suite":{"bien":"bc.silencieux","neutre":"bc.resigne","mal":"bc.ferme"}},
   "bc.soutien_patience": {"texte":"Je sais que ce n’est pas simple de rester sur le banc. Je vois bien que c’est dur.","nature":"soutien","suite":{"bien":"bc.question","neutre":"bc.resigne","mal":"bc.impatient"}},
@@ -1092,8 +1289,8 @@
   "bc.promesse_entree": {"texte":"Tu entreras en cours de match dès les prochaines rencontres.","nature":"promesse","promesse":"regulier","suite":{"bien":"bc.merci","neutre":"bc.impatient","mal":"bc.ferme"}},
   "bc.conclure_porte": {"texte":"Ma porte reste ouverte.","nature":"conclure","fin":true},
   "bc.conclure_semaine": {"texte":"Je veux te voir à fond à l’entraînement cette semaine.","nature":"conclure","fin":true},
-  "bc.conclure_gabi": {"texte":"Va voir Gabi. Il te donnera du travail précis.","nature":"conclure","fin":true},
-  "bc.conclure_quinze": {"texte":"On refait le point dans quinze jours, toi et moi.","nature":"conclure","fin":true},
+  "bc.conclure_gabi": {"texte":"Écoute Gabi à l’entraînement. Il sait ce qui te manque.","nature":"conclure","fin":true},
+  "bc.conclure_quinze": {"texte":"Reste prêt. Je regarde chacune de tes séances.","nature":"conclure","fin":true},
   "ef.ecoute": {"texte":"Raconte-moi ce que tu ressens en ce moment sur le terrain.","nature":"ecoute","suite":{"bien":"ef.inquiet","neutre":"ef.vague","mal":"ef.ferme"}},
   "ef.ecoute_secret": {"texte":"Dis-moi franchement ce qui te trotte dans la tête depuis quelques semaines.","nature":"ecoute","suite":{"bien":"ef.inquiet","neutre":"ef.vague","mal":"ef.ferme"}},
   "ef.soutien_confiance": {"texte":"Tu as gagné cette confiance au travail. Elle est à toi, personne ne te la prendra.","nature":"soutien","suite":{"bien":"ef.merci","neutre":"ef.vague","mal":"ef.ferme"}},
@@ -1109,8 +1306,8 @@
   "ef.franchise_repos": {"texte":"Une série comme celle-là, ça ne dure jamais. Prépare-toi à un creux.","nature":"franchise","suite":{"bien":"ef.piege","neutre":"ef.inquiet","mal":"ef.ferme"}},
   "ef.conclure_continue": {"texte":"Continue comme ça. Je compte sur toi.","nature":"conclure","fin":true},
   "ef.conclure_porte": {"texte":"Ma porte reste ouverte, quoi qu’il arrive.","nature":"conclure","fin":true},
-  "ef.conclure_semaine": {"texte":"On refait le point après le prochain match, toi et moi.","nature":"conclure","fin":true},
-  "ef.conclure_gabi": {"texte":"Passe voir Gabi. Il t’aidera à garder ce niveau.","nature":"conclure","fin":true},
+  "ef.conclure_semaine": {"texte":"Garde ce niveau. Le prochain match t’attend.","nature":"conclure","fin":true},
+  "ef.conclure_gabi": {"texte":"Écoute Gabi. Il sait comment garder ce niveau.","nature":"conclure","fin":true},
   "no.ecoute": {"texte":"Alors, comment tu te sens, en ce moment ?","nature":"ecoute","suite":{"bien":"no.detendu","neutre":"no.vague","mal":"no.ferme"}},
   "no.ecoute_groupe": {"texte":"Et l’ambiance au vestiaire, tu la trouves comment ?","nature":"ecoute","suite":{"bien":"no.groupe","neutre":"no.vague","mal":"no.ferme"}},
   "no.ecoute_avenir": {"texte":"Quelque chose te trotte dans la tête pour la suite ?","nature":"ecoute","suite":{"bien":"no.inquiet","neutre":"no.vague","mal":"no.ferme"}},
@@ -1126,8 +1323,25 @@
   "no.franchise_role": {"texte":"Ton rôle, pour l’instant, c’est de rester prêt. Je préfère être clair.","nature":"franchise","suite":{"bien":"no.role","neutre":"no.inquiet","mal":"no.reproche"}},
   "no.franchise_niveau": {"texte":"Tu es solide, mais pas intouchable. Je te le dis franchement.","nature":"franchise","suite":{"bien":"no.role","neutre":"no.inquiet","mal":"no.reproche"}},
   "no.conclure_porte": {"texte":"Content de t’avoir vu. Ma porte reste ouverte.","nature":"conclure","fin":true},
-  "no.conclure_semaine": {"texte":"Continue comme ça. On refait le point dans quelque temps.","nature":"conclure","fin":true},
-  "no.conclure_gabi": {"texte":"Passe voir Gabi, il a deux ou trois idées pour toi.","nature":"conclure","fin":true},
-  "no.conclure_match": {"texte":"Allez, concentre-toi sur le prochain match.","nature":"conclure","fin":true}
+  "no.conclure_semaine": {"texte":"Continue comme ça. Tu es sur la bonne voie.","nature":"conclure","fin":true},
+  "no.conclure_gabi": {"texte":"Écoute Gabi, il a de bonnes idées pour toi.","nature":"conclure","fin":true},
+  "no.conclure_match": {"texte":"Allez, concentre-toi sur le prochain match.","nature":"conclure","fin":true},
+  "cad.ecoute": {"texte":"Je t’écoute. Qu’est-ce qui se dit dans le vestiaire ?","nature":"ecoute","suite":{"bien":"cad.idees","neutre":"cad.vague","mal":"cad.ferme"}},
+  "cad.ecoute_detail": {"texte":"Vas-y, détaille. Qu’est-ce que les gars proposent ?","nature":"ecoute","suite":{"bien":"cad.engage","neutre":"cad.doute","mal":"cad.ferme"}},
+  "cad.ecoute_precis": {"texte":"Sois précis : qu’est-ce qui coince ?","nature":"ecoute","suite":{"bien":"cad.doute","neutre":"cad.tension","mal":"cad.froid"}},
+  "cad.ecoute_entendu": {"texte":"Tu as bien fait de venir. Je veux entendre ce qu’ils disent.","nature":"ecoute","suite":{"bien":"cad.idees","neutre":"cad.tension","mal":"cad.froid"}},
+  "cad.collectif_ensemble": {"texte":"On s’en sortira ensemble, les anciens en tête.","nature":"collectif","suite":{"bien":"cad.engage","neutre":"cad.vague","mal":"cad.reproche"}},
+  "cad.collectif_relais": {"texte":"J’ai besoin de toi pour faire passer le message aux jeunes.","nature":"collectif","suite":{"bien":"cad.accord","neutre":"cad.tension","mal":"cad.defensif"}},
+  "cad.exigence_travail": {"texte":"Les solutions, c’est à l’entraînement qu’on les trouve.","nature":"exigence","suite":{"bien":"cad.engage","neutre":"cad.reproche","mal":"cad.defensif"}},
+  "cad.exigence_exemple": {"texte":"J’attends des anciens qu’ils montrent l’exemple dès demain.","nature":"exigence","suite":{"bien":"cad.accord","neutre":"cad.tension","mal":"cad.defensif"}},
+  "cad.franchise_responsabilite": {"texte":"La série, je la porte. Mais chacun doit se regarder aussi.","nature":"franchise","suite":{"bien":"cad.engage","neutre":"cad.doute","mal":"cad.defensif"}},
+  "cad.franchise_plan": {"texte":"Le plan de jeu ne changera pas. Il faut mieux l’appliquer.","nature":"franchise","suite":{"bien":"cad.engage","neutre":"cad.reproche","mal":"cad.froid"}},
+  "cad.franchise_decision": {"texte":"J’écoute les idées du groupe, mais c’est moi qui tranche.","nature":"franchise","suite":{"bien":"cad.accord","neutre":"cad.reproche","mal":"cad.defensif"}},
+  "cad.eloge_initiative": {"texte":"C’est bien que tu sois venu. C’est ça, un cadre.","nature":"eloge","suite":{"bien":"cad.fier","neutre":"cad.vague","mal":"cad.ferme"}},
+  "cad.soutien_porte": {"texte":"Ma porte reste ouverte, à toi comme aux autres.","nature":"soutien","suite":{"bien":"cad.idees","neutre":"cad.vague","mal":"cad.froid"}},
+  "cad.conclure_confiance": {"texte":"Je compte sur toi et sur les anciens. Au travail dès demain.","nature":"conclure","fin":true},
+  "cad.conclure_semaine": {"texte":"Tiens le groupe avec moi. C’est ton rôle.","nature":"conclure","fin":true},
+  "cad.conclure_porte": {"texte":"Merci d’être venu. C’était important.","nature":"conclure","fin":true},
+  "cad.conclure_retenu": {"texte":"Je retiens tes idées. Merci de me les avoir apportées.","nature":"conclure","fin":true}
  }
 }

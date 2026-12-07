@@ -492,6 +492,16 @@ static func _prendre(app: Control, nation: String, _nom: String, role: String, o
 	if not offer_id.is_empty(): payload.offerId = offer_id
 	app._command("national_take_job", payload)
 
+## Postuler : un clic sur un poste libre, sans confirmation ; la réponse arrive par courrier.
+static func _postuler(app: Control, nation: String) -> void:
+	app._command("national_apply", {"nation": nation})
+
+static func _couleur_candidature(etat: String) -> Color:
+	match etat:
+		"envoyee": return Charte.CONFIANCE
+		"refusee": return Charte.PERTE
+	return Charte.IVOIRE_2
+
 static func _quitter(app: Control) -> void:
 	app._command("national_leave_job", {"confirmed": true})
 
@@ -588,7 +598,10 @@ const STATUTS := ["offre", "vacant", "interim", "en_place"]
 const STATUT_TEXTE := {"offre": "Offre reçue", "vacant": "Poste vacant", "interim": "Intérim", "en_place": "En place"}
 const STATUT_GROUPE := {"offre": "OFFRES REÇUES", "vacant": "POSTES VACANTS", "interim": "INTÉRIM", "en_place": "EN PLACE"}
 const STATUT_ICONE := {"offre": "mail", "vacant": "flag", "interim": "hourglass", "en_place": "shield"}
-const STATUT_ACTION := {"offre": "Ouvrir", "vacant": "Postuler", "interim": "Se proposer"}
+const STATUT_ACTION := {"offre": "Ouvrir", "vacant": "Postuler", "interim": "Postuler"}
+## Candidature à un poste libre (07/12/2026, « logique FM ») : état affiché à la place du bouton.
+const CANDIDATURE_TEXTE := {"envoyee": "Candidature envoyée", "refusee": "Refusée", "expiree": "Expirée"}
+const CANDIDATURE_ICONE := {"envoyee": "hourglass", "refusee": "", "expiree": "calendar"}
 
 static func _couleur_statut(statut: String) -> Color:
 	match statut:
@@ -832,7 +845,19 @@ static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: A
 					c.add_child(adv)
 					c.add_child(_txt(str(_iv().team_by_id(app.model, str(l.proch.adv)).get("name", l.proch.adv)), 19, Charte.IVOIRE, 700))
 			"":
-				if statut == "en_place": c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+				var candidature := str(job.get("candidature", ""))
+				if statut == "en_place" and candidature.is_empty(): c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+				elif statut != "offre" and CANDIDATURE_TEXTE.has(candidature):
+					var etat := _puce(CANDIDATURE_TEXTE[candidature], _couleur_candidature(candidature), CANDIDATURE_ICONE[candidature], 16)
+					etat.name = "OffreCandidature_" + nation.validate_node_name()
+					etat.tooltip_text = CANDIDATURE_TEXTE[candidature]
+					_centre(c, etat)
+				elif statut in ["vacant", "interim"]:
+					var postuler := _pilule("Postuler", Charte.IVOIRE, _postuler.bind(app, nation), "OffrePays_" + nation.validate_node_name(), "mail", 18)
+					postuler.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
+					postuler.accessibility_name = "Postuler · " + str(l.nom)
+					postuler.tooltip_text = postuler.accessibility_name
+					_centre(c, postuler)
 				else:
 					var libelle: String = STATUT_ACTION.get(statut, "Prendre le poste")
 					var b := _pilule(libelle, Charte.IVOIRE, _fenetre_offre.bind(app, job, role, comp, couleur_comp), "OffrePays_" + nation.validate_node_name(), "arrow", 18)

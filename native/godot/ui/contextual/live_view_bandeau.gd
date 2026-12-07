@@ -203,9 +203,10 @@ func _construire_tiroir() -> void:
 ## Bandeau du score (le même en 3D et pendant l'entracte 2D), commandes et journal à l'échelle.
 func _mettre_a_l_echelle() -> void:
 	if not is_instance_valid(clock): return
-	echelle = echelle_pour(get_viewport().get_visible_rect().size.y)
+	echelle = echelle_hud(get_viewport().get_visible_rect().size)
 	var eh := echelle * BARRE_HAUT
-	var t := func(cle: String) -> int: return roundi(float(BANDEAU_TAILLES[cle]) * (echelle if cle == "legende" else eh))
+	# Jamais sous le plancher de 12 px de la charte (atteint seulement en petite fenêtre).
+	var t := func(cle: String) -> int: return maxi(12, roundi(float(BANDEAU_TAILLES[cle]) * (echelle if cle == "legende" else eh)))
 	# Les tuiles du haut (score, commandes, Reprendre) séparées par le vide des grandes tuiles (24 px en 2560) : la
 	# gouttière couvre aussi le débord du fond dessiné derrière les commandes.
 	var rangee_haut: HBoxContainer = clock.find_parent("MatchTopRow") as HBoxContainer
@@ -250,7 +251,7 @@ func _mettre_a_l_echelle() -> void:
 		for bord in ["left", "right"]: marge_journal.add_theme_constant_override("margin_" + bord, roundi(16 * echelle))
 		for bord in ["top", "bottom"]: marge_journal.add_theme_constant_override("margin_" + bord, roundi(9 * echelle))
 	for ligne: Array in _journal_lignes:
-		(ligne[0] as Label).add_theme_font_size_override("font_size", roundi(17 * echelle))
+		(ligne[0] as Label).add_theme_font_size_override("font_size", maxi(12, roundi(17 * echelle)))
 		(ligne[0] as Label).custom_minimum_size.x = roundf(32 * echelle)
 		(ligne[1] as RichTextLabel).add_theme_font_size_override("normal_font_size", t.call("legende"))
 	events.add_theme_font_size_override("font_size", t.call("legende"))

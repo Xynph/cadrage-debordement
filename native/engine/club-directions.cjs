@@ -789,6 +789,32 @@ module.exports=function clubDirections(T,N){
  }
  // Compteur public (club-budget.cjs : retenues de conformité au plafond), sans effet hors des carrières dirigées.
  const tally=(kind,clubId,n=1)=>{if(active())count(kind,clubId,n);};
- return {VERSION,RULES,STRATEGIES,active,create,openWindow,weekly,profile,validate,estimate,scores,situation,needs,profileText,tally,firstDismissal,
+ // ---- Les cinq dirigeants du rendez-vous avec la direction (affichage seul) ----
+ // Trésorier, directeur commercial, président, directeur sportif, centre de formation (ordre de la table). Le président et
+ // le directeur sportif sont ceux de la direction quand la carrière en a une (Monde) ; sinon, comme les trois autres, ils
+ // sont calculés à la lecture : identifiant stable par club (pres-, ds-, tres-, com-, form-<club>), nom inventé du
+ // générateur du staff (même formule que boardName), âge et tempérament tirés par empreinte (graine de variation de la
+ // carrière, club, identifiant). Rien n'est écrit dans la sauvegarde ; le générateur des matchs n'est jamais consulté.
+ const BOARD_SEATS=[['tres','tresorier'],['com','commercial'],['pres','president'],['ds','director'],['form','formation']];
+ const TEMPERS=['prudent','ambitieux','jovial','bourru'];
+ function presidentTemper(t){
+  if(!t)return null;
+  if(t.patience<=30)return 'bourru';
+  if(t.prudence>=t.ambition+10)return 'prudent';
+  if(t.ambition>=t.prudence+10)return 'ambitieux';
+  return t.patience>=65?'jovial':t.prudence>=50?'prudent':'ambitieux';
+ }
+ function boardPeople(clubId=S?.club){
+  if(!S||!S.clubs?.[clubId])return [];
+  const seed=S.careerVariation?.seed??S.clubDirections?.seed??0,x=S.clubDirections?.clubs?.[clubId];
+  const e=(...k)=>seedHash('conseil|'+seed+'|'+clubId+'|'+k.join('|'));
+  return BOARD_SEATS.map(([key,role])=>{
+   const own=key==='pres'?x?.president:key==='ds'?x?.director:null;
+   const id=own?.id||key+'-'+clubId,name=own?.name||boardName(key+'-'+clubId,clubId);
+   const temper=(key==='pres'?presidentTemper(own?.traits):null)||TEMPERS[e(id,'temperament')%TEMPERS.length];
+   return {key,role,id,name,age:48+e(id,'age')%25,temper,...(own?{traits:{...own.traits}}:{})};
+  });
+ }
+ return {VERSION,RULES,STRATEGIES,active,create,openWindow,weekly,profile,validate,estimate,scores,situation,needs,profileText,tally,firstDismissal,boardPeople,
   _internal:{seasonReview,plansFor,returnLoans,medicalJokers,count}};
 };

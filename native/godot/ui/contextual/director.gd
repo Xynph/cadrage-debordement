@@ -310,7 +310,16 @@ func open_invitation(id: String) -> void:
 	# Lot 4 : l'entretien demandé par un membre du staff (private_staff) s'ouvre dans le panneau de conversation de droite quand
 	# ce membre peut être reçu cette semaine (conversationsStaff.discussions) ; sinon l'ancien écran, inchangé.
 	if not app.waiting and _invitation_staff_panneau(id): return
+	# Lot 6 : la réunion du groupe se tient dans le même panneau quand c'est possible (capitaine disponible, réunion de la
+	# semaine libre, partie récente : conversationsGroupe.reunions) ; sinon l'ancien écran, inchangé.
+	if not app.waiting and _invitation_groupe_panneau(id): return
 	command("scene_invitation_open", {"id":id})
+
+func _invitation_groupe_panneau(id: String) -> bool:
+	var Panneau = load("res://ui/conversation_panneau.gd")
+	if Panneau.reunion_groupe(app.model, id).is_empty(): return false
+	Panneau.parler_groupe(app, id)
+	return true
 
 func _invitation_staff_panneau(id: String) -> bool:
 	var Panneau = load("res://ui/conversation_panneau.gd")

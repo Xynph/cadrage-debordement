@@ -33,7 +33,8 @@ func _poser_plaques(teams: Array) -> void:
 		var complet := S.G.club_name(teams[cote]) if teams.size() > cote and teams[cote] is Dictionary else ""
 		var police: Font = nom.get_theme_font("font")
 		var taille := nom.get_theme_font_size("font_size")
-		var plafond := clampf((get_viewport_rect().size.x / echelle - 1000.0) * 0.55, 140.0, 300.0) * echelle
+		# Petite fenêtre (échelle sous 1) : le même nom qu'avant, la plaque réduite avec le bandeau.
+		var plafond := clampf((get_viewport_rect().size.x / maxf(echelle, 1.0) - 1000.0) * 0.55, 140.0, 300.0) * echelle
 		nom.text = nom_court(complet, _sigles[cote].text, police, taille, plafond)
 		nom.custom_minimum_size.x = police.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x + 2.0
 		plaques[cote].tooltip_text = complet
