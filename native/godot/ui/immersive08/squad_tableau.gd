@@ -3,6 +3,9 @@ extends "res://ui/immersive08/squad_lignes.gd"
 
 # ---------------------------------------------------------------- tableau
 
+## Début des colonnes qui suivent JOUEUR et INFO.
+const SUITE := 640.0
+
 ## Colonnes de la vue : {k : genre de cellule, t : titre, s : clé de tri, x, w : position et largeur (unités), a : alignement}.
 func _colonnes(vue: int, etroit: bool, surveillance: bool) -> Array:
 	var gauche := HORIZONTAL_ALIGNMENT_LEFT
@@ -58,6 +61,12 @@ func _colonnes(vue: int, etroit: bool, surveillance: bool) -> Array:
 						colonnes[j] = (colonnes[j] as Dictionary).merged({"x": float(colonnes[j].x) + extra}, true)
 					colonnes[cond] = (colonnes[cond] as Dictionary).merged({"w": float(colonnes[cond].w) - extra}, true)
 				break
+	# Colonne INFO (santé lisible, maquette E1) : après le nom ; les colonnes suivantes se resserrent pour lui faire place.
+	var serrer := (LARGEUR - SUITE) / (LARGEUR - 560.0)
+	for i in colonnes.size():
+		if float(colonnes[i].x) >= 540.0:
+			colonnes[i] = (colonnes[i] as Dictionary).merged({"x": SUITE + (float(colonnes[i].x) - 560.0) * serrer, "w": float(colonnes[i].w) * serrer}, true)
+	colonnes.insert(2, {"k": "info", "t": "INFO", "s": "Info", "x": SUITE - 90.0, "w": 76.0, "a": centre})
 	return colonnes
 
 func _tableau() -> void:
@@ -96,6 +105,7 @@ func _tableau() -> void:
 		entete.move_child(tri, legende.get_index())
 		sort_headers[cle] = {"label": legende, "caption": str(colonne.t), "button": tri}
 		tri.pressed.connect(_toggle_sort.bind(cle))
+		if cle == "Info": tri.tooltip_text = "Trier par gravité"
 	var defile := ScrollContainer.new()
 	defile.name = "SquadScroll"
 	defile.follow_focus = true
@@ -118,12 +128,12 @@ func _tableau() -> void:
 
 ## Panneaux dépliés : colonnes après « Joueur » resserrées dans la largeur restante.
 func _resserrer(colonnes: Array) -> Array:
-	var k := (_lt - 560.0) / (LARGEUR - 560.0)
+	var k := (_lt - SUITE) / (LARGEUR - SUITE)
 	var sortie: Array = []
 	for c: Dictionary in colonnes:
 		var d := c.duplicate()
-		if float(d.x) >= 540.0:
-			d.x = 560.0 + (float(d.x) - 560.0) * k
+		if float(d.x) >= SUITE - 20.0:
+			d.x = SUITE + (float(d.x) - SUITE) * k
 			d.w = float(d.w) * k
 		sortie.append(d)
 	return sortie
@@ -137,6 +147,9 @@ func _players() -> Array:
 			copie.matchNotes = Notes.joueur(app.model,str(player.get("id","")))
 			copie.notePoste = Notation.rang_lettre(Notation.lettre_poste(app.model, player, _poste, true)) if _poste > 0 else -1.0
 			copie.familiarite = Familiarite.niveau(player, _poste)
+			# Tri INFO : rang de l'état le plus grave (les joueurs sans pastille restent en bas).
+			var infos := Sante.etats(app, player)
+			copie.gravite = Sante.ETATS.keys().find(infos[0]) if not infos.is_empty() else null
 			source.append(copie)
 	source = Listes.filtrer_groupe(source, str(state.get("poste_groupe", "")))
 	return ordered_players(source,state,int(app.model.meta.get("season",1)))

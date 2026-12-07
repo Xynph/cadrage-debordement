@@ -124,6 +124,10 @@ static func infirmary_rows(model: Dictionary) -> Array[Dictionary]:
 		if weeks > 0:
 			row.injury = "%s · %s" % [ClubMail.injury_label(model, player), P.plural(ceili(weeks), "semaine", "semaines")]
 			row.back = ("≈ " + Canvas._short_date(Canvas._shift(today, roundi(weeks * 7)), today, false)) if today.length() >= 10 else "%d sem." % ceili(weeks)
+			# Commotion : la date du protocole fait foi.
+			var commotion: Variant = player.get("commotion")
+			if commotion is Dictionary and bool(commotion.get("enCours", false)) and str(commotion.get("retour", "")).length() >= 10:
+				row.back = Canvas._short_date(str(commotion.retour), today, false)
 			row.status = "Forfait"; row.tone = "alert"
 		elif str(record.get("stage", "")) == "reprise":
 			var risky := condition < 80.0

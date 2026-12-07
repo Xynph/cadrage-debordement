@@ -1,0 +1,254 @@
+extends SceneTree
+# Santé lisible (maquette E1, 07/12/2026) : colonne INFO de l'Effectif et de la Composition. Pastilles empilées au
+# repos (la plus grave devant), déployées au survol avec un mot, clic = petite fenêtre ; une seule pastille par maillot ;
+# 1280 × 720, 1920 × 1080 et 2560 × 1440 sans coupe ni chevauchement de colonne. Carrière Monde réelle, états injectés.
+const Flow = preload("helpers/contextual_flow.gd")
+const Sante = preload("res://ui/pastilles_sante.gd")
+const Selection = preload("res://ui/immersive08/tactics_selection.gd")
+var app: Control
+var failures: Array[String] = []
+var checks := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(message)
+		printerr("FAIL: " + message)
+
+func settle(frames := 8) -> void:
+	for frame in frames: await process_frame
+
+func wait_idle(limit_ms := 240000) -> void:
+	var until := Time.get_ticks_msec() + limit_ms
+	while app.waiting and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	await settle()
+
+func finish() -> void:
+	print("SANTE LISIBLE : ", checks, " contrôles ; ", failures.size(), " échec(s)")
+	if app != null: app.bridge.stop()
+	quit(0 if failures.is_empty() else 1)
+
+func capture(id: String) -> void:
+	var dossier := OS.get_environment("CD_CAPTURE_DIR")
+	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
+	if is_instance_valid(app.coach): app.coach.close()
+	await settle(3)
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(dossier.path_join(id + ".png"))
+
+func ecran(noeud: Control) -> Rect2:
+	var t := noeud.get_global_transform()
+	return Rect2(t.origin, noeud.size * t.get_scale())
+
+func joueur(id: String) -> Dictionary:
+	for p: Dictionary in app.model.squad:
+		if str(p.id) == id: return p
+	return {}
+
+## États injectés dans le modèle affiché (le moteur n'en a aucun au premier jour).
+func injecter(ids: Array) -> void:
+	var sante: Dictionary = app.model.clubLife.santeLisible
+	var a: Dictionary = joueur(ids[0])
+	a.condition = 58.0
+	sante.joueurs[ids[0]] = {"niveau": "haut", "raisons": {"condition": true, "enchainement": true, "fragilite": true, "retour": true}}
+	var b: Dictionary = joueur(ids[1])
+	b.injury = 3.0
+	b.injuryType = "mollet"
+	var c: Dictionary = joueur(ids[2])
+	c.injury = 2.0
+	c.commotion = {"n": 1, "derniere": "2026-09-22", "retour": "2026-10-04", "enCours": true}
+	sante.blesses = [{"id": ids[1], "cause": "training", "type": "mollet", "date": "2026-09-20", "retour": "2026-10-11"},
+		{"id": ids[2], "cause": "match", "type": "commotion", "date": "2026-09-22", "retour": "2026-10-04", "commotion": {
+			"hia": [{"numero": 1, "date": "2026-09-22", "fait": true}, {"numero": 2, "date": "2026-09-22", "fait": true}, {"numero": 3, "date": "2026-09-24", "fait": true}],
+			"etape": 3, "etapes": ["Activité légère", "Aérobie", "Exercice seul", "Sans contact", "Contact", "Match"].map(func(n: String): return {"nom": n, "debut": "2026-09-27"}),
+			"retour": "2026-10-04", "possible": "2026-09-29"}}]
+	joueur(ids[3]).suspension = 2
+	var e: Dictionary = joueur(ids[4])
+	if not e.get("playerFacts") is Dictionary: e.playerFacts = {}
+	e.playerFacts.onInternationalDuty = true
+	sante.joueurs[ids[5]] = {"niveau": "moyen", "raisons": {"condition": true, "enchainement": false, "fragilite": false, "retour": false}}
+
+func case_info(id: String, racine: Node = null) -> Button:
+	return (racine if racine != null else app).find_child("SanteInfo_" + id.validate_node_name(), true, false) as Button
+
+## La case INFO tient dans sa ligne, dans l'écran, et ne touche aucun texte ni bouton voisin visible.
+func sans_chevauchement(case_: Button, contexte: String) -> void:
+	var ligne := case_.get_parent() as Control
+	var zone := ecran(case_)
+	check(ecran(ligne).grow(1.0).encloses(zone), contexte + " : case INFO dans sa ligne")
+	check(Rect2(Vector2.ZERO, Vector2(root.size)).encloses(zone), contexte + " : case INFO dans l'écran %s %s" % [zone, root.size])
+	for p: Node in case_.find_children("Sante*", "Control", true, false):
+		check(zone.grow(1.0).encloses(ecran(p as Control)), contexte + " : pastille entière dans la case")
+	var code := case_.find_child("Code", true, false) as Label
+	check(code.get_theme_font("font").get_string_size(code.text, HORIZONTAL_ALIGNMENT_LEFT, -1, code.get_theme_font_size("font_size")).x <= ecran(code).size.x + 1.0, contexte + " : code non coupé")
+	for n: Node in ligne.find_children("*", "Control", true, false):
+		var autre := n as Control
+		if autre == case_ or case_.is_ancestor_of(autre) or not autre.is_visible_in_tree(): continue
+		var rect := ecran(autre)
+		if autre is Label:
+			var l := autre as Label
+			if l.text.is_empty(): continue
+			var w := minf(rect.size.x, l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x * l.get_global_transform().get_scale().x)
+			if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER: rect.position.x += (rect.size.x - w) / 2.0
+			elif l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: rect.position.x += rect.size.x - w
+			rect.size.x = w
+		elif not (autre is Button and (autre as Button).text != ""): continue
+		var commun := zone.intersection(rect)
+		check(commun.size.x <= 1.0 or commun.size.y <= 1.0, contexte + " : INFO sans chevauchement avec %s « %s »" % [autre.name, autre.get("text")])
+
+func clic_case(id: String) -> Control:
+	var case_ := case_info(id)
+	check(case_ != null, "Case INFO présente : " + id)
+	if case_ == null: return null
+	case_.pressed.emit()
+	await settle()
+	return Sante.fenetre(app)
+
+func texte_de(racine: Node, nom: String) -> String:
+	var l := racine.find_child(nom, true, false) as Label if racine != null else null
+	return l.text if l != null else ""
+
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
+	var until := Time.get_ticks_msec() + 120000
+	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
+	await wait_idle()
+	await Flow.settle_club_meetings(app, self, check)
+	if is_instance_valid(app.coach): app.coach.close()
+	check(app.model.clubLife.get("santeLisible") is Dictionary, "Projection santeLisible présente")
+	check(not Selection.occupant(app.model, 0).is_empty(), "XV composé")
+	app._navigate("Effectif")
+	await settle(12)
+	var page := app.find_child("CarnetSquad", true, false)
+	var ids: Array = page.rows.get_children().filter(func(n: Node): return n is Button and n.has_meta("player_id")).slice(0, 6).map(func(n: Node): return str(n.get_meta("player_id")))
+	check(ids.size() == 6, "Six joueurs affichés")
+	if ids.size() < 6: return finish()
+	injecter(ids)
+	var attendus := [["haut", "rep", "fat"], ["bles"], ["comm"], ["susp"], ["sel"], ["surv"]]
+	for i in 6:
+		check(Sante.etats(app, joueur(ids[i])) == Array(attendus[i], TYPE_STRING, "", null), "États %d : %s" % [i, Sante.etats(app, joueur(ids[i]))])
+
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		var nom := "%d" % taille.x
+		root.size = taille
+		await settle(4)
+		app._render()
+		await settle(30)
+		check(app.find_child("RosterColumn_INFO", true, false) != null and app.find_child("RosterColumn_STATUT", true, false) != null, nom + " : colonnes INFO et STATUT distinctes")
+		check(app.find_child("RosterBadge_Blesse", true, false) == null, nom + " : plus de badge blessure derrière le nom")
+		for i in 6:
+			var case_ := case_info(ids[i])
+			check(case_ != null, nom + " : case INFO %d" % i)
+			if case_ != null: sans_chevauchement(case_, "%s Effectif %d" % [nom, i])
+		var pile := case_info(ids[0])
+		if pile == null: continue
+		check(str(pile.find_child("SanteDevant", false, false).get_meta("etat")) == "haut", nom + " : la plus grave devant")
+		check(pile.find_child("SanteDos_rep", false, false) != null and pile.find_child("SanteDos_fat", false, false) != null, nom + " : les autres empilées derrière")
+		check(Sante.plateau(app) == null, nom + " : rien de déployé au repos")
+		await capture("effectif-repos-" + nom)
+		pile.mouse_entered.emit()
+		var plateau := Sante.plateau(app)
+		check(plateau != null, nom + " : plateau au survol")
+		if plateau != null:
+			plateau.set_meta("tenu", true)
+			await settle()
+			var items := ["haut", "rep", "fat"].map(func(k: String): return plateau.find_child("SanteEtat_" + k, false, false) as Button)
+			check(items.all(func(b): return b != null), nom + " : trois pastilles côte à côte")
+			if items.all(func(b): return b != null):
+				check(not ecran(items[0]).intersects(ecran(items[1])) and not ecran(items[1]).intersects(ecran(items[2])), nom + " : pastilles déployées sans recouvrement")
+				items[2].mouse_entered.emit()
+				await settle()
+				check(texte_de(plateau, "Mot") == "Fatigué", nom + " : un mot au-dessus de la pastille visée")
+			check(Rect2(Vector2.ZERO, Vector2(root.size)).encloses(ecran(plateau)), nom + " : plateau dans l'écran")
+			await capture("effectif-survol-" + nom)
+			Sante.replier(app)
+		var route := str(app.route)
+		var f := await clic_case(ids[0])
+		check(f != null and str(app.route) == route, nom + " : clic = petite fenêtre, sans quitter l'écran")
+		if f != null:
+			for r in ["condition", "enchainement", "fragilite", "retour"]:
+				check(f.find_child("SanteRaison_" + r, true, false) != null, nom + " : raison en icône " + r)
+			for l: Node in f.find_children("*", "Label", true, false):
+				check(not (l as Label).text.contains("%"), nom + " : aucun pourcentage dans la fenêtre")
+			check(Rect2(Vector2.ZERO, Vector2(root.size)).encloses(ecran(f.get_node("SanteCarte"))), nom + " : fenêtre entière à l'écran")
+			await capture("effectif-fenetre-risque-" + nom)
+		Sante.fermer(app)
+		f = await clic_case(ids[1])
+		check(texte_de(f, "SanteCause") == "Entraînement" and texte_de(f, "SanteDate") == "20/09" and texte_de(f, "SanteRetour") == "11/10" and texte_de(f, "SanteType") != "", nom + " : blessé = cause, type, date, retour")
+		await capture("effectif-fenetre-blesse-" + nom)
+		Sante.fermer(app)
+		f = await clic_case(ids[2])
+		check(f != null and f.find_child("SanteHIA3", true, false) != null and f.find_child("SanteEtape6", true, false) != null and texte_de(f, "SanteRetour") == "04/10", nom + " : commotion = HIA, six étapes, retour")
+		if f != null: check(Rect2(Vector2.ZERO, Vector2(root.size)).encloses(ecran(f.get_node("SanteCarte"))), nom + " : fenêtre commotion entière")
+		await capture("effectif-fenetre-commotion-" + nom)
+		Sante.fermer(app)
+		f = await clic_case(ids[3])
+		check(texte_de(f, "SanteMatchs") == "2" and texte_de(f, "SanteRetour") != "", nom + " : suspendu = matchs restants et retour")
+		var echap := InputEventKey.new()
+		echap.keycode = KEY_ESCAPE
+		echap.pressed = true
+		root.push_input(echap)
+		await settle()
+		check(Sante.fenetre(app) == null and str(app.route) == route, nom + " : Échap ferme la fenêtre")
+
+	# Composition : feuille, candidats, maillots.
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		var nom := "%d" % taille.x
+		root.size = taille
+		await settle(4)
+		app._navigate("Composition")
+		Selection.state(app).vue = "feuille"
+		app._render()
+		await settle(30)
+		await wait_idle()
+		var titulaire := str(Selection.occupant(app.model, 0).get("id", ""))
+		var sante: Dictionary = app.model.clubLife.santeLisible
+		var p := joueur(titulaire)
+		p.condition = 58.0
+		sante.joueurs[titulaire] = {"niveau": "haut", "raisons": {"condition": true}}
+		app._render()
+		await settle(30)
+		check(app.find_child("TacticsColonneInfo", true, false) != null, nom + " : colonne INFO de la feuille")
+		var carte := app.find_child("LineupSlot01", true, false)
+		var unes: Array = carte.find_children("SanteUne_*", "Button", true, false) if carte != null else []
+		check(unes.size() == 1, nom + " : une seule pastille sur le maillot (%d, %s, %s)" % [unes.size(), Sante.etats(app, Selection.occupant(app.model, 0)), carte.get_class() if carte != null else "absente"])
+		for n: Node in app.find_children("SanteInfo_*", "Button", true, false):
+			var case_ := n as Button
+			var zone := case_.get_parent() as Control
+			var defile := zone.get_parent()
+			while defile != null and not defile is ScrollContainer: defile = defile.get_parent()
+			if case_.is_visible_in_tree() and defile != null and ecran(defile).encloses(ecran(zone)): sans_chevauchement(case_, nom + " Composition " + str(zone.name))
+		await capture("composition-" + nom)
+		var une := carte.find_child("SanteUne_*", true, false) as Button if carte != null else null
+		if une != null:
+			une.pressed.emit()
+			await settle()
+			check(Sante.fenetre(app) != null, nom + " : clic sur la pastille du maillot = petite fenêtre")
+			await capture("composition-fenetre-" + nom)
+			Sante.fermer(app)
+		var voir := app.find_child("TacticsRowCandidates", true, false) as Button
+		if voir == null:
+			(app.find_child("TacticsRow01", true, false) as Button).pressed.emit()
+			await settle(20)
+			voir = app.find_child("TacticsRowCandidates", true, false) as Button
+		check(voir != null, nom + " : accès aux candidats")
+		if voir != null:
+			voir.pressed.emit()
+			await settle(30)
+			check(app.find_child("CandidateColonne_info", true, false) != null, nom + " : colonne INFO des candidats")
+			var cases := app.find_child("TacticsCandidateRows", true, false).find_children("SanteInfo_*", "Button", true, false)
+			check(not cases.is_empty(), nom + " : pastilles des candidats et indisponibles")
+			var vue := app.find_child("TacticsCandidateScroll", true, false) as Control
+			for n: Node in cases:
+				if ecran(vue).encloses(ecran((n as Control).get_parent())): sans_chevauchement(n as Button, nom + " Candidats " + str(n.name))
+			await capture("candidats-" + nom)
+	finish()
