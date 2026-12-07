@@ -1,20 +1,15 @@
 {
-  "version": 1,
-  "_doc": "Dernier jour des mutations (native/engine/dernier-jour-mutations.cjs, prompts/CADRAGE-dernier-jour-20261207.md). Module pur, NON BRANCHÉ : actif=false, aucune carrière ne change. echeances : dates limites réelles de la saison 2026/2027 (LNR, Livre 4, version consolidée au 1er juillet 2026) en MM-JJ, bornes comprises ; finPromus : date limite des clubs promus, relégués ou en match d'accession. paliers : jours restants qui font passer une échéance en « derniere-semaine » puis « derniers-jours » ; 0 = « dernier-jour ». offres : offres de dernière minute reçues par le club joué à la clôture qui contient le dernier jour de la période des mutations (tirage déterministe graine + saison) ; majoration : bornes du surcoût de dernière minute sur la valeur du joueur, toujours plafonné par calendrier-mutations.indemnite (salaires repris) ; reserveAcheteur : caisse gardée par l'acheteur après l'offre. rumeurs : bruits de dernière minute entre clubs gérés ; tauxRealisation : part des rumeurs qui sont de vraies pistes (le reste dément à la bascule).",
+  "version": 2,
+  "_doc": "Dernier jour des mutations (native/engine/dernier-jour-mutations.cjs ; provenance et articles dans le cadrage hors dépôt). Module pur, NON BRANCHÉ : actif=false, aucune carrière ne change. echeances : dates limites de la saison réelle en MM-JJ, bornes comprises ; debutPromus / finPromus : dates des clubs promus, relégués ou en match d'accession. paliers : jours restants qui font passer une échéance en « derniere-semaine » puis « derniers-jours » ; 0 = « dernier-jour ». offres : offres de dernière minute reçues par le club joué à la clôture qui contient le dernier jour de la période des mutations (tirage déterministe graine + saison) ; montant = indemnité ordinaire (calendrier-mutations.indemnite, plafonnée aux salaires repris), sans majoration ; l'acheteur garde reserveAcheteur en caisse, reste sous sa limite de masse et a une place la saison suivante. rumeurs : bruits de dernière minute entre clubs gérés ; tauxRealisation : part tirée des rumeurs qui peuvent être de vraies pistes (une vraie piste exige aussi caisse, masse et place de l'acheteur).",
   "actif": false,
-  "source": {
-    "titre": "LNR, Livre 4 « Régulation administrative et économique », saison 2026/2027, version consolidée au 1er juillet 2026",
-    "url": "https://assets.lnr.fr/3/0/7/3/2/8/LIVRE-4_R%C3%A9gulation-administrative-et-%C3%A9conomique_2627_V2_f463ecab853de9ad96021f9faa969276_e3cdbdbdf0d2c7bce89a2b0d63971419.pdf",
-    "lu": "2026-12-07"
-  },
   "echeances": [
     { "id": "mutations", "libelle": "Période des mutations", "debut": "05-01", "fin": "06-30", "finPromus": "07-07", "article": "4020" },
     { "id": "sans-club", "libelle": "Joueurs sans club", "debut": "07-15", "fin": "12-31", "article": "4039" },
-    { "id": "supplementaires", "libelle": "Joueurs supplémentaires", "debut": "07-01", "fin": "01-31", "article": "4036" },
+    { "id": "supplementaires", "libelle": "Joueurs supplémentaires", "debut": "07-01", "debutPromus": "07-08", "fin": "01-31", "article": "4036" },
     { "id": "jokers", "libelle": "Jokers médicaux", "debut": "07-01", "fin": "04-06", "article": "4044" },
     { "id": "prets", "libelle": "Prêts", "debut": "07-01", "fin": "04-06", "article": "4054" }
   ],
   "paliers": { "derniereSemaine": 7, "derniersJours": 3 },
-  "offres": { "actives": true, "max": 2, "chance": 0.5, "candidats": 6, "besoinMin": 20, "majoration": [1.05, 1.35], "reserveAcheteur": 350000 },
-  "rumeurs": { "actives": true, "max": 4, "candidats": 12, "tauxRealisation": 0.5 }
+  "offres": { "actives": true, "max": 2, "chance": 0.5, "candidats": 6, "besoinMin": 20, "reserveAcheteur": 350000 },
+  "rumeurs": { "actives": true, "max": 4, "candidats": 12, "besoinMin": 1, "tauxRealisation": 0.5, "reserveAcheteur": 350000 }
 }
