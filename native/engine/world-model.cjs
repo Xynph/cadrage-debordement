@@ -157,11 +157,15 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   if(!W.active(S))return m;
   const edition=W.edition(S),R=edition.registry,years=[2026+S.season-1,2027+S.season-1];
   const tables=Object.fromEntries([...edition.leagueIds,'guest'].map(id=>[id,W.ranked(S,id)])),summaries=new Map();
-  const clubSummary=id=>{if(!summaries.has(id)){const c=S.clubs[id],{players,...source}=R.clubs[id],table=tables[W.leagueId(S,id)];summaries.set(id,{id,name:c.name,abbr:c.abbr,color:c.color,stadium:c.stadium,cash:c.cash,goal:c.goal,points:c.points,rank:table.findIndex(x=>x.id===id)+1,standingsOpen:table.some(x=>x.played>0),presentation:source});}return summaries.get(id);};
+  const clubSummary=id=>{if(!summaries.has(id)){const c=S.clubs[id],{players,...source}=R.clubs[id],table=tables[W.leagueId(S,id)];summaries.set(id,{id,name:c.name,abbr:c.abbr,color:c.color,stadium:c.stadium,cash:c.cash,goal:c.goal,points:c.points,rank:table.findIndex(x=>x.id===id)+1,standingsOpen:table.some(x=>x.played>0),presentation:c.name===source.name?source:{...source,name:c.name,abbr:c.abbr}});}return summaries.get(id);};
   const names={'jlo-d1-d2':'Barrage Japon D1 / D2','access-nationale':'Barrage Accession / Fédérale'},phaseLabels={'third-place':'Petite finale',promotion:'Barrage'},champPhases={quarter:'Quarts de finale',semi:'Demi-finales',final:'Finale'};
   const dateProof=f=>scheduleProof(f,R);
   const tableRow=r=>({...clubSummary(r.id),played:r.played,won:r.won,drawn:r.drawn,lost:r.lost,pf:r.pf,pa:r.pa,bonus:r.bonus,points:r.points,form:r.form,unresolvedTie:!!(r.unresolvedTie||r.sportingTie)});
   m.meta={...m.meta,mode:'world',engine:'native-rugby',catalogue:catalogue(R),database:{...database(R),active:true},week:S.round,leagueId:W.leagueId(S),seasonStartYear:SEASON_START_YEAR,seasonLabel:(typeof libelleSaison==='function'?libelleSaison:String)(S.season),competitionRules:edition.version===1?'Saison '+(typeof libelleSaison==='function'?libelleSaison:String)(S.season):'Saison '+(typeof libelleSaison==='function'?libelleSaison:String)(S.season)+' · Pacifique '+years[1],rulesProfile:edition.rules,roundLabel:W.label(S),date:W.userFixture(S)?.date||null};
+  // Carrière créée avant un renommage du registre (club 17, 07/12/2026) : elle garde son ancien nom ; un pack actif
+  // le remplace aussi dans les textes (media-packs.cjs). Absent des carrières aux noms du registre.
+  const careerNames={};for(let i=0;i<S.clubs.length&&i<R.clubs.length;i++)if(S.clubs[i]?.name!==R.clubs[i].name)careerNames[i]=S.clubs[i].name;
+  if(Object.keys(careerNames).length){m.meta.careerClubNames=careerNames;m.meta.catalogue=m.meta.catalogue.map(c=>Object.hasOwn(careerNames,c.id)?{...c,name:careerNames[c.id],abbr:S.clubs[c.id].abbr}:c);}
   m.meta.calendarToday=W.calendarToday(S);
   const confirmedResult=S.worldMode.resultConfirmed?S.live:null;
   const cadence=W.dailyStatus(S);

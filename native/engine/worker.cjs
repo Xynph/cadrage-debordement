@@ -1920,7 +1920,7 @@ function createBridge(options={}){
      // La décision regroupée est écrite avec cette commande.
      if(coalescing&&pendingCommit===coalescing)pendingCommit=null;
      }
-     mark('ecriture_disque');model.meta.profileSafety=profileSafety.project();if(restoring)model.meta.profileSafetyReceipt={command:'restore_checkpoint',id:restoring.id};
+     mark('ecriture_disque');model.meta.profileSafety=packs.projectExtra(profileSafety.project());if(restoring)model.meta.profileSafetyReceipt={command:'restore_checkpoint',id:restoring.id};
      // Un import ou une restauration peut restituer exactement l'état déjà ouvert ou rangé, sans changer les articles à lire.
      if(command==='import'&&reloadSameSeed&&(reloadingUnchanged||typeof reloadStateText==='string'&&reloadStateText===store['bdt-v1']))model.meta.careerReloadUnchanged=true;
      continuePlan(model);
@@ -2055,7 +2055,7 @@ function createBridge(options={}){
     const arretMontre=stop??{kind:'arret',label:continuer.STOPS.arret.label,detail:null};
     heuresArrets(model,model.meta.calendarToday??null,[arretMontre,...(infoQueue&&infoQueue.date===model.meta.calendarToday?infoQueue.stops:[])]);
     model.meta.advanceUntilEvent=packs.projectLate({days:session.days,from:session.from,to:model.meta.calendarToday??null,stop:arretMontre,queued:infoQueue?.stops.length||0});
-    model.meta.profileSafety=profileSafety.project();if(journal)model.meta.autosave=autosaveMeta(planned);continuePlan(model);
+    model.meta.profileSafety=packs.projectExtra(profileSafety.project());if(journal)model.meta.autosave=autosaveMeta(planned);continuePlan(model);
     const known=projectKnowledge(model);mark('connaissance');return {id,ok:true,model:known};
    }catch(error){
     // Écriture impossible : la carrière revient au jour de départ, comme un « Jour suivant » refusé.
