@@ -231,7 +231,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 	corps.add_child(apercu)
 	var dedans := VBoxContainer.new()
 	dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dedans.add_theme_constant_override("separation", ecran.M(14))
+	dedans.add_theme_constant_override("separation", ecran.M(20))
 	apercu.add_child(dedans)
 	var avec: Label = ecran.texte("", 16, Charte.IVOIRE, true, 800)
 	avec.name = "MatchDelegationAvec"
@@ -261,10 +261,8 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 		avec_gabi.add_child(_frise(ecran, "L'adjoint joue", "people", Charte.MORAL, portrait, heure))
 		avec_gabi.add_child(_recu(ecran, [["folder", "Récit du match", Charte.CONDITION], ["star", "Notes des joueurs", Charte.REPOS], ["rating", "Chiffres clés", Charte.CONFIANCE]]))
 
-	var pousse := Control.new()
-	pousse.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pousse.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	dedans.add_child(pousse)
+	# Frise et tuiles occupent toute la hauteur ; le choix d'une feuille incomplète reste en haut.
+	for contenu: VBoxContainer in [avec_moi, avec_gabi]: contenu.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var filet := ColorRect.new()
 	filet.color = Charte.FILET
 	filet.custom_minimum_size.y = 1
@@ -433,10 +431,10 @@ static func _allumer(ecran, carte: Button, allumee: bool) -> void:
 	(carte.get_meta("pilule_texte") as Label).add_theme_color_override("font_color", encre)
 	(carte.get_meta("pilule_image") as TextureRect).texture = C.icon_texture(str(carte.get_meta("icone")), encre)
 
-## Pas de portrait du manager dans le jeu : le pictogramme de « Toi », comme dans l'organigramme.
+## Pas de portrait du manager dans le jeu : le pictogramme d'une personne.
 static func _visage_moi(ecran, carte: Button) -> void:
 	var disque: Disque = carte.get_meta("disque")
-	var icone := _image(ecran, C.icon_texture("people", Charte.IVOIRE), 0)
+	var icone := _image(ecran, C.icon_texture("person", Charte.IVOIRE), 0)
 	disque.fond.add_child(icone)
 	var d: float = ecran.M(VISAGE)
 	icone.position = Vector2(d, d) * .26
@@ -518,7 +516,7 @@ static func _contenu(ecran, nom: String) -> VBoxContainer:
 	var boite := VBoxContainer.new()
 	boite.name = nom
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	boite.add_theme_constant_override("separation", ecran.M(10))
+	boite.add_theme_constant_override("separation", ecran.M(20))
 	return boite
 
 ## Frise du match : qui le mène, du coup d'envoi à la fin.
@@ -526,10 +524,10 @@ static func _frise(ecran, mot: String, icone: String, couleur: Color, portrait: 
 	var frise := VBoxContainer.new()
 	frise.name = "MatchDelegationFrise"
 	frise.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frise.add_theme_constant_override("separation", ecran.M(8))
+	frise.add_theme_constant_override("separation", ecran.M(12))
 	var bande := PanelContainer.new()
 	bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bande.custom_minimum_size.y = ecran.M(38)
+	bande.custom_minimum_size.y = ecran.M(46)
 	bande.add_theme_stylebox_override("panel", _boite(ecran, Color(couleur, .28), 10, 14, 4))
 	var ligne := HBoxContainer.new()
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -573,33 +571,34 @@ static func _frise(ecran, mot: String, icone: String, couleur: Color, portrait: 
 	frise.add_child(heures)
 	return frise
 
-## Ce qu'on recevra : trois tuiles colorées (icône et mots).
+## Ce qu'on recevra : trois tuiles colorées (icône au-dessus des mots), sur la hauteur libre.
 static func _recu(ecran, tuiles: Array) -> Control:
 	var rangee := HBoxContainer.new()
 	rangee.name = "MatchDelegationRecu"
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rangee.add_theme_constant_override("separation", ecran.M(14))
 	for tuile: Array in tuiles:
 		var couleur: Color = tuile[2]
 		var boite := PanelContainer.new()
 		boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		boite.add_theme_stylebox_override("panel", _boite(ecran, Color(couleur, .13), 16, 14, 15))
+		boite.add_theme_stylebox_override("panel", _boite(ecran, Color(couleur, .13), 16, 14, 10))
 		C.fill(boite)
-		var ligne := HBoxContainer.new()
-		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ligne.add_theme_constant_override("separation", ecran.M(10))
+		var pile := VBoxContainer.new()
+		pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pile.alignment = BoxContainer.ALIGNMENT_CENTER
+		pile.add_theme_constant_override("separation", ecran.M(12))
 		var puce := PanelContainer.new()
 		puce.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		puce.add_theme_stylebox_override("panel", _boite(ecran, Color(couleur, .22), 12, 9, 9))
-		puce.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		puce.add_child(_image(ecran, C.icon_texture(str(tuile[0]), couleur), 24))
-		ligne.add_child(puce)
-		var mot: Label = ecran.lignes(str(tuile[1]).to_upper(), 19, couleur, 2, false, 800)
+		puce.add_theme_stylebox_override("panel", _boite(ecran, Color(couleur, .22), 14, 12, 12))
+		puce.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		puce.add_child(_image(ecran, C.icon_texture(str(tuile[0]), couleur), 36))
+		pile.add_child(puce)
+		var mot: Label = ecran.lignes(str(tuile[1]).to_upper(), 21, couleur, 2, false, 800)
 		mot.add_theme_font_override("font", Charte.TITRE_EXTRA)
-		mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		C.fill(mot)
-		ligne.add_child(mot)
-		boite.add_child(ligne)
+		mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pile.add_child(mot)
+		boite.add_child(pile)
 		rangee.add_child(boite)
 	return rangee
 
