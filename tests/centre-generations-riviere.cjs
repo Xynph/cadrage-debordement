@@ -19,6 +19,11 @@ test('Générations : rivière lue de la carrière, sans la modifier',{timeout:6
   assert.deepEqual(ap().riviere.promus.map(x=>[x.season,x.joueurs.map(j=>j.id)]),[[1,[jeune.id]]]);
   const pro=ap().riviere.promus[0].joueurs[0];
   assert.equal(pro.clubId,102);assert.equal(pro.minutes,0);assert.equal(pro.selections,0);
+  // Les matchs de jeunes comptent dans les compteurs du joueur : ils ne font pas une « équipe première ».
+  const minutes=lire(`(()=>{const p=S.clubs[S.club].players.find(x=>x.id===${JSON.stringify(jeune.id)}),garde=[p.dev.minutes,p.dev.history,p.youthLoad];
+   try{p.dev.history=[{season:0,minutes:420}];p.dev.minutes=500;p.youthLoad=[1,5,5,300,0,0,0,0,0,0];return nativeSystems.domain('academyPathways').riviere({active:true}).riviere.promus[0].joueurs[0].minutes;}
+   finally{[p.dev.minutes,p.dev.history,p.youthLoad]=garde;if(p.youthLoad===undefined)delete p.youthLoad;}})()`);
+  assert.equal(minutes,200,'500 minutes dans la saison dont 300 chez les jeunes');
   // Saisons passées posées le temps d'un calcul : départs = jeunes suivis absents de la saison d'après, hors passés pro.
   const essai=lire(`(()=>{const garde=[S.season,S.v101to104,S.v77Promotions];
    const a=S.development.academy.slice(0,3),joueur=p=>({id:p.id,name:p.name,pos:p.pos,age:p.age,rating:p.rating,potential:p.rating,minutes:0,strategy:'equilibre'}),parti=id=>({id,name:'Parti',pos:'Pilier',age:21,rating:50,potential:50,minutes:0,strategy:'equilibre'});

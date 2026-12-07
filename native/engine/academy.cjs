@@ -214,9 +214,12 @@ function factory(){
  function riviere(base){const s=S,st=s?.v101to104,pro=s?.v77Promotions;if(!base?.active||!st||!pro||(!st.archive.length&&!pro.promotions.length))return base;
   const promos=new Map([...(pro.history||[]).map(h=>[h.season,h.promotions]),[pro.season,pro.promotions]]),saisons=new Map(st.archive.map(h=>[h.season,h]));
   const ou=new Map();for(const p of s.economy?.freeAgents||[])ou.set(p.id,{p,clubId:null});for(const a of s.aiRoster?.academies||[])for(const p of a.players)ou.set(p.id,{p,clubId:a.clubId});for(const c of s.clubs)for(const p of c.players)ou.set(p.id,{p,clubId:c.id});
-  const retraites=new Map((s.development.retired||[]).map(p=>[p.id,p.minutes||0])),caps=s.national?.career&&typeof nativeCallups!=='undefined'?nativeCallups.internationalStatus(s.national.career).caps:new Map();
+  const caps=s.national?.career&&typeof nativeCallups!=='undefined'?nativeCallups.internationalStatus(s.national.career).caps:new Map();
   const ici=new Set(s.development.academy.map(p=>p.id)),passes=new Set([...promos.values()].flatMap(l=>l.map(x=>x.playerId)));
-  const promus=[...promos].map(([season,l])=>({season,joueurs:l.map(x=>{const f=ou.get(x.playerId);return {id:x.playerId,name:x.name,pos:x.pos,clubId:f?f.clubId:null,minutes:f?f.p.dev?.careerMinutes||0:retraites.get(x.playerId)||0,selections:caps.get(x.playerId)?.career||0};})}));
+  // Minutes chez les pros depuis le passage : les compteurs de carrière comptent aussi les matchs de jeunes, retirés ici
+  // (saisons d'avant le passage, et matchs de jeunes de la saison du passage).
+  const seniors=(p,depuis)=>{const h=p?.dev?.history||[],closes=h.filter(x=>x.season>=depuis).reduce((n,x)=>n+(x.minutes||0),0),encours=h.some(x=>x.season===s.season)?0:p?.dev?.minutes||0,j=p?.youthLoad;return Math.max(0,closes+encours-(Array.isArray(j)&&j[0]>=depuis?j[3]||0:0));};
+  const promus=[...promos].map(([season,l])=>({season,joueurs:l.map(x=>{const f=ou.get(x.playerId);return {id:x.playerId,name:x.name,pos:x.pos,clubId:f?f.clubId:null,minutes:f?seniors(f.p,season):0,selections:caps.get(x.playerId)?.career||0};})}));
   const partis=[];for(const h of st.archive){if(h.season>=s.season)continue;const suite=saisons.get(h.season+1);
    // Sans les pros de la saison suivante, un départ ne se distingue plus d'un passage pro : saison laissée inconnue.
    if(!suite&&h.season!==s.season-1)continue;if(!promos.has(h.season+1)&&!(suite&&suite.graduates===0))continue;
