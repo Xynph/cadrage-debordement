@@ -111,6 +111,8 @@ func lignes(cle: String) -> void:
 				continue
 			var attendu := "avecToi" if colonne == "aujourdhui" and str(r.get("etat")) == "avecToi" else "avant"
 			check(str(carte.get_meta("etat", "")) == attendu, "%s : %s %s %s" % [cle, id, colonne, attendu])
+			if id in ["largeVictoire", "affluence"] and not tenant.get("adversaire") is Dictionary:
+				check(bool(carte.get_meta("sans_adversaire", false)) and carte.find_child("ClubRecordName_*", true, false) == null and carte.find_children("*", "TextureRect", true, false).is_empty(), "%s : %s %s sans adversaire = ni nom ni blason" % [cle, id, colonne])
 			if str(r.get("groupe")) == "joueurs" and tenant.get("id") != null:
 				var lien := carte.find_child("ClubRecordName_%s_%s" % [id, colonne], true, false)
 				check((lien is Button) == EntityLink.available(app, "player", tenant.id), "%s : nom %s %s cliquable ssi le joueur existe" % [cle, id, colonne])
@@ -139,6 +141,8 @@ func jouer() -> bool:
 	if not await Flow.settle_club_meetings(app, self, check): return false
 	if not await Flow.prepare_match_day(app, self, check): return false
 	await command("auto_lineup")
+	# Rendez-vous tombé pendant la préparation (point médical…) : réglé avant le coup d'envoi.
+	if not await Flow.settle_club_meetings(app, self, check): return false
 	await command("begin_match")
 	await Flow.skip_talk(app, self, "pre", check)
 	await command("delegate")

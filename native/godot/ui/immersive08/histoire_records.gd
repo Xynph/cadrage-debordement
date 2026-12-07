@@ -187,8 +187,16 @@ static func _carte(app: Control, parent: Control, zone: Rect2, id: String, colon
 	var club: Dictionary = app.model.get("club", {})
 	var nom := str(tenant.get("nom")) if tenant.get("nom") != null else ""
 	var cible := {}
+	var adverse: Variant = tenant.get("adversaire")
+	# Plus large victoire et affluence d'un match : sans adversaire connu, ni nom ni blason (jamais notre club contre
+	# lui-même) ; seulement l'année et la valeur.
+	if id in ["largeVictoire", "affluence"] and (not adverse is Dictionary or (adverse.get("nom") == null and Competition._target_club(app, str(adverse.get("id", ""))).is_empty())):
+		fond.set_meta("sans_adversaire", true)
+		var annee := str(tenant.get("periode")) if tenant.get("periode") != null else "–"
+		var largeur := zone.size.x - 14 - vw - 26
+		_n(V.ecrire(fond, 18, zone.size.y / 2.0 + 8, annee, V.taille_pour(annee, 24, largeur, 700, 14), Charte.IVOIRE_2, 700, largeur), "ClubRecordYear")
+		return
 	if equipe:
-		var adverse: Variant = tenant.get("adversaire")
 		if adverse is Dictionary:
 			var autre := Competition._target_club(app, str(adverse.get("id", "")))
 			if not autre.is_empty(): club = autre
