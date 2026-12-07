@@ -248,6 +248,9 @@ func fiches_effectif() -> void:
 func composition() -> void:
 	app._navigate("Composition")
 	await poser(20)
+	var onglet := app.root_content.find_child("TacticsVue_doublures", true, false) as Button
+	if onglet != null: onglet.pressed.emit() # candidats du poste (maquette A, 07/12/2026)
+	await poser(20)
 	var cadre := app.root_content.find_child("TacticsFrontRowRule", true, false) as Control
 	verifier(cadre != null and visible(cadre), "Composition 1280 : encart « Première ligne formée » affiché (candidats du n° 1)")
 	if cadre == null: return

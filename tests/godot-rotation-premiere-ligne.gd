@@ -86,6 +86,7 @@ func run() -> void:
 	app._navigate("Composition")
 	await settle()
 	var feuille: Array = app.model.get("selection", {}).get("slots", []).duplicate(true)
+	await click_id("TacticsVue_doublures") # maquette A (07/12/2026) : les candidats sont dans l'onglet Doublures
 	var recherche := found("TacticsCandidateSearch") as LineEdit
 	var case_hors := found("TacticsCandidateOutsideOnly") as CheckBox
 	check(recherche != null and case_hors != null, "Filtres de candidats accessibles")

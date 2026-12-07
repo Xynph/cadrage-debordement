@@ -3,8 +3,9 @@ extends RefCounted
 ## (tactics_canvas.gd : terrain, banc, candidats, glisser-déposer, clavier), paramétré pour la sélection. L'écran du club
 ## lit `app.model` et envoie `set_lineup` ; ici il reçoit un relais (`Relais`) dont le modèle est la feuille de la
 ## sélection (joueurs = convoqués + renforts proposés par le moteur, places permises = choicesBySlot) et dont les choix
-## partent en `national_set_sheet`. Consignes, rôles, quotas et avis du staff du club sont masqués ; le réglage de feuille
-## de la sélection (deux choix) et « Jouer » prennent la place du panneau d'impact.
+## partent en `national_set_sheet`. Consignes, rôles, quotas, face-à-face et avis du staff du club sont masqués ; la liste
+## n'a ni moral ni forme (données absentes pour les convoqués). Le réglage de feuille de la sélection (deux choix) et
+## « Vider la feuille » tiennent sur la ligne des onglets, « Jouer » dans l'en-tête.
 ## Page dédiée de la coque (shell._dedicated_page) : route « Sélections », onglet « Feuille de match ».
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -209,17 +210,25 @@ static func entete(relais: Control, page: Control) -> void:
 		x += large + 6
 	D.line(page, Vector2(0, 176), Vector2(2248, 176), Charte.FILET)
 
-## Panneau de droite (place du panneau d'impact du club) : réglage de feuille de la sélection en deux choix, un clic
-## choisit et enregistre ; rencontre ; « Vider la feuille ».
+## Réglage de feuille de la sélection en deux choix (un clic choisit et enregistre) et « Vider la feuille », à droite de la
+## ligne des onglets ; la rencontre et sa date sous le titre.
 static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 	var app: Control = relais.reel
 	var inter := international(app)
-	var bloc := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	var bloc := Control.new()
 	bloc.name = "NationalSheetPanel"
-	D.text(bloc, 22, 40, "FEUILLE DE MATCH", 20, Charte.IVOIRE_2, 700, zone.size.x - 44)
+	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
+	page.add_child(bloc)
+	D.place(bloc, zone)
+	var vide: bool = int(Sheet.feuille(inter).get("compte", 0)) == 0
+	var vider := Kit.lien(bloc, Rect2(zone.size.x, 4, 0, 36), "Vider la feuille", func():
+		var nul: Array = []
+		nul.resize(23)
+		app._command("national_set_sheet", {"lineup": nul.slice(0, 15), "reserves": nul.slice(15)}), "NationalSheetReset", 18, true)
+	vider.disabled = vide or app.waiting
 	var mode := str(Sheet.feuille(inter).get("mode", "manuel"))
-	var y := 64.0
-	for i in MODES.size():
+	var x := zone.size.x - vider.size.x / C.density - 16.0
+	for i in range(MODES.size() - 1, -1, -1):
 		var cle := str(MODES[i][0])
 		var choisi := cle == mode
 		var bouton := Button.new()
@@ -230,7 +239,7 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 		bouton.disabled = app.waiting
 		bouton.focus_mode = Control.FOCUS_ALL
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
 		bouton.add_theme_stylebox_override("normal", C.box(Charte.IVOIRE if choisi else Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
 		bouton.add_theme_stylebox_override("pressed", C.box(Charte.IVOIRE, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
 		bouton.add_theme_stylebox_override("hover", C.box(Charte.IVOIRE if choisi else Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
@@ -239,20 +248,14 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 		bouton.pressed.connect(func():
 			if not choisi: app._command("national_set_feuille_mode", {"mode": cle}))
 		bloc.add_child(bouton)
-		D.place(bouton, Rect2(22, y, zone.size.x - 44, 48))
-		y += 58
-	y += 14
+		var l := Kit.largeur(str(MODES[i][1]), 18) + 40.0
+		x -= l
+		D.place(bouton, Rect2(x, 2, l, 40))
+		x -= 8
 	var match_: Variant = inter.get("currentManagedFixture")
 	if not match_ is Dictionary: match_ = inter.get("nextManagedFixture")
 	if match_ is Dictionary:
 		var noms: Dictionary = inter.get("teamNames", {})
-		D.text(bloc, 22, y + 24, "%s – %s" % [noms.get(match_.get("homeId"), match_.get("homeId")), noms.get(match_.get("awayId"), match_.get("awayId"))], 20, Charte.IVOIRE, 600, zone.size.x - 44)
 		var vue: Script = load("res://ui/international_view.gd")
-		D.text(bloc, 22, y + 54, vue.french_date(match_.get("date")), 18, Charte.IVOIRE_2, 400, zone.size.x - 44)
-		y += 74
-	var vide: bool = int(Sheet.feuille(inter).get("compte", 0)) == 0
-	var vider := Kit.lien(bloc, Rect2(22, y + 10, 0, 36), "Vider la feuille", func():
-		var nul: Array = []
-		nul.resize(23)
-		app._command("national_set_sheet", {"lineup": nul.slice(0, 15), "reserves": nul.slice(15)}), "NationalSheetReset")
-	vider.disabled = vide or app.waiting
+		var rencontre := "%s – %s · %s" % [noms.get(match_.get("homeId"), match_.get("homeId")), noms.get(match_.get("awayId"), match_.get("awayId")), vue.french_date(match_.get("date"))]
+		D.text(page, 0, 92, rencontre, 20, Charte.IVOIRE, 600, 1100).name = "NationalSheetFixture"
