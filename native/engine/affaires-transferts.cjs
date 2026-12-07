@@ -338,6 +338,7 @@ function factory() {
   if (!R() || !s?.economy || !s.clubs?.[s.club] || !s.worldMode) return { available: false, affaires: [] };
   return { available: true, affaires: lignes() };
  }
+ const refuserVedette = pl => { const r = typeof vedetteRefus === 'function' ? vedetteRefus(pl) : ''; if (r) throw Error(r); };
  const reponse = (a, extra = {}) => ({ affaire: a ? ligne(a) : null, affaires: lignes(), ...extra });
  // ------------------------------------------------------------------ budget et période
  function budgetVue() {
@@ -367,6 +368,7 @@ function factory() {
   if (keys.length !== 2 || typeof p.playerId !== 'string' || !entier(p.sellerId)) fail('devis invalide');
   const dv = IM().devisVendeur(p.playerId, p.sellerId);
   if (dv.releaseReason) throw Error(dv.releaseReason + '.');
+  refuserVedette(dv.player);
   const V = R().vendeur, anchor = dv.clauseRequise ? dv.clause : dv.fee, vu = new Set();
   // Le club a dit « au moins X » : le staff le sait, tout palier en dessous est « mal parti ».
   const ouverte = Object.values(etat(false).affaires).find(a => a.sens === 'achat' && a.playerId === dv.player.id && a.statut === 'a_traiter'), connu = ouverte?.club?.demandeMin ?? null;
@@ -389,6 +391,7 @@ function factory() {
   if (keys.length !== 3 || typeof p.playerId !== 'string' || !entier(p.sellerId) || !entier(p.fee) || p.fee < 10000 || p.fee > 1e9) fail('offre invalide');
   const dv = IM().devisVendeur(p.playerId, p.sellerId);
   if (dv.releaseReason) throw Error(dv.releaseReason + '.');
+  refuserVedette(dv.player);
   const e = etat(true), max = R().propositionsMax;
   let a = Object.values(e.affaires).find(x => x.sens === 'achat' && x.playerId === p.playerId && x.clubId === p.sellerId && x.statut === 'a_traiter');
   if (a && a.etape >= 3) fail('un accord est déjà trouvé avec le club');
@@ -425,6 +428,7 @@ function factory() {
   if (!a || a.sens !== 'achat' || a.statut !== 'a_traiter' || a.etape !== 2 || a.club.demandeMin === null) fail('aucune demande du club à accepter');
   const dv = IM().devisVendeur(a.playerId, a.clubId);
   if (dv.releaseReason) throw Error(dv.releaseReason + '.');
+  refuserVedette(dv.player);
   const fee = a.club.demandeMin, hb = horsBudget(fee); if (hb) throw Error(hb);
   ouvrirEchange(a, { de: 'nous', kind: 'accord', montant: fee, unite: 'eur', verdict: 'ok', delta: null });
   if (surprendre(a, 'club', fee)) return reponse(a);
@@ -606,6 +610,7 @@ function factory() {
   const s = vm(), r = [], cal = typeof calendrierRefusRecrue === 'function' ? calendrierRefusRecrue() : '';
   if (s.live && !s.live.finished) r.push({ code: 'match', raison: 'Indisponible pendant un match.' });
   if (cal) r.push({ code: 'calendrier', raison: cal });
+  const vedette = typeof vedetteRefus === 'function' ? vedetteRefus(pl) : ''; if (vedette) r.push({ code: 'ambition', raison: vedette });
   if (fermeLibre(pl.id)) r.push({ code: 'ferme', raison: 'Le joueur ne négociera plus avant la prochaine journée.' });
   if (typeof professionalPlaces === 'function' && professionalPlaces() <= 0) r.push({ code: 'places', raison: 'Effectif complet.' });
   if (s.clubs[s.club].cash < prime) r.push({ code: 'caisse', raison: 'Trésorerie insuffisante pour la prime.' });

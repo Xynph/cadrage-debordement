@@ -1586,6 +1586,24 @@ const budgetForcesDemande=()=>{
 // de l'agent (reservationWage), ses contre-demandes, les paliers proposés et tous les contrôles d'argent gardent la règle
 // de main. Ligne de journal sans marque vRecrue (moteur de main) : nativeReglesRecrueJournal === 0, aucun plancher.
 const recrueRegleMain=()=>globalThis.nativeReglesRecrueJournal===0;
+// Les vedettes refusent les petits clubs (choix de Léo, 07/12/2026) : un joueur nettement au-dessus de notre XV (moyenne de
+// nos 15 meilleurs) ne vient pas, quel que soit le salaire. Sa force : le plus haut de son niveau et du niveau de ses
+// qualités (certains joueurs libres déjà en carrière ont des qualités bien au-dessus de leur niveau). Un ambitieux accepte un
+// écart plus petit, un moins ambitieux ou un joueur de 33 ans et plus un écart plus grand. Ligne de journal sans marque
+// « vedettes » : moteur d'avant, personne ne refuse.
+const VEDETTE_ECART=10,VEDETTE_MOTIF='Il vise un club plus ambitieux.',VEDETTE_MARGE_QUALITES=22;
+function vedetteRefus(p){
+ if(globalThis.nativeAncienVedettes||!Number.isFinite(p?.rating))return '';
+ const notes=(S?.clubs?.[S.club]?.players||[]).map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);
+ if(notes.length<15)return '';
+ let ambition=50;try{ambition=nativePotentialEvolution.traits(p).ambition;}catch(e){ambition=50;}
+ const seuil=notes.reduce((n,v)=>n+v,0)/notes.length+VEDETTE_ECART+(ambition>=70?-2:ambition<=35?3:0)+(p.age>=33?6:0);
+ let force=p.rating;
+ // Niveau des qualités : seulement quand il peut changer la réponse (des milliers de joueurs dans la liste entre clubs).
+ if(force<=seuil&&force+VEDETTE_MARGE_QUALITES>seuil&&typeof CDNiveauCalcule!=='undefined'){try{const n=CDNiveauCalcule.niveauJoueur(p)?.niveau;if(Number.isFinite(n))force=Math.max(force,n);}catch(e){force=p.rating;}}
+ return force>seuil?VEDETTE_MOTIF:'';
+}
+
 const recruePlancher=()=>{const v=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.recrue?.plancherActuel:null;return Number.isFinite(v)?v:1.05;};
 // Joueurs des autres clubs (identifiants) : index refait quand un effectif change (tableau remplacé ou taille changée).
 let recrueIndex={etat:null,club:-1,cles:[],ids:new Set()};
@@ -1706,7 +1724,7 @@ function budgetJoker(slot,exclus){
  const c=club(),l=budgetLimites(false).get(c.id),limite=l?l.limite:Infinity,masse=budgetMasse(c)*52,niveau=budgetJokerNiveau(c);
  let meilleur=null,salaire=0;
  for(const p of S.economy?.freeAgents||[]){
-  if(!p||exclus.has(p.id)||p.injury>0||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
+  if(!p||exclus.has(p.id)||vedetteRefus(p)||p.injury>0||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
   if(meilleur&&p.rating<=meilleur.rating)continue;
   const demande=salaryDemandBreakdown(p,'recruit').asked;
   if(!Number.isFinite(demande))continue;
