@@ -811,10 +811,11 @@ function createBridge(options={}){
   const attachRecords=model=>{
    const releve=model.clubLife?.recordsClubReleve??null;
    if(!releve)return;
-   const cle=JSON.stringify(releve);
+   const pretes=model.clubLife?.memoireJoueurs?.pretes??[];
+   const cle=JSON.stringify([releve,pretes]);
    if(recordsMemo?.cle!==cle){
     const nomClub=id=>{try{return JSON.parse(run(`JSON.stringify(S.clubs?.[${Number(id)}]?.name??null)`));}catch{return null;}};
-    recordsMemo={cle,valeur:JSON.stringify(recordsClub.build({releve,nomClub}))};
+    recordsMemo={cle,valeur:JSON.stringify(recordsClub.build({releve,nomClub,pretes}))};
    }
    const valeur=JSON.parse(recordsMemo.valeur);
    if(valeur)model.recordsClub=packs.projectExtra(valeur);
