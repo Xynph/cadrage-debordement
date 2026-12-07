@@ -781,14 +781,8 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				if cible != null: cible.pressed.emit()
 				await stabiliser()
 			if bool(ecran.get("ballon", false)):
-				var frise: Node = app.contextual_director.view.find_child("BoardSeasonFrise", true, false)
-				var ballons: Array = frise.ballons if frise != null else []
-				if ballons.is_empty(): return {"statut": "indisponible", "note": "aucun match sur la frise"}
-				(ballons[0] as BaseButton).pressed.emit()
-				await stabiliser()
-				var vue_m: Control = app.contextual_director.view
-				if vue_m.find_child("BoardMatchWindow", true, false) == null: return {"statut": "echec", "note": "le ballon n'a pas ouvert la fenêtre du match"}
-				if app.contextual_director.kind != "board": return {"statut": "echec", "note": "la réunion s'est fermée"}
+				# Discussion avec la direction (07/12/2026) : la frise de la saison et ses ballons de match n'existent plus.
+				return {"statut": "indisponible", "note": "plus de frise dans la discussion avec la direction"}
 		"presse_ouverte":
 			# Même recette que tests/godot-presse-da.gd : carrière neuve, avance jusqu'à la conférence d'arrivée,
 			# puis salle de presse ouverte par l'origine du courrier (questions ouvertes sous les yeux).
