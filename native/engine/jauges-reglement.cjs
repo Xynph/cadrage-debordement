@@ -4,7 +4,9 @@
 // ni l'état ni le hasard de la carrière ne bougent. Servi dans `clubLife.jauges` ; absent si le club n'a aucune des deux
 // règles.
 //  - wageBill / cap : euros PAR AN. Un salaire hebdomadaire (squad[].salary, market[].salary) compte × weeksPerYear.
-//  - saison N : les chiffres de l'écran Finances (budgetFinance), sans recalcul propre.
+//  - saison N : l'effectif du moment et le plafond du contrôle (chiffresMasse, budgetPlafondAnnuel) ; la jauge bouge
+//    dès la signature, la vente ou la libération.
+//  - avant la première clôture de semaine, statuts JIFF calculés sans être écrits (CDJiff.preview).
 //  - saisons suivantes : contrats qui courent encore (contractEnd ≥ saison), retraites connues, départs et arrivées
 //    déjà conclus (calJoueMouvements), prêts rendus, salaires promis par le directeur sportif.
 //  - ajouter une signature : recrue immédiate de d saisons → décalages 0 à d−1 ; pré-contrat ou achat à la bascule de
@@ -53,7 +55,7 @@ function factory(){
   return leagues?leagues[s.club]:league;
  }
  function quotaView(s){
-  const j=CDJiff.project(),total=(s.jiff.counts[s.club]||[0,0])[1];
+  const j=CDJiff.project(s),total=(s.jiff.counts[s.club]||[0,0])[1];
   return {kind:j.kind,label:j.label,target:j.target,sheets:j.sheets,total,average:j.average,sheet:j.currentSheet,doublon:j.doublon,
    effective:j.effective,averageAfter:Math.round((total+j.effective)/(j.sheets+1)*100)/100,remaining:j.remaining,
    nextIsLeague:!!CDJiff.standing(s,s.club)?.nextIsLeague};
@@ -71,9 +73,14 @@ function factory(){
   }
   return out;
  }
+ // Avant l'initialisation, l'effectif, le marché libre et le centre n'ont pas encore leur pastille : leur statut ici.
+ function ownStatuses(s,rule){
+  const players=[...s.clubs[s.club].players,...(s.market||[]),...(rule.kind==='jiff'?s.development?.academy||[]:[])];
+  return Object.fromEntries(players.map(p=>[p.id,rule.yes(p)]));
+ }
  function gauges(s){
   if(!s||!s.clubs?.[s.club])return undefined;
-  const league=capLeague(),rule=typeof CDJiff!=='undefined'&&CDJiff?CDJiff.qualifierFor(s,s.club):null;
+  const league=capLeague(),jiff=typeof CDJiff!=='undefined'&&CDJiff?CDJiff:null,view=jiff?jiff.preview(s):s,rule=jiff?jiff.qualifierFor(view,s.club):null;
   if(!league&&!rule)return undefined;
   const own=s.clubs[s.club],moves=movements(s),later=league?nextLeague(s,league):null;
   const seasons=[];
@@ -87,9 +94,8 @@ function factory(){
      const base=nativeClubBudget.PLAFOND_SALARIAL[later];
      cap=base?base+nativeClubBudget.creditAcademie(later,rows.map(r=>({id:r.player.id,age:r.age,salary:r.wage})),s.club):null;
     }else{
-     const shown=typeof budgetFinance==='function'?budgetFinance(0,0,0)?.budget:null;
-     bill=shown?shown.masseSalariale:chiffresMasse().annuelle;
-     cap=shown?shown.plafondSalarial:budgetPlafondAnnuel(own);
+     bill=chiffresMasse().annuelle;
+     cap=budgetPlafondAnnuel(own);
     }
     Object.assign(row,{wageBill:bill,cap,margin:cap===null?null:cap-bill});
    }
@@ -99,7 +105,7 @@ function factory(){
    }
    seasons.push(row);
   }
-  return {version:1,season:s.season,weeksPerYear:WEEKS,seasons,...(rule?{quota:quotaView(s),locaux:targets(s,rule)}:{})};
+  return {version:1,season:s.season,weeksPerYear:WEEKS,seasons,...(rule?{quota:quotaView(view),locaux:{...(view!==s?ownStatuses(s,rule):{}),...targets(s,rule)}}:{})};
  }
  function project(){return gauges(state())??undefined;}
  function validate(){return true;}

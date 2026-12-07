@@ -18,7 +18,11 @@ function career() {
   const ok = (command, payload = {}) => { const r = bridge.handle({ id: ++id, command, payload }); assert.equal(r.ok, true, `${command}: ${r.error}`); return r.model; };
   const go = (command, payload) => settleClubMeetings(ok(command, payload), ok);
   go('new_career', { mode: 'world-champ', club: 0 });
-  // Les statuts JIFF naissent à la première clôture de semaine.
+  const read = code => JSON.parse(bridge.vm.run(`JSON.stringify(${code})`));
+  // Les statuts JIFF naissent à la première clôture de semaine : avant, les jauges les calculent sans les écrire.
+  const accueil = ok('snapshot').clubLife.jauges;
+  const neuve = read(`(()=>{const avant=JSON.stringify(S),vue=nativeSystems.domain('jauges').project(),intact=JSON.stringify(S)===avant;CDJiff.initialize(S);
+    try{return {vue,intact,ecrit:nativeSystems.domain('jauges').project()};}finally{delete S.jiff;}})()`);
   const round = () => {
     const model = ok('snapshot');
     if (model.next) {
@@ -28,13 +32,22 @@ function career() {
     return go('finish_round');
   };
   round();
-  const read = code => JSON.parse(bridge.vm.run(`JSON.stringify(${code})`));
-  shared = { ok, round, read, vm: bridge.vm };
+  shared = { ok, round, read, neuve, accueil, vm: bridge.vm };
   process.on('exit', () => { bridge.close(); fs.rmSync(dataDir, { recursive: true, force: true }); });
   return shared;
 }
 const JAUGES = "nativeSystems.domain('jauges').project()";
 const FINANCE = "nativeSystems.domain('clubStrategy').project().finance.budget";
+
+test('Carrière neuve : jauge JIFF avant la première clôture, sans rien écrire', () => {
+  const { neuve, accueil } = career();
+  assert.equal(neuve.intact, true);
+  assert.equal(accueil.quota.label, 'JIFF');
+  assert.ok(accueil.seasons[0].qualified > 0);
+  assert.deepEqual(neuve.vue.seasons, neuve.ecrit.seasons);
+  assert.deepEqual(neuve.vue.quota, neuve.ecrit.quota);
+  assert.ok(Object.values(neuve.vue.locaux).includes(true));
+});
 
 test('Saison N identique aux Finances, saisons suivantes d’après les fins de contrat', () => {
   const c = career(), model = c.ok('snapshot'), view = model.clubLife.jauges;
@@ -101,6 +114,20 @@ test('Lecture pure : ni mutation de la carrière ni tirage ; Finances suivent ap
   assert.deepEqual(proof, { tirages: 0, intact: true });
   c.round();
   assert.equal(c.read(JAUGES).seasons[0].wageBill, c.read(FINANCE).masseSalariale);
+});
+
+test('Vraie signature d’un libre : la saison en cours bouge aussitôt', () => {
+  const c = career(), avant = c.ok('snapshot').clubLife.jauges.seasons[0];
+  const libre = c.read('S.market.find(p=>p.age+2<p.dev.retireAge)');
+  const offre = salary => c.ok('recruit', { confirmed: true, playerId: libre.id, salary, years: 2 });
+  let model = offre(c.read('budgetPlancherHebdo()'));
+  if (model.meta.negotiation.status === 'counter') model = offre(model.meta.negotiation.salary);
+  assert.equal(model.meta.negotiation.status, 'signed');
+  const signe = c.read(`S.clubs[S.club].players.find(p=>p.id==='${libre.id}')`), apres = model.clubLife.jauges.seasons[0];
+  assert.equal(apres.players, avant.players + 1);
+  assert.equal(apres.wageBill, avant.wageBill + signe.salary * 52);
+  assert.equal(apres.wageBill, model.figures.payroll.annuelle);
+  assert.equal(apres.margin, apres.cap - apres.wageBill);
 });
 
 test('Club sans règle : aucune jauge ; plafond seul ou quota seul selon le championnat', () => {
