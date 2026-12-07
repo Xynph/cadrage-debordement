@@ -16,6 +16,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Visage = preload("res://ui/visage_manager.gd")
+const VisageAtelier = preload("res://ui/visage_atelier.gd")
 const Identity = preload("res://ui/player_identity.gd")
 
 const ETAT := "creation_manager"
@@ -57,6 +58,19 @@ const RUGBY := [["conquete", "Conquête", Charte.INTENSIF], ["large", "Jeu large
 ## [valeur, masculin, féminin, couleur]
 const CARACTERES := [["calme", "Calme", "Calme", Charte.CONDITION], ["passionne", "Passionné", "Passionnée", Charte.PERTE], ["methodique", "Méthodique", "Méthodique", Charte.CONFIANCE], ["franc", "Franc", "Franche", Charte.INTENSIF]]
 const NOM_VALIDE := "^[\\p{L}](?:[\\p{L}' ’-]{0,22}[\\p{L}])?$"
+## Atelier du visage (07/12/2026) : catégorie ouverte, et réglages par catégorie : [clé, surtitre, valeurs] ; chaque
+## valeur : [valeur ou null = comme sur la photo, libellé]. `bascule` : un second clic retire le réglage.
+const CATEGORIE := "creation_visage_categorie"
+const CATEGORIES := [["cheveux", "Cheveux", "tete"], ["barbe", "Barbe", "barbe"], ["yeux", "Yeux", "yeux"], ["tenue", "Tenue", "tenue"], ["accessoires", "Accessoires", "tete"]]
+const GROUPES := {
+	"cheveux": [["cheveux", "Coupe", [[null, "D'origine"], ["courte", "Courts"], ["carre", "Carré"], ["tondu", "Tondu"]]],
+		["teinte", "Couleur", [[null, "D'origine"], ["blonds", "Blonds"], ["gris", "Gris"]]]],
+	"barbe": [["barbe", "Style", [[null, "D'origine"], ["rase", "Rasé"], ["moustache", "Moustache"], ["bouc", "Bouc"]]],
+		["barbeGrise", "Couleur", [[null, "D'origine"], [true, "Grise"]]]],
+	"yeux": [["yeux", "", [[null, "D'origine"], ["bleus", "Bleus"], ["verts", "Verts"]]]],
+	"tenue": [["tenue", "", [[null, "D'origine"], ["rouge", "Rouge"], ["bordeaux", "Bordeaux"], ["vert", "Vert"], ["noir", "Noir"]]]],
+	"accessoires": [["lunettes", "bascule", [[true, "Lunettes"]]], ["casquette", "bascule", [[true, "Casquette"]]], ["micro", "bascule", [[true, "Micro"]]]],
+}
 ## Fond voilé : stade du soir de la banque d'images.
 const FOND := "stade-grand-interieur-plein-soir"
 ## Teintes de la maquette hors jetons : case vide de la fiche, fond d'une case de visage.
@@ -77,7 +91,7 @@ static func etat(app: Control) -> Dictionary:
 	if not app.management_ui.get(ETAT) is Dictionary:
 		app.management_ui[ETAT] = {"genre": "h", "prenom": "", "nom": "", "jour": 1, "mois": 1, "annee": DEBUT[0] - 45,
 			"nation": "FRA", "visage": "", "photo": "", "passe": "pro", "poste": 5, "diplome": "confirme", "rugby": "equilibre",
-			"caractere": "calme", "club": -1, "maillot": 0, "choix": {}}
+			"caractere": "calme", "club": -1, "maillot": 0, "choix": {}, "reglages": {}}
 	return app.management_ui[ETAT]
 
 static func feminin(e: Dictionary) -> bool:
@@ -135,6 +149,8 @@ static func payload(app: Control) -> Dictionary:
 	borner(e)
 	if not complet(e): return {}
 	var visage := {"type": "banque", "id": str(e.visage)}
+	var regles := reglages(e, str(e.visage))
+	if not regles.is_empty(): visage["reglages"] = regles
 	if photo_active(e):
 		# Photo importée : le visage de repli (fichier absent) est celui choisi, sinon le premier de la tranche.
 		var repli := str(e.visage) if not str(e.visage).is_empty() else Visage.visages(str(e.genre), Visage.tranche(age(e)))[0]
@@ -144,12 +160,31 @@ static func payload(app: Control) -> Dictionary:
 		"passe": str(e.passe), "poste": int(e.poste) if passe_joueur(str(e.passe)) else null, "diplome": str(e.diplome),
 		"rugby": str(e.rugby), "caractere": str(e.caractere), "clubCoeur": int(e.club) if int(e.club) >= 0 else null}
 
+## Réglages de l'atelier retenus pour ce visage de la banque ({} = la photo telle quelle) : chaque visage garde les siens.
+static func reglages(e: Dictionary, id: String) -> Dictionary:
+	var tous: Variant = e.get("reglages", {})
+	if id.is_empty() or not tous is Dictionary or not (tous as Dictionary).get(id) is Dictionary: return {}
+	return VisageAtelier.normaliser(id, tous[id])
+
+## Portrait d'un visage de la banque avec ses réglages.
+static func portrait_banque(e: Dictionary, id: String) -> Texture2D:
+	return VisageAtelier.texture(id, Visage.banque(id), reglages(e, id))
+
+## Un clic dans l'atelier : le réglage s'applique tout de suite.
+static func regler(app: Control, cle: String, valeur: Variant) -> void:
+	var e := etat(app)
+	var id := str(e.visage)
+	if id.is_empty() or photo_active(e): return
+	if not e.get("reglages") is Dictionary: e.reglages = {}
+	(e.reglages as Dictionary)[id] = VisageAtelier.choisir(id, reglages(e, id), cle, valeur)
+	app._render(false)
+
 ## Texture du visage choisi (photo importée, sinon banque) ; null sans visage.
 static func texture(e: Dictionary) -> Texture2D:
 	if photo_active(e):
 		var tex := Visage.photo(str(e.photo))
 		if tex != null: return tex
-	return Visage.banque(str(e.visage)) if not str(e.visage).is_empty() else null
+	return portrait_banque(e, str(e.visage)) if not str(e.visage).is_empty() else null
 
 static func _changer(app: Control, cle: String, valeur: Variant) -> void:
 	var e := etat(app)
@@ -520,8 +555,11 @@ static func build(app: Control) -> Control:
 	cote.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_poser(scene, cote, 66.5, 3.6, 51, 54.4)
 	_cadre(scene, e, p)
-	_fiche(app, scene, e)
-	_nom(app, scene, e, p)
+	# Écran « Visage », visage de la banque choisi : l'atelier prend la place de la fiche, et le nom reste sous le portrait.
+	var atelier := p == "visage" and not categories(e).is_empty()
+	if atelier: _atelier(app, scene, e)
+	else: _fiche(app, scene, e)
+	_nom(app, scene, e, p, atelier)
 	if index > 0:
 		_poser(scene, _retour("←  " + str(PAGES[index - 1][1]), func(): precedent(app), "CreationIdentityBack"), 66.5, 54.8, 30, 2.8, "gauche")
 	var go := _bouton_or(str(PAGES[index][4]), func(): suivant(app), "CreationIdentityNext", page_ok(e, p))
@@ -926,7 +964,7 @@ static func _page_visage(app: Control, scene: Control, e: Dictionary) -> void:
 	grille.add_child(importer)
 	for id: String in Visage.visages(str(e.genre), tranche):
 		var visage_id := id
-		grille.add_child(_case(Visage.banque(id), str(e.visage) == id and not photo_active(e), func(): _choisir_visage(app, visage_id), "CreationFace_" + id, id))
+		grille.add_child(_case(portrait_banque(e, id), str(e.visage) == id and not photo_active(e), func(): _choisir_visage(app, visage_id), "CreationFace_" + id, id))
 
 static func _choisir_visage(app: Control, id: String) -> void:
 	var e := etat(app)
@@ -1331,12 +1369,12 @@ class Coins extends Control:
 			draw_polyline(points, teinte, ep, true)
 
 ## Prénom, NOM en grand (Anton, réduit pour tenir), puis la ligne d'infos (drapeau, naissance ou nation, âge, club ou passé).
-static func _nom(app: Control, scene: Control, e: Dictionary, p: String) -> void:
+static func _nom(app: Control, scene: Control, e: Dictionary, p: String, etroit := false) -> void:
 	var col := VBoxContainer.new()
 	col.name = "CreationIdentityName"
 	col.add_theme_constant_override("separation", -_ri(.6))
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_poser(scene, col, 66.5, 37.6, 51, 16)
+	_poser(scene, col, 66.5, 37.6, 26 if etroit else 51, 16)
 	var prenom := _t(str(e.prenom).strip_edges(), 2.2, Charte.GRIS_VERT, Charte.TITRE_GRAS, .02)
 	prenom.name = "CreationIdentityFirst"
 	prenom.clip_text = true
@@ -1345,6 +1383,7 @@ static func _nom(app: Control, scene: Control, e: Dictionary, p: String) -> void
 	var nom := _t(str(e.nom).strip_edges().to_upper(), 6.4, Charte.CREME, Charte.TITRE_FICHE, .01)
 	nom.name = "CreationIdentityLast"
 	nom.add_theme_constant_override("line_spacing", 0)
+	if etroit: nom.set_meta("largeur", 25.5)
 	col.add_child(nom)
 	_ajuster_nom(nom)
 	var ligne := HBoxContainer.new()
@@ -1361,10 +1400,10 @@ static func _nom(app: Control, scene: Control, e: Dictionary, p: String) -> void
 	else:
 		parts.append(str(nation[2]))
 		parts.append("%d ans" % age(e))
-		if p == "visage":
+		if p == "visage" and not etroit:
 			var club := _club_choisi(app, e)
 			if not club.is_empty(): parts.append(club)
-		elif choisi(e, "passe"):
+		elif choisi(e, "passe") and not etroit:
 			parts.append(_passe_texte(e, true))
 	for k in parts.size():
 		if k > 0:
@@ -1387,12 +1426,13 @@ static func _nom(app: Control, scene: Control, e: Dictionary, p: String) -> void
 		else:
 			ligne.add_child(_t(str(v).to_upper(), 1.35, Charte.GRIS_VERT, Charte.TITRE_GRAS, .04))
 
-## NOM en Anton : 6,4 unités, réduit tant qu'il ne tient pas dans la largeur (51 unités).
+## NOM en Anton : 6,4 unités, réduit tant qu'il ne tient pas dans la largeur (51 unités, 26 sous le portrait).
 static func _ajuster_nom(nom: Label) -> void:
 	var taille := _fs(6.4)
 	var police: Font = nom.get_theme_font("font")
 	var largeur := police.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
-	if largeur > _r(50.5) and largeur > 0.0: taille = maxi(14, floori(taille * _r(50.5) / largeur))
+	var place := _r(float(nom.get_meta("largeur", 50.5)))
+	if largeur > place and largeur > 0.0: taille = maxi(14, floori(taille * place / largeur))
 	nom.add_theme_font_size_override("font_size", taille)
 
 static func _club_choisi(app: Control, e: Dictionary) -> Dictionary:
@@ -1411,6 +1451,106 @@ static func _passe_texte(e: Dictionary, avec_poste: bool) -> String:
 		var poste := (qui + " ") if avec_poste and choisi(e, "poste") else ""
 		return _accord(e, "Ancien ", "Ancienne ") + poste + nom.to_lower()
 	return ""
+
+# ---------------------------------------------------------------- droite : atelier du visage
+
+## Réglages proposés pour une clé sur ce visage : les valeurs de GROUPES que l'atelier sait dessiner (null compris).
+static func _valeurs(options: Dictionary, cle: String, valeurs: Array) -> Array:
+	var dispo: Variant = options.get(cle)
+	var out := valeurs.filter(func(v: Array) -> bool: return v[0] != null and (v[0] in dispo if dispo is Array else dispo == true))
+	if out.is_empty(): return []
+	return valeurs.filter(func(v: Array) -> bool: return v[0] == null) + out
+
+## Catégories à montrer pour le visage choisi ([] avec une photo, sans visage ou sans réglage).
+static func categories(e: Dictionary) -> Array:
+	var id := str(e.visage)
+	if id.is_empty() or photo_active(e): return []
+	var options := VisageAtelier.options(id)
+	return CATEGORIES.filter(func(c: Array) -> bool:
+		return (GROUPES[c[0]] as Array).any(func(g: Array) -> bool: return not _valeurs(options, g[0], g[2]).is_empty()))
+
+## Atelier : une catégorie à la fois (pilules), des vignettes du visage choisi, un clic applique.
+static func _atelier(app: Control, scene: Control, e: Dictionary) -> void:
+	var id := str(e.visage)
+	var cats := categories(e)
+	var ouverte := str(app.management_ui.get(CATEGORIE, ""))
+	if not cats.any(func(c: Array) -> bool: return c[0] == ouverte): ouverte = str(cats[0][0])
+	var cadre := _panneau("CreationFaceTools", .93, 1.2, 1.2)
+	_poser(scene, cadre, 94, 3.6, 23.5, 49)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", _ri(1.1))
+	cadre.add_child(col)
+	var onglets := HFlowContainer.new()
+	onglets.name = "CreationFaceCategories"
+	onglets.add_theme_constant_override("h_separation", _ri(.4))
+	onglets.add_theme_constant_override("v_separation", _ri(.4))
+	col.add_child(onglets)
+	var zone := "tete"
+	for c: Array in cats:
+		var cle: String = c[0]
+		if cle == ouverte: zone = str(c[2])
+		onglets.add_child(_pil(c[1], cle == ouverte, null, func():
+			app.management_ui[CATEGORIE] = cle
+			app._render(false), "CreationFaceCategory_" + cle, "p"))
+	var options := VisageAtelier.options(id)
+	var actuels := reglages(e, id)
+	var bascules: GridContainer = null
+	for g: Array in GROUPES[ouverte]:
+		var cle: String = g[0]
+		var valeurs := _valeurs(options, cle, g[2])
+		if valeurs.is_empty(): continue
+		var bascule := str(g[1]) == "bascule"
+		var grille := bascules
+		if grille == null:
+			var bloc := VBoxContainer.new()
+			bloc.add_theme_constant_override("separation", _ri(.55))
+			col.add_child(bloc)
+			if not bascule and not str(g[1]).is_empty(): bloc.add_child(_sur(g[1]))
+			grille = GridContainer.new()
+			grille.columns = 3
+			grille.add_theme_constant_override("h_separation", _ri(.55))
+			grille.add_theme_constant_override("v_separation", _ri(.7))
+			bloc.add_child(grille)
+			if bascule: bascules = grille
+		for v: Array in valeurs:
+			var valeur: Variant = v[0]
+			var choisi_: bool = actuels.get(cle) == valeur if valeur != null else not actuels.has(cle)
+			var seul := {} if valeur == null else {cle: valeur}
+			var suite: Variant = null if bascule and choisi_ else valeur
+			var nom := "CreationFaceSetting_%s_%s" % [cle, "origine" if valeur == null else str(valeur)]
+			var vignette := _vignette(VisageAtelier.texture(id, Visage.banque(id), seul), VisageAtelier.yeux(id), zone)
+			grille.add_child(_tuile(vignette, str(v[1]), choisi_, func(): regler(app, cle, suite), nom))
+
+## Partie du portrait montrée par une vignette (carré en pixels du portrait 512 × 512, calé sur les yeux).
+static func _vignette(tex: Texture2D, yeux: Vector2, zone: String) -> Texture2D:
+	if tex == null: return null
+	var cote := 330.0
+	var centre := yeux + Vector2(0, 20)
+	match zone:
+		"barbe": cote = 200.0; centre = yeux + Vector2(0, 82)
+		"yeux": cote = 180.0; centre = yeux + Vector2(0, 4)
+		"tenue": cote = 360.0; centre = Vector2(256, 332)
+	var a := AtlasTexture.new()
+	a.atlas = tex
+	var k := tex.get_width() / 512.0
+	a.region = Rect2((centre - Vector2(cote, cote) / 2.0).clamp(Vector2.ZERO, Vector2(512 - cote, 512 - cote)) * k, Vector2(cote, cote) * k)
+	a.filter_clip = true
+	return a
+
+## Vignette carrée et son mot dessous.
+static func _tuile(tex: Texture2D, libelle: String, choisi_: bool, action: Callable, id: String) -> VBoxContainer:
+	var tuile := VBoxContainer.new()
+	tuile.add_theme_constant_override("separation", _ri(.25))
+	var cote := floorf(_r((23.5 - 2.4 - 1.1) / 3.0))
+	var b := _case(tex, choisi_, action, id, libelle)
+	b.custom_minimum_size = Vector2(cote, cote)
+	tuile.add_child(b)
+	var l := _t(libelle.to_upper(), .9, Charte.CREME if choisi_ else Charte.GRIS_VERT, Charte.TITRE_GRAS, .02)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size.x = cote
+	l.clip_text = true
+	tuile.add_child(l)
+	return tuile
 
 ## Fiche à droite : 8 lignes ; une valeur seulement une fois choisie (« · · · » sinon).
 static func _fiche(app: Control, scene: Control, e: Dictionary) -> void:
