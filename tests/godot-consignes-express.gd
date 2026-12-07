@@ -1,0 +1,448 @@
+extends SceneTree
+## Consignes en un clic (bouton « Express » du direct, choix B de Léo du 07/12/2026) : allumer, changer, recliquer,
+## réglage changé à la main jamais écrasé, commandes `set_consignes` reçues par le moteur (en place ou au prochain arrêt),
+## match qui défile, liste fermée par ✕ / clic à côté / Échap, une seule liste avec « Cris », Espace et T inchangés,
+## temps fort 3D, mi-temps, nouveau match. godot-consignes-express.cjs prépare les deux jours de match.
+var app: Control
+var checks := 0
+var failures: Array[String] = []
+var dossier := OS.get_environment("CD_CAPTURES_EXPRESS")
+var carrieres := OS.get_environment("CD_EXPRESS_CARRIERES")
+## Cran de chaque consigne en direct au coup d'envoi.
+var depart := {}
+
+func _initialize() -> void: call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(message)
+		printerr("ECHEC : ", message)
+
+func settle(frames: int = 8) -> void:
+	for i in frames: await process_frame
+
+func wait_command(limit_ms: int = 60000) -> void:
+	var deadline := Time.get_ticks_msec() + limit_ms
+	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
+	await settle(3)
+
+func command(id: String, payload: Dictionary = {}) -> void:
+	await wait_command()
+	app._command(id, payload)
+	await wait_command()
+
+func until(condition: Callable, limit_ms: int) -> bool:
+	var deadline := Time.get_ticks_msec() + limit_ms
+	while not condition.call() and Time.get_ticks_msec() < deadline: await process_frame
+	return condition.call()
+
+func surface() -> Control:
+	return app.contextual_director.view if app.contextual_director.active() and app.contextual_director.kind == "live" else null
+
+func live() -> Dictionary:
+	var l: Variant = app.model.get("live")
+	return l if l is Dictionary else {}
+
+func regie() -> Node:
+	var v := surface()
+	return v.regie if is_instance_valid(v) else null
+
+func between() -> Control:
+	var r := regie()
+	return r.between if r != null and is_instance_valid(r.between) else null
+
+func express() -> Node:
+	var b := between()
+	return b.get_node_or_null("MatchExpress") if b != null else null
+
+func banc() -> Node:
+	var b := between()
+	return b.get_node_or_null("MatchFmBanc") if b != null else null
+
+func bouton(nom: String) -> Button:
+	return root.find_child(nom, true, false) as Button
+
+func direct_pret() -> bool:
+	var e := express()
+	return e != null and is_instance_valid(e.bouton) and e.bouton.is_visible_in_tree()
+
+func vue_2d() -> bool:
+	var r := regie()
+	return r != null and r.etat == r.INTER and between() != null and between().is_visible_in_tree() and direct_pret()
+
+func temps_fort_3d() -> bool:
+	var r := regie()
+	return r != null and r.etat != r.INTER and r.etat != r.SORTIE and between() != null and not between().is_visible_in_tree()
+
+func causerie() -> void:
+	var scene: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
+	if scene is Dictionary and not app.waiting: await command("match_talk_continue", {"key": scene.key, "phase": scene.phase, "skip": true})
+
+## Arrêt de jeu qui attend le joueur (carton, blessure) : « Reprendre le match », comme lui.
+func reprendre_arret() -> void:
+	var r := regie()
+	if r == null or r.arret.is_empty() or app.waiting or not bool(live().get("paused", false)): return
+	var reprendre: Button = r.between.find_child("MatchBetweenStopResume", true, false)
+	if reprendre == null or not reprendre.is_visible_in_tree() or reprendre.disabled: return
+	reprendre.pressed.emit()
+	await wait_command()
+
+func pause(valeur: bool) -> void:
+	if bool(live().get("paused", false)) != valeur: await command("pause", {"paused": valeur})
+
+func capture(nom: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(dossier.path_join(nom + ".png"))
+
+func taille(t: Vector2i, attente: int = 30) -> void:
+	root.size = t
+	root.content_scale_size = t
+	await settle(attente)
+
+func touche(code: Key) -> void:
+	for presse: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = presse
+		root.push_input(e)
+		await settle(2)
+	await wait_command()
+	await settle(6)
+
+# ------------------------------------------------------------------ crans
+
+## Cran demandé au moteur : file du prochain arrêt, sinon en place (lu hors de l'interface testée).
+func moteur(axe: String) -> String:
+	var Pilotage: Script = load("res://ui/contextual/match_consignes.gd")
+	var Fenetre: Script = load("res://ui/contextual/match_consignes_fenetre.gd")
+	var p: Dictionary = Pilotage.pilotage(live())
+	var attente: String = Fenetre.en_attente(p, axe)
+	if not attente.is_empty(): return attente
+	for a: Variant in Pilotage.axes(p):
+		if a is Dictionary and str(a.get("id", "")) == axe: return Pilotage.cran(p, a)
+	return ""
+
+func relever() -> Dictionary:
+	var crans := {}
+	for c: Array in express().CONSIGNES:
+		for axe: String in c[4]: crans[axe] = moteur(axe)
+	return crans
+
+func reglages(id: String) -> Dictionary:
+	for c: Array in express().CONSIGNES:
+		if c[0] == id: return c[4]
+	return {}
+
+func avec(base: Dictionary, ajout: Dictionary) -> Dictionary:
+	var d := base.duplicate()
+	for k: String in ajout: d[k] = ajout[k]
+	return d
+
+func envoye() -> void:
+	await until(func(): return express() != null and express()._memoire().envois.is_empty() and express()._memoire().aEnvoyer.is_empty() and not app.waiting, 60000)
+	await settle(6)
+
+## Le moteur a bien tous les crans voulus (commandes reçues).
+func verifier(voulu: Dictionary, message: String) -> void:
+	var ecarts: Array[String] = []
+	for axe: String in voulu:
+		if moteur(axe) != str(voulu[axe]): ecarts.append("%s=%s au lieu de %s" % [axe, moteur(axe), voulu[axe]])
+	check(ecarts.is_empty(), "%s %s" % [message, str(ecarts)])
+
+func ouvrir_liste() -> void:
+	if not express().liste_ouverte(): bouton("MatchExpressBouton").pressed.emit()
+	await settle(10)
+
+func fermer_liste() -> void:
+	if express() != null and express().liste_ouverte(): express().fermer_liste()
+	await settle(4)
+
+## Un clic sur une ligne de la liste, puis les commandes parties.
+func cliquer(id: String) -> void:
+	await ouvrir_liste()
+	var ligne := bouton("MatchExpress_" + id)
+	check(ligne != null and ligne.is_visible_in_tree(), "ligne « %s » dans la liste" % id)
+	if ligne != null: ligne.pressed.emit()
+	await settle(2)
+	await envoye()
+
+## Lignes allumées de la liste ouverte.
+func allumees() -> Array:
+	var ids := []
+	for c: Array in express().CONSIGNES:
+		var ligne := bouton("MatchExpress_" + str(c[0]))
+		if ligne != null and bool(ligne.get_meta("allume", false)): ids.append(c[0])
+	return ids
+
+func allumee_est(id: String, message: String) -> void:
+	await ouvrir_liste()
+	var voulu := [] if id.is_empty() else [id]
+	check(express().allumee() == id and allumees() == voulu and str(express().bouton.get_meta("consigne", "?")) == id,
+		"%s : allumée « %s », lignes %s, bouton « %s »" % [message, express().allumee(), str(allumees()), str(express().bouton.get_meta("consigne", "?"))])
+
+# ------------------------------------------------------------------ parcours
+
+func lancer(fichier: String) -> bool:
+	Engine.time_scale = 1.0
+	await command("import", {"text": FileAccess.get_file_as_string(carrieres.path_join(fichier))})
+	await command("begin_match")
+	var limite := Time.get_ticks_msec() + 120000
+	while Time.get_ticks_msec() < limite and (regie() == null or live().is_empty()):
+		await causerie()
+		await settle(2)
+	if regie() == null:
+		check(false, "le direct s'ouvre (%s)" % fichier)
+		return false
+	await pause(false)
+	if not await until(vue_2d, 180000):
+		check(false, "écran 2D du direct avec « Express » (%s)" % fichier)
+		return false
+	return true
+
+## Match mis en pause pendant que l'écran 2D est là.
+func pause_en_2d() -> void:
+	for essai in 20:
+		if not await until(vue_2d, 120000): break
+		await pause(true)
+		await settle(10)
+		if vue_2d(): return
+		await pause(false)
+		await settle(6)
+
+func run() -> void:
+	DirAccess.make_dir_recursive_absolute(dossier)
+	root.size = Vector2i(2560, 1440)
+	root.content_scale_size = root.size
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	var deadline := Time.get_ticks_msec() + 60000
+	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < deadline: await process_frame
+	app.timer.stop()
+	if not await lancer("monde.json"):
+		finir()
+		return
+	await clics_et_liste()
+	await arret_de_jeu()
+	await touches()
+	await trois_d()
+	await mi_temps()
+	await nouveau_match()
+	finir()
+
+## Match qui défile : allumer, changer, recliquer, réglage changé à la main, fermetures de la liste, « Cris ».
+func clics_et_liste() -> void:
+	depart = relever()
+	var cris := bouton("MatchBetweenShouts")
+	check(cris != null and express().bouton.get_parent() == cris.get_parent() and express().bouton.get_index() == cris.get_index() - 1, "« Express » dans la bande, juste avant « Cris »")
+	check(not bool(live().get("paused", false)), "match qui défile")
+	await ouvrir_liste()
+	check(not bool(live().get("paused", false)), "ouvrir la liste ne met pas en pause")
+	check(bool(express().bouton.get_meta("ouvert", false)), "bouton allumé tant que la liste est ouverte")
+	await allumee_est("", "coup d'envoi")
+	await cliquer("bonus")
+	check(app.last_command in ["set_consignes", "tick"], "commandes parties (%s)" % app.last_command)
+	verifier(avec(depart, reglages("bonus")), "« Chercher le bonus » reçu par le moteur")
+	await allumee_est("bonus", "après le clic")
+	check(express().liste_ouverte(), "la liste reste ouverte après un clic")
+	await cliquer("points")
+	verifier(avec(depart, reglages("points")), "changer : les réglages d'avant rendus, puis « Prendre les points »")
+	await allumee_est("points", "après changement")
+	await cliquer("points")
+	verifier(depart, "recliquer : réglages d'avant")
+	await allumee_est("", "après reclic")
+	# Réglage changé à la main : la pastille s'éteint, aucune vieille mémoire ne l'écrase.
+	var main_valeur := "moins"
+	await cliquer("camp")
+	verifier(avec(depart, reglages("camp")), "« Sortir de notre camp »")
+	await command("set_consignes", {"axe": "piedJeu", "valeur": main_valeur})
+	await settle(10)
+	await allumee_est("", "réglage à la main")
+	await cliquer("camp")
+	verifier(avec(depart, reglages("camp")), "recliquer après le réglage à la main : « camp » de nouveau")
+	await cliquer("camp")
+	verifier(avec(depart, {"piedJeu": main_valeur}), "puis l'éteindre : le réglage fait à la main revient")
+	await cliquer("camp")
+	await command("set_consignes", {"axe": "touche", "valeur": "risquee"})
+	var a_la_main := moteur("touche")
+	check(a_la_main == "risquee", "touche changée à la main (%s)" % a_la_main)
+	await settle(10)
+	await cliquer("points")
+	verifier(avec(depart, avec(reglages("points"), {"touche": a_la_main, "piedJeu": main_valeur})), "changer après un réglage à la main : il reste")
+	await cliquer("points")
+	verifier(avec(depart, {"touche": a_la_main, "piedJeu": main_valeur}), "éteindre : le réglage à la main reste")
+	for axe: String in ["piedJeu", "touche"]:
+		await command("set_consignes", {"axe": axe, "valeur": depart[axe]})
+	await settle(10)
+	verifier(depart, "retour aux réglages du coup d'envoi")
+	# Fermetures, comme le menu « Cris ».
+	await ouvrir_liste()
+	var croix := bouton("MatchExpressFermer")
+	check(croix != null and croix.is_visible_in_tree(), "✕ dans la liste")
+	if croix != null: croix.pressed.emit()
+	await settle(6)
+	check(not express().liste_ouverte() and not bool(express().bouton.get_meta("ouvert", true)), "✕ ferme la liste")
+	await ouvrir_liste()
+	var calque := root.find_child("MatchExpressMenu", true, false) as Control
+	if calque != null:
+		var clic := InputEventMouseButton.new()
+		clic.button_index = MOUSE_BUTTON_LEFT
+		clic.pressed = true
+		calque.gui_input.emit(clic)
+	await settle(6)
+	check(not express().liste_ouverte(), "clic à côté : liste fermée")
+	await ouvrir_liste()
+	await touche(KEY_ESCAPE)
+	var v := surface()
+	check(not express().liste_ouverte(), "Échap ferme la liste")
+	check(v != null and not (is_instance_valid(v.menu) and v.menu.visible), "Échap n'ouvre pas le menu du match par-dessus")
+	await ouvrir_liste()
+	bouton("MatchBetweenShouts").pressed.emit()
+	await settle(10)
+	check(banc().menu_ouvert() and not express().liste_ouverte(), "« Cris » ouvert : la liste « Express » se ferme")
+	bouton("MatchExpressBouton").pressed.emit()
+	await settle(10)
+	check(express().liste_ouverte() and not banc().menu_ouvert(), "« Express » ouvert : le menu « Cris » se ferme")
+	await fermer_liste()
+
+## Au prochain arrêt de jeu le moteur applique : la pastille reste juste, sans « ⧗ ».
+func arret_de_jeu() -> void:
+	await cliquer("ballon")
+	await fermer_liste()
+	Engine.time_scale = 8.0
+	var fin := Time.get_ticks_msec() + 240000
+	while Time.get_ticks_msec() < fin and express() != null and express()._en_attente("ballon") and not live().get("finished", false):
+		await causerie()
+		await pause(false)
+		await reprendre_arret()
+		await settle(4)
+	Engine.time_scale = 1.0
+	if not await until(func(): return direct_pret(), 60000):
+		check(false, "direct toujours là après l'arrêt de jeu")
+		return
+	check(not express()._en_attente("ballon"), "appliqué au prochain arrêt de jeu")
+	await allumee_est("ballon", "après l'arrêt de jeu")
+	check(express().bouton.text == "Express", "plus de « ⧗ » sur le bouton (%s)" % express().bouton.text)
+	await fermer_liste()
+
+## La pause demandée au clavier peut attendre la minute en cours : la réponse du moteur est attendue.
+func en_pause(valeur: bool) -> bool:
+	return await until(func(): return bool(live().get("paused", not valeur)) == valeur, 10000)
+
+## Espace et T gardent leur rôle, liste fermée comme ouverte ; captures liste fermée / ouverte.
+func touches() -> void:
+	await pause_en_2d()
+	if not vue_2d():
+		check(false, "écran 2D pour les touches")
+		return
+	root.gui_release_focus()
+	await touche(KEY_SPACE)
+	check(await en_pause(false), "Espace relance le match")
+	await touche(KEY_SPACE)
+	check(await en_pause(true), "Espace le met en pause")
+	await pause_en_2d()
+	await ouvrir_liste()
+	await touche(KEY_SPACE)
+	check(await en_pause(false) and express().liste_ouverte(), "liste ouverte : Espace relance, la liste reste")
+	await touche(KEY_SPACE)
+	await en_pause(true)
+	await pause_en_2d()
+	for t: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(t)
+		await fermer_liste()
+		root.gui_release_focus()
+		await settle(6)
+		await capture("final-fermee-%d" % t.x)
+		var etat: Label = between().phase
+		check(not etat.is_visible_in_tree() or etat.get_theme_font("font").get_string_size(etat.text, HORIZONTAL_ALIGNMENT_LEFT, -1, etat.get_theme_font_size("font_size")).x <= etat.size.x + 1.0,
+			"%d : l'état du jeu n'est jamais coupé (%s, %d px)" % [t.x, etat.text, int(etat.size.x)])
+		var lien: Button = bouton("MatchBetweenShouts")
+		check(express().bouton.get_theme_stylebox("normal").get_margin(SIDE_LEFT) == lien.get_theme_stylebox("normal").get_margin(SIDE_LEFT), "%d : liste fermée, « Express » habillé comme « Cris »" % t.x)
+		await ouvrir_liste()
+		await settle(10)
+		var liste := root.find_child("MatchExpressListe", true, false) as Control
+		var r: Rect2 = express().bouton.get_global_rect()
+		check(liste != null and Rect2(Vector2.ZERO, Vector2(root.size)).grow(1.0).encloses(liste.get_global_rect()) and liste.get_global_rect().position.y >= r.end.y and liste.get_global_rect().position.y - r.end.y < 24.0,
+			"%d : liste entière, juste sous son bouton (%s / %s)" % [t.x, str(liste.get_global_rect()) if liste != null else "?", str(r)])
+		await capture("final-ouverte-%d" % t.x)
+	await fermer_liste()
+	await touche(KEY_T)
+	var v := surface()
+	check(v != null and v.equipe.visible, "T ouvre la fenêtre Équipe")
+	await touche(KEY_ESCAPE)
+	check(v != null and not v.equipe.visible, "Échap la referme")
+
+## Temps fort 3D : la même bande sert, la liste s'y ouvre et un clic compte.
+func trois_d() -> void:
+	var en_3d := false
+	var limite := Time.get_ticks_msec() + 240000
+	while not en_3d and regie() != null and not live().get("finished", false) and Time.get_ticks_msec() < limite:
+		await causerie()
+		await pause(false)
+		await reprendre_arret()
+		Engine.time_scale = 8.0
+		await until(func(): return temps_fort_3d() or regie() == null or bool(live().get("paused", false)), 20000)
+		Engine.time_scale = 1.0
+		if not temps_fort_3d(): continue
+		await pause(true)
+		await settle(10)
+		en_3d = temps_fort_3d()
+	print("CONSIGNES_EXPRESS temps fort 3D : %s, minute %d" % [en_3d, int(live().get("minute", 0))])
+	check(en_3d, "temps fort 3D à l'écran")
+	if not en_3d: return
+	check(direct_pret(), "« Express » dans la bande pendant le temps fort 3D")
+	await allumee_est("ballon", "en 3D")
+	await cliquer("bonus")
+	verifier(avec(depart, reglages("bonus")), "en 3D : clic pris en compte")
+	await allumee_est("bonus", "en 3D après clic")
+	await capture("final-3d-2560")
+	await fermer_liste()
+
+func mi_temps() -> void:
+	var limite := Time.get_ticks_msec() + 600000
+	Engine.time_scale = 8.0
+	await taille(Vector2i(960, 540), 4)
+	while Time.get_ticks_msec() < limite and int(live().get("minute", 0)) < 45 and not live().get("finished", false):
+		await causerie()
+		await pause(false)
+		await reprendre_arret()
+		await settle(2)
+	Engine.time_scale = 1.0
+	await taille(Vector2i(2560, 1440), 10)
+	if not await until(vue_2d, 180000):
+		check(false, "écran 2D après la mi-temps (minute %d)" % int(live().get("minute", 0)))
+		return
+	await pause_en_2d()
+	print("CONSIGNES_EXPRESS seconde mi-temps, minute %d" % int(live().get("minute", 0)))
+	await allumee_est("bonus", "après la mi-temps")
+	await cliquer("bonus")
+	verifier(depart, "après la mi-temps, recliquer rend les réglages d'avant")
+	await allumee_est("", "éteinte")
+	await cliquer("ballon")
+	await fermer_liste()
+
+## Autre rencontre, puis la même relancée : les réglages d'avant sont oubliés.
+func nouveau_match() -> void:
+	for fichier: String in ["monde2.json", "monde.json"]:
+		if not await lancer(fichier): return
+		await pause_en_2d()
+		var memoire: Dictionary = express()._memoire()
+		check(str(memoire.id).is_empty() and memoire.avant.is_empty() and memoire.envois.is_empty(), "%s : mémoire remise à zéro (%s)" % [fichier, str(memoire)])
+		var neuf := relever()
+		var lue: String = express().allumee()
+		await cliquer("points")
+		if lue != "points":
+			verifier(avec(neuf, reglages("points")), "%s : clic au nouveau match" % fichier)
+			await cliquer("points")
+			verifier(neuf, "%s : recliquer rend les réglages de ce match" % fichier)
+		await cliquer("camp")
+		await fermer_liste()
+
+func finir() -> void:
+	Engine.time_scale = 1.0
+	print("CONSIGNES_EXPRESS checks=%d failures=%d" % [checks, failures.size()])
+	for f in failures: print("  - ", f)
+	app.closing = true
+	app.bridge.stop()
+	quit(0 if failures.is_empty() else 1)

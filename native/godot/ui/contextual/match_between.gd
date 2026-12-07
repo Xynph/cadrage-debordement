@@ -335,6 +335,8 @@ func _page() -> void:
 	for noeud: Control in noeuds_barre: barre.add_child(noeud)
 	# Bouton « Banc » (idée FM27 n° 34, menu déroulant comme dans FM) : cris d'équipe, à un joueur, ajustements, ailes.
 	load("res://ui/contextual/match_banc_fm.gd").poser(self, barre, page)
+	# Bouton « Express » (consignes en un clic), juste avant « Cris ».
+	load("res://ui/contextual/match_consignes_express.gd").poser(self, barre)
 	_page_d3(page)
 
 ## Pied : les raccourcis de l'écran et où trouver ce qui n'y est pas (vitesse, autres matchs).
@@ -905,6 +907,8 @@ func update_frame(model: Dictionary, live: Dictionary, direct: Dictionary, appli
 	if bulles != null: bulles.rafraichir()
 	var banc_fm := get_node_or_null("MatchFmBanc")
 	if banc_fm != null: banc_fm.rafraichir()
+	var express := get_node_or_null("MatchExpress")
+	if express != null: express.rafraichir()
 	_remplir_journee(model, direct, equipes)
 	_remplir_bonus(model, live, direct)
 	_niveaux = direct.get("niveaux", [])
