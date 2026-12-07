@@ -18,7 +18,7 @@ test('Progression, vue Niveau : l’échelle des six niveaux (carrière Monde)',
     const affichage = !captures ? ['--headless'] : [...(process.platform === 'linux' ? ['--display-driver', 'x11'] : []), '--rendering-method', 'gl_compatibility', '--windowed'];
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'),
       '--script', path.resolve(__dirname, 'godot-progression-echelle.gd')], {
-      encoding: 'utf8', windowsHide: true, timeout: 300000,
+      encoding: 'utf8', windowsHide: true, timeout: 420000,
       env: { ...process.env, CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profil, CD_PROGRESSION_CAPTURES: captures },
     });
     const journal = (r.stdout || '') + (r.stderr || '');

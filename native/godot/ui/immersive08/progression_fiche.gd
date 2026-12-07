@@ -404,10 +404,10 @@ static func _cadre_y(courbe: Courbe, vals: Array) -> void:
 ## Couleur de chaque nom de niveau, d'Amateur à Classe mondiale (maquette choisie).
 const COULEURS_PALIER := [Color("ff7b7b"), Color("ffae5e"), Color("e7d35a"), Color("6fe08f"), Color("7db4ff"), Color("c4a0ff")]
 const RANGS := 18      ## une marche par lettre, E- à S+
-const MARCHE := 40.0
 const ECHELLE_HAUT := 84.0
+const ECHELLE_BAS := 778.0   ## sous la dernière marche : la place du visage, puis les saisons
 const COLONNE_AUJ := 650.0
-const PAS_SAISON := 140.0
+const PAS_SAISON := 118.0
 
 ## Sens sur 12 mois dans le langage du jeu : ▲▲ ▲ = ▼ ▼▼.
 static func signe(ecart_: float) -> String:
@@ -419,31 +419,32 @@ static func signe(ecart_: float) -> String:
 static func couleur_sens(ecart_: float) -> Color:
 	return Charte.GAIN if ecart_ >= 1.0 else Charte.PERTE if ecart_ <= -1.0 else Charte.IVOIRE_3
 
-## Marches de chaque niveau (7 bornes, 0 à 18) face aux lettres : les lettres sont relatives à notre effectif (`ref`),
-## les noms sont absolus. Les six restent visibles (une marche au moins) et le joueur reste face à son niveau
-## (`marche` : sa lettre, `famille` : son niveau, -1 si inconnu).
+## Marches de chaque niveau (7 bornes) face aux lettres : les lettres sont relatives à notre effectif (`ref`), les noms
+## sont absolus. Le joueur est toujours en face de son niveau (`marche` : sa lettre, `famille` : son niveau, -1 si
+## inconnu). Un niveau qui ne tient dans aucune lettre (sous E-, au-dessus de S+) reçoit sa propre marche sans lettre :
+## la première borne peut être sous 0 et la dernière au-dessus de 18. Les six noms ont une marche au moins.
 static func bornes_paliers(ref: float, marche: int, famille: int) -> Array[int]:
 	var b: Array[int] = [0]
-	for k in Notation.SEUILS.size():
-		var rang := roundi(Notation.REFERENCE + (float(Notation.SEUILS[k]) - ref) / Notation.PAS)
-		b.append(clampi(rang, b[k] + 1, RANGS - (5 - k)))
-	b.append(RANGS)
+	for seuil: float in Notation.SEUILS:
+		b.append(clampi(roundi(Notation.REFERENCE + (seuil - ref) / Notation.PAS), 0, RANGS))
+	var ancre := 2
 	if marche >= 0 and famille >= 0:
-		for k in range(1, 6):
-			b[k] = mini(b[k], marche - (famille - k)) if k <= famille else maxi(b[k], marche + k - famille)
-		for k in range(1, 6): b[k] = clampi(b[k], b[k - 1] + 1, RANGS - (6 - k))
+		ancre = famille
+		if famille > 0: b[famille] = mini(b[famille], marche)
+		if famille < 5: b[famille + 1] = maxi(b[famille + 1], marche + 1)
+	for k in range(mini(ancre, 4), 0, -1): b[k] = mini(b[k], b[k + 1] - 1)
+	for k in range(maxi(ancre + 1, 2), 6): b[k] = maxi(b[k], b[k - 1] + 1)
+	b[0] = mini(0, b[1] - 1)
+	b.append(maxi(RANGS, b[5] + 1))
 	return b
 
-static func _centre_marche(i: int) -> float:
-	return ECHELLE_HAUT + (RANGS - i - 0.5) * MARCHE
-
-## Saisons passées montrées (les deux dernières), de la plus ancienne à la plus récente : {saison, marche, texte}.
+## Saisons passées montrées (les trois dernières), de la plus ancienne à la plus récente : {saison, marche, texte}.
 static func saisons_passees(app: Control, player: Dictionary) -> Array:
 	var record := Academy.professional_progress(app, str(player.get("id", "")))
 	var development: Dictionary = record.get("development", {}) if record.get("development") is Dictionary else {}
 	var history: Array = development.get("history", []) if development.get("history") is Array else []
 	var sortie: Array = []
-	for an: Variant in history.slice(maxi(0, history.size() - 2)):
+	for an: Variant in history.slice(maxi(0, history.size() - 3)):
 		if not an is Dictionary: continue
 		# Fin de saison en lettre du staff (échelle du Niveau) : jamais le chiffre du moteur.
 		var fin := Notation.lettre_passee(app.model, player, an.get("end"))
@@ -497,6 +498,10 @@ static func _echelle(carte: Control, app: Control, player: Dictionary) -> void:
 	var potentiel := int(note.potentiel)
 	var famille := int(note.palier.bas)
 	var bornes := bornes_paliers(Notation.reference_effectif(app.model), marche, famille)
+	var base: int = bornes[0]
+	var m := (ECHELLE_BAS - ECHELLE_HAUT) / float(bornes[6] - base)
+	var y_borne := func(i: int) -> float: return ECHELLE_BAS - (i - base) * m
+	var centre := func(i: int) -> float: return ECHELLE_BAS - (i - base + 0.5) * m
 	var echelle := Control.new()
 	echelle.name = "ProgressionEchelle"
 	echelle.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -505,40 +510,42 @@ static func _echelle(carte: Control, app: Control, player: Dictionary) -> void:
 	# Bandes des lettres.
 	for k in 6:
 		var teinte_lettre := Notation.couleur(3 * k + 1)
-		var haut := ECHELLE_HAUT + (RANGS - 3 * (k + 1)) * MARCHE
-		D.rect(echelle, Rect2(214, haut + 1, 616, 3 * MARCHE - 2), Color(teinte_lettre, .15), 4)
-		D.rect(echelle, Rect2(214, haut + 1, 6, 3 * MARCHE - 2), teinte_lettre, 3)
-		Notation.pastille(echelle, 236, haut + 1.5 * MARCHE, 3 * k + 1, 36, "ProgressionEchelleLettre%d" % k)
+		var haut: float = y_borne.call(3 * (k + 1))
+		D.rect(echelle, Rect2(214, haut + 1, 616, 3 * m - 2), Color(teinte_lettre, .15), 4)
+		D.rect(echelle, Rect2(214, haut + 1, 6, 3 * m - 2), teinte_lettre, 3)
+		Notation.pastille(echelle, 236, haut + 1.5 * m, 3 * k + 1, 36, "ProgressionEchelleLettre%d" % k)
+	# Marches hors des lettres (niveau sous E- ou au-dessus de S+).
+	for i in range(base, bornes[6]):
+		if i < 0 or i >= RANGS: D.rect(echelle, Rect2(214, y_borne.call(i + 1) + 1, 616, m - 2), Color(Charte.IVOIRE, .05), 4)
 	# Les six niveaux, en regard.
 	for f in 6:
-		var haut := ECHELLE_HAUT + (RANGS - bornes[f + 1]) * MARCHE
-		var h := (bornes[f + 1] - bornes[f]) * MARCHE
+		var haut: float = y_borne.call(bornes[f + 1])
+		var h := (bornes[f + 1] - bornes[f]) * m
 		var courant := f == famille
 		var couleur: Color = COULEURS_PALIER[f]
-		D.rect(echelle, Rect2(202, haut + 3, 4, h - 6), couleur, 2)
+		D.rect(echelle, Rect2(202, haut + 3, 4, h - 6), couleur, 2).name = "ProgressionPalierBarre%d" % f
 		var nom := D.text(echelle, 192, haut + h / 2.0 + (9 if courant else 7), str(Notation.PALIERS[f]).to_upper(), 24 if courant else 19, couleur, 800 if courant else 700, 184, HORIZONTAL_ALIGNMENT_RIGHT)
 		nom.name = "ProgressionPalier%d" % f
 		nom.set_meta("courant", courant)
 		nom.set_meta("marches", Vector2i(bornes[f], bornes[f + 1]))
 	if marche < 0:
-		D.text(echelle, 522, ECHELLE_HAUT + 9 * MARCHE, "?", 64, Charte.IVOIRE_3, 800, 80, HORIZONTAL_ALIGNMENT_CENTER)
+		D.text(echelle, 522, (ECHELLE_HAUT + ECHELLE_BAS) / 2.0, "?", 64, Charte.IVOIRE_3, 800, 80, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	var passees := saisons_passees(app, player)
 	var parcours := Parcours.new()
 	parcours.name = "ProgressionParcours"
 	parcours.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for i in passees.size():
-		parcours.points.append(Vector2(COLONNE_AUJ - PAS_SAISON * (passees.size() - i), _centre_marche(passees[i].marche)))
-	var auj := Vector2(COLONNE_AUJ, _centre_marche(marche))
+		parcours.points.append(Vector2(COLONNE_AUJ - PAS_SAISON * (passees.size() - i), centre.call(passees[i].marche)))
+	var auj := Vector2(COLONNE_AUJ, centre.call(marche))
 	parcours.points.append(auj)
-	var loin := potentiel - marche >= 2
+	var loin := potentiel >= 0 and (potentiel - marche) * m >= 76.0
 	if loin:
 		parcours.fleche_de = auj + Vector2(0, -42)
-		parcours.fleche_a = Vector2(auj.x, _centre_marche(potentiel) + 36)
+		parcours.fleche_a = Vector2(auj.x, centre.call(potentiel) + 36)
 		if parcours.fleche_a.y > parcours.fleche_de.y - 8: parcours.fleche_a = parcours.fleche_de
 	echelle.add_child(parcours)
 	D.place(parcours, Rect2(0, 0, 854, 914))
-	var bas_echelle := ECHELLE_HAUT + RANGS * MARCHE
 	for i in passees.size():
 		var p: Vector2 = parcours.points[i]
 		var an: Dictionary = passees[i]
@@ -549,12 +556,16 @@ static func _echelle(carte: Control, app: Control, player: Dictionary) -> void:
 		point.tooltip_text = "%s · %s" % [G.season_label(an.saison), an.texte]
 		point.mouse_filter = Control.MOUSE_FILTER_PASS
 		# La lettre passe sous le point quand le trait repart vers le haut.
-		var dessous: bool = parcours.points[i + 1].y < p.y
-		D.text(echelle, p.x, p.y + (40 if dessous and an.marche > 0 else -20), Notation.texte_lettre(an.marche), 22, Notation.couleur(3 * int(an.marche / 3) + 1), 800, 60, HORIZONTAL_ALIGNMENT_CENTER)
-		D.text(echelle, p.x, bas_echelle + 32, _saison_courte(an.saison), 19, Charte.IVOIRE_3, 700, 110, HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(echelle, auj.x, bas_echelle + 32, _saison_courte(app.model.get("meta", {}).get("season")), 19, Charte.IVOIRE, 700, 110, HORIZONTAL_ALIGNMENT_CENTER).name = "ProgressionSaisonCourante"
+		var dessous: bool = parcours.points[i + 1].y < p.y and p.y + 44 < ECHELLE_BAS
+		D.text(echelle, p.x, p.y + (40 if dessous else -20), Notation.texte_lettre(an.marche), 22, Notation.couleur(3 * int(an.marche / 3) + 1), 800, 60, HORIZONTAL_ALIGNMENT_CENTER)
+		_colonne_saison(echelle, p.x, an.saison, an.texte, Charte.IVOIRE_3, "ProgressionSaisonBilan%d" % i)
+	# Saison en cours : lettre de la reprise → lettre d'aujourd'hui.
+	var record := Academy.professional_progress(app, str(player.get("id", "")))
+	var development: Dictionary = record.get("development", {}) if record.get("development") is Dictionary else {}
+	var reprise := Notation.lettre_passee(app.model, player, development.get("seasonStart"))
+	_colonne_saison(echelle, auj.x, app.model.get("meta", {}).get("season"), "%s → %s" % [Notation.texte_note(reprise), Notation.texte_lettre(marche)] if int(reprise.bas) >= 0 else "", Charte.IVOIRE, "ProgressionSaisonCourante")
 	# Le joueur, posé sur sa marche.
-	D.rect(echelle, Rect2(auj.x - 42, auj.y - 42, 84, 84), Charte.PANNEAU, 42)
+	D.rect(echelle, Rect2(auj.x - 42, auj.y - 42, 84, 84), Charte.PANNEAU, 42).name = "ProgressionEchelleSocle"
 	var visage: Control = load("res://ui/immersive08/centre_visuel.gd").portrait(echelle, Rect2(auj.x - 38, auj.y - 38, 76, 76), player, Notation.couleur(marche), true)
 	visage.name = "ProgressionEchelleAuj"
 	visage.set_meta("lettre", Notation.texte_lettre(marche))
@@ -565,15 +576,24 @@ static func _echelle(carte: Control, app: Control, player: Dictionary) -> void:
 	if potentiel < 0: return
 	var lettre_p := Notation.texte_lettre(potentiel)
 	if loin:
-		var y := _centre_marche(potentiel)
+		var y: float = centre.call(potentiel)
 		var disque := Notation.pastille_noeud(echelle, auj.x - 31, y, potentiel, 62, "ProgressionEchellePotentiel")
 		disque.set_meta("lettre", lettre_p)
-		_etiquette(echelle, auj.x - 210, y - 17, "POTENTIEL", COULEURS_PALIER[4], "ProgressionEchellePotentielTexte", 34, false, "star")
+		# « Potentiel » à gauche du disque, à droite si un point de saison occupe la place.
+		var gauche := true
+		for i in passees.size():
+			if parcours.points[i].x > auj.x - 225 and absf(parcours.points[i].y - y) < 44: gauche = false
+		_etiquette(echelle, auj.x - 210 if gauche else auj.x + 40, y - 17, "POTENTIEL", COULEURS_PALIER[4], "ProgressionEchellePotentielTexte", 34, false, "star")
 	else:
 		# Proche de son plafond : une pilule au-dessus du visage (dessous tout en haut de l'échelle).
-		var y := auj.y - 84 if marche < RANGS - 2 else auj.y + 50
+		var y := auj.y - 84 if auj.y - 84 >= ECHELLE_HAUT - 8 else auj.y + 50
 		_etiquette(echelle, auj.x, y, "POTENTIEL " + lettre_p, COULEURS_PALIER[4], "ProgressionEchellePotentiel", 34, true, "star")
 		(echelle.get_node("ProgressionEchellePotentiel") as Control).set_meta("lettre", lettre_p)
+
+## Pied d'une colonne : la saison, puis ses lettres de début et de fin.
+static func _colonne_saison(parent: Control, x: float, saison: Variant, bilan: String, encre: Color, id: String) -> void:
+	D.text(parent, x, ECHELLE_BAS + 46, _saison_courte(saison), 19, encre, 700, 112, HORIZONTAL_ALIGNMENT_CENTER).name = id
+	if not bilan.is_empty(): D.text(parent, x, ECHELLE_BAS + 72, bilan, 18, Charte.IVOIRE_2, 700, 114, HORIZONTAL_ALIGNMENT_CENTER).name = id + "Lettres"
 
 ## Petite courbe 12 mois d'une qualité (sans chiffre) ; une place vide coupe le trait.
 class MiniTrace extends Control:
@@ -678,6 +698,17 @@ static func _construire_niveau(page: Control, app: Control, player: Dictionary, 
 		if avant < 0.0 or int(note.niveau) < 0: break
 		var d := float(note.niveau) - avant
 		x += _etiquette(gauche, x, 862, "%s %s · 12 MOIS" % [signe(d), "EN HAUSSE" if d >= 1.0 else "EN BAISSE" if d <= -1.0 else "STABLE"], Charte.IVOIRE_2 if d == 0.0 else couleur_sens(d), "ProgressionSensNiveau", 38) + 12
+		# Forme du Niveau mois par mois (sans chiffre).
+		if niv.slice(0, 12).any(func(z: Variant) -> bool: return z != null):
+			var fond := D.rect(gauche, Rect2(x, 862, 170, 38), Charte.PANNEAU_2, Charte.RAYON_PILULE)
+			var trace := MiniTrace.new()
+			trace.name = "ProgressionCourbeNiveau"
+			trace.serie = niv
+			trace.couleur = Charte.IVOIRE_2 if d == 0.0 else couleur_sens(d)
+			trace.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			fond.add_child(trace)
+			D.place(trace, Rect2(16, 7, 138, 24))
+			x += 182
 		break
 	if int(note.niveau) >= 0 and int(note.potentiel) > int(note.niveau):
 		x += _etiquette(gauche, x, 862, "%s → %s" % [Notation.texte_lettre(note.niveau), Notation.texte_lettre(note.potentiel)], COULEURS_PALIER[4], "ProgressionMarge", 38) + 12

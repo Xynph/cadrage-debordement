@@ -4,6 +4,7 @@ const Flow = preload("helpers/contextual_flow.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Progression = preload("res://ui/immersive08/progression_fiche.gd")
 const Academy = preload("res://ui/immersive08/academy_canvas.gd")
+const C = preload("res://ui/immersive08/components.gd")
 const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 var app: Control
 var failures: Array[String] = []
@@ -76,12 +77,13 @@ func controles(joueur: Dictionary, taille: String) -> void:
 		if nom == null: continue
 		noms.append(nom.text)
 		var m: Vector2i = nom.get_meta("marches")
-		check(m.x == bas and m.y > m.x, "%s : niveau %d à sa place, une marche au moins %s" % [taille, f, str(m)])
+		if f == 0: check(m.x <= 0, "%s : l'échelle commence à Amateur" % taille)
+		check((f == 0 or m.x == bas) and m.y > m.x, "%s : niveau %d à sa place, une marche au moins %s" % [taille, f, str(m)])
 		bas = m.y
 		if nom.get_meta("courant", false):
 			courants.append(nom.text)
 			check(int(note.niveau) >= m.x and int(note.niveau) < m.y, "%s : le joueur est en face de son niveau" % taille)
-	check(noms == Notation.PALIERS.map(func(n: String) -> String: return n.to_upper()) and bas == 18, "%s : les six niveaux nommés %s" % [taille, str(noms)])
+	check(noms == Notation.PALIERS.map(func(n: String) -> String: return n.to_upper()) and bas >= 18, "%s : les six niveaux nommés %s" % [taille, str(noms)])
 	check(courants == [str(note.palier.texte).to_upper()], "%s : niveau du bandeau mis en avant %s" % [taille, str(courants)])
 	var visage := node("ProgressionEchelleAuj")
 	var bandeau := node("PlayerGlobalRating")
@@ -101,17 +103,16 @@ func run() -> void:
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
 
-	# Marches des niveaux : quel que soit le club, six noms, dans l'ordre, le joueur en face du sien.
-	for ref in [45.0, 62.0, 75.0, 86.0, 95.0]:
-		for valeur in [20.0, 55.0, 60.0, 70.0, 80.0, 86.0, 92.0]:
-			var marche := Notation.indice(valeur, ref)
-			var famille: int = Notation.palier({"niveau": valeur}).bas
-			var b := Progression.bornes_paliers(ref, marche, famille)
-			var croissantes := b.size() == 7 and b[0] == 0 and b[6] == 18
-			for k in 6: croissantes = croissantes and b[k + 1] > b[k]
-			# Aux deux bouts de l'échelle des lettres, les six noms gardent leur marche : le joueur extrême peut en sortir.
-			var possible := marche >= famille and marche <= 12 + famille
-			check(croissantes and (not possible or (marche >= b[famille] and marche < b[famille + 1])), "Marches %s/%s : %s" % [ref, valeur, str(b)])
+	# Marches des niveaux : toute lettre avec tout niveau, quel que soit le club ; six noms, le joueur en face du sien.
+	var fautes: Array[String] = []
+	for ref in [40.0, 55.0, 62.0, 70.0, 78.0, 86.0, 95.0]:
+		for marche in 18:
+			for famille in 6:
+				var b := Progression.bornes_paliers(ref, marche, famille)
+				var bon := b.size() == 7 and b[0] <= 0 and b[6] >= 18 and b[6] - b[0] <= 23 and marche >= b[famille] and marche < b[famille + 1]
+				for k in 6: bon = bon and b[k + 1] > b[k]
+				if not bon: fautes.append("%s/%d/%d %s" % [ref, marche, famille, str(b)])
+	check(fautes.is_empty(), "Marches : %d faute(s) %s" % [fautes.size(), str(fautes.slice(0, 6))])
 	check([2.0, 1.0, 0.0, -1.0, -3.0].map(func(v: float) -> String: return Progression.signe(v)) == ["▲▲", "▲", "=", "▼", "▼▼"], "Langage des flèches")
 
 	app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
@@ -173,11 +174,13 @@ func run() -> void:
 	check(record.get("development") is Dictionary, "Suivi individuel du joueur")
 	if not record.get("development") is Dictionary: return finish()
 	var n := float(joueur.rating)
+	record.development.seasonStart = n - 2
 	record.development.history = [{"season": 1, "start": n - 12, "end": n - 8}, {"season": 2, "start": n - 8, "end": n - 4}, {"season": 3, "start": n - 4, "end": n - 2}]
 	app.model.meta.season = 4
 	app._render()
 	await settle(12)
-	check(node("ProgressionSaison0") != null and node("ProgressionSaison1") != null and node("ProgressionSaison2") == null, "Deux dernières saisons en points")
+	check(node("ProgressionSaison0") != null and node("ProgressionSaison2") != null and node("ProgressionSaison3") == null, "Trois dernières saisons en points")
+	check(node("ProgressionSaisonBilan0Lettres") != null and node("ProgressionSaisonCouranteLettres") != null, "Début et fin de saison écrits sous chaque colonne")
 	for taille: Vector2i in TAILLES:
 		root.size = taille
 		await settle()
@@ -204,4 +207,63 @@ func run() -> void:
 	check(grille.find_children("ProgressionSens_*", "Label", true, false).is_empty() and grille.find_children("ProgressionTrace_*", "", true, false).is_empty(), "Fourchettes : ni sens ni petite courbe")
 	lisible("fourchettes")
 	await capture("niveau-fourchettes-1920x1080")
+	await effectifs()
 	finish()
+
+## Tout l'effectif de plusieurs clubs, en petite fenêtre (cas le plus serré) puis à 1920 : le visage est en face de
+## son niveau, ne touche pas la saison, et les six noms ne se chevauchent pas.
+func effectifs() -> void:
+	for club in [102, 0, 29]:
+		app._command("new_career", {"mode": "world-champ", "club": club, "start": "premiers-clubs"})
+		await wait_idle()
+		await Flow.settle_club_meetings(app, self, check)
+		if is_instance_valid(app.coach): app.coach.disable()
+		for taille: Vector2i in [TAILLES[0], TAILLES[1]]:
+			root.size = taille
+			await settle()
+			app._render()
+			await settle()
+			var fautes: Array[String] = []
+			var hors := 0
+			var cible := ""
+			for p: Dictionary in app.model.squad:
+				var note := Notation.resume(app.model, p, true)
+				if int(note.niveau) < 0: continue
+				var carte := Control.new()
+				app.add_child(carte)
+				Progression._echelle(carte, app, p)
+				var visage := carte.find_child("ProgressionEchelleSocle", true, false) as Control
+				var barre := carte.find_child("ProgressionPalierBarre%d" % int(note.palier.bas), true, false) as Control
+				var saison := carte.find_child("ProgressionSaisonCourante", true, false) as Control
+				var centre := visage.position.y + visage.size.y / 2.0
+				if centre < barre.position.y - 2 or centre > barre.position.y + barre.size.y + 2: fautes.append(str(p.name) + " : pas en face de " + str(note.palier.texte))
+				if visage.position.y + visage.size.y > saison.position.y + 1: fautes.append(str(p.name) + " : touche la saison")
+				var plus_bas := INF
+				for f in 6:
+					var nom := carte.find_child("ProgressionPalier%d" % f, true, false) as Label
+					var milieu := nom.position.y + nom.size.y / 2.0
+					if milieu > plus_bas - 10.0 * C.density: fautes.append(str(p.name) + " : noms serrés " + str(f))
+					plus_bas = milieu
+				var marches: Vector2i = (carte.find_child("ProgressionPalier0", true, false) as Label).get_meta("marches")
+				if marches.x < 0 or (carte.find_child("ProgressionPalier5", true, false) as Label).get_meta("marches").y > 18:
+					hors += 1
+					if cible.is_empty() and (int(note.niveau) == 0 or int(note.niveau) >= 15): cible = str(p.id)
+				carte.free()
+			check(fautes.is_empty(), "Club %d %dx%d : %d joueurs, %d faute(s) %s" % [club, taille.x, taille.y, app.model.squad.size(), fautes.size(), str(fautes.slice(0, 6))])
+			print("PROGRESSION ECHELLE club ", club, " : ", app.model.squad.size(), " joueurs, ", hors, " avec une marche hors lettres")
+			if taille == TAILLES[1] and not cible.is_empty():
+				app.management_ui.erase("progression")
+				app.management_ui.immersive_player_tab = 4
+				app._navigate("Effectif")
+				await settle()
+				app.navigation_controller.open_entity({"kind": "player", "id": cible})
+				await settle()
+				(node("ProgressionVue_niveau") as Button).pressed.emit()
+				await settle()
+				for autre: Vector2i in TAILLES:
+					root.size = autre
+					await settle()
+					app._render()
+					await settle(12)
+					lisible("bout d'échelle %d %dx%d" % [club, autre.x, autre.y])
+					await capture("niveau-bout-club%d-%dx%d" % [club, autre.x, autre.y])
