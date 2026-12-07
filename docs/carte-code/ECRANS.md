@@ -149,6 +149,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · onglet Passerelles | `ui/immersive08/academy_passerelles.gd` | `_pathways` |
 | · onglet Encadrement | `ui/immersive08/academy_encadrement.gd` | `_staff_page` |
 | Centre de formation | `ui/immersive08/centre_canvas.gd`, `centre_*.gd` | `build` L21 |
+| Centre · Parcours, fenêtre d'un Espoir (maquette « Trois blocs » : Son plan, Son travail, Son avenir, Lui parler ; posée sur toute la coque, aussi ouverte depuis Passerelle pro) | `ui/immersive08/centre_parcours_fenetre.gd` (appelée par `centre_visuel.gd` `fenetre_parcours`) ; test `tests/godot-centre-parcours-fenetre.cjs` | `ouvrir`, `_plan`, `_travail`, `_avenir`, `_parler` |
 | Centre de formation, affichage compact (fenêtre sous 1280 × 720, parcours actifs) : fichier public (`build`, `_remplir`) ← sa chaîne ci-dessous | `ui/immersive08/centre_compact.gd` | `build` L13, `_remplir` L39 |
 | Centre compact : socle (préchargements, consts, toile des petites fenêtres, petites pièces de dessin) | `ui/immersive08/centre_compact_socle.gd` | `_preparer`, `_fenetre`, `_zone` |
 | Centre compact : pièces composées (pilule, panneau, jauges, blason), tuile, en-tête, onglets | `ui/immersive08/centre_compact_pieces.gd` | `_pilule` L7, `_panneau` L39, `_entete` L184, `_onglets` L210 |
