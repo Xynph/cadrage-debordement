@@ -147,6 +147,11 @@ func _confirmer_promotion(p: Dictionary, annees: int = 0, salaire: Variant = nul
 		envoyer = func(): app._command("academy_promote", args)
 	var bloc := EnPlace.ouvrir(app, self, "AcademyPromoteConfirm", "Promouvoir " + str(p.name), lignes, "Confirmer la promotion", envoyer)
 	D.place(bloc, Rect2(570, STRIP_TOP - 6, 1100, 10))
+	var pay: Variant = p.get("salary") if annees == 0 else salaire
+	if pay is int or pay is float:
+		Jauges.apres_signature(app, float(pay), fin_saison - season + 1 if annees == 0 else annees, Jauges.local_de(app, str(p.id)))
+		var jeu: Control = app
+		bloc.tree_exited.connect(func(): Jauges.retirer(jeu), CONNECT_DEFERRED)
 
 func _cartes() -> void:
 	if cards == null: return

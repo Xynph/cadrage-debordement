@@ -17,6 +17,7 @@ const Outils = preload("res://ui/immersive08/shell_outils.gd")
 const Rail = preload("res://ui/immersive08/shell_rail.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
 const Temps = preload("res://ui/barre_temps.gd")
+const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 
 ## Sauvegarde directe (Ctrl S, Sauvegarder, « Réessayer ») : aucune boîte ; la ligne passe à « Sauvegarde… ».
 static func save_now(app: Control) -> void:
@@ -192,21 +193,37 @@ static func _topbar(parent: Node, app: Control, layout: Control) -> void:
 	# Compte à rebours du prochain match (choix de Léo, 21/11/2026) → avant-match ; il cède la place au fil d'Ariane
 	# et à la recherche réduite (forme courte sans le mot DOM./EXT., ou rien).
 	var Rebours = preload("res://ui/rebours_match.gd")
-	var fil_entier := func(prise: float) -> bool:
+	# Jauges du plafond et des joueurs formés (club soumis à une règle) : la recherche se replie en loupe.
+	var jauges := Jauges.largeur(Jauges.donnees(app))
+	var loupe := C.reach(51.0)
+	var fil_entier := func(prise: float, fil: float) -> bool:
 		var reste := right - prise
-		var recherche := clampf(reste - crumbs_left - minf(crumbs_width, 520.0) - 27.0, 293.0, 400.0)
-		return reste - recherche - 27.0 - crumbs_left >= crumbs_width
+		var recherche := loupe + Jauges.ECART + jauges - 11.0 if jauges > 0.0 else clampf(reste - crumbs_left - minf(crumbs_width, 520.0) - 27.0, 293.0, 400.0)
+		return reste - recherche - 27.0 - crumbs_left >= fil
 	var place_rebours := 0.0
-	for prise: float in [Rebours.PLEINE + Rebours.ECART, Rebours.COURTE + Rebours.ECART]:
-		if fil_entier.call(prise):
-			place_rebours = prise
+	var essais := [[Rebours.PLEINE + Rebours.ECART, crumbs_width], [Rebours.COURTE + Rebours.ECART, crumbs_width]]
+	# Avec les jauges, le fil peut perdre le nom du club (déjà dans le rail) pour garder le compte à rebours.
+	if jauges > 0.0 and crumbs.size() > 1: essais.append([Rebours.COURTE + Rebours.ECART, _crumbs_width(crumbs.slice(1))])
+	for essai: Array in essais:
+		if fil_entier.call(essai[0], essai[1]):
+			place_rebours = essai[0]
 			break
 	right -= Rebours.poser(panel, app, right + 12.0, ch, cy, Callable(Outils, "_shell_button"), place_rebours)
 	# Recherche : 400 (300 px à 1920), réduite jusqu'à 293 (220 px) si le fil manque de place.
 	var search_width := clampf(right - crumbs_left - minf(crumbs_width, 520.0) - 27.0, 293.0, 400.0)
-	var search := _search_field(panel, app, Rect2(right - search_width, cy, search_width, ch))
-	right -= search_width + 27.0
+	var depliee: LineEdit = null
+	if jauges > 0.0:
+		# Dépliée, la recherche couvre exactement les jauges (300 au moins avec une seule règle).
+		var large := maxf(300.0, jauges + Jauges.ECART + loupe)
+		depliee = _search_field(panel, app, Rect2(right - large, cy, large, ch))
+		_replier(depliee, Rect2(right - loupe, cy, loupe, ch), large)
+		right -= loupe + Jauges.ECART
+		right -= Jauges.poser(panel, app, right, Shell.TOPBAR_HEIGHT) + 16.0
+	else:
+		_search_field(panel, app, Rect2(right - search_width, cy, search_width, ch))
+		right -= search_width + 27.0
 	_place_crumbs(panel, app, crumbs, crumbs_left, right, ch, cy)
+	if depliee != null: panel.move_child(depliee, -1)  # par-dessus les jauges : elle reçoit les clics une fois dépliée
 	_continue_button(panel, app, continue_rect)
 	if next_day != null: next_day.focus_neighbor_right = app.primary_button.get_path()
 	if is_instance_valid(app.coach) and app.coach.has_method("installer_bandeau"): app.coach.installer_bandeau(gabi)
@@ -362,6 +379,33 @@ static func _search_field(panel: Control, app: Control, rect: Rect2) -> LineEdit
 			else: field.release_focus())
 	if is_instance_valid(app.navigation_controller): app.navigation_controller.bind_search_field(field)
 	return field
+
+## Recherche repliée en loupe (jauges dans la barre) : le champ reste le même (Ctrl K, clic, Entrée) ; au focus il se
+## déplie vers la gauche par-dessus les jauges, puis se replie en perdant le focus.
+static func _replier(field: LineEdit, replie: Rect2, largeur_ouverte: float) -> void:
+	var ouvert := Rect2(replie.end.x - largeur_ouverte, replie.position.y, largeur_ouverte, replie.size.y)
+	var picto := field.get_node("Picto_loupe") as Control
+	var touche := field.get_node("Touche_CtrlK") as Control
+	var invite := field.placeholder_text
+	field.add_theme_constant_override("minimum_character_width", 0)
+	var deplier := func(oui: bool):
+		for etat: String in ["normal", "focus"]:
+			var style := field.get_theme_stylebox(etat) as StyleBoxFlat
+			style.content_margin_left = C.px(47) if oui else 0.0
+			style.content_margin_right = C.px(Outils._key_width("Ctrl K") + 20.0) if oui else 0.0
+		field.placeholder_text = invite if oui else ""
+		for cle: String in ["font_color", "caret_color", "selection_color"]:
+			field.add_theme_color_override(cle, (C.LINE if cle == "selection_color" else C.IVORY) if oui else Color.TRANSPARENT)
+		touche.visible = oui
+		field.mouse_default_cursor_shape = Control.CURSOR_IBEAM if oui else Control.CURSOR_POINTING_HAND
+		field.z_index = 5 if oui else 0
+		field.set_meta("repliee", not oui)
+		D.place(field, ouvert if oui else replie)
+		D.place(touche, Rect2(ouvert.size.x - Outils._key_width("Ctrl K") - 12.0, (replie.size.y - 27) / 2.0, Outils._key_width("Ctrl K"), 27))
+		D.place(picto, Rect2(16 if oui else (replie.size.x - 21) / 2.0, (replie.size.y - 21) / 2.0, 21, 21))
+	deplier.call(false)
+	field.focus_entered.connect(func(): deplier.call(true))
+	field.focus_exited.connect(func(): deplier.call(false))
 
 ## Continuer : pilule dorée (seul aplat doré de l'écran), texte PANNEAU en Barlow Condensed Bold, bas de casse ;
 ## « Espace » à droite, ou ce qui l'arrête (« Préparer »…). main.gd écrit l'état dans `text` (invisible) : sync_continue
