@@ -63,9 +63,10 @@ const tri = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
  * @param {Map<number,number>} [p.titres] saison → titres gagnés par le club cette saison (archives)
  * @param {function} [p.nation] identifiant de joueur du jeu → code de nation (ex. "FRA"), sinon null
  * @param {function} [p.nomClub] index de club → nom
+ * @param {Array<string|null>} [p.feuille] feuille du moment (model.lineup, maillots 1 à 15) : titulaires des maillots sans légende
  * @returns {object|null} model.legendesClub
  */
-function build({ releve = null, records = null, memoire = null, historiques = null, titres = new Map(), nation = () => null, nomClub = () => null } = {}) {
+function build({ releve = null, records = null, memoire = null, historiques = null, titres = new Map(), nation = () => null, nomClub = () => null, feuille = [] } = {}) {
   if (!releve || !Number.isSafeInteger(releve.club)) return null;
   const data = historiques || require('./records-historiques.json');
   const entree = data.clubs?.[String(releve.club)] ?? null;
@@ -154,6 +155,30 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
     if (n !== undefined) { maillots.set(n, x); pris.add(x); }
   }
   const xv = POSTES.map(([numero, poste]) => ({ numero, poste, joueur: maillots.has(numero) ? vue(maillots.get(numero)) : null }));
+  // Maillot sans légende : le titulaire du moment (lecture seule, jamais compté dans le XV). Celui de la feuille ; sinon,
+  // à son poste, le plus de minutes cette saison puis le meilleur Niveau (puis le repli de poste). Un joueur par maillot.
+  const titulaires = new Map(), occupes = new Set([...maillots.values()].map(x => x.id).filter(Boolean));
+  const minutes = new Map(array(array(releve.saisons).find(l => l[0] === saison)?.[2]).map(j => [j[0], j[1]]));
+  const placer = (numero, id) => { titulaires.set(numero, id); occupes.add(id); };
+  const libre = numero => !maillots.has(numero) && !titulaires.has(numero);
+  for (const [numero] of POSTES) {
+    const id = array(feuille)[numero - 1];
+    if (libre(numero) && effectif.has(id) && fiches.has(id) && !occupes.has(id)) placer(numero, id);
+  }
+  const rangEffectif = [...effectif.values()].filter(e => fiches.has(e[0]) && famille(fiches.get(e[0])[1]))
+    .sort((a, b) => (minutes.get(b[0]) ?? 0) - (minutes.get(a[0]) ?? 0) || (b[1] ?? -1) - (a[1] ?? -1) || tri(a[0], b[0]));
+  for (const passe of [0, 1]) for (const [id] of rangEffectif) {
+    if (occupes.has(id)) continue;
+    const n = FAMILLES[famille(fiches.get(id)[1])][passe].find(libre);
+    if (n !== undefined) placer(n, id);
+  }
+  for (const maillot of xv) {
+    const id = titulaires.get(maillot.numero);
+    if (id === undefined) continue;
+    const f = fiches.get(id);
+    maillot.titulaire = { id, nom: f[0], poste: f[1], nation: f[5] || nation(id) || null, age: entier(f[2]),
+      ...(f[3] ? { appearanceId: f[3] } : {}), ...(f[4] ? { appearanceBankVersion: f[4] } : {}) };
+  }
 
   // Bientôt les adieux : cadres de l'effectif dont la retraite est annoncée pour la fin de la saison ou dont le contrat
   // s'achève (sans prolongation).

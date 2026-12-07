@@ -79,6 +79,21 @@ test('assemblage : Panthéon, XV de légende, adieux, scène, inconnues à null'
   assert.deepEqual([m.xv[0].poste, m.xv[9].poste], ['Pilier gauche', 'Demi d’ouverture']);
   assert.equal(m.xv[11].joueur.a, 2027, 'parti : année de fin');
 
+  // Titulaires du moment : maillots sans légende seulement ; la feuille d'abord, sinon le poste ; jamais deux fois.
+  assert.ok(m.xv.every(p => !p.joueur || p.titulaire === undefined), 'pas de titulaire sur une légende');
+  const frais = { club: 9, saison: 1, saisons: [[1, 2, [['t2', 80, 50]]]], mouvements: [], partis: [], carrieres: [], dernierDomicile: null,
+    effectif: [['t1', 80, 3, null], ['t2', 50, 3, null], ['p1', 70, 3, null], ['n8', 66, 3, null], ['a1', 60, 3, null]],
+    fiches: [['t1', 'Talon UN', 'Talonneur', 25, 't1:a', 2, null], ['t2', 'Talon DEUX', 'Talonneur', 22, null, null, 'FRA'], ['p1', 'Pilier UN', 'Pilier', 28, null, null, null],
+      ['n8', 'Huit UN', 'Numéro 8', 24, null, null, null], ['a1', 'Ailier UN', 'Ailier', 21, null, null, null]] };
+  const noms = x => Object.fromEntries(x.xv.filter(p => p.titulaire).map(p => [p.numero, p.titulaire.id]));
+  const sans = legendes.build({ releve: frais, historiques });
+  assert.deepEqual(noms(sans), { 1: 'p1', 2: 't2', 8: 'n8', 11: 'a1' }, 'minutes avant le Niveau');
+  assert.deepEqual(sans.xv[1].titulaire, { id: 't2', nom: 'Talon DEUX', poste: 'Talonneur', nation: 'FRA', age: 22 });
+  const feuille = Array(15).fill(null);
+  feuille[1] = 't1'; feuille[13] = 'a1'; feuille[2] = 'inconnu';
+  assert.deepEqual(noms(legendes.build({ releve: frais, historiques, feuille })), { 1: 'p1', 2: 't1', 8: 'n8', 14: 'a1' }, 'la feuille d’abord');
+  assert.deepEqual([sans.compteurs.xvAvecToi, sans.xv.filter(p => p.joueur).length], [0, 0], 'jamais compté dans le XV');
+
   // Bientôt les adieux : cadres seulement (le jeune ailier en fin de contrat n'en est pas un).
   assert.deepEqual(m.adieux.map(a => [a.nom, a.motif]), [['Ouvreur JEU', 'finContrat'], ['Pilier CADRE', 'retraite']]);
   assert.deepEqual(m.compteurs, { pantheon: 7, xvAvecToi: 5, adieux: 2 });

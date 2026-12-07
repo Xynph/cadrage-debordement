@@ -118,18 +118,46 @@ func contenu(cle: String) -> void:
 		var maillot := found("ClubLegendShirt_%d" % int(m.numero))
 		if maillot == null: continue
 		var j: Variant = m.get("joueur")
-		var attendu := "vide" if not j is Dictionary else str(j.etat)
+		var t: Variant = m.get("titulaire")
+		var attendu := str(j.etat) if j is Dictionary else ("titulaire" if t is Dictionary else "vide")
 		check(str(maillot.get_meta("etat", "")) == attendu, "%s : maillot %d %s" % [cle, int(m.numero), attendu])
 		if j is Dictionary:
 			var lien := found("ClubLegendShirtLink_%d" % int(m.numero))
 			check((lien != null) == (j.get("id") != null and EntityLink.available(app, "player", j.id)), "%s : maillot %d cliquable ssi le joueur existe" % [cle, int(m.numero)])
+		elif t is Dictionary:
+			check(maillot.find_child("ClubLegendShirtDashed", true, false) != null and maillot.find_child("ClubLegendShirtGames", true, false) == null, "%s : titulaire %d en pointillé, sans chiffre" % [cle, int(m.numero)])
+			check(found("ClubLegendShirtLink_%d" % int(m.numero)) != null, "%s : titulaire %d cliquable" % [cle, int(m.numero)])
+	var legendes_xv: int = data.get("xv", []).filter(func(m: Dictionary) -> bool: return m.get("joueur") is Dictionary).size()
+	var compteur := found("ClubLegendsFilled")
+	check((compteur != null) == (legendes_xv < 15), cle + " : compteur du XV seulement s'il est incomplet")
+	if compteur != null:
+		check((compteur.find_children("*", "Label", true, false)[0] as Label).text == "%d / 15" % legendes_xv, cle + " : les titulaires ne comptent pas")
 	var pantheon: Array = data.get("pantheon", [])
+	for colonne: String in ["titres", "matchs", "essais", "points"]:
+		var connue := pantheon.any(func(l: Dictionary) -> bool: return l.get(colonne) != null)
+		check((found("ClubLegendHead_" + colonne) != null) == connue, "%s : colonne %s seulement si une valeur est connue" % [cle, colonne])
+	# En-têtes du Panthéon : aucun ne mord sur son voisin, le dernier au bord droit.
+	var entetes: Array = []
+	for n: Node in app.root_content.find_children("ClubLegendHead_*", "Label", true, false):
+		var e := n as Label
+		var w := e.get_theme_font("font").get_string_size(e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, e.get_theme_font_size("font_size")).x
+		var r := e.get_global_rect()
+		if e.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER: r.position.x += (r.size.x - w) / 2.0
+		elif e.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: r.position.x += r.size.x - w
+		r.size.x = w
+		for autre: Array in entetes: check(not r.intersects(autre[0]), "%s : en-têtes « %s » et « %s » séparés" % [cle, e.text, autre[1]])
+		entetes.append([r, e.text])
+	if found("ClubLegendHead_points") != null:
+		var bord := found("ClubLegendsHall").get_global_rect().end.x
+		check(bord - found("ClubLegendHead_points").get_global_rect().end.x < bord * .03, cle + " : « Points » au bord droit")
 	for i in pantheon.size():
 		var rangee := found("ClubLegendRow_%d" % i)
 		check(rangee != null and str(rangee.get_meta("etat", "")) == str(pantheon[i].etat), "%s : Panthéon ligne %d" % [cle, i])
 		if rangee == null: continue
-		if pantheon[i].get("points") == null:
-			check((rangee.find_child("ClubLegendPoints", true, false) as Label).text == "–", "%s : points inconnus = « – »" % cle)
+		var inconnue: bool = ["titres", "matchs", "essais", "points"].all(func(k: String) -> bool: return pantheon[i].get(k) == null)
+		var points := rangee.find_child("ClubLegendPoints", true, false) as Label
+		if inconnue: check(points == null and rangee.find_child("ClubLegendGames", true, false) == null, "%s : ligne sans donnée laissée vide" % cle)
+		elif pantheon[i].get("points") == null and points != null: check(points.text == "–", "%s : points inconnus = « – »" % cle)
 		var nom := rangee.find_child("ClubLegendName_%d" % i, true, false)
 		check((nom is Button) == (pantheon[i].get("id") != null and EntityLink.available(app, "player", pantheon[i].id)), "%s : nom %d cliquable ssi le joueur existe" % [cle, i])
 	var adieux: Array = data.get("adieux", [])
@@ -277,9 +305,10 @@ func run() -> void:
 	if not await Flow.settle_club_meetings(app, self, check): finish(); return
 	app.coach.close()
 	var neuf: Array = app.model.legendesClub.xv
-	check(neuf.any(func(m: Dictionary) -> bool: return m.get("joueur") == null), "Club 29 : XV incomplet")
+	check(neuf.any(func(m: Dictionary) -> bool: return m.get("joueur") == null and m.get("titulaire") is Dictionary), "Club 29 : XV incomplet, titulaires du moment")
 	check(app.model.legendesClub.scenes.is_empty(), "Carrière neuve : aucune scène")
-	await ecran("neuf")
+	await ecran("peu-connu")
+	check(found("ClubLegendHead_matchs") == null, "Club 29 : aucune colonne vide au Panthéon")
 	# 3. Page et scène chargées au maximum.
 	app.model["legendesClub"] = charge()
 	await ecran("charge")
@@ -289,6 +318,18 @@ func run() -> void:
 	if not noms.is_empty():
 		await presser(str(noms[0].name), app.root_content, "Nom du Panthéon")
 		check(app.route != "Club", "Le nom ouvre la fiche (route %s)" % app.route)
+	# Années connues, ni essais ni points : frise des années à la place.
+	await taille(Vector2i(1280, 720))
+	var peu := charge()
+	for l: Dictionary in peu.pantheon:
+		l.essais = null
+		l.points = null
+	app.model["legendesClub"] = peu
+	await page()
+	tient(found("ClubLegends"), "frise 1280")
+	contenu("frise 1280")
+	check(found("ClubLegendHead_annee0") != null and not app.root_content.find_children("ClubLegendYears", "Panel", true, false).is_empty(), "Frise des années")
+	await capture("charge-frise-1280")
 	# Sans donnée du moteur : le sous-onglet n'apparaît pas.
 	app.model.erase("legendesClub")
 	app.management_ui[Club.KEY] = "history"

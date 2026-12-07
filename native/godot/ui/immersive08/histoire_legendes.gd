@@ -147,9 +147,9 @@ static func _xv(app: Control, page: Control, d: Dictionary) -> void:
 	for i in mini(15, xv.size()):
 		var maillot: Dictionary = xv[i]
 		var centre: Vector2 = Vector2(zone.size.x, zone.size.y) * (PLACES[i] as Vector2)
-		_maillot(app, carte, zone.position + centre, int(maillot.get("numero", i + 1)), maillot.get("joueur"))
+		_maillot(app, carte, zone.position + centre, int(maillot.get("numero", i + 1)), maillot.get("joueur"), maillot.get("titulaire"))
 
-static func _maillot(app: Control, carte: Control, centre: Vector2, numero: int, joueur: Variant) -> void:
+static func _maillot(app: Control, carte: Control, centre: Vector2, numero: int, joueur: Variant, titulaire: Variant = null) -> void:
 	var largeur := 232.0
 	var cote := 78.0
 	var boite := Control.new()
@@ -177,6 +177,8 @@ static func _maillot(app: Control, carte: Control, centre: Vector2, numero: int,
 			var lien := V.zone_cliquable(boite, Rect2(rond.position.x - 14, 0, cote + 28, 112), "ClubLegendShirtLink_%d" % numero, txt(l.get("nom")), 14)
 			EntityLink.bind(lien, app, cible, txt(l.get("nom")))
 			mini_fiche(app, lien, l, true)
+	elif titulaire is Dictionary:
+		_titulaire(app, boite, rond, numero, titulaire)
 	else:
 		boite.set_meta("etat", "vide")
 		# Case vide : cercle en pointillé, comme la maquette.
@@ -188,12 +190,32 @@ static func _maillot(app: Control, carte: Control, centre: Vector2, numero: int,
 	D.rect(boite, pion, Charte.IVOIRE if present else Color(Charte.IVOIRE, .55), 999)
 	V.ecrire(boite, pion.position.x, pion.position.y + 24, str(numero), 19, Charte.PANNEAU, 800, pion.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
+## Titulaire du moment d'un maillot sans légende : visage estompé, cercle en pointillé, nom grisé, aucun chiffre.
+static func _titulaire(app: Control, boite: Control, rond: Rect2, numero: int, l: Dictionary) -> void:
+	var largeur := boite.size.x / C.density
+	boite.set_meta("etat", "titulaire")
+	var visage := portrait(app, boite, rond, l, Color.TRANSPARENT)
+	visage.modulate = Color(1, 1, 1, .5)
+	var pointille := V.image_svg('<circle cx="43" cy="43" r="41" fill="none" stroke="#%s" stroke-opacity="0.75" stroke-width="2.6" stroke-dasharray="7 6"/>' % Records.ROSE.to_html(false), rond.size.x + 8, rond.size.y + 8, "0 0 86 86")
+	pointille.name = "ClubLegendShirtDashed"
+	boite.add_child(pointille)
+	D.place(pointille, rond.grow(4))
+	var nom := court(txt(l.get("nom")), 22, largeur - 4)
+	var etiquette := V.ecrire(boite, 0, 107, nom, V.taille_pour(nom, 22, largeur - 4), Charte.IVOIRE_3, 700, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+	etiquette.name = "ClubLegendShirtName"
+	var cible := cible_de(app, l)
+	if not cible.is_empty():
+		var lien := V.zone_cliquable(boite, Rect2(rond.position.x - 14, 0, rond.size.x + 28, 112), "ClubLegendShirtLink_%d" % numero, txt(l.get("nom")), 14)
+		EntityLink.bind(lien, app, cible, txt(l.get("nom")))
+		mini_fiche(app, lien, l, true)
+
 # --- Panthéon ----------------------------------------------------------------------------------------------------------
 
 const COL_TITRES := 586.0
-const COL_MATCHS := 878.0
-const COL_ESSAIS := 1010.0
-const COL_POINTS := 1142.0
+## Bords droits des colonnes de chiffres, de la droite vers la gauche.
+const COLS := [1142.0, 1010.0, 878.0]
+const CHIFFRES := [["matchs", "Matchs", "Games"], ["essais", "Essais", "Tries"], ["points", "Points", "Points"]]
+const FRISE_X := 580.0
 
 static func _liste(parent: Control, zone: Rect2, id: String, hauteur: float) -> Control:
 	var defile := ScrollContainer.new()
@@ -220,6 +242,34 @@ static func _rangee(parent: Control, zone: Rect2, id: String, forte: bool) -> Pa
 	if forte: D.rect(rangee, Rect2(0, 8, 5, zone.size.y - 16), Charte.DORE, 999)
 	return rangee
 
+static func _connue(membres: Array, cle: String) -> bool:
+	return membres.any(func(l: Dictionary) -> bool: return l.get(cle) != null)
+
+## Colonnes à montrer : {"chiffres": [[clé, libellé, id, bord droit]], "titres": x ou -1, "frise": [x0, x1, an0, an1] ou []}.
+static func colonnes(membres: Array, saison: String) -> Dictionary:
+	var presentes := CHIFFRES.filter(func(c: Array) -> bool: return _connue(membres, c[0]))
+	var chiffres: Array = []
+	for i in presentes.size():
+		var c: Array = presentes[i]
+		chiffres.append([c[0], c[1], c[2], COLS[presentes.size() - 1 - i]])
+	var titres := COL_TITRES if _connue(membres, "titres") else -1.0
+	var frise: Array = []
+	# Ni essais ni points : les années de chacun se lisent sur une frise commune.
+	if not _connue(membres, "essais") and not _connue(membres, "points") and (_connue(membres, "de") or _connue(membres, "a")):
+		var annees: Array = []
+		for l: Dictionary in membres:
+			for cle: String in ["de", "a"]:
+				if l.get(cle) != null: annees.append(int(l[cle]))
+		var fin := int(annees.max())
+		if saison.length() >= 4: fin = maxi(fin, int(saison.left(4)))
+		var debut := int(annees.min())
+		var droite := float(COLS[0]) - 24.0 if presentes.is_empty() else float(chiffres[0][3]) - 136.0
+		if titres >= 0.0:
+			titres = droite - 84.0
+			droite = titres - 40.0
+		frise = [FRISE_X, droite, debut, maxi(fin, debut + 1)]
+	return {"chiffres": chiffres, "titres": titres, "frise": frise}
+
 static func _pantheon(app: Control, page: Control, d: Dictionary, hauteur: float) -> void:
 	var carte := V.panneau(page, Rect2(DROITE_X, 0, DROITE_W, hauteur), "ClubLegendsHall")
 	_titre(carte, MEDAILLE, "", "Panthéon", 260)
@@ -231,10 +281,17 @@ static func _pantheon(app: Control, page: Control, d: Dictionary, hauteur: float
 		V.ecrire(carte, droite, 46, str(cle[0]).to_upper(), 19, cle[1], 700, l)
 		droite -= 38
 		D.rect(carte, Rect2(droite, 33, 30, 11), cle[1], 999)
-	for col: Array in [[104.0, "Joueur", false], [COL_TITRES, "Titres", false], [COL_MATCHS, "Matchs", true], [COL_ESSAIS, "Essais", true], [COL_POINTS, "Points", true]]:
-		var texte := str(col[1]).to_upper()
-		var largeur := 124.0
-		V.ecrire(carte, float(col[0]) - (largeur if col[2] else 0.0), 100, texte, 18, Charte.IVOIRE_3, 700, largeur, HORIZONTAL_ALIGNMENT_RIGHT if col[2] else HORIZONTAL_ALIGNMENT_LEFT)
+	var plan := colonnes(membres, txt(d.get("saison")))
+	V.ecrire(carte, 104, 100, "JOUEUR", 18, Charte.IVOIRE_3, 700, 124).name = "ClubLegendHead_joueur"
+	if float(plan.titres) >= 0.0: V.ecrire(carte, float(plan.titres), 100, "TITRES", 18, Charte.IVOIRE_3, 700, 90).name = "ClubLegendHead_titres"
+	for col: Array in plan.chiffres:
+		V.ecrire(carte, float(col[3]), 100, str(col[1]).to_upper(), 18, Charte.IVOIRE_3, 700, 124, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLegendHead_" + str(col[0])
+	var frise: Array = plan.frise
+	if not frise.is_empty():
+		var annees := [int(frise[2]), roundi((int(frise[2]) + int(frise[3])) / 2.0), int(frise[3])]
+		var large: float = float(frise[1]) - float(frise[0])
+		for i in 3:
+			V.ecrire(carte, [float(frise[0]), float(frise[0]) + (large - 80) / 2.0, float(frise[1])][i], 100, str(annees[i]), 18, Charte.IVOIRE_3, 700, 80, [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][i]).name = "ClubLegendHead_annee%d" % i
 	D.line(carte, Vector2(24, 112), Vector2(DROITE_W - 24, 112), Charte.FILET)
 	if membres.is_empty():
 		V.ecrire(carte, 0, hauteur / 2.0 + 20, "–", 44, Charte.IVOIRE_3, 700, DROITE_W, HORIZONTAL_ALIGNMENT_CENTER)
@@ -251,13 +308,13 @@ static func _pantheon(app: Control, page: Control, d: Dictionary, hauteur: float
 		var l: Dictionary = membres[i]
 		var forte := not vise.is_empty() and txt(l.get("id")) == vise
 		if forte: index_vise = i
-		_membre(app, fond, i, pas, l, forte)
+		_membre(app, fond, i, pas, l, forte, plan)
 	if index_vise >= 0:
 		var defile := fond.get_parent() as ScrollContainer
 		(func():
 			if is_instance_valid(defile): defile.scroll_vertical = int(maxf(0.0, index_vise - vues / 2.0) * pas * C.density)).call_deferred()
 
-static func _membre(app: Control, fond: Control, i: int, h: float, l: Dictionary, forte: bool) -> void:
+static func _membre(app: Control, fond: Control, i: int, h: float, l: Dictionary, forte: bool, plan: Dictionary) -> void:
 	var toi := avec_toi(l)
 	var rangee := _rangee(fond, Rect2(0, i * h, DROITE_W - 36, h - 2), "ClubLegendRow_%d" % i, forte)
 	rangee.set_meta("etat", "avecToi" if toi else "avant")
@@ -276,17 +333,39 @@ static func _membre(app: Control, fond: Control, i: int, h: float, l: Dictionary
 	if not detail.is_empty():
 		var texte := " · ".join(detail)
 		V.ecrire(rangee, 92, milieu + 27, texte, V.taille_pour(texte, 18, 470), Records.ROSE if toi else Charte.IVOIRE_3, 600, 470)
-	var x := COL_TITRES - 12
-	if l.get("titres") != null and int(l.titres) > 0:
-		var texte := str(int(l.titres))
-		var w := V.largeur_texte(texte, 20) + 20 + 8 + 28
-		V.puce(rangee, x + w / 2.0, milieu - 17, texte, Color("e8bd4f", .18), Color("e8bd4f"), "trophy", 20, 34, "ClubLegendTitles")
-	else:
-		V.ecrire(rangee, x + 4, milieu + 10, "0" if l.get("titres") != null else "–", 28, Charte.IVOIRE_3, 700, 60)
-	for col: Array in [[COL_MATCHS, "matchs", "Games"], [COL_ESSAIS, "essais", "Tries"], [COL_POINTS, "points", "Points"]]:
-		var valeur := nombre(l.get(col[1]))
-		var couleur: Color = Charte.IVOIRE_3 if l.get(col[1]) == null else (Records.ROSE if toi else Charte.IVOIRE)
-		V.ecrire(rangee, float(col[0]) - 12 - 124, milieu + 11, valeur, V.taille_pour(valeur, 30, 120, 800), couleur, 800, 124, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLegend" + str(col[2])
+	var frise: Array = plan.frise
+	if not frise.is_empty() and (l.get("de") != null or l.get("a") != null): _annees(rangee, milieu, frise, l, toi)
+	# Rien de connu sur la ligne : cases laissées vides, pas une rangée de « – ».
+	var chiffres: Array = plan.chiffres
+	var titres := float(plan.titres)
+	if l.get("titres") == null and chiffres.all(func(c: Array) -> bool: return l.get(c[0]) == null): return
+	if titres >= 0.0:
+		var x := titres - 12
+		if l.get("titres") != null and int(l.titres) > 0:
+			var texte := str(int(l.titres))
+			var w := V.largeur_texte(texte, 20) + 20 + 8 + 28
+			V.puce(rangee, x + w / 2.0, milieu - 17, texte, Color("e8bd4f", .18), Color("e8bd4f"), "trophy", 20, 34, "ClubLegendTitles")
+		else:
+			V.ecrire(rangee, x + 4, milieu + 10, "0" if l.get("titres") != null else "–", 28, Charte.IVOIRE_3, 700, 60)
+	for col: Array in chiffres:
+		var valeur := nombre(l.get(col[0]))
+		var couleur: Color = Charte.IVOIRE_3 if l.get(col[0]) == null else (Records.ROSE if toi else Charte.IVOIRE)
+		V.ecrire(rangee, float(col[3]) - 12, milieu + 11, valeur, V.taille_pour(valeur, 30, 120, 800), couleur, 800, 124, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLegend" + str(col[2])
+
+## Années au club sur la frise commune (a absent : encore là).
+static func _annees(rangee: Control, milieu: float, frise: Array, l: Dictionary, toi: bool) -> void:
+	var x0 := float(frise[0]) - 12
+	var large: float = float(frise[1]) - float(frise[0])
+	var an0 := float(frise[2])
+	var an1 := float(frise[3])
+	D.rect(rangee, Rect2(x0, milieu - 1, large, 2), Color(Charte.IVOIRE, .12))
+	var de := float(l.de) if l.get("de") != null else float(l.a)
+	var a := float(l.a) if l.get("a") != null else (an1 if toi or l.get("de") == null else de)
+	var debut := x0 + large * clampf((de - an0) / (an1 - an0), 0.0, 1.0)
+	var fin := x0 + large * clampf((a - an0) / (an1 - an0), 0.0, 1.0)
+	debut = minf(debut, x0 + large - 12)
+	var barre := D.rect(rangee, Rect2(debut, milieu - 6, maxf(12.0, fin - debut), 12), Records.ROSE if toi else Records.GRIS, 6)
+	barre.name = "ClubLegendYears"
 
 # --- Bientôt les adieux -------------------------------------------------------------------------------------------------
 

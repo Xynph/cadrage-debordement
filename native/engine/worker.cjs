@@ -820,12 +820,13 @@ function createBridge(options={}){
    const id=releve.club,titres=new Map();
    for(const l of clubPalmares.fromArchives(model.archives,id))if(l.kind==='titre'&&Number.isSafeInteger(l.year))titres.set(l.year-2026,(titres.get(l.year-2026)??0)+1);
    const records=model.clubLife?.recordsClubReleve??null,memoire=model.clubLife?.memoireClub??null;
-   const cle=JSON.stringify([releve,records,memoire?.saisons??null,[...titres]]);
+   const feuille=Array.isArray(model.lineup)?model.lineup:[];
+   const cle=JSON.stringify([releve,records,memoire?.saisons??null,[...titres],feuille]);
    if(memoireJoueursMemo?.cle!==cle){
     let noms=[];try{noms=JSON.parse(run('JSON.stringify((S.clubs||[]).map(c=>c?.name??null))'));}catch{noms=[];}
     const nomClub=i=>Number.isSafeInteger(i)?noms[i]??null:null;
     const nation=pid=>{try{return nationalFacts.origin(pid)??null;}catch{return null;}};
-    const sortie={legendes:legendesClub.build({releve,records,memoire,titres,nation,nomClub}),devenus:devenusClub.build({releve,nomClub})};
+    const sortie={legendes:legendesClub.build({releve,records,memoire,titres,nation,nomClub,feuille}),devenus:devenusClub.build({releve,nomClub})};
     // Visages : même calcul que les joueurs du modèle (portrait-looks.cjs) ; clés nom/poste (comme les records) pour que la
     // connaissance des joueurs ne greffe rien sur ces lignes d'histoire (Niveau déjà réduit à ce que sait le staff).
     const upgrade=/^world/.test(String(model.meta?.mode??''));

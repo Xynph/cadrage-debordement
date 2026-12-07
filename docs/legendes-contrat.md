@@ -8,7 +8,8 @@ sans club (sélectionneur seul) ou sans carrière.
 legendesClub = {
   club: int, saison: "2032-33",
   compteurs: { pantheon:int, xvAvecToi:int, adieux:int },
-  xv: [ { numero:1..15, poste:"Pilier gauche"|…, joueur: Legende|null } ],   // toujours 15, dans l'ordre des maillots
+  xv: [ { numero:1..15, poste:"Pilier gauche"|…, joueur: Legende|null,
+          titulaire?: { id, nom, poste, nation, age, appearanceId?, appearanceBuild?, appearanceBankVersion? } } ],  // toujours 15, dans l'ordre des maillots
   pantheon: [Legende],
   adieux: [ Legende & { motif:"retraite"|"finContrat" } ],
   scenes: [ {
@@ -54,6 +55,9 @@ Legende = {
   ligne 4-5, troisième ligne 6-7, numéro 8 n° 8, demi de mêlée 9, ouvreur 10, ailiers 11-14, centres 12-13, arrière 15) ;
   puis les maillots restés libres sont donnés aux suivants par repli (pilier de l'autre côté, troisième ligne ↔ n° 8).
   Maillot sans candidat : `joueur: null`.
+- **Titulaire du moment** (`titulaire`, seulement si `joueur: null`) : le joueur de la feuille à ce numéro ; sinon, à son
+  poste (puis au poste de repli), celui qui a le plus de minutes cette saison, puis le meilleur Niveau. Pas déjà ailleurs
+  dans le XV. Lecture seule ; ce n'est pas une légende (jamais compté).
 - **Bientôt les adieux** : joueurs de l'effectif actuel dont la retraite est annoncée pour la fin de la saison (même calcul que
   la fiche : « Retraite prévue à l'issue de la saison ») ou dont le contrat s'achève cette saison sans prolongation ; seulement
   les **cadres** : au moins 80 matchs pour le club (cumul d'avant compris) ou 4 saisons enregistrées au club. Ordre : matchs.
