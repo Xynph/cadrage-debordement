@@ -158,3 +158,10 @@ static func _direction(app: Control, corps: Control) -> void:
 	# Hauteur : jusqu'au pied utile de la toile (HAUT = 1244 en repère du corps, remonté de 82 sous les onglets), pas 1002 :
 	# la zone qui défile s'arrêtait ~185 px au-dessus du bas de l'écran (correction du 30/11/2026).
 	U.place_detail(corps, Rect2(0, 220, W, HAUT - (TOP - 214.0) - 220.0 - 8.0), app.StrategyViews.build(app))
+	# La toile peut être plus haute que son gabarit : la page de Direction descend alors jusqu'à son vrai pied.
+	var cadre := corps.get_child(corps.get_child_count() - 1) as Control
+	var toile := corps.get_parent() as Control
+	var ajuster := func():
+		cadre.size.y = maxf(cadre.size.y, toile.size.y - corps.position.y - cadre.position.y - 8.0 * C.density)
+	toile.resized.connect(ajuster)
+	ajuster.call_deferred()
