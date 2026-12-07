@@ -11,6 +11,7 @@ const Charte = preload("res://ui/charte.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Juniors = preload("res://ui/immersive08/centre_juniors.gd")
+const Passerelle = preload("res://ui/immersive08/centre_passerelle.gd")
 
 const GAUCHE := V.COLONNE
 const X_LISTE := V.COLONNE + 24.0
@@ -22,7 +23,7 @@ static func onglet(ctx: Dictionary, nom: String, zone: Rect2) -> void:
 		"Parcours": _parcours(ctx, zone)
 		"Centres": _centres(ctx, zone)
 		"Filières": _filieres(ctx, zone)
-		"Passerelle pro": _passerelle(ctx, zone)
+		"Passerelle pro": Passerelle.construire(ctx, zone)
 		"Générations": _generations(ctx, zone)
 		_: _centre(ctx, zone)
 
@@ -596,72 +597,8 @@ static func _action_prospect(ctx: Dictionary, id: String, action: String, watch:
 
 # --- Passerelle pro : jeunes pros, prêts, retours ------------------------------------------------------------------
 
-static func _passerelle(ctx: Dictionary, zone: Rect2) -> void:
-	var data: Dictionary = ctx.data
-	var jeunes: Array = data.get("seniors", []).filter(func(s: Dictionary): return int(s.age) <= 23 or s.get("loanEligible", false))
-	var prets: Array = data.get("loans", [])
-	var hotes := {}
-	for cl: Dictionary in data.get("loanClubs", []): hotes[int(cl.id)] = str(cl.name)
-	var elements: Array = jeunes.duplicate()
-	for pr: Dictionary in prets:
-		var e := pr.duplicate()
-		e.pret = true
-		e.hote = hotes.get(int(pr.to), "club %d" % int(pr.to))
-		elements.append(e)
-	var pretables := jeunes.filter(func(s: Dictionary): return s.get("loanEligible", false))
-	var etape := str(ctx.state.get("etape_pro", ""))
-	var etapes := [
-		["jeunes", "Jeunes pros", V.PROGRES, jeunes.size(), jeunes.slice(0, 5)],
-		["pretables", "Prêtables", V.MINUTES, pretables.size(), pretables.slice(0, 5)],
-		["prets", "En prêt", V.REPUTATION, prets.size(), []],
-	]
-	_chemin(ctx, zone, etapes, etape, "etape_pro", "PasserelleChemin", "Le chemin", ["Retour", G.n(prets.size()), V.COHESION, "à l’intersaison", Callable()])
-	var montres := elements.filter(func(e: Dictionary): return _garde_pro(e, etape))
-	var colonnes := [
-		{"k": "nom", "t": "JOUEUR", "x": 16.0, "w": 400.0, "tri": true, "desc": false},
-		{"k": "poste", "t": "POSTE", "x": 430.0, "w": 220.0, "tri": true, "desc": false},
-		{"k": "age", "t": "ÂGE", "x": 660.0, "w": 60.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "niv", "t": "NIV.", "x": 740.0, "w": 70.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "pot", "t": "POT.", "x": 830.0, "w": 100.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "statut", "t": "STATUT", "x": 980.0, "w": 420.0},
-		{"k": "act", "t": "", "x": 1420.0, "w": 300.0},
-	]
-	var cellule := func(ligne: Control, col: Dictionary, e: Dictionary, h: float, base: float):
-		var x: float = col.ax
-		var w: float = col.w
-		var a: HorizontalAlignment = col.get("a", HORIZONTAL_ALIGNMENT_LEFT)
-		var pret: bool = e.get("pret", false)
-		match str(col.k):
-			"nom": V.cellule_joueur(ctx, ligne, x, h, base, e, w, "" if pret else "squad")
-			"poste": V.texte(ligne, x, base, str(e.get("pos", "—")), 19, Charte.IVOIRE, w, a, 500)
-			"age": V.texte(ligne, x, base, G.n(e.get("age", "—")), 19, Charte.IVOIRE_2, w, a, 500)
-			"niv": V.texte(ligne, x, base, V.niveau_txt(e) if not pret else "—", 21, V.couleur_champ(e, "rating"), w, a, 700, false)
-			"pot": V.texte(ligne, x, base, V.potentiel_txt(e) if not pret else "—", 21, V.couleur_champ(e, "potential"), w, a, 700, false)
-			"statut":
-				if pret: R.pastille(ligne, x, base, "En prêt · " + str(e.hote), V.REPUTATION, "bus", "", 18)
-				elif e.get("loanEligible", false): R.pastille(ligne, x, base, "Prêtable", V.MINUTES, "bus", "", 18)
-				else: R.pastille(ligne, x, base, "Effectif", Charte.IVOIRE_3, "lock", "", 18)
-			"act":
-				if not pret and e.get("loanEligible", false): R.pastille(ligne, x, base, "Prêter", V.MINUTES, "arrow", "", 18)
-	var cle := func(e: Dictionary, k: String) -> Variant:
-		match k:
-			"nom": return str(e.get("name", ""))
-			"poste": return str(e.get("pos", ""))
-			"age": return int(e.get("age", 0))
-			"niv": return V.valeur(e, "rating")
-			"pot": return V.valeur(e, "potential")
-		return null
-	var au_clic := func(e: Dictionary, _l: Control):
-		if e.get("pret", false): return
-		var sid := str(e.id)
-		if e.get("loanEligible", false) and not data.get("locked", false): _fenetre_pret(ctx, sid)
-		else: V.ouvrir_fiche(ctx, sid)
-	var groupes: Array = [["Prêtables", V.MINUTES, func(e: Dictionary): return e.get("loanEligible", false) and not e.get("pret", false)], ["En effectif", Charte.IVOIRE_3, func(e: Dictionary): return not e.get("loanEligible", false) and not e.get("pret", false)], ["En prêt", V.REPUTATION, func(e: Dictionary): return e.get("pret", false)]]
-	var table := V.liste(ctx, Rect2(X_LISTE, zone.position.y, L_LISTE, zone.size.y), 62, colonnes, montres, cellule, cle, au_clic, func(e: Dictionary, _r: int): return "PasserelleLigne_" + str(e.get("id", e.get("name", ""))).validate_node_name(), "PasserelleListe", groupes, ["age", false])
-	var defs := [["", "Tous", Charte.IVOIRE, G.n(elements.size())], ["pretables", "Prêtables", V.MINUTES, G.n(pretables.size())], ["prets", "En prêt", V.REPUTATION, G.n(prets.size())]]
-	V.pilules(table, 16, 12, defs, etape, func(v: Variant):
-		ctx.state.etape_pro = str(v)
-		(ctx.reconstruire as Callable).call(), "PasserelleFiltre")
+## Page riche : centre_passerelle.gd (choix 35 de Léo, 07/12/2026). Restent ici le filtre et la fenêtre de prêt, lus aussi
+## par l'affichage compact (centre_compact_filieres_passerelle.gd).
 
 static func _garde_pro(e: Dictionary, etape: String) -> bool:
 	if etape == "pretables": return e.get("loanEligible", false)

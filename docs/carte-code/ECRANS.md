@@ -149,6 +149,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · onglet Passerelles | `ui/immersive08/academy_passerelles.gd` | `_pathways` |
 | · onglet Encadrement | `ui/immersive08/academy_encadrement.gd` | `_staff_page` |
 | Centre de formation | `ui/immersive08/centre_canvas.gd`, `centre_*.gd` | `build` L21 |
+| Centre de formation › onglet Passerelle pro (grand escalier + registre à droite, choix 35 du 07/12/2026) | `ui/immersive08/centre_passerelle.gd` (aiguillé par `centre_onglets.gd` `onglet`) | `construire`, `_escalier`, `_personne`, `_quai`, `_registre`, `_ligne` |
 | Centre de formation, affichage compact (fenêtre sous 1280 × 720, parcours actifs) : fichier public (`build`, `_remplir`) ← sa chaîne ci-dessous | `ui/immersive08/centre_compact.gd` | `build` L13, `_remplir` L39 |
 | Centre compact : socle (préchargements, consts, toile des petites fenêtres, petites pièces de dessin) | `ui/immersive08/centre_compact_socle.gd` | `_preparer`, `_fenetre`, `_zone` |
 | Centre compact : pièces composées (pilule, panneau, jauges, blason), tuile, en-tête, onglets | `ui/immersive08/centre_compact_pieces.gd` | `_pilule` L7, `_panneau` L39, `_entete` L184, `_onglets` L210 |
