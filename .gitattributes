@@ -32,3 +32,6 @@
 # tests/world-registry.cjs compares the file with that output, so the checkout
 # stays LF on Windows too (core.autocrlf=true would otherwise make it CRLF).
 native/engine/world-registry.json text eol=lf
+
+# Calques de l’atelier du visage (paquets binaires, scripts/atelier-visages/construire.py).
+*.atelier binary
