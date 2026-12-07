@@ -6,6 +6,7 @@ extends RefCounted
 ## Emprunt de la variante 3 : sur les n° 1-3 et 16-18, l'encart « Première ligne formée » (loi 3) se place à droite.
 ## Toute affectation passe par la commande du moteur `set_lineup` (tactics_selection.gd), jamais par l'interface.
 ## Exemple : `Candidats.build(app, page, Rect2(0, 914, 2248, 386), premiere_ligne, choisir)`.
+const Sante = preload("res://ui/pastilles_sante.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -141,7 +142,7 @@ static func _colonnes(app: Control, slot: int, largeur: float) -> Dictionary:
 	var l := {}
 	for essai in 6:
 		var marque := maxf(Poste.largeur_marque(1, courte), Poste.largeur_marque(2, courte))
-		l = {"name":nom, "positions":maxf(titre_postes, (serres if essai >= 3 else postes) + 8.0),
+		l = {"name":nom, "info":maxf(Sante.largeur_colonne(), Kit.largeur("INFO", 16) + 6.0), "positions":maxf(titre_postes, (serres if essai >= 3 else postes) + 8.0),
 			"note":maxf(titre_note, 32.0 + Poste.ecart_marque() + marque + 4.0), "condition":barre + valeur, "status":statut_l}
 		var total := 8.0 + action
 		for cle: String in l: total += float(l[cle]) + ecart
@@ -155,11 +156,11 @@ static func _colonnes(app: Control, slot: int, largeur: float) -> Dictionary:
 	for cle: String in l: libre -= float(l[cle]) + ecart
 	if libre < 0.0: l.positions = maxf(titre_postes, float(l.positions) + libre)
 	else:
-		var parts := {"name":.42, "positions":.14, "note":.06, "condition":.08, "status":.30}
+		var parts := {"name":.42, "info":0.0, "positions":.14, "note":.06, "condition":.08, "status":.30}
 		for cle: String in l: l[cle] = float(l[cle]) + libre * float(parts[cle])
 	var colonnes := {"barre":barre, "valeur":valeur, "courte":courte}
 	var x := 8.0
-	for cle: String in ["name", "positions", "note", "condition", "status"]:
+	for cle: String in ["name", "info", "positions", "note", "condition", "status"]:
 		colonnes[cle] = [x, l[cle]]
 		x += float(l[cle]) + ecart
 	colonnes.action = [largeur - action, action - 10.0]
@@ -179,13 +180,13 @@ static func texte_postes(texte: String, largeur: float, taille: int = 16) -> Str
 static func _entete(app: Control, entete: Control, colonnes: Dictionary, remplir: Callable) -> void:
 	var etat := lecture(app)
 	var large := float(colonnes.positions[1]) >= Kit.largeur("POSTES MAÎTRISÉS ▼", 16)
-	for colonne: Array in [["name", "Joueur"], ["positions", "Postes maîtrisés" if large else "Postes"], ["note", "Au poste"], ["condition", "Condition"], ["status", "Statut"]]:
+	for colonne: Array in [["name", "Joueur"], ["info", "Info"], ["positions", "Postes maîtrisés" if large else "Postes"], ["note", "Au poste"], ["condition", "Condition"], ["status", "Statut"]]:
 		var cle: String = colonne[0]
 		var place: Array = colonnes[cle]
 		var droite := cle == "note"
 		var fleche: String = (" ▼" if etat.descending else " ▲") if etat.key == cle else ""
-		if cle == "status":
-			Kit.etiquette(entete, place[0], 22, colonne[1], place[1])
+		if cle in ["status", "info"]:
+			Kit.etiquette(entete, place[0], 22, colonne[1], place[1]).name = "CandidateColonne_" + cle
 			continue
 		var tri := Kit.lien(entete, Rect2(float(place[0]) - 4, 0, float(place[1]) + 8, 30), str(colonne[1]).to_upper() + fleche, func():
 			etat.descending = not etat.descending if etat.key == cle else cle in ["note", "condition"]
@@ -314,6 +315,7 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 	var place_nom := maxf(40.0, float(colonnes.name[1]) - 40.0 - (maxf(14.0, C.px(18)) + 8.0) / C.density)
 	var lien_nom := Kit.nom(app, bouton, Rect2(colonnes.name[0] + 36, 3, minf(place_nom, Kit.largeur(nom_joueur, 18) + 6), 27), nom_joueur, id, "TacticsCandidateName_" + id.validate_node_name(), encre)
 	lien_nom.accessibility_name = nom_complet + " · fiche joueur"
+	Sante.poser(app, bouton, Rect2(colonnes.info[0], 0, colonnes.info[1], LIGNE), person)
 	var postes := Kit.texte(bouton, colonnes.positions[0], 23, texte_postes(Selection.positions(person), float(colonnes.positions[1]) - 4.0), Charte.IVOIRE_3 if gris else Charte.IVOIRE_2, colonnes.positions[1], 16)
 	postes.name = "TacticsCandidatePositions"
 	var non_qualifie := str(s.texte) == "Non qualifié au poste"
@@ -345,6 +347,8 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 		lien.focus_mode = Control.FOCUS_NONE
 		lien.mouse_filter = Control.MOUSE_FILTER_PASS
 	bouton.accessibility_name = "%s · %s · %s · %s" % [str(person.get("name", "")), Selection.positions(person), Poste.accessible(note, familiarite), str(s.texte)]
+	var sante := Sante.texte(app, person)
+	if not sante.is_empty(): bouton.accessibility_name += " · " + sante
 	bouton.pressed.connect(func(): activer(app, id, slot))
 
 ## Clic ou Entrée sur un candidat : affecte (ou échange) par la commande du moteur ; « Libérer » pour le joueur en place ;
