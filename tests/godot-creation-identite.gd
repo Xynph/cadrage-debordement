@@ -183,6 +183,78 @@ func categories() -> void:
 			check(node("CreationFaceImport") != null and node("CreationFaceImport").is_visible_in_tree(), "%s %d : case « importer » présente" % [genre, debut])
 			print("CREATION_CATEGORIE %s %d-%d : %s" % [genre, debut, debut + 9, " ".join(vus)])
 
+## Textes de la ligne sous le nom (nation ou naissance, âge, passé).
+func ligne_nom() -> Array:
+	var l := node("CreationIdentityLine")
+	return [] if l == null else l.find_children("*", "Label", true, false).map(func(n: Node) -> String: return (n as Label).text)
+
+## Accords de l'écran, femme et homme : date au « 1er », titres des deux rangées, chaque passé, chaque poste (pilules,
+## tête du terrain, fiche, ligne sous le nom) ; ce qui part au moteur ne change pas avec le genre.
+func accords() -> void:
+	# passé : [masculin, féminin] ; maillot : [poste du moteur, masculin, féminin, dans la phrase au masculin, au féminin].
+	var passes := {"international": ["International", "Internationale"], "pro": ["Pro", "Pro"], "amateur": ["Amateur", "Amatrice"],
+		"formateur": ["Formateur", "Formatrice"], "preparateur": ["Préparateur", "Préparatrice"], "analyste": ["Analyste", "Analyste"]}
+	var postes := {1: [1, "Pilier", "Pilière", "pilier", "pilière"], 2: [2, "Talonneur", "Talonneuse", "talonneur", "talonneuse"],
+		4: [3, "2e ligne", "2e ligne", "2e ligne", "2e ligne"], 6: [4, "3e ligne", "3e ligne", "3e ligne", "3e ligne"],
+		9: [5, "Demi de mêlée", "Demi de mêlée", "demi de mêlée", "demi de mêlée"], 10: [6, "Ouverture", "Ouverture", "demi d’ouverture", "demi d’ouverture"],
+		12: [7, "Centre", "Centre", "centre", "centre"], 11: [8, "Ailier", "Ailière", "ailier", "ailière"], 15: [9, "Arrière", "Arrière", "arrière", "arrière"]}
+	await taille(1280, 720)
+	var nation_avant := str(etat().nation)
+	for genre in ["f", "h"]:
+		var f := 1 if genre == "f" else 0
+		await aller("identite")
+		await press("CreationGenre_" + genre)
+		await naitre(45)
+		etat().jour = 1
+		etat().mois = 1
+		app._render(false)
+		await settle()
+		check(ligne_nom().any(func(t: String) -> bool: return t.begins_with("NÉE LE 1ER JANVIER " if genre == "f" else "NÉ LE 1ER JANVIER ")), "%s : « le 1er janvier » (%s)" % [genre, ligne_nom()])
+		etat().jour = 2
+		app._render(false)
+		await settle()
+		check(ligne_nom().any(func(t: String) -> bool: return " LE 2 JANVIER " in t), "%s : « le 2 janvier » (%s)" % [genre, ligne_nom()])
+		etat().nation = "NZL"
+		await aller("visage")
+		await press("CreationFace_manager-%s%s" % [genre, "15" if genre == "f" else "14"])
+		await aller("parcours")
+		var titres: Array = node("CreationRowPast").find_children("CreationPastGroup*", "Label", true, false).map(func(n: Node) -> String: return (n as Label).text)
+		check(titres == (["JOUEUSE", "TECHNICIENNE"] if genre == "f" else ["JOUEUR", "TECHNICIEN"]), "%s : titres des rangées du passé (%s)" % [genre, titres])
+		for passe: String in passes:
+			var nom: String = passes[passe][f]
+			check((node("CreationPast_" + passe) as Button).text == nom.to_upper(), "%s : pilule « %s » (%s)" % [genre, nom, (node("CreationPast_" + passe) as Button).text])
+		for passe: String in passes:
+			await press("CreationPast_" + passe)
+			var nom: String = passes[passe][f]
+			if not Identite.passe_joueur(passe):
+				check(fiche()[3] == nom.to_upper() and ligne_nom().has(nom.to_upper()), "%s %s : « %s » (%s / %s)" % [genre, passe, nom, fiche()[3], ligne_nom()])
+				check(Identite.payload(app).passe == passe and Identite.payload(app).poste == null, "%s %s : valeur envoyée inchangée" % [genre, passe])
+				continue
+			var ancien := ("Ancienne " if genre == "f" else "Ancien ")
+			check(fiche()[3] == (ancien + nom).to_upper(), "%s %s : fiche « %s%s » (%s)" % [genre, passe, ancien, nom, fiche()[3]])
+			for maillot: int in postes:
+				await press("CreationJersey_%d" % maillot)
+				var poste: Array = postes[maillot]
+				var libelle: String = poste[1 + f]
+				var phrase := (ancien + str(poste[3 + f]) + " " + nom).to_upper()
+				check(ligne_nom().has(phrase), "%s : « %s » sous le nom (%s)" % [genre, phrase, ligne_nom()])
+				check((node("CreationPositionName") as Label).text == libelle.to_upper() and fiche()[4] == "%s · %d" % [libelle.to_upper(), maillot], "%s : poste « %s » en tête du terrain et dans la fiche (%s)" % [genre, libelle, fiche()[4]])
+				check((node("CreationJersey_%d" % maillot) as Button).accessibility_name == "%d · %s" % [maillot, libelle], "%s : maillot %d « %s »" % [genre, maillot, libelle])
+				check(Identite.payload(app).passe == passe and Identite.payload(app).poste == poste[0], "%s %s %d : valeur envoyée inchangée" % [genre, passe, maillot])
+		# La phrase la plus longue reste dans la fenêtre.
+		await press("CreationPast_international")
+		await press("CreationJersey_10")
+		var ligne := node("CreationIdentityLine")
+		check(root.get_visible_rect().grow(1).encloses(ligne.get_global_rect()), "%s : ligne la plus longue dans la fenêtre (%s)" % [genre, ligne.get_global_rect()])
+		tenue("1280 × 720 · %s · phrase la plus longue" % genre)
+		await press("CreationJersey_2")
+		await press("CreationPast_amateur")
+		await taille(1920, 1080)
+		await shot("accords-parcours-" + genre)
+		await taille(1280, 720)
+		await shot("accords-parcours-" + genre)
+	etat().nation = nation_avant
+
 ## Tenue des trois écrans à une taille, avec captures v3-ecrans-<écran>-<largeur>.
 func trois_ecrans(contexte: String, captures: bool) -> void:
 	for p in ["identite", "visage", "parcours"]:
@@ -405,6 +477,7 @@ func run() -> void:
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await taille(format.x, format.y)
 		await trois_ecrans("%d × %d · homme 60-69" % [format.x, format.y], false)
+	await accords()
 	# Retour à la manager et création réelle, en avançant écran par écran.
 	await taille(1920, 1080)
 	await aller("identite")
