@@ -96,29 +96,44 @@ function empreinte(jeu) {
     key === 'interclubWorld' ? undefined : value)`));
 }
 
-const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-rejeu-barrage-japon-'));
-try {
-  const producteur = ouvrirProfil(racine);
-  const journal = createJournal(profileDir(racine));
-  const fichier = path.join(profileDir(racine), 'donnees.json');
-  try { preparer(producteur); } finally { producteur.fermer(); }
-
-  const base = fs.readFileSync(fichier);
-  journal.reset(hash(base), actions);
-  const reprise = ouvrirProfil(racine);
+// Deux carrières de départ : créée comme avant les noms par nationalité (CD_NOMS_NATIONALITE=0, sans repère), puis
+// comme aujourd'hui (repère nomsNationaliteVersion). Le moteur lit la variable à la création du pont.
+function rejouer(sansRepere) {
+  const avant = process.env.CD_NOMS_NATIONALITE;
+  if (sansRepere) process.env.CD_NOMS_NATIONALITE = '0'; else delete process.env.CD_NOMS_NATIONALITE;
+  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-rejeu-barrage-japon-'));
   try {
-    const notice = reprise.call('snapshot').meta.autosave.notice;
-    assert.equal(notice?.alert, false, notice?.text);
-    assert.equal(notice.replayed, actions.length, notice.text);
-    assert.equal(notice.total, actions.length);
-    assert.equal(reprise.bridge.vm.seed(), seedRetour);
-    // Empreinte recalculée après le rebase sur main (23bf99028) : la carrière de départ créée par main a changé
-    // (rôles du staff, entraîneurs des clubs IA), le rejeu du journal reste identique à lui-même.
-    // Noms de compétitions inventés (lot N1, 07/12/2026, accord du directeur) : seuls 15 libellés changent (14 objectifs + 1 actualité),
-    // aucun état, score, finance, id ni graine. Ancienne empreinte : 8b2028e2232d369d3eb0ea1036d23de16e8cbddcf96877ea97b49a82dcfcc81c.
-    assert.equal(empreinte(reprise), 'd1fbc2b94aa743a0c36215fe1f9d0b0a153f27a09b6aa8752b27329c4ba0fb51');
-    console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques.');
-  } finally { reprise.fermer(); }
-} finally {
-  fs.rmSync(racine, { recursive: true, force: true });
+    const producteur = ouvrirProfil(racine);
+    const journal = createJournal(profileDir(racine));
+    const fichier = path.join(profileDir(racine), 'donnees.json');
+    try { preparer(producteur); } finally { producteur.fermer(); }
+
+    const base = fs.readFileSync(fichier);
+    journal.reset(hash(base), actions);
+    const reprise = ouvrirProfil(racine);
+    try {
+      const notice = reprise.call('snapshot').meta.autosave.notice;
+      assert.equal(notice?.alert, false, notice?.text);
+      assert.equal(notice.replayed, actions.length, notice.text);
+      assert.equal(notice.total, actions.length);
+      assert.equal(reprise.bridge.vm.seed(), seedRetour);
+      assert.equal(reprise.bridge.vm.run('S.nomsNationaliteVersion'), sansRepere ? undefined : 1, 'repère des noms par nationalité');
+      return empreinte(reprise);
+    } finally { reprise.fermer(); }
+  } finally {
+    fs.rmSync(racine, { recursive: true, force: true });
+    if (avant === undefined) delete process.env.CD_NOMS_NATIONALITE; else process.env.CD_NOMS_NATIONALITE = avant;
+  }
 }
+
+// Empreinte recalculée après le rebase sur main (23bf99028) : la carrière de départ créée par main a changé
+// (rôles du staff, entraîneurs des clubs IA), le rejeu du journal reste identique à lui-même.
+// Noms de compétitions inventés (lot N1, 07/12/2026, accord du directeur) : seuls 15 libellés changent (14 objectifs + 1 actualité),
+// aucun état, score, finance, id ni graine. Ancienne empreinte : 8b2028e2232d369d3eb0ea1036d23de16e8cbddcf96877ea97b49a82dcfcc81c.
+// Carrière sans repère des noms par nationalité : ancien comportement intact, empreinte inchangée.
+assert.equal(rejouer(true), 'd1fbc2b94aa743a0c36215fe1f9d0b0a153f27a09b6aa8752b27329c4ba0fb51');
+// Noms par nationalité (07/12/2026, accord du directeur, #1625) : la carrière de départ créée par le test porte le repère,
+// donc d'autres noms inventés (joueurs, staff, dirigeants), les textes qui les citent, generation.nation et nameSalt du
+// staff et le repère ; aucune longueur de liste, id, note, score, finance ni graine. Empreinte avant ce lot : d1fbc2b9… (ci-dessus).
+assert.equal(rejouer(false), '9b71d2cb3bccc736c0ca9f320e08eef7c1fa32e746863787c23e0057c285ffac');
+console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).');
