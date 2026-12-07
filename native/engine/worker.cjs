@@ -198,6 +198,19 @@ function createBridge(options={}){
   });}finally{fs.closeSync(lockFd);}
  };
  let profileError='',recoveryBackup=null,loadedProfile=null;
+ // Profil tel qu'il est sur disque (lu au chargement ou écrit par persistNow) : graine, horloge, magasin et identité du
+ // fichier. Sert à `handle.publieIntact` (career-slots.cjs) : la carrière en mémoire est exactement celle du disque,
+ // la sauvegarde complète avant un changement de carrière n'écrirait rien de nouveau.
+ let publie=null;
+ function imageMagasin(source){const out=new Map();for(const key of Object.keys(source)){const v=source[key];out.set(key,typeof v==='string'?v:JSON.stringify(v));}return out;}
+ function statFichierProfil(){try{const s=fs.lstatSync(file,{bigint:true});return s.isFile()?[s.dev,s.ino,s.size,s.mtimeNs,s.ctimeNs].join(':'):'';}catch{return '';}}
+ function noterPublie(){publie={seed,clock,magasin:imageMagasin(store),fichier:statFichierProfil()};}
+ function memeQuePublie(){
+  if(!publie||seed!==publie.seed||clock!==publie.clock||statFichierProfil()!==publie.fichier)return false;
+  const keys=Object.keys(store);if(keys.length!==publie.magasin.size)return false;
+  for(const key of keys){const v=store[key];if(!publie.magasin.has(key)||publie.magasin.get(key)!==(typeof v==='string'?v:JSON.stringify(v)))return false;}
+  return true;
+ }
  // Journal d'actions (native/engine/action-journal.cjs) : option journal (activée par le jeu) ; CD_JOURNAL=0 le coupe.
  // Les décisions ne réécrivent plus le profil : une ligne par commande, sauvegarde complète selon la fréquence choisie.
  const journalMode=options.journal===true&&process.env.CD_JOURNAL!=='0';
@@ -263,7 +276,9 @@ function createBridge(options={}){
    // Empreinte du fichier tel qu'il est sur disque (la lecture peut rendre une copie d'avant import compactée).
    try{const hash=journalMode?createHash('sha256'):null;loadedProfile=profileSafety.readProfile(file,hash);if(hash)loadedSha=hash.digest('hex');const saved=JSON.parse(loadedProfile.toString('utf8'));
    if(saved.protocol!==1||!Number.isInteger(saved.seed)||!Number.isFinite(saved.clock)||!saved.store||typeof saved.store!=='object'||Array.isArray(saved.store))throw Error('Profil PrototypeGodot illisible ou incompatible.');
-   store=saved.store;seed=saved.seed>>>0;clock=saved.clock;}catch(e){profileError='Profil illisible : '+e.message;store={};}
+   store=saved.store;seed=saved.seed>>>0;clock=saved.clock;
+   // Lecture compactée (copie d'avant import écartée) : la mémoire n'est pas le fichier, la sauvegarde restera due.
+   if(loadedProfile.length===fs.statSync(file).size)noterPublie();}catch(e){profileError='Profil illisible : '+e.message;store={};}
   }
   class EngineDate extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
   const storage={offline:true,directory:dataDir,getItem:key=>{if(deferredDelegateActive){deferredDelegateRead=true;throw deferredReadError;}if(savesDeferred&&key==='bdt-v1'&&realSave)realSave();return store[key]??null;},setItem:(key,value)=>{store[key]=String(value);},removeItem:key=>{delete store[key];}};
@@ -1047,7 +1062,7 @@ function createBridge(options={}){
    }
    // A cleanup failure cannot turn an already published career into a failure.
    if(stashed){try{fs.unlinkSync(rollback);}catch{}}
-   committedFiles=profileFilesVersion();resumeCheckpoint=null;
+   committedFiles=profileFilesVersion();resumeCheckpoint=null;noterPublie();
    // Profil publié : nouveau journal vide lié à lui. Un échec ici ne perd rien (marque de publication déjà écrite).
    if(journal){try{journal.reset(digest);}catch{}loadedSha=digest;pauseReprise=false;lastSavedKey=dateKey();savedNow=true;if(journalNotice&&!journalNotice.alert)journalNotice=null;}
   };
@@ -2167,7 +2182,16 @@ function createBridge(options={}){
   // Une étape de l'écriture en attente (boucle stdio) : vrai quand il ne reste rien à écrire.
   const flushNext=()=>flushStep();
   // Les tests réécrivent la ligne de retour ci-dessous : écriture différée exposée sur handle (handle.flush, handle.pending).
-  Object.assign(handle,{flush,pending,flushStep:flushNext});
+  // Carrière en mémoire identique au profil publié (mode journal, rien en attente ni à rejouer, journal vide, même graine,
+  // horloge et magasin, fichier inchangé) : career-slots.cjs ferme alors le moteur sans sauvegarde complète (≈ 1,2 s sur
+  // une carrière de 28 Mo), puisqu'elle réécrirait le même profil. Faux au moindre doute : la sauvegarde est faite.
+  const publieIntact=()=>{
+   if(closed||!journal||!repriseTerminee||profileError||advanceSession||preMatch||resumeCheckpoint||unvalidated||pendingFailure)return false;
+   flushCommit();
+   if(pendingCommit||pendingFailure||undoPending)return false;
+   return journal.count()===0&&typeof store['bdt-v1']==='string'&&memeQuePublie();
+  };
+  Object.assign(handle,{flush,pending,flushStep:flushNext,publieIntact});
   // Reprise du journal au chargement : actions notées depuis la dernière sauvegarde complète, rejouées sur le profil
   // chargé avec leur horloge et leur graine ; la graine obtenue après chaque action doit être celle notée. Un journal
   // qui ne peut pas être repris n'est jamais effacé : il est conservé sous un autre nom et le joueur en est informé.
