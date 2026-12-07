@@ -7,6 +7,9 @@ extends SceneTree
 ##   diplôme en escalier ; sans clic au parcours, les valeurs par défaut d'avant partent au moteur ;
 ## - pour chaque genre et chaque tranche d'âge (30-39 … 60-69) saisis à « Identité », l'écran « Visage » montre exactement
 ##   les 8 visages de la banque du genre et de la tranche (textures 512 × 512) plus la case « importer » ; jamais un autre ;
+## - atelier du visage : chaque visage de la banque a ses calques et chaque réglage proposé change son portrait ; visage
+##   choisi, l'atelier remplace la fiche, un clic applique, casquette et couleur de cheveux ne se cumulent pas, une photo
+##   n'a pas de réglages, les réglages sont enregistrés avec le manager ;
 ## - changer le genre ou l'âge ne laisse jamais choisi un visage qui ne colle plus ; l'âge reste entre 30 et 69 ans ;
 ## - retour en arrière sans rien perdre, photo importée comprise ;
 ## - à 1280 × 720, 1920 × 1080 et 2560 × 1440, chaque écran : sans défilement, rien hors de la fenêtre ni de son panneau,
@@ -17,6 +20,7 @@ extends SceneTree
 const Entry = preload("res://ui/entry_screens.gd")
 const Identite = preload("res://ui/immersive08/creation_identite.gd")
 const Visage = preload("res://ui/visage_manager.gd")
+const Atelier = preload("res://ui/visage_atelier.gd")
 const Flow = preload("helpers/contextual_flow.gd")
 var app: Control
 var checks := 0
@@ -105,10 +109,11 @@ func tenue(contexte: String) -> void:
 	var fenetre := root.get_visible_rect().grow(1)
 	# Écran « Visage » : grille, visage en grand et place des réglages ; « Identité » et « Parcours » : lignes de la fiche.
 	var propres := ["CreationFaces"] if Identite.page(app) == "visage" else ["CreationSheetFields"]
-	for id in ["CreationIdentityTitle", "CreationSheet", "CreationIdentityCard", "CreationIdentityNext", "CreationIdentityPortrait", "CreationIdentityName", "CreationSteps"] + propres:
+	var atelier := Identite.page(app) == "visage" and not Identite.categories(etat()).is_empty()
+	for id in ["CreationIdentityTitle", "CreationSheet", "CreationFaceTools" if atelier else "CreationIdentityCard", "CreationIdentityNext", "CreationIdentityPortrait", "CreationIdentityName", "CreationSteps"] + propres:
 		var n := node(id)
 		check(n != null and n.is_visible_in_tree() and fenetre.encloses(n.get_global_rect()), "%s dans la fenêtre · %s" % [id, contexte])
-	for panneau_id in ["CreationFaces", "CreationSheetFields", "CreationIdentityCard"]:
+	for panneau_id in ["CreationFaces", "CreationSheetFields", "CreationIdentityCard", "CreationFaceTools"]:
 		var panneau := node(panneau_id)
 		if panneau == null: continue
 		var cadre := panneau.get_global_rect().grow(1)
@@ -182,6 +187,74 @@ func categories() -> void:
 				check(tex != null and tex.get_size() == Vector2(512, 512), "Visage %s affiché en 512 × 512" % id)
 			check(node("CreationFaceImport") != null and node("CreationFaceImport").is_visible_in_tree(), "%s %d : case « importer » présente" % [genre, debut])
 			print("CREATION_CATEGORIE %s %d-%d : %s" % [genre, debut, debut + 9, " ".join(vus)])
+
+## Chaque visage de la banque a ses calques, et chaque réglage proposé change vraiment son portrait.
+func banque_atelier() -> void:
+	for genre in ["f", "h"]:
+		for debut: int in Visage.TRANCHES:
+			for id: String in Visage.visages(genre, debut):
+				var base := Visage.banque(id)
+				var options := Atelier.options(id)
+				var temoin := Atelier.composer(id, base, {})
+				check(temoin != null and options.casquette and options.micro, "%s : atelier présent" % id)
+				if temoin == null: continue
+				for cle: String in Atelier.CLES:
+					var valeurs: Array = options[cle] if options[cle] is Array else ([true] if options[cle] else [])
+					for v: Variant in valeurs:
+						var image := Atelier.composer(id, base, {cle: v})
+						check(image != null and image.get_data() != temoin.get_data(), "%s : %s %s change le portrait" % [id, cle, v])
+			await process_frame
+
+## Boutons de réglage affichés par l'atelier.
+func reglages_affiches() -> Array:
+	var panneau := node("CreationFaceTools")
+	return [] if panneau == null else panneau.find_children("CreationFaceSetting_*", "Button", true, false).filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
+
+## Atelier du visage choisi : chaque catégorie tient à l'écran, chaque mot est entier, un clic applique au grand portrait.
+func atelier(contexte: String, captures: bool) -> void:
+	var id := str(etat().visage)
+	check(node("CreationFaceTools") != null and node("CreationIdentityCard") == null, "Visage choisi : l'atelier remplace la fiche · " + contexte)
+	for c: Array in Identite.categories(etat()):
+		await press("CreationFaceCategory_" + str(c[0]))
+		tenue("atelier %s · %s" % [c[0], contexte])
+		var ligne := node("CreationIdentityLine") as Control
+		check(ligne.get_global_rect().end.x <= (node("CreationFaceTools") as Control).get_global_rect().position.x + 1, "La ligne sous le nom ne passe pas sur les réglages · " + contexte)
+		for b: Button in reglages_affiches():
+			var l := b.get_parent().get_child(1) as Label
+			var large := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+			check(large <= l.size.x + 1, "« %s » entier (%d > %d) · %s" % [l.text, roundi(large), roundi(l.size.x), contexte])
+		var proposes: Array = reglages_affiches().map(func(b: Node) -> String: return str(b.name)).filter(func(n: String) -> bool: return not n.ends_with("_origine"))
+		check(not proposes.is_empty(), "Catégorie %s : au moins un réglage · %s" % [c[0], contexte])
+		if proposes.is_empty(): continue
+		await press(proposes[-1])
+		var cle := str(proposes[-1]).trim_prefix("CreationFaceSetting_").get_slice("_", 0)
+		check(Identite.reglages(etat(), id).has(cle) and bool(node(proposes[-1]).get_meta("choisi", false)), "Un clic applique %s · %s" % [proposes[-1], contexte])
+		var grand := node("CreationIdentityPortrait").get_node("Face") as TextureRect
+		check(grand.texture != Visage.banque(id), "Grand portrait composé · %s %s" % [c[0], contexte])
+		if captures: await shot("atelier-" + str(c[0]))
+
+## Choix qui ne vont pas ensemble, retrait d'un accessoire, retour à la photo d'origine.
+func atelier_regles() -> void:
+	var id := str(etat().visage)
+	var options := Atelier.options(id)
+	etat().reglages = {}
+	app._render(false)
+	await settle()
+	if options.casquette and not (options.teinte as Array).is_empty():
+		await press("CreationFaceCategory_cheveux")
+		await press("CreationFaceSetting_teinte_" + str(options.teinte[0]))
+		await press("CreationFaceCategory_accessoires")
+		await press("CreationFaceSetting_casquette_true")
+		check(Identite.reglages(etat(), id) == {"casquette": true}, "Casquette : plus d'autre couleur de cheveux (%s)" % JSON.stringify(Identite.reglages(etat(), id)))
+		await press("CreationFaceSetting_casquette_true")
+		check(Identite.reglages(etat(), id).is_empty() and Identite.payload(app).visage == {"type": "banque", "id": id}, "Second clic : accessoire retiré, visage d'origine envoyé")
+	await press("CreationFaceCategory_yeux")
+	if (options.yeux as Array).has("verts"):
+		await press("CreationFaceSetting_yeux_verts")
+		check(Identite.payload(app).visage == {"type": "banque", "id": id, "reglages": {"yeux": "verts"}}, "Réglages envoyés avec le visage (%s)" % JSON.stringify(Identite.payload(app).visage))
+		await press("CreationFaceSetting_yeux_origine")
+		check(Identite.reglages(etat(), id).is_empty(), "« D'origine » retire le réglage")
+
 
 ## Textes de la ligne sous le nom (nation ou naissance, âge, passé).
 func ligne_nom() -> Array:
@@ -358,6 +431,8 @@ func run() -> void:
 	var grand := node("CreationIdentityPortrait")
 	check(grand != null and grand.has_node("Face") and (grand.get_node("Face") as TextureRect).texture == Visage.banque("manager-f12"), "Visage choisi en grand à droite")
 	check(grand != null and grand.size.y >= root.size.y * .3, "Visage en grand (%d px)" % (roundi(grand.size.y) if grand != null else 0))
+	check(node("CreationFaceTools") != null, "Visage choisi : réglages à droite")
+	await banque_atelier()
 	await aller("identite")
 	await naitre(55)
 	await aller("visage")
@@ -416,6 +491,18 @@ func run() -> void:
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await taille(format.x, format.y)
 		await trois_ecrans("%d × %d · femme 40-49" % [format.x, format.y], format.x != 2560)
+	# Atelier : femme (carré, couleurs, yeux, tenue, accessoires) puis homme (barbe), aux trois tailles.
+	var visage_avant := str(etat().visage)
+	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(format.x, format.y)
+		await aller("visage")
+		etat().reglages = {}
+		app._render(false)
+		await settle()
+		await atelier("%d × %d · femme" % [format.x, format.y], true)
+	await atelier_regles()
+	etat().reglages = {}
+	check(str(etat().visage) == visage_avant, "Atelier : le visage choisi ne change pas")
 	await aller("identite")
 	# Nationalité au nom long dans « + » à 1280 : nom entier, drapeau à la taille de ceux des pastilles.
 	await taille(1280, 720)
@@ -446,6 +533,7 @@ func run() -> void:
 	app._render(false)
 	await settle()
 	check(choisis() == ["CreationFaceImport"] and Identite.payload(app).visage.get("type") == "photo", "Photo importée choisie")
+	check(node("CreationFaceTools") == null and node("CreationIdentityCard") != null, "Photo importée : pas de réglages, la fiche reste")
 	await press("CreationFace_manager-f15")
 	var case_photo := node("CreationFaceImport")
 	var tex_photo: Texture2D = (case_photo.get_node("Face") as TextureRect).texture if case_photo != null and case_photo.has_node("Face") else null
@@ -471,6 +559,17 @@ func run() -> void:
 	await naitre(62)
 	await aller("visage")
 	await press("CreationFace_manager-h29")
+	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(format.x, format.y)
+		etat().reglages = {}
+		app._render(false)
+		await settle()
+		await atelier("%d × %d · homme" % [format.x, format.y], false)
+	etat().reglages = {}
+	await taille(1920, 1080)
+	await press("CreationFace_manager-h31")
+	for cat in ["barbe", "tenue"]: await press("CreationFaceCategory_" + cat); await shot("atelier-homme-" + cat)
+	await press("CreationFace_manager-h29")
 	await aller("parcours")
 	await press("CreationPast_international")
 	await press("CreationJersey_1")
@@ -485,11 +584,18 @@ func run() -> void:
 	await naitre(45)
 	check(await press("CreationIdentityNext"), "Identité → Visage")
 	await press("CreationFace_manager-f15")
+	etat().reglages = {}
+	await press("CreationFaceCategory_tenue")
+	await press("CreationFaceSetting_tenue_vert")
+	await press("CreationFaceCategory_accessoires")
+	await press("CreationFaceSetting_micro_true")
+	var regles := {"tenue": "vert", "micro": true}
+	check(Identite.reglages(etat(), "manager-f15") == regles, "Réglages retenus (%s)" % JSON.stringify(Identite.reglages(etat(), "manager-f15")))
 	check(await press("CreationIdentityNext"), "Visage → Parcours")
 	await press("CreationPast_pro")
 	await press("CreationJersey_9")
 	var attendu := Identite.payload(app)
-	check(not attendu.is_empty() and attendu.genre == "f" and attendu.visage == {"type": "banque", "id": "manager-f15"}, "Identité prête à partir (%s)" % JSON.stringify(attendu))
+	check(not attendu.is_empty() and attendu.genre == "f" and attendu.visage == {"type": "banque", "id": "manager-f15", "reglages": regles}, "Identité prête à partir (%s)" % JSON.stringify(attendu))
 	check(await press("CreationIdentityNext"), "« Choisir mon club » ouvre l'étape Club")
 	check(node("CreationStepIdentity") != null and node("CreationIdentityTitle") == null, "Étape Club : « Identité » dans le fil")
 	var clubs: Array = app.root_content.find_children("CreationClub*", "Button", true, false).filter(func(b: Node) -> bool: return str(b.name).trim_prefix("CreationClub").is_valid_int() and (b as Control).is_visible_in_tree())
@@ -503,7 +609,9 @@ func run() -> void:
 		await wait_engine()
 		var identite: Variant = app.model.get("meta", {}).get("identiteManager")
 		check(identite is Dictionary and str(identite.prenom) == "Camille" and str(identite.visage.id) == "manager-f15" and str(identite.caractere) == "methodique", "Identité enregistrée dans la carrière (%s)" % JSON.stringify(identite))
-		check(Visage.texture(app.model) != null, "Visage du manager résolu depuis la carrière")
+		check(identite is Dictionary and identite.visage.get("reglages") == regles, "Réglages du visage enregistrés dans la carrière (%s)" % JSON.stringify(identite))
+		var tex := Visage.texture(app.model)
+		check(tex != null and tex != Visage.banque("manager-f15"), "Visage composé résolu depuis la carrière")
 		await Flow.settle_club_meetings(app, self, check)
 		app.management_ui[app.Immersive.ClubCanvas.KEY] = "organigramme"
 		app._navigate("Club")
@@ -513,6 +621,8 @@ func run() -> void:
 		var manager := node("OrgaManager")
 		var visage := manager.find_child("OrgaManagerVisage", true, false) as Control if manager != null else null
 		check(visage != null, "Organigramme : le visage choisi au nœud « Manager »")
+		var mots: Array = manager.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text) if manager != null else []
+		check(mots.has("MANAGER") and mots.has("C. Arrabet"), "Organigramme : le nom du manager sous son visage (%s)" % [mots])
 		if visage != null: check(manager.get_global_rect().grow(1).encloses(visage.get_global_rect()), "Organigramme : le visage tient dans son anneau (%s / %s)" % [visage.get_global_rect(), manager.get_global_rect()])
 		await shot("organigramme-manager")
 	print("CREATION_IDENTITE ", JSON.stringify({"checks": checks, "failures": failures}))
