@@ -363,6 +363,10 @@ budget() {
     tests/conversations-staff.cjs) echo 420s ;;
     # vie-groupe-programme : 176 à 292 s sur 300. avance-jour-differe : 245 à 323 s sur 332 (6 runs de main).
     tests/vie-groupe-programme.cjs|tests/avance-jour-differe.cjs) echo 600s ;;
+    # Rejeu du journal et banc v1 : barrage japonais préparé, une partie jouée puis des rejeux ; 81 à 141 s en local
+    # (03 et 07/12/2026). reprise-journal-banc-mele-strict : 92 à 98 s en local, coupée à 180 s en CI (Suites 4/17, run
+    # 47789903521). Budget ≈ 3 fois, contrôles inchangés.
+    tests/reprise-journal-banc-marque.cjs|tests/reprise-journal-banc-mele.cjs|tests/reprise-journal-banc-mele-strict.cjs) echo 420s ;;
     *) echo 180s ;;
   esac
 }

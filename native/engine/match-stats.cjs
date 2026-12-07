@@ -111,7 +111,7 @@ function fabrique(){
   const n=Math.max(0,Math.min(events.length,Number.isInteger(options.borne)?options.borne:events.length));
   const premier=events.find(e=>e?.scene)||events[0]||{};
   const base=String(options.cle||'')+'#'+empreinte(String(premier.text||'')+'|'+JSON.stringify(premier.scene?.on||[]));
-  const infos=options.joueurs&&typeof options.joueurs==='object'?options.joueurs:{};
+  const infos=options.joueurs&&typeof options.joueurs==='object'?options.joueurs:{},ancienBanc=options.ancienBanc===true;
   const joueurs={},equipes=[0,1].map(()=>({rucks:0,touches:{lancers:0,gagnees:0},melees:{introductions:0,gagnees:0},faitsPossession:0}));
   let on=[[],[]],possession=0,territoire=50,derniereMinute=null,fini=false;
   const exclus=new Map(); // id → minute de retour (Infinity : rouge)
@@ -297,9 +297,17 @@ function fabrique(){
     continue;
    }
    if(kind==='card'&&s.incident===true&&team!==null&&acteur){
-    const rouge=s.card==='red'||s.cause==='red';
+    // Décision de Léo (03/12, choix A) : un 2e jaune (red20 après un jaune du même joueur) compte comme un jaune,
+    // comme sur la feuille d'équipe et dans la presse ; l'exclusion du joueur reste définitive.
+    // Un rouge de 20 minutes donné directement reste un rouge.
+    // Rencontre d'avant le banc v1 (options.ancienBanc) : un rouge de 20 minutes comptait comme un jaune de 10 minutes.
+    const vingt=!ancienBanc&&(s.card==='red20'||s.cause==='red20');
+    // Direct v1 poursuivi par un ancien exécutable : 2e jaune sans marque, reconnu à son texte (rugby.js, giveMatchCard).
+    const secondJaune=vingt&&(s.cause==='second-yellow'||s.cause===undefined&&String(e.text||'').includes('reçoit un second jaune'));
+    const rouge=s.card==='red'||s.cause==='red'||vingt&&!secondJaune;
+    const definitif=rouge||vingt;
     if(rouge)acteur.j.cartonsRouges++;else acteur.j.cartonsJaunes++;
-    exclus.set(acteur.id,rouge?Infinity:min+10);versionExclus++;
+    exclus.set(acteur.id,definitif?Infinity:min+10);versionExclus++;
     // Le carton sanctionne la dernière pénalité de son équipe : elle revient au joueur sanctionné.
     if(dernierePenalite&&dernierePenalite.camp===team&&min-dernierePenalite.minute<=1&&dernierePenalite.j!==acteur.j){dernierePenalite.j.penalitesConcedees--;acteur.j.penalitesConcedees++;dernierePenalite.j=acteur.j}
     continue;
@@ -377,7 +385,8 @@ function fabrique(){
  }
  // Feuille de ce qui a été montré : les `borne` premiers faits du journal (indice de `normaliser`).
  function feuilleMontree(events,borne,rencontre,lire){
-  return feuilleStatistiques(events,{cle:rencontre,borne,joueurs:attributsDe(rencontre,lire)});
+  const ancienBanc=typeof lire?.ancienBanc==='function'&&lire.ancienBanc()===true;
+  return feuilleStatistiques(events,{cle:rencontre,borne,joueurs:attributsDe(rencontre,lire),ancienBanc});
  }
  // Tableau de bord de l'entracte : les chiffres d'équipe sont ceux de la feuille (somme des joueurs).
  // Les faits du journal (franchissements, en-avant) y sont déjà identiques ; la possession,
