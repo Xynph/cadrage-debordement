@@ -37,14 +37,14 @@ function factory(){
    {k:'tour',key:'q',dates:W('09-06','09-13')},{k:'tour',key:'f',dates:W('03-21'),top:16,title:true}]},
   {id:'fr-u18-nat',name:'Championnat National U18',cat:'C',from:'fr',take:[42,999],level:.45,virtual:'Club fédéral U18',stages:[
    {k:'virtual',key:'v',dates:W('09-20','09-27','10-04','10-11','10-18','11-08','11-15','11-29','12-06','01-10','01-17','01-31','02-14','03-07','03-14','04-11')}]},
-  // Reichel-Espoirs Élite 2025-26 : 24 clubs, 4 poules de 6, puis 16 en championnat et 8 en Challenge.
+  // Espoirs Élite 2025-26 : 24 clubs, 4 poules de 6, puis 16 en championnat et 8 en Challenge.
   {id:'fr-espoirs',name:'Espoirs Élite',cat:'E',from:'fr',take:[0,24],level:.65,stages:[
    {k:'rr',key:'p',size:6,dates:W('09-13','09-20','09-27','10-11','10-18','10-25','11-22','11-29','12-13','12-20')},
    {k:'split',from:'p',share:16/24,upper:{key:'u',size:4,dates:W('03-21','03-28','04-04','04-18','04-25','05-09')},lower:{key:'l',size:4,dates:W('03-21','03-28','04-04','04-18','04-25','05-09')}},
    {k:'ko',key:'ku',from:'u',n:8,dates:W('05-23','05-30','06-06'),title:true},
    {k:'ko',key:'kl',from:'l',n:4,dates:W('05-23','05-30'),label:'Challenge'}]},
   {id:'fr-espoirs7',name:'Espoirs à 7',cat:'E',from:'fr',take:[0,44],level:.35,stages:[{k:'tour',key:'q',dates:W('08-22','08-29')}]},
-  // Reichel-Espoirs Accession 2025-26 : 20 clubs, 2 poules de 10 aller-retour (18 journées).
+  // Espoirs Accession 2025-26 : 20 clubs, 2 poules de 10 aller-retour (18 journées).
   {id:'fr-espoirs-acc',name:'Espoirs Accession',cat:'E',from:'fr',take:[24,44],level:.55,stages:[
    {k:'rr',key:'p',size:10,dates:W('09-06','09-13','09-27','10-04','10-11','10-25','11-01','11-22','11-29','12-13','12-20','01-10','01-17','03-21','03-28','04-18','04-25','05-09')},
    {k:'ko',key:'k',from:'p',n:8,dates:W('05-23','05-30','06-06'),title:true}]},
@@ -74,7 +74,7 @@ function factory(){
   {id:'sco-derby',name:'Rencontres des académies écossaises',cat:'C',from:'sco',level:.5,stages:[{k:'rr',key:'p',size:2,dates:W('08-22','01-09')}]},
   {id:'sco-derby-e',name:'Rencontres des académies écossaises',cat:'E',from:'sco',level:.5,stages:[{k:'rr',key:'p',size:2,dates:W('08-15','01-16')}]},
   // Italie — championnat national U18 Élite (adversaires : clubs du championnat).
-  {id:'ita-u18',name:'Campionato Under 18 Élite',cat:'C',from:'ita',level:.5,virtual:'Club du championnat U18',stages:[
+  {id:'ita-u18',name:'Championnat italien U18 Élite',cat:'C',from:'ita',level:.5,virtual:'Club du championnat U18',stages:[
    {k:'virtual',key:'v',dates:W('09-27','10-04','10-11','10-25','11-08','11-15','11-29','12-13','01-17','01-31','02-14','02-28','03-14','03-28')}]},
   // Afrique du Sud — Craven Week (6-11 juillet 2026) et championnat provincial U21.
   {id:'rsa-craven',name:YOUTH['rsa-craven'],cat:'C',from:'rsa',level:.6,stages:[{k:'rr',key:'p',size:5,dates:W('07-06','07-08','07-11')}]},
@@ -94,10 +94,10 @@ function factory(){
  const FILL={
   fr:{C:'Pôle Espoirs régional',E:'Équipe réserve fédérale'},
   'eng-prem':{C:'École (1st XV)',E:'Club partenaire (double licence)'},'eng-champ':{C:'École (1st XV)',E:'Club partenaire (double licence)'},
-  irl:{C:'École (Schools Cup)',E:'Club de l’All-Ireland League'},wal:{C:'École ou collège',E:'Club de Super Rygbi Cymru'},
-  sco:{C:'École ou club régional',E:'Club de Super Series'},ita:{C:'Club du championnat U18',E:'Club de Serie A Élite'},
+  irl:{C:'École (coupe des écoles)',E:'Club du championnat irlandais'},wal:{C:'École ou collège',E:'Club du championnat gallois'},
+  sco:{C:'École ou club régional',E:'Club du championnat écossais'},ita:{C:'Club du championnat U18',E:'Club du championnat italien'},
   rsa:{C:'École (1st XV)',E:'Club universitaire ou provincial'},nzl:{C:'Lycée (1st XV)',E:'Club local'},aus:{C:'Lycée (1st XV)',E:'Club local'},
-  fij:{C:'Lycée (Deans Trophy)',E:'Club local'},jpn:{C:'Lycée',E:'Club amateur'},geo:{C:'Club de jeunes',E:'Club du championnat'},other:{C:'Club local',E:'Club local'}};
+  fij:{C:'Lycée (coupe des lycées)',E:'Club local'},jpn:{C:'Lycée',E:'Club amateur'},geo:{C:'Club de jeunes',E:'Club du championnat'},other:{C:'Club local',E:'Club local'}};
  const URC={ulster:'irl',leinster:'irl',munster:'irl',connacht:'irl',glasgow:'sco',edinburgh:'sco',cardiff:'wal',dragons:'wal',ospreys:'wal',scarlets:'wal',benetton:'ita',zebre:'ita',stormers:'rsa',bulls:'rsa',sharks:'rsa',lions:'rsa',cheetahs:'rsa'};
 
  // ---------------------------------------------------------------- outils d'état

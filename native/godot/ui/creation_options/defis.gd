@@ -78,7 +78,8 @@ static func _titre(app: Control, defi: Dictionary) -> String:
 	var identite: Dictionary = app.pack_manager.competition("nationale", "creation")
 	var nom := str(identite.get("shortName", identite.get("name", ""))).strip_edges()
 	# Noms de base inventés (competition-identities.cjs) : nom complet puis nom court, remplacés par le nom de la réalité active.
-	return titre if nom.is_empty() else titre.replace("Division fédérale française", nom).replace("Fédérale", nom)
+	if nom.is_empty(): return titre
+	return titre.replace("Division fédérale française", nom) if titre.contains("Division fédérale française") else titre.replace("Fédérale", nom)
 
 ## Bandeau des défis (rien tant que le moteur n'a pas répondu, ou s'il n'en propose aucun).
 static func build(app: Control, parent: Node, catalogue: Array, en_ligne: bool = false) -> void:
