@@ -4,7 +4,9 @@
 // une ancienne sauvegarde unique devient donc d'elle-même la première carrière, sans aucune conversion.
 // Les autres carrières sont rangées, moteur fermé, dans `Carrieres/<uuid>/` :
 //   carriere.json   {version:1, id, seed, clock, store:{clés de carrière}}  (aléatoire et horloge de cette carrière)
-//   resume.json     {version:1, id, club, season, round, savedAt}           (liste sans relire la carrière)
+//   resume.json     {version:1, id, club, season, round, savedAt, apercu?}  (liste sans relire la carrière)
+//                   apercu (07/12/2026, écran « Reprendre ») : {club:{name,abbr,slug,color,color2}, league, rank, teams,
+//                   last:[pour,contre], trust}, joint par l'interface au rangement ; absent des carrières rangées avant.
 //   donnees-precedentes.json, journal-*.jsonl                              (secours de cette carrière, s'il y en a)
 // La reprise avant le match suit la carrière : le moteur enregistre d'abord (pendant un match, l'état d'avant le coup
 // d'envoi), puis la carrière part avec ses propres clés (dont `bdt-matchday-pending`).
@@ -57,6 +59,19 @@ function summarize(text) {
     return { club: typeof club === 'string' ? club.slice(0, 160) : 'Carrière', season: Number.isInteger(state?.season) ? state.season : null, round: Number.isInteger(state?.round) ? state.round : null };
   } catch { return { club: 'Carrière', season: null, round: null }; }
 }
+// Aperçu affiché par l'écran « Reprendre » (blason, division, rang, dernier score, confiance) : l'interface le lit sur le
+// modèle de la carrière ouverte et le joint à « new » / « open » ; il est seulement recopié, borné, dans resume.json.
+// La carrière elle-même n'est pas touchée. null si absent ou mal formé.
+const nombre = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
+const texte = value => typeof value === 'string' ? value.slice(0, 160) : null;
+function apercu(vue) {
+  if (!vue || typeof vue !== 'object' || Array.isArray(vue)) return null;
+  const club = {};
+  if (vue.club && typeof vue.club === 'object') for (const key of ['name', 'abbr', 'slug', 'color', 'color2']) if (texte(vue.club[key]) != null) club[key] = texte(vue.club[key]);
+  const last = Array.isArray(vue.last) && vue.last.length === 2 && vue.last.every(n => nombre(n) != null) ? vue.last.map(Math.round) : null;
+  const trust = nombre(vue.trust);
+  return { club, league: texte(vue.league), rank: nombre(vue.rank), teams: nombre(vue.teams), last, trust: trust == null ? null : Math.round(Math.min(100, Math.max(0, trust))) };
+}
 function slotDir(dataDir, id) {
   if (typeof id !== 'string' || !ID.test(id)) refusal('identifiant invalide.');
   const target = path.join(root(dataDir), id);
@@ -93,13 +108,13 @@ function list(dataDir) {
     try {
       const meta = JSON.parse(fs.readFileSync(path.join(root(dataDir), id, 'resume.json'), 'utf8'));
       if (meta.version !== 1 || meta.id !== id) continue;
-      entries.push({ id, club: String(meta.club), season: meta.season, round: meta.round, savedAt: String(meta.savedAt) });
+      entries.push({ id, club: String(meta.club), season: meta.season, round: meta.round, savedAt: String(meta.savedAt), ...(meta.apercu && typeof meta.apercu === 'object' ? { apercu: meta.apercu } : {}) });
     } catch { /* rangement interrompu : ignoré, jamais effacé */ }
   }
   return entries.sort((a, b) => b.savedAt.localeCompare(a.savedAt) || a.id.localeCompare(b.id));
 }
 // Range la carrière ouverte ; le profil garde réglages, packs et préférences. Renvoie l'identifiant (null : rien à ranger).
-function stash(dataDir) {
+function stash(dataDir, vue = null) {
   const saved = readProfile(dataDir);
   if (!saved || typeof saved.store['bdt-v1'] !== 'string') return null;
   const id = randomUUID(), career = {};
@@ -109,7 +124,7 @@ function stash(dataDir) {
   fs.mkdirSync(temporary);
   try {
     writeAtomic(path.join(temporary, 'carriere.json'), JSON.stringify({ version: 1, id, seed: saved.seed, clock: saved.clock, store: career }));
-    writeAtomic(path.join(temporary, 'resume.json'), JSON.stringify({ version: 1, id, ...summarize(career['bdt-v1']), savedAt: fs.statSync(path.join(dataDir, 'donnees.json')).mtime.toISOString() }));
+    writeAtomic(path.join(temporary, 'resume.json'), JSON.stringify({ version: 1, id, ...summarize(career['bdt-v1']), savedAt: fs.statSync(path.join(dataDir, 'donnees.json')).mtime.toISOString(), ...(vue ? { apercu: vue } : {}) }));
     fs.renameSync(temporary, target);
   } catch (error) {
     try { fs.rmSync(temporary, { recursive: true, force: true }); } catch {}
@@ -179,6 +194,7 @@ function command(request, host) {
     if (action === 'delete') { remove(dataDir, payload.id, payload.confirmed); return current(); }
     if (action !== 'new' && action !== 'open') refusal('action inconnue.');
     if (action === 'open') slotDir(dataDir, payload.id);
+    const vue = apercu(payload.apercu);
     const saved = enregistrer(host, id);
     if (!saved.ok && hasActive(dataDir)) {
       // Vraie cause gardée, sans « Carrières : » ni second deux-points (texte du directeur, 04/12).
@@ -188,7 +204,7 @@ function command(request, host) {
     host.bridge.close();
     let stashed = null;
     try {
-      stashed = stash(dataDir);
+      stashed = stash(dataDir, vue);
       if (action === 'open') restore(dataDir, payload.id);
     } catch (error) {
       if (stashed && !hasActive(dataDir)) { try { restore(dataDir, stashed); } catch {} }
@@ -214,4 +230,4 @@ function command(request, host) {
     return { id, ok: false, model: null, error: error.message, careerSlots: { active: attempt(() => active(dataDir), null), saved: attempt(() => list(dataDir), []) } };
   }
 }
-module.exports = { CAREER_KEYS, list, active, stash, restore, remove, summarize, command, archivedCareer };
+module.exports = { CAREER_KEYS, apercu, list, active, stash, restore, remove, summarize, command, archivedCareer };

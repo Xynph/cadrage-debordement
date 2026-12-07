@@ -1,5 +1,6 @@
 extends SceneTree
-## « Mes carrières » dans la vraie application : deux carrières Monde, bascule, suppression confirmée.
+## « Mes carrières » (écran « Reprendre », 07/12/2026) dans la vraie application : deux carrières Monde, bascule,
+## suppression confirmée en place ; tout l'écran tient sans défilement en 1280 × 720, 1920 × 1080 et 2560 × 1440.
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -20,8 +21,33 @@ func command(id: String, payload: Dictionary = {}) -> void:
 	app._command(id, payload)
 	await wait_engine()
 	check(not app.waiting and app.bridge.last_response_ok, "Commande moteur : " + id + " " + str(app.last_error))
-func view() -> AcceptDialog:
-	return app.get_node_or_null("CareerSlots") as AcceptDialog
+func view() -> Control:
+	var vue := app.get_node_or_null("CareerSlots") as Control
+	return vue if vue != null and not vue.is_queued_for_deletion() else null
+## Chaque commande et chaque texte visibles de l'écran tiennent dans la fenêtre (aucun défilement, rien de coupé).
+## CD_SLOTS_CAPTURES=<dossier> (affichage réel) : une capture par taille, reprendre-<largeur>.png.
+func layout_fits(size: Vector2i, nom := "reprendre") -> bool:
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(size)
+	root.size = size
+	app.size = Vector2(size)
+	for frame in 8: await process_frame
+	var vue := view()
+	if vue == null: return false
+	var captures := OS.get_environment("CD_SLOTS_CAPTURES")
+	if not captures.is_empty() and DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(captures.path_join("%s-%d.png" % [nom, size.x]))
+	var cadre := Rect2(Vector2.ZERO, Vector2(size)).grow(1.0)
+	var ok := true
+	for node in vue.find_children("*", "Control", true, false):
+		var control := node as Control
+		if not control.is_visible_in_tree() or control.get_parent() is ScrollContainer: continue
+		if (control is Button or control is Label) and not cadre.encloses(control.get_global_rect()):
+			printerr("Hors écran %s : %s %s" % [size, control.name, control.get_global_rect()])
+			ok = false
+	var titre := vue.find_child("CareerSlotsCurrentName", true, false) as Label
+	if titre != null and titre.get_minimum_size().x > titre.size.x + 1.0: ok = false
+	return ok
 func press(name: String) -> bool:
 	var button := app.find_child(name, true, false) as Button
 	if button == null or button.disabled or not button.is_visible_in_tree(): return false
@@ -63,12 +89,23 @@ func run() -> void:
 	app.open_career_slots()
 	await wait_engine()
 	var dialog := view()
-	check(dialog != null and dialog.visible, "Mes carrières s’ouvre")
+	check(dialog != null and dialog.is_visible_in_tree(), "Mes carrières s’ouvre")
 	if dialog == null:
 		await finish()
 		return
-	check(dialog.position.x >= 0 and dialog.position.y >= 0 and dialog.position.x + dialog.size.x <= root.size.x and dialog.position.y + dialog.size.y <= root.size.y, "Dialogue entièrement à l’écran")
+	check(dialog.get_global_rect().size.is_equal_approx(Vector2(root.size)), "Écran Reprendre en plein écran")
 	check(app.bridge.career_slots.get("active", {}).get("club", "") == first, "Carrière en cours listée")
+	var nom_affiche := dialog.find_child("CareerSlotsCurrentName", true, false) as Label
+	check(nom_affiche != null and nom_affiche.text == first.to_upper(), "Carrière en cours en grand")
+	check(dialog.find_child("CareerSlotsResume", true, false) != null and dialog.find_child("CareerSlotsFigures", true, false) != null, "Reprendre et les quatre repères")
+	check(dialog.find_children("CareerSlotsPlaceholder*", "", true, false).size() == 2, "Une seule carrière : deux silhouettes à droite")
+	check(await layout_fits(Vector2i(1920, 1080), "reprendre-une"), "Une seule carrière : écran sans défilement en 1920x1080")
+	# Reprendre referme l'écran sur la carrière en cours, sans commande.
+	check(press("CareerSlotsResume"), "Bouton Reprendre actif")
+	await settle()
+	check(view() == null and club_name() == first, "Reprendre : retour à la carrière en cours")
+	app.open_career_slots()
+	await wait_engine()
 	# Nouvelle carrière : la première est rangée, pas remplacée.
 	check(press("CareerSlotsNew"), "Bouton Nouvelle carrière actif")
 	await wait_engine()
@@ -86,6 +123,18 @@ func run() -> void:
 		await finish()
 		return
 	var first_id := str(saved[0].id)
+	check(saved[0].get("apercu") is Dictionary and saved[0].apercu.get("club", {}).get("name", "") == first, "Carrière rangée avec son aperçu (blason, division)")
+	for taille in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		check(await layout_fits(taille), "Écran Reprendre sans défilement ni texte coupé en %dx%d" % [taille.x, taille.y])
+	# Échap referme l'écran.
+	var echap := InputEventAction.new()
+	echap.action = "ui_cancel"
+	echap.pressed = true
+	Input.parse_input_event(echap)
+	await settle()
+	check(view() == null, "Échap : retour")
+	app.open_career_slots()
+	await wait_engine()
 	check(press("CareerSlotsOpen_" + first_id), "Bouton Ouvrir actif")
 	await wait_engine()
 	check(club_name() == first, "Première carrière rouverte")
@@ -98,11 +147,11 @@ func run() -> void:
 		return
 	check(press("CareerSlotsRemove_" + str(saved[0].id)), "Bouton Supprimer actif")
 	await settle()
-	var confirm := view().get_node_or_null("CareerSlotsConfirm") as ConfirmationDialog if view() != null else null
-	check(confirm != null and confirm.visible, "Suppression : confirmation demandée")
+	var confirm := view().find_child("CareerSlotsConfirm", true, false) as Control if view() != null else null
+	check(confirm != null and confirm.is_visible_in_tree(), "Suppression : confirmation demandée")
 	check(app.bridge.career_slots.get("saved", []).size() == 1, "Rien supprimé avant confirmation")
 	if confirm != null:
-		confirm.confirmed.emit()
+		check(press("CareerSlotsConfirmOk"), "Confirmation : Supprimer")
 		await wait_engine()
 	check(app.bridge.career_slots.get("saved", []).is_empty(), "Carrière supprimée après confirmation")
 	check(club_name() == first, "Carrière en cours intacte")

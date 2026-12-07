@@ -1,147 +1,829 @@
-extends AcceptDialog
-## « Mes carrières » : plusieurs carrières enregistrées (native/engine/career-slots.cjs).
-## La carrière ouverte est enregistrée avant chaque changement ; la suppression demande une confirmation.
-const G = preload("res://ui/carnet_skin.gd")
-const Dialogs = preload("res://ui/immersive08/dialogs.gd")
-const DIALOG_SIZE := Vector2i(1460, 1080)
-const CONFIRM_SIZE := Vector2i(1080, 480)
+extends Control
+## Écran « Reprendre » (choix 24 C de Léo, 07/12/2026 ; maquette captures/audit-esthetique-20261207/maquettes/mes-carrieres/C)
+## : remplace la fenêtre « Mes carrières ». La carrière en cours en grand sur la photo (rang, dernier score, prochain match,
+## confiance du conseil, Reprendre), les autres carrières en lignes à droite (un clic ouvre, la corbeille demande une
+## confirmation en place), Nouvelle carrière, parcours du manager, Retour. Plusieurs carrières : native/engine/career-slots.cjs
+## (la carrière ouverte est enregistrée avant chaque changement). Entrée = Reprendre, Échap = Retour.
+## Gabarit 2560 × 1440 (C.px) ; sans défilement de 1280 × 720 à 2560 × 1440, seule la liste de droite défile au-delà de 4.
+## Exemple : `load("res://ui/career_slots_view.gd").open(app)`.
+const C = preload("res://ui/immersive08/components.gd")
+const Charte = preload("res://ui/charte.gd")
+const G = preload("res://ui/game_skin.gd")
+const P = preload("res://ui/immersive08/projection.gd")
+const EnPlace = preload("res://ui/confirmation_en_place.gd")
+const PHOTO := "chargement-08"
+const LIGNES_MAX := 4
+const COLONNE := 820.0
+const HAUTEUR_LIGNE := 150.0
+## Couleur franche par division (palette commune), choisie d'après le nom.
+const DIVISIONS := [Charte.CONFIANCE, Charte.MORAL, Charte.REPOS, Charte.INTENSIF, Charte.GAIN]
+const CORBEILLE := "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
+
 var _app: Control
-var _body: VBoxContainer
-var _status: Label
 var _pending := ""
-var _buttons: Array[Button] = []
+var _status: Label
+var _status_texte := ""
+var _status_alerte := false
+var _liste: VBoxContainer
+var _rendu_prevu := false
 
-static func open(app: Control, start_new := false) -> AcceptDialog:
+static func open(app: Control, start_new := false) -> Control:
 	app._clear_dialogs()
-	var popup: AcceptDialog = load("res://ui/career_slots_view.gd").new()
-	popup._setup(app)
-	app.add_child(popup)
-	Dialogs.show_centered(popup, DIALOG_SIZE)
-	if start_new: popup._start_new()
+	var ancien := app.get_node_or_null("CareerSlots")
+	if ancien != null:
+		app.remove_child(ancien)
+		ancien.queue_free()
+	var vue: Control = load("res://ui/career_slots_view.gd").new()
+	vue._app = app
+	vue.name = "CareerSlots"
+	app.add_child(vue)
+	if start_new: vue._start_new()
 	else: app._command("career_slots", {"action":"list"})
-	return popup
+	return vue
 
-func _label(text: Variant, size: int, color: Color = G.INK, heading := false) -> Label:
-	var label := G.label(text, size, color, heading)
-	label.add_theme_font_size_override("font_size", size)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return label
-
-func _setup(app: Control) -> void:
-	_app = app
-	name = "CareerSlots"
-	title = "Mes carrières"
-	app._prepare_dialog(self, DIALOG_SIZE.x)
-	get_ok_button().text = "FERMER"
-	get_ok_button().add_theme_font_size_override("font_size", 22)
-	get_ok_button().custom_minimum_size = Vector2(200, 58)
-	confirmed.connect(queue_free)
-	canceled.connect(queue_free)
-	var surface := ScrollContainer.new()
-	surface.name = "CareerSlotsScroll"
-	surface.custom_minimum_size = Vector2(1360, 900)
-	surface.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(surface)
-	var paper := PanelContainer.new()
-	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	paper.add_theme_stylebox_override("panel", G.T.box(G.PAPER, 6, G.LINE))
-	surface.add_child(paper)
-	var margins := MarginContainer.new()
-	for edge in ["left", "right", "top", "bottom"]: margins.add_theme_constant_override("margin_" + edge, 28)
-	paper.add_child(margins)
-	_body = G.v(18)
-	_body.custom_minimum_size.x = 1240
-	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	margins.add_child(_body)
-	_render()
-	app.bridge.career_slots_changed.connect(_on_slots)
-	app.bridge.command_failed.connect(_on_failure)
-
+## « Saison 2026-2027 · Journée 6 · Enregistrée le 06/12/2026 à 21:08 » (aussi lu par la page Mes carrières de l'Accueil).
 static func describe(entry: Dictionary) -> String:
 	var parts: Array[String] = []
 	if entry.get("season") != null: parts.append("Saison " + G.season_label(entry.season))
 	if entry.get("round") != null: parts.append("Journée %d" % (int(entry.round) + 1))
-	var date := str(entry.get("savedAt", ""))
-	if date.length() >= 16: parts.append("Enregistrée le %s/%s/%s à %s" % [date.substr(8, 2), date.substr(5, 2), date.substr(0, 4), date.substr(11, 5)])
+	var date := date_locale(str(entry.get("savedAt", "")))
+	if not date.is_empty(): parts.append("Enregistrée le " + date.replace(" · ", " à "))
 	return " · ".join(parts)
 
-func _card(entry: Dictionary, current: bool) -> VBoxContainer:
-	var card := G.panel(_body)
-	card.add_theme_constant_override("separation", 14)
-	var style := G.T.box(Color("fcfcf8"), 6, G.GOLD if current else G.LINE)
-	for edge in ["left", "right", "top", "bottom"]: style.set("content_margin_" + edge, 22)
-	card.get_parent().add_theme_stylebox_override("panel", style)
-	card.add_child(_label(str(entry.get("club", "Carrière")) + ("  ·  en cours" if current else ""), 28, G.INK, true))
-	card.add_child(_label(describe(entry), 20, G.MUTED))
-	return card
+## Date d'enregistrement (UTC dans la liste du moteur) à l'heure du PC : « 06/12/2026 · 21:08 » ; vide si illisible.
+static func date_locale(iso: String, avec_heure := true) -> String:
+	if iso.length() < 16: return ""
+	var unix := Time.get_unix_time_from_datetime_string(iso.substr(0, 19))
+	if unix <= 0: return "%s/%s/%s" % [iso.substr(8, 2), iso.substr(5, 2), iso.substr(0, 4)] + (" · " + iso.substr(11, 5) if avec_heure else "")
+	var local := Time.get_datetime_dict_from_unix_time(unix + int(Time.get_time_zone_from_system().get("bias", 0)) * 60)
+	var jour := "%02d/%02d/%04d" % [local.day, local.month, local.year]
+	return jour + (" · %02d:%02d" % [local.hour, local.minute] if avec_heure else "")
 
-func _action(parent: Container, text: String, callback: Callable, node_name: String, primary := false) -> void:
-	var button := G.button(text, callback, primary)
-	button.name = node_name
-	button.add_theme_font_size_override("font_size", 22)
-	button.custom_minimum_size = Vector2(320, 60)
-	button.disabled = _app.waiting or not _pending.is_empty()
-	parent.add_child(button)
-	_buttons.append(button)
+## Aperçu de la carrière ouverte, joint à « new » / « open » pour la ligne de la carrière rangée (career-slots.cjs, apercu).
+static func apercu(model: Dictionary) -> Dictionary:
+	var club: Variant = model.get("club")
+	if not club is Dictionary or club.is_empty(): return {}
+	var ident := G.identity(club)
+	var identite := {}
+	for cle in ["name", "abbr", "slug", "color", "color2"]:
+		if ident.get(cle) != null and not str(ident.get(cle)).is_empty(): identite[cle] = str(ident.get(cle))
+	if not identite.has("name"): identite["name"] = G.club_name(club)
+	var meta: Dictionary = model.get("meta", {})
+	var division := {}
+	for league: Variant in model.get("leagues", []):
+		if league is Dictionary and league.get("id") == meta.get("leagueId"): division = league
+	var rang: Variant = club.get("rank")
+	var trust: Variant = meta.get("trust")
+	return {
+		"club": identite,
+		"league": str(division.get("name")) if division.get("name") != null else null,
+		"rank": int(rang) if P.standings_open(club) and (rang is int or rang is float) and rang >= 1 else null,
+		"teams": (division.get("rows") as Array).size() if division.get("rows") is Array else null,
+		"last": dernier_score(model),
+		"trust": roundi(clampf(float(trust), 0.0, 100.0)) if trust is int or trust is float else null,
+	}
+
+## Dernier score du club [pour, contre], ou null avant le premier match.
+static func dernier_score(model: Dictionary) -> Variant:
+	var club_id: Variant = model.get("club", {}).get("id")
+	var trouve: Variant = null
+	var semaine := -INF
+	for fixture: Variant in model.get("calendar", []):
+		if not fixture is Dictionary or not fixture.get("played", false): continue
+		var score: Variant = fixture.get("score")
+		if not score is Array or score.size() != 2 or float(fixture.get("week", 0)) < semaine: continue
+		var domicile: bool = fixture.get("home", {}).get("id") == club_id
+		if not domicile and fixture.get("away", {}).get("id") != club_id: continue
+		semaine = float(fixture.get("week", 0))
+		trouve = [int(score[0]), int(score[1])] if domicile else [int(score[1]), int(score[0])]
+	return trouve
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	# Sous le voile d'attente du moteur (z 100), au-dessus de la coque.
+	z_index = 60
+	_app.bridge.career_slots_changed.connect(_on_slots)
+	_app.bridge.command_failed.connect(_on_failure)
+	get_viewport().size_changed.connect(_rendre_plus_tard)
+	_render()
+
+func _exit_tree() -> void:
+	if not is_instance_valid(_app) or _app.bridge == null: return
+	if _app.bridge.career_slots_changed.is_connected(_on_slots): _app.bridge.career_slots_changed.disconnect(_on_slots)
+	if _app.bridge.command_failed.is_connected(_on_failure): _app.bridge.command_failed.disconnect(_on_failure)
+
+func _rendre_plus_tard() -> void:
+	if _rendu_prevu: return
+	_rendu_prevu = true
+	(func():
+		_rendu_prevu = false
+		if is_inside_tree(): _render()).call_deferred()
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event.is_pressed() or event.is_echo() or _app.waiting: return
+	if event.is_action("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		var bloc: Node = _liste.get_node_or_null("CareerSlotsConfirm") if _liste != null else null
+		if bloc != null:
+			_liste.remove_child(bloc)
+			bloc.queue_free()
+			_ajuster_liste()
+			return
+		_fermer()
+	elif event is InputEventKey and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus != null and focus is BaseButton and is_ancestor_of(focus) and focus.name != "CareerSlotsResume": return
+		if find_child("CareerSlotsResume", true, false) == null: return
+		get_viewport().set_input_as_handled()
+		_fermer()
+
+func _fermer() -> void:
+	if not _pending.is_empty(): return
+	queue_free()
+
+# --- Données ------------------------------------------------------------------------------------------------------------
+
+func _actuelle() -> Dictionary:
+	var active: Variant = _app.bridge.career_slots.get("active")
+	if not active is Dictionary: return {}
+	return active
+
+func _modele_ouvert() -> bool:
+	return _app._has_career() and _app.model.get("club") is Dictionary and not (_app.model.club as Dictionary).is_empty()
+
+static func _couleur_rang(rang: Variant, equipes: Variant) -> Color:
+	if not (rang is int or rang is float): return Charte.IVOIRE
+	if int(rang) == 1: return Charte.OR
+	var n := int(equipes) if equipes is int or equipes is float else 0
+	if n >= 3 and int(rang) <= ceili(n / 3.0): return Charte.GAIN
+	if n >= 3 and int(rang) > n - ceili(n / 3.0): return Charte.PERTE
+	return Charte.IVOIRE
+
+static func _ordinal(rang: Variant) -> String:
+	if not (rang is int or rang is float) or rang < 1: return "—"
+	return "1er" if int(rang) == 1 else "%de" % int(rang)
+
+static func _couleur_division(nom: String) -> Color:
+	var somme := 0
+	for i in nom.length(): somme += nom.unicode_at(i)
+	return DIVISIONS[somme % DIVISIONS.size()]
+
+static func _initiales(nom: String) -> String:
+	var lettres := ""
+	for mot in nom.split(" ", false):
+		if mot.length() > 2 or mot == mot.to_upper(): lettres += mot.substr(0, 1).to_upper()
+	return lettres.substr(0, 3) if not lettres.is_empty() else "XV"
+
+## Club d'une ligne : identité de l'aperçu, sinon le seul nom (anciennes carrières rangées).
+static func _club(entry: Dictionary) -> Dictionary:
+	var vue: Variant = entry.get("apercu")
+	var club: Dictionary = (vue.get("club") as Dictionary).duplicate() if vue is Dictionary and vue.get("club") is Dictionary else {}
+	if not club.has("name"): club["name"] = str(entry.get("club", "Carrière"))
+	if not club.has("abbr"): club["abbr"] = _initiales(str(club.name))
+	return club
+
+# --- Pièces -------------------------------------------------------------------------------------------------------------
+
+func _texte(texte: Variant, taille: float, couleur: Color, police: Font = null) -> Label:
+	var label := C.label(texte, int(taille), couleur, true, 700)
+	if police != null: label.add_theme_font_override("font", police)
+	return label
+
+func _pastille(texte: String, couleur: Color, taille := 20.0, fond_alpha := .22) -> PanelContainer:
+	var cadre := PanelContainer.new()
+	cadre.set_meta("immersive_style_applied", true)
+	var style := C.box(Color(couleur, fond_alpha), Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
+	style.content_margin_left = C.px(14)
+	style.content_margin_right = C.px(14)
+	style.content_margin_top = C.px(3)
+	style.content_margin_bottom = C.px(3)
+	style.shadow_size = 0
+	cadre.add_theme_stylebox_override("panel", style)
+	cadre.add_child(_texte(texte.to_upper(), taille, couleur.lightened(.25)))
+	cadre.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return cadre
+
+func _touche(texte: String) -> PanelContainer:
+	var cadre := _pastille(texte, Charte.IVOIRE_2, 17, .14)
+	return cadre
+
+func _resultat(score: Variant, taille := 30.0) -> HBoxContainer:
+	var ligne := C.h(8)
+	if not score is Array or score.size() != 2:
+		ligne.add_child(_texte("—", taille, Charte.IVOIRE_2))
+		return ligne
+	var pour := int(score[0])
+	var contre := int(score[1])
+	var couleur := Charte.GAIN if pour > contre else Charte.PERTE if pour < contre else Charte.IVOIRE_2
+	var pion := PanelContainer.new()
+	pion.set_meta("immersive_style_applied", true)
+	var rond := C.box(couleur, Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
+	rond.shadow_size = 0
+	pion.add_theme_stylebox_override("panel", rond)
+	pion.custom_minimum_size = Vector2(C.px(taille * .95), C.px(taille * .95))
+	pion.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var lettre := _texte("V" if pour > contre else "D" if pour < contre else "N", taille * .6, Charte.PANNEAU)
+	lettre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lettre.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pion.add_child(lettre)
+	ligne.add_child(pion)
+	ligne.add_child(_texte("%d-%d" % [pour, contre], taille, Charte.IVOIRE, Charte.TITRE_EXTRA))
+	return ligne
+
+func _icone_corbeille(couleur: Color) -> Texture2D:
+	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24"><path d="%s" fill="none" stroke="#%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' % [CORBEILLE, couleur.to_html(false)]
+	var image := Image.new()
+	if image.load_svg_from_string(svg) != OK: return null
+	return ImageTexture.create_from_image(image)
+
+func _bouton_corbeille(nom: String, appel: Callable) -> Button:
+	var bouton := Button.new()
+	bouton.name = nom
+	bouton.focus_mode = Control.FOCUS_ALL
+	bouton.icon = _icone_corbeille(Charte.PERTE)
+	bouton.expand_icon = true
+	bouton.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bouton.tooltip_text = "Supprimer"
+	bouton.accessibility_name = "Supprimer cette carrière"
+	bouton.custom_minimum_size = Vector2(C.px(56), C.px(56))
+	bouton.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var style := C.box(Color(Charte.PERTE, .3 if look in ["hover", "pressed"] else .16), Charte.OR if look == "focus" else Color.TRANSPARENT, 10, 12)
+		style.shadow_size = 0
+		bouton.add_theme_stylebox_override(look, style)
+	bouton.set_meta("style_charte", true)
+	bouton.disabled = _app.waiting or not _pending.is_empty()
+	bouton.pressed.connect(appel)
+	return bouton
+
+## Tout ce qui n'est pas un bouton laisse passer le clic (lignes cliquables : bouton parent).
+static func _transparent(noeud: Node) -> void:
+	for enfant in noeud.get_children():
+		if enfant is BaseButton: continue
+		if enfant is Control: (enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_transparent(enfant)
+
+class Tirets extends Control:
+	var couleur := Charte.OR
+	func _draw() -> void:
+		var r := Rect2(Vector2.ONE, size - Vector2(2, 2))
+		var pas := maxf(6.0, C.px(10))
+		for coin in [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.end.x, r.position.y), r.end], [r.end, Vector2(r.position.x, r.end.y)], [Vector2(r.position.x, r.end.y), r.position]]:
+			draw_dashed_line(coin[0], coin[1], Color(couleur, .7), maxf(1.0, C.px(2)), pas)
+
+class Barre extends Control:
+	var part := 0.0
+	var couleur := Charte.OR
+	func _draw() -> void:
+		var h := size.y
+		draw_rect(Rect2(0, 0, size.x, h), Charte.PANNEAU_3)
+		if part > 0.0: draw_rect(Rect2(0, 0, size.x * clampf(part, 0.0, 1.0), h), couleur)
+
+# --- Rendu --------------------------------------------------------------------------------------------------------------
 
 func _render() -> void:
-	for child in _body.get_children():
-		_body.remove_child(child)
-		child.queue_free()
-	_buttons.clear()
-	var slots: Dictionary = _app.bridge.career_slots
-	_body.add_child(_label("Tes carrières enregistrées", 32, G.INK, true))
-	_body.add_child(_label("Chaque carrière garde sa progression. Ta carrière en cours est enregistrée avant d’en ouvrir une autre ou d’en commencer une nouvelle.", 22, G.MUTED))
-	var current: Variant = slots.get("active")
-	if current is Dictionary: _card(current, true)
-	var saved: Array = slots.get("saved", [])
-	for entry: Dictionary in saved:
-		var card := _card(entry, false)
-		var actions := G.h(20)
-		card.add_child(actions)
-		var id := str(entry.id)
-		_action(actions, "Ouvrir cette carrière", func(): _open(id), "CareerSlotsOpen_" + id, true)
-		_action(actions, "Supprimer", func(): _confirm_remove(entry), "CareerSlotsRemove_" + id)
-	if not current is Dictionary and saved.is_empty() and not slots.is_empty():
-		_body.add_child(_label("Aucune carrière enregistrée pour l’instant.", 22, G.MUTED))
-	var actions := G.h(20)
-	_body.add_child(actions)
-	_action(actions, "Nouvelle carrière", _start_new, "CareerSlotsNew", true)
-	_status = _label("", 20, G.MUTED)
+	for enfant in get_children():
+		remove_child(enfant)
+		enfant.queue_free()
+	_liste = null
+	var vue := get_viewport_rect().size
+	# Même règle que l'Accueil et la création : la densité suit la taille de l'écran.
+	C.configure(vue.y, vue.x)
+	var fond := ColorRect.new()
+	fond.color = Charte.PANNEAU
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(fond)
+	var photo := C.photo(PHOTO, Vector2.ZERO, true, .4)
+	photo.name = "CareerSlotsPhoto"
+	add_child(photo)
+	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	photo.anchor_right = .68
+	_voile(Vector2.RIGHT, Vector2(.38, 0), Color(Charte.PANNEAU, 0.0), Charte.PANNEAU, .68)
+	_voile(Vector2.DOWN, Vector2(0, .45), Color(Charte.PANNEAU, 0.0), Color(Charte.PANNEAU, .82), .68)
+	var marges := C.margin(86)
+	marges.name = "CareerSlotsPage"
+	marges.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	marges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(marges)
+	var rangee := C.h(140)
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marges.add_child(rangee)
+	var gauche := C.v(0)
+	gauche.name = "CareerSlotsCurrent"
+	C.fill(gauche, true)
+	gauche.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_child(gauche)
+	var droite := C.v(0)
+	droite.name = "CareerSlotsOthers"
+	droite.custom_minimum_size.x = C.px(COLONNE)
+	droite.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	droite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_child(droite)
+	var largeur_gauche := vue.x - C.px(86) * 2 - C.px(140) - C.px(COLONNE)
+	_gauche(gauche, largeur_gauche)
+	_droite(droite)
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus == null or not is_ancestor_of(focus) or focus.is_queued_for_deletion():
+		var cible := find_child("CareerSlotsResume", true, false) as Control
+		if cible == null: cible = find_child("CareerSlotsNew", true, false) as Control
+		if cible != null: cible.grab_focus.call_deferred()
+
+func _voile(sens: Vector2, depart: Vector2, de: Color, vers: Color, droite: float) -> void:
+	var degrade := Gradient.new()
+	degrade.set_color(0, de)
+	degrade.set_color(1, vers)
+	var texture := GradientTexture2D.new()
+	texture.gradient = degrade
+	texture.fill_from = depart
+	texture.fill_to = sens
+	var voile := TextureRect.new()
+	voile.texture = texture
+	voile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	voile.stretch_mode = TextureRect.STRETCH_SCALE
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	voile.anchor_right = droite
+	add_child(voile)
+
+## Colonne de gauche : logo, puis la carrière en cours en grand, ses quatre repères et Reprendre.
+func _gauche(colonne: VBoxContainer, largeur: float) -> void:
+	var logo := C.photo("brand", Vector2(270, 92), false)
+	logo.name = "CareerSlotsLogo"
+	logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	colonne.add_child(logo)
+	var vide := Control.new()
+	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	colonne.add_child(vide)
+	var active := _actuelle()
+	if active.is_empty(): return
+	var ouvert := _modele_ouvert()
+	var model: Dictionary = _app.model if ouvert else {}
+	var vue := apercu(model) if ouvert else {}
+	var club: Dictionary = model.get("club", {}) if ouvert else {"name": str(active.get("club", "Carrière")), "abbr": _initiales(str(active.get("club", "")))}
+	# Blason, surtitre, nom, division et saison.
+	var tete := C.h(40)
+	tete.name = "CareerSlotsHero"
+	colonne.add_child(tete)
+	var blason := G.crest(club, C.px(210))
+	blason.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tete.add_child(blason)
+	var pile := C.v(6)
+	pile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	C.fill(pile)
+	tete.add_child(pile)
+	pile.add_child(_pastille("▶  Carrière en cours", Charte.OR, 19, .2))
+	var nom := G.club_name(club).to_upper()
+	var taille := 146.0
+	var budget := largeur - C.px(210) - C.px(40) - C.px(8)
+	while taille > 56.0 and Charte.TITRE_FICHE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, C.px(taille)).x > budget: taille -= 4.0
+	var titre := _texte(nom, taille, Charte.IVOIRE, Charte.TITRE_FICHE)
+	titre.name = "CareerSlotsCurrentName"
+	pile.add_child(titre)
+	var ligne := C.h(14)
+	pile.add_child(ligne)
+	var division: Variant = vue.get("league")
+	if division != null: ligne.add_child(_pastille(str(division), _couleur_division(str(division)), 21))
+	var saison: Array[String] = []
+	if active.get("season") != null: saison.append("Saison " + G.season_label(active.season))
+	if active.get("round") != null: saison.append("Journée %d" % (int(active.round) + 1))
+	var sous_titre := _texte(" · ".join(saison), 26, Charte.IVOIRE_2)
+	sous_titre.name = "CareerSlotsCurrentSeason"
+	ligne.add_child(sous_titre)
+	colonne.add_child(_espace(42))
+	if ouvert: colonne.add_child(_reperes(model, vue))
+	colonne.add_child(_espace(36))
+	# Reprendre, puis la date d'enregistrement.
+	var bas := C.h(22)
+	colonne.add_child(bas)
+	var reprendre := Button.new()
+	reprendre.name = "CareerSlotsResume"
+	reprendre.text = "▶   Reprendre"
+	reprendre.focus_mode = Control.FOCUS_ALL
+	reprendre.set_meta("style_charte", true)
+	C.style_bouton_ivoire_plein(reprendre, 42)
+	reprendre.add_theme_font_override("font", C.BOLD)
+	for look in ["normal", "hover", "pressed", "focus"]:
+		var style := reprendre.get_theme_stylebox(look).duplicate() as StyleBoxFlat
+		style.content_margin_left = C.px(54)
+		style.content_margin_right = C.px(54)
+		style.content_margin_top = C.px(16)
+		style.content_margin_bottom = C.px(16)
+		if look == "focus":
+			style.border_color = Charte.IVOIRE
+			style.set_border_width_all(maxi(2, C.px(3)))
+		reprendre.add_theme_stylebox_override(look, style)
+	reprendre.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	reprendre.disabled = not _pending.is_empty()
+	reprendre.pressed.connect(_fermer)
+	bas.add_child(reprendre)
+	var entree := _touche("Entrée")
+	entree.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bas.add_child(entree)
+	var milieu := Control.new()
+	milieu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	C.fill(milieu)
+	bas.add_child(milieu)
+	var date := date_locale(str(active.get("savedAt", "")))
+	if not date.is_empty():
+		var sauve := C.h(10)
+		sauve.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sauve.add_child(C.icon("save", 26, Charte.IVOIRE_2))
+		var texte := _texte("Sauvegardée le " + date, 22, Charte.IVOIRE_2)
+		texte.add_theme_font_override("font", Charte.TEXTE)
+		texte.name = "CareerSlotsSavedAt"
+		sauve.add_child(texte)
+		bas.add_child(sauve)
+
+func _espace(hauteur: float) -> Control:
+	var vide := Control.new()
+	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vide.custom_minimum_size.y = C.px(hauteur)
+	return vide
+
+## Les quatre repères de la carrière en cours : rang, dernier match, prochain match, confiance du conseil.
+func _reperes(model: Dictionary, vue: Dictionary) -> PanelContainer:
+	var cadre := PanelContainer.new()
+	cadre.name = "CareerSlotsFigures"
+	cadre.set_meta("immersive_style_applied", true)
+	var style := C.box(Color(Charte.PANNEAU, .86), Color(Charte.IVOIRE, .14), 18, 0)
+	style.content_margin_top = C.px(26)
+	style.content_margin_bottom = C.px(26)
+	cadre.add_theme_stylebox_override("panel", style)
+	var ligne := C.h(0)
+	cadre.add_child(ligne)
+	# Rang.
+	var rang := _cellule(ligne, "Rang", "CareerSlotsRank")
+	var r := C.h(10)
+	rang.add_child(r)
+	r.add_child(_texte(_ordinal(vue.get("rank")), 50, _couleur_rang(vue.get("rank"), vue.get("teams")), Charte.TITRE_EXTRA))
+	if vue.get("rank") != null and vue.get("teams") != null:
+		var sur := _texte("/ %d" % int(vue.teams), 22, Charte.IVOIRE_2)
+		sur.size_flags_vertical = Control.SIZE_SHRINK_END
+		r.add_child(sur)
+	# Dernier match.
+	_cellule(ligne, "Dernier match", "CareerSlotsLast").add_child(_resultat(vue.get("last"), 40))
+	# Prochain match.
+	var prochain := _cellule(ligne, "Prochain match", "CareerSlotsNext")
+	var rencontre := P.next_fixture(model)
+	if rencontre.is_empty(): prochain.add_child(_texte("—", 40, Charte.IVOIRE_2))
+	else:
+		var club_id: Variant = model.get("club", {}).get("id")
+		var domicile: bool = rencontre.get("home", {}).get("id") == club_id
+		var adversaire: Dictionary = rencontre.get("away", {}) if domicile else rencontre.get("home", {})
+		var p := C.h(12)
+		prochain.add_child(p)
+		var petit := G.crest(adversaire, C.px(52))
+		petit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		p.add_child(petit)
+		var noms := C.v(0)
+		p.add_child(noms)
+		var nom := _texte(G.club_name(adversaire), 30, Charte.IVOIRE, C.BOLD)
+		nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nom.custom_minimum_size.x = C.px(220)
+		noms.add_child(nom)
+		var quand: Array[String] = []
+		var jour := P.fixture_date(rencontre)
+		if not jour.is_empty(): quand.append(jour)
+		quand.append("domicile" if domicile else "extérieur")
+		var detail := _texte(" · ".join(quand), 19, Charte.IVOIRE_2)
+		detail.add_theme_font_override("font", Charte.TEXTE)
+		noms.add_child(detail)
+	# Confiance du conseil.
+	var confiance := _cellule(ligne, "Confiance du conseil", "CareerSlotsTrust", false)
+	var valeur: Variant = vue.get("trust")
+	if valeur == null: confiance.add_child(_texte("—", 50, Charte.IVOIRE_2))
+	else:
+		var couleur := Charte.GAIN if int(valeur) >= 65 else Charte.INTENSIF if int(valeur) >= 40 else Charte.PERTE
+		var c := C.h(10)
+		confiance.add_child(c)
+		c.add_child(_texte(str(valeur), 50, couleur, Charte.TITRE_EXTRA))
+		var sur := _texte("/ 100", 22, Charte.IVOIRE_2)
+		sur.size_flags_vertical = Control.SIZE_SHRINK_END
+		c.add_child(sur)
+		var barre := Barre.new()
+		barre.part = float(valeur) / 100.0
+		barre.couleur = couleur
+		barre.custom_minimum_size = Vector2(0, maxf(4.0, C.px(9)))
+		barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		confiance.add_child(barre)
+	return cadre
+
+func _cellule(ligne: HBoxContainer, titre: String, nom: String, filet := true) -> VBoxContainer:
+	var marge := MarginContainer.new()
+	marge.name = nom
+	for bord in ["left", "right"]: marge.add_theme_constant_override("margin_" + bord, C.px(38))
+	C.fill(marge)
+	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne.add_child(marge)
+	var pile := C.v(8)
+	marge.add_child(pile)
+	pile.add_child(_texte(titre.to_upper(), 19, Charte.IVOIRE_2))
+	if filet:
+		var filet_trait := VSeparator.new()
+		var style := StyleBoxLine.new()
+		style.color = Color(Charte.IVOIRE, .12)
+		style.vertical = true
+		filet_trait.add_theme_stylebox_override("separator", style)
+		ligne.add_child(filet_trait)
+	return pile
+
+## Colonne de droite : les autres carrières, Nouvelle carrière, parcours du manager, Retour.
+func _droite(colonne: VBoxContainer) -> void:
+	var rangees: Array = _app.bridge.career_slots.get("saved", [])
+	var tete := C.h(16)
+	colonne.add_child(tete)
+	var icone := C.icon("folder", 32, Charte.IVOIRE)
+	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tete.add_child(icone)
+	var titre := _texte("AUTRES CARRIÈRES", 50, Charte.IVOIRE, Charte.TITRE_FICHE)
+	C.fill(titre)
+	tete.add_child(titre)
+	var compte := _pastille(str(rangees.size()), Charte.IVOIRE_2, 19, .16)
+	compte.name = "CareerSlotsCount"
+	tete.add_child(compte)
+	colonne.add_child(_espace(16))
+	colonne.add_child(C.rule())
+	if rangees.is_empty():
+		for i in 2: colonne.add_child(_silhouette(i))
+	else:
+		var defile := ScrollContainer.new()
+		defile.name = "CareerSlotsScroll"
+		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		defile.custom_minimum_size.y = mini(rangees.size(), LIGNES_MAX) * (C.px(HAUTEUR_LIGNE) + 1)
+		colonne.add_child(defile)
+		_liste = C.v(0)
+		_liste.name = "CareerSlotsList"
+		C.fill(_liste)
+		defile.add_child(_liste)
+		for entry: Dictionary in rangees: _ligne(entry)
+		_ajuster_liste.call_deferred()
+	colonne.add_child(_espace(34))
+	colonne.add_child(_nouvelle())
+	colonne.add_child(_espace(34))
+	colonne.add_child(C.rule())
+	colonne.add_child(_espace(26))
+	colonne.add_child(_parcours(rangees))
+	var vide := Control.new()
+	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	colonne.add_child(vide)
+	_status = C.wrap(_status_texte, 20, Charte.PERTE if _status_alerte else Charte.IVOIRE_2)
 	_status.name = "CareerSlotsStatus"
-	_body.add_child(_status)
+	colonne.add_child(_status)
+	colonne.add_child(_espace(10))
+	var retour := Button.new()
+	retour.name = "CareerSlotsBack"
+	retour.text = "←  Retour"
+	retour.focus_mode = Control.FOCUS_ALL
+	retour.set_meta("style_charte", true)
+	C.style_bouton_contour(retour, 24)
+	retour.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	retour.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	retour.disabled = not _pending.is_empty()
+	retour.pressed.connect(_fermer)
+	var bas := C.h(12)
+	bas.add_child(retour)
+	var echap := _touche("Échap")
+	echap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bas.add_child(echap)
+	colonne.add_child(bas)
+
+func _silhouette(rang: int) -> Control:
+	var ligne := C.h(22)
+	ligne.custom_minimum_size.y = C.px(HAUTEUR_LIGNE)
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var blason := Tirets.new()
+	blason.couleur = Charte.IVOIRE_3
+	blason.custom_minimum_size = Vector2(C.px(80), C.px(90))
+	blason.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne.add_child(blason)
+	var traits := C.v(14)
+	traits.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(traits)
+	for largeur in [400.0, 240.0]:
+		var filet_trait := Barre.new()
+		filet_trait.custom_minimum_size = Vector2(C.px(largeur), C.px(20))
+		filet_trait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		traits.add_child(filet_trait)
+	ligne.name = "CareerSlotsPlaceholder%d" % rang
+	return ligne
+
+func _ligne(entry: Dictionary) -> void:
+	var id := str(entry.id)
+	var vue: Dictionary = entry.get("apercu") if entry.get("apercu") is Dictionary else {}
+	var club := _club(entry)
+	var bouton := Button.new()
+	bouton.name = "CareerSlotsOpen_" + id
+	bouton.focus_mode = Control.FOCUS_ALL
+	bouton.custom_minimum_size.y = C.px(HAUTEUR_LIGNE)
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bouton.accessibility_name = "Ouvrir " + str(club.name)
+	bouton.set_meta("style_charte", true)
+	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(Charte.IVOIRE, .06) if look in ["hover", "pressed"] else Color(0, 0, 0, 0)
+		style.border_color = Charte.OR if look == "focus" else Color(Charte.IVOIRE, .1)
+		style.border_width_bottom = 1
+		if look == "focus": style.set_border_width_all(2)
+		bouton.add_theme_stylebox_override(look, style)
+	bouton.disabled = _app.waiting or not _pending.is_empty()
+	bouton.pressed.connect(func(): _open(id))
+	_liste.add_child(bouton)
+	var marge := MarginContainer.new()
+	marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	marge.add_theme_constant_override("margin_left", C.px(4))
+	marge.add_theme_constant_override("margin_right", C.px(4))
+	bouton.add_child(marge)
+	var ligne := C.h(22)
+	marge.add_child(ligne)
+	var blason := G.crest(club, C.px(86))
+	blason.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(blason)
+	var pile := C.v(6)
+	pile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	C.fill(pile)
+	ligne.add_child(pile)
+	var nom := _texte(str(club.name).to_upper(), 34, Charte.IVOIRE, Charte.TITRE_FICHE)
+	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nom.clip_text = true
+	nom.custom_minimum_size.x = C.px(120)
+	pile.add_child(nom)
+	if vue.get("league") != null:
+		var division := _pastille(str(vue.league), _couleur_division(str(vue.league)), 16)
+		pile.add_child(division)
+	var details := C.h(8)
+	pile.add_child(details)
+	var morceaux: Array[String] = []
+	if entry.get("season") != null: morceaux.append("Saison " + G.season_label(entry.season))
+	if entry.get("round") != null: morceaux.append("J%d" % (int(entry.round) + 1))
+	var saison := _texte(" · ".join(morceaux), 20, Charte.IVOIRE_2)
+	saison.add_theme_font_override("font", Charte.TEXTE)
+	details.add_child(saison)
+	if vue.get("last") is Array: details.add_child(_resultat(vue.last, 22))
+	var fin := C.v(2)
+	fin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(fin)
+	if vue.get("rank") != null:
+		var rang := _texte(_ordinal(vue.rank), 46, _couleur_rang(vue.rank, vue.get("teams")), Charte.TITRE_EXTRA)
+		rang.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		fin.add_child(rang)
+	var date := date_locale(str(entry.get("savedAt", "")), false)
+	if not date.is_empty():
+		var jour := _texte(date, 19, Charte.IVOIRE_2)
+		jour.add_theme_font_override("font", Charte.TEXTE)
+		jour.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		fin.add_child(jour)
+	_transparent(bouton)
+	ligne.add_child(_bouton_corbeille("CareerSlotsRemove_" + id, func(): _confirm_remove(entry, bouton)))
+
+func _nouvelle() -> Button:
+	var bouton := Button.new()
+	bouton.name = "CareerSlotsNew"
+	bouton.focus_mode = Control.FOCUS_ALL
+	bouton.custom_minimum_size.y = C.px(150)
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bouton.accessibility_name = "Nouvelle carrière"
+	bouton.set_meta("style_charte", true)
+	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var style := C.box(Color(Charte.OR, .1 if look in ["hover", "pressed"] else .05), Charte.IVOIRE if look == "focus" else Color.TRANSPARENT, 16, 0)
+		style.shadow_size = 0
+		if look == "focus": style.set_border_width_all(2)
+		bouton.add_theme_stylebox_override(look, style)
+	bouton.disabled = _app.waiting or not _pending.is_empty()
+	bouton.pressed.connect(_start_new)
+	var tirets := Tirets.new()
+	tirets.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bouton.add_child(tirets)
+	var marge := C.margin(38)
+	marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bouton.add_child(marge)
+	var ligne := C.h(30)
+	marge.add_child(ligne)
+	var rond := PanelContainer.new()
+	rond.set_meta("immersive_style_applied", true)
+	var style_rond := C.box(Charte.OR, Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
+	style_rond.shadow_size = 0
+	rond.add_theme_stylebox_override("panel", style_rond)
+	rond.custom_minimum_size = Vector2(C.px(86), C.px(86))
+	rond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var plus := _texte("+", 60, Charte.PANNEAU)
+	plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rond.add_child(plus)
+	ligne.add_child(rond)
+	var texte := _texte("NOUVELLE CARRIÈRE", 46, Charte.OR, Charte.TITRE_FICHE)
+	texte.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	C.fill(texte)
+	ligne.add_child(texte)
+	var fleche := C.icon("arrow", 30, Charte.OR)
+	fleche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(fleche)
+	_transparent(bouton)
+	return bouton
+
+## Parcours du manager : nombre de carrières et une bande par club (couleur du club), la carrière en cours comprise.
+func _parcours(rangees: Array) -> VBoxContainer:
+	var pile := C.v(14)
+	pile.name = "CareerSlotsJourney"
+	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tete := C.h(10)
+	tete.add_child(C.icon("star", 26, Charte.OR))
+	tete.add_child(_texte("PARCOURS DU MANAGER", 21, Charte.OR))
+	pile.add_child(tete)
+	var clubs: Array = []
+	for entry: Dictionary in rangees: clubs.push_front(_club(entry))
+	var active := _actuelle()
+	if not active.is_empty(): clubs.append(_app.model.get("club", {}) if _modele_ouvert() else {"name": str(active.get("club", "")), "abbr": _initiales(str(active.get("club", "")))})
+	var chiffres := C.h(10)
+	var n := _texte(str(clubs.size()), 64, Charte.IVOIRE, Charte.TITRE_EXTRA)
+	n.name = "CareerSlotsCareerCount"
+	chiffres.add_child(n)
+	var legende := _texte("CARRIÈRE" if clubs.size() <= 1 else "CARRIÈRES", 19, Charte.IVOIRE_2)
+	legende.size_flags_vertical = Control.SIZE_SHRINK_END
+	chiffres.add_child(legende)
+	pile.add_child(chiffres)
+	if clubs.is_empty(): return pile
+	var bande := C.h(4)
+	bande.name = "CareerSlotsJourneyBar"
+	pile.add_child(bande)
+	for club: Dictionary in clubs:
+		var morceau := PanelContainer.new()
+		morceau.set_meta("immersive_style_applied", true)
+		var couleur := _couleur_club(club)
+		var style := C.box(couleur, Color.TRANSPARENT, 8, 0)
+		style.shadow_size = 0
+		style.content_margin_left = C.px(12)
+		style.content_margin_top = C.px(4)
+		style.content_margin_bottom = C.px(4)
+		morceau.add_theme_stylebox_override("panel", style)
+		C.fill(morceau)
+		var abbr := G.club_abbr(club) if G.identity(club).has("abbr") else _initiales(G.club_name(club))
+		morceau.add_child(_texte(abbr, 18, Charte.PANNEAU if couleur.get_luminance() > .45 else Charte.IVOIRE))
+		morceau.tooltip_text = G.club_name(club)
+		bande.add_child(morceau)
+	return pile
+
+static func _couleur_club(club: Dictionary) -> Color:
+	var brut := str(G.identity(club).get("color", ""))
+	if not brut.is_empty() and Color.html_is_valid(brut): return Color.html(brut).lightened(.15)
+	return _couleur_division(G.club_name(club))
+
+# --- Actions (mêmes commandes qu'avant) ---------------------------------------------------------------------------------
 
 func _send(action: String, payload: Dictionary, message: String, route := "") -> void:
 	if _app.waiting or not _pending.is_empty(): return
 	_pending = action
-	for button in _buttons: button.disabled = true
-	_status.text = message
+	for bouton in find_children("*", "BaseButton", true, false): (bouton as BaseButton).disabled = true
+	_message(message, false)
 	var request := payload.duplicate()
 	request["action"] = action
+	if action in ["new", "open"] and _modele_ouvert():
+		var vue := apercu(_app.model)
+		if not vue.is_empty(): request["apercu"] = vue
 	if not _app._command("career_slots", request, route): _on_failure("Commande non transmise ; rien n’a changé.")
 
+func _message(texte: String, alerte: bool) -> void:
+	_status_texte = texte
+	_status_alerte = alerte
+	if is_instance_valid(_status):
+		_status.text = texte
+		_status.add_theme_color_override("font_color", Charte.PERTE if alerte else Charte.IVOIRE_2)
+
 func _open(id: String) -> void:
-	_send("open", {"id":id}, "Enregistrement de ta carrière en cours, puis ouverture…", "Réception")
+	_send("open", {"id":id}, "Enregistrement, puis ouverture…", "Réception")
 
 func _start_new() -> void:
-	_send("new", {}, "Enregistrement de ta carrière en cours…")
+	_send("new", {}, "Enregistrement…")
 
-func _confirm_remove(entry: Dictionary) -> void:
-	if _app.waiting or not _pending.is_empty(): return
-	var dialog := ConfirmationDialog.new()
-	dialog.name = "CareerSlotsConfirm"
-	_app._prepare_dialog(dialog, CONFIRM_SIZE.x)
-	dialog.title = "Supprimer cette carrière ?"
-	dialog.dialog_text = "%s (%s) sera supprimée définitivement.\n\nTes autres carrières sont conservées." % [str(entry.get("club", "Cette carrière")), describe(entry)]
-	dialog.get_ok_button().text = "SUPPRIMER"
-	dialog.get_cancel_button().text = "ANNULER"
-	add_child(dialog)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.confirmed.connect(func():
-		dialog.queue_free()
-		_send("delete", {"id":str(entry.id), "confirmed":true}, "Suppression…"))
-	Dialogs.show_centered(dialog, CONFIRM_SIZE)
-	dialog.get_cancel_button().grab_focus()
+## Suppression protégée : la corbeille ouvre une confirmation en place sous la ligne ; rien n'est supprimé avant.
+func _confirm_remove(entry: Dictionary, ligne: Control) -> void:
+	if _app.waiting or not _pending.is_empty() or _liste == null: return
+	var resume := str(entry.get("club", "Cette carrière"))
+	var detail := describe(entry)
+	EnPlace.ouvrir(_app, _liste, "CareerSlotsConfirm", "Supprimer cette carrière ?", [resume + (" · " + detail if not detail.is_empty() else "")],
+		"Supprimer", func(): _send("delete", {"id":str(entry.id), "confirmed":true}, "Suppression…"), ligne)
+	var bloc := _liste.get_node_or_null("CareerSlotsConfirm") as Control
+	if bloc != null: bloc.tree_exited.connect(_ajuster_liste)
+	_ajuster_liste()
+	var defile := _liste.get_parent() as ScrollContainer
+	if bloc != null and defile != null: defile.ensure_control_visible.call_deferred(bloc)
+
+## Hauteur de la liste : son contenu (confirmation comprise), au plus LIGNES_MAX lignes ; au-delà, elle seule défile.
+func _ajuster_liste() -> void:
+	if _liste == null or not is_instance_valid(_liste) or not _liste.is_inside_tree(): return
+	var defile := _liste.get_parent() as ScrollContainer
+	if defile == null: return
+	var plafond := LIGNES_MAX * (C.px(HAUTEUR_LIGNE) + 1)
+	var contenu := 0.0
+	for enfant in _liste.get_children():
+		if enfant is Control and not enfant.is_queued_for_deletion(): contenu += (enfant as Control).get_combined_minimum_size().y
+	defile.custom_minimum_size.y = minf(contenu, plafond)
 
 func _on_slots(_slots: Dictionary) -> void:
 	var done := _pending
@@ -150,12 +832,14 @@ func _on_slots(_slots: Dictionary) -> void:
 		queue_free()
 		if done == "new": preload("res://ui/entry_screens.gd").begin_creation(_app, true)
 		return
+	if done == "delete": _status_texte = "Carrière supprimée."
+	elif done.is_empty() and not _status_alerte: _status_texte = ""
+	_status_alerte = false
 	_render()
-	if done == "delete": _status.text = "Carrière supprimée."
 
 func _on_failure(message: String) -> void:
 	if _pending.is_empty(): return
 	_pending = ""
+	_status_texte = message
+	_status_alerte = true
 	_render()
-	_status.text = message
-	_status.add_theme_color_override("font_color", G.ALERT)
