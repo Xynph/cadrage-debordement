@@ -106,6 +106,8 @@ function factory() {
   // Type de blessure (données « blessures ») : parmi ceux dont la durée couvre l'indisponibilité, au poids de la ligne,
   // par empreinte stable du joueur et du jour (aucun tirage dans le flux de hasard du moteur).
   function injuryKind(p, s, d) {
+    // Protocole commotion en cours : la blessure est la commotion. Lignes de journal sans la marque amicauxJouables : comme alors.
+    if (globalThis.nativeAncienAmicaux !== true && p.commotion?.protocole && BL.types?.commotion) return 'commotion';
     const weeks = Number(p.injury) || 0, types = BL.types || {};
     const line = (BL.avants || []).some(w => fold(p.pos).includes(w)) ? 'avants' : 'arrieres';
     let pool = Object.entries(types).filter(([, t]) => weeks >= t.semaines[0] && weeks <= t.semaines[1] && (t.poids?.[line] ?? 1) > 0);
