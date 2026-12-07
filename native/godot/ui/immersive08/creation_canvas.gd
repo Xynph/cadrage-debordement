@@ -962,7 +962,7 @@ static func _etape(steps: HBoxContainer, numero: int, texte: String, etat: Strin
 	b.add_theme_stylebox_override("hover", survol)
 	var focus := StyleBoxFlat.new()
 	focus.draw_center = false
-	focus.border_color = Charte.OR
+	focus.border_color = Charte.CREME
 	focus.set_border_width_all(2)
 	focus.set_corner_radius_all(999)
 	b.add_theme_stylebox_override("focus", focus)
