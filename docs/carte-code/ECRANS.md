@@ -194,6 +194,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Consignes / banc / équipe en direct | `ui/contextual/match_consignes_fenetre.gd`, `match_banc_fm.gd`, `match_equipe.gd` | `ouvrir_fenetre_consignes` (live_view_fenetres L246) |
 | Chef de scène (pièces, direct) | `ui/contextual/director.gd` | `open_room` L254 |
 | Récap de la saison passée (scène de fin de saison, 7 écrans) | `ui/contextual/recap_saison_view.gd` (cadre : bandeau des étapes, pied, touches ← → Espace, signatures du staff, petites fenêtres) ; un fichier par écran `recap_saison_ecran_verdict.gd`, `_resultats.gd`, `_xv.gd`, `_joueurs.gd`, `_releve.gd`, `_finances.gd`, `_conseil.gd` (socle commun `recap_saison_ecran.gd`) ; outils `recap_saison_socle.gd` ← `recap_saison_outils.gd` (à la toise 2560 × 1440), `recap_saison_fenetres.gd` (petites fenêtres), `recap_saison_trace.gd` (courbes) ; données `model.seasonRecap` | `director.open_recap` (appelé par `main_navigation.primary_action` à l’arrêt de fin de saison), `_dessiner` (vue) |
+| Passage à la saison suivante (écran plein « Saison 2027-2028 » après « Nouvelle saison » maintenu) | `ui/contextual/passage_saison_view.gd` (fins de contrat prolongé / parti, mouvements de division, objectif du conseil, barre du bas) ; bouton à maintenir : `recap_saison_view._pied_maintien` | `director.nouvelle_saison` (envoi unique de next_season), `director.sync` (ouverture), `director.fermer_passage` |
 
 ## Hors coque
 | Écran | Fichier(s) | Entrée |
