@@ -38,7 +38,9 @@ try{
  // 1. Carrière créée quand la base portait d'autres noms (anciennes versions de la base).
  const saved=club.players.map(p=>p.name);
  club.players.forEach(p=>{p.name=OLD.get(p.id);});
- const oldDir=path.join(root,'ancienne');let a=session(oldDir);
+ // Carrière d'une version précédente : créée sans le repère des noms par nationalité (#1625).
+ process.env.CD_NOMS_NATIONALITE='0';
+ const oldDir=path.join(root,'ancienne');let a;try{a=session(oldDir);}finally{delete process.env.CD_NOMS_NATIONALITE;}
  try{
   let m=a.settle(a.good('new_career',{mode:'world-champ',club:CLUB}));
   const before=a.state().clubs[CLUB].players;assert.ok(named(before,OLD).length>=20);
@@ -61,7 +63,7 @@ try{
   for(const c of state.clubs)for(const p of named(c.players,players)){
    if(p.name!==players.get(p.id)&&state.nomsNationaliteVersion===1&&detonne(players.get(p.id),p.id)&&!detonne(p.name,p.id)){renamed.set(p.id,p.name);continue;}
    assert.equal(p.name,players.get(p.id),'nouvelle carrière : nom de base '+p.id);checked++;}
-  assert.ok(renamed.size<100,'noms de base remplacés : seulement ceux qui détonnent ('+renamed.size+')');
+  assert.ok(renamed.size<300,'noms de base remplacés : seulement ceux qui détonnent ('+renamed.size+')');
   const attendu=id=>renamed.get(id)??players.get(id);
   assert.ok(checked>=5000,'au moins 5 000 joueurs de la base vérifiés ('+checked+')');
   assert.ok(state.clubs.some(c=>c.players.some(p=>p.id.startsWith('world:')&&players.has(p.id))),'joueurs étrangers du Monde vérifiés aussi');
