@@ -78,7 +78,7 @@ function lnr05AdviceView(){
  return '<section class="lnr05-advice" aria-label="Conseils avant-match à 23">'+
   '<h3>Options de rotation avant-match</h3>'+ 
   '<p class="help">Plan tactique actuellement sélectionné : '+lnr05Escape(typeof TACTICS!=='undefined'&&TACTICS[S.tactic]?TACTICS[S.tactic][0]:'Non renseigné')+'. Le plan influe sur le match, mais cette recommandation ne fabrique pas de coefficient tactique individuel.</p>'+
-  '<p class="help">Suggestions pour tous les joueurs LNR aptes du club, avec ou sans mesures individuelles. Notes au poste, condition et charge sont des données simulées. Les compatibilités de poste viennent des règles natives ; aucun bonus tactique chiffré non attesté. Le score ne prédit pas le résultat du match. Le XV reste inchangé jusqu’à confirmation.</p>'+
+  '<p class="help">Suggestions pour tous les joueurs LPR aptes du club, avec ou sans mesures individuelles. Notes au poste, condition et charge sont des données simulées. Les compatibilités de poste viennent des règles natives ; aucun bonus tactique chiffré non attesté. Le score ne prédit pas le résultat du match. Le XV reste inchangé jusqu’à confirmation.</p>'+
   (rows?'<ol>'+rows+'</ol><p class="help">Sélectionnez une option pour prévisualiser la feuille et confirmer manuellement.</p>':
    '<p class="help">Aucun remplacement titulaire améliorant ces critères et validé par la feuille native, ou match verrouillé.</p>')+
   '</section>';
@@ -97,7 +97,7 @@ function lnr05View(){
   const e=lnr05Proof(p.id);
   return '<tr><td><button type="button" class="textbutton" onclick="lnr05Pick(\''+lnr05Escape(p.id)+'\')">'+
    lnr05Escape(p.name)+'</button><small>'+lnr05Escape(p.lnrGroup||p.pos)+'</small></td>'+
-   '<td>'+(e?'Fiche LNR':'Groupe LNR seul')+'</td><td>'+lnr05Escape(e?lnr05Measure(e[1],' ans'):'—')+
+   '<td>'+(e?'Fiche LPR':'Groupe LPR seul')+'</td><td>'+lnr05Escape(e?lnr05Measure(e[1],' ans'):'—')+
    '</td><td>'+lnr05Escape(e?lnr05Measure(e[2],' cm'):'—')+
    '</td><td>'+lnr05Escape(e?lnr05Measure(e[3],' kg'):'—')+'</td>'+
    '<td>'+Math.round(p.condition)+' %</td><td>'+physicalLoadValue(p)+'/100</td>'+
@@ -108,16 +108,16 @@ function lnr05View(){
  if(selected){
   const url=proof&&/^https:\/\/(?:top14|prod2)\.lnr\.fr\/joueur\//.test(proof[4])?proof[4]:null;
   const proposal=lnr05Proposal(selected.id);
-  const source=url?'<a href="'+lnr05Escape(url)+'" target="_blank" rel="noopener noreferrer">Fiche LNR individuelle</a>':
+  const source=url?'<a href="'+lnr05Escape(url)+'" target="_blank" rel="noopener noreferrer">Fiche LPR individuelle</a>':
    proof?'Mesures relevées sur la fiche officielle du joueur':'Mesures individuelles non renseignées';
   const status=proposal?.already?'Déjà sur la feuille, poste '+(proposal.slot+1)+'.':
    proposal?.valid?'Proposition native : '+proposal.changes+' place(s) modifiée(s), aucune sauvegarde avant confirmation.':
    'Aucune composition applicable : blessure, indisponibilité ou couverture insuffisante.';
   const accept=proposal?.valid?'<button type="button" class="dark" onclick="lnr05Apply(\''+
    lnr05Escape(selected.id)+'\',\''+proposal.token+'\')">Confirmer la composition à 23</button>':'';
-  detail='<div class="lnr05-detail" aria-label="Décision de composition LNR"><h3>'+
+  detail='<div class="lnr05-detail" aria-label="Décision de composition LPR"><h3>'+
    lnr05Escape(selected.name)+'</h3><p>'+source+'</p>'+
-   '<p><strong>Faits LNR (31/10/2026) :</strong> âge rapporté '+lnr05Escape(proof?lnr05Measure(proof[1],' ans'):'inconnu')+
+   '<p><strong>Faits LPR (31/10/2026) :</strong> âge rapporté '+lnr05Escape(proof?lnr05Measure(proof[1],' ans'):'inconnu')+
    ', taille '+lnr05Escape(proof?lnr05Measure(proof[2],' cm'):'inconnue')+
    ', poids '+lnr05Escape(proof?lnr05Measure(proof[3],' kg'):'inconnu')+'.</p>'+
    '<p><strong>Simulation de carrière :</strong> poste attribué '+lnr05Escape(selected.pos)+
@@ -129,12 +129,12 @@ function lnr05View(){
    '<button type="button" onclick="lnr05Sheet()">Ouvrir la feuille à 23</button>'+
    '<button type="button" onclick="lnr05Health()">Gérer la charge</button></div></div>';
  }
- return '<section class="card lnr05-center" aria-label="Cellule LNR de preuves et rotation">'+
-  '<div class="cardtitle"><h2>Cellule LNR · preuves et rotation</h2><span class="tag">MODE OPTIONNEL</span></div>'+
-  '<p class="help">Dossiers individuels rapprochés : 240 / 1 592 joueurs LNR ; dans ce club : '+measured+
-  ' joueurs mesurés. LNR = photographie du 31/10/2026, non certification au 01/07/2026. Notes, poste détaillé, condition, charge et contrats restent simulés.</p>'+
+ return '<section class="card lnr05-center" aria-label="Cellule LPR de preuves et rotation">'+
+  '<div class="cardtitle"><h2>Cellule LPR · preuves et rotation</h2><span class="tag">MODE OPTIONNEL</span></div>'+
+  '<p class="help">Dossiers individuels rapprochés : 240 / 1 592 joueurs LPR ; dans ce club : '+measured+
+  ' joueurs mesurés. LPR = photographie du 31/10/2026, non certification au 01/07/2026. Notes, poste détaillé, condition, charge et contrats restent simulés.</p>'+
   lnr05AdviceView()+'<div class="lnr05-filters" role="group" aria-label="Filtrer les preuves">'+buttons+'</div>'+ 
-  '<div class="lnr05-scroll"><table><thead><tr><th>Joueur</th><th>Source</th><th>Âge LNR</th><th>Taille</th><th>Poids</th><th>Condition*</th><th>Charge*</th><th>Statut*</th></tr></thead><tbody>'+
+  '<div class="lnr05-scroll"><table><thead><tr><th>Joueur</th><th>Source</th><th>Âge LPR</th><th>Taille</th><th>Poids</th><th>Condition*</th><th>Charge*</th><th>Statut*</th></tr></thead><tbody>'+
   table+'</tbody></table></div>'+
   '<p class="help">* Donnée simulée. Cliquez sur un joueur pour comparer, étudier la feuille et demander un remplacement volontaire.</p>'+detail+
   (typeof comparePanel==='function'&&compareIds.length?comparePanel():'')+'</section>';

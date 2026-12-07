@@ -14,7 +14,7 @@ test('fiche LNR: donnees sources et parametres de simulation separes et lecture 
  const before=run('JSON.stringify(S)'),stored=g.store['bdt-v1'];
  assert.equal(run('lnrSelectPlayer('+JSON.stringify(id)+')'),true);
  assert.match(g.app.innerHTML,/Informations sourcées/);
- assert.match(g.app.innerHTML,/Identifiant LNR/);
+ assert.match(g.app.innerHTML,/Identifiant LPR/);
  assert.match(g.app.innerHTML,/Paramètres fictifs du jeu — non officiels/);
  assert.match(g.app.innerHTML,/Âge au 01\/07\/2026/);
  assert.match(g.app.innerHTML,/Référence pour les groupes et nationalités/);

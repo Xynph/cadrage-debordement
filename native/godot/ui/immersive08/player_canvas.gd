@@ -375,7 +375,7 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		var liste := D.text(hero,1640,182,"Liste des 33 · XV de France",19,Charte.IVOIRE_2,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
 		liste.name = "PlayerHeroListeElite"
 		liste.mouse_filter = Control.MOUSE_FILTER_PASS
-		liste.tooltip_text = "Liste élite du XV de France (protocole FFR-LNR) : au moins 2 repos sur 8 matchs de club."
+		liste.tooltip_text = "Liste élite du XV de France (protocole Fédération-Ligue) : au moins 2 repos sur 8 matchs de club."
 
 ## Verdict en une ligne : statut de feuille · condition · contrat (le contrat ouvre l'onglet Contrat).
 static func _verdict(hero: Panel, app: Control, player: Dictionary, source: String) -> void:

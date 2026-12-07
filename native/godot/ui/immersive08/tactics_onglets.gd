@@ -439,7 +439,7 @@ static func alertes(app: Control, page: Control, x: float, y: float) -> float:
 		var alerte: bool = notice.get("tone") == "alert"
 		var v: Dictionary = nationale.get("verified", {})
 		var l: Dictionary = nationale.get("limits", {})
-		var texte := "FFR · B/C %d/%d · C %d/%d" % [int(v.get("B", 0)) + int(v.get("C", 0)), int(l.get("bc", 0)), int(v.get("C", 0)), int(l.get("c", 0))]
+		var texte := "FNR · B/C %d/%d · C %d/%d" % [int(v.get("B", 0)) + int(v.get("C", 0)), int(l.get("bc", 0)), int(v.get("C", 0)), int(l.get("c", 0))]
 		x += Pieces.pastille(page, x, y, texte, "warning" if alerte else "shield", "NationaleLicenceNotice", "", Pieces.ROUGE if alerte else Pieces.TURQUOISE, Charte.PANNEAU_3, func(): _fenetre_nationale(app, page)) + 10
 	return x
 
@@ -483,7 +483,7 @@ static func _fenetre_nationale(app: Control, page: Control) -> void:
 	var maximum := 1
 	for k: String in groupes: maximum = maxi(maximum, (groupes[k] as Array).size())
 	var hauteur := 96.0 + 120 + 60 + mini(maximum, 9) * 62 + 30
-	var fond := Fenetre.ouvrir(page, "TacticsNationaleFenetre", "QUALIFICATIONS FFR", "shield", 1180, hauteur)
+	var fond := Fenetre.ouvrir(page, "TacticsNationaleFenetre", "QUALIFICATIONS FNR", "shield", 1180, hauteur)
 	var v: Dictionary = nationale.get("verified", {})
 	var l: Dictionary = nationale.get("limits", {})
 	var bc := int(v.get("B", 0)) + int(v.get("C", 0))
