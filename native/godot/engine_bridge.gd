@@ -113,7 +113,12 @@ func start(data_dir: String) -> void:
 		command_failed.emit("Le dossier PrototypeGodot doit être absolu.")
 		return
 	# No command interpreter, network server, or browser process.
-	var process := OS.execute_with_pipe(node_path, PackedStringArray(NODE_MEMORY_ARGS + [worker_path, "--events", "--data-dir", data_dir]), true)
+	var arguments := PackedStringArray(NODE_MEMORY_ARGS + [worker_path, "--events", "--data-dir", data_dir])
+	# Harnais de test (suites de la vraie feuille de sélection) : poste libre pris sans candidature. Jamais dans le jeu livré,
+	# qui n'a pas la fonction « editor » ; le moteur ne lit aucune variable d'environnement pour ce réglage.
+	if OS.has_feature("editor") and OS.get_environment("CD_HARNAIS_POSTE_DIRECT") == "1":
+		arguments.append("--harnais-poste-direct")
+	var process := OS.execute_with_pipe(node_path, arguments, true)
 	if process.is_empty():
 		command_failed.emit("Impossible de démarrer le moteur local.")
 		return

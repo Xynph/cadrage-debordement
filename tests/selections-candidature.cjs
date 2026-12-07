@@ -265,3 +265,34 @@ test('(e) journal coupé rejoué à l’identique ; ligne sans marque : règles 
   const d = reprendre(neuve.copie);
   assert.ok(JSON.parse(d.national).candidatures.every(c => !c.resultat), 'sans la marque : aucune réponse de candidature');
 });
+
+// Le jeu lance le moteur comme un programme (engine_bridge.gd). Aucune variable d'environnement n'y ouvre la prise
+// directe d'un poste ; seul l'argument du harnais le fait, et le jeu livré (sans « editor ») ne le pose jamais.
+test('(g) moteur lancé comme dans le jeu : poste libre refusé sans candidature, même avec les variables de harnais', { timeout: 900000 }, () => {
+  const { spawnSync } = require('node:child_process');
+  const worker = path.join(__dirname, '../native/engine/worker.cjs');
+  const session = (profil, commandes, args = []) => {
+    const input = commandes.map((commande, i) => JSON.stringify({ id: i + 1, ...commande })).join('\n') + '\n';
+    const r = spawnSync(process.execPath, ['--max-old-space-size=2048', worker, '--data-dir', dossier(profil), ...args], {
+      input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: 600000,
+      env: { ...process.env, CD_GODOT_SEED: '4242', CD_HARNAIS_FEUILLE_HISTORIQUE: '1', CD_HARNAIS_POSTE_DIRECT: '1' },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim().split('\n').map(ligne => JSON.parse(ligne));
+  };
+  // Sélectionneur seul : aucun rendez-vous de club n'interrompt la commande.
+  const creation = { command: 'new_career', payload: { mode: 'world-champ', nationalRole: 'nation', nation: 'ENG' } };
+  const fin = { command: 'shutdown', payload: {} };
+  const cree = session('jeu/PrototypeGodot', [creation, fin])[0];
+  assert.equal(cree.ok, true, cree.error);
+  const libre = cree.model.international.jobs.find(job => ['vacant', 'interim'].includes(job.status));
+  const prise = { command: 'national_take_job', payload: { nation: libre.nation, role: 'nation', confirmed: true } };
+  const refus = session('jeu/PrototypeGodot', [prise, fin])[0];
+  assert.equal(refus.ok, false, 'le jeu ne laisse pas prendre un poste sans offre');
+  assert.match(refus.error, /offre de la sélection est nécessaire/);
+  const harnais = session('harnais/PrototypeGodot', [creation, prise, fin], ['--harnais-poste-direct']);
+  assert.equal(harnais[1].ok, true, harnais[1].error);
+  const pont = fs.readFileSync(path.join(__dirname, '../native/godot/engine_bridge.gd'), 'utf8');
+  assert.match(pont, /if OS\.has_feature\("editor"\) and OS\.get_environment\("CD_HARNAIS_POSTE_DIRECT"\) == "1":\s+arguments\.append\("--harnais-poste-direct"\)/);
+  assert.equal(pont.split('--harnais-poste-direct').length, 2, 'l’argument n’est posé qu’à cet endroit');
+});
