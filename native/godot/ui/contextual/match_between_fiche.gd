@@ -109,9 +109,12 @@ func _ajuster_phase() -> void:
 	var cadre: StyleBox = phase.get_theme_stylebox("normal")
 	# Place laissée par les commandes (calculée sans l'état lui-même, qu'il soit affiché ou retiré).
 	var place := barre.size.x - (cadre.get_margin(SIDE_LEFT) + cadre.get_margin(SIDE_RIGHT) if cadre != null else 0.0)
+	var ecart := barre.get_theme_constant("separation")
 	for autre: Node in barre.get_children():
 		var c := autre as Control
-		if c != null and c != phase and c.visible and not c.is_queued_for_deletion(): place -= c.get_combined_minimum_size().x + barre.get_theme_constant("separation")
+		if c != null and c != phase and c.visible and not c.is_queued_for_deletion(): place -= c.get_combined_minimum_size().x + ecart
+	# Le fond des commandes avance à gauche d'Équipe : la case de l'état s'arrête avant lui.
+	if barre.has_meta("debord_fond"): place -= maxf(0.0, float(barre.get_meta("debord_fond")) - ecart)
 	var police: Font = phase.get_theme_font("font")
 	var taille := base
 	while taille > maxi(12, roundi(base * 0.6)) and police.get_string_size(phase.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > place: taille -= 1

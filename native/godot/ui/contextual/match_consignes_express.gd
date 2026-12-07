@@ -5,7 +5,9 @@ extends Node
 ## choisir une autre rend d'abord les réglages d'avant, recliquer sur l'allumée les rend aussi ; un réglage changé à la
 ## main entre-temps n'est jamais écrasé par ces réglages d'avant. La pastille allumée se déduit des valeurs demandées
 ## (en carrière Monde elles attendent le prochain arrêt de jeu : « ⧗ »). Le moteur ne prend qu'une décision à la fois :
-## les commandes partent une par une (_process). Les réglages d'avant sont oubliés à chaque nouveau match.
+## les commandes partent une par une en demandes discrètes (`send_discret`) : le jeu n'est jamais occupé, la bande ne
+## se grise pas, aucune action du joueur n'est refusée ; le dernier clic « Express » gagne, et un réglage fait à la main
+## pendant l'envoi aussi. Les réglages d'avant sont oubliés à chaque nouveau match.
 const Charte = preload("res://ui/charte.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
@@ -15,7 +17,7 @@ const Banc = preload("res://ui/contextual/match_banc_fm.gd")
 const PAL: Dictionary = MenuJoueur.PAL
 
 const NOM := "MatchExpress"
-## Clé de la mémoire de séance : {match, minute, id, avant, aEnvoyer, envois}.
+## Clé de la mémoire de séance : {match, minute, id, avant, aEnvoyer, envois, enRoute}.
 const MEMOIRE := "match_express"
 
 ## [id, libellé, icône, couleur, réglages {axe: cran}].
@@ -103,7 +105,7 @@ func disponible() -> bool:
 ## Mémoire de la rencontre en cours : elle survit à la mi-temps et à la reconstruction de l'écran ; autre rencontre
 ## (date, clubs) ou coup d'envoi redonné : repartie de zéro.
 func _memoire() -> Dictionary:
-	var vide := {"match": "", "minute": 0.0, "id": "", "avant": {}, "aEnvoyer": [], "envois": {}}
+	var vide := {"match": "", "minute": 0.0, "id": "", "avant": {}, "aEnvoyer": [], "envois": {}, "enRoute": ""}
 	var app: Object = between._app()
 	var ui: Variant = app.get("management_ui") if app != null else null
 	if not ui is Dictionary or _live().is_empty(): return vide
@@ -201,28 +203,42 @@ func choisir(id: String) -> void:
 	_envoyer()
 	rafraichir(true)
 
-## Une commande à la fois : jeu libre, ou derrière la minute en cours (le jeu la garde alors en file).
+## Une demande discrète à la fois : la suivante part à la réponse. Un ordre du joueur n'attend ainsi qu'elle.
 func _envoyer() -> void:
+	if _live().is_empty(): return
 	var m := _memoire()
-	if (m.aEnvoyer as Array).is_empty() and (m.envois as Dictionary).is_empty(): return
+	if (m.aEnvoyer as Array).is_empty() and str(m.enRoute).is_empty(): return
 	var app: Object = between._app()
-	if not disponible():
+	var pont: Object = app.get("bridge")
+	if pont.discrets_en_route() > 0: return
+	var repondu := str(m.enRoute)
+	if not repondu.is_empty():
+		m.enRoute = ""
+		if not (m.aEnvoyer as Array).any(func(e: Array): return str(e[0]) == repondu): m.envois.erase(repondu)
+	if not disponible() or bool(app.get("connection_error")):
 		(m.aEnvoyer as Array).clear()
 		(m.envois as Dictionary).clear()
-		return
-	var file: Variant = app.get("queued_action")
-	var file_vide: bool = not file is Dictionary or (file as Dictionary).is_empty()
-	var occupe := bool(app.get("waiting"))
-	if not file_vide or (occupe and (m.aEnvoyer as Array).is_empty()): return
-	if not (m.aEnvoyer as Array).is_empty():
-		if occupe and str(app.get("last_command")) != "tick": return
+	elif not (m.aEnvoyer as Array).is_empty():
 		var suivant: Array = (m.aEnvoyer as Array).pop_front()
-		if not app._command(Pilotage.COMMANDE, Pilotage.charge(str(suivant[0]), str(suivant[1]))):
+		if pont.send_discret(Pilotage.COMMANDE, Pilotage.charge(str(suivant[0]), str(suivant[1]))): m.enRoute = str(suivant[0])
+		else:
 			(m.aEnvoyer as Array).clear()
 			(m.envois as Dictionary).clear()
-	else:
-		(m.envois as Dictionary).clear()
-		rafraichir(true)
+	if not repondu.is_empty(): rafraichir(true)
+
+## Ordre du joueur sur une consigne encore à envoyer : elle sort de l'envoi (appelé par la coque, avant son ordre).
+static func action_du_joueur(m: Dictionary, command: String, payload: Dictionary) -> void:
+	var axes: Array = []
+	match command:
+		"set_consignes": axes = [str(payload.get("axe", ""))]
+		"set_penalty_policy": axes = ["penalites"]
+		"appliquer_staff": axes = payload.get("axes") if payload.get("axes") is Array else (m.envois as Dictionary).keys()
+		"file_arret":
+			var change: Variant = payload.get("change")
+			if change is Dictionary and str(change.get("type", "")) == "consigne": axes = [str(change.get("axe", ""))]
+	if axes.is_empty(): return
+	m.aEnvoyer = (m.aEnvoyer as Array).filter(func(e: Array): return str(e[0]) not in axes)
+	for axe: Variant in axes: (m.envois as Dictionary).erase(str(axe))
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(between) or not between.is_node_ready(): return

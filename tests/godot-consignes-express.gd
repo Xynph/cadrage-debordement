@@ -85,7 +85,7 @@ func reprendre_arret() -> void:
 	if r == null or r.arret.is_empty() or app.waiting or not bool(live().get("paused", false)): return
 	var reprendre: Button = r.between.find_child("MatchBetweenStopResume", true, false)
 	if reprendre == null or not reprendre.is_visible_in_tree() or reprendre.disabled: return
-	reprendre.pressed.emit()
+	await clic_a(reprendre.get_global_rect().get_center())
 	await wait_command()
 
 func pause(valeur: bool) -> void:
@@ -110,6 +110,26 @@ func touche(code: Key) -> void:
 		await settle(2)
 	await wait_command()
 	await settle(6)
+
+## Vrai clic de souris au milieu d'un contrôle (un bouton grisé ou couvert ne réagit pas).
+func clic_a(p: Vector2) -> void:
+	var bouge := InputEventMouseMotion.new()
+	bouge.position = p
+	bouge.global_position = p
+	root.push_input(bouge, true)
+	for presse: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = presse
+		e.position = p
+		e.global_position = p
+		root.push_input(e, true)
+	await settle(2)
+
+func clic(nom: String) -> void:
+	var b := bouton(nom)
+	check(b != null and b.is_visible_in_tree() and not b.disabled, "« %s » cliquable" % nom)
+	if b != null: await clic_a(b.get_global_rect().get_center())
 
 # ------------------------------------------------------------------ crans
 
@@ -140,8 +160,11 @@ func avec(base: Dictionary, ajout: Dictionary) -> Dictionary:
 	for k: String in ajout: d[k] = ajout[k]
 	return d
 
+func en_envoi() -> bool:
+	return express() != null and not express()._memoire().envois.is_empty()
+
 func envoye() -> void:
-	await until(func(): return express() != null and express()._memoire().envois.is_empty() and express()._memoire().aEnvoyer.is_empty() and not app.waiting, 60000)
+	await until(func(): return express() != null and not en_envoi() and express()._memoire().aEnvoyer.is_empty() and str(express()._memoire().enRoute).is_empty() and not app.waiting, 60000)
 	await settle(6)
 
 ## Le moteur a bien tous les crans voulus (commandes reçues).
@@ -152,20 +175,21 @@ func verifier(voulu: Dictionary, message: String) -> void:
 	check(ecarts.is_empty(), "%s %s" % [message, str(ecarts)])
 
 func ouvrir_liste() -> void:
-	if not express().liste_ouverte(): bouton("MatchExpressBouton").pressed.emit()
+	if not express().liste_ouverte(): await clic("MatchExpressBouton")
 	await settle(10)
 
 func fermer_liste() -> void:
 	if express() != null and express().liste_ouverte(): express().fermer_liste()
 	await settle(4)
 
+## Un clic sur une ligne de la liste, sans attendre l'envoi.
+func choisir(id: String) -> void:
+	await ouvrir_liste()
+	await clic("MatchExpress_" + id)
+
 ## Un clic sur une ligne de la liste, puis les commandes parties.
 func cliquer(id: String) -> void:
-	await ouvrir_liste()
-	var ligne := bouton("MatchExpress_" + id)
-	check(ligne != null and ligne.is_visible_in_tree(), "ligne « %s » dans la liste" % id)
-	if ligne != null: ligne.pressed.emit()
-	await settle(2)
+	await choisir(id)
 	await envoye()
 
 ## Lignes allumées de la liste ouverte.
@@ -204,6 +228,9 @@ func lancer(fichier: String) -> bool:
 ## Match mis en pause pendant que l'écran 2D est là.
 func pause_en_2d() -> void:
 	for essai in 20:
+		if vue_2d() and bool(live().get("paused", false)): return
+		await pause(false)
+		await reprendre_arret()
 		if not await until(vue_2d, 120000): break
 		await pause(true)
 		await settle(10)
@@ -224,6 +251,7 @@ func run() -> void:
 		finir()
 		return
 	await clics_et_liste()
+	await pendant_envoi()
 	await arret_de_jeu()
 	await touches()
 	await trois_d()
@@ -242,7 +270,7 @@ func clics_et_liste() -> void:
 	check(bool(express().bouton.get_meta("ouvert", false)), "bouton allumé tant que la liste est ouverte")
 	await allumee_est("", "coup d'envoi")
 	await cliquer("bonus")
-	check(app.last_command in ["set_consignes", "tick"], "commandes parties (%s)" % app.last_command)
+	check("set_consignes" in app.bridge.sent_commands, "commandes « set_consignes » parties vers le moteur")
 	verifier(avec(depart, reglages("bonus")), "« Chercher le bonus » reçu par le moteur")
 	await allumee_est("bonus", "après le clic")
 	check(express().liste_ouverte(), "la liste reste ouverte après un clic")
@@ -278,18 +306,11 @@ func clics_et_liste() -> void:
 	verifier(depart, "retour aux réglages du coup d'envoi")
 	# Fermetures, comme le menu « Cris ».
 	await ouvrir_liste()
-	var croix := bouton("MatchExpressFermer")
-	check(croix != null and croix.is_visible_in_tree(), "✕ dans la liste")
-	if croix != null: croix.pressed.emit()
+	await clic("MatchExpressFermer")
 	await settle(6)
 	check(not express().liste_ouverte() and not bool(express().bouton.get_meta("ouvert", true)), "✕ ferme la liste")
 	await ouvrir_liste()
-	var calque := root.find_child("MatchExpressMenu", true, false) as Control
-	if calque != null:
-		var clic := InputEventMouseButton.new()
-		clic.button_index = MOUSE_BUTTON_LEFT
-		clic.pressed = true
-		calque.gui_input.emit(clic)
+	await clic_a(Vector2(40, root.size.y - 40))
 	await settle(6)
 	check(not express().liste_ouverte(), "clic à côté : liste fermée")
 	await ouvrir_liste()
@@ -298,13 +319,101 @@ func clics_et_liste() -> void:
 	check(not express().liste_ouverte(), "Échap ferme la liste")
 	check(v != null and not (is_instance_valid(v.menu) and v.menu.visible), "Échap n'ouvre pas le menu du match par-dessus")
 	await ouvrir_liste()
+	# La liste ouverte couvre l'écran : le premier clic sur « Cris » la ferme, comme tout clic à côté.
 	bouton("MatchBetweenShouts").pressed.emit()
 	await settle(10)
 	check(banc().menu_ouvert() and not express().liste_ouverte(), "« Cris » ouvert : la liste « Express » se ferme")
-	bouton("MatchExpressBouton").pressed.emit()
+	express().ouvrir_liste()
 	await settle(10)
 	check(express().liste_ouverte() and not banc().menu_ouvert(), "« Express » ouvert : le menu « Cris » se ferme")
 	await fermer_liste()
+
+## Commandes de la bande que l'envoi ne doit jamais griser.
+func grisees() -> Array:
+	var r := []
+	for nom: String in ["MatchExpressBouton", "MatchBetweenShouts", "MatchBetweenConsignes", "MatchBetweenTeam", "MatchBetweenSettings", "MatchBetweenMore", "MatchPauseButton"]:
+		var b := bouton(nom)
+		if b != null and b.disabled: r.append(nom)
+	return r
+
+func remettre() -> void:
+	await envoye()
+	for axe: String in depart:
+		if moteur(axe) != str(depart[axe]): await command("set_consignes", {"axe": axe, "valeur": depart[axe]})
+	await settle(10)
+	express()._memoire().id = ""
+	express().rafraichir(true)
+	verifier(depart, "réglages du coup d'envoi remis")
+
+## Pendant l'envoi des consignes (match en pause, aucune minute en route) : rien de grisé, pastille immédiate, dernier
+## clic gagnant, T, « Cris » et « Reprendre » utilisables, aucun refus, la main gagne.
+func pendant_envoi() -> void:
+	await pause_en_2d()
+	await remettre()
+	await choisir("bonus")
+	check(en_envoi() and not app.waiting, "envoi en cours sans occuper le jeu")
+	check(express().allumee() == "bonus" and allumees() == ["bonus"], "pastille allumée tout de suite (%s)" % str(allumees()))
+	var vues := {}
+	var images := 0
+	while en_envoi() and images < 600:
+		for nom: String in grisees(): vues[nom] = true
+		images += 1
+		await process_frame
+	check(images > 10 and vues.is_empty(), "la bande ne se grise pas pendant l'envoi (%d images, %s)" % [images, str(vues.keys())])
+	await envoye()
+	verifier(avec(depart, reglages("bonus")), "envoi complet")
+	await remettre()
+	# Second clic pendant l'envoi : le dernier gagne.
+	await choisir("bonus")
+	check(en_envoi(), "premier envoi en cours")
+	await choisir("points")
+	check(express().allumee() == "points", "second clic pris tout de suite (%s)" % express().allumee())
+	await envoye()
+	verifier(avec(depart, reglages("points")), "le dernier clic « Express » gagne")
+	await remettre()
+	# Réglage à la main pendant l'envoi (menu « Cris », « Jouer au pied », même axe) : la main gagne.
+	await choisir("bonus")
+	await clic("MatchExpressFermer")
+	await clic("MatchBetweenShouts")
+	await settle(6)
+	check(banc().menu_ouvert() and en_envoi(), "« Cris » s'ouvre pendant l'envoi")
+	await clic("FmAjust_pied")
+	await envoye()
+	await settle(30)
+	verifier(avec(depart, avec(reglages("bonus"), {"piedJeu": "plus"})), "la main gagne sur l'axe touché, le reste suit")
+	check(str(app.last_error).is_empty(), "aucun refus (%s)" % str(app.last_error))
+	await touche(KEY_ESCAPE)
+	await remettre()
+	# T pendant l'envoi.
+	await choisir("bonus")
+	await clic("MatchExpressFermer")
+	var v := surface()
+	var parti := en_envoi()
+	for presse: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_T
+		e.physical_keycode = KEY_T
+		e.pressed = presse
+		root.push_input(e)
+		await settle(2)
+	check(parti and v != null and v.equipe.visible, "T ouvre la fenêtre Équipe pendant l'envoi")
+	await envoye()
+	await touche(KEY_ESCAPE)
+	check(v != null and not v.equipe.visible, "Échap la referme")
+	verifier(avec(depart, reglages("bonus")), "envoi complet, fenêtre Équipe ouverte")
+	await pause_en_2d()
+	await remettre()
+	# « Reprendre » pendant l'envoi.
+	await choisir("ballon")
+	await clic("MatchExpressFermer")
+	check(en_envoi(), "envoi en cours au moment de reprendre")
+	await clic("MatchPauseButton")
+	check(await until(func(): return not bool(live().get("paused", true)), 10000), "« Reprendre » pris pendant l'envoi")
+	await envoye()
+	check(str(app.last_error).is_empty(), "aucun refus à la reprise (%s)" % str(app.last_error))
+	verifier(avec(depart, reglages("ballon")), "envoi complet après la reprise")
+	await pause_en_2d()
+	await remettre()
 
 ## Au prochain arrêt de jeu le moteur applique : la pastille reste juste, sans « ⧗ ».
 func arret_de_jeu() -> void:
@@ -330,6 +439,19 @@ func arret_de_jeu() -> void:
 func en_pause(valeur: bool) -> bool:
 	return await until(func(): return bool(live().get("paused", not valeur)) == valeur, 10000)
 
+## Fonds DESSINÉS de la bande : la case de l'état ne passe jamais sous celle des commandes, son texte y tient entier.
+func verifier_fonds(contexte: String) -> void:
+	var etat: Label = between().phase
+	var fonds: Array = express().bouton.get_parent().get_meta("fonds", [])
+	if not etat.visible:
+		check(fonds.size() == 1, "%s : état retiré, un seul fond (%s)" % [contexte, str(fonds)])
+		return
+	var texte := etat.get_theme_font("font").get_string_size(etat.text, HORIZONTAL_ALIGNMENT_LEFT, -1, etat.get_theme_font_size("font_size")).x
+	var fin := etat.position.x + etat.get_theme_stylebox("normal").get_margin(SIDE_LEFT) + texte
+	check(fonds.size() == 2 and fonds[0].end.x <= fonds[1].position.x and fin <= fonds[0].end.x,
+		"%s : fonds séparés, « %s » entier (fonds %s, fin du texte %d)" % [contexte, etat.text, str(fonds), int(fin)])
+	print("CONSIGNES_EXPRESS %s : état « %s », fonds %s" % [contexte, etat.text, str(fonds)])
+
 ## Espace et T gardent leur rôle, liste fermée comme ouverte ; captures liste fermée / ouverte.
 func touches() -> void:
 	await pause_en_2d()
@@ -354,9 +476,7 @@ func touches() -> void:
 		root.gui_release_focus()
 		await settle(6)
 		await capture("final-fermee-%d" % t.x)
-		var etat: Label = between().phase
-		check(not etat.is_visible_in_tree() or etat.get_theme_font("font").get_string_size(etat.text, HORIZONTAL_ALIGNMENT_LEFT, -1, etat.get_theme_font_size("font_size")).x <= etat.size.x + 1.0,
-			"%d : l'état du jeu n'est jamais coupé (%s, %d px)" % [t.x, etat.text, int(etat.size.x)])
+		verifier_fonds("%d, consigne allumée" % t.x)
 		var lien: Button = bouton("MatchBetweenShouts")
 		check(express().bouton.get_theme_stylebox("normal").get_margin(SIDE_LEFT) == lien.get_theme_stylebox("normal").get_margin(SIDE_LEFT), "%d : liste fermée, « Express » habillé comme « Cris »" % t.x)
 		await ouvrir_liste()
