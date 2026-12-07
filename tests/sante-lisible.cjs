@@ -88,6 +88,15 @@ test('Commotion : HIA et six étapes déduites des dates, retour inchangé ; une
   assert.ok(bulletin.corps.includes(jjmm(retour)), bulletin.corps);
   assert.ok(bulletin.corps.includes('12 jours'), bulletin.corps);
   for (const r of bulletin.reponses) assert.doesNotMatch(String(r.effets), /Retour (avancé|retardé)/);
+  // Listes d'absents (infirmerie du bulletin, bilan du kiné) : la date du protocole, pas de semaines.
+  const nom = json(`player(${JSON.stringify(id)}).name`);
+  assert.ok(bulletin.corps.includes(`${nom} (commotion cérébrale (protocole), retour ${jjmm(retour)})`), bulletin.corps);
+  run(`S.clubMail.mails.push({id:'essai-kine',type:'kine_bilan',f:0,date:'${jour(auj, 2)}',status:'info',choice:null,vars:{n:2,liste:${JSON.stringify(nom + ' (2 sem.), Autre Joueur (3 sem.)')}}})`);
+  const intact = run('JSON.stringify(S)');
+  const bilan = json(`${COURRIER}.project().mails.find(m=>m.id==='essai-kine')`);
+  assert.ok(bilan.corps.includes(`${nom} (retour ${jjmm(retour)}), Autre Joueur (3 sem.)`), bilan.corps);
+  assert.equal(run('JSON.stringify(S)'), intact, 'rien d’enregistré');
+  run('S.clubMail.mails.pop()');
 });
 
 test('Commotion d’amical : courrier du médecin à l’affichage et type à l’infirmerie, rien d’enregistré', { timeout: 600000 }, () => {

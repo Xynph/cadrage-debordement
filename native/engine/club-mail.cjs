@@ -1064,6 +1064,21 @@ function factory() {
     const hist = typeof S !== 'undefined' && m.player ? S?.clubs?.[S.club]?.players?.find(p => p.id === m.player)?.commotion?.hist : null;
     return (hist || []).find(h => h.date <= m.date && (m.date < h.retour || m.date <= shift(h.date, 12))) || null;
   };
+  // Listes d'absents (bilan du kiné, infirmerie du bulletin) : le commotionné y est daté par son protocole au lieu des
+  // semaines. Passé le retour, seule une entrée qui dit encore « commotion » est reprise (autre blessure sinon).
+  function listeCommotion(liste, m) {
+    let out = String(liste ?? '');
+    for (const p of (typeof S !== 'undefined' && S?.clubs?.[S.club]?.players) || []) {
+      if (!p.commotion?.hist) continue;
+      const h = commotionDe({ player: p.id, date: m.date }), debut = p.name + ' (', i = out.indexOf(debut);
+      if (!h || i < 0) continue;
+      // Le type de blessure qui précède la durée peut porter ses propres parenthèses.
+      const de = i + debut.length, x = /^((?:(?:[^()]|\([^()]*\))*?, )?)\d+ sem\.(?=\))/.exec(out.slice(de));
+      if (!x || (m.date >= h.retour && !/commotion/i.test(x[1]))) continue;
+      out = out.slice(0, de) + x[1] + 'retour ' + shortDate(h.retour) + out.slice(de + x[0].length);
+    }
+    return out;
+  }
   // Effet sur la prochaine rencontre, redit avec la date du protocole.
   function impactCommotion(texte, retour) {
     const x = /contre (.+) \((\d{2})\/(\d{2})\)/.exec(String(texte || ''));
@@ -1096,9 +1111,9 @@ function factory() {
       const coupe = ancien(nativeClubMailAnciens.coupes, vars.competition);
       if (coupe) vars = { ...vars, competition: nativeClubMailCoupes[coupe] };
     } else if (['kine_bilan', 'contrats'].includes(m.type)) {
-      vars = { ...vars, n_s: pluriel(vars.n), arrivent: Number(vars.n) === 1 ? 'arrive' : 'arrivent', liste: accorderListe(vars.liste) };
+      vars = { ...vars, n_s: pluriel(vars.n), arrivent: Number(vars.n) === 1 ? 'arrive' : 'arrivent', liste: accorderListe(m.type === 'kine_bilan' ? listeCommotion(vars.liste, m) : vars.liste) };
     } else if (m.type === 'blessure') {
-      vars = { ...vars, infirmerie: accorderListe(vars.infirmerie) };
+      vars = { ...vars, infirmerie: accorderListe(listeCommotion(vars.infirmerie, m)) };
       const h = commotionDe(m);
       if (h) vars = { ...vars, retour: shortDate(h.retour), duree: daysBetweenIso(h.date, h.retour) + ' jours', impact: impactCommotion(vars.impact, h.retour) };
     } else if (m.type === 'tests_physiques') {
