@@ -2,6 +2,8 @@
 const academyGroups=require('./academy-groups.cjs'),matchNotes=require('./match-notes.cjs');
 // Feuille de statistiques réaliste (match-stats.cjs) : la même que l'écran de match, enregistrée par les notes.
 const matchStats=require('./match-stats.cjs');
+// Formes féminines des banques de textes pour une manager (accords-manager.cjs).
+const accordsManager=require('./accords-manager.cjs');
 // Effets d'un match simulé sur les joueurs (effets-simules.cjs) : installé tel quel dans la VM (CDEffetsSimules).
 const effetsSimules=require('./effets-simules.cjs');
 // Niveau calculé selon le poste et le rôle (niveau-calcule.cjs, fonctions pures sans require) : son texte est injecté
@@ -18,6 +20,7 @@ function bootstrap(){
  return `// Accord des textes qui parlent du manager ou s'adressent à lui (identite-manager.cjs) : forme féminine pour une
  // manager, masculine sinon (toutes les carrières d'avant, sans identité : textes inchangés).
  function accordManager(masculin,feminin){return typeof S!=='undefined'&&S&&S.identiteManager&&S.identiteManager.genre==='f'?feminin:masculin;}
+ ${accordsManager.prelude}
  ${domains.clubMail.prelude}
  ${domains.affairesTransferts.prelude}
  ${domains.conversations.prelude}

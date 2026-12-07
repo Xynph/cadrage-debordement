@@ -1126,7 +1126,8 @@ function factory() {
         dont_xv_type: titulaires > 0 ? `, dont ${titulaires} de ton XV type` : '',
         dont_titulaires_habituels: titulaires > 0 ? `, dont ${titulaires} ${titulaires === 1 ? 'titulaire habituel' : 'titulaires habituels'}` : '' };
     }
-    let corps = fill(m.contrats || !form.corpsBase ? form.corps : form.corpsBase, vars);
+    const modele = m.contrats || !form.corpsBase ? form.corps : form.corpsBase;
+    let corps = fill(typeof accordCourrier === 'function' ? accordCourrier(modele) : modele, vars);
     // Courrier en liste (mercato) : puces et titres vides retirés.
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
     if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');

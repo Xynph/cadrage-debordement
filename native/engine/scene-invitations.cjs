@@ -63,7 +63,7 @@ module.exports={
    const st=S.sceneInvitations,entries=st?.invitations||[];
    const display=e=>({...copy(e),available:e.status==='pending'&&!expired(e),...(e.kind==='private_staff'?{participantSourceId:staff().find(p=>p.id===e.participantId||p.sourceId===e.participantId)?.sourceId||e.participantId}:{})});
    const active=entries.find(e=>e.id===st?.activeId);
-   return {invitations:entries.map(display).reverse(),active:active?{...display(active),options:options(active)}:null,history:entries.filter(e=>e.decision).map(display).reverse(),notice:'Invitations fondées sur la carrière. Fenêtre de deux semaines au plus, jusqu’au prochain coup d’envoi. Les seuils et délais sont des conventions de jeu.'};
+   return {invitations:entries.map(display).reverse(),active:active?{...display(active),options:options(active).map(x=>typeof accordTexte==='function'?{...x,text:accordTexte(x.text)}:x)}:null,history:entries.filter(e=>e.decision).map(display).reverse(),notice:'Invitations fondées sur la carrière. Fenêtre de deux semaines au plus, jusqu’au prochain coup d’envoi. Les seuils et délais sont des conventions de jeu.'};
   }
   function state(){return S.sceneInvitations||(S.sceneInvitations={version:1,serial:0,activeId:null,invitations:[],seen:[],lastTeamDecision:null});}
   function add(st,kind,topic,participantId,reason,sourceKey){
@@ -93,8 +93,9 @@ module.exports={
    if(S.live||S.phase==='ended'||command.startsWith('scene_invitation_'))return;
    if(command==='new_career'){
     st=state();const leader=roster().find(p=>p.id===S.v39?.leader)||roster()[0],colleague=staff()[0],prefix='intro:'+S.season+':'+S.club+':';
-    if(leader)add(st,'private_player','intro',leader.id,'Le nouveau manager prend ses fonctions : présenter ta manière de travailler et écouter le joueur.',prefix+'player');
-    if(colleague)add(st,'private_staff','staff_alignment',colleague.id,'Le nouveau manager prend ses fonctions : faire connaissance et accorder le travail du staff.',prefix+'staff');
+    const arrivee=typeof accordManager==='function'?accordManager('Le nouveau manager','La nouvelle manager'):'Le nouveau manager';
+    if(leader)add(st,'private_player','intro',leader.id,arrivee+' prend ses fonctions : présenter ta manière de travailler et écouter le joueur.',prefix+'player');
+    if(colleague)add(st,'private_staff','staff_alignment',colleague.id,arrivee+' prend ses fonctions : faire connaissance et accorder le travail du staff.',prefix+'staff');
     return;
    }
    // Do not create a namespace while inspecting or importing an old save; the next
