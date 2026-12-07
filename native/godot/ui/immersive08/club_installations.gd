@@ -213,7 +213,7 @@ static func _statut_absent(joueur: Dictionary) -> String:
 	match Etat.indisponibilite(joueur):
 		"blesse":
 			var semaines := ceili(float(joueur.get("injury", 0)))
-			return "Blessé · retour dans %s" % P.plural(semaines, "semaine", "semaines")
+			return "Blessé · " + preload("res://ui/club_mail.gd").duree_blessure(joueur, "retour dans " + P.plural(semaines, "semaine", "semaines"))
 		"suspendu":
 			return "Suspendu · %s" % P.plural(int(joueur.get("suspension", 1)), "match", "matchs")
 		"selection": return "En sélection"

@@ -536,7 +536,7 @@ func _squad_row(body: Control, index: int, p: Dictionary) -> void:
 
 static func _player_state(p: Dictionary) -> String:
 	var parts := PackedStringArray()
-	if int(p.get("injury", 0)) > 0: parts.append("Blessé (%d sem.)" % int(p.injury))
+	if int(p.get("injury", 0)) > 0: parts.append("Blessé (%s)" % preload("res://ui/club_mail.gd").duree_blessure(p, "%d sem." % int(p.injury)))
 	if int(p.get("suspension", 0)) > 0: parts.append("Suspendu")
 	if p.get("onInternationalDuty", false): parts.append("En sélection")
 	return " · ".join(parts) if not parts.is_empty() else "Disponible"
