@@ -13,6 +13,7 @@
     ],
     "weights": {
       "tests/paie-staff-monde.cjs": 642,
+      "tests/selections-effets-simules.cjs": 1000,
       "tests/staff-bareme-contrats.cjs": 286,
       "tests/staff-double-paie-semaine.cjs": 265,
       "tests/suspendu-purge.cjs": 359,
