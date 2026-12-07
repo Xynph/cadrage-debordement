@@ -69,13 +69,16 @@ static func messages(model: Dictionary) -> Array[Dictionary]:
 			"route":route_of(str(mail.get("ecran", ""))), "position":100000 + int(str(mail.id).trim_prefix("mail-")), "club_mail":mail})
 	return result
 
-## Lot 5 : « Le recevoir » (entretien dans le panneau de droite, model.clubLife.conversations.courriers) remplace la réponse
-## « Le recevoir tout de suite » du cadre quand l'entretien est possible ; sinon l'ancienne réponse reste (anciennes parties).
+## Lot 5 : « Le recevoir » (entretien dans le panneau de droite, model.clubLife.conversations.courriers) remplace l'ancienne
+## réponse en tête à tête quand l'entretien est possible (une bonne fin la donne, avec ses effets) ; sinon elle reste.
+const TETE_A_TETE := {"cadre_rdv": "recevoir", "promesse_rompue": "expliquer"}
+
 static func _sans_recevoir_ancien(model: Dictionary, mail: Dictionary) -> Dictionary:
-	if str(mail.get("type", "")) != "cadre_rdv" or not awaiting(model, mail): return mail
+	var ancienne := str(TETE_A_TETE.get(str(mail.get("type", "")), ""))
+	if ancienne.is_empty() or not awaiting(model, mail): return mail
 	if load("res://ui/conversation_panneau.gd").courrier(model, str(mail.get("id", ""))).is_empty(): return mail
 	var copie := mail.duplicate()
-	copie["reponses"] = (mail.get("reponses", []) as Array).filter(func(o: Variant) -> bool: return not (o is Dictionary and str(o.get("id", "")) == "recevoir"))
+	copie["reponses"] = (mail.get("reponses", []) as Array).filter(func(o: Variant) -> bool: return not (o is Dictionary and str(o.get("id", "")) == ancienne))
 	return copie
 
 ## Libellé du bouton vers l'écran concerné.

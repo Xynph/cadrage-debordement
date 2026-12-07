@@ -315,3 +315,16 @@ func reception_courrier() -> void:
 	vieux.model = {"squad": [], "clubLife": {"clubMail": {"mails": [courrier_cadre()], "reponses": {}}}}
 	var carte_vieux := carte_courrier(vieux)
 	check(carte_vieux.find_child("InboxClubMailRecevoir", true, false) == null and ClubMail.messages(vieux.model)[0].club_mail.reponses.size() == 3, "Ancienne partie : pas de bouton, anciennes réponses")
+	# Promesse rompue : un seul choix « en tête à tête » ; « S'expliquer en tête à tête » quitte les tuiles quand l'entretien est
+	# possible (une bonne fin la donne), et reste sinon.
+	var rompue := {"id": "mail-9", "type": "promesse_rompue", "status": "nouveau", "ecran": "Vestiaire", "joueur": "p3", "choice": null, "sujet": "Tu m'avais promis", "corps": "Parole non tenue.",
+		"expediteur": "Lucas MARTIN", "categorie": "vestiaire", "reponses": [
+			{"id": "expliquer", "libelle": "S'expliquer en tête à tête", "effets": "", "disponible": true, "raison": "", "ouvrir": false, "genre": "joueur"},
+			{"id": "assumer", "libelle": "Assumer ton choix", "effets": "", "disponible": true, "raison": "", "ouvrir": false, "genre": "refus"}]}
+	repli.model.clubLife["clubMail"] = {"mails": [rompue], "reponses": {}}
+	check(ClubMail.messages(repli.model)[0].club_mail.reponses.size() == 2, "Promesse rompue sans entretien possible : les deux anciennes réponses")
+	repli.model.clubLife.conversations["courriers"] = [{"mailId": "mail-9", "playerId": "p3", "sujet": "temps_jeu"}]
+	var ids_rompue: Array = ClubMail.messages(repli.model)[0].club_mail.reponses.map(func(o: Dictionary): return o.id)
+	check(ids_rompue == ["assumer"], "Promesse rompue : un seul choix en tête à tête : %s" % [ids_rompue])
+	var carte_rompue := carte_courrier(repli)
+	check(carte_rompue.find_child("InboxClubMailRecevoir", true, false) != null, "Promesse rompue : bouton « Le recevoir »")

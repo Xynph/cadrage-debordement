@@ -27,8 +27,9 @@
 // Lot 5 : un courrier du joueur qui demande à te voir (club-mail : temps_de_jeu, relance_temps_de_jeu, promesse_rompue,
 // cadre_rdv) ouvre la conversation par « Le recevoir » (champ `courrier` = id du mail, nouveau, du bon type, de ce joueur) :
 // le sujet vient du type (temps_jeu, ou `cadre` pour un cadre après une série de défaites), pas de la situation du moment ;
-// l'ouverture reconnaît qu'il a écrit. À la fin (hors interruption), le courrier reçoit sa réponse « Le recevoir » par la
-// commande existante club_mail_reply (aucun effet de plus : l'effet, c'est la conversation).
+// l'ouverture reconnaît qu'il a écrit. À la fin (hors interruption), le courrier reçoit sa réponse par la commande existante
+// club_mail_reply : « Le recevoir » (aucun effet de plus), ou, sur une bonne fin, la réponse existante en tête à tête du courrier
+// (cadre_rdv : « Le recevoir tout de suite », promesse_rompue : « S'expliquer en tête à tête ») avec ses effets habituels.
 const DATA=require('./conversations-repliques.json');
 const files=Object.freeze([]),commands=Object.freeze(['conversation_ouvrir','conversation_dire']);
 const prelude='const nativeConversationsData=JSON.parse('+JSON.stringify(JSON.stringify(DATA))+');';
@@ -58,6 +59,9 @@ function factory(donnees){
   cadre:Object.freeze({ecoute:1,collectif:1,eloge:-1})});
  // Courriers qui demandent à te voir (club-mail.json) -> sujet de la conversation ; REPONSE : réponse « Le recevoir » du courrier.
  const COURRIERS=Object.freeze({temps_de_jeu:'temps_jeu',relance_temps_de_jeu:'temps_jeu',promesse_rompue:'temps_jeu',cadre_rdv:'cadre'}),REPONSE='entretien';
+ // Bonne fin (bilan en hausse, sans rupture) d'un courrier reçu : sa réponse existante en tête à tête (mêmes effets, même apply de
+ // club-mail) au lieu de « Le recevoir » ; mauvaise fin : « Le recevoir », sans effet.
+ const REPONSE_BONNE=Object.freeze({cadre_rdv:'recevoir',promesse_rompue:'expliquer'});
  const RANGS=Object.freeze({
   jeune:Object.freeze({soutien:1,franchise:-1}),
   cadre:Object.freeze({ecoute:1,collectif:1}),
@@ -241,6 +245,7 @@ function factory(donnees){
    rang:rangDe(pj,s),avant:score(pj),patience,moment:debut,ouverture:{t:dit.t,g:geste(m,cle)},tours:[],effet:0,fin:'',...(mail?{courrier:mail.id}:{})};
   noterDit(e,id,dit.cle);
  }
+ const reponseCourrier=(type,issue,effet)=>issue!=='rupture'&&effet>0&&REPONSE_BONNE[type]||REPONSE;
  function clore(s,e,issue){
   const c=e.courante;c.fin=issue;c.moment='';
   const pj=joueur(s,c.playerId);
@@ -250,9 +255,9 @@ function factory(donnees){
   e.historique.unshift({id:c.id,playerId:c.playerId,sujet:c.sujet,season:c.season,week:c.week,chemin:c.tours.map(t=>t.p),
    reactions:c.tours.map(t=>t.r),effet:c.effet,issue,avant:c.avant,apres:score(pj)});
   e.historique=e.historique.slice(0,MAX_HISTORIQUE);
-  // Courrier reçu en tête à tête : sa réponse « Le recevoir » par le domaine du courrier (commande existante, sans effet de plus).
-  if(c.courrier&&issue!=='interrompue'&&typeof nativeSystems!=='undefined'&&courrierDe(s,c.courrier,c.playerId)&&reponseLibre(s))
-   nativeSystems.domain('clubMail').execute('club_mail_reply',{id:c.courrier,choice:REPONSE});
+  // Courrier reçu en tête à tête : sa réponse par le domaine du courrier (commande existante) ; bonne fin = réponse existante du courrier.
+  const mail=c.courrier&&issue!=='interrompue'&&typeof nativeSystems!=='undefined'&&reponseLibre(s)?courrierDe(s,c.courrier,c.playerId):null;
+  if(mail)nativeSystems.domain('clubMail').execute('club_mail_reply',{id:c.courrier,choice:reponseCourrier(mail.type,issue,c.effet)});
  }
  function dire(s,p){
   const e=etat(s,false),c=e.courante;
@@ -342,7 +347,7 @@ function factory(donnees){
  }
  function installHooks(){return true;}
  return {project,validate,execute,installHooks,NATURES,BASE,TRAITS,DEGRES,MAX_TOURS,BORNE_TOTAL,degreDe,total,poids,palier,
-  reaction,options,sujetPossible,sujetDiscuter,variables,choisir,hache,courrierTenu,COURRIERS,REPONSE};
+  reaction,options,sujetPossible,sujetDiscuter,variables,choisir,hache,courrierTenu,COURRIERS,REPONSE,REPONSE_BONNE,reponseCourrier};
 }
 // Contrôle de la banque (tests et chargement) : sujets, moments, phrases, suites, natures, longueurs.
 function verifierBanque(d=DATA){

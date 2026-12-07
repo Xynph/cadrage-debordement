@@ -173,7 +173,8 @@ func filmer_staff(o: Dictionary, taille: Vector2i, role: String) -> void:
 	verifier(not visible_avant or pied.is_visible_in_tree(), "pied de page revenu")
 
 ## Lot 5 (--courrier temps_jeu|cadre) : la Réception sur le courrier où il demande à te voir, bouton « Le recevoir », le même panneau
-## jusqu'à la fin, puis la Réception après (courrier répondu « Le recevoir »). Captures réception, ouverture, milieu, fin, après.
+## jusqu'à la fin, puis la Réception après (courrier répondu « Le recevoir », ou « Le recevoir tout de suite » sur une bonne fin du
+## cadre). Captures réception, ouverture, milieu, fin, après.
 ## Pied de page des raccourcis : trouvé à chaque taille, caché pendant, revenu comme avant ; s'il est masqué par la largeur
 ## (1920 sur la Réception), il doit l'être aussi après, et au moins une taille doit le montrer visible avant et après (sinon échec).
 func filmer_courrier(o: Dictionary, taille: Vector2i) -> void:
@@ -238,10 +239,14 @@ func filmer_courrier(o: Dictionary, taille: Vector2i) -> void:
 	var fin: Dictionary = courante.call()
 	verifier(bool(fin.get("fini", false)) and str(fin.get("courrier", "")) == mail_id, "l'entretien va jusqu'à sa fin (%s après %d échanges)" % [str(fin.get("issue", "")), tour])
 	verifier(app.actions_obligatoires().is_empty(), "l'avance est rendue à la fin")
+	# Bonne fin du cadre : l'ancienne réponse « Le recevoir tout de suite » (ses effets) ; sinon « Le recevoir ».
+	var bonne := sujet == "cadre" and str(fin.get("issue", "")) != "rupture" and str(fin.get("bilan", {}).get("satisfaction", "")).begins_with("▲")
+	var attendu := "recevoir" if bonne else "entretien"
+	var libelle := "Le recevoir tout de suite" if bonne else "Le recevoir"
 	var repondu := false
 	for m: Variant in app.model.get("clubLife", {}).get("clubMail", {}).get("mails", []):
-		if m is Dictionary and str(m.get("id", "")) == mail_id: repondu = str(m.get("status", "")) == "repondu" and str(m.get("choice", "")) == "entretien"
-	verifier(repondu, "courrier répondu « Le recevoir » à la fin")
+		if m is Dictionary and str(m.get("id", "")) == mail_id: repondu = str(m.get("status", "")) == "repondu" and str(m.get("choice", "")) == attendu
+	verifier(repondu, "courrier répondu « %s » à la fin (%s)" % [libelle, str(fin.get("bilan", {}).get("satisfaction", ""))])
 	if panneau() == null: return
 	var texte := ""
 	for l: Node in panneau().find_children("*", "Label", true, false): texte += (l as Label).text + " | "
@@ -263,7 +268,7 @@ func filmer_courrier(o: Dictionary, taille: Vector2i) -> void:
 	fermer_aide()
 	verifier(app.find_child("InboxClubMailRecevoir", true, false) == null, "après : plus de bouton « Le recevoir »")
 	var faite := app.find_child("InboxReplyDoneLabel", true, false) as Label
-	verifier(faite != null and faite.text == "Le recevoir", "après : réponse « Le recevoir » (%s)" % (faite.text if faite != null else "absente"))
+	verifier(faite != null and faite.text == libelle, "après : réponse « %s » (%s)" % [libelle, faite.text if faite != null else "absente"])
 	await capturer(o.sortie, "courrier-%s-reception-apres" % sujet, taille)
 
 func run() -> void:

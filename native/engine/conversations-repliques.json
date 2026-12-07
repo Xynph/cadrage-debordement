@@ -1232,7 +1232,7 @@
   "tj.promesse_rotation": {"texte":"Tu auras ta chance dans les trois prochains matchs.","nature":"promesse","promesse":"rotation","suite":{"bien":"tj.remerciement","neutre":"tj.mefiance","mal":"tj.mefiance"}},
   "tj.promesse_regulier": {"texte":"Tu auras du temps de jeu à chaque match sur les trois prochains.","nature":"promesse","promesse":"regulier","suite":{"bien":"tj.remerciement","neutre":"tj.mefiance","mal":"tj.mefiance"}},
   "tj.promesse_titulaire": {"texte":"Au prochain match, tu démarres.","nature":"promesse","promesse":"titulaire","suite":{"bien":"tj.remerciement","neutre":"tj.mefiance","mal":"tj.mefiance"}},
-  "tj.conclure_quinze": {"texte":"On en reparle dans quinze jours.","nature":"conclure","fin":true},
+  "tj.conclure_quinze": {"texte":"Reste prêt. Je garde un œil sur toi.","nature":"conclure","fin":true},
   "tj.conclure_semaine": {"texte":"Montre-le-moi à l’entraînement cette semaine.","nature":"conclure","fin":true},
   "tj.conclure_porte": {"texte":"Ma porte reste ouverte.","nature":"conclure","fin":true},
   "tj.conclure_gabi": {"texte":"Va voir Gabi. Il te donnera du travail précis.","nature":"conclure","fin":true},
@@ -1340,8 +1340,8 @@
   "cad.eloge_initiative": {"texte":"C’est bien que tu sois venu. C’est ça, un cadre.","nature":"eloge","suite":{"bien":"cad.fier","neutre":"cad.vague","mal":"cad.ferme"}},
   "cad.soutien_porte": {"texte":"Ma porte reste ouverte, à toi comme aux autres.","nature":"soutien","suite":{"bien":"cad.idees","neutre":"cad.vague","mal":"cad.froid"}},
   "cad.conclure_confiance": {"texte":"Je compte sur toi et sur les anciens. Au travail dès demain.","nature":"conclure","fin":true},
-  "cad.conclure_semaine": {"texte":"On refait le point en fin de semaine, toi et moi.","nature":"conclure","fin":true},
+  "cad.conclure_semaine": {"texte":"Tiens le groupe avec moi. C’est ton rôle.","nature":"conclure","fin":true},
   "cad.conclure_porte": {"texte":"Merci d’être venu. Repasse quand tu veux.","nature":"conclure","fin":true},
-  "cad.conclure_retenu": {"texte":"Je retiens tes idées. J’en parle au staff dès ce soir.","nature":"conclure","fin":true}
+  "cad.conclure_retenu": {"texte":"Je retiens tes idées. Merci de me les avoir apportées.","nature":"conclure","fin":true}
  }
 }
