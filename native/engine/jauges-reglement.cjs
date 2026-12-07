@@ -58,6 +58,19 @@ function factory(){
    effective:j.effective,averageAfter:Math.round((total+j.effective)/(j.sheets+1)*100)/100,remaining:j.remaining,
    nextIsLeague:!!CDJiff.standing(s,s.club)?.nextIsLeague};
  }
+ // Formés localement parmi les joueurs d'autres clubs que l'on peut engager (achat en cours, fin de contrat ouverte au
+ // pré-contrat) : {id: bool}. Même règle que leur compte une fois au club (aucun statut n'est créé à la signature).
+ function targets(s,rule){
+  const out={},day=typeof calJour==='function'?calJour():null;
+  // Fins de contrat : seulement une fois la période des pré-contrats ouverte (2 000 joueurs, inutiles avant).
+  if(day&&day>=calPreDates({contractEnd:s.season}).debut)for(const c of s.clubs)if(c.id!==s.club)for(const p of c.players)if(p.contractEnd===s.season)out[p.id]=rule.yes(p);
+  for(const a of Object.values(s.affairesTransferts?.affaires||{})){
+   if(a.sens!=='achat'||a.statut!=='a_traiter')continue;
+   const p=(s.clubs[a.clubId]?.players||s.economy?.freeAgents||[]).find(x=>x.id===a.playerId);
+   if(p)out[p.id]=rule.yes(p);
+  }
+  return out;
+ }
  function gauges(s){
   if(!s||!s.clubs?.[s.club])return undefined;
   const league=capLeague(),rule=typeof CDJiff!=='undefined'&&CDJiff?CDJiff.qualifierFor(s,s.club):null;
@@ -86,7 +99,7 @@ function factory(){
    }
    seasons.push(row);
   }
-  return {version:1,season:s.season,weeksPerYear:WEEKS,seasons,...(rule?{quota:quotaView(s)}:{})};
+  return {version:1,season:s.season,weeksPerYear:WEEKS,seasons,...(rule?{quota:quotaView(s),locaux:targets(s,rule)}:{})};
  }
  function project(){return gauges(state())??undefined;}
  function validate(){return true;}

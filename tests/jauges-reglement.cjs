@@ -112,3 +112,22 @@ test('Club sans règle : aucune jauge ; plafond seul ou quota seul selon le cham
   assert.equal(proD2.quota.label, 'JIFF');
   assert.ok(proD2.seasons.every(r => !('cap' in r) && !('wageBill' in r) && 'qualified' in r));
 });
+
+test('Achat et pré-contrat : statut des joueurs d’autres clubs, celui qu’ils auront une fois au club', () => {
+  const c = career();
+  const out = c.read(`(()=>{const garde=S.affairesTransferts;
+    const vendeur=S.clubs.find(x=>x.id!==S.club&&x.players.some(p=>p.contractEnd>S.season)),cible=vendeur.players.find(p=>p.contractEnd>S.season);
+    const ferme=${JAUGES}.locaux,journee=S.round;S.round=30;
+    const sans=${JAUGES};S.affairesTransferts={version:1,suivant:2,affaires:{x:{sens:'achat',statut:'a_traiter',clubId:vendeur.id,playerId:cible.id}}};
+    try{const avec=${JAUGES},fin=S.clubs.filter(x=>x.id!==S.club).flatMap(x=>x.players).filter(p=>p.contractEnd===S.season);
+      return {ferme,cible:cible.id,sans:sans.locaux,avec:avec.locaux,attendu:Object.fromEntries(fin.map(p=>[p.id,CDJiff.isJiff(S,p)])),oui:CDJiff.isJiff(S,cible),
+        marche:S.market.map(p=>[CDJiff.marketBadge(S,p).ok,CDJiff.isJiff(S,p),!!CDJiff.getStatus(S,p.id)])};}
+    finally{S.round=journee;if(garde===undefined)delete S.affairesTransferts;else S.affairesTransferts=garde;}})()`);
+  assert.deepEqual(out.ferme, {}, 'avant la période des pré-contrats');
+  assert.deepEqual(out.sans, out.attendu);
+  assert.ok(Object.values(out.sans).includes(true) && Object.values(out.sans).includes(false));
+  assert.equal(out.sans[out.cible], undefined);
+  assert.equal(out.avec[out.cible], out.oui);
+  // Marché libre : la pastille dit ce qui sera compté après signature.
+  assert.ok(out.marche.every(([ok, compte]) => ok === compte));
+});

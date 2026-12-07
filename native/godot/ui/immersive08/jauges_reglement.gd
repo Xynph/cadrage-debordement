@@ -87,6 +87,9 @@ static func local_de(app: Control, player_id: String) -> Variant:
 		for p: Variant in app.model.get(liste, []):
 			if p is Dictionary and str(p.get("id", "")) == player_id and p.get("quota") is Dictionary: return bool(p.quota.get("ok", false))
 	var vue := donnees(app)
+	# Joueur d'un autre club (achat, pré-contrat) : jauges.locaux.
+	var locaux: Variant = vue.get("locaux")
+	if locaux is Dictionary and locaux.has(player_id): return bool(locaux[player_id])
 	if not a_quota(vue) or str(vue.quota.get("kind", "jiff")) != "jiff": return null
 	var centre: Variant = app.model.get("clubLife", {}).get("academyFollowUp", {}).get("players", [])
 	for p: Variant in centre:
