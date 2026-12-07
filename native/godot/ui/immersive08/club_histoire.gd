@@ -57,10 +57,10 @@ static func _world_history(app: Control, canvas: Control, data: Dictionary) -> v
 	Legacy.apply(individuel, app.accent)
 	analyse.add_child(individuel)
 	list.add_child(C.rule())
-	_world_coach(list, data)
+	_world_coach(list, data, app.model)
 
-static func _world_coach(list: VBoxContainer, data: Dictionary) -> void:
-	list.add_child(C.label("LE PARCOURS DU COACH",27,C.GOLD,true,700))
+static func _world_coach(list: VBoxContainer, data: Dictionary, model: Dictionary) -> void:
+	list.add_child(C.label(preload("res://ui/accord_manager.gd").a(model,"LE PARCOURS DU COACH","LE PARCOURS DE LA COACH"),27,C.GOLD,true,700))
 	if data.manager_current_from != null: list.add_child(C.label("Mandat actuel depuis la saison "+G.season_label(data.manager_current_from),24))
 	if data.manager_history.is_empty(): list.add_child(Pastilles.pastille("Aucune prise de poste", Charte.IVOIRE_2, "check", "Aucune prise de poste antérieure enregistrée.", 20, "ClubHistoryNoMove"))
 	for move: Dictionary in data.manager_history:
