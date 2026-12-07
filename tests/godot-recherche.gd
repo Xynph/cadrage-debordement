@@ -1,0 +1,179 @@
+extends SceneTree
+# Écran Recherche (Ctrl K), variante A « quatre familles côte à côte » (07/12/2026), carrière Monde réelle :
+# colonnes (trois et les écrans en pastilles en petite fenêtre), ni défilement ni texte coupé à 1280, 1920 et 2560,
+# famille entière page par page, tri des joueurs, clic direct, Précédent, aucun résultat.
+const Flow = preload("helpers/contextual_flow.gd")
+var app: Control
+var failures: Array[String] = []
+var checks := 0
+var captures := ""
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(message)
+		printerr("FAIL: " + message)
+
+func settle(frames := 8) -> void:
+	for frame in frames: await process_frame
+	var until := Time.get_ticks_msec() + 60000
+	while app.waiting and Time.get_ticks_msec() < until: await process_frame
+	for frame in 3: await process_frame
+
+func named(id: String) -> Node:
+	return app.root_content.find_child(id, true, false) if is_instance_valid(app.root_content) else null
+
+func press(id: String) -> bool:
+	var button := named(id) as BaseButton
+	check(button != null and button.is_visible_in_tree() and not button.disabled, "Bouton « %s » visible et actif" % id)
+	if button == null or button.disabled: return false
+	button.pressed.emit()
+	await settle()
+	return true
+
+func results() -> Array:
+	return app.root_content.find_children("SearchResult*", "Button", true, false)
+
+func size_to(size: Vector2i) -> void:
+	root.size = size
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(size)
+	await settle()
+
+func search(query: String) -> void:
+	app._navigate("Bureau")
+	await settle()
+	app.management_ui.erase("search_state")
+	app.navigation_controller.submit_search(query)
+	await settle(30)
+
+func capture(nom: String) -> void:
+	if captures.is_empty() or DisplayServer.get_name() == "headless": return
+	await create_timer(1.2).timeout
+	await settle(10)
+	DirAccess.make_dir_recursive_absolute(captures)
+	root.get_texture().get_image().save_png(captures.path_join(nom + ".png"))
+
+## Ni défilement, ni commande hors de la fenêtre, ni libellé rogné.
+func geometry(place: String) -> void:
+	var bar: VScrollBar = app.body_scroll.get_v_scroll_bar()
+	check(not bar.visible or bar.max_value <= bar.page + 1.0, "%s : aucun défilement (%s / %s)" % [place, bar.max_value, bar.page])
+	var page := named("SearchPage") as Control
+	check(page != null, "%s : page de recherche" % place)
+	if page == null: return
+	var window := Rect2(Vector2.ZERO, Vector2(root.size)).grow(1.0)
+	var out: Array[String] = []
+	for button: Button in page.find_children("*", "Button", true, false):
+		if button.is_visible_in_tree() and not window.encloses(button.get_global_rect()): out.append(str(button.name))
+	check(out.is_empty(), "%s : commandes dans la fenêtre (%s)" % [place, ", ".join(out)])
+	var cut: Array[String] = []
+	for label: Label in page.find_children("*", "Label", true, false):
+		if not label.is_visible_in_tree() or label.text.is_empty(): continue
+		var font: Font = label.get_theme_font("font")
+		var wide := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+		if wide > label.size.x + 1.5: cut.append(label.text)
+	check(cut.is_empty(), "%s : aucun texte coupé (%s)" % [place, " | ".join(cut.slice(0, 6))])
+
+func run() -> void:
+	captures = OS.get_environment("CD_RECHERCHE_CAPTURES")
+	root.size = Vector2i(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
+	var until := Time.get_ticks_msec() + 120000
+	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
+	until = Time.get_ticks_msec() + 240000
+	for frame in 6: await process_frame
+	while app.waiting and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	await settle()
+	await Flow.settle_club_meetings(app, self, check)
+	var coach: Variant = app.get("coach")
+	if is_instance_valid(coach) and coach.has_method("fermer_bulle"): coach.fermer_bulle()
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		await size_to(size)
+		await colonnes(size)
+	await famille()
+	await ouvertures()
+	await vides()
+	print("RECHERCHE ", JSON.stringify({"checks":checks, "failures":failures}))
+	app.bridge.stop()
+	quit(0 if failures.is_empty() else 1)
+
+func colonnes(size: Vector2i) -> void:
+	await search("a")
+	var place := "%d" % size.x
+	check(app.route == "Recherche", place + " : écran Recherche")
+	for family in ["Joueurs", "Clubs", "Staff"]:
+		check(named("SearchColumn_" + family) != null, "%s : colonne %s" % [place, family])
+	var dense := size.x < 1920
+	check((named("SearchColumn_Écrans") == null) == dense, place + " : écrans en colonne, ou en pastilles en petite fenêtre")
+	if dense: check(named("SearchMore_Écrans") != null, place + " : les autres écrans derrière « +N »")
+	var summary := named("SearchSummary") as Label
+	check(summary != null and summary.text.contains("résultat"), place + " : compte")
+	var lines: int = (named("SearchColumn_Clubs") as Control).find_children("SearchResult*", "Button", true, false).size()
+	check(lines == (7 if dense else 10), "%s : %d lignes par colonne" % [place, lines])
+	var first := named("SearchResult0") as Button
+	check(first != null and first.has_focus() and str(first.get_meta("search_candidate").kind) in ["squad", "market"], place + " : le premier joueur a le focus")
+	geometry(place + " colonnes")
+	await capture("recherche-" + place)
+
+func famille() -> void:
+	await search("a")
+	var rows: Array = results()
+	var strongest := str(rows[0].get_meta("search_candidate").id)
+	if await press("SearchSort"):
+		check(str((named("SearchResult0") as Button).get_meta("search_candidate").id) != strongest, "Tri : l'ordre des joueurs s'inverse")
+		await press("SearchSort")
+		check(str((named("SearchResult0") as Button).get_meta("search_candidate").id) == strongest, "Tri : retour aux plus forts")
+	for family in ["Clubs", "Staff", "Écrans", "Joueurs"]:
+		if not await press("SearchFilter_" + family): continue
+		check(named("SearchColumn_" + family) != null and app.root_content.find_children("SearchColumn_*", "Panel", true, false).size() == 1, "Famille %s seule" % family)
+		geometry("Famille " + family)
+		await capture("recherche-famille-" + family.to_lower())
+	var before := str((named("SearchResult0") as Button).get_meta("search_candidate").id)
+	if await press("SearchNext"):
+		check(str((named("SearchResult0") as Button).get_meta("search_candidate").id) != before, "Page suivante : d'autres joueurs")
+		geometry("Famille Joueurs, page 2")
+		await press("SearchPrev")
+		check(str((named("SearchResult0") as Button).get_meta("search_candidate").id) == before, "Page précédente : retour")
+	await press("SearchFilter_Tout")
+	check(named("SearchColumn_Clubs") != null and named("SearchColumn_Staff") != null, "« Tout » rouvre les colonnes")
+	if await press("SearchMore_Clubs"):
+		check(named("SearchColumn_Joueurs") == null and named("SearchColumn_Clubs") != null, "« +N » ouvre la suite de la famille")
+	# Classement ouvert : le rang s'affiche en couleur, sans rien couper.
+	for division: Dictionary in app.model.leagues:
+		for club: Dictionary in division.rows: club.standingsOpen = true
+	await press("SearchFilter_Tout")
+	check(named("SearchRank") != null, "Rang du club une fois le classement ouvert")
+	geometry("Colonnes avec rangs")
+
+func ouvertures() -> void:
+	for family in ["Joueurs", "Clubs", "Staff", "Écrans"]:
+		await search("a")
+		var column := named("SearchColumn_" + family) as Control
+		var button := column.find_children("SearchResult*", "Button", true, false)[0] as Button
+		var target := str(button.get_meta("search_candidate").route)
+		button.pressed.emit()
+		await settle(20)
+		check(app.route == target and app.route != "Recherche", "%s : un clic ouvre %s (%s)" % [family, target, app.route])
+	await search("a")
+	await press("SearchFilter_Staff")
+	(named("SearchResult0") as Button).pressed.emit()
+	await settle(20)
+	await press("NavigationBack")
+	check(app.route == "Recherche" and named("SearchColumn_Staff") != null and named("SearchColumn_Clubs") == null, "Précédent revient à la famille choisie")
+
+func vides() -> void:
+	await search("zzqxwv")
+	check(results().is_empty() and (named("SearchSummary") as Label).text == "Aucun résultat", "Aucun résultat")
+	geometry("Aucun résultat")
+	if await press("SearchBackToOffice"): check(app.route == "Bureau", "Retour au Bureau")
+	await search("entrainement")
+	var first := named("SearchResult0") as Button
+	check(first != null and str(first.get_meta("search_candidate").kind) == "training", "Une seule famille : l'écran Entraînement en tête")
+	geometry("Une seule famille")
