@@ -132,6 +132,25 @@ test('marque détenue avant la carrière sans record vérifié : grise dès l’
   assert.deepEqual(vue(apres([['v1', 'Vétéran', 2, 0, 0, 1, 1], ['j1', 'Jeune', 300, 0, 0, 1, 1]])), [null, 'j1', 300, 'avecToi', false], 'dépassé avec toi');
 });
 
+test('sans record vérifié : la plus haute marque connue, retraités compris, grise tant que la carrière ne la dépasse pas', () => {
+  const h = anciens();
+  h.clubs[7].legendes.push({ id: null, nom: 'Grand RETRAITE', poste: 'Pilier', de: 1990, a: 2004, matchs: 520, essais: 80, points: null });
+  const vue = (totaux, k = 'matchs') => {
+    const l = parId(records.build({ historiques: h, releve: { type: 'club', club: 7, saison: 1, termine: false, effectif: [['v1', 'Vétéran'], ['j1', 'Jeune']], totaux, saisons: [] } }))[k];
+    return [l.arrivee, l.aujourdhui?.nom, l.aujourdhui?.valeur, l.aujourdhui?.periode, l.etat];
+  };
+  assert.deepEqual(vue([]), [null, 'Grand RETRAITE', 520, '1990-2004', 'avant']);
+  assert.deepEqual(vue([], 'essais'), [null, 'Grand RETRAITE', 80, '1990-2004', 'avant']);
+  assert.deepEqual(vue([['j1', 'Jeune', 520, 1, 0, 1, 1]]), [null, 'Grand RETRAITE', 520, '1990-2004', 'avant'], 'égalée : pas battue');
+  assert.deepEqual(vue([['j1', 'Jeune', 521, 0, 0, 1, 1]]), [null, 'Jeune', 521, '2026-', 'avecToi']);
+  assert.deepEqual(vue([['v1', 'Vétéran', 240, 0, 0, 1, 1]]), [null, 'Vétéran', 527, null, 'avecToi'], 'le vétéran la dépasse vraiment');
+  // Sélection : même règle ; aucun total connu : « – ».
+  const nation = parId(records.build({ releve: { type: 'selection', nation: 'FRA', saison: 1 }, historiques: { clubs: {}, selections: { FRA: h.clubs[7] } } }));
+  assert.deepEqual([nation.matchs.aujourdhui.valeur, nation.matchs.etat], [520, 'avant']);
+  const rien = parId(records.build({ releve: { type: 'club', club: 9, saison: 1, termine: false, effectif: [['j1', 'Jeune']], totaux: [], saisons: [] }, historiques: h }));
+  assert.equal(rien.matchs.aujourdhui, null);
+});
+
 test('sélection nationale : records d’avant carrière seuls, en gris', () => {
   const m = records.build({ releve: { type: 'selection', nation: 'FRA', saison: 1 } });
   assert.equal(m.type, 'selection');

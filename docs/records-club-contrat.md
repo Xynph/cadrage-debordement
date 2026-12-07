@@ -37,9 +37,9 @@ Règles :
 - Cumul : un joueur du jeu connu avant la carrière (même `id` dans un record ou une légende) ajoute ses chiffres de
   carrière pour le club à son total d'avant. Sinon il part de ses seuls chiffres de carrière (rien d'inventé).
   Points d'une saison inconnus (anciennes notes) : total de points inconnu, joueur ignoré pour les points.
-- Sans record vérifié (matchs, essais, points) : `arrivee` reste null ; la meilleure marque acquise avant la carrière par
-  un joueur de l'effectif (ou ayant joué avec toi) figure dans `aujourdhui` dès l'arrivée, `etat` "avant" tant qu'il la
-  garde ; "avecToi" seulement si un autre la prend.
+- Sans record vérifié (matchs, essais, points) : `arrivee` reste null ; la plus haute marque connue d'avant la carrière
+  (légendes, retraités compris) figure dans `aujourdhui` dès l'arrivée, `etat` "avant" tant que son détenteur la garde ;
+  "avecToi" seulement si un total de carrière la dépasse strictement. Aucun total connu : null.
 - `valeur` : `largeVictoire` = écart (`pour − contre`) ; égalité d'écart départagée par le plus de points marqués.
   Un record n'est battu que strictement.
 - `periode` : avant carrière, texte de la donnée (`"1999-2013"`, `"2019-"`, année civile `"2011"` pour une victoire ou

@@ -87,12 +87,16 @@ function recordJoueur(k, col, entree, releve, base) {
     if (v !== null && v > arrivee.valeur) meilleur = { ...arrivee, valeur: v, periode: periode(arrivee.id) };
   }
   const noms = new Map([...array(releve?.effectif), ...array(releve?.totaux)].map(([id, nom]) => [id, nom]));
-  // Sans record vérifié : la meilleure marque déjà acquise avant la carrière par un joueur du club compte dès l'arrivée
-  // (aucune valeur « à ton arrivée » pour autant : rien ne prouve que ce soit le record du club).
-  let ancien = null;
-  if (!arrivee) {
-    for (const id of noms.keys()) if (base[k].get(id) > (base[k].get(ancien) ?? 0)) ancien = id;
-    if (ancien !== null && valeur(ancien) !== null) meilleur = tenant(ancien, noms.get(ancien), valeur(ancien), periode(ancien));
+  // Sans record vérifié : la plus haute marque connue d'avant la carrière, retraités compris, figure dès l'arrivée dans
+  // « Aujourd'hui » (aucune valeur « à ton arrivée » : rien ne prouve que ce soit le record du club).
+  let repere = null, ancienne = null;
+  if (!arrivee) for (const l of array(entree?.legendes)) if (entier(l?.[k]) > (repere?.[k] ?? 0)) repere = l;
+  if (repere) {
+    const id = repere.id ? String(repere.id) : null;
+    const auClub = noms.has(id);
+    const annees = entier(repere.de) !== null ? repere.de + '-' + (repere.a ?? '') : null;
+    meilleur = ancienne = tenant(id, auClub && noms.get(id) || repere.nom, auClub ? valeur(id) ?? repere[k] : repere[k],
+      auClub ? periode(id) : annees, { poste: repere.poste ?? null });
   }
   for (const t of totaux.values()) {
     if (arrivee?.id && t[0] === arrivee.id) continue;
@@ -108,7 +112,7 @@ function recordJoueur(k, col, entree, releve, base) {
     if (v === null || v <= 0 || (approche && v <= approche.valeur)) continue;
     approche = { id, nom: nom || totaux.get(id)?.[1] || null, valeur: v };
   }
-  return ligne(k, 'joueurs', arrivee, meilleur, approche, false, ancien !== null && meilleur?.id === ancien);
+  return ligne(k, 'joueurs', arrivee, meilleur, approche, false, !!ancienne && meilleur === ancienne);
 }
 
 // Record d'une saison (aucune valeur d'avant carrière) : meilleure saison, battue strictement ; qui s'en approche : la
