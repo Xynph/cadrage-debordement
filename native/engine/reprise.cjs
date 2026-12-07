@@ -15,6 +15,10 @@
 //    jour de la reprise) et orientation du stage (dû une semaine après). « Continuer » s'arrête le
 //    jour dû ; sans réponse, une avance qui dépasse ce jour les confie au staff (choix prudent :
 //    « équilibré », sans effet). Club du manager seulement. Barème : docs/pre-saison-decisions-20261116.md.
+// 4. Amicaux confiés au staff (07/12/2026, lot 1 « jouer les amicaux ») : adversaire et date figés dans S.reprise.amicaux,
+//    résultat calculé comme les matchs simulés (league-detail.cjs, amical), fatigue, blessures et commotion
+//    (effets-simules.cjs), récupération semaine par semaine jusqu'à l'ouverture du calendrier, courrier avec les blessés.
+//    Une ligne de journal sans la marque `amicauxJouables` (worker.cjs) se rejoue comme avant : score au courrier seul.
 // Tout est déterministe (aucun Math.random). Provenance et barème : docs/reprise-choisie-20261113.md.
 const files=Object.freeze([]),commands=Object.freeze(['reprise_choose','reprise_youth','reprise_advance','reprise_decide']);
 const STARTS=Object.freeze(['premiers-clubs','club','veille']);
@@ -266,10 +270,12 @@ function factory(){
   const st=s?.reprise;if(!active(s)||!st)return false;
   upgrade(st);
   settle(s);
+  const joue=jouerAmicaux(s);
   deliver(s);
   if(pending(s))return false;
   const last=weekSeen.get(s);weekSeen.set(s,s.round);
   if(st.plan===null||st.plan&&st.season!==s.season&&s.phase!=='ended'){handover(s);return true;}
+  if(joue)applyDue(s);
   // Calendrier journalier : la semaine se clôt par CDWorldCareer.advanceDay (finishWeek), sans passer par
   // finishRound. Les effets de début de saison tombent donc au changement de semaine constaté ici (une
   // fois par semaine ; rien au premier passage après un import, la semaine ayant été traitée avant).
@@ -334,7 +340,7 @@ function factory(){
   const backs=new Map();
   for(const p of s.clubs[s.club].players){const t=tour.get(p.id);if(t&&t.back>rep&&t.back<first){if(!backs.has(t.back))backs.set(t.back,[]);backs.get(t.back).push(p);}}
   for(const [day,players]of backs)out.push({id:'retour:'+iso(day),kind:'retour',day,players});
-  const dates=row?friendlyDates(row):[];
+  const fige=bloc(s),dates=fige?fige.matchs.map(m=>dayOf(m.date)):row?friendlyDates(row):[];
   dates.forEach((day,i)=>{if(day<eve)out.push({id:'amical:'+iso(day),kind:'amical',day,index:i,count:dates.length,row});});
   const due=dueDays(s),end=due?due.stage+4:rep+WEEK+4;
   if(end<eve)out.push({id:'stage:'+iso(end),kind:'stage',day:end});
@@ -352,16 +358,24 @@ function factory(){
  }
  // Score d'un amical (déterministe : graine de la saison et de l'élément), partagé par le courrier et le résumé.
  function amicalScore(s,note){
+  const joue=bloc(s)?.matchs.find(m=>m.date===iso(note.day));
+  if(joue?.r)return feuilleScore(s,joue.dom,joue.r.nous,joue.r.eux,s.clubs[joue.adv].name,joue.r);
+  return amicalScoreAncien(s,note);
+ }
+ function amicalScoreAncien(s,note){
   const st=s.reprise,name=s.clubs[s.club].name,program=st.program?.id||PRUDENT,opp=friendlyOpponent(s,note,program),home=program==='rodage'||program===PRUDENT&&note.index%2===0;
   const gap=opp?opp.d:0,h=k=>hash('amical-score:'+s.season+':'+note.id+':'+k);
   let us=10+h(0)%24,them=10+h(1)%24;const edge=Math.round(clamp(-gap*1.5+(home?3:-3),-18,18));if(edge>0)us+=edge;else them-=edge;
-  const other=opp?opp.c.name:'un club invité';
-  return {home,us,them,other,score:home?`${name} ${us}-${them} ${other}`:`${other} ${them}-${us} ${name}`};
+  return feuilleScore(s,home,us,them,opp?opp.c.name:'un club invité',null);
+ }
+ function feuilleScore(s,home,us,them,other,r){
+  const name=s.clubs[s.club].name;
+  return {home,us,them,other,r,score:home?`${name} ${us}-${them} ${other}`:`${other} ${them}-${us} ${name}`};
  }
  // Résumé d'un élément en quelques mots, pour l'arrêt hebdomadaire de « Continuer » (une ligne par élément).
  function noteBrief(s,note){
   if(note.kind==='retour'){const n=note.players.length,names=[...note.players].sort((a,b)=>b.rating-a.rating).slice(0,2).map(p=>p.name).join(', ');return `${n} ${n>1?'internationaux de retour':'international de retour'} (${names}${n>2?'…':''})`;}
-  if(note.kind==='amical'){const r=amicalScore(s,note);return `amical ${note.index+1}/${note.count} ${r.us>r.them?'gagné':r.us<r.them?'perdu':'nul'} ${r.us}-${r.them} ${r.home?'contre':'chez'} ${r.other}`;}
+  if(note.kind==='amical'){const r=amicalScore(s,note),n=r.r?.blesses.length||0;return `amical ${note.index+1}/${note.count} ${r.us>r.them?'gagné':r.us<r.them?'perdu':'nul'} ${r.us}-${r.them} ${r.home?'contre':'chez'} ${r.other}${n?`, ${n} blessé${n>1?'s':''}`:''}`;}
   if(note.kind==='stage')return `${DECISIONS.stage.options[s.reprise.camp?.id||PRUDENT].label.toLowerCase()} terminé`;
   if(note.kind==='recrutement'){let needs=[];try{needs=typeof recruitmentNeeds==='function'?recruitmentNeeds(JSON.parse(JSON.stringify(s.clubs[s.club]))).filter(x=>x.need).slice(0,3):[];}catch(e){needs=[];}return needs.length?'à renforcer : '+needs.map(x=>x.pos).join(', '):'effectif complet, rien d’urgent au recrutement';}
   const f=s.worldMode.fixtures.find(x=>(x.homeId===s.club||x.awayId===s.club)&&x.date===iso(note.first)),opp=f?s.clubs[f.homeId===s.club?f.awayId:f.homeId]?.name:null;
@@ -380,13 +394,24 @@ function factory(){
    return `Retour de tournée : ${n} ${n>1?'internationaux':'international'} rejoi${n>1?'gnent':'nt'} le groupe (${names}${n>4?'…':''}). Le staff les remet en route progressivement.`;
   }
   if(note.kind==='amical'){
-   const {home,score}=amicalScore(s,note);
-   const m=mods(s,s.club),ids=st.youth!==null?st.youth:suggestYouth(s,s.club,tourists(s)).map(p=>p.id);
-   const youths=ids.map(x=>academyOf(s,s.club).find(p=>p.id===x)).filter(p=>p&&!p.injury).map(p=>{const base=25+hash('amical:'+s.season+':'+p.id+':'+note.day)%31;return {p,minutes:m.youth===1?base:Math.round(clamp(base*m.youth,10,80))};});
-   const hurt=club.players.filter(p=>p.injury>0).length;
+   const {home,score,r}=amicalScore(s,note);
+   let youths;
+   if(r?.jeunes)youths=Object.entries(r.jeunes).map(([x,minutes])=>({p:academyOf(s,s.club).find(p=>p.id===x),minutes})).filter(y=>y.p);
+   else{
+    const m=mods(s,s.club),ids=st.youth!==null?st.youth:suggestYouth(s,s.club,tourists(s)).map(p=>p.id);
+    youths=ids.map(x=>academyOf(s,s.club).find(p=>p.id===x)).filter(p=>p&&!p.injury).map(p=>({p,minutes:youthMinutes(s,p,note.day,m.youth)}));
+   }
+   let infirmerie;
+   if(r?.jeunes){
+    const blesses=r.blesses.map(b=>{const p=club.players.find(x=>x.id===b.id)||academyOf(s,s.club).find(x=>x.id===b.id);return p?`${p.name} (${b.commotion?'commotion':b.semaines+' semaine'+(b.semaines>1?'s':'')})`:null;}).filter(Boolean);
+    infirmerie=blesses.length?`Blessé${blesses.length>1?'s':''} : ${blesses.join(', ')}.`:'Aucun blessé.';
+   }else{
+    const hurt=club.players.filter(p=>p.injury>0).length;
+    infirmerie=`Infirmerie : ${hurt?hurt+' joueur'+(hurt>1?'s':'')+' indisponible'+(hurt>1?'s':''):'aucun indisponible'}.`;
+   }
    return `Match amical ${note.index+1}/${note.count} : ${score}${home?' (à domicile)':' (à l’extérieur)'}. `+
     (youths.length?`Jeunes du centre : ${youths.slice(0,5).map(y=>y.p.name+' '+y.minutes+' min').join(', ')}${youths.length>5?` et ${youths.length-5} autre${youths.length>6?'s':''}`:''}. `:'')+
-    `Infirmerie : ${hurt?hurt+' joueur'+(hurt>1?'s':'')+' indisponible'+(hurt>1?'s':''):'aucun indisponible'}.`;
+    infirmerie;
   }
   if(note.kind==='stage'){
    const o=DECISIONS.stage.options[st.camp?.id||PRUDENT];
@@ -402,12 +427,126 @@ function factory(){
   const cond=Math.round(top.reduce((n,p)=>n+(p.condition??100),0)/Math.max(1,top.length)),hurt=club.players.filter(p=>p.injury>0).length;
   return `Veille de la 1re journée${opp?` : ${f.homeId===s.club?'réception de':'déplacement à'} ${opp} demain`:''}. Condition moyenne du groupe ${cond} %, ${hurt?hurt+' blessé'+(hurt>1?'s':''):'aucun blessé'}.`;
  }
+ // ------------------------------------------------------------ amicaux disputés (confiés au staff)
+ // Ligne d'un journal écrit avant ce lot (sans la marque amicauxJouables) : rien n'est figé, joué ni soigné.
+ const jouable=s=>{const st=s?.reprise;return g.nativeAncienAmicaux!==true&&active(s)&&hasClub(s)&&!!st&&!st.auto&&st.season===s.season&&s.phase!=='ended'&&Array.isArray(st.notes)&&typeof CDEffetsSimules!=='undefined'&&typeof CDLeagueDetail!=='undefined';};
+ // Amicaux figés de la saison en cours pour le club dirigé, ou null.
+ const bloc=s=>{const b=jouable(s)?s.reprise.amicaux:null;return b&&b.season===s.season&&b.club===s.club?b:null;};
+ const youthMinutes=(s,p,day,factor)=>{const base=25+hash('amical:'+s.season+':'+p.id+':'+day)%31;return factor===1?base:Math.round(clamp(base*factor,10,80));};
+ // Dates qui se disputent : celles qui ont leur courrier (jamais la veille de la 1re rencontre).
+ function datesAmicaux(s){
+  const first=fmDay(s,s.club);if(first===null)return [];
+  const row=buildClub(s,s.club,tourists(s),s.reprise);
+  return row?friendlyDates(row).filter(d=>d<first-1):[];
+ }
+ // Adversaire et date figés dès que le programme est arrêté. Un changement de programme ou de date de reprise ne
+ // touche que les amicaux pas encore disputés. Un amical dont le courrier est déjà parti (partie en cours) garde son
+ // score d'alors, sans effet sur les joueurs.
+ function figer(s){
+  if(!jouable(s))return null;
+  const st=s.reprise,now=today(s),first=fmDay(s,s.club),old=bloc(s);
+  if(first===null||now>first)return old;
+  const dates=datesAmicaux(s),programme=st.program?.id||(dates.some(d=>d<=now)?PRUDENT:null);
+  if(!programme)return old;
+  const joues=old?old.matchs.filter(m=>m.r):[],dernier=joues.length?dayOf(joues[joues.length-1].date):-Infinity;
+  const prevues=dates.filter(d=>d>dernier).slice(0,Math.max(0,4-joues.length)).map(iso);
+  if(old&&old.programme===programme&&old.matchs.filter(m=>!m.r).map(m=>m.date).join()===prevues.join())return old;
+  const matchs=joues.slice();
+  for(const date of prevues){
+   const index=matchs.length,opp=friendlyOpponent(s,{index},programme);if(!opp)continue;
+   const day=dayOf(date),note={id:'amical:'+date,day,index},dom=programme==='rodage'||programme===PRUDENT&&index%2===0;
+   let r=null;
+   if(st.notes.includes(note.id)){const x=amicalScoreAncien(s,note);r={nous:x.us,eux:x.them,blesses:[],jeunes:null};}
+   matchs.push({date,adv:opp.c.id,dom,r});
+  }
+  if(!matchs.length)return old;
+  st.amicaux={season:s.season,club:s.club,programme,matchs,joueurs:old?old.joueurs:[],soin:old?old.soin:null};
+  return st.amicaux;
+ }
+ // Une semaine de récupération avant l'ouverture du calendrier (après, la séance hebdomadaire s'en charge), pour les
+ // seuls joueurs alignés en amical : blessure qui se décompte, condition et charge comme une séance normale.
+ function semaineEte(s,b,day){
+  const club=s.clubs[s.club],centre=academyOf(s,s.club),commotion=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubSupport')?.commotion:null;
+  for(const id of b.joueurs){
+   let p=club.players.find(x=>x.id===id);const jeune=!p;
+   if(jeune)p=centre.find(x=>x.id===id);if(!p)continue;
+   const blesse=p.injury>0;
+   if(p.commotion?.protocole&&commotion)commotion.syncPlayer(p,iso(day));else if(blesse)p.injury-=1;
+   if(jeune){const y=p.youthLoad;if(Array.isArray(y)){y[4]=Math.max(0,y[4]-18);y[5]=(p.injury|0)*7;y[9]=day;}}
+   else if(s.physicalLoadVersion===1&&typeof applyPhysicalTraining==='function')applyPhysicalTraining(p,blesse?'repos':'normal');
+   else p.condition=Math.min(100,(Number(p.condition)||80)+20);
+  }
+ }
+ function convalescence(s,jusqua){
+  const b=bloc(s);if(!b||b.soin===null)return;
+  const limite=Math.min(jusqua,engineStart(s));
+  while(dayOf(b.soin)+WEEK<=limite){const day=dayOf(b.soin)+WEEK;semaineEte(s,b,day);b.soin=iso(day);}
+ }
+ // Le match : feuille du staff (internationaux absents), score du résultat rapide, jeunes convoqués en jeu à la place
+ // de titulaires, remplaçants ensuite ; puis effets communs des matchs simulés et progression des minutes jouées.
+ function disputer(s,b,match){
+  const st=s.reprise,club=s.clubs[s.club],day=dayOf(match.date),tour=tourists(s),home=match.dom;
+  const f={id:'amical-'+match.date,date:match.date,competitionId:'amical',homeId:home?s.club:match.adv,awayId:home?match.adv:s.club};
+  const res=CDLeagueDetail.amical(s,f,pid=>{const t=tour.get(pid);return !!t&&t.back>day;}),side=home?0:1,team=res.teams[side];
+  const us=res.score[side],them=res.score[1-side],factor=mods(s,s.club).youth;
+  const ids=st.youth!==null?st.youth:suggestYouth(s,s.club,tour).map(p=>p.id);
+  const jeunes=ids.map(x=>academyOf(s,s.club).find(p=>p.id===x)).filter(p=>p&&!p.injury).slice(0,YOUTH_MAX);
+  const minutes=new Map(team.starters.map(p=>[p.id,80])),libres=team.starters.slice(),feuille={};
+  for(const p of jeunes){
+   if(!libres.length)break;
+   const i=Math.max(0,libres.findIndex(x=>x.fam===p.fam)),[sorti]=libres.splice(i,1),m=youthMinutes(s,p,day,factor);
+   minutes.set(sorti.id,80-m);feuille[p.id]=m;
+  }
+  team.bench.slice(0,libres.length).forEach((p,i)=>{const m=20+hash('amical-banc:'+s.season+':'+p.id+':'+day)%21;minutes.set(libres[i].id,80-m);minutes.set(p.id,m);});
+  const seniors=[...team.starters,...team.bench].map(p=>({p,minutes:minutes.get(p.id)||0})).filter(x=>x.minutes>0);
+  const alignes=jeunes.filter(p=>feuille[p.id]).map(p=>({p,minutes:feuille[p.id]}));
+  for(const {p,minutes:m} of seniors){
+   if(typeof ensureDevelopment!=='function'||typeof growPlayer!=='function')break;
+   ensureDevelopment(p);p.dev.minutes+=m;p.dev.careerMinutes=(p.dev.careerMinutes||0)+m;
+   growPlayer(p,m/80*.12*.55*(typeof ageGrowth==='function'?ageGrowth(p):1),true);
+  }
+  // Jeunes du centre : aucune séance hebdomadaire ne leur rend condition et charge ; leur fatigue va dans leur charge
+  // de jeunes, qui récupère jour après jour.
+  const avant=alignes.map(({p})=>[p,p.condition,p.physicalLoad===undefined?undefined:{...p.physicalLoad}]);
+  const blesses=CDEffetsSimules.appliquer(s,{cle:'amical|'+(s.careerVariation?.seed??s.leagueDetail?.salt??'cd')+'|'+s.season+'|'+match.date+'|'+s.club,
+   clubId:s.club,rencontre:f,joueurs:[...seniors,...alignes],
+   origine:{type:'match',fixtureId:null,opp:match.adv,oppName:s.clubs[match.adv].name,home,neutral:false,us,them,date:match.date,season:s.season,round:s.round}});
+  for(const [p,condition,load] of avant){
+   p.condition=condition;if(load===undefined)delete p.physicalLoad;else p.physicalLoad=load;delete p.injuryOrigin;
+   const fatigue=Math.round(feuille[p.id]*18/80);
+   if(!Array.isArray(p.youthLoad)||p.youthLoad.length!==10)p.youthLoad=[s.season,0,0,0,0,0,0,0,0,day];
+   const y=p.youthLoad;y[4]=Math.min(100,y[4]+fatigue);y[5]=(p.injury|0)*7;y[9]=day;
+  }
+  match.r={nous:us,eux:them,jeunes:feuille,blesses:blesses.map(x=>{const p=club.players.find(q=>q.id===x.id);return {id:x.id,semaines:x.semaines,commotion:p?.commotion?.protocole?.date===match.date};})};
+  b.joueurs=[...new Set([...b.joueurs,...seniors.map(x=>x.p.id),...alignes.map(x=>x.p.id)])];
+  if(b.soin===null)b.soin=match.date;
+ }
+ // Amicaux arrivés à leur date (un à un, récupération entre deux), puis récupération jusqu'à aujourd'hui.
+ function jouerAmicaux(s){
+  const b=figer(s);if(!b||s.live&&!s.live.finished)return false;
+  const now=today(s),first=fmDay(s,s.club);let joue=false;
+  if(first!==null&&now<=first)for(const m of b.matchs){
+   if(m.r||dayOf(m.date)>now)continue;
+   convalescence(s,dayOf(m.date));disputer(s,b,m);joue=true;
+  }
+  convalescence(s,now);
+  return joue;
+ }
+ // Amical arrivé à sa date et pas encore disputé (nouvelle saison d'un bond) : l'état de départ du club du manager,
+ // dont les minutes des jeunes, attend qu'il le soit.
+ function amicalAttendu(s){
+  if(!jouable(s))return false;
+  const now=today(s),first=fmDay(s,s.club);if(first===null||now>first)return false;
+  const b=bloc(s);
+  return datesAmicaux(s).some(d=>d<=now&&!s.reprise.notes.includes('amical:'+iso(d))&&!b?.matchs.some(m=>m.date===iso(d)&&m.r));
+ }
  // Envoi des éléments du jour (et de ceux d'un jour passé d'un bond) : une seule fois chacun.
  function deliver(s){
   const st=s.reprise;if(!st||!Array.isArray(st.notes))return 0;
   const now=today(s);let n=0;
   for(const note of schedule(s)){
-   if(note.day>now||st.notes.includes(note.id))continue;
+   // Amical figé pas encore disputé (match en direct en cours) : son courrier attend le résultat.
+   if(note.day>now||st.notes.includes(note.id)||note.kind==='amical'&&bloc(s)?.matchs.some(m=>!m.r&&m.date===iso(note.day)))continue;
    if(typeof news==='function')news(noteText(s,note));
    st.notes.push(note.id);st.notes=st.notes.slice(-NOTE_MAX);n++;
   }
@@ -433,12 +572,17 @@ function factory(){
   const base=RECEIPT[league]??20000;
   return Math.round(friendlies*base*m.receipts/1000)*1000;
  }
- function playYouth(s,id,row,ids,factor=1){
-  const rows=[],club=s.clubs[id],youths=ids.map(x=>academyOf(s,id).find(p=>p.id===x)).filter(p=>p&&!p.injury);
-  const dates=friendlyDates(row);
+ // `reels` : minutes jouées dans les amicaux disputés (jour -> {jeune: minutes}) ; elles remplacent les minutes
+ // estimées de ces dates, jamais en plus.
+ function playYouth(s,id,row,ids,factor=1,reels=null){
+  const joue=x=>!!reels&&[...reels.values()].some(m=>m[x]>0);
+  const tous=reels?[...new Set([...[...reels.values()].flatMap(m=>Object.keys(m)),...ids])]:ids;
+  let youths=tous.map(x=>academyOf(s,id).find(p=>p.id===x)).filter(p=>p&&(!p.injury||joue(p.id)));
+  if(youths.length>YOUTH_MAX){const total=p=>[...reels.values()].reduce((n,m)=>n+(m[p.id]||0),0);youths=youths.slice().sort((a,b)=>total(b)-total(a)).slice(0,YOUTH_MAX);}
+  const rows=[],dates=reels?[...new Set([...friendlyDates(row),...reels.keys()])]:friendlyDates(row);
   for(const p of youths){
    let minutes=0;
-   for(const d of dates){const base=25+hash('amical:'+s.season+':'+p.id+':'+d)%31;minutes+=factor===1?base:Math.round(clamp(base*factor,10,80));}
+   for(const d of dates)minutes+=reels?.has(d)?reels.get(d)[p.id]||0:p.injury?0:youthMinutes(s,p,d,factor);
    const before=p.rating;
    if(minutes&&typeof growPlayer==='function'&&p.dev){
     p.dev.minutes+=minutes;p.dev.careerMinutes=(p.dev.careerMinutes||0)+minutes;
@@ -463,7 +607,8 @@ function factory(){
   else c.morale=morale;
   const auto=id!==s.club||st.auto;
   const ids=id===s.club&&st.youth!==null?st.youth:suggestYouth(s,id,tourists(s)).map(p=>p.id);
-  const youth=playYouth(s,id,row,ids,m.youth);
+  const fige=id===s.club?bloc(s):null,reels=fige?new Map(fige.matchs.filter(x=>x.r?.jeunes).map(x=>[dayOf(x.date),x.r.jeunes])):null;
+  const youth=playYouth(s,id,row,ids,m.youth,reels?.size?reels:null);
   if(id===s.club){
    const receipts=receiptsFor(leagueOf(s,s.club),fx.friendlies,m);
    if(receipts&&typeof ledgerEntry==='function')ledgerEntry(receipts>0?'Recettes des matchs amicaux':'Frais de déplacement des matchs amicaux',receipts);
@@ -485,7 +630,7 @@ function factory(){
  }
  function applyDue(s){
   const st=s.reprise;if(!st?.plan||st.season!==s.season)return;
-  for(const r of st.plan.clubs)if(!r[4]&&r[2]<=s.round){startState(s,r);r[4]=1;}
+  for(const r of st.plan.clubs)if(!r[4]&&r[2]<=s.round&&!(r[0]===s.club&&amicalAttendu(s))){startState(s,r);r[4]=1;}
  }
  // Condition plafonnée pendant les quatre premières semaines officielles (retard de condition,
  // décroissant), et en fin de saison pour les reprises très tôt (fraîcheur entamée).
@@ -752,11 +897,22 @@ function factory(){
 
  // ------------------------------------------------------------ validation
  const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&iso(dayOf(x))===x;
+ function amicauxValides(s,b){
+  const texte=x=>typeof x==='string'&&x.length>0&&x.length<=180,cles=(x,k)=>object(x)&&Object.keys(x).length===k.length&&k.every(y=>Object.hasOwn(x,y));
+  const resultat=r=>r===null||cles(r,['nous','eux','blesses','jeunes'])&&int(r.nous,0,300)&&int(r.eux,0,300)&&Array.isArray(r.blesses)&&r.blesses.length<=40
+   &&r.blesses.every(x=>cles(x,['id','semaines','commotion'])&&texte(x.id)&&int(x.semaines,1,104)&&typeof x.commotion==='boolean')
+   &&(r.jeunes===null||object(r.jeunes)&&Object.keys(r.jeunes).length<=YOUTH_MAX&&Object.entries(r.jeunes).every(([id,m])=>texte(id)&&int(m,0,80)));
+  return cles(b,['season','club','programme','matchs','joueurs','soin'])&&int(b.season,1,s.season)&&int(b.club,0,s.clubs.length-1)&&Object.hasOwn(DECISIONS.amicaux.options,b.programme)
+   &&Array.isArray(b.matchs)&&b.matchs.length>=1&&b.matchs.length<=4&&b.matchs.every((m,i)=>cles(m,['date','adv','dom','r'])&&date(m.date)&&(i===0||b.matchs[i-1].date<m.date)&&int(m.adv,0,s.clubs.length-1)&&typeof m.dom==='boolean'&&resultat(m.r))
+   &&Array.isArray(b.joueurs)&&b.joueurs.length<=200&&b.joueurs.every(texte)&&(b.soin===null||date(b.soin));
+ }
  function validate(s){
   const st=s?.reprise;if(st===undefined)return true;
   const fail=m=>{throw Error('Reprise : '+m+'.');},check=(ok,m)=>{if(!ok)fail(m);};
   // 9 clés avant les décisions de la préparation (16/11/2026), 12 depuis (décisions et éléments « À noter »).
-  const n=object(st)?Object.keys(st).length:0;
+  // Amicaux figés (07/12/2026) : clé `amicaux` en plus des 12, absente tant qu'aucun programme n'est figé.
+  const fige=object(st)&&Object.hasOwn(st,'amicaux'),n=object(st)?Object.keys(st).length-(fige?1:0):0;
+  if(fige)check(n===12&&amicauxValides(s,st.amicaux),'amicaux invalides');
   check(n===9&&st.program===undefined&&st.camp===undefined&&st.notes===undefined||n===12&&Array.isArray(st.notes)&&st.notes.length<=NOTE_MAX&&st.notes.every(x=>typeof x==='string'&&/^(retour|amical|stage|recrutement|veille):\d{4}-\d{2}-\d{2}$/.test(x))&&DECISION_KEYS.every(k=>{const v=st[DECISIONS[k].field];return v===null||object(v)&&Object.keys(v).length===2&&typeof v.id==='string'&&Object.hasOwn(DECISIONS[k].options,v.id)&&typeof v.staff==='boolean';}),'décisions de préparation invalides');
   check(object(st)&&st.version===1&&STARTS.includes(st.start)&&(int(st.season,1,s.season)||s.phase==='ended'&&st.season===s.season+1)&&typeof st.auto==='boolean','état invalide');
   check(st.plan!==null||st.season===s.season&&s.round===0,'plan de reprise absent');
@@ -779,7 +935,7 @@ function factory(){
   if(installed)return true;installed=true;
   const wrap=(name,after,before)=>{const original=g[name];if(typeof original!=='function')return;const wrapped=function(){if(before)before.apply(this,arguments);const result=original.apply(this,arguments);after.apply(this,[result,...arguments]);return result;};Object.assign(wrapped,original);g[name]=wrapped;};
   const live=()=>{const s=typeof S==='undefined'?null:S;return active(s)&&s.reprise?s:null;};
-  wrap('trainWeek',()=>{const s=live();if(s){sync(s);capConditions(s);}});
+  wrap('trainWeek',()=>{const s=live();if(s){sync(s);capConditions(s);}},()=>{const s=live();if(s&&jouable(s)){upgrade(s.reprise);settle(s);jouerAmicaux(s);}});
   wrap('finishRound',()=>{const s=live();if(s&&s.phase!=='ended'){sync(s);applyDue(s);capConditions(s);}});
   wrap('applyMatchInjuries',(result,l)=>extraInjuries(l),null);
   wrap('initializeCollectivePreparation',(result,l)=>scaleCollective(l));

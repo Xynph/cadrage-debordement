@@ -216,6 +216,24 @@ function factory(){
   const teams=pair.map((id,i)=>squad(s,id,away,f,pair[1-i],weather));
   // Crochet de mesure en lecture seule (scripts/mesure-essais-monde.cjs --suivi-de-loin) : niveau joué des deux camps.
   if(typeof __mesureRapide==='function')__mesureRapide(f,teams.map(t=>t.power));
+  const {score,tries,stats}=marque(s,f,pair,teams);
+  pair.forEach((id,i)=>{const ancien=ancienCalcul(),minutes=playerEffects(s,s.clubs[id],teams[i],f,id);if(ancien)commotion()?.quickMatch(s,f,id,minutes);});
+  return {pair,score,tries,stats,weather,duration:80};
+ }
+ // Amical confié au staff (reprise.cjs, lot 1) : mêmes feuilles et même calcul de score que le résultat rapide, flux de
+ // hasard propre à la rencontre, aucun effet ici (fatigue et blessures : effets-simules.cjs, appelé par la préparation).
+ function amical(s,f,absent){
+  const pair=[f.homeId,f.awayId],away=released(s,f);
+  let w=mix('meteo|'+s.season+'|'+f.id+'|'+f.competitionId)/4294967296,weather='Sec';for(const [name,p] of WEATHER){if(w<p){weather=name;break;}w-=p;}
+  let x=mix('amical|'+(active(s)?saltOf(s):SALT_V1)+'|'+s.season+'|'+f.id+'|'+pair.join('-'));
+  const prior=Math.random;
+  Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
+  try{
+   const teams=pair.map((id,i)=>squad(s,id,p=>away(p)||absent(p),f,pair[1-i],weather));
+   return {...marque(s,f,pair,teams),teams};
+  }finally{Math.random=prior;}
+ }
+ function marque(s,f,pair,teams){
   // Courbe de niveau commune au moteur complet (MATCH_LEVEL_CURVE de dist/rugby.js, tests/match-rating-curve.cjs) :
   // écart de puissance + bonus du terrain (sauf terrain neutre), ramené à l'échelle des essais.
   const curve=MATCH_LEVEL_CURVE.rapide,home=f.neutral?0:curve.terrain*(typeof terrainFactor==='function'?terrainFactor(f.competitionId):1);
@@ -246,8 +264,7 @@ function factory(){
    score=[points(0),points(1)];}
   // Super Rugby Pacific : pas de nul en saison régulière (le moteur complet joue le point en or).
   if(score[0]===score[1]&&f.competitionId==='srp'){const side=edge>=0?0:1;stats[side].goalAttempts++;stats[side].goals++;score=[points(0),points(1)];}
-  pair.forEach((id,i)=>{const ancien=ancienCalcul(),minutes=playerEffects(s,s.clubs[id],teams[i],f,id);if(ancien)commotion()?.quickMatch(s,f,id,minutes);});
-  return {pair,score,tries,stats,weather,duration:80};
+  return {score,tries,stats};
  }
  function applyPending(s){
   if(!active(s)||!world(s))return false;
@@ -294,7 +311,7 @@ function factory(){
   }
   return true;
  }
- return Object.freeze({create,quickFixture,simulate,play,separated,detailedLeague,applyPending,validate,execute,project,installHooks});
+ return Object.freeze({create,quickFixture,simulate,amical,play,separated,detailedLeague,applyPending,validate,execute,project,installHooks});
 }
 
 // --- Côté Node (hors VM) : banc d'essai et estimation de fluidité --------------------
