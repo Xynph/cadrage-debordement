@@ -73,7 +73,7 @@ static func _coupe(r: Dictionary) -> bool:
 static func _propose(o: Dictionary, cle: String, valeur: Variant) -> bool:
 	var dispo: Variant = o.get(cle)
 	if dispo is Array: return valeur is String and valeur in dispo
-	return dispo == true and valeur == true
+	return dispo == true and valeur is bool and valeur
 
 ## Les deux réglages ne vont-ils pas ensemble ? (casquette ou crâne tondu avec une autre couleur de cheveux, barbe grise
 ## rasée ; couleur sur une coupe ou gris sur une moustache sans rendu correct pour ce visage.)
