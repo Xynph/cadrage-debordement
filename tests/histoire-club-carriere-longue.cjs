@@ -61,7 +61,12 @@ test('Histoire du club en carrière Monde', async t => {
     assert.equal(palmares.careerSeasons, 5);
     const histoire = ui('club_histoire.gd');
     assert.ok(!histoire.includes('"Saisons jouées avec toi"'), 'le libellé ne doit pas attribuer les saisons au manager');
-    assert.match(histoire, /"Saisons archivées",Palmares\.count_text\(int\(palmares\.get\("careerSeasons"/u);
+    // 07/12/2026 : le compteur suit la frise (saisons connues d'avant carrière comprises), plus seulement les archives.
+    assert.match(histoire, /"Saisons archivées",Palmares\.count_text\(int\(compteurs\.get\("saisons"/u);
+    const club = require('../native/engine/club-history.json');
+    const avant = require('../native/engine/histoire-club.cjs').saisonsAvant(club[model.club.id]);
+    assert.ok(avant.length > 0);
+    assert.equal(model.histoireClub.compteurs.saisons, avant.length + 5);
   });
 
   await t.test('neuf finales connues en S10 avec huit lignes affichables', () => {
