@@ -6,7 +6,7 @@ extends Control
 ## cache par club et par instant de carrière ; la connaissance des joueurs (niveau, potentiel) est
 ## déjà appliquée par le moteur. Coordonnées de référence 2248 × 1240 (gabarit immersif).
 const C = preload("res://ui/immersive08/components.gd")
-const Health = preload("res://ui/immersive08/finance_health.gd")
+const Carte = preload("res://ui/immersive08/club_sheet_carte.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Club = preload("res://ui/club_views.gd")
@@ -14,7 +14,6 @@ const Link = preload("res://ui/entity_link.gd")
 const Knowledge = preload("res://ui/player_knowledge_text.gd")
 const EquipeType = preload("res://ui/equipe_type_view.gd")
 const Notes = preload("res://ui/notes_match.gd")
-const Palmares = preload("res://ui/immersive08/palmares_text.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Tenue = preload("res://ui/tenue_club.gd")
 const ROUTE := "Fiche club"
@@ -182,66 +181,11 @@ func _club_link(parent: Control, rectangle: Rect2, id: int, caption: String, fon
 	return Link.name_link(app, parent, rectangle, "club", id, caption, font_size, color, control_name)
 
 func _hero_identity_only() -> void:
-	var identity := _identity(club_id)
-	var hero := D.panel(self, Rect2(0, 0, WIDTH, 300), "", "", "", "ClubSheetHero")
-	var crest := G.crest(identity, C.px(170))
-	hero.add_child(crest)
-	D.place(crest, Rect2(36, 50, 200, 200))
-	D.text(hero, 270, 150, G.club_name(identity) if not identity.is_empty() else "Club", 72, C.IVORY, 800, 1600)
+	Carte.bandeau(self, false)
 
+## Bandeau aux couleurs du club : identité, compétition, stade, classement, forme, réputation, effectif.
 func _hero() -> void:
-	var identity := _identity(club_id)
-	var colour := Color(str(G.identity(identity).get("color", data.get("color", "#2d6a4f"))))
-	var hero := D.panel(self, Rect2(0, 0, WIDTH, 300), "", "", "", "ClubSheetHero")
-	hero.clip_contents = true
-	var band := D.rect(hero, Rect2(0, 0, 14, 300), colour, 0)
-	band.name = "ClubColour"
-	D.rect(hero, Rect2(14, 0, 520, 300), Color(colour, .16), 0)
-	var crest := G.crest(identity, C.px(190))
-	crest.name = "ClubSheetCrest"
-	hero.add_child(crest)
-	D.place(crest, Rect2(60, 40, 220, 220))
-	D.text(hero, 330, 112, "FICHE DU CLUB", 66, C.IVORY, 800, 900).add_theme_font_override("font", C.Charte.TITRE_FICHE)
-	var title := D.text(hero, 330, 162, str(data.get("name", G.club_name(identity))), 30, C.IVORY, 700, 1030)
-	title.name = "ClubSheetName"
-	var place := PackedStringArray()
-	var city := str(_catalogue(club_id).get("city", ""))
-	if not city.is_empty(): place.append(city)
-	var country := _country(club_id)
-	if not country.is_empty(): place.append(country)
-	var league_id := str(data.get("leagueId", ""))
-	var league_name := str(data.get("leagueName", "")) if data.get("leagueName") != null else ""
-	if league_name.is_empty() and not league_id.is_empty(): league_name = Club.competition_name(league_id, app.model)
-	D.text(hero, 332, 196, "  ·  ".join(place) if not place.is_empty() else "—", 30, C.MUTED, 600, 1030)
-	if not league_name.is_empty():
-		var competition := Link.name_link(app, hero, Rect2(740, 58, 560, 40), "competition", league_id, league_name.to_upper(), 26, C.MINT, "ClubSheetLeague")
-		competition.tooltip_text = "Ouvrir le classement · " + league_name
-	var stadium := str(data.get("stadium", "")) if data.get("stadium") != null else ""
-	var capacity: Variant = data.get("capacity")
-	# Donnée absente : ligne omise, rien d'inventé.
-	var venue: Array[String] = []
-	if not stadium.is_empty(): venue.append("Stade : " + stadium)
-	if capacity is float or capacity is int: venue.append("%s places" % _thousands(capacity))
-	if not venue.is_empty(): D.text(hero, 332, 236, "  ·  ".join(venue), 28, C.MUTED, 500, 1030)
-	if _followed(): D.chip(hero, Rect2(332, 254, 140, 34), "★ Club suivi", C.GOLD)
-	# Tuiles clés : classement, forme, réputation, effectif.
-	var table: Dictionary = data.get("table", {})
-	var tiles := [
-		["Classement", _rank_text(), "%s pts · %s J" % [G.n(table.get("points", 0)), G.n(table.get("played", 0))]],
-		["Forme", "", ""],
-		["Réputation", _reputation_text(), "Niveau du club / 100"],
-		["Effectif", "%d joueurs" % int(data.get("squadSize", 0)), "Âge moyen %s ans" % _decimal(data.get("averageAge"))],
-	]
-	for i in tiles.size():
-		var x := 1410 + (i % 2) * 412
-		var y := 22 + (i / 2) * 136
-		var tile := D.rect(hero, Rect2(x, y, 396, 122), Color("112621"), 7, Color("44634f"))
-		tile.name = "ClubSheetTile%d" % i
-		D.text(tile, 22, 38, str(tiles[i][0]).to_upper(), 22, C.MUTED, 700, 350)
-		if i == 1: _form(tile, Vector2(22, 58), table.get("form", []), 46)
-		else:
-			D.text(tile, 22, 80, str(tiles[i][1]), 38, C.IVORY, 800, 360)
-			D.text(tile, 22, 114, str(tiles[i][2]), 24, C.MUTED, 500, 360)
+	Carte.bandeau(self, true)
 
 func _rank_text() -> String:
 	var rank := int(_identity(club_id).get("rank", 0))
@@ -260,17 +204,6 @@ static func _thousands(value: Variant) -> String:
 static func _decimal(value: Variant) -> String:
 	if not (value is float or value is int): return "—"
 	return str(snappedf(float(value), 0.1)).trim_suffix(".0").replace(".", ",")
-
-func _form(parent: Control, origin: Vector2, form: Variant, side: float) -> void:
-	var list: Array = form if form is Array else []
-	if list.is_empty():
-		D.text(parent, origin.x, origin.y + side * .7, "Aucun match", 26, C.MUTED, 600, 300)
-		return
-	for i in list.size():
-		var code := str(list[i])
-		var chip := D.rect(parent, Rect2(origin.x + i * (side + 8), origin.y, side, side), Color(TINTS.get(code, DRAW), .22), 5, TINTS.get(code, DRAW))
-		chip.name = "Forme%d" % i
-		D.text(chip, side / 2, side * .72, code, 26, TINTS.get(code, DRAW), 800, side, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Onglet « Rapport » : même rapport que la sous-page « Rapport adverse » de la Préparation, à la taille de l'onglet.
 func _rapport() -> void:
@@ -297,7 +230,12 @@ func _tabs() -> void:
 		if not own:
 			actions.append(["Comparer", "ClubSheetCompare", "tactic", _compare])
 			actions.append(["Recruter", "ClubSheetRecruit", "search", _recruit.bind("")])
+	# Actions calées à droite ; pendant un match elles laissent la place à la ligne « après le match ».
 	var x := 1240
+	if _match_en_cours().is_empty():
+		var largeur := 0
+		for action: Array in actions: largeur += 236 if action[1] != "ClubSheetFollow" else 262
+		x = WIDTH - largeur + 12
 	for action: Array in actions:
 		var width := 236 if action[1] != "ClubSheetFollow" else 262
 		var button := D.button(self, Rect2(x, 320, width - 12, 58), action[0], action[3], false, action[2], true, app.accent, action[1])
@@ -438,41 +376,7 @@ static func _wage_text(weekly: Variant) -> String:
 # ---- Vue d'ensemble ----------------------------------------------------------------------------
 
 func _overview() -> void:
-	var club := D.panel(workspace, Rect2(0, 0, 700, 844), "Le club", "shield", "", "ClubSheetIdentity")
-	# Stade, capacité et réputation sont déjà dans l'en-tête de la fiche : pas répétés ici.
-	var rows := [
-		["Entraîneur", data.get("coach")], ["Président", data.get("president")], ["Directeur sportif", data.get("director")],
-		["Finances", null],
-		["Masse salariale estimée", _wage_text(data.get("wageBill"))], ["Objectif", data.get("goal")], ["Stratégie", _strategy(data.get("strategy"))],
-	]
-	var y := 104
-	for rang in rows.size():
-		var row: Array = rows[rang]
-		# Rayure une ligne sur deux commune (ui/survol_ligne.gd), derrière les textes.
-		var rayure = load("res://ui/survol_ligne.gd").rayure(club, rang, "ClubSheetIdentityStripe%d" % rang)
-		if rayure != null: D.place(rayure, Rect2(12, y - 40, 676, 66))
-		D.text(club, 24, y, str(row[0]), 24, C.MUTED, 500, 250)
-		if str(row[0]) == "Finances" and data.get("finances") is Dictionary:
-			_health_row(club, y)
-		else:
-			D.text(club, 280, y, str(row[1]) if row[1] != null and str(row[1]) != "" else "—", 26, C.IVORY, 600, 400)
-		y += 74
-	# Tenue du club : maillot de la banque d'images aux couleurs du club, en haut à droite du panneau.
-	var kit := Tenue.maillot(_identity(club_id))
-	if kit != null:
-		kit.tooltip_text = "Tenue du club · cliquer pour la voir en entier"
-		kit.mouse_filter = Control.MOUSE_FILTER_STOP
-		kit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var identite := _identity(club_id)
-		kit.gui_input.connect(func(event: InputEvent):
-			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT: _tenue_complete(identite))
-		club.add_child(kit)
-		# Sous le filet de l'en-tête « Le club », à droite de la première ligne : aucun recouvrement.
-		kit.name = "ClubSheetKit"
-		D.place(kit, Rect2(600, 62, 76, 62))
-	_palmares(club, 700)
-	_season_panel()
-	_rivalry_panel()
+	Carte.vue_ensemble(self)
 
 ## Tenue complète du club (maillot face et dos, short, chaussettes) dans une fenêtre.
 func _tenue_complete(identite: Dictionary) -> void:
@@ -488,83 +392,10 @@ func _tenue_complete(identite: Dictionary) -> void:
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered(Vector2i(C.px(1400), C.px(440)))
 
-## Santé financière : étiquette, propriétaire et mini-courbe des trois dernières saisons, sans montant.
-func _health_row(panel: Control, y: int) -> void:
-	var health: Dictionary = data.finances
-	Health.chip(panel, 280, y - 30, health, 138, "ClubSheetHealth")
-	D.text(panel, 432, y, Health.owner(health), 21, C.IVORY, 600, 170).name = "ClubSheetOwner"
-	Health.sparkline(panel, Rect2(606, y - 34, 70, 44), health, "ClubSheetHealthCurve")
-
-## Palmarès connu dès le premier jour (titres et dernières saisons), état vide en langage de club.
-func _palmares(panel: Control, width: int) -> void:
-	var palmares: Dictionary = data.get("palmares", {})
-	if palmares.is_empty(): return
-	D.text(panel, 24, 700, "PALMARÈS", 22, C.GOLD, 700, 300)
-	if bool(palmares.get("vide", false)):
-		_paragraph(panel, Rect2(24, 722, width - 48, 100), str(palmares.get("emptyText", "")), 22, "ClubSheetPalmaresVide")
-		return
-	D.text(panel, 24, 762, str(palmares.get("headline", "")), 28, C.MINT, 800, width - 48)
-	var detail := Palmares.titles_text(app.model, palmares, 2)
-	if detail.is_empty(): detail = "\n".join(Palmares.recent_lines(app.model, palmares, 2))
-	_paragraph(panel, Rect2(24, 776, width - 48, 60), detail, 20, "ClubSheetPalmaresDetail")
-
 static func _strategy(value: Variant) -> String:
 	if not value is String or str(value).is_empty(): return "—"
 	# Libellés de native/engine/club-directions.cjs (STRATEGY_LABEL).
 	return str({"vedettes":"Viser plus haut, joueurs confirmés", "formateur":"Faire confiance à sa formation", "rajeunissement":"Rajeunir le groupe", "reconstruction":"Reconstruire", "maintien":"Assurer le maintien", "vente":"Assainir ses comptes", "equilibre":"Compléter poste par poste"}.get(value, str(value).capitalize()))
-
-func _season_panel() -> void:
-	var panel := D.panel(workspace, Rect2(724, 0, 760, 844), "Saison en cours", "trophy", "", "ClubSheetSeason")
-	var table: Dictionary = data.get("table", {})
-	var cells := [["Rang", _rank_text()], ["Pts", table.get("points", 0)], ["J", table.get("played", 0)], ["V", table.get("won", 0)], ["N", table.get("drawn", 0)], ["D", table.get("lost", 0)], ["PF", table.get("pf", 0)], ["PC", table.get("pa", 0)], ["Bonus", table.get("bonus", 0)]]
-	for i in cells.size():
-		var x := 24 + i * 80
-		D.text(panel, x + 34, 100, str(cells[i][0]), 20, C.MUTED, 700, 76, HORIZONTAL_ALIGNMENT_CENTER)
-		D.text(panel, x + 34, 140, G.n(cells[i][1]) if not cells[i][1] is String else cells[i][1], 32, C.IVORY, 800, 76, HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(panel, 24, 200, "FORME · 5 DERNIERS", 22, C.GOLD, 700, 300)
-	_form(panel, Vector2(300, 170), table.get("form", []), 40)
-	D.line(panel, Vector2(24, 236), Vector2(736, 236), Color(C.LINE, .6))
-	var en_cours := _match_en_cours()
-	D.text(panel, 24, 278, "MATCH EN COURS" if not en_cours.is_empty() else "PROCHAIN MATCH", 22, C.GOLD, 700, 300)
-	var next: Variant = data.get("next")
-	if not en_cours.is_empty():
-		# Le match du direct : lieu, minute et score lus dans le direct (le prochain match du moteur, c'est lui).
-		var ids: Array = en_cours.get("ids", [])
-		var marque: Array = en_cours.get("score", [0, 0])
-		var domicile := ids.size() >= 2 and int(ids[0]) == club_id
-		var adversaire := int(ids[1] if domicile else ids[0]) if ids.size() >= 2 else -1
-		D.text(panel, 24, 322, "%s · %de minute · %d – %d" % ["Domicile" if domicile else "Extérieur", int(en_cours.get("minute", 0)), int(marque[0]), int(marque[1])], 22, C.MUTED, 500, 712).name = "ClubSheetLiveMatch"
-		D.text(panel, 24, 362, "contre", 24, C.MUTED, 500, 80)
-		D.text(panel, 104, 362, G.club_name(_identity(adversaire)), 28, C.IVORY, 800, 620)
-	elif next is Dictionary:
-		var opponent := int(next.get("opponent", -1))
-		var lieu := "Terrain neutre" if next.get("neutral", false) else "Domicile" if next.get("home", false) else "Extérieur"
-		var horaire := _date(next.get("date"), next.get("kickoffLocal"))
-		var stade: Variant = next.get("venue")
-		var detail := lieu + " · " + horaire + " · " + Club.competition_name(str(next.get("competitionId", "")), app.model)
-		if stade is String and not stade.is_empty(): detail += " · " + stade
-		D.text(panel, 24, 322, detail, 22, C.MUTED, 500, 712)
-		D.text(panel, 24, 362, "contre", 24, C.MUTED, 500, 80)
-		_club_link(panel, Rect2(100, 334, 620, 40), opponent, G.club_name(_identity(opponent)), 28, C.IVORY, "ClubSheetNextOpponent")
-	else: D.text(panel, 24, 322, "Aucun match programmé.", 24, C.MUTED, 500, 700)
-	D.line(panel, Vector2(24, 392), Vector2(736, 392), Color(C.LINE, .6))
-	D.text(panel, 24, 434, "DERNIERS RÉSULTATS", 22, C.GOLD, 700, 400)
-	var results: Array = data.get("results", [])
-	if results.is_empty(): D.text(panel, 24, 478, "Pas encore de match joué cette saison.", 24, C.MUTED, 500, 700)
-	for i in mini(results.size(), 6):
-		_result_row(panel, Rect2(24, 452 + i * 64, 712, 58), results[i], "ClubSheetResult%d" % i)
-
-func _result_row(parent: Control, rect: Rect2, result: Dictionary, control_name: String) -> void:
-	var row := D.rect(parent, rect, Color("101a1b"), 5, Color(C.LINE, .4))
-	row.name = control_name
-	var code := str(result.get("outcome", "N"))
-	var chip := D.rect(row, Rect2(8, 9, 40, 40), Color(TINTS.get(code, DRAW), .22), 5, TINTS.get(code, DRAW))
-	D.text(chip, 20, 29, code, 22, TINTS.get(code, DRAW), 800, 40, HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(row, 60, 36, "%d–%d" % [int(result.get("for", 0)), int(result.get("against", 0))], 28, C.IVORY, 800, 90)
-	D.text(row, 152, 36, "Neutre" if result.get("neutral", false) else "dom." if result.get("home", false) else "ext.", 20, C.MUTED, 500, 50)
-	var opponent := int(result.get("opponent", -1))
-	_club_link(row, Rect2(204, 8, 330, 42), opponent, G.club_name(_identity(opponent)), 24, C.IVORY, control_name + "Opponent")
-	D.text(row, rect.size.x - 12, 36, _date(result.get("date")), 20, C.MUTED, 500, 160, HORIZONTAL_ALIGNMENT_RIGHT)
 
 static func _date(value: Variant, kickoff: Variant = null) -> String:
 	var text := str(value) if value != null else ""
@@ -578,81 +409,13 @@ static func _lieu_neutre(duel: Dictionary) -> String:
 	var stadium: Variant = duel.get("stadium")
 	return str(stadium) if stadium != null else "Terrain neutre"
 
-## Panneau « Tes confrontations » sans match passé : le prochain match entre les deux clubs (date, lieu,
-## compétition), sinon une phrase courte. Évite un cadre quasi vide.
+## Face-à-face sans match passé : le prochain duel entre les deux clubs, sinon une phrase courte.
 func _upcoming_meeting(panel: Control, upcoming: Variant) -> void:
-	D.text(panel, 24, 110, "Aucune confrontation enregistrée.", 24, C.MUTED, 500, 690)
-	D.line(panel, Vector2(24, 140), Vector2(716, 140), Color(C.LINE, .6))
 	if upcoming is Dictionary:
-		D.text(panel, 24, 190, "PROCHAINE CONFRONTATION", 22, C.GOLD, 700, 500)
-		var competition := Club.competition_name(str(upcoming.get("competitionId", "")), app.model)
-		D.text(panel, 24, 246, _date(upcoming.get("date"), upcoming.get("kickoffLocal")), 38, C.IVORY, 800, 690)
-		var venue := "Terrain neutre" if upcoming.get("neutral", false) else "À domicile" if upcoming.get("home", false) else "À l’extérieur"
-		var stadium := str(upcoming.get("stadium", "")) if upcoming.get("stadium") != null else ""
-		if upcoming.get("neutral", false):
-			var site := _lieu_neutre(upcoming)
-			if site != venue: venue += " · " + site
-		elif not stadium.is_empty(): venue += " · " + stadium
-		D.text(panel, 24, 298, venue, 24, C.IVORY, 600, 690)
-		var detail := competition if competition != "" else "Compétition à préciser"
-		D.text(panel, 24, 340, detail, 22, C.MUTED, 500, 690)
-	else:
-		_paragraph(panel, Rect2(24, 170, 690, 120), "Aucun match prévu entre ces deux clubs cette saison : le premier bilan s’écrira à leur première rencontre.", 24, "ClubSheetHeadToHeadEmpty")
-
-func _rivalry_panel() -> void:
-	var own: Dictionary = app.model.get("club", {})
-	var panel := D.panel(workspace, Rect2(1508, 0, 740, 430), "Tes confrontations", "tactic", G.club_abbr(own), "ClubSheetHeadToHead")
-	var h2h: Dictionary = data.get("headToHead", {})
-	var played := int(h2h.get("played", 0))
-	var upcoming: Variant = h2h.get("upcoming")
-	var pied := "" if h2h.get("partial", false) else "Bilan de %s face à ce club, toutes saisons conservées." % G.club_name(own)
-	if played > 0 and upcoming is Dictionary:
-		var stade: Variant = upcoming.get("stadium")
-		pied = _date(upcoming.get("date"), upcoming.get("kickoffLocal"))
-		if stade is String and not stade.is_empty(): pied += " · " + stade
-	D.text(panel, 24, 400, pied, 22, C.MUTED, 500, 690)
-	var en_cours := _match_en_cours()
-	if played == 0 and not en_cours.is_empty():
-		# Fiche ouverte depuis le direct : la première confrontation se joue en ce moment.
-		var ids: Array = en_cours.get("ids", [])
-		var marque: Array = en_cours.get("score", [0, 0])
-		D.text(panel, 24, 110, "Aucune confrontation terminée.", 24, C.MUTED, 500, 690)
-		D.line(panel, Vector2(24, 140), Vector2(716, 140), Color(C.LINE, .6))
-		D.text(panel, 24, 190, "MATCH EN COURS · %de MINUTE" % int(en_cours.get("minute", 0)), 22, C.GOLD, 700, 690)
-		var noms := [G.club_name(_identity(int(ids[0]))), G.club_name(_identity(int(ids[1])))] if ids.size() >= 2 else ["", ""]
-		D.text(panel, 24, 250, "%s  %d – %d  %s" % [noms[0], int(marque[0]), int(marque[1]), noms[1]], 30, C.IVORY, 800, 690).name = "ClubSheetHeadToHeadLive"
-		D.text(panel, 24, 300, "Le bilan s’écrira au coup de sifflet final.", 22, C.MUTED, 500, 690)
-	elif played == 0:
-		_upcoming_meeting(panel, upcoming)
-	else:
-		var cells := [["Matchs", played, C.IVORY], ["Victoires", h2h.get("won", 0), WIN], ["Nuls", h2h.get("drawn", 0), DRAW], ["Défaites", h2h.get("lost", 0), LOSS]]
-		for i in cells.size():
-			D.text(panel, 24 + i * 176 + 80, 104, str(cells[i][0]), 20, C.MUTED, 700, 170, HORIZONTAL_ALIGNMENT_CENTER)
-			D.text(panel, 24 + i * 176 + 80, 150, G.n(cells[i][1]), 40, cells[i][2], 800, 170, HORIZONTAL_ALIGNMENT_CENTER)
-		var last: Array = h2h.get("last", [])
-		if last.is_empty():
-			D.text(panel, 24, 214, "Aucun résultat", 24, C.MUTED, 500, 690)
-		for i in mini(last.size(), 3):
-			var r: Dictionary = last[i]
-			var code := str(r.get("outcome", "N"))
-			var lieu := "à domicile" if r.get("home", false) else "à l’extérieur"
-			if r.get("neutral", false): lieu = _lieu_neutre(r)
-			elif r.get("home") == null: lieu = "lieu non conservé"
-			var date := _date(r.get("date")) if r.get("date") != null else "saison %d" % int(r.get("season", 0))
-			D.text(panel, 24, 214 + i * 64, "%s  %d–%d  %s · %s" % [code, int(r.get("for", 0)), int(r.get("against", 0)), lieu, date], 24, TINTS.get(code, C.IVORY), 600, 690)
-	# Joueurs clés : meilleures notes moyennes (3 matchs au moins), sinon les mieux connus.
-	var keys := D.panel(workspace, Rect2(1508, 452, 740, 392), "Joueurs clés", "people", "", "ClubSheetKeyPlayers")
-	var squad: Array = data.get("squad", []).filter(func(p: Dictionary): return int(p.get("matches", 0)) >= 3 and p.get("average") != null)
-	squad.sort_custom(func(a: Dictionary, b: Dictionary): return float(a.average) > float(b.average) or (float(a.average) == float(b.average) and str(a.id) < str(b.id)))
-	if squad.is_empty(): D.text(keys, 24, 110, "Notes disponibles après trois matchs.", 24, C.MUTED, 500, 690)
-	for i in mini(squad.size(), 4):
-		var p: Dictionary = squad[i]
-		var portrait := G.portrait(0, C.px(60), p)
-		keys.add_child(portrait)
-		D.place(portrait, Rect2(24, 76 + i * 76, 64, 64))
-		_player_link(keys, Rect2(102, 78 + i * 76, 420, 36), p, 26, "ClubSheetKey%d" % i)
-		D.text(keys, 104, 136 + i * 76, "%s · %d matchs · %d essai%s" % [str(p.get("pos", "")), int(p.matches), int(p.get("tries", 0)), "" if int(p.get("tries", 0)) <= 1 else "s"], 20, C.MUTED, 500, 440)
-		Notes.pastille(keys, Rect2(640, 84 + i * 76, 76, 44), float(p.average), C.density * .8)
+		Carte._duel(self, panel, upcoming, false)
+		return
+	D.text(panel, 332, 130, "Aucune confrontation enregistrée.", 24, C.MUTED, 600, 600, HORIZONTAL_ALIGNMENT_CENTER)
+	_paragraph(panel, Rect2(44, 170, 576, 130), "Aucun match prévu entre ces deux clubs cette saison : le premier bilan s’écrira à leur première rencontre.", 24, "ClubSheetHeadToHeadEmpty")
 
 # ---- Joueurs ----------------------------------------------------------------------------------
 

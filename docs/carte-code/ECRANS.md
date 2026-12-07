@@ -99,7 +99,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Infirmerie (rendez-vous médical) | `ui/contextual/medical_room_view.gd` ; jauge à tendance du duel de reprise : `ui/jauge_tendance.gd` | `update_frame`, `_dossier`, `_duel_reprise`, `_choisir_reprise` |
 | Staff · Mentorat des jeunes, Un mentor, un jeune | `ui/immersive08/club_pages.gd`, `ui/staff_career_view.gd` | `ouvrir`, `mentorat_page`, `mentor_page`, `apres_affectation` |
 | Staff · fiche d'un membre (identité, Niveau en lettre, contrat, parcours, Prolonger / Libérer) et carte « Discuter » / « Reprendre l'entretien » (lot 4 : adjoint, médecin, préparateur, une fois par semaine ; absente sans `conversationsStaff`) | `ui/staff_view.gd` ; carte : `ui/conversation_panneau.gd` | `_profile`, `carte_staff` |
-| Fiche d'un club | `ui/immersive08/club_sheet_canvas.gd` | `open` L54, `build` L68 |
+| Fiche d'un club (données, onglets, actions) ; bandeau aux couleurs du club et vue d'ensemble « carte d'identité » (le club, saison, face à toi) | `ui/immersive08/club_sheet_canvas.gd` ; dessin : `ui/immersive08/club_sheet_carte.gd` | `open`, `build` ; `bandeau`, `vue_ensemble` |
 | Devis de contrat du staff | `ui/staff_career_view.gd` | `contrat_page`, `contract_response` |
 | Finances : fichier principal (onglets, accès depuis les autres écrans, verdict, `build`, consts) | `ui/immersive08/finance_canvas.gd` ← ses morceaux ci-dessous | `build` ~L163 |
 | Finances : pièces graphiques communes (panneaux, textes, boutons, zones) | `ui/immersive08/finance_briques.gd` | `_panneau`, `_bouton`, `_zone` |
