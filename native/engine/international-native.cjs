@@ -62,7 +62,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   const supported = () => !!run('CDWorldCareer.active(S)&&S.worldMode.day!==undefined');
   // Jour des sélections : le jour de l'avant-saison quand elles la suivent (sélectionneur seul, marqueur
   // `calendrierInternational` = « avant-saison », avant-saison.cjs), sinon la date du calendrier du moteur.
-  const worldDay = () => run("(typeof CDPreseason!=='undefined'?CDPreseason.followDay(S):null)??CDWorldCareer.calendarToday(S)");
+  const worldDay = () => run("typeof CDPreseason!=='undefined'?CDPreseason.followDay(S):null") ?? run('CDWorldCareer.calendarToday(S)');
   const ended = () => peek("S.phase==='ended'");
   const nextOpening = () => run('CDWorldCareer.nextOpening(S)');
   // Saison du club close, sélection en attente de la prochaine ouverture : « saison suivante » grisée (project,
