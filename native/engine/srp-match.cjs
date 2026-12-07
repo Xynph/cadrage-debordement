@@ -15,7 +15,7 @@ module.exports = function srpMatchFactory(rules) {
   const pair = (a, max) => Array.isArray(a) && a.length === 2 && a.every(n => integer(n, 0, max));
   const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const keys = (value, allowed) => plain(value) && Object.keys(value).length === allowed.length && allowed.every(k => Object.hasOwn(value, k));
-  const check = (ok, reason) => { if (!ok) throw Error('Super Rugby Pacific — ' + reason); };
+  const check = (ok, reason) => { if (!ok) throw Error('Ligue du Pacifique — ' + reason); };
   const golden = kind => kind === 'super-point' || kind === 'sudden-death';
   const tied = score => score[0] === score[1];
   const lastPeriod = l => Array.isArray(l?.srpExtra?.periods) ? l.srpExtra.periods.at(-1) : null;

@@ -25,6 +25,18 @@ func command(id: String, payload: Dictionary = {}) -> void:
 	await wait_worker()
 	check(not app.waiting and app.bridge.last_response_ok,"Worker réel · "+id)
 func found(id: String) -> Control: return app.find_child(id,true,false) as Control
+
+# Aucun chiffre d'effet avant d'agir : les pastilles d'effet n'affichent que des flèches et des mots.
+func sans_chiffre(motif: String) -> bool:
+	var panneaux: Array=app.find_children(motif,"Panel",true,false)
+	if panneaux.is_empty(): return false
+	for panneau in panneaux:
+		for caractere in str(panneau.tooltip_text):
+			if caractere>="0" and caractere<="9": return false
+		for etiquette in panneau.find_children("*","Label",true,false):
+			for caractere in str(etiquette.text):
+				if caractere>="0" and caractere<="9": return false
+	return true
 func page() -> Control: return found("ImmersiveTraining")
 func tab() -> int: return int(app.management_ui.get("immersive_training",{}).get("tab",-1))
 func press(id: String) -> bool:
@@ -85,6 +97,7 @@ func run() -> void:
 		check(found("TrainingMonthDayWindow")==null and tab()==Mois.ONGLET,"Échap ferme la petite fenêtre du jour")
 	# Effets de la semaine dans la colonne de gauche.
 	check(app.find_children("TrainingMonthWeekEffect*","Panel",true,false).size()>0,"Effets de semaine affichés")
+	check(sans_chiffre("TrainingMonthWeekEffect*"),"Effets de semaine sans chiffre")
 	# Semaine type : quatre cartes avec leurs effets ; la carte « Matchs rapprochés » est appliquée par le moteur.
 	var i: int=semaines[0]
 	var fixture_id:=""
@@ -93,6 +106,7 @@ func run() -> void:
 	for id in ["standard","away","congested","break"]:
 		check(found("TrainingMonthModelCard_"+id)!=null,"Carte de modèle · "+id)
 		check(app.find_children("TrainingMonthModelEffect_%s_*" % id,"Panel",true,false).size()>0,"Effets du modèle · "+id)
+		check(sans_chiffre("TrainingMonthModelEffect_%s_*" % id),"Effets du modèle sans chiffre · "+id)
 	var avant: Dictionary=planning().get("programmeByFixture",{}).duplicate()
 	var cible:="congested"
 	if found("TrainingMonthModelPick_congested")==null: cible="standard"

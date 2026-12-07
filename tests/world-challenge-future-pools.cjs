@@ -46,9 +46,9 @@ test('la politique future équilibre les poules et produit quatre vrais matchs p
 });
 test('une politique inconnue ou un quota impossible est refusé explicitement',()=>{
  const f=args();
- assert.throws(()=>C.drawPools({...f,challengeDrawPolicy:'official-2027'}),/unknown Challenge draw policy/);
+ assert.throws(()=>C.drawPools({...f,challengeDrawPolicy:'official-2027'}),/unknown accession cup draw policy/);
  const entrant=f.participants.find(id=>league(id)==='guest');
  const outsider=R.clubs.find(c=>c.leagueId==='elite'&&!f.participants.includes(c.id)).id;
  for(const key of ['participants','order'])f[key]=f[key].map(id=>id===entrant?outsider:id);
- assert.throws(()=>balanced(f),/balanced Challenge requires/);
+ assert.throws(()=>balanced(f),/balanced accession cup requires/);
 });

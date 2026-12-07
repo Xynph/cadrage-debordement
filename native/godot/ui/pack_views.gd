@@ -17,7 +17,7 @@ static func page(app: Control, target_scope: String = "") -> Control:
 	C.fill(page)
 	var autonome := target_scope.is_empty()
 	var creation: bool = (app.pack_manager.scope if autonome else target_scope) == "creation"
-	var edition := str({"world-champ":"MONDE", "world-nationale":"MONDE + NATIONALE", "world-japan":"MONDE + JAPON", "world-pacific":"MONDE + PACIFIQUE", "world":"MONDE"}.get(app.pack_manager.mode(target_scope), "FRANCE 30"))
+	var edition := str({"world-champ":"MONDE", "world-nationale":"MONDE + FÉDÉRALE", "world-japan":"MONDE + JAPON", "world-pacific":"MONDE + PACIFIQUE", "world":"MONDE"}.get(app.pack_manager.mode(target_scope), "FRANCE 30"))
 	var installed: Array = app.pack_manager.installed(target_scope)
 	var preview: Dictionary = app.pack_manager.preview(target_scope)
 	var top := C.h(16)

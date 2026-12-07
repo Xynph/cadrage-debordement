@@ -21,7 +21,7 @@
       ],
       "note": "Le 13e se déplace chez le finaliste de la division inférieure pour le barrage d’accession.",
       "shortNote": "13e : barrage à l’extérieur",
-      "source": "world-competitions.cjs rules.elite.playoffs=6, knockoutFixtures barrage 3-6 / 4-5 puis demi-finales des deux premiers, access [finaliste Pro D2 à domicile, 13e] ; world-career.cjs planStages (atRisk=rang 13, relegated=dernier) ; LNR 2026/27 art. 2008, 2013, 2085"
+      "source": "world-competitions.cjs rules.elite.playoffs=6, knockoutFixtures barrage 3-6 / 4-5 puis demi-finales des deux premiers, access [finaliste de la Division d’accession française à domicile, 13e] ; world-career.cjs planStages (atRisk=rang 13, relegated=dernier) ; règlement de la Ligue 2026/27 art. 2008, 2013, 2085"
     },
     "accession": {
       "scope": "league",
@@ -33,7 +33,7 @@
       ],
       "note": "Le champion monte ; le finaliste joue le barrage d’accession. Le 15e se déplace chez le finaliste de la division inférieure.",
       "shortNote": "15e : barrage à l’extérieur",
-      "source": "world-competitions.cjs rules.accession.playoffs=6 ; world-career.cjs planStages (champion promu, finaliste en access) ; nationale.cjs accessPlan ([challenger, bottom]=deux derniers, finaliste de Nationale à domicile) ; LNR 2026/27 art. 2011-2013"
+      "source": "world-competitions.cjs rules.accession.playoffs=6 ; world-career.cjs planStages (champion promu, finaliste en access) ; nationale.cjs accessPlan ([challenger, bottom]=deux derniers, finaliste de la Division fédérale française à domicile) ; règlement de la Ligue 2026/27 art. 2011-2013"
     },
     "nationale": {
       "scope": "league",
@@ -62,7 +62,7 @@
       ],
       "note": "Pas de montée dans l’élite cette saison ; pas de descente dans la carrière.",
       "shortNote": "Pas de descente",
-      "source": "champ-rugby.cjs playoffSeeds (six premiers), knockoutFixtures quarts 3-6 / 4-5 puis demi-finales ; world-career.cjs champBoundary (premExchange=false), aucun mouvement appliqué"
+      "source": "moteur de la Division d’accession anglaise playoffSeeds (six premiers), knockoutFixtures quarts 3-6 / 4-5 puis demi-finales ; world-career.cjs champBoundary (premExchange=false), aucun mouvement appliqué"
     },
     "urc": {
       "scope": "league",
@@ -81,7 +81,7 @@
       ],
       "note": "Ligue fermée : pas de relégation.",
       "shortNote": "Ligue fermée",
-      "source": "super-rugby-pacific.cjs rules.playoffs=6, knockoutFixtures elimination 3-6 / 4-5 puis demi-finales des deux premiers"
+      "source": "moteur de la Ligue du Pacifique rules.playoffs=6, knockoutFixtures elimination 3-6 / 4-5 puis demi-finales des deux premiers"
     },
     "jlo-d1": {
       "scope": "league",
@@ -91,7 +91,7 @@
         {"from": 11, "to": 12, "kind": "relegation-playoff", "label": "Barrage contre la D2"}
       ],
       "shortNote": "11e-12e : barrage aller-retour",
-      "source": "league-one-d1.cjs playoffSeeds (rangs 1-6), knockoutFixtures quarts 3-6 / 4-5 puis demi-finales [1er, 2e], promotionPairs (11e contre 2e de D2, 12e contre 1er de D2, aller-retour) ; japan-season.cjs move"
+      "source": "moteur de l’Élite japonaise playoffSeeds (rangs 1-6), knockoutFixtures quarts 3-6 / 4-5 puis demi-finales [1er, 2e], promotionPairs (11e contre 2e de D2, 12e contre 1er de D2, aller-retour) ; japan-season.cjs move"
     },
     "jlo-d2": {
       "scope": "league",
@@ -100,7 +100,7 @@
       ],
       "note": "Pas de descente dans la carrière.",
       "shortNote": "Pas de descente",
-      "source": "world-career.cjs appendJapan (seeds D2 = deux premiers) ; league-one-d1.cjs promotionPairs ; aucune division inférieure dans la carrière"
+      "source": "world-career.cjs appendJapan (seeds D2 = deux premiers) ; moteur de l’Élite japonaise promotionPairs ; aucune division inférieure dans la carrière"
     },
     "champions": {
       "scope": "pool",
@@ -118,7 +118,7 @@
         {"from": 4, "to": 6, "kind": "repechage", "label": "Repêchage possible"}
       ],
       "note": "Les trois meilleurs restants passent en huitièmes.",
-      "source": "world-competitions.cjs poolQualifiers challenge : trois premiers de chaque poule, quatre transférés de la Coupe des champions, puis les trois meilleurs des rangs 4 à 6 (toutes poules)"
+      "source": "world-competitions.cjs poolQualifiers challenge : trois premiers de chaque poule, quatre transférés de la Coupe continentale Élite, puis les trois meilleurs des rangs 4 à 6 (toutes poules)"
     }
   }
 }

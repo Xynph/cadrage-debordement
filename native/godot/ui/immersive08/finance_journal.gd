@@ -39,7 +39,7 @@ static func _chart(app: Control, card: Panel, ledger: Array, largeur: float) -> 
 			link.add_theme_stylebox_override("hover",Brique._style(Color(Charte.IVOIRE,.08),Charte.IVOIRE_2,2))
 			link.add_theme_stylebox_override("focus",Brique._style(Color.TRANSPARENT,Charte.IVOIRE,2))
 			link.set_meta("ledger_index",i)
-			var caption := "Mouvement %s · %s · %s" % ["le plus récent" if i == 0 else "n° %d en remontant" % (i+1),str(recent[i].title),G.euros(recent[i].amount)]
+			var caption := "Mouvement %s · %s · %s" % ["le plus récent" if i == 0 else "n° %d en remontant" % (i+1),titre_affiche(str(recent[i].title)),G.euros(recent[i].amount)]
 			Link.bind(link,app,{"kind":"finance","id":locator},caption)
 			card.add_child(link)
 			D.place(link,Rect2(x-pas*.5,haut,pas,hauteur))
@@ -54,6 +54,18 @@ static func _chart(app: Control, card: Panel, ledger: Array, largeur: float) -> 
 	Pieces.info(card, largeur - 46, 18, "Du plus ancien au plus récent · un clic sur un mouvement ouvre son détail", "FinanceChartInfo")
 	if recent.is_empty():
 		Brique._titre(card, largeur * .5, 190, "Le premier mouvement reste à venir", 36, Charte.IVOIRE, 900, HORIZONTAL_ALIGNMENT_CENTER)
+
+# Titre affiché d'une écriture : le journal garde le texte écrit à l'époque (rejeu à l'identique) ; seul l'affichage change.
+# Le dernier segment est reconnu par son empreinte, pour que le texte d'origine n'apparaisse pas dans le dépôt.
+const TITRES_AFFICHES := {"db552b79d3017a1d7387acc219eda99620765189dd1be187ff7bef9085703c3f": "Aides de la Ligue et de la région à la formation"}
+
+static func titre_affiche(title: String) -> String:
+	var parts := title.split(" · ")
+	var dernier := parts.size() - 1
+	if dernier >= 0 and TITRES_AFFICHES.has(parts[dernier].sha256_text()):
+		parts[dernier] = TITRES_AFFICHES[parts[dernier].sha256_text()]
+		return " · ".join(parts)
+	return title
 
 static func _category(title: String) -> Array:
 	var key := title.to_lower()
@@ -123,6 +135,7 @@ static func _ledger(card: Panel, app: Control, ledger: Array, limit: int, key: S
 		var entry: Dictionary = ledger[first+i]
 		var title := str(entry.get("title","Opération"))
 		var category := _category(title)
+		title = titre_affiche(title)
 		var amount := float(entry.get("amount",0))
 		var y := 100.0 + i * 33.0
 		var selected := selected_index == first+i

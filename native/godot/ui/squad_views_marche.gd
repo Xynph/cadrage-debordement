@@ -108,7 +108,7 @@ static func _market_rows(app:Control,list:VBoxContainer,count:Label) -> void:
 		summary.add_child(G.label(G.n(p.age)+" ans",13))
 		summary.add_child(G.label("Niveau "+G.rating_text(p),13,G.GOLD))
 		card.add_child(G.wrap(G.salary(p.get("salary",0))+" · salaire demandé",13,G.MUTED))
-		# Statut JIFF / EQP de la piste pour le quota du club (moteur : market[].quota), seulement quand il compte.
+		# Statut de joueur formé ou qualifié de la piste pour le quota du club (moteur : market[].quota), seulement quand il compte.
 		var quota_badge: Variant = p.get("quota")
 		if quota_badge is Dictionary and bool(quota_badge.get("ok", false)):
 			var quota_note := G.wrap(str(quota_badge.get("note", "")), 12, G.GOLD if bool(quota_badge.get("useful", false)) else G.MUTED)

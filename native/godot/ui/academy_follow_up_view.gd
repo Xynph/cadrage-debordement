@@ -2,7 +2,7 @@ extends RefCounted
 # Page « Suivi des jeunes » (Formation › onglet) en lecture seule : suivre les jeunes sans les gérer.
 # Toutes les valeurs viennent de la projection native clubLife.academyFollowUp. Refonte du 29/11/2026 (Léo : « pas de
 # tuiles ») : une LIGNE par jeune façon Effectif (visage, nom + (i), lettres du staff, tendance ▲▼=, temps de jeu,
-# plafond en mini-barre, pastilles infirmerie / JIFF / suivi), en-têtes triables, filtres en pastilles, défilement au
+# plafond en mini-barre, pastilles infirmerie / formé / suivi), en-têtes triables, filtres en pastilles, défilement au
 # lieu de pages ; à gauche des chiffres colorés au lieu des phrases, compétitions en pastilles cliquables.
 const G = preload("res://ui/carnet_skin.gd")
 const Notation = preload("res://ui/notation_staff.gd")
@@ -17,16 +17,16 @@ static func build(app: Control) -> Control:
 	page.name = "CarnetAcademyFollowUp"
 	G.fill(page, true)
 	var data: Dictionary = app.model.get("clubLife", {}).get("academyFollowUp", {})
-	if not app.management_ui.get("academy_follow_up") is Dictionary: app.management_ui["academy_follow_up"] = {"mode": "crabos"}
+	if not app.management_ui.get("academy_follow_up") is Dictionary: app.management_ui["academy_follow_up"] = {"mode": "juniors"}
 	var state: Dictionary = app.management_ui["academy_follow_up"]
-	var mode := str(state.get("mode", "crabos"))
+	var mode := str(state.get("mode", "juniors"))
 	var ctx := {"app": app, "state": state, "hote": null, "page": null}
 	ctx.reconstruire = func(): app._render()
 	var notes := G.panel(page, .55)
 	G.chapter(notes, "13", "Centre de formation", "", app.accent, "Suivre la progression, sans rien décider ici. Génération, promotions et premiers contrats : Formation et Centre.")
 	var text := G.scroll(notes)
 	if not data.get("available", false):
-		text.add_child(P.pastille("Centre à ouvrir", P.ORANGE, "lock", "Le suivi des Crabos et des Espoirs s’ouvre avec les groupes du centre de formation."))
+		text.add_child(P.pastille("Centre à ouvrir", P.ORANGE, "lock", "Le suivi des Juniors et des Espoirs s’ouvre avec les groupes du centre de formation."))
 		text.add_child(G.button("LE CENTRE DE FORMATION →", func(): app._navigate("Formation")))
 		return page
 	_summary(text, data, ctx)
@@ -38,9 +38,9 @@ static func build(app: Control) -> Control:
 	gerer.clip_text = false
 	text.add_child(gerer)
 	var body := G.panel(page, 1.9)
-	var title := "Les Crabos" if mode == "crabos" else "Les Espoirs"
+	var title := "Les Juniors" if mode == "juniors" else "Les Espoirs"
 	G.chapter(body, "14", title, "", app.accent)
-	var groupes := {"crabos": 0, "espoirs": 0}
+	var groupes := {"juniors": 0, "espoirs": 0}
 	var people: Array = []
 	for person: Dictionary in data.get("players", []):
 		var g := str(person.get("group", ""))
@@ -52,7 +52,7 @@ static func build(app: Control) -> Control:
 	return page
 
 static func _summary(parent: Node, data: Dictionary, ctx: Dictionary) -> void:
-	var crabos: Dictionary = data.get("crabos", {})
+	var crabos: Dictionary = data.get("juniors", {})
 	var espoirs: Dictionary = data.get("espoirs", {})
 	var summary: Dictionary = data.get("summary", {})
 	# Lignes « icône, libellé, chiffre coloré » façon bloc Groupe de l'Effectif (Moral / Confiance), jamais de phrase.
@@ -70,22 +70,22 @@ static func _summary(parent: Node, data: Dictionary, ctx: Dictionary) -> void:
 	var report: Variant = summary.get("lastReport")
 	# Notation façon FM : sens de la progression, jamais l'écart chiffré du Niveau.
 	for t: Array in [
-		["%s / %s" % [G.n(count_c), G.n(cap_c)], "Crabos", P.ORANGE if count_c >= cap_c else P.BLEU, "Crabos", "people"],
+		["%s / %s" % [G.n(count_c), G.n(cap_c)], "Juniors", P.ORANGE if count_c >= cap_c else P.BLEU, "Juniors", "people"],
 		[G.n(espoirs.get("count", 0)), "Espoirs", P.TURQUOISE, "Espoirs", "school"],
 		["%s / %s" % [G.n(total), G.n(capacity)], "Au centre", P.ORANGE if total >= capacity else Charte.IVOIRE, "Centre", "home"],
 		[Notation.sens(average), "Progression", P.VERT if average > 0 else P.ROUGE if average < 0 else Charte.IVOIRE, "Progression", "rating"],
 		[G.n(injured), "Infirmerie", P.ROUGE if injured > 0 else P.VERT, "Infirmerie", "heart"],
 		[G.n(summary.get("cracks", 0)), "Cracks", P.VIOLET, "Cracks", "star"],
 		[G.n(ending), "Fin de contrat", P.ORANGE if ending > 0 else Charte.IVOIRE, "FinContrat", "hourglass", "Espoirs en fin de contrat ou en dernière saison au centre"],
-		[G.n(summary.get("jiff", 0)), "JIFF", P.VERT, "Jiff", "flag"],
+		[G.n(summary.get("jiff", 0)), "Formés", P.VERT, "Jiff", "flag"],
 		["S%s" % G.n(report) if report != null else "—", "Rapport", P.BLEU, "Rapport", "calendar", "Rapport du responsable de la formation toutes les quatre semaines"],
 	]:
-		# Crabos / Espoirs : la liste montre ce groupe ; Infirmerie et Cracks : la liste se trie sur leur colonne ;
+		# Juniors / Espoirs : la liste montre ce groupe ; Infirmerie et Cracks : la liste se trie sur leur colonne ;
 		# Au centre : page Centre. Les autres lignes restent neutres (aucun survol).
 		var action := Callable()
 		var cle := str(t[3])
 		match cle:
-			"Crabos", "Espoirs":
+			"Juniors", "Espoirs":
 				var groupe := cle.to_lower()
 				action = func():
 					ctx.state.mode = groupe
@@ -134,8 +134,8 @@ static func _competitions(ctx: Dictionary, parent: Node, data: Dictionary) -> vo
 		_voile_plein_ecran(ctx.page))
 	var liste: Array = data.get("competitions", []) if data.get("available", false) else []
 	if liste.is_empty():
-		for cat: Array in [["Crabos", P.BLEU], ["Espoirs", P.TURQUOISE]]:
-			flux.add_child(P.pastille(str(cat[0]), cat[1], "trophy", "Résultats et classements", taille, "FollowUpCompetition" + str(cat[0]), ouvrir))
+		for cat: Array in [["Juniors", P.BLEU, "Juniors"], ["Espoirs", P.TURQUOISE, "Espoirs"]]:
+			flux.add_child(P.pastille(str(cat[0]), cat[1], "trophy", "Résultats et classements", taille, "FollowUpCompetition" + str(cat[2]), ouvrir))
 		return
 	for i: int in liste.size():
 		var competition: Dictionary = liste[i]
@@ -187,7 +187,7 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 		{"k": "min", "t": "MIN.", "w": w.call(40), "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 		{"k": "plafond", "t": "MATCHS", "w": w.call(84), "tri": true},
 		{"k": "infirmerie", "t": "INFIRMERIE", "w": w.call(68), "tri": true},
-		{"k": "jiff", "t": "JIFF", "w": w.call(42), "tri": true},
+		{"k": "jiff", "t": "FORMÉ", "w": w.call(46), "tri": true},
 		{"k": "suivi", "t": "SUIVI", "w": w.call(66), "tri": true},
 	]
 	var lettre := (16.0 + 4.0 * s) / L.C.density
@@ -225,7 +225,7 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 			"jiff":
 				var jiff: Variant = e.get("jiff")
 				if not jiff is Dictionary: L._txt(cel, "—", f, Charte.IVOIRE_3, null, al, true)
-				elif jiff.get("status", false): _pastille(cel, "JIFF", P.VERT, f - 1).name = "FollowUpJiff"
+				elif jiff.get("status", false): _pastille(cel, "Formé", P.VERT, f - 1).name = "FollowUpJiff"
 				else: _pastille(cel, "%s/3" % G.n(jiff.get("centreSeasons", 0)), P.BLEU, f - 1).name = "FollowUpJiff"
 			"suivi":
 				if e.get("crack", false): _pastille(cel, "★ " + ("Prodige" if e.get("prodigy", false) else "Crack"), P.VIOLET, f - 1).name = "FollowUpCrack"
@@ -254,7 +254,7 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 		if not app.navigation_controller.entity_available(cible): cible = {"kind": "player", "id": id, "section": ""}
 		app.navigation_controller.open_entity(cible)
 	var filtres := func(fl: Control):
-		for d: Array in [["crabos", "Crabos · 16-17 ans", P.BLEU], ["espoirs", "Espoirs · 18-21 ans", P.TURQUOISE]]:
+		for d: Array in [["juniors", "Juniors · 16-17 ans", P.BLEU], ["espoirs", "Espoirs · 18-21 ans", P.TURQUOISE]]:
 			var valeur := str(d[0])
 			var b := L._pilule(fl, str(d[1]), d[2], mode == valeur, func():
 				ctx.state.mode = valeur

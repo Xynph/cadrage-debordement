@@ -9,7 +9,7 @@ function factory(geometry) {
   const DAY = 86_400_000;
   const PLAYOFF_DATES = Object.freeze({barrage: '2027-05-01', semi: '2027-05-08', final: '2027-05-15'});
   const ACCESS_DATES = Object.freeze(['2027-05-29', '2027-05-30']);
-  const fail = (valid, reason) => { if (!valid) throw new Error(`Nationale — ${reason}.`); };
+  const fail = (valid, reason) => { if (!valid) throw new Error(`Division fédérale française — ${reason}.`); };
   const nonnegative = n => Number.isSafeInteger(n) && n >= 0;
   const list = (value, count) => Array.isArray(value) && value.length === count &&
     Array.from(value).every(nonnegative) && new Set(value).size === count;
@@ -366,7 +366,7 @@ function factory(geometry) {
     result, resolveAccessTie, ...options}) {
     const {champion, finalist} = nationaleFinal || {};
     fail(list(proD2Rank, 16) && list([champion, finalist], 2) &&
-      [champion, finalist].every(id => !proD2Rank.includes(id)), 'finale ou classement Pro D2 invalide');
+      [champion, finalist].every(id => !proD2Rank.includes(id)), 'finale ou classement de la Division d’accession française invalide');
     const config = seasonConfig(options);
     const [challenger, bottom] = proD2Rank.slice(-2);
     const c = approval[champion];
@@ -413,16 +413,16 @@ function factory(geometry) {
     fail(sameSet(ranks?.elite, elite) && sameSet(ranks?.accession, accession), 'classements français incompatibles');
     const {promoted: up, relegated: down} = topMovement || {};
     fail(Array.isArray(up) && [1, 2].includes(up.length) && list(up, up.length) &&
-      up.every(id => ranks.accession.slice(0, 6).includes(id)), 'promotion vers le Top 14 invalide');
-    fail(same(down, ranks.elite.slice(-up.length).reverse()), 'relégation du Top 14 invalide');
+      up.every(id => ranks.accession.slice(0, 6).includes(id)), 'promotion vers l’Élite française invalide');
+    fail(same(down, ranks.elite.slice(-up.length).reverse()), 'relégation de l’Élite française invalide');
     const except = (ids, dropped) => ids.filter(id => !dropped.includes(id));
     const nextElite = except(elite, down).concat(up);
     const unchangedProD2 = except(accession, up).concat(down);
     fail((topMovement.elite === undefined || sameSet(topMovement.elite, nextElite)) &&
-      (topMovement.accession === undefined || sameSet(topMovement.accession, unchangedProD2)), 'partition Top 14–Pro D2 incohérente');
+      (topMovement.accession === undefined || sameSet(topMovement.accession, unchangedProD2)), 'partition Élite française–Division d’accession française incohérente');
 
     const natFinal = lower?.nationaleFinal;
-    fail(natFinal && [natFinal.champion, natFinal.finalist].every(id => nationale.includes(id)), 'finalistes hors Nationale');
+    fail(natFinal && [natFinal.champion, natFinal.finalist].every(id => nationale.includes(id)), 'finalistes hors Division fédérale française');
     const transition = accessPlan({...lower, proD2Rank: ranks.accession});
     if (transition.status !== 'ready') return transition;
     const {promoted, relegated} = transition;
@@ -442,7 +442,7 @@ function factory(geometry) {
 
   function lineupCards(cards) {
     fail(Array.isArray(cards) && cards.length <= 23 &&
-      Array.from(cards).every(c => c === null || ['A', 'B', 'C'].includes(c)), 'carte FFR invalide');
+      Array.from(cards).every(c => c === null || ['A', 'B', 'C'].includes(c)), 'carte FNR invalide');
     const b = cards.filter(c => c === 'B').length;
     const c = cards.filter(c => c === 'C').length;
     const unknown = cards.filter(c => c === null).length;

@@ -3,6 +3,7 @@
   "propositionsMax": 3,
   "gardeAffaires": 60,
   "gardeEchanges": 30,
+  "recrue": { "plancherActuel": 1.05 },
   "etapes": {
     "achat": { "1": "Offre au club", "2": "Réponse du club", "3": "Contrat du joueur", "4": "Accord de principe" },
     "libre": { "3": "Contrat du joueur", "4": "Accord de principe" },

@@ -65,7 +65,7 @@ function factory(){
   const bilans=(prev?.bilans||[]).slice(-4);
   if(prev&&prev.version===1&&prev.season<s.season){
    bilans.push({season:prev.season,violations:prev.violations,relation});
-   if(prev.violations>0&&typeof news==='function')news('Protocole des Bleus : '+prev.violations+' fois, un joueur de la liste a été aligné alors qu’il devait souffler. La cellule FFR-LNR en a pris note, notre relation avec la fédération est à '+relation+'/100.');
+   if(prev.violations>0&&typeof news==='function')news('Protocole des Bleus : '+prev.violations+' fois, un joueur de la liste a été aligné alors qu’il devait souffler. La cellule Fédération-Ligue en a pris note, notre relation avec la fédération est à '+relation+'/100.');
   }
   s.doublons={version:1,policy:POLICY,season:s.season,ids:buildList(s),rests:{},relation,waivers:{},violations:0,pending:[],rotation:null,bilans};
  }

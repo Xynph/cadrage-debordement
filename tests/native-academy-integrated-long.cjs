@@ -54,7 +54,7 @@ try{if(resume)settleClubMeetings(good('snapshot'),(command,payload)=>good(comman
   // Génération du 1er juillet (politique 3) : proposition à l'intersaison, choix du club joué.
   {const view=model.clubLife.academyIntake;if(view?.available){assert.ok(view.players.length>=12,'génération de 12 à 20 jeunes');
    assert.ok(view.players.every(p=>Number.isFinite(p.rating)&&p.potentialRange&&p.potential===null),'niveau exact, potentiel en fourchette');
-   const room=Math.max(0,Math.min(view.crabosCap-view.crabos,view.capacity-view.academy)),keep=view.players.slice(0,room).map(p=>p.id);
+   const room=Math.max(0,Math.min(view.juniorsCap-view.juniors,view.capacity-view.academy)),keep=view.players.slice(0,room).map(p=>p.id);
    assert.equal(bridge.handle({id:++sequence,command:'academy_intake_confirm',payload:{context:view.context,confirmed:true,keep:view.players.map(p=>p.id),release:[]}}).ok,view.players.length<=room);
    if(view.players.length>room)good('academy_intake_confirm',{context:view.context,confirmed:true,keep,release:[]});else good('snapshot');
    assert.equal(model.clubLife.academyIntake.available,false);intakes++;}}

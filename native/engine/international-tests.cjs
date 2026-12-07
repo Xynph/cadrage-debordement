@@ -3,24 +3,25 @@
 // Calendrier international seniors complémentaire (décision de Léo du 13/11/2026) :
 // chaque sélection joue à peu près le même nombre de rencontres par an, chaque
 // année, même sur une carrière de vingt ans. Les vraies compétitions passent
-// d'abord (World Rugby Nations Cup, Pacific Nations Cup, Rugby Europe
-// Championship, tournées des Lions, tournées Nouvelle-Zélande – Afrique du Sud) ;
-// les fenêtres restantes (tournées d'été, tests de novembre, préparation de la
-// Coupe du monde, tests de février des nations hors Tournoi) reçoivent des tests
+// d'abord (coupes des nations émergentes et des Îles du Pacifique, championnat des nations
+// européennes, tournées de la sélection des Îles britanniques, tournées Nouvelle-Zélande – Afrique du Sud) ;
+// les fenêtres restantes (tournées d'été, tests de novembre, préparation du
+// Mondial, tests de février des nations hors Tournoi) reçoivent des tests
 // crédibles, choisis de façon reproductible à partir de l'année seule.
 
 const { teamNames, defaultRankings } = require('./international-2027.cjs');
 const { releasePeriods } = require('./international-callups.cjs');
+const { nameOf, TEAMS } = require('./competition-identities.cjs');
 
 const LIONS = 'BIL';
 const HOME_UNIONS = Object.freeze(['ENG', 'IRE', 'SCO', 'WAL']);
 const TARGET_MATCHES = 12;
-const names = Object.freeze({ ...teamNames, [LIONS]: 'Lions britanniques et irlandais' });
+const names = Object.freeze({ ...teamNames, [LIONS]: TEAMS.lions });
 const north = new Set(['ENG', 'FRA', 'IRE', 'ITA', 'SCO', 'WAL', 'GEO', 'ESP', 'POR', 'ROU']);
 const sixNations = new Set(['ENG', 'FRA', 'IRE', 'ITA', 'SCO', 'WAL']);
 const sanzaar = new Set(['NZL', 'RSA', 'AUS', 'ARG']);
 // Février–mars : seules les nations d'Europe et des Amériques hors Tournoi jouent
-// (Rugby Europe, ancien Americas Rugby Championship) ; le Pacifique, le Japon et
+// (championnat des nations européennes, anciennement des Amériques) ; le Pacifique, le Japon et
 // l'hémisphère Sud sont alors en saison de club.
 const februaryNations = new Set(['GEO', 'ESP', 'POR', 'ROU', 'URU', 'CHI', 'USA', 'CAN']);
 const sameBloc = (a, b) => (sixNations.has(a) && sixNations.has(b)) || (sanzaar.has(a) && sanzaar.has(b));
@@ -39,11 +40,11 @@ const isWorldCupYear = year => year >= 2027 && (year - 2027) % 4 === 0;
 const lionsHost = year => ['NZL', 'RSA', 'AUS'][((year - 2029) / 4) % 3];
 
 const families = {
-  'nations-cup': { name: 'World Rugby Nations Cup', occurs: year => year >= 2026 && year % 2 === 0 },
-  'pacific-nations-cup': { name: 'Pacific Nations Cup', occurs: year => year >= 2026 },
-  'rugby-europe-championship': { name: 'Rugby Europe Championship', occurs: year => year >= 2027 },
-  'lions-tour': { name: 'Tournée des Lions britanniques et irlandais', occurs: year => year >= 2029 && (year - 2029) % 4 === 0 },
-  'greatest-rivalry': { name: 'Rugby’s Greatest Rivalry', occurs: year => year === 2026 || year === 2030 },
+  'nations-cup': { name: nameOf('nations-cup'), occurs: year => year >= 2026 && year % 2 === 0 },
+  'pacific-nations-cup': { name: nameOf('pacific-nations-cup'), occurs: year => year >= 2026 },
+  'rugby-europe-championship': { name: nameOf('rugby-europe-championship'), occurs: year => year >= 2027 },
+  'lions-tour': { name: nameOf('lions-tour'), occurs: year => year >= 2029 && (year - 2029) % 4 === 0 },
+  'greatest-rivalry': { name: nameOf('greatest-rivalry'), occurs: year => year === 2026 || year === 2030 },
   'test-matches': { name: 'Tests internationaux', occurs: year => year >= 2026 },
 };
 const FAMILY_IDS = Object.freeze(Object.keys(families));
@@ -213,7 +214,7 @@ function greatestRivalry(id, year) {
 // --- Tests complémentaires -------------------------------------------------
 
 const windowLabels = {
-  february: 'Tests de février', summer: 'Tournée d’été', warmup: 'Préparation de la Coupe du monde',
+  february: 'Tests de février', summer: 'Tournée d’été', warmup: 'Préparation du Mondial',
   autumn: 'Fin d’été', november: 'Tests de novembre',
 };
 

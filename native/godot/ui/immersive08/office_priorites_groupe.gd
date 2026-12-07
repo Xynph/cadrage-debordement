@@ -294,6 +294,11 @@ static func _ligne_obligation(card: Panel, app: Control, action: Dictionary, zon
 
 ## Titre d'une action obligatoire : objet du courrier en Réception, ou nature du rendez-vous.
 static func _titre_obligation(app: Control, action: Dictionary) -> String:
+	if str(action.get("ouvrir", "")) == "conversation":
+		var entretien: Dictionary = load("res://ui/conversation_panneau.gd").courante(app.model)
+		return "Entretien avec " + str(entretien.get("nom", "un joueur"))
+	if str(action.get("ouvrir", "")) == "conversation_staff":
+		return "Entretien avec " + str(load("res://ui/conversation_panneau.gd").courante_staff(app.model).get("nom", "ton staff"))
 	if str(action.get("ouvrir", "")) == "rendez_vous":
 		var reunions: Variant = app.model.get("clubLife", {}).get("clubMeetings")
 		var candidats: Array = []
@@ -315,6 +320,12 @@ static func _titre_obligation(app: Control, action: Dictionary) -> String:
 
 ## Ouvre une action obligatoire précise (ui/action_obligatoire.gd ouvre la plus ancienne ; ici celle de la ligne).
 static func _ouvrir_obligation(app: Control, action: Dictionary) -> void:
+	if str(action.get("ouvrir", "")) == "conversation":
+		load("res://ui/conversation_panneau.gd").ouvrir(app)
+		return
+	if str(action.get("ouvrir", "")) == "conversation_staff":
+		load("res://ui/conversation_panneau.gd").ouvrir(app, true)
+		return
 	if str(action.get("ouvrir", "")) == "rendez_vous":
 		var directeur: Variant = app.get("contextual_director")
 		if is_instance_valid(directeur): directeur.render_if_needed()

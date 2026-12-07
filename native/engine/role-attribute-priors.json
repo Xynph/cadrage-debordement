@@ -38,7 +38,7 @@
     "kickChase",
     "aerialAbility"
   ],
-  "reference": "Ordinary mature TOP14 positional prior (not elite specialist maximum); PRO D2 weighted cohort offset. Gameplay estimates only.",
+  "reference": "Ordinary mature French elite positional prior (not elite specialist maximum); French accession division weighted cohort offset. Gameplay estimates only.",
   "roles": {
     "Pilier gauche": {
       "passing": 55,

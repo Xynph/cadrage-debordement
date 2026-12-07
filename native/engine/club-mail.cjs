@@ -18,14 +18,31 @@
 //    « info » est rangé dans l'arrêt d'info du jour (un seul par jour) ; « routine » n'arrête jamais à lui seul
 //    (continuer.cjs). Rien ne disparaît : tout reste en Réception.
 const DATA = require('./club-mail.json');
-const { baseName, deChampionnat } = require('./competition-identities.cjs');
-const LIGUES_QUOTA = { elite: 'le Top 14', accession: 'la Pro D2', prem: 'la Premiership' };
+const { baseName, deChampionnat, nameOf, QUOTAS } = require('./competition-identities.cjs');
+// Noms lus à la source unique (competition-identities.cjs), précédés de l'article (« de l’Élite… » → « l’Élite… »).
+const LIGUES_QUOTA = Object.fromEntries(['elite', 'accession', 'prem'].map(id => [id, deChampionnat(baseName(id)).replace(/^de /, '')]));
+const COUPES = { champions: nameOf('champions'), challenge: nameOf('challenge') };
+// Vieux courriers : les sauvegardes d'avant les noms inventés portent l'ancien texte de la ligue ou de la coupe dans leurs
+// variables. Repli par condensat sha256 du texte normalisé (minuscules, sans accents, espaces simples), aucun nom en clair.
+const ANCIENS = {
+  ligues: {
+    '75289989edda63b85b8cfeb935a67ddc6a8fc28ae83a04c3b1ea0ec35e50d1ce': 'elite',
+    '05f1b9a503c7966979304e3bce24f20a7085f3369fb4bef0b2d39555f7ff108d': 'accession',
+    'e94d706c9a8dccb985767c815b1ca0fb595296e19f2c083c98a2905952c9094c': 'prem',
+  },
+  coupes: {
+    '06f401b037dc4c4b17e891e0440421ea6e58b52d1927a42f73ac0732dcb8f293': 'champions',
+    '9af5e83cd4e2d98f4f72be732d62c7412bb4de2cbda8f80eddd558eeefcdde85': 'challenge',
+  },
+};
 const QUOTAS_PUBLICS = Object.fromEntries(Object.keys(LIGUES_QUOTA).map(id => [id, deChampionnat(baseName(id))]));
 const files = Object.freeze([]), commands = Object.freeze(['club_mail_reply']);
 // Données injectées dans la VM avant les domaines (native-systems.cjs, bootstrap).
 const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.stringify(DATA)) + ');'
   + 'const nativeClubMailLiguesQuota=' + JSON.stringify(LIGUES_QUOTA) + ';'
-  + 'const nativeClubMailQuotasPublics=' + JSON.stringify(QUOTAS_PUBLICS) + ';';
+  + 'const nativeClubMailQuotasPublics=' + JSON.stringify(QUOTAS_PUBLICS) + ';'
+  + 'const nativeClubMailCoupes=' + JSON.stringify(COUPES) + ';'
+  + 'const nativeClubMailAnciens=' + JSON.stringify(ANCIENS) + ';';
 
 function factory() {
   const D = typeof nativeClubMailData !== 'undefined' ? nativeClubMailData : { types: {}, cadence: {}, categories: {} };
@@ -51,6 +68,34 @@ function factory() {
   const ordinal = n => n + (n === 1 ? 'er' : 'e');
   // Empreinte FNV-1a : formulations et variantes, sans toucher au flux de hasard du moteur.
   const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
+  // Condensat sha256 (texte normalisé) : repli des vieux courriers sans nom en clair.
+  const sha256 = text => {
+    const rr = (v, n) => (v >>> n) | (v << (32 - n)), K = [], H = [];
+    for (let c = 2, k = 0; k < 64; c++) {
+      let prime = true; for (let i = 2; i * i <= c; i++) if (c % i === 0) { prime = false; break; }
+      if (!prime) continue;
+      if (k < 8) H[k] = (Math.pow(c, 0.5) % 1) * 4294967296 | 0;
+      K[k++] = (Math.pow(c, 1 / 3) % 1) * 4294967296 | 0;
+    }
+    const bin = unescape(encodeURIComponent(text)), len = bin.length * 8, words = [];
+    for (let i = 0; i < bin.length; i++) words[i >> 2] |= bin.charCodeAt(i) << (24 - (i % 4) * 8);
+    words[len >> 5] |= 0x80 << (24 - len % 32);
+    words[(((len + 64) >> 9) << 4) + 15] = len;
+    for (let j = 0; j < words.length; j += 16) {
+      const w = [], h = H.slice();
+      for (let i = 0; i < 64; i++) {
+        if (i < 16) w[i] = words[j + i] | 0;
+        else { const a = w[i - 15], b = w[i - 2]; w[i] = (w[i - 16] + (rr(a, 7) ^ rr(a, 18) ^ (a >>> 3)) + w[i - 7] + (rr(b, 17) ^ rr(b, 19) ^ (b >>> 10))) | 0; }
+        const [a, b, c, d, e, f, g, hh] = h;
+        const t1 = (hh + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h.splice(0, 8, (t1 + t2) | 0, a, b, c, (d + t1) | 0, e, f, g);
+      }
+      for (let i = 0; i < 8; i++) H[i] = (H[i] + h[i]) | 0;
+    }
+    return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  };
+  const ancien = (table, texte) => table[sha256(String(texte ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim())];
   const pick = (list, seed) => Array.isArray(list) && list.length ? list[hash(seed) % list.length] : '';
   const world = s => !!s && typeof CDWorldCareer !== 'undefined' && CDWorldCareer.active(s) && s.worldMode?.day !== undefined;
   const pending = s => typeof CDPreseason !== 'undefined' && !!CDPreseason.pending(s);
@@ -303,7 +348,7 @@ function factory() {
     if (!r || !keep(r)) return [];
     const ligue = nativeClubMailLiguesQuota[r.league] || 'ton championnat';
     const eqp = r.league === 'prem';
-    return [{ key: 'quota:' + r.season, vars: { ligue, ligue_id: r.league, regle: eqp ? 'EQP' : 'JIFF', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : 16, points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
+    return [{ key: 'quota:' + r.season, vars: { ligue, ligue_id: r.league, regle: eqp ? 'qualifies' : 'formes', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : 16, points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
   };
 
   // ------------------------------------------------------------------ déclencheurs : [{key, vars, player?}]
@@ -722,7 +767,7 @@ function factory() {
       for (const [id, cup] of Object.entries(F.s.worldMode.europe || {})) {
         const pool = (cup.pools || []).find(p => Array.isArray(p) && p.includes(F.s.club));
         if (!pool || seen.has(id + ':' + F.s.season)) continue;
-        out.push({ key: id + ':' + F.s.season, vars: { competition: ({ champions: 'Coupe des champions', challenge: 'Challenge européen' })[id] || id, liste: pool.filter(c => c !== F.s.club).map(F.name).join(', ') } });
+        out.push({ key: id + ':' + F.s.season, vars: { competition: nativeClubMailCoupes[id] || id, liste: pool.filter(c => c !== F.s.club).map(F.name).join(', ') } });
       }
       return out.slice(0, 1);
     },
@@ -923,7 +968,24 @@ function factory() {
     const st = ensure(s), F = facts(s, d);
     // Première réception (nouvelle carrière, ancienne sauvegarde) : mémoire seule, aucun mail.
     const first = st.last === null;
-    for (const m of st.mails) if (expire(m, d)) m.status = 'classe';
+    // Une signature ne peut être annoncée qu'une fois tant que son dossier est conservé.
+    // Journée d'un journal écrit avant le lot : comme l'ancien moteur, seule la trace d'envoi compte.
+    const signatures = new Map(globalThis.nativeRejeuAncienneCloture ? [] : Object.values(s.affairesTransferts?.affaires || {})
+      .filter(a => a.sens === 'achat' && a.statut === 'conclu')
+      .map(a => ['affaire_signature' + (a.libre === true ? '_libre' : '') + ':sig:' + a.id, a.conclu]));
+    const annoncees = new Set((st.memo.signatures || []).filter(key => signatures.has(key)));
+    // Ancienne boîte : au dernier jour traité, la lettre et sa clé pouvaient déjà avoir été purgées.
+    const purgeAncienne = st.memo.signatures === undefined && st.last ? shift(st.last, -(C.memoire ?? 150)) : null;
+    for (const [key, conclu] of signatures) {
+      if (st.sent[key] || (purgeAncienne && conclu < purgeAncienne)) annoncees.add(key);
+    }
+    for (const m of st.mails) {
+      if (expire(m, d)) m.status = 'classe';
+      if (!m.affaire) continue;
+      const key = m.type + ':sig:' + m.affaire;
+      // Une ancienne boîte peut encore contenir la lettre dont la trace a déjà été élaguée.
+      if (signatures.has(key)) annoncees.add(key);
+    }
     const candidates = [];
     if (!first) {
       const context = clubVars(F);
@@ -952,7 +1014,7 @@ function factory() {
       if (received >= (C.maxParJour ?? 3)) break;
       const t = TYPES[c.type]; if (!t) continue;
       const key = c.type + ':' + c.key, cat = t.categorie;
-      if (!c.suite && st.sent[key]) continue;
+      if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
       if (!c.suite && t.intervalle && st.memo.lastType?.[c.type] && d < shift(st.memo.lastType[c.type], t.intervalle)) continue;
       if (!c.suite && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
       // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour.
@@ -963,6 +1025,7 @@ function factory() {
       st.memo.lastF[c.type] = f;
       st.memo.lastType[c.type] = d;
       st.sent[key] = d;
+      if (signatures.has(key)) annoncees.add(key);
       counts[cat] = (counts[cat] || 0) + 1;
       if (c.player) players.add(c.player);
       received++;
@@ -974,6 +1037,8 @@ function factory() {
     }
     remember(s, st, F);
     st.memo.season = s.season;
+    // Créée à la première signature annoncée seulement : sans elle, la boîte reste celle de l'ancien moteur.
+    if (!globalThis.nativeRejeuAncienneCloture && (annoncees.size || st.memo.signatures !== undefined)) st.memo.signatures = [...annoncees];
     // Mémoire bornée : sujets récents, boîte plafonnée (les demandes en attente restent).
     const horizon = shift(d, -(C.memoire ?? 150));
     for (const [k, v] of Object.entries(st.sent)) if (v < horizon) delete st.sent[k];
@@ -998,12 +1063,12 @@ function factory() {
     if (['quota_retrait', 'quota_amende', 'quota_prime'].includes(m.type)) {
       const ligue = String(vars.ligue || 'ton championnat');
       ligueId = Object.hasOwn(nativeClubMailQuotasPublics, vars.ligue_id) ? vars.ligue_id
-        : Object.keys(nativeClubMailLiguesQuota).find(id => nativeClubMailLiguesQuota[id] === ligue);
+        : Object.keys(nativeClubMailLiguesQuota).find(id => nativeClubMailLiguesQuota[id] === ligue) ?? ancien(nativeClubMailAnciens.ligues, ligue);
       const deLigue = ligueId ? nativeClubMailQuotasPublics[ligueId]
         : ligue.startsWith('le ') ? 'du ' + ligue.slice(3) : 'de ' + ligue;
       const moyenneTexte = String(vars.moyenne ?? '').trim();
       const moyenne = Number(moyenneTexte.replace(',', '.'));
-      vars = { ...vars, de_ligue: deLigue,
+      vars = { ...vars, ligue: ligueId ? nativeClubMailLiguesQuota[ligueId] : ligue, de_ligue: deLigue,
         points_s: pluriel(vars.points), feuilles_s: pluriel(vars.feuilles),
         joueurs_selectionnables: moyenne < 2 ? 'joueur sélectionnable' : 'joueurs sélectionnables' };
       if (m.type === 'quota_amende') {
@@ -1011,6 +1076,9 @@ function factory() {
         vars.sur_feuilles = feuilles ? ` sur ${feuilles} journée${vars.feuilles_s}` : '';
         vars.bilan_eqp = fill(moyenneTexte ? form.bilan : form.bilan_sans_moyenne, vars);
       }
+    } else if (m.type === 'tirage') {
+      const coupe = ancien(nativeClubMailAnciens.coupes, vars.competition);
+      if (coupe) vars = { ...vars, competition: nativeClubMailCoupes[coupe] };
     } else if (['kine_bilan', 'contrats'].includes(m.type)) {
       vars = { ...vars, n_s: pluriel(vars.n), arrivent: Number(vars.n) === 1 ? 'arrive' : 'arrivent', liste: accorderListe(vars.liste) };
     } else if (m.type === 'blessure') {
@@ -1431,6 +1499,8 @@ function factory() {
     for (const su of st.suites) check(obj(su) && TYPES[su.type] !== undefined && date(su.date) && text(su.key, 200) && (su.player === null || su.player === undefined || text(su.player, 180)) && obj(su.vars), 'suite invalide');
     check(st.suites.filter(su => su.type !== 'verdict_appel').length <= MAX_SUITES_ORDINAIRES, 'boîte invalide');
     for (const [k, v] of Object.entries(st.sent)) check(text(k, 300) && date(v), 'mémoire invalide');
+    const signatures = st.memo.signatures;
+    check(signatures === undefined || Array.isArray(signatures) && signatures.every(k => text(k, 300) && /^affaire_signature(?:_libre)?:sig:/.test(k)), 'mémoire des signatures invalide');
     return true;
   }
 

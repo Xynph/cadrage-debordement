@@ -30,12 +30,20 @@ function suivreCloture(run) {
     budgetSemaine = function (...args) { const e = avant.apply(this, args); if (args[2].id === S.club) globalThis.traceCloture = e; return e; }; }`);
 }
 // Prévision de caisse : calcul de main, qui ne lit pas le reçu nominatif (même prévision que sous le moteur d'avant staffRecu).
+// La correction de la semaine ouverte (repère previsionSemaineOuverte, tests/staff-prevision-semaine-ouverte.cjs) est
+// écartée des deux calculs : ce contrôle porte sur le seul reçu de la séance.
 function previsionCommeMain(run) {
-  const prevision = () => run('JSON.stringify(budgetCalculPrevision(budgetForces(), budgetRepere()).prevision)');
-  const avec = prevision();
-  run('globalThis.nativeAncienRecuStaff = true');
-  try { assert.equal(prevision(), avec, 'prévision identique à celle de main, reçu de la séance ignoré'); }
-  finally { run('delete globalThis.nativeAncienRecuStaff'); }
+  const avant = run('globalThis.nativeAncienPrevisionSemaineOuverte');
+  run('globalThis.nativeAncienPrevisionSemaineOuverte = true');
+  try {
+    const prevision = () => run('JSON.stringify(budgetCalculPrevision(budgetForces(), budgetRepere()).prevision)');
+    const avec = prevision();
+    run('globalThis.nativeAncienRecuStaff = true');
+    try { assert.equal(prevision(), avec, 'prévision identique à celle de main, reçu de la séance ignoré'); }
+    finally { run('delete globalThis.nativeAncienRecuStaff'); }
+  } finally {
+    run(avant === undefined ? 'delete globalThis.nativeAncienPrevisionSemaineOuverte' : `globalThis.nativeAncienPrevisionSemaineOuverte = ${JSON.stringify(avant)}`);
+  }
 }
 function cloturer(run) {
   run('globalThis.traceCloture = null; finishRound()');

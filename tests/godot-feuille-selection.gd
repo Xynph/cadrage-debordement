@@ -49,8 +49,9 @@ func noeud(nom: String) -> Control:
 func tester() -> void:
 	if not await Parcours.command_wait(app, self, verifier, "new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs", "feuille": "manuel"}): return
 	if not await Parcours.settle_club_meetings(app, self, verifier): return
-	# Première sélection libre qui joue (même choix que tests/feuille-selection.cjs).
-	var today := str(app.model.meta.calendarToday)
+	# Première sélection libre qui joue (même choix que tests/feuille-selection.cjs). Avant-saison : à partir de l'ouverture
+	# (meta.preseason.opening, date de la carrière internationale), où le sélectionneur seul arrive au premier Continuer.
+	var today := str(app.model.meta.preseason.get("opening", app.model.meta.calendarToday)) if app.model.meta.get("preseason") is Dictionary else str(app.model.meta.calendarToday)
 	var libres := {}
 	for job: Dictionary in app.model.international.get("jobs", []):
 		if str(job.get("status", "")) != "en_place": libres[job.nation] = true
@@ -77,8 +78,9 @@ func tester() -> void:
 	if not match_du_jour is Dictionary: return
 	print("Parcours : nation %s, match du %s" % [nation, str(app.model.meta.calendarToday)])
 	# Parcours déterministe (graine figée par godot-feuille-selection.cjs ; autre graine : CD_FEUILLE_SELECTION_GRAINE).
+	# Nommé le 13/07, avant l'ouverture, le sélectionneur seul joue les matchs d'été (lot B, 07/12/2026) : USA le 18/07.
 	if OS.get_environment("CD_GODOT_SEED") == "99":
-		verifier(nation == "USA" and str(app.model.meta.calendarToday) == "2026-08-22", "Graine 99 : États-Unis, match du 22/08 (%s, %s)" % [nation, str(app.model.meta.calendarToday)])
+		verifier(nation == "USA" and str(app.model.meta.calendarToday) == "2026-07-18", "Graine 99 : États-Unis, match du 18/07 (%s, %s)" % [nation, str(app.model.meta.calendarToday)])
 	var statut: Dictionary = app.model.international.get("feuille", {})
 	verifier(statut.get("complete") == false and int(statut.get("compte", -1)) == 0, "Jour du match : feuille toujours vide (le staff n'a rien écrit)")
 

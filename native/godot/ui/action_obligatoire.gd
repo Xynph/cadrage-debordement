@@ -12,7 +12,9 @@ extends RefCounted
 ## par `_trouver` (une branche `match`). La conférence de presse obligatoire (30/11/2026, sans accès libre) lit
 ## `clubLife.press.mandatoryMail` ({id, kind: "presse", route: "Réception"}, null sinon) : son courrier d'invitation s'ouvre en
 ## Réception, puis la salle de presse en plein écran ([{"type": "conference", "id": "<invitation>", "ouvrir": "conference"}]).
-const TYPES := ["rendez_vous", "selection", "conference"]
+## Entretien avec un joueur (écran de conversation, 05/12/2026) : commencé et pas fini, il bloque l'avance comme un rendez-vous ;
+## "conversation" rouvre son panneau (ui/conversation_panneau.gd).
+const TYPES := ["rendez_vous", "selection", "conference", "conversation"]
 
 ## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).
 static func en_attente(model: Dictionary) -> Array:
@@ -55,6 +57,9 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 			var courrier: Variant = presse.get("mandatoryMail") if presse is Dictionary else null
 			if courrier is Dictionary: return [{"type": type, "id": str(courrier.get("id", "")), "ouvrir": "conference"}]
 			return []
+		# Entretien commencé et pas fini (clubLife.conversations.courante).
+		"conversation":
+			return load("res://ui/conversation_panneau.gd").en_attente(model)
 	return []
 
 ## Rendez-vous du club obligatoire : celui de la presse (conférence d'arrivée) passe par son courrier comme la conférence convoquée.
@@ -88,6 +93,10 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		app._open_press_conference()
 	elif str(action.ouvrir) == "feuille_selection":
 		app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
+	elif str(action.ouvrir) == "conversation":
+		load("res://ui/conversation_panneau.gd").ouvrir(app)
+	elif str(action.ouvrir) == "conversation_staff":
+		load("res://ui/conversation_panneau.gd").ouvrir(app, true)
 	elif str(action.ouvrir) == "rendez_vous":
 		var directeur: Variant = app.get("contextual_director")
 		if is_instance_valid(directeur): directeur.render_if_needed()

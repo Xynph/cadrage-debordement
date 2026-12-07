@@ -111,6 +111,12 @@ func jeu() -> void:
 	check(app.find_children("CombiMoteur_*", "", true, false).is_empty(), "Plus aucune pastille « Moteur »")
 	check(compter(app.root_content, ["valider", "confirmer"]) == 0, "Aucun bouton Valider / Confirmer")
 	check(found("CombiBarre0") != null, "Effet sur le match en barres")
+	var chiffre_effet := false
+	for etiquette in etapes.find_children("*", "Label", true, false):
+		var texte := str(etiquette.text)
+		for i in texte.length() - 1:
+			if (texte[i] == "+" or texte[i] == "−" or texte[i] == "-") and texte[i + 1] >= "0" and texte[i + 1] <= "9": chiffre_effet = true
+	check(not chiffre_effet, "Effet sur le match : flèches, aucun chiffre exact")
 	# Clic sur une combinaison : appliquée dans le moteur.
 	if await click_id("CombiLigneB1"):
 		check(int(donnees("lineout_attaque").get("active", -1)) == 1, "Clic sur « Maul des 22 » : combinaison appliquée")

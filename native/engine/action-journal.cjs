@@ -17,6 +17,10 @@
 // CONTRACT_RULES_VERSION). 3 : règles de main et salaires (prix accepté, calcul de juillet du directeur sportif) ;
 // 2 : règles de main seules (#1497). Sans ce champ (-3 au rejeu), calcul du jeu de base. La valeur explicite -4
 // garde les primes intermédiaires sur 52 semaines et le calcul de base du directeur sportif.
+// "effetsSimules":true : matchs suivis de loin avec le mécanisme commun d'effets (effets-simules.cjs) ; sans ce champ,
+// ancien calcul de league-detail.cjs, quelle que soit la version de la sauvegarde complète.
+// "effetsSelections":true : matchs de sélection (simulés) avec fatigue et blessures des joueurs de club (lot F2,
+// international-native.cjs) ; sans ce champ, aucun effet de sélection, comme avant ce lot.
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
@@ -25,6 +29,8 @@ const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 
 const FILE = 'journal-actions.jsonl';
+// Absence de version : offre et relance du règlement antérieur au plafond d'indemnité.
+const TRANSFERTS = 2;
 const POLICIES = Object.freeze(['jour', 'semaine', 'mois']);
 // « Chaque semaine » par défaut : la semaine est l'unité du rugby (un match, une clôture) ; le journal protège déjà
 // chaque décision, la fréquence ne borne que le temps de reprise au chargement (au plus une semaine à rejouer).
@@ -138,6 +144,7 @@ function createJournal(dataDir) {
     for (const line of lines.slice(start + 1)) {
       if (line && typeof line.publication === 'string') continue;
       if (!line || typeof line.c !== 'string' || !Number.isFinite(line.k) || !Number.isInteger(line.s) || !Number.isInteger(line.e)) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
+      if (line.transferts !== undefined && line.transferts !== TRANSFERTS) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
       actions.push(line);
     }
     entries = actions.length;
@@ -146,4 +153,4 @@ function createJournal(dataDir) {
   return { file, reset, append, markPublication, truncate, preserve, read, size, exists, count: () => entries };
 }
 
-module.exports = { FILE, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };
+module.exports = { FILE, TRANSFERTS, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };

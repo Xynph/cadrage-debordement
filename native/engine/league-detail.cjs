@@ -176,8 +176,12 @@ function factory(){
  }
  // Usure, blessures et progression simplifiées, inspirées des formules du moteur complet
  // (applyMatchInjuries, recordDevelopmentMatch, recordPhysicalMatchLoad, trackManagerLoad).
- function playerEffects(s,club,team){
-  const minutes=new Map();
+ // Effets des matchs simulés (05/12/2026, effets-simules.cjs) : condition, charge, blessures, incidents et commotion
+ // passent par le mécanisme commun, calé sur le moteur complet, tirages par empreinte de la rencontre et du club.
+ // Ligne de journal d'avant ce lot (sans la marque effetsSimules, worker.cjs) : ancien calcul ci-dessous, à l'identique.
+ const ancienCalcul=()=>globalThis.nativeAncienEffetsSimules===true||typeof CDEffetsSimules==='undefined';
+ function playerEffects(s,club,team,f,id){
+  const minutes=new Map(),ancien=ancienCalcul();
   const replaced=new Set(team.starters.slice().sort(()=>roll()-.5).slice(0,Math.min(team.bench.length,6)).map(p=>p.id));
   for(const p of team.starters)minutes.set(p.id,replaced.has(p.id)?55+Math.floor(roll()*16):80);
   for(const [i,p] of team.bench.entries())minutes.set(p.id,i<replaced.size?10+Math.floor(roll()*16):0);
@@ -192,11 +196,14 @@ function factory(){
      growPlayer(p,m/80*.12*ageGrowth(p)*Math.max(.5,(Number(p.condition)||80)/100)*fit,false);
     }
    }
+   if(!ancien)continue;
    if(s.physicalLoadVersion===1&&typeof ensurePhysicalLoad==='function'){const st=ensurePhysicalLoad(p);st.fatigue=clamp(st.fatigue+Math.round(m*18/80),0,100);}
    const stamina=typeof skill==='function'?skill(p,'stamina'):70;
    p.condition=Math.round(clamp((Number(p.condition)||80)-.3*m*(1+(70-stamina)*.009),12,100));
    if(Math.random()<(p.condition<55?.07:.025)*m/80)p.injury=1+Math.floor(roll()*4);
   }
+  if(!ancien)CDEffetsSimules.appliquer(s,{cle:'loin|'+(active(s)?saltOf(s):SALT_V1)+'|'+s.season+'|'+f.id+'|'+f.competitionId+'|'+id,clubId:id,rencontre:f,
+   joueurs:club.players.map(p=>({p,minutes:minutes.get(p.id)||0}))});
   return minutes;
  }
  // Protocole commotion (club-support.cjs) : mêmes règles que le moteur complet, tirages sans aléa du moteur.
@@ -239,7 +246,7 @@ function factory(){
    score=[points(0),points(1)];}
   // Super Rugby Pacific : pas de nul en saison régulière (le moteur complet joue le point en or).
   if(score[0]===score[1]&&f.competitionId==='srp'){const side=edge>=0?0:1;stats[side].goalAttempts++;stats[side].goals++;score=[points(0),points(1)];}
-  pair.forEach((id,i)=>{const minutes=playerEffects(s,s.clubs[id],teams[i]);commotion()?.quickMatch(s,f,id,minutes);});
+  pair.forEach((id,i)=>{const ancien=ancienCalcul(),minutes=playerEffects(s,s.clubs[id],teams[i],f,id);if(ancien)commotion()?.quickMatch(s,f,id,minutes);});
   return {pair,score,tries,stats,weather,duration:80};
  }
  function applyPending(s){
@@ -330,7 +337,7 @@ const VITESSE=require('./vitesse-jeu.json');
 const LEVELS=Object.freeze(VITESSE.crans.map(c=>Object.freeze({id:c.id,label:c.libelle,stars:c.etoiles,belowWeekMs:c.sousSemaineMs??Infinity,state:c.etat})));
 const AUTO_TARGET=VITESSE.cibleChoixAuto;
 // Pays de chaque championnat : le choix automatique ajoute d'abord ceux du pays du club.
-const COUNTRY=Object.freeze({elite:'FR',accession:'FR',nationale:'FR',prem:'GB',champ:'GB',urc:'URC',srp:'SRP','jlo-d1':'JP','jlo-d2':'JP'});
+const COUNTRY=Object.freeze({elite:'FR',accession:'FR',nationale:'FR',prem:'GB',champ:'GB',urc:'INTERCONTINENTAL',srp:'PACIFIC','jlo-d1':'JP','jlo-d2':'JP'});
 const BENCHMARK_VERSION=2;
 // Charges représentatives : sérialisation d'un gros état (le poste dominant d'une semaine :
 // copie d'annulation, validation, sauvegarde) et calcul flottant proche du moteur de match.

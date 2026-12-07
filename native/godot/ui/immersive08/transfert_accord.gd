@@ -54,7 +54,9 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var nom_club := str(club.get("nom", ""))
 	# Club écarté : le rival battu à la surenchère (affaire.rival). Joueur libre : ni club vendeur ni rival ; « Prime ».
 	var libre := T.libre(a)
-	var zones := T.squelette(app, cadre, titre, "Accord conclu" if conclu else "Accord de principe", 5 if conclu else 4, a, joueur, player_id, -1 if libre else club.get("id", seller_id), "" if libre else nom_club)
+	var libelle := "Accord conclu" if conclu else "Accord de principe"
+	if not conclu and statut != "a_traiter": libelle = str(T.MOT_STATUT.get(statut, "Accord"))
+	var zones := T.squelette(app, cadre, titre, libelle, 5 if conclu else 4, a, joueur, player_id, -1 if libre else club.get("id", seller_id), "" if libre else nom_club)
 	var corps: Rect2 = zones.corps
 	_bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, joueur, conclu)
 	var rangees := [["money", "Prime à la signature" if libre else "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", "Budget de transferts"], ["rating", "Masse salariale"], ["flag", "Clubs écartés"], ["people", "Effectif"]]
@@ -70,13 +72,17 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + 24, 22, 22))
 		T.legende(fond, 60, y + 43, str(rangees[i][1]), 300)
-	_indemnite(app, fond, 6.0, accord, club, seller_id, nom_club, libre)
-	_contrat(fond, 6.0 + LIGNE, accord, joueur, conclu)
-	_arrivee(app, fond, 6.0 + 2 * LIGNE, accord, conclu, bilan)
-	_budget(app, fond, 6.0 + 3 * LIGNE, accord)
-	_masse(app, fond, 6.0 + 4 * LIGNE, accord)
+	_indemnite(app, fond, 6.0, accord, club, seller_id, nom_club, libre, conclu or statut == "a_traiter")
+	_contrat(fond, 6.0 + LIGNE, accord, conclu)
+	if conclu or statut == "a_traiter":
+		_arrivee(app, fond, 6.0 + 2 * LIGNE, accord, conclu, bilan)
+		_budget(app, fond, 6.0 + 3 * LIGNE, accord)
+		_masse(app, fond, 6.0 + 4 * LIGNE, accord)
+		_effectif(app, fond, 6.0 + (5 if libre else 6) * LIGNE, accord, joueur, player_id)
+	else:
+		for rang: int in [2, 3, 4, rangees.size() - 1]:
+			T.chiffre(fond, 380, 6.0 + rang * LIGNE + 52, "—", Charte.IVOIRE_3, 38, 120)
 	if not libre: _ecartes(app, fond, 6.0 + 5 * LIGNE, a)
-	_effectif(app, fond, 6.0 + (5 if libre else 6) * LIGNE, accord, joueur, player_id)
 	if conclu and not bilan.is_empty():
 		Bilan.ajouter(cadre, fond, Rect2(zone_recap.position, Vector2(zone_recap.size.x, 502.0)), bilan, libre)
 	_pied(app, cadre, a, accord, conclu, id, player_id)
@@ -93,28 +99,32 @@ static func _bandeau(app: Control, cadre: Control, zone: Rect2, a: Dictionary, j
 	D.place(signe, Rect2(10, 10, 24, 24))
 	var nom := nom_casse(str(joueur.get("nom", a.get("nom", ""))))
 	var phrase := ("%s signe à %s" % [nom, club_nom(app)]) if conclu else "%s · accord à signer" % nom
-	T.chiffre(fond, 90, 56, phrase.to_upper(), teinte if conclu else Charte.IVOIRE, 40, zone.size.x - 420).name = "Transfert_accord_phrase"
 	var mot := "Accord conclu" if conclu else "À signer"
+	var statut := str(a.get("statut", ""))
+	if not conclu and statut != "a_traiter":
+		phrase = nom
+		mot = str(T.MOT_STATUT.get(statut, "Accord"))
+	T.chiffre(fond, 90, 56, phrase.to_upper(), teinte if conclu else Charte.IVOIRE, 40, zone.size.x - 420).name = "Transfert_accord_phrase"
 	var largeur := Pieces.largeur_pastille(mot, "check")
 	T.pastille(fond, zone.size.x - largeur - 26, 25, mot, teinte, "check" if conclu else "clock", "Transfert_accord_etat")
 
 static func nom_casse(nom: String) -> String:
 	return load("res://ui/immersive08/tactics_kit.gd").casse(nom)
 
-static func _indemnite(app: Control, fond: Control, y: float, accord: Dictionary, club: Dictionary, seller_id: int, nom_club: String, libre: bool = false) -> void:
+static func _indemnite(app: Control, fond: Control, y: float, accord: Dictionary, club: Dictionary, seller_id: int, nom_club: String, libre: bool, engage: bool) -> void:
 	var x := 380.0
 	if not libre: x += T.club(app, fond, x, y + 14, club.get("id", seller_id), nom_club if not nom_club.is_empty() else "—", 40, 22, "Transfert_accord_vendeur") + 24
 	var montant := T.chiffre(fond, x, y + 52, T.argent(accord.get("indemnite", 0)), Charte.IVOIRE, 38, 300)
 	montant.name = "Transfert_accord_indemnite"
-	T.pastille(fond, x + 270, y + 18, "Payée à la signature", Pieces.VERT, "check", "Transfert_accord_paiement")
+	if engage: T.pastille(fond, x + 270, y + 18, "Payée à la signature", Pieces.VERT, "check", "Transfert_accord_paiement")
 
-static func _contrat(fond: Control, y: float, accord: Dictionary, joueur: Dictionary, conclu: bool) -> void:
+static func _contrat(fond: Control, y: float, accord: Dictionary, conclu: bool) -> void:
 	var salaire := T.chiffre(fond, 380, y + 52, G.salary(accord.get("salaire", 0)), Charte.IVOIRE, 38, 280)
 	salaire.name = "Transfert_accord_salaire"
 	var saisons := int(accord.get("saisons", 0))
 	T.chiffre(fond, 700, y + 52, str(saisons), Charte.IVOIRE, 38, 50).name = "Transfert_accord_saisons"
 	T.texte(fond, 740, y + 49, "saison%s" % ("s" if saisons > 1 else ""), Charte.IVOIRE_2, 20, 140, HORIZONTAL_ALIGNMENT_LEFT, 600)
-	var fin: Variant = joueur.get("contratFin")
+	var fin: Variant = accord.get("fin")
 	if conclu and fin != null: T.texte(fond, 880, y + 49, "jusqu’en " + G.contract_year(fin), Charte.IVOIRE, 20, 240, HORIZONTAL_ALIGNMENT_LEFT, 600)
 
 static func _arrivee(app: Control, fond: Control, y: float, accord: Dictionary, conclu: bool, bilan: Dictionary) -> void:
@@ -202,6 +212,9 @@ static func _pied(app: Control, cadre: Control, a: Dictionary, accord: Dictionar
 		var droite := T.LARGEUR - 24.0 - 400.0
 		T.action(cadre, Rect2(droite, T.PIED_Y, 400, 52), "Retour au recrutement →", "Transfert_accord_recrutement", func(): Pages.fermer(app), true)
 		T.action(cadre, Rect2(droite - 320, T.PIED_Y, 300, 52), "Voir la fiche", "Transfert_accord_fiche", func(): T.ouvrir_fiche(app, player_id))
+		return
+	if str(a.get("statut", "")) != "a_traiter":
+		T.pied(app, cadre, "accord", func(): Pages.retour(app))
 		return
 	var gauche := T.pied(app, cadre, "accord", func(): Pages.retour(app), func(): T.envoyer(app, "affaire_abandonner", {"id": id}))
 	gauche -= 20.0

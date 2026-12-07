@@ -26,12 +26,23 @@ for (const taille of tailles) {
       try {
         let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
         const lire = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
+        // accord du directeur, 04/12
+        const plafond = p => lire(`calIndemnite(player('${p.id}'), 1e9)`);
         const libres = m.squad.filter(p => !p.sale.blocked);
-        const [a, b, c] = [libres[0], libres[1], libres[2]];
+        const a = libres.find(p => plafond(p) >= 173000);
+        const b = libres.find(p => p !== a && plafond(p) > 100000);
+        const c = libres.find(p => p !== a && p !== b);
+        assert.ok(a && b && c, 'trois joueurs vendables, dont un relançable à +15 %');
         const riche = lire('S.clubs.filter(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=3e6).slice(0,3).map(c=>c.id)');
+        jeu.bridge.vm.run(`S.economy.offers.push({id:'godot-hors-plafond',playerId:'${a.id}',buyer:${riche[0]},fee:${plafond(a) + 1},expires:S.economy.week+1})`);
+        jeu.call('save');
+        const refuse = jeu.brut('sale_answer', { offerId: 'godot-hors-plafond', action: 'accept', confirmed: true });
+        assert.equal(refuse.ok, false, 'une offre hors plafond doit être refusée');
+        assert.match(refuse.error, /plafond.*indemnit/iu);
+        jeu.bridge.vm.run("S.economy.offers=S.economy.offers.filter(o=>o.id!=='godot-hors-plafond')");
         jeu.bridge.vm.run(`S.economy.offers.push({id:'godot-offre',playerId:'${a.id}',buyer:${riche[0]},fee:150000,expires:S.economy.week+1});
-          S.economy.offers.push({id:'godot-fauche',playerId:'${b.id}',buyer:${riche[2]},fee:900000,expires:S.economy.week+1});
-          S.economy.offers.push({id:'godot-spontanee',playerId:'${c.id}',buyer:${riche[1]},fee:320000,expires:S.economy.week,spontaneous:true});
+          S.economy.offers.push({id:'godot-fauche',playerId:'${b.id}',buyer:${riche[2]},fee:${Math.min(900000, plafond(b))},expires:S.economy.week+1});
+          S.economy.offers.push({id:'godot-spontanee',playerId:'${c.id}',buyer:${riche[1]},fee:${Math.min(320000, plafond(c))},expires:S.economy.week,spontaneous:true});
           S.clubs[${riche[2]}].cash=100000;
           if(!S.clubMail)nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S));
           const k=venteCourriers(S).find(x=>x.key==='godot-offre'),st=S.clubMail;
@@ -46,6 +57,9 @@ for (const taille of tailles) {
         m = jeu.call('snapshot');
         attendu = { offres: m.sales.offers.map(o => ({ id: o.id, fee: o.fee, buyer: o.buyer, playerId: o.playerId })) };
         assert.equal(attendu.offres.length, 3);
+        assert.deepEqual(m.sales.offers.find(o => o.id === 'godot-offre').counter.availablePercents, [5, 10, 15]);
+        assert.match(m.sales.offers.find(o => o.id === 'godot-fauche').accept.reason, /n’a plus les moyens ou plus de place/);
+        assert.equal(m.sales.offers.find(o => o.id === 'godot-spontanee').accept.available, true);
         assert.ok(m.clubLife.clubMail.mails.some(x => x.type === 'offre_transfert' && x.affaireId === 'v:godot-offre'), 'le courrier porte l’id de l’affaire');
       } finally { jeu.fermer(); }
       const affichage = captures ? ['--display-driver', process.platform === 'win32' ? 'windows' : 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', `${taille}x${HAUTEURS[taille] || 1080}`] : ['--headless'];

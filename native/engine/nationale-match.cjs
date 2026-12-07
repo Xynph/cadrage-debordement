@@ -6,7 +6,7 @@ module.exports = function nationaleMatchFactory(rules) {
   const editions = {4:'rugby-world-2026-11-09-nationale-v4',5:'rugby-world-2026-11-09-champ-v5'};
   const phases = ['barrage', 'semi', 'final'];
   const sportKeys = ['score', 'tries', 'goals', 'goalAttempts', 'conversions', 'conversionAttempts'];
-  const fail = (valid, reason) => { if (!valid) throw Error('Nationale — ' + reason + '.'); };
+  const fail = (valid, reason) => { if (!valid) throw Error('Division fédérale française — ' + reason + '.'); };
   const integer = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
   const vector = (a, max) => Array.isArray(a) && a.length === 2 && Array.from(a).every(n => integer(n, 0, max));
   const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -188,7 +188,7 @@ module.exports = function nationaleMatchFactory(rules) {
       l.flowVersion === 1 && l.restartVersion === 1 && Array.isArray(l.restartLog), 'contexte de match incompatible');
     const p = l.nationaleExtra;
     if (p === undefined) {
-      fail(l.knockout === undefined, 'prolongation sans preuve Nationale');
+      fail(l.knockout === undefined, 'prolongation sans preuve de la Division fédérale française');
       validateSport(sport(l));
     } else {
       validateExtra(p, sport(l), l.minute, l.finished);

@@ -14,6 +14,7 @@ const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const Concerne = preload("res://ui/immersive08/reception_concerne.gd")
 const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
 const Reponses = preload("res://ui/immersive08/reception_reponses.gd")
+const Haut = preload("res://ui/immersive08/reception_lettre_haut.gd")
 
 const LETTER_PAD := 26.0
 
@@ -87,15 +88,7 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	var inner := C.px(width - 2.0 * LETTER_PAD)
 	var total := 2.0 * C.px(LETTER_PAD)
 	var children := 0
-	# En-tête de lettre (maquette) : club en capitales espacées et date, puis titre en capitales italiques.
-	var day := Canvas._day(message)
-	var letterhead := str(app.model.get("club", {}).get("name", "")).to_upper() + ("" if day.is_empty() else " · " + Canvas._short_date(day, Canvas._today(app)).to_upper())
-	if not C.dense() and not letterhead.strip_edges().is_empty() and letterhead != " · ":
-		var head := C.wrap(letterhead, 16, C.Charte.ENCRE_2, true, 700)
-		head.name = "InboxLetterhead"
-		column.add_child(head)
-		total += _label_height(head, inner)
-		children += 1
+	# Direction A (05/12/2026) : plus d'en-tête de lettre (expéditeur, visage et date sont au-dessus) ; objet en Anton droit.
 	var subject := str(message.get("subject", Canvas._subject(str(message.text))))
 	var objet_moteur := message.has("club_mail")
 	var title := C.wrap("" if objet_moteur else subject.to_upper(), 42, C.Charte.ENCRE, true, 800)
@@ -103,7 +96,7 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 		title.text = subject
 		title.uppercase = true
 	title.name = "InboxTitle"
-	title.add_theme_font_override("font", C.Charte.TITRE_EXTRA_ITALIQUE)
+	title.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 	column.add_child(title)
 	total += _label_height(title, inner)
 	children += 1
@@ -121,6 +114,14 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	column.add_child(rule)
 	total += rule.custom_minimum_size.y
 	children += 1
+	# Bandeau du joueur concerné : visage, numéro, drapeau, poste, âge, note et faits en pastilles.
+	var concerne: Dictionary = Concerne._concerned(app, message)
+	var joueur: Dictionary = concerne.get("player", {})
+	if not joueur.is_empty():
+		var bandeau := Haut.bandeau_joueur(app, message, joueur, width - 2.0 * LETTER_PAD)
+		column.add_child(bandeau)
+		total += float(bandeau.get_meta("hauteur_px"))
+		children += 1
 	var plain := str(message.get("text", ""))
 	var pixels := maxi(12, C.px(24))
 	var flags := TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_MANDATORY
@@ -149,6 +150,12 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	column.add_child(body)
 	total += body.custom_minimum_size.y
 	children += 1
+	if not joueur.is_empty():
+		var poste := Haut.a_son_poste(app, message, joueur, width - 2.0 * LETTER_PAD)
+		if poste != null:
+			column.add_child(poste)
+			total += float(poste.get_meta("hauteur_px"))
+			children += 1
 	total += float(maxi(0, children - 1)) * C.px(10)
 	paper.set_meta("hauteur_px", total)
 	return paper
@@ -186,14 +193,22 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		Pieces.rendre_cliquable(portrait, Vector2(84, 84), ouvrir_agent, "InboxAgentPortraitLien", str(agent.get("nom", "")), str(agent.get("agence", "")), 8)
 		hx = Canvas.PAD + 100
 		head_width -= 100
+	elif _press_mail(message).is_empty():
+		Haut.visage_expediteur(card, app, message, Rect2(Canvas.PAD, 24, 64, 64))
+		hx = Canvas.PAD + 80
+		head_width -= 80
 	if sender == service:
 		D.text(card,hx,56,sender,23,C.IVORY,700,head_width).name = "InboxSenderName"
 	else:
+		# Direction A : la pastille de famille (couleur + mot) remplace le service en petites capitales.
+		var avec_pastille := agent.is_empty()
 		var caps := service.to_upper()
-		var caps_width := C.font(700).get_string_size(caps, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(16)).x / C.density + 12.0
-		D.text(card,hx,56,caps,16,C.MUTED,700,caps_width)
-		var nom := D.text(card,hx+caps_width,56,sender,23,C.IVORY,700,head_width-caps_width)
+		var caps_width := 0.0 if avec_pastille else C.font(700).get_string_size(caps, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(16)).x / C.density + 12.0
+		if not avec_pastille: D.text(card,hx,56,caps,16,C.MUTED,700,caps_width)
+		var nom := D.text(card,hx+caps_width,56,sender,23,C.IVORY,700,head_width-caps_width-(150.0 if avec_pastille else 0.0))
 		nom.name = "InboxSenderName"
+		var largeur_exp := C.font(700).get_string_size(sender, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(23)).x / C.density + 14.0
+		if avec_pastille: Haut.pastille_famille(card, message, hx + minf(largeur_exp, head_width - 150.0), 48)
 		if not agent.is_empty():
 			var largeur_nom := C.font(700).get_string_size(sender, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(23)).x / C.density + 8.0
 			Pieces.rendre_cliquable(nom, Vector2(minf(largeur_nom, head_width - caps_width), 32), func(): AgentJoueur.ouvrir(app, Canvas._inbox_page(card), str(agent.id), str(message.get("club_mail", {}).get("joueur", ""))), "InboxAgentNomLien", sender, str(agent.get("agence", "")), 6)
@@ -225,16 +240,17 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		archive.tooltip_text = "Marquer comme traité et ranger dans les archives"
 	for tool: Button in [favorite, archive] + ([card.get_node_or_null("InboxToggleRead")] if card.get_node_or_null("InboxToggleRead") != null else []):
 		C.style_bouton_lien(tool, 18)
-	var press := _press_mail(message)
 	# Contenu puis, juste dessous, pièces liées, « TA RÉPONSE » et actions ; rappel Espace en bas du mail.
 	var hint_base := height - 22 - _context_bar()
 	# Courrier du club : bande rouge « RÉPONSE REQUISE » en pied (un clic sur une réponse l'envoie), puis, une fois
 	# répondu, bande de la réponse donnée (par toi ou par Gabi).
 	var bande := Messages.hauteur_bande(app, message)
 	if bande > 0.0: hint_base = height - bande + 8.0
+	var press := _press_mail(message)
 	var focused := message.has("press_invitation") or message.has("calendar_notice") or message.has("club_mail") or message.has("scene_invitation") or message.has("international_event")
 	var body_top := 106.0
-	var concerned := Concerne._concerned_layout(app, message, reading_width)
+	var lettre := press.is_empty() and not _analyse_mail(message)
+	var concerned := Concerne._concerned_layout(app, message, reading_width, lettre)
 	var footer := Canvas._h(46) + (float(concerned.height) + 14.0 if not concerned.is_empty() else 0.0)
 	var probe := Panel.new()
 	var attachments := Concerne._attachments(probe,app,state,message,0,focused,false,reading_width)
@@ -299,6 +315,10 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	D.place(bottom, Rect2(0, top, Canvas._w, y))
 	# Plus de rappel « Espace : message non lu suivant » : dans la coque commune, Espace = Continuer partout.
 	_settle_reading.call_deferred(scroll, bottom, (hint_base - 34) * C.density)
+
+## Analyse vidéo du dernier match : son panneau remplace la lettre (pas de bandeau du joueur).
+static func _analyse_mail(message: Dictionary) -> bool:
+	return message.get("club_mail") is Dictionary and str(message.club_mail.get("type", "")) == Analyste.TYPE
 
 ## Pied du courrier, collé au bas (maquette), sur UNE ligne : expéditeur, reçu, état, puis « Courrier suivant non lu → »
 ## en lien texte. Lecture seule ; il garde sa place même sous un mail court.

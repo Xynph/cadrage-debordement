@@ -206,10 +206,26 @@ static func _qualite(parent: Control, x: float, y: float, cle: String, valeur: V
 	# Case du chiffre mesurée sur le texte réel (police plancher comprise, 1280 × 720) : une fourchette « 64-66 » n'est
 	# jamais coupée ; le libellé prend le reste (points de suspension s'il le faut).
 	var case_chiffre := maxf(46.0, R.largeur(texte, taille, 700) + 4.0)
-	D.text(parent, x + 20, y, libelle(cle), 18, Charte.IVOIRE, 500, largeur - 24 - case_chiffre, HORIZONTAL_ALIGNMENT_LEFT, true)
+	# Plancher de 12 px (1280 × 720) : nom en police étroite (celle des titres), sinon « Prise de déci… » ; texte courant
+	# au-delà. Le seul nom encore trop long à 1280 prend sa forme courte (nom complet dans la bulle).
+	var place := largeur - 24 - case_chiffre
+	var nom := libelle(cle)
+	if C.dense() and COURTS.has(cle) and R.largeur(nom, 18, 500) > place: nom = str(COURTS[cle])
+	var etiquette := D.text(parent, x + 20, y, nom, 18, Charte.IVOIRE, 500, place, HORIZONTAL_ALIGNMENT_LEFT, not C.dense())
+	etiquette.tooltip_text = libelle(cle)
+	etiquette.mouse_filter = Control.MOUSE_FILTER_PASS
 	var teinte: Variant = (float(plage.min) + float(plage.max)) / 2.0 if en_plage else valeur
 	var chiffre := D.text(parent, x + largeur, y, texte, taille, Charte.couleur_attribut(teinte), 700, case_chiffre, HORIZONTAL_ALIGNMENT_RIGHT)
 	chiffre.name = "PlayerRoleQuality_" + cle
+
+## Colonnes des qualités du rôle (clé puis utile) : 266 de large pour que « Prise de décision », « Technique de mêlée »
+## ou « Passe après contact » restent entiers au plancher de 12 px (1280 × 720, 04/12/2026) ; le mini-terrain, de même
+## taille, glisse au bord droit de la carte (1248-1408).
+const COL_X := 690.0
+const COL_PAS := 280.0
+const COL_LARGEUR := 266.0
+## Formes courtes des noms de qualité trop longs pour leur colonne au plancher de 12 px.
+const COURTS := PlayerAttributes.COURTS
 
 ## Haut de la carte (zone 0-1420 × 60-280) ; la courbe des notes reste dessous.
 ## `model` : modèle de notation des lettres (référence de l'effectif) ; vide = celui du club (app.model).
@@ -238,28 +254,34 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(card, 230, y + 21, "%s · %s" % [item.numero, POSTE[r[1]]], 18, Charte.CREME if choisi else Charte.IVOIRE_2, 500, 160).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if r[0] == son_role:
-			var pastille := D.rect(card, Rect2(398, y + 4, 92, 20), Charte.CREME, 10)
+			# Plancher de 12 px (1280 × 720) : l'encre de « SON RÔLE » monte à 12 px au-dessus de la ligne de base ; la
+			# pastille prend toute la hauteur de la rangée pour que l'accent du Ô reste sur le crème.
+			var pastille := D.rect(card, Rect2(398, y, 92, 28) if C.dense() else Rect2(398, y + 4, 92, 20), Charte.CREME, 12 if C.dense() else 10)
 			pastille.name = "PlayerRoleSien"
-			D.text(card, 444, y + 19, "SON RÔLE", 13, Charte.ENCRE, 800, 92, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var sien := D.text(card, 444, y + (25 if C.dense() else 19), "SON RÔLE", 13, Charte.ENCRE, 800, 92, HORIZONTAL_ALIGNMENT_CENTER)
+			sien.name = "PlayerRoleSienTexte"
+			sien.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		# Niveau au rôle en lettre (même échelle que le Niveau, jamais de chiffre) puis familiarité au poste du rôle.
 		var lettre := Notation.lettre_role(m, player, str(r[0]), int(item.numero), notre)
 		Familiarite.poser_note(card, 500, y + 22, lettre, 21, 44, "PlayerRoleNote_" + str(r[0])).tooltip_text = "%s · %s" % [r[2], Notation.texte_note(lettre)]
-		Familiarite.poser(card, 556, y + 20, Familiarite.niveau(player, int(item.numero)), 17, "PlayerRoleFamiliarite_" + str(r[0]))
+		var fin := 556.0 + Familiarite.poser(card, 556, y + 20, Familiarite.niveau(player, int(item.numero)), 17, "PlayerRoleFamiliarite_" + str(r[0]))
+		# Ligne surlignée jusqu'au bout du mot de familiarité (« Naturel » au plancher de 12 px), avant la colonne des qualités.
+		if fin + 10.0 > 656.0: D.place(b, Rect2(16, y, minf(fin + 10.0, COL_X - 6.0) - 16.0, 28))
 		y += 29
 	var r: Array = role(str(e.role))
 	var plages: Dictionary = player.get("attributesV2Range") if player.get("attributesV2Range") is Dictionary else {}
 	if not r.is_empty():
-		D.text(card, 690, 86, "%s · %s" % [str(r[2]).to_upper(), POSTE[r[1]].to_upper()], 16, Charte.IVOIRE_2, 700, 460).name = "PlayerRoleChoisi"
+		D.text(card, COL_X, 86, "%s · %s" % [str(r[2]).to_upper(), POSTE[r[1]].to_upper()], 16, Charte.IVOIRE_2, 700, 460).name = "PlayerRoleChoisi"
 		for k in 2:
 			var ligne := 116.0
 			for cle: String in r[3 + k]:
-				_qualite(card, 690 + k * 262, ligne, cle, values.get(cle), CLE if k == 0 else UTILE, 240, plages.get(cle))
+				_qualite(card, COL_X + k * COL_PAS, ligne, cle, values.get(cle), CLE if k == 0 else UTILE, COL_LARGEUR, plages.get(cle))
 				ligne += 30
-		D.rect(card, Rect2(690, 254, 12, 12), CLE, 6)
-		D.text(card, 708, 266, "Clé", 16, CLE, 700, 60)
-		D.rect(card, Rect2(952, 254, 12, 12), UTILE, 6)
-		D.text(card, 970, 266, "Utile", 16, UTILE, 700, 80)
-	_terrain(card, app, player, values, Rect2(1226, 64, 160, 214), m)
+		D.rect(card, Rect2(COL_X, 254, 12, 12), CLE, 6)
+		D.text(card, COL_X + 18, 266, "Clé", 16, CLE, 700, 60)
+		D.rect(card, Rect2(COL_X + COL_PAS, 254, 12, 12), UTILE, 6)
+		D.text(card, COL_X + COL_PAS + 18, 266, "Utile", 16, UTILE, 700, 80)
+	_terrain(card, app, player, values, Rect2(1248, 64, 160, 214), m)
 
 ## Terrain des 15 postes coloré par familiarité au poste ; un maillot = son meilleur rôle.
 static func _terrain(card: Control, app: Control, player: Dictionary, values: Dictionary, zone: Rect2, m: Dictionary) -> void:

@@ -16,6 +16,7 @@ const JaugeAnneau = preload("res://ui/jauge_anneau.gd")
 const StaffTable = preload("res://ui/staff_career_view.gd")
 const FenetreVisuelle = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
+const FE = preload("res://ui/fleches_effet.gd")
 
 const W := 2248.0
 const CLE_VUE := "staff_services_vue"
@@ -71,11 +72,11 @@ static func _couleur_occupation(occupes: int, vises: int) -> Color:
 	if occupes >= vises: return Charte.GAIN
 	return Charte.INTENSIF if vises - occupes == 1 else Charte.PERTE
 
-## « +10 % » / « −15 % » : bonus total du service, signe selon son effet.
+## « ▲▲ » / « ▼ » / « = » : ampleur du bonus du service en flèches (jamais le pourcentage exact), sens selon son effet.
 static func texte_bonus(bonus: Dictionary) -> String:
 	var pct := roundi(float(bonus.get("total", 0.0)) * 100.0)
-	if pct == 0: return "0 %"
-	return ("−%d %%" if str(bonus.get("type", "")) in BAISSE else "+%d %%") % pct
+	if pct == 0: return FE.fleches(0.0)
+	return FE.fleches(-pct / 2.5 if str(bonus.get("type", "")) in BAISSE else pct / 2.5)
 
 # --- Actions --------------------------------------------------------------------------------------------------------
 

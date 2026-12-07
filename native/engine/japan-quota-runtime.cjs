@@ -3,7 +3,7 @@
 function factory(eligibility){
  const leagueIds=['jlo-d1','jlo-d2'];
  const basisRank={ 'official-2026-27':3,'derived-official-criteria':2,estimated:1 };
- const check=(yes,message)=>{if(!yes)throw Error('League One : '+message);};
+ const check=(yes,message)=>{if(!yes)throw Error('Championnat japonais : '+message);};
  const count=(xs,c)=>xs.filter(p=>p.category===c).length;
  const valid=xs=>new Set(xs.map(p=>p?.id)).size===xs.length&&xs.every(p=>p&&typeof p.id==='string'&&eligibility.categories.includes(p.category));
  function selectRegistration(players){
@@ -188,7 +188,7 @@ function factory(eligibility){
   };
   sheetErrors=function(){
    const errors=originalErrors();
-   if(activeClub(S,S.club)&&!nominations(S,club(),S.lineup,S.reserves))errors.push('League One : vérifie les inscriptions et les quotas de la feuille (14 A-1, au plus 6 B/C).');
+   if(activeClub(S,S.club)&&!nominations(S,club(),S.lineup,S.reserves))errors.push('Championnat japonais : vérifie les inscriptions et les quotas de la feuille (14 A-1, au plus 6 B/C).');
    return errors;
   };
   promoteCover=function(apercu=false){
