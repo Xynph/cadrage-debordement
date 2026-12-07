@@ -119,15 +119,32 @@ function factory(){
    const edition=/^(.*?-\d{4})(?:-|$)/.exec(g.fixtureId)?.[1]||g.fixtureId;
    appliquer(s,tirer(st.sel+'|'+g.cle,g.joueurs),{cle:g.cle,compteur:edition.slice(0,60),avertir:()=>!!dirigee&&g.nation===dirigee});
   }
+  // Suspendu en cours de semaine : il quitte aussitôt la feuille composée par le manager.
+  if(typeof viderIndisponiblesFeuille==='function')viderIndisponiblesFeuille();
+ }
+ // Club sans championnat dans le jeu (invités des coupes continentales) : une semaine sans rencontre vaut un match de son
+ // championnat, non disputé ici. Rend les indices des clubs qui ont un championnat.
+ function purgerSansChampionnat(s){
+  const membres=new Set(Object.values(s.worldMode.leagues).flatMap(l=>l.members));
+  const joue=new Set(s.worldMode.fixtures.filter(f=>f.week===s.round-1).flatMap(f=>[f.homeId,f.awayId]));
+  s.clubs.forEach((c,ci)=>{
+   if(membres.has(ci)||joue.has(ci))return;
+   for(const p of c.players)if(p.suspension>0&&!p.injury&&!CDWorldCareer.clubReleaseOn(s,p.id))p.suspension--;
+  });
+  return membres;
  }
  // Nouvelle semaine : la suspension de cumul en championnat commence quand le prochain match du club est de saison régulière.
  function ouvrirSemaine(s){
   releves=new Map();
   const st=etat(s);if(!st)return;
+  const membres=purgerSansChampionnat(s);
   for(const [id,n] of Object.entries(st.attente)){
    const trouve=trouver(s,id);if(!trouve)continue;
-   const prochain=CDWorldCareer.fixtures(s).filter(f=>f.homeId===trouve.ci||f.awayId===trouve.ci).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)[0];
-   if(!prochain||prochain.phase!=='league'||EUROPE.includes(prochain.competitionId))continue;
+   // Sans championnat, aucun match de saison régulière à attendre.
+   if(membres.has(trouve.ci)){
+    const prochain=CDWorldCareer.fixtures(s).filter(f=>f.homeId===trouve.ci||f.awayId===trouve.ci).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)[0];
+    if(!prochain||prochain.phase!=='league'||EUROPE.includes(prochain.competitionId))continue;
+   }
    suspendre(trouve.p,n);delete st.attente[id];
   }
  }

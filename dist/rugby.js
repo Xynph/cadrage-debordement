@@ -60,7 +60,7 @@ function viderIndisponiblesFeuille(){
  const inscrits=typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,S.club)?CDWorldJapanQuota.registrationIds(S,team):null;
  for(const list of [S.lineup,S.reserves])list.forEach((id,slot)=>{
   const p=players.get(id);
-  if(id&&(!p||p.injury||inscrits&&!inscrits.has(id)||date&&CDWorldCareer.clubReleaseOn(S,id,date)))list[slot]=null;
+  if(id&&(!p||p.injury||S.suspensionsCartons&&p.suspension>0||inscrits&&!inscrits.has(id)||date&&CDWorldCareer.clubReleaseOn(S,id,date)))list[slot]=null;
  });
 }
 function vacantMatchSlots(lineup,bench){return [...lineup,...bench].flatMap((id,i)=>id?[]:[i+1]);}
