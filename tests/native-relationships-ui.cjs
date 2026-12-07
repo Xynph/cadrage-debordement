@@ -96,19 +96,30 @@ func run() -> void:
  if portrait != null: portrait.pressed.emit()
  for i in 5: await process_frame
  check(str(app.management_ui.relationships.playerId) == second, "Portrait choisi")
- # Discussion : la carte « Discuter » ouvre la petite fenêtre, un clic sur une phrase la dit (vrai moteur).
+ # Discussion (lot 3) : la carte « Discuter » (ou « Le recevoir » si le joueur a demandé à te voir) ouvre le panneau de droite,
+ # le même écran que l'entretien ; un clic sur une phrase la dit (vrai moteur).
  var discuter: Button = named(app, "DiscussionOuvrir")
+ if discuter == null: discuter = named(app, "ConversationOuvrir")
  check(discuter != null, "Carte Discuter")
  if discuter != null: discuter.pressed.emit()
+ for i in 3: await wait_model()
  for i in 3: await process_frame
- var phrases: Array = app.find_children("DiscussionPhrase_*", "Button", true, false)
+ var phrases: Array = app.find_children("ConversationPhrase_*", "Button", true, false)
  check(phrases.size() == 3, "Trois phrases selon la situation")
  if not phrases.is_empty(): await press(str(phrases[0].name))
  for i in 5: await process_frame
  check(str(app.management_ui.relationships.playerId) == second, "Joueur sélectionné conservé après décision")
  check(not bool(app.model.clubLife.relationships.players[1].conversationAvailable), "Discussion de la semaine faite dans le vrai état")
- check(named(app, "DiscussionBulleJoueur0") != null, "Réponse du joueur dans le fil")
- load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+ check(named(app, "ConversationBulleLui2") != null, "Réponse du joueur dans le fil")
+ # Fin de la conversation (scène obligatoire : on ne sort qu'une fois finie), puis « Fermer ».
+ for i in 6:
+  if named(app, "ConversationFermer") != null: break
+  var libres: Array = app.find_children("ConversationPhrase_*", "Button", true, false).filter(func(b: Button): return not b.disabled)
+  if libres.is_empty(): break
+  await press(str(libres[0].name))
+  for k in 5: await process_frame
+ check(named(app, "ConversationFermer") != null, "Conversation finie : bouton Fermer")
+ if named(app, "ConversationFermer") != null: named(app, "ConversationFermer").pressed.emit()
  for i in 3: await process_frame
  await press("Promise_rotation")
  check(app.model.clubLife.relationships.players[1].promise.target == "rotation", "Promesse réelle du joueur sélectionné")

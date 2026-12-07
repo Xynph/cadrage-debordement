@@ -14,7 +14,7 @@ const C=Conv.factory(Conv.DATA);
 // --- Banque -------------------------------------------------------------------------------------------------------
 assert.deepEqual(Conv.verifierBanque(),[],'banque de répliques valide');
 const D=Conv.DATA;
-assert.deepEqual(Object.keys(D.sujets).sort(),['mecontent','temps_jeu']);
+assert.deepEqual(Object.keys(D.sujets).sort(),['banc','blesse','en_forme','mecontent','normal','temps_jeu']);
 for(const [id,ph] of Object.entries(D.phrases)){
  assert.ok(!/\d/.test(ph.texte),id+' : aucun chiffre dans une phrase du manager');
  assert.ok(!/\b(fictif|IA)\b/.test(ph.texte),id);
@@ -155,6 +155,50 @@ assert.ok(promise,'promesse enregistrée');assert.equal(promise.target,D.phrases
 while(!c.fini){assert.ok(!c.phrases.some(p=>p.promesse));const ph=c.phrases.find(p=>D.phrases[p.id].fin)||c.phrases[0];m=k.go('conversation_dire',{context:kctx(),id:c.id,phrase:ph.id});c=kcv().courante;}
 assert.equal(c.caractere.length>0,true,'caractère découvert après deux conversations');
 k.go('shutdown');
+
+// --- Lot 3 : « Discuter » sur le même écran (sujets voulus par le manager : blessé, banc, en forme, normal) -------------
+const q=carriere();
+m=settleClubMeetings(q.go('new_career',{mode:'world-champ',club:29}),q.go);
+const [N1,N2,N3,N4,N5]=JSON.parse(q.forcer(`JSON.stringify((()=>{const l=S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction).slice(0,5);
+ for(const p of l)p.satisfaction.score=70;l[1].injury=6;l[1].injuryType='ischios';l[4].satisfaction.score=38;
+ const force={[l[2].id]:'peu_utilise',[l[3].id]:'en_forme'},base=CDDiscussionJoueur.situation;
+ CDDiscussionJoueur.situation=(p,s,tj)=>Object.hasOwn(force,p.id)?force[p.id]:base(p,s,tj);
+ return l.map(p=>p.id);})())`));
+m=settleClubMeetings(q.go('snapshot'),q.go);// le point médical du blessé forcé est une scène du club : on le règle d'abord
+const qctx=()=>m.clubLife.relationships.context,qcv=()=>m.clubLife.conversations;
+const attendus={[N1]:'normal',[N2]:'blesse',[N3]:'banc',[N4]:'en_forme',[N5]:'mecontent'};
+for(const [id,su] of Object.entries(attendus))assert.ok(qcv().discussions.some(x=>x.playerId===id&&x.sujet===su),id+' : sujet de « Discuter » '+su);
+assert.ok(!qcv().sujets.some(x=>[N1,N2,N3,N4].includes(x.playerId)),'les sujets voulus par le manager ne sont pas des demandes du joueur');
+assert.equal(q.b.vm.run('S.conversations===undefined'),true,'la projection ne crée rien');
+// Chaque situation : la conversation s'ouvre, se joue jusqu'au bout, et le joueur ne reparle plus cette semaine.
+const vuesNatures=new Set();
+function jouerSujet(id,su){
+ m=settleClubMeetings(q.go('conversation_ouvrir',{context:qctx(),playerId:id,sujet:su}),q.go);
+ let cc=qcv().courante;assert.equal(cc.sujet,su);assert.equal(cc.titre,D.sujets[su].titre);assert.equal(cc.fil.length,1);
+ assert.ok(cc.phrases.length>=2&&cc.phrases.length<=3,su+' : 2 ou 3 phrases');
+ assert.ok(!/[0-9]/.test(JSON.stringify(cc.fil)),su+' : aucun chiffre dans ses mots');
+ while(!cc.fini){for(const p of cc.phrases)vuesNatures.add(p.nature);
+  assert.ok(!/[0-9]/.test(cc.phrases.map(p=>p.texte).join(' ')),su+' : aucun chiffre dans nos phrases');
+  const ph=cc.phrases.find(p=>!D.phrases[p.id].fin)||cc.phrases[0];m=settleClubMeetings(q.go('conversation_dire',{context:qctx(),id:cc.id,phrase:ph.id}),q.go);cc=qcv().courante;}
+ assert.ok(['conclue','close','rupture','limite'].includes(cc.issue),su+' : fin '+cc.issue);assert.ok(cc.echange>=1&&cc.echange<=4);
+ assert.match(cc.bilan.satisfaction,/^(▲▲|▲|=|▼|▼▼)$/);
+ assert.ok(!qcv().discussions.some(x=>x.playerId===id),id+' : plus de « Discuter » cette semaine');
+ assert.equal(q.brut('conversation_ouvrir',{context:qctx(),playerId:id,sujet:su}).ok,false,id+' : déjà tenue');
+ assert.equal(q.brut('relationship_conversation',{context:qctx(),playerId:id,choice:'ecouter'}).ok,false,id+' : l’ancienne commande refuse aussi');
+}
+// Une première conversation réussie fixe l'état forcé (un refus de commande restaure le dernier état enregistré).
+jouerSujet(N1,'normal');
+// Refus : le sujet doit être celui de la situation du joueur (ou son sujet demandé), rien d'écrit.
+const avantRefus=q.b.vm.run('JSON.stringify(S.conversations)');
+for(const [id,mauvais] of [[N2,'normal'],[N2,'temps_jeu'],[N3,'blesse'],[N3,'normal'],[N4,'mecontent'],[N4,'normal']])
+ assert.equal(q.brut('conversation_ouvrir',{context:qctx(),playerId:id,sujet:mauvais}).ok,false,id+' : '+mauvais+' refusé');
+assert.equal(q.b.vm.run('JSON.stringify(S.conversations)'),avantRefus,'un refus n’écrit rien');
+for(const [id,su] of Object.entries(attendus))if(id!==N1)jouerSujet(id,su);
+assert.ok(vuesNatures.has('eloge'),'une phrase d’éloge est proposée au moins une fois');
+// L'ancienne commande reste utilisable sur un autre joueur (anciennes parties et journaux rejouables).
+const [N6]=JSON.parse(q.forcer(`JSON.stringify(S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction&&p.satisfaction.coachMeeting===undefined).slice(5,6).map(p=>p.id))`));
+if(N6){m=q.go('snapshot');const p6=m.clubLife.relationships.players.find(x=>x.id===N6);if(p6?.discussion?.phrases?.length){const ph=p6.discussion.phrases[0];q.go('relationship_conversation',{context:qctx(),playerId:N6,choice:ph.choice,phrase:ph.id});}}
+q.go('shutdown');
 
 for(const d of dossiers)fs.rmSync(d,{recursive:true,force:true});
 console.log('Conversations : banque, une discussion par semaine, journal mêlé repris, rupture, promesse : OK');

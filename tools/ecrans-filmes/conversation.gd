@@ -86,7 +86,7 @@ func phrases_libres() -> Array:
 	return p.find_children("ConversationPhrase_*", "Button", true, false).filter(func(b: Variant): return not (b as Button).disabled)
 
 func run() -> void:
-	var o := {"sortie": "", "export": "", "tailles": [Vector2i(2560, 1440), Vector2i(1280, 720)], "choix": "0,1,0,0"}
+	var o := {"sortie": "", "export": "", "tailles": [Vector2i(2560, 1440), Vector2i(1280, 720)], "choix": "0,1,0,0", "discuter": ""}
 	var args := OS.get_cmdline_user_args()
 	var i := 0
 	while i < args.size() - 1:
@@ -94,6 +94,7 @@ func run() -> void:
 			"--sortie": o.sortie = args[i + 1]
 			"--export": o.export = args[i + 1]
 			"--choix": o.choix = args[i + 1]
+			"--discuter": o.discuter = args[i + 1]
 			"--tailles":
 				o.tailles = []
 				for t in args[i + 1].split(","):
@@ -127,8 +128,13 @@ func run() -> void:
 			quit(2)
 			return
 		await appliquer_taille(taille)
+		# --discuter <sujet> : lot 3, la carte « Discuter » (le manager fait venir un joueur dont la situation donne ce sujet).
 		var sujets: Array = app.model.get("clubLife", {}).get("conversations", {}).get("sujets", [])
-		verifier(sujets.size() >= 1, "un joueur a demandé à voir le manager (%d sujet)" % sujets.size())
+		var prefixe := ""
+		if not str(o.discuter).is_empty():
+			sujets = app.model.get("clubLife", {}).get("conversations", {}).get("discussions", []).filter(func(s: Variant): return s is Dictionary and str(s.get("sujet", "")) == str(o.discuter))
+			prefixe = "discuter-"
+		verifier(sujets.size() >= 1, "un joueur a demandé à voir le manager, ou peut être fait venir (%d sujet)" % sujets.size())
 		if sujets.is_empty(): continue
 		var joueur := str(sujets[0].playerId)
 		app.management_ui["immersive08_locker_tab"] = "people"
@@ -137,17 +143,17 @@ func run() -> void:
 		await stabiliser()
 		fermer_aide()
 		var jour: String = str(app.model.get("meta", {}).get("calendarToday", ""))
-		var carte := app.find_child("ConversationOuvrir", true, false) as Button
-		verifier(carte != null and not carte.disabled, "carte « Le recevoir » du Vestiaire")
+		var carte := app.find_child("DiscussionOuvrir" if not prefixe.is_empty() else "ConversationOuvrir", true, false) as Button
+		verifier(carte != null and not carte.disabled, "carte « Le recevoir » ou « Discuter » du Vestiaire")
 		if carte == null: continue
-		await capturer(o.sortie, "vestiaire-entretiens", taille)
+		await capturer(o.sortie, prefixe + "vestiaire-entretiens", taille)
 		carte.pressed.emit()
 		await stabiliser()
 		verifier(panneau() != null, "le panneau de droite est ouvert")
 		verifier(app.primary_text() == "ACTION À FAIRE", "Continuer devient « ACTION À FAIRE » pendant l'entretien (%s)" % app.primary_text())
 		# Trois pilules sur la première réplique.
 		verifier(phrases_libres().size() >= 2, "pilules de réponse (%d)" % phrases_libres().size())
-		await capturer(o.sortie, "conversation-ouverture", taille)
+		await capturer(o.sortie, prefixe + "conversation-ouverture", taille)
 		var tour := 0
 		var milieu := false
 		while panneau() != null and not bool(app.model.clubLife.conversations.courante.get("fini", false)) and tour < 6:
@@ -156,7 +162,7 @@ func run() -> void:
 			# Au 2e échange on s'arrête pour la capture « milieu », pilules visibles.
 			if tour == 2 and not milieu:
 				milieu = true
-				await capturer(o.sortie, "conversation-milieu", taille)
+				await capturer(o.sortie, prefixe + "conversation-milieu", taille)
 				app.primary_action()
 				await stabiliser()
 				verifier(str(app.model.get("meta", {}).get("calendarToday", "")) == jour, "Continuer n'avance pas pendant l'entretien")
@@ -179,7 +185,7 @@ func run() -> void:
 		print("CONVERSATION_FILMEE textes fin : ", texte)
 		verifier(panneau().find_child("ConversationFermer", true, false) != null and panneau().find_child("ConversationTendance", true, false) != null, "bilan en tendances et bouton Fermer")
 		verifier(RegEx.create_from_string("[+−]\\s?\\d|point").search(texte) == null, "aucun chiffre d'effet à l'écran")
-		await capturer(o.sortie, "conversation-fin", taille)
+		await capturer(o.sortie, prefixe + "conversation-fin", taille)
 		(panneau().find_child("ConversationFermer", true, false) as Button).pressed.emit()
 		await stabiliser()
 		verifier(panneau() == null, "Fermer ferme le panneau")

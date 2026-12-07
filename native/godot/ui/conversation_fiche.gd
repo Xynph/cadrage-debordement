@@ -147,7 +147,8 @@ static func fiche(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
 	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sujet := Pastilles.pastille("%s · IL A DEMANDÉ À TE VOIR" % str(c.get("titre", "")).to_upper(), Pastilles.ORANGE, "clock", "Sujet de l'entretien", 22, "ConversationSujet")
+	var demande := ["temps_jeu", "mecontent"].has(str(c.get("sujet", "")))
+	var sujet := Pastilles.pastille(("%s · IL A DEMANDÉ À TE VOIR" if demande else "%s · TU L'AS FAIT VENIR") % str(c.get("titre", "")).to_upper(), Pastilles.ORANGE, "clock", "Sujet de l'entretien", 22, "ConversationSujet")
 	colonne.add_child(sujet)
 	var n := noms(str(identite.get("name", c.get("nom", ""))))
 	var tete := C.h(16)
