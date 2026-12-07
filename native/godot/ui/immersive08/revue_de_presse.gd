@@ -592,7 +592,8 @@ static func _lettrine(parent: Control, x: float, y: float, w: float, texte: Stri
 ## Recherche, média et rubrique portent sur toutes les archives ; `page` est la semaine choisie (0 = la plus récente).
 ## Petite fenêtre (densité < 0,75) : sans la colonne « En kiosque », sans dates ni médias secondaires (maquette 1280).
 
-const HAUT_FEUILLE := 1050.0
+## Feuille + en-tête de Compétitions ≤ 1240 unités (hauteur minimale de la page) : aucun défilement, même en 1280 × 720.
+const HAUT_FEUILLE := 1000.0
 const PAPIER_CARTE := Color("fbf7ec")
 const ROUGE_KIOSQUE := Color("b8432f")
 const ORDRE_RUBRIQUES := ["Match", "Terrain", "Mercato", "Le club", "Affiche", "Classement", "Infirmerie", "Coulisses"]
@@ -748,7 +749,7 @@ static func _kiosque_gauche(feuille: Control, ctx: Dictionary, tous: Array, zone
 	var y := zone.position.y
 	var w := zone.size.x - 10.0
 	for o: String in medias.slice(0, 2):
-		var hc := 100.0 if dense else 166.0
+		var hc := 64.0 if dense else 166.0
 		var choisi := filtre == o
 		# Pile de journaux : deux feuilles décalées sous la carte.
 		D.rect(feuille, Rect2(x + 8, y + 8, w, hc), Color("e9e0ca"), 10, Color(ENCRE, 0.12))
@@ -993,12 +994,13 @@ static func _une_archive(parent: Control, ctx: Dictionary, a: Dictionary, s: Dic
 	var bas := zone.end.y
 	var kk := "%d_0" % int(s.numero)
 	var yy := y + _kick(parent, a, x, y) + 8.0
-	yy += _t(parent, x, yy, w, str(a.titre), _police_titre(800), 54, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 3, 1.08, "ArchTitre_" + kk) + 12.0
+	# Titre et chapeau en entier (jamais coupés en pleine phrase) : c'est la photo qui prend la place restante.
+	yy += _t(parent, x, yy, w, str(a.titre), _police_titre(800), 54, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.08, "ArchTitre_" + kk) + 12.0
 	var y_sig := bas - 54.0
 	var chapo := str(a.chapo)
-	var hc := _haut(chapo, _police_texte(400), 24, w, 2, 1.3)
+	var hc := _haut(chapo, _police_texte(400), 24, w, 0, 1.3)
 	var y_chapo := y_sig - 10.0 - hc
-	_t(parent, x, y_chapo, w, chapo, _police_texte(400), 24, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 2, 1.3, "ArchChapo_" + kk)
+	_t(parent, x, y_chapo, w, chapo, _police_texte(400), 24, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.3, "ArchChapo_" + kk)
 	var img_h := y_chapo - 12.0 - yy
 	if img_h >= 120.0:
 		_image(parent, str(a.get("image", "")), Rect2(x, yy, w, img_h), true, "ArchImage_" + kk)
@@ -1015,12 +1017,13 @@ static func _article_archive(parent: Control, ctx: Dictionary, a: Dictionary, s:
 	var bas := zone.end.y
 	var kk := "%d_%d" % [int(s.numero), j]
 	var yy := y + _kick(parent, a, x, y) + 6.0
-	yy += _t(parent, x, yy, w, str(a.titre), _police_titre(800), 32, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 2 if dense else 3, 1.1, "ArchTitre_" + kk) + 8.0
+	yy += _t(parent, x, yy, w, str(a.titre), _police_titre(800), 32, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.1, "ArchTitre_" + kk) + 8.0
 	var y_sig := bas - 52.0
 	var hc := 0.0
+	# Chapeau en entier ou pas du tout (petite fenêtre) : jamais coupé en pleine phrase.
 	if not dense:
-		hc = _haut(str(a.chapo), _police_texte(400), 18, w, 2, 1.3)
-		_t(parent, x, y_sig - 6.0 - hc, w, str(a.chapo), _police_texte(400), 18, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 2, 1.3, "ArchChapo_" + kk)
+		hc = _haut(str(a.chapo), _police_texte(400), 18, w, 0, 1.3)
+		_t(parent, x, y_sig - 6.0 - hc, w, str(a.chapo), _police_texte(400), 18, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.3, "ArchChapo_" + kk)
 	var y_ch := y_sig - 6.0 - hc
 	var img_h := y_ch - 8.0 - yy
 	if img_h >= 70.0: _image(parent, str(a.get("image", "")), Rect2(x, yy, w, img_h), true, "ArchImage_" + kk)
@@ -1058,7 +1061,7 @@ static func _en_kiosque(parent: Control, ctx: Dictionary, zone: Rect2) -> void:
 			cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			parent.add_child(cr)
 			D.place(cr, Rect2(cx, ty + 6, 28, 28))
-		var ht := _t(parent, x, ty + 40, w, str(a.titre), _police_titre(800), 25, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 3, 1.12, "KiosqueTitre_%d" % k)
+		var ht := _t(parent, x, ty + 40, w, str(a.titre), _police_titre(800), 25, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.12, "KiosqueTitre_%d" % k)
 		var cible := a
 		_zone(parent, Rect2(x, ty, w, 40 + ht), func(): _article(ctx, cible, ordre), "RevueKiosque_%d" % k, "Ouvrir l'article : " + str(a.titre))
 		if ty + 40 + ht + 8 + 52 <= ty + hh: _signature(parent, ctx, a, x, ty + 40 + ht + 8, 34, "kiosque_%d" % k, w, false)
