@@ -133,6 +133,11 @@ func run() -> void:
 	await wait_idle()
 	await Flow.settle_club_meetings(app, self, check)
 	if is_instance_valid(app.coach): app.coach.close()
+	# Premiers pas masqués : leur bulle d'accueil (premier passage sur un écran) rend 1 à 9 et Espace muets tant qu'elle est
+	# ouverte ; la bulle de Gabi est vérifiée à part, plus bas.
+	if is_instance_valid(app.coach) and app.coach.profile != null:
+		preload("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
+		if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
 	app._navigate("Bureau")
 	await settle()
 	var gestionnaire := app.get_node_or_null("RaccourcisClavier")
@@ -208,6 +213,59 @@ func run() -> void:
 	preload("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 	await settle()
 	check(gestionnaire.actif(), "Petite fenêtre fermée : raccourcis du bureau actifs de nouveau")
+
+	# Bulle de Gabi (adjoint) ouverte : 1 à 9 et Espace muets ; fermée, ils agissent de nouveau (défaut de Léo, 07/12).
+	var bouton_suite := app.find_child("ImmersiveContinue", true, false) as Button
+	var coach: Control = app.get("coach")
+	check(is_instance_valid(coach) and coach.has_method("_montrer"), "Gabi adjoint présent")
+	if is_instance_valid(coach) and coach.has_method("_montrer"):
+		coach._montrer({"genre": "contexte", "titre": "GABI · ESSAI", "texte": "Coach, un mot avant d'avancer.", "categorie": "question"})
+		await settle()
+		var bulle := coach.find_child("GabiBulle", true, false) as Control
+		check(bulle != null and bulle.is_visible_in_tree(), "Bulle de Gabi ouverte")
+		check(not gestionnaire.actif(), "Bulle de Gabi ouverte : raccourcis du bureau inactifs")
+		await key(KEY_6)
+		check(app.route == "Effectif", "Bulle de Gabi ouverte : touche 6 ignorée (" + app.route + ")")
+		var appuis := [0]
+		if bouton_suite != null:
+			bouton_suite.pressed.connect(func(): appuis[0] += 1)
+			bouton_suite.grab_focus()
+			await key(KEY_SPACE)
+			check(appuis[0] == 0, "Bulle de Gabi ouverte : Espace ne lance pas Continuer (%d)" % appuis[0])
+			app.get_viewport().gui_release_focus()
+		coach.fermer_bulle()
+		await settle()
+		check(gestionnaire.actif(), "Bulle de Gabi fermée : raccourcis du bureau actifs de nouveau")
+		# Grand mode (aide de l'écran) : même règle.
+		coach.open_help()
+		await settle()
+		check(not gestionnaire.actif(), "Aide de Gabi ouverte : raccourcis du bureau inactifs")
+		await key(KEY_6)
+		check(app.route == "Effectif", "Aide de Gabi ouverte : touche 6 ignorée (" + app.route + ")")
+		coach.close()
+		await settle()
+		check(gestionnaire.actif(), "Aide de Gabi refermée : raccourcis du bureau actifs de nouveau")
+
+	# Panneau de conversation (joueurs et staff) ouvert : 1 à 9 et Espace muets, même si « Continuer » garde le focus.
+	var panneau: Control = load("res://ui/conversation_ecran.gd").new()
+	panneau.name = "ConversationEcran"
+	app.add_child(panneau)
+	await settle()
+	check(not gestionnaire.actif(), "Panneau de conversation ouvert : raccourcis du bureau inactifs")
+	await key(KEY_6)
+	check(app.route == "Effectif", "Panneau de conversation ouvert : touche 6 ignorée (" + app.route + ")")
+	bouton_suite = app.find_child("ImmersiveContinue", true, false) as Button
+	if bouton_suite != null:
+		var appuis_panneau := [0]
+		bouton_suite.pressed.connect(func(): appuis_panneau[0] += 1)
+		bouton_suite.grab_focus()
+		await key(KEY_SPACE)
+		check(appuis_panneau[0] == 0, "Panneau de conversation ouvert : Espace ne lance pas Continuer (%d)" % appuis_panneau[0])
+		app.get_viewport().gui_release_focus()
+	app.remove_child(panneau)
+	panneau.queue_free()
+	await settle()
+	check(gestionnaire.actif(), "Panneau de conversation fermé : raccourcis du bureau actifs de nouveau")
 
 	# Rappels : une seule table pour le pied de page, les paramètres et l'aide F1.
 	var Table = load("res://ui/raccourcis_clavier.gd")

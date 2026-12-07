@@ -67,6 +67,12 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if touche.keycode in [KEY_TAB, KEY_BACKTAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]: _focus_clavier = true
+	# Petite fenêtre, bulle de Gabi ou panneau de conversation ouvert : Espace n'active pas le bouton resté ciblé derrière
+	# (« Continuer » après un clic) ; un bouton de la fenêtre elle-même le garde.
+	if _est_continuer(touche) and is_instance_valid(app) and (PetiteFenetre.ouverte(get_tree()) != null or PetiteFenetre.muet(get_tree())):
+		var cible := app.get_viewport().gui_get_focus_owner()
+		if cible != null and not PetiteFenetre.dans_calque(get_tree(), cible): get_viewport().set_input_as_handled()
+		return
 	if _focus_clavier or not _est_continuer(touche) or not is_instance_valid(app): return
 	var focus := app.get_viewport().gui_get_focus_owner()
 	if focus != null and focus == app.get("primary_button") and _continuer(): get_viewport().set_input_as_handled()
@@ -112,8 +118,9 @@ func actif() -> bool:
 
 ## Fenêtre ouverte : une vraie `Window` (boîte de dialogue) OU une petite fenêtre du jeu, qui est un calque et non une
 ## `Window` (inscrite dans `PetiteFenetre`) : sous l'une comme l'autre, 1 à 9 et Espace n'agissent pas sur le bureau.
+## De même sous la bulle ou l'aide de Gabi et le panneau de conversation (calques `PetiteFenetre.rendre_muet`).
 func _fenetre_ouverte(noeud: Node) -> bool:
-	if noeud == app and PetiteFenetre.ouverte(get_tree()) != null: return true
+	if noeud == app and (PetiteFenetre.ouverte(get_tree()) != null or PetiteFenetre.muet(get_tree())): return true
 	for enfant in noeud.get_children():
 		if enfant is Window and enfant.visible and not enfant.is_queued_for_deletion() and not Navigation.est_infobulle(enfant): return true
 		if _fenetre_ouverte(enfant): return true
