@@ -111,7 +111,8 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Finances : Trésorerie (courbe, journal des flux, pagination) | `ui/immersive08/finance_journal.gd` | `_cash`, `_ledger`, `_chart` |
 | Finances : Salaires, Transferts, Classement des clubs | `ui/immersive08/finance_listes.gd`, `finance_health.gd` | `_wages`, `_transfers`, `_clubs` |
 | Finances : Budget (engagements, leviers, budget de saison, charges, échéances) | `ui/immersive08/finance_budget.gd` | `_budget`, `_season_budget`, `_allocation` |
-| Carrière du manager | `ui/immersive08/career_canvas.gd` | `build` L14 |
+| Carrière du manager (Plan, Mobilité) | `ui/immersive08/career_canvas.gd` | `build` L14 |
+| Carrière : Synthèse « Fiche du manager » | `ui/immersive08/career_synthese.gd`, `ui/visage_manager.gd` | `construire`, `_fiche`, `palmares` |
 
 ## Recrutement, transferts
 | Écran | Fichier(s) | Entrée |
