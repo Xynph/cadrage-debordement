@@ -293,6 +293,6 @@ test('(g) moteur lancé comme dans le jeu : poste libre refusé sans candidature
   const harnais = session('harnais/PrototypeGodot', [creation, prise, fin], ['--harnais-poste-direct']);
   assert.equal(harnais[1].ok, true, harnais[1].error);
   const pont = fs.readFileSync(path.join(__dirname, '../native/godot/engine_bridge.gd'), 'utf8');
-  assert.match(pont, /if OS\.has_feature\("editor"\) and OS\.get_environment\("CD_HARNAIS_POSTE_DIRECT"\) == "1":\s+arguments\.append\("--harnais-poste-direct"\)/);
+  assert.match(pont, /if OS\.has_feature\("editor"\) and OS\.get_environment\("CD_HARNAIS_POSTE_DIRECT"\) == "1":\s+harnais\.append\("--harnais-poste-direct"\)/);
   assert.equal(pont.split('--harnais-poste-direct').length, 2, 'l’argument n’est posé qu’à cet endroit');
 });
