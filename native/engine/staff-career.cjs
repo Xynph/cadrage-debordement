@@ -104,11 +104,16 @@ function factory(){
   return {id,name:text(label),role,roleLabel:text(roleLabel),sourceKind,sourceStaffId,sourcePlayerId,appearanceId,...(appearanceBankVersion===2?{appearanceBankVersion:2}:{}),...(appearanceBuild===null?{}:{appearanceBuild}),age,appearanceAge:age,ageAtEntry:age,entrySeason,ageSeason,
    ageBasis,...(generation?{generation:copy(generation)}:{}),conversion:null,retireAge:68+hash(id+':retire')%13,level,salary:0,clubId:null,contractEnd:null};
  }
+ // Carrières créées après le 07/12/2026 : nation des noms du staff inventé (pays du club, sinon celui du club du manager) et
+ // noms à ne jamais reprendre (noms-nationalite.cjs). Ailleurs : null, générateur d'origine.
+ const nomsParNation=s=>typeof nativeNomsNationalite!=='undefined'&&nativeNomsNationalite.actif(s);
+ const nationStaff=(s,clubId)=>nomsParNation(s)?nativeNomsNationalite.nationDuClub(clubId??s.club):null;
+ const nomsReserves=s=>nomsParNation(s)?nativeNomsNationalite.reserves().map(n=>completion.norm(n)):[];
  function generated(s,role,key=null,clubId=null){
   const n=++s.staffCareer.serial,id='staff-career:generated:'+s.season+':'+n;
   if(!completed(s))return person(s,{id,name:LABELS[role]+' de carrière '+n,role,sourceKind:'generated',appearanceBankVersion:2,age:30+hash(id+':age')%20,level:45+hash(id+':level')%31});
   key=key||Object.keys(completion.FUNCTIONS).find(k=>completion.FUNCTIONS[k].role===role);
-  const club=clubId===null?null:s.clubs[clubId],settings={base:club?.base??72,function:key,country:club?.country||'FR'},used=new Set(people(s.staffCareer).map(p=>completion.norm(p.name)).concat(s.staffCareer.history.map(p=>completion.norm(p.name))));
+  const club=clubId===null?null:s.clubs[clubId],nation=nationStaff(s,clubId),settings={base:club?.base??72,function:key,country:club?.country||'FR',...(nation?{nation}:{})},used=new Set(people(s.staffCareer).map(p=>completion.norm(p.name)).concat(s.staffCareer.history.map(p=>completion.norm(p.name)),nomsReserves(s)));
   const profile=completion.uniqueProfile(id,settings,used),generation={policy:completion.POLICY,sourceId:null,...settings,nameSalt:profile.nameSalt};
   return person(s,{id,name:profile.name,role:profile.role,roleLabel:profile.roleLabel,sourceKind:'generated',appearanceBankVersion:2,age:profile.age,level:profile.level,generation});
  }
@@ -151,6 +156,8 @@ function factory(){
   const state={version:1,policy:POLICY,financialPolicy:FINANCE,completionPolicy:completion.POLICY,completionOrigins,activatedSeason:s.season,lastAdvancedSeason:s.season-1,serial:0,people:[],targets:[],history:[],captured:[]};
   s.staffCareer=state;
   const prepared=new Map(initialTeams(s,source).map(c=>[c.id,c.members]));
+  // Noms par nationalité : les compléments initiaux sont renommés au pays de leur club, uniques parmi tout le staff.
+  const usedInitial=nomsParNation(s)?new Set([...[...prepared.values()].flat().filter(p=>p.sourceKind!=='generated').map(p=>completion.norm(p.name)),...nomsReserves(s)]):null;
   for(const c of s.clubs){
    const roles=Object.fromEntries(ROLES.map(r=>[r,0]));
    for(const src of prepared.get(c.id)||[]){
@@ -159,7 +166,8 @@ function factory(){
     const role=initialRole(s,src),known=int(src.age,18,100);let p;
     if(src.sourceKind==='generated'){
      const meta=src.completion;check(meta?.policy===completion.POLICY&&Object.hasOwn(completion.FUNCTIONS,meta.function),'origine du complément fictif invalide');
-     p=person(s,{id:'staff-career:generated:'+src.id,name:src.name,role,roleLabel:src.role,sourceKind:'generated',appearanceId:src.appearanceId,appearanceBankVersion:2,age:src.age,level:src.level,generation:{...copy(meta),sourceId:src.id}});
+     const nation=usedInitial?nationStaff(s,c.id):null,renamed=nation?completion.uniqueProfile(src.id,{base:meta.base,function:meta.function,country:meta.country,nation},usedInitial):null;
+     p=person(s,{id:'staff-career:generated:'+src.id,name:renamed?renamed.name:src.name,role,roleLabel:src.role,sourceKind:'generated',appearanceId:src.appearanceId,appearanceBankVersion:2,age:src.age,level:src.level,generation:{...copy(meta),sourceId:src.id,...(renamed?{nameSalt:renamed.nameSalt,nation}:{})}});
     }else{
      const age=(known?src.age:40+hash(src.id+':age')%26)+s.season-1;
      p=person(s,{id:'staff-career:reference:'+src.id,name:src.name,role,roleLabel:String(src.role||LABELS[role]).slice(0,160),sourceKind:'reference',sourceStaffId:src.id,appearanceId:src.id,
@@ -247,7 +255,7 @@ function factory(){
     check(identity(p.sourceStaffId)&&p.sourcePlayerId===null&&p.id==='staff-career:reference:'+p.sourceStaffId&&p.appearanceId===p.sourceStaffId&&p.ageBasis!=='player-career'&&p.conversion===null&&p.generation===undefined&&reference&&reference.sourceKind!=='generated'&&reference.historical!==true&&p.role===roleCarriere(s,reference.role)&&(!completed(s)||p.roleLabel===text(String(reference.role||LABELS[p.role]).slice(0,160)))&&int(p.level,45+hash(p.sourceStaffId+':level')%31,85)&&p.ageAtEntry===(int(reference.age,18,100)?reference.age:40+hash(reference.id+':age')%26)+p.entrySeason-1&&p.ageBasis===(int(reference.age,18,100)&&reference.ageEstimated!==true?'published-derived':'estimated'),'référence ou visage incohérent');
    }
    else if(p.sourceKind==='generated'&&p.generation!==undefined){
-    const g=p.generation;check(completed(s)&&shape(g,['policy','sourceId','base','function','country','nameSalt'])&&g.policy===completion.POLICY&&(g.sourceId===null||identity(g.sourceId))&&int(g.base,0,100)&&Object.hasOwn(completion.FUNCTIONS,g.function)&&typeof g.country==='string'&&/^[A-Z]{2}$/.test(g.country)&&int(g.nameSalt,0,9999),'origine du profil fictif invalide');
+    const g=p.generation;check(completed(s)&&shape(g,['policy','sourceId','base','function','country','nameSalt',...(g?.nation===undefined?[]:['nation'])])&&(g.nation===undefined||nomsParNation(s)&&typeof g.nation==='string'&&/^[A-Z]{3}$/.test(g.nation))&&g.policy===completion.POLICY&&(g.sourceId===null||identity(g.sourceId))&&int(g.base,0,100)&&Object.hasOwn(completion.FUNCTIONS,g.function)&&typeof g.country==='string'&&/^[A-Z]{2}$/.test(g.country)&&int(g.nameSalt,0,9999),'origine du profil fictif invalide');
     const profile=completion.profile(g.sourceId||p.id,g),src=g.sourceId?references.get(g.sourceId):null;
     check(p.sourceStaffId===null&&p.sourcePlayerId===null&&p.ageBasis==='estimated'&&p.conversion===null&&p.appearanceBankVersion===2&&p.appearanceId===(g.sourceId||p.id)&&p.name===profile.name&&p.role===profile.role&&p.roleLabel===profile.roleLabel&&int(p.level,profile.level,85)&&p.ageAtEntry===profile.age,'profil ou visage fictif incohérent');
     if(g.sourceId)check(src?.sourceKind==='generated'&&src.identityStatus==='fictional'&&src.id===g.sourceId&&p.id==='staff-career:generated:'+g.sourceId&&p.entrySeason===st.activatedSeason&&JSON.stringify({...src.completion,nameSalt:g.nameSalt})===JSON.stringify({policy:g.policy,base:g.base,function:g.function,country:g.country,nameSalt:g.nameSalt}),'complément initial incohérent');

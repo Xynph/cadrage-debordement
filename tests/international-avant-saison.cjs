@@ -59,12 +59,15 @@ try {
   assert.ok(depart.career.callups.some(camp => camp.from === '2026-07-26'), 'rassemblement du 26/07 dans la sauvegarde');
   controler(model);
 
-  // Un poste proposé reste acceptable ; le sélectionneur n'a aucun match à jouer ni de journée bloquée.
-  const offre = model.international.jobs.find(job => job.status === 'offre');
-  assert.ok(offre, 'offre de sélectionneur toujours consultable');
+  // Candidatures (07/12/2026) : aucune offre au départ. Un poste libre reste consultable ; le harnais de test le prend
+  // directement (réglage absent du jeu, l'acceptation d'une offre en avant-saison est couverte par selections-candidature) ;
+  // le sélectionneur n'a aucun match à jouer ni de journée bloquée.
+  assert.ok(!model.international.jobs.some(job => job.status === 'offre'), 'aucune offre de sélectionneur au départ');
+  const offre = model.international.jobs.find(job => ['vacant', 'interim'].includes(job.status));
+  assert.ok(offre, 'poste de sélectionneur libre toujours consultable');
   const nation = offre.nation;
   const avantOffre = jeu.bridge.vm.seed();
-  model = jeu.call('national_take_job', { nation, role: 'dual', confirmed: true, offerId: offre.offerId });
+  model = jeu.call('national_take_job', { nation, role: 'dual', confirmed: true });
   assert.equal(model.international.nation, nation);
   assert.equal(jeu.bridge.vm.seed(), avantOffre);
   controler(model);

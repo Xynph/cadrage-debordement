@@ -133,6 +133,34 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   const names=new Set(mediaFiles(pack));
   return [...names].sort().map(n=>{check(/^[0-9a-f]{64}\.(png|jpg|webp)$/.test(n),'média installé invalide.');const info=fs.lstatSync(path.join(folder,n),{bigint:true});check(info.isFile()&&!info.isSymbolicLink(),'média absent ou lien interdit.');return n+':'+info.dev+':'+info.ino+':'+info.size+':'+info.mtimeNs+':'+info.ctimeNs;}).join('|');
  }
+ // Preuve de vérification gardée sur disque (packs/.verifications/<id>.json) : le cache mémoire ci-dessous disparaît
+ // avec le moteur, relancé à chaque « Nouvelle carrière » (career-slots.cjs) ; sans cette preuve, chaque relance relisait
+ // et rehachait toutes les images de chaque fichier installé (≈ 4 s pour un fichier de ~8 000 images). La preuve ne
+ // vaut que pour le même manifeste (stamp : appareil, inode, dates, taille) et les mêmes médias (empreinte de leur
+ // signature : appareil, inode, taille, dates de modification et de changement de chacun) : tout fichier modifié,
+ // remplacé, ajouté ou retiré la rend caduque et la vérification complète est refaite. Elle n'est écrite qu'après une
+ // vérification complète réussie. Exemple : `proofMatches(id, stamp, mediaKey)` après `rememberProof(id, stamp, mediaKey)`.
+ const proofs=path.join(root,'.verifications'),proofFile=id=>path.join(proofs,id+'.json');
+ const proofOf=(stamp,mediaKey)=>({version:1,stamp,media:hash(Buffer.from(mediaKey,'utf8'))});
+ function proofMatches(id,stamp,mediaKey){
+  try{
+   const file=proofFile(id);if(!fs.existsSync(file))return false;confined(file);
+   const info=fs.lstatSync(file);if(!info.isFile()||info.size>4096)return false;
+   const saved=JSON.parse(fs.readFileSync(file,'utf8')),expected=proofOf(stamp,mediaKey);
+   return object(saved)&&saved.version===expected.version&&saved.stamp===expected.stamp&&saved.media===expected.media;
+  }catch{return false;}
+ }
+ function rememberProof(id,stamp,mediaKey){
+  // Profil en lecture seule ou disque plein : la vérification complète sera simplement refaite au prochain démarrage.
+  let temp=null;
+  try{
+   confined(root);fs.mkdirSync(proofs,{recursive:true});confined(proofs);
+   check(!fs.lstatSync(proofs).isSymbolicLink(),'lien de stockage interdit.');
+   temp=path.join(proofs,'.'+id+'-'+crypto.randomUUID());
+   fs.writeFileSync(temp,JSON.stringify(proofOf(stamp,mediaKey)),{flag:'wx'});fs.renameSync(temp,proofFile(id));temp=null;
+  }catch{}finally{if(temp)try{fs.unlinkSync(temp);}catch{}}
+ }
+ function forgetProof(id){try{const file=proofFile(id);if(fs.existsSync(file)){confined(file);fs.unlinkSync(file);}}catch{}}
  function read(id,verifyMedia=true){
   if(typeof id!=='string'||! /^[a-z0-9][a-z0-9-]{0,39}-[0-9a-f]{64}$/.test(id))return null;
   const folder=path.join(root,id),file=path.join(folder,'manifest.json');
@@ -173,9 +201,14 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
      if(item.logo!==undefined)check(typeof item.logo==='string','logo de compétition installé invalide.');
     }
    }
-   for(const n of new Set(mediaFiles(pack))){check(/^[0-9a-f]{64}\.(png|jpg|webp)$/.test(n),'média installé invalide.');const asset=path.join(folder,n);confined(asset);check(fs.statSync(asset).isFile()&&hash(fs.readFileSync(asset))===n.slice(0,64),'média installé absent/corrompu.');}
-   pack.folder=folder;cache.set(id,{stamp,pack,mediaKey:mediaSignature(pack,folder)});return pack;
-  }catch{cache.delete(id);return null;}
+   // Signature relevée AVANT la lecture des médias : un média changé pendant la vérification rend la preuve caduque.
+   const mediaKey=mediaSignature(pack,folder);
+   if(!proofMatches(id,stamp,mediaKey)){
+    for(const n of new Set(mediaFiles(pack))){check(/^[0-9a-f]{64}\.(png|jpg|webp)$/.test(n),'média installé invalide.');const asset=path.join(folder,n);confined(asset);check(fs.statSync(asset).isFile()&&hash(fs.readFileSync(asset))===n.slice(0,64),'média installé absent/corrompu.');}
+    rememberProof(id,stamp,mediaKey);
+   }
+   pack.folder=folder;cache.set(id,{stamp,pack,mediaKey});return pack;
+  }catch{cache.delete(id);forgetProof(id);return null;}
  }
  function installed(readPack=read){storageWarning=null;try{if(!fs.existsSync(root))return [];confined(root);/* Ordre d’installation : les numéros « Ma personnalisation 2, 3… » restent ceux du fichier. */return fs.readdirSync(root).filter(n=>!n.startsWith('.')).map(n=>{const p=readPack(n);return p&&{meta:p.meta,pose:fs.statSync(path.join(root,n)).birthtimeMs};}).filter(Boolean).sort((a,b)=>a.pose-b.pose||a.meta.name.localeCompare(b.meta.name)).map(p=>p.meta);}catch(e){storageWarning='Impossible d’accéder au stockage des fichiers personnalisés : '+(e.code??e.message);return [];}}
  function inspect(file,databaseId=database.id){preview=null;preview=analyse(file,databaseFor(databaseId),pressBank,venueBank).meta;return preview;}
@@ -283,7 +316,8 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   // Journalistes et rédactions : le texte archivé garde les noms de base, le pack actif les présente.
   if(chosen)for(const [from,to]of pressIdentities.replacements(chosen.press,pressBank))replacements.set(from,to);
   // Présidents et directeurs sportifs de départ : nom inventé de la base → nom du pack.
-  if(chosen)for(const [from,to]of boardIdentities.replacements(chosen.boards,edition))replacements.set(from,to);
+  // Carrière créée après le 07/12/2026 : noms de base des dirigeants tirés au pays du club (board-identities.cjs).
+  if(chosen)for(const [from,to]of boardIdentities.replacements(chosen.boards,edition,chosen.boards?readCoachContext?.nomsNationalite?.()===true:false))replacements.set(from,to);
   // Pack portant la rubrique des lieux : les textes (calendrier, finales, courriers, récap) citent aussi le stade de base
   // d'un club (base de l'édition ou catalogue de la partie) → stade du pack, puis les enceintes sans club du registre.
   // Un pack sans cette rubrique garde exactement la présentation d'avant.

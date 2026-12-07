@@ -14,7 +14,7 @@ static func build(kind: String, club: Dictionary) -> Node3D:
 		"locker", "vestiaire": room = LockerRoom.new()
 		"training", "terrain": room = TrainingRoom.new()
 		"medical": room = load("res://ui/contextual/rooms/medical_room.gd").new()
-		"board": room = load("res://ui/contextual/rooms/board_room.gd").new()
+		# Le rendez-vous avec la direction n'a plus de salle 3D : c'est une discussion 2D (board_room_view.gd, 07/12/2026).
 		_:
 			push_warning("Unknown contextual room: " + kind)
 			return null

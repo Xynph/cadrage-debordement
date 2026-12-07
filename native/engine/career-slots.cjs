@@ -147,6 +147,13 @@ function remove(dataDir, id, confirmed) {
   fs.rmSync(target, { recursive: true });
   return id;
 }
+// Sauvegarde complète de la carrière ouverte avant de fermer le moteur, sautée quand le profil sur disque est déjà
+// exactement la carrière en mémoire (worker.cjs, handle.publieIntact : journal vide, rien en attente, même magasin) :
+// elle réécrirait le même profil et coûte ≈ 1,2 s sur une grosse carrière.
+function enregistrer(host, id) {
+  const intact = typeof host.bridge.handle.publieIntact === 'function' && host.bridge.handle.publieIntact();
+  return intact ? { id, ok: true, skipped: true } : host.bridge.handle({ id, command: 'save', payload: {} });
+}
 // Commande `career_slots` du moteur (worker.cjs, mode stdio) : {action:'list'|'new'|'open'|'delete', id?, confirmed?}.
 // `new` et `open` enregistrent la carrière ouverte, ferment le moteur, déplacent les carrières puis relancent le moteur ;
 // la réponse porte alors le modèle complet de la carrière ouverte. Toutes les réponses portent `careerSlots`.
@@ -172,7 +179,7 @@ function command(request, host) {
     if (action === 'delete') { remove(dataDir, payload.id, payload.confirmed); return current(); }
     if (action !== 'new' && action !== 'open') refusal('action inconnue.');
     if (action === 'open') slotDir(dataDir, payload.id);
-    const saved = host.bridge.handle({ id, command: 'save', payload: {} });
+    const saved = enregistrer(host, id);
     if (!saved.ok && hasActive(dataDir)) {
       // Vraie cause gardée, sans « Carrières : » ni second deux-points (texte du directeur, 04/12).
       const cause = (saved.error || 'erreur inconnue').replace('Écriture de sauvegarde impossible : ', '');

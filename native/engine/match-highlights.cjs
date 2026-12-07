@@ -76,7 +76,7 @@ const distanceLigne=(equipe,x)=>equipe===0?100-x:x; // mètres jusqu'à la ligne
 // carton dans la scène (`cause`, `card`). Les journaux commencés avant ces champs ne
 // les ont pas : pour eux seulement, la cause est lue dans le texte, ici et nulle part ailleurs.
 function cause(e){
- const s=e.scene;if(s?.cause)return s.cause;
+ const s=e.scene;if(s?.cause)return s.cause==='second-yellow'?'red':s.cause;
  if(s?.kind==='card'&&s.incident&&s.card)return s.card==='yellow'?'yellow':'red';
  const t=e.text||'';
  if(s?.kind==='touch'){

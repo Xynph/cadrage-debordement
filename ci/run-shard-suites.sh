@@ -84,6 +84,11 @@ budget() {
     # Décisions natives et sauvegardes du direct en carrière Monde (une carrière pèse ~20 Mo de sauvegarde) : 314 s et 152 s en local sous charge.
     tests/native-decisions.cjs) echo 600s ;;
     tests/native-presentation-persistence.cjs) echo 420s ;;
+    # Candidatures de sélectionneur (07/12/2026) : six carrières courtes, rejeu de journal et 150 graines × 2 saisons
+    # de tirages d'offres spontanées : 140 s en local.
+    tests/selections-candidature.cjs) echo 600s ;;
+    # Réputation du sélectionneur sans club (07/12/2026) : trois carrières jusqu'à début septembre, 170 s en local.
+    tests/selections-reputation.cjs) echo 600s ;;
     tests/native-nationale-reduced-bench.cjs|tests/godot-roster-foundation.cjs) echo 300s ;;
     # Lot 01 (Monde) : native-match-talks 779 s sous forte charge locale (deux carrières, plusieurs semaines).
     tests/native-match-talks.cjs) echo 900s ;;
@@ -207,15 +212,20 @@ budget() {
     # Fluidité des commandes (#711) : six carrières Monde au worker, 129 s de sous-tests + création ; 180 s dépassées en CI (PR #716).
     tests/vitesse-commandes-monde.cjs) echo 420s ;;
     # Effets des matchs simulés (#1585, mesure du suivi de loin) : carrière Monde, 8 semaines ; 102 s en local, 180 s dépassées en CI (PR #1590 et #1593, suite non touchée, runner lent) ; budget ≈ 4 fois, mesure, tolérance et référence inchangées.
-    tests/effets-simules-mesure.cjs) echo 420s ;;
+    # (405 s relevées en CI le 07/12 sur une limite de 420 s : marge portée à 600 s ; mesure inchangée.)
+    tests/effets-simules-mesure.cjs) echo 600s ;;
     # Effets des sélections simulées (F2, #1608) : sélectionneur seul d'une saison jouée jour par jour jusqu'au 31/03 (242 camps), 538 s en local ; 180 s dépassées en CI (Suites 7/17). Budget ≈ 3 fois la mesure ; contrôles et seuils inchangés.
     tests/selections-effets-simules.cjs) echo 1800s ;;
     # Conversations avec les joueurs (#1587, #1601) : carrière Monde, 75 s en local (même mesure sur main et sur la PR F2 #1608) ; 180 s dépassées deux fois en CI sur la PR #1608 (Suites 1/17, runner lent). Budget ≈ 5 fois ; contrôles inchangés.
     tests/conversations.cjs) echo 420s ;;
+    # Réunion du groupe (lot 6, 07/12) : une carrière Monde remise neuf fois au même point par import, ~2 min en local ; budget ≈ 3 fois.
+    tests/conversations-groupe.cjs) echo 420s ;;
     # Sélectionneur seul, été et nomination : ~64 s en local, coupée à 180 s (code 124) en CI (#1570, #1612), runner lent ; suite et mesures inchangées, budget ≈ 6 fois.
     tests/selectionneur-seul-ete-nomination.cjs) echo 420s ;;
     # Reprise Monde de secours (adaptation) et renvoi multiplex au sifflet : ~70 s et ~66 s en local, coupées à 180 s (code 124) en CI (#1570, #1608, #1612), runner lent ; suites et mesures inchangées, budget ≈ 6 fois.
     tests/reprise-monde-secours-adaptation.cjs|tests/match-renvoi-multiplex-sifflet.cjs) echo 420s ;;
+    # Délais de 180 s vus ou frôlés en CI le 07/12 (PR #1608, #1611) : selectionneur-ete-anciennes coupée (~52 s en local) ; match-renvoi-multiplex-ancien 110 s, reprise-base-dettes-monde 126 s, career-slots-memoire-continuer 129 s, transfert-ancienne-offre-continuer 120 s passées de justesse ; suites et mesures inchangées, budget 420 s.
+    tests/selectionneur-ete-anciennes.cjs|tests/match-renvoi-multiplex-ancien.cjs|tests/reprise-base-dettes-monde.cjs|tests/career-slots-memoire-continuer.cjs|tests/transfert-ancienne-offre-continuer.cjs) echo 420s ;;
     # Mémoire des projections par domaine : trois carrières Monde successives (avec vérification, sans mémoire, avec), ~165 s en local chargé.
     tests/memo-projection-monde.cjs) echo 600s ;;
     # Stats réalistes de la fiche (4 journées Monde ; le défaut était 26 par erreur, d'où le dépassement de 900 s) : 285 s de CPU en local, ~5-7 min en CI.
@@ -263,7 +273,8 @@ budget() {
     tests/reprise-avant-match.cjs) echo 600s ;;
     # Ancien journal et dimanche sans séance (#1515) : sélectionneur seul joué jour par jour jusqu'au 3 novembre, puis deux
     # reprises ; 150 s en local.
-    tests/reprise-journal-suspendus-dimanche.cjs) echo 600s ;;
+    # 07/12/2026 : 319 à 584 s sur le runner (6 runs de main et #1617), au ras de 600 s ; limite 1200 s, contrôles inchangés.
+    tests/reprise-journal-suspendus-dimanche.cjs) echo 1200s ;;
     # Journal d’avant l’alignement des rôles du staff (#1512) : une vraie partie chargée cinq fois (fixture), 65 s en local.
     tests/reprise-journal-roles-staff.cjs) echo 420s ;;
     # Ancien journal dont un « Continuer » franchit une semaine : carrière Monde jouée jusqu'à une semaine sans match
@@ -278,7 +289,8 @@ budget() {
     tests/match-zone22.cjs) echo 600s ;;
     # Écrans du match (#1533) : carrières Monde et reprises répétées ; 83 s et 108 s en local, les deux coupées à 180 s en CI
     # (run 47316344583) ; limite 300 s, contrôles inchangés.
-    tests/bilan-validation-monde.cjs|tests/reprise-direct-coupures-multiples.cjs) echo 300s ;;
+    # 07/12/2026 : bilan-validation-monde sortie de cette ligne (coupée à 300 s sur main, voir plus bas).
+    tests/reprise-direct-coupures-multiples.cjs) echo 300s ;;
     # Reprise d'un ancien journal et d'une ancienne sauvegarde (#1532) : carrières Monde en fin de saison, reprises rejouées
     # jusqu'à la saison suivante ; coupées à 180 s en CI (run 47519949701). Après partage des carrières préparées : 111 et 58 s
     # en local, 203 et 99 s en CI (run 47528214424). Budget ≈ 2,7 et 3 fois, contrôles inchangés.
@@ -328,7 +340,7 @@ budget() {
     # lifecycle-native 210 s contre 141 s), d'où 180 s dépassées. Bonus de fin de match : 150 s sur main. Budget ≈ 3 fois, assertions inchangées.
     tests/club-mail.cjs|tests/bonus-fin-de-match.cjs) echo 420s ;;
     # Suites Monde de 100 à 106 s sur main (mesures CD_CPU_PROFILE), exposées au même ralentissement du runner ; budget ≈ 3 fois.
-    tests/vie-groupe-programme.cjs|tests/avance-jour-differe.cjs|tests/arbitre-veille.cjs|tests/plan-adverse.cjs|tests/world-reprise-preparation.cjs|tests/club-mail-enseignements.cjs|tests/world-championnats-suivis.cjs) echo 300s ;;
+    tests/arbitre-veille.cjs|tests/plan-adverse.cjs|tests/world-reprise-preparation.cjs|tests/club-mail-enseignements.cjs|tests/world-championnats-suivis.cjs) echo 300s ;;
     # Protocole commotion (carrière Monde, HIA en match puis repos jour par jour) : moteur JS seul, sans lien avec le lot du match 3D ;
     # 180 s dépassées sur la PR #943 (Suites 5/7, run 44436008167) avec le runner ~1,5 fois plus lent. Budget ≈ 3 fois, assertions inchangées.
     tests/commotion-hia.cjs) echo 420s ;;
@@ -344,6 +356,24 @@ budget() {
     tests/clubs-geres-mutations.cjs|tests/effectif-sans-plancher.cjs|tests/calendrier-mutations.cjs) echo 540s ;;
     # Remplaçants (lot K3) sur 5 sauvegardes Monde figées + carrière recréée : 158 s en local (03/12/2026), 180 s dépassées en CI (PR #1518) ; budget ≈ 3 fois.
     tests/match-remplacants.cjs) echo 480s ;;
+    # Suites coupées par le temps sur main le 07/12/2026 (runners ~1,65 fois plus lents, sur fond du ralentissement
+    # depuis #1570) ; durées murales des 6 derniers runs de main (47747388245 à 47785210103). Contrôles inchangés.
+    # meteo-veille : 128 à 169 s, coupée à 204 s (47774367841).
+    tests/meteo-veille.cjs) echo 420s ;;
+    # suspendu-purge : 450 à 601 s, coupée à 718 s (47770268460). conseil-fatigue-coherent : 342 à 566 s, coupée à 578 s (47785210103).
+    tests/suspendu-purge.cjs|tests/conseil-fatigue-coherent.cjs) echo 1200s ;;
+    # Coupées sur 47763505329 (f71c8013b) : bilan-validation-monde 155 à 232 s puis 300 s ;
+    # career-slots-memoire-continuer-graine 104 à 135 s puis 180 s ; player-population-seasons 87 à 149 s puis 198 s.
+    tests/bilan-validation-monde.cjs) echo 600s ;;
+    tests/career-slots-memoire-continuer-graine.cjs|tests/player-population-seasons.cjs) echo 420s ;;
+    # Au bord de la coupure le 07/12/2026, contrôles inchangés. conversations-staff : 101 à 116 s, puis 179 s sur 180 (47790123811, #1617).
+    tests/conversations-staff.cjs) echo 420s ;;
+    # vie-groupe-programme : 176 à 292 s sur 300. avance-jour-differe : 245 à 323 s sur 332 (6 runs de main).
+    tests/vie-groupe-programme.cjs|tests/avance-jour-differe.cjs) echo 600s ;;
+    # Rejeu du journal et banc v1 : barrage japonais préparé, une partie jouée puis des rejeux ; 81 à 141 s en local
+    # (03 et 07/12/2026). reprise-journal-banc-mele-strict : 92 à 98 s en local, coupée à 180 s en CI (Suites 4/17, run
+    # 47789903521). Budget ≈ 3 fois, contrôles inchangés.
+    tests/reprise-journal-banc-marque.cjs|tests/reprise-journal-banc-mele.cjs|tests/reprise-journal-banc-mele-strict.cjs) echo 420s ;;
     *) echo 180s ;;
   esac
 }

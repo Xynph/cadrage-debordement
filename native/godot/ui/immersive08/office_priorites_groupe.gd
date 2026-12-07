@@ -299,6 +299,8 @@ static func _titre_obligation(app: Control, action: Dictionary) -> String:
 		return "Entretien avec " + str(entretien.get("nom", "un joueur"))
 	if str(action.get("ouvrir", "")) == "conversation_staff":
 		return "Entretien avec " + str(load("res://ui/conversation_panneau.gd").courante_staff(app.model).get("nom", "ton staff"))
+	if str(action.get("ouvrir", "")) == "conversation_groupe":
+		return "Réunion du groupe"
 	if str(action.get("ouvrir", "")) == "rendez_vous":
 		var reunions: Variant = app.model.get("clubLife", {}).get("clubMeetings")
 		var candidats: Array = []
@@ -325,6 +327,9 @@ static func _ouvrir_obligation(app: Control, action: Dictionary) -> void:
 		return
 	if str(action.get("ouvrir", "")) == "conversation_staff":
 		load("res://ui/conversation_panneau.gd").ouvrir(app, true)
+		return
+	if str(action.get("ouvrir", "")) == "conversation_groupe":
+		load("res://ui/conversation_panneau.gd").ouvrir(app, false, true)
 		return
 	if str(action.get("ouvrir", "")) == "rendez_vous":
 		var directeur: Variant = app.get("contextual_director")

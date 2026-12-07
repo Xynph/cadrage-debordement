@@ -1,10 +1,11 @@
 extends SceneTree
-# Écran Composition (choix de Léo du 19/11/2026 : variante 1 « Terrain au centre, candidats dessous » + encart
-# « Première ligne formée » de la variante 3), carrière Monde réelle, vrai moteur :
+# Écran Composition (maquette A « la feuille, comme FM » choisie par Léo le 07/12/2026 : terrain à gauche, une liste
+# titulaires / remplaçants / hors groupe à droite ; face-à-face, doublures + candidats et première ligne en onglets),
+# carrière Monde réelle, vrai moteur :
 #  - tout ce qui a l'air cliquable change d'écran, de poste, de tri ou envoie une commande ; aucune Window ouverte ;
 #  - aucune couleur or dans l'écran (l'or est réservé à Continuer, dans la coque) ;
 #  - terrain vertical vert (option A de Léo, 22/11/2026) : attaque vers le haut, avants en haut, arrière en bas ;
-#    candidats sous le banc, encart première ligne sur les n° 1-3 / 16-18 ;
+#    candidats dans l'onglet Doublures, encart première ligne sur les n° 1-3 / 16-18 ;
 #  - clavier : Espace prend puis pose (échange réel), Échap annule, Suppr libère (confirmation), I carte joueur ;
 #  - vraie souris : glisser-déposer (échange réel), clic sur une carte, survol d'un nom = carte joueur ; clic = fiche ;
 #  - sous-page « Tireurs et lanceur » avec retour, Échap et historique.
@@ -156,6 +157,23 @@ func composition() -> void:
 	app._navigate("Composition")
 	await settle(10)
 
+## Onglet du panneau de droite : "feuille", "face", "doublures" ou "premiere".
+func vue(cle: String) -> void:
+	var onglet := named("TacticsVue_" + cle) as Button
+	check(onglet != null, "Onglet du panneau présent : " + cle)
+	if onglet == null: return
+	onglet.pressed.emit()
+	await settle()
+
+## Candidats d'une place : appui sur son maillot (ou sa ligne du banc) ; le second appui ouvre l'onglet Doublures.
+func choisir_poste(numero: int) -> void:
+	if named("LineupSlot%02d" % numero) == null: await vue("feuille") # le banc est dans la liste
+	(named("LineupSlot%02d" % numero) as Button).pressed.emit()
+	await settle()
+	if named("TacticsCandidateRows") == null:
+		(named("LineupSlot%02d" % numero) as Button).pressed.emit()
+		await settle()
+
 const ENTETE := ["CompositionTitle", "TacticsValidity", "TacticsCountStarters", "TacticsCountBench", "TacticsCountFrontRow", "LineupAutomatic", "LineupRoles", "TacticsValidate", "TacticsFixtureHome", "TacticsFixtureAway", "TacticsFixtureCompetition", "TacticsFixtureDate", "TacticsFixtureVenue", "TacticsFixturePlace", "TacticsPlanSummary", "TacticsDefenseSummary"]
 
 ## En-tête visuel (demande de Léo du 22/11/2026) : pastilles et bandeau sans chevauchement ni texte coupé (1920 et
@@ -274,21 +292,22 @@ func run() -> void:
 	if is_instance_valid(app.coach): app.coach.close()
 	await composition()
 
-	# 1. Disposition de la variante 1.
+	# 1. Disposition de la maquette A.
 	var page := named("ImmersiveTactics")
 	check(page != null, "Écran Composition construit")
 	if page == null: finish(); return
 	check(named("TacticsOutside") == null and named("TacticsIdentity") == null and named("Art_tactics_briefing") == null, "Plus d'ancienne composition (hors groupe, identité de jeu, bandeau photo)")
 	var pitch := named("TacticsPitch")
+	var panneau := named("TacticsFeuille")
 	var bench := named("TacticsBench")
-	var impact := named("TacticsImpact")
-	var under := named("TacticsCandidates")
-	check(pitch != null and bench != null and impact != null and under != null, "Terrain, banc, impact et candidats")
-	if pitch != null and bench != null and impact != null and under != null:
+	check(pitch != null and panneau != null and bench != null, "Terrain, liste et banc")
+	check(named("TacticsImpact") == null and named("TacticsCandidates") == null, "Face-à-face et candidats derrière leurs onglets")
+	if pitch != null and panneau != null and bench != null:
 		var rp := pitch.get_global_rect()
 		check(rp.size.y > rp.size.x * 1.25 and rp.size.y < rp.size.x * 1.7, "Terrain vertical, en-buts en haut et en bas (%s)" % str(rp.size))
-		check(rp.end.x <= bench.get_global_rect().position.x + 1 and bench.get_global_rect().end.x <= impact.get_global_rect().position.x + 1, "Terrain, banc, impact de gauche à droite")
-		check(under.get_global_rect().position.y >= bench.get_global_rect().end.y - 1 and under.get_global_rect().position.x >= rp.end.x - 1, "Candidats sous le banc, à droite du terrain")
+		check(rp.end.x <= panneau.get_global_rect().position.x + 1 and bench.get_global_rect().position.x >= rp.end.x, "Terrain à gauche, la liste à droite")
+		check(named("TacticsRow01").get_global_rect().end.y <= named("TacticsRow15").get_global_rect().position.y + 1 and named("TacticsRow15").get_global_rect().end.y <= bench.get_global_rect().position.y + 1, "Titulaires puis remplaçants dans la même liste")
+		check(bench.get_global_rect().end.y <= named("TacticsOutsideHeader").get_global_rect().position.y + 1, "Hors groupe sous les remplaçants")
 		# Attaque vers le haut : avants devant (en haut), arrière au fond (en bas), pastille « ▲ ATTAQUE » en haut.
 		var centre := func(n: int) -> float: return named("LineupSlot%02d" % n).get_global_rect().get_center().y if named("LineupSlot%02d" % n) != null else -1.0
 		check(centre.call(2) < centre.call(8) and centre.call(8) < centre.call(9) and centre.call(9) < centre.call(12) and centre.call(12) < centre.call(15), "Avants en haut, charnière, centres, arrière en bas")
@@ -298,6 +317,13 @@ func run() -> void:
 			var carte := named("LineupSlot%02d" % (i + 1))
 			check(carte != null and rp.encloses(carte.get_global_rect()), "Carte du n° %d dans le terrain" % (i + 1))
 	check(named("BenchPlayerRows") != null and named("BenchPlayerRows").get_child_count() == 8, "Banc : huit places")
+	# Niveau : une seule lettre par ligne, la même que sur le maillot.
+	var ecarts: Array[String] = []
+	for i in 15:
+		var maillot := named("TacticsPositionRating%02d" % (i + 1))
+		var ligne_note := named("TacticsRowRating%02d" % (i + 1))
+		if maillot == null or ligne_note == null or str(maillot.get_meta("lettre")) != str(ligne_note.get_meta("lettre")) or "?" in str(ligne_note.get_meta("lettre")): ecarts.append(str(i + 1))
+	check(ecarts.is_empty(), "Niveau de la liste = niveau du maillot : " + ", ".join(ecarts))
 	var bar: VScrollBar = (app.body_scroll as ScrollContainer).get_v_scroll_bar()
 	check(bar.max_value <= bar.page + 1, "1920 × 1080 : l'écran tient sans défiler (%s / %s)" % [str(bar.max_value), str(bar.page)])
 	check(couleurs_or(page).is_empty(), "Aucun aplat doré dans l'écran (Continuer le porte seul) : " + ", ".join(couleurs_or(page)))
@@ -313,9 +339,12 @@ func run() -> void:
 			var style := (noeud as Control).get_theme_stylebox(nom) as StyleBoxFlat
 			if style != null and style.bg_color.a >= .5 and (style.corner_radius_top_left <= 0 or style.corner_radius_bottom_right <= 0): droits.append(str(noeud.name) + "/" + nom)
 	check(droits.is_empty(), "Aucun fond à angles droits dans l'écran (charte §3) : " + ", ".join(droits.slice(0, 6)))
-	for id in ["TacticsBench", "TacticsImpact", "TacticsCandidates"]:
+	for paire_vue: Array in [["feuille", "TacticsFeuille"], ["face", "TacticsImpact"], ["doublures", "TacticsCandidates"], ["feuille", "TacticsFeuille"]]:
+		await vue(paire_vue[0])
+		var id: String = paire_vue[1]
 		var bloc_style := named(id).get_theme_stylebox("panel") as StyleBoxFlat if named(id) != null else null
 		check(bloc_style != null and bloc_style.corner_radius_top_left == maxi(3, C.px(Charte.RAYON_PANNEAU)), "Panneau %s : rayon 18 (charte §3)" % id)
+	page = named("ImmersiveTactics") # chaque onglet du panneau redessine l'écran
 	var onglet := named("TacticsTab0") as Button
 	if onglet == null: onglet = named("TacticsTab3") as Button
 	var onglet_style := onglet.get_theme_stylebox("normal") as StyleBoxFlat if onglet != null else null
@@ -330,10 +359,10 @@ func run() -> void:
 	await capture("composition-1920")
 	await entete_visuel()
 
-	# 2. Choisir des postes : terrain, banc, doublures ; candidats dessous, sans fenêtre.
+	# 2. Choisir des postes : terrain, banc, doublures ; candidats dans l'onglet Doublures, sans fenêtre.
+	await vue("feuille")
 	for numero in [5, 12, 19]:
-		(named("LineupSlot%02d" % numero) as Button).pressed.emit()
-		await settle()
+		await choisir_poste(numero)
 		check(app.selected_slot == numero - 1 and str((named("TacticsCandidatesTitle") as Label).text).contains("N° %d" % numero), "Poste n° %d : ses candidats dessous" % numero)
 	(named("TacticsDepth07") as Button).pressed.emit()
 	await settle()
@@ -342,8 +371,7 @@ func run() -> void:
 
 	# 3. Encart « Première ligne formée » (emprunt de la variante 3) sur le n° 16, absent sur le n° 7.
 	check(named("TacticsFrontRowRule") == null, "Pas d'encart première ligne sur le n° 7")
-	(named("LineupSlot16") as Button).pressed.emit()
-	await settle()
+	await choisir_poste(16)
 	var encart := named("TacticsFrontRowRule")
 	check(encart != null, "Encart première ligne sur le n° 16")
 	if encart != null:
@@ -355,8 +383,7 @@ func run() -> void:
 		await capture("composition-premiere-ligne-1920")
 
 	# 4. Candidats : tri, filtre, non qualifié grisé avec sa raison, affectation réelle.
-	(named("LineupSlot10") as Button).pressed.emit()
-	await settle()
+	await choisir_poste(10)
 	# 4 bis. Liste des candidats : le pourcentage de condition ne touche jamais le statut (2560 et 1920).
 	for taille in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 		root.size = taille
@@ -402,8 +429,7 @@ func run() -> void:
 		var id := str(ligne.get_meta("player_id", ""))
 		if id in eligibles and Selection.source(app.model, id) < 0 and hors_groupe.is_empty(): hors_groupe = id
 	# Le moteur ne restreint par qualification que la première ligne (loi 3) : un non qualifié se cherche au n° 1.
-	(named("LineupSlot01") as Button).pressed.emit()
-	await settle()
+	await choisir_poste(1)
 	var pilier: Array = Selection.slot(app.model, 0).get("eligibleIds", [])
 	var non_qualifie: Button = null
 	for ligne in named("TacticsCandidateRows").get_children():
@@ -423,8 +449,7 @@ func run() -> void:
 	check(not hors_groupe.is_empty(), "Un joueur hors groupe qualifié au n° 10")
 	if not hors_groupe.is_empty():
 		var entrant := hors_groupe
-		(named("LineupSlot10") as Button).pressed.emit()
-		await settle()
+		await choisir_poste(10)
 		var ligne_entrant := named("TacticsCandidate_" + entrant.validate_node_name()) as Button
 		check(ligne_entrant != null, "Le candidat hors groupe est dans la liste du n° 10")
 		if ligne_entrant != null: ligne_entrant.pressed.emit()
@@ -524,10 +549,9 @@ func run() -> void:
 	await settle()
 	check(str(Selection.slot(app.model, 5).get("playerId")) == sixieme, "Suppr puis Annuler : le n° 6 reste")
 
-	# 5 ter. Hors groupe : tout le reste de l'effectif en tuiles, filtres par ligne, glisser-déposer à la vraie souris.
+	# 5 ter. Hors groupe : tout le reste de l'effectif en lignes, filtres par ligne, glisser-déposer à la vraie souris.
 	await composition()
-	(named("TacticsBottomOutside") as Button).pressed.emit()
-	await settle()
+	await vue("feuille")
 	var hors_hg: Array = Vertical.hors_groupe_joueurs(app)
 	check(named("TacticsHorsGroupe") != null and named("TacticsOutsideTiles") != null and named("TacticsOutsideTiles").get_child_count() == hors_hg.size(), "Hors groupe : une tuile par joueur hors feuille (%d)" % hors_hg.size())
 	var coupes_hg: Array[String] = []
@@ -590,6 +614,8 @@ func run() -> void:
 		check(str(Selection.slot(app.model, 0).get("playerId")) == avant_1, "Refus : le n° 1 ne change pas")
 	# Banc → terrain : un remplaçant glissé sur une place du XV qu'il peut tenir (échange).
 	await composition()
+	(named("TacticsOutsideScroll") as ScrollContainer).scroll_vertical = 0
+	await settle()
 	var paire_hg := []
 	for b in range(15, 23):
 		var id_b_hg := str(Selection.slot(app.model, b).get("playerId"))
@@ -600,16 +626,19 @@ func run() -> void:
 		if not paire_hg.is_empty(): break
 	check(not paire_hg.is_empty(), "Un remplaçant éligible à une place du XV")
 	if not paire_hg.is_empty():
+		(named("TacticsOutsideScroll") as ScrollContainer).ensure_control_visible(named("LineupSlot%02d" % (paire_hg[0] + 1)))
+		await settle()
 		await glisser_souris(named("LineupSlot%02d" % (paire_hg[0] + 1)).get_global_rect().get_center(), named("LineupSlot%02d" % (paire_hg[1] + 1)).get_global_rect().get_center())
 		check(str(Selection.slot(app.model, paire_hg[1]).get("playerId")) == paire_hg[2], "Banc n° %d → terrain n° %d : affectation réelle" % [paire_hg[0] + 1, paire_hg[1] + 1])
 	# Retour au hors_hg groupe : le n° 20 glissé sur le panneau Hors groupe quitte la feuille.
 	await composition()
 	var vingt_hg := str(Selection.slot(app.model, 19).get("playerId"))
-	await glisser_souris(named("LineupSlot20").get_global_rect().get_center(), named("TacticsHorsGroupe").get_global_rect().get_center() + Vector2(0, 40))
+	(named("TacticsOutsideScroll") as ScrollContainer).ensure_control_visible(named("TacticsOutsideHeader"))
+	await settle()
+	await glisser_souris(named("LineupSlot20").get_global_rect().get_center(), named("TacticsOutsideHeader").get_global_rect().get_center())
 	check(Selection.slot(app.model, 19).get("playerId") == null and Selection.source(app.model, vingt_hg) < 0, "Place du banc glissée sur le hors groupe : le joueur quitte la feuille")
 	app._command("auto_lineup")
 	await wait_idle()
-	Selection.state(app).bas = "candidats"
 
 	# 6. Noms : survol = carte joueur (Control, aucune fenêtre), clic = fiche complète.
 	await composition()
@@ -683,12 +712,14 @@ func run() -> void:
 	await entrainement_facon_effectif()
 	app.management_ui.tactique_onglet = 0
 	await composition()
+	await vue("face")
 	var dossier := named("TacticsOpponentFile") as Button
 	if dossier != null:
 		dossier.pressed.emit()
 		await settle()
 		check(app.route == "Préparation", "TacticsOpponentFile ouvre Préparation")
 	await composition()
+	await vue("feuille")
 	(named("BenchSort_name") as Button).pressed.emit()
 	await settle()
 	check(app.management_ui.bench_reading.key == "name", "Tri du banc par nom")
@@ -716,6 +747,7 @@ func run() -> void:
 	# 8 bis. Relecture du 19/11 : noms de Vigilance et de la bulle de Gabi cliquables (fiche + mini-fiche), duels vers
 	# le dossier adverse, avertissements en menu déroulant, « Libérer » avec confirmation, charge individuelle en sous-page.
 	await composition()
+	await vue("face")
 	var sous_80 := 0
 	for index in 23:
 		var forme: Variant = Selection.occupant(app.model, index).get("condition")
@@ -734,9 +766,10 @@ func run() -> void:
 		await settle()
 		check(app.route == "Préparation", "Duel « Mêlée » : ouvre le dossier adverse")
 		await composition()
+	await vue("premiere")
 	check(named("TacticsFrontRowName01") == null or named("TacticsFrontRowName01").has_meta("carte_joueur"), "Encart : noms → fiche + carte joueur")
-	(named("LineupSlot03") as Button).pressed.emit()
-	await settle()
+	await vue("feuille")
+	await choisir_poste(3)
 	var titulaire := str(Selection.slot(app.model, 2).get("playerId"))
 	(named("TacticsCandidate_" + titulaire.validate_node_name()) as Button).pressed.emit()
 	await settle()

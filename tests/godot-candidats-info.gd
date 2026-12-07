@@ -50,6 +50,8 @@ func controler(taille: Vector2i) -> void:
 		var b := noeud as Button
 		if b.is_visible_in_tree() and b.text.strip_edges() == "Compris": b.pressed.emit()
 	await settle(6)
+	(named("TacticsVue_doublures") as Button).pressed.emit() # candidats du poste (maquette A, 07/12/2026)
+	await settle(6)
 	var tri := named("CandidateSort_positions")
 	check(tri != null, "%s : titre de la colonne Postes" % str(taille))
 	if tri == null: return

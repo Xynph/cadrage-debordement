@@ -206,7 +206,8 @@ func synthetic() -> void:
 	check(absf(ring.bar.value - 0.5) < 0.01, "Continuer : 2 jours sur 4 = 50 %% (%.2f)" % ring.bar.value)
 	check(not ring.detail.visible, "Continuer : plus de ligne « Arrêt prévu » (%s)" % ring.detail.text)
 	check(ring.stop_button.visible and not ring.stop_button.disabled, "Continuer : croix présente")
-	check(gold_clickable(ring) == 0, "Continuer : aucun bouton ni contrôle cliquable doré (la carte du jour n'est pas cliquable)")
+	# Maquette B (07/12) : un seul aplat doré cliquable, « Arrêter » (l'action principale de la fenêtre).
+	check(gold_clickable(ring) == 1 and gold_on(ring.halt_button), "Continuer : seul « Arrêter » est un contrôle cliquable doré (%d)" % gold_clickable(ring))
 	ring.stop_button.pressed.emit()
 	check(ring.stopping and stopped[0] == 1, "Continuer : la croix agit")
 	ring.finish({"days": 2, "to": "2026-11-19", "stop": {"label": "Jour de match", "detail": "Rien d'autre."}})

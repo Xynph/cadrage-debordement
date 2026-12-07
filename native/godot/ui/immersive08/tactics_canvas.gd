@@ -1,10 +1,10 @@
 extends RefCounted
-## Écran Composition (route « Composition », chapitre Tactique) — choix de Léo du 19/11/2026 : variante 1 « Terrain au
-## centre, candidats dessous » (design/ux/10-composition.md, direction-artistique/interface/revue-20261119) et l'encart
-## « Première ligne formée » de la variante 3. En-tête visuel (tactics_entete.gd : pastilles de la feuille, actions,
-## bandeau du match), onglets, puis terrain vertical, banc et doublures (tactics_vertical.gd, option
-## A de Léo du 22/11/2026), impact (tactics_impact.gd) et candidats (tactics_candidats.gd). Jamais de petite fenêtre : les choix annexes sont des
-## sous-pages (tactics_sous_pages.gd). L'interface n'écrit jamais l'état du jeu : commandes du moteur seulement.
+## Écran Composition (route « Composition », chapitre Tactique) — maquette A « la feuille, comme FM » choisie par Léo le
+## 07/12/2026 : terrain vertical à gauche (tactics_vertical.gd, niveau en grand sur les maillots), à droite UNE liste
+## titulaires / remplaçants / hors groupe (tactics_liste.gd) dont les onglets montrent le face-à-face (tactics_impact.gd),
+## les doublures avec les candidats du poste (tactics_candidats.gd) et la première ligne. En-tête visuel
+## (tactics_entete.gd : pastilles de la feuille, actions, bandeau du match). Jamais de petite fenêtre : les choix annexes
+## sont des sous-pages (tactics_sous_pages.gd). L'interface n'écrit jamais l'état du jeu : commandes du moteur seulement.
 ## Exemple : page dédiée de la coque, `TacticsCanvas.build(app, canvas)`.
 const FocusLater := preload("res://ui/focus_later.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -19,6 +19,7 @@ const Impact = preload("res://ui/immersive08/tactics_impact.gd")
 const Candidats = preload("res://ui/immersive08/tactics_candidats.gd")
 const SousPages = preload("res://ui/immersive08/tactics_sous_pages.gd")
 const Vertical = preload("res://ui/immersive08/tactics_vertical.gd")
+const Liste = preload("res://ui/immersive08/tactics_liste.gd")
 const Roles = preload("res://ui/immersive08/tactics_roles.gd")
 const Cover = preload("res://ui/lineup_cover.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
@@ -28,6 +29,8 @@ const Entete = preload("res://ui/immersive08/tactics_entete.gd")
 const Onglets = preload("res://ui/immersive08/tactics_onglets.gd")
 ## Hauteur du gabarit (unités) ; largeur 2248 comme toutes les pages de la coque.
 const HAUTEUR := 1305.0
+## Composition en petite fenêtre (1280 × 720) : un peu plus courte, la page ne défile pas (seule la liste défile).
+const HAUTEUR_COMPACTE := 1270.0
 
 ## Page : Ctrl+Entrée valide la feuille depuis n'importe quel poste.
 class PageComposition extends Control:
@@ -41,15 +44,20 @@ class PageComposition extends Control:
 		# Valider change d'écran (cette page quitte l'arbre) : différé pour finir le traitement de la touche d'abord.
 		if bouton != null and not bouton.disabled: bouton.pressed.emit.call_deferred()
 
+static func hauteur(app: Control) -> float:
+	var composition := Selection.nation(app) or (SousPages.actuelle(app).is_empty() and Onglets.actuel(app) == 0)
+	return HAUTEUR_COMPACTE if composition and C.dense() else HAUTEUR
+
 static func build(app: Control, canvas: Control = null) -> Control:
 	var page := PageComposition.new()
 	page.name = "ImmersiveTactics"
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.custom_minimum_size = Vector2(2248, HAUTEUR) * C.density
+	var h := hauteur(app)
+	page.custom_minimum_size = Vector2(2248, h) * C.density
 	if canvas != null:
 		canvas.add_child(page)
-		canvas.custom_minimum_size.y = maxf(canvas.custom_minimum_size.y, HAUTEUR * C.density)
-		D.place(page, Rect2(0, 0, 2248, HAUTEUR))
+		canvas.custom_minimum_size.y = maxf(canvas.custom_minimum_size.y, h * C.density)
+		D.place(page, Rect2(0, 0, 2248, h))
 	app.selected_slot = clampi(int(app.selected_slot), 0, 22)
 	# Première ouverture sous le budget de 250 ms (tests/godot-portraits-prechauffage.gd) : la feuille et l'effectif sont
 	# indexés une fois pour toute la construction ; chaque fond naît avec le rayon de la charte (§3), sans passe après coup.
@@ -84,14 +92,12 @@ static func _construire(app: Control, page: Control) -> Control:
 	var avis: Dictionary = {} if nation else Impact.avis(app)
 	var bleus: Dictionary = {} if nation else _bleus_marques(app)
 	var premiere := Selection.premiere_ligne(app.model)
-	# Terrain vertical vert, banc en tuiles, doublures, impact (option A de Léo, 22/11/2026), candidats dessous à droite.
-	Vertical.build(app, page, choisir_cb, clavier_cb, avis, bleus, premiere)
-	# Bas à droite : candidats du poste choisi, ou tout le reste de l'effectif (« Hors groupe »), au choix en pilules.
-	# Alertes des sélections (Bleus, division fédérale) : pastilles de la ligne des onglets (Onglets.alertes), plus de bandeau.
-	if str(Selection.state(app).get("bas", "candidats")) == "hors_groupe":
-		Vertical.hors_groupe(app, page, Vertical.CANDIDATS, 0.0)
-	else:
-		Candidats.build(app, page, Vertical.CANDIDATS, premiere, choisir_cb, 0.0, 560.0, func(b: Control): Vertical.onglets_bas(app, b))
+	var bas := hauteur(app) - 4.0
+	Vertical.build(app, page, choisir_cb, clavier_cb, avis, bleus, bas)
+	# Feuille de la sélection : ses deux réglages de feuille et « Vider la feuille » sur la ligne des onglets.
+	if nation: app.tactics_nation.panneau(app, page, Rect2(1148, 132, 1100, 44))
+	Liste.build(app, page, bas, {"choisir": choisir_cb, "clavier": clavier_cb, "candidats": func(slot: int): montrer_candidats(app, slot),
+		"avis": avis, "bleus": bleus, "premiere": premiere, "adversaire": "" if nation else _adversaire(app)})
 	_restore_focus.call_deferred(app)
 	return page
 
@@ -104,7 +110,7 @@ static func _adversaire(app: Control) -> String:
 
 ## En-tête visuel (tactics_entete.gd) : titre, pastilles de la feuille, actions, bandeau du match.
 static func _entete(app: Control, page: Control) -> void:
-	Entete.build(app, page, {"choisir": func(slot: int): choisir(app, slot), "valider": func(): validate(app), "corriger": _place_a_corriger(app)})
+	Entete.build(app, page, {"choisir": func(slot: int): montrer_candidats(app, slot), "valider": func(): validate(app), "corriger": _place_a_corriger(app)})
 
 ## Première place à corriger : vide, sinon tenue par un joueur que le moteur n'y accepte plus ; -1 sinon.
 static func _place_a_corriger(app: Control) -> int:
@@ -164,7 +170,7 @@ static func pilule(page: Control, zone: Rect2, texte: String, nom: String, chois
 ## Onglets de la même page (tactics_onglets.gd) ; Composition déjà ouverte : focus sur les candidats du poste choisi.
 static func _ouvrir_onglet(app: Control, index: int) -> void:
 	if index == 0 and Onglets.actuel(app) == 0:
-		choisir(app, app.selected_slot)
+		montrer_candidats(app, app.selected_slot, true)
 		return
 	Onglets.choisir_onglet(app, index)
 
@@ -174,20 +180,38 @@ static func _bleus_marques(app: Control) -> Dictionary:
 	for e: Dictionary in bleus.get("echanges", []): marques[int(e.slot)] = true
 	return marques
 
-## Choisir une place (carte, ligne du banc, doublure, encart) : sa liste de candidats s'affiche dessous. Un second appui
-## sur la place déjà choisie met le focus sur le premier candidat (clavier : Entrée puis ↑ ↓).
+## Choisir une place (maillot, ligne de la liste) : elle est marquée sur le terrain et dans la liste. Un second appui
+## sur la place déjà choisie ouvre ses candidats, focus sur le premier (clavier : Entrée puis ↑ ↓).
 static func choisir(app: Control, index: int) -> void:
 	var etat := Selection.state(app)
-	if app.selected_slot == index and app.root_content.find_child("TacticsCandidateRows", true, false) != null:
-		_focus_candidat(app)
-		return
+	var vue := Liste.vue(app)
+	if app.selected_slot == index:
+		if app.root_content.find_child("TacticsCandidateRows", true, false) != null:
+			_focus_candidat(app)
+			return
+		if vue == "feuille":
+			montrer_candidats(app, index, true)
+			return
 	app.selected_slot = index
-	etat.bas = "candidats"
+	if vue in ["face", "premiere"]: etat.vue = "feuille"
 	etat.message = ""
 	etat.scroll = 0
+	etat.defiler = true
 	etat.focus = "LineupSlot%02d" % (index + 1)
 	app._render()
 	_restore_focus(app)
+
+## Candidats d'une place (onglet Doublures) : doublure, pastille de l'en-tête, avis du staff, « Candidats → ».
+static func montrer_candidats(app: Control, index: int, au_clavier: bool = false) -> void:
+	var etat := Selection.state(app)
+	app.selected_slot = index
+	etat.vue = "doublures"
+	etat.message = ""
+	etat.scroll = 0
+	etat.focus = "" if au_clavier else "LineupSlot%02d" % (index + 1)
+	app._render()
+	if au_clavier: _focus_candidat(app)
+	else: _restore_focus(app)
 
 static func _focus_candidat(app: Control) -> void:
 	var lignes: Node = app.root_content.find_child("TacticsCandidateRows", true, false)

@@ -258,7 +258,9 @@ func pacific() -> void:
 	check(not preparation.is_empty() and app.model.next==null,"Le moteur fournit l’attente du premier match")
 	app._navigate("Composition")
 	await settle()
+	await onglet_feuille("face") # le face-à-face est un onglet du panneau (maquette A, 07/12/2026)
 	check(app.find_child("TacticsNoReport",true,false)!=null and app.find_child("TacticsVigilance",true,false)!=null,"Tactique reste complète sans rapport sur le prochain adversaire")
+	await onglet_feuille("feuille")
 	app._navigate("Presse")
 	await settle()
 	var press_subhead := app.find_child("CompetitionSubhead",true,false) as Label
@@ -586,6 +588,13 @@ func nationale(compact: bool) -> void:
 	await worker()
 	check(app.bridge.last_response_ok and app.model.live is Dictionary and app.model.live.get("pair")==fixture.get("pair"),"Le match de Nationale démarre avec les deux vrais clubs")
 	parcours_fini = true
+
+## Onglet du panneau de droite de la Composition : "feuille", "face", "doublures" ou "premiere".
+func onglet_feuille(cle: String) -> void:
+	var onglet := app.find_child("TacticsVue_"+cle,true,false) as Button
+	check(onglet!=null,"Onglet de la composition : "+cle)
+	if onglet!=null: onglet.pressed.emit()
+	await settle()
 
 func champ(compact: bool) -> void:
 	var dimensions := "1280x720" if compact else "2560x1440"
@@ -1738,19 +1747,22 @@ func run() -> void:
 		var tactics: Control = app.find_child("ImmersiveTactics",true,false)
 		check(tactics != null,"Composition native de la maquette validée (variante 1 du 19/11)")
 		if tactics != null:
-			# Terrain au centre, banc puis impact à droite, candidats dessous (choix de Léo du 19/11/2026).
+			# Terrain à gauche, à droite le panneau à onglets : feuille (banc), face-à-face, doublures (maquette A, 07/12/2026).
+			await onglet_feuille("face")
+			var impact := app.find_child("TacticsImpact",true,false) as Control
+			var ri := impact.get_global_rect() if impact!=null else Rect2()
+			await onglet_feuille("doublures")
+			var under := app.find_child("TacticsCandidates",true,false) as Control
+			var ru := under.get_global_rect() if under!=null else Rect2()
+			await onglet_feuille("feuille")
 			var pitch := app.find_child("TacticsPitch",true,false) as Control
 			var bench := app.find_child("TacticsBench",true,false) as Control
-			var impact := app.find_child("TacticsImpact",true,false) as Control
-			var under := app.find_child("TacticsCandidates",true,false) as Control
-			check(pitch!=null and bench!=null and impact!=null and under!=null,"Terrain, banc, impact et candidats présents")
-			if pitch!=null and bench!=null and impact!=null and under!=null:
+			check(pitch!=null and bench!=null and ri.has_area() and ru.has_area(),"Terrain, banc, impact et candidats présents")
+			if pitch!=null and bench!=null and ri.has_area() and ru.has_area():
 				var rp := pitch.get_global_rect()
 				var rb := bench.get_global_rect()
-				var ri := impact.get_global_rect()
-				check(rp.end.x<=rb.position.x+1 and rb.end.x<=ri.position.x+1,"Terrain, puis banc, puis impact de gauche à droite")
-				# Terrain vertical (option A de Léo, 22/11/2026) : candidats sous le banc, à droite du terrain.
-				check(under.get_global_rect().position.y>=rb.end.y-1 and under.get_global_rect().position.x>=rp.end.x-1,"Candidats sous le banc, à droite du terrain")
+				check(rp.end.x<=rb.position.x+1 and rp.end.x<=ri.position.x+1,"Terrain à gauche du banc et de l'impact")
+				check(ru.position.x>=rp.end.x-1,"Candidats à droite du terrain")
 				check(rp.size.y>rp.size.x*1.25 and rp.size.y<rp.size.x*1.7,"Terrain vertical aux proportions du terrain (%s)" % str(rp.size))
 			for slot in 23:
 				var jersey: Button = app.find_child("LineupSlot%02d" % (slot+1),true,false)
@@ -1787,6 +1799,9 @@ func run() -> void:
 		await settle()
 		# Choix de Léo (19/11/2026) : un clic sur un poste remplit les candidats sous le terrain, jamais une fenêtre.
 		check(app.selected_slot==9,"Le bas de la carte 10 sélectionne son poste")
+		if app.find_child("TacticsCandidatesTitle",true,false)==null:
+			await click(app.find_child("LineupSlot10",true,false),Vector2(.97,.92)) # second appui : ses candidats
+			await settle()
 		var candidates_title := app.find_child("TacticsCandidatesTitle",true,false) as Label
 		check(candidates_title!=null and candidates_title.text.contains("N° 10"),"Les candidats du n° 10 s’affichent sous le terrain")
 		check(not visible_window(),"Aucune fenêtre ouverte par le choix d’un poste")
@@ -1827,6 +1842,9 @@ func run() -> void:
 		app.find_child("LineupSlot01",true,false).pressed.emit()
 		await settle()
 		check(app.selected_slot==0,"Le premier appui sélectionne le n° 1")
+		if app.find_child("TacticsCandidateRows",true,false)==null:
+			app.find_child("LineupSlot01",true,false).pressed.emit() # second appui : ses candidats
+			await settle()
 		check(app.find_child("TacticsFrontRowRule",true,false)!=null,"Encart « Première ligne formée » sur le n° 1")
 		var eligibility:Array=app.model.selection.slots[0].eligibleIds
 		var chosen:String=""

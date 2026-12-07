@@ -215,8 +215,8 @@ static func _position_footer(row: Control) -> void:
 	_fit_status(status,pixels,smallest)
 	if shortcuts==null: return
 	# Panneau de conversation ouvert (scène obligatoire) : ces touches ne font plus rien, le pied de page reste caché.
-	# Hors de l'arbre (app retirée pendant qu'un modèle arrive encore) : pas d'arbre à interroger.
-	shortcuts.visible=(compact or side_by_side) and (not row.is_inside_tree() or row.get_tree().root.find_child("ConversationEcran",true,false)==null)
+	# Ligne déjà sortie de l'arbre (coque en cours de reconstruction après une réponse du moteur) : pas d'arbre à fouiller.
+	shortcuts.visible=(compact or side_by_side) and row.is_inside_tree() and row.get_tree().root.find_child("ConversationEcran",true,false)==null
 	var shortcut_font := C.MEDIUM if compact else C.BODY
 	var shortcut_px := pixels if compact else maxi(12,C.px(17))
 	var shortcut_height := shortcut_font.get_height(shortcut_px)

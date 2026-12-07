@@ -1,0 +1,188 @@
+{
+ "version": 1,
+ "sujets": {
+  "consolider": {"titre":"Bonne série","ouverture":"grp.ouv.consolider"},
+  "repartir": {"titre":"Série noire","ouverture":"grp.ouv.repartir"},
+  "rebond": {"titre":"Le rebond","ouverture":"grp.ouv.rebond"}
+ },
+ "moments": {
+  "grp.ouv.consolider": {
+   "geste": ["Il se tient debout au milieu du vestiaire.","Les gars sont assis en cercle autour de lui."],
+   "dit": [
+    {"t":"Le groupe est là, coach. Après cette série, les gars attendent ton mot."},
+    {"t":"Tout le monde est là, coach. Les gars sont fiers de porter ce maillot en ce moment.","car":"Loyal"},
+    {"t":"Les gars sont réunis. Concrètement, ils veulent savoir ce qu’on fait de cette série.","car":"Exigeant"},
+    {"t":"… Ils sont tous là, coach. Je crois qu’ils attendent que tu parles.","car":"Discret"},
+    {"t":"Tout le monde est là. Moi, je veux qu’on aille plus loin, coach.","car":"Ambitieux"}
+   ],
+   "choix": ["grp.d.consolider.rassembler","grp.d.consolider.exiger","grp.d.consolider.apaiser"]
+  },
+  "grp.ouv.repartir": {
+   "geste": ["Il se tient debout au milieu du vestiaire.","Il croise les bras, le regard sur le groupe."],
+   "dit": [
+    {"t":"Les gars sont là, coach. Cette série fait mal. Ils attendent de t’entendre."},
+    {"t":"Le vestiaire est plein, coach. Les gars aiment ce club, ils veulent s’en sortir.","car":"Loyal"},
+    {"t":"Tout le monde est là. Concrètement, on peut pas continuer comme ça.","car":"Exigeant"},
+    {"t":"Le groupe est touché, coach. Certains doutent. Ils ont besoin de toi.","car":"Sensible"}
+   ],
+   "choix": ["grp.d.repartir.rassembler","grp.d.repartir.exiger","grp.d.repartir.apaiser"]
+  },
+  "grp.ouv.rebond": {
+   "geste": ["Il se tient debout au milieu du vestiaire.","Il sourit pour la première fois depuis longtemps."],
+   "dit": [
+    {"t":"Les gars sont là, coach. Cette victoire, ils l’attendaient depuis longtemps."},
+    {"t":"Tout le monde est là. Ça fait du bien de gagner, coach. On en veut encore.","car":"Competiteur"},
+    {"t":"… Ça soulage tout le monde, coach. Ils t’écoutent.","car":"Discret"}
+   ],
+   "choix": ["grp.d.rebond.rassembler","grp.d.rebond.exiger","grp.d.rebond.apaiser"]
+  },
+  "grp.cap.rassembler.bien": {
+   "geste": ["Des têtes acquiescent autour de lui.","Il pose la main sur l’épaule de son voisin."],
+   "dit": [
+    {"t":"Ça, ça parle aux gars. On reste soudés, coach."},
+    {"t":"C’est ça, le club. Les gars vont tout donner les uns pour les autres.","car":"Loyal"},
+    {"t":"Exactement ce qu’il fallait dire. Le groupe d’abord.","car":"Collectif"}
+   ]
+  },
+  "grp.cap.rassembler.neutre": {
+   "geste": ["Il hoche la tête, sans plus.","Quelques gars échangent un regard."],
+   "dit": [
+    {"t":"D’accord, coach. Les gars ont entendu."},
+    {"t":"Ensemble, d’accord. Encore faut-il le montrer sur le terrain.","car":"Exigeant"}
+   ]
+  },
+  "grp.cap.rassembler.mal": {
+   "geste": ["Un silence lourd tombe sur le vestiaire.","Il regarde ses chaussures."],
+   "dit": [
+    {"t":"Ensemble, ensemble… Les gars ont déjà entendu ça, coach."},
+    {"t":"Des belles paroles. Moi, je veux des actes.","car":"Ambitieux"}
+   ]
+  },
+  "grp.cap.exiger.bien": {
+   "geste": ["Il hoche la tête, mâchoires serrées.","Le vestiaire se tait un instant."],
+   "dit": [
+    {"t":"Message reçu. Ça secoue, mais les gars encaissent."},
+    {"t":"C’est dur à entendre, mais il fallait le dire, coach.","car":"Exigeant"},
+    {"t":"Ça pique. On te répondra sur le terrain.","car":"Competiteur"}
+   ]
+  },
+  "grp.cap.exiger.neutre": {
+   "geste": ["Il souffle, puis acquiesce.","Quelques gars se raidissent sur le banc."],
+   "dit": [
+    {"t":"Compris, coach. Ça va piquer, mais c’est entendu."},
+    {"t":"… D’accord. On va s’y mettre.","car":"Discret"}
+   ]
+  },
+  "grp.cap.exiger.mal": {
+   "geste": ["Des regards se baissent.","Il serre les dents."],
+   "dit": [
+    {"t":"Ça passe mal, coach. Les gars se sentent pointés du doigt."},
+    {"t":"Ça fait mal, ça. Certains baissent la tête.","car":"Sensible"},
+    {"t":"Pointer les gars, c’est pas comme ça qu’on va les protéger.","car":"Protecteur"}
+   ]
+  },
+  "grp.cap.apaiser.bien": {
+   "geste": ["Les épaules se relâchent dans le vestiaire.","Il sourit franchement."],
+   "dit": [
+    {"t":"Ça fait du bien de l’entendre, coach. Les gars respirent."},
+    {"t":"Merci, coach. Les gars en avaient vraiment besoin.","car":"Sensible"},
+    {"t":"C’est le bon mot. J’ai vu les plus jeunes sourire.","car":"Protecteur"}
+   ]
+  },
+  "grp.cap.apaiser.neutre": {
+   "geste": ["Il hoche la tête.","Le vestiaire se détend un peu."],
+   "dit": [
+    {"t":"D’accord. Ça détend un peu le vestiaire."},
+    {"t":"Les gars apprécient, coach. Ils restent concentrés.","car":"Loyal"}
+   ]
+  },
+  "grp.cap.apaiser.mal": {
+   "geste": ["Il fronce les sourcils.","Quelques gars soupirent."],
+   "dit": [
+    {"t":"Les gars voulaient plus que ça, coach."},
+    {"t":"On a pas besoin d’être rassurés. On a besoin d’un cap.","car":"Exigeant"},
+    {"t":"Souffler ? Moi, je veux gagner, pas souffler.","car":"Competiteur"}
+   ]
+  },
+  "grp.relance": {
+   "dit": [
+    {"t":"Et maintenant, coach, on fait quoi ?"},
+    {"t":"Concrètement, coach : qu’est-ce qu’on change ?","car":"Exigeant"},
+    {"t":"… Et maintenant, coach ?","car":"Discret"},
+    {"t":"Les gars veulent savoir où on va, coach.","car":"Loyal"}
+   ],
+   "choix": ["grp.r.franchise","grp.r.collectif","grp.r.conclure"]
+  },
+  "grp.voix": {
+   "geste": ["Il se lève au fond du vestiaire.","Il parle sans regarder personne.","Les têtes se tournent vers lui."],
+   "dit": [
+    {"t":"Moi, j’ai un truc à dire, coach. Je me sens à l’écart de tout ça."},
+    {"t":"Moi, ces séries, je les vis du banc. Ça me va pas.","car":"Ambitieux"},
+    {"t":"… Je peux parler ? J’ai l’impression de plus compter pour personne.","car":"Sensible"},
+    {"t":"Concrètement, coach, certains ici n’ont plus leur chance.","car":"Exigeant"},
+    {"t":"Je vais le dire franchement : je mérite mieux que ce que j’ai.","car":"Competiteur"},
+    {"t":"… Moi, je me sens un peu oublié, coach.","car":"Discret"}
+   ],
+   "choix": ["grp.v.ecoute","grp.v.collectif","grp.v.exigence"]
+  },
+  "grp.voix.fin.bien": {
+   "dit": [
+    {"t":"Merci, coach. Ça fait du bien d’être entendu."},
+    {"t":"OK. Je vais te le prouver.","car":"Ambitieux"},
+    {"t":"Merci… Ça me touche.","car":"Sensible"}
+   ]
+  },
+  "grp.voix.fin.neutre": {
+   "dit": [
+    {"t":"D’accord. Je garde ça en tête."},
+    {"t":"Admettons. Le terrain dira le reste.","car":"Competiteur"}
+   ]
+  },
+  "grp.voix.fin.mal": {
+   "dit": [
+    {"t":"Comme d’habitude, quoi."},
+    {"t":"Tu sais déjà ce que j’en pense.","car":"Ambitieux"},
+    {"t":"… Laisse tomber.","car":"Discret"}
+   ]
+  },
+  "grp.cap.fin.bien": {
+   "geste": ["Il frappe dans ses mains.","Il se tourne vers le groupe."],
+   "dit": [
+    {"t":"Allez, les gars, on y va. Merci, coach."},
+    {"t":"Pour le club. Allez, tout le monde au boulot.","car":"Loyal"},
+    {"t":"C’est clair pour tout le monde. Au travail.","car":"Exigeant"}
+   ]
+  },
+  "grp.cap.fin.neutre": {
+   "geste": ["Il se tourne vers le groupe.","Il ouvre la porte du vestiaire."],
+   "dit": [
+    {"t":"Bon. On retourne bosser."},
+    {"t":"… On y va, les gars.","car":"Discret"}
+   ]
+  },
+  "grp.cap.fin.mal": {
+   "geste": ["Il se lève sans un mot de plus.","Le vestiaire se vide en silence."],
+   "dit": [
+    {"t":"On va faire avec, coach. Allez, on y retourne."},
+    {"t":"Le groupe tiendra, coach. Mais c’était pas simple.","car":"Exigeant"}
+   ]
+  }
+ },
+ "phrases": {
+  "grp.d.consolider.rassembler": {"nature":"collectif","decision":"rassembler","texte":"Cette série, c’est celle de tout le groupe. On continue ensemble."},
+  "grp.d.consolider.exiger": {"nature":"exigence","decision":"exiger","texte":"On gagne, et rien n’est acquis. Même exigence à chaque séance."},
+  "grp.d.consolider.apaiser": {"nature":"soutien","decision":"apaiser","texte":"Le travail paie. On a le droit d’en profiter, sans se crisper."},
+  "grp.d.repartir.rassembler": {"nature":"collectif","decision":"rassembler","texte":"Personne ne lâche personne. On s’en sort ensemble, tous."},
+  "grp.d.repartir.exiger": {"nature":"exigence","decision":"exiger","texte":"Ça suffit. Chacun se regarde et élève son niveau, dès cette semaine."},
+  "grp.d.repartir.apaiser": {"nature":"soutien","decision":"apaiser","texte":"On traverse une mauvaise passe. Personne n’est seul, on respire."},
+  "grp.d.rebond.rassembler": {"nature":"collectif","decision":"rassembler","texte":"Cette victoire, on l’a arrachée ensemble. On garde ce lien."},
+  "grp.d.rebond.exiger": {"nature":"exigence","decision":"exiger","texte":"Une victoire ne fait pas une saison. On reste au travail."},
+  "grp.d.rebond.apaiser": {"nature":"soutien","decision":"apaiser","texte":"Ça fait du bien. On souffle un peu, on l’a mérité."},
+  "grp.r.franchise": {"nature":"franchise","texte":"On garde le même plan. Il faut juste mieux l’appliquer."},
+  "grp.r.collectif": {"nature":"collectif","texte":"Chacun tire dans le même sens. Le reste suivra."},
+  "grp.r.conclure": {"nature":"conclure","texte":"C’est tout pour aujourd’hui. Au travail."},
+  "grp.v.ecoute": {"nature":"ecoute","texte":"Je t’entends. Ce que tu ressens compte aussi."},
+  "grp.v.collectif": {"nature":"collectif","texte":"Ici, chacun a sa place. La tienne aussi."},
+  "grp.v.exigence": {"nature":"exigence","texte":"Ta place, elle se gagne à l’entraînement. Comme pour tout le monde."}
+ }
+}

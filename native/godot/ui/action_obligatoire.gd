@@ -97,6 +97,8 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		load("res://ui/conversation_panneau.gd").ouvrir(app)
 	elif str(action.ouvrir) == "conversation_staff":
 		load("res://ui/conversation_panneau.gd").ouvrir(app, true)
+	elif str(action.ouvrir) == "conversation_groupe":
+		load("res://ui/conversation_panneau.gd").ouvrir(app, false, true)
 	elif str(action.ouvrir) == "rendez_vous":
 		var directeur: Variant = app.get("contextual_director")
 		if is_instance_valid(directeur): directeur.render_if_needed()

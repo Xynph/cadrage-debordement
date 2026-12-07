@@ -64,6 +64,12 @@ static var _legacy_jeunes: RegEx
 static var _legacy_academy: RegEx
 static var _legacy_injury: RegEx
 
+const REUNION_GROUPE := {
+	"rassembler": "Vestiaire : rassembler · Moral ▲ · Cohésion ▲▲",
+	"exiger": "Vestiaire : exiger · Moral ▼ · Cohésion ▲▲",
+	"apaiser": "Vestiaire : apaiser · Moral ▲▲ · Cohésion ▲",
+}
+
 static func news_at(model: Dictionary, index: int, contracts_link: String, straight_apostrophe: bool = true, label_agreement: bool = false) -> String:
 	var messages: Array = model.get("messages", [])
 	var source := str(messages[index])
@@ -88,6 +94,11 @@ static func news_at(model: Dictionary, index: int, contracts_link: String, strai
 	return result
 
 static func news(source: String) -> String:
+	# Réunion du groupe (dist/v39.js) : le manager lit des tendances, pas les chiffres du moteur. Affichage seul, la
+	# sauvegarde garde son texte.
+	if source.begins_with("Vestiaire : "):
+		for choix: String in REUNION_GROUPE:
+			if source.begins_with("Vestiaire : " + choix + " · moral "): return REUNION_GROUPE[choix]
 	# Le texte brut de cette annonce sert à calculer son identifiant de courrier.
 	# Ancien courrier de rachat : « d’un association » devient « d’une association » (le nom de la division promise n’est pas comparé).
 	var rachat_association := " à un mécène."

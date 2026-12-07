@@ -141,6 +141,7 @@ static func lier_info(app: Control, controle: Control, player_id: String, source
 		if (meta is float or meta is int) and float(meta) > taille: ligne_h = float(meta)
 		var y := (ligne_h - taille) / 2.0 if dehors else (2.0 if dedans else (controle.size.y - taille) / 2.0)
 		info.position = Vector2(x, y)
+		if controle.has_meta("info_a"): info.position = controle.get_meta("info_a")
 	controle.resized.connect(poser)
 	# L'échelle réelle n'est connue qu'une fois dans l'arbre : la zone est recalée à l'entrée.
 	info.tree_entered.connect(poser, CONNECT_DEFERRED)
@@ -149,6 +150,12 @@ static func lier_info(app: Control, controle: Control, player_id: String, source
 	lier(app, info, player_id, source, direct)
 	info.set_meta("carte_info", true)
 	return info
+
+## Place imposée au (i) d'un nom (pixels, repère du nom) : maillots de la Composition, quand il ne tient pas à côté.
+static func deplacer_info(controle: Control, position: Vector2) -> void:
+	controle.set_meta("info_a", position)
+	for enfant in controle.get_children():
+		if enfant.name.begins_with("CarteJoueurInfo_"): (enfant as Control).position = position
 
 ## Écran de match (pas de bouton (i)) : un clic sur le nom ouvre la carte (re-clic ou clic ailleurs la ferme), rien au survol.
 static func lier_clic(app: Control, controle: Control, player_id: String, source: String = "squad", direct: Callable = Callable()) -> void:

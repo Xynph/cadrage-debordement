@@ -213,7 +213,10 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  const worldRanked=(s,id=leagueId(s))=>rows(s,id).map(r=>({...s.clubs[r.clubId],...r,id:r.clubId}));
  function worldLabel(s){if(s.phase==='ended')return'Saison terminée';const f=userFixture(s);return f?`${REG.leagues.find(l=>l.id===f.competitionId)?.name||({champions:'Coupe continentale Élite',challenge:'Coupe continentale Accession',access:'Barrage d’accession','jlo-d1-d2':'Barrage Japon D1 / D2','access-nationale':'Barrage Accession / Fédérale'})[f.competitionId]||f.competitionId} · ${f.phase==='league'||f.phase==='pool'?'Journée '+(f.round+1):({barrage:'Barrages',elimination:'Match de barrage',quarter:'Quarts de finale',semi:'Demi-finales',final:'Finale',r16:'Huitièmes de finale',access:'Barrage d’accession','third-place':'Petite finale',promotion:'Manche '+(f.round+1)})[f.phase]||f.phase}`:'Semaine '+(s.round+1)+' · Préparation';}
  function installFixture(s,f){
-  const item=fixtureShape(s,f);delete item.renvoiScoreVersion;
+  const item=fixtureShape(s,f);delete item.bancVersion;delete item.renvoiScoreVersion;
+  // Banc v1 (dist/rugby.js, Règle 3) : seules les rencontres mises au calendrier par une action du lot y ont droit ;
+  // celles d'une carrière d'avant le lot, déjà au calendrier, gardent l'ancien banc (matchs de l'IA compris).
+  if(typeof bancRegime==='function'&&bancRegime()===BANC_VERSION)item.bancVersion=BANC_VERSION;
   // Renvoi disputé après des points (dist/restarts.js) : seules les rencontres mises au calendrier depuis le lot y ont droit.
   if(typeof versionRenvoiScoreCreation!=='undefined'&&versionRenvoiScoreCreation===1)item.renvoiScoreVersion=1;
   check(Number.isInteger(item.week)&&item.week>=0&&item.week<WEEKS,'date hors saison.');
@@ -494,6 +497,14 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   if(seniorCalibration)seniorCalibration.apply(players,SOURCES,{clubId:id,leagueId:REG.clubs[id].leagueId,registry:REG},{ratingsOnly:!full});
   return players;
  }
+ // Aperçu de création d'une carrière avec repère nomsNationaliteVersion : noms de la base renommés par start(),
+ // même calcul sur des copies (tous les effectifs de départ), gardé une fois calculé ; null sans le module.
+ let previewNames=null;
+ function previewBaseNames(){
+  if(typeof nativeNomsNationalite==='undefined')return null;
+  previewNames??=new Map(nativeNomsNationalite.renommerBase(REG.clubs.flatMap(c=>initialRoster(c).map(p=>({id:p.id,name:p.name})))).map(([id,,name])=>[id,name]));
+  return previewNames;
+ }
  // Aperçu de création (club_preview, aucune carrière) : rencontres initiales de la saison 1, celles que
  // newSeason(S,true,dailyCalendar) installe à la création (même construction, sans état ni tirage).
  function previewFixtures(dailyCalendar=false){
@@ -506,7 +517,9 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  const packTalents=()=>typeof nativePackTalents!=='undefined'&&nativePackTalents&&seniorCalibration?.calibrateAdded?nativePackTalents:null;
  // Nom de base inventé (comme les joueurs de complément) : prénom et nom pris à deux coéquipiers, unique dans le monde ;
  // le pack le présente sous le vrai nom.
- function talentName(id,roster,taken){
+ function talentName(id,roster,taken,nation){
+  // Carrière récente : nom de sa nation (celle du pack, sinon celle que le jeu lui donne).
+  if(typeof nativeNomsNationalite!=='undefined'&&nativeNomsNationalite.actif(S)){const n=nativeNomsNationalite.joueur(id,taken,nation||null);if(n)return n;}
   const parts=roster.map(p=>String(p.name).trim().split(/\s+/)).filter(p=>p.length>1);
   for(let k=0;k<60&&parts.length;k++){const name=parts[(seedHash(id)+k*7)%parts.length][0]+' '+parts[(seedHash(id+':nom')+k*13)%parts.length].at(-1);if(!taken.has(name))return name;}
   for(let k=0;;k++){const name=FIRST[(seedHash(id)+k)%FIRST.length]+' '+LAST[(seedHash(id+':nom')+3*k)%LAST.length];if(!taken.has(name))return name;}
@@ -516,7 +529,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   for(const t of talents.added||[]){
    const club=S.clubs[t.clubId];if(!club||club.players.some(p=>p.id===t.id))continue;
    const index=POS.indexOf(t.position);if(index<0)continue;
-   const p={id:t.id,name:talentName(t.id,club.players,taken),pos:t.position,fam:FAMILIES[index],gameplayPosition:t.position,age:2026-t.birthYear,birthYear:t.birthYear,ageEstimated:false,
+   const p={id:t.id,name:talentName(t.id,club.players,taken,t.nation),pos:t.position,fam:FAMILIES[index],gameplayPosition:t.position,age:2026-t.birthYear,birthYear:t.birthYear,ageEstimated:false,
     rating:60,condition:92+seedHash(t.id)%9,injury:0,salary:1400,contractEnd:2+seedHash(t.id+':contrat')%2,appearanceBankVersion:2};
    if(t.nation)p.nationCode=t.nation;
    // Note et potentiel : barème du championnat, avec le statut et le U20 donnés par le pack.
@@ -535,6 +548,11 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   S={version:2,commonDatabase:copy(REG.marker),rosterFoundation:copy(CDRosterFoundation.marker),club:id,season:1,round:0,
    clubs:REG.clubs.map(c=>({id:c.id,name:c.name,abbr:c.abbr,color:c.color,base:c.base,cash:c.cashMillions*1e6,goal:c.goal||'Développer le projet sportif',stadium:c.stadium,stadiumCapacity:stadiumCapacity(c.id),points:0,played:0,won:0,drawn:0,lost:0,pf:0,pa:0,bonus:0,form:[],players:initialRoster(c)})),
    schedule:[],lineup:[],reserves:[],tactic:'equilibre',training:'normal',physicalLoadVersion:1,collectivePrepVersion:1,collectiveFocus:'aucune',developmentFocusVersion:1,recruitmentIntelVersion:1,salaryDemandVersion:1,satisfactionVersion:1,relationsVersion:1,objectivesVersion:1,v39Version:1,integratedManagementVersion:1,worldVersion:1,morale:75,trust:60,history:[],news:['Le vestiaire t’attend. À toi de donner le cap pour cette nouvelle saison.'],market:[],marketWeek:-1,phase:'league',playoff:null,live:null,lastReport:null,ledger:[],trained:false};
+  // Noms inventés selon la nationalité (07/12/2026) : carrières créées à partir d'ici seulement.
+  // CD_NOMS_NATIONALITE=0 (tests de rejeu seulement) : carrière créée comme avant le 07/12/2026, sans repère.
+  if(typeof nativeNomsNationalite!=='undefined'&&(typeof nativeNomsCreation==='undefined'||nativeNomsCreation))S.nomsNationaliteVersion=nativeNomsNationalite.VERSION;
+  // Joueurs de la base au nom qui détonne avec leur nationalité affichée : seul le nom change (même repère).
+  if(S.nomsNationaliteVersion===1)nativeNomsNationalite.renommerBase(S.clubs.flatMap(c=>c.players));
   if(startingTerms)for(const club of S.clubs){
    if(!['prem','urc','champ'].includes(REG.clubs[club.id].leagueId))continue;
    for(const player of club.players){
@@ -861,15 +879,15 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   for(const [k,d]of Object.entries(w.draws)){const [kind,id]=k.split(':'),list=kind==='league'?partition[id]:kind==='pool'?pools[id]?.flat():null;check(k===kind+':'+id&&Array.isArray(list),'tirage inconnu.');V.draw(d,list);}
   check(Array.isArray(w.fixtures)&&w.fixtures.length<=(edition.limits?.maxMatches??1200),'calendrier invalide.');
   const seen=new Set(),played=new Set(),occupied=new Set();
-  for(const f of w.fixtures){check(typeof f.id==='string'&&!seen.has(f.id)&&f.fixtureId===f.id&&f.season===s.season,'identifiant de rencontre invalide.');seen.add(f.id);check(Number.isInteger(f.week)&&f.week>=0&&f.week<WEEKS&&weekOf(s,f.date)===f.week,'date de rencontre invalide.');check([f.homeId,f.awayId].every(id=>Number.isInteger(id)&&id>=0&&id<REG.clubCount)&&f.homeId!==f.awayId,'équipes invalides.');check(f.renvoiScoreVersion===undefined||f.renvoiScoreVersion===1,'version du renvoi de la rencontre invalide.');for(const id of[f.homeId,f.awayId]){const key=f.week+':'+id;check(!occupied.has(key),'deux rencontres dans une semaine.');occupied.add(key);}}
+  for(const f of w.fixtures){check(typeof f.id==='string'&&!seen.has(f.id)&&f.fixtureId===f.id&&f.season===s.season,'identifiant de rencontre invalide.');seen.add(f.id);check(Number.isInteger(f.week)&&f.week>=0&&f.week<WEEKS&&weekOf(s,f.date)===f.week,'date de rencontre invalide.');check([f.homeId,f.awayId].every(id=>Number.isInteger(id)&&id>=0&&id<REG.clubCount)&&f.homeId!==f.awayId,'équipes invalides.');check(f.bancVersion===undefined||typeof BANC_VERSION!=='undefined'&&f.bancVersion===BANC_VERSION,'version du banc de la rencontre invalide.');check(f.renvoiScoreVersion===undefined||f.renvoiScoreVersion===1,'version du renvoi de la rencontre invalide.');for(const id of[f.homeId,f.awayId]){const key=f.week+':'+id;check(!occupied.has(key),'deux rencontres dans une semaine.');occupied.add(key);}}
   const byFixture=new Map(w.fixtures.map(f=>[f.id,f]));
   for(const r of s.history){const f=byFixture.get(r.fixtureId);check(f&&!played.has(r.fixtureId),'résultat sans rencontre unique.');played.add(r.fixtureId);check(f.week<s.round&&eq(r.pair,[f.homeId,f.awayId])&&r.season===s.season&&r.competitionId===f.competitionId&&r.leagueId===f.competitionId&&r.phase===f.phase&&r.competitionRound===f.round&&r.round===f.week&&r.week===f.week&&r.date===f.date&&r.poolId===(f.poolId??null)&&r.neutral===f.neutral,'résultat incompatible avec le calendrier.');V.result(r,f,null,edition.version);}
   check(w.fixtures.filter(f=>f.week<s.round).every(f=>played.has(f.id)),'rencontres passées manquantes.');
   // Une saison générée avant le calendrier alterné (11/11/2026) est relue avec l’ancien générateur ; la saison suivante prend le nouveau.
   const shadowFor=legacyCalendar=>{const shadow={...s,worldMode:{...w,leagues:Object.fromEntries(IDS.map(id=>[id,{members:partition[id],phase:'league',champion:null,finalist:null}])),europe:Object.fromEntries(['champions','challenge'].map(id=>[id,{pools:pools[id],phase:'pool',champion:null,finalist:null}])),fixtures:baseFixtures(s,partition,pools,legacyCalendar).map(f=>fixtureShape(s,f)),movement:null,access:undefined,...(JP?{japan:null}:{}),...(N?{nationale:null}:{}),...(CH?{champ:champBoundary()}: {})}};
   planStages(shadow,false);shadow.worldMode.fixtures.sort(fixtureOrder);return shadow;};
-  // La version du renvoi tient à la date de mise au calendrier, pas au calendrier recalculé.
-  const calendrier=list=>list.map(({renvoiScoreVersion,...f})=>f),sauve=calendrier(w.fixtures);
+  // Les versions du banc et du renvoi tiennent à la date de mise au calendrier, pas au calendrier recalculé.
+  const calendrier=list=>list.map(({bancVersion,renvoiScoreVersion,...f})=>f),sauve=calendrier(w.fixtures);
   let shadow=shadowFor(false);if(!eq(sauve,calendrier(shadow.worldMode.fixtures))){const legacy=shadowFor(true);if(eq(sauve,calendrier(legacy.worldMode.fixtures)))shadow=legacy;}
   const requiredDraws=IDS.filter(id=>shadow.worldMode.leagues[id].seeds).map(id=>'league:'+id);
   if(shadow.worldMode.europe.champions.seeds)requiredDraws.push('pool:champions','pool:challenge');
@@ -968,7 +986,15 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   finishRugbyMatch=function(l){if(!active(S)||!l.worldContext)return oldFinishMatch(l);if(l.worldContext.competitionId==='srp'?CDWorldSRPMatch.finish(l):JP&&CDWorldJapanMatch.isFixture(l.worldContext)?CDWorldJapanMatch.finish(l):CH&&CDWorldChampMatch.applies(l)?CDWorldChampMatch.finish(l):N&&typeof CDWorldNationaleMatch!=='undefined'&&CDWorldNationaleMatch.applies(l)?CDWorldNationaleMatch.finish(l):!japanPromotion(l.worldContext.competitionId)&&CDWorldKnockout.finish(l,edition.version))return;l.finished=true;l.paused=false;addEvent(l,'Coup de sifflet final.','end');};
   createRugbyMatch=function(pair,legacy=null,automated=false,preparation=null){
    if(!active(S))return oldCreate(pair,legacy,automated,preparation);
-   const fixture=context(pair),match=createClubMatch(oldCreate,fixture,pair,legacy,automated,preparation);
+   const fixture=context(pair);
+   // Rencontre sans version du banc (au calendrier avant le lot) : son match, direct ou de l'IA, garde l'ancien banc.
+   // Pendant le rejeu du journal, une rencontre en banc v1 le garde même sous une ligne sans marque (worker.cjs).
+   // Le contexte vm garde une copie des globales écrites de l'intérieur : bancForce (dist/rugby.js) plutôt que nativeBancVersion.
+   const regimeRencontre=typeof BANC_VERSION==='undefined'?null:fixture.bancVersion!==BANC_VERSION?0:globalThis.nativeJournalReplay===true?BANC_VERSION:null;
+   const forceAvant=typeof bancForce==='undefined'?null:bancForce;let match;
+   if(regimeRencontre!==null)bancForce=regimeRencontre;
+   try{match=createClubMatch(oldCreate,fixture,pair,legacy,automated,preparation);}
+   finally{if(regimeRencontre!==null)bancForce=forceAvant;}
    match.worldContext=fixture;
    // Renvoi disputé après des points : rencontre mise au calendrier depuis le lot, match créé par une action du lot
    // (une ligne de journal écrite avant le lot se rejoue avec l'ancien renvoi).
@@ -983,5 +1009,5 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   };
  }
  // Aliases prevent named inner functions shadowing the globals they replace.
- return Object.freeze({active,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
+ return Object.freeze({active,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
 };
