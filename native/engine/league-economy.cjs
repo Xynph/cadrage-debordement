@@ -104,6 +104,15 @@ const CHAMPIONNATS = Object.freeze({
   nationale: Object.freeze({ libelle: 'Troisième division française', pays: 'france', reputation: 50, billet: 10, public: 0.3, masse: 1.4e6, recettes: 4.6e6, bas: 0.6, haut: 1.6, ...parts(0.50, 0.10, 0.08, 0.04, 0.28), plafond: null, ratio: true, encadrement: true, reserve: Object.freeze({ min: 0.3, ecart: 0.15 }), prudence: 0.025, engagementMax: 0.02, epargne: 0.06, espoir: 'accession', source: 'relevé (A2R 2022-2023), niveaux 2026-2027 estimés' }),
   champ: Object.freeze({ libelle: 'Deuxième division anglaise', pays: 'angleterre', reputation: 48, billet: 18, public: 0.5, masse: 1.1e6, recettes: 3.6e6, bas: 0.7, haut: 1.5, ...parts(0.50, 0.06, 0.18, 0.10, 0.16), plafond: null, ratio: false, prudence: 0.15, espoir: 'accession', source: 'salaire moyen relevé, recettes estimées' }),
 });
+// Plafond salarial officiel (règlement 2026-27, livre 4, titre 4, art. 3.1), saison 1 = 2026-27, stable après 2029-30.
+// Seules les carrières qui portent S.reglesOfficielles le lisent ; les autres gardent le plafond du championnat ci-dessus.
+// Hors modèle : majorations par international.
+const PLAFOND_OFFICIEL = Object.freeze({ elite: Object.freeze([11e6, 11.1e6, 11.2e6, 11.3e6]) });
+function plafondSalarial(division, saison = 1, reglesOfficielles = false) {
+  const table = reglesOfficielles ? PLAFOND_OFFICIEL[division] : undefined;
+  if (table) return table[Math.min(Math.max(saison, 1), table.length) - 1];
+  return CHAMPIONNATS[division]?.plafond ?? null;
+}
 // Seuls ces deux championnats gardent les salaires bruts de la règle : elle a été réglée sur eux.
 const REFERENCES = Object.freeze(['elite', 'accession']);
 
@@ -205,4 +214,4 @@ function origine(joueur, ligueDuClub, ligueDuNom = null) {
   return prefixe && Object.hasOwn(CHAMPIONNATS, prefixe) ? prefixe : null;
 }
 
-module.exports = Object.freeze({ CHAMPIONNATS, REFERENCES, QUITTER_REFERENCE, temperament, attrait, situation, origine, dernierClub, primeDescente, rabaisMontee, unite });
+module.exports = Object.freeze({ CHAMPIONNATS, plafondSalarial, REFERENCES, QUITTER_REFERENCE, temperament, attrait, situation, origine, dernierClub, primeDescente, rabaisMontee, unite });
