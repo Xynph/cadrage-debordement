@@ -1,12 +1,16 @@
 extends SceneTree
-## Création de carrière, trois écrans « Identité », « Visage », « Parcours » (07/12/2026), Godot réel + moteur réel :
-## - « Nouvelle carrière » ouvre « Identité » ; « Visage » éteint tant que genre, prénom et nom manquent ;
+## Création de carrière, trois écrans « Identité », « Visage », « Parcours » (maquette A « Plein stade » du 07/12/2026),
+## Godot réel + moteur réel :
+## - « Nouvelle carrière » ouvre « Identité », Homme choisi d'emblée ; « Visage » éteint tant que prénom et nom manquent ;
+## - aucune photo nulle part tant qu'aucun visage n'est choisi (silhouette) ; la fiche ne montre que ce qui a été choisi ;
+## - club de cœur : écussons en accès direct, « Aucun », tous les clubs ; ancien poste sur le terrain (le groupe s'allume) ;
+##   diplôme en escalier ; sans clic au parcours, les valeurs par défaut d'avant partent au moteur ;
 ## - pour chaque genre et chaque tranche d'âge (30-39 … 60-69) saisis à « Identité », l'écran « Visage » montre exactement
 ##   les 8 visages de la banque du genre et de la tranche (textures 512 × 512) plus la case « importer » ; jamais un autre ;
 ## - changer le genre ou l'âge ne laisse jamais choisi un visage qui ne colle plus ; l'âge reste entre 30 et 69 ans ;
 ## - retour en arrière sans rien perdre, photo importée comprise ;
 ## - à 1280 × 720, 1920 × 1080 et 2560 × 1440, chaque écran : sans défilement, rien hors de la fenêtre ni de son panneau,
-##   aucune pastille coupée, cibles ≥ 24 px ;
+##   aucune pastille coupée, cibles ≥ 24 px, aucun texte sous 14 px ;
 ## - fiche complète → « Choisir mon club » → club → « Prendre les rênes » : l'identité est dans la carrière
 ##   (meta.identiteManager) et le visage choisi remplace l'icône du nœud « Manager » de l'organigramme.
 ## Imprime une ligne CREATION_IDENTITE {checks, failures}. Captures (rendu graphique) : CD_CREATION_IDENTITE_CAPTURES=<dossier>.
@@ -79,13 +83,29 @@ func choisis() -> Array:
 func etat() -> Dictionary:
 	return Identite.etat(app)
 
+## Valeurs affichées par la fiche (8 lignes, dans l'ordre) ; "" pour une ligne vide (« · · · »).
+func fiche() -> Array:
+	var chips := node("CreationIdentityChips")
+	if chips == null: return []
+	return chips.find_children("Valeur", "PanelContainer", true, false).map(func(v: Node) -> String: return "" if bool(v.get_meta("vide", false)) else ((v.find_child("Texte", true, false) as Label).text))
+
+## Aucun visage affiché hors de la grille (grand cadre compris) : silhouette seulement.
+func aucune_photo() -> bool:
+	var cadre := node("CreationIdentityPortrait")
+	if cadre == null or cadre.has_node("Face") or not cadre.has_node("CreationFaceSilhouette"): return false
+	var grille := node("CreationFacesGrid")
+	for t: Node in app.root_content.find_children("*", "TextureRect", true, false):
+		if grille != null and grille.is_ancestor_of(t): continue
+		if (t as TextureRect).texture != null and str((t as TextureRect).texture.resource_path).contains("/art/managers/"): return false
+	return true
+
 ## Tenue d'une taille : page fixe, panneaux dans la fenêtre, contrôles dans leur panneau, rien de coupé, cibles ≥ 24 px.
 func tenue(contexte: String) -> void:
 	check(app.entry_scroll == null or not (app.entry_scroll as ScrollContainer).get_v_scroll_bar().visible, "La page ne défile pas · " + contexte)
 	var fenetre := root.get_visible_rect().grow(1)
 	# Écran « Visage » : grille, visage en grand et place des réglages ; « Identité » et « Parcours » : lignes de la fiche.
-	var propres := ["CreationFaces", "CreationFaceStage", "CreationFaceTools"] if Identite.page(app) == "visage" else ["CreationSheetFields"]
-	for id in ["CreationIdentityTitle", "CreationSheet", "CreationIdentityCard", "CreationIdentityNext", "CreationIdentityGabi", "CreationSteps"] + propres:
+	var propres := ["CreationFaces"] if Identite.page(app) == "visage" else ["CreationSheetFields"]
+	for id in ["CreationIdentityTitle", "CreationSheet", "CreationIdentityCard", "CreationIdentityNext", "CreationIdentityPortrait", "CreationIdentityName", "CreationSteps"] + propres:
 		var n := node(id)
 		check(n != null and n.is_visible_in_tree() and fenetre.encloses(n.get_global_rect()), "%s dans la fenêtre · %s" % [id, contexte])
 	for panneau_id in ["CreationFaces", "CreationSheetFields", "CreationIdentityCard"]:
@@ -99,6 +119,17 @@ func tenue(contexte: String) -> void:
 			if c is Button or c is OptionButton:
 				check(c.size.x + .5 >= c.get_combined_minimum_size().x, "%s non coupé (%d < %d) · %s" % [c.name, roundi(c.size.x), roundi(c.get_combined_minimum_size().x), contexte])
 				check(r.size.x >= 24 and r.size.y >= 24, "Cible ≥ 24 px %s (%d × %d) · %s" % [c.name, roundi(r.size.x), roundi(r.size.y), contexte])
+	# Aucun texte sous 14 px ; aucun texte d'une ligne coupé (hors « … » voulus).
+	for c: Control in app.root_content.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree() or not (c is Label or c is Button or c is LineEdit): continue
+		if c is Button and (c as Button).text.is_empty(): continue
+		check(c.get_theme_font_size("font_size") >= 14, "Texte ≥ 14 px %s (%d) · %s" % [c.name, c.get_theme_font_size("font_size"), contexte])
+		if c is Label and not (c as Label).clip_text and (c as Label).autowrap_mode == TextServer.AUTOWRAP_OFF:
+			check(c.get_combined_minimum_size().x <= c.size.x + 1, "%s entier (%d > %d) · %s" % [c.name, roundi(c.get_combined_minimum_size().x), roundi(c.size.x), contexte])
+	# Marches de l'escalier et cases de club : nom entier dans la case.
+	for b: Control in app.root_content.find_children("CreationDiploma_*", "Button", true, false) + app.root_content.find_children("CreationHeartClub*", "Button", true, false):
+		var nom := b.find_child("Nom", true, false) as Label
+		if nom != null and nom.autowrap_mode == TextServer.AUTOWRAP_OFF: check(b.get_global_rect().grow(1).encloses(nom.get_global_rect()) and nom.get_combined_minimum_size().x <= nom.size.x + 1, "Nom de %s dans sa case · %s" % [b.name, contexte])
 	# Lignes de la fiche : chaque contenu tient dans sa ligne.
 	var champs := node("CreationSheetFields")
 	if champs != null:
@@ -151,7 +182,7 @@ func trois_ecrans(contexte: String, captures: bool) -> void:
 		await aller(p)
 		check(Identite.page(app) == p, "Écran %s ouvert · %s" % [p, contexte])
 		tenue("%s · %s" % [p, contexte])
-		if captures: await shot("v3-ecrans-" + p)
+		if captures: await shot("v4-ecrans-" + p)
 
 func run() -> void:
 	await taille(1920, 1080)
@@ -165,19 +196,59 @@ func run() -> void:
 	await settle()
 	await wait_engine()
 	check(node("CreationIdentityTitle") != null and Identite.page(app) == "identite", "« Nouvelle carrière » ouvre l'écran « Identité »")
-	check(node("CreationGenre_f") != null and node("CreationGenre_h") != null and node("CreationFacesGrid") == null, "Écran « Identité » : genre à choisir, aucune grille de visages")
-	check((node("CreationIdentityNext") as Button).disabled, "« Visage » éteint tant que genre, prénom et nom manquent")
+	check(node("CreationGenre_f") != null and str(etat().genre) == "h" and bool(node("CreationGenre_h").get_meta("choisi", false)) and not bool(node("CreationGenre_f").get_meta("choisi", true)) and node("CreationFacesGrid") == null, "Écran « Identité » : Homme choisi d'emblée, aucune grille de visages")
+	check((node("CreationIdentityNext") as Button).disabled, "« Visage » éteint tant que prénom et nom manquent")
+	check(aucune_photo(), "Aucune photo avant le choix : silhouette dans le grand cadre")
+	check(fiche() == ["FRANCE", "45 ANS", "", "", "", "", "", ""], "Fiche de départ : nation et âge seulement (%s)" % [fiche()])
+	check(node("CreationStadium") != null and node("CreationStadium").is_visible_in_tree(), "Stade en fond")
+	# Naissance : flèches d'un an et liste entière de l'année.
+	var annee_avant := int(etat().annee)
+	await press("CreationBirthYearNext")
+	check(int(etat().annee) == annee_avant + 1, "Flèche « › » de l'année : un an de plus")
+	await press("CreationBirthYearPrev")
+	check(int(etat().annee) == annee_avant, "Flèche « ‹ » de l'année : un an de moins")
+	# Club de cœur : cinq écussons, « Aucun », tous les clubs ; la fiche suit.
+	var directs: Array = app.root_content.find_children("CreationHeartClub_*", "Button", true, false).filter(func(b: Node) -> bool: return str(b.name).trim_prefix("CreationHeartClub_").is_valid_int())
+	check(directs.size() == Identite.CLUBS_DIRECTS and node("CreationHeartClub_none") != null, "Club de cœur : %d écussons et « Aucun » (%d)" % [Identite.CLUBS_DIRECTS, directs.size()])
+	var tous := node("CreationHeartClub") as OptionButton
+	var jouables: Array = app.pack_manager.creation_catalogue().filter(func(c: Dictionary): return c.get("playable", true))
+	var dans_liste := 0
+	if tous != null:
+		for k in tous.item_count: if not tous.is_item_separator(k): dans_liste += 1
+	check(tous != null and dans_liste == jouables.size(), "« Tous les clubs » : chaque club jouable (%d / %d)" % [dans_liste, jouables.size()])
+	if not directs.is_empty():
+		var premier := int(str(directs[0].name).trim_prefix("CreationHeartClub_"))
+		await press(str(directs[0].name))
+		check(int(etat().club) == premier and fiche()[2] != "", "Un clic choisit le club de cœur, la fiche l'affiche")
+	await press("CreationHeartClub_none")
+	check(int(etat().club) == -1 and fiche()[2] == "AUCUN", "« Aucun » : plus de club de cœur")
+	if tous != null:
+		var ailleurs := -1
+		tous = node("CreationHeartClub") as OptionButton
+		for k in tous.item_count:
+			if tous.is_item_separator(k): continue
+			if not directs.any(func(b: Node) -> bool: return str(b.name) == "CreationHeartClub_%d" % tous.get_item_id(k)): ailleurs = k; break
+		if ailleurs >= 0:
+			var id_ailleurs := tous.get_item_id(ailleurs)
+			tous.select(ailleurs); tous.item_selected.emit(ailleurs)
+			await settle()
+			check(int(etat().club) == id_ailleurs and node("CreationHeartClub_%d" % id_ailleurs) != null and bool(node("CreationHeartClub_%d" % id_ailleurs).get_meta("choisi", false)), "Club pris dans la liste : son écusson passe en accès direct, choisi")
+	await press("CreationHeartClub_none")
 	check((node("CreationStepFace") as Button).disabled and (node("CreationStepPath") as Button).disabled, "Fil : « Visage » et « Parcours » fermés tant que l'identité manque")
 	await shot("identite-vide")
 	await press("CreationGenre_f")
 	await nommer("Camille", "Arrabet")
 	check(str(etat().genre) == "f" and not (node("CreationIdentityNext") as Button).disabled, "Genre, prénom et nom : « Visage » s'allume")
 	check((node("CreationIdentityLast") as Label).text == "ARRABET", "Le nom s'affiche en grand à la frappe")
-	check(not "ANCIENNE PRO" in node("CreationIdentityChips").find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text) and not "DEMI DE MÊLÉE" in node("CreationIdentityChips").find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text), "Fiche : ni passé ni ancien poste avant l'écran « Parcours »")
+	check(fiche().slice(3) == ["", "", "", "", ""], "Fiche : rien du parcours avant de le choisir")
 	check(await press("CreationIdentityNext") and Identite.page(app) == "visage", "« Visage » ouvre l'écran des visages")
 	check(visages_affiches().size() == 8 and node("CreationGenre_f") == null and node("CreationTranche_40") == null, "Écran « Visage » : les 8 visages du genre et de l'âge, sans pastilles de genre ni d'âge")
 	check((node("CreationIdentityNext") as Button).disabled, "« Parcours » éteint tant qu'aucun visage n'est choisi")
-	check(node("CreationFaceStage") != null and node("CreationFaceTools") != null, "Écran « Visage » : visage en grand et place des réglages à côté")
+	check(choisis().is_empty() and aucune_photo(), "Écran « Visage » : aucun visage choisi d'office, silhouette dans le grand cadre")
+	check(node("CreationIdentityPortrait") != null and node("CreationIdentityCard") != null and node("CreationFaceTools") == null, "Écran « Visage » : grand cadre et fiche à côté, aucun réglage inactif")
+	Identite.aller(app, "parcours")
+	await settle()
+	check(Identite.page(app) == "visage", "Pas de parcours sans visage choisi")
 	await categories()
 	# Visage choisi puis âge changé : plus aucun visage choisi.
 	await aller("identite")
@@ -219,30 +290,45 @@ func run() -> void:
 	await press("CreationFace_manager-f15")
 	check(not (node("CreationIdentityNext") as Button).disabled, "Visage choisi : « Parcours » s'allume")
 	check(await press("CreationIdentityNext") and Identite.page(app) == "parcours", "« Parcours » ouvre l'écran du parcours")
+	check(fiche().slice(3) == ["", "", "", "", ""] and app.root_content.find_children("CreationPast_*", "Button", true, false).all(func(b: Node) -> bool: return not bool(b.get_meta("choisi", false))), "Parcours ouvert : rien de choisi d'office, fiche vide")
+	var defaut := Identite.payload(app)
+	check(defaut.passe == "pro" and defaut.poste == 5 and defaut.diplome == "confirme" and defaut.rugby == "equilibre" and defaut.caractere == "calme", "Sans clic, les valeurs par défaut d'avant partent au moteur (%s)" % JSON.stringify(defaut))
 	await press("CreationPast_pro")
-	await press("CreationPosition_5")
+	# Terrain : un clic sur le 7, tout le groupe de la 3e ligne s'allume.
+	await press("CreationJersey_7")
+	var groupe: Array = app.root_content.find_children("CreationJersey_*", "Button", true, false).filter(func(b: Node) -> bool: return bool(b.get_meta("groupe", false))).map(func(b: Node) -> String: return str(b.name).trim_prefix("CreationJersey_"))
+	groupe.sort()
+	check(int(etat().poste) == 4 and groupe == ["6", "7", "8"] and bool(node("CreationJersey_7").get_meta("choisi", false)), "Terrain : le 7 choisit la 3e ligne, 6-7-8 allumés (%s)" % [groupe])
+	check(fiche()[4] == "3E LIGNE · 7", "Fiche : ancien poste « 3e ligne · 7 » (%s)" % fiche()[4])
+	await press("CreationJersey_9")
+	# Escalier : marches de plus en plus hautes ; un clic choisit.
+	var marches := ["initial", "confirme", "avance", "elite"].map(func(d: String) -> float: return node("CreationDiploma_" + d).size.y)
+	check(marches[0] < marches[1] and marches[1] < marches[2] and marches[2] < marches[3], "Diplôme en escalier (%s)" % [marches])
+	await press("CreationDiploma_avance")
+	check(str(etat().diplome) == "avance" and fiche()[5] == "AVANCÉ", "Un clic choisit le diplôme")
 	await press("CreationCharacter_methodique")
 	check(not (node("CreationIdentityNext") as Button).disabled, "Fiche complète : « Choisir mon club » s'allume")
 	check((node("CreationIdentityLast") as Label).text == "ARRABET", "Le nom s'affiche en grand dans la fiche")
-	check(node("CreationPast_pro") != null and "ANCIENNE PRO" in (node("CreationIdentityChips").find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)), "Passé accordé pour une manager (« Ancienne pro »)")
+	check(node("CreationPast_pro") != null and fiche()[3] == "ANCIENNE PRO" and fiche()[4] == "DEMI DE MÊLÉE · 9", "Passé accordé pour une manager (« Ancienne pro »), poste « Demi de mêlée · 9 » (%s)" % [fiche()])
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await taille(format.x, format.y)
 		await trois_ecrans("%d × %d · femme 40-49" % [format.x, format.y], format.x != 2560)
 	await aller("identite")
-	# Nationalité au nom long dans « Autre » à 1280 : nom entier, drapeau à la taille de ceux des pastilles.
+	# Nationalité au nom long dans « + » à 1280 : nom entier, drapeau à la taille de ceux des pastilles.
 	await taille(1280, 720)
+	check(node("CreationNation_NZL") != null, "« Nouvelle-Zélande » en pastille")
 	var autre := node("CreationNationOther") as OptionButton
 	var index_nz := -1
-	for k in autre.item_count: if autre.get_item_text(k) == "Nouvelle-Zélande": index_nz = k
-	check(index_nz > 0, "« Nouvelle-Zélande » dans « Autre » à 1280")
+	for k in autre.item_count: if autre.get_item_text(k) == "États-Unis": index_nz = k
+	check(index_nz > 0, "« États-Unis » dans « + » à 1280")
 	if index_nz > 0:
 		autre.select(index_nz); autre.item_selected.emit(index_nz)
 		await settle(12)
 		autre = node("CreationNationOther") as OptionButton
 		var police := autre.get_theme_font("font")
-		var texte_l := police.get_string_size("Nouvelle-Zélande", HORIZONTAL_ALIGNMENT_LEFT, -1, autre.get_theme_font_size("font_size")).x
-		check(str(etat().nation) == "NZL" and autre.get_item_text(autre.selected) == "Nouvelle-Zélande", "« Autre » choisit la Nouvelle-Zélande")
-		check(autre.size.x >= texte_l + autre.get_theme_constant("icon_max_width"), "« Nouvelle-Zélande » entier à 1280 (%d px pour %d)" % [roundi(autre.size.x), roundi(texte_l)])
+		var texte_l := police.get_string_size("États-Unis", HORIZONTAL_ALIGNMENT_LEFT, -1, autre.get_theme_font_size("font_size")).x
+		check(str(etat().nation) == "USA" and autre.get_item_text(autre.selected) == "États-Unis" and bool(autre.get_meta("choisi", false)), "« + » choisit les États-Unis, affichés choisis")
+		check(autre.size.x >= texte_l + autre.get_theme_constant("icon_max_width"), "« États-Unis » entier à 1280 (%d px pour %d)" % [roundi(autre.size.x), roundi(texte_l)])
 		check(autre.get_theme_constant("icon_max_width") <= (node("CreationNation_FRA") as Button).get_theme_constant("icon_max_width"), "Drapeau de « Autre » pas plus grand que ceux des pastilles")
 		tenue("1280 × 720 · nationalité au nom long")
 		await shot("identite-autre-nation")
@@ -270,7 +356,7 @@ func run() -> void:
 	check(await press("CreationIdentityBack") and Identite.page(app) == "visage", "Retour du parcours au visage")
 	check(choisis() == ["CreationFaceImport"], "Retour : la photo importée reste choisie")
 	check(await press("CreationIdentityBack") and Identite.page(app) == "identite", "Retour du visage à l'identité")
-	check("ANCIENNE PRO" in node("CreationIdentityChips").find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text) and "DEMI DE MÊLÉE" in node("CreationIdentityChips").find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text), "Retour : passé et ancien poste restent dans la fiche")
+	check(fiche()[3] == "ANCIENNE PRO" and fiche()[4] in ["DEMI DE MÊLÉE · 9", "MÊLÉE · 9"], "Retour : passé et ancien poste restent dans la fiche, en entier (%s)" % [fiche()])
 	check(Identite.payload(app) == avant and (node("CreationFirstName") as LineEdit).text == "Camille", "Retour : rien de perdu (%s)" % JSON.stringify(Identite.payload(app)))
 	await aller("visage")
 	await press("CreationFace_manager-f15")
@@ -284,7 +370,7 @@ func run() -> void:
 	await press("CreationFace_manager-h29")
 	await aller("parcours")
 	await press("CreationPast_international")
-	await press("CreationPosition_1")
+	await press("CreationJersey_1")
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await taille(format.x, format.y)
 		await trois_ecrans("%d × %d · homme 60-69" % [format.x, format.y], false)
@@ -297,7 +383,7 @@ func run() -> void:
 	await press("CreationFace_manager-f15")
 	check(await press("CreationIdentityNext"), "Visage → Parcours")
 	await press("CreationPast_pro")
-	await press("CreationPosition_5")
+	await press("CreationJersey_9")
 	var attendu := Identite.payload(app)
 	check(not attendu.is_empty() and attendu.genre == "f" and attendu.visage == {"type": "banque", "id": "manager-f15"}, "Identité prête à partir (%s)" % JSON.stringify(attendu))
 	check(await press("CreationIdentityNext"), "« Choisir mon club » ouvre l'étape Club")
