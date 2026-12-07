@@ -85,8 +85,78 @@ func phrases_libres() -> Array:
 	if p == null: return []
 	return p.find_children("ConversationPhrase_*", "Button", true, false).filter(func(b: Variant): return not (b as Button).disabled)
 
+## Lot 4 (--staff adjoint,medical,preparateur : un ou plusieurs rôles) : fiche du membre du staff avec sa carte « Discuter », puis le même panneau
+## jusqu'à la fin, en suivant son conseil dès qu'il est proposé (sinon la conclusion) ; captures fiche, ouverture, milieu, fin.
+func filmer_staff(o: Dictionary, taille: Vector2i, role: String) -> void:
+	var donnees: Variant = app.model.get("clubLife", {}).get("conversationsStaff")
+	var discussions: Array = donnees.get("discussions", []) if donnees is Dictionary else []
+	var choisies := discussions.filter(func(d: Variant): return d is Dictionary and str(d.get("role", "")) == role)
+	verifier(not choisies.is_empty(), "un membre du staff (%s) peut être reçu (%d discussion)" % [role, discussions.size()])
+	if choisies.is_empty(): return
+	var d: Dictionary = choisies[0]
+	var Fiche = load("res://ui/conversation_fiche.gd")
+	var membre: Dictionary = Fiche.membre_staff(app.model, str(d.get("staffId", "")))
+	if membre.is_empty(): membre = Fiche.membre_staff(app.model, str(d.get("sourceId", "")))
+	verifier(not membre.is_empty(), "membre du staff trouvé dans le modèle")
+	if membre.is_empty(): return
+	app.navigation_controller.open_entity({"kind": "staff", "id": str(membre.get("id", ""))})
+	await stabiliser()
+	fermer_aide()
+	var jour: String = str(app.model.get("meta", {}).get("calendarToday", ""))
+	var carte := app.find_child("ConversationStaffOuvrir", true, false) as Button
+	verifier(carte != null and not carte.disabled, "carte « Discuter » sur la fiche du staff")
+	if carte == null: return
+	await capturer(o.sortie, "staff-%s-fiche" % role, taille)
+	carte.pressed.emit()
+	await stabiliser()
+	verifier(panneau() != null, "le panneau de droite est ouvert")
+	verifier(app.primary_text() == "ACTION À FAIRE", "Continuer devient « ACTION À FAIRE » pendant l'entretien (%s)" % app.primary_text())
+	var pied := app.find_child("ImmersiveShortcuts", true, false) as Control
+	verifier(pied == null or not pied.is_visible_in_tree(), "pied de page des raccourcis caché pendant la scène")
+	verifier(phrases_libres().size() >= 2, "pilules de réponse (%d)" % phrases_libres().size())
+	await capturer(o.sortie, "staff-%s-ouverture" % role, taille)
+	var tour := 0
+	var milieu := false
+	var courante := func() -> Dictionary:
+		var c: Variant = app.model.get("clubLife", {}).get("conversationsStaff", {}).get("courante")
+		return c if c is Dictionary else {}
+	while panneau() != null and not bool(courante.call().get("fini", false)) and tour < 8:
+		var libres := phrases_libres()
+		if libres.is_empty(): break
+		if tour == 1 and not milieu:
+			milieu = true
+			await capturer(o.sortie, "staff-%s-milieu" % role, taille)
+			app.primary_action()
+			await stabiliser()
+			verifier(str(app.model.get("meta", {}).get("calendarToday", "")) == jour, "Continuer n'avance pas pendant l'entretien")
+			libres = phrases_libres()
+		var rang := 0 if tour == 0 else mini(1, libres.size() - 1)
+		if tour >= 1:
+			for k in libres.size():
+				var etiquette := (libres[k] as Button).get_parent().find_child("ConversationPhraseNature", true, false) as Label
+				if etiquette != null and etiquette.text == "CONSEIL": rang = k
+		(libres[rang] as Button).pressed.emit()
+		await stabiliser()
+		tour += 1
+	var fin: Dictionary = courante.call()
+	verifier(bool(fin.get("fini", false)), "l'entretien va jusqu'à sa fin (%s, suivi %s, après %d échanges)" % [str(fin.get("issue", "")), str(fin.get("suivi", false)), tour])
+	verifier(app.actions_obligatoires().is_empty(), "l'avance est rendue à la fin")
+	if panneau() == null: return
+	var texte := ""
+	for l: Node in panneau().find_children("*", "Label", true, false): texte += (l as Label).text + " | "
+	print("CONVERSATION_FILMEE textes fin staff : ", texte)
+	verifier(panneau().find_child("ConversationFermer", true, false) != null and panneau().find_child("ConversationTendance", true, false) != null, "bilan en tendances et bouton Fermer")
+	verifier(RegEx.create_from_string("[+−]\\s?\\d|point|%").search(texte) == null, "aucun chiffre d'effet à l'écran")
+	var note := panneau().find_child("ConversationNote", true, false)
+	verifier(note != null and not str(note.get_meta("lettre", "")).is_valid_int(), "Niveau du staff en lettre")
+	await capturer(o.sortie, "staff-%s-fin" % role, taille)
+	(panneau().find_child("ConversationFermer", true, false) as Button).pressed.emit()
+	await stabiliser()
+	verifier(panneau() == null, "Fermer ferme le panneau")
+	verifier(pied == null or pied.is_visible_in_tree(), "pied de page revenu")
+
 func run() -> void:
-	var o := {"sortie": "", "export": "", "tailles": [Vector2i(2560, 1440), Vector2i(1280, 720)], "choix": "0,1,0,0", "discuter": ""}
+	var o := {"sortie": "", "export": "", "tailles": [Vector2i(2560, 1440), Vector2i(1280, 720)], "choix": "0,1,0,0", "discuter": "", "staff": ""}
 	var args := OS.get_cmdline_user_args()
 	var i := 0
 	while i < args.size() - 1:
@@ -95,6 +165,7 @@ func run() -> void:
 			"--export": o.export = args[i + 1]
 			"--choix": o.choix = args[i + 1]
 			"--discuter": o.discuter = args[i + 1]
+			"--staff": o.staff = args[i + 1]
 			"--tailles":
 				o.tailles = []
 				for t in args[i + 1].split(","):
@@ -128,6 +199,18 @@ func run() -> void:
 			quit(2)
 			return
 		await appliquer_taille(taille)
+		if not str(o.staff).is_empty():
+			# Un rôle par import : une discussion par membre et par semaine, et l'entretien d'un membre bloque les autres.
+			var roles := str(o.staff).split(",", false)
+			for r in roles.size():
+				if r > 0:
+					if not await importer(o.export):
+						printerr("CONVERSATION_FILMEE erreur : import impossible ", app.last_error)
+						quit(2)
+						return
+					await appliquer_taille(taille)
+				await filmer_staff(o, taille, roles[r].strip_edges())
+			continue
 		# --discuter <sujet> : lot 3, la carte « Discuter » (le manager fait venir un joueur dont la situation donne ce sujet).
 		var sujets: Array = app.model.get("clubLife", {}).get("conversations", {}).get("sujets", [])
 		var prefixe := ""

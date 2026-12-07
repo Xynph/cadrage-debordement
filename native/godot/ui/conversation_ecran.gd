@@ -21,7 +21,7 @@ func _input(event: InputEvent) -> void:
 	var fenetre := get_viewport()  # avant la fermeture : le calque quitte l'arbre
 	var code: int = touche.keycode if touche.keycode != 0 else touche.physical_keycode
 	if code == KEY_ESCAPE:
-		var c: Dictionary = load(Panneau).courante(app.model)
+		var c: Dictionary = load(Panneau).actuelle(app)
 		if bool(c.get("fini", false)): load(Panneau).fermer(app)
 		fenetre.set_input_as_handled()
 	elif not (code in LIBRES) or touche.ctrl_pressed or touche.alt_pressed:

@@ -11,7 +11,11 @@ extends RefCounted
 ## SCÈNE OBLIGATOIRE : tant que l'entretien n'est pas fini, « Continuer » devient « ACTION À FAIRE » (action_obligatoire.gd,
 ## type « conversation ») et rouvre ce panneau ; le panneau avale souris et clavier (conversation_ecran.gd) et Échap ne le
 ## ferme qu'une fois l'entretien fini. Un jeu rechargé en pleine conversation retrouve `courante` telle que le moteur l'a gardée.
-const C = preload("res://ui/immersive08/components.gd")
+## Lot 4 : le MÊME panneau parle aussi au staff (adjoint, médecin, préparateur). Clé d'état `cible: "staff"` ; données
+## model.clubLife.conversationsStaff = {context, discussions, courante} (native/engine/conversations-staff.cjs) ; commandes
+## conversation_staff_ouvrir {context, staffId, sujet[, invitation]} et conversation_staff_dire {context, id, phrase}. La phrase
+## « CONSEIL » est appliquée par le moteur lui-même : l'interface n'envoie rien d'autre. Fiche : conversation_fiche.fiche_staff.
+const C =preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Discussion = preload("res://ui/discussion_joueur.gd")
@@ -38,6 +42,8 @@ const TITRES := {"temps_jeu": "Temps de jeu", "mecontent": "Moral", "blesse": "B
 const SUJETS_DEMANDES := ["temps_jeu", "mecontent"]
 ## Fin de l'entretien, en deux mots (jamais une phrase).
 const ISSUES := {"conclue": "Entretien conclu", "close": "Sujet clos", "rupture": "Il se lève", "limite": "On s'arrête là", "interrompue": "Interrompu"}
+## Staff : titre de l'entretien selon le rôle (en attendant la réponse du moteur, qui donne le sien).
+const TITRES_STAFF := {"adjoint": "Point sur le groupe", "medical": "Point médical", "preparateur": "Point forme"}
 
 # ---- Données ------------------------------------------------------------------------------------------------------
 
@@ -58,9 +64,12 @@ static func sujet_de(model: Dictionary, id: String) -> String:
 
 ## Action obligatoire (action_obligatoire.gd) : un entretien commencé et pas fini.
 static func en_attente(model: Dictionary) -> Array:
+	var l: Array = []
 	var c := courante(model)
-	if c.is_empty() or bool(c.get("fini", false)): return []
-	return [{"type": "conversation", "id": str(c.get("id", "")), "ouvrir": "conversation"}]
+	if not c.is_empty() and not bool(c.get("fini", false)): l.append({"type": "conversation", "id": str(c.get("id", "")), "ouvrir": "conversation"})
+	var s := courante_staff(model)
+	if not s.is_empty() and not bool(s.get("fini", false)): l.append({"type": "conversation", "id": str(s.get("id", "")), "ouvrir": "conversation_staff"})
+	return l
 
 static func etat(app: Control) -> Dictionary:
 	if not (app.management_ui.get(CLE) is Dictionary): app.management_ui[CLE] = {}
@@ -70,8 +79,51 @@ static func ouvert(app: Node) -> Variant:
 	return app.get_node_or_null(NOM)
 
 static func _contexte(app: Control) -> Dictionary:
+	if est_staff(app): return _contexte_staff(app.model)
 	var rel: Variant = app.model.get("clubLife", {}).get("relationships", {})
 	return rel.get("context", {}) if rel is Dictionary else {}
+
+# ---- Staff (lot 4) ------------------------------------------------------------------------------------------------
+
+static func donnees_staff(model: Dictionary) -> Dictionary:
+	var vie: Variant = model.get("clubLife")
+	var d: Variant = vie.get("conversationsStaff") if vie is Dictionary else null
+	return d if d is Dictionary else {}
+
+static func courante_staff(model: Dictionary) -> Dictionary:
+	var c: Variant = donnees_staff(model).get("courante")
+	return c if c is Dictionary else {}
+
+static func _contexte_staff(model: Dictionary) -> Dictionary:
+	var ctx: Variant = donnees_staff(model).get("context")
+	return ctx if ctx is Dictionary else {}
+
+## Vrai quand le panneau parle à un membre du staff.
+static func est_staff(app: Control) -> bool:
+	var st: Variant = app.management_ui.get(CLE) if app.get("management_ui") is Dictionary else null
+	return st is Dictionary and str(st.get("cible", "")) == "staff"
+
+## Conversation montrée par le panneau : celle du staff ou celle d'un joueur, selon la cible.
+static func actuelle(app: Control) -> Dictionary:
+	return courante_staff(app.model) if est_staff(app) else courante(app.model)
+
+## Identifiants d'un membre du staff (id de carrière et id de la source commune) : la projection peut donner l'un ou l'autre.
+static func _ids_staff(person: Dictionary) -> Array:
+	var ids: Array = []
+	for cle: String in ["id", "sourceStaffId", "staffId", "sourceId"]:
+		var v := str(person.get(cle, "")) if person.get(cle) != null else ""
+		if not v.is_empty() and not ids.has(v): ids.append(v)
+	return ids
+
+static func meme_staff(a: Dictionary, b: Dictionary) -> bool:
+	var ib := _ids_staff(b)
+	return _ids_staff(a).any(func(v: String): return ib.has(v))
+
+## Discussion possible cette semaine avec ce membre ({staffId, sourceId, role, sujet}), {} sinon.
+static func discussion_staff(model: Dictionary, person: Dictionary) -> Dictionary:
+	for d: Variant in donnees_staff(model).get("discussions", []):
+		if d is Dictionary and meme_staff(d, person): return d
+	return {}
 
 ## Sujet de « Discuter » (le manager fait venir le joueur) : toujours un sujet, "" si la discussion de la semaine est déjà tenue.
 static func sujet_discuter(model: Dictionary, id: String) -> String:
@@ -132,14 +184,66 @@ static func parler(app: Control, id: String, sujet: String) -> void:
 	if sujet.is_empty(): return
 	var st := etat(app)
 	st.erase("envoi")
+	st.erase("cible")
 	st["attend"] = {"playerId": id, "sujet": sujet, "t": Time.get_ticks_msec()}
 	app._command("conversation_ouvrir", {"context": _contexte(app), "playerId": id, "sujet": sujet})
 	ouvrir(app)
 
-## Ouvre (ou reconstruit) le panneau sur la conversation courante. Rend faux s'il n'y a rien à montrer.
-static func ouvrir(app: Control) -> bool:
+## Carte « Discuter » de la fiche d'un membre du staff (lot 4) : seulement s'il peut être reçu cette semaine, ou si son
+## entretien attend (« Reprendre l'entretien ») ; sinon rien (anciennes parties sans conversationsStaff comprises).
+static func carte_staff(app: Control, person: Dictionary) -> Control:
+	var c := courante_staff(app.model)
+	var reprise := not c.is_empty() and not bool(c.get("fini", false)) and meme_staff(c, person)
+	var d := discussion_staff(app.model, person)
+	if not reprise and d.is_empty(): return null
+	var ligne := C.h(12)
+	var lisere := ColorRect.new()
+	lisere.color = Pastilles.BLEU
+	lisere.custom_minimum_size = Vector2(C.px(5), C.px(40))
+	ligne.add_child(lisere)
+	var icone := C.icon("people", 28, Pastilles.BLEU)
+	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(icone)
+	var mot := C.label("Reprendre l'entretien" if reprise else "Discuter", 22, Charte.IVOIRE, true, 700)
+	mot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(mot)
+	var titre := str(c.get("titre", "")) if reprise else str(TITRES_STAFF.get(str(d.get("role", "")), ""))
+	if not titre.is_empty():
+		var pastille := Pastilles.pastille(titre, Pastilles.BLEU, "", "Sujet de l'entretien", 16, "ConversationStaffSujetCarte")
+		pastille.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ligne.add_child(pastille)
+	var fleche := C.label("›", 26, Charte.IVOIRE_2, true, 700)
+	fleche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(fleche)
+	var staff_id := str(c.get("staffId", "")) if reprise else str(d.get("staffId", ""))
+	var sujet := str(d.get("sujet", ""))
+	var role := str(d.get("role", c.get("role", "")))
+	return V.carte(ligne, func(): parler_staff(app, staff_id, sujet, role), "ConversationStaffOuvrir", "Discuter", Pastilles.BLEU)
+
+## Reçoit un membre du staff : reprend son entretien en cours, sinon l'ouvre (conversation_staff_ouvrir) et affiche le panneau.
+## `invitation` : id du courrier « private_staff » de la Réception qui l'a demandé.
+static func parler_staff(app: Control, staff_id: String, sujet: String, role: String = "", invitation: String = "") -> void:
+	var c := courante_staff(app.model)
+	if not c.is_empty() and not bool(c.get("fini", false)):
+		ouvrir(app, true)
+		return
+	if staff_id.is_empty() or sujet.is_empty(): return
 	var st := etat(app)
-	if courante(app.model).is_empty() and not st.has("attend"): return false
+	st.erase("envoi")
+	st["cible"] = "staff"
+	st["attend"] = {"staffId": staff_id, "sujet": sujet, "role": role, "ancien": str(c.get("id", "")), "t": Time.get_ticks_msec()}
+	var charge := {"context": _contexte_staff(app.model), "staffId": staff_id, "sujet": sujet}
+	if not invitation.is_empty(): charge["invitation"] = invitation
+	app._command("conversation_staff_ouvrir", charge)
+	ouvrir(app, true)
+
+## Ouvre (ou reconstruit) le panneau sur la conversation courante (`staff` : celle du staff). Rend faux s'il n'y a rien à montrer.
+static func ouvrir(app: Control, staff: bool = false) -> bool:
+	var st := etat(app)
+	if staff: st["cible"] = "staff"
+	else: st.erase("cible")
+	if actuelle(app).is_empty() and not st.has("attend"): return false
 	var ecran: Variant = ouvert(app)
 	if ecran == null:
 		ecran = Ecran.new()
@@ -176,14 +280,15 @@ static func surveiller(ecran) -> void:
 	var app: Control = ecran.app
 	if not is_instance_valid(app):
 		return
-	var c := courante(app.model)
+	var c := actuelle(app)
 	var st := etat(app)
 	if st.has("envoi"):
 		var e: Dictionary = st.envoi
 		var avance := not c.is_empty() and (int(c.get("echange", 0)) > int(e.get("echange", 0)) or bool(c.get("fini", false)))
 		if avance or (not app.waiting and Time.get_ticks_msec() - int(e.get("t", 0)) > 900): st.erase("envoi")
 	if st.has("attend"):
-		if not c.is_empty(): st.erase("attend")
+		# « ancien » : conversation finie d'avant (staff), qui ne compte pas comme la réponse attendue.
+		if not c.is_empty() and str(c.get("id", "")) != str(st.attend.get("ancien", "")): st.erase("attend")
 		elif not app.waiting and Time.get_ticks_msec() - int(st.attend.get("t", 0)) > 1500:
 			fermer(app)
 			return
@@ -222,13 +327,21 @@ static func rendre(app: Control, ecran) -> void:
 		ecran.remove_child(enfant)
 		enfant.queue_free()
 	var taille: Vector2 = ecran.get_viewport_rect().size
-	ecran.signature = "%s|%s|%s|%s" % [str(courante(app.model)), app.waiting, etat(app).has("envoi"), taille]
+	ecran.signature = "%s|%s|%s|%s" % [str(actuelle(app)), app.waiting, etat(app).has("envoi"), taille]
 	var st := etat(app)
-	var c := courante(app.model)
-	if c.is_empty() and st.has("attend"):
-		var id := str(st.attend.get("playerId", ""))
-		c = {"playerId": id, "nom": str(Fiche.joueur(app.model, id).get("name", "")), "titre": str(TITRES.get(str(st.attend.get("sujet", "")), "")), "echange": 0, "attitude": 2, "attitudeAvant": 2, "caractere": "", "fil": [], "phrases": [], "fini": false}
-	var p := Fiche.joueur(app.model, str(c.get("playerId", "")))
+	var staff := est_staff(app)
+	var c := actuelle(app)
+	if st.has("attend") and (c.is_empty() or str(c.get("id", "")) == str(st.attend.get("ancien", ""))):
+		if staff:
+			var sid := str(st.attend.get("staffId", ""))
+			var membre := Fiche.membre_staff(app.model, sid)
+			var role := str(st.attend.get("role", ""))
+			c = {"staffId": sid, "nom": str(membre.get("name", "")), "role": role, "roleLabel": str(membre.get("roleLabel", "")), "niveau": membre.get("level"),
+				"titre": str(TITRES_STAFF.get(role, "")), "echange": 0, "attitude": 2, "attitudeAvant": 2, "temperament": "", "fil": [], "phrases": [], "fini": false}
+		else:
+			var id := str(st.attend.get("playerId", ""))
+			c = {"playerId": id, "nom": str(Fiche.joueur(app.model, id).get("name", "")), "titre": str(TITRES.get(str(st.attend.get("sujet", "")), "")), "echange": 0, "attitude": 2, "attitudeAvant": 2, "caractere": "", "fil": [], "phrases": [], "fini": false}
+	var p := Fiche.visage_staff(app.model, c) if staff else Fiche.joueur(app.model, str(c.get("playerId", "")))
 	var fini := bool(c.get("fini", false))
 	var voile := ColorRect.new()
 	voile.name = NOM + "Voile"
@@ -264,12 +377,13 @@ static func rendre(app: Control, ecran) -> void:
 	var pile := C.v(18)
 	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pile.add_child(Fiche.bandeau(c, MAX_ECHANGES))
-	pile.add_child(Fiche.fiche(app.model, c, p))
+	pile.add_child(Fiche.fiche_staff(app.model, c, p) if staff else Fiche.fiche(app.model, c, p))
 	haut.add_child(_marge(pile, 24, 18))
 	colonne.add_child(haut)
-	# Faits.
-	var faits := Fiche.faits(app.model, p)
-	if faits.get_child_count() > 0: colonne.add_child(_marge(faits, 24, 14))
+	# Faits (joueur seulement : minutes, prochain match, concurrent).
+	if not staff:
+		var faits := Fiche.faits(app.model, p)
+		if faits.get_child_count() > 0: colonne.add_child(_marge(faits, 24, 14))
 	var filet := ColorRect.new()
 	filet.color = Charte.FILET
 	filet.custom_minimum_size.y = maxi(1, C.px(2))
@@ -322,7 +436,7 @@ static func _fil(_app: Control, c: Dictionary, p: Dictionary, largeur: float, en
 		if str(m.get("qui", "")) == "lui": liste.add_child(_bulle_lui(c, p, m, i, i == derniere_lui and not fini and envoi.is_empty(), max_bulle))
 		else: liste.add_child(_bulle_toi(m, i, max_bulle))
 	if not envoi.is_empty():
-		liste.add_child(_bulle_toi({"texte": str(envoi.get("texte", "")), "nature": str(envoi.get("nature", "")), "promesse": envoi.get("promesse", false)}, messages.size(), max_bulle))
+		liste.add_child(_bulle_toi({"texte": str(envoi.get("texte", "")), "nature": str(envoi.get("nature", "")), "promesse": envoi.get("promesse", false), "conseil": envoi.get("conseil", false)}, messages.size(), max_bulle))
 	var marge := _marge(liste, 24, 16)
 	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	defile.add_child(marge)
@@ -340,7 +454,9 @@ static func _visage(p: Dictionary, c: Dictionary, cote: float) -> Control:
 	rond.clip_contents = true
 	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var identite: Dictionary = p if not p.is_empty() else {"id": str(c.get("playerId", "")), "name": str(c.get("nom", ""))}
-	var visage := G.portrait(int(identite.get("portraitIndex", posmod(str(c.get("playerId", "")).hash(), 32))), C.px(cote), identite)
+	# Staff (portraitRole « staff ») : même visage que sa fiche (index 0, l'apparence décide).
+	var index := 0 if str(identite.get("portraitRole", "")) == "staff" else int(identite.get("portraitIndex", posmod(str(c.get("playerId", "")).hash(), 32)))
+	var visage := G.portrait(index, C.px(cote), identite)
 	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rond.add_child(visage)
@@ -398,7 +514,7 @@ static func _bulle_toi(m: Dictionary, rang: int, max_px: float) -> Control:
 	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var dedans := C.v(2)
 	dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var etiquette := C.label("PROMESSE" if bool(m.get("promesse", false)) else str(nat[0]).to_upper(), 22, Color(Charte.ENCRE, .72), true, 800)
+	var etiquette := C.label(_etiquette(m, nat), 22, Color(Charte.ENCRE, .72), true, 800)
 	etiquette.name = ligne.name + "Nature"
 	dedans.add_child(etiquette)
 	var texte := C.wrap(str(m.get("texte", "")), 28, Charte.ENCRE, false, 500)
@@ -435,7 +551,7 @@ static func _pilule(app: Control, c: Dictionary, ph: Dictionary, libre: bool, ch
 	phrase.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	phrase.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(phrase)
-	var mot := C.label("PROMESSE" if bool(ph.get("promesse", false)) else str(nat[0]).to_upper(), 24, couleur, true, 800)
+	var mot := C.label(_etiquette(ph, nat), 24, couleur, true, 800)
 	mot.name = "ConversationPhraseNature"
 	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(mot)
@@ -448,14 +564,21 @@ static func _pilule(app: Control, c: Dictionary, ph: Dictionary, libre: bool, ch
 	if not libre and not choisi: carte.modulate = Color(1, 1, 1, .5)
 	return carte
 
+## Étiquette d'une phrase : « PROMESSE » (joueur), « CONSEIL » (staff : suivre son conseil), sinon sa nature.
+static func _etiquette(ph: Dictionary, nat: Array) -> String:
+	if bool(ph.get("conseil", false)): return "CONSEIL"
+	if bool(ph.get("promesse", false)): return "PROMESSE"
+	return str(nat[0]).to_upper()
+
 ## Un clic dit la phrase : elle s'affiche aussitôt dans le fil, le moteur répond, le panneau suit le modèle. Aucun bouton Confirmer.
+## Staff : la phrase « CONSEIL » est finale et le moteur applique lui-même la décision conseillée (aucune autre commande ici).
 static func _dire(app: Control, c: Dictionary, ph: Dictionary) -> void:
 	if app.waiting or etat(app).has("envoi"): return
 	etat(app)["envoi"] = {"id": str(ph.get("id", "")), "texte": str(ph.get("texte", "")), "nature": str(ph.get("nature", "")), "promesse": bool(ph.get("promesse", false)),
-		"echange": int(c.get("echange", 0)), "t": Time.get_ticks_msec()}
+		"conseil": bool(ph.get("conseil", false)), "echange": int(c.get("echange", 0)), "t": Time.get_ticks_msec()}
 	var ecran: Variant = ouvert(app)
 	if ecran != null: rendre(app, ecran)
-	app._command("conversation_dire", {"context": _contexte(app), "id": str(c.get("id", "")), "phrase": str(ph.get("id", ""))})
+	app._command("conversation_staff_dire" if est_staff(app) else "conversation_dire", {"context": _contexte(app), "id": str(c.get("id", "")), "phrase": str(ph.get("id", ""))})
 
 ## Tendance ▲ / ▼ (jamais un chiffre) : pastille colorée, avec le mot.
 static func tendance(libelle: String, signe: String, id: String) -> Control:
@@ -474,6 +597,13 @@ static func _bilan(app: Control, c: Dictionary) -> Control:
 	var issue := str(c.get("issue", ""))
 	etats.add_child(Pastilles.pastille(str(ISSUES.get(issue, "Entretien terminé")), Charte.DORE, "check", "Fin de l'entretien", 28, "ConversationIssue"))
 	var bilan: Dictionary = c.get("bilan", {}) if c.get("bilan") is Dictionary else {}
+	if est_staff(app):
+		# Staff : sa tendance d'attitude et, s'il a été écouté, « Conseil suivi » (jamais l'effet chiffré de la décision).
+		etats.add_child(tendance("Attitude", str(bilan.get("attitude", "=")), "ConversationTendance"))
+		if bool(c.get("suivi", false)): etats.add_child(Pastilles.pastille("Conseil suivi", Pastilles.VERT, "check", "Conseil suivi", 28, "ConversationConseilSuivi"))
+		colonne.add_child(etats)
+		colonne.add_child(_bouton_fermer(app))
+		return colonne
 	etats.add_child(tendance("Humeur", str(bilan.get("satisfaction", "=")), "ConversationTendance"))
 	var apres := clampi(int(c.get("attitude", 2)), 0, Discussion.ATTITUDES.size() - 1)
 	var avant := clampi(int(c.get("attitudeAvant", apres)), 0, Discussion.ATTITUDES.size() - 1)
@@ -482,11 +612,14 @@ static func _bilan(app: Control, c: Dictionary) -> Control:
 		var ancien: Array = Discussion.ATTITUDES[avant]
 		etats.add_child(Pastilles.pastille("%s → %s" % [str(ancien[0]), str(a[0])], a[1], str(a[2]), "Attitude", 28, "ConversationAttitudeBilan"))
 	colonne.add_child(etats)
+	colonne.add_child(_bouton_fermer(app))
+	return colonne
+
+static func _bouton_fermer(app: Control) -> Button:
 	var fermer_bouton := C.button("Fermer", func(): fermer(app), true)
 	fermer_bouton.name = "ConversationFermer"
 	fermer_bouton.focus_mode = Control.FOCUS_ALL
 	fermer_bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	fermer_bouton.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	fermer_bouton.custom_minimum_size.x = C.px(360)
-	colonne.add_child(fermer_bouton)
-	return colonne
+	return fermer_bouton

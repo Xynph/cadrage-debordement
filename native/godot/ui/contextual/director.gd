@@ -306,7 +306,22 @@ func command(command_name: String, payload: Dictionary = {}) -> void:
 	_refresh_controls()
 
 func open_invitation(id: String) -> void:
-	if not match_immersed(): command("scene_invitation_open", {"id":id})
+	if match_immersed(): return
+	# Lot 4 : l'entretien demandé par un membre du staff (private_staff) s'ouvre dans le panneau de conversation de droite quand
+	# ce membre peut être reçu cette semaine (conversationsStaff.discussions) ; sinon l'ancien écran, inchangé.
+	if not app.waiting and _invitation_staff_panneau(id): return
+	command("scene_invitation_open", {"id":id})
+
+func _invitation_staff_panneau(id: String) -> bool:
+	var Panneau = load("res://ui/conversation_panneau.gd")
+	if Panneau.donnees_staff(app.model).is_empty(): return false
+	for e: Variant in app.model.get("clubLife", {}).get("sceneInvitations", {}).get("invitations", []):
+		if not (e is Dictionary) or str(e.get("id", "")) != id or str(e.get("kind", "")) != "private_staff": continue
+		var d: Dictionary = Panneau.discussion_staff(app.model, {"staffId": str(e.get("participantId", "")), "sourceId": str(e.get("participantSourceId", ""))})
+		if d.is_empty(): return false
+		Panneau.parler_staff(app, str(d.get("staffId", "")), str(d.get("sujet", "")), str(d.get("role", "")), id)
+		return true
+	return false
 
 func open_training() -> void:
 	if active_meeting(): return
