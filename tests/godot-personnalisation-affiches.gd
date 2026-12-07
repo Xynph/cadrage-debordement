@@ -23,11 +23,16 @@ func settle(frames := 8) -> void:
 	for frame in frames: await process_frame
 	if DisplayServer.get_name() != "headless": await RenderingServer.frame_post_draw
 
+func occupe() -> bool: return app.waiting or not app.queued_action.is_empty()
+
+## Une commande peut partir pendant les images de repos (fenêtre réelle) : on recommence jusqu'au calme.
 func wait_engine() -> void:
 	var until := Time.get_ticks_msec() + 120000
-	while (app.waiting or not app.queued_action.is_empty()) and Time.get_ticks_msec() < until: await process_frame
-	app.timer.stop()
-	await settle()
+	while true:
+		while occupe() and Time.get_ticks_msec() < until: await process_frame
+		app.timer.stop()
+		await settle()
+		if not occupe() or Time.get_ticks_msec() >= until: break
 
 func node(name: String) -> Control:
 	return app.root_content.find_child(name, true, false) as Control if is_instance_valid(app.root_content) else null
@@ -104,10 +109,9 @@ func verifier_textes(etape: String) -> void:
 	for interdit in ["vrai", "réel", "authentique", "officiel", "manquant", "introuvable", "indisponible"]:
 		check(not interdit in lus, "%s : aucun « %s » à l'écran" % [etape, interdit])
 
-func archive() -> String:
-	var id := "temoin-affiches"
+func archive(id := "temoin-affiches") -> String:
 	var chemin := str(app.model.meta.dataDir).path_join(id + ".zip")
-	var manifeste := {"schema":"cd-identity-pack-v2", "id":id, "name":"Témoin affiches", "version":"1",
+	var manifeste := {"schema":"cd-identity-pack-v2", "id":id, "name":"Témoin " + id, "version":"1",
 		"databaseId":app.model.meta.champDatabase.id, "rightsStatus":"test-local",
 		"clubs":[{"id":102, "city":"Ville témoin"}], "players":[], "staff":[], "assets":[]}
 	var zip := ZIPPacker.new()
@@ -142,6 +146,55 @@ func verifier_gabi(etape: String) -> void:
 	gabi._avoid_primary_controls()
 	await process_frame
 	check(node("PacksTopbar").get_global_rect().grow(2).encloses(gabi.get_global_rect()), etape + " : Gabi dans la barre haute")
+
+const COMPLET := {"clubs":130, "players":5962, "logos":130, "competitions":16, "competitionLogos":24, "official":5900,
+	"synthetic":0, "staff":900, "staffOfficial":900, "staffSynthetic":0, "cityPhotos":110, "stadiumPhotos":112,
+	"journalists":120, "outlets":40}
+
+func installer_le_fichier(id: String) -> void:
+	app.pack_manager.picker.file_selected.emit(archive(id))
+	await wait_engine()
+	var installer: Button = null
+	for bouton: Button in app.root_content.find_children("*", "Button", true, false):
+		if bouton.text == "INSTALLER CE FICHIER": installer = bouton
+	check(installer != null, "Installation proposée · " + id)
+	if installer != null: installer.pressed.emit()
+	await wait_engine()
+
+func verifier_lignes(etape: String) -> void:
+	var defile := node("PackOthers") as ScrollContainer
+	check(defile != null, etape + " : liste des autres fichiers")
+	if defile == null: return
+	var liste := defile.get_child(0) as Control
+	check(liste.get_child_count() == 2, etape + " : deux autres lignes")
+	check(not defile.get_v_scroll_bar().visible, etape + " : liste sans défilement")
+	var cadre := defile.get_global_rect().grow(1)
+	for enfant: Node in liste.find_children("*", "Control", true, false):
+		var controle := enfant as Control
+		if not (controle is Label or controle is Button) or str(controle.get("text")).is_empty(): continue
+		var texte := str(controle.get("text"))
+		check(cadre.encloses(controle.get_global_rect()), "%s : « %s » entier dans la liste" % [etape, texte])
+		if controle is Label:
+			var label := controle as Label
+			var largeur := label.get_theme_font("font").get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+			check(label.size.x + 1 >= largeur, "%s : « %s » non coupé (%d pour %d)" % [etape, texte, ceili(largeur), int(label.size.x)])
+
+func trois_fichiers() -> void:
+	await ouvrir()
+	await taille_fenetre(TAILLES[1])
+	for id in ["temoin-deux", "temoin-trois"]: await installer_le_fichier(id)
+	var installes: Array = app.pack_manager.installed("creation")
+	check(installes.size() == 3, "Trois fichiers installés")
+	for fichier: Dictionary in installes: fichier["counts"] = COMPLET.duplicate()
+	app._render(false)
+	await settle()
+	for taille: Vector2i in TAILLES:
+		await taille_fenetre(taille)
+		var etape := "trois %dx%d" % [taille.x, taille.y]
+		verifier_cadrage(etape)
+		verifier_textes(etape)
+		verifier_lignes(etape)
+		shot("packs-trois-%d" % taille.x)
 
 func run() -> void:
 	app = load("res://main.tscn").instantiate()
@@ -190,6 +243,9 @@ func run() -> void:
 	if lien != null: lien.pressed.emit()
 	await wait_engine()
 	await chaque_taille("parametres")
+	app._navigate("Accueil")
+	await wait_engine()
+	await trois_fichiers()
 	print("PERSONNALISATION ", JSON.stringify({"checks":checks, "failures":failures, "captures":captures}))
 	app.bridge.stop()
 	var fin := Time.get_ticks_msec() + 2500

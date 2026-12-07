@@ -457,12 +457,11 @@ static func _affiche_fichiers(app: Control, parent: Container, preview: Dictiona
 	var autres := installed.filter(func(pack: Dictionary): return str(pack.id) != str(featured.get("id", "")))
 	if not autres.is_empty():
 		content.add_child(C.rule())
-		# Seule cette liste peut défiler, au-delà de deux autres fichiers.
+		# Seule cette liste peut défiler, au-delà de deux autres fichiers. Le résumé passe sous le nom : entier à 1280.
 		var defile := ScrollContainer.new()
 		defile.name = "PackOthers"
 		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		defile.follow_focus = true
-		defile.custom_minimum_size.y = mini(autres.size(), 2) * maxi(30, C.px(56))
 		content.add_child(defile)
 		var liste := C.v(6)
 		C.fill(liste)
@@ -472,15 +471,21 @@ static func _affiche_fichiers(app: Control, parent: Container, preview: Dictiona
 			var line := C.h(12)
 			liste.add_child(line)
 			var counts: Dictionary = pack.get("counts", {})
-			var nom := C.label(titre_personnalisation(app, autre, target_scope), 26, C.IVORY, true, 700)
-			nom.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			line.add_child(nom)
+			var identite := C.v(0)
+			identite.alignment = BoxContainer.ALIGNMENT_CENTER
+			line.add_child(C.fill(identite))
+			identite.add_child(C.label(titre_personnalisation(app, autre, target_scope), 26, C.IVORY, true, 700))
 			var resume := C.label("%s joueurs · %s blasons de clubs" % [G.n(counts.get("players", 0)), G.n(counts.get("logos", 0))], 21, C.MUTED, false)
-			resume.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			resume.clip_text = true
-			resume.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			line.add_child(C.fill(resume))
+			identite.add_child(resume)
 			if autre != selected or creation: _commandes(app, line, autre, autre == selected, compatible, creation, false, target_scope)
+		# Hauteur de deux lignes réelles, espacement compris : aucune ligne rognée.
+		var ajuster := func():
+			var vues := mini(liste.get_child_count(), 2)
+			var hauteur := float(liste.get_theme_constant("separation") * (vues - 1))
+			for index in vues: hauteur += (liste.get_child(index) as Control).get_combined_minimum_size().y
+			defile.custom_minimum_size.y = ceilf(hauteur)
+		liste.minimum_size_changed.connect(ajuster)
+		ajuster.call()
 	_traversable(content.get_parent())
 	if actif: _lisere(affiche.frame, PastillesClub.VERT)
 
