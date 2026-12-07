@@ -251,9 +251,16 @@ static func _centre(app: Control, carte: Carte) -> void:
 	var nom: String = fiche.president
 	var president := {"p": {"id": "pres-%d" % int(app.model.club.id), "name": nom if not nom.is_empty() else "Président", "age": 61}, "cle": "president", "service": "direction", "role": "Président", "rang": 0, "tags": [], "direction": true}
 	_noeud(app, carte, president, CENTRE + Vector2(-104, 0), 132, "OrgaPresident")
-	var toi := {"p": {"id": "", "name": "Toi"}, "cle": "manager", "service": "", "role": "Manager", "rang": 0, "tags": []}
+	var toi := {"p": {"id": "", "name": _nom_manager(app)}, "cle": "manager", "service": "", "role": "Manager", "rang": 0, "tags": []}
 	_noeud(app, carte, toi, CENTRE + Vector2(104, 0), 132, "OrgaManager")
 	carte.liens.append([CENTRE + Vector2(-38, 0), CENTRE + Vector2(38, 0), Charte.IVOIRE, ["OrgaPresident", "OrgaManager"], "direction"])
+
+## Prénom et nom du manager saisis à la création ; « Toi » dans une carrière d'avant.
+static func _nom_manager(app: Control) -> String:
+	var identite: Variant = app.model.get("meta", {}).get("identiteManager")
+	if not identite is Dictionary: return "Toi"
+	var nom := ("%s %s" % [identite.get("prenom", ""), identite.get("nom", "")]).strip_edges()
+	return nom if not nom.is_empty() else "Toi"
 
 ## Un anneau par service, tenu par son responsable, autour du centre.
 static func _disposer(app: Control, carte: Carte, gens: Array) -> void:
@@ -334,7 +341,8 @@ static func _noeud(app: Control, carte: Carte, e: Dictionary, pos: Vector2, d: f
 		D.place(icone, Rect2(d * .06, d * .06, d * .22, d * .22))
 	var taille_role := 17 if d >= 90 else 16
 	var largeur := 190.0 if not compact else 156.0
-	var nom_court := Kit.casse(str(e.p.get("name", "")), true) if str(e.cle) != "manager" else ""
+	# Manager d'une carrière d'avant (sans identité) : le rôle seul, comme avant.
+	var nom_court := Kit.casse(str(e.p.get("name", "")), true) if str(e.cle) != "manager" or str(e.p.get("name", "")) != "Toi" else ""
 	# Alignement centré : x est le milieu du texte.
 	# Sur la carte, le titre long du recrutement tient en un mot ; la fenêtre du membre garde le titre entier.
 	var titre := "Recrutement" if str(e.role) == RECRUTEMENT else str(e.role)
