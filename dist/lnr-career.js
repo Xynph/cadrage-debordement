@@ -38,10 +38,10 @@ function lnrBirthAge(lnrId){
   const [year,month,day]=birth.split('-').map(Number);
   return {age:2026-year-(month>7||month===7&&day>1?1:0),birthYear:year,birthDate:birth,ageEstimated:false};
  }
- throw Error('Année LNR introuvable pour '+lnrId);
+ throw Error('Année LPR introuvable pour '+lnrId);
 }
 function lnrGamePlayers(i,base){
- const origin=lnrGameClub(i);if(!origin)throw Error('Club LNR inconnu');
+ const origin=lnrGameClub(i);if(!origin)throw Error('Club LPR inconnu');
  const groups=Object.create(null);
  return origin.players.map(([id,name,group,nationality],index)=>{
   const order=groups[group]||0;groups[group]=order+1;
@@ -81,9 +81,9 @@ function lnrWelcomeToggle(){
  return '<section class="lnr-choice" aria-label="Type de nouvelle carrière">'+
   '<h2>Choisir votre univers</h2><div class="lnr-mode-buttons" role="group" aria-label="Mode de carrière">'+
   '<button type="button" aria-pressed="'+(lnrWelcomeMode==='fiction')+'" onclick="lnrChooseMode(\'fiction\')">Univers fictif classique</button>'+
-  '<button type="button" aria-pressed="'+(lnrWelcomeMode==='lnr')+'" onclick="lnrChooseMode(\'lnr\')">Effectifs LNR · 31/10/2026</button></div>'+
+  '<button type="button" aria-pressed="'+(lnrWelcomeMode==='lnr')+'" onclick="lnrChooseMode(\'lnr\')">Effectifs LPR · 31/10/2026</button></div>'+
   '<p class="help">'+(lnrWelcomeMode==='lnr'?
-  'Mode optionnel : 14 clubs du catalogue de l’Élite française, joueurs et groupes de postes issus des pages LNR au 31/10/2026. Postes précis, notes, contrats, salaires, trésoreries, calendrier et résultats sont SIMULÉS. Âges calculés à partir des années de naissance disponibles : lorsque seul le millésime est connu, l’âge retenu au 01/07/2026 est conservateur et estimé. Pas de reconstitution des effectifs au 01/07/2026. Les 16 clubs de la Division d’accession française restent consultables, non jouables dans cette ligue à 14.':
+  'Mode optionnel : 14 clubs du catalogue de l’Élite française, joueurs et groupes de postes issus des pages de la Ligue au 31/10/2026. Postes précis, notes, contrats, salaires, trésoreries, calendrier et résultats sont SIMULÉS. Âges calculés à partir des années de naissance disponibles : lorsque seul le millésime est connu, l’âge retenu au 01/07/2026 est conservateur et estimé. Pas de reconstitution des effectifs au 01/07/2026. Les 16 clubs de la Division d’accession française restent consultables, non jouables dans cette ligue à 14.':
   'Carrière fictive historique inchangée : clubs, joueurs, contrats et résultats inventés pour le jeu.')+
   '</p></section>';
 }
@@ -106,8 +106,8 @@ function lnrPlayerFacts(club,player){
  const id=player[0],birth=typeof LNR_BIRTHYEARS_DATA==='undefined'?null:lnrBirthAge(id);
  const gamePlayer=S.clubs.flatMap(c=>c.players).find(p=>p.id===id);
  const fact=(label,value)=>'<dt>'+lnrEscape(label)+'</dt><dd>'+lnrEscape(value)+'</dd>';
- const provenance='<p class="help">Référence pour les groupes et nationalités : effectif LNR au 31/10/2026. Année de naissance : compilation DATA-06. Les trois dates complètes sont les seules confirmées par l’utilisateur, non vérifiées indépendamment.</p>';
- const real='<dl>'+fact('Identifiant LNR',id)+fact('Nom LNR',player[1])+fact('Groupe de poste LNR',player[2])+fact('Nationalité LNR',player[3]||'Non renseignée')+
+ const provenance='<p class="help">Référence pour les groupes et nationalités : effectif de la Ligue au 31/10/2026. Année de naissance : compilation DATA-06. Les trois dates complètes sont les seules confirmées par l’utilisateur, non vérifiées indépendamment.</p>';
+ const real='<dl>'+fact('Identifiant LPR',id)+fact('Nom LPR',player[1])+fact('Groupe de poste LPR',player[2])+fact('Nationalité LPR',player[3]||'Non renseignée')+
   fact('Naissance',birth?(birth.birthDate?birth.birthDate:String(birth.birthYear)+(birth.ageEstimated?' (année seulement)':'')):'Non disponible')+
   fact('Âge au 01/07/2026',birth?String(birth.age)+(birth.ageEstimated?' (estimé)':' (date complète)'):'Non disponible')+'</dl>';
  const simulated=gamePlayer?'<dl>'+fact('Poste de simulation',gamePlayer.pos||'Non disponible')+
@@ -115,7 +115,7 @@ function lnrPlayerFacts(club,player){
   fact('Salaire simulé',gamePlayer.salary==null?'Non disponible':String(gamePlayer.salary)+' €')+
   fact('Condition simulée',gamePlayer.condition==null?'Non disponible':String(gamePlayer.condition))+'</dl>':
   '<p class="help">Aucun indicateur de simulation pour ce joueur dans cette carrière. Club consultable seulement.</p>';
- return '<aside class="lnr-player-facts" aria-label="Fiche joueur LNR"><h3>'+lnrEscape(player[1])+'</h3>'+
+ return '<aside class="lnr-player-facts" aria-label="Fiche joueur LPR"><h3>'+lnrEscape(player[1])+'</h3>'+
   '<h4>Informations sourcées</h4>'+real+provenance+
   '<p><a href="'+lnrEscape(club[2])+'" target="_blank" rel="noopener noreferrer">Consulter l’effectif officiel du club</a></p>'+
   '<h4>Paramètres fictifs du jeu — non officiels</h4>'+simulated+'</aside>';
@@ -130,12 +130,12 @@ function lnrCatalogueView(){
  const c=LNR_CATALOGUE.clubs[lnrBrowseIndex];
  const rows=c[3].map(p=>{const born=typeof LNR_BIRTHYEARS_DATA==='undefined'?null:lnrBirthAge(p[0]);return '<tr><td><button type="button" onclick="lnrSelectPlayer('+JSON.stringify(p[0]).replace(/\"/g,'&quot;')+')">'+lnrEscape(p[1])+'</button></td><td>'+lnrEscape(p[2])+
   '</td><td>'+lnrEscape(p[3]||'Non renseignée')+'</td><td>'+(born?born.age+(born.ageEstimated?' (estimé)':''):'Non disponible')+'</td></tr>';}).join('');
- return '<section class="card lnr-catalogue" aria-label="Catalogue officiel LNR">'+
-  '<div class="cardtitle"><h2>Catalogue LNR · 30 clubs</h2><span class="tag">SNAPSHOT 31/10/2026</span></div>'+
+ return '<section class="card lnr-catalogue" aria-label="Catalogue officiel LPR">'+
+  '<div class="cardtitle"><h2>Catalogue LPR · 30 clubs</h2><span class="tag">SNAPSHOT 31/10/2026</span></div>'+
   '<p class="help">1 592 joueurs recensés au 31 octobre 2026 ; 14 clubs de l’Élite française dans cette carrière, 16 clubs de la Division d’accession française en lecture seule. Les postes précis, capacités, contrats et finances de la simulation ne sont pas des données officielles. Aucune certitude sur le 01/07/2026.</p>'+
   '<label for="lnr-club">Consulter un club</label><select id="lnr-club" onchange="lnrBrowseClub(this.value)">'+opts+'</select>'+
-  '<p><a href="'+lnrEscape(c[2])+'" target="_blank" rel="noopener noreferrer">Source officielle : effectif et staff LNR</a></p>'+
+  '<p><a href="'+lnrEscape(c[2])+'" target="_blank" rel="noopener noreferrer">Source officielle : effectif et staff de la Ligue</a></p>'+
   '<p class="help">Âges au 01/07/2026 ; les âges déduits de la seule année de naissance sont conservateurs et estimés.</p>'+ 
-  '<div class="lnr-scroll"><table><thead><tr><th>Joueur</th><th>Groupe de poste LNR</th><th>Nationalité LNR</th><th>Âge au 01/07/2026</th></tr></thead>'+
+  '<div class="lnr-scroll"><table><thead><tr><th>Joueur</th><th>Groupe de poste LPR</th><th>Nationalité LPR</th><th>Âge au 01/07/2026</th></tr></thead>'+
   '<tbody>'+rows+'</tbody></table></div>'+lnrPlayerFacts(c,c[3].find(p=>p[0]===lnrBrowsePlayerId))+'</section>';
 }
