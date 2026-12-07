@@ -266,7 +266,8 @@ budget() {
     tests/reprise-avant-match.cjs) echo 600s ;;
     # Ancien journal et dimanche sans séance (#1515) : sélectionneur seul joué jour par jour jusqu'au 3 novembre, puis deux
     # reprises ; 150 s en local.
-    tests/reprise-journal-suspendus-dimanche.cjs) echo 600s ;;
+    # 07/12/2026 : 319 à 584 s sur le runner (6 runs de main et #1617), au ras de 600 s ; limite 1200 s, contrôles inchangés.
+    tests/reprise-journal-suspendus-dimanche.cjs) echo 1200s ;;
     # Journal d’avant l’alignement des rôles du staff (#1512) : une vraie partie chargée cinq fois (fixture), 65 s en local.
     tests/reprise-journal-roles-staff.cjs) echo 420s ;;
     # Ancien journal dont un « Continuer » franchit une semaine : carrière Monde jouée jusqu'à une semaine sans match
@@ -332,7 +333,7 @@ budget() {
     # lifecycle-native 210 s contre 141 s), d'où 180 s dépassées. Bonus de fin de match : 150 s sur main. Budget ≈ 3 fois, assertions inchangées.
     tests/club-mail.cjs|tests/bonus-fin-de-match.cjs) echo 420s ;;
     # Suites Monde de 100 à 106 s sur main (mesures CD_CPU_PROFILE), exposées au même ralentissement du runner ; budget ≈ 3 fois.
-    tests/vie-groupe-programme.cjs|tests/avance-jour-differe.cjs|tests/arbitre-veille.cjs|tests/plan-adverse.cjs|tests/world-reprise-preparation.cjs|tests/club-mail-enseignements.cjs|tests/world-championnats-suivis.cjs) echo 300s ;;
+    tests/arbitre-veille.cjs|tests/plan-adverse.cjs|tests/world-reprise-preparation.cjs|tests/club-mail-enseignements.cjs|tests/world-championnats-suivis.cjs) echo 300s ;;
     # Protocole commotion (carrière Monde, HIA en match puis repos jour par jour) : moteur JS seul, sans lien avec le lot du match 3D ;
     # 180 s dépassées sur la PR #943 (Suites 5/7, run 44436008167) avec le runner ~1,5 fois plus lent. Budget ≈ 3 fois, assertions inchangées.
     tests/commotion-hia.cjs) echo 420s ;;
@@ -358,6 +359,10 @@ budget() {
     # career-slots-memoire-continuer-graine 104 à 135 s puis 180 s ; player-population-seasons 87 à 149 s puis 198 s.
     tests/bilan-validation-monde.cjs) echo 600s ;;
     tests/career-slots-memoire-continuer-graine.cjs|tests/player-population-seasons.cjs) echo 420s ;;
+    # Au bord de la coupure le 07/12/2026, contrôles inchangés. conversations-staff : 101 à 116 s, puis 179 s sur 180 (47790123811, #1617).
+    tests/conversations-staff.cjs) echo 420s ;;
+    # vie-groupe-programme : 176 à 292 s sur 300. avance-jour-differe : 245 à 323 s sur 332 (6 runs de main).
+    tests/vie-groupe-programme.cjs|tests/avance-jour-differe.cjs) echo 600s ;;
     *) echo 180s ;;
   esac
 }
