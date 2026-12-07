@@ -50,7 +50,7 @@ function factory(){
   for(const kind of KINDS){
    if(draw(kind+'|'+key+'|'+l.minute)>=INCIDENTS[kind])continue;
    const cands=[];
-   for(const side of [0,1]){const sh=l.sheets[side];for(const p of activePlayers(l,side)){const slot=sh.on.indexOf(p.id);if(slot>=0&&eligibleChanges(l,side,slot).length)cands.push({side,slot});}}
+   for(const side of [0,1]){const sh=l.sheets[side];for(const p of activePlayers(l,side)){const slot=sh.on.indexOf(p.id);if(slot>=0&&eligibleChanges(l,side,slot,kind).length)cands.push({side,slot});}}
    if(!cands.length)continue;
    // Blessure : le blessé est tiré au poids de sa fragilité (fragilite.cjs, 0,75 à 1,25) ; saignement : au hasard.
    let v=cands[Math.min(cands.length-1,Math.floor(draw(kind+'-joueur|'+key+'|'+l.minute)*cands.length))];
@@ -74,7 +74,7 @@ function factory(){
   if(l?.incidentsVersion!==1||l.finished||!KINDS.includes(kind))return null;
   const sh=l.sheets[side],p=matchPlayer(l,side,sh.on[slot]);
   if(!p||sh.cards.some(c=>c.id===p.id&&c.until>l.minute)||l.incidents.length>=INCIDENTS.historique)return null;
-  const rang=p=>l.remplacantsVersion===1&&typeof rangPoste==='function'?rangPoste(p,slot):0,options=eligibleChanges(l,side,slot).sort((a,b)=>rang(a)-rang(b)||staffOrder(slot)(a,b)),repl=options[0];
+  const rang=p=>l.remplacantsVersion===1&&typeof rangPoste==='function'?rangPoste(p,slot):0,options=eligibleChanges(l,side,slot,kind).sort((a,b)=>rang(a)-rang(b)||staffOrder(slot)(a,b)),repl=options[0];
   if(!repl)return null;
   swap(l,side,slot,repl.id,kind);
   const key=matchKey(l)||'',x={n:l.incidents.length,side,id:p.id,slot,minute:l.minute,kind,repl:repl.id,until:null,etat:'definitif'};
@@ -136,7 +136,7 @@ function factory(){
   if(r<0||touches(l,r+1,c.side,c.entrant)||touches(l,r+1,c.side,c.sortant))return null;
   if(c.type==='entrant'){
    if(sh.on[c.slot]!==c.entrant)return null;
-   return {r,held:null,options:c.options.filter(id=>id===c.entrant||!touches(l,r+1,c.side,id)&&legalChange(l,c.side,c.slot,id))};
+   return {r,held:null,options:c.options.filter(id=>id===c.entrant||!touches(l,r+1,c.side,id)&&legalChange(l,c.side,c.slot,id,c.kind,true))};
   }
   const held=frontRowRules(l)?sh.front.held.find(h=>h.id===c.sortant&&h.mode==='cover'):null;
   if(!held||sh.on[held.slot]!==null||!sh.bench.includes(c.sortant)||sh.on[c.slot]!==c.entrant)return null;
@@ -144,6 +144,7 @@ function factory(){
  }
  function applyChoice(l,c,st,id){
   const sh=l.sheets[c.side],rec=l.subs[st.r],abbr=abbrOf(l,c.side);
+  if(bancRules(l))ENTREES_FRAICHEUR.delete(rec);
   if(c.type==='entrant'){
    const auto=c.entrant,before=sh.initial.includes(id)||l.subs.slice(0,st.r).some(s=>s.side===c.side&&s.in===id);
    sh.on[c.slot]=id;sh.bench=sh.bench.filter(x=>x!==id);sh.bench.push(auto);

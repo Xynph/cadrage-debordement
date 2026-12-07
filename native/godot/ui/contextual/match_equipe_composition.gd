@@ -239,29 +239,34 @@ func _banc(p: Dictionary) -> void:
 	grille.add_theme_constant_override("v_separation", px(8))
 	colonne.add_child(grille)
 	var conseil := _conseil(p)
-	var autorises := PackedStringArray()
-	if poste_choisi >= 0:
-		for x: Variant in _entrants(poste_choisi): autorises.append(str(x))
-	var tous: Dictionary = {}
-	for option: Variant in _live().get("substitutions", []):
-		if option is Dictionary:
-			for x: Variant in option.get("inIds", []): tous[str(x)] = true
 	for n in reserves.size():
 		var joueur: Variant = reserves[n]
 		if not joueur is Dictionary: continue
 		var id := str(joueur.get("id", ""))
-		var eligible: bool = autorises.has(id) if poste_choisi >= 0 else tous.has(id)
-		eligible = eligible and _peut_entrer(id) # indisponible (blessé, choc, carton, déjà sorti) ou plus aucun changement : jamais en clair
 		var choisi := entrant_choisi == id
 		var conseille := not conseil.is_empty() and str(conseil.get("inId", "")) == id
-		grille.add_child(_tuile(joueur, MenuJoueur.numero_feuille(_live(), id, 16 + n), eligible, choisi, conseille))
+		grille.add_child(_tuile(joueur, MenuJoueur.numero_feuille(_live(), id, 16 + n), choisi, conseille))
 	if not conseil.is_empty(): _carte_conseil(colonne, conseil)
 
-func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conseille: bool) -> Button:
+## En clair comme sur main (ancien et nouveau banc), seulement si le moteur l'autorise maintenant au poste choisi (`inIds`),
+## ou à un poste quelconque sans poste choisi, et s'il peut entrer ; hors pause, `inIds` est vide et tout le banc est estompé
+## (la pastille et `disabled` gardent la disponibilité au poste, `eligibleIds`, lisible dès le direct).
+func _eligible_maintenant(id: String) -> bool:
+	var autorise := false
+	if poste_choisi >= 0: autorise = _autorise(poste_choisi, id)
+	else:
+		for option: Variant in _live().get("substitutions", []):
+			if option is Dictionary and option.get("inIds", []).any(func(x: Variant) -> bool: return str(x) == id):
+				autorise = true
+				break
+	return autorise and _peut_entrer(id)
+
+func _tuile(joueur: Dictionary, numero: int, choisi: bool, conseille: bool) -> Button:
 	var id := str(joueur.get("id", ""))
 	var complet := _joueur_complet(joueur)
-	var dispo := Pastilles.etat_dispo(joueur, _live())
+	var dispo := Pastilles.etat_dispo(joueur, _live(), poste_choisi)
 	var indisponible := not bool(dispo.peut_entrer)
+	var eligible := _eligible_maintenant(id)
 	# « Au poste » : le poste choisi sur le terrain (les médaillons cibles disent la même chose quand un entrant est choisi).
 	var maillot := poste_choisi + 1 if poste_choisi >= 0 else -1
 	var au_poste := Pastilles.niveau_au_poste(complet, maillot) if maillot > 0 else -1
@@ -370,7 +375,7 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	# Un seul pictogramme par ligne : le marqueur de poste REMPLACE « Prêt » (un disponible n'a rien d'autre à dire) ;
 	# les autres états (Blessé, Choc, Carton, Exclu, Déjà sorti) restent écrits et un indisponible n'a pas de marqueur.
 	var marque_au_poste := au_poste >= 0 and not indisponible
-	if not (marque_au_poste and str(dispo.id) == "dispo"): ligne_etat.add_child(Pastilles.pastille_dispo(joueur, _live(), k))
+	if not (marque_au_poste and str(dispo.id) == "dispo"): ligne_etat.add_child(Pastilles.pastille_dispo(joueur, _live(), k, poste_choisi))
 	if marque_au_poste: ligne_etat.add_child(Pastilles.marqueur_poste(au_poste, k, str(dispo.id) == "dispo"))
 	var minutes := Pastilles.minutes_jouees(joueur, k)
 	if minutes != null: ligne_etat.add_child(minutes)

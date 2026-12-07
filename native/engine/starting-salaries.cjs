@@ -260,7 +260,30 @@ function demande(state, forces, clubId, joueur, economie = null) {
   return hebdo(annuelDans([...autres, joueur], joueur, categorie(force.division, economie), politique), facteurDe(state, force.division));
 }
 
+// Même résultat que demande(), pour une série de joueurs lus d'affilée (liste du marché) : l'effectif du club, sa politique
+// et sa division sont lus une fois. À ne garder que tant que la carrière ne change pas. Note ou identifiant inhabituel
+// (note non numérique, doublon) : calcul d'origine.
+function demandeur(state, forces, clubId, economie = null) {
+  const equipe = state.clubs.find(c => c.id === clubId), force = forces.find(f => f.id === clubId), politique = politiquesDe(forces, state.seniorCalibrationVersion === 2).get(clubId);
+  if (!equipe || !force || !politique) throw Error('Demande salariale : club inconnu.');
+  const division = categorie(force.division, economie), facteur = facteurDe(state, force.division);
+  const effectif = (equipe.players ?? []).map(x => ({ brut: x.id, id: String(x.id), note: x.rating }));
+  const simple = effectif.every(x => Number.isFinite(x.note)) && new Set(effectif.map(x => x.id)).size === effectif.length;
+  return joueur => {
+    const brut = joueur.id, id = String(brut), note = joueur.rating;
+    if (!simple || !Number.isFinite(note)) return demande(state, forces, clubId, joueur, economie);
+    let rang = 0;
+    for (const x of effectif) {
+      if (x.brut === brut) continue;
+      if (x.id === id) return demande(state, forces, clubId, joueur, economie);
+      if (((note - x.note) || (x.id < id ? -1 : 1)) < 0) rang++;
+    }
+    const contratEspoir = rang >= NOYAU && Number.isFinite(joueur.age) && joueur.age <= AGE_ESPOIR;
+    return hebdo(contratEspoir ? espoir(joueur, division, politique) : detail(joueur, politique).annuel, facteur);
+  };
+}
+
 // Valeur de marché hebdomadaire d'un joueur sans club, pour un club moyen de la référence.
 const marche = joueur => hebdo(detail(joueur, 1).annuel, 1);
 
-module.exports = Object.freeze({ VERSION, REFERENCE, POSTE, NOYAU, AGE_ESPOIR, PLANCHER_ANNUEL, reference, facteurAge, politiques, detail, espoir, club, clause, apply, recaler, clauses, demande, marche, plancherHebdo });
+module.exports = Object.freeze({ VERSION, REFERENCE, POSTE, NOYAU, AGE_ESPOIR, PLANCHER_ANNUEL, reference, facteurAge, politiques, detail, espoir, club, clause, apply, recaler, clauses, demande, demandeur, marche, plancherHebdo });

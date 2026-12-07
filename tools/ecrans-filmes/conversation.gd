@@ -5,13 +5,15 @@ extends SceneTree
 ## jeu même (avance bloquée, bilan en tendances, bouton Fermer). Le profil est jetable (CD_GODOT_DATA_DIR obligatoire).
 ##
 ##   godot --path native/godot --rendering-driver opengl3 --audio-driver Dummy --windowed --script tools/ecrans-filmes/conversation.gd -- \
-##     --sortie <dossier> --export <carriere.json> [--tailles 2560x1440,1280x720] [--choix 0,1,0,0]
+##     --sortie <dossier> --export <carriere.json> [--tailles 2560x1440,1280x720] [--choix 0,1,0,0] [--staff …] [--courrier temps_jeu|cadre] [--groupe 1]
 ##
 ## Point d'entrée : scripts/conversation-filmee.ps1 (bureau séparé, son coupé). Chaque taille réimporte la carrière : l'entretien
 ## d'un joueur est unique par semaine.
 var app: Control
 var verifs := 0
 var echecs: Array[String] = []
+## Lot 5 : tailles où le pied de page était visible avant la scène, caché pendant et revenu après (au moins une exigée).
+var pied_verifie := 0
 
 func _initialize() -> void: call_deferred("run")
 
@@ -170,8 +172,180 @@ func filmer_staff(o: Dictionary, taille: Vector2i, role: String) -> void:
 	verifier(pied != null and pied.is_visible_in_tree() == visible_avant, "pied de page revenu comme avant la scène (%s)" % ("visible" if visible_avant else "masqué par la largeur"))
 	verifier(not visible_avant or pied.is_visible_in_tree(), "pied de page revenu")
 
+## Lot 5 (--courrier temps_jeu|cadre) : la Réception sur le courrier où il demande à te voir, bouton « Le recevoir », le même panneau
+## jusqu'à la fin, puis la Réception après (courrier répondu « Le recevoir », ou « Le recevoir tout de suite » sur une bonne fin du
+## cadre). Captures réception, ouverture, milieu, fin, après.
+## Pied de page des raccourcis : trouvé à chaque taille, caché pendant, revenu comme avant ; s'il est masqué par la largeur
+## (1920 sur la Réception), il doit l'être aussi après, et au moins une taille doit le montrer visible avant et après (sinon échec).
+func filmer_courrier(o: Dictionary, taille: Vector2i) -> void:
+	var sujet := "cadre" if str(o.courrier) == "cadre" else "temps_jeu"
+	var courriers: Array = app.model.get("clubLife", {}).get("conversations", {}).get("courriers", [])
+	var choisis := courriers.filter(func(d: Variant): return d is Dictionary and str(d.get("sujet", "")) == sujet)
+	verifier(not choisis.is_empty(), "un courrier « %s » peut être reçu (%d courrier)" % [sujet, courriers.size()])
+	if choisis.is_empty(): return
+	var mail_id := str(choisis[0].mailId)
+	app._reset_reception(mail_id)
+	app._navigate("Réception", false)
+	await stabiliser()
+	fermer_aide()
+	var jour: String = str(app.model.get("meta", {}).get("calendarToday", ""))
+	var bouton := app.find_child("InboxClubMailRecevoir", true, false) as Button
+	verifier(bouton != null and not bouton.disabled and bouton.text == "Le recevoir", "bouton « Le recevoir » du courrier")
+	if sujet == "cadre":
+		verifier(app.find_child("InboxClubMailReply_recevoir", true, false) == null and app.find_child("InboxClubMailReply_groupe", true, false) != null, "« Le recevoir tout de suite » remplacé, autres réponses présentes")
+	else:
+		verifier(app.find_child("InboxClubMailReply_promettre", true, false) != null, "anciennes réponses présentes")
+	if bouton == null: return
+	await capturer(o.sortie, "courrier-%s-reception" % sujet, taille)
+	var pied_avant := pied_raccourcis()
+	var visible_avant := pied_avant != null and pied_avant.is_visible_in_tree()
+	verifier(pied_avant != null, "pied de page des raccourcis trouvé avant la scène (%s)" % ("visible" if visible_avant else "masqué par la largeur"))
+	bouton.pressed.emit()
+	await stabiliser()
+	verifier(panneau() != null, "le panneau de droite est ouvert")
+	verifier(app.primary_text() == "ACTION À FAIRE", "Continuer devient « ACTION À FAIRE » pendant l'entretien (%s)" % app.primary_text())
+	var pied := pied_raccourcis()
+	verifier(pied != null and not pied.is_visible_in_tree(), "pied de page des raccourcis caché pendant la scène")
+	var pastille := panneau().find_child("ConversationSujet", true, false) if panneau() != null else null
+	var mots := ""
+	if pastille != null:
+		for l: Node in pastille.find_children("*", "Label", true, false): mots += (l as Label).text
+	verifier(mots.contains("IL A DEMANDÉ À TE VOIR"), "pastille « IL A DEMANDÉ À TE VOIR » (%s)" % mots)
+	verifier(phrases_libres().size() >= 2, "pilules de réponse (%d)" % phrases_libres().size())
+	await capturer(o.sortie, "courrier-%s-ouverture" % sujet, taille)
+	var tour := 0
+	var milieu := false
+	var courante := func() -> Dictionary:
+		var c: Variant = app.model.get("clubLife", {}).get("conversations", {}).get("courante")
+		return c if c is Dictionary else {}
+	while panneau() != null and not bool(courante.call().get("fini", false)) and tour < 6:
+		var libres := phrases_libres()
+		if libres.is_empty(): break
+		if tour == 1 and not milieu:
+			milieu = true
+			await capturer(o.sortie, "courrier-%s-milieu" % sujet, taille)
+			app.primary_action()
+			await stabiliser()
+			verifier(str(app.model.get("meta", {}).get("calendarToday", "")) == jour, "Continuer n'avance pas pendant l'entretien")
+			libres = phrases_libres()
+		var rang := 0
+		if tour >= 2:
+			for k in libres.size():
+				var etiquette := (libres[k] as Button).get_parent().find_child("ConversationPhraseNature", true, false) as Label
+				if etiquette != null and etiquette.text == "CONCLURE": rang = k
+		(libres[rang] as Button).pressed.emit()
+		await stabiliser()
+		tour += 1
+	var fin: Dictionary = courante.call()
+	verifier(bool(fin.get("fini", false)) and str(fin.get("courrier", "")) == mail_id, "l'entretien va jusqu'à sa fin (%s après %d échanges)" % [str(fin.get("issue", "")), tour])
+	verifier(app.actions_obligatoires().is_empty(), "l'avance est rendue à la fin")
+	# Bonne fin du cadre : l'ancienne réponse « Le recevoir tout de suite » (ses effets) ; sinon « Le recevoir ».
+	var bonne := sujet == "cadre" and str(fin.get("issue", "")) != "rupture" and str(fin.get("bilan", {}).get("satisfaction", "")).begins_with("▲")
+	var attendu := "recevoir" if bonne else "entretien"
+	var libelle := "Le recevoir tout de suite" if bonne else "Le recevoir"
+	var repondu := false
+	for m: Variant in app.model.get("clubLife", {}).get("clubMail", {}).get("mails", []):
+		if m is Dictionary and str(m.get("id", "")) == mail_id: repondu = str(m.get("status", "")) == "repondu" and str(m.get("choice", "")) == attendu
+	verifier(repondu, "courrier répondu « %s » à la fin (%s)" % [libelle, str(fin.get("bilan", {}).get("satisfaction", ""))])
+	if panneau() == null: return
+	var texte := ""
+	for l: Node in panneau().find_children("*", "Label", true, false): texte += (l as Label).text + " | "
+	print("CONVERSATION_FILMEE textes fin courrier : ", texte)
+	verifier(panneau().find_child("ConversationFermer", true, false) != null and panneau().find_child("ConversationTendance", true, false) != null, "bilan en tendances et bouton Fermer")
+	verifier(RegEx.create_from_string("[+−]\\s?\\d|point|%").search(texte) == null, "aucun chiffre d'effet à l'écran")
+	var note := panneau().find_child("ConversationNote", true, false)
+	verifier(note != null and not str(note.get_meta("lettre", "")).is_valid_int(), "Niveau en lettre")
+	await capturer(o.sortie, "courrier-%s-fin" % sujet, taille)
+	(panneau().find_child("ConversationFermer", true, false) as Button).pressed.emit()
+	await stabiliser()
+	verifier(panneau() == null, "Fermer ferme le panneau")
+	pied = pied_raccourcis()
+	verifier(pied != null and pied.is_visible_in_tree() == visible_avant, "pied de page revenu comme avant la scène (%s)" % ("visible" if visible_avant else "masqué par la largeur"))
+	if visible_avant and pied != null and pied.is_visible_in_tree(): pied_verifie += 1
+	app._reset_reception(mail_id)
+	app._navigate("Réception", false)
+	await stabiliser()
+	fermer_aide()
+	verifier(app.find_child("InboxClubMailRecevoir", true, false) == null, "après : plus de bouton « Le recevoir »")
+	var faite := app.find_child("InboxReplyDoneLabel", true, false) as Label
+	verifier(faite != null and faite.text == libelle, "après : réponse « %s » (%s)" % [libelle, faite.text if faite != null else "absente"])
+	await capturer(o.sortie, "courrier-%s-reception-apres" % sujet, taille)
+
+## Lot 6 (--groupe) : la Réception sur l'invitation « Réunion du groupe », le bouton d'ouverture tient la réunion dans le même
+## panneau (capitaine en fiche, voix discordante signée de son nom), décision au premier clic (rang de --choix), deux échanges au
+## plus, bilan Moral / Cohésion en tendances. Captures réception, ouverture, milieu, fin.
+func filmer_groupe(o: Dictionary, taille: Vector2i) -> void:
+	var donnees: Variant = app.model.get("clubLife", {}).get("conversationsGroupe")
+	var reunions: Array = donnees.get("reunions", []) if donnees is Dictionary else []
+	verifier(not reunions.is_empty(), "une réunion du groupe peut se tenir dans le panneau (%d)" % reunions.size())
+	if reunions.is_empty(): return
+	var invitation := str(reunions[0].invitation)
+	app._reset_reception("invitation:" + invitation)
+	app._navigate("Réception", false)
+	await stabiliser()
+	fermer_aide()
+	var jour: String = str(app.model.get("meta", {}).get("calendarToday", ""))
+	var bouton := app.find_child("InboxOpenSceneInvitation", true, false) as Button
+	verifier(bouton != null and not bouton.disabled, "bouton d'ouverture de la réunion en Réception")
+	if bouton == null: return
+	await capturer(o.sortie, "groupe-reception", taille)
+	var pied_avant := pied_raccourcis()
+	var visible_avant := pied_avant != null and pied_avant.is_visible_in_tree()
+	bouton.pressed.emit()
+	await stabiliser()
+	verifier(panneau() != null, "le panneau de droite est ouvert")
+	verifier(not app.contextual_director.active(), "l'ancien écran de réunion ne s'ouvre pas")
+	verifier(app.primary_text() == "ACTION À FAIRE", "Continuer devient « ACTION À FAIRE » pendant la réunion (%s)" % app.primary_text())
+	var pied := pied_raccourcis()
+	verifier(pied == null or not pied.is_visible_in_tree(), "pied de page des raccourcis caché pendant la scène")
+	var mots := ""
+	var pastille := panneau().find_child("ConversationSujet", true, false) if panneau() != null else null
+	if pastille != null:
+		for l: Node in pastille.find_children("*", "Label", true, false): mots += (l as Label).text
+	verifier(mots.contains("RÉUNION DU GROUPE"), "pastille « RÉUNION DU GROUPE » (%s)" % mots)
+	verifier(phrases_libres().size() == 3, "trois décisions (%d)" % phrases_libres().size())
+	await capturer(o.sortie, "groupe-ouverture", taille)
+	var courante := func() -> Dictionary:
+		var c: Variant = app.model.get("clubLife", {}).get("conversationsGroupe", {}).get("courante")
+		return c if c is Dictionary else {}
+	var rang := clampi(int(str(o.choix).split(",", false)[0]) if not str(o.choix).is_empty() else 0, 0, 2)
+	var tour := 0
+	while panneau() != null and not bool(courante.call().get("fini", false)) and tour < 3:
+		var libres := phrases_libres()
+		if libres.is_empty(): break
+		if tour == 1:
+			await capturer(o.sortie, "groupe-milieu", taille)
+			app.primary_action()
+			await stabiliser()
+			verifier(str(app.model.get("meta", {}).get("calendarToday", "")) == jour, "Continuer n'avance pas pendant la réunion")
+			libres = phrases_libres()
+		(libres[clampi(rang if tour == 0 else 0, 0, libres.size() - 1)] as Button).pressed.emit()
+		await stabiliser()
+		tour += 1
+	var fin: Dictionary = courante.call()
+	verifier(bool(fin.get("fini", false)) and tour <= 2, "la réunion va jusqu'à sa fin en deux échanges au plus (%d)" % tour)
+	verifier(not str(fin.get("decision", "")).is_empty(), "décision prise : %s" % str(fin.get("decision", "")))
+	verifier(app.actions_obligatoires().is_empty(), "l'avance est rendue à la fin")
+	var tenue := false
+	for e: Variant in app.model.get("clubLife", {}).get("sceneInvitations", {}).get("invitations", []):
+		if e is Dictionary and str(e.get("id", "")) == invitation: tenue = str(e.get("status", "")) != "pending"
+	verifier(tenue, "l'invitation est traitée comme avec l'ancien écran")
+	if panneau() == null: return
+	var texte := ""
+	for l: Node in panneau().find_children("*", "Label", true, false): texte += (l as Label).text + " | "
+	print("CONVERSATION_FILMEE textes fin groupe : ", texte)
+	for nom: String in ["ConversationFermer", "ConversationDecision", "ConversationTendanceMoral", "ConversationTendanceCohesion"]:
+		verifier(panneau().find_child(nom, true, false) != null, "fin : " + nom)
+	verifier(RegEx.create_from_string("[+−]\\s?\\d|point|%").search(texte) == null, "aucun chiffre d'effet à l'écran")
+	await capturer(o.sortie, "groupe-fin", taille)
+	(panneau().find_child("ConversationFermer", true, false) as Button).pressed.emit()
+	await stabiliser()
+	verifier(panneau() == null, "Fermer ferme le panneau")
+	pied = pied_raccourcis()
+	verifier(pied == null or pied.is_visible_in_tree() == visible_avant, "pied de page revenu comme avant la scène")
+
 func run() -> void:
-	var o := {"sortie": "", "export": "", "tailles": [Vector2i(2560, 1440), Vector2i(1280, 720)], "choix": "0,1,0,0", "discuter": "", "staff": ""}
+	var o := {"sortie": "", "export": "", "tailles": [Vector2i(2560, 1440), Vector2i(1280, 720)], "choix": "0,1,0,0", "discuter": "", "staff": "", "courrier": "", "groupe": false}
 	var args := OS.get_cmdline_user_args()
 	var i := 0
 	while i < args.size() - 1:
@@ -181,6 +355,8 @@ func run() -> void:
 			"--choix": o.choix = args[i + 1]
 			"--discuter": o.discuter = args[i + 1]
 			"--staff": o.staff = args[i + 1]
+			"--courrier": o.courrier = args[i + 1]
+			"--groupe": o.groupe = args[i + 1] == "1"
 			"--tailles":
 				o.tailles = []
 				for t in args[i + 1].split(","):
@@ -225,6 +401,12 @@ func run() -> void:
 						return
 					await appliquer_taille(taille)
 				await filmer_staff(o, taille, roles[r].strip_edges())
+			continue
+		if not str(o.courrier).is_empty():
+			await filmer_courrier(o, taille)
+			continue
+		if o.groupe:
+			await filmer_groupe(o, taille)
 			continue
 		# --discuter <sujet> : lot 3, la carte « Discuter » (le manager fait venir un joueur dont la situation donne ce sujet).
 		var sujets: Array = app.model.get("clubLife", {}).get("conversations", {}).get("sujets", [])
@@ -287,6 +469,7 @@ func run() -> void:
 		(panneau().find_child("ConversationFermer", true, false) as Button).pressed.emit()
 		await stabiliser()
 		verifier(panneau() == null, "Fermer ferme le panneau")
+	if not str(o.courrier).is_empty(): verifier(pied_verifie > 0, "pied de page vu visible, caché pendant la scène puis revenu à au moins une taille (%d)" % pied_verifie)
 	print("CONVERSATION_FILMEE_FIN verifs=%d echecs=%d" % [verifs, echecs.size()])
 	app.closing = true
 	app.bridge.stop()

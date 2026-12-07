@@ -5,10 +5,11 @@ assert.equal(run('S.version'),2);assert.equal(run('sheetErrors().length'),0);ass
 assert.equal(run('player(S.lineup[0]).pos'),'Pilier gauche');assert.equal(run('player(S.lineup[2]).pos'),'Pilier droit');assert.equal(run('player(S.reserves[0]).pos'),'Talonneur');assert.equal(run('player(S.reserves[1]).pos'),'Pilier gauche');assert.equal(run('player(S.reserves[2]).pos'),'Pilier droit');
 assert.equal(run('S.clubs.every(c=>c.players.every(p=>Object.keys(p.skills).length===11))'),true);
 run('beginMatch();pauseMatch()');assert.equal(run('S.live.minute'),0);run('tick()');assert.equal(run('S.live.minute'),0);
-// Non-matchday players cannot enter; tactical returns have their own quota.
+// accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
+// Non-matchday players cannot enter; a player replaced tactically cannot come back.
 run('var l=S.live,side=l.userSide,benchId=l.sheets[side].bench[0],slot=1,oldId=l.sheets[side].on[slot]');
 assert.equal(run('makeSub(l,side,slot,club().players.find(p=>![...S.lineup,...S.reserves].includes(p.id)&&p.fam===1)?.id)'),false);
-assert.equal(run('makeSub(l,side,slot,benchId)'),true);assert.equal(run('makeSub(l,side,slot,oldId)'),true);assert.equal(run('new Set(l.sheets[side].on).size'),15);
+assert.equal(run('makeSub(l,side,slot,benchId)'),true);assert.equal(run('makeSub(l,side,slot,oldId)'),false);assert.equal(run('new Set(l.sheets[side].on).size'),15);
 run('continueMatch();fastForward()');assert.ok(run('S.live.minute>=40'));assert.equal(run('atHalftime(S.live)'),true);
 run('setLiveTactic("occupation")');assert.equal(run('S.live.tactics[S.live.userSide]'),'occupation');
 // Eight distinct bench players may enter; a non-nominated extra cannot enter.

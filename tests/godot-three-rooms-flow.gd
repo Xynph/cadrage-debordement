@@ -1,5 +1,6 @@
 extends SceneTree
 const ContextualFlow = preload("helpers/contextual_flow.gd")
+const BoardTalk = preload("res://ui/contextual/board_discussion.gd")
 # Production main scene and exported worker only. Persistent meeting decisions
 # must be accepted before the corresponding full-screen scene can continue.
 var app: Control
@@ -304,11 +305,40 @@ func press_flow() -> bool:
 	await refused("club_meeting_continue",{"meetingId":id})
 	return true
 
+## Une réponse de la discussion avec la direction : un clic, aucune confirmation ; si elle décide, le vrai moteur répond.
+func board_answer(id: String) -> void:
+	var view: Control = director.view
+	var reps: Array = BoardTalk.noeud(view._noeud, view._ctx).reponses
+	var reponse: Dictionary = {}
+	for r: Dictionary in reps:
+		if str(r.id) == id: reponse = r
+	check(not reponse.is_empty(), "Board talk offers " + id + " at " + str(view._noeud))
+	press_button("BoardReply_" + id)
+	await settle()
+	check(visible_confirmation() == null, "One click answers " + id + ", without confirmation")
+	var commande: String = {"priority":"club_board_priority","objective":"club_board_objective","project":"club_board_project"}.get(str(reponse.get("action", "")), "")
+	if commande != "": await wait_command(commande)
+
+## Parcourt la discussion jusqu'à la feuille : première réponse, sauf la contre-proposition (affichage seul).
+func board_walk() -> void:
+	var garde := 0
+	while is_instance_valid(director.view) and director.view._noeud != "fin" and garde < 12:
+		garde += 1
+		var view: Control = director.view
+		var reps: Array = BoardTalk.noeud(view._noeud, view._ctx).reponses
+		var choix: Dictionary = reps[0]
+		for r: Dictionary in reps:
+			if str(r.get("action", "")) != "noeud" and bool(r.get("actif", true)) and str(r.id) != "rien":
+				choix = r
+				break
+		await board_answer(str(choix.id))
+	check(is_instance_valid(director.view) and director.view._noeud == "fin", "The board talk reaches the season sheet")
+
 func board_flow() -> void:
 	check(meeting().get("kind") == "board" and not meeting().completed,"Board appointment is automatically required")
 	var id := str(meeting().id)
 	check_continue("BoardRoomClose",false)
-	await capture_room("board","BoardRoomClose")
+	await capture_room("board","BoardReply_ok")
 	await pending_guards("board")
 	await restart_meeting(id,false)
 	var strategy: Dictionary = app.model.clubLife.clubStrategy
@@ -318,36 +348,44 @@ func board_flow() -> void:
 	check(not project.is_empty(),"A real offered board project is affordable from the actual club cash")
 	if project.is_empty(): return
 	var before := await checkpoint()
-	press_button("BoardProject_" + str(project.id))
-	await settle()
-	var dialog := visible_confirmation()
-	check(dialog != null and not app.waiting,"Project displays the real cost confirmation before mutation")
-	await same_checkpoint(before,"Unconfirmed board quote")
-	if dialog != null: dialog.canceled.emit()
-	await settle()
-	await same_checkpoint(before,"Cancelled board project")
-	check(not meeting().completed,"Cancelling a cost cannot complete a mandatory decision")
-	press_button("BoardProject_" + str(project.id))
-	await settle()
-	dialog = visible_confirmation()
-	check(dialog != null,"The concrete project quote can be reviewed again")
-	if dialog != null: dialog.confirmed.emit()
-	await wait_command("club_board_project")
-	check(float(app.model.finance.cash) == float(strategy.finance.cash) - float(project.cost),"Only the actual confirmed project cost is debited")
-	check(meeting().completed and str(meeting().id) == id,"Accepted board decision completes its authoritative appointment")
+	await board_answer("ok")
+	await same_checkpoint(before,"Display-only answer to the president")
+	check(not meeting().completed,"A display-only answer cannot complete a mandatory decision")
+	var key := "finances" if strategy.board.priority != "finances" else "performance"
+	await board_answer(key)
+	check(app.model.clubLife.clubStrategy.board.priority == key and meeting().completed,"Actual priority command is a completed decision, without client acknowledgement")
+	# Jalons et projet : la discussion continue sur le rendez-vous déjà décidé (garde moteur assouplie, 07/12/2026).
+	var cash_before := float(app.model.finance.cash)
+	var garde := 0
+	while director.view._noeud not in ["proj", "fin"] and garde < 8:
+		garde += 1
+		var reps: Array = BoardTalk.noeud(director.view._noeud, director.view._ctx).reponses
+		var choix: Dictionary = reps[0]
+		for r: Dictionary in reps:
+			if str(r.get("action", "")) == "objective": choix = r; break
+		await board_answer(str(choix.id))
+		if str(choix.get("action", "")) == "objective":
+			check(app.model.clubLife.clubStrategy.board.objectives.any(func(o: Dictionary): return o.type == choix.type and is_equal_approx(float(o.target), float(choix.target)) and int(o.deadline) == int(choix.deadline)),"Real milestone recorded: " + str(choix.type))
+	check(director.view._noeud == "proj","The sporting director proposes the projects")
+	await board_answer(str(project.id))
+	check(float(app.model.finance.cash) == cash_before - float(project.cost),"Only the actual project cost is debited")
+	check(meeting().completed and str(meeting().id) == id,"Board decisions stay on their authoritative appointment")
 	check(app.model.clubLife.clubStrategy.board.projects.any(func(row: Dictionary): return row.kind == project.id),"Real project is present in the career record")
 	await refused("club_board_project",{"context":strategy.context,"kind":project.id,"confirmed":true})
 	await restart_meeting(id,true)
+	check(director.view._noeud == "fin","A decided appointment reopens on its season sheet")
+	check_continue("BoardRoomClose",true)
 	press_button("BoardRoomClose")
 	await wait_command("club_meeting_continue")
 	check(meeting().is_empty(),"All introductory decisions are completed and continued")
 	# A second real, validated pending board save exercises the priority path.
 	await ask("import",{"text":fixture_text("board")})
 	check(meeting().get("kind") == "board","Imported actual pending board appointment resumes automatically")
-	var key := "finances" if app.model.clubLife.clubStrategy.board.priority != "finances" else "performance"
-	press_button("BoardPriority_" + key)
-	await wait_command("club_board_priority")
+	await board_answer("ok")
+	key = "finances" if app.model.clubLife.clubStrategy.board.priority != "finances" else "performance"
+	await board_answer(key)
 	check(app.model.clubLife.clubStrategy.board.priority == key and meeting().completed,"Actual priority command is a completed decision, without client acknowledgement")
+	await board_walk()
 	press_button("BoardRoomClose")
 	await wait_command("club_meeting_continue")
 
@@ -506,6 +544,12 @@ func room_check(kind: String, resolution: Vector2i) -> void:
 	check(not app.root_content.is_visible_in_tree(), "Management shell hidden during " + kind)
 	check(not app.coach.is_visible_in_tree(), "Coach hidden during " + kind)
 	check(director.overlay.get_global_rect().size.distance_to(Vector2(resolution)) < 1.0, "Meeting covers the full application")
+	if kind == "board":
+		# Point avec la direction : discussion 2D avec les cinq dirigeants, plus de salle 3D (Léo, 07/12/2026).
+		check(director.view.find_child("BoardRoomToile", true, false) != null, "Board meeting is the 2D talk with the directors")
+		check(director.view.find_children("*", "SubViewport", true, false).is_empty(), "No 3D room behind the board talk")
+		no_global_modal()
+		return
 	if kind == "press":
 		# Salle de presse : la photo de la page Presse, plein cadre, sans salle 3D (Léo, 25/11/2026).
 		var photo: TextureRect = director.view.find_child("PressRoomPhoto", true, false)

@@ -1177,6 +1177,8 @@ function factory() {
   function unavailable(s, m, r) {
     // Match terminé et résultat confirmé (calendrier journalier : S.live reste jusqu'à la clôture de la semaine) : on répond.
     if (!s || (s.live && !(s.live.finished && s.worldMode?.resultConfirmed)) || s.phase === 'ended') return 'Indisponible pendant un match ou après la saison.';
+    // « Le recevoir » (conversation en tête à tête, conversations.cjs) : réponse posée par la conversation elle-même, une fois finie.
+    if (r.conversation) { const conv = typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('conversations'); if (!conv?.courrierTenu?.(s, m.id)) return 'Reçois-le d’abord en tête à tête.'; }
     const e = r.effets || {}, club = s.clubs[s.club], p = m.player ? club.players.find(x => x.id === m.player) : null;
     const playerEffects = ['satisfaction', 'fatigue', 'condition', 'plan', 'promesse', 'rechute', 'retour', 'specialiste'].some(k => e[k] !== undefined);
     if (playerEffects && !p) return 'Ce joueur ne fait plus partie de l’effectif.';
@@ -1327,7 +1329,8 @@ function factory() {
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
         if (m.status !== 'nouveau') return mail;
         const raisons = {};
-        mail.reponses = (t.reponses || []).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date, m), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
+        // « Le recevoir » (conversation) n'est pas une tuile de réponse : la Réception l'ouvre par son propre bouton.
+        mail.reponses = (t.reponses || []).filter(x => !x.conversation).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date, m), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
         // Réponse que Gabi donnerait s'il recevait la délégation (null : pas de délégation possible).
         mail.adjoint = adjoint(S, m, x => !raisons[x.id])?.id ?? null;
         return mail;

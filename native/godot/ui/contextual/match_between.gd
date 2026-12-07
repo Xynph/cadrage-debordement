@@ -20,9 +20,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	S.full(self)
 	_densite = densite_pour(get_viewport_rect().size)
+	_fenetre_compacte = compacte_pour(get_viewport_rect().size)
 	_construire()
 	resized.connect(_a_l_echelle)
 	resized.connect(_largeur_multiplex)
+	resized.connect(_demander_recalage)
 	visibility_changed.connect(_apparaitre)
 
 ## Apparition en fondu (0,25 s), sauf si le joueur a demandé de réduire les animations.
@@ -36,11 +38,28 @@ func _apparaitre() -> void:
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
+## Page reconstruite pendant un redimensionnement (2560 → 1280, le bandeau du haut se remet à l'échelle en même temps) :
+## elle restait à la hauteur de l'ancienne échelle (1216 px dans 616) alors que son minimum tenait (602). Une fois les
+## tailles posées (image suivante), si la page dépasse encore son cadre sans y être obligée, l'écran est reconstruit
+## une fois à la taille finale, comme une ouverture directe à cette taille.
+func _recaler_page() -> void:
+	var page := get_node_or_null("MatchBetweenPage") as Control
+	if page == null or page.is_queued_for_deletion() or not is_visible_in_tree(): return
+	var attendu := size.y - page.offset_top + page.offset_bottom
+	if page.size.y <= attendu + 1.0 or page.get_combined_minimum_size().y > attendu + 1.0: return
+	_construire()
+	if not _dernier.is_empty(): update_frame.callv(_dernier)
+
+func _demander_recalage() -> void:
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_recaler_page): get_tree().process_frame.connect(_recaler_page, CONNECT_ONE_SHOT)
+
 ## La fenêtre a changé de taille : tout l'écran est reconstruit à la nouvelle échelle.
 func _a_l_echelle() -> void:
 	var densite := densite_pour(get_viewport_rect().size)
-	if is_equal_approx(densite, _densite): return
+	var compacte := compacte_pour(get_viewport_rect().size)
+	if is_equal_approx(densite, _densite) and compacte == _fenetre_compacte: return
 	_densite = densite
+	_fenetre_compacte = compacte
 	_construire()
 	if not _dernier.is_empty(): update_frame.callv(_dernier)
 
@@ -61,6 +80,9 @@ func _construire() -> void:
 	_temps_forts_cle = ""
 	_evenements_cle = ""
 	_bonus_cle = ""
+	# Le banc et la légende des zones sont recréés vides : à remplir même à densité égale (reconstruction de recalage).
+	_banc_cle = ""
+	_legende_cle = ""
 	terrain = ancien if ancien != null else Terrain2D.new()
 	terrain.densite = _densite
 	terrain.legende = false
@@ -70,7 +92,8 @@ func _construire() -> void:
 	terrain.pelouse = true
 	terrain.taille_pastilles = 1.15
 	terrain.remplir = true
-	terrain.custom_minimum_size = Vector2(320, 180)
+	# Petite fenêtre : le minimum suit l'échelle, sinon le terrain dessiné dépasse sa tuile (coupé à droite).
+	terrain.custom_minimum_size = Vector2(px(320), px(180)) if _compact() else Vector2(320, 180)
 	if not terrain.pastille_survolee.is_connected(_survol_pastille): terrain.pastille_survolee.connect(_survol_pastille)
 	if not terrain.pastille_choisie.is_connected(_choix_pastille): terrain.pastille_choisie.connect(_choix_pastille)
 	_commandes()
@@ -503,7 +526,8 @@ func _colonne_centre(grille: Control) -> void:
 	# Terrain, puis le momentum et les temps forts en pastilles dessous.
 	# Hauteur du terrain tenue (vérificateur du 24/11 : 63 % de sa tuile en 2560, pastilles de 3,4 px en 1920) : en 1920 il
 	# faut ≈ 208 px pour des pastilles de 4 px et un terrain qui remplit 80 % de sa tuile.
-	scene.custom_minimum_size = Vector2(px(420), maxi(150, px(277)))
+	# Petite fenêtre : sans le plancher de 150 px (la hauteur de l'écran ne le permet pas, le terrain s'étire quand même).
+	scene.custom_minimum_size = Vector2(px(420), px(277) if _compact() else maxi(150, px(277)))
 	cadre_terrain.add_child(_bande_momentum())
 	temps_forts = S.G.h(px(8))
 	temps_forts.name = "MatchBetweenHighlights"
@@ -795,14 +819,16 @@ func _page_d3(page: Control) -> void:
 	titre_domination.name = "MatchBetweenMomentumTile"
 	cadre_t.add_child(titre_domination)
 	domination.legende_etroite = true
-	domination.custom_minimum_size.y = px(120)
+	domination.custom_minimum_size.y = px(90) if _compact() else px(120)
 	cadre_t.add_child(domination)
 	S.G.fill(domination, true, 0.45)
 	var droite := _boite(false, GOUTTIERE)
 	droite.name = "MatchBetweenStandingsColumn"
-	droite.custom_minimum_size.x = px(560)
+	# Petite fenêtre : colonne plus large, multiplex sur trois colonnes (deux rangées au lieu de trois) et légende des
+	# zones sur une ligne, pour que le classement complet et le multiplex tiennent en hauteur.
+	droite.custom_minimum_size.x = px(680) if _compact() else px(560)
 	grille.add_child(droite)
-	_poser_journee_v2(droite, droite, 2)
+	_poser_journee_v2(droite, droite, 3 if _compact() else 2)
 	panneaux_direct[1].size_flags_vertical = Control.SIZE_FILL
 	# Barre basse : Mon XV, une carte par joueur ; le tri, le total de l'équipe et le XV adverse dans son en-tête.
 	var barre_xv := _boite(true, GOUTTIERE)
@@ -860,8 +886,10 @@ func update_frame(model: Dictionary, live: Dictionary, direct: Dictionary, appli
 	_dernier = [model, live, direct, appliquer]
 	_tenir_gauche.call_deferred()
 	var densite := densite_pour(get_viewport_rect().size)
-	if not is_equal_approx(densite, _densite):
+	var compacte := compacte_pour(get_viewport_rect().size)
+	if not is_equal_approx(densite, _densite) or compacte != _fenetre_compacte:
 		_densite = densite
+		_fenetre_compacte = compacte
 		_construire()
 	var equipes: Array = live.get("teams", [])
 	_equipes = equipes

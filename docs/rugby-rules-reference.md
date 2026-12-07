@@ -54,7 +54,29 @@ le motif ; ne pas supprimer artificiellement les cartons des premières lignes.
 Les remplacements temporaires ont leurs propres délais en temps réel, distincts
 du temps de jeu des exclusions.
 
-**Retours français : source datée, reconfirmation de saison nécessaire.**
+**Carrière Monde, décision du créateur du 3 décembre 2026.** Pour la saison
+2026/27, le jeu accorde huit remplacements définitifs dans chaque compétition,
+y compris en France. Le compteur exclut les entrées temporaires et les retours
+de soins. Si l'entrant médical reste définitivement, le compteur en tient compte.
+Le journal des matchs commencés garde tous les mouvements déjà effectués.
+
+La lecture du 03/12/2026 transmise par le créateur concerne la Règle 3,
+art. 3.4, 3.5, 3.21 et 3.33. Un joueur remplacé peut couvrir un première ligne
+blessé, un saignement, une évaluation HIA, une blessure due à un jeu déloyal
+vérifié ou un rouge de vingt minutes arrivé à échéance. Le délai réglementaire est de quinze minutes réelles au plus pour le
+saignement et de douze minutes pour la HIA. Le moteur fait progresser ces
+deux délais en minutes de match. Il ne relie pas une blessure à un acte de
+jeu déloyal vérifié.
+[Règle 3 de World Rugby](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/3-l-equipe/)
+
+**Première ligne et mêlées simulées (banc v1), décision du directeur du 4 décembre 2026.**
+Elles suivent exactement les règles du jeu de base : remplacement de première
+ligne refusé sans spécialiste, carence, réduction supplémentaire, retours et
+textes. La grille World Rugby d'août 2025 et le retour du joueur désigné pendant
+un carton de première ligne sont repris dans un lot séparé
+(branche `claude/premiere-ligne-grille-20261204`).
+
+**Historique du profil français 2025/26.**
 La [clarification FFR du 13 septembre 2025](https://formation.ffr.fr/sites/default/files/documents/doc/2025-10/QRCODE%20Retour%20en%20jeu%20des%20joueurs%20remplac%C3%A9s%20tactiquement%20pdf.pdf)
 autorise quatre retours supplémentaires pour tout motif dans le secteur
 professionnel, outre les cas particuliers sans décompte : saignement, HIA,

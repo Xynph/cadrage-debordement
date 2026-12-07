@@ -173,7 +173,8 @@
       "reponses": [
         { "id": "promettre", "libelle": "Lui promettre du temps de jeu", "effets": { "promesse": "regulier" }, "resultat": "Promesse suivie sur trois rencontres : tenue, il sera ravi ; rompue, il le prendra mal." },
         { "id": "montrer", "libelle": "« Montre-le à l'entraînement »", "effets": { "satisfaction": -1 }, "resultat": "Il a compris le message, sans enthousiasme." },
-        { "id": "plus_tard", "libelle": "En reparler plus tard", "effets": { "satisfaction": -3, "suite": { "type": "relance_temps_de_jeu", "jours": 14 } }, "resultat": "Il repartira à la charge dans deux semaines." }
+        { "id": "plus_tard", "libelle": "En reparler plus tard", "effets": { "satisfaction": -3, "suite": { "type": "relance_temps_de_jeu", "jours": 14 } }, "resultat": "Il repartira à la charge dans deux semaines." },
+        { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l'as reçu en tête à tête." }
       ]
     },
     "relance_temps_de_jeu": {
@@ -185,7 +186,8 @@
       ],
       "reponses": [
         { "id": "promettre", "libelle": "Lui promettre du temps de jeu", "effets": { "promesse": "regulier" }, "resultat": "Promesse enregistrée, suivie sur trois rencontres." },
-        { "id": "franchise", "libelle": "Être franc : il n'est pas dans tes plans", "effets": { "satisfaction": -8, "moral": -1 }, "resultat": "Il encaisse mal ; son envie de départ grandit." }
+        { "id": "franchise", "libelle": "Être franc : il n'est pas dans tes plans", "effets": { "satisfaction": -8, "moral": -1 }, "resultat": "Il encaisse mal ; son envie de départ grandit." },
+        { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l'as reçu en tête à tête." }
       ]
     },
     "promesse_tenue": {
@@ -209,7 +211,8 @@
       ],
       "reponses": [
         { "id": "expliquer", "libelle": "S'expliquer en tête à tête", "effets": { "satisfaction": 3 }, "resultat": "La discussion apaise un peu les choses." },
-        { "id": "assumer", "libelle": "Assumer ton choix", "effets": { "satisfaction": -2, "moral": -1 }, "resultat": "Tu ne cèdes rien ; le vestiaire grince." }
+        { "id": "assumer", "libelle": "Assumer ton choix", "effets": { "satisfaction": -2, "moral": -1 }, "resultat": "Tu ne cèdes rien ; le vestiaire grince." },
+        { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l'as reçu en tête à tête." }
       ]
     },
     "cadre_rdv": {
@@ -223,7 +226,8 @@
       "reponses": [
         { "id": "recevoir", "libelle": "Le recevoir tout de suite", "effets": { "moral": 2, "satisfaction": 2 }, "resultat": "L'échange redonne de l'air au groupe." },
         { "id": "groupe", "libelle": "Le laisser parler au groupe", "effets": { "moral": 1, "satisfaction": 1 }, "resultat": "Les cadres prennent la parole devant tout le monde." },
-        { "id": "plus_tard", "libelle": "Plus tard", "effets": { "satisfaction": -2 }, "resultat": "Il repart sans réponse." }
+        { "id": "plus_tard", "libelle": "Plus tard", "effets": { "satisfaction": -2 }, "resultat": "Il repart sans réponse." },
+        { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l'as reçu en tête à tête." }
       ]
     },
     "recrue": {

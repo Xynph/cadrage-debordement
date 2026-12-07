@@ -3,24 +3,27 @@ const {context}=require('./harness.cjs');
 function fixture(){const t=context();t.run('start(0);beginMatch();pauseMatch();var l=S.live,side=l.userSide,sh=l.sheets[side]');return t}
 let t=fixture(),run=t.run;
 assert.equal(run('l.rulesProfile'),'fr-pro-2025');
-// Four returns, even if unused bench players remain. An incoming substitute may leave again.
+// accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
+// No tactical return, even if unused bench players remain. An incoming substitute may leave again.
 run('var original=sh.on[1],replacement=sh.bench.find(id=>slotEligible(player(id),1));makeSub(l,side,1,replacement)');
-for(let n=1;n<=4;n++){assert.equal(run('makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)))'),true);assert.equal(run('sh.tacticalReturns'),n)}
+for(let n=1;n<=4;n++){assert.equal(run('makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)))'),false);assert.equal(run('sh.tacticalReturns'),0)}
 assert.equal(run('sh.bench.filter(id=>!sh.used.includes(id)).length'),7);
 assert.equal(run('makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)))'),false);
-assert.equal(run('sh.subs'),5);assert.equal(run('!!createSaveDocument()'),true);
+assert.equal(run('sh.subs'),1);assert.equal(run('!!createSaveDocument()'),true);
+// accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
 // Counter and current bench survive reload and portable import without gaining a fifth return.
 const snapshot=run('JSON.parse(JSON.stringify(S))'),restored=context(snapshot);
-assert.equal(restored.run('S.live.sheets[S.live.userSide].tacticalReturns'),4);
+assert.equal(restored.run('S.live.sheets[S.live.userSide].tacticalReturns'),0);
 assert.equal(restored.run('makeSub(S.live,S.live.userSide,1,S.live.sheets[S.live.userSide].bench.find(id=>slotEligible(player(id),1)))'),false);
 const portable=run('JSON.stringify(createSaveDocument())'),imported=context();
 imported.run(`pendingSave=parseSaveDocument(${JSON.stringify(portable)});confirmSaveImport()`);
-assert.equal(imported.run('S.live.sheets[S.live.userSide].tacticalReturns'),4);
-// All eight initial substitutes plus four returns are legal; total permutations is not capped at eight.
+assert.equal(imported.run('S.live.sheets[S.live.userSide].tacticalReturns'),0);
+// accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
+// All eight initial substitutes are legal; no return follows, the total is capped at eight.
 t=fixture();run=t.run;
 run('for(var id of [...sh.bench]){var slot=sh.on.findIndex((_,i)=>slotEligible(player(id),i));makeSub(l,side,slot,id)}');
-assert.equal(run('sh.subs'),8);for(let n=0;n<4;n++)assert.equal(run('makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)))'),true);
-assert.equal(run('sh.subs'),12);assert.equal(run('!!createSaveDocument()'),true);
+assert.equal(run('sh.subs'),8);for(let n=0;n<4;n++)assert.equal(run('makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)))'),false);
+assert.equal(run('sh.subs'),8);assert.equal(run('!!createSaveDocument()'),true);
 // Ten playing minutes of exclusion, not nine; the half-time break consumes no playing time.
 t=fixture();run=t.run;
 run('l.minute=35;var punished=sh.on[3];giveMatchCard(l,side,punished);var penaltyStart=sh.minutes[punished]||0;l.paused=false');
@@ -28,13 +31,14 @@ run('while(l.minute<40)advanceRugby(l);if(!l.paused)endFlowPeriod(l)');assert.eq
 run('l.paused=false;while(l.minute<45){l.paused=false;advanceRugby(l)}');
 assert.equal(run('sh.minutes[punished]||0'),run('penaltyStart'));assert.equal(run('activePlayers(l,side).some(p=>p.id===punished)'),true);
 run('advanceRugby(l)');assert.equal(run('sh.minutes[punished]'),run('penaltyStart+1'));
+// accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
 // Second yellow: player never returns. Team can replace at +20 with a previously used player even after all four returns.
 t=fixture();run=t.run;
 run('var original=sh.on[1],replacement=sh.bench.find(id=>slotEligible(player(id),1));makeSub(l,side,1,replacement);for(var i=0;i<4;i++)makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)));var punished=sh.on[3];l.minute=10;giveMatchCard(l,side,punished);l.minute=20;sh.cards=[];giveMatchCard(l,side,punished);var slot=3,candidate=sh.bench.find(id=>slotEligible(player(id),slot));');
 assert.equal(run('sh.sentOff.includes(punished)'),true);assert.equal(run('sh.redCards[0].until'),40);
 assert.equal(run('activePlayers(l,side).length'),14);assert.equal(run('makeSub(l,side,slot,candidate)'),false);
 run('l.minute=39');assert.equal(run('makeSub(l,side,slot,candidate)'),false);
-run('l.minute=40');assert.equal(run('makeSub(l,side,slot,candidate)'),true);assert.equal(run('sh.tacticalReturns'),4);
+run('l.minute=40');assert.equal(run('makeSub(l,side,slot,candidate)'),true);assert.equal(run('sh.tacticalReturns'),0);
 assert.equal(run('activePlayers(l,side).length'),15);assert.equal(run('makeSub(l,side,slot,punished)'),false);
 assert.equal(run('!!createSaveDocument()'),true);
 // Replacing a red card with an already-used player does not use the tactical quota.

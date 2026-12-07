@@ -4,6 +4,14 @@ function initializeMatchFlow(l,fixee=null){l.advantageModel=2;l.flowVersion=1;l.
 function periodBoundary(l){return l.flow.period===1?40:l.flow.fullEnd}
 function atHalftime(l){return flowRules(l)?l.flow.atBreak:l.minute===40&&l.paused&&!l.finished}
 function matchMinute(l){if(!flowRules(l)||l.flow.period===1)return l.minute;return 40+l.minute-l.flow.firstEnd}
+// Prévision sur l'horloge de jeu, recalée dès que le début de la période suivante est connu.
+function matchReturnMinute(l,until){
+ if(!flowRules(l))return until;
+ const k=l.knockout;
+ if(k?.period===2)return 90+until-k.firstEnd;
+ if(k?.period===1)return 80+until-k.regulationEnd;
+ return 40+until-(l.flow.firstEnd??40);
+}
 function matchClock(l){const p=flowRules(l)&&l.flow.period===2?horlogeProlongation(l,l.minute,l.knockout?.period||0):null;if(p)return p;const n=matchMinute(l),limit=flowRules(l)&&l.flow.period===1?40:80;return n>limit?`${limit}+${n-limit}′`:`${n}′`}
 function endFlowPeriod(l){
  if(l.finished||l.flow.atBreak)return;
@@ -298,7 +306,7 @@ var FRAICHEUR={echelle:25,max:1.6,impact:{valeur:.6,duree:15},niveau:{tolere:3,e
 function fraicheurRules(l){return l?.remplacantsVersion===1}
 // Note au poste du maillot, sans la condition (fitScore la multiplie par .5 + condition × .005).
 function noteAuPoste(p,slot){return fitScore(p,FAMILIES[slot])/(.5+(Number(p.condition)||0)*.005)}
-// Apport d'un entrant, lu une fois par remplacement (lecture pure, non sauvegardée).
+// Apport d'un entrant, mémorisé jusqu'à une éventuelle révision du remplacement par le manager.
 const ENTREES_FRAICHEUR=new WeakMap();
 function entreeFraicheur(l,sub){let e=ENTREES_FRAICHEUR.get(sub);if(e)return e;const N=FRAICHEUR.niveau,sh=l.sheets[sub.side],slot=sh.on.indexOf(sub.in),p=matchPlayer(l,sub.side,sub.in),o=matchPlayer(l,sub.side,sub.out);const d=p&&o&&slot>=0&&slot<15?Math.max(0,noteAuPoste(o,slot)-noteAuPoste(p,slot)-N.tolere):0;e={apport:clamp(1-d/N.echelle,0,1),decalage:d/N.echelle*N.poids};ENTREES_FRAICHEUR.set(sub,e);return e}
 function fraicheurCamp(l,side,phase){
