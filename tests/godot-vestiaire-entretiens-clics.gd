@@ -63,6 +63,12 @@ func sample() -> Dictionary:
 func bouton(host: Host, id: String) -> Button:
 	return host.find_child(id, true, false) as Button
 
+## Vrai si le texte écrit un effet chiffré (« +4 », « −3 », « -3 ») : interdit avant d'agir (décision de Léo, 23/11/2026).
+func effet_chiffre(texte: String) -> bool:
+	for i in texte.length() - 1:
+		if texte[i] in ["+", "−", "-"] and texte[i + 1].is_valid_int(): return true
+	return false
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	var host := Host.new()
@@ -75,6 +81,14 @@ func run() -> void:
 	# Aucun bouton muet : tout bouton actif prend le focus clavier.
 	for b: Button in host.page.find_children("*", "Button", true, false):
 		if b.is_visible_in_tree() and not b.disabled: check(b.focus_mode == Control.FOCUS_ALL, "Focus clavier : " + b.name)
+	# Aucun effet chiffré avant d'agir : cartes des réponses, du duo et des promesses (texte, pastilles, infobulles).
+	for carte_id: String in ["LockerDecision_ecouter", "LockerDecision_cadrer", "DuoAction_mediation", "Promise_rotation", "Promise_titulaire"]:
+		var carte := host.find_child(carte_id + "Carte", true, false)
+		check(carte != null, "Carte lue : " + carte_id)
+		if carte == null: continue
+		for enfant: Node in [carte] + carte.find_children("*", "Control", true, false):
+			var lu: String = (enfant as Control).tooltip_text + (" " + (enfant as Label).text if enfant is Label else "")
+			check(not effet_chiffre(lu), "Aucun effet chiffré avant d'agir · " + carte_id + " · " + lu)
 	# Réponses, entretiens, promesses, duo : chaque carte envoie sa vraie commande.
 	for attendu: Array in [["LockerDecision_ecouter", "locker_room_decision", "choice", "ecouter"], ["LockerDecision_cadrer", "locker_room_decision", "choice", "cadrer"],
 			["Promise_rotation", "relationship_promise", "target", "rotation"], ["Promise_titulaire", "relationship_promise", "target", "titulaire"],
