@@ -110,8 +110,9 @@ func run() -> void:
 	await settle(30)
 	var between: Control = view.regie.between
 	var tailles: Array[Vector2i] = []
-	# 1280 × 720 aussi (consigne de Léo du 07/12/2026) : bandeau, classement, multiplex et Mon XV entiers en petite fenêtre.
-	for t: String in (OS.get_environment("CD_PLANCHE_TAILLES") if not OS.get_environment("CD_PLANCHE_TAILLES").is_empty() else "2560x1440,1920x1080,1280x720").split(","):
+	# 1280 × 720 aussi (consigne de Léo du 07/12/2026) : bandeau, classement, multiplex et Mon XV entiers en petite fenêtre,
+	# atteinte depuis 1920, depuis 2560 et en revenant de 1920 (la page doit tenir comme à un 1280 « froid »).
+	for t: String in (OS.get_environment("CD_PLANCHE_TAILLES") if not OS.get_environment("CD_PLANCHE_TAILLES").is_empty() else "2560x1440,1920x1080,1280x720,2560x1440,1280x720,1920x1080,1280x720").split(","):
 		tailles.append(Vector2i(t.get_slice("x", 0).to_int(), t.get_slice("x", 1).to_int()))
 	for taille: Vector2i in tailles:
 		root.size = taille
@@ -119,6 +120,13 @@ func run() -> void:
 		await settle(40)
 		check(vue_2d(view), "%s : classement et multiplex à l'écran" % str(taille))
 		check(debordements(between).is_empty(), "%s : rien ne déborde : %s" % [str(taille), str(debordements(between).slice(0, 6))])
+		# Le banc reste rempli après chaque changement de taille (l'écran reconstruit le recrée vide).
+		check(between.banc.get_children().any(func(n: Node): return str(n.name).begins_with("MatchBetweenBench")), "%s : banc rempli" % str(taille))
+		# Le terrain 2D dessiné tient dans sa tuile (jamais coupé à droite ni en bas).
+		var scene_2d := between.find_child("MatchBetweenScene", true, false) as Control
+		var pitch_2d := between.find_child("MatchBetweenPitch", true, false) as Control
+		check(scene_2d != null and pitch_2d != null and scene_2d.get_global_rect().grow(1.0).encloses(pitch_2d.get_global_rect()),
+			"%s : terrain 2D entier dans sa tuile (%s dans %s)" % [str(taille), str(pitch_2d.get_global_rect()) if pitch_2d != null else "?", str(scene_2d.get_global_rect()) if scene_2d != null else "?"])
 		var lignes: int = between.classement_lignes.get_children().filter(func(n: Node): return str(n.name).begins_with("MatchBetweenLiveRow")).size()
 		var attendu: int = (between.journee_vue.get("classement", []) as Array).size() if between.journee_vue is Dictionary else -1
 		check(lignes == attendu and lignes >= 8, "%s : classement complet (%d lignes sur %d)" % [str(taille), lignes, attendu])

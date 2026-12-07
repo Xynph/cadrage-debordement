@@ -159,7 +159,8 @@ static func echelle_pour(hauteur: float) -> float:
 ## Échelle du bandeau et des commandes : `echelle_pour` dès 1920 × 1080 ; en plus petite fenêtre, réduite avec la
 ## fenêtre (2/3 en 1280 × 720) pour que le bandeau du score, les commandes et « Reprendre » tiennent sur une rangée.
 static func echelle_hud(taille: Vector2) -> float:
-	if taille.y >= 1080.0 and taille.x >= 1920.0: return echelle_pour(taille.y)
+	# Dès ≈ 1900 × 1000 (fenêtre sur un écran 1080p, barre des tâches comprise) : l'échelle d'avant, inchangée.
+	if taille.y >= 1000.0 and taille.x >= 1900.0: return echelle_pour(taille.y)
 	return clampf(minf(taille.y / 1080.0, taille.x / 1920.0), 2.0 / 3.0, 1.0)
 
 ## État du bandeau et du bouton de pause, sans nœud (testable seul).
