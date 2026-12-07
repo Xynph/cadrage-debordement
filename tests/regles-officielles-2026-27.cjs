@@ -103,6 +103,23 @@ try {
   assert.deepEqual([16, 15.99, 15, 14.99, 14, 13.99, 13, 12.99, 5].map(a => local.officialDeduction(a, 16)), [0, 6, 6, 8, 8, 10, 10, 12, 12]);
   assert.deepEqual([14.5, 13.5, 13.49, 11.5, 11.49].map(a => local.officialDeduction(a, 14.5)), [0, 6, 8, 10, 12]);
   assert.deepEqual([13, 12, 11, 10, 9.99].map(a => local.officialDeduction(a, 13)), [0, 6, 8, 10, 12]);
+  // Joueurs libres : un statut sans l'écrire, le même sur le marché, après la signature et à la clôture de saison.
+  const libres = () => lire(`[...new Map([...S.market,...S.economy.freeAgents].map(p=>[p.id,p])).values()].map(p=>({id:p.id,
+   fra:nativeFacts.origin(p.id)==='FRA',connu:!!CDJiff.getStatus(S,p.id),jiff:CDJiff.isJiff(S,p),badge:CDJiff.marketBadge(S,p).ok}))`);
+  const marche = libres(), neufs = marche.filter(p => !p.connu);
+  assert.ok(neufs.some(p => p.jiff), 'des libres français sont JIFF');
+  assert.ok(neufs.every(p => p.fra || !p.jiff), 'aucun libre étranger sans passé ne devient JIFF');
+  assert.ok(marche.every(p => p.badge === p.jiff), 'pastille et statut concordent');
+  const part = marche.filter(p => p.jiff).length, francais = marche.filter(p => p.fra);
+  console.log('Libres JIFF : ' + part + '/' + marche.length + ' (français : ' + francais.filter(p => p.jiff).length + '/' + francais.length + ')');
+  const recrue = neufs.find(p => p.jiff).id;
+  const signe = lire(`(()=>{const p=[...S.market,...S.economy.freeAgents].find(x=>x.id==='${recrue}'),c=club(),avant=CDJiff.qualifies(S,c.id,p);
+   c.players.push(p);S.market=S.market.filter(x=>x.id!==p.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==p.id);
+   const feuille=[CDJiff.qualifies(S,c.id,p),CDJiff.project().squad.find(x=>x.id===p.id).jiff];
+   CDJiff.closeSeason(S,S.season);return [avant,...feuille,CDJiff.getStatus(S,p.id)[0]===1];})()`);
+  assert.deepEqual(signe, [true, true, true, true], 'même statut avant et après la signature');
+  run('delete S.reglesOfficielles');
+  assert.ok(libres().filter(p => !p.connu).every(p => !p.jiff), 'sans la marque : inchangé');
   console.log('Règlement officiel 2026-27 : OK');
 } finally {
   jeu.fermer();
