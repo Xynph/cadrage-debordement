@@ -223,7 +223,8 @@ func controler_charte(contexte: String) -> void:
 			# Aucun cadre complet (panneaux, tuiles, crans, éteint) : au plus un filet ; l'anneau de focus doré est la règle.
 			if etat != "focus" and s.border_width_left > 0 and s.border_width_top > 0 and s.border_width_right > 0 and s.border_width_bottom > 0: cadres.append("%s.%s" % [c.name, etat])
 			# Un fond de bouton clair (ivoire ou proche) se lit comme un second bouton principal.
-			if etat == "normal" and c is BaseButton and s.bg_color.a > 0.99 and (s.bg_color.is_equal_approx(Charte.IVOIRE) or s.bg_color.get_luminance() > 0.5): pleins.append(str(c.name))
+			# Crans des curseurs de consignes exceptés (maquette A) : jugés un par un par `controler_curseurs`.
+			if etat == "normal" and c is BaseButton and not c.has_meta("axe") and s.bg_color.a > 0.99 and (s.bg_color.is_equal_approx(Charte.IVOIRE) or s.bg_color.get_luminance() > 0.5): pleins.append(str(c.name))
 		if c is Label or c is Button:
 			if c.has_theme_font_size_override("font_size") and c.get_theme_font_size("font_size") < 12: petits.append("%s (%d)" % [c.name, c.get_theme_font_size("font_size")])
 	verifier(ors == ["TeamResume"], contexte + " : un seul aplat doré, « Valider et reprendre » (%s)" % str(ors.slice(0, 6)))
@@ -255,6 +256,71 @@ func controler_charte(contexte: String) -> void:
 		var teinte: Variant = fond.get("bg_color") if fond != null else null
 		verifier(teinte is Color and (teinte as Color).is_equal_approx(load("res://ui/contextual/match_menu_joueur.gd").PAL.fond) and float(fond.get("ombre")) == 0.0, contexte + " : menu de « %s » habillé (anthracite satiné, sans ombre)" % choix.name)
 	verifier(fenetre.name == "MatchTeamPage", contexte + " : calque nommé MatchTeamPage (%s)" % fenetre.name)
+	if fenetre.onglet == "consignes": controler_curseurs(contexte)
+
+## Maquette A « Curseurs colorés » (choix de Léo, 07/12/2026) : classe attendue de chaque cran du moteur, écrite ici
+## à part de la table du jeu.
+const CLASSES_ATTENDUES := {"planAttaque": {"equilibre": "n", "large": "r", "conquete": "p", "occupation": "p"},
+	"piedJeu": {"moins": "r", "normal": "n", "plus": "p"}, "rythme": {"lent": "p", "normal": "n", "rapide": "r"},
+	"relance": {"degager": "p", "selon": "n", "relancer": "r"}, "finDeMatch": {"montre": "p", "normal": "n", "tout": "r"},
+	"systemeDefense": {"equilibre": "n", "pression": "r", "prudente": "p"}, "rucks": {"prudente": "p", "normale": "n", "agressive": "r"},
+	"discipline": {"stricte": "p", "normale": "n", "limite": "r"}, "penalites": {"auto": "n", "points": "p", "touch": "r", "main": "r"},
+	"touche": {"sure": "p", "normale": "n", "risquee": "r"}, "maul": {"jamais": "p", "selon": "n", "souvent": "r"},
+	"melee": {"vite": "p", "normale": "n", "pousser": "r"}, "coupsEnvoi": {"longs": "p", "normaux": "n", "courts": "r"},
+	"cible": {"aucune": "n", "aile": "r", "ouvreur": "r"}}
+const TEINTES_ATTENDUES := {"p": Color("33c3c8"), "n": Color("c9c3b4"), "r": Color("f39a3b")}
+
+static func meme_teinte(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) < 0.01 and absf(a.g - b.g) < 0.01 and absf(a.b - b.b) < 0.01
+
+## Un seul cran rempli par axe (le cran en place), à la couleur de sa classe ; les autres sans fond, soulignés de la
+## leur ; barres de dosage par famille et « prise de risque » égales au compte des crans remplis ; colonne de droite
+## entre le bandeau et le pied.
+func controler_curseurs(contexte: String) -> void:
+	var p: Dictionary = fenetre._pilotage()
+	var comptes := {}
+	var total := {}
+	for axe: Variant in p.get("axes", []):
+		if not axe is Dictionary: continue
+		var id := str(axe.id)
+		var crans := fenetre.find_children("Consigne_%s_*" % id, "Button", true, false)
+		var remplis := crans.filter(func(b: Button) -> bool: return (b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.a > 0.0)
+		verifier(remplis.size() == 1, contexte + " : un seul cran rempli sur « %s » (%d)" % [id, remplis.size()])
+		for b: Button in crans:
+			var valeur := str(b.get_meta("valeur", ""))
+			verifier((CLASSES_ATTENDUES.get(id, {}) as Dictionary).has(valeur), contexte + " : cran %s_%s classé" % [id, valeur])
+			var classe := str((CLASSES_ATTENDUES.get(id, {}) as Dictionary).get(valeur, "n"))
+			var repos := b.get_theme_stylebox("normal") as StyleBoxFlat
+			var eteint := b.get_theme_stylebox("disabled") as StyleBoxFlat
+			var marque: ColorRect = b.get_node_or_null("Marque")
+			if b in remplis:
+				verifier(valeur == str(p.get("consignes", {}).get(id, axe.get("valeur", ""))), contexte + " : %s, le cran rempli est le cran en place (%s)" % [id, valeur])
+				verifier(repos.bg_color.a > 0.99 and meme_teinte(repos.bg_color, TEINTES_ATTENDUES[classe]) and meme_teinte(eteint.bg_color, TEINTES_ATTENDUES[classe]) and eteint.bg_color.a > 0.5 and marque == null, contexte + " : %s_%s rempli à la couleur de sa classe, sans trait" % [id, valeur])
+				verifier(b.get_theme_color("font_color").get_luminance() < 0.1, contexte + " : %s_%s, texte sombre sur le cran rempli" % [id, valeur])
+				var groupe := str(axe.get("groupe", ""))
+				if not comptes.has(groupe): comptes[groupe] = {}
+				comptes[groupe][classe] = int(comptes[groupe].get(classe, 0)) + 1
+				total[classe] = int(total.get(classe, 0)) + 1
+			else:
+				verifier(repos.bg_color.a == 0.0 and eteint.bg_color.a == 0.0, contexte + " : %s_%s non choisi sans fond" % [id, valeur])
+				verifier(marque != null and meme_teinte(marque.color, TEINTES_ATTENDUES[classe]) and marque.is_visible_in_tree() and marque.size.y >= 1.0 and marque.size.x < b.size.x * 0.6, contexte + " : %s_%s souligné d'un trait fin de sa classe" % [id, valeur])
+	var barres := {"TeamRiskBar": total}
+	for groupe: String in comptes:
+		if not groupe.is_empty(): barres["TeamDosage_" + groupe] = comptes[groupe]
+	verifier(barres.size() == 5, contexte + " : quatre barres de famille et la prise de risque (%d)" % barres.size())
+	for nom: String in barres:
+		var barre: Control = fenetre.find_child(nom, true, false)
+		verifier(barre != null and barre.is_visible_in_tree() and barre.get_meta("parts", {}) == barres[nom], contexte + " : %s compte les crans choisis %s (%s)" % [nom, str(barres[nom]), str(barre.get_meta("parts", {}) if barre != null else null)])
+		if barre == null: continue
+		var somme := 0
+		for classe: String in barres[nom]: somme += int(barres[nom][classe])
+		for classe: String in barres[nom]:
+			var part: Panel = barre.find_child("Part_" + classe, true, false)
+			verifier(part != null and meme_teinte((part.get_theme_stylebox("panel") as StyleBoxFlat).bg_color, TEINTES_ATTENDUES[classe]) and absf(part.size.x - barre.size.x * float(barres[nom][classe]) / somme) <= 2.0, contexte + " : %s, part %s à sa couleur et à sa proportion" % [nom, classe])
+	var pied: Control = fenetre.find_child("TeamFooter", true, false)
+	for nom in ["TeamReferee", "TeamOpponent", "TeamMatchSummary", "TeamConsignes", "TeamStaffNote"]:
+		var n: Control = fenetre.find_child(nom, true, false)
+		if n != null: verifier(n.get_global_rect().end.y <= pied.get_global_rect().position.y + 1.0, contexte + " : %s au-dessus du pied (%d > %d)" % [nom, roundi(n.get_global_rect().end.y), roundi(pied.get_global_rect().position.y)])
 
 const Carte = preload("res://ui/carte_joueur_survol.gd")
 
@@ -433,7 +499,7 @@ func consignes_enrichies(contexte: String) -> void:
 		verifier(ga != null and gd != null and ga.get_global_rect().position.y < gd.get_global_rect().position.y, contexte + " : Attaque au-dessus de Défense")
 		var defile: ScrollContainer = fenetre.find_child("TeamConsignesScroll", true, false)
 		rapport["defilement_" + contexte] = defile.get_v_scroll_bar().visible if defile != null else null
-		if contexte != "1280x720": verifier(defile != null and not defile.get_v_scroll_bar().visible, contexte + " : les quatre groupes tiennent sans défilement")
+		verifier(defile != null and not defile.get_v_scroll_bar().visible, contexte + " : les quatre groupes tiennent sans défilement")
 	var jauges := fenetre.find_children("TeamRefereeGauge_*", "", true, false).size()
 	verifier(jauges == 4, contexte + " : 4 jauges de l'arbitre (%d)" % jauges)
 	verifier(fenetre.find_child("TeamMatchSummary", true, false) != null, contexte + " : colonne de droite comblée (point sur le match)")
