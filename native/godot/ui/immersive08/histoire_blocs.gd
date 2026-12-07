@@ -15,6 +15,8 @@ const NotesMatch = preload("res://ui/notes_match.gd")
 const Copy = preload("res://ui/management_copy.gd")
 const Postes = preload("res://ui/immersive08/squad_socle.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
+const Accord = preload("res://ui/accord_manager.gd")
+const VisageManager = preload("res://ui/visage_manager.gd")
 
 const HAUT := 896.0
 const BAS_H := 216.0
@@ -157,9 +159,16 @@ static func _ligne_club(app: Control) -> Dictionary:
 	return {}
 
 static func _coach(app: Control, page: Control, carte: Control, data: Dictionary) -> void:
-	V.titre(carte, 16, 38, "renew", "Le parcours du coach", COACH_W - 32, 28)
-	var disque := D.rect(carte, Rect2(16, 54, 56, 56), Charte.PANNEAU_3, 999, V.OR)
-	V.picto(disque, Rect2(13, 13, 30, 30), "person", Charte.IVOIRE)
+	V.titre(carte, 16, 38, "renew", Accord.a(app.model, "Le parcours du coach", "Le parcours de la coach"), COACH_W - 32, 28)
+	# Visage choisi à la création (ui/visage_manager.gd) ; carrières d'avant : l'icône.
+	var visage := VisageManager.texture(app.model)
+	if visage != null:
+		var medaillon := VisageManager.disque(visage, C.px(56), V.OR, maxf(1.5, C.px(2)), "ClubHistoryCoachFace")
+		carte.add_child(medaillon)
+		D.place(medaillon, Rect2(16, 54, 56, 56))
+	else:
+		var disque := D.rect(carte, Rect2(16, 54, 56, 56), Charte.PANNEAU_3, 999, V.OR)
+		V.picto(disque, Rect2(13, 13, 30, 30), "person", Charte.IVOIRE)
 	var depuis := "Depuis " + V.saison_courte(G.season_label(data.manager_current_from)) if data.manager_current_from != null else "—"
 	V.ecrire(carte, 82, 79, "Toi · Manager", 26, Charte.IVOIRE, 700, 190)
 	V.ecrire(carte, 82, 107, depuis, 20, Charte.IVOIRE_2, 500, 190)

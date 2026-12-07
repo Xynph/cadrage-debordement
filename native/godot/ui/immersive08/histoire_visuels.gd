@@ -217,8 +217,13 @@ static func faits_de(app: Control, saison: Dictionary, years: Array, archives: A
 
 # --- Salle des trophées ----------------------------------------------------------------------------------------------
 
-## `rangs` : [légende, valeur, icône, couleur]. `choisir(saison)` : un trophée gagné montre sa saison dans la frise.
-static func salle(app: Control, page: Control, rangs: Array, coupes: Array, choisir: Callable) -> void:
+## Saisons qui ont une colonne dans la frise (les COLONNES plus récentes).
+static func saisons_frise(saisons: Array) -> Array:
+	return saisons.slice(maxi(0, saisons.size() - COLONNES)).map(func(s: Dictionary) -> String: return str(s.get("saison", "")))
+
+## `rangs` : [légende, valeur, icône, couleur]. `choisir(saison)` : un trophée gagné montre sa saison dans la frise ; sans
+## colonne pour son année (`colonnes`), le trophée n'est pas cliquable.
+static func salle(app: Control, page: Control, rangs: Array, coupes: Array, choisir: Callable, colonnes: Array) -> void:
 	var carte := panneau(page, Rect2(0, 0, LARGEUR, SALLE_H), "ClubHistorySummary", Color(OR, .45))
 	titre(carte, 20, 44, "trophy", "Salle des trophées", 320)
 	var haut := 60.0
@@ -239,7 +244,7 @@ static func salle(app: Control, page: Control, rangs: Array, coupes: Array, choi
 		else:
 			ecrire(carte, 196, y + pas / 2.0 - 4, mots[0], 19, Charte.IVOIRE_2, 700, 152)
 			ecrire(carte, 196, y + pas / 2.0 + 21, mots[1], 19, Charte.IVOIRE_2, 700, 152)
-	_mur(app, carte, coupes, choisir)
+	_mur(app, carte, coupes, choisir, colonnes)
 
 static func _degrade(parent: Control, zone: Rect2, couleurs: Array, positions: Array, radial: bool = false) -> TextureRect:
 	var gradient := Gradient.new()
@@ -288,7 +293,7 @@ static func _trophee(forme: String, matiere: String, hauteur: float) -> TextureR
 			corps = '<path d="M18 6H62V28C62 45 52 56 40 56C28 56 18 45 18 28Z" fill="{f}"{c}/><path d="M18 12H7V20C7 30 13 36 20 36M62 12H73V20C73 30 67 36 60 36" fill="none" stroke="{s}" stroke-width="5.5"/><rect x="35" y="55" width="10" height="18" fill="{f}"/><path d="M25 72H55L60 85H20Z" fill="{f}"{c}/><rect x="15" y="84" width="50" height="12" rx="2" fill="{f}"{c}/><rect x="15" y="4" width="50" height="5" rx="2" fill="{f}"{c}/>'.format({"f": f, "c": contour, "s": "#141d1c" if matiere == "ombre" else f})
 	return image_svg(defs + corps, hauteur * 80.0 / 96.0, hauteur, "0 0 80 96")
 
-static func _mur(app: Control, carte: Control, coupes: Array, choisir: Callable) -> void:
+static func _mur(app: Control, carte: Control, coupes: Array, choisir: Callable, colonnes: Array) -> void:
 	var mur := D.rect(carte, Rect2(366, 12, LARGEUR - 378, SALLE_H - 24), Color("121c1a"), 18)
 	mur.name = "ClubHistoryWall"
 	mur.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -341,9 +346,9 @@ static func _mur(app: Control, carte: Control, coupes: Array, choisir: Callable)
 		elif etat == "finale": mention = "Finale" + (" " + str(saison) if saison != null else "")
 		var fond := OR if matiere == "or" else ARGENT if matiere == "argent" else Color(Charte.IVOIRE, .07)
 		puce(case_, w / 2.0, 328, mention.to_upper(), fond, Charte.ENCRE if matiere != "ombre" else Charte.IVOIRE_3, "trophy" if matiere == "or" else "star" if matiere == "argent" else "", 22, 34, "ClubHistoryTrophyTag%d" % i, w - 6)
-		if matiere != "ombre":
+		if matiere != "ombre" and saison != null and colonnes.has(str(saison)):
 			var bouton := zone_cliquable(case_, Rect2(6, 6, w - 12, h - 10), "ClubHistoryTrophyOpen%d" % i, "%s · %s" % [nom, mention])
-			bouton.pressed.connect(func(): choisir.call(str(saison) if saison != null else ""))
+			bouton.pressed.connect(func(): choisir.call(str(saison)))
 		x += w
 	var competitions := Button.new()
 	competitions.name = "ClubHistoryCompetitions"
@@ -355,8 +360,14 @@ static func _mur(app: Control, carte: Control, coupes: Array, choisir: Callable)
 	competitions.add_theme_color_override("font_color", Charte.IVOIRE)
 	styler(competitions, Color(Charte.PANNEAU, .85), Charte.FILET, 999, 1)
 	mur.add_child(competitions)
-	var largeur := largeur_texte("Compétitions", 22) + 44
+	# Pictogramme à gauche du mot (maquette) : le texte garde sa place à droite.
+	for nom: String in ["normal", "hover", "pressed", "disabled"]:
+		var boite := competitions.get_theme_stylebox(nom).duplicate() as StyleBoxFlat
+		boite.content_margin_left = C.px(34)
+		competitions.add_theme_stylebox_override(nom, boite)
+	var largeur := largeur_texte("Compétitions", 22) + 78
 	D.place(competitions, Rect2(l - largeur - 14, 12, largeur, 44))
+	picto(competitions, Rect2(18, 10, 24, 24), "trophy", Charte.IVOIRE)
 	competitions.pressed.connect(func(): app._navigate("Classements"))
 
 # --- Frise des saisons -----------------------------------------------------------------------------------------------
@@ -411,7 +422,7 @@ static func _choix_initial(app: Control, saisons: Array) -> int:
 static func frise(app: Control, page: Control, saisons: Array, years: Array) -> Callable:
 	var carte := panneau(page, Rect2(0, FRISE_Y, LARGEUR, FRISE_H), "ClubHistoryTimeline")
 	titre(carte, 20, 46, "calendar", "Les saisons du club", 420)
-	var visibles: Array = saisons.slice(maxi(0, saisons.size() - COLONNES))
+	var visibles: Array = saisons.slice(maxi(0, saisons.size() - COLONNES)).map(func(s: Dictionary) -> Dictionary: return _ouvrable(s, years))
 	var archives := _archives_frise(app.model, years)
 	var pas := (LARGEUR - 40.0) / COLONNES
 	var vides := COLONNES - visibles.size()
@@ -500,7 +511,6 @@ static func frise(app: Control, page: Control, saisons: Array, years: Array) -> 
 				prendre.call(i)
 				etat.colonnes[i].grab_focus()
 				return
-		aller_archives(app).call()
 
 static func _colonne(colonne: Button, saison: Dictionary, divisions: Dictionary, w: float) -> void:
 	var en_cours: bool = saison.get("enCours", false)
@@ -586,8 +596,19 @@ static func _centre(controle: Control) -> Control:
 	controle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return controle
 
-## Saison en titre : elle ouvre ses archives (Classements pour la saison en cours).
-static func _titre_saison(app: Control, saison: Dictionary, couleur: Color, id: String) -> Button:
+## La saison a-t-elle une page à ouvrir : en cours (Classements) ou jouée en carrière (archives) ? Les saisons d'avant
+## carrière n'en ont pas.
+static func _ouvrable(saison: Dictionary, years: Array) -> Dictionary:
+	var out := saison.duplicate()
+	out["ouvrable"] = bool(saison.get("enCours", false)) or years.any(func(y: Dictionary) -> bool: return saison_courte(G.season_label(y.season)) == str(saison.get("saison", "")))
+	return out
+
+## Saison en titre : elle ouvre ses archives (Classements pour la saison en cours) ; simple titre sans page à ouvrir.
+static func _titre_saison(app: Control, saison: Dictionary, couleur: Color, id: String) -> Control:
+	if not saison.get("ouvrable", false):
+		var seul := C.label(str(saison.get("saison", "—")), 34, couleur, true, 800)
+		seul.name = id + "Season"
+		return seul
 	var b := Button.new()
 	b.name = id
 	b.text = str(saison.get("saison", "—")) + "  ›"

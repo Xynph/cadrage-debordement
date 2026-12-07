@@ -4,9 +4,10 @@
 // Au passage de saison (advanceSeason), AVANT que le Monde n'efface l'historique de la saison (S.history=[],
 // world-career.cjs), que les notes de match ne basculent (match-notes.cjs, rollover) ou que les joueurs ne vieillissent,
 // le club du manager garde une ligne par saison : bilan V-N-D de toutes ses rencontres, points marqués et encaissés,
-// plus large victoire, affluence de ses matchs à domicile, capitaine de fin de saison (leader du vestiaire,
-// relations-duos-v70.js, le jeu ne note pas de capitaine par match) et chiffres de chaque joueur pour le club
-// (matchs joués, essais, points, depuis le détail des notes de match). Rien n'est inventé : une saison jouée avant ce lot
+// plus large victoire, affluence de ses matchs à domicile, capitaine de la saison (celui que les courriers du vestiaire
+// ont le plus souvent nommé ; le jeu ne note pas de capitaine par match) et chiffres de chaque joueur pour le club
+// (matchs joués, essais, points, depuis le détail des notes de match). Les amicaux (S.reprise.amicaux) n'entrent ni dans
+// l'historique ni dans ces notes : ils ne comptent nulle part ici. Rien n'est inventé : une saison jouée avant ce lot
 // n'a pas de ligne (écran : null) ; un chiffre inconnu (anciennes lignes de notes sans points) vaut null.
 //
 // Rejeu (action-journal.cjs) : une ligne de journal sans la marque `memoireClub` (moteur d'avant) n'écrit rien
@@ -78,12 +79,37 @@ function factory(){
   out.sort((a,b)=>(b[4]??-1)-(a[4]??-1)||b[2]-a[2]||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
   return out.slice(0,MAX_JOUEURS);
  }
- function capitaine(s){
-  let p=null;try{p=typeof CDRelationsV70!=='undefined'?CDRelationsV70.leader(s):null;}catch(e){p=null;}
-  return p&&p.id!=null&&typeof p.name==='string'&&p.name?{id:String(p.id),nom:p.name.slice(0,MAX_TEXTE)}:null;
+ // Capitaine de la saison, jamais celui du dernier jour (un titulaire épuisé ou blessé ce jour-là n'est plus « leader
+ // du moment ») : le joueur le plus souvent signataire du courrier du capitaine (club-mail.cjs, moral_groupe) parmi les
+ // courriers de la saison encore en boîte. Sans courrier : le premier au mental (critère du leader du vestiaire,
+ // relations-duos-v70.js) parmi les joueurs alignés cette saison, à défaut de l'effectif, quel que soit son état du
+ // jour. Lecture seule, aucun hasard.
+ function capitaine(s,alignes){
+  const effectif=s.clubs?.[s.club]?.players||[],mental=p=>p?.skills?.mental??p?.rating??50;
+  const joue=new Set(alignes.map(j=>j[0])),parId=new Map(effectif.map(p=>[String(p.id),p]));
+  const debut=(2025+s.season)+'-07-01',nommes=new Map();
+  for(const m of Array.isArray(s.clubMail?.mails)?s.clubMail.mails:[]){
+   if(m?.type!=='moral_groupe'||!(m.date>=debut)||m.player==null)continue;
+   const id=String(m.player);
+   // Courrier d'un autre club (manager arrivé en cours de saison) : écarté.
+   if(!parId.has(id)&&!joue.has(id))continue;
+   const n=nommes.get(id)||{id,fois:0,nom:''};
+   n.fois++;if(typeof m.vars?.capitaine==='string')n.nom=m.vars.capitaine;
+   nommes.set(id,n);
+  }
+  const ordre=(a,b)=>mental(parId.get(b))-mental(parId.get(a))||a.localeCompare(b);
+  let id=[...nommes.values()].sort((a,b)=>b.fois-a.fois||ordre(a.id,b.id))[0]?.id??null;
+  if(id===null){
+   const alignesDuClub=[...parId.keys()].filter(x=>joue.has(x));
+   id=(alignesDuClub.length?alignesDuClub:[...parId.keys()]).sort(ordre)[0]??null;
+  }
+  if(id===null)return null;
+  const nom=String(parId.get(id)?.name||nomDe(s,id)||nommes.get(id)?.nom||'').slice(0,MAX_TEXTE);
+  return nom?{id,nom}:null;
  }
  function releve(s){
-  return {saison:s.season,club:s.club,...rencontres(s,s.club),capitaine:capitaine(s),joueurs:joueurs(s)};
+  const lignes=joueurs(s);
+  return {saison:s.season,club:s.club,...rencontres(s,s.club),capitaine:capitaine(s,lignes),joueurs:lignes};
  }
  function noter(s,ligne){
   if(!obj(s.memoireClub)||s.memoireClub.version!==VERSION)s.memoireClub={version:VERSION,saisons:[]};
@@ -116,7 +142,7 @@ function factory(){
   const objectifs={};
   for(const r of Array.isArray(s.nativeBoardReports)?s.nativeBoardReports:[])if(r?.clubId===s.club){const v=verdict(r.objectives);if(v)objectifs[r.season]=v;}
   let courant=null;
-  try{courant=resume({saison:s.season,...rencontres(s,s.club),capitaine:capitaine(s),joueurs:joueurs(s)});}catch(e){courant=null;}
+  try{courant=resume(releve(s));}catch(e){courant=null;}
   return {club:s.club,saison:s.season,saisons:lignes.map(resume),courant,objectifs};
  }
  function validate(s){

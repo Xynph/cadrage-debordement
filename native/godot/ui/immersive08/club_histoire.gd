@@ -18,7 +18,8 @@ static func _history(app: Control, canvas: Control) -> void:
 	var rangs := [
 		["Titre" if titres == 1 else "Titres",Palmares.count_text(titres),"trophy",HistoireVisuels.OR],
 		["Finale" if finales == 1 else "Finales",Palmares.count_text(finales),"star",HistoireVisuels.ARGENT],
-		["Saisons archivées",Palmares.count_text(int(palmares.get("careerSeasons",compteurs.get("saisons",0)))),"calendar",HistoireVisuels.EN_COURS],
+		# Saisons passées connues de la frise (avant carrière comprises), pas les seules saisons jouées.
+		["Saisons archivées",Palmares.count_text(int(compteurs.get("saisons",0))),"calendar",HistoireVisuels.EN_COURS],
 		["Meilleur rang",HistoireVisuels.rang_texte(compteurs.get("meilleurRang")),"rang",Charte.GAIN],
 		["Record d’affluence",HistoireVisuels.milliers(compteurs.get("recordAffluence")),"people",HistoireVisuels.AFFLUENCE],
 	]
@@ -32,7 +33,7 @@ static func _history(app: Control, canvas: Control) -> void:
 	page.add_child(salle)
 	D.place(salle, Rect2(0,0,W,HistoireVisuels.SALLE_H))
 	var choisir := HistoireVisuels.frise(app,page,saisons,data.seasons)
-	HistoireVisuels.salle(app,salle,rangs,histoire.get("coupes",[]),choisir)
+	HistoireVisuels.salle(app,salle,rangs,histoire.get("coupes",[]),choisir,HistoireVisuels.saisons_frise(saisons))
 	HistoireBlocs.construire(app,page,data)
 
 static func _territory(app: Control, canvas: Control) -> void:

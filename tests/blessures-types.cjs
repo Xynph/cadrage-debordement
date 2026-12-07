@@ -60,6 +60,18 @@ test('Type tiré à la création, cohérent avec la durée, stable, cause du jou
   assert.equal(a.injuryDate, undefined);
 });
 
+test('Protocole commotion en cours : type « commotion » quelle que soit la durée ; ancien journal inchangé', () => {
+  const protocole = { date: '2026-09-19', retour: '2026-10-01', jours: 12, critere: 1, exception: 'non', antecedent: false };
+  const tirer = commotion => { const s = state(); for (const p of s.clubs[1].players) if (commotion) p.commotion = { protocole }; mail.blessures.typer(s, '2026-09-20'); return s.clubs[1].players.map(p => p.injuryType); };
+  assert.deepEqual([...new Set(tirer(true))], ['commotion']);
+  const ancien = tirer(false);
+  globalThis.nativeAncienAmicaux = true;
+  try { assert.deepEqual(tirer(true), ancien); } finally { delete globalThis.nativeAncienAmicaux; }
+  // Protocole clos (antécédent seul) : tirage normal.
+  const s = state(); for (const p of s.clubs[1].players) p.commotion = { protocole: null }; mail.blessures.typer(s, '2026-09-20');
+  assert.deepEqual(s.clubs[1].players.map(p => p.injuryType), ancien);
+});
+
 test('Ancienne sauvegarde : joueur blessé sans type accepté, type inconnu refusé', () => {
   const s = state();
   s.clubMail = { version: 1, seq: 0, last: null, mails: [], sent: {}, suites: [], memo: {} };

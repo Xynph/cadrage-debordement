@@ -85,8 +85,17 @@ func run() -> void:
 	for i in noms.size():
 		var present:=i==noms.size()-1
 		var saison:=saisons[i]
-		await press(noms[i],func() -> bool: return app.route=="Club" and found("ClubHistoryRibbonOpen")!=null and str((found("ClubHistoryRibbonOpen") as Button).text).begins_with(saison),"Étape "+noms[i])
-		await press("ClubHistoryRibbonOpen",func() -> bool: return app.route=="Classements" and (present or found("CompetitionPageBack")!=null),"Ruban "+noms[i])
+		# Saison d'avant carrière : aucune page à ouvrir, son titre n'est pas un bouton.
+		var titre:=func() -> Control: return found("ClubHistoryRibbonOpen") if found("ClubHistoryRibbonOpen")!=null else found("ClubHistoryRibbonOpenSeason")
+		await press(noms[i],func() -> bool: return app.route=="Club" and titre.call()!=null and str(titre.call().get("text")).begins_with(saison),"Étape "+noms[i])
+		if present: await press("ClubHistoryRibbonOpen",func() -> bool: return app.route=="Classements","Ruban "+noms[i])
+		else: check(found("ClubHistoryRibbonOpen")==null and found("ClubHistoryRibbonOpenSeason")!=null,"Ruban %s : saison d'avant carrière non cliquable" % noms[i])
+	# Chaque trophée cliquable montre la colonne de sa saison sans quitter la page.
+	await history_page()
+	var trophees: Array[String]=[]
+	for t: Node in app.root_content.find_children("ClubHistoryTrophyOpen*","Button",true,false): trophees.append(str(t.name))
+	for nom: String in trophees:
+		await press(nom,func() -> bool: return app.route=="Club","Trophée "+nom)
 	# Bilan et barres -> Classements (statistiques pour les barres).
 	await press("ClubHistoryBilanB",func() -> bool: return app.route=="Classements","Bilan")
 	await press("ClubHistoryBars",func() -> bool: return app.route=="Classements" and str(app.management_ui.get("competition",{}).get("tab",""))=="stats","Barres de statistiques")

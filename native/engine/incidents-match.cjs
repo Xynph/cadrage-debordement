@@ -155,7 +155,7 @@ function factory(){
    rec.in=id;rec.returning=before;
    const list=c.kind==='hia'||c.kind==='commotion'?l.hia||[]:l.incidents;
    const x=list.find(h=>h.side===c.side&&h.id===c.sortant&&h.repl===auto&&h.minute===rec.minute);if(x)x.repl=id;
-   addEvent(l,`${abbr} · Choix du manager : ${nameOf(l,c.side,id)} entre à la place de ${nameOf(l,c.side,auto)}${typeof subPoste==='function'?subPoste(c.slot,matchPlayer(l,c.side,id)):''}.`,'sub',{team:c.side,actor:id});
+   addEvent(l,`${abbr} · ${typeof accordManager==='function'?accordManager('Choix du manager','Choix de la manager'):'Choix du manager'} : ${nameOf(l,c.side,id)} entre à la place de ${nameOf(l,c.side,auto)}${typeof subPoste==='function'?subPoste(c.slot,matchPlayer(l,c.side,id)):''}.`,'sub',{team:c.side,actor:id});
    return;
   }
   const held=st.held,from=sh.on.indexOf(id),donor=c.sortant;
@@ -163,7 +163,7 @@ function factory(){
   held.id=id;held.slot=from;
   const e=sh.front.exclusions[held.caseIndex];if(e)e.releaseSlot=from;
   rec.out=id;
-  addEvent(l,`${abbr} · Choix du manager : ${nameOf(l,c.side,id)} sort à la place de ${nameOf(l,c.side,donor)}, qui reste en jeu.`,'sub',{team:c.side,actor:id});
+  addEvent(l,`${abbr} · ${typeof accordManager==='function'?accordManager('Choix du manager','Choix de la manager'):'Choix du manager'} : ${nameOf(l,c.side,id)} sort à la place de ${nameOf(l,c.side,donor)}, qui reste en jeu.`,'sub',{team:c.side,actor:id});
  }
  function execute(command,payload){
   check(command==='match_incident_choice','Commande d’incident inconnue.');
