@@ -1616,15 +1616,19 @@ salaryDemandBreakdown=function(p,kind='renew',s=S){
  }
  return salaryDemandBreakdownRecrue(p,kind,s);
 };
+// La liste « Entre clubs » interroge des milliers de joueurs à chaque rafraîchissement : dans une passe, les forces et
+// notre effectif sont lus une fois, et le salaire juste de chaque joueur calculé une fois (avec et sans plancher).
+function recrueJuste(p){
+ const justes=recrueMemoValeur('justes',()=>new Map());
+ let juste=justes.get(p);
+ if(juste===undefined)justes.set(p,juste=recrueMemoValeur('demandeur',()=>nativeStartingSalaries.demandeur(S,budgetForcesDemande(),S.club,nativeLeagueEconomy))(p));
+ return juste;
+}
 function salaryDemandBreakdownRecrue(p,kind,s){
  const r=salaryDemandBreakdownV1(p,kind,s);
  const plancher=recruePlancherActif&&kind==='recruit'&&s===S&&!recrueRegleMain()&&recrueSousContrat(p)?p.salary*recruePlancher():0;
  if(s!==S||!budgetActif()||!p||typeof p.id!=='string')return plancher?{...r,asked:Math.max(r.asked,Math.round(plancher/10)*10)}:r;
- // La liste « Entre clubs » interroge des milliers de joueurs à chaque rafraîchissement : dans une passe, les forces sont
- // lues une fois et le salaire juste de chaque joueur calculé une fois (demandes avec et sans plancher d'ouverture).
- const justes=recrueMemoValeur('justes',()=>new Map());
- let juste=justes.get(p);
- if(juste===undefined)justes.set(p,juste=nativeStartingSalaries.demande(S,recrueMemoValeur('forces',budgetForcesDemande),S.club,p,nativeLeagueEconomy));
+ const juste=recrueMemo?recrueJuste(p):nativeStartingSalaries.demande(S,budgetForcesDemande(),S.club,p,nativeLeagueEconomy);
  if(kind==='renew'){const base=Math.max(p.salary,juste);return {...r,base,asked:Math.max(p.salary,Math.round(base*(1+(r.modifier||0))/10)*10)};}
  const parNom=nom=>{const c=S.clubs.find(x=>x.name===nom);return c?budgetLigue(c.id):null;};
  const a=nativeLeagueEconomy.attrait({origine:nativeLeagueEconomy.origine(p,id=>S.clubs[id]?budgetLigue(id):null,parNom),destination:budgetLigue(S.club),joueurId:p.id,age:p.age,situation:nativeLeagueEconomy.situation(p,S.season,S.club,club().name)});
