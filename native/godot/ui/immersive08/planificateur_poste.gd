@@ -86,6 +86,8 @@ static func liste(parent: Control, app: Control, o: Dictionary, doubles: Diction
 	defile.follow_focus = true
 	panneau.add_child(defile)
 	D.place(defile, Rect2(16, HAUT_ENTETE, zone.size.x - 32, visibles * RANGEE + 1.0))
+	# Même hauteur de ligne en pixels entiers que les rangées : jamais de barre pour un reste d'arrondi.
+	defile.size.y = visibles * floorf(RANGEE * C.density) + 1.0
 	var pile := VBoxContainer.new()
 	pile.add_theme_constant_override("separation", 0)
 	pile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -100,7 +102,7 @@ static func liste(parent: Control, app: Control, o: Dictionary, doubles: Diction
 static func _rangee(pile: VBoxContainer, nom: String, largeur: float) -> Control:
 	var ligne := Control.new()
 	ligne.name = nom
-	ligne.custom_minimum_size = Vector2(largeur, RANGEE) * C.density
+	ligne.custom_minimum_size = Vector2(largeur * C.density, floorf(RANGEE * C.density))
 	pile.add_child(ligne)
 	var fond: Variant = SurvolLigne.poser(ligne)
 	fond.sans_rayure = true

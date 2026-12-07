@@ -11,6 +11,7 @@ const Charte = preload("res://ui/charte.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const PersonName = preload("res://ui/person_name.gd")
 const Plan = preload("res://ui/immersive08/planificateur.gd")
+const RetourTuile = preload("res://ui/retour_tuile.gd")
 
 ## Rangées du terrain (indices de Plan.POSTES) : 1re ligne ; 3e ligne aile, 2e ligne, n° 8 ; charnière ; trois-quarts.
 const RANGEES := [[0, 1, 2], [4, 3, 5], [6, 7], [9, 8, 10]]
@@ -164,7 +165,9 @@ static func _bloc(page: Control, app: Control, bloc: Dictionary, doubles: Dictio
 		style.shadow_color = Color(Charte.DORE, .35)
 		style.shadow_size = C.px(22)
 		carte.set_meta("immersive_style_applied", true)
-	Plan._bouton(carte, Rect2(Vector2.ZERO, r.size), Plan.choisir_poste.bind(app, i), "PlanPosteOuvrir_%d" % i, "", 22).accessibility_name = "%s · liste du poste" % Plan.POSTES[i].nom
+	var ouvrir := Plan._bouton(carte, Rect2(Vector2.ZERO, r.size), Plan.choisir_poste.bind(app, i), "PlanPosteOuvrir_%d" % i, "", 22)
+	ouvrir.accessibility_name = "%s · liste du poste" % Plan.POSTES[i].nom
+	_contour_survol(ouvrir)
 	_titre(carte, o, i, r.size.x, m)
 	var total := 12.0 if int(bloc.partis) > 0 else 0.0
 	for l: float in bloc.places: total += l
@@ -187,6 +190,20 @@ static func _bloc(page: Control, app: Control, bloc: Dictionary, doubles: Dictio
 			_parti(carte, app, o.partis[k], _nom_de(bloc, o.partis[k].d.p), i, Rect2(x, y, float(bloc.places[n]), r.size.y - y), m, reste)
 			x += float(bloc.places[n])
 			n += 1
+
+## Survol d'un bloc : le retour commun des tuiles, avec un contour clair (son voile seul se perd sur la pelouse).
+static func _contour_survol(bouton: Button) -> void:
+	var retour: Control = RetourTuile.brancher(bouton, bouton, float(C.px(22)))
+	var bord := StyleBoxFlat.new()
+	bord.draw_center = false
+	bord.set_corner_radius_all(maxi(2, C.px(22)))
+	bord.set_border_width_all(maxi(2, C.px(3.5)))
+	retour.draw.connect(func():
+		var force := float(retour.get("survol"))
+		if force <= 0.001: return
+		bord.border_color = Color(Charte.CREME, .8 * force)
+		retour.draw_style_box(bord, Rect2(Vector2.ZERO, retour.size)))
+	retour.set_meta("plan_contour", true)
 
 static func _titre(carte: Control, o: Dictionary, i: int, largeur: float, m: Dictionary) -> void:
 	var l := _largeur_titre(o, i, m)
@@ -228,7 +245,10 @@ static func visage(parent: Control, zone: Rect2, p: Dictionary, anneau: Color, p
 
 ## Nom de famille en puce sombre : un clic ouvre la fiche complète, le survol ne montre rien.
 static func _nom(carte: Control, p: Dictionary, texte: String, centre: float, y: float, m: Dictionary, couleur: Color, action: Callable, id: String, barre: bool) -> void:
-	var l := _largeur_nom(texte, m)
+	# Petite fenêtre : la zone de clic monte à la cible minimale, la puce et le nom restent à leur place.
+	var l: float = C.reach(_largeur_nom(texte, m))
+	var haut: float = C.reach(m.nom)
+	var marge: float = (haut - float(m.nom)) / 2.0
 	var bouton := Button.new()
 	bouton.name = id
 	bouton.focus_mode = Control.FOCUS_ALL
@@ -238,20 +258,23 @@ static func _nom(carte: Control, p: Dictionary, texte: String, centre: float, y:
 		var s := StyleBoxFlat.new()
 		s.bg_color = Color(Plan.FOND_PUCE, .86) if etat != "hover" else Color("26383b")
 		s.set_corner_radius_all(maxi(3, C.px(8)))
+		s.expand_margin_top = -marge * C.density
+		s.expand_margin_bottom = -marge * C.density
 		if etat == "focus":
 			s.draw_center = false
 			s.border_color = Charte.IVOIRE
 			s.set_border_width_all(1)
 		bouton.add_theme_stylebox_override(etat, s)
 	carte.add_child(bouton)
-	D.place(bouton, Rect2(centre - l / 2.0, y, l, m.nom))
+	D.place(bouton, Rect2(centre - l / 2.0, y - marge, l, haut))
+	bouton.set_meta("cible_posee", true)
 	bouton.pressed.connect(action)
-	var etiquette := D.text(bouton, l / 2.0, float(m.nom) / 2.0 + float(m.t_nom) * .36, texte, m.t_nom, couleur, 700, l, HORIZONTAL_ALIGNMENT_CENTER)
+	var etiquette := D.text(bouton, l / 2.0, haut / 2.0 + float(m.t_nom) * .36, texte, m.t_nom, couleur, 700, l, HORIZONTAL_ALIGNMENT_CENTER)
 	etiquette.name = "PlanNomTexte"
 	etiquette.tooltip_text = ""
 	if barre:
 		var lt := R.largeur(texte, m.t_nom, 700)
-		D.line(bouton, Vector2((l - lt) / 2.0, float(m.nom) / 2.0), Vector2((l + lt) / 2.0, float(m.nom) / 2.0), couleur, 2).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.line(bouton, Vector2((l - lt) / 2.0, haut / 2.0), Vector2((l + lt) / 2.0, haut / 2.0), couleur, 2).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 static func _joueur(carte: Control, app: Control, item: Dictionary, affiche: String, rang: int, i: int, doubles: Dictionary, decalage: int, r: Rect2, m: Dictionary) -> void:
 	var e: Dictionary = item.e

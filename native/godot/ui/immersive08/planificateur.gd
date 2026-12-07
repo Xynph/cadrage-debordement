@@ -257,6 +257,8 @@ static func construire(page: Control, app: Control, bas: float) -> void:
 	var proj := projection(app.model, decalage)
 	var liste_ordres := ordres(proj)
 	var doubles := titulaires_multiples(liste_ordres)
+	# Petite fenêtre (1280, 1600) : toute commande de l'écran garde au moins 24 px de zone de clic.
+	C.cibles_suivies(page)
 	_entete(page, app, decalage, proj, liste_ordres, Y_SAISONS)
 	# Poste par défaut : le premier qui perd un joueur cette saison-là, sinon le centre.
 	var defaut := 8
