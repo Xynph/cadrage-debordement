@@ -135,6 +135,17 @@ func run() -> void:
 		check(bas_tableau <= bas_panneau + 1.0, "%s : classement entier dans son panneau" % str(taille))
 		check(not between.defile_xv.get_v_scroll_bar().visible, "%s : Mon XV sans ascenseur" % str(taille))
 		check(not between.multiplex_deborde(), "%s : multiplex entier" % str(taille))
+		# Commandes du haut (« Reprendre ») : la place gardée à la puce de touche suit sa largeur, le libellé reste entier.
+		for bouton: Button in [view.play, view.indice_menu]:
+			if not bouton.is_visible_in_tree(): continue
+			var puce := bouton.get_node("Touche") as Control
+			var style := bouton.get_theme_stylebox("normal")
+			var gauche: bool = bouton.get_meta("puce_a_gauche", false)
+			var reserve := style.get_margin(SIDE_LEFT if gauche else SIDE_RIGHT) - style.get_margin(SIDE_RIGHT if gauche else SIDE_LEFT)
+			var texte_large := bouton.get_theme_font("font").get_string_size(bouton.text, HORIZONTAL_ALIGNMENT_LEFT, -1, bouton.get_theme_font_size("font_size")).x
+			var libre := bouton.size.x - style.get_margin(SIDE_LEFT) - style.get_margin(SIDE_RIGHT)
+			check(reserve >= puce.size.x and libre >= texte_large - 1.0 and bouton.get_global_rect().encloses(puce.get_global_rect()),
+				"%s : « %s » entier à côté de sa touche (place %.0f pour une puce de %.0f, libellé %.0f dans %.0f, bouton %.0f)" % [str(taille), bouton.text, reserve, puce.size.x, texte_large, libre, bouton.size.x])
 		var defile_chiffres := between.find_child("MatchBetweenFiguresScroll", true, false) as ScrollContainer
 		check(defile_chiffres != null and not defile_chiffres.get_v_scroll_bar().visible, "%s : chiffres clés sans ascenseur" % str(taille))
 		print("PLANCHE_DIRECT_2D %s : classement %d lignes, multiplex %d matchs" % [str(taille), lignes, between.multiplex_cartes.get_child_count()])

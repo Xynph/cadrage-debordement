@@ -41,11 +41,11 @@ const DIVISION_NATION := {"FRA": "elite", "ENG": "prem", "JPN": "jlo-d1", "IRL":
 	"NZL": "srp", "AUS": "srp", "FIJ": "srp", "SAM": "srp", "TGA": "srp"}
 const CLUBS_DIRECTS := 5
 ## [valeur, masculin, féminin, couleur] ; les trois premiers : passé de joueur (ancien poste demandé).
-const PASSES := [["international", "International", "Internationale", Charte.CONFIANCE], ["pro", "Pro", "Pro", Charte.MORAL], ["amateur", "Amateur", "Amateur", Charte.CONDITION],
+const PASSES := [["international", "International", "Internationale", Charte.CONFIANCE], ["pro", "Pro", "Pro", Charte.MORAL], ["amateur", "Amateur", "Amatrice", Charte.CONDITION],
 	["formateur", "Formateur", "Formatrice", Charte.INTENSIF], ["preparateur", "Préparateur", "Préparatrice", Charte.REPOS], ["analyste", "Analyste", "Analyste", Charte.GRIS_VERT]]
-## Postes du moteur (1 à 9) : [numéro, nom].
-const POSTES := [[1, "Pilier"], [2, "Talonneur"], [3, "2e ligne"], [4, "3e ligne"], [5, "Demi de mêlée"],
-	[6, "Ouverture"], [7, "Centre"], [8, "Ailier"], [9, "Arrière"]]
+## Postes du moteur (1 à 9) : [numéro, masculin, féminin].
+const POSTES := [[1, "Pilier", "Pilière"], [2, "Talonneur", "Talonneuse"], [3, "2e ligne", "2e ligne"], [4, "3e ligne", "3e ligne"],
+	[5, "Demi de mêlée", "Demi de mêlée"], [6, "Ouverture", "Ouverture"], [7, "Centre", "Centre"], [8, "Ailier", "Ailière"], [9, "Arrière", "Arrière"]]
 ## Terrain de l'ancien poste (on attaque vers la droite) : maillot → [x %, y %, poste du moteur].
 const MAILLOTS := {1: [70, 32, 1], 2: [70, 50, 2], 3: [70, 68, 1], 4: [60, 42, 3], 5: [60, 58, 3], 6: [50, 24, 4], 7: [50, 76, 4], 8: [48, 50, 4],
 	9: [38, 40, 5], 10: [30, 54, 6], 12: [23, 66, 7], 13: [18, 78, 7], 11: [28, 13, 8], 14: [11, 89, 8], 15: [9, 50, 9]}
@@ -214,9 +214,9 @@ static func maillot(e: Dictionary) -> int:
 	if MAILLOTS.has(n) and int(MAILLOTS[n][2]) == int(e.poste): return n
 	return int(MAILLOT_DU_POSTE.get(int(e.poste), 0))
 
-static func nom_poste(poste: int) -> String:
+static func nom_poste(e: Dictionary, poste: int) -> String:
 	for p: Array in POSTES:
-		if int(p[0]) == poste: return str(p[1])
+		if int(p[0]) == poste: return _accord(e, p[1], p[2])
 	return ""
 
 ## « Au hasard » : un visage de la banque tiré parmi ceux du genre et de l'âge (côté écran, jamais le hasard du jeu) ;
@@ -1074,12 +1074,13 @@ static func _page_parcours(app: Control, scene: Control, e: Dictionary) -> void:
 	# Passé : joueur puis technicien.
 	var passe := _section(col, "CreationRowPast", "Passé")
 	var passe_vu := choisi(e, "passe")
-	for groupe in [["Joueur", 0, 3], ["Technicien", 3, 6]]:
+	for groupe in [[_accord(e, "Joueur", "Joueuse"), 0, 3], [_accord(e, "Technicien", "Technicienne"), 3, 6]]:
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", _ri(.55))
 		passe.add_child(r)
 		var l := _t(str(groupe[0]).to_upper(), .95, Charte.IVOIRE_3, Charte.TITRE_GRAS, .07)
-		l.custom_minimum_size.x = _r(7.4)
+		l.name = "CreationPastGroup%d" % int(groupe[1])
+		l.custom_minimum_size.x = _r(8.4 if feminin(e) else 7.4)
 		r.add_child(l)
 		for k in range(groupe[1], groupe[2]):
 			var p: Array = PASSES[k]
@@ -1099,7 +1100,7 @@ static func _page_parcours(app: Control, scene: Control, e: Dictionary) -> void:
 	tete.add_child(_sur("Ancien poste"))
 	tete.add_child(C.fill(Control.new()))
 	if passe_joueur(str(e.passe)):
-		var nom_l := _t(nom_poste(int(e.poste)).to_upper(), .95, Charte.CREME, Charte.TITRE_EXTRA, .06)
+		var nom_l := _t(nom_poste(e, int(e.poste)).to_upper(), .95, Charte.CREME, Charte.TITRE_EXTRA, .06)
 		nom_l.name = "CreationPositionName"
 		tete.add_child(nom_l)
 	gauche.add_child(tete)
@@ -1150,7 +1151,7 @@ static func _terrain(app: Control, e: Dictionary) -> Control:
 		b.text = str(numero)
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		b.accessibility_name = "%d · %s" % [numero, nom_poste(int(info[2]))]
+		b.accessibility_name = "%d · %s" % [numero, nom_poste(e, int(info[2]))]
 		b.disabled = not joueur
 		var taille := _fs(1.35 if actif else 1.15)
 		b.add_theme_font_override("font", Charte.TITRE_EXTRA)
@@ -1394,7 +1395,7 @@ static func _nom(app: Control, scene: Control, e: Dictionary, p: String, etroit 
 	ligne.add_child(_drapeau(nation[1], _r(1.2)))
 	var parts: Array = []
 	if p == "identite":
-		parts.append("%s le %d %s %d" % [_accord(e, "Né", "Née"), int(e.jour), str(MOIS[int(e.mois) - 1]).to_lower(), int(e.annee)])
+		parts.append("%s le %s %s %d" % [_accord(e, "Né", "Née"), "1er" if int(e.jour) == 1 else str(int(e.jour)), str(MOIS[int(e.mois) - 1]).to_lower(), int(e.annee)])
 		parts.append("%d ans" % age(e))
 	else:
 		parts.append(str(nation[2]))
@@ -1440,13 +1441,14 @@ static func _club_choisi(app: Control, e: Dictionary) -> Dictionary:
 		if int(c.id) == int(e.club): return c
 	return {}
 
-## « Ancien pro », « Ancienne 3e ligne pro » (avec le poste), « Formateur ».
+## « Ancien pro », « Ancienne talonneuse pro » (avec le poste), « Formatrice ». L'ouverture se dit « demi d’ouverture ».
 static func _passe_texte(e: Dictionary, avec_poste: bool) -> String:
 	for p: Array in PASSES:
 		if p[0] != str(e.passe): continue
 		var nom := _accord(e, p[1], p[2])
 		if not passe_joueur(str(e.passe)): return nom
-		var poste := (nom_poste(int(e.poste)).to_lower() + " ") if avec_poste and choisi(e, "poste") else ""
+		var qui := "demi d’ouverture" if int(e.poste) == 6 else nom_poste(e, int(e.poste)).to_lower()
+		var poste := (qui + " ") if avec_poste and choisi(e, "poste") else ""
 		return _accord(e, "Ancien ", "Ancienne ") + poste + nom.to_lower()
 	return ""
 
@@ -1572,7 +1574,7 @@ static func _fiche(app: Control, scene: Control, e: Dictionary) -> void:
 		if p[0] == str(e.passe): passe_c = p[3]
 	lignes.append(["Passé", _passe_texte(e, false) if choisi(e, "passe") else "", passe_c, null])
 	var poste_vu := choisi(e, "poste") and passe_joueur(str(e.passe))
-	lignes.append(["Ancien poste", "%s · %d" % [nom_poste(int(e.poste)), maillot(e)] if poste_vu else "", Charte.VERT_CLAIR, null])
+	lignes.append(["Ancien poste", "%s · %d" % [nom_poste(e, int(e.poste)), maillot(e)] if poste_vu else "", Charte.VERT_CLAIR, null])
 	for bloc in [["Diplôme", "diplome", DIPLOMES], ["Ton rugby", "rugby", RUGBY], ["Caractère", "caractere", CARACTERES]]:
 		var texte := ""
 		var teinte: Color = Charte.GRIS_VERT

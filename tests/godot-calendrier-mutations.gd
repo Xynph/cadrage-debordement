@@ -210,6 +210,15 @@ func executer() -> void:
 		textes_lisibles(app.root_content, "vue du pré-contrat")
 		await capturer("calendrier-precontrat.png")
 		verifier(app.last_command != "precontract_offer", "rien n’est proposé au moteur sans clic")
+		# Un seul retour sur la fiche (07/12) : Échap referme la fiche et revient à la liste du marché, pas au Recrutement.
+		verifier(noeud(app, "PreContractRetour") == null and noeud(app, "RecrutementRetour") != null, "un seul lien de retour sur la fiche")
+		var echap := InputEventKey.new()
+		echap.keycode = KEY_ESCAPE
+		echap.physical_keycode = KEY_ESCAPE
+		echap.pressed = true
+		app.get_viewport().push_input(echap)
+		await poser(10)
+		verifier(noeud(app, "InterclubRows") != null and noeud(app, "PreContractCible") == null, "Échap revient à la liste du marché entre clubs")
 		load("res://ui/immersive08/recruitment_pages.gd").fermer(app)
 		await poser(6)
 	# 4. Fiche joueur, onglet Contrat : approche d'un autre club.

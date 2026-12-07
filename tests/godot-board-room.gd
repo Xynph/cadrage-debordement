@@ -258,10 +258,21 @@ func run() -> void:
 	btn(view,"BoardRoomClose").pressed.emit(); await settle()
 	check(director.closed,"Continue closes the completed meeting")
 
+	# Quitté au milieu (priorité enregistrée) : on revient à la première décision qui manque, pas à la feuille.
+	host.queue_free(); await settle()
+	host = Host.new(); host.model = fixture()
+	host.model.clubLife.clubMeetings.scene.completed = true
+	host.model.clubLife.clubStrategy.context.week = 0
+	monte = await monter(host); director = monte[0]; view = monte[1]
+	check(view._noeud=="cash","a half-finished meeting reopens on the missing decision, got "+view._noeud)
+	check(texte(view,"BoardRoomWeek")=="Présaison","week 0 reads Présaison")
+	check(texte(view,"BoardSheetValue_proj")=="Organisation médicale","a paid project stays on the sheet after reopening")
+
 	# Rendez-vous déjà décidé (reprise) : il s'ouvre sur sa feuille.
 	host.queue_free(); await settle()
 	host = Host.new(); host.model = fixture()
 	host.model.clubLife.clubMeetings.scene.completed = true
+	host.model.clubLife.clubStrategy.board.objectives.append_array([{"id":"m:cash","type":"cash","target":300000,"deadline":14,"status":"pending"},{"id":"m:wins","type":"wins","target":12,"deadline":29,"status":"pending"}])
 	host.model.clubLife.clubMeetings.scene.ackAllowed = false
 	monte = await monter(host); director = monte[0]; view = monte[1]
 	check(view._noeud=="fin" and btn(view,"BoardRoomClose")!=null and not btn(view,"BoardRoomClose").disabled,"a decided meeting reopens on its sheet")
