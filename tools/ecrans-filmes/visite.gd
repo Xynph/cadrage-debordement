@@ -116,7 +116,7 @@ const EXTRAS := [
 	{"id": "preparation-bas", "libelle": "Préparation · leur XV probable (bas de page)", "type": "preparation_bas"},
 	{"id": "preparation-consignes", "libelle": "Préparation · onglet Consignes", "type": "preparation_onglet", "onglet": 1},
 	{"id": "preparation-conseils", "libelle": "Préparation · conseils détaillés (sous-page)", "type": "preparation_sous", "sous": "conseils"},
-	{"id": "preparation-reperes", "libelle": "Préparation · tous les repères (sous-page)", "type": "preparation_sous", "sous": "reperes"},
+	{"id": "preparation-reperes", "libelle": "Préparation · tous les repères (petite fenêtre)", "type": "preparation_sous", "sous": "reperes"},
 	{"id": "preparation-adversaire", "libelle": "Préparation · rapport adverse (sous-page)", "type": "preparation_sous", "sous": "adversaire"},
 	{"id": "effectif-contrats", "libelle": "Effectif · onglet Contrats", "type": "effectif_onglet", "onglet": 2},
 	{"id": "contrats-prolongation", "libelle": "Effectif · Contrats · prolongation d'un joueur", "type": "effectif_onglet", "onglet": 2, "ouvrir_prefixe": "ContractRenew_"},
@@ -190,6 +190,8 @@ const EXTRAS := [
 const EN_DIRECT := [
 	## Entracte 2D d'un vrai match arrêté à la mi-temps (horloge Éclair, aucun temps fort : le match y va vite).
 	{"id": "entracte", "libelle": "Entracte 2D (mi-temps)", "type": "direct", "entracte": true},
+	## Consignes en un clic : entracte 2D, une consigne allumée, liste « Express » ouverte (ou fermée).
+	{"id": "consignes-express", "libelle": "Entracte 2D · consignes en un clic", "type": "direct", "entracte": true, "express": true},
 	{"id": "direct", "libelle": "Match en direct", "type": "direct"},
 	## Planches FM27 (n° 34-35) : entracte 2D puis boutons pressés dans l'ordre (noms de nœuds, « * » final : préfixe).
 	{"id": "fm-direct-1", "libelle": "Planche FM27 · direct, étape 1", "type": "direct", "entracte": true, "fm": 1},
@@ -1720,6 +1722,7 @@ func ouvrir_en_direct(ecran: Dictionary) -> Dictionary:
 		if bool(ecran.get("entracte", false)):
 			var r: Dictionary = await ouvrir_entracte()
 			if int(ecran.get("fm", 0)) > 0 and str(r.get("statut", "")) == "ok": await presser_fm(int(ecran.fm))
+			if bool(ecran.get("express", false)) and str(r.get("statut", "")) == "ok": return await presser_express()
 			return r
 		await stabiliser()
 		return {"statut": "ok"}
@@ -1743,6 +1746,22 @@ func presser_fm(n: int) -> void:
 			(cible as BaseButton).pressed.emit()
 			for k in 20: await process_frame
 	await stabiliser()
+
+## Consignes en un clic : « Chercher le bonus » choisi dans la liste « Express » ; CD_FILM_EXPRESS_FERMEE=1 la referme
+## (bouton avec son icône, liste fermée).
+func presser_express() -> Dictionary:
+	var express: Node = root.find_child("MatchExpress", true, false)
+	if express == null: return {"statut": "echec", "note": "consignes en un clic absentes"}
+	express.ouvrir_liste()
+	for k in 10: await process_frame
+	if express.allumee() != "bonus": express.choisir("bonus")
+	var limite := Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < limite and (app.waiting or not express._memoire().envois.is_empty()): await process_frame
+	if OS.get_environment("CD_FILM_EXPRESS_FERMEE") == "1": express.fermer_liste()
+	else: express.ouvrir_liste()
+	await stabiliser()
+	if express.allumee() != "bonus": return {"statut": "echec", "note": "consigne non allumée"}
+	return {"statut": "ok", "note": "liste %s" % ("ouverte" if express.liste_ouverte() else "fermée")}
 
 ## Entracte 2D d'un vrai match : horloge Éclair et aucun temps fort (réglages du jeu), causeries passées comme le
 ## ferait un joueur, arrêts de jeu repris ; s'arrête à la mi-temps quand l'écran intermédiaire est affiché. Si la

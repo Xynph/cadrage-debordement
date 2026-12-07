@@ -1,7 +1,7 @@
 extends RefCounted
 ## Points forts / points faibles de l'adversaire (revue FM27, idée 29 ; choix de Léo du 23/11/2026 : option A).
-## En tête de la sous-page « Rapport adverse » de la Préparation (rapport de l'idée 10 dessous, inchangé).
-## Trois colonnes : points forts (icônes vertes), points faibles (icônes rouges), hommes clés + entraîneur et son style.
+## Calculs, styles et petites fenêtres ; la sous-page « Rapport adverse » de la Préparation (preparation_rapport.gd)
+## les pose : leurs armes, leurs failles, hommes clés, entraîneur et son style.
 ## Fort ou faible = comparé à la moyenne du championnat, sur les matchs joués (club-sheet.cjs `forces`) ; un titulaire
 ## habituel blessé ou suspendu reste signalé « Absent : X » dans les points faibles.
 ## Tout est cliquable : un point ouvre une petite fenêtre (eux contre la moyenne), un joueur ouvre sa fiche.
@@ -151,85 +151,3 @@ static func _fenetre_style(page, coach: String, style: String) -> void:
 		_rond_icone(carte, Rect2(40, 24, 80, 80), str(def[2]), couleur)
 		D.text(carte, 80, 150, str(def[0]), 19, Charte.IVOIRE if allume else Charte.IVOIRE_3, 800, 150, HORIZONTAL_ALIGNMENT_CENTER)
 		x += 172.0
-
-# ---- Bloc ------------------------------------------------------------------------------------------------------------
-
-## Dessine le bloc en haut de `section` (y = 66) ; rend sa hauteur.
-static func construire(page, section: Control, donnees: Dictionary) -> float:
-	var pts := points(donnees)
-	var cl := cles(donnees)
-	var forces: Dictionary = donnees.get("forces") if donnees.get("forces") is Dictionary else {}
-	var ligue := str(forces.get("ligue")) if forces.get("ligue") is String else ""
-	var passee := str(forces.get("saison", "")) == "passée"
-	var club_id := int(donnees.get("id", -1))
-	var H := 360.0
-	var y0 := 66.0
-	var lw := 760.0
-	for k in 2:
-		var fort := k == 0
-		var couleur: Color = R.VERT if fort else R.ROUGE
-		var liste := pts.filter(func(p: Dictionary): return bool(p.fort) == fort)
-		var panneau: Panel = page._panneau(section, Rect2(k * (lw + 16), y0, lw, H), "Points forts" if fort else "Points faibles", "AdversaireForces%s" % ("Forts" if fort else "Faibles"), "saison passée" if passee else "")
-		var marque := D.text(panneau, 300, 42, "▲" if fort else "▼", 28, couleur, 800, 40)
-		marque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var y := 66.0
-		var i := 0
-		for p: Dictionary in liste.slice(0, MAX_LIGNES):
-			var ligne := D.rect(panneau, Rect2(16, y, lw - 32, 52), Charte.PANNEAU_2 if i % 2 == 0 else Color.TRANSPARENT, 8)
-			ligne.name = "AdversairePoint%s%d" % ["Fort" if fort else "Faible", i]
-			ligne.mouse_filter = Control.MOUSE_FILTER_PASS
-			var pc: Dictionary = p
-			if not str(p.joueur).is_empty():
-				var zone: Button = page._zone_joueur(ligne, Rect2(0, 0, lw - 32, 52), {"id": p.joueur, "name": p.get("nom", "")}, club_id, ligne.name + "Lien")
-				page._survol_ligne(zone)
-			else:
-				page._survol_ligne(page._zone(ligne, Rect2(0, 0, lw - 32, 52), func(): _fenetre_point(page, pc, ligue), ligne.name + "Lien", str(p.libelle)))
-			_rond_icone(ligne, Rect2(10, 8, 36, 36), str(p.icone), couleur)
-			D.text(ligne, 62, 34, str(p.libelle), 22, Charte.IVOIRE, 800, 330)
-			var a_moyenne := not str(p.moyenne).is_empty()
-			D.text(ligne, lw - (150.0 if a_moyenne else 48.0), 34, str(p.chiffre), 21, couleur, 800, 300, HORIZONTAL_ALIGNMENT_RIGHT)
-			if a_moyenne: D.text(ligne, lw - 48, 33, str(p.moyenne), 16, Charte.IVOIRE_2, 700, 96, HORIZONTAL_ALIGNMENT_RIGHT)
-			y += 56.0
-			i += 1
-		if liste.is_empty(): D.text(panneau, 32, 110, "—", 26, Charte.IVOIRE_2, 800, 60)
-	# Hommes clés + entraîneur et son style.
-	var x := 2 * (lw + 16)
-	var w := 2248.0 - x
-	var cles_p: Panel = page._panneau(section, Rect2(x, y0, w, H), "Hommes clés", "AdversaireCles")
-	var y := 62.0
-	var i := 0
-	for c: Array in cl:
-		var j: Dictionary = c[3]
-		var ligne := D.rect(cles_p, Rect2(14, y, w - 28, 68), Charte.PANNEAU_2, 8)
-		ligne.name = "AdversaireCle%d" % i
-		ligne.mouse_filter = Control.MOUSE_FILTER_PASS
-		page._survol_ligne(page._zone_joueur(ligne, Rect2(0, 0, w - 28, 68), j, club_id, "AdversaireCleLien%d" % i))
-		_portrait(ligne, Rect2(8, 6, 56, 56), j, c[2])
-		var ic := C.icon(str(c[1]), C.px(16), c[2])
-		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ligne.add_child(ic)
-		D.place(ic, Rect2(76, 12, 16, 16))
-		D.text(ligne, 98, 27, str(c[0]).to_upper(), 14, c[2], 800, w - 260)
-		var nom := D.text(ligne, 76, 56, str(j.get("name", "")), 19, Charte.IVOIRE, 800, w - 330)
-		nom.name = "AdversaireCleNom%d" % i
-		if _n(j.get("injury")) > 0 or _n(j.get("suspension")) > 0:
-			R.pastille(ligne, w - 290, 52, "Absent", R.ROUGE, "heart" if _n(j.get("injury")) > 0 else "warning", "AdversaireCleAbsent%d" % i, 15)
-		D.text(ligne, w - 44, 46, str(c[4]), 22, c[2], 800, 150, HORIZONTAL_ALIGNMENT_RIGHT)
-		y += 74.0
-		i += 1
-	var coach := str(donnees.get("coach")) if donnees.get("coach") is String else "—"
-	var style := str(donnees.get("coachStyle", "")) if donnees.get("coachStyle") is String else ""
-	var cadre := D.rect(cles_p, Rect2(14, H - 66, w - 28, 54), Color(R.BLEU, .14), 8, Color(R.BLEU, .5))
-	cadre.name = "AdversaireCoach"
-	var ic2 := C.icon("people", C.px(20), R.BLEU)
-	ic2.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cadre.add_child(ic2)
-	D.place(ic2, Rect2(12, 17, 20, 20))
-	Link.name_link(page.app, cadre, Rect2(38, 8, (w - 28) * .5, 38), "staff", str(donnees.get("coachId", "")) if donnees.get("coachId") != null else "", coach, 19, Charte.IVOIRE, "AdversaireCoachNom")
-	if STYLES.has(style):
-		var def: Array = STYLES[style]
-		var texte := str(def[0])
-		var px := (w - 28) - 14.0 - (R.largeur(texte, 18) + 52.0)
-		var pa := R.pastille(cadre, px, 35, texte, def[1], str(def[2]), "AdversaireCoachStyle", 18)
-		R.cliquable(pa, func(): _fenetre_style(page, coach, style), "AdversaireCoachStyleLien", texte)
-	return H + 14.0

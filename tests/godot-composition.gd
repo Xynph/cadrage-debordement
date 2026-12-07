@@ -565,7 +565,7 @@ func run() -> void:
 		var etat_d_hg: Dictionary = Commune.disponibilite(app, p, "squad")
 		if etat_d_hg.etat in ["blesse", "suspendu"]:
 			var t := named("TacticsOutside_" + str(p.get("id", "")).validate_node_name())
-			check(t != null and t.find_child("TacticsOutsideState", true, false) != null, "Hors groupe : %s visible, grisé, pastille d'état" % str(p.get("name", "")))
+			check(t != null and t.find_child("SanteInfo_" + str(p.get("id", "")).validate_node_name(), true, false) != null, "Hors groupe : %s visible, grisé, pastille d'état" % str(p.get("name", "")))
 	(named("TacticsOutsideLine_1re") as Button).pressed.emit()
 	await settle()
 	var premiere_ok_hg := true
