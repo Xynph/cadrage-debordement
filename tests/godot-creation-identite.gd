@@ -1,0 +1,226 @@
+extends SceneTree
+## Création de carrière, étape « 1 Toi » (qui es-tu ?, maquette A de Léo du 07/12/2026), Godot réel + moteur réel :
+## - « Nouvelle carrière » ouvre l'étape 1 Toi ; genre à choisir d'abord (deux grandes cases), « Choisir mon club » éteint ;
+## - pour chaque genre et chaque tranche d'âge (30-39 … 60-69), la grille montre exactement les 8 visages de la banque
+##   du genre et de la tranche (textures 512 × 512) plus la case « importer » ; jamais un autre ;
+## - changer le genre ou l'âge ne laisse jamais choisi un visage qui ne colle plus ; l'âge reste entre 30 et 69 ans ;
+## - à 1280 × 720, 1920 × 1080 et 2560 × 1440 : page sans défilement, rien hors de la fenêtre ni de son panneau, aucune
+##   pastille coupée, cibles ≥ 24 px ;
+## - fiche complète → « Choisir mon club » → club → « Prendre les rênes » : l'identité est dans la carrière
+##   (meta.identiteManager) et le visage choisi remplace l'icône du nœud « Manager » de l'organigramme.
+## Imprime une ligne CREATION_IDENTITE {checks, failures}. Captures (rendu graphique) : CD_CREATION_IDENTITE_CAPTURES=<dossier>.
+const Entry = preload("res://ui/entry_screens.gd")
+const Identite = preload("res://ui/immersive08/creation_identite.gd")
+const Visage = preload("res://ui/visage_manager.gd")
+const Flow = preload("helpers/contextual_flow.gd")
+var app: Control
+var checks := 0
+var failures: Array[String] = []
+var capture_dir := OS.get_environment("CD_CREATION_IDENTITE_CAPTURES")
+
+func _initialize() -> void: call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(message)
+		printerr("FAIL: ", message)
+
+func settle(frames := 6) -> void:
+	if DisplayServer.get_name() != "headless": await create_timer(.2).timeout
+	for frame in frames: await process_frame
+	if DisplayServer.get_name() != "headless": await RenderingServer.frame_post_draw
+
+func wait_engine() -> void:
+	var until := Time.get_ticks_msec() + 180000
+	var calm := 0
+	while calm < 12 and Time.get_ticks_msec() < until:
+		calm = 0 if app.waiting or not app.queued_action.is_empty() else calm + 1
+		await process_frame
+	app.timer.stop()
+	await settle()
+
+func node(name: String) -> Control:
+	return app.root_content.find_child(name, true, false) as Control if is_instance_valid(app.root_content) else null
+
+func press(name: String) -> bool:
+	var button := node(name) as BaseButton
+	if button == null or button.disabled or not button.is_visible_in_tree(): return false
+	button.pressed.emit()
+	await settle()
+	await wait_engine()
+	return true
+
+func taille(l: int, h: int) -> void:
+	root.size = Vector2i(l, h)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await create_timer(.3).timeout
+	if app == null: return
+	app._render()
+	await settle(12)
+
+func shot(nom: String) -> void:
+	if capture_dir.is_empty() or DisplayServer.get_name() == "headless": return
+	DirAccess.make_dir_recursive_absolute(capture_dir)
+	await settle(12)
+	check(root.get_texture().get_image().save_png(capture_dir.path_join("%s-%d.png" % [nom, root.size.x])) == OK, "Capture " + nom)
+
+func visages_affiches() -> Array:
+	var grille := node("CreationFacesGrid")
+	if grille == null: return []
+	return grille.get_children().filter(func(n: Node) -> bool: return str(n.name).begins_with("CreationFace_manager-")).map(func(n: Node) -> String: return str(n.name).trim_prefix("CreationFace_"))
+
+func choisis() -> Array:
+	var grille := node("CreationFacesGrid")
+	if grille == null: return []
+	return grille.get_children().filter(func(n: Node) -> bool: return bool(n.get_meta("choisi", false))).map(func(n: Node) -> String: return str(n.name))
+
+func etat() -> Dictionary:
+	return Identite.etat(app)
+
+## Tenue d'une taille : page fixe, panneaux dans la fenêtre, contrôles dans leur panneau, rien de coupé, cibles ≥ 24 px.
+func tenue(contexte: String) -> void:
+	check(app.entry_scroll == null or not (app.entry_scroll as ScrollContainer).get_v_scroll_bar().visible, "La page ne défile pas · " + contexte)
+	var fenetre := root.get_visible_rect().grow(1)
+	for id in ["CreationIdentityTitle", "CreationFaces", "CreationSheet", "CreationIdentityCard", "CreationSheetFields", "CreationIdentityNext", "CreationIdentityGabi", "CreationSteps"]:
+		var n := node(id)
+		check(n != null and n.is_visible_in_tree() and fenetre.encloses(n.get_global_rect()), "%s dans la fenêtre · %s" % [id, contexte])
+	for panneau_id in ["CreationFaces", "CreationSheetFields", "CreationIdentityCard"]:
+		var panneau := node(panneau_id)
+		if panneau == null: continue
+		var cadre := panneau.get_global_rect().grow(1)
+		for c: Control in panneau.find_children("*", "Control", true, false):
+			if not c.is_visible_in_tree() or not (c is Button or c is Label or c is LineEdit or c is OptionButton): continue
+			var r := c.get_global_rect()
+			check(cadre.encloses(r), "%s dans %s (%s / %s) · %s" % [c.name, panneau_id, r, cadre, contexte])
+			if c is Button or c is OptionButton:
+				check(c.size.x + .5 >= c.get_combined_minimum_size().x, "%s non coupé (%d < %d) · %s" % [c.name, roundi(c.size.x), roundi(c.get_combined_minimum_size().x), contexte])
+				check(r.size.x >= 24 and r.size.y >= 24, "Cible ≥ 24 px %s (%d × %d) · %s" % [c.name, roundi(r.size.x), roundi(r.size.y), contexte])
+	# Lignes de la fiche : chaque contenu tient dans sa ligne.
+	var champs := node("CreationSheetFields")
+	if champs != null:
+		for ligne: Control in champs.find_children("CreationRow*", "PanelContainer", true, false):
+			var rangee := ligne.get_child(0) as Control
+			check(rangee.get_combined_minimum_size().x <= ligne.size.x + 1, "Ligne %s tient (%d > %d) · %s" % [ligne.name, roundi(rangee.get_combined_minimum_size().x), roundi(ligne.size.x), contexte])
+
+## Chaque genre × tranche : exactement les 8 visages de la banque, textures 512 × 512, plus « importer ».
+func categories() -> void:
+	for genre in ["f", "h"]:
+		await press("CreationGenre_" + genre)
+		for debut: int in Visage.TRANCHES:
+			await press("CreationTranche_%d" % debut)
+			var attendus := Visage.visages(genre, debut)
+			var vus := visages_affiches()
+			check(vus == Array(attendus), "%s %d-%d : les 8 visages de la catégorie (%s)" % [genre, debut, debut + 9, ", ".join(vus)])
+			check(Visage.tranche(Identite.age(etat())) == debut and Identite.age(etat()) >= debut and Identite.age(etat()) <= debut + 9, "%s %d : âge dans la tranche (%d)" % [genre, debut, Identite.age(etat())])
+			for id: String in attendus:
+				var face := node("CreationFace_" + id)
+				var tex: Texture2D = (face.get_node("Face") as TextureRect).texture if face != null and face.has_node("Face") else null
+				check(tex != null and tex.get_size() == Vector2(512, 512), "Visage %s affiché en 512 × 512" % id)
+			check(node("CreationFaceImport") != null and node("CreationFaceImport").is_visible_in_tree(), "%s %d : case « importer » présente" % [genre, debut])
+			print("CREATION_CATEGORIE %s %d-%d : %s" % [genre, debut, debut + 9, " ".join(vus)])
+
+func run() -> void:
+	await taille(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	var until := Time.get_ticks_msec() + 120000
+	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	check(not app.model.is_empty(), "Application et catalogue réels prêts")
+	Entry.begin_creation(app, true)
+	await settle()
+	await wait_engine()
+	check(node("CreationIdentityTitle") != null, "« Nouvelle carrière » ouvre l'étape 1 Toi")
+	check(node("CreationGenreCase_f") != null and node("CreationGenreCase_h") != null and visages_affiches().is_empty(), "Genre à choisir d'abord : deux grandes cases, aucun visage")
+	check((node("CreationIdentityNext") as Button).disabled, "« Choisir mon club » éteint tant que la fiche n'est pas faite")
+	await shot("identite-vide")
+	await press("CreationGenreCase_f")
+	check(str(etat().genre) == "f" and visages_affiches().size() == 8, "Une grande case choisit le genre")
+	await categories()
+	# Visage choisi puis tranche changée : plus aucun visage choisi.
+	await press("CreationGenre_f")
+	await press("CreationTranche_40")
+	await press("CreationFace_manager-f12")
+	check(choisis() == ["CreationFace_manager-f12"] and str(etat().visage) == "manager-f12", "Un clic choisit un visage")
+	await press("CreationTranche_50")
+	check(choisis().is_empty() and str(etat().visage).is_empty(), "Âge changé : le visage qui ne colle plus n'est plus choisi")
+	await press("CreationFace_manager-f20")
+	await press("CreationGenre_h")
+	check(choisis().is_empty() and str(etat().visage).is_empty() and visages_affiches() == Array(Visage.visages("h", 50)), "Genre changé : grille des hommes, aucun visage choisi")
+	# Année de naissance aux bornes : l'âge reste entre 30 et 69 ans, la grille suit.
+	var annee := node("CreationBirthYear") as OptionButton
+	annee.select(0); annee.item_selected.emit(0)
+	await settle()
+	check(Identite.age(etat()) == Visage.AGE_MAX and visages_affiches() == Array(Visage.visages("h", 60)), "Année la plus ancienne : 69 ans, visages 60-69 (%d)" % Identite.age(etat()))
+	annee = node("CreationBirthYear") as OptionButton
+	annee.select(annee.item_count - 1); annee.item_selected.emit(annee.item_count - 1)
+	await settle()
+	check(Identite.age(etat()) == Visage.AGE_MIN and visages_affiches() == Array(Visage.visages("h", 30)), "Année la plus récente : 30 ans, visages 30-39 (%d)" % Identite.age(etat()))
+	# Fiche d'une manager de 45 ans, ancienne pro, demi de mêlée.
+	await press("CreationGenre_f")
+	await press("CreationTranche_40")
+	await press("CreationFace_manager-f15")
+	for champ in [["CreationFirstName", "Camille"], ["CreationLastName", "Arrabet"]]:
+		var l := node(champ[0]) as LineEdit
+		l.text = champ[1]
+		l.text_changed.emit(champ[1])
+	await settle()
+	await press("CreationPast_pro")
+	await press("CreationPosition_5")
+	await press("CreationCharacter_methodique")
+	check(not (node("CreationIdentityNext") as Button).disabled, "Fiche complète : « Choisir mon club » s'allume")
+	check((node("CreationIdentityLast") as Label).text == "ARRABET", "Le nom s'affiche en grand à la frappe")
+	check(node("CreationPast_pro") != null and "ANCIENNE PRO" in (node("CreationIdentityChips").find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)), "Passé accordé pour une manager (« Ancienne pro »)")
+	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(format.x, format.y)
+		tenue("%d × %d · femme 40-49" % [format.x, format.y])
+		await shot("identite-femme-45")
+	# Homme de 62 ans, ancien international pilier, à 1280 et 1920.
+	await press("CreationGenre_h")
+	await press("CreationTranche_60")
+	await press("CreationFace_manager-h29")
+	await press("CreationPast_international")
+	await press("CreationPosition_1")
+	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(format.x, format.y)
+		tenue("%d × %d · homme 60-69" % [format.x, format.y])
+		await shot("identite-homme-65")
+	# Retour à la manager et création réelle.
+	await taille(1920, 1080)
+	await press("CreationGenre_f")
+	await press("CreationTranche_40")
+	await press("CreationFace_manager-f15")
+	await press("CreationPast_pro")
+	await press("CreationPosition_5")
+	var attendu := Identite.payload(app)
+	check(not attendu.is_empty() and attendu.genre == "f" and attendu.visage == {"type": "banque", "id": "manager-f15"}, "Identité prête à partir (%s)" % JSON.stringify(attendu))
+	check(await press("CreationIdentityNext"), "« Choisir mon club » ouvre l'étape 2 Club")
+	check(node("CreationStepIdentity") != null and node("CreationIdentityTitle") == null, "Étape 2 Club : « 1 Toi » dans le fil")
+	var clubs: Array = app.root_content.find_children("CreationClub*", "Button", true, false).filter(func(b: Node) -> bool: return str(b.name).trim_prefix("CreationClub").is_valid_int() and (b as Control).is_visible_in_tree())
+	check(not clubs.is_empty(), "Clubs proposés")
+	if not clubs.is_empty():
+		await press(str(clubs[0].name))
+		check(await press("CreationNext"), "Étape 3 Carrière")
+		check(await press("CreationStart"), "Prendre les rênes")
+		until = Time.get_ticks_msec() + 180000
+		while not app._has_career() and Time.get_ticks_msec() < until: await process_frame
+		await wait_engine()
+		var identite: Variant = app.model.get("meta", {}).get("identiteManager")
+		check(identite is Dictionary and str(identite.prenom) == "Camille" and str(identite.visage.id) == "manager-f15" and str(identite.caractere) == "methodique", "Identité enregistrée dans la carrière (%s)" % JSON.stringify(identite))
+		check(Visage.texture(app.model) != null, "Visage du manager résolu depuis la carrière")
+		await Flow.settle_club_meetings(app, self, check)
+		app.management_ui[app.Immersive.ClubCanvas.KEY] = "organigramme"
+		app._navigate("Club")
+		await settle(12)
+		var fin := Time.get_ticks_msec() + 5000
+		while node("OrgaManager") == null and Time.get_ticks_msec() < fin: await process_frame
+		var manager := node("OrgaManager")
+		var visage := manager.find_child("OrgaManagerVisage", true, false) as Control if manager != null else null
+		check(visage != null, "Organigramme : le visage choisi au nœud « Manager »")
+		if visage != null: check(manager.get_global_rect().grow(1).encloses(visage.get_global_rect()), "Organigramme : le visage tient dans son anneau (%s / %s)" % [visage.get_global_rect(), manager.get_global_rect()])
+		await shot("organigramme-manager")
+	print("CREATION_IDENTITE ", JSON.stringify({"checks": checks, "failures": failures}))
+	app.queue_free()
+	await settle()
+	quit(0 if failures.is_empty() else 1)

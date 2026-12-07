@@ -842,28 +842,39 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	back.add_child(home)
 	back.add_child(_touche("Échap"))
 	row.add_child(_filet_vertical())
-	# Fil des étapes : « 1 Club » actif ; « 2 Carrière » s'ouvre une fois un club choisi.
+	# Fil des étapes « 1 Toi › 2 Club › 3 Carrière » : l'étape en cours soulignée ; « 1 Toi » ramène à la fiche du
+	# manager ; « 2 Club » s'ouvre une fois la fiche complète ; « 3 Carrière » une fois un club choisi.
 	var steps := C.h(14)
 	steps.name = "CreationSteps"
 	steps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(steps)
-	var first := C.v(2)
-	steps.add_child(first)
-	var first_label := C.label("1  Club".to_upper(), 23, C.IVORY, true, 800)
-	first_label.add_theme_font_override("font", Charte.TITRE_EXTRA)
-	first.add_child(first_label)
-	first.add_child(_incline(C.IVORY, Vector2(0, maxi(2, C.px(4)))))
+	var identite := str(ctx.get("etape", "club")) == "toi"
+	var Identite: GDScript = load("res://ui/immersive08/creation_identite.gd")
+	if identite: _etape_active(steps, "1  Toi")
+	else:
+		var toi := _lien("1  TOI", func():
+			app.management_ui[Entry.CREATION_STEP] = "toi"
+			app._render(), "CreationStepIdentity", 23)
+		toi.add_theme_font_override("font", Charte.TITRE_GRAS)
+		steps.add_child(toi)
+	steps.add_child(C.label("›", 20, C.FAINT, false))
+	if identite:
+		var club := _lien("2  CLUB", func(): Identite.suivant(app), "CreationStepClub", 23)
+		club.add_theme_font_override("font", Charte.TITRE_GRAS)
+		club.disabled = not Identite.complet(Identite.etat(app))
+		steps.add_child(club)
+	else: _etape_active(steps, "2  Club")
 	steps.add_child(C.label("›", 20, C.FAINT, false))
 	var selected: Dictionary = ctx.get("selected", {})
 	if selected.is_empty():
-		var second := C.label("2  Carrière".to_upper(), 23, C.MUTED, true, 700)
+		var second := C.label("3  Carrière".to_upper(), 23, C.MUTED, true, 700)
 		second.add_theme_font_override("font", Charte.TITRE_GRAS)
 		second.name = "CreationStepCareer"
 		second.tooltip_text = "Choisis d’abord un club"
 		second.mouse_filter = Control.MOUSE_FILTER_PASS
 		steps.add_child(second)
 	else:
-		var go := _lien("2  CARRIÈRE  →", func(): suivant(app, ctx), "CreationStepCareer", 23)
+		var go := _lien("3  CARRIÈRE  →", func(): suivant(app, ctx), "CreationStepCareer", 23)
 		go.add_theme_font_override("font", Charte.TITRE_GRAS)
 		steps.add_child(go)
 	row.add_child(C.fill(Control.new()))
@@ -889,6 +900,15 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(slot)
 	return bar
+
+## Étape en cours du fil : capitales ExtraBold ivoire, soulignées.
+static func _etape_active(steps: HBoxContainer, texte: String) -> void:
+	var first := C.v(2)
+	steps.add_child(first)
+	var first_label := C.label(texte.to_upper(), 23, C.IVORY, true, 800)
+	first_label.add_theme_font_override("font", Charte.TITRE_EXTRA)
+	first.add_child(first_label)
+	first.add_child(_incline(C.IVORY, Vector2(0, maxi(2, C.px(4)))))
 
 static func _filet_vertical() -> ColorRect:
 	var line := ColorRect.new()

@@ -167,6 +167,11 @@ func entry() -> void:
 	await settle()
 	await engine_idle()
 	check(app.find_child("CreationEditionRow",true,false)==null,"La création montre un seul catalogue")
+	# Étape « 1 Toi » d'abord (qui es-tu ?, 07/12/2026) ; le choix du club suit (étape 2).
+	check(app.route=="Création" and app.find_child("CreationIdentityTitle",true,false)!=null,"Nouvelle carrière ouvre d’abord l’étape 1 Toi")
+	app.management_ui["creation_step"]="club"
+	app._render()
+	await settle()
 	check(app.route=="Création" and app.find_child("CreationNext",true,false)!=null,"Nouvelle carrière ouvre le vrai catalogue et l’action de création")
 	var summary := app.find_child("CreationCompetitionSummary",true,false) as Control
 	var choices := app.find_child("CreationClubsScroll",true,false) as ScrollContainer

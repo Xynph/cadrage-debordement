@@ -577,7 +577,7 @@ func run() -> void:
 		check(app.find_child("CreationCareerOptions", true, false) != null, "« 2 Carrière » ouvre les options de carrière")
 		await wait_engine()
 		var rail_texts: Array = app.root_content.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
-		check(rail_texts.has("1  Club") and rail_texts.has("2  Carrière") and not rail_texts.has("01  Fichier"), "Le fil de la création devient « 1 Club › 2 Carrière »")
+		check(rail_texts.has("1  Toi") and rail_texts.has("2  Club") and rail_texts.has("3  Carrière") and not rail_texts.has("01  Fichier"), "Le fil de la création devient « 1 Toi › 2 Club › 3 Carrière »")
 		# La page a un minimum de 720 px : une fenêtre plus basse garantit un défilement à restaurer.
 		root.size = Vector2i(1280, 700)
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)

@@ -571,11 +571,26 @@ static func cadre2(app: Control, page: Control) -> Control:
 	var etapes := C.h(14)
 	etapes.name = "CreationSteps"
 	rangee.add_child(_centrer(etapes))
-	# Fil « 1 Club › 2 Carrière » : libellés en capitales à l'affichage ; « 1 Club » ramène au choix du club.
+	# Fil « 1 Toi › 2 Club › 3 Carrière » : libellés en capitales à l'affichage ; « 1 Toi » ramène à la fiche du
+	# manager, « 2 Club » au choix du club.
+	var toi_lien := _lien("", func():
+		app.management_ui["creation_step"] = "toi"
+		app._render(), "CreationStepIdentity", 23)
+	var toi_t := C.label("1  Toi", 23, Charte.IVOIRE_2, true, 700)
+	toi_t.uppercase = true
+	toi_t.add_theme_font_override("font", Charte.TITRE_GRAS)
+	toi_t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toi_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toi_t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	toi_lien.add_child(toi_t)
+	toi_t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	toi_lien.custom_minimum_size.x = Charte.TITRE_GRAS.get_string_size("1  TOI", HORIZONTAL_ALIGNMENT_LEFT, -1, toi_t.get_theme_font_size("font_size")).x + C.px(10)
+	etapes.add_child(_centrer(toi_lien))
+	etapes.add_child(_centrer(_fixe(_t("›", 20, Charte.IVOIRE_3))))
 	var club_lien := _lien("", func():
 		app.management_ui["creation_step"] = "club"
 		app._render(), "CreationStepClub", 23)
-	var club_t := C.label("1  Club", 23, Charte.IVOIRE_2, true, 700)
+	var club_t := C.label("2  Club", 23, Charte.IVOIRE_2, true, 700)
 	club_t.uppercase = true
 	club_t.add_theme_font_override("font", Charte.TITRE_GRAS)
 	club_t.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -583,12 +598,12 @@ static func cadre2(app: Control, page: Control) -> Control:
 	club_t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	club_lien.add_child(club_t)
 	club_t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	club_lien.custom_minimum_size.x = Charte.TITRE_GRAS.get_string_size("1  CLUB", HORIZONTAL_ALIGNMENT_LEFT, -1, club_t.get_theme_font_size("font_size")).x + C.px(10)
+	club_lien.custom_minimum_size.x = Charte.TITRE_GRAS.get_string_size("2  CLUB", HORIZONTAL_ALIGNMENT_LEFT, -1, club_t.get_theme_font_size("font_size")).x + C.px(10)
 	etapes.add_child(_centrer(club_lien))
 	etapes.add_child(_centrer(_fixe(_t("›", 20, Charte.IVOIRE_3))))
 	var actif := C.v(2)
 	etapes.add_child(_centrer(actif))
-	var actif_t := C.label("2  Carrière", 23, Charte.IVOIRE, true, 800)
+	var actif_t := C.label("3  Carrière", 23, Charte.IVOIRE, true, 800)
 	actif_t.uppercase = true
 	actif_t.name = "CreationStepCareer"
 	actif_t.add_theme_font_override("font", Charte.TITRE_EXTRA)
