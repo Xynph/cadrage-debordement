@@ -562,8 +562,10 @@ func run() -> void:
 	check(page.visible and page.find_child("PreferencesPage", true, false) != null and not menu.visible and fenetres().is_empty(), "Réglages : page du direct, pas une fenêtre")
 	for nom in ["PreferencesLeagueDetail", "PreferencesPack", "PreferencesCoachHelp"]:
 		var b := page.find_child(nom, true, false) as Button
-		check(b == null or (b.disabled and b.text.contains("disponible après le match")), "Réglages en match : « %s » grisé, « disponible après le match »" % nom)
+		check(b == null or (b.disabled and b.text.to_lower().contains("après le match")), "Réglages en match : « %s » grisé, « après le match »" % nom)
 	check(muets(page).is_empty(), "Réglages en match : aucun clic sans réponse : " + str(muets(page)))
+	await reglages_en_fenetre(view)
+	page = view.get("page")
 	(page.find_child("MatchPageBack", true, false) as Button).pressed.emit()
 	await settle(4)
 	check(not page.visible and menu.visible, "Retour des réglages au menu du match")
@@ -887,6 +889,43 @@ func pause_fenetre_rouverte() -> void:
 	await until(func(): return not en_pause.call() and not app.waiting, 20000)
 	await settle(6)
 	check(not en_pause.call(), "Fenêtres enchaînées : reprise en file, la fermeture relance le match")
+
+## Réglages du match (maquette « menu-match-reglages » A) : petite fenêtre au-dessus du match, entière et sous le
+## bandeau du score aux trois tailles, quatre onglets sans défilement, un clic choisit et enregistre.
+func reglages_en_fenetre(view: Control) -> void:
+	var preferences: Variant = app.user_preferences
+	var onglet_avant := int(app.management_ui.get("reglages_onglet", 0))
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		root.size = taille
+		root.content_scale_size = taille
+		await settle(8)
+		for onglet: String in ["Son", "Affichage", "Touches", "Confort"]:
+			(view.page.find_child("MatchReglagesOnglet" + onglet, true, false) as Button).pressed.emit()
+			await settle(5)
+			var panneau: Control = view.page.find_child("MatchReglagesPanel", true, false)
+			var cadre := panneau.get_global_rect()
+			var score_bas: float = (view.get("_coque_score") as Control).get_global_rect().end.y
+			check(Rect2(Vector2.ZERO, Vector2(taille)).encloses(cadre) and cadre.size.x < taille.x * 0.5 and cadre.position.y >= score_bas, "Réglages %s %d : petite fenêtre entière, sous le score (%s, score %s)" % [onglet, taille.x, str(cadre), str(score_bas)])
+			var dehors: Array[String] = []
+			for n: Node in panneau.find_children("*", "Control", true, false):
+				var c := n as Control
+				if c.is_visible_in_tree() and (c is Label or c is BaseButton or c is Range) and not cadre.grow(1).encloses(c.get_global_rect()): dehors.append(str(c.name))
+			check(dehors.is_empty() and panneau.find_children("*", "ScrollContainer", true, false).filter(func(n: Node) -> bool: return (n as Control).get_window() == root).is_empty(), "Réglages %s %d : rien de coupé, aucun défilement : %s" % [onglet, taille.x, str(dehors)])
+			check(muets(panneau).is_empty(), "Réglages %s : aucun clic sans réponse" % onglet)
+			var pied: Control = panneau.find_child("MatchReglagesMenu", true, false)
+			check(pied.get_global_rect().grow(1).encloses((pied.find_child("Mot", true, false) as Control).get_global_rect()) and pied.get_global_rect().grow(1).encloses((pied.find_child("Touche*", true, false) as Control).get_global_rect()), "Réglages %d : « Menu du match » et sa touche tiennent dans la pilule" % taille.x)
+			if proof != "": await capture("reglages-%s-%d" % [onglet.to_lower(), taille.x])
+	var camera_avant := str(preferences.data.camera)
+	(view.page.find_child("PreferencesCamera_1", true, false) as Button).pressed.emit()
+	await settle(3)
+	check(str(preferences.data.camera) == "tactical", "Réglages : un clic choisit la caméra et l'enregistre")
+	(view.page.find_child("PreferencesMotion", true, false) as Button).button_pressed = true
+	await settle(3)
+	check(bool(preferences.data.reduced_motion) and (view.page.find_child("PreferencesCamera_0", true, false) as Button).disabled, "Réglages : mouvements réduits, caméra figée")
+	(view.page.find_child("PreferencesMotion", true, false) as Button).button_pressed = false
+	await settle(3)
+	preferences.set_value("camera", camera_avant)
+	app.management_ui["reglages_onglet"] = onglet_avant
 
 func capture(nom: String) -> void:
 	if DisplayServer.get_name() == "headless": return
