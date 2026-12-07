@@ -112,6 +112,8 @@ static func ready(m: Control) -> void:
 	var continue_progress := ContinueProgress.new()
 	m.continue_progress = continue_progress
 	m.add_child(continue_progress)
+	# Ligne du fil cliquée dans la fenêtre TRAITEMENT : courrier en Réception, séance à l'Entraînement.
+	continue_progress.ouverture_demandee.connect(ouvrir_depuis_traitement.bind(m))
 	var save_indicator := SaveIndicator.new()
 	m.save_indicator = save_indicator
 	m.add_child(save_indicator)
@@ -163,3 +165,11 @@ static func layout_coach(m: Control) -> void:
 	m.root_content.offset_bottom = 0.0
 	if is_instance_valid(m.workspace_inset):
 		m.workspace_inset.add_theme_constant_override("margin_bottom", 8)
+
+
+## Ouvre ce que le joueur a cliqué dans le fil de la fenêtre TRAITEMENT, hors scène obligatoire ou commande en cours.
+static func ouvrir_depuis_traitement(cible: Dictionary, m: Control) -> void:
+	if m.closing or m.waiting or not m._has_career(): return
+	if is_instance_valid(m.contextual_director) and m.contextual_director.active(): return
+	if cible.has("courrier"): load("res://ui/immersive08/reception_canvas.gd").open_message(m, str(cible.courrier))
+	else: m._navigate(str(cible.get("route", "Bureau")))
