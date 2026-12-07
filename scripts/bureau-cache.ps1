@@ -207,6 +207,31 @@ function Get-BureauDuFil { return [BureauCache]::BureauDuFil() }
 ## Invoke-GodotSurBureauCache depuis le bureau de l'utilisateur (le 22/11, le jeu est apparu sur l'écran de Léo).
 function Test-BureauDejaCache { $b = Get-BureauDuFil; return [bool]($b -and $b -ne 'Default') }
 
+## PROFIL JETABLE : Godot range `user://` (journaux, caches, fichiers écrits par les tests) sous %APPDATA% ;
+## CD_GODOT_DATA_DIR ne déplace que la carrière. Tout lancement passant par ce fichier reçoit donc un APPDATA
+## temporaire, jamais celui du joueur (le vrai reste lisible dans CD_APPDATA_REEL). gh et Python gardent leurs réglages.
+## Renvoie $null si l'appelant a déjà isolé le profil (godot-slot.ps1), sinon le dossier à passer à Exit-ProfilJetable.
+function Enter-ProfilJetable {
+  if ($env:CD_APPDATA_REEL -and $env:APPDATA -ne $env:CD_APPDATA_REEL) { return $null }
+  $reel = $env:APPDATA
+  $dossier = Join-Path ([IO.Path]::GetTempPath()) ("rl27-profil-bureau-$PID-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+  New-Item -ItemType Directory -Force $dossier | Out-Null
+  $env:CD_APPDATA_REEL = $reel
+  if (-not $env:GH_CONFIG_DIR) { $env:GH_CONFIG_DIR = Join-Path $reel 'GitHub CLI' }
+  if (-not $env:PYTHONUSERBASE) { $env:PYTHONUSERBASE = Join-Path $reel 'Python' }
+  $env:APPDATA = $dossier
+  return $dossier
+}
+
+## Rend l'APPDATA d'origine et supprime le profil créé par Enter-ProfilJetable (sans effet s'il valait $null).
+function Exit-ProfilJetable {
+  param([string]$Dossier)
+  if (-not $Dossier) { return }
+  $env:APPDATA = $env:CD_APPDATA_REEL
+  Remove-Item Env:CD_APPDATA_REEL -ErrorAction SilentlyContinue
+  Remove-Item $Dossier -Recurse -Force -ErrorAction SilentlyContinue
+}
+
 ## Lance `-Godot` avec `-Arguments` (déjà cités) sur un bureau séparé nommé `<Prefixe><PID>`, dans un job,
 ## surveille le bureau de l'utilisateur toutes les 100 ms jusqu'à la fin du processus (ou -LimiteSecondes),
 ## écrit <Sortie>\surveillance.json et renvoie le bilan (dictionnaire ordonné).
@@ -218,6 +243,8 @@ function Invoke-GodotSurBureauCache {
     [string]$Prefixe = 'BureauCache',
     [int]$LimiteSecondes = 1500
   )
+  $profilJetable = Enter-ProfilJetable
+  try {
   $ligne = (ConvertTo-ArgumentCite $Godot) + ' ' + ($Arguments -join ' ')
   # Déjà sur un bureau séparé (sous godot-slot.ps1) : le job du verrou interdit d'en créer un autre (« Accès refusé »)
   # et surveille et tue l'arbre entier ; lancer Godot directement, il hérite de ce bureau. Sinon, toujours un bureau séparé.
@@ -297,4 +324,5 @@ function Invoke-GodotSurBureauCache {
     [BureauCache]::Fermer()
     if ($bureau -ne [IntPtr]::Zero) { [void][BureauCache]::CloseDesktop($bureau) }
   }
+  } finally { Exit-ProfilJetable $profilJetable }
 }
