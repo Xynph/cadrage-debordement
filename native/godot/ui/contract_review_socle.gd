@@ -6,6 +6,7 @@ const Charte = preload("res://ui/charte.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const U = preload("res://ui/management_state.gd")
 const G = preload("res://ui/game_skin.gd")
+const AccordManager = preload("res://ui/accord_manager.gd")
 const Sales = preload("res://ui/player_sales_view.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Bandeau = preload("res://ui/bandeau_filtres.gd")
@@ -217,14 +218,14 @@ static func renewal_short(player: Dictionary, live: bool) -> String:
 
 ## Texte court de la pastille à côté de la case (le texte complet est en infobulle).
 static func delegation_chip(model: Dictionary, enabled: bool) -> String:
-	if not enabled: return "Tu gères seul"
+	if not enabled: return AccordManager.a(model, "Tu gères seul", "Tu gères seule")
 	var delegation: Dictionary = model.get("decisions", {}).get("delegation", {}) if model.get("decisions") is Dictionary and model.decisions.get("delegation") is Dictionary else {}
 	var label := str(delegation.get("contractsPolicyLabel", ""))
 	return "Staff · mars" + (" · " + label if not label.is_empty() else "")
 
 ## Texte sous la case selon l'état coché (testable sans interface).
 static func delegation_detail(model: Dictionary, enabled: bool) -> String:
-	if not enabled: return "Tu gères seul les prolongations : les contrats non prolongés partent à leur échéance."
+	if not enabled: return AccordManager.a(model, "Tu gères seul", "Tu gères seule") + " les prolongations : les contrats non prolongés partent à leur échéance."
 	var delegation: Dictionary = model.get("decisions", {}).get("delegation", {}) if model.get("decisions") is Dictionary and model.decisions.get("delegation") is Dictionary else {}
 	var text := "Le directeur sportif tranche en mars les échéances que tu n'as pas réglées, dans la masse que le club s'autorise et sous le plafond de la ligue ; chaque décision arrive au courrier, annulable."
 	var label := str(delegation.get("contractsPolicyLabel", ""))

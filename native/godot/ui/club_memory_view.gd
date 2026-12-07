@@ -191,7 +191,7 @@ static func build(app: Control) -> Control:
 		if not str(event.get("reaction", "")).is_empty(): card.add_child(G.wrap("Réaction du banc · %s\n« %s »" % [event.get("reaction_club_name", "Banc"), event.reaction], 14))
 	list.add_child(G.wrap("Retrouve le résultat, les réactions des bancs et l’évolution de la rivalité pour chaque rencontre.", 12))
 	list.add_child(G.separator())
-	list.add_child(G.section("Le parcours du coach, à part", "Les arrivées du manager, distinctes du palmarès du club."))
+	list.add_child(G.section(preload("res://ui/accord_manager.gd").a(app.model, "Le parcours du coach, à part", "Le parcours de la coach, à part"), preload("res://ui/accord_manager.gd").a(app.model, "Les arrivées du manager, distinctes du palmarès du club.", "Les arrivées de la manager, distinctes du palmarès du club.")))
 	if data.manager_current_from != null: list.add_child(G.wrap("Mandat actuel depuis la saison " + G.season_label(data.manager_current_from), 15, G.INK))
 	if data.manager_history.is_empty(): list.add_child(G.wrap("Aucune arrivée précédente.", 14))
 	for move: Dictionary in data.manager_history:

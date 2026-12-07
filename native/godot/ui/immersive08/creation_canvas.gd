@@ -799,14 +799,16 @@ static func workspace(app: Control, page: Control) -> Control:
 	var column := C.v(0)
 	shell.add_child(column)
 	column.add_child(_barre(app, ctx))
+	# Écrans du manager (maquette A « Plein stade ») : la page porte son fond de stade jusqu'aux bords, sans pied.
+	var plein := str(ctx.get("etape", "club")) == "toi"
 	var body := C.margin(0)
-	for edge in ["left", "right"]: body.add_theme_constant_override("margin_" + edge, C.px(64 if screen.x >= 1600 else 32))
-	body.add_theme_constant_override("margin_top", C.px(28))
-	body.add_theme_constant_override("margin_bottom", C.px(16))
+	for edge in ["left", "right"]: body.add_theme_constant_override("margin_" + edge, 0 if plein else C.px(64 if screen.x >= 1600 else 32))
+	body.add_theme_constant_override("margin_top", 0 if plein else C.px(28))
+	body.add_theme_constant_override("margin_bottom", 0 if plein else C.px(16))
 	C.fill(body, true)
 	column.add_child(body)
 	body.add_child(page)
-	column.add_child(_pied(app))
+	if not plein: column.add_child(_pied(app))
 	return shell
 
 static func _barre(app: Control, ctx: Dictionary) -> Control:
@@ -842,30 +844,33 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	back.add_child(home)
 	back.add_child(_touche("Échap"))
 	row.add_child(_filet_vertical())
-	# Fil des étapes : « 1 Club » actif ; « 2 Carrière » s'ouvre une fois un club choisi.
-	var steps := C.h(14)
+	# Fil des étapes « 1 Identité › 2 Visage › 3 Parcours › 4 Club › 5 Carrière » : l'étape en cours soulignée ;
+	# chaque écran du manager s'ouvre dès que les précédents sont remplis ; « 4 Club » une fois la fiche complète ;
+	# « 5 Carrière » une fois un club choisi.
+	var steps := C.h(12)
 	steps.name = "CreationSteps"
 	steps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(steps)
-	var first := C.v(2)
-	steps.add_child(first)
-	var first_label := C.label("1  Club".to_upper(), 23, C.IVORY, true, 800)
-	first_label.add_theme_font_override("font", Charte.TITRE_EXTRA)
-	first.add_child(first_label)
-	first.add_child(_incline(C.IVORY, Vector2(0, maxi(2, C.px(4)))))
+	# Pastille numérotée (maquette A du 07/12/2026) : crème pour l'étape en cours, verte et cochée une fois passée.
+	var identite := str(ctx.get("etape", "club")) == "toi"
+	var Identite: GDScript = load("res://ui/immersive08/creation_identite.gd")
+	var fiche: Dictionary = Identite.etat(app)
+	var en_cours := ["identite", "visage", "parcours"].find(str(ctx.get("page", ""))) if identite else 3
+	for k in Identite.PAGES.size():
+		var ecran: Array = Identite.PAGES[k]
+		var cible: String = ecran[0]
+		var etat := "on" if k == en_cours else ("fait" if k < en_cours else "")
+		_etape(steps, k + 1, str(ecran[1]), etat, func(): Identite.aller(app, cible), str(ecran[2]), not Identite.accessible(fiche, cible))
+		steps.add_child(C.label("›", 20, C.FAINT, false))
+	_etape(steps, 4, "Club", "on" if not identite else "", func(): Identite.aller_club(app), "CreationStepClub", not Identite.complet(fiche))
 	steps.add_child(C.label("›", 20, C.FAINT, false))
 	var selected: Dictionary = ctx.get("selected", {})
 	if selected.is_empty():
-		var second := C.label("2  Carrière".to_upper(), 23, C.MUTED, true, 700)
-		second.add_theme_font_override("font", Charte.TITRE_GRAS)
-		second.name = "CreationStepCareer"
+		var second := _etape(steps, 5, "Carrière", "", Callable(), "CreationStepCareer", true)
 		second.tooltip_text = "Choisis d’abord un club"
 		second.mouse_filter = Control.MOUSE_FILTER_PASS
-		steps.add_child(second)
 	else:
-		var go := _lien("2  CARRIÈRE  →", func(): suivant(app, ctx), "CreationStepCareer", 23)
-		go.add_theme_font_override("font", Charte.TITRE_GRAS)
-		steps.add_child(go)
+		_etape(steps, 5, "Carrière  →", "", func(): suivant(app, ctx), "CreationStepCareer", false)
 	row.add_child(C.fill(Control.new()))
 	var teams: Array = ctx.get("teams", [])
 	if not teams.is_empty():
@@ -888,7 +893,95 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(slot)
+	# Jamais de texte sous 14 px dans la barre, même en 1280 × 720.
+	for texte: Node in bar.find_children("*", "Control", true, false):
+		if (texte is Label or texte is Button) and (texte as Control).has_theme_font_size_override("font_size") and (texte as Control).get_theme_font_size("font_size") < 14:
+			(texte as Control).add_theme_font_size_override("font_size", 14)
 	return bar
+
+## Étape du fil : pastille numérotée et nom en capitales. `etat` : « on » (en cours : pastille crème, nom crème),
+## « fait » (pastille vert franc cochée), « » (à venir, gris). Lien (bouton nommé `id`) sauf l'étape en cours et une
+## étape sans action (contrôle simple nommé `id`).
+static func _etape(steps: HBoxContainer, numero: int, texte: String, etat: String, action: Callable, id: String, inactif: bool) -> Control:
+	var corps := maxi(14, C.px(23))
+	var cote := maxi(18, C.px(31))
+	var contenu := C.h(8)
+	contenu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rond := PanelContainer.new()
+	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rond.custom_minimum_size = Vector2(cote, cote)
+	rond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var fond: Color = Charte.CREME if etat == "on" else (Charte.VERT_FRANC if etat == "fait" else Charte.PANNEAU_3)
+	var s := StyleBoxFlat.new()
+	s.bg_color = fond
+	s.set_corner_radius_all(999)
+	s.anti_aliasing = true
+	rond.add_theme_stylebox_override("panel", s)
+	if etat == "fait":
+		var coche := C.icon("check", 20, Charte.CREME)
+		coche.custom_minimum_size = Vector2(cote, cote) * .62
+		coche.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		coche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rond.add_child(coche)
+	else:
+		var n := Label.new()
+		n.text = str(numero)
+		n.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		n.add_theme_font_size_override("font_size", maxi(14, C.px(19)))
+		n.add_theme_color_override("font_color", Charte.ENCRE if etat == "on" else Charte.GRIS_VERT)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rond.add_child(n)
+	contenu.add_child(rond)
+	var l := Label.new()
+	l.text = texte.to_upper()
+	var police: Font = Charte.TITRE_EXTRA if etat == "on" else Charte.TITRE_GRAS
+	l.add_theme_font_override("font", police)
+	l.add_theme_font_size_override("font_size", corps)
+	l.add_theme_color_override("font_color", Charte.CREME if etat == "on" else (Charte.GRIS_VERT if etat == "fait" else Charte.IVOIRE_3))
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	contenu.add_child(l)
+	var taille := Vector2(cote + C.px(8) + police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + 2, maxf(cote, C.TARGET_MIN))
+	if etat == "on" or not action.is_valid():
+		contenu.name = id if not action.is_valid() else "CreationStepActive"
+		contenu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		steps.add_child(contenu)
+		return contenu
+	var b := Button.new()
+	b.name = id
+	b.focus_mode = Control.FOCUS_ALL
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.accessibility_name = texte
+	b.disabled = inactif
+	for look in ["normal", "pressed", "disabled", "hover_pressed"]: b.add_theme_stylebox_override(look, StyleBoxEmpty.new())
+	var survol := StyleBoxFlat.new()
+	survol.bg_color = Charte.PANNEAU_2
+	survol.set_corner_radius_all(999)
+	b.add_theme_stylebox_override("hover", survol)
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.border_color = Charte.CREME
+	focus.set_border_width_all(2)
+	focus.set_corner_radius_all(999)
+	b.add_theme_stylebox_override("focus", focus)
+	b.add_child(contenu)
+	contenu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	b.custom_minimum_size = taille
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(action)
+	steps.add_child(b)
+	return b
+
+## Étape en cours du fil : capitales ExtraBold ivoire, soulignées.
+static func _etape_active(steps: HBoxContainer, texte: String) -> void:
+	var first := C.v(2)
+	steps.add_child(first)
+	var first_label := C.label(texte.to_upper(), 23, C.IVORY, true, 800)
+	first_label.add_theme_font_override("font", Charte.TITRE_EXTRA)
+	first.add_child(first_label)
+	first.add_child(_incline(C.IVORY, Vector2(0, maxi(2, C.px(4)))))
 
 static func _filet_vertical() -> ColorRect:
 	var line := ColorRect.new()
