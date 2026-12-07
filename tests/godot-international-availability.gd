@@ -294,8 +294,10 @@ func verifier_clics() -> void:
 	# Candidatures (07/12/2026) : plus d'offre au départ ; trois postes libres sont montrés « offre reçue » à l'écran
 	# seulement (aucune écriture) pour la petite fenêtre, les autres postes libres portent « Postuler ».
 	var simulees := 0
+	var rendus: Array = []
 	for job: Dictionary in app.model.international.get("jobs", []):
 		if simulees < 3 and str(job.get("status", "")) in ["vacant", "interim"]:
+			rendus.append([job, job.status])
 			job.status = "offre"
 			simulees += 1
 	app.management_ui.international_section = "offers"
@@ -329,6 +331,9 @@ func verifier_clics() -> void:
 		check(not str(app.management_ui.get("international", {}).get("navigation_id", "")).is_empty(), "La tuile fiche ouvre la sélection")
 		app.management_ui.international.navigation_id = ""
 	app.management_ui.international_section = "availability"
+	# Statuts rendus : « Postuler » porte ensuite sur les vrais postes libres de la carrière.
+	for rendu: Array in rendus:
+		rendu[0].status = rendu[1]
 
 ## Candidatures (07/12/2026) : un clic sur « Postuler » envoie la candidature ; la ligne affiche alors son état.
 func verifier_postuler() -> void:
