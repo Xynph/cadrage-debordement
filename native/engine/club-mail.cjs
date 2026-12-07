@@ -1058,6 +1058,35 @@ function factory() {
   const fill = (template, vars) => String(template || '').replace(/\{([^}]+)\}/g, (_, k) => vars[k] === undefined ? '' : String(vars[k]));
   const pluriel = n => Number(n) > 1 ? 's' : '';
   const accorderListe = liste => String(liste ?? '').replace(/( et (\d+) autre)\(s\)$/, (_, texte, n) => texte + pluriel(n));
+  // Commotion : la date du protocole fait foi partout (bulletin, bilan d'infirmerie, dossier). Tout ce qui suit ne
+  // touche qu'au texte affiché : le courrier enregistré, la disponibilité et les tirages restent tels quels.
+  const commotionDe = m => {
+    const hist = typeof S !== 'undefined' && m.player ? S?.clubs?.[S.club]?.players?.find(p => p.id === m.player)?.commotion?.hist : null;
+    return (hist || []).find(h => h.date <= m.date && (m.date < h.retour || m.date <= shift(h.date, 12))) || null;
+  };
+  // Listes d'absents (bilan du kiné, infirmerie du bulletin) : le commotionné y est daté par son protocole au lieu des
+  // semaines. Passé le retour, seule une entrée qui dit encore « commotion » est reprise (autre blessure sinon).
+  function listeCommotion(liste, m) {
+    let out = String(liste ?? '');
+    for (const p of (typeof S !== 'undefined' && S?.clubs?.[S.club]?.players) || []) {
+      if (!p.commotion?.hist) continue;
+      const h = commotionDe({ player: p.id, date: m.date }), debut = p.name + ' (', i = out.indexOf(debut);
+      if (!h || i < 0) continue;
+      // Le type de blessure qui précède la durée peut porter ses propres parenthèses.
+      const de = i + debut.length, x = /^((?:(?:[^()]|\([^()]*\))*?, )?)\d+ sem\.(?=\))/.exec(out.slice(de));
+      if (!x || (m.date >= h.retour && !/commotion/i.test(x[1]))) continue;
+      out = out.slice(0, de) + x[1] + 'retour ' + shortDate(h.retour) + out.slice(de + x[0].length);
+    }
+    return out;
+  }
+  // Effet sur la prochaine rencontre, redit avec la date du protocole.
+  function impactCommotion(texte, retour) {
+    const x = /contre (.+) \((\d{2})\/(\d{2})\)/.exec(String(texte || ''));
+    if (!x) return texte;
+    const ecart = Number(x[3]) - Number(retour.slice(5, 7)), annee = Number(retour.slice(0, 4)) + (ecart < -6 ? 1 : ecart > 6 ? -1 : 0);
+    const match = annee + '-' + x[3] + '-' + x[2];
+    return match < retour ? 'Il manquera le prochain match contre ' + x[1] + ' (' + x[2] + '/' + x[3] + ') : prévois son remplaçant dans la composition.' : 'Il devrait être rétabli pour le prochain match contre ' + x[1] + ' (' + x[2] + '/' + x[3] + ').';
+  }
   function render(m) {
     const t = TYPES[m.type] || {}, form = (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
     // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
@@ -1082,9 +1111,11 @@ function factory() {
       const coupe = ancien(nativeClubMailAnciens.coupes, vars.competition);
       if (coupe) vars = { ...vars, competition: nativeClubMailCoupes[coupe] };
     } else if (['kine_bilan', 'contrats'].includes(m.type)) {
-      vars = { ...vars, n_s: pluriel(vars.n), arrivent: Number(vars.n) === 1 ? 'arrive' : 'arrivent', liste: accorderListe(vars.liste) };
+      vars = { ...vars, n_s: pluriel(vars.n), arrivent: Number(vars.n) === 1 ? 'arrive' : 'arrivent', liste: accorderListe(m.type === 'kine_bilan' ? listeCommotion(vars.liste, m) : vars.liste) };
     } else if (m.type === 'blessure') {
-      vars = { ...vars, infirmerie: accorderListe(vars.infirmerie) };
+      vars = { ...vars, infirmerie: accorderListe(listeCommotion(vars.infirmerie, m)) };
+      const h = commotionDe(m);
+      if (h) vars = { ...vars, retour: shortDate(h.retour), duree: daysBetweenIso(h.date, h.retour) + ' jours', impact: impactCommotion(vars.impact, h.retour) };
     } else if (m.type === 'tests_physiques') {
       vars = { ...vars, charges_s: pluriel(vars.chargés) };
     } else if (m.type === 'recruteur') {
@@ -1145,7 +1176,8 @@ function factory() {
   function effectText(e, p = null, d = null, mail = null) {
     const out = [], med = medicalEffects(e, p);
     if (med.rechute) out.push('Risque de rechute ' + SIGN(med.rechute.after - med.rechute.before) + ' (' + med.rechute.after + ' %)');
-    if (med.retour) { const n = Math.abs(med.retour.delta); out.push('Retour ' + (med.retour.delta < 0 ? 'avancé' : 'retardé') + (date(d) ? ' au ' + shortDate(shift(d, med.retour.weeks * 7)) : n > 1 ? ' de ' + n + ' semaines' : " d'une semaine")); }
+    // En protocole commotion, aucune réponse ne déplace le retour : ne pas annoncer une autre date.
+    if (med.retour && !p?.commotion?.protocole) { const n = Math.abs(med.retour.delta); out.push('Retour ' + (med.retour.delta < 0 ? 'avancé' : 'retardé') + (date(d) ? ' au ' + shortDate(shift(d, med.retour.weeks * 7)) : n > 1 ? ' de ' + n + ' semaines' : " d'une semaine")); }
     const gauge = { moral: 'Moral', confiance: 'Confiance de la direction', supporters: 'Supporters', medias: 'Médias', pression: 'Pression', satisfaction: 'Satisfaction', fatigue: 'Charge', condition: 'Condition' };
     for (const [k, l] of Object.entries(gauge)) if (Number.isFinite(e[k]) && e[k]) out.push(l + ' ' + SIGN(e[k]));
     if (e.plan) out.push('Charge individuelle : ' + (PLAN_LABELS[e.plan] || e.plan));
@@ -1314,12 +1346,37 @@ function factory() {
     return 'neutre';
   }
 
+  // Commotion d'un amical : le courrier du club ne tourne qu'à l'ouverture du calendrier, souvent après la fin du
+  // protocole. Le courrier du médecin est alors composé à l'affichage, jamais enregistré (rejeu inchangé).
+  function medecinPreparation() {
+    const s = typeof S === 'undefined' ? null : S, c = commotionApi(), t = TYPES.commotion;
+    const matchs = s?.reprise?.amicaux?.matchs;
+    if (!c || !t || !Array.isArray(matchs)) return [];
+    const auj = (typeof CDPreseason !== 'undefined' ? CDPreseason.pending(s)?.today : null) || todayOf(s);
+    const out = [];
+    for (const match of matchs) for (const b of match.r?.blesses || []) {
+      if (!b.commotion) continue;
+      const p = s.clubs[s.club]?.players?.find(x => x.id === b.id), h = p?.commotion?.hist?.find(x => x.date === match.date);
+      if (!h) continue;
+      const cle = p.id + ':' + h.date, st = s.clubMail;
+      if (st?.sent?.['commotion:' + cle] || st?.sent?.['commotion_exception:' + cle] || st?.mails?.some(m => String(m.type).startsWith('commotion') && m.player === p.id && m.vars?.match === shortDate(h.date))) continue;
+      const prot = c.protocol(p)?.date === h.date ? c.protocol(p) : null;
+      const jour = shift(h.date, 1);
+      const m = { type: 'commotion', f: 2, player: p.id, date: date(auj) && auj < jour ? auj : jour,
+        vars: { ...playerVars(p), match: shortDate(h.date), retour: shortDate(h.retour), jours: daysBetweenIso(h.date, h.retour), motif: prot ? c.MOTIFS[prot.critere] : 'commotion confirmée', antecedents: '' } };
+      const r = render(m), cat = D.categories?.[t.categorie] || {};
+      out.push({ id: 'med-' + (hash(cle) % 100000), type: m.type, date: m.date, categorie: t.categorie, categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
+        arret: false, nature: 'info', importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: p.id, club: null, affaireId: null, status: 'info', choice: null, resultat: null, reponses: [], delegue: false, reponse: null });
+    }
+    return out;
+  }
   function project() {
-    if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: [], reponses: {}, delegues: {}, attente: 0, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
+    if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
     const st = S.clubMail, list = st.mails.slice(-(C.projection ?? 80)).reverse();
     const reponses = {};
     for (const m of st.mails) if (m.choice) reponses[m.id] = m.choice;
-    return {
+    const medecin = medecinPreparation();
+    const projection = {
       mails: list.map(m => {
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = (t.reponses || []).find(x => x.id === m.choice);
@@ -1342,6 +1399,9 @@ function factory() {
       delegues: Object.fromEntries(st.mails.filter(m => m.delegue === true).map(m => [m.id, true])),
       blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])),
     };
+    // Du plus récent au plus ancien, comme la boîte.
+    if (medecin.length) projection.mails = [...projection.mails, ...medecin].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    return projection;
   }
 
   // Courrier du jour vu par « Continuer » (continuer.cjs), le plus important d'abord, avec sa nature (décision de
