@@ -82,11 +82,14 @@ function factory(){
   EN:{first:['Adam','Alex','Andrew','Ben','Callum','Charlie','Daniel','Edward','Elliot','Ethan','Finlay','Gareth','George','Harry','Henry','Isaac','Jack','James','Jamie','Jonathan','Joseph','Lewis','Liam','Luke','Matthew','Michael','Nathan','Oliver','Oscar','Patrick','Peter','Robert','Ryan','Samuel','Thomas','William'],last:['Archer','Ashford','Barrett','Baxter','Bennett','Bramwell','Bridger','Brook','Carver','Chadwick','Clarke','Clayton','Cooper','Dalton','Ellwood','Fairfax','Fletcher','Graham','Hale','Harper','Hawthorne','Hollis','Keating','Langford','Lawson','Mercer','Morgan','Palmer','Reed','Ridley','Spencer','Sullivan','Turner','Wallace']},
   JP:{first:['Akihiro','Akira','Daichi','Daisuke','Haruki','Haruto','Hideki','Hiroki','Hiroshi','Ichiro','Isamu','Jun','Kaito','Kazuki','Kenji','Kenta','Kohei','Makoto','Masaki','Naoki','Ren','Riku','Ryota','Satoru','Shinji','Sho','Shota','Sota','Takumi','Takeshi','Tatsuya','Toru','Yasuhiro','Yoji','Yuki','Yusuke'],last:['Abe','Aoki','Fujimoto','Fujita','Fukuda','Goto','Hasegawa','Hashimoto','Hayashi','Honda','Ishida','Ishikawa','Ito','Kato','Kikuchi','Kimura','Kobayashi','Kondo','Maeda','Matsuda','Matsumoto','Mori','Morita','Murakami','Nakagawa','Nakajima','Nakamura','Nishimura','Ogawa','Okada','Saito','Sakamoto','Shimizu','Takahashi','Tanaka','Yamada']}
  };
- function profile(id,{base=65,function:key='assistant',country='FR',nameSalt=0}={}){
+ // nation (carrières créées après le 07/12/2026, staff-career.cjs) : prénom et nom du pays du club (noms-nationalite.cjs,
+ // premier tirage de la clé, recalculable à la validation) ; absente : générateur d'origine.
+ function profile(id,{base=65,function:key='assistant',country='FR',nameSalt=0,nation=null}={}){
   if(!FUNCTIONS[key])throw Error('Fonction de complément inconnue.');
   const culture=country==='JP'?'JP':country==='FR'?'FR':'EN',pool=NAMES[culture],seed=id+':name:'+nameSalt;
   const first=pool.first[hash(seed+':first')%pool.first.length],last=pool.last[hash(seed+':last')%pool.last.length],other=pool.last[hash(seed+':other')%pool.last.length];
-  const label=first+' '+last+(culture==='JP'?'':'-'+other),age=(key==='doctor'?36:key==='fitnessLead'||key==='formation'?36:29)+hash(id+':age')%(key==='doctor'?21:24);
+  const parNation=nation&&typeof nativeNomsNationalite!=='undefined'?nativeNomsNationalite.nom(nation,seed,null,'brut'):null;
+  const label=parNation??(first+' '+last+(culture==='JP'?'':'-'+other)),age=(key==='doctor'?36:key==='fitnessLead'||key==='formation'?36:29)+hash(id+':age')%(key==='doctor'?21:24);
   return {name:label,age,level:Math.max(40,Math.min(85,Math.round(base)-13+hash(id+':level')%15)),role:FUNCTIONS[key].role,roleLabel:FUNCTIONS[key].label};
  }
  function uniqueProfile(id,settings,used){let nameSalt=0,p;do{p=profile(id,{...settings,nameSalt:nameSalt++});}while(used.has(norm(p.name))&&nameSalt<10000);if(used.has(norm(p.name)))throw Error('Noms fictifs épuisés.');used.add(norm(p.name));return {...p,nameSalt:nameSalt-1};}
