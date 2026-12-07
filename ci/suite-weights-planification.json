@@ -94,6 +94,7 @@
     "tests/contrats-role-conseil.cjs": 22,
     "tests/contre-offre-conditions-prolongation.cjs": 27,
     "tests/contre-offre-renouvellement-plafond.cjs": 60,
+    "tests/conversations-groupe.cjs": 150,
     "tests/conversations.cjs": 120,
     "tests/coupures-courrier-mars-monde.cjs": 24,
     "tests/courrier-bilan-staff-sauts-de-ligne.cjs": 45,

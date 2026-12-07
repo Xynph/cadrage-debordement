@@ -96,7 +96,8 @@ static func bandeau(c: Dictionary, max_echanges: int) -> Control:
 	var verrou := C.icon("check" if fini else "lock", 30, Charte.DORE)
 	verrou.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	dedans.add_child(verrou)
-	dedans.add_child(C.label("ENTRETIEN TERMINÉ" if fini else "ENTRETIEN EN COURS", 30, Charte.DORE, true, 800))
+	var mot := "RÉUNION" if bool(c.get("groupe", false)) else "ENTRETIEN"
+	dedans.add_child(C.label(mot + (" TERMINÉE" if mot == "RÉUNION" else " TERMINÉ") if fini else mot + " EN COURS", 30, Charte.DORE, true, 800))
 	cadre.add_child(dedans)
 	ligne.add_child(cadre)
 	var points := C.h(8)
@@ -152,7 +153,10 @@ static func fiche(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Il a demandé à te voir : sujet qu'il amène lui-même (temps de jeu, moral, cadre) ou courrier de la Réception (lot 5).
 	var demande := ["temps_jeu", "mecontent", "cadre"].has(str(c.get("sujet", ""))) or not str(c.get("courrier", "")).is_empty()
-	var sujet := Pastilles.pastille(("%s · IL A DEMANDÉ À TE VOIR" if demande else "%s · TU L'AS FAIT VENIR") % str(c.get("titre", "")).to_upper(), Pastilles.ORANGE, "clock", "Sujet de l'entretien", 22, "ConversationSujet")
+	var gabarit := "%s · IL A DEMANDÉ À TE VOIR" if demande else "%s · TU L'AS FAIT VENIR"
+	# Réunion du groupe (lot 6) : le capitaine parle au nom du groupe.
+	if bool(c.get("groupe", false)): gabarit = "RÉUNION DU GROUPE · %s"
+	var sujet := Pastilles.pastille(gabarit % str(c.get("titre", "")).to_upper(), Pastilles.ORANGE, "people" if bool(c.get("groupe", false)) else "clock", "Sujet de l'entretien", 22, "ConversationSujet")
 	colonne.add_child(sujet)
 	var n := noms(str(identite.get("name", c.get("nom", ""))))
 	var tete := C.h(16)
@@ -182,6 +186,7 @@ static func fiche(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		civil.add_child(image)
 	var morceaux: Array[String] = []
+	if bool(c.get("groupe", false)): morceaux.append("Capitaine")
 	if not str(n[0]).is_empty(): morceaux.append(str(n[0]))
 	if not str(identite.get("pos", "")).is_empty(): morceaux.append(str(identite.pos))
 	if identite.has("age"): morceaux.append("%d ans" % int(identite.age))

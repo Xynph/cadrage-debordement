@@ -37,7 +37,7 @@
    },
    "rupture": [
     {"t":"Je crois qu’on a fait le tour, boss."},
-    {"t":"Bon, je retourne à l’entraînement. On en reparlera."},
+    {"t":"Bon, je retourne à l’entraînement."},
     {"t":"Je vais pas rester là à me faire reprendre. À plus.","car":"Raleur"}
    ]
   },
@@ -77,7 +77,7 @@
    },
    "rupture": [
     {"t":"Je crois qu’on a fait le tour, boss."},
-    {"t":"Bon, je retourne à l’infirmerie. On en reparlera."},
+    {"t":"Bon, je retourne à l’infirmerie."},
     {"t":"Je vais pas rester là à justifier mon travail. À plus.","car":"Raleur"}
    ]
   },
@@ -109,7 +109,7 @@
    },
    "rupture": [
     {"t":"Je crois qu’on a fait le tour, boss."},
-    {"t":"Bon, je retourne à l’infirmerie. On en reparlera."},
+    {"t":"Bon, je retourne à l’infirmerie."},
     {"t":"Je vais pas rester là à justifier mon travail. À plus.","car":"Raleur"}
    ]
   },
@@ -149,7 +149,7 @@
    },
    "rupture": [
     {"t":"Je crois qu’on a fait le tour, boss."},
-    {"t":"Bon, je retourne à ma séance. On en reparlera."},
+    {"t":"Bon, je retourne à ma séance."},
     {"t":"Je vais pas rester là à me faire reprendre. À plus.","car":"Raleur"}
    ]
   }
