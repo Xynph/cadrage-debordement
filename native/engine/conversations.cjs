@@ -21,8 +21,14 @@
 //    récemment à ce joueur (mémoire des 8 dernières).
 // Sauvegarde (créée à la première conversation seulement : une carrière qui n'en ouvre aucune reste identique) :
 // S.conversations = {version:1, courante:C|null, historique:[H] (60 au plus), connus:{idJoueur:n}, dits:{idJoueur:[clé]}}.
-// Commandes : conversation_ouvrir {context, playerId, sujet}, conversation_dire {context, id, phrase}.
-// Projection : model.clubLife.conversations = {version, sujets:[{playerId, sujet}], courante:vue|null}.
+// Commandes : conversation_ouvrir {context, playerId, sujet[, courrier]}, conversation_dire {context, id, phrase}.
+// Projection : model.clubLife.conversations = {version, sujets:[{playerId, sujet}], discussions, courriers:[{mailId, playerId, sujet}],
+// courante:vue|null}.
+// Lot 5 : un courrier du joueur qui demande à te voir (club-mail : temps_de_jeu, relance_temps_de_jeu, promesse_rompue,
+// cadre_rdv) ouvre la conversation par « Le recevoir » (champ `courrier` = id du mail, nouveau, du bon type, de ce joueur) :
+// le sujet vient du type (temps_jeu, ou `cadre` pour un cadre après une série de défaites), pas de la situation du moment ;
+// l'ouverture reconnaît qu'il a écrit. À la fin (hors interruption), le courrier reçoit sa réponse « Le recevoir » par la
+// commande existante club_mail_reply (aucun effet de plus : l'effet, c'est la conversation).
 const DATA=require('./conversations-repliques.json');
 const files=Object.freeze([]),commands=Object.freeze(['conversation_ouvrir','conversation_dire']);
 const prelude='const nativeConversationsData=JSON.parse('+JSON.stringify(JSON.stringify(DATA))+');';
@@ -47,7 +53,11 @@ function factory(donnees){
   blesse:Object.freeze({soutien:1,exigence:-1,franchise:-1}),
   banc:Object.freeze({soutien:1}),
   en_forme:Object.freeze({eloge:1,franchise:-1}),
-  normal:Object.freeze({})});
+  normal:Object.freeze({}),
+  // Lot 5 : un cadre qui vient après une série de défaites veut être écouté et parler du groupe ; la flatterie sonne faux.
+  cadre:Object.freeze({ecoute:1,collectif:1,eloge:-1})});
+ // Courriers qui demandent à te voir (club-mail.json) -> sujet de la conversation ; REPONSE : réponse « Le recevoir » du courrier.
+ const COURRIERS=Object.freeze({temps_de_jeu:'temps_jeu',relance_temps_de_jeu:'temps_jeu',promesse_rompue:'temps_jeu',cadre_rdv:'cadre'}),REPONSE='entretien';
  const RANGS=Object.freeze({
   jeune:Object.freeze({soutien:1,franchise:-1}),
   cadre:Object.freeze({ecoute:1,collectif:1}),
@@ -186,22 +196,40 @@ function factory(donnees){
   const ids=Object.keys(e.dits);if(ids.length>=MAX_JOUEURS)for(const k of ids.slice(0,ids.length-MAX_JOUEURS+1))delete e.dits[k];
   e.dits[id]=l.slice(-MEMOIRE);
  }
+ // Courrier « il demande à te voir » encore sans réponse, de ce joueur (null sinon).
+ function courrierDe(s,mailId,playerId){
+  const m=Array.isArray(s?.clubMail?.mails)?s.clubMail.mails.find(x=>x&&x.id===mailId):null;
+  return m&&m.status==='nouveau'&&Object.hasOwn(COURRIERS,m.type)&&m.player===playerId?m:null;
+ }
+ // Réponse au courrier possible (mêmes bornes que club_mail_reply : ni match en cours, ni saison finie).
+ const reponseLibre=s=>!(s.live&&!(s.live.finished&&s.worldMode?.resultConfirmed))&&s.phase!=='ended';
+ // Vrai quand la conversation ouverte par ce courrier est finie (hors interruption) : club-mail accepte alors « Le recevoir ».
+ function courrierTenu(s,mailId){
+  const c=objet(s?.conversations)?s.conversations.courante:null;
+  return !!c&&c.courrier===mailId&&!!c.fin&&c.fin!=='interrompue';
+ }
  function ouvrir(s,p){
   const id=p.playerId,pj=joueur(s,id);
   if(!texte(id,180)||!pj)throw Error('Conversation : joueur absent de l’effectif.');
   if(s.satisfactionVersion!==1||s.relationsVersion!==1)throw Error('Conversation : suivi du vestiaire inactif.');
-  const su=sujetPossible(pj,s);
-  const ancien=p.sujet==='temps_jeu'&&!(Number(pj?.injury)>0)&&situationDe(pj,s)==='peu_utilise'; // anciennes sauvegardes : le peu utilisé pouvait demander à te voir
-  if(!sujet(p.sujet)||(su!==p.sujet&&sujetDiscuter(pj,s)!==p.sujet&&!ancien))throw Error('Conversation : sujet indisponible pour ce joueur.');
+  // Courrier : le sujet vient de son type (il a écrit), pas de la situation du moment.
+  const mail=p.courrier===undefined?null:texte(p.courrier,40)?courrierDe(s,p.courrier,id):null;
+  if(p.courrier!==undefined&&(!mail||!reponseLibre(s)))throw Error('Conversation : courrier indisponible.');
+  if(mail){if(!sujet(p.sujet)||COURRIERS[mail.type]!==p.sujet)throw Error('Conversation : sujet indisponible pour ce joueur.');}
+  else{
+   const su=sujetPossible(pj,s);
+   const ancien=p.sujet==='temps_jeu'&&!(Number(pj?.injury)>0)&&situationDe(pj,s)==='peu_utilise'; // anciennes sauvegardes : le peu utilisé pouvait demander à te voir
+   if(!sujet(p.sujet)||(su!==p.sujet&&sujetDiscuter(pj,s)!==p.sujet&&!ancien))throw Error('Conversation : sujet indisponible pour ce joueur.');
+  }
   // Tout est vérifié avant d'écrire : une ouverture refusée ne crée pas S.conversations.
   // Une seule discussion par joueur et par semaine, toutes commandes confondues (« Discuter », entretien, conversation).
   const rdv=pj.satisfaction?.coachMeeting;
   if(faiteCetteSemaine(etat(s,false),id,s)||(rdv&&rdv.season===s.season&&rdv.week===semaine(s)))throw Error('Conversation : déjà tenue cette semaine.');
   if(Object.keys(s.economy?.talks||{}).length)throw Error('Conversation : indisponible pendant une négociation.');
-  const su2=sujet(p.sujet),m=moment(su2.ouverture);
+  const su2=sujet(p.sujet),debut=mail&&moment(su2.courrier?.[mail.type])?su2.courrier[mail.type]:su2.ouverture,m=moment(debut);
   if(!m)throw Error('Conversation : sujet indisponible pour ce joueur.');
   const trait=traitDe(pj),cle=graine(s)+':'+s.season+':'+semaine(s)+':'+id+':conv:0',vars=variables(pj,s);
-  const dit=choisir(m.dit,su2.ouverture,trait,'neutre',vars,etat(s,false).dits[id]||[],cle);
+  const dit=choisir(m.dit,debut,trait,'neutre',vars,etat(s,false).dits[id]||[],cle);
   if(!dit)throw Error('Conversation : sujet indisponible pour ce joueur.');
   const e=etat(s,true);
   if(e.courante&&!e.courante.fin)clore(s,e,'interrompue');
@@ -210,7 +238,7 @@ function factory(donnees){
   if(pj.satisfaction)pj.satisfaction.coachMeeting={season:s.season,week:semaine(s),choice:'ecouter'};
   const patience=borne(3+(PATIENTS.includes(trait)?1:0)-(IMPATIENTS.includes(trait)?1:0)-(score(pj)<35?1:0),2,4);
   e.courante={id:s.season+':'+semaine(s)+':'+id,playerId:id,sujet:p.sujet,season:s.season,week:semaine(s),trait,
-   rang:rangDe(pj,s),avant:score(pj),patience,moment:su2.ouverture,ouverture:{t:dit.t,g:geste(m,cle)},tours:[],effet:0,fin:''};
+   rang:rangDe(pj,s),avant:score(pj),patience,moment:debut,ouverture:{t:dit.t,g:geste(m,cle)},tours:[],effet:0,fin:'',...(mail?{courrier:mail.id}:{})};
   noterDit(e,id,dit.cle);
  }
  function clore(s,e,issue){
@@ -222,6 +250,9 @@ function factory(donnees){
   e.historique.unshift({id:c.id,playerId:c.playerId,sujet:c.sujet,season:c.season,week:c.week,chemin:c.tours.map(t=>t.p),
    reactions:c.tours.map(t=>t.r),effet:c.effet,issue,avant:c.avant,apres:score(pj)});
   e.historique=e.historique.slice(0,MAX_HISTORIQUE);
+  // Courrier reçu en tête à tête : sa réponse « Le recevoir » par le domaine du courrier (commande existante, sans effet de plus).
+  if(c.courrier&&issue!=='interrompue'&&typeof nativeSystems!=='undefined'&&courrierDe(s,c.courrier,c.playerId)&&reponseLibre(s))
+   nativeSystems.domain('clubMail').execute('club_mail_reply',{id:c.courrier,choice:REPONSE});
  }
  function dire(s,p){
   const e=etat(s,false),c=e.courante;
@@ -259,7 +290,7 @@ function factory(donnees){
   const avant=palier(c.avant),apres=borne(avant+(c.effet>=3?2:c.effet>0?1:c.effet<=-3?-2:c.effet<0?-1:0),0,5);
   return {id:c.id,playerId:c.playerId,nom:pj?.name||'',sujet:c.sujet,titre:sujet(c.sujet)?.titre||'',echange:c.tours.length,
    attitudeAvant:avant,attitude:apres,caractere:(e.connus[c.playerId]||0)>=DECOUVERTE||(c.fin&&(e.connus[c.playerId]||0)>=DECOUVERTE)?c.trait:'',
-   fil,phrases:pj&&!c.fin?options(c,pj,s):[],fini:!!c.fin,issue:c.fin||'',...(c.fin?{bilan:{satisfaction:tendance(c.effet)}}:{})};
+   fil,phrases:pj&&!c.fin?options(c,pj,s):[],fini:!!c.fin,issue:c.fin||'',...(c.courrier?{courrier:c.courrier}:{}),...(c.fin?{bilan:{satisfaction:tendance(c.effet)}}:{})};
  }
  function project(){
   const s=vm();if(!s||s.satisfactionVersion!==1)return null;
@@ -268,15 +299,22 @@ function factory(donnees){
   // « Discuter » : le sujet de chaque joueur qu'on peut encore faire venir cette semaine.
   const discussions=[];
   for(const p of effectif(s)){const su=sujetDiscuter(p,s);if(su&&moment(sujet(su)?.ouverture)&&!faiteCetteSemaine(e,p.id,s)&&!(p.satisfaction?.coachMeeting?.season===s.season&&p.satisfaction.coachMeeting.week===semaine(s)))discussions.push({playerId:p.id,sujet:su});}
+  // Courriers « il demande à te voir » qu'on peut encore recevoir cette semaine (bouton « Le recevoir » de la Réception).
+  const courriers=[],libre=s.relationsVersion===1&&reponseLibre(s)&&!Object.keys(s.economy?.talks||{}).length&&!(s.live&&!s.live.finished);
+  if(libre)for(const ml of Array.isArray(s.clubMail?.mails)?s.clubMail.mails:[]){
+   if(!ml||ml.status!=='nouveau'||!Object.hasOwn(COURRIERS,ml.type))continue;
+   const p=joueur(s,ml.player),su=COURRIERS[ml.type];
+   if(p&&moment(sujet(su)?.ouverture)&&!faiteCetteSemaine(e,p.id,s)&&!(p.satisfaction?.coachMeeting?.season===s.season&&p.satisfaction.coachMeeting.week===semaine(s)))courriers.push({mailId:ml.id,playerId:p.id,sujet:su});
+  }
   const c=e.courante&&e.courante.season===s.season&&e.courante.week===semaine(s)?e.courante:null;
-  return {version:1,sujets,discussions,courante:c?vue(c,s,e):null};
+  return {version:1,sujets,discussions,courriers,courante:c?vue(c,s,e):null};
  }
  const context=s=>({season:s.season,week:semaine(s),club:s.club});
  function execute(command,p){
   const s=vm();if(!s)throw Error('Aucune carrière.');
   if(!objet(p)||!cles(p.context,['season','week','club'])||JSON.stringify(context(s))!==JSON.stringify({season:p.context.season,week:p.context.week,club:p.context.club}))throw Error('Conversation : contexte périmé.');
   if(s.live&&!s.live.finished)throw Error('Conversation : indisponible pendant un match.');
-  if(command==='conversation_ouvrir'){if(!cles(p,['context','playerId','sujet']))throw Error('Conversation invalide.');ouvrir(s,p);}
+  if(command==='conversation_ouvrir'){if(!cles(p,['context','playerId','sujet','courrier']))throw Error('Conversation invalide.');ouvrir(s,p);}
   else if(command==='conversation_dire'){if(!cles(p,['context','id','phrase']))throw Error('Conversation invalide.');dire(s,p);}
   else throw Error('Commande de conversation inconnue.');
   validate(s);
@@ -284,11 +322,11 @@ function factory(donnees){
  }
  // --- Validation stricte de la sauvegarde --------------------------------------------------------------------------
  const tourValide=t=>cles(t,['p','r','t','g'])&&texte(t.p,80)&&entier(t.r,-BORNE,BORNE)&&texte(t.t)&&typeof t.g==='string'&&t.g.length<=80;
- const courValide=c=>c===null||(cles(c,['id','playerId','sujet','season','week','trait','rang','avant','patience','moment','ouverture','tours','effet','fin'])
+ const courValide=c=>c===null||(cles(c,['id','playerId','sujet','season','week','trait','rang','avant','patience','moment','ouverture','tours','effet','fin','courrier'])
   &&texte(c.id,250)&&texte(c.playerId,180)&&texte(c.sujet,40)&&entier(c.season,1)&&entier(c.week,0)&&typeof c.trait==='string'&&c.trait.length<=40
   &&Object.hasOwn(RANGS,c.rang)&&Number.isFinite(c.avant)&&entier(c.patience,-2,4)&&typeof c.moment==='string'&&c.moment.length<=80
   &&cles(c.ouverture,['t','g'])&&texte(c.ouverture.t)&&typeof c.ouverture.g==='string'&&Array.isArray(c.tours)&&c.tours.length<=MAX_TOURS&&c.tours.every(tourValide)
-  &&entier(c.effet,-BORNE_TOTAL,BORNE_TOTAL)&&['','conclue','close','rupture','limite','interrompue'].includes(c.fin));
+  &&entier(c.effet,-BORNE_TOTAL,BORNE_TOTAL)&&['','conclue','close','rupture','limite','interrompue'].includes(c.fin)&&(c.courrier===undefined||/^mail-\d{1,9}$/.test(c.courrier)));
  const histValide=h=>cles(h,['id','playerId','sujet','season','week','chemin','reactions','effet','issue','avant','apres'])&&texte(h.id,250)&&texte(h.playerId,180)
   &&texte(h.sujet,40)&&entier(h.season,1)&&entier(h.week,0)&&Array.isArray(h.chemin)&&h.chemin.length<=MAX_TOURS&&h.chemin.every(x=>texte(x,80))
   &&Array.isArray(h.reactions)&&h.reactions.length===h.chemin.length&&h.reactions.every(x=>entier(x,-BORNE,BORNE))&&entier(h.effet,-BORNE_TOTAL,BORNE_TOTAL)
@@ -304,7 +342,7 @@ function factory(donnees){
  }
  function installHooks(){return true;}
  return {project,validate,execute,installHooks,NATURES,BASE,TRAITS,DEGRES,MAX_TOURS,BORNE_TOTAL,degreDe,total,poids,palier,
-  reaction,options,sujetPossible,sujetDiscuter,variables,choisir,hache};
+  reaction,options,sujetPossible,sujetDiscuter,variables,choisir,hache,courrierTenu,COURRIERS,REPONSE};
 }
 // Contrôle de la banque (tests et chargement) : sujets, moments, phrases, suites, natures, longueurs.
 function verifierBanque(d=DATA){
@@ -315,6 +353,8 @@ function verifierBanque(d=DATA){
   if(!l.some(x=>!x.car&&!/\{\w+\}/.test(x.t)))err.push(ou+' : aucune formulation générique sans variable');};
  for(const [id,s] of Object.entries(d.sujets||{})){
   if(!d.moments[s.ouverture])err.push(id+' : ouverture absente');
+  // Lot 5 : ouvertures propres à un courrier (il a écrit) : type de courrier -> moment existant, non final.
+  for(const [type,mo] of Object.entries(s.courrier||{}))if(!d.moments[mo]||d.moments[mo].final)err.push(id+' : ouverture du courrier '+type);
   for(const g of degres)liste(s.fins?.[g],id+'.fin.'+g);liste(s.rupture,id+'.rupture');
  }
  for(const [id,m] of Object.entries(d.moments||{})){

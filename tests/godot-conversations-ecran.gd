@@ -22,6 +22,10 @@ class Hote extends Control:
 	func _unhandled_key_input(event: InputEvent) -> void:
 		touches.append((event as InputEventKey).keycode)
 
+## Lot 5 : hôte de la Réception (les boutons du courrier lisent la couleur d'accent de l'application).
+class HoteRecu extends Hote:
+	var accent := Color("d4e35c")
+
 func _initialize() -> void: call_deferred("run")
 func check(ok: bool, message: String) -> void:
 	checks += 1
@@ -226,5 +230,88 @@ func run() -> void:
 	Panneau.fermer(discu)
 	discu.model = modele(null); discu.model.clubLife.conversations = {}
 	check(Panneau.sujet_discuter(discu.model, "p1") == "" and Panneau.sujet_de(discu.model, "p1") == "", "Pas de sujet sans projection")
+	await reception_courrier()
 	print("CONVERSATIONS_ECRAN checks=%d failures=%d" % [checks, failures.size()])
 	quit(1 if not failures.is_empty() else 0)
+
+## Lot 5 : courrier du club où il demande à te voir (Réception). Un courrier cadre_rdv : bouton « Le recevoir » à côté de
+## l'ouverture de l'écran, qui envoie conversation_ouvrir avec le courrier et ouvre le même panneau (« IL A DEMANDÉ À TE VOIR ») ;
+## l'ancienne réponse « Le recevoir tout de suite » quitte les tuiles. Repli : entretien impossible ou ancienne partie, pas de
+## bouton et les anciennes réponses intactes ; entretien commencé : « Reprendre l'entretien ».
+func courrier_cadre() -> Dictionary:
+	return {"id": "mail-7", "type": "cadre_rdv", "status": "nouveau", "ecran": "Vestiaire", "joueur": "p3", "choice": null, "sujet": "Un mot des cadres", "corps": "Le groupe cogite.",
+		"expediteur": "Lucas MARTIN", "categorie": "vestiaire", "reponses": [
+			{"id": "recevoir", "libelle": "Le recevoir tout de suite", "effets": "", "disponible": true, "raison": "", "ouvrir": false, "genre": "groupe"},
+			{"id": "groupe", "libelle": "Le laisser parler au groupe", "effets": "", "disponible": true, "raison": "", "ouvrir": false, "genre": "groupe"},
+			{"id": "plus_tard", "libelle": "Plus tard", "effets": "", "disponible": true, "raison": "", "ouvrir": false, "genre": "refus"}]}
+
+func carte_courrier(hote: Control) -> Panel:
+	var message: Dictionary = load("res://ui/club_mail.gd").messages(hote.model)[0]
+	var carte := Panel.new()
+	hote.add_child(carte)
+	load("res://ui/immersive08/reception_reponses.gd")._actions(carte, hote, {}, message, 0)
+	return carte
+
+func reception_courrier() -> void:
+	var ClubMail = load("res://ui/club_mail.gd")
+	var recu := HoteRecu.new()
+	recu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(recu)
+	recu.model = modele(null)
+	recu.model.clubLife.conversations["courriers"] = [{"mailId": "mail-7", "playerId": "p3", "sujet": "cadre"}]
+	recu.model.clubLife["clubMail"] = {"mails": [courrier_cadre()], "reponses": {}}
+	check(Panneau.courrier(recu.model, "mail-7") == {"mailId": "mail-7", "playerId": "p3", "sujet": "cadre"} and Panneau.courrier(recu.model, "mail-8").is_empty(), "Courrier qu'on peut recevoir lu du moteur")
+	var ids: Array = ClubMail.messages(recu.model)[0].club_mail.reponses.map(func(o: Dictionary): return o.id)
+	check(ids == ["groupe", "plus_tard"], "« Le recevoir tout de suite » remplacé par l'entretien : %s" % [ids])
+	var carte := carte_courrier(recu)
+	var bouton := carte.find_child("InboxClubMailRecevoir", true, false) as Button
+	check(bouton != null and not bouton.disabled and bouton.text.contains("Le recevoir") and carte.find_child("InboxClubMailOpen", true, false) != null, "Réception : bouton « Le recevoir » à côté de l'écran du courrier")
+	if bouton != null:
+		bouton.pressed.emit(); await settle()
+	check(not recu.commands.is_empty() and recu.commands.back()[0] == "conversation_ouvrir" and recu.commands.back()[1].get("courrier") == "mail-7" and recu.commands.back()[1].get("sujet") == "cadre"
+		and recu.commands.back()[1].get("playerId") == "p3" and recu.commands.back()[1].get("context") == {"season": 1, "week": 3, "club": 29}, "Un clic envoie conversation_ouvrir avec le courrier : %s" % [recu.commands])
+	check(Panneau.ouvert(recu) != null, "Le même panneau de droite s'ouvre")
+	var attente: Control = Panneau.ouvert(recu)
+	var pastille_attente: Node = attente.find_child("ConversationSujet", true, false) if attente != null else null
+	check(pastille_attente != null and textes(pastille_attente)[0].contains("DEMANDÉ"), "Dès le clic : « IL A DEMANDÉ À TE VOIR »")
+	# Réponse du moteur : l'entretien du cadre, ouvert par son courrier.
+	recu.waiting = false
+	var c := {"id": "1:3:p3", "playerId": "p3", "nom": "Lucas MARTIN", "sujet": "cadre", "titre": "Mot des cadres", "courrier": "mail-7", "echange": 0, "attitudeAvant": 3, "attitude": 3, "caractere": "",
+		"fil": [{"qui": "lui", "texte": "Coach, je viens au nom du groupe. Ça cogite au vestiaire depuis ces défaites.", "geste": "s’assoit face à toi"}], "fini": false, "issue": "",
+		"phrases": [{"id": "cad.ecoute", "texte": "Je t’écoute. Qu’est-ce qui se dit dans le vestiaire ?", "nature": "ecoute"}, {"id": "cad.collectif_ensemble", "texte": "On s’en sortira ensemble, les anciens en tête.", "nature": "collectif"},
+			{"id": "cad.franchise_responsabilite", "texte": "La série, je la porte. Mais chacun doit se regarder aussi.", "nature": "franchise"}]}
+	recu.model.clubLife.conversations["courante"] = c
+	recu.model.clubLife.conversations["courriers"] = []
+	await settle()
+	var ecran: Control = Panneau.ouvert(recu)
+	var pastille: Node = ecran.find_child("ConversationSujet", true, false) if ecran != null else null
+	check(pastille != null and textes(pastille)[0].contains("MOT DES CADRES") and textes(pastille)[0].contains("IL A DEMANDÉ À TE VOIR"), "Pastille « MOT DES CADRES · IL A DEMANDÉ À TE VOIR » : %s" % [textes(pastille) if pastille != null else []])
+	check(ecran != null and ecran.find_children("ConversationPhrase_*", "Button", true, false).size() == 3, "Trois pilules sur le cadre")
+	var note := ecran.find_child("ConversationNote", true, false) if ecran != null else null
+	check(note != null and not str(note.get_meta("lettre", "")).is_valid_int(), "Niveau du cadre en lettre")
+	check(Obligatoire.en_attente(recu.model).size() == 1, "Scène obligatoire tant que l'entretien n'est pas fini")
+	# Entretien commencé : la Réception propose de le reprendre (aucune nouvelle ouverture).
+	Panneau.fermer(recu)
+	var reprise := carte_courrier(recu)
+	var bouton_reprise := reprise.find_child("InboxClubMailRecevoir", true, false) as Button
+	check(bouton_reprise != null and bouton_reprise.text.contains("Reprendre"), "Entretien commencé : « Reprendre l'entretien »")
+	recu.commands.clear()
+	if bouton_reprise != null:
+		bouton_reprise.pressed.emit(); await settle()
+	check(recu.commands.is_empty() and Panneau.ouvert(recu) != null, "Reprendre rouvre le panneau sans commande")
+	Panneau.fermer(recu)
+	# Repli : entretien impossible cette semaine -> pas de bouton, anciennes réponses intactes.
+	var repli := HoteRecu.new()
+	root.add_child(repli)
+	repli.model = modele(null)
+	repli.model.clubLife.conversations["courriers"] = []
+	repli.model.clubLife["clubMail"] = {"mails": [courrier_cadre()], "reponses": {}}
+	var carte_repli := carte_courrier(repli)
+	check(carte_repli.find_child("InboxClubMailRecevoir", true, false) == null and carte_repli.find_child("InboxClubMailOpen", true, false) != null, "Entretien impossible : pas de bouton « Le recevoir »")
+	check(ClubMail.messages(repli.model)[0].club_mail.reponses.size() == 3, "Entretien impossible : les trois anciennes réponses restent")
+	# Ancienne partie (aucune donnée de conversation) : rien ne casse, anciennes réponses.
+	var vieux := HoteRecu.new()
+	root.add_child(vieux)
+	vieux.model = {"squad": [], "clubLife": {"clubMail": {"mails": [courrier_cadre()], "reponses": {}}}}
+	var carte_vieux := carte_courrier(vieux)
+	check(carte_vieux.find_child("InboxClubMailRecevoir", true, false) == null and ClubMail.messages(vieux.model)[0].club_mail.reponses.size() == 3, "Ancienne partie : pas de bouton, anciennes réponses")

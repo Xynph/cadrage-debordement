@@ -57,7 +57,8 @@ static func awaiting(model: Dictionary, mail: Dictionary) -> bool:
 ## Courriers de la Réception (même forme que les autres : id, subject, text, category, route, position).
 static func messages(model: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for mail: Dictionary in mails(model):
+	for brut: Dictionary in mails(model):
+		var mail := _sans_recevoir_ancien(model, brut)
 		var text := str(mail.get("corps", "")) + "\n\n— " + str(mail.get("expediteur", ""))
 		var chosen := chosen_option(model, mail)
 		if not chosen.is_empty():
@@ -67,6 +68,15 @@ static func messages(model: Dictionary) -> Array[Dictionary]:
 		result.append({"id":str(mail.id), "subject":str(mail.get("sujet", "")), "text":text, "category":CATEGORY.get(str(mail.get("categorie", "")), "Club"),
 			"route":route_of(str(mail.get("ecran", ""))), "position":100000 + int(str(mail.id).trim_prefix("mail-")), "club_mail":mail})
 	return result
+
+## Lot 5 : « Le recevoir » (entretien dans le panneau de droite, model.clubLife.conversations.courriers) remplace la réponse
+## « Le recevoir tout de suite » du cadre quand l'entretien est possible ; sinon l'ancienne réponse reste (anciennes parties).
+static func _sans_recevoir_ancien(model: Dictionary, mail: Dictionary) -> Dictionary:
+	if str(mail.get("type", "")) != "cadre_rdv" or not awaiting(model, mail): return mail
+	if load("res://ui/conversation_panneau.gd").courrier(model, str(mail.get("id", ""))).is_empty(): return mail
+	var copie := mail.duplicate()
+	copie["reponses"] = (mail.get("reponses", []) as Array).filter(func(o: Variant) -> bool: return not (o is Dictionary and str(o.get("id", "")) == "recevoir"))
+	return copie
 
 ## Libellé du bouton vers l'écran concerné.
 static func caption(ecran: String, affaire: String = "") -> String:
