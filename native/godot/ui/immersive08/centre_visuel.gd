@@ -356,7 +356,14 @@ static func crans(parent: Node, x: float, y: float, pleins: int, total: int, cou
 		D.rect(parent, Rect2(x + i * (largeur + 5.0), y, largeur, hauteur), couleur if i < pleins else Charte.PANNEAU_3, Charte.RAYON_PILULE)
 
 ## Disque aux initiales (blason sobre d'un centre ou d'un club formateur).
-static func blason(parent: Control, zone: Rect2, nom: String, teinte: Color) -> void:
+## `club` : fiche d'un club créé (clé `blason` dans son identité) : son blason dessiné à la place du disque.
+static func blason(parent: Control, zone: Rect2, nom: String, teinte: Color, club: Dictionary = {}) -> void:
+	var identite: Dictionary = club.get("presentation", club) if club.get("presentation") is Dictionary else club
+	if identite.get("blason") is Dictionary:
+		var dessin: TextureRect = load("res://ui/blason.gd").controle(identite.blason, C.px(zone.size.y))
+		parent.add_child(dessin)
+		D.place(dessin, zone)
+		return
 	var rond := D.rect(parent, zone, Charte.PANNEAU_3.lerp(teinte, .35), 999, teinte)
 	(rond.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(1, C.px(2)))
 	var s := ""
@@ -697,7 +704,7 @@ static func fenetre_liste(ctx: Dictionary, nom: String, titre: String, icone_id:
 		load("res://ui/survol_ligne.gd").appliquer(ligne, false, Color.TRANSPARENT, ctx.app.accent)
 		lignes.add_child(ligne)
 		var teinte: Color = e.get("couleur", COULEURS[i % COULEURS.size()])
-		blason(ligne, Rect2(8, 5, 32, 32), str(e.libelle), teinte)
+		blason(ligne, Rect2(8, 5, 32, 32), str(e.libelle), teinte, e.get("club", {}) if e.get("club") is Dictionary else {})
 		texte(ligne, 54, 28, str(e.libelle), 20, Charte.IVOIRE, 560)
 		texte(ligne, L - 90, 28, str(e.get("sous", "")), 18, Charte.IVOIRE_2, 300, HORIZONTAL_ALIGNMENT_RIGHT)
 		var v: Variant = e.id

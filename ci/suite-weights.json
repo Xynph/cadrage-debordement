@@ -488,6 +488,7 @@
       "tests/godot-banc-lisible.cjs": 140,
       "tests/godot-banque-images.cjs": 9,
       "tests/godot-billetterie.cjs": 32,
+      "tests/godot-blason.cjs": 60,
       "tests/godot-budget-transferts.cjs": 34,
       "tests/godot-bureau-da.cjs": 173,
       "tests/godot-calendar-agenda.cjs": 20,
