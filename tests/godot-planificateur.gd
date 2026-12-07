@@ -159,6 +159,34 @@ func calculs() -> void:
 
 # ---------------------------------------------------------------- 2. vrai jeu
 
+## Rien ne dépasse du terrain ni ne se chevauche (blocs et noms), et la page ne défile pas.
+func tient(contexte: String) -> void:
+	var terrain := found("PlanTerrainPanneau")
+	check(terrain != null, contexte + " : terrain présent")
+	if terrain == null: return
+	var cadre := terrain.get_global_rect().grow(1.5)
+	var dehors: Array = []
+	var chevauche: Array = []
+	for motif: Array in [["PlanCarte_*", "Panel"], ["PlanCarte*Nom_*", "Button"]]:
+		var noeuds: Array = terrain.get_parent().find_children(motif[0], motif[1], true, false)
+		for a in noeuds.size():
+			var r: Rect2 = (noeuds[a] as Control).get_global_rect()
+			if not cadre.encloses(r): dehors.append(str(noeuds[a].name))
+			for b in range(a + 1, noeuds.size()):
+				if r.grow(-1.0).intersects((noeuds[b] as Control).get_global_rect().grow(-1.0)): chevauche.append("%s / %s" % [noeuds[a].name, noeuds[b].name])
+	check(dehors.is_empty(), contexte + " : rien hors du terrain (%s)" % str(dehors.slice(0, 4)))
+	check(chevauche.is_empty(), contexte + " : aucun chevauchement (%s)" % str(chevauche.slice(0, 4)))
+	check(app.body.get_combined_minimum_size().y <= app.body_scroll.size.y + 1.0, contexte + " : page sans défilement (%d > %d)" % [app.body.get_combined_minimum_size().y, app.body_scroll.size.y])
+	check(cadre.end.y <= app.body_scroll.get_global_rect().end.y + 1.5, contexte + " : bas du terrain visible")
+
+func redimensionner(v: Vector2i) -> void:
+	taille = v
+	root.size = v
+	if not captures.is_empty(): DisplayServer.window_set_size(v)
+	await settle(6)
+	app._render(false)
+	await settle(12)
+
 func etoiles(noeud: Node) -> int:
 	var n := 0
 	if noeud is Label and ("★" in (noeud as Label).text or "☆" in (noeud as Label).text): n += 1
@@ -208,6 +236,8 @@ func jeu() -> void:
 	var liste := found("PlanListe")
 	check(terrain != null and liste != null and terrain.get_global_rect().end.x < liste.get_global_rect().position.x, "Terrain à gauche, liste du poste à droite")
 	check(found("PlanLigne_0") != null, "Liste du poste remplie")
+	check(found("PlanSaisons") != null and found("PlanColonne2") != null, "Titulaire du poste sur les 3 saisons")
+	tient("Saison actuelle")
 	# Note au poste en lettre du staff (décision de Léo du 24/11) : liste du poste et cartes du terrain, aucun chiffre.
 	var notes_liste := lettres(liste, "PlanNote") if liste != null else []
 	check(not notes_liste.is_empty() and notes_liste.all(func(t: String) -> bool: return est_lettre(t)), "Liste du poste : note au poste en lettre (%s)" % str(notes_liste))
@@ -238,8 +268,8 @@ func jeu() -> void:
 		var estimees := lettres(found("PlanListe"), "PlanNote") if found("PlanListe") != null else []
 		check(not estimees.is_empty() and estimees.all(func(t: String) -> bool: return est_lettre(t)), "Saison prochaine : note estimée en lettre (%s)" % str(estimees))
 		check(chiffres_note(app).is_empty(), "Saison prochaine : ni note ni écart chiffrés (%s)" % str(chiffres_note(app).slice(0, 4)))
-		var sens: Array = app.find_children("Plan*Ecart", "Label", true, false).map(func(l: Label) -> String: return l.text)
-		check(sens.all(func(t: String) -> bool: return t in ["▲", "▼"]), "Écart à aujourd'hui : ▲ / ▼ sans chiffre (%s)" % str(sens.slice(0, 6)))
+		var sens: Array = app.find_children("Plan*Ecart*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+		check(sens.all(func(t: String) -> bool: return t in ["▲", "▲▲", "▼", "▼▼"]), "Écart à aujourd'hui : ▲ / ▼ sans chiffre (%s)" % str(sens.slice(0, 6)))
 		if poste_nego >= 0 and await choisir_poste(poste_nego):
 			check(found("PlanNego") != null or found("PlanNegoFond") != null, "Pastille « En négociation » dans la liste du poste")
 		await capture("prochaine")
@@ -250,6 +280,34 @@ func jeu() -> void:
 			await click(nom.get_global_rect().get_center())
 			check(not app.selected_player.is_empty() and found("CarnetSquad") == null, "Nom -> fiche du joueur")
 		else: check(false, "Nom cliquable dans la liste")
+		await tailles()
+
+## Fenêtre étroite (1280) : terrain pleine largeur, la liste du poste dans une petite fenêtre ouverte d'un clic ;
+## puis 2560 : colonne à droite.
+func tailles() -> void:
+	app.selected_player = ""
+	app.set_meta("immersive08_full_player", false)
+	await planificateur()
+	await click_id("PlanSaisonOuvrir1")
+	await redimensionner(Vector2i(1280, 720))
+	check(found("PlanListe") == null and found("PlanFenetre") == null, "1280 : terrain seul")
+	tient("1280")
+	await capture("prochaine")
+	if await choisir_poste(0):
+		check(found("PlanFenetre") != null and found("PlanListe") != null and found("PlanSaisons") != null, "1280 : un clic sur le poste ouvre sa petite fenêtre")
+		await capture("fenetre")
+		await click_id("PlanFenetreFermer")
+		check(found("PlanFenetre") == null, "1280 : la croix referme la fenêtre")
+	if await choisir_poste(0):
+		for appui: bool in [true, false]:
+			var touche := InputEventKey.new(); touche.keycode = KEY_ESCAPE; touche.physical_keycode = KEY_ESCAPE; touche.pressed = appui
+			Input.parse_input_event(touche); await process_frame
+		await settle(12)
+		check(found("PlanFenetre") == null and int(app.management_ui.roster.get("immersive_tab", 0)) == 4, "1280 : Échap referme la fenêtre")
+	await redimensionner(Vector2i(2560, 1440))
+	check(found("PlanListe") != null, "2560 : colonne du poste")
+	tient("2560")
+	await capture("prochaine")
 
 func run() -> void:
 	var t := OS.get_environment("CD_PLAN_TAILLE").split("x")
