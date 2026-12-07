@@ -78,8 +78,9 @@ func tester() -> void:
 	if not match_du_jour is Dictionary: return
 	print("Parcours : nation %s, match du %s" % [nation, str(app.model.meta.calendarToday)])
 	# Parcours déterministe (graine figée par godot-feuille-selection.cjs ; autre graine : CD_FEUILLE_SELECTION_GRAINE).
+	# Nommé le 13/07, avant l'ouverture, le sélectionneur seul joue les matchs d'été (lot B, 07/12/2026) : USA le 18/07.
 	if OS.get_environment("CD_GODOT_SEED") == "99":
-		verifier(nation == "USA" and str(app.model.meta.calendarToday) == "2026-08-22", "Graine 99 : États-Unis, match du 22/08 (%s, %s)" % [nation, str(app.model.meta.calendarToday)])
+		verifier(nation == "USA" and str(app.model.meta.calendarToday) == "2026-07-18", "Graine 99 : États-Unis, match du 18/07 (%s, %s)" % [nation, str(app.model.meta.calendarToday)])
 	var statut: Dictionary = app.model.international.get("feuille", {})
 	verifier(statut.get("complete") == false and int(statut.get("compte", -1)) == 0, "Jour du match : feuille toujours vide (le staff n'a rien écrit)")
 

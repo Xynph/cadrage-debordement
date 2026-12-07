@@ -9,8 +9,9 @@
 // Calendrier des sélections (06/12/2026) : le marqueur `calendrierInternational`, écrit seulement à la création
 // d'une carrière (new_career), dit comment les sélections vivent l'avant-saison. « avant-saison » (sélectionneur seul) :
 // elles suivent le jour du jeu, la sélection dirigée joue ses matchs d'été ; absent (club, carrières d'avant) : elles restent
-// datées du 17 août jusqu'à l'ouverture, comme avant, rien ne change. « ouverture » : valeur réservée au lot B
-// (nomination en plein été), acceptée par la validation, non écrite à ce jour.
+// datées du 17 août jusqu'à l'ouverture, comme avant, rien ne change. « ouverture » (lot B, 07/12/2026) : carrière de club
+// neuve, sélections au 17 août comme avant ; si le manager prend une sélection seule avant l'ouverture, la carrière
+// internationale est retirée au jour du jeu et le marqueur passe à « avant-saison » (international-native.cjs, follow).
 const files=Object.freeze([]),commands=Object.freeze(['preseason_advance']);
 const FIRST_DAY='2026-07-13';
 function factory(){
@@ -36,6 +37,13 @@ function factory(){
  const follows=s=>pending(s)?.calendrierInternational==='avant-saison';
  // Jour des sélections quand elles suivent l'avant-saison, sinon null.
  const followDay=s=>follows(s)?s.preseason.today:null;
+ // Lot B : club créé avec « ouverture » ; une nomination de sélectionneur seul y fait suivre les sélections (jour rendu).
+ const rebuildable=s=>pending(s)?.calendrierInternational==='ouverture';
+ function follow(s){
+  if(!rebuildable(s))throw Error('Les sélections ne peuvent pas suivre l’avant-saison.');
+  s.preseason.calendrierInternational='avant-saison';
+  return s.preseason.today;
+ }
  // Les sélections rejoignent `date` (international-native.cjs, advanceTo) ; refusé, sans rien changer, si un match de leur
  // sélection dirigée tombe avant.
  function followTo(date){
@@ -105,7 +113,7 @@ function factory(){
    Object.assign(wrapped,original);g[name]=wrapped;}
   return true;
  }
- const api=Object.freeze({FIRST_DAY,create,pending,open,advanceDay,decorate,opening,follows,followDay});
+ const api=Object.freeze({FIRST_DAY,create,pending,open,advanceDay,decorate,opening,follows,followDay,rebuildable,follow});
  g.CDPreseason=api;
  return {project,validate,execute,installHooks};
 }

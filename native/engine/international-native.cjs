@@ -459,17 +459,22 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       throw Error('Ce poste de sélectionneur est occupé.');
     }
     const offer = manager.nationalOffers(profile.role,teamIds).includes(nation) ? nation : null;
-    const next = manager.applyManagerRole(profile.role,{mode,nation,date,fromMode:before.mode,fromNation:before.nation},
-      {supportedNations:teamIds,date,nationalOffer:offer,matchInProgress:false});
+    // Nomination en plein été (lot B, 07/12/2026) : poste et offre validés ci-dessus sur le tableau actuel ; la carrière
+    // internationale d'un club neuf (marqueur « ouverture », sélections encore au 17/08) est retirée au jour du jeu.
+    const today = mode === 'nation' && nation ? rebuildDay(profile) : null;
+    const base = today ? rebuiltProfile(profile, today) : profile;
+    const at = today ?? date;
+    const next = manager.applyManagerRole(base.role,{mode,nation,date:at,fromMode:before.mode,fromNation:before.nation},
+      {supportedNations:teamIds,date:at,nationalOffer:offer,matchInProgress:false});
     let detail = 'Tu poursuis ton travail en club.';
     if (nation && mode === 'dual') detail = 'Tu gardes ton club et prends en charge la sélection de '+teamNames[nation]+'.';
     if (nation && mode === 'nation') detail = before.club
       ? 'Tu quittes ton poste en club pour te consacrer à la sélection de '+teamNames[nation]+'.'
       : 'Tu prends en charge la sélection de '+teamNames[nation]+'.';
-    const mail = {id:`national-job/${date}/${profile.role.history.length}/${nation??'club'}`,kind:'international_job',date,
+    const mail = {id:`national-job/${at}/${base.role.history.length}/${nation??'club'}`,kind:'international_job',date:at,
       title:nation?'Mandat international confirmé':'Fin de ton mandat international',
       body:detail,action:'international',...(nation?{nation}:{})};
-    const updated = {...profile,role:next,mail:append(profile,[mail,...(nation ? matchMail(profile.career,roster(),nation,profile) : [])])};
+    const updated = {...base,role:next,mail:append(base,[mail,...(nation ? matchMail(base.career,roster(),nation,base) : [])])};
     // Autre sélection (ou fin du mandat) : la feuille préparée ne la suit pas.
     if (nation !== before.nation) delete updated.sheet;
     if (offerId) updated.offersAnnounced = profile.offersAnnounced.map(announcement => {
@@ -477,6 +482,31 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       return offerPrefix + key === offerId ? {key,nation,...pick(job),accepted:true} : announcement;
     });
     write(updated);
+    if (!today) return;
+    // Les sélections suivent désormais le jour du jeu (marqueur « avant-saison ») ; rassemblements du jour ouverts.
+    run('CDPreseason.follow(S)');
+    const opened = advanceProfile(read(),today,true);
+    validate(opened);
+    write(opened);
+  }
+
+  // Jour de la reconstruction : avant-saison d'un club neuf (« ouverture »), sélections à l'ouverture, aucune apparition,
+  // aucun classement, aucun mandat antérieur ; sinon null (double poste, anciennes parties, après le 17/08 : rien ne change).
+  function rebuildDay(profile) {
+    if (!run("typeof CDPreseason!=='undefined'&&!!S&&typeof CDPreseason.rebuildable==='function'&&CDPreseason.rebuildable(S)")) return null;
+    const state = profile.career;
+    if (state.date !== run('CDPreseason.opening(S)') || state.appearances.length || Object.keys(state.rankings ?? {}).length ||
+      !Array.isArray(profile.role?.history) || profile.role.history.length) return null;
+    const today = run('CDPreseason.pending(S).today');
+    return today < state.date ? today : null;
+  }
+  // Carrière internationale tirée au jour de la nomination (même graine : rencontres d'avant ce jour en historique, comme à
+  // la création d'un sélectionneur seul) ; mandat de club daté du jour ; courriers postérieurs retirés, sauf ceux des postes
+  // (liste et offres), redatés du jour.
+  function rebuiltProfile(profile, today) {
+    const mail = profile.mail.filter(item => item.date <= today || item.action === 'national_job')
+      .map(item => item.date > today ? {...item,date:today} : item);
+    return {...profile,career:career.initial(today,profile.career.seed),role:{...profile.role,since:today},mail};
   }
 
   // Projection de la carrière internationale. `options.memo(compute)` (worker.cjs, réactivité) : le calcul lourd
