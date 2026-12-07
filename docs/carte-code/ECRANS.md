@@ -150,6 +150,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · onglet Encadrement | `ui/immersive08/academy_encadrement.gd` | `_staff_page` |
 | Centre de formation | `ui/immersive08/centre_canvas.gd`, `centre_*.gd` | `build` L21 |
 | · onglet Centres (carte du monde en points + registre par pays, choix 47) | `ui/immersive08/centre_centres.gd` | `construire`, `_carte`, `_registre`, `_ligne` |
+| · onglet Filières (carte du monde par région + panneau de la région, choix 51) | `ui/immersive08/centre_filieres.gd` | `construire`, `_carte`, `_panneau`, `_ligne` |
 | Carte du monde en points, déplaçable (composant commun : Centres, Filières, Mobilité ; API en tête de fichier) | `ui/carte_points.gd` | `creer`, `repere`, `voler_vers`, `cadre` |
 | Centre de formation, affichage compact (fenêtre sous 1280 × 720, parcours actifs) : fichier public (`build`, `_remplir`) ← sa chaîne ci-dessous | `ui/immersive08/centre_compact.gd` | `build` L13, `_remplir` L39 |
 | Centre compact : socle (préchargements, consts, toile des petites fenêtres, petites pièces de dessin) | `ui/immersive08/centre_compact_socle.gd` | `_preparer`, `_fenetre`, `_zone` |
