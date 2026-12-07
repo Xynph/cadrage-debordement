@@ -511,11 +511,12 @@ function factory() {
   const pl = t.p, G = R().agent, E = R().estimation, base = salaires(pl, 0).ask, max = saisonsMax(pl);
   if (max < 1) fail('sa carrière ne permet plus de contrat');
   const vu = new Set(), paliersSalaire = G.paliers.map(r => Math.max(1000, arrondi(base * r, G.arrondi))).filter(f => !vu.has(f) && vu.add(f));
-  const saisons = [1, 2, 3].filter(y => y <= max), grille = {}, estimes = {};
+  const saisons = [1, 2, 3].filter(y => y <= max), grille = {}, estimes = {}, minimums = {};
   const accueilDe = (w, estime) => { const r = w / estime; return r >= G.accueil.bon ? 'bon' : r >= G.accueil.incertain ? 'incertain' : 'mal'; };
   for (const y of saisons) {
    const min = salaires(pl, y).min, estime = min * (1 + bruit(s, 'contrat:' + pl.id + ':' + y));
    estimes[y] = estime;
+   minimums[y] = min;
    grille[y] = paliersSalaire.map(w => accueilDe(w, estime));
   }
   const actuelle = masse(), nom = typeof tonAgentNom === 'function' ? tonAgentNom(pl.id) : 'L’agent';
@@ -527,6 +528,8 @@ function factory() {
   let demande = a.agent.demande || (regleRecrueMain() ? { salaire: Math.max(base, salaires(pl, voulues).min), saisons: voulues } : ouvertureAgent(pl));
   if (!regleRecrueMain()) demande = { ...demande, hors: demande.salaire > 100000 || (typeof a2rRefusRecrue === 'function' && !!a2rRefusRecrue(demande.salaire)) };
   return { devis: { id: a.id, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age }, agent: { nom, demande, saisonsVoulues: Math.min(saisonsVoulues(pl), max) },
+   // Demande pour chaque durée (lecture seule) : jamais sous le minimum de l'agent pour cette durée ; la reprendre conclut.
+   demandes: Object.fromEntries(saisons.map(y => [y, Math.max(demande.salaire, minimums[y])])),
    saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, indemnite: a.indemnite, propositions: { ...a.propositions },
    ...(p.salaire !== undefined ? { salaireLibre: { salaire: p.salaire, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(p.salaire) : false, masseApres: actuelle + p.salaire,
@@ -676,10 +679,13 @@ function factory() {
   const paliersSalaire = G.paliers.map(r => Math.max(plancher, arrondi(base * r, G.arrondi))).filter(f => !vu.has(f) && vu.add(f));
   const estime = Object.fromEntries(saisons.map(y => [y, evaluations[y].seuil * (1 + bruit(s, 'contrat:' + pl.id + ':' + y))]));
   const actuelle = masse(), nom = typeof tonAgentNom === 'function' ? tonAgentNom(pl.id) : 'L’agent';
+  const ouverteDemande = ouverte?.agent.demande || { salaire: Math.max(base, voulues ? seuil : 0), saisons: voulues };
   const palier = w => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w,
    accueil: Object.fromEntries(saisons.map(y => [y, w / estime[y] >= G.accueil.bon ? 'bon' : w / estime[y] >= G.accueil.incertain ? 'incertain' : 'mal'])) });
   return { devis: { id: ouverte ? ouverte.id : null, libre: true, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age },
-   agent: { nom, demande: ouverte?.agent.demande || { salaire: Math.max(base, voulues ? seuil : 0), saisons: voulues }, saisonsVoulues: voulues },
+   agent: { nom, demande: ouverteDemande, saisonsVoulues: voulues },
+   // Demande pour chaque durée (lecture seule) : jamais sous le minimum de l'agent pour cette durée ; la reprendre conclut.
+   demandes: Object.fromEntries(saisons.map(y => [y, Math.max(ouverteDemande.salaire, evaluations[y].seuil)])),
    saisons, durees, paliers: paliersSalaire.map(palier),
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, prime, indemnite: prime, refus,
    budget: { ...budgetVue(), caisse: Math.round(s.clubs[s.club].cash) }, options: offre ? { ...o, cran: p.cran } : o,
@@ -798,7 +804,7 @@ function factory() {
   for (const k of CLES_OFFRE) if (a.contrat[k] !== undefined) charge[k] = a.contrat[k];
   const suivi = preparerSuivi(s, a, trouverMarche(a.playerId));
   const historique = typeof contractRulesVersion === 'function' && contractRulesVersion() < 3;
-  const res = nativeContratSigner('recruit', charge, { sansTon: true, primeConvenue: historique ? undefined : a.indemnite });
+  const res = nativeContratSigner('recruit', charge, { sansTon: true, primeConvenue: historique ? undefined : a.indemnite, clauseConvenue: true });
   if (res?.negotiation?.status !== 'signed') throw Error(res?.negotiation?.message || 'L’accord ne tient plus.');
   a.indemnite = res.negotiation.fee;
   ouvrirEchange(a, { de: 'nous', kind: 'signature', montant: a.indemnite, unite: 'eur', verdict: 'ok', delta: null });

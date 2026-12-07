@@ -116,3 +116,44 @@ test('Devis Monde : salaire libre évalué comme les paliers, prime et clause li
     assert.equal(lire('(validateCareer(S),true)'), true);
   } finally { jeu.fermer(); fs.rmSync(dataDir, { recursive: true, force: true }); }
 });
+
+// Correctifs du 07/12/2026 (PR #1640) : la demande affichée pour une durée (devis `demandes`) est jamais sous le minimum de
+// l'agent pour cette durée, l'offrir conclut l'accord ; une clause libre acceptée reste telle quelle à la signature même si
+// la valeur du joueur (donc les bornes de la clause) a bougé depuis l'accord, comme la prime convenue.
+test('Devis Monde : la demande de chaque durée conclut, clause acceptée gardée à la signature', { timeout: 600000 }, () => {
+  const jeu = ouvrir({ hebdomadaire: true, testVm: true });
+  const lire = code => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + code + ')'));
+  try {
+    const model = creer(jeu);
+    jeu.bridge.vm.run('club().cash=3e7;(()=>{const e=budgetTransfertsEtat(true);e.enveloppe=Math.max(e.enveloppe,8e6);})()');
+    jeu.call('save');
+    const pistes = model.market.filter(p => p.available && p.offre && p.offre.clauseBornes && p.maxYears >= 3).sort((a, b) => b.salary - a.salary || (a.id < b.id ? -1 : 1));
+    assert.ok(pistes.length >= 2, 'deux joueurs libres avec clause permise');
+    // Demandes par durée : jamais sous le minimum de l'agent pour la durée, égale à la demande pour la durée voulue.
+    for (const p of pistes.slice(0, 2)) {
+      const d = jeu.call('affaire_devis_contrat', { playerId: p.id }).meta.devis;
+      assert.deepEqual(Object.keys(d.demandes).map(Number), d.saisons, 'une demande par durée possible');
+      assert.equal(d.demandes[d.agent.demande.saisons], d.agent.demande.salaire, 'durée voulue : la demande annoncée');
+      for (const y of d.saisons) {
+        const min = lire(`reservationWage(S.market.find(x=>x.id===${JSON.stringify(p.id)}),'recruit',${y})`);
+        assert.ok(d.demandes[y] >= min, `durée ${y} : demande ${d.demandes[y]} sous le minimum ${min}`);
+      }
+    }
+    // Offrir la demande d'une durée qui n'est pas la voulue, avec une clause libre : accord au premier envoi.
+    const cible = pistes[0], clauseMontant = cible.offre.clauseBornes.min;
+    const devis = jeu.call('affaire_devis_contrat', { playerId: cible.id, clauseMontant }).meta.devis;
+    const autre = devis.saisons.find(y => y !== devis.agent.demande.saisons);
+    const accord = jeu.call('affaire_contrat', { playerId: cible.id, salaire: devis.demandes[autre], saisons: autre, clauseMontant }).meta.affaire;
+    assert.equal(accord.etape, 4, 'la demande affichée pour ' + autre + ' saison(s) conclut : ' + JSON.stringify(accord.echanges.at(-1)));
+    // La valeur du joueur triple avant la signature : le montant convenu sort des nouvelles bornes, il est gardé tel quel.
+    jeu.bridge.vm.run(`(()=>{const v=transferValue,id=${JSON.stringify(cible.id)};transferValue=function(p){const x=v.apply(this,arguments);return p&&p.id===id?x*3:x;};Object.assign(transferValue,v);})()`);
+    const bornes = lire(`clausesOffre(S.market.find(x=>x.id===${JSON.stringify(cible.id)}),'recruit').clauseBornes`);
+    assert.ok(bornes.min > clauseMontant, 'montant convenu hors des nouvelles bornes');
+    const signe = jeu.brut('affaire_signer', { id: accord.id });
+    assert.equal(signe.ok, true, signe.error);
+    const joueur = lire(`S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(cible.id)})`);
+    assert.equal(joueur.clauseLiberatoire.montant, clauseMontant, 'clause convenue gardée');
+    assert.equal(joueur.salary, devis.demandes[autre]);
+    assert.equal(lire('(validateCareer(S),true)'), true);
+  } finally { jeu.fermer(); }
+});

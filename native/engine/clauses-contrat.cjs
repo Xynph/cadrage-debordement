@@ -150,18 +150,25 @@ function factory(){
    ...(depart?{clauseDepart:true}:{}),...(interdite?{clauseInterdite:true}:{clauseBornes:bornesClause(v)})};
  }
  // Clause à montant libre d'une charge (clé clauseMontant) : contrôlée, ou erreur claire.
- function clauseDeCharge(p,niveau,montant){
+ // `convenue` : clause déjà acceptée par l'agent (signature après accord, comme primeConvenue) : gardée telle quelle même
+ // si la valeur du joueur a bougé depuis ; sa remise est celle du montant ramené dans les bornes du moment.
+ function clauseDeCharge(p,niveau,montant,convenue=false){
   if(niveau!=='sans')throw Error('Clause invalide : un niveau ou un montant, pas les deux.');
   if(clauseInterdite(p))throw Error('Pas de clause de départ pour un espoir.');
-  const v=valeur(p),c=clauseLibre(v,montant);
+  const v=valeur(p);
+  let c=clauseLibre(v,montant);
+  if(!c&&convenue&&entier(montant)&&montant>0){
+   const b=bornesClause(v),borne=Math.min(b.max,Math.max(b.min,b.min+Math.round((montant-b.min)/b.pas)*b.pas)),r=clauseLibre(v,borne);
+   if(r)c={...r,montant};
+  }
   if(!c){const b=bornesClause(v);throw Error('Clause invalide : de '+b.min+' à '+b.max+' €, par '+b.pas+' €.');}
   return clauseDepart()?{...c,depart:true}:c;
  }
  // Avant negotiateContract (gestion.cjs) : vérifie prime et clause, puis les rend actives pour ce joueur pendant la commande.
- function preparer(p,kind,payload,primeConvenue){
+ function preparer(p,kind,payload,primeConvenue,clauseConvenue=false){
   const niveau=payload.clause===undefined?'sans':payload.clause;
   if(!NIVEAUX.includes(niveau))throw Error('Offre invalide.');
-  const libre=payload.clauseMontant===undefined?null:clauseDeCharge(p,niveau,payload.clauseMontant);
+  const libre=payload.clauseMontant===undefined?null:clauseDeCharge(p,niveau,payload.clauseMontant,clauseConvenue===true);
   const semaines=semainesOffre(),base=contractFee(p,kind),prime=payload.prime===undefined?base:payload.prime;
   const extra=prime-base;
   if(primeConvenue===undefined){
@@ -238,7 +245,7 @@ function factory(){
  }
  function installHooks(){
   globalThis.clausesOffre=(p,kind)=>offre(p,kind);
-  globalThis.clausesPreparer=(p,kind,payload,primeConvenue)=>preparer(p,kind,payload,primeConvenue);
+  globalThis.clausesPreparer=(p,kind,payload,primeConvenue,clauseConvenue)=>preparer(p,kind,payload,primeConvenue,clauseConvenue);
   globalThis.clausesFin=()=>fin();
   globalThis.clausesPoser=(p,extras)=>poser(p,extras);
   globalThis.clauseIA=p=>p?clauseIA(p.id,p.salary,p.contractEnd):null;

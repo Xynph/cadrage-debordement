@@ -198,7 +198,7 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  const parti=kind==='renew'&&typeof preContratRefusProlongation==='function'?preContratRefusProlongation(p.playerId):'';requireThat(!parti,parti);
  // Offre guidée (clauses-contrat.cjs) : prime en plus et clause libératoire, actives pour ce joueur le temps de la commande
  // (salaire minimum accepté abaissé, prime payée augmentée) ; la clause est posée sur le joueur à la signature.
- const extras=typeof clausesPreparer==='function'?clausesPreparer(target,kind,p,options?.primeConvenue):null;
+ const extras=typeof clausesPreparer==='function'?clausesPreparer(target,kind,p,options?.primeConvenue,options?.clauseConvenue===true):null;
  try{
  requireThat(club().cash>=contractFee(target,kind),'Trésorerie insuffisante pour la prime.');requireThat(kind!=='recruit'||professionalPlaces()>0,'Effectif complet.');
  // Contrôle de gestion (a2r.cjs) : une recrue que l'A2R n'homologue pas n'est même pas proposée.
@@ -232,6 +232,8 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  // Rôle promis au contrat (role-contrat.cjs) : champ facultatif `role` ; sans lui, le rôle est déduit de la hiérarchie
  // à la fin de la commande (observe, worker.cjs).
  if(talk.status==='signed'&&p.role&&typeof roleContratPoser==='function'){const signe=club().players.find(x=>x.id===p.playerId);if(signe)roleContratPoser(signe,p.role,false);}
+ // Clause de départ (France) gardée sur la discussion pour une confirmation ultérieure (agent_confirm, club-support.cjs).
+ if(extras?.depart===true&&talk&&talk.clause&&talk.clauseMontant===extras.montant)talk.clauseDepart=true;
  if(talk.status==='signed'&&extras&&typeof clausesPoser==='function'){const signe=club().players.find(x=>x.id===p.playerId);if(signe)clausesPoser(signe,extras);}
  // Le président reprend la main si l'achat fait passer la trésorerie sous la réserve (president-reprise.cjs),
  // sauf pour un achat dans l'enveloppe de transferts fixée par le conseil.
