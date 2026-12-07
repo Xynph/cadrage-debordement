@@ -91,6 +91,10 @@ static func retour(app: Control) -> void:
 		else: ouvrir(app, "affaires")
 		return
 	if str(courant.get("kind", "")) == "dossier" and str(courant.get("retour", "")) in ["releve", "interclub"]: ouvrir(app, str(courant.retour))
+	# Vue du pré-contrat : posée sur le marché entre clubs, le retour revient à sa liste.
+	elif genre == "interclub" and courant.has("precontrat"):
+		courant.erase("precontrat")
+		app._render(false)
 	else: fermer(app)
 
 ## Dossier d'une piste de la relève ou du marché entre clubs : sous-page (portrait, onglets, retour au catalogue).
@@ -141,6 +145,8 @@ static func build(app: Control, page: Control, kind: String) -> void:
 		if genre_retour.is_empty() and bool(courant.get("libre", false)): libelle_retour = "← Retour au recrutement"
 		if genre_retour == "origine": libelle_retour = {"Recrutement": "← Retour au recrutement", "Effectif": "← Retour à la fiche"}.get(str(courant.retour_page.get("route", "")), "← Retour")
 	if kind == "dossier": libelle_retour = "← Retour " + ("au marché entre clubs" if str(courant.get("retour", "")) == "interclub" else "à la relève")
+	var fiche_cible: bool = kind == "interclub" and load("res://ui/immersive08/marche_entre_clubs.gd").vue_ouverte(app, courant)
+	if fiche_cible: libelle_retour = "← Marché entre clubs"
 	var lien_retour := Kit.lien(page, Rect2(0, 4, 0, 38), libelle_retour, func(): retour(app), "RecrutementRetour", 20)
 	lien_retour.tooltip_text = ""
 	Kit.focus_clavier(lien_retour)
@@ -150,7 +156,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	Kit.touche(page, lien_retour.size.x / C.density + 10, 32, "Échap")
 	var titre := Kit.titre_page(page, 0, 98, str(TITRES.get(kind, "")), 38, 1400)
 	titre.name = "RecrutementSubpageTitle"
-	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
+	if not fiche_cible: D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
 	var cadre := D.rect(page, Rect2(0, 146, LARGEUR, 1000), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	cadre.name = "RecrutementSubpage_" + kind
 	cadre.mouse_filter = Control.MOUSE_FILTER_PASS
