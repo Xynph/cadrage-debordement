@@ -231,6 +231,8 @@ func jeu() -> void:
 		app.coach.close()
 	await planificateur()
 	check(int(app.management_ui.roster.get("immersive_tab", 0)) == 4, "Onglet Planificateur ouvert")
+	var ariane := found("ImmersiveCrumb2") as Button
+	check(ariane != null and ariane.text == "Planificateur", "Fil d'Ariane : « Planificateur » (lu « %s »)" % (ariane.text if ariane != null else "?"))
 	for i in Plan.POSTES.size(): check(found("PlanCarte_%d" % i) != null, "Poste sur le terrain · %s" % Plan.POSTES[i].nom)
 	var terrain := found("PlanTerrainPanneau")
 	var liste := found("PlanListe")
