@@ -16,4 +16,10 @@ assert.deepEqual(affiches.filter(r=>ORIGINES.includes(hash(r))),[],'aucun intitu
 for(const attendu of ['Defence and Transition Coach','Head of the Academy','Skills and Transition Coach','Head Coach','Attack Coach'])assert.ok(affiches.includes(attendu),attendu);
 assert.ok(affiches.length>=brut.length,'aucun membre perdu');
 assert.equal(staff.worldRegistry.clubs.find(c=>c.id===34).members.map(m=>m.role).filter(r=>ORIGINES.includes(hash(r))).length,5,'la présentation ne modifie pas le registre');
+// Carrière de staff active : équipes, candidats, marché et emploi (sans identité de rôle, comme dans le jeu de base).
+const gens=()=>staff.worldRegistry.clubs.find(c=>c.id===34).members.map(m=>({id:m.id,name:m.name,roleLabel:m.role}));
+const modeleCarriere={meta:{mode:'world'},clubLife:{staffCareer:{active:true,teams:[{id:34,members:gens()}],candidates:gens(),market:gens()},staffEmployment:{own:gens(),candidates:gens()}},staff:{teams:[{id:34,members:gens()}]}};
+staff.applyCareerPresentation(modeleCarriere);
+const listes=[modeleCarriere.clubLife.staffCareer.teams[0].members,modeleCarriere.clubLife.staffCareer.candidates,modeleCarriere.clubLife.staffCareer.market,modeleCarriere.clubLife.staffEmployment.own,modeleCarriere.clubLife.staffEmployment.candidates,modeleCarriere.staff.teams[0].members];
+for(const l of listes){assert.deepEqual(l.filter(m=>ORIGINES.includes(hash(m.roleLabel))),[],'aucun intitulé d origine en carrière de staff');assert.ok(l.some(m=>m.roleLabel==='Head Coach'));assert.equal(l.length,brut.length);}
 console.log('staff-roles-sans-club-reel PASS');

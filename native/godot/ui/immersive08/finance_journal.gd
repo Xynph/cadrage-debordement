@@ -39,7 +39,7 @@ static func _chart(app: Control, card: Panel, ledger: Array, largeur: float) -> 
 			link.add_theme_stylebox_override("hover",Brique._style(Color(Charte.IVOIRE,.08),Charte.IVOIRE_2,2))
 			link.add_theme_stylebox_override("focus",Brique._style(Color.TRANSPARENT,Charte.IVOIRE,2))
 			link.set_meta("ledger_index",i)
-			var caption := "Mouvement %s · %s · %s" % ["le plus récent" if i == 0 else "n° %d en remontant" % (i+1),str(recent[i].title),G.euros(recent[i].amount)]
+			var caption := "Mouvement %s · %s · %s" % ["le plus récent" if i == 0 else "n° %d en remontant" % (i+1),titre_affiche(str(recent[i].title)),G.euros(recent[i].amount)]
 			Link.bind(link,app,{"kind":"finance","id":locator},caption)
 			card.add_child(link)
 			D.place(link,Rect2(x-pas*.5,haut,pas,hauteur))

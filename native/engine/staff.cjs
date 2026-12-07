@@ -125,8 +125,9 @@ function project(model){
  return presenterRoles({...model,staff:{version:registry.version,observedAt:[PACIFIC_ID,JAPAN_ID,NATIONALE_ID,CHAMP_ID].includes(id)?selected.observedAt:registry.observedAt,teams,notice:'Retrouve les membres du staff et leurs fonctions. Les anciens membres restent consultables dans les archives.'}});
 }
 function applyCareerPresentation(model){
+ for(const list of [model.clubLife?.staffEmployment?.own,model.clubLife?.staffEmployment?.candidates])for(const p of list||[])if(p&&typeof p.roleLabel==='string')p.roleLabel=roleAffiche(p.roleLabel);
  const career=model.clubLife?.staffCareer;if(!career?.active)return model;
- const person=p=>{const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=roleAffiche(identity.role);if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
+ const person=p=>{if(p&&typeof p.roleLabel==='string')p.roleLabel=roleAffiche(p.roleLabel);const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=roleAffiche(identity.role);if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
  for(const team of model.staff?.teams||[])for(const p of team.members)person(p);
  for(const team of career.teams||[])for(const p of team.members)person(p);
  for(const list of [career.candidates,career.market])for(const p of list||[])person(p);
