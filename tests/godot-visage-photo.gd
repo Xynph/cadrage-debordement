@@ -330,6 +330,10 @@ func test_fenetre() -> void:
 	check((f.find_child("VisagePhotoRefus", true, false) as Control).visible and texte.text == VisagePhoto.ILLISIBLE, "Refus visible : « %s »" % texte.text)
 	check(texte.text.split(" ").size() <= 2, "Refus en deux mots au plus")
 	check((f.find_child("VisagePhotoValider", true, false) as Button).disabled, "Refus : ✓ inactif")
+	check(not (f.find_child("VisagePhotoZoom", true, false) as Control).visible, "Refus : pas de curseur de zoom sans image")
+	var autre_b := f.find_child("VisagePhotoAutre", true, false) as Button
+	var marge_autre := (autre_b.get_theme_stylebox("normal") as StyleBoxFlat).content_margin_left
+	check(marge_autre >= 8.0, "Bouton Autre : icône décollée du bord (%0.1f px)" % marge_autre)
 	touche(f, KEY_ENTER)
 	await settle()
 	check(rendus.size() == 2 and is_instance_valid(f), "Refus : Entrée sans effet")
@@ -337,6 +341,7 @@ func test_fenetre() -> void:
 	f.changer(VisagePhoto.charger(dossier + "valide.png"))
 	await settle()
 	check(not (f.find_child("VisagePhotoRefus", true, false) as Control).visible and not (f.find_child("VisagePhotoValider", true, false) as Button).disabled, "Autre image : refus effacé, ✓ actif")
+	check((f.find_child("VisagePhotoZoom", true, false) as Control).visible, "Autre image : curseur de zoom revenu")
 	touche(f, KEY_ESCAPE)
 	await settle()
 	check(rendus.size() == 2, "Échap après changement : rien")
@@ -388,6 +393,11 @@ func captures() -> void:
 		var vu := shot.get_pixel(coin_px.x, coin_px.y)
 		check(vu.get_luminance() < 0.75 * attendu.get_luminance(), "Coin hors du rond assombri : %s pour %s" % [vu, attendu])
 		print("CAPTURE %s %s" % [sortie.path_join(nom + ".png"), shot.get_size() if shot != null else Vector2i.ZERO])
+		# Refus dans la même fenêtre, bouton « Autre » visible : ni curseur ni « − + ».
+		f.rechoisir = func() -> void: pass
+		f.changer(VisagePhoto._refus(VisagePhoto.ILLISIBLE))
+		await settle(4)
+		check(root.get_texture().get_image().save_png(sortie.path_join("recadrage-refus-%d.png" % taille.x)) == OK, "Capture recadrage-refus-%d" % taille.x)
 		f.annuler()
 		await settle(2)
 
