@@ -8,6 +8,9 @@
 // rubrique pourra les préciser (champ refusé tant qu'il n'est pas défini).
 const completion=require('./staff-completion.cjs');
 const staff=require('./staff.cjs');
+const nomsNationalite=require('./noms-nationalite.cjs');
+// Même instance que la VM pour les dirigeants (noms réservés du jeu de base) ; nation donnée par le club ci-dessous.
+let noms=null;
 
 const ID=/^(pres|ds|coach)-(0|[1-9]\d{0,2})$/;
 const MAX_NAME=80;
@@ -29,6 +32,12 @@ function baseName(id,database){
  const club=clubOf(id,database);if(!club)return null;
  if(id.startsWith('coach-'))return null; // Ce nom vient du staff de la carrière.
  return completion.profile('board:'+id,{function:'teamManager',country:club.country||'FR'}).name;
+}
+// Nom inventé des carrières créées après le 07/12/2026 (noms du pays du club, club-directions.cjs).
+function baseNameNation(id,database){
+ const club=clubOf(id,database);if(!club||id.startsWith('coach-'))return null;
+ noms??=nomsNationalite({[club.id]:nomsNationalite.nationDuClubRegistre(club)},null,nomsNationalite.reservesDeBase());
+ return noms.nom(nomsNationalite.nationDuClubRegistre(club),'board:'+id,null,'bureau');
 }
 function coachMember(database,clubId,staffId){
  const club=staff.forDatabase(database.id).referenceRegistry.clubs.find(c=>c.id===clubId);
@@ -75,9 +84,10 @@ function validateInstalled(boards,database){
  return boards;
 }
 // Paires (nom de base, nom du pack) pour la projection d'affichage.
-function replacements(boards,database){
+function replacements(boards,database,parNation=false){
  if(!boards)return [];
- return Object.entries(boards).map(([id,item])=>[baseName(id,database),item.name]).filter(([from])=>from);
+ // Nom de base selon la carrière : tiré au pays du club pour une carrière créée après le 07/12/2026, sinon d'origine.
+ return Object.entries(boards).map(([id,item])=>[parNation?baseNameNation(id,database):baseName(id,database),item.name]).filter(([from])=>from);
 }
 // Conversion du fichier de collecte des directions réelles (dépôt privé de
 // données, `pack/directions.json`, format `rugby-legacy-directions-reelles`

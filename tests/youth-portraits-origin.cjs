@@ -85,14 +85,23 @@ test('Un jeune formé en France : la teinte suit son origine tirée par youthHer
   }
 });
 
-test('Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée', () => {
-  const h = world();
+// Deux carrières (07/12/2026) : sans le repère nomsNationaliteVersion (CD_NOMS_NATIONALITE=0, listes YOUTH_NAMES : 450 jeunes
+// épuisent la liste japonaise, cas d'origine inchangé) et avec le repère (noms-nationalite.cjs : l'origine suit le club de
+// l'identifiant, ici les listes françaises, bien plus longues, épuisées vers 4 000 jeunes ; mêmes assertions).
+function doublons(sansRepere, jeunes) {
+  let h;
+  if (sansRepere) {
+    const avant = process.env.CD_NOMS_NATIONALITE;
+    process.env.CD_NOMS_NATIONALITE = '0';
+    try { h = context(437493); } finally { if (avant === undefined) delete process.env.CD_NOMS_NATIONALITE; else process.env.CD_NOMS_NATIONALITE = avant; }
+  } else h = world();
+  assert.equal(h.run('S.nomsNationaliteVersion ?? null'), sansRepere ? null : 1);
   const r = JSON.parse(h.run(`(function () {
       const japanese = S.clubs[5]; japanese.country = 'JP';
       const academy = S.aiRoster.academies.find(a => a.clubId === japanese.id);
-      for (let i = 0; i < 450; i++) academy.players.push(academyPlayer(japanese.id, i % 15, 9, 9000 + i, false, japanese));
+      for (let i = 0; i < ${jeunes}; i++) academy.players.push(academyPlayer(japanese.id, i % 15, 9, 9000 + i, false, japanese));
       const names = [...japanese.players, ...academy.players].map(p => p.name);
-      const youth = academy.players.filter(p => /^youth-\\d+-9-9\\d{3}$/.test(p.id));
+      const youth = ${sansRepere} ? academy.players.filter(p => /^youth-\\d+-9-9\\d{3}$/.test(p.id)) : academy.players.slice(-${jeunes});
       const count = {}; for (const n of names) count[n] = (count[n] || 0) + 1;
       // Tous les centres générés au démarrage : aucun nom de jeune en double dans son club.
       const clubs = S.clubs.map(c => {
@@ -103,11 +112,15 @@ test('Aucun doublon de nom dans un même club (effectif et centre), même quand 
       return JSON.stringify({ youth: youth.length, duplicates: youth.filter(p => count[p.name] > 1).length, clubs: clubs.reduce((a, b) => a + b, 0),
         pro: japanese.players.length, compound: youth.filter(p => p.name.split(' ')[0].includes('-')).length });
     })()`));
-  assert.equal(r.youth, 450);
+  if (sansRepere) h.close();
+  assert.equal(r.youth, jeunes);
   assert.equal(r.duplicates, 0);
   assert.equal(r.clubs, 0, 'centres du départ : aucun doublon avec le club');
   assert.ok(r.compound > 0, 'les prénoms composés servent quand la liste est épuisée');
-});
+}
+
+test('Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière sans repère)', () => doublons(true, 450));
+test('Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière avec repère)', () => doublons(false, 4000));
 
 test('Le même identifiant donne toujours le même nom et le même portrait quand le club n’a rien changé', () => {
   const h = world();

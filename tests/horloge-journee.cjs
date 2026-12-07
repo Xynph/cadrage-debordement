@@ -17,8 +17,8 @@ const H = require('../native/engine/horloge.cjs');
 const DATA = require('../native/engine/horloge.json');
 const C = require('../native/engine/continuer.cjs');
 const M = require('./helpers/carriere-monde.cjs');
+const { min, ouvrir, coupDEnvoi, lancer } = require('./helpers/horloge-jour-suivant.cjs');
 
-const min = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
 const FACULTATIFS = Object.keys(C.STOPS).filter(k => !C.STOPS[k].mandatory);
 
 // Contrôle « tous les courriers du jour sont arrivés » ; seule exception, courrier par courrier : un jour de match
@@ -63,15 +63,17 @@ test('Règle pure : heures stables, dans leur plage, jamais en arrière', () => 
   assert.equal(H.heureDuJour('2026-09-05', ['08:30', '15:10', 'x']), '15:10');
 });
 
-let racine, origine;
+// « Jour suivant » (dernier scénario) se joue dès le début dans un second processus (helpers/horloge-jour-suivant.cjs).
+let racine, origine, jourSuivant;
 before(() => {
   racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-horloge-'));
   origine = path.join(racine, 'origine');
+  jourSuivant = lancer(racine);
 });
-after(() => { if (racine) fs.rmSync(racine, { recursive: true, force: true }); });
+after(() => { jourSuivant?.arreter(); if (racine) fs.rmSync(racine, { recursive: true, force: true, maxRetries: 5 }); });
 
 test('Carrière Monde : heure courante, heure des courriers et des arrêts, rien dans la carrière', { timeout: 1800000 }, () => {
-  let jeu = M.ouvrir({ dataDir: origine, deferredCommits: true, testVm: true, mandatoryPress: false });
+  let jeu = ouvrir(origine);
   let model;
   try {
     model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }));
@@ -104,7 +106,7 @@ test('Carrière Monde : heure courante, heure des courriers et des arrêts, rien
     }
     const stop = model.meta.advanceUntilEvent.stop;
     if (stop.kind === 'match') {
-      const ko = jeu.bridge.vm.run(`(()=>{const f=CDWorldCareer.userFixture(S);return f?nativeWorldSchedule(f,CDWorldCareer.edition(S).registry).kickoffLocal:null})()`);
+      const ko = coupDEnvoi(jeu);
       console.log('arrêt de match :', stop.heure, '· coup d’envoi', ko);
       if (H.valide(ko)) assert.equal(min(stop.heure), Math.max(min(DATA.debutJournee), min(ko) - DATA.avantCoupDEnvoi));
     }
@@ -118,14 +120,14 @@ test('Carrière Monde : heure courante, heure des courriers et des arrêts, rien
 
   // Rechargée : heure au moins égale au dernier courrier reçu ce jour-là (rien n'est perdu ni caché).
   fs.rmSync(path.join(origine, 'PrototypeGodot', 'profil.lock'), { force: true });
-  jeu = M.ouvrir({ dataDir: origine, deferredCommits: true, testVm: true, mandatoryPress: false });
+  jeu = ouvrir(origine);
   try {
     const recharge = jeu.call('snapshot');
     assert.equal(recharge.meta.calendarToday, model.meta.calendarToday, 'même jour après rechargement');
     const duJour = (recharge.clubLife?.clubMail?.mails || []).filter(m => m.date === recharge.meta.calendarToday).map(m => min(recharge.meta.horloge.courriers[m.id]));
     assert.ok(H.valide(recharge.meta.horloge.heure));
     const jourDeMatchNonJoue = !!recharge.meta.calendarCadence?.matchReady;
-    const avantMatch = jourDeMatchNonJoue ? min(H.heureArret({ kind: 'match' }, recharge.meta.calendarToday, { coupDEnvoi: jeu.bridge.vm.run(`(()=>{const f=CDWorldCareer.userFixture(S);return f?nativeWorldSchedule(f,CDWorldCareer.edition(S).registry).kickoffLocal:null})()`) })) : null;
+    const avantMatch = jourDeMatchNonJoue ? min(H.heureArret({ kind: 'match' }, recharge.meta.calendarToday, { coupDEnvoi: coupDEnvoi(jeu) })) : null;
     controleCourriersArrives(duJour, min(recharge.meta.horloge.heure), jourDeMatchNonJoue, avantMatch);
   } finally { jeu.bridge.close(); }
 });
@@ -139,7 +141,7 @@ test('Avance arrêtée par le joueur : heure à l’arrivée au moins celle du d
     const hz = model.meta.horloge;
     return (model.clubLife?.clubMail?.mails || []).filter(m => m.date === model.meta.calendarToday && min(hz.courriers[m.id]) <= min(hz.heure)).map(m => m.id).sort();
   };
-  let jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false });
+  let jeu = ouvrir(dir);
   let arrivee = null;
   try {
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }));
@@ -177,7 +179,7 @@ test('Avance arrêtée par le joueur : heure à l’arrivée au moins celle du d
     jeu.call('save');
     jeu.bridge.close();
     fs.rmSync(path.join(dir, 'PrototypeGodot', 'profil.lock'), { force: true });
-    jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false });
+    jeu = ouvrir(dir);
     const recharge = jeu.call('snapshot');
     assert.equal(recharge.meta.calendarToday, avant.jour);
     assert.equal(recharge.meta.horloge.heure, avant.heure, 'même heure après rechargement');
@@ -187,12 +189,9 @@ test('Avance arrêtée par le joueur : heure à l’arrivée au moins celle du d
 
 // Jour de match du club, match pas encore joué : jamais une heure après l'arrêt d'avant-match de « Continuer »
 // (une heure avant le coup d'envoi), ni en « Jour suivant », ni en « Continuer », ni après rechargement (05/12).
-test('Jour de match : heure plafonnée à l’avant-match (Jour suivant, Continuer, rechargement)', { timeout: 1800000 }, () => {
+test('Jour de match : heure plafonnée à l’avant-match (Jour suivant, Continuer, rechargement)', { timeout: 1800000 }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-horloge-match-'));
-  const coupDEnvoi = jeu => jeu.bridge.vm.run(`(()=>{const f=CDWorldCareer.userFixture(S);return f?nativeWorldSchedule(f,CDWorldCareer.edition(S).registry).kickoffLocal:null})()`);
-  const plafond = ko => H.heureArret({ kind: 'match' }, '2026-09-19', { coupDEnvoi: ko });
-  const ouvrir = () => M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false });
-  let jeu = ouvrir(), ko, cap, jour;
+  let jeu = ouvrir(dir), ko, cap, jour;
   try {
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }));
     for (const decision of ['amicaux', 'stage']) model = jeu.call('reprise_decide', { decision, option: 'equilibre' });
@@ -210,35 +209,16 @@ test('Jour de match : heure plafonnée à l’avant-match (Jour suivant, Continu
     jeu.call('save');
     jeu.bridge.close();
 
-    // (1) Jour suivant jusqu'à la veille puis le jour de match : heure ≤ avant-match tant que le match n'est pas joué.
+    // (1) Rechargement le jour de match : heure ≤ avant-match tant que le match n'est pas joué.
     fs.rmSync(path.join(dir, 'PrototypeGodot', 'profil.lock'), { force: true });
-    jeu = ouvrir();
+    jeu = ouvrir(dir);
     model = jeu.call('snapshot');
     assert.ok(min(model.meta.horloge.heure) <= min(cap), `rechargement : ${model.meta.horloge.heure} > avant-match ${cap}`);
-  } finally { try { jeu.bridge.close(); } catch {} }
-
-  // Chemin « Jour suivant » (hors Continuer), carrière neuve : on avance jour par jour jusqu'au jour de match.
-  fs.rmSync(dir, { recursive: true, force: true });
-  fs.mkdirSync(dir, { recursive: true });
-  jeu = ouvrir();
-  try {
-    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }));
-    for (const decision of ['amicaux', 'stage']) model = jeu.call('reprise_decide', { decision, option: 'equilibre' });
-    let atteint = false;
-    for (let i = 0; i < 80 && !atteint; i++) {
-      model = jeu.regler(jeu.call('advance_day', { fromDate: model.meta.calendarToday }));
-      if (model.meta.calendarCadence?.matchReady && model.meta.calendarToday === jour) {
-        atteint = true;
-        assert.ok(min(model.meta.horloge.heure) <= min(cap), `Jour suivant : ${model.meta.horloge.heure} > avant-match ${cap}`);
-        jeu.call('save');
-      }
-    }
-    assert.ok(atteint, 'jour de match atteint par « Jour suivant » : ' + jour);
-    jeu.bridge.close();
-    fs.rmSync(path.join(dir, 'PrototypeGodot', 'profil.lock'), { force: true });
-    jeu = ouvrir();
-    const recharge = jeu.call('snapshot');
-    assert.equal(recharge.meta.calendarToday, jour);
-    assert.ok(min(recharge.meta.horloge.heure) <= min(cap), `Jour suivant rechargé : ${recharge.meta.horloge.heure} > avant-match ${cap}`);
   } finally { try { jeu.bridge.close(); } catch {} fs.rmSync(dir, { recursive: true, force: true }); }
+
+  // Chemin « Jour suivant » (hors Continuer), carrière neuve : contrôles du second processus (heure ≤ avant-match,
+  // puis après rechargement), même jour de match et même plafond que par « Continuer ».
+  const suivant = await jourSuivant.attendre();
+  assert.equal(suivant.jour, jour, 'jour de match atteint par « Jour suivant » : ' + jour);
+  assert.equal(suivant.cap, cap, 'même avant-match par les deux chemins');
 });
