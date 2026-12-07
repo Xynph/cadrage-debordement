@@ -190,9 +190,9 @@ const EXTRAS := [
 const EN_DIRECT := [
 	## Entracte 2D d'un vrai match arrêté à la mi-temps (horloge Éclair, aucun temps fort : le match y va vite).
 	{"id": "entracte", "libelle": "Entracte 2D (mi-temps)", "type": "direct", "entracte": true},
-	{"id": "direct", "libelle": "Match en direct", "type": "direct"},
 	## Consignes en un clic : entracte 2D, une consigne allumée, liste « Express » ouverte (ou fermée).
 	{"id": "consignes-express", "libelle": "Entracte 2D · consignes en un clic", "type": "direct", "entracte": true, "express": true},
+	{"id": "direct", "libelle": "Match en direct", "type": "direct"},
 	## Planches FM27 (n° 34-35) : entracte 2D puis boutons pressés dans l'ordre (noms de nœuds, « * » final : préfixe).
 	{"id": "fm-direct-1", "libelle": "Planche FM27 · direct, étape 1", "type": "direct", "entracte": true, "fm": 1},
 	{"id": "fm-direct-2", "libelle": "Planche FM27 · direct, étape 2", "type": "direct", "entracte": true, "fm": 2},

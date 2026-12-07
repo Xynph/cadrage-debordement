@@ -6,8 +6,8 @@ signal model_changed(model: Dictionary)
 ## Réponse partielle sans modèle (« Continuer » : avance en tranches, native/engine/continuer.cjs).
 signal progressed(progress: Dictionary)
 signal command_failed(message: String)
-## Réponse à une demande « discrète » (send_discret) : `model` est à jour.
-signal discret_recu
+## Réponse à une demande « discrète » (send_discret) : `model` est à jour ; `erreur` non vide si le moteur refuse.
+signal discret_recu(erreur: String)
 ## Sortie d'erreur du moteur, indépendante de la réponse à une commande.
 signal engine_diagnostic(message: String)
 ## Sauvegarde en arrière-plan du moteur (après la réponse) : state = "started", "done" ou "failed" (message = raison).
@@ -310,7 +310,23 @@ static func apply_patch(previous: Dictionary, patch: Dictionary, changes: Dictio
 			if not next.has(key): changes[key] = true
 	return next
 
+## Réponse discrète : seul `model` change ; `last_response_ok`, `last_changes` et `last_timing` restent ceux de la
+## dernière demande du jeu.
+func _accept_discret(response: Dictionary) -> void:
+	if response.get("patch") is Dictionary:
+		var next := apply_patch(model, response["patch"], {})
+		var patch_keys: Variant = response["patch"].get("keys")
+		if next.is_empty() and not (patch_keys is Array and patch_keys.is_empty()):
+			_transport_error("Réponse différentielle du moteur illisible.")
+			return
+		if not next.is_empty(): model = next
+	elif response.get("model") is Dictionary: model = response.model
+	discret_recu.emit("" if response.get("ok", false) else str(response.get("error", "Commande refusée.")))
+
 func _accept(response: Dictionary) -> void:
+	if _discrets.erase(int(response.get("id", -1))):
+		_accept_discret(response)
+		return
 	last_timing = response.get("_pont", {})
 	# Réponse à « shutdown » : la décision en attente est écrite, le moteur sort aussitôt.
 	if _stopping and str(last_timing.get("command", "")) == "shutdown" and _stop_deadline_ms > 0:
@@ -337,10 +353,6 @@ func _accept(response: Dictionary) -> void:
 	elif response.get("model") is Dictionary:
 		last_full_model = true
 		last_changes = {}
-	if _discrets.erase(int(response.get("id", -1))):
-		if response.get("model") is Dictionary: model = response.model
-		discret_recu.emit()
-		return
 	if response.get("model") is Dictionary:
 		model = response.model
 		model_changed.emit(model)

@@ -17,7 +17,7 @@ const Banc = preload("res://ui/contextual/match_banc_fm.gd")
 const PAL: Dictionary = MenuJoueur.PAL
 
 const NOM := "MatchExpress"
-## Clé de la mémoire de séance : {match, minute, id, avant, aEnvoyer, envois, enRoute}.
+## Clé de la mémoire de séance : {match, minute, id, avant, aEnvoyer, envois, enRoute, manuel}.
 const MEMOIRE := "match_express"
 
 ## [id, libellé, icône, couleur, réglages {axe: cran}].
@@ -71,6 +71,8 @@ static func poser(hote: Control, barre: Control) -> Node:
 	barre.add_theme_constant_override("separation", 9)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.visible = false
+	# Le clic reste pris pendant une minute en route (envoi discret) : jamais grisé.
+	b.set_meta("toujours_cliquable", true)
 	express.bouton = b
 	barre.add_child(b)
 	var cris := barre.get_node_or_null("MatchBetweenShouts")
@@ -105,7 +107,7 @@ func disponible() -> bool:
 ## Mémoire de la rencontre en cours : elle survit à la mi-temps et à la reconstruction de l'écran ; autre rencontre
 ## (date, clubs) ou coup d'envoi redonné : repartie de zéro.
 func _memoire() -> Dictionary:
-	var vide := {"match": "", "minute": 0.0, "id": "", "avant": {}, "aEnvoyer": [], "envois": {}, "enRoute": ""}
+	var vide := {"match": "", "minute": 0.0, "id": "", "avant": {}, "aEnvoyer": [], "envois": {}, "enRoute": "", "manuel": {}}
 	var app: Object = between._app()
 	var ui: Variant = app.get("management_ui") if app != null else null
 	if not ui is Dictionary or _live().is_empty(): return vide
@@ -127,10 +129,15 @@ func _axe(id: String) -> Dictionary:
 		if a is Dictionary and str(a.get("id", "")) == id: return a
 	return {}
 
-## Cran demandé : envoi en route, sinon file du prochain arrêt, sinon cran en place.
+## Cran demandé : envoi en route, sinon réglage à la main pas encore revenu du moteur, sinon file du prochain arrêt,
+## sinon cran en place.
 func demande(axe: String) -> String:
-	var envois: Dictionary = _memoire().envois
-	if envois.has(axe): return str(envois[axe])
+	var m := _memoire()
+	if m.envois.has(axe): return str(m.envois[axe])
+	var app: Object = between._app()
+	if app != null and bool(app.get("waiting")):
+		if m.manuel.has(axe): return str(m.manuel[axe])
+	else: (m.manuel as Dictionary).clear()
 	var attente := Fenetre.en_attente(_pilotage(), axe)
 	return attente if not attente.is_empty() else Pilotage.cran(_pilotage(), _axe(axe))
 
@@ -196,12 +203,18 @@ func choisir(id: String) -> void:
 		m.id = id
 		m.avant = d_avant
 	for axe: String in cible:
-		if demande(axe) == str(cible[axe]): continue
+		# « Appliquer » du staff encore en route : le modèle ne dit pas encore ce qu'il change, tout est renvoyé.
+		if demande(axe) == str(cible[axe]) and not _staff_en_route(): continue
 		m.aEnvoyer = (m.aEnvoyer as Array).filter(func(e: Array): return str(e[0]) != axe)
 		(m.aEnvoyer as Array).append([axe, str(cible[axe])])
 		m.envois[axe] = str(cible[axe])
 	_envoyer()
 	rafraichir(true)
+
+func _staff_en_route() -> bool:
+	var app: Object = between._app()
+	if not bool(app.get("waiting")): return false
+	return str(app.get("last_command")) == "appliquer_staff" or str((app.get("queued_action") as Dictionary).get("command", "")) == "appliquer_staff"
 
 ## Une demande discrète à la fois : la suivante part à la réponse. Un ordre du joueur n'attend ainsi qu'elle.
 func _envoyer() -> void:
@@ -211,6 +224,8 @@ func _envoyer() -> void:
 	var app: Object = between._app()
 	var pont: Object = app.get("bridge")
 	if pont.discrets_en_route() > 0: return
+	# Un ordre du joueur attend derrière la minute en cours : il part d'abord (l'ordre des clics est respecté).
+	if not (app.get("queued_action") as Dictionary).is_empty(): return
 	var repondu := str(m.enRoute)
 	if not repondu.is_empty():
 		m.enRoute = ""
@@ -229,16 +244,25 @@ func _envoyer() -> void:
 ## Ordre du joueur sur une consigne encore à envoyer : elle sort de l'envoi (appelé par la coque, avant son ordre).
 static func action_du_joueur(m: Dictionary, command: String, payload: Dictionary) -> void:
 	var axes: Array = []
+	var valeur := ""
 	match command:
-		"set_consignes": axes = [str(payload.get("axe", ""))]
-		"set_penalty_policy": axes = ["penalites"]
+		"set_consignes":
+			axes = [str(payload.get("axe", ""))]
+			valeur = str(payload.get("valeur", ""))
+		"set_penalty_policy":
+			axes = ["penalites"]
+			valeur = str(payload.get("policy", ""))
 		"appliquer_staff": axes = payload.get("axes") if payload.get("axes") is Array else (m.envois as Dictionary).keys()
 		"file_arret":
 			var change: Variant = payload.get("change")
-			if change is Dictionary and str(change.get("type", "")) == "consigne": axes = [str(change.get("axe", ""))]
+			if change is Dictionary and str(change.get("type", "")) == "consigne":
+				axes = [str(change.get("axe", ""))]
+				valeur = str(change.get("valeur", ""))
 	if axes.is_empty(): return
 	m.aEnvoyer = (m.aEnvoyer as Array).filter(func(e: Array): return str(e[0]) not in axes)
-	for axe: Variant in axes: (m.envois as Dictionary).erase(str(axe))
+	for axe: Variant in axes:
+		(m.envois as Dictionary).erase(str(axe))
+		if not valeur.is_empty(): m.manuel[str(axe)] = valeur
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(between) or not between.is_node_ready(): return
@@ -269,12 +293,22 @@ func rafraichir(force: bool = false) -> void:
 		if is_instance_valid(_lignes[id]): _habiller_ligne(_lignes[id], id, id == active, id == active and attente)
 	_habiller_bouton(active, attente)
 
-## Bouton « Express » : l'icône de la consigne en cours ; fond éclairé et trait or tant que la liste est ouverte.
+## Sablier (envoi ou arrêt de jeu attendu), à la couleur de la consigne.
+static func _sablier(couleur: Color) -> Texture2D:
+	return _svg('<path d="M6 3h12M6 21h12M7 3v3l5 6-5 6v3M17 3v3l-5 6 5 6v3" fill="none" stroke="#%s" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' % couleur.to_html(false))
+
+static func _svg(contenu: String) -> Texture2D:
+	var image := Image.new()
+	image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24">%s</svg>' % contenu)
+	return ImageTexture.create_from_image(image)
+
+## Bouton « Express » : l'icône de la consigne en cours (sablier tant qu'elle attend) ; la place de l'icône est toujours
+## gardée, la bande ne bouge pas d'un état à l'autre. Fond éclairé et trait or tant que la liste est ouverte.
 func _habiller_bouton(active: String, attente: bool) -> void:
 	var ouvert := is_instance_valid(_liste)
 	var def := _definition(active)
-	bouton.icon = null if def.is_empty() else Banc.icone_texture(str(def[2]), def[3])
-	bouton.text = "Express ⧗" if attente else "Express"
+	bouton.icon = _svg("") if def.is_empty() else (_sablier(def[3]) if attente else Banc.icone_texture(str(def[2]), def[3]))
+	bouton.set_meta("attente", attente)
 	bouton.set_meta("ouvert", ouvert)
 	bouton.set_meta("consigne", active)
 	for etat: String in ETATS:
@@ -390,6 +424,7 @@ func ouvrir_liste() -> void:
 	fermer.add_theme_color_override("font_color", PAL.encre2)
 	fermer.add_theme_color_override("font_hover_color", PAL.encre)
 	fermer.set_meta("contextual_enabled", true)
+	fermer.set_meta("toujours_cliquable", true)
 	fermer.pressed.connect(fermer_liste)
 	tete.add_child(fermer)
 	for c: Array in CONSIGNES:
@@ -398,6 +433,7 @@ func ouvrir_liste() -> void:
 		ligne.focus_mode = Control.FOCUS_ALL
 		ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		ligne.set_meta("contextual_enabled", true)
+		ligne.set_meta("toujours_cliquable", true)
 		ligne.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		ligne.custom_minimum_size = Vector2(px(300), maxi(26, px(48)))
 		ligne.add_theme_font_override("font", Charte.TITRE_EXTRA)

@@ -69,7 +69,7 @@ declare -A suite_limits=(
   [tests/godot-cris-banc.cjs]=1200
   # Consignes en petite fenêtre (idée 33) : même préparation, match jusqu'à la 52e à vitesse max, 2 tailles.
   [tests/godot-consignes-match.cjs]=1200
-  # Consignes en un clic (bouton « Express ») : deux jours de match préparés, direct jusqu'à la 45e, puis deux relances.
+  # Consignes en un clic (bouton « Express ») : un seul jour de match préparé, direct surtout en pause jusqu'à la mi-temps, puis une relance.
   [tests/godot-consignes-express.cjs]=1200
   [tests/godot-immersive08.cjs]=600
   # Grands moments : préparation Node (carrière Monde jusqu'au jour du match), puis le match ENTIER en rendu logiciel
