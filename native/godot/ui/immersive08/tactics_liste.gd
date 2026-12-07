@@ -14,6 +14,7 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const Poste = preload("res://ui/immersive08/tactics_poste.gd")
+const Sante = preload("res://ui/pastilles_sante.gd")
 const Candidats = preload("res://ui/immersive08/tactics_candidats.gd")
 const Impact = preload("res://ui/immersive08/tactics_impact.gd")
 const Vertical = preload("res://ui/immersive08/tactics_vertical.gd")
@@ -182,10 +183,10 @@ static func _recherche(app: Control, bloc: Control, remplir: Callable) -> void:
 static func colonnes(nation: bool) -> Dictionary:
 	var c: Dictionary
 	if C.dense():
-		c = {"grip":[4, 18], "slot":[24, 52], "pos":[84, 54], "face":[142, 36], "name":[188, 322], "note":[514, 96],
+		c = {"grip":[4, 18], "slot":[24, 52], "pos":[84, 54], "face":[142, 36], "name":[188, 248], "info":[438, 74], "note":[514, 96],
 			"condition":[626, 220], "forme":[860, 86], "moral":[956, 84], "etat":[1048, 382]}
 	else:
-		c = {"grip":[4, 18], "slot":[26, 50], "pos":[88, 54], "face":[146, 32], "name":[188, 282], "note":[478, 96],
+		c = {"grip":[4, 18], "slot":[26, 50], "pos":[88, 54], "face":[146, 32], "name":[188, 228], "info":[418, 58], "note":[478, 96],
 			"condition":[592, 196], "forme":[804, 80], "moral":[900, 148], "autres":[1060, 128], "etat":[1200, 232]}
 	if nation:
 		c.erase("forme")
@@ -317,6 +318,9 @@ static func _entete(app: Control, entete: Control, cols: Dictionary) -> void:
 		if cle == "note": D.rect(entete, Rect2(x + 14, 26, l - 28, 2), Charte.IVOIRE, 0)
 	if cols.has("autres"): Kit.etiquette(entete, cols.autres[0], 20, "Autres postes", cols.autres[1], false, Charte.IVOIRE_3)
 	Kit.etiquette(entete, cols.etat[0], 20, "État", 120, false, Charte.IVOIRE_3)
+	var info := Kit.etiquette(entete, cols.info[0], 20, "Info", cols.info[1], false, Charte.IVOIRE_3)
+	info.name = "TacticsColonneInfo"
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 ## Moral et attitude des joueurs (vestiaire du moteur) : id → entrée de clubLife.relationships.players.
 static func _relations(app: Control) -> Dictionary:
@@ -732,6 +736,11 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 			D.text(contenu, cols.autres[0], base, texte, ta, Charte.IVOIRE_2, 600, cols.autres[1], HORIZONTAL_ALIGNMENT_LEFT, true).name = "TacticsRowOthers"
 			if not autres.is_empty(): accessible += " · autres postes " + " · ".join(autres)
 
+	# Santé et absences : colonne INFO commune à toutes les listes (pastilles_sante.gd), hors du contenu grisé.
+	if not person.is_empty():
+		Sante.poser(app, bouton, Rect2(cols.info[0], 0, cols.info[1], h - 1), person)
+		var sante := Sante.texte(app, person)
+		if not sante.is_empty(): accessible += " · " + sante
 	accessible += _etats(app, bouton, contenu, zone, entree, ctx, dispo, choisi)
 	var pris: Dictionary = ctx.pris
 	if slot >= 0 and not pris.is_empty() and str(pris.get("player_id", "")) != id and Selection.can_drop(app, Selection.payload(app, str(pris.get("player_id", "")), int(pris.get("source", -1))), slot):
@@ -743,7 +752,7 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 	else:
 		bouton.pressed.connect(func(): Candidats.activer(app, id, clampi(int(app.selected_slot), 0, 22)))
 
-## Colonne « État » : indisponibilité, avis du staff, poste d'appoint, liste des 33, formé en première ligne ; sur la
+## Colonne « État » : avis du staff, poste d'appoint, liste des 33, formé en première ligne ; sur la
 ## place choisie, « Candidats » et « Libérer » (✕). Rend le texte lu par l'accessibilité.
 static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, entree: Dictionary, ctx: Dictionary, dispo: Dictionary, choisi: bool) -> String:
 	var person: Dictionary = entree.person
@@ -755,13 +764,6 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 	var taille := 20 if C.dense() else 15
 	var lu := ""
 	var tags: Array = []
-	var semaines := 0
-	if person.get("injury") is int or person.get("injury") is float: semaines = ceili(float(person.injury))
-	match str(dispo.etat):
-		"blesse": tags.append(["✚ Blessé · %d sem." % semaines, Charte.PERTE, "TacticsOutsideState"])
-		"suspendu": tags.append(["! Suspendu", Charte.INTENSIF, "TacticsOutsideState"])
-		"selection": tags.append(["En sélection", Charte.MORAL, "TacticsRowDuty"])
-		"reprise": tags.append(["En reprise", Charte.MORAL, "TacticsRowRecovery"])
 	var avis: Dictionary = ctx.avis
 	if slot >= 0 and avis.has(slot):
 		tags.append(["! Avis staff", Charte.INTENSIF, "TacticsStaffAdviceMark%02d" % (slot + 1) if slot >= 15 else "TacticsRowAdvice%02d" % (slot + 1)])
@@ -778,7 +780,6 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 		tags.append(["1re ligne", Charte.CONFIANCE, "BenchFrontRow%02d" % (slot + 1)])
 		lu += " · formé en première ligne"
 	if not str(dispo.get("texte", "")).is_empty() and dispo.etat != "apte":
-		bouton.tooltip_text = str(dispo.texte)
 		lu += " · " + str(dispo.texte)
 	# Actions de la place choisie, à droite de la colonne.
 	if choisi and Selection.editable(app):
@@ -793,9 +794,6 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 	for tag: Array in tags:
 		var texte := str(tag[0])
 		var l := Kit.largeur(texte, taille) + 18
-		if x + l > fin and texte.begins_with("✚"):
-			texte = "✚ Blessé"
-			l = Kit.largeur(texte, taille) + 18
 		if x + l > fin: continue
 		var couleur: Color = tag[1]
 		var haut := h - (12.0 if C.dense() else 10.0)
