@@ -83,6 +83,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   const attenteReouverture = (date = peek('S?.national?.career?.date??null')) => regleAttenteReouverture(date, ended, nextOpening);
   const role = profile => manager.managerRole(profile?.role);
   const isNationalOnly = () => peek('S?.national?.role?.club===false');
+  // Carrière tenue par une manager (identite-manager.cjs) : accord des courriers d’offre.
+  const manageuse = () => peek("S?.identiteManager?.genre==='f'") === true;
   // Réglage de feuille de la sélection (S.national.feuille), indépendant de celui du club (double poste). Absent : « Je fais
   // moi-même », sauf réglage club « historique » (carrière d'avant le 03/12/2026, ou harnais de test) : le staff compose,
   // comportement d'avant.
@@ -725,7 +727,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const fresh = jobs.filter(job => job.status === 'offre' && !known.has(year + '/' + job.nation));
     if (!fresh.length) return profile;
     const messages = fresh.map(job => ({id:`${offerPrefix}${year}/${job.nation}`,kind:'international_job',date:profile.career.date,
-      title:selections.offerTitle(job.nation,job.name),body:offerBody(job),action:'national_job',nation:job.nation}));
+      title:selections.offerTitle(job.nation,job.name,manageuse()),body:offerBody(job),action:'national_job',nation:job.nation}));
     // Valeurs annoncées figées : l'offre reste la même jusqu'à la fin de la saison (le poste s'affiche toujours « offre »).
     const frozen = fresh.map(job => ({key:year + '/' + job.nation,nation:job.nation,...Object.fromEntries(frozenFields.map(field => [field,job[field]]))}));
     return {...profile,offersAnnounced:[...(profile.offersAnnounced ?? []),...frozen].filter(offer => (offer.key ?? offer).startsWith(year + '/')),
@@ -757,7 +759,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   function offerMail(mail, jobs) {
     if (!mail.id.startsWith(offerPrefix)) return mail;
     const job = jobs.find(item => item.offerId === mail.id);
-    return job ? {...mail,title:selections.offerTitle(job.nation,job.name),body:offerBody(job)} : {...mail,offerExpired:true};
+    return job ? {...mail,title:selections.offerTitle(job.nation,job.name,manageuse()),body:offerBody(job)} : {...mail,offerExpired:true};
   }
   // Réputation du manager (0-100) : profil de mobilité du club (manager-mobility, déjà corrigé par la presse) ; sans club
   // dirigé, celle gardée en quittant son club, sinon 50. Lue sur le profil en cours de calcul (07/12/2026 : à la création,

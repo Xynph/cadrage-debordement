@@ -170,6 +170,8 @@ func _build() -> void:
 	visite.tooltip_text = "Visite guidée du club"
 	_habiller(visite, false, Palette.PANNEAU)
 	_expanded = VBoxContainer.new(); _expanded.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_expanded)
+	# Aide ou visite en grand (visible seulement ouverte) : 1 à 9 et Espace muets sur l'écran derrière.
+	preload("res://ui/petite_fenetre.gd").rendre_muet(_expanded, self)
 	_expanded.add_theme_constant_override("separation", 3)
 	var top := HBoxContainer.new(); top.mouse_filter = Control.MOUSE_FILTER_IGNORE; _expanded.add_child(top)
 	_title = _label(top, "GABI", 14); _title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -758,7 +760,7 @@ func _show_page(force: bool, request_speech: bool = true) -> void:
 	if portrait.has_method("set_moment"): portrait.set_moment(Moments.moment(id, fragment_id, app.model))
 	else: portrait.set_context(id)
 	_progress.text = "%d/%d" % [fragment_index + 1, fragments.size()]
-	bubble.text = str(fragments[fragment_index].text)
+	bubble.text = Content.accorder(app.model, str(fragments[fragment_index].text))
 	_previous.visible = mode != "context"; _next.visible = true
 	_navigate.visible = mode != "context"
 	_progress.visible = mode != "context"
@@ -774,7 +776,7 @@ func _show_page(force: bool, request_speech: bool = true) -> void:
 	if request_speech and (force or key != _last_key):
 		_last_key = key
 		var scroll: ScrollContainer = find_child("GuideTextScroll", true, false); scroll.scroll_vertical = 0
-		if _allows_automatic_speech(): speech.speak(bubble.text)
+		if _allows_automatic_speech() and not Content.voix(bubble.text).is_empty(): speech.speak(Content.voix(bubble.text))
 		else: speech.stop()
 		# Sans voix (muet, mode texte, voix désactivée) : Gabi remue les lèvres à l'apparition de la bulle.
 		if speech._active < 0 and portrait.has_method("mime"): portrait.mime(bubble.text)
@@ -810,7 +812,7 @@ func _go() -> void:
 	refresh()
 
 func replay() -> void:
-	if expanded and not _blocked(): speech.speak(bubble.text)
+	if expanded and not _blocked() and not Content.voix(bubble.text).is_empty(): speech.speak(Content.voix(bubble.text))
 
 func _toggle_mute() -> void:
 	if not _voice_enabled: return

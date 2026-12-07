@@ -153,12 +153,12 @@ static func _feuille(app: Control, page: Control, x: float, limite: float, rappe
 		var slot: int = c[3]
 		var p := _pastille(page, x, y, str(c[0]), "check" if c[1] else "warning", str(c[2]), Pieces.VERT if c[1] else Pieces.ORANGE, func(): choisir.call(slot))
 		x += float(p[1]) + 10
-	# Quota du championnat (joueurs formés / qualifiés) : nom LineupJiffNotice conservé.
+	# Quota du championnat (JIFF / EQP) : nom LineupJiffNotice conservé.
 	var quota: Dictionary = app.model.get("clubLife", {}).get("jiff", {})
 	if bool(quota.get("applies", false)):
 		var compte := int(quota.get("currentSheet", 0)) + int(quota.get("doublon", 0))
 		var alerte := bool(quota.get("alert", false))
-		var texte := "%s %d/%d" % ["Qualifiés" if str(quota.get("kind", "jiff")) == "eqp" else "Formés", compte, int(quota.get("target", 16))]
+		var texte := "%s %d/%d" % [str(quota.get("label", "JIFF")), compte, int(quota.get("target", 16))]
 		var bulle: String = app.SquadViews.quota_line(quota) + "\n" + app.SquadViews.quota_tooltip(quota)
 		var q := _pastille(page, x, y, texte, "warning" if alerte else "flag", "LineupJiffNotice", Pieces.ROUGE if alerte else Pieces.BLEU, Callable(), bulle)
 		x += float(q[1]) + 10

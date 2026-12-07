@@ -275,8 +275,10 @@ function calRaisonPreContrat(c,p){
 function calPreContratDevis(c,p,budget){
  const raison=calRaisonPreContrat(c,p),x=calPre(p.id);
  const signed=x&&x.sens==='arrivee'&&x.clubId===S.club?{date:x.arrivee,dateLabel:calDateFr(x.arrivee),salary:x.salaire,years:x.annees,premium:x.prime,label:'Rejoindra '+club().name+' le '+calDateFr(x.arrivee)+'.'}:null;
- if(raison)return {available:false,reason:raison,...(signed?{signed}:{})};
- const d=calPreDates(p);let salary=Math.max(1000,Math.min(100000,askingWage(p,'recruit'))),premium=nativeCalendrierMutations.prime(salary,calR());
+ // Dates de la fenêtre (lecture seule, frise « Calendrier des mutations ») : ouverture, fin de contrat, arrivée.
+ const d=calPreDates(p),dates={opens:d.debut,opensLabel:calDateFr(d.debut),ends:d.fin,endsLabel:calDateFr(d.fin)};
+ if(raison)return {available:false,reason:raison,...dates,arrival:d.arrivee,arrivalLabel:calDateFr(d.arrivee),...(signed?{signed}:{})};
+ let salary=Math.max(1000,Math.min(100000,askingWage(p,'recruit'))),premium=nativeCalendrierMutations.prime(salary,calR());
  const maxYears=Math.max(1,Math.min(3,careerContractYears(p)-1));
  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(salary):'',horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(premium,budget||undefined):null;
  const blocage=a2r||horsBudget||(club().cash<premium?'Trésorerie insuffisante pour la prime.':'');
@@ -290,7 +292,7 @@ function calPreContratDevis(c,p,budget){
   if(!refus){salary=s1;premium=p1;}
  }
  // premiumWeeks / premiumStep : prime = arrondi supérieur(salaire × premiumWeeks, premiumStep), recalculée par l'écran.
- return {available:!blocage,reason:blocage||'',salary,premium,premiumWeeks:calR().preContrats.primeSemaines,premiumStep:calR().preContrats.arrondi,minYears:1,maxYears,arrival:d.arrivee,arrivalLabel:calDateFr(d.arrivee),
+ return {available:!blocage,reason:blocage||'',salary,premium,premiumWeeks:calR().preContrats.primeSemaines,premiumStep:calR().preContrats.arrondi,minYears:1,maxYears,...dates,arrival:d.arrivee,arrivalLabel:calDateFr(d.arrivee),
   note:'Pré-contrat : il rejoindra ton club le '+calDateFr(d.arrivee)+', sans indemnité pour '+c.name+'. Seule la prime à la signature ('+nativeVenteJoueurs.euros(premium)+') est payée maintenant, sur le budget de transferts. Pré-contrats : encore '+Math.max(0,calR().preContrats.maxParSaison-calPreSignesSaison())+' sur '+calR().preContrats.maxParSaison+' cette saison.'};
 }
 // Commande precontract_offer {playerId, sellerId, salary, years, confirmed:true}.
@@ -413,7 +415,7 @@ function calCapaciteBascule(){
  const prets=new Set((S.clubDirections?.loans||[]).map(l=>l.playerId)),recrue=p=>p.joinedSeason===S.season+1&&(p.joinedRound||0)===0;
  for(const c of S.clubs){
   const cap=professionalCapacity(c),n=c.players.length;if(n<=cap)continue;
-  if(c.id===S.club){const t='Effectif au-dessus du maximum ('+n+'/'+cap+') : aucune nouvelle recrue tant que tu n’es pas revenu sous ce nombre.';if(typeof news==='function')news(t);else calActu(t);continue;}
+  if(c.id===S.club){const t='Effectif au-dessus du maximum ('+n+'/'+cap+') : aucune nouvelle recrue tant que tu n’es pas '+(typeof accordManager==='function'?accordManager('revenu','revenue'):'revenu')+' sous ce nombre.';if(typeof news==='function')news(t);else calActu(t);continue;}
   const prio=p=>typeof aiRosterPriority==='function'?aiRosterPriority(c,p):roleNote(p);
   const pool=c.players.filter(p=>!recrue(p)&&!prets.has(p.id)).sort((a,b)=>prio(a)-prio(b)||b.salary-a.salary||(a.id<b.id?-1:1));
   const gone=new Set();

@@ -34,6 +34,8 @@ func _build_adjoint() -> void:
 	style.set_content_margin(SIDE_BOTTOM, 14)
 	_bulle.add_theme_stylebox_override("panel", Charte.ombrer(style, Charte.RAYON_PANNEAU))
 	add_child(_bulle)
+	# Bulle ouverte : 1 à 9 et Espace muets sur l'écran derrière ; fermée (cachée), ils agissent de nouveau.
+	preload("res://ui/petite_fenetre.gd").rendre_muet(_bulle, self)
 	# Bulle fermée (×, Échap, clic ailleurs, aide, visite, écran quitté) : ce qu'elle avait effacé au Bureau revient.
 	_bulle.visibility_changed.connect(func() -> void: if not _bulle.is_visible_in_tree(): _rendre_effaces())
 	_bulle.tree_exiting.connect(_rendre_effaces)

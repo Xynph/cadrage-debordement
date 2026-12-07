@@ -212,6 +212,13 @@ function Test-BureauDejaCache { $b = Get-BureauDuFil; return [bool]($b -and $b -
 ## temporaire, jamais celui du joueur (le vrai reste lisible dans CD_APPDATA_REEL). gh et Python gardent leurs réglages.
 ## Renvoie $null si l'appelant a déjà isolé le profil (godot-slot.ps1), sinon le dossier à passer à Exit-ProfilJetable.
 function Enter-ProfilJetable {
+  # Profils restés après un lancement tué : plus de 2 h et lanceur (PID dans le nom) terminé.
+  Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Directory -Filter 'rl27-profil-bureau-*' -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.Name -match '^rl27-profil-bureau-(\d+)-[0-9a-f]{8}$' -and $_.CreationTime -lt (Get-Date).AddHours(-2) -and
+        -not (Get-Process -Id ([int]$Matches[1]) -ErrorAction SilentlyContinue)) {
+      Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
+    }
+  }
   if ($env:CD_APPDATA_REEL -and $env:APPDATA -ne $env:CD_APPDATA_REEL) { return $null }
   $reel = $env:APPDATA
   $dossier = Join-Path ([IO.Path]::GetTempPath()) ("rl27-profil-bureau-$PID-" + [guid]::NewGuid().ToString('N').Substring(0, 8))

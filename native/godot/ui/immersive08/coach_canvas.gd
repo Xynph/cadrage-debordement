@@ -116,10 +116,10 @@ func _deliver_context(id: String, fragment: Dictionary, visit: String, event: St
 	if event.is_empty() and fragments.size() > 1 and str(fragment.get("id", "")).ends_with("-caractere"): short = fragments[1]
 	var page: Array = Content.page(id)
 	var moment: Dictionary = Moments.moment(id, str(short.get("id", "")), app.model)
-	var message := {"genre": "contexte", "titre": "GABI · " + str(page[1]).to_upper(), "texte": str(short.get("text", "")), "categorie": moment.categorie, "ton": moment.ton, "route": str(app.route), "visit": visit, "event": event}
+	var message := {"genre": "contexte", "titre": "GABI · " + str(page[1]).to_upper(), "texte": Content.accorder(app.model, str(short.get("text", ""))), "categorie": moment.categorie, "ton": moment.ton, "route": str(app.route), "visit": visit, "event": event}
 	if event.is_empty():
 		# Réplique spontanée : l'information utile d'abord (gabi-repliques.cjs), l'ambiance seulement en complément et plus rarement.
-		message = _replique_utile(message, str(short.get("text", "")))
+		message = _replique_utile(message, Content.accorder(app.model, str(short.get("text", ""))))
 		if message.is_empty(): return
 	if _ouverture_auto_permise() and _bulle_permise() and _spontane_permis():
 		_consommer(message)

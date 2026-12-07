@@ -216,7 +216,7 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 		principal = Button.new()
 		principal.name = "EntryNewCareer"
 		principal.text = "NOUVELLE CARRIÈRE"
-		principal.pressed.connect(func(): Entry.begin_creation(app))
+		principal.pressed.connect(func(): Entry.begin_creation(app, true))
 		C.style_bouton_ivoire_plein(principal, 34)
 		principal.add_theme_font_override("font", Charte.TITRE_GRAS_ITALIQUE)
 		principal.alignment = HORIZONTAL_ALIGNMENT_LEFT
