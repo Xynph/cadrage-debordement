@@ -921,7 +921,7 @@ function createBridge(options={}){
    }
   };
   const snapshotProjection=(operation,bypass=true)=>{updatePressPolicy();projectionState=null;const [m,catalogueTokens]=sub('model',()=>sectionsOn?JSON.parse(run('nativeCatalogueSections.read()')):[readProjection('nativeModel()'),null]);if(sectionsOn&&peek('!!S'))projectionState={sections:true,bypass,live:!!operation&&LIVE_COMMANDS.has(operation.command)&&!!m.live&&!m.live.finished&&!(operation.command==='match_talk_continue'&&operation.payload?.phase==='post'),staff:null,result:null};if(projectionState){sub('versions',()=>refreshVersions(operation));sub('visibility',()=>beginSections(m));}if(catalogueTokens)sub('catalogues',()=>carryCatalogues(m,catalogueTokens));sub('france',()=>projectFranceCalendar(m));if(projectionState)m.decisions=sub('decisions',()=>projectDecisionSections());else{m.decisions=sub('decisions',()=>readProjection('nativeDecisions()'));if(m.decisions?.recruitment)sub('reports',()=>m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)')));}if(projectionState){try{m.clubLife=sub('clubLife',()=>projectLifeSections(m,operation));}catch(error){if(ctx.nativeVerifyMemo||verifyProjection)throw error;/* Repli : calcul complet comme avant (la mémoire ne fait jamais perdre une réponse). */sectionMemo.abort();projectionState=null;run('nativeSystems.clearMemo();nativeStateVersions.reset();');m.decisions=readProjection('nativeDecisions()');if(m.decisions?.recruitment)m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)'));m.clubLife=readProjection('nativeSystems.project()');}}else m.clubLife=sub('clubLife',()=>memoDomains?projectClubLife():readProjection('nativeSystems.project()'));
-   const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('coupes',()=>epcrPreparation.project(result));sub('calendar',()=>projectCalendar(result,operation));if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */try{result.live.direct=sub('direct',()=>matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography}));}catch(error){result.live.directError=String(error?.message||error);}}return result;};
+   const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('coupes',()=>packs.projectLate(epcrPreparation.project(result)));sub('calendar',()=>projectCalendar(result,operation));if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */try{result.live.direct=sub('direct',()=>matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography}));}catch(error){result.live.directError=String(error?.message||error);}}return result;};
   // Raw models stay private; every protocol path still applies the final
   // knowledge boundary after attaching receipts, previews or export metadata.
   const snapshot=operation=>{const m=snapshotRaw(operation);continuePlan(m);return projectKnowledge(m);};
@@ -1312,7 +1312,7 @@ function createBridge(options={}){
      const nationalEdition=national.archivedEdition(payload.editionId);
      const model=snapshotRaw();
      continuePlan(model);
-     model.nationalEdition=nationalEdition;
+     model.nationalEdition=packs.projectLate(nationalEdition);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     if(command==='competition_editor_preview'){const model=snapshotRaw();model.competitionEditor=competitionEditor.project(payload);return {id,ok:true,model:projectKnowledge(model)};}
@@ -1350,7 +1350,7 @@ function createBridge(options={}){
      joindreMeta(model,'startChallenges');
      return {id,ok:true,model};
     }
-    if(command==='epcr_preview'){const model=snapshotRaw();model.epcrPreparation=epcrPreparation.project(model,payload);return {id,ok:true,model:projectKnowledge(model)};}
+    if(command==='epcr_preview'){const model=snapshotRaw();model.epcrPreparation=packs.projectLate(epcrPreparation.project(model,payload));return {id,ok:true,model:projectKnowledge(model)};}
     if(command==='pack_inspect'||command==='pack_install'){
      const inspecting=command==='pack_inspect';
      const databaseId=inspecting?edition(payload.mode??currentEdition()):payload.mode===undefined?undefined:edition(payload.mode);
@@ -2017,7 +2017,7 @@ function createBridge(options={}){
   function continuePlan(model){
    if(!model?.meta?.calendarCadence)return;
    // Arrêts facultatifs ignorés par la dernière avance demandée (outils, essais) : aucun par défaut.
-   try{const signal=advanceSignal();model.meta.continuePlan=continuer.plan(signal,repriseDate(),continueIgnore);model.meta.decisionsDue=signal?.decisions||[];mark('prochain_arret');}catch{delete model.meta.continuePlan;delete model.meta.decisionsDue;}
+   try{const signal=advanceSignal();model.meta.continuePlan=packs.projectLate(continuer.plan(signal,repriseDate(),continueIgnore));model.meta.decisionsDue=signal?.decisions||[];mark('prochain_arret');}catch{delete model.meta.continuePlan;delete model.meta.decisionsDue;}
   }
   function finishAdvance(id,session,stop){
    stateEpoch++;
@@ -2039,7 +2039,7 @@ function createBridge(options={}){
     const absorbed=session.absorbed||coalescing;if(absorbed&&pendingCommit===absorbed)pendingCommit=null;
     const arretMontre=stop??{kind:'arret',label:continuer.STOPS.arret.label,detail:null};
     heuresArrets(model,model.meta.calendarToday??null,[arretMontre,...(infoQueue&&infoQueue.date===model.meta.calendarToday?infoQueue.stops:[])]);
-    model.meta.advanceUntilEvent={days:session.days,from:session.from,to:model.meta.calendarToday??null,stop:arretMontre,queued:infoQueue?.stops.length||0};
+    model.meta.advanceUntilEvent=packs.projectLate({days:session.days,from:session.from,to:model.meta.calendarToday??null,stop:arretMontre,queued:infoQueue?.stops.length||0});
     model.meta.profileSafety=profileSafety.project();if(journal)model.meta.autosave=autosaveMeta(planned);continuePlan(model);
     const known=projectKnowledge(model);mark('connaissance');return {id,ok:true,model:known};
    }catch(error){
@@ -2085,13 +2085,13 @@ function createBridge(options={}){
    if(queued){
     if(!infoQueue.stops.length)infoQueue=null;
     const model=snapshotRaw();if(horloge.valide(queued.heure)&&model.meta.calendarToday)horlogeCourante={date:model.meta.calendarToday,heure:queued.heure};
-    model.meta.advanceUntilEvent={days:0,from:opts.fromDate,to:model.meta.calendarToday??null,stop:queued,queued:infoQueue?.stops.length||0};
+    model.meta.advanceUntilEvent=packs.projectLate({days:0,from:opts.fromDate,to:model.meta.calendarToday??null,stop:queued,queued:infoQueue?.stops.length||0});
     continuePlan(model);return {id,ok:true,model:projectKnowledge(model)};
    }
    if(!session&&before?.today===today&&before.matchReady&&before.feuille?.complete===false){
     const model=snapshotRaw(),stop=continuer.detect(before,before,opts);
     if(stop)heuresArrets(model,today,[stop]);
-    model.meta.advanceUntilEvent={days:0,from:today,to:today,stop,queued:0};
+    model.meta.advanceUntilEvent=packs.projectLate({days:0,from:today,to:today,stop,queued:0});
     continuePlan(model);return {id,ok:true,model:projectKnowledge(model)};
    }
    // Profil corrigé à la reprise pas encore publié (écriture refusée à l'ouverture) : publié avant la première journée

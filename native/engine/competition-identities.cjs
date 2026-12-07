@@ -79,9 +79,41 @@ function shortOf(id){
  if(Object.hasOwn(YOUTH,id))return YOUTH[id];
 }
 
+// Pack `cd-identity-pack-v5` : en plus des championnats de clubs, il peut renommer les internationales (sauf les trois
+// libellés génériques), les compétitions de jeunes, l'équipe invitée de la tournée (`lions`) et le trophée (`trophy`).
+const GENERIQUES=['amical','test-matches','tournee-ete'];
+const HORS_CLUBS=Object.freeze([...Object.keys(EXTRA).filter(id=>!GENERIQUES.includes(id)),...Object.keys(YOUTH),'lions','trophy']);
+// Article facultatif d'une entrée v5 : formes « de », sujet et « à » écrites devant le nom.
+const FORMES={'du':['du ','le ','au '],'de la':['de la ','la ','à la '],'de l’':['de l’','l’','à l’']};
+const ARTICLES=Object.freeze(Object.keys(FORMES));
+const etendu=pack=>pack?.meta?.competitionIdentityVersion===2;
+const sansArticle=nom=>nom.replace(/^(?:Le |La |L’)/u,'');
+const majuscule=texte=>texte.charAt(0).toUpperCase()+texte.slice(1);
+const echappe=texte=>texte.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function nomDeBase(id){
+ return nameOf(id)??(id==='trophy'?TROPHY.name:Object.hasOwn(TEAMS,id)?TEAMS[id]:undefined);
+}
+function articleDeBase(nom){
+ if(/^Élite(?:\s|$)/u.test(nom))return 'de l’';
+ if(/^(?:Ligue|Division|Coupe|Conférence|Tournée|Sélection|Semaine)(?:\s|$)/u.test(nom))return 'de la';
+ if(/^(?:Le|Championnat|Circuit|Tournoi|Trophée|Mondial|Barrage|Grand)(?:\s|$)/u.test(nom))return 'du';
+}
+
 // Identités visuelles des compétitions hors championnats de clubs (internationales et match amical).
-function extras(){
- return Object.fromEntries(Object.entries(EXTRA).map(([id,row])=>[id,{name:row[0],shortName:row[1],color:row[2],logo:id}]));
+// Un pack v5 donne son nom et son logo ; la couleur reste celle du jeu.
+function extras(pack){
+ const custom=id=>etendu(pack)?pack.competitions?.[id]:undefined;
+ const result=Object.fromEntries(Object.entries(EXTRA).map(([id,row])=>{
+  const c=custom(id),out={name:c?.name??row[0],shortName:c?.shortName??c?.name??row[1],color:row[2],logo:id};
+  if(c?.logo)out.logoPath=path.join(pack.folder,c.logo);
+  return [id,out];
+ }));
+ // Jeunes, équipe invitée et trophée : publiés seulement quand le pack les renomme.
+ for(const id of HORS_CLUBS){
+  const c=Object.hasOwn(EXTRA,id)?undefined:custom(id);
+  if(c)result[id]={name:c.name,shortName:c.shortName??c.name,...(c.logo?{logoPath:path.join(pack.folder,c.logo)}:{})};
+ }
+ return result;
 }
 
 // Tous les ids portant une couleur et un logo (clubs, internationaux, amical).
@@ -91,7 +123,8 @@ function baseName(id){
  return Object.hasOwn(BASE,id)?BASE[id][0]:undefined;
 }
 
-function deChampionnat(nom){
+function deChampionnat(nom,article){
+ if(article)return FORMES[article][0]+sansArticle(nom);
  if(/^Élite(?:\s|$)/iu.test(nom))return 'de l’'+nom;
  if(/^(?:Ligue|Division|Coupe|Conférence)(?:\s|$)/iu.test(nom))return 'de la '+nom;
  if(/^(?:Championnat|Circuit|Tournoi|Trophée)(?:\s|$)/iu.test(nom))return 'du '+nom;
@@ -104,6 +137,13 @@ function allowed(database){
  if(database.leagues){result.add('champions');result.add('challenge');result.add('access');}
  if(result.has('nationale'))result.add('access-nationale');
  if(result.has('jlo-d2'))result.add('jlo-d1-d2');
+ return result;
+}
+
+// Ids qu'un pack peut renommer ; `v5` ajoute ceux qui ne sont pas des championnats de clubs.
+function allowedPack(database,v5){
+ const result=allowed(database);
+ if(v5)for(const id of HORS_CLUBS)result.add(id);
  return result;
 }
 
@@ -125,23 +165,60 @@ function presentation(database,pack){
  }));
 }
 
-// Noms complets de base (table ci-dessus et nom du registre de l'édition) → nom fourni par le pack.
+// Noms complets de base (tables ci-dessus et nom du registre de l'édition) → nom fourni par le pack.
 // Les noms courts ne sont pas remplacés : trop génériques pour un remplacement dans du texte libre.
 function replacements(database,pack){
- const result=[];
- for(const id of allowed(database)){
-  const name=pack?.competitions?.[id]?.name;
+ const result=new Map(),formes=new Map(),renommes=[],v5=etendu(pack);
+ for(const id of allowedPack(database,v5)){
+  const entry=pack?.competitions?.[id],name=entry?.name;
   if(typeof name!=='string'||!name)continue;
-  const sources=new Set([BASE[id][0]]);
+  const sources=new Set([nomDeBase(id)]);
   for(const row of database.leagues||[])if(row.id===id&&typeof row.name==='string'&&row.name)sources.add(row.name);
-  for(const from of sources)if(from!==name)result.push([from,name]);
+  for(const from of sources){
+   if(from!==name)result.set(from,name);
+   if(!v5)continue;
+   renommes.push(from);
+   // « du / de la / de l’ » devant le nom : seulement si le pack donne un article, ou pour un nom en « Le … ».
+   const le=/^Le /u.test(from),source=articleDeBase(from);
+   const cible=entry.article??(le?(/^La /u.test(name)?'de la':/^L’/u.test(name)?'de l’':'du'):undefined);
+   if(source&&cible)FORMES[source].forEach((prefix,i)=>{
+    const avant=prefix+sansArticle(from),apres=FORMES[cible][i]+sansArticle(name);
+    formes.set(avant,apres);formes.set(majuscule(avant),majuscule(apres));
+   });
+   // Le trophée se cite aussi sans article (« un troisième … ») : son nom court n'a rien de générique.
+   if(id==='trophy')formes.set(TROPHY.short,entry.shortName??sansArticle(name));
+  }
  }
- return result;
+ if(!v5)return [...result];
+ // Un nom de base qui en contient un renommé (l'équipe U20 d'un tournoi…) mais n'est pas renommé reste intact :
+ // plus long, il passe avant dans le remplacement.
+ const gardes=new Map(),prefixes=['',...Object.values(FORMES).flat().flatMap(p=>[p,majuscule(p)])];
+ const connus=[...Object.values(BASE).map(row=>row[0]),...Object.values(EXTRA).map(row=>row[0]),...Object.values(YOUTH),...Object.values(TEAMS),TROPHY.name];
+ for(const nom of connus){
+  if(renommes.includes(nom)||!renommes.some(from=>nom.includes(from)))continue;
+  for(const prefix of prefixes)gardes.set(prefix+nom,prefix+nom);
+ }
+ return [...new Map([...gardes,...formes,...result])];
 }
 
-function apply(model,identities){
+// Pack v5 : remplace les seuls noms de compétitions dans une donnée composée hors du parcours du modèle (catalogues
+// de création, ajouts après la projection). Rend une copie ; `null` sans pack v5. Exemple : renamer(base,pack)?.(vue).
+function renamer(database,pack){
+ const pairs=new Map(etendu(pack)?replacements(database,pack):[]);
+ if(!pairs.size)return null;
+ const pattern=new RegExp([...pairs.keys()].sort((a,b)=>b.length-a.length).map(echappe).join('|'),'gu');
+ const walk=value=>{
+  if(typeof value==='string')return value.replace(pattern,s=>pairs.get(s));
+  if(!value||typeof value!=='object'||value[Symbol.for('cd.sectionSentinel')])return value;
+  if(Array.isArray(value))return value.map(walk);
+  return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,walk(item)]));
+ };
+ return walk;
+}
+
+function apply(model,identities,pack){
  // Internationaux et match amical : toujours présents, jamais écrasés par une compétition de club.
- model.meta.competitionIdentities={...extras(),...identities};
+ model.meta.competitionIdentities={...extras(pack),...identities};
  const oldNames={
   'jlo-d1-d2':'Barrage Japon D1 / D2',
   'access-nationale':'Barrage Accession / Fédérale',
@@ -168,4 +245,4 @@ function apply(model,identities){
  }
 }
 
-module.exports={extras,allIds,allowed,presentation,apply,replacements,baseName,deChampionnat,nameOf,shortOf,YOUTH,TEAMS,TROPHY,QUOTAS,ORGS};
+module.exports={extras,allIds,allowed,allowedPack,presentation,apply,replacements,renamer,ARTICLES,HORS_CLUBS,baseName,deChampionnat,nameOf,shortOf,YOUTH,TEAMS,TROPHY,QUOTAS,ORGS};

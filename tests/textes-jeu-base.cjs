@@ -70,7 +70,7 @@ function formulationInterdite(texte) {
 
 function vocabulaireInterdit(texte, normalise) {
   // Noms techniques cités tels quels dans les notices d'installation.
-  const sansChemins = normalise.replace(/\b(?:Packs\/|pack\.json|cd-identity-pack-v[1-4])(?=$|[\s"'».,:;])/gu, '');
+  const sansChemins = normalise.replace(/\b(?:Packs\/|pack\.json|cd-identity-pack-v[1-5])(?=$|[\s"'».,:;])/gu, '');
   if (vocabulaireImport.test(sansChemins.trim())) return texte;
   if (!mentionFichierPersonnalise.test(normalise) || textesFichiersNeutres.has(texte.trim())) return null;
   // Le changement de vocabulaire laisse en place le silence sur un contenu
@@ -103,7 +103,7 @@ function* litterauxRecolles(source) {
 
 function identifiantTechnique(texte, source, position, fichier) {
   // Schémas d'archive, IDs de joueurs, noms de ressources et chemins de modules.
-  if (/^(?:rugby-real-unified-pack-v2|cd-identity-pack-v[1-4]|identity-pack(?:-[\w-]+)?-creation|pack:[\w-]+|packs-(?:caractere|0[12])|maquette-reality-pack)$/u.test(texte)
+  if (/^(?:rugby-real-unified-pack-v2|cd-identity-pack-v[1-5]|identity-pack(?:-[\w-]+)?-creation|pack:[\w-]+|packs-(?:caractere|0[12])|maquette-reality-pack)$/u.test(texte)
     || /^(?:(?:res|user):\/\/|(?:\.\.?\/)?)[\w/.-]+\.(?:gd|cjs|js|json|png|wav|zip)$/u.test(texte)) return true;
   const debut = source.lastIndexOf('\n', position - 1) + 1;
   const fin = source.indexOf('\n', position);
