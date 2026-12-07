@@ -7,13 +7,18 @@
 // - Il ne lit jamais `rating` ni `potential` : seulement les fourchettes du staff
 //   (player-knowledge.cjs, `potentialRange`). Le staff peut donc se tromper.
 // - « Enfant du club » n'est PAS un statut officiel (rien à voir avec le JIFF, jiff.cjs) : c'est un
-//   jeune sorti du centre du club. Il se lit dans son identifiant, `youth-<club>-<saison>-<numéro>`,
-//   avec un numéro d'au moins 60000 (centre : 60000+, nouvelles générations : 70000+). Les jeunes
-//   créés pour boucher une feuille ou une compétition (numéros plus petits) n'en sont pas.
+//   jeune sorti du centre du club. Il se lit dans son identifiant, `youth-<club>-<saison>-<numéro>`.
+//   Numéros du centre : 0 à 14 (promotion annuelle `intakeYouth`, dist/development.js, dont la
+//   première d'une carrière neuve), 9000 à 19999 (remplaçant d'un jeune passé pro,
+//   dist/espoirs-pro-v77.js), 60000 et plus (groupes du centre 60000+, nouvelles générations 70000+,
+//   academy-groups.cjs). Écartés : 100+ et 500+ (renforts d'urgence), 300+ et 600+ (invités des
+//   compétitions Espoirs), 900+ (petits clubs), 20000+ (compléments des centres, academy.cjs).
+//   Limite : 300+ sert aussi à l'ancien accueil annuel des centres des autres clubs
+//   (ai-roster-cycle.js) ; ces jeunes-là ne sont pas reconnus.
 //
 // Autonome (aucune référence extérieure) : `(journeeJeunes.toString())()` marche dans le moteur.
 module.exports = function journeeJeunes() {
-  const CENTRE_SERIAL = 60000;
+  const duCentre = n => n <= 14 || (n >= 9000 && n < 20000) || n >= 60000;
   const A_LA_UNE = 3;
   const REFERENCE = 5;
   // Écart (points de milieu de fourchette) entre les meilleurs de la promotion et les meilleurs
@@ -22,7 +27,7 @@ module.exports = function journeeJeunes() {
 
   function formation(id) {
     const m = /^youth-(\d+)-(\d+)-(\d+)$/.exec(String(id));
-    if (!m || Number(m[3]) < CENTRE_SERIAL) return null;
+    if (!m || !duCentre(Number(m[3]))) return null;
     return { clubId: Number(m[1]), saison: Number(m[2]) };
   }
   const estEnfantDuClub = (player, clubId) => formation(player?.id)?.clubId === clubId;
