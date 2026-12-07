@@ -208,6 +208,10 @@ budget() {
     tests/vitesse-commandes-monde.cjs) echo 420s ;;
     # Effets des matchs simulés (#1585, mesure du suivi de loin) : carrière Monde, 8 semaines ; 102 s en local, 180 s dépassées en CI (PR #1590 et #1593, suite non touchée, runner lent) ; budget ≈ 4 fois, mesure, tolérance et référence inchangées.
     tests/effets-simules-mesure.cjs) echo 420s ;;
+    # Effets des sélections simulées (F2, #1608) : sélectionneur seul d'une saison jouée jour par jour jusqu'au 31/03 (242 camps), 538 s en local ; 180 s dépassées en CI (Suites 7/17). Budget ≈ 3 fois la mesure ; contrôles et seuils inchangés.
+    tests/selections-effets-simules.cjs) echo 1800s ;;
+    # Conversations avec les joueurs (#1587, #1601) : carrière Monde, 75 s en local (même mesure sur main et sur la PR F2 #1608) ; 180 s dépassées deux fois en CI sur la PR #1608 (Suites 1/17, runner lent). Budget ≈ 5 fois ; contrôles inchangés.
+    tests/conversations.cjs) echo 420s ;;
     # Mémoire des projections par domaine : trois carrières Monde successives (avec vérification, sans mémoire, avec), ~165 s en local chargé.
     tests/memo-projection-monde.cjs) echo 600s ;;
     # Stats réalistes de la fiche (4 journées Monde ; le défaut était 26 par erreur, d'où le dépassement de 900 s) : 285 s de CPU en local, ~5-7 min en CI.

@@ -110,10 +110,49 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   }
   const clubReleaseFrom = run('typeof CDWorldCareer !== "undefined" && typeof CDWorldCareer.clubReleaseFrom === "function" ? camp => CDWorldCareer.clubReleaseFrom(S, camp) : camp => camp.from');
   function write(profile) {
+    const avant = rencontresJouees();
     ctx.nativeNationalWrite = profile;
     try { run('S.national=JSON.parse(JSON.stringify(nativeNationalWrite))'); }
     finally { delete ctx.nativeNationalWrite; }
     noterSelections(profile);
+    effetsSelections(avant, profile);
+  }
+
+  // Effets des matchs de sélection (lot F2, décision de Léo du 07/12/2026) : toute rencontre internationale est simulée
+  // (career.advance pour les autres nations, career.play pour la sélection dirigée, résultat sans moteur de match) ;
+  // fatigue et blessures des joueurs de club alignés passent par le mécanisme commun (effets-simules.cjs) et restent au
+  // club (joueurs de S.clubs). Chaque camp d'une rencontre est compté une fois : les apparitions nouvelles d'une écriture
+  // (absentes de la carrière internationale d'avant). Une ligne de journal sans la marque `effetsSelections` (worker.cjs)
+  // se rejoue sans ces effets, comme avant ce lot. Tirages par empreinte, jamais Math.random ni le flux de la carrière.
+  const rencontresJouees = () => ctx.nativeAncienEffetsSelections === true ? null :
+    JSON.parse(run("JSON.stringify((S?.national?.career?.appearances??[]).map(r=>r.fixtureId+'/'+r.nation))"));
+  const empreinte = text => { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+  // Minutes d'un camp : les 15 premiers de `playedIds` sont les titulaires, les suivants les remplaçants entrés
+  // (international-career.cjs, playFixture) ; autant de titulaires remplacés que de remplaçants entrés, comme le suivi de loin.
+  function minutesSelection(row, cle) {
+    const titulaires = row.playedIds.slice(0, 15), entres = row.playedIds.slice(15);
+    const remplaces = new Set(titulaires.map(id => [empreinte(cle + '|remplace|' + id), id]).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1))
+      .slice(0, entres.length).map(([, id]) => id));
+    return [...titulaires.map(id => [id, remplaces.has(id) ? 55 + Math.floor(empreinte(cle + '|minutes|' + id) * 16) : 80]),
+      ...entres.map(id => [id, 10 + Math.floor(empreinte(cle + '|minutes|' + id) * 16)])];
+  }
+  function effetsSelections(avant, profile) {
+    const state = profile?.career;
+    if (!avant || !state || !Array.isArray(state.appearances)) return;
+    const vus = new Set(avant);
+    const groupes = state.appearances.filter(row => row.completed !== false && Array.isArray(row.playedIds) && !vus.has(row.fixtureId + '/' + row.nation))
+      .map(row => { const cle = 'selection|' + state.seed + '|' + row.fixtureId + '|' + row.nation; return { cle, joueurs: minutesSelection(row, cle) }; });
+    if (!groupes.length) return;
+    ctx.nativeEffetsSelection = groupes;
+    // Un appel par camp (incidents comptés par équipe, comme au moteur complet) ; renforts du vivier : figurants.
+    // Crochet de mesure en lecture seule (tests/selections-effets-simules.cjs) : état d'avant et joueurs du camp.
+    try {
+      run(`(()=>{if(typeof CDEffetsSimules==='undefined')return;const parId=new Map();for(const c of S.clubs)for(const p of c.players)parId.set(p.id,p);
+        for(const g of nativeEffetsSelection){const joueurs=[],figurants=[];for(const [id,minutes] of g.joueurs){const p=parId.get(id);if(p)joueurs.push({p,minutes});else figurants.push(minutes);}
+         const avant=typeof __mesureSelection==='function'?joueurs.map(({p})=>[p.condition,Number(p.injury)||0]):null;
+         CDEffetsSimules.appliquer(S,{cle:g.cle,joueurs,figurants});
+         if(avant)__mesureSelection(g,joueurs,avant);}})()`);
+    } finally { delete ctx.nativeEffetsSelection; }
   }
 
   // Notes des matchs internationaux joués (match-notes.cjs, même calcul que les clubs) : les deux
