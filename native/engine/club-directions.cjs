@@ -486,7 +486,8 @@ module.exports=function clubDirections(T,N){
   }
   return cache.get(c.id);
  }
- const onLoan=id=>state().loans.some(l=>l.playerId===id);
+ // Prêts de l'ordinateur et prêts de pros du club joué (prets-pros.cjs) : jamais reprêtés, vendus ni libérés.
+ const onLoan=id=>state().loans.some(l=>l.playerId===id)||(typeof pretsProsSortants==='function'?pretsProsSortants(S):[]).some(l=>l.id===id);
  // Club formateur : un joueur qu'il a lancé et vendu, de retour en fin de carrière.
  const formedBy=(c,p)=>state().watch.some(w=>w.playerId===p.id&&w.from===c.id)||(state().formed||[]).some(w=>w.playerId===p.id&&w.from===c.id);
  function wanted(buyer,plan,offer,ctx){

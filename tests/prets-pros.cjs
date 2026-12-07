@@ -81,7 +81,7 @@ test('Accepter : part de salaire, clause de rappel, réponse du joueur, mouvemen
   let o = offre(s, 'c0-pilier2', 1, { partAccueil: 60, interet: 70 });
   assert.throws(() => accepter(s, o, { partPreteur: 35 }), /ne paie pas autant/);
   assert.throws(() => accepter(s, o, { partPreteur: 42 }), /part du salaire invalide/);
-  assert.throws(() => accepter(s, o, { partPreteur: 40, rappel: true }), /refuse la clause/);
+  assert.throws(() => accepter(s, o, { partPreteur: 40, rappelDoublons: true }), /refuse la clause/);
   assert.throws(() => accepter(s, o, {}, '2026-09-20'), /expirée/);
   assert.deepEqual(accepter(s, o, { partPreteur: 40 }), { ok: true });
   assert.equal(ou(s, 'c0-pilier2'), 1);
@@ -161,11 +161,15 @@ test('Rappels : allers-retours entre divisions différentes, Élite-Élite seule
   K.rappeler(s, l.id, '2026-11-01'); K.renvoyer(s, l.id, '2026-11-08');
   assert.equal(l.allersRetours, 2);
   assert.throws(() => K.rappeler(s, l.id, '2027-04-07'), /date limite/);
-  // Élite → Élite : rappel refusé hors doublon, même avec la clause de rappel.
+  // Élite → Élite : la clause de rappel ne servirait jamais (refusée), seule la clause doublons est possible ;
+  // rappel refusé hors doublon.
   o = offre(s, 'c0-talonneur2', 1);
-  accepter(s, o, { rappel: true, rappelDoublons: true });
+  assert.throws(() => accepter(s, o, { rappel: true, rappelDoublons: true }), /rappel impossible entre deux clubs d’Élite/);
+  assert.throws(() => accepter(s, o, { rappel: true }), /rappel impossible entre deux clubs d’Élite/);
+  assert.equal(o.statut, 'ouverte');
+  accepter(s, o, { rappelDoublons: true });
   const m = s.pretsPros.prets[1];
-  assert.throws(() => K.rappeler(s, m.id, '2026-11-10'), /interdit entre ces deux divisions/);
+  assert.throws(() => K.rappeler(s, m.id, '2026-11-10'), /aucune clause de rappel/);
   // Doublon : un joueur du club joué est retenu par sa sélection ce jour-là.
   s.national = { career: { callups: [{ from: '2026-11-01', through: '2026-11-30', playerIds: ['c0-ailier0'] }] } };
   assert.equal(K.periodeDoublon(s, 0, '2026-11-10'), true); assert.equal(K.periodeDoublon(s, 0, '2026-12-10'), false);
@@ -228,4 +232,22 @@ test('Club joué hors des divisions LNR : prêts fermés', () => {
     assert.equal(K.ouvert(s), false);
     assert.throws(() => K.creer(s), /réservés/);
   }
+});
+
+test('Liste commune des prêtés (marché, ventes, clubs de l’ordinateur) : en cours et rappelés, vide sans état', () => {
+  const sortants = new Function(domaine.prelude + ';return pretsProsSortants;')();
+  const s = carriere();
+  assert.deepEqual(sortants(s), []);
+  assert.deepEqual(sortants(null), []);
+  accepter(s, offre(s, 'c0-pilier2', 3, { interet: 90 }), { rappel: true });
+  accepter(s, offre(s, 'c0-talonneur2', 4));
+  K.rappeler(s, s.pretsPros.prets[0].id, '2026-10-01');
+  s.clubs[4].players = s.clubs[4].players.filter(p => p.id !== 'c0-talonneur2');
+  s.worldMode.week++; K.semaine(s, '2026-10-05');
+  // Le rappelé reste concerné par son prêt ; le prêt interrompu ne compte plus.
+  assert.deepEqual(sortants(s), [{ id: 'c0-pilier2', from: 0, to: 3, season: 1 }]);
+  s.pretsPros.prets[0].statut = 'en-cours';
+  assert.deepEqual(sortants(s).map(l => l.id), ['c0-pilier2']);
+  s.pretsPros.prets[0].saison = 0;
+  assert.deepEqual(sortants(s), []);
 });

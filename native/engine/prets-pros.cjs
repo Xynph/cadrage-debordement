@@ -205,6 +205,8 @@ function factory(){
   check(quotas(s,st,s.club,o.club).ok,'quota de prêts atteint.');
   check(int(partPreteur,0,100)&&partPreteur%REGLES.pasPart===0,'part du salaire invalide.');
   check(partPreteur>=100-o.partAccueil,'le club d’accueil ne paie pas autant.');
+  // Clause de rappel qui ne pourrait jamais servir (deux clubs d'Élite : retour seulement pendant un doublon) : refusée.
+  check(!rappel||allersRetours(s,{de:s.club,vers:o.club}),'rappel impossible entre deux clubs d’Élite hors doublon : choisis la clause doublons.');
   check((!rappel&&!rappelDoublons)||o.interet>=REGLES.seuilClauseRappel,'le club d’accueil refuse la clause de rappel.');
   const refus=reponseJoueur(s,p,o);
   if(refus){o.statut='refusee-joueur';o.raison=refus;return {ok:false,raison:refus};}
@@ -362,4 +364,8 @@ function factory(){
  }
  return {REGLES,project,validate,execute,installHooks,run,creer,division,ouvert,eligible,quotas,lister,offresSemaine,reponseJoueur,accepter,refuser,rappeler,renvoyer,allersRetours,periodeDoublon,semaine,finSaison,clubSuivi,limite};
 }
-module.exports={files,commands,factory};
+// Joueurs concernés par un prêt de pro de la saison (en cours ou rappelé), au format des prêts du centre ({id, from, to,
+// season}) : le marché (interclub-market.cjs, vente-joueurs.cjs, calendrier-mutations.cjs) et les clubs de l'ordinateur
+// (club-directions.cjs, ai-roster-cycle.js) ne les achètent, vendent, libèrent ni reprêtent. Sans S.pretsPros : liste vide.
+const prelude=`function pretsProsSortants(s){const l=s&&s.pretsPros&&s.pretsPros.prets;return Array.isArray(l)?l.filter(x=>x.saison===s.season&&(x.statut==='en-cours'||x.statut==='rappele')).map(x=>({id:x.joueur,from:x.de,to:x.vers,season:x.saison})):[];}`;
+module.exports={files,commands,factory,prelude};

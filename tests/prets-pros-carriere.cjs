@@ -47,27 +47,35 @@ test('Banc d’essai : offre d’un club français, prêt accepté, remboursemen
     assert.equal(ids.length, 6);
     for (const id of ids) jeu.call('pret_pro_lister', { playerId: id, oui: true });
     assert.deepEqual(lire(jeu, 'S.pretsPros.liste.map(x=>x.id)'), ids);
+    // Offres que le joueur accepterait (réponse du domaine, sans tirage) : jusqu'à huit semaines.
+    const acceptables = "S.pretsPros.offres.filter(o=>o.statut==='ouverte'&&nativeSystems.domain('pretsPros').reponseJoueur(S,S.clubs[S.club].players.find(p=>p.id===o.joueur),o)===null)";
     let offres = [];
-    for (let w = 0; w < 6 && !offres.length; w++) {
+    for (let w = 0; w < 8 && !offres.length; w++) {
       jeu.regler(jeu.call('finish_round'));
-      offres = lire(jeu, "S.pretsPros.offres.filter(o=>o.statut==='ouverte')");
+      offres = lire(jeu, acceptables);
     }
-    assert.ok(offres.length > 0, 'au moins une offre en six semaines');
+    assert.ok(offres.length > 0, 'au moins une offre acceptable en huit semaines');
     const divisions = lire(jeu, 'Object.fromEntries(Object.entries(S.worldMode.leagues).flatMap(([k,l])=>l.members.map(id=>[id,k])))');
-    for (const o of offres) { assert.ok(FRANCE.includes(divisions[o.club]), 'club français : ' + divisions[o.club]); assert.notEqual(o.club, CLUB); }
-    const o = offres[0], joueur = o.joueur;
+    for (const o of lire(jeu, "S.pretsPros.offres")) { assert.ok(FRANCE.includes(divisions[o.club]), 'club français : ' + divisions[o.club]); assert.notEqual(o.club, CLUB); }
+    const o = offres[0], joueur = o.joueur, J = JSON.stringify(joueur);
+    t.diagnostic('offre ' + JSON.stringify(o));
     jeu.call('pret_pro_accepter', { offreId: o.id, partPreteur: 100 - o.partAccueil, rappel: false, rappelDoublons: false });
-    const refus = lire(jeu, 'S.pretsPros').offres.find(x => x.id === o.id).statut === 'refusee-joueur';
-    t.diagnostic('offre ' + JSON.stringify(o) + (refus ? ' refusée par le joueur' : ' acceptée'));
-    if (!refus) {
-      assert.equal(lire(jeu, `S.clubs[${o.club}].players.some(p=>p.id===${JSON.stringify(joueur)})`), true);
-      assert.equal(lire(jeu, `S.clubs[S.club].players.some(p=>p.id===${JSON.stringify(joueur)})`), false);
-      assert.equal(lire(jeu, `nativeSystems.domain('pretsPros').clubSuivi(S,${o.club})`), true);
-      jeu.regler(jeu.call('finish_round'));
-      const l = lire(jeu, 'S.pretsPros.prets[0]');
-      assert.equal(l.statut, 'en-cours'); assert.ok(l.semaines.length >= 1);
-      if (o.partAccueil < 100) assert.ok(l.rembourse > 0, 'part du salaire remboursée');
-    }
+    assert.equal(lire(jeu, `S.clubs[${o.club}].players.some(p=>p.id===${J})`), true);
+    assert.equal(lire(jeu, `S.clubs[S.club].players.some(p=>p.id===${J})`), false);
+    assert.equal(lire(jeu, `nativeSystems.domain('pretsPros').clubSuivi(S,${o.club})`), true);
+    // Marché : pas de rachat de son propre prêté (affaire refusée, marché entre clubs bloqué), ni vente, ni libération,
+    // ni reprêt par les clubs de l'ordinateur.
+    const devis = jeu.brut('affaire_devis', { playerId: joueur, sellerId: o.club });
+    assert.equal(devis.ok, false); assert.match(devis.error, /prêt/);
+    assert.equal(lire(jeu, `pretsProsSortants(S).some(l=>l.id===${J}&&l.from===S.club&&l.to===${o.club})`), true);
+    assert.equal(lire(jeu, `(nativeSystems.domain('interclubMarket').project().candidates||[]).find(c=>(c.id??c.playerId)===${J})?.reason??'absent'`).match(/prêt|absent/) !== null, true);
+    assert.equal(lire(jeu, `venteLoans().has(${J})`), true);
+    assert.equal(lire(jeu, `aiRosterRoomPicks(S.clubs[${o.club}],1e9,new Set(),0).some(p=>(p.id??p)===${J})`), false);
+    jeu.regler(jeu.call('finish_round'));
+    const l = lire(jeu, 'S.pretsPros.prets[0]');
+    assert.equal(l.statut, 'en-cours', 'toujours prêté après la semaine (ni vendu ni libéré)'); assert.ok(l.semaines.length >= 1);
+    assert.equal(lire(jeu, `S.clubs[${o.club}].players.some(p=>p.id===${J})`), true);
+    if (o.partAccueil < 100) assert.ok(l.rembourse > 0, 'part du salaire remboursée');
     graine = jeu.bridge.vm.seed();
     etatAvant = lire(jeu, '{prets:S.pretsPros,clubs:S.clubs.map(c=>c.players.map(p=>p.id).join())}');
     notees = lignes(partie);

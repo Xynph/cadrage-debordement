@@ -22,6 +22,7 @@ function bootstrap(){
  function accordManager(masculin,feminin){return typeof S!=='undefined'&&S&&S.identiteManager&&S.identiteManager.genre==='f'?feminin:masculin;}
  ${accordsManager.prelude}
  ${domains.clubMail.prelude}
+ ${domains.pretsPros.prelude}
  ${domains.affairesTransferts.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
