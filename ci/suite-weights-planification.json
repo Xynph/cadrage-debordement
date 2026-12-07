@@ -111,6 +111,7 @@
     "tests/echeancier-pret-proprietaire.cjs": 52,
     "tests/ecrans-limites-moteur.cjs": 21,
     "tests/ecrans-limites-revue.cjs": 37,
+    "tests/effets-simules-mesure.cjs": 200,
     "tests/engagements-differes-plafond.cjs": 58,
     "tests/epcr-preparation-bandeau.cjs": 20,
     "tests/epcr-preparation-historique.cjs": 15,
