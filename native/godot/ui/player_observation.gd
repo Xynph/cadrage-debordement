@@ -41,5 +41,5 @@ static func request(app: Control,person: Dictionary) -> void:
 	var scouting: Dictionary = person.scouting
 	var context: Variant = scouting.get("context")
 	if not context is Dictionary: return
-	app.confirm("Observer "+str(person.get("name","ce joueur")),"Frais : %s. Délai : %s. Le rapport sera disponible à la fin de la mission." % [G.euros(scouting.get("cost",0)),delay(scouting)],func():
-		app._command("observe_player",{"playerId":player_id(person),"confirmed":true,"context":context.duplicate(true)}))
+	# Clic direct (règle du 23/11) : frais et délai se lisent dans l'infobulle du bouton avant le clic, aucune boîte de confirmation.
+	app._command("observe_player",{"playerId":player_id(person),"confirmed":true,"context":context.duplicate(true)})

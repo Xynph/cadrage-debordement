@@ -107,7 +107,7 @@ func verify_club() -> void:
 	var today: String = app.model.meta.calendarToday
 	var played := fixture("today", today, "FIJ", {"home":42, "away":12})
 	var next := fixture("next", "2026-08-30", "ENG")
-	var games: Array = [fixture("historic", "2026-08-01", "WAL"), played, next]
+	var games: Array = [fixture("historic", "2026-07-04", "WAL"), played, next]
 	for day in range(1, 16):
 		games.append(fixture("future-"+str(day), "2026-09-%02d" % day, "IRE"))
 	var international: Dictionary = app.model.international

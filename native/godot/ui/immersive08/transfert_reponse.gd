@@ -16,7 +16,8 @@ static func notre_offre(a: Dictionary) -> Dictionary:
 	var echanges: Array = a.get("echanges", []) if a.get("echanges") is Array else []
 	for i in range(echanges.size() - 1, -1, -1):
 		var e: Dictionary = echanges[i]
-		if str(e.get("de", "")) == "nous" and str(e.get("kind", "")) == "offre": return e
+		# Indemnité seulement : un ancien accord rouvert garde aussi nos offres de salaire à l'agent (eur_sem).
+		if str(e.get("de", "")) == "nous" and str(e.get("kind", "")) == "offre" and str(e.get("unite", "eur")) != "eur_sem": return e
 	return {}
 
 static func construire(app: Control, cadre: Control, titre: Label, courant: Dictionary) -> void:
@@ -41,7 +42,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	# Rival en lice : surenchérir (léger / fort) ou se retirer ; perdue : état fermé avec l'écusson du rival.
 	if T.rival_en_lice(a): T.bandeau_rival(app, cadre, zone_bas, a, "reponse")
 	elif statut == "perdu": T.ferme_perdu(app, cadre, Rect2(zone_bas.position, Vector2(zone_bas.size.x, 200)), a, "reponse")
-	else:
+	elif statut != "abandonne":
 		# Autres clubs et période : lus dans le devis (consultation, rien n'est écrit).
 		var d := T.devis_offre(app, player_id, int(float(str(club_id))))
 		if not d.is_empty(): _contexte(app, cadre, Rect2(corps.position.x, corps.position.y + 266, corps.size.x, 150), d, str(a.get("id", "")))
@@ -55,7 +56,10 @@ static func _demande(app: Control, cadre: Control, zone: Rect2, a: Dictionary, c
 	T.propositions(fond, 28, 14, int(prop.get("n", 0)), int(prop.get("max", 3)), "Transfert_reponse_propositions")
 	var disponible := int(Budget.data(app.model).get("disponible", 0))
 	var x_offre := 760.0
-	if demande != null and statut != "refuse":
+	if statut == "abandonne":
+		T.legende(fond, 184, 76, nom_club, 700)
+		T.pastille(fond, 184, 100, str(T.MOT_STATUT.abandonne), Charte.IVOIRE_3, "glyphe:×", "Transfert_reponse_refus")
+	elif demande != null and statut != "refuse":
 		T.legende(fond, 184, 76, "%s demande au moins" % nom_club, 700)
 		var montant_demande := T.chiffre(fond, 184, 176, T.argent(demande), Pieces.ORANGE, 92, 720)
 		montant_demande.name = "Transfert_reponse_demande_montant"
@@ -99,7 +103,7 @@ static func _contexte(app: Control, cadre: Control, zone: Rect2, d: Dictionary, 
 static func _pied(app: Control, cadre: Control, a: Dictionary, demande: Variant, statut: String, etape: int) -> void:
 	var id := str(a.get("id", ""))
 	var prop: Dictionary = a.get("propositions", {"n": 0, "max": 3}) if a.get("propositions") is Dictionary else {"n": 0, "max": 3}
-	if statut == "perdu":
+	if statut in ["perdu", "abandonne"]:
 		T.pied(app, cadre, "reponse", func(): Pages.retour(app))
 		return
 	# Rival en lice : seules les surenchères (bandeau) et « Se retirer » ; offre, demande et revoir attendent.
@@ -107,9 +111,8 @@ static func _pied(app: Control, cadre: Control, a: Dictionary, demande: Variant,
 		T.pied(app, cadre, "reponse", func(): Pages.retour(app), func(): T.envoyer(app, "affaire_abandonner", {"id": id}), "Se retirer")
 		return
 	var gauche := T.pied(app, cadre, "reponse", func(): Pages.retour(app), func(): T.envoyer(app, "affaire_abandonner", {"id": id}))
-	if etape >= 3 or statut in ["conclu", "abandonne"]:
-		var suite := T.action(cadre, Rect2(gauche - 340, T.PIED_Y, 320, 52), "Suivre l’affaire", "Transfert_reponse_suite", func(): T.ouvrir_affaire(app, a), true)
-		suite.disabled = statut == "abandonne"
+	if etape >= 3 or statut == "conclu":
+		T.action(cadre, Rect2(gauche - 340, T.PIED_Y, 320, 52), "Suivre l’affaire", "Transfert_reponse_suite", func(): T.ouvrir_affaire(app, a), true)
 		return
 	gauche -= 20
 	if demande != null and statut != "refuse":

@@ -33,6 +33,32 @@ func wait_engine() -> void:
 	app.timer.stop()
 	await settle()
 
+## Installations : « Engager » part tout de suite (clic direct), sans boîte ni bloc de confirmation ; le coût se lit sur la tuile.
+func installations_direct() -> void:
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await overview()
+	(node("ClubTab_infrastructure") as Button).pressed.emit()
+	await settle(12)
+	shot("club-installations-1920x1080")
+	root.size = Vector2i(1280, 720)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	app._render()
+	await settle(12)
+	shot("club-installations-1280x720")
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	app._render()
+	await settle(12)
+	var engager := node("ClubFacilityQuote") as Button
+	check(engager != null and engager.text.to_lower() == "engager", "Installations : bouton « Engager » (clic direct) : " + ("absent" if engager == null else engager.text))
+	if engager == null: return
+	# Le devis peut être non engageable (phase, trésorerie : le moteur arbitre) : le clic part quand même, sans boîte.
+	check(node("ClubFacilityNextLevel") != null, "Installations : coût et niveau suivant lus sur la tuile avant le clic")
+	engager.pressed.emit()
+	check(app.last_command == "club_facility_upgrade" and node("ClubConfirmation") == null and windows().is_empty(), "Installations : le clic envoie la commande, sans confirmation (bouton " + ("grisé dans cette carrière : clic simulé, le moteur arbitre" if engager.disabled else "actif") + ", " + str(app.last_command) + ")")
+	await wait_engine()
+
 func command(id: String, payload: Dictionary = {}) -> bool:
 	check(app._command(id, payload), "Commande acceptée · " + id)
 	await wait_engine()
@@ -103,6 +129,7 @@ func run() -> void:
 	await staff_open()
 	check(node("CarnetStaff") != null and windows().is_empty(), "Staff à 1280 × 720 : tableau, aucune fenêtre")
 	shot("club-staff-1280x720")
+	await installations_direct()
 	finish()
 
 func staff_open() -> void:

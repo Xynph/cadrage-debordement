@@ -292,7 +292,7 @@ func _date_provenance(content: VBoxContainer, fixture: Dictionary) -> void:
 		"published-phase-day": "Jour de phase publié",
 		"published-window": "Date retenue dans la fenêtre publiée",
 		"published-provisional": "Date provisoire publiée",
-		"rfu-card": "Date publiée par la RFU",
+		"rfu-card": "Date publiée par la Fédération anglaise",
 		"club-announced-stage-date": "Date de phase annoncée par le club",
 	}.get(fixture.get("dateSource", ""), "")
 	if not source.is_empty(): content.add_child(C.wrap(source, 20, C.MUTED))
@@ -304,8 +304,8 @@ func _date_provenance(content: VBoxContainer, fixture: Dictionary) -> void:
 		content.add_child(C.wrap("Heure locale · " + timezone,20,C.MUTED))
 		var kickoff_source: String = {
 			"published": "Horaire publié",
-			"rfu_fixture_card": "Horaire publié dans la fiche RFU",
-			"rfu_match_centre": "Horaire publié dans le centre de match RFU",
+			"rfu_fixture_card": "Horaire publié dans la fiche de la Fédération anglaise",
+			"rfu_match_centre": "Horaire publié dans le centre de match de la Fédération anglaise",
 		}.get(fixture.get("kickoffSource", ""), "")
 		if not kickoff_source.is_empty(): content.add_child(C.wrap(kickoff_source, 20, C.MUTED))
 

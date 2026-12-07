@@ -157,7 +157,7 @@ static func type_competition(id: String, phase: String = "") -> String:
 	if phase in ["semi", "quarter", "barrage", "playoff"]: return "barrages"
 	if "world" in x or "rwc" in x or "coupe-du-monde" in x: return "coupe-du-monde"
 	if "nation" in x or "six" in x or "tournoi" in x or "rugby-championship" in x or "test" in x: return "tournoi-nations"
-	if "epcr" in x or "europ" in x or "champions" in x or "challenge" in x: return "coupe-europe"
+	if "europ" in x or "champions" in x or "challenge" in x: return "coupe-europe"
 	if "cup" in x or "coupe" in x: return "coupe-nationale"
 	return "championnat"
 

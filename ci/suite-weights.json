@@ -17,11 +17,15 @@
       "tests/staff-double-paie-semaine.cjs": 265,
       "tests/suspendu-purge.cjs": 359,
       "tests/suspendu-purge-monde.cjs": 520,
+      "tests/demande-unique-journal-main.cjs": 260,
+      "tests/demande-unique-corrections.cjs": 120,
+      "tests/reprise-monde-barrages-japon.cjs": 270,
       "tests/feuille-fm-2.cjs": 133,
       "tests/feuille-fm-3.cjs": 136,
       "tests/feuille-fm-6.cjs": 139,
       "tests/feuille-fm-9.cjs": 102,
       "tests/a2r-president.cjs": 49,
+      "tests/horloge-journee.cjs": 200,
       "tests/academy-follow-up-career.cjs": 79,
       "tests/accord-libre-repris.cjs": 68,
       "tests/affaires-concurrence.cjs": 45,
@@ -455,7 +459,7 @@
     }
   },
   "godot": {
-    "source": "médiane des wall_s CD_CPU_PROFILE des jobs Godot de 4 runs du 27-28/11/2026 (batteries complètes), +15 % ; suites non mesurées alors : poids gardé du profil du 26/11 ; relevé du 02/12/2026 : banc-lisible (médiane 122 s sur 3 runs), suivi-touche (113 s) et transfert-bilan (120 s), suites sans poids, mesure + 15 % ; guide-integration (82,4 s) et guide-integration-2 (73,2 s), coupées le 02/12/2026 : mesure LOCALE (PC, 2 passages après rebase) + 15 %, à remplacer par la mesure en ligne ; portées champ (86 s) et champ-compact (76 s) de godot-immersive08, ajoutées le 02/12/2026 : mesure LOCALE (PC, moyenne de 2 passages) + 15 %, à remplacer par la mesure en ligne ; relevé du 03/12/2026 : analytics Monde avec SDK, mesure locale Windows + 15 %, à remplacer par la mesure en ligne ; 04/12/2026 : season-recap (poids repris de la section js, 477 s, mesures main 376 à 679 s sur 26 runs), suite JS non lancée par les jobs Godot, pour l'outil en ligne (ci/en-ligne.sh) seulement, limite 2 × poids ; répartition et limites de la CI inchangées, accord du directeur",
+    "source": "médiane des wall_s CD_CPU_PROFILE des jobs Godot de 4 runs du 27-28/11/2026 (batteries complètes), +15 % ; suites non mesurées alors : poids gardé du profil du 26/11 ; relevé du 02/12/2026 : banc-lisible (médiane 122 s sur 3 runs), suivi-touche (113 s) et transfert-bilan (120 s), suites sans poids, mesure + 15 % ; guide-integration (82,4 s) et guide-integration-2 (73,2 s), coupées le 02/12/2026 : mesure LOCALE (PC, 2 passages après rebase) + 15 %, à remplacer par la mesure en ligne ; portées champ (86 s) et champ-compact (76 s) de godot-immersive08, ajoutées le 02/12/2026 : mesure LOCALE (PC, moyenne de 2 passages) + 15 %, à remplacer par la mesure en ligne ; relevé du 03/12/2026 : analytics Monde avec SDK, mesure locale Windows + 15 %, à remplacer par la mesure en ligne ; 04/12/2026 : season-recap (poids repris de la section js, 477 s, mesures main 376 à 679 s sur 26 runs), suite JS non lancée par les jobs Godot, pour l'outil en ligne (ci/en-ligne.sh) seulement, limite 2 × poids ; répartition et limites de la CI inchangées, accord du directeur ; 05/12/2026 : demande-unique-journal-main (260 s) et calendrier-mutations (777 s), poids repris de la section js, pour l’outil en ligne seulement (coupées à 300 s faute de poids dans cette section), limite 2 × poids",
     "runs": [
       46014923666,
       46079547943,
@@ -657,6 +661,8 @@
       "tests/native-club-support-ui.cjs": 116,
       "tests/office-youth-review-reminders.cjs": 20,
       "tests/performance-analysis.cjs": 172,
+      "tests/demande-unique-journal-main.cjs": 260,
+      "tests/calendrier-mutations.cjs": 777,
       "tests/season-recap.cjs": 477,
       "tests/small-window-contracts.cjs": 111
     }

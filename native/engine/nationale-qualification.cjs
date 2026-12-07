@@ -78,7 +78,7 @@ function factory(editionIds = {
     const unknownLabel = unverified === 1 ? '1 carte non vérifiée' : unverified + ' cartes non vérifiées';
     const estimateCount = estimates.A + estimates.B + estimates.C;
     const notice = {
-      title: 'Qualifications FFR',
+      title: 'Qualifications FNR',
       summary: `B/C vérifiées ${bc}/${limits.bc} · C vérifiées ${c}/${limits.c}`,
       detail: `${unknownLabel} · ${detail}`,
       estimates: estimateCount > 0 ? `Estimations documentées · A ${estimates.A} · B ${estimates.B} · C ${estimates.C}` : null,

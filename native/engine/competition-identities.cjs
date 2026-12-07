@@ -59,6 +59,13 @@ const YOUTH={
 const TEAMS={lions:'Sélection des Îles britanniques'};
 const TROPHY={name:'Le Grand Bouclier',short:'Grand Bouclier'};
 const QUOTAS={formes:'quota de joueurs formés',qualifies:'quota de joueurs qualifiés'};
+// Fédérations et organismes du jeu de base (lot N2) : noms inventés, jamais les vrais sigles. `sigle` sert aux libellés courts.
+const ORGS=Object.freeze({
+ fr_federation:{nom:'Fédération nationale de rugby',court:'la Fédération',sigle:'FNR'},
+ fr_ligue:{nom:'Ligue professionnelle de rugby',court:'la Ligue',sigle:'LPR'},
+ eng_federation:{nom:'Fédération anglaise de rugby',court:'la Fédération anglaise',sigle:'FAR'},
+ coupes_continentales:{nom:'Commission des coupes continentales',court:'la Commission',sigle:'CCC'}
+});
 
 // Nom complet / court d'un id de compétition (clubs, internationales, jeunes) ; undefined si inconnu.
 function nameOf(id){
@@ -161,4 +168,4 @@ function apply(model,identities){
  }
 }
 
-module.exports={extras,allIds,allowed,presentation,apply,replacements,baseName,deChampionnat,nameOf,shortOf,YOUTH,TEAMS,TROPHY,QUOTAS};
+module.exports={extras,allIds,allowed,presentation,apply,replacements,baseName,deChampionnat,nameOf,shortOf,YOUTH,TEAMS,TROPHY,QUOTAS,ORGS};

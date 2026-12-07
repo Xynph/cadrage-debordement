@@ -23,8 +23,14 @@ test('sélectionneur seul : jamais de décision « La reprise » au 20/07 ni au 
     for (const jour of ['2026-07-13', '2026-07-20', '2026-07-27']) {
       // Avance jusqu'à la date, un arrêt après l'autre ; chaque arrêt doit être possible.
       for (let n = 0; n < 20 && model.meta.calendarToday < jour; n++) {
-        controler(model, nation + ' ' + model.meta.calendarToday);
-        const r = jeu.brut('advance_until_event', { fromDate: model.meta.calendarToday });
+        // Nommé avant le 17/08, le sélectionneur joue les matchs d'été de sa sélection (lot B, 07/12/2026) : le jour du
+        // match, il le joue (comme anneeComplete), sinon « Continuer ».
+        const match = model.international.currentManagedFixture;
+        const matchDuJour = !!match && match.date === model.meta.calendarToday;
+        controler(model, nation + ' ' + model.meta.calendarToday, matchDuJour);
+        const r = matchDuJour
+          ? jeu.brut('national_play_match', { fromDate: match.date, fixtureId: match.id })
+          : jeu.brut('advance_until_event', { fromDate: model.meta.calendarToday });
         assert.equal(r.ok, true, nation + ' ' + model.meta.calendarToday + ' : ' + r.error);
         model = r.model;
         assert.notEqual(model.meta.advanceUntilEvent?.stop?.kind, 'decision', nation + ' : arrêt « Décision attendue » pour un sélectionneur seul');

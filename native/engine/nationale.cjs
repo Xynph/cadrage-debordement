@@ -442,7 +442,7 @@ function factory(geometry) {
 
   function lineupCards(cards) {
     fail(Array.isArray(cards) && cards.length <= 23 &&
-      Array.from(cards).every(c => c === null || ['A', 'B', 'C'].includes(c)), 'carte FFR invalide');
+      Array.from(cards).every(c => c === null || ['A', 'B', 'C'].includes(c)), 'carte FNR invalide');
     const b = cards.filter(c => c === 'B').length;
     const c = cards.filter(c => c === 'C').length;
     const unknown = cards.filter(c => c === null).length;
