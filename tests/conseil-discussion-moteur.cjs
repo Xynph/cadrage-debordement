@@ -40,6 +40,10 @@ test('Monde : cinq dirigeants projetés et discussion complète sur le rendez-vo
       assert.ok(Number.isInteger(p.age) && p.age >= 48 && p.age <= 72, 'âge : ' + p.key);
     }
     assert.equal(new Set(people.map(p => p.name)).size, 5, 'cinq noms différents');
+    // Trésorier, commercial et formation ne reprennent aucun nom de famille de la table (sur tous les clubs) ; le
+    // président et le directeur sportif gardent ceux, enregistrés, de la direction.
+    const doubles = jeu.bridge.vm.run(`(()=>{const out=[];for(const c of S.clubs){const f=nativeClubDirections.boardPeople(c.id).map(p=>p.name.trim().split(/\\s+/).pop().toLowerCase());if([0,1,4].some(i=>f.indexOf(f[i])!==f.lastIndexOf(f[i])))out.push(c.id+':'+f.join(','));}return out})()`);
+    assert.deepEqual([...doubles], [], 'noms de famille répétés');
     const avant = hashS(jeu);
     assert.deepEqual(jeu.call('snapshot').clubLife.clubStrategy.board.people, people, 'mêmes dirigeants à chaque lecture');
     assert.equal(hashS(jeu), avant, 'la projection des dirigeants n\'écrit rien dans la carrière');
