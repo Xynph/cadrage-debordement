@@ -1,5 +1,5 @@
 extends RefCounted
-## Club › Histoire : barre des sous-onglets (Saisons, Records, Légendes ; Anciens et recrues viendra s'y ajouter) et
+## Club › Histoire : barre des sous-onglets (Saisons, Records, Légendes, Anciens et recrues) et
 ## page Records, option C validée par Léo (07/12/2026) : « Record | À ton arrivée | Aujourd'hui | Qui s'en approche ».
 ## Données : model.recordsClub (contrat docs/records-club-contrat.md). Rose = avec toi, gris = avant toi, « – » = inconnu.
 ## Un nom de joueur présent dans le jeu ouvre sa fiche (comme l'Effectif) ; sans défilement ni texte coupé.
@@ -13,7 +13,7 @@ const Competition = preload("res://ui/immersive08/competition_canvas.gd")
 
 const KEY := "club_history_sub"
 ## Sous-onglets existants, dans l'ordre de la barre : [clé, libellé]. Les suivants s'ajoutent ici.
-const SOUS_ONGLETS := [["saisons", "Saisons"], ["records", "Records"], ["legendes", "Légendes"]]
+const SOUS_ONGLETS := [["saisons", "Saisons"], ["records", "Records"], ["legendes", "Légendes"], ["devenus", "Anciens et recrues"]]
 const ROSE := Color("f07aa8")
 const GRIS := Color("8f9c97")
 const ORANGE := Color("f39a45")
@@ -48,9 +48,11 @@ static func _n(etiquette: Label, nom: String) -> Label:
 	etiquette.name = nom
 	return etiquette
 
-## Sous-onglets montrés : « Légendes » seulement quand le moteur en fournit (model.legendesClub).
+## Sous-onglets montrés : « Légendes » et « Anciens et recrues » seulement quand le moteur les fournit.
+const DONNEES := {"legendes": "legendesClub", "devenus": "devenusClub"}
+
 static func onglets(app: Control) -> Array:
-	return SOUS_ONGLETS.filter(func(o: Array) -> bool: return o[0] != "legendes" or app.model.get("legendesClub") is Dictionary)
+	return SOUS_ONGLETS.filter(func(o: Array) -> bool: return not DONNEES.has(o[0]) or app.model.get(DONNEES[o[0]]) is Dictionary)
 
 static func actif(app: Control) -> String:
 	var cle := str(app.management_ui.get(KEY, "saisons"))
