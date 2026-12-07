@@ -6,6 +6,7 @@ extends RefCounted
 const BanqueImages = preload("res://ui/banque_images.gd")
 const RoomIdentity = preload("res://ui/contextual/rooms/room_identity.gd")
 const SHADER = preload("res://shaders/recoloration.gdshader")
+const Maillot = preload("res://ui/maillot.gd")
 const MOTIFS := ["uni", "cerceaux", "bandes-verticales", "quartiers", "chevron", "ceinture", "manches-contrastees", "col-poignets-contrastes"]
 const BAS := ["uni", "bande", "deux-bandes"]
 const ECUSSONS := ["bouclier-classique", "bouclier-moderne", "blason-banniere", "rond", "ovale", "hexagone", "losange", "etoile"]
@@ -58,7 +59,25 @@ static func image(id: String, base: Color, motif_couleur: Color, taille: Vector2
 	rect.set_meta("banque_image", id)
 	return rect
 
+## Maillot dessiné d'un club créé (clé `maillots`, ui/maillot.gd) : le domicile, de face avec son blason ou de dos.
+## null pour tout club existant : ses images ne changent pas.
+static func _dessine(club: Dictionary, piece: String, taille: Vector2) -> TextureRect:
+	var jeux := Maillot.jeux_de(_identite(club))
+	if jeux.is_empty(): return null
+	var largeur := clampi(roundi(maxf(taille.x, taille.y)) if taille != Vector2.ZERO else 256, 96, 640)
+	var tex: Texture2D
+	match piece:
+		"short": tex = Maillot.texture_short(jeux.domicile, largeur)
+		"chaussettes": tex = Maillot.texture_chaussettes(jeux.domicile, largeur)
+		"dos": tex = Maillot.texture(jeux.domicile, largeur, null, true, int(jeux.get("numero", 10)), str(jeux.get("nomDos", "")))
+		_: tex = Maillot.texture(jeux.domicile, largeur, _identite(club).get("blason"))
+	var rect := Maillot.controle(tex, taille)
+	rect.name = {"face": "ClubKitShirt", "dos": "ClubKitShirtBack"}.get(piece, "ClubKit" + piece.capitalize())
+	return rect
+
 static func maillot(club: Dictionary, taille: Vector2 = Vector2.ZERO) -> TextureRect:
+	var cree := _dessine(club, "face", taille)
+	if cree != null: return cree
 	var c := couleurs(club)
 	var rect := image("maillot-%s-face" % motif(club), c[0], c[1], taille)
 	if rect != null: rect.name = "ClubKitShirt"
@@ -101,6 +120,8 @@ static func ecusson(club: Dictionary, largeur: int = 56, seuil_initiales: float 
 ## Short et chaussettes : short dans l'encre de contraste (liseré à la couleur du club), chaussettes à la
 ## couleur du club (bandes dans l'encre). Variante stable par club.
 static func bas(club: Dictionary, piece: String, taille: Vector2 = Vector2.ZERO) -> TextureRect:
+	var cree := _dessine(club, piece, taille)
+	if cree != null: return cree
 	var c := couleurs(club)
 	var variante: String = BAS[(_graine(club) / 11) % BAS.size()]
 	var id := "%s-%s-face" % [piece, variante]
@@ -119,7 +140,9 @@ static func planche(club: Dictionary, hauteur: float = 300.0) -> Control:
 	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var c := couleurs(club)
-	for piece: Control in [face, image("maillot-%s-dos" % motif(club), c[0], c[1], Vector2(hauteur, hauteur)), bas(club, "short", Vector2(hauteur * 0.8, hauteur * 0.8)), bas(club, "chaussettes", Vector2(hauteur * 0.6, hauteur * 0.8))]:
+	var dos := _dessine(club, "dos", Vector2(hauteur, hauteur))
+	if dos == null: dos = image("maillot-%s-dos" % motif(club), c[0], c[1], Vector2(hauteur, hauteur))
+	for piece: Control in [face, dos, bas(club, "short", Vector2(hauteur * 0.8, hauteur * 0.8)), bas(club, "chaussettes", Vector2(hauteur * 0.6, hauteur * 0.8))]:
 		if piece != null:
 			piece.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			rangee.add_child(piece)

@@ -13,6 +13,7 @@ extends Control
 const S = preload("res://ui/contextual/skin.gd")
 const T = preload("res://theme.gd")
 const Charte = preload("res://ui/charte.gd")
+const Maillot = preload("res://ui/maillot.gd")
 
 const EN_BUT := 10.0
 const LARGEUR := 70.0
@@ -31,6 +32,8 @@ signal fait_joue(item: Dictionary)
 var equipes: Array = []
 var couleurs: Array[Color] = [Charte.CLUB, Charte.IVOIRE_2]
 var encres: Array[Color] = [Charte.IVOIRE, Charte.ENCRE]
+## Maillot porté par camp quand ce camp est le club créé (clé `maillots`) ; vide pour tout autre club.
+var tenues: Array = [{}, {}]
 ## Côté du manager (anneau doré discret sur ses pastilles), -1 sinon.
 var camp := -1
 ## Échelle de l'interface (1 en 2560×1440, 0,5 en 1280×720).
@@ -105,14 +108,23 @@ func _ready() -> void:
 # --- Alimentation -------------------------------------------------------------
 
 ## Couleurs des deux équipes : la couleur du club, l'équipe qui se déplace passe en tenue
-## claire si les deux se confondent (comme un maillot extérieur).
+## claire si les deux se confondent (comme un maillot extérieur). Quand le club créé joue, il porte un de ses maillots
+## (ui/maillot.gd `tenues_du_match`) : domicile chez lui, extérieur puis alternatif en déplacement s'il se confond.
 func regler_equipes(valeur: Array) -> void:
 	equipes = valeur
 	for cote in mini(equipes.size(), 2):
 		var club: Dictionary = equipes[cote] if equipes[cote] is Dictionary else {}
 		var teinte := str(club.get("presentation", {}).get("color", club.get("color", "")))
 		if not teinte.is_empty(): couleurs[cote] = Color.from_string(teinte, couleurs[cote])
-	if _ecart(couleurs[0], couleurs[1]) < 0.28:
+	tenues = [{}, {}]
+	var change := _ecart(couleurs[0], couleurs[1]) < 0.28
+	if equipes.any(func(club: Variant) -> bool: return Maillot.porte(club)):
+		var choix := Maillot.tenues_du_match(equipes, couleurs)
+		for cote in 2:
+			tenues[cote] = choix[cote].jeu
+			if not tenues[cote].is_empty(): couleurs[cote] = Color(str(tenues[cote].c1))
+		change = choix[1].change
+	if change:
 		couleurs[1] = Charte.IVOIRE_2 if couleurs[0].get_luminance() < 0.6 else Charte.ENCRE_2
 	for cote in 2:
 		encres[cote] = Charte.ENCRE if couleurs[cote].get_luminance() > 0.55 else Charte.IVOIRE
@@ -561,6 +573,10 @@ func _dessiner_jeu(police: Font, e: float) -> void:
 	centres_dessin = centres
 	rayon_dessin = r
 	var taille_numero := roundi(clampf(r * 1.25, 12.0, 38.0))
+	# Pastilles à motif du club créé, rendues au diamètre voulu.
+	var motifs: Array = [null, null]
+	for cote in 2:
+		if not tenues[cote].is_empty() and tenues[cote].motif != "uni": motifs[cote] = Maillot.texture_pastille(tenues[cote], maxi(8, roundi(r * 2.0)))
 	for cle: String in ordre:
 		var cote := int(cle.get_slice(":", 0))
 		var poste := int(cle.get_slice(":", 1))
@@ -569,7 +585,12 @@ func _dessiner_jeu(police: Font, e: float) -> void:
 		# Sur la pelouse : fin contour sombre, chaque rond se détache du vert.
 		if pelouse: draw_circle(centre, r + maxf(1.0, r * 0.14), Color(0.04, 0.07, 0.06, 0.75))
 		# Nous : pastille pleine aux couleurs du club, liseré clair ; eux : anneau à leur couleur sur fond sombre.
-		if _plein(cote):
+		if motifs[cote] != null:
+			# Club créé : son motif ; pleine pour nous, en couronne quand il est l'adversaire.
+			draw_texture_rect(motifs[cote], Rect2(centre - Vector2(r, r), Vector2(r, r) * 2.0), false)
+			if not _plein(cote): draw_circle(centre, r * 0.64, Charte.FOND)
+			draw_arc(centre, r, 0.0, TAU, 28, trait_club, maxf(1.0, r * 0.12), true)
+		elif _plein(cote):
 			draw_circle(centre, r, couleurs[cote])
 			draw_arc(centre, r, 0.0, TAU, 28, trait_club, maxf(1.0, r * 0.12), true)
 		else:
@@ -582,6 +603,8 @@ func _dessiner_jeu(police: Font, e: float) -> void:
 		var numero := str(poste + 1)
 		var largeur := police.get_string_size(numero, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_numero).x
 		var encre := encres[cote] if _plein(cote) else Charte.IVOIRE
+		# Sur un motif, le numéro garde un liseré à la couleur du corps.
+		if motifs[cote] != null and _plein(cote): draw_string_outline(police, centre + Vector2(-largeur * 0.5, taille_numero * 0.36), numero, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_numero, maxi(3, roundi(r * 0.4)), couleurs[cote])
 		draw_string(police, centre + Vector2(-largeur * 0.5, taille_numero * 0.36), numero, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_numero, encre)
 	# Ballon : ovale ivoire cerclé de noir, ombre qui s'écarte quand il est en l'air.
 	var sol := point(ballon.x, ballon.y)

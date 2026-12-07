@@ -277,8 +277,8 @@ func ecran(format: Vector2i) -> void:
 	check(change, "Au hasard change le blason · " + contexte)
 	mise_en_page(contexte + " · au hasard")
 	await shot("blason-hasard")
-	# Onglets Identité et Maillots : affichés, pas encore ouverts.
-	check((node("ClubCreeOnglet_identite") as Button).disabled and (node("ClubCreeOnglet_maillots") as Button).disabled and not (node("ClubCreeOnglet_blason") as Button).disabled, "Onglets prévus · " + contexte)
+	# Onglet Identité : affiché, pas encore ouvert ; Maillots est ouvert (tests/godot-maillots).
+	check((node("ClubCreeOnglet_identite") as Button).disabled and not (node("ClubCreeOnglet_maillots") as Button).disabled and not (node("ClubCreeOnglet_blason") as Button).disabled, "Onglets prévus · " + contexte)
 
 func run() -> void:
 	var demande := OS.get_environment("CD_BLASON_TAILLE")

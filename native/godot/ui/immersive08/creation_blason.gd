@@ -35,8 +35,13 @@ static func etat(app: Control) -> Dictionary:
 	var e: Dictionary = app.management_ui[ETAT]
 	if not e.get("brouillon") is Dictionary:
 		e.brouillon = Blason.normaliser(e.blason) if e.get("blason") is Dictionary else depart(e)
-	e.onglet = "blason"
+	if not e.has("onglet"): e.onglet = "blason"
 	return e
+
+## Change d'onglet (« Maillots » : creation_maillots.gd).
+static func ouvrir(app: Control, scene: Control, onglet: String) -> void:
+	etat(app).onglet = onglet
+	_rafraichir(app, scene)
 
 ## Premier blason proposé : celui de départ, avec le nom, le sigle et l'année du club.
 static func depart(e: Dictionary) -> Dictionary:
@@ -130,12 +135,16 @@ static func _remplir(app: Control, scene: Control) -> void:
 	onglets.name = "ClubCreeOnglets"
 	onglets.add_theme_constant_override("separation", Identite._ri(.45))
 	for o: Array in ONGLETS:
-		var b := Identite._pil(str(o[1]), o[0] == "blason", null, func(): pass, "ClubCreeOnglet_" + str(o[0]), "p")
-		# Identité et Maillots viendront ensuite : affichés, pas encore ouverts.
-		b.disabled = o[0] != "blason"
+		var cle: String = o[0]
+		var b := Identite._pil(str(o[1]), cle == e.onglet, null, func(): ouvrir(app, scene, cle), "ClubCreeOnglet_" + cle, "p")
+		# Identité viendra ensuite : affiché, pas encore ouvert.
+		b.disabled = cle == "identite"
 		b.mouse_default_cursor_shape = Control.CURSOR_ARROW if b.disabled else Control.CURSOR_POINTING_HAND
 		onglets.add_child(b)
 	Identite._poser(scene, onglets, 17.6, 3.1, 40, 2.6, "gauche")
+	if e.onglet == "maillots":
+		load("res://ui/immersive08/creation_maillots.gd").remplir(app, scene)
+		return
 	var hasard := Identite._pil("Au hasard", false, null, func(): au_hasard(app, scene), "ClubCreeHasard", "p", Identite._icone(Identite.TRACE_DE, Charte.CREME, Identite._ri(1.3)))
 	Identite._poser(scene, hasard, 80, 3.1, 37.5, 2.6, "droite")
 	_poser_apercu(app, scene, e)
