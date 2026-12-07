@@ -59,13 +59,15 @@ static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: 
 		porte.name = id + ("_moins_fond" if sens < 0 else "_plus_fond")
 		var signe := D.text(porte, b / 2.0, zone.size.y / 2.0 + 13, "−" if sens < 0 else "+", 36, P.texte, 800, b, HORIZONTAL_ALIGNMENT_CENTER)
 		signe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var bouton: Button
+		# Le bouton n'existe pas encore quand l'action est créée (une lambda capture la valeur du moment) : il est lu dans `ref`.
+		var ref := {}
 		var action := func() -> void:
-			if bouton == null: return
-			if int(bouton.get_meta("repete", 0)) == 0: appliquer.call(pas_suivant(int(etat[cle]), sens, bornes, zero))
-			bouton.set_meta("repete", 0)
+			var porteur_bouton: Button = ref.get("bouton")
+			if porteur_bouton == null or int(porteur_bouton.get_meta("repete", 0)) == 0: appliquer.call(pas_suivant(int(etat[cle]), sens, bornes, zero))
+			if porteur_bouton != null: porteur_bouton.set_meta("repete", 0)
 			redessiner.call()
-		bouton = Pieces.rendre_cliquable(porte, Vector2(b, zone.size.y), action, id + ("_moins" if sens < 0 else "_plus"), "Moins" if sens < 0 else "Plus", "", Charte.RAYON_CARTE)
+		var bouton := Pieces.rendre_cliquable(porte, Vector2(b, zone.size.y), action, id + ("_moins" if sens < 0 else "_plus"), "Moins" if sens < 0 else "Plus", "", Charte.RAYON_CARTE)
+		ref["bouton"] = bouton
 		var minuteur := Timer.new()
 		minuteur.name = "Maintien"
 		bouton.add_child(minuteur)
