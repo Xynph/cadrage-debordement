@@ -18,8 +18,8 @@ const Colonne = preload("res://ui/immersive08/finance_colonne.gd")
 const Solde = preload("res://ui/immersive08/finance_solde.gd")
 
 const LARGEUR := 2248.0
-const HAUT := 150.0
-const Y_SOLDE := 862.0
+const HAUT := 204.0
+const Y_SOLDE := 892.0
 const TITRE_H := 60.0
 
 ## Couleur franche par poste (palette commune de charte.gd), toujours avec un mot, un chiffre ou un signe.
@@ -33,7 +33,7 @@ const PERTE := Charte.PERTE
 
 static func construire(app: Control, canvas: Control, accounts: Dictionary, finance: Dictionary, ledger: Array, v: Dictionary) -> void:
 	_colonnes(app, canvas, accounts, finance, ledger, v)
-	var solde := Brique._panneau(canvas, Rect2(0, Y_SOLDE, LARGEUR, 1230 - Y_SOLDE), "Solde sur 12 mois", "FinanceSolde")
+	var solde := Brique._panneau(canvas, Rect2(0, Y_SOLDE, LARGEUR, F.BAS - Y_SOLDE), "Solde sur 12 mois", "FinanceSolde")
 	_anton(solde)
 	Solde._solde(app, canvas, solde, accounts, LARGEUR)
 

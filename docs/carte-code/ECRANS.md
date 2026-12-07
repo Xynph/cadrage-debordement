@@ -104,11 +104,12 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Finances : fichier principal (onglets, accès depuis les autres écrans, verdict, `build`, consts) | `ui/immersive08/finance_canvas.gd` ← ses morceaux ci-dessous | `build` ~L163 |
 | Finances : pièces graphiques communes (panneaux, textes, boutons, zones) | `ui/immersive08/finance_briques.gd` | `_panneau`, `_bouton`, `_zone` |
 | Finances : tracés (courbe des mouvements, solde, pictogramme) | `ui/immersive08/finance_traces.gd` | `LedgerPlot`, `SoldePlot`, `Symbole` |
-| Finances : colonne de verdict fixe (verdict, trésorerie, budget de transferts, marge, vigilances) | `ui/immersive08/finance_colonne.gd` | `_colonne`, `_verdict_panneau`, `_watch` |
+| Finances : barre d'onglets chiffrés (un chiffre par onglet, pastille de verdict) | `ui/immersive08/finance_onglets.gd` | `barre`, `chiffres`, `rang_financier` |
+| Finances : pièces de la Synthèse (verdict, dernières dépenses, projection, vigilances) | `ui/immersive08/finance_colonne.gd` | `_verdict_panneau`, `_dernieres_depenses`, `_vigilances` |
 | Finances : Synthèse (bandeau, listes) et courbe « Solde sur 12 mois » | `ui/immersive08/finance_synthese.gd`, `finance_solde.gd` | `construire`, `_solde`, `_fenetre_semaine` |
 | Finances : Trésorerie (courbe, journal des flux, pagination) | `ui/immersive08/finance_journal.gd` | `_cash`, `_ledger`, `_chart` |
 | Finances : Salaires, Transferts, Classement des clubs | `ui/immersive08/finance_listes.gd`, `finance_health.gd` | `_wages`, `_transfers`, `_clubs` |
-| Finances : Budget (engagements, leviers, budget de saison, charges, échéances) | `ui/immersive08/finance_budget.gd` | `_budget`, `_season_budget`, `_allocation` |
+| Finances : Budget « de la recette au résultat » (cascade de la saison, 3 décisions ; montants `finance.budget.cascade`) | `ui/immersive08/finance_budget.gd` | `_budget`, `_colonnes`, `_cascade`, `_decisions` |
 | Carrière du manager | `ui/immersive08/career_canvas.gd` | `build` L14 |
 
 ## Recrutement, transferts
