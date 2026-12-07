@@ -31,7 +31,9 @@ function factory(){
  // pressDelegation (version, ancien réglage, conférences déjà déléguées) reste lu et validé pour les anciennes carrières.
  const ORDINARY_MAX=3,MAJOR_COUNT=4,delegationLimit=60,POLICIES=['moi','adjoint'];
  const delegationCost=Object.freeze({mediaTrust:-2,relation:-1});
- const inPerson='La presse attend le manager en personne.';
+ // Accord des textes pour une manager (accordManager, accordTexte : native-systems.cjs).
+ const inPerson=()=>typeof accordManager==='function'?accordManager('La presse attend le manager en personne.','La presse attend la manager en personne.'):'La presse attend le manager en personne.';
+ const accorderQuestion=q=>typeof accordTexte==='function'?{...q,question:accordTexte(q.question),answers:q.answers.map(a=>({...a,text:accordTexte(a.text)}))}:q;
  const sameContext=(a,b)=>!!a&&!!b&&a.season===b.season&&a.week===b.week&&a.club===b.club&&slotOf(a)===slotOf(b);
  const delegatedAt=(s,c)=>(s.pressDelegation?.delegated||[]).some(d=>sameContext(d,c));
  const ownId=s=>s.clubs?.[s.club]?.id??s.club;
@@ -615,7 +617,7 @@ function factory(){
   const history=s.pressConference?.history||[],prefix='Lors de notre échange de saison ';
   const facts=conferenceFacts(s);
   const prepared=questions.map(base=>{
-   const q=contextualQuestion(base,facts);
+   const q=accorderQuestion(contextualQuestion(base,facts));
    const sources=history.filter(h=>h.journalist?.id===q.journalist.id&&h.club===s.club&&h.season===s.season&&int(h.week,0,weekOf(s)-1)&&CDPressQuestionBank.questions.some(source=>source.id===h.id&&source.theme===q.theme)&&text(h.questionText)&&text(h.answerText)&&!h.questionText.startsWith(prefix)&&!delegatedAt(s,{season:h.season,week:h.week,club:h.club,...(slotOf(h)?{slot:'apres'}:{})}));
    for(const h of sources.slice().reverse()){
     const reminder=prefix+(typeof libelleSaison==='function'?libelleSaison:String)(h.season)+', semaine '+(h.week+1)+', pour ce club, tu avais répondu : « '+h.answerText+' ». ';
@@ -655,7 +657,7 @@ function factory(){
   // qui remplace « Continuer » (PR #1416) ouvre ce courrier en Réception. Nul quand rien n'est dû.
   const reason=S.live&&!afterMatch(S)?'Conférence indisponible pendant un match.':required?requiredReason:
    questions?'':mandatory()?'Aucune conférence de presse prévue.':'Conférence déjà réalisée cette semaine.';
-  return {context:context(S),notice:'Dialogues et personnalités simulés. Catalogue de journalistes référencés et de personnages fictifs ; aucune citation réelle. Les relations sont personnelles au coach.',journal:{divisions},metrics:measures(S),people,invitations,mandatoryMail:required&&invitation?{id:invitation.id,kind:'presse',route:'Réception'}:null,conference:{available:!!questions,required,invitationId:invitation?.id??null,reason,moment:questions?moment(S,invitation):null,promise:questions?promises()?.offer(S,invitation,moment(S,invitation))??null:null,questionLimit:questions?questions.length:0,situation:sit?{...sit,label:sit.slump?'Deux défaites de suite':sit.run?'Deux victoires de suite':sit.derby?'Derby':''}:null,delegation:delegationState(S,invitation,questions),memoryNotice:'Une relance cite une déclaration archivée du même journaliste, du même club et de cette saison. Une archive absente ou déjà relancée ne devient pas un souvenir inventé.',questions:projected||[]},history:copy((S.pressConference?.history||[]).slice(-40)).map(h=>({...h,...(delegatedAt(S,{season:h.season,week:h.week,club:h.club,...(slotOf(h)?{slot:'apres'}:{})})?{delegated:true}:{}),...(h.journalist&&reporter(h.journalist.id)?{journalist:signature(h.journalist.id)}:{}),question:h.questionText??null,answer:h.answerText??null})),lastOutcome};
+  return {context:context(S),notice:'Dialogues et personnalités simulés. Catalogue de journalistes référencés et de personnages fictifs ; aucune citation réelle. Les relations sont personnelles '+(typeof accordManager==='function'?accordManager('au coach','à la coach'):'au coach')+'.',journal:{divisions},metrics:measures(S),people,invitations,mandatoryMail:required&&invitation?{id:invitation.id,kind:'presse',route:'Réception'}:null,conference:{available:!!questions,required,invitationId:invitation?.id??null,reason,moment:questions?moment(S,invitation):null,promise:questions?promises()?.offer(S,invitation,moment(S,invitation))??null:null,questionLimit:questions?questions.length:0,situation:sit?{...sit,label:sit.slump?'Deux défaites de suite':sit.run?'Deux victoires de suite':sit.derby?'Derby':''}:null,delegation:delegationState(S,invitation,questions),memoryNotice:'Une relance cite une déclaration archivée du même journaliste, du même club et de cette saison. Une archive absente ou déjà relancée ne devient pas un souvenir inventé.',questions:projected||[]},history:copy((S.pressConference?.history||[]).slice(-40)).map(h=>({...h,...(delegatedAt(S,{season:h.season,week:h.week,club:h.club,...(slotOf(h)?{slot:'apres'}:{})})?{delegated:true}:{}),...(h.journalist&&reporter(h.journalist.id)?{journalist:signature(h.journalist.id)}:{}),question:h.questionText??null,answer:h.answerText??null})),lastOutcome};
  }
  // Série de conférences déléguées en cours : nombre de conférences consécutives tenues par l'adjoint juste avant
  // celle-ci (une conférence menée en personne remet la série à zéro).
@@ -728,11 +730,11 @@ function factory(){
  // Conférence obligatoire (30/11/2026) : plus aucune délégation à l'adjoint, ni à la demande ni par réglage. Les
  // délégations d'anciennes carrières restent dans l'historique (pressDelegation.delegated) ; le réglage est ignoré.
  function delegationState(){
-  return {allowed:false,reason:inPerson};
+  return {allowed:false,reason:inPerson()};
  }
  function execute(command,payload){
   check(['press_conference','press_delegate','press_policy'].includes(command),'Commande de presse inconnue.');check(!!S,'Crée ou importe une carrière.');
-  check(command==='press_conference',inPerson);
+  check(command==='press_conference',inPerson());
   check(!S.live||afterMatch(S),'Conférence indisponible pendant un match.');validate(S);
   const allowed=['context','answers','invitationId','promise'];
   check(keys(payload,allowed)&&keys(payload.context,['season','week','club','slot'])&&Object.keys(payload.context).length===(payload.context.slot===undefined?3:4)&&Array.isArray(payload.answers),'Paramètres de conférence de presse invalides.');

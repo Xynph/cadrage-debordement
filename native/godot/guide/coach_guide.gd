@@ -760,7 +760,7 @@ func _show_page(force: bool, request_speech: bool = true) -> void:
 	if portrait.has_method("set_moment"): portrait.set_moment(Moments.moment(id, fragment_id, app.model))
 	else: portrait.set_context(id)
 	_progress.text = "%d/%d" % [fragment_index + 1, fragments.size()]
-	bubble.text = str(fragments[fragment_index].text)
+	bubble.text = Content.accorder(app.model, str(fragments[fragment_index].text))
 	_previous.visible = mode != "context"; _next.visible = true
 	_navigate.visible = mode != "context"
 	_progress.visible = mode != "context"
@@ -776,7 +776,7 @@ func _show_page(force: bool, request_speech: bool = true) -> void:
 	if request_speech and (force or key != _last_key):
 		_last_key = key
 		var scroll: ScrollContainer = find_child("GuideTextScroll", true, false); scroll.scroll_vertical = 0
-		if _allows_automatic_speech(): speech.speak(bubble.text)
+		if _allows_automatic_speech() and not Content.voix(bubble.text).is_empty(): speech.speak(Content.voix(bubble.text))
 		else: speech.stop()
 		# Sans voix (muet, mode texte, voix désactivée) : Gabi remue les lèvres à l'apparition de la bulle.
 		if speech._active < 0 and portrait.has_method("mime"): portrait.mime(bubble.text)
@@ -812,7 +812,7 @@ func _go() -> void:
 	refresh()
 
 func replay() -> void:
-	if expanded and not _blocked(): speech.speak(bubble.text)
+	if expanded and not _blocked() and not Content.voix(bubble.text).is_empty(): speech.speak(Content.voix(bubble.text))
 
 func _toggle_mute() -> void:
 	if not _voice_enabled: return
