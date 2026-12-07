@@ -54,6 +54,18 @@ var trained := false
 var active_tab := 0
 var week_panel: Panel
 
+## Jamais l'effet exact avant d'agir : le sens en flèche, le chiffre se découvre après coup.
+static func mot_effet(option: Dictionary) -> String:
+	match str(option.get("id", "")):
+		"conquete": return "▲ Conservation"
+		"defence": return "▼ Avancée adverse"
+		"pied": return "▲ Dégagement"
+	return RegEx.create_from_string("\\s*[+−-]?\\d+(?:[.,]\\d+)?").sub(str(option.get("effect", "")), "", true).strip_edges()
+
+static func mot_cout(option: Dictionary) -> String:
+	var cout := str(option.get("cost", ""))
+	return "Charge ▲ avant récupération" if cout.contains("charge") and cout.substr(0, 1) in ["+", "−"] else cout
+
 static func build(application: Control, canvas: Control) -> void:
 	var page := new()
 	page.app = application
@@ -213,7 +225,7 @@ func _card_visual(hit: Control, index: int, fixture: Dictionary) -> void:
 				var dot := D.rect(hit, rect, C.Charte.PANNEAU_2.lerp(C.MINT, .45) if active else C.Charte.PANNEAU_3, 6, C.MINT if active else Color.TRANSPARENT)
 				dot.name = "TrainingWeekFocus_" + str(option.get("id", k))
 				if active: _icon(dot, "check", Rect2((rect.size.x - 20) / 2.0, 6, 20, 20), C.IVORY)
-				var tip := "%s · %s · %s" % [option.get("label", ""), option.get("cost", ""), option.get("effect", "")]
+				var tip := "%s · %s · %s" % [option.get("label", ""), mot_cout(option), mot_effet(option)]
 				var option_id: Variant = option.get("id")
 				var choose := func(): app._command("set_collective_focus", {"focus":option_id})
 				var open := func(): _choices_dialog(false)
@@ -688,7 +700,7 @@ func _choices_dialog(opponent: bool) -> void:
 		boutons[id] = button
 		body.add_child(button)
 		var description := str(entry.get("description", ""))
-		if not opponent: description += " · %s · %s" % [entry.get("cost", ""), entry.get("effect", "")]
+		if not opponent: description += " · %s · %s" % [mot_cout(entry), mot_effet(entry)]
 		body.add_child(C.wrap(description, 20, C.MUTED, true))
 	var pont: NativeEngineBridge = coque.get("bridge")
 	if is_instance_valid(pont) and not boutons.is_empty():

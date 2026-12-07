@@ -46,6 +46,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Réception : cartes d'action (réponses, ouvertures, convocation de presse) | `ui/immersive08/reception_reponses.gd` | `_actions` |
 | Réception : tuiles de réponse, statuts de lecture | `ui/immersive08/reception_messages.gd`, `reception_reading.gd` | `bande`, `status` |
 | Réception : mémoire lu / favori / archivé entre deux lancements (fichier `reception-marques.json` du profil) | `ui/immersive08/reception_memoire.gd` | `recevoir`, `enregistrer`, `cle` |
+| Réception : haut de la lettre (visage de l’expéditeur, pastille de famille, bandeau du joueur et ses faits, « À son poste ») | `ui/immersive08/reception_lettre_haut.gd` | `visage_expediteur`, `pastille_famille`, `bandeau_joueur`, `faits`, `a_son_poste` |
 | Fenêtre TRAITEMENT de Continuer (avance, croix, réouverture par le bouton TRAITEMENT de la barre) | `ui/continue_progress.gd`, `ui/barre_temps.gd`, `main_navigation.gd` | `begin`, `request_stop`, `rouvrir`, `finish` ; `primary_action` |
 | Visage d'un courrier (médical : joueur concerné ou médecin ; joueur qui signe), règle commune Réception, Bureau et fenêtre TRAITEMENT | `ui/immersive08/expediteur_courrier.gd` | `visage`, `poser` |
 | Compte rendu de match (carte) | `ui/immersive08/compte_rendu_carte.gd` | `carte` L28 |
@@ -81,6 +82,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Plan de jeu | `ui/immersive08/playbook_canvas.gd` | `build` L56 |
 | Entraînement | `ui/immersive08/training_canvas.gd`, `training_*.gd` | `build` L56 |
 | Vestiaire | `ui/immersive08/locker_canvas.gd` | `build` L20 |
+| · Écran de conversation (panneau pleine hauteur à droite, forme F, scène obligatoire : fil de bulles, trois pilules à un clic, bilan en tendances, bouton Fermer ; « Continuer » devient « ACTION À FAIRE » tant qu'il n'est pas fini ; ouvert par la carte « Le recevoir » de Vestiaire › Entretiens) | `ui/conversation_panneau.gd` (fil, pilules, bilan, commandes `conversation_ouvrir` / `conversation_dire`, surveillance du modèle), `ui/conversation_fiche.gd` (bandeau, fiche, faits), `ui/conversation_ecran.gd` (calque qui avale souris et clavier) ; type `conversation` de `ui/action_obligatoire.gd` ; test `tests/godot-conversations-ecran` ; films `tools/ecrans-filmes/conversation.gd` | `carte`, `parler`, `ouvrir`, `rendre`, `en_attente` |
 | Comparateur | `ui/immersive08/comparateur_canvas.gd` | `build` L50 |
 
 ## Club et finances

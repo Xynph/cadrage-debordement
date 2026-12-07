@@ -11,8 +11,10 @@ const ClubMail = preload("res://ui/club_mail.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 
 ## Hauteur de la rangée « Concerné » : joueur lié (nom, disponibilité), club, joueurs en fin de contrat. 0 si rien.
-static func _concerned_layout(app: Control, message: Dictionary, width: float) -> Dictionary:
+## `dans_la_lettre` : le bandeau de la lettre montre déjà le joueur (direction A), la rangée ne le répète pas.
+static func _concerned_layout(app: Control, message: Dictionary, width: float, dans_la_lettre: bool = false) -> Dictionary:
 	var data := _concerned(app, message)
+	if dans_la_lettre: data.erase("player")
 	if not (data.has("player") or data.has("club") or data.has("expiring")): return {}
 	var availability := ""
 	if data.has("player"):

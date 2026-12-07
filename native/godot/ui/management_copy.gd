@@ -15,7 +15,8 @@ const CLAUSES = {
 		"44 centres fictifs simulés ; compétitions juniors indépendantes, sans homologation officielle.": "44 centres de formation et leurs compétitions juniors. Les autorisations nécessaires restent à vérifier."
 	},
 	"relationships": {
-		"Relations, traits et réactions simulés. ": ""
+		"Relations, traits et réactions simulés. ": "",
+		" (+1,8 point au maximum)": ""
 	},
 	"strategy": {
 		" Montants de jeu fictifs.": "",

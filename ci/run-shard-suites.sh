@@ -206,6 +206,8 @@ budget() {
     tests/match-penalite-main.cjs) echo 300s ;;
     # Fluidité des commandes (#711) : six carrières Monde au worker, 129 s de sous-tests + création ; 180 s dépassées en CI (PR #716).
     tests/vitesse-commandes-monde.cjs) echo 420s ;;
+    # Effets des matchs simulés (#1585, mesure du suivi de loin) : carrière Monde, 8 semaines ; 102 s en local, 180 s dépassées en CI (PR #1590 et #1593, suite non touchée, runner lent) ; budget ≈ 4 fois, mesure, tolérance et référence inchangées.
+    tests/effets-simules-mesure.cjs) echo 420s ;;
     # Mémoire des projections par domaine : trois carrières Monde successives (avec vérification, sans mémoire, avec), ~165 s en local chargé.
     tests/memo-projection-monde.cjs) echo 600s ;;
     # Stats réalistes de la fiche (4 journées Monde ; le défaut était 26 par erreur, d'où le dépassement de 900 s) : 285 s de CPU en local, ~5-7 min en CI.
@@ -269,6 +271,11 @@ budget() {
     # Écrans du match (#1533) : carrières Monde et reprises répétées ; 83 s et 108 s en local, les deux coupées à 180 s en CI
     # (run 47316344583) ; limite 300 s, contrôles inchangés.
     tests/bilan-validation-monde.cjs|tests/reprise-direct-coupures-multiples.cjs) echo 300s ;;
+    # Reprise d'un ancien journal et d'une ancienne sauvegarde (#1532) : carrières Monde en fin de saison, reprises rejouées
+    # jusqu'à la saison suivante ; coupées à 180 s en CI (run 47519949701). Après partage des carrières préparées : 111 et 58 s
+    # en local, 203 et 99 s en CI (run 47528214424). Budget ≈ 2,7 et 3 fois, contrôles inchangés.
+    tests/reprise-ancien-journal-decisions.cjs) echo 540s ;;
+    tests/reprise-ancienne-sauvegarde-date-passee.cjs) echo 300s ;;
     # Multiplex de la journée (16/11) : trois carrières Monde, matchs joués en direct jusqu'au bout, 234 s en local sous charge.
     # 20/11 : 323 à 362 s en local (barème V3), 600 s dépassées en CI sur main (run 44755683874) et sur la PR #1057 ; budget ≈ 2,5 fois.
     tests/multiplex-direct.cjs) echo 900s ;;
