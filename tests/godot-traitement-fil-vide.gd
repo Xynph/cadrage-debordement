@@ -209,6 +209,21 @@ func run() -> void:
 	check(not premiere.is_empty() and (n(premiere[0], "ContinueProgressMessageTitle") as Label).text == "Motif", "Courrier de l'arrêt en tête du fil")
 	check((n(fenetre.card, "ContinueProgressCountMails") as Label).text == "2", "Compte des courriers : 2 (%s)" % (n(fenetre.card, "ContinueProgressCountMails") as Label).text)
 	fenetre.dismiss()
+	# 2 bis. Avance suivante (0 jour) arrêtée sur un courrier déjà montré : pas de retour dans le fil, motif à gauche, pas
+	# compté, fil vide rempli normalement (second NO-GO du vérificateur).
+	var suite: Dictionary = arrivee.duplicate(false)
+	var meta3: Dictionary = meta2.duplicate(true)
+	meta3.horloge.erase("courriers")
+	suite.meta = meta3
+	fenetre.begin({"date": jour, "model": arrivee}, false)
+	fenetre.finish({"to": jour, "stop": {"kind": "info", "type": "courrier", "label": "Courrier", "detail": "Le staff technique : Arrivé pendant", "mail": "fv-apres"}}, suite)
+	fenetre._closing.stop()
+	await settle(6)
+	check(fenetre._courriers.is_empty(), "Courrier déjà montré : il ne revient pas dans le fil (%s)" % str(fenetre._courriers.keys()))
+	check(fenetre.title.is_visible_in_tree() and fenetre.detail.is_visible_in_tree() and fenetre.detail.text == "Le staff technique : Arrivé pendant", "Courrier déjà montré : motif de l'arrêt à gauche")
+	check((n(fenetre.card, "ContinueProgressCountMails") as Label).text == "0" and not n(fenetre.card, "ContinueProgressNewCount").is_visible_in_tree(), "Courrier déjà montré : ni compté, ni « 1 NOUVEAU »")
+	colonne_remplie(fenetre, "Arrêt sur un courrier déjà montré")
+	fenetre.dismiss()
 	# 3. Fil chargé : captures et rien de coupé.
 	var messages: Array = []
 	for i in 12:

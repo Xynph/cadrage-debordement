@@ -171,6 +171,11 @@ var _repos := VBoxContainer.new()
 var _repos_cle := ""
 var _repos_de: Dictionary = {}
 var _serre := false
+## Courriers déjà montrés dans une avance précédente (id → vrai) : ils ne reviennent pas dans le fil, même s'ils arrêtent
+## l'avance suivante (le motif reste alors à gauche). Remis à zéro pour un autre club ou un retour en arrière (chargement).
+var _deja_montres: Dictionary = {}
+var _montres_club: Variant = null
+var _montres_jour := ""
 
 
 func _ready() -> void:
@@ -588,6 +593,11 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	_repos_cle = ""
 	var horloge: Variant = _model.get("meta", {}).get("horloge") if _model.get("meta") is Dictionary else null
 	_heure_depart = str(horloge.get("heure", "")) if horloge is Dictionary else ""
+	var club_id: Variant = _model.get("club", {}).get("id") if _model.get("club") is Dictionary else null
+	if club_id != _montres_club or _from < _montres_jour:
+		_deja_montres.clear()
+		_montres_club = club_id
+		_montres_jour = ""
 	_poser_heure_du_modele()
 	_show_date(_from)
 	_rebuild_messages()
@@ -718,6 +728,8 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	var motif_en_liste := not _mail_arret.is_empty() and _courriers.has(_mail_arret)
 	if motif_en_liste: _filtre = ""
 	_rebuild_messages()
+	for id: String in _courriers.keys(): _deja_montres[id] = true
+	_montres_jour = jour
 	if not _mail_arret.is_empty():
 		var defilement := _messages.get_parent() as ScrollContainer
 		if defilement != null: defilement.scroll_vertical = 0
@@ -791,8 +803,8 @@ func _show_date(iso: String) -> void:
 
 
 func _compter() -> void:
-	# Le courrier qui a arrêté l'avance compte toujours, même absent du modèle rendu.
-	var arret_hors_fil := 1 if not _mail_arret.is_empty() and not _courriers.has(_mail_arret) else 0
+	# Le courrier qui a arrêté l'avance compte, même absent du modèle rendu, sauf s'il a déjà été montré.
+	var arret_hors_fil := 1 if not _mail_arret.is_empty() and not _courriers.has(_mail_arret) and not _deja_montres.has(_mail_arret) else 0
 	var valeurs := [_seances_faites().size(), _blesses(), _courriers.size() + arret_hors_fil]
 	for i in _comptes.size():
 		var c: Array = _comptes[i]
@@ -962,6 +974,7 @@ func _courriers_du_modele(model: Dictionary, to: String) -> void:
 		var id := str(m.get("id", ""))
 		var d := str(m.get("date", ""))
 		var heure := str(heures.get(id, ""))
+		if _deja_montres.has(id): continue
 		# Le courrier qui a arrêté l'avance en est toujours ; ceux du jour de départ, s'ils sont arrivés après l'heure du
 		# départ (les autres étaient déjà là, ou dans l'avance précédente).
 		var arret := not id.is_empty() and id == _mail_arret
@@ -1474,7 +1487,6 @@ func _zone_cliquable(nom: String, cible: Dictionary, accessible: String) -> Butt
 	for etat: Array in [["normal", RIEN], ["hover", Color(Charte.IVOIRE, 0.06)], ["pressed", Color(Charte.IVOIRE, 0.10)], ["focus", Color(Charte.IVOIRE, 0.06)]]:
 		var voile := StyleBoxFlat.new()
 		voile.bg_color = etat[1]
-		voile.set_corner_radius_all(12)
 		ouvrir.add_theme_stylebox_override(etat[0], voile)
 	ouvrir.pressed.connect(func() -> void: _ouvrir(cible))
 	return ouvrir
