@@ -79,6 +79,18 @@ func run() -> void:
    await capture("support-"+str(index)+"-"+str(dimensions.x))
  await command("snapshot")
  check(app.model.hash() == before and FileAccess.get_sha256(disk) == bytes, "Navigation et devis purs")
+ # Décision de Léo (23/11) : aucun chiffre d'effet exact avant d'agir ; flèches et estimation du staff seulement.
+ root.size = Vector2i(1280,720)
+ var staff_page: Node = await open_tab(0)
+ var interdits := ["→", "prévu", "+", "−"]
+ var lus := 0
+ for prefixe in ["SupportLienCondition_","SupportLienMoral_","SupportLienConfiance_","SupportLienGain_"]:
+  for zone: Node in staff_page.find_children(prefixe + "*", "Control", true, false):
+   lus += 1
+   for enfant: Node in [zone] + zone.find_children("*", "Control", true, false):
+    var lu: String = (enfant as Control).tooltip_text + (" " + (enfant as Label).text if enfant is Label else "")
+    check(interdits.all(func(m: String): return not lu.contains(m)), "Aucun effet chiffré avant d'agir · " + str(zone.name) + " · " + lu)
+ check(lus >= 6, "Jauges et gains du staff lus (" + str(lus) + ")")
  # Règle de Léo : chaque anneau, jauge, chiffre ou pastille ouvre l'écran qui le détaille (vrai clic, jamais de fenêtre).
  root.size = Vector2i(1920,1080)
  var liens := [["SupportLien_Condition","Effectif"],["SupportLien_Moral","Vestiaire"],["SupportLien_Confiance","Stratégie"],["SupportLien_Sous65","Effectif"],["SupportLien_Sous85","Effectif"],["SupportLienCondition_cohesion","Effectif"],["SupportLienMoral_cohesion","Vestiaire"],["SupportLienConfiance_cohesion","Stratégie"],["SupportLienJoueurs_cohesion","Effectif"],["SupportLienPlan_proteger","Préparation"],["SupportLienGain_proteger","Préparation"]]

@@ -165,9 +165,11 @@ static func _staff(tabs: TabContainer, app: Control, data: Dictionary) -> void:
 		plans.add_child(tuile)
 		tuile.contenu.add_child(LienZone.relier(barre, "SupportLienPlan_" + str(plan.key), "Entraînement › Groupes", _vers_groupes.bind(app)))
 		var gain := float(plan.conditionGain)
-		var signe := "▲" if gain > 0 else "▼" if gain < 0 else "="
-		var couleur_gain := Charte.GAIN if gain > 0 else Charte.PERTE if gain < 0 else Charte.GRIS_VERT
-		tuile.pied.add_child(LienZone.relier(Tuile.pastille("%s %+.0f condition" % [signe, gain], couleur_gain, "", "Condition totale du groupe après la séance"), "SupportLienGain_" + str(plan.key), "Entraînement › Groupes", _vers_groupes.bind(app)))
+		var par_joueur := gain / float(maxi(1, (plan.get("players", []) as Array).size()))
+		var ampleur := 0 if absf(par_joueur) < 1.0 else 1 if absf(par_joueur) < 3.0 else 2 if absf(par_joueur) < 6.0 else 3
+		var signe := "=" if ampleur == 0 else ("▲" if gain > 0 else "▼").repeat(ampleur)
+		var couleur_gain := Charte.GRIS_VERT if ampleur == 0 else Charte.GAIN if gain > 0 else Charte.PERTE
+		tuile.pied.add_child(LienZone.relier(Tuile.pastille("%s condition" % signe, couleur_gain, "", "Condition du groupe après la séance : estimation du staff"), "SupportLienGain_" + str(plan.key), "Entraînement › Groupes", _vers_groupes.bind(app)))
 		if not data.training.available: tuile.pied.add_child(Tuile.pastille(_mot_verrou(verrou_charge), Charte.GRIS_VERT, "clock", verrou_charge))
 		var vide := Control.new()
 		Cc.fill(vide)
