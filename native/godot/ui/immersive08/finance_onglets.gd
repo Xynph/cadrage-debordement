@@ -97,4 +97,5 @@ static func _fond(fond: Color, bord: Color, epaisseur: int) -> StyleBoxFlat:
 	if bord.a > 0.0:
 		style.border_color = bord
 		style.set_border_width_all(maxi(1, C.px(epaisseur)))
-	return style
+	# Tuile : ombre de la charte sur les fonds pleins (le contour de focus, transparent, n'en prend pas).
+	return Charte.ombrer(style, Charte.RAYON_PANNEAU)
