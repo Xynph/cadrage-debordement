@@ -18,6 +18,12 @@
 //    partir, même s'il refusait (effectif minimum, famille de poste) ; le joueur doit encore accepter son salaire.
 //  - Prix d'ouverture : le vendeur accepte une indemnité un peu sous sa demande (90 à 95 %, tirage sur le joueur et la
 //    saison) et contre-propose ce minimum sinon (interclub-market.cjs).
+//  - Clause à montant libre (« comme FM », demande de Léo du 07/12/2026) : clé `clauseMontant` (€) au lieu du niveau, de
+//    la clause « basse » (plancher) à deux fois la « haute » (plafond), par 10 000 € (arrondi des repères). Remise de
+//    salaire exacte aux trois repères (7, 4, 2 %), linéaire entre eux, nulle au plafond ; repères confondus (plancher de
+//    20 000 €) : la plus forte remise du montant commun. Le contrat garde la forme {niveau, montant…} : niveau = repère le
+//    plus proche (à égalité, le moins cher). Interdite quand le club joue en France (registre du monde, pays FR) : pas de
+//    clause libératoire dans le championnat français ; la forme « niveau » reste acceptée telle quelle (anciens journaux).
 // Signer à l'avance (dernière année de contrat, sans indemnité) : déjà le pré-contrat de calendrier-mutations.cjs.
 // Plafond salarial : déjà dans club-budget.cjs (finance.budget.plafondSalarial / margePlafond), affiché sur l'offre.
 // Fonctions globales de la VM : clausesOffre(p, kind), clausesPreparer(p, kind, payload), clausesFin(), clausesPoser(p,
@@ -29,6 +35,7 @@ function factory(){
  const REGLES=Object.freeze({
   clauses:Object.freeze({haute:Object.freeze({fois:2.5,remise:.02}),moyenne:Object.freeze({fois:1.6,remise:.04}),basse:Object.freeze({fois:1,remise:.07})}),
   arrondiClause:10000,clauseMin:20000,
+  libre:Object.freeze({plafondFois:2,pas:10000}),
   prime:Object.freeze({part:.15,crans:3,arrondi:1000}),
   ia:Object.freeze({partAvecClause:35,saisonsMin:2.5,saisonsPas:.5,saisonsCrans:5,seuilValeur:1.3,chanceSemaine:30,besoinMin:20,reserveAcheteur:350000,activationsParSaison:1}),
   vendeur:Object.freeze({ouverture:.9,ecart:6,arrondi:1000}),
@@ -43,6 +50,29 @@ function factory(){
   return [{niveau:'sans',montant:0,remise:0},...['haute','moyenne','basse'].map(n=>({niveau:n,montant:Math.max(REGLES.clauseMin,arrondiHaut(v*REGLES.clauses[n].fois,REGLES.arrondiClause)),remise:REGLES.clauses[n].remise}))];
  }
  const remise=niveau=>REGLES.clauses[niveau]?.remise||0;
+ // Clause à montant libre : bornes {min, max, pas} pour une valeur de joueur (plancher = « basse », plafond = 2 × « haute »).
+ function bornesClause(valeur){
+  const m=Object.fromEntries(niveaux(valeur).map(x=>[x.niveau,x.montant]));
+  return {min:m.basse,max:REGLES.libre.plafondFois*m.haute,pas:REGLES.libre.pas};
+ }
+ // Montant libre → {niveau, montant, remise} ; null hors bornes ou hors pas. Repères triés par montant (à montant égal, la
+ // plus forte remise), puis le plafond à remise nulle ; remise exacte sur un repère, linéaire entre deux (4 décimales).
+ function clauseLibre(valeur,montant){
+  const b=bornesClause(valeur);
+  if(!entier(montant)||montant<b.min||montant>b.max||(montant-b.min)%b.pas!==0)return null;
+  const reperes=niveaux(valeur).filter(x=>x.niveau!=='sans').sort((x,y)=>x.montant-y.montant||y.remise-x.remise);
+  const points=reperes.filter((x,i)=>i===0||reperes[i-1].montant!==x.montant).concat([{niveau:null,montant:b.max,remise:0}]);
+  let taux=0;
+  const exact=points.find(x=>x.montant===montant);
+  if(exact)taux=exact.remise;
+  else{
+   const i=points.findIndex(x=>x.montant>montant),a=points[i-1],z=points[i];
+   taux=Math.round((a.remise+(z.remise-a.remise)*(montant-a.montant)/(z.montant-a.montant))*1e4)/1e4;
+  }
+  // Niveau enregistré : repère le plus proche (à égalité, le moins cher, donc le premier dans l'ordre des montants).
+  const proche=reperes.reduce((x,y)=>Math.abs(y.montant-montant)<Math.abs(x.montant-montant)?y:x);
+  return {niveau:proche.niveau,montant,remise:taux};
+ }
  // Crans de prime en plus de la prime de base pour une durée : 0, puis 1/3, 2/3 et 3/3 de 15 % des salaires demandés.
  function crans(demande,semaines,annees){
   const max=REGLES.prime.part*Math.max(0,demande)*Math.max(1,semaines)*Math.max(1,annees),r=REGLES.prime.arrondi;
@@ -50,8 +80,9 @@ function factory(){
   return [...new Set(out)];
  }
  // Salaire minimum accepté (non arrondi) une fois la clause et la prime en plus comptées ; arrondi à la centaine supérieure.
- function minimum(brut,{niveau='sans',extra=0,semaines=SEMAINES_PAYEES,annees=1}={}){
-  const apresClause=brut*(1-remise(niveau));
+ // `taux` : remise d'une clause à montant libre (clauseLibre) ; absent, celle du niveau.
+ function minimum(brut,{niveau='sans',extra=0,semaines=SEMAINES_PAYEES,annees=1,taux}={}){
+  const apresClause=brut*(1-(taux===undefined?remise(niveau):taux));
   const baisse=Math.min(Math.max(0,extra)/(Math.max(1,semaines)*Math.max(1,annees)),REGLES.prime.part*brut);
   return Math.ceil(Math.max(0,apresClause-baisse)/100)*100;
  }
@@ -83,15 +114,40 @@ function factory(){
   return typeof wageForecastWeeks==='function'?wageForecastWeeks():46;
  }
  const valeur=p=>typeof transferValue==='function'?transferValue(JSON.parse(JSON.stringify(p))):0;
- // Ce que l'écran d'offre lit (model.cjs) : prime de base, crans par durée, clauses avec leur montant et leur effet.
+ // Pays du club joué (registre du monde) ; hors carrière Monde, la France.
+ function paysClub(s=vm()){
+  if(!s)return null;
+  try{
+   if(typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.active==='function'&&CDWorldCareer.active(s)){
+    const r=CDWorldCareer.edition(s)?.registry?.clubs?.find(c=>c.id===s.club);
+    if(typeof r?.country==='string')return r.country;
+   }
+  }catch{}
+  return 'FR';
+ }
+ // Pas de clause libératoire dans le championnat français : le montant libre y est refusé.
+ const clauseInterdite=()=>paysClub()==='FR';
+ // Ce que l'écran d'offre lit (model.cjs) : prime de base, crans par durée, clauses avec leur montant et leur effet ;
+ // bornes de la prime libre (celles de preparer) et de la clause libre, ou clauseInterdite (club en France).
  function offre(p,kind){
-  const demande=askingWage(p,kind),w=semainesPaie();
-  return {semaines:w,primeBase:contractFee(p,kind),crans:{1:crans(demande,w,1),2:crans(demande,w,2),3:crans(demande,w,3)},partPrime:REGLES.prime.part,clauses:niveaux(valeur(p))};
+  const demande=askingWage(p,kind),w=semainesPaie(),base=contractFee(p,kind),v=valeur(p),interdite=clauseInterdite();
+  return {semaines:w,primeBase:base,crans:{1:crans(demande,w,1),2:crans(demande,w,2),3:crans(demande,w,3)},partPrime:REGLES.prime.part,clauses:niveaux(v),
+   primeBornes:{min:base,max:base+crans(demande,semainesOffre(),3).at(-1),pas:REGLES.prime.arrondi},
+   ...(interdite?{clauseInterdite:true}:{clauseBornes:bornesClause(v)})};
+ }
+ // Clause à montant libre d'une charge (clé clauseMontant) : contrôlée, ou erreur claire.
+ function clauseDeCharge(p,niveau,montant){
+  if(niveau!=='sans')throw Error('Clause invalide : un niveau ou un montant, pas les deux.');
+  if(clauseInterdite())throw Error('Pas de clause libératoire dans le championnat français.');
+  const v=valeur(p),c=clauseLibre(v,montant);
+  if(!c){const b=bornesClause(v);throw Error('Clause invalide : de '+b.min+' à '+b.max+' €, par '+b.pas+' €.');}
+  return c;
  }
  // Avant negotiateContract (gestion.cjs) : vérifie prime et clause, puis les rend actives pour ce joueur pendant la commande.
  function preparer(p,kind,payload,primeConvenue){
   const niveau=payload.clause===undefined?'sans':payload.clause;
   if(!NIVEAUX.includes(niveau))throw Error('Offre invalide.');
+  const libre=payload.clauseMontant===undefined?null:clauseDeCharge(p,niveau,payload.clauseMontant);
   const semaines=semainesOffre(),base=contractFee(p,kind),prime=payload.prime===undefined?base:payload.prime;
   const extra=prime-base;
   if(primeConvenue===undefined){
@@ -100,6 +156,10 @@ function factory(){
    if(extra>max||extra%REGLES.prime.arrondi!==0)throw Error('Prime invalide : au plus '+(base+max)+' €, par milliers.');
   }else if(!entier(primeConvenue)||primeConvenue<0||payload.prime!==undefined&&payload.prime!==primeConvenue){
    throw Error('Offre invalide.');
+  }
+  if(libre){
+   actif={id:p.id,kind,niveau:libre.niveau,montant:libre.montant,extra,annees:payload.years,semaines,primeConvenue,taux:libre.remise};
+   return {...actif};
   }
   const clause=niveaux(valeur(p)).find(x=>x.niveau===niveau);
   actif={id:p.id,kind,niveau,montant:clause.montant,extra,annees:payload.years,semaines,primeConvenue};
@@ -176,7 +236,7 @@ function factory(){
     if(!actif||!p||p.id!==actif.id||kind!==actif.kind)return original.apply(this,arguments);
     const age=p.age>=31&&years===3?1.12:years===1?1.08:years===3?.96:1;
     const brut=askingWage(p,kind)*(.86+(seedHash(p.id)%8)/100)*age*(1+satisfactionWageRate(p,kind));
-    return Math.min(original.apply(this,arguments),minimum(brut,{niveau:actif.niveau,extra:actif.extra,semaines:actif.semaines,annees:years}));
+    return Math.min(original.apply(this,arguments),minimum(brut,{niveau:actif.niveau,extra:actif.extra,semaines:actif.semaines,annees:years,taux:actif.taux}));
    };
    Object.assign(wrapped,original);wrapped.__clauses=true;reservationWage=wrapped;
   }
@@ -191,8 +251,8 @@ function factory(){
   return true;
  }
  return {project(){return null;},validate,execute(){throw Error('Aucune commande de clause.');},installHooks,observe:()=>activer(),activer,clearTransient(){actif=null;},offre,joueur,etat,
-  REGLES,NIVEAUX,niveaux,remise,crans,minimum,clauseIA,vendeurMinimum,semaineTiree,hash};
+  paysClub,clauseInterdite,REGLES,NIVEAUX,niveaux,remise,bornesClause,clauseLibre,crans,minimum,clauseIA,vendeurMinimum,semaineTiree,hash};
 }
 // Fonctions pures (tests) : mêmes définitions que dans la VM.
 const pur=factory();
-module.exports={files,commands,factory,REGLES:pur.REGLES,NIVEAUX:pur.NIVEAUX,niveaux:pur.niveaux,remise:pur.remise,crans:pur.crans,minimum:pur.minimum,clauseIA:pur.clauseIA,vendeurMinimum:pur.vendeurMinimum,semaineTiree:pur.semaineTiree,hash:pur.hash};
+module.exports={files,commands,factory,REGLES:pur.REGLES,NIVEAUX:pur.NIVEAUX,niveaux:pur.niveaux,remise:pur.remise,bornesClause:pur.bornesClause,clauseLibre:pur.clauseLibre,crans:pur.crans,minimum:pur.minimum,clauseIA:pur.clauseIA,vendeurMinimum:pur.vendeurMinimum,semaineTiree:pur.semaineTiree,hash:pur.hash};
