@@ -63,19 +63,24 @@ static func _decimal(valeur: float) -> String:
 
 func _tuiles(joueurs: Array, saison: int) -> void:
 	var blesses := 0
+	var commotions := 0
 	var suspendus := 0
 	var selection := 0
 	var fins := 0
 	for p: Variant in joueurs:
 		if not p is Dictionary: continue
 		match U.indisponibilite(p):
-			"blesse": blesses += 1
+			"blesse":
+				var commotion: Variant = p.get("commotion")
+				if commotion is Dictionary and bool(commotion.get("enCours", false)): commotions += 1
+				else: blesses += 1
 			"suspendu": suspendus += 1
 			"selection": selection += 1
 		if p.get("contractEnd") != null and int(p.contractEnd) <= saison: fins += 1
-	var indispos := blesses + suspendus + selection
+	var indispos := blesses + commotions + suspendus + selection
 	var detail: Array[String] = []
 	if blesses > 0: detail.append("%d blessé%s" % [blesses, "s" if blesses > 1 else ""])
+	if commotions > 0: detail.append("%d commotion%s" % [commotions, "s" if commotions > 1 else ""])
 	if suspendus > 0: detail.append("%d suspendu%s" % [suspendus, "s" if suspendus > 1 else ""])
 	if selection > 0: detail.append("%d sél." % selection)
 	var xv := _xv()
@@ -93,6 +98,8 @@ func _tuiles(joueurs: Array, saison: int) -> void:
 		{"id": "Niveau", "cap": "NIVEAU DU XV", "val": str(Notation.palier_groupe(xv.moyenne).texte) if xv.has("moyenne") else "—", "taille": 36, "suf": tendance if not etroit else "", "l": 470.0 if not etroit else 340.0, "act": "niveau", "aide": "Niveau des quinze titulaires (clic : trier par niveau)." + ("
 " + ("Stable cette saison" if tendance == "—" else ("En progrès" if tendance == "▲" else "En baisse") + " cette saison") if not tendance.is_empty() else "")},
 	]
+	# La case des indisponibles s'élargit pour écrire tout son détail.
+	if not etroit: definitions[1].l = maxf(float(definitions[1].l), 40.0 + _largeur(str(indispos), 48, false, 800) + _largeur(str(definitions[1].suf), 18))
 	# Planificateur : tuiles resserrées à leur contenu, chaque chiffre dans sa couleur.
 	if _planificateur():
 		var couleurs := [Color("3fcf7e"), Color("ff5d57"), Color("ecca35"), Color("4da3ff")]

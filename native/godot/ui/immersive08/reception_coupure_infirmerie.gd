@@ -122,7 +122,7 @@ static func infirmary_rows(model: Dictionary) -> Array[Dictionary]:
 		var condition := float(player.get("condition", 100)) if (player.get("condition") is int or player.get("condition") is float) else 100.0
 		var row := {"id":str(player.id), "name":str(player.get("name", "")), "pos":str(player.get("pos", "")), "weeks":weeks, "player":player}
 		if weeks > 0:
-			row.injury = "%s · %s" % [ClubMail.injury_label(model, player), P.plural(ceili(weeks), "semaine", "semaines")]
+			row.injury = ClubMail.injury_label(model, player) if not ClubMail.retour_commotion(player).is_empty() else "%s · %s" % [ClubMail.injury_label(model, player), P.plural(ceili(weeks), "semaine", "semaines")]
 			row.back = ("≈ " + Canvas._short_date(Canvas._shift(today, roundi(weeks * 7)), today, false)) if today.length() >= 10 else "%d sem." % ceili(weeks)
 			# Commotion : la date du protocole fait foi.
 			var commotion: Variant = player.get("commotion")

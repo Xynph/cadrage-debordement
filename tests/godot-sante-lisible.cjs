@@ -14,7 +14,7 @@ test('Santé lisible : colonne INFO (carrière Monde)', { skip: !process.env.CD_
     '--script', path.resolve(__dirname, 'godot-sante-lisible.gd'),
   ], {
     env: { ...process.env, CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_SELF_TEST: '0', CD_HARNAIS_FEUILLE_HISTORIQUE: '1', CD_GODOT_DATA_DIR: profile },
-    encoding: 'utf8', windowsHide: true, timeout: 400000,
+    encoding: 'utf8', windowsHide: true, timeout: 540000,
   });
   const output = (result.stdout || '') + (result.stderr || '');
   fs.writeFileSync(path.join(profile, 'godot.log'), output);

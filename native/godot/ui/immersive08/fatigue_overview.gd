@@ -36,7 +36,7 @@ static func overview(model: Dictionary, filter: String = "Tout l’effectif", so
 		var suspension := suspension_known and float(player.suspension) > 0
 		var international := called.has(str(player.id))
 		var reasons := PackedStringArray()
-		if injury: reasons.append("Blessure · %s sem." % G.n(player.injury))
+		if injury: reasons.append("Blessure · " + preload("res://ui/club_mail.gd").duree_blessure(player, "%s sem." % G.n(player.injury)))
 		if suspension: reasons.append("Suspension · %s" % G.n(player.suspension))
 		if international: reasons.append("En sélection · retour " + date_label(str(called[str(player.id)].get("returnDate", ""))))
 		if not reason.is_empty(): reasons.append(reason)
@@ -260,7 +260,7 @@ static func _row(app: Control, list: VBoxContainer, row: Dictionary) -> void:
 	if player.has("physicalLoad"): D.bar(item, Rect2(816, 12 + lift, 76, 5), float(player.physicalLoad), C.GOLD)
 	D.text(item, 910, 22 + lift, _number(player, "minutes", ""), 18, C.IVORY, 500, 100)
 	if row.injured: _status_icon(item, "heart", 1028, C.ALERT, lift)
-	D.text(item, 1050, 22 + lift, "%s sem." % G.n(player.get("injury", 0)) if row.injured else "—" if row.injury_known else "Non renseignée", 18, C.ALERT if row.injured else C.MUTED, 500, 148)
+	D.text(item, 1050, 22 + lift, preload("res://ui/club_mail.gd").duree_blessure(player, "%s sem." % G.n(player.get("injury", 0))) if row.injured else "—" if row.injury_known else "Non renseignée", 18, C.ALERT if row.injured else C.MUTED, 500, 148)
 	var release: String = "En sélection" if row.called else "Non renseigné" if not row.selection_known else "Au club"
 	if row.called: _status_icon(item, "flag", 1208, C.BLUE, lift)
 	D.text(item, 1230, 22 + lift, release, 18, C.BLUE if row.called else C.MUTED, 500, 178)

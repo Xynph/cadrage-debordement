@@ -404,7 +404,7 @@ static func ouvrir_joueur(vue: Control, joueur: Dictionary) -> void:
 		tuile.add_child(v)
 		tuiles.add_child(tuile)
 	var semaines := blessure(joueur)
-	col.add_child(pastille("croix", "Blessé · %d sem." % semaines, Charte.PERTE, 17) if semaines > 0 else pastille("check", "Apte", Charte.CONDITION, 17))
+	col.add_child(pastille("croix", "Blessé · " + preload("res://ui/club_mail.gd").duree_blessure(joueur, "%d sem." % semaines), Charte.PERTE, 17) if semaines > 0 else pastille("check", "Apte", Charte.CONDITION, 17))
 	var fiche := S.button("Ouvrir la fiche", func():
 		fermer_joueur(vue)
 		var director: Node = vue.get("director")

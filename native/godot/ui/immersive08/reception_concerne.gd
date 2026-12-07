@@ -20,7 +20,7 @@ static func _concerned_layout(app: Control, message: Dictionary, width: float, d
 	if data.has("player"):
 		var player: Dictionary = data.player
 		var weeks := float(player.get("injury", 0)) if (player.get("injury") is int or player.get("injury") is float) else 0.0
-		availability = ("%s · %d sem." % [ClubMail.injury_label(app.model, player), ceili(weeks)]) if weeks > 0 else ("En reprise" if P.player_in_recovery(app.model, str(player.get("id", ""))) else Canvas.Coupure.condition_label(player))
+		availability = ("%s · %s" % [ClubMail.injury_label(app.model, player), ClubMail.duree_blessure(player, "%d sem." % ceili(weeks))]) if weeks > 0 else ("En reprise" if P.player_in_recovery(app.model, str(player.get("id", ""))) else Canvas.Coupure.condition_label(player))
 	var lines := Canvas.wrapped_lines(availability, 18, minf(280.0, width - 446.0)) if not availability.is_empty() else 1
 	return {"data":data, "availability":availability, "lines":lines, "height":maxf(Canvas._h(40), 24.0 * lines + 10.0)}
 

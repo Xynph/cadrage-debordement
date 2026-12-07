@@ -112,6 +112,77 @@ func texte_de(racine: Node, nom: String) -> String:
 	var l := racine.find_child(nom, true, false) as Label if racine != null else null
 	return l.text if l != null else ""
 
+var _souris_avant := Vector2.ZERO
+
+func souris(position: Vector2, masque: int = 0) -> void:
+	var mouvement := InputEventMouseMotion.new()
+	mouvement.position = position
+	mouvement.global_position = position
+	mouvement.relative = position - _souris_avant
+	_souris_avant = position
+	mouvement.button_mask = masque
+	root.push_input(mouvement)
+	await process_frame
+
+func clic(position: Vector2, appui: bool) -> void:
+	var bouton := InputEventMouseButton.new()
+	bouton.button_index = MOUSE_BUTTON_LEFT
+	bouton.pressed = appui
+	bouton.button_mask = MOUSE_BUTTON_MASK_LEFT if appui else 0
+	bouton.position = position
+	bouton.global_position = position
+	root.push_input(bouton)
+	await process_frame
+
+## Pastilles sur le joueur de la place `slot`, puis écran redessiné.
+func signaler(slot: int) -> void:
+	var id := str(Selection.occupant(app.model, slot).get("id", ""))
+	joueur(id).condition = 58.0
+	app.model.clubLife.santeLisible.joueurs[id] = {"niveau": "haut", "raisons": {"condition": true}}
+	app._render()
+	await settle(30)
+
+func controle(nom: String, enfant: String = "") -> Control:
+	var n := app.find_child(nom, true, false) as Control
+	if n == null or enfant.is_empty(): return n
+	return n.find_child(enfant, true, false) as Control
+
+## Vrai cliqué-déposé à la souris d'une place à une autre, en partant ou en lâchant sur une pastille.
+## `prefixe` : maillots (LineupSlot) ou lignes de la feuille (TacticsRow) ; `pastilles` : motif de la pastille.
+func glisser_pastille(contexte: String, prefixe: String, pastilles: String, depuis_pastille: bool) -> void:
+	var paire := []
+	for a in 15:
+		for b in 15:
+			var data: Variant = Selection.payload(app, str(Selection.occupant(app.model, a).get("id", "")), a)
+			var retour: Variant = Selection.payload(app, str(Selection.occupant(app.model, b).get("id", "")), b)
+			# Échange dans les deux sens : aucune place de la feuille ne reste vide après le dépôt.
+			if paire.is_empty() and a != b and retour != null and data != null and Selection.can_drop(app, data, b) and Selection.can_drop(app, retour, a) and controle(prefixe + "%02d" % (a + 1)) != null and controle(prefixe + "%02d" % (b + 1)) != null: paire = [a, b]
+	check(not paire.is_empty(), contexte + " : deux places échangeables")
+	if paire.is_empty(): return
+	var glisse := str(Selection.occupant(app.model, paire[0]).id)
+	await signaler(paire[0] if depuis_pastille else paire[1])
+	var depart := controle(prefixe + "%02d" % (paire[0] + 1), pastilles if depuis_pastille else "")
+	var arrivee := controle(prefixe + "%02d" % (paire[1] + 1), "" if depuis_pastille else pastilles)
+	check(depart != null and arrivee != null, contexte + " : pastille à l'écran")
+	if depart == null or arrivee == null: return
+	var de := ecran(depart).get_center()
+	var vers := ecran(arrivee).get_center()
+	await souris(de)
+	await settle(3)
+	await clic(de, true)
+	for etape in range(1, 16): await souris(de.lerp(vers, etape / 15.0), MOUSE_BUTTON_MASK_LEFT)
+	await souris(vers + Vector2(1, 1), MOUSE_BUTTON_MASK_LEFT)
+	await settle(2)
+	check(root.gui_is_dragging(), contexte + " : le glisser est parti")
+	check(Sante.plateau(app) == null, contexte + " : aucun plateau pendant le glisser")
+	await clic(vers, false)
+	await wait_idle()
+	await settle(20)
+	check(str(Selection.occupant(app.model, paire[1]).get("id", "")) == glisse, contexte + " : joueur déposé")
+	check(Sante.fenetre(app) == null, contexte + " : le glisser n'ouvre pas la petite fenêtre")
+	Sante.replier(app)
+	await souris(Vector2(2, 2))
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -136,6 +207,15 @@ func run() -> void:
 	var attendus := [["haut", "rep", "fat"], ["bles"], ["comm"], ["susp"], ["sel"], ["surv"]]
 	for i in 6:
 		check(Sante.etats(app, joueur(ids[i])) == Array(attendus[i], TYPE_STRING, "", null), "États %d : %s" % [i, Sante.etats(app, joueur(ids[i]))])
+
+	# Une seule date de retour pour le commotionné, et la case « Indisponibles » le compte à part.
+	var commotionne := joueur(ids[2])
+	var dispo: Dictionary = load("res://ui/immersive08/fiche_commune.gd").disponibilite(app, commotionne, "squad")
+	check(str(dispo.texte).ends_with("retour 04/10") and not str(dispo.texte).contains("sem."), "Fiche : date du protocole (%s)" % dispo.texte)
+	app._render()
+	await settle(30)
+	var case_indispos := app.find_child("EffectifTuileIndisponibles", true, false) as Button
+	check(case_indispos != null and case_indispos.accessibility_name.contains("1 commotion") and case_indispos.accessibility_name.contains("1 blessé ·"), "Indisponibles : commotion à part (%s)" % (case_indispos.accessibility_name if case_indispos != null else "absente"))
 
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 		var nom := "%d" % taille.x
@@ -257,4 +337,13 @@ func run() -> void:
 			for n: Node in cases:
 				if ecran(vue).encloses(ecran((n as Control).get_parent())): sans_chevauchement(n as Button, nom + " Candidats " + str(n.name))
 			await capture("candidats-" + nom)
+		Selection.state(app).vue = "feuille"
+		Selection.state(app).player_id = ""
+		Selection.state(app).mode = "bench"
+		app._render()
+		await settle(30)
+		for d: bool in [true, false]:
+			var sens := "départ pastille" if d else "lâcher sur pastille"
+			await glisser_pastille("%s maillot, %s" % [nom, sens], "LineupSlot", "SanteUne_*", d)
+			await glisser_pastille("%s ligne, %s" % [nom, sens], "TacticsRow", "SanteInfo_*", d)
 	finish()

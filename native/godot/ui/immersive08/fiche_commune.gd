@@ -122,7 +122,7 @@ static func disponibilite(app: Control, player: Dictionary, source: String) -> D
 	if injury > 0:
 		var label := preload("res://ui/club_mail.gd").injury_label(app.model, player)
 		var semaines := ceili(injury)
-		return {"etat":"blesse", "texte":"%s · retour dans %d sem." % [label, semaines], "couleur":Charte.D}
+		return {"etat":"blesse", "texte":"%s · %s" % [label, preload("res://ui/club_mail.gd").duree_blessure(player, "retour dans %d sem." % semaines)], "couleur":Charte.D}
 	var suspension: Variant = player.get("suspension")
 	if (suspension is int or suspension is float) and float(suspension) > 0:
 		return {"etat":"suspendu", "texte":"Suspendu · %d match%s" % [int(suspension), "s" if int(suspension) > 1 else ""], "couleur":Charte.D}

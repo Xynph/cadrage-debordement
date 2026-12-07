@@ -358,7 +358,7 @@ func _ligne(player: Dictionary, rang: int) -> Button:
 	var charge: Variant = _charge(player)
 	row.add_child(_chiffre("%d" % roundi(float(charge)) if charge != null else "—", Visuels.couleur_charge(float(charge)) if charge != null else Charte.IVOIRE_3, 64))
 	var semaines := int(player.get("injury", 0))
-	row.add_child(_chiffre("%d SEM." % semaines if semaines > 0 else "—", Charte.PERTE if semaines > 0 else Charte.IVOIRE_3, 74))
+	row.add_child(_chiffre(preload("res://ui/club_mail.gd").duree_blessure(player, "%d SEM." % semaines).trim_prefix("retour ") if semaines > 0 else "—", Charte.PERTE if semaines > 0 else Charte.IVOIRE_3, 74))
 	var suivi := HBoxContainer.new()
 	suivi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	suivi.custom_minimum_size.x = px(124)

@@ -74,7 +74,7 @@ static func _blesse(joueur: Dictionary) -> bool:
 static func _statut(joueur: Dictionary) -> String:
 	if _blesse(joueur):
 		var semaines := int(ceilf(float(joueur.injury)))
-		return "Blessé, %d semaine%s" % [semaines, "s" if semaines > 1 else ""]
+		return "Blessé, " + preload("res://ui/club_mail.gd").duree_blessure(joueur, "%d semaine%s" % [semaines, "s" if semaines > 1 else ""])
 	return str(joueur.get("status", "Hors groupe"))
 
 static func _precision_poste(joueur: Dictionary) -> String:

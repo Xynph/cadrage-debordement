@@ -136,6 +136,30 @@ static func _bouton_nu(bouton: Button) -> void:
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.focus_mode = Control.FOCUS_ALL
 
+## Une pastille ne coupe pas le cliqué-déposé de sa ligne ou de son maillot : le glisser qui part d'elle est celui de
+## `ligne`, et un joueur lâché sur elle est lâché sur `ligne` (ou le premier parent qui l'accepte, comme Godot).
+static func relayer(controle: Control, ligne: Control) -> void:
+	controle.set_drag_forwarding(
+		func(_at: Vector2) -> Variant:
+			var n: Node = ligne
+			while n is Control:
+				if n.has_method("_get_drag_data"):
+					var data: Variant = n._get_drag_data((n as Control).get_local_mouse_position())
+					if data != null: return data
+				n = n.get_parent()
+			return null,
+		func(_at: Vector2, data: Variant) -> bool: return _receveur(ligne, data) != null,
+		func(_at: Vector2, data: Variant) -> void:
+			var n := _receveur(ligne, data)
+			if n != null and n.has_method("_drop_data"): n._drop_data(n.get_local_mouse_position(), data))
+
+static func _receveur(ligne: Control, data: Variant) -> Control:
+	var n: Node = ligne
+	while is_instance_valid(n) and n is Control:
+		if n.has_method("_can_drop_data") and n._can_drop_data((n as Control).get_local_mouse_position(), data): return n
+		n = n.get_parent()
+	return null
+
 ## Case « INFO » d'une ligne (`zone` en unités, dans `parent`) : pile au repos, plateau au survol, clic = petite fenêtre.
 ## Sans état, rien n'est posé. Le clic reste dans la case (la ligne ne s'ouvre pas).
 static func poser(app: Control, parent: Control, zone: Rect2, joueur: Dictionary) -> Button:
@@ -150,6 +174,7 @@ static func poser(app: Control, parent: Control, zone: Rect2, joueur: Dictionary
 	bouton.accessibility_name = "%s · %s" % [str(joueur.get("name", "")), texte(app, joueur)]
 	parent.add_child(bouton)
 	D.place(bouton, zone)
+	relayer(bouton, parent)
 	var t := taille()
 	var decalage := 6.0
 	var visibles := mini(liste.size(), 3)
@@ -179,6 +204,7 @@ static func une(app: Control, parent: Control, x: float, y: float, joueur: Dicti
 	bouton.accessibility_name = "%s · %s" % [str(joueur.get("name", "")), mot(liste[0]).to_lower()]
 	parent.add_child(bouton)
 	D.place(bouton, Rect2(x, y, t.x, t.y))
+	relayer(bouton, parent)
 	pastille(bouton, 0, 0, liste[0], "SanteDevant")
 	bouton.pressed.connect(func(): ouvrir(app, joueur, bouton))
 	return bouton
@@ -205,7 +231,7 @@ static func _zone_dans(app: Control, controle: Control) -> Rect2:
 static func deployer(app: Control, case_: Button, joueur: Dictionary) -> Control:
 	if plateau(app) != null and plateau(app).get_meta("case", null) == case_: return plateau(app)
 	replier(app)
-	if fenetre(app) != null or not case_.is_inside_tree(): return null
+	if fenetre(app) != null or not case_.is_inside_tree() or case_.get_viewport().gui_is_dragging(): return null
 	var liste := etats(app, joueur)
 	if liste.is_empty(): return null
 	var zone := _zone_dans(app, case_)
@@ -223,6 +249,9 @@ static func deployer(app: Control, case_: Button, joueur: Dictionary) -> Control
 	fond.add_theme_stylebox_override("panel", boite)
 	fond.mouse_filter = Control.MOUSE_FILTER_STOP
 	app.add_child(fond)
+	# Le plateau recouvre la case : un glisser commencé sur lui part de la même ligne.
+	var ligne := case_.get_parent() as Control
+	relayer(fond, ligne)
 	fond.size = Vector2(largeur, hauteur) * C.density
 	fond.position = Vector2(clampf(zone.position.x + 2.0, 4.0, app.size.x - fond.size.x - 4.0), zone.get_center().y - fond.size.y / 2.0)
 	var bulle := Panel.new()
@@ -259,6 +288,7 @@ static func deployer(app: Control, case_: Button, joueur: Dictionary) -> Control
 		item.accessibility_name = mot(cle)
 		fond.add_child(item)
 		D.place(item, Rect2(x, 5.0, t.x, t.y))
+		relayer(item, ligne)
 		pastille(item, 0, 0, cle)
 		var centre := (x + t.x / 2.0) * C.density
 		item.mouse_entered.connect(func(): nommer.call(cle, centre))
@@ -272,6 +302,9 @@ class Plateau extends Panel:
 	var app: Control
 	## Dernière position reçue de la souris (repère de la fenêtre de jeu).
 	var souris := Vector2(-1, -1)
+	## Un glisser commence : le plateau s'efface pour laisser voir et recevoir les lignes dessous.
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_DRAG_BEGIN: (func(): load("res://ui/pastilles_sante.gd").replier(app)).call_deferred()
 	func _input(event: InputEvent) -> void:
 		if event is InputEventMouse: souris = (event as InputEventMouse).position
 	func _process(_delta: float) -> void:

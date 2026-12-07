@@ -80,7 +80,7 @@ static func faits(app: Control, player: Dictionary) -> Array:
 	if semaines > 0:
 		var sem := ceili(semaines)
 		liste.append([ClubMail.injury_label(app.model, player), C.Charte.PERTE, "InboxConcernedAvailability"])
-		liste.append(["%d semaine%s" % [sem, "s" if sem > 1 else ""], C.Charte.INTENSIF, "InboxFactDuree"])
+		if ClubMail.retour_commotion(player).is_empty(): liste.append(["%d semaine%s" % [sem, "s" if sem > 1 else ""], C.Charte.INTENSIF, "InboxFactDuree"])
 		var today := Canvas._today(app)
 		if today.length() >= 10:
 			var retour := Canvas._shift(today, sem * 7)

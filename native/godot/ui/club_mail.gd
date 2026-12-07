@@ -189,6 +189,19 @@ static func after_reply(app: Control) -> void:
 		if not choix_file and (selected.is_empty() or selected != str(receipt.get("id", ""))): return
 		open_screen(app, str(receipt.get("ecran", "")), str(receipt.get("joueur", "")) if receipt.get("joueur") is String else "")
 
+## Commotion en cours : date de retour du protocole « JJ/MM », "" sinon. Elle seule fait foi, partout : les semaines
+## restantes ne servent alors ni à écrire une durée ni à calculer une autre date.
+static func retour_commotion(player: Dictionary) -> String:
+	var commotion: Variant = player.get("commotion")
+	if not (commotion is Dictionary and bool(commotion.get("enCours", false))): return ""
+	var iso := str(commotion.get("retour", ""))
+	return "%s/%s" % [iso.substr(8, 2), iso.substr(5, 2)] if iso.length() >= 10 else ""
+
+## Durée d'indisponibilité écrite : « retour JJ/MM » en protocole commotion, sinon `semaines` tel quel.
+static func duree_blessure(player: Dictionary, semaines: String) -> String:
+	var retour := retour_commotion(player)
+	return semaines if retour.is_empty() else "retour " + retour
+
 ## Type de blessure d'un joueur (moteur : club-mail.cjs, données « blessures ») ; « Blessure » si inconnu
 ## (ancienne sauvegarde, joueur rétabli).
 static func injury_label(model: Dictionary, player: Dictionary) -> String:
