@@ -13,6 +13,7 @@
         "main.gd",
         "ui/immersive08/shell_barre.gd",
         "ui/preferences_dialog.gd",
+        "ui/reglages_images.gd",
         "ui/user_preferences.gd"
       ],
       "note": "état du journal de sauvegarde, changé à chaque décision : ligne d'état mise à jour en place à chaque réponse ; le voyant de la barre latérale (alerte) fait partie de l'état noté au rendu (status_error), tout changement donne le rendu complet ; préférences : réglage local du même nom"
