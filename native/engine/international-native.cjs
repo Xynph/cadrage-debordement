@@ -500,7 +500,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       }
       const played = career.play(profile.career,{date,fixtureId:payload.fixtureId,managedNation:before.nation,
         players:roster(),lineup,reserves});
-      write({...profile,career:played.state,mail:append({...profile,mail:syncMailDates(profile,played.state)},played.mail)});
+      write(suivreResultats({...profile,career:played.state,mail:append({...profile,mail:syncMailDates(profile,played.state)},played.mail)},profile.career));
       return;
     }
     if (command === 'national_apply') {
@@ -770,6 +770,18 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       (ancien ? "S.national?.role?.club!==false" : 'true') + "?managerMobilityProfile():null");
     if (Number.isFinite(value)) return Math.max(0, Math.min(100, Math.round(value)));
     return !ancien && sansClub && Number.isInteger(profile?.reputationGardee) ? profile.reputationGardee : 50;
+  }
+  // Sélectionneur sans club (07/12/2026, comme dans FM) : après un match de sa sélection, la réputation bouge des points
+  // échangés au classement mondial, arrondis (victoire attendue : rien ou presque ; exploit ou défaite surprise : davantage).
+  // La sélection dirigée ne joue que par `national_play_match`, écrit en entier avant sa réponse et jamais rejoué du
+  // journal : pas de marque de rejeu.
+  function suivreResultats(profile, avant) {
+    const nation = profile.role?.club === false ? profile.role.nation : null;
+    if (!nation) return profile;
+    const points = state => career.rankingPoints(state,[nation])[nation];
+    const ecart = Math.round((points(profile.career) - points(avant)) * 100) / 100;
+    const gain = Math.sign(ecart) * Math.round(Math.abs(ecart));
+    return gain ? {...profile,reputationGardee:Math.max(0, Math.min(100, (profile.reputationGardee ?? 50) + gain))} : profile;
   }
   function board(profile, managerReputation, rankings) {
     const ids = [...new Set([...worldRanking.nations.map(row => row.id), ...teamIds])];
