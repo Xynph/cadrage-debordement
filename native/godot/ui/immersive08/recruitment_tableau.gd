@@ -22,12 +22,18 @@ func _columns_for(players: Array) -> Array:
 	# Relève : la colonne du club dit l'origine (« Centre <club> » ou « Petits clubs »).
 	if avec_club: definitions.append(["club", "ORIGINE" if _releve() else "CLUB", "", 140 if dense else 180, 0])
 	definitions.append_array([["age", "ÂGE", "Âge", 64 if dense else 54, 2], ["niveau", "NIV.", "Niveau", 74, 2], ["potentiel", "POT.", "Potentiel", 96, 2]])
+	# « Notre jeu » : la recrue contre notre titulaire dans le style du plan de jeu (choix de Léo du 07/12/2026).
+	if avec_attributs: definitions.append(["jeu", "NOTRE JEU", "Notre jeu", 112 if dense else 104, 2])
 	if avec_forme: definitions.append(["forme", "FORME", "", 110 if dense else 150, 0])
 	if avec_attributs:
 		for attribut: Array in [["touche", "TOUCHE"], ["melee", "MÊLÉE"], ["gratt", "GRATT."], ["plaq", "PLAQ."]]: definitions.append([attribut[0], attribut[1], "", 80 if dense else 70, 2])
 	if avec_fin: definitions.append(["fin", "FIN", "", 76, 2])
 	var titre_salaire := ("SAL. " if dense else "SALAIRE ") + G.salary_period(true).to_upper()
 	definitions.append_array([["indemnite", "INDEMN." if dense else "INDEMNITÉ", "Prime", 116 if dense else 140, 2], ["salaire", titre_salaire, "Salaire", 146 if dense else 150, 2]])
+	# Liste trop large pour l'observation : la fin de contrat (la moins utile ici) laisse sa place ; elle reste sur la fiche.
+	var pris := 128.0
+	for definition: Array in definitions: pris += float(definition[3]) + 14.0
+	if avec_attributs and (dense or WIDTH - pris - 6.0 - 140.0 - 14.0 < 140.0): definitions = definitions.filter(func(d: Array): return d[0] != "fin")
 	var colonnes: Array = [{"id":"suivi", "titre":"★", "tri":"Suivi", "x":8.0, "w":44.0, "align":0}]
 	var x := 128.0
 	var ecart := 14.0
@@ -73,6 +79,12 @@ func _entetes() -> void:
 		entete.remove_child(enfant)
 		enfant.queue_free()
 	sort_headers.clear()
+	# Colonne « Notre jeu » détachée, aux couleurs du style du plan.
+	var jeu := _col("jeu")
+	if not jeu.is_empty():
+		var teinte: Color = Style.style(Style.plan(app.model)).couleur
+		D.rect(entete, Rect2(jeu.x - 10, 0, jeu.w + 20, _h_entete()), Charte.BANDEAU_ENTETE.lerp(teinte, .2)).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.rect(entete, Rect2(jeu.x - 10, _h_entete() - 3, jeu.w + 20, 3), teinte).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Ligne de base des en-têtes sans tri : 22 dès 1080p ; à 720p (bande portée à 24 px) elle suit le texte centré des boutons de tri.
 	var base := 22.0
 	if C.dense():
@@ -104,7 +116,7 @@ func _entetes() -> void:
 		sort_headers[cle] = tri
 		tri.pressed.connect(func():
 			var same: bool = _sort_column() == cle
-			state["report_descending" if tab == 3 else "descending"] = not _sort_descending() if same else cle in ["Niveau", "Potentiel", "Date du rapport", "Suivi"]
+			state["report_descending" if tab == 3 else "descending"] = not _sort_descending() if same else cle in ["Niveau", "Potentiel", "Date du rapport", "Suivi", "Notre jeu"]
 			state["report_sort" if tab == 3 else "sort"] = cle
 			_filter_changed())
 		entete.add_child(tri)

@@ -20,6 +20,7 @@ const Listes = preload("res://ui/immersive08/listes_joueurs.gd")
 const Bandeau = preload("res://ui/bandeau_filtres.gd")
 const Courbe = preload("res://ui/mini_courbe_survol.gd")
 const Etoiles = preload("res://ui/immersive08/liste_etoiles.gd")
+const Sante = preload("res://ui/pastilles_sante.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
 const ROW_HEIGHT := 34
 const GROUP_HEIGHT := 30
@@ -35,8 +36,8 @@ const Y_LIGNES := 292.0
 const Y_PIED := 1206.0
 ## Postes de l'équilibre du groupe : libellé et numéros de poste principal.
 const POSTES := [["Pilier gauche",[1]],["Talonneur",[2]],["Pilier droit",[3]],["Deuxième ligne",[4,5]],["3e ligne aile",[6,7]],["Numéro 8",[8]],["Demi de mêlée",[9]],["Ouvreur",[10]],["Ailier",[11,14]],["Centre",[12,13]],["Arrière",[15]]]
-const VUES := ["Vue d’ensemble","Condition","Contrats","Développement","Planificateur"]
-const TRIS := ["Numéro","Poste","Autres postes","Nom","Niveau","Potentiel","Condition","Fatigue","Minutes","Moyenne","Forme","Statut","Âge","Salaire","Échéance","Motif"]
+const VUES := ["Vue d’ensemble","Condition","Contrats","Développement","Planificateur","Style de jeu"]
+const TRIS := ["Numéro","Poste","Autres postes","Nom","Niveau","Potentiel","Condition","Fatigue","Minutes","Moyenne","Forme","Statut","Âge","Salaire","Échéance","Motif","Info"]
 var app: Control
 var state: Dictionary
 var rows: VBoxContainer
@@ -229,6 +230,7 @@ static func sort_value(player: Dictionary, key: String) -> Variant:
 		var roles: Array = ["PG","PD","T","2E L","3E L","8","DM","DO","C","AL","AR"]
 		for role: String in secondary_roles(player): order.append(roles.find(role))
 		return order if not order.is_empty() else null
+	if key == "Info": return player.get("gravite")
 	if key == "Statut":
 		if _known_number(player.get("injury")) and float(player.injury) > 0: return U.fold("Blessé")
 		var status: Variant = player.get("status")
