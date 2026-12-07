@@ -158,3 +158,15 @@ test('Achat et pré-contrat : statut des joueurs d’autres clubs, celui qu’il
   // Marché libre : la pastille dit ce qui sera compté après signature.
   assert.ok(out.marche.every(([ok, compte]) => ok === compte));
 });
+
+test('Aperçu JIFF mémorisé : des jeunes promus avant la première clôture n’héritent pas de leur ancien statut', () => {
+  const { read } = career();
+  // Tout le centre passe chez les pros, dans le même ordre : seule la frontière entre les deux listes change.
+  const r = read(`(()=>{const copie=()=>{const s=JSON.parse(JSON.stringify(S));delete s.jiff;return s;};
+    const avant=copie();CDJiff.preview(avant);const apres=copie(),jeunes=apres.development.academy.splice(0);
+    apres.clubs.find(c=>c.id===apres.club).players.push(...jeunes);
+    const neuf=JSON.parse(JSON.stringify(apres));CDJiff.initialize(neuf);const vue=CDJiff.preview(apres);
+    return {n:jeunes.length,servi:jeunes.map(p=>CDJiff.getStatus(vue,p.id)),neuf:jeunes.map(p=>CDJiff.getStatus(neuf,p.id))};})()`);
+  assert.ok(r.n > 0);
+  assert.deepEqual(r.servi, r.neuf);
+});

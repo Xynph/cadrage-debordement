@@ -377,7 +377,7 @@ function factory(){
   if(!french.length)return s;
   let key=s.season+'/'+s.club+'/'+french.join();
   const add=list=>{for(const p of list)key+=','+p.id+':'+p.age;};
-  for(const c of s.clubs){key+=';';add(c.players);add(academyOf(s,c.id));}
+  for(const c of s.clubs){key+=';';add(c.players);key+='|';add(academyOf(s,c.id));}
   const view=Object.create(s);
   if(previewed?.key===key)view.jiff=previewed.jiff;else{initialize(view);previewed={key,jiff:view.jiff};}
   return view;
