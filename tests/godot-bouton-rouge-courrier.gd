@@ -205,7 +205,10 @@ func selection_archivee() -> bool:
 	projection.international.currentManagedFixture = rencontre
 	projection.international.mail = [mail, {"id":"autre", "kind":"callup", "date":jour, "title":"Autre convocation", "body":"Le groupe est annoncé.", "action":"international", "nation":"FRA"}]
 	app._receive_model(projection)
-	app._navigate("Réception")
+	# Le parcours de presse a laissé la Réception sur les Archives. La projection ne remettait la boîte principale que
+	# par hasard (dernière commande = avance) ; un rendez-vous du club réglé en fin de semaine change cette commande.
+	# Le manager passe par le menu, qui ouvre toujours la vue générale (règle du 05/12/2026).
+	app._navigate_menu("Réception")
 	var id := "international:" + match_id
 	if not await attendre(func(): return ligne(id) != null, "Le courrier du match est présent"): return false
 	ligne(id).pressed.emit()
