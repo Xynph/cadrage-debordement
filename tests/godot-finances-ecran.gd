@@ -8,9 +8,10 @@ const ContextualFlow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
 const Finance = preload("res://ui/immersive08/finance_canvas.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
+const Mercato = preload("res://ui/immersive08/finance_mercato.gd")
 const TABS := ["summary", "cash", "wages", "transfers", "budget", "clubs"]
 ## Zones cliquables dont le clic doit mener ailleurs (écran ou onglet différent) ; les tris et pages restent sur place.
-const PREFIXES := ["FinanceSeasonBudget", "FinanceMetricLink", "FinanceVerdictLink", "FinanceWatch", "FinanceDueRow", "FinanceAllocationRow", "FinanceLedgerRow_", "FinanceCommitmentLink", "FinanceAdjustBudget", "FinanceRecruitment", "FinanceTransferContracts", "FinanceBudgetDecisions", "FinanceTotalLink", "FinanceProjection", "FinanceMargin", "FinancePlayersPayroll", "FinanceForecastWeeks", "FinanceNothingCommitted", "FinanceWagesScope", "FinanceWagesSeasonEnd", "FinanceWagesCount", "FinanceVerdictMargin", "FinanceVerdictAutonomy", "FinanceMetric0", "FinanceMetric2", "FinanceTransfersLeft", "FinanceTransferRow", "FinanceCascade", "FinanceWagesCap"]
+const PREFIXES := ["FinanceSeasonBudget", "FinanceMetricLink", "FinanceVerdictLink", "FinanceWatch", "FinanceDueRow", "FinanceAllocationRow", "FinanceLedgerRow_", "FinanceCommitmentLink", "FinanceAdjustBudget", "FinanceRecruitment", "FinanceTransferContracts", "FinanceBudgetDecisions", "FinanceTotalLink", "FinanceProjection", "FinanceMargin", "FinancePlayersPayroll", "FinanceForecastWeeks", "FinanceNothingCommitted", "FinanceWagesScope", "FinanceWagesSeasonEnd", "FinanceWagesCount", "FinanceVerdictMargin", "FinanceVerdictAutonomy", "FinanceMetric0", "FinanceMetric2", "FinanceTransfersLeft", "FinanceTransferRow", "FinanceCascade", "FinanceWagesCap", "FinanceTransferLeft", "FinanceTransferBalance", "FinanceTransferEnding", "FinanceTransferReachable", "FinanceTransferPayrollLien", "FinanceTransferMovesLien", "FinancePosteRow", "FinancePosteChercher", "FinancePosteJoueur_", "FinancePosteFins"]
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -124,6 +125,18 @@ func run() -> void:
 			await settle()
 			check(etat() != avant, "« %s » (onglet %s) mène ailleurs (%s)" % [nom, tab, etat()])
 			check(open_windows() == fenetres_avant, "Aucune fenêtre ouverte par « %s » : %s" % [nom, str(open_windows())])
+	# Transferts « mercato par poste » : une ligne par poste ; « Chercher » ouvre le Recrutement filtré sur la ligne.
+	for i in Mercato.LIGNES.size():
+		await ouvrir("transfers")
+		var chercher := named("FinancePosteChercher%d" % i) as Button
+		check(chercher != null and chercher.is_visible_in_tree(), "Transferts : « Chercher » de la ligne %s" % Mercato.LIGNES[i][1])
+		if chercher == null: continue
+		chercher.pressed.emit()
+		await settle()
+		check(app.route == "Recrutement" and str(app.management_ui.market.position) in Mercato.LIGNES[i][2], "« Chercher » %s : Recrutement filtré (%s, %s)" % [Mercato.LIGNES[i][1], app.route, str(app.management_ui.market.position)])
+	# Avis du staff : lu dans les besoins du recrutement (besoin sans deux joueurs aptes = urgent).
+	for cas: Array in [[[], "—"], [[{"slot": 0, "need": false, "healthy": 3}], "Couvert"], [[{"slot": 0, "need": true, "healthy": 2}], "À prévoir"], [[{"slot": 0, "need": false, "healthy": 3}, {"slot": 2, "need": true, "healthy": 1}], "Urgent"], [[{"slot": 1, "need": true, "healthy": 0}], "—"]]:
+		check(str(Mercato.avis(cas[0], [0, 2])[0]) == str(cas[1]), "Avis du staff %s pour %s" % [cas[1], str(cas[0])])
 	# Ctrl+Tab : onglet suivant.
 	await ouvrir("summary")
 	var touche := InputEventKey.new()

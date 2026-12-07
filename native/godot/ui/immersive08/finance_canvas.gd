@@ -1,7 +1,8 @@
 extends RefCounted
 ## Finances (direction artistique du 19/11/2026). En-tête commun : onglets chiffrés (finance_onglets.gd, choix B du 07/12),
 ## sans colonne répétée. Synthèse « façon Effectif » (finance_synthese.gd, choix du 22/11) : cinq tuiles-chiffres, trois
-## colonnes de listes à lignes et « Solde sur 12 mois » ; Budget « de la recette au résultat » (finance_budget.gd).
+## colonnes de listes à lignes et « Solde sur 12 mois » ; Budget « de la recette au résultat » (finance_budget.gd) ;
+## Transferts « mercato par poste » (finance_mercato.gd).
 ## Tout montant, ligne ou nom ouvre l'écran qui l'explique ; une semaine du solde ouvre une petite fenêtre visuelle ; aucun or (réservé à Continuer).
 const FocusLater = preload("res://ui/focus_later.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -16,6 +17,7 @@ const Onglets = preload("res://ui/immersive08/finance_onglets.gd")
 const Journal = preload("res://ui/immersive08/finance_journal.gd")
 const Listes = preload("res://ui/immersive08/finance_listes.gd")
 const OngletBudget = preload("res://ui/immersive08/finance_budget.gd")
+const Mercato = preload("res://ui/immersive08/finance_mercato.gd")
 
 const KEY = "immersive08_finance_tab"
 const PAGE_KEY_PREFIX = "immersive08_finance_page_"
@@ -173,7 +175,7 @@ static func build(app: Control, canvas: Control) -> void:
 	match tab:
 		"cash": Journal._cash(app, canvas, zone, ledger, verdict_data)
 		"wages": Listes._wages(app, canvas, zone, finance)
-		"transfers": Listes._transfers(app, canvas, zone, ledger)
+		"transfers": Mercato._mercato(app, canvas, zone, ledger)
 		"clubs": Listes._clubs(app, canvas, zone, accounts)
 		_: OngletBudget._budget(app, canvas, zone, finance)
 
