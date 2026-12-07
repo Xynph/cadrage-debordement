@@ -113,12 +113,15 @@ static func bandeau(c: Dictionary, max_echanges: int) -> Control:
 	ligne.add_child(points)
 	return ligne
 
-static func _attitude(c: Dictionary) -> Control:
+## Staff : « Enthousiaste » est aussi un tempérament du staff, la pastille d'attitude dit « Ravi » à la place (échelle des joueurs inchangée).
+static func _attitude(c: Dictionary, staff: bool = false) -> Control:
 	var apres := clampi(int(c.get("attitude", 2)), 0, Discussion.ATTITUDES.size() - 1)
 	var avant := clampi(int(c.get("attitudeAvant", apres)), 0, Discussion.ATTITUDES.size() - 1)
 	var a: Array = Discussion.ATTITUDES[apres]
-	var texte := str(a[0]) + (" ▲" if apres > avant else (" ▼" if apres < avant else ""))
-	return Pastilles.pastille(texte, a[1], str(a[2]), "Attitude : " + str(a[0]), 24, "ConversationAttitude")
+	var mot := str(a[0])
+	if staff and mot == "Enthousiaste": mot = "Ravi"
+	var texte := mot + (" ▲" if apres > avant else (" ▼" if apres < avant else ""))
+	return Pastilles.pastille(texte, a[1], str(a[2]), "Attitude : " + mot, 24, "ConversationAttitude")
 
 static func _caractere(c: Dictionary) -> Control:
 	var trait_nom := str(c.get("caractere", ""))
@@ -189,6 +192,96 @@ static func fiche(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
 	etats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	etats.add_child(_attitude(c))
 	etats.add_child(_caractere(c))
+	colonne.add_child(etats)
+	cadre.add_child(colonne)
+	return cadre
+
+# ---- Staff (lot 4) ------------------------------------------------------------------------------------------------
+
+## Membre du staff par id de carrière ou id de la source commune ({} s'il n'est plus là).
+static func membre_staff(model: Dictionary, id: String) -> Dictionary:
+	if id.is_empty(): return {}
+	var equipes: Array = model.staff.get("teams", []) if model.get("staff") is Dictionary else []
+	for team: Variant in equipes:
+		if not (team is Dictionary): continue
+		for m: Variant in team.get("members", []):
+			if m is Dictionary and (str(m.get("id", "")) == id or str(m.get("sourceStaffId", "")) == id): return m
+	var carriere: Variant = model.get("clubLife", {}).get("staffCareer") if model.get("clubLife") is Dictionary else null
+	if carriere is Dictionary:
+		for m: Variant in carriere.get("people", []):
+			if m is Dictionary and (str(m.get("id", "")) == id or str(m.get("sourceStaffId", "")) == id): return m
+	return {}
+
+## Identité pour le visage du staff (portraitRole « staff », comme sa fiche) : le membre du modèle, sinon la projection.
+static func visage_staff(model: Dictionary, c: Dictionary) -> Dictionary:
+	var m := membre_staff(model, str(c.get("staffId", "")))
+	if m.is_empty(): m = membre_staff(model, str(c.get("sourceId", "")))
+	var identite: Dictionary = m.duplicate(true) if not m.is_empty() else {"id": str(c.get("staffId", "")), "name": str(c.get("nom", ""))}
+	if not str(c.get("appearanceId", "")).is_empty() and str(identite.get("appearanceId", "")).is_empty(): identite["appearanceId"] = c.appearanceId
+	identite["portraitRole"] = "staff"
+	return identite
+
+## Niveau d'un membre du staff en LETTRE (échelle E- à S+ des joueurs, jamais le chiffre) : B vers 60, un cran tous les 3.
+static func lettre_staff(niveau: Variant) -> Dictionary:
+	if not (niveau is int or niveau is float): return {"bas": -1, "haut": -1}
+	var i := clampi(Staff.REFERENCE + roundi((float(niveau) - 60.0) / 3.0), 0, Staff.LETTRES.size() - 1)
+	return {"bas": i, "haut": i}
+
+## « MÉDECIN » → « Médecin ».
+static func _casse(texte: String) -> String:
+	var t := texte.strip_edges().to_lower()
+	return t.substr(0, 1).to_upper() + t.substr(1) if not t.is_empty() else ""
+
+## Fiche du staff : visage à gauche ; à droite le sujet, le NOM et le Niveau en lettre, la fonction, l'attitude et le tempérament
+## (seulement une fois découvert). Aucun chiffre.
+static func fiche_staff(_model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
+	var cadre := C.h(24)
+	cadre.name = "ConversationFiche"
+	var photo := Control.new()
+	photo.name = "ConversationPortrait"
+	photo.custom_minimum_size = Vector2(C.px(210), C.px(240))
+	photo.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	photo.clip_contents = true
+	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var visage := G.portrait(0, C.px(210), p)
+	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	photo.add_child(visage)
+	visage.position = Vector2.ZERO
+	visage.size = photo.custom_minimum_size
+	cadre.add_child(photo)
+	var colonne := C.v(10)
+	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
+	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var demande := not str(c.get("invitation", "")).is_empty()
+	colonne.add_child(Pastilles.pastille(("%s · DEMANDE À TE VOIR" if demande else "%s · TU L'AS FAIT VENIR") % str(c.get("titre", "")).to_upper(), Pastilles.BLEU, "people", "Sujet de l'entretien", 22, "ConversationSujet"))
+	var n := noms(str(c.get("nom", p.get("name", ""))))
+	var tete := C.h(16)
+	tete.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tete.add_child(_titre(str(n[1]).to_upper(), "ConversationNom"))
+	var lettre := lettre_staff(c.get("niveau", p.get("level")))
+	if int(lettre.get("bas", -1)) >= 0:
+		var note := Staff.porte_pastille(lettre, 46, "ConversationNote")
+		note.tooltip_text = "Niveau"
+		tete.add_child(note)
+	colonne.add_child(tete)
+	var morceaux: Array[String] = []
+	if not str(n[0]).is_empty(): morceaux.append(str(n[0]))
+	var role := _casse(str(c.get("roleLabel", p.get("roleLabel", p.get("role", "")))))
+	if not role.is_empty(): morceaux.append(role)
+	var civil := C.label(" · ".join(morceaux), 28, Charte.CREME, true, 700)
+	civil.name = "ConversationIdentite"
+	civil.clip_text = true
+	civil.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	colonne.add_child(civil)
+	var etats := HFlowContainer.new()
+	etats.add_theme_constant_override("h_separation", C.px(10))
+	etats.add_theme_constant_override("v_separation", C.px(8))
+	etats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	etats.add_child(_attitude(c, true))
+	var temperament := str(c.get("temperament", ""))
+	if not temperament.is_empty(): etats.add_child(Pastilles.pastille(temperament, Pastilles.VIOLET, "heart", "Tempérament", 24, "ConversationTemperament"))
 	colonne.add_child(etats)
 	cadre.add_child(colonne)
 	return cadre

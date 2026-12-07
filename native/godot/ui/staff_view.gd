@@ -115,9 +115,18 @@ static func _profile(app: Control, parent: Container, person: Dictionary) -> voi
 	if person.has("age"): resume.append("%s ans" % G.n(person.age))
 	if not equipe.is_empty(): resume.append(equipe)
 	if not resume.is_empty(): words.add_child(Career.texte(" · ".join(resume), 19, Charte.IVOIRE_2))
+	# Lot 4 : « Discuter » ouvre le panneau de conversation de droite (adjoint, médecin, préparateur), une fois par semaine ;
+	# « Reprendre l'entretien » s'il attend. Absente sinon (anciennes parties sans conversationsStaff comprises).
+	var discuter: Control = load("res://ui/conversation_panneau.gd").carte_staff(app, person)
+	if discuter != null:
+		discuter.name = "StaffProfileDiscuter"
+		discuter.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		discuter.custom_minimum_size.x = C.px(560)
+		list.add_child(discuter)
 	Career.filet(list)
 	_fait(list, "Rôle", role)
-	if person.get("level") != null: _fait(list, "Niveau", G.n(person.level))
+	# Niveau en LETTRE (règle de Léo : jamais le chiffre), même échelle que le panneau de conversation.
+	if person.get("level") != null: _fait(list, "Niveau", load("res://ui/notation_staff.gd").texte_note(load("res://ui/conversation_fiche.gd").lettre_staff(person.level)))
 	if person.get("contractEnd") != null: _fait(list, "Contrat", "jusqu’à la saison %s" % G.season_label(person.contractEnd))
 	var employment := Career._employment_person(app, str(person.id))
 	if employment.get("employed", false):
