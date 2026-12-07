@@ -58,6 +58,9 @@ func coach_geometry(context: String) -> void:
 	check(not menu.get_global_rect().intersects(app.coach.get_global_rect()), "Coach hors du accès aux paramètres après " + context + " / " + str(root.size.x))
 	check(app.coach.get_global_rect().position.x >= app.workspace_inset.get_global_rect().position.x, "Coach dans l'espace de travail après " + context)
 func menu_input(mouse: bool) -> void:
+	# Une page ouverte juste avant peut encore attendre le moteur (league_benchmark du Bureau) : sa réponse reconstruit la
+	# coque et libère le bouton entre deux trames sur une machine lente. On attend sa réponse avant d'agir, comme ailleurs.
+	await moteur_libre()
 	var menu := menu_button()
 	check(menu != null and menu.is_visible_in_tree() and not menu.disabled, "Accès aux paramètres visible et actif")
 	if menu == null: return
