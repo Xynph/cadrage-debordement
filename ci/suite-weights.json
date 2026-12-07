@@ -477,6 +477,7 @@
       "tests/godot-a2r-president.cjs": 32,
       "tests/godot-accord-libelles.cjs": 2,
       "tests/godot-accueil-da.cjs": 33,
+      "tests/godot-credits.cjs": 40,
       "tests/godot-aide-coach-mesure.cjs": 144,
       "tests/godot-analyste-video.cjs": 139,
       "tests/godot-apres-match-jeu.cjs": 162,

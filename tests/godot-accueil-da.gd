@@ -137,8 +137,8 @@ func sub_pages() -> void:
 		check(windows().is_empty(), "%s : aucune Window ouverte" % pair[2])
 		check(node("AccueilRetour") != null, "%s : « ← Accueil » présent" % pair[2])
 		if pair[0] == "EntryCredits":
-			var text := node("CreditsText") as RichTextLabel
-			check(text != null and not text.get_parsed_text().strip_edges().is_empty(), "Crédits : le texte est lu des données")
+			var text := node("CreditsRoll")
+			check(text != null and text.find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text.contains("personne réelle")), "Crédits : le texte est lu des données")
 			shot("accueil-credits")
 		if pair[0] == "EntryCareerSlots": check(node("CareerSlotsNew") != null, "Mes carrières : nouvelle carrière proposée dans la page")
 		check(press("AccueilRetour"), "%s : retour" % pair[2])
