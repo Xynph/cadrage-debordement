@@ -16,6 +16,7 @@ const CartePoints = preload("res://ui/carte_points.gd")
 const Identite = preload("res://ui/player_identity.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Centres = preload("res://ui/immersive08/centre_centres.gd")
+const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 
 const L_PANNEAU := 716.0
 const L_REPLIE := 84.0
@@ -42,7 +43,9 @@ const CLUBS := {
 	"feeder-14": [135.4, 34.6, "27408b", "d8323b"], "feeder-15": [140.2, 36.2, "c0252f", "f2ecdc"],
 }
 const FILTRES := [["", "Tous", Charte.IVOIRE], ["zero", "À observer", Charte.INTENSIF], ["suivis", "Observés", Charte.REPOS], ["essai", "Essai fait", Charte.GAIN]]
-const TRIS := [["suivi", "Suivi"], ["pot", "Potentiel"], ["age", "Âge"], ["poste", "Poste"], ["nom", "Nom"]]
+## Tris : [valeur, libellé, sens naturel décroissant]. La flèche inverse le sens.
+const TRIS := [["suivi", "Suivi", true], ["pot", "Potentiel", true], ["age", "Âge", false], ["poste", "Poste", false], ["nom", "Nom", false], ["club", "Club", false], ["essai", "Essai", true]]
+const TOUTES := "*"   # « Toutes régions » : tous les jeunes dans le panneau
 
 # --- Mesures ------------------------------------------------------------------------------------------------------------
 ## Hauteur (unités) d'une ligne de texte de taille `s`, plancher de 12 px compris.
@@ -74,7 +77,7 @@ static func construire(ctx: Dictionary, zone: Rect2) -> void:
 			if not regions.has(str(p.region)): regions.append(str(p.region))
 	var filtre := str(ctx.state.get("filtre_prospects", ""))
 	var choisie := str(ctx.state.get("region", ""))
-	if not regions.has(choisie):
+	if choisie != TOUTES and not regions.has(choisie):
 		choisie = _region_du_club(str(data.get("homeUnion", "FR")), regions)
 	var st := {"ctx": ctx, "data": data, "tous": tous, "regions": regions, "filtre": filtre, "choisie": choisie, "verrou": data.get("locked", false),
 		"watch": V.cout(ctx, "watch", 500), "trial": V.cout(ctx, "trial", 1000), "recruit": V.cout(ctx, "recruit", 8000),
@@ -117,10 +120,13 @@ static func _filtres(st: Dictionary, parent: Control, largeur: float) -> void:
 	for f: Array in FILTRES:
 		var id := str(f[0])
 		defs.append([id, f[1], f[2], G.n((st.tous as Array).filter(func(p: Dictionary): return _garde(p, id)).size())])
-	V.pilules(parent, 16, 14, defs, st.filtre, func(v: Variant):
+	var rangee := V.pilules(parent, 16, 14, defs, st.filtre, func(v: Variant):
 		ctx.state.filtre_prospects = str(v)
 		ctx.state.erase("filiere_jeune")
 		(ctx.reconstruire as Callable).call(), "FilieresFiltre", C.reach(40.0))
+	var toutes: bool = st.choisie == TOUTES
+	V.pilule(parent, 16 + rangee.x, 14, "Toutes régions", Charte.IVOIRE, toutes, func():
+		_choisir_region(st, _region_du_club(str(st.data.get("homeUnion", "FR")), st.regions) if toutes else TOUTES), "FilieresToutes", "", true, C.reach(40.0))
 	# Prix d'un partenariat avec un club formateur et d'une observation de région.
 	var base := 14.0 + C.reach(40.0) / 2.0 + 7.0
 	var x := largeur - 16.0
@@ -144,8 +150,9 @@ static func _legende(parent: Control, y: float, h: float, largeur: float) -> voi
 	var l := R.largeur("OBSERVÉ", 17, 700)
 	D.text(parent, x, base, "OBSERVÉ", 17, Charte.IVOIRE_2, 700, l + 4)
 	x += l + 30.0
-	_blason(parent, Rect2(x, y + h / 2.0 - 16, 30, 32), "feeder-0", "Club formateur")
-	x += 40.0
+	var lb := _cote_blason(30, 20)
+	_blason(parent, Rect2(x, y + h / 2.0 - lb * .54, lb, lb * 1.08), "feeder-0", "Club formateur")
+	x += lb + 10.0
 	l = R.largeur("CLUB FORMATEUR", 17, 700)
 	D.text(parent, x, base, "CLUB FORMATEUR", 17, Charte.IVOIRE_2, 700, l + 4)
 	var cote := _cote_lettre()
@@ -155,6 +162,19 @@ static func _legende(parent: Control, y: float, h: float, largeur: float) -> voi
 		xd += cote + 10.0
 
 static func _cote_lettre() -> float: return maxf(28.0, 18.0 / C.density)
+
+## Visage rond ; observé : anneau bleu posé PAR-DESSUS l'image (la bordure du cadre serait recouverte par le portrait).
+static func _visage(parent: Control, zone: Rect2, p: Dictionary, autour: Color) -> void:
+	V.portrait(parent, zone, p, autour, true)
+	if int(p.scouted) < 1: return
+	var anneau := D.rect(parent, zone, Color.TRANSPARENT, Charte.RAYON_PILULE, V.MINUTES)
+	anneau.name = "FilieresAnneau"
+	var s := anneau.get_theme_stylebox("panel") as StyleBoxFlat
+	s.set_border_width_all(maxi(2, C.px(4)))
+	s.draw_center = false
+
+## Largeur d'un écusson (unités) : au moins `px` pixels affichés, pour rester lisible en 1280 × 720.
+static func _cote_blason(unites: float, px: float) -> float: return maxf(unites, px / C.density)
 
 static func _blason(parent: Control, zone: Rect2, club_id: String, nom: String) -> Control:
 	var c: Array = CLUBS.get(club_id, [0, 0, "556070", "f2ecdc"])
@@ -185,7 +205,7 @@ static func _carte(st: Dictionary, parent: Control, zone: Rect2) -> void:
 	for r: Variant in st.regions:
 		if str(r) != st.choisie: ordre.append(str(r))
 	for region: String in ordre:
-		if region.is_empty(): continue
+		if region.is_empty() or region == TOUTES: continue
 		var def := _region(region, (st.regions as Array).find(region))
 		var on: bool = region == st.choisie
 		var couleur: Color = def[1]
@@ -202,15 +222,16 @@ static func _carte(st: Dictionary, parent: Control, zone: Rect2) -> void:
 		var ancre := Control.new()
 		ancre.name = "FilieresBlason_" + id.validate_node_name()
 		carte.calque.add_child(ancre)
-		D.place(ancre, Rect2(0, 0, 32, 36))
-		_blason(ancre, Rect2(0, 0, 32, 36), id, str(f.name))
+		var lb := _cote_blason(32, 22)
+		D.place(ancre, Rect2(0, 0, lb, lb * 1.12))
+		_blason(ancre, Rect2(0, 0, lb, lb * 1.12), id, str(f.name))
 		clubs["club:" + id] = str(f.region)
-		carte.repere("club:" + id, float(CLUBS[id][0]), float(CLUBS[id][1]), ancre, null, {"rayon": 15.0})
+		carte.repere("club:" + id, float(CLUBS[id][0]), float(CLUBS[id][1]), ancre, null, {"rayon": lb / 2.0})
 	carte.peinte.connect(func(): ctx.state.filieres_cam = {"taille": taille, "cam": carte.cam.duplicate()})
 	carte.clic.connect(func(id: String):
 		if clubs.has(id): _choisir_region(st, str(clubs[id]), id.trim_prefix("club:"))
 		elif not id.is_empty(): _choisir_region(st, id))
-	if ctx.state.get("filieres_voler", false):
+	if ctx.state.get("filieres_voler", false) and st.choisie != TOUTES:
 		ctx.state.erase("filieres_voler")
 		var def := _region(st.choisie, (st.regions as Array).find(st.choisie))
 		var p: Vector2 = carte.pos(float(def[2]), float(def[3]))
@@ -262,7 +283,7 @@ static func _etiquette(st: Dictionary, parent: Control, region: String, def: Arr
 			D.text(plus, visage / 2.0, visage / 2.0 + 7, "+%d" % (liste.size() - 5), 17, Charte.IVOIRE, 800, visage, HORIZONTAL_ALIGNMENT_CENTER)
 		else:
 			var p: Dictionary = liste[i]
-			V.portrait(carte, Rect2(x, y, visage, visage), p, V.MINUTES if int(p.scouted) > 0 else Charte.NOIR_PANNEAU, true)
+			_visage(carte, Rect2(x, y, visage, visage), p, Charte.NOIR_PANNEAU)
 	y += visage + 8.0
 	var xl := 14.0
 	var cy := y + h_lettres / 2.0
@@ -286,26 +307,55 @@ static func _etiquette(st: Dictionary, parent: Control, region: String, def: Arr
 		D.text(carte, xl + 26, cy + 7, str(inconnus), 19, encre if on else Charte.IVOIRE_2, 800, R.largeur(str(inconnus), 19, 800) + 4)
 	return carte
 
-## Jeunes d'une région sous le filtre choisi, dans l'ordre du tri choisi.
+static func _sens(state: Dictionary, tri: String) -> bool:
+	var naturel := false
+	for t: Array in TRIS:
+		if t[0] == tri: naturel = t[2]
+	return naturel != bool(state.get("filiere_inverse", false))
+
+static func _cle(p: Dictionary, tri: String) -> Variant:
+	match tri:
+		"suivi": return int(p.scouted) * 100 + _lettre(p)
+		"pot": return _lettre(p)
+		"age": return int(p.age)
+		"poste": return str(p.pos)
+		"club": return str(p.clubName)
+		"essai": return 1 if p.trial else 0
+	return str(p.name)
+
+## Jeunes d'une région (ou de toutes) sous le filtre choisi, dans l'ordre du tri choisi.
 static func _liste(st: Dictionary, region: String) -> Array:
-	var l: Array = (st.tous as Array).filter(func(p: Dictionary): return str(p.region) == region and _garde(p, st.filtre))
-	var tri := str((st.ctx as Dictionary).state.get("filiere_tri", "suivi"))
+	var l: Array = (st.tous as Array).filter(func(p: Dictionary): return (region == TOUTES or str(p.region) == region) and _garde(p, st.filtre))
+	var state: Dictionary = (st.ctx as Dictionary).state
+	var tri := str(state.get("filiere_tri", "suivi"))
+	var desc := _sens(state, tri)
 	l.sort_custom(func(a: Dictionary, b: Dictionary):
-		if tri == "suivi" and int(a.scouted) != int(b.scouted): return int(a.scouted) > int(b.scouted)
-		if tri == "age" and int(a.age) != int(b.age): return int(a.age) < int(b.age)
-		if tri == "poste" and str(a.pos) != str(b.pos): return str(a.pos) < str(b.pos)
-		if tri in ["suivi", "pot"] and _lettre(a) != _lettre(b): return _lettre(a) > _lettre(b)
+		var va: Variant = _cle(a, tri)
+		var vb: Variant = _cle(b, tri)
+		if va != vb: return (va > vb) if desc else (va < vb)
 		if str(a.name) != str(b.name): return str(a.name) < str(b.name)
 		return str(a.id) < str(b.id))
 	return l
 
+## Choix du critère de tri en petite fenêtre : un clic choisit.
+static func _fenetre_tri(ctx: Dictionary) -> void:
+	var fond := Fenetre.ouvrir(ctx.page, "FilieresTriFenetre", "TRIER PAR", "rating", 900.0, 230.0)
+	var defs: Array = []
+	for t: Array in TRIS: defs.append([t[0], t[1], Charte.IVOIRE])
+	V.pilules(fond, 30, 90, defs, str(ctx.state.get("filiere_tri", "suivi")), func(v: Variant):
+		Fenetre.fermer(ctx.page, "FilieresTriFenetre")
+		ctx.state.filiere_tri = str(v)
+		ctx.state.filiere_inverse = false
+		ctx.state.erase("filiere_jeune")
+		(ctx.reconstruire as Callable).call(), "FilieresTriPar", C.reach(44.0), 19, 840.0)
+
 # --- Panneau de la région ----------------------------------------------------------------------------------------------
 static func _languette(st: Dictionary, zone: Rect2) -> void:
 	var ctx: Dictionary = st.ctx
-	var couleur: Color = _region(st.choisie, (st.regions as Array).find(st.choisie))[1]
+	var couleur: Color = Charte.IVOIRE if st.choisie == TOUTES else _region(st.choisie, (st.regions as Array).find(st.choisie))[1]
 	var b := V.zone_cliquable(ctx.racine, zone, func():
 		ctx.state.filieres_replie = false
-		(ctx.reconstruire as Callable).call(), "FilieresDeplier", "Ouvrir la région " + str(st.choisie), Charte.RAYON_PANNEAU)
+		(ctx.reconstruire as Callable).call(), "FilieresDeplier", "Ouvrir la liste des jeunes", Charte.RAYON_PANNEAU)
 	b.add_theme_stylebox_override("normal", V.plat(couleur, Color.TRANSPARENT, 0, Charte.RAYON_PANNEAU))
 	D.text(b, zone.size.x / 2.0, 48, "‹", 40, Charte.NOIR_PANNEAU, 800, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	D.text(b, zone.size.x / 2.0, 100, G.n(_liste(st, st.choisie).size()), 34, Charte.NOIR_PANNEAU, 800, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER)
@@ -314,7 +364,8 @@ static func _panneau(st: Dictionary, zone: Rect2) -> void:
 	var ctx: Dictionary = st.ctx
 	var data: Dictionary = st.data
 	var region: String = st.choisie
-	var def := _region(region, (st.regions as Array).find(region))
+	var toutes := region == TOUTES
+	var def: Array = [[], Charte.IVOIRE, 0.0, 0.0, []] if toutes else _region(region, (st.regions as Array).find(region))
 	var couleur: Color = def[1]
 	var w := zone.size.x
 	var p := D.rect(ctx.racine, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
@@ -329,7 +380,7 @@ static func _panneau(st: Dictionary, zone: Rect2) -> void:
 	for f: String in def[0]:
 		Centres._drapeau(tete, Rect2(x, h_tete / 2.0 - 12, 36, 24), f)
 		x += 44.0
-	var nom := region.to_upper()
+	var nom := "TOUTES RÉGIONS" if toutes else region.to_upper()
 	var titre := D.text(tete, x + 4, h_tete / 2.0 + 12, nom, 34, Charte.NOIR_PANNEAU, 800, R.largeur(nom, 34, 800) + 8)
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	titre.size.x = Charte.TITRE_FICHE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, titre.get_theme_font_size("font_size")).x + C.px(8)
@@ -341,27 +392,31 @@ static func _panneau(st: Dictionary, zone: Rect2) -> void:
 		D.text(plier, C.reach(48.0) / 2.0, C.reach(40.0) / 2.0 + 12, "›", 36, Charte.NOIR_PANNEAU, 800, C.reach(48.0), HORIZONTAL_ALIGNMENT_CENTER)
 		droite = w - 24.0 - C.reach(48.0)
 	V.chiffre(tete, droite, h_tete / 2.0 + 17, G.n(liste.size()), 46, Charte.NOIR_PANNEAU, 90, HORIZONTAL_ALIGNMENT_RIGHT)
-	# Observer la région (3 fois par saison) et tri.
+	# Observer la région (3 fois par saison) et tri (critère, puis flèche du sens).
 	var y := h_tete + 8.0
-	var faites := int(data.get("regionScouts", 0))
-	var possible: bool = not st.verrou and faites < SESSIONS_REGION
-	var libelle := "Observer" if _etroit() else "Observer la région"
-	var rang := (st.regions as Array).find(region)
-	var l := V.pilule(p, 16, y, libelle, couleur, false, func(): V.envoyer(ctx, "academy_discover", {"region": region}, st.discover, "Observer la région · " + region), "FilieresDetecter%d" % rang, "", possible, C.reach(40.0))
 	var base := y + C.reach(40.0) / 2.0 + 7.0
-	var prix := V.euros(st.discover)
-	D.text(p, 16 + l + 12, base, prix, 19, Charte.INTENSIF if possible else Charte.IVOIRE_3, 800, R.largeur(prix, 19, 800) + 6)
-	var xc := 16 + l + 12 + R.largeur(prix, 19, 800) + 18.0
-	V.crans(p, xc, base - 11, faites, SESSIONS_REGION, couleur, 22, 8)
+	if not toutes:
+		var faites := int(data.get("regionScouts", 0))
+		var possible: bool = not st.verrou and faites < SESSIONS_REGION
+		var libelle := "Observer" if _etroit() else "Observer la région"
+		var rang := (st.regions as Array).find(region)
+		var l := V.pilule(p, 16, y, libelle, couleur, false, func(): V.envoyer(ctx, "academy_discover", {"region": region}, st.discover, "Observer la région · " + region), "FilieresDetecter%d" % rang, "", possible, C.reach(40.0))
+		var prix := V.euros(st.discover)
+		D.text(p, 16 + l + 10, base, prix, 19, Charte.INTENSIF if possible else Charte.IVOIRE_3, 800, R.largeur(prix, 19, 800) + 6)
+		V.crans(p, 16 + l + 10 + R.largeur(prix, 19, 800) + 12.0, base - 11, faites, SESSIONS_REGION, couleur, 16, 8)
 	var tri := str(ctx.state.get("filiere_tri", "suivi"))
-	var it := 0
-	for i in TRIS.size():
-		if TRIS[i][0] == tri: it = i
-	var lt := ("" if _etroit() else "Tri : ") + str(TRIS[it][1]) + " ▾"
-	V.pilule(p, w - 16 - V.largeur(lt, 19) - 36.0, y, lt, Charte.IVOIRE, false, func():
-		ctx.state.filiere_tri = TRIS[(it + 1) % TRIS.size()][0]
+	var libelle_tri := ""
+	for t: Array in TRIS:
+		if t[0] == tri: libelle_tri = t[1]
+	var l_sens := C.reach(44.0)
+	var sens := V.zone_cliquable(p, Rect2(w - 12 - l_sens, y, l_sens, C.reach(40.0)), func():
+		ctx.state.filiere_inverse = not bool(ctx.state.get("filiere_inverse", false))
 		ctx.state.erase("filiere_jeune")
-		(ctx.reconstruire as Callable).call(), "FilieresTri", "", true, C.reach(40.0))
+		(ctx.reconstruire as Callable).call(), "FilieresTriSens", "Inverser le tri", Charte.RAYON_PILULE)
+	sens.add_theme_stylebox_override("normal", V.plat(Color.TRANSPARENT, Charte.FILET, 1, Charte.RAYON_PILULE))
+	D.text(sens, l_sens / 2.0, C.reach(40.0) / 2.0 + 8, "↓" if _sens(ctx.state, tri) else "↑", 22, Charte.IVOIRE, 800, l_sens, HORIZONTAL_ALIGNMENT_CENTER)
+	var lt := ("" if _etroit() else "Tri : ") + libelle_tri
+	V.pilule(p, w - 18 - l_sens - V.largeur(lt, 19) - 36.0, y, lt, Charte.IVOIRE, false, func(): _fenetre_tri(ctx), "FilieresTri", "", true, C.reach(40.0))
 	y += C.reach(40.0) + 10.0
 	D.line(p, Vector2(0, y), Vector2(w, y), Charte.FILET)
 	# Bas : compteurs ; au-dessus : clubs formateurs de la région ; le reste : les jeunes.
@@ -374,8 +429,10 @@ static func _panneau(st: Dictionary, zone: Rect2) -> void:
 	var h_club := C.reach(38.0)
 	var h_titre := _fh(18) + 10.0
 	var y_clubs := y_bas - h_titre - clubs.size() * h_club - 8.0
-	D.line(p, Vector2(0, y_clubs), Vector2(w, y_clubs), Charte.FILET)
-	_clubs(st, p, y_clubs, h_titre, h_club, w, clubs)
+	if toutes: y_clubs = y_bas
+	else:
+		D.line(p, Vector2(0, y_clubs), Vector2(w, y_clubs), Charte.FILET)
+		_clubs(st, p, y_clubs, h_titre, h_club, w, clubs)
 	_jeunes(st, p, Rect2(0, y + 2, w, y_clubs - y - 4), liste)
 
 static func _jeunes(st: Dictionary, parent: Control, zone: Rect2, liste: Array) -> void:
@@ -409,7 +466,8 @@ static func _jeunes(st: Dictionary, parent: Control, zone: Rect2, liste: Array) 
 static func _ligne(st: Dictionary, parent: VBoxContainer, w: float, p: Dictionary, choisi: bool) -> void:
 	var ctx: Dictionary = st.ctx
 	var id := str(p.id)
-	var h := maxf(68.0, _fh(20) + _fh(17) + 12.0)
+	# Trois lignes (nom ; poste et âge ; club formateur) ; en 1280 deux lignes, le club au survol de son écusson.
+	var h := maxf(68.0, _fh(20) + _fh(17) + (0.0 if _etroit() else _fh(16)) + 12.0)
 	var ligne := Control.new()
 	ligne.name = "FilieresRang_" + id.validate_node_name()
 	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -420,7 +478,7 @@ static func _ligne(st: Dictionary, parent: VBoxContainer, w: float, p: Dictionar
 		(ctx.reconstruire as Callable).call(), "FilieresJeune_" + id.validate_node_name(), str(p.name), 6)
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.set_meta("element", p)
-	V.portrait(b, Rect2(14, (h - 50) / 2.0, 50, 50), p, V.MINUTES if int(p.scouted) > 0 else Charte.FILET, true)
+	_visage(b, Rect2(14, (h - 50) / 2.0, 50, 50), p, Charte.FILET)
 	var cote := maxf(40.0, _cote_lettre())
 	var x_lettre := w - 12.0 - cote
 	var i := _lettre(p)
@@ -438,14 +496,25 @@ static func _ligne(st: Dictionary, parent: VBoxContainer, w: float, p: Dictionar
 		x_droite -= 28.0
 		V.icone(b, Rect2(x_droite, h / 2.0 - 12, 24, 24), "check", V.PROGRES).name = "FilieresEssaiFait"
 		x_droite -= 6.0
-	var base := (h - _fh(20) - _fh(17)) / 2.0 + _fh(20) * .78
+	var club := str(p.get("clubName", ""))
+	var trois := not _etroit()
+	var base := (h - _fh(20) - _fh(17) - (_fh(16) if trois else 0.0)) / 2.0 + _fh(20) * .78
 	V.texte(b, 78, base, str(p.name), 20, Charte.IVOIRE, x_droite - 82)
 	var base2 := base + _fh(17)
 	Centres._drapeau(b, Rect2(78, base2 - 15, 24, 16), str(p.union).to_lower())
 	var detail := "%s · %s ans" % [p.pos, G.n(p.age)]
 	var ld := minf(V.largeur(detail, 17), x_droite - 150)
 	V.texte(b, 110, base2, detail, 17, Charte.IVOIRE_2, ld + 4)
-	_blason(b, Rect2(110 + ld + 12, base2 - 21, 26, 28), str(p.get("clubId", "")), str(p.get("clubName", "")))
+	var lb := _cote_blason(24, 19)
+	var coin := Vector2(78, base2 + _fh(16) - lb * .86) if trois else Vector2(110 + ld + 12, base2 - lb * .8)
+	_blason(b, Rect2(coin.x, coin.y, lb, lb * 1.1), str(p.get("clubId", "")), club)
+	if trois: V.texte(b, coin.x + lb + 8, base2 + _fh(16), club, 16, Charte.IVOIRE_2, x_droite - coin.x - lb - 12).name = "FilieresClubJeune"
+	var survol := Control.new()
+	survol.name = "FilieresClubSurvol"
+	survol.mouse_filter = Control.MOUSE_FILTER_PASS
+	survol.tooltip_text = club
+	b.add_child(survol)
+	D.place(survol, Rect2(coin.x - 4, coin.y - 4, lb + 8, lb * 1.1 + 8))
 	var total := h
 	if choisi:
 		var data: Dictionary = st.data
@@ -483,12 +552,13 @@ static func _clubs(st: Dictionary, parent: Control, y: float, h_titre: float, h_
 			load("res://ui/immersive08/centre_onglets.gd")._partenariat(ctx, id, nom, ferme, prix), "FilieresFormateur_" + id.validate_node_name(), nom, 6)
 		b.custom_minimum_size = Vector2.ZERO   # hauteur déjà portée à la cible minimale
 		if str(ctx.state.get("filiere_club", "")) == id: b.add_theme_stylebox_override("normal", V.plat(Charte.PANNEAU_2, Color.TRANSPARENT, 0, 6))
-		_blason(b, Rect2(8, (h_club - 36) / 2.0, 32, 36), id, nom)
+		var lb := minf(_cote_blason(32, 21), h_club - 6.0)
+		_blason(b, Rect2(8, (h_club - lb * 1.1) / 2.0, lb, lb * 1.1), id, nom)
 		var droite := "Partenaire" if ok else V.euros(prix)
 		var ld := R.largeur(droite, 18, 800)
 		V.texte(b, w - 28, h_club / 2.0 + 7, droite, 18, V.PROGRES if ok else (V.DEPENSE if not ferme else Charte.IVOIRE_3), ld + 6, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		if ok: V.icone(b, Rect2(w - 28 - ld - 30, (h_club - 22) / 2.0, 22, 22), "check", V.PROGRES)
-		V.texte(b, 46, h_club / 2.0 + 7, nom, 18, Charte.IVOIRE, w - 46 - ld - 80)
+		V.texte(b, 18 + lb, h_club / 2.0 + 7, nom, 18, Charte.IVOIRE, w - 18 - lb - ld - 80)
 
 static func _compteurs(st: Dictionary, parent: Control, y: float, h: float, w: float) -> void:
 	var tous: Array = st.tous
@@ -498,7 +568,7 @@ static func _compteurs(st: Dictionary, parent: Control, y: float, h: float, w: f
 		["search", "OBSERVÉS", "%d / %d" % [vus, tous.size()], V.MINUTES, "FilieresObserves"],
 		["check", "ESSAIS", G.n(essais), V.PROGRES, "FilieresEssais"],
 		["flag", "PARTENAIRES", "%d / %d" % [(st.data.get("partners", []) as Array).size(), PARTENAIRES_MAX], V.COHESION, "FilieresPartenaires"],
-		["money", "ENVELOPPE", V.euros(st.data.get("recruitBudget", 0)), V.DEPENSE, "FilieresEnveloppe"],
+		["money", "TRÉSORERIE", V.euros(st.data.get("cash", 0)), V.DEPENSE, "FilieresTresorerie"],
 	]
 	var wc := (w - 36.0) / 2.0
 	for i in cases.size():

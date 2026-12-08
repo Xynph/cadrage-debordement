@@ -190,6 +190,19 @@ func controler(taille: Vector2i) -> void:
 		verifier(app.find_children("FilieresFormateur_*", "Button", true, false).size() == 3, cle + " : trois clubs formateurs en Océanie")
 		var autres := debordements(app.find_child("CentreVisuel", true, false))
 		verifier(autres.is_empty(), cle + " : textes coupés (Océanie) : " + ", ".join(autres))
+	# Toutes régions : tous les jeunes, puis retour.
+	await appuyer("FilieresToutes")
+	verifier(app.find_children("FilieresJeune_*", "Button", true, false).size() == (filieres().prospects as Array).size(), cle + " : tous les jeunes de toutes les régions")
+	var tout := debordements(app.find_child("CentreVisuel", true, false))
+	verifier(tout.is_empty(), cle + " : textes coupés (toutes régions) : " + ", ".join(tout))
+	await capture("filieres-toutes-" + cle)
+	await appuyer("FilieresToutes")
+	# Club formateur de chaque jeune : écrit sur la ligne, au survol de l'écusson en 1280.
+	var rangs := app.find_children("FilieresJeune_*", "Button", true, false)
+	for n: Node in rangs:
+		var survol := n.find_child("FilieresClubSurvol", true, false) as Control
+		verifier(survol != null and survol.tooltip_text == str((n.get_meta("element") as Dictionary).clubName), cle + " : club formateur au survol de l'écusson")
+		verifier((n.find_child("FilieresClubJeune", true, false) != null) == (taille.x > 1280), cle + " : club formateur écrit sur la ligne")
 	var repli := app.find_child("FilieresReplier", true, false) as Button
 	verifier((repli != null) == (taille.x <= 1280), cle + " : panneau repliable seulement en 1280")
 	if repli != null:
@@ -201,6 +214,10 @@ func controler(taille: Vector2i) -> void:
 		verifier(app.find_child("FilieresPanneau", true, false) != null, cle + " : panneau rouvert")
 	mesures[cle] = mesure
 
+## Valeurs d'un champ dans l'ordre des lignes affichées.
+func ordre(champ: String) -> Array:
+	return app.find_children("FilieresJeune_*", "Button", true, false).map(func(n: Node): return str((n.get_meta("element") as Dictionary)[champ]))
+
 func gestes() -> void:
 	await tailler(Vector2i(1920, 1080))
 	await ouvrir_onglet()
@@ -208,11 +225,13 @@ func gestes() -> void:
 	app.management_ui.immersive_centre.erase("filiere_jeune")
 	await ouvrir_onglet()
 	var avant := int(filieres().cash)
+	var tresor := (app.find_child("FilieresTresorerie", true, false) as Label).text
 	var rang: int = (filieres().regions as Array).find("Océanie")
 	await payer("FilieresDetecter%d" % rang)
 	var vus := (filieres().prospects as Array).filter(func(p: Dictionary): return p.region == "Océanie" and int(p.scouted) > 0)
 	verifier(vus.size() == 3 and int(filieres().regionScouts) == 1, "observation de la région : %d jeunes, %s session" % [vus.size(), filieres().get("regionScouts")])
 	verifier(int(filieres().cash) < avant, "observation payée")
+	verifier((app.find_child("FilieresTresorerie", true, false) as Label).text != tresor, "la trésorerie affichée baisse")
 	if vus.is_empty(): return
 	var id := str(vus[0].id)
 	await appuyer("FilieresJeune_" + id.validate_node_name())
@@ -229,12 +248,18 @@ func gestes() -> void:
 	await appuyer("FilieresFiltre_essai")
 	verifier(app.find_children("FilieresJeune_*", "Button", true, false).size() == 1, "filtre « Essai fait »")
 	await appuyer("FilieresFiltre_")
+	for tri: Array in [["club", "clubName"], ["essai", "trial"], ["nom", "name"]]:
+		await appuyer("FilieresTri")
+		await appuyer("FilieresTriPar_" + str(tri[0]))
+		var avant_sens := ordre(str(tri[1]))
+		await appuyer("FilieresTriSens")
+		var apres_sens := ordre(str(tri[1]))
+		var inverse := apres_sens.duplicate()
+		inverse.reverse()
+		verifier(avant_sens == inverse and avant_sens != apres_sens, "tri %s puis inversé : %s / %s" % [tri[0], avant_sens, apres_sens])
 	await appuyer("FilieresTri")
-	verifier(str(app.management_ui.immersive_centre.get("filiere_tri", "")) == "pot", "tri par potentiel")
-	await appuyer("FilieresTri")
-	await appuyer("FilieresTri")
-	await appuyer("FilieresTri")
-	await appuyer("FilieresTri")
+	await appuyer("FilieresTriPar_suivi")
+	verifier(app.find_children("FilieresAnneau", "", true, false).size() >= 4, "anneau « observé » sur les visages (cartes et liste)")
 	# Deux autres régions, pour les captures : la quatrième observation de région est fermée.
 	for region: String in ["France", "Japon"]:
 		app.management_ui.immersive_centre.region = region
