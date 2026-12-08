@@ -204,7 +204,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var date := _anton(card, centre, base_date, grande, taille_date, encre, largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
 	date.name = "OfficeFixtureDate"
 	date.tooltip_text = P.fixture_date(next, true) + " · " + competition
-	_label_reading(app, card, date, Office.date_reading_target(app, next), "OfficeNextDate", date.tooltip_text)
+	if not amical: _label_reading(app, card, date, Office.date_reading_target(app, next), "OfficeNextDate", date.tooltip_text)
 	# Heure, domicile / extérieur / neutre, stade : pilules sombres (lisibles sur toutes les couleurs de club).
 	var pilules: Array = []
 	var heure := str(next.get("kickoffLocal", ""))

@@ -92,7 +92,8 @@ func _rendez_vous_amical(amical: Dictionary) -> Dictionary:
 		"amical": "%s · %d/%d" % [CompetitionTag.texte("amical", app.model), int(amical.get("numero", 1)), int(amical.get("total", 1))], "club": str(adversaire.get("id", ""))}
 
 func _prochain(y: float) -> float:
-	var amical: Dictionary = Amicaux.prochain(app.model) if app._live().is_empty() else {}
+	var direct: Variant = app.model.get("live")
+	var amical: Dictionary = {} if direct is Dictionary and not direct.is_empty() else Amicaux.prochain(app.model)
 	var officiel := amical.is_empty() and not next_fixture.is_empty()
 	var card := _carte(self, Rect2(LEFT + GAP, y, RIGHT, 430 if officiel else 330), "PROCHAIN RENDEZ-VOUS", "CompetitionNextFixture")
 	if not officiel:

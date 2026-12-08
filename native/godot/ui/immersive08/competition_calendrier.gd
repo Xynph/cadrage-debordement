@@ -194,7 +194,8 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 				row.add_child(go)
 				D.place(go, Rect2(width - 140, 0, 136, line_height))
 		_entity_area(row, Rect2(166, 0, 278, line_height), {"kind":"club", "id":str(opponent.get("id", ""))}, "CalendarOpponent_" + fid, "Ouvrir le club · " + G.club_name(opponent))
-		if not date.is_empty():
+		# Amical : la date ne renvoie nulle part (le calendrier d’entraînement ne le porte pas encore).
+		if not date.is_empty() and not amical:
 			_entity_area(row, Rect2(8, 0, 156, line_height), {"kind":"date", "id":str(fixture.get("date", ""))}, "CalendarDate_" + fid, "Voir la date dans le calendrier · " + date)
 		return
 	if date.is_empty():
@@ -207,7 +208,7 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 	_crest(row, opponent, Rect2(emblem_x, (line_height - 34) / 2.0, 34, 34))
 	D.text(row, emblem_x + 45, middle, G.club_name(opponent), 24, C.IVORY, 600, 340)
 	_entity_area(row, Rect2(emblem_x, 0, 445, line_height), {"kind":"club", "id":str(opponent.get("id", ""))}, "CalendarOpponent_" + fid, "Ouvrir le club · " + G.club_name(opponent))
-	if not date.is_empty():
+	if not date.is_empty() and not amical:
 		_entity_area(row, Rect2(12, 0, 232, line_height), {"kind":"date", "id":str(fixture.get("date", ""))}, "CalendarDate_" + fid, "Voir la date dans le calendrier · " + date)
 	var place_x := 650
 	var location_kind := _location_kind(fixture)

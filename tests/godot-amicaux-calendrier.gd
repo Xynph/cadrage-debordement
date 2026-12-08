@@ -108,6 +108,7 @@ func ecran_calendrier(cle: String, joues: int, prochain: Dictionary) -> void:
 	var texte := textes(rdv)
 	check(texte.contains(adversaire(prochain)) and texte.contains("Match amical · %d/3" % (joues + 1)), "%s : prochain rendez-vous (%s)" % [cle, texte])
 	check(vivant(app, "CompetitionPrepareMatch") == null and vivant(app, "CompetitionOpponentFile") == null, cle + " : ni préparation ni dossier adverse")
+	check(app.find_children("CalendarDate_amical*", "", true, false).filter(func(n: Node): return not n.is_queued_for_deletion()).is_empty(), cle + " : dates des amicaux sans lien")
 	check(vivant(app, "CompetitionFriendlyAdvance") != null, cle + " : Continuer")
 
 func ecran_bureau(cle: String, rang: int, prochain: Dictionary) -> void:
@@ -120,6 +121,7 @@ func ecran_bureau(cle: String, rang: int, prochain: Dictionary) -> void:
 	var carte := legende.get_parent() as Control
 	check(textes(carte).contains(adversaire(prochain).to_upper()), "%s : adversaire sur l'affiche (%s)" % [cle, textes(carte)])
 	check(textes(vivant(app, "OfficeFixtureCompetition")).contains("Match amical"), cle + " : pastille « Match amical »")
+	check(vivant(app, "OfficeNextDate") == null, cle + " : date de l'amical sans lien")
 	for nom: String in ["OfficeSelectionAction", "OfficePreparationAction", "OfficeOpponentFileAction"]:
 		check(vivant(app, nom) == null, "%s : pas de bouton %s" % [cle, nom])
 	var cadre := carte.get_global_rect().grow(1.0)
