@@ -1,8 +1,12 @@
 extends RefCounted
-## PROTOTYPE (phase 1, « statistiques en direct plus parlantes ») : fenêtre des statistiques de match ouverte par-dessus
-## le match, en trois présentations (CD_VARIANTE_STATS = a, b ou c). Les CHIFFRES SONT DE DÉMONSTRATION ; seuls les noms
-## des joueurs et les couleurs viennent du match. Plan des vraies données : temp/rl27-stats-plan.md.
-## Coordonnées en unités du gabarit (2248 × 1230).
+## Fenêtre des statistiques détaillées du match, tout sur une page (présentation B, choix de Léo) : mêlée côté par
+## côté, jeu au pied sur le terrain, touche par sauteur, rucks par zone et fautes au ruck. Ouverte par-dessus le match
+## 2D (lien « Stats » de la barre), le match continue derrière et les chiffres suivent l'image.
+##
+## Chiffres : uniquement les faits du journal du moteur déjà montrés par le terrain 2D (`_montre().events`, voir
+## match_etat_montre.gd). Deux répartitions seulement sont déduites, sans tirage et sans rien renvoyer au moteur :
+## le côté de la mêlée (gauche / droite) d'une pénalité de mêlée et le sauteur d'une touche, d'après les notes du match
+## des joueurs concernés ; leurs totaux sont ceux du journal. Coordonnées en unités du gabarit (2248 × 1230).
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -10,13 +14,10 @@ const Charte = preload("res://ui/charte.gd")
 const NOM := "MatchStatsDetail"
 const LARGEUR := 2080.0
 const HAUTEUR := 1150.0
-const ONGLETS := [["melee", "Mêlée"], ["touche", "Touche"], ["pied", "Jeu au pied"], ["rucks", "Rucks"]]
 ## Encres du fond anthracite (match_menu_joueur.gd, PAL).
 const ENCRE := Color("f2ecdc")
 const ENCRE2 := Color("b9c0c4")
 const ENCRE3 := Color("9aa2a7")
-const CASE := Color("22272a")
-const CASE2 := Color("2e3438")
 const FILET := Color(1, 1, 1, .10)
 const VERT := Color("7fbf7a")
 const ROUGE := Color("e0614c")
@@ -27,6 +28,159 @@ const HERBE2 := Color("245c3d")
 const CRAIE := Color(1, 1, 1, .45)
 ## Issue d'un coup de pied : couleur et mot.
 const ISSUES := {"repris": [VERT, "Repris"], "5022": [OR, "50:22"], "touche": [BLEU, "Touche"], "rendu": [ROUGE, "Rendu"]}
+## Fautes au ruck : `detail` de la pénalité (dist/arbitrage.js) et libellé.
+const FAUTES_RUCK := [["ruck-offside", "Hors-jeu"], ["ruck-side-entry", "Entrée sur le côté"], ["ruck-hands", "Mains au sol"],
+	["holding", "Ballon tenu"], ["not-release", "Non libéré"], ["sealing", "Couché sur le ballon"]]
+## Sorties en touche jouées au pied (`cause` du fait « touch ») ; « carry-touch » (porteur poussé) n'en est pas une.
+const TOUCHES_AU_PIED := ["direct-touch", "indirect-touch", "penalty-touch", "period-end"]
+## Sauteurs (numéro → poids de départ) : les deux deuxièmes lignes d'abord, puis les troisièmes lignes.
+const SAUTEURS := {4: 1.0, 5: 1.0, 6: 0.55, 7: 0.3, 8: 0.35}
+## Faits sans effet sur une phase de conquête en cours (lus entre l'annonce et son issue).
+const NEUTRES := ["sub", "tactic", "advantage", "card", "break"]
+
+# --- Relevé (faits du journal → chiffres) ---------------------------------------------------------------------------
+
+## Abscisse vue de notre côté : notre en-but à 0, le leur à 100 (le camp 0 du moteur attaque vers 100).
+static func _x(v: Variant, nous: int) -> float:
+	var x := clampf(float(v), 0.0, 100.0)
+	return x if nous == 0 else 100.0 - x
+
+static func _zone(x: float) -> int:
+	return 0 if x < 22.0 else 1 if x < 50.0 else 2 if x < 78.0 else 3
+
+static func _point(s: Dictionary, cle: String) -> float:
+	var p: Variant = s.get(cle)
+	return float((p as Dictionary).get("x", 50.0)) if p is Dictionary else 50.0
+
+## Chiffres du match d'après les faits `events` (déjà bornés à l'image). `nous` : camp du moteur du club dirigé ;
+## `notes` : [[15 notes de notre XV], [15 notes du leur]] (numéro − 1), pour les deux répartitions déduites.
+## Camps du résultat : 0 = nous, 1 = eux.
+static func releve(events: Array, nous: int, notes: Array) -> Dictionary:
+	var r := {"melee": {"total": [[0, 0], [0, 0]], "pen": [0, 0], "liste": []},
+		"touche": {"total": [[0, 0], [0, 0]], "lanceur": [[0, 0, 0], [0, 0, 0]]},
+		"pied": [], "rucks": {"contacts": [[0, 0, 0, 0], [0, 0, 0, 0]], "grattes": [[0, 0, 0, 0], [0, 0, 0, 0]], "fautes": []}}
+	var fautes := {}
+	for f: Array in FAUTES_RUCK: fautes[f[0]] = [0, 0]
+	var sauts: Array = []
+	var attente := {}
+	for e: Variant in events:
+		if not e is Dictionary or not (e as Dictionary).get("scene") is Dictionary: continue
+		var s: Dictionary = e.scene
+		var kind := str(s.get("kind", ""))
+		var type := str(e.get("type", ""))
+		var t := int(s.get("team", -1))
+		var k := 0 if t == nous else 1
+		var minute := int(e.get("min", 0))
+		# Annonce d'une mêlée ou d'une touche : son issue est le fait suivant.
+		if kind in ["scrum", "lineout"] and type == "setup":
+			attente = {"kind": kind, "k": k, "x": _x(_point(s, "from"), nous), "min": minute}
+			continue
+		# Mêlée non disputée : gagnée par l'équipe qui introduit (après son annonce, ou seule).
+		if kind == "scrum" and type == "play":
+			var x := float(attente.get("x", _x(_point(s, "from"), nous))) if str(attente.get("kind", "")) == "scrum" else _x(_point(s, "from"), nous)
+			_melee(r, k, x, "gagnee", minute)
+			attente = {}
+			continue
+		if not attente.is_empty():
+			var issue := ""
+			if kind == "setpiece-win": issue = "gagnee"
+			elif kind == "setpiece-loss": issue = "pas_droit" if str(s.get("detail", "")) == "not-straight" else "volee"
+			elif type == "penalty" or kind == "penalty": issue = "pen_nous" if k == 0 else "pen_eux"
+			elif kind == "message" and str(s.get("loi", "")) == "coup-franc": issue = "coup_franc"
+			if not issue.is_empty():
+				var a := int(attente.k)
+				if str(attente.kind) == "scrum": _melee(r, a, float(attente.x), issue, int(attente.min))
+				else:
+					r.touche.total[a][0] += 1
+					r.touche.lanceur[a][1] += 1
+					match issue:
+						"gagnee":
+							r.touche.total[a][1] += 1
+							r.touche.lanceur[a][0] += 1
+							sauts.append([a, 1])
+						"volee":
+							sauts.append([a, 2])
+							sauts.append([1 - a, 3])
+						"pas_droit": r.touche.lanceur[a][2] += 1
+				attente = {}
+			elif not kind in NEUTRES and kind != "message": attente = {}
+			elif kind == "message" and not str(s.get("loi", "")).is_empty(): attente = {}
+		match kind:
+			"kick":
+				var repris := s.get("possession") != null and int(s.possession) == t
+				r.pied.append([k, 0, _x(_point(s, "from"), nous), _x(_point(s, "to"), nous), "repris" if repris else "rendu"])
+			"touch":
+				var cause := str(s.get("cause", ""))
+				if cause == "50-22" or cause in TOUCHES_AU_PIED:
+					r.pied.append([k, 0, _x(_point(s, "from"), nous), _x(_point(s, "to"), nous), "5022" if cause == "50-22" else "touche"])
+			"carry": r.rucks.contacts[k][_zone(_x(_point(s, "to"), nous))] += 1
+			"turnover": r.rucks.grattes[k][_zone(_x(_point(s, "from"), nous))] += 1
+			"penalty":
+				var detail := str(s.get("detail", ""))
+				# Pénalité pour `k` : la faute est de l'autre camp.
+				if fautes.has(detail): fautes[detail][1 - k] += 1
+	for f: Array in FAUTES_RUCK: r.rucks.fautes.append([f[1], fautes[f[0]][0], fautes[f[0]][1]])
+	# Côté de la mêlée : notre 1 face à leur 3 à gauche, notre 3 face à leur 1 à droite. Une pénalité pour nous va du
+	# côté où notre pilier domine le plus (notes du match), une pénalité contre du côté où il est dominé.
+	var n_nous: Array = notes[0] if notes.size() > 0 else []
+	var n_eux: Array = notes[1] if notes.size() > 1 else []
+	var ecart_g := _note(n_nous, 0) - _note(n_eux, 2)
+	var ecart_d := _note(n_nous, 2) - _note(n_eux, 0)
+	var pour := _repartir(int(r.melee.pen[0]), [maxf(.2, 1.0 + ecart_g), maxf(.2, 1.0 + ecart_d)])
+	var contre := _repartir(int(r.melee.pen[1]), [maxf(.2, 1.0 - ecart_g), maxf(.2, 1.0 - ecart_d)])
+	r.melee["gauche"] = [pour[0], contre[0]]
+	r.melee["droite"] = [pour[1], contre[1]]
+	# Sauteurs : chaque ballon de touche (pris, perdu, contré) va, dans l'ordre du match, au sauteur le plus en retard
+	# sur sa part (poids du poste × note du match).
+	var sauteurs: Array = [[], []]
+	for camp in 2:
+		var nums: Array = SAUTEURS.keys()
+		var poids: Array = []
+		for num: int in nums: poids.append(float(SAUTEURS[num]) * pow(maxf(1.0, _note(notes[camp] if notes.size() > camp else [], num - 1)) / 6.5, 2.0))
+		var compte: Array = []
+		for num: int in nums: compte.append([num, 0, 0, 0])
+		var parts: Array = []
+		for num: int in nums: parts.append(0)
+		for saut: Array in sauts:
+			if int(saut[0]) != camp: continue
+			var j := _suivant(poids, parts)
+			parts[j] += 1
+			compte[j][int(saut[1])] += 1
+		sauteurs[camp] = compte
+	r.touche["sauteurs"] = sauteurs
+	return r
+
+static func _melee(r: Dictionary, k: int, x: float, issue: String, minute: int) -> void:
+	r.melee.total[k][0] += 1
+	if issue == "gagnee": r.melee.total[k][1] += 1
+	if issue == "pen_nous": r.melee.pen[0] += 1
+	if issue == "pen_eux": r.melee.pen[1] += 1
+	r.melee.liste.append([x, k, issue, minute])
+
+static func _note(notes: Array, i: int) -> float:
+	return float(notes[i]) if i < notes.size() and (notes[i] is float or notes[i] is int) else 6.0
+
+## Répartit `n` unités selon `poids` (méthode des plus forts quotients, égalité : le premier) : stable et sans tirage.
+static func _repartir(n: int, poids: Array) -> Array:
+	var parts: Array = []
+	for p: Variant in poids: parts.append(0)
+	for u in n: parts[_suivant(poids, parts)] += 1
+	return parts
+
+## Rang qui reçoit l'unité suivante : le plus fort quotient poids / (parts + 1), le premier à égalité.
+static func _suivant(poids: Array, parts: Array) -> int:
+	var meilleur := 0
+	for j in poids.size():
+		if float(poids[j]) / (parts[j] + 1.0) > float(poids[meilleur]) / (parts[meilleur] + 1.0): meilleur = j
+	return meilleur
+
+## Empreinte de ce que la fenêtre montre : elle se redessine quand l'image avance.
+static func signature(montre: Dictionary) -> String:
+	var events: Array = montre.get("events", []) if montre.get("events") is Array else []
+	var direct: Dictionary = montre.get("direct", {}) if montre.get("direct") is Dictionary else {}
+	return "%d|%s|%s" % [events.size(), str(direct.get("horlogeMontree", "")), str(montre.get("lineup", []).size())]
+
+# --- Dessin ----------------------------------------------------------------------------------------------------------
 
 ## Dessin des formes (coordonnées du gabarit).
 class Toile extends Control:
@@ -37,7 +191,6 @@ class Toile extends Control:
 		for o: Array in ops:
 			match str(o[0]):
 				"rect": draw_rect(o[1], o[2])
-				"cadre": draw_rect(o[1], o[2], false, o[3], true)
 				"boite":
 					var s := StyleBoxFlat.new()
 					s.bg_color = o[2]
@@ -74,21 +227,23 @@ static func _centre(parent: Node, x: float, y: float, valeur: Variant, taille: i
 static func _encre_sur(c: Color) -> Color:
 	return Color("14181a") if c.get_luminance() > 0.55 else Color.WHITE
 
-static func _bouton(parent: Node, zone: Rect2, id: String, libelle: String, action: Callable) -> Button:
+## Nom d'un joueur : un clic ouvre (ou referme) sa mini-fiche, comme ailleurs en match. `zone` : rectangle du nom.
+static func _nom_cliquable(corps: Control, d: Dictionary, camp: int, rang: int, zone: Rect2) -> void:
+	var ids: Array = d.ids[camp]
+	var id := str(ids[rang]) if rang < ids.size() else ""
+	var clic: Callable = d.get("clic", Callable())
+	if id.is_empty() or not clic.is_valid(): return
 	var b := Button.new()
-	b.name = id
+	b.name = NOM + "Nom_%d_%d" % [camp, rang + 1]
 	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var survol := StyleBoxFlat.new()
-	survol.bg_color = Color(1, 1, 1, .07)
-	survol.set_corner_radius_all(C.px(12))
-	for etat: String in ["normal", "focus"]: b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
-	for etat: String in ["hover", "pressed"]: b.add_theme_stylebox_override(etat, survol)
-	b.accessibility_name = libelle
-	b.pressed.connect(action)
-	parent.add_child(b)
+	for etat: String in ["normal", "focus", "hover", "pressed"]: b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+	b.accessibility_name = str(d.noms[camp][rang])
+	b.set_meta("player_id", id)
+	b.pressed.connect(func(): clic.call(id, "squad" if camp == 0 else "adverse", b))
+	corps.add_child(b)
 	D.place(b, zone)
-	return b
 
 ## Maillot rond d'un joueur : disque à la couleur du club, numéro.
 static func _pion(toile: Toile, parent: Node, centre: Vector2, rayon: float, teinte: Color, numero: int) -> void:
@@ -102,79 +257,51 @@ static func nom_court(complet: String) -> String:
 	var mots := complet.split(" ", false)
 	return " ".join(mots.slice(1)) if mots.size() > 1 else complet
 
-# --- Données ---------------------------------------------------------------------------------------------------------
-
-## Noms et couleurs du match ; chiffres de démonstration (plausibles à la mi-temps).
-static func donnees(live: Dictionary, nous: int, teintes: Array, clubs: Array, minute: String) -> Dictionary:
-	var noms: Array = [[], []]
-	var xv: Array = live.get("lineup", []) if live.get("lineup") is Array else []
-	var direct: Dictionary = live.get("direct", {}) if live.get("direct") is Dictionary else {}
-	var eux: Array = direct.get("adversaire", []) if direct.get("adversaire") is Array else []
-	for n in 15:
-		var a: Dictionary = xv[n] if n < xv.size() and xv[n] is Dictionary else {}
-		var b: Dictionary = eux[n] if n < eux.size() and eux[n] is Dictionary else {}
-		noms[0].append(nom_court(str(a.get("name", "N° %d" % (n + 1)))))
-		noms[1].append(nom_court(str(b.get("nom", "N° %d" % (n + 1)))))
-	return {"noms": noms, "teintes": teintes, "clubs": clubs, "minute": minute,
-		# Mêlée : [introductions, gagnées] ; côté : pénalités [pour nous, pour eux] à gauche (notre 1) et à droite (notre 3).
-		"melee": {"total": [[6, 5], [5, 4]], "gauche": [2, 0], "droite": [1, 1], "axe": [0, 0],
-			# [x (0 = notre ligne), camp qui introduit, issue, minute]
-			"liste": [[31.0, 0, "gagnee", 4], [58.0, 1, "pen_nous", 9], [72.0, 0, "gagnee", 14], [24.0, 1, "gagnee", 18], [46.0, 0, "pen_nous", 22],
-				[83.0, 0, "gagnee", 27], [40.0, 1, "volee", 29], [64.0, 1, "gagnee", 33], [18.0, 0, "pen_eux", 35], [52.0, 1, "pen_nous", 37], [90.0, 0, "gagnee", 39]]},
-		# Touche : lanceur [réussis, lancers, pas droit] ; sauteurs [numéro, prises, perdues, contres], du devant au fond.
-		"touche": {"total": [[9, 7], [8, 6]],
-			"lanceur": [[7, 9, 1], [6, 8, 0]],
-			"sauteurs": [[[4, 3, 0, 1], [5, 3, 1, 0], [6, 1, 0, 0], [7, 0, 0, 0], [8, 0, 1, 0]],
-				[[4, 2, 1, 0], [5, 2, 0, 1], [6, 2, 0, 0], [7, 0, 1, 0], [8, 0, 0, 0]]],
-			"liste": [[12.0, 0, true], [35.0, 0, true], [61.0, 1, true], [78.0, 0, false], [66.0, 0, true], [44.0, 1, false], [27.0, 1, true], [88.0, 0, true],
-				[55.0, 0, true], [30.0, 1, true], [71.0, 0, false], [16.0, 1, true], [81.0, 0, true], [49.0, 1, true], [38.0, 0, true], [59.0, 1, false], [73.0, 1, true]]},
-		# Pied : [camp, numéro, départ, arrivée, issue]
-		"pied": [[0, 10, 28.0, 68.0, "touche"], [0, 10, 12.0, 49.0, "touche"], [0, 10, 44.0, 83.0, "5022"], [0, 10, 52.0, 88.0, "rendu"], [0, 10, 66.0, 96.0, "repris"],
-			[0, 9, 35.0, 57.0, "repris"], [0, 9, 22.0, 45.0, "rendu"], [0, 9, 41.0, 63.0, "rendu"],
-			[0, 15, 18.0, 66.0, "rendu"], [0, 15, 9.0, 51.0, "touche"],
-			[1, 10, 76.0, 33.0, "touche"], [1, 10, 61.0, 24.0, "rendu"], [1, 10, 49.0, 9.0, "rendu"], [1, 10, 88.0, 55.0, "touche"],
-			[1, 9, 63.0, 41.0, "repris"], [1, 9, 54.0, 36.0, "rendu"],
-			[1, 15, 91.0, 47.0, "rendu"], [1, 15, 72.0, 21.0, "rendu"], [1, 15, 83.0, 39.0, "touche"]],
-		# Rucks : points de contact par zone (de notre ligne à la leur), ballons grattés, fautes par cause, soutiens.
-		"rucks": {"contacts": [[9, 22, 31, 14], [6, 18, 26, 11]], "grattes": [[2, 3, 1, 0], [0, 2, 2, 1]],
-			"fautes": [["Hors-jeu", 1, 2], ["Entrée sur le côté", 2, 1], ["Mains au sol", 0, 2], ["Non libéré", 2, 1], ["Plaqueur resté", 1, 0]],
-			"soutiens": [[19, 17, 21, 18, 16, 24, 28, 22, 6, 4, 3, 9, 11, 2, 5], [17, 15, 18, 20, 14, 22, 25, 19, 5, 3, 4, 10, 8, 3, 4]],
-			"voleurs": [{7: 3, 2: 2, 12: 1}, {6: 2, 7: 2, 13: 1}],
-			"fautifs": [{1: 1, 5: 2, 6: 2, 12: 1}, {3: 1, 4: 2, 7: 2, 11: 1}]}}
-
-# --- Entrée ----------------------------------------------------------------------------------------------------------
-
-static func construire(fond: Panel, d: Dictionary, variante: String, onglet: String) -> void:
+## Pose la fenêtre dans le panneau `fond` (données : `donnees`).
+static func construire(fond: Panel, d: Dictionary) -> void:
 	var corps := Control.new()
 	corps.name = NOM + "Corps"
 	corps.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fond.add_child(corps)
 	D.place(corps, Rect2(0, 0, LARGEUR, HAUTEUR))
-	_dessiner(fond, corps, d, variante, onglet if not onglet.is_empty() else "melee")
-
-static func _redessiner(fond: Panel, ancien: Control, d: Dictionary, variante: String, etat: String) -> void:
-	var corps := Control.new()
-	corps.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fond.add_child(corps)
-	D.place(corps, Rect2(0, 0, LARGEUR, HAUTEUR))
-	fond.remove_child(ancien)
-	ancien.queue_free()
-	corps.name = NOM + "Corps"
-	_dessiner(fond, corps, d, variante, etat)
-
-static func _dessiner(fond: Panel, corps: Control, d: Dictionary, variante: String, etat: String) -> void:
 	_entete(corps, d)
-	match variante:
-		"b": _page_unique(corps, d)
-		"c": _liste(fond, corps, d, etat)
-		_: _onglets(fond, corps, d, etat if etat in ["melee", "touche", "pied", "rucks"] else "melee")
+	_page(corps, d)
+	fond.set_meta("stats", d)
+
+## Redessine le contenu (l'image a avancé) ; la croix reste au-dessus.
+static func actualiser(fond: Panel, d: Dictionary) -> void:
+	var ancien := fond.get_node_or_null(NOM + "Corps")
+	if ancien != null:
+		fond.remove_child(ancien)
+		ancien.queue_free()
+	construire(fond, d)
+	var croix := fond.find_child(NOM + "Fermer", false, false)
+	if croix != null: fond.move_child(croix, -1)
+
+## Données de la fenêtre : relevé du match montré, noms et identifiants des deux XV, couleurs, minute.
+## `xv` : [[15 × {nom, id, note}], [15 × …]] (nous, eux) ; `clic(id, source, ancre)` : mini-fiche.
+static func donnees(events: Array, nous: int, xv: Array, teintes: Array, clubs: Array, minute: String, clic: Callable = Callable()) -> Dictionary:
+	var noms: Array = [[], []]
+	var ids: Array = [[], []]
+	var notes: Array = [[], []]
+	for camp in 2:
+		var liste: Array = xv[camp] if camp < xv.size() and xv[camp] is Array else []
+		for n in 15:
+			var j: Dictionary = liste[n] if n < liste.size() and liste[n] is Dictionary else {}
+			noms[camp].append(nom_court(str(j.get("nom", ""))))
+			ids[camp].append(str(j.get("id", "")))
+			notes[camp].append(j.get("note"))
+	var d := releve(events, nous, notes)
+	d.merge({"noms": noms, "ids": ids, "teintes": teintes, "clubs": clubs, "minute": minute, "clic": clic}, true)
+	return d
 
 static func _entete(corps: Control, d: Dictionary) -> void:
 	var titre := _gros(corps, 36, 64, "STATISTIQUES", 44)
 	titre.name = NOM + "TitreTexte"
 	var t := _toile(corps, Rect2(0, 0, LARGEUR, 100))
-	t.ops.append(["boite", Rect2(300, 28, 92, 44), CASE2, 22])
-	_centre(corps, 346, 60, str(d.minute), 28, ENCRE, 800, 90)
+	t.ops.append(["boite", Rect2(300, 28, 92, 44), Color("2e3438"), 22])
+	var minute := _centre(corps, 346, 60, str(d.minute), 28, ENCRE, 800, 90)
+	minute.name = NOM + "Minute"
 	var x := LARGEUR - 120.0
 	for k in [1, 0]:
 		var nom := str(d.clubs[k])
@@ -186,7 +313,7 @@ static func _entete(corps: Control, d: Dictionary) -> void:
 		x -= 44.0
 
 ## Terrain vu de dessus, couché : notre en-but à gauche. Renvoie la fonction x (0..100) → unités.
-static func _terrain(t: Toile, parent: Node, zone: Rect2, reperes: bool = true) -> Callable:
+static func _terrain(t: Toile, parent: Node, zone: Rect2) -> Callable:
 	var en_but := zone.size.x * 0.045
 	var x0 := zone.position.x + en_but
 	var w := zone.size.x - 2.0 * en_but
@@ -196,12 +323,11 @@ static func _terrain(t: Toile, parent: Node, zone: Rect2, reperes: bool = true) 
 	for x: float in [0.0, 22.0, 50.0, 78.0, 100.0]:
 		t.ops.append(["ligne", Vector2(px.call(x), zone.position.y), Vector2(px.call(x), zone.end.y), CRAIE, 3.0 if x in [0.0, 50.0, 100.0] else 2.0])
 	for x: float in [40.0, 60.0]: t.ops.append(["tirets", Vector2(px.call(x), zone.position.y), Vector2(px.call(x), zone.end.y), Color(1, 1, 1, .22), 2.0])
-	if reperes:
-		for r: Array in [[0.0, "EN-BUT"], [22.0, "22"], [50.0, "50"], [78.0, "22"], [100.0, "EN-BUT"]]:
-			var x: float = px.call(float(r[0]))
-			if float(r[0]) == 0.0: x -= en_but / 2.0
-			if float(r[0]) == 100.0: x += en_but / 2.0
-			_centre(parent, x, zone.end.y + 26, str(r[1]), 18, ENCRE3, 700, 100)
+	for r: Array in [[0.0, "EN-BUT"], [22.0, "22"], [50.0, "50"], [78.0, "22"], [100.0, "EN-BUT"]]:
+		var x: float = px.call(float(r[0]))
+		if float(r[0]) == 0.0: x -= en_but / 2.0
+		if float(r[0]) == 100.0: x += en_but / 2.0
+		_centre(parent, x, zone.end.y + 26, str(r[1]), 18, ENCRE3, 700, 100)
 	return px
 
 static func _croix(t: Toile, c: Vector2, r: float, couleur: Color, epaisseur: float = 4.0) -> void:
@@ -217,6 +343,7 @@ static func _vol(t: Toile, de: Vector2, vers: Vector2, hauteur: float, couleur: 
 	t.ops.append(["courbe", pts, couleur, epaisseur])
 	t.ops.append(["rond", de, epaisseur * 1.1, couleur])
 	var dir := (pts[32] - pts[28]).normalized()
+	if dir == Vector2.ZERO: dir = Vector2.RIGHT
 	var n := Vector2(-dir.y, dir.x)
 	t.ops.append(["forme", PackedVector2Array([vers + dir * 6.0, vers - dir * 14.0 + n * 10.0, vers - dir * 14.0 - n * 10.0]), couleur])
 
@@ -230,42 +357,14 @@ static func _legende(corps: Control, t: Toile, x: float, y: float, elements: Arr
 		_texte(corps, x + 36, y, str(e[2]), 22, ENCRE2, 700)
 		x += 36.0 + Charte.TITRE_GRAS.get_string_size(str(e[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x * 0.22 + 44.0
 
-## Repères des mêlées sur la longueur : nos introductions au-dessus, les leurs en dessous.
-static func _marques_melee(t: Toile, corps: Control, d: Dictionary, px: Callable, haut: float, bas: float, rayon: float) -> void:
-	for m: Array in d.melee.liste:
-		var camp := int(m[1])
-		var c := Vector2(px.call(float(m[0])), haut if camp == 0 else bas)
-		var issue := str(m[2])
-		match issue:
-			"gagnee": t.ops.append(["rond", c, rayon, d.teintes[camp]])
-			"volee": _croix(t, c, rayon * 0.8, ROUGE if camp == 0 else VERT, 6.0)
-			_:
-				t.ops.append(["rond", c, rayon, Color("14181a")])
-				t.ops.append(["anneau", c, rayon, VERT if issue == "pen_nous" else ROUGE, 0.0, TAU, 6.0])
-				_centre(corps, c.x, c.y + rayon * 0.5, "P", int(rayon * 1.4), VERT if issue == "pen_nous" else ROUGE, 800, 40)
-
-## Premières lignes vues de dessus : nous en bas, eux en haut. `cx`, `cy` : point d'impact.
-static func _face_a_face(t: Toile, corps: Control, d: Dictionary, cx: float, cy: float, e: float, noms_taille: int, pack: bool) -> void:
+## Premières lignes vues de dessus : nous en bas, eux en haut (notre 1 face à leur 3 à gauche). `cx`, `cy` : impact.
+static func _face_a_face(t: Toile, corps: Control, d: Dictionary, cx: float, cy: float, e: float, noms_taille: int) -> void:
 	var ecart := 190.0 * e
 	var r := 56.0 * e
-	if pack:
-		for camp in 2:
-			var sens := 1.0 if camp == 0 else -1.0
-			for p: Array in [[4, -0.5, 1.0], [5, 0.5, 1.0], [6, -1.42, 1.08], [7, 1.42, 1.08], [8, 0.0, 1.85]]:
-				var c := Vector2(cx + float(p[1]) * ecart * (1.0 if camp == 0 else -1.0), cy + sens * (r + 8.0 + float(p[2]) * 94.0 * e))
-				t.ops.append(["rond", c, r * 0.62, Color(d.teintes[camp], .38)])
-				_centre(corps, c.x, c.y + 9 * e, str(int(p[0])), int(26 * e), Color(1, 1, 1, .75), 800, 60)
-	# Notre 1 à gauche face à leur 3 ; notre 3 à droite face à leur 1.
 	for i in 3:
 		var x := cx + (i - 1) * ecart
-		var bas := Vector2(x, cy + r + 6.0)
-		var haut := Vector2(x, cy - r - 6.0)
-		_pion(t, corps, bas, r, d.teintes[0], i + 1)
-		_pion(t, corps, haut, r, d.teintes[1], 3 - i)
-	if pack:
-		# Talonneurs au-dessus et au-dessous du pack ; les piliers sont nommés dans leur côté.
-		for camp in 2: _plaque(t, corps, d, camp, 1, cx, cy + (276.0 if camp == 0 else -276.0) * e / 0.9, 230.0, noms_taille)
-		return
+		_pion(t, corps, Vector2(x, cy + r + 6.0), r, d.teintes[0], i + 1)
+		_pion(t, corps, Vector2(x, cy - r - 6.0), r, d.teintes[1], 3 - i)
 	for i in 3:
 		for camp in 2:
 			var y := cy + (r * 2.0 + 40.0) * (1.0 if camp == 0 else -1.0)
@@ -278,75 +377,7 @@ static func _plaque(t: Toile, corps: Control, d: Dictionary, camp: int, rang: in
 	t.ops.append(["boite", Rect2(cx - largeur / 2.0, y, largeur, lh), Color("14181a"), 10])
 	t.ops.append(["boite", Rect2(cx - largeur / 2.0, y if camp == 1 else y + lh - 5, largeur, 5), d.teintes[camp], 2])
 	_centre(corps, cx, y + taille + 4, str(d.noms[camp][rang]), taille, ENCRE, 800, largeur - 8)
-
-## Un côté de la mêlée : les pénalités obtenues par chaque camp et la flèche du camp qui a le dessus.
-static func _cote_melee(t: Toile, corps: Control, d: Dictionary, x: float, cy: float, pen: Array, titre: String, e: float) -> void:
-	var nous := int(pen[0])
-	var eux := int(pen[1])
-	_centre(corps, x, cy - 248 * e, titre, int(30 * e), ENCRE2, 800, 340 * e)
-	var camp := 0 if nous > eux else (1 if eux > nous else -1)
-	if camp >= 0:
-		var s := -1.0 if camp == 0 else 1.0
-		var c := Vector2(x, cy)
-		var pts := PackedVector2Array()
-		for p: Vector2 in [Vector2(0, 150), Vector2(95, 40), Vector2(40, 40), Vector2(40, -120), Vector2(-40, -120), Vector2(-40, 40), Vector2(-95, 40)]:
-			pts.append(c + Vector2(p.x, p.y * s) * e)
-		t.ops.append(["forme", pts, Color(d.teintes[camp], .30)])
-	_gros(corps, x, cy - 52 * e, str(eux), int(96 * e), d.teintes[1], 200 * e, HORIZONTAL_ALIGNMENT_CENTER)
-	_centre(corps, x, cy + 10 * e, "PÉNALITÉS", int(22 * e), ENCRE2, 800, 220 * e)
-	_gros(corps, x, cy + 112 * e, str(nous), int(96 * e), d.teintes[0], 200 * e, HORIZONTAL_ALIGNMENT_CENTER)
-
-# --- A : quatre onglets, un grand schéma chacun ------------------------------------------------------------------------
-
-static func _onglets(fond: Panel, corps: Control, d: Dictionary, onglet: String) -> void:
-	var t := _toile(corps, Rect2(0, 0, LARGEUR, HAUTEUR))
-	var largeur := (LARGEUR - 72.0 - 3 * 14.0) / 4.0
-	var resumes := {"melee": "%d/%d" % [d.melee.total[0][1], d.melee.total[0][0]], "touche": "%d/%d" % [d.touche.total[0][1], d.touche.total[0][0]],
-		"pied": str((d.pied as Array).filter(func(k: Array) -> bool: return int(k[0]) == 0).size()), "rucks": str(_somme(d.rucks.contacts[0]))}
-	var autres := {"melee": "%d/%d" % [d.melee.total[1][1], d.melee.total[1][0]], "touche": "%d/%d" % [d.touche.total[1][1], d.touche.total[1][0]],
-		"pied": str((d.pied as Array).filter(func(k: Array) -> bool: return int(k[0]) == 1).size()), "rucks": str(_somme(d.rucks.contacts[1]))}
-	for i in ONGLETS.size():
-		var id: String = ONGLETS[i][0]
-		var x := 36.0 + i * (largeur + 14.0)
-		var choisi := id == onglet
-		t.ops.append(["boite", Rect2(x, 100, largeur, 88), Color("f2ecdc") if choisi else CASE, 14])
-		var encre := Color("14181a") if choisi else ENCRE
-		_gros(corps, x + 24, 158, str(ONGLETS[i][1]).to_upper(), 36, encre)
-		_gros(corps, x + largeur - 118, 158, str(resumes[id]), 40, encre, 130, HORIZONTAL_ALIGNMENT_RIGHT)
-		_gros(corps, x + largeur - 22, 158, str(autres[id]), 28, Color(encre, .55), 90, HORIZONTAL_ALIGNMENT_RIGHT)
-		t.ops.append(["boite", Rect2(x + 24, 174, largeur - 48, 6), d.teintes[0] if choisi else Color(d.teintes[0], .45), 3])
-		_bouton(corps, Rect2(x, 100, largeur, 88), NOM + "Onglet_" + id, str(ONGLETS[i][1]), func(): _redessiner(fond, corps, d, "a", id))
-	var s := _toile(corps, Rect2(0, 0, LARGEUR, HAUTEUR))
-	match onglet:
-		"melee": _a_melee(s, corps, d)
-		"touche": _a_touche(s, corps, d)
-		"pied": _a_pied(s, corps, d)
-		"rucks": _a_rucks(s, corps, d)
-
-static func _somme(a: Array) -> int:
-	var s := 0
-	for v: Variant in a: s += int(v)
-	return s
-
-static func _a_melee(t: Toile, corps: Control, d: Dictionary) -> void:
-	var cx := LARGEUR / 2.0
-	var cy := 530.0
-	_face_a_face(t, corps, d, cx, cy, 0.9, 28, true)
-	for cote in 2:
-		var x := 480.0 if cote == 0 else LARGEUR - 480.0
-		_cote_melee(t, corps, d, x, cy, d.melee.gauche if cote == 0 else d.melee.droite, "CÔTÉ GAUCHE" if cote == 0 else "CÔTÉ DROIT", 1.0)
-		# Notre 1 face à leur 3 à gauche, notre 3 face à leur 1 à droite.
-		var rang := 0 if cote == 0 else 2
-		_plaque(t, corps, d, 1, 2 - rang, x, cy - 190.0, 300.0, 30)
-		_plaque(t, corps, d, 0, rang, x, cy + 190.0, 300.0, 30)
-	for camp in 2:
-		var x := 130.0 if camp == 0 else LARGEUR - 130.0
-		_gros(corps, x, cy + 10, "%d/%d" % [d.melee.total[camp][1], d.melee.total[camp][0]], 82, d.teintes[camp], 240, HORIZONTAL_ALIGNMENT_CENTER)
-		_centre(corps, x, cy + 52, "GAGNÉES", 22, ENCRE2, 800, 240)
-	var zone := Rect2(36, 862, LARGEUR - 72, 200)
-	var px := _terrain(t, corps, zone)
-	_marques_melee(t, corps, d, px, zone.position.y + 56, zone.end.y - 56, 23.0)
-	_legende(corps, t, 40, 1122, [["rond", d.teintes[0], str(d.clubs[0])], ["rond", d.teintes[1], str(d.clubs[1])], ["creux", VERT, "Pénalité pour nous"], ["creux", ROUGE, "Pénalité contre"], ["croix", ROUGE, "Volée"]])
+	_nom_cliquable(corps, d, camp, rang, Rect2(cx - largeur / 2.0, y, largeur, lh))
 
 ## Ballons d'un sauteur : pleins verts (pris), rouges (perdus), or (contrés chez eux).
 static func _ballons(t: Toile, cx: float, y: float, prises: int, perdues: int, contres: int, r: float) -> void:
@@ -363,84 +394,7 @@ static func _ballons(t: Toile, cx: float, y: float, prises: int, perdues: int, c
 		t.ops.append(["forme", pts, c])
 		x += r * 2.4
 
-## Un alignement : la ligne de touche à gauche, le lanceur, puis les sauteurs du devant au fond.
-static func _alignement(t: Toile, corps: Control, d: Dictionary, camp: int, y: float, hauteur: float, x_ligne: float, pas: float) -> void:
-	var teinte: Color = d.teintes[camp]
-	t.ops.append(["boite", Rect2(36, y, LARGEUR - 72, hauteur), HERBE if camp == 0 else HERBE2, 16])
-	t.ops.append(["ligne", Vector2(x_ligne, y), Vector2(x_ligne, y + hauteur), Color(1, 1, 1, .9), 6.0])
-	for m: Array in [[0.5, "5 m"], [5.5, "15 m"]]:
-		var x := x_ligne + pas * float(m[0])
-		t.ops.append(["tirets", Vector2(x, y), Vector2(x, y + hauteur), CRAIE, 3.0])
-		_texte(corps, x + 8, y + 26, str(m[1]), 18, Color(1, 1, 1, .7), 800)
-	var cy := y + 100.0
-	var l: Array = d.touche.lanceur[camp]
-	var c := Vector2(x_ligne - 130, cy)
-	t.ops.append(["anneau", c, 74.0, Color(0, 0, 0, .35), 0.0, TAU, 12.0])
-	t.ops.append(["anneau", c, 74.0, VERT, -PI / 2.0, -PI / 2.0 + TAU * float(l[0]) / maxf(1.0, float(l[1])), 12.0])
-	_pion(t, corps, c, 52.0, teinte, 2)
-	_centre(corps, c.x, y + 214, str(d.noms[camp][1]), 28, ENCRE, 800, 250)
-	if int(l[2]) > 0: _centre(corps, c.x, y + 250, "%d pas droit" % l[2], 22, ROUGE.lightened(.25), 800, 270)
-	var i := 0
-	for s: Array in d.touche.sauteurs[camp]:
-		var num := int(s[0])
-		var p := Vector2(x_ligne + pas * (1.0 + i), cy)
-		var actif := int(s[1]) + int(s[2]) + int(s[3]) > 0
-		_pion(t, corps, p, 52.0, teinte if actif else teinte.darkened(.45), num)
-		_centre(corps, p.x, y + 190, str(d.noms[camp][num - 1]), 28, ENCRE if actif else ENCRE3, 800, pas - 12)
-		if actif: _ballons(t, p.x, y + 232, int(s[1]), int(s[2]), int(s[3]), 12.0)
-		i += 1
-	_gros(corps, LARGEUR - 150, y + 130, "%d/%d" % [d.touche.total[camp][1], d.touche.total[camp][0]], 84, teinte.lightened(.25), 220, HORIZONTAL_ALIGNMENT_CENTER)
-	_centre(corps, LARGEUR - 150, y + 176, str(d.clubs[camp]).to_upper(), 20, ENCRE, 800, 220)
-
-static func _a_touche(t: Toile, corps: Control, d: Dictionary) -> void:
-	_alignement(t, corps, d, 0, 214, 270, 390, 232)
-	_alignement(t, corps, d, 1, 500, 270, 390, 232)
-	var zone := Rect2(36, 800, LARGEUR - 72, 262)
-	var px := _terrain(t, corps, zone)
-	var rangs := [0, 0]
-	for m: Array in d.touche.liste:
-		var camp := int(m[1])
-		var haut: bool = int(rangs[camp]) % 2 == 0
-		var y := (zone.position.y + (38 if haut else 82)) if camp == 0 else (zone.end.y - (38 if haut else 82))
-		rangs[camp] += 1
-		var c := Vector2(px.call(float(m[0])), y)
-		if bool(m[2]): t.ops.append(["rond", c, 19.0, d.teintes[camp]])
-		else:
-			t.ops.append(["rond", c, 19.0, Color("14181a")])
-			_croix(t, c, 10.0, ROUGE if camp == 0 else VERT, 5.0)
-	_legende(corps, t, 40, 1122, [["rond", d.teintes[0], str(d.clubs[0])], ["rond", d.teintes[1], str(d.clubs[1])], ["rond", VERT, "Prise"], ["rond", OR, "Contre"], ["rond", ROUGE, "Perdue"]])
-
-static func _a_pied(t: Toile, corps: Control, d: Dictionary) -> void:
-	var zone := Rect2(330, 212, 1500, 830)
-	var px := _terrain(t, corps, zone)
-	var couloir := zone.size.y / 6.0
-	var i := 0
-	for camp in 2:
-		for num: int in [10, 9, 15]:
-			var y := zone.position.y + i * couloir
-			if i > 0: t.ops.append(["ligne", Vector2(36, y), Vector2(LARGEUR - 36, y), Color(1, 1, 1, .35 if i == 3 else .12), 5.0 if i == 3 else 2.0])
-			var base := y + couloir - 24.0
-			_pion(t, corps, Vector2(76, y + couloir / 2.0), 32.0, d.teintes[camp], num)
-			_texte(corps, 122, y + couloir / 2.0 + 2, str(d.noms[camp][num - 1]), 28, ENCRE, 800, 200)
-			_texte(corps, 122, y + couloir / 2.0 + 34, "◀" if camp == 1 else "▶", 22, d.teintes[camp].lightened(.2), 800)
-			var coups: Array = (d.pied as Array).filter(func(k: Array) -> bool: return int(k[0]) == camp and int(k[1]) == num)
-			var metres := 0.0
-			var rang := 0
-			for k: Array in coups:
-				var de: float = k[2]
-				var vers: float = k[3]
-				metres += absf(vers - de)
-				var h := 40.0 + (rang % 3) * 24.0
-				_vol(t, Vector2(px.call(de), base - (rang % 2) * 10.0), Vector2(px.call(vers), base - (rang % 2) * 10.0), h, ISSUES[k[4]][0], 5.0)
-				rang += 1
-			_gros(corps, 1900, y + couloir / 2.0 + 16, str(coups.size()), 52, ENCRE, 90, HORIZONTAL_ALIGNMENT_CENTER)
-			_gros(corps, LARGEUR - 40, y + couloir / 2.0 + 10, "%d m" % roundi(metres), 34, ENCRE2, 130, HORIZONTAL_ALIGNMENT_RIGHT)
-			i += 1
-	var leg: Array = []
-	for cle: String in ISSUES: leg.append(["trait", ISSUES[cle][0], ISSUES[cle][1]])
-	_legende(corps, t, 40, 1122, leg)
-
-## Zones des rucks : colonnes miroir (nous au-dessus de l'axe, eux en dessous), ballons grattés en pastilles or.
+## Zones des rucks : colonnes miroir (nous au-dessus de l'axe, eux en dessous), ballons récupérés en pastilles or.
 static func _zones_rucks(t: Toile, corps: Control, d: Dictionary, zone: Rect2, e: float) -> void:
 	var px := _terrain(t, corps, zone)
 	var bornes := [0.0, 22.0, 50.0, 78.0, 100.0]
@@ -460,18 +414,22 @@ static func _zones_rucks(t: Toile, corps: Control, d: Dictionary, zone: Rect2, e
 			var h := maxf(8.0, libre * n / maxi)
 			var haut := axe - 4.0 - h if camp == 0 else axe + 4.0
 			t.ops.append(["boite", Rect2(cx - large / 2.0, haut, large, h), d.teintes[camp], 8])
-			_gros(corps, cx, haut - 10 if camp == 0 else haut + h + 46 * e, str(n), int(48 * e), ENCRE, 160, HORIZONTAL_ALIGNMENT_CENTER)
+			var chiffre := _gros(corps, cx, haut - 10 if camp == 0 else haut + h + 46 * e, str(n), int(48 * e), ENCRE, 160, HORIZONTAL_ALIGNMENT_CENTER)
+			chiffre.name = NOM + "Ruck_%d_%d" % [camp, z]
 			var g := int(d.rucks.grattes[camp][z])
-			for i in g:
+			# Au-delà de quatre, une pastille portant le nombre.
+			for i in mini(g, 4):
 				var p := Vector2(cx + large / 2.0 + 24 * e, (axe - 28 * e - i * 36 * e) if camp == 0 else (axe + 28 * e + i * 36 * e))
 				t.ops.append(["rond", p, 15.0 * e, OR])
-				_centre(corps, p.x, p.y + 7 * e, "↺", int(22 * e), Color("14181a"), 800, 40)
+				_centre(corps, p.x, p.y + 7 * e, str(g) if g > 4 and i == 3 else "↺", int(22 * e), Color("14181a"), 800, 40)
 
 ## Fautes au ruck en barres miroir : commises par nous à gauche, par eux à droite.
 static func _fautes_rucks(t: Toile, corps: Control, d: Dictionary, x: float, y: float, w: float, pas: float, taille: int) -> void:
 	var cx := x + w / 2.0
-	var milieu := w * 0.34
-	var unite := (w / 2.0 - milieu / 2.0 - 50.0) / 3.0
+	var milieu := w * 0.40
+	var maxi := 3.0
+	for f: Array in d.rucks.fautes: maxi = maxf(maxi, maxf(float(f[1]), float(f[2])))
+	var unite := (w / 2.0 - milieu / 2.0 - 50.0) / maxi
 	var i := 0
 	for f: Array in d.rucks.fautes:
 		var yy := y + i * pas
@@ -481,69 +439,44 @@ static func _fautes_rucks(t: Toile, corps: Control, d: Dictionary, x: float, y: 
 			var l := unite * n
 			var bx := cx - milieu / 2.0 - l if camp == 0 else cx + milieu / 2.0
 			if n > 0: t.ops.append(["boite", Rect2(bx, yy, l, taille + 6), d.teintes[camp], 6])
-			_gros(corps, bx - 28 if camp == 0 else bx + l + 28, yy + taille, str(n), taille + 6, ENCRE if n > 0 else ENCRE3, 44, HORIZONTAL_ALIGNMENT_CENTER)
+			var chiffre := _gros(corps, bx - 28 if camp == 0 else bx + l + 28, yy + taille, str(n), taille + 6, ENCRE if n > 0 else ENCRE3, 44, HORIZONTAL_ALIGNMENT_CENTER)
+			chiffre.name = NOM + "Faute_%d_%d" % [i, camp]
 		i += 1
 
-static func _a_rucks(t: Toile, corps: Control, d: Dictionary) -> void:
-	_zones_rucks(t, corps, d, Rect2(36, 212, 1320, 520), 1.0)
-	# Soutiens : les six plus présents de chaque camp.
-	var x := 1396.0
-	for camp in 2:
-		var y := 212.0 if camp == 0 else 520.0
-		_gros(corps, x, y + 28, str(d.clubs[camp]).to_upper(), 24, d.teintes[camp].lightened(.3), 460)
-		_texte(corps, LARGEUR - 36 - 150, y + 26, "SOUTIENS", 18, ENCRE3, 800)
-		var ordre: Array = range(15)
-		ordre.sort_custom(func(a: int, b: int) -> bool: return int(d.rucks.soutiens[camp][a]) > int(d.rucks.soutiens[camp][b]))
-		for i in 5:
-			var n: int = ordre[i]
-			var yy := y + 46.0 + i * 48.0
-			_gros(corps, x + 20, yy + 28, str(n + 1), 28, ENCRE2, 40, HORIZONTAL_ALIGNMENT_CENTER)
-			_texte(corps, x + 52, yy + 28, str(d.noms[camp][n]), 26, ENCRE, 700, 240)
-			var v := int(d.rucks.soutiens[camp][n])
-			t.ops.append(["boite", Rect2(x + 300, yy + 8, 300, 22), CASE, 6])
-			t.ops.append(["boite", Rect2(x + 300, yy + 8, 300 * v / 30.0, 22), d.teintes[camp], 6])
-			_gros(corps, LARGEUR - 36, yy + 30, str(v), 30, ENCRE, 60, HORIZONTAL_ALIGNMENT_RIGHT)
-	_centre(corps, 696, 800, "FAUTES AU RUCK", 24, ENCRE2, 800, 400)
-	_fautes_rucks(t, corps, d, 36, 826, 1320, 50, 24)
-	# Gratteurs.
-	_gros(corps, x, 850, "BALLONS GRATTÉS", 24, OR, 400)
-	for camp in 2:
-		var i := 0
-		for n: int in d.rucks.voleurs[camp]:
-			var cx := x + 60.0 + i * 220.0
-			var cy := 920.0 + camp * 128.0
-			_pion(t, corps, Vector2(cx, cy), 32.0, d.teintes[camp], n)
-			_gros(corps, cx + 44, cy + 14, "×%d" % d.rucks.voleurs[camp][n], 40, OR)
-			_centre(corps, cx + 24, cy + 62, str(d.noms[camp][n - 1]), 22, ENCRE, 700, 200)
-			i += 1
-
-# --- B : tout sur une page, le terrain au centre ----------------------------------------------------------------------
-
-static func _page_unique(corps: Control, d: Dictionary) -> void:
+## Tout sur une page : la mêlée à gauche, le jeu au pied au centre, la touche à droite ; rucks et fautes dessous.
+static func _page(corps: Control, d: Dictionary) -> void:
 	var t := _toile(corps, Rect2(0, 0, LARGEUR, HAUTEUR))
 	# Colonne gauche : la mêlée.
 	_gros(corps, 36, 134, "MÊLÉE", 34)
-	for camp in 2: _gros(corps, 460 + camp * 100, 134, "%d/%d" % [d.melee.total[camp][1], d.melee.total[camp][0]], 34, d.teintes[camp].lightened(.25), 100, HORIZONTAL_ALIGNMENT_RIGHT)
-	_face_a_face(t, corps, d, 298, 340, 0.8, 24, false)
+	for camp in 2:
+		var total := _gros(corps, 460 + camp * 100, 134, "%d/%d" % [d.melee.total[camp][1], d.melee.total[camp][0]], 34, d.teintes[camp].lightened(.25), 100, HORIZONTAL_ALIGNMENT_RIGHT)
+		total.name = NOM + "Melee_%d" % camp
+	_face_a_face(t, corps, d, 298, 340, 0.8, 24)
 	for c: Array in [[155.0, "GAUCHE", d.melee.gauche], [441.0, "DROITE", d.melee.droite]]:
 		_centre(corps, c[0], 540, str(c[1]), 22, ENCRE2, 800, 200)
-		_gros(corps, c[0] - 56, 604, str(c[2][0]), 66, d.teintes[0].lightened(.25), 90, HORIZONTAL_ALIGNMENT_CENTER)
+		var pour := _gros(corps, c[0] - 56, 604, str(c[2][0]), 66, d.teintes[0].lightened(.25), 90, HORIZONTAL_ALIGNMENT_CENTER)
+		pour.name = NOM + "Cote_%s_0" % str(c[1]).to_lower()
 		_centre(corps, c[0], 592, "–", 36, ENCRE3, 800, 30)
-		_gros(corps, c[0] + 56, 604, str(c[2][1]), 66, d.teintes[1].lightened(.15), 90, HORIZONTAL_ALIGNMENT_CENTER)
+		var contre := _gros(corps, c[0] + 56, 604, str(c[2][1]), 66, d.teintes[1].lightened(.15), 90, HORIZONTAL_ALIGNMENT_CENTER)
+		contre.name = NOM + "Cote_%s_1" % str(c[1]).to_lower()
 	_centre(corps, 298, 632, "PÉNALITÉS", 18, ENCRE3, 800, 200)
 	t.ops.append(["ligne", Vector2(600, 108), Vector2(600, 1118), FILET, 2.0])
 	# Colonne droite : la touche, de la ligne (en haut) vers le fond.
 	var xt := LARGEUR - 560.0
 	t.ops.append(["ligne", Vector2(xt - 24, 108), Vector2(xt - 24, 1118), FILET, 2.0])
 	_gros(corps, xt, 134, "TOUCHE", 34)
-	for camp in 2: _gros(corps, LARGEUR - 136 + camp * 100, 134, "%d/%d" % [d.touche.total[camp][1], d.touche.total[camp][0]], 34, d.teintes[camp].lightened(.25), 100, HORIZONTAL_ALIGNMENT_RIGHT)
+	for camp in 2:
+		var total := _gros(corps, LARGEUR - 136 + camp * 100, 134, "%d/%d" % [d.touche.total[camp][1], d.touche.total[camp][0]], 34, d.teintes[camp].lightened(.25), 100, HORIZONTAL_ALIGNMENT_RIGHT)
+		total.name = NOM + "Touche_%d" % camp
 	for camp in 2:
 		var cx := xt + 130.0 + camp * 272.0
 		t.ops.append(["boite", Rect2(cx - 128, 160, 256, 470), HERBE if camp == 0 else HERBE2, 14])
 		t.ops.append(["ligne", Vector2(cx - 128, 244), Vector2(cx + 128, 244), Color.WHITE, 5.0])
 		_pion(t, corps, Vector2(cx - 86, 206), 26.0, d.teintes[camp], 2)
 		_texte(corps, cx - 52, 204, str(d.noms[camp][1]), 22, ENCRE, 800, 172)
-		_texte(corps, cx - 52, 232, "%d/%d lancers" % [d.touche.lanceur[camp][0], d.touche.lanceur[camp][1]], 18, ENCRE2, 700, 172)
+		_nom_cliquable(corps, d, camp, 1, Rect2(cx - 54, 180, 176, 30))
+		var lancers := _texte(corps, cx - 52, 232, "%d/%d lancers" % [d.touche.lanceur[camp][0], d.touche.lanceur[camp][1]], 18, ENCRE2, 700, 172)
+		lancers.name = NOM + "Lancers_%d" % camp
 		var i := 0
 		for s: Array in d.touche.sauteurs[camp]:
 			var num := int(s[0])
@@ -551,9 +484,12 @@ static func _page_unique(corps: Control, d: Dictionary) -> void:
 			var actif := int(s[1]) + int(s[2]) + int(s[3]) > 0
 			_pion(t, corps, Vector2(cx - 92, y), 28.0, d.teintes[camp] if actif else (d.teintes[camp] as Color).darkened(.45), num)
 			_texte(corps, cx - 54, y - 4, str(d.noms[camp][num - 1]), 22, ENCRE if actif else ENCRE3, 800, 176)
+			_nom_cliquable(corps, d, camp, num - 1, Rect2(cx - 56, y - 28, 180, 30))
 			if actif:
 				var n := int(s[1]) + int(s[2]) + int(s[3])
-				_ballons(t, cx - 54 + 8.0 + (n - 1) * 9.6, y + 20, int(s[1]), int(s[2]), int(s[3]), 8.0)
+				# Au-delà de dix ballons, ils se resserrent pour rester dans la colonne.
+				var r := 8.0 if n <= 9 else 72.0 / (n * 1.2)
+				_ballons(t, cx - 54 + r + (n - 1) * r * 1.2, y + 20, int(s[1]), int(s[2]), int(s[3]), r)
 			i += 1
 	_legende(corps, t, xt + 4, 668, [["rond", VERT, "Prise"], ["rond", OR, "Contre"], ["rond", ROUGE, "Perdue"]])
 	# Centre : le jeu au pied sur le terrain.
@@ -575,12 +511,14 @@ static func _page_unique(corps: Control, d: Dictionary) -> void:
 			var y := haut + 86.0 + (rang % 5) * 36.0
 			_vol(t, Vector2(px.call(float(k[2])), y), Vector2(px.call(float(k[3])), y), 30.0 + (rang % 3) * 10.0, ISSUES[k[4]][0], 4.0)
 			rang += 1
+		var nombre := _gros(corps, zone.position.x + 210 if camp == 0 else zone.end.x - 236, haut + 38, str(rang), 26, ENCRE, 40, HORIZONTAL_ALIGNMENT_CENTER)
+		nombre.name = NOM + "Pied_%d" % camp
 	# Bas : rucks (zones puis fautes) et mêlées sur la longueur.
 	t.ops.append(["ligne", Vector2(624, 694), Vector2(624 + largeur, 694), FILET, 2.0])
 	_gros(corps, 624, 742, "RUCKS", 34)
 	_zones_rucks(t, corps, d, Rect2(624, 766, largeur, 318), 0.7)
 	_gros(corps, xt, 742, "FAUTES AU RUCK", 28)
-	_fautes_rucks(t, corps, d, xt - 6, 776, 548, 54, 20)
+	_fautes_rucks(t, corps, d, xt - 6, 776, 548, 52, 20)
 	_gros(corps, 36, 700, "OÙ SE JOUENT LES MÊLÉES", 24, ENCRE2)
 	# Terrain debout : leur en-but en haut, nos introductions à gauche, les leurs à droite.
 	var m := Rect2(148, 726, 300, 380)
@@ -595,134 +533,7 @@ static func _page_unique(corps: Control, d: Dictionary) -> void:
 		match str(k[2]):
 			"gagnee": t.ops.append(["rond", c, 14.0, d.teintes[camp]])
 			"volee": _croix(t, c, 11.0, ROUGE if camp == 0 else VERT, 5.0)
-			_: t.ops.append(["anneau", c, 13.0, VERT if str(k[2]) == "pen_nous" else ROUGE, 0.0, TAU, 5.0])
+			"pen_nous", "pen_eux": t.ops.append(["anneau", c, 13.0, VERT if str(k[2]) == "pen_nous" else ROUGE, 0.0, TAU, 5.0])
+			_: t.ops.append(["anneau", c, 13.0, ENCRE3, 0.0, TAU, 3.0])
 	_legende(corps, t, 36, 1136, [["creux", VERT, "Pénalité pour"], ["creux", ROUGE, "contre"], ["croix", ROUGE, "Volée"]])
-	_legende(corps, t, 624, 1136, [["rond", OR, "Ballon gratté"]])
-
-# --- C : liste à la façon de l'Effectif, une ligne par joueur ----------------------------------------------------------
-
-## État : « <camp>:<tri> » (camp 0 nous, 1 eux ; tri : num, melee, touche, pied, soutiens, grattes, fautes).
-static func _liste(fond: Panel, corps: Control, d: Dictionary, etat: String) -> void:
-	var camp := int(etat.get_slice(":", 0)) if etat.contains(":") else 0
-	var tri := etat.get_slice(":", 1) if etat.contains(":") else "num"
-	var t := _toile(corps, Rect2(0, 0, LARGEUR, HAUTEUR))
-	var teinte: Color = d.teintes[camp]
-	for k in 2:
-		var x := 36.0 + k * 214.0
-		var choisi := k == camp
-		t.ops.append(["boite", Rect2(x, 104, 204, 76), Color("f2ecdc") if choisi else CASE, 14])
-		t.ops.append(["boite", Rect2(x + 18, 124, 12, 36), d.teintes[k], 4])
-		_gros(corps, x + 46, 154, str(d.clubs[k]).to_upper(), 30, Color("14181a") if choisi else ENCRE, 150)
-		_bouton(corps, Rect2(x, 104, 204, 76), NOM + "Camp%d" % k, str(d.clubs[k]), func(): _redessiner(fond, corps, d, "c", "%d:%s" % [k, tri]))
-	# Duel des deux clubs : une barre partagée par chiffre.
-	var pieds := [0, 0]
-	for k: Array in d.pied: pieds[int(k[0])] += 1
-	var duels: Array = [["MÊLÉES", [d.melee.total[0][1], d.melee.total[1][1]], ["%d/%d" % [d.melee.total[0][1], d.melee.total[0][0]], "%d/%d" % [d.melee.total[1][1], d.melee.total[1][0]]]],
-		["TOUCHES", [d.touche.total[0][1], d.touche.total[1][1]], ["%d/%d" % [d.touche.total[0][1], d.touche.total[0][0]], "%d/%d" % [d.touche.total[1][1], d.touche.total[1][0]]]],
-		["COUPS DE PIED", pieds, [str(pieds[0]), str(pieds[1])]],
-		["BALLONS GRATTÉS", [_somme(d.rucks.grattes[0]), _somme(d.rucks.grattes[1])], [str(_somme(d.rucks.grattes[0])), str(_somme(d.rucks.grattes[1]))]]]
-	var w := (LARGEUR - 36 - 480 - 3 * 36) / 4.0
-	for i in duels.size():
-		var x := 480.0 + i * (w + 36.0)
-		var v: Array = duels[i][1]
-		_gros(corps, x, 134, str(duels[i][2][0]), 34, ENCRE, 100)
-		_centre(corps, x + w / 2.0, 130, str(duels[i][0]), 19, ENCRE2, 800, w - 150)
-		_gros(corps, x + w, 134, str(duels[i][2][1]), 34, ENCRE, 100, HORIZONTAL_ALIGNMENT_RIGHT)
-		var part := float(v[0]) / maxf(1.0, float(v[0]) + float(v[1]))
-		t.ops.append(["boite", Rect2(x, 150, w * part - 3, 18), d.teintes[0], 6])
-		t.ops.append(["boite", Rect2(x + w * part + 3, 150, w * (1.0 - part) - 3, 18), d.teintes[1], 6])
-	# Colonnes : [clé, titre, x, largeur].
-	var colonnes: Array = [["num", "N°", 36.0, 80.0], ["nom", "JOUEUR", 124.0, 330.0], ["melee", "MÊLÉE · PÉN. +/−", 470.0, 250.0], ["touche", "TOUCHE", 740.0, 280.0],
-		["pied", "JEU AU PIED", 1040.0, 440.0], ["soutiens", "SOUTIENS AU RUCK", 1500.0, 280.0], ["grattes", "GRATTÉS", 1790.0, 130.0], ["fautes", "FAUTES", 1920.0, 124.0]]
-	t.ops.append(["boite", Rect2(36, 198, LARGEUR - 72, 44), Color("14181a"), 8])
-	for c: Array in colonnes:
-		var choisi := str(c[0]) == tri
-		_texte(corps, float(c[2]) + 14, 228, str(c[1]) + (" ▼" if choisi and tri != "num" else ""), 19, OR if choisi else ENCRE2, 800, float(c[3]) - 16)
-		if str(c[0]) != "nom":
-			var cle := str(c[0])
-			_bouton(corps, Rect2(c[2], 198, c[3], 44), NOM + "Tri_" + cle, str(c[1]), func(): _redessiner(fond, corps, d, "c", "%d:%s" % [camp, cle]))
-	var gauche: Array = d.melee.gauche
-	var droite: Array = d.melee.droite
-	# Pénalités de mêlée imputées par première ligne (nous : 1 à gauche, 3 à droite ; eux : en miroir).
-	var pen := {1: [gauche[0], gauche[1]] if camp == 0 else [droite[1], droite[0]], 3: [droite[0], droite[1]] if camp == 0 else [gauche[1], gauche[0]]}
-	var sauteurs := {}
-	for s: Array in d.touche.sauteurs[camp]: sauteurs[int(s[0])] = s
-	var coups := {}
-	for k: Array in d.pied:
-		if int(k[0]) == camp:
-			if not coups.has(int(k[1])): coups[int(k[1])] = []
-			coups[int(k[1])].append(k)
-	var valeur := func(n: int) -> float:
-		match tri:
-			"melee": return float(pen[n][0]) - float(pen[n][1]) + 100.0 if pen.has(n) else 0.0
-			"touche": return float(d.touche.lanceur[camp][1]) if n == 2 else (float(sauteurs[n][1] + sauteurs[n][3]) if sauteurs.has(n) else -1.0)
-			"pied": return float((coups.get(n, []) as Array).size())
-			"soutiens": return float(d.rucks.soutiens[camp][n - 1])
-			"grattes": return float(d.rucks.voleurs[camp].get(n, 0))
-			"fautes": return float(d.rucks.fautifs[camp].get(n, 0))
-		return float(-n)
-	var ordre: Array = range(1, 16)
-	ordre.sort_custom(func(a: int, b: int) -> bool:
-		var va: float = valeur.call(a)
-		var vb: float = valeur.call(b)
-		return va > vb if va != vb else a < b)
-	var r := _toile(corps, Rect2(0, 0, LARGEUR, HAUTEUR))
-	var i := 0
-	for n: int in ordre:
-		var y := 248.0 + i * 57.0
-		var cy := y + 27.0
-		if i % 2 == 0: r.ops.append(["boite", Rect2(36, y, LARGEUR - 72, 54), Color(0, 0, 0, .22), 8])
-		var zone := _bouton(corps, Rect2(36, y, LARGEUR - 72, 54), NOM + "Ligne%d" % n, str(d.noms[camp][n - 1]), func(): pass)
-		zone.mouse_default_cursor_shape = Control.CURSOR_ARROW
-		r.ops.append(["boite", Rect2(52, y + 9, 46, 38), teinte, 8])
-		_gros(corps, 75, cy + 11, str(n), 28, _encre_sur(teinte), 46, HORIZONTAL_ALIGNMENT_CENTER)
-		_texte(corps, 138, cy + 10, str(d.noms[camp][n - 1]), 30, ENCRE, 700, 320)
-		# Mêlée : pastilles vertes (obtenues) et rouges (concédées) des piliers, total du pack sur le talonneur.
-		if pen.has(n):
-			var x := 484.0
-			for k in int(pen[n][0]):
-				r.ops.append(["rond", Vector2(x + 12, cy), 12.0, VERT])
-				x += 30.0
-			for k in int(pen[n][1]):
-				r.ops.append(["rond", Vector2(x + 12, cy), 12.0, ROUGE])
-				x += 30.0
-			_texte(corps, 640, cy + 8, "gauche" if n == 1 else "droit", 20, ENCRE3, 700)
-		if n == 2:
-			var l: Array = d.touche.lanceur[camp]
-			_jauge(r, corps, 754, cy, 160, float(l[0]) / maxf(1.0, float(l[1])), VERT)
-			_gros(corps, 928, cy + 11, "%d/%d" % [l[0], l[1]], 28, ENCRE)
-		elif sauteurs.has(n):
-			var s: Array = sauteurs[n]
-			var total := int(s[1]) + int(s[2]) + int(s[3])
-			if total > 0: _ballons(r, 754.0 + 12.0 + (total - 1) * 13.2, cy, int(s[1]), int(s[2]), int(s[3]), 11.0)
-		if coups.has(n):
-			var mini := Rect2(1054, y + 5, 330, 44)
-			r.ops.append(["boite", mini, HERBE, 6])
-			for x: float in [22.0, 50.0, 78.0]: r.ops.append(["ligne", Vector2(mini.position.x + mini.size.x * x / 100.0, mini.position.y), Vector2(mini.position.x + mini.size.x * x / 100.0, mini.end.y), Color(1, 1, 1, .3), 2.0])
-			var rang := 0
-			var metres := 0.0
-			for k: Array in coups[n]:
-				var de: float = k[2] if camp == 0 else 100.0 - float(k[2])
-				var vers: float = k[3] if camp == 0 else 100.0 - float(k[3])
-				metres += absf(vers - de)
-				var yy := mini.position.y + 7.0 + (rang % 5) * 7.6
-				r.ops.append(["ligne", Vector2(mini.position.x + mini.size.x * de / 100.0, yy), Vector2(mini.position.x + mini.size.x * vers / 100.0, yy), ISSUES[k[4]][0], 4.5])
-				r.ops.append(["rond", Vector2(mini.position.x + mini.size.x * vers / 100.0, yy), 5.0, ISSUES[k[4]][0]])
-				rang += 1
-			_gros(corps, 1398, cy + 11, "%d · %d m" % [(coups[n] as Array).size(), roundi(metres)], 26, ENCRE, 100)
-		var v := int(d.rucks.soutiens[camp][n - 1])
-		_jauge(r, corps, 1514, cy, 200, v / 30.0, teinte)
-		_gros(corps, 1730, cy + 11, str(v), 28, ENCRE)
-		var g := int(d.rucks.voleurs[camp].get(n, 0))
-		for k in g: r.ops.append(["rond", Vector2(1816 + k * 30, cy), 12.0, OR])
-		var f := int(d.rucks.fautifs[camp].get(n, 0))
-		for k in f: r.ops.append(["boite", Rect2(1936 + k * 28, cy - 14, 20, 28), ROUGE, 4])
-		i += 1
-	var leg: Array = []
-	for cle: String in ISSUES: leg.append(["trait", ISSUES[cle][0], ISSUES[cle][1]])
-	_legende(corps, t, 1054, 1140, leg)
-	_legende(corps, t, 470, 1140, [["rond", VERT, "Pris, obtenu"], ["rond", ROUGE, "Perdu, concédé"], ["rond", OR, "Contre, gratté"]])
-
-static func _jauge(t: Toile, _corps: Control, x: float, cy: float, w: float, part: float, teinte: Color) -> void:
-	t.ops.append(["boite", Rect2(x, cy - 9, w, 18), Color(1, 1, 1, .10), 9])
-	t.ops.append(["boite", Rect2(x, cy - 9, maxf(18.0, w * clampf(part, 0.0, 1.0)), 18), teinte, 9])
+	_legende(corps, t, 624, 1136, [["rond", OR, "Ballon récupéré"]])

@@ -283,17 +283,70 @@ func fermer_fenetre() -> void:
 			if fermer is Callable and (fermer as Callable).is_valid(): (fermer as Callable).call()
 			return
 
-# --- Statistiques en direct (PROTOTYPE, données de démonstration) -------------------------------------------------
+# --- Statistiques détaillées du match (lien « Stats » de la barre du match 2D) ---------------------------------------
 
-## Grande fenêtre des statistiques par-dessus le match (✕, Échap, clic à côté). Présentation : CD_VARIANTE_STATS (a, b, c).
-func ouvrir_fenetre_stats_detail(onglet: String = "") -> void:
+## Grande fenêtre des statistiques par-dessus le match (✕, Échap, clic à côté) : le match continue derrière, les
+## chiffres suivent l'image (jamais en avance sur le terrain 2D).
+func ouvrir_fenetre_stats_detail() -> void:
+	var Stats: Script = load("res://ui/contextual/match_stats_detail.gd")
+	var d := _donnees_stats()
+	if d.is_empty(): return
+	# Échelle de la taille actuelle de l'écran (le jeu a pu changer de taille depuis le coup d'envoi) : la page tient
+	# toujours entière, sans défilement ni coupe.
+	var ecran := get_viewport_rect().size
+	C.configure(ecran.y, ecran.x)
+	var fond := _ouvrir_fenetre(Stats.NOM, "", Stats.LARGEUR, Stats.HAUTEUR, false)
+	Stats.construire(fond, d)
+	# La croix reste au-dessus du contenu.
+	var croix := fond.find_child(Stats.NOM + "Fermer", false, false)
+	if croix != null: fond.move_child(croix, -1)
+	var veille := Timer.new()
+	veille.name = "MatchStatsDetailVeille"
+	veille.wait_time = 0.4
+	veille.autostart = true
+	veille.ignore_time_scale = true
+	fond.add_child(veille)
+	fond.set_meta("signature", Stats.signature(_montre()))
+	veille.timeout.connect(func():
+		# Lecture seule du dernier état reçu : la fenêtre suit l'image même pendant la minute en route.
+		if not is_instance_valid(fond): return
+		var sig: String = Stats.signature(_montre())
+		if sig == str(fond.get_meta("signature", "")): return
+		var nouvelles := _donnees_stats()
+		if nouvelles.is_empty(): return
+		fond.set_meta("signature", sig)
+		Stats.actualiser(fond, nouvelles))
+
+## Données de la fenêtre des statistiques : faits montrés, deux XV (noms, identifiants, notes du match), couleurs.
+func _donnees_stats() -> Dictionary:
 	var live := _live()
 	var teams: Array = live.get("teams", [])
-	if teams.size() < 2: return
-	var direct: Dictionary = live.get("direct", {}) if live.get("direct") is Dictionary else {}
+	if teams.size() < 2: return {}
+	var montre := _montre()
+	var direct: Dictionary = montre.get("direct", {}) if montre.get("direct") is Dictionary else {}
 	var camp := int(direct.get("camp", 0))
 	var nous := camp if camp in [0, 1] else 0
 	var Stats: Script = load("res://ui/contextual/match_stats_detail.gd")
+	var notes: Dictionary = direct.get("notes", {}) if direct.get("notes") is Dictionary else {}
+	var xv: Array = [[], []]
+	var lineup: Array = montre.get("lineup", []) if montre.get("lineup") is Array else []
+	for j: Variant in lineup.slice(0, 15):
+		var id := str(j.get("id", "")) if j is Dictionary else ""
+		var n: Variant = notes.get(id)
+		xv[0].append({"nom": str(j.get("name", "")) if j is Dictionary else "", "id": id, "note": n.get("note") if n is Dictionary else n})
+	var eux: Array = direct.get("adversaire", []) if direct.get("adversaire") is Array else []
+	for j: Variant in eux.slice(0, 15):
+		xv[1].append({"nom": str(j.get("nom", "")), "id": str(j.get("joueur", "")), "note": j.get("note")} if j is Dictionary else {})
+	var events: Array = montre.get("events", []) if montre.get("events") is Array else []
+	var clic := func(id: String, source: String, ancre: Control) -> void:
+		var MiniFiche: Script = _mini_fiche()
+		# Même joueur recliqué (son nom a pu être redessiné entre-temps) : la mini-fiche se ferme.
+		var ouverte: Control = MiniFiche.actuelle(app)
+		if ouverte != null and str(ouverte.get_meta("player_id", "")) == id:
+			MiniFiche.cacher(app)
+			return
+		var fiche: Control = MiniFiche.montrer(app, id, source, ancre)
+		if fiche != null: fiche.z_index = 200
 	var clubs: Array = []
 	var teintes: Array = []
 	for k in 2:
@@ -305,12 +358,7 @@ func ouvrir_fenetre_stats_detail(onglet: String = "") -> void:
 	# Couleurs trop proches : l'adversaire passe en bleu franc.
 	if Vector3(teintes[0].r - teintes[1].r, teintes[0].g - teintes[1].g, teintes[0].b - teintes[1].b).length() < 0.35: teintes[1] = Color("55a6ee")
 	var minute := str(direct.get("horlogeMontree", "")).get_slice(":", 0).replace("′", "").replace("’", "").replace("'", "").strip_edges()
-	var fond := _ouvrir_fenetre(Stats.NOM, "", Stats.LARGEUR, Stats.HAUTEUR)
-	var variante := OS.get_environment("CD_VARIANTE_STATS").to_lower()
-	Stats.construire(fond, Stats.donnees(live, nous, teintes, clubs, minute + "’" if not minute.is_empty() else "%d’" % int(live.get("minute", 0))), variante if variante in ["a", "b", "c"] else "a", onglet)
-	# La croix reste au-dessus du contenu.
-	var croix := fond.find_child(Stats.NOM + "Fermer", false, false)
-	if croix != null: fond.move_child(croix, -1)
+	return Stats.donnees(events, nous, xv, teintes, clubs, minute + "’" if not minute.is_empty() else "%d’" % int(montre.get("minute", 0)), clic)
 
 # --- Idée FM27 n° 33 : consignes en petite fenêtre, le match continue derrière ------------------------------------
 

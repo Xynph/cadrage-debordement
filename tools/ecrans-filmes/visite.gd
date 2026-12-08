@@ -193,11 +193,8 @@ const EXTRAS := [
 const EN_DIRECT := [
 	## Entracte 2D d'un vrai match arrêté à la mi-temps (horloge Éclair, aucun temps fort : le match y va vite).
 	{"id": "entracte", "libelle": "Entracte 2D (mi-temps)", "type": "direct", "entracte": true},
-	## Fenêtre des statistiques de match par-dessus l'entracte (présentation : CD_VARIANTE_STATS ; onglets de la variante a).
-	{"id": "stats-match", "libelle": "Match · statistiques (mêlée)", "type": "direct", "entracte": true, "stats": "melee"},
-	{"id": "stats-match-touche", "libelle": "Match · statistiques (touche)", "type": "direct", "entracte": true, "stats": "touche"},
-	{"id": "stats-match-pied", "libelle": "Match · statistiques (jeu au pied)", "type": "direct", "entracte": true, "stats": "pied"},
-	{"id": "stats-match-rucks", "libelle": "Match · statistiques (rucks)", "type": "direct", "entracte": true, "stats": "rucks"},
+	## Statistiques détaillées du match par-dessus l'entracte (lien « Stats » de la barre).
+	{"id": "stats-match", "libelle": "Match · statistiques détaillées", "type": "direct", "entracte": true, "stats": true},
 	## Consignes en un clic : entracte 2D, une consigne allumée, liste « Express » ouverte (ou fermée).
 	{"id": "consignes-express", "libelle": "Entracte 2D · consignes en un clic", "type": "direct", "entracte": true, "express": true},
 	{"id": "direct", "libelle": "Match en direct", "type": "direct"},
@@ -1771,10 +1768,10 @@ func ouvrir_en_direct(ecran: Dictionary) -> Dictionary:
 			if vue.has_method("fermer_fenetre"): vue.fermer_fenetre()
 			var r: Dictionary = await ouvrir_entracte()
 			if int(ecran.get("fm", 0)) > 0 and str(r.get("statut", "")) == "ok": await presser_fm(int(ecran.fm))
-			if ecran.has("stats") and str(r.get("statut", "")) == "ok":
+			if bool(ecran.get("stats", false)) and str(r.get("statut", "")) == "ok":
 				vue = surface()
 				if vue == null or not vue.has_method("ouvrir_fenetre_stats_detail"): return {"statut": "indisponible", "note": "fenêtre des statistiques absente"}
-				vue.ouvrir_fenetre_stats_detail(str(ecran.stats))
+				vue.ouvrir_fenetre_stats_detail()
 				await stabiliser()
 			if bool(ecran.get("express", false)) and str(r.get("statut", "")) == "ok": return await presser_express()
 			return r
