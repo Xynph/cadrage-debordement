@@ -1073,6 +1073,7 @@
       "tests/godot-match-robustesse.cjs": 55,
       "tests/godot-match-score-essai.cjs": 163,
       "tests/godot-match-verdict-monde.cjs": 96,
+      "tests/godot-mentorat-ecran.cjs": 60,
       "tests/godot-menu-vue-generale.cjs": 29,
       "tests/godot-nation-liens.cjs": 62,
       "tests/godot-navigation-carriere-robuste.cjs": 55,

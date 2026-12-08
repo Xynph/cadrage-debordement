@@ -133,7 +133,7 @@ function bootstrap(){
   return result;
  };
  const staffBaseAdvance=advanceSeason;
- advanceSeason=function(){const state=S,completed=S?.season;const prior=nativeStaffTransition;nativeStaffTransition={state,completed};try{const result=staffBaseAdvance();if(S===state&&S?.season===completed+1)CDStaffCareer.advance(S,completed);return result;}finally{nativeStaffTransition=prior;}};
+ advanceSeason=function(){const state=S,completed=S?.season,derniere=S?.worldMode?.week??S?.franceMode?.week??S?.round;const prior=nativeStaffTransition;nativeStaffTransition={state,completed};try{const result=staffBaseAdvance();if(S===state&&S?.season===completed+1){CDStaffCareer.advance(S,completed);nativeSystems.domain('staffMentoring').constater(S,[completed,derniere]);}return result;}finally{nativeStaffTransition=prior;}};
  // Capture entrants before their first operation, then measure actual changes.
  // Both observations remain outside import and validation.
  // Preserve existing academy/staff wrappers, their results and hook markers.

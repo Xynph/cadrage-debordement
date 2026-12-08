@@ -169,9 +169,14 @@ static func _nom_service(infos: Dictionary) -> String:
 # --- Barre et bandeau (pièces de la fiche joueur) -------------------------------------------------------------------
 
 static func _barre(page: Control, app: Control, infos: Dictionary) -> void:
-	var x := Fiche.barre_retour(page, "Retour au staff", func():
+	# Fiche ouverte depuis le Mentorat : le retour (et Échap, raccourcis_clavier.gd) y ramène.
+	var mentorat := str(app.management_ui.get("retour_mentorat", "")) == str(infos.id)
+	var x := Fiche.barre_retour(page, "Retour au Mentorat" if mentorat else "Retour au staff", func():
 		_vue().reading(app).navigation_id = ""
-		app._render(false), "StaffProfileDirectory")
+		if mentorat:
+			app.management_ui.erase("retour_mentorat")
+			load("res://ui/immersive08/club_pages.gd").ouvrir(app, "mentorat")
+		else: app._render(false), "StaffProfileMentorat" if mentorat else "StaffProfileDirectory")
 	var voisins: Array = []
 	var liste := "staff du club"
 	if infos.candidat:
@@ -452,7 +457,7 @@ static func _mentorat(card: Panel, app: Control, infos: Dictionary) -> void:
 		Fiche._ligne(card, 96, "Séances observées", "%d / 8" % mini(seances, 8), Charte.IVOIRE, "StaffMentoringSessions")
 		var active: bool = data.get("enabled", false)
 		var bouton := Kit.bouton_ivoire(card, Rect2(24, 126, 440, 48), "Choisir un jeune" if active else "Activer le mentorat", func():
-			if active: pages.ouvrir(app, "mentor", {"staffId": str(infos.id)})
+			if active: pages.ouvrir(app, "mentorat", {"staffId": str(infos.id)})
 			else: pages.ouvrir(app, "mentorat"), "StaffProfileMentor")
 		bouton.disabled = data.get("locked", true)
 		return

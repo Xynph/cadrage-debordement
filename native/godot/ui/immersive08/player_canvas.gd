@@ -191,11 +191,15 @@ static func _lien(parent: Control, zone: Rect2, texte: String, action: Callable,
 	return bouton
 
 static func _barre(page: Control, app: Control, player: Dictionary, source: String) -> void:
-	var libelle: String = Commune.retour_selection(app) if source=="selection" else str(Commune.RETOURS.get(source,"Retour"))
+	var mentorat := str(app.management_ui.get("retour_mentorat","")) == str(player.get("id",""))
+	var libelle: String = "Retour au Mentorat" if mentorat else Commune.retour_selection(app) if source=="selection" else str(Commune.RETOURS.get(source,"Retour"))
 	var x := barre_retour(page,libelle,func():
 		app.set_meta("immersive08_full_player",false)
 		app.management_ui.erase("fiche_joueur")
-		app._navigate(str(Commune.ROUTES.get(source,"Effectif"))),"PlayerBackToSquad")
+		if mentorat:
+			app.management_ui.erase("retour_mentorat")
+			load("res://ui/immersive08/club_pages.gd").ouvrir(app,"mentorat")
+		else: app._navigate(str(Commune.ROUTES.get(source,"Effectif"))),"PlayerBackToSquad")
 	var ids: Array[String] = Commune.liste(app,source)
 	var id := str(player.get("id",""))
 	barre_voisins(page,x,ids,id,Commune.libelle_liste(app,source),
