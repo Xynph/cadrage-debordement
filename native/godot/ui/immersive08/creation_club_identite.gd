@@ -93,6 +93,21 @@ static func filtrer(app: Control, scene: Control, cle: String, valeur: String) -
 	Cadre.rafraichir(app, scene)
 
 ## « Au hasard » : deux couleurs lisibles et un club de la liste affichée.
+## Aperçu du moteur (`club_preview`) reçu pendant « Ton club » : seule la colonne de droite est refaite. Faux ailleurs.
+static func recevoir_apercu(app: Control) -> bool:
+	if app.route != "Création" or not is_instance_valid(app.root_content): return false
+	var scene := app.root_content.find_child("CarnetCreation", true, false) as Control
+	if scene == null or not scene.has_meta("creation_club_step"): return false
+	# Gardé tout de suite, quel que soit l'onglet : la réponse suivante le retire du modèle.
+	var recu: Variant = app.model.get("meta", {}).get("clubPreview")
+	if recu is Dictionary: Kit.preview(app, int(recu.get("club", -1)))
+	var droite := scene.find_child("ClubCreeApercu", true, false) as VBoxContainer
+	if droite != null: _apercu(app, scene, droite)
+	# Un autre club choisi entre-temps : son aperçu est demandé à son tour.
+	var id := int(Cadre.etat(app).clubId)
+	if id >= 0: Kit.request_preview(app, id)
+	return true
+
 static func au_hasard(app: Control, scene: Control) -> void:
 	var teintes: Array = Blason.PALETTE.map(func(x: Array) -> String: return str(x[1]))
 	var c1: String = teintes.pick_random()
@@ -251,6 +266,15 @@ static func _formulaire(app: Control, scene: Control, parent: VBoxContainer) -> 
 				Cadre.changer(app, cle, hexa)
 				Cadre.rafraichir(app, scene), "ClubCreeId_%s_%s" % [cle, hexa.trim_prefix("#")]))
 
+## Liseré du champ ; les champs courts (nom court, année) réduisent leurs marges : quatre signes larges y tiennent.
+static func _liser(champ: LineEdit, valide: bool) -> void:
+	Identite._style_champ(champ, valide)
+	if not champ.has_meta("court"): return
+	for etat_champ in ["normal", "focus"]:
+		var boite := champ.get_theme_stylebox(etat_champ) as StyleBoxFlat
+		boite.content_margin_left = Identite._r(.5)
+		boite.content_margin_right = Identite._r(.5)
+
 ## Champ de l'identité : l'aperçu suit la frappe, le formulaire ne bouge pas ; liseré rouge si le moteur le refuserait.
 static func _champ(app: Control, scene: Control, rang: HBoxContainer, cle: String, libelle: String, longueur: int, largeur: float) -> void:
 	var e := Cadre.etat(app)
@@ -266,7 +290,8 @@ static func _champ(app: Control, scene: Control, rang: HBoxContainer, cle: Strin
 	champ.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if largeur <= 0: champ.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	champ.accessibility_name = libelle
-	Identite._style_champ(champ, str(e[cle]).is_empty() or Cadre.champ_valide(app, cle))
+	if largeur > 0: champ.set_meta("court", true)
+	_liser(champ, str(e[cle]).is_empty() or Cadre.champ_valide(app, cle))
 	champ.text_changed.connect(func(texte: String):
 		# Le nom court s'écrit en capitales.
 		if cle == "sigle" and texte != texte.to_upper():
@@ -275,7 +300,7 @@ static func _champ(app: Control, scene: Control, rang: HBoxContainer, cle: Strin
 			champ.text = texte
 			champ.caret_column = curseur
 		Cadre.changer(app, cle, texte)
-		Identite._style_champ(champ, texte.is_empty() or Cadre.champ_valide(app, cle))
+		_liser(champ, texte.is_empty() or Cadre.champ_valide(app, cle))
 		var droite := scene.find_child("ClubCreeApercu", true, false) as VBoxContainer
 		if droite != null: _apercu(app, scene, droite)
 		_pied_etat(app, scene))
@@ -762,10 +787,13 @@ static func _repris(app: Control, droite: VBoxContainer, b: Dictionary, club: Di
 		var place := Identite._r(float(c[4]) - 1.4)
 		var v := _ajuste(str(c[2]), 1.45, c[3], Charte.TITRE_EXTRA, place)
 		v.name = "Valeur"
-		# Un nom de rival trop long pour une ligne passe sur deux, entier.
-		if c[0] == "rival" and Charte.TITRE_EXTRA.get_string_size(str(c[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, v.get_theme_font_size("font_size")).x > place:
-			v.clip_text = false
-			v.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-			v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			v.add_theme_constant_override("line_spacing", -3)
+		# Jamais coupée : un mot seul garde sa largeur, plusieurs mots trop longs passent sur deux lignes.
+		var mot := 0.0
+		for m: String in str(c[2]).split(" "):
+			mot = maxf(mot, Charte.TITRE_EXTRA.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, v.get_theme_font_size("font_size")).x)
+		v.clip_text = false
+		v.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.custom_minimum_size.x = ceilf(mot) + 1.0
+		v.add_theme_constant_override("line_spacing", -3)
 		col.add_child(v)

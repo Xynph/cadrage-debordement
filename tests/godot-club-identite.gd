@@ -146,10 +146,60 @@ func mise_en_page(contexte: String) -> void:
 				check(large <= l.size.x + 1.5, "Texte non coupé « %s » (%d pour %d) · %s" % [l.text, roundi(large), roundi(l.size.x), contexte])
 		if c is Button and not (c as Button).text.is_empty():
 			check(c.size.x + 1 >= c.get_combined_minimum_size().x, "Bouton entier « %s » · %s" % [(c as Button).text, contexte])
-		if c is LineEdit:
-			var e := c as LineEdit
-			var large := e.get_theme_font("font").get_string_size(e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, e.get_theme_font_size("font_size")).x
-			check(large <= e.size.x - 8, "Champ « %s » lisible en entier (%d pour %d) · %s" % [e.text, roundi(large), roundi(e.size.x), contexte])
+		if c is LineEdit: champ_entier(c as LineEdit, contexte)
+
+## Le texte tient entre les marges du champ (sinon sa première ou dernière lettre est coupée).
+func champ_entier(e: LineEdit, contexte: String) -> void:
+	var large := e.get_theme_font("font").get_string_size(e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, e.get_theme_font_size("font_size")).x
+	var boite := e.get_theme_stylebox("normal")
+	var place := e.size.x - boite.get_margin(SIDE_LEFT) - boite.get_margin(SIDE_RIGHT)
+	check(large <= place + .5, "Champ « %s » lisible en entier (%d pour %d) · %s" % [e.text, roundi(large), roundi(place), contexte])
+
+## Chaque division et chaque consigne du conseil, avec un rival au nom long : la rangée du bas ne coupe rien.
+func repris_entier(contexte: String) -> void:
+	var garde := int(etat().clubId)
+	var vus := {}
+	for c: Dictionary in Cadre.clubs(app):
+		var cle := "%s|%s" % [c.get("division", ""), c.get("goal", "")]
+		if vus.has(cle): continue
+		vus[cle] = true
+		etat().clubId = int(c.id)
+		app.management_ui[Kit.PREVIEW_CACHE] = {"club": int(c.id), "rivals": [{"id": -1, "name": "Clermont-Ferrand Volcans XV"}]}
+		Onglet._apercu(app, node("CarnetCreation"), node("ClubCreeApercu"))
+		await settle(3)
+		var droite := node("ClubCreeApercu")
+		var rang := node("ClubCreeRepris")
+		var voulu := droite.get_combined_minimum_size()
+		check(droite.size.x + 1 >= voulu.x and droite.size.y + 1 >= voulu.y and droite.get_global_rect().grow(1).encloses(rang.get_global_rect()), "Rangée du bas dans sa colonne (%s pour %s) %s · %s" % [str(voulu.round()), str(droite.size.round()), cle, contexte])
+		for n: Node in rang.find_children("*", "Label", true, false):
+			var l := n as Label
+			var mots: PackedStringArray = l.text.split(" ") if l.autowrap_mode != TextServer.AUTOWRAP_OFF else PackedStringArray([l.text])
+			for m in mots:
+				var large := l.get_theme_font("font").get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+				check(large <= l.size.x + 1.5, "Rangée du bas, « %s » entier (%d pour %d) %s · %s" % [l.text, roundi(large), roundi(l.size.x), cle, contexte])
+			check(l.get_line_count() <= 2 and l.get_visible_line_count() == l.get_line_count(), "Rangée du bas, « %s » sur deux lignes au plus (%d sur %d) %s · %s" % [l.text, l.get_visible_line_count(), l.get_line_count(), cle, contexte])
+	check(vus.size() >= 8, "Divisions et consignes parcourues (%d) · %s" % [vus.size(), contexte])
+	etat().clubId = garde
+	app.management_ui.erase(Kit.PREVIEW_CACHE)
+	app.management_ui.erase(Kit.PREVIEW_REQUESTED)
+
+## Une frappe juste après le choix d'un club : l'aperçu arrive sans refaire le formulaire.
+func frappe_pendant_apercu(club: Dictionary, contexte: String) -> void:
+	app.management_ui.erase(Kit.PREVIEW_CACHE)
+	app.management_ui.erase(Kit.PREVIEW_REQUESTED)
+	Onglet.choisir_club(app, node("CarnetCreation"), int(club.id))
+	# Le focus repris par la page refaite est posé à l'image suivante : le joueur clique ensuite dans le champ.
+	await process_frame
+	check(Kit.preview(app, int(club.id)).is_empty(), "Frappe avant l'arrivée de l'aperçu · " + contexte)
+	var saisie := node("ClubCreeId_nom") as LineEdit
+	saisie.grab_focus()
+	var avant := saisie.get_instance_id()
+	var until := Time.get_ticks_msec() + 60000
+	while Kit.preview(app, int(club.id)).is_empty() and Time.get_ticks_msec() < until: await process_frame
+	check(not Kit.preview(app, int(club.id)).is_empty(), "Aperçu du moteur reçu · " + contexte)
+	var apres := node("ClubCreeId_nom") as LineEdit
+	check(apres != null and apres.get_instance_id() == avant and apres.has_focus(), "L'aperçu ne reprend pas le champ en cours de frappe (champ refait : %s, focus : %s) · %s" % [str(apres == null or apres.get_instance_id() != avant), str(root.gui_get_focus_owner().name if root.gui_get_focus_owner() != null else "aucun"), contexte])
+	await settle(6)
 
 func shot(nom: String) -> void:
 	if capture_dir.is_empty() or not graphique(): return
@@ -198,6 +248,7 @@ func ecran(format: Vector2i) -> void:
 		check(Onglet.liste(app).all(func(c: Dictionary): return c.division == "accession"), "Division Accession seule · " + contexte)
 	# Club remplacé, au clic sur sa ligne.
 	var choix := Onglet.liste(app)
+	await frappe_pendant_apercu(choix[mini(4, choix.size() - 1)], contexte)
 	var cible: Dictionary = choix[mini(2, choix.size() - 1)]
 	if await clic("ClubCreeClub_%d" % int(cible.id)):
 		check(int(etat().clubId) == int(cible.id) and node("ClubCreeClub_%d" % int(cible.id)).get_meta("choisi"), "Club choisi et marqué · " + contexte)
@@ -230,6 +281,13 @@ func ecran(format: Vector2i) -> void:
 		await taper("ClubCreeId_" + essai[0], essai[2])
 		check(fonder_actif(), "%s corrigé · %s" % [essai[0], contexte])
 	check(etat().brouillon.ruban == "Morvelle XV", "Le ruban a suivi les corrections du nom · " + contexte)
+	# Le nom court le plus large.
+	await taper("ClubCreeId_sigle", "wwww")
+	champ_entier(node("ClubCreeId_sigle") as LineEdit, contexte + " · WWWW")
+	await taper("ClubCreeId_sigle", "MXV")
+	await repris_entier(contexte)
+	Cadre.rafraichir(app, node("CarnetCreation"))
+	await settle()
 	# Onglets et liens.
 	if await clic("ClubCreeOnglet_blason"):
 		check(node("ClubCreeChoix") != null and node("ClubCreeForm") == null, "Onglet Blason ouvert · " + contexte)
