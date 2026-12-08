@@ -279,6 +279,9 @@ static func _chiffres(app: Control, selected: Dictionary) -> Control:
 			if str(c[2]).length() > 10:
 				valeur.add_theme_font_size_override("font_size", C.font_px(26))
 				valeur.add_theme_constant_override("line_spacing", -C.px(4))
+			# Sans rognage : un libellé rogné à retour automatique garde une hauteur nulle.
+			valeur.clip_text = false
+			valeur.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 			valeur.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		else:
 			valeur.clip_text = true

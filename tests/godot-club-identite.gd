@@ -189,11 +189,15 @@ func repris_entier(contexte: String) -> void:
 
 ## Une frappe juste après le choix d'un club : l'aperçu arrive sans refaire le formulaire.
 func frappe_pendant_apercu(club: Dictionary, contexte: String) -> void:
-	app.management_ui.erase(Kit.PREVIEW_CACHE)
-	app.management_ui.erase(Kit.PREVIEW_REQUESTED)
-	Onglet.choisir_club(app, node("CarnetCreation"), int(club.id))
-	# Le focus repris par la page refaite est posé à l'image suivante : le joueur clique ensuite dans le champ.
-	await process_frame
+	# PC chargé : le moteur peut répondre dans la même image, on redemande alors l'aperçu.
+	for essai in 6:
+		app.management_ui.erase(Kit.PREVIEW_CACHE)
+		app.management_ui.erase(Kit.PREVIEW_REQUESTED)
+		Onglet.choisir_club(app, node("CarnetCreation"), int(club.id))
+		# Le focus repris par la page refaite est posé à l'image suivante : le joueur clique ensuite dans le champ.
+		await process_frame
+		if Kit.preview(app, int(club.id)).is_empty(): break
+		await settle(10)
 	check(Kit.preview(app, int(club.id)).is_empty(), "Frappe avant l'arrivée de l'aperçu · " + contexte)
 	var saisie := node("ClubCreeId_nom") as LineEdit
 	saisie.grab_focus()
@@ -249,6 +253,16 @@ func porte(format: Vector2i) -> void:
 		if not l.is_visible_in_tree() or l.autowrap_mode != TextServer.AUTOWRAP_OFF or l.clip_text: continue
 		var large := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 		check(large <= l.size.x + 1.5, "Texte non coupé « %s » (%d pour %d) · %s" % [l.text, roundi(large), roundi(l.size.x), contexte])
+	# La valeur « Rival » se lit en entier, y compris un nom long sur deux lignes.
+	var rival := node("CreationPorteChiffre_rival").find_child("Valeur", true, false) as Label
+	check(rival != null, "Valeur Rival présente · " + contexte)
+	if rival != null:
+		for texte: String in [rival.text, "Johannesburg Highveld XV"]:
+			if texte.length() > 10: rival.add_theme_font_size_override("font_size", load("res://ui/immersive08/components.gd").font_px(26))
+			rival.text = texte
+			await settle(5)
+			check(rival.size.y >= 12 and rival.get_visible_line_count() >= 1 and rival.get_visible_line_count() == rival.get_line_count(), "Rival « %s » lisible (%d px, %d ligne(s) sur %d) · %s" % [texte, roundi(rival.size.y), rival.get_visible_line_count(), rival.get_line_count(), contexte])
+			check(panneau.size.y + 1 >= panneau.get_combined_minimum_size().y and vue.encloses(panneau.get_global_rect()) and panneau.get_global_rect().grow(1).encloses(node("CreationPorteGabi").get_global_rect()), "Panneau sans débord avec le rival « %s » · %s" % [texte, contexte])
 	check((node("CreationSort_nom") as Button).text.begins_with("LA PLACE DE"), "Colonne « La place de » · " + contexte)
 	await shot("porte-creer")
 	# L'écran Identité testé ensuite part sans club proposé ni aperçu gardé (comme avant l'entrée).
