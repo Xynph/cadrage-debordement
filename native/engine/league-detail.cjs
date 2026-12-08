@@ -217,7 +217,7 @@ function factory(){
   // Crochet de mesure en lecture seule (scripts/mesure-essais-monde.cjs --suivi-de-loin) : niveau joué des deux camps.
   if(typeof __mesureRapide==='function')__mesureRapide(f,teams.map(t=>t.power));
   const {score,tries,stats}=marque(s,f,pair,teams);
-  pair.forEach((id,i)=>{const ancien=ancienCalcul(),minutes=playerEffects(s,s.clubs[id],teams[i],f,id);if(ancien)commotion()?.quickMatch(s,f,id,minutes);});
+  pair.forEach((id,i)=>{const ancien=ancienCalcul(),minutes=playerEffects(s,s.clubs[id],teams[i],f,id);if(ancien)commotion()?.quickMatch(s,f,id,minutes);if(typeof CDDiscipline!=='undefined')CDDiscipline.loin(s,f,id,minutes,stats[i]?.yellows);});
   return {pair,score,tries,stats,weather,duration:80};
  }
  // Amical confié au staff (reprise.cjs, lot 1) : mêmes feuilles et même calcul de score que le résultat rapide, flux de
