@@ -1,0 +1,9 @@
+{
+  "checks": 735,
+  "display": "X11",
+  "failures": [
+    "Définition native de la capture international-frise-plus-1920",
+    "Définition native de la capture international-frise-plus-2560"
+  ],
+  "fixture": "real career then explicitly controlled UI projection"
+}

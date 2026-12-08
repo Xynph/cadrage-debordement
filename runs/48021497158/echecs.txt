@@ -1,0 +1,14 @@
+== captures Disponibilités 1280x720 (code 1)
+# FAIL: Définition native de la capture international-frise-plus-1920
+# FAIL: Définition native de la capture international-frise-plus-2560
+not ok 1 - international availability: real routes, player identity, coverage and no career writes
+    FAIL: Définition native de la capture international-frise-plus-1920
+    FAIL: Définition native de la capture international-frise-plus-2560
+  name: 'AssertionError'
+== captures Disponibilités 1920x1080 (code 1)
+# FAIL: Définition native de la capture international-frise-plus-1280
+# FAIL: Définition native de la capture international-frise-plus-2560
+not ok 1 - international availability: real routes, player identity, coverage and no career writes
+    FAIL: Définition native de la capture international-frise-plus-1280
+    FAIL: Définition native de la capture international-frise-plus-2560
+  name: 'AssertionError'
