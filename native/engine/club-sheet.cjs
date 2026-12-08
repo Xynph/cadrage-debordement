@@ -245,8 +245,8 @@ function factory(){
   for(const p of cumuls.values())p.games=p.winsA+p.draws+p.winsB;
   return cumuls;
  }
- function bilanConfrontations(s,club,historique=s.history||[],lire=resultat){
-  const own=s.club;
+ // `own` : point de vue du bilan (le club du manager par défaut) ; `limite` : nombre de duels rendus.
+ function bilanConfrontations(s,club,historique=s.history||[],lire=resultat,own=s.club,limite=DERNIERS_DUELS){
   const bilan={played:0,won:0,drawn:0,lost:0,last:[]};
   if(club===own)return bilan;
   const cle=cleDuel(own,club),registre=s.interclubWorld,reste=s.clubSheet?.confrontations?.[cle];
@@ -265,7 +265,7 @@ function factory(){
    const scores=e.a<e.b?[e.home,e.away]:[e.away,e.home];
    face.push(scoreArchive([e.fixtureId,null,e.season,...scores,undefined,e.winner],own,club));
   }
-  bilan.last=face.sort((a,b)=>ordreDuels(a.date,a.season,b.date,b.season)).slice(0,DERNIERS_DUELS);
+  bilan.last=face.sort((a,b)=>ordreDuels(a.date,a.season,b.date,b.season)).slice(0,limite);
   return bilan;
  }
  // Rapport sur l'adversaire : essais marqués / encaissés de la saison (minute, origine j = jeu courant,
@@ -528,6 +528,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,sheet,lignesNiveau,enregistrer,archiverConfrontations,cumulsConfrontations,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
+ return {project,validate,execute,installHooks,sheet,lignesNiveau,enregistrer,archiverConfrontations,cumulsConfrontations,faceAFace:(s,own,adv,historique,limite)=>bilanConfrontations(s,adv,historique,resultat,own,limite),ligneNiveau,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
 }
 module.exports={files,commands,factory};

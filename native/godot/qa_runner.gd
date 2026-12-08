@@ -742,7 +742,8 @@ func _transfer_idle() -> void:
 	await _settle()
 
 func _contract_cases() -> Array:
-	return app.root_content.find_children("Transfert_contrat_case_*", "Button", true, false).filter(func(b: Node): return not b.is_queued_for_deletion() and (b as Button).is_visible_in_tree() and not (b as Button).disabled)
+	# Discussion sujet par sujet (07/12) : un seul « Envoyer l'offre » (offre entière) remplace les cases salaire × durée.
+	return app.root_content.find_children("Transfert_contrat_envoyer", "Button", true, false).filter(func(b: Node): return not b.is_queued_for_deletion() and (b as Button).is_visible_in_tree() and not (b as Button).disabled)
 
 func _in_squad(player_id: String) -> bool:
 	return app.model.get("squad", []).any(func(p: Dictionary): return str(p.get("id", "")) == player_id)
@@ -789,14 +790,31 @@ func _contract_offer_reception(candidate: Dictionary) -> void:
 		_check(promised, "Contract offer requires a promised role from the offer page")
 	_check(not _in_squad(player_id) and _player_deal(player_id).is_empty() and app.model.squad.size() == count and app.model.finance.cash == cash, "Contract offer is explicit before signature: nothing is signed until the offer is sent")
 	# Offre la plus généreuse proposée par l'écran (l'ancien contrôle offrait le double de la demande, plafonné).
+	# Plus haut palier de la barre « Ta réplique », saisi au réglage du salaire comme le joueur.
+	var bar := _visible_node("Transfert_contrat_grille")
+	var steps: Array = bar.get_meta("paliers", []) if bar != null else []
+	var amount := _visible_node("Transfert_contrat_salaire_valeur") as Button
+	_check(not steps.is_empty() and amount != null, "Contract offer page exposes the salary steps and the salary entry")
+	var entered := false
+	if not steps.is_empty() and amount != null:
+		amount.pressed.emit()
+		await get_tree().process_frame
+		var field := _visible_node("Transfert_contrat_salaire_saisie") as LineEdit
+		_check(field != null, "Contract salary entry opens on click")
+		if field != null:
+			field.text = str(int(steps[-1]))
+			field.text_submitted.emit(field.text)
+			for attempt in 20:
+				await _transfer_idle()
+				var ready := _contract_cases()
+				if not ready.is_empty() and int((ready[0] as Button).get_meta("salaire", 0)) == int(steps[-1]):
+					entered = true
+					break
+	# Saisie ratée : l'offre par défaut n'est jamais envoyée à sa place.
+	_check(entered, "Contract offer carries the entered salary %s" % str(steps[-1] if not steps.is_empty() else "—"))
 	var offer: Button = null
-	var best := -1
-	for button: Button in _contract_cases():
-		var card: Node = app.root_content.find_child(str(button.name) + "_carte", true, false)
-		var salary: int = int(card.get_meta("salaire", -1)) if card != null else -1
-		if salary > best:
-			best = salary
-			offer = button
+	if entered:
+		for button: Button in _contract_cases(): offer = button
 	_check(offer != null, "Contract offer can be sent from the offer page")
 	if offer == null:
 		RecruitmentPages.fermer(app); await _settle()

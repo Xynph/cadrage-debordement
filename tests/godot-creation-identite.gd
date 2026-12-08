@@ -1,6 +1,9 @@
 extends SceneTree
-## Création de carrière, trois écrans « Identité », « Visage », « Parcours » (maquette A « Plein stade » du 07/12/2026),
-## Godot réel + moteur réel :
+## Création de carrière, quatre écrans « Identité », « Visage », « Parcours » (maquette A « Plein stade » du 07/12/2026) et
+## « Personnage » (maquette « Personnalisation » du 07/12/2026), Godot réel + moteur réel :
+## - « Personnage » : jamais touché, rien n'est envoyé ; un vrai clic de souris choisit ; surnom, ville, spécialités,
+##   appel, tenue, couleurs, accessoire se voient dans l'aperçu ; écusson et couleurs du club de cœur seulement ;
+##   « Au hasard » ; enregistré avec la carrière, surnom à l'organigramme ;
 ## - « Nouvelle carrière » ouvre « Identité », Homme choisi d'emblée ; « Visage » éteint tant que prénom et nom manquent ;
 ## - aucune photo nulle part tant qu'aucun visage n'est choisi (silhouette) ; la fiche ne montre que ce qui a été choisi ;
 ## - club de cœur : écussons en accès direct, « Aucun », tous les clubs ; ancien poste sur le terrain (le groupe s'allume) ;
@@ -21,6 +24,7 @@ const Entry = preload("res://ui/entry_screens.gd")
 const Identite = preload("res://ui/immersive08/creation_identite.gd")
 const Visage = preload("res://ui/visage_manager.gd")
 const Atelier = preload("res://ui/visage_atelier.gd")
+const Perso = preload("res://ui/immersive08/creation_personnage.gd")
 const Flow = preload("helpers/contextual_flow.gd")
 var app: Control
 var checks := 0
@@ -110,10 +114,13 @@ func tenue(contexte: String) -> void:
 	# Écran « Visage » : grille, visage en grand et place des réglages ; « Identité » et « Parcours » : lignes de la fiche.
 	var propres := ["CreationFaces"] if Identite.page(app) == "visage" else ["CreationSheetFields"]
 	var atelier := Identite.page(app) == "visage" and not Identite.categories(etat()).is_empty()
-	for id in ["CreationIdentityTitle", "CreationSheet", "CreationFaceTools" if atelier else "CreationIdentityCard", "CreationIdentityNext", "CreationIdentityPortrait", "CreationIdentityName", "CreationSteps"] + propres:
+	var attendus := ["CreationIdentityTitle", "CreationSheet", "CreationFaceTools" if atelier else "CreationIdentityCard", "CreationIdentityNext", "CreationIdentityPortrait", "CreationIdentityName", "CreationSteps"] + propres
+	if Identite.page(app) == "personnage":
+		attendus = ["CreationIdentityTitle", "CreationPersoPreview", "CreationPersoFields", "CreationPersoRandom", "CreationPersoCard", "CreationPersoWardrobe", "CreationPersoReaction", "CreationPersoPress", "CreationIdentityNext", "CreationIdentityBack", "CreationSteps"]
+	for id in attendus:
 		var n := node(id)
 		check(n != null and n.is_visible_in_tree() and fenetre.encloses(n.get_global_rect()), "%s dans la fenêtre · %s" % [id, contexte])
-	for panneau_id in ["CreationFaces", "CreationSheetFields", "CreationIdentityCard", "CreationFaceTools"]:
+	for panneau_id in ["CreationFaces", "CreationSheetFields", "CreationIdentityCard", "CreationFaceTools", "CreationPersoFields", "CreationPersoPreview"]:
 		var panneau := node(panneau_id)
 		if panneau == null: continue
 		var cadre := panneau.get_global_rect().grow(1)
@@ -143,7 +150,7 @@ func tenue(contexte: String) -> void:
 		for v: Node in cartes.find_children("Texte", "Label", true, false):
 			check(not (v as Label).text.ends_with("…") and (v as Label).get_combined_minimum_size().x <= (v as Label).size.x + 1, "Fiche : « %s » entier · %s" % [(v as Label).text, contexte])
 	# Lignes de la fiche : chaque contenu tient dans sa ligne.
-	var champs := node("CreationSheetFields")
+	var champs := node("CreationSheetFields") if node("CreationSheetFields") != null else node("CreationPersoFields")
 	if champs != null:
 		for ligne: Control in champs.find_children("CreationRow*", "PanelContainer", true, false):
 			var rangee := ligne.get_child(0) as Control
@@ -328,9 +335,240 @@ func accords() -> void:
 		await shot("accords-parcours-" + genre)
 	etat().nation = nation_avant
 
-## Tenue des trois écrans à une taille, avec captures v3-ecrans-<écran>-<largeur>.
-func trois_ecrans(contexte: String, captures: bool) -> void:
-	for p in ["identite", "visage", "parcours"]:
+## Vrai clic de souris au milieu du contrôle (la fenêtre le reçoit comme celui du joueur).
+func clic(name: String) -> void:
+	var c := node(name)
+	check(c != null and c.is_visible_in_tree(), "Cible du clic présente : " + name)
+	if c == null: return
+	var point := c.get_global_transform_with_canvas() * (c.size / 2.0)
+	var souris := InputEventMouseMotion.new()
+	souris.position = point
+	souris.global_position = point
+	root.push_input(souris, true)
+	for enfonce in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = enfonce
+		e.position = point
+		e.global_position = point
+		root.push_input(e, true)
+		await process_frame
+	await settle()
+	await wait_engine()
+
+func texte(name: String) -> String:
+	var l := node(name) as Label
+	return l.text if l != null else "<absent>"
+
+func pilule(name: String) -> String:
+	var b := node(name) as Button
+	return b.text if b != null else "<absent>"
+
+func choisie(name: String) -> bool:
+	var n := node(name)
+	return n != null and bool(n.get_meta("choisi", false))
+
+func taper(name: String, valeur: String) -> void:
+	var champ := node(name) as LineEdit
+	check(champ != null, "Champ présent : " + name)
+	if champ == null: return
+	champ.grab_focus()
+	champ.text = valeur
+	champ.text_changed.emit(valeur)
+	await settle()
+	check(node(name) == champ and champ.has_focus(), "La frappe garde le champ et le curseur : " + name)
+
+func tag(name: String) -> String:
+	var n := node(name)
+	return (n.find_child("Texte", true, false) as Label).text if n != null else "<absent>"
+
+## Écran « Personnage » : femme, ancienne pro, demi de mêlée, diplôme avancé, sans club de cœur à l'entrée.
+func personnage() -> void:
+	await taille(1920, 1080)
+	await aller("parcours")
+	check(pilule("CreationIdentityNext") == "PERSONNAGE  →", "Parcours → « Personnage » (%s)" % pilule("CreationIdentityNext"))
+	await clic("CreationIdentityNext")
+	check(Identite.page(app) == "personnage" and texte("CreationIdentityTitle") == "TON PERSONNAGE", "Vrai clic : l'écran « Personnage » s'ouvre")
+	check(pilule("CreationIdentityNext") == "CHOISIR MON CLUB  →" and pilule("CreationIdentityBack") == "←  PARCOURS", "Pied : « Choisir mon club » et retour au parcours")
+	for id in ["CreationJersey_9", "CreationDiploma_avance", "CreationRugby_large", "CreationPast_pro"]:
+		check(node(id) == null, "« Personnage » ne redemande pas le parcours (%s)" % id)
+	check(not Identite.payload(app).is_empty() and not Identite.payload(app).has("personnage"), "Écran non touché : aucune clé « personnage » (%s)" % JSON.stringify(Identite.payload(app)))
+	check(choisie("CreationOutfit_survetement") and choisie("CreationColors_club") and choisie("CreationAccessory_rien") and choisie("CreationAddress_coach") and choisie("CreationNicknameNone") and choisie("CreationOrigin_FRA"), "Valeurs de départ présélectionnées")
+	check(node("CreationAddress_surnom") == null and node("CreationPersoNickname") == null, "Sans surnom : ni pilule ni ligne de surnom")
+	check(int(etat().club) == -1 and node("CreationPersoCrest") == null, "Sans club de cœur : aucun écusson")
+	var neutre := Perso.couleurs(app, etat(), "club")
+	check(neutre == [Perso.NEUTRE_1, Perso.NEUTRE_2], "Sans club de cœur : teintes neutres")
+	check(texte("CreationPersoReply") == "Bien reçu, coach.", "Réponse (%s)" % texte("CreationPersoReply"))
+	check(texte("CreationPersoHeadline") == "ARRABET VEUT UN RUGBY COMPLET", "Titre de presse (%s)" % texte("CreationPersoHeadline"))
+	for club: Dictionary in Identite._clubs(app):
+		if texte("CreationPersoHeadline").contains(load("res://ui/game_skin.gd").club_name(club).to_upper()): check(false, "Le titre de presse cite un club : " + texte("CreationPersoHeadline"))
+	check(tag("CreationPersoOrigin") == "FRANCE" and tag("CreationPersoPosition") == "EX-DEMI DE MÊLÉE" and tag("CreationPersoDiploma") == "DIPLÔME AVANCÉ" and texte("CreationPersoAge") == "45 ans", "Carte : pays, âge, ex-poste, diplôme (%s, %s, %s, %s)" % [tag("CreationPersoOrigin"), tag("CreationPersoPosition"), tag("CreationPersoDiploma"), texte("CreationPersoAge")])
+	var dessin := node("CreationPersoOutfitDrawing") as TextureRect
+	check(dessin != null and dessin.texture != null and dessin.size.y >= root.size.y * .2, "La tenue est dessinée en grand")
+	tenue("1920 × 1080 · personnage vierge")
+	await shot("perso-vierge")
+	# Surnom proposé, puis appel par le surnom.
+	await clic("CreationNicknameChoice0")
+	check(choisie("CreationNicknameChoice0") and (node("CreationNickname") as LineEdit).text == "La Stratège" and texte("CreationPersoNickname") == "« La Stratège »", "Un clic prend le surnom proposé")
+	check(Identite.payload(app).get("personnage", {}).get("surnom") == "La Stratège", "Écran touché : « personnage » envoyé")
+	check(pilule("CreationAddress_surnom") == "STRATÈGE" and pilule("CreationAddress_patron") == "PATRONNE" and pilule("CreationAddress_prenom") == "CAMILLE" and pilule("CreationAddress_civilite") == "MADAME ARRABET", "« On t'appelle » accordé")
+	await clic("CreationAddress_patron")
+	check(texte("CreationPersoReply") == "Bien reçu, patronne.", "(%s)" % texte("CreationPersoReply"))
+	await clic("CreationAddress_civilite")
+	check(texte("CreationPersoReply") == "Bien reçu, Madame Arrabet.", "(%s)" % texte("CreationPersoReply"))
+	await clic("CreationAddress_surnom")
+	check(texte("CreationPersoReply") == "Bien reçu, Stratège.", "(%s)" % texte("CreationPersoReply"))
+	check(texte("CreationPersoHeadline").begins_with("« LA STRATÈGE » "), "Titre de presse au surnom (%s)" % texte("CreationPersoHeadline"))
+	await clic("CreationNicknameNone")
+	check(str(Perso.perso(etat()).appel) == "coach" and node("CreationAddress_surnom") == null, "« Aucun » : l'appel revient à « coach »")
+	# Saisie libre : surnom et ville, refus d'un texte impossible.
+	await taper("CreationNickname", "Camou")
+	check(texte("CreationPersoNickname") == "« Camou »" and pilule("CreationAddress_surnom") == "CAMOU", "Surnom tapé : aperçu et pilule suivent")
+	await taper("CreationNickname", "Camou <3")
+	check((node("CreationIdentityNext") as Button).disabled and (node("CreationStepClub") as Button).disabled, "Surnom impossible : on n'avance pas")
+	Identite.aller_club(app)
+	await settle()
+	check(Identite.page(app) == "personnage" and node("CreationPersoFields") != null, "Surnom impossible : pas d'étape Club")
+	await taper("CreationNickname", "Camou")
+	check(not (node("CreationIdentityNext") as Button).disabled and not (node("CreationStepClub") as Button).disabled, "Corrigé : on avance")
+	await clic("CreationAddress_surnom")
+	await taper("CreationNickname", "")
+	check(node("CreationAddress_surnom") == null and choisie("CreationAddress_coach") and texte("CreationPersoReply") == "Bien reçu, coach." and str(Identite.payload(app).personnage.appel) == "coach", "Surnom effacé alors qu'on se fait appeler par lui : « Coach » allumé")
+	await taper("CreationNickname", "Camou")
+	check(choisie("CreationAddress_surnom"), "Surnom retapé : l'appel revient au surnom")
+	await clic("CreationAddress_coach")
+	# Surnom tapé à l'autre genre : jamais réécrit, champ et carte disent la même chose.
+	await taper("CreationNickname", "Le Sorcier")
+	check((node("CreationNickname") as LineEdit).text == "Le Sorcier" and texte("CreationPersoNickname") == "« Le Sorcier »" and str(Identite.payload(app).personnage.surnom) == "Le Sorcier", "Surnom tapé gardé tel quel (%s)" % texte("CreationPersoNickname"))
+	app._render(false)
+	await settle()
+	check((node("CreationNickname") as LineEdit).text == "Le Sorcier" and texte("CreationPersoNickname") == "« Le Sorcier »", "Après redessin aussi")
+	await taper("CreationTown", "Saint-Pierre-des-Combes")
+	var ville := node("CreationTown") as LineEdit
+	check(ville.get_theme_font("font").get_string_size(ville.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ville.get_theme_font_size("font_size")).x < ville.size.x, "Ville longue lisible en entier dans son champ")
+	await taper("CreationTown", "Oloron")
+	check(tag("CreationPersoOrigin") == "OLORON", "La ville tapée est sur la carte (%s)" % tag("CreationPersoOrigin"))
+	await clic("CreationOrigin_IRL")
+	check(choisie("CreationOrigin_IRL") and str(Identite.payload(app).personnage.pays) == "IRL" and str(Identite.payload(app).nation) == "FRA", "Pays d'origine à part de la nationalité")
+	var autre := node("CreationOriginOther") as OptionButton
+	check(autre.text == "AUTRE" and autre.selected == -1 and autre.get_theme_icon("arrow").get_width() >= 8, "« Autre » avec sa flèche")
+	for k in autre.item_count: if autre.get_item_text(k) == "AUTRE": check(false, "« Autre » : une ligne du menu ne fait rien")
+	var nz := -1
+	for k in autre.item_count: if autre.get_item_text(k) == "NOUVELLE-ZÉLANDE": nz = k
+	check(nz >= 0, "« Nouvelle-Zélande » dans « Autre »")
+	if nz >= 0:
+		autre.select(nz); autre.item_selected.emit(nz)
+		await settle()
+		check(choisie("CreationOriginOther") and str(Identite.payload(app).personnage.pays) == "NZL", "« Autre » choisit le pays")
+	await clic("CreationSpecialty_melee")
+	await clic("CreationSpecialty_video")
+	await clic("CreationSpecialty_mental")
+	await clic("CreationSpecialty_mental")
+	check(choisie("CreationSpecialty_video") and choisie("CreationSpecialty_melee") and not choisie("CreationSpecialty_mental") and Identite.payload(app).personnage.specialites == ["video", "melee"], "Plusieurs spécialités (%s)" % [Identite.payload(app).personnage.specialites])
+	# Chaque tenue, couleur et accessoire se dessine.
+	var vus: Array = []
+	for t: Array in Perso.TENUES:
+		await clic("CreationOutfit_" + str(t[0]))
+		var d := node("CreationPersoOutfitDrawing") as TextureRect
+		check(texte("CreationOutfitName") == str(t[1]).to_upper() and d != null and d.texture != null, "Tenue %s choisie et dessinée" % t[0])
+		if d != null and d.texture != null:
+			var donnees: PackedByteArray = d.texture.get_image().get_data()
+			check(not donnees in vus, "Tenue %s : dessin différent" % t[0])
+			vus.append(donnees)
+			check(d.texture.get_image().get_used_rect().size.x > d.texture.get_width() / 2, "Tenue %s : dessin non vide" % t[0])
+		await shot("perso-tenue-" + str(t[0]))
+	await clic("CreationOutfit_survetement")
+	for t: Array in Perso.TEINTES:
+		await clic("CreationColors_" + str(t[0]))
+		check(choisie("CreationColors_" + str(t[0])) and str(Identite.payload(app).personnage.teinte) == t[0], "Couleurs " + str(t[0]))
+	await clic("CreationColors_club")
+	for a: Array in Perso.ACCESSOIRES:
+		await clic("CreationAccessory_" + str(a[0]))
+		var acc := node("CreationPersoAccessory") as TextureRect
+		check(choisie("CreationAccessory_" + str(a[0])) and (acc != null and acc.texture != null) == (a[0] in ["casquette", "bonnet"]), "Accessoire " + str(a[0]))
+		await shot("perso-avec-" + str(a[0]))
+	await clic("CreationAccessory_casquette")
+	# Club de cœur : ses couleurs et son écusson sur la tenue et la casquette.
+	var club: Dictionary = Identite.clubs_directs(Identite._clubs(app), etat())[0]
+	Identite._changer(app, "club", int(club.id))
+	await settle(12)
+	check(node("CreationPersoCrest") != null and node("CreationPersoCapCrest") != null, "Club de cœur : écusson sur la tenue et la casquette")
+	initiales(club, "1920")
+	check(Perso.couleurs(app, etat(), "club")[0] != Perso.NEUTRE_1, "Club de cœur : ses couleurs")
+	var habit := node("CreationPersoOutfitDrawing") as Control
+	if node("CreationPersoCrest") != null: check(habit.get_global_rect().encloses((node("CreationPersoCrest") as Control).get_global_rect()), "L'écusson est sur le vêtement")
+	check(not texte("CreationPersoHeadline").contains(load("res://ui/game_skin.gd").club_name(club).to_upper()), "Le club de cœur n'est pas cité par la presse")
+	await clic("CreationAddress_coach")
+	await clic("CreationNicknameChoice0")
+	await clic("CreationOrigin_FRA")
+	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(format.x, format.y)
+		tenue("%d × %d · personnage rempli" % [format.x, format.y])
+		initiales(club, str(format.x))
+		await shot("perso-rempli")
+	await taille(1920, 1080)
+	for t: Array in Perso.TENUES:
+		await clic("CreationOutfit_" + str(t[0]))
+		initiales(club, str(t[0]))
+		await shot("perso-ecusson-" + str(t[0]))
+	await clic("CreationOutfit_survetement")
+	# « Au hasard » : tirage dans les listes, ville et spécialités gardées.
+	await taille(1920, 1080)
+	var tirages: Array = []
+	for k in 6:
+		await clic("CreationPersoRandom")
+		var d: Dictionary = Identite.payload(app).personnage
+		tirages.append(JSON.stringify(d))
+		check(d.ville == "Oloron" and d.specialites == ["video", "melee"] and d.pays in Perso.PAYS_DIRECTS and d.appel in Perso.APPELS, "Au hasard : %s" % JSON.stringify(d))
+	check(tirages.any(func(t: String) -> bool: return t != tirages[0]), "« Au hasard » change")
+	# Textes les plus longs, aux trois tailles, femme puis homme (accords).
+	var avant: Dictionary = etat().duplicate(true)
+	etat().prenom = "Marie-Charlotte Joséphin"
+	etat().nom = "Etcheverrigaray-Lassalle"
+	var p := Perso.perso(etat())
+	p.surnom = "La Grande Inarrêtable"
+	p.ville = "Saint-Pierre-des-Combes"
+	p.appel = "civilite"
+	p.pays = "NZL"
+	p.accessoire = "bonnet"
+	p.tenue = "doudoune"
+	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(format.x, format.y)
+		tenue("%d × %d · personnage, textes longs" % [format.x, format.y])
+		await shot("perso-long")
+	await taille(1920, 1080)
+	etat().genre = "h"
+	etat().visage = "manager-h14"
+	p.surnom = "La Stratège"
+	p.propose = true
+	app._render(false)
+	await settle()
+	check(pilule("CreationNicknameChoice0") == "LE STRATÈGE" and (node("CreationNickname") as LineEdit).text == "Le Stratège" and pilule("CreationAddress_patron") == "PATRON" and pilule("CreationAddress_civilite").begins_with("MONSIEUR "), "Accords au masculin")
+	check(tag("CreationPersoPosition") == "EX-DEMI DE MÊLÉE", "Ex-poste au masculin")
+	app.management_ui[Identite.ETAT] = avant
+	app._render(false)
+	await settle()
+	# Retour sans rien perdre.
+	var choisi: Dictionary = Identite.payload(app).personnage
+	await clic("CreationIdentityBack")
+	check(Identite.page(app) == "parcours", "Retour au parcours")
+	await press("CreationStepPersona")
+	check(Identite.page(app) == "personnage" and Identite.payload(app).personnage == choisi, "Retour : le personnage est gardé")
+
+## Initiales du club lisibles sur la tenue et sur la casquette.
+func initiales(club: Dictionary, contexte: String) -> void:
+	var abrege := str(load("res://ui/game_skin.gd").identity(club).get("abbr", "XV"))
+	for id in ["CreationPersoCrest", "CreationPersoCapCrest"]:
+		var ecu := node(id) as Control
+		if ecu == null: continue
+		if ecu is TextureRect and ecu.find_children("*", "Label", true, false).is_empty():
+			continue
+		var l: Label = ecu as Label if ecu is Label else ecu.find_children("*", "Label", true, false)[0] as Label
+		check(l.is_visible_in_tree() and l.text == abrege and l.get_theme_font_size("font_size") >= 14, "Initiales %s sur %s (%s, %d px) · %s" % [abrege, id, l.text, l.get_theme_font_size("font_size"), contexte])
+
+## Tenue des quatre écrans à une taille, avec captures v5-ecrans-<écran>-<largeur>.
+func quatre_ecrans(contexte: String, captures: bool) -> void:
+	for p in ["identite", "visage", "parcours", "personnage"]:
 		await aller(p)
 		check(Identite.page(app) == p, "Écran %s ouvert · %s" % [p, contexte])
 		tenue("%s · %s" % [p, contexte])
@@ -405,7 +643,7 @@ func run() -> void:
 				tenue("%d × %d · club de cœur au nom long" % [format.x, format.y])
 				await shot("v5-club-long")
 	await press("CreationHeartClub_none")
-	check((node("CreationStepFace") as Button).disabled and (node("CreationStepPath") as Button).disabled, "Fil : « Visage » et « Parcours » fermés tant que l'identité manque")
+	check((node("CreationStepFace") as Button).disabled and (node("CreationStepPath") as Button).disabled and (node("CreationStepPersona") as Button).disabled, "Fil : « Visage », « Parcours » et « Personnage » fermés tant que l'identité manque")
 	await shot("identite-vide")
 	await press("CreationGenre_f")
 	await nommer("Camille", "Arrabet")
@@ -490,7 +728,7 @@ func run() -> void:
 	check(node("CreationPast_pro") != null and fiche()[3] == "ANCIENNE PRO" and fiche()[4] == "DEMI DE MÊLÉE · 9", "Passé accordé pour une manager (« Ancienne pro »), poste « Demi de mêlée · 9 » (%s)" % [fiche()])
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await taille(format.x, format.y)
-		await trois_ecrans("%d × %d · femme 40-49" % [format.x, format.y], format.x != 2560)
+		await quatre_ecrans("%d × %d · femme 40-49" % [format.x, format.y], format.x != 2560)
 	# Atelier : femme (carré, couleurs, yeux, tenue, accessoires) puis homme (barbe), aux trois tailles.
 	var visage_avant := str(etat().visage)
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
@@ -575,7 +813,7 @@ func run() -> void:
 	await press("CreationJersey_1")
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await taille(format.x, format.y)
-		await trois_ecrans("%d × %d · homme 60-69" % [format.x, format.y], false)
+		await quatre_ecrans("%d × %d · homme 60-69" % [format.x, format.y], false)
 	await accords()
 	# Retour à la manager et création réelle, en avançant écran par écran.
 	await taille(1920, 1080)
@@ -595,7 +833,13 @@ func run() -> void:
 	await press("CreationPast_pro")
 	await press("CreationJersey_9")
 	var attendu := Identite.payload(app)
-	check(not attendu.is_empty() and attendu.genre == "f" and attendu.visage == {"type": "banque", "id": "manager-f15", "reglages": regles}, "Identité prête à partir (%s)" % JSON.stringify(attendu))
+	check(not attendu.is_empty() and attendu.genre == "f" and attendu.visage == {"type": "banque", "id": "manager-f15", "reglages": regles} and not attendu.has("personnage"), "Identité prête à partir, sans « personnage » (%s)" % JSON.stringify(attendu))
+	await personnage()
+	Perso.perso(etat()).surnom = "La Stratège"
+	app._render(false)
+	await settle()
+	attendu = Identite.payload(app)
+	check(attendu.get("personnage", {}).get("surnom") == "La Stratège", "Personnage prêt à partir (%s)" % JSON.stringify(attendu.get("personnage")))
 	check(await press("CreationIdentityNext"), "« Choisir mon club » ouvre l'étape Club")
 	check(node("CreationStepIdentity") != null and node("CreationIdentityTitle") == null, "Étape Club : « Identité » dans le fil")
 	var clubs: Array = app.root_content.find_children("CreationClub*", "Button", true, false).filter(func(b: Node) -> bool: return str(b.name).trim_prefix("CreationClub").is_valid_int() and (b as Control).is_visible_in_tree())
@@ -610,6 +854,7 @@ func run() -> void:
 		var identite: Variant = app.model.get("meta", {}).get("identiteManager")
 		check(identite is Dictionary and str(identite.prenom) == "Camille" and str(identite.visage.id) == "manager-f15" and str(identite.caractere) == "methodique", "Identité enregistrée dans la carrière (%s)" % JSON.stringify(identite))
 		check(identite is Dictionary and identite.visage.get("reglages") == regles, "Réglages du visage enregistrés dans la carrière (%s)" % JSON.stringify(identite))
+		check(identite is Dictionary and identite.get("personnage") == attendu.personnage, "Personnage enregistré dans la carrière (%s / %s)" % [JSON.stringify(identite.get("personnage") if identite is Dictionary else null), JSON.stringify(attendu.personnage)])
 		var tex := Visage.texture(app.model)
 		check(tex != null and tex != Visage.banque("manager-f15"), "Visage composé résolu depuis la carrière")
 		await Flow.settle_club_meetings(app, self, check)
@@ -624,6 +869,11 @@ func run() -> void:
 		var mots: Array = manager.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text) if manager != null else []
 		check(mots.has("MANAGER") and mots.has("C. Arrabet"), "Organigramme : le nom du manager sous son visage (%s)" % [mots])
 		if visage != null: check(manager.get_global_rect().grow(1).encloses(visage.get_global_rect()), "Organigramme : le visage tient dans son anneau (%s / %s)" % [visage.get_global_rect(), manager.get_global_rect()])
+		var surnom_l := manager.find_child("OrgaManagerSurnom", true, false) as Label if manager != null else null
+		check(surnom_l != null and surnom_l.text == "« La Stratège »", "Organigramme : le surnom sous le nom (%s)" % [mots])
+		if surnom_l != null:
+			for autre_n: Control in app.root_content.find_children("Orga*", "BaseButton", true, false):
+				if autre_n != manager and autre_n.is_visible_in_tree(): check(not autre_n.get_global_rect().intersects(surnom_l.get_global_rect()), "Organigramme : le surnom ne passe pas sur %s" % autre_n.name)
 		await shot("organigramme-manager")
 	print("CREATION_IDENTITE ", JSON.stringify({"checks": checks, "failures": failures}))
 	app.queue_free()

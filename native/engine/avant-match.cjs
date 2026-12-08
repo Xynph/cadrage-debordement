@@ -50,14 +50,18 @@ function factory(){
   }
   return null;
  }
- function confrontations(s,own,adv){
-  const face=(s.history||[]).filter(r=>valide(r)&&r.pair.includes(own)&&r.pair.includes(adv)).sort(ordre);
-  const lignes=face.slice(-5).reverse().map(r=>{
-   const domicile=r.pair[0]===own&&!r.neutral;
-   return {fixtureId:r.fixtureId==null?null:String(r.fixtureId),date:r.date??null,saison:r.season??s.season,domicile,neutre:!!r.neutral,stade:r.neutral?null:s.clubs[r.pair[0]]?.stadium||null,score:r.score.slice(),pour:Number(r.score[r.pair.indexOf(own)])||0,contre:Number(r.score[1-r.pair.indexOf(own)])||0,issue:issue(r,own)};
-  });
-  return {joues:face.length,victoires:face.filter(r=>issue(r,own)==='V').length,nuls:face.filter(r=>issue(r,own)==='N').length,defaites:face.filter(r=>issue(r,own)==='D').length,derniers:lignes};
+ // Toutes les saisons : `S.history` est vidé à chaque intersaison, le bilan vient donc des cumuls conservés (registre
+ // interclubs et archive de la fiche club, club-sheet.cjs). Lecture seule.
+ function duels(s,own,adv,limite,historique){
+  const d=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubSheet'):null;
+  const b=d.faceAFace(s,own,adv,historique||s.history||[],limite);
+  return {joues:b.played,victoires:b.won,nuls:b.drawn,defaites:b.lost,derniers:b.last.map(r=>{
+   const domicile=r.home===true&&!r.neutral,neutre=!!r.neutral,exterieur=!domicile&&!neutre;
+   return {fixtureId:r.fixtureId==null?null:String(r.fixtureId),date:r.date??null,saison:r.season??s.season,domicile,neutre,
+    stade:neutre?null:s.clubs[domicile?own:adv]?.stadium||null,score:exterieur?[r.against,r.for]:[r.for,r.against],pour:Number(r.for)||0,contre:Number(r.against)||0,issue:r.outcome};
+  })};
  }
+ const confrontations=(s,own,adv)=>duels(s,own,adv,5);
  function xv(s,club){
   try{const d=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubSheet'):null;if(d&&typeof d.xvType==='function')return d.xvType(s,club);}catch(e){}
   return null;
@@ -272,9 +276,78 @@ function factory(){
   delete data.rangs;
   return data;
  }
+ // ---- Page d'une rencontre (Compétitions > un match, 07/12/2026) -------------------------------------------------
+ // Commande de lecture `match_sheet` (worker.cjs) : n'importe quelle rencontre de la saison (à venir ou jouée), de
+ // notre club ou entre deux autres. Rien n'est écrit ni tiré ; une donnée que le jeu n'a pas vaut null.
+ const DUELS_PAGE=9;
+ const journee=id=>{const m=/:league:(?:[^:]+:)?(\d+):\d+$/.exec(String(id||''));return m?Number(m[1])+1:null;};
+ // Statistiques réellement mesurées d'une rencontre jouée : [clé, domicile, extérieur, tentatives dom., tentatives ext.].
+ // Essai de pénalité : sans tentative, retiré des transformations ; drops : comptés avec les buts, retirés des pénalités.
+ function mesures(r){
+  const st=Array.isArray(r.stats)&&r.stats.length===2&&r.stats.every(x=>x&&typeof x==='object')?r.stats:null;
+  const n=x=>Number.isFinite(x)&&x>=0?x:null,lignes=[];
+  const ajoute=(cle,valeurs,sur)=>{if(valeurs.every(v=>v!==null)&&(!sur||sur.every(v=>v!==null)))lignes.push([cle,valeurs[0],valeurs[1],sur?sur[0]:null,sur?sur[1]:null]);};
+  if(Array.isArray(r.tries))ajoute('essais',r.tries.map(n));
+  if(!st)return lignes;
+  const net=(x,cle,retire)=>n(x[cle])===null?null:Math.max(0,x[cle]-(Number(x[retire])||0));
+  const part=cle=>{const t=st.map(x=>n(x[cle]));if(t.some(v=>v===null)||!(t[0]+t[1]>0))return;const a=Math.round(100*t[0]/(t[0]+t[1]));lignes.push([cle,a,100-a,null,null]);};
+  ajoute('transformations',st.map(x=>net(x,'conversions','penaltyTries')),st.map(x=>net(x,'conversionAttempts','penaltyTries')));
+  ajoute('butsPenalite',st.map(x=>net(x,'goals','drops')),st.map(x=>net(x,'goalAttempts','dropAttempts')));
+  if(st.some(x=>Number(x.dropAttempts)>0))ajoute('drops',st.map(x=>Number(x.drops)||0),st.map(x=>Number(x.dropAttempts)||0));
+  part('possession');part('territory');
+  ajoute('melees',st.map(x=>n(x.scrumsWon)),st.map(x=>n(x.scrums)));
+  ajoute('touches',st.map(x=>n(x.lineoutsWon)),st.map(x=>n(x.lineouts)));
+  ajoute('penalites',st.map(x=>n(x.penalties)));
+  ajoute('jaunes',st.map(x=>n(x.yellows)));
+  return lignes;
+ }
+ function rencontre(fixtureId){
+  const s=state();if(!s||!s.worldMode||typeof fixtureId!=='string'||!fixtureId)return null;
+  const clubs=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubSheet'):null;if(!clubs)return null;
+  const f=(s.worldMode.fixtures||[]).find(x=>x.id===fixtureId)||null;
+  // Entre la validation du résultat et la clôture de la semaine, il est encore dans le direct (comme club-sheet.cjs).
+  let historique=s.history||[];
+  const confirme=s.worldMode.resultConfirmed===true&&s.live?.finished?s.live.worldContext:null;
+  if(confirme&&!historique.some(r=>r.fixtureId===confirme.id)){
+   try{historique=historique.concat({...CDWorldCareer.multiplex(s).live(),fixtureId:confirme.id,date:confirme.date,competitionId:confirme.competitionId,phase:confirme.phase,neutral:confirme.neutral,season:s.season});}catch(e){}
+  }
+  const r=historique.find(x=>x.fixtureId===fixtureId&&valide(x))||null;
+  const pair=r?r.pair.slice():f&&f.homeId!=null&&f.awayId!=null?[f.homeId,f.awayId]:null;
+  if(!pair||pair.some(id=>!s.clubs[id]))return null;
+  const pov=pair.includes(s.club)?s.club:pair[0],autre=pair.find(id=>id!==pov);
+  const avant={...s,history:historique};
+  const bilan=duels(s,pov,autre,DUELS_PAGE,historique);
+  const forme=pair.map(id=>matchs(avant,id,s.season).slice(-5).map(m=>{const i=m.pair.indexOf(id);
+   return {fixtureId:m.fixtureId==null?null:String(m.fixtureId),date:m.date||null,issue:issue(m,id),adversaire:m.pair[1-i],pour:Number(m.score[i])||0,contre:Number(m.score[1-i])||0};}));
+  const prochain=fixture(s),suivant=!!prochain&&prochain.id===fixtureId;
+  const out={fixtureId,pair,pov,joue:!!r,forme,
+   faceAFace:{...bilan,derniers:bilan.derniers.map(d=>({...d,journee:journee(d.fixtureId)}))},
+   // Arbitre désigné : le prochain match du manager (comme l'avant-match) ou une rencontre jouée.
+   arbitre:null,meteo:null,stats:null,joueurs:null,
+   // Stade tel que le calendrier le publie (un résultat de l'historique ne le porte pas, terrain neutre compris).
+   stade:f&&typeof nativeWorldVenue==='function'?nativeWorldVenue(f,s.season,s.clubs)??null:null};
+  const competitionId=r?.competitionId??f?.competitionId;
+  if((r||suivant)&&competitionId!=null)out.arbitre=arbitre({id:fixtureId,competitionId})?.nom??null;
+  if(r){
+   out.meteo=typeof r.weather==='string'&&r.weather?r.weather:null;
+   out.stats=mesures(r);
+  }else{
+   if(suivant)out.meteo=meteo(s,f||prochain)?.weather??null;
+   // Joueurs à suivre : même choix que l'avant-match, pour les deux clubs ; la ligne `joueur` porte de quoi lire le
+   // Niveau et le visage (connaissance appliquée ensuite, comme sur la fiche d'un club).
+   out.joueurs=pair.map(id=>{
+    const lu=aSurveiller(s,id);
+    return {source:lu.source,joueurs:lu.joueurs.map(j=>{
+     const p=s.clubs[id].players.find(x=>String(x.id)===String(j.id));
+     return {...j,joueur:p?{...clubs.ligneNiveau(p),appearanceId:p.appearanceId??null,appearanceBuild:p.appearanceBuild??null,appearanceBankVersion:p.appearanceBankVersion??null,portraitPath:p.portraitPath??null}:null};
+    })};
+   });
+  }
+  return out;
+ }
  function validate(){return true;}
  function execute(){throw Error('Avant-match : aucune commande.');}
  function installHooks(){return true;}
- return {project,validate,execute,installHooks,forme,forces,confrontations,aSurveiller,gabi,planAdverse,PLAN};
+ return {project,validate,execute,installHooks,rencontre,forme,forces,confrontations,aSurveiller,gabi,planAdverse,PLAN};
 }
 module.exports={files,commands,factory};

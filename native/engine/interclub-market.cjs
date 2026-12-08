@@ -27,7 +27,8 @@ function factory(){
    (s.customCompetition===undefined||s.customCompetition?.version===1&&s.customCompetition?.clubs?.length===14);
   return {kind:fiction?'historical-fiction-30':'reference-or-unknown',minimum:fiction?28:37,notice:fiction?'Effectif minimum : 28 professionnels après départ (23 de feuille et cinq couvertures), deux joueurs par famille et deux piliers de chaque côté.':'Effectif minimum : 37 professionnels après départ, deux joueurs par famille et deux piliers de chaque côté.'};
  }
- const loans=()=>[S.v78to81,...Object.values(S.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===S.season);
+ // Prêts du centre et prêts de pros sortants (prets-pros.cjs) : ni achat, ni vente.
+ const loans=()=>[S.v78to81,...Object.values(S.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===S.season).concat((typeof pretsProsSortants==='function'?pretsProsSortants(S):[]));
  // execution : revérification d'un accord au changement de saison (phase de fin de saison acceptée, engagements ignorés).
  function quote(c,p,loanIds=new Set(loans().map(l=>l.id)),budget=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null,execution=false){
   const own=S.clubs[S.club],weeks=wageForecastWeeks(S),sourceSalary=p.salary,contractEnd=p.contractEnd;
@@ -47,7 +48,9 @@ function factory(){
   else if(loanIds.has(p.id))reason='Joueur concerné par un prêt';
   else if(saleBlocked(p))reason=saleBlocked(p);
   // Clause libératoire (clauses-contrat.cjs) : la payer oblige le vendeur à le laisser partir malgré ses gardes d'effectif.
-  const clause=typeof clauseJoueur==='function'?clauseJoueur(p,c.id):null;
+  // Clause de départ (contrat français) : seulement en fin de saison, sinon le vendeur garde ses gardes d'effectif.
+  const clauseEnVigueur=typeof clauseJoueur==='function'?clauseJoueur(p,c.id):null;
+  const clause=clauseEnVigueur&&clauseEnVigueur.depart&&!nativeSystems.domain('clausesContrat').finSaison()?null:clauseEnVigueur;
   let garde='';
   if(!reason&&c.players.length<=releasePolicy(S).minimum)garde='Le vendeur conserve au moins '+releasePolicy(S).minimum+' professionnels';
   else if(!reason&&((p.fam===0&&c.players.filter(q=>q.id!==p.id&&q.pos===p.pos).length<2)||c.players.filter(q=>q.id!==p.id&&q.fam===p.fam).length<2))garde='Le vendeur doit conserver deux joueurs de cette famille de poste';
@@ -282,6 +285,8 @@ function factory(){
   check(typeof S!=='undefined'&&S?.economy&&!S.live&&S.phase==='league','négociation indisponible');
   check(integer(sellerId,0,S.clubs.length-1)&&sellerId!==S.club,'vendeur invalide');
   const seller=S.clubs[sellerId],player=seller.players.find(q=>q.id===playerId);check(player,'joueur introuvable chez ce vendeur');
+  // Prêt de pro en cours (prets-pros.cjs) : ni rachat de son propre joueur, ni achat chez le club d'accueil.
+  check(!(typeof pretsProsSortants==='function'&&pretsProsSortants(S).some(l=>l.id===playerId)),'joueur concerné par un prêt');
   const q=quote(seller,player),plancher=q.clauseRequise?q.clause:typeof clauseVendeurMinimum==='function'?clauseVendeurMinimum(player,q.fee):q.fee;
   return {player,seller,fee:q.fee,plancher,clause:Number.isSafeInteger(q.clause)?q.clause:null,clauseRequise:!!q.clauseRequise,releaseReason:q.releaseReason,reason:q.reason,salary:salaireMain(player.salary),sourceSalary:q.sourceSalary,contractEnd:q.contractEnd};
  }
