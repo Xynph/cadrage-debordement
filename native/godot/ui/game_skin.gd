@@ -406,6 +406,11 @@ static func _venue_texture(path: String) -> Texture2D:
 	venue_textures[path] = texture
 	return texture
 
+## Photo de stade par défaut. « stadium » a « Stade des Brumes » peint sur sa tribune : un club créé (clé `blason`)
+## reçoit un terrain sans aucune inscription.
+static func photo_stade(club: Dictionary) -> String:
+	return "entry-ground" if identity(club).get("blason") is Dictionary else "stadium"
+
 static func _territory_texture(club: Dictionary, kind: String, allow_fallback: bool) -> Texture2D:
 	# Club créé (clé `blason`) : les photos rangées par numéro sont celles du club remplacé ; visuel neutre.
 	var id := -1 if club.get("blason") is Dictionary else int(club.get("id", -1))
@@ -427,7 +432,7 @@ static func _territory_texture(club: Dictionary, kind: String, allow_fallback: b
 			texture.filter_clip = true
 			return texture
 	if not allow_fallback: return null
-	var fallback := "club-forest" if kind == "city" else "stadium"
+	var fallback := "club-forest" if kind == "city" else photo_stade(club)
 	return load("res://art/immersive08/%s.png" % fallback) as Texture2D
 
 static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool = true, allow_fallback: bool = true) -> Control:
