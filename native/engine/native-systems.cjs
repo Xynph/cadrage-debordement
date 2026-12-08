@@ -202,6 +202,8 @@ domains.roleJoueur=require('./role-joueur.cjs');
 domains.blessuresSaison=require('./blessures-saison.cjs');
 // Mémoire des saisons du club (bilan, capitaine, marqueurs, affluence), relevée au passage de saison : native/engine/memoire-club.cjs.
 domains.memoireClub=require('./memoire-club.cjs');
+// Jauges plafond salarial et JIFF / EQP sur trois saisons, lecture seule (native/engine/jauges-reglement.cjs).
+domains.jauges=require('./jauges-reglement.cjs');
 // Suspensions après carton, carrières nouvelles (S.suspensionsCartons) : native/engine/suspensions.cjs.
 domains.discipline=require('./suspensions.cjs');
 // Fiche d'arbitre du courrier de désignation (lecture seule).
