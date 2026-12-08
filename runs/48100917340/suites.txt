@@ -1,0 +1,4 @@
+tests/godot-club-organigramme.cjs
+tests/godot-creation-identite.cjs
+tests/godot-candidats-info.cjs
+tests/godot-club-da.cjs
