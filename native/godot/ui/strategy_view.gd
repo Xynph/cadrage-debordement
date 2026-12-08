@@ -22,9 +22,9 @@ const JaugeAnneau = preload("res://ui/jauge_anneau.gd")
 const Supporters = preload("res://ui/supporters_camembert.gd")
 const Billetterie = preload("res://ui/billetterie_vue.gd")
 const Finances = preload("res://ui/strategy_finances.gd")
+const Projet = preload("res://ui/strategy_projet.gd")
 
 const PRIX := {"accessible":"Accessible", "equilibree":"Équilibrée", "premium":"Premium"}
-const STATUTS := {"pending":["À suivre", "clock", Charte.GRIS_VERT], "met":["Atteint", "check", Charte.V], "missed":["Manqué", "warning", Charte.PERTE], "unverified":["Non vérifiable", "info", Charte.GRIS_VERT]}
 
 ## Clic direct : la commande part tout de suite. `engage` : décision d'argent, le moteur la reçoit déjà acceptée
 ## (le coût était affiché dans la tuile ou la pilule avant le clic).
@@ -32,6 +32,10 @@ static func _appliquer(app: Control, command: String, payload: Dictionary, engag
 	var values := payload.duplicate(true)
 	values.context = app.model.clubLife.clubStrategy.context.duplicate(true)
 	if engage: values.confirmed = true
+	# Double clic : la même décision, déjà partie et pas encore répondue, n'est pas renvoyée (ni refus affiché).
+	var envoi := command + str(payload)
+	if app.waiting and str(app.get_meta("strategie_envoi", "")) == envoi: return
+	app.set_meta("strategie_envoi", envoi)
 	app._command(command, values)
 
 ## Panneau de la charte : PANNEAU, rayon 18, sans bordure, ombre 4 px ; renvoie la colonne de contenu.
@@ -43,27 +47,6 @@ static func _panneau(parent: Node) -> VBoxContainer:
 	var colonne := C.v(14)
 	cadre.add_child(colonne)
 	return colonne
-
-## Jauge de la charte : légende, chiffre, rail PANNEAU_3 et remplissage en pilule.
-static func _jauge(parent: Node, caption: String, value: float, maximum: float, color: Color) -> Control:
-	var bloc := C.v(6)
-	C.fill(bloc)
-	# Cible ≥ 24 px affichés à 1280 × 720 quand la jauge est un lien (C.reach) ; inchangée dès 1920.
-	bloc.custom_minimum_size.y = C.px(C.reach(48))
-	parent.add_child(bloc)
-	var ligne := C.h(10)
-	bloc.add_child(ligne)
-	ligne.add_child(C.fill(C.label(caption.to_upper(), 17, Charte.IVOIRE_2, true, 600)))
-	ligne.add_child(C.label("%s / %s" % [G.n(value), G.n(maximum)], 22, color, true, 700))
-	var barre := ProgressBar.new()
-	barre.show_percentage = false
-	barre.max_value = maxf(1, maximum)
-	barre.value = value
-	barre.custom_minimum_size.y = C.px(12)
-	barre.add_theme_stylebox_override("background", Charte.sans_ombre(C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 0)))
-	barre.add_theme_stylebox_override("fill", Charte.sans_ombre(C.box(color, Color.TRANSPARENT, Charte.RAYON_PILULE, 0)))
-	bloc.add_child(barre)
-	return bloc
 
 ## Chiffre clé (gros chiffre, légende) ; `open` : ce qu'ouvre un clic (écran ou petite fenêtre), sinon apparence neutre.
 static func _amount(parent: Container, label: String, value: String, color: Color = Charte.IVOIRE, name: String = "", destination: String = "", open: Callable = Callable()) -> VBoxContainer:
@@ -148,26 +131,31 @@ static func montrer(app: Control, page: Control, index: int) -> void:
 		if pages != null and i < pages.get_child_count(): (pages.get_child(i) as Control).visible = i == index
 
 static func build(app: Control) -> Control:
-	var page := C.v(18)
+	var page := C.v(12)
 	page.name = "CarnetStrategie"
 	C.fill(page, true)
 	var data: Dictionary = app.model.get("clubLife", {}).get("clubStrategy", {})
+	# Un seul titre (CLUB, au-dessus) : « Stratégie » en surtitre doré, ses trois onglets et la trésorerie sur une ligne
+	# (choix n° 29 A de Léo, 07/12/2026).
 	var entete := C.h(16)
 	page.add_child(entete)
-	var titre := C.label("STRATÉGIE", 44, Charte.IVOIRE, true, 700)
+	var titre := C.label("STRATÉGIE", 24, Charte.DORE, true, 700)
 	titre.name = "StrategieTitre"
-	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
-	entete.add_child(C.fill(titre))
+	titre.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	entete.add_child(titre)
 	if data.is_empty():
 		entete.add_child(Tuile.pastille("Carrière fermée", Charte.GRIS_VERT, "info"))
 		return page
+	var onglets := C.h(6)
+	onglets.name = "StrategyTabs"
+	entete.add_child(onglets)
+	var vide := Control.new()
+	C.fill(vide)
+	entete.add_child(vide)
 	# Trésorerie en pastille (pièces + chiffre, couleur gain / perte) : un clic ouvre les Finances.
 	var cash: float = float(data.finance.cash)
 	var tresorerie := _pastille_tresorerie(cash)
 	entete.add_child(LienZone.relier(tresorerie, "ClubDirectionFinance", "Finances", _go(app, "Finances")))
-	var onglets := C.h(10)
-	onglets.name = "StrategyTabs"
-	page.add_child(onglets)
 	var pages := VBoxContainer.new()
 	pages.name = "StrategyPages"
 	C.fill(pages, true)
@@ -181,7 +169,7 @@ static func build(app: Control) -> Control:
 		bouton.toggle_mode = true
 		bouton.focus_mode = Control.FOCUS_ALL
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		bouton.custom_minimum_size.y = maxf(28.0, float(C.px(48)))
+		bouton.custom_minimum_size.y = maxf(28.0, float(C.px(46)))
 		bouton.set_meta("style_charte", true)
 		bouton.set_meta("immersive_style_applied", true)
 		bouton.pressed.connect(func(): montrer(app, page, i))
@@ -240,160 +228,12 @@ static func _club(app: Control, cle: String) -> void:
 	app.management_ui.club_tab = 0
 	app._navigate("Club")
 
-static func _goal_label(goal: Dictionary) -> String:
-	var target := G.n(goal.target)
-	match str(goal.type):
-		"wins": target = "Victoires ≥ " + target
-		"points": target = "Points ≥ " + target
-		"rank": target = "Classement ≤ " + target
-		"cash": target = "Trésorerie ≥ " + G.euros(goal.target)
-		_: target = str(goal.type) + " · " + target
-	return "%s · S%d" % [target, int(goal.deadline)]
-
 static func _board(app: Control, page: Container, data: Dictionary, locked: bool) -> void:
-	var b: Dictionary = data.board
-	var card := _panneau(page)
-	card.add_child(Tuile.titre_bloc("Donner un cap", "Une priorité claire pour arbitrer les décisions.\n\n" + Copy.notice("strategy", b.notice)))
-	var row := C.h(10)
-	card.add_child(row)
-	for key: String in CAP:
-		var cap: Array = CAP[key]
-		var button := _pastille_choix(cap[0], cap[1], cap[2], func(): _appliquer(app, "club_board_priority", {"key":key}), b.priority == key)
-		button.name = "BoardPriority_" + key
-		button.disabled = locked
-		row.add_child(button)
-	var health := C.h(18)
-	card.add_child(health)
-	_amount(health, "JOUEURS DISPONIBLES", G.n(b.readiness.available), Charte.IVOIRE, "DirectionLien_Disponibles", "Effectif", _go(app, "Effectif"))
-	_amount(health, "CONDITION SATISFAISANTE", "%d %%" % b.readiness.coverage, Charte.CONDITION, "DirectionLien_Condition", "Effectif", _go(app, "Effectif"))
-	_amount(health, "ORGANISATION", "%d / 100" % b.organizationScore, Charte.REPOS, "DirectionLien_Organisation", "Organisation du club", func(): _organisation(app, b))
-	_jauge(card, "Disponibilité du groupe", float(b.readiness.coverage), 100, Charte.CONDITION)
-	LienZone.relier(card.get_child(card.get_child_count() - 1), "DirectionLien_Jauge", "Effectif", _go(app, "Effectif"))
-	var projects := _panneau(page)
-	projects.add_child(Tuile.titre_bloc("Structurer le club", "Projets d’organisation, sans bonus de match automatique."))
-	var organisation := func(): _organisation(app, b)
-	for project: Dictionary in b.projectOptions:
-		var short: bool = data.finance.cash < project.cost
-		var state: Control = Tuile.pastille("Engagé", Charte.V, "check") if project.used else _short(app, "DirectionLien_Projet_" + str(project.id)) if short else null
-		var pilule := _choice(app, "club_board_project", {"kind":project.id}, locked or project.used or short, true, "Engager", "Déjà engagé" if project.used else "Trésorerie insuffisante" if short else "")
-		_ligne_offre(projects, "StrategieProjet_" + str(project.id), {"video":"video", "medical":"croix", "logistique":"camion"}.get(project.id, "settings"), project.label, G.euros(project.cost), short, state, pilule, _go(app, "Finances") if short else organisation)
-	var objectives := _panneau(page)
-	var empty := "Fixe un premier jalon. Les objectifs servent au suivi du projet ; la confiance du président dépend du bilan du club."
-	var plan: Array = b.get("plan", [])
-	if plan.is_empty(): objectives.add_child(Tuile.titre_bloc("Les rendez-vous du conseil", "Objectifs suivis depuis les résultats de ta carrière." + ("\n\n" + empty if b.objectives.is_empty() else "")))
-	else:
-		objectives.add_child(Tuile.titre_bloc("Plan sur 5 ans", "Saison en cours : jalons du conseil. Saisons suivantes : projection vers l’objectif du club."))
-		Supporters.plan_cinq_ans(app, objectives, plan)
-		# Plan des dirigeants en tête de l'onglet (planche FM27 n° 15).
-		var racine: Node = objectives
-		while racine.get_parent() != page: racine = racine.get_parent()
-		page.move_child(racine, 0)
-	# Jalons sans plan : une ligne par jalon (grammaire de l'Effectif), un clic ouvre l'écran qui le juge.
-	for goal: Dictionary in ([] if not plan.is_empty() else b.objectives):
-		var nom := C.h(12)
-		nom.add_child(C.icon(str(JALONS.get(str(goal.type), ["", "target"])[1]), 26, JALONS.get(str(goal.type), ["", "", Charte.IVOIRE_2])[2]))
-		nom.add_child(Supporters._texte(_goal_label(goal), 22))
-		var status: Array = STATUTS.get(str(goal.status), [str(goal.status), "info", Charte.GRIS_VERT])
-		var cible := "Finances" if str(goal.type) == "cash" else "Classements"
-		objectives.add_child(Supporters.ligne("BoardGoal_" + str(goal.type), [[nom, 0], [Tuile.pastille(status[0], status[2], status[1]), 200]], _go(app, cible), 58))
-	var jalon := C.v(10)
-	jalon.name = "BoardObjectiveDraft"
-	objectives.add_child(jalon)
-	_jalon(app, jalon, data, locked)
-
-## Priorités du cap : [mot, pictogramme, couleur de donnée] (couleurs des familles de Visuel.TEINTES).
-const CAP := {"performance": ["Résultats", "trophy", Visuel.VIOLET], "stabilite": ["Stabilité", "target", Visuel.TURQUOISE],
-	"finances": ["Finances", "money", Visuel.VERT], "effectif": ["Effectif", "people", Visuel.BLEU]}
-## Types de jalon acceptés par le moteur (club_board_objective) : [mot, pictogramme, couleur, sens de la cible].
-const JALONS := {"wins": ["Victoires", "trophy", Visuel.VIOLET, "≥"], "points": ["Points", "rating", Visuel.BLEU, "≥"],
-	"rank": ["Classement", "flag", Visuel.TURQUOISE, "≤"], "cash": ["Trésorerie", "money", Visuel.VERT, "≥"]}
-
-## Pastille de choix exclusif avec pictogramme et couleur de la donnée : contour de la couleur au repos ; choisie = aplat
-## crème, pictogramme assombri de sa couleur (la forme pleine dit « choisi », le mot et l'icône disent quoi).
-static func _pastille_choix(texte: String, icone: String, couleur: Color, callback: Callable, chosen: bool) -> Button:
-	var button := C.button(texte, callback)
-	button.set_meta("style_charte", true)
-	button.set_meta("immersive_style_applied", true)
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.custom_minimum_size.y = maxf(28.0, float(C.px(48)))
-	var fond := Charte.IVOIRE if chosen else Color.TRANSPARENT
-	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var style := C.box(fond if state != "hover" or chosen else Charte.PANNEAU_2, couleur if not chosen else Color.TRANSPARENT, Charte.RAYON_PILULE, 18)
-		style.set_border_width_all(0 if chosen else 2)
-		if state == "focus":
-			style.draw_center = false
-			style.border_color = Charte.IVOIRE
-			style.set_border_width_all(2)
-		button.add_theme_stylebox_override(state, Charte.sans_ombre(style))
-	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
-		button.add_theme_color_override(key, Charte.PANNEAU if chosen else Charte.IVOIRE)
-	button.icon = Visuel.picto_texture(icone, couleur.darkened(.45) if chosen else couleur)
-	button.add_theme_constant_override("icon_max_width", C.px(26))
-	return button
-
-## Cibles proposées pour un type de jalon (trois crans) ; la trésorerie part de la trésorerie actuelle.
-static func _cibles(type: String, cash: float) -> Array:
-	match type:
-		"points": return [20, 40, 60]
-		"rank": return [1, 4, 8]
-		"cash":
-			var base := maxf(0.0, snappedf(cash, 50000.0))
-			return [0, int(base), int(snappedf(base * 1.5, 50000.0))] if base > 0 else [0, 250000, 500000]
-	return [5, 10, 15]
-
-## Jalon du conseil en clic direct (S5, accord de Léo via le directeur, 30/11) : le type et l'échéance se choisissent en
-## pastilles (rien n'est envoyé), puis UN clic sur une cible pose le jalon. Aucun champ ni bouton « Fixer ».
-static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: bool) -> void:
-	for enfant in bloc.get_children():
-		bloc.remove_child(enfant)
-		enfant.queue_free()
-	var semaines := int(data.finance.weeksPerSeason)
-	var semaine := int(data.context.week)
-	var season_over: bool = semaine >= semaines
-	var type := str(app.management_ui.get("strategy_jalon_type", "wins"))
-	if not JALONS.has(type): type = "wins"
-	var premiere := mini(semaine + 1, semaines)
-	var echeances: Array = []
-	for valeur in [premiere + int((semaines - premiere) / 3.0), premiere + int((semaines - premiere) * 2 / 3.0), semaines]:
-		if not echeances.has(valeur) and valeur >= premiere: echeances.append(valeur)
-	var echeance := int(app.management_ui.get("strategy_jalon_semaine", semaines))
-	if not echeances.has(echeance): echeance = semaines
-	var rangees: Array = [["Jalon", "flag"], ["Échéance", "calendar"], ["Cible", "target"]]
-	var lignes: Array = []
-	for r: Array in rangees:
-		var ligne := C.h(10)
-		bloc.add_child(ligne)
-		var tete := C.label(str(r[0]).to_upper(), 17, Charte.IVOIRE_2, true, 700)
-		tete.custom_minimum_size.x = C.px(170)
-		ligne.add_child(tete)
-		lignes.append(ligne)
-	var refaire := func(): _jalon(app, bloc, data, locked)
-	for cle: String in JALONS:
-		var j: Array = JALONS[cle]
-		var bouton := _pastille_choix(j[0], j[1], j[2], func():
-			app.management_ui.strategy_jalon_type = cle
-			refaire.call(), cle == type)
-		bouton.name = "BoardObjectiveType_" + cle
-		bouton.disabled = locked or season_over
-		lignes[0].add_child(bouton)
-	for valeur: int in echeances:
-		var bouton := _pastille_choix("S%d" % valeur, "calendar", Charte.IVOIRE_2, func():
-			app.management_ui.strategy_jalon_semaine = valeur
-			refaire.call(), valeur == echeance)
-		bouton.name = "BoardObjectiveWeek_%d" % valeur
-		bouton.disabled = locked or season_over
-		lignes[1].add_child(bouton)
-	var j: Array = JALONS[type]
-	var cibles := _cibles(type, float(data.finance.cash))
-	for i in cibles.size():
-		var valeur: int = cibles[i]
-		var mot := "%s %s" % [j[3], G.euros(valeur) if type == "cash" else G.n(valeur)]
-		var bouton := _pastille_choix(mot, j[1], j[2], func(): _appliquer(app, "club_board_objective", {"type":type, "target":valeur, "deadline":echeance}), false)
-		bouton.name = "BoardObjectiveTarget_%d" % i
-		bouton.disabled = locked or season_over
-		if season_over: bouton.tooltip_text = "Saison terminée"
-		lignes[2].add_child(bouton)
-	if season_over: lignes[2].add_child(Tuile.pastille("Saison terminée", Charte.GRIS_VERT, "clock"))
+	# La feuille de route remplit la page (strategy_projet.gd).
+	page.add_theme_constant_override("separation", C.px(14))
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(page.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
+	Projet.construire(app, page, data, locked, func(commande: String, donnees: Dictionary, engage: bool = false): _appliquer(app, commande, donnees, engage), func(): _organisation(app, data.board))
 
 static func _fans(app: Control, page: Container, data: Dictionary, locked: bool) -> void:
 	var f: Dictionary = data.fans
