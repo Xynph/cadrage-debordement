@@ -505,6 +505,7 @@
       "tests/godot-centre-compact.cjs": 39,
       "tests/godot-centre-parcours-fenetre.cjs": 45,
       "tests/godot-championnats-suivis.cjs": 31,
+      "tests/godot-reglages-images.cjs": 95,
       "tests/godot-chargement-da.cjs": 31,
       "tests/godot-club-da.cjs": 68,
       "tests/godot-club-history-clicks.cjs": 80,
