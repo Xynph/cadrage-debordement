@@ -21,7 +21,7 @@
   ['beziers','Béziers','Béziers Orb XV','BOX','#c75259','Stade des Neuf Écluses',70,2.8,'Top 6'],
   ['biarritz','Biarritz','Biarritz Côte Basque XV','BCX','#d9565a','Parc de la Grande Houle',68,2.5,'Top 8'],
   ['brive','Brive-la-Gaillarde','Brive Corrèze XV','BCV','#d6d8d9','Stade de la Gaillarde',74,3.6,'Jouer le titre'],
-  ['colomiers','Colomiers','Colomiers Colombe XV','CCX','#6ba0d9','Stade des Envols',70,2.6,'Top 6'],
+  ['colomiers','Colomiers','Colomiers Aussonnelle XV','CAX','#6ba0d9','Stade des Envols',70,2.6,'Top 6'],
   ['grenoble','Grenoble','Grenoble Alpes XV','GAX','#d24d56','Stade des Trois Massifs',74,3.4,'Jouer le titre'],
   ['nice','Nice','Nice Riviera XV','NRX','#d95358','Stade des Galets',64,2.0,'Maintien'],
   ['oyonnax','Oyonnax','Oyonnax Haut-Bugey XV','OHX','#cb424a','Stade des Sapins',72,3.0,'Top 6'],

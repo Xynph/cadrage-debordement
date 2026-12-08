@@ -296,6 +296,9 @@ func _build_subnavigation(parent: Container) -> void:
 
 ## Rendu complet de l'écran ; note son état (ScreenRefresh.stamp) quand un nouvel arbre a été construit.
 func _render(remember_ui: bool = true) -> void:
+	# Geste en cours sur un réglage de montant (− / + tenu, saisie ouverte : reglage_montant.gd) : le rendu attend la fin du
+	# geste, sinon la page reconstruite détruirait le bouton tenu ou le champ en cours de frappe.
+	if has_meta("reglage_rendu_retenu") and load("res://ui/immersive08/reglage_montant.gd").rendu_retenu(self): return
 	# Notation du staff : textes et tris de Niveau/Potentiel des vues sans modèle lisent le modèle courant.
 	NotationStaff.modele = model
 	MainRendu.render(self, remember_ui)
@@ -475,12 +478,7 @@ func _update_match() -> void:
 
 func _credits() -> void:
 	_clear_dialogs()
-	var d := AcceptDialog.new()
-	_prepare_dialog(d, 760)
-	preload("res://ui/credits_view.gd").fill(d)
-	add_child(d)
-	ImmersiveDialogs.show_centered(d, Vector2i(900,640))
-	d.confirmed.connect(d.queue_free)
+	preload("res://ui/credits_view.gd").ouvrir(self)
 
 ## Reprise avant le match (décision de Léo, 16/11/2026) : une carrière n'est jamais enregistrée en plein match. Du coup
 ## d'envoi à la validation du résultat (direct, entracte, causeries), quitter fait reprendre la carrière avant le coup

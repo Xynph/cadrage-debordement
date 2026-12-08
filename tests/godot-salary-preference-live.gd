@@ -97,6 +97,13 @@ func ouvrir_contrat(id: String) -> void:
 		await engine_idle()
 		if app.root_content.find_child("Transfert_contrat_grille",true,false) != null: break
 func promise() -> void:
+	# Discussion sujet par sujet (07/12) : une fois le rôle promis, l'offre rouvre au sujet Salaire ; les rôles sont au sujet Rôle.
+	var sujet_role := app.root_content.find_child("Transfert_contrat_sujet_roleLien",true,false) as Button
+	if app.root_content.find_child("Transfert_contrat_role_rotationLien",true,false) == null and sujet_role != null:
+		sujet_role.pressed.emit()
+		for essai in 10:
+			await engine_idle()
+			if app.root_content.find_child("Transfert_contrat_role_rotationLien",true,false) != null: break
 	var cible: Button = null
 	for role in ["titulaire","rotation","espoir","appoint"]:
 		var lien := app.root_content.find_child("Transfert_contrat_role_%sLien" % role,true,false) as Button
@@ -107,9 +114,54 @@ func promise() -> void:
 		cible.pressed.emit()
 		for essai in 20:
 			await engine_idle()
-			if app.root_content.find_child("Transfert_contrat_case_1_0",true,false) is Button: break
-func contrat_carte(duree: int, colonne: int) -> Control:
-	return app.root_content.find_child("Transfert_contrat_case_%d_%d_carte" % [duree, colonne],true,false) as Control
+			if envoi() != null: break
+	var sujet_salaire := app.root_content.find_child("Transfert_contrat_sujet_salaireLien",true,false) as Button
+	if app.root_content.find_child("Transfert_contrat_salaire_valeur",true,false) == null and sujet_salaire != null:
+		sujet_salaire.pressed.emit()
+		for essai in 10:
+			await engine_idle()
+			if app.root_content.find_child("Transfert_contrat_salaire_valeur",true,false) != null: break
+# Écran « discussion sujet par sujet » (07/12) : un seul bouton « Envoyer l'offre » remplace les cases (durée × colonne) ;
+# le salaire se règle (−/+ ou saisie), les paliers de l'ancienne grille restent en méta de la barre « Ta réplique ».
+func envoi() -> Button:
+	var b := app.root_content.find_child("Transfert_contrat_envoyer",true,false) as Button
+	return b if b != null and not b.disabled and not b.is_queued_for_deletion() else null
+func paliers() -> Array:
+	var barre: Node = app.root_content.find_child("Transfert_contrat_grille",true,false)
+	return barre.get_meta("paliers",[]) if barre != null else []
+func reglage_salaire() -> Control:
+	return app.root_content.find_child("Transfert_contrat_salaire",true,false) as Control
+func montant_salaire() -> Label:
+	return app.root_content.find_child("Transfert_contrat_salaire_montant",true,false) as Label
+## Salaire hebdomadaire saisi au réglage (comme le joueur : clic sur le montant, texte, Entrée), puis durée d'une saison.
+func composer(hebdo: int) -> void:
+	var valeur := app.root_content.find_child("Transfert_contrat_salaire_valeur",true,false) as Button
+	if valeur == null: return
+	valeur.pressed.emit()
+	await process_frame
+	var champ := app.root_content.find_child("Transfert_contrat_salaire_saisie",true,false) as LineEdit
+	if champ == null: return
+	# Saisie dans l'unité affichée (07/12/2026) : le joueur tape le montant tel qu'il le lit (mois, an), pas l'hebdomadaire.
+	champ.text = "%.0f" % Salary.exact_value(float(hebdo))
+	champ.text_submitted.emit(champ.text)
+	await engine_idle()
+	var une := app.root_content.find_child("Transfert_contrat_duree_1Lien",true,false) as Button
+	if une != null: une.pressed.emit()
+	for essai in 20:
+		await engine_idle()
+		if envoi() != null and int(envoi().get_meta("saisons",0)) == 1: break
+## Montant tapé au réglage du salaire tel que le joueur le lit dans l'unité choisie.
+const Reglage = preload("res://ui/immersive08/reglage_montant.gd")
+func saisir_affiche(hebdo: int) -> void:
+	var valeur := app.root_content.find_child("Transfert_contrat_salaire_valeur",true,false) as Button
+	if valeur == null: return
+	valeur.pressed.emit()
+	await process_frame
+	var champ := app.root_content.find_child("Transfert_contrat_salaire_saisie",true,false) as LineEdit
+	if champ == null: return
+	champ.text = "%.0f" % Salary.exact_value(float(hebdo))
+	champ.text_submitted.emit(champ.text)
+	await engine_idle()
 ## Montant entier, sans décimales (espaces de milliers permis).
 func is_valid_amount(texte: String) -> bool:
 	var chiffres := texte.replace(" ","").replace(" ","").replace(" ","").replace("€","").strip_edges()
@@ -189,44 +241,74 @@ func run() -> void:
 		await choose_unit(unit)
 		await ouvrir_contrat(id)
 		await promise()
-		var carte := contrat_carte(1, 0)
-		var montant := app.root_content.find_child(str(carte.name).trim_suffix("_carte")+"_montant",true,false) as Label if carte != null else null
+		var carte := reglage_salaire()
+		var montant := montant_salaire()
 		check(montant != null and is_valid_amount(montant.text),"Vrai formulaire sans décimales "+unit+" : "+(montant.text if montant != null else "—"))
-		check(montant != null and montant.text == Salary.amount(int(carte.get_meta("salaire",0))),"Vrai formulaire en centaines "+unit)
+		check(montant != null and carte != null and montant.text == Salary.exact_amount(int(carte.get_meta("valeur",0))),"Montant affiché = montant envoyé "+unit)
 		# Accord de Léo via le directeur, 30/11 : plus de champ prérempli ; la case de sa demande (colonne « DEMANDE », durée
 		# voulue) porte EXACTEMENT le salaire hebdomadaire du moteur (demande du devis, jamais sous finance.salaryFloor) et
 		# l'affiche dans l'unité choisie.
 		var devis: Dictionary = Transfert.devis_libre(app,"",id)
 		var demande_moteur: Dictionary = (devis.get("agent",{}) as Dictionary).get("demande",{}) if devis.get("agent") is Dictionary else {}
 		var source := maxi(int(demande_moteur.get("salaire",-1)), int(app.model.get("finance",{}).get("salaryFloor",1000)))
-		var case_source: Control = null
-		for c: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % int(demande_moteur.get("saisons",0)),"",true,false):
-			if int(c.get_meta("salaire",-1)) == source: case_source = c
-		var montant_source := app.root_content.find_child(str(case_source.name).trim_suffix("_carte")+"_montant",true,false) as Label if case_source != null else null
-		check(not demande_moteur.is_empty() and case_source != null and montant_source != null and montant_source.text == Salary.amount(source),"Formulaire inchangé conserve source exacte "+unit+" (%d €/sem.)" % source)
+		# Raccourci « Demande » (07/12) : porte le salaire de sa demande ; un clic le règle, le montant affiché suit l'unité.
+		# Lire le devis peut redessiner la page : le raccourci est attendu comme un joueur attend l'écran.
+		for essai in 20:
+			if app.root_content.find_child("Transfert_contrat_demande_colonneLien",true,false) != null: break
+			await engine_idle()
+		var case_source: Node = app.root_content.find_child("Transfert_contrat_demande_colonne",true,false)
+		# Le clic redessine la page (nœud libéré) : le salaire porté par le raccourci est lu avant.
+		var salaire_raccourci := int(case_source.get_meta("salaire",-1)) if case_source != null else -1
+		var raccourci := app.root_content.find_child("Transfert_contrat_demande_colonneLien",true,false) as Button
+		if raccourci != null: raccourci.pressed.emit()
+		for essai in 10:
+			await engine_idle()
+			if reglage_salaire() != null and int(reglage_salaire().get_meta("valeur",0)) == source: break
+		var montant_source := montant_salaire()
+		check(not demande_moteur.is_empty() and salaire_raccourci == source and montant_source != null and int(reglage_salaire().get_meta("valeur",0)) == source and montant_source.text == Salary.exact_amount(source),"Formulaire inchangé conserve source exacte "+unit+" (%d €/sem. ; raccourci %s ; réglage %s)" % [source, str(salaire_raccourci) if salaire_raccourci >= 0 else "absent", str(reglage_salaire().get_meta("valeur",-1)) if reglage_salaire() != null else "absent"])
+		# Saisie et − / + dans l'unité affichée (07/12/2026) : le montant tapé se lit dans l'unité choisie et redevient exactement
+		# le même hebdomadaire ; « + » passe au cran suivant de l'unité (100 €/sem. ; 500 €/mois et 5 000 €/an, chiffres ronds).
+		var cible_hebdo := source + 137
+		await saisir_affiche(cible_hebdo)
+		var regle := reglage_salaire()
+		check(regle != null and int(regle.get_meta("valeur",0)) == cible_hebdo and montant_salaire() != null and montant_salaire().text == Salary.exact_amount(cible_hebdo),"Saisie lue dans l'unité "+unit+" (%d €/sem. tapé « %s », réglé %s)" % [cible_hebdo, "%.0f" % Salary.exact_value(float(cible_hebdo)), str(regle.get_meta("valeur",-1)) if regle != null else "absent"])
+		var pas_unite := Reglage.pas_affiche(regle.get_meta("bornes",{}) if regle != null else {"pas":100}, unit)
+		var plus := app.root_content.find_child("Transfert_contrat_salaire_plus",true,false) as Button
+		var avec_plus := plus != null
+		if avec_plus: plus.pressed.emit()
+		await engine_idle()
+		var apres := int(reglage_salaire().get_meta("valeur",0)) if reglage_salaire() != null else -1
+		var affiche_apres := Salary.exact_value(float(apres))
+		var cran_ok := apres == cible_hebdo + 100 if unit == "weekly" else (apres > cible_hebdo and is_zero_approx(fmod(affiche_apres, float(pas_unite))) and affiche_apres - Salary.exact_value(float(cible_hebdo)) <= pas_unite)
+		check(avec_plus and cran_ok and montant_salaire() != null and montant_salaire().text == Salary.exact_amount(apres),"« + » dans l'unité "+unit+" : %s → %s (cran %d, écrit « %s »)" % [Salary.exact_amount(cible_hebdo), Salary.exact_amount(apres), pas_unite, montant_salaire().text if montant_salaire() != null else "—"])
 		await capture("offre-salaire-"+unit+"-1440")
 		Pages.fermer(app);await settle()
 		check(FileAccess.get_sha256(profile)==before,"Annuler formulaire ne modifie pas carrière "+unit)
 	await choose_unit("monthly")
 	await ouvrir_contrat(id)
 	await promise()
-	var basse := contrat_carte(1, 0)
+	# Plus basse offre de l'ancienne grille : premier palier, une saison.
+	var p_bas := paliers()
+	if not p_bas.is_empty(): await composer(int(p_bas[0]))
+	var basse := reglage_salaire()
 	# Accord de Léo via le directeur, 30/11 : plus de champ de saisie ; même exactitude que l'ancien contrôle
 	# (affiché = snappedf(hebdomadaire moteur × 52/12, 100)) sur le montant mensuel de la case, hebdomadaire moteur en méta.
-	var hebdo_moteur := int(basse.get_meta("salaire",0)) if basse != null else 0
-	var montant_case := app.root_content.find_child(str(basse.name).trim_suffix("_carte")+"_montant",true,false) as Label if basse != null else null
+	var hebdo_moteur := int(basse.get_meta("valeur",0)) if basse != null else 0
+	check(not p_bas.is_empty() and hebdo_moteur == int(p_bas[0]),"Palier bas réglé (%d €/sem.)" % hebdo_moteur)
+	var montant_case := montant_salaire()
 	var affiche := montant_case.text.replace(" ","").replace(" ","").replace(" ","").replace("€","").strip_edges() if montant_case != null else ""
-	check(hebdo_moteur > 0 and affiche.is_valid_int() and int(affiche) == int(snappedf(float(hebdo_moteur)*52.0/12.0,100.0)),"Montant moteur exact sans édition en mensuel (%d €/sem. → %s)" % [hebdo_moteur, montant_case.text if montant_case != null else "—"])
+	check(hebdo_moteur > 0 and affiche.is_valid_int() and int(affiche) == int(Salary.exact_value(float(hebdo_moteur))) and roundi(float(affiche) * 12.0 / 52.0) == hebdo_moteur,"Montant moteur exact sans édition en mensuel, affiché = envoyé (%d €/sem. → %s)" % [hebdo_moteur, montant_case.text if montant_case != null else "—"])
 	var periode: Node = app.root_content.find_child("Transfert_contrat_grille",true,false)
-	check(periode != null and " | ".join(texts(periode)).contains("mois"),"Saisie dans unité choisie")
-	var montant_bas := app.root_content.find_child(str(basse.name).trim_suffix("_carte")+"_montant",true,false) as Label if basse != null else null
+	check(periode != null and " | ".join(texts(periode)).to_lower().contains("mois"),"Saisie dans unité choisie")
+	var montant_bas := montant_salaire()
 	check(montant_bas != null and is_valid_amount(montant_bas.text),"Vrai formulaire sans décimales monthly commande réelle")
-	check(montant_bas != null and montant_bas.text == Salary.amount(int(basse.get_meta("salaire",0))),"Vrai formulaire en centaines monthly contre-offre")
+	check(montant_bas != null and montant_bas.text == Salary.exact_amount(int(basse.get_meta("valeur",0))),"Montant affiché = montant envoyé monthly contre-offre")
 	var cash: Variant=app.model.finance.cash
 	var roster_count: int=app.model.squad.size()
 	check(FileAccess.get_sha256(profile)==before,"Modifier saisie mensuelle sans débit ni écriture")
-	var hebdo_bas := int(basse.get_meta("salaire",0)) if basse != null else 0
-	var bouton := app.root_content.find_child("Transfert_contrat_case_1_0",true,false) as Button
+	var hebdo_bas := int(basse.get_meta("valeur",0)) if basse != null else 0
+	var bouton := envoi()
+	check(bouton != null and int(bouton.get_meta("salaire",0)) == hebdo_bas and int(bouton.get_meta("saisons",0)) == 1,"Offre basse prête à partir (palier bas, une saison)")
 	if bouton != null: bouton.pressed.emit()
 	await attendre_affaire(id, 1)
 	var a := Transfert.affaire_du_joueur(app,id)
@@ -245,18 +327,20 @@ func run() -> void:
 	check(found,"Commande persistée conserve %d euros HEBDO, pas le mensuel" % hebdo_bas)
 	await choose_unit("annual")
 	await ouvrir_contrat(id)
-	var haute: Control = null
-	var colonne_haute := 0
-	for colonne in range(4,-1,-1):
-		haute = contrat_carte(1, colonne)
-		colonne_haute = colonne
-		if haute != null and app.root_content.find_child("Transfert_contrat_case_1_%d" % colonne,true,false) != null: break
-	var montant_haut := app.root_content.find_child(str(haute.name).trim_suffix("_carte")+"_montant",true,false) as Label if haute != null else null
+	# Plus haute offre de l'ancienne grille : dernier palier, une saison.
+	for essai in 20:
+		await engine_idle()
+		if not paliers().is_empty(): break
+	var p_haut := paliers()
+	if not p_haut.is_empty(): await composer(int(p_haut[-1]))
+	var haute := reglage_salaire()
+	var montant_haut := montant_salaire()
 	check(montant_haut != null and is_valid_amount(montant_haut.text),"annual commande réelle : "+(montant_haut.text if montant_haut != null else "—"))
-	check(montant_haut != null and montant_haut.text == Salary.amount(int(haute.get_meta("salaire",0))),"%d hebdo affichés en annuels" % (int(haute.get_meta("salaire",0)) if haute != null else 0))
-	var hebdo_haut := int(haute.get_meta("salaire",0)) if haute != null else 0
+	check(montant_haut != null and haute != null and montant_haut.text == Salary.amount(int(haute.get_meta("valeur",0))),"%d hebdo affichés en annuels" % (int(haute.get_meta("valeur",0)) if haute != null else 0))
+	var hebdo_haut := int(haute.get_meta("valeur",0)) if haute != null else 0
 	for essai in 3:
-		var case_haute := app.root_content.find_child("Transfert_contrat_case_1_%d" % colonne_haute,true,false) as Button
+		if essai > 0 and not p_haut.is_empty(): await composer(int(p_haut[-1]))
+		var case_haute := envoi()
 		if case_haute == null: break
 		var n := int(Transfert.affaire_du_joueur(app,id).get("propositions",{}).get("n",0))
 		case_haute.pressed.emit()

@@ -5,6 +5,7 @@ extends "res://ui/immersive08/competition_classement.gd"
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const FenetreVisuelle = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const CompetitionTag = preload("res://ui/competition_tag.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 
 func _filtre(parent: Node, area: Rect2, caption: String, selected: bool, callback: Callable, id: String) -> Button:
 	var button := _lien(parent, area, caption, callback, id, 21, selected)
@@ -28,7 +29,7 @@ func _calendar() -> void:
 			app._render(false), "CalendarFilter_" + str(spec[2]))
 		x += int(spec[0]) + 12
 	_selections_du_club(panel, x + 20.0)
-	var visible := fixtures.filter(func(fixture: Dictionary): return selected == "all" or bool(fixture.get("played", false)) == (selected == "played"))
+	var visible := Amicaux.avec(app.model, fixtures).filter(func(fixture: Dictionary): return selected == "all" or bool(fixture.get("played", false)) == (selected == "played"))
 	D.text(panel, LEFT - 24, 88, P.plural(visible.size(), "rencontre", "rencontres"), 20, C.MUTED, 500, 240, HORIZONTAL_ALIGNMENT_RIGHT)
 	var period := "DATE / PHASE" if international else "JOURNÉE / PHASE"
 	for spec: Array in [[19, period, 230], [296, "ADVERSAIRE", 430], [650, "LIEU", 290], [954, "COMPÉTITION", 185], [LEFT - 157, "RÉSULTAT", 140]]:
@@ -131,7 +132,8 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 	var line_height := 34 if compact else 48
 	var date := _date(fixture)
 	var venue := _venue_name(fixture)
-	var competition := _competition_name(fixture)
+	var amical := str(fixture.get("competitionId", "")) == "amical"
+	var competition := CompetitionTag.texte("amical", app.model) if amical else _competition_name(fixture)
 	var period := _fixture_label(fixture) if date.is_empty() else date
 	var row := Button.new()
 	row.name = "CalendarFixture_" + str(fixture.get("id", y))
@@ -163,15 +165,15 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 	var middle := line_height / 2.0 + 7
 	var fid := str(fixture.get("id", y)).validate_node_name()
 	if compact:
-		D.text(row, 12, middle, _round_code(fixture), 19, CompetitionTag.couleur(competition_id, app.model), 700, 66)
+		D.text(row, 12, middle, "A%d" % int(fixture.get("numero", 1)) if amical else _round_code(fixture), 19, CompetitionTag.couleur(competition_id, app.model), 700, 66)
 		var short_label := D.text(row, 72, middle, _short_date(fixture) if not _short_date(fixture).is_empty() else _fixture_label(fixture), 19, C.IVORY, 600, 0)
-		if not date.is_empty(): D.line(row, Vector2(72, middle + 4), Vector2(72 + short_label.size.x / C.density, middle + 4), Charte.IVOIRE_3)
+		if not date.is_empty() and not amical: D.line(row, Vector2(72, middle + 4), Vector2(72 + short_label.size.x / C.density, middle + 4), Charte.IVOIRE_3)
 		_crest(row, opponent, Rect2(170, (line_height - 26) / 2.0, 26, 26))
 		D.text(row, 204, middle, G.club_name(opponent), 20, C.IVORY, 700, 236)
 		D.text(row, 444, middle, _location(fixture, true), 19, C.MUTED, 500, 96)
 		var theirs := 0
 		for club: Dictionary in _own_league_rows():
-			if club.id == opponent.get("id") and P.standings_open(club): theirs = int(club.get("rank", 0))
+			if not amical and club.id == opponent.get("id") and P.standings_open(club): theirs = int(club.get("rank", 0))
 		if theirs > 0: D.text(row, 546, middle, _ordinal(theirs), 19, C.MUTED, 500, 46)
 		var code := _fixture_outcome(fixture)
 		var score := _score(fixture, own.id)
@@ -192,7 +194,8 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 				row.add_child(go)
 				D.place(go, Rect2(width - 140, 0, 136, line_height))
 		_entity_area(row, Rect2(166, 0, 278, line_height), {"kind":"club", "id":str(opponent.get("id", ""))}, "CalendarOpponent_" + fid, "Ouvrir le club · " + G.club_name(opponent))
-		if not date.is_empty():
+		# Amical : la date ne renvoie nulle part (le calendrier d’entraînement ne le porte pas encore).
+		if not date.is_empty() and not amical:
 			_entity_area(row, Rect2(8, 0, 156, line_height), {"kind":"date", "id":str(fixture.get("date", ""))}, "CalendarDate_" + fid, "Voir la date dans le calendrier · " + date)
 		return
 	if date.is_empty():
@@ -200,12 +203,12 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 	else:
 		var date_label := D.text(row, 16, middle - 7, date, 21, C.IVORY, 600, 232)
 		date_label.name = "CalendarFixtureDate"
-		D.text(row, 16, middle + 11, _dated_phase(fixture), 16, C.MUTED, 500, 232)
+		D.text(row, 16, middle + 11, "Amical · %d/%d" % [int(fixture.get("numero", 1)), int(fixture.get("total", 1))] if amical else _dated_phase(fixture), 16, CompetitionTag.couleur("amical", app.model) if amical else C.MUTED, 500, 232)
 	var emblem_x := 250
 	_crest(row, opponent, Rect2(emblem_x, (line_height - 34) / 2.0, 34, 34))
 	D.text(row, emblem_x + 45, middle, G.club_name(opponent), 24, C.IVORY, 600, 340)
 	_entity_area(row, Rect2(emblem_x, 0, 445, line_height), {"kind":"club", "id":str(opponent.get("id", ""))}, "CalendarOpponent_" + fid, "Ouvrir le club · " + G.club_name(opponent))
-	if not date.is_empty():
+	if not date.is_empty() and not amical:
 		_entity_area(row, Rect2(12, 0, 232, line_height), {"kind":"date", "id":str(fixture.get("date", ""))}, "CalendarDate_" + fid, "Voir la date dans le calendrier · " + date)
 	var place_x := 650
 	var location_kind := _location_kind(fixture)
@@ -217,7 +220,7 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 	else:
 		var lieu := venue if not venue.is_empty() else _location(fixture)
 		D.text(row,place_x+25,middle,lieu,_taille_dans(lieu, 262.0, 21, 500),C.IVORY,500,262)
-	CompetitionTag.build(row, Rect2(954, 0, 360, line_height), competition_id, app.model, {"texte": World.short_name(competition_id, competition, app.model), "taille": 21, "poids": 700, "logo": 40, "nom": "CalendarCompetitionTag_" + fid})
+	CompetitionTag.build(row, Rect2(954, 0, 360, line_height), competition_id, app.model, {"texte": competition if amical else World.short_name(competition_id, competition, app.model), "taille": 21, "poids": 700, "logo": 40, "nom": "CalendarCompetitionTag_" + fid})
 	_entity_area(row, Rect2(954,0,360,line_height), {"kind":"competition", "id":competition_id}, "CalendarCompetition_" + fid, "Voir le classement · " + competition)
 	var result_x := width - 157
 	var code := _fixture_outcome(fixture)

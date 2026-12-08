@@ -212,6 +212,7 @@ func run() -> void:
 	await article_compte_rendu(report)
 	await essai_apres_mi_temps(report)
 	await frise_rangee_chargee()
+	await match_a_beaucoup_essais()
 	await bandeau_feuille_incomplete()
 	finish()
 
@@ -243,6 +244,27 @@ func frise_rangee_chargee() -> void:
 		await touche(KEY_ESCAPE)
 	app.model.decisions.report.essais = origine
 	destinations.append("Frise chargée : sept essais d'un camp sans chevauchement")
+
+## 1280×720, match très prolifique (cas figé : 11 essais, rouge sur main le 08/12/2026, puis 16) : la liste des essais
+## allonge la carte, la fenêtre et son contenu restent entiers à l'écran.
+func match_a_beaucoup_essais() -> void:
+	var origine: Array = (app.model.decisions.report.get("essais", []) as Array).duplicate(true)
+	await taille(Vector2i(1280, 720))
+	for nombre: int in [11, 16]:
+		var essais: Array = []
+		for i in nombre: essais.append({"minute": 3 + i * 4, "side": i % 2, "id": null, "name": "Tom ESSAI", "origin": "j", "zone": 30})
+		app.model.decisions.report.essais = essais
+		var avant := await avant_match()
+		if avant == null or not await ouvrir_bilan("%d essais" % nombre): continue
+		var panneau := app.find_child(Bilan.FENETRE + "Panneau", true, false) as Control
+		check(panneau != null and ecran().encloses(rect(panneau)), "1280x720 · %d essais : fenêtre entière à l'écran %s" % [nombre, rect(panneau) if panneau != null else Rect2()])
+		if panneau != null:
+			for c: Control in panneau.find_children("Bilan*", "Control", true, false) + panneau.find_children("CompteRenduCarte", "Control", true, false):
+				if c.is_visible_in_tree() and c.size.x > 0: check(rect(panneau).grow(1).encloses(rect(c)), "1280x720 · %d essais : %s dans la fenêtre %s" % [nombre, c.name, rect(c)])
+		await capture("fenetre-%d-essais-1280x720" % nombre)
+		await touche(KEY_ESCAPE)
+	app.model.decisions.report.essais = origine
+	destinations.append("Fenêtre 1280×720 à 11 et 16 essais : entière à l'écran")
 
 ## 1280×720, feuille incomplète (erreur longue, coup d'envoi verrouillé) : tout le bandeau reste à l'écran, sans
 ## chevauchement (MatchKickoff sorti de l'écran les 21 et 22/11 selon l'état de la feuille du match joué).

@@ -139,17 +139,14 @@ func run() -> void:
 	var lettres_niveau: Array = app.find_children("RosterLevel", "", true, false)
 	check(not lettres_niveau.is_empty() and lettres_niveau.all(func(n: Node) -> bool: return str(n.get_meta("lettre", "")) in preload("res://ui/notation_staff.gd").LETTRES and absf((n as Control).size.x - (n as Control).size.y) < 1.0), "Colonne Niveau : lettre du staff en pastille ronde (%d lignes)" % lettres_niveau.size())
 
-	# Infobulle « Équilibre par poste » : un Control (pas une fenêtre), disparaît à la sortie.
-	var aptes := app.find_child("EffectifTuileAptes", true, false) as Button
-	aptes.mouse_entered.emit()
-	await settle()
+	# Fenêtre « Équilibre par poste » (maquette du 07/12) : un Control (pas une fenêtre), ouverte au clic sur Aptes, fermée par sa croix.
+	await press("EffectifTuileAptes")
 	var bulle := app.get_node_or_null("EquilibrePostes") as Control
-	check(bulle != null and bulle.is_visible_in_tree(), "Survol d'Aptes : infobulle Équilibre par poste")
-	check(bulle != null and bulle.find_children("*", "Label", true, false).size() >= 11 * 4, "Infobulle : onze postes, effectif, aptes, fins")
-	check(windows(app).is_empty(), "Infobulle : aucune fenêtre")
-	aptes.mouse_exited.emit()
-	await settle()
-	check(app.get_node_or_null("EquilibrePostes") == null, "L'infobulle se ferme à la sortie")
+	check(bulle != null and bulle.is_visible_in_tree(), "Clic sur Aptes : fenêtre Équilibre par poste")
+	check(bulle != null and bulle.find_children("EquilibreLigne*", "Button", true, false).size() == 11, "Fenêtre : onze postes")
+	check(windows(app).is_empty(), "Équilibre : aucune fenêtre")
+	await press("EquilibreFermer")
+	check(app.get_node_or_null("EquilibrePostes") == null, "La croix ferme l'équilibre par poste")
 
 	# Puces : chaque puce filtre réellement, avec son compteur.
 	for id in ["tous", "avants", "arrieres", "indisponibles", "fin", "surveiller"]:
@@ -163,7 +160,8 @@ func run() -> void:
 	await press("EffectifTuileIndisponibles")
 	check(player_rows().size() == unavailable, "Tuile Indisponibles = puce Indisponibles")
 	await press("EffectifTuileAptes")
-	check(player_rows().size() == squad.size() - unavailable, "Tuile Aptes ne garde que les aptes")
+	await press("EquilibreAptes")
+	check(player_rows().size() == squad.size() - unavailable, "Tuile Aptes puis le compte : que les aptes")
 	await press("RosterChip_tous")
 	check(player_rows().size() == squad.size(), "Puce Tous : tout le groupe")
 	check(windows(app).is_empty(), "Puces et tuiles : aucune fenêtre ouverte")
