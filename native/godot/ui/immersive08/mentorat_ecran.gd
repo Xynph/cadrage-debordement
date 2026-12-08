@@ -343,7 +343,7 @@ static func _ouvrir_jeune(app: Control, id: String) -> void:
 
 static func _ouvrir_mentor(app: Control, id: String) -> void:
 	if app.get("navigation_controller") == null: return
-	app.navigation_controller.open_entity({"kind": "staff", "id": id, "section": ""})
+	app.navigation_controller.open_entity({"kind": "staff", "id": id, "section": "", "retour": "mentorat"})
 
 static func _activation(app: Control, panneau: Control, data: Dictionary) -> void:
 	_titre(panneau, 18, "Duos en cours", "people")

@@ -58,7 +58,7 @@ test('changer la qualité garde la ligne du duo à sa place',()=>{
 test('un jeune parti clôt le duo à l’entraînement suivant, sur la valeur suivie pendant le duo, avec son nom',()=>{
  const h=setup(),r=h.r;demarrer(h);r('for(let i=1;i<4;i++){S.round=i;if(i===2)p.dev.specialization.xp=.49;developmentTraining(p,"normal",0)}');
  const nom=r('p.name');
- r('var autre=S.development.academy.find(x=>x!==p);S.development.academy=S.development.academy.filter(x=>x!==p);p.skills.scrum-=20;S.round=4;developmentTraining(autre,"normal",0)');
+ r('S.development.academy=S.development.academy.filter(x=>x!==p);p.skills.scrum-=20;S.round=4;S.trained=false;trainWeek()');
  assert.deepEqual(json(h,'S.staffMentoring.assignments'),[]);
  assert.deepEqual(json(h,'S.mentoratSuivi.termines.map(t=>[t.motif,t.seances,t.evolution,t.saison,t.semaine,t.playerName])'),[['jeune',3,1,1,4,nom]]);
  assert.equal(json(h,'mentor.project().termines[0].playerName'),nom,'jamais un identifiant');
@@ -66,7 +66,7 @@ test('un jeune parti clôt le duo à l’entraînement suivant, sur la valeur su
 });
 test('un jeune prêté ne clôt pas son duo',()=>{
  const h=setup(),r=h.r;demarrer(h);semaine(h,1);
- r('var autre=S.development.academy.find(x=>x!==p);S.development.academy=S.development.academy.filter(x=>x!==p);S.v78to81={loans:[{id:p.id,from:0,to:1,season:S.season}]};S.round=2;developmentTraining(autre,"normal",0)');
+ r('S.development.academy=S.development.academy.filter(x=>x!==p);S.v78to81={loans:[{id:p.id,from:0,to:1,season:S.season}]};S.round=2;S.trained=false;trainWeek()');
  assert.equal(json(h,'S.staffMentoring.assignments').length,1);assert.equal(json(h,'S.mentoratSuivi.termines').length,0);
 });
 test('les 25 ans au passage de saison closent le duo, daté de la saison finie',()=>{
@@ -76,7 +76,7 @@ test('les 25 ans au passage de saison closent le duo, daté de la saison finie',
 });
 test('sans la marque, un départ ne clôt rien',()=>{
  const h=setup(),r=h.r;demarrer(h);semaine(h,1);
- r('var nativeAncienMentoratSuivi=true;S.staffCareer.people[0][0].clubId=null;S.round=2;developmentTraining(p,"normal",0)');
+ r('var nativeAncienMentoratSuivi=true;S.staffCareer.people[0][0].clubId=null;S.round=2;S.trained=false;trainWeek()');
  assert.equal(json(h,'S.staffMentoring.assignments').length,1);assert.equal(json(h,'S.mentoratSuivi.termines').length,0);
 });
 test('ligne de journal sans la marque mentoratSuivi : rien n’est écrit, progression identique',()=>{
@@ -89,4 +89,19 @@ test('la projection donne à l’écran âge, blessure, plan prioritaire et acqu
  const h=setup(),r=h.r;demarrer(h);r('p.injury=2;p.dev.specialization.xp=.2;CDYouthDevelopment.enable(S);CDYouthDevelopment.setPlan(S,p.id,"specialist","scrum")');
  const v=json(h,'mentor.project()'),j=v.players.find(x=>x.id===r('p.id'));
  assert.deepEqual([j.age,j.blesse,j.planPrioritaire,j.focus],[19,true,true,'scrum']);assert.equal(v.assignments[0].blesse,true);assert.equal(v.assignments[0].reason,'Plan individuel prioritaire');
+});
+test('les départs sont cherchés une fois par semaine d’entraînement, jamais à chaque joueur',()=>{
+ // Chaque passe lit la marque de rejeu : une semaine complète de la ligue doit en lire une poignée, pas des milliers.
+ const h=setup(),r=h.r;demarrer(h);r('var lectures=0;Object.defineProperty(globalThis,"nativeAncienMentoratSuivi",{configurable:true,get(){lectures++;return false;}})');
+ const joueurs=r('S.clubs.reduce((n,c)=>n+c.players.length,0)');assert.ok(joueurs>200);
+ r('S.trained=false;trainWeek();trainWeek()');
+ assert.ok(r('lectures')>0&&r('lectures')<=12,'lectures : '+r('lectures')+' pour '+joueurs+' joueurs');
+});
+test('un duo sans aucune séance reste inscrit quand le mentor ou le jeune part',()=>{
+ for(const [depart,motif] of [['S.staffCareer.people[0][0].clubId=null','mentor'],['S.development.academy=S.development.academy.filter(x=>x!==p)','jeune']]){
+  const h=setup(),r=h.r;demarrer(h);r(depart+';S.trained=false;trainWeek()');
+  assert.deepEqual(json(h,'S.mentoratSuivi.termines.map(t=>[t.motif,t.seances,t.evolution])'),[[motif,0,null]]);
+ }
+ const h=setup();demarrer(h);h.command('staff_mentor_remove',{staffId:'mentor:test'});
+ assert.equal(json(h,'S.mentoratSuivi.termines').length,0,'libéré par le manager sans séance : rien');
 });

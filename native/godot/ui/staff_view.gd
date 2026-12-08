@@ -80,9 +80,14 @@ static func _profile(app: Control, parent: Container, person: Dictionary) -> voi
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.set_meta("staff_id", str(person.id))
 	scroll.add_child(list)
-	var back := Career.lien("← Retour à l’annuaire", func():
+	# Fiche ouverte depuis le Mentorat : le lien (et Échap, raccourcis_clavier.gd) y ramène.
+	var mentorat := str(app.management_ui.get("retour_mentorat", "")) == str(person.id)
+	var back := Career.lien("← Retour au Mentorat" if mentorat else "← Retour à l’annuaire", func():
 		reading(app).navigation_id = ""
-		app._render(false), "StaffProfileDirectory", 18)
+		if mentorat:
+			app.management_ui.erase("retour_mentorat")
+			load("res://ui/immersive08/club_pages.gd").ouvrir(app, "mentorat")
+		else: app._render(false), "StaffProfileMentorat" if mentorat else "StaffProfileDirectory", 18)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	list.add_child(back)
 	var heading := Career.rangee(20)

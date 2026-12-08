@@ -101,6 +101,15 @@ func verifier_fiches(mentor: String) -> void:
 	if not verifier(mentorat_affiche(), "Précédent revient de la fiche du mentor au Mentorat"): Pages.ouvrir(app, "mentorat")
 	await poser()
 	for retour: String in ["Échap", "lien"]:
+		if not await clic_souris("MentoratDuoMentor_0"): return
+		var lien := app.root_content.find_child("StaffProfileMentorat", true, false) as Button
+		verifier(lien != null and lien.text.contains("Retour au Mentorat"), "La fiche du mentor annonce son retour au Mentorat")
+		if retour == "Échap": await touche_clavier(KEY_ESCAPE)
+		elif not await clic_souris("StaffProfileMentorat"): return
+		if not verifier(mentorat_affiche(), "%s : retour de la fiche du mentor au Mentorat" % retour):
+			Pages.ouvrir(app, "mentorat")
+			await poser()
+	for retour: String in ["Échap", "lien"]:
 		if not await clic_souris("MentoratFiche_0"): return
 		var lien := app.root_content.find_child("PlayerBackToSquad", true, false) as Button
 		if not verifier(lien != null and lien.text.contains("Mentorat"), "La fiche du jeune annonce son retour au Mentorat (%s)" % (lien.text if lien != null else "absente")): pass

@@ -184,6 +184,11 @@ func _retour() -> bool:
 	if is_instance_valid(club_retour) and club_retour.is_visible_in_tree():
 		club_retour.pressed.emit()
 		return true
+	# Fiche d'un mentor ouverte depuis le Mentorat : Échap y revient.
+	var mentorat: Button = app.root_content.find_child("StaffProfileMentorat", true, false) as Button
+	if is_instance_valid(mentorat) and mentorat.is_visible_in_tree():
+		mentorat.pressed.emit()
+		return true
 	# Sous-page de Classements (rencontre, archives des saisons) : Échap revient au classement.
 	var classement_retour: Button = app.root_content.find_child("CompetitionPageBack", true, false) as Button
 	if is_instance_valid(classement_retour) and classement_retour.is_visible_in_tree():

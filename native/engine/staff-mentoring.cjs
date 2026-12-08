@@ -3,9 +3,9 @@ const files=Object.freeze([]),commands=Object.freeze(['staff_mentoring_enable','
 // Serialized with the closed native manifest. No new XP, RNG, fees or salary.
 // Suivi des duos (écran « Mentorat des jeunes », 08/12/2026) : S.mentoratSuivi garde les faits vus à partir de maintenant,
 // jamais reconstitués : par duo en cours les noms, la qualité au départ, un relevé par semaine d'entraînement (9 derniers)
-// et les séances du duo ; à la fin d'un duo qui a eu au moins une séance, une ligne « terminé » (motif, séances, sens de
-// l'évolution relevée pendant le duo). Un départ (jeune ou mentor) et les 25 ans closent le duo suivi à l'entraînement
-// suivant ou au passage de saison (daté alors de la saison finie) ; un prêt ne le clôt pas. Rejeu
+// et les séances du duo ; à la fin du duo, une ligne « terminé » (motif, séances, sens de l'évolution relevée pendant le
+// duo), sauf si le manager change ou libère un duo sans aucune séance. Un départ (jeune ou mentor) et les 25 ans closent
+// le duo suivi à la semaine d'entraînement suivante ou au passage de saison (daté alors de la saison finie) ; un prêt ne le clôt pas. Rejeu
 // (action-journal.cjs) : une ligne de journal sans la marque `mentoratSuivi` n'écrit rien (nativeAncienMentoratSuivi,
 // worker.cjs). L'écran ne reçoit jamais la valeur d'une qualité : la courbe part en hauteurs relatives au départ.
 function factory(){
@@ -70,7 +70,8 @@ function factory(){
   if(ancien())return;
   const st=suivi(s),c=courbe(s,a),staffName=nomMentor(s,a),playerName=nomJeune(s,a);
   st.courbes=st.courbes.filter(x=>x.staffId!==a.staffId);
-  if(c&&!c.seances)return;
+  // Essai du manager sans aucune séance : rien à raconter. Un départ s'inscrit toujours.
+  if(c&&!c.seances&&['libere','remplace','qualite'].includes(motif))return;
   // Sens relevé pendant le duo : jamais la valeur actuelle d'un joueur parti ailleurs.
   const fin=c?.points.at(-1)?.[2];
   st.termines.push({staffId:a.staffId,staffName,playerId:a.playerId,playerName,focus:a.focus,clubId:a.clubId,saison:quand?quand[0]:s.season,semaine:quand?Math.min(100,Math.max(0,quand[1]|0)):week(s),seances:c?c.seances:null,motif,evolution:c&&c.base!==null&&fin!==undefined?Math.sign(fin-c.base):null});
@@ -149,11 +150,16 @@ function factory(){
    assignments:enabled?st.assignments.filter(a=>a.clubId===s.club).map(a=>{const p=players(s).find(p=>p.id===a.playerId),m=staff(s).find(m=>m.id===a.staffId),e=experience(s,a);const reason=!available(s,m)?'Mentor parti, contrat terminé ou rôle incompatible':!p?'Jeune sorti du club':!eligible(p)?'Âge ou progression annuelle incompatible':developmentFocusValue(p)!==a.focus?'Qualité individuelle modifiée':explicit(s,p)?'Plan individuel prioritaire':'';const c=courbe(s,a);return {...copy(a),playerName:nomJeune(s,a),staffName:nomMentor(s,a),focusLabel:libelle(a.focus),sessions:e.sessions.length,targetShare:share(s,a),active:!reason,reason,blesse:!!p?.injury,courbe:hauteurs(c),tendance:c&&c.points.length?sens(c,p,a.focus):null,observations:copy(e.sessions)};}):[]};
  }
  function installHooks(){
+  // Départs et 25 ans : une seule passe par semaine d'entraînement (jamais par joueur : toute la ligue s'entraîne).
+  if(typeof trainWeek==='function'&&!trainWeek.__mentoratSemaine){
+   const semaine=trainWeek;
+   const suite=function(){const s=state();if(s&&!s.trained&&!s.live&&s.phase==='league')constater(s);return semaine.apply(this,arguments);};
+   Object.assign(suite,semaine);suite.__mentoratSemaine=true;trainWeek=suite;
+  }
   if(typeof developmentTraining!=='function'||developmentTraining.__nativeMentoring)return true;
   const original=developmentTraining;
   const wrapped=function(p,mode,ci=null){
-   const s=state();if(s&&!s.live&&s.phase==='league')constater(s);
-   const suivi_=s&&!s.live&&s.phase==='league'&&active(s)?s.staffMentoring.assignments.find(a=>a.playerId===p?.id&&a.clubId===s.club):null;
+   const s=state(),suivi_=s&&!s.live&&s.phase==='league'&&active(s)?s.staffMentoring.assignments.find(a=>a.playerId===p?.id&&a.clubId===s.club):null;
    // Duo en cours (même en sommeil) dont le mentor et le jeune sont toujours là : relevé de la qualité après la semaine.
    const observe=suivi_&&!rupture(s,suivi_)&&players(s).includes(p)?suivi_:null,avant=observe?valeur(p,observe.focus):null;
    const a=s&&!s.live&&s.phase==='league'&&mode!=='repos'&&!p.injury?assignment(s,p):null;
