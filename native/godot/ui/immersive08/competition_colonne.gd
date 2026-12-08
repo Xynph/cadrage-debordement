@@ -47,19 +47,24 @@ func _ta_place(y: float) -> float:
 		seen[club.id] = true
 		gaps.append(club)
 	var tile_w := (RIGHT - 48 - 2 * 12) / 3.0
+	# Petite fenêtre, ou nom qui passerait à la ligne : « sur le … » monte à côté de l'écart et le nom a deux lignes à lui.
+	var serre: bool = C.dense() or gaps.slice(0, 3).any(func(club: Dictionary): return D.title_lines(C.font(500), G.club_name(club), C.font_px(16), C.px(tile_w - 20)) > 1)
+	var tile_h := 100.0 if serre else 84.0
 	for i in mini(gaps.size(), 3):
 		var club: Dictionary = gaps[i]
 		var delta := int(float(row.get("points", 0)) - float(club.get("points", 0)))
 		var tile_x := 24 + i * (tile_w + 12)
-		var tile := D.rect(card, Rect2(tile_x, 206, tile_w, 84), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+		var tile := D.rect(card, Rect2(tile_x, 194 if serre else 206, tile_w, tile_h), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		tile.name = "CompetitionGap_%d" % i
 		var signed := "+%d" % delta if delta > 0 else str(delta)
-		var value := D.text(tile, 14, 40, signed, 40, C.IVORY, 800, tile_w - 20)
+		var value := D.text(tile, 14, 30 if serre else 40, signed, 30 if serre else 40, C.IVORY, 800, 0 if serre else tile_w - 20)
 		value.add_theme_font_override("font", Charte.TITRE_GRAS)
-		D.text(tile, 14, 58, "sur le %s" % _ordinal(int(club.get("rank", 0))), 16, C.MUTED, 600, tile_w - 20)
-		D.fit_title(D.text(tile, 14, 78, G.club_name(club), 16, C.MUTED, 500, tile_w - 20), tile_w - 20, 30, 2, 13)
-		D.text(tile, tile_w - 14, 40, "→", 24, C.MUTED, 700, 30, HORIZONTAL_ALIGNMENT_RIGHT)
-		var link := _entity_area(tile, Rect2(0, 0, tile_w, 84), {"kind":"club", "id":str(club.id)}, "CompetitionGapLink_%d" % i, "Ouvrir le club · " + G.club_name(club))
+		var after := 14.0
+		if serre: after += Charte.TITRE_GRAS.get_string_size(signed, HORIZONTAL_ALIGNMENT_LEFT, -1, value.get_theme_font_size("font_size")).x / C.density + 10.0
+		D.text(tile, after, 30 if serre else 58, "sur le %s" % _ordinal(int(club.get("rank", 0))), 16, C.MUTED, 600, tile_w - after - 4)
+		D.fit_title(D.text(tile, 14, 92 if serre else 78, G.club_name(club), 16, C.MUTED, 500, tile_w - 20), tile_w - 20, 62 if serre else 30, 2, 13)
+		if not serre: D.text(tile, tile_w - 14, 40, "→", 24, C.MUTED, 700, 30, HORIZONTAL_ALIGNMENT_RIGHT)
+		var link := _entity_area(tile, Rect2(0, 0, tile_w, tile_h), {"kind":"club", "id":str(club.id)}, "CompetitionGapLink_%d" % i, "Ouvrir le club · " + G.club_name(club))
 		if link != null:
 			link.tooltip_text = "Ouvrir le club · " + G.club_name(club)
 			load("res://ui/retour_tuile.gd").brancher(link, tile, C.px(Charte.RAYON_CARTE))
@@ -208,6 +213,9 @@ func _bas_gauche() -> void:
 		left_bottom = y + 211
 		return
 	var results: Array = season_results.filter(func(result: Dictionary): return _competition_id(result, league.id) == league.id and result.get("pair") is Array and result.get("score") is Array).slice(0, 5)
+	# Tableau long (16 clubs) : un ou deux résultats de moins plutôt qu'une barre de défilement (bas de la colonne de droite : 1268).
+	var place := floori((1268.0 - y - 82 - GAP - 130) / 34.0)
+	if mode == "league" and place >= 3: results = results.slice(0, place)
 	var height := 70 + maxi(1, results.size()) * 34 + 12
 	var recent := _panel(self, Rect2(0, y, LEFT, height), "DERNIERS RÉSULTATS", "", "CompetitionRecentResults")
 	for i in results.size():
