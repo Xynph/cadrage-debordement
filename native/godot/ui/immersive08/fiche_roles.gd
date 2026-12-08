@@ -20,6 +20,7 @@ const R = preload("res://ui/immersive08/reperes.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
+const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 
 const CLE := Charte.CONDITION
 const UTILE := Charte.MORAL
@@ -354,34 +355,220 @@ static func apprendre(card: Control, app: Control, player: Dictionary, fin: floa
 	card.add_child(arret)
 	D.place(arret, Rect2(fin - 38.0, 15, 38, 34))
 
-## Petite fenêtre des postes : numéro et poste, note au poste en lettre, barres de familiarité ; la cible en vert.
+# Petite fenêtre « Terrain » (maquette B choisie par Léo, 08/12/2026) : à gauche les 15 maillots à leur place, colorés
+# par familiarité ; un clic sur un maillot lance l'apprentissage (re-clic sur la cible = arrêt). À droite : légende et
+# compteurs, poste en cours encadré avec « Arrêter », puis les postes « À portée » (Dépanne au moins).
+## Couleurs de la maquette par niveau (0 Inadapté … 4 Naturel) : gris, orange, jaune, turquoise, vert.
+const TEINTES := [Color("6f7f7c"), Color("ffa94d"), Color("f5c84c"), Color("3fd0c9"), Color("5fd38d")]
+## Places des maillots sur le terrain (part de la largeur et de la hauteur), maillot 1 à 15.
+const PLACES := [Vector2(.22, .15), Vector2(.5, .13), Vector2(.78, .15), Vector2(.38, .27), Vector2(.62, .27), Vector2(.17, .37),
+	Vector2(.83, .37), Vector2(.5, .42), Vector2(.5, .54), Vector2(.3, .63), Vector2(.1, .84), Vector2(.42, .755), Vector2(.62, .8),
+	Vector2(.9, .84), Vector2(.5, .93)]
+
+class Pelouse extends Control:
+	const C = preload("res://ui/immersive08/components.gd")
+	func _draw() -> void:
+		var fond := StyleBoxFlat.new()
+		fond.bg_color = Color("2f6b4c")
+		fond.set_corner_radius_all(maxi(3, C.px(20)))
+		draw_style_box(fond, Rect2(Vector2.ZERO, size))
+		for i in [1, 3, 5, 7]:
+			draw_rect(Rect2(0, size.y * i / 9.0, size.x, size.y / 9.0), Color("2b6347"))
+		var trait_t := Color(1, 1, 1, .35)
+		var epais := maxf(1.0, float(C.px(3)))
+		draw_line(Vector2(0, size.y * .5), Vector2(size.x, size.y * .5), trait_t, epais)
+		for part in [.215, .785]:
+			draw_dashed_line(Vector2(0, size.y * part), Vector2(size.x, size.y * part), trait_t, epais, float(C.px(12)))
+
+## Estimation du staff, en mots seulement (jamais de chiffre ni de durée) : [mot, couleur], vide quand le poste est
+## acquis. Elle suit les règles réelles (plus le niveau est bas, plus c'est long ; jeunes plus vite, 31 ans et plus
+## moins vite ; blessé : aucun entraînement). Lecture seule : ni état ni rejeu.
+static func vitesse(player: Dictionary, numero: int) -> Array:
+	var niveau := Familiarite.niveau(player, numero)
+	if niveau < 0 or niveau >= Familiarite.NATUREL: return []
+	var blessure: Variant = player.get("injury", 0)
+	if (blessure is int or blessure is float) and float(blessure) > 0.0: return ["En pause · blessé", Charte.PERTE]
+	var rang := Familiarite.CONFIRME - niveau
+	var age: Variant = player.get("age")
+	if age is int or age is float:
+		if float(age) <= 23.0: rang -= 1
+		elif float(age) >= 31.0: rang += 1
+	if rang <= 0: return ["▲▲ rapide", TEINTES[4]]
+	if rang == 1: return ["▲ moyen", TEINTES[2]]
+	if rang == 2: return ["▲ lent", TEINTES[1]]
+	return ["▲ très lent", Charte.IVOIRE_2]
+
+static func _boite(couleur: Color, bord: Color, epaisseur: int, rayon: int) -> StyleBoxFlat:
+	var style := Charte.sans_ombre(C.box(couleur, bord, rayon, 0))
+	style.set_border_width_all(maxi(1, C.px(epaisseur)) if bord.a > 0 else 0)
+	return style
+
+static func _cadre(parent: Control, zone: Rect2, style: StyleBoxFlat, nom := "") -> Panel:
+	var p := Panel.new()
+	if not nom.is_empty(): p.name = nom
+	p.add_theme_stylebox_override("panel", style)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(p)
+	D.place(p, zone)
+	return p
+
+static func _bloc(parent: Control, x: float, base: float, texte: String, taille: int, couleur: Color, largeur: float,
+		nom := "", alignement: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := D.text(parent, x, base, texte, taille, couleur, 700, largeur, alignement)
+	if not nom.is_empty(): l.name = nom
+	return l
+
+## Maillot du terrain : bouton (lance ou arrête l'apprentissage), grisé et inerte au poste principal et en 1re ligne
+## sans qualification. Survol et focus : liseré crème.
+static func _maillot(pelouse: Control, app: Control, player: Dictionary, n: int, centre: Vector2, action: Callable) -> void:
+	var sien: bool = n in Roster.primary_numbers(player)
+	var libre: bool = n in postes_a_apprendre(player)
+	var cible := n == cible_apprentissage(player)
+	var niveau := Familiarite.niveau(player, n)
+	var b := Button.new()
+	b.name = ("ApprendrePoste_%d" if libre else "ApprendrePosteSien_%d" if sien else "ApprendrePosteBloque_%d") % n
+	b.focus_mode = Control.FOCUS_ALL if libre else Control.FOCUS_NONE
+	b.disabled = not libre
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if libre else Control.CURSOR_ARROW
+	for s in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]: b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	pelouse.add_child(b)
+	D.place(b, Rect2(centre.x - 70, centre.y - 49, 140, 98))
+	var mot := "★ Son poste" if sien else "Non qualifié" if not libre else Familiarite.mot(niveau)
+	var estimation := vitesse(player, n) if libre else []
+	b.tooltip_text = "%d · %s · %s%s" % [n, Liste.nom_poste(n), mot, "" if estimation.is_empty() else " · " + str(estimation[0])]
+	b.accessibility_name = b.tooltip_text + (" · en cours, re-clic pour arrêter" if cible else "")
+	if cible: _cadre(b, Rect2(29, -7, 82, 82), _boite(Color.TRANSPARENT, Charte.CREME, 5, 20), "ApprendrePosteCible")
+	var teinte: Color = Charte.CREME if sien else TEINTES[clampi(niveau, 0, 4)]
+	var maillot := _cadre(b, Rect2(35, -1, 70, 70), _boite(teinte, Color.TRANSPARENT, 0, 16), "ApprendreMaillot_%d" % n)
+	maillot.set_meta("teinte", teinte)
+	var numero := _bloc(b, 70, 46, str(n), 34, Charte.ENCRE, 70, "", HORIZONTAL_ALIGNMENT_CENTER)
+	numero.add_theme_font_override("font", Charte.TITRE_EXTRA)
+	var legende := _bloc(b, 70, 94, mot.to_upper(), 17, Color.WHITE, 170, "ApprendreMot_%d" % n, HORIZONTAL_ALIGNMENT_CENTER)
+	legende.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .8))
+	if not libre: return
+	var halo := _cadre(b, Rect2(31, -5, 78, 78), _boite(Color.TRANSPARENT, Color(Charte.CREME, .85), 3, 18), "ApprendreSurvol")
+	halo.visible = false
+	b.mouse_entered.connect(func(): halo.visible = true)
+	b.mouse_exited.connect(func(): halo.visible = b.has_focus())
+	b.focus_entered.connect(func(): halo.visible = true)
+	b.focus_exited.connect(func(): halo.visible = false)
+	b.pressed.connect(action)
+
 static func fenetre_apprendre(page: Control, app: Control, player: Dictionary, declencheur: Control = null) -> void:
 	if page == null: return
-	var postes := postes_a_apprendre(player)
 	var cible := cible_apprentissage(player)
-	var ligne_h := 46.0
-	var hauteur := 96.0 + ligne_h * postes.size() + 20.0
-	var fond := Fenetre.ouvrir(page, FENETRE_APPRENDRE, "APPRENDRE UN POSTE", "", 720.0, hauteur, func(): if is_instance_valid(declencheur): declencheur.grab_focus())
-	var y := 84.0
-	for n: int in postes:
+	# Petite fenêtre (1280 × 720) : terrain réduit à 440 px.
+	var terrain_l := 880.0 if C.dense() else 750.0
+	var hauteur := 1077.0 if C.dense() else 944.0
+	var x := 32.0 + terrain_l + 32.0
+	var droite := 620.0
+	var largeur := x + droite + 32.0
+	var fond := Fenetre.ouvrir(page, FENETRE_APPRENDRE, "APPRENDRE UN POSTE", "", largeur, hauteur, func(): if is_instance_valid(declencheur): declencheur.grab_focus())
+	var titre := fond.find_child(FENETRE_APPRENDRE + "Titre", false, false) as Label
+	titre.position.x = C.px(x)
+	titre.size.x = C.px(droite - 70)
+	var choisir_poste := func(numero: int):
+		app._command("set_position_learning", {"playerId": str(player.get("id", "")), "numero": null if numero == cible_apprentissage(player) else numero})
+		Fenetre.fermer(page, FENETRE_APPRENDRE)
+
+	var pelouse := Pelouse.new()
+	pelouse.name = "ApprendreTerrain"
+	fond.add_child(pelouse)
+	D.place(pelouse, Rect2(32, 32, terrain_l, hauteur - 64))
+	var compte := [0, 0, 0, 0, 0]
+	for n in range(1, 16):
+		var niveau := Familiarite.niveau(player, n)
+		if niveau >= 0: compte[niveau] += 1
+		_maillot(pelouse, app, player, n, Vector2(PLACES[n - 1].x * terrain_l, PLACES[n - 1].y * (hauteur - 64)), choisir_poste.bind(n))
+
+	var y := 86.0
+	for niveau in range(4, -1, -1):
+		_cadre(fond, Rect2(x, y + 3, 20, 20), _boite(TEINTES[niveau], Color.TRANSPARENT, 0, 5))
+		_bloc(fond, x + 32, y + 21, "%s · %d" % [Familiarite.mot(niveau).to_upper(), compte[niveau]], 20, TEINTES[niveau], 300, "ApprendreLegende_%d" % niveau)
+		y += 32.0
+	y += 14.0
+
+	if cible > 0:
+		_encadre_en_cours(fond, page, app, player, cible, Rect2(x, y, droite, 196))
+		y += 218.0
+
+	var a_portee: Array[int] = []
+	for n: int in postes_a_apprendre(player):
+		if Familiarite.niveau(player, n) >= Familiarite.DEPANNE: a_portee.append(n)
+	if a_portee.is_empty(): return
+	_bloc(fond, x, y + 18, "À PORTÉE", 18, Charte.IVOIRE_2, 300, "ApprendreAPortee")
+	y += 28.0
+	var pas := clampf((hauteur - 20.0 - y) / a_portee.size(), 32.0, 52.0)
+	for n: int in a_portee:
 		var choisi := n == cible
-		var numero := n
-		var ligne := _bouton(fond, Rect2(20, y, 680, ligne_h - 4), "ApprendrePoste_%d" % n, choisi, func():
-			app._command("set_position_learning", {"playerId": str(player.get("id", "")), "numero": null if numero == cible else numero})
-			Fenetre.fermer(page, FENETRE_APPRENDRE))
+		var niveau := Familiarite.niveau(player, n)
+		D.line(fond, Vector2(x, y), Vector2(x + droite, y), Color(Charte.CREME, .1))
+		var ligne := _bouton(fond, Rect2(x, y + 1, droite, pas - 2), "ApprendreRang_%d" % n, choisi, choisir_poste.bind(n))
 		ligne.accessibility_name = "%d · %s%s" % [n, Liste.nom_poste(n), " · en cours, re-clic pour arrêter" if choisi else ""]
-		var base := 30.0
-		var num := D.text(ligne, 16, base, str(n), 22, Charte.CREME, 800, 40)
-		num.add_theme_font_override("font", Charte.TITRE_EXTRA)
-		num.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(ligne, 66, base, Liste.nom_poste(n), 20, Charte.CREME if choisi else Charte.IVOIRE, 700 if choisi else 600, 260).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var note := Familiarite.poser_note(ligne, 330, base + 1, Notation.lettre_poste(app.model, player, n, true), 22, 44, "ApprendreNote_%d" % n)
-		note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Familiarite.poser(ligne, 392, base, Familiarite.niveau(player, n), 17, "ApprendreFamiliarite_%d" % n)
+		var base := (pas - 2.0) / 2.0 + 8.0
+		_bloc(ligne, 10, base, str(n), 22, Charte.CREME if choisi else TEINTES[niveau], 40).add_theme_font_override("font", Charte.TITRE_EXTRA)
+		_bloc(ligne, 62, base, Liste.nom_poste(n).to_upper(), 21, Charte.CREME, 330)
+		Familiarite.poser_note(ligne, 408, base + 1, Notation.lettre_poste(app.model, player, n, true), 21, 44, "ApprendreNote_%d" % n)
+		Familiarite.poser_barres(ligne, droite - 56, base + 2, niveau, 24, "ApprendreFamiliarite_%d" % n, TEINTES[niveau])
 		for enfant in ligne.get_children():
 			if enfant is Control: (enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if choisi:
-			var cours := D.text(ligne, 666, base, "✕", 20, Charte.CREME, 800, 30, HORIZONTAL_ALIGNMENT_RIGHT)
-			cours.name = "ApprendrePosteArret"
-			cours.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		y += ligne_h
+		y += pas
+
+## Poste en cours : numéro, nom, note, familiarité, estimation du staff, deux rôles qu'il ouvre (clic = ce rôle sur la
+## fiche) et « Arrêter ».
+static func _encadre_en_cours(fond: Control, page: Control, app: Control, player: Dictionary, n: int, zone: Rect2) -> void:
+	var cadre := _cadre(fond, zone, _boite(Color(TEINTES[4], .12), TEINTES[4], 2, 16), "ApprendreEnCours")
+	var niveau := clampi(Familiarite.niveau(player, n), 0, 4)
+	var numero := _bloc(cadre, 20, 66, str(n), 58, Charte.CREME, 70)
+	numero.add_theme_font_override("font", Charte.TITRE_EXTRA)
+	_bloc(cadre, 98, 44, Liste.nom_poste(n).to_upper(), 28, Charte.CREME, zone.size.x - 180, "ApprendreEnCoursPoste")
+	_bloc(cadre, 98, 74, "En cours", 18, Charte.IVOIRE_2, 200)
+	Familiarite.poser_note(cadre, zone.size.x - 64, 52, Notation.lettre_poste(app.model, player, n, true), 24, 44, "ApprendreEnCoursNote")
+	var l := Familiarite.poser_barres(cadre, 20, 122, niveau, 26, "ApprendreEnCoursBarres", TEINTES[niveau])
+	var mot := Familiarite.mot(niveau).to_upper()
+	_bloc(cadre, 30 + l, 120, mot, 20, TEINTES[niveau], R.largeur(mot, 20, 700) + 6.0)
+	var estimation := vitesse(player, n)
+	if not estimation.is_empty():
+		var debut := 30.0 + l + R.largeur(mot, 20, 700) + 28.0
+		_bloc(cadre, debut, 120, str(estimation[0]).to_upper(), 20, estimation[1], zone.size.x - debut - 12, "ApprendreVitesse")
+	var arret := Button.new()
+	arret.name = "ApprendrePosteArret"
+	arret.text = "✕ Arrêter"
+	arret.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	arret.add_theme_font_override("font", C.font(700))
+	arret.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+	for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: arret.add_theme_color_override(s, Charte.PERTE if s != "font_hover_color" else Charte.CREME)
+	for s in ["normal", "pressed", "focus"]: arret.add_theme_stylebox_override(s, _boite(Color.TRANSPARENT, Charte.PERTE, 2, Charte.RAYON_PILULE))
+	arret.add_theme_stylebox_override("hover", _boite(Color(Charte.PERTE, .55), Charte.PERTE, 2, Charte.RAYON_PILULE))
+	arret.accessibility_name = "Arrêter d'apprendre le poste " + Liste.nom_poste(n)
+	arret.pressed.connect(func():
+		app._command("set_position_learning", {"playerId": str(player.get("id", "")), "numero": null})
+		Fenetre.fermer(page, FENETRE_APPRENDRE))
+	cadre.add_child(arret)
+	var large := R.largeur("✕ Arrêter", 20, 700) + 36.0
+	D.place(arret, Rect2(zone.size.x - large - 16, 138, large, 46))
+	var values := Commune.valeurs(player, "squad")
+	var roles := roles_famille(FAMILLE[n - 1]).duplicate()
+	var meilleur := meilleur_role(values, n, player)
+	roles.sort_custom(func(a: Array, b: Array): return a[0] == meilleur and b[0] != meilleur)
+	var xr := 18.0
+	for r: Array in roles.slice(0, 2):
+		var w := R.largeur(str(r[2]), 19, 700) + 32.0
+		if xr + w > zone.size.x - large - 28.0: break
+		var id := str(r[0])
+		var puce := Button.new()
+		puce.name = "ApprendreRole_" + id
+		puce.text = str(r[2])
+		puce.tooltip_text = "%s · %s" % [r[2], POSTE[r[1]]]
+		puce.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		puce.add_theme_font_override("font", C.font(700))
+		puce.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+		for s in ["normal", "pressed", "focus"]: puce.add_theme_stylebox_override(s, _boite(Color.TRANSPARENT, Color(Charte.CREME, .3), 2, Charte.RAYON_PILULE))
+		puce.add_theme_stylebox_override("hover", _boite(Color(Charte.CREME, .18), Charte.CREME, 2, Charte.RAYON_PILULE))
+		puce.pressed.connect(func():
+			Fenetre.fermer(page, FENETRE_APPRENDRE)
+			choisir(app, player, id, n))
+		cadre.add_child(puce)
+		D.place(puce, Rect2(xr, 140, w, 42))
+		xr += w + 10.0
+	cadre.mouse_filter = Control.MOUSE_FILTER_PASS
