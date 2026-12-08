@@ -267,6 +267,8 @@ budget() {
     # L'invitation de rentrée et l'arrêt anticipé se partagent les 180 s historiques.
     tests/native-press-invitations-monde.cjs) echo 120s ;;
     tests/native-press-invitations-arret-monde.cjs) echo 60s ;;
+    # Rivalités (carrière Monde, 3 matchs puis changement de saison) : ≈ 86 s en local (08/12/2026), limite ≈ 3,5 fois.
+    tests/rivalites.cjs) echo 300s ;;
     # Les deux interclubs Monde se partagent les 180 s historiques de interclub-market.cjs.
     tests/interclub-market-monde.cjs) echo 120s ;;
     tests/interclub-market-champ-monde.cjs) echo 60s ;;
