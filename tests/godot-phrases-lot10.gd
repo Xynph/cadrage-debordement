@@ -135,30 +135,26 @@ func carriere() -> void:
 	check(app.route == "Carrière", "Prise de poste : on reste sur Carrière")
 	destinations.append("Prise de poste -> petite fenêtre (Échap, ✕, clic à côté)")
 
-## Vitrine « Clubs à l’écoute » (candidatures fermées) : la colonne de gauche garde sa part de largeur,
-## aucun texte de carte coupé, en 1920 puis en 1280.
+## Mobilité (choix 48, carte et postes ouverts, remplace la vitrine « Clubs à l’écoute » le 08/12/2026) : candidatures
+## fermées, chaque poste ouvert est une ligne dans sa liste, aucun texte coupé, en 1920 puis en 1280.
 func mise_en_page_vitrine(taille: Vector2i) -> void:
 	root.size = taille
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 	await ouvrir_mobilite()
 	await settle(6)
-	var page := app.root_content.find_child("CarnetManagerCareer", true, false) as Control
-	var grille := app.root_content.find_child("VitrineClubs", true, false) as GridContainer
-	check(page != null and grille != null, "Vitrine %dx%d : grille présente" % [taille.x, taille.y])
-	if page == null or grille == null: return
-	var gauche := page.get_child(0) as Control
-	var droite := page.get_child(1) as Control
-	# Parts d'origine : 1.0 à gauche, 1.2 à droite.
-	var attendu := (gauche.size.x + droite.size.x) / 2.2
-	check(gauche.size.x <= attendu + 2.0, "Vitrine %dx%d : colonne de gauche non élargie (%.0f / %.0f)" % [taille.x, taille.y, gauche.size.x, attendu])
-	check(grille.size.x <= (grille.get_parent() as Control).size.x + .5, "Vitrine %dx%d : grille dans sa colonne" % [taille.x, taille.y])
-	check(grille.get_child_count() == 8, "Vitrine : huit cartes club (%d)" % grille.get_child_count())
-	for etiquette in grille.find_children("*", "Label", true, false):
+	var page := app.root_content.find_child("CareerMobilite", true, false) as Control
+	var liste := app.root_content.find_child("MobiliteDefile", true, false) as ScrollContainer
+	check(page != null and liste != null, "Mobilité %dx%d : postes ouverts présents" % [taille.x, taille.y])
+	if page == null or liste == null: return
+	var lignes := liste.find_children("MobiliteLigne_*", "", true, false)
+	check(lignes.size() >= 8, "Mobilité : au moins huit postes ouverts (%d)" % lignes.size())
+	for etiquette in liste.find_children("*", "Label", true, false):
 		var l := etiquette as Label
-		if not l.is_visible_in_tree(): continue
-		check(l.size.x + .5 >= l.get_minimum_size().x and (l.autowrap_mode == TextServer.AUTOWRAP_OFF or l.get_line_count() <= l.get_visible_line_count()), "Vitrine %dx%d : « %s » entier" % [taille.x, taille.y, l.text])
-		check(l.get_global_rect().end.x <= grille.get_global_rect().end.x + .5, "Vitrine %dx%d : « %s » dans la grille" % [taille.x, taille.y, l.text])
-	destinations.append("Vitrine %dx%d : %d colonnes" % [taille.x, taille.y, grille.columns])
+		if not l.is_visible_in_tree() or l.text.is_empty(): continue
+		var w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+		check(w <= l.size.x + 1.0, "Mobilité %dx%d : « %s » entier" % [taille.x, taille.y, l.text])
+		check(l.get_global_rect().end.x <= liste.get_global_rect().end.x + .5, "Mobilité %dx%d : « %s » dans la liste" % [taille.x, taille.y, l.text])
+	destinations.append("Mobilité %dx%d : %d postes" % [taille.x, taille.y, lignes.size()])
 	await capture("carriere-mobilite-%d" % taille.x)
 
 func vitrine() -> void:
@@ -176,13 +172,14 @@ func vitrine() -> void:
 		destinations.append("%s -> %s" % [nom, app.route])
 	await ouvrir_mobilite()
 	var cartes: Array[String] = []
-	for b in app.root_content.find_children("VitrineClub_*", "Button", true, false): cartes.append(str(b.name))
-	check(cartes.size() == 8, "Vitrine : huit cartes cliquables (%d)" % cartes.size())
+	for b in app.root_content.find_children("MobiliteFiche_*", "Button", true, false):
+		if cartes.size() < 8: cartes.append(str(b.name))
+	check(cartes.size() == 8, "Mobilité : huit blasons cliquables (%d)" % cartes.size())
 	for nom in cartes:
 		await ouvrir_mobilite()
 		var carte := app.root_content.find_child(nom, true, false) as Button
-		if carte == null: check(false, "Vitrine : %s retrouvée" % nom); continue
-		var id := int(nom.trim_prefix("VitrineClub_"))
+		if carte == null: check(false, "Mobilité : %s retrouvé" % nom); continue
+		var id := int(nom.trim_prefix("MobiliteFiche_"))
 		carte.pressed.emit()
 		await settle(12)
 		var fiche: Variant = app.management_ui.get("club_sheet")

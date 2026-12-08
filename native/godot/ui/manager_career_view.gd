@@ -67,7 +67,8 @@ static func _saison_pastille(saison: Variant) -> Control:
 	return Pastilles.pastille(G.season_label(saison), Pastilles.BLEU, "calendar", "", 17)
 
 ## Prise de poste : petite fenêtre visuelle (deux écussons, saison, trois pastilles), Échap / ✕ / clic à côté la ferment.
-static func _confirm(app: Control, context: Dictionary, offer: Dictionary) -> void:
+## `refuser` (Carrière › Mobilité) : « Refuser l'offre » remplace « Rester sur le carnet » (même place, même fermeture).
+static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refuser: Callable = Callable()) -> void:
 	var page := app.find_child("ImmersiveManagerCareer", true, false) as Control
 	var saison := G.season_label(int(context.season) + 1)
 	var accepter := func(): app._command("manager_career_accept", {"context":context,"offerId":offer.id,"confirmed":true})
@@ -93,7 +94,9 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary) -> vo
 	var x := 28.0
 	for pastille: Array in [["Effectif inchangé", "people", "Les comptes, joueurs et centres restent dans leur club.", "Effectif"], ["Suivis clos", "search", "Les dossiers de recrutement actifs seront clos au changement de bureau.", "Suivis"], ["Sans salaire", "money", "Aucun salaire personnel ni indemnité de manager.", "Salaire"]]:
 		x += Pieces.pastille(fond, x, 340, pastille[0], pastille[1], "CareerOffer" + str(pastille[3]), pastille[2], Charte.IVOIRE, Charte.PANNEAU_3) + 10.0
-	D.button(fond, Rect2(28, 430, 450, 62), "Rester sur le carnet", func(): Fenetre.fermer(page, FENETRE_OFFRE), false, "", false, Color("176e49"), "CareerOfferAnnuler")
+	D.button(fond, Rect2(28, 430, 450, 62), "Refuser l’offre" if refuser.is_valid() else "Rester sur le carnet", func():
+		Fenetre.fermer(page, FENETRE_OFFRE)
+		if refuser.is_valid(): refuser.call(), false, "", false, Color("176e49"), "CareerOfferAnnuler")
 	D.button(fond, Rect2(522, 430, 450, 62), "Confirmer la saison suivante", func():
 		Fenetre.fermer(page, FENETRE_OFFRE)
 		accepter.call(), false, "arrow", false, Color("176e49"), "CareerOfferConfirmer")

@@ -110,6 +110,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Finances : Salaires, Transferts, Classement des clubs | `ui/immersive08/finance_listes.gd`, `finance_health.gd` | `_wages`, `_transfers`, `_clubs` |
 | Finances : Budget (engagements, leviers, budget de saison, charges, échéances) | `ui/immersive08/finance_budget.gd` | `_budget`, `_season_budget`, `_allocation` |
 | Carrière du manager | `ui/immersive08/career_canvas.gd` | `build` L14 |
+| Carrière › Mobilité et recrutement (carte du monde en points, postes ouverts, construire la suite ; choix 48) | `ui/immersive08/career_mobilite.gd` | `construire`, `clubs`, `_carte`, `_postes`, `_suite`, `fenetre_carnet` |
 
 ## Recrutement, transferts
 | Écran | Fichier(s) | Entrée |
