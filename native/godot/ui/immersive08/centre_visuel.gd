@@ -148,7 +148,7 @@ static func _onglets(ctx: Dictionary) -> void:
 		"Centres": data.get("centers", []).filter(func(c: Dictionary): return not c.get("own", false) and (not data.get("world", false) or c.get("scouted", false) or int(c.get("count", 0)) > 15)).size(),  # les centres listés sur la page, pas seulement les observés
 		"Filières": data.get("prospects", []).size(),
 		"Passerelle pro": data.get("seniors", []).filter(func(s: Dictionary): return int(s.age) <= 23 or s.get("loanEligible", false)).size() + data.get("loans", []).size(),  # jeunes pros et prêtables + prêts, comme la page
-		"Générations": data.get("generations", []).size() + 1,  # les passées + « En cours », comme la frise
+		"Générations": data.get("generations", []).filter(func(g: Dictionary): return int(g.season) < int(data.get("context", {}).get("season", 0))).size() + 1,  # les passées + la saison en cours, comme la rivière
 	}
 	var x := 0.0
 	for nom: String in ONGLETS:
@@ -356,7 +356,14 @@ static func crans(parent: Node, x: float, y: float, pleins: int, total: int, cou
 		D.rect(parent, Rect2(x + i * (largeur + 5.0), y, largeur, hauteur), couleur if i < pleins else Charte.PANNEAU_3, Charte.RAYON_PILULE)
 
 ## Disque aux initiales (blason sobre d'un centre ou d'un club formateur).
-static func blason(parent: Control, zone: Rect2, nom: String, teinte: Color) -> void:
+## `club` : fiche d'un club créé (clé `blason` dans son identité) : son blason dessiné à la place du disque.
+static func blason(parent: Control, zone: Rect2, nom: String, teinte: Color, club: Dictionary = {}) -> void:
+	var identite: Dictionary = club.get("presentation", club) if club.get("presentation") is Dictionary else club
+	if identite.get("blason") is Dictionary:
+		var dessin: TextureRect = load("res://ui/blason.gd").controle(identite.blason, C.px(zone.size.y))
+		parent.add_child(dessin)
+		D.place(dessin, zone)
+		return
 	var rond := D.rect(parent, zone, Charte.PANNEAU_3.lerp(teinte, .35), 999, teinte)
 	(rond.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(1, C.px(2)))
 	var s := ""
@@ -561,12 +568,12 @@ static func _entree(liste_: Array, id: String, champ: String) -> String:
 
 static func ouvrir_fiche(ctx: Dictionary, id: String) -> void:
 	if PetiteFenetre.ouverte(ctx.page.get_tree()) != null: PetiteFenetre.fermer_derniere(ctx.page.get_tree())
-	ctx.app.selected_player = id
-	ctx.app.navigation_controller.open_entity({"kind": "player", "id": id, "section": ""})
+	# Un Espoir a sa fiche dans la Formation ; un jeune professionnel, dans l'effectif.
+	var espoir := not joueur(ctx.data, id).is_empty()
+	if not espoir: ctx.app.selected_player = id
+	ctx.app.navigation_controller.open_entity({"kind": "academy" if espoir else "player", "id": id, "section": ""})
 
 # --- Petite fenêtre du parcours individuel --------------------------------------------------------------------------
-
-const NOM_FENETRE := "CentreVisuelParcours"
 
 ## Une ligne de réglage dans une fenêtre : intitulé court à gauche, pilules à droite. Renvoie le bas.
 static func reglage(parent: Control, x: float, y: float, largeur: float, titre: String, defs: Array, courant: Variant, choisir: Callable, id: String) -> float:
@@ -574,107 +581,9 @@ static func reglage(parent: Control, x: float, y: float, largeur: float, titre: 
 	var taille := pilules(parent, x + 240, y, defs, courant, choisir, id, 40.0, 19, largeur - 240)
 	return y + taille.y + 14.0
 
-## Parcours individuel d'un Espoir : en-tête (visage, poste, âge, niveau, potentiel, condition, minutes) puis chaque
-## réglage en ligne de pastilles compactes. La couleur d'une pastille choisie est celle de sa donnée.
+## Parcours individuel d'un Espoir : fenêtre « Trois blocs » (centre_parcours_fenetre.gd).
 static func fenetre_parcours(ctx: Dictionary, id: String) -> void:
-	var data: Dictionary = ctx.data
-	var p := joueur(data, id)
-	if p.is_empty(): return
-	ctx.state.fenetre = {"kind": "joueur", "id": id}
-	var etat: Dictionary = ctx.state
-	var L := 1840.0
-	var H := 640.0
-	var fond := Fenetre.ouvrir(ctx.page, NOM_FENETRE, str(p.name).to_upper(), "school", L, H, func(): etat.erase("fenetre"))
-	var verrou: bool = data.get("locked", false)
-	var traj := trajectoire(str(p.path))
-	portrait(fond, Rect2(30, 78, 96, 96), p, traj[3], true)
-	texte(fond, 146, 110, "%s · %s ans" % [p.pos, G.n(p.age)], 21, Charte.IVOIRE_2, 420)
-	R.pastille(fond, 146, 150, str(traj[1]), traj[3], str(traj[2]), NOM_FENETRE + "Trajectoire", 19)
-	var x := 620.0
-	for f: Array in [[niveau_txt(p), "NIVEAU", couleur_champ(p, "rating")], [potentiel_txt(p), "POTENTIEL", couleur_champ(p, "potential")], ["%d %%" % int(p.condition), "CONDITION", Charte.CONDITION]]:
-		chiffre(fond, x, 140, f[0], 54, f[2], 220)
-		texte(fond, x, 168, f[1], 16, Charte.IVOIRE_3, 220, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-		x += 220.0
-	var cible := float(p.target)
-	texte(fond, 1290, 104, "MINUTES", 16, Charte.IVOIRE_3, 200, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-	barre(fond, Rect2(1290, 116, 380, 36), float(p.minutes) / (cible if cible > 0 else 480.0), MINUTES, "%s / %s" % [mille(p.minutes), mille(cible)] if cible > 0 else "%s min" % mille(p.minutes))
-	pilule(fond, 1690, 98, "Fiche", Charte.IVOIRE, false, func(): ouvrir_fiche(ctx, id), NOM_FENETRE + "Fiche")
-	D.line(fond, Vector2(30, 198), Vector2(L - 30, 198))
-	var envoi := func(commande: String, cle: String) -> Callable:
-		return func(v: Variant): envoyer(ctx, commande, {"playerId": id, cle: v})
-	var col := (L - 60.0 - 50.0) / 2.0
-	var x1 := 30.0
-	var x2 := 30.0 + col + 50.0
-	var y := 214.0
-	var a := not verrou
-	var traj_defs: Array = []
-	for t: Array in TRAJECTOIRES: traj_defs.append([t[0], t[1], t[3], "", a])
-	y = reglage(fond, x1, y, col, "Trajectoire", traj_defs, p.path, envoi.call("academy_path", "strategy"), "CVTrajectoire")
-	y = reglage(fond, x1, y, col, "Minutes visées", [[480, "480", MINUTES, "", a], [960, "960", MINUTES, "", a], [1440, "1 440", MINUTES, "", a]], int(p.target) if cible > 0 else null, envoi.call("academy_target", "minutes"), "CVMinutes")
-	y = reglage(fond, x1, y, col, "Objectif", [["minutes", "Temps de jeu", MINUTES, "", a], ["progression", "Progression", PROGRES, "", a], ["regularite", "Régularité", COHESION, "", a]], _entree(data.get("plans", []), id, "target"), envoi.call("academy_plan", "target"), "CVObjectif")
-	y = reglage(fond, x1, y, col, "Spécialisation", [["puissance", "Puissance", ALERTE, "", a], ["vitesse", "Vitesse", MINUTES, "", a], ["endurance", "Endurance", PROGRES, "", a], ["technique", "Technique", REPUTATION, "", a]], p.get("program"), envoi.call("academy_specialize", "kind"), "CVSpecialisation")
-	y = reglage(fond, x1, y, col, "Charge", [["allegee", "Allégée", Charte.REPOS, "", a], ["equilibree", "Équilibrée", Charte.NORMAL, "", a], ["intensive", "Intensive", Charte.INTENSIF, "", a]], p.get("load"), envoi.call("academy_load", "load"), "CVCharge")
-	y = reglage(fond, x1, y, col, "Entretien", [["minutes", "Minutes", MINUTES, "", a], ["promouvoir", "Promotion", DEPENSE, "", a], ["preter", "Prêt", COHESION, "", a], ["refuser", "Refus", ALERTE, "", a]], _entree(data.get("promises", []), id, "answer"), envoi.call("academy_interview", "answer"), "CVEntretien")
-	# Réponse à l'ambition : une par saison (le moteur la garde) ; la réponse donnée reste en aplat, les autres se figent.
-	var ambition: Variant = p.get("ambition")
-	var aa := a and ambition == null
-	y = reglage(fond, x1, y, col, "Ambition", [["accompagner", "Accompagner", PROGRES, "", aa], ["patienter", "Patienter", COHESION, "", aa], ["professionnel", "Passer pro", DEPENSE, "", aa], ["pret", "Prêt", REPUTATION, "", aa]], ambition, envoi.call("academy_ambition", "decision"), "CVAmbition")
-	# Colonne de droite : accompagnement, mentor, contrats.
-	var mentor := cout(ctx, "mentor", 8000)
-	var am: bool = a and not bool(data.get("weekMentored", false))
-	var y2 := 214.0
-	y2 = reglage(fond, x2, y2, col, "Accompagnement", [["technique", "Technique", REPUTATION, euros(mentor), am], ["mental", "Mental", COHESION, euros(mentor), am], ["physique", "Physique", ALERTE, euros(mentor), am]], null, func(v: Variant): envoyer(ctx, "academy_mentor", {"playerId": id, "focus": v}, mentor, "Accompagnement " + str(v)), "CVAccompagnement")
-	y2 = _mentors(ctx, fond, x2, y2, col, p, a)
-	var engagements: Array = []
-	var pros: Array = []
-	for an in [1, 2, 3]:
-		var frais := int(p.contractFees[an - 1]) if p.get("contractFees") is Array and p.contractFees.size() >= an else 0
-		var salaire := int(p.promotionSalary[an - 1]) if p.get("promotionSalary") is Array and p.promotionSalary.size() >= an else 0
-		engagements.append([an, "%d an%s" % [an, "s" if an > 1 else ""], COHESION, euros(frais), a])
-		pros.append([an, "%d an%s" % [an, "s" if an > 1 else ""], DEPENSE, G.salary(salaire), a and data.get("promotionAvailable", false)])
-	y2 = reglage(fond, x2, y2, col, "Contrat Espoir", engagements, null, func(v: Variant): envoyer(ctx, "academy_contract", {"playerId": id, "years": v}, int(p.contractFees[int(v) - 1]), "Contrat Espoir"), "CVEngagement")
-	y2 = reglage(fond, x2, y2, col, "Premier contrat pro", pros, null, func(v: Variant):
-		var salaire := int(p.promotionSalary[int(v) - 1])
-		Academy._send(ctx.app, data, "academy_promote", {"playerId": id, "years": v}, "Premier contrat professionnel", "%s · %s · %d saison(s)" % [p.name, G.salary(salaire), int(v)]), "CVPro")
-	var autres: Array = [["u20", "Stage U20", COHESION, "", a and not (int(p.age) > 20 or int(p.get("injury", 0)) > 0)]]
-	for offre: Dictionary in data.get("offers", []):
-		if str(offre.id) == id and not offre.get("clubs", []).is_empty():
-			autres.append(["fideliser", "Fidéliser", ALERTE, euros(offre.fee), a and not offre.get("retained", false)])
-	y2 = reglage(fond, x2, y2, col, "Autres", autres, null, func(v: Variant): _autre(ctx, id, str(v)), "CVAutres")
-	# Les pastilles passent à la ligne dans les petites fenêtres : le panneau grandit pour garder la dernière rangée dedans.
-	var besoin := minf(1150.0, maxf(y, y2) + 34.0)
-	if besoin > H: D.place(fond, Rect2((2248.0 - L) / 2.0, maxf(40.0, (1230.0 - besoin) / 2.0 - 40.0), L, besoin))
-
-static func _autre(ctx: Dictionary, id: String, quoi: String) -> void:
-	if quoi == "u20":
-		envoyer(ctx, "academy_u20", {"playerId": id})
-		return
-	for offre: Dictionary in ctx.data.get("offers", []):
-		if str(offre.id) == id: envoyer(ctx, "academy_retain", {"playerId": id, "clubId": offre.clubs[0].clubId}, int(offre.fee), "Fidéliser")
-
-## Mentors : visages des professionnels du même poste (23 ans et plus) en pastilles, le choisi en aplat.
-static func _mentors(ctx: Dictionary, parent: Control, x: float, y: float, largeur: float, p: Dictionary, actif: bool) -> float:
-	texte(parent, x, y + 27, "MENTOR", 17, Charte.IVOIRE_3, 230, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-	var seniors: Array = ctx.data.get("seniors", []).filter(func(s: Dictionary): return s.pos == p.pos and int(s.age) >= 23)
-	if seniors.is_empty():
-		texte(parent, x + 240, y + 28, "—", 22, Charte.IVOIRE_3)
-		return y + 54.0
-	var cx := x + 240.0
-	for s: Dictionary in seniors.slice(0, 4):
-		var choisi := str(p.get("mentor", "")) == str(s.id)
-		var mots := str(s.name).split(" ")
-		var nom: String = mots[mots.size() - 1]
-		var l := largeur(nom, 19) + largeur(niveau_txt(s), 19, false, 700) + 80.0
-		if cx + l > x + largeur: break
-		var sid := str(s.id)
-		var b := zone_cliquable(parent, Rect2(cx, y, l, 40), func(): envoyer(ctx, "academy_pair", {"playerId": str(p.id), "seniorId": sid}), "CVMentor_" + sid.validate_node_name(), str(s.name), Charte.RAYON_PILULE)
-		b.add_theme_stylebox_override("normal", plat(Charte.PANNEAU_2.lerp(REPUTATION, .35) if choisi else Color.TRANSPARENT, REPUTATION if choisi else Charte.FILET, 1, Charte.RAYON_PILULE))
-		b.disabled = not actif
-		portrait(b, Rect2(4, 4, 32, 32), s, Color.TRANSPARENT, true)
-		texte(b, 44, 27, nom, 19, Charte.IVOIRE, l)
-		texte(b, 52 + largeur(nom, 19), 27, niveau_txt(s), 19, couleur_champ(s, "rating"), 60, HORIZONTAL_ALIGNMENT_LEFT, 700)
-		cx += l + 8.0
-	return y + 54.0
+	load("res://ui/immersive08/centre_parcours_fenetre.gd").ouvrir(ctx, id)
 
 ## Petite fenêtre « liste » : lignes cliquables (clubs d'accueil, candidats…). `elements` = [{id, libelle, sous, couleur}].
 static func fenetre_liste(ctx: Dictionary, nom: String, titre: String, icone_id: String, elements: Array, choisir: Callable) -> void:
@@ -697,7 +606,7 @@ static func fenetre_liste(ctx: Dictionary, nom: String, titre: String, icone_id:
 		load("res://ui/survol_ligne.gd").appliquer(ligne, false, Color.TRANSPARENT, ctx.app.accent)
 		lignes.add_child(ligne)
 		var teinte: Color = e.get("couleur", COULEURS[i % COULEURS.size()])
-		blason(ligne, Rect2(8, 5, 32, 32), str(e.libelle), teinte)
+		blason(ligne, Rect2(8, 5, 32, 32), str(e.libelle), teinte, e.get("club", {}) if e.get("club") is Dictionary else {})
 		texte(ligne, 54, 28, str(e.libelle), 20, Charte.IVOIRE, 560)
 		texte(ligne, L - 90, 28, str(e.get("sous", "")), 18, Charte.IVOIRE_2, 300, HORIZONTAL_ALIGNMENT_RIGHT)
 		var v: Variant = e.id

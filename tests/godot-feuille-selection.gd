@@ -4,7 +4,8 @@ extends SceneTree
 ## chaque choix est enregistré par le moteur (compteur n/23) ; à 23, « Jouer » part. L'onglet est l'écran Composition du club
 ## (terrain, banc, candidats, glisser-déposer) paramétré pour la sélection, avec un réglage de feuille en deux choix propre à
 ## la sélection, et le Niveau des convoqués lisible (04/12/2026).
-## CD_FEUILLE_SELECTION_CAPTURES=<dossier> (lancement fenêtré) : captures 1280×720 et 2560×1440 de la feuille partielle.
+## CD_FEUILLE_SELECTION_CAPTURES=<dossier> (lancement fenêtré) : captures 1280×720, 1920×1080 et 2560×1440 de la feuille
+## partielle puis de la proposition du staff.
 
 const Parcours = preload("helpers/contextual_flow.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
@@ -170,10 +171,13 @@ func tester() -> void:
 	jouer = noeud("NationalPlayMatch") as Button
 	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 10/23", "Feuille partielle : Jouer inactif")
 	lettres_avant_survol()
+	await noms_des_convoques()
 	await mini_fiche_et_liberer()
 	await donnees_convoques()
 	await captures()
 	await fiche_convoque()
+	await xv_de_la_fiche_nation()
+	await entete_comme_au_club()
 
 	# Feuille de 23 (premier joueur libre à chaque place) : Jouer actif et le match part.
 	var choix: Dictionary = app.model.international.choicesBySlot
@@ -199,6 +203,43 @@ func tester() -> void:
 	if not await attendre_moteur(): return
 	var apres: Variant = app.model.international.get("currentManagedFixture")
 	verifier(not apres is Dictionary or apres.get("result") != null, "Match de la sélection joué")
+
+## En-tête comme au club (07/12/2026) : pastilles de la feuille, bandeau du match, « Proposition du staff » en un clic ; la
+## saison du club close ne fige pas la feuille de la sélection.
+func entete_comme_au_club() -> void:
+	await vue_feuille()
+	for nom: String in ["TacticsValidity", "TacticsCountStarters", "TacticsCountBench", "TacticsCountFrontRow", "TacticsFixtureHome", "TacticsFixtureAway", "TacticsFixtureCompetition", "TacticsFixtureDate", "TacticsFixturePlace"]:
+		verifier(noeud(nom) != null, "En-tête de la feuille : " + nom)
+	verifier(_contient(noeud("TacticsValidity"), "Incomplète"), "Feuille partielle : « Incomplète »")
+	verifier(noeud("LineupJiffNotice") == null, "Pas de quota du championnat sur la feuille de la sélection")
+	var phase: Variant = app.model.meta.get("phase")
+	app.model.meta.phase = "ended"
+	app._render()
+	for i in 5: await process_frame
+	var staff := noeud("NationalSheetStaff") as Button
+	var maillot := noeud("LineupSlot01") as Button
+	var premier := str(Array(app.model.international.feuille.lineup)[0])
+	verifier(staff != null and not staff.disabled, "Saison du club close : « Proposition du staff » active")
+	verifier(maillot != null and maillot.make_payload.is_valid() and maillot.make_payload.call(premier, 0) != null, "Saison du club close : un maillot se glisse encore")
+	app.model.meta.phase = phase
+	app._render()
+	for i in 5: await process_frame
+	staff = noeud("NationalSheetStaff") as Button
+	if staff == null: return
+	var propose: Dictionary = app.model.international.sheet
+	var attendu: Array = Array(propose.lineup) + Array(propose.reserves)
+	staff.pressed.emit()
+	if not await attendre_moteur(): return
+	var statut: Dictionary = app.model.international.get("feuille", {})
+	verifier(Array(statut.lineup) + Array(statut.reserves) == attendu, "Un clic : la proposition du staff est enregistrée")
+	await vue_feuille()
+	verifier(int(statut.compte) == 23 and _contient(noeud("TacticsValidity"), "Valide") and _contient(noeud("TacticsCountStarters"), "XV 15/15") and _contient(noeud("TacticsCountBench"), "Banc 8/8"), "Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (%d)" % int(statut.compte))
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await capture_unique("feuille-selection-staff-%dx%d.png" % [taille.x, taille.y], taille)
+
+func _contient(racine: Node, texte: String) -> bool:
+	if racine == null: return false
+	return racine.find_children("*", "Label", true, false).any(func(l: Node): return (l as Label).text == texte)
 
 ## Maquette A (07/12/2026) : la liste de la feuille (banc et hors groupe) est le premier onglet du panneau.
 func vue_feuille() -> void:
@@ -511,6 +552,74 @@ func fiche_convoque() -> void:
 	if app.waiting: await attendre_moteur()
 	await retour_feuille()
 
+## Fiche de la sélection dirigée, bloc « Mon XV » : chaque joueur posé est cliquable (vraie souris) et a sa mini-fiche
+## au (i) ; chaque place vide mène à la Feuille de match.
+func xv_de_la_fiche_nation() -> void:
+	var nation := str(app.model.international.nation)
+	var poses: Array = Array(app.model.international.feuille.lineup).filter(func(id: Variant): return id != null)
+	if not await ouvrir_fiche_nation(nation): return
+	var titre := noeud("NationXVTitre") as Label
+	verifier(titre != null and titre.text == "MON XV", "Fiche de la sélection : « Mon XV »")
+	var liens := app.find_children("NationXVJoueur_*", "Button", true, false)
+	verifier(liens.size() == poses.size() and not poses.is_empty(), "Mon XV : chaque joueur posé est cliquable (%d/%d)" % [liens.size(), poses.size()])
+	var vides := app.find_children("NationXVVide_*", "Button", true, false)
+	verifier(vides.size() == 15 - poses.size(), "Mon XV : chaque place vide est cliquable (%d)" % vides.size())
+	if liens.is_empty(): return
+	var id := str(poses[0])
+	var lien := noeud("NationXVJoueur_" + id.validate_node_name()) as Button
+	var info := lien.find_child("CarteJoueurInfo_*", true, false) as Control if lien != null else null
+	verifier(info != null, "Mon XV : bouton (i) sur le joueur")
+	if info != null:
+		var Carte: Script = load("res://ui/carte_joueur_survol.gd")
+		await souris(Vector2(4, 4))
+		await attendre_ms(100)
+		await souris(info.get_global_rect().get_center())
+		var limite := Time.get_ticks_msec() + 6000
+		var carte: Control = null
+		while Time.get_ticks_msec() < limite:
+			carte = root.find_child(Carte.NOM, true, false) as Control
+			if carte != null and not carte.is_queued_for_deletion(): break
+			await process_frame
+		verifier(carte != null and carte.is_visible_in_tree() and str(carte.get_meta("player_id", "")) == id, "Mon XV : survol 0,5 s du (i), mini-fiche visible")
+		await souris(Vector2(4, 4))
+		await attendre_ms(300)
+		if app.waiting: await attendre_moteur()
+		for i in 5: await process_frame
+	lien = noeud("NationXVJoueur_" + id.validate_node_name()) as Button
+	if lien != null: await cliquer(lien.get_global_rect().get_center())
+	var notre: bool = Array(app.model.get("squad", [])).any(func(p: Variant): return p is Dictionary and str(p.get("id", "")) == id)
+	var cible: Variant = app.management_ui.get("fiche_joueur")
+	verifier(notre or (cible is Dictionary and str(cible.get("id", "")) == id and str(cible.get("source", "")) == "selection"), "Mon XV : un clic ouvre la fiche du joueur (%s, %s)" % [app.route, str(cible)])
+	if app.waiting: await attendre_moteur()
+	app.set_meta("immersive08_full_player", false)
+	app.management_ui.erase("fiche_joueur")
+	if not await ouvrir_fiche_nation(nation): return
+	var rond := app.find_child("NationXVVide_*", true, false) as Button
+	if rond != null:
+		await cliquer(rond.get_global_rect().get_center())
+		verifier(app.route == "Sélections" and noeud("NationalSheetRelay") != null, "Mon XV : un clic sur un rond vide ouvre la Feuille de match (%s)" % app.route)
+	await retour_feuille()
+
+func ouvrir_fiche_nation(nation: String) -> bool:
+	app.navigation_controller.open_entity({"kind": "nation", "id": nation})
+	var limite := Time.get_ticks_msec() + 60000
+	while (app.waiting or noeud("NationMaillot_1") == null) and Time.get_ticks_msec() < limite: await process_frame
+	for i in 8: await process_frame
+	verifier(noeud("NationMaillot_1") != null, "Fiche de la sélection ouverte, XV affiché")
+	return noeud("NationMaillot_1") != null
+
+func cliquer(point: Vector2) -> void:
+	await souris(point)
+	for appui in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = appui
+		e.position = point
+		e.global_position = point
+		root.push_input(e)
+		await process_frame
+	for i in 8: await process_frame
+
 ## Actions du Recrutement visibles sur une fiche (« Suivre cette piste », « Observer », « Approcher », « Fais-le
 ## observer ») : le sélectionneur seul n'a pas de Recrutement (rôle « nation »).
 func _actions_recrutement(page: Node) -> Array[String]:
@@ -613,7 +722,7 @@ func captures() -> void:
 	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
 	DirAccess.make_dir_recursive_absolute(dossier)
 	await vue_feuille()
-	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		DisplayServer.window_set_size(taille)
 		root.size = taille
 		for i in 20: await process_frame
@@ -633,3 +742,23 @@ func captures() -> void:
 	root.size = Vector2i(1920, 1080)
 	DisplayServer.window_set_size(root.size)
 	for i in 5: await process_frame
+
+## Convocations > « Mes convoqués » du sélectionneur seul : chaque ligne montre le nom du joueur (colonne JOUEUR vide
+## jusqu'au 08/12/2026 pour un joueur hors effectif et hors marché).
+func noms_des_convoques() -> void:
+	app.management_ui["international_section"] = "callups"
+	app._navigate("Sélections")
+	for i in 10: await process_frame
+	var noms := {}
+	for camp_nation: Dictionary in app.model.international.get("callups", []):
+		for p: Dictionary in camp_nation.get("players", []):
+			noms["ConvocJoueur_" + str(p.id).replace(":", "_").validate_node_name()] = str(p.name)
+	var lignes := app.find_children("ConvocJoueur_*", "Control", true, false)
+	var lisibles := 0
+	for ligne: Node in lignes:
+		for n: Node in ligne.find_children("*", "Control", true, false):
+			if (n is Label or n is Button) and str(n.get("text")) == str(noms.get(str(ligne.name), "")) and (n as Control).size.x >= 60:
+				lisibles += 1
+				break
+	verifier(not lignes.is_empty() and lisibles == lignes.size(), "Mes convoqués : nom lisible sur chaque ligne (%d/%d)" % [lisibles, lignes.size()])
+	await retour_feuille()

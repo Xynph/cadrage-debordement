@@ -245,8 +245,8 @@ function factory(){
   for(const p of cumuls.values())p.games=p.winsA+p.draws+p.winsB;
   return cumuls;
  }
- function bilanConfrontations(s,club,historique=s.history||[],lire=resultat){
-  const own=s.club;
+ // `own` : point de vue du bilan (le club du manager par défaut) ; `limite` : nombre de duels rendus.
+ function bilanConfrontations(s,club,historique=s.history||[],lire=resultat,own=s.club,limite=DERNIERS_DUELS){
   const bilan={played:0,won:0,drawn:0,lost:0,last:[]};
   if(club===own)return bilan;
   const cle=cleDuel(own,club),registre=s.interclubWorld,reste=s.clubSheet?.confrontations?.[cle];
@@ -265,7 +265,7 @@ function factory(){
    const scores=e.a<e.b?[e.home,e.away]:[e.away,e.home];
    face.push(scoreArchive([e.fixtureId,null,e.season,...scores,undefined,e.winner],own,club));
   }
-  bilan.last=face.sort((a,b)=>ordreDuels(a.date,a.season,b.date,b.season)).slice(0,DERNIERS_DUELS);
+  bilan.last=face.sort((a,b)=>ordreDuels(a.date,a.season,b.date,b.season)).slice(0,limite);
   return bilan;
  }
  // Rapport sur l'adversaire : essais marqués / encaissés de la saison (minute, origine j = jeu courant,
@@ -365,6 +365,11 @@ function factory(){
   }
   return out;
  }
+ function visage(s,id){
+  const p=id==null?null:(s.staffCareer?.people?.flat()||[]).find(x=>x.id===id);if(!p)return null;
+  const out={id:p.id};for(const k of ['age','appearanceId','appearanceAge','appearanceBankVersion','sourcePlayerId'])if(p[k]!==undefined)out[k]=p[k];
+  return out;
+ }
  function sheet(clubId){
   const s=state();check(s,'aucune carrière');
   check(int(clubId,0,s.clubs.length-1),'club inconnu');
@@ -414,6 +419,7 @@ function factory(){
    // Faits du joueur (nationalité, sélections, taille, poids) : projetés comme sur les autres écrans, pas portés par le joueur.
    const f=qa.playerFacts||p.playerFacts||{};
    return {...ligneNiveau(p,qa),
+    ...(p.commotion?.protocole?{commotion:{retour:p.commotion.protocole.retour,enCours:true}}:{}),
     injury:Number(p.injury)||0,suspension:Number(p.suspension)||0,contractEnd:p.contractEnd??null,salary:p.salary??null,
     nationality:f.nationality??p.lnrNationality??null,flagCode:f.flagCode??null,seniorCaps:f.seniorCaps??null,seniorNationName:f.seniorNationName??null,onInternationalDuty:!!f.onInternationalDuty,
     appearanceId:p.appearanceId??null,appearanceBuild:p.appearanceBuild??null,appearanceBankVersion:p.appearanceBankVersion??null,portraitPath:p.portraitPath??null,
@@ -435,6 +441,9 @@ function factory(){
    // Santé financière (club-finance-health.cjs) : étiquette, propriétaire, résultats des trois dernières saisons.
    finances:typeof santeFiche==='function'&&typeof budgetActif==='function'&&budgetActif()?santeFiche(clubId):null,
    coach:d?.coach?.name||null,coachId:d?.coach?.id??null,
+   // Visages de la direction (fiche « carte d'identité ») : apparence de l'entraîneur et identifiants du président et du
+   // directeur sportif. Lecture seule, rien n'est écrit dans la carrière.
+   coachFace:visage(s,d?.coach?.id),presidentId:d?.president?.id??null,directorId:d?.director?.id??null,
    // Style de jeu de l'entraîneur (identité du club dans le moteur de match : conquete, large, occupation, equilibre).
    coachStyle:typeof managerStyle==='function'?managerStyle(clubId):null,
    president:d?.president?.name||null,director:d?.director?.name||null,strategy:d?.strategy||null,
@@ -527,6 +536,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,sheet,lignesNiveau,enregistrer,archiverConfrontations,cumulsConfrontations,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
+ return {project,validate,execute,installHooks,sheet,lignesNiveau,enregistrer,archiverConfrontations,cumulsConfrontations,faceAFace:(s,own,adv,historique,limite)=>bilanConfrontations(s,adv,historique,resultat,own,limite),ligneNiveau,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
 }
 module.exports={files,commands,factory};

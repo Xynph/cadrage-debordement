@@ -25,7 +25,7 @@ const NONE = HEAVY;
 const except = (...keys) => Object.freeze(HEAVY.filter(key => !keys.includes(key)));
 const UNTOUCHED = Object.freeze({
   // Lectures et consultations.
-  snapshot: NONE, club_sheet: NONE, epcr_preview: NONE, competition_editor_preview: NONE,
+  snapshot: NONE, club_sheet: NONE, match_sheet: NONE, national_xv: NONE, epcr_preview: NONE, competition_editor_preview: NONE,
   club_preview: NONE, start_challenges: NONE, academy_groups_preview: NONE, interclub_negotiate: NONE, save: NONE,
   // Réglages, consignes, rendez-vous, causeries : sections légères seulement.
   set_tactics: NONE, set_penalty_policy: NONE, set_consignes: NONE, appliquer_staff: NONE, set_role_direct: NONE, cri: NONE, file_arret: NONE, set_collective_focus: NONE, set_opponent_level: NONE,

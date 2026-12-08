@@ -157,11 +157,15 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   if(!W.active(S))return m;
   const edition=W.edition(S),R=edition.registry,years=[2026+S.season-1,2027+S.season-1];
   const tables=Object.fromEntries([...edition.leagueIds,'guest'].map(id=>[id,W.ranked(S,id)])),summaries=new Map();
-  const clubSummary=id=>{if(!summaries.has(id)){const c=S.clubs[id],{players,...source}=R.clubs[id],table=tables[W.leagueId(S,id)];summaries.set(id,{id,name:c.name,abbr:c.abbr,color:c.color,stadium:c.stadium,cash:c.cash,goal:c.goal,points:c.points,rank:table.findIndex(x=>x.id===id)+1,standingsOpen:table.some(x=>x.played>0),presentation:source});}return summaries.get(id);};
+  const clubSummary=id=>{if(!summaries.has(id)){const c=S.clubs[id],{players,...source}=R.clubs[id],table=tables[W.leagueId(S,id)];summaries.set(id,{id,name:c.name,abbr:c.abbr,color:c.color,stadium:c.stadium,cash:c.cash,goal:c.goal,points:c.points,rank:table.findIndex(x=>x.id===id)+1,standingsOpen:table.some(x=>x.played>0),presentation:(p=>typeof nativeClubCree!=='undefined'?nativeClubCree.fiche(S.clubCree,p):p)(c.name===source.name?source:{...source,name:c.name,abbr:c.abbr})});}return summaries.get(id);};
   const names={'jlo-d1-d2':'Barrage Japon D1 / D2','access-nationale':'Barrage Accession / Fédérale'},phaseLabels={'third-place':'Petite finale',promotion:'Barrage'},champPhases={quarter:'Quarts de finale',semi:'Demi-finales',final:'Finale'};
   const dateProof=f=>scheduleProof(f,R);
   const tableRow=r=>({...clubSummary(r.id),played:r.played,won:r.won,drawn:r.drawn,lost:r.lost,pf:r.pf,pa:r.pa,bonus:r.bonus,points:r.points,form:r.form,unresolvedTie:!!(r.unresolvedTie||r.sportingTie)});
   m.meta={...m.meta,mode:'world',engine:'native-rugby',catalogue:catalogue(R),database:{...database(R),active:true},week:S.round,leagueId:W.leagueId(S),seasonStartYear:SEASON_START_YEAR,seasonLabel:(typeof libelleSaison==='function'?libelleSaison:String)(S.season),competitionRules:edition.version===1?'Saison '+(typeof libelleSaison==='function'?libelleSaison:String)(S.season):'Saison '+(typeof libelleSaison==='function'?libelleSaison:String)(S.season)+' · Pacifique '+years[1],rulesProfile:edition.rules,roundLabel:W.label(S),date:W.userFixture(S)?.date||null};
+  // Carrière créée avant un renommage du registre (club 17, 07/12/2026) : elle garde son ancien nom ; un pack actif
+  // le remplace aussi dans les textes (media-packs.cjs). Absent des carrières aux noms du registre.
+  const careerNames={};for(let i=0;i<S.clubs.length&&i<R.clubs.length;i++)if(S.clubs[i]?.name!==R.clubs[i].name)careerNames[i]=S.clubs[i].name;
+  if(Object.keys(careerNames).length){m.meta.careerClubNames=careerNames;m.meta.catalogue=m.meta.catalogue.map(c=>Object.hasOwn(careerNames,c.id)?{...c,name:careerNames[c.id],abbr:S.clubs[c.id].abbr}:c);}
   m.meta.calendarToday=W.calendarToday(S);
   const confirmedResult=S.worldMode.resultConfirmed?S.live:null;
   const cadence=W.dailyStatus(S);
@@ -173,6 +177,8 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   if(confirmedResult)m.live=null;
   m.club=clubSummary(S.club);m.league=tables[W.leagueId(S)].map(tableRow);
   if(edition.version>=2)m.meta.edition=edition.mode;
+  // Montées et descentes Élite / Accession déjà décidées (saison finie, pas encore passée) : lues par les archives.
+  m.mouvementMonde=S.worldMode.movement?{promoted:S.worldMode.movement.promoted.slice(),relegated:S.worldMode.movement.relegated.slice()}:null;
   if(edition.version>=3){m.meta.competitionRules+=' · Japon D1/D2 '+years.join('-');m.japanPromotion=copy(S.worldMode.japan);CDWorldJapanQuota.project(S,m);}
   // En D2 japonaise, le deuxième de la saison régulière est qualifié pour le barrage d'accession.
   m.leagues=edition.leagueIds.map(id=>{const l=S.worldMode.leagues[id];return{id,name:R.leagues.find(x=>x.id===id).name,phase:l.phase,champion:l.champion===null?null:clubSummary(l.champion),finalist:id==='jlo-d2'||l.finalist===null?null:clubSummary(l.finalist),rows:tables[id].map(tableRow)};});
@@ -198,6 +204,9 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   }
   const venue=f=>fixtureVenue(f,S.season,S.clubs);
   m.calendar=S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>{const r=confirmedResult?.worldContext.id===f.id?confirmedResult:S.history.find(r=>r.fixtureId===f.id);return{id:f.id,label:(R.leagues.find(l=>l.id===f.competitionId)?.name||names[f.competitionId]||f.competitionId)+' · '+(f.phase==='league'||f.phase==='pool'?'J'+(f.round+1):f.phase==='promotion'?'Manche '+f.leg:phaseLabels[f.phase]||(f.competitionId==='champ'?champPhases[f.phase]:null)||f.phase),week:f.week,date:f.date,home:clubSummary(f.homeId),away:clubSummary(f.awayId),score:r?.score||null,played:!!r,phase:f.phase,leagueId:f.competitionId,competitionId:f.competitionId,neutral:f.neutral,competitionRound:f.round,venue:venue(f),winner:r?.winner??null,...dateProof(f)};}).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+  // Amicaux du club (reprise.cjs) : section à part, absente tant qu'aucun n'est figé.
+  const amicaux=typeof CDReprise!=='undefined'?CDReprise.amicauxVus(S):[];
+  if(amicaux.length)m.amicaux=amicaux.map(a=>{const dom=a.dom?S.club:a.adv,ext=a.dom?a.adv:S.club;return {id:'amical:'+a.date,competitionId:'amical',phase:'amical',label:'Amical '+a.numero+'/'+a.total,numero:a.numero,total:a.total,date:a.date,kickoffLocal:'18:00',home:clubSummary(dom),away:clubSummary(ext),neutral:false,venue:S.clubs[dom]?.stadium??null,score:a.score?(a.dom?a.score:[a.score[1],a.score[0]]):null,played:!!a.score};});
   // Prochain match de chaque club des tableaux publiés (mini-carte club au survol d'un écusson) : la première rencontre non
   // jouée du calendrier mondial, toutes compétitions confondues ; {opponent, home, neutral, date, week} par id de club.
   {const joues=new Set(S.history.map(r=>r.fixtureId));if(confirmedResult?.worldContext)joues.add(confirmedResult.worldContext.id);

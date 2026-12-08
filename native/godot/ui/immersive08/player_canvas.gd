@@ -116,6 +116,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 		var index:int=onglets[k][0]
 		_onglet(page,app,Rect2(k*236,276,224,44),str(onglets[k][1]),index,active==index)
 	var top := HAUT
+	# Petite fenêtre : la page s'arrête au bas des panneaux (la marge du bas la faisait défiler de quelques pixels).
+	if C.dense() and active in [0,4]: page.custom_minimum_size.y = 1250 * C.density
 	match active:
 		0:
 			_attributs(D.panel(page,Rect2(0,top,GAUCHE,430),"","","","PlayerDetailedAttributes"),app,player,source,detailed)
@@ -148,13 +150,9 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 			_sources(D.panel(page,Rect2(1514,top,734,520),"REPÈRES DE DÉPART","info","","FullPlayerSources"),app,player)
 			D.photo(page,"scouting",Rect2(1514,top+536,734,270))
 		6:
-			# Blessures en cours et passées (idée FM27 n° 36), dernier test de reprise à droite.
+			# Planche anatomique (choix 28 C de Léo, 07/12/2026) : blessures reliées au corps, reprise à droite.
 			FicheBlessures.construire(D.panel(page,Rect2(0,top,1670,HAUTEUR-top-50),"BLESSURES","heart","","PlayerInjuryHistory"),app,player)
-			var test := D.panel(page,Rect2(1686,top,562,330),"TEST DE REPRISE","heart","","PlayerReturnTest")
-			if not FicheBlessures.test_reprise(test,app,player):
-				test.queue_free()
-				D.photo(page,"medical-recovery",Rect2(1686,top,562,330))
-			else: D.photo(page,"medical-recovery",Rect2(1686,top+346,562,HAUTEUR-top-50-346))
+			FicheBlessures.colonne(page,app,player,Rect2(1686,top,562,HAUTEUR-top-50))
 	# Plus de pied « nom · 18 / 36 · tri » (04/12/2026) : il répétait la ligne de navigation de l'en-tête et passait sous
 	# « Espace Continuer » à 1280 × 720.
 	return page
@@ -193,7 +191,8 @@ static func _lien(parent: Control, zone: Rect2, texte: String, action: Callable,
 	return bouton
 
 static func _barre(page: Control, app: Control, player: Dictionary, source: String) -> void:
-	var retour := _lien(page,Rect2(0,4,0,38),"← "+str(Commune.RETOURS.get(source,"Retour")),func():
+	var libelle: String = Commune.retour_selection(app) if source=="selection" else str(Commune.RETOURS.get(source,"Retour"))
+	var retour := _lien(page,Rect2(0,4,0,38),"← "+libelle,func():
 		app.set_meta("immersive08_full_player",false)
 		app.management_ui.erase("fiche_joueur")
 		app._navigate(str(Commune.ROUTES.get(source,"Effectif"))),"PlayerBackToSquad")
@@ -353,12 +352,13 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	if source=="selection": Notation.reference_effectif(app.model)
 	D.text(hero,1640,40,"NIVEAU",17,Charte.IVOIRE_2,700,200)
 	# Staff pas sûr (qualités en fourchette) : pastille double, la même que « son rôle ».
-	var pastille_n := Notation.pastille_note(hero,1640,88,note.niveau_note,64,"PlayerGlobalRating")
+	Notation.pastille_note(hero,1640,88,note.niveau_note,64,"PlayerGlobalRating")
 	var lettre_l := Notation.largeur_note(note.niveau_note,64)
-	# Flèche du niveau (moyenne des 36 qualités sur 4 semaines), comme dans l'Effectif et la Formation.
+	# Tendance du Niveau sur 12 mois, à côté du titre, comme dans l'Effectif et la Formation.
 	if source=="squad" or source=="academy":
-		var fl_niveau: Dictionary = load("res://ui/fleches_progression.gd").donnees(app,player).get("niveau",{})
-		if not fl_niveau.is_empty(): load("res://ui/fleches_progression.gd").marquer_pastille(app,pastille_n,int(fl_niveau.cran),fl_niveau.serie,"Niveau","NiveauFiche")
+		var Tendances: Script = load("res://ui/fleches_progression.gd")
+		var fl_niveau: Dictionary = Tendances.donnees(app,player).get("niveau",{})
+		if not fl_niveau.is_empty(): Tendances.poser(app,hero,Rect2(1712,20,44,28),int(fl_niveau.cran),fl_niveau.serie,"Niveau","NiveauFiche")
 	Notation.poser_palier(hero,1640+lettre_l+14,88,note.palier,19,1950-(1640+lettre_l+14),"PlayerPalier")
 	D.text(hero,1966,40,"POTENTIEL",17,Charte.IVOIRE_2,700,200)
 	var lettre_p := Notation.pastille(hero,1966,88,int(note.potentiel),64,"PlayerGlobalPotential")
@@ -473,8 +473,11 @@ static func _attributs(card: Panel, app: Control, player: Dictionary, source: St
 		bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	else:
 		D.text(card,1396,38,"36 ATTRIBUTS",17,Charte.IVOIRE_2,700,240,HORIZONTAL_ALIGNMENT_RIGHT)
+	var Tendances: Script = load("res://ui/fleches_progression.gd")
+	var propre := source=="squad" or source=="academy"
+	if propre and not Tendances.donnees(app,player).get("qualites",{}).is_empty(): Tendances.legende(card,300,34)
 	FicheRoles.bandes(card,Vector2(24,72),Vector2(1372,340),FicheRoles.role(str(FicheRoles.etat(app,player,values).role)))
-	Commune.grille_attributs(card,Vector2(24,72),Vector2(1372,340),values,"PlayerDetailedAttribute_",({"app":app,"joueur":player} if source=="squad" else {}).merged({"fourchettes":Commune.fourchettes(player)}))
+	Commune.grille_attributs(card,Vector2(24,72),Vector2(1372,340),values,"PlayerDetailedAttribute_",({"app":app,"joueur":player} if propre else {}).merged({"fourchettes":Commune.fourchettes(player)}))
 
 ## Carte Postes et rôles : rôles des postes du joueur (note du rôle + familiarité au poste), qualités du rôle choisi,
 ## terrain des 15 postes coloré par familiarité (fiche_roles.gd), puis courbe des notes de match.
@@ -694,7 +697,7 @@ static func _health(card:Panel,app:Control,player:Dictionary) -> void:
 	D.line(card,Vector2(24,175),Vector2(538,175))
 	var available := "Disponible pour le groupe"
 	var dispo := Commune.disponibilite(app, player, "squad")
-	if injury > 0: available = preload("res://ui/club_mail.gd").injury_label(app.model, player)+" · "+G.n(injury)+" sem."
+	if injury > 0: available = preload("res://ui/club_mail.gd").injury_label(app.model, player)+" · "+preload("res://ui/club_mail.gd").duree_blessure(player, G.n(injury)+" sem.")
 	elif dispo.etat == "suspendu": available = str(dispo.texte)
 	elif recovering: available = "En reprise"
 	D.text(card,24,222,available,29,C.ALERT if injury>0 or dispo.etat == "suspendu" else C.GOLD if recovering else C.MINT,700,514).name = "PlayerAvailability"

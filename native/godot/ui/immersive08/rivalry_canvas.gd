@@ -64,7 +64,7 @@ func _hero() -> void:
 	hero.clip_contents = true
 	var japan := SeasonPreparation.is_japan(app.model.meta)
 	var champ := SeasonPreparation.is_champ(app.model.meta)
-	var ground := P.fixture_ground(app.model.meta,"stadium")
+	var ground := P.fixture_ground(app.model.meta,G.photo_stade(app.model.club))
 	D.photo(hero, ground, Rect2(938, 0, 1310, 312),.48 if ground != "stadium" else 0.0)
 	C.veil(hero)
 	D.text(hero, 26, 112, "LES TERRITOIRES DU RUGBY", 68, C.IVORY, 800, 1125).add_theme_font_override("font", Charte.TITRE_FICHE)
@@ -276,7 +276,7 @@ func _echoes() -> void:
 		D.text(card, LEFT - 66, 142, "Lire l’écho  ›", 22, C.GOLD, 700, 126, HORIZONTAL_ALIGNMENT_RIGHT)
 	_pager(panel, "echo_page", pages, 957, 778)
 	var context := D.panel(workspace, Rect2(LEFT + 16, 0, RIGHT, 828), "La mémoire du terrain", "ball", "", "RivalryEchoContext")
-	D.photo(context, "stadium", Rect2(17, 68, RIGHT - 34, 251))
+	D.photo(context, G.photo_stade(app.model.club), Rect2(17, 68, RIGHT - 34, 251))
 	Pieces.tuile(context, Rect2(24, 345, 230, 92), str(events.size()), "résultats suivis", C.IVORY, "RivalryResultCount", 46)
 	_notice(context, Rect2(24, 397, RIGHT - 49, 148), str(data.get("notice", "")))
 	if not visible.is_empty() and visible[0].get("winner") != null and visible[0].get("home") == visible[0].get("away"):

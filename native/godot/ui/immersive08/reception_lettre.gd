@@ -15,6 +15,7 @@ const Concerne = preload("res://ui/immersive08/reception_concerne.gd")
 const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
 const Reponses = preload("res://ui/immersive08/reception_reponses.gd")
 const Haut = preload("res://ui/immersive08/reception_lettre_haut.gd")
+const Arbitre = preload("res://ui/immersive08/reception_arbitre.gd")
 
 const LETTER_PAD := 26.0
 
@@ -273,6 +274,9 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		for cote: String in ["left", "right", "top", "bottom"]: support.add_theme_constant_override("margin_" + cote, marge)
 		# Analyse vidéo du dernier match (revue FM27, idée 28) : le panneau de l'analyste remplace la lettre.
 		var analyse: Control = Analyste.bloc_mail(app, message.get("club_mail", {}), content_width - 12.0) if message.get("club_mail") is Dictionary else null
+		# Désignation arbitrale (maquette A du 07/12/2026) : la fiche de l'arbitre remplace la lettre.
+		if analyse == null and message.get("club_mail") is Dictionary:
+			analyse = Arbitre.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")), Canvas._deadline(app, message, true), bool(Reading.status(message, app.model).get("urgent", false)))
 		support.add_child(analyse if analyse != null else _letter(app, message, content_width - 12.0))
 		column.add_child(support)
 		# Tests de reprise du médecin (idée FM27 n° 36) : la liste des joueurs testés sous sa lettre.

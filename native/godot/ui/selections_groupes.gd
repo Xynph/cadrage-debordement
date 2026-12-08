@@ -214,6 +214,8 @@ static func nom_joueur(app: Control, pid: String, nom: String, id: String, actio
 		var simple := C.label(nom, 22, Charte.IVOIRE, true, 800)
 		simple.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		simple.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		# Un texte tronquable n'a pas de largeur propre : il prend la place restante de la colonne.
+		simple.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		return simple
 	var lien := Button.new()
 	lien.name = id

@@ -1,11 +1,15 @@
 extends "res://ui/immersive08/competition_colonne.gd"
 ## Classements, phases finales, calendrier et résultats de la carrière native.
-## Fichier public de l'écran (construction, en-tête, sous-pages rencontre et archives) ; le reste vit dans la chaîne
+## Fichier public de l'écran (construction, en-tête, rencontre — fenêtre ou page —, sous-page des archives) ; le reste vit dans la chaîne
 ## competition_socle.gd ← competition_classement.gd ← competition_calendrier.gd ← competition_colonne.gd.
 
 const Socle = preload("res://ui/immersive08/competition_socle.gd")
 const NationaleArchive = preload("res://ui/immersive08/nationale_archive.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
+const FenetreRencontre = preload("res://ui/fenetre_rencontre.gd")
+const Visuel = preload("res://ui/selections_visuel.gd")
+const FENETRE := "FenetreRencontrePage"
+const JOURS := ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."]
 
 ## Points d'entrée publics de la lecture : redéfinis ici, car `has_method` d'un script ne voit pas les statiques hérités
 ## (navigation_controller.gd teste `target_available` sur ce fichier). Le corps est dans competition_socle.gd.
@@ -30,7 +34,7 @@ static func build(owner_app: Control, canvas: Control) -> void:
 	canvas.add_child(page)
 	D.place(page, Rect2(0, 0, WIDTH, 1240))
 	page._build()
-	var bottom: float = maxf(1240.0, page.content_bottom + 10.0)
+	var bottom: float = maxf(1240.0, page.content_bottom + 8.0)  # 1268 + 8 : sans barre d'un pixel en 1280 × 720
 	page.size.y = C.px(bottom)
 	canvas.custom_minimum_size.y = maxf(canvas.custom_minimum_size.y, C.px(bottom))
 
@@ -66,7 +70,7 @@ func _build() -> void:
 	name = "CarnetCalendar" if app.route == "Calendrier" else "CarnetStandings"
 	_context()
 	mode = "calendar" if app.route == "Calendrier" else str(state.get("tab", "league"))
-	if _sous_page(): return
+	if not _rencontre() and _sous_page(): return
 	_header()
 	left_bottom = TOP + 760.0
 	# « Dans le monde » (revue FM27, idée 30, choix A de Léo du 23/11/2026) : le journal du monde, onglet de Compétitions.
@@ -78,14 +82,19 @@ func _build() -> void:
 	if mode == "revue":
 		content_bottom = load("res://ui/immersive08/revue_de_presse.gd").construire(self)
 		return
+	# « Statistiques » (choix de Léo du 07/12/2026 : les trois maquettes en sous-onglets, sans défilement).
+	if mode == "stats":
+		content_bottom = load("res://ui/immersive08/competition_statistiques.gd").construire(self)
+		return
 	match mode:
 		"calendar": _calendar()
 		"playoffs": _playoffs()
-		"stats": _stats()
 		_: _classement()
 	_bas_gauche()
 	_colonne_droite()
 	content_bottom = maxf(left_bottom, right_bottom)
+	# Le menu de compétition passe en dernier de la page : Godot donne les clics selon l'ordre des nœuds, pas z_index.
+	if _menu_list != null: _menu_list.reparent(self)
 
 # --- Outils de composition (jetons de la charte, aucune couleur codée en dur) -----------------------------------
 
@@ -149,37 +158,87 @@ func _input(event: InputEvent) -> void:
 		_menu_list.visible = false
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed:
-		var point := get_viewport().get_mouse_position()
+		var point: Vector2 = event.position
 		if not _menu_list.get_global_rect().has_point(point) and not _menu_button.get_global_rect().has_point(point): _menu_list.visible = false
 
+## Rencontre ouverte depuis un autre écran : la fenêtre seule, posée dessus. L'instance qui la compose reste cachée
+## dans le calque et vit avec lui ; un changement d'écran retire le tout.
+static func superposer(owner_app: Control, id: String) -> bool:
+	var fixture := Socle._target_fixture(owner_app, id)
+	if fixture.is_empty(): return false
+	var page: Control = load("res://ui/immersive08/competition_canvas.gd").new()
+	page.app = owner_app
+	page.name = "RencontreContexte"
+	page.set_meta(&"superposee", true)
+	page.hide()
+	page._context(true)
+	for division: Dictionary in page.leagues:
+		if str(division.get("id", "")) == str(owner_app.model.meta.get("leagueId", "")): page.league = division
+	var calque: Control = page._fenetre_rencontre(fixture)
+	calque.set_meta(&"superposee", id)
+	calque.add_child(page)
+	var suivie: WeakRef = weakref(calque)
+	owner_app.root_content.tree_exiting.connect(func():
+		var reste: Variant = suivie.get_ref()
+		if reste != null: (reste as Node).queue_free(), CONNECT_ONE_SHOT)
+	return true
+
 func _fermer_page() -> void:
+	if get_meta(&"superposee", false):
+		FenetreRencontre.retirer(app, FENETRE)
+		return
 	var request: Variant = app.management_ui.get("competition_page")
-	# Fiche de match ouverte d'ailleurs : l'onglet du monde resté en mémoire ne doit pas cacher le classement.
-	if request is Dictionary and request.get("kind") == "fixture" and not request.get("depuis_onglet", false) and str(state.get("tab", "")) in ["monde", "revue"]:
-		state.tab = "league"
+	var retour := "Classements"
+	if request is Dictionary and request.get("kind") == "fixture":
+		FenetreRencontre.retirer(app, FENETRE)
+		if request.get("depuis_calendrier", false): retour = "Calendrier"
+		# Fiche de match ouverte d'ailleurs : l'onglet du monde resté en mémoire ne doit pas cacher le classement.
+		elif not request.get("depuis_onglet", false) and str(state.get("tab", "")) in ["monde", "revue"]:
+			state.tab = "league"
 	app.management_ui.erase("competition_page")
-	app._navigate("Classements", true, true)
+	app._navigate(retour, true, true)
+
+## Rencontre jouée : la page garde son fond (calendrier ou onglet d'origine) et la fenêtre de détail se pose dessus.
+## Rencontre à jouer : `_sous_page` ouvre la page d'avant-match (competition_rencontre.gd).
+func _rencontre() -> bool:
+	var request: Variant = app.management_ui.get("competition_page")
+	if not request is Dictionary or str(request.get("kind", "")) != "fixture": return false
+	var fixture := _target_fixture(app, str(request.get("id", "")))
+	if fixture.is_empty():
+		app.management_ui.erase("competition_page")
+		return false
+	if not fixture.get("played", false): return false
+	if request.get("depuis_calendrier", false): mode = "calendar"
+	elif mode in ["monde", "revue"] and not request.get("depuis_onglet", false): mode = "league"
+	_poser_fenetre(fixture)
+	# La fenêtre vit avec sa page : un changement d'écran la retire.
+	tree_exiting.connect(func():
+		var reste: Variant = _suivie.get_ref()
+		if reste != null: (reste as Node).queue_free())
+	return true
+
+var _suivie: WeakRef
+
+func _poser_fenetre(fixture: Dictionary) -> void:
+	var calque := _fenetre_rencontre(fixture)
+	_suivie = weakref(calque)
+	calque.move_to_front.call_deferred()
 
 func _sous_page() -> bool:
 	var request: Variant = app.management_ui.get("competition_page")
 	if not request is Dictionary: return false
 	var kind := str(request.get("kind", ""))
-	var fixture: Dictionary = {}
 	if kind == "fixture":
-		fixture = _target_fixture(app, str(request.get("id", "")))
-		if fixture.is_empty():
-			app.management_ui.erase("competition_page")
-			return false
-	elif kind != "archives":
+		# Match à jouer : competition_rencontre.gd (en-tête et colonne de droite des Compétitions compris).
+		load("res://ui/immersive08/competition_rencontre.gd").construire(self, _target_fixture(app, str(request.get("id", ""))))
+		return true
+	if kind != "archives":
 		app.management_ui.erase("competition_page")
 		return false
-	var back := _lien(self, Rect2(0, 8, 460, 40), "← Retour au classement", _fermer_page, "CompetitionPageBack", 21)
+	var back := _lien(self, Rect2(0, 8, 200, 40), "← Classement", _fermer_page, "CompetitionPageBack", 21)
 	back.tooltip_text = "Retour · Échap"
 	D.line(self, Vector2(0, 62), Vector2(WIDTH, 62), Charte.FILET)
-	if kind == "archives":
-		_page_archives()
-	else:
-		_page_rencontre(fixture)
+	_page_archives()
 	return true
 
 func _titre_page(texte: String) -> void:
@@ -187,152 +246,82 @@ func _titre_page(texte: String) -> void:
 	title.add_theme_font_override("font", Charte.TITRE_FICHE)
 	title.name = "CompetitionPageTitle"
 
+## « La courbe des saisons » (maquette B choisie par Léo, 07/12/2026) : competition_archives.gd.
 func _page_archives() -> void:
-	_titre_page("Le carnet des saisons")
-	var panel := D.rect(self, Rect2(0, 140, LEFT, 1000), Charte.PANNEAU, Charte.RAYON_PANNEAU)
-	panel.name = "CompetitionArchivesPage"
-	var content := C.v(10)
-	content.name = "SeasonArchives"
-	panel.add_child(content)
-	D.place(content, Rect2(32, 24, LEFT - 64, 940))
-	var seasons: Array = app.model.get("archives", {}).get("seasons", []).duplicate()
-	seasons.reverse()
-	var world: GDScript = World
-	if seasons.is_empty():
-		content.add_child(C.wrap("Aucune saison archivée", 22, C.MUTED))
-	var lines := 1
-	for year: Dictionary in seasons:
-		var heading := C.label("SAISON " + G.season_label(year.season), 30, C.IVORY, true, 800)
-		heading.add_theme_font_override("font", Charte.TITRE_GRAS)
-		heading.name = "SeasonArchiveHeading_" + G.n(year.season)
-		content.add_child(heading)
-		for winner: Dictionary in Club.archive_titles(year):
-			_ligne_archive(content, "Champion %s : %s" % [Club.competition_name(winner.leagueId, app.model), Club._archive_club(app, winner.clubId)], winner.clubId, 22, C.IVORY)
-		var standings: Dictionary = year.get("standings", {})
-		for league_id: Variant in standings.keys():
-			var ranks: Array = standings.get(league_id, [])
-			var position := ranks.find(own.get("id"))
-			if position >= 0: _ligne_archive(content, "Ton club · %s · %s sur %d en phase régulière" % [Club.competition_name(str(league_id), app.model), _ordinal(position + 1), ranks.size()], null, 20, C.IVORY)
-		for pair: Array in [["promoted", "Montées" if year.get("movement", {}).get("promoted", []).size() > 1 else "Montée"], ["relegated", "Descentes" if year.get("movement", {}).get("relegated", []).size() > 1 else "Descente"]]:
-			var moved: Array = year.get("movement", {}).get(pair[0], [])
-			if moved.is_empty(): continue
-			var names := PackedStringArray()
-			for id: Variant in moved: names.append(Club._archive_club(app, id))
-			_ligne_archive(content, pair[1] + " · " + ", ".join(names), moved[0] if moved.size() == 1 else null, 20, C.MUTED)
-		for line: String in NationaleArchive.movement_lines(app, year): _ligne_archive(content, line, null, 20, C.MUTED)
-		for barrage: Dictionary in world.japan_barrages(year):
-			for line: String in world.japan_lines(app, barrage): _ligne_archive(content, line, null, 20, C.MUTED)
-		content.add_child(C.rule())
-	# Hauteur du panneau : estimée ligne par ligne (titre de saison, ligne, filet), sans grand vide sous une page courte.
-	var estimate := 48.0
-	for child: Node in content.get_children():
-		estimate += 14.0 if child is HSeparator else 52.0 if str(child.name).begins_with("SeasonArchiveHeading_") else 38.0
-	lines = int(estimate)
-	var height := maxf(180.0, float(lines))
-	panel.size.y = C.px(height)
-	content.size.y = C.px(height - 60)
-	content_bottom = 160.0 + height
+	content_bottom = load("res://ui/immersive08/competition_archives.gd").construire(self)
 
-## Une ligne du carnet ; quand elle cite un seul club connu, toute la ligne ouvre sa fiche (flèche et soulignement au survol).
-func _ligne_archive(parent: Control, text: String, club_id: Variant, size: int, tint: Color) -> void:
-	var linked := club_id != null and target_available(app, "club", str(club_id))
-	var label := C.wrap(text + ("  →" if linked else ""), size, tint)
-	parent.add_child(label)
-	if not linked: return
-	var area := Button.new()
-	# Identifiant entier (le JSON livre « 12.0 », et le point est interdit dans un nom de nœud).
-	area.name = "SeasonArchiveClub_" + (str(int(club_id)) if club_id is float or club_id is int else str(club_id).validate_node_name())
-	area.flat = true
-	area.set_meta("immersive_style_applied", true)
-	for look in ["normal", "hover", "pressed", "focus"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Charte.PANNEAU_3 if look == "hover" else Color(0, 0, 0, 0)
-		style.set_corner_radius_all(Charte.RAYON_PETIT)
-		if look == "focus":
-			style.border_color = Charte.IVOIRE
-			style.border_width_bottom = maxi(2, C.px(2))
-		area.add_theme_stylebox_override(look, style)
-	area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	label.add_child(area)
-	area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	area.show_behind_parent = true
-	Link.bind(area, app, {"kind":"club", "id":str(club_id)}, "Ouvrir le club · " + Club._archive_club(app, club_id))
-
-func _page_rencontre(fixture: Dictionary) -> void:
+## Détail d'une rencontre : données du calendrier et de l'historique, rien d'inventé.
+func _fenetre_rencontre(fixture: Dictionary) -> Control:
 	var competition_id := _competition_id(fixture)
-	var heading := _fixture_label(fixture)
+	var joue: bool = fixture.get("played", false)
+	var resultat := _history_for(fixture) if joue else {}
+	var phase := _fixture_label(fixture)
+	var nom_competition := _league_short(league)
 	if international:
-		var stage := _dated_phase(fixture)
-		heading = _competition_name(fixture) + " · " + stage
-		if competition_id == "access-nationale": heading = _competition_name(fixture)
-	_titre_page(heading)
-	# Gabarit du « Prochain rendez-vous » : plaques inclinées aux couleurs des clubs, score entre les deux.
-	var panel := D.rect(self, Rect2(0, 140, LEFT, 800), Charte.PANNEAU, Charte.RAYON_PANNEAU)
-	panel.name = "CompetitionFixtureDetails"
-	panel.set_meta("entity_kind", "fixture")
-	panel.set_meta("entity_id", str(fixture.get("id", "")))
-	var home_club: Dictionary = fixture.get("home", {})
-	var away_club: Dictionary = fixture.get("away", {})
-	var home_plate := _plaque(panel, Rect2(32, 28, 560, 88), home_club, "FixtureClub_home", false)
-	var away_plate := _plaque(panel, Rect2(LEFT - 592, 28, 560, 88), away_club, "FixtureClub_away", true)
-	for plate: Button in [home_plate, away_plate]:
-		if plate.tooltip_text.is_empty(): plate.tooltip_text = plate.accessibility_name
-	var middle := _score(fixture) if fixture.get("played", false) else "CONTRE"
-	var middle_label := D.text(panel, 592, 86, middle, 52 if fixture.get("played", false) else 22, C.IVORY if fixture.get("played", false) else C.MUTED, 800, LEFT - 1184, HORIZONTAL_ALIGNMENT_CENTER)
-	middle_label.add_theme_font_override("font", Charte.TITRE_GRAS)
-	middle_label.name = "CompetitionFixtureScore"
-	# Centré entre les deux plaques une fois la police de titre posée (sa largeur change avec la police).
-	var middle_w := middle_label.get_theme_font("font").get_string_size(middle, HORIZONTAL_ALIGNMENT_LEFT, -1, middle_label.get_theme_font_size("font_size")).x
-	middle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	middle_label.size.x = middle_w + 4
-	middle_label.position.x = LEFT / 2.0 * C.density - middle_w / 2.0
-	var content := C.v(14)
-	panel.add_child(content)
-	D.place(content, Rect2(32, 140, LEFT - 64, 640))
-	var place := _location(fixture)
-	var venue := _venue_name(fixture)
-	if not venue.is_empty(): place += "  ·  " + venue
+		nom_competition = _competition_name(fixture)
+		phase = "" if competition_id == "access-nationale" else _dated_phase(fixture)
+	var lieu_genre := _location_kind(fixture)
+	var cotes: Array = []
+	for side in 2:
+		var cle: String = ["home", "away"][side]
+		var club: Dictionary = fixture.get(cle, {})
+		var cible := {"kind": "club", "id": str(club.get("id", ""))}
+		var lien := Button.new()
+		lien.name = "FixtureClub_" + cle
+		lien.accessibility_name = "Ouvrir le club · " + G.club_name(club)
+		lien.tooltip_text = lien.accessibility_name
+		if target_available(app, "club", cible.id): Link.bind(lien, app, cible, lien.accessibility_name)
+		else: lien.disabled = true
+		cotes.append({"nom": G.club_name(club), "brut": club, "lien": lien,
+			"lieu": "" if lieu_genre == "neutral" else ["Domicile", "Extérieur"][side]})
+	var boutons: Array = []
+	var raw_date: Variant = fixture.get("date")
+	if target_available(app, "date", raw_date): boutons.append(_nav_lien("Calendrier", {"kind":"date", "id":raw_date}, "FixtureCalendarDate", "calendar"))
+	if target_available(app, "competition", competition_id): boutons.append(_nav_lien("Classement", {"kind":"competition", "id":competition_id}, "FixtureCompetition", "rating"))
+	var actions: Array = []
+	if not joue and _is_next(fixture):
+		var live: bool = not app._live().is_empty()
+		var prepare := Button.new()
+		prepare.name = "CompetitionFixturePrepare"
+		prepare.text = app.match_day_caption(("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →")
+		C.style_bouton_contour(prepare, 22)
+		prepare.pressed.connect(func(): app._navigate("Match" if live else "Préparation"))
+		actions.append(prepare)
 	var date := P.fixture_date(fixture, true)
 	if not date.is_empty():
-		var raw_date: Variant = fixture.get("date")
-		if target_available(app, "date", raw_date):
-			content.add_child(_nav_lien(date + " · voir dans le calendrier →", {"kind":"date", "id":raw_date}, "FixtureCalendarDate", 22))
-		else: content.add_child(C.label(date, 26, C.IVORY, true, 700))
-	if target_available(app, "competition", competition_id):
-		content.add_child(_nav_lien(_competition_name(fixture) + " · voir le classement →", {"kind":"competition", "id":competition_id}, "FixtureCompetition", 22))
-	content.add_child(C.label(_phase(fixture) + "  ·  " + place, 24, C.MUTED))
-	if fixture.get("played", false):
-		var code := _fixture_outcome(fixture)
-		var verdict := str(S.RESULTS.get(code, {}).get("label", "Issue non renseignée"))
-		var result := C.label((code + "  ·  " + verdict if code in RESULT_TINTS else verdict).to_upper(), 34, RESULT_TINTS.get(code, C.IVORY), true, 800)
-		result.add_theme_font_override("font", Charte.TITRE_GRAS)
-		result.name = "CompetitionFixtureResult"
-		content.add_child(result)
-		_fixture_statistics(content, fixture)
-		var winner: Variant = _fixture_winner(fixture)
-		if winner != null and identities.has(winner):
-			content.add_child(C.label("Vainqueur : " + G.club_name(identities[winner]), 26, C.IVORY))
-	else:
-		content.add_child(C.label("Match à jouer", 30, C.IVORY, true, 700))
-		if _is_next(fixture):
-			var live: bool = not app._live().is_empty()
-			var prepare := Button.new()
-			prepare.name = "CompetitionFixturePrepare"
-			prepare.text = app.match_day_caption(("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →")
-			prepare.set_meta("immersive_style_applied", true)
-			C.style_bouton_contour(prepare, 22)
-			prepare.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			prepare.pressed.connect(func(): app._navigate("Match" if live else "Préparation"))
-			content.add_child(prepare)
-	content_bottom = 960.0
+		var jour: Dictionary = Time.get_datetime_dict_from_datetime_string(str(raw_date).left(10) + "T00:00:00", true)
+		if jour.has("weekday"): date = JOURS[int(jour.weekday)] + " " + date
+	var lieu := _venue_name(fixture)
+	if lieu.is_empty(): lieu = _location(fixture)
+	elif lieu_genre == "neutral": lieu += " · " + _location(fixture)
+	var score: Variant = fixture.get("score")
+	var stats: Variant = fixture.get("stats", resultat.get("stats", []))
+	var tries: Variant = fixture.get("tries", resultat.get("tries", []))
+	var gagnant: Variant = _fixture_winner(fixture) if joue else null
+	return FenetreRencontre.construire(app, {
+		"calque": FENETRE, "cadre": "CompetitionFixtureDetails", "croix": "CompetitionPageBack", "match": "CompetitionFixtureContenu",
+		"fermer": _fermer_page, "refaire": _refaire.bind(fixture), "meta": {"entity_kind": "fixture", "entity_id": str(fixture.get("id", ""))},
+		"comp_nom": nom_competition, "couleur_comp": CompetitionTag.couleur(competition_id, app.model),
+		"logo": CompetitionTag.logo(competition_id, app.model), "phase": phase, "boutons": boutons, "actions": actions,
+		"dom": cotes[0], "ext": cotes[1], "joue": joue, "score": score if score is Array else [],
+		"attente": str(fixture.get("kickoffLocal")) if fixture.get("kickoffLocal") is String and not str(fixture.get("kickoffLocal")).is_empty() else "contre",
+		"code": _fixture_outcome(fixture), "tries": tries if tries is Array else [], "stats": stats if stats is Array else [],
+		"essais": FenetreRencontre.essais_de(app.model, resultat if not resultat.is_empty() else fixture) if joue else [],
+		"date": date, "lieu": "" if lieu == "—" else lieu, "lieu_icone": C.fixture_location_icon(lieu_genre),
+		"pastilles": func(flux: HFlowContainer):
+			if gagnant != null and identities.has(gagnant): flux.add_child(Visuel._puce("Vainqueur : " + G.club_name(identities[gagnant]), Charte.GAIN, "check", 18)),
+	})
 
-## Lien de la charte vers une entité (club, date, compétition) : un clic change d'écran.
-func _nav_lien(caption: String, target: Dictionary, id: String, size: int = 20) -> Button:
+## Taille de l'écran changée : la fenêtre est recomposée.
+func _refaire(fixture: Dictionary) -> void:
+	if get_meta(&"superposee", false): superposer(app, str(fixture.get("id", "")))
+	else: _poser_fenetre(fixture)
+
+## Lien de la fenêtre vers une entité (date, compétition) : un clic change d'écran.
+func _nav_lien(caption: String, target: Dictionary, id: String, icone: String) -> Button:
 	var button := Button.new()
 	button.name = id
 	button.text = caption
-	button.set_meta("immersive_style_applied", true)
-	C.style_bouton_lien(button, size, true)
-	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	button.icon = C.icon_texture(icone, Charte.IVOIRE)
 	Link.bind(button, app, target, caption)
 	return button

@@ -730,21 +730,164 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 			await capturer("recap-ratee-liste-contrats-1920x1080")
 			await touche(KEY_ESCAPE)
 	await taille(app, Vector2i(2560, 1440))
-	# 6. « Nouvelle saison → » = la confirmation existante, puis la commande next_season confirmée.
+	# 6. « Nouvelle saison » se maintient (choix 54 de Léo, 07/12/2026 ; remplace l'ancienne étape « clic puis boîte
+	#    Confirmer ») : un clic ou un appui court sur Espace ne fait rien, aucune boîte ; maintenu, next_season part une fois.
 	vue.aller(vue.etapes.size() - 1)
 	await settle()
 	var dernier: Button = vue.find_child("RecapSuivant", true, false)
 	var libelles := labels(dernier).map(func(l: Label) -> String: return l.text)
 	check("Nouvelle saison" in libelles, variante + " : dernier bouton « Nouvelle saison »")
+	check(vue.find_child("RecapAnneauMaintien", true, false) != null, variante + " : anneau or du maintien")
 	await cliquer(dernier)
-	check(app.confirms.size() == 1 and app.confirms[0].title == "Une nouvelle saison" and app.confirms[0].text == TEXTE_CONFIRMATION, variante + " : confirmation existante, textes identiques")
-	check(director.recap_ouvert(), variante + " : annuler la confirmation laisse le récap ouvert")
-	if not app.confirms.is_empty():
-		(app.confirms[0].callback as Callable).call()
-		check(app.commands.size() == 1 and app.commands[0] == {"command":"next_season", "payload":{"confirmed":true}}, variante + " : commande next_season confirmée")
-	# 7. Nouvelle saison commencée : la scène se referme et la coque revient.
-	app.model.meta.canAdvanceSeason = false
-	app.model.seasonRecap = null
-	director.sync()
+	await touche(KEY_SPACE)
+	dernier.button_down.emit()
+	await create_timer(0.3).timeout
+	dernier.button_up.emit()
+	await create_timer(0.5).timeout
+	check(app.commands.is_empty() and app.confirms.is_empty() and director.recap_ouvert(), variante + " : clic, Espace court ou appui de 0,3 s ne passent pas la saison (%d)" % app.commands.size())
+	app.waiting = true
+	dernier.button_down.emit()
+	await create_timer(1.3).timeout
+	dernier.button_up.emit()
+	app.waiting = false
 	await settle()
-	check(not director.recap_ouvert() and not director.active_meeting() and app.root_content.visible, variante + " : la nouvelle saison referme le récap")
+	check(app.commands.is_empty(), variante + " : rien pendant une réponse du moteur")
+	if variante == "ratee":
+		# Commande refusée : le récap reste et le bouton se remaintient.
+		dernier.button_down.emit()
+		await create_timer(1.3).timeout
+		dernier.button_up.emit()
+		check(app.commands.size() == 1, variante + " : premier maintien envoyé")
+		director.sync("next_season", false)
+		await settle()
+		check(director.recap_ouvert() and not director.passage_en_cours(), variante + " : refus du moteur, récap gardé")
+		app.commands.clear()
+		vue = director.view
+		dernier = vue.find_child("RecapSuivant", true, false)
+	dernier.button_down.emit()
+	await create_timer(0.6).timeout
+	check(app.commands.is_empty(), variante + " : rien avant la fin du maintien")
+	await capturer("recap-%s-maintien-2560x1440" % variante)
+	await create_timer(0.7).timeout
+	dernier.button_down.emit()
+	await create_timer(1.3).timeout
+	dernier.button_up.emit()
+	director.nouvelle_saison()
+	check(app.commands.size() == 1 and app.commands[0] == {"command":"next_season", "payload":{"confirmed":true}}, variante + " : maintenu, next_season confirmée envoyée une seule fois (%d)" % app.commands.size())
+	check(app.confirms.is_empty(), variante + " : aucune boîte « Confirmer »")
+	# 7. Réponse du moteur : l'écran de passage « Saison 2027-2028 » remplace le récap.
+	apres(app, variante)
+	director.sync("next_season", true)
+	await settle()
+	check(director.kind == "passage" and director.active_meeting() and not director.recap_ouvert(), variante + " : écran de passage ouvert")
+	director.nouvelle_saison()
+	check(app.commands.size() == 1, variante + " : jamais deux passages")
+	await passage(app, director, variante)
+	# 8. Passer : la coque revient, sans commande.
+	await touche(KEY_SPACE)
+	check(not director.active() and not director.active_meeting() and app.root_content.visible and app.commands.size() == 1, variante + " : Espace passe l'écran, la coque revient")
+
+## Modèle reçu après next_season : contrats prolongés ou partis (nouvel effectif), championnats de la nouvelle saison et
+## classement archivé de la saison finie, objectif du président et confiance.
+func apres(app: FakeApp, variante: String) -> void:
+	var recap: Dictionary = app.model.seasonRecap
+	var contrats: Array = recap.contracts
+	var squad: Array = []
+	# Saison réussie : un contrat échu sur deux prolongé ; saison ratée : tous partis (cas courant du moteur).
+	for i in contrats.size():
+		if i % 2 == 0 and variante == "reussie": squad.append({"id":str(contrats[i].id), "name":str(contrats[i].name), "pos":"x", "age":30, "contractEnd":2028.0})
+	squad.append({"id":"pendleton", "name":"Rhys PENDLETON", "contractEnd":2029.0})
+	var ancien := {"eng1":[], "eng2":[], "eng3":[], "fr1":[], "fr2":[]}
+	for i in 14: ancien.eng2.append(float(i + 1))
+	for i in 12: ancien.eng1.append(float(101 + i))
+	for i in 12: ancien.eng3.append(float(201 + i))
+	for i in 4: ancien.fr1.append(float(301 + i))
+	for i in 4: ancien.fr2.append(float(401 + i))
+	var ligue := "eng2"
+	var nouveau := {"eng1":[], "eng2":[], "eng3":[], "fr1":[301, 302, 303, 401], "fr2":[304, 402, 403, 404]}
+	# Sens donné par le moteur : frontière haute (`movement`), barrages japonais (`japan`) ; la moitié du classement
+	# ne compte plus (Ashcombe, 12e sur 12 d'eng1, et Meadowbridge, 1er d'eng3, sont placés à contre-sens exprès).
+	var archive := {"season":2026.0, "standings":ancien, "japan":{"pairs":[{"upperId":304.0, "lowerId":401.0}], "outcomes":[{"promoted":true}]}}
+	if variante == "reussie":
+		nouveau.eng1 = [1, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]
+		nouveau.eng3 = [14, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212]
+		for i in range(2, 14): nouveau.eng2.append(i)
+		nouveau.eng2.append_array([112, 201])
+		archive["movement"] = {"promoted":[1.0, 112.0], "relegated":[14.0, 201.0]}
+	else:
+		# Relégués avec quatre autres clubs ; cinq montent d'eng3 : dix mouvements dans notre nouveau championnat.
+		nouveau.eng1 = ancien.eng1.map(func(v: float) -> int: return int(v))
+		nouveau.eng2 = [1, 2, 4, 5, 6, 7, 8, 9, 201, 202, 203, 204, 205]
+		nouveau.eng3 = [3, 10, 11, 12, 13, 14, 206, 207, 208, 209, 210, 211, 212]
+		archive["nationale"] = {"movement":{"topBoundary":{"promoted":[], "relegated":[]},
+			"nationaleBoundary":{"promoted":[201.0, 202.0, 203.0, 204.0, 205.0], "relegated":[3.0, 10.0, 11.0, 12.0, 13.0, 14.0]}}}
+		ligue = "eng3"
+	var noms := {1:"Severn Crown XV", 3:"Alder Fen XV", 14:"Northmere Blues", 112:"Ashcombe Wharf", 201:"Meadowbridge Rovers",
+		205:"Parme Émilie Athletic Rugby Football Club XV"}
+	var leagues: Array = []
+	for lid: String in nouveau:
+		var rows: Array = []
+		for id: int in nouveau[lid]: rows.append({"id":float(id), "name":noms.get(id, "Club %d" % id), "abbr":"C%d" % (id % 100), "color":"#3a5a7a"})
+		leagues.append({"id":lid, "name":{"eng1":"Première division anglaise", "eng2":"Division d’accession anglaise", "eng3":"Troisième division anglaise"}.get(lid, lid), "rows":rows})
+	leagues.append({"id":"champions", "name":"Coupe continentale Élite", "rows":[{"id":1.0, "name":"Severn Crown XV"}]})
+	app.model = {"meta":{"hasCareer":true, "phase":"league", "season":2027.0, "seasonLabel":"2027-2028", "canAdvanceSeason":false,
+			"leagueId":ligue, "trust":(84.0 if variante == "reussie" else 39.0), "calendarToday":"2027-07-01"},
+		"live":null, "club":app.model.club, "seasonRecap":null, "squad":squad, "leagues":leagues,
+		"archives":{"seasons":[{"season":2025.0, "standings":{}}, archive]},
+		"clubLife":{"clubStrategy":{"board":{"objectives":[{"type":"cash", "target":0}, {"type":"rank", "target":(8.0 if variante == "reussie" else 1.0)}]}}},
+		"staff":app.model.staff}
+
+func passage(app: FakeApp, director: Node, variante: String) -> void:
+	var P = load("res://ui/contextual/passage_saison_view.gd")
+	var nb_contrats: int = (app.model.squad as Array).size() - 1
+	var attendus := {"reussie":4, "ratee":22}
+	var liste: Array = P.contrats(app.model, director.passage_avant)
+	check(liste.size() == attendus[variante], variante + " : tous les contrats arrivés à échéance (%d)" % liste.size())
+	check(liste.filter(func(e: Dictionary) -> bool: return e.statut == "prolonge").size() == nb_contrats, variante + " : prolongés = encore dans l'effectif avec un contrat plus long")
+	var mv: Dictionary = P.mouvements(app.model, director.passage_avant)
+	var sens := {}
+	for e: Dictionary in mv.get("lignes", []): sens[str(e.club.name)] = str(e.genre) + ":" + str(e.sens)
+	if variante == "reussie":
+		check(mv.propre.statut == "maintien" and (mv.lignes as Array).size() == 4, variante + " : maintien, 2 départs et 2 arrivées " + str(mv.get("lignes", []).size()))
+		check(sens.get("Severn Crown XV") == "part:haut" and sens.get("Northmere Blues") == "part:bas", variante + " : départs, sens du moteur " + str(sens))
+		check(sens.get("Ashcombe Wharf") == "arrive:haut" and sens.get("Meadowbridge Rovers") == "arrive:bas", variante + " : arrivées, sens du moteur et pas la moitié du classement " + str(sens))
+		check(mv.autres.haut == 1 and mv.autres.bas == 1, variante + " : autres championnats ↑1 ↓1 (barrage japonais)")
+		check(P.objectif(app.model) == "TOP 8", variante + " : objectif du président « TOP 8 »")
+	else:
+		check(mv.propre.statut == "descend", variante + " : notre club descend (nationaleBoundary)")
+		check((mv.lignes as Array).size() == 10 and (mv.lignes as Array).filter(func(e: Dictionary) -> bool: return e.genre == "part" and e.sens == "haut").size() == 5, variante + " : les dix mouvements, cinq montées " + str(sens))
+		check(P.objectif(app.model) == "TITRE", variante + " : objectif « TITRE »")
+	check(P.date_longue("2027-07-01") == "1ER JUILLET 2027" and P.date_longue("") == "", "date du jour en toutes lettres")
+	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		await taille(app, res)
+		var vue: Control = director.view
+		var toile: Control = vue.find_child("PassageToile", true, false)
+		check(toile != null, "%s %s : toile du passage" % [variante, res])
+		if toile == null: continue
+		var t := labels(vue).map(func(l: Label) -> String: return l.text)
+		check("SAISON " in t and "2027-2028" in t, "%s %s : titre « SAISON 2027-2028 »" % [variante, res])
+		check(t.count("PROLONGÉ") + t.count("PARTI") == (4 if variante == "reussie" else 7), "%s %s : statuts des contrats (%d)" % [variante, res, t.count("PROLONGÉ") + t.count("PARTI")])
+		if variante == "reussie": check("FINS DE CONTRAT" in t and not "+1 autre" in t, "%s %s : fins de contrat" % [variante, res])
+		else:
+			check("DÉPARTS" in t and t.count("PROLONGÉ") == 0 and "+15 autres" in t, "%s %s : que des départs : carte « DÉPARTS », « +15 autres »" % [variante, res])
+			# Dix mouvements : 3 par colonne et « +2 autres » de chaque côté, aucun mouvement compté nulle part ailleurs.
+			check(t.count("+2 autres") == 2 and vue.find_child("PassageMouvementsPlus_part", true, false) != null, "%s %s : mouvements au-delà de la carte annoncés" % [variante, res])
+			check("DESCENDU" in t, "%s %s : notre club descendu" % [variante, res])
+		check(("MAINTIEN" if variante == "reussie" else "DESCENDU") in t, "%s %s : statut de notre club" % [variante, res])
+		if variante == "reussie": check(t.count("ARRIVÉES") == 1 and t.count("DÉPARTS") == 1, "%s %s : colonnes départs et arrivées" % [variante, res])
+		check(("TOP 8" if variante == "reussie" else "TITRE") in t and ("CONFIANCE %d / 100" % (84 if variante == "reussie" else 39)) in t, "%s %s : objectif et confiance" % [variante, res])
+		check("1ER JUILLET 2027" in t, "%s %s : date du jour" % [variante, res])
+		var fl := textes_coupes(vue, toile.get_global_rect()) + police_mini(vue) + ellipses(vue)
+		check(fl.is_empty(), "%s %s : passage sans texte coupé %s" % [variante, res, str(fl.slice(0, 4))])
+		for nom: String in ["PassageContrats", "PassageDivision", "PassageObjectif", "PassagePasser"]:
+			var c: Control = vue.find_child(nom, true, false)
+			check(c != null and toile.get_global_rect().grow(1.0).encloses(c.get_global_rect()), "%s %s : %s dans l'écran" % [variante, res, nom])
+		await capturer("passage-%s-%dx%d" % [variante, res.x, res.y])
+	await taille(app, Vector2i(2560, 1440))
+	if variante == "ratee":
+		# « +N autres » se clique : la suite des contrats, puis celle des mouvements.
+		var avant_clic := labels(director.view).map(func(l: Label) -> String: return l.text)
+		await cliquer(director.view.find_child("PassageContratsPlus", true, false))
+		await cliquer(director.view.find_child("PassageMouvementsPlus_part", true, false))
+		var apres_clic := labels(director.view).map(func(l: Label) -> String: return l.text)
+		check(avant_clic != apres_clic and director.kind == "passage", variante + " : « +N autres » montre la suite")

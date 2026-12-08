@@ -46,7 +46,7 @@ const TRACES := {
 ## Ajustements : [id, libellé, icône, axe, valeur, famille, tendances [[mot, sens]], mot court].
 const AJUSTEMENTS := [
 	["pied", "Jouer au pied", "pied", "piedJeu", "plus", "attaque", [["occupation", 1], ["possession", -1]], "Au pied"],
-	["garder", "Garder le ballon", "main", "piedJeu", "moins", "attaque", [["possession", 1], ["camp", -1]], "Garder"],
+	["garder", "Moins de jeu au pied", "main", "piedJeu", "moins", "attaque", [["possession", 1], ["camp", -1]], "Moins au pied"],
 	["accelerer", "Accélérer", "vite", "rythme", "rapide", "attaque", [["rythme", 1], ["énergie", -1]], "Accélérer"],
 	["souffler", "Souffler un peu", "souffle", "rythme", "lent", "attaque", [["énergie", 1], ["rythme", -1]], "Souffler"],
 	["relancer", "Relancer de loin", "relance", "relance", "relancer", "attaque", [["mètres", 1], ["pertes", -1]], "Relancer"],
@@ -285,6 +285,9 @@ func ouvrir_menu(avec_joueurs: bool = false) -> void:
 	if menu_ouvert():
 		if avec_joueurs and not is_instance_valid(_menu): ouvrir_joueurs()
 		return
+	# Une seule liste à la fois : celle des consignes « Express » se ferme.
+	var express := between.get_node_or_null("MatchExpress")
+	if express != null: express.fermer_liste()
 	_calque = Control.new()
 	_calque.name = "FmBancMenu"
 	_calque.mouse_filter = Control.MOUSE_FILTER_STOP

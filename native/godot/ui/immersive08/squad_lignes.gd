@@ -21,6 +21,10 @@ func _statut(player: Dictionary) -> Dictionary:
 			var libelle := str(preload("res://ui/club_mail.gd").injury_label(app.model, player))
 			var precision := "" if libelle == "Blessure" or libelle.length() > 12 else " (" + libelle.to_lower() + ")"
 			var retour := _date_retour(semaines * 7)
+			# Commotion : la date du protocole fait foi, la même que partout ailleurs.
+			var commotion: Variant = player.get("commotion")
+			if commotion is Dictionary and bool(commotion.get("enCours", false)) and str(commotion.get("retour", "")).length() >= 10:
+				retour = "%s/%s" % [str(commotion.retour).substr(8, 2), str(commotion.retour).substr(5, 2)]
 			return {"t": "✚ Blessé" + precision + " · " + ("retour " + retour if not retour.is_empty() else "retour dans %d sem." % semaines), "c": C.ALERT, "pastille": "✚ " + (retour if not retour.is_empty() else "%d sem." % semaines)}
 		"suspendu":
 			var matchs := int(player.get("suspension", 1))
@@ -97,6 +101,7 @@ func _row(player:Dictionary,index:int) -> void:
 				else:
 					D.text(row, x + 4, base, "—", 20, C.FAINT, 600, 30).name = "RosterNumero"
 			"joueur": _cellule_joueur(row, player, index, h, base)
+			"info": Sante.poser(app, row, Rect2(x, 0, l, h - 1), player)
 			"poste":
 				var poste := D.text(row,x,base,primary_caption(player),19,C.IVORY,500,l,HORIZONTAL_ALIGNMENT_LEFT,true)
 				poste.name = "RosterPrimaryPosition"
@@ -130,9 +135,10 @@ func _row(player:Dictionary,index:int) -> void:
 				# Notation façon FM (planche 24/11) : lettre du staff, relative à notre effectif.
 				var note_n := Notation.resume(app.model,player,true)
 				var w_n := Notation.largeur_note(note_n.niveau_note, 32)
-				var pastille_n := Notation.pastille_note(row,x+l/2.0-w_n/2.0,h/2.0,note_n.niveau_note,32,"RosterLevel")
+				# Lettre et tendance un peu à gauche du milieu : de l'air avant la colonne suivante (jauge de condition).
+				Notation.pastille_note(row,x+l/2.0-w_n/2.0-14,h/2.0,note_n.niveau_note,32,"RosterLevel")
 				var fl_niveau: Dictionary = Fleches.donnees(app, player).get("niveau", {})
-				if not fl_niveau.is_empty(): Fleches.marquer_pastille(app, pastille_n, int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
+				if not fl_niveau.is_empty(): Fleches.poser(app, row, Rect2(x+l/2.0+w_n/2.0-12, h/2.0-14, 36, 28), int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
 			"pot":
 				var note_p := Notation.resume(app.model,player,true)
 				Notation.pastille(row,x+l/2.0-19,h/2.0,int(note_p.potentiel),32,"RosterPotential")
@@ -266,17 +272,9 @@ func _cellule_joueur(row: Control, player: Dictionary, index: int, h: float, bas
 	if en_vente:
 		_pastille_en_vente(row, player, apres, base, h)
 		apres += R.largeur("En vente", 19) + 2.0 + 12.0 + 21.0 + 7.0 + 12.0 + 6.0
-	# Badges courts derrière le nom (Offre, Départ, Jeune), dans la largeur de la colonne JOUEUR.
-	Etoiles.poser_badges(self, app, row, player, _indispo(player), apres, base, 548.0 - apres)
-
-## Indisponibilité pour les badges : {etat, t (infobulle complète), court (pastille)} ; vide si disponible.
-func _indispo(player: Dictionary) -> Dictionary:
-	var etat := str(U.indisponibilite(player))
-	if etat.is_empty(): return {}
-	var statut := _statut(player)
-	var court: String = str(statut.get("pastille", ""))
-	if court.is_empty(): court = "! Susp." if etat == "suspendu" else "◇ Sél."
-	return {"etat": etat, "t": str(statut.t), "court": court}
+	# Badges courts derrière le nom (Offre, Départ, Jeune), dans la largeur de la colonne JOUEUR ; la santé et les
+	# absences sont dans la colonne INFO.
+	Etoiles.poser_badges(self, app, row, player, {}, apres, base, 548.0 - apres)
 
 ## Pastille « En vente » (bleu de la charte + pièces + mot) : le clic ouvre la fiche sur l'onglet Contrat (offres, retrait du marché).
 func _pastille_en_vente(row: Control, player: Dictionary, x: float, base: float, h: float) -> void:

@@ -160,7 +160,7 @@ function recordDevelopmentMatch(l){if(l.developmentRecorded)return;l.development
 // The weights are game balance; the keys are the anonymised catalogue codes.
 const ACADEMY_TRAINING_WEIGHT={
  TCX:4,BER:4,LOX:4,CVX:4,GAX:4,AGX:4,ACV:4,BCV:4,
- LCX:2,MGX:2,BNR:2,MLX:2,BOX:2,CCX:2,
+ LCX:2,MGX:2,BNR:2,MLX:2,BOX:2,CCX:2,CAX:2,
  LNX:4,MIX:4,BAV:2
 };
 // Qualité des fournées (décision de Léo du 12/11/2026) : en plus de la stature et de la
@@ -191,7 +191,9 @@ function academyFormationStaffBonus(club){
 }
 function academyRecruitmentWeight(club){
  const stature=clamp(Math.floor((club.base-65)/7),0,2);
- const training=S?.commonDatabase?(ACADEMY_TRAINING_WEIGHT[club.abbr]??0):0;
+ // Club créé (« Créer mon club ») : sa formation reste celle du club remplacé, repéré par son sigle d'origine.
+ const sigle=typeof nativeClubCree!=='undefined'?nativeClubCree.cle(S,club):club.abbr;
+ const training=S?.commonDatabase?(ACADEMY_TRAINING_WEIGHT[sigle]??0):0;
  const extra=academyCountryBonus(club)+academyFacilitiesBonus(club)+academyFormationStaffBonus(club);
  return clamp(Math.round((Math.min(5,stature+training)+extra)*2)/2,0,6);
 }

@@ -69,6 +69,8 @@ declare -A suite_limits=(
   [tests/godot-cris-banc.cjs]=1200
   # Consignes en petite fenêtre (idée 33) : même préparation, match jusqu'à la 52e à vitesse max, 2 tailles.
   [tests/godot-consignes-match.cjs]=1200
+  # Consignes en un clic (bouton « Express ») : un seul jour de match préparé, direct surtout en pause jusqu'à la mi-temps, puis une relance.
+  [tests/godot-consignes-express.cjs]=1200
   [tests/godot-immersive08.cjs]=600
   # Grands moments : préparation Node (carrière Monde jusqu'au jour du match), puis le match ENTIER en rendu logiciel
   # (premier essai, sorties de mi-temps et de fin). Depuis le 24/11 (phases arrêtées #1199, arrêts de jeu #1216-#1219),
@@ -92,6 +94,8 @@ declare -A suite_limits=(
   [tests/godot-fiche-club.cjs]=1200
   # Préparation Node de la carrière Monde (~46 jours) puis Godot : 126 à 221 s mesurés selon le runner.
   [tests/godot-reader-history.cjs]=600
+  # Page d'une rencontre : carrière Monde préparée jusqu'au premier match joué, puis six affiches aux trois tailles.
+  [tests/godot-rencontre.cjs]=900
   [tests/godot-analysis-club-graphics.cjs]=600
   # Préparation Node de la carrière Monde jusqu'au premier match (~60 jours simulés, sauvegarde de ~50 Mo) puis Godot : ~2 à 5 min.
   [tests/native-club-support-ui.cjs]=600
@@ -111,6 +115,8 @@ declare -A suite_limits=(
   # Calendrier du recrutement : carrière Monde côté Node (pré-contrat signé, approche, courrier), puis Godot 1280×720 (Recrutement, marché entre clubs, pré-contrat, fiche, courrier).
   [tests/godot-calendrier-mutations.cjs]=1200
   [tests/godot-argent-proprietaire.cjs]=1200
+  # Archives (08/12/2026) : deux saisons Monde closes côté Node (~2 min), import, puis Godot aux trois tailles.
+  [tests/godot-archives.cjs]=900
   # Pelouse vide : verte à 288 s sur 300 (28/11), coupée à 300 s la nuit suivante ; ×1,6 comme les autres (accord du 26/11).
   [tests/godot-match-pelouse-vide.cjs]=480
   # A2R et président : carrière Monde côté Node (Toulouse, comptes simulés), puis Godot (deux courriers en Réception).

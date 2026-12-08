@@ -170,7 +170,7 @@ static func play_current(app: Control) -> void:
 		payload.reserves = draft.slice(Sheet.XV.size())
 	app._command("national_play_match", payload)
 
-## Calendrier du sélectionneur sans club : bandes datées par fenêtre de compétition (choix de Léo du 01/12/2026).
+## Calendrier du sélectionneur sans club : la liste des matchs (choix de Léo du 07/12/2026).
 static func calendar(app: Control) -> Control:
 	return load("res://ui/agenda_calendrier.gd").nation(app)
 

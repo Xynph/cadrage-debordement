@@ -1,11 +1,12 @@
 extends RefCounted
-## Écran 02 · Création de carrière, le manager en trois écrans successifs, maquette A « Plein stade » choisie par Léo le
+## Écran 02 · Création de carrière, le manager en quatre écrans successifs, maquette A « Plein stade » choisie par Léo le
 ## 07/12/2026 (captures/creation-manager-20261207/v2/A.html) :
 ## 1. « Qui es-tu ? » (Identité) : genre (Homme d'emblée), prénom, nom, naissance et âge, nationalité, club de cœur ;
 ## 2. « Ton visage » : les 8 visages du genre et de l'âge saisis (banque art/managers, ui/visage_manager.gd), « Ma photo »
 ##    (ui/visage_manager_photo.gd) et « Au hasard » ; on ne passe au parcours qu'avec un visage choisi ;
 ## 3. « Ton parcours » : passé, ancien poste (on clique sur le terrain, tout le groupe s'allume), diplôme en escalier,
-##    ton rugby, caractère.
+##    ton rugby, caractère ;
+## 4. « Ton personnage » (facultatif, maquette « Personnalisation » du 07/12/2026) : creation_personnage.gd.
 ## Stade du soir voilé en fond ; à gauche les choix, à droite le manager présenté comme un joueur à la télé : grand cadre
 ## (silhouette tant qu'aucun visage n'est choisi), prénom, NOM en Anton, et une fiche de 8 lignes qui ne montre que ce qui
 ## a été choisi. Un clic choisit ; le bouton doré avance, « ← » revient sans rien perdre (l'état reste dans management_ui).
@@ -21,12 +22,15 @@ const Identity = preload("res://ui/player_identity.gd")
 
 const ETAT := "creation_manager"
 const ETAPE := "creation_step"
-## Écran de l'étape « toi » : identite → visage → parcours (07/12/2026 : l'écran unique était trop chargé).
+## Écran de l'étape « toi » : identite → visage → parcours → personnage (07/12/2026 : l'écran unique était trop chargé).
 const PAGE := "creation_toi"
 ## [écran, libellé du fil, nom du lien du fil, titre, bouton pour avancer]
 const PAGES := [["identite", "Identité", "CreationStepIdentity", "QUI ES-TU ?", "Visage  →"],
 	["visage", "Visage", "CreationStepFace", "TON VISAGE", "Parcours  →"],
-	["parcours", "Parcours", "CreationStepPath", "TON PARCOURS", "Choisir mon club  →"]]
+	["parcours", "Parcours", "CreationStepPath", "TON PARCOURS", "Personnage  →"],
+	["personnage", "Personnage", "CreationStepPersona", "TON PERSONNAGE", "Choisir mon club  →"]]
+## Chargé à la demande : il précharge ce script.
+const PERSONNAGE := "res://ui/immersive08/creation_personnage.gd"
 ## Début de la carrière Monde (worker.cjs, identite-manager.cjs DEBUT_CARRIERE) : l'âge affiché est celui de ce jour.
 const DEBUT := [2026, 7, 13]
 const MOIS := ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
@@ -138,6 +142,10 @@ static func nom_valide(texte: String) -> bool:
 static func complet(e: Dictionary) -> bool:
 	return identite_ok(e) and (not str(e.visage).is_empty() or photo_active(e))
 
+## Fiche complète et textes du « Personnage » acceptables : le club peut se choisir.
+static func pret(e: Dictionary) -> bool:
+	return complet(e) and load(PERSONNAGE).valide(e)
+
 ## Ce choix du parcours (passe, poste, diplome, rugby, caractere) a-t-il été fait à l'écran ?
 static func choisi(e: Dictionary, cle: String) -> bool:
 	return e.get("choix", {}) is Dictionary and (e.get("choix", {}) as Dictionary).has(cle)
@@ -155,10 +163,13 @@ static func payload(app: Control) -> Dictionary:
 		# Photo importée : le visage de repli (fichier absent) est celui choisi, sinon le premier de la tranche.
 		var repli := str(e.visage) if not str(e.visage).is_empty() else Visage.visages(str(e.genre), Visage.tranche(age(e)))[0]
 		visage = {"type": "photo", "id": repli, "fichier": str(e.photo)}
-	return {"genre": str(e.genre), "prenom": str(e.prenom).strip_edges(), "nom": str(e.nom).strip_edges(),
+	var fiche := {"genre": str(e.genre), "prenom": str(e.prenom).strip_edges(), "nom": str(e.nom).strip_edges(),
 		"naissance": "%04d-%02d-%02d" % [int(e.annee), int(e.mois), int(e.jour)], "nation": str(e.nation), "visage": visage,
 		"passe": str(e.passe), "poste": int(e.poste) if passe_joueur(str(e.passe)) else null, "diplome": str(e.diplome),
 		"rugby": str(e.rugby), "caractere": str(e.caractere), "clubCoeur": int(e.club) if int(e.club) >= 0 else null}
+	# Écran « Personnage » jamais touché : pas de clé, carrière écrite comme avant.
+	if bool(e.get("perso_touche", false)): fiche["personnage"] = load(PERSONNAGE).donnees(e)
+	return fiche
 
 ## Réglages de l'atelier retenus pour ce visage de la banque ({} = la photo telle quelle) : chaque visage garde les siens.
 static func reglages(e: Dictionary, id: String) -> Dictionary:
@@ -237,20 +248,28 @@ static func au_hasard(app: Control) -> void:
 static func identite_ok(e: Dictionary) -> bool:
 	return str(e.genre) in ["f", "h"] and nom_valide(str(e.prenom)) and nom_valide(str(e.nom))
 
-## Écran de l'étape en cours (identite, visage, parcours).
+## Rang d'un écran dans PAGES (-1 : inconnu).
+static func rang(p: String) -> int:
+	for k in PAGES.size():
+		if PAGES[k][0] == p: return k
+	return -1
+
+## Écran de l'étape en cours (identite, visage, parcours, personnage).
 static func page(app: Control) -> String:
 	var p := str(app.management_ui.get(PAGE, "identite"))
-	return p if p in ["identite", "visage", "parcours"] else "identite"
+	return p if rang(p) >= 0 else "identite"
 
 static func accessible(e: Dictionary, p: String) -> bool:
 	match p:
 		"identite": return true
 		"visage": return identite_ok(e)
+		"club": return pret(e)
 	return complet(e)
 
 ## L'écran peut-il passer au suivant ?
 static func page_ok(e: Dictionary, p: String) -> bool:
-	return identite_ok(e) if p == "identite" else complet(e)
+	if p == "identite": return identite_ok(e)
+	return pret(e) if p == "personnage" else complet(e)
 
 static func aller(app: Control, p: String) -> void:
 	if not accessible(etat(app), p): return
@@ -265,13 +284,14 @@ static func suivant(app: Control) -> void:
 	match p:
 		"identite": aller(app, "visage")
 		"visage": aller(app, "parcours")
+		"parcours": aller(app, "personnage")
 		_:
 			app.management_ui[ETAPE] = "club"
 			app._render()
 
-## « 4 Club » du fil : seulement une fois la fiche complète.
+## « 5 Club » du fil : seulement une fois la fiche complète.
 static func aller_club(app: Control) -> void:
-	if not complet(etat(app)): return
+	if not pret(etat(app)): return
 	app.management_ui[ETAPE] = "club"
 	app._render()
 
@@ -279,6 +299,7 @@ static func precedent(app: Control) -> void:
 	match page(app):
 		"visage": aller(app, "identite")
 		"parcours": aller(app, "visage")
+		"personnage": aller(app, "parcours")
 
 # ================================================================ mesures et briques
 
@@ -538,18 +559,28 @@ static func build(app: Control) -> Control:
 	if not accessible(e, p):
 		p = "identite"
 		app.management_ui[PAGE] = p
-	var index := ["identite", "visage", "parcours"].find(p)
+	var index := rang(p)
 	scene.set_meta("creation_ctx", {"etape": "toi", "page": p, "selected": {}, "teams": [], "preferred": preferred, "pack_name": pack_label})
 	scene.theme = load("res://ui/immersive08/legacy_style.gd").theme(C.IVORY)
 	_fond(scene)
 	var titre := _t(str(PAGES[index][3]), 3.6, Charte.CREME, Charte.TITRE_FICHE, .01)
 	titre.name = "CreationIdentityTitle"
 	_poser(scene, titre, 2.5, 1.7, 60, 5.0)
-	# Gauche : les choix de l'écran ; droite : le manager (cadre, nom) et sa fiche.
+	# Gauche : les choix de l'écran ; droite : le manager (cadre, nom) et sa fiche. « Personnage » : aperçu à gauche.
 	match p:
 		"identite": _page_identite(app, scene, e)
 		"visage": _page_visage(app, scene, e)
-		_: _page_parcours(app, scene, e)
+		"parcours": _page_parcours(app, scene, e)
+		_: load(PERSONNAGE).construire(app, scene, e)
+	if p != "personnage": _manager(app, scene, e, p)
+	if index > 0:
+		_poser(scene, _retour("←  " + str(PAGES[index - 1][1]), func(): precedent(app), "CreationIdentityBack"), 66.5, 54.8, 30, 2.8, "gauche")
+	var go := _bouton_or(str(PAGES[index][4]), func(): suivant(app), "CreationIdentityNext", page_ok(e, p))
+	_poser(scene, go, 80, 54.4, 37.5, 3.6, "droite")
+	return scene
+
+## Droite des trois premiers écrans : grand cadre, nom, fiche (ou atelier du visage).
+static func _manager(app: Control, scene: Control, e: Dictionary, p: String) -> void:
 	var cote := Control.new()
 	cote.name = "CreationSheet"
 	cote.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -560,11 +591,6 @@ static func build(app: Control) -> Control:
 	if atelier: _atelier(app, scene, e)
 	else: _fiche(app, scene, e)
 	_nom(app, scene, e, p, atelier)
-	if index > 0:
-		_poser(scene, _retour("←  " + str(PAGES[index - 1][1]), func(): precedent(app), "CreationIdentityBack"), 66.5, 54.8, 30, 2.8, "gauche")
-	var go := _bouton_or(str(PAGES[index][4]), func(): suivant(app), "CreationIdentityNext", page_ok(e, p))
-	_poser(scene, go, 80, 54.4, 37.5, 3.6, "droite")
-	return scene
 
 ## Stade du soir en plein cadre, voilé d'ardoise à gauche et de noir en bas (maquette A).
 static func _fond(scene: Control) -> void:
@@ -1672,6 +1698,6 @@ static func _rafraichir(app: Control) -> void:
 		_ajuster_nom(nom)
 	var go := app.find_child("CreationIdentityNext", true, false) as Button
 	if go != null: go.disabled = not page_ok(e, page(app))
-	for lien: Array in [["CreationStepFace", "visage"], ["CreationStepPath", "parcours"], ["CreationStepClub", "club"]]:
+	for lien: Array in [["CreationStepFace", "visage"], ["CreationStepPath", "parcours"], ["CreationStepPersona", "personnage"], ["CreationStepClub", "club"]]:
 		var etape := app.find_child(lien[0], true, false) as Button
 		if etape != null: etape.disabled = not accessible(e, lien[1])

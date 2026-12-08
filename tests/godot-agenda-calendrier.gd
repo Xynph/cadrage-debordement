@@ -148,7 +148,8 @@ func nation() -> void:
 	root.size = Vector2i(1920, 1080)
 	await career({"mode": "world-champ", "nationalRole": "nation", "nation": "FRA"})
 	await open_calendar(Vector2i(1920, 1080))
-	if not check(shown("InternationalCalendar"), "Sélectionneur sans club : agenda en bandes"): return
+	if not check(shown("InternationalCalendar"), "Sélectionneur sans club : liste des matchs"): return
+	await liste_nation()
 	var played: Array = []
 	for edition: Dictionary in app.model.get("international", {}).get("editions", []):
 		for fixture: Dictionary in edition.get("fixtures", []):
@@ -163,9 +164,41 @@ func nation() -> void:
 		if not check(shown("AgendaFenetreCadre"), "La pastille ouvre la petite fenêtre : " + id): continue
 		var score := "%d – %d" % [int(fixture.result.home), int(fixture.result.away)]
 		var captions := texts(node("AgendaFenetreCadre"))
-		check(captions.has(score), "Score égal au moteur %s : %s %s" % [id, score, str(captions)])
+		# Le score est écrit en trois textes (chiffre, tiret, chiffre) dans le nœud RencontreScore.
+		var ecrit := " ".join(texts(node("RencontreScore")))
+		check(ecrit == score, "Score égal au moteur %s : %s %s" % [id, score, ecrit])
 		check(captions.any(func(t: String): return t.contains(long_date(str(fixture.date)))), "Date égale au moteur %s : %s" % [id, long_date(str(fixture.date))])
 		await close_by_escape(id)
+
+## Choix A du 07/12/2026 : tous les matchs à la suite, repère du jour, prochain match, compétitions ; page fixe aux trois tailles.
+func liste_nation() -> void:
+	var ids: Array = []
+	for edition: Dictionary in app.model.get("international", {}).get("editions", []):
+		for fixture: Dictionary in edition.get("fixtures", []):
+			if fixture.get("homeId") == "FRA" or fixture.get("awayId") == "FRA": ids.append(str(fixture.id))
+	ids.sort()
+	var dossier := OS.get_environment("CD_AGENDA_CAPTURES")
+	if DisplayServer.get_name() == "headless": dossier = ""
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		DisplayServer.window_set_size(size)
+		await open_calendar(size)
+		var page := node("InternationalCalendar")
+		if not check(page != null, "Liste du sélectionneur à %s" % size): continue
+		var vus: Array = page.find_children("*", "Button", true, false).filter(func(b: Button): return b.has_meta("fixture_id")).map(func(b: Button): return str(b.get_meta("fixture_id")))
+		vus.sort()
+		check(vus == ids, "Une ligne par match de la sélection à %s (%d / %d)" % [size, vus.size(), ids.size()])
+		for repere: String in ["AgendaAujourdhui", "AgendaProchainMatch", "AgendaCompetitions", "AgendaBilan"]:
+			check(shown(repere), "%s visible à %s" % [repere, size])
+		var vue := root.get_visible_rect().grow(1.0)
+		for bloc: String in ["InternationalCalendar", "AgendaListeSelection", "AgendaCompetitions", "AgendaProchainMatch", "AgendaBilan"]:
+			check(node(bloc) != null and vue.encloses(node(bloc).get_global_rect()), "%s tient dans la fenêtre %s : %s" % [bloc, size, str(node(bloc).get_global_rect()) if node(bloc) != null else "absent"])
+		var competitions := node("AgendaCompetitionsDefile") as ScrollContainer
+		check(competitions != null and (competitions.get_child(0) as Control).size.y <= competitions.size.y + 1.0, "Toutes les compétitions visibles sans défiler à %s" % size)
+		if not dossier.is_empty():
+			DirAccess.make_dir_recursive_absolute(dossier)
+			await settle(20)
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(dossier.path_join("calendrier-nation-%dx%d.png" % [size.x, size.y]))
 
 func run() -> void:
 	root.mode = Window.MODE_WINDOWED

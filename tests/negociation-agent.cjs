@@ -20,6 +20,9 @@ test('Carrière Monde : rôle promis + prime + clause dans une seule offre, sign
       assert.deepEqual(p.roles.liste.map(r => r.role), ['titulaire', 'rotation', 'espoir', 'appoint']);
       assert.ok(['titulaire', 'rotation', 'espoir', 'appoint'].includes(p.roles.attendu));
       assert.equal(p.roles.liste.find(r => r.role === p.roles.attendu).salary, p.salary, 'rôle attendu : la demande affichée');
+      // Montants libres de l'écran (07/12/2026) : bornes de la prime (règle de clausesPreparer) et de la clause (club 102, hors France).
+      assert.deepEqual(p.offre.primeBornes, { min: p.offre.primeBase, max: p.offre.primeBase + p.offre.crans[3].at(-1), pas: 1000 });
+      assert.deepEqual(p.offre.clauseBornes, { min: p.offre.clauses.at(-1).montant, max: 2 * p.offre.clauses[1].montant, pas: 10000 });
     }
     // Prolongation : rôles envoyés aussi (rôle obligatoire à la prolongation).
     const prolongeables = model.squad.filter(p => p.renewal?.available);

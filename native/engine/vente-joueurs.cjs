@@ -66,7 +66,8 @@ const venteFenetre=()=>(typeof calFenetreAccords==='function'?calFenetreAccords(
 const venteMinimum=()=>{const d=typeof nativeSystems!=='undefined'?nativeSystems.domain('interclubMarket'):null;return d&&typeof d.releasePolicy==='function'?d.releasePolicy(S).minimum:37;};
 const venteEuros=n=>nativeVenteJoueurs.euros(n);
 // Joueurs prêtés cette saison (mêmes listes que le marché entre clubs).
-const venteLoans=()=>new Set([S.v78to81,...Object.values(S.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===S.season).map(l=>l.id));
+// Prêts du centre et prêts de pros sortants (prets-pros.cjs).
+const venteLoans=()=>new Set([S.v78to81,...Object.values(S.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===S.season).concat((typeof pretsProsSortants==='function'?pretsProsSortants(S):[])).map(l=>l.id));
 // Accords conclus hors période (S.venteJoueurs) : exécutés à l'ouverture suivante. Lecture tolérante (état illisible :
 // aucun accord), écriture seulement à la conclusion ou à l'exécution.
 const venteEtatValide=v=>!!v&&typeof v==='object'&&v.version===1&&Array.isArray(v.accords)&&Array.isArray(v.evenements)&&Number.isInteger(v.seq);

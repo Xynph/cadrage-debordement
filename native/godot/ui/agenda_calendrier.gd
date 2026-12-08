@@ -2,7 +2,7 @@ extends RefCounted
 ## Agenda du calendrier hors Compétitions › Calendrier (choix de Léo du 01/12/2026). Aucune donnée inventée : absent du moteur = rien affiché.
 ##   Club (fenêtres < 1920x1080 ; nationale/champ : < 1280x720 seulement) : liste groupée par mois,
 ##     lignes « domicile · score · extérieur », barre de couleur par compétition et pastilles V / N / D ;
-##   Sélectionneur sans club : bandes datées par fenêtre de compétition, rencontres en pastilles cliquables, trait « Aujourd'hui ».
+##   Sélectionneur sans club : liste des matchs (titres d'année, repère « Aujourd'hui »), prochain match et compétitions à côté.
 ## Partout : un clic sur une ligne ouvre la petite fenêtre du match (anthracite), un clic sur l'adversaire ouvre sa fiche.
 
 const Charte = preload("res://ui/charte.gd")
@@ -12,9 +12,10 @@ const GameSkin = preload("res://ui/game_skin.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
 const SelVue = preload("res://ui/selections_vue.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
-const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const FenetreRencontre = preload("res://ui/fenetre_rencontre.gd")
 const ClubViews = preload("res://ui/club_views.gd")
 const CompetitionTag = preload("res://ui/competition_tag.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const MOIS_LONGS := ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
@@ -142,29 +143,6 @@ static func _ouvrir_fiche(app: Control, r: Dictionary, cote: Dictionary) -> void
 	_fermer(app)
 	app.navigation_controller.open_entity(cible)
 
-static func _nom_lien(app: Control, r: Dictionary, cote: Dictionary, taille: int, couleur: Color = Charte.IVOIRE) -> Control:
-	var disponible: bool = not str(cote.id).is_empty() and app.navigation_controller.entity_available(_cible(r, cote))
-	if not disponible: return _t(str(cote.nom), taille, couleur, 700)
-	var b := Button.new()
-	b.name = "AgendaAdversaire_" + str(cote.id).validate_node_name()
-	b.text = str(cote.nom)
-	b.flat = true
-	b.clip_text = true
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_override("font", C.BOLD)
-	b.add_theme_font_size_override("font_size", maxi(13, C.px(taille)))
-	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(etat, couleur)
-	for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-	b.add_theme_stylebox_override("focus", Visuel._boite(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 2))
-	b.accessibility_name = "Ouvrir la fiche · " + str(cote.nom)
-	b.tooltip_text = b.accessibility_name
-	b.pressed.connect(_ouvrir_fiche.bind(app, r, cote))
-	return b
-
 static func _icone_lieu(genre: String, couleur: Color = Charte.IVOIRE_2, taille: int = 20) -> Control:
 	return _centrer(C.icon(C.fixture_location_icon(genre), taille, couleur))
 
@@ -198,6 +176,7 @@ static func _code_club(f: Dictionary, own: Variant) -> String:
 static func _phase_club(f: Dictionary) -> String:
 	var phase := str(f.get("phase", ""))
 	var cid := str(f.get("competitionId", ""))
+	if cid == "amical": return "%d/%d" % [int(f.get("numero", 1)), int(f.get("total", 1))]
 	if phase in ["league", "pool", ""]:
 		var etiquette := str(f.get("label", ""))
 		var n := ""
@@ -230,7 +209,7 @@ static func lignes_club(app: Control) -> Array:
 	var modele: Dictionary = app.model
 	var own: Variant = modele.get("club", {}).get("id")
 	var meta: Dictionary = modele.get("meta", {})
-	var fixtures: Array = modele.get("calendar", [])
+	var fixtures: Array = Amicaux.avec(modele, modele.get("calendar", []))
 	var prochaine := ""
 	for f: Dictionary in fixtures:
 		var d := str(f.get("date", ""))
@@ -248,7 +227,7 @@ static func lignes_club(app: Control) -> Array:
 		var a: Dictionary = {"id": str(away.get("id", "")), "nom": GameSkin.club_name(away), "brut": away}
 		sortie.append({
 			"genre": "club", "id": str(f.get("id", "")), "iso": d, "heure": str(f.get("kickoffLocal", "")) if f.get("kickoffLocal") is String else "",
-			"phase": _phase_club(f), "comp_cle": cid, "comp_nom": ClubViews.competition_name(cid, modele), "couleur": _couleur_comp(cid, modele),
+			"phase": _phase_club(f), "comp_cle": cid, "comp_nom": CompetitionTag.texte(cid, modele) if cid == "amical" else ClubViews.competition_name(cid, modele), "couleur": _couleur_comp(cid, modele),
 			"joue": bool(f.get("played", false)), "code": _code_club(f, own), "score": _score_club(f, own),
 			"prochain": not bool(f.get("played", false)) and not d.is_empty() and d == prochaine and not sortie.any(func(x: Dictionary): return bool(x.prochain)),
 			"lieu_genre": genre, "lieu": _lieu_club(f), "dom": h, "ext": a, "adv": a if domicile else h, "brut": f, "nous": own,
@@ -491,7 +470,9 @@ static func _page_b(app: Control, lignes: Array, ajouts: Array) -> Control:
 	_montrer(app, liste[1], prochaine)
 	return page
 
-# ---------------------------------------------------------------- sélectionneur : bandes datées par fenêtre
+# ---------------------------------------------------------------- sélectionneur : la liste des matchs (choix A du 07/12/2026)
+
+const COL_A := [["DATE", 1.3], ["HEURE", .75], ["", .4], ["ADVERSAIRE · RANG MONDIAL", 3.0], ["COMPÉTITION", 2.8], ["LIEU", 1.35], ["RÉSULTAT", 1.25]]
 
 ## Fenêtres : rencontres d'une même compétition séparées de moins de 21 jours.
 static func _fenetres(lignes: Array) -> Array:
@@ -513,50 +494,145 @@ static func _plage(a: String, b: String) -> String:
 	if pa[1] == pb[1]: return "%d – %d %s" % [int(pa[2]), int(pb[2]), MOIS[int(pa[1]) - 1]]
 	return "%d %s – %d %s" % [int(pa[2]), MOIS[int(pa[1]) - 1], int(pb[2]), MOIS[int(pb[1]) - 1]]
 
-static func _pastille_match(app: Control, r: Dictionary, nom: String = "") -> Button:
+## Plage d'une fenêtre avec son année (les deux années si elle passe le 1er janvier).
+static func _plage_annee(a: String, b: String) -> String:
+	var texte := _plage(a, b)
+	if texte == "—": return texte
+	if a.left(4) == b.left(4): return texte + " " + b.left(4)
+	return "%s %s – %s %s" % [_plage(a, a), a.left(4), _plage(b, b), b.left(4)]
+
+static func _ordinal(rang: int) -> String:
+	return "1er" if rang == 1 else "%de" % rang
+
+## Rang mondial court (« 8e »), vide quand le moteur n'en publie pas.
+static func _rang_court(app: Control, id: String) -> String:
+	var classement: Variant = app.model.get("international", {}).get("rankings")
+	if not classement is Array: return ""
+	for x: Variant in classement:
+		if x is Dictionary and str(x.get("nation", "")) == id and int(x.get("rank", 0)) > 0: return _ordinal(int(x.get("rank", 0)))
+	return ""
+
+static func _etat_fenetre(fen: Dictionary, today: String) -> Array:
+	if str(fen.debut) > today: return ["À venir", Charte.INTENSIF]
+	if str(fen.fin) < today: return ["Terminée", Charte.GAIN]
+	return ["En cours", Charte.MORAL]
+
+static func _couleur_lieu(genre: String) -> Color:
+	return {"home": Charte.DORE, "neutral": Charte.MORAL}.get(genre, Charte.IVOIRE_2)
+
+static func _mot_lieu_liste(genre: String) -> String:
+	return "Terrain neutre" if genre == "neutral" else _mot_lieu(genre)
+
+## Compétition de la ligne : pastille teintée (logo + nom dans la couleur de la compétition).
+static func _pastille_comp(app: Control, r: Dictionary) -> Control:
+	var p := PanelContainer.new()
+	var s := Visuel._boite(Charte.PANNEAU_2.lerp(r.couleur, .14), Color.TRANSPARENT, Charte.RAYON_PETIT, 3)
+	s.content_margin_left = C.px(10); s.content_margin_right = C.px(12)
+	p.add_theme_stylebox_override("panel", s)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var ligne := _comp_ligne(app, str(r.comp_cle), str(r.comp_nom), "", 18, 700, "AgendaCompetition", false)
+	var nom := ligne.get_node("CompetitionTagName") as Label
+	nom.add_theme_color_override("font_color", CompetitionTag.lisible(r.couleur))
+	nom.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	p.add_child(ligne)
+	return p
+
+static func _entetes_a(app: Control) -> Control:
+	var cols: Array = []
+	for c: Array in COL_A: cols.append({"t": c[0], "k": "", "r": c[1]})
+	var bande: Control = Visuel._entetes(app, {"tri": "", "asc": true}, cols)
+	var rang := bande.get_child(0)
+	(rang.get_child(rang.get_child_count() - 1).get_child(0) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	return bande
+
+static func _cellule_a(rangee: Control, index: int) -> HBoxContainer:
+	var c: HBoxContainer = SelVue._cellule(COL_A[index][1])
+	rangee.add_child(c.get_meta("enveloppe"))
+	return c
+
+## Résultat de la liste : pastille pleine V / D / N (texte sombre), sinon la pastille commune.
+static func _resultat_liste(r: Dictionary) -> Control:
+	if str(r.code) not in ["V", "N", "D"]: return _resultat(r, false, 18)
+	var p := PanelContainer.new()
+	var s := Visuel._boite(_couleur_code(str(r.code)), Color.TRANSPARENT, Charte.RAYON_PILULE, 3)
+	s.content_margin_left = C.px(16); s.content_margin_right = C.px(16)
+	p.add_theme_stylebox_override("panel", s)
+	p.add_child(C.label("%s · %s" % [r.code, r.score], 19, Charte.PANNEAU, true, 800))
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.accessibility_name = "%s · %s" % [_mot_code(str(r.code)), r.score]
+	return p
+
+static func _ligne_a(app: Control, r: Dictionary, index: int, nom_noeud: String) -> Button:
 	var b := Button.new()
-	b.name = nom if not nom.is_empty() else "AgendaLigne_" + str(r.id).validate_node_name()
-	b.set_meta("fixture_id", str(r.id))
-	b.set_meta("joue", bool(r.joue))
-	b.custom_minimum_size = Vector2(maxi(C.px(270), 225), maxi(25, C.px(C.reach(84))))
+	b.name = nom_noeud if not nom_noeud.is_empty() else "AgendaLigne_" + str(r.id).validate_node_name()
+	b.custom_minimum_size.y = maxi(25, C.px(C.reach(55)))
 	b.accessibility_name = "%s · %s · %s" % [_jour_long(str(r.iso)), r.adv.nom, r.comp_nom]
 	b.tooltip_text = b.accessibility_name
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var normal := Visuel._boite(Charte.PANNEAU_3 if bool(r.prochain) else Charte.PANNEAU_2, Charte.IVOIRE if bool(r.prochain) else Color.TRANSPARENT, Charte.RAYON_CARTE, 0)
-	var survol: StyleBoxFlat = normal.duplicate()
-	survol.bg_color = Charte.PANNEAU_3.lerp(r.couleur, .25)
-	for etat in ["normal"]: b.add_theme_stylebox_override(etat, normal)
-	for etat in ["hover", "pressed", "hover_pressed"]: b.add_theme_stylebox_override(etat, survol)
-	b.add_theme_stylebox_override("focus", Visuel._boite(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_CARTE))
+	b.set_meta("fixture_id", str(r.id))
+	b.set_meta("joue", bool(r.joue))
 	b.pressed.connect(_detail.bind(app, r))
-	var col := C.v(2)
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(col)
-	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, C.px(10))
-	var haut := C.h(8)
-	haut.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(haut)
-	haut.add_child(_t(_jour(str(r.iso)), 18, Charte.IVOIRE_2, 700))
-	haut.add_child(_icone_lieu(str(r.lieu_genre), Charte.IVOIRE_2, 18))
-	var p: Control
-	if not bool(r.joue) and not str(r.heure).is_empty(): p = Visuel._puce(str(r.heure), Charte.IVOIRE if bool(r.prochain) else Charte.IVOIRE_2, "clock", 16)
-	else: p = _resultat(r, false, 16)
-	p.size_flags_horizontal = Control.SIZE_SHRINK_END
-	haut.add_child(p)
-	var bas := C.h(8)
-	bas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(bas)
-	bas.add_child(_embleme(r, r.adv, 30))
-	bas.add_child(_t(str(r.adv.nom), 21, Charte.IVOIRE, 800))
+	SurvolLigne.appliquer(b, false, Charte.PANNEAU_3 if bool(r.prochain) else (Color(Charte.CREME, .045) if index % 2 == 0 else Color.TRANSPARENT))
+	var rangee := C.h(8)
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(rangee)
+	_marges(rangee)
+	var c := _cellule_a(rangee, 0)
+	var jour := _jour(str(r.iso)).split(" ")
+	var date := _t(" ".join(jour.slice(1)) if jour.size() > 1 else jour[0], 23, Charte.IVOIRE, 700)
+	date.name = "CalendarFixtureDate"
+	date.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	date.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	c.add_child(date)
+	if jour.size() > 1: c.add_child(_t(jour[0], 16, Charte.IVOIRE_3, 500))
+	c = _cellule_a(rangee, 1)
+	c.add_child(_t(str(r.heure) if not str(r.heure).is_empty() else "—", 21, Charte.IVOIRE_2, 600))
+	c = _cellule_a(rangee, 2)
+	c.add_child(_icone_lieu(str(r.lieu_genre), _couleur_lieu(str(r.lieu_genre)), 22))
+	c = _cellule_a(rangee, 3)
+	c.add_child(_embleme(r, r.adv, 40))
+	var nom := _t(str(r.adv.nom), 23, Charte.IVOIRE, 800)
+	nom.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	nom.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	c.add_child(nom)
+	var rang := _rang_court(app, str(r.adv.id))
+	if not rang.is_empty(): c.add_child(Visuel._puce(rang, Charte.IVOIRE_2, "", 16))
+	c = _cellule_a(rangee, 4)
+	c.add_child(_pastille_comp(app, r))
+	c = _cellule_a(rangee, 5)
+	c.add_child(_t(_mot_lieu_liste(str(r.lieu_genre)), 18, Charte.IVOIRE_2, 500))
+	c = _cellule_a(rangee, 6)
+	c.alignment = BoxContainer.ALIGNMENT_END
+	var res := _resultat_liste(r)
+	res.name = "AgendaResultat"
+	res.size_flags_horizontal = Control.SIZE_SHRINK_END
+	c.add_child(res)
+	_ignorer(rangee)
 	return b
 
-static func _page_c(app: Control, lignes: Array, ajouts: Array) -> Control:
-	var page := _page("InternationalCalendar")
-	page.add_child(_barre(app, lignes, ajouts))
+static func _bande_annee(annee: String) -> Control:
+	var marge := MarginContainer.new()
+	marge.name = "AgendaAnnee_" + annee.validate_node_name()
+	marge.add_theme_constant_override("margin_left", C.px(12))
+	marge.add_theme_constant_override("margin_top", C.px(6))
+	marge.add_theme_constant_override("margin_bottom", C.px(2))
+	marge.add_child(_t(annee, 19, Charte.DORE, 800))
+	return marge
+
+static func _bande_aujourdhui(today: String) -> Control:
+	var marge := MarginContainer.new()
+	for cote in ["margin_left", "margin_right"]: marge.add_theme_constant_override(cote, C.px(12))
+	for cote in ["margin_top", "margin_bottom"]: marge.add_theme_constant_override(cote, C.px(3))
+	marge.add_child(_trait_aujourdhui(today))
+	return marge
+
+## Les rencontres à la suite : titres d'année, repère « Aujourd'hui » entre les passées et les suivantes.
+static func _liste_a(app: Control, lignes: Array) -> Control:
 	var visibles := _filtrer(app, lignes)
-	var corps := C.v(10)
-	var liste := _liste_defilante(null, corps)
-	page.add_child(liste[0])
+	var corps := C.v(0)
+	var liste := _liste_defilante(_entetes_a(app), corps)
+	C.fill(liste[0], true)
+	liste[1].name = "AgendaListeSelection"
 	var today: String = _iv()._today(app.model)
 	# Rencontre du jour et prochaine rencontre : mêmes repères que l'ancienne page (noms gardés).
 	var du_jour := ""
@@ -564,68 +640,234 @@ static func _page_c(app: Control, lignes: Array, ajouts: Array) -> Control:
 	for r: Dictionary in lignes:
 		if du_jour.is_empty() and str(r.iso) == today: du_jour = str(r.id)
 		if suivante.is_empty() and not bool(r.joue) and str(r.iso) > today: suivante = str(r.id)
-	var fenetres := _fenetres(visibles)
-	var aujourdhui_pose := false
-	var prochaine: Control = null
-	if fenetres.is_empty(): corps.add_child(_vide())
-	for fen: Dictionary in fenetres:
-		# Fenêtre en cours : le repère « Aujourd'hui » se place entre ses rencontres (passées / à venir), pas au-dessus.
-		var en_cours: bool = not today.is_empty() and str(fen.debut) <= today and str(fen.fin) >= today
-		var repere_dedans := en_cours and not aujourdhui_pose
-		if not aujourdhui_pose and str(fen.fin) >= today and not today.is_empty():
-			aujourdhui_pose = true
-			if not repere_dedans: corps.add_child(_trait_aujourdhui(today))
-		var carte := PanelContainer.new()
-		carte.name = "AgendaFenetre_" + str(fen.cle).validate_node_name() + "_" + str(fen.debut)
-		carte.add_theme_stylebox_override("panel", Charte.ombrer(Visuel._boite(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 12), Charte.RAYON_CARTE))
-		var col := C.v(8)
-		carte.add_child(col)
-		var tete := C.h(10)
-		col.add_child(tete)
-		var barre_c := ColorRect.new()
-		barre_c.color = fen.couleur
-		barre_c.custom_minimum_size = Vector2(maxi(4, C.px(5)), C.px(28))
-		tete.add_child(_centrer(barre_c))
-		var titre := _comp_ligne(app, str(fen.cle), str(fen.nom), "", 26, 800, "AgendaFenetreTitre", false)
-		titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		(titre.get_node("CompetitionTagName") as Label).add_theme_font_override("font", Charte.TITRE_FICHE)
-		tete.add_child(titre)
-		tete.add_child(Visuel._puce(_plage(str(fen.debut), str(fen.fin)), fen.couleur, "calendar", 19))
-		var etat := "À venir" if str(fen.debut) > today else "Terminée" if str(fen.fin) < today else "En cours"
-		var couleur_etat: Color = Charte.INTENSIF if etat == "À venir" else Charte.IVOIRE_2 if etat == "Terminée" else Charte.CONDITION
-		tete.add_child(Visuel._puce(etat, couleur_etat, "hourglass" if etat == "À venir" else "check" if etat == "Terminée" else "clock", 19))
-		var flux := HFlowContainer.new()
-		flux.add_theme_constant_override("h_separation", C.px(8))
-		flux.add_theme_constant_override("v_separation", C.px(8))
-		col.add_child(flux)
-		for r: Dictionary in fen.rencontres:
-			if repere_dedans and (str(r.iso) > today or (str(r.iso) == today and not bool(r.joue))):
-				repere_dedans = false
-				flux.add_child(_repere_du_jour(today))
-			var m := _pastille_match(app, r, "InternationalTodayFixture" if str(r.id) == du_jour else "InternationalNextFixture" if str(r.id) == suivante else "")
-			flux.add_child(m)
-			if bool(r.prochain): prochaine = carte
-		if repere_dedans: flux.add_child(_repere_du_jour(today))
-		corps.add_child(carte)
-	if not aujourdhui_pose and not today.is_empty(): corps.add_child(_trait_aujourdhui(today))
-	_montrer(app, liste[1], prochaine)
+	if visibles.is_empty(): corps.add_child(_vide())
+	var annee := ""
+	var pose := today.is_empty()
+	var rang := 0
+	var passees: Array = []  # lignes avant le repère, avec leur titre d'année : cible du défilement
+	var repere: Control = null
+	for r: Dictionary in visibles:
+		if not pose and (str(r.iso) > today or (str(r.iso) == today and not bool(r.joue))):
+			pose = true
+			repere = _bande_aujourdhui(today)
+			corps.add_child(repere)
+		var a := str(r.iso).left(4)
+		var titre: Control = null
+		if a != annee:
+			annee = a
+			rang = 0
+			titre = _bande_annee(a)
+			corps.add_child(titre)
+		var ligne := _ligne_a(app, r, rang, "InternationalTodayFixture" if str(r.id) == du_jour else "InternationalNextFixture" if str(r.id) == suivante else "")
+		rang += 1
+		corps.add_child(ligne)
+		if not pose: passees.append(titre if titre != null else ligne)
+	if not pose and not visibles.is_empty(): corps.add_child(_bande_aujourdhui(today))
+	_montrer(app, liste[1], passees[maxi(0, passees.size() - 3)] if not passees.is_empty() else repere)
+	return liste[0]
+
+static func _panneau_a(nom: String, marge: int = 18) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.name = nom
+	p.add_theme_stylebox_override("panel", Charte.ombrer(Visuel._boite(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, marge), Charte.RAYON_CARTE))
+	return p
+
+static func _delai(today: String, iso: String) -> String:
+	if today.is_empty() or iso.is_empty(): return ""
+	var j := _jours_entre(today, iso)
+	if j <= 0: return "aujourd'hui"
+	if j == 1: return "demain"
+	return "dans %d j" % j if j < 14 else "dans %d sem." % roundi(j / 7.0)
+
+static func _cote_duel(app: Control, r: Dictionary, cote: Dictionary, droite: bool) -> Array:
+	var v := C.v(0)
+	C.fill(v)
+	_centrer(v)
+	var nom := _t(str(cote.nom), 23, Charte.IVOIRE, 800)
+	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nom.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	v.add_child(nom)
+	var rang := _rang_court(app, str(cote.id))
+	if not rang.is_empty(): v.add_child(_t(rang, 17, Charte.IVOIRE_2, 600))
+	if droite:
+		for l: Label in v.get_children(): l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var drapeau := _embleme(r, cote, 56)
+	return [v, drapeau] if droite else [drapeau, v]
+
+## Prochain match en grand ; un clic ouvre la petite fenêtre de la rencontre.
+static func _carte_prochain(app: Control, r: Dictionary, compact: bool) -> Control:
+	var carte := _panneau_a("AgendaProchainMatch", 12 if compact else 20)
+	var col := C.v(8 if compact else 12)
+	carte.add_child(col)
+	var delai := _delai(_iv()._today(app.model), str(r.iso))
+	col.add_child(_t(("Prochain match" + (" · " + delai if not delai.is_empty() else "")).to_upper(), 18, Charte.DORE, 800))
+	var duel := PanelContainer.new()
+	var fond := Visuel._boite(Charte.PANNEAU_2.lerp(Charte.MORAL, .12), Color.TRANSPARENT, Charte.RAYON_CARTE, 8 if compact else 14)
+	duel.add_theme_stylebox_override("panel", fond)
+	col.add_child(duel)
+	var ligne := C.h(10)
+	duel.add_child(ligne)
+	for n: Control in _cote_duel(app, r, r.dom, false): ligne.add_child(n)
+	var heure := _t(str(r.heure) if not str(r.heure).is_empty() else "—", 32, Charte.DORE, 800)
+	heure.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	heure.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	ligne.add_child(heure)
+	for n: Control in _cote_duel(app, r, r.ext, true): ligne.add_child(n)
+	var flux := HFlowContainer.new()
+	flux.add_theme_constant_override("h_separation", C.px(8))
+	flux.add_theme_constant_override("v_separation", C.px(8))
+	col.add_child(flux)
+	flux.add_child(Visuel._puce(_jour(str(r.iso)), Charte.IVOIRE_2, "calendar", 17))
+	var mot := _mot_lieu_liste(str(r.lieu_genre))
+	if not mot.is_empty(): flux.add_child(Visuel._puce(mot, _couleur_lieu(str(r.lieu_genre)), C.fixture_location_icon(str(r.lieu_genre)), 17))
+	flux.add_child(_pastille_comp(app, r))
+	_ignorer(col)
+	Visuel._cliquable(carte, _detail.bind(app, r), "AgendaProchainOuvrir", "Prochain match · %s – %s" % [r.dom.nom, r.ext.nom])
+	return carte
+
+static func _ouvrir_edition(app: Control, edition: Dictionary) -> void:
+	var etat: Dictionary = app.management_ui.get("international_editions", {})
+	app.navigation_controller.open_entity({
+		"kind": "menu", "route": "Sélections", "section": "editions", "depuis_agenda": true,
+		"edition": {"year": _iv()._edition_year(edition), "edition": edition.id, "page": 0, "pool": 0, "mode": etat.get("mode", 0)},
+	})
+
+## Une compétition (fenêtre datée) : couleur, nom, dates et état ; un clic ouvre son édition.
+static func _ligne_fenetre(app: Control, fen: Dictionary, today: String, compact: bool) -> Button:
+	var b := Button.new()
+	b.name = "AgendaFenetre_" + str(fen.cle).validate_node_name() + "_" + str(fen.debut)
+	var etat := _etat_fenetre(fen, today)
+	b.accessibility_name = "%s · %s · %s" % [fen.nom, _plage_annee(str(fen.debut), str(fen.fin)), etat[0]]
+	b.tooltip_text = b.accessibility_name
+	b.pressed.connect(_ouvrir_edition.bind(app, fen.rencontres[0].edition))
+	SurvolLigne.appliquer(b, false, Charte.PANNEAU_2 if compact else Color.TRANSPARENT)
+	var rangee := C.h(10)
+	b.add_child(rangee)
+	rangee.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rangee.offset_left = C.px(6)
+	rangee.offset_right = -C.px(6)
+	var barre := ColorRect.new()
+	barre.color = fen.couleur
+	barre.custom_minimum_size = Vector2(maxi(4, C.px(7)), C.px(42))
+	rangee.add_child(_centrer(barre))
+	var v := C.v(0)
+	C.fill(v)
+	_centrer(v)
+	v.add_child(_t(str(fen.nom), 21, Charte.IVOIRE, 800))
+	v.add_child(_t(_plage_annee(str(fen.debut), str(fen.fin)), 16, Charte.IVOIRE_2, 500))
+	rangee.add_child(v)
+	rangee.add_child(Visuel._puce(str(etat[0]), etat[1], "", 16))
+	b.custom_minimum_size = Vector2(C.px(470) if compact else 0, maxi(25, C.px(C.reach(66))))
+	_ignorer(rangee)
+	return b
+
+static func _chiffre(valeur: String, legende: String, couleur: Color, compact: bool) -> Control:
+	var v: BoxContainer = C.h(6) if compact else C.v(0)
+	v.add_child(_t(valeur, 26 if compact else 40, couleur, 800))
+	v.add_child(_t(legende.to_upper(), 15, Charte.IVOIRE_3, 700))
+	for l: Label in v.get_children():
+		l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	return v
+
+## Bilan des rencontres listées et rang mondial (le nul n'apparaît que s'il y en a un).
+static func _bilan(app: Control, lignes: Array, compact: bool) -> Control:
+	var r := C.h(24)
+	r.name = "AgendaBilan"
+	var v := lignes.filter(func(x: Dictionary): return str(x.code) == "V").size()
+	var d := lignes.filter(func(x: Dictionary): return str(x.code) == "D").size()
+	var n := lignes.filter(func(x: Dictionary): return str(x.code) == "N").size()
+	r.add_child(_chiffre(str(v), "Victoires" if v > 1 else "Victoire", Charte.GAIN, compact))
+	r.add_child(_chiffre(str(d), "Défaites" if d > 1 else "Défaite", Charte.PERTE, compact))
+	if n > 0: r.add_child(_chiffre(str(n), "Nuls" if n > 1 else "Nul", Charte.IVOIRE_2, compact))
+	var rang := _rang_court(app, str(app.model.get("international", {}).get("nation", "")))
+	if not rang.is_empty(): r.add_child(_chiffre(rang, "Rang mondial", Charte.MORAL, compact))
+	return r
+
+## Les compétitions et leur état : colonne à droite, ou bandeau au-dessus de la liste en petite fenêtre.
+static func _panneau_competitions(app: Control, lignes: Array, compact: bool) -> Control:
+	var panneau := _panneau_a("AgendaCompetitions", 12 if compact else 20)
+	var col := C.v(6)
+	panneau.add_child(col)
+	var fenetres := _fenetres(lignes)
+	var tete := C.h(12)
+	col.add_child(tete)
+	var titre := _t("COMPÉTITIONS", 18 if compact else 26, Charte.IVOIRE, 800)
+	titre.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	titre.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	tete.add_child(_centrer(C.icon("trophy", 20 if compact else 26, Charte.DORE)))
+	tete.add_child(titre)
+	tete.add_child(Visuel._puce(str(fenetres.size()), Charte.IVOIRE_2, "", 16))
+	if compact:
+		var espace := Control.new()
+		C.fill(espace)
+		tete.add_child(espace)
+		tete.add_child(_bilan(app, lignes, true))
+	var today: String = _iv()._today(app.model)
+	var liste: Container
+	if compact:
+		liste = HFlowContainer.new()
+		liste.add_theme_constant_override("h_separation", C.px(8))
+		liste.add_theme_constant_override("v_separation", C.px(6))
+	else: liste = C.v(2)
+	C.fill(liste)
+	for fen: Dictionary in fenetres: liste.add_child(_ligne_fenetre(app, fen, today, compact))
+	var defile := ScrollContainer.new()
+	defile.name = "AgendaCompetitionsDefile"
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.follow_focus = true
+	C.fill(defile, true)
+	defile.add_child(liste)
+	if compact: defile.custom_minimum_size.y = C.px(140)
+	col.add_child(defile)
+	if not compact: col.add_child(_bilan(app, lignes, false))
+	return panneau
+
+## Légende des couleurs : une pastille par compétition.
+static func _legende(lignes: Array) -> Control:
+	var r := C.h(8)
+	r.name = "AgendaLegende"
+	r.alignment = BoxContainer.ALIGNMENT_END
+	var vus := {}
+	for x: Dictionary in lignes:
+		if vus.has(x.comp_nom): continue
+		vus[x.comp_nom] = true
+		r.add_child(Visuel._puce(str(x.comp_nom), CompetitionTag.lisible(x.couleur), "", 17))
+	return r
+
+static func _page_a(app: Control, lignes: Array, ajouts: Array) -> Control:
+	var page := _page("InternationalCalendar")
+	# Sous 1920 de large : la colonne de droite devient un bandeau au-dessus de la liste, la légende disparaît.
+	var compact := C.density < .7
+	var haut := C.h(12)
+	page.add_child(haut)
+	var barre := _barre(app, lignes, ajouts)
+	C.fill(barre)
+	haut.add_child(barre)
+	if not compact: haut.add_child(_legende(lignes))
+	var prochains := lignes.filter(func(x: Dictionary): return bool(x.prochain))
+	var corps: BoxContainer = C.v(10) if compact else C.h(20)
+	C.fill(corps, true)
+	page.add_child(corps)
+	var cote: BoxContainer = C.h(10) if compact else C.v(20)
+	if not prochains.is_empty():
+		var carte := _carte_prochain(app, prochains[0], compact)
+		if compact: carte.custom_minimum_size.x = C.px(640)
+		cote.add_child(carte)
+	if not lignes.is_empty():
+		var comps := _panneau_competitions(app, lignes, compact)
+		C.fill(comps, not compact)
+		cote.add_child(comps)
+	if compact:
+		corps.add_child(cote)
+		corps.add_child(_liste_a(app, lignes))
+	else:
+		corps.add_child(_liste_a(app, lignes))
+		cote.custom_minimum_size.x = C.px(540)
+		corps.add_child(cote)
 	return page
 
-## Repère « Aujourd'hui » dans une fenêtre en cours : trait doré vertical et date, entre deux pastilles.
-static func _repere_du_jour(today: String) -> Control:
-	var rep := C.h(6)
-	rep.name = "AgendaAujourdhui"
-	rep.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var barre := ColorRect.new()
-	barre.color = Charte.DORE
-	barre.custom_minimum_size = Vector2(maxf(2.0, C.px(3)), 0)
-	barre.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rep.add_child(barre)
-	rep.add_child(_centrer(Visuel._puce("Aujourd'hui · " + _jour(today), Charte.DORE, "flag", 19)))
-	return rep
-
-## Trait « Aujourd'hui » posé avant la première fenêtre qui n'est pas terminée (ou en bas si toutes le sont).
+## Trait « Aujourd'hui » dans la liste : pastille dorée datée puis ligne.
 static func _trait_aujourdhui(today: String) -> Control:
 	var rep := C.h(10)
 	rep.name = "AgendaAujourdhui"
@@ -635,7 +877,7 @@ static func _trait_aujourdhui(today: String) -> Control:
 	barre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rep.add_child(Visuel._puce("Aujourd'hui · " + _jour(today), Charte.DORE, "flag", 19))
+	rep.add_child(Visuel._puce("Aujourd'hui · " + _jour(today), Charte.DORE, "flag", 17))
 	rep.add_child(barre)
 	return rep
 
@@ -668,84 +910,14 @@ static func nation(app: Control) -> Control:
 		jouer.disabled = bool(app.waiting) or iv.Sheet.incomplete(international)
 		if iv.Sheet.incomplete(international): jouer.tooltip_text = iv.Sheet.compteur(international)
 		ajouts.append(jouer)
-	var page: Control = _page_c(app, lignes, ajouts)
+	var page: Control = _page_a(app, lignes, ajouts)
 	Visuel.marquer(page)
 	return page
 
-# ---------------------------------------------------------------- petite fenêtre du match (anthracite satiné)
+# ---------------------------------------------------------------- petite fenêtre du match (ui/fenetre_rencontre.gd)
 
 static func _fermer(app: Control) -> void:
-	var ancien := app.get_node_or_null("AgendaFenetre")
-	if ancien != null:
-		ancien.remove_from_group(PetiteFenetre.GROUPE)
-		app.remove_child(ancien)
-		ancien.queue_free()
-
-static func _fenetre(app: Control, titre: String, couleur: Color, remplir: Callable, cle_comp: String = "") -> void:
-	_fermer(app)
-	var calque := Control.new()
-	calque.name = "AgendaFenetre"
-	calque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	app.add_child(calque)
-	calque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var voile := ColorRect.new()
-	voile.name = "AgendaFenetreACote"
-	voile.color = Color(0, 0, 0, .45)
-	calque.add_child(voile)
-	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var fermer := func(): _fermer(app)
-	voile.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and e.pressed: fermer.call())
-	var centre := CenterContainer.new()
-	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	calque.add_child(centre)
-	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var cadre := PanelContainer.new()
-	cadre.name = "AgendaFenetreCadre"
-	cadre.custom_minimum_size.x = maxi(C.px(820), 600)
-	var satin = load("res://ui/contextual/match_menu_joueur.gd").style_satin(true)
-	satin.set_content_margin_all(C.px(24))
-	cadre.add_theme_stylebox_override("panel", satin)
-	centre.add_child(cadre)
-	var col := C.v(16)
-	cadre.add_child(col)
-	var tete := C.h(12)
-	col.add_child(tete)
-	var barre := ColorRect.new()
-	barre.color = couleur
-	barre.custom_minimum_size = Vector2(maxi(4, C.px(6)), C.px(34))
-	tete.add_child(_centrer(barre))
-	if not cle_comp.is_empty():
-		var titre_comp := _comp_ligne(app, cle_comp, titre.to_upper(), "", 30, 800, "AgendaFenetreCompetition", false)
-		titre_comp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		(titre_comp.get_node("CompetitionTagName") as Label).add_theme_font_override("font", Charte.TITRE_FICHE)
-		tete.add_child(titre_comp)
-	else:
-		var t := _t(titre.to_upper(), 30, Charte.IVOIRE, 800)
-		t.add_theme_font_override("font", Charte.TITRE_FICHE)
-		tete.add_child(t)
-	var croix := Visuel._pilule("✕", Charte.IVOIRE_2, fermer, "AgendaFenetreFermer", "", 20)
-	croix.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tete.add_child(croix)
-	remplir.call(col)
-	Visuel.marquer(calque)
-	PetiteFenetre.enregistrer(calque, fermer)
-
-static func _cote_fenetre(app: Control, r: Dictionary, cote: Dictionary, rang: String) -> Control:
-	var col := C.v(6)
-	C.fill(col)
-	var e := _embleme(r, cote, 72)
-	e.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(e)
-	var nom := _nom_lien(app, r, cote, 26)
-	if nom is Button: (nom as Button).alignment = HORIZONTAL_ALIGNMENT_CENTER
-	elif nom is Label: (nom as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(nom)
-	if not rang.is_empty():
-		var p := Visuel._puce(rang, Charte.MORAL, "trophy", 18)
-		p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		col.add_child(p)
-	return col
+	FenetreRencontre.retirer(app, "AgendaFenetre")
 
 static func _rang_mondial(app: Control, id: String) -> String:
 	var classement: Variant = app.model.get("international", {}).get("rankings")
@@ -754,73 +926,75 @@ static func _rang_mondial(app: Control, id: String) -> String:
 		if x is Dictionary and str(x.get("nation", "")) == id: return "N° %d mondial" % int(x.get("rank", 0))
 	return ""
 
+## Un côté du bandeau : nom, blason ou drapeau, rang mondial, et le lien vers sa fiche quand elle existe.
+static func _cote_fenetre(app: Control, r: Dictionary, cote: Dictionary, domicile: bool) -> Dictionary:
+	var nation := str(r.genre) == "nation"
+	var sortie := {"nom": str(cote.nom), "brut": cote.brut, "rang": _rang_mondial(app, str(cote.id)) if nation else "",
+		"lieu": "" if str(r.lieu_genre) == "neutral" else "Domicile" if domicile else "Extérieur"}
+	if nation: sortie.embleme = func(largeur: int): return _iv().nation_badge(cote.brut, largeur)
+	if not str(cote.id).is_empty() and app.navigation_controller.entity_available(_cible(r, cote)):
+		var b := Button.new()
+		b.name = "AgendaAdversaire_" + str(cote.id).validate_node_name()
+		b.accessibility_name = "Ouvrir la fiche · " + str(cote.nom)
+		b.tooltip_text = b.accessibility_name
+		b.pressed.connect(_ouvrir_fiche.bind(app, r, cote))
+		sortie.lien = b
+	return sortie
+
 static func _detail(app: Control, r: Dictionary) -> void:
-	_fenetre(app, str(r.comp_nom), r.couleur, func(col: VBoxContainer):
-		var ligne := C.h(12)
-		ligne.name = "AgendaDetailMatch"
-		col.add_child(ligne)
-		ligne.add_child(_cote_fenetre(app, r, r.dom, _rang_mondial(app, str(r.dom.id)) if str(r.genre) == "nation" else ""))
-		var centre := C.v(4)
-		centre.custom_minimum_size.x = C.px(190)
-		ligne.add_child(_centrer(centre))
-		if bool(r.joue):
-			var brut: Dictionary = r.brut
-			var sd := ""
-			if str(r.genre) == "club":
-				var s: Variant = brut.get("score")
-				if s is Array and (s as Array).size() == 2: sd = "%s – %s" % [GameSkin.n(s[0]), GameSkin.n(s[1])]
-			else:
-				var res: Dictionary = brut.get("result", {})
-				sd = "%s – %s" % [GameSkin.n(int(res.get("home", 0))), GameSkin.n(int(res.get("away", 0)))]
-			var score := _t(sd if not sd.is_empty() else "—", 52, Charte.IVOIRE, 800)
-			score.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
-			score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			centre.add_child(score)
+	var brut: Dictionary = r.brut
+	var club := str(r.genre) == "club"
+	var resultat: Dictionary = FenetreRencontre.resultat_de(app.model, brut) if club and bool(r.joue) else {}
+	var score: Array = []
+	var tries: Array = []
+	if bool(r.joue):
+		if club:
+			if brut.get("score") is Array: score = brut.score
+			tries = resultat.get("tries", [])
 		else:
-			var vs := _t(_heure_ou_vs(r), 44, Charte.IVOIRE_2, 800)
-			vs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			centre.add_child(vs)
-		var res_p := _resultat(r, false, 22)
-		res_p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		centre.add_child(res_p)
-		ligne.add_child(_cote_fenetre(app, r, r.ext, _rang_mondial(app, str(r.ext.id)) if str(r.genre) == "nation" else ""))
-		# Pastilles : date, lieu, phase, et ce que le moteur donne en plus.
-		var flux := HFlowContainer.new()
-		flux.name = "AgendaDetailPastilles"
-		flux.add_theme_constant_override("h_separation", C.px(10))
-		flux.add_theme_constant_override("v_separation", C.px(10))
-		col.add_child(flux)
-		flux.add_child(Visuel._puce(_jour_long(str(r.iso)) + (" · " + str(r.heure) if not str(r.heure).is_empty() else ""), Charte.IVOIRE, "calendar", 22))
-		var lieu := str(r.lieu) if not str(r.lieu).is_empty() else ""
-		var mot_lieu := _mot_lieu(str(r.lieu_genre))
-		var texte_lieu := (lieu if not lieu.is_empty() else mot_lieu) + (" · " + mot_lieu if not lieu.is_empty() and not mot_lieu.is_empty() and str(r.lieu_genre) != "home" else "")
-		if not texte_lieu.is_empty(): flux.add_child(Visuel._puce(texte_lieu, Charte.REPOS, C.fixture_location_icon(str(r.lieu_genre)), 22))
-		flux.add_child(Visuel._puce(str(r.phase), r.couleur, "trophy", 22))
-		var brut: Dictionary = r.brut
-		if str(r.genre) == "club": _pastilles_club(flux, brut)
-		else: _pastilles_nation(flux, brut, {str(r.dom.id): r.dom.nom, str(r.ext.id): r.ext.nom})
-		# Liens : la fiche adverse et la compétition.
-		var liens := C.h(10)
-		col.add_child(liens)
-		if str(r.genre) == "club":
-			var cible := {"kind": "competition", "id": str(r.comp_cle)}
-			if app.navigation_controller.entity_available(cible):
-				var k := Visuel._pilule("Classement", r.couleur, func():
-					_fermer(app)
-					app.navigation_controller.open_entity(cible), "AgendaDetailCompetition", "trophy", 20)
-				k.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
-				liens.add_child(k)
-		else:
-			var k := Visuel._pilule("Compétition", r.couleur, func():
+			var res: Dictionary = brut.get("result", {})
+			score = [int(res.get("home", 0)), int(res.get("away", 0))]
+			if res.get("homeTries") != null and res.get("awayTries") != null: tries = [int(res.homeTries), int(res.awayTries)]
+	var lieu := str(r.lieu)
+	var mot_lieu := _mot_lieu(str(r.lieu_genre))
+	if lieu.is_empty(): lieu = mot_lieu
+	elif str(r.lieu_genre) == "neutral": lieu += " · " + mot_lieu
+	# Liens : la compétition et, pour le club, le jour au calendrier.
+	var boutons: Array = []
+	if club:
+		var jour := {"kind": "date", "id": str(r.iso)}
+		if not str(r.iso).is_empty() and app.navigation_controller.entity_available(jour):
+			boutons.append(Visuel._pilule("Calendrier", Charte.IVOIRE, func():
 				_fermer(app)
-				var etat: Dictionary = app.management_ui.get("international_editions", {})
-				app.navigation_controller.open_entity({
-					"kind": "menu", "route": "Sélections", "section": "editions", "depuis_agenda": true,
-					"edition": {"year": _iv()._edition_year(r.edition), "edition": r.edition.id,
-						"page": 0, "pool": 0, "mode": etat.get("mode", 0)},
-				}), "AgendaDetailCompetition", "trophy", 20)
-			k.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
-			liens.add_child(k), str(r.comp_cle))
+				app.navigation_controller.open_entity(jour), "AgendaDetailCalendrier", "calendar", 20))
+		var cible := {"kind": "competition", "id": str(r.comp_cle)}
+		if app.navigation_controller.entity_available(cible):
+			boutons.append(Visuel._pilule("Classement", r.couleur, func():
+				_fermer(app)
+				app.navigation_controller.open_entity(cible), "AgendaDetailCompetition", "trophy", 20))
+	else:
+		var k := Visuel._pilule("Compétition", r.couleur, func():
+			_fermer(app)
+			var etat: Dictionary = app.management_ui.get("international_editions", {})
+			app.navigation_controller.open_entity({
+				"kind": "menu", "route": "Sélections", "section": "editions", "depuis_agenda": true,
+				"edition": {"year": _iv()._edition_year(r.edition), "edition": r.edition.id,
+					"page": 0, "pool": 0, "mode": etat.get("mode", 0)},
+			}), "AgendaDetailCompetition", "trophy", 20)
+		boutons.append(k)
+	FenetreRencontre.construire(app, {
+		"calque": "AgendaFenetre", "cadre": "AgendaFenetreCadre", "croix": "AgendaFenetreFermer", "match": "AgendaDetailMatch",
+		"flux": "AgendaDetailPastilles", "fermer": func(): _fermer(app), "refaire": func(): _detail(app, r),
+		"comp_nom": str(r.comp_nom), "couleur_comp": r.couleur, "logo": CompetitionTag.logo(str(r.comp_cle), app.model), "phase": str(r.phase),
+		"boutons": boutons, "dom": _cote_fenetre(app, r, r.dom, true), "ext": _cote_fenetre(app, r, r.ext, false),
+		"joue": bool(r.joue), "score": score, "attente": _heure_ou_vs(r), "code": str(r.code), "tries": tries,
+		"essais": FenetreRencontre.essais_de(app.model, resultat), "stats": resultat.get("stats", []),
+		"date": _jour_long(str(r.iso)) + (" · " + str(r.heure) if not str(r.heure).is_empty() else ""),
+		"lieu": lieu, "lieu_icone": C.fixture_location_icon(str(r.lieu_genre)),
+		"pastilles": func(flux: HFlowContainer):
+			if club: _pastilles_club(flux, brut)
+			else: _pastilles_nation(flux, brut, {str(r.dom.id): r.dom.nom, str(r.ext.id): r.ext.nom}),
+	})
 
 static func _heure_ou_vs(r: Dictionary) -> String:
 	return str(r.heure) if not str(r.heure).is_empty() else "contre"
@@ -841,8 +1015,6 @@ static func _pastilles_club(flux: HFlowContainer, f: Dictionary) -> void:
 
 static func _pastilles_nation(flux: HFlowContainer, f: Dictionary, noms: Dictionary = {}) -> void:
 	var res: Variant = f.get("result")
-	if res is Dictionary and res.get("homeTries") != null and res.get("awayTries") != null:
-		flux.add_child(Visuel._puce("Essais %d – %d" % [int(res.homeTries), int(res.awayTries)], Charte.CONDITION, "ball", 20))
 	# Égalité départagée aux tirs au but (result.winnerId) : « (t.a.b.) » accolé au vainqueur (choix de Léo du 03/12/2026).
 	if res is Dictionary and res.get("winnerId") != null and int(res.get("home", 0)) == int(res.get("away", 0)):
 		var id := str(res.winnerId)

@@ -78,7 +78,7 @@ func _ouvrir_atelier_apres_validation(cible: Dictionary) -> void:
 ## changeant d'écran, seulement par son « Continuer » une fois l'action finie.
 ## Un compte rendu rouvert depuis son courrier déjà traité reste une simple consultation : on en sort librement.
 func active_meeting() -> bool:
-	if not _meeting().is_empty() or recap_ouvert(): return true
+	if not _meeting().is_empty() or recap_ouvert() or passage_open: return true
 	var press := postmatch_press()
 	return not press.is_empty() and str(app.get_meta("press_compte_rendu", "")) != str(press.get("invitationId", ""))
 
@@ -98,10 +98,33 @@ func open_recap() -> bool:
 	recap_open = true
 	return sync()
 
-## « Nouvelle saison → » du dernier écran : exactement la confirmation de la coque (mêmes textes, même commande).
+## Passage à la saison suivante (choix 54 de Léo, 07/12/2026) : « Nouvelle saison » se maintient (recap_saison_view.gd),
+## plus de boîte « Confirmer ». Avant l'envoi, la photo du récap (contrats arrivés à échéance, club, saison) est gardée ;
+## la réponse du moteur ouvre l'écran plein « Saison 2027-2028 » (passage_saison_view.gd), qui la compare au nouvel
+## effectif. `passage_avant` non vide = commande partie : un second appel ne fait rien (jamais deux passages).
+var passage_avant: Dictionary = {}
+var passage_open := false
+
+func passage_en_cours() -> bool:
+	return not passage_avant.is_empty() or passage_open
+
+## Appelé une fois le bouton maintenu jusqu'au bout : envoie next_season (confirmé) une seule fois.
 func nouvelle_saison() -> void:
-	if app == null or app.waiting: return
-	load("res://main_navigation.gd").confirmer_nouvelle_saison(app)
+	if app == null or app.waiting or passage_en_cours() or not _recap_disponible(): return
+	var recap: Dictionary = app.model.get("seasonRecap")
+	passage_avant = {"contracts": (recap.get("contracts") as Array).duplicate(true) if recap.get("contracts") is Array else [],
+		"club": recap.get("club", {}) if recap.get("club") is Dictionary else {},
+		"clubId": app.model.get("club", {}).get("id", "") if app.model.get("club") is Dictionary else "",
+		"season": int(app.model.get("meta", {}).get("season", recap.get("season", 0)))}
+	if not app._command("next_season", {"confirmed":true}): passage_avant = {}
+	_refresh_controls()
+
+## Fermeture de l'écran de passage (« passer », Espace, ou fin de la barre) : retour au jeu, sans commande.
+func fermer_passage() -> void:
+	if not passage_open: return
+	passage_open = false
+	passage_avant = {}
+	if not sync(): app._render(false)
 
 func _meeting() -> Dictionary:
 	var club_life: Dictionary = app.model.get("clubLife", {})
@@ -170,6 +193,10 @@ func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 		var cible := atelier_apres_validation
 		atelier_apres_validation = {}
 		if _response_ok: _ouvrir_atelier_apres_validation.call_deferred(cible)
+	# Réponse au passage de saison : réussi, l'écran de passage s'ouvre ; refusé, le récap reste et le bouton se remaintient.
+	if _received_command == "next_season" and not passage_avant.is_empty() and not passage_open:
+		if _response_ok and not bool(app.model.get("meta", {}).get("canAdvanceSeason", false)): passage_open = true
+		else: passage_avant = {}
 	var next := ""
 	var key := ""
 	var data: Dictionary = {}
@@ -191,6 +218,10 @@ func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 	elif not live.is_empty():
 		next = "live"
 		key = "live"
+	elif passage_open:
+		next = "passage"
+		key = "passage"
+		data = passage_avant
 	elif invitation is Dictionary:
 		next = "conversation"
 		data = invitation
@@ -259,6 +290,7 @@ func _open(value: String, key: String, data: Dictionary) -> void:
 		"medical": view = load("res://ui/contextual/medical_room_view.gd").new()
 		"board": view = load("res://ui/contextual/board_room_view.gd").new()
 		"recap": view = load("res://ui/contextual/recap_saison_view.gd").new()
+		"passage": view = load("res://ui/contextual/passage_saison_view.gd").new()
 	view.director = self
 	S.full(view)
 	overlay.add_child(view)
