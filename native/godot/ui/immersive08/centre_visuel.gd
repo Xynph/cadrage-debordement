@@ -148,7 +148,7 @@ static func _onglets(ctx: Dictionary) -> void:
 		"Centres": data.get("centers", []).filter(func(c: Dictionary): return not c.get("own", false) and (not data.get("world", false) or c.get("scouted", false) or int(c.get("count", 0)) > 15)).size(),  # les centres listés sur la page, pas seulement les observés
 		"Filières": data.get("prospects", []).size(),
 		"Passerelle pro": data.get("seniors", []).filter(func(s: Dictionary): return int(s.age) <= 23 or s.get("loanEligible", false)).size() + data.get("loans", []).size(),  # jeunes pros et prêtables + prêts, comme la page
-		"Générations": data.get("generations", []).size() + 1,  # les passées + « En cours », comme la frise
+		"Générations": data.get("generations", []).filter(func(g: Dictionary): return int(g.season) < int(data.get("context", {}).get("season", 0))).size() + 1,  # les passées + la saison en cours, comme la rivière
 	}
 	var x := 0.0
 	for nom: String in ONGLETS:

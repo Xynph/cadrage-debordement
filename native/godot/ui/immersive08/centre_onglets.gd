@@ -1,6 +1,6 @@
 extends RefCounted
 ## Les six onglets du Centre de formation (parcours actifs), choix de Léo du 22/11/2026 : structure « chemin » pour
-## Centre, Parcours, Passerelle pro et Générations, structure « cartes » pour Centres et Filières, habillage de
+## Centre, Parcours, Passerelle pro (Générations : centre_generations.gd, la rivière), structure « cartes » pour Centres et Filières, habillage de
 ## l'Effectif (panneaux à gauche, listes à lignes à droite). Pièces communes : centre_visuel.gd (V).
 const Fleches = preload("res://ui/fleches_progression.gd")
 const V = preload("res://ui/immersive08/centre_visuel.gd")
@@ -24,7 +24,7 @@ static func onglet(ctx: Dictionary, nom: String, zone: Rect2) -> void:
 		"Centres": _centres(ctx, zone)
 		"Filières": _filieres(ctx, zone)
 		"Passerelle pro": Passerelle.construire(ctx, zone)
-		"Générations": _generations(ctx, zone)
+		"Générations": load("res://ui/immersive08/centre_generations.gd").poser(ctx, zone)
 		_: _centre(ctx, zone)
 
 static func _fleche_droite(parent: Control, x: float, y: float) -> void:
@@ -612,87 +612,3 @@ static func _fenetre_pret(ctx: Dictionary, id: String) -> void:
 	var elements: Array = []
 	for cl: Dictionary in clubs: elements.append({"id": int(cl.id), "libelle": str(cl.name)})
 	V.fenetre_liste(ctx, "PasserellePretFenetre", "Club d’accueil", "bus", elements, func(to: Variant): V.envoyer(ctx, "academy_loan", {"playerId": id, "to": to}, 0, "Confirmer le prêt"))
-
-# --- Générations : la frise des saisons ------------------------------------------------------------------------------
-
-static func _generations(ctx: Dictionary, zone: Rect2) -> void:
-	var data: Dictionary = ctx.data
-	var gens: Array = data.get("generations", []).duplicate()
-	var colonnes_frise: Array = []
-	for g: Dictionary in gens:
-		colonnes_frise.append({"titre": G.season_label(g.season), "joueurs": g.players, "promus": int(g.get("graduates", 0)), "reputation": int(g.get("reputation", 0))})
-	colonnes_frise.append({"titre": "En cours", "joueurs": data.get("players", []), "promus": data.get("promotions", []).size(), "reputation": int(data.get("reputation", 0)), "courante": true})
-	var choix := int(ctx.state.get("generation", colonnes_frise.size() - 1))
-	choix = clampi(choix, 0, colonnes_frise.size() - 1)
-	var hf := 320.0
-	var frise := V.panneau(ctx.racine, Rect2(0, zone.position.y, zone.size.x, hf), "La frise des générations", "trophy", "GenerationsFrise")
-	var wc := minf(440.0, (zone.size.x - 44 - 20 * (colonnes_frise.size() - 1)) / colonnes_frise.size())
-	var max_j := 1
-	for f: Dictionary in colonnes_frise: max_j = maxi(max_j, (f.joueurs as Array).size())
-	D.rect(frise, Rect2(22, 96, zone.size.x - 44, 3), Color(V.REPUTATION, .6), 2)
-	for i in colonnes_frise.size():
-		var f: Dictionary = colonnes_frise[i]
-		var x := 22 + i * (wc + 20)
-		var choisi := i == choix
-		var teinte := V.MINUTES if f.get("courante", false) else V.REPUTATION
-		D.rect(frise, Rect2(x + 16, 88, 18, 18), teinte, Charte.RAYON_PILULE)
-		var b := V.zone_cliquable(frise, Rect2(x, 112, wc, hf - 124), V.aller(ctx, "Générations", "generation", i), "GenerationsSaison%d" % i, str(f.titre), Charte.RAYON_CARTE)
-		if choisi: b.add_theme_stylebox_override("normal", V.plat(Charte.PANNEAU_2.lerp(teinte, .18), teinte, 1, Charte.RAYON_CARTE))
-		var t := V.chiffre(b, 16, 42, str(f.titre).to_upper(), 28, Charte.IVOIRE, wc - 30)
-		t.add_theme_font_override("font", Charte.TITRE_FICHE)
-		var barres := [[(f.joueurs as Array).size(), max_j, "JOUEURS", V.PROGRES], [int(f.promus), maxi(1, max_j / 4), "PROMUS", V.DEPENSE], [int(f.reputation), 100, "RÉPUTATION", V.REPUTATION]]
-		for k in barres.size():
-			var br: Array = barres[k]
-			var by := 66 + k * 46
-			V.texte(b, 16, by + 22, br[2], 15, Charte.IVOIRE_2, 110, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-			var rail := Rect2(128, by + 10, wc - 128 - 80, 14)
-			D.rect(b, rail, Charte.PANNEAU_3, 4)
-			if int(br[0]) > 0: D.rect(b, Rect2(rail.position, Vector2(maxf(6.0, rail.size.x * clampf(float(br[0]) / float(br[1]), 0, 1)), 14)), br[3], 4)
-			V.chiffre(b, wc - 16, by + 26, G.n(br[0]), 26, br[3], 70, HORIZONTAL_ALIGNMENT_RIGHT)
-	# La génération choisie en liste.
-	var f: Dictionary = colonnes_frise[choix]
-	var courante: bool = f.get("courante", false)
-	var joueurs: Array = f.joueurs
-	var colonnes := [
-		{"k": "nom", "t": "JOUEUR", "x": 16.0, "w": 440.0, "tri": true, "desc": false},
-		{"k": "poste", "t": "POSTE", "x": 470.0, "w": 230.0, "tri": true, "desc": false},
-		{"k": "age", "t": "ÂGE", "x": 720.0, "w": 60.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "niv", "t": "NIV.", "x": 800.0, "w": 80.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "pot", "t": "POT.", "x": 900.0, "w": 110.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "min", "t": "MINUTES", "x": 1060.0, "w": 140.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "traj", "t": "TRAJECTOIRE", "x": 1260.0, "w": 260.0, "tri": true, "desc": false},
-	]
-	var cellule := func(ligne: Control, col: Dictionary, p: Dictionary, h: float, base: float):
-		var x: float = col.ax
-		var w: float = col.w
-		var a: HorizontalAlignment = col.get("a", HORIZONTAL_ALIGNMENT_LEFT)
-		match str(col.k):
-			"nom": V.cellule_joueur(ctx, ligne, x, h, base, p, w, "academy" if not V.joueur(data, str(p.id)).is_empty() else "")
-			"poste": V.texte(ligne, x, base, str(p.pos), 19, Charte.IVOIRE, w, a, 500)
-			"age": V.texte(ligne, x, base, G.n(p.age), 19, Charte.IVOIRE_2, w, a, 500)
-			"niv":
-				var niv_l := V.texte(ligne, x, base, V.niveau_txt(p), 21, V.couleur_champ(p, "rating"), w, a, 700, false)
-				var fl_niv: Dictionary = Fleches.donnees(ctx.app, p).get("niveau", {})
-				if not fl_niv.is_empty(): Fleches.marquer(ctx.app, niv_l, int(fl_niv.cran), fl_niv.serie, "Niveau", "Niveau_" + str(p.id).replace(":", "_"))
-			"pot": V.texte(ligne, x, base, V.potentiel_txt(p), 21, V.couleur_champ(p, "potential"), w, a, 700, false)
-			"min": V.texte(ligne, x, base, V.mille(p.get("minutes", 0)), 19, V.MINUTES, w, a, 700, false)
-			"traj":
-				var t := V.trajectoire(str(p.get("path", p.get("strategy", "equilibre"))))
-				R.pastille(ligne, x, base, str(t[1]), t[3], str(t[2]), "", 18)
-	var cle := func(p: Dictionary, k: String) -> Variant:
-		match k:
-			"nom": return str(p.name)
-			"poste": return str(p.pos)
-			"age": return int(p.age)
-			"niv": return V.valeur(p, "rating")
-			"pot": return V.valeur(p, "potential")
-			"min": return int(p.get("minutes", 0))
-			"traj": return str(p.get("path", p.get("strategy", "")))
-		return null
-	var au_clic := func(p: Dictionary, _l: Control):
-		var pid := str(p.id)
-		if not V.joueur(data, pid).is_empty(): V.fenetre_parcours(ctx, pid)
-		else: V.ouvrir_fiche(ctx, pid)
-	var yl := zone.position.y + hf + ECART
-	var table := V.liste(ctx, Rect2(0, yl, zone.size.x, zone.size.y - hf - ECART), 0, colonnes, joueurs, cellule, cle, au_clic, func(p: Dictionary, _r: int): return "GenerationsJoueur_" + str(p.id).validate_node_name(), "GenerationsListe", [], ["pot", true])
-	table.set_meta("courante", courante)
