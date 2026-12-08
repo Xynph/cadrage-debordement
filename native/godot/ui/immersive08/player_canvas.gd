@@ -193,7 +193,8 @@ static func _lien(parent: Control, zone: Rect2, texte: String, action: Callable,
 	return bouton
 
 static func _barre(page: Control, app: Control, player: Dictionary, source: String) -> void:
-	var retour := _lien(page,Rect2(0,4,0,38),"← "+str(Commune.RETOURS.get(source,"Retour")),func():
+	var libelle: String = Commune.retour_selection(app) if source=="selection" else str(Commune.RETOURS.get(source,"Retour"))
+	var retour := _lien(page,Rect2(0,4,0,38),"← "+libelle,func():
 		app.set_meta("immersive08_full_player",false)
 		app.management_ui.erase("fiche_joueur")
 		app._navigate(str(Commune.ROUTES.get(source,"Effectif"))),"PlayerBackToSquad")

@@ -409,8 +409,8 @@ static func _bloc_xv(app: Control, d: Dictionary, team: Dictionary) -> Control:
 
 static func _nom_maillot(p: Dictionary) -> String:
 	# Joueurs de complément du moteur (« Renfort CHI 07 ») : pas de nom propre à montrer.
-	if p.get("renfort", false): return "Renfort"
 	var nom := str(p.get("name", ""))
+	if p.get("renfort", false) and nom.begins_with("Renfort"): return "Renfort"
 	return nom.substr(nom.find(" ") + 1) if nom.find(" ") >= 0 else nom
 
 static func _maillot(app: Control, joueur: Variant, numero: int, couleur: Color, feuille: bool = false) -> Control:
@@ -477,7 +477,7 @@ static func _maillot(app: Control, joueur: Variant, numero: int, couleur: Color,
 		lien.set_meta("entity_kind", "player")
 		lien.set_meta("entity_id", pid)
 		var source := _source(app, pid)
-		if source != "squad" and not FicheCommune.trouver(app, pid, "selection").is_empty(): source = "selection"
+		if not FicheCommune.trouver(app, pid, "selection").is_empty(): source = "selection"
 		if not source.is_empty(): Carte.lier_info(app, lien, pid, source, Callable(), true)
 	# Ma feuille, place encore libre : le rond mène à la Feuille de match.
 	if p.is_empty() and feuille:

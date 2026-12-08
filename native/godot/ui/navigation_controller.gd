@@ -730,7 +730,8 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	_dispatching = true
 	var kind := str(target.get("kind", ""))
 	var id := str(target.get("id", ""))
-	if kind in ["player", "squad"] and _person("squad", id).is_empty(): kind = "selection" if _convoque(target) else "market"
+	# « selection » prime sur l'effectif : le sélectionneur seul n'a pas l'Effectif, même pour un joueur qui y figure.
+	if kind in ["player", "squad"] and (_convoque(target) or _person("squad", id).is_empty()): kind = "selection" if _convoque(target) else "market"
 	var page_origin := _page_reader_origin() if source == null and kind in ["club", "fixture", "report"] else {}
 	var destination := ""
 	var opened := true
