@@ -1,14 +1,9 @@
 extends RefCounted
-## Observer la préparation (revue du 21/11/2026, n° 7, option B choisie par Léo) : grille de portraits à anneau de
-## condition, triée du plus fatigué au plus frais, croix des blessés ; tuiles Aptes / Blessés / Chargés qui filtrent ;
-## plans du staff en tuiles à icône, avec la répartition des séances calculée par le moteur (effectiveCounts).
-## Tout est cliquable : un joueur ouvre sa petite fenêtre (Échap, × ou clic à côté la ferment), d'où l'on ouvre sa fiche.
+## Briques d'Observer la préparation (training_view.gd) : portraits à anneau de condition, tuiles Aptes / Blessés /
+## Chargés, plans du staff en tuiles à icône avec la répartition des séances calculée par le moteur (effectiveCounts).
 const S = preload("res://ui/contextual/skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
-const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
-
-const LARGEUR_COLONNE := 500.0
 
 # --- Données lues (aucun calcul de jeu) -----------------------------------------------------------
 
@@ -255,7 +250,7 @@ static func pastille_avis(training: Dictionary, action: Callable) -> Control:
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return b
 
-# --- Colonne « État du groupe » --------------------------------------------------------------------
+# --- Tuiles « État du groupe » ---------------------------------------------------------------------
 
 ## Trois tuiles de comptage en tête de colonne (aptes, blessés, chargés), toutes cliquables : elles filtrent la liste.
 static func tuiles_groupe(vue: Control, effectif: Array) -> HBoxContainer:
@@ -288,147 +283,10 @@ static func tuiles_groupe(vue: Control, effectif: Array) -> HBoxContainer:
 		var cle: String = t[0]
 		var bouton := cliquable(tuile, func():
 			vue.set_meta("filtre_groupe", "" if str(vue.get_meta("filtre_groupe", "")) == cle else cle)
-			vue.call("_draw"), "TrainingRoomFilter_" + cle, "%d %s" % [t[1], str(t[2]).to_lower()])
+			vue.call("_dessiner"), "TrainingRoomFilter_" + cle, "%d %s" % [t[1], str(t[2]).to_lower()])
 		bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rangee.add_child(bouton)
 	return rangee
-
-static func filtrer(vue: Control, effectif: Array) -> Array:
-	var filtre := str(vue.get_meta("filtre_groupe", ""))
-	return effectif.filter(func(j: Dictionary) -> bool:
-		match filtre:
-			"aptes": return blessure(j) <= 0
-			"blesses": return blessure(j) > 0
-			"charges": return charge(j) >= 45.0
-		return true)
-
-## Une case de la grille (portrait à anneau, chiffre de condition, NOM).
-static func case_joueur(vue: Control, joueur: Dictionary) -> Control:
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 0)
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	var p := portrait_anneau(joueur, 74, 5)
-	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(p)
-	var cond := condition(joueur)
-	var chiffre := texte(str(roundi(cond)), 19, couleur_condition(cond), C.EXTRA_BOLD)
-	chiffre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(chiffre)
-	var nom_seul := str(prenom_nom(joueur)[1]).to_upper()
-	var nom := texte(nom_seul, _taille(nom_seul, 14, C.BOLD, 104), Charte.IVOIRE, C.BOLD)
-	nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nom.custom_minimum_size.x = 104
-	col.add_child(nom)
-	var b := cliquable(col, func(): ouvrir_joueur(vue, joueur), "TrainingPlayerCell_" + str(joueur.get("id", "")).validate_node_name(), str(joueur.get("name", "")))
-	b.custom_minimum_size = Vector2(108, 122)
-	return b
-
-static func colonne_groupe(vue: Control, parent: Container, effectif: Array) -> void:
-	parent.add_child(tuiles_groupe(vue, effectif))
-	var liste := filtrer(vue, effectif)
-	liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return condition(a) < condition(b))
-	var grille := GridContainer.new()
-	grille.name = "TrainingPlayerGrid"
-	grille.columns = 4
-	grille.add_theme_constant_override("h_separation", 6)
-	grille.add_theme_constant_override("v_separation", 6)
-	for j: Dictionary in liste: grille.add_child(case_joueur(vue, j))
-	parent.add_child(grille)
-
-# --- Petite fenêtre du joueur ----------------------------------------------------------------------
-
-static func ouvrir_joueur(vue: Control, joueur: Dictionary) -> void:
-	fermer_joueur(vue)
-	var calque := Control.new()
-	calque.name = "TrainingPlayerWindow"
-	calque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	calque.mouse_filter = Control.MOUSE_FILTER_STOP
-	vue.add_child(calque)
-	var voile := Button.new()
-	voile.name = "TrainingPlayerVeil"
-	voile.flat = true
-	voile.focus_mode = Control.FOCUS_NONE
-	var fond_voile := StyleBoxFlat.new()
-	fond_voile.bg_color = Color(0, 0, 0, .5)
-	for etat in ["normal", "hover", "pressed", "focus"]: voile.add_theme_stylebox_override(etat, fond_voile)
-	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	voile.pressed.connect(func(): fermer_joueur(vue))
-	calque.add_child(voile)
-	var panneau := carte(Charte.PANNEAU, Charte.RAYON_PANNEAU, 22)
-	panneau.add_theme_stylebox_override("panel", Charte.ombrer(Charte.style_panneau(Charte.PANNEAU, Charte.RAYON_PANNEAU, 22), Charte.RAYON_PANNEAU))
-	panneau.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panneau.custom_minimum_size = Vector2(560, 0)
-	panneau.mouse_filter = Control.MOUSE_FILTER_STOP
-	calque.add_child(panneau)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 14)
-	panneau.add_child(col)
-	var haut := HBoxContainer.new()
-	haut.add_theme_constant_override("separation", 16)
-	col.add_child(haut)
-	haut.add_child(portrait_anneau(joueur, 128, 8))
-	var ident := VBoxContainer.new()
-	ident.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ident.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ident.add_child(nom_deux_lignes(joueur, 300, 30))
-	var poste := str(joueur.get("pos", joueur.get("position", "")))
-	if not poste.is_empty(): ident.add_child(texte(poste, 17, Charte.IVOIRE_2, C.MEDIUM))
-	haut.add_child(ident)
-	var fermer := Button.new()
-	fermer.name = "TrainingPlayerClose"
-	fermer.text = "×"
-	fermer.tooltip_text = "Fermer"
-	fermer.flat = true
-	fermer.add_theme_font_size_override("font_size", 22)
-	fermer.add_theme_color_override("font_color", Charte.IVOIRE_2)
-	fermer.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	fermer.pressed.connect(func(): fermer_joueur(vue))
-	haut.add_child(fermer)
-	var tuiles := HBoxContainer.new()
-	tuiles.add_theme_constant_override("separation", 10)
-	col.add_child(tuiles)
-	var cond := condition(joueur)
-	var chg := charge(joueur)
-	for t: Array in [["heart", str(roundi(cond)), "CONDITION", couleur_condition(cond), cond], ["train", str(roundi(chg)), "CHARGE", couleur_charge(chg), chg]]:
-		var tuile := carte(Charte.PANNEAU_2.lerp(t[3], .1), Charte.RAYON_CARTE, 10)
-		tuile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 4)
-		var l := HBoxContainer.new()
-		l.add_theme_constant_override("separation", 6)
-		l.add_child(icone(t[0], 22, t[3]))
-		l.add_child(texte(t[1], 34, Charte.IVOIRE, C.EXTRA_BOLD))
-		v.add_child(l)
-		v.add_child(jauge(t[4], t[3], 200, 8))
-		v.add_child(texte(t[2], 13, Charte.IVOIRE_2, C.MEDIUM))
-		tuile.add_child(v)
-		tuiles.add_child(tuile)
-	var semaines := blessure(joueur)
-	col.add_child(pastille("croix", "Blessé · " + preload("res://ui/club_mail.gd").duree_blessure(joueur, "%d sem." % semaines), Charte.PERTE, 17) if semaines > 0 else pastille("check", "Apte", Charte.CONDITION, 17))
-	var fiche := S.button("Ouvrir la fiche", func():
-		fermer_joueur(vue)
-		var director: Node = vue.get("director")
-		if director != null: director.close_training()
-		var app: Control = vue.get("app")
-		if app != null and is_instance_valid(app.navigation_controller): app.navigation_controller.open_entity({"kind": "player", "id": str(joueur.get("id", ""))}))
-	fiche.name = "TrainingPlayerOpenSheet"
-	fiche.add_theme_color_override("font_focus_color", Charte.IVOIRE)
-	col.add_child(fiche)
-	PetiteFenetre.enregistrer(calque, func(): fermer_joueur(vue))
-	# Centrage après mesure (le panneau prend sa hauteur de contenu).
-	panneau.reset_size()
-	var taille := panneau.get_combined_minimum_size()
-	panneau.offset_left = -taille.x / 2.0
-	panneau.offset_right = taille.x / 2.0
-	panneau.offset_top = -taille.y / 2.0
-	panneau.offset_bottom = taille.y / 2.0
-	fermer.grab_focus()
-
-static func fermer_joueur(vue: Control) -> void:
-	var ancien := vue.find_child("TrainingPlayerWindow", false, false)
-	if ancien != null:
-		vue.remove_child(ancien)
-		ancien.queue_free()
 
 # --- Plans du staff en tuiles à icône -----------------------------------------------------------------
 
