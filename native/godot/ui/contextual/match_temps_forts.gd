@@ -253,6 +253,11 @@ func marquer_vu(cle: String) -> void:
 func receive(model: Dictionary, live: Dictionary) -> void:
 	var direct: Variant = live.get("direct")
 	_bande(live)
+	if not direct is Dictionary and not Match3D.actif():
+		# 3D coupée : pas de repli sur la scène 3D, l'écran 2D reste.
+		direct = _direct_de_repli(live)
+		live = live.duplicate()
+		live["direct"] = direct
 	if not direct is Dictionary:
 		# Moteur sans projection (repli, ou projection indisponible) : le direct d'origine
 		# garde la main, et un temps fort en cours s'efface devant lui.
@@ -377,6 +382,17 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 	if bool(live.get("finished", false)): _barre_unique()
 	_habiller()
 	_etait_en_retard = _image_en_retard()
+
+## Projection du direct indisponible (`live.directError`) : la dernière connue, sans ses faits à jouer, à la minute du
+## moteur. Score, journal, pause et commandes de l'écran 2D suivent le match.
+func _direct_de_repli(live: Dictionary) -> Dictionary:
+	var dernier: Variant = _live.get("direct")
+	var repli: Dictionary = (dernier as Dictionary).duplicate() if dernier is Dictionary else {}
+	for cle: String in ["arret", "tempsFort", "borne"]: repli.erase(cle)
+	var heure := "%d′" % int(live.get("minute", 0))
+	repli["horloge"] = heure
+	repli["horlogeMontree"] = heure
+	return repli
 
 func _process(delta: float) -> void:
 	if view == null or not is_instance_valid(stage): return
