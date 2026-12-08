@@ -212,6 +212,7 @@ func executer() -> void:
 	verifier(present(page, "RapportAdverseSansDetail") != null and (present(page, "RapportAdverseSansDetail") as Label).text == "Aucun match joué", "aucun match joué : pastille")
 	verifier(present(page, "RapportAdverseXVModeLien_habituel") == null and present(page, "RapportAdverseXVModeLien_dernier") == null and present(page, "RapportAdverseXVModeLien_probable") != null, "aucun match joué : XV probable seul")
 	verifier(page.find_children("RapportAdversePart*", "", true, false).is_empty(), "aucun match joué : aucun pourcentage")
+	verifier(page.find_child("RapportAdverseXV", true, false).find_children("*", "Label", true, false).all(func(l: Node): return (l as Label).text != "TITULARISATIONS"), "aucun match joué : pas de légende de titularisations")
 	chevauchements(page, "aucun-match")
 	tient(page, "aucun-match")
 	await capture("rapport-aucun-match")

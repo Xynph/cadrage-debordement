@@ -140,6 +140,9 @@ static func _xv(etat: Dictionary, zone: Control) -> void:
 	panneau.add_child(contenu)
 	D.place(contenu, Rect2(0, 0, LARGEUR_XV, HAUT_CORPS))
 	_remplir_xv(etat, contenu)
+	# Sans feuille connue, les ronds gris ne veulent pas dire « < 30 % » : pas de légende.
+	if int(etat.matchs) <= 0:
+		return
 	var x := 24.0
 	for palier: Array in Calc.PALIERS:
 		var rond := D.rect(panneau, Rect2(x, HAUT_CORPS - 27, 14, 14), palier[1], Charte.RAYON_PILULE)
