@@ -159,24 +159,33 @@ class Pointillee extends PanelContainer:
 				t = fin
 			parcouru += long
 
-static func _pleine(o: Dictionary, couleur: Color) -> PanelContainer:
+## Cible de la saison en cours. `compacte` : deux jalons du même genre côte à côte (conseil en aplat, manager en
+## contour), échéance dans la pilule.
+static func _pleine(o: Dictionary, couleur: Color, compacte: bool = false, contour: bool = false) -> PanelContainer:
 	var statut := str(o.get("status", "pending"))
 	var teinte := Charte.PERTE if statut == "missed" else couleur
+	var encre := teinte if contour else Charte.PANNEAU
 	var cadre := PanelContainer.new()
 	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := C.box(teinte, Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
-	style.content_margin_left = C.px(14)
-	style.content_margin_right = C.px(16)
+	var style := C.box(Color.TRANSPARENT if contour else teinte, teinte if contour else Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
+	style.set_border_width_all(maxi(1, C.px(2)) if contour else 0)
+	style.content_margin_left = C.px(10 if compacte else 14)
+	style.content_margin_right = C.px(10 if compacte else 16)
 	style.content_margin_top = C.px(4)
 	style.content_margin_bottom = C.px(4)
 	cadre.add_theme_stylebox_override("panel", Charte.sans_ombre(style))
 	var ligne := C.h(6)
 	cadre.add_child(ligne)
-	var image := C.icon(STATUTS.get(statut, STATUTS.pending)[1], 22, Charte.PANNEAU)
-	image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ligne.add_child(image)
-	ligne.add_child(C.label(_court(o), 26, Charte.PANNEAU, true, 800))
+	if not compacte or statut != "pending":
+		var image := C.icon(STATUTS.get(statut, STATUTS.pending)[1], 22, encre)
+		image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ligne.add_child(image)
+	ligne.add_child(C.label(_court(o), 24 if compacte else 26, encre, true, 800))
+	if compacte and o.has("deadline"):
+		var semaine := C.label("S%d" % int(o.deadline), 17, encre, true, 700)
+		semaine.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ligne.add_child(semaine)
 	return cadre
 
 static func _importance(niveau: int, couleur: Color) -> Control:
@@ -252,21 +261,36 @@ static func _frise(app: Control, card: VBoxContainer, data: Dictionary, plan: Ar
 		var jalon_pose := false
 		for saison: Dictionary in plan:
 			var actuelle: bool = saison.get("current", false)
-			var trouve: Dictionary = {}
-			# Saison en cours : le jalon posé (avec échéance) prime sur le repère automatique du même genre.
+			var trouves: Array = []
 			for o: Dictionary in saison.get("objectives", []):
-				if str(o.label) == genre and (trouve.is_empty() or not trouve.has("deadline")): trouve = o
+				if str(o.label) == genre: trouves.append(o)
+			# Saison en cours : les jalons posés (avec échéance) priment sur le repère automatique du même genre ; celui
+			# du conseil d'abord (importance la plus haute), puis celui du manager.
+			var dates: Array = trouves.filter(func(o: Dictionary): return o.has("deadline"))
+			if actuelle:
+				jalon_pose = not dates.is_empty()
+				if jalon_pose:
+					dates.sort_custom(func(x: Dictionary, y: Dictionary): return int(x.get("importance", 0)) > int(y.get("importance", 0)))
+					trouves = dates
+			var trouve: Dictionary = {} if trouves.is_empty() else trouves[0]
 			if not trouve.is_empty() and importance == 0: importance = int(trouve.get("importance", 0))
-			if actuelle: jalon_pose = trouve.has("deadline")
-			var cellule := C.h(0)
+			var cellule := C.h(8)
 			if trouve.is_empty(): cellule.add_child(C.label("—", 26, Charte.IVOIRE_3, true, 700))
-			elif actuelle: cellule.add_child(_pleine(trouve, o_genre[2]))
-			else: cellule.add_child(Pointillee.new(_court(trouve), o_genre[2]))
-			if actuelle and trouve.has("deadline"):
-				cellule.add_theme_constant_override("separation", C.px(10))
-				var semaine := C.label("S%d" % int(trouve.deadline), 18, Charte.IVOIRE_2, true, 700)
-				semaine.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-				cellule.add_child(semaine)
+			elif not actuelle: cellule.add_child(Pointillee.new(_court(trouve), o_genre[2]))
+			elif trouves.size() > 1:
+				for i in trouves.size():
+					var pilule := _pleine(trouves[i], o_genre[2], true, i > 0)
+					pilule.name = "PlanActuel_%s_%d" % [genre, i]
+					cellule.add_child(pilule)
+			else:
+				var pilule := _pleine(trouve, o_genre[2])
+				pilule.name = "PlanActuel_%s_0" % genre
+				cellule.add_child(pilule)
+				if trouve.has("deadline"):
+					cellule.add_theme_constant_override("separation", C.px(10))
+					var semaine := C.label("S%d" % int(trouve.deadline), 18, Charte.IVOIRE_2, true, 700)
+					semaine.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+					cellule.add_child(semaine)
 			cellules.append([cellule, L_ACTUELLE if actuelle else L_SAISON])
 		var nom := C.h(14)
 		nom.add_child(_carre(o_genre[1], o_genre[2], minf(48.0, hauteur - 12.0)))
@@ -397,6 +421,10 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 	var echeance := int(app.management_ui.get("strategy_jalon_semaine", semaines))
 	if not echeances.has(echeance): echeance = semaines
 	var refaire := func(): _jalon(app, bloc, data, locked, appliquer)
+	# Le moteur n'accepte qu'un jalon du manager par type et par saison : celui posé est marqué, les cibles se grisent.
+	var pose: Dictionary = {}
+	for o: Dictionary in data.board.objectives:
+		if str(o.type) == type and str(o.get("id", "")).begins_with("goal:"): pose = o
 	var haut := C.h(10)
 	bloc.add_child(haut)
 	var plus := C.icon("target", 24, Visuel.VIOLET)
@@ -418,15 +446,21 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 	C.fill(vide)
 	haut.add_child(vide)
 	if season_over: haut.add_child(Tuile.pastille("Saison terminée", Charte.GRIS_VERT, "clock"))
+	elif not pose.is_empty():
+		var marque := Tuile.pastille("Posé · S%d" % int(pose.deadline), Charte.V, "check")
+		marque.name = "BoardObjectivePose"
+		haut.add_child(marque)
 	haut.add_child(_etiquette("Cible"))
 	var j: Array = JALONS[type]
 	var cibles := _cibles(type, float(data.finance.cash))
 	for i in cibles.size():
 		var valeur: int = cibles[i]
 		var mot := "%s %s" % [j[3], G.euros(valeur) if type == "cash" else G.n(valeur)]
-		var bouton := _pilule(mot, j[1], j[2], func(): appliquer.call("club_board_objective", {"type":type, "target":valeur, "deadline":echeance}), false)
+		var retenue: bool = not pose.is_empty() and int(pose.target) == valeur
+		var bouton := _pilule(mot, j[1], j[2], func(): appliquer.call("club_board_objective", {"type":type, "target":valeur, "deadline":echeance}), retenue)
 		bouton.name = "BoardObjectiveTarget_%d" % i
-		bouton.disabled = locked or season_over
+		bouton.disabled = locked or season_over or not pose.is_empty()
+		if not pose.is_empty() and not retenue: bouton.modulate.a = .4
 		if season_over: bouton.tooltip_text = "Saison terminée"
 		haut.add_child(bouton)
 	var bas := C.h(10)
@@ -438,9 +472,10 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 	for valeur: int in echeances:
 		var bouton := _pilule("S%d" % valeur, "calendar", j[2], func():
 			app.management_ui.strategy_jalon_semaine = valeur
-			refaire.call(), valeur == echeance, 19, 38.0)
+			refaire.call(), valeur == echeance and pose.is_empty(), 19, 38.0)
 		bouton.name = "BoardObjectiveWeek_%d" % valeur
-		bouton.disabled = locked or season_over
+		bouton.disabled = locked or season_over or not pose.is_empty()
+		if not pose.is_empty(): bouton.modulate.a = .4
 		regle.poser(valeur, bouton)
 
 # --- Donner un cap ----------------------------------------------------------------------------------------------------
@@ -523,33 +558,69 @@ static func _cap(app: Control, parent: Container, b: Dictionary, locked: bool, a
 
 # --- Structurer le club -----------------------------------------------------------------------------------------------
 
-## Barre des coûts face à la trésorerie : une part par projet encore à engager ; le trait crème marque la trésorerie
-## quand les coûts la dépassent.
+## Barre des coûts face à la trésorerie, strictement à l'échelle : une part par projet encore à engager. Quand les
+## coûts dépassent la caisse, la barre vaut le total, un trait marque la trésorerie à sa place et ce qui dépasse pâlit.
 class BarreCouts extends Control:
 	var parts: Array = []
 	var tresorerie := 0.0
 	func _init(valeurs: Array, caisse: float) -> void:
 		parts = valeurs
 		tresorerie = caisse
-		custom_minimum_size.y = C.px(30)
+		custom_minimum_size.y = C.px(30) + maxi(12, C.px(16)) + C.px(12)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-	func _draw() -> void:
-		var total := 0.0
-		for part: Array in parts: total += float(part[0])
-		var echelle := maxf(1.0, maxf(total, tresorerie))
-		var rayon := Charte.RAYON_PILULE
-		draw_style_box(C.box(Color(Charte.GAIN if tresorerie >= total else Charte.PERTE, .22), Color.TRANSPARENT, rayon, 0), Rect2(Vector2.ZERO, Vector2(size.x * maxf(0.0, tresorerie) / echelle, size.y)))
+	func total() -> float:
+		var somme := 0.0
+		for part: Array in parts: somme += float(part[0])
+		return somme
+	## Valeur du bout droit de la barre.
+	func echelle() -> float:
+		return maxf(1.0, maxf(total(), tresorerie))
+	## [abscisse, largeur] de chaque part pour une barre de `largeur` pixels.
+	func segments(largeur: float) -> Array:
+		var rendus: Array = []
 		var x := 0.0
+		for part: Array in parts:
+			var w := largeur * float(part[0]) / echelle()
+			rendus.append([x, w])
+			x += w
+		return rendus
+	## Abscisse de la trésorerie (le bout droit quand elle couvre les coûts).
+	func repere(largeur: float) -> float:
+		return largeur * clampf(tresorerie / echelle(), 0.0, 1.0)
+	func _draw() -> void:
+		var haut := float(C.px(30))
+		var limite := repere(size.x)
+		var depasse := total() > tresorerie
+		draw_rect(Rect2(0, 0, size.x, haut), Charte.PANNEAU_3)
+		draw_rect(Rect2(0, 0, limite, haut), Color(Charte.GAIN, .22))
+		var places := segments(size.x)
 		for i in parts.size():
-			# Largeur plancher : un petit coût reste lisible (son pictogramme) face à une grosse trésorerie.
-			var largeur := maxf(float(C.px(40)), size.x * float(parts[i][0]) / echelle)
-			draw_rect(Rect2(x, 0, maxf(1.0, largeur - 2), size.y), parts[i][2])
-			var cote := size.y * .75
+			var x: float = places[i][0]
+			var w: float = places[i][1]
+			var plein := clampf(limite - x, 0.0, w)
+			if plein > 0: draw_rect(Rect2(x, 0, plein, haut), parts[i][2])
+			if w - plein > 0: draw_rect(Rect2(x + plein, 0, w - plein, haut), Color(parts[i][2], .4))
+			if i > 0 and w > 3: draw_rect(Rect2(x, 0, 1, haut), Charte.PANNEAU)
+			var cote := haut * .75
 			var image := Visuel.picto_texture(parts[i][1], Charte.PANNEAU)
-			if image != null and largeur > cote: draw_texture_rect(image, Rect2(x + (largeur - cote) / 2.0, (size.y - cote) / 2.0, cote, cote), false)
-			x += largeur
-		if total > tresorerie and tresorerie > 0:
-			draw_rect(Rect2(size.x * tresorerie / echelle - 2, -3, 4, size.y + 6), Charte.IVOIRE)
+			if image != null and w > cote + 4: draw_texture_rect(image, Rect2(x + (w - cote) / 2.0, (haut - cote) / 2.0, cote, cote), false)
+		var fonte := C.font(700)
+		var taille := maxi(12, C.px(16))
+		var ligne := size.y - fonte.get_descent(taille)
+		var large := func(mot: String) -> float: return fonte.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+		var caisse := G.euros(tresorerie)
+		var couleur: Color = Charte.GAIN if tresorerie >= 0 else Charte.PERTE
+		if not depasse:
+			draw_string(fonte, Vector2(0, ligne), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.IVOIRE_3)
+			draw_string(fonte, Vector2(size.x - large.call(caisse), ligne), caisse, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, couleur)
+			return
+		draw_rect(Rect2(clampf(limite - 2, 0.0, size.x - 4), -3, 4, haut + 6), Charte.IVOIRE)
+		var bout := G.euros(total())
+		var debut_bout: float = size.x - large.call(bout)
+		draw_string(fonte, Vector2(debut_bout, ligne), bout, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.PERTE)
+		var x_caisse := clampf(limite - large.call(caisse) / 2.0, 0.0, maxf(0.0, debut_bout - large.call(caisse) - C.px(12)))
+		draw_string(fonte, Vector2(x_caisse, ligne), caisse, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, couleur)
+		if x_caisse > large.call("0") + C.px(12): draw_string(fonte, Vector2(0, ligne), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.IVOIRE_3)
 
 static func _projets(app: Control, parent: Container, data: Dictionary, locked: bool, appliquer: Callable, organisation: Callable) -> void:
 	var b: Dictionary = data.board
@@ -598,8 +669,13 @@ static func _projets(app: Control, parent: Container, data: Dictionary, locked: 
 	var barre := BarreCouts.new(parts, cash)
 	barre.name = "ProjetBarreCouts"
 	card.add_child(barre)
-	var bornes := C.h(10)
-	card.add_child(bornes)
-	bornes.add_child(C.fill(_etiquette("0", Charte.IVOIRE_3, 0.0, 16)))
-	bornes.add_child(_etiquette(G.euros(cash), Charte.GAIN if cash >= 0 else Charte.PERTE, 0.0, 16))
+	# Légende : les montants restent lisibles même quand leur part n'est qu'un trait.
+	var legende := C.h(22)
+	legende.name = "ProjetLegendeCouts"
+	card.add_child(legende)
+	for part: Array in parts:
+		var entree := C.h(6)
+		entree.add_child(Visuel.picto(part[1], 20, part[2]))
+		entree.add_child(C.label(G.euros(part[0]), 18, part[2], true, 700))
+		legende.add_child(entree)
 	LienZone.relier(barre, "ProjetBarreCouts", "Finances", finances)

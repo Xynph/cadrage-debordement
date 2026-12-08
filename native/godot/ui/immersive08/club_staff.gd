@@ -161,7 +161,9 @@ static func _direction(app: Control, corps: Control) -> void:
 	# La toile peut être plus haute que son gabarit : la page de Direction descend alors jusqu'à son vrai pied.
 	var cadre := corps.get_child(corps.get_child_count() - 1) as Control
 	var toile := corps.get_parent() as Control
+	# Toujours recalculée depuis la hauteur du gabarit : elle rétrécit aussi quand la fenêtre rétrécit.
+	var gabarit := cadre.size.y
 	var ajuster := func():
-		cadre.size.y = maxf(cadre.size.y, toile.size.y - corps.position.y - cadre.position.y - 8.0 * C.density)
+		cadre.size.y = maxf(gabarit, toile.size.y - corps.position.y - cadre.position.y - 8.0 * C.density)
 	toile.resized.connect(ajuster)
 	ajuster.call_deferred()

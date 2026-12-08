@@ -31,6 +31,10 @@ static func _appliquer(app: Control, command: String, payload: Dictionary, engag
 	var values := payload.duplicate(true)
 	values.context = app.model.clubLife.clubStrategy.context.duplicate(true)
 	if engage: values.confirmed = true
+	# Double clic : la même décision, déjà partie et pas encore répondue, n'est pas renvoyée (ni refus affiché).
+	var envoi := command + str(payload)
+	if app.waiting and str(app.get_meta("strategie_envoi", "")) == envoi: return
+	app.set_meta("strategie_envoi", envoi)
 	app._command(command, values)
 
 ## Panneau de la charte : PANNEAU, rayon 18, sans bordure, ombre 4 px ; renvoie la colonne de contenu.

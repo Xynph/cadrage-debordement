@@ -1,6 +1,7 @@
 extends SceneTree
 ## Club › Direction › Projet sportif en « Feuille de route » (profil préparé par tests/godot-projet-sportif.cjs, vrai moteur).
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const Projet = preload("res://ui/strategy_projet.gd")
 var app: Control
 var sortie := OS.get_environment("CD_PROJET_OUTPUT")
 var echecs: Array[String] = []
@@ -85,12 +86,42 @@ func mise_en_page(taille: Vector2i) -> void:
 		await poser(40)
 		verifier(root.get_texture().get_image().save_png(sortie.path_join("projet-%d.png" % taille.x)) == OK, "capture" + suffixe)
 
+func dialogues() -> Array:
+	return app.find_children("*", "AcceptDialog", true, false).filter(func(d: Window): return d.visible).map(func(d): return d.dialog_text)
+
+## Barre des coûts : chaque part strictement à l'échelle, le repère à la place de la trésorerie.
+func barre_a_l_echelle() -> void:
+	var couts := [[12000, "video", Color.BLUE], [18000, "croix", Color.RED], [10000, "camion", Color.YELLOW]]
+	for cas: Array in [[couts, 2300000.0, 2300000.0], [couts, 12000000.0, 12000000.0], [couts, 20000.0, 40000.0], [[couts[2]], 8000.0, 10000.0], [couts, -50000.0, 40000.0]]:
+		var barre = Projet.BarreCouts.new(cas[0], cas[1])
+		verifier(is_equal_approx(barre.echelle(), cas[2]), "échelle %s pour %s" % [barre.echelle(), cas[1]])
+		var places: Array = barre.segments(600.0)
+		for i in places.size():
+			verifier(absf(places[i][1] - 600.0 * float(cas[0][i][0]) / float(cas[2])) < 0.01, "part proportionnelle (%s, caisse %s) : %s" % [cas[0][i][0], cas[1], places[i][1]])
+		verifier(absf(barre.repere(600.0) - 600.0 * clampf(float(cas[1]) / float(cas[2]), 0.0, 1.0)) < 0.01, "repère de la trésorerie %s" % cas[1])
+		barre.free()
+
+## Écran ouvert, fenêtre agrandie puis rétrécie : le bas reste entier.
+func redimensionner() -> void:
+	await ouvrir()
+	for taille in [Vector2i(1920, 1200), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		await poser(40)
+		var bas := trouver("ProjetBas")
+		var decoupe: Node = bas.get_parent() if bas != null else null
+		while decoupe != null and not (decoupe is Control and (decoupe as Control).clip_contents): decoupe = decoupe.get_parent()
+		verifier(bas != null and decoupe != null and (decoupe as Control).get_global_rect().grow(1.0).encloses(bas.get_global_rect()) and Rect2(Vector2.ZERO, Vector2(taille)).grow(1.0).encloses((decoupe as Control).get_global_rect()), "bas entier après passage à %s : %s" % [str(taille), str(bas.get_global_rect()) if bas != null else "absent"])
+
 func executer() -> void:
 	root.size = Vector2i(1920, 1080)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	for taille in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]: await mise_en_page(taille)
+	barre_a_l_echelle()
+	await redimensionner()
+	await ouvrir()
 	verifier(trouver("PlanCinqAns") != null, "frise sur 5 ans")
 	for genre in ["rank", "cash", "youth"]: verifier(trouver("PlanObjectif_" + genre) is Button, "ligne du plan : " + genre)
 	# Cap : un clic choisit.
@@ -110,6 +141,24 @@ func executer() -> void:
 	verifier(objectifs.any(func(o): return o.type == "points" and int(o.target) == 40 and int(o.deadline) == semaine), "jalon posé : " + str(objectifs))
 	await ouvrir()
 	verifier(trouver("PlanObjectif_points") != null, "le jalon rejoint la frise")
+	# Type déjà posé : marqué et cibles grisées (plus de « Objectif invalide »).
+	verifier(trouver("BoardObjectivePose") != null and (trouver("BoardObjectiveTarget_0") as Button).disabled and (trouver("BoardObjectiveTarget_1") as Button).disabled, "jalon « Points » posé : cibles grisées")
+	# Jalon de classement du manager à côté de celui du conseil : les deux restent visibles.
+	await cliquer("BoardObjectiveType_rank")
+	verifier(not (trouver("BoardObjectiveTarget_1") as Button).disabled, "classement encore à poser")
+	await cliquer("BoardObjectiveTarget_1")
+	await attendre_moteur()
+	await ouvrir()
+	var rangs: Array = app.model.clubLife.clubStrategy.board.objectives.filter(func(o): return o.type == "rank")
+	verifier(rangs.size() == 2, "deux jalons de classement dans le moteur : " + str(rangs))
+	var textes: Array = []
+	for i in 2:
+		var pilule := trouver("PlanActuel_rank_%d" % i)
+		verifier(pilule != null and pilule.is_visible_in_tree(), "jalon de classement %d à l'écran" % i)
+		if pilule != null:
+			for l: Label in pilule.find_children("*", "Label", true, false): textes.append(l.text)
+	for o: Dictionary in rangs: verifier(textes.has("≤ %d" % int(o.target)), "cible ≤ %d affichée : %s" % [int(o.target), str(textes)])
+	for taille in [Vector2i(1280, 720), Vector2i(1920, 1080)]: await mise_en_page(taille)
 	# Les liens des chiffres.
 	for lien: Array in [["DirectionLien_Disponibles", "Effectif"], ["DirectionLien_Condition", "Effectif"], ["DirectionLien_Jauge", "Effectif"], ["ProjetBarreCouts", "Finances"]]:
 		await ouvrir()
@@ -126,8 +175,19 @@ func executer() -> void:
 	var cout := 0.0
 	for option: Dictionary in app.model.clubLife.clubStrategy.board.projectOptions:
 		if str(option.id) == "video": cout = float(option.cost)
-	await cliquer("club_board_project_video")
+	# Double clic : une seule décision, aucun refus affiché.
+	var engager := trouver("club_board_project_video") as Button
+	var point := engager.get_global_rect().get_center()
+	for fois in 2:
+		for appuye in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.position = point
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = appuye
+			e.double_click = fois == 1 and appuye
+			root.push_input(e, true)
 	await attendre_moteur()
+	verifier(dialogues().is_empty(), "aucun message après un double clic : " + str(dialogues()))
 	verifier(cout > 0 and app.model.finance.cash == avant - cout, "projet débité une fois : %s -> %s" % [avant, app.model.finance.cash])
 	await ouvrir()
 	verifier((trouver("club_board_project_video") as Button).disabled, "projet engagé : bouton grisé")
