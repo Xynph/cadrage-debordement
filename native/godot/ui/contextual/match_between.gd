@@ -364,6 +364,8 @@ func _pied(page: Control) -> void:
 	aide.accessibility_name = aide.tooltip_text
 	aide.mouse_filter = Control.MOUSE_FILTER_STOP
 	aide.mouse_default_cursor_shape = Control.CURSOR_HELP
+	# Plus d'infobulle au survol (Léo, 08/12/2026) : ce « ? » n'ouvrirait rien.
+	aide.visible = false
 	aide.custom_minimum_size = Vector2(px(28), px(28))
 	aide.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var fond := StyleBoxFlat.new()

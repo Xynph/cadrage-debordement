@@ -105,6 +105,8 @@ static func info(parent: Node, x: float, y: float, bulle: String, id: String = "
 	rond.name = ("Info_" + id) if not id.is_empty() else "Info_" + glyphe
 	rond.mouse_filter = Control.MOUSE_FILTER_STOP
 	rond.mouse_default_cursor_shape = Control.CURSOR_HELP
+	# Plus d'infobulle au survol (Léo, 08/12/2026) : ce rond n'ouvrirait rien, il ne se montre plus.
+	rond.visible = false
 	rond.tooltip_text = bulle
 	rond.accessibility_name = bulle
 	var lettre := D.text(rond, 13, 20, glyphe, 17, Charte.IVOIRE_2, 700, 0, HORIZONTAL_ALIGNMENT_CENTER)

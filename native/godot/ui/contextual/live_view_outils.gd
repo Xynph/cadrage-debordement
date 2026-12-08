@@ -342,6 +342,8 @@ func _aide_touches(bulle: String, nom: String) -> PanelContainer:
 	cadre.accessibility_name = bulle
 	cadre.mouse_filter = Control.MOUSE_FILTER_STOP
 	cadre.mouse_default_cursor_shape = Control.CURSOR_HELP
+	# Plus d'infobulle au survol (Léo, 08/12/2026) : ce « ? » n'ouvrirait rien.
+	cadre.visible = false
 	cadre.custom_minimum_size = Vector2(roundf(28 * echelle), roundf(28 * echelle))
 	cadre.add_theme_stylebox_override("panel", _fond_hud(Vector4.ZERO, Charte.PANNEAU_3, Charte.RAYON_PILULE))
 	var signe := _texte("?", Charte.texte_moyen(), Charte.IVOIRE_2)

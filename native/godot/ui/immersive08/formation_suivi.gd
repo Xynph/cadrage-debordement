@@ -235,6 +235,8 @@ func _dessiner_entete(montres: int) -> void:
 	info.tooltip_text = "%s\n\n%s\n%s" % [Vue.TEXTE_REGLES, Vue.TEXTE_TRAVAIL, Vue.TEXTE_ANNUEL]
 	info.mouse_filter = Control.MOUSE_FILTER_STOP
 	info.mouse_default_cursor_shape = Control.CURSOR_HELP
+	# Plus d'infobulle au survol (Léo, 08/12/2026) : ce « i » n'ouvrirait rien.
+	info.visible = false
 	info.custom_minimum_size = Vector2.ZERO
 	entete.add_child(info)
 	D.place(info, Rect2(x, 20, 24, 24))
