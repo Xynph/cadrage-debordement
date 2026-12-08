@@ -12,6 +12,7 @@ const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const Widgets = preload("res://ui/contextual/match_between_widgets.gd")
 const CHIFFRES = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
 const NOMS = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
+const S = preload("res://ui/contextual/skin.gd")
 
 const NOM := "MatchMultiplexB"
 ## Couleurs franches de la maquette (une par sens) ; fonds en anthracite des fenêtres du match.
@@ -131,7 +132,8 @@ func _construire(j: Dictionary) -> void:
 	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	corps.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pile.add_child(corps)
-	var hauteur := get_viewport_rect().size.y - u(14) - u(20) - u(68) - u(16)
+	# Hauteur utile du corps, avec une réserve pour les arrondis des tailles (rien ne dépasse de l'écran).
+	var hauteur := get_viewport_rect().size.y - u(14) - u(20) - u(68) - u(16) - u(12)
 	courses = VBoxContainer.new()
 	courses.name = "MatchMultiplexBCourses"
 	courses.add_theme_constant_override("separation", u(12))
@@ -188,8 +190,30 @@ func _club(id: Variant) -> Dictionary:
 	var club: Variant = hote._clubs_journee.get(cle(id), {}) if id != null else {}
 	return club if club is Dictionary else {}
 
+## Logo du club s'il en a un (pack), sinon un écu plein à sa couleur, comme la maquette : les initiales de l'écusson
+## dessiné débordaient à 1280 × 720.
 func _ecusson(id: Variant, cote: float) -> Control:
-	return hote._ecusson(_club(id), u(cote))
+	var club := _club(id)
+	var logo: Control = hote._ecusson(club, u(cote))
+	if logo is TextureRect: return logo
+	logo.free()
+	var ecu := Ecu.new()
+	var teinte := str(S.G.identity(club).get("color", club.get("color", ""))) if not club.is_empty() else ""
+	ecu.teinte = Color(teinte) if teinte.begins_with("#") and (teinte.length() == 7 or teinte.length() == 9) else ENCRE_3
+	ecu.custom_minimum_size = Vector2(u(cote) * 0.86, u(cote))
+	ecu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ecu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return ecu
+
+class Ecu extends Control:
+	var teinte := Color.GRAY
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var points := PackedVector2Array([Vector2(0, h * 0.08), Vector2(w * 0.5, 0), Vector2(w, h * 0.08), Vector2(w, h * 0.55),
+			Vector2(w * 0.5, h), Vector2(0, h * 0.55)])
+		draw_colored_polygon(points, teinte)
+		draw_polyline(points + PackedVector2Array([points[0]]), Color(0, 0, 0, 0.35), maxf(1.0, w * 0.06), true)
 
 func _fond(c: Color, rayon: float = 0.0) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()
@@ -532,8 +556,16 @@ func _pilule_fait(fait: Dictionary, largeur: float) -> Control:
 func _monte(fait: Dictionary) -> bool:
 	var vers := str(fait.get("vers", "")) if fait.get("vers") != null else ""
 	var de := str(fait.get("de", "")) if fait.get("de") != null else ""
-	if not vers.is_empty(): return vers in BONNES
-	return not de in BONNES
+	return _hauteur_zone(vers) < _hauteur_zone(de)
+
+## Place d'une zone dans le classement (son premier rang) ; hors zone : juste sous la dernière zone de tête.
+func _hauteur_zone(kind: String) -> float:
+	var sous_la_tete := 0.0
+	for z: Variant in hote._zones_journee:
+		if not z is Dictionary: continue
+		if str(z.get("kind", "")) == kind and not kind.is_empty(): return float(z.get("from", 0))
+		if str(z.get("kind", "")) in BONNES: sous_la_tete = maxf(sous_la_tete, float(z.get("to", 0)) + 0.5)
+	return sous_la_tete
 
 func _libelle_zone(kind: String) -> String:
 	for z: Variant in hote._zones_journee:
