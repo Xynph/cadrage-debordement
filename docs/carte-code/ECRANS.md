@@ -74,6 +74,8 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · aides (tuiles, pastilles, fenêtre de joueurs, adaptation de la mise en page) | `ui/contract_review_aides.gd` | `_ouvrir_fenetre`, `_tile`, `_adapt` |
 | · corps (construction de l’écran, rafraîchissement, bandeau haut) | `ui/contract_review_corps.gd` | `_build`, `_refresh`, `_haut` |
 | Fiche joueur | `ui/immersive08/player_canvas.gd`, `fiche_page.gd`, `fiche_commune.gd`, `fiche_*.gd` | `build` L97 |
+| · Développement, vue Qualités (entraînement en trois cartes, courbe 12 mois, 36 attributs) | `ui/immersive08/developpement_qualites.gd` ; données : `progression_fiche.gd` | `construire` |
+| Pastilles de tendance ▲▲ ▲ = ▼ ▼▼ de tout le jeu (seuils, légende, bilan, carte au survol) | `ui/fleches_progression.gd` ; test `tests/godot-chevrons` | `donnees`, `lire`, `pastille`, `poser`, `courbe` |
 | Composition / tactique | `ui/immersive08/tactics_canvas.gd` + `tactics_*.gd` | `build` L51 |
 | · Composition : panneau de droite « la feuille, comme FM » (onglets Feuille, Face-à-face, Doublures, Première ligne ; liste titulaires, remplaçants, hors groupe) | `ui/immersive08/tactics_liste.gd` ; terrain et maillots `tactics_vertical.gd`, candidats `tactics_candidats.gd`, face-à-face `tactics_impact.gd` | `build`, `colonnes`, `_remplir`, `_ligne` |
 | Préparation (semaine) | `ui/immersive08/preparation_canvas.gd` (fichier public : `build`, `compact`, `ouvrir_sous_page`, bandeau des deux clubs, onglets et liens, `_dossier`), `preparation_consignes.gd` (onglet Consignes et conseils du staff) | `build`, `compact`, `_bandeau`, `_dossier` |

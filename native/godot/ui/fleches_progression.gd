@@ -1,22 +1,23 @@
 extends RefCounted
-## Flèches de progression façon jeu de gestion (choix B de Léo du 24/11/2026), à côté des qualités de la fiche, du
-## niveau dans l'Effectif et des jeunes du Centre. Les crans viennent du moteur (native/engine/releve-qualites.cjs,
-## champ « fleches » du joueur) : écart sur 4 semaines lu dans le relevé HEBDOMADAIRE (au dixième, jamais affiché) :
-## léger (+0,2 à +0,3), net (+0,4 à +0,9), point gagné (+1 ou plus) ; même chose en baisse, en rouge (déclin de l'âge).
-## Toute qualité qui a vraiment bougé a sa flèche, sans limite (retouche de Léo du 24/11/2026, comme FM) ; flèche du
-## niveau = moyenne des 36 qualités, en hausse ou en baisse.
-## Marque : 1, 2 ou 3 chevrons empilés à gauche du chiffre (vers le haut en vert, vers le bas en rouge) ; point gagné ou
-## perdu = chiffre cerclé (il garde sa couleur de tranche) + « +1 » / « −1 » à gauche des chevrons.
-## Survol du chiffre : bulle avec la courbe des 12 derniers mois (relevé mensuel, bulle_survol.gd, sans clic).
+## Langage de tendance de tout le jeu (choix A de Léo du 07/12/2026 : maquettes fleches-developpement, fleches-survol et
+## fleches-centre) : une pastille à chevrons ▲▲ ▲ = ▼ ▼▼.
+## Donnée : relevé MENSUEL des 36 qualités et du Niveau (native/engine/releve-qualites.cjs, champ « releve » du joueur) :
+## écart ARRONDI entre aujourd'hui et le plus ancien relevé des 12 derniers mois. Seuils : +2 ou plus ▲▲, +1 ▲, 0 =,
+## −1 ▼, −2 ou moins ▼▼. Sans relevé, qualité en fourchette ou joueur mal connu : aucune pastille (rien d'inventé, rien
+## de plus que ce que disent les chiffres).
+## Survol d'une pastille : petite carte (valeur, pastille, les 12 mois en cases colorées), sans clic (bulle_survol.gd).
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Bulle = preload("res://ui/bulle_survol.gd")
-const Courbe = preload("res://ui/mini_courbe_survol.gd")
 
-## Hausse : vert pâle, vert (gain de la charte), vert vif. Baisse : rouge de perte franc (#d9634f), pleine opacité ;
-## le nombre de chevrons dit l'ampleur.
-const VIF := Color("4be08a")
+## Encre et opacité du fond de chaque cran (jetons des maquettes choisies).
+const ENCRES := {2: Color("2fe88d"), 1: Color("b4e65a"), 0: Color("7cc0f0"), -1: Color("ffa53c"), -2: Color("ff5d57")}
+const FONDS := {2: 0.17, 1: 0.15, 0: 0.14, -1: 0.16, -2: 0.17}
+const CRANS := [2, 1, 0, -1, -2]
+const SIGNES := {2: "▲▲", 1: "▲", 0: "=", -1: "▼", -2: "▼▼"}
+## Pastille courante, en unités du gabarit (32 × 22 px de la maquette à 1920).
+const TAILLE := Vector2(44, 28)
 
 static var _cache: Dictionary = {}
 
@@ -24,35 +25,86 @@ static var _cache: Dictionary = {}
 static func _p() -> Script:
 	return load("res://ui/immersive08/progression_fiche.gd")
 
-static func teinte(cran: int) -> Color:
-	match cran:
-		3: return VIF
-		2: return Charte.GAIN
-		1: return Color(Charte.GAIN, 0.5)
-		-1, -2, -3: return Charte.PERTE
-	return Color.TRANSPARENT
+## Cran d'un écart (points entiers) : −2 à +2.
+static func cran(ecart: float) -> int:
+	return clampi(roundi(ecart), -2, 2)
 
-## {qualites: {clé: {cran, serie, libelle}}, niveau: {cran, serie}} du joueur ; {} sans relevé. Crans du moteur (0 pour
-## une qualité qui n'a pas bougé : pas de marque, mais la courbe au survol).
+## Cran d'une série de 13 places (12 mois + aujourd'hui) : null sans aucun relevé avant aujourd'hui.
+static func lire(serie: Array) -> Variant:
+	if serie.size() < 13 or serie[12] == null: return null
+	for v: Variant in serie.slice(0, 12):
+		if v != null: return cran(float(serie[12]) - float(v))
+	return null
+
+## Teinte des chevrons empilés d'un effet de séance (seance_effets.gd, classe Fleche).
+static func teinte(n: int) -> Color:
+	return Charte.GAIN if n > 0 else Charte.PERTE if n < 0 else Color.TRANSPARENT
+
+## {qualites: {clé: {cran, serie, libelle}}, niveau: {cran, serie}} du joueur ; {} sans relevé ou en fourchette. Une
+## qualité (ou le niveau) sans relevé passé est absente.
 static func donnees(app: Control, player: Dictionary) -> Dictionary:
-	var f: Variant = player.get("fleches")
-	if not f is Dictionary or str(player.get("releve", "")).is_empty() or _p().valeurs(player).is_empty(): return {}
-	var cle := "%s|%s|%s|%s" % [player.get("id", ""), player.get("releve", ""), JSON.stringify(f), app.model.get("meta", {}).get("calendarToday", "")]
+	var plages: Variant = player.get("attributesV2Range")
+	if str(player.get("releve", "")).is_empty() or (plages is Dictionary and not plages.is_empty()) or _p().valeurs(player).is_empty(): return {}
+	var cle := "%s|%s|%d|%s|%s" % [player.get("id", ""), player.get("releve", ""), hash(player.get("attributesV2")), player.get("rating", ""), app.model.get("meta", {}).get("calendarToday", "")]
 	if _cache.has(cle): return _cache[cle]
 	if _cache.size() > 400: _cache.clear()
-	var crans: Dictionary = f.get("q", {}) if f.get("q") is Dictionary else {}
 	var qualites := {}
 	for q: Dictionary in _p().qualites(app, player):
-		qualites[q.cle] = {"cran": clampi(int(crans.get(q.cle, 0)), -3, 3), "serie": q.serie, "libelle": q.libelle}
-	var sortie := {"qualites": qualites, "niveau": {"cran": clampi(int(f.get("n", 0)), -3, 3), "serie": _p().niveau(app, player)}}
+		var n: Variant = lire(q.serie)
+		if n != null: qualites[q.cle] = {"cran": n, "serie": q.serie, "libelle": q.libelle}
+	var sortie := {"qualites": qualites}
+	var serie: Array = _p().niveau(app, player)
+	var niveau: Variant = lire(serie)
+	if niveau != null: sortie["niveau"] = {"cran": niveau, "serie": serie}
 	_cache[cle] = sortie
 	return sortie
 
-## Pose la marque du `cran` contre le chiffre `label` (déjà placé dans `parent`) et branche la courbe 12 mois au survol.
-## `serie` : 13 places (12 mois + aujourd'hui), `titre` : nom de la qualité ou « Niveau ».
-static func marquer(app: Control, label: Label, cran_: int, serie: Array, titre: String, id: String) -> void:
+## Pastille posée en unités du gabarit (`zone`) dans `parent`.
+static func pastille(parent: Control, zone: Rect2, n: int, nom: String = "") -> Pastille:
+	var p := Pastille.new()
+	if not nom.is_empty(): p.name = nom
+	p.cran = n
+	parent.add_child(p)
+	D.place(p, zone)
+	return p
+
+## Pastille et sa petite carte au survol. `titre` : nom de la qualité ou « Niveau ».
+static func poser(app: Control, parent: Control, zone: Rect2, n: int, serie: Array, titre: String, id: String) -> Pastille:
+	var p := pastille(parent, zone, n, "Fleche_" + id)
+	_survol(app, parent, Rect2(p.position, p.size), serie, titre, n, id)
+	return p
+
+## Légende « ▲▲ ▲ = ▼ ▼▼ 12 MOIS » à partir de `x`, centrée sur `milieu` (unités) ; renvoie sa largeur.
+static func legende(parent: Control, x: float, milieu: float) -> float:
+	var groupe := Control.new()
+	groupe.name = "LegendeTendances"
+	groupe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(groupe)
+	for i in CRANS.size():
+		pastille(groupe, Rect2(i * (TAILLE.x + 8), 0, TAILLE.x, TAILLE.y), CRANS[i], "LegendeTendance%d" % i)
+	var fin := CRANS.size() * (TAILLE.x + 8)
+	D.text(groupe, fin + 4, 20, "12 MOIS", 17, Charte.IVOIRE_2, 700, 90)
+	D.place(groupe, Rect2(x, milieu - TAILLE.y / 2.0, fin + 94, TAILLE.y))
+	return fin + 94
+
+## Bilan « ▲▲ 3  ▲ 12  = 15  ▼ 5  ▼▼ 1 » des crans donnés ; renvoie sa largeur.
+static func bilan(parent: Control, x: float, milieu: float, crans: Array) -> float:
+	var groupe := Control.new()
+	groupe.name = "BilanTendances"
+	groupe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(groupe)
+	var u := 0.0
+	for n: int in CRANS:
+		pastille(groupe, Rect2(u, 0, TAILLE.x, TAILLE.y), n, "BilanPastille%d" % (n + 2))
+		var compte := D.text(groupe, u + TAILLE.x + 5, 22, str(crans.count(n)), 20, Charte.IVOIRE, 700, 34)
+		compte.name = "BilanCompte%d" % (n + 2)
+		u += TAILLE.x + 44
+	D.place(groupe, Rect2(x, milieu - TAILLE.y / 2.0, u, TAILLE.y))
+	return u
+
+## Pose la pastille du cran contre le chiffre `label` (déjà placé dans `parent`) et branche la carte au survol.
+static func marquer(app: Control, label: Label, n: int, serie: Array, titre: String, id: String) -> void:
 	if label == null or not is_instance_valid(label): return
-	var parent := label.get_parent() as Control
 	var police: Font = label.get_theme_font("font")
 	var taille := label.get_theme_font_size("font_size")
 	var largeur := police.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
@@ -60,72 +112,26 @@ static func marquer(app: Control, label: Label, cran_: int, serie: Array, titre:
 	match label.horizontal_alignment:
 		HORIZONTAL_ALIGNMENT_RIGHT: gauche = label.position.x + label.size.x - largeur
 		HORIZONTAL_ALIGNMENT_CENTER: gauche = label.position.x + (label.size.x - largeur) / 2.0
-	var haut := label.position.y + police.get_ascent(taille) * 0.18
-	var hauteur := police.get_ascent(taille) * 0.86
-	var droite := gauche + largeur
-	var s := float(taille) * 0.6
-	var zone := Rect2(gauche, haut, largeur, hauteur)
-	if cran_ != 0: zone = _chevrons(parent, label, float(taille), cran_, gauche, droite, haut, hauteur, s, id)
-	_survol(app, parent, zone, serie, titre, cran_, id)
+	var h := maxf(13.0, police.get_ascent(taille) * 0.86)
+	_a_gauche(app, label.get_parent() as Control, gauche, label.position.y + police.get_ascent(taille) * 0.6, h, largeur, n, serie, titre, id)
 
-## Même marque contre une pastille de lettre (Niveau en lettre, notation façon FM) : chevrons à gauche de la pastille ;
-## la bulle du Niveau ne montre aucun chiffre (lettre cachée : seulement le sens de la courbe).
-static func marquer_pastille(app: Control, pastille: Control, cran_: int, serie: Array, titre: String, id: String) -> void:
-	if pastille == null or not is_instance_valid(pastille): return
-	var parent := pastille.get_parent() as Control
-	var r := Rect2(pastille.position, pastille.size)
-	var hauteur := r.size.y * 0.8
-	var haut := r.position.y + r.size.y * 0.1
-	var zone := r
-	if cran_ != 0: zone = _chevrons(parent, pastille, r.size.y * 0.55, cran_, r.position.x, r.end.x, haut, hauteur, r.size.y * 0.42, id, false)
-	_survol(app, parent, zone, serie, titre, cran_, id)
+## Même pastille contre une pastille de lettre (Niveau en lettre, notation façon FM) : à sa gauche.
+static func marquer_pastille(app: Control, rond: Control, n: int, serie: Array, titre: String, id: String) -> void:
+	if rond == null or not is_instance_valid(rond): return
+	var h := maxf(13.0, rond.size.y * 0.66)
+	_a_gauche(app, rond.get_parent() as Control, rond.position.x, rond.position.y + rond.size.y / 2.0, h, rond.size.x, n, serie, titre, id)
 
-## Chevrons empilés à gauche (1, 2 ou 3) ; point gagné ou perdu = chiffre cerclé (sa couleur de tranche reste) et
-## « +1 » / « −1 » lisible à gauche des chevrons (rien ne déborde à droite sur la colonne voisine).
-static func _chevrons(parent: Control, label: Control, taille_police: float, n: int, gauche: float, droite: float, haut: float, hauteur: float, s: float, id: String, cadre_chiffre := true) -> Rect2:
-	var f := Fleche.new()
-	f.name = "Fleche_" + id
-	f.cran = n
-	parent.add_child(f)
-	var l := s * 1.15
-	f.size = Vector2(l, hauteur * 1.1)
-	var marge := s * (0.55 if absi(n) == 3 else 0.3)
-	f.position = Vector2(gauche - marge - l, haut - hauteur * 0.05)
-	var debut := f.position.x
-	var fin := droite
-	if absi(n) == 3 and cadre_chiffre:
-		var cadre := Panel.new()
-		cadre.name = "FlechePastille_" + id
-		cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(teinte(n), 0.16)
-		style.border_color = teinte(n)
-		style.set_border_width_all(maxi(2, C.px(2)))
-		style.set_corner_radius_all(maxi(3, C.px(7)))
-		cadre.add_theme_stylebox_override("panel", style)
-		parent.add_child(cadre)
-		parent.move_child(cadre, label.get_index())
-		cadre.position = Vector2(gauche - s * 0.32, haut - hauteur * 0.14)
-		cadre.size = Vector2(droite - gauche + s * 0.64, hauteur * 1.3)
-		fin = cadre.position.x + cadre.size.x
-		var un := _petit(parent, "+1" if n > 0 else "−1", teinte(n), taille_police * 0.8, "FlecheUn_" + id)
-		un.position = Vector2(f.position.x - un.size.x - s * 0.15, haut + (hauteur - un.size.y) / 2.0 + hauteur * 0.05)
-		debut = un.position.x
-	return Rect2(debut, haut, fin - debut, hauteur)
+## En pixels : pastille finissant juste avant `gauche`, centrée sur `milieu`.
+static func _a_gauche(app: Control, parent: Control, gauche: float, milieu: float, h: float, largeur_cible: float, n: int, serie: Array, titre: String, id: String) -> void:
+	var p := Pastille.new()
+	p.name = "Fleche_" + id
+	p.cran = n
+	parent.add_child(p)
+	p.size = Vector2(h * 1.55, h)
+	p.position = Vector2(gauche - h * 0.2 - p.size.x, milieu - h / 2.0).round()
+	_survol(app, parent, Rect2(p.position, Vector2(gauche - p.position.x + largeur_cible, h)), serie, titre, n, id)
 
-static func _petit(parent: Control, texte: String, couleur: Color, taille: float, nom: String) -> Label:
-	var l := Label.new()
-	l.name = nom
-	l.text = texte
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_override("font", C.font(800))
-	l.add_theme_font_size_override("font_size", maxi(14, roundi(taille)))
-	l.add_theme_color_override("font_color", couleur)
-	parent.add_child(l)
-	l.size = C.font(800).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(14, roundi(taille))) + Vector2(2, 0)
-	return l
-
-## Zone de survol posée sur le chiffre et sa marque : bulle « courbe 12 mois » (au moins 2 relevés).
+## Zone de survol posée sur la pastille (et son chiffre) : carte « 12 mois » (au moins 2 relevés).
 static func _survol(app: Control, parent: Control, zone: Rect2, serie: Array, titre: String, n: int, id: String) -> void:
 	var points := 0
 	for v: Variant in serie: if v != null: points += 1
@@ -134,54 +140,96 @@ static func _survol(app: Control, parent: Control, zone: Rect2, serie: Array, ti
 	cible.name = "FlecheSurvol_" + id
 	cible.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(cible)
-	cible.position = zone.position - Vector2(4, 4)
-	cible.size = zone.size + Vector2(8, 8)
+	cible.position = zone.position - Vector2(3, 3)
+	cible.size = zone.size + Vector2(6, 6)
 	Bulle.lier(cible, "progression:" + id, func(): return courbe(app, serie, titre, n))
 
-## Bulle : titre, chiffre d'aujourd'hui (entier), marque du cran, écart entier sur 12 mois, courbe, mois extrêmes.
+## Crans mois par mois (12 cases, la dernière = aujourd'hui) : écart avec le relevé précédent ; null sans relevé.
+static func mois_par_mois(serie: Array) -> Array:
+	var sortie: Array = []
+	var avant: Variant = serie[0] if serie.size() > 0 else null
+	for k in range(1, serie.size()):
+		var v: Variant = serie[k]
+		sortie.append(null if v == null or avant == null else cran(float(v) - float(avant)))
+		if v != null: avant = v
+	return sortie
+
+## Carte au survol (maquette fleches-survol A) : nom, valeur d'aujourd'hui, pastille, 12 mois en cases colorées.
 static func courbe(app: Control, serie: Array, titre: String, n: int) -> Control:
 	var largeur := 440.0
-	var hauteur := 250.0
+	var hauteur := 222.0
 	var bulle := Panel.new()
-	bulle.add_theme_stylebox_override("panel", Charte.ombrer(Charte.style_panneau(Charte.PANNEAU, Charte.RAYON_CARTE, 0)))
+	bulle.add_theme_stylebox_override("panel", Charte.ombrer(Charte.style_panneau(Charte.PANNEAU_2, Charte.RAYON_CARTE, 0)))
 	bulle.custom_minimum_size = Vector2(largeur, hauteur) * C.density
 	bulle.size = bulle.custom_minimum_size
-	var valeurs: Array[float] = []
-	var premiere := -1
-	for k in serie.size():
-		if serie[k] == null: continue
-		if premiere < 0: premiere = k
-		valeurs.append(float(serie[k]))
-	var aujourdhui := roundi(valeurs[-1])
-	var ecart := aujourdhui - roundi(valeurs[0])
-	D.text(bulle, 22, 34, titre.to_upper(), 15, Charte.IVOIRE_3, 700, 260)
-	D.text(bulle, largeur - 22, 34, "12 MOIS", 14, Charte.IVOIRE_3, 700, 120, HORIZONTAL_ALIGNMENT_RIGHT)
-	# Niveau (lettre du staff, valeur cachée) : la bulle ne montre que le sens de la courbe, jamais de chiffre.
-	var cache := titre == "Niveau"
-	var chiffre := D.text(bulle, 22, 80, "" if cache else str(aujourdhui), 40, Charte.couleur_attribut(aujourdhui), 800, 90)
-	chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA)
-	chiffre.name = "FlecheCourbeValeur"
-	if n != 0:
-		var marque := Fleche.new()
-		marque.cran = n
-		bulle.add_child(marque)
-		D.place(marque, Rect2(98, 48, 24, 30))
-	var hausse := ecart >= 0
-	var pastille := D.rect(bulle, Rect2(largeur - 150, 50, 128, 34), Color(Charte.GAIN if hausse else Charte.PERTE, 0.16), Charte.RAYON_PILULE)
-	pastille.name = "FlecheCourbeEcart"
-	D.text(pastille, 64, 24, ("▲" if ecart > 0 else "▼" if ecart < 0 else "=") if cache else ("+%d" % ecart) if ecart > 0 else ("−%d" % -ecart) if ecart < 0 else "=", 19, Charte.GAIN if hausse else Charte.PERTE, 800, 120, HORIZONTAL_ALIGNMENT_CENTER)
-	var trace := Courbe.Trace.new()
-	trace.name = "FlecheCourbeTrace"
-	trace.teinte = Charte.GAIN if hausse else Charte.PERTE
-	trace.valeurs = valeurs
-	bulle.add_child(trace)
-	D.place(trace, Rect2(22, 98, largeur - 44, 112))
+	D.text(bulle, 22, 34, titre.to_upper(), 18, Charte.IVOIRE, 700, 300)
+	D.text(bulle, largeur - 22, 34, "12 MOIS", 16, Charte.IVOIRE_2, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+	# Niveau (lettre du staff, valeur cachée) : jamais de chiffre.
+	var x := 22.0
+	if titre != "Niveau" and serie[-1] != null:
+		var aujourdhui := roundi(float(serie[-1]))
+		var chiffre := D.text(bulle, x, 100, str(aujourdhui), 58, Charte.couleur_attribut(aujourdhui), 800, 90)
+		chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		chiffre.name = "FlecheCourbeValeur"
+		x += 92.0
+	pastille(bulle, Rect2(x, 60, 66, 40), n, "FlecheCourbeEcart")
+	var cases := mois_par_mois(serie)
+	var pas := (largeur - 44.0 + 6.0) / 12.0
+	for k in cases.size():
+		var c: Pastille = pastille(bulle, Rect2(22 + k * pas, 122, pas - 6, 46), 0 if cases[k] == null else int(cases[k]), "FlecheCourbeMois%d" % k)
+		c.plein = true
+		c.vide = cases[k] == null
 	var etiquettes: Array = _p().etiquettes(_p().mois_courant(app, {}))
-	D.text(bulle, 22, 238, etiquettes[maxi(0, premiere)], 14, Charte.IVOIRE_3, 600, 120)
-	D.text(bulle, largeur - 22, 238, "auj.", 14, Charte.IVOIRE_3, 600, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(bulle, 22, 200, str(etiquettes[1]).to_upper(), 16, Charte.IVOIRE_2, 700, 90)
+	D.text(bulle, 22 + pas * 6.5, 200, str(etiquettes[7]).to_upper(), 16, Charte.IVOIRE_2, 700, 90, HORIZONTAL_ALIGNMENT_CENTER)
+	D.text(bulle, largeur - 22, 200, "AUJ.", 16, Charte.IVOIRE, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT)
 	return bulle
 
-## Marque dessinée (aucune police du jeu n'a de chevron) : chevrons empilés, pointe en haut pour la hausse.
+## La pastille elle-même, dessinée (aucune police du jeu n'a de chevron). `plein` : case d'un mois (fond franc, signe
+## sombre) ; `vide` : mois sans relevé.
+class Pastille extends Control:
+	const F = preload("res://ui/fleches_progression.gd")
+	var cran := 0:
+		set(v):
+			cran = clampi(v, -2, 2)
+			set_meta("cran", cran)
+			queue_redraw()
+	var plein := false
+	var vide := false
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_meta("cran", 0)
+
+	func _draw() -> void:
+		if size.x < 2 or size.y < 2: return
+		var encre: Color = F.ENCRES[cran]
+		var fond := StyleBoxFlat.new()
+		fond.bg_color = Color(Charte.IVOIRE, 0.08) if vide else encre if plein else Color(encre, F.FONDS[cran])
+		fond.set_corner_radius_all(roundi(minf(size.x, size.y) * (0.25 if plein else 0.5)))
+		fond.anti_aliasing = true
+		draw_style_box(fond, Rect2(Vector2.ZERO, size))
+		if vide: return
+		if plein: encre = Color("10201d")
+		var centre := size / 2.0
+		# Côté d'un chevron : la moitié de la hauteur, réduit si deux ne tiennent pas dans la largeur.
+		var t := minf(size.y * (0.3 if plein else 0.5), size.x * (0.6 if cran == 0 or absi(cran) == 1 else 0.38))
+		if cran == 0:
+			var ep := maxf(1.5, t * 0.2)
+			for dy in [-t * 0.24, t * 0.24]:
+				draw_rect(Rect2(centre.x - t * 0.5, centre.y + dy - ep / 2.0, t, ep), encre)
+			return
+		var nombre := absi(cran)
+		var ecart := maxf(1.0, t * 0.1)
+		var gauche := centre.x - (nombre * t + (nombre - 1) * ecart) / 2.0
+		var haut := t * 0.82
+		for i in nombre:
+			var x := gauche + i * (t + ecart)
+			var base := centre.y + haut / 2.0 if cran > 0 else centre.y - haut / 2.0
+			var pointe := centre.y - haut / 2.0 if cran > 0 else centre.y + haut / 2.0
+			draw_colored_polygon(PackedVector2Array([Vector2(x, base), Vector2(x + t / 2.0, pointe), Vector2(x + t, base)]), encre)
+
+## Chevrons empilés d'une qualité travaillée par une séance (effet annoncé, pas une progression constatée).
 class Fleche extends Control:
 	const F = preload("res://ui/fleches_progression.gd")
 	var cran := 0
@@ -199,7 +247,6 @@ class Fleche extends Control:
 		var pas := h / 3.0
 		var epaisseur := maxf(2.5, w * 0.24)
 		var haut_c := minf(w * 0.5, pas * 0.95)
-		# Pile centrée verticalement sur le chiffre, hausse comme baisse : un chevron par cran.
 		var marge := (h - pas * nombre) / 2.0
 		for i in nombre:
 			var centre := h - marge - pas * (i + 0.5) if monte else marge + pas * (i + 0.5)

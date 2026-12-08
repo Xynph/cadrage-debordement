@@ -572,6 +572,10 @@ static func construire(page: Control, app: Control, player: Dictionary, top: flo
 	var liste := qualites(app, player)
 	var plages: Dictionary = player.get("attributesV2Range") if player.get("attributesV2Range") is Dictionary else {}
 	var e := etat(app, player, liste)
+	# Qualités : écran à pastilles de tendance (choix fleches-developpement A du 07/12/2026), dans son fichier.
+	if e.vue != "niveau":
+		load("res://ui/immersive08/developpement_qualites.gd").construire(page, app, player, top, liste, e)
+		return
 	var courant := mois_courant(app, releve(player))
 	var haut := D.panel(page, Rect2(0, top, 2248, 480), "", "", "", "ProgressionCourbeCarte")
 	var titre := D.text(haut, 24, 46, "PROGRESSION · 12 MOIS", 26, Charte.IVOIRE, 700, 520)

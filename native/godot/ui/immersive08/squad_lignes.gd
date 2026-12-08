@@ -135,9 +135,9 @@ func _row(player:Dictionary,index:int) -> void:
 				# Notation façon FM (planche 24/11) : lettre du staff, relative à notre effectif.
 				var note_n := Notation.resume(app.model,player,true)
 				var w_n := Notation.largeur_note(note_n.niveau_note, 32)
-				var pastille_n := Notation.pastille_note(row,x+l/2.0-w_n/2.0,h/2.0,note_n.niveau_note,32,"RosterLevel")
+				Notation.pastille_note(row,x+l/2.0-w_n/2.0,h/2.0,note_n.niveau_note,32,"RosterLevel")
 				var fl_niveau: Dictionary = Fleches.donnees(app, player).get("niveau", {})
-				if not fl_niveau.is_empty(): Fleches.marquer_pastille(app, pastille_n, int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
+				if not fl_niveau.is_empty(): Fleches.poser(app, row, Rect2(x+l/2.0+w_n/2.0+4, h/2.0-14, 40, 28), int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
 			"pot":
 				var note_p := Notation.resume(app.model,player,true)
 				Notation.pastille(row,x+l/2.0-19,h/2.0,int(note_p.potentiel),32,"RosterPotential")

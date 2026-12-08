@@ -202,8 +202,13 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 			"niv": cel.add_child(Notation.porte_pastille(Notation.lettre_champ(e, "rating", K.owned(e, true)), lettre, "FollowUpNiveau"))
 			"pot": cel.add_child(Notation.porte_pastille(Notation.lettre_champ(e, "potential", K.owned(e)), lettre, "FollowUpPotentiel"))
 			"saison":
-				var gain := int(progression.get("season", 0))
-				L._txt(cel, Notation.sens(gain), f + 2, P.VERT if gain > 0 else P.ROUGE if gain < 0 else Charte.IVOIRE_2, Charte.TITRE_EXTRA, al, true).name = "FollowUpSaison"
+				var tendance: Control = load("res://ui/fleches_progression.gd").Pastille.new()
+				tendance.name = "FollowUpSaison"
+				tendance.cran = clampi(int(progression.get("season", 0)), -2, 2)
+				tendance.custom_minimum_size = Vector2(roundf(28.0 * s), roundf(15.0 * s))
+				tendance.size_flags_horizontal = Control.SIZE_SHRINK_CENTER | Control.SIZE_EXPAND
+				tendance.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				cel.add_child(tendance)
 			"min": L._txt(cel, G.n(e.get("minutes", 0)), f, P.BLEU if int(e.get("minutes", 0)) > 0 else Charte.IVOIRE_3, null, al, true)
 			"plafond":
 				# Matchs en équipe première et plafond de la saison : mini-barre + « 4/30 ».
