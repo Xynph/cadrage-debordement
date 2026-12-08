@@ -69,6 +69,11 @@ func validee() -> Variant:
 	return app.model.epcrPreparation.get("validated")
 func pris(k: int) -> int:
 	return page().selected.keys().filter(func(id: String): return Europe.colonne_de(joueur(id)) == k).size()
+## Inscrits des autres postes que k, triés.
+func hors_colonne(k: int) -> Array:
+	var ids: Array = page().selected.keys().filter(func(id: String): return Europe.colonne_de(joueur(id)) != k)
+	ids.sort()
+	return ids
 func textes() -> String:
 	var tout: Array[String] = []
 	for n: Node in page().find_children("*", "", true, false):
@@ -147,6 +152,20 @@ func run() -> void:
 	app.timer.stop()
 	check(app._command("new_career", {"mode": "world-champ", "club": 0, "start": "veille"}), "Carrière Monde")
 	await wait_worker()
+	# Rendez-vous obligatoire en attente (conférence d'arrivée) : le refus est nommé par une pastille courte.
+	app.coach.close()
+	check(app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene") is Dictionary, "Nouvelle carrière : un rendez-vous obligatoire attend")
+	await ouvrir()
+	check(page() != null, "La page s'ouvre pendant le rendez-vous")
+	if page() != null:
+		await press("EpcrValidate")
+		await wait_worker()
+		check(page() != null and statut() == "Rendez-vous en attente", "Rendez-vous : pastille (%s)" % (statut() if page() != null else "page fermée"))
+		check(validee() == null and app.last_error.is_empty() and windows(app).is_empty(), "Rendez-vous : rien d'enregistré, aucune fenêtre")
+		await capture("rendez-vous")
+		app.management_ui.erase("europe")
+		app._navigate("Effectif")
+		await settle(12)
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	await wait_worker()
 	app.coach.close()
@@ -208,7 +227,7 @@ func run() -> void:
 	check(validee() == null and app.last_error.is_empty() and not app.connection_error and windows(app).is_empty(), "Un refus n'enregistre rien et n'ouvre rien")
 	await capture("refus")
 
-	# Avis du staff : chaque poste prend exactement le choix de la proposition ; les neuf enchaînés la redonnent.
+	# Avis du staff : chaque poste prend le choix de la proposition sans jamais toucher aux autres.
 	var staff: Dictionary = page().proposition()
 	check(staff.size() == 42 and staff.keys().filter(func(i: String): return Europe.colonne_de(joueur(i)) < 2).size() >= 10, "Proposition : 42 dont dix premières lignes")
 	await press("EpcrStaffColumn0")
@@ -219,15 +238,37 @@ func run() -> void:
 	contraires.sort_custom(func(x: String, y: String): return int(staff.has(x)) < int(staff.has(y)))
 	for i: String in contraires.slice(0, 42): page().basculer(i)
 	var plafonne := false
-	for k in Europe.COLONNES.size():
-		await press("EpcrStaffColumn%d" % k)
-		plafonne = plafonne or statut() == "42 max"
-		check(page().selected.size() <= 42, "Avis du staff : jamais plus de 42")
+	# Un second passage remplit les postes que le plafond avait écourtés au premier.
+	for tour in 2:
+		for k in Europe.COLONNES.size():
+			var ailleurs := hors_colonne(k)
+			await press("EpcrStaffColumn%d" % k)
+			plafonne = plafonne or statut() == "42 max"
+			check(page().selected.size() <= 42, "Avis du staff : jamais plus de 42")
+			check(hors_colonne(k) == ailleurs, "Avis du staff : les autres postes intacts · %s" % Europe.COLONNES[k][0])
 	check(plafonne, "Au plafond, la pastille « 42 max »")
-	check(page().selected.size() == 42 and page().selected.has_all(staff.keys()), "Les neuf avis enchaînés redonnent la proposition")
+	check(page().selected.size() == 42 and page().selected.has_all(staff.keys()), "Deux tours d'avis redonnent la proposition")
 	await press("EpcrSelectNone")
 	await press("EpcrStaffProposal")
 	check(page().selected.size() == 42, "Proposition du staff")
+	# Retrait d'un centre puis choix à la main d'un joueur écarté ailleurs : l'avis des centres ne le touche pas.
+	var centre := str(carte(true, 6).get_meta("player_id"))
+	carte(true, 6).pressed.emit()
+	await settle()
+	var choisi := str(carte(false, 7).get_meta("player_id"))
+	carte(false, 7).pressed.emit()
+	await settle()
+	var autres := hors_colonne(6)
+	await press("EpcrStaffColumn6")
+	check(page().selected.has(choisi) and hors_colonne(6) == autres, "Le choix fait à la main ailleurs reste inscrit")
+	check(page().selected.size() == 42 and statut() == "42 max" and page().selected.has(centre), "Plafond : le meilleur centre revient, 42 et « 42 max » (%d, %s)" % [page().selected.size(), statut()])
+	check(page().selected.keys().all(func(i: String): return Europe.colonne_de(joueur(i)) != 6 or staff.has(i)), "La colonne ne garde que des choix du staff")
+	# La place rendue : l'avis remet le joueur retiré, sans pastille.
+	var retire: Button = page().cards.filter(func(c: Button): return str(c.get_meta("player_id")) == choisi)[0]
+	retire.pressed.emit()
+	await settle()
+	await press("EpcrStaffColumn6")
+	check(page().selected.size() == 42 and page().selected.has_all(staff.keys()) and statut().contains("À valider"), "Avec la place : la proposition, sans pastille (%s)" % statut())
 
 	# Validation : enregistrée, montrée, retrouvée en revenant.
 	await clavier(found("EpcrValidate"))

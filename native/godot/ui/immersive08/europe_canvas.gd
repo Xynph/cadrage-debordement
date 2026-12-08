@@ -379,20 +379,19 @@ func basculer(id: String) -> void:
 		return
 	_modifie()
 
-## Le poste prend exactement le choix de la proposition globale. Au plafond, les moins bons joueurs hors proposition des
-## autres postes cèdent leur place (pastille « 42 max »).
+## Le poste prend le choix de la proposition globale sans jamais toucher aux autres postes. Places comptées après avoir
+## vidé le poste : s'il en manque, les meilleurs entrent et la pastille dit « 42 max ».
 func avis_du_staff(k: int) -> void:
 	if pending: return
 	var staff := proposition()
+	var voulus: Array = []
 	for id: String in _de_la_colonne(k):
-		if staff.has(id): selected[id] = true
-		else: selected.erase(id)
-	var hors: Array = selected.keys().filter(func(id: String): return not staff.has(id))
-	hors.sort_custom(_avant)
-	var plein := selected.size() > PLAFOND
-	while selected.size() > PLAFOND and not hors.is_empty(): selected.erase(hors.pop_back())
+		selected.erase(id)
+		if staff.has(id): voulus.append(id)
+	var libres := maxi(0, PLAFOND - selected.size())
+	for id: String in voulus.slice(0, libres): selected[id] = true
 	etat.selected = selected.duplicate()
-	etat.refus = "%d max" % PLAFOND if plein else ""
+	etat.refus = "%d max" % PLAFOND if voulus.size() > libres else ""
 	_actualiser()
 
 func _remplacer(choix: Dictionary) -> void:
@@ -485,13 +484,15 @@ static func recevoir_modele(_value: Dictionary, owner_app: Control) -> void:
 	donnees.refus = ""
 	_relire_si_affiche(owner_app, donnees)
 
-## Refus : raison courte du moteur en pastille ; message long (panne) résumé.
+## Refus : raison courte du moteur en pastille ; rendez-vous obligatoire nommé ; autre message long (panne) résumé.
 static func recevoir_echec(message: String, owner_app: Control) -> void:
 	var requete: Dictionary = owner_app.get_meta(REQUETE, {})
 	if requete.is_empty(): return
 	owner_app.remove_meta(REQUETE)
 	var donnees: Dictionary = requete.brouillon
-	donnees.refus = message if message.length() <= 32 else "Liste non enregistrée"
+	# Préfixe des refus de native/engine/club-meetings.cjs.
+	if message.begins_with("Rendez-vous du club"): donnees.refus = "Rendez-vous en attente"
+	else: donnees.refus = message if message.length() <= 32 else "Liste non enregistrée"
 	_relire_si_affiche(owner_app, donnees)
 
 static func _relire_si_affiche(owner_app: Control, donnees: Dictionary) -> void:
