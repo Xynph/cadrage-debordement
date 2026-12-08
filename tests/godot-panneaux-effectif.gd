@@ -306,7 +306,7 @@ func run() -> void:
 	await settle(12)
 	await capture("vestiaire")
 	var carte := found("LockerMetric1")
-	check(carte != null and carte.find_children("*", "Label", true, false).any(func(l: Label): return l.text.to_lower() == "confiance des joueurs"), "Vestiaire : confiance des joueurs")
+	check(carte != null and carte.find_children("*", "Label", true, false).any(func(l: Label): return l.text.to_lower() == "confiance en toi"), "Vestiaire : confiance des joueurs")
 	if await click_id("LockerTensionsOuvrir"):
 		check(found("FenetreTensions") != null, "Vestiaire : tensions -> petite fenêtre")
 		await escape()
