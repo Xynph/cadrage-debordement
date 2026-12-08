@@ -122,6 +122,8 @@ declare -A suite_limits=(
   # Pont natif en carrière Monde (deux workers jumeaux, un match délégué, exports de ~20 Mo) puis le vrai pont Godot ;
   # 151 s mesurées sur le PC de Léo le 16/11/2026 (Windows, Godot 4.7.2).
   [tests/godot-engine.cjs]=600
+  # Phases finales : carrière Monde (8 semaines) côté Node puis le vrai écran sur 11 compétitions ; 108 s en local (07/12).
+  [tests/godot-phases.cjs]=600
 )
 # Suites INFORMATIVES : exécutées et journalisées, mais un échec n'empêche pas le job (avertissement + ligne
 # « informatif » dans le résumé). Une suite n'y reste que tant qu'elle est instable ; à retirer dès qu'elle est stabilisée.

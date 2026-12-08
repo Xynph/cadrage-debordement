@@ -5,6 +5,7 @@ extends "res://ui/immersive08/competition_colonne.gd"
 
 const Socle = preload("res://ui/immersive08/competition_socle.gd")
 const NationaleArchive = preload("res://ui/immersive08/nationale_archive.gd")
+const Phases = preload("res://ui/immersive08/competition_phases.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 
 ## Points d'entrée publics de la lecture : redéfinis ici, car `has_method` d'un script ne voit pas les statiques hérités
@@ -30,7 +31,7 @@ static func build(owner_app: Control, canvas: Control) -> void:
 	canvas.add_child(page)
 	D.place(page, Rect2(0, 0, WIDTH, 1240))
 	page._build()
-	var bottom: float = maxf(1240.0, page.content_bottom + 10.0)
+	var bottom: float = maxf(1240.0, page.content_bottom + 8.0)  # 1268 + 8 : sans barre d'un pixel en 1280 × 720
 	page.size.y = C.px(bottom)
 	canvas.custom_minimum_size.y = maxf(canvas.custom_minimum_size.y, C.px(bottom))
 
@@ -80,10 +81,11 @@ func _build() -> void:
 		return
 	match mode:
 		"calendar": _calendar()
-		"playoffs": _playoffs()
+		"playoffs": Phases.construire(self)
 		"stats": _stats()
 		_: _classement()
-	_bas_gauche()
+	# Phases finales : son propre bas (maquette A).
+	if mode != "playoffs": _bas_gauche()
 	_colonne_droite()
 	content_bottom = maxf(left_bottom, right_bottom)
 

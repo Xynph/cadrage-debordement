@@ -208,6 +208,8 @@ budget() {
     # Zones de classement (montées, maintiens, Japon) : 179 s en CI sur main (Tests JavaScript 44770921709, 20/11/2026), 100 s en local ;
     # 180 s dépassées sur la PR #1057 (102 s en local). Au ras du cap par défaut ; budget ≈ 2 fois.
     tests/world-zones-classement.cjs) echo 360s ;;
+    # Phases finales (tableau projeté) : saison Monde entière jouée semaine par semaine, tableau comparé aux affiches ; 385 s en local.
+    tests/phases.cjs) echo 1200s ;;
     # Cartons réalistes (#912) : carrière Monde + 80 matchs rejoués, ~90 s en local.
     tests/cartons-realistes.cjs) echo 420s ;;
     # Pénalité jouée à la main : 148 s de poids, au ras du cap de 180 s ; le crochet du pilotage dans skill() coûte ~5-10 % (#912).

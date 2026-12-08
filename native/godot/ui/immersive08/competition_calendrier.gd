@@ -1,5 +1,5 @@
 extends "res://ui/immersive08/competition_classement.gd"
-## Compétitions, parties Calendrier, Phases finales et Statistiques : filtres, lignes de rencontres, tableau des phases, statistiques.
+## Compétitions, parties Calendrier et Statistiques : filtres, lignes de rencontres, statistiques (phases finales : competition_phases.gd).
 ## Hérite du classement (competition_classement.gd) ; l'écran se lit par competition_canvas.gd.
 
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
@@ -232,56 +232,6 @@ func _taille_dans(texte: String, largeur: float, depart: int, poids: int) -> int
 	var taille := depart
 	while taille > 15 and Reperes.largeur(texte, taille, poids) > largeur: taille -= 1
 	return taille
-
-func _playoffs() -> void:
-	var panel := _panel(self, Rect2(0, TOP, LEFT, 760), "PHASES FINALES – " + _league_short(league).to_upper(), "trophy", "CompetitionPlayoffsPanel")
-	_division_menu(panel, 24, 66, 540)
-	var japanese: bool = league.id in ["jlo-d1", "jlo-d2"]
-	var phases: Array = season_results.filter(func(result: Dictionary):
-		var competition := _competition_id(result, league.id)
-		return _knockout(result) and (competition == league.id
-			or (japanese and competition == "jlo-d1-d2")
-			or (result.get("phase") == "access" and competition != "access-nationale" and league.id in ["elite", "accession"])
-			or (competition == "access-nationale" and league.id in ["nationale", "accession"])))
-	var panel_h := 270 + 54 * maxi(1, phases.size())
-	panel.size.y = C.px(panel_h)
-	left_bottom = TOP + panel_h
-	if league.get("champion") is Dictionary:
-		_icon(panel, "trophy", Rect2(22, 121, 51, 51), WARM)
-		D.text(panel, 89, 156, "CHAMPION · " + G.club_name(league.champion).to_upper(), 36, WARM, 800, 1180)
-		if league.get("finalist") is Dictionary:
-			D.text(panel, 89, 188, "Finaliste · " + G.club_name(league.finalist), 25, C.IVORY, 500, 1160, HORIZONTAL_ALIGNMENT_LEFT, true)
-	else:
-		D.text(panel, 21, 154, "Les affiches se précisent au fil de la saison.", 30, C.IVORY, 700, 1250)
-		# Les phases citées sont celles que le moteur a déjà publiées pour cette compétition (jamais de règlement figé).
-		var stages: Array[String] = []
-		for result: Dictionary in phases:
-			var stage_name := _phase(result).get_slice(" · ", 0)
-			if stage_name not in stages: stages.append(stage_name)
-		if not stages.is_empty(): D.text(panel, 22, 185, " · ".join(stages), 23, C.MUTED, 500, 1250, HORIZONTAL_ALIGNMENT_LEFT, true)
-	if phases.is_empty(): D.text(panel, 23, 244, "Aucun résultat de phase finale conservé cette saison.", 27, C.MUTED, 500, 1230, HORIZONTAL_ALIGNMENT_LEFT, true)
-	for i in phases.size():
-		var result: Dictionary = phases[i]
-		var card := _bande(panel, Rect2(16, 218 + i * 54, LEFT - 32, 47))
-		var competition := _competition_id(result)
-		var nationale := competition in ["nationale", "access-nationale"]
-		var stage_width := 304 if japanese or competition == "access-nationale" else 210
-		var stage := Club.competition_name(competition, app.model) if competition == "access-nationale" else _phase(result)
-		var show_details := nationale or competition in ["champ", "champions", "challenge"]
-		var timing := _date(result) if show_details else ""
-		if show_details and result.get("neutral", false):
-			timing = timing + " · Neutre" if not timing.is_empty() else "Terrain neutre"
-		D.text(card, 14, 31 if timing.is_empty() else 22, stage, 24, WARM, 600, stage_width)
-		if not timing.is_empty(): D.text(card, 14, 41, timing, 18, C.MUTED, 600, stage_width)
-		var matchup := _matchup(result)
-		var score: Variant = result.get("score")
-		var winner: Variant = result.get("winner")
-		var tiebreak: bool = show_details and score is Array and score.size() == 2 and score[0] == score[1] and identities.has(winner)
-		D.text(card, stage_width + 18, 22 if tiebreak else 31, G.club_name(matchup[0]) + "  –  " + G.club_name(matchup[1]), 25, C.IVORY, 600, 1054 - stage_width)
-		if tiebreak:
-			D.text(card, stage_width + 18, 41, "%s après départage" % G.club_name(identities[winner]), 18, C.MUTED, 600, 1054 - stage_width)
-		D.text(card, LEFT - 57, 31, _score(result), 27, C.IVORY, 700, 142, HORIZONTAL_ALIGNMENT_RIGHT)
-		_entity_area(card, Rect2(0, 0, LEFT - 32, 47), {"kind":"fixture", "id":str(result.get("fixtureId", ""))}, "PlayoffFixture_%d" % i, "Ouvrir la rencontre")
 
 func _stats() -> void:
 	var panel := _panel(self, Rect2(0, TOP, LEFT, 760), "STATISTIQUES – " + _league_short(league).to_upper(), "flag", "CompetitionStatsPanel")
