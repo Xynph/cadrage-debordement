@@ -925,6 +925,14 @@ func reglages_en_fenetre(view: Control) -> void:
 	(view.page.find_child("PreferencesMotion", true, false) as Button).button_pressed = false
 	await settle(3)
 	preferences.set_value("camera", camera_avant)
+	# Sauvegarde automatique : réglage local, la fenêtre se redessine seule (aucune réponse du moteur à attendre).
+	var autosave_avant := str(preferences.data.get("autosave", "semaine"))
+	(view.page.find_child("PreferencesAutosave_0", true, false) as Button).pressed.emit()
+	await settle(4)
+	var jour: Button = view.page.find_child("PreferencesAutosave_0", true, false)
+	var semaine: Button = view.page.find_child("PreferencesAutosave_1", true, false)
+	check(str(preferences.data.autosave) == "jour" and bool(jour.get_meta("choisi")) and not bool(semaine.get_meta("choisi")), "Réglages : la sauvegarde automatique choisie est enregistrée et affichée aussitôt")
+	preferences.set_value("autosave", autosave_avant)
 	await reglages_reconstruits(view)
 	app.management_ui["reglages_onglet"] = onglet_avant
 
