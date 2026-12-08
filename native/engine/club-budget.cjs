@@ -1463,6 +1463,9 @@ function groupeReleve(){
   // Confiance des joueurs envers le manager (relationships.cjs, groupTrust), même relevé : sa courbe se lit ici aussi.
   const rel=typeof nativeSystems!=='undefined'?nativeSystems.domain('relationships'):null,confiance=rel&&typeof rel.groupTrust==='function'?rel.groupTrust(S):null;
   if(Number.isInteger(confiance))releve.confiance=confiance;
+  // Joueurs disponibles (ni blessés ni suspendus) à la fin de la semaine : courbe de l'infirmerie du récap de saison.
+  // Ligne de journal sans la marque dispoHebdo (worker.cjs) : rien n'est ajouté, comme avant.
+  if(globalThis.nativeAncienDispoHebdo!==true)releve.dispo=joueurs.filter(p=>!(p.injury>0)&&!(p.suspension>0)).length;
   if(dernier&&dernier.date===date)Object.assign(dernier,releve);else h.push(releve);
   if(h.length>70)h.splice(0,h.length-70);
  }catch(e){}

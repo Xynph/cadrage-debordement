@@ -169,7 +169,9 @@ module.exports=function nativeGestion(command,p){
  if(command==='sale_answer'){requireThat(typeof venteRepondre==='function'&&S.phase!=='ended','Vente de joueurs indisponible.');return typeof affairesVenteReponse==='function'?affairesVenteReponse(p,()=>venteRepondre(p)):venteRepondre(p);}
  // Pré-contrat avec un joueur d'un autre club en fin de contrat (calendrier-mutations.cjs) : réponse dans meta.preContract.
  if(command==='precontract_offer'){requireThat(typeof preContratProposer==='function'&&S.phase!=='ended','Pré-contrats indisponibles.');return preContratProposer(p);}
- if(command==='next_season'){requireThat(p.confirmed===true&&S.phase==='ended'&&!S.live,'Confirme le passage à la saison suivante après la fin des compétitions.');advanceSeason();return;}
+ // Récap de saison, écran du conseil : intention sur un contrat qui s'achève (prolongations-staff.cjs).
+ if(command==='recap_contract'){requireThat(S.phase==='ended'&&!S.live&&typeof recapContratChoisir==='function'&&typeof p.playerId==='string'&&typeof p.choice==='string','Contrats du récap indisponibles.');const choisi=recapContratChoisir(p.playerId,p.choice);save();render();return choisi;}
+ if(command==='next_season'){requireThat(p.confirmed===true&&S.phase==='ended'&&!S.live,'Confirme le passage à la saison suivante après la fin des compétitions.');if(typeof recapContratsAppliquer==='function')recapContratsAppliquer();advanceSeason();return;}
  if(command==='substitute'){
   const l=S.live,A=file();requireThat(l&&!l.finished&&(A||l.paused&&!presentationPending(l)),'Remplacement indisponible : mets le match en pause.');
   const on=l.sheets[l.userSide].on,explicitSlot=Object.hasOwn(p,'slot');
