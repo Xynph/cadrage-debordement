@@ -100,7 +100,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Staff · Mentorat des jeunes, Un mentor, un jeune | `ui/immersive08/club_pages.gd`, `ui/staff_career_view.gd` | `ouvrir`, `mentorat_page`, `mentor_page`, `apres_affectation` |
 | Staff · fiche d'un membre (identité, Niveau en lettre, contrat, parcours, Prolonger / Libérer) et carte « Discuter » / « Reprendre l'entretien » (lot 4 : adjoint, médecin, préparateur, une fois par semaine ; absente sans `conversationsStaff`) | `ui/staff_view.gd` ; carte : `ui/conversation_panneau.gd` | `_profile`, `carte_staff` |
 | Fiche d'un club | `ui/immersive08/club_sheet_canvas.gd` | `open` L54, `build` L68 |
-| Club · Infrastructures « Bandeaux photo » (argent disponible face au devis en haut, excédents réinvestis quand il y en a, cinq bandeaux photo : entraînement, médical, académie, stade, salle d'analyse ; un bouton par ligne) | `ui/immersive08/club_infrastructures.gd` | `build`, `_argent`, `_bande` |
+| Club · Infrastructures « Bandeaux photo » (argent disponible face au devis en haut, excédents réinvestis quand il y en a, cinq bandeaux photo : entraînement, médical, académie, stade, salle d'analyse ; un bouton par ligne) | `ui/immersive08/club_infrastructures.gd` (n'est plus dans `club_histoire.gd`) | `build`, `_argent`, `_bande` |
 | Devis de contrat du staff | `ui/staff_career_view.gd` | `contrat_page`, `contract_response` |
 | Finances : fichier principal (onglets, accès depuis les autres écrans, verdict, `build`, consts) | `ui/immersive08/finance_canvas.gd` ← ses morceaux ci-dessous | `build` ~L163 |
 | Finances : pièces graphiques communes (panneaux, textes, boutons, zones) | `ui/immersive08/finance_briques.gd` | `_panneau`, `_bouton`, `_zone` |
