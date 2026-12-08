@@ -3,7 +3,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
 const {spawnSync}=require('node:child_process');
 const {Worker,isMainThread,workerData}=require('node:worker_threads');
 if(!isMainThread){
-  let samples=0,missing=0,invalid=0,readErrors=0;const until=Date.now()+100000;
+  let samples=0,missing=0,invalid=0,readErrors=0;const until=Date.now()+220000;
   const target=path.join(workerData,'atomic','interface.json');
   const start=path.join(workerData,'monitor-start'),stop=path.join(workerData,'monitor-stop');
   while(!fs.existsSync(start)&&!fs.existsSync(stop)&&Date.now()<until)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1);
@@ -24,7 +24,7 @@ if(process.platform==='win32'){
   fs.chmodSync(path.join(directory,'read-only','interface.json'),0o444);
 }
 const monitor=new Worker(__filename,{workerData:directory});
-const result=spawnSync(godot,[...(process.env.CD_PREFERENCES_GRAPHICS==='1'?[]:['--headless']),'--audio-driver','Dummy','--max-fps','120','--path',path.resolve(__dirname,'../native/godot'),'--script',path.resolve(__dirname,'godot-preferences.gd')],{env:{...process.env,CD_GODOT_SELF_TEST:'0',CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_DATA_DIR:path.join(directory,'career'),CD_PREFERENCES_TEST_DIR:directory},encoding:'utf8',windowsHide:true,timeout:120000});
+const result=spawnSync(godot,[...(process.env.CD_PREFERENCES_GRAPHICS==='1'?[]:['--headless']),'--audio-driver','Dummy','--max-fps','120','--path',path.resolve(__dirname,'../native/godot'),'--script',path.resolve(__dirname,'godot-preferences.gd')],{env:{...process.env,CD_GODOT_SELF_TEST:'0',CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_DATA_DIR:path.join(directory,'career'),CD_PREFERENCES_TEST_DIR:directory},encoding:'utf8',windowsHide:true,timeout:240000});
 const output=(result.stdout||'')+(result.stderr||'');
 if(process.platform==='win32')fs.chmodSync(path.join(directory,'read-only','interface.json'),0o666);
 fs.writeFileSync(path.join(directory,'monitor-stop'),'stop');

@@ -115,6 +115,8 @@ declare -A suite_limits=(
   # Calendrier du recrutement : carrière Monde côté Node (pré-contrat signé, approche, courrier), puis Godot 1280×720 (Recrutement, marché entre clubs, pré-contrat, fiche, courrier).
   [tests/godot-calendrier-mutations.cjs]=1200
   [tests/godot-argent-proprietaire.cjs]=1200
+  # Archives (08/12/2026) : deux saisons Monde closes côté Node (~2 min), import, puis Godot aux trois tailles.
+  [tests/godot-archives.cjs]=900
   # Pelouse vide : verte à 288 s sur 300 (28/11), coupée à 300 s la nuit suivante ; ×1,6 comme les autres (accord du 26/11).
   [tests/godot-match-pelouse-vide.cjs]=480
   # A2R et président : carrière Monde côté Node (Toulouse, comptes simulés), puis Godot (deux courriers en Réception).
