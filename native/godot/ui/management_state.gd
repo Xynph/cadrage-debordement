@@ -2,6 +2,7 @@ extends RefCounted
 const Knowledge = preload("res://ui/player_knowledge_text.gd")
 
 const WATCH_FILTER := "Sous surveillance"
+const SEUILS_FORME := {"Sous 65": 65.0, "Sous 85": 85.0}
 const CAREER_DRAFTS := ["academy_intake_draft", "planning_scenario_drafts"]
 
 static func watch_reason(player: Dictionary) -> String:
@@ -63,6 +64,8 @@ static func players(source:Array,state:Dictionary,season:int,market:bool=false,f
 			if state.family=="Aptes" and not indisponibilite(p).is_empty():continue
 			if state.family==WATCH_FILTER and watch_reason(p).is_empty():continue
 			if state.family=="Hors groupe" and p.get("shirtNumber")!=null:continue
+			# Forme (« sous 65 » / « sous 85 » du Travail du club) : joueurs disponibles seulement, comme le diagnostic du staff.
+			if state.family in SEUILS_FORME and (float(p.get("injury",0))>0 or float(p.get("condition",100))>=SEUILS_FORME[state.family]):continue
 			if state.available=="Disponibles" and indisponibilite(p) in ["blesse", "suspendu"]:continue
 			if state.available=="Blessés" and float(p.get("injury",0))<=0:continue
 			if state.contract=="Fin de saison" and (p.get("contractEnd")==null or int(p.contractEnd)>season):continue

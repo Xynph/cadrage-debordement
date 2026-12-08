@@ -1,6 +1,6 @@
 'use strict';
 const files=Object.freeze(['staff-meeting-v65.js','staff-advisor-v66.js','training-plans-v67.js','medical-decisions-v68.js','briefing-strategique-v69.js','bureau-agents-v71.js']);
-const commands=Object.freeze(['staff_meeting','training_plan','medical_protocol','medical_return','strategic_briefing','agent_negotiate','agent_confirm']);
+const commands=Object.freeze(['staff_meeting','training_plan','medical_protocol','medical_return','strategic_briefing','agent_negotiate','agent_confirm','support_delegate']);
 function factory(){
  const copy=x=>JSON.parse(JSON.stringify(x)),obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),keys=(x,list)=>obj(x)&&Object.keys(x).every(k=>list.includes(k)),int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
  const check=(ok,message='État staff, médical ou agents invalide.')=>{if(!ok)throw Error(message);};
@@ -181,8 +181,28 @@ function factory(){
   return {id:p.id,date:prot.date,retour:prot.retour,jours:prot.jours,joursRestants:ref?Math.max(0,daysBetween(ref,prot.retour)):null,critere:prot.critere,motif:MOTIFS[prot.critere],exception:prot.exception,antecedent:prot.antecedent,commotions:p.commotion.n};
  }
  const commotion=Object.freeze({RULES:COMMOTION,MOTIFS,minute:matchMinute,startHia,afterMatch,quickMatch,diagnose,syncAt,syncPlayer,specialistReview,protocol:protocolOf,held:hiaHeld,missedMatches,row:commotionRow,today:calendarDay,shiftDate,daysBetween});
+ // ---------------------------------------------------------------- Avis du staff et responsabilités confiées
+ // « Confié au staff » : suivi médical et briefing du match (S.manager.delegation.medical / .briefing, absentes = éteintes :
+ // les carrières d'avant se rejouent à l'identique). L'avis affiché est exactement ce que le staff ferait.
+ // Adjoint : fermer le large si leur vitesse domine nos plaquages, sinon appuyer notre point fort, sinon rester ouvert.
+ const adviceBriefing=d=>{const e=v69Evidence(d);return e.danger>=4?'couverture':Math.max(e.pack,e.backs)>=4?(e.pack>=e.backs?'pack':'espaces'):'neutre';};
+ // Préparateur : mêmes seuils que son alerte (charge d'un titulaire à 45 et plus, ou XV sous 70 de condition).
+ const adviceTraining=()=>{const xv=starters();return xv.some(p=>physicalLoadValue(p)>=45)||xv.length&&xv.reduce((a,p)=>a+p.condition,0)/xv.length<70?'proteger':'equilibrer';};
+ // Médecin : rééducation prudente pour les blessés sans choix, reprise progressive au retour. `takeOver` (au moment de
+ // confier) : il reprend aussi les blessés restés au suivi standard.
+ function staffMedical(s,takeOver=false){
+  if(!CDMedicalV68.canManage(s))return;
+  for(const p of s.clubs[s.club].players){
+   if(protocolOf(p))continue;
+   const m=p.medicalV68;
+   if(p.injury>0){if(!m||m.stage!=='blesse'||takeOver&&m.protocol==='standard')CDMedicalV68.choose(s,p.id,'prudent',{save:()=>true});}
+   else if(m?.stage==='reprise')CDMedicalV68.returnToPlay(s,p.id,'progressif',{save:()=>true});
+  }
+ }
+ const delegated=(s,key)=>s?.manager?.delegation?.[key]===true;
  function validate(s){
   if(!s)return true;
+  for(const key of ['medical','briefing'])check(s.manager?.delegation?.[key]===undefined||typeof s.manager.delegation[key]==='boolean','Responsabilité du staff invalide.');
   const max=world(s)?CDWorldCareer.sizing(s).maxRound:s.franceMode?.version===1?34:29,date=(season,w)=>int(season,1,s.season)&&int(w,0,max)&&(season<s.season||w<=week(s)),serialDate=(season,w)=>int(season,1,s.season)&&int(w,0,s.economy.week);
   if(s.nativeSupport!==undefined){const n=s.nativeSupport,m=n.meeting;check(keys(n,['version','meeting'])&&Object.keys(n).length===2&&n.version===1&&keys(m,['context','plan'])&&Object.keys(m).length===2&&keys(m.context,['season','week','club'])&&Object.keys(m.context).length===3&&date(m.context.season,m.context.week)&&int(m.context.club,0,s.clubs.length-1)&&Object.hasOwn(CDStaffMeetingV65.OPTIONS,m.plan),'Décision de staff native invalide.');}
   const meetings=new Set();for(const receipt of s.manager?.inbox||[]){if(receipt.kind!=='staff-v65')continue;const key=receipt.season+':'+receipt.week;check(!meetings.has(key)&&Object.values(CDStaffMeetingV65.OPTIONS).some(o=>receipt.title==='Réunion de staff : '+o.label)&&serialDate(receipt.season,receipt.week),'Compte rendu de staff V65 invalide.');meetings.add(key);}
@@ -207,20 +227,22 @@ function factory(){
   if(!S)return null;
   const engine={outcome:physicalTrainingOutcome,collectiveDecision:staffTrainingDecision,trainingReceipt:staffTrainingReceipt,...(typeof intensiteAutoPour==='function'?{autoMode:intensiteAutoPour}:{})};
   const session=CDTrainingPlansV67.session(S,engine);
-  const plans=session.status==='applied'?[]:Object.entries(CDTrainingPlansV67.PLANS).map(([key,p])=>{const preview=copy(CDTrainingPlansV67.preview(S,key,engine));for(const row of preview.players)delete row.name;return {...copy(p),...preview};});
+  const loads=new Map(roster(S).map(p=>[p.id,p.physicalLoad?.plan??'collective']));
+  const plans=session.status==='applied'?[]:Object.entries(CDTrainingPlansV67.PLANS).map(([key,p])=>{const preview=copy(CDTrainingPlansV67.preview(S,key,engine));for(const row of preview.players)delete row.name;return {...copy(p),...preview,inPlace:preview.players.every(row=>loads.get(row.id)===row.plan)};});
   const dossier=!S.live&&S.phase!=='ended'?matchDossier():null;
   // Devis d'agents (le plus coûteux) : partie mémorisée à part (state-versions.cjs, part) ; une décision qui ne touche
   // ni contrats, ni salaires, ni effectif (charge, délégation…) les reprend.
   const quotes=()=>roster(S).map(p=>({id:p.id,contractEnd:p.contractEnd,salary:p.salary,quotes:[1,2,3].flatMap(years=>Object.keys(CDAgentsV71.POLICY).map(policy=>CDAgentsV71.quote(S,p.id,years,policy,bridge())).filter(Boolean).map(q=>{const result=copy(q);delete result.name;return result;}))})).filter(p=>p.quotes.length);
   const players=typeof nativeStateVersions!=='undefined'?nativeStateVersions.part('clubSupport.agents',quotes):quotes();
-  return {context:context(S),notice:'Arbitrages fictifs du jeu. Commotions : protocole HIA de la fédération mondiale, repos de 12 jours au moins décidé par le médecin, sans arbitrage du staff. Les budgets sont fictifs.',diagnostic:{...copy(CDStaffAdvisorV66.diagnostic(S,CDStaffMeetingV65)),available:meetingAvailable()},meeting:{available:meetingAvailable(),receipt:copy(CDStaffMeetingV65.currentMeeting(S)),lastDecision:copy(S.nativeSupport?.meeting||null),options:Object.entries(CDStaffMeetingV65.OPTIONS).map(([key,o])=>({key,...copy(o),preview:copy(CDStaffMeetingV65.preview(S,key))}))},training:{available:CDTrainingPlansV67.allowed(S),plans,session},medical:{available:CDMedicalV68.canManage(S),protocols:Object.entries(CDMedicalV68.PROTOCOLS).map(([key,p])=>({key,...copy(p)})),commotions:roster(S).filter(p=>protocolOf(p)).map(p=>commotionRow(S,p)),antecedents:roster(S).filter(p=>p.commotion).map(p=>({id:p.id,commotions:p.commotion.n,derniere:p.commotion.hist[p.commotion.hist.length-1].date,enCours:!!protocolOf(p)})),players:roster(S).filter(p=>!protocolOf(p)&&(p.injury>0||p.medicalV68?.stage==='reprise')).map(p=>({id:p.id,injury:p.injury,condition:p.condition,fatigue:p.physicalLoad?.fatigue??0,protocol:CDMedicalV68.treatment(p),stage:p.medicalV68?.stage??'blesse'}))},briefing:{available:!!dossier,fixture:dossier?v69Context(dossier):null,opponentId:dossier?.opponent.id??null,selected:dossier?v69Selection(dossier):'neutre',evidence:dossier?copy(v69Evidence(dossier)):null,plans:Object.entries(V69_PLANS).map(([key,p])=>({key,...copy(p)}))},agents:{players,policies:Object.entries(CDAgentsV71.POLICY).map(([key,p])=>({key,label:p.label,detail:p.detail})),history:copy(S.v71AgentDesk?.history||[]),talks:Object.entries(S.economy?.talks||{}).filter(([,t])=>t.kind==='renew').map(([key,t])=>({key,...copy(t)}))}};
+  return {context:context(S),notice:'Arbitrages fictifs du jeu. Commotions : protocole HIA de la fédération mondiale, repos de 12 jours au moins décidé par le médecin, sans arbitrage du staff. Les budgets sont fictifs.',diagnostic:{...copy(CDStaffAdvisorV66.diagnostic(S,CDStaffMeetingV65)),available:meetingAvailable()},meeting:{available:meetingAvailable(),receipt:copy(CDStaffMeetingV65.currentMeeting(S)),lastDecision:copy(S.nativeSupport?.meeting||null),options:Object.entries(CDStaffMeetingV65.OPTIONS).map(([key,o])=>({key,...copy(o),preview:copy(CDStaffMeetingV65.preview(S,key))}))},training:{available:CDTrainingPlansV67.allowed(S),plans,session},delegation:{training:delegated(S,'training'),medical:delegated(S,'medical'),briefing:delegated(S,'briefing')},advice:{training:adviceTraining(),medical:'prudent',medicalReturn:'progressif',briefing:dossier?adviceBriefing(dossier):null},medical:{available:CDMedicalV68.canManage(S),protocols:Object.entries(CDMedicalV68.PROTOCOLS).map(([key,p])=>({key,...copy(p)})),commotions:roster(S).filter(p=>protocolOf(p)).map(p=>commotionRow(S,p)),antecedents:roster(S).filter(p=>p.commotion).map(p=>({id:p.id,commotions:p.commotion.n,derniere:p.commotion.hist[p.commotion.hist.length-1].date,enCours:!!protocolOf(p)})),players:roster(S).filter(p=>!protocolOf(p)&&(p.injury>0||p.medicalV68?.stage==='reprise')).map(p=>({id:p.id,injury:p.injury,condition:p.condition,fatigue:p.physicalLoad?.fatigue??0,protocol:CDMedicalV68.treatment(p),stage:p.medicalV68?.stage??'blesse',chosen:p.medicalV68?.stage==='blesse'}))},briefing:{available:!!dossier,fixture:dossier?v69Context(dossier):null,opponentId:dossier?.opponent.id??null,selected:dossier?v69Selection(dossier):'neutre',manual:!!dossier&&S.v69Briefing?.context===v69Context(dossier),evidence:dossier?copy(v69Evidence(dossier)):null,plans:Object.entries(V69_PLANS).map(([key,p])=>({key,...copy(p)}))},agents:{players,policies:Object.entries(CDAgentsV71.POLICY).map(([key,p])=>({key,label:p.label,detail:p.detail})),history:copy(S.v71AgentDesk?.history||[]),talks:Object.entries(S.economy?.talks||{}).filter(([,t])=>t.kind==='renew').map(([key,t])=>({key,...copy(t)}))}};
  }
  function execute(command,payload){
   check(!!S,'Crée ou importe une carrière.');check(!S.live&&S.phase!=='ended','Décision indisponible pendant un match ou après la saison.');validate(S);
-  const fields={staff_meeting:['plan'],training_plan:['plan'],medical_protocol:['id','protocol'],medical_return:['id','choice'],strategic_briefing:['plan','fixture'],agent_negotiate:['id','years','policy'],agent_confirm:['key','confirmed','wage','years','fee']};
+  const fields={staff_meeting:['plan'],training_plan:['plan'],medical_protocol:['id','protocol'],medical_return:['id','choice'],strategic_briefing:['plan','fixture'],agent_negotiate:['id','years','policy'],agent_confirm:['key','confirmed','wage','years','fee'],support_delegate:['key','enabled']};
   check(Object.hasOwn(fields,command),'Commande de support inconnue.');check(keys(payload,['context',...fields[command]])&&Object.keys(payload).length===fields[command].length+1&&keys(payload.context,['season','week','club'])&&Object.keys(payload.context).length===3,'Paramètres de support invalides.');
   check(sameContext(payload.context,context(S)),'Décision périmée : consulte la semaine actuelle.');
   const callbacks={save:()=>true};let ok=false;
+  if(command==='support_delegate'){check(['medical','briefing'].includes(payload.key)&&typeof payload.enabled==='boolean'&&!!S.manager?.delegation,'Responsabilité du staff invalide.');S.manager.delegation[payload.key]=payload.enabled;if(payload.key==='medical'&&payload.enabled)staffMedical(S,true);ok=true;}
   if(command==='staff_meeting'){check(typeof payload.plan==='string'&&Object.hasOwn(CDStaffMeetingV65.OPTIONS,payload.plan),'Arbitrage de staff invalide.');check(meetingAvailable(),'Réunion de staff déjà réalisée ou indisponible.');ok=CDStaffMeetingV65.perform(S,payload.plan,{...callbacks,message:managerMessage});if(ok)S.nativeSupport={version:1,meeting:{context:context(S),plan:payload.plan}};}
   if(command==='training_plan'){check(typeof payload.plan==='string'&&Object.hasOwn(CDTrainingPlansV67.PLANS,payload.plan),'Plan de travail invalide.');ok=CDTrainingPlansV67.apply(S,payload.plan,{...callbacks,outcome:physicalTrainingOutcome});}
   if(command==='medical_protocol'||command==='medical_return'){check(typeof payload.id==='string'&&roster(S).some(p=>p.id===payload.id),'Joueur absent de l’effectif.');check(!protocolOf(roster(S).find(p=>p.id===payload.id)),'Protocole commotion : la reprise est une décision médicale.');check(command==='medical_protocol'?typeof payload.protocol==='string'&&Object.hasOwn(CDMedicalV68.PROTOCOLS,payload.protocol):['progressif','complet'].includes(payload.choice),'Choix médical invalide.');ok=command==='medical_protocol'?CDMedicalV68.choose(S,payload.id,payload.protocol,callbacks):CDMedicalV68.returnToPlay(S,payload.id,payload.choice,callbacks);}
@@ -239,7 +261,10 @@ function factory(){
  function installHooks(){
   if(trainWeek.__nativeSupportMedical)return true;
   // Joueurs en protocole commotion : hors des protocoles génériques (décision médicale), disponibilité recalée au jour.
-  const prior=trainWeek,wrapped=function(...args){const state=S,trained=state?.trained,before=new Map((state?.clubs?.[state.club]?.players||[]).filter(p=>!protocolOf(p)).map(p=>[p.id,{injury:p.injury,protocol:CDMedicalV68.treatment(p)}]));const result=prior.apply(this,args);if(state&&S===state&&!trained&&state.trained){CDMedicalV68.completeTraining(state,before);const ref=referenceDay(state);if(ref)syncAt(state,ref);}return result;};wrapped.__nativeSupportMedical=true;trainWeek=wrapped;return true;
+  const prior=trainWeek,wrapped=function(...args){const state=S,trained=state?.trained;if(state&&!trained&&!state.live&&delegated(state,'medical'))staffMedical(state);const before=new Map((state?.clubs?.[state.club]?.players||[]).filter(p=>!protocolOf(p)).map(p=>[p.id,{injury:p.injury,protocol:CDMedicalV68.treatment(p)}]));const result=prior.apply(this,args);if(state&&S===state&&!trained&&state.trained){CDMedicalV68.completeTraining(state,before);const ref=referenceDay(state);if(ref)syncAt(state,ref);}return result;};wrapped.__nativeSupportMedical=true;trainWeek=wrapped;
+  // Briefing confié : sans choix du manager pour cette rencontre, le plan de l'adjoint vaut au coup d'envoi.
+  const select=v69Selection;v69Selection=function(d){const key=v69Context(d);return key&&delegated(S,'briefing')&&S.v69Briefing?.context!==key?adviceBriefing(d):select(d);};
+  return true;
  }
  // Joueurs suivis par le médical (mêmes filtre, ordre et champs que project().medical.players, réduits à ceux que lit
  // l'observation des rendez-vous du club) : sans projeter tout le domaine (devis d'agents, plans, dossier de match).

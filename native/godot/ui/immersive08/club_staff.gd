@@ -118,6 +118,21 @@ static func _staff_detail(app: Control, canvas: Control) -> void:
 		StaffServices.build(app, canvas)
 		return
 	if app.route == "Staff": StaffServices.bascule(app, canvas, false)
+	# Travail du club : « Ta semaine en 5 gestes » (maquette B du 08/12/2026), sur toute la largeur.
+	if app.route == "Travail du club":
+		var semaine: Control = app.SupportViews.build(app)
+		U.place_detail(canvas, Rect2(0, 214, W, 1136), semaine)
+		for onglet: Node in semaine.find_children("*", "TabContainer", true, false):
+			for page: Control in [(onglet as TabContainer).get_tab_control(1), (onglet as TabContainer).get_tab_control(2)]:
+				if page == null: continue
+				Legacy.apply(page, app.accent)
+				# Habillage de la charte (boutons secondaires en liens) sans perdre la hauteur de clic des boutons.
+				var hauteurs := {}
+				for bouton: Button in page.find_children("*", "Button", true, false): hauteurs[bouton] = bouton.custom_minimum_size.y
+				Habillage._charte(page)
+				for bouton: Button in hauteurs:
+					if is_instance_valid(bouton): bouton.custom_minimum_size.y = maxf(bouton.custom_minimum_size.y, float(hauteurs[bouton]))
+		return
 	var gauche := STAFF_GAUCHE
 	var blocs := [[214.0, 404.0, "L’encadrement", "ClubStaffPeople"], [634.0, 306.0, "Diagnostic de la semaine", "ClubStaffDiagnostic"], [956.0, 288.0, "Contrats et engagements", "ClubStaffContracts"]]
 	var panneaux: Array[Panel] = []
@@ -135,22 +150,9 @@ static func _staff_detail(app: Control, canvas: Control) -> void:
 	var fond := D.rect(canvas, Rect2(droite, 214, W - droite, 1030), Charte.PANNEAU, 0)
 	fond.add_theme_stylebox_override("panel", Charte.style_panneau())
 	fond.name = "ClubStaffTable"
-	var detail: Control = app.StaffViews.build(app) if app.route == "Staff" else app.SupportViews.build(app)
-	var tabs: TabContainer = detail.find_child("SupportTabs", true, false)
-	if tabs != null:
-		tabs.current_tab = clampi(int(app.management_ui.get("immersive08_support_tab",0)), 0, 2)
-		tabs.tab_changed.connect(func(index: int): app.management_ui.immersive08_support_tab = index)
+	var detail: Control = app.StaffViews.build(app)
 	U.place_detail(canvas, Rect2(droite + 24, 230, W - droite - 48, 998), detail)
-	if app.route == "Staff":
-		style_staff(detail, app.accent)
-		return
-	Legacy.apply(detail, app.accent)
-	# Habillage de la charte (boutons secondaires en liens) sans perdre la hauteur de clic des boutons (plancher 28 px).
-	var hauteurs := {}
-	for bouton: Button in detail.find_children("*", "Button", true, false): hauteurs[bouton] = bouton.custom_minimum_size.y
-	Habillage._charte(detail)
-	for bouton: Button in hauteurs:
-		if is_instance_valid(bouton): bouton.custom_minimum_size.y = maxf(bouton.custom_minimum_size.y, float(hauteurs[bouton]))
+	style_staff(detail, app.accent)
 
 static func _direction(app: Control, corps: Control) -> void:
 	# Vue construite à la charte (strategy_view.gd : titre Anton, onglets en pilules, pastille de trésorerie vers les
