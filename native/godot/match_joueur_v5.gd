@@ -214,8 +214,11 @@ static func couleurs_tenue(kit: Dictionary) -> Dictionary:
 		"Shoes": Color(0.032, 0.043, 0.048), "Sole": Color("d9d6cf")}
 
 
-## Tenue du club : matériaux partagés par club (cache), peau et coupe gardées.
+## Tenue du club : matériaux partagés par club (cache), peau et coupe gardées. Un maillot dessiné (clé `jeu`, club
+## créé seulement) passe par le motif ; tout autre club garde exactement ses aplats.
 static func habiller(model: Node3D, kit: Dictionary) -> void:
+	if kit.get("jeu") is Dictionary and not (kit.jeu as Dictionary).is_empty() and _habiller_motif(model, kit):
+		return
 	var couleurs := couleurs_tenue(kit)
 	var cle_kit := ""
 	for nom: String in TISSUS:
@@ -223,6 +226,10 @@ static func habiller(model: Node3D, kit: Dictionary) -> void:
 	var corps := model.find_child("Corps", true, false) as MeshInstance3D
 	if corps == null:
 		return
+	# Corps passé par un maillot à motif : maillage d'origine rendu.
+	if corps.has_meta("maillage_origine"):
+		corps.mesh = corps.get_meta("maillage_origine")
+		corps.remove_meta("maillage_origine")
 	for i in corps.mesh.get_surface_count():
 		var source := corps.mesh.surface_get_material(i)
 		if source == null or not couleurs.has(source.resource_name):
@@ -264,5 +271,198 @@ static func creer_arbitre(parent: Node3D, tenue: Dictionary) -> Dictionary:
 
 static func vider_palette() -> void:
 	for cle: String in _materiaux.keys():
-		if cle.begins_with("tenue|"):
+		if cle.begins_with("tenue|") or cle.begins_with("motif|"):
 			_materiaux.erase(cle)
+
+
+# ================================================================ maillot à motif (club créé)
+# 08/12/2026, lot 7 de « Créer mon club » : le jeu porté (ui/maillot.gd `tenues_du_match`) est dessiné par
+# shaders/maillot_motif.gdshader sur le maillot, le short et les chaussettes ; col et revers en aplats ; chaussures
+# inchangées. Le dépliage de texture du modèle existe, mais ses îlots se touchent (bas du maillot contre la ceinture
+# du short, bandeau contre le torse) : une carte de texture y bave. Le motif suit donc la position de repos de chaque
+# sommet, gardée dans un attribut du maillage (CUSTOM0) : une copie du corps par gabarit, faite une fois, seulement
+# pour les joueurs du club créé.
+
+const Maillot = preload("res://ui/maillot.gd")
+const Blason = preload("res://ui/blason.gd")
+const MOTIF_SHADER := "res://shaders/maillot_motif.gdshader"
+## Hauteur rendue du blason posé sur la poitrine (px).
+const BLASON_PX := 128
+## Zones : surfaces qui partagent un même repère (torse : flancs à u = ±1, encolure à v = 1).
+const ZONES_MOTIF := {"Shirt2": 0, "ShirtHoop": 0, "Shirt": 0, "Pants": 1, "Socks": 2}
+const REFERENCES := [["Shirt2", "ShirtHoop"], ["Pants"], ["Socks"]]
+
+static var _shader_motif: Shader
+static var _maillages: Dictionary = {}
+
+
+static func _index(liste: Array, cle: String) -> int:
+	for i in liste.size():
+		if liste[i][0] == cle:
+			return i
+	return 0
+
+
+## Couleur du revers de chaussette selon le modèle (le revers est un aplat).
+static func couleur_revers(jeu: Dictionary) -> Color:
+	match str(jeu.chaussettes):
+		"revers": return Color(str(jeu.c3))
+		"bicolores": return Color(str(jeu.c2))
+	return Color(str(jeu.c1))
+
+
+## Cadre du blason sur le maillot de face (repère 300 × 330), mêmes repères que ui/maillot.gd `_poser_blason`.
+static func cadre_blason(blason: Dictionary, position: String) -> Vector4:
+	var centre := position == "centre"
+	var cote := 50.0 if centre else 42.0
+	var unite := cote / 224.0
+	var b := Blason.normaliser(blason)
+	var haut := -36.0 if int(b.etoiles) > 0 else 4.0
+	var ruban := str(b.inscription) in ["ruban", "ruban_annee"] and not str(b.ruban).is_empty()
+	var gauche := -12.0 if ruban else 4.0
+	var largeur := 224.0 if ruban else 192.0
+	var cx := 150.0 if centre else 196.0
+	var cy := 96.0 if centre else 92.0
+	return Vector4(cx + (gauche - 100.0) * unite, cy + (haut - 103.0) * unite, largeur * unite, (242.0 - haut) * unite)
+
+
+static func _nom_surface(mesh: Mesh, i: int) -> String:
+	var m := mesh.surface_get_material(i)
+	return m.resource_name if m != null else ""
+
+
+## Copie du corps d'un gabarit avec, par sommet, sa position de repos ramenée à sa zone (CUSTOM0) :
+## x = u (côté, ±1 au flanc du torse), y = v (hauteur dans la zone, 0 en bas, 1 en haut), z = devant (> 0) ou dos,
+## w = avancée sur la manche (1 au bout). Mêmes surfaces, matières, os et poids ; null si le maillage ne s'y prête pas.
+static func maillage_motif(source: Mesh) -> ArrayMesh:
+	if not source is ArrayMesh:
+		return null
+	var cle := source.get_instance_id()
+	if _maillages.has(cle):
+		return _maillages[cle]
+	var tableaux: Array = []
+	var noms: Array[String] = []
+	for i in source.get_surface_count():
+		tableaux.append(source.surface_get_arrays(i))
+		noms.append(_nom_surface(source, i))
+	var reperes: Array[AABB] = []
+	for liste: Array in REFERENCES:
+		var boite := AABB()
+		var premier := true
+		for i in noms.size():
+			if noms[i] in liste:
+				for p: Vector3 in (tableaux[i][Mesh.ARRAY_VERTEX] as PackedVector3Array):
+					boite = AABB(p, Vector3.ZERO) if premier else boite.expand(p)
+					premier = false
+		if premier or boite.size.y <= 0.0001:
+			_maillages[cle] = null
+			return null
+		reperes.append(boite)
+	var demi := maxf(absf(reperes[0].position.x), absf(reperes[0].end.x))
+	var bout := demi
+	for i in noms.size():
+		if noms[i] == "Shirt":
+			for p: Vector3 in (tableaux[i][Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				bout = maxf(bout, absf(p.x))
+	var copie := ArrayMesh.new()
+	copie.blend_shape_mode = (source as ArrayMesh).blend_shape_mode
+	for b in source.get_blend_shape_count():
+		copie.add_blend_shape(source.get_blend_shape_name(b))
+	for i in noms.size():
+		var arrays: Array = tableaux[i]
+		var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var repos := PackedFloat32Array()
+		repos.resize(positions.size() * 4)
+		var zone: int = ZONES_MOTIF.get(noms[i], -1)
+		if zone >= 0:
+			var boite: AABB = reperes[zone]
+			var largeur := maxf(absf(boite.position.x), absf(boite.end.x)) if zone > 0 else demi
+			var milieu := boite.get_center().z
+			for k in positions.size():
+				var p := positions[k]
+				repos[k * 4] = p.x / largeur
+				repos[k * 4 + 1] = (p.y - boite.position.y) / boite.size.y
+				repos[k * 4 + 2] = (p.z - milieu) / maxf(0.0001, boite.size.z)
+				repos[k * 4 + 3] = clampf((absf(p.x) - demi) / maxf(0.0001, bout - demi), 0.0, 1.0) if noms[i] == "Shirt" else 0.0
+		arrays[Mesh.ARRAY_CUSTOM0] = repos
+		var format := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		var poids: Variant = arrays[Mesh.ARRAY_WEIGHTS]
+		if poids is PackedFloat32Array and positions.size() > 0 and (poids as PackedFloat32Array).size() == positions.size() * 8:
+			format |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		copie.add_surface_from_arrays(source.surface_get_primitive_type(i), arrays, source.surface_get_blend_shape_arrays(i), {}, format)
+		copie.surface_set_material(i, source.surface_get_material(i))
+		copie.surface_set_name(i, source.surface_get_name(i))
+	copie.custom_aabb = (source as ArrayMesh).custom_aabb
+	copie.shadow_mesh = (source as ArrayMesh).shadow_mesh
+	_maillages[cle] = copie
+	return copie
+
+
+static func _habiller_motif(model: Node3D, kit: Dictionary) -> bool:
+	var corps := model.find_child("Corps", true, false) as MeshInstance3D
+	if corps == null:
+		return false
+	if _shader_motif == null:
+		_shader_motif = load(MOTIF_SHADER) as Shader
+		if _shader_motif == null:
+			return false
+	var origine: Mesh = corps.get_meta("maillage_origine") if corps.has_meta("maillage_origine") else corps.mesh
+	var copie := maillage_motif(origine)
+	if copie == null:
+		return false
+	if corps.mesh != copie:
+		corps.set_meta("maillage_origine", origine)
+		# Les matières déjà posées (peau, tenue) restent : même ordre des surfaces.
+		var poses: Array[Material] = []
+		for i in corps.mesh.get_surface_count():
+			poses.append(corps.get_surface_override_material(i))
+		corps.mesh = copie
+		for i in poses.size():
+			corps.set_surface_override_material(i, poses[i])
+	var jeu := Maillot.normaliser(kit.jeu)
+	var blason: Variant = kit.get("blason") if kit.get("blason") is Dictionary else null
+	var cle_jeu := "motif|" + JSON.stringify([jeu, blason]) + "|"
+	var couleurs := couleurs_tenue(kit)
+	for i in corps.mesh.get_surface_count():
+		var nom := _nom_surface(corps.mesh, i)
+		if not couleurs.has(nom):
+			continue
+		if not _materiaux.has(cle_jeu + nom):
+			_materiaux[cle_jeu + nom] = _matiere_motif(nom, corps.mesh.surface_get_material(i), jeu, blason, couleurs)
+		corps.set_surface_override_material(i, _materiaux[cle_jeu + nom])
+	return true
+
+
+static func _matiere_motif(nom: String, source: Material, jeu: Dictionary, blason: Variant, couleurs: Dictionary) -> Material:
+	var zone: int = ZONES_MOTIF.get(nom, -1)
+	if zone < 0:
+		var aplat: Color = couleurs[nom]
+		if nom == "Collar":
+			aplat = Color(str(jeu.c3))
+		elif nom == "SockTurn":
+			aplat = couleur_revers(jeu)
+		var m := (source.duplicate() if source is StandardMaterial3D else StandardMaterial3D.new()) as StandardMaterial3D
+		m.albedo_color = aplat
+		m.albedo_texture = null
+		m.roughness = 0.5 if nom == "Shoes" else (0.7 if nom == "Sole" else 0.9)
+		m.metallic = 0.0
+		return m
+	var s := ShaderMaterial.new()
+	s.shader = _shader_motif
+	s.set_shader_parameter("zone", zone)
+	s.set_shader_parameter("manche", nom == "Shirt")
+	s.set_shader_parameter("manches", _index(Maillot.MANCHES, str(jeu.manches)))
+	s.set_shader_parameter("motif", _index(Maillot.MOTIFS, str(jeu.motif)))
+	s.set_shader_parameter("col", _index(Maillot.COLS, str(jeu.col)))
+	s.set_shader_parameter("chaussettes", _index(Maillot.CHAUSSETTES, str(jeu.chaussettes)))
+	for c: String in ["c1", "c2", "c3"]:
+		s.set_shader_parameter(c, Color(str(jeu[c])))
+	var short_ := Maillot.couleur_short(jeu)
+	s.set_shader_parameter("teinte_short", Color(short_))
+	s.set_shader_parameter("liseret_short", Color(str(jeu.c1 if short_ == jeu.c3 else jeu.c3)))
+	var ecu: Texture2D = Blason.texture(blason, BLASON_PX) if blason is Dictionary and zone == 0 else null
+	s.set_shader_parameter("avec_blason", ecu != null)
+	if ecu != null:
+		s.set_shader_parameter("blason", ecu)
+		s.set_shader_parameter("cadre_blason", cadre_blason(blason, str(jeu.blason)))
+	return s
