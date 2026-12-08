@@ -218,6 +218,57 @@ func douze(id: String) -> void:
 			var coupe := coupes(liste)
 			check(coupe.is_empty(), "Fenêtre : aucun texte coupé : %s" % ", ".join(coupe))
 		await capturer("final-douze-liste-1920.png")
+	await trente(id)
+
+## Libellés et pastilles d'une ligne qui se chevauchent.
+func chevauchements(ligne: Node) -> Array:
+	var morceaux: Array = []
+	for enfant in ligne.get_children():
+		if enfant is Label or (enfant is Panel and (enfant as Control).size.x > 20): morceaux.append(enfant)
+	var out: Array = []
+	for a in morceaux.size():
+		for b in range(a + 1, morceaux.size()):
+			if (morceaux[a] as Control).get_global_rect().grow(-1).intersects((morceaux[b] as Control).get_global_rect().grow(-1)):
+				out.append("%s / %s" % [morceaux[a].name, morceaux[b].name])
+	return out
+
+## Trente blessures (le maximum de l'historique), tous les types, une commotion en cours (« retour JJ/MM ») : à 1280,
+## la fenêtre « Toutes les blessures » montre les trente lignes, sans texte coupé ni chevauchement.
+func trente(id: String) -> void:
+	await taille_fenetre(Vector2i(1280, 720))
+	var j: Dictionary = Tests.lignes(app.model)[0].j
+	j["commotion"] = {"enCours": true, "retour": "2026-10-04"}
+	var types := ["commotion", "epaule", "ischios", "cheville", "croises", "cou", "cotes", "contusion", "genou", "mollet"]
+	var h: Array = [{"date": "2026-09-20", "fin": null, "type": "commotion", "semaines": 2, "cause": "match", "enCours": true}]
+	for i in range(1, 30):
+		var an := 2026 - int(i / 6)
+		var mois := 12 - (i % 6) * 2
+		h.append({"date": "%04d-%02d-02" % [an - 1, mois], "fin": "%04d-%02d-20" % [an - 1, mois], "type": types[i % types.size()], "semaines": 1 + i % 4, "cause": "entrainement" if i % 2 else "match", "enCours": false})
+	app.model.clubLife.testsPhysiques.historique[id] = h
+	Tests.ouvrir_fiche(app, id)
+	await settle(16)
+	var plus := found("FicheBlessuresToutes") as BaseButton
+	check(plus != null, "Trente blessures : « + N » présent")
+	if plus == null: return
+	plus.pressed.emit()
+	await settle(12)
+	var liste := found("FicheBlessuresListe")
+	check(liste != null and found("FicheBlessuresListeLigne30") != null, "Trente blessures : les trente lignes dans la fenêtre")
+	if liste == null: return
+	var panneau := found("FicheBlessuresListePanneau")
+	check(panneau != null and Rect2(Vector2.ZERO, Vector2(root.size)).encloses(panneau.get_global_rect()), "Fenêtre dans l'écran à 1280")
+	var coupe := coupes(liste)
+	check(coupe.is_empty(), "Fenêtre à 1280 : aucun texte coupé : %s" % ", ".join(coupe))
+	var dessus: Array = []
+	for i in range(1, 31):
+		var ligne := found("FicheBlessuresListeLigne%d" % i)
+		if ligne != null: dessus.append_array(chevauchements(ligne))
+	check(dessus.is_empty(), "Fenêtre à 1280 : aucun chevauchement : %s" % ", ".join(dessus))
+	var premiere := found("FicheBlessuresListeLigne1")
+	var lu := ""
+	for l in premiere.find_children("*", "Label", true, false): lu += (l as Label).text + " | "
+	check(lu.contains("retour 04/10") and lu.contains("Commotion"), "Commotion en cours : date du protocole (%s)" % lu)
+	await capturer("final-trente-liste-1280.png")
 
 func finir() -> void:
 	print("FICHE_BLESSURES %d controles, %d echec(s)" % [checks, failures.size()])

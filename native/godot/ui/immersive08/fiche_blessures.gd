@@ -263,23 +263,25 @@ static func _carte(card: Panel, app: Control, player: Dictionary, c: Dictionary,
 	if actif: R.pastille(ligne, x, 132, "En cours", R.ROUGE, "warning", "FicheBlessuresEtat%d" % i, 17)
 	else: R.pastille(ligne, x, 132, "Guéri · " + _date(str(e.get("fin", ""))).substr(0, 5), R.VERT, "check", "FicheBlessuresEtat%d" % i, 17)
 
-## Petite fenêtre « Toutes les blessures » (ouverte par « + N ») : tout l'historique en lignes, deux colonnes de 15.
+## Petite fenêtre « Toutes les blessures » (ouverte par « + N ») : tout l'historique en lignes.
 static func liste(page: Control, app: Control, player: Dictionary) -> void:
 	if page == null: return
 	var id := str(player.get("id", ""))
 	var h := historique(app.model, id)
 	var droite := hash(id + ":cote") % 2 == 0
-	var par_colonne := 15
-	var colonnes := 1 if h.size() <= par_colonne else 2
-	var lw := 940.0
-	var ligne_h := 60.0
-	var largeur := 56.0 + colonnes * lw + (colonnes - 1) * 24.0
-	var hauteur := 120.0 + mini(h.size(), par_colonne) * ligne_h + 24.0
+	# Lignes sur deux niveaux (date, gravité, état ; blessure, zone) : rien de coupé à 1280 où la police plancher élargit
+	# les mots. Dix lignes par colonne, trois colonnes au plus (l'historique en garde 30).
+	var par_colonne := 10
+	var colonnes := clampi(ceili(float(h.size()) / par_colonne), 1, 3)
+	var lw := 700.0
+	var ligne_h := 80.0
+	var largeur := 56.0 + colonnes * lw + (colonnes - 1) * 20.0
+	var hauteur := 100.0 + mini(h.size(), par_colonne) * ligne_h + 20.0
 	var fond := Fenetre.ouvrir(page, "FicheBlessuresListe", "TOUTES LES BLESSURES · %d" % h.size(), "heart", largeur, hauteur)
 	var i := 0
-	for e: Variant in h.slice(0, par_colonne * 2):
+	for e: Variant in h.slice(0, par_colonne * 3):
 		if not e is Dictionary: continue
-		var x := 28.0 + int(i / par_colonne) * (lw + 24.0)
+		var x := 28.0 + int(i / par_colonne) * (lw + 20.0)
 		var y := 100.0 + (i % par_colonne) * ligne_h
 		i += 1
 		var type := _type(e)
@@ -289,15 +291,19 @@ static func liste(page: Control, app: Control, player: Dictionary) -> void:
 		var ligne := D.rect(fond, Rect2(x, y, lw, ligne_h - 6), Charte.PANNEAU_3 if i % 2 == 1 else Charte.PANNEAU_2, 8)
 		ligne.name = "FicheBlessuresListeLigne%d" % i
 		D.rect(ligne, Rect2(0, 8, 4, ligne_h - 22), GRAVITES[g][1], 2)
-		D.text(ligne, 16, 36, _date(str(e.get("date", ""))), 19, Charte.IVOIRE_2, 700, 120)
+		# Haut : date, gravité · durée, état à droite.
+		D.text(ligne, 16, 30, _date(str(e.get("date", ""))), 18, Charte.IVOIRE_2, 700, R.largeur("00/00/0000", 18) + 6.0)
 		var duree := "%d sem." % semaines
 		if actif and type == "commotion": duree = ClubMail.duree_blessure(player, duree)
-		R.pastille(ligne, 146, 36, "%s · %s" % [GRAVITES[g][0], duree], GRAVITES[g][1], "", "", 16)
+		R.pastille(ligne, 28.0 + R.largeur("00/00/0000", 18), 30, "%s · %s" % [GRAVITES[g][0], duree], GRAVITES[g][1], "", "", 16)
+		var etat := "En cours" if actif else "Guéri · " + _date(str(e.get("fin", ""))).substr(0, 5)
+		R.pastille(ligne, lw - 12.0 - (R.largeur(etat, 16) + 26.0), 30, etat, R.ROUGE if actif else R.VERT, "", "", 16)
+		# Bas : blessure, zone à droite.
+		var zone := _zone(type, droite)
+		var zone_w := R.largeur(zone, 18, 600) + 6.0
+		D.text(ligne, lw - 14.0 - zone_w, 62, zone, 18, Charte.IVOIRE_3, 600, zone_w)
 		var libelle := ClubMail.injury_label(app.model, {"injuryType": type}) if not type.is_empty() else "Blessure"
-		D.text(ligne, 360, 36, libelle, 21, R.ROUGE if actif else Charte.IVOIRE, 700, 320)
-		D.text(ligne, 690, 36, _zone(type, droite), 18, Charte.IVOIRE_3, 600, 120)
-		if actif: R.pastille(ligne, 816, 36, "En cours", R.ROUGE, "", "", 16)
-		else: R.pastille(ligne, 816, 36, "Guéri · " + _date(str(e.get("fin", ""))).substr(0, 5), R.VERT, "", "", 16)
+		D.text(ligne, 16, 62, libelle, 21, R.ROUGE if actif else Charte.IVOIRE, 700, lw - 14.0 - zone_w - 12.0 - 16.0)
 
 ## Traits des fiches vers leur zone : [bord de la fiche, coude, zone, couleur] en unités du gabarit.
 class Liens extends Control:
