@@ -279,7 +279,7 @@ static func _pastille_absents(app: Control, f: Dictionary, i: int, n: int) -> Co
 	b.pressed.connect(func(): _agenda()._detail(app, f))
 	porte.add_child(b)
 	var placer := func():
-		var taille := Vector2(minf(C.px(60), porte.size.x - 2), maxf(24.0, C.px(40)))
+		var taille := Vector2(maxf(C.TARGET_MIN, minf(C.px(60), porte.size.x - 2)), maxf(C.TARGET_MIN, C.px(40)))
 		b.position = (porte.size - taille) / 2.0
 		b.size = taille
 	porte.resized.connect(placer)
@@ -399,7 +399,8 @@ static func _frise_joueur(app: Control, j: Dictionary, isos: Array) -> Control:
 				# Aucun match manqué : posé entre les deux rencontres, ou au bord quand la période vient après la dernière.
 				w = minf(maxf(pas * 1.2, float(e.barre.get_meta("largeur_texte")) + C.px(90)), zone.size.x)
 				x = e.a * pas - w / 2.0
-			w = minf(w, zone.size.x - C.px(10))
+			# Une période d'un seul match reste cliquable en 720p.
+			w = maxf(C.TARGET_MIN, minf(w, zone.size.x - C.px(10)))
 			x = clampf(x, 0.0, maxf(0.0, zone.size.x - w))
 			var ligne := 0
 			while places.any(func(r: Dictionary): return r.ligne == ligne and x < r.fin and r.x < x + w): ligne += 1
@@ -407,7 +408,7 @@ static func _frise_joueur(app: Control, j: Dictionary, isos: Array) -> Control:
 		var lignes := 1
 		for r: Dictionary in places: lignes = maxi(lignes, int(r.ligne) + 1)
 		var ecart := 2.0
-		var h := minf(C.px(48), (zone.size.y - ecart * (lignes - 1)) / lignes)
+		var h := minf(maxf(C.TARGET_MIN, C.px(48)), (zone.size.y - ecart * (lignes - 1)) / lignes)
 		var y := (zone.size.y - h * lignes - ecart * (lignes - 1)) / 2.0
 		for r: Dictionary in places:
 			r.barre.position = Vector2(r.x, y + r.ligne * (h + ecart))
@@ -424,7 +425,7 @@ static func _nom_joueur(app: Control, pid: String, nom: String, id: String, larg
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var voulu: float = C.EXTRA_BOLD.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(taille)).x + 6.0
-	b.custom_minimum_size = Vector2(minf(voulu, largeur), maxi(24, C.px(34)))
+	b.custom_minimum_size = Vector2(minf(voulu, largeur), maxf(C.TARGET_MIN, C.px(34)))
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", C.EXTRA_BOLD)
 	b.add_theme_font_size_override("font_size", C.font_px(taille))
