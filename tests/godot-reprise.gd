@@ -19,7 +19,12 @@ func response() -> void:
 	await settle()
 	check(not app.waiting and app.bridge.last_response_ok,"Réponse du vrai moteur : "+app.last_error)
 func press(button: BaseButton) -> void:
+	var nom := String(button.name)
 	button.grab_focus(); await settle()
+	# La création du manager (étape « Toi », 07/12) redessine l'écran quand ses aperçus arrivent : bouton retrouvé.
+	if not is_instance_valid(button) or not button.is_inside_tree(): button = app.find_child(nom,true,false) as BaseButton
+	check(button != null,"Bouton toujours là : "+nom)
+	if button == null: return
 	button.pressed.emit(); await settle()
 func capture(name: String) -> void:
 	if DisplayServer.get_name()=="headless": return
@@ -84,6 +89,10 @@ func check_options_layout() -> void:
 		for scroll: ScrollContainer in app.find_child("CarnetCreation",true,false).find_children("*","ScrollContainer",true,false):
 			check(not scroll.get_v_scroll_bar().visible,"Aucun défilement vertical (%s) à %dx%d" % [scroll.name,root.size.x,root.size.y])
 func run() -> void:
+	# Une erreur de script arrête la suite sans quitter : sortie en échec avant la limite de la batterie.
+	create_timer(240.0).timeout.connect(func():
+		printerr("FAIL: suite non terminée en 240 s")
+		quit(1))
 	root.size=window_size()
 	app=load("res://main.tscn").instantiate(); root.add_child(app)
 	var deadline := Time.get_ticks_msec()+90000
@@ -196,6 +205,10 @@ func run() -> void:
 	if open_button != null: await press(open_button)
 	var panel := app.find_child("RepriseDecision",true,false)
 	check(panel!=null,"Décision de reprise dans la Préparation")
+	# La reprise tient en trois onglets (08/12/2026) : date, matchs amicaux, stage.
+	var onglet_date := app.find_child("RepriseOnglet_date",true,false) as Button
+	check(onglet_date!=null,"Onglet de la date de reprise")
+	if onglet_date != null: await press(onglet_date)
 	check(app.find_child("RepriseGabi",true,false)!=null,"Conseil de Gabi")
 	check(app.find_child("RepriseInternationals",true,false)!=null,"Internationaux en congés visibles")
 	var option := app.find_child("RepriseOption_2026-07-20",true,false) as Button
@@ -207,11 +220,13 @@ func run() -> void:
 	check(app.find_child("RepriseDialog",true,false)!=null,"La sous-page de reprise reste ouverte après le choix")
 	await capture("reprise-decision")
 	# Décisions de la préparation (16/11/2026) : « Continuer » s'arrête le jour de la reprise et ouvre la fenêtre.
-	var amicaux := app.find_child("RepriseDecision_amicaux",true,false)
-	check(amicaux!=null and app.find_child("RepriseDecision_stage",true,false)!=null,"Programme des amicaux et stage proposés")
-	var title := app.find_child("RepriseDecisionTitle_amicaux",true,false) as Label
-	check(title!=null and title.text.contains("À DÉCIDER AVANT LE LUNDI 20 JUILLET"),"Échéance du programme affichée : "+(title.text if title else ""))
-	check(app.find_child("RepriseDecisionGabi_amicaux",true,false)!=null,"Conseil de Gabi pour les amicaux")
+	var onglet := app.find_child("RepriseOnglet_amicaux",true,false) as Button
+	check(onglet!=null and onglet.text.contains("AVANT LE 20/07"),"Échéance du programme sur l’onglet : "+(onglet.text if onglet else ""))
+	if onglet != null: await press(onglet)
+	check(app.find_child("RepriseDecision_amicaux",true,false)!=null and app.find_child("AmicalGabiTout",true,false)!=null,"Amicaux proposés, Gabi peut choisir")
+	var onglet_stage := app.find_child("RepriseOnglet_stage",true,false) as Button
+	if onglet_stage != null: await press(onglet_stage)
+	check(app.find_child("RepriseDecision_stage",true,false)!=null,"Stage proposé")
 	if app.find_child("RepriseDialog",true,false) != null:
 		app.management_ui.preparation.sub = ""
 		app._render()
@@ -235,6 +250,8 @@ func run() -> void:
 		await press(rodage); await response()
 	var chosen: Array = app.model.clubLife.reprise.decisions.filter(func(d): return d.key=="amicaux")
 	check(not chosen.is_empty() and str(chosen[0].selected)=="rodage","Programme retenu par le moteur")
+	onglet_stage = app.find_child("RepriseOnglet_stage",true,false) as Button
+	if onglet_stage != null: await press(onglet_stage)
 	var staff := app.find_child("RepriseDecisionStaff_stage",true,false) as Button
 	check(staff!=null,"Stage : confier à Gabi")
 	if staff != null:
@@ -242,7 +259,7 @@ func run() -> void:
 	var camp: Array = app.model.clubLife.reprise.decisions.filter(func(d): return d.key=="stage")
 	check(not camp.is_empty() and str(camp[0].selected)=="equilibre" and bool(camp[0].staff),"Stage confié à Gabi (choix prudent)")
 	await settle()
-	var block := app.find_child("RepriseDecision_amicaux",true,false) as Control
+	var block := app.find_child("RepriseDecision_stage",true,false) as Control
 	var scroll := app.find_child("RepriseScroll",true,false) as ScrollContainer
 	if scroll != null and block != null: scroll.ensure_control_visible(block)
 	await settle()

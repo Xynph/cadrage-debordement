@@ -1195,7 +1195,7 @@ function createBridge(options={}){
   const versionContrats=run('CONTRACT_RULES_VERSION');
   // Lignes où la reprise suivante peut retenir son défaut (premier lundi encore possible) : marquées ;
   // sans marque (journal de la base), le rejeu garde la date habituelle (reprise.cjs, retainNextDefault).
-  const REPRISE_DEFAUT=new Set(['reprise_decide','reprise_youth','advance_day']);
+  const REPRISE_DEFAUT=new Set(['reprise_decide','reprise_youth','reprise_amical','advance_day']);
   // Règles de renvoi des entraîneurs IA (club-directions.cjs) : ligne sans marque = règles d'origine (1).
   const versionDirection=run('nativeClubDirections.RULES');
   // `banc` : règles des remplacements des rencontres créées par la commande (dist/rugby.js, BANC_VERSION).
