@@ -118,7 +118,9 @@ class Fil extends Control:
 			var t := str(mk.get("etiquette", ""))
 			if t.is_empty(): continue
 			var dessus := int(mk.equipe) == 0
-			draw_string(police, c + Vector2(-police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x / 2.0, -10.0 * e if dessus else taille + 8.0 * e), t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, couleur)
+			var large := police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+			# Dessous : à droite du trait vertical de la marche, qui sinon barre la minute.
+			draw_string(police, Vector2(c.x - large / 2.0 if dessus else minf(c.x + 5.0 * e, size.x - large), c.y + (-10.0 * e if dessus else taille + 8.0 * e)), t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, couleur)
 
 ## Couleur d'un camp dans le bilan : notre équipe en vert clair, l'adversaire en bleu.
 func couleur_camp(cote: int) -> Color:

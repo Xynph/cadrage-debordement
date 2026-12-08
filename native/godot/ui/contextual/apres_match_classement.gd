@@ -82,7 +82,7 @@ const LARGEURS := [30, 30, 0, 30, 30, 30, 30, 50, 38, 40, 112]
 
 func _cellule(texte: String, k: int, couleur: Color = Charte.IVOIRE, police: Font = Charte.TEXTE, taille: float = 13) -> Label:
 	var l := _texte(texte, taille, couleur, police)
-	if LARGEURS[k] > 0: l.custom_minimum_size.x = _d(LARGEURS[k])
+	if LARGEURS[k] > 0: l.custom_minimum_size.x = maxi(_d(LARGEURS[k]), 112) if k == 10 else _d(LARGEURS[k])
 	else: C.fill(l)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if k in [1, 3, 4, 5, 6, 7, 9] else HORIZONTAL_ALIGNMENT_LEFT
 	l.clip_text = true
