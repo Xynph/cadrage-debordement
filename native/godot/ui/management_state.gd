@@ -96,8 +96,14 @@ static func sync(app:Control,reset:bool=false) -> void:
 		app.roster_filter="Tous";app.roster_sort="Poste";app.selected_player=""
 	var squad_ids:Array=app.model.get("squad",[]).map(func(p):return str(p.id))
 	var market_ids:Array=app.model.get("market",[]).map(func(p):return str(p.id))
-	# Mémoire du comparateur : joueurs de l’effectif ou du marché.
-	app.management_ui.compare=app.management_ui.compare.filter(func(id):return id in squad_ids or id in market_ids).slice(0,2)
+	# Mémoire du comparateur : joueurs de l’effectif, du marché ou d’un autre club (marché entre clubs, 08/12/2026).
+	var autres:Dictionary={}
+	if not app.management_ui.compare.all(func(id):return id in squad_ids or id in market_ids):
+		var candidats:Variant=app.model.get("clubLife",{}).get("interclubMarket",{}).get("candidates",[])
+		if candidats is Array:
+			for c:Variant in candidats:
+				if c is Dictionary and str(c.get("id","")) in app.management_ui.compare: autres[str(c.id)]=true
+	app.management_ui.compare=app.management_ui.compare.filter(func(id):return id in squad_ids or id in market_ids or autres.has(str(id))).slice(0,2)
 	var career_data: Variant=app.model.get("clubLife",{}).get("managerCareer")
 	if career_data is Dictionary and career_data.get("watch") is Array:
 		app.management_ui.shortlist=career_data.watch.map(func(id):return str(id))

@@ -173,14 +173,14 @@ func executer() -> void:
 	var marche := noeud(app, "InterclubMarket") as Control
 	verifier(marche != null and marche.is_visible_in_tree(), "marché entre clubs ouvert (page)")
 	if marche != null:
+		# Variante C (08/12) : on écrit « transferts », jamais « mutations » (texte du moteur remplacé à l'affichage, même date).
 		var periode := noeud(marche, "InterclubWindow") as Control
-		verifier(periode != null and periode.tooltip_text == str(attendu.interclubNote) and periode.tooltip_text.contains("1er mai"), "période des mutations : " + ("" if periode == null else periode.tooltip_text))
-		var filtre := noeud(marche, "InterclubPreContractFilterLien") as Button
-		verifier(filtre != null, "filtre des fins de contrat")
-		if filtre != null: filtre.pressed.emit()
-		await poser(8)
-		marche = noeud(app, "InterclubMarket") as Control
-		verifier(bool(Marche.etat(app).fins), "filtre des fins de contrat actif")
+		var note_attendue := str(load("res://ui/immersive08/transfert_kit.gd").sans_mutations(str(attendu.interclubNote)))
+		verifier(periode != null and periode.tooltip_text == note_attendue and periode.tooltip_text.contains("1er mai") and not periode.tooltip_text.to_lower().contains("mutation"), "période des transferts : " + ("" if periode == null else periode.tooltip_text))
+		verifier(periode != null and not texte(periode, "InterclubWindowTexte").to_lower().contains("mutation"), "pastille « Transferts » (jamais « mutations »)")
+		# Plus de filtre « Fins de contrat » : les joueurs en fin de contrat ont leur section « Libres l'été prochain · pré-contrat ».
+		var section := noeud(marche, "InterclubSection_libres") as Control
+		verifier(section != null and int(section.get_meta("n", 0)) >= 1, "section des fins de contrat (pré-contrat)")
 		var etat_signe := noeud(marche, "InterclubEtat_" + str(attendu.signe.id).validate_node_name()) as Control
 		verifier(etat_signe != null and str(etat_signe.get_meta("etat", "")) == "signe" and etat_signe.tooltip_text == str(attendu.signe.label), "pré-contrat signé : " + ("" if etat_signe == null else etat_signe.tooltip_text))
 		verifier(str(attendu.signe.label).contains("1er juillet"), "arrivée au 1er juillet")
@@ -197,6 +197,7 @@ func executer() -> void:
 		var devis: Dictionary = attendu.devis.preContract
 		verifier(texte(app, "PreContractArriveeTexte").contains("1er juillet"), "arrivée écrite : " + texte(app, "PreContractArriveeTexte"))
 		verifier(noeud(app, "PreContractSansIndemnite") != null, "sans indemnité")
+		verifier(texte(app, "PreContractCalendrierTitre") == "CALENDRIER DES TRANSFERTS", "vue du pré-contrat : « transferts », jamais « mutations » (" + texte(app, "PreContractCalendrierTitre") + ")")
 		verifier(noeud(app, "PreContractAnnees_1") != null, "durée en pastilles")
 		var cran := noeud(app, "PreContractCran_0") as Button
 		var carte := noeud(app, "PreContractCran_0_carte") as Control

@@ -101,7 +101,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var fond := D.rect(cadre, Rect2(corps.position.x, corps.position.y + dy, corps.size.x, 6.0 * LIGNE + 12.0), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_vente_recap"
 	fond.set_meta("etat", etat)
-	var rangees := [["shield", "Club acheteur"], ["money", "Offre"], ["rating", "Reviendra au budget"], ["people", "Effectif après"], ["heart", "Climat"], ["calendar", "Mutations"]]
+	var rangees := [["shield", "Club acheteur"], ["money", "Offre"], ["rating", "Reviendra au budget"], ["people", "Effectif après"], ["heart", "Climat"], ["calendar", "Transferts"]]
 	for i in rangees.size():
 		var y := 6.0 + i * LIGNE
 		if i > 0: D.line(fond, Vector2(20, y), Vector2(corps.size.x - 20, y), Charte.FILET)
@@ -270,7 +270,7 @@ static func _mutations(app: Control, fond: Control, y: float, offre: Dictionary,
 	elif not accord.is_empty(): arrivee = str(accord.get("arrivee", "immediate"))
 	var ouverte := bool(fenetre.get("open", true))
 	var x := 380.0
-	x += T.pastille(fond, x, y + 16, "Ouvertes" if ouverte else "Fermées", Pieces.VERT if ouverte else Pieces.ROUGE, "check" if ouverte else "lock", "Transfert_vente_mutations") + 12.0
+	x += T.pastille(fond, x, y + 16, "Ouverts" if ouverte else "Fermés", Pieces.VERT if ouverte else Pieces.ROUGE, "check" if ouverte else "lock", "Transfert_vente_mutations") + 12.0
 	var immediat := arrivee == "immediate"
 	T.pastille(fond, x, y + 16, "Départ immédiat" if immediat else "Accord effectif au " + arrivee, Pieces.TURQUOISE if immediat else Pieces.ORANGE, "arrow", "Transfert_vente_depart")
 
@@ -290,7 +290,7 @@ static func _actions(app: Control, cadre: Control, zone: Rect2, offre: Dictionar
 	accepter.disabled = not accepter_ok
 	if not accepter_ok:
 		var raison := str((offre.get("accept", {}) as Dictionary).get("reason", "")) if offre.get("accept") is Dictionary else ""
-		T.pastille(fond, 24, zone.size.y - 38, "Acceptation bloquée", Pieces.ROUGE, "lock", "Transfert_vente_bloque", Callable(), raison)
+		T.pastille(fond, 24, zone.size.y - 38, "Acceptation bloquée", Pieces.ROUGE, "lock", "Transfert_vente_bloque", Callable(), T.sans_mutations(raison))
 	# Demander plus : trois paliers.
 	var contre: Dictionary = offre.get("counter", {}) if offre.get("counter") is Dictionary else {}
 	var disponible := bool(contre.get("available", false))

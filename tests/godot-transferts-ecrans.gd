@@ -249,14 +249,15 @@ func offre_depuis_le_dossier() -> void:
 		for ligne: Node in app.root_content.find_children("InterclubLigne_*", "Button", true, false): ids.append(str(ligne.get_meta("player_id", "")))
 		return ids
 	# Règle de Léo (09/12) : le niveau d'un joueur jamais observé reste inconnu (la lettre d'un joueur observé : niveau_observe).
+	# Variante C (08/12) : la lettre est une pastille ronde du staff (méta « lettre »), « ? » quand le staff ne sait rien.
 	var inconnus := 0
 	var devines: Array = []
-	for etiquette: Node in app.root_content.find_children("InterclubNiveau_*", "Label", true, false):
+	for etiquette: Node in app.root_content.find_children("InterclubNiveau_*", "", true, false):
 		var joueur := str(etiquette.get_parent().get_meta("player_id", ""))
 		if str(candidat_marche(joueur).get("knowledge", {}).get("stage", "")) != "unobserved": continue
 		inconnus += 1
-		if (etiquette as Label).text != "—": devines.append("%s %s" % [joueur, (etiquette as Label).text])
-	check(inconnus >= 1 and devines.is_empty(), "Marché entre clubs : jamais observé = « — » en colonne Niv. (%d lignes, %s)" % [inconnus, str(devines.slice(0, 3))])
+		if str(etiquette.get_meta("lettre", "")) != "?": devines.append("%s %s" % [joueur, str(etiquette.get_meta("lettre", ""))])
+	check(inconnus >= 1 and devines.is_empty(), "Marché entre clubs : jamais observé = « ? » en colonne Niv. (%d lignes, %s)" % [inconnus, str(devines.slice(0, 3))])
 	var avant: Array = ordre.call()
 	check(await press("InterclubTri_niveau"), "Marché entre clubs : en-tête Niv. cliquable")
 	await settle(10)
