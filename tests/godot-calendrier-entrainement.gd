@@ -145,13 +145,23 @@ func run() -> void:
 	await layout(1920,1080)
 	if view()==null: app.bridge.stop(); quit(1); return
 	await gestes(1920)
-	# Jour de match : seule l'activation.
-	var matchs: Array=camps().semaines[1].jours.filter(func(j: Dictionary): return j.match!=null)
-	if not matchs.is_empty():
+	# Jour de match : seule l'activation. On avance jusqu'à la première semaine qui en a un.
+	var rang:=-1
+	for i in range(1,camps().semaines.size()):
+		if rang<0 and camps().semaines[i].jours.any(func(j: Dictionary): return j.match!=null): rang=i
+	check(rang>0,"Une semaine de match dans la vue")
+	if rang>0:
+		for i in rang-1: await click("TrainingCalendarNext")
+		var matchs: Array=camps().semaines[rang].jours.filter(func(j: Dictionary): return j.match!=null)
 		var jm:=str(matchs[0].date)
 		check(view().permis({"id":"","date":"","kind":"speed","label":"Activation","cibles":["avants","arrieres"],"jourDeMatch":true},jm,"avants") or not matchs[0].avants.is_empty(),"Activation permise le jour du match")
 		check(not view().permis({"id":"","date":"","kind":"strength","label":"Force","cibles":["avants","arrieres"],"jourDeMatch":false},jm,"avants"),"Force refusée le jour du match")
 		check(found("TrainingMatch_"+jm)!=null,"Match visible")
+		var dossier:=OS.get_environment("CD_CAPTURE_DIR")
+		if not dossier.is_empty():
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(dossier.path_join("calendrier-match-1920.png"))
+		for i in rang-1: await click("TrainingCalendarPrev")
 	# L'adjoint : un clic, état visible.
 	check(found("TrainingAssistantFace")!=null and found("TrainingAssistantName")!=null,"Visage et nom de l'adjoint")
 	await click("TrainingFollowAssistant")

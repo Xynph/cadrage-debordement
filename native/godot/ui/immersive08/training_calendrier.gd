@@ -195,7 +195,7 @@ func _semaine(s: Dictionary, indice: int, y: float) -> void:
 		etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var lignes: PackedStringArray = str(NOMS_LIGNE[LIGNES[l]]).split("\n")
 		for k in lignes.size():
-			var t := D.text(etiquette, 4, h / 2.0 + 10 + (k - (lignes.size() - 1) / 2.0) * 32, lignes[k], 28, Charte.ENCRE, 800, 156, HORIZONTAL_ALIGNMENT_CENTER)
+			var t := D.text(etiquette, 82, h / 2.0 + 10 + (k - (lignes.size() - 1) / 2.0) * 32, lignes[k], 28, Charte.ENCRE, 800, 156, HORIZONTAL_ALIGNMENT_CENTER)
 			t.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 	for i in s.jours.size():
 		_jour(s, s.jours[i], i, X_JOURS + i * PAS_JOUR, y)
@@ -543,6 +543,8 @@ func _bouton(parent: Control, r: Rect2, texte: String, id: String, teinte: Color
 	for e: Array in [["normal", fond], ["hover", fond.lerp(teinte, .18)], ["pressed", fond.lerp(teinte, .3)], ["hover_pressed", fond.lerp(teinte, .3)], ["disabled", fond]]:
 		var boite := _plat(e[1], teinte, 2)
 		boite.set_corner_radius_all(rayon)
+		boite.content_margin_left = C.px(22)
+		boite.content_margin_right = C.px(16)
 		b.add_theme_stylebox_override(e[0], boite)
 	var focus := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2)
 	focus.set_corner_radius_all(rayon)
@@ -550,7 +552,7 @@ func _bouton(parent: Control, r: Rect2, texte: String, id: String, teinte: Color
 	b.text = texte
 	b.clip_text = true
 	b.add_theme_font_override("font", C.Charte.TITRE_FICHE)
-	b.add_theme_font_size_override("font_size", C.font_px(40 if texte.length() == 1 else 26))
+	b.add_theme_font_size_override("font_size", C.font_px(40 if texte.length() == 1 else 26 if texte.length() <= 20 else 20))
 	var encre: Color = Charte.ENCRE if plein else teinte
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(k, encre)
 	b.add_theme_color_override("font_disabled_color", Color(encre, .45))
