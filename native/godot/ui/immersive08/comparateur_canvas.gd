@@ -142,7 +142,8 @@ static func _tete(app: Control, page: Control, i: int, x: float, joueur: Diction
 	D.place(vignette, Rect2(L_CARTE - 14 - cote if droite else 14.0, 10, cote, cote))
 	# Nom : marque de la toile (● / ■) puis le nom court ; clic = fiche, survol = carte joueur.
 	var bord := 14.0 + cote + 22.0
-	var l_nom := L_CARTE - bord - l_choix - 40.0
+	# Marge de droite du nom : le (i) posé après lui doit tenir avant « Changer ».
+	var l_nom := L_CARTE - bord - l_choix - 96.0
 	var marque := D.text(carte, L_CARTE - bord if droite else bord, 52, Radar.MARQUES[i], 26, couleur, 800, 30, HORIZONTAL_ALIGNMENT_RIGHT if droite else HORIZONTAL_ALIGNMENT_LEFT)
 	marque.name = "ComparateurMarque" + str(i)
 	var nom := Button.new()

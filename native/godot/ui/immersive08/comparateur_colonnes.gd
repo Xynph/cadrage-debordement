@@ -202,7 +202,9 @@ static func _actions(app: Control, panneau: Control, joueur: Dictionary, k: int,
 	if propre:
 		var original := _original(app, "squad", id)
 		boutons.append(["Fiche", "ComparateurFiche%d" % k, func(): app.navigation_controller.open_entity({"kind": "player", "id": id}), false, false])
-		boutons.append(["Prolonger", "ComparateurProlonger%d" % k, func(): app.SquadViews.contract(app, original, false), verrou or original.is_empty(), false])
+		# Même règle que la fiche joueur : prolongation fermée par le moteur = bouton grisé, motif en infobulle.
+		var renewal: Dictionary = original.get("renewal", {}) if original.get("renewal") is Dictionary else {}
+		boutons.append(["Prolonger", "ComparateurProlonger%d" % k, func(): app.SquadViews.contract(app, original, false), verrou or not renewal.get("available", false), false, str(renewal.get("reason", ""))])
 	else:
 		var original := _original(app, "market", id)
 		var T: Script = load("res://ui/immersive08/transfert_kit.gd")
@@ -225,6 +227,7 @@ static func _actions(app: Control, panneau: Control, joueur: Dictionary, k: int,
 		var b: Array = boutons[i]
 		var bouton := Kit.bouton_ivoire(panneau, Rect2(x, y, largeurs[i], 46), str(b[0]), b[2], str(b[1]))
 		bouton.disabled = bool(b[3])
+		if b.size() > 5: bouton.tooltip_text = str(b[5])
 		bouton.set_meta("player_id", id)
 		if bool(b[4]): _plein(bouton, Radar.COULEURS[1])
 		x += float(largeurs[i]) + 14.0

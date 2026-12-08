@@ -283,6 +283,11 @@ func maquette_a(mine_id: String, target_id: String, tag: String, actions: bool) 
 	app.management_ui.compare=[mine_id,target_id]
 	app._render(false)
 	await settle(16)
+	await prolonger_comme_la_fiche(mine_id,tag)
+	# Le (i) du nom de gauche reste à côté de « Changer », sans le recouvrir.
+	var info := named("CarteJoueurInfo_"+mine_id.validate_node_name())
+	var changer := named("ComparateurJoueur0")
+	check(info!=null and changer!=null and not info.get_global_rect().intersects(changer.get_global_rect()),"A %s : le (i) du nom de gauche ne chevauche pas « Changer » (%s / %s)" % [tag,str(info.get_global_rect()) if info!=null else "absent",str(changer.get_global_rect()) if changer!=null else "absent"])
 	if actions:
 		# Actions vers les vrais écrans : Fiche (fiche complète), Prolonger (négociation), Approcher (écran de transfert).
 		await click(named("ComparateurFiche0"),"Fiche")
@@ -291,11 +296,22 @@ func maquette_a(mine_id: String, target_id: String, tag: String, actions: bool) 
 		app.management_ui.compare=[mine_id,target_id]
 		load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app)
 		await settle(16)
-		var prolonger := named("ComparateurProlonger0") as Button
-		if prolonger!=null and not prolonger.disabled:
-			await click(prolonger,"Prolonger")
-			check(app.get_node_or_null("ContractOffer")!=null,"Prolonger : la négociation de prolongation s'ouvre")
-			await close_dialogs()
+		# Prolonger au vrai clic : un joueur dont le moteur ouvre réellement la prolongation.
+		var ouverts: Array = app.model.get("squad",[]).filter(func(p: Dictionary): return bool((p.get("renewal",{}) as Dictionary).get("available",false)))
+		check(not ouverts.is_empty(),"Prolonger : un joueur de l'effectif est prolongeable")
+		if not ouverts.is_empty():
+			app.management_ui.compare=[str(ouverts[0].id),target_id]
+			app._render(false)
+			await settle(16)
+			var prolonger := named("ComparateurProlonger0") as Button
+			check(prolonger!=null and not prolonger.disabled,"Prolonger : actif pour un joueur prolongeable")
+			if prolonger!=null and not prolonger.disabled:
+				await click(prolonger,"Prolonger")
+				check(app.get_node_or_null("ContractOffer")!=null,"Prolonger : la négociation de prolongation s'ouvre")
+				await close_dialogs()
+			app.management_ui.compare=[mine_id,target_id]
+			app._render(false)
+			await settle(16)
 		var approcher := named("ComparateurApprocher1") as Button
 		check(approcher!=null,"Bouton Approcher de la piste")
 		if approcher!=null and not approcher.disabled:
@@ -323,6 +339,27 @@ func maquette_a(mine_id: String, target_id: String, tag: String, actions: bool) 
 		await click(depuis_rapport,"Rapport du recruteur "+tag+" : Comparer")
 		check(app.route=="Comparateur" and app.management_ui.compare.has(target_id),"Rapport du recruteur "+tag+" : la piste rejoint le comparateur "+str(app.management_ui.compare))
 	await close_dialogs()
+
+## « Prolonger » suit la règle de la fiche joueur : grisé (motif en infobulle) tant que renewal.available est faux
+## (pré-contrat signé ailleurs, discussion rompue, contrat trop long), actif sinon.
+func prolonger_comme_la_fiche(mine_id: String, tag: String) -> void:
+	var joueur: Dictionary = {}
+	for p: Dictionary in app.model.get("squad",[]):
+		if str(p.get("id",""))==mine_id: joueur=p
+	check(not joueur.is_empty(),"Prolonger "+tag+" : joueur retrouvé dans l'effectif")
+	if joueur.is_empty(): return
+	var avant: Variant = joueur.get("renewal")
+	for ouverte: bool in [false,true]:
+		var motif := "" if ouverte else "Il a déjà signé ailleurs."
+		joueur["renewal"]={"available":ouverte,"reason":motif}
+		app._render(false)
+		await settle(12)
+		var bouton := named("ComparateurProlonger0") as Button
+		check(bouton!=null and bouton.disabled==(not ouverte),"Prolonger %s : %s quand renewal.available=%s" % [tag,"actif" if ouverte else "grisé",str(ouverte)])
+		check(bouton!=null and bouton.tooltip_text==motif,"Prolonger %s : motif en infobulle (« %s »)" % [tag,bouton.tooltip_text if bouton!=null else "absent"])
+	joueur["renewal"]=avant
+	app._render(false)
+	await settle(12)
 
 func finish() -> void:
 	print("COMPARATEUR ÉCRANS : %d contrôles ; %d échecs" % [checks,failures])
