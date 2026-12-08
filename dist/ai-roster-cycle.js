@@ -613,7 +613,11 @@ function aiRosterSmallClubPlayer(slot,index){
  // Carrière récente : nom de la nation que le jeu donne à ce joueur, unique parmi les joueurs libres.
  if(typeof nativeNomsNationalite!=='undefined'&&nativeNomsNationalite.actif(S)){const name=nativeNomsNationalite.joueur(id,new Set((S.economy.freeAgents||[]).map(q=>q.name)));if(name)p.name=name}
  p.salary=Math.max(2000,Math.round((p.rating-45)*230/100)*100);
- delete p.skills;ensureSkills(p);delete p.dev;ensureDevelopment(p);
+ delete p.skills;ensureSkills(p);
+ // Qualités au niveau du joueur, comme les jeunes du centre (youthSkillsAtLevel) : sans cela elles dépassaient son niveau
+ // d'une douzaine de points (des « S+ » au salaire d'un joueur moyen). Ligne de journal sans marque « vedettes » : comme avant.
+ if(!globalThis.nativeAncienVedettes&&typeof youthSkillsAtLevel==='function')youthSkillsAtLevel(p);
+ delete p.dev;ensureDevelopment(p);
  p.dev.potential=Math.max(p.rating,Math.min(94,p.rating+4+(h>>>10)%15));
  p.formerClub='Bassin des petits clubs (simulation abstraite)';
  return p;

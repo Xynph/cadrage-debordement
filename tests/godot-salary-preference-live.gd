@@ -184,7 +184,8 @@ func run() -> void:
 	check(not app.model.is_empty(),"Vraie application prête")
 	app.timer.stop()
 	# Accord de Léo via le directeur, 30/11 : carrière Monde (l'offre à une piste passe par les affaires, réservées au Monde).
-	app._command("new_career",{"mode":"world-champ","club":102,"start":"veille"});await wait_response()
+	# Club 29 et non 102 : au 102, tous les joueurs libres à plus de 2 000 € refusent de venir (vedettes-petits-clubs.cjs).
+	app._command("new_career",{"mode":"world-champ","club":29,"start":"veille"});await wait_response()
 	if not await Rooms.settle_club_meetings(app,self,check):await app._close(1);return
 	var person: Dictionary=app.model.squad[0]
 	app.selected_player=str(person.id);app._navigate("Effectif");await settle()

@@ -106,6 +106,9 @@ function rejouer(sansRepere) {
     const producteur = ouvrirProfil(racine);
     const journal = createJournal(profileDir(racine));
     const fichier = path.join(profileDir(racine), 'donnees.json');
+    // Carrière de départ du moteur parent, comme ses lignes (sans marque « vedettes ») : les joueurs libres des petits
+    // clubs gardent leurs qualités d'avant ; l'empreinte reste celle d'avant ce lot.
+    producteur.bridge.vm.run('globalThis.nativeAncienVedettes=true');
     try { preparer(producteur); } finally { producteur.fermer(); }
 
     const base = fs.readFileSync(fichier);

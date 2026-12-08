@@ -15,7 +15,7 @@ const ouvrirPartie = dataDir => ouvrir({ dataDir, journal: true, savePolicy: 'mo
   testVm: true, leanModel: true, hebdomadaire: true });
 const racine = () => fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-rejeu-accord-'));
 const retirer = dataDir => fs.rmSync(dataDir, { recursive: true, force: true });
-let profil, base;
+let profil, base, fort;
 
 before(() => {
   const dataDir = racine();
@@ -30,13 +30,19 @@ before(() => {
     jeu.call('save');
     profil = fs.readFileSync(path.join(dataDir, 'PrototypeGodot', 'donnees.json'));
     base = journal.sha256(profil);
+    // Nouvelle ligne de journal : le joueur visé refuse le club 102 tel quel (vedettes-petits-clubs.cjs). Même profil avec
+    // un XV un peu plus fort (+2 : sa demande reste la même) pour qu'il vienne ; les journaux d'origine gardent leur profil.
+    jeu.bridge.vm.run('for (const p of club().players.slice().sort((a, b) => b.rating - a.rating).slice(0, 15)) { p.rating += 2; if (p.dev) p.dev.potential = Math.max(p.dev.potential, p.rating); }');
+    jeu.call('save');
+    const renforce = fs.readFileSync(path.join(dataDir, 'PrototypeGodot', 'donnees.json'));
+    fort = { profil: renforce, base: journal.sha256(renforce) };
   } finally {
     jeu.fermer();
     retirer(dataDir);
   }
 });
 
-function partie(t) {
+function partie(t, depart = { profil, base }) {
   const dataDir = racine();
   const dossier = path.join(dataDir, 'PrototypeGodot');
   fs.mkdirSync(dossier);
@@ -49,8 +55,8 @@ function partie(t) {
     disque,
     ouvrir(actions = []) {
       fermer();
-      fs.writeFileSync(fichier, profil);
-      disque.reset(base, actions);
+      fs.writeFileSync(fichier, depart.profil);
+      disque.reset(depart.base, actions);
       jeu = ouvrirPartie(dataDir);
       return jeu;
     }
@@ -94,11 +100,11 @@ test('Monde : sans marque, le rejeu garde le calcul de main même si la prime es
 
 test('Monde : une nouvelle offre conserve son régime après reprise', t => {
   const offre = cas['0e3c3a408'].actions[0].p;
-  const support = partie(t);
+  const support = partie(t, fort);
   const { affaire } = support.ouvrir().call('affaire_contrat', offre).meta;
   assert.equal(affaire.etape, 3, 'les 52 semaines donnent une contre-offre pour ce salaire');
   assert.equal(affaire.echanges.at(-1).kind, 'contre');
-  const actions = support.disque.read(base).actions;
+  const actions = support.disque.read(fort.base).actions;
   assert.equal(actions[0].contrats, 3);
   const jeu = support.ouvrir(actions);
   const actuel = JSON.parse(jeu.bridge.vm.run(`JSON.stringify(S.affairesTransferts.affaires[${JSON.stringify(affaire.id)}].echanges)`));

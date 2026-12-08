@@ -13,6 +13,8 @@ test('L’accord rouvert avant juillet porte l’échéance signée pour trois s
   let jeu = demarrer();
   try {
     creer(jeu);
+    // Recrue chère et jeune : au club géré ici elle refuse (vedettes-petits-clubs.cjs) ; hors sujet, neutralisé.
+    jeu.bridge.vm.run("vedetteRefus=()=>''");
     const cible = lire(jeu, `(() => {
       club().cash = 3e7;
       S.budgetTransferts.enveloppe = 8e6;
