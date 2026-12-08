@@ -27,7 +27,7 @@ test('Fiche : arbitre du direct, bilan avec nous et cartons, sans rien écrire',
   const rencontre = (id, i, pour, contre) => ({ fixtureId: id, competitionId: 'champ', season: 1, competitionRound: i + 1, date: `2026-09-${String(i + 1).padStart(2, '0')}`,
     pair: [102, 7], score: [pour, contre], stats: [{ yellows: 1, reds: i === 0 ? 1 : 0 }, { yellows: 3 }] });
   const history = [...memes.map((id, i) => rencontre(id, i, i % 2 ? 10 : 20, 15)), ...autres.map((id, i) => rencontre(id, i + 10, 30, 0))];
-  const S = { club: 102, history, worldMode: { fixtures: [{ id: 'a-venir', competitionId: 'champ', round: 12, date: '2026-10-03', homeId: 102, awayId: 9 }] },
+  const S = { club: 102, season: 1, history, worldMode: { fixtures: [{ id: 'a-venir', competitionId: 'champ', round: 12, date: '2026-10-03', homeId: 102, awayId: 9 }] },
     clubMail: { mails: [{ id: 'mail-1', type: 'arbitre', date: '2026-10-02' }, { id: 'mail-2', type: 'meteo', date: '2026-10-02' }] } };
   const avant = JSON.stringify(S);
   ctx.donnees = S;
@@ -35,12 +35,25 @@ test('Fiche : arbitre du direct, bilan avec nous et cartons, sans rien écrire',
   assert.deepEqual(Object.keys(sortie), ['mail-1']);
   const f = sortie['mail-1'];
   assert.equal(f.arbitre.id, designe);
-  assert.deepEqual(f.match, { fixtureId: 'a-venir', date: '2026-10-03', journee: 12, domicile: true, adversaire: 9 });
+  assert.deepEqual(f.match, { fixtureId: 'a-venir', date: '2026-10-03', journee: 13, domicile: true, adversaire: 9 });
   assert.deepEqual(f.bilan, { matchs: 6, gagnes: 3, nuls: 0, perdus: 3, jaunes: 6, rouges: 1 });
   assert.equal(f.derniers.length, 4);
   assert.equal(f.derniers[0].fixtureId, memes[5], 'le plus récent d’abord');
+  assert.equal(f.derniers[0].journee, 7, 'journée comptée depuis 1');
   for (const axe of ['rucks', 'melee', 'horsJeu', 'cartons']) assert.ok(f.moyennes[axe] >= 1 && f.moyennes[axe] <= 5);
   assert.equal(JSON.stringify(S), avant, 'lecture seule');
+});
+
+test('Fiche : le bilan ne compte que la saison en cours', () => {
+  const ctx = monde();
+  const designe = ref(ctx, 'a-venir');
+  const ancien = Array.from({ length: 60 }, (_, i) => 'passe-' + i).find(id => ref(ctx, id) === designe);
+  ctx.donnees = { club: 102, season: 2, history: [{ fixtureId: ancien, competitionId: 'champ', season: 1, competitionRound: 0, date: '2026-09-01', pair: [102, 7], score: [10, 3] }],
+    worldMode: { fixtures: [{ id: 'a-venir', competitionId: 'champ', round: 0, phase: 'semi', date: '2027-09-04', homeId: 102, awayId: 9 }] },
+    clubMail: { mails: [{ id: 'mail-1', type: 'arbitre', date: '2027-09-03' }] } };
+  const f = JSON.parse(vm.runInContext('S=donnees;JSON.stringify(fiche.project())', ctx))['mail-1'];
+  assert.equal(f.bilan.matchs, 0);
+  assert.equal(f.match.journee, null, 'pas de journée en phase finale');
 });
 
 test('Fiche : absente sans rencontre le lendemain', () => {

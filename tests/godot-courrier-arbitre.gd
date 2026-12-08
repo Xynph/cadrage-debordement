@@ -109,6 +109,8 @@ func controler(mail: Dictionary, nom: String) -> void:
 			check(mot != null and mot.text == str(Arbitre.lecture(int(f.arbitre[axe]))[0]).to_upper(), "%d : habitude %s" % [v.x, axe])
 			check(found("ArbitreMoyenne_" + axe) != null, "%d : repère de moyenne %s" % [v.x, axe])
 		check((found("ArbitreMatchs") as Label).text == str(int(f.bilan.matchs)), "%d : matchs avec nous" % v.x)
+		if int(f.bilan.matchs) == 0: check((found("ArbitreCartonsTitre") as Label).text == "AUCUN MATCH CETTE SAISON", "%d : bilan daté de la saison" % v.x)
+		controler_visages(f)
 		for i in f.derniers.size(): check(found("ArbitreMatch%d" % i) != null, "%d : rencontre %d" % [v.x, i])
 		var defile := found("InboxReadingScroll") as ScrollContainer
 		var contenu := defile.get_child(0) as Control
@@ -146,6 +148,19 @@ func run() -> void:
 	print("COURRIER_ARBITRE %d controles, %d echec(s)" % [checks, failures.size()])
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
+
+## Aucun arbitre ne porte un visage du club, et deux arbitres n'ont jamais le même.
+func controler_visages(f: Dictionary) -> void:
+	var pris: Dictionary = Arbitre.visages_pris(app.model)
+	check(pris.size() > 3, "Visages du club relevés (%d)" % pris.size())
+	check(not Arbitre.cases().any(func(c: Array): return "staff" in str(c[0])), "Aucun portrait de la banque du staff")
+	var vus := {}
+	for rang in int(f.arbitre.collegues):
+		var visage: Dictionary = Arbitre.visage_arbitre(app.model, {"femme": f.arbitre.femme, "rang": rang, "collegues": f.arbitre.collegues})
+		if visage.is_empty(): continue
+		check(not pris.has(visage.cle) and not vus.has(visage.cle), "Visage propre à l'arbitre %d (%s)" % [rang, visage.cle])
+		vus[visage.cle] = true
+	if not bool(f.arbitre.femme): check(vus.size() == int(f.arbitre.collegues), "Un portrait par arbitre (%d/%d)" % [vus.size(), int(f.arbitre.collegues)])
 
 func press_preparation() -> void:
 	var liens: Array = app.root_content.find_children("*", "Button", true, false).filter(func(b: Button): return b.is_visible_in_tree() and ("Ouvrir · Préparation" in [b.text, b.accessibility_name] or b.find_children("*", "Label", true, false).any(func(l: Label): return l.text == "Ouvrir · Préparation")))

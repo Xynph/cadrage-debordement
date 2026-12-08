@@ -1,7 +1,7 @@
 extends RefCounted
 ## Réception : courrier « Désignation arbitrale » en FICHE D'ARBITRE (maquette A choisie le 07/12/2026). Remplace la
 ## lettre : portrait, bilan avec nous, quatre habitudes en jauges avec la moyenne de ses collègues en repère, quatre
-## derniers matchs avec nous. Données : `clubLife.arbitreFiche` (native/engine/arbitre-fiche.cjs), lecture seule ;
+## derniers matchs avec nous (saison en cours : le moteur ne garde pas les précédentes). Données : `clubLife.arbitreFiche` (native/engine/arbitre-fiche.cjs), lecture seule ;
 ## sans fiche pour ce courrier, la lettre ordinaire reste. Les réponses du courrier restent sous la fiche.
 
 const C = preload("res://ui/immersive08/components.gd")
@@ -11,6 +11,8 @@ const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
+const RegenPortrait = preload("res://ui/regen_portrait.gd")
+const Conseil = preload("res://ui/contextual/board_discussion.gd")
 
 const TYPE := "arbitre"
 const VERT := Color("7fbf7a")
@@ -48,7 +50,7 @@ static func bloc_mail(app: Control, mail: Variant, largeur: float, sujet: String
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	_titre(app, bloc, f, largeur, sujet, echeance, urgent)
 	var carte_largeur := 360.0
-	_portrait(bloc, f, Rect2(0, 76, carte_largeur, 440))
+	_portrait(app, bloc, f, Rect2(0, 76, carte_largeur, 440))
 	_habitudes(app, bloc, f, Rect2(carte_largeur + 32, 76, largeur - carte_largeur - 32, 440))
 	_avec_nous(app, bloc, f, Rect2(0, 532, largeur, 132))
 	return bloc
@@ -91,7 +93,74 @@ static func _titre(app: Control, bloc: Control, f: Dictionary, largeur: float, s
 	if not mot.is_empty():
 		R.pastille(bloc, l_titre + 16.0, 40, mot, ROUGE if urgent else Color("e0a04a"), "clock", "ArbitreEcheance", 20)
 
-static func _portrait(bloc: Control, f: Dictionary, zone: Rect2) -> void:
+## Portraits d'hommes de la banque des joueurs, jamais celle du staff : [planche, case, colonnes]. 128 visages, pris de
+## cinq en cinq pour que deux arbitres voisins ne se ressemblent pas.
+static func cases() -> Array:
+	var sortie: Array = []
+	for k in 128:
+		var n := 32 + (k * 5) % 128
+		sortie.append(["res://art/regen-bank-v2/players-%02d.png" % (n / 16), n % 16, 4])
+	return sortie
+
+## Visages déjà portés au club (effectif, staff en poste, candidats, direction) : clés « planche:case ».
+static func visages_pris(model: Dictionary) -> Dictionary:
+	var personnes: Array = []
+	var club := str(int(model.club.id)) if model.get("club") is Dictionary and _entier(model.club.get("id")) else ""
+	for equipe: Variant in model.get("staff", {}).get("teams", []):
+		if equipe is Dictionary and _entier(equipe.get("id")) and str(int(equipe.id)) == club: personnes.append_array(equipe.get("members", []))
+	var vie: Variant = model.get("clubLife")
+	if vie is Dictionary: personnes.append_array(vie.get("staffCareer", {}).get("candidates", []))
+	var pris := {}
+	for p: Variant in model.get("squad", []):
+		if p is Dictionary: pris[_cle_visage(p)] = true
+	for p: Variant in personnes:
+		if not p is Dictionary: continue
+		var identite: Dictionary = p.duplicate()
+		identite["portraitRole"] = "staff"
+		pris[_cle_visage(identite)] = true
+	for v: Dictionary in Conseil.visages(Conseil.personnes(model), club).values(): pris[_cle_visage(v)] = true
+	return pris
+
+static func _cle_visage(identite: Dictionary) -> String:
+	var d := RegenPortrait.describe(identite)
+	return "%s:%d" % [d.get("assetPath", "res://art/regen-staff-atlas.png"), int(d.get("assetCell", d.get("cell", 0)))]
+
+## Visage d'un arbitre : {cle, texture}, ou {} (initiales). Un seul portrait de femme arbitre : il va à la première.
+## Les hommes ont chacun leur case ; celui dont la case est portée au club prend la première restée libre.
+static func visage_arbitre(model: Dictionary, a: Dictionary) -> Dictionary:
+	var rang := int(a.get("rang", 0))
+	if bool(a.get("femme", false)):
+		var photo: Texture2D = BanqueImages.texture("arbitre") if rang == 0 else null
+		return {"cle": "arbitre", "texture": photo} if photo != null else {}
+	var toutes := cases()
+	var occupe := visages_pris(model)
+	var attribution := {}
+	var collegues := int(a.get("collegues", rang + 1))
+	for r in mini(collegues, toutes.size()):
+		var cle := "%s:%d" % [toutes[r][0], toutes[r][1]]
+		if not occupe.has(cle):
+			attribution[r] = toutes[r]
+			occupe[cle] = true
+	for r in collegues:
+		if attribution.has(r): continue
+		for case_: Array in toutes:
+			var cle := "%s:%d" % [case_[0], case_[1]]
+			if occupe.has(cle): continue
+			attribution[r] = case_
+			occupe[cle] = true
+			break
+	if not attribution.has(rang) or not ResourceLoader.exists(attribution[rang][0]): return {}
+	var choisie: Array = attribution[rang]
+	var planche := load(choisie[0]) as Texture2D
+	if planche == null: return {}
+	var colonnes: int = choisie[2]
+	var cellule := planche.get_size() / Vector2(colonnes, 4)
+	var texture := AtlasTexture.new()
+	texture.atlas = planche
+	texture.region = Rect2(Vector2(int(choisie[1]) % colonnes, int(choisie[1]) / colonnes) * cellule, cellule)
+	texture.filter_clip = true
+	return {"cle": "%s:%d" % [choisie[0], choisie[1]], "texture": texture}
+static func _portrait(app: Control, bloc: Control, f: Dictionary, zone: Rect2) -> void:
 	var a: Dictionary = f.arbitre
 	var carte := D.rect(bloc, zone, Charte.PANNEAU_2, 16)
 	carte.name = "ArbitreCarte"
@@ -100,20 +169,21 @@ static func _portrait(bloc: Control, f: Dictionary, zone: Rect2) -> void:
 	var cadre := D.rect(carte, Rect2(milieu - cote / 2.0, 18, cote, cote), Charte.PANNEAU_3, 999)
 	cadre.name = "ArbitrePortrait"
 	cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	var image: TextureRect
-	if bool(a.get("femme", false)):
-		image = TextureRect.new()
-		image.texture = BanqueImages.texture("arbitre")
+	var visage := visage_arbitre(app.model, a)
+	if visage.is_empty():
+		# Plus de portrait libre : initiales sur fond neutre, jamais le visage d'une autre personne.
+		var initiales := ""
+		for morceau: String in str(a.nom).split(" ", false).slice(0, 2): initiales += morceau.left(1).to_upper()
+		D.text(cadre, cote / 2.0, cote / 2.0 + 24, initiales, 68, Charte.IVOIRE_2, 800, cote, HORIZONTAL_ALIGNMENT_CENTER).name = "ArbitreInitiales"
+	else:
+		var image := TextureRect.new()
+		image.name = "ArbitreVisage"
+		image.texture = visage.texture
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	else:
-		# Visage d'adulte de la banque du staff, toujours le même pour un même arbitre.
-		var personne := {"id": "arbitre-" + str(a.id), "name": str(a.nom), "portraitRole": "staff", "appearanceAge": 45 if str(a.id).hash() % 3 != 0 else 55}
-		image = G.portrait_lazy(0, C.px(cote), personne)
-	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	image.custom_minimum_size = Vector2.ZERO
-	cadre.add_child(image)
-	D.place(image, Rect2(0, 0, cote, cote))
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cadre.add_child(image)
+		D.place(image, Rect2(0, 0, cote, cote))
 	var bague := D.rect(carte, Rect2(milieu - cote / 2.0, 18, cote, cote), Color.TRANSPARENT, 999, VERT)
 	(bague.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(2, C.px(5)))
 	bague.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -144,7 +214,7 @@ static func _portrait(bloc: Control, f: Dictionary, zone: Rect2) -> void:
 		D.text(case_, (pas - 10.0) / 2.0, 66, t[1], 17, Charte.IVOIRE_2 if couleur == Charte.IVOIRE else couleur, 700, pas - 12.0, HORIZONTAL_ALIGNMENT_CENTER)
 	var total := int(b.jaunes) + int(b.rouges)
 	var libelle := "CARTONS REÇUS" if total > 0 else "AUCUN CARTON REÇU"
-	if int(b.matchs) == 0: libelle = "JAMAIS AVEC NOUS"
+	if int(b.matchs) == 0: libelle = "AUCUN MATCH CETTE SAISON"
 	var l_libelle := R.largeur(libelle, 18, 700) + 4.0
 	var montres := mini(total, 8)
 	var reste := "+%d" % (total - montres) if total > montres else ""
@@ -219,7 +289,7 @@ static func _avec_nous(app: Control, bloc: Control, f: Dictionary, zone: Rect2) 
 	panneau.name = "ArbitreMatchsAvecNous"
 	bloc.add_child(panneau)
 	D.place(panneau, zone)
-	D.text(panneau, 0, 22, "AVEC NOUS", 20, Charte.IVOIRE_2, 800, 200)
+	D.text(panneau, 0, 22, "AVEC NOUS CETTE SAISON", 20, Charte.IVOIRE_2, 800, 360)
 	var l := (zone.size.x - 3 * 14.0) / 4.0
 	for i in mini(4, derniers.size()):
 		var m: Dictionary = derniers[i]
