@@ -64,7 +64,21 @@ static func _classement(card: Panel, app: Control, w: float, h: float) -> void:
 	var nombre := int((h - tete_h() - entete_tableau() - 6.0) / pc)
 	var lignes := _fenetre_classement(toutes, own, adversaire, maxi(3, nombre))
 	var y := tete_h()
-	var cols := _colonnes(w, [["RG", 34.0, HORIZONTAL_ALIGNMENT_CENTER], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["J", 30.0, HORIZONTAL_ALIGNMENT_CENTER], ["DIFF.", 56.0, HORIZONTAL_ALIGNMENT_CENTER], ["PTS", 42.0, HORIZONTAL_ALIGNMENT_CENTER]])
+	# Noms entiers avant tout : si le plus long ne tient pas, la colonne J s'efface, puis les écussons ; jamais un nom coupé.
+	var plus_long := 0.0
+	for row: Dictionary in lignes:
+		if not row.has("ecart"): plus_long = maxf(plus_long, lw(G.club_name(row), 18, 800))
+	var ec := minf(24.0, pc - 8.0)
+	var specs: Array = [["RG", 34.0, HORIZONTAL_ALIGNMENT_CENTER], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["J", 30.0, HORIZONTAL_ALIGNMENT_CENTER], ["DIFF.", 56.0, HORIZONTAL_ALIGNMENT_CENTER], ["PTS", 42.0, HORIZONTAL_ALIGNMENT_CENTER]]
+	var cols := _colonnes(w, specs)
+	var avec_j := true
+	if cols[1].w - ec - 10.0 < plus_long:
+		specs.remove_at(2)
+		avec_j = false
+		cols = _colonnes(w, specs)
+	if cols[1].w - ec - 10.0 < plus_long: ec = 0.0
+	var c_diff: Dictionary = cols[3] if avec_j else cols[2]
+	var c_pts: Dictionary = cols[4] if avec_j else cols[3]
 	_entete(card, cols, y)
 	y += entete_tableau()
 	for i in lignes.size():
@@ -83,13 +97,12 @@ static func _classement(card: Panel, app: Control, w: float, h: float) -> void:
 		var zone := Zones.of(row)
 		if not zone.is_empty(): D.rect(card, Rect2(11, ry + 5, 3, pc - 10), Zones.tint(str(zone.get("kind", ""))), 1)
 		_t(card, cols[0].x + cols[0].w / 2.0, base, str(int(row.get("rank", i + 1))) if _num(row.get("rank")) else str(i + 1), 18, Charte.IVOIRE_2, 800, cols[0].w, HORIZONTAL_ALIGNMENT_CENTER)
-		var ec := minf(24.0, pc - 8.0)
-		_blason_couleurs(card, row, Rect2(cols[1].x, ry + (pc - ec) / 2.0, ec, ec))
-		_t(card, cols[1].x + ec + 8.0, base, G.club_name(row), 18, Charte.IVOIRE, 800 if nous or eux else 700, cols[1].w - ec - 10.0)
-		_t(card, cols[2].x + cols[2].w / 2.0, base, G.n(row.get("played", 0)), 17, Charte.IVOIRE_2, 600, cols[2].w, HORIZONTAL_ALIGNMENT_CENTER)
+		if ec > 0.0: _blason_couleurs(card, row, Rect2(cols[1].x, ry + (pc - ec) / 2.0, ec, ec))
+		_t(card, cols[1].x + (ec + 8.0 if ec > 0.0 else 0.0), base, G.club_name(row), 18, Charte.IVOIRE, 800 if nous or eux else 700, cols[1].w - ec - 10.0)
+		if avec_j: _t(card, cols[2].x + cols[2].w / 2.0, base, G.n(row.get("played", 0)), 17, Charte.IVOIRE_2, 600, cols[2].w, HORIZONTAL_ALIGNMENT_CENTER)
 		var diff := int(row.get("pf", 0)) - int(row.get("pa", 0)) if _num(row.get("pf")) and _num(row.get("pa")) else 0
-		_t(card, cols[3].x + cols[3].w / 2.0, base, ("+%d" % diff) if diff > 0 else str(diff), 17, VERT if diff > 0 else ROUGE if diff < 0 else Charte.IVOIRE_2, 700, cols[3].w, HORIZONTAL_ALIGNMENT_CENTER)
-		_t(card, cols[4].x + cols[4].w / 2.0, base, G.n(row.get("points", 0)), 18, Charte.IVOIRE, 800, cols[4].w, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, c_diff.x + c_diff.w / 2.0, base, ("+%d" % diff) if diff > 0 else str(diff), 17, VERT if diff > 0 else ROUGE if diff < 0 else Charte.IVOIRE_2, 700, c_diff.w, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, c_pts.x + c_pts.w / 2.0, base, G.n(row.get("points", 0)), 18, Charte.IVOIRE, 800, c_pts.w, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Colonnes d'un tableau : [{x, w, titre, align}] ; largeur -1 = colonne élastique.
 static func _colonnes(w: float, specs: Array) -> Array:
@@ -142,6 +155,14 @@ static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
 	var next := P.next_fixture(app.model)
 	var y := tete_h()
 	var cols := _colonnes(w, [["DATE", 66.0, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", 46.0, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", 96.0, HORIZONTAL_ALIGNMENT_CENTER]])
+	# Noms entiers : si le plus long ne tient pas, les autres colonnes se resserrent à leur contenu (jamais un nom coupé).
+	var plus_long := 0.0
+	for f: Dictionary in liste: plus_long = maxf(plus_long, lw(G.club_name(Office.fixture_opponent(app.model, f)), 17, 700))
+	if cols[1].w < plus_long:
+		var w_date := maxf(lw("DATE", 13, 600), lw("00/00", 16, 700)) + 4.0
+		var w_lieu := maxf(lw("LIEU", 13, 600), lw("N", 16, 700)) + 4.0
+		var w_res := maxf(lw("RÉSULTAT", 13, 600), lw("00:00", 17, 800)) + 4.0
+		cols = _colonnes(w, [["DATE", w_date, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", w_lieu, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", w_res, HORIZONTAL_ALIGNMENT_CENTER]])
 	_entete(card, cols, y)
 	y += entete_tableau()
 	if liste.is_empty(): _t(card, 20, y + 30, TIRET, 20, Charte.IVOIRE_3)
@@ -240,7 +261,9 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var adv := Office.fixture_opponent(app.model, next)
 	var own: Variant = app.model.get("club", {}).get("id")
 	var bloc := maxf(64.0, lh(24, 800) + lh(15, 600) + 10.0)
-	_ligne(card, Rect2(10, y, w - 20, bloc), func(): ouvrir_club(app, adv), "OfficeOpponentFileAction", G.club_name(adv))
+	# Amical : ni dossier adverse ni avant-match (comme l'ancienne affiche) ; le bloc reste informatif.
+	var est_amical := str(next.get("competitionId", "")) == "amical"
+	if not est_amical: _ligne(card, Rect2(10, y, w - 20, bloc), func(): ouvrir_club(app, adv), "OfficeOpponentFileAction", G.club_name(adv))
 	var ec := minf(56.0, bloc - 8.0)
 	_blason_couleurs(card, adv, Rect2(20, y + (bloc - ec) / 2.0, ec, ec)).name = "OfficeOpponentCrest"
 	var x := 20.0 + ec + 12.0
@@ -249,7 +272,7 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var nom := _t(card, x, haut + asc(24, 800), G.club_name(adv), 24, Charte.IVOIRE, 800, w - 24 - x)
 	nom.name = "OfficeScheduledOpponent"
 	var quand := P.fixture_date(next)
-	var amical := CompetitionTag.texte("amical", app.model) if str(next.get("competitionId", "")) == "amical" else ""
+	var amical := "%s %d/%d" % [CompetitionTag.texte("amical", app.model), int(next.get("numero", 1)), int(next.get("total", 1))] if est_amical else ""
 	var detail := " · ".join([amical, quand, lieu].filter(func(t: String): return not t.is_empty()))
 	_t(card, x, haut + lh(24, 800) + asc(15, 600), detail, 15, Charte.IVOIRE_2, 600, w - 24 - x).name = "OfficeFixtureDate"
 	y += bloc + 4.0
@@ -262,7 +285,7 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 		_t(card, w - 20, b, "%se · %s pts" % [G.n(row.get("rank", TIRET)), G.n(row.get("points", 0))], 18, Charte.IVOIRE, 800, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += pl
 		var forme: Array = row.get("form", []) if row.get("form") is Array else []
-		if not forme.is_empty():
+		if not forme.is_empty() and not est_amical:
 			_ligne(card, Rect2(10, y, w - 20, pl), func(): ouvrir_club(app, adv), "OfficeOpponentForm", "Forme")
 			_t(card, 20, y + (pl - lh(17)) / 2.0 + asc(17), "Forme", 16, Charte.IVOIRE_3, 600, 120)
 			var n := mini(5, forme.size())

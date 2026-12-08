@@ -46,6 +46,16 @@ static func _messages(card: Panel, app: Control, w: float, h: float, donnees: Di
 		var b1 := haut + asc(16, 600)
 		var b2 := haut + lh(16, 600) + asc(20, 800)
 		if not heure.is_empty(): _t(card, droite, b1, heure, 15, Charte.IVOIRE_3, 600, heure_w, HORIZONTAL_ALIGNMENT_RIGHT)
+		# Objet trop long pour une ligne : il prend les deux lignes (l'expéditeur reste sur son visage et dans l'infobulle),
+		# jamais coupé ; au-delà de deux lignes seulement, la coupe de secours.
+		if lw(titre, 20, 800) > droite - x and lignes_titre(titre, 18, droite - heure_w - 10.0 - x) <= 2:
+			var long := _t(card, x, ry + (pas_m - 2.0 * lh(18)) / 2.0 + asc(18), titre, 18, Charte.IVOIRE, 700, 0.0)
+			long.name = "OfficeJournalTitre" + rang
+			long.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			long.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			long.max_lines_visible = 2
+			long.size = Vector2(C.px(droite - heure_w - 10.0 - x), long.get_theme_font("font").get_height(long.get_theme_font_size("font_size")) * 2.0)
+			continue
 		var pastille := "À répondre" if urgent else service
 		var pastille_w := R.largeur(pastille, 14) + 24.0
 		var nom_w := lw(expediteur, 16, 600) + 4.0

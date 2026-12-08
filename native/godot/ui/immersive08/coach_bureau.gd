@@ -257,7 +257,9 @@ func _carte_premiers_pas(page: Control, rect: Rect2, liste: Array, objectif: Dic
 	var gabi_w := 150.0
 	var boutons_w := 300.0 + 124.0 + gabi_w + 24.0 * 3 + etats_w
 	var libelle := "PREMIERS PAS · %d SUR %d" % [PremiersPas.faits(liste), liste.size()]
-	_ligne_carnet(carte, pad, 18.0 if rect.size.y >= 90.0 else 5.0, rect.size.x - pad * 2 - 34 - boutons_w - 16, libelle, str(objectif.titre), "check", C.MINT, "GabiPremiersPas")
+	# Haut du libellé jamais au-dessus de la carte, même quand le plancher des corps le grossit (petites fenêtres).
+	var haut_libelle := maxf(5.0, maxf(C.plancher, C.px(18)) / C.density * .85 - 15.0)
+	_ligne_carnet(carte, pad, 18.0 if rect.size.y >= 90.0 else haut_libelle,rect.size.x - pad * 2 - 34 - boutons_w - 16, libelle, str(objectif.titre), "check", C.MINT, "GabiPremiersPas")
 	var action: Dictionary = objectif.action
 	var bouton_h := minf(rect.size.y - 6.0, C.reach(42.0))  # cible d'au moins 24 px réels, même en petite fenêtre
 	var x_etats := rect.size.x - pad - boutons_w

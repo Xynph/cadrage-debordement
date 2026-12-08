@@ -8,8 +8,9 @@ const Charte = preload("res://ui/charte.gd")
 const Canvas = preload("res://ui/immersive08/office_canvas.gd")
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const TAILLES := [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1440, 900), Vector2i(1280, 720)]
-const NOM_CLUB_LONG := "Olympique Universitaire de Saint-Barthélemy-d'Anjou-sur-Loire"
-const NOM_JOUEUR_LONG := "Maximilien-Alexandre Delacroix-Vandenberghe"
+## Noms longs plausibles : club de 29 caractères, nom de famille composé de 13 lettres.
+const NOM_CLUB_LONG := "Olympique Saint-Barthélemy XV"
+const NOM_JOUEUR_LONG := "Jean-Baptiste Etcheberrigaray"
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -112,6 +113,17 @@ func mise_en_page(nom: String) -> void:
 	check(etroits.is_empty(), "%s : cibles de 24 px au moins (%d) %s" % [nom, etroits.size(), str(etroits.slice(0, 5))])
 	for id in ["OfficeAcces", "OfficeJournal", "OfficeXv", "OfficeStandings", "OfficeCalendar", "OfficeFixture", "OfficeGroup"]:
 		check(page().find_child(id, true, false) != null, "%s : bloc %s présent" % [nom, id])
+	# Terrain : ronds et étiquettes de noms de deux joueurs différents ne se chevauchent jamais.
+	var pieces: Array[Control] = []
+	for n: Node in page().find_children("OfficeXv*", "Control", true, false):
+		var nom_n := str(n.name)
+		if (nom_n.begins_with("OfficeXvNumero") or nom_n.begins_with("OfficeXvNom")) and (n as Control).is_visible_in_tree(): pieces.append(n as Control)
+	for i in pieces.size():
+		for j in range(i + 1, pieces.size()):
+			var ni := str(pieces[i].name).trim_prefix("OfficeXvNumero").trim_prefix("OfficeXvNom")
+			var nj := str(pieces[j].name).trim_prefix("OfficeXvNumero").trim_prefix("OfficeXvNom")
+			if ni == nj: continue
+			check(not pieces[i].get_global_rect().grow(-.5).intersects(pieces[j].get_global_rect().grow(-.5)), "%s : %s et %s ne se chevauchent pas sur le terrain" % [nom, pieces[i].name, pieces[j].name])
 	# Blocs qui se chevauchent : jamais.
 	var blocs: Array[Control] = []
 	for n: Node in page().get_children():
@@ -148,6 +160,7 @@ func destination(nom: String) -> Array:
 		"OfficeClubRecrutement": "Recrutement", "OfficeClubOffres": "Recrutement", "OfficeClubContrats": "Effectif",
 		"OfficeClubDirection": "Club", "OfficeClubVestiaire": "Vestiaire", "OfficeClubFormation": "Formation", "OfficeClubSelections": "Sélections"}
 	if fixes.has(nom): return [fixes[nom], ""]
+	if nom == "OpenCoachNotebook": return ["Bureau", ""]
 	if nom.begins_with("OfficeAcces"): return [nom.trim_prefix("OfficeAcces"), ""]
 	if nom.begins_with("OfficeJournalMessage"): return ["Réception", ""]
 	if nom.begins_with("OfficeActu"): return ["Classements", ""]
@@ -175,6 +188,15 @@ func destinations(etat: String) -> void:
 		app.selected_player = ""
 		bouton.pressed.emit()
 		await settle()
+		# « Mon carnet → » (#1397) : l'unique fenêtre voulue du Bureau, le carnet de carrière ; refermée aussitôt.
+		if nom == "OpenCoachNotebook":
+			var carnet := app.get_node_or_null("CoachNotebook") as Window
+			check(carnet != null and carnet.visible, "%s : « Mon carnet » ouvre le carnet de carrière" % etat)
+			if carnet != null:
+				carnet.hide()
+				carnet.queue_free()
+			await settle()
+			continue
 		var route := str(app.route)
 		if str(attendu[0]) == "*": check(route != "Bureau", "%s : « %s » ouvre un autre écran (%s)" % [etat, nom, route])
 		else: check(route == str(attendu[0]), "%s : « %s » ouvre %s (ouvert : %s)" % [etat, nom, attendu[0], route])
@@ -212,9 +234,11 @@ func survols(etat: String) -> void:
 				check(not texte.is_empty() and str((texte[0] as Label).text).begins_with("Fiche de "), "%s : étiquette de destination « Fiche de … » au n° %s" % [etat, numero])
 				check(app.body_scroll.get_global_rect().grow(1.0).encloses(tag.get_global_rect()), "%s : étiquette du n° %s entière à l'écran" % [etat, numero])
 		else:
-			var style := b.get_theme_stylebox("hover") as StyleBoxFlat
-			var normal := b.get_theme_stylebox("normal") as StyleBoxFlat
-			check(style != null and normal != null and (style.bg_color != normal.bg_color or style.border_color != normal.border_color), "%s : « %s » s'allume au survol" % [etat, b.name])
+			# Retour commun des tuiles (ui/retour_tuile.gd) : voile crème qui monte au survol (80 ms).
+			var retour := b.get_node_or_null("RetourTuile")
+			if retour != null:
+				for i in 12: await process_frame
+			check(retour != null and float(retour.get("survol")) > .5, "%s : « %s » s'allume au survol (%s)" % [etat, b.name, retour.get("survol") if retour != null else "sans retour"])
 		vus += 1
 	await souris(Vector2(2, 2))
 	for anneau: Node in page().find_children("OfficeXvSurvol*", "Control", true, false):
@@ -277,7 +301,10 @@ func controle_amical() -> void:
 	await bureau()
 	var date := page().find_child("OfficeFixtureDate", true, false) as Label if page() != null else null
 	var texte := load("res://ui/competition_tag.gd").texte("amical", app.model) as String
-	check(date != null and date.text.begins_with(texte), "Amical : le prochain adversaire est marqué « %s » (%s)" % [texte, date.text if date != null else "absent"])
+	check(date != null and date.text.begins_with(texte + " 1/3"), "Amical : le prochain adversaire est marqué « %s 1/3 » (%s)" % [texte, date.text if date != null else "absent"])
+	# Comme l'ancienne affiche : un amical n'a ni avant-match ni dossier adverse.
+	for nom in ["OfficePreparationAction", "OfficeOpponentFileAction", "OfficeOpponentForm"]:
+		check(page().find_child(nom, true, false) == null, "Amical : pas de %s" % nom)
 
 func controle_sans_match() -> void:
 	await bureau()

@@ -34,7 +34,7 @@ static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) ->
 	var ph := porte_h()
 	var next := P.next_fixture(app.model)
 	var portes: Array = [["Plan de jeu", "", func(): app._navigate("Plan de jeu"), "OfficeXvPlanDeJeu"]]
-	if not next.is_empty():
+	if not next.is_empty() and str(next.get("competitionId", "")) != "amical":
 		portes.append(["Avant-match", G.club_name(Office.fixture_opponent(app.model, next)), func(): app._navigate("Préparation"), "OfficePreparationAction"])
 	var pw := (w - pad * 2 - 10.0 * (portes.size() - 1)) / portes.size()
 	for i in portes.size():
@@ -56,15 +56,25 @@ static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) ->
 	# Terrain.
 	var terrain := Rect2(pad, y + 4.0, w - pad * 2, bas - y - 4.0)
 	_pelouse(card, terrain)
-	var d := clampf(terrain.size.y * .07, 34.0, 52.0)
-	var bloc_h := d + 2.0 + lh(19) + lh(15)
+	# Rond, nom et « note · % » : les rangées les plus proches (10 et 13) sont à 0,2 de la hauteur utile, d'où un bloc d'un
+	# sixième au plus. Faute de place, la ligne « note · % » s'efface (le signe d'absence reste sur le rond) avant que le
+	# rond ne passe sous 30 ; jamais de chevauchement.
+	var place_bloc := (terrain.size.y - 16.0) / 6.0
+	var avec_sous := true
+	var d := minf(clampf(terrain.size.y * .078, 36.0, 58.0), place_bloc - 2.0 - lh(19) - lh(15))
+	# Visages lisibles avant tout (choix de Léo, 08/12) : sous 26 px réels, la ligne « note · % » cède sa place au rond.
+	if d < 30.0 or d * C.density * echelle < 26.0:
+		avec_sous = false
+		d = minf(clampf(terrain.size.y * .078, 36.0, 58.0), place_bloc - 2.0 - lh(19))
+	d = maxf(d, 24.0)
+	var bloc_h := d + 2.0 + lh(19) + (lh(15) if avec_sous else 0.0)
 	var nom_max := terrain.size.x / 4.4
 	for place: Dictionary in places:
 		if int(place.slot) >= 15: continue
 		var pos: Vector2 = POSTES.get(int(place.numero), Vector2(.5, .5))
 		var cx := terrain.position.x + 12.0 + pos.x * (terrain.size.x - 24.0)
 		var top := terrain.position.y + 8.0 + pos.y * (terrain.size.y - 16.0 - bloc_h)
-		_titulaire(card, app, Vector2(cx, top), d, nom_max, place)
+		_titulaire(card, app, Vector2(cx, top), d, nom_max, place, avec_sous)
 
 static func _pelouse(card: Panel, r: Rect2) -> void:
 	var fond := D.rect(card, r, Charte.PELOUSE, 10)
@@ -96,7 +106,7 @@ static func pastille_club(model: Dictionary) -> Dictionary:
 
 ## Un titulaire : pastille numérotée aux couleurs du club (blessé ou absent : pastille éteinte et signe rouge ✚ / !),
 ## nom sur étiquette sombre, note · condition (le % seul porte la fatigue) ; survol cerclé + destination.
-static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float, nom_max: float, place: Dictionary) -> void:
+static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float, nom_max: float, place: Dictionary, avec_sous: bool = true) -> void:
 	var p: Dictionary = place.joueur
 	var numero := str(place.numero)
 	var etat := etat_joueur(p)
@@ -112,10 +122,24 @@ static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float
 	rond.name = "OfficeXvNumero" + numero
 	var style_rond := rond.get_theme_stylebox("panel") as StyleBoxFlat
 	if style_rond != null: style_rond.set_border_width_all(maxi(2, C.px(3)))
-	_t(rond, d / 2.0, d / 2.0 + asc(fz(22), 800) * .36, numero, 22, encre, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
+	if p.is_empty():
+		_t(rond, d / 2.0, d / 2.0 + asc(fz(22), 800) * .36, numero, 22, encre, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		# Visage du joueur (même source que l'Effectif : portrait du jeu, repli compris) dans l'anneau aux couleurs du club ;
+		# blessé ou absent : visage éteint. Numéro en petite pastille accrochée en bas à gauche.
+		var e := maxf(3.0, d * .1)
+		var visage := _portrait_cercle(card, Rect2(cx - d / 2.0 + e, top + e, d - 2.0 * e, d - 2.0 * e), p)
+		visage.name = "OfficeXvVisage" + numero
+		if etat == "blesse": visage.modulate = Color(.55, .55, .55, .8)
+		var s := maxf(d * .5, lh(15, 800))
+		var pastille := D.rect(card, Rect2(cx - d / 2.0 - s * .3, top + d - s * .85, s, s), couleurs.fond if etat != "blesse" else Charte.PANNEAU_3, 999, couleurs.lisere if etat != "blesse" else Charte.IVOIRE_3)
+		pastille.name = "OfficeXvPastille" + numero
+		var style_p := pastille.get_theme_stylebox("panel") as StyleBoxFlat
+		if style_p != null: style_p.set_border_width_all(maxi(1, C.px(2)))
+		_t(pastille, s / 2.0, s / 2.0 + asc(fz(15), 800) * .36, numero, 15, couleurs.encre if etat != "blesse" else Charte.IVOIRE_2, 800, s, HORIZONTAL_ALIGNMENT_CENTER)
 	if etat == "blesse":
 		# Signe d'absence (forme, pas seulement couleur) : rond rouge à croix blanche (blessé) ou « ! » (suspendu, sélection).
-		var s := maxf(d * .46, 20.0)
+		var s := maxf(d * .46, lh(15, 800))
 		var signe := D.rect(card, Rect2(cx + d / 2.0 - s * .7, top - s * .3, s, s), ROUGE, 999, Charte.IVOIRE)
 		signe.name = "OfficeXvAbsent" + numero
 		var croix := absence(p).begins_with("✚")
@@ -129,7 +153,7 @@ static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float
 	# Sans note de saison (aucun match joué) : la condition seule, jamais un tiret qui se lirait « - 100 % ».
 	var note: Variant = note_saison(app.model, str(p.get("id", ""))) if not p.is_empty() else null
 	var sous := absence(p) if etat == "blesse" else ((texte_note(note) + "  " if note != null else "") + condition(p) if not p.is_empty() else "")
-	if not sous.is_empty():
+	if not sous.is_empty() and avec_sous:
 		var sw := lw(sous, 15, 700) + 10.0
 		D.rect(card, Rect2(cx - sw / 2.0, ny + lh(19, 800) + 1.0, sw, lh(15)), ETIQUETTE, 4)
 		_t(card, cx, ny + lh(19, 800) + 1.0 + asc(15), sous, 15, ROUGE if etat == "blesse" else couleur_condition(p), 700, sw - 10.0, HORIZONTAL_ALIGNMENT_CENTER)

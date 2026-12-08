@@ -113,8 +113,10 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var y := 0.0
 	# Premiers pas de Gabi (début de carrière) : bandeau pleine largeur en tête, ses cibles restent sur la page.
 	if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles():
-		coach.carte_premiers_pas(page, Rect2(0, y, largeur, PREMIERS_PAS_H))
-		y += PREMIERS_PAS_H + GAP * .5
+		# Petites fenêtres : le plancher des corps grossit les deux lignes de la carte ; elle grandit plutôt que de les couper.
+		var carte_h := maxf(PREMIERS_PAS_H, 12.0 + 2.6 * maxf(C.plancher, C.px(14)) / C.density)
+		coach.carte_premiers_pas(page, Rect2(0, y, largeur, carte_h))
+		y += carte_h + GAP * .5
 	_acces(page, app, Rect2(0, y, largeur, acces_h()))
 	y += acces_h() + GAP * .5
 	var hc := floorf(hauteur - y)
