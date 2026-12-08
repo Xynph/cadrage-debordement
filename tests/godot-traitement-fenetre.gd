@@ -654,6 +654,10 @@ func reouverture(fenetre: Control, dossier: String) -> void:
 func reception_medicale(dossier: String) -> void:
 	etape("réception médicale")
 	await wait_idle()
+	# L'avance précédente peut finir sur un rendez-vous obligatoire du club, qui interdit la Réception : le régler d'abord.
+	await Flow.settle_club_meetings(app, self, check)
+	await wait_idle()
+	check(not app.contextual_director.active(), "Réception : aucun rendez-vous obligatoire en attente")
 	if app.continue_progress.visible: app.continue_progress.dismiss()
 	root.size = Vector2i(1280, 720)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
