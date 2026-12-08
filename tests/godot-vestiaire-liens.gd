@@ -91,6 +91,96 @@ func geometrie(host: Host, taille: Vector2i) -> void:
 		var largeur := police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 		check(largeur <= l.size.x + 2, "Texte entier %s : « %s » (%d > %d)" % [taille, l.text, largeur, l.size.x])
 
+## Aucun tracé ne passe sous un visage qui n'en fait pas partie, aucune pastille de lien sous un visage.
+func traces_propres(zone: Control, contexte: String) -> void:
+	var traces: Array = zone.get_meta("traces", [])
+	var places: Dictionary = zone.get_meta("places", {})
+	for t: Dictionary in traces:
+		for id: String in places:
+			if id != t.a and id != t.b: check(Liens.distance_chemin(t.points, places[id]) >= Liens.MARGE_TRAIT - .5, "%s : lien %s · %s sous %s" % [contexte, t.a, t.b, id])
+			check(Liens._distance_point(t.pastille, places[id]) >= Liens.MARGE_PASTILLE - .5, "%s : pastille %s · %s sous %s" % [contexte, t.a, t.b, id])
+
+## Carrière à huit duos suivis (cas du vérificateur, 08/12/2026), six joueurs à voir, des échanges passés.
+func huit_liens(host: Host) -> void:
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.size = taille
+		host.size = Vector2(taille)
+		C.configure(taille.y, taille.x)
+		host.model = sample()
+		var rel: Dictionary = host.model.clubLife.relationships
+		rel.pairs = [{"a": "p1", "b": "p2", "score": 18}, {"a": "p8", "b": "p3", "score": 4}, {"a": "p10", "b": "p11", "score": 30}, {"a": "p12", "b": "p0", "score": -14},
+			{"a": "p13", "b": "p4", "score": 12}, {"a": "p6", "b": "p9", "score": 2}, {"a": "p14", "b": "p1", "score": 22}, {"a": "p9", "b": "p11", "score": -2}]
+		host.model.clubLife.conversations.sujets = [{"playerId": "p4", "sujet": "temps_jeu"}, {"playerId": "p1", "sujet": "mecontent"}, {"playerId": "p2", "sujet": "cadre"}]
+		rel.conversationHistory = [{"season": 1, "round": 2, "playerId": "p8", "choice": "rassurer", "before": 40, "after": 46}]
+		rel.history = [{"key": "e1", "playerId": "p8", "kind": "tension", "title": "Une place qui se discute", "choice": "ecouter", "season": 1, "week": 1}]
+		host.management_ui = {}
+		host._render(); await settle()
+		geometrie(host, taille)
+		var zone := host.find_child("VestiaireReseauZone", true, false) as Control
+		check(zone.get_meta("traces", []).size() >= 8, "Huit liens tracés à %s : %d" % [taille, zone.get_meta("traces", []).size()])
+		traces_propres(zone, "8 liens %s" % taille)
+		# Pastilles posées après les visages : rien ne les recouvre.
+		var dernier_visage := -1
+		for b: Button in zone.find_children("RelationshipPortrait_*", "Button", false, false): dernier_visage = maxi(dernier_visage, b.get_index())
+		for b: Button in zone.find_children("LienDuo_*", "Button", false, false): check(b.get_index() > dernier_visage, "Pastille au-dessus des visages : " + b.name)
+	# Positions stables : un clic sur un visage ne déplace aucun visage.
+	var zone := host.find_child("VestiaireReseauZone", true, false) as Control
+	var avant_clic: Dictionary = zone.get_meta("places").duplicate()
+	for id: String in ["p13", "p2", "p9"]:
+		presser(host, "RelationshipPortrait_" + id); await settle()
+		zone = host.find_child("VestiaireReseauZone", true, false) as Control
+		check(zone.get_meta("places") == avant_clic, "Visages immobiles après le clic sur " + id)
+	# Relais en second dans le duo du moteur : le mentorat part du relais en joueur A.
+	presser(host, "LienDuo_p8_p3"); await settle()
+	var envoi := presser(host, "DuoAction_mentorat")
+	check(envoi[0] == "relationship_duo" and envoi[1].get("a") == "p3" and envoi[1].get("b") == "p8", "Mentorat relais en A : %s" % [envoi])
+	# Duo sans relais : mentorat grisé ; lien de 8 ou plus : médiation grisée.
+	presser(host, "LienDuo_p10_p11"); await settle()
+	check(bouton(host, "DuoAction_mentorat").disabled and bouton(host, "DuoAction_mediation").disabled and not bouton(host, "DuoAction_duo").disabled, "Actions impossibles grisées")
+	check(bouton(host, "DuoInfo") != null and "mentorat" in bouton(host, "DuoInfo").tooltip_text, "Règles des duos en infobulle")
+	# À voir : six joueurs, le « +N » ouvre la liste entière.
+	var plus := bouton(host, "LockerAVoirPlus")
+	check(plus != null and plus.text.begins_with("+"), "« +N » des joueurs à voir")
+	presser(host, "LockerAVoirPlus"); await settle()
+	var fenetre := host.find_child("RelationshipPortraitsWindow", true, false)
+	check(fenetre != null and fenetre.find_children("RelationshipPortrait_*", "Button", true, false).size() == 6, "Les six joueurs à voir")
+	var p7 := fenetre.find_child("RelationshipPortrait_p7", true, false) as Button if fenetre != null else null
+	if p7 != null: p7.pressed.emit()
+	await settle()
+	check(host.management_ui.relationships.playerId == "p7", "Joueur à voir choisi depuis le « +N »")
+	# Nos derniers échanges : petite fenêtre de souvenirs.
+	presser(host, "RelationshipPortrait_p8"); await settle()
+	presser(host, "RelationshipExchanges"); await settle()
+	fenetre = host.find_child("RelationshipExchangesWindow", true, false)
+	check(fenetre != null and fenetre.find_child("RelationshipConversationMemory", true, false) != null and fenetre.find_child("RelationshipEventMemory", true, false) != null, "Nos derniers échanges")
+	if fenetre != null: fenetre.free()
+
+## Graphes tirés au hasard (graine fixe) : la disposition tient sans trait ni pastille sous un visage tiers.
+func tirages() -> void:
+	var hasard := RandomNumberGenerator.new()
+	hasard.seed = 2026
+	var ids: Array = []
+	for i in 14: ids.append("q%d" % i)
+	var rates := 0
+	for essai in 40:
+		var liens: Array = []
+		var vus := {}
+		while liens.size() < 8:
+			var a: String = ids[hasard.randi_range(0, 13)]
+			var b: String = ids[hasard.randi_range(0, 13)]
+			if a == b or vus.has(a + b) or vus.has(b + a): continue
+			vus[a + b] = true
+			liens.append({"a": a, "b": b, "score": 0.0})
+		var places := Liens.disposition(ids, liens)
+		for l: Dictionary in liens:
+			var obstacles: Array = []
+			for id: String in ids:
+				if id != l.a and id != l.b: obstacles.append(places[id])
+			var trace := Liens.chemin(places[l.a], places[l.b], obstacles)
+			for c: Vector2 in obstacles:
+				if Liens.distance_chemin(trace.points, c) < Liens.MARGE_TRAIT - .5 or Liens._distance_point(trace.pastille, c) < Liens.MARGE_PASTILLE - .5: rates += 1
+	check(rates == 0, "Tirages : %d tracés sous un visage tiers" % rates)
+
 func run() -> void:
 	var host := Host.new()
 	root.add_child(host)
@@ -180,6 +270,8 @@ func run() -> void:
 	host.model.clubLife.relationships.event.available = false
 	host._render(); await settle()
 	check(bouton(host, "LockerDecision_ecouter") != null and bouton(host, "LockerDecision_ecouter").disabled, "Décision indisponible : grisée")
+	await huit_liens(host)
+	tirages()
 	# Vestiaire vide : rien ne casse.
 	host.model.clubLife.relationships = {"players": [], "context": {}}
 	host._render(); await settle()

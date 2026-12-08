@@ -16,6 +16,8 @@ const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const V = preload("res://ui/relationships_visuals.gd")
 const Link = preload("res://ui/entity_link.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
+const Copy = preload("res://ui/management_copy.gd")
+const Fenetre = preload("res://ui/strategy_visuals.gd")
 
 const ZONE := Rect2(0, 439, 2248, 805)
 const CHOIX := {"ecouter": "L'écouter", "cadrer": "Rappeler les exigences", "responsabiliser": "Lui donner un rôle"}
@@ -26,11 +28,22 @@ const RAISONS := {
 	"temps_jeu": ["Temps de jeu", Pastilles.BLEU, "clock"], "mecontent": ["Moral", Pastilles.ROUGE, "heart"], "cadre": ["Cadres", Pastilles.VIOLET, "star"],
 	"promesse": ["Parole", Pastilles.ORANGE, "warning"], "rivalite": ["Rivalité", Pastilles.ROUGE, "warning"]}
 const FILTRES := [["tous", "Tous"], ["avants", "Avants"], ["arrieres", "Arrières"], ["avoir", "À voir"]]
-## Places des visages dans le réseau (centre du portrait, repère de la zone du réseau 1104 × 665).
-const PLACES := [Vector2(150, 95), Vector2(380, 70), Vector2(610, 105), Vector2(840, 75), Vector2(1010, 150),
-	Vector2(110, 330), Vector2(320, 300), Vector2(545, 335), Vector2(770, 310), Vector2(990, 375),
-	Vector2(190, 560), Vector2(420, 565), Vector2(650, 545), Vector2(880, 570)]
+## Places possibles des visages dans le réseau (centre du portrait, repère de la zone du réseau 1104 × 665) : trois
+## rangées en quinconce, 17 places pour 14 visages au plus ; la disposition (disposition()) choisit les places pour
+## qu'aucun lien ne passe sous un visage qui n'en fait pas partie.
+const PLACES := [Vector2(100, 90), Vector2(280, 90), Vector2(460, 90), Vector2(640, 90), Vector2(820, 90), Vector2(1000, 90),
+	Vector2(190, 322), Vector2(370, 322), Vector2(550, 322), Vector2(730, 322), Vector2(910, 322),
+	Vector2(100, 555), Vector2(280, 555), Vector2(460, 555), Vector2(640, 555), Vector2(820, 555), Vector2(1000, 555)]
+## Ordre de remplissage initial : du centre vers les bords.
+const PREFERENCE := [8, 7, 9, 2, 3, 13, 14, 6, 10, 1, 4, 12, 15, 0, 5, 11, 16]
+const MAX_VISAGES := 14
 const VISAGE := 96.0
+const RAYON_OBSTACLE := 54.0
+const MARGE_TRAIT := 8.0
+const MARGE_PASTILLE := 14.0
+const CHOIX_ENTRETIEN := {"ecouter": "Écouter", "rassurer": "Rassurer", "clarifier": "Clarifier"}
+const CHOIX_GROUPE := {"ecouter": "Écouter", "cadrer": "Rappeler les exigences", "responsabiliser": "Confier un rôle"}
+static var _geometrie_cache: Dictionary = {}
 const SEUIL_COMPLICES := 10
 const SEUIL_TENSION := -12
 
@@ -156,24 +169,193 @@ static func _couleur_lien(score: float) -> Color:
 		"tension": return Pastilles.ROUGE
 	return Charte.IVOIRE_2
 
-## Visages montrés selon le filtre : joueur choisi, relais, à voir, joueurs liés, puis les moins satisfaits.
+## Visages montrés selon le filtre : relais, à voir, joueurs liés, puis les moins satisfaits. Le joueur choisi n'entre
+## pas dans l'ordre (un clic sur un visage ne rebat pas la carte) ; choisi ailleurs (« Le groupe ») et absent, il prend
+## la dernière place.
 static func visages(app: Control, data: Dictionary, a_voir: Array, choisi: String, filtre: String) -> Array:
 	var ordre: Array = []
 	var ajouter := func(id: String):
 		if not id.is_empty() and not (id in ordre) and not _suivi(data, id).is_empty(): ordre.append(id)
-	if filtre != "avoir":
-		ajouter.call(choisi)
-		ajouter.call(str(data.get("leaderId", "")))
+	if filtre != "avoir": ajouter.call(str(data.get("leaderId", "")))
 	for v: Dictionary in a_voir: ajouter.call(str(v.id))
 	if filtre != "avoir":
 		for l: Dictionary in liens(data):
 			ajouter.call(str(l.a)); ajouter.call(str(l.b))
 		var reste: Array = data.get("players", []).duplicate()
-		reste.sort_custom(func(x, y): return float(x.get("score") if x.get("score") != null else 100) < float(y.get("score") if y.get("score") != null else 100))
+		var note := func(p: Dictionary) -> float: return float(p.get("score")) if p.get("score") != null else 100.0
+		reste.sort_custom(func(x, y): return note.call(x) < note.call(y) or (note.call(x) == note.call(y) and str(x.get("id", "")) < str(y.get("id", ""))))
 		for p: Dictionary in reste: ajouter.call(str(p.get("id", "")))
-	if filtre in ["avants", "arrieres"]:
-		ordre = ordre.filter(func(id): return avant(str(_suivi(data, id).get("pos", ""))) == (filtre == "avants"))
-	return ordre.slice(0, PLACES.size())
+	var garde := func(id: String) -> bool: return filtre not in ["avants", "arrieres"] or avant(str(_suivi(data, id).get("pos", ""))) == (filtre == "avants")
+	ordre = ordre.filter(func(id): return garde.call(id)).slice(0, MAX_VISAGES)
+	if filtre != "avoir" and not choisi.is_empty() and not (choisi in ordre) and not _suivi(data, choisi).is_empty() and garde.call(choisi):
+		if ordre.size() >= MAX_VISAGES: ordre[MAX_VISAGES - 1] = choisi
+		else: ordre.append(choisi)
+	return ordre
+
+# ---- Disposition du réseau ----------------------------------------------------------------------------------------
+
+## Distance d'un point à l'obstacle d'un visage placé en `c` (disque du portrait, puis nom et barre dessous).
+static func _distance_point(p: Vector2, c: Vector2) -> float:
+	return minf(p.distance_to(c) - RAYON_OBSTACLE, _point_rect(p, _rect_nom(c)))
+
+static func _rect_nom(c: Vector2) -> Rect2:
+	return Rect2(c.x - 60, c.y + 50, 120, 44)
+
+static func _point_rect(p: Vector2, r: Rect2) -> float:
+	var dx := maxf(maxf(r.position.x - p.x, 0.0), p.x - r.end.x)
+	var dy := maxf(maxf(r.position.y - p.y, 0.0), p.y - r.end.y)
+	return Vector2(dx, dy).length()
+
+## Distance d'un segment à l'obstacle d'un visage placé en `c`.
+static func _distance_segment(a: Vector2, b: Vector2, c: Vector2) -> float:
+	var cercle := Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) - RAYON_OBSTACLE
+	var r := _rect_nom(c)
+	var coins := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	if r.has_point(a) or r.has_point(b): return minf(cercle, 0.0)
+	for k in 4:
+		if Geometry2D.segment_intersects_segment(a, b, coins[k], coins[(k + 1) % 4]) != null: return minf(cercle, 0.0)
+	var d := minf(_point_rect(a, r), _point_rect(b, r))
+	for coin: Vector2 in coins: d = minf(d, Geometry2D.get_closest_point_to_segment(coin, a, b).distance_to(coin))
+	return minf(cercle, d)
+
+## Distance d'un tracé (suite de points) à l'obstacle d'un visage placé en `c`.
+static func distance_chemin(points: Array, c: Vector2) -> float:
+	var d := INF
+	for i in points.size() - 1: d = minf(d, _distance_segment(points[i], points[i + 1], c))
+	return d
+
+## Pour chaque couple de places : places que le trait droit recouvre, places que sa pastille du milieu touche.
+static func _geometrie() -> Dictionary:
+	if not _geometrie_cache.is_empty(): return _geometrie_cache
+	var n := PLACES.size()
+	var traits: Array = []
+	var pastilles: Array = []
+	for i in n:
+		var ligne_t: Array = []
+		var ligne_p: Array = []
+		for j in n:
+			var bloque: Array = []
+			var bloque_p: Array = []
+			if i != j:
+				var milieu: Vector2 = (PLACES[i] + PLACES[j]) / 2.0
+				for k in n:
+					if k != i and k != j and _distance_segment(PLACES[i], PLACES[j], PLACES[k]) < MARGE_TRAIT: bloque.append(k)
+					if _distance_point(milieu, PLACES[k]) < MARGE_PASTILLE: bloque_p.append(k)
+			ligne_t.append(bloque)
+			ligne_p.append(bloque_p)
+		traits.append(ligne_t)
+		pastilles.append(ligne_p)
+	_geometrie_cache = {"traits": traits, "pastilles": pastilles}
+	return _geometrie_cache
+
+static func _cout(place: Array, occupe: Array, paires: Array, geo: Dictionary) -> float:
+	var total := 0.0
+	var milieux: Array = []
+	for p: Array in paires:
+		var si: int = place[p[0]]
+		var sj: int = place[p[1]]
+		for k: int in geo.traits[si][sj]:
+			if occupe[k] >= 0: total += 1000.0
+		for k: int in geo.pastilles[si][sj]:
+			if occupe[k] >= 0: total += 400.0
+		total += PLACES[si].distance_to(PLACES[sj]) / 100.0
+		var milieu: Vector2 = (PLACES[si] + PLACES[sj]) / 2.0
+		for autre: Vector2 in milieux:
+			if autre.distance_to(milieu) < 44.0: total += 400.0
+		milieux.append(milieu)
+	return total
+
+## Place de chaque visage (id → indice dans PLACES) : ne dépend que des visages montrés et des liens entre eux, donc
+## stable d'un clic à l'autre. Remplissage du centre vers les bords, puis échanges tant qu'ils réduisent les traits
+## passant sous un visage tiers, les pastilles masquées et la longueur des liens.
+static func disposition(ids: Array, liens_montres: Array) -> Dictionary:
+	var geo := _geometrie()
+	var index := {}
+	for i in ids.size(): index[ids[i]] = i
+	var paires: Array = []
+	for l: Dictionary in liens_montres:
+		if index.has(l.a) and index.has(l.b): paires.append([index[l.a], index[l.b]])
+	# Plusieurs départs fixes (17 places : chaque pas 2r+1 parcourt toutes les places), le meilleur gagne ; on s'arrête
+	# dès qu'aucun lien ne passe sous un visage tiers.
+	var meilleure: Array = []
+	var meilleur_cout := INF
+	for depart in 8:
+		var essai := _ameliorer(ids.size(), paires, geo, depart)
+		if essai[1] < meilleur_cout - 0.001:
+			meilleur_cout = essai[1]
+			meilleure = essai[0]
+		if meilleur_cout < 400.0: break
+	var resultat := {}
+	for i in ids.size(): resultat[ids[i]] = PLACES[meilleure[i]]
+	return resultat
+
+static func _ameliorer(nombre: int, paires: Array, geo: Dictionary, depart_essai: int) -> Array:
+	var place: Array = []
+	var occupe: Array = []
+	occupe.resize(PLACES.size())
+	occupe.fill(-1)
+	for i in nombre:
+		var s: int = PREFERENCE[(i * (2 * depart_essai + 1) + depart_essai * 3) % PLACES.size()]
+		place.append(s)
+		occupe[s] = i
+	var cout := _cout(place, occupe, paires, geo)
+	for _passe in 40:
+		var mieux := false
+		for f in nombre:
+			var meilleur_cout := cout
+			var meilleure := -1
+			var depart: int = place[f]
+			for s in PLACES.size():
+				if s == depart: continue
+				var g: int = occupe[s]
+				place[f] = s; occupe[s] = f; occupe[depart] = g
+				if g >= 0: place[g] = depart
+				var essai := _cout(place, occupe, paires, geo)
+				place[f] = depart; occupe[depart] = f; occupe[s] = g
+				if g >= 0: place[g] = s
+				if essai < meilleur_cout - 0.001:
+					meilleur_cout = essai
+					meilleure = s
+			if meilleure >= 0:
+				var g: int = occupe[meilleure]
+				place[f] = meilleure; occupe[meilleure] = f; occupe[depart] = g
+				if g >= 0: place[g] = depart
+				cout = meilleur_cout
+				mieux = true
+		if not mieux: break
+	return [place, cout]
+
+## Tracé d'un lien : droit s'il ne passe sous aucun autre visage, sinon courbé d'un côté ou de l'autre. Rend
+## {points, pastille} ; la pastille (milieu du tracé) reste hors des visages.
+static func chemin(debut: Vector2, fin: Vector2, obstacles: Array) -> Dictionary:
+	var normale := (fin - debut).orthogonal().normalized()
+	var meilleur := {}
+	var meilleure_note := -INF
+	var essais: Array = [[0.0, .5]]
+	for decalage: float in [70.0, -70.0, 140.0, -140.0, 210.0, -210.0, 280.0, -280.0]:
+		for f: float in [.5, .3, .7]: essais.append([decalage, f])
+	for essai_courbe: Array in essais:
+		var decalage: float = essai_courbe[0]
+		var controle: Vector2 = debut.lerp(fin, essai_courbe[1]) + normale * decalage
+		var points: Array = [debut]
+		if decalage != 0.0:
+			for k in range(1, 16):
+				var t := k / 16.0
+				points.append(debut.lerp(controle, t).lerp(controle.lerp(fin, t), t))
+		points.append(fin)
+		var pastille: Vector2 = (debut + fin) / 2.0 if decalage == 0.0 else (debut + controle * 2.0 + fin) / 4.0
+		var note := INF
+		for c: Vector2 in obstacles:
+			note = minf(note, distance_chemin(points, c) - MARGE_TRAIT)
+			note = minf(note, _distance_point(pastille, c) - MARGE_PASTILLE)
+		for c: Vector2 in [debut, fin]: note = minf(note, _distance_point(pastille, c) - MARGE_PASTILLE)
+		for p: Vector2 in points:
+			if not Rect2(10, 4, 1084, 656).has_point(p): note = minf(note, -1.0)
+		if note >= 0.0: return {"points": points, "pastille": pastille}
+		if note > meilleure_note:
+			meilleure_note = note
+			meilleur = {"points": points, "pastille": pastille}
+	return meilleur
 
 # ---- À voir (colonne de gauche) -----------------------------------------------------------------------------------
 
@@ -181,14 +363,28 @@ static func _a_voir(app: Control, racine: Control, data: Dictionary, a_voir: Arr
 	var carte := D.panel(racine, Rect2(ZONE.position, Vector2(520, ZONE.size.y)), "À voir", "star", "", "VestiaireAVoir")
 	if not a_voir.is_empty(): D.chip(carte, Rect2(456, 18, 44, 30), str(a_voir.size()), C.AMBER)
 	var y := 72.0
+	var event_semaine: Variant = data.get("event")
+	var besoin_de := func(v: Dictionary) -> float: return 68.0 + (3 * 66.0 + 8.0 if v.evenement and event_semaine is Dictionary else 0.0) + 6.0
+	# Combien de lignes tiennent ; s'il en reste, la dernière place va au « +N » (tous les joueurs à voir).
+	var tiennent := func(bas: float) -> int:
+		var h := 72.0
+		var n := 0
+		for v: Dictionary in a_voir:
+			if h + besoin_de.call(v) - 6.0 > bas: break
+			h += besoin_de.call(v)
+			n += 1
+		return n
 	var bas := 618.0
+	var montres: int = tiennent.call(bas)
+	if montres < a_voir.size():
+		bas = 618.0 - 54.0
+		montres = tiennent.call(bas)
 	if a_voir.is_empty(): D.text(carte, 22, 112, "Personne à voir", 26, C.MUTED, 600, 476)
-	for v: Dictionary in a_voir:
+	for rang in montres:
+		var v: Dictionary = a_voir[rang]
 		var hauteur := 68.0
-		var event: Variant = data.get("event")
+		var event: Variant = event_semaine
 		var deplie: bool = v.evenement and event is Dictionary
-		var besoin := hauteur + (3 * 66.0 + 8.0 if deplie else 0.0)
-		if y + besoin > bas: break
 		_ligne_a_voir(app, carte, Rect2(16, y, 488, hauteur), v, str(v.id) == choisi)
 		y += hauteur + 6
 		if deplie:
@@ -203,6 +399,16 @@ static func _a_voir(app: Control, racine: Control, data: Dictionary, a_voir: Arr
 				D.place(ligne, Rect2(28, y, 476, 58))
 				y += 66
 			y += 8
+	if montres < a_voir.size():
+		var tous: Array = []
+		var identites := {}
+		for v: Dictionary in a_voir:
+			var p := _suivi(data, str(v.id))
+			tous.append(p)
+			identites[str(v.id)] = _identite(app, str(v.id))
+		var ouvrir := func(): V.fenetre_portraits(app, tous, identites, choisi, str(data.get("leaderId", "")), func(id: String): choisir(app, id), "À voir")
+		var plus := D.button(carte, Rect2(16, y, 488, 46), "+%d" % (a_voir.size() - montres), ouvrir, false, "people", true, U.GREEN, "LockerAVoirPlus")
+		C.style_bouton_contour(plus, 20)
 	_engagements(app, carte, data)
 
 static func _ligne_a_voir(app: Control, carte: Control, zone: Rect2, v: Dictionary, choisi: bool) -> void:
@@ -224,6 +430,9 @@ static func _engagements(app: Control, carte: Control, data: Dictionary) -> void
 	D.text(carte, 22, 650, "ENGAGEMENTS", 19, C.MUTED, 700, 300)
 	var ouverts: Array = data.get("commitments", []).filter(func(c): return str(c.get("status", "")) == "open")
 	ouverts.reverse()
+	if ouverts.size() > 3:
+		var tous := D.button(carte, Rect2(404, 620, 100, 40), "+%d" % (ouverts.size() - 3), func(): U.select(app, "immersive08_locker_tab", "history", "LockerTab_history"), false, "arrow", true, U.GREEN, "LockerEngagementsPlus")
+		C.style_bouton_contour(tous, 18)
 	for i in 3:
 		var zone := Rect2(16 + i * 164, 666, 152, 120)
 		if i >= ouverts.size():
@@ -268,34 +477,34 @@ static func _reseau(app: Control, racine: Control, data: Dictionary, a_voir: Arr
 	carte.add_child(zone)
 	D.place(zone, Rect2(0, 80, 1104, 665))
 	var montres := visages(app, data, a_voir, choisi, filtre)
-	var places := {}
-	for i in montres.size(): places[montres[i]] = PLACES[i]
+	var liens_montres := liens(data).filter(func(l): return l.a in montres and l.b in montres)
+	var places := disposition(montres, liens_montres)
 	var a_voir_ids := {}
 	for v: Dictionary in a_voir: a_voir_ids[str(v.id)] = str(v.raison)
 	var duo: Array = _duo_choisi(data, choisi, etat)
 	var traits: Array = []
-	for l: Dictionary in liens(data):
-		if places.has(l.a) and places.has(l.b): traits.append([places[l.a], places[l.b], l.score, _meme_duo(duo, l.a, l.b), l])
+	var memo: Array = []
+	for l: Dictionary in liens_montres:
+		var obstacles: Array = []
+		for id: String in montres:
+			if id != l.a and id != l.b: obstacles.append(places[id])
+		var trace := chemin(places[l.a], places[l.b], obstacles)
+		traits.append([trace.points, l.score, _meme_duo(duo, l.a, l.b), l, trace.pastille])
+		memo.append({"a": l.a, "b": l.b, "points": trace.points, "pastille": trace.pastille})
+	zone.set_meta("traces", memo)
+	zone.set_meta("places", places)
 	var dessiner := func():
 		for t: Array in traits:
-			var debut: Vector2 = t[0] * C.density
-			var fin: Vector2 = t[1] * C.density
-			var couleur := _couleur_lien(t[2])
+			var points := PackedVector2Array()
+			for p: Vector2 in t[0]: points.append(p * C.density)
+			var couleur := _couleur_lien(t[1])
 			var epaisseur := maxf(2.0, C.px(4))
-			if t[3]: zone.draw_line(debut, fin, Color(Charte.OR, .55), maxf(6.0, C.px(14)), true)
-			if nature(t[2]) == "neutre": zone.draw_dashed_line(debut, fin, Color(couleur, .7), epaisseur, C.px(14), true, true)
-			else: zone.draw_line(debut, fin, couleur, epaisseur, true)
+			if t[2]: zone.draw_polyline(points, Color(Charte.OR, .55), maxf(6.0, C.px(14)), true)
+			if nature(t[1]) == "neutre":
+				for k in points.size() - 1: zone.draw_dashed_line(points[k], points[k + 1], Color(couleur, .7), epaisseur, C.px(14), true, true)
+			else: zone.draw_polyline(points, couleur, epaisseur, true)
 	zone.draw.connect(dessiner)
 	zone.queue_redraw()
-	# Une pastille ronde au milieu de chaque lien : un clic choisit le duo.
-	for t: Array in traits:
-		var milieu: Vector2 = (t[0] + t[1]) / 2.0
-		var lien: Dictionary = t[4]
-		D.rect(zone, Rect2(milieu - Vector2(9, 9), Vector2(18, 18)), _couleur_lien(t[2]), 9, Charte.PANNEAU)
-		var prendre := func():
-			etat["duo"] = [str(lien.a), str(lien.b)]
-			app._render()
-		_zone(zone, Rect2(milieu - Vector2(20, 20), Vector2(40, 40)), "LienDuo_%s_%s" % [lien.a, lien.b], "%s · %s" % [_nom(app, lien.a), _nom(app, lien.b)], prendre)
 	var relais := str(data.get("leaderId", ""))
 	for id: String in montres:
 		var p := _suivi(data, id)
@@ -307,11 +516,20 @@ static func _reseau(app: Control, racine: Control, data: Dictionary, a_voir: Arr
 		if a_voir_ids.has(id):
 			var raison: Array = RAISONS.get(a_voir_ids[id], ["", Pastilles.ORANGE, "warning"])
 			_badge(zone, centre + Vector2(32, 32), str(raison[2]), raison[1])
-		var nom := D.text(zone, centre.x, centre.y + VISAGE / 2 + 26, _famille(_nom(app, id)), 21, Charte.OR if a_voir_ids.has(id) else C.IVORY, 700, 214, HORIZONTAL_ALIGNMENT_CENTER)
+		var nom := D.text(zone, centre.x, centre.y + VISAGE / 2 + 26, _famille(_nom(app, id)), 21, Charte.OR if a_voir_ids.has(id) else C.IVORY, 700, 168, HORIZONTAL_ALIGNMENT_CENTER)
 		nom.name = "VestiaireNom_" + id
 		D.bar(zone, Rect2(centre.x - 32, centre.y + VISAGE / 2 + 36, 64, 6), float(p.get("score", 0)) if p.get("score") != null else 0.0, V.teinte(p.get("score")))
 		var bouton := _zone(zone, Rect2(centre - Vector2(VISAGE / 2, VISAGE / 2), Vector2(VISAGE, VISAGE + 44)), "RelationshipPortrait_" + id, "%s · satisfaction %s" % [_nom(app, id), G.n(p.get("score")) if p.get("score") != null else "—"], func(): choisir(app, id))
 		CarteSurvol.lier(app, bouton, id, "squad")
+	# Une pastille ronde sur chaque lien, posée après les visages (toujours cliquable) : un clic choisit le duo.
+	for t: Array in traits:
+		var milieu: Vector2 = t[4]
+		var lien: Dictionary = t[3]
+		D.rect(zone, Rect2(milieu - Vector2(9, 9), Vector2(18, 18)), _couleur_lien(t[1]), 9, Charte.PANNEAU)
+		var prendre := func():
+			etat["duo"] = _avec_relais(data, [str(lien.a), str(lien.b)])
+			app._render()
+		_zone(zone, Rect2(milieu - Vector2(20, 20), Vector2(40, 40)), "LienDuo_%s_%s" % [lien.a, lien.b], "%s · %s" % [_nom(app, lien.a), _nom(app, lien.b)], prendre)
 	# Légende.
 	var lx := 24.0
 	for entree: Array in [["COMPLICES", Pastilles.VERT, false], ["NEUTRE", Charte.IVOIRE_2, true], ["TENSION", Pastilles.ROUGE, false]]:
@@ -367,8 +585,18 @@ static func _joueur(app: Control, racine: Control, data: Dictionary, id: String)
 	var identite := _identite(app, id)
 	_visage(carte, app, id, Vector2(70, 70), 96, Pastilles.BLEU)
 	_lien_fiche(app, carte, Rect2(22, 22, 96, 96), id, "RelationshipPortraitLink")
-	D.text(carte, 136, 62, _nom(app, id), 34, C.IVORY, 700, 436)
-	_lien_fiche(app, carte, Rect2(132, 26, 436, 44), id, "RelationshipPlayerLink")
+	# Nos derniers échanges (entretiens et décisions qui le concernaient) : petite fenêtre de souvenirs.
+	var entretiens: Array = data.get("conversationHistory", []).filter(func(h): return h is Dictionary and str(h.get("playerId", "")) == id).slice(0, 4)
+	var evenements: Array = data.get("history", []).filter(func(h): return h is Dictionary and str(h.get("playerId", "")) == id).slice(0, 4)
+	var largeur_nom := 436.0
+	if not (entretiens.is_empty() and evenements.is_empty()):
+		largeur_nom = 324.0
+		var ouvrir := func(): _fenetre_echanges(app, id, entretiens, evenements)
+		var echanges := D.button(carte, Rect2(470, 22, 100, 46), str(entretiens.size() + evenements.size()), ouvrir, false, "mail", true, U.GREEN, "RelationshipExchanges")
+		C.style_bouton_contour(echanges, 20)
+		echanges.tooltip_text = "Nos derniers échanges"
+	D.text(carte, 136, 62, _nom(app, id), 34, C.IVORY, 700, largeur_nom)
+	_lien_fiche(app, carte, Rect2(132, 26, largeur_nom, 44), id, "RelationshipPlayerLink")
 	var perso: Variant = p.get("personality")
 	var morceaux: Array = []
 	if not str(p.get("pos", identite.get("pos", ""))).is_empty(): morceaux.append(str(p.get("pos", identite.get("pos", ""))))
@@ -420,6 +648,20 @@ static func _joueur(app: Control, racine: Control, data: Dictionary, id: String)
 	carte.add_child(entretien)
 	D.place(entretien, Rect2(22, 384, 548, 58))
 
+static func _fenetre_echanges(app: Control, id: String, entretiens: Array, evenements: Array) -> void:
+	var blocs: Array = []
+	for h: Dictionary in entretiens:
+		var choix := str(h.get("choice", ""))
+		var souvenir := V.souvenir(choix, str(CHOIX_ENTRETIEN.get(choix, "Entretien")), "", "%s J%d" % [G.season_label(h.get("season")), int(h.get("round", 0)) + 1], h.get("before"), h.get("after"))
+		souvenir.name = "RelationshipConversationMemory"
+		blocs.append(souvenir)
+	for h: Dictionary in evenements:
+		var choix := str(h.get("choice", ""))
+		var souvenir := V.souvenir(choix, str(CHOIX_GROUPE.get(choix, "Décision prise")), str(h.get("title", "")), "%s S%d" % [G.season_label(h.get("season")), int(h.get("week", 0)) + 1], null, null)
+		souvenir.name = "RelationshipEventMemory"
+		blocs.append(souvenir)
+	Fenetre.petite_fenetre(app, "RelationshipExchangesWindow", "Nos derniers échanges · " + _court(_nom(app, id)), blocs)
+
 # ---- Duo choisi (droite, bas) -------------------------------------------------------------------------------------
 
 ## Duo affiché : celui choisi (clic sur un lien ou sur un visage du duo), sinon le premier lien du joueur choisi,
@@ -428,12 +670,26 @@ static func _duo_choisi(data: Dictionary, choisi: String, etat: Dictionary) -> A
 	var duo: Variant = etat.get("duo")
 	if duo is Array and duo.size() == 2 and not _suivi(data, str(duo[0])).is_empty() and not _suivi(data, str(duo[1])).is_empty() and str(duo[0]) != str(duo[1]): return [str(duo[0]), str(duo[1])]
 	for l: Dictionary in liens(data):
-		if l.a == choisi or l.b == choisi: return [str(l.a), str(l.b)]
+		if l.a == choisi or l.b == choisi: return _avec_relais(data, [str(l.a), str(l.b)])
 	var relais := str(data.get("leaderId", ""))
 	if not _suivi(data, relais).is_empty() and relais != choisi and not choisi.is_empty(): return [relais, choisi]
 	for p: Dictionary in data.get("players", []):
 		if str(p.get("id", "")) != choisi and not choisi.is_empty(): return [choisi, str(p.id)]
 	return []
+
+## Le relais d'abord : le mentorat du moteur l'exige en joueur A.
+static func _avec_relais(data: Dictionary, paire: Array) -> Array:
+	return [paire[1], paire[0]] if paire.size() == 2 and str(paire[1]) == str(data.get("leaderId", "")) else paire
+
+## Action de duo possible (mêmes conditions que le moteur, relations-duos-v70.js preview) : deux joueurs valides
+## (pas blessés, condition 45 au moins), le relais dans le duo pour le mentorat, un lien suivi sous 8 pour la médiation.
+static func action_possible(data: Dictionary, mode: String, duo: Array, lien: Dictionary) -> bool:
+	for id: Variant in duo:
+		var p := _suivi(data, str(id))
+		if p.is_empty() or int(p.get("injury", 0)) > 0 or int(p.get("condition", 0)) < 45: return false
+	if mode == "mentorat": return str(data.get("leaderId", "")) in duo
+	if mode == "mediation": return lien.is_empty() or float(lien.score) < 8.0
+	return true
 
 static func _duo(app: Control, racine: Control, data: Dictionary, choisi: String, etat: Dictionary) -> void:
 	var carte := D.panel(racine, Rect2(1656, ZONE.position.y + 472, 592, ZONE.size.y - 472), "", "", "", "VestiaireDuo")
@@ -442,6 +698,11 @@ static func _duo(app: Control, racine: Control, data: Dictionary, choisi: String
 	carte.add_child(icone)
 	D.place(icone, Rect2(22, 24, 24, 24))
 	D.text(carte, 56, 46, "DUO", 26, C.IVORY, 700, 80)
+	# Règles des duos (celles de l'ancien écran), en infobulle du « i ».
+	var note := Copy.notice("relationships", data.get("notice", ""))
+	var regle := Pastilles.info("Deux partenaires disponibles. Le mentorat exige le relais pressenti ; la médiation cible un lien inférieur à 8." + ("\n" + note if not note.is_empty() else ""), "i", "DuoInfo")
+	carte.add_child(regle)
+	D.place(regle, Rect2(540, 22, 30, 30))
 	if duo.is_empty(): return
 	var joueurs: Array = data.get("players", [])
 	var identites := {}
@@ -460,8 +721,8 @@ static func _duo(app: Control, racine: Control, data: Dictionary, choisi: String
 		var autres := joueurs.filter(func(p): return str(p.id) != autre)
 		var ouvrir := func(): V.fenetre_portraits(app, autres, identites, id, str(data.get("leaderId", "")), remplacer)
 		_zone(carte, Rect2(centre - Vector2(25, 25), Vector2(50, 50)), "DuoPlayer" + ("A" if i == 0 else "B"), _nom(app, id), ouvrir)
-	D.text(carte, 236, 34, _nom(app, duo[0]), 20, C.IVORY, 700, 334)
-	D.text(carte, 236, 60, _nom(app, duo[1]), 20, C.IVORY, 700, 334)
+	D.text(carte, 236, 34, _nom(app, duo[0]), 20, C.IVORY, 700, 290)
+	D.text(carte, 236, 60, _nom(app, duo[1]), 20, C.IVORY, 700, 290)
 	var lien: Dictionary = {}
 	for l: Dictionary in liens(data):
 		if _meme_duo(duo, l.a, l.b): lien = l
@@ -478,7 +739,9 @@ static func _duo(app: Control, racine: Control, data: Dictionary, choisi: String
 	for i in mini(3, actions.size()):
 		var action: Dictionary = actions[i]
 		var mode := str(action.get("id", ""))
-		var ligne := _reponse(mode, str(action.get("label", "")), str(action.get("detail", "")), func(): app._command("relationship_duo", {"context": context, "mode": mode, "a": duo[0], "b": duo[1]}), bool(data.get("duoAvailable", false)) and not app.waiting, "DuoAction_" + mode)
+		var paire := _avec_relais(data, duo) if mode == "mentorat" else duo
+		var actif: bool = bool(data.get("duoAvailable", false)) and not app.waiting and action_possible(data, mode, duo, lien)
+		var ligne := _reponse(mode, str(action.get("label", "")), str(action.get("detail", "")), func(): app._command("relationship_duo", {"context": context, "mode": mode, "a": paire[0], "b": paire[1]}), actif, "DuoAction_" + mode)
 		carte.add_child(ligne)
 		D.place(ligne, Rect2(22, 116 + i * 68, 548, 58))
 
