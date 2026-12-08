@@ -258,6 +258,8 @@ func _mettre_a_l_echelle() -> void:
 	_plaques_cle = ""
 	_poser_plaques(_live().get("teams", []))
 	if is_instance_valid(_menu_panneau): _placer_menu()
+	# La fenêtre des réglages se reconstruit à la nouvelle taille.
+	if _page_sorte == "reglages": _actualiser_page.call_deferred()
 
 ## Qui a le ballon : en 3D, la phrase d'état de l'écran 14 passe sous le bandeau, sur panneau, avec le liseré
 ## du club nommé en tête ; la phrase de la bande s'efface (elle revient telle quelle à l'entracte).
@@ -297,7 +299,7 @@ func _poser_pause(etat: Dictionary) -> void:
 	if _pause_voulue != 0: libelle += " ⧗"
 	if play.text != libelle: play.text = libelle
 	# Jamais grisé tant que le match n'est pas fini (voulu par Léo) : le clic est mémorisé si le moteur est occupé.
-	var possible: bool = not bool(_live().get("finished", false)) and not _live().is_empty()
+	var possible: bool = (not bool(_live().get("finished", false)) or bool(etat.pause_possible)) and not _live().is_empty()
 	var aide := "" if bool(etat.pause_possible) or bool(_live().get("finished", false)) else "Le match est déjà arrêté : l’action en cours se termine."
 	if play.tooltip_text != aide: play.tooltip_text = aide
 	if bool(play.get_meta("contextual_enabled", true)) != possible:

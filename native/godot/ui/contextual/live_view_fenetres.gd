@@ -145,7 +145,7 @@ func ouvrir_fenetre_joueur(id: String) -> void:
 	var trouve: Dictionary = load("res://ui/immersive08/fiche_commune.gd").trouver(app, id, "squad")
 	if trouve.is_empty(): return
 	var joueur: Dictionary = (trouve.joueur as Dictionary).duplicate()
-	var live := _live()
+	var live := _montre()
 	var numero := -1
 	var titulaire := false
 	for liste: String in ["lineup", "reserves"]:
@@ -318,7 +318,7 @@ func ouvrir_fenetre_stats_detail(onglet: String = "") -> void:
 ## prochain arrêt de jeu. Une veille la redessine quand le moteur change ce qu'elle montre (arrêt de jeu, bilan…).
 func ouvrir_fenetre_consignes(envoyer: Callable = Callable()) -> void:
 	if envoyer.is_valid(): _consignes_envoyer = envoyer
-	var p: Dictionary = Pilotage.pilotage(_live())
+	var p: Dictionary = Pilotage.pilotage(_montre())
 	var fond := _ouvrir_fenetre(ConsignesFenetre.NOM, "", ConsignesFenetre.LARGEUR, ConsignesFenetre.HAUTEUR, false)
 	# Même cadre que la fenêtre d'un joueur (ardoise claire, idée 32).
 	JoueurFenetre.habiller(fond, ConsignesFenetre.NOM)
@@ -330,7 +330,7 @@ func ouvrir_fenetre_consignes(envoyer: Callable = Callable()) -> void:
 		if _consignes_envoyer.is_valid(): _consignes_envoyer.call(axe, valeur)
 		else: app._command(Pilotage.COMMANDE, Pilotage.charge(axe, valeur))
 		_suivre_consignes()
-	var minute := int(_live().get("minute", 0))
+	var minute := int(_montre().get("minute", 0))
 	ConsignesFenetre.construire(fond, p, consignes_axe, choisir, demander, minute)
 	var veille := Timer.new()
 	veille.name = "MatchFenetreConsignesVeille"
@@ -341,7 +341,7 @@ func ouvrir_fenetre_consignes(envoyer: Callable = Callable()) -> void:
 	var empreinte := ConsignesFenetre.signature(p, minute)
 	veille.timeout.connect(func():
 		if bool(app.waiting): return
-		if ConsignesFenetre.signature(Pilotage.pilotage(_live()), int(_live().get("minute", 0))) != empreinte: ouvrir_fenetre_consignes())
+		if ConsignesFenetre.signature(Pilotage.pilotage(_montre()), int(_montre().get("minute", 0))) != empreinte: ouvrir_fenetre_consignes())
 
 ## Redessine la fenêtre des consignes dès que la réponse du moteur est là.
 func _suivre_consignes() -> void:

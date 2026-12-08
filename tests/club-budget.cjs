@@ -234,6 +234,15 @@ test('Moteur, carrière marquée : données de l’écran Finances tirées du bu
  assert.ok(f.weeklyIncome>25000&&f.weeklyCosts===f.weeklyWages+f.budget.fonctionnementHebdo&&!/fictif/i.test(f.notice));
  assert.equal(moteur(false).run('budgetFinance(0,0,0)'),null,'sans la marque : rien, l’écran garde ses anciennes données');
 });
+test('Moteur, carrière marquée : la cascade « de la recette au résultat » retombe sur la prévision, sans rien écrire',()=>{
+ const h=moteur(true),avant=h.lire('S'),f=h.lire('budgetFinance(0,25000,0)'),p=h.lire('S.clubBudget.prevision'),c=f.budget.cascade;
+ assert.deepEqual(h.lire('S'),avant,'lecture seule');
+ assert.equal(c.ligue+c.public+c.prime,p.recettesPrevues);
+ assert.equal(c.salaires+c.formation+c.fonctionnement,p.chargesPrevues);
+ assert.equal(c.recettes-c.charges+c.horsBudget-c.amende-c.apport,p.resultatPrevu);
+ for(const k of ['ligue','public','prime','salaires','formation','fonctionnement'])assert.ok(Number.isFinite(c[k])&&c[k]>=0,k+' : '+c[k]);
+ assert.ok(c.ligue>0&&c.public>0&&c.salaires>0&&c.formation>0&&c.fonctionnement>0,'chaque poste a sa colonne');
+});
 test('Moteur, carrière marquée : montée du club joué, les clauses jouent et le manager est prévenu',()=>{
  const h=moteur(true);h.semaine();
  // Le club joué passe en première division : les comptes de la saison passée le disent encore en deuxième.

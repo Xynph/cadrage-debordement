@@ -262,6 +262,11 @@ static func _nom_manager(app: Control) -> String:
 	var nom := ("%s %s" % [identite.get("prenom", ""), identite.get("nom", "")]).strip_edges()
 	return nom if not nom.is_empty() else "Toi"
 
+static func _surnom_manager(app: Control) -> String:
+	var identite: Variant = app.model.get("meta", {}).get("identiteManager")
+	if not identite is Dictionary or not identite.get("personnage") is Dictionary: return ""
+	return str(identite.personnage.get("surnom", ""))
+
 ## Un anneau par service, tenu par son responsable, autour du centre.
 static func _disposer(app: Control, carte: Carte, gens: Array) -> void:
 	var rayon := Vector2(520, 335)
@@ -353,6 +358,13 @@ static func _noeud(app: Control, carte: Carte, e: Dictionary, pos: Vector2, d: f
 		var l := D.text(n, d / 2.0, d + taille_role * 2 + 10, nom_court, taille_role - 1, Charte.IVOIRE_2, 600, largeur, HORIZONTAL_ALIGNMENT_CENTER)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		mots.append(l)
+	# Surnom choisi au « Personnage » : une ligne de plus sous le nom du manager, seulement s'il y tient en entier.
+	if str(e.cle) == "manager" and not _surnom_manager(app).is_empty():
+		var texte_surnom := "« %s »" % _surnom_manager(app)
+		var s_l := D.text(n, d / 2.0, d + taille_role * 3 + 13, texte_surnom, taille_role - 1, Charte.OR, 600, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+		s_l.name = "OrgaManagerSurnom"
+		s_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if s_l.get_theme_font("font").get_string_size(s_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, s_l.get_theme_font_size("font_size")).x > s_l.size.x: s_l.free()
 	# Sous les membres des anneaux : fond sombre à la largeur des mots (jamais sous un portrait voisin), lisibles même
 	# posés sur le contour de l'anneau.
 	if d < 120:

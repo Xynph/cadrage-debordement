@@ -72,6 +72,8 @@ function factory(){
   const watch=s.manager?.watch;if(!Array.isArray(watch)||!watch.length)return false;
   const ids=new Set(watch);return (s.clubs[id]?.players||[]).some(p=>ids.has(p.id));
  }
+ // Club d'accueil d'un prêt de pro en cours (prets-pros.cjs, nouveaux prêts seulement) : rencontres jouées en détail.
+ function loanHost(s,id){const l=s.pretsPros?.prets;return Array.isArray(l)&&l.some(x=>x.statut==='en-cours'&&x.suivi===true&&x.vers===id);}
  // Seules les rencontres de saison régulière et de poules sont suivies de loin :
  // les phases finales, barrages et accessions gardent le moteur complet (preuves de
  // prolongation, tirs au but et règles de départage propres à chaque compétition).
@@ -81,7 +83,7 @@ function factory(){
   let light;
   if(EUROPE.includes(f.competitionId))light=!ownCompetition(s,f.competitionId)&&[f.homeId,f.awayId].every(id=>!detailedLeague(s,leagueOf(s,id)));
   else light=Object.hasOwn(s.worldMode.leagues,f.competitionId)&&!detailedLeague(s,f.competitionId);
-  return light&&!watchedClub(s,f.homeId)&&!watchedClub(s,f.awayId);
+  return light&&!watchedClub(s,f.homeId)&&!watchedClub(s,f.awayId)&&!loanHost(s,f.homeId)&&!loanHost(s,f.awayId);
  }
  // Exécute `fn` avec un flux de hasard propre à la rencontre (Math.random remplacé puis rendu).
  function isolated(s,f,fn){
@@ -217,7 +219,7 @@ function factory(){
   // Crochet de mesure en lecture seule (scripts/mesure-essais-monde.cjs --suivi-de-loin) : niveau joué des deux camps.
   if(typeof __mesureRapide==='function')__mesureRapide(f,teams.map(t=>t.power));
   const {score,tries,stats}=marque(s,f,pair,teams);
-  pair.forEach((id,i)=>{const ancien=ancienCalcul(),minutes=playerEffects(s,s.clubs[id],teams[i],f,id);if(ancien)commotion()?.quickMatch(s,f,id,minutes);});
+  pair.forEach((id,i)=>{const ancien=ancienCalcul(),minutes=playerEffects(s,s.clubs[id],teams[i],f,id);if(ancien)commotion()?.quickMatch(s,f,id,minutes);if(typeof CDDiscipline!=='undefined')CDDiscipline.loin(s,f,id,minutes,stats[i]?.yellows);});
   return {pair,score,tries,stats,weather,duration:80};
  }
  // Amical confié au staff (reprise.cjs, lot 1) : mêmes feuilles et même calcul de score que le résultat rapide, flux de

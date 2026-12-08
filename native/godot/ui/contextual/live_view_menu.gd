@@ -2,6 +2,7 @@ extends "res://ui/contextual/live_view_journal.gd"
 ## Écran 13 « Match en direct » (live_view.gd), morceau : menu du match (Échap), pages du direct (relecture, réglages), vitesse.
 
 const FocusLater = preload("res://ui/focus_later.gd")
+const ReglagesFenetre = preload("res://ui/contextual/match_reglages.gd")
 
 ## Menu du match (maquette 13-match-direct-3, exception de Léo à la règle « jamais de petite fenêtre ») :
 ## voile noir à 70 % sous le bandeau (score et minute lisibles), panneau de 480 px, « Reprendre » en tête.
@@ -73,7 +74,7 @@ func _construire_menu() -> void:
 func _actualiser_menu() -> void:
 	if not is_instance_valid(_menu_panneau): return
 	var reprise_en_match: bool = app.match_resumes_in_play()
-	var cle := JSON.stringify([_menu_mode, _menu_quitter_arme, reprise_en_match, int(_live().get("minute", 0)), _vitesse_libelle(), echelle])
+	var cle := JSON.stringify([_menu_mode, _menu_quitter_arme, reprise_en_match, int(_montre().get("minute", 0)), _vitesse_libelle(), echelle])
 	if cle == _menu_cle: return
 	_menu_cle = cle
 	var colonne: VBoxContainer = _menu_panneau.get_child(0)
@@ -89,7 +90,7 @@ func _actualiser_menu() -> void:
 	var pile := VBoxContainer.new()
 	pile.add_theme_constant_override("separation", roundi(4 * e))
 	tete.add_child(pile)
-	var minute := int(_live().get("minute", 0))
+	var minute := int(_montre().get("minute", 0))
 	var titre := _texte("CONFIER LA FIN À L’ADJOINT" if _menu_mode == "deleguer" else "MENU DU MATCH", Charte.TITRE_GRAS, Charte.IVOIRE)
 	titre.name = "MatchMenuTitle"
 	titre.add_theme_font_size_override("font_size", roundi(24 * e))
@@ -257,8 +258,8 @@ func ouvrir_relecture(evenements: Array, equipes: Array, depart: int = -1) -> vo
 	_relecture = [evenements, equipes, depart]
 	_ouvrir_page("relecture")
 
-## Réglages (son, image, commandes) depuis le menu du match : l'écran Réglages de la coque, monté dans une
-## page du direct ; « Retour au menu du match ».
+## Réglages depuis le menu du match : petite fenêtre ardoise au-dessus du match flouté (match_reglages.gd) ;
+## la flèche, « Menu du match », Échap ou un clic hors de la fenêtre reviennent au menu.
 func ouvrir_reglages() -> void:
 	_cacher_menu()
 	_ouvrir_page("reglages")
@@ -288,6 +289,9 @@ func _actualiser_page() -> void:
 	if cle == _page_cle: return
 	_page_cle = cle
 	S.clear(page)
+	if _page_sorte == "reglages":
+		_monter_reglages()
+		return
 	var fond := ColorRect.new()
 	fond.color = Charte.FOND
 	fond.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -305,21 +309,21 @@ func _actualiser_page() -> void:
 	colonne.add_child(tete)
 	var retour := Button.new()
 	retour.name = "MatchPageBack"
-	retour.text = "←  Retour au menu du match" if _page_sorte == "reglages" else "←  Retour au direct"
+	retour.text = "←  Retour au direct"
 	retour.pressed.connect(fermer_page)
 	retour.set_meta("contextual_enabled", true)
 	C.style_bouton_lien(retour, 19, true)
 	retour.add_theme_font_size_override("font_size", maxi(12, roundi(16 * echelle)))
 	tete.add_child(retour)
-	if _page_sorte in ["reglages", "relecture"]:
-		var titre := _texte("RÉGLAGES" if _page_sorte == "reglages" else "RELIRE LES ACTIONS", Charte.TITRE_GRAS, Charte.IVOIRE)
+	if _page_sorte == "relecture":
+		var titre := _texte("RELIRE LES ACTIONS", Charte.TITRE_GRAS, Charte.IVOIRE)
 		titre.add_theme_font_size_override("font_size", roundi(22 * echelle))
 		tete.add_child(titre)
 	var espace := Control.new()
 	espace.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	C.fill(espace)
 	tete.add_child(espace)
-	var rappel := _pastille_hud("Pause · %d’" % maxi(1, int(_live().get("minute", 0))), "MatchPageNote")
+	var rappel := _pastille_hud("Pause · %d’" % maxi(1, int(_montre().get("minute", 0))), "MatchPageNote")
 	tete.add_child(rappel)
 	colonne.add_child(_filet())
 	var defile := ScrollContainer.new()
@@ -336,11 +340,18 @@ func _actualiser_page() -> void:
 			contenu.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			contenu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			contenu.custom_minimum_size = Vector2(minf(size.x - 2.0 * MARGE * echelle, 960.0 * echelle), 0)
-	elif _page_sorte == "reglages":
-		var contenu: Control = load("res://ui/preferences_dialog.gd").page(app, app.get("user_preferences"))
-		C.fill(contenu, true)
-		defile.add_child(contenu)
 	FocusLater.grab(retour)
+
+## Fenêtre des réglages : le bandeau du score passe au-dessus du voile, la fenêtre commence dessous.
+func _monter_reglages() -> void:
+	var fenetre := ReglagesFenetre.new()
+	fenetre.name = "MatchReglages"
+	S.full(fenetre)
+	page.add_child(fenetre)
+	fenetre.retour.connect(fermer_page)
+	if is_instance_valid(_coque_score): _coque_score.z_index = 1
+	fenetre.monter(app, echelle, maxi(1, int(_live().get("minute", 0))), _coque_score)
+	FocusLater.grab(fenetre.find_child("MatchPageBack", true, false))
 
 ## Retour : au menu du match depuis les réglages, au direct depuis une fiche (le match repart s'il jouait).
 func fermer_page() -> void:
@@ -352,6 +363,7 @@ func fermer_page() -> void:
 	_page_sorte = ""
 	_page_cle = ""
 	if sorte == "reglages":
+		if is_instance_valid(_coque_score): _coque_score.z_index = 0
 		apply_preferences()
 		var reprendre := _reprendre_apres
 		ouvrir_menu()

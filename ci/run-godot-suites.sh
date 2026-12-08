@@ -54,6 +54,9 @@ declare -A suite_limits=(
   [tests/match-rating-curve.cjs]=600
   [tests/godot-art-direction.cjs]=600
   [tests/godot-match-temps-forts.cjs]=900
+  # Annonces synchronisées avec le terrain 2D : carrière Monde côté Node puis une mi-temps de vrai match ;
+  # 192 s sur le PC de Léo chargé (07/12), marge pour un runner lent.
+  [tests/godot-match-annonces-synchro.cjs]=600
   # Écran 2D du direct : carrière Monde côté Node jusqu au jour du match, puis le match en rendu logiciel (minute 12, 3 tailles dont 1280 × 720, 7 fenêtres).
   [tests/godot-planche-direct-2d.cjs]=1200
   # Carte joueur au survol dans le direct : même préparation (carrière Monde jusqu au jour du match) puis match en rendu logiciel, 2 tailles ; dépassait 300 s sur runner.
@@ -69,6 +72,8 @@ declare -A suite_limits=(
   [tests/godot-cris-banc.cjs]=1200
   # Consignes en petite fenêtre (idée 33) : même préparation, match jusqu'à la 52e à vitesse max, 2 tailles.
   [tests/godot-consignes-match.cjs]=1200
+  # Consignes en un clic (bouton « Express ») : un seul jour de match préparé, direct surtout en pause jusqu'à la mi-temps, puis une relance.
+  [tests/godot-consignes-express.cjs]=1200
   [tests/godot-immersive08.cjs]=600
   # Grands moments : préparation Node (carrière Monde jusqu'au jour du match), puis le match ENTIER en rendu logiciel
   # (premier essai, sorties de mi-temps et de fin). Depuis le 24/11 (phases arrêtées #1199, arrêts de jeu #1216-#1219),
@@ -92,6 +97,8 @@ declare -A suite_limits=(
   [tests/godot-fiche-club.cjs]=1200
   # Préparation Node de la carrière Monde (~46 jours) puis Godot : 126 à 221 s mesurés selon le runner.
   [tests/godot-reader-history.cjs]=600
+  # Page d'une rencontre : carrière Monde préparée jusqu'au premier match joué, puis six affiches aux trois tailles.
+  [tests/godot-rencontre.cjs]=900
   [tests/godot-analysis-club-graphics.cjs]=600
   # Préparation Node de la carrière Monde jusqu'au premier match (~60 jours simulés, sauvegarde de ~50 Mo) puis Godot : ~2 à 5 min.
   [tests/native-club-support-ui.cjs]=600

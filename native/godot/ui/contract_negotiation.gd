@@ -76,9 +76,15 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		load("res://ui/immersive08/transfert_kit.gd").approcher(app, str(player.get("id", "")))
 		return
 	U.remember(app)
+	# La fenêtre précédente reste ouverte après un envoi (la réponse arrive dans le fil) : libérée en différé, elle ne doit
+	# pas garder le nom de la nouvelle.
+	for ancienne: Node in app.get_children():
+		if ancienne is ConfirmationDialog and str(ancienne.name) == "ContractOffer": ancienne.name = "ContractOfferFermee"
 	app._clear_dialogs()
 	var dialog := ConfirmationDialog.new()
 	dialog.name = "ContractOffer"
+	# Envoyer ne ferme pas la discussion : la réponse de l'agent s'affiche dans le fil (pas de fenêtre système).
+	dialog.dialog_hide_on_ok = false
 	# Prolongation (choix C du 07/12/2026) : fenêtre sans barre de titre sur voile sombre, à la taille de la toile ; sous
 	# 1920 × 1080 elle prend tout l'écran.
 	var ecran := app.get_viewport().get_visible_rect().size if app.get_viewport() != null else Vector2.ZERO
@@ -268,7 +274,12 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 				quote.assign(devis)
 				negotiation.assign(devis.get("negotiation", {}))
 				phase.assign(state_text(quote))
-			maj_signature.call(Nego.role_manquant(ctx))
+			# Réponse à notre envoi depuis cette fenêtre : signature (le fil dit « Marché conclu. », plus rien ne s'envoie).
+			var reponse: Variant = app.model.get("meta", {}).get("negotiation")
+			if bool(ctx.get("envoye", false)) and app.last_command == "extend_contract" and reponse is Dictionary \
+					and str(reponse.get("playerId", "")) == player_id and str(reponse.get("status", "")) == "signed":
+				ctx["signe"] = true
+			maj_signature.call(Nego.signature_bloquee(ctx))
 			if not Nego.actualiser_salaire_prolongation(ctx):
 				refresh.call()
 				(ctx.redessiner as Callable).call()
@@ -277,14 +288,19 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 			if is_instance_valid(bridge) and bridge.model_changed.is_connected(maj_apres_reponse):
 				bridge.model_changed.disconnect(maj_apres_reponse), CONNECT_ONE_SHOT)
 	dialog.confirmed.connect(func():
-		if blocked.call() or Nego.role_manquant(ctx): return
+		if blocked.call() or Nego.signature_bloquee(ctx): return
 		var envoi := {"playerId":player.id,"salary":Salary.input_weekly(salary),"years":int(years.value),"confirmed":true}
 		# Rôle promis (idées 16 et 18) : choisi dans l'offre, gardé par le moteur à la signature.
 		if ctx.has("role"): envoi["role"] = str(ctx.role)
+		# Conditions de cette offre gardées par le moteur dans la discussion (offreGardee) : un rechargement en pleine
+		# négociation reprend le rôle promis (negociation_agent._role_repris).
+		if not recruiting: envoi["memoriser"] = true
 		# Offre guidée (idée 17) : prime à la signature et clause libératoire choisies dans les lignes du contrat (recrutement).
 		if recruiting: envoi.merge(preload("res://ui/offre_guidee.gd").charge(ctx, int(years.value)))
+		# La fenêtre reste ouverte : champs et Signer se verrouillent pendant l'attente, puis la réponse arrive dans le fil.
+		ctx["envoye"] = true
 		app._command("recruit" if recruiting else "extend_contract",envoi)
-		dialog.queue_free())
+		maj_signature.call(Nego.signature_bloquee(ctx)))
 	dialog.canceled.connect(dialog.queue_free)
 	# Échap ferme d'abord la petite fenêtre ouverte dans l'offre, puis seulement l'offre elle-même.
 	dialog.dialog_close_on_escape = false

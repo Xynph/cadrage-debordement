@@ -5,7 +5,7 @@ extends "res://ui/contextual/live_view_fenetres_fait.gd"
 ## grandes tuiles à leurs couleurs, la barre des parts, puis l'évolution par tranche de 10 minutes (`direct.periodes`
 ## du moteur) ; « Statistiques » ouvre le tiroir à cette ligne.
 func ouvrir_fenetre_stat(rang: Dictionary) -> void:
-	var live := _live()
+	var live := _montre()
 	var teams: Array = live.get("teams", [])
 	if teams.size() < 2: return
 	var direct: Dictionary = live.get("direct", {}) if live.get("direct") is Dictionary else {}

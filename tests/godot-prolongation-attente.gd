@@ -46,9 +46,23 @@ func prolongation_avec_ecart() -> Dictionary:
 		for role: String in ["titulaire", "rotation", "espoir", "appoint"]:
 			var details: Dictionary = roles.get(role, {})
 			var salaire := int(details.get("salary", -1))
-			if salaire >= 0 and salaire != demande and str(details.get("refus", "")).is_empty():
+			var seuils: Array = details.get("seuils", [])
+			# Le rôle doit changer la demande quelle que soit la durée (seuils du moteur).
+			if salaire >= 0 and salaire != demande and seuils.size() == 3 and not seuils.any(func(s: Variant): return int(s) == demande) and str(details.get("refus", "")).is_empty():
 				return {"bouton": bouton, "id": id, "role": role, "salaire": salaire}
 	return {}
+
+## Demande attendue : seuil réel de l'agent pour ce rôle ET cette durée, jamais sous le plancher.
+func seuil_attendu(id: String, role: String, annees: int, plancher: int) -> int:
+	var devis: Dictionary = ProjectionJoueurs.player(app.model, id).get("renewal", {})
+	var seuils: Array = Negotiation.roles_offre(devis).get(role, {}).get("seuils", [])
+	if not check(annees >= 1 and annees <= seuils.size(), "Seuil du moteur pour la durée choisie"): return -1
+	return maxi(int(seuils[annees - 1]), plancher)
+
+## Demande écrite dans la fenêtre (montant exact, celui qui part au moteur).
+func demande_affichee(dialog: ConfirmationDialog, role: String) -> String:
+	var libelle := dialog.find_child("NegoRoleDemande_" + role, true, false) as Label
+	return libelle.text if libelle != null else "(absente)"
 
 func rejouer() -> bool:
 	if not await attendre_moteur(): return false
@@ -82,9 +96,14 @@ func rejouer() -> bool:
 	if not check(is_instance_valid(dialog) and dialog.visible, "Même dialogue après la réponse"): return false
 	var delegation_confirmee: Dictionary = app.model.get("decisions", {}).get("delegation", {})
 	check(delegation_confirmee.get("contracts") == choix, "Délégation enregistrée")
-	var demande := clampi(int(cible.salaire), roundi(float(salaire.get_meta("salary_minimum_weekly"))), roundi(float(salaire.get_meta("salary_maximum_weekly"))))
-	check(Salary.input_weekly(salaire) == demande and duree.value == brouillon.y, "Le salaire prérempli suit le rôle au déverrouillage, durée gardée")
+	var plancher := roundi(float(salaire.get_meta("salary_minimum_weekly")))
+	var maximum := roundi(float(salaire.get_meta("salary_maximum_weekly")))
+	var demande := mini(seuil_attendu(str(cible.id), str(cible.role), int(brouillon.y), plancher), maximum)
+	check(demande != int(brouillon.x), "Le rôle choisi change réellement le montant prérempli")
+	check(Salary.input_weekly(salaire) == demande and duree.value == brouillon.y, "Le salaire prérempli suit le rôle au déverrouillage, durée gardée (%d attendu, %d obtenu)" % [demande, Salary.input_weekly(salaire)])
+	check(demande_affichee(dialog, str(cible.role)) == Salary.exact_amount(demande), "La demande affichée est le seuil du rôle et de la durée")
 	if not check(not dialog.get_ok_button().disabled and salaire.editable and duree.editable, "Signature dégrisée sans nouveau choix"): return false
+	await verifier_durees(dialog, salaire, duree, str(cible.id), str(cible.role))
 	await verifier_demande_actualisee(dialog, salaire, duree, str(cible.id), str(cible.role))
 	if not await verifier_devis_perime(dialog, salaire, duree, str(cible.id)): return false
 	dialog.confirmed.emit()
@@ -123,15 +142,23 @@ func verifier_autre_carriere() -> bool:
 	dialog.confirmed.emit()
 	return check(not app.waiting and app.last_command == "career_slots", "La confirmation du devis de A ne part pas au moteur de B")
 
-func verifier_demande_actualisee(dialog: ConfirmationDialog, salaire: SpinBox, duree: SpinBox, id: String, role: String) -> void:
-	var confirme: Dictionary = app.model
-	var devis: Dictionary = ProjectionJoueurs.player(confirme, id).get("renewal", {})
-	var avant := int(Negotiation.roles_offre(devis)[role].salary)
-	var minimum := roundi(float(salaire.get_meta("salary_minimum_weekly")))
+## Chaque durée proposée a son seuil : la demande affichée et le salaire non touché le suivent.
+func verifier_durees(dialog: ConfirmationDialog, salaire: SpinBox, duree: SpinBox, id: String, role: String) -> void:
+	var depart := int(duree.value)
+	var plancher := roundi(float(salaire.get_meta("salary_minimum_weekly")))
 	var maximum := roundi(float(salaire.get_meta("salary_maximum_weekly")))
-	# Rejoue sur le modèle Monde une baisse de la demande après le débit du repérage, à échéance inchangée.
-	var apres := avant - 200
-	if not check(apres >= minimum and avant <= maximum, "Demandes salariales distinctes dans les limites du champ"): return
+	var essayees := 0
+	for annees in [1, 2, 3, depart]:
+		if annees < duree.min_value or annees > duree.max_value: continue
+		duree.value = annees
+		await process_frame
+		var attendu := mini(seuil_attendu(id, role, annees, plancher), maximum)
+		check(Salary.input_weekly(salaire) == attendu and demande_affichee(dialog, role) == Salary.exact_amount(attendu), "Salaire et demande suivent le seuil à %d an(s) (%d attendu, %d obtenu, affiché %s)" % [annees, attendu, Salary.input_weekly(salaire), demande_affichee(dialog, role)])
+		essayees += 1
+	check(essayees >= 2 and int(duree.value) == depart, "Au moins une autre durée essayée, puis la durée de départ rétablie")
+
+## Copie du modèle où le devis du joueur porte, pour ce rôle et cette durée, la demande `montant`.
+func modele_avec_demande(confirme: Dictionary, id: String, role: String, annees: int, montant: int) -> Dictionary:
 	var maj := confirme.duplicate()
 	var joueurs: Array = confirme.get("squad", []).duplicate()
 	maj["squad"] = joueurs
@@ -139,24 +166,44 @@ func verifier_demande_actualisee(dialog: ConfirmationDialog, salaire: SpinBox, d
 		var joueur: Dictionary = joueurs[index]
 		if str(joueur.get("id", "")) != id: continue
 		var actualise := joueur.duplicate(true)
-		actualise.renewal["salary"] = int(devis.get("salary", 0)) - 200
-		Negotiation.roles_offre(actualise.renewal)[role]["salary"] = apres
+		actualise.renewal["salary"] = int(actualise.renewal.get("salary", 0)) - 200
+		var details: Dictionary = Negotiation.roles_offre(actualise.renewal)[role]
+		details["salary"] = int(details.salary) - 200
+		var seuils: Array = (details.seuils as Array).duplicate()
+		seuils[annees - 1] = montant
+		details["seuils"] = seuils
 		joueurs[index] = actualise
 		break
+	return maj
+
+func verifier_demande_actualisee(dialog: ConfirmationDialog, salaire: SpinBox, duree: SpinBox, id: String, role: String) -> void:
+	var confirme: Dictionary = app.model
+	var minimum := roundi(float(salaire.get_meta("salary_minimum_weekly")))
+	var maximum := roundi(float(salaire.get_meta("salary_maximum_weekly")))
 	var annees := duree.value
+	var avant := seuil_attendu(id, role, int(annees), minimum)
+	# Rejoue sur le modèle Monde une baisse de la demande après le débit du repérage, à échéance inchangée.
+	var apres := maxi(avant - 200, minimum)
+	if apres == avant: apres = avant + 200
+	if not check(apres >= minimum and apres != avant and maxi(apres, avant) <= maximum, "Demandes salariales distinctes dans les limites du champ"): return
+	var maj := modele_avec_demande(confirme, id, role, int(annees), apres)
 	app.last_command = "snapshot"
 	app.bridge.model_changed.emit(maj)
 	await process_frame
-	var libelle := dialog.find_child("NegoRoleDemande_" + role, true, false) as Label
-	check(libelle != null and libelle.text == Salary.amount(apres), "La demande affichée suit le devis actualisé")
+	check(demande_affichee(dialog, role) == Salary.exact_amount(apres), "La demande affichée suit le devis actualisé (%s attendu, %s obtenu)" % [Salary.exact_amount(apres), demande_affichee(dialog, role)])
 	check(Salary.input_weekly(salaire) == apres and duree.value == annees and not dialog.get_ok_button().disabled, "Le salaire prérempli suit la nouvelle demande, durée gardée")
+	# Seuil sous le plancher : ni la demande affichée ni le champ ne descendent sous lui.
+	app.bridge.model_changed.emit(modele_avec_demande(confirme, id, role, int(annees), minimum / 2))
+	await process_frame
+	check(demande_affichee(dialog, role) == Salary.exact_amount(minimum) and Salary.input_weekly(salaire) == minimum, "La demande n'est jamais sous le plancher")
+	app.bridge.model_changed.emit(maj)
+	await process_frame
 	salaire.value += salaire.step
 	var manuel := Salary.input_weekly(salaire)
 	check(manuel != apres and manuel != avant, "La saisie manuelle diffère des deux demandes")
 	app.bridge.model_changed.emit(confirme)
 	await process_frame
-	libelle = dialog.find_child("NegoRoleDemande_" + role, true, false) as Label
-	check(libelle != null and libelle.text == Salary.amount(avant) and Salary.input_weekly(salaire) == manuel and duree.value == annees, "La demande affichée évolue en conservant la saisie manuelle et la durée")
+	check(demande_affichee(dialog, role) == Salary.exact_amount(avant) and Salary.input_weekly(salaire) == manuel and duree.value == annees, "La demande affichée évolue en conservant la saisie manuelle et la durée")
 
 func verifier_devis_perime(dialog: ConfirmationDialog, salaire: SpinBox, duree: SpinBox, id: String) -> bool:
 	var confirme: Dictionary = app.model

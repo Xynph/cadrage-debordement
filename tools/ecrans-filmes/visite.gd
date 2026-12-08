@@ -80,10 +80,13 @@ const EXTRAS := [
 	{"id": "revue-de-presse-recherche", "libelle": "Compétitions · Revue de presse (Historique, recherche d'un titre)", "type": "revue_vue", "vue": "historique", "page": 0, "recherche": "Rosegate"},
 	{"id": "revue-de-presse-article", "libelle": "Compétitions · Revue de presse, article ouvert", "type": "revue_vue", "vue": "journal", "ouvrir": "RevueUne"},
 	{"id": "revue-de-presse-journaliste", "libelle": "Compétitions · Revue de presse, fiche d'un journaliste", "type": "revue_vue", "vue": "journal", "ouvrir": "RevueSignature_*"},
-	{"id": "v2-recrutement-offre", "libelle": "Recrutement : écran Offre au joueur", "type": "recrutement_etape", "etape": "offre"},
+	{"id": "v2-recrutement-offre", "libelle": "Recrutement : contrat avec l'agent, tour 2 (réponse à une offre)", "type": "recrutement_etape", "etape": "libre_tour2"},
 	{"id": "v2-recrutement-offre-fenetre", "libelle": "Recrutement : petite fenêtre du salaire sur l'offre", "type": "recrutement_etape", "etape": "offre_fenetre", "puis": ["NegoRole_rotation"]},
 	{"id": "negociation-promesses", "libelle": "Négociation avec l'agent : rôle promis à choisir", "type": "recrutement_etape", "etape": "offre"},
 	{"id": "libre-contrat", "libelle": "Joueur libre : contrat avec l'agent (rôle, prime, clause en pastilles)", "type": "recrutement_etape", "etape": "libre_contrat"},
+	{"id": "contrat-saisie", "libelle": "Contrat avec l'agent : saisie d'un montant", "type": "recrutement_etape", "etape": "libre_saisie"},
+	{"id": "contrat-rupture", "libelle": "Contrat avec l'agent : rupture après trois offres", "type": "recrutement_etape", "etape": "libre_rupture"},
+	{"id": "contrat-clause", "libelle": "Contrat avec l'agent : clause (de départ pour un club français)", "type": "recrutement_etape", "etape": "libre_clause"},
 	{"id": "libre-accord", "libelle": "Joueur libre : accord à signer (prime, sans club ni rivaux)", "type": "recrutement_etape", "etape": "libre_accord"},
 	{"id": "negociation-contrat", "libelle": "Négociation avec l'agent : contrat après une contre-offre", "type": "recrutement_etape", "etape": "offre_contre"},
 	{"id": "negociation-disponibilite", "libelle": "Fiche joueur : petite fenêtre Disponibilité", "type": "joueur", "onglet": 3, "presser": "PlayerSaleToggle"},
@@ -116,7 +119,7 @@ const EXTRAS := [
 	{"id": "preparation-bas", "libelle": "Préparation · leur XV probable (bas de page)", "type": "preparation_bas"},
 	{"id": "preparation-consignes", "libelle": "Préparation · onglet Consignes", "type": "preparation_onglet", "onglet": 1},
 	{"id": "preparation-conseils", "libelle": "Préparation · conseils détaillés (sous-page)", "type": "preparation_sous", "sous": "conseils"},
-	{"id": "preparation-reperes", "libelle": "Préparation · tous les repères (sous-page)", "type": "preparation_sous", "sous": "reperes"},
+	{"id": "preparation-reperes", "libelle": "Préparation · tous les repères (petite fenêtre)", "type": "preparation_sous", "sous": "reperes"},
 	{"id": "preparation-adversaire", "libelle": "Préparation · rapport adverse (sous-page)", "type": "preparation_sous", "sous": "adversaire"},
 	{"id": "effectif-contrats", "libelle": "Effectif · onglet Contrats", "type": "effectif_onglet", "onglet": 2},
 	{"id": "contrats-prolongation", "libelle": "Effectif · Contrats · prolongation d'un joueur", "type": "effectif_onglet", "onglet": 2, "ouvrir_prefixe": "ContractRenew_"},
@@ -166,7 +169,7 @@ const EXTRAS := [
 	{"id": "selections-offres", "libelle": "Sélections · onglet Offres", "type": "onglet_cle", "route": "Sélections", "cle": "international_section", "onglet": "offers", "repos": "callups"},
 	{"id": "selections-disponibilites", "libelle": "Sélections · onglet Disponibilités", "type": "onglet_cle", "route": "Sélections", "cle": "international_section", "onglet": "availability", "repos": "callups"},
 	{"id": "selections-nation", "libelle": "Sélections · fiche d'une sélection nationale", "type": "nation"},
-	{"id": "vestiaire-entretiens-duos", "libelle": "Vestiaire · Entretiens et duos, bas de la colonne (duos)", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "defiler": "RelationshipPeopleScroll"},
+	{"id": "vestiaire-entretiens-duos", "libelle": "Vestiaire · Entretiens et duos, petite fenêtre du partenaire de duo", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "presser": "DuoPlayerB"},
 	{"id": "vestiaire-groupe", "libelle": "Vestiaire · petite fenêtre du groupe (portraits)", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "presser": "RelationshipAllPortraits"},
 	{"id": "discussion", "libelle": "Vestiaire · discussion avec un joueur (petite fenêtre)", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "presser": "DiscussionOuvrir", "joueur_forme": true},
 	{"id": "discussion-reponse", "libelle": "Vestiaire · discussion en trois tours", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "presser": "DiscussionOuvrir", "presser_ensuite": "DiscussionPhrase_", "tours": 3, "joueur_forme": true},
@@ -195,6 +198,8 @@ const EN_DIRECT := [
 	{"id": "stats-match-touche", "libelle": "Match · statistiques (touche)", "type": "direct", "entracte": true, "stats": "touche"},
 	{"id": "stats-match-pied", "libelle": "Match · statistiques (jeu au pied)", "type": "direct", "entracte": true, "stats": "pied"},
 	{"id": "stats-match-rucks", "libelle": "Match · statistiques (rucks)", "type": "direct", "entracte": true, "stats": "rucks"},
+	## Consignes en un clic : entracte 2D, une consigne allumée, liste « Express » ouverte (ou fermée).
+	{"id": "consignes-express", "libelle": "Entracte 2D · consignes en un clic", "type": "direct", "entracte": true, "express": true},
 	{"id": "direct", "libelle": "Match en direct", "type": "direct"},
 	## Planches FM27 (n° 34-35) : entracte 2D puis boutons pressés dans l'ordre (noms de nœuds, « * » final : préfixe).
 	{"id": "fm-direct-1", "libelle": "Planche FM27 · direct, étape 1", "type": "direct", "entracte": true, "fm": 1},
@@ -881,7 +886,7 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			var pid := str(cible.get_meta("player_id", ""))
 			cible.pressed.emit()
 			await stabiliser()
-			if etape in ["libre_contrat", "libre_accord"]:
+			if etape in ["libre_contrat", "libre_accord", "libre_tour2", "libre_saisie", "libre_rupture", "libre_clause"]:
 				# Joueur libre (30/11) : « Approcher le joueur » ouvre le Contrat avec l'agent ; rôle promis (clic direct), puis
 				# pour l'accord, la case la plus haute jusqu'à l'accord de l'agent (3 propositions au plus).
 				# Piste dont la demande dépasse 2 000 €/sem. (sinon tous les paliers tombent au plancher : une seule colonne).
@@ -894,10 +899,10 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				var par_demande := OS.get_environment("CD_FILM_LIBRE_DEMANDE") == "1"
 				if par_demande:
 					for m: Variant in app.model.get("market", []):
-						if m is Dictionary and bool(m.get("available", false)) and int(m.get("salary", 0)) % 100 != 0 and int(m.get("salary", 0)) < 1000 and Tk.affaire_du_joueur(app, str(m.id)).is_empty():
+						if m is Dictionary and bool(m.get("available", false)) and int(m.get("salary", 0)) % 100 != 0 and int(m.get("salary", 0)) < 1000 and Tk.affaire_du_joueur(app, str(m.id)).is_empty() and not Tk.affaires(app).any(func(x: Variant) -> bool: return x is Dictionary and str(x.get("playerId", "")) == str(m.id)):
 							if choisie.is_empty() or absi(int(m.get("salary", 0)) - 290) < absi(int(choisie.get("salary", 0)) - 290): choisie = m
 				for m: Variant in ([] if par_demande else app.model.get("market", [])):
-					if m is Dictionary and bool(m.get("available", false)) and (bas or int(m.get("salary", 0)) >= 2000) and Tk.affaire_du_joueur(app, str(m.id)).is_empty():
+					if m is Dictionary and bool(m.get("available", false)) and (bas or int(m.get("salary", 0)) >= 2000) and Tk.affaire_du_joueur(app, str(m.id)).is_empty() and not Tk.affaires(app).any(func(x: Variant) -> bool: return x is Dictionary and str(x.get("playerId", "")) == str(m.id)):
 						if bas:
 							if choisie.is_empty() or int(m.get("salary", 0)) < int(choisie.get("salary", 0)): choisie = m
 						elif choisie.is_empty() or int(m.get("fee", 0)) < int(choisie.get("fee", 0)): choisie = m
@@ -914,40 +919,54 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 					if pastille != null:
 						pastille.pressed.emit()
 						break
-				for attente in 40:
-					if app.find_child("Transfert_contrat_case_1_0", true, false) != null: break
-					while app.waiting: await process_frame
-					await stabiliser()
-				if etape == "libre_accord" and par_demande:
-					var voulue: Dictionary = Tk.devis_libre(app, "", pid).get("agent", {}).get("demande", {})
-					var grille := app.find_child("Transfert_contrat_grille", true, false)
-					var montant := maxi(int(voulue.get("salaire", 0)), int(grille.get_meta("plancher", 0)) if grille != null else 0)
-					for carte: Node in app.find_children("Transfert_contrat_case_%d_*_carte" % int(voulue.get("saisons", 0)), "", true, false):
-						var bouton := carte.find_child(str(carte.name).trim_suffix("_carte"), true, false) as Button
-						if bouton == null: bouton = app.find_child(str(carte.name).trim_suffix("_carte"), true, false) as Button
-						if int(carte.get_meta("salaire", -1)) == montant and bouton != null:
-							print("FILM_DEMANDE ", pid, " demande ", montant, " envoi ", JSON.stringify(carte.get_meta("envoi", {})))
-							bouton.pressed.emit()
-							break
-					for attente in 40:
-						while app.waiting: await process_frame
-						await stabiliser()
-						if app.find_child("Transfert_accord_recap", true, false) != null: break
-					if app.find_child("Transfert_accord_recap", true, false) == null: return {"statut": "indisponible", "note": "pas d'accord au premier clic pour " + pid}
-				elif etape == "libre_accord":
+				# Discussion sujet par sujet (07/12) : le rôle promis passe au salaire ; l'offre entière part par « Envoyer l'offre ».
+				await attendre_envoi()
+				if etape == "libre_accord":
+					# La demande de l'agent (raccourci « Demande », durée voulue), envoyée jusqu'à l'accord (3 propositions au plus).
 					for tour in 3:
-						var case_haute: Button = null
-						for duree in [3, 2, 1]:
-							case_haute = app.find_child("Transfert_contrat_case_%d_4" % duree, true, false) as Button
-							if case_haute != null: break
-						if case_haute == null: break
-						case_haute.pressed.emit()
+						var voulue: Dictionary = Tk.devis_libre(app, "", pid).get("agent", {}).get("demande", {})
+						presser_si("Transfert_contrat_demande_colonneLien")
+						await stabiliser()
+						presser_si("Transfert_contrat_duree_%dLien" % int(voulue.get("saisons", 0)))
+						await stabiliser()
+						if not await attendre_envoi(): break
+						var envoyer := app.find_child("Transfert_contrat_envoyer", true, false) as Button
+						print("FILM_DEMANDE ", pid, " envoi ", JSON.stringify(envoyer.get_meta("envoi", {})))
+						envoyer.pressed.emit()
 						for attente in 40:
 							while app.waiting: await process_frame
 							await stabiliser()
-							if app.find_child("Transfert_contrat_case_1_0", true, false) != null or app.find_child("Transfert_accord_recap", true, false) != null: break
+							if app.find_child("Transfert_contrat_envoyer", true, false) != null or app.find_child("Transfert_accord_recap", true, false) != null or app.find_child("Transfert_contrat_ferme", true, false) != null: break
 						if app.find_child("Transfert_accord_recap", true, false) != null: break
 					if app.find_child("Transfert_accord_recap", true, false) == null: return {"statut": "indisponible", "note": "pas d'accord de l'agent pour " + pid}
+				elif etape in ["libre_tour2", "libre_rupture"]:
+					# Offre au plancher (saisie d'un montant sous le minimum, ramené au plancher) : un tour (réponse de l'agent),
+					# ou jusqu'à la rupture.
+					for tour in (1 if etape == "libre_tour2" else 3):
+						# Tour 2 : le conseil du recruteur (sous sa demande, sans offre ridicule) ; rupture : le plancher.
+						if etape == "libre_tour2":
+							presser_si("Transfert_contrat_conseil_salaireLien")
+							await stabiliser()
+						elif not await saisir_salaire("1"): break
+						if not await attendre_envoi(): break
+						(app.find_child("Transfert_contrat_envoyer", true, false) as Button).pressed.emit()
+						for attente in 40:
+							while app.waiting: await process_frame
+							await stabiliser()
+							if app.find_child("Transfert_contrat_envoyer", true, false) != null or app.find_child("Transfert_contrat_ferme", true, false) != null or app.find_child("Transfert_accord_recap", true, false) != null: break
+						if app.find_child("Transfert_contrat_ferme", true, false) != null or app.find_child("Transfert_accord_recap", true, false) != null: break
+					if etape == "libre_rupture" and app.find_child("Transfert_contrat_ferme_etat", true, false) == null: return {"statut": "indisponible", "note": "pas de rupture pour " + pid}
+					if etape == "libre_tour2" and app.find_child("Transfert_commun_fil_montant_1", true, false) == null: return {"statut": "indisponible", "note": "pas de réponse de l'agent pour " + pid}
+				elif etape == "libre_saisie":
+					# Saisie d'un montant en cours (champ ouvert, non validé).
+					presser_si("Transfert_contrat_salaire_valeur")
+					await stabiliser()
+					var champ := app.find_child("Transfert_contrat_salaire_saisie", true, false) as LineEdit
+					if champ == null: return {"statut": "echec", "note": "saisie du salaire non ouverte"}
+					champ.text = "2450"
+					champ.caret_column = champ.text.length()
+				elif etape == "libre_clause":
+					presser_si("Transfert_contrat_sujet_clauseLien")
 				await stabiliser()
 			if etape == "offre_contre":
 				# Proposition basse envoyée au moteur (rôle promis d'abord, obligatoire), puis l'offre rouverte : l'agent a
@@ -1676,6 +1695,32 @@ func refermer(ecran: Dictionary) -> void:
 	if str(ecran.type) == "equilibre_postes": app.find_child("EffectifTuileAptes", true, false).mouse_exited.emit()
 	fermer_fenetres()
 
+## Contrat avec l'agent : attend que « Envoyer l'offre » soit actif (devis du moteur reçu). Renvoie vrai s'il l'est.
+func attendre_envoi() -> bool:
+	for attente in 40:
+		var bouton := app.find_child("Transfert_contrat_envoyer", true, false) as Button
+		if bouton != null and not bouton.disabled: return true
+		while app.waiting: await process_frame
+		await stabiliser()
+	return false
+
+func presser_si(nom: String) -> void:
+	var bouton := app.find_child(nom, true, false) as Button
+	if bouton != null and not bouton.disabled: bouton.pressed.emit()
+
+## Saisie du salaire comme le joueur : clic sur le montant, texte, Entrée.
+func saisir_salaire(texte: String) -> bool:
+	presser_si("Transfert_contrat_sujet_salaireLien")
+	await stabiliser()
+	presser_si("Transfert_contrat_salaire_valeur")
+	await stabiliser()
+	var champ := app.find_child("Transfert_contrat_salaire_saisie", true, false) as LineEdit
+	if champ == null: return false
+	champ.text = texte
+	champ.text_submitted.emit(texte)
+	await stabiliser()
+	return true
+
 func surface() -> Control:
 	var director: Node = app.contextual_director
 	return director.view if director.active() and director.kind == "live" else null
@@ -1731,6 +1776,7 @@ func ouvrir_en_direct(ecran: Dictionary) -> Dictionary:
 				if vue == null or not vue.has_method("ouvrir_fenetre_stats_detail"): return {"statut": "indisponible", "note": "fenêtre des statistiques absente"}
 				vue.ouvrir_fenetre_stats_detail(str(ecran.stats))
 				await stabiliser()
+			if bool(ecran.get("express", false)) and str(r.get("statut", "")) == "ok": return await presser_express()
 			return r
 		if vue.has_method("fermer_fenetre"): vue.fermer_fenetre()
 		await stabiliser()
@@ -1755,6 +1801,22 @@ func presser_fm(n: int) -> void:
 			(cible as BaseButton).pressed.emit()
 			for k in 20: await process_frame
 	await stabiliser()
+
+## Consignes en un clic : « Chercher le bonus » choisi dans la liste « Express » ; CD_FILM_EXPRESS_FERMEE=1 la referme
+## (bouton avec son icône, liste fermée).
+func presser_express() -> Dictionary:
+	var express: Node = root.find_child("MatchExpress", true, false)
+	if express == null: return {"statut": "echec", "note": "consignes en un clic absentes"}
+	express.ouvrir_liste()
+	for k in 10: await process_frame
+	if express.allumee() != "bonus": express.choisir("bonus")
+	var limite := Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < limite and (app.waiting or not express._memoire().envois.is_empty()): await process_frame
+	if OS.get_environment("CD_FILM_EXPRESS_FERMEE") == "1": express.fermer_liste()
+	else: express.ouvrir_liste()
+	await stabiliser()
+	if express.allumee() != "bonus": return {"statut": "echec", "note": "consigne non allumée"}
+	return {"statut": "ok", "note": "liste %s" % ("ouverte" if express.liste_ouverte() else "fermée")}
 
 ## Entracte 2D d'un vrai match : horloge Éclair et aucun temps fort (réglages du jeu), causeries passées comme le
 ## ferait un joueur, arrêts de jeu repris ; s'arrête à la mi-temps quand l'écran intermédiaire est affiché. Si la

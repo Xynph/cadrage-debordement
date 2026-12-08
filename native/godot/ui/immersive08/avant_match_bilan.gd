@@ -136,7 +136,11 @@ static func ouvrir(avant: Control, model: Dictionary) -> void:
 	calque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var voile := calque.find_child(FENETRE + "Voile", false, false) as Control
 	if voile != null: voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	fond.position = ((scene.size - fond.size) / 2.0).floor()
+	# La liste des essais allonge la carte : au-delà de la hauteur de l'écran (11 essais en 1280×720), toute la fenêtre
+	# est réduite d'autant ; sinon elle garde sa taille.
+	var echelle := minf(1.0, (scene.size.y - 4.0) / fond.size.y)
+	fond.scale = Vector2(echelle, echelle)
+	fond.position = ((scene.size - fond.size * echelle) / 2.0).floor()
 	_contenu(fond, avant, model, report, carte, h_carte)
 
 static func _contenu(fond: Control, avant: Control, model: Dictionary, report: Dictionary, carte: Control, h_carte: float) -> void:

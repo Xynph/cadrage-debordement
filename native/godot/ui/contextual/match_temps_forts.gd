@@ -79,6 +79,7 @@ func setup(owner_view: Control, container: Control, target: SubViewport, space: 
 	# Mon XV : un joueur choisi ouvre la fenêtre Équipe sur lui (le match se met en pause).
 	between.joueur_choisi.connect(func(poste: int): view.ouvrir_equipe("composition", poste))
 	between.score_joue.connect(_score_joue)
+	between.image_avancee.connect(_suivre_rattrapage)
 	between.consigne_bonus.connect(appliquer_consigne_bonus)
 	# Petite fenêtre des consignes (idée FM27 n° 33) : le match continue derrière, changements au prochain arrêt.
 	between.consignes_demandees.connect(func(): if view.has_method("ouvrir_fenetre_consignes"): view.ouvrir_fenetre_consignes(envoyer_consigne))
@@ -202,6 +203,8 @@ func _exit_tree() -> void:
 ## La sortie des joueurs (mi-temps, fin de match) retient aussi la causerie et le débrief.
 func retient(live: Dictionary) -> bool:
 	if etat == JEU or etat == SORTIE: return true
+	# Mi-temps ou fin pas encore montrées : le terrain 2D finit de jouer.
+	if etat == INTER and not cle_sortie(live).is_empty() and _image_en_retard(): return true
 	var direct: Variant = live.get("direct")
 	if not direct is Dictionary: return false
 	var rencontre := str(direct.get("rencontre", "")) + "|"
@@ -269,6 +272,8 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 	_events = live.get("events", [])
 	_demande = false
 	if live.get("paused", false): _pause_envoyee = false
+	# Moteur relancé (fenêtre Équipe validée…) avant l'arrivée du terrain au fait : la régie l'arrête de nouveau.
+	else: _pause_arret = ""
 	# Reprise demandée par le manager pendant la pause du tiroir : le tiroir ne repause plus.
 	if _pause_tiroir and not live.get("paused", false) and str(app.get("last_command")) == "pause":
 		_pause_tiroir = false
@@ -298,7 +303,7 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 			index = -1
 			_vers_inter()
 		# Le terrain 2D ne rejoue pas ce que le moteur a déjà joué : il part de la dernière image.
-		between.terrain.recaler(-1)
+		between.terrain.repartir()
 		suivi.append({"evenement": "delegation" if delegue else "reprise", "horloge": str(direct.get("horloge", "")), "debut_ms": Time.get_ticks_msec()})
 	if signale is Dictionary and not arret_vu(rencontre + str(signale.get("cle", "")), true):
 		_arret_attendu = signale
@@ -357,7 +362,7 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 		# Mi-temps ou fin de match annoncée pendant que la 3D attend la minute suivante : sortie des joueurs.
 		if sortie_due(live): _debut_sortie()
 		else: _vers_inter()
-	elif etat == INTER and _retenu.is_empty() and sortie_due(live):
+	elif etat == INTER and _retenu.is_empty() and sortie_due(live) and not _image_en_retard():
 		# Mi-temps ou fin de match arrivée pendant l'écran intermédiaire : la 3D revient pour la sortie.
 		_debut_sortie()
 	if etat != JEU and etat != SORTIE:
@@ -366,6 +371,7 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 		if _retenu.is_empty(): _apres_lecture()
 	if bool(live.get("finished", false)): _barre_unique()
 	_habiller()
+	_etait_en_retard = _image_en_retard()
 
 func _process(delta: float) -> void:
 	if view == null or not is_instance_valid(stage): return
@@ -382,6 +388,7 @@ func _process(delta: float) -> void:
 		_lire(delta * vitesse, delta)
 		return
 	if _entracte_et_horloge(delta): return
+	_suivre_rattrapage()
 	if _live.is_empty() or app.waiting:
 		_sans_reponse = 0.0
 		return
@@ -396,7 +403,7 @@ func _process(delta: float) -> void:
 		_apres_erreur += delta
 		if _apres_erreur < ECHEANCE_ERREUR: return
 	_apres_erreur = 0.0
-	if _live.get("paused", false) or _live.get("finished", false) or not arret.is_empty(): return
+	if _live.get("paused", false) or _live.get("finished", false) or not arret.is_empty() or (etat == INTER and not _arret_attendu.is_empty()): return
 	attente += delta
 	if etat == ATTENTE or _passer or attente >= float(HORLOGES[horloge]):
 		attente = 0.0
@@ -431,6 +438,35 @@ func tiroir_ferme() -> void:
 	if _live.get("paused", false) and not _live.get("finished", false) and arret.is_empty():
 		app._command("pause", {"paused": false})
 
+## Moteur arrêté par la régie seule, le temps que le terrain 2D arrive à l'arrêt-décision attendu.
+func _pause_d_office() -> bool:
+	return not _arret_attendu.is_empty() and _pause_arret == str(_arret_attendu.get("cle", "")) and bool(_live.get("paused", false))
+
+## Menu, page, fenêtre Équipe ou petite fenêtre par-dessus l'écran intermédiaire.
+func _couvert() -> bool:
+	return between != null and between.couvert.is_valid() and bool(between.couvert.call())
+
+## Vrai quand le moteur est arrêté sans que le manager l'ait voulu (arrêt-décision attendu, mi-temps ou fin) alors que
+## le terrain 2D joue encore des faits : pour le manager le match joue ; sa pause fige l'image seule (`pause_manager`).
+func image_seule() -> bool:
+	if etat != INTER or _live.is_empty() or not arret.is_empty() or not _image_en_retard(): return false
+	if bool(_live.get("atBreak", false)) or bool(_live.get("finished", false)): return true
+	return _pause_d_office()
+
+## Pause ou reprise du manager (bouton, Espace, entracte) : vrai si elle ne concerne que l'image. Arrêt-décision ouvert
+## à la mi-temps ou à la fin (le moteur ne repart pas) : la reprise ferme le panneau, le terrain finit de jouer.
+func pause_image(voulue: bool) -> bool:
+	if not voulue and not arret.is_empty() and (bool(_live.get("atBreak", false)) or bool(_live.get("finished", false))):
+		suivi.append({"evenement": "arret_ferme", "cle": str(arret.get("cle", "")), "debut_ms": Time.get_ticks_msec()})
+		arret = {}
+		_pause_envoyee = false
+		between.montrer_arret({})
+		return true
+	if not image_seule(): return false
+	pause_manager = voulue
+	between.pause_image = 1 if voulue else 0
+	return true
+
 ## Écran intermédiaire : horloge qui défile, entracte, pause du tiroir. Vrai si la régie
 ## doit attendre (temps fort retenu).
 func _entracte_et_horloge(delta: float) -> bool:
@@ -439,8 +475,13 @@ func _entracte_et_horloge(delta: float) -> bool:
 		if _entracte >= 0.0: _entracte += delta
 		_roule += delta
 		if not _retenu.is_empty(): _retenu_depuis += delta
-	# Le terrain 2D se fige avec le match (pause, tiroir ouvert, arrêt sur carton).
-	between.terrain.gel = fige or _tiroir or not arret.is_empty()
+	var seule := image_seule()
+	if not seule: pause_manager = false
+	between.pause_image = (1 if pause_manager else 0) if seule else -1
+	# Le terrain 2D se fige avec le match (pause, tiroir ouvert, arrêt sur carton). Moteur arrêté par la régie seule
+	# (arrêt-décision attendu) : le terrain finit de jouer jusqu'au fait, sauf pause du manager ou fenêtre par-dessus.
+	var d_office: bool = fige and _pause_d_office()
+	between.terrain.gel = (fige and (not d_office or _couvert())) or pause_manager or _tiroir or not arret.is_empty()
 	if _tiroir and not _pause_tiroir and not fige and not _live.is_empty() and not _live.get("finished", false) and not _live.get("atBreak", false) and not app.waiting:
 		_pause_tiroir = app._command("pause", {"paused": true})
 	_habiller_horloge()

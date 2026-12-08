@@ -16,6 +16,7 @@ const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Pastilles = preload("res://ui/contextual/match_banc_pastilles.gd")
+const Curseurs = preload("res://ui/contextual/match_equipe_curseurs.gd")
 ## Taille de la maquette : tout est écrit pour 1600×900 et mis à l'échelle (k) de la fenêtre.
 const REF := Vector2(1600, 900)
 ## Place de chaque numéro sur le terrain (% de la largeur, % de la hauteur), avants à gauche, attaque ▸.
@@ -54,7 +55,7 @@ var _conseil_ecarte := ""
 var _page: Control
 var _pied_ligne2: HBoxContainer  ## Seconde ligne du pied (arbitre) ; vide sur l'onglet Consignes.
 var _gras: FontVariation
-const CRAN_TAILLE := 14.0
+const CRAN_TAILLE := 15.0
 const LIBELLES_COURTS := {"Chercher les points": "Points", "Chercher la pénaltouche": "Pénaltouche", "Jouer vite à la main": "Jeu rapide", "Selon le contexte": "Auto",
 	"Montée agressive": "Montée", "Glissée prudente": "Glissée", "Jeu au large": "Large", "Jeu au près": "Près", "Jouer la montre": "La montre",
 	"Presser l’ouvreur": "Ouvreur", "Leur aile faible": "Aile faible", "Sortir vite": "Vite"}
@@ -66,8 +67,23 @@ const GROUPES := [["attaque", "Attaque", "avec le ballon"], ["defense", "Défens
 func _rafraichir() -> void:
 	pass
 
-func _live() -> Dictionary:
+## Le dernier envoi du moteur : pour les commandes (fin, mi-temps, pause).
+func _brut() -> Dictionary:
 	return _model.get("live", {}) if _model.get("live") is Dictionary else {}
+
+## Le match tel que l'image le montre (carton, blessure, notes et score pas avant elle).
+func _live() -> Dictionary:
+	var brut := _brut()
+	if view == null or not view.has_method("montre_de"): return brut
+	var montre: Dictionary = view.montre_de(brut)
+	# Composition, banc et changements restants : ceux du moteur, sur lesquels portent les décisions (un joueur déjà
+	# sorti n'est pas remplaçable, un changement fait ici se voit tout de suite).
+	if not is_same(montre, brut):
+		montre = montre.duplicate()
+		for cle: String in ["lineup", "reserves", "substitutions", "remplacementsRestants"]:
+			if brut.has(cle): montre[cle] = brut[cle]
+			else: montre.erase(cle)
+	return montre
 
 ## « Valider et reprendre » : la fenêtre se ferme et le match repart.
 func fermer(reprendre: bool = true) -> void:

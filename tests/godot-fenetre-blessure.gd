@@ -1,12 +1,13 @@
 extends SceneTree
 ## Fenêtre blessure (option A choisie par Léo le 22/11/2026), Godot réel + worker réel, carrière Monde :
-## - la pastille Blessé de l'Effectif ouvre la petite fenêtre (silhouette face / dos, halo sur la zone, retour, jauges) ;
+## - la pastille Blessé de l'Effectif puis sa flèche ouvrent la fenêtre détaillée (silhouette face / dos, halo sur la zone, retour, jauges) ;
 ## - fragilité, risque de blessure et risque de rechute viennent du moteur (aucune jauge sans donnée) ;
 ## - chaque jauge est cliquable et mène à son écran (Semaine ou fiche du joueur) ; Échap et ✕ ferment.
 ## Imprime une ligne FENETRE_BLESSURE {checks, failures}.
 const Rooms = preload("res://qa_runner.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_blessure.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const Sante = preload("res://ui/pastilles_sante.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -44,15 +45,13 @@ func ouvrir_effectif(id: String) -> void:
 	app._navigate("Effectif")
 	await settle(12)
 
+## Pastille de la colonne INFO puis flèche de la petite fenêtre.
 func pastille(id: String) -> BaseButton:
-	for b: Node in get_nodes_in_group(&"ouvre_blessure"):
-		if not (b is BaseButton and b.is_visible_in_tree()): continue
-		if b.name.ends_with(id.validate_node_name()): return b
-		# Badge Blessé derrière le nom (liste classée par note au poste) : retrouvé par la rangée du joueur.
-		var parent: Node = b.get_parent()
-		while parent != null and not (parent.has_meta("player_id") and str(parent.get_meta("player_id")) == id): parent = parent.get_parent()
-		if parent != null: return b
-	return null
+	var case_ := app.find_child("SanteInfo_" + id.validate_node_name(), true, false) as BaseButton
+	if case_ == null: return null
+	case_.pressed.emit()
+	var sante := Sante.fenetre(app)
+	return sante.find_child("SanteDetail", true, false) as BaseButton if sante != null else null
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -74,7 +73,7 @@ func run() -> void:
 	b.pressed.emit()
 	await settle()
 	var f := fenetre()
-	check(f != null and PetiteFenetre.ouverte(self) == f, "La pastille ouvre la petite fenêtre blessure")
+	check(f != null and PetiteFenetre.ouverte(self) == f, "La flèche ouvre la fenêtre détaillée de blessure")
 	if f == null: return finir()
 	var dos := f.find_child("FenetreBlessureSilhouetteB", true, false)
 	var face := f.find_child("FenetreBlessureSilhouetteF", true, false)
@@ -86,10 +85,23 @@ func run() -> void:
 		check(ligne != null, "Jauge " + j)
 		check(f.find_child("FenetreBlessureJaugeClic_" + j, true, false) is BaseButton, "Jauge cliquable : " + j)
 	check(f.find_child("FenetreBlessureSansDonnee", true, false) == null, "Aucune jauge sans donnée")
+	for l: Node in f.find_children("*", "Label", true, false):
+		check(not (l as Label).text.contains("%"), "Aucun pourcentage : " + (l as Label).text)
 	# Échap ferme la fenêtre avant tout autre usage.
 	check(PetiteFenetre.fermer_derniere(self) and true, "Échap ferme la fenêtre")
 	await settle()
 	check(fenetre() == null or fenetre().is_queued_for_deletion(), "Fenêtre fermée")
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		var dossier := OS.get_environment("CD_CAPTURE_DIR")
+		if dossier.is_empty() or DisplayServer.get_name() == "headless": break
+		root.size = taille
+		await ouvrir_effectif(id)
+		pastille(id).pressed.emit()
+		await settle(30)
+		root.get_texture().get_image().save_png(dossier.path_join("effectif-fenetre-detaillee-%d.png" % taille.x))
+		PetiteFenetre.fermer_derniere(self)
+		await settle()
+	root.size = Vector2i(1920, 1080)
 	# Chaque jauge mène à son écran.
 	for j: String in attendues:
 		await ouvrir_effectif(id)

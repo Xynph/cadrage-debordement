@@ -56,6 +56,7 @@ test('Amicaux confiés au staff : figés, disputés, fatigue et blessures, été
     assert.ok(joues.every(id => apres[id].condition < avant[id].condition && apres[id].charge > avant[id].charge && apres[id].minutes > avant[id].minutes), 'fatigue et minutes des joueurs alignés');
     assert.ok(joues.every(id => apres[id].matchs === avant[id].matchs), 'aucun match officiel compté');
     assert.deepEqual(officiel(jeu), officielAvant, 'ni résultat officiel, ni classement, ni feuille du manager');
+    assert.deepEqual(A.lire(jeu, '(l=>[l.bilan,l.pour,l.contre,l.largeVictoire,l.affluence,l.joueurs])(nativeSystems.domain("memoireClub").releve(S))'), [[0, 0, 0], 0, 0, null, null, []], 'mémoire du club : l’amical n’y compte pas');
     assert.ok(Object.keys(r.jeunes).length > 0 && Object.values(r.jeunes).every(m => m >= 10 && m <= 80), 'jeunes en jeu');
     const [nom, adversaire] = A.lire(jeu, `[S.clubs[S.club].name,S.clubs[${b.matchs[0].adv}].name]`);
     const courrier = A.lire(jeu, 'S.news').find(x => x.startsWith('Match amical 1/3 : '));
