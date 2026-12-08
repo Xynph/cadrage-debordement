@@ -71,6 +71,8 @@ declare -A suite_limits=(
   [tests/godot-consignes-match.cjs]=1200
   # Consignes en un clic (bouton « Express ») : un seul jour de match préparé, direct surtout en pause jusqu'à la mi-temps, puis une relance.
   [tests/godot-consignes-express.cjs]=1200
+  # Un match en direct joué en entier (vagues, bulle, après-match) à deux tailles.
+  [tests/godot-finisseurs.cjs]=1500
   [tests/godot-immersive08.cjs]=600
   # Grands moments : préparation Node (carrière Monde jusqu'au jour du match), puis le match ENTIER en rendu logiciel
   # (premier essai, sorties de mi-temps et de fin). Depuis le 24/11 (phases arrêtées #1199, arrêts de jeu #1216-#1219),

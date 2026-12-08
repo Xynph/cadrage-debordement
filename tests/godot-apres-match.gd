@@ -6,8 +6,9 @@ extends SceneTree
 ## qui a l'air cliquable ouvre un écran (cible de navigation) ou valide le résultat, aucune fenêtre ouverte, charte finale
 ## (20/11/2026 : un seul aplat doré, « Valider le résultat » en pilule ; panneaux arrondis sans bordure ; pastilles V/N/D
 ## en pilule lisibles sans la couleur ; couleur des clubs seulement sur leur écusson ; pas de bandes alternées), sous-page
-## « Voir plus » avec retour, défaite sans raison, tenue en 1280×720.
-## CD_APRES_MATCH_PNG=<fichier.png> : capture 1920×1080 (rendu fenêtré requis).
+## « Voir plus » avec retour, défaite sans raison, tenue en 1280×720, sous-page « Les finisseurs » (colonnes par tranche et
+## tableau des remplaçants entrés, à 1280×720 et 1920×1080, absente sans entrée).
+## CD_APRES_MATCH_PNG=<fichier.png> : capture 1920×1080, puis <fichier>-finisseurs-<hauteur>.png (rendu fenêtré requis).
 const ApresMatch = preload("res://ui/contextual/apres_match.gd")
 const Charte = preload("res://ui/charte.gd")
 var checks := 0
@@ -74,12 +75,32 @@ func modele(issue: String, raisons: bool, nb_marques: int = 2) -> Dictionary:
 		"adversaire": [{"joueur": "x4", "nom": "J. Pell", "poste": "Ailier", "note": 7.0, "essais": 1, "plaquages": 4, "metres": 58}],
 		"notes": {"p9": {"cote": 0, "note": 8.1}, "p10": {"cote": 0, "note": 6.4}, "x4": {"cote": 1, "note": 7.0}},
 		"journee": {"minute": 80, "matchs": matchs, "classement": classement}}
+	# Banc de finisseurs : huit remplaçants entrés (sept par vagues, un sur blessure) et quatre tranches de durées inégales.
+	var effectif: Array = [{"id": "p9", "name": "T. Harlow", "pos": "Demi d’ouverture"}, {"id": "p10", "name": "B. Amos", "pos": "Pilier"}]
+	var banc: Array = []
+	var numeros := {}
+	var entres: Array = []
+	var vagues_banc := [[50, 0, "Mêlée"], [50, 0, "Mêlée"], [50, 0, "Mêlée"], [59, 1, "Puissance"], [59, 1, "Puissance"], [66, 2, "Vitesse"], [66, 2, "Vitesse"], [72, null, ""]]
+	for k in 8:
+		var id := "f%d" % (16 + k)
+		var joueur := {"id": id, "name": "Alexander FINISSEUR-%d" % (16 + k), "pos": "Pilier", "condition": 55 + k * 5}
+		effectif.append(joueur)
+		banc.append(joueur.merged({"minutes": 80 - int(vagues_banc[k][0]), "dispo": "dispo"}))
+		numeros[id] = 16 + k
+		entres.append({"id": id, "minute": vagues_banc[k][0], "vague": vagues_banc[k][1], "nom": vagues_banc[k][2]})
+		direct.notes[id] = {"cote": 0, "note": 5.8 + k * 0.25, "metres": 10 + k, "plaquages": 3 + k}
+	var tranches: Array = [
+		{"de": 0, "a": 50, "vague": null, "nom": "", "score": [10, 19], "essais": 2, "melees": [4, 7], "penalites": 6, "occupation": 44},
+		{"de": 50, "a": 59, "vague": 0, "nom": "Mêlée", "score": [7, 0], "essais": 1, "melees": [3, 3], "penalites": 0, "occupation": 68},
+		{"de": 59, "a": 66, "vague": 1, "nom": "Puissance", "score": [0, 0], "essais": 0, "melees": [1, 2], "penalites": 1, "occupation": 50},
+		{"de": 66, "a": 80, "vague": 2, "nom": "Vitesse", "score": [13, 0], "essais": 2, "melees": [2, 2], "penalites": 1, "occupation": 61}]
 	return {"club": {"id": 102, "name": NOMS[2], "color": "#6b2a2a"},
-		"squad": [{"id": "p9", "name": "T. Harlow", "pos": "Demi d’ouverture"}, {"id": "p10", "name": "B. Amos", "pos": "Pilier"}],
+		"squad": effectif,
 		"next": {"id": "fx", "competitionId": "div-test", "label": "Division test · Journée 9", "date": "2026-11-21", "home": lignes[2], "away": lignes[0]},
 		"leagues": [{"id": "div-test", "name": "Division test", "rows": lignes, "zoneShortNote": "Pas de relégation automatique",
 			"zones": [{"from": 1, "to": 4, "kind": "playoff", "label": "Phases finales", "symbol": "●"}, {"from": 12, "to": 12, "kind": "relegation", "label": "Relégation", "symbol": "▼"}]}],
 		"live": {"finished": true, "paused": false, "score": score, "tries": [2, 3], "teams": [lignes[2], lignes[0]],
+			"minute": 80, "lineup": banc, "reserves": [], "numeros": numeros, "finisseurs": {"bilan": tranches, "entres": entres},
 			"events": [{"min": 12, "text": "Pénalité réussie."}, {"min": 19, "text": "Essai."}], "statsRows": [{"label": "Possession", "home": "52 %", "away": "48 %"}], "direct": direct}}
 
 func boutons(ecran: Control) -> Array:
@@ -135,6 +156,65 @@ func rangees_coupees(ecran: Control) -> Array[String]:
 		if c.position.y < haut - 1.0 and bas > haut + 1.0: defauts.append("rangée coupée (haut %.1f, bas %.1f, zone %.1f)" % [c.position.y, bas, haut])
 	if not cale: defauts.append("zone %.1f px : le bas ne tombe sur aucune rangée" % haut)
 	return defauts
+
+## Sous-page « Les finisseurs » : accès (lien et menu Plus), colonnes par tranche, tableau, tenue sans défilement, retour.
+func verifier_finisseurs(ecran: Control, directeur: FauxDirecteur) -> void:
+	var capture := OS.get_environment("CD_APRES_MATCH_PNG")
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		var etiquette := "%d×%d finisseurs" % [taille.x, taille.y]
+		root.size = taille
+		ecran.update_frame(modele("victoire", true))
+		for i in 12: await process_frame
+		var lien := ecran.find_child("ApresFinisseursLien", true, false) as Button
+		check(lien != null and lien.is_visible_in_tree(), etiquette + " : lien « Les finisseurs » près de « Voir plus »")
+		var plus := ecran.find_child("ApresMatchPlus", true, false) as MenuButton
+		check(plus != null and (plus.get_meta("cibles", []) as Array).any(func(c: Dictionary): return c.get("page") == "finisseurs"), etiquette + " : entrée du menu Plus")
+		if lien == null: continue
+		lien.pressed.emit()
+		for i in 8: await process_frame
+		var page := ecran.find_child("ApresFinisseursPage", true, false) as Control
+		check(page != null and ecran.find_child("ApresMatchClassement", true, false) == null, etiquette + " : page plein écran")
+		check(ecran.find_children("*", "ScrollContainer", true, false).is_empty(), etiquette + " : aucun défilement")
+		var largeurs: Array[float] = []
+		for k in 4:
+			var carte := ecran.find_child("ApresFinisseursTranche%d" % k, true, false) as Control
+			check(carte != null and Rect2(Vector2.ZERO, Vector2(taille)).grow(1.0).encloses(carte.get_global_rect()), "%s : tranche %d dans l'écran" % [etiquette, k])
+			if carte == null: continue
+			largeurs.append(carte.size.x)
+			var titre := carte.find_child("Titre", true, false) as Label
+			check(titre != null and titre.get_minimum_size().x <= carte.size.x, "%s : titre de la tranche %d entier" % [etiquette, k])
+		check(largeurs.size() == 4 and largeurs[0] > largeurs[1] and largeurs[3] >= largeurs[2] and largeurs[2] >= floorf(270.0 * taille.y / 1080.0), "%s : largeur selon la durée, minimum lisible : %s" % [etiquette, str(largeurs)])
+		var premiere := ecran.find_child("ApresFinisseursTranche0", true, false)
+		check(premiere != null and (premiere.find_child("Titre", true, false) as Label).text == "LES TITULAIRES" and (premiere.find_child("Essais", true, false) as Label).text == "2 essais" and (premiere.find_child("Melees", true, false) as Label).text == "Mêlée 4 / 7", etiquette + " : tranche des titulaires (essais, mêlées)")
+		for k in 8:
+			var ligne := ecran.find_child("ApresFinisseursLigne_f%d" % (16 + k), true, false) as Control
+			check(ligne != null and ligne.get_global_rect().end.y <= taille.y + 1.0 and ligne.get_global_rect().end.x <= taille.x + 1.0, "%s : ligne du n° %d dans l'écran (%s)" % [etiquette, 16 + k, str(ligne.get_global_rect()) if ligne != null else "absente"])
+		var seizieme := ecran.find_child("ApresFinisseursLigne_f16", true, false)
+		if seizieme != null:
+			var valeurs: Array = ["Entre", "Minutes", "Metres", "Plaquages"].map(func(n: String): return (seizieme.find_child(n, true, false) as Label).text)
+			check(valeurs == ["50′", "30′", "10", "3"], "%s : entré, minutes, mètres, plaquages : %s" % [etiquette, str(valeurs)])
+		var joueur := ecran.find_child("ApresMatchJoueur_f16", true, false) as Button
+		directeur.cibles.clear()
+		if joueur != null: joueur.pressed.emit()
+		check(directeur.cibles == [{"kind": "player", "id": "f16"}], "%s : nom du joueur → sa fiche : %s" % [etiquette, str(directeur.cibles)])
+		var petits := ecran.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and l.get_theme_font_size("font_size") < 12)
+		check(petits.is_empty(), "%s : aucun texte sous 12 px (%d)" % [etiquette, petits.size()])
+		if not capture.is_empty() and DisplayServer.get_name() != "headless":
+			for i in 12: await process_frame
+			await RenderingServer.frame_post_draw
+			var fichier := "%s-finisseurs-%d.png" % [capture.get_basename(), taille.y]
+			check(root.get_texture().get_image().save_png(fichier) == OK, "Capture : " + fichier)
+		var retour := ecran.find_child("ApresFinisseursRetour", true, false) as Button
+		check(retour != null, etiquette + " : retour")
+		if retour != null: retour.pressed.emit()
+		for i in 8: await process_frame
+		check(ecran.find_child("ApresMatchPourquoiTitre", true, false) != null and ecran.find_child("ApresFinisseursPage", true, false) == null, etiquette + " : retour au verdict")
+	var sans := modele("victoire", true)
+	sans.live.finisseurs = {"bilan": [], "entres": []}
+	ecran.update_frame(sans)
+	for i in 8: await process_frame
+	var menu := ecran.find_child("ApresMatchPlus", true, false) as MenuButton
+	check(ecran.find_child("ApresFinisseursLien", true, false) == null and menu != null and not (menu.get_meta("cibles", []) as Array).any(func(c: Dictionary): return c.get("page") == "finisseurs"), "Aucun remplaçant entré : pas d'accès aux finisseurs")
 
 func run() -> void:
 	# Comme la coque du jeu (shell.gd) : pas d'étirement, un pixel de l'écran = un pixel réel.
@@ -238,6 +318,8 @@ func run() -> void:
 			var cibles: Array = b.get_meta("cibles", [])
 			check(cibles.size() >= 2, "Menu Plus : au moins deux entrées")
 			for k in range(1, cibles.size()):
+				# Les sous-pages de l'écran (détail, finisseurs) sont vérifiées plus bas.
+				if str(cibles[k].get("kind", "")) == "detail": continue
 				directeur.cibles.clear()
 				(b as MenuButton).get_popup().id_pressed.emit(k)
 				check(directeur.cibles.size() == 1, "Entrée %d du menu Plus ouvre un écran" % k)
@@ -378,6 +460,7 @@ func run() -> void:
 			check(g != null and g.get_global_rect().end.y <= taille.y - marge, "%s : Gabi entière dans l'écran" % etiquette)
 			var coupees := rangees_coupees(ecran)
 			check(coupees.is_empty(), "%s : aucune rangée du fil du score coupée en bas de sa zone : %s" % [etiquette, str(coupees)])
+	await verifier_finisseurs(ecran, directeur)
 	if failures.is_empty(): print("Après-match Godot · %d contrôles réussis" % checks)
 	else: printerr("Après-match Godot · %d échec(s) sur %d" % [failures.size(), checks])
 	quit(0 if failures.is_empty() else 1)
