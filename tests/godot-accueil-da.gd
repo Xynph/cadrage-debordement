@@ -214,6 +214,9 @@ func pack_pages(taille_capture := Vector2i.ZERO, verifier_reponse := false) -> v
 				onglets = node("PreferencesTabs") as TabContainer
 				check(reponse and not app.waiting and onglets != null and onglets.get_instance_id() != avant, "Le moteur a réellement redessiné la page Paramètres")
 				check(app.route == "Accueil" and onglet_actif(onglets) == ONGLET_PACKS, "La réponse du moteur conserve la page et l'onglet Personnalisation")
+		# Une réponse du moteur (mesure de fond) peut redessiner la page entre-temps : on relit les onglets affichés.
+		await wait_engine()
+		onglets = node("PreferencesTabs") as TabContainer
 		var page := node("CarnetPacks")
 		check(page != null and page.is_visible_in_tree() and onglet_actif(onglets) == ONGLET_PACKS, entree + " : la vue existante est affichée dans l'onglet")
 		var importer := node("PackImportZip") as Button
