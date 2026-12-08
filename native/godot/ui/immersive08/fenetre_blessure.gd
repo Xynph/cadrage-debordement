@@ -2,7 +2,7 @@ extends RefCounted
 ## Petite fenêtre « blessure » (revue FM27, idée 3 ; option A choisie par Léo le 22/11/2026) : silhouette face / dos
 ## avec la zone touchée en halo rouge, retour prévu, puis les jauges en lignes comme l'Effectif (forme, énergie,
 ## charge en match, charge à l'entraînement, fragilité, risque de blessure au prochain match, risque de rechute).
-## Ouverte par un clic sur la pastille Blessé (Effectif, salle médicale). Cadre commun fenetre_visuelle.gd : Échap, ✕
+## Ouverte par la flèche de la petite fenêtre santé (pastilles_sante.gd) et depuis la salle médicale. Aucun pourcentage. Cadre commun fenetre_visuelle.gd : Échap, ✕
 ## et clic à côté la ferment. Données lues telles que le moteur les envoie (`app.model.squad` : fragilite,
 ## risqueBlessure, rechute ; `clubLife.clubSupport.medical` : protocole). Silhouette : art/corps (image de Léo, voir CREDITS.md).
 const C = preload("res://ui/immersive08/components.gd")
@@ -20,6 +20,7 @@ const GRIS := Color("5d6866")
 const LARGEUR := 1360.0
 const HAUTEUR := 830.0
 const LIGNE := 52.0
+const COULEURS_RISQUE := {"Aucun": Charte.CONDITION, "Faible": Charte.CONDITION, "Moyen": Charte.INTENSIF, "Élevé": Charte.PERTE}
 
 ## Zone touchée par type de blessure (données club-mail.json « blessures.types ») : vue (F face, B dos), rayon (part
 ## de la hauteur du dessin), libellé court.
@@ -93,9 +94,6 @@ static func _date(model: Dictionary, jours: int) -> String:
 static func _jj_mm(iso: String) -> String:
 	return "%s/%s" % [iso.substr(8, 2), iso.substr(5, 2)] if iso.length() >= 10 else ""
 
-static func _pourcent(v: float) -> String:
-	return (("%d" % roundi(v)) if is_equal_approx(v, roundf(v)) else ("%.1f" % v).replace(".", ",")) + " %"
-
 ## Tout ce que la fenêtre affiche, calculé une fois (et lisible par les tests).
 static func donnees(model: Dictionary, j: Dictionary) -> Dictionary:
 	var d := {}
@@ -104,9 +102,9 @@ static func donnees(model: Dictionary, j: Dictionary) -> Dictionary:
 	d.type = str(j.get("injuryType", ""))
 	d.libelle = str(preload("res://ui/club_mail.gd").injury_label(model, j))
 	d.retour = _date(model, semaines * 7)
-	var commotion: Variant = j.get("commotion")
-	if commotion is Dictionary and bool(commotion.get("enCours", false)) and str(commotion.get("retour", "")).length() >= 10:
-		d.retour = _jj_mm(str(commotion.retour))
+	var protocole := str(preload("res://ui/club_mail.gd").retour_commotion(j))
+	d.commotion = not protocole.is_empty()
+	if d.commotion: d.retour = protocole
 	d.depuis = _jj_mm(str(j.get("injuryDate", "")))
 	d.cause = str(j.get("injuryCause", ""))
 	var suivi := {}
@@ -148,17 +146,19 @@ static func donnees(model: Dictionary, j: Dictionary) -> Dictionary:
 	# Fragilité (moteur : fragilite.cjs, 0 à 100) : module le risque de blessure de −25 % à +25 %.
 	var fragilite := _n(j.get("fragilite"))
 	jauges.append(_jauge("fragilite", "Fragilité", "shield", R.VIOLET, fragilite / 100.0, "%d" % roundi(fragilite) if fragilite >= 0 else "?",
-		"Très solide" if fragilite < 20 else "Solide" if fragilite < 40 else "Dans la moyenne" if fragilite < 60 else "Fragile" if fragilite < 80 else "Très fragile",
-		("%+d %% de risque" % roundi((fragilite - 50.0) * .5)) if fragilite >= 0 else ""))
+		"Très solide" if fragilite < 20 else "Solide" if fragilite < 40 else "Dans la moyenne" if fragilite < 60 else "Fragile" if fragilite < 80 else "Très fragile"))
 	# Risque de blessure au prochain match (moteur : model.cjs risqueBlessure, règle d'après match × fragilité).
 	var risque := _n(j.get("risqueBlessure"))
-	jauges.append(_jauge("risque", "Risque de blessure", "warning", Charte.PERTE, risque / 8.75, _pourcent(risque) if risque >= 0 else "?",
-		"Élevé" if risque >= 6 else "Moyen" if risque > 3 else "Faible", "prochain match"))
+	# Risques : un niveau et sa couleur, jamais de pourcentage.
+	var niveau := "?" if risque < 0 else "Élevé" if risque >= 6 else "Moyen" if risque > 3 else "Faible"
+	jauges.append(_jauge("risque", "Risque de blessure", "warning", COULEURS_RISQUE.get(niveau, GRIS), risque / 8.75, "",
+		niveau, "prochain match"))
 	# Risque de rechute à la guérison (moteur : model.cjs rechute, suivi du médecin × fragilité).
 	if j.has("rechute"):
 		var rechute := _n(j.get("rechute"), 0.0)
-		jauges.append(_jauge("rechute", "Risque de rechute", "renew", Charte.PERTE, rechute / 25.0, _pourcent(rechute),
-			"Aucun" if rechute <= 0 else "Élevé" if rechute >= 15 else "Moyen" if rechute >= 8 else "Faible", "au retour"))
+		var degre := "Aucun" if rechute <= 0 else "Élevé" if rechute >= 15 else "Moyen" if rechute >= 8 else "Faible"
+		jauges.append(_jauge("rechute", "Risque de rechute", "renew", COULEURS_RISQUE[degre], rechute / 25.0, "",
+			degre, "au retour"))
 	d.jauges = jauges
 	return d
 
@@ -222,13 +222,13 @@ static func _contenu(fond: Panel, page: Control, app: Control, j: Dictionary, d:
 		cx += R.pastille(fond, cx, 284, CAUSES[d.cause][0], R.ORANGE, CAUSES[d.cause][1], "FenetreBlessureCause", 21).size.x / C.density + 10
 	if PROTOCOLES.has(d.protocole):
 		R.pastille(fond, cx, 284, PROTOCOLES[d.protocole], R.BLEU, "heart", "FenetreBlessureProtocole", 21)
-	# Retour : gros chiffre + date + une case par semaine restante.
-	R.tuile(fond, Rect2(x, 312, 330, 84), str(d.semaines), "sem. · retour " + (d.retour if not d.retour.is_empty() else "?"), R.ROUGE, "FenetreBlessureRetour", 46, true)
-	var cases := mini(d.semaines, 12)
+	# Retour : gros chiffre + date + une case par semaine restante ; en protocole commotion, la date seule.
+	R.tuile(fond, Rect2(x, 312, 330, 84), d.retour if d.commotion else str(d.semaines), "retour" if d.commotion else "sem. · retour " + (d.retour if not d.retour.is_empty() else "?"), R.ROUGE, "FenetreBlessureRetour", 46, true)
+	var cases := 0 if d.commotion else mini(d.semaines, 12)
 	for i in cases:
 		var cse := D.rect(fond, Rect2(x + 350 + i * 36, 336, 28, 36), Color(R.ROUGE, 1.0 - .5 * float(i) / maxf(1.0, cases)), 4)
 		cse.name = "FenetreBlessureSemaine%d" % (i + 1)
-	if d.semaines > 12: D.text(fond, x + 350 + 12 * 36, 362, "+%d" % (d.semaines - 12), 20, R.ROUGE, 700, 60)
+	if d.semaines > 12 and not d.commotion: D.text(fond, x + 350 + 12 * 36, 362, "+%d" % (d.semaines - 12), 20, R.ROUGE, 700, 60)
 	if not d.depuis.is_empty(): D.text(fond, x + 350, 392, "depuis le " + d.depuis, 17, Charte.IVOIRE_3, 600, 260)
 	# Jauges en lignes (grammaire de l'Effectif : libellé, barre, mot coloré, chiffre).
 	var y := 424.0
@@ -245,7 +245,7 @@ static func _contenu(fond: Panel, page: Control, app: Control, j: Dictionary, d:
 		D.text(ligne, 42, 34, str(jauge.titre), 21, Charte.IVOIRE_2, 600, 230)
 		_segments(ligne, Rect2(270, 17, 190, 18), float(jauge.valeur), jauge.couleur, 7)
 		D.text(ligne, 478, 34, str(jauge.mot), 22, jauge.couleur if float(jauge.valeur) >= 0 else Charte.IVOIRE_3, 700, 150)
-		var droite := str(jauge.chiffre) + (" · " + str(jauge.detail) if not str(jauge.detail).is_empty() else "")
+		var droite := " · ".join(PackedStringArray([str(jauge.chiffre), str(jauge.detail)].filter(func(t: String): return not t.is_empty())))
 		D.text(ligne, l - 8, 34, droite, 19, Charte.IVOIRE_3, 600, 170, HORIZONTAL_ALIGNMENT_RIGHT)
 		D.line(ligne, Vector2(0, LIGNE - 1), Vector2(l, LIGNE - 1), Charte.FILET, 1)
 		_bouton(ligne, Rect2(0, 0, l, LIGNE), _action_jauge(page, app, id, jauge), "FenetreBlessureJaugeClic_" + str(jauge.id), str(jauge.titre) + " · " + str(jauge.mot))
