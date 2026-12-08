@@ -21,6 +21,7 @@ const Conseil = preload("res://ui/contextual/board_discussion.gd")
 
 ## Largeur de la colonne de droite et des colonnes du tableau des partenaires (unités du gabarit ; 0 = le reste).
 const DROITE := 720.0
+const SERRE := 6
 const COLONNES := [["Offre", 0.0], ["Par semaine", 160.0], ["Avance", 170.0], ["Par victoire", 170.0], ["Avis commercial", 300.0], ["Décider", 180.0]]
 ## Un partenaire : couleur de sa famille et avis du directeur commercial (un mot, jamais un effet chiffré).
 const PARTENAIRES := {"prudent": [Visuel.BLEU, "Du régulier"], "performance": [Visuel.VERT, "Pari sur les victoires"], "avance": [Visuel.VIOLET, "De l’air tout de suite"]}
@@ -56,14 +57,15 @@ static func construire(app: Control, page: Container, data: Dictionary, locked: 
 
 # --- Pièces communes ---------------------------------------------------------------------------------------------
 
-## Panneau de la charte (rayon 18, sans bordure) ; renvoie sa colonne de contenu.
-static func _panneau(parent: Node, nom: String, etendu: bool = false) -> VBoxContainer:
+## Panneau de la charte (rayon 18, sans bordure) ; renvoie sa colonne de contenu. La colonne de droite empile trois
+## panneaux : lignes resserrées (SERRE) pour tenir à 1280×720.
+static func _panneau(parent: Node, nom: String, etendu: bool = false, entre: int = 10) -> VBoxContainer:
 	var cadre := PanelContainer.new()
 	cadre.name = nom
 	C.fill(cadre, etendu)
 	cadre.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PANNEAU, 16))
 	parent.add_child(cadre)
-	var colonne := C.v(10)
+	var colonne := C.v(entre)
 	cadre.add_child(colonne)
 	return colonne
 
@@ -298,7 +300,7 @@ static func _prevision(app: Control, parent: Container, f: Dictionary) -> void:
 # --- Relève -------------------------------------------------------------------------------------------------------
 
 static func _releve(app: Control, parent: Container, f: Dictionary, locked: bool, actions: Dictionary, visages: Dictionary) -> void:
-	var panneau := _panneau(parent, "StrategieReleve")
+	var panneau := _panneau(parent, "StrategieReleve", false, SERRE)
 	var tete := _titre(panneau, "Financer la relève", "L’engagement est prélevé à la séance ; il développe les Espoirs.")
 	var investi := C.h(8)
 	_texte(investi, "Investi : " + G.euros(f.academySpent), 19, Charte.IVOIRE_2)
@@ -330,13 +332,13 @@ static func _releve(app: Control, parent: Container, f: Dictionary, locked: bool
 static func _rang(parent: Container, nom: String = "") -> HBoxContainer:
 	var ligne := C.h(10)
 	if not nom.is_empty(): ligne.name = nom
-	ligne.custom_minimum_size.y = C.px(50)
+	ligne.custom_minimum_size.y = C.px(40)
 	parent.add_child(ligne)
 	return ligne
 
 static func _installations(app: Control, parent: Container, data: Dictionary, locked: bool, actions: Dictionary) -> void:
 	var f: Dictionary = data.finance
-	var panneau := _panneau(parent, "StrategieBatiments")
+	var panneau := _panneau(parent, "StrategieBatiments", false, SERRE)
 	var tete := _titre(panneau, "Installations", "Entretien du prochain niveau indiqué au devis. Une amélioration par saison.")
 	var devis_tous := _lien(tete, "Tous les devis →", "StrategieDevis", func(): (actions.club as Callable).call("infrastructure"))
 	devis_tous.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -402,7 +404,7 @@ static func _devis(app: Control, panneau: Container, q: Dictionary, locked: bool
 # --- La direction -------------------------------------------------------------------------------------------------
 
 static func _direction(app: Control, parent: Container, data: Dictionary, actions: Dictionary, visages: Dictionary) -> void:
-	var panneau := _panneau(parent, "StrategieDirection", true)
+	var panneau := _panneau(parent, "StrategieDirection", true, SERRE)
 	var tete := _titre(panneau, "Ce que veut la direction")
 	var conseil := _lien(tete, "Le conseil →", "StrategieConseil", func(): (actions.club as Callable).call("overview"))
 	conseil.size_flags_horizontal = Control.SIZE_SHRINK_END
