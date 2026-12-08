@@ -34,7 +34,7 @@ static func _messages(card: Panel, app: Control, w: float, h: float, donnees: Di
 		var ry := y + i * pas_m
 		if i > 0: D.line(card, Vector2(16, ry), Vector2(w - 16, ry), Color(Charte.FILET, .7))
 		_ligne(card, Rect2(10, ry + 1, w - 20, pas_m - 2), open_message.bind(app, str(m.id)), "OfficeJournalMessage" + rang, expediteur + " · " + titre)
-		if urgent: D.rect(card, Rect2(10, ry + 8, 4, pas_m - 16), ORANGE, 2).name = "OfficeJournalAFaire" + rang
+		if urgent: D.rect(card, Rect2(10, ry + 8, 4, pas_m - 16), ROUGE, 2).name = "OfficeJournalAFaire" + rang
 		var cote := minf(46.0, pas_m - 18.0)
 		_expediteur(card, app, m, Rect2(22, ry + (pas_m - cote) / 2.0, cote, cote), teinte, service)
 		var x := 22.0 + cote + 12.0
@@ -62,7 +62,7 @@ static func _messages(card: Panel, app: Control, w: float, h: float, donnees: Di
 		var place := droite - heure_w - 10.0 - x
 		var avec_pastille := not pastille.is_empty() and U.fold(pastille) != U.fold(expediteur) and nom_w + 10.0 + pastille_w <= place
 		_t(card, x, b1, expediteur, 16, Charte.IVOIRE_2, 600, minf(nom_w, place))
-		if avec_pastille: R.pastille(card, x + nom_w + 10.0, b1, pastille, ORANGE if urgent else teinte, "", "OfficeJournalCategory" + rang, 14)
+		if avec_pastille: R.pastille(card, x + nom_w + 10.0, b1, pastille, ROUGE if urgent else teinte, "", "OfficeJournalCategory" + rang, 14)
 		var objet := _t(card, x, b2, titre, 20, Charte.IVOIRE, 800, droite - x)
 		objet.name = "OfficeJournalTitre" + rang
 
