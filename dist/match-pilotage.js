@@ -122,6 +122,12 @@ function initPilotage(l){
  // écrite avant (sans la marque `equilibreTactique`, worker.cjs).
  // `nativeEquilibreCree` : la ligne de journal de la commande en cours portera la marque (moteur natif).
  if(EQUILIBRE_RULES&&!(typeof nativeAncienEquilibre!=='undefined'&&nativeAncienEquilibre===true)){l.equilibreVersion=1;l.pilotage.equilibre={usage:{},contres:{}};globalThis.nativeEquilibreCree=true}
+ // Qualités des joueurs (QUALITES) : match créé depuis le 08/12/2026, hors rejeu d'une ligne de journal sans la marque
+ // `qualitesJoueurs` (worker.cjs ; `nativeQualitesCree` : la ligne de la commande en cours la portera), pour une rencontre
+ // mise au calendrier depuis le renvoi disputé du 05/12/2026 (renvoiScoreVersion, world-career.cjs). Les rencontres déjà au
+ // calendrier d'une carrière plus ancienne gardent l'ancien match (sa suite reste celle de la partie d'origine), sans
+ // champ ajouté à la carrière ; ses rencontres mises au calendrier ensuite (saison suivante) y ont droit.
+ if(qualitesCreation()&&l.worldContext.renvoiScoreVersion===1){l.qualitesVersion=1;globalThis.nativeQualitesCree=true}
 }
 // Relevé des chiffres utiles du club joué, pour mesurer l'effet d'une consigne depuis son changement.
 function pilotageReleve(l,u=l.userSide){
@@ -257,7 +263,9 @@ function pilotageEdge(l,side,kind){
   // Consignes individuelles et rôles (attaque, ou défense du camp d'en face).
   +(pilIndiv()?.edge(l,side)??0)
   // Ballon gardé, contre-attaque sur jeu risqué (EQUILIBRE) : 0 hors des rencontres marquées.
-  +equilibreEdge(l,side);
+  +equilibreEdge(l,side)
+  // Qualités des joueurs (QUALITES) : déblayage, endurance en fin de match ; 0 hors des rencontres marquées.
+  +qualitesEdge(l,side);
 }
 // Notre camp (là où « Relance » joue) et fin de match (dès la 70e) pour le côté `side`.
 function enCampPropre(l,side){return side===0?l.territory<50:l.territory>50}
@@ -320,7 +328,7 @@ function pilotageKickProb(l,side,p){
 // Ballon porté après une touche gagnée près de leur ligne : chance d'essai (rugby.js, contestSetPiece).
 function pilotageMaul(l,side,kind){
  if(kind!=='lineout')return 0;const m=pilConsigne(l,side,'maul');
- return (m==='souvent'?.07*equilibreFacteur(l,side,'maul'):m==='jamais'?-.08:0)+(pilIndiv()?.maul(l,side)??0);
+ return (m==='souvent'?.07*equilibreFacteur(l,side,'maul'):m==='jamais'?-.08:0)+(pilIndiv()?.maul(l,side)??0)+qualitesMaul(l,side);
 }
 // Distance de leur ligne (m) d'où la touche gagnée tente le ballon porté (rugby.js, contestSetPiece ; 23 m sinon).
 function pilotageMaulZone(l,side,kind){const m=kind==='lineout'?pilConsigne(l,side,'maul'):null;return m==='souvent'||m==='jamais'?CONSIGNES_POIDS.maul.zone[m]:23}
@@ -359,7 +367,7 @@ function pilotageRenvoi(l,team){
  if(c==='longs'){const e=equilibreFacteur(l,team,'coupsEnvoi');return {distance:e===1?1.45:1+.45*e,garde:-.07}}
  return c==='courts'?{distance:.6,garde:.12}:{distance:1,garde:0};
 }
-function pilotageLineout(l,side){const t=pilConsigne(l,side,'touche');return (t==='sure'?CONSIGNES_POIDS.touche.sure:t==='risquee'?-.06:0)+(pilIndiv()?.lineout(l,side)??0)}
+function pilotageLineout(l,side){const t=pilConsigne(l,side,'touche');return (t==='sure'?CONSIGNES_POIDS.touche.sure:t==='risquee'?-.06:0)+(pilIndiv()?.lineout(l,side)??0)+qualitesTouche(l,side)}
 // Touche gagnée en fond d'alignement : meilleure plateforme pour l'action suivante ; lancer court « Sûr » : ballon lent.
 function pilotageLineoutWon(l,side){const t=pilConsigne(l,side,'touche');if(t==='risquee')l.pilotage.plateforme={side,minute:l.minute,fond:true};else if(t==='sure')l.pilotage.plateforme={side,minute:l.minute,lente:true}}
 
@@ -469,6 +477,105 @@ function equilibrePenaltouche(l,side){
  if(!equilibreRules(l)||side!==l.userSide)return 0;
  const f=equilibreFacteur(l,side,'penalites');return f<1?-(1-f)*EQUILIBRE.contre.penaltouche:0;
 }
+
+// --- Qualités des joueurs dans le match (08/12/2026 ; mesure temp/rl27-mesure-b, tests/match-notes-effets.cjs) ---
+// Mesure de départ : la vitesse des ailiers, le jeu au pied, l'endurance, la chasse et le jeu aérien, le ballon porté,
+// le déblayage et la touche des 3es lignes ne changeaient presque rien au résultat (moins de 1,5 point de victoires pour
+// 30 points d'écart de note). Rencontres du manager marquées `qualitesVersion` (initPilotage), les deux camps : chaque
+// effet suit l'écart entre les deux XV sur la même qualité (`qualitesEcart`, borné à `borne`), nul entre deux équipes
+// égales, de signe opposé pour l'adversaire : moyennes du match (points, essais, pénalités) conservées, et une qualité
+// seule reste un appoint (quelques points de victoires). Hors rencontres marquées : ajout 0, facteur 1, mêmes calculs au
+// bit près. Aucun tirage ajouté : les effets déplacent des probabilités et des distances déjà tirées.
+// Qualité d'un joueur : moyenne de la compétence du moteur (avec la forme, comme ailleurs) et des qualités détaillées de
+// la fiche quand le joueur en a (attributesV2, nativeAttributesV1), chacune relative au niveau du joueur (qualiteJoueur) :
+// un club meilleur partout n'y gagne rien de plus, la hiérarchie reste celle du niveau. Chasse et jeu aérien, ballon
+// porté et déblayage n'existent que sur la fiche (sans fiche : aucun effet). 1er réglage (effets bruts, non relatifs) :
+// déblayage +21, jeu au pied +18 points de victoires pour 30 points de note, courbe de niveau étirée (+10 : 73 → 86 %).
+// - vitesse (ailiers, n° 11 et 14) : finition près de la ligne (tactical-plans.js, tacticalFinishAdjustment).
+// - pied (n° 9, 10, 15) : coups de pied perdus en moins (jeuPiedPerdu) et mètres en plus (restarts.js, jeuAuPied).
+// - endurance (XV) : avantage d'attaque croissant de `debut` à la 80e (pilotageEdge).
+// - aerien (n° 11, 14, 15 ; chasse et jeu aérien) : ballons repris sur chandelle, rasant, croisé (jeuAuPied) ; renvoi :
+//   `renvoi` (2es et 3es lignes, ailiers, arrière : jeu aérien et détente).
+// - maul (avants) : essai sur ballon porté après touche (pilotageMaul).
+// - ruck (XV, déblayage) : temps de jeu réussis (pilotageEdge).
+// - touche3 (3es lignes : touche, saut) : touches gagnées (pilotageLineout), en plus du talonneur et des 2es lignes.
+// Valeurs de jeu étalonnées sur le banc miroir (Top 14, mêmes graines), non mesurées sur le rugby réel.
+var QUALITES_RULES=1;
+const QUALITES=Object.freeze({
+ borne:20,
+ vitesse:Object.freeze({finition:.006}),
+ pied:Object.freeze({perdu:.009,perduMin:.6,metres:.07}),
+ endurance:Object.freeze({edge:.0015,debut:45}),
+ aerien:Object.freeze({recup:.015,renvoi:.01}),
+ maul:Object.freeze({porte:.01}),
+ ruck:Object.freeze({edge:.0006}),
+ touche3:Object.freeze({gain:.005})
+});
+// Régime de création du match : nouvelles règles, sauf au rejeu d'une ligne de journal d'avant.
+function qualitesCreation(){return !!QUALITES_RULES&&!(typeof nativeAncienQualites!=='undefined'&&nativeAncienQualites===true)}
+function qualitesRules(l){return !!(QUALITES_RULES&&l&&l.qualitesVersion===1&&pilotageActif(l)&&!l.pilotage.cotes)}
+// Qualités détaillées de la fiche (lecture seule ; cache par joueur, refait si la fiche change).
+const QUALITES_FICHE=new WeakMap();
+function qualitesFiche(p){
+ if(!p)return null;
+ if(p.attributesV2&&Object.keys(p.attributesV2).length===36)return p.attributesV2;
+ if(typeof p.nativeAttributesV1!=='string'||typeof nativeAttributeStore==='undefined')return null;
+ const c=QUALITES_FICHE.get(p);if(c&&c.src===p.nativeAttributesV1)return c.v;
+ let v=null;try{v=nativeAttributeStore.project(p).attributesV2}catch(e){v=null}
+ QUALITES_FICHE.set(p,{src:p.nativeAttributesV1,v});return v;
+}
+const QUALITES_MESURES=Object.freeze({
+ vitesse:{fams:[6],skill:'speed',fiche:['acceleration','topSpeed']},
+ pied:{fams:[4,5,8],skill:'kick',fiche:['kickDistance','kickAccuracy']},
+ endurance:{fams:null,skill:'stamina',fit:false,fiche:['endurance']},
+ aerien:{fams:[6,8],fiche:['kickChase','aerialAbility']},
+ renvoi:{fams:[2,3,6,8],fiche:['aerialAbility','jumping']},
+ maul:{fams:[0,1,2,3],fiche:['maul']},
+ ruck:{fams:null,fiche:['ruckClearout']},
+ touche3:{fams:[3],skill:'lineout',fiche:['lineoutJump','jumping']}
+});
+// Qualité relative au niveau du joueur : compétence moins la moyenne de ses compétences, qualité de la fiche moins la
+// moyenne de sa fiche. Un club meilleur partout ne gagne rien de plus ici (son niveau compte déjà ailleurs, hiérarchie
+// conservée) : seul le profil pèse (ailiers plus rapides que le reste de leur jeu, avants bons au ballon porté…).
+function qualiteJoueur(l,p,M){
+ const f=qualitesFiche(p);let a=null;
+ if(f){let t=0,tf=0,nf=0;for(const k of M.fiche){const x=Number(f[k]);if(!Number.isFinite(x)){t=NaN;break}t+=x}
+  for(const k in f){const x=Number(f[k]);if(Number.isFinite(x)){tf+=x;nf++}}
+  if(Number.isFinite(t)&&nf)a=t/M.fiche.length-tf/nf}
+ if(!M.skill)return a;
+ const fit=M.fit===false?false:fitArrete(l),ks=Object.keys(ATTR);let ts=0;for(const k of ks)ts+=skill(p,k,fit);
+ const s=skill(p,M.skill,fit)-ts/ks.length;return a===null?s:(s+a)/2;
+}
+function qualiteEquipe(l,side,q){
+ const M=QUALITES_MESURES[q];let t=0,n=0;
+ for(const p of activePlayers(l,side)){if(M.fams&&!M.fams.includes(p.fam))continue;const v=qualiteJoueur(l,p,M);if(v!==null&&Number.isFinite(v)){t+=v;n++}}
+ return n?t/n:null;
+}
+// Écart de qualité `q` entre `side` et l'adversaire (points de note, borné) ; 0 hors des rencontres marquées. Cache par
+// minute (même XV, mêmes cartons) : lecture seule.
+const QUALITES_CACHE=new WeakMap();
+function qualitesEcart(l,side,q){
+ if(!qualitesRules(l))return 0;
+ const cle=l.minute+'|'+l.sheets.map(s=>s.on.join(',')+'/'+s.cards.length).join('|');
+ let c=QUALITES_CACHE.get(l);if(!c||c.cle!==cle){c={cle,v:{}};QUALITES_CACHE.set(l,c)}
+ if(c.v[q]===undefined){const a=qualiteEquipe(l,0,q),b=qualiteEquipe(l,1,q);c.v[q]=a===null||b===null?0:Math.max(-QUALITES.borne,Math.min(QUALITES.borne,a-b))}
+ return side===0?c.v[q]:-c.v[q];
+}
+// Avantage d'attaque (pilotageEdge) : déblayage, endurance en fin de match.
+function qualitesEdge(l,side){
+ if(!qualitesRules(l))return 0;
+ const E=QUALITES.endurance,m=Number(l.minute)||0,fin=m>E.debut?Math.min(1,(m-E.debut)/(80-E.debut)):0;
+ return qualitesEcart(l,side,'ruck')*QUALITES.ruck.edge+(fin?qualitesEcart(l,side,'endurance')*E.edge*fin:0);
+}
+function qualitesFinition(l,side){return qualitesRules(l)?qualitesEcart(l,side,'vitesse')*QUALITES.vitesse.finition:0}
+// Facteur des coups de pied perdus (tactical-plans.js, jeuPiedPerdu) ; mètres en plus au pied (restarts.js, jeuAuPied).
+function qualitesPerdu(l,side){if(!qualitesRules(l))return 1;const P=QUALITES.pied;return Math.max(P.perduMin,1-qualitesEcart(l,side,'pied')*P.perdu)}
+function qualitesPiedMetres(l,side){return qualitesRules(l)?qualitesEcart(l,side,'pied')*QUALITES.pied.metres:0}
+// Ballon repris par l'équipe qui botte : jeu courant (chandelle, rasant, croisé), coups d'envoi et renvois.
+function qualitesRecup(l,side){return qualitesRules(l)?qualitesEcart(l,side,'aerien')*QUALITES.aerien.recup:0}
+function qualitesRenvoi(l,team){return qualitesRules(l)?qualitesEcart(l,team,'renvoi')*QUALITES.aerien.renvoi:0}
+function qualitesMaul(l,side){return qualitesRules(l)?qualitesEcart(l,side,'maul')*QUALITES.maul.porte:0}
+function qualitesTouche(l,side){return qualitesRules(l)?qualitesEcart(l,side,'touche3')*QUALITES.touche3.gain:0}
 
 // Bonus d'attribut d'un joueur du club joué selon son état (causerie) et le cri de la touche en cours.
 // Lu à chaque geste : cache par état et par cri.

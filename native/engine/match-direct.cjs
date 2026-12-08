@@ -620,7 +620,14 @@ function project(model,niveau,lire,options={}){
  if(typeof lire.journee==='function'){
   try{
    const fini=live.finished===true&&borne>=events.length,vue=vues.at(-1);
-   const j=lire.journee(minuteVue,fini,direct.score,vue?vue.essaisApres:[0,0]);
+   // Notre déroulé déjà montré (minute, score, essais) : le fil du multiplex date aussi nos marques.
+   const notre=[];
+   for(const l of vues){
+    if(!Array.isArray(l.scoreApres)||!Array.isArray(l.essaisApres))continue;
+    const r=[Math.max(0,Number(l.minute)||0),l.scoreApres[0]|0,l.scoreApres[1]|0,l.essaisApres[0]|0,l.essaisApres[1]|0],p=notre.at(-1)||[0,0,0,0,0];
+    if(r[1]!==p[1]||r[2]!==p[2]||r[3]!==p[3]||r[4]!==p[4])notre.push(r);
+   }
+   const j=lire.journee(minuteVue,fini,direct.score,vue?vue.essaisApres:[0,0],notre);
    direct.journee=j?habillerJournee(j,model):null;
   }catch(error){direct.journee=null;direct.journeeErreur=String(error?.message||error);}
  }
@@ -633,7 +640,7 @@ function habillerJournee(j,model){
  for(const c of [...(Array.isArray(model.league)?model.league:[]),...(Array.isArray(model.live?.teams)?model.live.teams:[])])if(c&&c.id!==undefined)fiches.set(c.id,c);
  const nom=(id,x)=>{const c=fiches.get(id);return c?{abbr:c.presentation?.abbr||c.abbr||x.abbr,nom:c.presentation?.name||c.name||x.nom}:{abbr:x.abbr,nom:x.nom};};
  return {...j,matchs:j.matchs.map(m=>({...m,home:{...m.home,...nom(m.home.id,m.home)},away:{...m.away,...nom(m.away.id,m.away)}})),
-  classement:j.classement.map(r=>({...r,...nom(r.clubId,r)}))};
+  classement:j.classement.map(r=>({...r,...nom(r.clubId,r)})),...(j.notre?{notre:{...j.notre,home:{...j.notre.home,...nom(j.notre.home.id,j.notre.home)},away:{...j.notre.away,...nom(j.notre.away.id,j.notre.away)}}}:{})};
 }
 
 module.exports=Object.freeze({analyseVideo,ANALYSE_VERSION,NOTE_DEPART,NIVEAUX,LIBELLES,lecteur,project,borneEntracte,domination,chiffresRugby,periodes,PAS_PERIODE,notesDuMatch,xvAdverse,plaqueur,DEROULE_MAX,ECHANTILLON_MINUTES});

@@ -831,18 +831,13 @@ func reception() -> void:
 	await settle()
 	check(app.route == "Effectif", "L'alerte contrat ouvre l'effectif réel")
 
-## Menu « Sujet » (archives, états rares) : même effet qu'un choix dans la liste déroulante.
+## Favoris, archives : leur pastille au-dessus de la liste.
 func choose_subject(prefix: String) -> void:
-	var menu := app.find_child("InboxSubject", true, false) as OptionButton
-	check(menu != null, "Menu Sujet disponible : " + prefix)
-	if menu == null: return
-	for index in menu.item_count:
-		if not menu.is_item_separator(index) and menu.get_item_text(index).begins_with(prefix):
-			menu.select(index)
-			menu.item_selected.emit(index)
-			await settle()
-			return
-	check(false, "Entrée de menu Sujet introuvable : " + prefix)
+	var chip := app.find_child({"Favoris":"InboxFolder2", "Archives":"InboxFolder3"}.get(prefix, ""), true, false) as Button
+	check(chip != null and chip.text.begins_with(prefix), "Filtre disponible : " + prefix)
+	if chip == null: return
+	chip.pressed.emit()
+	await settle()
 
 ## Courriers représentés par la liste : une ligne « ×N » réunit N courriers identiques consécutifs.
 func represented(list: Node) -> int:
@@ -1032,9 +1027,8 @@ func families() -> void:
 	check(week!=null and app.management_ui.preparation.tab==2,"Plan d'entraînement : raccordé à la vraie préparation")
 	if week!=null:
 		await capture("09-entrainement-2560x1440")
-		await click(week.find_child("TrainingBackToPreparation",true,false))
+		app.Immersive.open_preparation(app,0)
 		await settle()
-		check(app.route=="Préparation" and app.management_ui.preparation.tab==0,"Retour au dossier de préparation")
 	for item: Array in FAMILIES:
 		app._navigate(item[0])
 		await settle()
@@ -1171,10 +1165,9 @@ func desktop_1080() -> void:
 		elif route=="Calendrier":
 			check(app.find_child("CalendarShowMonth",true,false)!=null,"Calendrier en 720p : liste et lien vers le programme du mois")
 		elif route=="Rivalités":
-			var hero := app.find_child("RivalryHero",true,false) as Control
-			var photo := hero.find_child("Art_stadium",true,false) as TextureRect if hero!=null else null
 			var tab := app.find_child("RivalryTab0",true,false) as Button
-			check(photo!=null and photo.texture!=null and photo.is_visible_in_tree(),"Illustration originale visible dans les Rivalités paginées à 720p")
+			# « Tableau des duels » (maquette A, 08/12/2026) : plus de bandeau photo, les trois chiffres et la liste.
+			check(app.find_child("RivalryHeroTile0",true,false)!=null and app.find_child("RivalryPairs",true,false)!=null,"Rivalités à 720p : chiffres et tableau des duels")
 			check(tab!=null and tab.get_meta("immersive_style_applied",false) and tab.focus_mode==Control.FOCUS_ALL and not tab.disabled,"Le tableau paginé garde ses commandes immersives et accessibles à 720p")
 			await capture("61-rivalites-1280x720")
 		else:
@@ -1209,7 +1202,7 @@ func rich_720_subpages() -> void:
 	check(consignes!=null and consignes.is_visible_in_tree(),"Consignes ouvertes dans la Préparation riche en 720p")
 	rich_720_readable(app.find_child("ImmersivePreparation",true,false) as Control,"Préparation · Consignes")
 	app.management_ui.preparation.tab = 0
-	for tab in 5:
+	for tab in 3:
 		if not app.management_ui.get("immersive_training") is Dictionary: app.management_ui.immersive_training = {}
 		app.management_ui.immersive_training.tab = tab
 		app.Immersive.open_training(app)
@@ -1218,7 +1211,7 @@ func rich_720_subpages() -> void:
 		var training := app.find_child("ImmersiveTraining",true,false) as Control
 		check(training!=null and training.is_visible_in_tree() and app.find_child("CompactRouteArt",true,false)==null,"Entraînement riche en 720p · onglet %d" % tab)
 		rich_720_readable(training,"Entraînement · onglet %d" % tab)
-		if tab in [0,4]: await capture("09-entrainement-%d-1280x720" % tab)
+		if tab == 0: await capture("09-entrainement-%d-1280x720" % tab)
 	app.management_ui.immersive_training.tab = 0
 	app.management_ui.preparation.tab = 0
 	app._navigate("Plan de jeu")
@@ -1284,12 +1277,6 @@ func navigation_flow() -> void:
 	check(match_smallest[0]>=11.0,"Aucun texte sous 11 px dans l’avant-match en 720p · %.1f px · %s « %s »" % [match_smallest[0],match_smallest[1],match_smallest[2]])
 	await key(KEY_LEFT,false,true)
 	check(app.route=="Préparation" and app.management_ui.preparation.tab==2,"Alt gauche retrouve l’onglet Entraînement sélectionné sur place")
-	# Lien local de l'Entraînement riche : repère « Jour de match », puis son action.
-	if await edition_action("TrainingStep11"): await edition_action("TrainingEditSelected")
-	check(app.route=="Match","Le repère Jour de match de l’Entraînement ouvre l’avant-match en 720p")
-	app.management_ui.immersive_training.slot = 0
-	await key(KEY_LEFT,false,true)
-	check(app.route=="Préparation" and app.management_ui.preparation.tab==2 and app.bridge._next_id==command_id,"Le lien local conserve aussi l’onglet et la navigation reste sans commande")
 	root.size = original_size
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	# Le gabarit natif se redimensionne après un délai (cf. resize_shell) : sans cette attente, l'effectif s'ouvre

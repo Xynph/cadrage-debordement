@@ -140,7 +140,7 @@ static func noms_de_cible(cle: String, route: String) -> Array:
 		"conseil": return [] if route == "Club" else ["Nav_Club"]
 		"amicaux", "stage":
 			if route == "Bureau": return ["GabiPremiersPasAction"]
-			if route == "Préparation": return ["RepriseDecisionOptions_" + cle, "PreparationReprise", "Nav_Bureau"]
+			if route == "Préparation": return ["RepriseDecisionOptions_" + cle, "RepriseOnglet_" + cle, "PreparationReprise", "Nav_Bureau"]
 			return ["Nav_Bureau"]
 		"composition": return ["LineupAutomatic"] if route == "Composition" else ["Nav_Tactique"]
 		"recrutement": return [] if route == "Recrutement" else ["Nav_Recrutement"]

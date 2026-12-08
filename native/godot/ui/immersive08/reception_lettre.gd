@@ -282,7 +282,10 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		# Tests de reprise du médecin (idée FM27 n° 36) : la liste des joueurs testés sous sa lettre.
 		var tests: Control = TestsPhysiques.bloc_mail(app, message.get("club_mail", {}), content_width - 12.0) if message.get("club_mail") is Dictionary else null
 		if tests != null: column.add_child(tests)
-		if message.get("category") == "Médical" and not national and tests == null: column.add_child(Coupure._infirmary(app, reading_width))
+		# Courrier du médecin « joker médical » : le blessé et les compteurs sous la lettre.
+		var joker: Control = load("res://ui/immersive08/joker_medical_page.gd").bloc_mail(app, message.get("club_mail", {}), content_width - 12.0) if message.get("club_mail") is Dictionary else null
+		if joker != null: column.add_child(joker)
+		if message.get("category") == "Médical" and not national and tests == null and joker == null: column.add_child(Coupure._infirmary(app, reading_width))
 		content = column
 	C.fill(content)
 	var natural := _clipping_height(content, C.px(Canvas._w-2*Canvas.PAD-14)) if not press.is_empty() else _column_height(content, C.px(content_width))

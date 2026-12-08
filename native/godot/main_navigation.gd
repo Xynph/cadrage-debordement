@@ -51,6 +51,8 @@ static func forget_subpages(m: Control, target: String) -> void:
 	m.management_ui.erase("fiche_joueur")
 	# Sous-page de la Composition (tireurs, espoir, renforts) : le menu rouvre l'écran lui-même.
 	m.management_ui.erase("composition_page")
+	# Cérémonie du tirage (sous-page de la Réception, ouverte depuis son courrier).
+	m.management_ui.erase("tirage")
 	# Onglet de la Tactique (Consignes, Phases arrêtées, Entraînement) : le menu rouvre la Composition.
 	m.management_ui.erase("tactique_onglet")
 	# Sous-page de Classements (rencontre, archives) : le menu rouvre l'écran lui-même.
@@ -61,6 +63,7 @@ static func forget_subpages(m: Control, target: String) -> void:
 	if m.management_ui.has("formation_page"): load("res://ui/immersive08/formation_pages.gd").oublier(m)
 	# Sous-page du Staff (contrat, mentorat, engagements) : refermée en changeant d'écran.
 	m.management_ui.erase("club_page")
+	m.management_ui.erase("retour_mentorat")
 	m.management_ui.erase("charge_joueur")
 	# Sous-page de l'avant-match (délégation, espoir) : refermée dès qu'on change d'écran.
 	m.management_ui.erase("avant_page")

@@ -25,7 +25,7 @@ cd_feuille_harnais() {
     tests/feuille-fm.cjs|tests/feuille-fm-[0-9]*.cjs|tests/feuille-reprise-ancienne.cjs|tests/feuille-reprise-ancienne-[0-9]*.cjs|\
     tests/feuille-selection.cjs|tests/feuille-selection-[0-9]*.cjs|tests/godot-feuille-selection.cjs|\
     tests/godot-feuille-fm.cjs|tests/godot-feuille-continuer.cjs|\
-    tests/godot-delegue-composition.cjs|tests/godot-premiere-heure.cjs) export CD_HARNAIS_FEUILLE_HISTORIQUE=0 ;;
+    tests/godot-delegue-composition.cjs|tests/godot-premiere-heure.cjs|tests/godot-doublon-ecran.cjs) export CD_HARNAIS_FEUILLE_HISTORIQUE=0 ;;
     *) export CD_HARNAIS_FEUILLE_HISTORIQUE=1 ;;
   esac
 }

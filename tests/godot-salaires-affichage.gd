@@ -187,11 +187,10 @@ func club() -> void:
 	verifier(lien != null, "Club : salaires et cotisations présents")
 	if lien == null:
 		return
-	var attendus := textes(lien.get_parent()).filter(func(t: String): return t.begins_with("Salaires et cotisations · "))
-	var ligne: String = attendus[0] if not attendus.is_empty() else ""
+	var valeur := lien.find_child("Valeur", true, false) as Label
 	var masse: Dictionary = ProjectionSalaires.payroll(app.model)
-	var attendue := "Salaires et cotisations · %s par semaine →" % G.euros(masse.charge_weekly)
-	verifier(ligne == attendue, "Club : charge versée par semaine · " + ligne)
+	var ligne := valeur.text if valeur != null else ""
+	verifier(ligne == G.euros(masse.charge_weekly) and textes(lien).has("Salaires / semaine"), "Club : charge versée par semaine · " + ligne)
 
 func recrutement() -> void:
 	app.management_ui.market.immersive_tab = 1

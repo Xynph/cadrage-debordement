@@ -162,16 +162,15 @@ func poser_absents(base: Dictionary, nombre: int) -> void:
 	app._render()
 	await settle()
 
-## Absents du Club : huit lignes dans le panneau, le reste par défilement (molette et clavier).
+## Absents du Club : jamais de défilement ; ceux qui ne tiennent pas sont comptés sur une ligne qui ouvre l'Effectif.
 func absents_du_club() -> void:
 	var base: Dictionary = app.model
 	check(base.squad.size() >= 12, "Effectif suffisant")
 	await poser_absents(base, 12)
 	var panneau := control("ClubLocker") as Control
-	var defilement := control("ClubAbsentScroll") as ScrollContainer
 	var noms: Array = app.root_content.find_children("ClubAbsentName*", "Button", true, false)
-	check(noms.size() == 12, "Les 12 absents sont dans la liste (%d)" % noms.size())
-	check(panneau != null and defilement != null and cadre(panneau).grow(1.0).encloses(cadre(defilement)), "La liste tient dans le panneau Vestiaire à 1280 × 720")
+	var reste := control("ClubAbsentMore") as Button
+	check(panneau != null and panneau.find_children("*", "ScrollContainer", true, false).is_empty(), "Vestiaire sans liste défilante")
 	if not captures.is_empty() and DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		DirAccess.make_dir_recursive_absolute(captures)
@@ -179,19 +178,18 @@ func absents_du_club() -> void:
 		check(root.get_texture().get_image().save_png(image) == OK, "Capture enregistrée")
 		print("CAPTURE ", image)
 	if panneau == null: return
-	# Sans liste défilante, les lignes comptées sont celles du panneau : chaque contrôle reste jugé.
-	var vue := cadre(defilement) if defilement != null else cadre(panneau)
-	var visibles := noms.filter(func(nom: Control): return vue.has_point(cadre(nom).get_center()))
-	check(visibles.size() == 8, "Huit lignes visibles (%d)" % visibles.size())
-	check(defilement != null and defilement.get_v_scroll_bar().visible, "Au-delà de huit, la liste défile")
-	check(noms.size() == 12 and noms.all(func(nom: Control): return nom.focus_mode == Control.FOCUS_ALL), "Chaque nom est atteignable au clavier")
-	var dernier := control("ClubAbsentName11") as Button
-	if dernier != null: dernier.grab_focus()
-	await settle()
-	check(dernier != null and defilement != null and dernier.has_focus() and defilement.scroll_vertical > 0 and cadre(defilement).has_point(cadre(dernier).get_center()), "La liste suit le nom focalisé")
-	await poser_absents(base, 8)
-	defilement = control("ClubAbsentScroll") as ScrollContainer
-	check(defilement != null and not defilement.get_v_scroll_bar().visible, "Huit absents : aucune barre de défilement")
+	check(not noms.is_empty() and noms.size() < 12 and reste != null, "Les absents en trop sont comptés (%d affichés)" % noms.size())
+	check(noms.all(func(nom: Control): return cadre(panneau).grow(1.0).encloses(cadre(nom))), "Les noms tiennent dans le panneau à 1280 × 720")
+	check(reste != null and cadre(panneau).grow(1.0).encloses(cadre(reste)), "La ligne du reste tient dans le panneau")
+	var suite := reste.find_children("*", "Label", true, false).map(func(label: Label): return label.text) if reste != null else []
+	check(suite.has("+ %d autres absents" % (12 - noms.size())), "Le reste est chiffré %s" % str(suite))
+	check(noms.all(func(nom: Control): return nom.focus_mode == Control.FOCUS_ALL), "Chaque nom est atteignable au clavier")
+	if reste != null:
+		reste.pressed.emit()
+		await settle()
+		check(app.route == "Effectif", "La ligne du reste ouvre l'Effectif (%s)" % app.route)
+	await poser_absents(base, 3)
+	check(app.root_content.find_children("ClubAbsentName*", "Button", true, false).size() == 3 and control("ClubAbsentMore") == null, "Trois absents : tous nommés")
 	app.model = base
 
 func run() -> void:

@@ -25,6 +25,7 @@ const Attributs = preload("res://ui/player_attributes.gd")
 const Listes = preload("res://ui/immersive08/listes_joueurs.gd")
 const Bandeau = preload("res://ui/bandeau_filtres.gd")
 const Releve = preload("res://ui/immersive08/recruitment_releve.gd")
+const Joker = preload("res://ui/immersive08/joker_medical_page.gd")
 const ROW_HEIGHT := 32
 # Construction progressive de la liste : les premières lignes tout de suite, le reste sur les images suivantes.
 const FIRST_ROWS := 26

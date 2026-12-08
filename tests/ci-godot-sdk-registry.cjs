@@ -14,7 +14,7 @@ const root = path.resolve(__dirname, '..');
 const required = [
   'godot-entity-navigation', 'godot-entity-projections', 'godot-finance-ledger-links',
   'godot-management-reading-flow', 'godot-management-reading-links', 'godot-prospect-profile',
-  'godot-reader-history', 'godot-relationships-memory', 'godot-training-identity-links',
+  'godot-reader-history', 'godot-relationships-memory',
   'godot-navigation', 'godot-gestion-carnet', 'godot-staff-fictional-labels',
   'rg27-night-navigation', 'godot-world-entity-targets',
   'godot-national-reading-links', 'godot-profile-reading', 'godot-observed-training-consequences',

@@ -29,20 +29,31 @@
 // "memoireJoueurs":true : joueurs passés au club (S.memoireJoueurs : identité, arrivées et départs avec montant du grand
 // livre, effectif et minutes de chaque saison ; memoire-joueurs.cjs, 07/12/2026) ; sans ce champ, rien n'est écrit, comme avant.
 // Écrit sur les seules lignes de commandes qui peuvent toucher les clubs (même condition que le relevé, worker.cjs).
+// "mentoratSuivi":true : suivi des duos de mentorat (S.mentoratSuivi : relevés de la qualité travaillée et duos terminés ;
+// staff-mentoring.cjs, 08/12/2026) ; sans ce champ, rien n'est écrit, comme avant.
 // "amicauxJouables":true : amicaux du club disputés par le staff (score, fatigue, blessures, commotion, récupération d’été,
 // reprise.cjs) ; sans ce champ, l’amical reste un score au courrier, comme avant ce lot. La même marque type « commotion » la
 // blessure d’un joueur en protocole, tous matchs (club-mail.cjs) ; sans elle, type tiré comme avant.
+// "prodigesSansContrat":true : à 15 ans, un jeune du centre est sans contrat, promotion et contrat Espoir refusés jusqu'à
+// ses 16 ans (academy-groups.cjs, 08/12/2026) ; sans ce champ, il peut signer comme avant.
 // "semaineDoublon":true : règles de la semaine de doublon (semaine-doublon.cjs : relais, arrêt, bilan de retour, blessure en
-// sélection, crédit JIFF des 33). Écrite seulement avec l'option d'essai du moteur `semaineDoublon` ; le jeu ne l'écrit pas
-// encore (aucun écran) ; sans elle, rien de ce lot.
+// sélection, crédit JIFF des 33). Écrite quand le moteur est ouvert avec l'option `semaineDoublon` (le jeu, depuis son écran du
+// 08/12/2026, et les tests qui la demandent) ; sans elle, rien de ce lot.
 // "riviereCentre":true : total du centre à la clôture et départs des jeunes notés pour la rivière des générations
 // (academy.cjs) ; sans ce champ, rien n'est noté et la saison s'affiche inconnue.
 // "archivesDetaillees":true : la saison close garde aussi ses lignes finales et ses phases finales (`detail` de l'archive,
 // world-career.cjs, 08/12/2026) ; sans ce champ, archive d'avant (rangs, champion, finaliste). Écrit sur la seule ligne next_season.
+// "listeEurope":1 : sur la seule commande epcr_validate, version des règles de la liste européenne (liste-europe.cjs) ;
+// les journaux d'avant n'ont ni cette commande ni cette marque et se rejouent sans rien écrire de plus.
 // "equilibreTactique":true : seulement sur la ligne qui a créé le match du manager, avec l'équilibre des consignes du
 // 07/12/2026 (rendement décroissant, contre du banc adverse, jeu risqué, ballon gardé : EQUILIBRE, dist/match-pilotage.js) ;
 // sans ce champ, le match créé au rejeu garde les règles d'avant.
-// Journal léger : `vRegion`, `vedettes` et `riviereCentre` sont absents des lignes set_tactics (aucun effet sur elles).
+// "qualitesJoueurs":true : seulement sur la ligne qui a créé le match du manager avec l'effet des qualités des joueurs
+// du 08/12/2026 (vitesse des ailiers, jeu au pied, endurance, jeu aérien, ballon porté, déblayage, touche des 3es
+// lignes : QUALITES, dist/match-pilotage.js), marque distincte d'equilibreTactique ; sans ce champ (ligne d'avant, ou
+// ligne portant seulement equilibreTactique), le match créé au rejeu garde les règles d'avant. Seules les rencontres
+// mises au calendrier depuis le renvoi du 05/12/2026 (renvoiScoreVersion) y ont droit.
+// Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

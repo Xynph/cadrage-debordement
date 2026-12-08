@@ -27,7 +27,7 @@ module.exports=function worldDispatcher(editions,makeCareer){
   previewBaseNames:database=>byEdition.get(editions.forDatabase(database)).previewBaseNames(),
   previewFixtures:(mode,dailyCalendar=false)=>byEdition.get(editions.forMode(mode)).previewFixtures(dailyCalendar),
   sizing:onState('sizing'),leagueId:onState('leagueId'),ranked:onState('ranked'),rows:onState('rows'),
-  cupTables:onState('cupTables'),fixtures:onState('fixtures'),userFixture:onState('userFixture'),calendarToday:onState('calendarToday'),
+  cupTables:onState('cupTables'),phaseSpec:onState('phaseSpec'),fixtures:onState('fixtures'),userFixture:onState('userFixture'),calendarToday:onState('calendarToday'),
   nextOpening:onState('nextOpening'),nextClubCalendar:onState('nextClubCalendar'),clubReleaseOn:onState('clubReleaseOn'),clubReleaseFrom:onState('clubReleaseFrom'),clearReleasedSlots:onState('clearReleasedSlots'),
   enableDaily:s=>{if(edition(s))current(s).enableDaily(s);},
   dailyStatus:onState('dailyStatus'),feuilleStatus:onState('feuilleStatus'),advanceDay:onState('advanceDay'),
@@ -36,6 +36,8 @@ module.exports=function worldDispatcher(editions,makeCareer){
   ...Object.fromEntries(['fixerMeteo','meteoAnnoncee','meteoMatch','meteoPrevue'].map(name=>[name,(s,...args)=>s&&edition(s)?current(s)[name](s,...args):null])),
   // Bonus d'une rencontre (dilemme de fin de match, match-bonus.cjs) ; null hors carrière Monde.
   matchBonus:(s,f)=>s&&edition(s)?current(s).matchBonus(f):null,qualifyingPlaces:(s,id)=>s&&edition(s)?current(s).qualifyingPlaces(id):0,
+  // Entrées du tirage européen (lecture seule, tirages-projection.cjs) ; null hors carrière Monde.
+  tirageEurope:s=>s&&edition(s)?current(s).tirageEurope(s):null,
   label:onState('label'),multiplex:onState('multiplex'),finishWeek:()=>current(S).finishWeek(),
   validate(s){
    const career=current(s);

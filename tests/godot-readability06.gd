@@ -484,7 +484,9 @@ func route_reading(resolution: Vector2i) -> void:
 			# Entraînement est rangé sous Tactique : onglet « Entraînement » de la Préparation (plus d'entrée de rail).
 			await keyboard(named("PreparationTabEntrainement"), "ouvrir Entraînement depuis la Préparation")
 			var native := named("ImmersiveTraining") != null
-			var controls := ["TrainingValidateWeek", "TrainingEditSelected", "TrainingBackToPreparation"] if native else ["PreparationTrain_repos", "PreparationTrain_normal", "PreparationTrain_intense", "CollectiveFocus", "OpponentLevel", "PreparationMatch"]
+			var controls := ["TrainingOpenGroups", "ContextualObserveTraining"] if native else ["PreparationTrain_repos", "PreparationTrain_normal", "PreparationTrain_intense", "CollectiveFocus", "OpponentLevel", "PreparationMatch"]
+			# « Suivre l'adjoint » : seulement sur le calendrier à deux lignes (le repli « mois » ne l'a pas).
+			if named("TrainingCalendar") != null: controls.append("TrainingFollowAssistant")
 			for id: String in controls:
 				check(inside(named(id), app.body_scroll), "Action d’entraînement directement visible %s %s" % [id,resolution])
 		if route == "Recrutement":

@@ -53,8 +53,9 @@ function factory(){
   switch(kind){
    case 'strength':return /reprise/i.test(label)?'physique':'force';
    case 'speed':return /activation/i.test(label)?'activation':'vitesse';
-   case 'team':return avant?(ATELIERS_AVANTS[seance?.forwards]||'conquete'):(ATELIERS_ARRIERES[seance?.backs]||'circulation');
-   case 'skills':return /plaqu/i.test(label)?'plaquage':'passes';
+   case 'team':return avant?(ATELIERS_AVANTS[seance?.forwards??label]||'conquete'):(ATELIERS_ARRIERES[seance?.backs]||'circulation');
+   // Lancements, jeu de ligne, circulation : séances seules des trois-quarts, groupe de la moitié d'atelier du même nom.
+   case 'skills':return ATELIERS_ARRIERES[label]||(/plaqu/i.test(label)?'plaquage':'passes');
    case 'kicking':return 'pied';
    case 'tactics':return /transition/i.test(label)?'transitions':'miseEnPlace';
    case 'video':return 'video';
@@ -182,8 +183,10 @@ function factory(){
  function seancesManager(s,e=g.nativeProgrammeEffets){
   if(!s||!e||g.nativeProgrammeDesactive===true||e.season!==s.season||e.round!==s.round||!Array.isArray(e.seances))return null;
   const liste=e.seances.filter(x=>x&&typeof x.kind==='string');
-  return liste.length?liste:null;
+  // Semaine posée à deux lignes (e.camps) : même vide, c'est celle du manager.
+  return liste.length||e.camps===true?liste:null;
  }
+ const duCamp=(seance,avant)=>!seance.camp||seance.camp==='collectif'||seance.camp===(avant?'avants':'arrieres');
  let memo=new Map();let memoCle='';
  function rolesDe(s,p){
   const r=s?.playerRoles;if(!r||typeof r!=='object')return [];
@@ -198,10 +201,11 @@ function factory(){
  function poids(p,contexte){
   const s=state();if(!p)return null;
   const mien=!!s&&duManager(s,contexte?.joueur??p),avant=avantDe(p);
-  const seances=(mien&&seancesManager(s,contexte?.programme))||STANDARD;
+  const prevues=mien&&seancesManager(s,contexte?.programme);
+  const seances=prevues?prevues.filter(x=>duCamp(x,avant)):STANDARD;
   const focus=mien&&FOCUS[s?.collectiveFocus]?[{kind:'team',groupe:FOCUS[s.collectiveFocus]}]:[];
   const roles=mien?rolesDe(s,p):[],jeu=roleJeu(p);
-  const cle=(mien?'m':'o')+'|'+(p.gameplayPosition||p.pos)+'|'+p.fam+'|'+(jeu?jeu[0]:'')+'|'+roles.join(',')+'|'+(seances===STANDARD?'std':JSON.stringify(seances.map(x=>[x.kind,x.label,x.forwards,x.backs])))+'|'+focus.map(f=>f.groupe).join(',');
+  const cle=(mien?'m':'o')+'|'+(p.gameplayPosition||p.pos)+'|'+p.fam+'|'+(jeu?jeu[0]:'')+'|'+roles.join(',')+'|'+(seances===STANDARD?'std':JSON.stringify(seances.map(x=>[x.kind,x.label,x.forwards,x.backs,x.camp])))+'|'+focus.map(f=>f.groupe).join(',');
   const semaine=(s?.season||0)+':'+(s?.round||0);
   if(memoCle!==semaine){memo=new Map();memoCle=semaine;}
   if(memo.has(cle))return memo.get(cle);

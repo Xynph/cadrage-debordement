@@ -45,6 +45,8 @@ engine_skip='SDK Godot (requis|absent)|Godot SDK required|SKIP [^ ]+ : SDK absen
 # au cas par cas, jamais pour l'ensemble. Les assertions elles-mêmes ne changent pas.
 # (Les plafonds et suites informatives ci-dessous des suites exclues — CD_MODES_HERITES — sont conservés pour leur retour.)
 declare -A suite_limits=(
+  # Semaine de doublon : la carrière de test avance jusqu’au retour des internationaux (≈ 6 min sur PC) avant Godot.
+  [tests/godot-doublon-ecran.cjs]=1200
   # Mesure du chrono des arrêts (à la demande en ligne seulement, sautée en CI) : ≈ 15 min sur runner.
   [tests/mesure-chrono-arrets.cjs]=2100
   # Remesure 1 200 matchs (large, bonus défensif à la 72e) : estimée 25 à 40 min sur runner.
@@ -59,6 +61,8 @@ declare -A suite_limits=(
   [tests/godot-match-annonces-synchro.cjs]=600
   # Écran 2D du direct : carrière Monde côté Node jusqu au jour du match, puis le match en rendu logiciel (minute 12, 3 tailles dont 1280 × 720, 7 fenêtres).
   [tests/godot-planche-direct-2d.cjs]=1200
+  # Multiplex B plein écran : même préparation que la planche du direct 2D, puis 3 tailles et vrais clics.
+  [tests/godot-multiplex-b.cjs]=1200
   # Carte joueur au survol dans le direct : même préparation (carrière Monde jusqu au jour du match) puis match en rendu logiciel, 2 tailles ; dépassait 300 s sur runner.
   [tests/godot-planche-carte-joueur.cjs]=1200
   # Évolution par période et parts du direct : même préparation (carrière Monde jusqu au jour du match) ; dépassait 300 s sur runner (22/11).
@@ -74,9 +78,15 @@ declare -A suite_limits=(
   [tests/godot-consignes-match.cjs]=1200
   # Consignes en un clic (bouton « Express ») : un seul jour de match préparé, direct surtout en pause jusqu'à la mi-temps, puis une relance.
   [tests/godot-consignes-express.cjs]=1200
+  # Statistiques détaillées en direct : un jour de match préparé, puis le direct jusqu'à la 36e à vitesse max, 3 tailles.
+  [tests/godot-match-stats-direct.cjs]=1200
   # Trois carrières Monde préparées (la polémique seule : 154 s en local) : coupée à 300 s sur le runner (08/12).
   [tests/godot-imprevu-fenetre.cjs]=900
   [tests/godot-immersive08.cjs]=600
+  # Tirage au sort : vraie carrière Monde jouée côté Node jusqu'au début de la saison 2 (≈ 6 à 7 min en local), puis Godot.
+  [tests/godot-tirage-ceremonie.cjs]=1800
+  # Rivalités : carrière Monde préparée côté Node puis 3 tailles et une carrière neuve ; ≈ 195 s en local (08/12/2026).
+  [tests/godot-rivalites.cjs]=600
   # Grands moments : préparation Node (carrière Monde jusqu'au jour du match), puis le match ENTIER en rendu logiciel
   # (premier essai, sorties de mi-temps et de fin). Depuis le 24/11 (phases arrêtées #1199, arrêts de jeu #1216-#1219),
   # le moteur joue un autre match : 13 temps forts 3D au lieu de 9 (gestes et essais tenus en temps réel), minute du
@@ -139,6 +149,11 @@ declare -A suite_limits=(
   [tests/godot-club-records.cjs]=900
   [tests/godot-club-legendes.cjs]=900
   [tests/godot-club-devenus.cjs]=900
+  # Phases finales : carrière Monde (8 semaines) côté Node puis le vrai écran sur 11 compétitions ; 108 s en local (07/12).
+  # Joker médical et amicaux jouent aussi une carrière.
+  [tests/godot-joker-medical.cjs]=900
+  [tests/godot-amicaux-choix.cjs]=900
+  [tests/godot-phases.cjs]=600
 )
 # Suites INFORMATIVES : exécutées et journalisées, mais un échec n'empêche pas le job (avertissement + ligne
 # « informatif » dans le résumé). Une suite n'y reste que tant qu'elle est instable ; à retirer dès qu'elle est stabilisée.

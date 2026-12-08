@@ -1,7 +1,8 @@
 extends SceneTree
-## Club, direction artistique « Deux colonnes, le conseil à gauche » (choix de Léo du 20/11/2026), Godot réel + worker réel,
-## carrière Monde :
-## - le conseil (confiance en chiffre, mot et seuils), « À décider », vestiaire et installations sont présents ;
+## Club, vue d'ensemble « A · Le tableau de bord » (choix de Léo du 08/12/2026), Godot réel + worker réel, carrière Monde :
+## - trois colonnes qui finissent alignées, sans défilement à 1280 × 720, 1920 × 1080 et 2560 × 1440 ;
+## - la fiche du club, le conseil, les objectifs, « À décider », vestiaire et installations sont présents ;
+## - chaque ligne et bouton de la vue d'ensemble mène à la bonne destination ;
 ## - aucune couleur or dans l'écran (l'or est réservé à Continuer, dans la coque) ;
 ## - tout ce qui ressemble à un lien, une ligne ou un chiffre change d'écran : aucune petite fenêtre ouverte ;
 ## - les noms de joueurs ouvrent la fiche (clic) ou la mini-fiche (survol) ;
@@ -99,6 +100,10 @@ func overview() -> void:
 	app.management_ui[app.Immersive.ClubCanvas.KEY] = "overview"
 	app._navigate("Club")
 	await settle(10)
+	# L'écran quitté peut laisser une requête au moteur : un clic pendant l'attente n'ouvre sa cible qu'à la réponse.
+	var limite := Time.get_ticks_msec() + 60000
+	while app.waiting and Time.get_ticks_msec() < limite: await process_frame
+	await settle(4)
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -122,8 +127,7 @@ func run() -> void:
 	await staff_pages()
 	await staff_tab()
 	await staff_services()
-	await overview()
-	shot("club-1920x1080")
+	await tailles()
 	root.size = Vector2i(1280, 720)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await staff_open()
@@ -300,23 +304,52 @@ func finish() -> void:
 	print("CLUB_DA ", JSON.stringify({"checks": checks, "failures": failures}))
 	quit(0 if failures.is_empty() else 1)
 
-## Mise en page : titre, cinq onglets, bandeau, deux colonnes (conseil, installations / à décider, vestiaire).
+## Les trois tailles : la densité se fixe à la construction, la page est reconstruite après chaque changement.
+func tailles() -> void:
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		await overview()
+		app._render()
+		await settle(12)
+		var nom := "%dx%d" % [taille.x, taille.y]
+		check(not app.body_scroll.get_v_scroll_bar().visible and not app.body_scroll.get_h_scroll_bar().visible, nom + " : aucune barre de défilement")
+		var page := node("ClubOverview")
+		if page == null:
+			check(false, nom + " : vue d'ensemble absente")
+			continue
+		check(page.find_children("*", "ScrollContainer", true, false).is_empty(), nom + " : aucune liste défilante")
+		var ecran := Rect2(Vector2.ZERO, app.get_viewport_rect().size).grow(1.0)
+		var bas: Array = []
+		for id in ["ClubLocker", "ClubObjectives", "ClubFacilities"]:
+			var cadre := node(id).get_global_rect()
+			check(ecran.encloses(cadre), "%s : %s entier à l'écran" % [nom, id])
+			bas.append(cadre.end.y)
+		check(absf(bas[0] - bas[1]) < 2.0 and absf(bas[1] - bas[2]) < 2.0, nom + " : les trois colonnes finissent alignées " + str(bas))
+		for id in ["ClubIdentity", "ClubLocker", "ClubCouncil", "ClubObjectives", "ClubDecide", "ClubFacilities"]:
+			var panneau := node(id)
+			for bouton: Node in panneau.find_children("*", "Button", true, false):
+				if not (bouton as Control).is_visible_in_tree(): continue
+				check(panneau.get_global_rect().grow(2.0).encloses((bouton as Control).get_global_rect()), "%s : %s dans le panneau %s" % [nom, bouton.name, id])
+		shot("club-" + nom)
+
+## Mise en page : titre, onglets, trois colonnes (fiche et vestiaire ; conseil et objectifs ; « À décider » et installations).
 func layout() -> void:
 	check(node("ImmersiveClub") != null and node("ClubOverview") != null, "Écran Club ouvert (vue d'ensemble)")
 	check(node("ClubTitle") != null and node("ClubSubtitle") != null, "Titre et sous-titre")
 	for cle in ["overview", "jeu", "direction", "infrastructure", "staff", "history"]: check(node("ClubTab_" + cle) != null, "Onglet " + cle)
-	check(node("ClubStadium") != null, "Bandeau du club")
-	for id in ["ClubCouncil", "ClubFacilities", "ClubDecide", "ClubLocker"]: check(node(id) != null, "Bloc " + id)
+	check(node("ClubStadium") != null and node("ClubHeroName") != null, "Fiche du club")
+	for id in ["ClubIdentity", "ClubCouncil", "ClubObjectives", "ClubFacilities", "ClubDecide", "ClubLocker"]: check(node(id) != null, "Bloc " + id)
 	var conseil := node("ClubCouncil")
 	var decider := node("ClubDecide")
 	check(conseil != null and decider != null and conseil.global_position.x < decider.global_position.x, "Le conseil est à gauche, « À décider » à droite")
 	check(node("ClubTrustValue") != null, "Confiance en chiffre")
 	check(node("ClubTrustWord") != null or node("ClubLastReview") != null, "Confiance dite en mot (ou premier bilan à venir)")
-	check(node("ClubObjectives") != null and node("ClubGoal") != null, "Objectif de la saison")
-	check(node("ClubTrustTable") != null, "Bilans du conseil en lignes")
+	check(node("ClubGoal") != null and node("ClubSeasonNow") != null, "Objectif de la saison et frise")
 	check(node("ConseilLettre") != null, "Note du conseil en lettre")
 	check(node("ClubFacilityDetails") != null and node("ClubFacilityTraining") != null, "Installations en tableau")
 	check(node("ClubCashLink") != null or app.navigation_controller == null, "Lien trésorerie")
+	check(node("ClubReputation") == null, "Aucune réputation inventée")
 	check(windows().is_empty(), "Aucune fenêtre ouverte sur la vue d'ensemble")
 	# Charte finale : aucun aplat crème hors onglet (Continuer porte l'unique aplat doré) ; l'action de « À décider »
 	# est une pilule à contour.
@@ -332,7 +365,7 @@ func layout() -> void:
 			var fond := (bouton as Button).get_theme_stylebox("normal") as StyleBoxFlat
 			if fond != null and fond.corner_radius_top_left >= 999 and fond.border_width_left > 0: pilules += 1
 		check(pilules >= 1, "« À décider » : action principale en pilule à contour")
-	for id in ["ClubCouncil", "ClubFacilities", "ClubDecide", "ClubLocker"]:
+	for id in ["ClubIdentity", "ClubCouncil", "ClubObjectives", "ClubFacilities", "ClubDecide", "ClubLocker"]:
 		var panneau := node(id) as Panel
 		var style := panneau.get_theme_stylebox("panel") as StyleBoxFlat if panneau != null else null
 		check(style != null and style.corner_radius_top_left >= 8 and style.border_width_left == 0, "Bloc %s : panneau arrondi sans bordure" % id)
@@ -346,21 +379,36 @@ func colors() -> void:
 			printerr("OR sur ", control.get_path())
 	check(dores == 0, "Aucune couleur or dans l'écran Club (%d)" % dores)
 
-## Chaque ligne, lien ou tuile de la vue d'ensemble agit : change d'écran, d'onglet ou de sous-page, sans fenêtre.
+## Chaque ligne, lien ou bouton de la vue d'ensemble mène à sa destination, sans fenêtre.
+## [route, onglet du Club, onglet de la Direction] ; "" = non vérifié.
 func links() -> void:
-	var cibles := ["ClubStadium", "ClubFacilityTraining", "ClubFacilityMedical", "ClubFacilityAcademy", "ClubFacilityStadium", "ClubFacilityDetails", "ClubBoardGoals", "ClubLockerAction", "ClubMorale", "ClubAvailable", "ClubObjectiveRow0", "ClubTrustRow0", "ClubTrustAll", "ClubFixMilestone", "ClubQuoteLink", "ClubBoardRequest"]
+	var direction := ["Stratégie", "", "1"]
+	var infrastructures := ["Club", "infrastructure", ""]
+	var stade := ["Club", "territory", ""]
+	var vestiaire := ["Vestiaire", "", ""]
+	var effectif := ["Effectif", "", ""]
+	var cibles := {
+		"ClubRankBadge": ["Classements", "", ""], "ClubStadium": stade, "ClubStadium_expectedAttendance": ["Stratégie", "", "2"], "ClubStadium_subscribers": ["Stratégie", "", "2"],
+		"ClubCashLink": ["Finances", "", ""], "ClubWagesLink": ["Finances", "", ""],
+		"ClubFacilityTraining": infrastructures, "ClubFacilityMedical": ["Travail du club", "", ""], "ClubFacilityAcademy": ["Centre", "", ""], "ClubFacilityStadium": stade, "ClubFacilityDetails": infrastructures,
+		"ClubCouncilRequest": direction, "ClubCouncilDirection": ["Stratégie", "", ""], "ClubSportProject": direction, "ClubBoardGoals": direction, "ClubObjectiveRow0": direction, "ClubObjectiveRow1": direction, "ClubSeasonMark0": direction,
+		"ClubNextMilestone": direction, "ClubFixMilestone": direction, "ClubQuoteLink": infrastructures, "ClubBoardRequest": direction, "ClubDecideBadge1": ["Finances", "", ""],
+		"ClubLockerAction": vestiaire, "ClubMorale": vestiaire, "ClubAvailable": vestiaire, "ClubTalks": vestiaire, "ClubNextMatch": ["Préparation", "", ""],
+		"ClubAbsentSheet0": effectif, "ClubAbsentMore": effectif,
+	}
 	for id: String in cibles:
 		await overview()
 		var bouton := node(id) as Button
 		if bouton == null: continue
 		check(not bouton.disabled, "%s : actif" % id)
-		var avant := "%s|%s|%s" % [app.route, str(app.management_ui.get(app.Immersive.ClubCanvas.KEY, "")), str(app.management_ui.get("immersive08_strategy_tab", ""))]
-		var historique := int(app.navigation_controller.history.size()) if app.navigation_controller != null and "history" in app.navigation_controller else 0
 		bouton.pressed.emit()
 		await settle(10)
-		var apres := "%s|%s|%s" % [app.route, str(app.management_ui.get(app.Immersive.ClubCanvas.KEY, "")), str(app.management_ui.get("immersive08_strategy_tab", ""))]
-		var change: bool = avant != apres or app.route != "Club" or (app.navigation_controller != null and "history" in app.navigation_controller and int(app.navigation_controller.history.size()) != historique)
-		check(change, "%s : mène quelque part (%s -> %s)" % [id, avant, apres])
+		var attendu: Array = cibles[id]
+		check(app.route == str(attendu[0]), "%s : ouvre %s (%s)" % [id, attendu[0], app.route])
+		if not str(attendu[1]).is_empty(): check(str(app.management_ui.get(app.Immersive.ClubCanvas.KEY, "")) == str(attendu[1]), "%s : onglet %s du Club" % [id, attendu[1]])
+		if not str(attendu[2]).is_empty(): check(str(app.management_ui.get("immersive08_strategy_tab", "")) == str(attendu[2]), "%s : onglet %s de la Direction" % [id, attendu[2]])
+		if id in ["ClubCashLink", "ClubWagesLink"]: check(str(app.management_ui.get("immersive08_finance_tab", "")) == ("cash" if id == "ClubCashLink" else "wages"), id + " : onglet financier")
+		if id == "ClubTalks": check(str(app.management_ui.get("immersive08_locker_tab", "")) == "people", "Entretiens : liste des entretiens")
 		check(windows().is_empty(), "%s : aucune fenêtre ouverte" % id)
 	await overview()
 
@@ -373,17 +421,27 @@ func conseil_lettre() -> void:
 	# Deux bilans du moteur (mêmes champs que finance.boardHistory) pour voir lignes, lettres et flèches.
 	var finance: Dictionary = app.model.clubLife.clubStrategy.finance
 	var avant: Array = finance.get("boardHistory", [])
-	finance.boardHistory = [{"season": 1, "round": 6, "previous": 60, "after": 48, "results": 30, "finances": 90, "youth": 50, "supporters": 72, "jeu": 35, "score": 44}, {"season": 1, "round": 3, "previous": 60, "after": 60, "results": 50, "finances": 70, "youth": 50, "score": 56}]
+	finance.boardHistory = [{"season": 1, "round": 6, "previous": 60, "after": 48, "results": 30, "finances": 90, "youth": 50, "supporters": 72, "jeu": 35, "score": 44}, {"season": 1, "round": 3, "previous": 60, "after": 60, "results": 50, "finances": 70, "youth": 50, "supporters": 50, "jeu": 20, "score": 56}]
 	await overview()
-	check(node("ClubTrustRow0") != null and node("ClubTrustRow1") != null, "Bilans : une ligne par bilan")
-	var ligne := node("ClubTrustRow0")
-	check(ligne != null and ligne.find_child("Fleche_down", true, false) != null and ligne.find_child("Fleche_up", true, false) != null, "Bilan : flèches ▲ / ▼ par domaine")
-	check(node("ConseilDomaine_results") != null and node("ConseilDomaine_results").find_child("Fleche_down", true, false) != null, "Résultats 30 : flèche ▼")
-	check(node("ConseilDomaine_supporters") != null and node("ConseilDomaine_supporters").find_child("Fleche_up", true, false) != null, "Supporters 72 : flèche ▲")
-	check(node("ConseilDomaine_jeu") != null and node("ConseilDomaine_jeu").find_child("Fleche_down", true, false) != null, "Notre jeu 35 : flèche ▼")
+	check(node("ClubTrustCurve") != null, "Courbe de la confiance dès deux bilans")
+	check(node("ConseilDomaine_results") != null and node("ConseilDomaine_results").find_child("Fleche_down", true, false) != null, "Résultats 50 puis 30 : flèche ▼")
+	check(node("ConseilDomaine_supporters") != null and node("ConseilDomaine_supporters").find_child("Fleche_up", true, false) != null, "Supporters 50 puis 72 : flèche ▲")
+	check(node("ConseilDomaine_youth") != null and node("ConseilDomaine_youth").find_child("Fleche_neutre", true, false) != null, "Formation stable : tiret")
+	var lien_bilans := node("ClubTrustAll") as Button
+	check(lien_bilans != null, "Lien « Bilans du conseil »")
+	if lien_bilans != null:
+		lien_bilans.pressed.emit()
+		await settle(6)
+		var bilans := app.get_node_or_null("ConseilFenetreLettre")
+		var ligne: Node = bilans.find_child("ClubTrustRow0", true, false) if bilans != null else null
+		check(ligne != null and bilans.find_child("ClubTrustRow1", true, false) != null, "Bilans : une ligne par bilan")
+		check(ligne != null and ligne.find_child("Fleche_down", true, false) != null and ligne.find_child("Fleche_up", true, false) != null, "Bilan : flèches ▲ / ▼ par domaine")
+		shot("conseil-bilans-1920x1080")
+		check(load("res://ui/petite_fenetre.gd").fermer_derniere(self), "Échap ferme les bilans")
+		await settle(4)
 	var cinquieme := node("ConseilDomaine_jeu")
 	var conseil := node("ClubCouncil")
-	check(cinquieme != null and conseil != null and cinquieme.global_position.y + cinquieme.size.y <= conseil.global_position.y + 306.0 * float(load("res://ui/immersive08/components.gd").density) + 1.0, "Cinq domaines tiennent avant le filet du conseil")
+	check(cinquieme != null and conseil != null and conseil.get_global_rect().grow(1.0).encloses(cinquieme.get_global_rect()), "Cinq domaines tiennent dans le panneau du conseil")
 	var lettre := node("ConseilLettre") as Button
 	check(lettre != null, "Grande lettre cliquable")
 	if lettre != null:
@@ -605,17 +663,18 @@ func confirmation_en_place() -> void:
 func staff_pages() -> void:
 	app._navigate("Staff")
 	await settle(10)
-	for page in ["engagements", "mentorat", "mentor", "contrat"]:
+	for page in ["engagements", "mentorat", "contrat"]:
 		Pages.ouvrir(app, page, {"staff_id": "inconnu", "renew": false})
 		await settle(10)
 		check(Pages.actuelle(app) == page, "Sous-page %s ouverte" % page)
 		check(windows().is_empty(), "Sous-page %s : aucune fenêtre" % page)
-		check(node("ClubSubpageTitle") != null and node("ClubRetour") != null and node("ClubSubpageScroll") != null, "Sous-page %s : titre, retour et contenu" % page)
+		if page == "mentorat": check(node("ClubRetour") != null and node("MentoratSuivi") != null and node("MentoratAtelier") != null, "Mentorat : retour, suivi et atelier")
+		else: check(node("ClubSubpageTitle") != null and node("ClubRetour") != null and node("ClubSubpageScroll") != null, "Sous-page %s : titre, retour et contenu" % page)
 		var retour := node("ClubRetour") as Button
 		if retour != null: retour.pressed.emit()
 		await settle(10)
-		check(Pages.actuelle(app) != page or page == "mentor", "Retour de %s" % page)
-	check(Pages.actuelle(app) in ["", "mentorat"], "Retour : le staff ou le mentorat")
+		check(Pages.actuelle(app) != page, "Retour de %s" % page)
+	check(Pages.actuelle(app).is_empty(), "Retour : le staff")
 	app.management_ui.erase("club_page")
 	app._navigate("Staff")
 	await settle(8)

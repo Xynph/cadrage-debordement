@@ -9,7 +9,9 @@ const appData=path.join(directory,'AppData','Roaming'),localData=path.join(direc
 {const jeu=M.ouvrir({dataDir:fs.mkdtempSync(path.join(directory,'monde-')),mandatoryPress:false});
  try{
   let m=M.creer(jeu,5);
-  for(let j=0;j<14;j++){m=jeu.regler(m);m=jeu.call('advance_day',{fromDate:m.meta.calendarToday});}
+  for(let j=0;j<(process.env.CD_FINANCES_JOURNEES?0:14);j++){m=jeu.regler(m);m=jeu.call('advance_day',{fromDate:m.meta.calendarToday});}
+  // Captures : CD_FINANCES_JOURNEES joue autant de matchs (journal et relevés de trésorerie remplis).
+  if(process.env.CD_FINANCES_JOURNEES)m=M.jouer(jeu,m,Number(process.env.CD_FINANCES_JOURNEES));
   fs.writeFileSync(path.join(directory,'career.json'),jeu.call('export').meta.exportText);}finally{jeu.fermer();fs.rmSync(jeu.dataDir,{recursive:true,force:true});}}
 const project=process.env.CD_FINANCES_PROJECT||path.resolve(__dirname,'../native/godot');
 const result=spawnSync(godot,[...(process.env.CD_FINANCES_GRAPHICS==='1'?[]:['--headless']),'--audio-driver','Dummy','--max-fps','120','--log-file',path.join(directory,'runtime.log'),'--path',project,'--script',path.resolve(__dirname,'godot-finances-ecran.gd')],{env:{...process.env,APPDATA:appData,LOCALAPPDATA:localData,CD_GODOT_SELF_TEST:'0',CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_DATA_DIR:path.join(directory,'PrototypeGodot'),CD_FINANCES_ARTIFACTS:directory},encoding:'utf8',windowsHide:true,timeout:300000});

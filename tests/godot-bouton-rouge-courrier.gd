@@ -94,15 +94,7 @@ func archiver(id: String) -> bool:
 	return await attendre(func(): return reception().marks.get(id, {}).get("archived", false) and ligne(id) == null, "Courrier rangé et masqué dans la boîte principale")
 
 func ouvrir_archives() -> bool:
-	if not await attendre(func(): return visible("InboxSubject") != null, "Le menu Sujet est disponible"): return false
-	var sujet := visible("InboxSubject") as OptionButton
-	var archives := -1
-	for index in sujet.item_count:
-		if sujet.get_item_text(index).begins_with("Archives"): archives = index
-	if not check(archives >= 0, "Le menu Sujet propose les Archives"): return false
-	sujet.select(archives)
-	sujet.item_selected.emit(archives)
-	return true
+	return await clic("InboxFolder3")
 
 func archiver_convocation(id: String) -> bool:
 	app._show_press_inbox()

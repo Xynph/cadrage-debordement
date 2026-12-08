@@ -158,6 +158,43 @@ test('bilan de retour : minutes, état, XV / banc / repos, blessé en sélection
  assert.doesNotThrow(() => h.run('validateCareer(S)'));
 });
 
+test('choix du staff : aucun maillot vide tant qu’un joueur peut le porter, un arrière en 15', () => {
+ const etat = h => JSON.parse(h.run(`JSON.stringify((()=>{const club=S.clubs[S.club],slots=[...S.lineup,...S.reserves],on=new Set(slots.filter(Boolean));
+  const libres=club.players.filter(p=>!on.has(p.id)&&!p.injury&&!(p.suspension>0)&&(p.age||18)>=18&&!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date)&&clubMatchEligible(p));
+  const vides=[...Array(23).keys()].filter(k=>!slots[k]&&libres.some(p=>k<15?slotEligible(p,k):benchEligible(p,k-15)));
+  const n15=club.players.find(p=>p.id===slots[14]);
+  const arriere=club.players.some(p=>p.fam===8&&!p.injury&&!(p.suspension>0)&&!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date)&&clubMatchEligible(p));
+  return {vides,n15:n15?.fam,arriere};})())`));
+ for (const mode of ['staff', 'frais', 'jeunes']) {
+  const h = world();
+  call(h, 6);
+  // Feuille laissée presque vide, arrière sur le banc : le cas vu en jeu.
+  h.run(`(()=>{const fb=S.clubs[S.club].players.filter(p=>p.fam===8&&!p.injury&&!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date))[0];
+   S.lineup=S.lineup.map(()=>null);S.reserves=S.reserves.map(()=>null);if(fb)S.reserves[7]=fb.id;})()`);
+  h.command('doublon_staff', { fixtureId: h.run('fixture.id'), mode });
+  const e = etat(h);
+  assert.deepEqual(e.vides, [], mode + ' : aucun maillot vide');
+  if (e.arriere) assert.equal(e.n15, 8, mode + ' : un arrière en 15');
+  assert.doesNotThrow(() => h.run('validateCareer(S)'));
+ }
+});
+
+test('retour : un choix « XV » ou « Banc » n’est jamais chassé par le suivant ni par « Suivre le staff »', () => {
+ const h = world();
+ // Deux deuxièmes ligne reviennent : un seul maillot de leur poste sur le banc (19).
+ const ids = JSON.parse(h.run(`JSON.stringify((()=>{const gone=S.clubs[S.club].players.filter(p=>p.fam===2&&!p.injury&&!p.suspension).slice(0,3).map(p=>p.id);
+  S.national.career.callups.push({nation:'FRA',competitionId:'nations-championship-2026',from:shift(today,-14),through:shift(today,-1),playerIds:gone});
+  const on=new Set(gone);S.lineup=S.lineup.map(x=>on.has(x)?null:x);S.reserves=S.reserves.map(x=>on.has(x)?null:x);
+  return gone;})())`));
+ const banc = () => JSON.parse(h.run('JSON.stringify(S.reserves)'));
+ h.command('doublon_retour', { playerId: ids[0], choix: 'banc' });
+ h.command('doublon_retour', { playerId: ids[1], choix: 'banc' });
+ assert.ok(banc().includes(ids[0]) && banc().includes(ids[1]), 'les deux restent au banc');
+ h.command('doublon_retour', { staff: true });
+ assert.ok(banc().includes(ids[0]) && banc().includes(ids[1]), '« Suivre le staff » respecte les deux choix');
+ assert.doesNotThrow(() => h.run('validateCareer(S)'));
+});
+
 test('minutes recalculées à l’identique d’international-native.cjs', () => {
  const source = fs.readFileSync(path.join(__dirname, '../native/engine/international-native.cjs'), 'utf8');
  const empreinte = /const empreinte = (text => \{[^\n]*\});/.exec(source)[1];

@@ -5,6 +5,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const U = preload("res://ui/management_state.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
+const Doublon = preload("res://ui/immersive08/doublon_page.gd")
 
 static func _action_rect(index: int, top: int) -> Rect2:
 	var width := minf(520.0, (Canvas._reading_width() - 18) / 2.0)
@@ -52,7 +53,18 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 				else:
 					caption = "Joueur parti du club"
 					indisponible = true
-		var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, ouverture),not ClubMail.awaiting(app.model, mail),"" if indisponible else "arrow",false,app.accent,"InboxClubMailOpen")
+		# Courrier de doublon : l’écran des absents et des relais.
+		if ecran == "doublon":
+			caption = "Préparer le doublon"
+			ouverture = Callable(Doublon, "open").bind(app, "depart")
+			indisponible = not Doublon.utile(app.model)
+		# Tirage d'une coupe où le club est engagé (saison 2 et suivantes) : le courrier ouvre la cérémonie.
+		var Tirage: Script = load("res://ui/immersive08/tirage_ceremonie.gd")
+		var ceremonie: Dictionary = Tirage.pour_courrier(app.model, mail)
+		if not ceremonie.is_empty():
+			caption = "Voir le tirage"
+			ouverture = Tirage.ouvrir.bind(app, str(ceremonie.id))
+		var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, ouverture),not ClubMail.awaiting(app.model, mail),"" if indisponible else "arrow",false,app.accent,"InboxTirageOpen" if not ceremonie.is_empty() else "InboxClubMailOpen")
 		action.disabled = indisponible
 		# Lot 5 : il demande à te voir -> « Le recevoir » ouvre l'entretien dans le panneau de droite (le moteur répond au courrier à
 		# la fin). Absent si l'entretien n'est pas possible cette semaine : les réponses du courrier restent les seules.
@@ -62,6 +74,9 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 				_recevoir.bind(app, str(entretien.get("playerId", "")), str(entretien.get("sujet", "")), str(mail.get("id", ""))),true,"people",false,app.accent,"InboxClubMailRecevoir")
 			recevoir.disabled = app.waiting
 			recevoir.tooltip_text = "Le recevoir en tête à tête"
+	elif message.get("tirage") is Dictionary:
+		var Tirage: Script = load("res://ui/immersive08/tirage_ceremonie.gd")
+		D.button(card,_action_rect(0,top),"Voir le tirage",Callable(Canvas, "_open_related").bind(app, message, Tirage.ouvrir.bind(app, str(message.tirage.id))),true,"arrow",false,app.accent,"InboxTirageOpen")
 	elif message.get("calendar_notice", {}).get("status") == "pending":
 		var recalibrate := D.button(card,_action_rect(0,top),"Recaler la préparation",
 			_choose_calendar_preparation.bind(app,card,message.id,"recalibrate"),true,"calendar",false,app.accent,"InboxRecalibratePreparation")
@@ -81,7 +96,7 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		elif destination in ["international", "national_job"]:
 			var caption := "Voir les offres de sélection" if destination == "national_job" else "Ouvrir les sélections"
 			if _has_match_sheet(app, event): caption = "Préparer la feuille de match"
-			elif _is_club_return(app, event): caption = "Voir l’effectif"
+			elif _is_club_return(app, event): caption = "Voir le retour" if _retour_doublon(app) else "Voir l’effectif"
 			D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, _open_international.bind(app,event)),true,"arrow",false,app.accent,"InboxOpenInternational")
 	else:
 		var caption := "Ouvrir · " + str(message.route)
@@ -136,9 +151,46 @@ static func _reply_club_mail(app: Control, mail_id: String, choice: String) -> v
 	state.expanded_threads[Canvas.Reading.thread_key(suivant)] = true
 	Canvas._mark_members(state, suivant, "read", true)
 
+## Courrier traité depuis la liste : lu, gardé sous « Non lus » à sa place, liste sans saut.
+static func _handle_row(app: Control, message: Dictionary) -> Dictionary:
+	var state: Dictionary = Canvas._state(app)
+	var liste: ScrollContainer = app.root_content.find_child("InboxMessageScroll", true, false)
+	if liste != null: state.scroll = liste.scroll_vertical
+	Canvas._mark_members(state, message, "read", true)
+	if state.folder == 1:
+		for member: String in Canvas.members(message): state.garder_non_lus[member] = true
+	return state
+
+## Réponse donnée depuis la liste (un clic, sans confirmation). Le courrier ouvert ne change pas, sauf si la réponse
+## ouvre un écran (ce courrier est alors sélectionné, pour que l'écran s'ouvre au retour du moteur) ou si c'est déjà
+## lui qui est ouvert (même suite que depuis la lettre).
+static func _reply_from_row(app: Control, message: Dictionary, choice: String, opens: bool) -> void:
+	if app.waiting: return
+	var state := _handle_row(app, message)
+	state.reponse_en_ligne = Time.get_ticks_msec()
+	var mail_id := str(message.club_mail.id)
+	if opens: state.selected = mail_id
+	if str(state.selected) == mail_id: _reply_club_mail(app, mail_id, choice)
+	else: ClubMail.reply(app, mail_id, choice)
+
+## « Le recevoir » depuis la liste : le courrier s'ouvre et l'entretien avec lui.
+static func _receive_from_row(app: Control, message: Dictionary, joueur: String, sujet: String) -> void:
+	if app.waiting: return
+	var state := _handle_row(app, message)
+	state.selected = str(message.id)
+	app._render()
+	_recevoir(app, joueur, sujet, str(message.club_mail.id))
+
+## Changement de date tranché depuis la liste.
+static func _decide_calendar_from_row(app: Control, message: Dictionary, choice: String) -> void:
+	if app.waiting: return
+	_handle_row(app, message)
+	app._command("calendar_mail_decide", {"id":str(message.id), "choice":choice})
+
 static func _open_international(app: Control, event: Dictionary) -> void:
 	if _is_club_return(app, event):
-		app._navigate("Effectif")
+		if _retour_doublon(app): Doublon.open(app, "retour")
+		else: app._navigate("Effectif")
 		return
 	app.management_ui.international_section = "offers" if event.action == "national_job" else "callups"
 	if _has_match_sheet(app, event): app.management_ui.international_section = "sheet"
@@ -151,6 +203,9 @@ static func _open_international(app: Control, event: Dictionary) -> void:
 	else:
 		app.management_ui.international_nation = str(event.get("nation", ""))
 	app._navigate("Sélections")
+
+static func _retour_doublon(app: Control) -> bool:
+	return not (Doublon.donnees(app.model).get("retours", []) as Array).is_empty()
 
 static func _is_club_return(app: Control, event: Dictionary) -> bool:
 	return event.get("kind") == "international_return" and not app.Immersive.Selections.nation_only(app.model)

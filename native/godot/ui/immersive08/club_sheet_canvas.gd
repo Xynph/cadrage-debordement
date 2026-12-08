@@ -20,12 +20,10 @@ const Tenue = preload("res://ui/tenue_club.gd")
 const ROUTE := "Fiche club"
 const WIDTH := 2248
 const HEIGHT := 1240
-## « Rapport » (idée n° 10 de la revue FM27, 23/11/2026) : XV habituel en maillots colorés par fréquence, bandes d'où
-## partent les essais, essais par tranche de 10 min (preparation_adversaire.gd, aussi dans la Préparation).
+## « Rapport » (maquette A « Terrain et bandes ») : leur XV, d'où partent leurs essais et quand
+## (fiche_club_rapport.gd, qui pose aussi la rangée d'onglets et d'actions).
 const TABS := ["Vue d’ensemble", "Effectif", "XV type", "Statistiques", "Rapport"]
 const TAB_ICONS := ["shield", "people", "tactic", "trophy", "target"]
-## Largeur d'un onglet (pas de 12 compris) : les cinq onglets tiennent avant les actions (x = 1240).
-const TAB_STEP := 244
 ## Ordre des postes dans l'effectif (numéro du maillot de référence).
 const POSITION_ORDER := {"Pilier gauche":1, "Talonneur":2, "Pilier droit":3, "Deuxième ligne":4, "Troisième ligne":6, "Numéro 8":8, "Demi de mêlée":9, "Demi d’ouverture":10, "Ailier":11, "Centre":12, "Arrière":15}
 const WIN := Color("54de81")
@@ -208,46 +206,14 @@ static func _decimal(value: Variant) -> String:
 	if not (value is float or value is int): return "—"
 	return str(snappedf(float(value), 0.1)).trim_suffix(".0").replace(".", ",")
 
-## Onglet « Rapport » : même rapport que la sous-page « Rapport adverse » de la Préparation, à la taille de l'onglet.
 func _rapport() -> void:
-	load("res://ui/immersive08/preparation_adversaire.gd").onglet_club(app, self, workspace, club_id, data, 844.0)
+	load("res://ui/immersive08/fiche_club_rapport.gd").construire(self)
 
 # ---- Onglets et actions -----------------------------------------------------------------------
 
+## Onglets et actions : largeurs au texte, actions calées à droite (fiche_club_rapport.gd).
 func _tabs() -> void:
-	for i in TABS.size():
-		var rect := Rect2(i * TAB_STEP, 320, TAB_STEP - 12, 58)
-		var tab := D.button(self, rect, TABS[i], _select.bind(i), false, TAB_ICONS[i], false, app.accent, "ClubSheetTab%d" % i)
-		D.tab_state(tab, rect.size, i == active, TAB_ICONS[i])
-		tab.toggle_mode = true
-		tab.button_pressed = i == active
-	var followed := _followed()
-	# Notre club (ouvert depuis le direct) : ni suivi, ni comparaison, ni recrutement chez soi.
-	var own := _own()
-	var actions := []
-	if not own: actions.append(["Ne plus suivre" if followed else "Suivre le club", "ClubSheetFollow", "star" if not followed else "close", _follow.bind(not followed)])
-	# Pendant un match (fiche ouverte depuis le direct, live_view.gd) : ces écrans attendent la fin du match ; c'est
-	# écrit à leur place, rien ne reste cliquable sans réponse.
-	if _match_en_cours().is_empty():
-		actions.append(["Calendrier", "ClubSheetCalendar", "calendar", _calendar])
-		if not own:
-			actions.append(["Comparer", "ClubSheetCompare", "tactic", _compare])
-			actions.append(["Recruter", "ClubSheetRecruit", "search", _recruit.bind("")])
-	# Actions calées à droite ; pendant un match elles laissent la place à la ligne « après le match ».
-	var x := 1240
-	if _match_en_cours().is_empty():
-		var largeur := 0
-		for action: Array in actions: largeur += 236 if action[1] != "ClubSheetFollow" else 262
-		x = WIDTH - largeur + 12
-	for action: Array in actions:
-		var width := 236 if action[1] != "ClubSheetFollow" else 262
-		var button := D.button(self, Rect2(x, 320, width - 12, 58), action[0], action[3], false, action[2], true, app.accent, action[1])
-		button.tooltip_text = {"ClubSheetFollow":"Les résultats d’un club suivi arrivent dans tes actualités.", "ClubSheetCalendar":"Calendrier de la saison de ce club : résultats et matchs à venir.", "ClubSheetCompare":"Comparer ce club au tien.", "ClubSheetRecruit":"Ouvrir le marché entre clubs sur cet effectif."}[action[1]]
-		x += width
-	if not _match_en_cours().is_empty():
-		var indisponible := ("Calendrier : disponible après le match" if own else "Calendrier, comparaison, recrutement : disponibles après le match")
-		var note := D.text(self, x + 8, 358, indisponible, 22, C.FAINT, 600, WIDTH - x - 8)
-		note.name = "ClubSheetAfterMatch"
+	load("res://ui/immersive08/fiche_club_rapport.gd").onglets(self)
 
 ## Fiche ouverte depuis le match en direct (live_view.gd, méta « fiche_club_en_match » : {ids, score, minute}) et ce
 ## club joue ce match ; vide sinon.

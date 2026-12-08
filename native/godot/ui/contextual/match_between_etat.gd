@@ -24,6 +24,8 @@ signal camera_demandee(mode: String)
 signal consigne_bonus(consigne: Dictionary)
 ## « Consignes » (idée FM27 n° 33) ouvre la petite fenêtre des consignes, le match continue.
 signal consignes_demandees
+## « Stats » ouvre la fenêtre des statistiques détaillées du match, le match continue.
+signal stats_detail_demandees
 ## Pause demandée depuis l'entracte (Espace, Échap) : commande `pause` du jeu, branchée par la régie.
 signal pause_demandee
 ## Fiche joueur ouverte (vrai) ou refermée (faux) pendant le match : la régie met le match en pause le temps de la lire.
@@ -83,6 +85,8 @@ var adjoint: VBoxContainer
 var equipe: Button
 ## Lien « Consignes » de la barre (idée FM27 n° 33) : petite fenêtre des consignes, sans pause.
 var lien_consignes: Button
+## Lien « Stats » de la barre : fenêtre des statistiques détaillées, sans pause.
+var lien_stats: Button
 var plus: MenuButton
 ## Horloge de l'entracte choisie (reprise de la régie à l'ouverture).
 var horloge := "normale"

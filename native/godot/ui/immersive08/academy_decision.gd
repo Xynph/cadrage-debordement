@@ -90,6 +90,13 @@ func _strip() -> void:
 	var contrat := " · %s jusqu’en %s" % [mot_contrat, G.contract_year(fin)] if (fin is int or fin is float) and not pro else ""
 	Kit.texte(strip, 22, 92, "%s · %s ans%s" % [str(p.pos), G.n(p.age), contrat], Charte.IVOIRE_2, 520, 17)
 	D.line(strip, Vector2(540, 16), Vector2(540, STRIP_H - 16), Charte.FILET)
+	var intake: Dictionary = app.model.get("clubLife", {}).get("academyIntake", {})
+	var intake_dispo: bool = intake.get("available", false)
+	# À 15 ans : au centre sans contrat (moteur : sansContrat), ni salaire, ni échéance, ni promotion.
+	if p.get("sansContrat", false):
+		Pastilles.poser(strip, Pastilles.pastille("Sans contrat", Charte.IVOIRE_2, "clock", "", 20, "AcademyNoContract"), 570, 34)
+		if intake_dispo: _lien_generation(intake, 30)
+		return
 	if pro:
 		var fiche := Kit.lien(strip, Rect2(570, 30, 0, 40), "Ouvrir sa fiche : suivi, contrat, développement →", func(): open_professional_progress(app, str(p.id)), "AcademyOpenProfessional", 19)
 		fiche.tooltip_text = ""
@@ -105,8 +112,6 @@ func _strip() -> void:
 	var capacite := str(apercu.get("capacity", ""))
 	var texte_contrat := termes if disponible else (restriction + " " + capacite).strip_edges()
 	var x_tuile := x
-	var intake: Dictionary = app.model.get("clubLife", {}).get("academyIntake", {})
-	var intake_dispo: bool = intake.get("available", false)
 	var offres_posees := 0
 	if disponible:
 		var salaire: Variant = p.get("salary")
@@ -142,9 +147,11 @@ func _strip() -> void:
 			offre.tooltip_text = "Premier contrat professionnel de %d saison%s" % [annees, "s" if annees > 1 else ""]
 			offre_x += offre.size.x / C.density + 26
 			offres_posees += 1
-	if intake_dispo:
-		var revue := Kit.lien(strip, Rect2(WIDTH, 30 if offres_posees == 0 else 56, 0, 40), "Nouvelle génération : %s à examiner (garder, libérer) →" % P.plural(int(intake.get("players", []).size()), "jeune", "jeunes"), func(): Pages.ouvrir(app, "revue"), "AcademyIntakeOpen", 19, true)
-		revue.tooltip_text = ""
+	if intake_dispo: _lien_generation(intake, 30 if offres_posees == 0 else 56)
+
+func _lien_generation(intake: Dictionary, y: float) -> void:
+	var revue := Kit.lien(strip, Rect2(WIDTH, y, 0, 40), "Nouvelle génération : %s à examiner (garder, libérer) →" % P.plural(int(intake.get("players", []).size()), "jeune", "jeunes"), func(): Pages.ouvrir(app, "revue"), "AcademyIntakeOpen", 19, true)
+	revue.tooltip_text = ""
 
 ## Promotion : confirmation EN PLACE (jamais une fenêtre), puis la commande du moteur.
 func _confirmer_promotion(p: Dictionary, annees: int = 0, salaire: Variant = null) -> void:
@@ -175,6 +182,8 @@ func _cartes() -> void:
 		enfant.queue_free()
 	var file: Array = []
 	for p: Dictionary in Order.ordered(roster, "decide", false, _sort_value):
+		# Sans contrat (15 ans) : rien à décider avant la fin de saison, même pépite ou blessé.
+		if p.get("sansContrat", false): continue
 		if _a_decider(p) or _pepite(p) or float(p.get("injury", 0)) > 0: file.append(p)
 	var titre := Kit.titre(cards, 0, 28, "À décider avant la fin de saison", 26, 800)
 	titre.name = "AcademyDecisionsTitle"

@@ -162,6 +162,11 @@ func run() -> void:
 	await attendre_reaction()
 	check(cle_courante() == "stage" and g.index == 2, "Le guide avance : pas 3 MAINTENANT, le stage (" + cle_courante() + ")")
 	check(reprise_ouverte(), "Pas 3 : on reste sur « La reprise »")
+	# La reprise tient en onglets (08/12/2026) : Gabi montre l'onglet « Stage », un vrai clic l'ouvre.
+	cible_entiere("RepriseOnglet_stage", " (pas 3)")
+	var onglet: Control = app.root_content.find_child("RepriseOnglet_stage", true, false)
+	if onglet != null: await cliquer(rect(onglet).get_center())
+	await create_timer(.8).timeout; await settle()
 	await cible_reprise("stage")
 	# L'amical arrêté prend l'affiche du Bureau (#1665), sans bande des résultats : les places de référence sont reprises
 	# sur cette affiche, puis comparées guidage affiché et masqué.
@@ -390,7 +395,11 @@ func deux_gabi(guidage: bool, suffixe: String) -> void:
 	# La bulle du conseil suit sa parole (elle change avec la semaine) : comparée seulement à parole égale.
 	var parole: Label = app.root_content.find_child("GabiBureauParole", true, false)
 	var cle_bulle := "GabiBureauBulle|" + (parole.text if parole != null else "")
+	# Places comparées à affiche égale : depuis le 07/12 le Bureau montre l'amical, une carte plus basse, une fois le
+	# programme arrêté.
+	var affiche := "amical" if not preload("res://ui/amicaux.gd").prochain(app.model).is_empty() else "officiel"
 	for nom: String in [cle_bulle, "GabiBureauFigure", "OfficeSeasonObjective", "OfficeSeasonTrust", "OfficeSeasonCash"]:
+		nom += "|" + affiche
 		var noeud: Control = app.root_content.find_child(nom.get_slice("|", 0), true, false)
 		if noeud == null: continue
 		var r := rect(noeud)

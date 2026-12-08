@@ -130,6 +130,7 @@ function venteFeuilleManque(p,c=club(),restants=venteRestants(p,c)){
  return [...new Set(sh.lineup.concat(sh.bench).flatMap((x,i)=>x?[]:[POS[i<15?i:VENTE_BANC[i-15]].toLowerCase()]))];
 }
 function venteGarde(p,c=club(),departs){
+ if(typeof jokerMedicalEst==='function'&&c.id===S.club&&jokerMedicalEst(p.id))return 'Un joker médical ne peut pas partir avant la fin de son contrat.';
  const restants=venteRestants(p,c,departs);
  if(c.id===S.club&&typeof buildSheet==='function'){const manque=venteFeuilleManque(p,c,restants);if(manque.length)return 'Après ce départ, tu ne pourrais plus aligner une feuille de 23 complète (manque : '+manque.join(', ')+').';}
  else{const min=venteMinimum();if(restants.length<min)return 'Tu dois garder au moins '+min+' joueurs professionnels.';}

@@ -1,5 +1,5 @@
 extends SceneTree
-## Ouvre le choix sur la page qui disparaît au retour de la séance.
+## Niveau des entraîneurs adverses dans Réglages : le choix part au moteur et reste affiché, avant et après la séance.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 var app: Control
 var failures := 0
@@ -27,39 +27,34 @@ func attendre_moteur() -> bool:
 	app.timer.stop()
 	return check(not app.waiting and app.bridge.last_response_ok, "Réponse réelle du moteur : " + str(app.last_error))
 
+## Ouvre Réglages et change de niveau par la liste, comme le joueur.
+func changer_niveau() -> bool:
+	app._navigate("Réglages")
+	for i in 3: await process_frame
+	if not await attendre_moteur(): return false # La page demande sa mesure de vitesse du monde.
+	for i in 3: await process_frame
+	var liste := app.find_child("PreferencesOpponentLevel", true, false) as OptionButton
+	if not check(liste != null and liste.is_visible_in_tree() and not liste.disabled, "Niveau adverse disponible dans Réglages"): return false
+	var difficulte: Dictionary = app.model.decisions.difficulty
+	var options: Array = difficulte.options
+	if not check(options.size() > 1 and liste.item_count == options.size() and options[liste.selected].id == difficulte.selected, "La liste montre le niveau en cours"): return false
+	var index := (liste.selected + 1) % options.size()
+	var voulu: Variant = options[index].id
+	liste.select(index)
+	liste.item_selected.emit(index)
+	if not check(app.waiting and app.last_command == "set_opponent_level", "La liste envoie le choix"): return false
+	if not await attendre_moteur(): return false
+	for i in 3: await process_frame
+	liste = app.find_child("PreferencesOpponentLevel", true, false) as OptionButton
+	if not check(app.model.decisions.difficulty.selected == voulu, "Le moteur enregistre le niveau adverse choisi"): return false
+	return check(liste != null and liste.selected == index, "Le niveau choisi reste affiché")
+
 func rejouer() -> bool:
 	if not await attendre_moteur(): return false
 	if not check(app._command("new_career", {"mode":"world-champ", "club":29}), "Nouvelle carrière Monde"): return false
 	if not await attendre_moteur() or not await ContextualFlow.settle_club_meetings(app, self, check): return false
 	app.coach.close()
-	app.Immersive.open_training(app)
-	var page := app.find_child("ImmersiveTraining", true, false) as Control
-	if not check(page != null, "Page d’entraînement ouverte"): return false
-	var lancer := page.find_child("TrainingValidateWeek", true, false) as Button
-	var difficulte: Dictionary = app.model.decisions.difficulty
-	var niveau_initial: Variant = difficulte.get("selected")
-	var cran := page.find_child("TrainingWeekLevel_%sLink" % niveau_initial, true, false) as Button
-	if not check(lancer != null and not lancer.disabled and cran != null, "Séance et niveau adverse disponibles"): return false
-	lancer.pressed.emit()
-	var charge := app.find_child("PreparationTrain_normal", true, false) as Button
-	if not check(charge != null and not charge.disabled, "Charge normale sélectionnable"): return false
-	charge.pressed.emit()
-	if not check(app.waiting and app.last_command == "train", "Séance en attente de réponse"): return false
-	cran.pressed.emit()
-	var dialog := app.get_node_or_null("TrainingChoices") as AcceptDialog
-	if not check(dialog != null and dialog.visible, "Niveau adverse ouvert pendant l’attente"): return false
-
+	if not await changer_niveau(): return false
+	if not check(app._command("train", {"mode":"normal"}), "Séance envoyée"): return false
 	if not await attendre_moteur(): return false
-	await process_frame # Les nœuds de l'ancienne page sont libérés en fin d’image.
-	if not check(not is_instance_valid(page) and bool(app.model.meta.trained), "Séance appliquée et ancienne page libérée"): return false
-	if not check(is_instance_valid(dialog) and dialog.visible, "Dialogue conservé après le remplacement de la page"): return false
-	var nouvelle_difficulte: Dictionary = app.model.decisions.difficulty
-	for option: Dictionary in nouvelle_difficulte.options:
-		if option.id == niveau_initial: continue
-		var nouveau := dialog.find_child("OpponentLevel_" + str(option.id), true, false) as Button
-		if not check(nouveau != null and not nouveau.disabled, "Autre niveau sélectionnable"): return false
-		nouveau.pressed.emit()
-		if not check(app.waiting and app.last_command == "set_opponent_level", "Le bouton conservé envoie le choix"): return false
-		if not await attendre_moteur(): return false
-		return check(app.model.decisions.difficulty.selected == option.id, "Le moteur enregistre le niveau adverse choisi")
-	return check(false, "Au moins un autre niveau est proposé")
+	return await changer_niveau()

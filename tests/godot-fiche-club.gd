@@ -234,7 +234,7 @@ func executer() -> void:
 	verifier(app.route == ClubSheet.ROUTE, "retour arrière vers la fiche (route %s)" % app.route)
 	fin()
 
-## Onglet « Rapport » (idée n° 10 de la revue FM27) : XV habituel en maillots colorés par fréquence, bandes d'où partent
+## Onglet « Rapport » (maquette A) : XV habituel en maillots colorés par fréquence, bandes d'où partent
 ## les essais, essais par tranche de 10 min ; chiffres = données du moteur ; un maillot ouvre une petite fenêtre.
 func rapport() -> void:
 	var page := await onglet(4)
@@ -250,17 +250,22 @@ func rapport() -> void:
 	verifier(page.find_children("RapportAdverseTranche*", "Button", true, false).size() == 8, "rapport : huit tranches de 10 min")
 	verifier(page.find_children("RapportAdverseZone*", "Button", true, false).size() == 8, "rapport : quatre zones marqués + quatre encaissés")
 	var pour := essais.filter(func(e: Dictionary): return bool(e.get("for", false))).size()
-	for paire: Array in [["RapportAdversePour", pour], ["RapportAdverseContre", essais.size() - pour], ["RapportAdverseMatchs", int(r.get("sheets", 0))]]:
+	for paire: Array in [["RapportAdversePour", pour], ["RapportAdverseContre", essais.size() - pour], ["RapportAdverseMatchs", int(r.get("detailed", 0))]]:
 		var tuile := page.find_child(str(paire[0]), true, false)
 		var textes: Array = tuile.find_children("*", "Label", true, false).map(func(l: Node): return (l as Label).text) if tuile else []
 		verifier(textes.has(str(paire[1])), "rapport : tuile %s = %d (%s)" % [paire[0], paire[1], str(textes)])
 	# Couleur de chaque maillot = fréquence du titulaire (vert ≥ 75 %, citron ≥ 50 %, orange ≥ 30 %, gris), jamais d'étoile.
 	var Rapport = load("res://ui/immersive08/preparation_adversaire.gd")
 	var feuilles := maxf(1.0, float(r.get("sheets", 0)))
-	var choix: Array = r.get("maillots", [])
+	# « Habituel » = le XV type de la fiche : un joueur n'occupe qu'un maillot.
+	var cases: Array = donnees.get("xv", {}).get("slots", [])
+	var titulaires: Array = cases.filter(func(c: Dictionary): return c.get("id") != null).map(func(c: Dictionary): return str(c.id))
+	var distincts := {}
+	for id: String in titulaires: distincts[id] = true
+	verifier(cases.size() == 15 and distincts.size() == titulaires.size(), "rapport : quinze maillots, aucun joueur répété")
 	for numero in range(1, 16):
 		var rond := page.find_child("RapportAdverseRond%d" % numero, true, false) as Panel
-		var attendu: Color = Rapport.teinte_part(float(choix[numero - 1][0].get("starts", 0)) / feuilles) if numero - 1 < choix.size() and not (choix[numero - 1] as Array).is_empty() else Color.TRANSPARENT
+		var attendu: Color = Rapport.teinte_part(float(cases[numero - 1].get("starts", 0)) / feuilles) if numero - 1 < cases.size() and cases[numero - 1].get("id") != null else Color.TRANSPARENT
 		var style := rond.get_theme_stylebox("panel") as StyleBoxFlat if rond else null
 		verifier(style != null and (attendu == Color.TRANSPARENT or style.bg_color.is_equal_approx(attendu)), "rapport : couleur du maillot %d" % numero)
 	verifier(page.find_children("*Etoile*", "", true, false).is_empty() and page.find_children("*Star*", "", true, false).is_empty(), "rapport : aucune étoile de poste")

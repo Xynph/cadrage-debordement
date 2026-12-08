@@ -99,14 +99,18 @@ static func build_decision(app: Control, panel: Control, decision: Dictionary) -
 		staff.tooltip_text = "Gabi retient le choix prudent du staff, sans écart avec la préparation habituelle."
 		line.add_child(staff)
 
-static func build(app: Control, parent: Control) -> void:
+## `onglet` : "date" (date de reprise, groupe, avance, bilan) ou "stage" (orientation du stage) ; les amicaux ont leur
+## propre onglet (reprise_ecran.gd).
+static func build(app: Control, parent: Control, onglet: String = "date") -> void:
 	var r: Dictionary = app.model.get("clubLife", {}).get("reprise", {})
 	if not bool(r.get("available", false)): return
 	var panel := G.panel(parent)
 	panel.name = "RepriseDecision"
 	var club: Dictionary = r.get("club", {})
-	var subtitle := "Préparation d’avant-saison · aujourd’hui %s" % day_text(str(r.get("calendarToday", ""))) if r.get("today") != null else ("Saison suivante : choix pour la prochaine reprise" if bool(r.get("nextSeason", false)) else "Première rencontre officielle le %s" % day_text(str(club.get("firstMatch", ""))))
-	G.chapter(panel, "00", "La reprise", subtitle, app.accent)
+	if onglet == "stage":
+		for decision: Dictionary in r.get("decisions", []):
+			if str(decision.get("key", "")) == "stage": build_decision(app, panel, decision)
+		return
 	var editable := bool(r.get("editable", false))
 	var head := G.h(18)
 	panel.add_child(head)
@@ -160,9 +164,6 @@ static func build(app: Control, parent: Control) -> void:
 				app._command("reprise_choose", {"habitual": true} if bool(hit[0].get("habitual", false)) else {"date": str(advice.date)}))
 			follow.name = "RepriseFollowAdvice"
 			line.add_child(follow)
-	# Décisions de la préparation : programme des amicaux, orientation du stage.
-	for decision: Dictionary in r.get("decisions", []):
-		build_decision(app, panel, decision)
 	# Internationaux en congés.
 	var internationals: Array = r.get("internationals", [])
 	if not internationals.is_empty():

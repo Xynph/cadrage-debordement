@@ -709,6 +709,12 @@ function factory() {
     },
     // Bilan du quota de joueurs formés localement (jiff.cjs) : courrier de la ligue au début de la saison suivante, quand la
     // saison finie a coûté des points (JIFF), une amende (EQP) ou rapporté la prime du fonds JIFF. Rien si le quota est tenu.
+    // Droit au joker médical ouvert (joker-medical.cjs) : une lettre par absence.
+    joker_medical(F) {
+      const d = typeof nativeSystems !== 'undefined' ? nativeSystems.domain('jokerMedical') : null;
+      return (d?.ouvertures(F.s) || []).map(o => ({ key: o.playerId + ':' + F.s.season + ':' + o.debut, player: o.playerId,
+        vars: { joueur: o.name, poste: o.pos, retour: shortDate(o.retour), limite: shortDate(o.limite) } }));
+    },
     quota_retrait(F) { return quotaLigue(F, r => r.deduction > 0); },
     quota_amende(F) { return quotaLigue(F, r => r.fine > 0); },
     quota_prime(F) { return quotaLigue(F, r => r.bonus > 0 && !(r.deduction > 0)); },
@@ -851,7 +857,9 @@ function factory() {
     doublon(F, t) {
       const f = F.next;
       if (!f || f.phase !== 'league' || f.competitionId !== F.lid || F.d < shift(f.date, -7) || F.d >= f.date || typeof nativeSystems === 'undefined') return [];
-      const v = nativeSystems.domain('doublons').impact(F.s, f, t.seuils || {});
+      // Écran de la semaine de doublon (marque `semaineDoublon`) : un seul titulaire absent suffit à écrire au manager.
+      const seuils = typeof nativeSemaineDoublon !== 'undefined' && nativeSemaineDoublon === true ? { absents: 1, titulaires: 1 } : t.seuils || {};
+      const v = nativeSystems.domain('doublons').impact(F.s, f, seuils);
       return v ? [{ key: f.id, vars: v }] : [];
     },
     // Protocole des Bleus (liste de 33) : un courrier de la cellule FFR-LNR par match, pour le joueur le mieux noté qui doit souffler.
@@ -1386,6 +1394,12 @@ function factory() {
         if (r.ligueId) mail.ligueId = r.ligueId;
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
+        // Écran de la semaine de doublon (marque `semaineDoublon`) : le courrier ouvre l'écran, plus de réponse toute faite.
+        if (m.type === 'doublon' && typeof nativeSemaineDoublon !== 'undefined' && nativeSemaineDoublon === true) {
+          mail.ecran = 'doublon';
+          mail.corps = String(mail.corps).split(String.fromCharCode(10, 10))[0];
+          if (m.status === 'nouveau') return mail;
+        }
         if (m.status !== 'nouveau') return mail;
         const raisons = {};
         // « Le recevoir » (conversation) n'est pas une tuile de réponse : la Réception l'ouvre par son propre bouton.

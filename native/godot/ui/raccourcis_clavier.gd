@@ -171,6 +171,13 @@ func _retour() -> bool:
 	if is_instance_valid(retour) and retour.is_visible_in_tree():
 		retour.pressed.emit()
 		return true
+	# Fiche ou contrat du staff ouverts depuis l'organigramme : Échap y revient (et n'ouvre pas le menu de la carrière).
+	if load("res://ui/immersive08/organigramme.gd").retour(app): return true
+	# Fiche d'un membre du staff : même touche, retour à l'annuaire.
+	var annuaire := app.root_content.find_child("StaffProfileDirectory", true, false) as Button
+	if is_instance_valid(annuaire) and annuaire.is_visible_in_tree():
+		annuaire.pressed.emit()
+		return true
 	# Sous-page de la Composition (tireurs et lanceur, espoir, renforts) : Échap revient à la composition.
 	var composition: Button = app.root_content.find_child("CompositionRetour", true, false) as Button
 	if is_instance_valid(composition) and composition.is_visible_in_tree():
@@ -186,6 +193,11 @@ func _retour() -> bool:
 	if is_instance_valid(club_retour) and club_retour.is_visible_in_tree():
 		club_retour.pressed.emit()
 		return true
+	# Fiche d'un mentor ouverte depuis le Mentorat : Échap y revient.
+	var mentorat: Button = app.root_content.find_child("StaffProfileMentorat", true, false) as Button
+	if is_instance_valid(mentorat) and mentorat.is_visible_in_tree():
+		mentorat.pressed.emit()
+		return true
 	# Sous-page de Classements (rencontre, archives des saisons) : Échap revient au classement.
 	var classement_retour: Button = app.root_content.find_child("CompetitionPageBack", true, false) as Button
 	if is_instance_valid(classement_retour) and classement_retour.is_visible_in_tree():
@@ -195,6 +207,11 @@ func _retour() -> bool:
 	if app.route in ["Comparateur", "Préparation Europe"]:
 		var origine := app.root_content.find_child("ComparateurRetour" if app.route == "Comparateur" else "EuropeRetour", true, false) as Button
 		if is_instance_valid(origine): origine.pressed.emit(); return true
+	# Semaine de doublon : Échap revient au courrier.
+	if app.route == "Doublon":
+		if is_instance_valid(navigation) and navigation._destination(-1) >= 0: navigation._travel(-1)
+		else: app._navigate("Réception")
+		return true
 	if app.route == "Fiche club" and is_instance_valid(navigation):
 		if navigation._destination(-1) >= 0: navigation._travel(-1)
 		else: app._navigate("Classements")

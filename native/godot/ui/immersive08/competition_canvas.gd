@@ -5,6 +5,7 @@ extends "res://ui/immersive08/competition_colonne.gd"
 
 const Socle = preload("res://ui/immersive08/competition_socle.gd")
 const NationaleArchive = preload("res://ui/immersive08/nationale_archive.gd")
+const Phases = preload("res://ui/immersive08/competition_phases.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const FenetreRencontre = preload("res://ui/fenetre_rencontre.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
@@ -88,9 +89,10 @@ func _build() -> void:
 		return
 	match mode:
 		"calendar": _calendar()
-		"playoffs": _playoffs()
+		"playoffs": Phases.construire(self)
 		_: _classement()
-	_bas_gauche()
+	# Phases finales : son propre bas (maquette A).
+	if mode != "playoffs": _bas_gauche()
 	_colonne_droite()
 	content_bottom = maxf(left_bottom, right_bottom)
 	# Le menu de compétition passe en dernier de la page : Godot donne les clics selon l'ordre des nœuds, pas z_index.

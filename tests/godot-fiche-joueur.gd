@@ -10,6 +10,8 @@ const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const Carte = preload("res://ui/carte_joueur_survol.gd")
+const Familiarite = preload("res://ui/familiarite_poste.gd")
+const FicheRoles = preload("res://ui/immersive08/fiche_roles.gd")
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -46,6 +48,157 @@ func windows(node: Node) -> Array:
 
 func color_of(label: Label) -> Color:
 	return label.get_theme_color("font_color")
+
+## Petite fenêtre « Terrain » (maquette B, 08/12/2026) : maillots, légende, « À portée », poste en cours encadré avec
+## « Arrêter », aux trois tailles, sans rien de coupé. CD_FICHE_CAPTURES=<dossier> : captures apprendre-<nom>-<largeur>.png.
+func joueur_de(id: String) -> Dictionary:
+	for p: Dictionary in app.model.squad:
+		if str(p.id) == id: return p
+	return {}
+
+func presser(nom: String) -> bool:
+	var b := app.find_child(nom, true, false) as Button
+	check(b != null and b.is_visible_in_tree() and not b.disabled, "Bouton présent : " + nom)
+	if b == null: return false
+	b.pressed.emit()
+	await settle(4)
+	await wait_idle()
+	await settle(6)
+	return true
+
+func taille(v: Vector2i) -> void:
+	root.mode = Window.MODE_WINDOWED
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		root.borderless = true
+		DisplayServer.window_set_size(v)
+	root.size = v
+	if DisplayServer.get_name() != "headless": await create_timer(0.5).timeout
+	await settle(6)
+	app._render(false)
+	await settle(16)
+
+func capture(nom: String) -> void:
+	var dossier := OS.get_environment("CD_FICHE_CAPTURES")
+	if dossier.is_empty(): return
+	if is_instance_valid(app.coach): app.coach.close()
+	await settle(20)
+	await create_timer(1.5).timeout
+	root.get_texture().get_image().save_png(dossier.path_join("apprendre-%s-%d.png" % [nom, root.size.x]))
+
+func controle_fenetre(id: String, largeur: int, cible: int) -> void:
+	var panneau := app.find_child("ApprendrePosteFenetrePanneau", true, false) as Control
+	check(panneau != null and panneau.is_visible_in_tree(), "%d : fenêtre Terrain ouverte" % largeur)
+	if panneau == null: return
+	var cadre := panneau.get_global_rect()
+	check(Rect2(Vector2.ZERO, app.get_viewport_rect().size).grow(1.0).encloses(cadre), "%d : fenêtre entière à l'écran (%s)" % [largeur, cadre])
+	for n: Node in panneau.find_children("*", "Control", true, false):
+		var c := n as Control
+		if not c.is_visible_in_tree() or not (c is Label or c is Button): continue
+		check(cadre.grow(1.0).encloses(c.get_global_rect()), "%d : %s dans la fenêtre (%s)" % [largeur, c.name, c.get_global_rect()])
+		var texte := str(c.get("text"))
+		if not texte.is_empty() and (c is Label or c is Button):
+			var large := c.get_theme_font("font").get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
+			check(large <= c.size.x + 1.5, "%d : texte entier « %s » (%.0f / %.0f)" % [largeur, texte, large, c.size.x])
+	var terrain := panneau.find_child("ApprendreTerrain", true, false) as Control
+	var maillots: Array = terrain.get_children() if terrain != null else []
+	check(maillots.size() == 15, "%d : quinze maillots sur le terrain (%d)" % [largeur, maillots.size()])
+	if largeur == 1280: check(absf(terrain.size.x - 440.0) <= 1.0, "1280 : terrain de 440 px (%.0f)" % terrain.size.x)
+	for i in maillots.size():
+		check(terrain.get_global_rect().grow(1.0).encloses(maillots[i].get_global_rect()), "%d : maillot %s sur le terrain" % [largeur, maillots[i].name])
+		for j in range(i + 1, maillots.size()):
+			check(not maillots[i].get_global_rect().grow(-1.0).intersects(maillots[j].get_global_rect()), "%d : maillots séparés %s / %s" % [largeur, maillots[i].name, maillots[j].name])
+	var joueur := joueur_de(id)
+	# Chaque compte = les maillots qui portent ce libellé (« ★ Son poste » compte à son niveau) ; total des lignes = 15.
+	var portes := [0, 0, 0, 0, 0]
+	var non_qualifies := 0
+	for n in range(1, 16):
+		var mot := panneau.find_child("ApprendreMot_%d" % n, true, false) as Label
+		var texte := mot.text if mot != null else ""
+		if texte == "NON QUALIFIÉ": non_qualifies += 1
+		for niveau in 5:
+			if texte == Familiarite.mot(niveau).to_upper() or (texte == "★ SON POSTE" and Familiarite.niveau(joueur, n) == niveau): portes[niveau] += 1
+	var total := 0
+	for niveau in 5:
+		var legende := panneau.find_child("ApprendreLegende_%d" % niveau, true, false) as Label
+		check(legende != null and legende.text == "%s · %d" % [Familiarite.mot(niveau).to_upper(), portes[niveau]], "%d : légende %s · %d (%s)" % [largeur, Familiarite.mot(niveau), portes[niveau], legende.text if legende != null else "absente"])
+		if legende != null: total += int(legende.text.get_slice(" · ", 1))
+	var bloques := panneau.find_child("ApprendreLegendeNonQualifie", true, false) as Label
+	check((bloques != null) == (non_qualifies > 0), "%d : ligne « Non qualifié » seulement s'il y en a (%d)" % [largeur, non_qualifies])
+	if bloques != null:
+		check(bloques.text == "NON QUALIFIÉ · %d" % non_qualifies, "%d : légende Non qualifié · %d (%s)" % [largeur, non_qualifies, bloques.text])
+		total += int(bloques.text.get_slice(" · ", 1))
+	check(total == 15, "%d : compteurs = 15 maillots (%d)" % [largeur, total])
+	for n in range(1, 16):
+		var libre: bool = n in FicheRoles.postes_a_apprendre(joueur)
+		check((panneau.find_child("ApprendreRang_%d" % n, true, false) != null) == (libre and Familiarite.niveau(joueur, n) >= 1), "%d : « À portée » %d" % [largeur, n])
+	var encadre := panneau.find_child("ApprendreEnCours", true, false)
+	check((encadre != null) == (cible > 0), "%d : poste en cours encadré seulement avec une cible" % largeur)
+	if cible > 0 and encadre != null:
+		check((panneau.find_child("ApprendreEnCoursPoste", true, false) as Label).text == preload("res://ui/immersive08/liste_etoiles.gd").nom_poste(cible).to_upper(), "%d : encadré au nom du poste" % largeur)
+		check(panneau.find_child("ApprendrePosteCible", true, false) != null and panneau.find_child("ApprendrePosteArret", true, false) != null, "%d : maillot cerclé et « Arrêter »" % largeur)
+		var vitesse := panneau.find_child("ApprendreVitesse", true, false) as Label
+		if vitesse != null:
+			var chiffres := RegEx.create_from_string("[0-9]")
+			check(chiffres.search(vitesse.text) == null, "%d : estimation du staff en mots, sans chiffre (%s)" % [largeur, vitesse.text])
+
+func check_terrain(id: String) -> void:
+	var base := {"age": 27, "injury": 0, "primaryPositions": [8], "positionFamiliarityLevels": [0, 0, 0, 2, 2, 3, 3, 4, 0, 0, 1, 1, 1, 0, 0]}
+	check(FicheRoles.vitesse(base, 6)[0] == "▲▲ rapide" and FicheRoles.vitesse(base, 4)[0] == "▲ moyen" and FicheRoles.vitesse(base, 12)[0] == "▲ lent" and FicheRoles.vitesse(base, 1)[0] == "▲ très lent", "Estimation selon la familiarité")
+	check(FicheRoles.vitesse(base.merged({"age": 22}, true), 4)[0] == "▲▲ rapide" and FicheRoles.vitesse(base.merged({"age": 33}, true), 6)[0] == "▲ moyen", "Estimation selon l'âge")
+	check(FicheRoles.vitesse(base.merged({"injury": 2}, true), 6)[0] == "En pause · blessé" and FicheRoles.vitesse(base, 8).is_empty(), "Blessé : en pause ; poste acquis : rien")
+	for v: Vector2i in [Vector2i(2560, 1440), Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		await taille(v)
+		check(root.size.x == v.x, "Fenêtre de jeu en %d (%s)" % [v.x, root.size])
+		if not await presser("PlayerLearnPosition"): continue
+		controle_fenetre(id, v.x, 0)
+		await capture("choix")
+		# Clic sur une ligne « À portée » : même effet qu'un clic sur le maillot.
+		var cible := 0
+		for n in range(15, 0, -1):
+			if app.find_child("ApprendreRang_%d" % n, true, false) != null: cible = n
+		check(cible > 0, "%d : au moins un poste à portée" % v.x)
+		if cible == 0: continue
+		await presser("ApprendreRang_%d" % cible)
+		check(int(joueur_de(id).get("positionLearning", 0)) == cible, "%d : clic dans « À portée » appliqué au moteur" % v.x)
+		await presser("PlayerLearnPosition")
+		controle_fenetre(id, v.x, cible)
+		await capture("en-cours")
+		await presser("ApprendrePosteArret")
+		check(joueur_de(id).get("positionLearning") == null and app.find_child("ApprendrePosteFenetrePanneau", true, false) == null, "%d : « Arrêter » arrête et ferme" % v.x)
+	# Rôle de l'encadré : la fiche montre ce rôle.
+	await presser("PlayerLearnPosition")
+	var maillot := 0
+	for n in range(15, 3, -1):
+		if app.find_child("ApprendrePoste_%d" % n, true, false) != null: maillot = n
+	await presser("ApprendrePoste_%d" % maillot)
+	await presser("PlayerLearnPosition")
+	var puces := app.find_child("ApprendreEnCours", true, false).find_children("ApprendreRole_*", "Button", true, false)
+	check(not puces.is_empty(), "Encadré : rôles du poste")
+	if not puces.is_empty():
+		var role := str(puces[0].name).trim_prefix("ApprendreRole_")
+		(puces[0] as Button).pressed.emit()
+		await settle(8)
+		check(str(app.management_ui.get("fiche_roles", {}).get("role", "")) == role and app.find_child("ApprendrePosteFenetrePanneau", true, false) == null, "Clic sur un rôle : choisi sur la fiche, fenêtre fermée")
+	await presser("PlayerLearnPositionStop")
+	app.management_ui.erase("fiche_roles")
+	app._render(false)
+	await settle(8)
+
+## Joueur jamais observé : 36 fourchettes de 17 points (couleur du milieu), jamais un chiffre seul.
+func check_fourchettes(root: Node, joueur: Dictionary, label: String) -> void:
+	var count := 0
+	var good := 0
+	for group: Array in PlayerAttributes.GROUPS:
+		for pair: Array in group[1]:
+			var node := root.find_child("PlayerDetailedAttribute_" + str(pair[0]), true, false) as Label
+			if node == null: continue
+			count += 1
+			var p: Dictionary = PlayerAttributes.plage(joueur, pair[0])
+			if not p.is_empty() and int(p.max) - int(p.min) == 16 and node.text == "%d-%d" % [int(p.min), int(p.max)] and color_of(node).is_equal_approx(Charte.couleur_attribut((float(p.min) + float(p.max)) / 2.0)) and node.is_visible_in_tree(): good += 1
+			else: printerr("  ", label, " ", pair[0], " : « ", node.text, " » attendu la fourchette ", p)
+	check(count == 36, label + " : 36 attributs affichés (" + str(count) + ")")
+	check(good == 36, label + " : fourchette de 17 points écrite pour chacun (" + str(good) + "/36)")
 
 ## Les 36 valeurs d'une grille : chiffre écrit (ou « — » ivoire-3 si inconnu) et couleur du barème.
 func check_grid(root: Node, prefix: String, values: Dictionary, label: String) -> void:
@@ -233,6 +386,7 @@ func run() -> void:
 				for p: Dictionary in app.model.squad:
 					if str(p.id) == id: joueur = p
 				check(joueur.get("positionLearning") == null and app.find_child("PlayerLearnPositionStop", true, false) == null, "✕ : arrêt")
+		await check_terrain(id)
 		full = app.find_child("ImmersivePlayerFull", true, false) as Control
 
 	# Joueur suivant (liste d'origine), puis Échap.
@@ -249,7 +403,8 @@ func run() -> void:
 	await settle(6)
 	check(not app.get_meta("immersive08_full_player", false) and app.route == "Effectif", "Retour à l'effectif")
 
-	# Option « Précises » (défaut, 25/11/2026) : une piste d'un autre club montre ses 36 qualités en chiffres et sa note au poste en lettre.
+	# Option « Précises » (défaut, 25/11/2026) : une piste d'un autre club montre ses 36 qualités et sa note au poste en lettre.
+	# Jamais observée, elle reste incertaine (choix de Léo, 07/12/2026) : fourchettes ; observée, des chiffres.
 	var visible_piste: Dictionary = {}
 	for player: Dictionary in app.model.get("market", []):
 		if Commune.valeurs(player, "market").size() == 36:
@@ -297,7 +452,18 @@ func run() -> void:
 			await settle(2)
 	# Fiche d'un joueur d'un AUTRE club (25/11/2026) : ses qualités sont affichées, Niveau et Potentiel jamais en chiffre.
 	if not visible_piste.is_empty():
+		# Jamais observé (07/12/2026) : ses 36 qualités en fourchettes larges, l'idée du staff.
+		var flou: Dictionary = visible_piste.duplicate(true)
+		var pagef: Control = load("res://ui/immersive08/player_canvas.gd").build(app, flou, "adverse")
+		app.add_child(pagef)
+		await settle(4)
+		check_fourchettes(pagef, flou, "Autre club jamais observé")
+		pagef.queue_free()
+		await settle(2)
+		# Observé : le moteur le publie précis (knowledge.exact, aucune fourchette ; tests/vedettes-petits-clubs.cjs).
 		var autre: Dictionary = visible_piste.duplicate(true)
+		autre.erase("attributesV2Range")
+		autre.knowledge = {"owned": false, "stage": "observed", "exact": true}
 		var pagea: Control = load("res://ui/immersive08/player_canvas.gd").build(app, autre, "adverse")
 		app.add_child(pagea)
 		await settle(4)

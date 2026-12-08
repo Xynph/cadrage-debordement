@@ -15,6 +15,8 @@ test('Une ancienne rencontre Monde reprend le même renvoi après import', t => 
   const cause = vm.run(`(() => {
     const l = S.live;
     delete l.renvoiScoreVersion;
+    // Ancienne rencontre : sans l'effet des qualités des joueurs non plus (marque qualitesVersion, 08/12/2026).
+    delete l.qualitesVersion;
     l.paused = false;
     advanceRugby(l);
     return l.chrono.relance?.[2];

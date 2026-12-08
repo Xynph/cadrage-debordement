@@ -71,7 +71,9 @@ budget() {
   # 42891746395, sans retirer de contrôle.
   case "$1" in
     # Carrières Monde sur plusieurs passages (train du 08/12/2026) : coupées au délai par défaut de 180 s sur le runner.
-    tests/devenus-passages.cjs|tests/imprevus-carriere.cjs|tests/prets-pros-carriere.cjs|tests/devenus-club.cjs) echo 900s ;;
+    tests/devenus-passages.cjs|tests/imprevus-carriere.cjs|tests/devenus-club.cjs) echo 900s ;;
+    # Carrières coupées au délai par défaut de 180 s, ou trop proches de lui (trains du 08/12/2026).
+    tests/prets-pros-carriere.cjs|tests/joker-medical.cjs|tests/joker-medical-saison.cjs|tests/staff-negociation.cjs) echo 900s ;;
     tests/world-worker-season.cjs) echo 1200s ;;
     tests/native-manager-career-worker.cjs) echo 900s ;;
     # Mobilité du manager (ex-tests/manuel) : saison lue dans la sauvegarde générée avant les suites (étape « Générer la sauvegarde de fin de saison »,
@@ -92,6 +94,8 @@ budget() {
     # Amicaux confiés au staff (07/12/2026) : carrière jusqu'à fin août, trois amicaux et reprise du journal coupé : 97 s en
     # local, coupé au délai par défaut (180 s) sur runner chargé.
     tests/amicaux-staff.cjs) echo 600s ;;
+    # Choix des adversaires amicaux (08/12/2026) : trois carrières et deux reprises de journal, 115 s en local.
+    tests/amicaux-choix.cjs) echo 600s ;;
     # Amicaux au calendrier (07/12/2026) : carrière jusqu'au 15 août, 30 s en local.
     tests/amicaux-calendrier.cjs) echo 420s ;;
     # Archives détaillées (08/12/2026) : six fins de saison Monde (scores posés) et un journal court : 231 s en local.
@@ -123,7 +127,8 @@ budget() {
     # Version Monde (migration du 13/11) : ~180-200 s en local, aussi sur main ; 180 s par défaut ne suffit plus.
     tests/performance-analysis.cjs) echo 600s ;;
     # Bulletin médical en vraie carrière Monde (coupe d'Europe + entraînement, jour par jour) : ~160 s en local ; 180 s dépassées en CI.
-    tests/blessure-bulletin-coupe-monde.cjs) echo 600s ;;
+    # 08/12/2026 : coupée à 686 s sur main (run 48138311517, runner lent), 272 s en local ; limite 900 s, contrôles inchangés.
+    tests/blessure-bulletin-coupe-monde.cjs) echo 900s ;;
     # 169 s en CI sur 180 (Suites 2/7, run de #947) : au ras du cap.
     tests/club-mail.cjs|tests/presse-rapide-monde.cjs) echo 400s ;;
     # Notes de match + XV type (carrière Monde) : une seule carrière jouée par le pont (4 journées) + deux comparaisons
@@ -211,6 +216,8 @@ budget() {
     tests/match-pilotage.cjs) echo 1500s ;;
     # Équilibre des consignes (07/12/2026) : carrière Monde + 8 séries de 48 matchs, ~150 s en local ; budget ≈ 3 fois.
     tests/match-equilibre-consignes.cjs) echo 480s ;;
+    # Qualités des joueurs dans le match (08/12/2026) : carrière Monde + 7 séries de 40 matchs, ~120 s en local ; budget ≈ 3 fois.
+    tests/match-notes-effets.cjs) echo 480s ;;
     # Cris à un joueur et permutation des ailes (idée FM27 n° 34) : carrière Monde + 5 séries de 300 matchs, ~150 s en local.
     tests/match-cris-joueur.cjs) echo 480s ;;
     # Dilemmes rugby (#925, 18/11/2026) : la presse rapide en carrière Monde passe de 149 à 172 s en local (commotions, doublons, relâchement
@@ -219,6 +226,8 @@ budget() {
     # Zones de classement (montées, maintiens, Japon) : 179 s en CI sur main (Tests JavaScript 44770921709, 20/11/2026), 100 s en local ;
     # 180 s dépassées sur la PR #1057 (102 s en local). Au ras du cap par défaut ; budget ≈ 2 fois.
     tests/world-zones-classement.cjs) echo 360s ;;
+    # Phases finales (tableau projeté) : saison Monde entière jouée semaine par semaine, tableau comparé aux affiches ; 385 s en local.
+    tests/phases.cjs) echo 1200s ;;
     # Cartons réalistes (#912) : carrière Monde + 80 matchs rejoués, ~90 s en local.
     tests/cartons-realistes.cjs) echo 420s ;;
     # Pénalité jouée à la main : 148 s de poids, au ras du cap de 180 s ; le crochet du pilotage dans skill() coûte ~5-10 % (#912).
@@ -273,6 +282,8 @@ budget() {
     # L'invitation de rentrée et l'arrêt anticipé se partagent les 180 s historiques.
     tests/native-press-invitations-monde.cjs) echo 120s ;;
     tests/native-press-invitations-arret-monde.cjs) echo 60s ;;
+    # Rivalités (carrière Monde, 3 matchs puis changement de saison) : ≈ 86 s en local (08/12/2026), limite ≈ 3,5 fois.
+    tests/rivalites.cjs) echo 300s ;;
     # Les deux interclubs Monde se partagent les 180 s historiques de interclub-market.cjs.
     tests/interclub-market-monde.cjs) echo 120s ;;
     tests/interclub-market-champ-monde.cjs) echo 60s ;;

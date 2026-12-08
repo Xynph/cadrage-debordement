@@ -3,7 +3,7 @@ extends SceneTree
 ## - la lettre ouverte est le seul document « papier » de l'écran, la liste reste sombre ;
 ## - aucun aplat doré hors Continuer dans la liste et la lettre ; un symbole accompagne chaque sujet ;
 ## - noms de joueurs et de clubs cités = liens (mini-fiche au survol d'un joueur) ; aucun lien mort ;
-## - le filtre « Sujet » est un menu déroulant ; plus de panneau fixe « Concerné » ;
+## - filtres et services en pastilles (maquette B du 08/12/2026), plus de menu « Sujet » ; plus de panneau fixe « Concerné » ;
 ## - un clic sur une réponse l'envoie tout de suite (règle de Léo du 23/11/2026 : aucun bouton de confirmation) ;
 ## - rien de ce qui est cliquable n'ouvre une petite fenêtre (Window, AcceptDialog, PopupPanel…).
 ## Imprime une ligne RECEPTION_DA {checks, failures}. Captures (rendu graphique) : CD_RECEPTION_DA_CAPTURES=<dossier>.
@@ -146,7 +146,12 @@ func paper_and_colors() -> void:
 	var rows := node("InboxMessageRows").get_children().filter(func(n: Node) -> bool: return n.has_meta("message_id"))
 	var with_symbol := rows.filter(func(r: Node) -> bool: return r.find_child("InboxCategoryPill", true, false) != null)
 	check(not rows.is_empty() and with_symbol.size() == rows.size(), "Chaque sujet a sa pastille (symbole + mot) (%d/%d)" % [with_symbol.size(), rows.size()])
-	check(node("InboxSubject") is OptionButton, "Le filtre « Sujet » est un menu déroulant")
+	var services: Array = app.root_content.find_children("InboxService_*", "Button", true, false)
+	check(node("InboxSubject") == null and not services.is_empty(), "Un filtre par service, sans menu déroulant (%d)" % services.size())
+	var golden: Array[String] = []
+	for chip: Node in services + app.root_content.find_children("InboxFolder*", "Button", true, false) + app.root_content.find_children("InboxActivity_*", "Button", true, false):
+		if gold_on(chip as Control): golden.append(str(chip.name))
+	check(golden.is_empty(), "Aucun aplat doré sur les filtres : " + str(golden))
 	check(node("InboxConcerne") == null, "Plus de panneau fixe « Concerné » à droite")
 	check(windows().is_empty(), "Aucune petite fenêtre ouverte sur l'écran")
 

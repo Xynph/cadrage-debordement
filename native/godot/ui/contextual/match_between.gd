@@ -15,6 +15,13 @@ extends "res://ui/contextual/match_between_adjoint.gd"
 ## par-dessus le match (joueur, club, fait, chiffre, match du multiplex). Il n'affiche que la projection `live.direct`
 ## du moteur et le modèle : aucun calcul sportif, aucune écriture d'état.
 
+## Multiplex de la journée en plein écran (match_multiplex_b.gd), ouvert par le menu « Plus ».
+var multiplex_b: Control
+
+func ouvrir_multiplex() -> void:
+	if journee_vue == null or not is_visible_in_tree(): return
+	multiplex_b = load("res://ui/contextual/match_multiplex_b.gd").ouvrir(self)
+
 func _ready() -> void:
 	name = "MatchBetween"
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -178,7 +185,8 @@ func _commandes() -> void:
 		elif id == 2:
 			if is_visible_in_tree(): montrer_droite("delegation")
 			else: confier_fin_demande.emit()
-		elif id == 3: montrer_droite("journee")
+		# Autres matchs : le multiplex B en plein écran (choix de Léo du 08/12/2026), « Retour au terrain » ou Échap.
+		elif id == 3: ouvrir_multiplex()
 		else:
 			var index := menu.get_item_index(id)
 			if index >= 0 and menu.get_item_metadata(index) is String: camera_demandee.emit(str(menu.get_item_metadata(index))))
@@ -332,6 +340,11 @@ func _page() -> void:
 	lien_consignes = _lien("Consignes", func(): consignes_demandees.emit(), "MatchBetweenConsignes")
 	lien_consignes.add_theme_font_size_override("font_size", fpx(22 * BARRE_HAUT))
 	noeuds_barre.insert(3, lien_consignes)
+	lien_stats = _lien("Stats", func(): stats_detail_demandees.emit(), "MatchBetweenStatsDetail")
+	lien_stats.add_theme_font_size_override("font_size", fpx(22 * BARRE_HAUT))
+	# Lecture seule (aucune commande au moteur) : cliquable même pendant la minute en route.
+	lien_stats.set_meta("toujours_cliquable", true)
+	noeuds_barre.insert(4, lien_stats)
 	for noeud: Control in noeuds_barre: barre.add_child(noeud)
 	# Bouton « Banc » (idée FM27 n° 34, menu déroulant comme dans FM) : cris d'équipe, à un joueur, ajustements, ailes.
 	load("res://ui/contextual/match_banc_fm.gd").poser(self, barre, page)
@@ -659,7 +672,13 @@ func _colonne_droite(grille: Control) -> void:
 	var tete_multiplex := S.G.h(px(10))
 	colonne_multiplex.add_child(tete_multiplex)
 	var titre_multiplex := _titre_bloc("Multiplex", 22)
+	titre_multiplex.name = "MatchBetweenMultiplexTitle"
 	S.G.fill(titre_multiplex)
+	# Clic sur le titre : le multiplex B en plein écran.
+	titre_multiplex.mouse_filter = Control.MOUSE_FILTER_STOP
+	titre_multiplex.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	titre_multiplex.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT: ouvrir_multiplex())
 	tete_multiplex.add_child(titre_multiplex)
 	multiplex_precision = _texte("", 18, DOUX)
 	multiplex_precision.name = "MatchBetweenMultiplexMinute"
@@ -940,6 +959,7 @@ func repeindre() -> void:
 	var express := get_node_or_null("MatchExpress")
 	if express != null: express.rafraichir()
 	_remplir_journee(model, direct, equipes)
+	if is_instance_valid(multiplex_b): multiplex_b.rafraichir()
 	_remplir_bonus(model, live, direct)
 	_niveaux = direct.get("niveaux", [])
 	var voulu := niveau_regie if not niveau_regie.is_empty() else str(direct.get("niveau", ""))

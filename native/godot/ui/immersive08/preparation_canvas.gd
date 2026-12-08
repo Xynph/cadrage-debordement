@@ -1,4 +1,5 @@
 extends "res://ui/immersive08/preparation_xv.gd"
+const RepriseEcran = preload("res://ui/reprise_ecran.gd")
 ## Dossier adverse et intentions de jeu. Le troisième onglet ouvre le planning.
 ## Fichier public de l'écran (construction, compact, bandeau, onglets, dossier, restauration) ; le reste vit dans la chaîne
 ## preparation_socle.gd ← preparation_dossier.gd ← preparation_xv.gd ; rapport adverse : preparation_rapport.gd.
@@ -92,6 +93,7 @@ static func ouvrir_sous_page(application: Control, sous_page: String) -> void:
 	var etat: Dictionary = application.management_ui.preparation
 	etat.tab = 0
 	etat.sub = sous_page
+	etat.erase("reprise_onglet")
 	etat.outer[0] = 0
 	application._render()
 	if is_instance_valid(application.navigation_controller): application.navigation_controller.observe("Préparation")
@@ -148,6 +150,7 @@ func _refresh_briefing(model: Dictionary) -> void:
 
 func _heading() -> void:
 	var sous := str(state.get("sub", "")) if active_tab == 0 else ""
+	if sous == "reprise": return
 	if sous == "conseils" and not reports.is_empty():
 		_entete_conseils()
 		return
@@ -397,12 +400,15 @@ func _dossier() -> float:
 	var sous := str(state.get("sub", ""))
 	if sous == "conseils" and not reports.is_empty():
 		return HAUT_CONSEILS + _sous_conseils(_section("PreparationDossier", HAUT_CONSEILS))
+	if sous == "reprise":
+		RepriseEcran.embed(app, _section("PreparationDossier", 0.0), 1230.0 + supplement)
+		return 1230.0 + supplement
 	var section := _section("PreparationDossier", HAUT)
 	match sous:
 		"conseils": return HAUT + _sous_conseils(section)
 		"xv": return HAUT + _sous_xv(section)
 		"adversaire": return HAUT + Rapport.construire(self, section)
-		"planning", "reprise": return HAUT + _sous_externe(section, sous)
+		"planning": return HAUT + _sous_externe(section, sous)
 	var opponent := _opponent()
 	if reports.is_empty():
 		var vide := _carte(section, Rect2(0, 0, 1514, 440), "PreparationUnknownOpponent")

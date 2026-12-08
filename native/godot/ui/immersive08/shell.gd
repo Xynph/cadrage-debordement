@@ -17,6 +17,7 @@ const TacticsCanvas = preload("res://ui/immersive08/tactics_canvas.gd")
 const TacticsNation = preload("res://ui/immersive08/tactics_nation.gd")
 const PlayerCanvas = preload("res://ui/immersive08/player_canvas.gd")
 const FichePage = preload("res://ui/immersive08/fiche_page.gd")
+const StaffFiche = preload("res://ui/immersive08/staff_fiche.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
 const Training = preload("res://ui/immersive08/training_canvas.gd")
 const Academy = preload("res://ui/immersive08/academy_canvas.gd")
@@ -32,6 +33,7 @@ const Rivalry = preload("res://ui/immersive08/rivalry_canvas.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const Comparateur = preload("res://ui/immersive08/comparateur_canvas.gd")
 const EuropePage = preload("res://ui/immersive08/europe_canvas.gd")
+const DoublonPage = preload("res://ui/immersive08/doublon_page.gd")
 const Locker = preload("res://ui/immersive08/locker_canvas.gd")
 const Career = preload("res://ui/immersive08/career_canvas.gd")
 const Selections = preload("res://ui/international_view.gd")
@@ -309,8 +311,11 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 	if app.route == ClubSheet.ROUTE: return ClubSheet
 	if app.route == Comparateur.ROUTE: return Comparateur
 	if app.route == EuropePage.ROUTE: return EuropePage
+	if app.route == DoublonPage.ROUTE: return DoublonPage
 	# Fiche complète d'une piste du marché ou d'un Espoir (clic sur le nom), à toutes les tailles.
 	if not FichePage.actuelle(app).is_empty(): return FichePage
+	# Fiche d'un membre du staff : la même page que la fiche joueur, à toutes les tailles.
+	if not StaffFiche.actuelle(app).is_empty(): return StaffFiche
 	# Composition (choix de Léo du 19/11/2026, variante 1) : page dédiée à toutes les tailles, avec son propre en-tête.
 	if app.route == "Composition": return TacticsCanvas
 	# Sélections › Feuille de match (04/12/2026) : le même écran que la Composition, pour la sélection.
@@ -343,7 +348,7 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 ## Entraînement est rangé sous Tactique (onglet « Entraînement » de Tactique et de la Préparation).
 const RAIL_SECTIONS := [
 	["Bureau", "Bureau", ["Bureau"]],
-	["Réception", "Réception", ["Réception"]],
+	["Réception", "Réception", ["Réception", "Doublon"]],
 	["Effectif", "Effectif", ["Effectif", "Vestiaire"]],
 	["Tactique", "Composition", ["Composition", "Préparation", "Plan de jeu", "Match"]],
 	["Recrutement", "Recrutement", ["Recrutement"]],
@@ -354,7 +359,7 @@ const RAIL_SECTIONS := [
 ]
 const RAIL_NATION := [["Réception", "Réception", ["Réception"]], ["Sélections", "Sélections", ["Sélections"]], ["Calendrier", "Calendrier", ["Calendrier"]]]
 ## Écrans propres à la coque (aucune fenêtre) : résultats de recherche et réglages.
-const SHELL_ROUTES := ["Recherche", "Réglages", "Comparateur", "Préparation Europe"]
+const SHELL_ROUTES := ["Recherche", "Réglages", "Comparateur", "Préparation Europe", "Doublon"]
 const RAIL_WIDTH := 309.0
 const RAIL_HEADER := 152.0
 const RAIL_TOP := 169.0
@@ -403,7 +408,7 @@ static func _existing_page(app: Control, immersive_match: bool) -> void:
 		"Calendrier":
 			if Selections.nation_only(app.model): app.body.add_child(Selections.calendar(app))
 			else:
-				D.button(app.heading.get_parent(),Rect2(1050,16,340,52),"Programme du mois",func(): TrainingMois.ouvrir(app),false,"calendar",true,app.accent,"CalendarShowMonth")
+				D.button(app.heading.get_parent(),Rect2(1050,16,340,52),"Entraînement",func(): TrainingMois.ouvrir(app),false,"calendar",true,app.accent,"CalendarShowMonth")
 				app.body.add_child(app.ClubViews.calendar(app))
 		"Classements": app.body.add_child(app.ClubViews.tables(app))
 		"Finances": app.body.add_child(app.ClubViews.finance(app))

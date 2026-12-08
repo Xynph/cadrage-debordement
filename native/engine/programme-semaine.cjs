@@ -62,6 +62,20 @@ function factory(){
   const s=state();if(!s)return null;
   try{return programme(s);}catch(e){return null;}
  }
+ // « Suivre l'adjoint » (calendrier à deux lignes) : ce que lit sa semaine, puis les charges de la semaine en cours avec
+ // ce que le moteur sait déjà déléguer (intensité du préparateur, avis du kiné joueur par joueur), en une fois.
+ function releveAdjoint(){
+  const s=state(),joueurs=(s?.clubs?.[s.club]?.players||[]).filter(p=>!p.injury);
+  const fatigue=camp=>{const g_=joueurs.filter(p=>(p.fam<=3)===(camp==='avants'));return g_.length?g_.reduce((n,p)=>n+(p.physicalLoad?.fatigue||0),0)/g_.length:0;};
+  return {people:s?.staffCareer?.people||[],club:s?.club,season:s?.season,fatigue:{avants:fatigue('avants'),arrieres:fatigue('arrieres')}};
+ }
+ function chargesAdjoint(lundi){
+  const s=state(),w=s&&semaine(s);
+  if(!w||w.lundi!==lundi||s.live||s.trained||s.phase==='ended')return false;
+  const d=g.staffTrainingDecision({...s,manager:{...s.manager,delegation:{...s.manager?.delegation,training:true}}},s.training);
+  s.training=d.mode;g.appliquerAvisKine();
+  return true;
+ }
  function validate(){return true;}
  function execute(){throw Error('Programme de la semaine : aucune commande.');}
  // Effets des séances du programme jour par jour (calendar-planning.cjs weekEffects, posés par le worker dans
@@ -91,12 +105,16 @@ function factory(){
    if(!e||avant||!s.clubs?.[s.club])return train.apply(this,arguments);
    const joueurs=s.clubs[s.club].players.filter(p=>!p.injury),ids=new Set(joueurs.map(p=>p.id));
    const dev=g.developmentTraining,fragilite=g.facteurFragilite;
-   const risque=Number.isFinite(e.blessure)?borne(e.blessure,-4,4):0;
+   // Semaine à deux lignes (calendrier posé par camp, e.camps) : fatigue, condition et risque propres à chaque camp.
+   const duCamp=p=>e.camps?e.camps[p.fam<=3?'avants':'arrieres']:e;
+   const risqueDe=p=>Number.isFinite(duCamp(p).blessure)?borne(duCamp(p).blessure,-4,4):0;
+   const risques=e.camps?joueurs.map(risqueDe):[Number.isFinite(e.blessure)?borne(e.blessure,-4,4):0];
    const facteurFrag=p=>typeof fragilite==='function'?fragilite(p):1;
-   if(typeof dev==='function'&&(e.avants||e.arrieres||risque>0)){
+   if(typeof dev==='function'&&(e.avants||e.arrieres||risques.some(r=>r>0))){
     g.developmentTraining=function(p,mode,ci){
      if(ci!==s.club||!ids.has(p?.id))return dev.apply(this,arguments);
      let ret;
+     const risque=risqueDe(p);
      if(e.avants||e.arrieres){
       const facteur=1+(p.fam<=3?e.avants:e.arrieres)/100,grow=g.growPlayer;
       g.growPlayer=function(q,xp,...reste){return grow.call(this,q,q===p&&Number.isFinite(xp)?xp*facteur:xp,...reste);};
@@ -111,16 +129,17 @@ function factory(){
     };
    }
    // Tirage de la séance intensive (facteurFragilite lu par trainWeek) des joueurs du club : × (1 + 0,1 × risque).
-   if(risque&&typeof fragilite==='function'){
-    g.facteurFragilite=function(p){const f=fragilite.apply(this,arguments);return ids.has(p?.id)?f*(1+PENTE_RISQUE*risque):f;};
+   if(risques.some(Boolean)&&typeof fragilite==='function'){
+    g.facteurFragilite=function(p){const f=fragilite.apply(this,arguments);return ids.has(p?.id)?f*(1+PENTE_RISQUE*risqueDe(p)):f;};
    }
    let ret;
    try{ret=train.apply(this,arguments);}finally{g.developmentTraining=dev;g.facteurFragilite=fragilite;}
-   if(s.trained&&(e.fatigue||e.condition))for(const p of joueurs){
-    if(p.injury)continue;
+   if(s.trained&&(e.camps||e.fatigue||e.condition))for(const p of joueurs){
+    const {fatigue,condition}=duCamp(p);
+    if(p.injury||(!fatigue&&!condition))continue;
     const charge=typeof g.ensurePhysicalLoad==='function'?g.ensurePhysicalLoad(p):null;
-    if(charge&&e.fatigue)charge.fatigue=borne(charge.fatigue+e.fatigue,0,100);
-    if(e.condition)p.condition=borne(p.condition+e.condition,20,100);
+    if(charge&&fatigue)charge.fatigue=borne(charge.fatigue+fatigue,0,100);
+    if(condition)p.condition=borne(p.condition+condition,20,100);
    }
    if(s.trained&&Number.isFinite(e.moral)&&e.moral)s.morale=borne((Number.isFinite(s.morale)?s.morale:70)+borne(e.moral,-2,2),25,98);
    return ret;
@@ -136,6 +155,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,programme};
+ return {project,validate,execute,installHooks,programme,releveAdjoint,chargesAdjoint};
 }
 module.exports={files,commands,factory};

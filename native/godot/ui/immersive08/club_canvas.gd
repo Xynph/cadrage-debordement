@@ -1,12 +1,20 @@
 extends "res://ui/immersive08/club_histoire.gd"
-## Écran Club (choix de Léo du 19/11/2026 : maquette « 1 · Deux colonnes, le conseil à gauche », avec le tableau
-## « ce qui a fait bouger la confiance » de la maquette 2). Vue d'ensemble : titre et onglets, bandeau du club, à gauche
-## le conseil (note en lettre et domaines du bilan, objectif, bilans : conseil_lettre.gd, revue FM27 n° 8) et les
-## installations, à droite « À décider » et le vestiaire.
+## Écran Club. Vue d'ensemble (maquette « A · Le tableau de bord », choix de Léo du 08/12/2026) : titre et onglets, puis
+## trois colonnes : le club et le vestiaire ; le conseil (note en lettre et domaines du bilan : conseil_lettre.gd, revue
+## FM27 n° 8) et les objectifs de la saison ; « À décider » et les installations. Les bilans du conseil sont dans la petite
+## fenêtre de la note (lettre ou lien « Bilans du conseil »).
 ## Tout ce qui ressemble à un lien, une ligne ou un chiffre ouvre un écran ; aucune petite fenêtre (confirmations en place,
 ## actions longues du staff en sous-pages : club_pages.gd). Coordonnées en unités du gabarit (2248 de large), jetons de la charte.
 
 const Infrastructures = preload("res://ui/immersive08/club_infrastructures.gd")
+## Vue d'ensemble, en unités du gabarit : trois colonnes de même hauteur.
+const GAUCHE := 548.0
+const MILIEU := 964.0
+const ECART := 18.0
+const BAS := 1096.0
+const H_FICHE := 412.0
+const H_CONSEIL := 500.0
+const H_DECIDER := 372.0
 
 static func build(app: Control, canvas: Control) -> void:
 	canvas.name = "ImmersiveClub"
@@ -88,6 +96,8 @@ static func _header(app: Control, canvas: Control, tab: String) -> void:
 	for onglet: Node in canvas.get_children():
 		if onglet is Button and str(onglet.name).begins_with("ClubTab_"): (onglet as Button).tooltip_text = "← → pour changer d’onglet"
 
+## Maquette « A · Le tableau de bord » (choix de Léo, 08/12/2026) : trois colonnes qui finissent alignées, sans défilement.
+## Gauche : le club et le vestiaire ; centre : le conseil et les objectifs ; droite : « À décider » et les installations.
 static func _overview(app: Control, canvas: Control) -> void:
 	var strategie := U.strategy(app.model)
 	var finance: Dictionary = strategie.get("finance", {})
@@ -96,14 +106,12 @@ static func _overview(app: Control, canvas: Control) -> void:
 	page.name = "ClubOverview"
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(page)
-	D.place(page, Rect2(0, TOP, W, HAUT - TOP))
-	_hero(app, page, strategie.get("fans", {}))
-	var haut := 126.0
-	var gauche := 1404.0
-	var droite_x := gauche + 22.0
-	var droite_l := W - droite_x
-	_conseil(_panneau(page, Rect2(0, haut, gauche, 650), "Le conseil", "ClubCouncil"), app, finance, board)
-	_installations(_panneau(page, Rect2(0, haut + 666, gauche, 302), "Installations", "ClubFacilities"), app, finance, strategie)
-	var decider := _panneau(page, Rect2(droite_x, haut, droite_l, 436), "À décider", "ClubDecide")
-	_decider(decider, app, finance, board, strategie)
-	_vestiaire(_panneau(page, Rect2(droite_x, haut + 452, droite_l, 516), "Vestiaire", "ClubLocker"), app)
+	D.place(page, Rect2(0, TOP, W, BAS))
+	var centre := GAUCHE + ECART
+	var droite := centre + MILIEU + ECART
+	_fiche(_cadre(page, Rect2(0, 0, GAUCHE, H_FICHE), "ClubIdentity"), app, finance, strategie.get("fans", {}))
+	_vestiaire(_carte(page, Rect2(0, H_FICHE + ECART, GAUCHE, BAS - H_FICHE - ECART), "Vestiaire", "ClubLocker", "people", Pastilles.TURQUOISE), app)
+	_conseil(_carte(page, Rect2(centre, 0, MILIEU, H_CONSEIL), "Le conseil", "ClubCouncil", "shield", Pastilles.VIOLET), app, strategie, finance)
+	_objectifs(_carte(page, Rect2(centre, H_CONSEIL + ECART, MILIEU, BAS - H_CONSEIL - ECART), "Objectifs de la saison", "ClubObjectives", "target", Pastilles.BLEU), app, finance, board)
+	_decider(_carte(page, Rect2(droite, 0, W - droite, H_DECIDER), "À décider", "ClubDecide", "flag", Pastilles.ORANGE), app, finance, board, strategie)
+	_installations(_carte(page, Rect2(droite, H_DECIDER + ECART, W - droite, BAS - H_DECIDER - ECART), "Installations", "ClubFacilities", "home", Pastilles.ORANGE), app, finance, strategie)

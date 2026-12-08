@@ -37,14 +37,16 @@ function project(model,payload) {
  // schema has no certification field; never manufacture evidence from fam/pos.
  const candidates=model.squad.map(p=>({id:p.id,name:p.name,pos:p.pos,frontRow:null,qualificationKnown:false}));
  const owned=new Set(candidates.map(p=>p.id));
- const registeredIds=payload===undefined?candidates.map(p=>p.id):payload.registeredIds;
+ // Liste validée de la saison (liste-europe.cjs) ; sans elle, aucun joueur inscrit d'office.
+ const liste=model.clubLife?.listeEurope,validated=liste&&liste.competitionId===competitionId?{ids:liste.ids.slice()}:null;
+ const registeredIds=payload===undefined?(validated?validated.ids:[]):payload.registeredIds;
  if(!Array.isArray(registeredIds)||(payload!==undefined&&registeredIds.length>100)||registeredIds.some(id=>typeof id!=='string'||!id.length||id.length>256||!owned.has(id))||new Set(registeredIds).size!==registeredIds.length)throw Error('La liste proposée doit contenir des identifiants uniques de ton effectif (100 au maximum).');
  const registered=registeredIds.map(id=>candidates.find(p=>p.id===id));
  const selected=ids=>(ids||[]).map(id=>candidates.find(p=>p.id===id)||{id,frontRow:null});
  const startYear=2025+model.meta.season,season=startYear+'/'+String(startYear+1).slice(-2),options={season,competitionId};
  const profile=eligibility.profile(options);
  return {season,competitionId,competitionName:nameOf(competitionId==='champions'?'champions':'challenge'),supported:profile.covered,
-  notice:profile.covered?'Brouillon de préparation, sans inscription officielle. Les qualifications de première ligne et les conditions contractuelles restent à confirmer auprès du club et de la fédération.':'Cette saison ne dispose pas d’un profil officiel vérifié ; aucune inscription ni règle nouvelle n’est appliquée.',
+  validated,
   source:profile.source,sourceScope:profile.sourceScope,candidates,registeredIds:registeredIds.slice(),
   registration:describe(eligibility.registration(registered,options)),
   teamSheet:describe(eligibility.teamSheet(selected(model.lineup),selected(model.reserves),registered,options))};

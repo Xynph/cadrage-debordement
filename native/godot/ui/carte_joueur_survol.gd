@@ -485,6 +485,8 @@ static func _entete(carte: Panel, app: Control, player: Dictionary, source: Stri
 	var lignes := [["CONTRAT", str(commune.echeance(app, player)).replace(" · fin de saison", " · fin") if _nombre(player.get("contractEnd")) else "—"],
 		["SALAIRE", G.salary(player.salary) if _nombre(player.get("salary")) else "—"],
 		["VALEUR", G.euros(player.marketValue) if _nombre(player.get("marketValue")) else "—"]]
+	# Jeune de 15 ans au centre (moteur : sansContrat) : ni échéance ni salaire à montrer.
+	if player.get("sansContrat", false): lignes = [["CONTRAT", "Aucun"], lignes[2]]
 	for i in lignes.size():
 		var by := 24.0 + 46.0 + i * 52.0
 		D.text(carte, gx + 18, by, lignes[i][0], 18, Charte.IVOIRE_2, 700, 110)
