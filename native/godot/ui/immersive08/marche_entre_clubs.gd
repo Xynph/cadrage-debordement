@@ -43,7 +43,7 @@ const Y_ENTETE := 70.0
 const Y_LISTE := 120.0
 const H_PIED := 78.0
 ## Colonnes [clé de tri, en-tête, x] (x dans la ligne).
-const COLONNES := [["nom", "Joueur", 66], ["club", "Club", 340], ["age", "Âge", 640], ["niveau", "Niv.", 696], ["potentiel", "Pot.", 756], ["fee", "Indemnité", 830], ["salary", "Salaire", 1004], ["fin", "Fin", 1180]]
+const COLONNES := [["nom", "Joueur", 66], ["club", "Club", 372], ["age", "Âge", 640], ["niveau", "Niv.", 696], ["potentiel", "Pot.", 756], ["fee", "Indemnité", 830], ["salary", "Salaire", 976], ["fin", "Fin", 1180]]
 ## Nos postes : [mot, clé, débuts du poste chez les autres clubs (le moteur donne parfois la seule famille), nos numéros].
 ## Le Numéro 8 compte en 3e ligne ; minimum : deux joueurs aptes par maillot (seuil de « Équilibre par poste »).
 const GROUPES := [["Piliers", "Pilier", ["Pilier"], [1, 3]], ["Talonneurs", "Talonneur", ["Talonneur"], [2]],
@@ -606,13 +606,18 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	ligne.pressed.connect(func(): T.ouvrir_fiche(app, id))
 	T.visage(app, ligne, Rect2(12, 7, 44, 44), id, {"nom": p.get("name", ""), "poste": p.get("pos", ""), "age": p.get("age", "")})
 	var nom := str(p.get("name", ""))
-	T.nom(app, ligne, Rect2(66, 11, minf(Kit.largeur(nom, 20) + 12, 262.0), 34), nom, id, "InterclubNom_" + cle, 20)
+	var lien_nom := T.nom(app, ligne, Rect2(66, 11, minf(Kit.largeur(nom, 20) + 12, 262.0), 34), nom, id, "InterclubNom_" + cle, 20)
+	# Un nom très long est abrégé : le (i) qui le suit reste avant l'écusson.
+	lien_nom.clip_text = true
+	lien_nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	lien_nom.size.x = C.px(minf(Kit.largeur(nom, 20) + 12, 262.0))
+	if Kit.largeur(nom, 20) + 12 > 262.0: lien_nom.tooltip_text = nom
 	# Club : écusson et nom cliquable (fiche du club), mots entiers retirés si la colonne est trop étroite.
-	T.ecusson(app, ligne, Rect2(340, 14, 30, 30), p.get("clubId"), str(p.get("club", "")))
+	T.ecusson(app, ligne, Rect2(372, 14, 30, 30), p.get("clubId"), str(p.get("club", "")))
 	var club_id: Variant = p.get("clubId")
 	var nom_club := str(p.get("club", ""))
-	var court := nom_club_court(nom_club, 236.0, 19)
-	var lien_club := Kit.lien(ligne, Rect2(378, 9, 250, 40), court, func(): T.ouvrir_club(app, club_id), "InterclubClub_" + cle, 19)
+	var court := nom_club_court(nom_club, 208.0, 19)
+	var lien_club := Kit.lien(ligne, Rect2(410, 9, 222, 40), court, func(): T.ouvrir_club(app, club_id), "InterclubClub_" + cle, 19)
 	if court != nom_club: lien_club.tooltip_text = nom_club
 	lien_club.accessibility_name = nom_club
 	lien_club.clip_text = true
@@ -626,7 +631,7 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	var montant := int(_valeur_tri(p, "fee"))
 	var hors := not budget.is_empty() and montant > int(budget.get("disponible", 0))
 	T.chiffre(ligne, 960, 40, G.euros(montant), Pieces.ROUGE if hors else Pieces.VERT, 24, 160, HORIZONTAL_ALIGNMENT_RIGHT).name = "InterclubIndemnite_" + cle
-	T.texte(ligne, 1004, 37, G.salary(p.get("salary", 0)), Charte.IVOIRE_2, 18, 160)
+	T.texte(ligne, 976, 37, G.salary(p.get("salary", 0)), Charte.IVOIRE_2, 18, 200).name = "InterclubSalaire_" + cle
 	var pre_fin := p.get("preContract") is Dictionary
 	T.texte(ligne, 1180, 37, G.contract_year(p.get("contractEnd", 0)), Pieces.ORANGE if pre_fin else Charte.IVOIRE_2, 18, 70, HORIZONTAL_ALIGNMENT_LEFT, 700)
 	# Actions à droite : comparer, suivre, « Faire une offre » (grisé quand le moteur refuse), puis l'état (pré-contrat,
