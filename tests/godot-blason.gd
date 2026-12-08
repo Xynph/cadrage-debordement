@@ -7,7 +7,8 @@ extends SceneTree
 ##   des surfaces 3D et les disques des centres gardent leur dessin d'avant ; un club qui porte `blason` passe partout par
 ##   le nouveau dessin ;
 ## - écran à 1280 × 720, 1920 × 1080 et 2560 × 1440 : sans défilement, panneaux entiers et sans chevauchement, clics
-##   réels (souris) sur forme, partition, couleur, emblème, inscription, contour, étoiles, Au hasard, Annuler, Valider.
+##   réels (souris) sur forme, partition, couleur, emblème, inscription, contour, étoiles, Au hasard, Annuler, Valider
+##   (qui reviennent à l'onglet Identité, tests/godot-club-identite.gd).
 ## Imprime une ligne BLASON {checks, failures}. Captures (rendu graphique) : CD_BLASON_CAPTURES=<dossier>
 ## (+ CD_BLASON_TAILLE=1920x1080|2560x1440 ; sans taille : 1280x720).
 const Blason = preload("res://ui/blason.gd")
@@ -94,11 +95,40 @@ func toutes_les_valeurs() -> void:
 	var vide := Blason.normaliser({})
 	check(vide.forme == "classique" and vide.etoiles == 0 and vide.c1 == Blason.DEFAUT.c1, "Blason vide normalisé")
 	var faux := Blason.normaliser({"forme": "zzz", "c1": "rouge", "etoiles": "9", "ruban": "x".repeat(80)})
-	check(faux.forme == "classique" and faux.c1 == Blason.DEFAUT.c1 and faux.etoiles == 3 and faux.ruban.length() == 24, "Valeurs fausses bornées")
+	check(faux.forme == "classique" and faux.c1 == Blason.DEFAUT.c1 and faux.etoiles == 3 and faux.ruban.length() == 32, "Valeurs fausses bornées")
+	corrections()
 	# Cache : même blason, même texture.
 	check(Blason.texture(MORVELLE, 40) == Blason.texture(MORVELLE.duplicate(), 40), "Texture en cache")
 	# Planche des blasons (captures) : toutes les formes, partitions et emblèmes, et la lisibilité à 18 px.
 	if not capture_dir.is_empty(): planches()
+
+## Ruban entier jusqu'à 32 signes, pas de bande sans texte ; un blason créé tient dans le bandeau de match et ne reprend
+## pas les photos du club remplacé.
+func corrections() -> void:
+	var long := MORVELLE.duplicate()
+	long.inscription = "ruban"
+	long.ruban = "Association Sportive de Morvelle"
+	check(Blason.normaliser(long).ruban == long.ruban and Blason.svg(long, 256).count('<path transform="translate(') >= long.ruban.replace(" ", "").length(), "Ruban de 32 signes écrit en entier")
+	var sans := MORVELLE.duplicate()
+	sans.ruban = ""
+	sans.inscription = "ruban"
+	check(not "Q100 238" in Blason.svg(sans, 256), "Sans texte : pas de ruban")
+	sans.inscription = "ruban_annee"
+	var svg := Blason.svg(sans, 256)
+	check(not "Q100 238" in svg and svg.count('<path transform="translate(') >= 4, "Sans texte : l'année reste")
+	var plaques: Control = load("res://ui/contextual/live_view.gd").new()
+	for essai: Array in [[{"id": 5, "name": "Morvelle XV", "presentation": {"id": 5, "name": "Morvelle XV", "blason": MORVELLE}}, 56], [{"id": 5, "name": "Morvelle XV", "color": "#13264d"}, 84]]:
+		var case: Control = plaques.ecusson_club(essai[0], 56)
+		var dedans := case.get_child(0) as Control
+		check(dedans != null and is_equal_approx(dedans.size.x, float(essai[1])) and is_equal_approx(case.custom_minimum_size.x, 56.0), "Écusson du bandeau à %d px dans sa case de 56 (%s)" % [essai[1], str(dedans.size if dedans != null else null)])
+		case.free()
+	plaques.free()
+	# « stadium.png » porte le nom d'un stade peint sur sa tribune : jamais pour un club créé.
+	for kind: Array in [["city", "club-forest.png"], ["stadium", "entry-ground.png"]]:
+		var neutre: Texture2D = G._territory_texture({"id": 5, "blason": MORVELLE}, kind[0], true)
+		check(neutre != null and neutre.resource_path.ends_with(str(kind[1])), "Club créé : visuel neutre (%s)" % kind[0])
+		check(G._territory_texture({"id": 5, "blason": MORVELLE}, kind[0], false) == null, "Club créé : aucune photo propre (%s)" % kind[0])
+		check(G._territory_texture({"id": 5}, kind[0], true) is AtlasTexture, "Club existant : sa photo (%s)" % kind[0])
 
 func planches() -> void:
 	DirAccess.make_dir_recursive_absolute(capture_dir)
@@ -176,11 +206,8 @@ func node(nom: String) -> Control:
 	return app.root_content.find_child(nom, true, false) as Control if is_instance_valid(app.root_content) else null
 
 func monter() -> void:
-	for n in app.root_content.get_children():
-		if n is ColorRect: continue
-		app.root_content.remove_child(n)
-		n.queue_free()
-	app._entry_workspace(Ecran.ecran(app))
+	app.management_ui["creation_step"] = "club_cree"
+	app._navigate("Création")
 	await settle(10)
 
 func clic(nom: String) -> bool:
@@ -239,10 +266,10 @@ func ecran(format: Vector2i) -> void:
 	root.size = format
 	if graphique(): DisplayServer.window_set_size(format)
 	await create_timer(.2).timeout
-	app.management_ui["club_cree"] = {"version": 1, "nom": "Morvelle XV", "sigle": "MXV", "ville": "Morvelle", "annee": "1907"}
+	app.management_ui["club_cree"] = {"version": 1, "onglet": "blason", "nom": "Morvelle XV", "sigle": "MXV", "ville": "Morvelle", "annee": "1907"}
 	await monter()
 	var contexte := "%d × %d" % [format.x, format.y]
-	check(node("ClubCreeEcran") != null and node("CreationTopbar") != null, "Écran monté avec la barre de la création · " + contexte)
+	check(node("ClubCreeChoix") != null and node("CreationTopbar") != null, "Écran monté avec la barre de la création · " + contexte)
 	check(brouillon().get("ruban") == "Morvelle XV" and brouillon().get("annee") == "1907", "Blason de départ au nom du club · " + contexte)
 	# Le blason de la maquette, choisi au clic.
 	for c: Array in [["ClubCreeForme_moderne", "forme", "moderne"], ["ClubCreePartition_chevron", "partition", "chevron"], ["ClubCreeContour_double", "contour", "double"],
@@ -255,7 +282,8 @@ func ecran(format: Vector2i) -> void:
 	if await clic("ClubCreeValider"):
 		var cree: Dictionary = app.management_ui.club_cree
 		check(cree.get("blason") is Dictionary and cree.blason.forme == "moderne" and cree.blason.etoiles == 2, "Blason validé enregistré · " + contexte)
-		check((node("ClubCreeValider") as Button).disabled, "Valider grisé une fois validé · " + contexte)
+		check(node("ClubCreeForm") != null, "Valider revient à l'identité · " + contexte)
+	await clic("ClubCreeOnglet_blason")
 	# Ruban tapé : l'aperçu suit, le reste ne bouge pas.
 	var champ := node("ClubCreeChamp_ruban") as LineEdit
 	if champ != null:
@@ -263,7 +291,8 @@ func ecran(format: Vector2i) -> void:
 		champ.text_changed.emit("Morvelle")
 		await settle()
 		check(brouillon().ruban == "Morvelle" and node("ClubCreeChamp_ruban") == champ, "Ruban tapé, champ gardé · " + contexte)
-	if await clic("ClubCreeAnnuler"): check(brouillon().ruban == "Morvelle XV", "Annuler revient au blason validé · " + contexte)
+	if await clic("ClubCreeAnnuler"): check(brouillon().ruban == "Morvelle XV" and node("ClubCreeForm") != null, "Annuler revient au blason validé et à l'identité · " + contexte)
+	await clic("ClubCreeOnglet_blason")
 	# Couleur, emblème, au hasard.
 	if await clic("ClubCreeCouleur_c1_1d7a3c"): check(brouillon().c1 == "#1d7a3c", "Clic couleur de fond · " + contexte)
 	if await clic("ClubCreeEmbleme_lettres"): check(brouillon().embleme == "lettres", "Clic emblème lettres · " + contexte)
@@ -277,8 +306,21 @@ func ecran(format: Vector2i) -> void:
 	check(change, "Au hasard change le blason · " + contexte)
 	mise_en_page(contexte + " · au hasard")
 	await shot("blason-hasard")
-	# Onglets Identité et Maillots : affichés, pas encore ouverts.
-	check((node("ClubCreeOnglet_identite") as Button).disabled and (node("ClubCreeOnglet_maillots") as Button).disabled and not (node("ClubCreeOnglet_blason") as Button).disabled, "Onglets prévus · " + contexte)
+	# Année refusée par le moteur : pas de validation, et un onglet n'en garde rien.
+	var annee := node("ClubCreeChamp_annee") as LineEdit
+	check(annee != null, "Champ de l'année · " + contexte)
+	if annee != null:
+		for essai: Array in [["3000", true], ["19a7", true], ["1700", true], ["", false], ["1907", false]]:
+			annee.text = essai[0]
+			annee.text_changed.emit(essai[0])
+			await settle()
+			check((node("ClubCreeValider") as Button).disabled == essai[1], "Année « %s » : Valider %s · %s" % [essai[0], "bloqué" if essai[1] else "permis", contexte])
+		annee.text = "3000"
+		annee.text_changed.emit("3000")
+		if await clic("ClubCreeOnglet_identite"): check(brouillon().annee == "1907", "Année refusée oubliée en changeant d'onglet (%s) · %s" % [brouillon().annee, contexte])
+		await clic("ClubCreeOnglet_blason")
+	# Onglets : Identité et Blason ouverts, Maillots selon son module.
+	check(not (node("ClubCreeOnglet_identite") as Button).disabled and not (node("ClubCreeOnglet_blason") as Button).disabled and (node("ClubCreeOnglet_maillots") as Button).disabled != Ecran.Cadre.ouvert("maillots"), "Onglets prévus · " + contexte)
 
 func run() -> void:
 	var demande := OS.get_environment("CD_BLASON_TAILLE")

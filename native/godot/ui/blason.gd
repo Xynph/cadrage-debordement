@@ -73,7 +73,8 @@ static func normaliser(b: Dictionary) -> Dictionary:
 		"inscription": _valeur(INSCRIPTIONS, b.get("inscription"), DEFAUT.inscription),
 		"contour": _valeur(CONTOURS, b.get("contour"), DEFAUT.contour),
 		"etoiles": clampi(_entier(b.get("etoiles", 0)), 0, 3),
-		"ruban": str(b.get("ruban", "")).strip_edges().left(24),
+		# 32 : la longueur du contrat ; un long ruban rapetisse ses lettres, il n'est pas coupé.
+		"ruban": str(b.get("ruban", "")).strip_edges().left(32),
 		"initiales": str(b.get("initiales", "")).strip_edges().left(4),
 		"annee": str(b.get("annee", "")).strip_edges().left(4),
 	}
@@ -316,7 +317,8 @@ static func svg(brut: Dictionary, hauteur: float) -> String:
 	var c3: String = b.c3
 	var texte: String = "aucune" if petit else b.inscription
 	var bord: String = "epais" if petit and b.contour == "double" else b.contour
-	var ruban := texte == "ruban" or texte == "ruban_annee"
+	# Ruban sans texte : pas de bande vide.
+	var ruban := (texte == "ruban" or texte == "ruban_annee") and not str(b.ruban).is_empty()
 	var em_y := 118.0
 	var em_s := .92
 	if ruban:
@@ -347,7 +349,7 @@ static func svg(brut: Dictionary, hauteur: float) -> String:
 		s += '<g transform="translate(%s %s) scale(%s)"><g opacity=".38" transform="translate(0 2.6)">%s</g>%s</g>' % [_n(100 - 50 * em_s), _n(em_y - 50 * em_s), _n(em_s), ombre, dessin]
 	if texte == "initiales":
 		s += _texte(b.initiales.to_upper(), 100, 96.0 if b.forme == "losange" else 82.0, 30.0 if b.forme == "losange" else 40.0, c3, 1.0, true)
-	if texte == "annee":
+	if texte == "annee" or (texte == "ruban_annee" and not ruban):
 		s += _texte(b.annee, 100, 200.0 if b.forme in ["losange", "hexagone"] else 196.0, 24.0, c3, 3.0, true)
 	if ruban:
 		var nom: String = b.ruban.to_upper()
