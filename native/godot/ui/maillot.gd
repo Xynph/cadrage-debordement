@@ -298,14 +298,38 @@ static func distance(a: Array[Color], b: Array[Color]) -> float:
 static func confondus(a: Array[Color], b: Array[Color]) -> bool:
 	return distance(a, b) < CONFUSION
 
+## Critère des clubs existants entre eux (match_kit.gd `resolve`) : deux teintes se confondent à moins de 0,38 en RVB,
+## ou de teinte voisine avec saturation et clarté proches, ou de teinte assez voisine, proches et de même luminance.
+static func proches(a: Color, b: Color) -> bool:
+	var rvb := Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length()
+	var ecart_teinte := absf(a.h - b.h)
+	ecart_teinte = minf(ecart_teinte, 1.0 - ecart_teinte)
+	var meme_teinte := ecart_teinte < 0.09 and absf(a.s - b.s) < 0.35 and absf(a.v - b.v) < 0.35
+	var meme_valeur := ecart_teinte < 0.22 and rvb < 0.55 and contraste(a, b) < 1.18
+	return rvb < 0.38 or meme_teinte or meme_valeur
+
+static func contraste(a: Color, b: Color) -> float:
+	var x := a.srgb_to_linear().get_luminance()
+	var y := b.srgb_to_linear().get_luminance()
+	return (maxf(x, y) + 0.05) / (minf(x, y) + 0.05)
+
+## Deux tenues se confondent en match (club créé en jeu) : le plus strict de l'écart du terrain 2D (CONFUSION) et du
+## critère des clubs existants (`proches`), sur chaque teinte dominante.
+static func se_confondent(a: Array[Color], b: Array[Color]) -> bool:
+	if distance(a, b) < CONFUSION: return true
+	for x in a:
+		for y in b:
+			if proches(x, y): return true
+	return false
+
 ## Tenue du club créé en visiteur : son domicile s'il se distingue, sinon l'extérieur, sinon l'alternatif ; si les trois
 ## se confondent, la plus éloignée des deux tenues de rechange.
 static func tenue_visiteur(jeux: Dictionary, hote: Array[Color]) -> String:
 	var ecarts := {}
 	for cle: String in Blason.cles(JEUX):
-		var d := distance(dominantes(normaliser(jeux.get(cle))), hote)
-		if d >= CONFUSION: return cle
-		ecarts[cle] = d
+		var teintes := dominantes(normaliser(jeux.get(cle)))
+		if not se_confondent(teintes, hote): return cle
+		ecarts[cle] = distance(teintes, hote)
 	return "exterieur" if ecarts.exterieur >= ecarts.alternatif else "alternatif"
 
 ## Tenues d'un match où joue au moins un club créé : `valeur` = les deux fiches (0 reçoit, 1 se déplace), `clubs` = la
@@ -323,7 +347,7 @@ static func tenues_du_match(valeur: Array, clubs: Array[Color]) -> Array:
 		var cle := tenue_visiteur(jeux, hote)
 		sortie[1] = {"jeu": normaliser(jeux.get(cle)), "cle": cle, "change": false}
 	else:
-		sortie[1].change = confondus([clubs[1]], hote)
+		sortie[1].change = se_confondent([clubs[1]], hote)
 	return sortie
 
 # ================================================================ pastille à motif (terrain 2D)

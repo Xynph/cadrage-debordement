@@ -21,14 +21,7 @@ static func resolve(colors: Array[Color]) -> Array[Dictionary]:
 	var home := skin_safe(colors[0])
 	var away_club := skin_safe(colors[1])
 	var away := away_club
-	var a := Vector3(home.r, home.g, home.b)
-	var b := Vector3(away.r, away.g, away.b)
-	var distance := a.distance_to(b)
-	var hue_gap := absf(home.h - away.h)
-	hue_gap = minf(hue_gap, 1.0 - hue_gap)
-	var close_hue := hue_gap < 0.09 and absf(home.s - away.s) < 0.35 and absf(home.v - away.v) < 0.35
-	var close_value := hue_gap < 0.22 and distance < 0.55 and _contrast(home, away) < 1.18
-	if distance < 0.38 or close_hue or close_value:
+	if Maillot.proches(home, away):
 		away = _away_fallback(home)
 	return [{"shirt": home, "detail": _trim(home, home.lightened(0.4)), "shorts": ANTHRACITE, "marker": home},
 		{"shirt": away, "detail": _trim(away, away_club if away != away_club else away.lightened(0.4)), "shorts": Color("e5dfd1"),
@@ -74,7 +67,14 @@ static func resolve_choix(colors: Array[Color], choix: Array, blasons: Array = [
 			"jeu": jeu, "cle": str(choix[side].cle), "blason": blasons[side] if blasons[side] is Dictionary else null}
 	if (choix[1].jeu as Dictionary).is_empty() and not (choix[0].jeu as Dictionary).is_empty():
 		var away_club := skin_safe(colors[1])
-		var away := _away_fallback(kits[0].shirt) if bool(choix[1].change) else away_club
+		var away := away_club
+		if bool(choix[1].change):
+			# Ivoire ou anthracite, celle qui ne se confond avec aucune teinte dominante du maillot (cerceaux rouge et blanc).
+			away = _away_fallback(kits[0].shirt)
+			var cree := Maillot.dominantes(choix[0].jeu)
+			var autre := IVORY if away == ANTHRACITE else ANTHRACITE
+			if Maillot.se_confondent([away], cree) and not Maillot.se_confondent([autre], cree):
+				away = autre
 		kits[1] = {"shirt": away, "detail": _trim(away, away_club if away != away_club else away.lightened(0.4)), "shorts": Color("e5dfd1"),
 			"marker": away, "outlined_marker": away == ANTHRACITE and away != colors[1]}
 	return kits

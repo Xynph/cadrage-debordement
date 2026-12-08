@@ -13,6 +13,7 @@ const Kit = preload("res://match_kit.gd")
 const Maillot = preload("res://ui/maillot.gd")
 const View = preload("res://match_view.gd")
 const RoomFactory = preload("res://ui/contextual/rooms/room_factory.gd")
+const Terrain2D = preload("res://ui/contextual/match_terrain_2d.gd")
 const SHADER := "res://shaders/maillot_motif.gdshader"
 const MORVELLE := {"forme": "moderne", "partition": "chevron", "c1": "#13264d", "c2": "#c8202f", "c3": "#f4f1e8", "embleme": "ballon",
 	"inscription": "ruban_annee", "contour": "double", "etoiles": 2, "ruban": "Morvelle XV", "initiales": "MXV", "annee": "1907"}
@@ -313,8 +314,14 @@ func club_cree_en_match() -> void:
 
 ## Club créé uni (domicile `couleur`, extérieur blanc, alternatif noir).
 func club_uni(couleur: String) -> Dictionary:
-	return club_cree(DOM.merged({"motif": "uni", "c1": couleur}, true), EXT.merged({"motif": "uni", "c1": Maillot.BLANC}, true),
-		ALT.merged({"motif": "uni", "c1": Maillot.NOIR}, true))
+	return couleur_club(club_cree(DOM.merged({"motif": "uni", "c1": couleur}, true), EXT.merged({"motif": "uni", "c1": Maillot.BLANC}, true),
+		ALT.merged({"motif": "uni", "c1": Maillot.NOIR}, true)), couleur)
+
+
+func couleur_club(club: Dictionary, couleur: String) -> Dictionary:
+	club.color = couleur
+	club.presentation.color = couleur
+	return club
 
 
 ## Teintes réellement portées en 3D : le jeu dessiné du club créé, l'aplat (skin_safe) d'un club existant.
@@ -324,50 +331,91 @@ func portees(kit: Dictionary) -> Array[Color]:
 	return aplat
 
 
-## Les deux tenues portées se distinguent, chez lui et en déplacement.
-func lisibles(couleur: String, adverse: Color) -> Array[String]:
+## Teintes portées au terrain 2D (ui/contextual/match_terrain_2d.gd `regler_equipes`, couleurs brutes des clubs).
+func portees_2d(teams: Array) -> Array:
+	var terrain: Control = Terrain2D.new()
+	terrain.regler_equipes(teams)
+	var sortie := []
+	for cote in 2:
+		var teintes: Array[Color] = [terrain.couleurs[cote]]
+		if not (terrain.tenues[cote] as Dictionary).is_empty(): teintes = Maillot.dominantes(terrain.tenues[cote])
+		sortie.append(teintes)
+	terrain.free()
+	return sortie
+
+
+## Les deux tenues portées se distinguent (critère strict : `Maillot.se_confondent`), chez lui et en déplacement, en 3D
+## (couleurs skin_safe des clubs existants) et au terrain 2D.
+func lisibles(cree: Dictionary, nom: String, adverse: Color) -> Array[String]:
 	var confusions: Array[String] = []
 	for chez_lui: bool in [true, false]:
-		var teams := [club_uni(couleur), {"color": adverse.to_html(false)}] if chez_lui else [{"color": adverse.to_html(false)}, club_uni(couleur)]
-		var couleurs: Array[Color] = [Color(couleur), adverse]
+		var teams := [cree, {"color": "#" + adverse.to_html(false)}] if chez_lui else [{"color": "#" + adverse.to_html(false)}, cree]
+		var couleurs: Array[Color] = [Color(str(cree.color)), adverse]
 		if not chez_lui: couleurs.reverse()
 		var kits := Kit.resolve_clubs(couleurs, teams)
-		var d := Maillot.distance(portees(kits[0]), portees(kits[1]))
-		if d < Maillot.CONFUSION:
-			confusions.append("%s %s #%s (%.2f)" % [couleur, "reçoit" if chez_lui else "chez", adverse.to_html(false), d])
+		var lieu := "reçoit" if chez_lui else "chez"
+		if Maillot.se_confondent(portees(kits[0]), portees(kits[1])):
+			confusions.append("3D %s %s #%s" % [nom, lieu, adverse.to_html(false)])
+		var deux_d := portees_2d(teams)
+		if Maillot.se_confondent(deux_d[0], deux_d[1]):
+			confusions.append("2D %s %s #%s" % [nom, lieu, adverse.to_html(false)])
 	return confusions
 
 
-func tenues_lisibles() -> void:
-	# Cas relevé le 08/12 : rouge uni contre un rouge clair de catalogue, porté en rouge vif en 3D (skin_safe).
-	for cas: Array in [["#c8202f", "#d45054"], ["#741a2b", "#844b46"], ["#ec7420", "#aa8746"]]:
-		var confusions := lisibles(cas[0], Color(cas[1]))
-		check(confusions.is_empty(), "%s contre %s : tenues distinctes en 3D %s" % [cas[0], cas[1], confusions])
-	for chez_lui: bool in [true, false]:
-		var teams := [club_uni("#c8202f"), {"color": "#d45054"}] if chez_lui else [{"color": "#d45054"}, club_uni("#c8202f")]
-		var pair := vue(teams)
-		var view: NativeMatchView = pair[1]
-		var cree := 0 if chez_lui else 1
-		var rouges := 0
-		for entry: Dictionary in view._actors.values():
-			var mats := surfaces(entry.model)
-			var teinte: Color = (mats.Shirt2 as ShaderMaterial).get_shader_parameter("c1") if mats.Shirt2 is ShaderMaterial else (mats.Shirt2 as StandardMaterial3D).albedo_color
-			if Maillot.ecart(teinte, Color("#c8202f")) < Maillot.CONFUSION: rouges += 1
-		check(rouges == 15, "Rouge uni %s le rouge clair : 15 joueurs en rouge, pas 30 (%d)" % ["reçoit" if chez_lui else "chez", rouges])
-		check(chez_lui or str(view._kits[cree].cle) != "domicile", "Rouge uni chez le rouge clair : change de jeu (%s)" % view._kits[cree].get("cle"))
-		liberer(pair)
-	# Balayage : chaque teinte unie de la palette contre chaque couleur de club du catalogue.
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/clubs.json"))
-	var clubs: Array = data.get("clubs", data) if data is Dictionary else (data if data is Array else [])
-	var confusions: Array[String] = []
-	var essais := 0
-	for teinte: Array in Maillot.Blason.PALETTE:
+## Couleurs des clubs du jeu : le monde (data/world/catalogue.json, 58 clubs) et le catalogue du match (assets/clubs.json).
+func couleurs_du_jeu() -> Array[Color]:
+	var sortie: Array[Color] = []
+	for chemin: String in [ProjectSettings.globalize_path("res://").path_join("../../data/world/catalogue.json"), "res://assets/clubs.json"]:
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(chemin))
+		var clubs: Array = data.get("clubs", []) if data is Dictionary else (data if data is Array else [])
 		for club: Variant in clubs:
-			if club is Dictionary and Color.html_is_valid(str(club.get("color", ""))):
-				essais += 1
-				confusions.append_array(lisibles(str(teinte[1]), Color(str(club.color))))
-	check(essais >= 21 * 20, "Balayage palette × clubs : %d essais" % essais)
-	check(confusions.is_empty(), "Palette unie × clubs : %d tenues confondues %s" % [confusions.size(), confusions.slice(0, 12)])
+			if club is Dictionary and Color.html_is_valid(str(club.get("color", ""))) and not sortie.has(Color(str(club.color))):
+				sortie.append(Color(str(club.color)))
+	return sortie
+
+
+## Teinte du maillot porté par chaque camp dans la vue 3D (premier joueur de chaque camp).
+func teintes_vue(view: NativeMatchView) -> Array:
+	var sortie := [null, null]
+	for entry: Dictionary in view._actors.values():
+		if sortie[entry.side] != null: continue
+		var mats := surfaces(entry.model)
+		sortie[entry.side] = (mats.Shirt2 as ShaderMaterial).get_shader_parameter("c1") if mats.Shirt2 is ShaderMaterial else (mats.Shirt2 as StandardMaterial3D).albedo_color
+	return sortie
+
+
+func tenues_lisibles() -> void:
+	# Cas relevés le 08/12 : rouge uni contre Dax, Aurillac, Lyon ; jaune contre Nevers ; bordeaux contre Bordeaux-Bègles ;
+	# plus bordeaux/#844b46 et orange/#aa8746. Vérifiés dans la vraie vue 3D, chez lui et en déplacement.
+	for cas: Array in [["#c8202f", "#d45054"], ["#c8202f", "#cf4a51"], ["#c8202f", "#d1494c"], ["#f4cd1e", "#d3bb4c"], ["#741a2b", "#823752"],
+			["#741a2b", "#844b46"], ["#ec7420", "#aa8746"]]:
+		var confusions := lisibles(club_uni(cas[0]), cas[0], Color(cas[1]))
+		check(confusions.is_empty(), "%s contre %s : tenues distinctes %s" % [cas[0], cas[1], confusions])
+		for chez_lui: bool in [true, false]:
+			var teams := [club_uni(cas[0]), {"color": cas[1]}] if chez_lui else [{"color": cas[1]}, club_uni(cas[0])]
+			var pair := vue(teams)
+			var teintes := teintes_vue(pair[1])
+			var a: Array[Color] = [teintes[0]]
+			var b: Array[Color] = [teintes[1]]
+			check(not Maillot.se_confondent(a, b), "Vue 3D : %s %s %s, deux tenues distinctes (#%s / #%s)" % [cas[0], "reçoit" if chez_lui else "chez", cas[1], a[0].to_html(false), b[0].to_html(false)])
+			if not chez_lui:
+				check(str((pair[1] as NativeMatchView)._kits[1].cle) != "domicile", "%s chez %s : change de jeu" % [cas[0], cas[1]])
+			liberer(pair)
+	# Maillot à motif chez lui (cerceaux rouge et blanc) : l'adversaire qui change ne prend pas la teinte des cerceaux.
+	var cerceaux := couleur_club(club_cree(DOM.merged({"c1": "#c8202f", "c2": "#f4f1e8", "c3": "#111315"}, true)), "#c8202f")
+	var kits := Kit.resolve_clubs(paire("c8202f", "d45054"), [cerceaux, {"color": "#d45054"}])
+	check(not Maillot.se_confondent(portees(kits[0]), portees(kits[1])), "Cerceaux rouge et blanc contre Dax : adversaire en #%s" % (kits[1].shirt as Color).to_html(false))
+	var deux_d := portees_2d([cerceaux, {"color": "#d45054"}])
+	check(not Maillot.se_confondent(deux_d[0], deux_d[1]), "Cerceaux rouge et blanc contre Dax au 2D : adversaire en #%s" % (deux_d[1][0] as Color).to_html(false))
+	# Balayage : chaque teinte unie de la palette contre chaque couleur de club du jeu, 3D et 2D.
+	var couleurs := couleurs_du_jeu()
+	check(couleurs.size() >= 37, "Couleurs des clubs du jeu lues : %d" % couleurs.size())
+	var confusions: Array[String] = []
+	for teinte: Array in Maillot.Blason.PALETTE:
+		var cree := club_uni(str(teinte[1]))
+		for adverse: Color in couleurs:
+			confusions.append_array(lisibles(cree, str(teinte[0]), adverse))
+	check(confusions.is_empty(), "Palette unie × clubs du jeu : %d tenues confondues %s" % [confusions.size(), confusions.slice(0, 16)])
 
 
 # ---------------------------------------------------------------- rendu (captures, mesure)
@@ -452,6 +500,16 @@ func rendu() -> void:
 			await enregistrer(pair[0], "match-%s-deux-equipes" % cas[0])
 			camera.queue_free()
 		liberer(pair)
+	# Cas relevés le 08/12 (couleurs de clubs du monde), deux équipes cadrées, chez lui puis en déplacement.
+	for cas: Array in [["rouge-aurillac", "#c8202f", "#cf4a51"], ["rouge-lyon", "#c8202f", "#d1494c"], ["jaune-nevers", "#f4cd1e", "#d3bb4c"],
+			["bordeaux-bordeaux", "#741a2b", "#823752"]]:
+		for chez_lui: bool in [true, false]:
+			var teams := [club_uni(cas[1]), {"color": cas[2]}] if chez_lui else [{"color": cas[2]}, club_uni(cas[1])]
+			var pair := vue(teams, Vector2i(1200, 675))
+			var camera := camera_deux(pair[1])
+			await enregistrer(pair[0], "match-%s-%s" % [cas[0], "domicile" if chez_lui else "deplacement"])
+			camera.queue_free()
+			liberer(pair)
 	# Vestiaire.
 	var vp := SubViewport.new()
 	vp.size = Vector2i(1600, 900)
