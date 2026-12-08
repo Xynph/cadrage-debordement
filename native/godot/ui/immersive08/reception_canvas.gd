@@ -500,25 +500,16 @@ static func heading(row: Control, app: Control) -> Label:
 	if counts.urgent > 0:
 		var after := x + C.font(500).get_string_size(line + " · ", HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density
 		D.text(row,after,56,"! %d urgent%s" % [counts.urgent, "" if counts.urgent == 1 else "s"],19,C.Charte.PERTE,700,260).name = "InboxPageUrgent"
-	# En haut à droite : volume de la semaine, archives et « Tout lu » (agit sur les courriers d'information).
+	# En haut à droite : volume de la semaine et « Tout lu » (agit sur les courriers d'information). Les archives ont leur
+	# filtre dans la rangée sous le titre (maquette B).
 	var today := _unix(_today(app))
 	var week := messages.filter(func(message: Dictionary) -> bool:
 		var day := _day(message)
 		return not day.is_empty() and today - _unix(day) <= 7 * 86400 and today - _unix(day) >= 0).size()
-	var state := _state(app)
-	var archived := messages_archived(app)
 	var pending := markable_read(app, messages).size()
-	# Volume de la semaine et archives en tuiles (gros chiffre + légende) ; les archives ouvrent leur dossier.
 	var bandeau := C.h(10)
 	bandeau.name = "InboxPageVolume"
 	bandeau.add_child(Pastilles.tuile(str(week), "cette semaine", C.Charte.MORAL, C.Charte.PANNEAU_2, 26, "InboxPageWeekTile", true))
-	var ouvrir_archives := func():
-		state.folder = 3
-		state.category = "Tous"
-		state.activity_filter = "all"
-		state.scroll = 0
-		_redraw(app, "InboxFolder3")
-	bandeau.add_child(Pastilles.tuile(str(archived), "archivé" if archived < 2 else "archivés", C.Charte.IVOIRE if archived == 0 else C.Charte.REPOS, C.Charte.PANNEAU_2, 26, "InboxPageArchiveTile", true, Callable() if archived == 0 else ouvrir_archives))
 	var all_read := C.button("Tout lu ✓" if pending > 0 else "Tout est lu", func():
 		mark_all_read(app, _messages(app))
 		_redraw(app, "InboxMarkAllRead"), false, app.accent)
@@ -560,7 +551,7 @@ static func build(app: Control) -> Control:
 	var current: Dictionary = {}
 	for message: Dictionary in visible:
 		if message.id == state.selected: current=message; break
-	var top: float = Liste._list_filters(page, app, state, messages.filter(func(item: Dictionary): return not state.marks.get(item.id, {}).get("archived", false))) + 12.0
+	var top: float = Liste._list_filters(page, app, state, messages.filter(func(item: Dictionary): return not state.marks.get(item.id, {}).get("archived", false))) + (8.0 if C.dense() else 12.0)
 	var list := _surface(page,Rect2(0,top,LIST_WIDTH,height-top),"InboxMessages")
 	Liste._list(list,app,state,visible,entries,height-top)
 	# Deux colonnes seulement (1/3, 2/3) : les joueurs, clubs et rencontres cités sont des liens dans la lettre et sous

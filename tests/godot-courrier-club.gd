@@ -66,8 +66,8 @@ func run() -> void:
 	check(app.model.get("club") is Dictionary, "Carrière Monde créée")
 	await reply_and_open()
 	await delegate_to_gabi()
-	await reply_from_list()
 	await info_stops()
+	await reply_from_list()
 	print("COURRIER ", JSON.stringify({"checks": checks, "failures": failures}))
 	quit(0 if failures.is_empty() else 1)
 
@@ -199,6 +199,9 @@ func arrows(control: Control) -> Array:
 ## Maquette B : répondre sur la ligne, sans ouvrir le courrier. Un clic, une commande, le courrier ouvert ne change pas,
 ## le courrier traité est lu et marqué « ✓ RÉPONDU ».
 func reply_from_list() -> void:
+	# Carrière neuve : les jours avancés plus haut s'arrêtent sur une rencontre à jouer.
+	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
+	await Flow.settle_club_meetings(app, self, check)
 	var mail: Dictionary = {}
 	var option: Dictionary = {}
 	for day in 8:
@@ -406,7 +409,7 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 	check(lines.size() <= 2, "Filtres sur deux rangées au plus · " + tag + " (" + str(lines.size()) + ")")
 	for i in chips.size():
 		for j in range(i + 1, chips.size()):
-			check(not chips[i].get_global_rect().grow(-1).intersects(chips[j].get_global_rect().grow(-1)), "Filtres sans recouvrement · %s / %s · %s" % [chips[i].name, chips[j].name, tag])
+			check(not chips[i].get_global_rect().grow(-1).intersects(chips[j].get_global_rect().grow(-1)), "Filtres sans recouvrement · %s / %s · %s · %s %s" % [chips[i].name, chips[j].name, tag, chips[i].get_global_rect(), chips[j].get_global_rect()])
 	check(node("InboxSort") == null and list.find_child("InboxMarkAllRead", true, false) == null, "Pas de tri ni de « Tout marquer comme lu » dans la liste (le lien est en haut à droite de l'écran) · " + tag)
 	check(node("InboxMarkAllRead") != null, "Lien « Tout marquer comme lu → » présent en haut à droite · " + tag)
 	# Réponses sur les lignes : dans leur ligne, libellé entier, sans recouvrement entre elles ni avec l'échéance.
@@ -421,7 +424,7 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 			check(piece.size.x + .5 >= piece.get_theme_font("font").get_string_size(piece.text, HORIZONTAL_ALIGNMENT_LEFT, -1, piece.get_theme_font_size("font_size")).x, "Libellé de réponse de ligne entier · " + piece.text + " · " + tag)
 			check(echeance == null or not echeance.get_global_rect().grow(-1).intersects(piece.get_global_rect().grow(-1)), "Réponse de ligne hors de l'échéance · " + piece.text + " · " + tag)
 			for j in range(i + 1, pieces.size()):
-				check(not piece.get_global_rect().grow(-1).intersects((pieces[j] as Control).get_global_rect().grow(-1)), "Réponses de ligne sans recouvrement · " + piece.text + " · " + tag)
+				check(not piece.get_global_rect().grow(-1).intersects((pieces[j] as Control).get_global_rect().grow(-1)), "Réponses de ligne sans recouvrement · %s · %s · %s %s" % [piece.text, tag, piece.get_global_rect(), (pieces[j] as Control).get_global_rect()])
 	check(row_replies > 0, "Au moins un courrier porte ses réponses sur sa ligne · " + tag)
 	# Le mail ouvert : texte lisible, réponses visibles en bas du mail, aucun chevauchement.
 	var text := node("InboxMessageText")
@@ -430,7 +433,7 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 		var size_name := "normal_font_size" if text is RichTextLabel else "font_size"
 		check(text.get_theme_font_size(size_name) >= maxi(12, roundi(20 * C.density)), "Texte du lettre lisible (%d px) · %s" % [text.get_theme_font_size(size_name), tag])
 		var scroll := node("InboxReadingScroll") as ScrollContainer
-		if scroll != null: check(not scroll.get_v_scroll_bar().visible, "Pas de défilement inutile du mail · " + tag)
+		if scroll != null: check(not scroll.get_v_scroll_bar().visible, "Pas de défilement inutile du mail · %s · dépasse de %.0f px" % [tag, scroll.get_v_scroll_bar().max_value - scroll.get_v_scroll_bar().page])
 		var letter := node("InboxLetter") as PanelContainer
 		check(letter != null and (letter.get_theme_stylebox("panel") as StyleBoxFlat).bg_color == C.Charte.PAPIER and app.root_content.find_children("InboxLetter", "", true, false).size() == 1, "La lettre ouverte est le seul document papier de l'écran · " + tag)
 	var actions: Array = detail.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree())

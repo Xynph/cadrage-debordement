@@ -43,9 +43,11 @@ static func _list_filters(page: Control, app: Control, state: Dictionary, active
 	var favoris := active.filter(func(item: Dictionary): return state.marks.get(item.id, {}).get("favorite", false)).size()
 	filters.append(["Favoris %d" % favoris, "InboxFolder2", 2, "all", "Tous", C.GOLD, "star", state.folder == 2 and neutre, "Messages favoris"])
 	filters.append(["Archives %d" % Canvas.messages_archived(app), "InboxFolder3", 3, "all", "Tous", C.MUTED, "", state.folder == 3 and neutre, "Messages archivés"])
-	var hauteur := Canvas._h(44)
+	# Petite fenêtre : cible minimale et marges serrées, pour laisser la hauteur à la lettre.
+	var hauteur := C.reach(44)
+	var marge := 4.0 if C.dense() else 8.0
 	var x := 8.0
-	var y := 8.0
+	var y := marge
 	for filter: Array in filters:
 		var chosen: bool = filter[7]
 		var folder: int = filter[2]
@@ -83,9 +85,9 @@ static func _list_filters(page: Control, app: Control, state: Dictionary, active
 			x = 8.0
 			y += hauteur + 8.0
 		page.add_child(action)
-		D.place(action, Rect2(x, y, largeur, hauteur))
+		_poser_bouton(action, Rect2(x, y, largeur, hauteur))
 		x += largeur + 8.0
-	var total := y + hauteur + 8.0
+	var total := y + hauteur + marge
 	# Bandeau des filtres (demande de Léo du 21/11/2026) : la rangée dans un panneau teinté détouré.
 	Bandeau.poser(page, Rect2(0, 0, Canvas.PAGE.x, total))
 	return total
@@ -436,7 +438,13 @@ static func _action_button(row: Button, app: Control, spec: Dictionary, rect: Re
 	button.tooltip_text = str(spec.tooltip)
 	button.pressed.connect(spec.action)
 	row.add_child(button)
-	D.place(button, rect)
+	_poser_bouton(button, rect)
+
+## Pose un bouton à texte construit hors de l'écran : tant qu'il n'y est pas, sa taille minimale est calculée avec la
+## police par défaut, bien plus grande. La place est redonnée dès qu'il y entre.
+static func _poser_bouton(bouton: Button, rect: Rect2) -> void:
+	D.place(bouton, rect)
+	bouton.ready.connect(func(): D.place(bouton, rect), CONNECT_ONE_SHOT)
 
 ## Notice en tête de la liste : un rendez-vous obligatoire passe avant tout le reste (#810), avec un accès direct.
 static func _blocking_notice(rows: Control, app: Control) -> void:

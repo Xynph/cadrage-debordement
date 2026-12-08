@@ -40,12 +40,12 @@ const TAILLE_TITRE := 24
 const TAILLE_EFFET := 20
 const TAILLE_AVIS := 18
 const AVIS := "Avis de Gabi"
-## Largeur sous laquelle les tuiles passent sur deux rangées.
+## Largeur sous laquelle une tuile est étroite (petit carré d'icône).
 const TUILE_MIN := 300.0
+const CARRE_ETROIT := 40.0
 const CARRE := 76.0
 const ICONE := 46
-## Début du texte dans la tuile (après le carré de l'icône) et marge droite.
-const TEXTE_X := 14.0 + CARRE + 16.0
+## Marge droite du texte dans la tuile.
 const MARGE_D := 14.0
 const GAP := 14.0
 const FAITE_H := 100.0
@@ -93,7 +93,7 @@ static func largeur_pastille(service: String, taille: int) -> float:
 ## Hauteur de la bande en pied du courrier ouvert : réponse requise (selon la tuile la plus haute), réponse donnée,
 ## ou 0.
 static func hauteur_bande(app: Control, message: Dictionary) -> float:
-	if attend(app, message): return 64.0 + _rangees(message) * (_hauteur_tuiles(message) + GAP) - GAP + 22.0
+	if attend(app, message): return 64.0 + _hauteur_tuiles(message) + 22.0
 	if repondu(app, message): return FAITE_H
 	return 0.0
 
@@ -117,21 +117,20 @@ static func bande(card: Panel, app: Control, message: Dictionary, largeur: float
 	if ouverte: _requise(zone, app, message, largeur, echeance, requise, envoyer)
 	else: _faite(zone, app, message, largeur, h)
 
-## Colonnes des tuiles : les réponses du mail et « Déléguer » sur une rangée, trois par rangée si elles seraient trop
-## étroites.
-static func _colonnes(message: Dictionary, largeur: float = -1.0) -> int:
-	if largeur < 0.0: largeur = load("res://ui/immersive08/reception_canvas.gd").DETAIL_WIDTH
-	var n := (message.club_mail.get("reponses", []) as Array).size() + 1
-	return n if (largeur - 80.0 - GAP * (n - 1)) / n >= TUILE_MIN else 3
-
-static func _rangees(message: Dictionary) -> int:
-	var n := (message.club_mail.get("reponses", []) as Array).size() + 1
-	return ceili(float(n) / _colonnes(message))
-
+## Largeur d'une tuile : les réponses du mail et « Déléguer » se partagent une seule rangée, pour laisser la lecture.
 static func _largeur_tuile(message: Dictionary, largeur: float = -1.0) -> float:
 	if largeur < 0.0: largeur = load("res://ui/immersive08/reception_canvas.gd").DETAIL_WIDTH
-	var colonnes := _colonnes(message, largeur)
-	return (largeur - 80.0 - GAP * (colonnes - 1)) / colonnes
+	var n := (message.club_mail.get("reponses", []) as Array).size() + 1
+	return (largeur - 80.0 - GAP * (n - 1)) / n
+
+## Tuiles étroites (cinq et plus) : petit carré d'icône, pour que le libellé garde la place.
+static func _carre(largeur_tuile: float) -> float:
+	return CARRE if largeur_tuile >= TUILE_MIN else CARRE_ETROIT
+
+## Début du texte dans la tuile, après le carré de l'icône.
+static func _texte_x(largeur_tuile: float) -> float:
+	var marge := 14.0 if largeur_tuile >= TUILE_MIN else 10.0
+	return marge + _carre(largeur_tuile) + marge + 2.0
 
 ## Ce que la tuile écrit sous le libellé, [symbole, texte, couleur] : la raison d'une réponse indisponible, sinon son
 ## seul montant en euros. Ni flèche ni sens d'effet.
@@ -176,7 +175,8 @@ static func _hauteur_contenu(lignes: Array, avis: bool) -> float:
 
 ## Hauteur commune des tuiles : la plus haute, jamais sous TUILE_H.
 static func _hauteur_tuiles(message: Dictionary) -> float:
-	var w := _largeur_tuile(message) - TEXTE_X - MARGE_D
+	var large := _largeur_tuile(message)
+	var w := large - _texte_x(large) - MARGE_D
 	var h := TUILE_H
 	for option: Dictionary in message.club_mail.get("reponses", []):
 		h = maxf(h, _hauteur_contenu(_contenu(str(option.get("libelle", "")), _details(option), w), _conseillee(message.club_mail, option)) + 24.0)
@@ -204,8 +204,7 @@ static func _requise(zone: Panel, app: Control, message: Dictionary, largeur: fl
 	var adjoint: Variant = mail.get("adjoint")
 	var w := _largeur_tuile(message, largeur)
 	var h := _hauteur_tuiles(message)
-	var colonnes := _colonnes(message, largeur)
-	var place := func(index: int) -> Rect2: return Rect2(40.0 + (index % colonnes) * (w + GAP), 64.0 + (index / colonnes) * (h + GAP), w, h)
+	var place := func(index: int) -> Rect2: return Rect2(40.0 + index * (w + GAP), 64.0, w, h)
 	var rang := 0
 	for option: Dictionary in options:
 		var famille := genre(str(option.get("genre", "neutre")))
@@ -241,17 +240,20 @@ static func _tuile(zone: Panel, app: Control, rect: Rect2, nom: String, libelle:
 	zone.add_child(tuile)
 	D.place(tuile, rect)
 	var encre := teinte if actif else Color(Charte.GRIS_VERT, .5)
-	var carre := D.rect(tuile, Rect2(14, (rect.size.y - CARRE) / 2.0, CARRE, CARRE), encre, Charte.RAYON_PETIT)
+	var cote := _carre(rect.size.x)
+	var texte_x := _texte_x(rect.size.x)
+	var dessin: int = ICONE if cote == CARRE else 26
+	var carre := D.rect(tuile, Rect2(14 if cote == CARRE else 10, (rect.size.y - cote) / 2.0, cote, cote), encre, Charte.RAYON_PETIT)
 	carre.name = "InboxReplyIcon"
 	carre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if icone.is_empty():
-		D.text(carre, CARRE / 2.0, CARRE * .72, "✕", ICONE, Charte.ENCRE, 800, CARRE, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.text(carre, cote / 2.0, cote * .72, "✕", dessin, Charte.ENCRE, 800, cote, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	else:
-		var picto := C.icon(icone, C.px(ICONE), Charte.ENCRE)
+		var picto := C.icon(icone, C.px(dessin), Charte.ENCRE)
 		carre.add_child(picto)
-		D.place(picto, Rect2((CARRE - ICONE) / 2.0, (CARRE - ICONE) / 2.0, ICONE, ICONE))
+		D.place(picto, Rect2((cote - dessin) / 2.0, (cote - dessin) / 2.0, dessin, dessin))
 	# Libellé et détails entiers (retour à la ligne, jamais d'ellipse), centrés dans la hauteur de la tuile.
-	var largeur := rect.size.x - TEXTE_X - MARGE_D
+	var largeur := rect.size.x - texte_x - MARGE_D
 	var lignes := _contenu(libelle, details, largeur)
 	var y := maxf(8.0, (rect.size.y - _hauteur_contenu(lignes, avis)) / 2.0)
 	var titre := C.wrap(libelle, TAILLE_TITRE, Charte.CREME if actif else Charte.IVOIRE_3, true, 700)
@@ -259,7 +261,7 @@ static func _tuile(zone: Panel, app: Control, rect: Rect2, nom: String, libelle:
 	titre.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tuile.add_child(titre)
-	D.place(titre, Rect2(TEXTE_X, y, largeur, _ligne_titre() * int(lignes[0]) + 2))
+	D.place(titre, Rect2(texte_x, y, largeur, _ligne_titre() * int(lignes[0]) + 2))
 	y += _ligne_titre() * int(lignes[0]) + 6.0
 	for i in details.size():
 		var detail: Array = details[i]
@@ -268,11 +270,11 @@ static func _tuile(zone: Panel, app: Control, rect: Rect2, nom: String, libelle:
 		etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tuile.add_child(etiquette)
 		etiquette.name = "InboxReplyEffect" # après add_child : InboxReplyEffect, InboxReplyEffect2…
-		D.place(etiquette, Rect2(TEXTE_X, y, largeur, _ligne_effet() * int(lignes[i + 1]) + 2))
+		D.place(etiquette, Rect2(texte_x, y, largeur, _ligne_effet() * int(lignes[i + 1]) + 2))
 		y += _ligne_effet() * int(lignes[i + 1]) + 2.0
 	if avis:
 		var large := minf(largeur, C.font(700).get_string_size(AVIS.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(TAILLE_AVIS)).x / C.density + 20.0)
-		var fond := D.rect(tuile, Rect2(TEXTE_X, y + 2.0, large, _ligne_avis()), Color(GABI, .16), 6, Color(GABI, .6))
+		var fond := D.rect(tuile, Rect2(texte_x, y + 2.0, large, _ligne_avis()), Color(GABI, .16), 6, Color(GABI, .6))
 		fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var mot := C.label(AVIS.to_upper(), TAILLE_AVIS, GABI, true, 700)
 		mot.name = "InboxReplyAdvice"
