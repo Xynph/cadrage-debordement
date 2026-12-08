@@ -62,6 +62,22 @@ test("un changement de rang à l'intérieur d'une zone n'est pas annoncé", () =
     ['10 zone 3 2 playoff', '10 zone 1 3', '20 zone 1 1 playoff', '20 zone 3 3']);
 });
 
+test("à l'écran : essai et transformation qui suit = un fait +7, dernier changement de zone par club seulement", () => {
+  const { aLEcran } = require('../native/engine/multiplex-fil.cjs');
+  const brut = [
+    {minute: 5, matchId: 'm', type: 'essai', clubId: 1, points: 5, essais: 1, score: [5, 0]},
+    {minute: 5, matchId: 'm', type: 'bonus', clubId: 2, bonus: 'defensif', acquis: true, score: [5, 0]},
+    {minute: 6, matchId: 'm', type: 'transformation', clubId: 1, points: 2, essais: 0, score: [7, 0]},
+    {minute: 10, matchId: 'm', type: 'zone', clubId: 1, rang: 2, de: null, vers: 'bye'},
+    {minute: 20, matchId: 'm', type: 'trois-points', clubId: 2, points: 3, essais: 0, score: [7, 3]},
+    {minute: 22, matchId: 'm', type: 'transformation', clubId: 2, points: 2, essais: 0, score: [7, 5]},
+    {minute: 30, matchId: 'm', type: 'zone', clubId: 1, rang: 3, de: 'bye', vers: 'playoff'},
+    {minute: 31, matchId: 'm', type: 'correction', clubId: 2, points: -2, essais: 0, score: [7, 3]}];
+  assert.deepEqual(aLEcran(brut).map(e => [e.minute, e.type, e.points ?? e.vers ?? e.acquis, e.score?.join('-')].filter(x => x != null).join(' ')),
+    ['5 essai 7 7-0', '5 bonus true 5-0', '20 trois-points 3 7-3', '22 transformation 2 7-5', '30 zone playoff']);
+  assert.equal(brut[0].points, 5, 'le fil reçu reste intact');
+});
+
 test('carrière world-champ : le fil des déroulés réels retombe sur les scores, bonus et zones du jeu', () => {
   const { ouvrir, jusquAuMatch } = require('./helpers/carriere-monde.cjs');
   const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');

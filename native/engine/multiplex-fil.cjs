@@ -1,7 +1,8 @@
 'use strict';
 // Fil du multiplex : ce qui vient de tomber sur les autres terrains (essais, points, bonus, places qui changent),
 // tiré des seuls déroulés réellement joués (match-multiplex.cjs, lignes [minute, dom, ext, essaisDom, essaisExt]).
-// Module pur, non branché : aucune écriture dans la carrière, aucun tirage, aucun écran.
+// Module pur (aucune écriture dans la carrière, aucun tirage), sans require : son texte est injecté tel quel dans la VM
+// (native-systems.cjs, CDMultiplexFil) et lu par match-multiplex.cjs (journee : faits du multiplex B).
 // Cadrage : prompts/CADRAGE-multiplex-20261207.md.
 
 // LNR, Livre 2 « Sportif et compétitions » 2026/2027, article 2021 : tous les matchs de la dernière journée de la
@@ -78,4 +79,27 @@ function fil({matchs, minute = Infinity, bonus = null, classement = null, zones 
   return evenements;
 }
 
-module.exports = Object.freeze({derniereJourneeSimultanee, fil});
+// Fil tel que l'écran le montre (multiplex B, « Ça tombe » et « Dernier fait ») : la transformation qui suit l'essai du
+// même club dans le même match devient un seul fait (essai +7) ; les corrections ne sont pas montrées ; pour chaque club,
+// seul son dernier changement de zone reste (un match serré fait entrer et sortir un club des dizaines de fois).
+// Rien n'est ajouté : chaque fait gardé est un fait du déroulé.
+function aLEcran(evenements) {
+  const gardes = [];
+  for (const e of evenements) {
+    if (e.type === 'correction') continue;
+    if (e.type === 'transformation') {
+      const avant = [...gardes].reverse().find(x => x.matchId === e.matchId && x.clubId === e.clubId && x.type !== 'bonus' && x.type !== 'zone');
+      if (avant && avant.type === 'essai' && avant.points === 5 && avant.essais === 1) {
+        avant.points = 7;
+        avant.score = [...e.score];
+        continue;
+      }
+    }
+    gardes.push({...e, ...(Array.isArray(e.score) ? {score: [...e.score]} : {})});
+  }
+  const dernier = new Map();
+  gardes.forEach((e, i) => { if (e.type === 'zone') dernier.set(e.clubId, i); });
+  return gardes.filter((e, i) => e.type !== 'zone' || dernier.get(e.clubId) === i);
+}
+
+module.exports = Object.freeze({derniereJourneeSimultanee, fil, aLEcran});
