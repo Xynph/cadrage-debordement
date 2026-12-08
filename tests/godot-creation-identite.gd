@@ -431,6 +431,18 @@ func personnage() -> void:
 	check(Identite.page(app) == "personnage" and node("CreationPersoFields") != null, "Surnom impossible : pas d'étape Club")
 	await taper("CreationNickname", "Camou")
 	check(not (node("CreationIdentityNext") as Button).disabled and not (node("CreationStepClub") as Button).disabled, "Corrigé : on avance")
+	await clic("CreationAddress_surnom")
+	await taper("CreationNickname", "")
+	check(node("CreationAddress_surnom") == null and choisie("CreationAddress_coach") and texte("CreationPersoReply") == "Bien reçu, coach." and str(Identite.payload(app).personnage.appel) == "coach", "Surnom effacé alors qu'on se fait appeler par lui : « Coach » allumé")
+	await taper("CreationNickname", "Camou")
+	check(choisie("CreationAddress_surnom"), "Surnom retapé : l'appel revient au surnom")
+	await clic("CreationAddress_coach")
+	# Surnom tapé à l'autre genre : jamais réécrit, champ et carte disent la même chose.
+	await taper("CreationNickname", "Le Sorcier")
+	check((node("CreationNickname") as LineEdit).text == "Le Sorcier" and texte("CreationPersoNickname") == "« Le Sorcier »" and str(Identite.payload(app).personnage.surnom) == "Le Sorcier", "Surnom tapé gardé tel quel (%s)" % texte("CreationPersoNickname"))
+	app._render(false)
+	await settle()
+	check((node("CreationNickname") as LineEdit).text == "Le Sorcier" and texte("CreationPersoNickname") == "« Le Sorcier »", "Après redessin aussi")
 	await taper("CreationTown", "Saint-Pierre-des-Combes")
 	var ville := node("CreationTown") as LineEdit
 	check(ville.get_theme_font("font").get_string_size(ville.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ville.get_theme_font_size("font_size")).x < ville.size.x, "Ville longue lisible en entier dans son champ")
@@ -439,10 +451,12 @@ func personnage() -> void:
 	await clic("CreationOrigin_IRL")
 	check(choisie("CreationOrigin_IRL") and str(Identite.payload(app).personnage.pays) == "IRL" and str(Identite.payload(app).nation) == "FRA", "Pays d'origine à part de la nationalité")
 	var autre := node("CreationOriginOther") as OptionButton
+	check(autre.text == "AUTRE" and autre.selected == -1 and autre.get_theme_icon("arrow").get_width() >= 8, "« Autre » avec sa flèche")
+	for k in autre.item_count: if autre.get_item_text(k) == "AUTRE": check(false, "« Autre » : une ligne du menu ne fait rien")
 	var nz := -1
 	for k in autre.item_count: if autre.get_item_text(k) == "NOUVELLE-ZÉLANDE": nz = k
-	check(nz > 0, "« Nouvelle-Zélande » dans « Autre »")
-	if nz > 0:
+	check(nz >= 0, "« Nouvelle-Zélande » dans « Autre »")
+	if nz >= 0:
 		autre.select(nz); autre.item_selected.emit(nz)
 		await settle()
 		check(choisie("CreationOriginOther") and str(Identite.payload(app).personnage.pays) == "NZL", "« Autre » choisit le pays")
@@ -479,6 +493,7 @@ func personnage() -> void:
 	Identite._changer(app, "club", int(club.id))
 	await settle(12)
 	check(node("CreationPersoCrest") != null and node("CreationPersoCapCrest") != null, "Club de cœur : écusson sur la tenue et la casquette")
+	initiales(club, "1920")
 	check(Perso.couleurs(app, etat(), "club")[0] != Perso.NEUTRE_1, "Club de cœur : ses couleurs")
 	var habit := node("CreationPersoOutfitDrawing") as Control
 	if node("CreationPersoCrest") != null: check(habit.get_global_rect().encloses((node("CreationPersoCrest") as Control).get_global_rect()), "L'écusson est sur le vêtement")
@@ -489,7 +504,14 @@ func personnage() -> void:
 	for format: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await taille(format.x, format.y)
 		tenue("%d × %d · personnage rempli" % [format.x, format.y])
+		initiales(club, str(format.x))
 		await shot("perso-rempli")
+	await taille(1920, 1080)
+	for t: Array in Perso.TENUES:
+		await clic("CreationOutfit_" + str(t[0]))
+		initiales(club, str(t[0]))
+		await shot("perso-ecusson-" + str(t[0]))
+	await clic("CreationOutfit_survetement")
 	# « Au hasard » : tirage dans les listes, ville et spécialités gardées.
 	await taille(1920, 1080)
 	var tirages: Array = []
@@ -518,6 +540,7 @@ func personnage() -> void:
 	etat().genre = "h"
 	etat().visage = "manager-h14"
 	p.surnom = "La Stratège"
+	p.propose = true
 	app._render(false)
 	await settle()
 	check(pilule("CreationNicknameChoice0") == "LE STRATÈGE" and (node("CreationNickname") as LineEdit).text == "Le Stratège" and pilule("CreationAddress_patron") == "PATRON" and pilule("CreationAddress_civilite").begins_with("MONSIEUR "), "Accords au masculin")
@@ -531,6 +554,17 @@ func personnage() -> void:
 	check(Identite.page(app) == "parcours", "Retour au parcours")
 	await press("CreationStepPersona")
 	check(Identite.page(app) == "personnage" and Identite.payload(app).personnage == choisi, "Retour : le personnage est gardé")
+
+## Initiales du club lisibles sur la tenue et sur la casquette.
+func initiales(club: Dictionary, contexte: String) -> void:
+	var abrege := str(load("res://ui/game_skin.gd").identity(club).get("abbr", "XV"))
+	for id in ["CreationPersoCrest", "CreationPersoCapCrest"]:
+		var ecu := node(id) as Control
+		if ecu == null: continue
+		if ecu is TextureRect and ecu.find_children("*", "Label", true, false).is_empty():
+			continue
+		var l: Label = ecu as Label if ecu is Label else ecu.find_children("*", "Label", true, false)[0] as Label
+		check(l.is_visible_in_tree() and l.text == abrege and l.get_theme_font_size("font_size") >= 14, "Initiales %s sur %s (%s, %d px) · %s" % [abrege, id, l.text, l.get_theme_font_size("font_size"), contexte])
 
 ## Tenue des quatre écrans à une taille, avec captures v5-ecrans-<écran>-<largeur>.
 func quatre_ecrans(contexte: String, captures: bool) -> void:

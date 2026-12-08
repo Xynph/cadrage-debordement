@@ -38,11 +38,12 @@ const PAPIER_JOURNAL := Color("efe7d3")
 
 static func perso(e: Dictionary) -> Dictionary:
 	if not e.get("perso") is Dictionary:
-		e.perso = {"surnom": "", "ville": "", "pays": "", "specialites": [], "appel": "coach", "tenue": "survetement", "teinte": "club", "accessoire": "rien"}
+		e.perso = {"surnom": "", "propose": false, "ville": "", "pays": "", "specialites": [], "appel": "coach", "tenue": "survetement", "teinte": "club", "accessoire": "rien"}
 	var p: Dictionary = e.perso
-	# Un surnom proposé suit le genre choisi à « Identité ».
-	for s: Array in SURNOMS:
-		if str(p.surnom) in s: p.surnom = I._accord(e, s[0], s[1])
+	# Un surnom pris dans les propositions suit le genre choisi à « Identité » ; un surnom tapé reste tel qu'écrit.
+	if bool(p.get("propose", false)):
+		for s: Array in SURNOMS:
+			if str(p.surnom) in s: p.surnom = I._accord(e, s[0], s[1])
 	return p
 
 static func pays(e: Dictionary) -> String:
@@ -76,6 +77,7 @@ static func _changer(app: Control, cle: String, valeur: Variant) -> void:
 	var e := I.etat(app)
 	var p := perso(e)
 	p[cle] = valeur
+	if cle == "surnom": p.propose = true
 	if cle == "surnom" and str(valeur).is_empty() and str(p.appel) == "surnom": p.appel = "coach"
 	e.perso_touche = true
 	app._render(false)
@@ -96,6 +98,7 @@ static func au_hasard(app: Control) -> void:
 	var surnoms: Array = [""]
 	for s: Array in SURNOMS: surnoms.append(I._accord(e, s[0], s[1]))
 	p.surnom = tire.call(surnoms)
+	p.propose = true
 	p.pays = tire.call(PAYS_DIRECTS)
 	p.appel = tire.call(["coach", "patron", "prenom", "civilite"])
 	p.tenue = tire.call(TENUES)[0]
@@ -250,7 +253,9 @@ static func _champ(app: Control, cle: String, id: String, largeur: float, libell
 	I._style_champ(champ, _texte_ok(champ.text))
 	champ.text_changed.connect(func(texte: String):
 		var e := I.etat(app)
-		perso(e)[cle] = texte
+		var p := perso(e)
+		p[cle] = texte
+		if cle == "surnom": p.propose = false
 		e.perso_touche = true
 		I._style_champ(champ, _texte_ok(texte))
 		champ.custom_minimum_size.x = _largeur_champ(champ, largeur)
@@ -271,31 +276,38 @@ static func _pilules_surnom(app: Control, choix: HFlowContainer, e: Dictionary) 
 
 static func _pilules_appel(app: Control, choix: HFlowContainer, e: Dictionary) -> void:
 	var actuel := str(perso(e).appel)
+	# Surnom effacé alors qu'on se fait appeler par lui : « Coach » s'allume (retaper un surnom rend l'ancien choix).
+	if actuel == "surnom" and surnom(e).is_empty(): actuel = "coach"
 	for code: String in APPELS:
 		if code == "surnom" and surnom(e).is_empty(): continue
 		var valeur := code
 		choix.add_child(I._pil(libelle_appel(e, code), actuel == code, null, func(): _changer(app, "appel", valeur), "CreationAddress_" + code))
 
-## « Autre » : les nations sans pilule ; la nation choisie dedans s'y affiche avec son drapeau.
+## « Autre ▾ » : les nations sans pilule ; la nation choisie dedans s'y affiche avec son drapeau.
 static func _autres_pays(app: Control, e: Dictionary) -> OptionButton:
 	var autres: Array = I.NATIONS.filter(func(n: Array) -> bool: return not n[0] in PAYS_DIRECTS)
-	var libelles: Array = ["AUTRE"]
-	var choisi := 0
+	var libelles: Array = []
+	var choisi := -1
 	for n: Array in autres:
+		if pays(e) == n[0]: choisi = libelles.size()
 		libelles.append(str(n[2]).to_upper())
-		if pays(e) == n[0]: choisi = libelles.size() - 1
-	var o := I._menu(libelles, choisi, func(k: int):
-		if k > 0: _changer(app, "pays", autres[k - 1][0]), "CreationOriginOther")
+	var o := I._menu(libelles, choisi, func(k: int): _changer(app, "pays", autres[k][0]), "CreationOriginOther")
+	for k in autres.size(): o.set_item_icon(k, Identity.flag_texture(autres[k][1]))
+	# Le titre « Autre » est celui du bouton, pas une ligne du menu.
+	o.select(choisi)
+	if choisi < 0: o.text = "AUTRE"
+	o.accessibility_name = "Autre pays"
 	var dims: Array = I.PILULES["p"]
 	var taille := I._fs(dims[1])
 	o.add_theme_font_override("font", I._police(Charte.TITRE_GRAS, .03, taille))
 	o.add_theme_font_size_override("font_size", taille)
-	I._habiller(o, choisi > 0, null, dims)
+	I._habiller(o, choisi >= 0, null, dims)
 	o.custom_minimum_size.y = maxf(25.0, I._r(dims[0]))
 	o.add_theme_constant_override("icon_max_width", I._ri(1.45))
 	o.add_theme_constant_override("h_separation", I._ri(.5))
-	o.set_meta("choisi", choisi > 0)
-	for k in autres.size(): o.set_item_icon(k + 1, Identity.flag_texture(autres[k][1]))
+	o.add_theme_icon_override("arrow", Tenues.texture(Tenues.svg_fleche(Charte.ENCRE if choisi >= 0 else Charte.CREME, maxi(8, I._ri(.75)))))
+	o.add_theme_constant_override("arrow_margin", I._ri(dims[2]))
+	o.set_meta("choisi", choisi >= 0)
 	return o
 
 static func _vignette_tenue(type: String, nom: String, actif: bool, teintes: Array, action: Callable) -> Button:
@@ -524,6 +536,8 @@ class Pointe extends PanelContainer:
 
 ## La tenue en grand, l'écusson du club de cœur posé dessus, la casquette ou le bonnet à côté.
 class Portant extends Control:
+	## Côté minimal de l'écusson : en dessous, ses initiales passeraient sous 14 px.
+	const COTE_ECUSSON := 56.0
 	var u := 16.0
 	var type := "survetement"
 	var accessoire := "rien"
@@ -546,13 +560,19 @@ class Portant extends Control:
 		image.position = rect.position
 		image.size = rect.size
 
+	## Écusson sur la poitrine, assez grand pour porter les initiales du club (14 px au moins).
 	func _ecusson(nom: String, cle: String, zone: Rect2) -> void:
 		if club.is_empty(): return
 		var place: Array = Tenues.ECUSSONS[cle]
-		var echelle := zone.size.x / Tenues.boite(cle).size.x
-		var cote := float(place[2]) * echelle
-		var centre := zone.position + (Vector2(place[0], place[1]) - Tenues.boite(cle).position) * echelle
-		# Pastille claire derrière : l'écusson reste lisible sur un vêtement de sa propre couleur. Initiales jamais sous 14 px.
+		var v := Tenues.boite(cle)
+		var echelle := zone.size.x / v.size.x
+		var cote := maxf(COTE_ECUSSON, roundf(float(place[2]) * echelle * 1.2))
+		var rayon := roundf(cote * .54)
+		var centre := zone.position + (Vector2(place[0], place[1]) - v.position) * echelle
+		# Jamais à cheval sur la fermeture ou la cravate.
+		var milieu := zone.position.x + (150.0 - v.position.x) * echelle
+		centre.x = minf(centre.x, milieu - rayon) if float(place[0]) < 150.0 else maxf(centre.x, milieu + rayon)
+		# Pastille claire derrière : l'écusson reste lisible sur un vêtement de sa propre couleur.
 		var fond := Panel.new()
 		fond.name = nom + "Patch"
 		fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -562,9 +582,9 @@ class Portant extends Control:
 		style.anti_aliasing = true
 		fond.add_theme_stylebox_override("panel", style)
 		add_child(fond)
-		fond.position = centre - Vector2(cote, cote) * .6
-		fond.size = Vector2(cote, cote) * 1.2
-		var ecu := Base.crest(club, roundi(cote), 14.0)
+		fond.position = centre - Vector2(rayon, rayon)
+		fond.size = Vector2(rayon, rayon) * 2.0
+		var ecu := Base.crest(club, int(cote), 14.0)
 		ecu.name = nom
 		ecu.custom_minimum_size = Vector2.ZERO
 		ecu.tooltip_text = ""
@@ -572,6 +592,30 @@ class Portant extends Control:
 		add_child(ecu)
 		ecu.position = centre - Vector2(cote, cote) / 2.0
 		ecu.size = Vector2(cote, cote)
+
+	## Casquette, trop petite pour un écusson lisible : les initiales du club brodées (ou son blason fourni).
+	func _broderie(nom: String, zone: Rect2) -> void:
+		if club.is_empty(): return
+		var echelle := zone.size.x / Tenues.boite("casquette").size.x
+		var centre := zone.position + Vector2(73, 46) * echelle
+		var blason := Base.crest_texture(club)
+		if blason != null:
+			var cote := 40.0 * echelle
+			_image(nom, blason, Rect2(centre - Vector2(cote, cote) / 2.0, Vector2(cote, cote)))
+			return
+		var clair := c1.get_luminance() < .55
+		var l := Label.new()
+		l.name = nom
+		l.text = str(Base.identity(club).get("abbr", "XV"))
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		l.add_theme_font_size_override("font_size", maxi(14, roundi(zone.size.x * .17)))
+		l.add_theme_color_override("font_color", Charte.CREME if clair else Charte.ENCRE)
+		l.add_theme_color_override("font_outline_color", c1.darkened(.5) if clair else Charte.CREME)
+		l.add_theme_constant_override("outline_size", 3)
+		add_child(l)
+		l.size = l.get_minimum_size()
+		l.position = centre - l.size / 2.0
 
 	func _poser() -> void:
 		for n in get_children():
@@ -591,4 +635,4 @@ class Portant extends Control:
 		var place := Rect2(Vector2(size.x - largeur - .8 * u, 1.2 * u), Vector2(largeur, largeur * boite.size.y / boite.size.x))
 		var px := maxi(8, roundi(largeur))
 		_image("CreationPersoAccessory", Tenues.texture(Tenues.svg_casquette(c1, c2, px) if accessoire == "casquette" else Tenues.svg_bonnet(c1, c2, px)), place)
-		if accessoire == "casquette": _ecusson("CreationPersoCapCrest", "casquette", place)
+		if accessoire == "casquette": _broderie("CreationPersoCapCrest", place)

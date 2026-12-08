@@ -10,7 +10,7 @@ const BOITE_CASQUETTE := Rect2(0, 0, 160, 100)
 const BOITE_BONNET := Rect2(0, 0, 160, 110)
 ## Écusson sur le vêtement : [centre x, centre y, côté] dans le repère du dessin.
 const ECUSSONS := {"costume": [104, 114, 30], "survetement": [197, 94, 40], "polo": [197, 96, 40], "coupevent": [195, 135, 36],
-	"doudoune": [200, 113, 38], "casquette": [97, 43, 28]}
+	"doudoune": [200, 113, 38]}
 
 const MANCHES_COURTES := "M104 22C120 34 180 34 196 22L246 40C262 46 270 56 276 72L298 140L250 158L236 120L236 304C200 314 100 314 64 304L64 120L50 158L2 140L24 72C30 56 38 46 54 40Z"
 const MANCHES_LONGUES := "M104 22C120 34 180 34 196 22L246 40C264 48 272 62 274 84L288 286L252 292L236 140L236 306C200 314 100 314 64 306L64 140L48 292L12 286L26 84C28 62 36 48 54 40Z"
@@ -130,6 +130,11 @@ static func svg_pastilles(c1: Color, c2: Color, hauteur: int) -> String:
 	var cerne := 'stroke="#808080" stroke-opacity="0.7" stroke-width="0.8"'
 	return '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 20 12">' % [roundi(hauteur * 20.0 / 12.0), hauteur] \
 		+ _rond(6, 6, 5.4, "#" + c1.to_html(false), cerne) + _rond(13, 6, 5.4, "#" + c2.to_html(false), cerne) + "</svg>"
+
+## Petite flèche d'un menu (« Autre ▾ »).
+static func svg_fleche(couleur: Color, largeur: int) -> String:
+	return '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 10 6">' % [largeur, roundi(largeur * .6)] \
+		+ _chemin("M0 0H10L5 6Z", "#" + couleur.to_html(false)) + "</svg>"
 
 static func texture(svg: String) -> Texture2D:
 	if _textures.has(svg): return _textures[svg]
