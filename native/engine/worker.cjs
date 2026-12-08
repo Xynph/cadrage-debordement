@@ -43,6 +43,10 @@ const REGLES_PRETS_JOURNAL=1;
 // estimation ; 1 : jeunes sans estimation puis à affiner, estimation du staff, refus sans débit s'il n'y a plus rien à apprendre
 // (nativeReglesRegionJournal, lu par academy.cjs).
 const REGLES_REGION_JOURNAL=1;
+// Salaire maximum proposable au journal (`vSalaireMax`) : 0 (ligne sans marque, moteur de main) : 100 000 € par semaine
+// partout ; 1 : maximum selon le club dans les championnats sans plafond salarial (nativeReglesSalaireMaxJournal, lu par
+// club-budget.cjs, salaireMaxProposable).
+const REGLES_SALAIRE_MAX_JOURNAL=1;
 const {factory:internationalCallups}=require('./international-callups.cjs');
 const factsFile=path.join(__dirname,'player-real-facts.json');
 const playerFactsCatalogue=fs.existsSync(factsFile)?JSON.parse(fs.readFileSync(factsFile,'utf8')):{};
@@ -1154,6 +1158,7 @@ function createBridge(options={}){
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
+    action.vSalaireMax=REGLES_SALAIRE_MAX_JOURNAL;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -2386,6 +2391,8 @@ function createBridge(options={}){
       // Ligne sans marque `vPrets` : commandes de prêt de pro refusées, comme dans le jeu de base.
       ctx.nativeReglesPretsJournal=a.vPrets===REGLES_PRETS_JOURNAL?REGLES_PRETS_JOURNAL:undefined;
       if(regionV!==0&&regionV!==REGLES_REGION_JOURNAL)throw Error('version de l’observation des régions du journal inconnue');
+      if(a.vSalaireMax!==undefined&&a.vSalaireMax!==REGLES_SALAIRE_MAX_JOURNAL)throw Error('version du salaire maximum du journal inconnue');
+      ctx.nativeReglesSalaireMaxJournal=a.vSalaireMax===REGLES_SALAIRE_MAX_JOURNAL?REGLES_SALAIRE_MAX_JOURNAL:0;
       // Version de renvoi inconnue : comme une version des contrats inconnue, les décisions qui précèdent restent reprises.
       if(a.renvoiScoreVersion!==undefined&&a.renvoiScoreVersion!==1)throw Error('version du renvoi après des points invalide');
       ctx.nativeReglesDettesJournal=version;
@@ -2401,7 +2408,7 @@ function createBridge(options={}){
       if(a.pauseReprise===true)mettreDirectReprisEnPause();
       ctx.avecVersionRenvoiScore(a.renvoiScoreVersion,()=>handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a));
      }catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;delete ctx.nativeReglesDateJournal;delete ctx.nativeReglesRegionJournal;delete ctx.nativeBancVersion;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;ctx.nativeReglesPretsJournal=options.pretsPros===true?REGLES_PRETS_JOURNAL:undefined;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;delete ctx.nativeReglesDateJournal;delete ctx.nativeReglesRegionJournal;delete ctx.nativeReglesSalaireMaxJournal;delete ctx.nativeBancVersion;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;ctx.nativeReglesPretsJournal=options.pretsPros===true?REGLES_PRETS_JOURNAL:undefined;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;

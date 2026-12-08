@@ -75,10 +75,12 @@ test('Devis Monde : salaire libre évalué comme les paliers, prime et clause li
       const ref = devis(charge);
       assert.equal(ref.salaireLibre, undefined, 'sans salaire : aucune clé de plus');
       assert.equal(lire('S.affairesTransferts===undefined'), true, 'un devis n’écrit rien');
+      // Maximum du club (championnat sans plafond) : sous 100 000 € et au-dessus de chaque palier proposé.
+      assert.ok(ref.salaireMax < 100000 && ref.paliers.every(p => p.salaire <= ref.salaireMax), 'paliers sous le maximum du club : ' + ref.salaireMax);
       for (const p of ref.paliers) {
         const { salaireLibre, ...reste } = devis({ ...charge, salaire: p.salaire });
         assert.deepEqual(reste, ref, 'devis identique hors salaireLibre');
-        assert.deepEqual(salaireLibre, { ...p, bornes: { min: plancher, max: 100000, pas: 100 } }, JSON.stringify(charge) + ' · ' + p.salaire);
+        assert.deepEqual(salaireLibre, { ...p, bornes: { min: plancher, max: ref.salaireMax, pas: 100 } }, JSON.stringify(charge) + ' · ' + p.salaire);
       }
       // Entre deux paliers : accueil défini pour chaque durée, jamais meilleur que le palier au-dessus ni pire que celui d'en dessous.
       const [a, b] = ref.paliers, w = Math.round((a.salaire + b.salaire) / 200) * 100, entre = devis({ ...charge, salaire: w }).salaireLibre;

@@ -52,6 +52,7 @@ module.exports=function nativeModel(){
   // Pré-contrat signé ailleurs (calendrier-mutations.cjs) : plus de prolongation possible.
   const parti=typeof preContratRefusProlongation==='function'?preContratRefusProlongation(p.id):'';
   const renewal={available:!S.live&&!withdrawn&&!parti&&p.contractEnd<contractBase()+2&&careerContractYears(p)>=Math.max(1,p.contractEnd-contractBase()+2),
+   ...(typeof salaireMaxVue==='function'?salaireMaxVue(p,'renew'):{}),
    salary:askingWage(p,'renew'),fee:contractFee(p,'renew'),minYears:Math.max(1,p.contractEnd-contractBase()+2),maxYears:Math.min(3,careerContractYears(p)),
    ...(negotiation?{negotiation}:{}),...(withdrawn?{reason:withdrawnReason}:parti?{reason:parti}:{}),
    // Offre guidée (clauses-contrat.cjs) : prime à la signature et clause libératoire ; rôle promis (role-contrat.cjs, idée 16) : demande et refus pour chacun des quatre rôles.
@@ -90,6 +91,7 @@ module.exports=function nativeModel(){
   const reason=S.live?'Match en cours':calendrierFerme?calendrierFerme:places<=0?'Effectif complet':cash<p.price?'Trésorerie insuffisante':horsBudget?horsBudget:maxYears<1?'Retraite prévue':withdrawn?withdrawnReason:'';
   const available=!S.live&&!calendrierFerme&&places>0&&cash>=p.price&&!horsBudget&&maxYears>=1&&!withdrawn;
   return {...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),id:p.id,name:p.name,pos:p.pos,age:p.age,rating:p.rating,...nativePlayerAttributes(p),
+   ...(typeof salaireMaxVue==='function'?salaireMaxVue(p,'recruit'):{}),
    salary:askingWage(p,'recruit'),fee,minYears:1,maxYears,available,reason,loan:pretPiste(p),...(typeof clausesOffre==='function'?{offre:clausesOffre(p,'recruit')}:{}),...(negotiation?{negotiation}:{}),...(quotaBadge(p)?{quota:quotaBadge(p)}:{}),...(formeRecente(p.id)?{formeRecente:formeRecente(p.id)}:{}),...(typeof roleContratRoles==='function'?{roles:roleContratRoles(source,'recruit')}:{}),...(typeof tonAgentVue==='function'?{agent:tonAgentVue(p.id)}:{})};
  });
  const pair=nextMatch(),l=S.live;

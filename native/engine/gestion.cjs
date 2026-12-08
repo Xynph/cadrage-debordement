@@ -209,6 +209,8 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  // Rôle promis (role-contrat.cjs, idée 16) : Espoir à 21 ans et moins, Appoint refusé par un ambitieux ; le rôle règle la
   // demande de salaire pendant la négociation (+5 % par cran au-dessus du rôle attendu, −4 % par cran en dessous).
   const refusRole=p.role&&typeof roleContratRefus==='function'?roleContratRefus(target,p.role):'';requireThat(!refusRole,refusRole);
+  // Salaire maximum du club (club-budget.cjs) ; un accord d'affaire déjà conclu (primeConvenue) a été vérifié à la proposition.
+  const tropHaut=options?.primeConvenue===undefined&&typeof salaireMaxRefus==='function'?salaireMaxRefus(target,kind,p.salary):'';requireThat(!tropHaut,tropHaut);
   const conditions={role:p.role,clause:extras?.niveau,clauseMontant:extras?.montant,signatureImmediate:true};
   const negocier=()=>{
    if(options?.primeConvenue===undefined)return negotiateContract(p.playerId,kind,p.salary,p.years,conditions);
