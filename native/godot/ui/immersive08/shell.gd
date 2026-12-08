@@ -204,8 +204,6 @@ static func render(app: Control) -> bool:
 		C.fill(canvas,true)
 		app.body.add_child(canvas)
 		canvas_script.build(app,canvas)
-		if app.route == "Calendrier":
-			D.button(canvas,Rect2(1830,147,395,40),"Programme du mois",func(): TrainingMois.ouvrir(app),false,"calendar",true,app.accent,"CalendarShowMonth")
 	elif app.route == "Bureau":
 		var bureau: Control = OfficeCanvas.build(app) if physical.x >= OFFICE_CANVAS_MIN_WIDTH else Office.build(app)
 		app.body.add_child(bureau)
@@ -316,7 +314,7 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 	# Sélections › Feuille de match (04/12/2026) : le même écran que la Composition, pour la sélection.
 	if TacticsNation.active(app): return TacticsNation
 	if app.route == "Calendrier" and Selections.nation_only(app.model): return null
-	if app.route=="Calendrier" and size.x>=1280 and size.y>=720 and app.model.meta.get("leagueId") in ["nationale","champ"]: return Competition
+	if app.route=="Calendrier" and size.x>=1280 and size.y>=720: return Competition
 	if size.x<1920 or size.y<1080:
 		if size.x<RICH_MIN_SIZE.x or size.y<RICH_MIN_SIZE.y or app.route not in RICH_FROM_720P: return null
 	if _is_training(app): return Training
