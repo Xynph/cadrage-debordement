@@ -4,7 +4,8 @@ extends SceneTree
 ## chaque choix est enregistré par le moteur (compteur n/23) ; à 23, « Jouer » part. L'onglet est l'écran Composition du club
 ## (terrain, banc, candidats, glisser-déposer) paramétré pour la sélection, avec un réglage de feuille en deux choix propre à
 ## la sélection, et le Niveau des convoqués lisible (04/12/2026).
-## CD_FEUILLE_SELECTION_CAPTURES=<dossier> (lancement fenêtré) : captures 1280×720 et 2560×1440 de la feuille partielle.
+## CD_FEUILLE_SELECTION_CAPTURES=<dossier> (lancement fenêtré) : captures 1280×720, 1920×1080 et 2560×1440 de la feuille
+## partielle puis de la proposition du staff.
 
 const Parcours = preload("helpers/contextual_flow.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
@@ -170,10 +171,12 @@ func tester() -> void:
 	jouer = noeud("NationalPlayMatch") as Button
 	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 10/23", "Feuille partielle : Jouer inactif")
 	lettres_avant_survol()
+	await noms_des_convoques()
 	await mini_fiche_et_liberer()
 	await donnees_convoques()
 	await captures()
 	await fiche_convoque()
+	await entete_comme_au_club()
 
 	# Feuille de 23 (premier joueur libre à chaque place) : Jouer actif et le match part.
 	var choix: Dictionary = app.model.international.choicesBySlot
@@ -199,6 +202,43 @@ func tester() -> void:
 	if not await attendre_moteur(): return
 	var apres: Variant = app.model.international.get("currentManagedFixture")
 	verifier(not apres is Dictionary or apres.get("result") != null, "Match de la sélection joué")
+
+## En-tête comme au club (07/12/2026) : pastilles de la feuille, bandeau du match, « Proposition du staff » en un clic ; la
+## saison du club close ne fige pas la feuille de la sélection.
+func entete_comme_au_club() -> void:
+	await vue_feuille()
+	for nom: String in ["TacticsValidity", "TacticsCountStarters", "TacticsCountBench", "TacticsCountFrontRow", "TacticsFixtureHome", "TacticsFixtureAway", "TacticsFixtureCompetition", "TacticsFixtureDate", "TacticsFixturePlace"]:
+		verifier(noeud(nom) != null, "En-tête de la feuille : " + nom)
+	verifier(_contient(noeud("TacticsValidity"), "Incomplète"), "Feuille partielle : « Incomplète »")
+	verifier(noeud("LineupJiffNotice") == null, "Pas de quota du championnat sur la feuille de la sélection")
+	var phase: Variant = app.model.meta.get("phase")
+	app.model.meta.phase = "ended"
+	app._render()
+	for i in 5: await process_frame
+	var staff := noeud("NationalSheetStaff") as Button
+	var maillot := noeud("LineupSlot01") as Button
+	var premier := str(Array(app.model.international.feuille.lineup)[0])
+	verifier(staff != null and not staff.disabled, "Saison du club close : « Proposition du staff » active")
+	verifier(maillot != null and maillot.make_payload.is_valid() and maillot.make_payload.call(premier, 0) != null, "Saison du club close : un maillot se glisse encore")
+	app.model.meta.phase = phase
+	app._render()
+	for i in 5: await process_frame
+	staff = noeud("NationalSheetStaff") as Button
+	if staff == null: return
+	var propose: Dictionary = app.model.international.sheet
+	var attendu: Array = Array(propose.lineup) + Array(propose.reserves)
+	staff.pressed.emit()
+	if not await attendre_moteur(): return
+	var statut: Dictionary = app.model.international.get("feuille", {})
+	verifier(Array(statut.lineup) + Array(statut.reserves) == attendu, "Un clic : la proposition du staff est enregistrée")
+	await vue_feuille()
+	verifier(int(statut.compte) == 23 and _contient(noeud("TacticsValidity"), "Valide") and _contient(noeud("TacticsCountStarters"), "XV 15/15") and _contient(noeud("TacticsCountBench"), "Banc 8/8"), "Proposition complète : pastilles Valide, XV 15/15, Banc 8/8 (%d)" % int(statut.compte))
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await capture_unique("feuille-selection-staff-%dx%d.png" % [taille.x, taille.y], taille)
+
+func _contient(racine: Node, texte: String) -> bool:
+	if racine == null: return false
+	return racine.find_children("*", "Label", true, false).any(func(l: Node): return (l as Label).text == texte)
 
 ## Maquette A (07/12/2026) : la liste de la feuille (banc et hors groupe) est le premier onglet du panneau.
 func vue_feuille() -> void:
@@ -613,7 +653,7 @@ func captures() -> void:
 	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
 	DirAccess.make_dir_recursive_absolute(dossier)
 	await vue_feuille()
-	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		DisplayServer.window_set_size(taille)
 		root.size = taille
 		for i in 20: await process_frame
@@ -633,3 +673,23 @@ func captures() -> void:
 	root.size = Vector2i(1920, 1080)
 	DisplayServer.window_set_size(root.size)
 	for i in 5: await process_frame
+
+## Convocations > « Mes convoqués » du sélectionneur seul : chaque ligne montre le nom du joueur (colonne JOUEUR vide
+## jusqu'au 08/12/2026 pour un joueur hors effectif et hors marché).
+func noms_des_convoques() -> void:
+	app.management_ui["international_section"] = "callups"
+	app._navigate("Sélections")
+	for i in 10: await process_frame
+	var noms := {}
+	for camp_nation: Dictionary in app.model.international.get("callups", []):
+		for p: Dictionary in camp_nation.get("players", []):
+			noms["ConvocJoueur_" + str(p.id).replace(":", "_").validate_node_name()] = str(p.name)
+	var lignes := app.find_children("ConvocJoueur_*", "Control", true, false)
+	var lisibles := 0
+	for ligne: Node in lignes:
+		for n: Node in ligne.find_children("*", "Control", true, false):
+			if (n is Label or n is Button) and str(n.get("text")) == str(noms.get(str(ligne.name), "")) and (n as Control).size.x >= 60:
+				lisibles += 1
+				break
+	verifier(not lignes.is_empty() and lisibles == lignes.size(), "Mes convoqués : nom lisible sur chaque ligne (%d/%d)" % [lisibles, lignes.size()])
+	await retour_feuille()

@@ -3,6 +3,7 @@
 // strictement, écrit dans S.identiteManager, projeté dans meta.identiteManager, conservé à la reprise et à l'export ;
 // carrière sans identité : aucune clé, et la même carrière au bit près avec ou sans identité (aucun tirage du hasard).
 // Atelier du visage : réglages contrôlés (version 2), tout ce que propose un calque est accepté, aucun effet de jeu.
+// Personnage : champ facultatif `personnage` à listes fermées, absent = rien d'écrit, présent = aucun effet de jeu.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -101,6 +102,38 @@ const base = {
   }
 }
 
+// Écran « Personnage » : champ facultatif, listes fermées, contrôle strict.
+const perso = {
+  surnom: 'La Stratège', ville: 'Oloron', pays: 'FRA', specialites: ['melee', 'video'], appel: 'surnom',
+  tenue: 'survetement', teinte: 'club', accessoire: 'casquette',
+};
+{
+  const avec = modif => identite.valider({ ...base, personnage: { ...perso, ...modif } }, identite.DEBUT_CARRIERE);
+  const refus = (modif, motif) => assert.throws(() => avec(modif), motif);
+  assert.equal('personnage' in identite.valider(base, identite.DEBUT_CARRIERE), false, 'sans personnage : écrit comme avant');
+  assert.deepEqual(avec({}).personnage, { ...perso, specialites: ['video', 'melee'] }, 'ordre d’écriture stable');
+  assert.equal(avec({}).version, 1);
+  assert.deepEqual(avec({ surnom: '', ville: '', appel: 'coach', specialites: [] }).personnage.specialites, []);
+  for (const [cle, liste] of [['appel', identite.APPELS], ['tenue', identite.TENUES], ['teinte', identite.TEINTES], ['accessoire', identite.ACCESSOIRES], ['pays', identite.NATIONS]]) {
+    for (const v of liste) assert.equal(avec({ [cle]: v }).personnage[cle], v, cle + ' ' + v);
+    refus({ [cle]: 'autre' }, /invalide/);
+  }
+  assert.deepEqual(avec({ specialites: [...identite.SPECIALITES].reverse() }).personnage.specialites, [...identite.SPECIALITES]);
+  refus({ surnom: '<b>' }, /surnom/);
+  refus({ surnom: 'A'.repeat(25) }, /surnom/);
+  refus({ surnom: 12 }, /surnom/);
+  refus({ surnom: '' }, /appel/);
+  refus({ ville: ' Oloron' }, /ville/);
+  refus({ specialites: ['melee', 'melee'] }, /spécialités/);
+  refus({ specialites: ['sieste'] }, /spécialités/);
+  refus({ specialites: 'melee' }, /spécialités/);
+  refus({ extra: 1 }, /extra/);
+  const sansVille = { ...perso };
+  delete sansVille.ville;
+  assert.throws(() => identite.valider({ ...base, personnage: sansVille }, identite.DEBUT_CARRIERE), /ville manquant/);
+  for (const p of [null, undefined, [], 'x']) assert.throws(() => identite.valider({ ...base, personnage: p }, identite.DEBUT_CARRIERE), /personnage/);
+}
+
 const ouvrir = dataDir => createBridge({ dataDir, seed: 4242, now: 1794315600000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true });
 const sansIdentite = m => JSON.parse(JSON.stringify(m));
 const dossiers = [];
@@ -157,6 +190,20 @@ try {
   const rr = ouvrir(r.dataDir);
   assert.deepEqual(rr.handle({ id: 1, command: 'snapshot', payload: {} }).model.meta.identiteManager.visage.reglages, reglages, 'réglages conservés à la reprise');
   rr.close();
+  // Personnage : même carrière que sans identité, projeté et conservé à la reprise ; refusé = pas de carrière.
+  const q = carriere();
+  const refusPerso = q.brut('new_career', { ...payload, manager: { ...base, personnage: { ...perso, tenue: 'cape' } } });
+  assert.equal(refusPerso.ok, false); assert.match(refusPerso.error, /Identité du manager invalide/);
+  assert.equal(q.call('snapshot').meta.hasCareer, false, 'personnage refusé : pas de carrière');
+  const habille = q.call('new_career', { ...payload, manager: { ...base, genre: 'h', prenom: 'Jules', visage: { type: 'banque', id: 'manager-h15' }, personnage: perso } });
+  assert.deepEqual(habille.meta.identiteManager.personnage, { ...perso, specialites: ['video', 'melee'] });
+  assert.equal('personnage' in homme.meta.identiteManager, false, 'sans personnage : aucune clé');
+  egal(sans, habille, 'personnage : aucun effet sur la carrière');
+  q.call('save');
+  q.bridge.close();
+  const qq = ouvrir(q.dataDir);
+  assert.deepEqual(qq.handle({ id: 1, command: 'snapshot', payload: {} }).model.meta.identiteManager.personnage.surnom, 'La Stratège', 'personnage conservé à la reprise');
+  qq.close();
   // Reprise : l'identité est conservée.
   b.call('save');
   b.bridge.close();

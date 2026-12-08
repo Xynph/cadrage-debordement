@@ -258,6 +258,8 @@ func _mettre_a_l_echelle() -> void:
 	_plaques_cle = ""
 	_poser_plaques(_live().get("teams", []))
 	if is_instance_valid(_menu_panneau): _placer_menu()
+	# La fenêtre des réglages se reconstruit à la nouvelle taille.
+	if _page_sorte == "reglages": _actualiser_page.call_deferred()
 
 ## Qui a le ballon : en 3D, la phrase d'état de l'écran 14 passe sous le bandeau, sur panneau, avec le liseré
 ## du club nommé en tête ; la phrase de la bande s'efface (elle revient telle quelle à l'entracte).

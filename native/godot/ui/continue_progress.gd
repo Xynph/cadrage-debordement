@@ -23,6 +23,7 @@ signal stop_requested
 signal ouverture_demandee(cible: Dictionary)
 
 const Charte = preload("res://ui/charte.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 ## Fond ou filet invisible.
 const RIEN := Color(Charte.PANNEAU, 0.0)
 const MONTHS := ["JANV.", "FÉVR.", "MARS", "AVRIL", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
@@ -839,6 +840,8 @@ func _blesses() -> int:
 ## Prochain match du club à partir du jour affiché : blasons (qui reçoit à gauche), délai, adversaire, jour, lieu, heure.
 func _show_next() -> void:
 	var f := _prochain_match()
+	var amical := _prochain_amical(f)
+	if not amical.is_empty(): f = amical
 	_sheet.visible = not f.is_empty()
 	if f.is_empty(): return
 	var d := str(f.get("date", "")).left(10)
@@ -1131,10 +1134,12 @@ func _remplir_repos() -> void:
 	for child in _repos.get_children():
 		_repos.remove_child(child)
 		child.queue_free()
-	var f := _prochain_match()
+	var officiel := _prochain_match()
+	var amical := _prochain_amical(officiel)
+	var f := officiel if amical.is_empty() else amical
 	if not f.is_empty(): _repos.add_child(_repos_match(f))
 	var a := _derniere_nouvelle()
-	if a.is_empty(): a = _affiche_du_club(f)
+	if a.is_empty(): a = _affiche_du_club(officiel)
 	if not a.is_empty():
 		_repos.add_child(_intertitre("À la une", "ContinueProgressIdleNewsHead"))
 		_repos.add_child(_repos_une(a))
@@ -1204,6 +1209,7 @@ func _repos_match(f: Dictionary) -> Control:
 			centre.add_child(ligne)
 			var lieu := Label.new()
 			_style_label(lieu, ("terrain neutre" if bool(f.get("neutral", false)) else ("domicile" if _domicile(f) else "extérieur")).to_upper(), 14, Charte.IVOIRE_3, Charte.TITRE_GRAS, HORIZONTAL_ALIGNMENT_CENTER)
+			if str(f.get("competitionId", "")) == "amical": lieu.text = "AMICAL · " + lieu.text
 			lieu.name = "ContinueProgressIdlePlace"
 			centre.add_child(lieu)
 			continue
@@ -1382,8 +1388,20 @@ func _repos_une(a: Dictionary) -> Control:
 	return carte
 
 
-## Dates des amicaux de la préparation en cours (La reprise), saison en cours seulement.
+## Prochain amical (adversaire connu) quand il précède le prochain match officiel ; {} sinon.
+func _prochain_amical(officiel: Dictionary) -> Dictionary:
+	for f: Dictionary in Amicaux.liste(_model):
+		var d := str(f.get("date", ""))
+		if bool(f.get("played", false)) or d < _today: continue
+		return f if officiel.is_empty() or d < str(officiel.date).left(10) else {}
+	return {}
+
+
+## Dates des amicaux de la préparation en cours (La reprise), saison en cours seulement : celles des amicaux figés
+## dès qu'ils le sont.
 func _amicaux() -> Array:
+	var figes := Amicaux.liste(_model)
+	if not figes.is_empty(): return figes.map(func(f: Dictionary): return str(f.get("date", "")))
 	var vie: Variant = _model.get("clubLife")
 	var r: Variant = vie.get("reprise") if vie is Dictionary else null
 	if not r is Dictionary or not bool(r.get("available", false)) or bool(r.get("nextSeason", false)): return []
@@ -1403,8 +1421,10 @@ func _a_venir(prochain: Dictionary) -> Array:
 		var d := str(f.get("date", "")).left(10)
 		if bool(f.get("played", false)) or d < _today or d == deja: continue
 		out.append({"date": d, "match": f})
+	var figes := {}
+	for f: Dictionary in Amicaux.liste(_model): figes[str(f.get("date", ""))] = f
 	for d: String in _amicaux():
-		if d >= _today: out.append({"date": d, "match": {}})
+		if d >= _today and d != deja and not bool(figes.get(d, {}).get("played", false)): out.append({"date": d, "match": figes.get(d, {})})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.date) < str(b.date))
 	return out
 
@@ -1414,7 +1434,8 @@ func _repos_ligne(e: Dictionary) -> Control:
 	var f: Dictionary = e.get("match", {})
 	var d := str(e.date)
 	var ligne := PanelContainer.new()
-	ligne.name = "ContinueProgressIdleUpcoming" if not f.is_empty() else "ContinueProgressIdleFriendly"
+	var amical := f.is_empty() or str(f.get("competitionId", "")) == "amical"
+	ligne.name = "ContinueProgressIdleFriendly" if amical else "ContinueProgressIdleUpcoming"
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.custom_minimum_size = Vector2(0, 58)
 	var fond := StyleBoxFlat.new()
@@ -1450,6 +1471,7 @@ func _repos_ligne(e: Dictionary) -> Control:
 		titre = str(G.club_name(rival))
 		var morceaux := PackedStringArray(["terrain neutre" if bool(f.get("neutral", false)) else ("domicile" if _domicile(f) else "extérieur")])
 		if str(f.get("kickoffLocal", "")).length() == 5: morceaux.append(str(f.kickoffLocal))
+		if amical: morceaux.insert(0, "amical")
 		sous = _majuscule(" · ".join(morceaux))
 	else:
 		cadre.add_child(_picto("ball", Charte.PERTE, 20))

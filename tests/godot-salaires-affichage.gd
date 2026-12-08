@@ -131,8 +131,10 @@ func finances() -> void:
 				for repere: String in ["FinanceSeasonBudgetIncome", "FinanceSeasonBudgetCosts"]:
 					var pastille := nom(repere) as Control
 					verifier(pastille != null and carte != null and pastille.is_visible_in_tree() and carte.get_global_rect().encloses(pastille.get_global_rect()), "Budget de saison : %s reste affiché dans la carte à 1280×720" % repere)
-		var debit := "−" + G.euros(finance.get("weeklyWages", 0))
-		verifier(debit in textes(nom("FinanceDue")), "%s : l’échéance datée reste un débit de %s" % [onglet, debit])
+		if onglet == "summary":
+			# Les échéances datées sont sur la Synthèse ; le Budget (cascade, 07/12/2026) garde le débit hebdomadaire ci-dessus.
+			var debit := "−" + G.euros(finance.get("weeklyWages", 0))
+			verifier(debit in textes(nom("FinanceDue")), "%s : l’échéance datée reste un débit de %s" % [onglet, debit])
 	await ouvrir_finances("transfers")
 	valeur_et_unite(nom("FinanceTransferPayroll"), masse.players_weekly, "Finances · Transferts")
 	await ouvrir_finances("wages")

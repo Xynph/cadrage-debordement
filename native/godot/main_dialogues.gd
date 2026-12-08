@@ -156,6 +156,11 @@ static func notice(m: Control, title: String, text: String, acquitter: Callable 
 	d.popup_centered(Vector2i(620,190))
 
 static func clear_dialogs(m: Control) -> void:
+	# Le générique des crédits (page plein cadre) se referme avec les fenêtres.
+	var generique := m.get_node_or_null("CreditsPage")
+	if generique != null:
+		m.remove_child(generique)
+		generique.queue_free()
 	for child in m.get_children():
 		if child is AcceptDialog and child!=m.file_dialog:
 			if is_instance_valid(m.navigation_controller) and m.navigation_controller.is_suspended_reader(child): continue

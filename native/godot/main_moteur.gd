@@ -29,7 +29,7 @@ const ManagerPlanning = preload("res://ui/manager_planning.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
-const READ_ONLY_COMMANDS := ["club_sheet", "national_edition"]
+const READ_ONLY_COMMANDS := ["club_sheet", "match_sheet", "national_edition"]
 
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
@@ -203,7 +203,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if is_instance_valid(m.root_content) and m.decision_feedback != null:
 			var feedback_button: Button = m.root_content.find_child("DecisionFeedbackButton", true, false)
 			if feedback_button != null: m.decision_feedback.refresh_control(feedback_button)
-		if m.last_command in ["recruit","extend_contract"] and m.model.get("meta",{}).get("negotiation") is Dictionary:
+		# Prolongation envoyée depuis la discussion (fenêtre ContractOffer restée ouverte) : la réponse est dans son fil.
+		var discussion_ouverte: bool = m.last_command == "extend_contract" and m.get_node_or_null("ContractOffer") != null
+		if m.last_command in ["recruit","extend_contract"] and not discussion_ouverte and m.model.get("meta",{}).get("negotiation") is Dictionary:
 			var offer: Dictionary = m.model.meta.negotiation
 			m.notice("La réponse du joueur", str(offer.get("message","La négociation est enregistrée.")))
 		if m.last_command=="promote_cover" and m.model.meta.get("coverage") is Dictionary:

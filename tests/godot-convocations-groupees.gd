@@ -1,5 +1,6 @@
 extends SceneTree
-## Sélections › Convocations et Disponibilités en format B (choix de Léo, 05/12/2026) : joueurs groupés par sélection sous
+## Sélections › Disponibilités : grille « Match par match » depuis le 07/12/2026 (une ligne par joueur, barre de sa sélection).
+## Sélections › Convocations en format B (choix de Léo, 05/12/2026) : joueurs groupés par sélection sous
 ## un bandeau (drapeau, nom, nombre, dates, état), page fixe (seule la liste défile), carte « JOUEURS CONVOQUÉS » au
 ## compte juste (joueurs uniques réellement absents à la date du jour : rassemblements en cours + tournée d'été encore
 ## en cours, un joueur une seule fois ; un rentré n'est ni compté ni listé), libellés de « Fenêtres internationales » sans
@@ -174,6 +175,28 @@ func verifier_convocations(f: Dictionary, taille: Vector2i) -> void:
 			retour.pressed.emit()
 			await settle()
 
+## Grille « Match par match » (07/12/2026), qui remplace les groupes par sélection sur Disponibilités : une ligne par joueur
+## attendu, la barre de SA sélection (drapeau, nom, dates, état), « Confirmé », nom = lien vers la fiche avec son (i).
+func verifier_grille_nation(vue: Control, nation: String, nom: String, attendus: Array, tournee: bool, etiquette: String) -> void:
+	var barres := vue.find_children("DispoSelection_%s_*" % nation.validate_node_name(), "Button", true, false)
+	check(barres.size() == attendus.size(), etiquette + " · une barre par joueur de la sélection (%d / %d)" % [barres.size(), attendus.size()])
+	for id: String in attendus:
+		var lignes := vue.find_children("InternationalAbsence_" + id.replace(":", "_"), "PanelContainer", true, false)
+		check(lignes.size() == 1, etiquette + " · %s : une seule ligne (%d)" % [id, lignes.size()])
+		if lignes.size() != 1: continue
+		var ligne := lignes[0] as Control
+		var barre := ligne.find_child("DispoSelection_%s_*" % nation.validate_node_name(), true, false) as Button
+		check(barre != null and barre.is_visible_in_tree() and barre.get_meta("genre") == "convoque", etiquette + " · %s : barre de sa sélection" % id)
+		if barre != null:
+			check(nom in barre.tooltip_text and "→" in barre.tooltip_text and "En sélection" in barre.tooltip_text, etiquette + " · %s : sélection, dates et état (%s)" % [id, barre.tooltip_text])
+			check(("Tournée d’été" in barre.tooltip_text) == tournee, etiquette + " · %s : tournée d'été distinguée" % id)
+			check(not barre.find_children("*", "TextureRect", true, false).is_empty(), etiquette + " · %s : drapeau" % id)
+		var convocation := ligne.find_child("Convocation", true, false) as Control
+		check(convocation != null and "Confirmé" in textes(convocation), etiquette + " · %s : « Confirmé »" % id)
+		var lien := ligne.find_child("InternationalAbsencePlayer_" + id.replace(":", "_"), true, false) as Button
+		check(lien != null, etiquette + " · %s : nom cliquable vers la fiche" % id)
+		if lien != null: check(not lien.find_children("CarteJoueurInfo_*", "", true, false).is_empty(), etiquette + " · %s : (i) de la mini-fiche" % id)
+
 func verifier_disponibilites(f: Dictionary, taille: Vector2i) -> void:
 	var etiquette := "Disponibilités %dx%d" % [taille.x, taille.y]
 	await aller("availability")
@@ -186,11 +209,12 @@ func verifier_disponibilites(f: Dictionary, taille: Vector2i) -> void:
 	check(tuile_retour != null and "19" in str(textes(tuile_retour)) and not "—" in textes(tuile_retour), etiquette + " · « Retour attendu » renseigné (%s)" % [str(textes(tuile_retour)) if tuile_retour != null else "absente"])
 	var groupes := {f.A: f.groupes[f.A], f.B: f.groupes[f.B], f.C: f.tournee}
 	for nation: String in groupes:
-		var groupe := vue.find_child("DispoNation_" + nation.validate_node_name(), true, false) as Control
-		check(groupe != null and groupe.is_visible_in_tree(), etiquette + " · groupe %s" % nation)
-		if groupe == null: continue
-		verifier_bandeau(groupe.find_child("DispoBandeau_" + nation.validate_node_name(), true, false) as Control, str(f.noms[nation]), (groupes[nation] as Array).size(), etiquette + " · " + nation)
-		verifier_lignes(groupe, "InternationalAbsence_", groupes[nation], etiquette + " · " + nation)
+		verifier_grille_nation(vue, nation, str(f.noms[nation]), groupes[nation], nation == f.C, etiquette + " · " + nation)
+	# Les pressentis de la vraie carrière ont leur propre ligne ; les convoqués sont les barres « convoque ».
+	var parties := vue.find_children("DispoSelection_*", "Button", true, false).filter(func(x): return x.get_meta("genre") == "convoque")
+	check(parties.size() == ABSENTS, etiquette + " · %d convoqués listés (%d)" % [ABSENTS, parties.size()])
+	for exclu: String in [f.rentre, f.pas_libere]:
+		check(parties.filter(func(x): return str(x.name).ends_with("_" + exclu.validate_node_name())).is_empty(), etiquette + " · ni le rentré ni le non libéré (%s)" % exclu)
 
 ## Page fixe : la page ne défile pas, seul SelectionsListeDefile (la liste) a le droit de défiler, et il existe.
 func verifier_page_fixe(section: String, taille: Vector2i) -> void:

@@ -231,7 +231,7 @@ function factory(){
     if(t.plafonne&&contractRulesVersion()>=2){
      const signe=player(t.id);
      if(t.role)roleContratPoser(signe,t.role,false);
-     clausesPoser(signe,{niveau:t.clause||'sans',montant:t.clauseMontant});
+     clausesPoser(signe,{niveau:t.clause||'sans',montant:t.clauseMontant,...(t.clauseDepart===true?{depart:true}:{})});
     }
    }}
   check(ok,'Décision refusée : vérifie la phase, le joueur, le budget ou les tentatives restantes.');validate(S);return {supportDecision:command};
