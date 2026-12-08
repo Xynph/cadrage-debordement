@@ -1,4 +1,4 @@
-extends "res://ui/contextual/apres_match_classement.gd"
+extends "res://ui/contextual/apres_match_finisseurs.gd"
 ## Après-match (design/ux/15-apres-match.md ; choix de Léo du 19/11/2026 : « verdict en tête » avec le classement
 ## complet de la division). Posé par la vue du direct (live_view.gd) une fois tout le match montré et avant la
 ## validation du résultat : bandeau vestiaire, pastille V/N/D en pilule et score, les trois raisons du « Pourquoi » avec
@@ -7,7 +7,7 @@ extends "res://ui/contextual/apres_match_classement.gd"
 ## Tout ce qui ressemble à un lien ouvre un écran du jeu par `director.consulter(cible)` (match_immersed laisse alors
 ## naviguer ; « Continuer » de la coque ou Espace ramène ici). Aucune donnée inventée : une donnée absente est omise.
 ## Données : `live.direct` (pourquoi, hommeDuMatch, marques, notes, journee, statsRows, camp) et le modèle.
-## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← apres_match.gd.
+## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← finisseurs ← apres_match.gd.
 
 func _ready() -> void:
 	name = "ApresMatch"
@@ -24,7 +24,8 @@ func _reconstruire() -> void:
 	var vue := get_viewport_rect().size
 	_e = clampf(minf(vue.x / 1920.0, vue.y / 1080.0), 0.5, 2.0)
 	var cle := JSON.stringify([vue, detail, _live().get("score"), _live().get("finished"), _direct().get("pourquoi"), _direct().get("hommeDuMatch"), _direct().get("marques"),
-		_journee(), _direct().get("notes"), _direct().get("statsRows"), _live().get("events", []).size(), _fixture().get("label"), phrase_gabi(), bilan_touche()])
+		_journee(), _direct().get("notes"), _direct().get("statsRows"), _live().get("events", []).size(), _fixture().get("label"), phrase_gabi(), bilan_touche(),
+		page_finisseurs, [] if _entres().is_empty() else [_finisseurs().get("entres"), _finisseurs().get("bilan"), _live().get("lineup"), _live().get("reserves"), _live().get("numeros")]])
 	if cle == _cle: return
 	_cle = cle
 	_indexer_clubs()
@@ -37,6 +38,9 @@ func _reconstruire() -> void:
 	_fil_flux = null
 	_fil_court = false
 	_autres = null
+	_droite = null
+	_gauche = null
+	if _entres().is_empty(): page_finisseurs = false
 	# Anthracite satiné, comme toutes les fenêtres du match 2D (accord de Léo via le directeur, 30/11).
 	var fond := ColorRect.new()
 	fond.color = MenuJoueur.PAL.fond
@@ -44,6 +48,10 @@ func _reconstruire() -> void:
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
 	MenuJoueur.fond_plein(fond)
+	if page_finisseurs:
+		_page_des_finisseurs(self)
+		_finir_construction()
+		return
 	var colonne := _v(16)
 	colonne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(colonne)
@@ -78,11 +86,15 @@ func _reconstruire() -> void:
 		gauche.add_child(vide_bas)
 		_gabi(gauche)
 	_colonne_classement(_droite)
+	_finir_construction()
+	_ajuster.call_deferred()
+	_focus_valider.call_deferred()
+
+## Raisons d'indisponibilité sur les liens et état des commandes, quelle que soit la page construite.
+func _finir_construction() -> void:
 	for b: Node in find_children("*", "BaseButton", true, false):
 		if b.has_meta("indisponible") and not (b as Control).tooltip_text.begins_with(str(b.get_meta("indisponible"))): _aide(b, (b as Control).tooltip_text)
 	if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
-	_ajuster.call_deferred()
-	_focus_valider.call_deferred()
 
 func _focus_valider() -> void:
 	if is_instance_valid(bouton_valider) and bouton_valider.is_inside_tree() and bouton_valider.is_visible_in_tree(): bouton_valider.grab_focus()

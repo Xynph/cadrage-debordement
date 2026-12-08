@@ -27,6 +27,7 @@ const PersonName = preload("res://ui/person_name.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Entete = preload("res://ui/immersive08/tactics_entete.gd")
 const Onglets = preload("res://ui/immersive08/tactics_onglets.gd")
+const Finisseurs = preload("res://ui/immersive08/tactics_finisseurs.gd")
 ## Hauteur du gabarit (unités) ; largeur 2248 comme toutes les pages de la coque.
 const HAUTEUR := 1305.0
 ## Composition en petite fenêtre (1280 × 720) : un peu plus courte, la page ne défile pas (seule la liste défile).
@@ -46,7 +47,8 @@ class PageComposition extends Control:
 
 static func hauteur(app: Control) -> float:
 	var composition := Selection.nation(app) or (SousPages.actuelle(app).is_empty() and Onglets.actuel(app) == 0)
-	return HAUTEUR_COMPACTE if composition and C.dense() else HAUTEUR
+	# Finisseurs tient aussi sans défilement en petite fenêtre.
+	return HAUTEUR_COMPACTE if (composition or Onglets.actuel(app) == 5) and C.dense() else HAUTEUR
 
 static func build(app: Control, canvas: Control = null) -> Control:
 	var page := PageComposition.new()
@@ -124,6 +126,7 @@ static func _place_a_corriger(app: Control) -> int:
 ## Onglets du chapitre Tactique et pastilles Plan / Défense (→ Consignes).
 static func _onglets(app: Control, page: Control) -> void:
 	var onglets := [[0, "Composition"], [1, "Consignes"], [2, "Phases arrêtées"], [4, "Entraînement"]]
+	if Finisseurs.disponible(app): onglets.insert(3, [5, "Finisseurs"])
 	var x := 0.0
 	for onglet: Array in onglets:
 		var index: int = onglet[0]
@@ -132,6 +135,10 @@ static func _onglets(app: Control, page: Control) -> void:
 		x += largeur + 6
 	var fin_alertes := Onglets.alertes(app, page, x + 24, 137)
 	D.line(page, Vector2(0, 176), Vector2(2248, 176), Charte.FILET)
+	# Finisseurs : les trois plans prennent la place des pastilles Plan et Défense.
+	if Onglets.actuel(app) == 5:
+		Finisseurs.plans(app, page)
+		return
 	var tactique: Dictionary = app.model.get("tactics", {})
 	Entete.plan(app, page, _libelle(tactique.get("attacks", []), tactique.get("attack")), _libelle(tactique.get("defenses", []), tactique.get("defense")), fin_alertes if Onglets.actuel(app) == 0 else -1.0)
 

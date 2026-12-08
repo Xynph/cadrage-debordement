@@ -54,6 +54,8 @@ var director: Node
 var model: Dictionary = {}
 ## Sous-page « Voir plus » (statistiques, notes de ton XV, journal) à la place du verdict, avec retour.
 var detail := false
+## Sous-page « Les finisseurs » (apres_match_finisseurs.gd), à la place de tout le verdict, avec retour.
+var page_finisseurs := false
 var bouton_valider: Button
 var _cle := ""
 var _e := 1.0
@@ -104,6 +106,16 @@ func issue() -> String:
 	var c := _camp()
 	if score.size() < 2: return "nul"
 	return "victoire" if int(score[c]) > int(score[1 - c]) else ("defaite" if int(score[c]) < int(score[1 - c]) else "nul")
+
+## Banc de finisseurs du match (`live.finisseurs`, absent pour les anciens matchs).
+func _finisseurs() -> Dictionary:
+	var f: Variant = _live().get("finisseurs")
+	return f if f is Dictionary else {}
+
+## Nos remplaçants entrés en jeu ; vide : la sous-page « Les finisseurs » n'est proposée nulle part.
+func _entres() -> Array:
+	var e: Variant = _finisseurs().get("entres")
+	return e if e is Array else []
 
 func _journee() -> Dictionary:
 	var j: Variant = _direct().get("journee")

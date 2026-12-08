@@ -353,6 +353,8 @@ func _page() -> void:
 	load("res://ui/contextual/match_banc_fm.gd").poser(self, barre, page)
 	# Bouton « Express » (consignes en un clic), juste avant « Cris ».
 	load("res://ui/contextual/match_consignes_express.gd").poser(self, barre)
+	# Bouton « Banc » : la fenêtre des vagues de finisseurs.
+	load("res://ui/contextual/match_vagues.gd").poser(self, barre)
 	_page_d3(page)
 
 ## Pied : les raccourcis de l'écran et où trouver ce qui n'y est pas (vitesse, autres matchs).
@@ -961,6 +963,8 @@ func repeindre() -> void:
 	if banc_fm != null: banc_fm.rafraichir()
 	var express := get_node_or_null("MatchExpress")
 	if express != null: express.rafraichir()
+	var vagues := get_node_or_null("MatchVagues")
+	if vagues != null: vagues.rafraichir()
 	_remplir_journee(model, direct, equipes)
 	if is_instance_valid(multiplex_b): multiplex_b.rafraichir()
 	_remplir_bonus(model, live, direct)

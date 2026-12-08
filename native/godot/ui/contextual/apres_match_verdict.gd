@@ -92,7 +92,13 @@ func _pourquoi(parent: VBoxContainer) -> void:
 	var plus := _lien("Voir plus : statistiques, notes, journal →", {"kind": "detail", "ouvert": true}, 15, true)
 	plus.name = "ApresMatchVoirPlus"
 	plus.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	parent.add_child(plus)
+	var liens := _h(28)
+	parent.add_child(liens)
+	liens.add_child(plus)
+	if not _entres().is_empty():
+		var banc := _lien("Les finisseurs →", {"kind": "detail", "ouvert": true, "page": "finisseurs"}, 15, true)
+		banc.name = "ApresFinisseursLien"
+		liens.add_child(banc)
 	_touche(parent)
 
 ## Le relevé strict existe seulement sur les rencontres du manager enregistrées avec le compteur de lancers.
