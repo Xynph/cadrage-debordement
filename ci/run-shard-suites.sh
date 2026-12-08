@@ -70,6 +70,8 @@ budget() {
   # Les autres réserves longues sont provisoires après les timeouts observés sur
   # 42891746395, sans retirer de contrôle.
   case "$1" in
+    # Carrières Monde sur plusieurs passages (train du 08/12/2026) : coupées au délai par défaut de 180 s sur le runner.
+    tests/devenus-passages.cjs|tests/imprevus-carriere.cjs) echo 900s ;;
     tests/world-worker-season.cjs) echo 1200s ;;
     tests/native-manager-career-worker.cjs) echo 900s ;;
     # Mobilité du manager (ex-tests/manuel) : saison lue dans la sauvegarde générée avant les suites (étape « Générer la sauvegarde de fin de saison »,
