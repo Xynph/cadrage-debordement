@@ -38,7 +38,7 @@ const attendus = new Map(Object.entries(audites).flatMap(([role, titres]) => tit
 const ambigus = new Set([
   'Talent Identification & Development Manager', 'Directeur sportif adjoint', 'Academy Nutritionist', 'Pathway Nutritionist',
   'Massage Therapist', 'Masseur', 'Responsabile return-to-play', 'General Manager of Performance',
-  'General Manager, High Performance', 'Personal Development Manager', 'Personal Development Manager - RPI',
+  'General Manager, High Performance', 'Personal Development Manager',
   'Professional Development Manager', 'Exercise specialist', 'Senior Therapist', 'Team Assistant', 'Assistant Manager',
   'Manager Assistant', 'Pôle Performance', 'Head of Rugby', 'Head of Talent Management', 'Head of Athlete Health and Development',
   'Head of Culture and Technical Director', 'Development Director', 'Skills and Performance Coach',

@@ -13,8 +13,9 @@
    }
   },
   "native/engine/staff-registry.json": {
-   "sha256": "df2298b123c4ab6dfe2d3e62d563380cb72d2c32b783183fbeb20a7094acaee1",
+   "sha256": "08970c88467f3f98b0a342be7900869b5e078e92b0cc0f7d88352a6c2da80eef",
    "sources": {
+    "data/names/fonctions-staffs-v1.json": "f82515324319d34552cd8bb7a32bd798c378e88d8c9bcdc1bb7f1dfd1ec4b29a",
     "data/names/noms-staffs-v1.json": "ec2e7fece122c6b975a0f91b42978b725ad27c662243b4bac6efc632049f631f",
     "data/staff/verified.json": "e89d26f84ddd08e0b994f98a03b6e265be97f64936d59c73df633e5f5706c6c5"
    }
