@@ -150,11 +150,14 @@ function factory(){
   const s=etat();if(!s)return null;
   if(!actif(s))return {available:false,max:MAX,services:[],salaireSemaine:0,coutObservation:OBSERVATION};
   const r=repartition(s),vise=cibles(s),attendu=niveauAttendu(s),ids=list=>list.map(p=>p.id),verrou=[...verrous(s).values()];
+  // Candidats libres capables de tenir un poste de chaque service (« Recruter » de l'organigramme) : lecture seule.
+  const libres=s.staffCareer.people.flat().filter(p=>p&&p.clubId===null).map(p=>({id:p.id,postes:completion.capabilities(p.roleLabel||p.role),service:serviceDuRole(p.role)}));
+  const candidats=sv=>libres.filter(p=>p.postes.length?p.postes.some(f=>sv.fonctions.includes(f)):p.service===sv.id).map(p=>p.id);
   const services=SERVICES.map(sv=>{
    const x=r[sv.id],minimum=sv.fonctions.reduce((n,f)=>n+completion.MINIMUM[f],0),couverts=sv.fonctions.reduce((n,f)=>n+Math.min(completion.MINIMUM[f],x.fonctions[f].length),0);
    // Règle C : la cible affichée ne descend pas sous les renforts encore sous contrat au forfait (plancher).
    const plancher=verrou.filter(v=>v===sv.id).length,cible=Math.max(vise[sv.id],plancher);
-   return {id:sv.id,minimum,cible,plancher,max:MAX,occupes:couverts+x.enPlus.length,vises:minimum+cible,
+   return {id:sv.id,minimum,cible,plancher,max:MAX,candidats:candidats(sv),occupes:couverts+x.enPlus.length,vises:minimum+cible,
     fonctions:sv.fonctions.map(f=>({cle:f,minimum:completion.MINIMUM[f],ids:ids(x.fonctions[f])})),enPlus:ids(x.enPlus),surnombre:ids(x.surnombre),
     bonus:{type:sv.bonus,parPoste:sv.parPoste,total:Math.round(x.enPlus.length*sv.parPoste*1000)/1000},
     salaire:{parPoste:sv.salaire,semaine:postesPayes(s,x).length*sv.salaire,affiche:{parPoste:salaireAffiche(s,sv.salaire),semaine:salaireAffiche(s,postesPayes(s,x).length*sv.salaire)}},avis:avis(s,sv,x,attendu)};

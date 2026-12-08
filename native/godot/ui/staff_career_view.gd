@@ -267,8 +267,18 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 	_employment(app, acces)
 	if int(reading.get("tab", 0)) != 1:
 		bouton(acces, "Recruter un membre →", func():
-			reading.tab = 1; reading.page = 0; reading.search = ""; reading.scroll = 0
+			reading.tab = 1; reading.page = 0; reading.search = ""; reading.scroll = 0; reading.service = ""
 			app._render(), "StaffRecruitOpen")
+	# Candidats d'un seul service (« Recruter » de l'organigramme) : liste donnée par le moteur, filtre retiré d'un clic.
+	var service_voulu := str(reading.get("service", "")) if int(reading.get("tab", 0)) == 1 else ""
+	var candidats_service: Array = []
+	for s: Dictionary in app.model.get("clubLife", {}).get("staffServices", {}).get("services", []):
+		if str(s.id) == service_voulu: candidats_service = s.get("candidats", [])
+	var filtre_service := [service_voulu if not candidats_service.is_empty() else ""]
+	if not str(filtre_service[0]).is_empty():
+		bouton(acces, "%s ✕" % load("res://ui/immersive08/staff_services.gd").SERVICES.get(service_voulu, {}).get("titre", ""), func():
+			reading.service = ""; reading.page = 0; reading.scroll = 0
+			app._render(), "StaffFiltreService")
 	entete(parent, _salaire_visible(app))
 	var scroll := ScrollContainer.new()
 	scroll.name = "StaffList"
@@ -301,6 +311,8 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 				if int(team.id) == app.selected_staff_club: people = team.members
 		elif tabs.selected == 1: people = data.get("candidates", [])
 		else: people = data.get("retired", [])
+		if tabs.selected == 1 and not str(filtre_service[0]).is_empty():
+			people = people.filter(func(p: Dictionary): return str(p.get("id", "")) in candidats_service)
 		var query := U.fold(search.text).strip_edges()
 		var filtered := people.filter(func(p: Dictionary): return query.is_empty() or U.fold(str(p.name) + " " + str(p.get("roleLabel", p.role))).contains(query))
 		local.page = clampi(int(local.page), 0, maxi(0, ceili(float(filtered.size()) / PAGE_SIZE) - 1))
@@ -322,7 +334,13 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 		paging.visible = filtered.size() > PAGE_SIZE
 	previous.pressed.connect(func(): local.page -= 1; redraw.call())
 	next.pressed.connect(func(): local.page += 1; redraw.call())
-	tabs.item_selected.connect(func(index: int): reading.tab = index; local.page = 0; redraw.call())
+	tabs.item_selected.connect(func(index: int):
+		reading.tab = index; local.page = 0
+		# Changer d'onglet retire le filtre de service.
+		reading.service = ""; filtre_service[0] = ""
+		var puce := acces.get_node_or_null("StaffFiltreService")
+		if puce != null: puce.hide()
+		redraw.call())
 	search.text_changed.connect(func(query: String): reading.search = query; local.page = 0; redraw.call())
 	redraw.call()
 

@@ -186,6 +186,8 @@ func _retour() -> bool:
 	if is_instance_valid(recrutement) and recrutement.is_visible_in_tree():
 		recrutement.pressed.emit()
 		return true
+	# Fiche ou contrat du staff ouverts depuis l'organigramme : Échap y revient (et n'ouvre pas le menu de la carrière).
+	if load("res://ui/immersive08/organigramme.gd").retour(app): return true
 	# Sous-page du Staff (contrat, mentorat, engagements) : Échap revient au staff.
 	var club_retour: Button = app.root_content.find_child("ClubRetour", true, false) as Button
 	if is_instance_valid(club_retour) and club_retour.is_visible_in_tree():

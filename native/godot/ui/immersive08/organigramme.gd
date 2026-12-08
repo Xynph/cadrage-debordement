@@ -1,579 +1,458 @@
 extends RefCounted
-## Club › Organigramme (idée « Organigramme du club », 24/11/2026). Carte du club en cercles : le président et toi au
-## centre, puis le staff réel du club (Staff par service, staff-services.cjs) coloré par service. Survol : le membre
-## ressort, les autres s'estompent. Clic : petite fenêtre visuelle (portrait, rôle, compétences ESTIMÉES en crans, jamais
-## le chiffre du moteur, et ce qu'il a fait récemment en pastilles). À droite, les services en lignes (style Effectif).
-## Mise en page choisie par Léo (option B, 24/11/2026) : un anneau par service, tenu par son responsable, autour du centre.
+## Club › Organigramme (maquette C « les cercles rangés », choix de Léo du 08/12/2026) : les cinq services en cercles
+## autour de toi, sièges vides « + Recruter » ; un clic sur un visage ouvre sa fiche à droite avec les réglages de son
+## service. Sous 1600 px de large, les cercles réduisent et la fiche passe en petite fenêtre. Panneaux :
+## organigramme_fiche.gd ; données : organigramme_donnees.gd ; dessins : organigramme_pieces.gd.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
-const Kit = preload("res://ui/immersive08/tactics_kit.gd")
-const G = preload("res://ui/game_skin.gd")
-const U = preload("res://ui/immersive08/club_ui.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const StaffServices = preload("res://ui/immersive08/staff_services.gd")
-const StaffTable = preload("res://ui/staff_career_view.gd")
-const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const Donnees = preload("res://ui/immersive08/organigramme_donnees.gd")
+const Pieces = preload("res://ui/immersive08/organigramme_pieces.gd")
+const Panneaux = preload("res://ui/immersive08/organigramme_fiche.gd")
 const FenetreVisuelle = preload("res://ui/immersive08/fenetre_visuelle.gd")
-const EntityLink = preload("res://ui/entity_link.gd")
 const VisageManager = preload("res://ui/visage_manager.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const ConversationFiche = preload("res://ui/conversation_fiche.gd")
 
+const CLE := "orga"
 const W := 2248.0
-const CARTE_L := 1580.0
-const CENTRE := Vector2(790, 728)
-## Services : clé, titre, couleur franche, icône (ordre autour du centre).
-const SERVICES := [
-	["direction", "Direction", Color("a88bd6"), "shield"],
-	["coaching", "Entraîneurs", Color("5b9bd5"), "tactic"],
-	["fitness", "Préparation physique", Color("7fbf7a"), "train"],
-	["medical", "Médical", Color("d9634f"), "heart"],
-	["club", "Recrutement et club", Color("e0a04a"), "search"],
-]
-const RECRUTEMENT := "Responsable du recrutement"
-const RESPONSABLES := ["director", "assistant", "fitnessLead", "doctor", "scout"]
-const MOTS := ["Faible", "Moyen", "Correct", "Bon", "Excellent"]
-const SOINS := ["doctor", "physio", "rehab"]
-const ZONES := {"forwards": "Avants", "backs": "Arrières", "defence": "Défense"}
+const HAUT_Y := 214.0
+const H_CARTE := 1136.0
+const L_CARTE := 1580.0
+const LARGE_MINI := 1600.0
+const ANGLES := {"direction": -90.0, "coaching": -18.0, "fitness": 54.0, "medical": 126.0, "club": 198.0}
+## Au plus huit sièges autour du responsable ; au-delà, « +N » ouvre tout le service.
+const SIEGES := 8
 
-static func _service(id: String) -> Array:
-	for s: Array in SERVICES:
-		if s[0] == id: return s
-	return SERVICES[4]
+static func etat(app: Control) -> Dictionary:
+	if not app.management_ui.get(CLE) is Dictionary: app.management_ui[CLE] = {}
+	return app.management_ui[CLE]
 
-static func _rang_service(id: String) -> int:
-	for i in SERVICES.size():
-		if SERVICES[i][0] == id: return i
-	return SERVICES.size()
+static func compact(app: Control) -> bool:
+	return app.get_viewport_rect().size.x < LARGE_MINI
 
-# --- Données ---------------------------------------------------------------------------------------------------------
-
-## Direction du club (président, directeur sportif) : la même que la fiche du club et les courriers (moteur
-## club-directions.cjs), lue dans la projection Staff par service, déjà là au premier affichage. Aucune lecture
-## demandée au moteur : sa réponse reconstruirait la page et fermerait une fenêtre ouverte. La forme récente vient de la
-## fiche du club si elle est déjà en mémoire.
-static func _fiche(app: Control) -> Dictionary:
-	var direction: Variant = StaffServices.projection(app).get("direction", {})
-	if not direction is Dictionary: direction = {}
-	var fiche := ClubSheet.cached(app, int(app.model.club.id))
-	var nom := func(cle: String) -> String:
-		var v: Variant = direction.get(cle)
-		if v == null or str(v).strip_edges().is_empty(): v = fiche.get(cle)
-		return str(v).strip_edges() if v != null else ""
-	return {"president": nom.call("president"), "director": nom.call("director"), "table": fiche.get("table") if fiche.get("table") is Dictionary else {}}
-
-static func _billetterie_id(app: Control) -> String:
-	var fans: Variant = U.strategy(app.model).get("fans", {})
-	var t: Variant = fans.get("ticketing", {}) if fans is Dictionary else {}
-	var par: Variant = t.get("estimatedBy") if t is Dictionary else null
-	if par is Dictionary and par.get("person") is Dictionary: return str(par.person.get("id", ""))
-	return ""
-
-static func _service_du_role(role: String) -> String:
-	match role:
-		"coach", "assistant": return "coaching"
-		"fitness": return "fitness"
-		"medical": return "medical"
-	return "club"
-
-## Membres de l'organigramme : {p, cle, service, role, rang (1 responsable, 2 équipe), tags}.
-static func membres(app: Control) -> Array:
-	var out: Array = []
-	var fiche := _fiche(app)
-	var club_id := int(app.model.club.id)
-	var directeur: String = fiche.director
-	if not directeur.is_empty():
-		out.append({"p": {"id": "ds-%d" % club_id, "name": directeur, "age": 52}, "cle": "director", "service": "direction", "role": "Directeur sportif", "rang": 1, "tags": [], "direction": true})
-	var billet := _billetterie_id(app)
-	var vus := {}
-	var ajouter := func(p: Dictionary, cle: String, service: String, role: String, tags: Array) -> void:
-		var id := str(p.get("id", ""))
-		if id.is_empty() or vus.has(id): return
-		vus[id] = true
-		# Un seul directeur sportif, celui de la direction du club : le membre du staff qui en portait le titre est affiché
-		# « Responsable du recrutement » par le moteur (projection seulement) et rangé au Recrutement sur la carte.
-		if str(p.get("roleLabel", "")) == RECRUTEMENT and cle != "scout":
-			cle = ""
-			service = "club"
-			role = RECRUTEMENT
-		var rang := 1 if cle in RESPONSABLES and not out.any(func(e: Dictionary): return e.cle == cle) else 2
-		var t := tags.duplicate()
-		if id == billet:
-			t.append("billetterie")
-			rang = 1
-		out.append({"p": p, "cle": cle, "service": service, "role": role, "rang": rang, "tags": t})
-	if not StaffServices.projection(app).is_empty():
-		var par := StaffServices.repartition(app)
-		for s: Dictionary in StaffServices.projection(app).get("services", []):
-			for f: Dictionary in s.get("fonctions", []):
-				for p: Dictionary in par.get(str(f.cle), []): ajouter.call(p, str(f.cle), str(s.id), str(StaffServices.FONCTIONS.get(str(f.cle), p.get("roleLabel", ""))).get_slice(" · ", 0), [])
-			for cle_plus in ["enplus:", "surnombre:"]:
-				for p: Dictionary in par.get(cle_plus + str(s.id), []): ajouter.call(p, "", str(s.id), str(p.get("roleLabel", "")), ["enplus"])
-	for p: Dictionary in StaffServices.membres(app):
-		ajouter.call(p, "", _service_du_role(str(p.get("role", ""))), str(p.get("roleLabel", "")), [])
-	out.sort_custom(func(a: Dictionary, b: Dictionary): return _rang_service(a.service) < _rang_service(b.service) if a.service != b.service else int(a.rang) < int(b.rang))
-	return out
-
-## Estimation du staff (crans 1-5) : jamais le niveau exact ; marge d'un cran pour un membre arrivé cette saison.
-static func estimation(p: Dictionary, saison: int) -> Array:
-	if p.get("level") == null: return [0, 0]
-	var n := clampi(roundi((float(p.level) - 35.0) / 10.0), 1, 5)
-	var marge := 1 if int(p.get("entrySeason", saison - 1)) >= saison else 0
-	return [n, mini(5, n + marge)]
-
-static func _experience(p: Dictionary) -> int:
-	var age := int(p.get("age", 0))
-	if age <= 0: return 0
-	return 1 if age <= 32 else 2 if age <= 38 else 3 if age <= 45 else 4 if age <= 54 else 5
-
-# --- Pièces dessinées ------------------------------------------------------------------------------------------------
-
-## Barres de signal : crans estimés pleins, marge d'incertitude estompée.
-class Crans extends Control:
-	var n := 0
-	var haut := 0
-	var couleur := Charte.IVOIRE
-	func _draw() -> void:
-		var l := size.x / 5.0
-		for i in 5:
-			var h := size.y * (0.36 + 0.16 * i)
-			var c := Charte.FILET
-			if i < n: c = couleur
-			elif i < haut: c = Color(couleur, .35)
-			draw_rect(Rect2(i * l + l * .14, size.y - h, l * .72, h), c)
-
-## Disque du portrait : fond rond, visage découpé en rond, anneau à la couleur du service.
-class Anneau extends Control:
-	var couleur := Charte.IVOIRE
-	var epais := 3.0
-	func _draw() -> void:
-		var r := minf(size.x, size.y) / 2.0
-		draw_arc(size / 2.0, r - epais / 2.0, 0, TAU, 64, couleur, epais, true)
-
-class Noeud extends Button:
-	var couleur := Charte.IVOIRE
-	var anneau: Anneau
-	var carte: Control
-	var service := ""
-	func _ready() -> void:
-		flat = true
-		focus_mode = Control.FOCUS_ALL
-		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var rien := StyleBoxEmpty.new()
-		for etat in ["normal", "hover", "pressed", "focus", "hover_pressed"]: add_theme_stylebox_override(etat, rien)
-		pivot_offset = size / 2.0
-		mouse_entered.connect(func(): if carte != null: carte.survoler(self))
-		mouse_exited.connect(func(): if carte != null: carte.survoler(null))
-		focus_entered.connect(func(): if carte != null: carte.survoler(self))
-		focus_exited.connect(func(): if carte != null: carte.survoler(null))
-
-static func disque(parent: Control, zone: Rect2, p: Dictionary, couleur: Color, epais: float = 4.0) -> Anneau:
-	var fond := Panel.new()
-	fond.name = "Disque"
-	var style := StyleBoxFlat.new()
-	style.bg_color = Charte.PANNEAU_3
-	style.set_corner_radius_all(int(zone.size.x * C.density))
-	fond.add_theme_stylebox_override("panel", style)
-	fond.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(fond)
-	D.place(fond, zone)
-	var visage := p.duplicate(true)
-	visage.portraitRole = "staff"
-	var portrait := G.portrait_lazy(0, C.px(zone.size.x), visage)
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait.tooltip_text = ""
-	fond.add_child(portrait)
-	D.place(portrait, Rect2(Vector2(0, zone.size.y * .04), zone.size))
-	var a := Anneau.new()
-	a.couleur = couleur
-	a.epais = epais * C.density
-	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(a)
-	D.place(a, zone)
-	return a
-
-## Toile de la carte : guides (anneaux ou bulles), liens, et survol commun à tous les nœuds.
-class Carte extends Control:
-	var liens: Array = []      # [de, vers, couleur, ids (Array)]
-	var guides: Array = []     # [centre, rayon, couleur, plein]
-	var noeuds: Array = []
-	var actif: Noeud = null
-	var service_actif := ""
-	func survoler(n: Noeud) -> void:
-		actif = n
-		service_actif = ""
-		_appliquer()
-	func surligner(service: String) -> void:
-		actif = null
-		service_actif = service
-		_appliquer()
-	func _appliquer() -> void:
-		for n: Noeud in noeuds:
-			if not is_instance_valid(n): continue
-			var vif: bool = (actif == null and service_actif.is_empty()) or n == actif or (not service_actif.is_empty() and n.service == service_actif)
-			n.modulate = Color(1, 1, 1, 1.0 if vif else .32)
-			n.scale = Vector2.ONE * (1.14 if n == actif else 1.0)
-			n.z_index = 2 if n == actif else 0
-			if n.anneau != null:
-				n.anneau.epais = (7.0 if n == actif else 4.0) * C.density
-				n.anneau.couleur = n.couleur.lightened(.25) if n == actif else n.couleur
-				n.anneau.queue_redraw()
-		queue_redraw()
-	func _draw() -> void:
-		var k := C.density
-		for g: Array in guides:
-			var pts := PackedVector2Array()
-			for i in 97: pts.append((g[0] + Vector2(cos(TAU * i / 96.0) * g[1], sin(TAU * i / 96.0) * g[2])) * k)
-			if g[4]: draw_colored_polygon(pts, g[3])
-			else: draw_polyline(pts, g[3], 2.0 * k, true)
-		for l: Array in liens:
-			var ids: Array = l[3]
-			var vif: bool = (actif == null and service_actif.is_empty()) or (actif != null and actif.name in ids) or (not service_actif.is_empty() and l[4] == service_actif)
-			var c: Color = l[2]
-			draw_line(l[0] * k, l[1] * k, Color(c, .75 if vif and (actif != null or not service_actif.is_empty()) else .3 if vif else .08), (4.0 if vif and actif != null else 2.0) * k, true)
-
-# --- Entrée ----------------------------------------------------------------------------------------------------------
+## Échap sur la fiche (ou le contrat) ouverte depuis l'organigramme : retour à l'organigramme.
+static func retour(app: Control) -> bool:
+	if app.route != "Staff": return false
+	var lecture: Variant = app.management_ui.get("staff")
+	var fiche := str(lecture.get("navigation_id", "")) if lecture is Dictionary else ""
+	var page: Variant = app.management_ui.get("club_page")
+	if fiche.is_empty() and not (page is Dictionary and page.get("kind") == "contrat"): return false
+	var navigation: Node = app.get("navigation_controller")
+	if not is_instance_valid(navigation) or int(navigation.cursor) < 1: return false
+	var avant: Dictionary = navigation.history[int(navigation.cursor) - 1]
+	if str(avant.get("route", "")) != "Club" or str(avant.get("reading", {}).get("ui", {}).get("immersive08_club_tab", "")) != "organigramme": return false
+	return navigation.revenir()
 
 static func build(app: Control, corps: Control) -> void:
-	var gens := membres(app)
-	var carte := Carte.new()
+	var gens := Donnees.membres(app)
+	var serre := compact(app)
+	var largeur := W if serre else L_CARTE
+	_entete(app, corps)
+	var fond := D.rect(corps, Rect2(0, HAUT_Y, largeur, H_CARTE), Charte.PANNEAU, 24)
+	fond.name = "OrgaFond"
+	fond.mouse_filter = Control.MOUSE_FILTER_PASS
+	var carte := Pieces.Carte.new()
 	carte.name = "OrgaCarte"
 	carte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	corps.add_child(carte)
-	D.place(carte, Rect2(0, 0, CARTE_L, 1244))
-	_disposer(app, carte, gens)
-	_centre(app, carte)
-	_services(app, corps, carte, gens)
+	fond.add_child(carte)
+	D.place(carte, Rect2(0, 0, largeur, H_CARTE))
+	_disposer(app, corps, carte, gens, serre)
+	_vues(app, carte, largeur)
+	var choix := etat(app)
+	if choix.get("id", "") == "" or _membre(gens, str(choix.get("id", ""))).is_empty():
+		var premiers := gens.filter(func(e: Dictionary): return e.service == str(choix.get("service", "coaching")))
+		if premiers.is_empty(): premiers = gens.filter(func(e: Dictionary): return e.service != "direction")
+		if premiers.is_empty(): premiers = gens
+		choix.id = str(premiers[0].p.get("id", ""))
+		if str(choix.get("service", "")).is_empty(): choix.service = str(premiers[0].service)
+	if serre:
+		var bas := C.h(20)
+		carte.add_child(bas)
+		Panneaux.liens(app, bas)
+		D.place(bas, Rect2(24, H_CARTE - 60, 460, 44))
+		if choix.has("fenetre"): _fenetre(app, corps, carte, str(choix.fenetre))
+	else:
+		_colonne(app, corps, carte)
 
-static func _centre(app: Control, carte: Carte) -> void:
-	var fiche := _fiche(app)
-	var nom: String = fiche.president
-	var president := {"p": {"id": "pres-%d" % int(app.model.club.id), "name": nom if not nom.is_empty() else "Président", "age": 61}, "cle": "president", "service": "direction", "role": "Président", "rang": 0, "tags": [], "direction": true}
-	_noeud(app, carte, president, CENTRE + Vector2(-104, 0), 132, "OrgaPresident")
-	var toi := {"p": {"id": "", "name": _nom_manager(app)}, "cle": "manager", "service": "", "role": "Manager", "rang": 0, "tags": []}
-	_noeud(app, carte, toi, CENTRE + Vector2(104, 0), 132, "OrgaManager")
-	carte.liens.append([CENTRE + Vector2(-38, 0), CENTRE + Vector2(38, 0), Charte.IVOIRE, ["OrgaPresident", "OrgaManager"], "direction"])
+static func _membre(gens: Array, id: String) -> Dictionary:
+	for e: Dictionary in gens:
+		if str(e.p.get("id", "")) == id: return e
+	return {}
 
-## Prénom et nom du manager saisis à la création ; « Toi » dans une carrière d'avant.
+## « 18 en poste · … / sem. » et les candidats, à droite des onglets du Club.
+static func _entete(app: Control, corps: Control) -> void:
+	var rangee := C.h(16)
+	rangee.name = "OrgaEntete"
+	rangee.alignment = BoxContainer.ALIGNMENT_END
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corps.add_child(rangee)
+	D.place(rangee, Rect2(1450, 154, W - 1450, 42))
+	var texte := "%d en poste" % StaffServices.membres(app).size()
+	var masse := Donnees.masse(app)
+	if not masse.is_empty(): texte += " · " + masse
+	var l := C.label(texte, 19, Charte.IVOIRE_2, false, 500)
+	l.name = "OrgaEffectif"
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rangee.add_child(l)
+	var carriere: Dictionary = app.model.get("clubLife", {}).get("staffCareer", {})
+	if carriere.get("active", false):
+		var b := Button.new()
+		b.name = "OrgaCandidats"
+		b.text = "Candidats · %d" % carriere.get("candidates", []).size()
+		C.style_bouton_contour(b, 19)
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.pressed.connect(func(): Panneaux.recruter(app, ""))
+		rangee.add_child(b)
+
+## « Vue en cercles » est cet écran ; « Vue en liste » est le tableau de l'onglet Staff (aucun doublon).
+static func _vues(app: Control, carte: Control, largeur: float) -> void:
+	var rangee := C.h(8)
+	rangee.name = "OrgaVues"
+	rangee.alignment = BoxContainer.ALIGNMENT_END
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte.add_child(rangee)
+	D.place(rangee, Rect2(largeur - 380, H_CARTE - 56, 364, 42))
+	for item: Array in [["OrgaVueListe", "Vue en liste", false], ["OrgaVueCercles", "Vue en cercles", true]]:
+		var b := Button.new()
+		b.name = item[0]
+		b.text = item[1]
+		b.toggle_mode = true
+		b.button_pressed = item[2]
+		b.add_theme_font_override("font", C.DISPLAY)
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
+		if item[2]:
+			D.tab_state(b, Vector2(160, 38), true, "")
+			b.icon = null
+		else:
+			C.style_bouton_contour(b, 19)
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		if item[2]: b.pressed.connect(func(): b.set_pressed_no_signal(true))
+		else: b.pressed.connect(func(): Panneaux.recruter(app, "", 0))
+		rangee.add_child(b)
+
+# --- Les cercles ------------------------------------------------------------------------------------------------------
+
+static func _disposer(app: Control, corps: Control, carte: Pieces.Carte, gens: Array, serre: bool) -> void:
+	var largeur := W if serre else L_CARTE
+	var centre := Vector2(largeur / 2.0, 602)
+	var ecart := Vector2(745 if serre else 470, 380)
+	var rayon := Vector2(236 if serre else 205, 192)
+	var moteur := Donnees.services_moteur(app)
+	for s: Array in Donnees.SERVICES:
+		var sid: String = s[0]
+		var a := deg_to_rad(float(ANGLES[sid]))
+		var c := centre + Vector2(cos(a) * ecart.x, sin(a) * ecart.y)
+		var membres := gens.filter(func(e: Dictionary): return e.service == sid)
+		var libres: Array = Donnees.postes_libres(moteur.get(sid, {}))
+		carte.liens.append([centre, c, s[2], sid])
+		carte.guides.append([c, rayon.x, rayon.y, s[2], sid])
+		var titre := _titre(app, corps, carte, s, c - Vector2(0, rayon.y), membres.size(), moteur.get(sid, {}))
+		_cercle(app, corps, carte, s, c, rayon, membres, libres, titre, serre)
+	_toi(app, carte, centre)
+
+## Pastille du service posée sur le haut du cercle : nom, effectif, note moyenne en lettre. Clic : ses réglages.
+static func _titre(app: Control, corps: Control, carte: Pieces.Carte, s: Array, haut: Vector2, nombre: int, moteur: Dictionary) -> Rect2:
+	var sid: String = s[0]
+	var texte := "%s %d" % [str(s[1]).to_upper(), nombre]
+	var moyenne := int(moteur.get("avis", {}).get("moyenne", 0))
+	var corps_px := maxi(C.plancher, C.px(20))
+	var l := C.EXTRA_BOLD.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_px).x / C.density
+	var h := maxf(36.0, C.EXTRA_BOLD.get_height(corps_px) / C.density + 4.0)
+	var pastille := h - 8.0
+	var large := l + 36.0 + (pastille + 8.0 if moyenne > 0 else 0.0)
+	var zone := Rect2(haut.x - large / 2.0, haut.y - h / 2.0, large, h)
+	var b := Button.new()
+	b.name = "OrgaCercle_" + sid
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var style := C.box(Charte.PANNEAU, s[2], Charte.RAYON_PILULE, 0)
+	style.set_border_width_all(maxi(1, C.px(2)))
+	for etat_bouton: String in ["normal", "pressed"]: b.add_theme_stylebox_override(etat_bouton, style)
+	var survol := style.duplicate() as StyleBoxFlat
+	survol.bg_color = Charte.PANNEAU_3
+	b.add_theme_stylebox_override("hover", survol)
+	b.add_theme_stylebox_override("focus", survol)
+	b.accessibility_name = "%s · %d" % [s[1], nombre]
+	b.pressed.connect(func(): _choisir_service(app, corps, carte, sid))
+	b.mouse_entered.connect(func(): carte.surligner(sid))
+	b.mouse_exited.connect(func(): carte.surligner(""))
+	carte.add_child(b)
+	D.place(b, zone)
+	var mot := D.text(b, 18, h / 2.0 + C.EXTRA_BOLD.get_height(corps_px) / C.density * .32, texte, 20, s[2], 800, l + 4)
+	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if moyenne > 0:
+		var lettre: Dictionary = ConversationFiche.lettre_staff(moyenne)
+		Notation.pastille(b, large - pastille - 5.0, h / 2.0, int(lettre.bas), pastille, "OrgaCercleLettre")
+	return zone
+
+## Un visage ou un siège : {genre (membre, vide, plus), e, lignes [[texte, taille, couleur]], d}.
+static func _siege(genre: String, e: Dictionary, lignes: Array, d: float) -> Dictionary:
+	var large := d
+	var haut := d + 2.0
+	for ligne: Array in lignes:
+		var px := maxi(C.plancher, C.px(ligne[1]))
+		large = maxf(large, C.font(700).get_string_size(str(ligne[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x / C.density + 6.0)
+		haut += C.font(700).get_height(px) / C.density * .9
+	return {"genre": genre, "e": e, "lignes": lignes, "d": d, "taille": Vector2(large, haut)}
+
+static func _boite(s: Dictionary, point: Vector2) -> Rect2:
+	return Rect2(point - Vector2(s.taille.x / 2.0, s.d / 2.0), s.taille)
+
+## Place les sièges autour du responsable sans qu'aucun visage ni mot n'en recouvre un autre ; réduit le nombre de
+## sièges montrés (le reste passe dans « +N ») tant qu'il le faut.
+static func _placer(sieges: Array, tete: Dictionary, rayon: Vector2, titre: Rect2, c: Vector2) -> Array:
+	var occupe: Array = [_boite(tete, c + Vector2(0, -14)), Rect2(titre.position, titre.size)]
+	var k := sieges.size()
+	# D'abord tout à l'intérieur du cercle ; sinon un mot peut mordre un peu sur le bas de l'anneau.
+	for essai: Array in [[.68, -4.0], [.62, -4.0], [.56, -4.0], [.74, -4.0], [.68, 20.0], [.74, 20.0], [.80, 20.0]]:
+		var part: float = essai[0]
+		var marge: float = essai[1]
+		for phase: float in [.5, .0, .25, .75]:
+			var points: Array = []
+			var libre := true
+			var rects: Array = occupe.duplicate()
+			for i in k:
+				var t := deg_to_rad(-90.0 + (i + phase) * 360.0 / k)
+				var point := c + Vector2(cos(t) * rayon.x * part, sin(t) * rayon.y * part)
+				var r := _boite(sieges[i], point)
+				if r.end.y > minf(c.y + rayon.y + marge, H_CARTE - 4.0) or rects.any(func(o: Rect2): return o.grow(-1.0).intersects(r.grow(-1.0))):
+					libre = false
+					break
+				rects.append(r)
+				points.append(point)
+			if libre: return points
+	return []
+
+static func _cercle(app: Control, corps: Control, carte: Pieces.Carte, s: Array, c: Vector2, rayon: Vector2, membres: Array, libres: Array, titre: Rect2, serre: bool) -> void:
+	var sid: String = s[0]
+	var teinte: Color = s[2]
+	var visage := func(e: Dictionary, d: float, avec_role: bool) -> Dictionary:
+		var lignes: Array = [[Donnees.nom_court(str(e.p.get("name", ""))), 17, Charte.IVOIRE]]
+		if avec_role: lignes.append([Donnees.court(e), 15, teinte])
+		return _siege("membre", e, lignes, d)
+	var vide := func(d: float) -> Dictionary: return _siege("vide", {}, [["Recruter", 15, Charte.IVOIRE_2]], d)
+	var autres := membres.slice(1)
+	var vacants := libres.size()
+	if membres.is_empty() and vacants == 0: return
+	var tete: Dictionary = visage.call(membres[0], 86.0, true) if not membres.is_empty() else vide.call(64.0)
+	if membres.is_empty(): vacants -= 1
+	var total := autres.size() + vacants
+	var pose: Array = []
+	var sieges: Array = []
+	var montres := mini(total, SIEGES)
+	while montres >= 0:
+		var d := 56.0 if montres <= 5 else 48.0
+		sieges = []
+		var places := montres - (1 if total > montres else 0)
+		var sieges_vides := mini(vacants, 1 if total > montres else vacants)
+		var places_membres := clampi(places - sieges_vides, 0, autres.size())
+		for i in places_membres: sieges.append(visage.call(autres[i], d, not serre))
+		for i in clampi(places - places_membres, 0, vacants): sieges.append(vide.call(d - 8.0))
+		if total > montres and montres > 0: sieges.append(_siege("plus", {}, [["Voir", 15, Charte.IVOIRE_2]], d))
+		if sieges.is_empty(): break
+		pose = _placer(sieges, tete, rayon, titre, c)
+		if not pose.is_empty(): break
+		montres -= 1
+	_poser(app, corps, carte, s, tete, c + Vector2(0, -14), 0)
+	var reste := total - sieges.filter(func(x: Dictionary): return x.genre != "plus").size()
+	for i in pose.size():
+		_poser(app, corps, carte, s, sieges[i], pose[i], reste)
+
+static func _poser(app: Control, corps: Control, carte: Pieces.Carte, s: Array, siege: Dictionary, point: Vector2, reste: int) -> void:
+	var sid: String = s[0]
+	var teinte: Color = s[2]
+	var d: float = siege.d
+	var zone := _boite(siege, point)
+	var e: Dictionary = siege.e
+	var n := Pieces.Noeud.new()
+	n.couleur = teinte
+	n.service = sid
+	n.carte = carte
+	match str(siege.genre):
+		"membre":
+			n.membre = str(e.p.get("id", ""))
+			n.name = _nom_noeud(carte, e)
+			n.accessibility_name = "%s · %s" % [e.role, e.p.get("name", "")]
+		"vide":
+			n.name = "OrgaVide_%s_%d" % [sid, carte.noeuds.size()]
+			n.accessibility_name = "%s · poste libre · candidats" % s[1]
+		_:
+			n.name = "OrgaPlus_" + sid
+			n.accessibility_name = "%s · %d de plus" % [s[1], reste]
+	carte.add_child(n)
+	D.place(n, zone)
+	n.pivot_offset = n.size / 2.0
+	var gauche := (zone.size.x - d) / 2.0
+	if str(siege.genre) == "membre":
+		n.anneau = Pieces.disque(n, Rect2(gauche, 0, d, d), e.p, teinte, 4.0 if d >= 80 else 3.0)
+		if "billetterie" in e.tags:
+			var pastille := D.rect(n, Rect2(gauche + d * .66, d * .66, d * .36, d * .36), Pastilles.ORANGE, int(d))
+			var icone := C.icon("money", int(d * .24), Charte.PANNEAU)
+			icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pastille.add_child(icone)
+			D.place(icone, Rect2(d * .06, d * .06, d * .24, d * .24))
+	else:
+		var siege_vide := Pointille.new()
+		siege_vide.texte = "+" if str(siege.genre) == "vide" else "+%d" % reste
+		siege_vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		n.add_child(siege_vide)
+		D.place(siege_vide, Rect2(gauche, 0, d, d))
+	_mots(n, siege.lignes, d + 1.0, zone.size.x)
+	match str(siege.genre):
+		"membre": n.pressed.connect(func(): _choisir(app, corps, carte, e))
+		"vide": n.pressed.connect(func(): Panneaux.recruter(app, sid))
+		_: n.pressed.connect(func(): StaffServices._fenetre_service(app, Donnees.services_moteur(app).get(sid, {"id": sid}), StaffServices.repartition(app)))
+	carte.noeuds.append(n)
+
+class Pointille extends Control:
+	var texte := "+"
+	func _draw() -> void:
+		var r := minf(size.x, size.y) / 2.0
+		for i in 14:
+			draw_arc(size / 2.0, r - 2.0, TAU * i / 14.0, TAU * (i + .55) / 14.0, 8, Color(Charte.IVOIRE, .5), maxf(1.0, r * .08), true)
+		var police: Font = C.BOLD
+		var px := maxi(C.plancher, int(r * .8))
+		var l := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		draw_string(police, Vector2(size.x / 2.0 - l / 2.0, size.y / 2.0 + police.get_ascent(px) / 2.0 - police.get_descent(px) / 4.0), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Charte.IVOIRE_2)
+
+static func _mots(n: Control, lignes: Array, haut: float, largeur: float) -> void:
+	var y := haut
+	for ligne: Array in lignes:
+		var px := maxi(C.plancher, C.px(ligne[1]))
+		var police := C.font(700)
+		var l := D.text(n, largeur / 2.0, y + police.get_ascent(px) / C.density * .92, ligne[0], ligne[1], ligne[2], 700, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		y += police.get_height(px) / C.density * .9
+
+## Le président et le premier médecin ont un nom fixe (visite filmée, tests), les autres leur rang.
+static func _nom_noeud(carte: Pieces.Carte, e: Dictionary) -> String:
+	if str(e.cle) == "president": return "OrgaPresident"
+	if str(e.cle) == "doctor" and not carte.noeuds.any(func(n: Node): return n.name == &"OrgaMedecin"): return "OrgaMedecin"
+	return "OrgaMembre_%d" % carte.noeuds.size()
+
+## Prénom et nom du manager saisis à la création ; vide dans une carrière d'avant.
 static func _nom_manager(app: Control) -> String:
 	var identite: Variant = app.model.get("meta", {}).get("identiteManager")
-	if not identite is Dictionary: return "Toi"
-	var nom := ("%s %s" % [identite.get("prenom", ""), identite.get("nom", "")]).strip_edges()
-	return nom if not nom.is_empty() else "Toi"
+	if not identite is Dictionary: return ""
+	return ("%s %s" % [identite.get("prenom", ""), identite.get("nom", "")]).strip_edges()
 
 static func _surnom_manager(app: Control) -> String:
 	var identite: Variant = app.model.get("meta", {}).get("identiteManager")
 	if not identite is Dictionary or not identite.get("personnage") is Dictionary: return ""
 	return str(identite.personnage.get("surnom", ""))
 
-## Un anneau par service, tenu par son responsable, autour du centre.
-static func _disposer(app: Control, carte: Carte, gens: Array) -> void:
-	var rayon := Vector2(520, 335)
-	for i in SERVICES.size():
-		var s: Array = SERVICES[i]
-		var membres_s := gens.filter(func(e: Dictionary): return e.service == s[0])
-		if membres_s.is_empty(): continue
-		var a := -PI / 2.0 + TAU * i / SERVICES.size()
-		var centre := CENTRE + Vector2(cos(a), sin(a)) * rayon
-		var autour := membres_s.size() - 1
-		# Anneau chargé (six membres autour ou plus) : rayon plus grand, les étiquettes ne passent pas sous les voisins.
-		var r := 140.0 if autour <= 5 else 172.0
-		var d := 64.0 if autour <= 6 else 56.0
-		var bord := r + d / 2.0 + 16.0
-		carte.guides.append([centre, bord, bord, Color(s[2], .10), true])
-		carte.guides.append([centre, bord, bord, Color(s[2], .45), false])
-		var nom_tete := _nom(gens, membres_s[0])
-		_noeud(app, carte, membres_s[0], centre, 96, nom_tete)
-		carte.liens.append([CENTRE, centre, s[2], [nom_tete, "OrgaPresident", "OrgaManager"], s[0]])
-		for j in autour:
-			# Membres en haut et sur les côtés de la bulle : le bas reste aux mots du responsable.
-			# Anneau chargé : arc resserré (±120°), les derniers membres restent au-dessus de l'anneau voisin.
-			var demi := 135.0 if autour <= 5 else 120.0
-			var b := -PI / 2.0 + (0.0 if autour == 1 else deg_to_rad(-demi + 2.0 * demi * j / (autour - 1)))
-			var pos := centre + Vector2(cos(b), sin(b)) * r
-			var nom := _nom(gens, membres_s[j + 1])
-			_noeud(app, carte, membres_s[j + 1], pos, d, nom, true)
-			carte.liens.append([centre, pos, s[2], [nom, nom_tete], s[0]])
-
-## Nom du nœud : le premier médecin a un nom fixe (captures), les autres leur rang.
-static func _nom(gens: Array, e: Dictionary) -> String:
-	if e.cle == "doctor" and gens.filter(func(x: Dictionary): return x.cle == "doctor").front() == e: return "OrgaMedecin"
-	return "OrgaMembre_%d" % gens.find(e)
-
-static func _noeud(app: Control, carte: Carte, e: Dictionary, pos: Vector2, d: float, nom: String, compact: bool = false) -> Noeud:
-	var s := _service(str(e.service))
-	var couleur: Color = Charte.IVOIRE if str(e.cle) == "manager" else s[2]
-	var n := Noeud.new()
-	n.name = nom
-	n.couleur = couleur
-	n.service = str(e.service)
+## Toi, au centre : ton visage (ou l'icône), ton nom ; un clic ouvre Carrière.
+static func _toi(app: Control, carte: Pieces.Carte, centre: Vector2) -> void:
+	var d := 156.0
+	var n := Pieces.Noeud.new()
+	n.name = "OrgaManager"
 	n.carte = carte
+	n.couleur = Charte.IVOIRE
+	n.accessibility_name = "Manager · %s" % (_nom_manager(app) if not _nom_manager(app).is_empty() else "Toi")
 	carte.add_child(n)
-	D.place(n, Rect2(pos - Vector2(d, d) / 2.0, Vector2(d, d)))
+	D.place(n, Rect2(centre - Vector2(d, d) / 2.0, Vector2(d, d)))
 	n.pivot_offset = n.size / 2.0
-	if str(e.cle) == "manager":
-		var fond := D.rect(n, Rect2(0, 0, d, d), Charte.PANNEAU_3, int(d))
-		fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# Visage choisi à la création (ui/visage_manager.gd) ; carrières d'avant : l'icône.
-		var visage := VisageManager.texture(app.model)
-		if visage != null:
-			var disque: Control = VisageManager.disque(visage, d, Color.TRANSPARENT, 0.0, "OrgaManagerVisage")
-			# Taille posée par D.place (unités de la carte mises à l'échelle), jamais par un minimum en unités brutes.
-			disque.custom_minimum_size = Vector2.ZERO
-			n.add_child(disque)
-			D.place(disque, Rect2(0, 0, d, d))
-		else:
-			var icone := C.icon("people", int(d * .46), Charte.IVOIRE)
-			icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			n.add_child(icone)
-			D.place(icone, Rect2(d * .27, d * .25, d * .46, d * .46))
-		var a := Anneau.new()
-		a.couleur = couleur
-		a.epais = 4.0 * C.density
-		a.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		n.add_child(a)
-		D.place(a, Rect2(0, 0, d, d))
-		n.anneau = a
+	var halo := D.rect(n, Rect2(-14, -14, d + 28, d + 28), Color(Charte.IVOIRE, .08), int(d))
+	halo.name = "OrgaHalo"
+	D.rect(n, Rect2(0, 0, d, d), Charte.IVOIRE, int(d))
+	var visage := VisageManager.texture(app.model)
+	var nom := _nom_manager(app)
+	if visage != null:
+		var disque: Control = VisageManager.disque(visage, d - 14, Color.TRANSPARENT, 0.0, "OrgaManagerVisage")
+		# Taille posée par D.place (unités de la carte mises à l'échelle), jamais par un minimum en unités brutes.
+		disque.custom_minimum_size = Vector2.ZERO
+		n.add_child(disque)
+		D.place(disque, Rect2(7, 7, d - 14, d - 14))
 	else:
-		n.anneau = disque(n, Rect2(0, 0, d, d), e.p, couleur, 4.0 if d >= 90 else 3.0)
-	if "billetterie" in e.tags:
-		var pastille := D.rect(n, Rect2(d * .68, d * .68, d * .34, d * .34), Pastilles.ORANGE, int(d))
-		pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var icone := C.icon("money", int(d * .22), Charte.ENCRE)
+		var icone := C.icon("people", 40, Charte.PANNEAU)
 		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pastille.add_child(icone)
-		D.place(icone, Rect2(d * .06, d * .06, d * .22, d * .22))
-	var taille_role := 17 if d >= 90 else 16
-	var largeur := 190.0 if not compact else 156.0
-	# Manager d'une carrière d'avant (sans identité) : le rôle seul, comme avant.
-	var nom_court := Kit.casse(str(e.p.get("name", "")), true) if str(e.cle) != "manager" or str(e.p.get("name", "")) != "Toi" else ""
-	# Alignement centré : x est le milieu du texte.
-	# Sur la carte, le titre long du recrutement tient en un mot ; la fenêtre du membre garde le titre entier.
-	var titre := "Recrutement" if str(e.role) == RECRUTEMENT else str(e.role)
-	var role := D.text(n, d / 2.0, d + taille_role + 6, titre.to_upper() if d >= 120 else titre, taille_role, couleur, 800, largeur, HORIZONTAL_ALIGNMENT_CENTER)
-	role.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mots: Array[Label] = [role]
-	if not nom_court.is_empty():
-		var l := D.text(n, d / 2.0, d + taille_role * 2 + 10, nom_court, taille_role - 1, Charte.IVOIRE_2, 600, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+		n.add_child(icone)
+		D.place(icone, Rect2((d - 40) / 2.0, 22, 40, 40))
+		var toi := D.text(n, d / 2.0, 98, "TOI", 28, Charte.PANNEAU, 800, d - 20, HORIZONTAL_ALIGNMENT_CENTER)
+		toi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var role := D.text(n, d / 2.0, 126, "manager", 18, Charte.PANNEAU, 600, d - 20, HORIZONTAL_ALIGNMENT_CENTER)
+		role.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Nom et surnom sous le disque, sur un fond sombre (posés sur les liens).
+	var lignes: Array = []
+	if visage != null: lignes.append(["MANAGER", 15, Charte.IVOIRE_2, ""])
+	if not nom.is_empty(): lignes.append([Donnees.nom_court(nom), 18, Charte.IVOIRE, ""])
+	if not _surnom_manager(app).is_empty(): lignes.append(["« %s »" % _surnom_manager(app), 17, Charte.DORE, "OrgaManagerSurnom"])
+	var y := d + 12.0
+	for ligne: Array in lignes:
+		var px := maxi(C.plancher, C.px(ligne[1]))
+		var police := C.font(700)
+		var large := police.get_string_size(ligne[0], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x / C.density + 18.0
+		var haut := police.get_height(px) / C.density
+		D.rect(n, Rect2(d / 2.0 - large / 2.0, y, large, haut), Color(Charte.PANNEAU, .85), 8)
+		var l := D.text(n, d / 2.0, y + police.get_ascent(px) / C.density, ligne[0], ligne[1], ligne[2], 700, large, HORIZONTAL_ALIGNMENT_CENTER)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mots.append(l)
-	# Surnom choisi au « Personnage » : une ligne de plus sous le nom du manager, seulement s'il y tient en entier.
-	if str(e.cle) == "manager" and not _surnom_manager(app).is_empty():
-		var texte_surnom := "« %s »" % _surnom_manager(app)
-		var s_l := D.text(n, d / 2.0, d + taille_role * 3 + 13, texte_surnom, taille_role - 1, Charte.OR, 600, largeur, HORIZONTAL_ALIGNMENT_CENTER)
-		s_l.name = "OrgaManagerSurnom"
-		s_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if s_l.get_theme_font("font").get_string_size(s_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, s_l.get_theme_font_size("font_size")).x > s_l.size.x: s_l.free()
-	# Sous les membres des anneaux : fond sombre à la largeur des mots (jamais sous un portrait voisin), lisibles même
-	# posés sur le contour de l'anneau.
-	if d < 120:
-		var texte := 0.0
-		for m: Label in mots:
-			var px := m.get_theme_font_size("font_size")
-			texte = maxf(texte, m.get_theme_font("font").get_string_size(m.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x / C.density)
-		var large := minf(largeur, texte + 14.0)
-		var sous := D.rect(n, Rect2(d / 2.0 - large / 2.0, d + 3, large, taille_role * mots.size() + 4 * mots.size() + 8), Color(Charte.NOIR_PANNEAU, .82), 8)
-		sous.name = "OrgaSousTexte"
-		n.move_child(sous, role.get_index())
-	n.accessibility_name = "%s · %s" % [e.role, e.p.get("name", "")]
-	if str(e.cle) == "manager": n.pressed.connect(func(): app._navigate("Carrière"))
-	else: n.pressed.connect(func(): fenetre(app, e))
+		if not str(ligne[3]).is_empty(): l.name = ligne[3]
+		y += haut + 2.0
+	n.pressed.connect(func(): app._navigate("Carrière"))
 	carte.noeuds.append(n)
-	return n
 
-# --- Colonne des services (lignes façon Effectif) ----------------------------------------------------------------------
+# --- Sélection : colonne de droite, ou petite fenêtre --------------------------------------------------------------------
 
-static func _services(app: Control, corps: Control, carte: Carte, gens: Array) -> void:
-	var x0 := CARTE_L + 20.0
-	var largeur := W - x0
-	var titre := Kit.titre(corps, x0 + 8, 250, "Services", 26, 300)
-	titre.name = "OrgaServicesTitre"
-	var saison := int(app.model.get("meta", {}).get("season", 0))
-	var h := 186.0
-	var services_moteur := {}
-	for s: Dictionary in StaffServices.projection(app).get("services", []): services_moteur[str(s.id)] = s
-	var par := StaffServices.repartition(app) if not services_moteur.is_empty() else {}
-	for i in SERVICES.size():
-		var s: Array = SERVICES[i]
-		var id: String = s[0]
-		var membres_s := gens.filter(func(e: Dictionary): return e.service == id)
-		if id == "direction":
-			var fiche := _fiche(app)
-			membres_s.push_front({"p": {"id": "pres-%d" % int(app.model.club.id), "name": fiche.president if not str(fiche.president).is_empty() else "Président"}})
-		var y := 276.0 + i * (h + 6)
-		var ligne := Button.new()
-		ligne.name = "OrgaService_" + id
-		StaffTable.styler_rangee(ligne)
-		var titre_service := str(s[1]).to_upper()
-		ligne.accessibility_name = "%s · %d" % [s[1], membres_s.size()]
-		if id == "coaching":
-			var coach: Variant = StaffServices.projection(app).get("direction", {}).get("coach")
-			if coach is String and not coach.is_empty():
-				titre_service += " · " + coach
-				ligne.tooltip_text = "Entraîneur principal · " + coach
-				ligne.accessibility_name += " · " + ligne.tooltip_text
-		ligne.mouse_entered.connect(func(): carte.surligner(id))
-		ligne.mouse_exited.connect(func(): carte.surligner(""))
-		if services_moteur.has(id): ligne.pressed.connect(func(): StaffServices._fenetre_service(app, services_moteur[id], par))
-		else: ligne.pressed.connect(func(): _fenetre_president(app))
-		corps.add_child(ligne)
-		D.place(ligne, Rect2(x0, y, largeur, h))
-		D.rect(ligne, Rect2(0, 10, 8, h - 20), s[2], 4).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var icone := C.icon(str(s[3]), 26, s[2])
-		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ligne.add_child(icone)
-		D.place(icone, Rect2(26, 18, 26, 26))
-		var t := D.text(ligne, 62, 42, titre_service, 24, Charte.IVOIRE, 800, largeur - 160)
-		t.add_theme_font_override("font", Charte.TITRE_EXTRA)
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(ligne, largeur - 24, 46, str(membres_s.size()), 38, s[2], 800, 80, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# Visages du service.
-		var montres := mini(membres_s.size(), 8)
-		for j in montres:
-			var p: Dictionary = membres_s[j].p
-			disque(ligne, Rect2(26 + j * 60, 62, 54, 54), p, s[2], 2.0)
-		if membres_s.size() > montres: D.text(ligne, 26 + montres * 60 + 6, 98, "+%d" % (membres_s.size() - montres), 18, Charte.IVOIRE_2, 700, 60).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# Niveau estimé du service (crans, jamais de chiffre).
-		var estimes := membres_s.map(func(e: Dictionary): return estimation(e.p, saison)).filter(func(v: Array): return v[0] > 0)
-		if not estimes.is_empty():
-			var bas: int = roundi(estimes.reduce(func(a: float, v: Array): return a + v[0], 0.0) / estimes.size())
-			var haut: int = roundi(estimes.reduce(func(a: float, v: Array): return a + v[1], 0.0) / estimes.size())
-			var sig := Crans.new()
-			sig.n = bas; sig.haut = maxi(bas, haut); sig.couleur = s[2]
-			sig.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			ligne.add_child(sig)
-			D.place(sig, Rect2(26, 132, 70, 32))
-			D.text(ligne, 108, 158, MOTS[clampi(bas - 1, 0, 4)], 19, s[2], 700, 200).mouse_filter = Control.MOUSE_FILTER_IGNORE
+static func _choisir(app: Control, corps: Control, carte: Pieces.Carte, e: Dictionary) -> void:
+	var choix := etat(app)
+	choix.id = str(e.p.get("id", ""))
+	choix.service = str(e.service)
+	if compact(app): _fenetre(app, corps, carte, "membre")
+	else: _colonne(app, corps, carte)
 
-# --- Petites fenêtres ------------------------------------------------------------------------------------------------
+static func _choisir_service(app: Control, corps: Control, carte: Pieces.Carte, sid: String) -> void:
+	var choix := etat(app)
+	if choix.get("service", "") != sid:
+		choix.service = sid
+		var premiers := Donnees.membres(app).filter(func(e: Dictionary): return e.service == sid)
+		if not premiers.is_empty(): choix.id = str(premiers[0].p.get("id", ""))
+	if compact(app): _fenetre(app, corps, carte, "service")
+	else: _colonne(app, corps, carte)
 
-static func _page(app: Control) -> Control:
-	return app.find_child("ImmersiveClub", true, false) as Control
+static func _colonne(app: Control, corps: Control, carte: Pieces.Carte) -> void:
+	var ancienne := corps.get_node_or_null("OrgaColonne")
+	if ancienne != null:
+		corps.remove_child(ancienne)
+		ancienne.queue_free()
+	var colonne := Control.new()
+	colonne.name = "OrgaColonne"
+	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corps.add_child(colonne)
+	var x := L_CARTE + 18.0
+	var largeur := W - x
+	D.place(colonne, Rect2(x, HAUT_Y, largeur, H_CARTE))
+	var choix := etat(app)
+	var e := _membre(Donnees.membres(app), str(choix.get("id", "")))
+	if not e.is_empty(): Panneaux.fiche(app, colonne, Rect2(0, 0, largeur, Panneaux.H_FICHE), e)
+	var y := Panneaux.H_FICHE + Panneaux.ECART
+	Panneaux.panneau_service(app, colonne, Rect2(0, y, largeur, Panneaux.H_SERVICE), str(choix.get("service", "coaching")))
+	y += Panneaux.H_SERVICE + Panneaux.ECART
+	Panneaux.liste_services(app, colonne, Rect2(0, y, largeur, H_CARTE - y),
+		func(sid: String): _choisir_service(app, corps, carte, sid),
+		func(sid: String): carte.surligner(sid))
+	carte.choisir(str(choix.get("id", "")))
 
-## Pastilles en ligne, mesurées une fois posées (thème et police appliqués) : toutes de même hauteur, leur aplat centré
-## sur la ligne (une pastille cliquable est un bouton plus haut qui porte l'aplat « Contenu ») ; retour à la ligne quand
-## la largeur est atteinte.
-static func _pastilles(parent: Control, x: float, y: float, items: Array, largeur: float) -> float:
-	const LIGNE := 36.0
-	const HAUT := 28.0
-	var cx := x
-	for it: Array in items:
-		var action: Callable = it[3] if it.size() > 3 else Callable()
-		var p := Pastilles.pastille(str(it[0]), it[1], str(it[2]), "", 18, "", action)
-		p.name = "OrgaPastille_%d" % parent.get_child_count()
-		var aplat: Control = p.get_node_or_null("Contenu") if p.get_node_or_null("Contenu") != null else p
-		aplat.custom_minimum_size.y = HAUT * C.density
-		for l: Node in aplat.find_children("*", "Label", true, false): (l as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var l := Pastilles.poser(parent, p, cx, y)
-		if aplat != p:
-			var m := aplat.get_combined_minimum_size()
-			p.size = Vector2(maxf(p.size.x, m.x), maxf(p.size.y, m.y))
-			p.custom_minimum_size = p.size
-			aplat.size = m
-			aplat.position = Vector2(0, roundf((p.size.y - m.y) / 2.0))
-			l = p.size.x / C.density
-		if cx + l > x + largeur and cx > x:
-			cx = x
-			y += 44
-		var milieu := aplat.position.y + aplat.size.y / 2.0 if aplat != p else p.size.y / 2.0
-		p.position = Vector2(cx * C.density, roundf((y + LIGNE / 2.0) * C.density - milieu))
-		cx += l + 10
-	return y + 44
-
-static func _crans(parent: Control, x: float, y: float, libelle: String, est: Array, couleur: Color) -> void:
-	Kit.texte(parent, x, y + 24, libelle, Charte.IVOIRE, 250, 18)
-	var sig := Crans.new()
-	sig.n = int(est[0]); sig.haut = int(est[1]); sig.couleur = couleur
-	parent.add_child(sig)
-	D.place(sig, Rect2(x + 260, y, 80, 32))
-	var mot: String = MOTS[clampi(int(est[0]) - 1, 0, 4)] if int(est[0]) > 0 else "—"
-	if int(est[1]) > int(est[0]): mot = "%s ?" % mot
-	D.text(parent, x + 356, y + 26, mot, 20, couleur, 700, 160)
-
-static func _recents(app: Control, e: Dictionary) -> Array:
-	var out: Array = []
-	var p: Dictionary = e.p
-	var cle := str(e.cle)
-	var saison := int(app.model.get("meta", {}).get("season", 0))
-	if p.get("entrySeason") != null and int(p.entrySeason) >= saison: out.append(["Recrue", Pastilles.TURQUOISE, "star"])
-	if cle in SOINS:
-		var blesses: int = app.model.get("squad", []).filter(func(j: Variant): return j is Dictionary and float(j.get("injury", 0)) > 0).size()
-		out.append(["%d en soins" % blesses, Pastilles.ROUGE if blesses > 0 else Pastilles.VERT, "heart", func(): app._navigate("Effectif")])
-	if ZONES.has(cle): out.append([ZONES[cle], Pastilles.BLEU, "tactic", func(): app._navigate("Tactique")])
-	var delegation: Dictionary = app.model.get("decisions", {}).get("delegation", {})
-	if cle == "assistant": out.append(["Compo des 23" if bool(delegation.get("lineup", false)) else "Compo : toi", Pastilles.VIOLET if bool(delegation.get("lineup", false)) else Pastilles.BLEU, "people", func(): app._navigate("Staff")])
-	if cle in ["fitnessLead", "conditioning"]: out.append(["Charge confiée" if bool(delegation.get("training", false)) else "Charge : toi", Pastilles.VIOLET if bool(delegation.get("training", false)) else Pastilles.BLEU, "train", func(): app._navigate("Entraînement")])
-	if cle == "scout":
-		var rapports: int = app.model.get("decisions", {}).get("recruitment", {}).get("reports", []).size()
-		out.append(["%d rapports" % rapports, Pastilles.ORANGE, "search", func(): app._navigate("Recrutement")])
-	if "billetterie" in e.tags:
-		out.append(["Billetterie", Pastilles.ORANGE, "money", func(): app._navigate("Stratégie")])
-	if "enplus" in e.tags: out.append(["En plus", Pastilles.VIOLET, "check", func(): app._navigate("Staff")])
-	if p.get("contractEnd") != null and int(p.contractEnd) <= saison: out.append(["Fin de contrat", Pastilles.ORANGE, "warning", func(): app._navigate("Staff")])
-	return out
-
-static func fenetre(app: Control, e: Dictionary) -> void:
-	if str(e.cle) == "president":
-		_fenetre_president(app)
-		return
-	var page := _page(app)
-	if page == null: return
-	var s := _service(str(e.service))
-	var p: Dictionary = e.p
-	var saison := int(app.model.get("meta", {}).get("season", 0))
-	var fond := FenetreVisuelle.ouvrir(page, "OrgaFenetre", str(p.get("name", "")).to_upper(), str(s[3]), 960, 430)
-	var portrait := disque(fond, Rect2(40, 96, 210, 210), p, s[2], 6.0)
-	portrait.name = "OrgaFenetrePortrait"
-	if not bool(e.get("direction", false)):
-		var lien := Button.new()
-		lien.name = "OrgaFenetreFiche"
-		StaffTable.styler_rangee(lien)
-		fond.add_child(lien)
-		D.place(lien, Rect2(36, 92, 218, 218))
-		EntityLink.bind(lien, app, {"kind": "staff", "id": str(p.get("id", ""))}, str(p.get("name", "")))
-		lien.tooltip_text = ""
-	D.text(fond, 145, 352, str(s[1]), 17, s[2], 700, 260, HORIZONTAL_ALIGNMENT_CENTER)
-	var infos: Array = [[str(e.role), s[2], str(s[3])]]
-	if int(p.get("age", 0)) > 0 and not bool(e.get("direction", false)): infos.append(["%d ans" % int(p.age), Charte.IVOIRE_2, ""])
-	if p.get("entrySeason") != null: infos.append(["Depuis " + G.season_label(p.entrySeason), Pastilles.TURQUOISE, "check"])
-	if p.get("contractEnd") != null: infos.append(["Fin " + G.season_label(p.contractEnd), Pastilles.ORANGE if int(p.contractEnd) <= saison else Charte.IVOIRE_2, "lock"])
-	_pastilles(fond, 290, 92, infos, 640)
-	Kit.texte(fond, 290, 196, "COMPÉTENCES ESTIMÉES", Charte.IVOIRE_3, 400, 14)
-	var metier := str(StaffServices.FONCTIONS.get(str(e.cle), e.role)).get_slice(" · ", 1) if " · " in str(StaffServices.FONCTIONS.get(str(e.cle), "")) else str(e.role)
-	if metier == str(e.role): metier = "Au poste"
-	_crans(fond, 290, 212, metier.capitalize() if metier == metier.to_lower() else metier, estimation(p, saison), s[2])
-	var xp := _experience(p)
-	if xp > 0: _crans(fond, 290, 256, "Expérience", [xp, xp], s[2])
-	Kit.texte(fond, 290, 336, "RÉCEMMENT", Charte.IVOIRE_3, 400, 14)
-	var recents := _recents(app, e)
-	if recents.is_empty(): recents = [["Au club", Charte.IVOIRE_2, "check", func(): app._navigate("Staff")]]
-	_pastilles(fond, 290, 352, recents, 640)
-
-static func _fenetre_president(app: Control) -> void:
-	var page := _page(app)
-	if page == null: return
-	var fiche := _fiche(app)
-	var nom: String = fiche.president
-	var p := {"id": "pres-%d" % int(app.model.club.id), "name": nom if not nom.is_empty() else "Président"}
-	var fond := FenetreVisuelle.ouvrir(page, "OrgaFenetre", str(p.name).to_upper(), "shield", 960, 430)
-	disque(fond, Rect2(40, 96, 210, 210), p, Pastilles.VIOLET, 6.0).name = "OrgaFenetrePortrait"
-	D.text(fond, 145, 352, "Direction", 17, Pastilles.VIOLET, 700, 260, HORIZONTAL_ALIGNMENT_CENTER)
-	var infos: Array = [["Président", Pastilles.VIOLET, "shield", func(): app._navigate("Stratégie")]]
-	var directeur: String = fiche.director
-	if not directeur.is_empty(): infos.append(["DS · " + Kit.casse(directeur, true), Pastilles.VIOLET, "people", func(): app._navigate("Stratégie")])
-	_pastilles(fond, 290, 92, infos, 640)
-	Kit.texte(fond, 290, 196, "CONSEIL", Charte.IVOIRE_3, 400, 14)
-	var confiance: Variant = app.model.get("meta", {}).get("trust")
-	if confiance is int or confiance is float:
-		var n := clampi(roundi(float(confiance) / 20.0), 1, 5)
-		_crans(fond, 290, 212, "Confiance en toi", [n, n], Pastilles.VIOLET)
-	Kit.texte(fond, 290, 336, "RÉCEMMENT", Charte.IVOIRE_3, 400, 14)
-	var forme: Variant = fiche.table.get("form", [])
-	if not forme is Array: forme = []
-	var recents: Array = []
-	for r: Variant in forme:
-		var lettre := str(r)
-		recents.append([lettre, Pastilles.VERT if lettre in ["V", "W"] else Pastilles.ROUGE if lettre in ["D", "L"] else Pastilles.ORANGE, "", func(): app._navigate("Calendrier")])
-	if recents.is_empty(): recents = [["Saison en cours", Charte.IVOIRE_2, "check", func(): app._navigate("Stratégie")]]
-	_pastilles(fond, 290, 352, recents, 640)
+## 1280 : la fiche et les réglages du service côte à côte dans une petite fenêtre (`genre` : membre ou service).
+static func _fenetre(app: Control, corps: Control, carte: Pieces.Carte, genre: String) -> void:
+	var page := corps.get_parent() as Control
+	var choix := etat(app)
+	var sid := str(choix.get("service", "coaching"))
+	var s := Donnees.service(sid)
+	var e := _membre(Donnees.membres(app), str(choix.get("id", ""))) if genre == "membre" else {}
+	var l := 690.0
+	var largeur := 24.0 + l + (0.0 if e.is_empty() else l + 18.0) + 24.0
+	var fond := FenetreVisuelle.ouvrir(page, "OrgaFenetre", str(s[1]).to_upper(), str(s[3]), largeur, 84 + Panneaux.H_FICHE + 24,
+		func():
+			choix.erase("fenetre")
+			carte.choisir(""))
+	var fermer := func(): FenetreVisuelle.fermer(page, "OrgaFenetre")
+	# Un réglage envoie une commande : la page est refaite à la réponse, la fenêtre se rouvre.
+	var reglage := func(): choix.fenetre = genre
+	var x := 24.0
+	if not e.is_empty():
+		Panneaux.fiche(app, fond, Rect2(x, 84, l, Panneaux.H_FICHE), e, fermer)
+		x += l + 18.0
+	Panneaux.panneau_service(app, fond, Rect2(x, 84, l, Panneaux.H_FICHE if not e.is_empty() else Panneaux.H_FICHE), sid, fermer, reglage)
+	carte.choisir(str(choix.get("id", "")) if genre == "membre" else "")

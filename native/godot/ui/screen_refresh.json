@@ -84,6 +84,8 @@
         "ui/immersive08/match_avant_socle.gd",
         "ui/immersive08/match_canvas.gd",
         "ui/immersive08/organigramme.gd",
+        "ui/immersive08/organigramme_donnees.gd",
+        "ui/immersive08/organigramme_fiche.gd",
         "ui/immersive08/staff_services.gd",
         "ui/immersive08/training_canvas.gd",
         "ui/optimistic_decisions.gd",
