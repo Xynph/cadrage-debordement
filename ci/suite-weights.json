@@ -64,6 +64,7 @@
       "tests/budget-transferts.cjs": 143,
       "tests/calendrier-mutations.cjs": 777,
       "tests/career-resilience.cjs": 13,
+      "tests/career-slots-apercu.cjs": 2,
       "tests/career-slots.cjs": 55,
       "tests/carriere-monde-fin-de-saison.cjs": 630,
       "tests/cartons-realistes.cjs": 166,
