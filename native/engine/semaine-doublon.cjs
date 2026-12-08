@@ -117,7 +117,12 @@ function factory(){
  const famille=slot=>slot<15&&typeof FAMILIES!=='undefined'?FAMILIES[slot]:null;
  const noteAu=(p,slot)=>slot<15&&typeof noteAuPoste==='function'?noteAuPoste(p,slot):niveau(p);
  const auPoste=(p,slot)=>famille(slot)===null||p.fam===famille(slot)||noteAu(p,slot)>=.9*niveau(p);
- const rangPoste=(p,slot)=>auPoste(p,slot)?0:(slot<8)===(p.fam<4)?1:2;
+ // Le spécialiste d'abord (un arrière en 15), puis qui tient le poste, puis la même moitié.
+ // Banc (maillots 19 à 23) : 2e ligne, 3e ligne, demi de mêlée, charnière ou arrière, trois-quarts.
+ const BANC=[p=>p.fam===2,p=>p.fam===3,p=>p.fam===4,p=>p.fam>=4,p=>p.fam>=6];
+ const naturel=(p,slot)=>slot<15?famille(slot)===null||p.fam===famille(slot):slot<18||BANC[slot-18](p);
+ const avant=slot=>slot<15?slot<8:slot<20;
+ const rangPoste=(p,slot)=>naturel(p,slot)?0:slot<15&&auPoste(p,slot)?1:avant(slot)===(p.fam<4)?2:3;
  const parNote=slot=>(a,b)=>noteAu(b,slot)-noteAu(a,slot)||(a.id<b.id?-1:1);
  const optionsPour=(s,f,slot,pris,tri)=>s.clubs[s.club].players.filter(q=>!pris.has(q.id)&&(q.age||18)>=18&&apte(s,q,f.date)&&eligibleAt(q,slot)).sort((a,b)=>rangPoste(a,slot)-rangPoste(b,slot)||(tri?tri(slot):parNote(slot))(a,b));
  const listeElite=s=>{const D=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons'):null;try{return D&&D.idSet?D.idSet(s):new Set();}catch(e){return new Set();}};
@@ -132,20 +137,32 @@ function factory(){
  function repartir(s,f,a,mode){
   const gone=new Set(a.joueurs.map(r=>r.id)),slots=sheet(s),places=a.joueurs.filter(r=>r.slot!==null);
   const x=ensure(s);x.relais=x.relais.filter(r=>r.fixtureId!==f.id);
-  // Joueurs présents ailleurs sur la feuille : ils y restent.
-  const aRemplir=new Set(places.map(r=>r.slot)),pris=new Set(slots.filter((pid,k)=>pid&&!aRemplir.has(k)&&!gone.has(pid)));
-  for(const row of places){
-   const best=optionsPour(s,f,row.slot,pris,TRIS[mode])[0];
-   if(!best)continue;
-   pris.add(best.id);relais(s,f,row.slot,best.id,row.id);
-  }
+  // Titulaires présents : ils restent. Un remplaçant peut monter au XV s'il est le meilleur choix.
+  const aRemplir=new Set(places.map(r=>r.slot)),reste=(pid,k)=>pid&&!aRemplir.has(k)&&!gone.has(pid);
+  const pris=new Set(slots.filter((pid,k)=>k<15&&reste(pid,k))),banc=slots.filter((pid,k)=>k>=15&&reste(pid,k));
+  const faits=new Set();
+  const poser=(row,exclus,filtre)=>{
+   if(faits.has(row.id))return;
+   const best=optionsPour(s,f,row.slot,exclus,TRIS[mode]).find(filtre);
+   if(!best)return;
+   faits.add(row.id);pris.add(best.id);relais(s,f,row.slot,best.id,row.id);
+  };
+  const xv=places.filter(r=>r.slot<15);
+  for(const row of xv)poser(row,pris,q=>naturel(q,row.slot));
+  for(const row of xv)poser(row,pris,()=>true);
+  for(const row of places)if(row.slot>=15)poser(row,new Set([...pris,...banc]),()=>true);
  }
- // Places du XV restées vides (indisponibles d'avant le doublon) : le même choix les remplit.
- function combler(s,f,mode){
-  for(let slot=0;slot<15;slot++){
+ // Aucun maillot vide tant qu'un joueur disponible peut le porter : le XV d'abord (le spécialiste, même s'il est sur
+ // le banc), puis le banc. `exclus` : joueurs à ne pas déplacer (revenus déjà répartis).
+ function combler(s,f,mode,exclus=new Set()){
+  for(const [de,a] of [[0,15],[15,23]])for(const specialiste of [true,false])for(let slot=de;slot<a;slot++){
    const slots=sheet(s);if(slots[slot])continue;
-   const best=optionsPour(s,f,slot,new Set(slots.filter(Boolean)),TRIS[mode])[0];
-   if(best)setSlot(s,slot,best.id);
+   // Au XV, un remplaçant peut monter ; au banc, seuls les joueurs hors de la feuille.
+   const pris=new Set([...slots.slice(0,a).filter(Boolean),...exclus]);
+   const best=optionsPour(s,f,slot,pris,TRIS[mode]).find(q=>!specialiste||naturel(q,slot));
+   if(!best)continue;
+   const ancien=slots.indexOf(best.id);if(ancien>=0)setSlot(s,ancien,null);
+   setSlot(s,slot,best.id);
   }
  }
  // Semaine traitée : « Choix du staff », ou plus aucun absent sur la feuille ni trou à leurs places du XV (relais posés ici
@@ -241,7 +258,7 @@ function factory(){
   if(choix==='repos'){
    if(now<0)return;
    const f=nextFixture(s),pris=new Set(slots.filter(Boolean));
-   const option=club.players.filter(q=>!pris.has(q.id)&&(q.age||18)>=18&&apte(s,q,f?.date)&&eligibleAt(q,now)).sort((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1))[0];
+   const option=optionsPour(s,{date:f?.date},now,pris)[0];
    setSlot(s,now,option?option.id:null);return;
   }
   // Jamais un joueur inapte (blessé, suspendu, retenu) sur la feuille.
@@ -254,7 +271,7 @@ function factory(){
    let best=null;
    for(let k=range[0];k<range[1];k++){
     if(!eligibleAt(p,k))continue;
-    const q=slots[k]?byId.get(slots[k]):null,rank=q?niveau(q):-1;
+    const q=slots[k]?byId.get(slots[k]):null,rank=(naturel(p,k)?0:1000)+(q?niveau(q):-1);
     if(!best||rank<best.rank)best={k,rank};
    }
    slot=best?.k;
@@ -415,7 +432,7 @@ function factory(){
    // Le staff ne remplace jamais un joueur présent : seulement la place d'un absent sur la feuille ou une place vide.
    for(const row of a.joueurs)if(row.slot!==null&&!row.choisi&&row.propose&&(row.surFeuille||!slots[row.slot]))relais(s,f,row.slot,row.propose,row.id);
    ensure(s).traites[f.id]='staff';
-   applyRelais(s);
+   applyRelais(s);combler(s,f,'staff');
    return {semaineDoublon:project()};
   }
   if(command==='doublon_retour'){
@@ -428,6 +445,7 @@ function factory(){
      try{placer(s,p,choix);}catch(e){choix='repos';placer(s,p,choix);}
      ensure(s).retours[r.cle]=choix;
     }
+    combler(s,{date:prochaineDate(s)},'staff',new Set(retours(s).filter(r=>r.choix!==null).map(r=>r.id)));
     const x=ensure(s),keys=Object.keys(x.retours);for(const k of keys.slice(0,Math.max(0,keys.length-REGLES.retoursMax)))delete x.retours[k];
     return {semaineDoublon:project()};
    }

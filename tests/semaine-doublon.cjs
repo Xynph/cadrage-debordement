@@ -158,6 +158,27 @@ test('bilan de retour : minutes, état, XV / banc / repos, blessé en sélection
  assert.doesNotThrow(() => h.run('validateCareer(S)'));
 });
 
+test('choix du staff : aucun maillot vide tant qu’un joueur peut le porter, un arrière en 15', () => {
+ const etat = h => JSON.parse(h.run(`JSON.stringify((()=>{const club=S.clubs[S.club],slots=[...S.lineup,...S.reserves],on=new Set(slots.filter(Boolean));
+  const libres=club.players.filter(p=>!on.has(p.id)&&!p.injury&&!(p.suspension>0)&&(p.age||18)>=18&&!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date)&&clubMatchEligible(p));
+  const vides=[...Array(23).keys()].filter(k=>!slots[k]&&libres.some(p=>k<15?slotEligible(p,k):benchEligible(p,k-15)));
+  const n15=club.players.find(p=>p.id===slots[14]);
+  const arriere=club.players.some(p=>p.fam===8&&!p.injury&&!(p.suspension>0)&&!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date)&&clubMatchEligible(p));
+  return {vides,n15:n15?.fam,arriere};})())`));
+ for (const mode of ['staff', 'frais', 'jeunes']) {
+  const h = world();
+  call(h, 6);
+  // Feuille laissée presque vide, arrière sur le banc : le cas vu en jeu.
+  h.run(`(()=>{const fb=S.clubs[S.club].players.filter(p=>p.fam===8&&!p.injury&&!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date))[0];
+   S.lineup=S.lineup.map(()=>null);S.reserves=S.reserves.map(()=>null);if(fb)S.reserves[7]=fb.id;})()`);
+  h.command('doublon_staff', { fixtureId: h.run('fixture.id'), mode });
+  const e = etat(h);
+  assert.deepEqual(e.vides, [], mode + ' : aucun maillot vide');
+  if (e.arriere) assert.equal(e.n15, 8, mode + ' : un arrière en 15');
+  assert.doesNotThrow(() => h.run('validateCareer(S)'));
+ }
+});
+
 test('minutes recalculées à l’identique d’international-native.cjs', () => {
  const source = fs.readFileSync(path.join(__dirname, '../native/engine/international-native.cjs'), 'utf8');
  const empreinte = /const empreinte = (text => \{[^\n]*\});/.exec(source)[1];
