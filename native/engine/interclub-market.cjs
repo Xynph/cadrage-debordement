@@ -43,9 +43,10 @@ function factory(){
   if(!execution&&(S.live||S.phase!=='league'))reason='Accords disponibles hors match en saison régulière';
   else if(retraite)reason=retraite;
   else if(engage)reason=engage;
+  // Prêté : jamais proposé en pré-contrat, même en dernière année (on ne courtise pas son propre prêté).
+  else if(loanIds.has(p.id))reason='Joueur concerné par un prêt';
   else if(v2&&contractEnd===S.season)reason='Son contrat s’achève cette saison : propose-lui un pré-contrat à partir du 1er janvier';
   else if(!integer(p.age,18,60)||!integer(contractEnd,S.season,9999))reason='Joueur majeur sous contrat requis';
-  else if(loanIds.has(p.id))reason='Joueur concerné par un prêt';
   else if(saleBlocked(p))reason=saleBlocked(p);
   // Clause libératoire (clauses-contrat.cjs) : la payer oblige le vendeur à le laisser partir malgré ses gardes d'effectif.
   // Clause de départ (contrat français) : seulement en fin de saison, sinon le vendeur garde ses gardes d'effectif.
