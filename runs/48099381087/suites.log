@@ -1,0 +1,102 @@
+::group::tests/godot-club-organigramme.cjs
+organigramme : 528 vérifications
+TAP version 13
+# Subtest: Club Organigramme : cercles, fiche au clic, retours et candidats du service
+not ok 1 - Club Organigramme : cercles, fiche au clic, retours et candidats du service
+  ---
+  duration_ms: 57701.304454
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-club-organigramme.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CLUB_ORGANIGRAMME {"checks":528,"failures":["Siège « Recruter » pour le poste libre (0)"]}
+    FAIL: Siège « Recruter » pour le poste libre (0)
+    
+    + actual - expected
+    
+    + [
+    +   'Siège « Recruter » pour le poste libre (0)'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Siège « Recruter » pour le poste libre (0)'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-club-organigramme.cjs:29:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57707.360333
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-club-organigramme.cjs user_s=61.04 system_s=3.56 wall_s=57.73 cpu_pct=111% max_rss_kb=1758984
+::error file=tests/godot-club-organigramme.cjs::Godot : ECHEC (1), durée 58 s, limite 300s
+::endgroup::
+::group::tests/godot-creation-identite.cjs
+CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+TAP version 13
+# Subtest: Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+not ok 1 - Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+  ---
+  duration_ms: 92373.386111
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    1 échecs :
+    Organigramme : le nom du manager sous son visage (["Camille Arrabet", "« La Stratège »"])
+    + actual - expected
+    
+    + [
+    +   'Organigramme : le nom du manager sous son visage (["Camille Arrabet", "« La Stratège »"])'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Organigramme : le nom du manager sous son visage (["Camille Arrabet", "« La Stratège »"])'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.cjs:29:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92379.337538
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-creation-identite.cjs user_s=45.25 system_s=2.18 wall_s=92.40 cpu_pct=51% max_rss_kb=1213632
+::error file=tests/godot-creation-identite.cjs::Godot : ECHEC (1), durée 92 s, limite 300s
+::endgroup::

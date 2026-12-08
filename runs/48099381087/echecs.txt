@@ -1,0 +1,8 @@
+== suites (2) (code 1)
+not ok 1 - Club Organigramme : cercles, fiche au clic, retours et candidats du service
+    FAIL: Siège « Recruter » pour le poste libre (0)
+  name: 'AssertionError'
+::error file=tests/godot-club-organigramme.cjs::Godot : ECHEC (1), durée 58 s, limite 300s
+not ok 1 - Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+  name: 'AssertionError'
+::error file=tests/godot-creation-identite.cjs::Godot : ECHEC (1), durée 92 s, limite 300s
