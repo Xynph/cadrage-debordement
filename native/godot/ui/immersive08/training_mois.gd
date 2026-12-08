@@ -217,16 +217,8 @@ static func _barre(page: Control, data: Dictionary) -> void:
 		x += Pieces.pastille(page, x, HAUT + 6, "Prochain match %s · %s" % [quand, _court(_adversaire(data, prochain))], "ball", "TrainingMonthNextMatch", "", Charte.IVOIRE, Charte.PANNEAU_3, func():
 			page.state.mois = cible.substr(0, 7)
 			page._open_tab(page.active_tab)) + 12
-	# Sélections : joueurs du club retenus (nombre, retour prévu) ; clic = disponibilités internationales.
-	var dispo := preload("res://ui/international_availability.gd")
-	var etat_dispo: Dictionary = dispo.data(page.app.model)
-	if bool(etat_dispo.get("clubManaged", false)) or int(etat_dispo.get("absentCount", 0)) > 0:
-		var absents := int(etat_dispo.get("absentCount", 0))
-		var mot := "%d en sélection · retour %s" % [absents, dispo._date(etat_dispo.get("nextReturn"))] if absents > 0 else "0 absent"
-		x += Pieces.pastille(page, x, HAUT + 6, mot, "flag" if absents > 0 else "check", "TrainingMonthSelections", "", Charte.PERTE if absents > 0 else Charte.GAIN, Charte.PANNEAU_3, func(): dispo.open(page.app)) + 12
-		# Même nom que l'ancien lien du Calendrier : suivi international (Sélections › Disponibilités).
-		var lien := page.find_child("TrainingMonthSelectionsLien", true, false)
-		if lien != null: lien.name = "InternationalAvailabilityOpen"
+	var large := pastille_selections(page, page.app, x, HAUT + 6, "TrainingMonthSelections")
+	if large > 0.0: x += large + 12
 	var copie := str(page.state.get("modele_copie", ""))
 	var legendes := ["intensif", "technique", "tactique", "recuperation", "match"]
 	var largeurs := 0.0
@@ -239,6 +231,23 @@ static func _barre(page: Control, data: Dictionary) -> void:
 	for k: String in legendes:
 		var famille := k
 		x += Pieces.pastille(page, x, HAUT + 6, FAMILLES[k][0], FAMILLES[k][2], "TrainingMonthLegend_" + k, "", FAMILLES[k][1], Charte.PANNEAU_3, func(): _fenetre_famille(page, data, famille)) + 10
+
+## Sélections : joueurs du club retenus (nombre, retour prévu) ; clic = disponibilités internationales (Sélections ›
+## Disponibilités). Pastille commune au programme du mois et au calendrier d’entraînement ; `a_droite` : `x` est alors son
+## bord droit. Renvoie sa largeur, 0 sans pastille.
+static func pastille_selections(parent: Control, app: Control, x: float, y: float, id: String, a_droite: bool = false) -> float:
+	var dispo := preload("res://ui/international_availability.gd")
+	var etat_dispo: Dictionary = dispo.data(app.model)
+	var absents := int(etat_dispo.get("absentCount", 0))
+	if not bool(etat_dispo.get("clubManaged", false)) and absents <= 0: return 0.0
+	var mot := "%d en sélection · retour %s" % [absents, dispo._date(etat_dispo.get("nextReturn"))] if absents > 0 else "0 absent"
+	var icone := "flag" if absents > 0 else "check"
+	if a_droite: x -= Pieces.largeur_pastille(mot, icone)
+	var large := Pieces.pastille(parent, x, y, mot, icone, id, "", Charte.PERTE if absents > 0 else Charte.GAIN, Charte.PANNEAU_3, func(): dispo.open(app))
+	# Même nom sur les deux écrans : le lien vers le suivi international.
+	var lien := parent.find_child(id + "Lien", true, false)
+	if lien != null: lien.name = "InternationalAvailabilityOpen"
+	return large
 
 static func _prochain_match(data: Dictionary) -> Dictionary:
 	if str(data.today).is_empty(): return {}

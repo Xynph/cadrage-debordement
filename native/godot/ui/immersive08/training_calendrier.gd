@@ -409,6 +409,10 @@ func _palette() -> void:
 		for i in liste.size():
 			_vignette(fond, Rect2(200 + (i % colonnes) * (largeur + 8), y + floori(i / float(colonnes)) * 54, largeur, 50), liste[i])
 		rang += 2 if camp == "collectif" else 1
+	# Sélections (joueurs retenus, retour prévu) : au bout de la dernière rangée, libre de vignettes ; une séance lâchée
+	# dessus est retirée comme sur le reste de la palette.
+	if Mois.pastille_selections(fond, app, 2236.0, 178.0, "TrainingCalendarSelections", true) > 0.0:
+		(fond.find_child("InternationalAvailabilityOpen", true, false) as Control).set_drag_forwarding(Callable(), _peut_retirer, _retirer)
 
 func _vignette(parent: Control, r: Rect2, s: Dictionary) -> void:
 	var b := _case(parent, r, "TrainingPalette_" + str(s.label).validate_node_name().replace(" ", "_"), Charte.PANNEAU_2)

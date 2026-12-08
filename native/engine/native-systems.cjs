@@ -6,6 +6,9 @@ const matchStats=require('./match-stats.cjs');
 const accordsManager=require('./accords-manager.cjs');
 // Effets d'un match simulé sur les joueurs (effets-simules.cjs) : installé tel quel dans la VM (CDEffetsSimules).
 const effetsSimules=require('./effets-simules.cjs');
+// Règles de la liste européenne (CDEpcr, liste-europe.cjs) : chargées hors du texte injecté, pour que le nom du
+// fichier ne soit pas lu comme un texte du jeu (tests/jeu-base-sans-nom-reel.cjs).
+const reglesListeEurope=require('./epcr-eligibility.cjs');
 // Niveau calculé selon le poste et le rôle (niveau-calcule.cjs, fonctions pures sans require) : son texte est injecté
 // tel quel dans la VM (CDNiveauCalcule), lu par le Niveau du match (role-joueur.cjs).
 const niveauCalculeSource=require('node:fs').readFileSync(require('node:path').join(__dirname,'niveau-calcule.cjs'),'utf8');
@@ -39,7 +42,7 @@ function bootstrap(){
  const CDMatchNotesMoteur=(${matchNotes.moteur.toString()})();
  const CDMatchStats=(${matchStats.fabrique.toString()})();
  const CDEffetsSimules=(${effetsSimules.fabrique.toString()})();
- const CDEpcr=(${require('./epcr-eligibility.cjs').factory.toString()})();
+ const CDEpcr=(${reglesListeEurope.factory.toString()})();
  const nativeSystems=(()=>{
   const domains={${definitions}},owners=new Map(),memo=new Map(),memoStats={};
   // Domaines mémorisables : projections coûteuses relues sans changement entre deux décisions (marché entre clubs,

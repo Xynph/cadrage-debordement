@@ -41,12 +41,13 @@
         "Match"
       ],
       "lecteurs": [
+        "ui/contextual/live_view.gd",
         "ui/immersive08/club_sheet_canvas.gd",
         "ui/immersive08/match_avant_socle.gd",
         "ui/navigation_controller.gd",
         "ui/optimistic_decisions.gd"
       ],
-      "note": "clubs suivis : fiche d'un club ; la recherche (navigation_controller) relit le modèle à chaque frappe ; face-à-face du club adverse (match_avant)"
+      "note": "clubs suivis : fiche d'un club ; la recherche (navigation_controller) relit le modèle à chaque frappe ; face-à-face du club adverse (match_avant) ; match en direct (live_view) : chaque réponse du moteur passe par update_frame, qui garde la fiche pour la fenêtre des statistiques"
     },
     "decisions.difficulty": {
       "ecrans": [
@@ -55,9 +56,11 @@
       "lecteurs": [
         "ui/decision_views.gd",
         "ui/immersive08/training_canvas.gd",
-        "ui/optimistic_decisions.gd"
+        "ui/optimistic_decisions.gd",
+        "ui/preferences_dialog.gd",
+        "ui/reglages_images.gd"
       ],
-      "note": "niveau adverse : entraînement (training_canvas, onglet de Préparation) et decision_views.training (preparation_view)"
+      "note": "niveau adverse : entraînement (training_canvas, onglet de Préparation) et decision_views.training (preparation_view) ; page Réglages (reglages_images) et fenêtre des préférences : la liste montre déjà le choix cliqué et se remet seule en place au refus ; un refus du moteur change l’erreur, donc rendu complet"
     },
     "decisions.delegation": {
       "ecrans": [
@@ -83,7 +86,6 @@
         "ui/immersive08/match_avant_bandeau.gd",
         "ui/immersive08/match_avant_socle.gd",
         "ui/immersive08/match_canvas.gd",
-        "ui/immersive08/organigramme.gd",
         "ui/immersive08/organigramme_donnees.gd",
         "ui/immersive08/organigramme_fiche.gd",
         "ui/immersive08/staff_services.gd",
