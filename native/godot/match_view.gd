@@ -76,6 +76,9 @@ var _animations_adaptees: RefCounted
 var _actors: Dictionary = {}
 var _team_colors: Array[Color] = [Color("d43e47"), Color("6f9ac9")]
 var _kits: Array[Dictionary] = []
+## Fiches des deux équipes quand l'une porte des maillots dessinés (club créé), sinon vide : tenues par Kit.resolve seul.
+var _equipes: Array = []
+var _cle_maillots := ""
 var _camera_focus := Vector3.ZERO
 var _camera_framed := false
 var _camera_cut := true
@@ -470,6 +473,12 @@ func apply_frame(live: Dictionary) -> void:
 		if color != _team_colors[side]:
 			_team_colors[side] = color
 			colors_changed = true
+	# Maillots dessinés du club créé (clé `maillots`, absente des clubs existants) : même choix de tenue qu'en 2D.
+	var cle_maillots := Kit.cle_maillots(teams)
+	if cle_maillots != _cle_maillots:
+		_cle_maillots = cle_maillots
+		_equipes = teams.slice(0, 2) if not cle_maillots.is_empty() else []
+		colors_changed = true
 	if colors_changed:
 		# A home-colour change can also change the away contrast decision.
 		_refresh_kits()
@@ -984,11 +993,11 @@ func _find_animation(node: Node) -> AnimationPlayer:
 
 
 func _refresh_kits() -> void:
-	_kits = Kit.resolve(_team_colors)
+	_kits = Kit.resolve(_team_colors) if _equipes.is_empty() else Kit.resolve_clubs(_team_colors, _equipes)
 
 
 func alternative_kit_colors() -> Array[Color]:
-	if _kits.size() != 2 or _kits[1].shirt == _team_colors[1]:
+	if _kits.size() != 2 or _kits[1].shirt == _team_colors[1] or str(_kits[1].get("cle", "")) == "domicile":
 		return []
 	return [_kits[0].shirt, _kits[1].shirt]
 

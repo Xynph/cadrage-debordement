@@ -89,7 +89,7 @@ test('Module du journal : ligne coupée, publication, journal étranger ou abîm
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète', { timeout: 900000 }, () => {
+test('Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète', { timeout: 900000 }, t => {
   const dir = copie(preparation);
   const avant = fs.readFileSync(profil(dir));
   const jeu = ouvrir(dir, { testVm: true });
@@ -105,7 +105,9 @@ test('Décision : profil intact, une ligne de journal, rien à écrire après la
       assert.equal(lignes(dir).length, 1 + i, 'une ligne par décision');
       assert.deepEqual([model.meta.autosave.policy, model.meta.autosave.pending, model.meta.autosave.saved], ['semaine', i, false]);
     }
-    assert.ok(fs.statSync(journal(dir)).size < 2300, 'quelques centaines d’octets par décision');
+    const taille = fs.statSync(journal(dir)).size;
+    t.diagnostic('journal de 3 décisions : ' + taille + ' octets (limite 2300)');
+    assert.ok(taille < 2300, 'quelques centaines d’octets par décision (' + taille + ' octets)');
     jeu.call('snapshot');
     assert.equal(lignes(dir).length, 4, 'une lecture n’ajoute rien');
   } finally { jeu.bridge.close(); }

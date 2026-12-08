@@ -29,7 +29,7 @@ static func _filieres(ctx: Dictionary, parent: Node) -> void:
 		h.add_child(rond)
 		_txt(h, region, CORPS, Charte.IVOIRE, C.BOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 		_chiffre(h, G.n(n), 20, teinte, HORIZONTAL_ALIGNMENT_RIGHT)
-		_pilule(h, V.euros(discover), V.DEPENSE, false, func(): V.envoyer(ctx, "academy_discover", {"region": region}, discover, "Détecter · " + region), "FilieresDetecter%d" % i, "", not verrou)
+		_pilule(h, V.euros(discover), V.DEPENSE, false, func(): V.envoyer(ctx, "academy_discover", {"region": region}, discover, "Détecter · " + region), "FilieresDetecter%d" % i, "", not verrou and not (data.get("regionDone", []) as Array).has(region))
 		flux.add_child(b)
 	var feeders: Array = data.get("feeders", [])
 	var partenaires: Array = data.get("partners", [])

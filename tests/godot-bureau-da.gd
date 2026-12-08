@@ -28,7 +28,11 @@ func wait_model(id: String) -> void:
 	check(not app.waiting and not app.model.is_empty() and app.bridge.last_response_ok, "Réponse du vrai moteur " + id)
 	await settle()
 
+## Un lien du Bureau cliqué pendant que le moteur répond encore (fiche de club ouverte juste avant) est différé, pas
+## suivi : on attend la réponse, quel que soit le temps qu'elle prend sur la machine de test.
 func bureau() -> void:
+	var limite := Time.get_ticks_msec() + 30000
+	while app.waiting and Time.get_ticks_msec() < limite: await process_frame
 	app._navigate("Bureau")
 	await settle()
 	if is_instance_valid(app.coach) and app.coach.has_method("close") and app.coach.expanded: app.coach.close()
