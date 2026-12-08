@@ -4,10 +4,60 @@ const registry=require('./staff-registry.json');
 const worldRegistry=require('./world-staff-registry.json');
 const completion=require('./staff-completion.cjs');
 // Présentation des fonctions : d'anciennes sauvegardes ont recopié des intitulés d'un registre antérieur, propres à une
-// organisation. Leurs données restent intactes (validation et rejeu identiques) ; seul le libellé affiché est remplacé. Les
-// intitulés d'origine sont reconnus par leur empreinte (sha256 tronqué), jamais écrits en clair ici.
-const ROLES_AFFICHES=Object.freeze({'b30cf94a96508d9d':'Defence and Transition Coach','719d8d6a0d3ef5b7':'Head of the Academy','1b3be261049c4b6c':'Skills and Transition Coach','0469affa13a1f0e9':'Head Coach','9d7e901a071e5ff5':'Attack Coach','0fe5f39c51e25f19':'Assistant Strength & Conditioning Coach','9ac0a6ee97221859':'Assistant Strength & Conditioning Coach','8cc7feb3343ae0bf':'Responsable de la détection – Entraîneur adjoint','86c113ba56933a4f':'Entraîneur adjoint – Responsable des rucks et attitudes au contact','8e9d49ca3d9f1471':'PERFORMANCE ANALYST','aa287da9b4dfe91e':'Personal Development Manager','06d1ac97e7aedcad':'Player Development Manager','8c0194b50b898dcb':'Assistant Analyst'});
-const roleAffiche=r=>typeof r==='string'?(ROLES_AFFICHES[require('node:crypto').createHash('sha256').update(r).digest('hex').slice(0,16)]??r):r;
+// organisation. Leurs données restent intactes (validation et rejeu identiques) ; seul l'affichage est remplacé, partout où
+// le moteur les recopie (fiches, avis, courriers, phrases). Les intitulés d'origine sont reconnus par leur empreinte, jamais
+// écrits en clair ici : [longueur, empreinte des 4 premiers caractères, empreinte entière, fonction affichée], en minuscules.
+const ANTERIEURS=[
+ [50,3871160139,5434250,'Responsable de la détection – Entraîneur adjoint'],
+ [87,3871160139,1836684292,'Entraîneur adjoint – Responsable des rucks et attitudes au contact'],
+ [25,1990897139,3155326580,'PERFORMANCE ANALYST'],
+ [40,3972229236,2856767310,'Defence and Transition Coach'],
+ [30,845761475,2673197433,'Head of the Academy'],
+ [42,3972229236,2139498981,'Skills and Transition Coach'],
+ [24,845761475,2345227980,'Head Coach'],
+ [28,3972229236,2828755952,'Attack Coach'],
+ [34,3203418485,1420436253,'Personal Development Manager'],
+ [30,3661505062,1580967029,'Player Development Manager'],
+ [45,502224585,2356097025,'Assistant Strength & Conditioning Coach'],
+ [48,502224585,178449098,'Assistant Strength & Conditioning Coach'],
+ [46,502224585,3054050532,'Assistant Strength & Conditioning Coach'],
+ [23,502224585,2931122856,'Assistant Analyst'],
+];
+const fnv=x=>{let n=2166136261;for(let i=0;i<x.length;i++)n=Math.imul(n^x.charCodeAt(i),16777619);return n>>>0;};
+const plis=x=>x.toLowerCase().replace(/’/g,"'");
+const signature=(ancien,affiche)=>{const t=plis(ancien);return [t.length,fnv(t.slice(0,4)),fnv(t),affiche];};
+let debuts=null,connus=0,court=0;
+function indexer(){
+ debuts=new Map();connus=ANTERIEURS.length;court=Math.min(...ANTERIEURS.map(e=>e[0]));
+ for(const e of [...ANTERIEURS].sort((a,b)=>b[0]-a[0])){if(!debuts.has(e[1]))debuts.set(e[1],[]);debuts.get(e[1]).push(e);}
+}
+// Remplace chaque intitulé d'origine trouvé en début de mot, seul ou dans une phrase.
+function roleAffiche(texte){
+ if(typeof texte!=='string')return texte;
+ if(connus!==ANTERIEURS.length)indexer();
+ if(texte.length<court)return texte;
+ const t=plis(texte);if(t.length!==texte.length)return texte;
+ let sortie='',fait=0;
+ for(let i=0;i<=t.length-court;i++){
+  if(i>0&&t[i-1]!==t[i-1].toUpperCase())continue;
+  const e=debuts.get(fnv(t.slice(i,i+4)))?.find(e=>i+e[0]<=t.length&&fnv(t.slice(i,i+e[0]))===e[2]);
+  if(!e)continue;
+  const trouve=texte.slice(i,i+e[0]);
+  sortie+=texte.slice(fait,i)+(trouve===trouve.toLowerCase()?e[3].toLowerCase():e[3]);
+  fait=i+e[0];i=fait-1;
+ }
+ return fait?sortie+texte.slice(fait):texte;
+}
+// Toute une réponse du moteur, sur place. L'export de la carrière (texte de sauvegarde) n'est jamais touché.
+function presenterAnciens(valeur){
+ if(!valeur||typeof valeur!=='object')return valeur;
+ for(const cle of Object.keys(valeur)){
+  const v=valeur[cle];
+  if(typeof v==='string'){if(cle==='exportText')continue;const w=roleAffiche(v);if(w!==v)valeur[cle]=w;}
+  else if(v&&typeof v==='object')presenterAnciens(v);
+ }
+ return valeur;
+}
 function presenterRoles(model){for(const team of model.staff?.teams||[])for(const p of team.members||[]){if(p.roleLabel!==undefined)p.roleLabel=roleAffiche(p.roleLabel);if(p.role!==undefined)p.role=roleAffiche(p.role);}return model;}
 const COMMON_ID='rugby-common-2026-10-31-v1';
 const WORLD_ID='rugby-world-2026-11-08-v1';
@@ -126,6 +176,7 @@ function project(model){
 }
 function applyCareerPresentation(model){
  for(const list of [model.clubLife?.staffEmployment?.own,model.clubLife?.staffEmployment?.candidates])for(const p of list||[])if(p&&typeof p.roleLabel==='string')p.roleLabel=roleAffiche(p.roleLabel);
+ for(const avis of Object.values(model.tactics?.roles?.avis||{}))if(avis&&typeof avis.roleLabel==='string')avis.roleLabel=roleAffiche(avis.roleLabel);
  const career=model.clubLife?.staffCareer;if(!career?.active)return model;
  const person=p=>{if(p&&typeof p.roleLabel==='string')p.roleLabel=roleAffiche(p.roleLabel);const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=roleAffiche(identity.role);if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
  for(const team of model.staff?.teams||[])for(const p of team.members)person(p);
@@ -133,4 +184,4 @@ function applyCareerPresentation(model){
  for(const list of [career.candidates,career.market])for(const p of list||[])person(p);
  return model;
 }
-module.exports={project,applyCareerPresentation,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};
+module.exports={project,applyCareerPresentation,presenterAnciens,anterieurs:ANTERIEURS,signature,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};

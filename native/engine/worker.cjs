@@ -2165,7 +2165,12 @@ function createBridge(options={}){
    }
    return finishAdvance(id,current,stop);
   }
+  // Dernière frontière avant l'écran : aucun intitulé de staff d'un registre antérieur ne sort, d'où qu'il soit recopié.
   function handle(request){
+   const response=handleFrontiere(request);
+   return leanModel?response:staff.presenterAnciens(response);
+  }
+  function handleFrontiere(request){
    // Relevés différés non faits avant cette commande : abandonnés (la mémoire concernée sera recalculée directement).
    dropWarm();
    if(['new_career','import','restore_checkpoint','next_season','advance_day'].includes(request?.command)){infoQueue=null;if(request?.command!=='advance_day')horlogeCourante=null;}
