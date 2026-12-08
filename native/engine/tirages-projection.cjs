@@ -65,7 +65,7 @@ function europe(entree) {
     const presentes = ligues.filter(l => coupe.participants.some(id => clubs[id]?.leagueId === l));
     sortie.push({
       id: competitionId + ':' + entree.season, genre: 'europe', competitionId, nom: nameOf(competitionId),
-      saison: entree.season, annee: entree.annee, depuis: entree.annee + '-06-01',
+      saison: entree.season, annee: entree.annee, depuis: /^\d{4}-\d{2}-\d{2}$/.test(entree.connu || '') ? entree.connu : entree.annee + '-06-01',
       engage: coupe.participants.includes(entree.club), premier: coupe.premier ?? null,
       chapeauxNoms: competitionId === 'champions' && coupe.protegees.length ? ['tetes', ...presentes] : presentes,
       ligues: Object.fromEntries(coupe.participants.map(id => [id, clubs[id]?.leagueId ?? null])),

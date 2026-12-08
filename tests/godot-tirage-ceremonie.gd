@@ -2,12 +2,12 @@ extends SceneTree
 ## Tirage au sort en cérémonie (maquettes A et C du 08/12/2026), vrai jeu, carrière Monde : le worker sert bien
 ## `model.tirages` ; le courrier du tirage ouvre la cérémonie (« Voir le tirage »), « Boule suivante » pose une boule,
 ## « Tout tirer » déroule le reste, le fil d'Ariane (Réception) ramène au courrier ; la page tient sans défilement aux
-## trois tailles. Cérémonies : CD_TIRAGE_FIXTURE (produites par native/engine/tirages-projection.cjs).
-## CD_TIRAGE_CAPTURES=<dossier> : captures tirage-<nom>-<largeur>.png.
+## trois tailles. Coupe : vraie carrière en début de saison 2 (CD_TIRAGE_SAUVEGARDE), rien d'injecté ; Mondial 2031 :
+## CD_TIRAGE_FIXTURE (native/engine/tirages-projection.cjs). CD_TIRAGE_CAPTURES=<dossier> : tirage-<nom>-<largeur>.png.
 const Flow = preload("helpers/contextual_flow.gd")
 const Tirage = preload("res://ui/immersive08/tirage_ceremonie.gd")
+const Reception = preload("res://ui/immersive08/reception_canvas.gd")
 const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
-const MAIL := "mail-990001"
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -62,19 +62,11 @@ func capture(nom: String) -> void:
 		check(image.save_png(fichier) == OK, "Capture enregistrée : " + fichier)
 		print("CAPTURE ", nom, " ", root.size)
 
-## Cérémonies et courrier du tirage posés sur le modèle (le moteur ne tire les coupes qu'en saison 2).
-func injecter() -> void:
-	app.model["tirages"] = fixture.duplicate(true)
-	var vie: Dictionary = app.model.get("clubLife", {})
-	var boite: Dictionary = vie.get("clubMail", {}) if vie.get("clubMail") is Dictionary else {}
-	var mails: Array = boite.get("mails", []) if boite.get("mails") is Array else []
-	mails = mails.filter(func(m: Variant) -> bool: return not (m is Dictionary and str(m.get("id", "")) == MAIL))
-	mails.append({"id": MAIL, "type": "tirage", "date": "2027-07-02", "categorie": "competition", "categorieLabel": "Compétitions",
-		"expediteur": "L'organisateur de la compétition", "sujet": "Tirage : Coupe continentale Élite", "corps": "Le tirage est connu.",
-		"ecran": "Calendrier", "status": "info", "reponses": [], "choice": null})
-	boite["mails"] = mails
-	vie["clubMail"] = boite
-	app.model["clubLife"] = vie
+## Mondial 2031 posé sur le modèle (servi par le moteur à partir du 14/11/2027 seulement) ; la coupe reste celle du jeu.
+func injecter_mondial() -> void:
+	var t: Dictionary = app.model.get("tirages", {}).duplicate(true) if app.model.get("tirages") is Dictionary else {}
+	t["mondial"] = (fixture.get("mondial", []) as Array).duplicate(true)
+	app.model["tirages"] = t
 
 func bouton(id: String) -> Button:
 	var b := found(id) as Button
@@ -121,10 +113,24 @@ func fil() -> Array:
 		if b.is_visible_in_tree() and str(b.name).begins_with("ImmersiveCrumb") and b.text in ["Réception", "Tirage"]: sortie.append(b)
 	return sortie
 
+## Courriers de la Réception (tels que le jeu les liste) qui ouvrent une cérémonie de coupe.
+func courriers_coupe() -> Array:
+	var sortie: Array = []
+	for m: Dictionary in Reception._messages(app):
+		var c: Dictionary = m.tirage if m.get("tirage") is Dictionary else (Tirage.pour_courrier(app.model, m.club_mail) if m.get("club_mail") is Dictionary else {})
+		if not c.is_empty() and c.get("genre") == "europe": sortie.append({"id": str(m.id), "ceremonie": str(c.id)})
+	return sortie
+
 func europe(v: Vector2i) -> void:
 	await taille(v)
-	injecter()
-	await ouvrir_courrier(MAIL)
+	var liste := courriers_coupe()
+	print("COURRIER tirage : ", liste)
+	check(liste.size() == 1, "%d : un seul courrier de tirage de coupe dans la Réception (%d)" % [v.x, liste.size()])
+	if liste.is_empty(): return
+	var c: Dictionary = Tirage.par_id(app.model, str(liste[0].ceremonie))
+	check(not c.is_empty() and bool(c.get("engage", false)), "%d : cérémonie de la coupe du club servie par le moteur" % v.x)
+	var total := (c.get("boules", []) as Array).size()
+	await ouvrir_courrier(str(liste[0].id))
 	var ouvrir := bouton("InboxTirageOpen")
 	check(ouvrir != null and (ouvrir.text == "Voir le tirage" or ouvrir.accessibility_name.contains("Voir le tirage")), "%d : « Voir le tirage » sur le courrier" % v.x)
 	if ouvrir == null: return
@@ -133,11 +139,10 @@ func europe(v: Vector2i) -> void:
 	check(found("TirageCeremonie") != null and found("TirageUrne") != null, "%d : cérémonie A ouverte depuis le courrier" % v.x)
 	check(found("ImmersiveInbox") == null, "%d : la liste du courrier laisse la place" % v.x)
 	check(fil().any(func(b: Button) -> bool: return b.text == "Tirage"), "%d : fil d'Ariane … / Réception / Tirage" % v.x)
-	check(valeur("TirageBoule") == "0" and valeur("TirageRestant") == "24", "%d : aucune boule au départ" % v.x)
+	check(valeur("TirageBoule") == "0" and valeur("TirageRestant") == str(total), "%d : aucune boule au départ" % v.x)
 	await cliquer("TirageBouleSuivante")
-	var c: Dictionary = fixture.europe[0]
 	var premiere: Dictionary = c.boules[0]
-	check(valeur("TirageBoule") == "1" and valeur("TirageRestant") == "23", "%d : une boule tirée" % v.x)
+	check(valeur("TirageBoule") == "1" and valeur("TirageRestant") == str(total - 1), "%d : une boule tirée" % v.x)
 	check(found("TiragePoule%s_%s" % [Tirage.lettre(int(premiere.poule)), Tirage.cle(premiere.equipe)]) != null, "%d : la 1re boule est dans sa poule" % v.x)
 	check((found("TirageBoulePoule") as Label).text == "→ Poule " + Tirage.lettre(int(premiere.poule)), "%d : poule annoncée" % v.x)
 	sans_defilement(v)
@@ -149,11 +154,17 @@ func europe(v: Vector2i) -> void:
 	await cliquer("TirageToutTirer", 2)
 	await create_timer(0.8).timeout
 	var pendant := int(valeur("TirageBoule"))
-	check(pendant > 13 and pendant <= 24, "%d : « Tout tirer » déroule boule par boule (%d)" % [v.x, pendant])
-	if pendant < 24: await cliquer("TirageToutTirer", 4)
+	check(pendant > 13 and pendant <= total, "%d : « Tout tirer » déroule boule par boule (%d)" % [v.x, pendant])
+	if pendant < total: await cliquer("TirageToutTirer", 4)
 	await settle(6)
-	check(valeur("TirageBoule") == "24" and valeur("TirageRestant") == "0", "%d : tout est tiré" % v.x)
-	for p in 4: check((found("TiragePoule%sCompte" % Tirage.lettre(p)) as Label).text == "6/6", "%d : poule %s complète" % [v.x, Tirage.lettre(p)])
+	check(valeur("TirageBoule") == str(total) and valeur("TirageRestant") == "0", "%d : tout est tiré" % v.x)
+	var poules: Array = c.poules
+	for p in poules.size():
+		var plein := (poules[p] as Array).size()
+		check((found("TiragePoule%sCompte" % Tirage.lettre(p)) as Label).text == "%d/%d" % [plein, plein], "%d : poule %s complète" % [v.x, Tirage.lettre(p)])
+	# La cérémonie rend exactement les poules du moteur.
+	for p in poules.size():
+		for equipe: Variant in poules[p]: check(found("TiragePoule%s_%s" % [Tirage.lettre(p), Tirage.cle(equipe)]) != null, "%d : %s en poule %s (moteur)" % [v.x, Tirage.cle(equipe), Tirage.lettre(p)])
 	for b: Dictionary in c.boules: check(found("TiragePoule%s_%s" % [Tirage.lettre(int(b.poule)), Tirage.cle(b.equipe)]) != null, "%d : %s en poule %s" % [v.x, Tirage.cle(b.equipe), Tirage.lettre(int(b.poule))])
 	check(valeur("TirageVotrePoule") != "—", "%d : notre poule affichée" % v.x)
 	sans_defilement(v)
@@ -169,7 +180,7 @@ func europe(v: Vector2i) -> void:
 
 func mondial(v: Vector2i) -> void:
 	await taille(v)
-	injecter()
+	injecter_mondial()
 	var c: Dictionary = fixture.mondial[0]
 	var id := "tirage:" + str(c.id)
 	await ouvrir_courrier(id)
@@ -216,6 +227,14 @@ func run() -> void:
 	var servie: Variant = app.model.get("tirages")
 	check(servie is Dictionary and servie.get("europe") is Array and servie.get("mondial") is Array, "Le moteur sert model.tirages")
 	if servie is Dictionary: check((servie.europe as Array).is_empty() and (servie.mondial as Array).is_empty(), "Saison 1 : aucune cérémonie (poules connues d'avance)")
+	check(Tirage.courriers(app.model).is_empty(), "Saison 1 : aucun courrier de tirage")
+	# Début de la saison 2 d'une vraie carrière (graine 7, club 0), jouée par le vrai moteur : sauvegarde importée.
+	await command("import", {"text": FileAccess.get_file_as_string(OS.get_environment("CD_TIRAGE_SAUVEGARDE"))})
+	await Flow.settle_club_meetings(app, self, check)
+	if is_instance_valid(app.coach): app.coach.close()
+	var europe_jeu: Array = app.model.get("tirages", {}).get("europe", []) if app.model.get("tirages") is Dictionary else []
+	check(not europe_jeu.is_empty(), "Saison 2 importée : le moteur sert le tirage des coupes")
+	check(JSON.stringify(europe_jeu) == JSON.stringify(fixture.get("europe", [])), "Saison 2 : même cérémonie que le worker Node")
 	if not fixture.is_empty():
 		for v: Vector2i in TAILLES:
 			await europe(v)

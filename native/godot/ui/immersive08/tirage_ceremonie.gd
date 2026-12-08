@@ -50,10 +50,23 @@ static func pour_courrier(model: Dictionary, mail: Dictionary) -> Dictionary:
 		if c.get("genre") == "europe" and bool(c.get("engage", false)) and jour >= str(c.get("depuis", "")): return c
 	return {}
 
-## Courriers de la Réception portés par une cérémonie sans courrier du moteur (Mondial).
+## Courriers de la Réception portés par une cérémonie : le Mondial, et la coupe où le club est engagé quand le moteur
+## n'a pas envoyé (ou plus gardé) son courrier « tirage » de la saison (plafond de courriers du jour, poules déjà
+## mémorisées : club-mail.cjs). Lecture seule, présents tant que la cérémonie est servie, jamais en double.
 static func courriers(model: Dictionary) -> Array[Dictionary]:
 	var sortie: Array[Dictionary] = []
+	var couvertes := {}
+	for mail: Variant in load("res://ui/club_mail.gd").mails(model):
+		if mail is Dictionary:
+			var c := pour_courrier(model, mail)
+			if not c.is_empty(): couvertes[str(c.id)] = true
 	for c: Dictionary in ceremonies(model):
+		if c.get("genre") == "europe":
+			if not bool(c.get("engage", false)) or couvertes.has(str(c.id)): continue
+			sortie.append({"id": "tirage:" + str(c.id), "subject": "Tirage · %s" % str(c.nom),
+				"text": "Les %d poules de la saison %d-%d sont connues." % [(c.poules as Array).size(), int(c.annee), int(c.annee) + 1],
+				"category": "Compétitions", "route": "Calendrier", "position": 300000, "jour": str(c.depuis), "tirage": c})
+			continue
 		if c.get("genre") != "mondial": continue
 		sortie.append({"id": "tirage:" + str(c.id), "subject": "Tirage · %s %d" % [str(c.nom), int(c.annee)],
 			"text": "Les six poules du %s %d sont connues." % [str(c.nom), int(c.annee)], "category": "Compétitions",

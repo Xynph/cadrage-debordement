@@ -347,7 +347,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    const premier=(w.fixtures||[]).filter(f=>f.competitionId===competitionId&&f.round===0&&typeof f.date==='string').map(f=>f.date).sort()[0]??null;
    coupes[competitionId]={participants:participants.slice(),protegees,pools:copy(cup.pools),premier,politique:competitionId==='challenge'?(w.qualification.challengeDrawPolicy??null):null};
   }
-  return {season:s.season,annee:2025+s.season,club:s.club,clubs,coupes};
+  return {season:s.season,annee:2025+s.season,connu:new Date(seasonStart(s)).toISOString().slice(0,10),club:s.club,clubs,coupes};
  }
  function validateArchivedChallenge(s,y,participants,startSeason){
   const proof=y.challengeDraw,required=startSeason!==null&&y.season>=startSeason;
