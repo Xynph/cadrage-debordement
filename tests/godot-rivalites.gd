@@ -133,15 +133,16 @@ func commandes() -> void:
 		await settle(12)
 		check(app.management_ui.rivalry.selected_pair == rows[1].get_meta("pair_key") if is_instance_valid(rows[1]) else true, "Un clic choisit le duel")
 	check(not all("RivalryMeetingScore*").is_empty(), "Rencontres du duel")
-	# Date du prochain duel : notre affiche ouvre la page de la rencontre.
+	# Date du prochain duel : notre affiche s'ouvre en fenêtre posée sur Rivalités (#1722).
 	await rivalites({"sort": "next"})
 	var date := found("RivalryRowNext0") as Button
 	if date != null:
 		date.pressed.emit()
 		await settle(14)
 		await wait_worker()
-		check(app.route == "Classements" and app.management_ui.get("competition_page", {}).get("kind") == "fixture", "La date ouvre la rencontre (%s)" % app.route)
-		app.management_ui.erase("competition_page")
+		check(app.route == "Rivalités" and found("FenetreRencontrePage") != null, "La date ouvre la rencontre (%s)" % app.route)
+		load("res://ui/fenetre_rencontre.gd").retirer(app, "FenetreRencontrePage")
+		await settle(4)
 	await rivalites()
 	var opponent := found("RivalryOpponent")
 	if opponent != null:
