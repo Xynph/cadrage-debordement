@@ -353,7 +353,7 @@ function calSemaine(){
  const semaine=S.worldMode?.week??S.round,graine=venteGraine();
  if(!nativeCalendrierMutations.approcheTiree(graine,S.season,semaine,calR()))return;
  if(calEtat().preContrats.filter(x=>x.sens==='depart'&&x.saison===S.season&&x.clubId===S.club).length>=A.maxParSaison)return;
- const own=club(),cands=own.players.filter(p=>p.contractEnd===S.season&&!p.espoirLoan&&!calPre(p.id)&&!venteAccord(p.id)&&(typeof careerContractYears!=='function'||careerContractYears(p)>=2)&&(()=>{const d=calPreDates(p);return j>=d.debut&&j<=d.fin;})())
+ const own=club(),cands=own.players.filter(p=>p.contractEnd===S.season&&!(typeof jokerMedicalEst==='function'&&jokerMedicalEst(p.id))&&!p.espoirLoan&&!calPre(p.id)&&!venteAccord(p.id)&&(typeof careerContractYears!=='function'||careerContractYears(p)>=2)&&(()=>{const d=calPreDates(p);return j>=d.debut&&j<=d.fin;})())
   .sort((a,b)=>roleNote(b)-roleNote(a)||(a.id<b.id?-1:a.id>b.id?1:0)).slice(0,A.candidats);
  if(!cands.length)return;
  const h=seedHash(graine+':'+S.season+':'+semaine+':precontrat-joueur');

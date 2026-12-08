@@ -9,6 +9,8 @@ extends RefCounted
 ## (Bon accueil / Incertain / Mal parti) n'existe que pour le salaire × la durée (devis `salaireLibre`).
 ## Achat d'un joueur sous contrat : salaire et durée seulement (indemnité convenue en lecture). Rival en lice, perdu,
 ## rupture, abandon, accord : états fermés dans la barre de réplique. Briques de dessin : discussion_contrat.gd.
+## Joker médical (`joker` : le blessé remplacé, dans les arguments puis dans l'affaire) : salaire seul, fin de contrat imposée,
+## ni rôle, ni prime, ni clause ; plafond et refus de l'autre club tenus par le moteur.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -27,8 +29,10 @@ const K := Dc.COULEURS
 const ROLE_COULEUR := {"titulaire": Color("5cb0f0"), "rotation": Color("b08cff"), "espoir": Color("4fd0c8"), "appoint": Color("abb7b1")}
 const ROLE_ICONE := {"titulaire": "ball", "rotation": "renew", "espoir": "school", "appoint": "people"}
 const MOT_REFUS := {"match": "Match en cours", "calendrier": "Marché fermé", "ferme": "Fermé jusqu’à la journée suivante", "places": "Effectif complet",
-	"caisse": "Trésorerie", "budget": "Hors budget", "retraite": "Fin de carrière", "role": "Rôle refusé", "ambition": "Vise plus haut"}
-const ICONE_REFUS := {"match": "clock", "calendrier": "lock", "ferme": "lock", "places": "people", "caisse": "money", "budget": "shield", "retraite": "hourglass", "role": "flag", "ambition": "star"}
+	"caisse": "Trésorerie", "budget": "Hors budget", "retraite": "Fin de carrière", "role": "Rôle refusé",
+	"joker": "Joker fermé", "indisponible": "Indisponible", "plafond": "Plafond salarial", "non_forme": "Non-JIFF complet", "refus_club": "Refus de son club", "gestion": "A2R", "ambition": "Vise plus haut"}
+const ICONE_REFUS := {"match": "clock", "calendrier": "lock", "ferme": "lock", "places": "people", "caisse": "money", "budget": "shield", "retraite": "hourglass", "role": "flag",
+	"joker": "lock", "indisponible": "lock", "plafond": "shield", "non_forme": "people", "refus_club": "lock", "gestion": "shield", "ambition": "star"}
 
 ## Gabarit (unités du cadre, 2248 de large) : discussion à gauche, récapitulatif à droite. La hauteur suit la place visible
 ## du corps de page (image B : fil et récapitulatif jusqu'en bas), 1000 au moins ; la barre « Ta réplique » garde sa hauteur,
@@ -176,6 +180,7 @@ static func bornes_clause(offre: Dictionary) -> Dictionary:
 ## Conditions envoyées (rôle, prime au-dessus de la base, montant de clause) : même charge pour le devis et la proposition.
 static func options(app: Control, player_id: String, c: Dictionary) -> Dictionary:
 	var out := {}
+	if c.has("joker"): return out
 	var cond := T.conditions_libre(app, player_id)
 	if str(cond.role) != "": out["role"] = str(cond.role)
 	var offre := _offre_joueur(app, player_id)
@@ -193,7 +198,9 @@ static func devis_fm(app: Control, id: String, player_id: String, libre: bool, c
 		T._perimer_libres(app)
 		opts = options(app, player_id, c)
 		payload = opts.duplicate()
-		if id.is_empty(): payload["playerId"] = player_id
+		if id.is_empty():
+			payload["playerId"] = player_id
+			if c.has("joker"): payload["joker"] = str(c.joker)
 		else: payload["id"] = id
 	else:
 		payload = {"id": id}
@@ -203,13 +210,14 @@ static func devis_fm(app: Control, id: String, player_id: String, libre: bool, c
 	var valide := func(r: Dictionary) -> bool:
 		if libre:
 			if not bool(r.get("libre", false)) or str(r.get("playerId", "")) != player_id or (not id.is_empty() and str(r.get("id", "")) != id) or not T.memes_options(r.get("options", {}), opts): return false
+			if (r.get("joker") is Dictionary) != c.has("joker") or (c.has("joker") and str(r.joker.get("blesseId", "")) != str(c.joker)): return false
 		elif str(r.get("id", "")) != id: return false
 		if not (r.get("paliers") is Array and not (r.paliers as Array).is_empty() and (r.paliers[0] as Dictionary).has("salaire")): return false
 		var sl: Variant = r.get("salaireLibre")
 		return (sl is Dictionary and int((sl as Dictionary).get("salaire", -1)) == salaire) if salaire > 0 else not r.has("salaireLibre")
 	var recu: Dictionary = T.devis(app, cle, "affaire_devis_contrat", payload, valide)
 	var etat := T.cache(app)
-	var garde := "fm_dernier|%s|%s" % [id, player_id]
+	var garde := "fm_dernier|%s|%s|%s" % [id, player_id, str(c.get("joker", ""))]
 	if not recu.is_empty():
 		etat.dernier[garde] = recu
 		if not libre: etat.dernier["contrat|" + id] = recu
@@ -243,7 +251,9 @@ static func _roles(app: Control, player_id: String) -> Dictionary:
 static func construire(app: Control, cadre: Control, titre: Label, courant: Dictionary) -> void:
 	var a := T.affaire(app, str(courant.get("id", "")))
 	# Joueur libre sans affaire encore (D2 : elle naît à la première proposition) : la page vit du devis par joueur.
-	var sans_affaire := a.is_empty() and not str(courant.get("player_id", "")).is_empty() and T.candidat_interclub(app, str(courant.get("player_id", ""))).is_empty()
+	var joker: Dictionary = a.get("joker") if a.get("joker") is Dictionary else {}
+	var blesse := str(joker.get("blesseId", courant.get("joker", "")))
+	var sans_affaire := a.is_empty() and not str(courant.get("player_id", "")).is_empty() and (not blesse.is_empty() or T.candidat_interclub(app, str(courant.get("player_id", ""))).is_empty())
 	if a.is_empty() and not sans_affaire:
 		T.page_vide(app, cadre, titre, courant, "Contrat avec l’agent", 3, "contrat")
 		return
@@ -259,8 +269,9 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var en_lice := T.rival_en_lice(a)
 	var ouvert := statut == "a_traiter" and etape == 3 and not en_lice
 	var id := str(a.get("id", ""))
-	var c := choix(app, player_id if libre else "achat|" + id)
-	if libre and ouvert and not c.has("repris"): _reprendre_conditions(app, a, c, player_id)
+	var c := choix(app, "joker|%s|%s" % [blesse, player_id] if not blesse.is_empty() else player_id if libre else "achat|" + id)
+	if not blesse.is_empty(): c["joker"] = blesse
+	if libre and blesse.is_empty() and ouvert and not c.has("repris"): _reprendre_conditions(app, a, c, player_id)
 	var lu :=devis_fm(app, id, player_id, libre, c) if ouvert else {"d": {}, "frais": false}
 	var d: Dictionary = lu.d
 	# Premiers réglages : la durée voulue et le salaire demandé (exact) ; la prime de base ; sans clause. Tant que le montant
@@ -278,7 +289,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 				d = lu.d
 			c["auto"] = int(c.salaire)
 		var bp := bornes_prime(_offre_joueur(app, player_id))
-		if libre and int(c.prime) < 0 and not bp.is_empty(): c.prime = int(bp.min)
+		if libre and blesse.is_empty() and int(c.prime) < 0 and not bp.is_empty(): c.prime = int(bp.min)
 	# Rupture avec l'agent ce jour (refus « ferme » du devis) : discussion close jusqu'à la journée suivante, jamais un
 	# brouillon neuf aux réglages actifs ; l'affaire rompue du jour donne le fil et la dernière proposition.
 	var raison_ferme := ""
@@ -292,11 +303,15 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 			for x: Variant in T.affaires(app):
 				if x is Dictionary and T.libre(x) and str(x.get("playerId", "")) == player_id and str(x.get("statut", "")) == "refuse": a = x
 	# Sujets : rôle promis d'abord tant qu'il manque (le moteur refuse une offre sans rôle), puis le salaire.
-	var r_info := _roles(app, player_id) if libre else {"liste": {}, "attendu": ""}
-	var cond := T.conditions_libre(app, player_id) if libre else {}
+	# Joker : le devis (discussion ouverte) ou l'affaire donne la date de fin imposée et le club d'origine.
+	if d.get("joker") is Dictionary: joker = d.joker
+	if joueur.get("nom", "") == "" and d.get("joueur") is Dictionary: joueur = d.joueur
+	var r_info := _roles(app, player_id) if libre and blesse.is_empty() else {"liste": {}, "attendu": ""}
+	var cond := T.conditions_libre(app, player_id) if libre and blesse.is_empty() else {}
 	var role_manquant := libre and str(cond.get("role", "")).is_empty() and not (r_info.liste as Dictionary).is_empty()
-	var offre := _offre_joueur(app, player_id) if libre else {}
-	var liste := _sujets(libre, offre)
+	var offre := _offre_joueur(app, player_id) if libre and blesse.is_empty() else {}
+	var liste := _sujets(libre and blesse.is_empty(), offre)
+	if not blesse.is_empty(): liste = liste.filter(func(s): return str(s.cle) == "salaire")
 	var cles: Array = liste.map(func(s): return str(s.cle))
 	if str(c.get("sujet", "")) not in cles: c["sujet"] = "role" if role_manquant else "salaire"
 	var ag := Agent.de_joueur(app, player_id)
@@ -306,7 +321,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	D.place(cadre, Rect2(0, 146, T.LARGEUR, hauteur_cadre))
 	_agrandir_page(cadre)
 	_mesurer(app, cadre, hauteur_cadre)
-	titre.text = "CONTRAT AVEC L’AGENT"
+	titre.text = "CONTRAT AVEC L’AGENT" if blesse.is_empty() else "JOKER MÉDICAL"
 	T.frise(cadre.get_parent() as Control, T.ETAPES_LIBRE if libre else T.ETAPES_ACHAT, 1 if libre else 3)
 	var reaction := str(a.get("reaction", "")) if a.get("reaction") != null else ""
 	if statut == "perdu": reaction = ""
@@ -321,7 +336,10 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	if vue_agent is Dictionary and not (vue_agent as Dictionary).is_empty():
 		relation = load("res://ui/discussion_agent.gd").RELATIONS[clampi(int(vue_agent.get("cran", 2)), 0, 4)]
 		caractere = str(vue_agent.get("caractere", ""))
-	Dc.entete(app, cadre, M, W, joueur, player_id, {"libre": libre, "id": a.get("clubId", club.get("id")), "nom": str(club.get("nom", "—"))},
+	var origine: Variant = joker.get("origine")
+	var club_joueur := {"libre": libre, "id": a.get("clubId", club.get("id")), "nom": str(club.get("nom", "—"))}
+	if not blesse.is_empty() and origine != null: club_joueur = {"libre": false, "id": int(float(str(origine))), "nom": str(joker.get("origineNom", "—"))}
+	Dc.entete(app, cadre, M, W, joueur, player_id, club_joueur,
 		{"fiche": ag, "visage": fiche_visage, "nom": nom_agent, "reaction": reaction, "relation": relation, "caractere": caractere})
 	# Demande de l'agent pour la durée choisie (moteur : devis `demandes`) ; ses saisons voulues restent dans `voulues`.
 	var voulue := demande_duree(demande(a, d), d, int(c.duree))
@@ -342,8 +360,9 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		[mot_derniere, "Dernière proposition", Charte.IVOIRE, "mail"],
 		[Salary.exact(voulue.get("salaire", 0)) if not voulue.is_empty() else "—", "Demande", Pieces.ORANGE, "money"]]})
 	var echanges: Array = a.get("echanges", []) if a.get("echanges") is Array else []
-	var ctx := {"nom_agent": nom_agent, "visage": fiche_visage, "nom_club": str(club.get("nom", "")), "club_id": a.get("clubId"), "reaction": reaction, "rival": T.rival_de(a)}
-	Dc.fil(app, M, Rect2(24, FIL_Y, W - 48, barre_y() - FIL_Y - 14.0), echanges, ctx, _replique_agent(cadre, d, a, voulue, proposee, str(c.sujet), r_info, str(cond.get("role", ""))) if discussion_ouverte else {})
+	var ctx := {"nom_agent": nom_agent, "visage": fiche_visage, "nom_club": str(club_joueur.get("nom", "")) if not blesse.is_empty() else str(club.get("nom", "")), "club_id": a.get("clubId"), "reaction": reaction, "rival": T.rival_de(a)}
+	var fin_joker := str(joker.get("fin", ""))
+	Dc.fil(app, M, Rect2(24, FIL_Y, W - 48, barre_y() - FIL_Y - 14.0), echanges, ctx, _replique_agent(cadre, d, a, voulue, proposee, str(c.sujet), r_info, str(cond.get("role", "")), fin_joker) if discussion_ouverte else {})
 	var barre := Rect2(24, barre_y(), W - 48, discussion().size.y - barre_y() - 16)
 	var etat_page := {}
 	if discussion_ouverte:
@@ -357,9 +376,9 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	elif statut == "perdu":
 		T.ferme_perdu(app, M, Rect2(barre.position.x, barre.position.y, barre.size.x, minf(200.0, barre.size.y)), a, "contrat")
 	else:
-		_ferme(app, M, barre, a, statut, libre, raison_ferme)
+		_ferme(app, M, barre, a, statut, libre, raison_ferme, not blesse.is_empty())
 	# --- Récapitulatif (droite) ---
-	_recap(app, cadre, a, d, bool(lu.frais), c, player_id, libre, statut, etape, en_lice, discussion_ouverte, prop, voulue, proposee, cond, offre, choisir, etat_page)
+	_recap(app, cadre, a, d, bool(lu.frais), c, player_id, libre, statut, etape, en_lice, discussion_ouverte, prop, voulue, proposee, cond, offre, choisir, etat_page, joker)
 	var abandon: Callable = (func(): T.envoyer(app, "affaire_abandonner", {"id": id})) if statut == "a_traiter" and not id.is_empty() else Callable()
 	var gauche := T.pied(app, cadre, "contrat", func(): Pages.retour(app), abandon, "Se retirer" if en_lice else "Abandonner")
 	if (etape >= 4 or statut == "conclu") and statut not in ["perdu", "abandonne"]:
@@ -370,7 +389,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		if b != null: b.position.y += C.px(hauteur_cadre - T.HAUTEUR)
 	var refus: Array = d.get("refus", []) if d.get("refus") is Array else []
 	cadre.set_meta("page", {"etape": "contrat", "joueur": player_id, "sujet": str(c.sujet), "salaire": int(c.salaire), "duree": int(c.duree), "envoi": bool(etat_page.get("envoi", false)),
-		"reaction": reaction, "statut": statut, "libre": libre, "affaire": id, "rival": str(T.rival_de(a).get("statut", "")),
+		"reaction": reaction, "statut": statut, "libre": libre, "joker": blesse, "affaire": id, "rival": str(T.rival_de(a).get("statut", "")),
 		"refus": refus.map(func(r): return str((r as Dictionary).get("code", "")) if r is Dictionary else ""), "conditions": options(app, player_id, c) if libre else {}})
 
 ## Sujets de la discussion : salaire et durée ; joueur libre : rôle promis, prime, clause (absente pour un espoir en France).
@@ -386,9 +405,15 @@ static func _sujets(libre: bool, offre: Dictionary) -> Array:
 
 ## Réplique de l'agent sur le sujet choisi : seulement ce que le jeu sait de sa demande (salaire et saisons demandés, rôle
 ## attendu, rôles refusés) ; {} quand il n'a rien dit sur ce sujet (prime, clause).
-static func _replique_agent(cadre: Control, d: Dictionary, a: Dictionary, voulue: Dictionary, proposee: Dictionary, sujet: String, r_info: Dictionary, cond_role: String = "") -> Dictionary:
+static func _replique_agent(cadre: Control, d: Dictionary, a: Dictionary, voulue: Dictionary, proposee: Dictionary, sujet: String, r_info: Dictionary, cond_role: String = "", fin_joker: String = "") -> Dictionary:
 	if sujet in ["salaire", "duree"]:
 		if voulue.is_empty(): return {}
+		if not fin_joker.is_empty():
+			var mieux := (a.get("agent", {}) as Dictionary).get("demande") is Dictionary if a.get("agent") is Dictionary else false
+			return {"titre": "Pas en dessous." if mieux else "Mon client demande", "pieces": [
+				[Salary.exact(int(voulue.get("salaire", 0))), K.demande, "", "Transfert_contrat_demande_salaire", "", "chiffre"],
+				["jusqu’au", K.texte_2, "", "", "", "mot"],
+				[_jour(fin_joker), K.texte, "", "Transfert_contrat_demande_fin", "", "chiffre"]]}
 		var saisons := int(voulue.get("saisons", 0))
 		var saisons_possibles: Array = d.get("saisons", [1, 2, 3]) if d.get("saisons") is Array else [1, 2, 3]
 		var salaire_demande := int(voulue.get("salaire", 0))
@@ -464,7 +489,9 @@ static func _replique(app: Control, cadre: Control, M: Control, zone: Rect2, a: 
 		_:
 			var ls := 820.0
 			_carte_salaire(app, barre, Rect2(0, cartes.position.y, ls, cartes.size.y), d, c, bs, sl, accueil, financier, voulue, str(c.sujet) == "salaire", redessiner)
-			_carte_duree(barre, Rect2(ls + 16, cartes.position.y, cartes.size.x - ls - 16, cartes.size.y), c, saisons, accueil, voulue, str(c.sujet) == "duree", redessiner)
+			var droite := Rect2(ls + 16, cartes.position.y, cartes.size.x - ls - 16, cartes.size.y)
+			if c.has("joker"): _carte_fin(app, barre, droite, d.joker if d.get("joker") is Dictionary else {})
+			else: _carte_duree(barre, droite, c, saisons, accueil, voulue, str(c.sujet) == "duree", redessiner)
 	var role_manquant := libre and str(T.conditions_libre(app, player_id).get("role", "")).is_empty() and not (r_info.liste as Dictionary).is_empty()
 	var refus: Array = d.get("refus", []) if libre and d.get("refus") is Array else []
 	var fermee := int(prop.get("n", 0)) >= int(prop.get("max", 3))
@@ -528,6 +555,19 @@ static func _carte_duree(barre: Control, zone: Rect2, c: Dictionary, saisons: Ar
 			var v := D.rect(carte, Rect2(zx + lx - lv - 6, 52, lv, 24), K.demande, Charte.RAYON_PILULE)
 			v.name = "Transfert_contrat_duree_voulue"
 			D.text(v, 9, 17, "VOULUE", 14, K.encre, 800)
+
+static func _jour(date: String) -> String:
+	return date.substr(8, 2) + "/" + date.substr(5, 2) if date.length() >= 10 else "—"
+
+## Joker médical : la date de fin ne se négocie pas.
+static func _carte_fin(app: Control, barre: Control, zone: Rect2, joker: Dictionary) -> void:
+	var carte := Dc.carte(barre, zone, "Fin de contrat", "lock", K.duree, false, "Transfert_contrat_carte_fin")
+	var fin := str(joker.get("fin", ""))
+	T.chiffre(carte, 24, 124, _jour(fin), K.texte, 52, 240).name = "Transfert_contrat_fin_date"
+	var aujourdhui := str(app.model.get("meta", {}).get("calendarToday", ""))
+	if fin.length() >= 10 and aujourdhui.length() >= 10:
+		var semaines := ceili((Time.get_unix_time_from_datetime_string(fin) - Time.get_unix_time_from_datetime_string(aujourdhui)) / 604800.0)
+		T.pastille(carte, 24, 150, "%d semaines" % semaines, Pieces.BLEU, "calendar", "Transfert_contrat_fin_semaines")
 
 static func _carte_role(app: Control, barre: Control, zone: Rect2, c: Dictionary, player_id: String, r_info: Dictionary, redessiner: Callable) -> void:
 	var Role: Script = load("res://ui/role_contrat.gd")
@@ -602,7 +642,7 @@ static func _carte_clause(app: Control, barre: Control, zone: Rect2, c: Dictiona
 
 # --- Récapitulatif du contrat ---------------------------------------------------------------------------------------------
 
-static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, frais: bool, c: Dictionary, player_id: String, libre: bool, statut: String, etape: int, en_lice: bool, ouvert: bool, prop: Dictionary, voulue: Dictionary, proposee: Dictionary, cond: Dictionary, offre: Dictionary, choisir: Callable, etat_page: Dictionary) -> void:
+static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, frais: bool, c: Dictionary, player_id: String, libre: bool, statut: String, etape: int, en_lice: bool, ouvert: bool, prop: Dictionary, voulue: Dictionary, proposee: Dictionary, cond: Dictionary, offre: Dictionary, choisir: Callable, etat_page: Dictionary, joker: Dictionary = {}) -> void:
 	var R := Dc.panneau(cadre, recap_zone(), "Transfert_contrat_recap")
 	var W := recap_zone().size.x
 	var nous: Dictionary = app.model.get("club", {}) if app.model.get("club") is Dictionary else {}
@@ -617,7 +657,7 @@ static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, f
 			teinte = cas[2]
 			break
 	var l_statut := Dc.etiquette(R, W - 20, 22, mot, teinte, "Transfert_contrat_statut")
-	D.text(R, 92, 44, "Offre de contrat", 16, K.surtitre, 800, W - 120 - l_statut)
+	D.text(R, 92, 44, "Offre de contrat" if joker.is_empty() else "Joker médical", 16, K.surtitre, 800, W - 120 - l_statut)
 	D.text(R, 92, 78, str(nous.get("name", "")).to_upper(), 24, K.texte, 800, W - 112)
 	D.line(R, Vector2(20, 100), Vector2(W - 20, 100), K.trait)
 	# Lignes : choix en cours (discussion ouverte), sinon notre dernière proposition (salaire, durée).
@@ -627,13 +667,14 @@ static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, f
 	var accueil := str((sl.get("accueil", {}) as Dictionary).get(str(c.duree), "")) if sl.get("accueil") is Dictionary else ""
 	var salaire := int(c.salaire) if ouvert else int(proposee.get("montant", 0))
 	var duree := int(c.duree) if ouvert else int(proposee.get("saisons", 0))
-	if libre:
+	if libre and joker.is_empty():
 		var role := str(cond.get("role", ""))
 		lignes.append({"cle": "role", "titre": "Rôle promis", "icone": "flag", "couleur": ROLE_COULEUR.get(role, K.role), "valeur": str(Role.libelle(role)) if not role.is_empty() else "—", "actif": ouvert})
 	lignes.append({"cle": "salaire", "titre": "Salaire " + G.salary_period(true), "icone": "money", "couleur": K.salaire, "valeur": Salary.exact_amount(salaire) if salaire > 0 else "—", "actif": ouvert,
 		"pastille": [T.MOT_ACCUEIL.get(accueil, ""), T.COULEUR_ACCUEIL.get(accueil, Charte.IVOIRE_2), T.FORME_ACCUEIL.get(accueil, "")] if ouvert and not accueil.is_empty() else []})
-	lignes.append({"cle": "duree", "titre": "Durée", "icone": "calendar", "couleur": K.duree, "valeur": ("%d saison%s" % [duree, "s" if duree > 1 else ""]) if duree > 0 else "—", "actif": ouvert})
-	if libre and ouvert:
+	if joker.is_empty(): lignes.append({"cle": "duree", "titre": "Durée", "icone": "calendar", "couleur": K.duree, "valeur": ("%d saison%s" % [duree, "s" if duree > 1 else ""]) if duree > 0 else "—", "actif": ouvert})
+	else: lignes.append({"cle": "fin", "titre": "Fin de contrat", "icone": "lock", "couleur": K.duree, "valeur": _jour(str(joker.get("fin", ""))), "actif": false})
+	if libre and ouvert and joker.is_empty():
 		var bp := bornes_prime(offre)
 		var prime := int(c.prime) if int(c.prime) >= 0 else int(d.get("prime", bp.get("min", 0)))
 		lignes.append({"cle": "prime", "titre": "Prime signature", "icone": "money", "couleur": K.prime, "valeur": T.argent(prime), "actif": true})
@@ -643,23 +684,30 @@ static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, f
 		lignes.append({"cle": "indemnite", "titre": "Indemnité", "icone": "shield", "couleur": K.indemnite, "valeur": T.argent(a.get("indemnite", 0)), "actif": false})
 	var y := Dc.recap(R, 108, W, lignes, str(c.get("sujet", "")) if ouvert else "", choisir if ouvert else Callable())
 	y = maxf(y + 12.0, 430.0)
-	y = _budget(app, cadre, R, Rect2(16, y, W - 32, 92), d, c, a, libre) + 12.0
-	_masse(app, cadre, R, Rect2(16, y, W - 32, 112), d, salaire if ouvert else 0)
+	var hors_plafond := bool(joker.get("horsPlafond", false))
+	if joker.is_empty(): y = _budget(app, cadre, R, Rect2(16, y, W - 32, 92), d, c, a, libre) + 12.0
+	_masse(app, cadre, R, Rect2(16, y, W - 32, 112), d, salaire if ouvert and not hors_plafond else 0)
 	y += 124.0
+	if hors_plafond:
+		T.pastille(R, 16, y, "Hors plafond", Pieces.VERT, "shield", "Transfert_contrat_joker_hors_plafond")
+		y += 44.0
 	if not ouvert: return
 	_refus(app, R, 16.0, y, W - 32.0, etat_page.get("refus", []), int(c.duree) if bool(etat_page.get("refus_duree", false)) else 0)
 	var id := str(a.get("id", ""))
 	var envoi := {"salaire": int(c.salaire), "saisons": int(c.duree)}
 	if libre:
 		envoi.merge(options(app, player_id, c))
-		if id.is_empty(): envoi["playerId"] = player_id
+		if id.is_empty():
+			envoi["playerId"] = player_id
+			if c.has("joker"): envoi["joker"] = str(c.joker)
 		else: envoi["id"] = id
 	else: envoi["id"] = id
 	var possible := bool(etat_page.get("envoi", false))
 	var resume := "%s · %d saison%s" % [Salary.exact(int(c.salaire)), int(c.duree), "s" if int(c.duree) > 1 else ""]
+	if not joker.is_empty(): resume = "%s · %s" % [Salary.exact(int(c.salaire)), _jour(str(joker.get("fin", "")))]
 	# Joueur libre : conditions de cette offre gardées par le moteur dans l'affaire, pour un rechargement en pleine
 	# négociation (_reprendre_conditions).
-	var envoyer := func() -> void: T.envoyer(app, "affaire_contrat", envoi.merged({"memoriser": true}) if libre else envoi)
+	var envoyer := func() -> void: T.envoyer(app, "affaire_contrat", envoi.merged({"memoriser": true}) if libre and joker.is_empty() else envoi)
 	var bouton := Dc.envoyer(R, Rect2(16, recap_zone().size.y - 92, W - 32, 76), possible, envoyer, resume)
 	bouton.set_meta("envoi", envoi.duplicate())
 	bouton.set_meta("salaire", int(c.salaire))
@@ -768,7 +816,7 @@ static func _refus(app: Control, fond: Control, x0: float, y0: float, limite: fl
 
 # --- État fermé (rupture, abandon, accord) ------------------------------------------------------------------------------------
 
-static func _ferme(app: Control, parent: Control, zone: Rect2, a: Dictionary, statut: String, libre: bool = false, raison: String = "") -> void:
+static func _ferme(app: Control, parent: Control, zone: Rect2, a: Dictionary, statut: String, libre: bool = false, raison: String = "", joker: bool = false) -> void:
 	var fond := D.rect(parent, zone, K.fond_2, Charte.RAYON_CARTE, K.trait)
 	fond.name = "Transfert_contrat_ferme"
 	var rouge := statut == "refuse"
@@ -783,7 +831,8 @@ static func _ferme(app: Control, parent: Control, zone: Rect2, a: Dictionary, st
 	var derniere := derniere_proposition(a)
 	if not derniere.is_empty():
 		T.legende(fond, 24, 104, "Dernière proposition", 400)
-		T.chiffre(fond, 24, 160, "%d saison%s · %s" % [int(derniere.get("saisons", 0)), "s" if int(derniere.get("saisons", 0)) > 1 else "", Salary.exact(derniere.get("montant", 0))], K.texte, 44, 760)
+		var mot_d := "%d saison%s · %s" % [int(derniere.get("saisons", 0)), "s" if int(derniere.get("saisons", 0)) > 1 else "", Salary.exact(derniere.get("montant", 0))]
+		T.chiffre(fond, 24, 160, Salary.exact(derniere.get("montant", 0)) if joker else mot_d, K.texte, 44, 760)
 	var prop: Dictionary = a.get("propositions", {"n": 0, "max": 3}) if a.get("propositions") is Dictionary else {"n": 0, "max": 3}
 	T.legende(fond, 860, 104, "Propositions", 300)
 	T.propositions(fond, 860, 126, int(prop.get("n", 0)), int(prop.get("max", 3)), "Transfert_contrat_ferme_propositions")

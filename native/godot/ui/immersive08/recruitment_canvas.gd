@@ -73,6 +73,14 @@ func _build() -> void:
 		Pages.build(app, self, sous)
 		return
 	tab = clampi(int(state.get("immersive_tab", 2 if state.get("followed", false) else 0)), 0, TABS.size() - 1)
+	# Onglet « Joker médical » : seulement quand le club a la règle ; sa page remplace tout ce qui suit le titre.
+	if int(state.get("immersive_tab", 0)) == Joker.ONGLET and Joker.disponible(app.model) and str(state.get("navigation_id", "")).is_empty():
+		tab = Joker.ONGLET
+		_header()
+		_tabs()
+		Joker.construire(self, app)
+		U.restore(app, self, "market")
+		return
 	if not str(state.get("navigation_id", "")).is_empty():
 		tab = 1
 		state.immersive_tab = 1

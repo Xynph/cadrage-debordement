@@ -110,14 +110,18 @@ static func ouvrir_dossier(app: Control, source: String, id: String) -> bool:
 static func cle(courant: Dictionary) -> String:
 	var kind := str(courant.get("kind", ""))
 	if kind == "recruteur": return "recruteur|" + str(courant.get("player_id", ""))
-	if kind in TRANSFERTS: return "%s|%s|%s|%s" % [kind, str(courant.get("id", "")), str(courant.get("player_id", "")), str(courant.get("seller_id", ""))]
+	# Joker médical : le blessé remplacé fait partie de la clé (sans lui la page rouvrirait un recrutement ordinaire).
+	if kind in TRANSFERTS: return "%s|%s|%s|%s%s" % [kind, str(courant.get("id", "")), str(courant.get("player_id", "")), str(courant.get("seller_id", "")), "|" + str(courant.joker) if courant.has("joker") else ""]
 	if kind != "dossier": return kind
 	return "dossier|%s|%s|%s" % [str(courant.get("source", "")), str(courant.get("id", "")), str(courant.get("retour", ""))]
 
 static func depuis_cle(valeur: String) -> Dictionary:
 	if valeur.begins_with("recruteur|"): return {"kind": "recruteur", "player_id": valeur.substr(10)}
 	var champs := valeur.split("|")
-	if champs[0] in TRANSFERTS: return {"kind": champs[0], "id": champs[1] if champs.size() > 1 else "", "player_id": champs[2] if champs.size() > 2 else "", "seller_id": champs[3] if champs.size() > 3 else ""}
+	if champs[0] in TRANSFERTS:
+		var page := {"kind": champs[0], "id": champs[1] if champs.size() > 1 else "", "player_id": champs[2] if champs.size() > 2 else "", "seller_id": champs[3] if champs.size() > 3 else ""}
+		if champs.size() > 4: page.merge({"joker": champs[4], "libre": true})
+		return page
 	if not valeur.begins_with("dossier|"): return {"kind": valeur}
 	var morceaux := valeur.split("|")
 	return {"kind": "dossier", "source": morceaux[1] if morceaux.size() > 1 else "", "id": morceaux[2] if morceaux.size() > 2 else "", "retour": morceaux[3] if morceaux.size() > 3 else "releve"}

@@ -63,6 +63,10 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	_bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, joueur, conclu)
 	var rangees := [["money", "Prime à la signature" if libre else "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", "Budget de transferts"], ["rating", "Masse salariale"], ["flag", "Clubs écartés"], ["people", "Effectif"]]
 	if libre: rangees.remove_at(5)
+	# Joker médical : un salaire jusqu'à une date, rien d'autre à payer.
+	if a.get("joker") is Dictionary:
+		_joker(app, cadre, a, accord, Rect2(corps.position.x, corps.position.y + 100, corps.size.x, 5 * LIGNE + 12.0), conclu)
+		return
 	# Joueur libre : rôle promis et clause convenus (affaire.contrat du moteur, lecture seule), sous le contrat.
 	var contrat: Dictionary = a.get("contrat", {}) if a.get("contrat") is Dictionary else {}
 	var k := 2 if libre else 0
@@ -146,6 +150,44 @@ static func _role_clause(fond: Control, y: float, contrat: Dictionary) -> void:
 	T.chiffre(fond, 380, y + 52, str(Role.libelle(role)) if not role.is_empty() else "—", Role.couleur(role) if not role.is_empty() else Charte.IVOIRE_3, 38, 400).name = "Transfert_accord_role"
 	var montant := int(contrat.get("clauseMontant", 0)) if contrat.get("clauseMontant") is int or contrat.get("clauseMontant") is float else 0
 	T.chiffre(fond, 380, y + LIGNE + 52, T.argent(montant) if montant > 0 else "Sans", Pieces.ORANGE if montant > 0 else Charte.IVOIRE_3, 38, 400).name = "Transfert_accord_clause"
+
+static func _joker(app: Control, cadre: Control, a: Dictionary, accord: Dictionary, zone: Rect2, conclu: bool) -> void:
+	var joker: Dictionary = a.joker
+	var player_id := str(a.get("playerId", ""))
+	var statut := str(a.get("statut", ""))
+	var fond := D.rect(cadre, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	fond.name = "Transfert_accord_recap"
+	fond.set_meta("joker", true)
+	var rangees := [["mail", "Contrat"], ["lock", "Fin de contrat"], ["arrow", "Arrivée"], ["rating", "Masse salariale"], ["people", "Effectif"]]
+	for i in rangees.size():
+		var y := 6.0 + i * LIGNE
+		if i > 0: D.line(fond, Vector2(20, y), Vector2(zone.size.x - 20, y), Charte.FILET)
+		var icone := C.icon(str(rangees[i][0]), 22, Charte.IVOIRE_3)
+		fond.add_child(icone)
+		D.place(icone, Rect2(24, y + 24, 22, 22))
+		T.legende(fond, 60, y + 43, str(rangees[i][1]), 300)
+	T.chiffre(fond, 380, 6.0 + 52, Salary.exact(accord.get("salaire", 0)), Charte.IVOIRE, 38, 280).name = "Transfert_accord_salaire"
+	var fin := str(joker.get("fin", ""))
+	T.chiffre(fond, 380, 6.0 + LIGNE + 52, fin.substr(8, 2) + "/" + fin.substr(5, 2) + "/" + fin.left(4), Charte.IVOIRE, 38, 280).name = "Transfert_accord_fin"
+	if statut == "refuse":
+		T.pastille(fond, 380, 6.0 + 2 * LIGNE + 18, "Refus de son club", Pieces.ROUGE, "glyphe:×", "Transfert_accord_refus_club")
+	elif conclu or statut == "a_traiter":
+		pastille_arrivee(fond, 380, 6.0 + 2 * LIGNE + 18, "immediate", "Transfert_accord_arrivee")
+		if bool(joker.get("horsPlafond", false)): T.pastille(fond, 700, 6.0 + 3 * LIGNE + 18, "Hors plafond", Pieces.VERT, "shield", "Transfert_accord_hors_plafond")
+		T.chiffre(fond, 380, 6.0 + 3 * LIGNE + 52, G.salary(float(accord.get("masseApres", 0))), Charte.IVOIRE, 38, 300).name = "Transfert_accord_masse_apres"
+		_effectif(app, fond, 6.0 + 4 * LIGNE, accord, a.get("joueur", {}), player_id)
+	if conclu:
+		T.pied(app, cadre, "accord", func(): Pages.retour(app))
+		var droite := T.LARGEUR - 24.0 - 400.0
+		T.action(cadre, Rect2(droite, T.PIED_Y, 400, 52), "Retour au recrutement →", "Transfert_accord_recrutement", func(): Pages.fermer(app), true)
+		T.action(cadre, Rect2(droite - 320, T.PIED_Y, 300, 52), "Voir la fiche", "Transfert_accord_fiche", func(): T.ouvrir_fiche(app, player_id))
+		return
+	var id := str(a.get("id", ""))
+	if statut != "a_traiter":
+		T.pied(app, cadre, "accord", func(): Pages.retour(app))
+		return
+	var gauche := T.pied(app, cadre, "accord", func(): Pages.retour(app), func(): T.envoyer(app, "affaire_abandonner", {"id": id}))
+	T.action(cadre, Rect2(gauche - 500, T.PIED_Y, 480, 52), "✓ Signer le joker", "Transfert_accord_signer", func(): T.envoyer(app, "affaire_signer", {"id": id}), true)
 
 static func _contrat(fond: Control, y: float, accord: Dictionary, conclu: bool) -> void:
 	var salaire := T.chiffre(fond, 380, y + 52, Salary.exact(accord.get("salaire", 0)), Charte.IVOIRE, 38, 280)

@@ -979,6 +979,14 @@
         {"id": "garanties", "libelle": "Demander des garanties au nouveau bureau", "effets": {"confiance": 2, "pression": 2}, "resultat": "Le bureau s'engage sur le budget de la saison, et attend des résultats en retour."}
       ]
     },
+    "joker_medical": {
+      "categorie": "commotion", "declencheur": "joker_medical", "priorite": 29, "nature": "action", "ecran": "joker", "reponses": [],
+      "expediteur": "Le médecin du club",
+      "formulations": [
+        { "sujet": "{joueur} : joker médical possible", "corps": "Coach, {joueur} ({poste}) ne rejouera pas avant le {retour}. On peut engager un joker médical : dossier à boucler avant le {limite}." },
+        { "sujet": "Joker médical pour {joueur}", "corps": "Longue absence pour {joueur} ({poste}), retour vers le {retour}. Le club peut prendre un joker médical jusqu'au {limite}." }
+      ]
+    },
     "quota_retrait": {
       "categorie": "competition",
       "declencheur": "quota_retrait",
