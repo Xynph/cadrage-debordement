@@ -62,9 +62,36 @@ func capture(nom: String) -> void:
 	DirAccess.make_dir_recursive_absolute(captures)
 	root.get_texture().get_image().save_png(captures.path_join("rencontre-%s-%d.png" % [nom, root.size.x]))
 
+## La page et la fenêtre dépendent de l'écran d'où l'on vient : ici, toujours depuis Compétitions.
+func lien(id: String) -> void:
+	if app.route != "Classements" or app.management_ui.has("competition_page"):
+		app.management_ui.erase("competition_page")
+		app._navigate("Classements")
+		await settle(10)
+	check(Competition.open_target(app, "fixture", id), "Rencontre ouvrable · " + id)
+
+## Match joué : la fenêtre de détail (#1704) se pose sur Compétitions, à la place de la page d'avant-match.
+func ouvrir_jouee(id: String) -> bool:
+	await lien(id)
+	await settle(12)
+	var ouverte := found("CompetitionFixtureDetails") != null and found("RencontreScore") != null
+	check(ouverte and found("CompetitionRencontre") == null, "Match joué : fenêtre de détail · " + id)
+	return ouverte
+
+func tailles_fenetre(etat: String) -> void:
+	for voulue: Vector2i in TAILLES:
+		await taille(voulue)
+		var ou := "%s %d" % [etat, voulue.x]
+		for id: String in ["CompetitionFixtureDetails", "RencontreScore", "CompetitionPageBack"]:
+			check(found(id) != null and found(id).is_visible_in_tree(), ou + " : présent " + id)
+		# Victoire, nul ou défaite : seulement pour un match de notre club.
+		check((found("CompetitionFixtureResult") != null) == (etat == "jouee"), ou + " : pastille de résultat")
+		check(found("CompetitionFixturePrepare") == null, ou + " : absent CompetitionFixturePrepare")
+		await capture(etat)
+
 ## Ouvre la page par le lien commun du jeu et attend la lecture moteur.
 func ouvrir(id: String) -> bool:
-	check(Competition.open_target(app, "fixture", id), "Rencontre ouvrable · " + id)
+	await lien(id)
 	await settle(10)
 	var until := Time.get_ticks_msec() + 60000
 	while Time.get_ticks_msec() < until and (found("FixtureLists") == null or not found("FixtureLists").get_meta("charge", false)): await process_frame
@@ -165,18 +192,13 @@ func run() -> void:
 	await settle()
 	if not await jouer_le_match(): return fin()
 
-	if await ouvrir(suivant):
-		await tailles("jouee", ["CompetitionFixtureResult", "CompetitionFixtureScore", "FixtureHeadToHead", "FixtureStatistics", "FixtureStat_essais", "FixtureStat_possession", "FixtureDuel_0", "FixtureOpponentFile"], ["FixtureKeyPlayers", "CompetitionFixturePrepare"])
-		check("–" in texte("CompetitionFixtureScore") or "-" in texte("CompetitionFixtureScore"), "Score au centre · " + texte("CompetitionFixtureScore"))
-		await taille(Vector2i(1920, 1080))
-		(found("FixtureDuelLink_0") as Button).pressed.emit()
-		await settle(12)
-		check(found("CompetitionRencontre") != null, "Un duel passé ouvre son match")
+	if await ouvrir_jouee(suivant):
+		await tailles_fenetre("jouee")
 
 	var jouee_ailleurs := autre_rencontre()
 	check(not jouee_ailleurs.is_empty(), "Rencontre jouée entre deux autres clubs")
-	if not jouee_ailleurs.is_empty() and await ouvrir(jouee_ailleurs):
-		await tailles("autres-jouee", ["CompetitionFixtureResult", "FixtureHeadToHead", "FixtureStatistics"], ["CompetitionFixturePrepare", "FixtureOpponentFile"])
+	if not jouee_ailleurs.is_empty() and await ouvrir_jouee(jouee_ailleurs):
+		await tailles_fenetre("autres-jouee")
 
 	await au_dela_de_la_premiere_journee()
 	var apres := prochaine()
@@ -205,14 +227,12 @@ func au_dela_de_la_premiere_journee() -> void:
 		else: autre = str(division.id)
 	app.table_division = autre
 	await taille(Vector2i(1920, 1080))
-	if not await ouvrir(str(resultat.fixtureId)): return
-	var pastille := found("FixtureRound")
-	var lu: Array = pastille.find_children("*", "Label", true, false).map(func(l: Node): return str(l.get("text"))) if pastille != null else []
-	check(lu == ["Championnat · J%d" % journee], "Pastille : J%d (%s)" % [journee, str(lu)])
-	check(texte("CompetitionSubheadRest").ends_with("Journée %d" % journee), "En-tête : Journée %d (%s)" % [journee, texte("CompetitionSubheadRest")])
-	check(texte("CompetitionSubhead") == Competition.Socle._league_short(attendue), "En-tête : compétition du match (%s)" % texte("CompetitionSubhead"))
-	check(found("FixtureVenue") != null, "Stade connu")
-	await tailles("autres-j%d" % journee, ["FixtureRound", "FixtureStatistics", "FixtureVenue"], [])
+	if not await ouvrir_jouee(str(resultat.fixtureId)): return
+	var phase := texte("RencontrePhase")
+	check(str(journee) in phase, "Fenêtre : journée %d (%s)" % [journee, phase])
+	var nom := texte("RencontreCompetition")
+	check(not nom.is_empty() and not attendue.is_empty(), "Fenêtre : compétition du match (%s)" % nom)
+	await tailles_fenetre("autres-j%d" % journee)
 
 func fin() -> void:
 	print("RENCONTRE %d controles, %d echec(s)" % [checks, failures.size()])

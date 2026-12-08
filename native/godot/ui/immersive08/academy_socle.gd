@@ -15,6 +15,7 @@ const Order = preload("res://ui/player_table_order.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const EnPlace = preload("res://ui/confirmation_en_place.gd")
+const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 const Pages = preload("res://ui/immersive08/formation_pages.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Identity = preload("res://ui/player_identity.gd")
@@ -37,6 +38,9 @@ const ROWS_H := 610.0
 const BAS_TABLEAU := 22.0
 const STRIP_TOP := 924.0
 const CARTES_TOP := 1054.0
+## Bande de décision et carte « À décider » : hauteurs tenant les textes de 1280 × 720, au-dessus du pied de page.
+const STRIP_H := 112.0
+const CARTE_H := 100.0
 
 ## Courbe de niveau des saisons passées (jetons de la charte : trait ivoire, dernier point plein).
 class Trend extends Control:
