@@ -524,7 +524,7 @@
       "tests/godot-contrats-coup-oeil.cjs": 4,
       "tests/godot-coque-commune.cjs": 33,
       "tests/godot-courrier-arbitre.cjs": 90,
-  "tests/godot-courrier-club.cjs": 41,
+      "tests/godot-courrier-club.cjs": 41,
       "tests/godot-creation-da.cjs": 28,
       "tests/godot-creation-tenue.cjs": 107,
       "tests/godot-cris-banc.cjs": 380,
@@ -538,7 +538,7 @@
       "tests/godot-ecran-club.cjs": 23,
       "tests/godot-ecrans-chargement.cjs": 44,
       "tests/godot-effectif-da.cjs": 26,
-  "tests/godot-equilibre-postes.cjs": 30,
+      "tests/godot-equilibre-postes.cjs": 30,
       "tests/godot-engine.cjs": 464,
       "tests/godot-equipe-type.cjs": 334,
       "tests/godot-fenetre-blessure.cjs": 22,
@@ -679,7 +679,8 @@
       "tests/demande-unique-journal-main.cjs": 260,
       "tests/calendrier-mutations.cjs": 777,
       "tests/season-recap.cjs": 477,
-      "tests/small-window-contracts.cjs": 111
+      "tests/small-window-contracts.cjs": 111,
+      "tests/godot-recherche.cjs": 105
     }
   },
   "memory": {
