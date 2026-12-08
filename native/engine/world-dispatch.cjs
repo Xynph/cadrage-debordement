@@ -36,6 +36,8 @@ module.exports=function worldDispatcher(editions,makeCareer){
   ...Object.fromEntries(['fixerMeteo','meteoAnnoncee','meteoMatch','meteoPrevue'].map(name=>[name,(s,...args)=>s&&edition(s)?current(s)[name](s,...args):null])),
   // Bonus d'une rencontre (dilemme de fin de match, match-bonus.cjs) ; null hors carrière Monde.
   matchBonus:(s,f)=>s&&edition(s)?current(s).matchBonus(f):null,qualifyingPlaces:(s,id)=>s&&edition(s)?current(s).qualifyingPlaces(id):0,
+  // Entrées du tirage européen (lecture seule, tirages-projection.cjs) ; null hors carrière Monde.
+  tirageEurope:s=>s&&edition(s)?current(s).tirageEurope(s):null,
   label:onState('label'),multiplex:onState('multiplex'),finishWeek:()=>current(S).finishWeek(),
   validate(s){
    const career=current(s);

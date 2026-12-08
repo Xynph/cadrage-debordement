@@ -191,6 +191,10 @@ static func _messages(app: Control) -> Array[Dictionary]:
 			"text":str(event.get("body", "")), "category":"Compétitions",
 			"position":messages.size() + 1, "international_event":event
 		})
+	# Tirage du Mondial (édition tirée par le jeu) : courrier qui ouvre la cérémonie, pour le club comme pour la sélection.
+	for item: Dictionary in load("res://ui/immersive08/tirage_ceremonie.gd").courriers(app.model):
+		item.position = messages.size() + 1
+		messages.push_front(item)
 	# Courriers sans date (actualités, invitations) : le jour où ils sont apparus, gardé par la mémoire de la Réception.
 	for message: Dictionary in messages:
 		if not _day(message).is_empty(): continue
@@ -488,6 +492,9 @@ static func _tasks(app: Control) -> Array:
 	return tasks
 
 static func heading(row: Control, app: Control) -> Label:
+	# Tirage au sort ouvert depuis son courrier (sous-page de la Réception) : son propre en-tête.
+	var Tirage: Script = load("res://ui/immersive08/tirage_ceremonie.gd")
+	if not Tirage.ouverte(app).is_empty(): return Tirage.heading(row, app)
 	# Même hiérarchie que les autres pages (Bureau, Effectif) : surtitre, grand titre, puis l'état de la boîte.
 	# Maquette : « RÉCEPTION. » en capitales italiques, compteurs sur la même ligne, « ! N urgent » en rouge ; pas de surtitre.
 	var title := D.text(row,-1,58,"RÉCEPTION.",50,C.IVORY,800,520)
@@ -533,6 +540,8 @@ static func heading(row: Control, app: Control) -> Label:
 	return title
 
 static func build(app: Control) -> Control:
+	var Tirage: Script = load("res://ui/immersive08/tirage_ceremonie.gd")
+	if not Tirage.ouverte(app).is_empty(): return Tirage.build(app)
 	var page := Control.new()
 	page.name = "ImmersiveInbox"
 	var state := _state(app)
