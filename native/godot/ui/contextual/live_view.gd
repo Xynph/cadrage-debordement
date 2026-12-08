@@ -357,6 +357,7 @@ func _update_drawer() -> void:
 	if drawer_tab == "Journal":
 		journal.update_frame(regie.montre(live) if regie != null else live)
 		return
+	live = _montre()
 	var key := JSON.stringify([drawer_tab, _stats(live), live.get("finished")])
 	if key == _drawer_key: return
 	_drawer_key = key

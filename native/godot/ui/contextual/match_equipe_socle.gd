@@ -67,8 +67,23 @@ const GROUPES := [["attaque", "Attaque", "avec le ballon"], ["defense", "Défens
 func _rafraichir() -> void:
 	pass
 
-func _live() -> Dictionary:
+## Le dernier envoi du moteur : pour les commandes (fin, mi-temps, pause).
+func _brut() -> Dictionary:
 	return _model.get("live", {}) if _model.get("live") is Dictionary else {}
+
+## Le match tel que l'image le montre (carton, blessure, notes et score pas avant elle).
+func _live() -> Dictionary:
+	var brut := _brut()
+	if view == null or not view.has_method("montre_de"): return brut
+	var montre: Dictionary = view.montre_de(brut)
+	# Composition, banc et changements restants : ceux du moteur, sur lesquels portent les décisions (un joueur déjà
+	# sorti n'est pas remplaçable, un changement fait ici se voit tout de suite).
+	if not is_same(montre, brut):
+		montre = montre.duplicate()
+		for cle: String in ["lineup", "reserves", "substitutions", "remplacementsRestants"]:
+			if brut.has(cle): montre[cle] = brut[cle]
+			else: montre.erase(cle)
+	return montre
 
 ## « Valider et reprendre » : la fenêtre se ferme et le match repart.
 func fermer(reprendre: bool = true) -> void:

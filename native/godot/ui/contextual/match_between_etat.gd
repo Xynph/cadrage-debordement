@@ -16,6 +16,8 @@ signal joueur_choisi(poste: int)
 signal levier_choisi(route: String)
 ## Score du dernier fait joué sur le terrain (le moteur a parfois une minute d'avance).
 signal score_joue(score: Array)
+## Un fait de plus vient d’être montré sur le terrain 2D.
+signal image_avancee
 ## Caméra du direct 3D choisie dans le menu Plus (« tv », « tactical », « action »).
 signal camera_demandee(mode: String)
 ## Consigne de fin de match choisie dans la tuile Bonus ({attack, defense, penalty}, commandes existantes).
@@ -40,6 +42,9 @@ signal match_demande(rencontre: Dictionary)
 signal confier_fin_demande
 ## Vrai quand une fenêtre de la vue (Équipe) couvre l'entracte : le clavier de l'entracte se tait. Posé par la régie.
 var couvert: Callable = func() -> bool: return false
+## Moteur arrêté sans le manager, terrain encore en route (posé par la régie) : -1 sans objet, 0 l'image joue, 1 figée
+## par le manager. Espace fige ou relance alors l'image seule.
+var pause_image := -1
 ## Bande de la vue du match (sous le score) qui porte la barre de commandes, la même en 3D et
 ## pendant l'entracte ; sans elle, la barre reste en haut de l'écran intermédiaire.
 var hote_barre: Control
@@ -99,7 +104,12 @@ var _cle := ""
 var _densite := 0.5
 var _arret: Dictionary = {}
 var _entracte := ["", false]
+## Ce que les panneaux montrent (état montré, match_etat_montre.gd) ; `_brut` : le dernier envoi du moteur, pour les
+## commandes et la reconstruction.
 var _dernier: Array = []
+var _brut: Array = []
+var _etat_montre := EtatMontre.new()
+var _alimentation := false
 var _lignes: Array = []
 var _acteurs: Dictionary = {}
 var _dernier_fait := -1

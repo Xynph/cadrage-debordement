@@ -1,6 +1,10 @@
 extends "res://ui/contextual/match_between_xv.gd"
 ## Fil des faits, chiffres clés, bonus et tableau de bord FM de l'écran intermédiaire du match.
 
+## Définis par match_between.gd.
+func repeindre() -> void: pass
+func limite_montree(_live: Dictionary) -> int: return 0
+
 func _remplir_evenements(reperes: Array, equipes: Array) -> void:
 	if not is_instance_valid(evenements): return
 	var cle := JSON.stringify([reperes, terrain.couleurs])
@@ -184,11 +188,13 @@ func _poser_temps_forts(reperes: Array, equipes: Array) -> void:
 
 ## Un fait vient d'être joué sur le terrain : le fil le montre, le score le suit.
 func _fait_joue(item: Dictionary) -> void:
-	_remplir_fil()
-	# La ligne d'état suit le fait joué (même instant que le bandeau du fil).
-	if not _dernier.is_empty() and is_instance_valid(etat): _etat(_dernier[1], _dernier[2], _equipes)
+	# Tout change au même instant : phrase, listes, classement, chiffres et fil.
+	if not _alimentation:
+		repeindre()
+		_remplir_fil()
 	var marque: Variant = item.get("score")
 	if marque is Array and (marque as Array).size() == 2: score_joue.emit(marque)
+	image_avancee.emit()
 
 ## Minute à afficher tant que le terrain rejoue des faits en retard sur le moteur (« 1′ »), sinon vide :
 ## l'horloge du bandeau suit ce que montre le terrain, comme le score.
@@ -198,7 +204,9 @@ func horloge_differee() -> String:
 
 ## Score à montrer tant que le terrain rejoue des faits en retard sur le moteur, sinon vide.
 func score_differe() -> Array:
-	if terrain == null or not terrain.en_retard() or terrain.joue.is_empty(): return []
+	if terrain == null or not terrain.en_retard(): return []
+	var events: Array = _brut[1].get("events", []) if _brut.size() > 1 else []
+	if EtatMontre._chiffre(events, "score"): return EtatMontre.compte(events, limite_montree(_brut[1]))
 	var marque: Variant = terrain.joue.get("score")
 	return marque if marque is Array and (marque as Array).size() == 2 else []
 

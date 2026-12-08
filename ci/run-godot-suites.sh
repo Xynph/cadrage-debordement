@@ -54,6 +54,9 @@ declare -A suite_limits=(
   [tests/match-rating-curve.cjs]=600
   [tests/godot-art-direction.cjs]=600
   [tests/godot-match-temps-forts.cjs]=900
+  # Annonces synchronisées avec le terrain 2D : carrière Monde côté Node puis une mi-temps de vrai match ;
+  # 192 s sur le PC de Léo chargé (07/12), marge pour un runner lent.
+  [tests/godot-match-annonces-synchro.cjs]=600
   # Écran 2D du direct : carrière Monde côté Node jusqu au jour du match, puis le match en rendu logiciel (minute 12, 3 tailles dont 1280 × 720, 7 fenêtres).
   [tests/godot-planche-direct-2d.cjs]=1200
   # Carte joueur au survol dans le direct : même préparation (carrière Monde jusqu au jour du match) puis match en rendu logiciel, 2 tailles ; dépassait 300 s sur runner.

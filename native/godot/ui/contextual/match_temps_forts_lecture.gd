@@ -25,7 +25,7 @@ func montre(live: Dictionary) -> Dictionary:
 		return cache
 	# Écran intermédiaire : rien d'un temps fort à venir (le moteur a une minute d'avance).
 	if etat != JEU and live.get("direct") is Dictionary and live.direct.has("borne"):
-		var borne := int(live.direct.borne)
+		var borne: int = between.limite_montree(live)
 		if borne >= live.get("events", []).size(): return live
 		var vue := live.duplicate()
 		vue["events"] = live.get("events", []).slice(0, borne)
@@ -62,6 +62,19 @@ func montre(live: Dictionary) -> Dictionary:
 	var copie := live.duplicate()
 	copie["events"] = journal
 	return copie
+
+## Le direct tel que l'image le permet (score, chiffres, notes, cartons, composition) : la source des petites fenêtres
+## et du tiroir du direct (match_etat_montre.gd).
+func montre_etat(live: Dictionary) -> Dictionary:
+	if between == null or not live.get("direct") is Dictionary: return live
+	if etat == INTER: return between.vue_montree(live, live.direct).live
+	if etat == JEU:
+		var journal: Array = montre(live).get("events", [])
+		var vue: Dictionary = between.vue_montree(live, live.direct, journal.size()).live.duplicate()
+		vue["events"] = journal
+		return vue
+	var n: int = live.get("events", []).size()
+	return between.vue_montree(live, live.direct, mini(n, int(live.direct.get("borne", n)))).live
 
 ## Texte d'un essai sans sa transformation ni le score (même coupe que `legende` de match-direct.cjs).
 static func sans_transformation(texte: String) -> String:
@@ -744,3 +757,4 @@ func _score_joue(marque: Array) -> void:
 	var base: Dictionary = _live_inter if not _retenu.is_empty() and not _live_inter.is_empty() else _live
 	var montre_score: Array = differe if not differe.is_empty() else base.get("direct", {}).get("score", base.get("score", marque))
 	if montre_score.size() >= 2: view.score.text = "%d — %d" % [int(montre_score[0]), int(montre_score[1])]
+	if view.drawer.visible: view._update_drawer()
