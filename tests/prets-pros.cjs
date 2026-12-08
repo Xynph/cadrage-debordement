@@ -42,7 +42,7 @@ test('Sans marqueur ni état : commandes refusées, aucune projection, validatio
     assert.equal(K.clubSuivi(s, 1), false);
     assert.equal(JSON.stringify(s), avant);
   } finally { delete globalThis.S; }
-  assert.deepEqual(domaine.commands, ['pret_pro_lister', 'pret_pro_accepter', 'pret_pro_refuser', 'pret_pro_rappeler', 'pret_pro_renvoyer']);
+  assert.deepEqual(domaine.commands, ['pret_pro_lister', 'pret_pro_accepter', 'pret_pro_refuser', 'pret_pro_rappeler', 'pret_pro_renvoyer', 'pret_pro_conclure']);
   assert.equal(R.marqueur.cle, 'vPrets');
   assert.equal(R.pretsEntrants, false); assert.equal(R.etranger, false);
 });
