@@ -127,4 +127,6 @@ static func _fenetre_semaine(app: Control, canvas: Control, semaine: Dictionary,
 	var aller := func():
 		PetiteFenetre.fermer_derniere(calque.get_tree())
 		F._ouvrir_onglet(app, "cash")
-	Pieces.pastille(fond, 22, 176, "Trésorerie", "money", "FinanceSoldeFenetreTresorerie", "", Charte.IVOIRE, Charte.PANNEAU_3, aller)
+	# Inutile quand la fenêtre est ouverte depuis la Trésorerie elle-même.
+	if str(app.management_ui.get(F.KEY, "")) != "cash":
+		Pieces.pastille(fond, 22, 176, "Trésorerie", "money", "FinanceSoldeFenetreTresorerie", "", Charte.IVOIRE, Charte.PANNEAU_3, aller)

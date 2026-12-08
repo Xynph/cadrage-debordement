@@ -505,7 +505,7 @@ func _moyens(y0: float, h: float) -> void:
 		["weeklyWages", "people", Charte.INTENSIF, "Salaires / sem.", D.keur(f.get("weeklyWages")), Charte.INTENSIF],
 		["weeklyIncome", "arrow", Charte.REPOS, "Revenus / sem.", "▲ " + D.keur(f.get("weeklyIncome")), Charte.REPOS],
 		["weeklyCosts", "warning", Charte.PERTE, "Coûts / sem.", "▼ " + D.keur(f.get("weeklyCosts")), Charte.PERTE],
-		["baseForecast", "flag", Charte.MORAL, "Fin de saison", D.keur(f.get("baseForecast")), Charte.MORAL]]
+		["baseForecast", "flag", Charte.MORAL, "Fin de saison", D.keur(f.get("finPrevue", f.get("baseForecast"))), Charte.MORAL]]
 	var pas := (h - 60.0) / 5.0
 	var y := y0 + 56.0
 	for l: Array in lignes:

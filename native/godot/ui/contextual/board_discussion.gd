@@ -237,7 +237,7 @@ static func offre_tresorerie(model: Dictionary, temperament: String = "") -> Dic
 	if fin <= w: return {}
 	var mi := clampi(int(round(fin / 2.0)), w + 1, fin)
 	var cash := float(f.get("cash", 0.0)) if nombre(f.get("cash")) else 0.0
-	var prevu := float(f.get("baseForecast", cash)) if nombre(f.get("baseForecast")) else cash
+	var prevu := float(f.get("finPrevue", f.get("baseForecast", cash))) if nombre(f.get("finPrevue", f.get("baseForecast"))) else cash
 	var projete := cash + (prevu - cash) * float(mi - w) / float(maxi(1, fin - w))
 	var part := {"prudent": 0.75, "bourru": 0.7, "ambitieux": 0.6, "jovial": 0.55}.get(temperament, 0.65) as float
 	var pas := 50000.0 if projete >= 400000.0 else 10000.0
@@ -308,7 +308,7 @@ static func humeurs_initiales(model: Dictionary, gens: Dictionary) -> Dictionary
 	var h := {}
 	h["pres"] = "content" if not nombre(trust) or float(trust) >= 60.0 else "neutre" if float(trust) >= 40.0 else "mecontent"
 	var cash: Variant = f.get("cash")
-	var prevu: Variant = f.get("baseForecast")
+	var prevu: Variant = f.get("finPrevue", f.get("baseForecast"))
 	if (nombre(cash) and float(cash) < 0.0) or (nombre(prevu) and float(prevu) < 0.0): h["tres"] = "mecontent"
 	elif nombre(cash) and nombre(prevu) and float(prevu) < float(cash): h["tres"] = "neutre"
 	else: h["tres"] = "neutre" if str(gens.get("tres", {}).get("temper", "")) in ["prudent", "bourru"] else "content"
