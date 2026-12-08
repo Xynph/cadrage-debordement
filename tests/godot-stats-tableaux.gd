@@ -201,6 +201,78 @@ func saison() -> void:
 	await ouvrir("saison")
 	await press("StatsMonClub")
 
+## Clic réel (événements souris) au centre d'un contrôle : vérifie que rien ne le recouvre.
+func clic_reel(c: Control) -> void:
+	var centre := c.get_global_rect().get_center()
+	var survol := InputEventMouseMotion.new()
+	survol.position = centre
+	survol.global_position = centre
+	root.push_input(survol)
+	await settle(2)
+	var dessus := root.gui_get_hovered_control()
+	if dessus != c and (dessus == null or not c.is_ancestor_of(dessus)):
+		check(false, "Clic réel : %s recouvert par %s" % [c.name, str(dessus.name) if dessus != null else "rien"])
+	for enfonce in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = enfonce
+		e.position = centre
+		e.global_position = centre
+		root.push_input(e)
+		await settle(2)
+	await settle(12)
+
+## Jour sans match : le bandeau des Clubs reprend le repli de la colonne de droite.
+func jour_sans_match() -> void:
+	await ouvrir("clubs")
+	var page := found("CarnetStandings")
+	var sans := page != null and (page.get("next_fixture") is Dictionary) and (page.get("next_fixture") as Dictionary).is_empty()
+	var textes := app.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	check(not textes.has("AUCUN MATCH PROGRAMMÉ"), "Clubs hors jour de match : pas de « aucun match programmé »")
+	if sans:
+		var titre := app.find_child("StatsBandeauProchainTitre", true, false) as Label
+		check(titre != null and not titre.text.is_empty(), "Clubs hors jour de match : prochain rendez-vous (%s)" % (titre.text if titre != null else "absent"))
+	else:
+		print("jour sans match : rencontre déjà annoncée ce jour-là")
+
+## Choix au menu des compétitions (vrai clic) puis coupe d'Europe à poules : statistiques remplies.
+func menu_et_coupe() -> void:
+	await ouvrir("joueurs")
+	var bouton := found("StandingsDivisionMenu") as Button
+	check(bouton != null, "Menu des compétitions")
+	if bouton == null: return
+	await clic_reel(bouton)
+	var liste := found("StandingsDivisionList")
+	check(liste != null and liste.visible, "Menu ouvert par un vrai clic")
+	var item: Button = null
+	for cup in ["champions", "challenge"]:
+		item = found("StandingsDivision_" + cup) as Button
+		if item != null: break
+	check(item != null, "Coupe d'Europe proposée au menu")
+	if item == null: return
+	var voulu := str(item.name).trim_prefix("StandingsDivision_")
+	await clic_reel(item)
+	check(str(app.get("table_division")) == voulu, "Vrai clic sur la coupe : reçu par le menu (%s)" % str(app.get("table_division")))
+	var st := stats()
+	for essai in 8:
+		await settle(6)
+		await wait_worker()
+		st = stats()
+		if str(st.get("league", "")) == voulu: break
+	check(str(st.get("league", "")) == voulu, "Clic sur la coupe au menu : elle s'affiche (%s)" % str(st.get("league")))
+	check(bool(st.get("disponible", false)) and bool(st.get("coupe", false)) and st.get("clubs", []).size() >= 18, "Coupe : statistiques disponibles (%d clubs)" % st.get("clubs", []).size())
+	check(int(st.get("journees", 0)) >= 4, "Coupe : journées de poule (%d)" % int(st.get("journees", 0)))
+	controle_page("coupe joueurs", "StatsClassements")
+	await press("StatsVue_clubs")
+	controle_page("coupe clubs", "StatsNuage")
+	await press("StatsVue_saison")
+	controle_page("coupe saison", "StatsTrajectoire")
+	await capture("coupe")
+	# Retour au championnat du club pour la suite.
+	app.management_ui.erase("competition_page")
+	app.management_ui.competition = {}
+	await ouvrir("joueurs")
+
 func tailles() -> void:
 	for t: Vector2i in TAILLES:
 		await taille(t)
@@ -226,12 +298,14 @@ func run() -> void:
 	await premiere_journee()
 	for m in 2:
 		check(await Flow.play_to_result(app, self, check), "Match %d joué" % (m + 1))
+	await jour_sans_match()
 	check(await Flow.prepare_match_day(app, self, check), "Jour du match suivant")
 	await ouvrir("joueurs")
 	check(int(stats().get("jouees", 0)) >= 2, "Deux journées jouées (%s)" % str(stats().get("jouees")))
 	await joueurs()
 	await clubs()
 	await saison()
+	await menu_et_coupe()
 	if not captures.is_empty(): await taille(TAILLES[0])
 	await tailles()
 	print("STATS_TABLEAUX %d controles, %d echec(s)" % [checks, failures.size()])

@@ -152,7 +152,7 @@ func _input(event: InputEvent) -> void:
 		_menu_list.visible = false
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed:
-		var point := get_viewport().get_mouse_position()
+		var point: Vector2 = event.position
 		if not _menu_list.get_global_rect().has_point(point) and not _menu_button.get_global_rect().has_point(point): _menu_list.visible = false
 
 func _fermer_page() -> void:

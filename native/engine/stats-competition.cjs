@@ -20,21 +20,26 @@ const TOTAUX=Object.freeze(['matchs','notes','minutes','essais','plaquages','met
 function collecte(s,W,payload){
  const TOTAUX=['matchs','notes','minutes','essais','plaquages','metres','hommeDuMatch','passes','franchissements','plaquagesManques','points','recuperations','buts','butsTentes'];
  const id=String(payload&&payload.league||'');
- const vide={league:id,season:s?s.season:null,disponible:false,journees:0,jouees:0,clubs:[],trajectoires:{},joueurs:[],notesSaison:false};
- if(!s||!s.worldMode||!s.worldMode.leagues||!s.worldMode.leagues[id])return vide;
- const membres=(s.worldMode.leagues[id].members||[]).filter(c=>Number.isSafeInteger(c));
+ const vide={league:id,season:s?s.season:null,disponible:false,coupe:false,poules:null,journees:0,jouees:0,clubs:[],trajectoires:{},joueurs:[],notesSaison:false};
+ if(!s||!s.worldMode)return vide;
+ // Championnat (phase régulière) ou coupe d'Europe (clubs des poules ; journées = journées de poule, rang = rang dans la poule).
+ const ligue=s.worldMode.leagues&&s.worldMode.leagues[id],coupe=!ligue&&s.worldMode.europe&&s.worldMode.europe[id]&&Array.isArray(s.worldMode.europe[id].pools)?s.worldMode.europe[id]:null;
+ if(!ligue&&!coupe)return vide;
+ const phaseJournees=ligue?'league':'pool';
+ const membres=(ligue?ligue.members||[]:coupe.pools.flat()).filter(c=>Number.isSafeInteger(c));
  if(!membres.length)return vide;
  const dans=new Set(membres);
  const fini=x=>typeof x==='number'&&Number.isFinite(x);
  const positif=x=>fini(x)&&x>=0;
  // Journées du championnat (calendrier) et résultats joués de sa phase régulière, saison en cours.
  const journee=r=>fini(r.competitionRound)?r.competitionRound:fini(r.round)?r.round:null;
- const fixtures=(s.worldMode.fixtures||[]).filter(f=>f&&f.competitionId===id&&f.phase==='league');
+ const fixtures=(s.worldMode.fixtures||[]).filter(f=>f&&f.competitionId===id&&f.phase===phaseJournees);
  const tours=new Set(fixtures.map(journee).filter(x=>x!==null));
- const resultats=(s.history||[]).filter(r=>r&&r.season===s.season&&r.competitionId===id&&r.phase==='league'&&Array.isArray(r.pair)&&r.pair.length===2&&Array.isArray(r.score)&&r.score.length===2&&dans.has(r.pair[0])&&dans.has(r.pair[1]));
- for(const r of resultats){const k=journee(r);if(k!==null)tours.add(k);}
+ const resultats=(s.history||[]).filter(r=>r&&r.season===s.season&&r.competitionId===id&&(ligue?r.phase==='league':true)&&Array.isArray(r.pair)&&r.pair.length===2&&Array.isArray(r.score)&&r.score.length===2&&dans.has(r.pair[0])&&dans.has(r.pair[1]));
+ const deJournee=resultats.filter(r=>r.phase===phaseJournees);
+ for(const r of deJournee){const k=journee(r);if(k!==null)tours.add(k);}
  const ordre=[...tours].sort((a,b)=>a-b);
- const joues=[...new Set(resultats.map(journee).filter(x=>x!==null))].sort((a,b)=>a-b);
+ const joues=[...new Set(deJournee.map(journee).filter(x=>x!==null))].sort((a,b)=>a-b);
  // Clubs : sommes brutes ; « feuilles » = rencontres dont la feuille de statistiques est connue.
  const clubs=new Map(membres.map(c=>[c,{id:c,matchs:0,pour:0,contre:0,essais:0,essaisContre:0,matchsEssais:0,feuilles:0,
   possession:0,possessionN:0,territoire:0,territoireN:0,melees:0,meleesGagnees:0,touches:0,touchesGagnees:0,
@@ -64,13 +69,14 @@ function collecte(s,W,payload){
  }
  // Trajectoire : classement officiel après chaque journée jouée (résultats des journées suivantes retirés).
  const trajectoires=Object.fromEntries(membres.map(c=>[c,[]]));
- if(W&&typeof W.rows==='function'){
+ if(W&&typeof (ligue?W.rows:W.cupTables)==='function'){
   for(const k of joues){
-   const retires=new Set(resultats.filter(r=>journee(r)>k));
-   const vue=Object.create(s);vue.history=(s.history||[]).filter(r=>!retires.has(r));
-   let table=null;try{table=W.rows(vue,id,s.season,{localizedForm:false});}catch(e){table=null;}
-   if(!Array.isArray(table))continue;
-   table.forEach((row,i)=>{const c=row&&row.clubId;if(trajectoires[c])trajectoires[c].push(fini(row.rank)?row.rank:i+1);});
+   const retires=new Set(deJournee.filter(r=>journee(r)>k));
+   const vue=Object.create(s);vue.history=(s.history||[]).filter(r=>!retires.has(r)&&!(r&&r.season===s.season&&r.competitionId===id&&r.phase!==phaseJournees));
+   let tables=null;
+   try{tables=ligue?[W.rows(vue,id,s.season,{localizedForm:false})]:typeof W.cupTables==='function'?W.cupTables(vue,id):null;}catch(e){tables=null;}
+   if(!Array.isArray(tables))continue;
+   for(const table of tables){if(!Array.isArray(table))continue;table.forEach((row,i)=>{const c=row&&row.clubId;if(trajectoires[c])trajectoires[c].push(fini(row.rank)?row.rank:i+1);});}
   }
  }
  // Joueurs des clubs du championnat : totaux de la saison en cours (toutes compétitions).
@@ -90,7 +96,7 @@ function collecte(s,W,payload){
    }
   }
  }
- return {league:id,season:s.season,disponible:true,journees:ordre.length,jouees:joues.length,
+ return {league:id,season:s.season,disponible:true,coupe:!!coupe,poules:coupe?coupe.pools.map(p=>p.filter(c=>Number.isSafeInteger(c))):null,journees:ordre.length,jouees:joues.length,
   clubs:[...clubs.values()],trajectoires,joueurs,notesSaison:courant};
 }
 

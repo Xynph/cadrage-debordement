@@ -60,6 +60,25 @@ test('Statistiques de compétition : calcul pur (synthèse)', () => {
   assert.equal(vieux.franchissements, null);
   assert.equal(Stats.collecte(s, W, { league: 'inconnu' }).disponible, false, 'championnat hors Monde : rien');
   assert.equal(Stats.collecte({ ...s, matchNotes: { saison: 1, joueurs: s.matchNotes.joueurs } }, W, { league: 'x' }).joueurs.length, 0, 'notes d’une autre saison : aucun total');
+  // Coupe d'Europe à poules : clubs des poules, toutes phases pour les sommes, rang dans la poule par journée de poule.
+  const sc = {
+    season: 2,
+    worldMode: { leagues: {}, europe: { champions: { pools: [[0, 1], [2, 3]] } }, fixtures: [0, 1].map(k => ({ competitionId: 'champions', phase: 'pool', competitionRound: k })) },
+    history: [
+      { season: 2, competitionId: 'champions', phase: 'pool', poolId: 0, competitionRound: 0, pair: [0, 1], score: [10, 20] },
+      { season: 2, competitionId: 'champions', phase: 'pool', poolId: 1, competitionRound: 0, pair: [2, 3], score: [30, 3] },
+      { season: 2, competitionId: 'champions', phase: 'quarter', competitionRound: 5, pair: [1, 2], score: [12, 9] },
+    ],
+    clubs: [{ players: [] }, { players: [] }, { players: [] }, { players: [] }],
+  };
+  const Wc = { cupTables: (vue, id) => { assert.equal(id, 'champions'); return [[{ clubId: 1 }, { clubId: 0 }], [{ clubId: 2 }, { clubId: 3 }]]; } };
+  const coupe = Stats.collecte(sc, Wc, { league: 'champions' });
+  assert.equal(coupe.disponible, true, 'coupe à poules : statistiques disponibles');
+  assert.equal(coupe.coupe, true);
+  assert.deepEqual(coupe.poules, [[0, 1], [2, 3]]);
+  assert.equal([coupe.journees, coupe.jouees].join(), '2,1', 'journées de poule');
+  assert.deepEqual([coupe.clubs.find(c => c.id === 1).matchs, coupe.clubs.find(c => c.id === 1).pour], [2, 32], 'phase finale comptée dans les sommes');
+  assert.deepEqual([coupe.trajectoires[0], coupe.trajectoires[1], coupe.trajectoires[3]], [[2], [1], [2]], 'rang dans la poule');
   assert.throws(() => Stats.valider({ league: 'x', club: 1 }), /invalides/);
   assert.throws(() => Stats.valider({ league: 3 }), /invalides/);
 });
@@ -111,6 +130,17 @@ test('Statistiques de compétition : vrai jeu, lecture seule, sommes et classeme
       assert.ok(st.joueurs.every(j => clubsLigue.has(j.club)), 'seulement les clubs du championnat');
       assert.equal(jeu.brut('competition_stats', { league: ligue, club: 0 }).ok, false, 'paramètre de trop refusé');
       assert.equal(jeu.brut('competition_stats', { league: 'hors-monde' }).model.competitionStats.disponible, false);
+      // Les deux coupes d'Europe à poules répondent (vrai moteur, cupTables réel).
+      for (const cup of ['champions', 'challenge']) {
+        const c = jeu.brut('competition_stats', { league: cup });
+        assert.equal(c.ok, true, c.error);
+        const cs = c.model.competitionStats;
+        assert.equal(cs.disponible, true, cup + ' : disponible');
+        assert.ok(cs.coupe && cs.poules.length >= 3 && cs.clubs.length === cs.poules.flat().length, cup + ' : clubs des poules');
+        assert.ok(cs.journees >= 4, cup + ' : journées de poule ' + cs.journees);
+        for (const [cid, t] of Object.entries(cs.trajectoires)) assert.equal(t.length, cs.jouees, cup + ' : un rang par journée jouée · ' + cid);
+      }
+      assert.equal(jeu.bridge.vm.run('JSON.stringify(S)'), etat, 'coupes : S inchangé');
     } finally { jeu.fermer?.(); }
   } finally { fs.rmSync(dataDir, { recursive: true, force: true }); }
 });
