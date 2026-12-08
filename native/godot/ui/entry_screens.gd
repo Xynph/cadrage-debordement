@@ -8,6 +8,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const Editorial = preload("res://ui/entry_editorial.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 const Defis = preload("res://ui/creation_options/defis.gd")
+const Porte = preload("res://ui/immersive08/creation_porte.gd")
 const CREATION_SELECTION := "creation_selection"
 ## Étape de la création (accueil moderne) : « club » (choix du club) puis « carriere » (écran des options :
 ## championnats suivis, niveau de départ, départ de la partie), qui porte l'action de création.
@@ -175,6 +176,7 @@ static func begin_creation(app: Control, identite: bool = false) -> void:
 	app.management_ui.erase("creation_manager")
 	app.management_ui.erase("creation_toi")
 	app.management_ui.erase("club_cree")
+	app.management_ui.erase(Porte.PORTE)
 	if identite: app.management_ui[CREATION_STEP] = "toi"
 	app.management_ui.erase(LeagueDetail.SELECTION)
 	app.management_ui.erase("creation_role")
@@ -590,8 +592,15 @@ static func _create(app: Control, selected: Dictionary, mode: String) -> void:
 	if str(app.management_ui.get("creation_qualites", "precises")) == "fourchette": payload.qualites = "fourchette"
 	if mode == "world-champ" and role != "nation": payload.start = str(app.management_ui.get("creation_start", "premiers-clubs"))
 	if role != "nation": payload.club = int(selected.id)
+	# Club créé (porte « Créer mon club ») : jamais avec un défi ni en sélectionneur seul (refus du moteur).
+	var cree: Dictionary = Porte.champ(app, int(selected.get("id", -1)), role) if mode.begins_with("world") else {}
+	if Porte.creer(app) and role != "nation" and cree.is_empty():
+		# Brouillon incomplet ou autre place : retour au dessin du club, là où l'on corrige.
+		Porte.dessiner(app, {"selected": selected})
+		return
+	if not cree.is_empty(): payload.clubCree = cree
 	# Défi de départ choisi pour ce club : objectif du président et du conseil fixés par le moteur.
-	if mode == "world-champ" and role != "nation":
+	if mode == "world-champ" and role != "nation" and cree.is_empty():
 		var defi := Defis.charge(app, int(selected.id))
 		if not defi.is_empty(): payload.challenge = defi
 	# Championnats suivis en détail (les autres suivis de loin) : carrière Monde seulement.
@@ -627,6 +636,8 @@ static func role_controls(app: Control, teams: Array, role: String) -> HBoxConta
 	roles_list.name = "CreationCareerRole"
 	for title: String in ["Club", "Club et sélection", "Sélection seule"]: roles_list.add_item(title)
 	roles_list.select(maxi(0, roles.find(role)))
+	# Un club créé ne se fonde pas en sélectionneur seul : choix grisé tant que la porte « Créer mon club » est ouverte.
+	roles_list.set_item_disabled(2, Porte.creer(app))
 	roles_list.add_theme_font_size_override("font_size", C.font_px(17))
 	roles_list.disabled = app.waiting and app.last_command == "new_career"
 	group.add_child(roles_list)
@@ -656,7 +667,7 @@ static func creation(app: Control) -> Control:
 	# Étape « 1 Toi » : qui es-tu ? (visage et fiche du manager), avant le club et le rôle.
 	if modern and str(app.management_ui.get(CREATION_STEP, "club")) == "toi":
 		return load("res://ui/immersive08/creation_identite.gd").build(app)
-	# « Ton club » (club créé) : aucune entrée de la création n'y mène encore.
+	# « Ton club » (club créé) : ouvert par « Dessiner mon club » (porte « Créer mon club » de l'étape Club).
 	if modern and str(app.management_ui.get(CREATION_STEP, "club")) == "club_cree":
 		return load("res://ui/immersive08/creation_club.gd").page(app)
 	var page := C.v(10) if modern else G.v(16)
