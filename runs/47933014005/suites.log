@@ -1,0 +1,293 @@
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 275 vérifications
+
+Preuves Finances : /tmp/tmp.wGpp0NndP4/suite.GBmYJM/cd-finances-ecran-pffdHY
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=91.95 system_s=7.05 wall_s=104.41 cpu_pct=94% max_rss_kb=2653380
+PASS tests/godot-finances-ecran.cjs (105 s)
+::endgroup::
+::group::tests/godot-salaires-affichage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES_AFFICHAGE 200 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+ok 1 - Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+  ---
+  duration_ms: 57960.197425
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57967.56786
+CD_CPU_PROFILE suite=tests/godot-salaires-affichage.cjs user_s=62.76 system_s=4.76 wall_s=58.47 cpu_pct=115% max_rss_kb=1433068
+PASS tests/godot-salaires-affichage.cjs (58 s)
+::endgroup::
+::group::tests/godot-phrases-lot9.cjs
+Destinations :
+FinanceSeasonBudgetPayrollLien -> Finances|wages|false
+FinanceSeasonBudgetOwnerLien -> Finances|cash|false
+FinanceSeasonBudgetCostsLien -> Finances|cash|false
+FinanceSeasonBudgetBonus -> Classements|budget|false
+FinanceSeasonBudgetIncome -> Finances|cash|false
+FinanceSeasonBudgetResult -> Finances|cash|false
+pastille de zone « 1–2 Demi » -> première ligne de la zone
+pastille de zone « 3–6 Quart » -> première ligne de la zone
+Contrôles : 402
+TAP version 13
+# Subtest: Phrases à retirer, lot 9 : Budget, Compétitions, Bureau : tuiles et pastilles mènent quelque part
+ok 1 - Phrases à retirer, lot 9 : Budget, Compétitions, Bureau : tuiles et pastilles mènent quelque part
+  ---
+  duration_ms: 47629.933005
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47637.551652
+CD_CPU_PROFILE suite=tests/godot-phrases-lot9.cjs user_s=54.22 system_s=2.62 wall_s=47.67 cpu_pct=119% max_rss_kb=1498436
+PASS tests/godot-phrases-lot9.cjs (48 s)
+::endgroup::
+::group::tests/godot-retouches-coherence.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE fiche_club
+PHASE gabi
+PHASE finances
+PHASE calendrier
+INFO : aucune absence dans le mois courant (pas de marqueur à mesurer)
+PHASE delegation_a_22
+DIAG import : vacant=17 next=true jour=2026-08-21 reduced={ "size": 22.0, "vacantNumber": 17.0 } valid=false
+RETOUCHES COHERENCE 189 controles, 0 echec
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-retouches-coherence.cjs user_s=133.63 system_s=12.97 wall_s=124.93 cpu_pct=117% max_rss_kb=2719736
+PASS tests/godot-retouches-coherence.cjs (125 s)
+::endgroup::
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":[],"joueur":"Rob Barrowcliffe"} · moteur : {"actif":true,"enveloppe":1090000,"report":0,"rallonge":0,"depense":1084000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+Captures : /tmp/tmp.wGpp0NndP4/suite.FmSYjE/rl27-budget-captures-klDQ6n
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 49667.26851
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49677.833531
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=55.35 system_s=4.36 wall_s=50.30 cpu_pct=118% max_rss_kb=1651460
+PASS tests/godot-budget-transferts.cjs (50 s)
+::endgroup::
+::group::tests/godot-coherence-chiffres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE DES CHIFFRES : 101 contrôles ; 0 échecs
+Preuves cohérence : /tmp/tmp.wGpp0NndP4/suite.zAlA6n/cd-coherence-3TV4Zl
+TAP version 13
+# Subtest: Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+ok 1 - Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+  ---
+  duration_ms: 31015.818691
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31023.655698
+CD_CPU_PROFILE suite=tests/godot-coherence-chiffres.cjs user_s=33.06 system_s=2.46 wall_s=31.06 cpu_pct=114% max_rss_kb=1232916
+PASS tests/godot-coherence-chiffres.cjs (31 s)
+::endgroup::
+::group::tests/godot-sante-financiere.cjs
+Santé financière (Godot) : {"clubs":16,"controles":28,"failures":[]} · moteur : [[22,"saine","entreprise",3],[19,"saine","entreprise",3],[29,"saine","entreprise",3],[15,"saine","association",3],[16,"saine","entreprise",3],[21,"correcte","mecene",3],[26,"correcte","mecene",3],[25,"correcte","association",3],[27,"correcte","entreprise",3],[23,"correcte","entreprise",3],[17,"correcte","entreprise",3],[28,"correcte","association",3],[20,"correcte","mecene",3],[24,"correcte","association",3],[14,"correcte","mecene",3],[18,"correcte","mecene",3]]
+Captures : /tmp/tmp.wGpp0NndP4/suite.q5iSWc/rl27-sante-captures-nacL2w
+TAP version 13
+# Subtest: Santé financière : classement financier et fiche club dans le vrai jeu
+ok 1 - Santé financière : classement financier et fiche club dans le vrai jeu
+  ---
+  duration_ms: 41882.198213
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41889.427566
+CD_CPU_PROFILE suite=tests/godot-sante-financiere.cjs user_s=47.54 system_s=3.50 wall_s=42.46 cpu_pct=120% max_rss_kb=1565944
+PASS tests/godot-sante-financiere.cjs (43 s)
+::endgroup::
+::group::tests/godot-investissements-excedents.cjs
+Investissements (Godot) : {"bloc":"Excédents réinvestis · 1 400 000 €\nTravaux du niveau 3 · 7 % financés\nAccueil du stade · niveau 0 / 5\nStaff · aucune progression pour l’instant\nDépensé : 152 000 € sur 1 400 000 €\n","controles":8,"failures":[]} · moteur : {"montant":1400000,"depense":152000,"orientation":null,"parts":{"installations":0.35000000000000003,"staff":0.30000000000000004,"accueil":0.35000000000000003},"depenseParPart":{"installations":53200,"staff":45600,"accueil":53200},"installations":{"niveau":2,"max":10,"devis":750000,"avancement":0.07093333333333333,"achevesCetteSaison":0},"accueil":{"niveau":0,"max":5,"degrade":false,"gagnesCetteSaison":0,"avancement":0.2128,"effet":0},"staff":{"points":0,"personnes":0}}
+Captures : /tmp/tmp.wGpp0NndP4/suite.PmXXhW/rl27-invest-captures-Q8WGdz
+TAP version 13
+# Subtest: Excédents réinvestis : chantiers du président visibles dans le vrai jeu
+ok 1 - Excédents réinvestis : chantiers du président visibles dans le vrai jeu
+  ---
+  duration_ms: 325465.821622
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 325663.815595
+CD_CPU_PROFILE suite=tests/godot-investissements-excedents.cjs user_s=345.86 system_s=24.62 wall_s=326.19 cpu_pct=113% max_rss_kb=2976408
+PASS tests/godot-investissements-excedents.cjs (326 s)
+::endgroup::
+::group::tests/godot-argent-proprietaire.cjs
+Argent du propriétaire (Godot) : {"controles":10,"failures":[]}
+Captures : /tmp/tmp.wGpp0NndP4/suite.GeGm08/rl27-proprio-captures-rLGLzZ
+TAP version 13
+# Subtest: Argent du propriétaire : courriers du prêt et du changement de propriétaire dans le vrai jeu
+ok 1 - Argent du propriétaire : courriers du prêt et du changement de propriétaire dans le vrai jeu
+  ---
+  duration_ms: 51232.745957
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51240.043018
+CD_CPU_PROFILE suite=tests/godot-argent-proprietaire.cjs user_s=58.12 system_s=4.01 wall_s=51.82 cpu_pct=119% max_rss_kb=2102580
+PASS tests/godot-argent-proprietaire.cjs (52 s)
+::endgroup::
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 776 contrôles, 0 échecs
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Preuves immersive08 : /tmp/tmp.wGpp0NndP4/suite.uGVYhU/oval-immersive08-288wK5
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=285.08 system_s=18.04 wall_s=269.09 cpu_pct=112% max_rss_kb=2045280
+PASS tests/godot-immersive08.cjs (269 s)
+::endgroup::
+::group::tests/godot-navigation-carriere-robuste.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NAVIGATION CARRIÈRE · 0 échec(s)
+Preuves navigation carrière · /tmp/tmp.wGpp0NndP4/suite.WqI3vW/rl27-navigation-carriere-o7XeTs
+CD_CPU_PROFILE suite=tests/godot-navigation-carriere-robuste.cjs user_s=85.99 system_s=5.55 wall_s=74.16 cpu_pct=123% max_rss_kb=2065340
+PASS tests/godot-navigation-carriere-robuste.cjs (74 s)
+::endgroup::
+::group::tests/godot-world-entity-targets.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WORLD ENTITY TARGETS : 26 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Résolution des cibles : identifiants exacts, ambiguïtés et archives bornées
+ok 1 - Résolution des cibles : identifiants exacts, ambiguïtés et archives bornées
+  ---
+  duration_ms: 5401.868142
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5409.472032
+CD_CPU_PROFILE suite=tests/godot-world-entity-targets.cjs user_s=5.01 system_s=0.37 wall_s=5.44 cpu_pct=98% max_rss_kb=377172
+PASS tests/godot-world-entity-targets.cjs (6 s)
+::endgroup::

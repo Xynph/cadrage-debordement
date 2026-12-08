@@ -1,0 +1,12 @@
+tests/godot-finances-ecran.cjs
+tests/godot-salaires-affichage.cjs
+tests/godot-phrases-lot9.cjs
+tests/godot-retouches-coherence.cjs
+tests/godot-budget-transferts.cjs
+tests/godot-coherence-chiffres.cjs
+tests/godot-sante-financiere.cjs
+tests/godot-investissements-excedents.cjs
+tests/godot-argent-proprietaire.cjs
+tests/godot-immersive08.cjs
+tests/godot-navigation-carriere-robuste.cjs
+tests/godot-world-entity-targets.cjs

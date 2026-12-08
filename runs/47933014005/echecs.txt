@@ -1,0 +1,2 @@
+Suite godot-finance-ledger-links EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-player-table-order EXCLUE, non exécutée (ancien mode de carrière)
