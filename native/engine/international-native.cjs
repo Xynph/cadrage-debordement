@@ -165,7 +165,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (!avant || !state || !Array.isArray(state.appearances)) return;
     const vus = new Set(avant);
     const groupes = state.appearances.filter(row => row.completed !== false && Array.isArray(row.playedIds) && !vus.has(row.fixtureId + '/' + row.nation))
-      .map(row => { const cle = 'selection|' + state.seed + '|' + row.fixtureId + '|' + row.nation; return { cle, fixtureId: row.fixtureId, nation: row.nation, joueurs: minutesSelection(row, cle) }; });
+      .map(row => { const cle = 'selection|' + state.seed + '|' + row.fixtureId + '|' + row.nation; return { cle, fixtureId: row.fixtureId, nation: row.nation, date: row.date, joueurs: minutesSelection(row, cle) }; });
     if (!groupes.length) return;
     ctx.nativeEffetsSelection = groupes;
     // Un appel par camp (incidents comptés par équipe, comme au moteur complet) ; renforts du vivier : figurants.
@@ -174,7 +174,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       run(`(()=>{if(typeof CDEffetsSimules==='undefined')return;const parId=new Map();for(const c of S.clubs)for(const p of c.players)parId.set(p.id,p);
         for(const g of nativeEffetsSelection){const joueurs=[],figurants=[];for(const [id,minutes] of g.joueurs){const p=parId.get(id);if(p)joueurs.push({p,minutes});else figurants.push(minutes);}
          const avant=typeof __mesureSelection==='function'?joueurs.map(({p})=>[p.condition,Number(p.injury)||0]):null;
-         CDEffetsSimules.appliquer(S,{cle:g.cle,joueurs,figurants});
+         const blesses=CDEffetsSimules.appliquer(S,{cle:g.cle,joueurs,figurants});
+         // Blessure « en sélection » notée après les tirages (semaine-doublon.cjs, marque de journal seulement).
+         if(typeof nativeSemaineDoublon!=='undefined'&&nativeSemaineDoublon===true)nativeSystems.domain('semaineDoublon').noterBlessures(S,g,blesses);
          if(avant)__mesureSelection(g,joueurs,avant);}
         if(typeof CDDiscipline!=='undefined')CDDiscipline.selections(S,nativeEffetsSelection);})()`);
     } finally { delete ctx.nativeEffetsSelection; }
