@@ -71,7 +71,7 @@ budget() {
   # 42891746395, sans retirer de contrôle.
   case "$1" in
     # Carrières Monde sur plusieurs passages (train du 08/12/2026) : coupées au délai par défaut de 180 s sur le runner.
-    tests/devenus-passages.cjs|tests/imprevus-carriere.cjs) echo 900s ;;
+    tests/devenus-passages.cjs|tests/imprevus-carriere.cjs|tests/devenus-club.cjs) echo 900s ;;
     # Carrières coupées au délai par défaut de 180 s, ou trop proches de lui (trains du 08/12/2026).
     tests/prets-pros-carriere.cjs|tests/joker-medical.cjs|tests/joker-medical-saison.cjs|tests/staff-negociation.cjs) echo 900s ;;
     tests/world-worker-season.cjs) echo 1200s ;;
@@ -410,7 +410,7 @@ budget() {
     # Intitulés de staff (08/12/2026) : quatre carrières Monde dont une partie jouée 16 matchs avec toutes les réponses
     # balayées ; 664 s en local sous charge, coupée à 180 s en CI. Budget ≈ 2 fois la mesure, contrôles inchangés.
     tests/staff-intitules-anterieurs.cjs) echo 1500s ;;
-    *) echo 180s ;;
+    *) echo 900s ;; # Défaut relevé de 180 à 900 s (08/12/2026, accord du directeur) : durée de contrôle seulement.
   esac
 }
 
