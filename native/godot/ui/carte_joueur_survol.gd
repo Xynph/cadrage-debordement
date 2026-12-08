@@ -214,7 +214,7 @@ static func montrer(app: Control, player_id: String, source: String, ancre: Cont
 	var trouve: Dictionary = _commune().trouver(app, player_id, source)
 	if trouve.is_empty(): return null
 	# Feuille de la sélection (relais, tactics_nation.gd) : convoqué complet, lu à l'affichage (fiche_page.gd, convoque).
-	if app.get("tactics_nation") != null: trouve.joueur = load("res://ui/immersive08/fiche_page.gd").convoque(app, trouve.joueur)
+	if app.get("tactics_nation") != null or trouve.source == "selection": trouve.joueur = load("res://ui/immersive08/fiche_page.gd").convoque(app, trouve.joueur)
 	# Densité du gabarit (2560 × 1440 = 1) lue sur l'écran au moment de l'apparition, puis rendue telle quelle.
 	var avant := C.density
 	var ecran := app.get_viewport_rect().size

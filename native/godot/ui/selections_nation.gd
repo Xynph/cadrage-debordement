@@ -17,6 +17,7 @@ const Rencontres = preload("res://ui/selections_rencontres.gd")
 const Pitch = preload("res://ui/immersive08/tactics_vertical.gd")
 const FicheClub = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const Jeu = preload("res://ui/game_skin.gd")
+const FicheCommune = preload("res://ui/immersive08/fiche_commune.gd")
 
 const MOIS_FRISE := ["Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc.", "Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil."]
 
@@ -386,8 +387,9 @@ static func _bloc_xv(app: Control, d: Dictionary, team: Dictionary) -> Control:
 	var joueurs: Array = xv.get("players", []) if xv.get("players") is Array else []
 	var couleur := Rencontres.couleur_nation(team, Charte.MORAL)
 	var cartes := {}
+	var a_remplir: bool = str(xv.get("source", "")) == "feuille" and not _iv()._editable_fixture(app.model).is_empty() and not _iv().Sheet.slots(app.model.get("international", {})).is_empty()
 	for i in joueurs.size():
-		var carte := _maillot(app, joueurs[i], i + 1, couleur)
+		var carte := _maillot(app, joueurs[i], i + 1, couleur, a_remplir)
 		pelouse.add_child(carte)
 		cartes[i + 1] = carte
 	var placer := func():
@@ -411,7 +413,7 @@ static func _nom_maillot(p: Dictionary) -> String:
 	var nom := str(p.get("name", ""))
 	return nom.substr(nom.find(" ") + 1) if nom.find(" ") >= 0 else nom
 
-static func _maillot(app: Control, joueur: Variant, numero: int, couleur: Color) -> Control:
+static func _maillot(app: Control, joueur: Variant, numero: int, couleur: Color, feuille: bool = false) -> Control:
 	var p: Dictionary = joueur if joueur is Dictionary else {}
 	var visage_px := 74
 	var carte := Control.new()
@@ -466,13 +468,21 @@ static func _maillot(app: Control, joueur: Variant, numero: int, couleur: Color)
 	plaque.minimum_size_changed.connect(cadrer)
 	carte.ready.connect(cadrer, CONNECT_ONE_SHOT)
 	var pid := str(p.get("id", ""))
-	if not pid.is_empty() and app.navigation_controller.entity_available({"kind": "player", "id": pid}):
-		var lien := SelVue._plat(carte, func(): app.navigation_controller.open_entity({"kind": "player", "id": pid}), "NationXVJoueur_" + pid.validate_node_name(), "Consulter la fiche · " + str(p.get("name", "")))
+	# « selection » : un convoqué de la sélection dirigée a sa fiche, comme sur la feuille de match.
+	var cible := {"kind": "player", "id": pid, "selection": true}
+	if not pid.is_empty() and app.navigation_controller.entity_available(cible):
+		var lien := SelVue._plat(carte, func(): app.navigation_controller.open_entity(cible.duplicate()), "NationXVJoueur_" + pid.validate_node_name(), "Consulter la fiche · " + str(p.get("name", "")))
+		lien.tooltip_text = ""
 		lien.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		lien.set_meta("entity_kind", "player")
 		lien.set_meta("entity_id", pid)
 		var source := _source(app, pid)
-		if not source.is_empty(): Carte.lier(app, lien, pid, source)
+		if source != "squad" and not FicheCommune.trouver(app, pid, "selection").is_empty(): source = "selection"
+		if not source.is_empty(): Carte.lier_info(app, lien, pid, source, Callable(), true)
+	# Ma feuille, place encore libre : le rond mène à la Feuille de match.
+	if p.is_empty() and feuille:
+		var vide := SelVue._plat(carte, func(): app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"}), "NationXVVide_%d" % numero, "Feuille de match")
+		vide.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return carte
 
 # ---------------------------------------------------------------- rencontres : frise, listes, classement
@@ -794,12 +804,17 @@ static func _classement(app: Control, d: Dictionary) -> Control:
 		puce.set_meta("immersive_style_applied", true)
 		# Largeur selon la longueur du nom : « Pays de Galles » n’est pas coupé à côté de « Italie ».
 		C.fill(puce, false, 1.0 if C.dense() else 8.0 + str(d.noms.get(nid, nid)).length())
-		var fond := C.box(Color(PastillesClub.VERT, .16) if lui else Color(Charte.IVOIRE, .06), PastillesClub.VERT if lui else Color.TRANSPARENT, Charte.RAYON_PETIT, 8)
+		var fond := C.box(Color(PastillesClub.VERT, .16) if lui else Color(Charte.IVOIRE, .06), PastillesClub.VERT if lui else Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
 		fond.shadow_size = 0
 		puce.add_theme_stylebox_override("panel", fond)
 		puce.custom_minimum_size.y = maxi(25, C.px(54))
+		# Marge intérieure à part : le bouton couvre toute la pastille (au moins 24 px cliquables à 1280).
+		var marge := MarginContainer.new()
+		for cote: String in ["left", "right", "top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, 8 if cote in ["left", "right"] else 2)
+		marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		puce.add_child(marge)
 		var rangee := C.h(6)
-		puce.add_child(rangee)
+		marge.add_child(rangee)
 		rangee.add_child(_txt(str(int(r.get("rank", 0))), 21, Charte.IVOIRE_2))
 		rangee.add_child(SelVue._drapeau(app, nid, 34))
 		var nom := _txt(str(d.noms.get(nid, nid)), 21, Charte.IVOIRE)
