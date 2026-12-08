@@ -21,10 +21,11 @@ test('Un renvoi disputé après des points conserve le déroulé des anciens mat
     const l = JSON.parse(matchRenvoi);
     if (${ancien}) delete l.renvoiScoreVersion;
     l.minute = 12;
-    const origine = l.events.length, rng = Math.random, niveau = unit, carnet = kickoffPolicy, pilotage = pilotageRenvoi;
+    const origine = l.events.length, rng = Math.random, niveau = unit, carnet = kickoffPolicy, pilotage = pilotageRenvoi, qualites = qualitesRenvoi;
     let tirages = 0;
-    // Deux camps à niveau égal, renvoi ordinaire, tirage juste au-dessus de l'ancienne chance.
+    // Deux camps à niveau égal (jeu aérien compris : QUALITES), renvoi ordinaire, tirage juste au-dessus de l'ancienne chance.
     unit = () => 70;
+    qualitesRenvoi = () => 0;
     kickoffPolicy = () => ({ choice:'normal', retain:0, distance:${court ? '[10,14]' : 'null'} });
     pilotageRenvoi = () => ({ distance:${court ? .6 : 1}, garde:0 });
     Math.random = () => { tirages++; return .13; };
@@ -32,7 +33,7 @@ test('Un renvoi disputé après des points conserve le déroulé des anciens mat
       const joue = performKickRestart(l, 'kickoff', 1, ${JSON.stringify(cause)}, 0);
       return { joue, possession: l.possession, distance: Math.abs(50 - l.territory), tirages,
         reception: l.events.slice(origine).find(e => e.scene?.kind === 'reception')?.scene?.team };
-    } finally { Math.random = rng; unit = niveau; kickoffPolicy = carnet; pilotageRenvoi = pilotage; }
+    } finally { Math.random = rng; unit = niveau; kickoffPolicy = carnet; pilotageRenvoi = pilotage; qualitesRenvoi = qualites; }
   })()`);
   const avant = rejouer('score', true);
   const neuf = rejouer('score', false);

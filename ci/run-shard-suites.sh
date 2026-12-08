@@ -202,6 +202,8 @@ budget() {
     tests/match-pilotage.cjs) echo 1500s ;;
     # Équilibre des consignes (07/12/2026) : carrière Monde + 8 séries de 48 matchs, ~150 s en local ; budget ≈ 3 fois.
     tests/match-equilibre-consignes.cjs) echo 480s ;;
+    # Qualités des joueurs dans le match (08/12/2026) : carrière Monde + 7 séries de 40 matchs, ~120 s en local ; budget ≈ 3 fois.
+    tests/match-notes-effets.cjs) echo 480s ;;
     # Cris à un joueur et permutation des ailes (idée FM27 n° 34) : carrière Monde + 5 séries de 300 matchs, ~150 s en local.
     tests/match-cris-joueur.cjs) echo 480s ;;
     # Dilemmes rugby (#925, 18/11/2026) : la presse rapide en carrière Monde passe de 149 à 172 s en local (commotions, doublons, relâchement

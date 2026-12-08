@@ -45,7 +45,7 @@ function performKickRestart(l,kind,team,cause,by){
  const pr=l.pilotage&&typeof pilotageRenvoi==='function'?pilotageRenvoi(l,team):{distance:1,garde:0};
  const distance=Math.round((policy.distance?rand(...policy.distance):kind==='kickoff'?rand(15,25):kind==='drop22'?rand(20,32):rand(18,30))*pr.distance)+(policy.extra||0),landing=clamp(at+(team===0?1:-1)*distance,1,99);
  const reprise=l.renvoiScoreVersion===1&&kind==='kickoff'&&cause==='score'&&Math.abs(landing-at)>=10?RENVOIS_SCORE.reprise:0;
- const retain=Math.random()<clamp(.12+reprise+policy.retain+pr.garde+(unit(l,team,'kick')-unit(l,1-team,'mental'))*.002,pr.garde<0?.03:.05,(pr.garde>0?.36:.22)+(policy.plafond||0));
+ const retain=Math.random()<clamp(.12+reprise+policy.retain+pr.garde+(typeof qualitesRenvoi==='function'?qualitesRenvoi(l,team):0)+(unit(l,team,'kick')-unit(l,1-team,'mental'))*.002,pr.garde<0?.03:.05,(pr.garde>0?.36:.22)+(policy.plafond||0));
  ballPossession(l,retain?team:1-team,landing);let receiver=actionPlayer(l,l.possession,'receiver');
  // Ballon repris par l'équipe qui botte : un partenaire qui a suivi le coup de pied, jamais le botteur lui-même
  // (il botte du centre, le ballon tombe 15 à 25 m plus loin ; le chorégraphe ne peut pas mettre en scène un botteur receveur).
@@ -251,7 +251,9 @@ function jeuAuPied(l,side){
  const q=J.qualite*clamp(((botteur?skill(botteur,'kick',true):unit(l,side,'kick',p=>p.fam>=4))-60)/40,-1,1);
  const pluie=meteoActive(l)?meteoNiveau(l,'pluie'):l.weather==='Pluie'?1:0;
  const vent=meteoActive(l)?ventMetres(l,side)+(Math.random()*2-1)*METEO_MATCH.piedAlea.vent*l.meteo.vent:l.weather==='Vent'?9:0;
- const plus=collectivePreparationBonus(l,side,'pied')+occupationKickEdge(l,side),occ=effectiveAttack(l,side)==='occupation';
+ // Qualités des joueurs (QUALITES, match-pilotage.js) : mètres au pied, ballons repris par la chasse (0 hors des rencontres marquées).
+ const plus=collectivePreparationBonus(l,side,'pied')+occupationKickEdge(l,side)+(typeof qualitesPiedMetres==='function'?qualitesPiedMetres(l,side):0),occ=effectiveAttack(l,side)==='occupation';
+ const chasse=typeof qualitesRecup==='function'?qualitesRecup(l,side):0;
  const dedans=x=>side===0?x>=100:x<=0,dans22=x=>side===0?x>=78:x<=22;
  // Joueur qui prend le ballon (receveur adverse ou partenaire qui reprend) : placé au point de chute (match 2D/3D).
  const fait=(texte,landing,qui=null)=>addEvent(l,texte,'play',{kind:'kick',team:side,actor:botteur?.id||null,...(qui?{receiver:qui.id}:{}),from:{x:origin,y:35},to:{x:landing,y:35}});
@@ -290,7 +292,7 @@ function jeuAuPied(l,side){
  if(type==='chandelle'){
   const landing=origin+dir*clamp(rand(12,24)+q*3+plus-vent*.5,6,33);
   if(dedans(landing))return resolveInGoal(l,side,'attacking-kick-grounded',origin);
-  const at=clamp(landing,1,99),r=Math.random(),pr=clamp(J.recup.chandelle+q*.08+(unit(l,side,'speed',p=>p.fam>=5)-unit(l,opp,'mental',p=>p.fam>=5))*.003*J.qualite+(occ?.05:0),.12,.45);
+  const at=clamp(landing,1,99),r=Math.random(),pr=clamp(J.recup.chandelle+q*.08+(unit(l,side,'speed',p=>p.fam>=5)-unit(l,opp,'mental',p=>p.fam>=5))*.003*J.qualite+(occ?.05:0)+chasse,.12,.45);
   if(r<pr){ballPossession(l,side,at);const c=jeuAuPiedChasseur(l,side,botteur);fait(`${nom} (${ab}) tape une chandelle ; ${c?.name||ab} la reprend à la retombée, ${metres(at)} mètres plus loin.`,at,c);return true}
   if(r<pr+J.enAvant+pluie*.03){ballPossession(l,opp,at);const rec=actionPlayer(l,opp,'receiver');fait(`${nom} (${ab}) tape une chandelle ; ${rec?.name||abo} (${abo}) la relâche sous la pression.`,at,rec);return handFault(l,opp)}
   return reception(at,`${nom} (${ab}) tape une chandelle de ${metres(at)} mètres, contestée`);
@@ -298,14 +300,14 @@ function jeuAuPied(l,side){
  if(type==='croise'){
   // Coup de pied croisé vers l'aile (camp adverse) : capté par l'ailier, sinon par la défense, parfois directement en touche.
   const landing=origin+dir*clamp(rand(10,24)+q*3+plus-vent*.5,6,30),at=dedans(landing)?clamp(goal-dir*rand(2,6),1,99):clamp(landing,1,99);
-  const r=Math.random(),pr=clamp(J.recup.croise+q*.1+(occ?.03:0)-pluie*.05,.1,.5);
+  const r=Math.random(),pr=clamp(J.recup.croise+q*.1+(occ?.03:0)-pluie*.05+chasse,.1,.5);
   if(r<pr){ballPossession(l,side,at);const c=jeuAuPiedChasseur(l,side,botteur);fait(`${nom} (${ab}) tape un coup de pied croisé ; ${c?.name||ab} le capte sur l’aile, ${metres(at)} mètres plus loin.`,at,c);return true}
   if(r<pr+J.croiseTouche)return resolveTouch(l,side,clamp(at,5,95),{direct:true,kicker:botteur});
   return reception(at,`${nom} (${ab}) tente le coup de pied croisé, capté par la défense`);
  }
  // Rasant ou par-dessus dans le dos de la défense (camp adverse).
  const dessus=Math.random()<(dans22(origin)?.55:.4),landing=origin+dir*clamp((dessus?rand(10,22):rand(8,20))+q*2+plus,5,31);
- const pr=clamp(J.recup.rasant+q*.1+(occ?.03:0)-pluie*.04,.12,.5),geste=dessus?'tape par-dessus la défense':'glisse un coup de pied rasant';
+ const pr=clamp(J.recup.rasant+q*.1+(occ?.03:0)-pluie*.04+chasse,.12,.5),geste=dessus?'tape par-dessus la défense':'glisse un coup de pied rasant';
  if(dedans(landing)){
   if(Math.random()<pr*.7){const at=clamp(goal-dir*rand(2,5),1,99);ballPossession(l,side,at);const c=jeuAuPiedChasseur(l,side,botteur);fait(`${nom} (${ab}) ${geste} ; ${c?.name||ab} récupère juste avant l’en-but.`,at,c);return true}
   // La défense ramasse le ballon devant sa ligne (ancienne remise à zéro du « poussé en touche ») ; sinon, il file dans l'en-but.

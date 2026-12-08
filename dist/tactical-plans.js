@@ -67,7 +67,7 @@ var JEU_PIED={
  recup:{chandelle:.28,rasant:.32,croise:.35},enAvant:.07,adverseTape:12,
  enButDefense:.5,croiseTouche:.12,longueur:.7,qualite:.3
 };
-function jeuPiedPerdu(l,side){return jeuPiedRules(l)?Math.max(0,JEU_PIED.perdu[jeuPiedZone(l,side)]-poussEnTouche(l,side)):0}
+function jeuPiedPerdu(l,side){return jeuPiedRules(l)?Math.max(0,JEU_PIED.perdu[jeuPiedZone(l,side)]-poussEnTouche(l,side))*(typeof qualitesPerdu==='function'?qualitesPerdu(l,side):1):0}
 function jeuPiedScore(l,side,zone){
  const J=JEU_PIED,m=Number(l.minute)||0,d=l.score?l.score[side]-l.score[1-side]:0,g=typeof GESTION_SCORE==='object'?GESTION_SCORE:{debut:60,portee:15};
  // Fin de match (logique de la gestion du score, dist/rugby.js) : l'équipe menée à portée ne dégage pas, sauf depuis ses 22.
@@ -208,7 +208,7 @@ function handFaultProbability(l,side){if(!tacticalRules(l))return .12;const a=ef
 function failedCarryError(l,side){const base=meteoActive(l)?METEO_MATCH.ballonPerdu.base+METEO_MATCH.ballonPerdu.pluie*l.meteo.pluie:l.weather==='Pluie'?.55:.3;return tacticalRules(l)?clamp(base+ATTACK_EFFECTS[effectiveAttack(l,side)].error,.1,.8)*(typeof equilibreContact==='function'?equilibreContact(l,side):1):base}
 function carryGain(l,side){const g=carryGainBase(l,side)+(contreEdge(l,side)>0?CONTRE.metres:0)+(l.pilotage&&typeof pilotageGain==='function'?pilotageGain(l,side):0);return meteoNiveau(l,'terrain')==='lourd'?Math.max(1,Math.round(g*METEO_MATCH.terrainLourd.gain)):g}
 function carryGainBase(l,side){if(!tacticalRules(l))return rand(12,25);const range=ATTACK_EFFECTS[effectiveAttack(l,side)].gain,d=defensivePlan(l,1-side),shift=d==='pression'?4:d==='prudente'?Math.round(-4*(typeof equilibreFacteur==='function'?equilibreFacteur(l,1-side,'systemeDefense'):1)):0;return rand(Math.max(3,range[0]+shift),range[1]+shift)}
-function tacticalFinishAdjustment(l,side){return !tacticalRules(l)?0:ATTACK_EFFECTS[effectiveAttack(l,side)].finish+(typeof equilibreFinition==='function'?equilibreFinition(l,side):0)+(defensivePlan(l,1-side)==='pression'?.04:defensivePlan(l,1-side)==='prudente'?-.055*(typeof equilibreFacteur==='function'?equilibreFacteur(l,1-side,'systemeDefense'):1):0)}
+function tacticalFinishAdjustment(l,side){return !tacticalRules(l)?0:ATTACK_EFFECTS[effectiveAttack(l,side)].finish+(typeof equilibreFinition==='function'?equilibreFinition(l,side):0)+(typeof qualitesFinition==='function'?qualitesFinition(l,side):0)+(defensivePlan(l,1-side)==='pression'?.04:defensivePlan(l,1-side)==='prudente'?-.055*(typeof equilibreFacteur==='function'?equilibreFacteur(l,1-side,'systemeDefense'):1):0)}
 function openKickProbability(l,side){const p=openKickBase(l,side)*(1+(jeuPiedRules(l)?JEU_PIED.pluie:METEO_MATCH.piedJeu.pluie)*meteoNiveau(l,'pluie'));return clamp(l.pilotage&&typeof pilotageKickProb==='function'?pilotageKickProb(l,side,p):p,0,.85)}
 function openKickBase(l,side){if(!tacticalRules(l))return l.tactics[side]==='occupation'?.5:0;if(jeuPiedRules(l))return jeuPiedBase(l,side);const distance=Math.abs(attackingGoal(side)-l.territory),style=effectiveAttack(l,side);if(style==='occupation')return distance>50?.65:distance>22?.35:.08;return distance>50?(style==='conquete'?.04:style==='large'?.06:.08):distance>22?.025:.01}
 function jeuPiedBase(l,side){
