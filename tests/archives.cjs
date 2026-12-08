@@ -93,7 +93,7 @@ test('Ancienne sauvegarde sans détail acceptée ; détail invalide refusé', { 
   } finally { jeu.fermer(); }
 });
 
-test('Journal : les lignes portent la marque archivesDetaillees', { timeout: 600000 }, () => {
+test('Journal : la marque archivesDetaillees est réservée au passage de saison', { timeout: 600000 }, () => {
   const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-stats-archives-journal-'));
   const jeu = E.ouvrir(dir);
@@ -101,6 +101,6 @@ test('Journal : les lignes portent la marque archivesDetaillees', { timeout: 600
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29 }));
     for (let i = 0; i < 3; i++) model = E.avancer(jeu, model);
     const lignes = E.lignes(dir).slice(1).filter(l => l.c);
-    assert.ok(lignes.length > 0 && lignes.every(l => l.archivesDetaillees === true), 'lignes marquées');
+    assert.ok(lignes.length > 0 && lignes.every(l => l.archivesDetaillees === undefined), 'journal léger : aucune ligne ordinaire marquée');
   } finally { jeu.fermer(); fs.rmSync(dir, { recursive: true, force: true }); }
 });

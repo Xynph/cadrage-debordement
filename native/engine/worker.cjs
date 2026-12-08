@@ -1153,7 +1153,9 @@ function createBridge(options={}){
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,vRegion:REGLES_REGION_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),memoireClub:true,riviereCentre:true,archivesDetaillees:true,...equilibreCree(),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
+    // ne s'écrivent qu'au passage de saison.
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true}:{}),...equilibreCree(),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -1335,6 +1337,8 @@ function createBridge(options={}){
      ctx.nativeAncienRiviere=replay.riviereCentre!==true;
      // Avant archivesDetaillees : saison close archivée sans lignes finales ni phases finales (world-career.cjs, archiveDetail).
      ctx.nativeAncienArchives=replay.archivesDetaillees!==true;
+     // Avant vedettes : aucun joueur ne refuse de venir pour la taille du club (club-budget.cjs, vedetteRefus).
+     ctx.nativeAncienVedettes=replay.vedettes!==true;
      // Avant staffSansRecu : une séance jouée sans reçu laissait la clôture retirer de la paie ordinaire les renforts
      // réglés après elle, et la prévision comptait leur forfait de la semaine.
      ctx.nativeAncienSansRecuStaff=replay.staffSansRecu!==true;
@@ -2067,6 +2071,7 @@ function createBridge(options={}){
      ctx.nativeSemaineDoublon=options.semaineDoublon===true;
      delete ctx.nativeAncienRiviere;
      delete ctx.nativeAncienArchives;
+     delete ctx.nativeAncienVedettes;
      delete ctx.nativeAncienSansRecuStaff;
      delete ctx.nativeAncienPrevisionSemaineOuverte;
     }
@@ -2245,7 +2250,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),memoireClub:true,archivesDetaillees:true,...equilibreCree(),transferts:actionJournal.TRANSFERTS});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,vedettes:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),...equilibreCree(),transferts:actionJournal.TRANSFERTS});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).
@@ -2267,7 +2272,19 @@ function createBridge(options={}){
    }
    return finishAdvance(id,current,stop);
   }
+  // Intitulés de staff d'un registre antérieur (staff.cjs) : la carrière chargée est examinée une fois ; le remplacement
+  // s'applique à la ligne envoyée à l'interface (handle.afficher). null : pas encore examinée ; false : rien à remplacer.
+  let remplacement=null;
   function handle(request){
+   if(['new_career','import','restore_checkpoint','recover_profile'].includes(request?.command))remplacement=null;
+   const response=handleFrontiere(request);
+   if(remplacement===null&&!leanModel&&!closed){
+    const textes=JSON.parse(peek('JSON.stringify('+staff.TEXTES_ENREGISTRES+')'));
+    if(textes)remplacement=staff.presentateur(textes)??false;
+   }
+   return response;
+  }
+  function handleFrontiere(request){
    // Relevés différés non faits avant cette commande : abandonnés (la mémoire concernée sera recalculée directement).
    dropWarm();
    if(['new_career','import','restore_checkpoint','next_season','advance_day'].includes(request?.command)){infoQueue=null;if(request?.command!=='advance_day')horlogeCourante=null;}
@@ -2316,7 +2333,8 @@ function createBridge(options={}){
    if(pendingCommit||pendingFailure||undoPending)return false;
    return journal.count()===0&&typeof store['bdt-v1']==='string'&&memeQuePublie();
   };
-  Object.assign(handle,{flush,pending,flushStep:flushNext,publieIntact});
+  const afficher=ligne=>remplacement?remplacement(ligne):ligne;
+  Object.assign(handle,{flush,pending,flushStep:flushNext,publieIntact,afficher});
   // Reprise du journal au chargement : actions notées depuis la dernière sauvegarde complète, rejouées sur le profil
   // chargé avec leur horloge et leur graine ; la graine obtenue après chaque action doit être celle notée. Un journal
   // qui ne peut pas être repris n'est jamais effacé : il est conservé sous un autre nom et le joueur en est informé.
@@ -2603,7 +2621,7 @@ if(require.main===module){
   // La réponse part d'abord ; la décision courante en attente est écrite ensuite, pendant que l'interface affiche.
   // Par étapes (voir flushStep) : une commande arrivée entre deux étapes est lue sans attendre la fin de l'écriture.
   const step=()=>{let done=true;try{done=bridge.handle.flushStep();}catch{}if(!done)setImmediate(step);};
-  process.stdout.write((base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>setImmediate(step));if(result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
+  process.stdout.write(bridge.handle.afficher(base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>setImmediate(step));if(result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
  });
  input.on('close',()=>bridge.close());process.on('exit',()=>bridge.close());
 }

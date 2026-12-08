@@ -68,6 +68,9 @@ function factory(){
   else if(budget&&typeof budgetTransfertsRefus==='function'&&budgetTransfertsRefus(fee,budget))reason=budgetTransfertsRefus(fee,budget);
   // v2 : l'engagement ailleurs ou la fin de contrat est la seule raison utile (pas le budget ni la trésorerie).
   if(releaseReason&&(retraite||engage||v2&&contractEnd===S.season))reason=releaseReason;
+  // Vedette (club-budget.cjs) : c'est la raison utile (ni le budget ni la trésorerie n'y changeraient rien). Les clubs rivaux
+  // ne sont pas concernés (releaseReason intacte).
+  const vedette=!execution&&!releaseReason&&typeof vedetteRefus==='function'?vedetteRefus(p):'';if(vedette)reason=vedette.replace(/\.$/,'');
   // Calendrier des mutations (calendrier-mutations.cjs) : accord déjà conclu pour ce joueur (achat différé).
   const pending=typeof calAccordAchat==='function'?calAccordAchat(p.id):null;
   if(pending)reason='Accord conclu : il rejoindra ton club le '+nativeVenteJoueurs.dateFr(pending.date)+'.';
@@ -88,7 +91,7 @@ function factory(){
   // Chiffre affiché : la demande d'ouverture (hors exécution d'un accord) ; au-delà de la marge, avertissement en infobulle.
   const affiche=!execution&&demandeUnique()?Math.max(1000,affairesDemandeRecrue(p,c.id)):salary;
   const salaryWarning=affiche>salary&&!reason&&typeof a2rRefusRecrue==='function'?a2rRefusRecrue(affiche):'';
-  return {id:p.id,name:p.name,clubId:c.id,club:c.name,pos:p.pos,family:p.fam,age:p.age,contractEnd,sourceSalary,fee,salary:affiche,available:!reason,reason,releaseReason,...(salaryWarning?{salaryWarning}:{}),
+  return {id:p.id,name:p.name,clubId:c.id,club:c.name,pos:p.pos,family:p.fam,age:p.age,contractEnd,sourceSalary,fee,salary:affiche,available:!reason,reason,releaseReason,...(vedette?{vedette:true}:{}),...(salaryWarning?{salaryWarning}:{}),
    ...(clause?{clause:clause.montant}:{}),...(garde&&clause?{clauseRequise:true,garde}:{}),
    ...(pending?{pending:{date:pending.date,dateLabel:nativeVenteJoueurs.dateFr(pending.date),fee:pending.fee}}:{}),...(pre?{preContract:pre}:{}),...(fm?{forme:fm}:{}),...(niv!=null?{niveauCalcule:{niveau:niv}}:{})};
  }
@@ -143,7 +146,9 @@ function factory(){
   const plancher=q.clauseRequise?q.clause:typeof clauseVendeurMinimum==='function'?clauseVendeurMinimum(player,q.fee):q.fee;
   const sellerResponse=clausePayee?{accepted:true,counter:q.clause,clause:true,reason:'Clause libératoire payée : le vendeur ne peut pas refuser.'}:
    {accepted:p.fee>=plancher,counter:plancher,reason:p.fee>=plancher?'Le vendeur accepte cette indemnité.':q.clauseRequise?q.garde+' : seule sa clause libératoire ('+money(q.clause)+') le libère.':'Le vendeur demande au moins '+money(plancher)+'.'};
-  const qs=salaireMain(player.salary),playerResponse={accepted:p.salary>=qs,counter:qs,reason:p.salary>=qs?'Le joueur accepte ce salaire.':'Le joueur demande au moins '+money(qs)+' par semaine.'};
+  // Vedette : le joueur dit non à notre club, quel que soit le salaire ; les enchères des autres clubs sont inchangées.
+  const vedette=typeof vedetteRefus==='function'?vedetteRefus(player):'';
+  const qs=salaireMain(player.salary),playerResponse={accepted:!vedette&&p.salary>=qs,counter:qs,reason:vedette||(p.salary>=qs?'Le joueur accepte ce salaire.':'Le joueur demande au moins '+money(qs)+' par semaine.')};
   const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary):'',horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null,offers=[],humanReady=!a2r&&!horsBudget&&sellerResponse.accepted&&playerResponse.accepted&&affordable(S.clubs[S.club],p.fee,p.salary);
   if(humanReady)offers.push({clubId:S.club,club:S.clubs[S.club].name,fee:p.fee,salary:p.salary,need:publicNeed(S.clubs[S.club],player),human:true});
   // Hors période des mutations, les autres clubs n'enchérissent pas (ils respectent le même calendrier) : seul l'accord

@@ -18,7 +18,7 @@ const BEZIERS = 14;
 const lecteur = jeu => s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
 // Joueur du Top 14 le mieux noté, achetable, dont l'agent demandait (règle de main) moins que son salaire actuel.
 const CHOIX = `(()=>{const L=S.worldMode.leagues,c=nativeSystems.domain('interclubMarket').project().candidates
-  .filter(x=>!x.releaseReason&&!x.clause&&x.niveauCalcule&&L.elite.members.includes(x.clubId))
+  .filter(x=>!x.releaseReason&&x.reason!=='Il vise un club plus ambitieux'&&!x.clause&&x.niveauCalcule&&L.elite.members.includes(x.clubId))
   .sort((a,b)=>b.niveauCalcule.niveau-a.niveauCalcule.niveau||(a.id<b.id?-1:1));
   globalThis.nativeReglesRecrueJournal=0;
   try{const x=c.find(x=>{const p=S.clubs[x.clubId].players.find(q=>q.id===x.id);return affairesDemandeRecrue(p)<p.salary;});return {id:x.id,sellerId:x.clubId,fee:x.fee};}

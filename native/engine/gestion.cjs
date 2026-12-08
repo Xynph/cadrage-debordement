@@ -195,6 +195,8 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  // Calendrier du recrutement (calendrier-mutations.cjs) : joueurs sans club jusqu'au 31 décembre, deux supplémentaires en
  // janvier ; un joueur qui a signé un pré-contrat ailleurs ne se prolonge plus.
  const ferme=kind==='recruit'&&typeof calendrierRefusRecrue==='function'?calendrierRefusRecrue():'';requireThat(!ferme,ferme);
+ // Vedette (club-budget.cjs) : un accord déjà trouvé avec l'agent (primeConvenue) reste honoré.
+ const vedette=kind==='recruit'&&options?.primeConvenue===undefined&&typeof vedetteRefus==='function'?vedetteRefus(target):'';requireThat(!vedette,vedette);
  const parti=kind==='renew'&&typeof preContratRefusProlongation==='function'?preContratRefusProlongation(p.playerId):'';requireThat(!parti,parti);
  // Offre guidée (clauses-contrat.cjs) : prime en plus et clause libératoire, actives pour ce joueur le temps de la commande
  // (salaire minimum accepté abaissé, prime payée augmentée) ; la clause est posée sur le joueur à la signature.

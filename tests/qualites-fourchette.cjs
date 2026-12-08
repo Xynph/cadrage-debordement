@@ -148,38 +148,43 @@ const vraisJoueurs = jeu => {
   return new Map(etat.clubs.flatMap(c => c.players.map(p => [String(p.id), p])));
 };
 
-test('Précises (défaut) : joueur du marché et fiche d’un club adverse montrent qualités, notes au poste et Niveau', () => {
+test('Précises (défaut) : joueur du marché et fiche d’un club adverse incertains tant qu’ils ne sont pas observés, exacts ensuite', () => {
   const jeu = ouvrir({ hebdomadaire: true, testVm: true });
   try {
     const model = creer(jeu);
     const vrais = vraisJoueurs(jeu);
+    const flou = p => {
+      assert.equal(p.knowledge.owned, false);
+      assert.equal(p.knowledge.exact, undefined, p.id);
+      assert.equal(p.knowledge.qualitesLargeur, 17, p.id);
+      assert.equal(Object.keys(p.attributesV2Range).length, 36, p.id);
+      assert.ok(Object.values(p.attributesV2Range).every(r => r.max - r.min === 16), p.id);
+      assert.equal(p.niveauCalcule?.exact, undefined);
+      assert.equal(p.rating, null);
+      assert.equal(p.potential, null, 'le potentiel reste une estimation');
+      const vrai = vrais.get(String(p.id));
+      if (vrai) assert.notDeepEqual(p.attributesV2, vrai.attributesV2, 'jamais les vraies qualités');
+      assert.doesNotMatch(JSON.stringify(p.assessment || {}), /Niveau : d|Potentiel : d/);
+    };
     const marche = model.market.slice(0, 5);
     assert.ok(marche.length > 0, 'des pistes au marché');
-    for (const m of marche) {
-      assert.equal(m.knowledge.owned, false);
-      assert.equal(m.knowledge.exact, true);
-      assert.equal(Object.keys(m.attributesV2).length, 36, m.id);
-      assert.deepEqual(Object.keys(m.attributesV2).sort(), [...CLES_36].sort());
-      assert.ok(Object.keys(m.positionRatings).length > 0, 'notes au poste');
-      assert.ok(m.niveauCalcule && Number.isInteger(m.niveauCalcule.niveau), 'niveau calculé');
-      assert.equal(m.attributesV2Range, undefined);
-      const vrai = vrais.get(String(m.id));
-      if (vrai) assert.deepEqual(m.attributesV2, vrai.attributesV2, 'qualités exactes');
-      assert.ok(Object.values(m.attributesV2).every(Number.isFinite));
-      assert.equal(m.potential, null, 'le potentiel reste une estimation');
-      assert.doesNotMatch(JSON.stringify(m.assessment || {}), /Niveau : \d|Potentiel : \d/);
-    }
-    const fiche = jeu.call('club_sheet', { club: autreClub(model) }).clubSheet;
+    marche.forEach(flou);
+    const adverse = autreClub(model);
+    const fiche = jeu.call('club_sheet', { club: adverse }).clubSheet;
     assert.ok(fiche.squad.length > 20);
-    for (const p of fiche.squad) {
-      assert.equal(p.knowledge.exact, true, p.id);
-      assert.equal(Object.keys(p.attributesV2).length, 36, p.id);
-      assert.ok(Object.keys(p.positionRatings).length > 0, p.id);
-      assert.ok(p.niveauCalcule && Number.isInteger(p.niveauCalcule.niveau), p.id);
-      assert.equal(p.attributesV2Range, undefined);
-      assert.deepEqual(p.attributesV2, vrais.get(String(p.id)).attributesV2, 'qualités exactes');
-      assert.equal(p.potential, null);
-    }
+    fiche.squad.forEach(flou);
+    // Observé (rapport de mission) : qualités, notes au poste et Niveau précis.
+    const cible = fiche.squad[0].id;
+    jeu.bridge.vm.run(`S.manager.reports.unshift({playerId:${JSON.stringify(cible)},mission:'mission-test',note:70,potential:80,season:S.season,week:S.round})`);
+    const vu = jeu.call('club_sheet', { club: adverse }).clubSheet.squad.find(p => String(p.id) === String(cible));
+    assert.equal(vu.knowledge.exact, true);
+    assert.equal(Object.keys(vu.attributesV2).length, 36);
+    assert.deepEqual(Object.keys(vu.attributesV2).sort(), [...CLES_36].sort());
+    assert.ok(Object.keys(vu.positionRatings).length > 0, 'notes au poste');
+    assert.ok(vu.niveauCalcule && Number.isInteger(vu.niveauCalcule.niveau), 'niveau calculé');
+    assert.equal(vu.attributesV2Range, undefined);
+    assert.deepEqual(vu.attributesV2, vrais.get(String(cible)).attributesV2, 'qualités exactes');
+    assert.equal(vu.potential, null);
   } finally { jeu.fermer(); }
 });
 

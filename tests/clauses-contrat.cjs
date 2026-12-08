@@ -87,6 +87,10 @@ test('Carrière Monde : offre avec prime et clause, contre-offre, signature, cla
   const lire = code => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + code + ')'));
   try {
     let model = creer(jeu);
+    // La contre-offre a besoin d'un joueur libre cher : au club 102 ils refusent tous de venir (vedettes-petits-clubs.cjs le
+    // vérifie) ; ce refus est hors du sujet ici et neutralisé, puis le marché est relu.
+    jeu.bridge.vm.run("vedetteRefus=()=>''");
+    model = jeu.call('snapshot');
     // Club 102 : caisse de départ ramenée à 0,6 M€ (PR économie des ligues) donc enveloppe de transferts de 70 000 € ; ce test paie une prime : budget et caisse relevés (même réglage que clubs-geres-mutations.cjs).
     jeu.bridge.vm.run('S.clubs[S.club].cash=Math.max(S.clubs[S.club].cash,9e6);(()=>{const e=budgetTransfertsEtat(true);e.enveloppe=Math.max(e.enveloppe,5e6);})()');
     // Offre au joueur : crans de prime et clauses envoyés à l'écran.

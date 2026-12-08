@@ -70,7 +70,7 @@ static func adverse(app: Control, id: String) -> Dictionary:
 static func completer(app: Control, player: Dictionary, source: String) -> Dictionary:
 	if notre_joueur(source) or not PlayerAttributes.detail(player, false).is_empty() or int(float(str(player.get("clubId", -1)))) < 0: return player
 	var savoir: Variant = player.get("knowledge")
-	if savoir is Dictionary and savoir.get("stage", "") == "unobserved" and savoir.get("exact", false) != true: return player
+	if savoir is Dictionary and savoir.get("stage", "") == "unobserved" and savoir.get("exact", false) != true and float(savoir.get("qualitesLargeur", 0)) <= 0.0: return player
 	var Prospect: Script = load("res://ui/prospect_profile.gd")
 	if not Prospect.qualites_chargees(app, player):
 		Prospect.demander_qualites(app, player)

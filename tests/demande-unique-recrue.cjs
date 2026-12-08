@@ -18,7 +18,7 @@ test('Affiché = demandé : liste « Entre clubs », recherche ciblée et agent 
     jeu.call('save');
     // Meilleur joueur achetable du Pacifique (srp) et du Top 14 (elite), sans gardes du vendeur ni fin de contrat.
     const choix = lire(`(()=>{const L=S.worldMode.leagues,lig=id=>Object.keys(L).find(k=>L[k].members.includes(id));
-      const c=nativeSystems.domain('interclubMarket').project().candidates.filter(x=>!x.releaseReason&&!x.clause&&x.niveauCalcule);
+      const c=nativeSystems.domain('interclubMarket').project().candidates.filter(x=>!x.releaseReason&&x.reason!=='Il vise un club plus ambitieux'&&!x.clause&&x.niveauCalcule);
       return ['srp','elite'].map(l=>c.filter(x=>lig(x.clubId)===l).sort((a,b)=>b.niveauCalcule.niveau-a.niveauCalcule.niveau||(a.id<b.id?-1:1))[0])
         .map(x=>({id:x.id,sellerId:x.clubId,fee:x.fee,salary:x.salary,sourceSalary:x.sourceSalary,pos:x.pos}));})()`);
     assert.equal(choix.length, 2);

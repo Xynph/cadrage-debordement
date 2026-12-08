@@ -3,12 +3,78 @@ const fs=require('node:fs'),path=require('node:path');
 const registry=require('./staff-registry.json');
 const worldRegistry=require('./world-staff-registry.json');
 const completion=require('./staff-completion.cjs');
-// Présentation des fonctions : certains intitulés du registre (et des anciennes sauvegardes, qui les ont recopiés) citent un
-// vrai club ou abrègent une vraie compétition. Les données restent intactes (validation et rejeu identiques) ; seul le libellé affiché est remplacé. Les
-// intitulés d'origine sont reconnus par leur empreinte (sha256 tronqué), jamais écrits en clair ici.
-const ROLES_AFFICHES=Object.freeze({'b30cf94a96508d9d':'Defence and Transition Coach','719d8d6a0d3ef5b7':'Head of the Academy','1b3be261049c4b6c':'Skills and Transition Coach','0469affa13a1f0e9':'Head Coach','9d7e901a071e5ff5':'Attack Coach','0fe5f39c51e25f19':'Assistant Strength & Conditioning Coach'});
-const roleAffiche=r=>typeof r==='string'?(ROLES_AFFICHES[require('node:crypto').createHash('sha256').update(r).digest('hex').slice(0,16)]??r):r;
-function presenterRoles(model){for(const team of model.staff?.teams||[])for(const p of team.members||[]){if(p.roleLabel!==undefined)p.roleLabel=roleAffiche(p.roleLabel);if(p.role!==undefined)p.role=roleAffiche(p.role);}return model;}
+// Présentation des fonctions : d'anciennes sauvegardes ont recopié des intitulés d'un registre antérieur, propres à une
+// organisation. Leurs données restent intactes (validation et rejeu identiques) ; seul l'affichage est remplacé, partout où
+// le moteur les recopie (fiches, avis, courriers, phrases). Les intitulés d'origine sont reconnus par leur empreinte, jamais
+// écrits en clair ici : [longueur, empreinte des 4 premiers caractères, empreinte entière, fonction affichée], en minuscules.
+const ANTERIEURS=[
+ [50,3871160139,5434250,'Responsable de la détection – Entraîneur adjoint'],
+ [87,3871160139,1836684292,'Entraîneur adjoint – Responsable des rucks et attitudes au contact'],
+ [25,1990897139,3155326580,'PERFORMANCE ANALYST'],
+ [40,3972229236,2856767310,'Defence and Transition Coach'],
+ [30,845761475,2673197433,'Head of the Academy'],
+ [42,3972229236,2139498981,'Skills and Transition Coach'],
+ [24,845761475,2345227980,'Head Coach'],
+ [28,3972229236,2828755952,'Attack Coach'],
+ [34,3203418485,1420436253,'Personal Development Manager'],
+ [30,3661505062,1580967029,'Player Development Manager'],
+ [45,502224585,2356097025,'Assistant Strength & Conditioning Coach'],
+ [48,502224585,178449098,'Assistant Strength & Conditioning Coach'],
+ [46,502224585,3054050532,'Assistant Strength & Conditioning Coach'],
+ [23,502224585,2931122856,'Assistant Analyst'],
+];
+const fnv=x=>{let n=2166136261;for(let i=0;i<x.length;i++)n=Math.imul(n^x.charCodeAt(i),16777619);return n>>>0;};
+const plis=x=>x.toLowerCase().replace(/’/g,"'");
+const signature=(ancien,affiche)=>{const t=plis(ancien);return [t.length,fnv(t.slice(0,4)),fnv(t),affiche];};
+let debuts=null,connus=0,court=0;
+function indexer(){
+ debuts=new Map();connus=ANTERIEURS.length;court=Math.min(...ANTERIEURS.map(e=>e[0]));
+ for(const e of [...ANTERIEURS].sort((a,b)=>b[0]-a[0])){if(!debuts.has(e[1]))debuts.set(e[1],[]);debuts.get(e[1]).push(e);}
+}
+// Intitulés d'origine présents dans un texte enregistré, seuls ou dans une phrase : [texte trouvé, fonction affichée].
+function reperer(texte,trouves){
+ const t=plis(texte);if(t.length!==texte.length)return;
+ for(let i=0;i<=t.length-court;i++){
+  if(i>0&&t[i-1]!==t[i-1].toUpperCase())continue;
+  const e=debuts.get(fnv(t.slice(i,i+4)))?.find(e=>i+e[0]<=t.length&&fnv(t.slice(i,i+e[0]))===e[2]);
+  if(!e)continue;
+  trouves.set(texte.slice(i,i+e[0]),e[3]);
+  i+=e[0]-1;
+ }
+}
+// Texte tel qu'il apparaît à l'intérieur d'une chaîne JSON.
+const enJson=x=>JSON.stringify(x).slice(1,-1);
+// Applique `f` à une ligne JSON sauf à la valeur de exportText (texte de sauvegarde, jamais réécrit).
+function horsExport(ligne,f){
+ const debut=ligne.indexOf('"exportText":"');if(debut<0)return f(ligne);
+ let fin=debut+14;
+ for(;;fin++){
+  fin=ligne.indexOf('"',fin);if(fin<0)return ligne;
+  let n=0;while(ligne[fin-1-n]==='\\')n++;
+  if(n%2===0)break;
+ }
+ return f(ligne.slice(0,debut))+ligne.slice(debut,fin+1)+f(ligne.slice(fin+1));
+}
+// Pour une carrière chargée : null si ses textes enregistrés ne portent aucun intitulé d'origine ; sinon la fonction qui
+// les remplace dans la ligne JSON envoyée à l'interface, en une passe, avec une expression construite une seule fois à
+// partir des seuls intitulés présents (tels quels, en minuscules, en capitales, avec majuscule initiale, deux apostrophes).
+function presentateur(textes){
+ if(connus!==ANTERIEURS.length)indexer();
+ const trouves=new Map();
+ for(const texte of textes)if(typeof texte==='string'&&texte.length>=court)reperer(texte,trouves);
+ if(!trouves.size)return null;
+ const casses=[x=>x,x=>x.toLowerCase(),x=>x.toUpperCase(),x=>x.charAt(0).toUpperCase()+x.slice(1)],formes=new Map();
+ for(const casse of casses)for(const [ancien,affiche] of trouves){
+  const rendu=casse===casses[0]?(ancien===ancien.toLowerCase()?affiche.toLowerCase():affiche):casse===casses[3]?affiche:casse(affiche);
+  for(const apostrophe of ["'",'’']){const cle=enJson(casse(ancien).replace(/['’]/g,apostrophe));if(!formes.has(cle))formes.set(cle,enJson(rendu));}
+ }
+ const motif=new RegExp([...formes.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+ const remplacer=morceau=>morceau.replace(motif,x=>formes.get(x));
+ return ligne=>horsExport(ligne,remplacer);
+}
+// Textes de la carrière qui ont pu recopier une fonction : fiches enregistrées, lots du directeur sportif, courriers qui les
+// résument. Évalué dans la VM ; null sans carrière.
+const TEXTES_ENREGISTRES='S?[...new Set((S.staffCareer?.people??[]).flat().map(p=>p.roleLabel))].concat((S.manager?.staffDesk?.lots??[]).flatMap(l=>[...l.prolonges,...l.departs,...l.recrues].map(x=>x.role)),(S.clubMail?.mails??[]).map(m=>m.vars?.resume).filter(Boolean)):null';
 const COMMON_ID='rugby-common-2026-10-31-v1';
 const WORLD_ID='rugby-world-2026-11-08-v1';
 const PACIFIC_ID='rugby-world-2026-11-09-pacific-v2';
@@ -120,17 +186,16 @@ function forDatabase(id){
 function project(model){
  const mode=model.meta?.mode,id=model.meta?.database?.id,selected=mode==='world'?forDatabase(id??WORLD_ID).registry:mode==='common'?forDatabase(COMMON_ID).registry:null;
  const career=model.clubLife?.staffCareer;
- if(career?.active&&Array.isArray(career.teams))return presenterRoles({...model,staff:{version:career.version,observedAt:null,teams:career.teams.map(c=>({...c,name:model.meta.catalogue.find(x=>x.id===c.id)?.name||'Club '+c.id,members:c.members.map(p=>({...p,personState:'career',portraitStatus:p.portraitStatus??'anonymous',identityStatus:p.identityStatus??'base'}))})),notice:career.notice||'Encadrement de carrière : contrats et passages de saison suivis. Aucun bonus sportif ni salaire ajouté au budget.'}});
+ if(career?.active&&Array.isArray(career.teams))return {...model,staff:{version:career.version,observedAt:null,teams:career.teams.map(c=>({...c,name:model.meta.catalogue.find(x=>x.id===c.id)?.name||'Club '+c.id,members:c.members.map(p=>({...p,personState:'career',portraitStatus:p.portraitStatus??'anonymous',identityStatus:p.identityStatus??'base'}))})),notice:career.notice||'Encadrement de carrière : contrats et passages de saison suivis. Aucun bonus sportif ni salaire ajouté au budget.'}};
  const teams=selected?selected.clubs.map(c=>({id:c.id,name:model.meta.catalogue.find(x=>x.id===c.id)?.name||'Club '+c.id,members:c.members.map(p=>/^\s*directeur sportif\s*$/i.test(String(p.roleLabel??p.role??''))?{...p,roleLabel:'Responsable du recrutement'}:{...p})})):[];
- return presenterRoles({...model,staff:{version:registry.version,observedAt:[PACIFIC_ID,JAPAN_ID,NATIONALE_ID,CHAMP_ID].includes(id)?selected.observedAt:registry.observedAt,teams,notice:'Retrouve les membres du staff et leurs fonctions. Les anciens membres restent consultables dans les archives.'}});
+ return {...model,staff:{version:registry.version,observedAt:[PACIFIC_ID,JAPAN_ID,NATIONALE_ID,CHAMP_ID].includes(id)?selected.observedAt:registry.observedAt,teams,notice:'Retrouve les membres du staff et leurs fonctions. Les anciens membres restent consultables dans les archives.'}};
 }
 function applyCareerPresentation(model){
- for(const list of [model.clubLife?.staffEmployment?.own,model.clubLife?.staffEmployment?.candidates])for(const p of list||[])if(p&&typeof p.roleLabel==='string')p.roleLabel=roleAffiche(p.roleLabel);
  const career=model.clubLife?.staffCareer;if(!career?.active)return model;
- const person=p=>{if(p&&typeof p.roleLabel==='string')p.roleLabel=roleAffiche(p.roleLabel);const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=roleAffiche(identity.role);if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
+ const person=p=>{const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=identity.role;if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
  for(const team of model.staff?.teams||[])for(const p of team.members)person(p);
  for(const team of career.teams||[])for(const p of team.members)person(p);
  for(const list of [career.candidates,career.market])for(const p of list||[])person(p);
  return model;
 }
-module.exports={project,applyCareerPresentation,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};
+module.exports={project,applyCareerPresentation,presentateur,TEXTES_ENREGISTRES,anterieurs:ANTERIEURS,signature,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};

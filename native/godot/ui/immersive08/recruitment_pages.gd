@@ -332,6 +332,11 @@ static func _dossier(app: Control, cadre: Control, titre: Label, courant: Dictio
 		offrir.add_theme_font_size_override("font_size", maxi(16, C.px(25)))
 		offrir.set_meta("style_charte", true)
 		offrir.tooltip_text = ""
+		# Vedette qui refuse notre club : pas d’offre à monter pour rien.
+		if ouverte.is_empty() and personne.get("vedette", false):
+			offrir.disabled = true
+			offrir.text = "Refuse de venir"
+			offrir.tooltip_text = str(personne.get("reason", ""))
 	var onglets := TabContainer.new()
 	onglets.name = "ProspectProfileTabs"
 	cadre.add_child(onglets)
