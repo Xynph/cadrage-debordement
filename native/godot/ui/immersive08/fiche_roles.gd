@@ -476,15 +476,24 @@ static func fenetre_apprendre(page: Control, app: Control, player: Dictionary, d
 	fond.add_child(pelouse)
 	D.place(pelouse, Rect2(32, 32, terrain_l, hauteur - 64))
 	var compte := [0, 0, 0, 0, 0]
+	# 1re ligne sans qualification : comptée à part, comme le libellé de son maillot.
+	var non_qualifies := 0
+	var libres := postes_a_apprendre(player)
+	var siens := Roster.primary_numbers(player)
 	for n in range(1, 16):
 		var niveau := Familiarite.niveau(player, n)
-		if niveau >= 0: compte[niveau] += 1
+		if not (n in libres or n in siens): non_qualifies += 1
+		elif niveau >= 0: compte[niveau] += 1
 		_maillot(pelouse, app, player, n, Vector2(PLACES[n - 1].x * terrain_l, PLACES[n - 1].y * (hauteur - 64)), choisir_poste.bind(n))
 
 	var y := 86.0
 	for niveau in range(4, -1, -1):
 		_cadre(fond, Rect2(x, y + 3, 20, 20), _boite(TEINTES[niveau], Color.TRANSPARENT, 0, 5))
 		_bloc(fond, x + 32, y + 21, "%s · %d" % [Familiarite.mot(niveau).to_upper(), compte[niveau]], 20, TEINTES[niveau], 300, "ApprendreLegende_%d" % niveau)
+		y += 32.0
+	if non_qualifies > 0:
+		_cadre(fond, Rect2(x, y + 3, 20, 20), _boite(TEINTES[0], Color.TRANSPARENT, 0, 5))
+		_bloc(fond, x + 32, y + 21, "NON QUALIFIÉ · %d" % non_qualifies, 20, TEINTES[0], 300, "ApprendreLegendeNonQualifie")
 		y += 32.0
 	y += 14.0
 

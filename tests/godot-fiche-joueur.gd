@@ -109,15 +109,26 @@ func controle_fenetre(id: String, largeur: int, cible: int) -> void:
 		for j in range(i + 1, maillots.size()):
 			check(not maillots[i].get_global_rect().grow(-1.0).intersects(maillots[j].get_global_rect()), "%d : maillots séparés %s / %s" % [largeur, maillots[i].name, maillots[j].name])
 	var joueur := joueur_de(id)
+	# Chaque compte = les maillots qui portent ce libellé (« ★ Son poste » compte à son niveau) ; total des lignes = 15.
+	var portes := [0, 0, 0, 0, 0]
+	var non_qualifies := 0
+	for n in range(1, 16):
+		var mot := panneau.find_child("ApprendreMot_%d" % n, true, false) as Label
+		var texte := mot.text if mot != null else ""
+		if texte == "NON QUALIFIÉ": non_qualifies += 1
+		for niveau in 5:
+			if texte == Familiarite.mot(niveau).to_upper() or (texte == "★ SON POSTE" and Familiarite.niveau(joueur, n) == niveau): portes[niveau] += 1
 	var total := 0
 	for niveau in 5:
 		var legende := panneau.find_child("ApprendreLegende_%d" % niveau, true, false) as Label
-		var attendu := 0
-		for n in range(1, 16):
-			if Familiarite.niveau(joueur, n) == niveau: attendu += 1
-		check(legende != null and legende.text == "%s · %d" % [Familiarite.mot(niveau).to_upper(), attendu], "%d : légende %s · %d" % [largeur, Familiarite.mot(niveau), attendu])
-		total += attendu
-	check(total == 15, "%d : compteurs = 15 maillots" % largeur)
+		check(legende != null and legende.text == "%s · %d" % [Familiarite.mot(niveau).to_upper(), portes[niveau]], "%d : légende %s · %d (%s)" % [largeur, Familiarite.mot(niveau), portes[niveau], legende.text if legende != null else "absente"])
+		if legende != null: total += int(legende.text.get_slice(" · ", 1))
+	var bloques := panneau.find_child("ApprendreLegendeNonQualifie", true, false) as Label
+	check((bloques != null) == (non_qualifies > 0), "%d : ligne « Non qualifié » seulement s'il y en a (%d)" % [largeur, non_qualifies])
+	if bloques != null:
+		check(bloques.text == "NON QUALIFIÉ · %d" % non_qualifies, "%d : légende Non qualifié · %d (%s)" % [largeur, non_qualifies, bloques.text])
+		total += int(bloques.text.get_slice(" · ", 1))
+	check(total == 15, "%d : compteurs = 15 maillots (%d)" % [largeur, total])
 	for n in range(1, 16):
 		var libre: bool = n in FicheRoles.postes_a_apprendre(joueur)
 		check((panneau.find_child("ApprendreRang_%d" % n, true, false) != null) == (libre and Familiarite.niveau(joueur, n) >= 1), "%d : « À portée » %d" % [largeur, n])
