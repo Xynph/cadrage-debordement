@@ -18,3 +18,40 @@ test('a quality point gained still counts a real teaching session with its consu
 test('without activation training and RNG are identical, and match lock refusals are atomic',()=>{const a=setup(),b=setup(false);for(const h of [a,b])h.r('developmentTraining(p,"normal",0)');assert.equal(a.r('JSON.stringify(S)'),b.r('JSON.stringify(S)'));assert.equal(a.r('Math.random()'),b.r('Math.random()'));a.command('staff_mentoring_enable');a.r('S.live={};');const before=a.r('JSON.stringify(S)');assert.throws(()=>a.command('staff_mentor_assign',{staffId:'mentor:test',playerId:a.r('p.id'),focus:'scrum'}),/hors match/);assert.equal(a.r('JSON.stringify(S)'),before);});
 
 test('an orphan imported mentoring domain without its staff career is rejected',()=>{const h=setup();h.command('staff_mentoring_enable');h.r('var imported=JSON.parse(JSON.stringify(S));delete imported.staffCareer');assert.throws(()=>h.r('mentor.validate(imported)'),/cycle staff requis/);});
+
+// Suivi des duos (écran « Mentorat des jeunes ») : faits notés à partir de maintenant, jamais reconstitués.
+const demarrer=(h,focus='scrum')=>{h.command('staff_mentoring_enable');h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:h.r('p.id'),focus});};
+const json=(h,x)=>JSON.parse(h.r('JSON.stringify('+x+')'));
+test('une fin de duo garde séances réelles, motif et vrai sens de l’évolution',()=>{
+ const h=setup(),r=h.r;demarrer(h);assert.deepEqual(json(h,'mentor.project().assignments[0].courbe'),[],'rien avant la première semaine');
+ r('for(let i=0;i<10;i++){S.round=i;if(i===2)p.dev.specialization.xp=.49;developmentTraining(p,"normal",0)}');
+ const duo=json(h,'mentor.project().assignments[0]');
+ assert.equal(duo.sessions,8);assert.equal(json(h,'S.mentoratSuivi.courbes[0].seances'),10,'les séances du duo ne sont pas plafonnées à 8');
+ assert.equal(duo.tendance,1);assert.equal(duo.courbe.length,9);assert.ok(duo.courbe.every(v=>v>=0&&v<=1),'hauteurs relatives, jamais la valeur de la qualité');
+ r('S.round=10');h.command('staff_mentor_remove',{staffId:'mentor:test'});
+ const fini=json(h,'mentor.project().termines');assert.equal(fini.length,1);
+ assert.deepEqual([fini[0].motif,fini[0].seances,fini[0].evolution,fini[0].saison],['libere',10,1,1]);
+ assert.deepEqual(json(h,'S.mentoratSuivi.courbes'),[]);r('mentor.validate(JSON.parse(JSON.stringify(S)))');
+});
+test('changer de qualité ou de jeune termine le duo ; refaire le même duo ne termine rien',()=>{
+ const h=setup(),r=h.r;demarrer(h);h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});
+ assert.equal(json(h,'S.mentoratSuivi.termines').length,0);
+ h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'tackle'});
+ assert.deepEqual(json(h,'S.mentoratSuivi.termines.map(t=>[t.motif,t.focus,t.seances])'),[['qualite','scrum',0]]);
+ r('var q=S.development.academy.find(x=>x!==p);q.age=18;var qf=developmentFocusOptions(q)[1]');
+ h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('q.id'),focus:r('qf')});
+ assert.equal(json(h,'S.mentoratSuivi.termines.at(-1).motif'),'remplace');
+ r('S.development.academy=S.development.academy.filter(x=>x!==q)');h.command('staff_mentor_remove',{staffId:'mentor:test'});
+ assert.equal(json(h,'S.mentoratSuivi.termines.at(-1).motif'),'jeune');
+});
+test('ligne de journal sans la marque mentoratSuivi : rien n’est écrit, progression identique',()=>{
+ const a=setup(),b=setup();b.r('var nativeAncienMentoratSuivi=true');
+ for(const h of [a,b]){demarrer(h);h.r('for(let i=0;i<3;i++){S.round=i;developmentTraining(p,"normal",0)}');h.command('staff_mentor_remove',{staffId:'mentor:test'});}
+ assert.equal(b.r('S.mentoratSuivi'),undefined);assert.ok(a.r('S.mentoratSuivi.termines.length')===1);
+ assert.equal(a.r('delete S.mentoratSuivi;JSON.stringify(S)'),b.r('JSON.stringify(S)'),'hors suivi, même état');
+});
+test('la projection donne à l’écran âge, blessure, plan prioritaire et acquis en cours',()=>{
+ const h=setup(),r=h.r;demarrer(h);r('p.injury=2;p.dev.specialization.xp=.2;CDYouthDevelopment.enable(S);CDYouthDevelopment.setPlan(S,p.id,"specialist","scrum")');
+ const v=json(h,'mentor.project()'),j=v.players.find(x=>x.id===r('p.id'));
+ assert.deepEqual([j.age,j.blesse,j.planPrioritaire,j.focus],[19,true,true,'scrum']);assert.equal(v.assignments[0].blesse,true);assert.equal(v.assignments[0].reason,'Plan individuel prioritaire');
+});

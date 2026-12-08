@@ -1,6 +1,6 @@
 extends RefCounted
 ## Sous-pages du Staff (décision de Léo du 19/11/2026 : jamais de petite fenêtre, un clic change d'écran) : « Contrat du staff »
-## (recruter ou prolonger), « Mentorat des jeunes », « Un mentor, un jeune » et « Engagements du staff ». Chacune garde la coque, un
+## (recruter ou prolonger), « Mentorat des jeunes » (mentorat_ecran.gd) et « Engagements du staff ». Chacune garde la coque, un
 ## retour « ← Retour au staff » (Échap) et une étape d'historique Précédent / Suivant (`management_ui.club_page`, voir
 ## navigation_controller.gd). Le contenu vient des mêmes constructeurs que les anciennes fenêtres (staff_career_view.gd) : mêmes
 ## commandes, rien de dupliqué ; seules les fenêtres disparaissent.
@@ -11,8 +11,10 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
 const Habillage = preload("res://ui/immersive08/recruitment_pages.gd")
-const PAGES := ["contrat", "mentorat", "mentor", "engagements"]
-const TITRES := {"contrat": "Contrat du staff", "mentorat": "Mentorat des jeunes", "mentor": "Un mentor, un jeune", "engagements": "Engagements du staff"}
+const PAGES := ["contrat", "mentorat", "engagements"]
+const TITRES := {"contrat": "Contrat du staff", "mentorat": "Mentorat des jeunes", "engagements": "Engagements du staff"}
+## « Mentorat des jeunes » a son propre écran (mentorat_ecran.gd) : page fixe, sans le cadre défilant des autres.
+const Mentorat = preload("res://ui/immersive08/mentorat_ecran.gd")
 const LARGEUR := 1560.0
 const TOP := 132.0
 
@@ -40,15 +42,14 @@ static func fermer(app: Control) -> void:
 	app.management_ui.erase("club_page")
 	app._navigate("Staff", true, true)
 
-## « ← Retour » : « Un mentor, un jeune » revient au mentorat, le reste au staff.
 static func retour(app: Control) -> void:
-	if actuelle(app) == "mentor": ouvrir(app, "mentorat")
-	else: fermer(app)
+	fermer(app)
 
-## La réponse acceptée referme uniquement le formulaire d'où est partie l'affectation.
+## La réponse acceptée vide le choix de l'atelier (un refus le garde).
 static func apres_affectation(app: Control) -> bool:
-	if app.route != "Staff" or actuelle(app) != "mentor" or not etat(app).has("staffId"): return false
-	app.management_ui.club_page = {"kind": "mentorat"}
+	if app.route != "Staff" or actuelle(app) != "mentorat": return false
+	etat(app).erase("staffId")
+	etat(app).erase("playerId")
 	return true
 
 static func cle(courant: Dictionary) -> String:
@@ -65,7 +66,10 @@ static func depuis_cle(valeur: String) -> Dictionary:
 static func build(app: Control, canvas: Control) -> void:
 	var courant := etat(app)
 	var kind := actuelle(app)
-	var lien := Kit.lien(canvas, Rect2(0, TOP + 8, 0, 38), "← Retour au mentorat" if kind == "mentor" else "← Retour au staff", func(): retour(app), "ClubRetour", 20)
+	if kind == "mentorat":
+		Mentorat.build(app, canvas)
+		return
+	var lien := Kit.lien(canvas, Rect2(0, TOP + 8, 0, 38), "← Retour au staff", func(): retour(app), "ClubRetour", 20)
 	lien.tooltip_text = ""
 	Kit.touche(canvas, lien.size.x / C.density + 10, TOP + 38, "Échap")
 	var titre := Kit.titre_page(canvas, 0, TOP + 100, str(TITRES.get(kind, "")), 38, 1400)
@@ -93,8 +97,6 @@ static func build(app: Control, canvas: Control) -> void:
 			var personne: Dictionary = StaffView.person_by_id(app.model, str(courant.get("staff_id", "")))
 			if personne.is_empty(): liste.add_child(C.wrap("Ce membre du staff n’est plus disponible.", 20, Charte.IVOIRE_2))
 			else: Carriere.contrat_page(app, liste, personne, vie.get("staffCareer", {}), bool(courant.get("renew", false)), fermer_page)
-		"mentorat": Carriere.mentorat_page(app, liste, vie.get("staffMentoring", {}), fermer_page)
-		"mentor": Carriere.mentor_page(app, liste, vie.get("staffMentoring", {}), Callable(), courant)
 		"engagements": Carriere.engagements_page(app, liste, vie.get("staffEmployment", {}))
 	Legacy.apply(defilement, app.accent)
 	Habillage._charte(defilement)

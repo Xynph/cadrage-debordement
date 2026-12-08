@@ -53,24 +53,29 @@ func verifier_jalon() -> void:
 	verifier(salle.find_child("BoardReply_performance", true, false) != null, "Les priorités suivent")
 	verifier(not app.waiting, "Une réponse d'affichage seul n'envoie aucune décision")
 
-func choisir_mentorat(mentor: int, jeune: int, axe: int) -> Dictionary:
-	var mentors := app.find_child("StaffMentorChoice", true, false) as OptionButton
-	var jeunes := app.find_child("StaffMentorPupil", true, false) as OptionButton
-	var axes := app.find_child("StaffMentorFocus", true, false) as OptionButton
-	if not verifier(mentors != null and jeunes != null and axes != null, "Les trois listes de mentorat sont visibles"): return {}
-	mentors.select(mentor)
-	jeunes.select(jeune)
-	jeunes.item_selected.emit(jeune)
-	if not verifier(axes.item_count > axe, "Axe de mentorat disponible"): return {}
-	axes.select(axe)
-	return choix_mentorat()
+func clic(nom: String) -> bool:
+	var b := app.find_child(nom.validate_node_name(), true, false) as Button
+	if not verifier(b != null and b.is_visible_in_tree() and not b.disabled, "Commande disponible : " + nom): return false
+	b.pressed.emit()
+	return true
 
-func choix_mentorat() -> Dictionary:
-	var choix := {}
-	for nom in ["StaffMentorChoice", "StaffMentorPupil", "StaffMentorFocus"]:
-		var champ := app.find_child(nom, true, false) as OptionButton
-		if champ != null and champ.selected >= 0: choix[nom] = champ.get_item_metadata(champ.selected)
-	return choix
+## Atelier : le mentor, le jeune, puis les pastilles de qualité apparaissent.
+func choisir_mentorat(mentor: String, jeune: String) -> bool:
+	var etat: Dictionary = app.management_ui.club_page
+	if str(etat.get("staffId", "")) != mentor:
+		if not clic("MentorChoix_" + mentor): return false
+		await poser()
+	if str(app.management_ui.club_page.get("playerId", "")) != jeune:
+		if not clic("JeuneChoix_" + jeune): return false
+		await poser()
+	return true
+
+func choix_mentorat() -> Array:
+	var etat: Dictionary = app.management_ui.get("club_page", {})
+	return [str(etat.get("staffId", "")), str(etat.get("playerId", ""))]
+
+func qualite(cle: String) -> Button:
+	return app.find_child("MentoratQualite_" + cle, true, false) as Button
 
 func alerte_mentorat_visible() -> bool:
 	for enfant in app.get_children():
@@ -85,62 +90,66 @@ func verifier_mentorat() -> void:
 		if not await commande("staff_mentoring_enable", {"confirmed": true, "context": data.context}): return
 		data = app.model.clubLife.staffMentoring
 	var jeunes: Array = data.get("players", [])
-	var jeune := -1
+	var jeune: Dictionary = {}
 	for i in range(1, jeunes.size()):
 		if jeunes[i].get("focusOptions", []).size() >= 2:
-			jeune = i
+			jeune = jeunes[i]
 			break
-	if not verifier(jeune >= 1 and data.mentors.size() >= 2, "Deux mentors et un jeune avec deux axes sont disponibles"): return
-	Pages.ouvrir(app, "mentor")
+	if not verifier(not jeune.is_empty() and data.mentors.size() >= 2, "Deux mentors et un jeune avec deux axes sont disponibles"): return
+	var premier := str(data.mentors[0].id)
+	var second := str(data.mentors[1].id)
+	var pupille := str(jeune.id)
+	var axe := str(jeune.focusOptions[0].key)
+	var autre := str(jeune.focusOptions[1].key)
+	Pages.ouvrir(app, "mentorat")
 	await poser()
-	var premier := choisir_mentorat(0, jeune, 0)
-	var confirmer := app.find_child("StaffMentorConfirm", true, false) as Button
-	if not verifier(confirmer != null and premier.size() == 3, "Première affectation remplie"): return
+	if not await choisir_mentorat(premier, pupille): return
+	var pastille := qualite(axe)
+	if not verifier(pastille != null and not pastille.disabled, "Première affectation prête"): return
 	var envois: int = app.bridge.sent_commands.count("staff_mentor_assign")
 	var erreur: String = app.last_error
-	confirmer.pressed.emit()
-	verifier(Pages.actuelle(app) == "mentor", "L'affectation en attente laisse le formulaire ouvert")
-	confirmer.pressed.emit()
+	pastille.pressed.emit()
+	pastille.pressed.emit()
 	verifier(app.waiting and app.bridge.sent_commands.count("staff_mentor_assign") == envois + 1 and app.last_error == erreur, "Le double clic envoie une seule affectation sans alerte de refus")
 	if not await attendre_reponse(): return
 	await poser()
-	if not verifier(app.bridge.last_response_ok and Pages.actuelle(app) == "mentorat", "L'acceptation revient au suivi des duos"): return
+	if not verifier(app.bridge.last_response_ok and Pages.actuelle(app) == "mentorat" and choix_mentorat() == ["", ""], "L'acceptation vide l'atelier et montre le duo"): return
+	verifier(app.find_child("MentoratDuo_0", true, false) != null, "Le duo apparaît dans le tableau")
 	verifier(not alerte_mentorat_visible(), "Aucune fausse alerte ne recouvre le suivi des duos")
 	var duos: Array = app.model.clubLife.staffMentoring.assignments.duplicate(true)
-	verifier(duos.size() == 1 and duos[0].staffId == premier.StaffMentorChoice and duos[0].playerId == premier.StaffMentorPupil, "Le moteur a affecté le premier mentor au jeune")
-	Pages.ouvrir(app, "mentor")
+	verifier(duos.size() == 1 and duos[0].staffId == premier and duos[0].playerId == pupille and duos[0].focus == axe, "Le moteur a affecté le premier mentor au jeune")
+	# Second mentor sur le même jeune : l'écran le dit avant le clic ; la commande forcée est refusée et le choix reste.
+	# Le jeune suivi amène son mentor : le second se choisit ensuite.
+	if not clic("JeuneChoix_" + pupille): return
 	await poser()
-	var second := choisir_mentorat(1, jeune, 1)
-	confirmer = app.find_child("StaffMentorConfirm", true, false) as Button
-	if not verifier(confirmer != null and second.size() == 3, "Second mentor et autre axe sélectionnés"): return
-	if not verifier(app._command("club_sheet", {"club": int(app.model.club.id)}), "Une lecture moteur précède l'affectation"): return
-	envois = app.bridge.sent_commands.count("staff_mentor_assign")
-	erreur = app.last_error
-	confirmer.pressed.emit()
-	confirmer.pressed.emit()
-	verifier(app.queued_action.get("command", "") == "staff_mentor_assign" and app.bridge.sent_commands.count("staff_mentor_assign") == envois and app.last_error == erreur, "Le double clic conserve une seule affectation en file sans alerte de refus")
+	verifier(choix_mentorat() == [premier, pupille], "Le jeune suivi amène son mentor")
+	if not clic("MentorChoix_" + second): return
+	await poser()
+	verifier(qualite(autre) != null and qualite(autre).disabled and app.find_child("MentoratRefus", true, false) != null, "Jeune déjà suivi : qualités éteintes")
+	var force := {"confirmed": true, "context": app.model.clubLife.staffMentoring.context.duplicate(true), "staffId": second, "playerId": pupille, "focus": autre}
+	if not verifier(app._command("staff_mentor_assign", force), "Commande refusable envoyée"): return
 	if not await attendre_reponse(): return
 	await poser()
-	verifier(app.bridge.sent_commands.count("staff_mentor_assign") == envois + 1, "L'affectation en file part une seule fois après la lecture")
 	verifier(not app.bridge.last_response_ok and app.last_error.contains("ce jeune a déjà un mentor"), "Le moteur refuse un deuxième mentor pour le même jeune")
-	verifier(Pages.actuelle(app) == "mentor" and choix_mentorat() == second, "Le refus conserve le mentor, le jeune et l'axe")
+	verifier(Pages.actuelle(app) == "mentorat" and choix_mentorat() == [second, pupille], "Le refus conserve le mentor et le jeune")
 	app._clear_dialogs()
 	app._render(false)
 	await poser()
-	verifier(choix_mentorat() == second, "Une reconstruction du formulaire conserve les choix refusés")
+	verifier(choix_mentorat() == [second, pupille], "Une reconstruction de l'écran conserve le choix refusé")
 	verifier(app.model.clubLife.staffMentoring.assignments == duos, "Le refus conserve le duo déjà enregistré")
-	await verifier_coupure_mentorat(second)
+	await verifier_coupure_mentorat(premier, pupille, autre)
 
-func verifier_coupure_mentorat(choix_refuse: Dictionary) -> void:
-	# Sauvegarde le premier duo pour garder le même refus lors de la reprise.
+func verifier_coupure_mentorat(mentor: String, pupille: String, axe: String) -> void:
+	# Sauvegarde le premier duo pour retrouver le même à la reprise.
 	if not await commande("save", {}): return
-	var confirmer := app.find_child("StaffMentorConfirm", true, false) as Button
-	if not verifier(confirmer != null and choix_mentorat() == choix_refuse, "Les choix refusés peuvent être resoumis"): return
+	if not await choisir_mentorat(mentor, pupille): return
+	var pastille := qualite(axe)
+	if not verifier(pastille != null and not pastille.disabled, "Changement de qualité prêt"): return
 	var envois: int = app.bridge.sent_commands.count("staff_mentor_assign")
 	var erreur: String = app.last_error
-	confirmer.pressed.emit()
-	confirmer.pressed.emit()
-	if not verifier(app.waiting and app.bridge.sent_commands.count("staff_mentor_assign") == envois + 1 and app.last_error == erreur, "Après un refus, la nouvelle affectation attend sa réponse sans fausse alerte"): return
+	pastille.pressed.emit()
+	pastille.pressed.emit()
+	if not verifier(app.waiting and app.bridge.sent_commands.count("staff_mentor_assign") == envois + 1 and app.last_error == erreur, "La nouvelle affectation attend sa réponse sans fausse alerte"): return
 	var pid: int = app.bridge.child_pid
 	# Coupure venue de l'extérieur, comme un vrai plantage : sous Linux, OS.kill de Godot récupère le processus et le pont
 	# interrogerait ensuite un numéro devenu inconnu.
@@ -157,16 +166,18 @@ func verifier_coupure_mentorat(choix_refuse: Dictionary) -> void:
 	app.primary_action()
 	if not await attendre_reponse(): return
 	if not verifier(app.bridge.last_response_ok and not app.connection_error and app.bridge.child_pid > 0, "Le moteur reprend la carrière sauvegardée"): return
-	Pages.ouvrir(app, "mentor", {"staffId": choix_refuse.StaffMentorChoice, "playerId": choix_refuse.StaffMentorPupil, "focus": choix_refuse.StaffMentorFocus})
+	Pages.ouvrir(app, "mentorat", {"staffId": mentor, "playerId": pupille})
 	await poser()
-	confirmer = app.find_child("StaffMentorConfirm", true, false) as Button
-	if not verifier(confirmer != null and choix_mentorat() == choix_refuse, "Le formulaire de mentorat est utilisable après la reprise"): return
+	pastille = qualite(axe)
+	if not verifier(pastille != null and not pastille.disabled, "L'atelier est utilisable après la reprise"): return
 	envois = app.bridge.sent_commands.count("staff_mentor_assign")
-	confirmer.pressed.emit()
-	if not verifier(app.waiting and app.bridge.sent_commands.count("staff_mentor_assign") == envois + 1, "Après la coupure, la confirmation envoie de nouveau l'affectation"): return
+	pastille.pressed.emit()
+	if not verifier(app.waiting and app.bridge.sent_commands.count("staff_mentor_assign") == envois + 1, "Après la coupure, le clic envoie de nouveau l'affectation"): return
 	if not await attendre_reponse(): return
 	await poser()
-	verifier(not app.bridge.last_response_ok and app.last_error.contains("ce jeune a déjà un mentor"), "Après la coupure, le moteur répond à la nouvelle affectation")
+	verifier(app.bridge.last_response_ok, "Après la coupure, le moteur répond à la nouvelle affectation : " + app.last_error)
+	var finis: Array = app.model.clubLife.staffMentoring.get("termines", [])
+	verifier(finis.size() == 1 and finis[0].motif == "qualite" and app.find_child("MentoratTermine_0", true, false) != null, "Le duo remplacé entre dans les duos terminés")
 	app._clear_dialogs()
 
 func verifier_centre(taille: Vector2i, nom_defilement: String) -> void:

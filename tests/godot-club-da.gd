@@ -589,17 +589,18 @@ func confirmation_en_place() -> void:
 func staff_pages() -> void:
 	app._navigate("Staff")
 	await settle(10)
-	for page in ["engagements", "mentorat", "mentor", "contrat"]:
+	for page in ["engagements", "mentorat", "contrat"]:
 		Pages.ouvrir(app, page, {"staff_id": "inconnu", "renew": false})
 		await settle(10)
 		check(Pages.actuelle(app) == page, "Sous-page %s ouverte" % page)
 		check(windows().is_empty(), "Sous-page %s : aucune fenêtre" % page)
-		check(node("ClubSubpageTitle") != null and node("ClubRetour") != null and node("ClubSubpageScroll") != null, "Sous-page %s : titre, retour et contenu" % page)
+		if page == "mentorat": check(node("ClubRetour") != null and node("MentoratSuivi") != null and node("MentoratAtelier") != null, "Mentorat : retour, suivi et atelier")
+		else: check(node("ClubSubpageTitle") != null and node("ClubRetour") != null and node("ClubSubpageScroll") != null, "Sous-page %s : titre, retour et contenu" % page)
 		var retour := node("ClubRetour") as Button
 		if retour != null: retour.pressed.emit()
 		await settle(10)
-		check(Pages.actuelle(app) != page or page == "mentor", "Retour de %s" % page)
-	check(Pages.actuelle(app) in ["", "mentorat"], "Retour : le staff ou le mentorat")
+		check(Pages.actuelle(app) != page, "Retour de %s" % page)
+	check(Pages.actuelle(app).is_empty(), "Retour : le staff")
 	app.management_ui.erase("club_page")
 	app._navigate("Staff")
 	await settle(8)
