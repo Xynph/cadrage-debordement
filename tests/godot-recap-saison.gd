@@ -793,8 +793,9 @@ func apres(app: FakeApp, variante: String) -> void:
 	var recap: Dictionary = app.model.seasonRecap
 	var contrats: Array = recap.contracts
 	var squad: Array = []
+	# Saison réussie : un contrat échu sur deux prolongé ; saison ratée : tous partis (cas courant du moteur).
 	for i in contrats.size():
-		if i % 2 == 0: squad.append({"id":str(contrats[i].id), "name":str(contrats[i].name), "pos":"x", "age":30, "contractEnd":2028.0})
+		if i % 2 == 0 and variante == "reussie": squad.append({"id":str(contrats[i].id), "name":str(contrats[i].name), "pos":"x", "age":30, "contractEnd":2028.0})
 	squad.append({"id":"pendleton", "name":"Rhys PENDLETON", "contractEnd":2029.0})
 	var ancien := {"eng1":[], "eng2":[], "eng3":[], "fr1":[], "fr2":[]}
 	for i in 14: ancien.eng2.append(float(i + 1))
@@ -803,19 +804,26 @@ func apres(app: FakeApp, variante: String) -> void:
 	for i in 4: ancien.fr1.append(float(301 + i))
 	for i in 4: ancien.fr2.append(float(401 + i))
 	var ligue := "eng2"
-	var nouveau := {"eng1":[1, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111], "eng2":[], "eng3":[14, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212],
-		"fr1":[301, 302, 303, 401], "fr2":[304, 402, 403, 404]}
-	for i in range(2, 14): nouveau.eng2.append(i)
-	nouveau.eng2.erase(14)
-	nouveau.eng2.append_array([112, 201])
-	if variante == "ratee":
-		# Relégué : 3e de la liste archivée placé 13e, il descend en eng3.
-		ancien.eng2.erase(3.0)
-		ancien.eng2.insert(12, 3.0)
-		nouveau.eng2.erase(3)
-		nouveau.eng3.append(3)
+	var nouveau := {"eng1":[], "eng2":[], "eng3":[], "fr1":[301, 302, 303, 401], "fr2":[304, 402, 403, 404]}
+	# Sens donné par le moteur : frontière haute (`movement`), barrages japonais (`japan`) ; la moitié du classement
+	# ne compte plus (Ashcombe, 12e sur 12 d'eng1, et Meadowbridge, 1er d'eng3, sont placés à contre-sens exprès).
+	var archive := {"season":2026.0, "standings":ancien, "japan":{"pairs":[{"upperId":304.0, "lowerId":401.0}], "outcomes":[{"promoted":true}]}}
+	if variante == "reussie":
+		nouveau.eng1 = [1, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]
+		nouveau.eng3 = [14, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212]
+		for i in range(2, 14): nouveau.eng2.append(i)
+		nouveau.eng2.append_array([112, 201])
+		archive["movement"] = {"promoted":[1.0, 112.0], "relegated":[14.0, 201.0]}
+	else:
+		# Relégués avec quatre autres clubs ; cinq montent d'eng3 : dix mouvements dans notre nouveau championnat.
+		nouveau.eng1 = ancien.eng1.map(func(v: float) -> int: return int(v))
+		nouveau.eng2 = [1, 2, 4, 5, 6, 7, 8, 9, 201, 202, 203, 204, 205]
+		nouveau.eng3 = [3, 10, 11, 12, 13, 14, 206, 207, 208, 209, 210, 211, 212]
+		archive["nationale"] = {"movement":{"topBoundary":{"promoted":[], "relegated":[]},
+			"nationaleBoundary":{"promoted":[201.0, 202.0, 203.0, 204.0, 205.0], "relegated":[3.0, 10.0, 11.0, 12.0, 13.0, 14.0]}}}
 		ligue = "eng3"
-	var noms := {1:"Severn Crown XV", 3:"Alder Fen XV", 14:"Northmere Blues", 112:"Ashcombe Wharf", 201:"Meadowbridge Rovers"}
+	var noms := {1:"Severn Crown XV", 3:"Alder Fen XV", 14:"Northmere Blues", 112:"Ashcombe Wharf", 201:"Meadowbridge Rovers",
+		205:"Parme Émilie Athletic Rugby Football Club XV"}
 	var leagues: Array = []
 	for lid: String in nouveau:
 		var rows: Array = []
@@ -825,7 +833,7 @@ func apres(app: FakeApp, variante: String) -> void:
 	app.model = {"meta":{"hasCareer":true, "phase":"league", "season":2027.0, "seasonLabel":"2027-2028", "canAdvanceSeason":false,
 			"leagueId":ligue, "trust":(84.0 if variante == "reussie" else 39.0), "calendarToday":"2027-07-01"},
 		"live":null, "club":app.model.club, "seasonRecap":null, "squad":squad, "leagues":leagues,
-		"archives":{"seasons":[{"season":2025.0, "standings":{}}, {"season":2026.0, "standings":ancien}]},
+		"archives":{"seasons":[{"season":2025.0, "standings":{}}, archive]},
 		"clubLife":{"clubStrategy":{"board":{"objectives":[{"type":"cash", "target":0}, {"type":"rank", "target":(8.0 if variante == "reussie" else 1.0)}]}}},
 		"staff":app.model.staff}
 
@@ -837,14 +845,17 @@ func passage(app: FakeApp, director: Node, variante: String) -> void:
 	check(liste.size() == attendus[variante], variante + " : tous les contrats arrivés à échéance (%d)" % liste.size())
 	check(liste.filter(func(e: Dictionary) -> bool: return e.statut == "prolonge").size() == nb_contrats, variante + " : prolongés = encore dans l'effectif avec un contrat plus long")
 	var mv: Dictionary = P.mouvements(app.model, director.passage_avant)
+	var sens := {}
+	for e: Dictionary in mv.get("lignes", []): sens[str(e.club.name)] = str(e.genre) + ":" + str(e.sens)
 	if variante == "reussie":
 		check(mv.propre.statut == "maintien" and (mv.lignes as Array).size() == 4, variante + " : maintien, 2 départs et 2 arrivées " + str(mv.get("lignes", []).size()))
-		check(mv.lignes[0].club.name == "Severn Crown XV" and mv.lignes[0].sens == "haut" and mv.lignes[0].genre == "part", variante + " : le 1er monte")
-		check(mv.lignes[1].club.name == "Northmere Blues" and mv.lignes[1].sens == "bas", variante + " : le dernier descend")
-		check(mv.autres.haut == 1 and mv.autres.bas == 1, variante + " : autres championnats ↑1 ↓1")
+		check(sens.get("Severn Crown XV") == "part:haut" and sens.get("Northmere Blues") == "part:bas", variante + " : départs, sens du moteur " + str(sens))
+		check(sens.get("Ashcombe Wharf") == "arrive:haut" and sens.get("Meadowbridge Rovers") == "arrive:bas", variante + " : arrivées, sens du moteur et pas la moitié du classement " + str(sens))
+		check(mv.autres.haut == 1 and mv.autres.bas == 1, variante + " : autres championnats ↑1 ↓1 (barrage japonais)")
 		check(P.objectif(app.model) == "TOP 8", variante + " : objectif du président « TOP 8 »")
 	else:
-		check(mv.propre.statut == "descend", variante + " : notre club descend")
+		check(mv.propre.statut == "descend", variante + " : notre club descend (nationaleBoundary)")
+		check((mv.lignes as Array).size() == 10 and (mv.lignes as Array).filter(func(e: Dictionary) -> bool: return e.genre == "part" and e.sens == "haut").size() == 5, variante + " : les dix mouvements, cinq montées " + str(sens))
 		check(P.objectif(app.model) == "TITRE", variante + " : objectif « TITRE »")
 	check(P.date_longue("2027-07-01") == "1ER JUILLET 2027" and P.date_longue("") == "", "date du jour en toutes lettres")
 	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
@@ -855,8 +866,15 @@ func passage(app: FakeApp, director: Node, variante: String) -> void:
 		if toile == null: continue
 		var t := labels(vue).map(func(l: Label) -> String: return l.text)
 		check("SAISON " in t and "2027-2028" in t, "%s %s : titre « SAISON 2027-2028 »" % [variante, res])
-		check(t.count("PROLONGÉ") + t.count("PARTI") == mini(attendus[variante], 8), "%s %s : statuts des contrats (%d)" % [variante, res, t.count("PROLONGÉ") + t.count("PARTI")])
+		check(t.count("PROLONGÉ") + t.count("PARTI") == (4 if variante == "reussie" else 7), "%s %s : statuts des contrats (%d)" % [variante, res, t.count("PROLONGÉ") + t.count("PARTI")])
+		if variante == "reussie": check("FINS DE CONTRAT" in t and not "+1 autre" in t, "%s %s : fins de contrat" % [variante, res])
+		else:
+			check("DÉPARTS" in t and t.count("PROLONGÉ") == 0 and "+15 autres" in t, "%s %s : que des départs : carte « DÉPARTS », « +15 autres »" % [variante, res])
+			# Dix mouvements : 3 par colonne et « +2 autres » de chaque côté, aucun mouvement compté nulle part ailleurs.
+			check(t.count("+2 autres") == 2 and vue.find_child("PassageMouvementsPlus_part", true, false) != null, "%s %s : mouvements au-delà de la carte annoncés" % [variante, res])
+			check("DESCENDU" in t, "%s %s : notre club descendu" % [variante, res])
 		check(("MAINTIEN" if variante == "reussie" else "DESCENDU") in t, "%s %s : statut de notre club" % [variante, res])
+		if variante == "reussie": check(t.count("ARRIVÉES") == 1 and t.count("DÉPARTS") == 1, "%s %s : colonnes départs et arrivées" % [variante, res])
 		check(("TOP 8" if variante == "reussie" else "TITRE") in t and ("CONFIANCE %d / 100" % (84 if variante == "reussie" else 39)) in t, "%s %s : objectif et confiance" % [variante, res])
 		check("1ER JUILLET 2027" in t, "%s %s : date du jour" % [variante, res])
 		var fl := textes_coupes(vue, toile.get_global_rect()) + police_mini(vue) + ellipses(vue)
@@ -866,3 +884,10 @@ func passage(app: FakeApp, director: Node, variante: String) -> void:
 			check(c != null and toile.get_global_rect().grow(1.0).encloses(c.get_global_rect()), "%s %s : %s dans l'écran" % [variante, res, nom])
 		await capturer("passage-%s-%dx%d" % [variante, res.x, res.y])
 	await taille(app, Vector2i(2560, 1440))
+	if variante == "ratee":
+		# « +N autres » se clique : la suite des contrats, puis celle des mouvements.
+		var avant_clic := labels(director.view).map(func(l: Label) -> String: return l.text)
+		await cliquer(director.view.find_child("PassageContratsPlus", true, false))
+		await cliquer(director.view.find_child("PassageMouvementsPlus_part", true, false))
+		var apres_clic := labels(director.view).map(func(l: Label) -> String: return l.text)
+		check(avant_clic != apres_clic and director.kind == "passage", variante + " : « +N autres » montre la suite")

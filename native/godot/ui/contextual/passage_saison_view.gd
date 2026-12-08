@@ -5,7 +5,8 @@ extends Control
 ## - fins de contrat : la liste des contrats arrivés à échéance gardée AVANT le passage (`seasonRecap.contracts`),
 ##   comparée au nouvel effectif (`squad`) : encore là avec un contrat plus long = prolongé, absent = parti ;
 ## - mouvements de division : classement archivé de la saison finie (`archives.seasons`) comparé aux championnats de la
-##   nouvelle saison (`leagues[].rows`) ; un club qui change de championnat est monté s'il finissait dans la moitié haute ;
+##   nouvelle saison (`leagues[].rows`) ; le sens (montée, descente) est celui que le moteur archive (`movement`,
+##   `nationale.movement`, `japan`), tous les mouvements de notre championnat sont montrés (« +N » au-delà) ;
 ## - objectif du conseil : jalon de classement du président (`clubLife.clubStrategy.board.objectives`, type rank) et
 ##   confiance (`meta.trust`).
 ## Un bloc sans donnée n'est pas dessiné. On en sort par « passer » (Espace, Entrée) ou à la fin de la barre du bas ;
@@ -75,8 +76,9 @@ static func contrats(m: Dictionary, av: Dictionary) -> Array:
 		sortie.append({"joueur": j, "statut": "prolonge" if prolonge else "parti"})
 	return sortie
 
-## Mouvements entre championnats : {lignes:[{club, sens:"haut"|"bas", genre:"part"|"arrive"}], propre:{club, statut},
-## autres:{haut, bas}} ; vide sans classement archivé de la saison finie.
+## Mouvements entre championnats : {lignes:[{club, sens:"haut"|"bas"|"", genre:"part"|"arrive"}], propre:{club, statut},
+## autres:{haut, bas}} ; vide sans classement archivé de la saison finie. Qui change de championnat : classement archivé
+## comparé aux championnats de la nouvelle saison. Le SENS vient du moteur (sens_moteur) ; inconnu, il reste "".
 static func mouvements(m: Dictionary, av: Dictionary) -> Dictionary:
 	var archives: Variant = m.get("archives", {}).get("seasons") if m.get("archives") is Dictionary else null
 	if not archives is Array or (archives as Array).is_empty(): return {}
@@ -85,11 +87,11 @@ static func mouvements(m: Dictionary, av: Dictionary) -> Dictionary:
 	for a: Variant in archives:
 		if a is Dictionary and int(Outils.nb(a.get("season"), -1)) == saison: annee = a
 	if not annee is Dictionary or not annee.get("standings") is Dictionary: return {}
-	var ancien := {}   # club → [championnat, rang (0…), taille]
+	var ancien := {}   # club → championnat de la saison finie
 	for lid: String in annee.standings:
 		var liste: Variant = annee.standings[lid]
 		if not liste is Array: continue
-		for i in (liste as Array).size(): ancien[cle(liste[i])] = [lid, i, (liste as Array).size()]
+		for id: Variant in liste: ancien[cle(id)] = lid
 	var nouveau := {}  # club → [championnat, ligne]
 	for l: Variant in m.get("leagues", []):
 		if not l is Dictionary or not annee.standings.has(str(l.get("id", ""))): continue
@@ -98,22 +100,47 @@ static func mouvements(m: Dictionary, av: Dictionary) -> Dictionary:
 	var nous := cle(m.get("club", {}).get("id", "")) if m.get("club") is Dictionary else ""
 	var ici := str(m.get("meta", {}).get("leagueId", ""))
 	if not nouveau.has(nous): return {}
+	var sens_de := sens_moteur(annee)
 	var lignes: Array = []
 	var autres := {"haut": 0, "bas": 0}
 	var propre := {"club": nouveau[nous][1], "statut": "maintien"}
 	for id: String in nouveau:
-		if not ancien.has(id) or str(ancien[id][0]) == str(nouveau[id][0]): continue
-		var sens := "haut" if int(ancien[id][1]) < int(ancien[id][2]) / 2.0 else "bas"
-		if id == nous: propre.statut = "monte" if sens == "haut" else "descend"
+		if not ancien.has(id) or str(ancien[id]) == str(nouveau[id][0]): continue
+		var sens := str(sens_de.get(id, ""))
+		if id == nous: propre.statut = {"haut": "monte", "bas": "descend"}.get(sens, "change")
 		elif str(nouveau[id][0]) == ici: lignes.append({"club": nouveau[id][1], "sens": sens, "genre": "arrive"})
-		elif str(ancien[id][0]) == ici: lignes.append({"club": nouveau[id][1], "sens": sens, "genre": "part"})
-		else: autres[sens] += 1
-	# Les départs d'abord (montée puis descente), puis les arrivées ; à égalité, par nom.
+		elif str(ancien[id]) == ici: lignes.append({"club": nouveau[id][1], "sens": sens, "genre": "part"})
+		elif autres.has(sens): autres[sens] += 1
+	# Montées d'abord, puis descentes ; à égalité, par nom.
 	lignes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var ka := "%d%d%s" % [int(a.genre != "part"), int(a.sens != "haut"), str(a.club.get("name", ""))]
-		var kb := "%d%d%s" % [int(b.genre != "part"), int(b.sens != "haut"), str(b.club.get("name", ""))]
+		var ka := "%d%s" % [int(a.sens != "haut"), str(a.club.get("name", ""))]
+		var kb := "%d%s" % [int(b.sens != "haut"), str(b.club.get("name", ""))]
 		return ka < kb)
 	return {"lignes": lignes, "propre": propre, "autres": autres}
+
+## Sens des mouvements donné par le moteur dans l'archive de la saison : `movement` (frontière haute française),
+## `nationale.movement.topBoundary` / `.nationaleBoundary` ({promoted, relegated}) et `japan` (barrages : paires
+## {upperId, lowerId} et issues {promoted}). Club → "haut" | "bas".
+static func sens_moteur(annee: Dictionary) -> Dictionary:
+	var sortie := {}
+	var frontieres: Array = [annee.get("movement")]
+	var nat: Variant = annee.get("nationale")
+	if nat is Dictionary and nat.get("movement") is Dictionary:
+		frontieres.append(nat.movement.get("topBoundary"))
+		frontieres.append(nat.movement.get("nationaleBoundary"))
+	for f: Variant in frontieres:
+		if not f is Dictionary: continue
+		for id: Variant in (f.get("promoted", []) if f.get("promoted") is Array else []): sortie[cle(id)] = "haut"
+		for id: Variant in (f.get("relegated", []) if f.get("relegated") is Array else []): sortie[cle(id)] = "bas"
+	var jp: Variant = annee.get("japan")
+	if jp is Dictionary and jp.get("pairs") is Array and jp.get("outcomes") is Array:
+		for i in mini((jp.pairs as Array).size(), (jp.outcomes as Array).size()):
+			var paire: Variant = jp.pairs[i]
+			var issue: Variant = jp.outcomes[i]
+			if paire is Dictionary and issue is Dictionary and bool(issue.get("promoted", false)):
+				sortie[cle(paire.get("lowerId"))] = "haut"
+				sortie[cle(paire.get("upperId"))] = "bas"
+	return sortie
 
 ## Jalon de classement du président pour la nouvelle saison : « TOP 8 », « TITRE », ou "" s'il n'y en a pas.
 static func objectif(m: Dictionary) -> String:
@@ -212,18 +239,29 @@ func _carte_contrats(x: float, y: float, w: float, h: float) -> void:
 	var liste := contrats(model, avant)
 	var club_id := cle(model.get("club", {}).get("id", "")) if model.get("club") is Dictionary else ""
 	if cle(avant.get("clubId", "")) != club_id: return   # nouveau club : ses contrats ne sont pas ceux d'hier
-	var c := _cadre(x, y, w, h, "PassageContrats", "contrat", "FINS DE CONTRAT", BLEU)
+	# Personne de prolongé (cas courant : le moteur libère les contrats échus que rien n'a tranchés) : la carte dit
+	# « DÉPARTS », en rouge. Les prolongations signées en cours de saison n'ont pas de relevé fiable dans le modèle.
+	var que_departs := liste.all(func(e: Dictionary) -> bool: return e.statut == "parti")
+	var teinte := ROUGE if que_departs and not liste.is_empty() else BLEU
+	var c := _cadre(x, y, w, h, "PassageContrats", "contrat", "DÉPARTS" if que_departs and not liste.is_empty() else "FINS DE CONTRAT", teinte)
 	var n := str(liste.size())
-	o.texte(c, n, Outils.ANTON, 50, BLEU, w - 40 - o.largeur(n, Outils.ANTON, 50), 24).name = "PassageContratsNombre"
+	o.texte(c, n, Outils.ANTON, 50, teinte, w - 40 - o.largeur(n, Outils.ANTON, 50), 24).name = "PassageContratsNombre"
 	var col_w := (w - 68 - 24) * 0.5
 	var ligne_h := 84.0
-	for i in mini(liste.size(), 8):
+	# Plus de 8 : 7 joueurs et « +N autres », qui montre la suite (et revient au début).
+	var visibles := liste.size() if liste.size() <= 8 else 7
+	var debut := (_decalage_contrats * 7) % liste.size() if liste.size() > 8 else 0
+	for i in visibles + (1 if liste.size() > 8 else 0):
 		var col := i / 4
 		var rang := i % 4
 		var lx := 34 + col * (col_w + 24)
 		var ly := 102 + rang * ligne_h
 		o.filet(c, lx, ly, col_w, Color(1, 1, 1, 0.08))
-		var e: Dictionary = liste[i]
+		if i >= visibles:
+			var zp := o.zone(c, lx, ly, col_w, ligne_h, _suite_contrats, "PassageContratsPlus", 8)
+			o.pilule(zp, 0, (ligne_h - 40) * 0.5, Outils.plus_autres(liste.size() - visibles), Color(teinte, 0.18), teinte, 24, "gens", 40, false, Outils.BARLOW)
+			continue
+		var e: Dictionary = liste[(debut + i) % liste.size()]
 		var j: Dictionary = e.joueur
 		var b := o.boite(c, lx, ly, col_w, ligne_h, "PassageContrat_%d" % i)
 		o.portrait(b, 0, 13, 58, j, Color(1, 1, 1, 0.18), 2)
@@ -245,22 +283,36 @@ func _carte_division(x: float, y: float, w: float, h: float) -> void:
 	var mv := mouvements(model, avant)
 	if mv.is_empty(): return
 	var c := _cadre(x, y, w, h, "PassageDivision", "trophee", "MOUVEMENTS DE DIVISION", VIOLET)
-	var lignes: Array = (mv.lignes as Array).slice(0, 4)
-	var n := lignes.size() + 2
-	var lh := minf(80.0, (h - 112.0) / n)
-	var ly := 100.0
-	for i in lignes.size():
-		var e: Dictionary = lignes[i]
-		var haut := str(e.sens) == "haut"
-		var arrive := str(e.genre) == "arrive"
-		var teinte := BLEU if arrive else (VERT if haut else ROUGE)
-		var pil := "ARRIVE" if arrive else ("MONTE" if haut else "DESCEND")
-		_ligne_club(c, 30, ly, w - 60, lh, e.club, "haut" if haut else "bas", teinte, pil, false, "PassageMouvement_%d" % i)
-		ly += lh
+	# Tous les mouvements de notre championnat : départs à gauche, arrivées à droite ; trop nombreux, « +N » ouvre la suite.
+	var colonnes := {"part": [], "arrive": []}
+	for e: Dictionary in mv.lignes: colonnes[str(e.genre)].append(e)
+	var lh := 56.0
+	var y_bas := h - 12.0 - lh * 2.0
+	var n_max := maxi((colonnes.part as Array).size(), (colonnes.arrive as Array).size())
+	if n_max > 0:
+		var col_w := (w - 60.0 - 20.0) * 0.5
+		var haut_zone := y_bas - 136.0
+		var places := maxi(1, int(haut_zone / 42.0))
+		var rh := clampf(haut_zone / mini(n_max, places), 42.0, 62.0)
+		var i_col := 0
+		for genre: String in ["part", "arrive"]:
+			var cx := 30.0 + i_col * (col_w + 20.0)
+			i_col += 1
+			var liste: Array = colonnes[genre]
+			if liste.is_empty(): continue
+			o.texte(c, "DÉPARTS" if genre == "part" else "ARRIVÉES", Outils.BARLOW_GRAS, 24, Charte.GRIS_VERT, cx + 8, 100, col_w - 16, HORIZONTAL_ALIGNMENT_LEFT, 0.5)
+			var visibles := liste.size() if liste.size() <= places else places - 1
+			for i in visibles:
+				_mini_club(c, cx, 134 + i * rh, col_w, rh, liste[(i + _decalage_div * visibles) % liste.size()] if liste.size() > places else liste[i], "PassageMouvement_%s_%d" % [genre, i])
+			if liste.size() > places:
+				var mot := Outils.plus_autres(liste.size() - visibles)
+				var zp := o.zone(c, cx, 134 + visibles * rh, col_w, rh, _suite_div, "PassageMouvementsPlus_" + genre, 6)
+				o.pilule(zp, 8, (rh - 36) * 0.5, mot, Color(VIOLET, 0.18), VIOLET, 22, "", 36, false, Outils.BARLOW)
+	var ly := y_bas
 	var p: Dictionary = mv.propre
 	var statut := str(p.statut)
 	var t2 := VERT if statut == "monte" else (ROUGE if statut == "descend" else Charte.DORE)
-	var pil2 := {"monte": "MONTÉ", "descend": "DESCENDU"}.get(statut, "MAINTIEN") as String
+	var pil2 := {"monte": "MONTÉ", "descend": "DESCENDU", "change": "NOUVELLE DIVISION"}.get(statut, "MAINTIEN") as String
 	_ligne_club(c, 30, ly, w - 60, lh, p.club, {"monte": "haut", "descend": "bas"}.get(statut, "egal"), t2, pil2, true, "PassageMouvementNous")
 	ly += lh
 	var au: Dictionary = mv.autres
@@ -272,6 +324,37 @@ func _carte_division(x: float, y: float, w: float, h: float) -> void:
 	var xb := xd - o.pilule(b, xd, (lh - 40) * 0.5, str(int(au.bas)), Outils.sur_photo(ROUGE), ROUGE, 24, "bas", 40, true, Outils.BARLOW_GRAS) - 10
 	var xh := xb - o.pilule(b, xb, (lh - 40) * 0.5, str(int(au.haut)), Outils.sur_photo(VERT), VERT, 24, "haut", 40, true, Outils.BARLOW_GRAS) - 14
 	o.texte(b, "AUTRES CHAMPIONNATS", Outils.BARLOW, 25, Charte.CREME, 72, (lh - o.hauteur(Outils.BARLOW, 25)) * 0.5, xh - 72)
+
+var _decalage_div := 0
+var _decalage_contrats := 0
+
+func _suite_contrats() -> void:
+	_decalage_contrats += 1
+	_temps = 0.0
+	_empreinte = ""
+	_rafraichir()
+
+func _suite_div() -> void:
+	_decalage_div += 1
+	_temps = 0.0
+	_empreinte = ""
+	_rafraichir()
+
+## Ligne courte d'un club qui bouge : flèche du sens donné par le moteur (grise s'il ne le donne pas), écusson, nom
+## (son sigle s'il est trop long).
+func _mini_club(c: Control, x: float, y: float, w: float, h: float, e: Dictionary, nom: String) -> void:
+	var b := o.boite(c, x, y, w, h, nom)
+	o.filet(b, 0, 0, w, Color(1, 1, 1, 0.08))
+	var sens := str(e.sens)
+	var teinte: Color = {"haut": VERT, "bas": ROUGE}.get(sens, Charte.GRIS_VERT)
+	var d := minf(36.0, h - 8.0)
+	o.aplat(b, 8, (h - d) * 0.5, d, d, Color(teinte, 0.85), 7)
+	o.icone(b, sens if sens in ["haut", "bas"] else "droite", 8 + d * 0.18, (h - d * 0.64) * 0.5, d * 0.64, Charte.ENCRE, 2.6)
+	o.ecusson(b, 16 + d, (h - d) * 0.5, d, e.club)
+	var nx := 26.0 + d * 2.0
+	var club_nom := str(e.club.get("name", "")).to_upper()
+	if o.largeur(club_nom, Outils.BARLOW, 20) > w - nx - 6 and not str(e.club.get("abbr", "")).is_empty(): club_nom = str(e.club.abbr).to_upper()
+	o.texte(b, club_nom, Outils.BARLOW, 24, Charte.CREME, nx, (h - o.hauteur(Outils.BARLOW, 24)) * 0.5, w - nx - 6)
 
 func _ligne_club(c: Control, x: float, y: float, w: float, h: float, club: Dictionary, sens: String, teinte: Color, pil: String, nous: bool, nom: String) -> void:
 	var b := o.boite(c, x, y, w, h, nom)
