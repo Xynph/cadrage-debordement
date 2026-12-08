@@ -1,6 +1,6 @@
 extends SceneTree
 # Agenda du calendrier (choix de Léo du 01/12/2026), carrière Monde réelle : lignes du club japonais ; routage inchangé
-# (Japon : agenda sous 1920 × 1080, Compétitions › Calendrier au-delà ; champ : Compétitions dès 1280 × 720), pastille du sélectionneur → petite fenêtre du bon match
+# (club : agenda sous 1280 × 720, Compétitions › Calendrier au-delà), pastille du sélectionneur → petite fenêtre du bon match
 # avec le score et la date du moteur, Échap ferme la fenêtre sans ouvrir le menu.
 const Flow = preload("helpers/contextual_flow.gd")
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
@@ -104,10 +104,10 @@ func close_by_escape(label: String) -> void:
 func japan() -> void:
 	await career({"mode": "world-champ", "club": 68})
 	check(str(app.model.meta.get("leagueId", "")).begins_with("jlo"), "Le club 68 joue au Japon")
-	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await open_calendar(size)
 		check(shown("CompetitionTitle") and lines().is_empty(), "Japon à %s : Compétitions › Calendrier" % size)
-	for size: Vector2i in [Vector2i(1152, 648), Vector2i(1280, 720)]:
+	for size: Vector2i in [Vector2i(1152, 648)]:
 		await open_calendar(size)
 		check(shown("CarnetCalendar") and shown("CalendarScroll") and node("CompetitionTitle") == null, "Japon à %s : le calendrier est l’agenda" % size)
 	check(shown("CalendarJapanPreparation"), "Japon : lien vers le dossier de préparation")
@@ -130,7 +130,7 @@ func japan() -> void:
 	check(career_menu(), "Sans petite fenêtre, Échap ouvre le menu de la carrière")
 	await escape()
 	for window: Node in app.find_children("*PauseMenu", "", true, false): window.queue_free()
-	await open_calendar(Vector2i(1280, 720))
+	await open_calendar(Vector2i(1152, 648))
 	if not check(shown("CalendarJapanPreparation"), "Japon : le lien de préparation est l’à après réaffichage"): return
 	await click(node("CalendarJapanPreparation"))
 	check(app.route == "Préparation", "Le calendrier ouvre la préparation japonaise (route " + str(app.route) + ")")

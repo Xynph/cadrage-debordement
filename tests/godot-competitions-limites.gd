@@ -87,7 +87,7 @@ func verifier_calendrier(juillet: Dictionary) -> void:
 	for i in 2:
 		rencontres[i].played = true
 		rencontres[i].score = [24, 12]
-	var app := construire(saison, "elite", "calendar")
+	var app := construire(saison, "elite", "league")
 	var apercu := app.find_child("CompetitionCalendarPreview", true, false)
 	var lignes: Array = apercu.find_children("CalendarFixture_*", "Button", true, false) if apercu != null else []
 	var ids := lignes.map(func(ligne: Button): return ligne.get_meta("fixture_id"))
@@ -97,10 +97,12 @@ func verifier_calendrier(juillet: Dictionary) -> void:
 	for fixture: Dictionary in rencontres:
 		fixture.played = true
 		fixture.score = [24, 12]
-	app = construire(saison, "elite", "calendar")
+	app = construire(saison, "elite", "league")
 	apercu = app.find_child("CompetitionCalendarPreview", true, false)
 	verifier(texte_affiche(apercu, "Aucun rendez-vous programmé.") and apercu.find_children("CalendarFixture_*", "Button", true, false).is_empty(),
 		"Saison terminée : aperçu vide")
+	app.free()
+	app = construire(saison, "elite", "calendar")
 	var calendrier := app.find_child("CalendarScroll", true, false)
 	verifier(calendrier != null and calendrier.find_children("CalendarFixture_*", "Button", true, false).size() == rencontres.size(),
 		"Les rencontres jouées restent dans le calendrier complet")
