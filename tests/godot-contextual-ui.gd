@@ -28,7 +28,7 @@ class Host extends Control:
 	func notice(_title: String, _body: String) -> void: pass
 var checks := 0
 ## Noms réalistes, dont de longs patronymes : aucun ne doit être coupé sur les tuiles.
-const NOMS := ["Simon BRUNEAU", "Eliott CAZAUX", "Jaba BAKRADZE", "Léo HAMIDI", "Ropati SALANOA", "Thibaut VILLARD", "Gauthier SALAUN", "Loïc BERGER", "Taniela RAVOUVOU", "Melvin CABROL", "Tristan FREMONT", "Sébastien SCHNEIDER", "Geoffrey CHATELAIN", "Nathan LANDRY", "Simon ARNAUD", "Idrissa SANOGO-DIALLO", "Firmin BRASSEUR", "Ronan MURIEL", "Pierre-Alexandre LE GUELLEC", "Lucas OGOUNDELE", "Corentin GUILLEMOTEAU", "Emmanuel DESCHAMPS", "Mahé BOSC"]
+const NOMS := ["Simon BRUNEAU", "Eliott CAZAUX", "Mamuka CHKHAIDZE-BERIDZE", "Pieter VAN DER WESTHUIZEN", "Sione TUIPULOTU-VAINIKOLO", "Thibaut VILLARD", "Gauthier SALAUN", "Loïc BERGER", "Taniela TUIPULOTU-VAINIKOLO", "Melvin CABROL", "Tristan FREMONT", "Sébastien SCHNEIDER", "Geoffrey CHATELAIN", "Nathan LANDRY", "Simon ARNAUD", "Idrissa SANOGO-DIALLO", "Firmin BRASSEUR", "Ronan MURIEL", "Pierre-Alexandre LE GUELLEC", "Lucas OGOUNDELE", "Corentin GUILLEMOTEAU", "Emmanuel DESCHAMPS", "Mahé BOSC"]
 var failures := 0
 func check(value: bool, message: String) -> void:
 	checks += 1
@@ -36,6 +36,8 @@ func check(value: bool, message: String) -> void:
 func settle() -> void:
 	for i in 4: await process_frame
 ## Captures du vestiaire (CD_VESTIAIRE_OUTPUT : dossier ; rendu fenêtré seulement) : la fenêtre prend la taille voulue.
+## Canevas aux pixels de la fenêtre, comme dans le jeu (interface_layout.gd) : sans cela, les trois tailles donnent
+## le même canevas 1600 × 900 étiré.
 func taille(resolution: Vector2i) -> void:
 	root.size = resolution
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(resolution)
@@ -54,6 +56,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	var host := Host.new()
 	root.size = Vector2i(1280, 720)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(host)
 	host.root_content = Control.new(); host.add_child(host.root_content)
@@ -130,8 +133,7 @@ func run() -> void:
 	host.model.selection = {"slots":[{"slot":7,"label":"N° 8"}]}
 	check(director.view._position_label({"number":8}, {"pos":"Arrière"}) == "Troisième ligne centre", "starter jersey 8 uses third-row centre terminology")
 	for resolution in [Vector2i(1280,720),Vector2i(2560,1440)]:
-		root.size = resolution
-		await settle()
+		await taille(resolution)
 		for role: Label in director.view.find_children("ParticipantPosition", "Label", true, false):
 			check(Rect2(Vector2.ZERO, host.size).encloses(role.get_global_rect()), "position label stays visible at " + str(resolution))
 		for number in range(1, 24):
@@ -139,9 +141,17 @@ func run() -> void:
 			check(row != null and row.get_global_rect().size.y >= 24 and Rect2(Vector2.ZERO, host.size).encloses(row.get_global_rect()), "player row %d is a 24 px target on screen at %s" % [number, str(resolution)])
 	for resolution in [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440)]:
 		await taille(resolution)
+		check(host.size == Vector2(resolution), "the talk is measured at the real size %s (%s)" % [resolution, host.size])
 		Causerie.page(self, director.view, host.size, "avant la parole")
 		Causerie.avant_la_parole(self, director.view, "avant la parole " + str(resolution))
 	await taille(Vector2i(1280,720))
+	await photographier("avant-longs-noms-1280x720")
+	(director.view.find_child("Participant_1", true, false) as Button).pressed.emit()
+	await settle()
+	Causerie.au_dessus(self, director.view, "TalkPlayerWindowLayer")
+	await photographier("fenetre-1280x720")
+	director.view.close_player_window()
+	await settle()
 	# Le nom ouvre la fiche (sans commande) ; la fiche se referme sur la causerie.
 	var liens := director.view.find_children("ParticipantNameLink", "Button", true, false)
 	check(liens.size() == 23, "each player name is a link")
@@ -202,8 +212,7 @@ func run() -> void:
 	var spoken: Array = host.sent.slice(1).map(func(row: Array) -> String: return str(row[1].get("choiceId", "")))
 	check(spoken == options.map(func(o: Dictionary) -> String: return str(o.id)), "each tone tile pronounces its own declaration " + str(spoken))
 	for resolution in [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440)]:
-		root.size = resolution
-		await settle()
+		await taille(resolution)
 		for card in director.view.options_grid.get_children():
 			check(Rect2(Vector2.ZERO, host.size).encloses(card.get_global_rect()), "choice fits " + str(resolution))
 			var phrase: Label = card.find_child("TalkChoiceText", true, false)
@@ -256,6 +265,20 @@ func run() -> void:
 		check(Rect2(Vector2.ZERO, host.size).encloses(card.get_global_rect()), "reaction player card stays on screen at 720p")
 		for detail: Control in role.get_parent().get_children():
 			check(card.get_global_rect().encloses(detail.get_global_rect()), "name, position and reaction fit the same player card at 720p " + str(detail.name) + " " + str(detail.get_global_rect()) + " in " + str(card.get_global_rect()))
+	# Les sept sortes de réactions à la fois : les mots restent entiers.
+	var sept := [["galvanise","Galvanisé",1],["motive","Motivé",1],["serein","Serein",0],["indifferent","Indifférent",0],["relache","Relâché",-1],["tendu","Tendu",-1],["vexe","Vexé",-1]]
+	for k in reactions.size():
+		reactions[k] = {"id":participants[k].id,"score":0.0,"etat":sept[k % 7][0],"label":sept[k % 7][1],"delta":sept[k % 7][2]}
+	scene.decision.text = "Message aux sept réactions"
+	director.sync(); await settle()
+	for resolution in [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440)]:
+		await taille(resolution)
+		Causerie.compteurs_entiers(self, director.view, 7, "sept réactions " + str(resolution))
+		Causerie.page(self, director.view, host.size, "sept réactions")
+		await photographier("sept-%dx%d" % [resolution.x, resolution.y])
+	await taille(Vector2i(1280,720))
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	await settle()
 	host.model.erase("live")
 	host.model.clubLife.matchTalks.scene = null
 	check(not director.sync(), "empty context closes")

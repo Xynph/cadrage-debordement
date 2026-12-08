@@ -23,7 +23,7 @@ static func page(suite: SceneTree, view: Control, taille: Vector2, contexte: Str
 		var r := c.get_global_rect()
 		if not ecran.encloses(r): hors.append("%s %s" % [c.name, r])
 		if texte and (c as Label).get_theme_font_size("font_size") < 11: petits.append(str(c.name))
-		if texte and c.name == "ParticipantName":
+		if texte and (c.name == "ParticipantName" or str(c.get_parent().name) == "TalkMiniName"):
 			var label := c as Label
 			if label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x > label.size.x + 1.0: coupes.append(label.text)
 		if c is BaseButton and (r.size.x < 24.0 or r.size.y < 24.0): cibles.append("%s %s" % [c.name, r.size])
@@ -54,6 +54,35 @@ static func page(suite: SceneTree, view: Control, taille: Vector2, contexte: Str
 			var b := _zone(view, autour[j])
 			if a.has_area() and b.has_area() and a.grow(-1).intersects(b): chocs.append("%s/%s" % [autour[i], autour[j]])
 	suite.check(chocs.is_empty(), "%s : aucun recouvrement %s %s" % [contexte, taille, chocs])
+
+## Profondeur de dessin réelle d'un nœud (z_index cumulés).
+static func _z(node: Node) -> int:
+	var z := 0
+	while node is CanvasItem:
+		z += (node as CanvasItem).z_index
+		if not (node as CanvasItem).z_as_relative: break
+		node = node.get_parent()
+	return z
+
+## La petite fenêtre et la fiche complète se dessinent par-dessus les ronds (i) du cercle et du banc.
+static func au_dessus(suite: SceneTree, view: Control, nom: String) -> void:
+	var calque: Node = view.find_child(nom, true, false)
+	var ronds: Array = view.find_children("CarteJoueurInfo_*", "", true, false).filter(func(i: Node) -> bool:
+		return calque != null and not calque.is_ancestor_of(i) and (i as CanvasItem).is_visible_in_tree())
+	var devant: Array = ronds.filter(func(i: Node) -> bool: return _z(i) > _z(calque))
+	suite.check(calque != null and not ronds.is_empty() and devant.is_empty(), "%s recouvre les ronds (i) (%d devant sur %d)" % [nom, devant.size(), ronds.size()])
+
+## Les mots des compteurs se lisent en entier (ni points de suspension, ni ligne cachée).
+static func compteurs_entiers(suite: SceneTree, view: Control, attendus: int, contexte: String) -> void:
+	var mots: Array = view.find_children("TalkCountLabel", "Label", true, false)
+	var coupes: Array = []
+	for label: Label in mots:
+		var entier: bool = label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and not label.clip_text \
+			and label.get_visible_line_count() == label.get_line_count()
+		for mot: String in label.text.split(" ", false):
+			if label.get_theme_font("font").get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x > label.size.x + 1.0: entier = false
+		if not entier: coupes.append("%s (%s)" % [label.text, label.size.x])
+	suite.check(mots.size() == attendus and coupes.is_empty(), "%s : %d compteurs aux mots entiers %s" % [contexte, mots.size(), coupes])
 
 ## Avant la parole : ni réaction, ni compteur, ni effet sur le moral, ni teinte de réaction sur un joueur.
 static func avant_la_parole(suite: SceneTree, view: Control, contexte: String) -> void:

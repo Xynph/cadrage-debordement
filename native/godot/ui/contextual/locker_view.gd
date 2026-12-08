@@ -83,7 +83,7 @@ func _on_viewport_resized() -> void:
 func update_frame(value: Dictionary, data: Dictionary) -> void:
 	model = value
 	scene = data
-	var fingerprint := JSON.stringify([data, value.get("squad", []), value.get("club", {}), value.get("live", {}).get("meteo") if value.get("live") is Dictionary else null, value.get("league", []), value.get("clubLife", {}).get("relationships", {})])
+	var fingerprint := JSON.stringify([data, value.get("squad", []), value.get("club", {}), value.get("live", {}).get("meteo") if value.get("live") is Dictionary else null, value.get("league", []), value.get("clubLife", {}).get("relationships", {}), value.get("live", {}).get("direct", {}).get("notes") if value.get("live") is Dictionary and value.live.get("direct") is Dictionary else null])
 	if fingerprint == _fingerprint: return
 	_fingerprint = fingerprint
 	_composer()
@@ -361,11 +361,12 @@ func _lien_nom(id: Variant, texte: String, taille: int, alignement: HorizontalAl
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	S.full(label)
 	lien.add_child(label)
+	_fit(label, taille, 11)
 	if souligne:
 		label.draw.connect(func():
-			var large := minf(label.size.x, Charte.TITRE_GRAS.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x)
+			var large := minf(label.size.x, Charte.TITRE_GRAS.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x)
 			var x := (label.size.x - large) / 2.0 if alignement == HORIZONTAL_ALIGNMENT_CENTER else 0.0
-			var y := minf(label.size.y - 1.0, label.size.y / 2.0 + taille * .62)
+			var y := minf(label.size.y - 1.0, label.size.y / 2.0 + label.get_theme_font_size("font_size") * .62)
 			label.draw_line(Vector2(x, y), Vector2(x + large, y), Color(Charte.CREME, .28), 1.0))
 	return lien
 
@@ -577,7 +578,13 @@ func _joueur_cercle(participant: Dictionary) -> Button:
 		note = _pastille_note(e.id)
 		note.name = "ParticipantNote"
 		node.add_child(note)
-	var lien := _lien_nom(e.id, Nom.surname(e.nom).to_upper() if not e.player.is_empty() else e.nom, f(15), HORIZONTAL_ALIGNMENT_CENTER)
+	# Un patronyme long rapetisse d'abord ; au plus petit, la place du joueur s'élargit (locker_cercle.gd).
+	var texte: String = Nom.surname(e.nom).to_upper() if not e.player.is_empty() else str(e.nom)
+	var corps := f(15)
+	var place := float(maxi(78, roundi(116.0 * _s)))
+	while corps > 11 and Charte.TITRE_GRAS.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + 8.0 > place: corps -= 1
+	node.set_meta("large", ceilf(Charte.TITRE_GRAS.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x) + 8.0)
+	var lien := _lien_nom(e.id, texte, corps, HORIZONTAL_ALIGNMENT_CENTER)
 	lien.name = "ParticipantNameLink"
 	(lien.get_child(0) as Label).name = "ParticipantName"
 	(lien.get_child(0) as Label).vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -1000,8 +1007,10 @@ func _bilan_causerie(parent: Control, decision: Dictionary) -> void:
 		comptes[label] = int(comptes.get(label, 0)) + 1
 		exemples[label] = row
 		if str(row.get("etat", "")) == "vexe": vexes.append(row.get("id"))
+	# Six ou sept sortes de réactions : tuiles resserrées, le mot passe sous son symbole.
+	var serre := comptes.size() > 5
 	if not comptes.is_empty():
-		var summary := S.G.h(maxi(6, u(10)))
+		var summary := S.G.h(maxi(4 if serre else 6, u(10)))
 		summary.name = "TalkDecisionReactions"
 		S.G.fill(summary)
 		barre.add_child(summary)
@@ -1017,6 +1026,9 @@ func _bilan_causerie(parent: Control, decision: Dictionary) -> void:
 			var style := Charte.style_panneau(Color(Charte.NOIR_PANNEAU, .92), u(16), maxi(7, u(12)))
 			style.border_color = teinte
 			style.border_width_top = maxi(3, u(4))
+			if serre:
+				style.content_margin_left = maxi(3, u(6))
+				style.content_margin_right = maxi(3, u(6))
 			tuile.add_theme_stylebox_override("panel", style)
 			S.G.fill(tuile)
 			var column := S.G.v(0)
@@ -1025,15 +1037,13 @@ func _bilan_causerie(parent: Control, decision: Dictionary) -> void:
 			column.add_child(_text(str(int(comptes[label])), f(44), teinte, Charte.TITRE_EXTRA))
 			var mot := _text("%s %s" % [symbole_reaction(exemples[label]), label.to_upper()], f(15), teinte, Charte.TITRE_GRAS)
 			mot.name = "TalkCountLabel"
-			mot.clip_text = true
-			mot.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			mot.tooltip_text = label
+			mot.autowrap_mode = TextServer.AUTOWRAP_WORD
 			column.add_child(mot)
 			summary.add_child(tuile)
 	var avec_moral: bool = str(decision.get("audience", "")) != "players"
 	if not avec_moral and vexes.is_empty(): return
 	var bloc := _bloc(barre, "", "TalkResultSide")
-	bloc.get_parent().custom_minimum_size.x = maxi(190, u(290))
+	bloc.get_parent().custom_minimum_size.x = maxi(150, u(220)) if serre else maxi(190, u(290))
 	bloc.alignment = BoxContainer.ALIGNMENT_CENTER
 	if avec_moral:
 		var morale: int = int(decision.get("moraleDelta", 0)) if decision.get("moraleDelta") is int or decision.get("moraleDelta") is float else 0
@@ -1136,6 +1146,7 @@ func open_player_window(id: Variant) -> void:
 	_fenetre_id = str(id)
 	var layer := Control.new()
 	layer.name = "TalkPlayerWindowLayer"
+	layer.z_index = 2 # au-dessus des ronds (i), dessinés à 1
 	S.full(layer)
 	ui.add_child(layer)
 	_fenetre = layer
@@ -1279,6 +1290,7 @@ func open_full_sheet(id: Variant) -> void:
 	if trouve.is_empty() or not is_instance_valid(ui): return
 	var page := Control.new()
 	page.name = "TalkPlayerSheet"
+	page.z_index = 2
 	page.set_meta("player_id", str(id))
 	S.full(page)
 	ui.add_child(page)
