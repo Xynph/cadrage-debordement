@@ -52,7 +52,13 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 				else:
 					caption = "Joueur parti du club"
 					indisponible = true
-		var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, ouverture),not ClubMail.awaiting(app.model, mail),"" if indisponible else "arrow",false,app.accent,"InboxClubMailOpen")
+		# Tirage d'une coupe où le club est engagé (saison 2 et suivantes) : le courrier ouvre la cérémonie.
+		var Tirage: Script = load("res://ui/immersive08/tirage_ceremonie.gd")
+		var ceremonie: Dictionary = Tirage.pour_courrier(app.model, mail)
+		if not ceremonie.is_empty():
+			caption = "Voir le tirage"
+			ouverture = Tirage.ouvrir.bind(app, str(ceremonie.id))
+		var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, ouverture),not ClubMail.awaiting(app.model, mail),"" if indisponible else "arrow",false,app.accent,"InboxTirageOpen" if not ceremonie.is_empty() else "InboxClubMailOpen")
 		action.disabled = indisponible
 		# Lot 5 : il demande à te voir -> « Le recevoir » ouvre l'entretien dans le panneau de droite (le moteur répond au courrier à
 		# la fin). Absent si l'entretien n'est pas possible cette semaine : les réponses du courrier restent les seules.
@@ -62,6 +68,9 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 				_recevoir.bind(app, str(entretien.get("playerId", "")), str(entretien.get("sujet", "")), str(mail.get("id", ""))),true,"people",false,app.accent,"InboxClubMailRecevoir")
 			recevoir.disabled = app.waiting
 			recevoir.tooltip_text = "Le recevoir en tête à tête"
+	elif message.get("tirage") is Dictionary:
+		var Tirage: Script = load("res://ui/immersive08/tirage_ceremonie.gd")
+		D.button(card,_action_rect(0,top),"Voir le tirage",Callable(Canvas, "_open_related").bind(app, message, Tirage.ouvrir.bind(app, str(message.tirage.id))),true,"arrow",false,app.accent,"InboxTirageOpen")
 	elif message.get("calendar_notice", {}).get("status") == "pending":
 		var recalibrate := D.button(card,_action_rect(0,top),"Recaler la préparation",
 			_choose_calendar_preparation.bind(app,card,message.id,"recalibrate"),true,"calendar",false,app.accent,"InboxRecalibratePreparation")

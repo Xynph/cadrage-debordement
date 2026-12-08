@@ -999,6 +999,7 @@
       "tests/godot-suivi-touche.cjs": 217,
       "tests/godot-survols-club-courbe-rebours.cjs": 267,
       "tests/godot-tests-physiques.cjs": 286,
+      "tests/godot-tirage-ceremonie.cjs": 700,
       "tests/godot-fiche-blessures-planche.cjs": 298,
       "tests/godot-entrainement-groupes.cjs": 50,
       "tests/godot-training-month.cjs": 25,
