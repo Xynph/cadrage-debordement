@@ -769,7 +769,9 @@
       "tests/godot-visage-photo.cjs": 6,
       "tests/godot-fenetre-rencontre.cjs": 15,
       "tests/godot-profile-safety.cjs": 90,
-      "tests/godot-club-records.cjs": 150
+      "tests/godot-club-records.cjs": 150,
+      "tests/godot-club-devenus.cjs": 190,
+      "tests/godot-club-legendes.cjs": 190
     }
   },
   "memory": {

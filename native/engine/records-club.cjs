@@ -77,7 +77,8 @@ function recordJoueur(k, col, entree, releve, base) {
     const t = totaux.get(id);
     const debut = base.debut.get(id) ?? (t && !base.connus.has(id) ? ANNEE_CARRIERE + t[5] - 1 : null);
     if (debut === null) return null;
-    const enCours = !t || t[6] === releve.saison && releve.termine !== true;
+    // Parti : sa période se ferme aussitôt, même en pleine saison (comme aux Légendes) ; prêté : toujours au club.
+    const enCours = !t || base.auClub.has(id);
     return debut + '-' + (enCours ? '' : ANNEE_CARRIERE + t[6]);
   };
   // Tenant d'avant : son total grandit s'il a joué pour le club pendant la carrière.
@@ -135,9 +136,10 @@ function recordSaison(id, groupe, saisons, lire, { plusPetit = false, approche: 
  * @param {object} p.releve  clubLife.recordsClubReleve (records-club-etat.cjs) ou null
  * @param {object} [p.historiques] records d'avant carrière (défaut : records-historiques.json)
  * @param {function} [p.nomClub] index de club du Monde → nom (adversaire), sinon null
+ * @param {string[]} [p.pretes] joueurs du club hors effectif : prêtés et jeunes du centre (clubLife.memoireJoueurs.pretes et centre)
  * @returns {object|null} model.recordsClub
  */
-function build({ releve = null, historiques: h = null, nomClub = () => null } = {}) {
+function build({ releve = null, historiques: h = null, nomClub = () => null, pretes = [] } = {}) {
   if (!releve || (releve.type !== 'club' && releve.type !== 'selection')) return null;
   const data = h || donnees();
   const selection = releve.type === 'selection';
@@ -145,6 +147,7 @@ function build({ releve = null, historiques: h = null, nomClub = () => null } = 
   const rel = selection ? { saison: releve.saison, termine: false, effectif: [], totaux: [], saisons: [] } : releve;
   const saisons = array(rel.saisons);
   const base = bases(entree);
+  base.auClub = new Set([...array(rel.effectif).map(e => e[0]), ...array(pretes)]);
   const adversaire = id => id == null ? null : { id, nom: Number.isSafeInteger(id) ? nomClub(id) ?? null : null };
 
   const joueurs = JOUEURS.map(([k, col]) => recordJoueur(k, col, entree, rel, base));

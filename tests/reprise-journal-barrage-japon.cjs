@@ -92,8 +92,10 @@ function preparer(jeu) {
 function empreinte(jeu) {
   // L'historique des rencontres et tout l'état de jeu, mémoire consultable
   // exceptée, doivent rester identiques au parent.
+  // Mémoire consultable : interclubWorld et memoireJoueurs (passés au club ; accord du directeur, 08/12/2026). Seule
+  // différence avec main : la section S.memoireJoueurs ajoutée, tout le reste identique au bit près.
   return hash(jeu.bridge.vm.run(`JSON.stringify(S, (key, value) =>
-    key === 'interclubWorld' ? undefined : value)`));
+    key === 'interclubWorld' || key === 'memoireJoueurs' ? undefined : value)`));
 }
 
 // Deux carrières de départ : créée comme avant les noms par nationalité (CD_NOMS_NATIONALITE=0, sans repère), puis
@@ -121,6 +123,8 @@ function rejouer(sansRepere) {
       assert.equal(notice.total, actions.length);
       assert.equal(reprise.bridge.vm.seed(), seedRetour);
       assert.equal(reprise.bridge.vm.run('S.nomsNationaliteVersion'), sansRepere ? undefined : 1, 'repère des noms par nationalité');
+      // Exclue de l'empreinte, donc contrôlée ici : la mémoire des joueurs est bien remplie.
+      assert.ok(reprise.bridge.vm.run('S.memoireJoueurs?.courant?.club === S.club && S.memoireJoueurs.courant.joueurs.length >= 23'), 'mémoire des joueurs remplie');
       return empreinte(reprise);
     } finally { reprise.fermer(); }
   } finally {

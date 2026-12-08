@@ -149,7 +149,7 @@ test('Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ;
     // aujourd'hui. Sa ligne est écrite ici comme le ferait journalAppend, pour prouver la marque si cela change.
     assert.equal(lignes(dir).some(l => l.c === 'next_season'), false);
     const modele = actions.at(-1);
-    const passage = { ...modele, c: 'next_season', p: { confirmed: true }, s: graineAvant, e: graineApres, transferts: J.TRANSFERTS, memoireClub: true, archivesDetaillees: true };
+    const passage = { ...modele, c: 'next_season', p: { confirmed: true }, s: graineAvant, e: graineApres, transferts: J.TRANSFERTS, memoireClub: true, archivesDetaillees: true, memoireJoueurs: true };
     delete passage.bilan; delete passage.reprise;
 
     const memoire = JSON.parse(jeu.bridge.vm.run('JSON.stringify(S.memoireClub)'));

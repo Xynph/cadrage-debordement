@@ -112,6 +112,14 @@ test('période : part de la vraie année connue, jamais de l’année de la carr
   assert.equal(neuf.essais.aujourdhui.periode, '2026-', 'joueur de la carrière : première saison jouée');
 });
 
+test('période : fermée dès le départ, même en pleine saison ; ouverte au club ou en prêt', () => {
+  const releve = { type: 'club', club: 7, saison: 1, termine: false, effectif: [['v1', 'Vétéran']], totaux: [['j1', 'Jeune', 2, 3, 5, 1, 1]], saisons: [] };
+  const periode = p => parId(records.build({ historiques: anciens(), releve, ...p })).essais.aujourdhui.periode;
+  assert.equal(periode(), '2026-2027', 'parti en cours de saison');
+  assert.equal(periode({ pretes: ['j1'] }), '2026-', 'prêté : toujours au club');
+  assert.equal(periode({ releve: { ...releve, termine: true, effectif: [['j1', 'Jeune']] } }), '2026-', 'au club, saison close : comme aux Légendes');
+});
+
 test('compteur : « 1 tombé avec toi » au singulier', () => {
   const releve = { type: 'club', club: 7, saison: 1, termine: false, effectif: [], totaux: [['h1', 'Marqueur', 1, 0, 12, 1, 1]], saisons: [] };
   const m = records.build({ historiques: anciens(), releve });

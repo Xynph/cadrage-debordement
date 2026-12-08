@@ -62,7 +62,7 @@ const calendarPlanning=require('./calendar-planning.cjs'),calendarMail=require('
 const rotationPremiereLigne=require('./rotation-premiere-ligne.cjs');
 const jsonCopy=require('./json-copy.cjs'),worldVm=require('./world-vm.cjs'),worldModel=require('./world-model.cjs'),publishedVenue=require('./world-venues.cjs'),worldRegistry=require('./world-registry.json');
 const clubHistory=require('./club-history.json');
-const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),recordsClub=require('./records-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs');
+const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),recordsClub=require('./records-club.cjs'),legendesClub=require('./legendes-club.cjs'),devenusClub=require('./devenus-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs');
 const {createWorldEditions}=require('./world-editions.cjs');
 const {extendWorldRegistry,extendJapanRegistry,extendNationaleRegistry,extendChampRegistry}=require('./world-pacific-registry.cjs');
 const pacificSource=path.join(__dirname,'world-pacific-extension.json');
@@ -831,15 +831,48 @@ function createBridge(options={}){
   const attachRecords=model=>{
    const releve=model.clubLife?.recordsClubReleve??null;
    if(!releve)return;
-   const cle=JSON.stringify(releve);
+   const pretes=[...(model.clubLife?.memoireJoueurs?.pretes??[]),...(model.clubLife?.memoireJoueurs?.centre??[])];
+   const cle=JSON.stringify([releve,pretes]);
    if(recordsMemo?.cle!==cle){
     const nomClub=id=>{try{return JSON.parse(run(`JSON.stringify(S.clubs?.[${Number(id)}]?.name??null)`));}catch{return null;}};
-    recordsMemo={cle,valeur:JSON.stringify(recordsClub.build({releve,nomClub}))};
+    recordsMemo={cle,valeur:JSON.stringify(recordsClub.build({releve,nomClub,pretes}))};
    }
    const valeur=JSON.parse(recordsMemo.valeur);
    if(valeur)model.recordsClub=packs.projectExtra(valeur);
   };
-  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:archivesAJour(model),clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world')attachRecords(model);if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);return model;};
+  // Écrans Club > Histoire > Légendes et Anciens et recrues (legendes-club.cjs, devenus-club.cjs ; docs/legendes-contrat.md,
+  // docs/devenus-contrat.md) : mémoire des joueurs (clubLife.memoireJoueurs), totaux de carrière (recordsClubReleve),
+  // capitaines (memoireClub) et titres des saisons archivées ; recalculés seulement quand ces entrées changent. Portraits et
+  // noms présentés comme le reste du modèle.
+  let memoireJoueursMemo=null;
+  const attachMemoireJoueurs=model=>{
+   const releve=model.clubLife?.memoireJoueurs??null;
+   if(!releve)return;
+   const id=releve.club,titres=new Map();
+   for(const l of clubPalmares.fromArchives(model.archives,id))if(l.kind==='titre'&&Number.isSafeInteger(l.year))titres.set(l.year-2026,(titres.get(l.year-2026)??0)+1);
+   const records=model.clubLife?.recordsClubReleve??null,memoire=model.clubLife?.memoireClub??null;
+   const feuille=Array.isArray(model.lineup)?model.lineup:[];
+   const cle=JSON.stringify([releve,records,memoire?.saisons??null,[...titres],feuille]);
+   if(memoireJoueursMemo?.cle!==cle){
+    let noms=[];try{noms=JSON.parse(run('JSON.stringify((S.clubs||[]).map(c=>c?.name??null))'));}catch{noms=[];}
+    const nomClub=i=>Number.isSafeInteger(i)?noms[i]??null:null;
+    const nation=pid=>{try{return nationalFacts.origin(pid)??null;}catch{return null;}};
+    const sortie={legendes:legendesClub.build({releve,records,memoire,titres,nation,nomClub,feuille}),devenus:devenusClub.build({releve,nomClub})};
+    // Visages : même calcul que les joueurs du modèle (portrait-looks.cjs) ; clés nom/poste (comme les records) pour que la
+    // connaissance des joueurs ne greffe rien sur ces lignes d'histoire (Niveau déjà réduit à ce que sait le staff).
+    const upgrade=/^world/.test(String(model.meta?.mode??''));
+    const visages=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(visages);return;}
+     if(typeof o.id==='string'&&typeof o.poste==='string'&&typeof o.nom==='string'){const p={id:o.id,name:o.nom,pos:o.poste,age:Number.isFinite(o.age)?o.age:25,...(o.appearanceId?{appearanceId:o.appearanceId}:{}),...(o.appearanceBankVersion?{appearanceBankVersion:o.appearanceBankVersion}:{})};
+      portraitLooks.patch(p,upgrade);for(const k of ['appearanceId','appearanceBuild','appearanceBankVersion'])if(p[k]!==undefined)o[k]=p[k];}
+     for(const v of Object.values(o))if(v&&typeof v==='object')visages(v);};
+    visages(sortie);
+    memoireJoueursMemo={cle,valeur:JSON.stringify(sortie)};
+   }
+   const valeur=JSON.parse(memoireJoueursMemo.valeur);
+   if(valeur.legendes)model.legendesClub=packs.projectExtra(valeur.legendes);
+   if(valeur.devenus)model.devenusClub=packs.projectExtra(valeur.devenus);
+  };
+  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:archivesAJour(model),clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world'){attachRecords(model);attachMemoireJoueurs(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);return model;};
   // Réactivité (lot 19) : sections lourdes du modèle reprises d'une réponse à l'autre (projection-sections.cjs) et
   // versions des sections de la carrière à la place de leur texte pour la mémoire des domaines (state-versions.cjs).
   // CD_SECTIONS_PROJECTION=0 (ou projectionSections:false, ou sans mémoire des domaines) : projection complète d'avant.
@@ -952,7 +985,7 @@ function createBridge(options={}){
   // sentinelle serait lue à leur place) : presse (répliques de Gabi), compétition personnalisée (nom du championnat),
   // mémoire du club (frise de Club > Histoire, attachHistoire).
   // Les autres parties, mémorisables ou non, sont reprises quand leur texte brut et les réglages globaux sont les mêmes.
-  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub','recordsClubReleve']);
+  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub','recordsClubReleve','memoireJoueurs']);
   const projectLifeSections=(m,operation)=>{
    const live=projectionState.live;
    const staffKey=JSON.stringify(m.meta?.catalogue??null)+'\u0001'+JSON.stringify(m.meta?.database??null);
@@ -1180,7 +1213,7 @@ function createBridge(options={}){
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
     // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
     // ne s'écrivent qu'au passage de saison.
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true}:{}),...equilibreCree(),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -1364,6 +1397,8 @@ function createBridge(options={}){
      ctx.nativeAncienArchives=replay.archivesDetaillees!==true;
      // Avant vedettes : aucun joueur ne refuse de venir pour la taille du club (club-budget.cjs, vedetteRefus).
      ctx.nativeAncienVedettes=replay.vedettes!==true;
+     // Avant memoireJoueurs : ni identité, ni mouvement, ni effectif de saison des joueurs du club (memoire-joueurs.cjs, 07/12/2026).
+     ctx.nativeAncienMemoireJoueurs=replay.memoireJoueurs!==true;
      // Avant staffSansRecu : une séance jouée sans reçu laissait la clôture retirer de la paie ordinaire les renforts
      // réglés après elle, et la prévision comptait leur forfait de la semaine.
      ctx.nativeAncienSansRecuStaff=replay.staffSansRecu!==true;
@@ -1981,6 +2016,9 @@ function createBridge(options={}){
      run("nativeSystems.domain('blessuresSaison').observe();");
      // Imprévus (imprevus-carriere.cjs) : suites à leur date puis ouverture du jour ; inactif sans S.imprevusVersion.
      run("nativeSystems.domain('imprevus').observe();");
+     // Joueurs passés au club (memoire-joueurs.cjs) : arrivées, départs, montants du grand livre ; seulement après une commande
+     // qui peut toucher les clubs (aucun mouvement possible sinon).
+     if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('memoireJoueurs').observe();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
       // Reprendre le réglage d'avant le repos après les soins, les rechutes et le calendrier médical.
       if(!stateVersions.untouched(command,payload).includes('clubs'))run('if(S&&typeof CDTrainingPlansV67==="object")for(const p of S.clubs?.[S.club]?.players||[])CDTrainingPlansV67.restoreAfterInjury(p);');
@@ -2106,6 +2144,7 @@ function createBridge(options={}){
      delete ctx.nativeAncienRiviere;
      delete ctx.nativeAncienArchives;
      delete ctx.nativeAncienVedettes;
+     delete ctx.nativeAncienMemoireJoueurs;
      delete ctx.nativeAncienSansRecuStaff;
      delete ctx.nativeAncienPrevisionSemaineOuverte;
     }
@@ -2284,7 +2323,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,vedettes:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),...equilibreCree(),transferts:actionJournal.TRANSFERTS});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,vedettes:true,memoireJoueurs:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),...equilibreCree(),transferts:actionJournal.TRANSFERTS});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).

@@ -2,10 +2,17 @@ extends "res://ui/immersive08/club_staff.gd"
 ## Écran Club, onglets Histoire, Territoire et Infrastructures : mémoire du club, monde, projets du président.
 
 static func _history(app: Control, canvas: Control) -> void:
-	# Sous-onglets de l'Histoire (barre posée par _header) : Records, sinon Saisons.
-	if HistoireRecords.actif(app) == "records":
-		HistoireRecords.construire(app, canvas)
-		return
+	# Sous-onglets de l'Histoire (barre posée par _header) : Records, Légendes, Anciens et recrues, sinon Saisons.
+	match HistoireRecords.actif(app):
+		"records":
+			HistoireRecords.construire(app, canvas)
+			return
+		"legendes":
+			HistoireLegendes.construire(app, canvas)
+			return
+		"devenus":
+			HistoireDevenus.construire(app, canvas)
+			return
 	var page := Control.new()
 	page.name = "ClubHistoryVisual"
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
