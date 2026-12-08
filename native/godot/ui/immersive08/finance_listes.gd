@@ -1,5 +1,5 @@
 extends RefCounted
-## Finances : onglets Salaires et Transferts (le Classement des clubs est dans finance_classement.gd).
+## Finances : onglet Salaires (Transferts : finance_mercato.gd ; Classement des clubs : finance_classement.gd).
 const FocusLater = preload("res://ui/focus_later.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -104,79 +104,3 @@ static func _salaire(parent: Control, x: float, y: float, montant: float, plus_h
 
 static func _open_player(app: Control, player_id: String) -> void:
 	app.navigation_controller.open_entity({"kind":"player","id":player_id,"section":"contract"})
-
-static func _transfers(app: Control, canvas: Control, zone: Rect2, ledger: Array) -> void:
-	var contracts := ledger.filter(func(entry: Dictionary): return Journal._category(str(entry.get("title","")))[0] == "Contrat")
-	var gauche := 1560.0
-	var x := zone.position.x
-	# Journal des mouvements : court quand il est presque vide, la place restante va aux contrats à échéance.
-	var lignes_journal := clampi(contracts.size(), 4, 10)
-	var haut_journal := 100.0 + lignes_journal * 33.0 + 14.0
-	Journal._ledger(Brique._panneau(canvas, Rect2(x, zone.position.y, gauche, haut_journal), "Mouvements de contrats et transferts", "FinanceTransferLedger"), app, contracts, lignes_journal, "transfers", gauche)
-	_echeances(app, canvas, Rect2(x, zone.position.y + haut_journal + 16, gauche, zone.size.y - haut_journal - 16))
-	var card := Brique._panneau(canvas, Rect2(x + gauche + 16, zone.position.y, zone.size.x - gauche - 16, zone.size.y), "Préparer le recrutement", "FinanceTransferActions")
-	var largeur := zone.size.x - gauche - 16
-	var market: Array = app.model.get("market",[])
-	var accessibles := market.filter(func(player: Dictionary): return player.get("available", false)).size()
-	var vers_recrutement := func(): app._navigate("Recrutement")
-	# Chiffres clés : ventes (gain), indemnités (perte), bilan et reste de l'enveloppe ; puis le marché.
-	var transfer := Budget.data(app.model)
-	var tuile_w := (largeur - 46.0 - 12.0) / 2.0
-	var y := 64.0
-	if not transfer.is_empty():
-		var ventes := float(transfer.get("reconstitue", 0))
-		var depenses := float(transfer.get("depense", 0))
-		var bilan := ventes - depenses
-		var reste := float(transfer.get("disponible", 0))
-		var tuiles := [
-			["+" + G.euros(ventes) if ventes > 0.0 else G.euros(0), "Ventes", Charte.GAIN if ventes > 0.0 else Charte.IVOIRE, "arrow", "FinanceTransferSales"],
-			["−" + G.euros(depenses) if depenses > 0.0 else G.euros(0), "Indemnités", Charte.PERTE if depenses > 0.0 else Charte.IVOIRE, "money", "FinanceTransferFees"],
-			[("+" if bilan > 0.0 else "−" if bilan < 0.0 else "") + G.euros(absf(bilan)), "Bilan", Charte.GAIN if bilan > 0.0 else Charte.PERTE if bilan < 0.0 else Charte.IVOIRE, "rating", "FinanceTransferBalance"],
-			[G.euros(reste), "Restant", Charte.GAIN if reste > 0.0 else Charte.PERTE, "shield", "FinanceTransferLeft"],
-		]
-		for i in tuiles.size():
-			var item: Array = tuiles[i]
-			Pieces.tuile(card, Rect2(23 + (i % 2) * (tuile_w + 12), y + floorf(i / 2.0) * 96, tuile_w, 84), item[0], item[1], item[2], item[4], 30, "", item[3], true, vers_recrutement)
-		y += 2 * 96 + 8
-	Pieces.tuile(card, Rect2(23, y, tuile_w, 84), "%d" % market.size(), "Profils au marché", Pieces.BLEU, "FinanceTransferMarket", 30, "", "search", true, vers_recrutement)
-	Pieces.tuile(card, Rect2(23 + tuile_w + 12, y, tuile_w, 84), "%d" % accessibles, "Accessibles", Charte.GAIN if accessibles > 0 else Charte.IVOIRE, "FinanceTransferReachable", 30, "", "check", true, vers_recrutement)
-	y += 104
-	Brique._bouton(card, Rect2(23, y, largeur - 46, 50), "OUVRIR LE RECRUTEMENT", vers_recrutement, "ivoire", "arrow", "FinanceRecruitment")
-	y += 76
-	D.line(card, Vector2(23, y), Vector2(largeur - 23, y), Charte.FILET)
-	# Contrats du groupe : échéances et masse des joueurs, chacune mène aux salaires.
-	var comptes := P.contract_counts(app.model)
-	var payroll := P.payroll(app.model)
-	y += 20
-	Pieces.tuile(card, Rect2(23, y, tuile_w, 84), "%d" % int(comptes.end_of_season), "Fin de saison", Pieces.ORANGE if int(comptes.end_of_season) > 0 else Charte.IVOIRE, "FinanceTransferEnding", 30, "", "clock", true, func(): F._open_wages(app, true))
-	Pieces.tuile(card, Rect2(23 + tuile_w + 12, y, tuile_w, 84), G.salary_amount(payroll.players_weekly), "Joueurs " + G.salary_period(true), Pieces.BLEU, "FinanceTransferPayroll", 30, "", "people", true, func(): F._open_wages(app, false))
-	y += 104
-	Brique._bouton(card, Rect2(23, y, largeur - 46, 44), "Salaires et échéances", func(): F._open_wages(app, false), "lien", "arrow", "FinanceTransferContracts")
-
-## Contrats à échéance (fin de saison, puis saison suivante) : la liste utile avant de recruter ou de vendre.
-static func _echeances(app: Control, canvas: Control, zone: Rect2) -> void:
-	var largeur := zone.size.x
-	var liste := F.wage_rows(P.contracts(app.model), "contractEnd", false)
-	var panel := Brique._panneau(canvas, zone, "Contrats à échéance", "FinanceTransferDue")
-	Pieces.pastille(panel, largeur - 20 - Pieces.largeur_pastille(str(liste.size()), "clock"), 10, str(liste.size()), "clock", "FinanceTransferDueCount", "", Pieces.ORANGE if not liste.is_empty() else Charte.IVOIRE, Charte.PANNEAU_3, func(): F._open_wages(app, true))
-	Brique._bloc(panel, Rect2(10, 60, largeur - 20, 36), Charte.PANNEAU_2)
-	Brique._etiquette(panel, 24, 84, "Joueur", 400)
-	Brique._etiquette(panel, 470, 84, "Poste", 220)
-	Brique._etiquette(panel, 700, 84, "Fin", 160)
-	Brique._etiquette(panel, largeur - 30, 84, G.salary_period(), 220, HORIZONTAL_ALIGNMENT_RIGHT)
-	if liste.is_empty():
-		Brique._titre(panel, 23, 150, "—", 30, Charte.IVOIRE_2, largeur - 46)
-		return
-	var saison := int(app.model.get("meta", {}).get("season", 1))
-	var plus_haut := 1.0
-	for player: Dictionary in liste: plus_haut = maxf(plus_haut, float(player.get("salary", 0)))
-	var place := int(floor((zone.size.y - 110.0) / 34.0))
-	for i in mini(place, liste.size()):
-		var player: Dictionary = liste[i]
-		var y := 100.0 + i * 34.0
-		var id := str(player.id)
-		Brique._zone(panel, Rect2(12, y, largeur - 24, 33), func(): _open_player(app, id), "FinanceTransferDueRow_" + id.validate_node_name(), "Consulter le contrat · " + str(player.get("name", "")), true)
-		Brique._texte(panel, 24, y + 23, str(player.get("name", "—")), 19, Charte.IVOIRE, 430).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._texte(panel, 470, y + 23, str(player.get("pos", "—")), 18, Charte.IVOIRE_2, 220).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_echeance(panel, 700, y, player, saison)
-		_salaire(panel, largeur - 230, y, float(player.get("salary", 0)), plus_haut)
