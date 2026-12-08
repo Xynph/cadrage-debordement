@@ -170,6 +170,7 @@ func tester() -> void:
 	jouer = noeud("NationalPlayMatch") as Button
 	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 10/23", "Feuille partielle : Jouer inactif")
 	lettres_avant_survol()
+	await noms_des_convoques()
 	await mini_fiche_et_liberer()
 	await donnees_convoques()
 	await captures()
@@ -633,3 +634,23 @@ func captures() -> void:
 	root.size = Vector2i(1920, 1080)
 	DisplayServer.window_set_size(root.size)
 	for i in 5: await process_frame
+
+## Convocations > « Mes convoqués » du sélectionneur seul : chaque ligne montre le nom du joueur (colonne JOUEUR vide
+## jusqu'au 08/12/2026 pour un joueur hors effectif et hors marché).
+func noms_des_convoques() -> void:
+	app.management_ui["international_section"] = "callups"
+	app._navigate("Sélections")
+	for i in 10: await process_frame
+	var noms := {}
+	for camp_nation: Dictionary in app.model.international.get("callups", []):
+		for p: Dictionary in camp_nation.get("players", []):
+			noms["ConvocJoueur_" + str(p.id).replace(":", "_").validate_node_name()] = str(p.name)
+	var lignes := app.find_children("ConvocJoueur_*", "Control", true, false)
+	var lisibles := 0
+	for ligne: Node in lignes:
+		for n: Node in ligne.find_children("*", "Control", true, false):
+			if (n is Label or n is Button) and str(n.get("text")) == str(noms.get(str(ligne.name), "")) and (n as Control).size.x >= 60:
+				lisibles += 1
+				break
+	verifier(not lignes.is_empty() and lisibles == lignes.size(), "Mes convoqués : nom lisible sur chaque ligne (%d/%d)" % [lisibles, lignes.size()])
+	await retour_feuille()
