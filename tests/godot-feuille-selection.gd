@@ -176,8 +176,8 @@ func tester() -> void:
 	await donnees_convoques()
 	await captures()
 	await fiche_convoque()
-	await entete_comme_au_club()
 	await xv_de_la_fiche_nation()
+	await entete_comme_au_club()
 
 	# Feuille de 23 (premier joueur libre à chaque place) : Jouer actif et le match part.
 	var choix: Dictionary = app.model.international.choicesBySlot
