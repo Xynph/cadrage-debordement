@@ -299,6 +299,8 @@ func _pied() -> Control:
 func _affiche() -> Control:
 	_sheet.name = "ContinueProgressSheet"
 	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Hauteur réservée au nom sur deux lignes et à sa ligne de lieu : sans elle, à 1920, le texte sortait du cadre.
+	_sheet.custom_minimum_size = Vector2(0, 86)
 	var fond := Charte.sans_ombre(Charte.style_panneau(Color(Charte.PERTE, 0.10), 16, 8))
 	fond.border_color = Color(Charte.PERTE, 0.45)
 	fond.set_border_width_all(1)
