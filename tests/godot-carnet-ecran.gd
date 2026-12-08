@@ -39,6 +39,16 @@ func presser(id: String) -> void:
 	if b != null: b.pressed.emit()
 	await settle()
 
+func echap(fenetre: Window) -> void:
+	var touche := InputEventKey.new()
+	touche.keycode = KEY_ESCAPE
+	touche.physical_keycode = KEY_ESCAPE
+	touche.pressed = true
+	fenetre.window_input.emit(touche)
+	await settle()
+
+func ouvert() -> bool: return is_instance_valid(popup) and popup.visible and not popup.is_queued_for_deletion()
+
 func capture(nom: String) -> void:
 	if captures.is_empty(): return
 	if is_instance_valid(app.coach):
@@ -138,6 +148,17 @@ func run() -> void:
 			break
 	await settle()
 	check(popup._target == neuf and page.text == "À revoir après la reprise.", "Le brouillon n’est pas perdu")
+	await presser("CoachNoteClose")
+	check(ouvert() and page.text == "À revoir après la reprise.", "La croix garde le brouillon")
+	await echap(popup)
+	check(ouvert() and page.text == "À revoir après la reprise.", "Échap garde le brouillon")
+	check((trouve("CoachNoteStatus") as Label).text.begins_with("Enregistre ou annule"), "Le carnet dit pourquoi il reste ouvert")
+	await capture("carnet-retenu")
+	cherche.grab_focus()
+	cherche.text = "abc"
+	cherche.text_changed.emit("abc")
+	await echap(popup)
+	check(ouvert() and cherche.text.is_empty(), "Échap dans la recherche vide la recherche seulement")
 	var entree := InputEventKey.new()
 	entree.keycode = KEY_ENTER
 	entree.ctrl_pressed = true
@@ -147,8 +168,21 @@ func run() -> void:
 	check(app.model.clubLife.coachNotebook.entries.any(func(e: Dictionary): return e.target == neuf), "Ctrl + Entrée enregistre")
 	check(cibles().size() == 6, "La note neuve rejoint la liste")
 
+	await presser("CoachNoteRemove")
+	var confirmation := popup.get_node_or_null("CoachNoteDeleteConfirm") as ConfirmationDialog
+	check(confirmation != null and confirmation.get_cancel_button().text == "Annuler" and confirmation.get_ok_button().text == "Supprimer", "Confirmation en français")
+	await capture("carnet-supprimer")
+	if confirmation != null: confirmation.get_cancel_button().pressed.emit()
+	await settle()
+	check(cibles().size() == 6, "Annuler garde la note")
+
 	await presser("CoachNoteClose")
 	check(app.get_node_or_null("CoachNotebook") == null and app.get_node_or_null("CoachNoteVeil") == null, "La croix ferme le carnet et son voile")
+	popup = load("res://ui/coach_notes_view.gd").open(app, "career")
+	await settle(20)
+	await echap(popup)
+	await settle(10)
+	check(app.get_node_or_null("CoachNotebook") == null and app.get_node_or_null("CoachNoteVeil") == null, "Sans brouillon, Échap ferme le carnet")
 	print("CARNET ECRAN %d controles, %d echec(s)" % [checks, failures.size()])
 	app.closing = true
 	app.bridge.stop()
