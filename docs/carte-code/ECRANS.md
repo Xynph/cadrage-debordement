@@ -128,7 +128,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Finances : pièces de la Synthèse (verdict, dernières dépenses, projection, vigilances) | `ui/immersive08/finance_colonne.gd` | `_verdict_panneau`, `_dernieres_depenses`, `_vigilances` |
 | Finances : Synthèse (bandeau, listes) et courbe « Solde sur 12 mois » | `ui/immersive08/finance_synthese.gd`, `finance_solde.gd` | `construire`, `_solde`, `_fenetre_semaine` |
 | Finances : Trésorerie (courbe, journal des flux, pagination) | `ui/immersive08/finance_journal.gd` | `_cash`, `_ledger`, `_chart` |
-| Finances : Salaires, Classement des clubs | `ui/immersive08/finance_listes.gd`, `finance_health.gd` | `_wages`, `_clubs` |
+| Finances : Salaires (aides communes : échéance, salaire, tri) | `ui/immersive08/finance_listes.gd` | `_wages` |
 | Finances : Transferts « mercato par poste » (bandeau, une ligne par poste, avis du staff, « Chercher » vers le Recrutement filtré) | `ui/immersive08/finance_mercato.gd` | `_mercato`, `_tableau`, `avis`, `poste_cherche` |
 | Carrière du manager (Plan, Mobilité) | `ui/immersive08/career_canvas.gd` | `build` L14 |
 | Carrière : Synthèse « Fiche du manager » | `ui/immersive08/career_synthese.gd`, `ui/visage_manager.gd` | `construire`, `_fiche`, `palmares` |
