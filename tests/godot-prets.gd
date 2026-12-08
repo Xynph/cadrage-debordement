@@ -38,7 +38,13 @@ func click_id(id: String) -> bool:
 	return true
 
 func appliquer_taille() -> void:
-	if captures.is_empty() or Vector2i(root.get_texture().get_size()) == taille: return
+	# Sans écran (CI) : fenêtre de la même taille, sinon les clics et le glisser tombent hors de la page.
+	if captures.is_empty():
+		if root.size != taille:
+			root.size = taille
+			await settle(8)
+		return
+	if Vector2i(root.get_texture().get_size()) == taille: return
 	root.mode = Window.MODE_WINDOWED
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	root.borderless = true
@@ -61,14 +67,14 @@ func bouge(point: Vector2, avant: Vector2, bouton: bool) -> void:
 	var move := InputEventMouseMotion.new()
 	move.position = point; move.global_position = point; move.relative = point - avant
 	if bouton: move.button_mask = MOUSE_BUTTON_MASK_LEFT
-	Input.parse_input_event(move)
+	root.push_input(move, true)
 	await process_frame
 	await process_frame
 
 func appui(point: Vector2, enfonce: bool) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT; event.pressed = enfonce; event.position = point; event.global_position = point
-	Input.parse_input_event(event)
+	root.push_input(event, true)
 	await process_frame
 	await process_frame
 
