@@ -1,0 +1,96 @@
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 5.202872
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 7194.158226
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 6697.406882
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 21480.156405
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45288.68383
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=58.41 system_s=4.42 wall_s=46.17 cpu_pct=136% max_rss_kb=2320920
+PASS tests/sauvegarde-journal-monde.cjs (46 s)
+::endgroup::
+::group::tests/histoire-club.cjs
+TAP version 13
+# Subtest: assemblage : saisons d’avant carrière dans l’ordre, archives, trophées, inconnues à null
+ok 1 - assemblage : saisons d’avant carrière dans l’ordre, archives, trophées, inconnues à null
+  ---
+  duration_ms: 2.262809
+  type: 'test'
+  ...
+# Subtest: Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ; rejeu identique, ligne d’avant sans écriture
+ok 2 - Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ; rejeu identique, ligne d’avant sans écriture
+  ---
+  duration_ms: 169204.596559
+  type: 'test'
+  ...
+# Subtest: Monde : rang inconnu avant le 1er match, champion reconnu, capitaine de la saison ; sélectionneur sans club ; état abîmé refusé
+ok 3 - Monde : rang inconnu avant le 1er match, champion reconnu, capitaine de la saison ; sélectionneur sans club ; état abîmé refusé
+  ---
+  duration_ms: 13125.526484
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 182361.988205
+CD_CPU_PROFILE suite=tests/histoire-club.cjs user_s=214.25 system_s=8.08 wall_s=182.80 cpu_pct=121% max_rss_kb=4073780
+PASS tests/histoire-club.cjs (183 s)
+::endgroup::
+::group::tests/sauvegarde-journal-plantage-monde.cjs
+TAP version 13
+# Subtest: Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+ok 1 - Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+  ---
+  duration_ms: 75556.987912
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 98401.209123
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-plantage-monde.cjs user_s=127.52 system_s=5.97 wall_s=98.79 cpu_pct=135% max_rss_kb=2196460
+PASS tests/sauvegarde-journal-plantage-monde.cjs (99 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=116.70 system_s=4.29 wall_s=95.55 cpu_pct=126% max_rss_kb=3180652
+PASS tests/reprise-journal-barrage-japon.cjs (95 s)
+::endgroup::

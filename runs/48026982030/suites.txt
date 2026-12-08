@@ -1,0 +1,4 @@
+tests/sauvegarde-journal-monde.cjs
+tests/histoire-club.cjs
+tests/sauvegarde-journal-plantage-monde.cjs
+tests/reprise-journal-barrage-japon.cjs
