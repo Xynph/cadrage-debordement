@@ -135,7 +135,7 @@ func _echoes() -> void:
 		D.text(card, LEFT - 66, 142, "Lire l’écho  ›", 22, C.GOLD, 700, 126, HORIZONTAL_ALIGNMENT_RIGHT)
 	_pager(panel, "echo_page", pages, 957, HEIGHT - 50)
 	var context := D.panel(workspace, Rect2(LEFT + 16, 0, RIGHT, HEIGHT), "La mémoire du terrain", "ball", "", "RivalryEchoContext")
-	D.photo(context, "stadium", Rect2(17, 68, RIGHT - 34, 251))
+	D.photo(context, G.photo_stade(app.model.club), Rect2(17, 68, RIGHT - 34, 251))
 	Pieces.tuile(context, Rect2(24, 345, 230, 92), str(events.size()), "résultats suivis", C.IVORY, "RivalryResultCount", 46)
 	_notice(context, Rect2(24, 397, RIGHT - 49, 148), str(data.get("notice", "")))
 	if not visible.is_empty() and visible[0].get("winner") != null and visible[0].get("home") == visible[0].get("away"):

@@ -388,6 +388,11 @@ function factory(){
   }
   return out;
  }
+ function visage(s,id){
+  const p=id==null?null:(s.staffCareer?.people?.flat()||[]).find(x=>x.id===id);if(!p)return null;
+  const out={id:p.id};for(const k of ['age','appearanceId','appearanceAge','appearanceBankVersion','sourcePlayerId'])if(p[k]!==undefined)out[k]=p[k];
+  return out;
+ }
  function sheet(clubId){
   const s=state();check(s,'aucune carrière');
   check(int(clubId,0,s.clubs.length-1),'club inconnu');
@@ -459,6 +464,9 @@ function factory(){
    // Santé financière (club-finance-health.cjs) : étiquette, propriétaire, résultats des trois dernières saisons.
    finances:typeof santeFiche==='function'&&typeof budgetActif==='function'&&budgetActif()?santeFiche(clubId):null,
    coach:d?.coach?.name||null,coachId:d?.coach?.id??null,
+   // Visages de la direction (fiche « carte d'identité ») : apparence de l'entraîneur et identifiants du président et du
+   // directeur sportif. Lecture seule, rien n'est écrit dans la carrière.
+   coachFace:visage(s,d?.coach?.id),presidentId:d?.president?.id??null,directorId:d?.director?.id??null,
    // Style de jeu de l'entraîneur (identité du club dans le moteur de match : conquete, large, occupation, equilibre).
    coachStyle:typeof managerStyle==='function'?managerStyle(clubId):null,
    president:d?.president?.name||null,director:d?.director?.name||null,strategy:d?.strategy||null,

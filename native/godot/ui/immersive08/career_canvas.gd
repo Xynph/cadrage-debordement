@@ -19,14 +19,13 @@ static func build(app: Control, canvas: Control) -> void:
 	if tab not in ["plan","details"]:
 		load("res://ui/immersive08/career_synthese.gd").construire(app,canvas,data)
 		return
+	# Mobilité et recrutement : carte du monde et postes ouverts (choix 48 de Léo, 07/12/2026).
+	if tab == "details":
+		load("res://ui/immersive08/career_mobilite.gd").construire(app,canvas,data)
+		return
 	_hero(app,canvas,data)
 	_tabs(app,canvas,tab)
-	match tab:
-		"plan": _plan(app,canvas,data)
-		"details":
-			var detail := Manager.build(app)
-			U.place_detail(canvas, Rect2(0,439,2248,805), detail)
-			Legacy.apply(detail,U.GREEN)
+	_plan(app,canvas,data)
 
 static func _hero(app: Control, canvas: Control, data: Dictionary) -> void:
 	_bandeau_photo(app,canvas,data)

@@ -279,7 +279,8 @@ static func _pastille_absents(app: Control, f: Dictionary, i: int, n: int) -> Co
 	b.pressed.connect(func(): _agenda()._detail(app, f))
 	porte.add_child(b)
 	var placer := func():
-		var taille := Vector2(minf(C.px(60), porte.size.x - 2), maxf(24.0, C.px(40)))
+		# 26 au moins : le gabarit peut réduire la page (0,975 en 720p), la cible affichée reste de 24 px.
+		var taille := Vector2(maxf(26.0, minf(C.px(60), porte.size.x - 2)), maxf(26.0, C.px(40)))
 		b.position = (porte.size - taille) / 2.0
 		b.size = taille
 	porte.resized.connect(placer)
@@ -407,7 +408,7 @@ static func _frise_joueur(app: Control, j: Dictionary, isos: Array) -> Control:
 		var lignes := 1
 		for r: Dictionary in places: lignes = maxi(lignes, int(r.ligne) + 1)
 		var ecart := 2.0
-		var h := minf(C.px(48), (zone.size.y - ecart * (lignes - 1)) / lignes)
+		var h := maxf(26.0, minf(C.px(48), (zone.size.y - ecart * (lignes - 1)) / lignes))
 		var y := (zone.size.y - h * lignes - ecart * (lignes - 1)) / 2.0
 		for r: Dictionary in places:
 			r.barre.position = Vector2(r.x, y + r.ligne * (h + ecart))
@@ -424,7 +425,7 @@ static func _nom_joueur(app: Control, pid: String, nom: String, id: String, larg
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var voulu: float = C.EXTRA_BOLD.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(taille)).x + 6.0
-	b.custom_minimum_size = Vector2(minf(voulu, largeur), maxi(24, C.px(34)))
+	b.custom_minimum_size = Vector2(minf(voulu, largeur), maxi(26, C.px(34)))
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", C.EXTRA_BOLD)
 	b.add_theme_font_size_override("font_size", C.font_px(taille))
