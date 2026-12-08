@@ -1,5 +1,4 @@
 'use strict';
-process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Direct en tableau de bord (revue FM27, option A de Léo du 22/11/2026) capturé en vrai match (2e mi-temps puis fin de match,
 // 2560x1440 et 1920x1080), match à vitesse maximale, causerie prononcée (moral). CD_PLANCHE_DIRECT_2D=<dossier> reçoit
 // direct-tableau-*.png. Jeu rendu : à lancer sur le bureau caché (godot-slot.ps1).

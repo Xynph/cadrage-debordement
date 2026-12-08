@@ -243,6 +243,9 @@ func run() -> void:
 	await settle(8)
 	check(calque_pose and deroulant() == null and not bool(bouton(between, "MatchBetweenShouts").get_meta("ouvert", true)), "un clic à côté ferme le menu")
 	# Pendant un temps fort 3D, le bouton « Cris » reste un vrai bouton : son menu s'ouvre sous lui (jamais de faux bouton).
+	# La 3D est coupée dans le jeu (native/godot/match_3d.gd) : réactivée ici seulement, après les contrôles de l'écran 2D tel qu'il est livré.
+	OS.set_environment("CD_MATCH_3D", "1")
+	surface().regie.choisir_niveau("cles")
 	if not await menu_en_3d():
 		finir()
 		return
