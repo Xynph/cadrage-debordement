@@ -1,0 +1,220 @@
+extends SceneTree
+## Vestiaire › Cette semaine, « Le tableau du groupe » (choix A de Léo, 08/12/2026), dans le vrai jeu et sur une vraie
+## carrière Monde : aucune flèche d'effet avant d'agir (avis de l'adjoint), filtres, fiche, menu ⋯, Discuter, décision.
+const ContextualFlow = preload("helpers/contextual_flow.gd")
+const Semaine = preload("res://ui/immersive08/locker_semaine.gd")
+const Liens = preload("res://ui/immersive08/locker_liens.gd")
+var app: Control
+var checks := 0
+var failures: Array[String] = []
+var captures := OS.get_environment("CD_VESTIAIRE_CAPTURES")
+
+func _initialize() -> void: call_deferred("run")
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(message)
+		printerr("FAIL: ", message)
+func settle(frames := 8) -> void:
+	for frame in frames: await process_frame
+func wait_worker(limit_ms := 240000) -> void:
+	var until := Time.get_ticks_msec() + limit_ms
+	while app.waiting and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	await settle()
+func found(id: String) -> Control: return app.find_child(id, true, false) as Control
+func rel() -> Dictionary: return app.model.clubLife.relationships
+func lignes() -> Array: return app.find_children("LockerLigne_*", "Control", true, false)
+func presser(id: String) -> bool:
+	var b := found(id) as Button
+	check(b != null and b.is_visible_in_tree() and not b.disabled, "Cliquable · " + id)
+	if b == null or b.disabled: return false
+	b.pressed.emit()
+	await settle()
+	await wait_worker()
+	return true
+
+func ouvrir(onglet := "week") -> void:
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	await wait_worker()
+	app._clear_dialogs()
+	app.management_ui["immersive08_locker_tab"] = onglet
+	app._navigate("Vestiaire")
+	await settle(12)
+
+func taille(t: Vector2i) -> void:
+	if not captures.is_empty():
+		root.mode = Window.MODE_WINDOWED
+		root.borderless = true
+		DisplayServer.window_set_size(t)
+	root.size = t
+	await settle(10)
+	await create_timer(0.5).timeout
+	app._render()
+	await settle(12)
+
+func capture(nom: String) -> void:
+	if captures.is_empty(): return
+	if is_instance_valid(app.coach):
+		if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
+		app.coach.close()
+	await settle(20)
+	await create_timer(2.0).timeout
+	var image := root.get_texture().get_image()
+	if image != null: image.save_png(captures.path_join("%s-%d.png" % [nom, root.size.x]))
+
+## Rien hors de l'écran (la liste défile : seules ses lignes dépassent, vers le bas), textes entiers.
+func geometrie(t: Vector2i) -> void:
+	var page := found("ImmersiveLockerRoom")
+	var ecran := Rect2(Vector2.ZERO, app.get_viewport_rect().size)
+	var defile := found("LockerGroupeDefile") as ScrollContainer
+	check(page != null and defile != null, "Page et liste présentes %s" % t)
+	if page == null or defile == null: return
+	check(ecran.grow(2).encloses(defile.get_global_rect()), "Liste dans l'écran %s : %s" % [t, defile.get_global_rect()])
+	for b: Control in page.find_children("*", "Button", true, false):
+		if not b.is_visible_in_tree() or defile.is_ancestor_of(b): continue
+		check(ecran.grow(2).encloses(b.get_global_rect()), "Dans l'écran %s : %s %s" % [t, b.name, b.get_global_rect()])
+	for b: Control in defile.find_children("*", "Button", true, false):
+		var r := b.get_global_rect()
+		check(r.position.x >= defile.get_global_rect().position.x - 1 and r.end.x <= defile.get_global_rect().end.x - 6, "Dans la largeur de la liste %s : %s" % [t, b.name])
+	for b: Button in page.find_children("*", "Button", true, false):
+		if not b.is_visible_in_tree() or b.text.is_empty(): continue
+		var largeur := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+		var icone := float(b.get_theme_constant("icon_max_width")) if b.icon != null else 0.0
+		var marges := b.get_theme_stylebox("normal").get_minimum_size().x
+		check(largeur + icone + marges <= b.size.x + 2, "Bouton entier %s : « %s » %d > %d" % [t, b.text, largeur + icone + marges, b.size.x])
+	var coupes: Array = []
+	for l: Label in page.find_children("*", "Label", true, false):
+		if not l.is_visible_in_tree() or l.text.is_empty() or l.autowrap_mode != TextServer.AUTOWRAP_OFF or l.size.x <= 0 or l.get_parent() is Container: continue
+		var largeur := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+		if largeur > l.size.x + 2: coupes.append("%s (%d>%d)" % [l.text, largeur, l.size.x])
+	check(coupes.is_empty(), "Textes entiers %s : %s" % [t, str(coupes.slice(0, 8))])
+
+## Aucune flèche ni effet chiffré dans la décision ; un avis de staff par réponse.
+func sans_effets() -> void:
+	var carte := found("LockerWeeklyEvent")
+	check(carte != null, "Carte de la décision")
+	if carte == null: return
+	var textes: Array = []
+	for l: Label in carte.find_children("*", "Label", true, false): textes.append(l.text)
+	for c: Control in carte.find_children("*", "Control", true, false):
+		if not c.tooltip_text.is_empty(): textes.append(c.tooltip_text)
+		if c is Button: textes.append((c as Button).text)
+	var chiffre := RegEx.create_from_string("[+−]\\s*\\d|(?i)satisf|▲|▼")
+	for texte: String in textes: check(chiffre.search(texte) == null, "Aucun effet annoncé : « %s »" % texte)
+	for choix: String in ["ecouter", "cadrer", "responsabiliser"]:
+		var mot := found("LockerAvisMot_" + choix) as Label
+		check(mot != null and not mot.text.is_empty() and mot.text.split(" ").size() <= 3, "Avis du staff en trois mots au plus : " + choix)
+
+func filtres() -> void:
+	var data := rel()
+	var a_voir := Liens.liste_a_voir(app, data)
+	for f: Array in Semaine.FILTRES:
+		var cle: String = f[0]
+		var attendu := Semaine.joueurs(app, data, a_voir, cle)
+		if not await presser("LockerFiltre_" + cle): continue
+		check(lignes().size() == attendu.size(), "Filtre %s : %d lignes / %d" % [cle, lignes().size(), attendu.size()])
+		if cle == "blesses":
+			check(not attendu.is_empty() and attendu.all(func(p): return int(p.get("injury", 0)) > 0), "Blessés : seulement les blessés")
+		if cle == "mecontents":
+			check(not attendu.is_empty() and attendu.all(func(p): return float(p.score) < 45), "Mécontents : sous 45")
+	await presser("LockerFiltre_tous")
+	check(lignes().size() == data.players.size(), "Tous : tout le groupe")
+
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	app.coach.speech.set_muted(true)
+	var until := Time.get_ticks_msec() + 120000
+	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	var export := OS.get_environment("CD_VESTIAIRE_EXPORT")
+	check(app._command("import", {"text": FileAccess.get_file_as_string(export)}), "Carrière de test importée")
+	await wait_worker()
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	app.coach.close()
+	if not rel().get("active", false):
+		await ouvrir()
+		await presser("ActivateRelationships")
+	var data := rel()
+	check(data.get("event") is Dictionary and bool(data.event.get("available", false)), "Une décision de la semaine à prendre")
+	if not captures.is_empty():
+		await ouvrir()
+		await create_timer(3.0).timeout
+
+	for t: Vector2i in [Vector2i(2560, 1440), Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		await taille(t)
+		await ouvrir()
+		await capture("vestiaire-semaine")
+		geometrie(t)
+		sans_effets()
+		check(lignes().size() == rel().players.size(), "Une ligne par joueur %s" % t)
+		var replie := t.x == 1280
+		check((app.find_children("LockerContrat_*", "Label", true, false).is_empty()) == replie, "Colonne Au contrat %s" % t)
+		check((app.find_children("LockerSujet_*", "Control", true, false).is_empty()) == replie, "Colonne Sujet %s" % t)
+
+	await filtres()
+
+	# Nom -> fiche complète, puis retour.
+	var id := str(Semaine.joueurs(app, rel(), Liens.liste_a_voir(app, rel()), "tous")[1].id)
+	if await presser("LockerJoueur_" + id.validate_node_name()):
+		check(app.route == "Effectif" and app.selected_player == id, "Ligne -> fiche du joueur")
+	await ouvrir()
+
+	# Menu ⋯ : la promesse de temps de jeu est réellement faite.
+	var promis := ""
+	for p: Dictionary in rel().players:
+		if p.get("promiseAvailable", false): promis = str(p.id); break
+	check(not promis.is_empty(), "Un joueur à qui promettre")
+	if await presser("LockerMenu_" + promis.validate_node_name()):
+		check(found("LockerMenuFenetre") != null and found("LockerMenuFiche") != null and found("LockerMenuContrat") != null and found("LockerMenuDuo") != null, "Menu : fiche, contrat, duo")
+		await capture("vestiaire-semaine-menu")
+		await presser("Promise_rotation")
+		check(found("LockerMenuFenetre") == null, "Menu refermé après le clic")
+		check(Semaine._suivi(rel(), promis).get("promise") is Dictionary, "Promesse réelle")
+		check(Semaine.promesses_en_cours(rel()) >= 1, "Promesses en cours comptées")
+
+	# Discuter : le panneau de conversation, mené jusqu'au bout.
+	await ouvrir()
+	var parle := ""
+	for p: Dictionary in rel().players:
+		var b := found("LockerDiscuter_" + str(p.id).validate_node_name()) as Button
+		if b != null and not b.disabled and b.text == "Discuter": parle = str(p.id); break
+	check(not parle.is_empty(), "Un joueur avec qui discuter")
+	if await presser("LockerDiscuter_" + parle.validate_node_name()):
+		check(found("ConversationEcran") != null, "Discuter -> panneau de conversation")
+		for i in 8:
+			if found("ConversationFermer") != null: break
+			var libres: Array = app.find_children("ConversationPhrase_*", "Button", true, false).filter(func(b: Button): return not b.disabled)
+			if libres.is_empty():
+				await settle(20)
+				continue
+			(libres[0] as Button).pressed.emit()
+			await settle(); await wait_worker()
+		if await presser("ConversationFermer"):
+			await ouvrir()
+			var apres := found("LockerDiscuter_" + parle.validate_node_name()) as Button
+			check(apres != null and apres.text == "Vu cette sem.", "Après l'entretien : « Vu cette sem. »")
+
+	# Décision de la semaine : un clic, appliquée.
+	await ouvrir()
+	check(rel().get("event") is Dictionary, "Décision encore ouverte")
+	var avant: int = rel().history.size()
+	if await presser("LockerDecision_ecouter"):
+		check(rel().get("event") == null and rel().history.size() == avant + 1 and str(rel().history[0].choice) == "ecouter", "Décision appliquée au moteur")
+		check(found("LockerDecisionTaken") != null and found("LockerDecision_ecouter") == null, "Écran : décision prise")
+		check(Semaine.decision_prise(rel()), "État « décision prise »")
+		await capture("vestiaire-semaine-decidee")
+	await presser("LockerPromise")
+	check(found("RelationshipPortraitsWindow") != null, "Promettre… -> choix du joueur")
+	await ouvrir()
+	await presser("LockerHistoryAction")
+	check(found("VestiaireCarnet") != null, "Promesses -> Engagements et historique")
+	await presser("LockerTab_people")
+	check(found("VestiaireLiens") != null, "Onglet Entretiens et duos intact")
+	await presser("LockerTab_week")
+	check(found("VestiaireSemaine") != null, "Retour sur Cette semaine")
+	print("VESTIAIRE_SEMAINE checks=%d failures=%d" % [checks, failures.size()])
+	app.bridge.stop()
+	quit(0 if failures.is_empty() else 1)
