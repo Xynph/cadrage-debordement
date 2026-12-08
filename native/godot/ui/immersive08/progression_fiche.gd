@@ -150,10 +150,25 @@ static func qualites(app: Control, player: Dictionary) -> Array:
 			sortie.append({"cle": pair[0], "libelle": pair[1], "famille": f, "valeur": float(valeur), "ecart": ecart(s), "serie": s})
 	return sortie
 
-## Note de niveau sur les 13 places (relevé + aujourd'hui).
+## Niveau MONTRÉ sur les 13 places : moyenne arrondie des 36 qualités affichées. Jamais la note du joueur ni celle du
+## relevé (la courbe la rendait devinable). Rien en fourchettes (le staff n'est pas sûr) ni sans les 36 qualités.
 static func niveau(app: Control, player: Dictionary) -> Array:
-	var rel := releve(player)
-	return places(rel, rel.get("niveau", []), mois_courant(app, rel), float(player.get("rating", 0)))
+	var sortie: Array = []
+	sortie.resize(PLACES)
+	sortie.fill(null)
+	var plages: Variant = player.get("attributesV2Range")
+	if plages is Dictionary and not plages.is_empty(): return sortie
+	var liste := qualites(app, player)
+	if liste.size() != 36: return sortie
+	for k in PLACES:
+		var somme := 0
+		var compte := 0
+		for q: Dictionary in liste:
+			if q.serie[k] == null: continue
+			somme += roundi(float(q.serie[k]))
+			compte += 1
+		if compte == 36: sortie[k] = float(roundi(somme / 36.0))
+	return sortie
 
 # --- État ------------------------------------------------------------------------------------------------------------
 
@@ -688,15 +703,16 @@ static func _construire_niveau(page: Control, app: Control, player: Dictionary, 
 	_pilule(gauche, Rect2(524, 18, 150, 40), "Qualités", false, "ProgressionVue_qualites", func(): _vue(app, e, "qualites"))
 	_pilule(gauche, Rect2(682, 18, 150, 40), "Niveau", true, "ProgressionVue_niveau", func(): _vue(app, e, "niveau"))
 	_echelle(gauche, app, player)
-	# Repères du bas : sens sur 12 mois (d'après les lettres), lettre d'aujourd'hui vers le potentiel, âge.
+	# Repères du bas : sens sur 12 mois (d'après les qualités affichées), lettre d'aujourd'hui vers le potentiel, âge.
 	var note := Notation.resume(app.model, player, true)
 	var x := 24.0
 	var niv := niveau(app, player)
 	for v: Variant in niv.slice(0, 12):
 		if v == null: continue
-		var avant := Notation.rang_lettre(Notation.lettre_passee(app.model, player, v))
-		if avant < 0.0 or int(note.niveau) < 0: break
-		var d := float(note.niveau) - avant
+		if int(note.niveau) < 0: break
+		# 0 =, 1 à 4 points un cran, 5 et plus deux.
+		var points := roundi(float(niv[12]) - float(v))
+		var d := float(signi(points) * (2 if absi(points) >= 5 else 1))
 		x += _etiquette(gauche, x, 862, "%s %s · 12 MOIS" % [signe(d), "EN HAUSSE" if d >= 1.0 else "EN BAISSE" if d <= -1.0 else "STABLE"], Charte.IVOIRE_2 if d == 0.0 else couleur_sens(d), "ProgressionSensNiveau", 38) + 12
 		# Forme du Niveau mois par mois (sans chiffre).
 		if niv.slice(0, 12).any(func(z: Variant) -> bool: return z != null):
