@@ -140,14 +140,20 @@ func controler(taille: Vector2i) -> void:
 	verifier(v.find_child("ManagerCareerDepuis", true, false) != null, cle + " : mandat affiché")
 	# Postuler comme FM : avant la candidature, aucun club ne se distingue (ni motif, ni compteur d'intéressés).
 	verifier(v.find_children("MobiliteRaison_*", "", true, false).is_empty() and v.find_child("VitrineCompte", true, false) == null, cle + " : intérêt des clubs caché avant la candidature")
-	if not lignes.is_empty(): verifier((lignes[0] as Node).find_child("Championnat", true, false) != null, cle + " : championnat et drapeau sur chaque ligne")
+	if not lignes.is_empty():
+		var ch := (lignes[0] as Node).find_child("Championnat", true, false) as Label
+		var nm := (lignes[0] as Node).find_child("Nom", true, false) as Label
+		verifier(ch != null and nm != null, cle + " : championnat et drapeau sur chaque ligne")
+		if ch != null and nm != null:
+			# Le nom (police condensée) garde au moins 3 px de plus que le championnat (police du corps).
+			verifier(nm.get_theme_font_size("font_size") >= ch.get_theme_font_size("font_size") + 3, cle + " : nom (%d px) plus grand que le championnat (%d px)" % [nm.get_theme_font_size("font_size"), ch.get_theme_font_size("font_size")])
 	# Carte : écussons, étiquettes sans chevauchement, glisser, zoom, mini-carte.
 	var k := v.find_child("MobiliteCarte", true, false) as Control
 	verifier(k != null and k.is_visible_in_tree(), cle + " : carte du monde")
 	if k == null: return
 	verifier(k.find_child("CarteMini", true, false) != null, cle + " : mini-carte")
-	var ancres: Array = k.find_children("MobiliteAncre_*", "", true, false).filter(func(e: Control): return e.visible)
-	var etiquettes: Array = k.find_children("MobiliteEtiquette_*", "", true, false).filter(func(e: Control): return e.visible)
+	var ancres: Array = k.find_children("MobiliteAncre_*", "", true, false).filter(func(e: Control): return e.visible and not e.is_queued_for_deletion())
+	var etiquettes: Array = k.find_children("MobiliteEtiquette_*", "", true, false).filter(func(e: Control): return e.visible and not e.is_queued_for_deletion())
 	mesure.ecussons = ancres.size()
 	mesure.etiquettes = etiquettes.size()
 	verifier(ancres.size() >= 3 and etiquettes.size() >= 3, cle + " : écussons (%d) et étiquettes (%d) sur la carte" % [ancres.size(), etiquettes.size()])
@@ -189,9 +195,18 @@ func geographie() -> void:
 		if code == "fr" and M.VILLES.has(str(e.get("city", ""))):
 			verifier(a[0] == "ville:" + str(e.city), "%s : posé à %s" % [e.get("name", ""), e.city])
 		if code == "jp":
-			verifier(str(a[0]).begins_with("region:") or str(a[0]) == "nation:jp", "%s : posé dans sa région" % e.get("name", ""))
+			verifier(str(a[0]).begins_with("region:") or str(a[0]).begins_with("ville:") or str(a[0]) == "nation:jp", "%s : posé dans sa région" % e.get("name", ""))
 		if not code.is_empty(): verifier(a[1] != Vector2.INF, "%s : ancré sur la carte" % e.get("name", ""))
 	verifier(vus >= 6, "clubs britanniques de l'URC vus (%d)" % vus)
+	for club: Variant in app.catalogue:
+		if not club is Dictionary: continue
+		var nom := str(club.get("name", ""))
+		var code: String = M.pays_de(club)
+		if code.is_empty(): continue
+		var a: Array = M.ancrage(club, code)
+		if nom.begins_with("Londres "): verifier(a[0] == "ville:Londres", nom + " : posé à Londres")
+		if nom.contains("Kyushu"): verifier(a[0] == "ville:Kyushu", nom + " : posé sur Kyushu")
+		if nom.begins_with("Cardiff "): verifier(a[0] == "ville:Cardiff" and code == "wa", nom + " : posé à Cardiff")
 	verifier(M.VILLES.Paris.y > 48.0 and M.VILLES.Toulon.y < 43.5 and M.VILLES.Toulon.x > 5.0, "Paris au nord, Toulon sur la Méditerranée")
 
 ## Prise de poste en attente (affichage seul, donnée remise ensuite) : à 1920 et 1280, « Ouvertes », « Prochaine saison »,
@@ -279,8 +294,9 @@ func choisir() -> void:
 	# Clubs lointains posés au centre de leur nation : groupés ; la vue d'Europe (recentrer) montre des écussons seuls.
 	for essai in 2:
 		for e: Control in k.find_children("MobiliteAncre_*", "", true, false):
-			var n := str(e.name).trim_prefix("MobiliteAncre_")
-			if e.visible and not n.contains("_") and int(n) != id:
+			if e.is_queued_for_deletion() or not e.has_meta("clubs"): continue
+			var n := str(e.get_meta("clubs"))
+			if e.visible and e.is_visible_in_tree() and not n.contains(",") and int(n) != id:
 				cible = e
 				break
 		if cible != null or essai == 1: break
@@ -291,7 +307,7 @@ func choisir() -> void:
 		await poser(10)
 	verifier(cible != null, "un écusson seul visible sur la carte")
 	if cible == null: return
-	var autre := int(str(cible.name).trim_prefix("MobiliteAncre_"))
+	var autre := int(str(cible.get_meta("clubs")))
 	var point: Vector2 = cible.get_global_rect().get_center() - k.get_global_rect().position
 	glisser(k, point, point)
 	await poser(14)
@@ -319,7 +335,14 @@ func fenetres() -> void:
 				var rap := f.find_child("MobiliteRapports", true, false)
 				verifier(rap != null, "Carnet : rapports datés")
 				var nb := mini(8, (app.model.clubLife.managerCareer.get("reports", []) as Array).size())
-				if rap != null: verifier(rap.find_children("ManagerRapportNote_*", "", true, false).size() == nb, "Carnet : %d derniers rapports datés (%d)" % [nb, rap.find_children("ManagerRapportNote_*", "", true, false).size()])
+				if rap != null:
+					verifier(rap.find_children("ManagerRapportNote_*", "", true, false).size() == nb, "Carnet : %d derniers rapports datés (%d)" % [nb, rap.find_children("ManagerRapportNote_*", "", true, false).size()])
+					# Le moteur range du plus récent au plus ancien : la première ligne est le rapport le plus récent.
+					var tous: Array = app.model.clubLife.managerCareer.get("reports", [])
+					if not tous.is_empty():
+						var premier := rap.find_child("ManagerRapportJoueur_0", true, false)
+						var attendu: String = load("res://ui/immersive08/career_mobilite.gd").joueur(app, str(tous[0].playerId))
+						verifier(premier != null and str(premier.get("text")) == attendu, "Carnet : premier rapport = le plus récent (%s / %s)" % [premier.get("text") if premier != null else "?", attendu])
 			if d[1] == "MobiliteFenetreCarnet" and not (app.model.clubLife.managerCareer.get("recruitment", []) as Array).is_empty():
 				verifier(f.find_child("ManagerRecruitmentWatchDevis", true, false) != null, "Carnet : devis et Suivre")
 			if DisplayServer.get_name() != "headless" and not sortie.is_empty() and d[0] != "MobiliteCarnet":
@@ -327,6 +350,33 @@ func fenetres() -> void:
 				root.get_texture().get_image().save_png(sortie.path_join("mobilite-%s-%dx%d.png" % [d[1].trim_prefix("MobiliteFenetre").to_lower(), root.size.x, root.size.y]))
 			Fenetre.fermer(app.find_child("ImmersiveManagerCareer", true, false), d[1])
 			await poser(4)
+
+## Fenêtre Carnet à 1280 × 720 : devis et rapports entiers (aucun libellé coupé).
+func carnet_1280() -> void:
+	root.size = Vector2i(1280, 720)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await poser(4)
+	var v := await ouvrir()
+	if v == null: return
+	var b := v.find_child("CareerMetricLienCarnet", true, false) as Button
+	verifier(b != null, "1280 : compteur Carnet")
+	if b == null: return
+	b.pressed.emit()
+	await poser(10)
+	var f := app.find_child("MobiliteFenetreCarnet", true, false) as Control
+	verifier(f != null, "1280 : fenêtre Carnet")
+	if f == null: return
+	var c := coupes(f)
+	verifier(c.is_empty(), "1280 Carnet : textes coupés : " + ", ".join(c))
+	var rap := f.find_child("MobiliteRapports", true, false)
+	if rap != null:
+		for n: Node in rap.find_children("ManagerRapportJoueur_*", "", true, false):
+			verifier(not str(n.get("text")).begins_with("Profil suivi"), "1280 Carnet : rapport sans nom de joueur (%s)" % n.get("text"))
+	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
+		await poser(20)
+		root.get_texture().get_image().save_png(sortie.path_join("mobilite-carnet-1280x720.png"))
+	Fenetre.fermer(app.find_child("ImmersiveManagerCareer", true, false), "MobiliteFenetreCarnet")
+	await poser(4)
 
 func executer() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -341,6 +391,7 @@ func executer() -> void:
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await choisir()
 	await fenetres()
+	await carnet_1280()
 	print("MOBILITE ", JSON.stringify({"controles": controles, "mesures": mesures, "failures": echecs}))
 	app.closing = true
 	app.bridge.stop()

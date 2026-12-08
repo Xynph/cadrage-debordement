@@ -15,7 +15,21 @@ test('Carrière › Mobilité : carte du monde déplaçable et postes ouverts', 
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-mobilite-'));
   try {
     const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false });
-    try { M.creer(jeu, 102); jeu.call('save'); } finally { jeu.fermer(); }
+    try {
+      let m = M.creer(jeu, 102);
+      // Vrais rapports datés : missions de recherche ciblée des recruteurs, terminées avant le premier match.
+      const scouts = m.clubLife.rechercheCiblee.recruteurs.map(x => x.id);
+      // Trois missions en file (une semaine chacune) : plus de huit rapports, pour lire « les huit plus récents ».
+      for (const [position, role] of [[12, 'centre-perceur'], [13, null], [12, null]]) {
+        m = jeu.call('scout_mission', { family: 7, position, ...(role ? { role } : {}), maxAge: 35, minAge: 18, minNote: 0, minPotential: 0, budget: 10000000, maxWage: 100000, confirmed: true, scouts, priority: 'prioritaire' });
+      }
+      m = M.jusquAuMatch(jeu, m);
+      const rapports = JSON.parse(jeu.call('export').meta.exportText).state.manager.reports || [];
+      assert.ok(rapports.length > 8, 'plus de huit rapports datés (' + rapports.length + ')');
+      if (!m.selection.valid) m = jeu.call('auto_lineup');
+      if (!m.selection.valid) m = jeu.call('promote_cover', { confirmed: true });
+      jeu.call('save');
+    } finally { jeu.fermer(); }
     const sortie = process.env.CD_MOBILITE_OUTPUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-mobilite-captures-'));
     fs.mkdirSync(sortie, { recursive: true });
     const graphique = process.env.CD_MOBILITE_GRAPHICS === '1';

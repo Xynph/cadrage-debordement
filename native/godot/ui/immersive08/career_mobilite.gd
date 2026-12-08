@@ -87,6 +87,20 @@ const VILLES := {
 	"Angoulême": Vector2(0.16, 45.65), "Aurillac": Vector2(2.44, 44.93), "Dax": Vector2(-1.05, 43.71),
 	"Montauban": Vector2(1.35, 44.02), "Nevers": Vector2(3.16, 46.99), "Valence": Vector2(4.89, 44.93),
 }
+## Lieux nommés dans le nom du club (catalogue du jeu de base : « Londres Tamise XV », « Tourbillons du Kyushu ») :
+## le nom dit la ville, le club y est posé. Coordonnées écrites ici, aucune donnée externe.
+const LIEUX := {
+	"Bath": Vector2(-2.36, 51.38), "Bristol": Vector2(-2.59, 51.45), "Exeter": Vector2(-3.53, 50.72),
+	"Gloucester": Vector2(-2.24, 51.86), "Londres": Vector2(-0.12, 51.51), "Leicester": Vector2(-1.13, 52.64),
+	"Newcastle": Vector2(-1.61, 54.97), "Northampton": Vector2(-0.90, 52.24), "Manchester": Vector2(-2.24, 53.48),
+	"Dublin": Vector2(-6.26, 53.35), "Limerick": Vector2(-8.63, 52.66), "Belfast": Vector2(-5.93, 54.60),
+	"Galway": Vector2(-9.05, 53.27), "Glasgow": Vector2(-4.25, 55.86), "Édimbourg": Vector2(-3.19, 55.95),
+	"Cardiff": Vector2(-3.18, 51.48), "Newport": Vector2(-3.00, 51.58), "Swansea": Vector2(-3.94, 51.62),
+	"Llanelli": Vector2(-4.16, 51.68), "Trévise": Vector2(12.24, 45.67), "Parme": Vector2(10.33, 44.80),
+	"Le Cap": Vector2(18.42, -33.92), "Pretoria": Vector2(28.19, -25.75), "Durban": Vector2(31.03, -29.86),
+	"Johannesburg": Vector2(28.05, -26.20), "Bloemfontein": Vector2(26.21, -29.12), "Tbilissi": Vector2(44.79, 41.72),
+	"Kyushu": Vector2(130.6, 33.2),
+}
 ## Régions du catalogue (champ `region`) : Nationale française, Japon, Championship anglais.
 const REGIONS := {
 	"nat-sud-ouest": Vector2(0.3, 43.9), "nat-alpes": Vector2(5.9, 45.4), "nat-nord": Vector2(2.9, 49.9), "nat-atlantique": Vector2(-1.2, 46.9),
@@ -125,11 +139,16 @@ static func pays_de(entree: Dictionary) -> String:
 ## Code de teinte et de drapeau d'une nation de carte.
 static func teinte(code: String) -> String: return "ie" if code == "ni" else code
 
-## Ancrage d'un club : sa ville (clubs français), sinon sa région (Nationale, Japon), sinon le centre de sa nation.
+## Ancrage d'un club : sa ville (clubs français), sinon le lieu que dit son nom, sinon sa région (Nationale, Japon),
+## sinon le centre de sa nation.
 ## Plusieurs clubs sur un même ancrage s'écartent en tournesol serré autour de lui (rang dans l'ancrage).
 static func ancrage(entree: Dictionary, code: String) -> Array:
 	var ville := str(entree.get("city", ""))
 	if code == "fr" and VILLES.has(ville): return ["ville:" + ville, VILLES[ville]]
+	var nom := " " + str(entree.get("name", "")) + " "
+	if not code.is_empty():
+		for lieu: String in LIEUX:
+			if nom.contains(" " + lieu + " "): return ["ville:" + lieu, LIEUX[lieu]]
 	var region := str(entree.get("region", ""))
 	if REGIONS.has(region): return ["region:" + region, REGIONS[region]]
 	if CENTRES.has(code): return ["nation:" + code, CENTRES[code]]
@@ -140,6 +159,16 @@ static func ecart(centre: Vector2, rang: int, pas: float) -> Vector2:
 	var a := rang * 2.39996
 	var r := pas * sqrt(float(rang))
 	return centre + Vector2(cos(a) * r, sin(a) * r)
+
+## Nom d'un joueur : marché et effectif, sinon joueurs observés par nos recruteurs (recherche ciblée, autres clubs).
+static func joueur(app: Control, id: String) -> String:
+	var nom := Manager._player(app, id)
+	if not nom.begins_with("Profil suivi "): return nom
+	var rc: Variant = (app.model.get("clubLife", {}) as Dictionary).get("rechercheCiblee")
+	if rc is Dictionary:
+		for p: Variant in (rc as Dictionary).get("connus", []):
+			if p is Dictionary and str(p.get("id")) == id: return str(p.get("nom", nom))
+	return nom
 
 static func _identite(app: Control, id: int) -> Dictionary:
 	for ligue: Dictionary in app.model.get("leagues", []):
@@ -423,6 +452,9 @@ static func _poser(ctx: Dictionary, carte: CartePoints, grappes: Array) -> void:
 		var id := ",".join(g.map(func(x: Dictionary): return str(x.id)))
 		var ancre := D.rect(carte.calque, Rect2(0, 0, r * 2, r * 2), couleur if on else Color(Charte.NOIR_PANNEAU, .92), Charte.RAYON_PILULE, couleur)
 		ancre.name = "MobiliteAncre_" + id.replace(",", "_")
+		# Godot renomme un nœud dont le nom est encore pris (ancien repère en cours de suppression) : les clubs se lisent
+		# dans la métadonnée, jamais dans le nom.
+		ancre.set_meta("clubs", id)
 		var style := ancre.get_theme_stylebox("panel") as StyleBoxFlat
 		style.set_border_width_all(maxi(2, C.px(3)))
 		style.shadow_color = Color(couleur, .5 if on else .22)
@@ -728,7 +760,9 @@ static func _ligne(ctx: Dictionary, c: Dictionary, w: float, h: float, rang: int
 			Link.bind(fiche, app, Link.target("club", c.id), str(c.nom))
 	var x_aff := w - 150.0 - 180.0
 	var nom_w := x_aff - 66.0 - 12.0
-	var nom_l := V.texte(ligne, 64, cy - 1, c.nom, 23, Charte.IVOIRE, nom_w, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+	# Petites fenêtres : le plancher de 12 px grossit le championnat (police du corps) ; le nom (condensé) grossit aussi
+	# pour rester au-dessus.
+	var nom_l := V.texte(ligne, 64, cy - 1, c.nom, 23 if C.density >= .75 else 31, Charte.IVOIRE, nom_w, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 	nom_l.name = "Nom"
 	var def: Array = PAYS.get(c.pays, ["", Charte.IVOIRE_2, ""])
 	_drapeau(ligne, Rect2(64, cy + 6, 24, 16), str(def[2]))
@@ -879,7 +913,7 @@ static func _profil(ctx: Dictionary, parent: Control, zone: Rect2) -> void:
 			(ctx.reconstruire as Callable).call(), "MobiliteProfil" + ("Precedent" if sens < 0 else "Suivant"), "Profil précédent" if sens < 0 else "Profil suivant", 8)
 		V.texte(b, 18, 26, "‹" if sens < 0 else "›", 28, Charte.IVOIRE_2, 36, HORIZONTAL_ALIGNMENT_CENTER, 800, false)
 	x += 86.0
-	var nom := Manager._player(app, str(pr.playerId))
+	var nom := joueur(app, str(pr.playerId))
 	var droite := zone.end.x
 	var suivi: bool = pr.get("watched", false)
 	var lib := "Suivi" if suivi else "Suivre"
@@ -891,10 +925,12 @@ static func _profil(ctx: Dictionary, parent: Control, zone: Rect2) -> void:
 	V.texte(bouton, 44, 28, lib, 20, Charte.REPOS if suivi else Charte.IVOIRE, bw - 44, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 	var bs := R.cliquable(bouton, func(): app._command("manager_recruitment_watch", {"context": ctx.context, "playerId": pr.playerId}), "ManagerRecruitmentWatch", lib)
 	bs.disabled = not data.get("recruitmentAvailable", false)
-	# Note et potentiel du dernier rapport daté, s'il existe.
+	# Note et potentiel du dernier rapport daté, s'il existe (le moteur range les rapports du plus récent au plus ancien).
 	var rapport := {}
 	for r: Dictionary in data.get("reports", []):
-		if str(r.get("playerId")) == str(pr.playerId): rapport = r
+		if str(r.get("playerId")) == str(pr.playerId):
+			rapport = r
+			break
 	for cle: String in ["potential", "grade"]:
 		var v: Variant = rapport.get(cle)
 		if v == null or str(v).is_empty(): continue
@@ -985,7 +1021,7 @@ static func fenetre_carnet(ctx: Dictionary, suivis: bool) -> void:
 			detail.remove_child(e)
 			e.queue_free()
 		var p: Dictionary = liste[i]
-		var nom := Manager._player(app, str(p.playerId))
+		var nom := joueur(app, str(p.playerId))
 		Link.name_link(app, detail, Rect2(0, 0, 600, 44), "player", p.playerId, nom, 28, Charte.IVOIRE, "ManagerRecruitmentLienDevis")
 		R.pastille(detail, 0, 84, str(p.get("pos", "")), Charte.GAIN, "", "", 18)
 		var suivi: bool = p.get("watched", false)
@@ -997,10 +1033,10 @@ static func fenetre_carnet(ctx: Dictionary, suivis: bool) -> void:
 		b.disabled = not data.get("recruitmentAvailable", false)
 		var y := 190.0
 		for t: Dictionary in p.get("terms", []):
-			var largeur := 112.0
 			var x := 0.0
-			for d: Array in [["%d %s" % [int(t.years), "an" if int(t.years) <= 1 else "ans"], "durée", Charte.IVOIRE], [str(int(t.payments)), "sem.", Charte.IVOIRE], [G.salary(t.salary), "salaire", Charte.GAIN], [Pastilles.euros_courts(t.fee), "prime", Charte.IVOIRE], [Pastilles.euros_courts(t.knownCommitment), "engagement", Charte.INTENSIF]]:
-				var w := 150.0 if d[1] == "salaire" else largeur
+			for d: Array in [["%d %s" % [int(t.years), "an" if int(t.years) <= 1 else "ans"], "durée", Charte.IVOIRE, 100.0], [str(int(t.payments)), "sem.", Charte.IVOIRE, 84.0], [G.salary(t.salary), "salaire", Charte.GAIN, 150.0], [Pastilles.euros_courts(t.fee), "prime", Charte.IVOIRE, 100.0], [Pastilles.euros_courts(t.knownCommitment), "engagement", Charte.INTENSIF, 112.0]]:
+				# Largeur au texte réel (plancher des petites polices à 1280 compris) : jamais de libellé coupé.
+				var w := maxf(float(d[3]), maxf(R.largeur(str(d[1]).to_upper(), 15, 700), largeur_chiffre(str(d[0]), 24)) + 28.0)
 				var tu := D.rect(detail, Rect2(x, y, w - 8, 92), Charte.PANNEAU_3, 12)
 				tu.name = "ManagerTerm_" + str(d[1]).validate_node_name()
 				V.chiffre(tu, 10, 44, d[0], 24, d[2], w - 20)
@@ -1011,15 +1047,16 @@ static func fenetre_carnet(ctx: Dictionary, suivis: bool) -> void:
 	for i in liste.size():
 		var p: Dictionary = liste[i]
 		var l := _ligne_fenetre(lignes, 812, 58)
-		var z := V.zone_cliquable(l, Rect2(0, 0, 812, 58), func(): dessiner.call(i), "MobiliteCarnetLigne_%d" % i, Manager._player(app, str(p.playerId)), 6)
+		var z := V.zone_cliquable(l, Rect2(0, 0, 812, 58), func(): dessiner.call(i), "MobiliteCarnetLigne_%d" % i, joueur(app, str(p.playerId)), 6)
 		z.custom_minimum_size = Vector2.ZERO
 		if p.get("watched", false): V.icone(l, Rect2(12, 19, 20, 20), "star", Charte.DORE)
-		V.texte(l, 44, 37, Manager._player(app, str(p.playerId)), 21, Charte.IVOIRE, 420, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+		V.texte(l, 44, 37, joueur(app, str(p.playerId)), 21, Charte.IVOIRE, 420, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 		R.pastille(l, 480, 37, str(p.get("pos", "")), Charte.GAIN, "", "", 17)
 		V.chiffre(l, 800, 38, G.salary(p.get("salary", 0)), 20, Charte.IVOIRE_2, 160, HORIZONTAL_ALIGNMENT_RIGHT)
 	dessiner.call(choisi.i)
 
-## Rapports datés : les huit derniers (joueur, saison et semaine, note), du plus récent au plus ancien.
+## Rapports datés : les huit derniers (joueur, saison et semaine, note) ; le moteur les range déjà du plus récent au
+## plus ancien (recherche-ciblee.cjs : unshift).
 static func _rapports(ctx: Dictionary, parent: Control, zone: Rect2) -> void:
 	var app: Control = ctx.app
 	var bloc := Control.new()
@@ -1028,8 +1065,7 @@ static func _rapports(ctx: Dictionary, parent: Control, zone: Rect2) -> void:
 	D.place(bloc, zone)
 	V.icone(bloc, Rect2(0, 6, 22, 22), "calendar", Charte.DORE)
 	V.texte(bloc, 32, 25, "RAPPORTS DATÉS", 18, Charte.DORE, 400, HORIZONTAL_ALIGNMENT_LEFT, 800, false)
-	var rapports: Array = (ctx.data.get("reports", []) as Array).slice(-8)
-	rapports.reverse()
+	var rapports: Array = (ctx.data.get("reports", []) as Array).slice(0, 8)
 	if rapports.is_empty():
 		R.pastille(bloc, 0, 76, "Aucun rapport", Charte.IVOIRE_2, "search", "ManagerRapportsVide", 18)
 		return
@@ -1038,7 +1074,7 @@ static func _rapports(ctx: Dictionary, parent: Control, zone: Rect2) -> void:
 		var r: Dictionary = rapports[i]
 		var y := 40.0 + i * h
 		D.line(bloc, Vector2(0, y), Vector2(zone.size.x, y), Charte.FILET)
-		var nom := Manager._player(app, str(r.get("playerId", "")))
+		var nom := joueur(app, str(r.get("playerId", "")))
 		Link.name_link(app, bloc, Rect2(0, y + 3, 430, h - 6), "player", r.get("playerId"), nom, 19, Charte.IVOIRE, "ManagerRapportJoueur_%d" % i)
 		var quand := "%s · S%d" % [G.season_label(r.get("season", 0)), int(r.get("week", 0))]
 		var q := R.pastille(bloc, 450, y + h / 2.0 + 6, quand, Charte.REPOS, "calendar", "ManagerRapportDate_%d" % i, 16)
