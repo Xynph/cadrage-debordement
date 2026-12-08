@@ -82,15 +82,17 @@ func _composition() -> void:
 	var starters := {}
 	for assignment: Dictionary in slots:
 		if int(assignment.slot) < 15 and assignment.get("playerId") is String: starters[assignment.playerId] = true
-	# Poste où la doublure est la plus proche du titulaire (les notes suivent le niveau réel depuis le barème V2).
-	var notes := {}
-	for person: Dictionary in model.squad: notes[str(person.id)] = float(person.get("rating", 0))
+	# Poste où la doublure est la plus proche du titulaire, note AU POSTE (celle que Gabi compare, Avis._note_poste) :
+	# la note générale d'un pilier éligible en deuxième ligne ne dit rien de sa valeur à ce poste (barème V3).
+	var people := {}
+	for person: Dictionary in model.squad: people[str(person.id)] = person
 	var best_gap := -INF
 	for assignment: Dictionary in slots:
 		if int(assignment.slot) >= 15 or not assignment.get("playerId") is String: continue
+		var numero := _number(model, int(assignment.slot))
 		for id: Variant in assignment.get("eligibleIds", []):
-			if starters.has(str(id)): continue
-			var gap: float = notes.get(str(id), 0.0) - notes.get(str(assignment.playerId), 0.0)
+			if starters.has(str(id)) or not people.has(str(id)) or not people.has(str(assignment.playerId)): continue
+			var gap: float = Avis._note_poste(people[str(id)], numero) - Avis._note_poste(people[str(assignment.playerId)], numero)
 			if gap > best_gap: best_gap = gap; target = int(assignment.slot); candidate = str(id)
 	_check(target >= 0, "Composition : un poste a un remplaçant éligible")
 	if target < 0: return

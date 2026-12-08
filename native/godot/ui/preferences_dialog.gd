@@ -319,7 +319,10 @@ static func _ajouter_identites(app: Control, tabs: TabContainer) -> void:
 	var portee: String = app.pack_manager.accueil_scope()
 	var packs := PackViews.page(app, portee)
 	Legacy.apply(packs, PackViews.Editorial.BRASS)
-	_page(tabs, ONGLET_IDENTITES).add_child(packs)
+	# Les affiches prennent toute la hauteur de l'onglet.
+	var colonne := _page(tabs, ONGLET_IDENTITES)
+	colonne.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	colonne.add_child(packs)
 	var onglet := str(app.get_meta(META_ONGLET_ACCUEIL, ""))
 	for index in tabs.get_tab_count():
 		if tabs.get_tab_title(index) == onglet:

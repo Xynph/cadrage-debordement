@@ -204,7 +204,7 @@ func entry() -> void:
 		and shown_texts(atelier).any(func(texte: String): return texte.begins_with("NOUVELLE CARRIÈRE")),
 		"L’onglet des identités conserve le gestionnaire de packs de création"
 	)
-	var base_art := app.find_child("Art_maquette_reality_base",true,false) as TextureRect
+	var base_art := app.find_child("Art_stade_grand_interieur_plein_soir",true,false) as TextureRect
 	var import_art := app.find_child("Art_match_tunnel",true,false) as TextureRect
 	check(base_art!=null and base_art.texture!=null and import_art!=null and import_art.texture!=null and app.find_child("PackNewCareer",true,false)==null,"L’atelier vide montre le jeu de base et le parcours d’import")
 	await capture("08-packs-2560x1440")
