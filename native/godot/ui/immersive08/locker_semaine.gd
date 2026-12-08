@@ -489,7 +489,7 @@ static func _decision(app: Control, racine: Control, data: Dictionary) -> void:
 	D.fit_title(titre, DROITE - 174, 70, 2, 18)
 	var largeur_nom := minf(300.0, _largeur(_nom(app, id), 26) + 8)
 	D.text(carte, 154, 136, _nom(app, id), 26, Charte.OR, 700, largeur_nom)
-	_lien_fiche(app, carte, Rect2(150, 110, largeur_nom + 34, 34), id, "LockerEventNameLink")
+	_lien_fiche(app, carte, Rect2(150, 106, largeur_nom + 34, 40), id, "LockerEventNameLink")
 	var suite: Array = []
 	if not str(_suivi(data, id).get("pos", "")).is_empty(): suite.append(str(_suivi(data, id).pos))
 	suite.append(str(event.get("trait", "")))
@@ -566,7 +566,7 @@ static func _sans_decision(app: Control, carte: Panel, data: Dictionary) -> void
 		D.fit_title(titre, DROITE - 174, 70, 2, 18)
 		var largeur_nom := minf(380.0, _largeur(_nom(app, id), 26) + 8)
 		D.text(carte, 154, 152, _nom(app, id), 26, Charte.OR, 700, largeur_nom)
-		_lien_fiche(app, carte, Rect2(150, 126, largeur_nom + 34, 34), id, "LockerEventNameLink")
+		_lien_fiche(app, carte, Rect2(150, 122, largeur_nom + 34, 40), id, "LockerEventNameLink")
 		var choix := V.pastille_choix(str(e.get("choice", "")), str(CHOIX.get(e.get("choice"), "Décision prise")))
 		choix.name = "LockerDecisionTaken"
 		carte.add_child(choix)
