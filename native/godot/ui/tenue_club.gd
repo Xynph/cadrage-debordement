@@ -66,6 +66,8 @@ static func maillot(club: Dictionary, taille: Vector2 = Vector2.ZERO) -> Texture
 
 ## Écusson recoloré avec les initiales du club ; null sans image.
 static func ecusson(club: Dictionary, largeur: int = 56, seuil_initiales: float = 11.0) -> Control:
+	# Club créé (clé `blason`) : son blason dessiné (ui/blason.gd), simplifié en petit ; les autres clubs ne changent pas.
+	if _identite(club).get("blason") is Dictionary: return load("res://ui/blason.gd").controle(_identite(club).blason, largeur)
 	var c := couleurs(club)
 	var rect := image("ecusson-%s" % forme_ecusson(club), c[0], c[1], Vector2(largeur, largeur))
 	if rect == null: return null
