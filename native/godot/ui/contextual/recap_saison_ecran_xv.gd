@@ -94,7 +94,9 @@ static func _case_xv(v: Control, p: Control, numero: int, j: Dictionary, club: D
 	o.aplat(zn, 0, 0, CASE_W - 16, 40, Color(0.031, 0.059, 0.063, 0.82), 8)
 	o.texte(zn, Outils.nom_famille(str(j.get("name", ""))), Outils.BARLOW_GRAS, taille, Charte.CREME, 4, 20 - o.hauteur(Outils.BARLOW_GRAS, taille) * 0.5, CASE_W - 24, HORIZONTAL_ALIGNMENT_CENTER)
 	var matchs := Outils.matchs(j.get("matchs", 0), "tout", true)
-	var largeur := o.largeur(matchs, Outils.DM, 22)
+	# Mesure à la taille réellement dessinée (plancher de 13 px à 1280) : la note ne recouvre pas le texte.
+	var tm := maxf(22.0, float(Outils.PLANCHER_PX) / o.k)
+	var largeur := o.largeur(matchs, Outils.DM, tm)
 	var debut := (CASE_W - largeur - 12.0 - 58.0) * 0.5
-	o.ombre_texte(o.texte(z, matchs, Outils.DM, 22, Charte.CREME, debut, 160))
+	o.ombre_texte(o.texte(z, matchs, Outils.DM, tm, Charte.CREME, debut, 160))
 	o.note_match(z, debut + largeur + 12.0, 159, j.get("noteMatch"), 58, 32, 22)

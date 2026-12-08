@@ -28,20 +28,22 @@ static func joueurs(v: Control, p: Control) -> void:
 	_titre_section(o, d, 262, "MUR DES JOUEURS")
 	# Pastilles cliquables : jeunes lancés (portraits), nos joueurs du XV de la saison.
 	var px := 1108.0
+	# Pastilles mesurées à la taille réellement dessinée (plancher de 13 px à 1280), sinon le texte déborde du fond.
+	var tp := maxf(22.0, float(Outils.PLANCHER_PX) / o.k)
 	var jeunes := _a(_d(r, "youth"), "launched")
 	var lances := jeunes.size()
 	if lances > 0:
 		var mot := "%d jeune%s" % [lances, "s" if lances > 1 else ""]
-		var wj := o.largeur(mot, Outils.DM, 22) + 44.0 * 0.8 + 22.0 * 1.35
+		var wj := o.largeur(mot, Outils.DM, tp) + 44.0 * 0.8 + tp * 1.35
 		var zj := o.zone(d, px - wj, 266, wj, 44, func() -> void: Fenetres.liste_joueurs(v, "Jeunes", "JEUNES LANCÉS", jeunes, Charte.REPOS), "RecapJeunesLances", 999)
-		o.pilule(zj, wj, 0, mot, Color(Charte.REPOS, 0.18), Charte.REPOS, 22, "toque", 44, true)
+		o.pilule(zj, wj, 0, mot, Color(Charte.REPOS, 0.18), Charte.REPOS, tp, "toque", 44, true)
 		px -= wj + 12.0
 	var dans_xv := int(_d(r, "xv").get("mine", 0)) if r.get("xv") is Dictionary else 0
 	if dans_xv > 0:
 		var mot_xv := "%d au XV du champ." % dans_xv
-		var wx := o.largeur(mot_xv, Outils.DM, 22) + 44.0 * 0.8 + 22.0 * 1.35
+		var wx := o.largeur(mot_xv, Outils.DM, tp) + 44.0 * 0.8 + tp * 1.35
 		var zx2 := o.zone(d, px - wx, 266, wx, 44, func() -> void: Fenetres.liste_joueurs(v, "XvClub", "AU XV DU CHAMPIONNAT", _nos_xv(v), Charte.CONFIANCE), "RecapDansLeXv", 999)
-		o.pilule(zx2, wx, 0, mot_xv, Color(Charte.CONFIANCE, 0.2), Charte.CONFIANCE, 22, "trophee", 44, true)
+		o.pilule(zx2, wx, 0, mot_xv, Color(Charte.CONFIANCE, 0.2), Charte.CONFIANCE, tp, "trophee", 44, true)
 	# Les chiffres du mur comptent toutes les compétitions : périmètre écrit au-dessus des colonnes.
 	var perimetre := o.texte(d, Outils.PERIMETRES.tout.to_upper(), Outils.BARLOW_GRAS, 19, Charte.CREME, 606, 318, 414, HORIZONTAL_ALIGNMENT_CENTER, 1)
 	perimetre.name = "RecapMurPerimetre"
@@ -108,8 +110,8 @@ static func _scene(v: Control, p: Control, j: Dictionary, distingue: bool, dans_
 	if Outils.a(j, "contractEnd"):
 		o.pilule(zf, fx, 14, "Contrat · fin " + Outils.G.contract_year(j.contractEnd), Outils.sur_photo(Charte.ATTRIBUT_55), Charte.ATTRIBUT_55, 24, "contrat", 42)
 	if dans_xv:
-		var zx := o.zone(p, x, 646, o.largeur("XV du championnat", Outils.DM, 22) + 22.0 * 1.35 + 34.0, 42, func() -> void: Fenetres.liste_joueurs(v, "XvClub", "AU XV DU CHAMPIONNAT", _nos_xv(v), Charte.CONFIANCE), "RecapJoueurSaisonXv", 999)
-		o.pilule(zx, 0, 0, "XV du championnat", Outils.sur_photo(Charte.CONFIANCE), Charte.CONFIANCE, 22, "trophee", 42)
+		var zx := o.zone(p, x, 646, o.largeur("XV du championnat", Outils.DM, maxf(22.0, float(Outils.PLANCHER_PX) / o.k)) + maxf(22.0, float(Outils.PLANCHER_PX) / o.k) * 1.35 + 34.0, 42, func() -> void: Fenetres.liste_joueurs(v, "XvClub", "AU XV DU CHAMPIONNAT", _nos_xv(v), Charte.CONFIANCE), "RecapJoueurSaisonXv", 999)
+		o.pilule(zx, 0, 0, "XV du championnat", Outils.sur_photo(Charte.CONFIANCE), Charte.CONFIANCE, maxf(22.0, float(Outils.PLANCHER_PX) / o.k), "trophee", 42)
 	var txt := Outils.virgule(moy) if Outils.a(j, "moyenne") else "—"
 	var mt := Outils.matchs(j.get("matchs", 0), "tout")
 	var wm := maxf(o.largeur(txt, Outils.ANTON, 260), o.largeur(mt, Outils.BARLOW_GRAS, 28))

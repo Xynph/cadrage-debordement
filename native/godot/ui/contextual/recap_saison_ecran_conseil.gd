@@ -190,9 +190,10 @@ static func _contrats(v: Control, d: Control, y: float) -> void:
 		return
 	var wt := o.largeur("CONTRATS QUI EXPIRENT", Outils.ANTON, 38)
 	var mot_nb := "%d joueur%s" % [contrats.size(), "s" if contrats.size() > 1 else ""]
-	var wn := o.largeur(mot_nb, Outils.DM, 22) + 44.0 * 0.8 + 22.0 * 1.35
+	var tp := maxf(22.0, float(Outils.PLANCHER_PX) / o.k)
+	var wn := o.largeur(mot_nb, Outils.DM, tp) + 44.0 * 0.8 + tp * 1.35
 	var zt := o.zone(d, 60 + wt, y + 4, wn, 44, func() -> void: Fenetres.liste_joueurs(v, "Contrats", "CONTRATS QUI EXPIRENT", contrats, Charte.MORAL), "RecapContratsListe", 999)
-	o.pilule(zt, 0, 0, mot_nb, Charte.PANNEAU_3, Charte.CREME, 22, "gens", 44)
+	o.pilule(zt, 0, 0, mot_nb, Charte.PANNEAU_3, Charte.CREME, tp, "gens", 44)
 	y += 52.0
 	o.texte(d, Outils.legende_matchs("tout").to_upper(), Outils.BARLOW_GRAS, 19, Charte.GRIS_VERT, 406, y, 240, HORIZONTAL_ALIGNMENT_CENTER, 1)
 	y += 26.0
