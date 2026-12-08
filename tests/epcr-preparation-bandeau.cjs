@@ -5,31 +5,22 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const { creer, ouvrir } = require('./helpers/carriere-monde.cjs');
-const { project } = require('../native/engine/epcr-preparation.cjs');
 
 const source = fs.readFileSync(path.join(__dirname, '../native/godot/ui/immersive08/europe_canvas.gd'), 'utf8');
 
-test('Europe Monde : le bandeau décrit ce que le manager peut faire pendant sa saison', () => {
+test('Europe Monde : ni notice, ni adresse, ni feuille de match à l’écran, aucun joueur coché d’office', () => {
+  // Chaînes entre guillemets du canevas, commentaires retirés.
+  const chaines = source.split(/\r?\n/).map(l => l.replace(/##?.*$/, '')).join('\n').match(/"(?:[^"\\]|\\.)*"/g);
+  for (const interdit of [/feuille/i, /qualif/i, /https?:/, /officiel/i, /brouillon\./i]) {
+    assert.deepEqual(chaines.filter(c => interdit.test(c)), [], String(interdit));
+  }
+  assert.ok(!/preview\.get\("(notice|source|teamSheet)"/.test(source));
   const jeu = ouvrir({ hebdomadaire: true });
   try {
-    const modele = creer(jeu, 0);
-    // Lit la chaîne ou la branche que le canevas transmet au libellé existant.
-    const bandeau = source.match(/^\tvar notice := Kit\.texte\(self, 0, 170, (.*), Charte\.IVOIRE_2, 1700, 19\)$/m);
-    assert.ok(bandeau, 'bandeau de la page Europe');
-    const [couvert, brouillonSeul = couvert] = bandeau[1].split(' if preview.get("supported", false) else ');
-    const texte = preview => JSON.parse(preview.supported ? couvert : brouillonSeul);
-    const texteCouvert = 'Prépare une liste pour vérifier ses limites et la présence de ta feuille actuelle. Ce brouillon ne vaut pas inscription officielle et reste local.';
-    const texteBrouillon = 'Prépare une liste de joueurs. Ce brouillon ne vaut pas inscription officielle et reste local.';
-
-    assert.equal(modele.epcrPreparation.season, '2026/27');
-    assert.equal(modele.epcrPreparation.supported, true);
-    assert.equal(texte(modele.epcrPreparation), texteCouvert);
-    for (const [season, annee] of [[2, '2027/28'], [10, '2035/36']]) {
-      const preview = project({ ...modele, meta: { ...modele.meta, season } });
-      assert.equal(preview.season, annee);
-      assert.equal(preview.supported, false);
-      assert.equal(texte(preview), texteBrouillon, annee);
-    }
+    const preparation = creer(jeu, 0).epcrPreparation;
+    assert.equal(Object.hasOwn(preparation, 'notice'), false);
+    assert.deepEqual(preparation.registeredIds, []);
+    assert.equal(preparation.validated, null);
   } finally {
     jeu.fermer();
   }

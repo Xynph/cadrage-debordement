@@ -985,9 +985,9 @@ function createBridge(options={}){
   };
   // Parties de la vie du club lues par une autre étape avant la présentation finale (reprise impossible : la
   // sentinelle serait lue à leur place) : presse (répliques de Gabi), compétition personnalisée (nom du championnat),
-  // mémoire du club (frise de Club > Histoire, attachHistoire).
+  // mémoire du club (frise de Club > Histoire, attachHistoire), liste européenne validée (epcrPreparation.project).
   // Les autres parties, mémorisables ou non, sont reprises quand leur texte brut et les réglages globaux sont les mêmes.
-  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub','recordsClubReleve','memoireJoueurs']);
+  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub','recordsClubReleve','memoireJoueurs','listeEurope']);
   const projectLifeSections=(m,operation)=>{
    const live=projectionState.live;
    const staffKey=JSON.stringify(m.meta?.catalogue??null)+'\u0001'+JSON.stringify(m.meta?.database??null);
@@ -1219,7 +1219,7 @@ function createBridge(options={}){
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
     // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
     // ne s'écrivent qu'au passage de saison.
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;

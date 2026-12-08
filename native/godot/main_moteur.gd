@@ -138,7 +138,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if live_opening: m.command_wait_overlay.dismiss()
 		if is_instance_valid(m.soundscape): m.soundscape.observe_model(m.model,m.route,received_command,m._match_visible(),response_ok)
 		return
-	if m.bridge.last_response_ok and received_command not in ["epcr_preview", "competition_editor_preview"]: m.last_error = ""
+	if m.bridge.last_response_ok and received_command != "competition_editor_preview": m.last_error = ""
 	if response_ok:
 		var arrivee: Dictionary = {}
 		# Raison de l'arrivée de ce clic, remise à jour à TOUS les arrêts (obligatoire, imposée, libre) ; candidats du tirage effacés.
@@ -198,7 +198,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m.match_screen.update_frame(m.model)
 		# Changement d'écran, de boîte de réception, de carrière ou avance du calendrier : toujours le rendu complet.
 		else: m._refresh_after_response(response_ok, reset_career_ui or mentorat_affecte or coque_change or pret_actualise or m.route != route_before or not reception_id.is_empty() or received_command in ["next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
-	if response_ok and received_command == "epcr_preview": Immersive.EuropePage.recevoir_modele(value, m)
+	if response_ok and received_command == "epcr_validate": Immersive.EuropePage.recevoir_modele(value, m)
 	if m.bridge.last_response_ok:
 		if is_instance_valid(m.status):
 			m.status.text = m._status_line_text()
@@ -497,7 +497,7 @@ static func failed(m: Control, message: String) -> void:
 	if is_instance_valid(m.soundscape): m.soundscape.notify_error()
 	if m.decision_feedback != null: m.decision_feedback.complete(m.last_command, false, m.model)
 	m.waiting = false
-	if m.last_command == "epcr_preview": Immersive.EuropePage.recevoir_echec(message, m)
+	if m.last_command == "epcr_validate": Immersive.EuropePage.recevoir_echec(message, m)
 	# Requête refusée : une fiche cliquée pendant l'attente n'est pas ouverte après coup.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller._differee = []
 	if SeasonPreparation.is_advance(m.last_command): SeasonPreparation.show_pending(m, false)
@@ -520,12 +520,12 @@ static func failed(m: Control, message: String) -> void:
 			m.queued_action = roles.pop_front()
 			if not roles.is_empty(): m.queued_action["suite_roles"] = roles
 			_send_queued_action.call_deferred(m)
-	var epcr_dialog := m.find_child("EpcrPreparationDialog", true, false) if m.last_command == "epcr_preview" else null
+	var epcr_dialog := m.find_child("EpcrPreparationDialog", true, false) if m.last_command == "epcr_validate" else null
 	var editor_dialog := m.get_node_or_null("CompetitionEditorDialog") if m.last_command == "competition_editor_preview" else null
 	var market_dialog := m.get_node_or_null("InterclubMarket") if m.last_command in ["interclub_negotiate", "interclub_auction", "transfer_budget_extension"] else null
 	# A consultation refusal belongs to its report, never to the career decision
-	# status. Preserve an existing business error and the unsaved list.
-	if m.last_command in ["epcr_preview", "competition_editor_preview"] and not m.connection_error:
+	# status. Liste européenne refusée par les règles : sa raison est une pastille de la page.
+	if (m.last_command == "competition_editor_preview" or m.last_command == "epcr_validate" and not m.model.get("meta", {}).get("saveError", false)) and not m.connection_error:
 		if is_instance_valid(m.status):
 			m.status.text = m._status_line_text()
 			m.status.add_theme_color_override("font_color",Color("f1b6a9") if m._status_has_error() else G.MUTED)
