@@ -296,6 +296,9 @@ func _build_subnavigation(parent: Container) -> void:
 
 ## Rendu complet de l'écran ; note son état (ScreenRefresh.stamp) quand un nouvel arbre a été construit.
 func _render(remember_ui: bool = true) -> void:
+	# Geste en cours sur un réglage de montant (− / + tenu, saisie ouverte : reglage_montant.gd) : le rendu attend la fin du
+	# geste, sinon la page reconstruite détruirait le bouton tenu ou le champ en cours de frappe.
+	if has_meta("reglage_rendu_retenu") and load("res://ui/immersive08/reglage_montant.gd").rendu_retenu(self): return
 	# Notation du staff : textes et tris de Niveau/Potentiel des vues sans modèle lisent le modèle courant.
 	NotationStaff.modele = model
 	MainRendu.render(self, remember_ui)

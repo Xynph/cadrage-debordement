@@ -48,7 +48,9 @@ function factory(){
   else if(loanIds.has(p.id))reason='Joueur concerné par un prêt';
   else if(saleBlocked(p))reason=saleBlocked(p);
   // Clause libératoire (clauses-contrat.cjs) : la payer oblige le vendeur à le laisser partir malgré ses gardes d'effectif.
-  const clause=typeof clauseJoueur==='function'?clauseJoueur(p,c.id):null;
+  // Clause de départ (contrat français) : seulement en fin de saison, sinon le vendeur garde ses gardes d'effectif.
+  const clauseEnVigueur=typeof clauseJoueur==='function'?clauseJoueur(p,c.id):null;
+  const clause=clauseEnVigueur&&clauseEnVigueur.depart&&!nativeSystems.domain('clausesContrat').finSaison()?null:clauseEnVigueur;
   let garde='';
   if(!reason&&c.players.length<=releasePolicy(S).minimum)garde='Le vendeur conserve au moins '+releasePolicy(S).minimum+' professionnels';
   else if(!reason&&((p.fam===0&&c.players.filter(q=>q.id!==p.id&&q.pos===p.pos).length<2)||c.players.filter(q=>q.id!==p.id&&q.fam===p.fam).length<2))garde='Le vendeur doit conserver deux joueurs de cette famille de poste';
