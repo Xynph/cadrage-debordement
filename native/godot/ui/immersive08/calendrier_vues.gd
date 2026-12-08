@@ -238,13 +238,13 @@ static func _filtres_competitions(page: Control, data: Dictionary, parent: Contr
 	return x
 
 ## Chip des convoqués et accès aux fenêtres internationales (outil commun de la page), posés à la hauteur `y`.
-static func _absences(page: Control, parent: Control, x: float, y: float) -> void:
+static func _absences(page: Control, parent: Control, x: float, y: float, droite: float) -> void:
 	var calque := Control.new()
 	calque.name = "CalendarAbsences"
 	calque.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(calque)
 	D.place(calque, Rect2(0, y - 62, parent.size.x / C.density, 120))
-	page._selections_du_club(calque, x)
+	page._selections_du_club(calque, x, droite)
 
 # --- vue liste ----------------------------------------------------------------------------------------------------
 
@@ -264,7 +264,7 @@ static func _vue_liste(page: Control, data: Dictionary) -> void:
 			page.app._render(false), "CalendarFilter_" + cle)
 		x += float(spec[2]) + 6
 	x = _filtres_competitions(page, data, panneau, x + 8, 16, true)
-	_absences(page, panneau, x + 8, 16)
+	_absences(page, panneau, x + 8, 16, large - 72) # le « ? » occupe les 64 dernières unités
 	page._aide_calendrier(panneau)
 	# Colonnes : en petite fenêtre, le stade disparaît et l'adversaire prend sa place.
 	var col := {"nom": 324.0, "rang": 748.0, "forme": 838.0, "comp": 952.0} if compact else {"nom": 324.0, "rang": 612.0, "forme": 682.0, "comp": 1012.0}
@@ -545,7 +545,7 @@ static func _frise(page: Control, data: Dictionary, rencontres: Array, premier: 
 		_pilule(carte, Rect2(x, 16, 300, 36), P.plural(n, "fenêtre internationale", "fenêtres internationales"), Charte.REPOS, 18)
 		x += 310
 	x = _filtres_competitions(page, data, carte, maxf(x, Socle.WIDTH - 900.0 - data.competitions.size() * 66.0), 14, false)
-	_absences(page, carte, x + 8, 14)
+	_absences(page, carte, x + 8, 14, Socle.WIDTH - 16.0)
 	var debut := _rang_jour(premier + "-01")
 	var fin := _rang_jour(dernier + "-%02d" % CalendrierMois.longueur(dernier.substr(0, 4).to_int(), dernier.substr(5, 2).to_int()))
 	var gauche := 24.0

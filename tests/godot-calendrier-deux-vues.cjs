@@ -9,7 +9,7 @@ const { test } = require('node:test');
 // Captures (lancement fenêtré, sur un bureau caché) : CD_CALENDRIER_VUES_SORTIE=<dossier>.
 const captures = process.env.CD_CALENDRIER_VUES_SORTIE || '';
 
-test('Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280 et 1920 (carrière Monde)', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, () => {
+test('Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-cal-test-'));
   try {
     const result = spawnSync(process.env.CD_GODOT_EXECUTABLE, [

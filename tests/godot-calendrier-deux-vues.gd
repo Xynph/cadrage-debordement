@@ -108,9 +108,38 @@ func run() -> void:
 		await calendar()
 		await liste(label, taille)
 		await mois(label, taille)
+	# Toulouse (club 0) : deux compétitions, donc deux filtres nommés dans le bandeau.
+	app._command("new_career", {"mode": "world-champ", "club": 0, "start": "veille"})
+	await wait_idle()
+	await Flow.settle_club_meetings(app, self, check)
+	await wait_idle()
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await resize(taille)
+		await absences("%dx%d" % [taille.x, taille.y])
 	print("CALENDRIER DEUX VUES : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
+
+## Trois joueurs en sélection et deux filtres de compétition : le lien des absences s'arrête avant le « ? ».
+func absences(label: String) -> void:
+	DirAccess.remove_absolute(OS.get_environment("CD_GODOT_DATA_DIR").path_join("calendrier-vue.cfg"))
+	app.management_ui.erase("competition")
+	await calendar()
+	var international: Dictionary = app.model.get("international", {}).duplicate(true)
+	var dispo: Dictionary = international.get("availability", {})
+	dispo.merge({"clubManaged": true, "absentCount": 3, "nextReturn": "2026-12-28"}, true)
+	international.availability = dispo
+	app.model.international = international
+	app._render(false)
+	await settle(12)
+	check(nodes("CalendarCompetitionFilter_*").size() == 2, "%s : deux filtres de compétition (%d)" % [label, nodes("CalendarCompetitionFilter_*").size()])
+	var lien := node("InternationalAvailabilityOpen") as Button
+	var aide := node("CalendarHelp")
+	if not check(lien != null and aide != null, label + " : lien des absences et « ? » présents"): return
+	check(not lien.get_global_rect().intersects(aide.get_global_rect()), "%s : le lien des absences %s ne passe pas sous le « ? » %s" % [label, str(lien.get_global_rect()), str(aide.get_global_rect())])
+	var texte := lien.get_theme_font("font").get_string_size(lien.text, HORIZONTAL_ALIGNMENT_LEFT, -1, lien.get_theme_font_size("font_size")).x
+	check(texte <= lien.size.x, "%s : libellé « %s » entier (%d / %d)" % [label, lien.text, int(texte), int(lien.size.x)])
+	await capture("absences-%d.png" % root.size.x)
 
 func liste(label: String, taille: Vector2i) -> void:
 	check(node("CalendarScroll") != null and node("CalendarMonth") == null, label + " : la liste est la vue de départ")

@@ -62,7 +62,8 @@ func _ouvrir_aide_calendrier() -> void:
 
 ## Joueurs du club retenus en sélection, dans le bandeau des filtres : chiffre, date de retour et lien, tous menant
 ## aux disponibilités internationales (Sélections). Rendu au Calendrier après le retrait de l'ancienne grille du mois (#1177).
-func _selections_du_club(panel: Control, x: float) -> void:
+## `droite` : bord à ne pas dépasser (le « ? » de la liste) ; faute de place, le lien prend son libellé court.
+func _selections_du_club(panel: Control, x: float, droite: float) -> void:
 	var dispo := preload("res://ui/international_availability.gd")
 	var etat: Dictionary = dispo.data(app.model)
 	var absents := int(etat.get("absentCount", 0))
@@ -78,7 +79,10 @@ func _selections_du_club(panel: Control, x: float) -> void:
 			Charte.REPOS, Charte.PANNEAU_3, ouvrir) + 10
 		var detail := panel.find_child("InternationalAvailabilityReturnLien", true, false)
 		if detail != null: detail.name = "InternationalAvailabilityDetail"
-	_lien(panel, Rect2(x, 62, 300, 40), "Préparer les absences →" if absents > 0 else "Fenêtres internationales →", ouvrir, "InternationalAvailabilityOpen", 20)
+	var libelle := "Préparer les absences →" if absents > 0 else "Fenêtres internationales →"
+	var place := minf(300.0, droite - x)
+	if Reperes.largeur(libelle, 20) > place: libelle = "Absences →" if absents > 0 else "Fenêtres →"
+	_lien(panel, Rect2(x, 62, place, 40), libelle, ouvrir, "InternationalAvailabilityOpen", 20).tooltip_text = "Préparer les absences" if absents > 0 else "Fenêtres internationales"
 
 ## Date courte « 21/11 » d'une rencontre (vide sans date ISO).
 func _short_date(fixture: Dictionary) -> String:
