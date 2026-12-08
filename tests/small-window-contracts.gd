@@ -14,6 +14,7 @@ class Host extends Control:
 	func _prepare_dialog(dialog: AcceptDialog, width: int) -> void: Dialogs.prepare(dialog,width,C.GOLD)
 	func _live() -> Dictionary: return {}
 	func _command(_command: String, _payload: Dictionary) -> void: pass
+	func _has_career() -> bool: return false
 	func _set_display_mode(_mode: int) -> void: pass
 var output := OS.get_environment("CD_SMALL_CONTRACT_OUTPUT")
 var reports: Array = []
