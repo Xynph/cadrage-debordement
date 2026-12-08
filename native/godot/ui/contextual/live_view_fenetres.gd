@@ -286,9 +286,15 @@ func fermer_fenetre() -> void:
 # --- Statistiques détaillées du match (lien « Stats » de la barre du match 2D) ---------------------------------------
 
 ## Grande fenêtre des statistiques par-dessus le match (✕, Échap, clic à côté) : le match continue derrière, les
-## chiffres suivent l'image (jamais en avance sur le terrain 2D).
+## chiffres suivent l'image (jamais en avance sur elle, jamais en recul).
+const STATS_MEMOIRE := &"match_stats_memoire"
+## Temps laissé à la fiche du club adverse avant de répartir sans ses qualités.
+const STATS_ATTENTE_MS := 8000
+const Stats = preload("res://ui/contextual/match_stats_detail.gd")
+const FicheClubStats = preload("res://ui/immersive08/club_sheet_canvas.gd")
+
 func ouvrir_fenetre_stats_detail() -> void:
-	var Stats: Script = load("res://ui/contextual/match_stats_detail.gd")
+	_demander_fiche_adverse()
 	var d := _donnees_stats()
 	if d.is_empty(): return
 	# Échelle de la taille actuelle de l'écran (le jeu a pu changer de taille depuis le coup d'envoi) : la page tient
@@ -297,56 +303,130 @@ func ouvrir_fenetre_stats_detail() -> void:
 	C.configure(ecran.y, ecran.x)
 	var fond := _ouvrir_fenetre(Stats.NOM, "", Stats.LARGEUR, Stats.HAUTEUR, false)
 	Stats.construire(fond, d)
-	# La croix reste au-dessus du contenu.
-	var croix := fond.find_child(Stats.NOM + "Fermer", false, false)
-	if croix != null: fond.move_child(croix, -1)
+	var jeu: Control = app
+	# La croix reste au-dessus du contenu ; elle ferme la fenêtre d'un seul clic, mini-fiche comprise (retirée à l'appui).
+	var croix := fond.find_child(Stats.NOM + "Fermer", false, false) as Button
+	if croix != null:
+		fond.move_child(croix, -1)
+		croix.button_down.connect(func(): _fermer_fiche_stats(jeu))
+	# La mini-fiche ouverte d'ici part avec la fenêtre (Échap, remplacement, causerie).
+	fond.tree_exiting.connect(func(): _fermer_fiche_stats(jeu))
 	var veille := Timer.new()
 	veille.name = "MatchStatsDetailVeille"
-	veille.wait_time = 0.4
+	veille.wait_time = 0.2
 	veille.autostart = true
 	veille.ignore_time_scale = true
 	fond.add_child(veille)
-	fond.set_meta("signature", Stats.signature(_montre()))
+	fond.set_meta("signature", Stats.signature(d))
 	veille.timeout.connect(func():
-		# Lecture seule du dernier état reçu : la fenêtre suit l'image même pendant la minute en route.
-		if not is_instance_valid(fond): return
-		var sig: String = Stats.signature(_montre())
-		if sig == str(fond.get_meta("signature", "")): return
+		# Pas de redessin entre l'appui et le relâchement : le clic sur un nom serait perdu.
+		if not is_instance_valid(fond) or bool(app.get("pointer_held")): return
+		_demander_fiche_adverse()
+		_completer_fiche_stats()
 		var nouvelles := _donnees_stats()
-		if nouvelles.is_empty(): return
-		fond.set_meta("signature", sig)
-		Stats.actualiser(fond, nouvelles))
+		if nouvelles.is_empty() or Stats.signature(nouvelles) == str(fond.get_meta("signature", "")): return
+		fond.set_meta("signature", Stats.signature(nouvelles))
+		Stats.actualiser(fond, nouvelles)
+		_rattacher_fiche_stats(fond))
 
-## Données de la fenêtre des statistiques : faits montrés, deux XV (noms, identifiants, notes du match), couleurs.
+func fenetre_stats_ouverte() -> bool:
+	return fenetre_ouverte() and fenetre_hote.find_child(Stats.NOM + "Corps", true, false) != null
+
+## Après-match : la fenêtre des statistiques ne reste jamais par-dessus.
+func ranger_fenetre_stats() -> void:
+	if fenetre_stats_ouverte():
+		_fermer_fiche_stats(app)
+		fermer_fenetre()
+
+## Camp du moteur du club dirigé.
+func _camp_stats(live: Dictionary) -> int:
+	var direct: Variant = live.get("direct")
+	var camp := int(direct.get("camp", 0)) if direct is Dictionary else 0
+	return camp if camp in [0, 1] else 0
+
+func _club_adverse() -> int:
+	var live := _live()
+	var teams: Array = live.get("teams", [])
+	var eux := 1 - _camp_stats(live)
+	return int(float(str(teams[eux].get("id", -1)))) if teams.size() >= 2 and teams[eux] is Dictionary else -1
+
+## Fiche du club adverse (lecture seule, la même que l'avant-match) : mini-fiches et qualités d'avant-match.
+func _demander_fiche_adverse() -> void:
+	var id := _club_adverse()
+	if id < 0 or not FicheClubStats.cached(app, id).is_empty(): return
+	var cle := "%d|%s" % [id, FicheClubStats.stamp(app)]
+	if str(app.get_meta("club_sheet_requested", "")) == cle or bool(app.waiting): return
+	if app._command("club_sheet", {"club": id}): app.set_meta("club_sheet_requested", cle)
+
+## Mémoire du match : borne montrée (elle ne recule pas), qualités figées, répartitions déjà faites, noms.
+func _memoire_stats(live: Dictionary) -> Dictionary:
+	var direct: Variant = live.get("direct")
+	var rencontre := str(direct.get("rencontre", "")) if direct is Dictionary else ""
+	var n: int = (live.get("events", []) as Array).size()
+	var m: Variant = app.get_meta(STATS_MEMOIRE, {})
+	if not (m is Dictionary and str(m.get("rencontre", "?")) == rencontre and n >= int(m.get("n", 0))):
+		m = {"rencontre": rencontre, "n": 0, "limite": 0, "minute": 0, "attribues": {}, "valeurs": {}, "noms": {}, "pret": false, "depuis": Time.get_ticks_msec()}
+		app.set_meta(STATS_MEMOIRE, m)
+	m.n = n
+	return m
+
+## Qualités d'avant-match des deux clubs, lues une fois puis figées pour le match.
+func _figer_qualites(m: Dictionary) -> void:
+	if m.pret: return
+	var id := _club_adverse()
+	var fiche: Dictionary = FicheClubStats.cached(app, id) if id >= 0 else {}
+	if fiche.is_empty() and id >= 0 and Time.get_ticks_msec() - int(m.depuis) < STATS_ATTENTE_MS: return
+	for liste: Variant in [app.model.get("squad", []), fiche.get("squad", [])]:
+		for j: Variant in (liste if liste is Array else []):
+			if not j is Dictionary: continue
+			var pid := Stats.id_texte(j.get("id"))
+			m.valeurs[pid] = Stats.valeurs_de(j)
+			m.noms[pid] = str(j.get("name", ""))
+	m.pret = true
+
+## Premier fait du journal que l'image n'a pas montré. 2D : le fait que le terrain rejoue (ou le dernier joué) ; 3D :
+## les faits de l'action à l'écran ; attente : le temps fort joué. La mémoire ne le laisse jamais reculer.
+func _limite_image(live: Dictionary) -> int:
+	var n: int = (live.get("events", []) as Array).size()
+	if regie == null or not live.get("direct") is Dictionary or regie.between == null: return n
+	if regie.etat == regie.INTER:
+		var terrain: Control = regie.between.terrain
+		var borne: int = regie.between.limite_montree(live)
+		if not terrain.en_retard(): borne = mini(borne, int(terrain.joue_i) + 1)
+		return mini(borne, (regie.montre(live).get("events", []) as Array).size())
+	if regie.etat == regie.JEU:
+		if regie.index < 0 or regie.index >= (regie.tf.get("plans", []) as Array).size(): return 0
+		return (regie.montre(live).get("events", []) as Array).size()
+	if regie.etat == regie.ATTENTE: return int(regie.tf.get("fin", -1)) + 1
+	return regie.between.limite_montree(live)
+
+## Données de la fenêtre des statistiques : faits montrés, deux XV (noms, identifiants), couleurs.
 func _donnees_stats() -> Dictionary:
 	var live := _live()
 	var teams: Array = live.get("teams", [])
 	if teams.size() < 2: return {}
 	var montre := _montre()
 	var direct: Dictionary = montre.get("direct", {}) if montre.get("direct") is Dictionary else {}
-	var camp := int(direct.get("camp", 0))
-	var nous := camp if camp in [0, 1] else 0
-	var Stats: Script = load("res://ui/contextual/match_stats_detail.gd")
-	var notes: Dictionary = direct.get("notes", {}) if direct.get("notes") is Dictionary else {}
+	var nous := _camp_stats(live)
+	var m := _memoire_stats(live)
+	_figer_qualites(m)
+	var events: Array = live.get("events", []) if live.get("events") is Array else []
+	m.limite = clampi(maxi(int(m.limite), _limite_image(live)), 0, events.size())
 	var xv: Array = [[], []]
 	var lineup: Array = montre.get("lineup", []) if montre.get("lineup") is Array else []
 	for j: Variant in lineup.slice(0, 15):
-		var id := str(j.get("id", "")) if j is Dictionary else ""
-		var n: Variant = notes.get(id)
-		xv[0].append({"nom": str(j.get("name", "")) if j is Dictionary else "", "id": id, "note": n.get("note") if n is Dictionary else n})
+		xv[0].append({"nom": str(j.get("name", "")), "id": j.get("id")} if j is Dictionary else {})
 	var eux: Array = direct.get("adversaire", []) if direct.get("adversaire") is Array else []
 	for j: Variant in eux.slice(0, 15):
-		xv[1].append({"nom": str(j.get("nom", "")), "id": str(j.get("joueur", "")), "note": j.get("note")} if j is Dictionary else {})
-	var events: Array = montre.get("events", []) if montre.get("events") is Array else []
-	var clic := func(id: String, source: String, ancre: Control) -> void:
-		var MiniFiche: Script = _mini_fiche()
-		# Même joueur recliqué (son nom a pu être redessiné entre-temps) : la mini-fiche se ferme.
-		var ouverte: Control = MiniFiche.actuelle(app)
-		if ouverte != null and str(ouverte.get_meta("player_id", "")) == id:
-			MiniFiche.cacher(app)
-			return
-		var fiche: Control = MiniFiche.montrer(app, id, source, ancre)
-		if fiche != null: fiche.z_index = 200
+		xv[1].append({"nom": str(j.get("nom", "")), "id": j.get("joueur")} if j is Dictionary else {})
+	# Noms gardés pour le match : un exclu ou un sorti ne perd pas le sien.
+	for liste: Variant in [lineup, montre.get("reserves", [])]:
+		for j: Variant in (liste if liste is Array else []):
+			if j is Dictionary: m.noms[Stats.id_texte(j.get("id"))] = str(j.get("name", ""))
+	for j: Variant in eux:
+		if j is Dictionary and not str(j.get("nom", "")).is_empty(): m.noms[Stats.id_texte(j.get("joueur"))] = str(j.nom)
+	var jeu: Control = app
+	var clic := func(id: String, source: String, ancre: Control) -> void: _clic_nom_stats(jeu, id, source, ancre)
 	var clubs: Array = []
 	var teintes: Array = []
 	for k in 2:
@@ -357,8 +437,76 @@ func _donnees_stats() -> Dictionary:
 		teintes.append(Color.from_hsv(brute.h, maxf(brute.s, .72), maxf(brute.v, .82)) if brute.s > .15 else brute)
 	# Couleurs trop proches : l'adversaire passe en bleu franc.
 	if Vector3(teintes[0].r - teintes[1].r, teintes[0].g - teintes[1].g, teintes[0].b - teintes[1].b).length() < 0.35: teintes[1] = Color("55a6ee")
-	var minute := str(direct.get("horlogeMontree", "")).get_slice(":", 0).replace("′", "").replace("’", "").replace("'", "").strip_edges()
-	return Stats.donnees(events, nous, xv, teintes, clubs, minute + "’" if not minute.is_empty() else "%d’" % int(montre.get("minute", 0)), clic)
+	var texte := str(direct.get("horlogeMontree", "")).get_slice(":", 0).replace("′", "").replace("’", "").replace("'", "").strip_edges()
+	m.minute = maxi(int(m.minute), texte.to_int() if not texte.is_empty() else int(montre.get("minute", 0)))
+	# Un choix attend, moteur arrêté, et la fenêtre le cache.
+	var decision: bool = regie != null and regie.etat == regie.INTER and (not regie.arret.is_empty() or (not regie._arret_attendu.is_empty() and bool(live.get("paused", false))))
+	return Stats.donnees(events.slice(0, m.limite), nous, xv, teintes, clubs, "%d’" % int(m.minute), clic,
+		{"valeurs": m.valeurs, "attribues": m.attribues, "deduire": m.pret, "noms": m.noms, "decision": decision, "fermer": fermer_fenetre})
+
+## Clic sur un nom de la fenêtre : sa mini-fiche, pour les deux équipes ; recliqué, elle se ferme.
+func _clic_nom_stats(jeu: Control, id: String, source: String, ancre: Control) -> void:
+	var MiniFiche: Script = _mini_fiche()
+	var ouverte: Control = MiniFiche.actuelle(jeu)
+	var fermee: Variant = jeu.get_meta("carte_fermee_clic") if jeu.has_meta("carte_fermee_clic") else null
+	if fermee is Dictionary and fermee.get("ancre", null) == ancre and Time.get_ticks_msec() - int(fermee.get("t", 0)) < 250:
+		jeu.remove_meta("carte_fermee_clic")
+		return
+	if ouverte != null and str(ouverte.get_meta("player_id", "")) == id:
+		MiniFiche.cacher(jeu)
+		return
+	_montrer_fiche_stats(id, source, ancre)
+
+func _montrer_fiche_stats(id: String, source: String, ancre: Control) -> void:
+	var MiniFiche: Script = _mini_fiche()
+	var fiche: Control = MiniFiche.montrer(app, id, source, ancre)
+	if fiche == null:
+		# Fiche du club pas (encore) lue : ce que le match en dit ; elle sera complétée à l'arrivée.
+		fiche = MiniFiche.poser(app, _joueur_du_match(id), source, id, ancre)
+		if fiche != null: fiche.set_meta("repli", true)
+	if fiche == null: return
+	fiche.z_index = 200
+	fiche.set_meta("stats_source", source)
+	# Échap la ferme avant la fenêtre (ui/petite_fenetre.gd).
+	var jeu: Control = app
+	PetiteFenetre.enregistrer(fiche, func(): MiniFiche.cacher(jeu))
+
+func _joueur_du_match(id: String) -> Dictionary:
+	var live := _live()
+	var nous := _camp_stats(live)
+	var teams: Array = live.get("teams", [])
+	var direct: Dictionary = live.get("direct", {}) if live.get("direct") is Dictionary else {}
+	var joueur := {"id": id, "name": str(app.get_meta(STATS_MEMOIRE, {}).get("noms", {}).get(id, "—"))}
+	if teams.size() >= 2 and teams[1 - nous] is Dictionary: joueur["club"] = S.G.club_name(_club_complet(teams[1 - nous]))
+	for j: Variant in (direct.get("adversaire", []) if direct.get("adversaire") is Array else []):
+		if j is Dictionary and Stats.id_texte(j.get("joueur")) == id:
+			joueur["name"] = str(j.get("nom", joueur.name))
+			joueur["pos"] = str(j.get("poste", ""))
+	return joueur
+
+## La fiche du club est arrivée : la mini-fiche ouverte « sur le match » devient la vraie.
+func _completer_fiche_stats() -> void:
+	var ouverte: Control = _mini_fiche().actuelle(app)
+	if ouverte == null or not ouverte.has_meta("repli"): return
+	var id := str(ouverte.get_meta("player_id", ""))
+	var source := str(ouverte.get_meta("stats_source", "adverse"))
+	var ancre: Variant = ouverte.get_meta("ancre", null)
+	if not is_instance_valid(ancre) or load("res://ui/immersive08/fiche_commune.gd").trouver(app, id, source).is_empty(): return
+	_montrer_fiche_stats(id, source, ancre)
+
+## La fenêtre redessinée a de nouveaux noms : la mini-fiche ouverte se rattache au sien.
+func _rattacher_fiche_stats(fond: Control) -> void:
+	var ouverte: Control = _mini_fiche().actuelle(app)
+	if ouverte == null or not ouverte.has_meta("stats_source"): return
+	for b: Node in fond.find_children("*", "Button", true, false):
+		if b.has_meta("player_id") and str(b.get_meta("player_id")) == str(ouverte.get_meta("player_id", "")):
+			ouverte.set_meta("ancre", b)
+			return
+
+func _fermer_fiche_stats(jeu: Control) -> void:
+	if not is_instance_valid(jeu): return
+	var ouverte: Control = _mini_fiche().actuelle(jeu)
+	if ouverte != null and ouverte.has_meta("stats_source"): _mini_fiche().cacher(jeu)
 
 # --- Idée FM27 n° 33 : consignes en petite fenêtre, le match continue derrière ------------------------------------
 

@@ -3,10 +3,11 @@ extends RefCounted
 ## côté, jeu au pied sur le terrain, touche par sauteur, rucks par zone et fautes au ruck. Ouverte par-dessus le match
 ## 2D (lien « Stats » de la barre), le match continue derrière et les chiffres suivent l'image.
 ##
-## Chiffres : uniquement les faits du journal du moteur déjà montrés par le terrain 2D (`_montre().events`, voir
-## match_etat_montre.gd). Deux répartitions seulement sont déduites, sans tirage et sans rien renvoyer au moteur :
-## le côté de la mêlée (gauche / droite) d'une pénalité de mêlée et le sauteur d'une touche, d'après les notes du match
-## des joueurs concernés ; leurs totaux sont ceux du journal. Coordonnées en unités du gabarit (2248 × 1230).
+## Chiffres : uniquement les faits du journal du moteur déjà montrés par l'image (borne tenue par
+## live_view_fenetres.gd, elle ne recule jamais). Deux répartitions seulement sont déduites, sans tirage et sans rien
+## renvoyer au moteur : le côté de la mêlée (gauche / droite) d'une pénalité de mêlée et le sauteur d'une touche,
+## d'après les qualités d'avant-match (figées pour le match) des joueurs sur le terrain au moment du fait ; un fait
+## attribué ne change plus. Leurs totaux sont ceux du journal. Coordonnées en unités du gabarit (2248 × 1230).
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -35,6 +36,9 @@ const FAUTES_RUCK := [["ruck-offside", "Hors-jeu"], ["ruck-side-entry", "Entrée
 const TOUCHES_AU_PIED := ["direct-touch", "indirect-touch", "penalty-touch", "period-end"]
 ## Sauteurs (numéro → poids de départ) : les deux deuxièmes lignes d'abord, puis les troisièmes lignes.
 const SAUTEURS := {4: 1.0, 5: 1.0, 6: 0.55, 7: 0.3, 8: 0.35}
+## Qualités lues pour les deux répartitions déduites ; inconnues : valeur moyenne.
+const QUALITES := {"saut": ["lineoutJump", "jumping"], "melee": ["scrumTechnique", "strength"]}
+const MOYENNE := 60.0
 ## Faits sans effet sur une phase de conquête en cours (lus entre l'annonce et son issue).
 const NEUTRES := ["sub", "tactic", "advantage", "card", "break"]
 
@@ -52,20 +56,60 @@ static func _point(s: Dictionary, cle: String) -> float:
 	var p: Variant = s.get(cle)
 	return float((p as Dictionary).get("x", 50.0)) if p is Dictionary else 50.0
 
+## Qualités d'une ligne de joueur (effectif ou fiche d'un club) : {saut, melee} ; fourchette = son milieu.
+static func valeurs_de(joueur: Dictionary) -> Dictionary:
+	var exactes: Dictionary = joueur.get("attributesV2") if joueur.get("attributesV2") is Dictionary else {}
+	var plages: Dictionary = joueur.get("attributesV2Range") if joueur.get("attributesV2Range") is Dictionary else {}
+	var sortie := {}
+	for cle: String in QUALITES:
+		var total := 0.0
+		var n := 0
+		for q: String in QUALITES[cle]:
+			var v: Variant = exactes.get(q)
+			var p: Variant = plages.get(q)
+			if v is float or v is int:
+				total += float(v)
+				n += 1
+			elif p is Dictionary and p.has("min") and p.has("max"):
+				total += (float(p.min) + float(p.max)) / 2.0
+				n += 1
+		sortie[cle] = total / n if n > 0 else MOYENNE
+	return sortie
+
+static func id_texte(v: Variant) -> String:
+	if v == null: return ""
+	return str(int(v)) if v is float and v == floorf(v) else str(v)
+
+static func _valeur(valeurs: Dictionary, id: String, cle: String) -> float:
+	var v: Variant = valeurs.get(id)
+	return float(v.get(cle, MOYENNE)) if v is Dictionary else MOYENNE
+
 ## Chiffres du match d'après les faits `events` (déjà bornés à l'image). `nous` : camp du moteur du club dirigé ;
-## `notes` : [[15 notes de notre XV], [15 notes du leur]] (numéro − 1), pour les deux répartitions déduites.
+## `valeurs` : {id: {saut, melee}} d'avant-match ; `attribues` : répartitions déjà faites (complété ici, jamais réécrit) ;
+## `deduire` faux tant que les qualités ne sont pas lues ; `depart` : les deux XV avant le premier fait.
 ## Camps du résultat : 0 = nous, 1 = eux.
-static func releve(events: Array, nous: int, notes: Array) -> Dictionary:
+static func releve(events: Array, nous: int, valeurs: Dictionary = {}, attribues: Dictionary = {}, deduire: bool = true, depart: Array = []) -> Dictionary:
 	var r := {"melee": {"total": [[0, 0], [0, 0]], "pen": [0, 0], "liste": []},
-		"touche": {"total": [[0, 0], [0, 0]], "lanceur": [[0, 0, 0], [0, 0, 0]]},
+		"touche": {"total": [[0, 0], [0, 0]], "lanceur": [[0, 0, 0], [0, 0, 0]], "lanceurs": [{}, {}]},
 		"pied": [], "rucks": {"contacts": [[0, 0, 0, 0], [0, 0, 0, 0]], "grattes": [[0, 0, 0, 0], [0, 0, 0, 0]], "fautes": []}}
 	var fautes := {}
 	for f: Array in FAUTES_RUCK: fautes[f[0]] = [0, 0]
-	var sauts: Array = []
+	# Qui est à chaque poste au fait lu (`scene.on`) ; un exclu garde son nom, marqué absent.
+	var postes: Array = [[], []]
+	var presents: Array = [[], []]
+	for camp in 2:
+		var xv: Array = depart[camp] if camp < depart.size() and depart[camp] is Array else []
+		for n in 15:
+			postes[camp].append(str(xv[n]) if n < xv.size() else "")
+			presents[camp].append(not str(postes[camp][n]).is_empty())
+	var etat := {"postes": postes, "presents": presents, "valeurs": valeurs, "attribues": attribues, "deduire": deduire,
+		"balles": [{}, {}], "parts": [{}, {}], "cotes": [[0, 0], [0, 0]]}
 	var attente := {}
-	for e: Variant in events:
+	for i in events.size():
+		var e: Variant = events[i]
 		if not e is Dictionary or not (e as Dictionary).get("scene") is Dictionary: continue
 		var s: Dictionary = e.scene
+		_suivre_postes(etat, s.get("on"), nous)
 		var kind := str(s.get("kind", ""))
 		var type := str(e.get("type", ""))
 		var t := int(s.get("team", -1))
@@ -89,19 +133,27 @@ static func releve(events: Array, nous: int, notes: Array) -> Dictionary:
 			elif kind == "message" and str(s.get("loi", "")) == "coup-franc": issue = "coup_franc"
 			if not issue.is_empty():
 				var a := int(attente.k)
-				if str(attente.kind) == "scrum": _melee(r, a, float(attente.x), issue, int(attente.min))
+				if str(attente.kind) == "scrum":
+					_melee(r, a, float(attente.x), issue, int(attente.min))
+					if issue in ["pen_nous", "pen_eux"]: _cote_melee(etat, i, 0 if issue == "pen_nous" else 1)
 				else:
 					r.touche.total[a][0] += 1
 					r.touche.lanceur[a][1] += 1
+					# Lancer du talonneur sur le terrain à ce moment-là.
+					var lanceur := str(postes[a][1]) if presents[a][1] else ""
+					var sien: Array = r.touche.lanceurs[a].get(lanceur, [0, 0])
+					sien[1] += 1
 					match issue:
 						"gagnee":
 							r.touche.total[a][1] += 1
 							r.touche.lanceur[a][0] += 1
-							sauts.append([a, 1])
+							sien[0] += 1
+							_sauter(etat, i, a, 1)
 						"volee":
-							sauts.append([a, 2])
-							sauts.append([1 - a, 3])
+							_sauter(etat, i, a, 2)
+							_sauter(etat, i, 1 - a, 3)
 						"pas_droit": r.touche.lanceur[a][2] += 1
+					if not lanceur.is_empty(): r.touche.lanceurs[a][lanceur] = sien
 				attente = {}
 			elif not kind in NEUTRES and kind != "message": attente = {}
 			elif kind == "message" and not str(s.get("loi", "")).is_empty(): attente = {}
@@ -120,35 +172,82 @@ static func releve(events: Array, nous: int, notes: Array) -> Dictionary:
 				# Pénalité pour `k` : la faute est de l'autre camp.
 				if fautes.has(detail): fautes[detail][1 - k] += 1
 	for f: Array in FAUTES_RUCK: r.rucks.fautes.append([f[1], fautes[f[0]][0], fautes[f[0]][1]])
-	# Côté de la mêlée : notre 1 face à leur 3 à gauche, notre 3 face à leur 1 à droite. Une pénalité pour nous va du
-	# côté où notre pilier domine le plus (notes du match), une pénalité contre du côté où il est dominé.
-	var n_nous: Array = notes[0] if notes.size() > 0 else []
-	var n_eux: Array = notes[1] if notes.size() > 1 else []
-	var ecart_g := _note(n_nous, 0) - _note(n_eux, 2)
-	var ecart_d := _note(n_nous, 2) - _note(n_eux, 0)
-	var pour := _repartir(int(r.melee.pen[0]), [maxf(.2, 1.0 + ecart_g), maxf(.2, 1.0 + ecart_d)])
-	var contre := _repartir(int(r.melee.pen[1]), [maxf(.2, 1.0 - ecart_g), maxf(.2, 1.0 - ecart_d)])
-	r.melee["gauche"] = [pour[0], contre[0]]
-	r.melee["droite"] = [pour[1], contre[1]]
-	# Sauteurs : chaque ballon de touche (pris, perdu, contré) va, dans l'ordre du match, au sauteur le plus en retard
-	# sur sa part (poids du poste × note du match).
-	var sauteurs: Array = [[], []]
-	for camp in 2:
-		var nums: Array = SAUTEURS.keys()
-		var poids: Array = []
-		for num: int in nums: poids.append(float(SAUTEURS[num]) * pow(maxf(1.0, _note(notes[camp] if notes.size() > camp else [], num - 1)) / 6.5, 2.0))
-		var compte: Array = []
-		for num: int in nums: compte.append([num, 0, 0, 0])
-		var parts: Array = []
-		for num: int in nums: parts.append(0)
-		for saut: Array in sauts:
-			if int(saut[0]) != camp: continue
-			var j := _suivant(poids, parts)
-			parts[j] += 1
-			compte[j][int(saut[1])] += 1
-		sauteurs[camp] = compte
-	r.touche["sauteurs"] = sauteurs
+	r.melee["gauche"] = [etat.cotes[0][0], etat.cotes[0][1]]
+	r.melee["droite"] = [etat.cotes[1][0], etat.cotes[1][1]]
+	r.touche["sauteurs"] = [_lignes_sauteurs(etat, 0), _lignes_sauteurs(etat, 1)]
+	r["postes"] = postes
+	r["presents"] = presents
 	return r
+
+static func _suivre_postes(etat: Dictionary, on: Variant, nous: int) -> void:
+	if not on is Array or (on as Array).size() < 2: return
+	for camp in 2:
+		var liste: Variant = on[nous if camp == 0 else 1 - nous]
+		if not liste is Array: continue
+		for n in mini(15, (liste as Array).size()):
+			var id := id_texte(liste[n])
+			etat.presents[camp][n] = not id.is_empty()
+			if not id.is_empty(): etat.postes[camp][n] = id
+
+## Ballon de touche du fait `i` (colonne 1 pris, 2 perdu, 3 contré) : au sauteur sur le terrain le plus en retard sur
+## la part de son maillot (poids du poste × qualités de saut), dans l'ordre du match.
+static func _sauter(etat: Dictionary, i: int, camp: int, colonne: int) -> void:
+	var cle := "t%d:%d" % [i, camp]
+	var choix: Array = etat.attribues.get(cle, [])
+	if choix.is_empty():
+		if not etat.deduire: return
+		var nums: Array = []
+		var poids: Array = []
+		var parts: Array = []
+		for num: int in SAUTEURS:
+			if not etat.presents[camp][num - 1]: continue
+			nums.append(num)
+			poids.append(float(SAUTEURS[num]) * pow(_valeur(etat.valeurs, str(etat.postes[camp][num - 1]), "saut") / MOYENNE, 3.0))
+			parts.append(int(etat.parts[camp].get(num, 0)))
+		if nums.is_empty(): return
+		var j := _suivant(poids, parts)
+		choix = [str(etat.postes[camp][nums[j] - 1]), nums[j]]
+		etat.attribues[cle] = choix
+	var num := int(choix[1])
+	etat.parts[camp][num] = int(etat.parts[camp].get(num, 0)) + 1
+	var balles: Array = etat.balles[camp].get(str(choix[0]), [num, 0, 0, 0])
+	balles[colonne] += 1
+	etat.balles[camp][str(choix[0])] = balles
+
+## Côté d'une pénalité de mêlée (`pour` : 0 pour nous, 1 contre) : notre 1 face à leur 3 à gauche, notre 3 face à leur 1
+## à droite ; elle va du côté où notre pilier domine le plus (pour) ou est le plus dominé (contre).
+static func _cote_melee(etat: Dictionary, i: int, pour: int) -> void:
+	var cle := "m%d" % i
+	var cote := int(etat.attribues.get(cle, -1))
+	if cote < 0:
+		if not etat.deduire: return
+		var v := func(camp: int, n: int) -> float: return _valeur(etat.valeurs, str(etat.postes[camp][n]), "melee") if etat.presents[camp][n] else MOYENNE
+		var signe := 1.0 if pour == 0 else -1.0
+		var gauche: float = (v.call(0, 0) - v.call(1, 2)) / 10.0
+		var droite: float = (v.call(0, 2) - v.call(1, 0)) / 10.0
+		cote = _suivant([maxf(.2, 1.0 + signe * gauche), maxf(.2, 1.0 + signe * droite)], [etat.cotes[0][pour], etat.cotes[1][pour]])
+		etat.attribues[cle] = cote
+	etat.cotes[cote][pour] += 1
+
+## Lignes de la touche d'un camp : [maillot, pris, perdus, contrés, id, sur le terrain] ; les cinq postes de sauteurs, puis
+## tout joueur sorti qui a pris des ballons (ils restent à lui).
+static func _lignes_sauteurs(etat: Dictionary, camp: int) -> Array:
+	var la := {}
+	for n in 15:
+		if etat.presents[camp][n]: la[str(etat.postes[camp][n])] = true
+	var lignes: Array = []
+	var vus := {}
+	for num: int in SAUTEURS:
+		var id := str(etat.postes[camp][num - 1])
+		var b: Array = [num, 0, 0, 0] if vus.has(id) else etat.balles[camp].get(id, [num, 0, 0, 0])
+		lignes.append([num, b[1], b[2], b[3], id, bool(etat.presents[camp][num - 1])])
+		vus[id] = true
+	for id: String in etat.balles[camp]:
+		if vus.has(id): continue
+		var b: Array = etat.balles[camp][id]
+		lignes.append([b[0], b[1], b[2], b[3], id, la.has(id)])
+	lignes.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[5] and not b[5]))
+	return lignes
 
 static func _melee(r: Dictionary, k: int, x: float, issue: String, minute: int) -> void:
 	r.melee.total[k][0] += 1
@@ -157,16 +256,6 @@ static func _melee(r: Dictionary, k: int, x: float, issue: String, minute: int) 
 	if issue == "pen_eux": r.melee.pen[1] += 1
 	r.melee.liste.append([x, k, issue, minute])
 
-static func _note(notes: Array, i: int) -> float:
-	return float(notes[i]) if i < notes.size() and (notes[i] is float or notes[i] is int) else 6.0
-
-## Répartit `n` unités selon `poids` (méthode des plus forts quotients, égalité : le premier) : stable et sans tirage.
-static func _repartir(n: int, poids: Array) -> Array:
-	var parts: Array = []
-	for p: Variant in poids: parts.append(0)
-	for u in n: parts[_suivant(poids, parts)] += 1
-	return parts
-
 ## Rang qui reçoit l'unité suivante : le plus fort quotient poids / (parts + 1), le premier à égalité.
 static func _suivant(poids: Array, parts: Array) -> int:
 	var meilleur := 0
@@ -174,11 +263,9 @@ static func _suivant(poids: Array, parts: Array) -> int:
 		if float(poids[j]) / (parts[j] + 1.0) > float(poids[meilleur]) / (parts[meilleur] + 1.0): meilleur = j
 	return meilleur
 
-## Empreinte de ce que la fenêtre montre : elle se redessine quand l'image avance.
-static func signature(montre: Dictionary) -> String:
-	var events: Array = montre.get("events", []) if montre.get("events") is Array else []
-	var direct: Dictionary = montre.get("direct", {}) if montre.get("direct") is Dictionary else {}
-	return "%d|%s|%s" % [events.size(), str(direct.get("horlogeMontree", "")), str(montre.get("lineup", []).size())]
+## Empreinte de ce que la fenêtre montre : elle se redessine seulement quand un chiffre ou un nom change.
+static func signature(d: Dictionary) -> String:
+	return str(hash(JSON.stringify([d.limite, d.minute, d.decision, d.melee, d.touche, d.pied, d.rucks, d.ids, d.noms, d.presents])))
 
 # --- Dessin ----------------------------------------------------------------------------------------------------------
 
@@ -228,18 +315,16 @@ static func _encre_sur(c: Color) -> Color:
 	return Color("14181a") if c.get_luminance() > 0.55 else Color.WHITE
 
 ## Nom d'un joueur : un clic ouvre (ou referme) sa mini-fiche, comme ailleurs en match. `zone` : rectangle du nom.
-static func _nom_cliquable(corps: Control, d: Dictionary, camp: int, rang: int, zone: Rect2) -> void:
-	var ids: Array = d.ids[camp]
-	var id := str(ids[rang]) if rang < ids.size() else ""
+static func _nom_cliquable(corps: Control, d: Dictionary, camp: int, id: String, nom: String, nom_noeud: String, zone: Rect2) -> void:
 	var clic: Callable = d.get("clic", Callable())
 	if id.is_empty() or not clic.is_valid(): return
 	var b := Button.new()
-	b.name = NOM + "Nom_%d_%d" % [camp, rang + 1]
+	b.name = NOM + nom_noeud
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for etat: String in ["normal", "focus", "hover", "pressed"]: b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
-	b.accessibility_name = str(d.noms[camp][rang])
+	b.accessibility_name = nom
 	b.set_meta("player_id", id)
 	b.pressed.connect(func(): clic.call(id, "squad" if camp == 0 else "adverse", b))
 	corps.add_child(b)
@@ -279,20 +364,29 @@ static func actualiser(fond: Panel, d: Dictionary) -> void:
 	if croix != null: fond.move_child(croix, -1)
 
 ## Données de la fenêtre : relevé du match montré, noms et identifiants des deux XV, couleurs, minute.
-## `xv` : [[15 × {nom, id, note}], [15 × …]] (nous, eux) ; `clic(id, source, ancre)` : mini-fiche.
-static func donnees(events: Array, nous: int, xv: Array, teintes: Array, clubs: Array, minute: String, clic: Callable = Callable()) -> Dictionary:
-	var noms: Array = [[], []]
-	var ids: Array = [[], []]
-	var notes: Array = [[], []]
+## `xv` : [[15 × {nom, id}], [15 × …]] (nous, eux) ; `clic(id, source, ancre)` : mini-fiche ; `suite` : {valeurs,
+## attribues, deduire, noms {id: nom}, decision, fermer}.
+static func donnees(events: Array, nous: int, xv: Array, teintes: Array, clubs: Array, minute: String, clic: Callable = Callable(), suite: Dictionary = {}) -> Dictionary:
+	var depart: Array = [[], []]
+	var connus: Dictionary = (suite.get("noms", {}) as Dictionary).duplicate()
 	for camp in 2:
 		var liste: Array = xv[camp] if camp < xv.size() and xv[camp] is Array else []
 		for n in 15:
 			var j: Dictionary = liste[n] if n < liste.size() and liste[n] is Dictionary else {}
-			noms[camp].append(nom_court(str(j.get("nom", ""))))
-			ids[camp].append(str(j.get("id", "")))
-			notes[camp].append(j.get("note"))
-	var d := releve(events, nous, notes)
-	d.merge({"noms": noms, "ids": ids, "teintes": teintes, "clubs": clubs, "minute": minute, "clic": clic}, true)
+			var id := id_texte(j.get("id"))
+			depart[camp].append(id)
+			if not id.is_empty() and str(connus.get(id, "")).is_empty(): connus[id] = str(j.get("nom", ""))
+	var d := releve(events, nous, suite.get("valeurs", {}), suite.get("attribues", {}), suite.get("deduire", true), depart)
+	var noms: Array = [[], []]
+	var ids: Array = [[], []]
+	for camp in 2:
+		for n in 15:
+			ids[camp].append(str(d.postes[camp][n]))
+			noms[camp].append(nom_court(str(connus.get(str(d.postes[camp][n]), ""))))
+	var courts := {}
+	for id: String in connus: courts[id] = nom_court(str(connus[id]))
+	d.merge({"noms": noms, "ids": ids, "courts": courts, "teintes": teintes, "clubs": clubs, "minute": minute, "clic": clic,
+		"limite": events.size(), "decision": suite.get("decision", false), "fermer": suite.get("fermer", Callable())}, true)
 	return d
 
 static func _entete(corps: Control, d: Dictionary) -> void:
@@ -302,6 +396,21 @@ static func _entete(corps: Control, d: Dictionary) -> void:
 	t.ops.append(["boite", Rect2(300, 28, 92, 44), Color("2e3438"), 22])
 	var minute := _centre(corps, 346, 60, str(d.minute), 28, ENCRE, 800, 90)
 	minute.name = NOM + "Minute"
+	# Un choix attend derrière la fenêtre : pastille or, un clic la ferme et le panneau de choix apparaît.
+	if d.decision:
+		t.ops.append(["boite", Rect2(416, 26, 178, 48), OR, 24])
+		_centre(corps, 505, 60, "Décision", 28, Color("14181a"), 800, 170)
+		var b := Button.new()
+		b.name = NOM + "Decision"
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		for etat: String in ["normal", "focus", "hover", "pressed"]: b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+		b.accessibility_name = "Décision"
+		var fermer: Callable = d.fermer
+		b.pressed.connect(func(): if fermer.is_valid(): fermer.call_deferred())
+		corps.add_child(b)
+		D.place(b, Rect2(416, 26, 178, 48))
 	var x := LARGEUR - 120.0
 	for k in [1, 0]:
 		var nom := str(d.clubs[k])
@@ -377,7 +486,7 @@ static func _plaque(t: Toile, corps: Control, d: Dictionary, camp: int, rang: in
 	t.ops.append(["boite", Rect2(cx - largeur / 2.0, y, largeur, lh), Color("14181a"), 10])
 	t.ops.append(["boite", Rect2(cx - largeur / 2.0, y if camp == 1 else y + lh - 5, largeur, 5), d.teintes[camp], 2])
 	_centre(corps, cx, y + taille + 4, str(d.noms[camp][rang]), taille, ENCRE, 800, largeur - 8)
-	_nom_cliquable(corps, d, camp, rang, Rect2(cx - largeur / 2.0, y, largeur, lh))
+	_nom_cliquable(corps, d, camp, str(d.ids[camp][rang]), str(d.noms[camp][rang]), "Nom_%d_%d" % [camp, rang + 1], Rect2(cx - largeur / 2.0, y, largeur, lh))
 
 ## Ballons d'un sauteur : pleins verts (pris), rouges (perdus), or (contrés chez eux).
 static func _ballons(t: Toile, cx: float, y: float, prises: int, perdues: int, contres: int, r: float) -> void:
@@ -393,6 +502,46 @@ static func _ballons(t: Toile, cx: float, y: float, prises: int, perdues: int, c
 			pts.append(Vector2(x + cos(a) * r, y + sin(a) * r * 1.35))
 		t.ops.append(["forme", pts, c])
 		x += r * 2.4
+
+## Alignement d'un camp : le lanceur, puis les sauteurs ; un joueur sorti ou exclu garde sa ligne et ses ballons (grisé).
+static func _touche_camp(t: Toile, corps: Control, d: Dictionary, camp: int, cx: float) -> void:
+	var teinte: Color = d.teintes[camp]
+	t.ops.append(["boite", Rect2(cx - 128, 160, 256, 482), HERBE if camp == 0 else HERBE2, 14])
+	t.ops.append(["ligne", Vector2(cx - 128, 244), Vector2(cx + 128, 244), Color.WHITE, 5.0])
+	var talon := str(d.ids[camp][1])
+	_pion(t, corps, Vector2(cx - 86, 206), 26.0, teinte if d.presents[camp][1] else teinte.darkened(.45), 2)
+	var nom := _texte(corps, cx - 52, 204, str(d.noms[camp][1]), 22, ENCRE if d.presents[camp][1] else ENCRE3, 800, 172)
+	nom.name = NOM + "Talonneur_%d" % camp
+	_nom_cliquable(corps, d, camp, talon, str(d.noms[camp][1]), "Nom_%d_2" % camp, Rect2(cx - 54, 180, 176, 30))
+	var sien: Array = d.touche.lanceurs[camp].get(talon, [0, 0])
+	var detail := "%d/%d lancers" % sien
+	# Un autre talonneur a lancé avant lui : ses lancers restent à son nom.
+	for id: String in d.touche.lanceurs[camp]:
+		if id == talon: continue
+		var autre: Array = d.touche.lanceurs[camp][id]
+		detail = "%d/%d · %s %d/%d" % [sien[0], sien[1], str(d.courts.get(id, "")), autre[0], autre[1]]
+	var lancers := _texte(corps, cx - 52, 232, detail, 18, ENCRE2, 700, 172)
+	lancers.name = NOM + "Lancers_%d" % camp
+	var lignes: Array = d.touche.sauteurs[camp]
+	var pas := minf(74.0, 322.0 / maxf(1.0, lignes.size() - 1.0))
+	var e := minf(1.0, pas / 60.0)
+	for i in lignes.size():
+		var s: Array = lignes[i]
+		var num := int(s[0])
+		var id := str(s[4])
+		var y := 288.0 + i * pas
+		var n := int(s[1]) + int(s[2]) + int(s[3])
+		var la: bool = s[5]
+		var qui := str(d.courts.get(id, ""))
+		_pion(t, corps, Vector2(cx - 92, y), 28.0 * e, teinte if la and n > 0 else teinte.darkened(.45), num)
+		var texte := _texte(corps, cx - 54, y - 4, qui if la or id.is_empty() else "↓ " + qui, int(22.0 * maxf(.8, e)), ENCRE if la and n > 0 else ENCRE3, 800, 176)
+		texte.name = NOM + "Sauteur_%d_%d" % [camp, i]
+		var principal := id == str(d.ids[camp][num - 1])
+		_nom_cliquable(corps, d, camp, id, qui, ("Nom_%d_%d" % [camp, num]) if principal else ("Sorti_%d_%d" % [camp, i]), Rect2(cx - 56, y - 28 * e, 180, 30 * e))
+		if n > 0:
+			# Au-delà de dix ballons, ils se resserrent pour rester dans la colonne.
+			var r := minf(8.0 * maxf(.75, e), 72.0 / (n * 1.2))
+			_ballons(t, cx - 54 + r + (n - 1) * r * 1.2, y + 20.0 * maxf(.7, e), int(s[1]), int(s[2]), int(s[3]), r)
 
 ## Zones des rucks : colonnes miroir (nous au-dessus de l'axe, eux en dessous), ballons récupérés en pastilles or.
 static func _zones_rucks(t: Toile, corps: Control, d: Dictionary, zone: Rect2, e: float) -> void:
@@ -468,29 +617,7 @@ static func _page(corps: Control, d: Dictionary) -> void:
 	for camp in 2:
 		var total := _gros(corps, LARGEUR - 136 + camp * 100, 134, "%d/%d" % [d.touche.total[camp][1], d.touche.total[camp][0]], 34, d.teintes[camp].lightened(.25), 100, HORIZONTAL_ALIGNMENT_RIGHT)
 		total.name = NOM + "Touche_%d" % camp
-	for camp in 2:
-		var cx := xt + 130.0 + camp * 272.0
-		t.ops.append(["boite", Rect2(cx - 128, 160, 256, 470), HERBE if camp == 0 else HERBE2, 14])
-		t.ops.append(["ligne", Vector2(cx - 128, 244), Vector2(cx + 128, 244), Color.WHITE, 5.0])
-		_pion(t, corps, Vector2(cx - 86, 206), 26.0, d.teintes[camp], 2)
-		_texte(corps, cx - 52, 204, str(d.noms[camp][1]), 22, ENCRE, 800, 172)
-		_nom_cliquable(corps, d, camp, 1, Rect2(cx - 54, 180, 176, 30))
-		var lancers := _texte(corps, cx - 52, 232, "%d/%d lancers" % [d.touche.lanceur[camp][0], d.touche.lanceur[camp][1]], 18, ENCRE2, 700, 172)
-		lancers.name = NOM + "Lancers_%d" % camp
-		var i := 0
-		for s: Array in d.touche.sauteurs[camp]:
-			var num := int(s[0])
-			var y := 288.0 + i * 74.0
-			var actif := int(s[1]) + int(s[2]) + int(s[3]) > 0
-			_pion(t, corps, Vector2(cx - 92, y), 28.0, d.teintes[camp] if actif else (d.teintes[camp] as Color).darkened(.45), num)
-			_texte(corps, cx - 54, y - 4, str(d.noms[camp][num - 1]), 22, ENCRE if actif else ENCRE3, 800, 176)
-			_nom_cliquable(corps, d, camp, num - 1, Rect2(cx - 56, y - 28, 180, 30))
-			if actif:
-				var n := int(s[1]) + int(s[2]) + int(s[3])
-				# Au-delà de dix ballons, ils se resserrent pour rester dans la colonne.
-				var r := 8.0 if n <= 9 else 72.0 / (n * 1.2)
-				_ballons(t, cx - 54 + r + (n - 1) * r * 1.2, y + 20, int(s[1]), int(s[2]), int(s[3]), r)
-			i += 1
+	for camp in 2: _touche_camp(t, corps, d, camp, xt + 130.0 + camp * 272.0)
 	_legende(corps, t, xt + 4, 668, [["rond", VERT, "Prise"], ["rond", OR, "Contre"], ["rond", ROUGE, "Perdue"]])
 	# Centre : le jeu au pied sur le terrain.
 	var largeur := xt - 24 - 600 - 48
@@ -515,7 +642,8 @@ static func _page(corps: Control, d: Dictionary) -> void:
 		nombre.name = NOM + "Pied_%d" % camp
 	# Bas : rucks (zones puis fautes) et mêlées sur la longueur.
 	t.ops.append(["ligne", Vector2(624, 694), Vector2(624 + largeur, 694), FILET, 2.0])
-	_gros(corps, 624, 742, "RUCKS", 34)
+	var contact := _gros(corps, 624, 742, "AU CONTACT", 34)
+	contact.name = NOM + "AuContact"
 	_zones_rucks(t, corps, d, Rect2(624, 766, largeur, 318), 0.7)
 	_gros(corps, xt, 742, "FAUTES AU RUCK", 28)
 	_fautes_rucks(t, corps, d, xt - 6, 776, 548, 52, 20)

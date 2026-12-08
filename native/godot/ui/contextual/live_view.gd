@@ -220,6 +220,10 @@ func _process(_delta: float) -> void:
 
 func update_frame(value: Dictionary) -> void:
 	model = value
+	# Fiche du club adverse demandée par la fenêtre des statistiques : gardée avant que la réponse suivante l'efface.
+	if value.get("clubSheet") is Dictionary: FicheClubStats.cached(app, -1)
+	# Match rapide : le moteur n'est libre qu'entre deux réponses, la demande part là.
+	elif fenetre_stats_ouverte(): _demander_fiche_adverse.call_deferred()
 	if not is_node_ready(): return
 	var live := _live()
 	var teams: Array = live.get("teams", [{}, {}])
@@ -393,6 +397,7 @@ func _suivre_apres_match() -> void:
 		apres_match.visible = fini
 		if fini: apres_match.update_frame(model)
 	_fin_montree = fini
+	if fini: ranger_fenetre_stats()
 	_suivre_rendu_3d()
 
 ## La scène 3D n'est rendue que si elle peut se voir : ni après-match par-dessus, ni écran intermédiaire posé à fond sur
