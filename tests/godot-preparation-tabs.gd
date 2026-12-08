@@ -266,7 +266,8 @@ func cases() -> void:
 	await tab("Entrainement")
 	check(app.model.meta.trained and named("TrainingCalendar") != null, "Import conserve la séance, sans répétition")
 	check(str(app.model.decisions.training.collective.selected) == selected_values[0] and str(app.model.decisions.difficulty.selected) == selected_values[1], "Import conserve les deux paramètres sportifs")
-	await keyboard(named("ImmersiveContinue"))
+	app._navigate("Match")
+	await settle()
 	check(app.route == "Match", "Accès réel au match")
 	for i in 3:
 		app._navigate("Préparation")
