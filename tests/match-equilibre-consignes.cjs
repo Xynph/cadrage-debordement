@@ -22,7 +22,7 @@ try {
     const neuve=JSON.parse(JSON.stringify(l));delete neuve.pilotage;delete neuve.equilibreVersion;initPilotage(neuve);
     return {v:l.equilibreVersion,etat:l.pilotage.equilibre,ancien:[copie.equilibreVersion??null,copie.pilotage.equilibre??null],neuf:neuve.equilibreVersion}`);
   assert.equal(marque.v, 1, 'match du manager marqué');
-  assert.deepEqual(marque.etat, { vus: {}, contres: {} });
+  assert.deepEqual(marque.etat, { usage: {}, contres: {} });
   assert.deepEqual(marque.ancien, [null, null], 'ligne de journal sans equilibreTactique : règles d’avant, aucun champ ajouté');
   assert.equal(marque.neuf, 1);
   vm.run('globalThis.__base=JSON.stringify(S.live);');
@@ -43,11 +43,26 @@ try {
   assert.deepEqual(rangs.ancien, [1, 1, 1, 1, 1, 1], 'match non marqué : règles d’avant');
 
   // 3. Contre du banc adverse : repérage après un délai, plus tôt et plus complet avec un bon staff, sans retour.
-  const contre = niveau => lire(`const l=JSON.parse(__base),u=l.userSide;S.live=l;l.pilotage.adversaire.niveau=${niveau};
-    l.pilotage.consignes.coupsEnvoi='longs';l.pilotage.depuis.coupsEnvoi=0;const suivi=[];
-    for(let m=0;m<=80;m+=5){l.minute=m;equilibreRevue(l);suivi.push(Math.round(equilibreFacteur(l,u,'coupsEnvoi')*1000)/1000)}
-    return {suivi,contre:l.pilotage.equilibre.contres['coupsEnvoi=longs']||null}`);
-  const fort = contre(80), faible = contre(50);
+  // `vaEtVient` : la consigne retirée une minute avant chaque revue (minute 4 de chaque tranche de 5) puis reprise.
+  const contre = (niveau, vaEtVient = false) => lire(`const l=JSON.parse(__base),u=l.userSide,c=l.pilotage.consignes;S.live=l;l.pilotage.adversaire.niveau=${niveau};
+    c.coupsEnvoi='longs';c.cible='aile';const suivi=[],aile=[];
+    for(let m=0;m<=80;m++){l.minute=m;
+      if(${vaEtVient}){const on=m%5!==4;c.coupsEnvoi=on?'longs':'normaux';c.cible=on?'aile':'centre'}
+      equilibreMinute(l);if(m%5===0){equilibreRevue(l);suivi.push(Math.round(equilibreFacteur(l,u,'coupsEnvoi')*1000)/1000);c.cible='aile';aile.push(Math.round(aileForce(l,u)*1000)/1000)}}
+    return {suivi,aile,contre:l.pilotage.equilibre.contres['coupsEnvoi=longs']||null}`);
+  const fort = contre(80), faible = contre(50), fortVa = contre(80, true), faibleVa = contre(50, true);
+  console.log('va-et-vient avant chaque revue : staff fort', fortVa.suivi.join(' '), '· staff faible', faibleVa.suivi.join(' '), '· aile faible', fortVa.aile.join(' '));
+  for (const [v, n] of [[fortVa, fort], [faibleVa, faible]]) {
+    assert.ok(v.contre, 'va-et-vient : l’atout est quand même repéré');
+    // Repérage au hasard du hachage à chaque revue (staff faible : 4 chances sur 10) : seul le staff fort est borné.
+    if (v === fortVa) assert.ok(v.contre.minute <= n.contre.minute + 10, 'va-et-vient : repéré à peine plus tard (' + v.contre.minute + ' contre ' + n.contre.minute + ')');
+    assert.ok(v.aile.at(-1) === n.aile.at(-1) && v.aile[8] < .5, 'va-et-vient : l’adaptation à l’aile faible n’est pas remise à zéro');
+  }
+  // Fin de match « Jouer la montre » choisie tôt : rien de vu avant qu'elle agisse.
+  const montre = lire(`const l=JSON.parse(__base),u=l.userSide;S.live=l;l.pilotage.consignes.finDeMatch='montre';const debut=poidsFin(l,u).debut;
+    for(let m=0;m<debut;m++){l.minute=m;equilibreMinute(l)}const avant=l.pilotage.equilibre.usage.finDeMatch||0;
+    for(let m=debut;m<debut+5;m++){l.minute=m;equilibreMinute(l)}return [avant,l.pilotage.equilibre.usage.finDeMatch]`);
+  assert.deepEqual(montre, [0, 5], 'Jouer la montre : le banc ne la voit qu’une fois active');
   console.log('contre, facteur des coups d’envoi longs toutes les 5 min : staff fort', fort.suivi.join(' '), '· staff faible', faible.suivi.join(' '));
   for (const c of [fort, faible]) {
     assert.ok(c.contre, 'atout repéré dans le match');
@@ -67,6 +82,7 @@ try {
     c.relance='relancer';l.contre={side:1-u,minute:l.minute-1};l.possession=1-u;r.deux=[equilibreEnAvant(l,u),equilibreContre(l,u),equilibreContre(l,1-u),equilibreEdge(l,1-u),equilibreEdge(l,u)];delete l.contre;
     l.minute=72;c.finDeMatch='tout';r.trois=[Math.round(equilibreEnAvant(l,u)*1000)/1000,equilibreContre(l,u)];
     c.rythme='lent';c.relance='selon';c.finDeMatch='normal';c.piedJeu='moins';r.garder=[equilibreEnAvant(l,u),equilibreEdge(l,u),equilibreEdge(l,1-u),equilibreFinition(l,u),equilibreMetres(l,u),equilibreContact(l,u),equilibreContact(l,1-u)];
+    ${C1}r.garderSix=[equilibreEnAvant(l,u),equilibreEdge(l,u),equilibreContact(l,u),equilibreFinition(l,u)].map(x=>Math.round(x*1e4)/1e4);
     const s=JSON.parse(__base);S.live=s;s.minute=30;setConsigne(s,'rythme','rapide','staff');setConsigne(s,'relance','relancer','staff');setConsigne(s,'coupsEnvoi','longs','staff');
     r.staff=[equilibreEnAvant(s,u),equilibreContre(s,u),equilibreActifs(s).length];setConsigne(s,'rythme','rapide','manager');setConsigne(s,'relance','selon','manager');setConsigne(s,'relance','relancer','manager');r.repris=equilibreContre(s,u);S.live=l;
     delete l.equilibreVersion;r.ancien=[equilibreEnAvant(l,u),equilibreEdge(l,u)];return r`);
@@ -75,7 +91,8 @@ try {
   assert.deepEqual(regles.deux, [.02, true, false, .05, 0], 'Accélérer + Relancer : ballons perdus et contre-attaques');
   assert.deepEqual(regles.trois, [.04, true], 'avec Tout tenter en fin de match : plus encore');
   assert.deepEqual(regles.garder, [-.04, .11, 0, -.28, -4, .6, 1], 'Garder + Ralentir : moins de pertes, temps de jeu plus sûrs mais moins tranchants');
-  assert.deepEqual(regles.ancien, [0, 0], 'match non marqué : règles d’avant');
+  assert.deepEqual(regles.garderSix, [-.018, .0495, .82, -.126], 'Garder + Ralentir après six atouts : au dernier rang, effets et coûts');
+  assert.deepEqual(regles.ancien, [0, 0],'match non marqué : règles d’avant');
   assert.deepEqual(regles.staff, [0, false, 0], 'consignes posées par le staff (match confié) : règles d’avant');
   assert.equal(regles.repris, true, 'consigne reprise en main par le manager : règles du 07/12');
 
