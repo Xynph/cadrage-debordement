@@ -914,24 +914,17 @@ func resize_shell() -> void:
 	# le Calendrier ouvre directement la liste des rencontres.
 	check(app.find_child("CalendarMonthGrid",true,false)==null,"Calendrier : liste des rencontres, plus de grille mensuelle")
 	var locations: Array[String] = []
-	# Agenda (accord de Léo via le directeur, 01/12) : le lieu n'est plus un pictogramme mais la colonne « Domicile » ou
-	# « Extérieur » où s'écrit notre club ; mêmes deux contrôles, la colonne doit en plus correspondre au moteur.
-	var headers: Array = []
-	var bar := app.find_child("SelectionsEntetes",true,false)
-	if bar!=null: headers = bar.find_children("*","Label",true,false).map(func(l: Label): return l.text.to_upper())
-	var skin := preload("res://ui/game_skin.gd")
+	# Liste enrichie : chaque ligne dit « Dom. » ou « Ext. » en couleur, et doit correspondre au moteur.
 	var own: Variant = app.model.club.id
 	var list := app.find_child("CalendarScroll",true,false)
-	var lines: Array = list.find_children("AgendaLigne_*","Button",true,false) if list!=null else []
+	var lines: Array = list.find_children("CalendarFixture_*","Button",true,false) if list!=null else []
 	for line: Button in lines:
 		var found: Array = app.model.calendar.filter(func(f: Dictionary): return str(f.id)==str(line.get_meta("fixture_id","")))
-		if found.is_empty() or not headers.has("DOMICILE") or not headers.has("EXTÉRIEUR"): continue
-		var at_home: bool = found[0].home.id==own
-		var name_shown: String = skin.club_name(found[0].home if at_home else found[0].away)
-		for label: Label in line.find_children("*","Label",true,false):
-			if label.text!=name_shown: continue
-			var left: bool = label.get_global_rect().get_center().x < line.get_global_rect().get_center().x
-			if left==at_home: locations.append("à domicile" if left else "à l’extérieur")
+		var place := line.find_child("CalendarPlace",true,false)
+		if found.is_empty() or place==null: continue
+		var word: String = (place.get_child(0) as Label).text
+		if word=="Dom." and found[0].home.id==own: locations.append("à domicile")
+		elif word=="Ext." and found[0].away.id==own: locations.append("à l’extérieur")
 	check(locations.any(func(label): return "domicile" in label),"Le Calendrier identifie les matchs à domicile · marqueurs=%s · table=%s · ligue=%s · tableau CarnetCalendar=%s" % [str(locations),str(app.get_meta("calendar_table",false)),str(app.model.meta.get("leagueId")),str(app.find_child("CarnetCalendar",true,false))])
 	check(locations.any(func(label): return "extérieur" in label),"Le Calendrier identifie les déplacements")
 	await capture("14-calendrier-reperes-1440x900")

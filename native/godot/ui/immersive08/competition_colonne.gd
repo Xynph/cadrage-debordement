@@ -3,6 +3,8 @@ extends "res://ui/immersive08/competition_calendrier.gd"
 ## Hérite du calendrier (competition_calendrier.gd) ; l'écran se lit par competition_canvas.gd.
 
 func _colonne_droite() -> void:
+	# Le Calendrier compose toute sa page (calendrier_vues.gd).
+	if mode == "calendar": return
 	var y := float(TOP)
 	y = _ta_place(y) + GAP
 	y = _prochain(y) + GAP
@@ -206,6 +208,7 @@ func _calendrier_club(y: float) -> float:
 
 ## Sous les tableaux : derniers résultats de la compétition, puis meilleure attaque et meilleure défense.
 func _bas_gauche() -> void:
+	if mode == "calendar": return
 	var y := left_bottom + GAP
 	var started: bool = league.get("rows", []).any(func(club: Dictionary): return float(club.get("played", 0)) > 0)
 	if not started:

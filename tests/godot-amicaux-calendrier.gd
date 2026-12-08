@@ -71,7 +71,7 @@ func adversaire(f: Dictionary) -> String:
 func lignes(parent: Node) -> Array:
 	return parent.find_children("CalendarFixture_amical*", "Button", true, false).filter(func(n: Node): return not n.is_queued_for_deletion())
 
-## Fenêtre sous 1920x1080 : le calendrier est l'agenda par mois (agenda_calendrier.gd).
+## Fenêtre sous 1280x720 : le calendrier est l'agenda par mois (agenda_calendrier.gd).
 func ecran_agenda(cle: String, joues: int) -> void:
 	var amicaux: Array = app.model.get("amicaux", [])
 	var rangs: Array = app.find_children("AgendaLigne_amical*", "Button", true, false).filter(func(n: Node): return not n.is_queued_for_deletion())
@@ -85,7 +85,7 @@ func ecran_calendrier(cle: String, joues: int, prochain: Dictionary) -> void:
 	app._navigate("Calendrier")
 	await settle(12)
 	await degager()
-	if root.size.x < 1920:
+	if root.size.x < 1280:
 		ecran_agenda(cle, joues)
 		return
 	var liste := vivant(app, "CalendarScroll")
@@ -102,8 +102,7 @@ func ecran_calendrier(cle: String, joues: int, prochain: Dictionary) -> void:
 			var nous := 0 if amicaux[i].home.id == app.model.club.id else 1
 			check(texte.contains("%d – %d" % [int(s[nous]), int(s[1 - nous])]), "%s : résultat de l'amical %d (%s)" % [cle, i + 1, texte])
 		else: check(texte.contains("À jouer"), "%s : amical %d à venir" % [cle, i + 1])
-	var club := vivant(app, "CompetitionCalendarPreview")
-	check(textes(club).contains("A%d" % (joues + 1)) and textes(club).contains(adversaire(prochain)), "%s : « Calendrier du club » (%s)" % [cle, textes(club)])
+	check(vivant(app, "CalendarMiniMonth") != null, cle + " : mini calendrier du mois")
 	var rdv := vivant(app, "CompetitionNextFixture")
 	var texte := textes(rdv)
 	check(texte.contains(adversaire(prochain)) and texte.contains("Match amical · %d/3" % (joues + 1)), "%s : prochain rendez-vous (%s)" % [cle, texte])
