@@ -118,11 +118,13 @@ func actif() -> bool:
 
 ## Fenêtre ouverte : une vraie `Window` (boîte de dialogue) OU une petite fenêtre du jeu, qui est un calque et non une
 ## `Window` (inscrite dans `PetiteFenetre`) : sous l'une comme l'autre, 1 à 9 et Espace n'agissent pas sur le bureau.
+## De même sous un écran plein tenant lieu de fenêtre (groupe « ecran_fenetre », écran Reprendre).
 ## De même sous la bulle ou l'aide de Gabi et le panneau de conversation (calques `PetiteFenetre.rendre_muet`).
 func _fenetre_ouverte(noeud: Node) -> bool:
 	if noeud == app and (PetiteFenetre.ouverte(get_tree()) != null or PetiteFenetre.muet(get_tree())): return true
 	for enfant in noeud.get_children():
 		if enfant is Window and enfant.visible and not enfant.is_queued_for_deletion() and not Navigation.est_infobulle(enfant): return true
+		if Navigation.ecran_fenetre(enfant): return true
 		if _fenetre_ouverte(enfant): return true
 	return false
 

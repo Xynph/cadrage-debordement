@@ -367,8 +367,23 @@ function factory(){
   return {...q,sheets,total,average:sheets?Math.round(total/sheets*100)/100:null,margin:sheets?total-q.target*sheets:0,remaining,nextDate:fixtures?.[0]?.date??null,nextIsLeague:nextIsLeague(s,clubId,q.league),
    need:raw===null?null:Math.max(0,Math.min(SHEET,raw)),outOfReach:raw!==null&&raw>SHEET};
  }
- function project(){
-  const s=state();if(!s||!active(s))return {available:false,applies:false};
+ // Avant la première clôture de semaine : mêmes statuts que ceux que l'initialisation donnera, sur une copie de surface
+ // (initialize n'écrit que s.jiff). Lecture seule, sans tirage : l'état de la carrière ne bouge pas.
+ let previewed=null;
+ // Servi dans chaque réponse du moteur : l'initialisation des 6 000 joueurs (~75 ms) n'est refaite que si une de ses
+ // entrées change (sinon les clics du Bureau arrivent pendant que le moteur répond encore).
+ function preview(s){
+  const french=!s||active(s)?[]:frenchClubs(s);
+  if(!french.length)return s;
+  let key=s.season+'/'+s.club+'/'+french.join();
+  const add=list=>{for(const p of list)key+=','+p.id+':'+p.age;};
+  for(const c of s.clubs){key+=';';add(c.players);key+='|';add(academyOf(s,c.id));}
+  const view=Object.create(s);
+  if(previewed?.key===key)view.jiff=previewed.jiff;else{initialize(view);previewed={key,jiff:view.jiff};}
+  return view;
+ }
+ function project(s=state()){
+  if(!s||!active(s))return {available:false,applies:false};
   const c=s.clubs[s.club],league=leagueOf(s,s.club),row=s.jiff.counts[s.club]||[0,0],st=standing(s,s.club);
   const eligible=new Set(c.players.filter(clubMatchEligible).map(p=>p.id));
   const ids=[...(s.lineup||[]),...(s.reserves||[])].filter(id=>s.live?Boolean(id):eligible.has(id));
@@ -465,6 +480,6 @@ function factory(){
   }
   return true;
  }
- return {target:TARGET,beforeWeek,project,validate,execute,installHooks,initialize,openSeason,getStatus,setStatus,recordWeek,closeSeason,closingClub,comply,isJiff,isEqp,qualifierFor,deduction,deductionsFor,deductionFor,officialDeduction,bonusFor,fineFor,fineEuros,subjectLeagues,quotaLeagues,quota,qualifies,standing,doublon,advise,pressure,recruitBonus,marketBadge,frenchClubs};
+ return {target:TARGET,beforeWeek,project,validate,execute,installHooks,initialize,preview,openSeason,getStatus,setStatus,recordWeek,closeSeason,closingClub,comply,isJiff,isEqp,qualifierFor,deduction,deductionsFor,deductionFor,officialDeduction,bonusFor,fineFor,fineEuros,subjectLeagues,quotaLeagues,quota,qualifies,standing,doublon,advise,pressure,recruitBonus,marketBadge,frenchClubs};
 }
 module.exports={files,commands,factory};

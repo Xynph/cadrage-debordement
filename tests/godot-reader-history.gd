@@ -104,14 +104,14 @@ func run() -> void:
 	var save_path := str(app.model.meta.dataDir).path_join("donnees.json")
 	var saved := FileAccess.get_file_as_bytes(save_path)
 	var requests: int = app.bridge._next_id
-	# Rencontre : sous-page de Classements (décision de Léo du 19/11/2026 : plus de petite fenêtre), avec retour et historique
-	# Précédent / Suivant. Un nom de club ouvre la page « Fiche club » (lecture moteur `club_sheet`, sans changement d'état).
+	# Rencontre ouverte depuis le Bureau : fenêtre posée sur l'écran (choix 45, 07/12/2026), Précédent / Suivant la retrouve.
+	# Un nom de club ouvre la page « Fiche club » (lecture moteur `club_sheet`, sans changement d'état).
 	check(nav.open_entity({"kind":"fixture", "id":str(historical.id)}), "Ouverture de la rencontre historique")
 	await settle()
 	var detail := named("CompetitionFixtureDetails")
-	check(detail != null and str(detail.get_meta("entity_id", "")) == str(historical.id) and not detail is Window, "Page de la vraie rencontre rendue (aucune fenêtre)")
+	check(detail != null and str(detail.get_meta("entity_id", "")) == str(historical.id) and not detail is Window, "Fiche de la vraie rencontre rendue (aucune fenêtre système)")
 	if detail == null: await finish(); return
-	check(app.route == "Classements" and visible_readers() == 0, "La rencontre s'ouvre dans l'écran Classements, sans lecteur par-dessus")
+	check(app.route == "Bureau" and visible_readers() == 0, "La rencontre se pose sur le Bureau, sans lecteur par-dessus")
 	var own_home: bool = str(historical.home.id) == str(app.model.club.id)
 	var club_id := str(historical.away.id if own_home else historical.home.id)
 	var club_link := detail.find_child("FixtureClub_away" if own_home else "FixtureClub_home", true, false) as Button
@@ -126,7 +126,7 @@ func run() -> void:
 	nav._travel(-1)
 	await settle()
 	detail = named("CompetitionFixtureDetails")
-	check(app.route == "Classements" and detail != null and str(detail.get_meta("entity_id", "")) == str(historical.id), "Précédent depuis la fiche du club restitue la rencontre")
+	check(app.route == "Bureau" and detail != null and str(detail.get_meta("entity_id", "")) == str(historical.id), "Précédent depuis la fiche du club restitue la rencontre")
 	# La fiche est une lecture moteur : le décompte des commandes repart d'ici.
 	requests = app.bridge._next_id
 	var date_button := detail.find_child("FixtureCalendarDate", true, false) as Button if detail != null else null
@@ -138,7 +138,7 @@ func run() -> void:
 	nav._travel(-1)
 	await settle()
 	detail = named("CompetitionFixtureDetails")
-	check(app.route == "Classements" and detail != null and str(detail.get_meta("entity_id", "")) == str(historical.id), "Précédent depuis le programme du mois restitue la page de la rencontre")
+	check(app.route == "Bureau" and detail != null and str(detail.get_meta("entity_id", "")) == str(historical.id), "Précédent depuis le programme du mois restitue la page de la rencontre")
 	check(visible_readers() == 0, "Aucune fenêtre ne s'ouvre pendant la navigation de la rencontre")
 	check(app.bridge._next_id == requests, "Tous les liens et retours sont sans commande worker")
 	check(saved == FileAccess.get_file_as_bytes(save_path), "Sauvegarde strictement identique après consultations et retours")

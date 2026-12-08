@@ -60,7 +60,8 @@ static func _heading(parent: Node, app: Control) -> void:
 		if app.route == "Finances":
 			FinanceCanvas.hospitality(image, Rect2(2,2,806,85))
 		else:
-			D.photo(image,Shell.COMPACT_ART[app.route],Rect2(2,2,806,85),.16)
+			var art: String = Shell.COMPACT_ART[app.route]
+			D.photo(image,G.photo_stade(app.model.club) if art == "stadium" else art,Rect2(2,2,806,85),.16)
 	var values := P.group(app.model)
 	var injury_count: int = values.injured
 	var injury_caption := "%d blessé%s" % [injury_count, "s" if injury_count > 1 else ""]

@@ -4,6 +4,7 @@ const U = preload("res://ui/management_state.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const FicheCommune = preload("res://ui/immersive08/fiche_commune.gd")
+const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const HISTORY_LIMIT := 60
 const RESULT_LIMIT := 12
 var app: Control
@@ -120,6 +121,9 @@ func capture_current() -> void:
 	if app == null or _restoring or _dispatching or cursor < 0: return
 	if history[cursor].route != app.route: return
 	U.remember(app)
+	# Rencontre posée sur cet écran (Bureau, Club…) : Précédent la rouvrira.
+	var posee := app.get_node_or_null("FenetreRencontrePage")
+	history[cursor].rencontre = str(posee.get_meta(&"superposee", "")) if posee != null and not posee.is_queued_for_deletion() else ""
 	# Manual calendar reading can invalidate a session without changing route.
 	# Refresh that entry before destination deduplication, alongside its snapshot.
 	if str(history[cursor].get("target", {}).get("kind", "")) == "session":
@@ -252,6 +256,13 @@ func handle_shortcut(event: InputEvent) -> bool:
 	if code == KEY_F1 and not event.ctrl_pressed and not event.alt_pressed and app.waiting and app.last_command == "league_benchmark" and _attente_seule():
 		app._open_coach()
 		return true
+	# Fenêtre d'une rencontre ouverte : rien n'agit derrière son voile ; Alt+← la referme.
+	var modale := PetiteFenetre.ouverte(app.get_tree())
+	if modale != null and modale.has_meta(&"fenetre_modale"):
+		if event.ctrl_pressed and code in [KEY_J, KEY_K, KEY_F]: return true
+		if event.alt_pressed and code in [KEY_LEFT, KEY_RIGHT]:
+			if code == KEY_LEFT: PetiteFenetre.fermer_derniere(app.get_tree())
+			return true
 	var save_shortcut: bool = code==KEY_S and event.ctrl_pressed and not event.alt_pressed
 	if _blocked(null,save_shortcut): return false
 	if save_shortcut and app._has_career():
@@ -590,6 +601,7 @@ func _travel(direction: int) -> void:
 	if entry.route == "Recrutement" and not entry.get("reading") is Dictionary:
 		_set_market_target(entry.market, str(_person("market", entry.market).get("name", "")))
 	app._navigate(entry.route, false, true)
+	if not str(entry.get("rencontre", "")).is_empty(): app.Immersive.Competition.open_target(app, "fixture", str(entry.rencontre))
 	_reading_revision += 1
 	_restore_reading_controls(entry.get("reading", {}), _reading_revision)
 	_restore_history_reader(int(entry.get("reader", 0)), _reading_revision)
@@ -628,9 +640,14 @@ func _blocked(ignore: Window = null, save_shortcut: bool = false, lecture_select
 static func est_infobulle(node: Node) -> bool:
 	return node is PopupPanel and (node as PopupPanel).theme_type_variation == &"TooltipPanel"
 
+## Écran plein qui tient lieu de fenêtre (groupe « ecran_fenetre », ex. l'écran Reprendre) : le jeu dessous ne réagit pas.
+static func ecran_fenetre(node: Node) -> bool:
+	return node is CanvasItem and node.is_in_group(&"ecran_fenetre") and (node as CanvasItem).is_visible_in_tree() and not node.is_queued_for_deletion()
+
 func _has_popup(node: Node, ignore: Window) -> bool:
 	for child in node.get_children():
 		if child is Window and child != ignore and child.visible and not child.is_queued_for_deletion() and not est_infobulle(child): return true
+		if ecran_fenetre(child): return true
 		if _has_popup(child, ignore): return true
 	return false
 
@@ -730,7 +747,8 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	_dispatching = true
 	var kind := str(target.get("kind", ""))
 	var id := str(target.get("id", ""))
-	if kind in ["player", "squad"] and _person("squad", id).is_empty(): kind = "selection" if _convoque(target) else "market"
+	# « selection » prime sur l'effectif : le sélectionneur seul n'a pas l'Effectif, même pour un joueur qui y figure.
+	if kind in ["player", "squad"] and (_convoque(target) or _person("squad", id).is_empty()): kind = "selection" if _convoque(target) else "market"
 	var page_origin := _page_reader_origin() if source == null and kind in ["club", "fixture", "report"] else {}
 	# Fiche ouverte depuis le Mentorat : son retour y ramène (player_canvas.gd, staff_view.gd) ; toute autre ouverture l'oublie.
 	if kind in ["player", "squad", "market", "academy", "selection", "staff"]:
@@ -794,6 +812,9 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 		"fixture", "competition", "date", "session":
 			opened = app.Immersive.Competition.open_target(app, kind, target.get("id"))
 			if opened and kind in ["competition", "fixture", "date", "session"]: destination = app.route
+			# Rencontre posée sur l'écran en cours : on ne le quitte pas, l'historique ne bouge pas.
+			var posee := app.get_node_or_null("FenetreRencontrePage")
+			if opened and kind == "fixture" and posee != null and posee.has_meta(&"superposee"): destination = ""
 		"finance":
 			opened = app.Immersive.FinanceCanvas.open_target(app, target.get("id"))
 			if opened: destination = "Finances"

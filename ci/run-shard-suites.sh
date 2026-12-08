@@ -92,6 +92,8 @@ budget() {
     tests/amicaux-staff.cjs) echo 600s ;;
     # Amicaux au calendrier (07/12/2026) : carrière jusqu'au 15 août, 30 s en local.
     tests/amicaux-calendrier.cjs) echo 420s ;;
+    # Archives détaillées (08/12/2026) : six fins de saison Monde (scores posés) et un journal court : 231 s en local.
+    tests/archives.cjs) echo 900s ;;
     # Réputation du sélectionneur sans club (07/12/2026) : trois carrières jusqu'à début septembre, 170 s en local.
     tests/selections-reputation.cjs) echo 600s ;;
     # Club > Histoire (07/12/2026) : une saison Monde menée jusqu'au passage de saison (matchs des autres clubs
@@ -387,6 +389,10 @@ budget() {
     # Composition « Manuel » (carrière Monde) : 96 à 160 s en CI sur le 07/12/2026 selon le runner, coupée à 180 s sur main
     # (run 47895509863, runner 1,6 fois plus lent sur toutes les suites du lot). Budget ≈ 2 fois ce cas, contrôles inchangés.
     tests/feuille-fm.cjs) echo 420s ;;
+    # Club créé (08/12/2026) : trois carrières Monde dont une descente puis une montée (430 s en local sous charge).
+    tests/club-cree.cjs) echo 900s ;;
+    # Club créé, saison entière jouée puis relue à l’écran (1065 s en local sous charge).
+    tests/club-cree-saison.cjs) echo 2400s ;;
     *) echo 180s ;;
   esac
 }

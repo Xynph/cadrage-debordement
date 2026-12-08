@@ -99,12 +99,12 @@ func run() -> void:
 	# Bilan et barres -> Classements (statistiques pour les barres).
 	await press("ClubHistoryBilanB",func() -> bool: return app.route=="Classements","Bilan")
 	await press("ClubHistoryBars",func() -> bool: return app.route=="Classements" and str(app.management_ui.get("competition",{}).get("tab",""))=="stats","Barres de statistiques")
-	# Dernier match : score -> page de la rencontre, adversaire -> fiche du club.
+	# Dernier match : score -> fenêtre de la rencontre (posée sur l'application), adversaire -> fiche du club.
 	await history_page()
 	var scores: Array=app.root_content.find_children("PerformanceMatchScore_*","Button",true,false)
 	check(not scores.is_empty(),"Score du match joué rendu comme lien")
 	if not scores.is_empty():
-		await press(str(scores[0].name),func() -> bool: return found("CompetitionFixtureDetails")!=null,"Score")
+		await press(str(scores[0].name),func() -> bool: return app.find_child("CompetitionFixtureDetails",true,false)!=null,"Score")
 	await history_page()
 	var adversaires: Array=app.root_content.find_children("PerformanceOpponent_*","Button",true,false)
 	check(not adversaires.is_empty(),"Adversaire rendu comme lien")
