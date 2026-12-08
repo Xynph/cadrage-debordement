@@ -44,7 +44,8 @@ func coupes(racine: Node) -> Array:
 		var l := n as Label
 		if not l.is_visible_in_tree() or l.text.is_empty() or l.autowrap_mode != TextServer.AUTOWRAP_OFF: continue
 		# Noms de club longs : coupés par « … » et lus en entier au survol, comme dans les autres classements.
-		if l.name.begins_with("ArchiveNom_") or l.name.ends_with("_Nom") or l.name.begins_with("ArchivePodiumNom_"): continue
+		# Cartes de phases finales : le sigle remplace un nom trop long, rien n'y est coupé.
+		if not l.name.begins_with("ArchiveMatch_") and (l.name.begins_with("ArchiveNom_") or l.name.ends_with("_Nom") or l.name.begins_with("ArchivePodiumNom_")): continue
 		if l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 1.5: sortie.append(l.text)
 	return sortie
 
@@ -102,6 +103,7 @@ func aux_trois_tailles(nom: String) -> void:
 		sans_defilement("%s %d" % [nom, t.x])
 		var coupe := coupes(found("SeasonArchives"))
 		check(coupe.is_empty(), "%s %d : aucun texte coupé (%s)" % [nom, t.x, str(coupe.slice(0, 6))])
+		titres_lisibles("%s %d" % [nom, t.x])
 		await capture(nom)
 
 # ---------------------------------------------------------------- 1. première saison
@@ -113,8 +115,13 @@ func premiere_saison() -> void:
 	var saison := int(app.model.meta.season)
 	check(found("ArchiveChoisir_%d" % saison) != null and found("ArchiveEnCours") != null, "Première saison : la saison en cours vit")
 	check(app.find_children("ArchiveFantome_*", "", true, false).size() == 5, "Première saison : cinq saisons fantômes")
-	check(found("ArchiveRang_%d" % saison) != null, "Première saison : le rang du club sur la courbe")
-	check(found("ArchivePodium_1") != null and found("ArchiveDirect") != null, "Première saison : podium en silhouettes et classement en direct")
+	if not rangs_ouverts():
+		check(found("ArchiveRang_%d" % saison) == null and found("ArchiveRangAttente") != null, "Avant le premier match : aucun rang sur la courbe, la saison attend")
+		var tableau := textes("ArchiveClassement")
+		check(found("ArchiveDirect") == null and not tableau.has("PROMU") and not tableau.has("RELÉGUÉ") and tableau.count("–") >= 16, "Avant le premier match : ni rang, ni évolution, ni promu inventés")
+	else:
+		check(found("ArchiveRang_%d" % saison) != null and found("ArchiveDirect") != null, "Première saison : le rang du club sur la courbe, classement en direct")
+	check(found("ArchivePodium_1") != null, "Première saison : podium en silhouettes")
 	check(app.find_children("ArchiveLigne_*", "Button", true, false).size() >= 8, "Première saison : le classement vivant, lignes cliquables")
 	check(phrases(page).is_empty(), "Première saison : aucune phrase (%s)" % str(phrases(page)))
 	await aux_trois_tailles("vide")
@@ -217,6 +224,10 @@ func longues() -> Dictionary:
 		ko = [[ici, "barrage", t2[2], t2[5], 23, 18, t2[2]], [ici, "barrage", t2[3], t2[4], 26, 19, t2[3]],
 			[ici, "semi", t2[0], t2[3], 30, 12, t2[0]], [ici, "semi", t2[1], t2[2], 20, 17, t2[1]],
 			[ici, "final", t2[0], t2[1], 33, 25, t2[0]], ["champions", "r16", club_id, t2[6], 15, 21, t2[6]]]
+		# Passages enregistrés : accession Top 14 / Pro D2 et barrages japonais (visibles quel que soit notre club).
+		ko.append(["access", "access", (standings["elite"] as Array)[-1], (standings["accession"] as Array)[0], 20, 24, (standings["accession"] as Array)[0]])
+		if standings.has("jlo-d1") and standings.has("jlo-d2"):
+			ko.append(["jlo-d1-d2", "promotion", (standings["jlo-d1"] as Array)[-1], (standings["jlo-d2"] as Array)[0], 30, 10, (standings["jlo-d1"] as Array)[-1]])
 		var europe := {"champions": {"pools": [[club_id, t2[6], t2[7]]], "seeds": [club_id, t2[6]], "champion": t2[6], "finalist": t2[7]}, "challenge": {"pools": [[t2[8]]], "seeds": [], "champion": t2[8], "finalist": t2[9]}}
 		var y := {"season": s, "standings": standings, "finalists": finalists, "movement": {"promoted": [club_id] if s == 4 else [], "relegated": [club_id] if s == 6 else []}}
 		if s == 1:
@@ -248,7 +259,21 @@ func neuf_saisons() -> void:
 	var titre := found("ArchiveClassementTitre") as Label
 	check(titre != null and titre.text.contains(G.season_label(8)), "Par défaut : la saison 8, dernière close")
 	check(not app.find_children("ArchiveMatch_semi_*", "", true, false).is_empty() and found("ArchiveCoupeScore") != null, "Phases finales et score de Coupe de la saison détaillée")
+	check(not found("ArchivePodium").find_children("ArchiveMatch_access_*", "", false, false).is_empty(), "Match d'accession Top 14 / Pro D2 affiché")
 	await aux_trois_tailles("longue")
+	# Le bas suit le championnat choisi, sans quitter les archives : barrages japonais.
+	var maison := str(app.model.meta.leagueId)
+	if app.model.leagues.any(func(l: Dictionary): return str(l.id) == "jlo-d1"):
+		await press("StandingsDivisionMenu")
+		await press("StandingsDivision_jlo-d1")
+		await settle(8)
+		titre = found("ArchiveClassementTitre") as Label
+		check(found("SeasonArchives") != null and titre != null and titre.text.contains(G.season_label(8)), "Championnat choisi : on reste dans les archives, même saison")
+		check(found("ArchivePodium") != null and not found("ArchivePodium").find_children("ArchiveMatch_promotion_*", "", false, false).is_empty(), "Championnat japonais : barrages D1/D2 visibles")
+		check(found("ArchiveCoupe_8") != null, "La courbe reste celle de notre club")
+		await press("StandingsDivisionMenu")
+		await press("StandingsDivision_" + maison)
+		await settle(8)
 	await press("ArchivesCourbePrevious")
 	check(found("ArchiveChoisir_1") != null and found("ArchiveChoisir_3") != null and (found("ArchivesCourbePrevious") as Button).disabled, "Flèche : les saisons 1 à 6, relevé compact compris")
 	await press("ArchiveChoisir_3")
@@ -262,6 +287,79 @@ func neuf_saisons() -> void:
 	check((found("ArchiveClassementTitre") as Label).text.contains(G.season_label(1)), "Relevé compact : la saison 1 se lit aussi")
 	app.model.meta = meta_avant
 	if archives_avant != null: app.model.archives = archives_avant
+	app.management_ui.erase(Archives.CLE)
+
+func textes(nom: String) -> Array:
+	var racine := found(nom)
+	if racine == null: return []
+	return racine.find_children("*", "Label", true, false).filter(func(n: Node): return (n as Label).is_visible_in_tree()).map(func(n: Node): return (n as Label).text)
+
+func rangs_ouverts() -> bool:
+	for l: Dictionary in app.model.leagues:
+		for r: Dictionary in l.get("rows", []):
+			if r.get("standingsOpen", false) == true: return true
+	return false
+
+## Titres de la saison : aucune case n'en chevauche une autre, chaque lien reste cliquable (au moins 30 × 20 pixels).
+func titres_lisibles(contexte: String) -> void:
+	var zones: Array = app.find_children("ArchiveTitreClub_*", "Button", true, false).map(func(n: Node): return (n as Control).get_global_rect())
+	var ok := true
+	for i in zones.size():
+		var r: Rect2 = zones[i]
+		if r.size.x < 30 or r.size.y < 20: ok = false
+		for j in range(i + 1, zones.size()):
+			if r.grow(-1).intersects((zones[j] as Rect2).grow(-1)): ok = false
+	check(ok, contexte + " : titres sans chevauchement, liens cliquables (%s)" % str(zones.slice(0, 3)))
+
+## Saison en cours : avant le premier match, après, puis finie mais pas encore passée.
+func saison_vivante() -> void:
+	var ligue := str(app.model.meta.leagueId)
+	var division: Dictionary = {}
+	for l: Dictionary in app.model.leagues:
+		if str(l.id) == ligue: division = l
+	var ligues_avant: Array = app.model.leagues.duplicate(true)
+	var histoire_avant: Array = app.model.get("history", []).duplicate(true)
+	var s := int(app.model.meta.season)
+	for l: Dictionary in app.model.leagues:
+		for r: Dictionary in l.get("rows", []): r.standingsOpen = false
+	app.management_ui.erase(Archives.CLE)
+	await ouvrir_archives()
+	check(found("ArchiveRang_%d" % s) == null and found("ArchiveRangAttente") != null and found("ArchiveDirect") == null, "Avant le premier match : pas de rang inventé")
+	var avant := textes("ArchiveClassement")
+	check(not avant.has("PROMU") and not avant.has("RELÉGUÉ") and avant.count("–") >= 2 * (division.rows as Array).size(), "Avant le premier match : ni rang ni évolution dans le tableau")
+	await taille(Vector2i(1920, 1080))
+	await capture("avant-match")
+	# Après le premier match : le rang courant se lit, même hors zone colorée.
+	for r: Dictionary in division.rows: r.standingsOpen = true
+	app._render(false)
+	await settle(12)
+	var chiffre := found("ArchiveRangChiffre_%d" % s) as Label
+	var encre: Color = chiffre.get_theme_color("font_color") if chiffre != null else Color(0, 0, 0, 0)
+	check(chiffre != null and encre.a > .9 and encre.v > .45 and found("ArchiveDirect") != null, "Saison en cours : rang lisible sur la courbe (%s)" % str(encre))
+	# Saison finie, pas encore passée : champion et finaliste sont des fiches de club, les phases sont dans l'historique.
+	var rows: Array = (division.rows as Array).duplicate()
+	rows.sort_custom(func(a: Dictionary, b: Dictionary): return int(a.get("rank", 99)) < int(b.get("rank", 99)))
+	division.champion = rows[0]
+	division.finalist = rows[1]
+	var ids: Array = rows.map(func(r: Dictionary): return int(r.id))
+	var histoire: Array = [
+		{"competitionId": ligue, "phase": "semi", "pair": [ids[0], ids[3]], "score": [27, 13], "winner": ids[0]},
+		{"competitionId": ligue, "phase": "semi", "pair": [ids[1], ids[2]], "score": [22, 19], "winner": ids[1]},
+		{"competitionId": ligue, "phase": "final", "pair": [ids[0], ids[1]], "score": [31, 17], "winner": ids[0]},
+		{"competitionId": "access", "phase": "access", "pair": [ids[4], ids[0]], "score": [20, 24], "winner": ids[0]}]
+	histoire.reverse()
+	app.model.history = histoire
+	app.management_ui[Archives.CLE] = {"season": s}
+	app._render(false)
+	await settle(12)
+	check(found("ArchivePodiumNom_%d" % ids[0]) != null and found("ArchivePodiumNom_%d" % ids[1]) != null, "Saison finie : champion et finaliste sur le podium")
+	var podium := found("ArchivePodium")
+	check(podium != null and podium.find_children("ArchiveMatch_final_*", "", false, false).size() == 1 and podium.find_children("ArchiveMatch_semi_*", "", false, false).size() == 2, "Saison finie : demies et finale jouées")
+	check(podium != null and not podium.find_children("ArchiveMatch_access_*", "", false, false).is_empty(), "Saison finie : le match d'accession enregistré")
+	check(textes("ArchivePodium").has("31") and textes("ArchivePodium").has("17"), "Saison finie : score de la finale")
+	await aux_trois_tailles("finie")
+	app.model.leagues = ligues_avant
+	app.model.history = histoire_avant
 	app.management_ui.erase(Archives.CLE)
 
 func run() -> void:
@@ -280,6 +378,7 @@ func run() -> void:
 	if app.coach.profile != null: app.coach.profile.data.enabled = false
 	if not captures.is_empty(): await taille(TAILLES[0])
 	await premiere_saison()
+	await saison_vivante()
 	await neuf_saisons()
 	await carriere_reelle()
 	print("ARCHIVES %d controles, %d echec(s)" % [checks, failures.size()])
