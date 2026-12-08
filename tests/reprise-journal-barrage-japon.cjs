@@ -131,12 +131,15 @@ function rejouer(sansRepere) {
 // Noms de compétitions inventés (lot N1, 07/12/2026, accord du directeur) : seuls 15 libellés changent (14 objectifs + 1 actualité),
 // aucun état, score, finance, id ni graine. Ancienne empreinte : 8b2028e2232d369d3eb0ea1036d23de16e8cbddcf96877ea97b49a82dcfcc81c.
 // Carrière sans repère des noms par nationalité : ancien comportement intact, empreinte inchangée.
-assert.equal(rejouer(true), 'd1fbc2b94aa743a0c36215fe1f9d0b0a153f27a09b6aa8752b27329c4ba0fb51');
+// Club 17 renommé (07/12/2026, accord du directeur) : la carrière neuve créée par le test porte le nouveau nom, donc les
+// deux empreintes changent. Comparé à main : 6 différences, toutes dues au nom ou au sigle (nom, sigle, 1 actualité,
+// 1 transfert, 2 textes de mercato), aucune autre. Empreintes précédentes : d1fbc2b9… (sans repère), 6ea4df82… (avec).
+assert.equal(rejouer(true), '9eed2c6c285c46a074cdd4c1ab707dcf03e9554b17338b9cad5c961ea51b5d92');
 // Noms par nationalité (07/12/2026, accord du directeur, #1625) : la carrière de départ créée par le test porte le repère,
 // donc d'autres noms inventés (joueurs, staff, dirigeants), les textes qui les citent (actualités, courrier, registre des
 // comptes, transferts, bureau des contrats), generation.nation et nameSalt du staff et le repère, plus les noms de la base
 // qui détonnaient avec la nationalité affichée (258 noms de joueurs au total) ; aucune longueur de liste, id, note, score,
 // finance ni graine. Empreinte avant ce lot : d1fbc2b9… (ci-dessus) ; versions précédentes de #1625 : 9b71d2cb… (sans les
 // joueurs de la base), 81a1e08fd337aece91ac33a9054857b6058b361175e0224c2c5e564c7f1eea15 (règle des noms de la base plus stricte).
-assert.equal(rejouer(false), '6ea4df822708c4ab1a94d28725a8dc9607356d798d51928abb0ee196380a7fc8');
+assert.equal(rejouer(false), '02e912e31e3e1bfef650d5957b151c4c7b94fb8f9abd9f5dcb71a1bede4d70fc');
 console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).');

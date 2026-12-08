@@ -82,6 +82,7 @@
       "tests/club-mail.cjs": 385,
       "tests/club-palmares.cjs": 19,
       "tests/club-preview.cjs": 45,
+      "tests/club17-renommage-anciennes-carrieres.cjs": 110,
       "tests/clubs-geres-mutations.cjs": 476,
       "tests/coach-ordinateur.cjs": 138,
       "tests/coherence-chiffres-monde.cjs": 53,
