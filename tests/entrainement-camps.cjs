@@ -70,7 +70,10 @@ try {
 
   // Avant-saison : semaines vides ; l'adjoint y met la semaine de travail libre.
   model = jeu.call('calendar_follow_assistant', { weekStart: vue().semaines[3].weekStart });
-  assert.ok(vue().semaines[3].jours.some(j => j.avants.length), 'semaine libre de l’adjoint');
+  const libreAdjoint = ligne => vue().semaines[3].jours.flatMap(j => j[ligne].filter(x => x.camp === ligne).map(x => x.label));
+  assert.deepEqual(libreAdjoint('avants').sort(), ['Atelier touche', 'Conquête'], 'séances d’avants de l’adjoint');
+  assert.ok(libreAdjoint('arrieres').includes('Circulation'), 'séances de trois-quarts de l’adjoint');
+  assert.ok(!vue().semaines[3].jours.some(j => j.avants.some(x => x.label === 'Ateliers par poste')));
   // Jusqu'à la semaine qui précède le premier match.
   const premier = model.calendar.map(f => f.date).sort()[0];
   for (let n = 0; n < 20 && Date.parse(premier) - Date.parse(model.calendarPlanning.today) >= 14 * 86400000; n++) {

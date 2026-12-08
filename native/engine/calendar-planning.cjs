@@ -606,6 +606,26 @@ function chooseAssistant(people,clubId,season) {
   .sort((a,b)=>b.level-a.level || (b.role === 'assistant')-(a.role === 'assistant') || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0] ?? null;
 }
 
+// L'adjoint travaille par camp : chaque atelier par poste devient une séance d'avants et une de trois-quarts (ses deux
+// moitiés), et une semaine avec atelier reçoit en plus la touche (ou la mêlée) un autre jour. Semaine sans atelier
+// (matchs rapprochés) : laissée légère.
+function composerCamps(jours,matchs) {
+ let rang = 0;
+ const poser = (source,label) => {
+  const option = [...CATALOGUE,...NOUVELLES].find(item=>item.label === label);
+  return {...option,id:`adjoint:${source.date}:${rang++}`,date:source.date,...(source.fixtureId ? {fixtureId:source.fixtureId} : {})};
+ };
+ const ateliers = jours.filter(session=>natureOf(session) === 'deux');
+ const semaine = jours.flatMap(session=>natureOf(session) !== 'deux' ? [session]
+  : [poser(session,session.forwards === 'Touche' ? 'Atelier touche' : session.forwards ?? 'Conquête'),poser(session,session.backs ?? 'Circulation')]);
+ if (!ateliers.length) return semaine;
+ const label = semaine.some(session=>session.label === 'Atelier touche') ? 'Mêlée' : 'Atelier touche';
+ const prises = new Set(ateliers.map(session=>session.date));
+ const hote = semaine.find(session=>!prises.has(session.date) && !matchs.has(session.date) && !matchs.has(dayOffset(session.date,1))
+  && session.kind !== 'recovery' && semaine.filter(item=>item.date === session.date && lignesDe(item).includes('avants')).length < MAX_PAR_CASE);
+ return hote ? [...semaine,poser(hote,label)] : semaine;
+}
+
 // Semaine de l'adjoint : le programme du staff pour la semaine, allégé quand un camp est fatigué (un meilleur adjoint le
 // voit plus tôt) : la force devient de la mobilité, et le camp fatigué perd ses séances propres. Aucun tirage.
 function semaineAdjoint(jours,{niveau = 60,fatigue = {}} = {}) {
@@ -628,7 +648,7 @@ function followAssistant(model,state,{weekStart:lundi} = {},date,{anchors = [],t
  // Semaine sans match proche (avant-saison, longue coupure) : la semaine de travail libre du staff.
  if (!propose.length) propose = REGULAR.map(slot=>nue(makeSession(null,dayOffset(lundi,slot[0]),slot,0))).filter(session=>!plan.matchs.has(session.date));
  const programme = propose.filter(session=>session.date >= plan.today && !ids.has(session.id));
- entry.sessions = [...passees,...semaineAdjoint(programme,staff)];
+ entry.sessions = [...passees,...semaineAdjoint(composerCamps(programme,plan.matchs),staff)];
  entry.adjoint = true;
  return plan.fermer();
 }
