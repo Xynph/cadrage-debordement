@@ -1,0 +1,239 @@
+::group::tests/godot-rapport-club.cjs
+RAPPORT_CLUB {"controles":4275,"failures":[],"mesures":{"adversaire_textes":136,"aucun-match_textes":95,"charge_textes":146,"detailles":3.0,"essais":15,"loin_textes":98,"matchs":3.0,"route_joueur":"Recrutement"},"taille":"(1920, 1080)"}
+RAPPORT_CLUB {"controles":4275,"failures":[],"mesures":{"adversaire_textes":136,"aucun-match_textes":95,"charge_textes":146,"detailles":3.0,"essais":15,"loin_textes":98,"matchs":3.0,"route_joueur":"Recrutement"},"taille":"(1280, 720)"}
+TAP version 13
+# Subtest: Fiche club › Rapport (Godot, Monde) : actions, XV cliquable, états pauvres, 720p et 1080p
+ok 1 - Fiche club › Rapport (Godot, Monde) : actions, XV cliquable, états pauvres, 720p et 1080p
+  ---
+  duration_ms: 181802.816725
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 181812.379261
+CD_CPU_PROFILE suite=tests/godot-rapport-club.cjs user_s=197.01 system_s=11.64 wall_s=182.43 cpu_pct=114% max_rss_kb=2898804
+PASS tests/godot-rapport-club.cjs (182 s)
+::endgroup::
+::group::tests/godot-fiche-club.cjs
+Fiche club (Godot) : 1080p {"effectif":58,"effectif_textes":212,"rapport_essais":11,"rapport_textes":139,"stats_textes":178,"vue_textes":132,"xv":15,"xv_textes":139} · 720p {"effectif":58,"effectif_textes":212,"rapport_essais":11,"rapport_textes":139,"stats_textes":178,"vue_textes":132,"xv":15,"xv_textes":139}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+ok 1 - Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+  ---
+  duration_ms: 277440.947698
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 277450.240461
+CD_CPU_PROFILE suite=tests/godot-fiche-club.cjs user_s=526.29 system_s=18.25 wall_s=278.06 cpu_pct=195% max_rss_kb=2896696
+PASS tests/godot-fiche-club.cjs (278 s)
+::endgroup::
+::group::tests/rapport-adverse-monde.cjs
+TAP version 13
+# Subtest: Rapport adverse : essais détaillés dans l’historique, fiche du club, sauvegarde et ancienne sauvegarde
+ok 1 - Rapport adverse : essais détaillés dans l’historique, fiche du club, sauvegarde et ancienne sauvegarde
+  ---
+  duration_ms: 205083.777211
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 205092.939377
+CD_CPU_PROFILE suite=tests/rapport-adverse-monde.cjs user_s=232.87 system_s=11.64 wall_s=205.78 cpu_pct=118% max_rss_kb=3639156
+PASS tests/rapport-adverse-monde.cjs (206 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":929,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.uRs2CJLLIN/suite.qK0cgG/cd-preparation-ecran-AngM8K
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=242.28 system_s=16.07 wall_s=262.76 cpu_pct=98% max_rss_kb=2728848
+PASS tests/godot-preparation-ecran.cjs (263 s)
+::endgroup::
+::group::tests/godot-fiche-club-identite.cjs
+1280x720 : {"identite":false,"lignes":58,"nationalites":58,"route_joueur":"Recrutement","selections":58}
+2560x1440 : {"identite":false,"lignes":58,"nationalites":58,"route_joueur":"Recrutement","selections":58}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : nationalité et sélections dans l’Effectif, dossier du joueur
+ok 1 - Fiche club (Godot, Monde) : nationalité et sélections dans l’Effectif, dossier du joueur
+  ---
+  duration_ms: 86808.549411
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86819.957991
+CD_CPU_PROFILE suite=tests/godot-fiche-club-identite.cjs user_s=225.66 system_s=7.28 wall_s=87.29 cpu_pct=266% max_rss_kb=1143540
+PASS tests/godot-fiche-club-identite.cjs (87 s)
+::endgroup::
+::group::tests/godot-fiches-limites.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+FICHES LIMITES : 107 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+ok 1 - Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+  ---
+  duration_ms: 119700.898822
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119708.510026
+CD_CPU_PROFILE suite=tests/godot-fiches-limites.cjs user_s=149.08 system_s=8.78 wall_s=119.74 cpu_pct=131% max_rss_kb=1964952
+PASS tests/godot-fiches-limites.cjs (120 s)
+::endgroup::
+::group::tests/godot-reactivite-interface.cjs
+REACTIVITE mesures {"affichage_optimiste_ms":{"mediane":28.65,"valeurs":[38.407,28.65,26.947,29.562,27.915,27.85]},"decision_hors_moteur_ms":{"max":3.445,"mediane":2.126,"valeurs":[3.445,2.308,2.126,1.964,2.049,1.985]},"decision_rendu_ms":{"mediane":30.354,"valeurs":[30.354,27.209,27.739,31.309,30.584,27.515]},"fiche_club_retour_ms":55.771,"sauvegarde_rendu_ms":{"apres":[11.927,9.088,16.793,11.482,11.375,9.682,23.448,9.036,10.26,10.826],"apres_mediane":11.375,"avant":[77.908,172.87,202.537,94.401,83.962,159.173,61.751,184.793,282.544,35.451],"avant_mediane":159.173},"suivi_club_rendus":{"apres":0,"avant":6}}
+TAP version 13
+# Subtest: Réactivité : décision affichée dès le clic, < 150 ms hors moteur, refus annulé, fiche club sans aller-retour, écran gardé si rien de lu n’a changé
+ok 1 - Réactivité : décision affichée dès le clic, < 150 ms hors moteur, refus annulé, fiche club sans aller-retour, écran gardé si rien de lu n’a changé
+  ---
+  duration_ms: 75353.856463
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75361.127738
+CD_CPU_PROFILE suite=tests/godot-reactivite-interface.cjs user_s=85.08 system_s=6.36 wall_s=75.39 cpu_pct=121% max_rss_kb=1757568
+PASS tests/godot-reactivite-interface.cjs (75 s)
+::endgroup::
+::group::tests/godot-retouches-coherence.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE fiche_club
+PHASE gabi
+PHASE finances
+PHASE calendrier
+INFO : aucune absence dans le mois courant (pas de marqueur à mesurer)
+PHASE delegation_a_22
+DIAG import : vacant=17 next=true jour=2026-08-21 reduced={ "size": 22.0, "vacantNumber": 17.0 } valid=false
+RETOUCHES COHERENCE 189 controles, 0 echec
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-retouches-coherence.cjs user_s=126.78 system_s=12.06 wall_s=120.22 cpu_pct=115% max_rss_kb=2696848
+PASS tests/godot-retouches-coherence.cjs (120 s)
+::endgroup::
+::group::tests/godot-lettre-centree.cjs
+LETTRE_ECART Banc d'essai @ densité 0.5 : 234 lettres, 0 hors tolérance, dy max -0.25 px, dx max +0.25 px, dy moyen +0.02 px, pire 1.8 % du rond (« E »), rond 11.6-35.4 px
+LETTRE_ECART Banc d'essai @ densité 0.75 : 234 lettres, 0 hors tolérance, dy max -0.25 px, dx max -0.25 px, dy moyen -0.02 px, pire 1.2 % du rond (« E »), rond 17.6-52.5 px
+LETTRE_ECART Banc d'essai @ densité 1.0 : 234 lettres, 0 hors tolérance, dy max +0.25 px, dx max +0.26 px, dy moyen -0.01 px, pire 1.1 % du rond (« C- »), rond 23.5-70.5 px
+LETTRE_ECART Carte joueur @ 1280x720 : 5 lettres, 0 hors tolérance, dy max +0.20 px, dx max -0.21 px, dy moyen +0.05 px, pire 1.8 % du rond (« E »), rond 11.6-18.0 px
+LETTRE_ECART Carte joueur @ 1920x1080 : 5 lettres, 0 hors tolérance, dy max +0.21 px, dx max -0.21 px, dy moyen +0.04 px, pire 1.1 % du rond (« E »), rond 17.9-26.8 px
+LETTRE_ECART Carte joueur @ 2560x1440 : 5 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.01 px, pire 0.7 % du rond (« B »), rond 24.7-35.5 px
+LETTRE_ECART Composition @ 1280x720 : 32 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen +0.02 px, pire 1.0 % du rond (« E- »), rond 15.3-19.9 px
+LETTRE_ECART Composition @ 1920x1080 : 28 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.24 px, dy moyen -0.07 px, pire 1.1 % du rond (« E+ »), rond 22.9-23.9 px
+LETTRE_ECART Composition @ 2560x1440 : 28 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen +0.03 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Composition banc @ 1280x720 : 8 lettres, 0 hors tolérance, dy max +0.14 px, dx max -0.14 px, dy moyen +0.03 px, pire 0.7 % du rond (« C- »), rond 19.3-19.7 px
+LETTRE_ECART Composition banc @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.03 px, pire 1.1 % du rond (« C- »), rond 22.9-23.9 px
+LETTRE_ECART Composition banc @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Composition terrain @ 1280x720 : 15 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.07 px, pire 1.0 % du rond (« D »), rond 23.0-23.9 px
+LETTRE_ECART Composition terrain @ 1920x1080 : 15 lettres, 0 hors tolérance, dy max -0.21 px, dx max +0.21 px, dy moyen +0.01 px, pire 0.6 % du rond (« D+ »), rond 34.4-35.9 px
+LETTRE_ECART Composition terrain @ 2560x1440 : 15 lettres, 0 hors tolérance, dy max -0.22 px, dx max +0.23 px, dy moyen +0.04 px, pire 0.5 % du rond (« S »), rond 46.4-47.2 px
+LETTRE_ECART Effectif @ 1280x720 : 36 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen +0.02 px, pire 1.2 % du rond (« E- »), rond 15.3-16.0 px
+LETTRE_ECART Effectif @ 1920x1080 : 72 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.24 px, dy moyen -0.05 px, pire 1.1 % du rond (« E+ »), rond 22.9-23.9 px
+LETTRE_ECART Effectif @ 2560x1440 : 72 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen +0.05 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Fiche club effectif @ 1280x720 : 40 lettres, 0 hors tolérance, dy max +0.15 px, dx max -0.15 px, dy moyen +0.03 px, pire 0.9 % du rond (« E+ »), rond 15.6-17.5 px
+LETTRE_ECART Fiche club effectif @ 1920x1080 : 40 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.23 px, dy moyen -0.07 px, pire 1.0 % du rond (« B- »), rond 24.0-24.8 px
+LETTRE_ECART Fiche club effectif @ 2560x1440 : 40 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.13 px, pire 0.7 % du rond (« D »), rond 32.2-34.0 px
+LETTRE_ECART Fiche joueur @ 1280x720 : 8 lettres, 0 hors tolérance, dy max +0.14 px, dx max -0.14 px, dy moyen +0.06 px, pire 1.1 % du rond (« C- »), rond 13.4-31.2 px
+LETTRE_ECART Fiche joueur @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.23 px, dy moyen -0.13 px, pire 1.1 % du rond (« C+ »), rond 21.5-47.1 px
+LETTRE_ECART Fiche joueur @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.01 px, pire 0.6 % du rond (« C »), rond 27.9-63.3 px
+LETTRE_ECART Match · banc @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.10 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.25 px, dy moyen -0.03 px, pire 0.6 % du rond (« D »), rond 44.1-45.8 px
+LETTRE_ECART Match · banc incertain @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.10 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc incertain @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc incertain @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.25 px, dy moyen -0.03 px, pire 0.6 % du rond (« D »), rond 44.1-45.8 px
+LETTRE_ECART Match · médaillons @ 1280x720 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 22.4-22.4 px
+LETTRE_ECART Match · médaillons @ 1920x1080 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 33.6-33.6 px
+LETTRE_ECART Match · médaillons @ 2560x1440 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 44.8-44.8 px
+LETTRE_ECART Mini-fiche @ 1280x720 : 2 lettres, 0 hors tolérance, dy max +0.13 px, dx max -0.13 px, dy moyen +0.07 px, pire 0.5 % du rond (« C+ »), rond 14.0-27.7 px
+LETTRE_ECART Mini-fiche @ 1920x1080 : 2 lettres, 0 hors tolérance, dy max -0.20 px, dx max +0.20 px, dy moyen -0.09 px, pire 0.5 % du rond (« C+ »), rond 22.0-41.4 px
+LETTRE_ECART Mini-fiche @ 2560x1440 : 2 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.08 px, pire 0.3 % du rond (« C+ »), rond 28.0-54.4 px
+Lettre centrée (Godot) : 2529 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+ok 1 - Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+  ---
+  duration_ms: 225327.071508
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 225338.02934
+CD_CPU_PROFILE suite=tests/godot-lettre-centree.cjs user_s=237.05 system_s=18.14 wall_s=225.87 cpu_pct=112% max_rss_kb=2824400
+PASS tests/godot-lettre-centree.cjs (226 s)
+::endgroup::
+::group::tests/godot-reader-history.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READER HISTORY : 27 contrôles ; 0 échec(s)
+Preuves historique lecteurs : /tmp/tmp.uRs2CJLLIN/suite.M8m8Lt/cd-reader-history-J6RR5W
+TAP version 13
+# Subtest: Lecteurs natifs : fenêtres exactes, chaîne modale et retour sans mutation
+ok 1 - Lecteurs natifs : fenêtres exactes, chaîne modale et retour sans mutation
+  ---
+  duration_ms: 147926.724702
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147933.358672
+CD_CPU_PROFILE suite=tests/godot-reader-history.cjs user_s=157.50 system_s=14.17 wall_s=147.96 cpu_pct=116% max_rss_kb=2714784
+PASS tests/godot-reader-history.cjs (148 s)
+::endgroup::

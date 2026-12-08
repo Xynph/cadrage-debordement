@@ -1,0 +1,10 @@
+tests/godot-rapport-club.cjs
+tests/godot-fiche-club.cjs
+tests/rapport-adverse-monde.cjs
+tests/godot-preparation-ecran.cjs
+tests/godot-fiche-club-identite.cjs
+tests/godot-fiches-limites.cjs
+tests/godot-reactivite-interface.cjs
+tests/godot-retouches-coherence.cjs
+tests/godot-lettre-centree.cjs
+tests/godot-reader-history.cjs
