@@ -1,6 +1,6 @@
 'use strict';
 (function(root){
-const GUESTS=[['Agen','Union de Garonne'],['Aurillac','Monts du Cantal'],['Biarritz','Cote Basque'],['Brive','Correze Rugby'],['Colomiers','Colombes de Garonne'],['Grenoble','Alpes Rugby'],['Nevers','Nievre Rugby'],['Oyonnax','Haut Jura Rugby'],['Rouen','Normandie Rugby'],['Valence Romans','Drome Rugby']];
+const GUESTS=[['Agen','Union de Garonne'],['Aurillac','Monts du Cantal'],['Biarritz','Cote Basque'],['Brive','Correze Rugby'],['Colomiers','Aussonnelle Garonne'],['Grenoble','Alpes Rugby'],['Nevers','Nievre Rugby'],['Oyonnax','Haut Jura Rugby'],['Rouen','Normandie Rugby'],['Valence Romans','Drome Rugby']];
 const fullIds=()=>Array.from({length:24},(_,i)=>i);
 function extraName(s,id){return s.lnrMode?.version===1?GUESTS[id-14][0]:GUESTS[id-14][1]}
 const REAL_GROUPS=[['paris','racing-92','vannes','la-rochelle','nevers','rouen'],['clermont','grenoble','lyon','toulon','oyonnax','valence-romans'],['brive','castres','montpellier','aurillac','toulouse','perpignan'],['bayonne','biarritz','agen','pau','colomiers','bordeaux-begles']];

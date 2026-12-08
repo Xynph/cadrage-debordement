@@ -1,5 +1,7 @@
 extends "res://ui/immersive08/squad_filtres.gd"
-## Écran Effectif : titre, tuiles du haut, infobulle de l'équilibre par poste, onglets (découpe de squad_canvas.gd, sans changement).
+## Écran Effectif : titre, tuiles du haut (APTES ouvre l'équilibre par poste), onglets (découpe de squad_canvas.gd).
+
+const Equilibre = preload("res://ui/immersive08/equilibre_postes.gd")
 
 # ---------------------------------------------------------------- titre et tuiles
 
@@ -63,19 +65,24 @@ static func _decimal(valeur: float) -> String:
 
 func _tuiles(joueurs: Array, saison: int) -> void:
 	var blesses := 0
+	var commotions := 0
 	var suspendus := 0
 	var selection := 0
 	var fins := 0
 	for p: Variant in joueurs:
 		if not p is Dictionary: continue
 		match U.indisponibilite(p):
-			"blesse": blesses += 1
+			"blesse":
+				var commotion: Variant = p.get("commotion")
+				if commotion is Dictionary and bool(commotion.get("enCours", false)): commotions += 1
+				else: blesses += 1
 			"suspendu": suspendus += 1
 			"selection": selection += 1
 		if p.get("contractEnd") != null and int(p.contractEnd) <= saison: fins += 1
-	var indispos := blesses + suspendus + selection
+	var indispos := blesses + commotions + suspendus + selection
 	var detail: Array[String] = []
 	if blesses > 0: detail.append("%d blessé%s" % [blesses, "s" if blesses > 1 else ""])
+	if commotions > 0: detail.append("%d commotion%s" % [commotions, "s" if commotions > 1 else ""])
 	if suspendus > 0: detail.append("%d suspendu%s" % [suspendus, "s" if suspendus > 1 else ""])
 	if selection > 0: detail.append("%d sél." % selection)
 	var xv := _xv()
@@ -86,13 +93,15 @@ func _tuiles(joueurs: Array, saison: int) -> void:
 		tendance = "—" if absf(e) < .05 else ("▲" if e > 0 else "▼")
 	var etroit := _etroit()
 	var definitions := [
-		{"id": "Aptes", "cap": "APTES ▾", "val": str(joueurs.size() - indispos), "suf": "/ %d" % joueurs.size(), "l": 250.0 if not etroit else 210.0, "act": "aptes", "aide": "Joueurs aptes : survol pour l’équilibre par poste, clic pour ne garder qu’eux."},
+		{"id": "Aptes", "cap": "APTES ▾", "val": str(joueurs.size() - indispos), "suf": "/ %d" % joueurs.size(), "l": 250.0 if not etroit else 210.0, "act": "aptes", "aide": "Équilibre par poste"},
 		{"id": "Indisponibles", "cap": "INDISPONIBLES", "val": str(indispos), "suf": " · ".join(detail) if not etroit else "", "l": 330.0 if not etroit else 250.0, "act": "indisponibles", "aide": "Indisponibles : " + (" · ".join(detail) if not detail.is_empty() else "aucun")},
 		{"id": "Contrats", "cap": "FINS DE CONTRAT", "val": str(fins), "suf": "cette saison", "l": 290.0 if not etroit else 250.0, "act": "fin", "aide": "Contrats qui s’achèvent cette saison."},
 		# Notation façon FM (choix B de Léo) : palier du XV écrit (absolu, vague), jamais la moyenne chiffrée.
 		{"id": "Niveau", "cap": "NIVEAU DU XV", "val": str(Notation.palier_groupe(xv.moyenne).texte) if xv.has("moyenne") else "—", "taille": 36, "suf": tendance if not etroit else "", "l": 470.0 if not etroit else 340.0, "act": "niveau", "aide": "Niveau des quinze titulaires (clic : trier par niveau)." + ("
 " + ("Stable cette saison" if tendance == "—" else ("En progrès" if tendance == "▲" else "En baisse") + " cette saison") if not tendance.is_empty() else "")},
 	]
+	# La case des indisponibles s'élargit pour écrire tout son détail.
+	if not etroit: definitions[1].l = maxf(float(definitions[1].l), 40.0 + _largeur(str(indispos), 48, false, 800) + _largeur(str(definitions[1].suf), 18))
 	# Planificateur : tuiles resserrées à leur contenu, chaque chiffre dans sa couleur.
 	if _planificateur():
 		var couleurs := [Color("3fcf7e"), Color("ff5d57"), Color("ecca35"), Color("4da3ff")]
@@ -135,16 +144,14 @@ func _tuile(zone: Rect2, d: Dictionary) -> void:
 	marque_active.name = "EffectifTuileActive"
 	marque_active.visible = _tuile_active(str(d.act))
 	_marques_tuiles[str(d.act)] = marque_active
-	tuile.pressed.connect(_action_tuile.bind(str(d.act)))
 	if d.id == "Aptes":
-		tuile.mouse_entered.connect(_montrer_bulle.bind(tuile))
-		tuile.mouse_exited.connect(_cacher_bulle)
-		tuile.focus_entered.connect(_montrer_bulle.bind(tuile))
-		tuile.focus_exited.connect(_cacher_bulle)
-		tuile.tree_exiting.connect(_cacher_bulle)
+		# Le filtre « aptes » seuls reste à un clic, sur le compte en tête de la fenêtre.
+		tuile.pressed.connect(func(): Equilibre.ouvrir(self, tuile))
+		tuile.tree_exiting.connect(_fermer_equilibre)
+	else:
+		tuile.pressed.connect(_action_tuile.bind(str(d.act)))
 
 func _action_tuile(action: String) -> void:
-	_cacher_bulle()
 	if action == "niveau":
 		state.immersive_tab = 0
 		state.sort = "Niveau"; state.descending = true; app.roster_sort = "Niveau"
@@ -154,57 +161,9 @@ func _action_tuile(action: String) -> void:
 		return
 	_appliquer_puce(action)
 
-## Équilibre par poste : effectif, aptes et fins de contrat de la saison pour chaque poste (infobulle autorisée).
-func _montrer_bulle(ancre: Control) -> void:
-	_cacher_bulle()
-	if not is_instance_valid(ancre) or not ancre.is_inside_tree(): return
-	var saison := int(app.model.get("meta", {}).get("season", 1))
-	var joueurs: Array = app.model.get("squad", [])
-	var aptes_total := joueurs.filter(func(p: Dictionary): return U.indisponibilite(p).is_empty()).size()
-	var fiche := Panel.new()
-	fiche.name = "EquilibrePostes"
-	fiche.z_index = 100
-	fiche.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU_3, Charte.FILET, 1))
-	var hauteur := 118.0 + POSTES.size() * 34.0
-	fiche.size = Vector2(720, hauteur) * C.density
-	D.text(fiche, 22, 42, "ÉQUILIBRE PAR POSTE", 19, C.IVORY, 700, 400)
-	D.text(fiche, 698, 42, "%d aptes sur %d" % [aptes_total, joueurs.size()], 18, C.MUTED, 500, 300, HORIZONTAL_ALIGNMENT_RIGHT, true)
-	D.line(fiche, Vector2(22, 60), Vector2(698, 60), Charte.FILET)
-	D.text(fiche, 22, 90, "POSTE", 16, C.MUTED, 700, 300)
-	for colonne: Array in [["EFF.", 470.0], ["APTES", 590.0], ["FINS", 698.0]]:
-		D.text(fiche, float(colonne[1]), 90, colonne[0], 16, C.MUTED, 700, 110, HORIZONTAL_ALIGNMENT_RIGHT)
-	for i in POSTES.size():
-		var poste: Array = POSTES[i]
-		var y := 128.0 + i * 34.0
-		var effectif := 0
-		var aptes := 0
-		var fins := 0
-		for p: Variant in joueurs:
-			if not p is Dictionary: continue
-			var numeros := primary_numbers(p)
-			var present := false
-			for numero: Variant in poste[1]:
-				if int(numero) in numeros: present = true
-			if not present: continue
-			effectif += 1
-			if U.indisponibilite(p).is_empty(): aptes += 1
-			if p.get("contractEnd") != null and int(p.contractEnd) <= saison: fins += 1
-		if i > 0: D.line(fiche, Vector2(12, y - 24), Vector2(708, y - 24), Charte.FILET)
-		D.text(fiche, 22, y, poste[0], 19, C.IVORY, 500, 330, HORIZONTAL_ALIGNMENT_LEFT, true)
-		D.text(fiche, 470, y, str(effectif), 19, C.IVORY, 600, 110, HORIZONTAL_ALIGNMENT_RIGHT)
-		D.text(fiche, 590, y, str(aptes), 19, C.IVORY if aptes == effectif else C.MUTED, 600, 110, HORIZONTAL_ALIGNMENT_RIGHT)
-		D.text(fiche, 698, y, "⧗ %d" % fins if fins > 0 else "—", 19, C.IVORY if fins > 0 else C.FAINT, 600, 110, HORIZONTAL_ALIGNMENT_RIGHT)
-	MiniFiche._ignorer_souris(fiche)
-	app.add_child(fiche)
-	MiniFiche.placer(fiche, ancre, app.get_viewport_rect().size)
-
-func _cacher_bulle() -> void:
-	if not is_instance_valid(app): return
-	var fiche := app.get_node_or_null("EquilibrePostes")
-	if fiche == null: return
-	fiche.hide()
-	fiche.name = "EquilibrePostesFermee"
-	fiche.queue_free()
+## Équilibre par poste (maquette « Les visages » du 07/12) : la fenêtre sous la tuile (equilibre_postes.gd).
+func _fermer_equilibre() -> void:
+	Equilibre.fermer(app)
 
 # ---------------------------------------------------------------- onglets et liens
 

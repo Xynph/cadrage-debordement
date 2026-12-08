@@ -213,26 +213,8 @@ static func _statut_absent(joueur: Dictionary) -> String:
 	match Etat.indisponibilite(joueur):
 		"blesse":
 			var semaines := ceili(float(joueur.get("injury", 0)))
-			return "Blessé · retour dans %s" % P.plural(semaines, "semaine", "semaines")
+			return "Blessé · " + preload("res://ui/club_mail.gd").duree_blessure(joueur, "retour dans " + P.plural(semaines, "semaine", "semaines"))
 		"suspendu":
 			return "Suspendu · %s" % P.plural(int(joueur.get("suspension", 1)), "match", "matchs")
 		"selection": return "En sélection"
 	return ""
-
-# --- Onglets autres que la vue d'ensemble (dessinés depuis y = 214, remontés par le corps de la page) --------------------
-
-## Carte du stade (photo du club, nom, capacité) : un clic ouvre « Le stade ».
-static func _stade(panneau: Panel, app: Control, fans: Dictionary) -> void:
-	var identite := G.identity(app.model.club)
-	var image := G.club_picture(app.model.club, "stadium", false)
-	panneau.clip_contents = true
-	panneau.add_child(image)
-	D.place(image, Rect2(0, 56, panneau.size.x / C.density, 150))
-	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Kit.texte(panneau, 24, 238, str(identite.get("stadium", "Le stade du club")), Charte.IVOIRE, 760, 24).add_theme_font_override("font", Kit.texte_gras())
-	var x_tuile := 24.0
-	for chiffre: Array in [["capacity", "places", Pastilles.TURQUOISE], ["expectedAttendance", "affluence", Pastilles.BLEU], ["subscribers", "abonnés", Pastilles.VIOLET]]:
-		if not fans.has(chiffre[0]): continue
-		x_tuile += Pastilles.poser(panneau, Pastilles.tuile(_milliers(fans[chiffre[0]]), str(chiffre[1]), chiffre[2], Charte.PANNEAU_2, 22, "ClubStadiumFigure_" + str(chiffre[0]), true, func(): _tab(app, "territory", "ClubTab_overview")), x_tuile, 246) + 8.0
-	var voir_stade := Kit.lien(panneau, Rect2(panneau.size.x / C.density - 24, 12, 0, 34), "Voir le stade →", func(): _tab(app, "territory", "ClubTab_overview"), "ClubSeeStadiumLink", 19, true)
-	voir_stade.tooltip_text = ""

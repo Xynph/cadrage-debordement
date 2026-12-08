@@ -3,7 +3,8 @@ extends Control
 ## (verdict, résultats, XV de la saison, joueurs, relève et santé, finances, conseil) en « photo et bulletin côte à
 ## côte ». Bandeau des étapes en haut, pied avec Précédent / pastilles / touches / Suivant (seul aplat doré). Touches
 ## ← → Espace. Tout se clique : petites fenêtres visuelles par-dessus la scène (Échap les ferme, director.gd) ; on ne
-## sort que par « Nouvelle saison → », qui ouvre la confirmation de la coque (main_navigation.confirmer_nouvelle_saison).
+## sort que par « Nouvelle saison → », à maintenir (anneau or), qui lance la saison suivante puis l'écran de passage
+## (passage_saison_view.gd) ; plus de boîte « Confirmer » (choix 54 de Léo, 07/12/2026).
 ## Données : `model.seasonRecap` (contrat temp/recap-saison-contrat.md) ; un bloc sans donnée n'est pas dessiné.
 
 const Charte = preload("res://ui/charte.gd")
@@ -176,6 +177,10 @@ func _pied() -> void:
 		o.aplat(p, 0, 0, 46, 46, fond, 999, false, Color.TRANSPARENT if i <= page else Outils.POINT_BORD, 2)
 		o.texte(p, str(i + 1), Outils.BARLOW, 22, Charte.ENCRE if i == page else (Charte.CREME if i < page else Charte.GRIS_VERT), 0, 23 - o.hauteur(Outils.BARLOW, 22) * 0.5, 46, HORIZONTAL_ALIGNMENT_CENTER)
 		x += 60.0
+	var dernier := page >= n - 1
+	if dernier:
+		_pied_maintien()
+		return
 	var touches := [["←", 44.0], ["→", 44.0], ["Espace", 0.0]]
 	var tx := 1896.0
 	for t: Array in touches:
@@ -183,7 +188,6 @@ func _pied() -> void:
 		o.aplat(toile, tx, 1372, w, 34, Charte.PANNEAU_3, 6)
 		o.texte(toile, str(t[0]), Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, tx, 1389 - o.hauteur(Outils.BARLOW_GRAS, 20) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
 		tx += w + 8.0
-	var dernier := page >= n - 1
 	var suivant_b := Button.new()
 	suivant_b.name = "RecapSuivant"
 	suivant_b.focus_mode = Control.FOCUS_NONE
@@ -205,6 +209,110 @@ func _pied() -> void:
 	o.texte(suivant_b, libelle, Outils.BARLOW, 34, Color("2a1f08"), x0, 34 - o.hauteur(Outils.BARLOW, 34) * 0.5)
 	o.icone(suivant_b, "droite", x0 + wl + 16.0, 19, 30, Color("2a1f08"), 2.4)
 
+## Dernier écran (choix 54 de Léo) : « Nouvelle saison » se MAINTIENT (souris ou Espace) ; l'anneau or et le bouton se
+## remplissent, relâcher avant la fin annule. Un clic distrait ne passe jamais la saison ; aucune boîte de confirmation.
+const MAINTIEN_S := 1.0
+const OR_SOMBRE := Color("9c7a3a")
+var _maintien := 0.0
+var _appui := false
+var _anneau: Control
+var _remplissage: Control
+var _bouton_maintien: Button
+
+class Anneau extends Control:
+	var frac := 0.0
+	var epaisseur := 6.0
+	func _draw() -> void:
+		var r := minf(size.x, size.y) * 0.5 - epaisseur * 0.5
+		var c := size * 0.5
+		draw_arc(c, r, 0.0, TAU, 64, Charte.PANNEAU_3, epaisseur, true)
+		if frac > 0.0: draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * clampf(frac, 0.0, 1.0), 64, Charte.DORE, epaisseur, true)
+
+func _pied_maintien() -> void:
+	_appui = false
+	_maintien = 0.0
+	var a := Anneau.new()
+	a.name = "RecapAnneauMaintien"
+	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	a.epaisseur = o.pf(7)
+	a.position = Vector2(o.pf(1990), o.pf(1344))
+	a.size = Vector2(o.pf(88), o.pf(88))
+	toile.add_child(a)
+	_anneau = a
+	o.icone(a, "souris", 26, 22, 36, Charte.CREME, 1.8)
+	var b := Button.new()
+	b.name = "RecapSuivant"
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.set_meta("contextual_enabled", true)
+	b.set_meta("maintien", true)
+	for etat in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = OR_SOMBRE.lightened(0.08) if etat in ["hover", "hover_pressed"] else OR_SOMBRE
+		st.border_color = Charte.DORE
+		st.set_border_width_all(maxi(1, o.px(2)))
+		st.set_corner_radius_all(9999)
+		st.anti_aliasing = true
+		b.add_theme_stylebox_override(etat, st)
+	b.position = Vector2(o.pf(2100), o.pf(1354))
+	b.size = Vector2(o.pf(420), o.pf(68))
+	b.clip_contents = true
+	b.button_down.connect(_debut_maintien)
+	b.button_up.connect(_fin_maintien)
+	b.mouse_exited.connect(_fin_maintien)
+	toile.add_child(b)
+	_bouton_maintien = b
+	var plein := Panel.new()
+	plein.name = "RecapMaintienPlein"
+	plein.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sp := StyleBoxFlat.new()
+	sp.bg_color = Charte.DORE
+	sp.set_corner_radius_all(9999)
+	sp.anti_aliasing = true
+	plein.add_theme_stylebox_override("panel", sp)
+	plein.size = Vector2(0.0, b.size.y)
+	b.add_child(plein)
+	_remplissage = plein
+	var libelle := "Nouvelle saison"
+	var wl := o.largeur(libelle, Outils.BARLOW, 34)
+	var x0 := (420.0 - wl - 16.0 - 30.0) * 0.5
+	o.texte(b, libelle, Outils.BARLOW, 34, Color("1c1405"), x0, 34 - o.hauteur(Outils.BARLOW, 34) * 0.5)
+	o.icone(b, "droite", x0 + wl + 16.0, 19, 30, Color("1c1405"), 2.4)
+	_peindre_maintien()
+
+func _debut_maintien() -> void:
+	if not _maintien_possible(): return
+	_appui = true
+
+func _fin_maintien() -> void:
+	_appui = false
+
+func _maintien_possible() -> bool:
+	if page < etapes.size() - 1 or not is_instance_valid(_bouton_maintien) or _bouton_maintien.disabled: return false
+	if app != null and bool(app.get("waiting")): return false
+	return is_instance_valid(director) and not director.passage_en_cours()
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(_bouton_maintien): return
+	var avant := _maintien
+	if _appui and _maintien_possible(): _maintien = minf(1.0, _maintien + delta / MAINTIEN_S)
+	else:
+		_appui = false
+		_maintien = maxf(0.0, _maintien - delta * 3.0 / MAINTIEN_S)
+	if _maintien != avant: _peindre_maintien()
+	if _appui and _maintien >= 1.0:
+		_appui = false
+		director.nouvelle_saison()
+
+func _peindre_maintien() -> void:
+	if is_instance_valid(_anneau):
+		_anneau.frac = _maintien
+		_anneau.queue_redraw()
+	if is_instance_valid(_remplissage) and is_instance_valid(_bouton_maintien):
+		# Au repos, une pastille or au départ du bouton (seul aplat doré de l'écran) ; maintenue, elle le remplit.
+		var h := _bouton_maintien.size.y
+		_remplissage.size = Vector2(lerpf(h, _bouton_maintien.size.x, _maintien), h)
+
 # --- Navigation ---
 
 func aller(i: int) -> void:
@@ -216,10 +324,10 @@ func aller(i: int) -> void:
 func precedent() -> void:
 	aller(page - 1)
 
+## Page suivante ; sur le dernier écran, rien : la nouvelle saison se maintient (_pied_maintien).
 func suivant() -> void:
 	if app != null and bool(app.get("waiting")): return
 	if page < etapes.size() - 1: aller(page + 1)
-	elif is_instance_valid(director): director.nouvelle_saison()
 
 func _fenetre_systeme() -> bool:
 	if app == null: return false
@@ -228,7 +336,15 @@ func _fenetre_systeme() -> bool:
 	return false
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not event is InputEventKey or not event.pressed or event.echo: return
+	if not is_visible_in_tree() or not event is InputEventKey: return
+	var touche: int = event.keycode if event.keycode != 0 else event.physical_keycode
+	# Espace sur le dernier écran : maintenir comme le bouton (relâcher annule).
+	if touche == KEY_SPACE and page >= etapes.size() - 1:
+		if not event.pressed: _fin_maintien()
+		elif not event.echo and not (event.alt_pressed or event.ctrl_pressed or event.meta_pressed) and PetiteFenetre.ouverte(get_tree()) == null and not _fenetre_systeme(): _debut_maintien()
+		get_viewport().set_input_as_handled()
+		return
+	if not event.pressed or event.echo: return
 	if event.alt_pressed or event.ctrl_pressed or event.meta_pressed: return
 	if PetiteFenetre.ouverte(get_tree()) != null or _fenetre_systeme(): return
 	var code: int = event.keycode if event.keycode != 0 else event.physical_keycode

@@ -102,6 +102,8 @@ static func invalidate(owner_app: Control, ids: Array = []) -> void:
 	if ids.is_empty():
 		if owner_app.has_meta("club_sheet_cache"): owner_app.remove_meta("club_sheet_cache")
 		if owner_app.has_meta("club_sheet_requested"): owner_app.remove_meta("club_sheet_requested")
+		# Même portée pour les rencontres lues (competition_rencontre.gd).
+		if owner_app.has_meta("match_sheet_cache"): owner_app.remove_meta("match_sheet_cache")
 		return
 	var cache: Dictionary = owner_app.get_meta("club_sheet_cache", {})
 	var requested: String = owner_app.get_meta("club_sheet_requested", "")
@@ -772,7 +774,7 @@ func _squad_row(body: Control, index: int, p: Dictionary) -> void:
 
 static func _player_state(p: Dictionary) -> String:
 	var parts := PackedStringArray()
-	if int(p.get("injury", 0)) > 0: parts.append("Blessé (%d sem.)" % int(p.injury))
+	if int(p.get("injury", 0)) > 0: parts.append("Blessé (%s)" % preload("res://ui/club_mail.gd").duree_blessure(p, "%d sem." % int(p.injury)))
 	if int(p.get("suspension", 0)) > 0: parts.append("Suspendu")
 	if p.get("onInternationalDuty", false): parts.append("En sélection")
 	return " · ".join(parts) if not parts.is_empty() else "Disponible"

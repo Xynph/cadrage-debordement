@@ -6,6 +6,8 @@ extends RefCounted
 ## partent en `national_set_sheet`. Consignes, rôles, quotas, face-à-face et avis du staff du club sont masqués ; la liste
 ## n'a ni moral ni forme (données absentes pour les convoqués). Le réglage de feuille de la sélection (deux choix) et
 ## « Vider la feuille » tiennent sur la ligne des onglets, « Jouer » dans l'en-tête.
+## En-tête comme au club (07/12/2026), avec les pièces de tactics_entete.gd : pastilles de la feuille, « Proposition du
+## staff » (la feuille suggérée par le moteur, enregistrée en un clic) et bandeau du match aux drapeaux des nations.
 ## Page dédiée de la coque (shell._dedicated_page) : route « Sélections », onglet « Feuille de match ».
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -14,6 +16,8 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Entete = preload("res://ui/immersive08/tactics_entete.gd")
 const Sheet = preload("res://ui/national_sheet.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
+const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
+const CompetitionTag = preload("res://ui/competition_tag.gd")
 
 const SECTIONS := [["callups", "Convocations"], ["editions", "Compétitions"], ["offers", "Offres"], ["availability", "Disponibilités"], ["sheet", "Feuille de match"]]
 ## Poste de chaque place du banc (mêmes libellés que la feuille de la sélection) : talonneur, piliers, 2e et 3e ligne,
@@ -178,26 +182,42 @@ static func build(app: Control, canvas: Control) -> Control:
 	var Canvas: Script = load("res://ui/immersive08/tactics_canvas.gd")
 	return Canvas.build(relais, canvas)
 
-## En-tête (à la place de celui du club) : titre, compteur « Feuille n/23 », « Jouer » ; onglets de Sélections.
-static func entete(relais: Control, page: Control) -> void:
+## En-tête (à la place de celui du club) : titre, pastilles de la feuille, compteur « Feuille n/23 », « Proposition du
+## staff », « Jouer » ; bandeau du match ; onglets de Sélections. `rappels` : {choisir: Callable(slot), corriger: int}.
+static func entete(relais: Control, page: Control, rappels: Dictionary) -> void:
 	var app: Control = relais.reel
 	var inter := international(app)
 	var titre := Kit.titre_page(page, 0, 40, "Feuille de match", 38, 700)
 	titre.name = "CompositionTitle"
 	var largeur := Charte.TITRE_FICHE.get_string_size("FEUILLE DE MATCH", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density
-	var nation := str(inter.get("teamNames", {}).get(inter.get("nation", ""), inter.get("nation", "")))
-	D.text(page, largeur + 28, 40, nation, 24, Charte.IVOIRE_2, 500, 600)
+	titre.size.x = (largeur + 4) * C.density
 	var droite := 2248.0
 	var vue: Script = load("res://ui/international_view.gd")
 	var jour: Variant = inter.get("currentManagedFixture")
+	var jouer: Button = null
 	if jour is Dictionary:
-		var jouer := Entete.bouton(page, droite, "Jouer", "ball", func(): vue.play_current(app), "NationalPlayMatch", true)
+		jouer = Entete.bouton(page, droite, "Jouer", "ball", func(): vue.play_current(app), "NationalPlayMatch", true)
 		jouer.disabled = app.waiting or Sheet.incomplete(inter)
 		if Sheet.incomplete(inter): jouer.tooltip_text = Sheet.compteur(inter)
 		droite -= jouer.size.x / C.density + 16
+	var suggestion: Variant = inter.get("sheet")
+	var staff := Entete.bouton(page, droite, "Proposition du staff", "people", func():
+		app._command("national_set_sheet", {"lineup": suggestion.lineup, "reserves": suggestion.reserves}), "NationalSheetStaff")
+	staff.disabled = not suggestion is Dictionary or not Selection.editable(relais)
+	staff.tooltip_text = "Composition recommandée par le staff"
+	droite -= staff.size.x / C.density + 16
 	var complet := not Sheet.incomplete(inter)
 	var compte := Kit.puce(page, Rect2(droite - 170, 12, 170, 40), Sheet.compteur(inter), Charte.CONDITION if complet else Charte.PERTE, Charte.PANNEAU, "NationalSheetCount")
 	compte.set_meta("texte", Sheet.compteur(inter))
+	droite -= 170
+	# Mêmes pastilles qu'au club, sans le quota du championnat ; « Valide » mène à « Jouer » le jour du match.
+	var pastilles := rappels.duplicate()
+	pastilles.quota = false
+	pastilles.valide = (func(): jouer.grab_focus()) if jouer != null else Callable()
+	Entete._feuille(relais, page, largeur + 24, droite - 24, pastilles)
+	var fin := _bandeau(relais, page)
+	Entete._premier_sous_80(relais, page, fin + 24, rappels.choisir)
+	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
 	var x := 0.0
 	var Canvas: Script = load("res://ui/immersive08/tactics_canvas.gd")
 	for section: Array in SECTIONS:
@@ -252,10 +272,57 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 		x -= l
 		D.place(bouton, Rect2(x, 2, l, 40))
 		x -= 8
+
+## Bandeau du match, comme au club : plaques aux couleurs des nations (drapeau, clic → fiche de la sélection),
+## compétition, date et heure, stade, domicile / extérieur / neutre. Une donnée absente n'est pas affichée.
+## Rend l'abscisse droite.
+static func _bandeau(relais: Control, page: Control) -> float:
+	var app: Control = relais.reel
+	var inter := international(app)
 	var match_: Variant = inter.get("currentManagedFixture")
 	if not match_ is Dictionary: match_ = inter.get("nextManagedFixture")
-	if match_ is Dictionary:
-		var noms: Dictionary = inter.get("teamNames", {})
-		var vue: Script = load("res://ui/international_view.gd")
-		var rencontre := "%s – %s · %s" % [noms.get(match_.get("homeId"), match_.get("homeId")), noms.get(match_.get("awayId"), match_.get("awayId")), vue.french_date(match_.get("date"))]
-		D.text(page, 0, 92, rencontre, 20, Charte.IVOIRE, 600, 1100).name = "NationalSheetFixture"
+	if not match_ is Dictionary: return 0.0
+	var edition: Dictionary = {}
+	for e: Variant in inter.get("editions", []):
+		if e is Dictionary and str(e.get("id", "")) == str(match_.get("competitionId", "")): edition = e
+	var Agenda: Script = load("res://ui/agenda_calendrier.gd")
+	var Rencontres: Script = load("res://ui/selections_rencontres.gd")
+	var vue: Script = load("res://ui/international_view.gd")
+	var ligne: Dictionary = Agenda.ligne_rencontre(app, edition, match_, inter.get("teamNames", {}), str(inter.get("nation", "")))
+	var equipes: Array = [ligne.dom, ligne.ext]
+	var couleurs: Array[Color] = [Rencontres.couleur_nation(ligne.dom.brut, Charte.PANNEAU_3), Rencontres.couleur_nation(ligne.ext.brut, Charte.PANNEAU_3)]
+	var proches := Vector3(couleurs[0].r - couleurs[1].r, couleurs[0].g - couleurs[1].g, couleurs[0].b - couleurs[1].b).length() < Entete.CLUBS_PROCHES
+	var nous := 1 if str(ligne.ext.id) == str(inter.get("nation", "")) else 0
+	var x := 0.0
+	for side in 2:
+		var equipe: Dictionary = equipes[side]
+		var id := str(equipe.id)
+		var drapeau: Control = vue.nation_badge(equipe.brut, C.px(40))
+		drapeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var plaque := Entete._plaque(relais, page, x, {}, couleurs[side], side == 1, proches and side != nous, {"nom": equipe.nom,
+			"embleme": drapeau, "acces": "Fiche de la sélection %s" % equipe.nom,
+			"action": func(): app.navigation_controller.open_entity({"kind": "nation", "id": id})})
+		plaque.name = "TacticsFixtureHome" if side == 0 else "TacticsFixtureAway"
+		x += plaque.size.x / C.density
+		if side == 0:
+			D.text(page, x + 20, Entete.LIGNE_2 + 34, "–", 26, Charte.IVOIRE_2, 700, 40, HORIZONTAL_ALIGNMENT_CENTER)
+			x += 40
+	x += 20
+	var competitions := func():
+		app.management_ui.international_section = "editions"
+		app._render()
+	if not edition.is_empty():
+		# Poule sans lettre (identifiant interne du moteur, ex. Coupe des Nations émergentes) : non affichée.
+		var phase := str(ligne.phase)
+		var poule := str(match_.get("pool", ""))
+		if poule.length() > 2: phase = phase.trim_suffix(" · Poule " + poule)
+		var zone := Rect2(x, Entete.LIGNE_2 + 8, 520, 34)
+		var tag := CompetitionTag.build(page, zone, str(ligne.comp_cle), app.model, {"texte": "%s · %s" % [ligne.comp_nom, phase],
+			"taille": 18, "logo": 22.0, "pastille": true, "ajuste": true, "nom": "TacticsFixtureCompetition"})
+		var large := tag.size.x / C.density
+		Pieces.rendre_cliquable(tag, Vector2(large, 34), competitions, "TacticsFixtureCompetitionLien", str(ligne.comp_nom), "", Charte.RAYON_PILULE)
+		x += large + 12
+	# En double rôle, « Calendrier » est celui du club : la date mène alors aux compétitions de la sélection.
+	var seul: bool = inter.get("role") == "nation"
+	x += Entete._tuile_date(relais, page, x, match_, Callable() if seul else competitions, "Calendrier" if seul else "Compétitions") + 12
+	return Entete._lieu(page, x, str(ligne.lieu), str(ligne.lieu_genre), Callable())

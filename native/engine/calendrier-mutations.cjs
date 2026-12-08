@@ -412,7 +412,7 @@ function calExecuterPreContrats(){
 // Après les arrivées : un club géré au-dessus de sa capacité libère ses joueurs les moins utiles (jamais une recrue du jour,
 // sans découvrir de poste) ; le club joué est prévenu (le recrutement reste bloqué tant qu'il n'est pas revenu dessous).
 function calCapaciteBascule(){
- const prets=new Set((S.clubDirections?.loans||[]).map(l=>l.playerId)),recrue=p=>p.joinedSeason===S.season+1&&(p.joinedRound||0)===0;
+ const prets=new Set((S.clubDirections?.loans||[]).map(l=>l.playerId).concat((typeof pretsProsSortants==='function'?pretsProsSortants(S):[]).map(l=>l.id))),recrue=p=>p.joinedSeason===S.season+1&&(p.joinedRound||0)===0;
  for(const c of S.clubs){
   const cap=professionalCapacity(c),n=c.players.length;if(n<=cap)continue;
   if(c.id===S.club){const t='Effectif au-dessus du maximum ('+n+'/'+cap+') : aucune nouvelle recrue tant que tu n’es pas '+(typeof accordManager==='function'?accordManager('revenu','revenue'):'revenu')+' sous ce nombre.';if(typeof news==='function')news(t);else calActu(t);continue;}
@@ -611,7 +611,7 @@ function calIAPreContrats(){
  const graine=venteGraine(),h=k=>seedHash(graine+':'+S.season+':'+w+':ia:'+k);
  const achats=new Map(),departs=new Map();
  for(const x of st.ia)if(x.saison===S.season){achats.set(x.acheteurId,(achats.get(x.acheteurId)||0)+1);departs.set(x.vendeurId,(departs.get(x.vendeurId)||0)+1);}
- const prets=new Set((S.clubDirections?.loans||[]).map(l=>l.playerId)),ligue=new Map(),jlo=id=>{if(!ligue.has(id))ligue.set(id,['jlo-d1','jlo-d2'].includes(CDWorldCareer.leagueId(S,id)));return ligue.get(id);};
+ const prets=new Set((S.clubDirections?.loans||[]).map(l=>l.playerId).concat((typeof pretsProsSortants==='function'?pretsProsSortants(S):[]).map(l=>l.id))),ligue=new Map(),jlo=id=>{if(!ligue.has(id))ligue.set(id,['jlo-d1','jlo-d2'].includes(CDWorldCareer.leagueId(S,id)));return ligue.get(id);};
  const clubs=S.clubs.filter(c=>c.id!==S.club),suivis=new Map(),enCours=new Set(),fausses=new Set();
  // Rumeur vraie (ou sans piste : sauvegardes antérieures) : prioritaire. Rumeur fausse : pas prioritaire, et le club
  // annoncé ne signe pas ce joueur en pré-contrat cette saison.

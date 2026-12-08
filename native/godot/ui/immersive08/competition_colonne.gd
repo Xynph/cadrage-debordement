@@ -47,19 +47,24 @@ func _ta_place(y: float) -> float:
 		seen[club.id] = true
 		gaps.append(club)
 	var tile_w := (RIGHT - 48 - 2 * 12) / 3.0
+	# Petite fenêtre, ou nom qui passerait à la ligne : « sur le … » monte à côté de l'écart et le nom a deux lignes à lui.
+	var serre: bool = C.dense() or gaps.slice(0, 3).any(func(club: Dictionary): return D.title_lines(C.font(500), G.club_name(club), C.font_px(16), C.px(tile_w - 20)) > 1)
+	var tile_h := 100.0 if serre else 84.0
 	for i in mini(gaps.size(), 3):
 		var club: Dictionary = gaps[i]
 		var delta := int(float(row.get("points", 0)) - float(club.get("points", 0)))
 		var tile_x := 24 + i * (tile_w + 12)
-		var tile := D.rect(card, Rect2(tile_x, 206, tile_w, 84), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+		var tile := D.rect(card, Rect2(tile_x, 194 if serre else 206, tile_w, tile_h), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		tile.name = "CompetitionGap_%d" % i
 		var signed := "+%d" % delta if delta > 0 else str(delta)
-		var value := D.text(tile, 14, 40, signed, 40, C.IVORY, 800, tile_w - 20)
+		var value := D.text(tile, 14, 30 if serre else 40, signed, 30 if serre else 40, C.IVORY, 800, 0 if serre else tile_w - 20)
 		value.add_theme_font_override("font", Charte.TITRE_GRAS)
-		D.text(tile, 14, 58, "sur le %s" % _ordinal(int(club.get("rank", 0))), 16, C.MUTED, 600, tile_w - 20)
-		D.fit_title(D.text(tile, 14, 78, G.club_name(club), 16, C.MUTED, 500, tile_w - 20), tile_w - 20, 30, 2, 13)
-		D.text(tile, tile_w - 14, 40, "→", 24, C.MUTED, 700, 30, HORIZONTAL_ALIGNMENT_RIGHT)
-		var link := _entity_area(tile, Rect2(0, 0, tile_w, 84), {"kind":"club", "id":str(club.id)}, "CompetitionGapLink_%d" % i, "Ouvrir le club · " + G.club_name(club))
+		var after := 14.0
+		if serre: after += Charte.TITRE_GRAS.get_string_size(signed, HORIZONTAL_ALIGNMENT_LEFT, -1, value.get_theme_font_size("font_size")).x / C.density + 10.0
+		D.text(tile, after, 30 if serre else 58, "sur le %s" % _ordinal(int(club.get("rank", 0))), 16, C.MUTED, 600, tile_w - after - 4)
+		D.fit_title(D.text(tile, 14, 92 if serre else 78, G.club_name(club), 16, C.MUTED, 500, tile_w - 20), tile_w - 20, 62 if serre else 30, 2, 13)
+		if not serre: D.text(tile, tile_w - 14, 40, "→", 24, C.MUTED, 700, 30, HORIZONTAL_ALIGNMENT_RIGHT)
+		var link := _entity_area(tile, Rect2(0, 0, tile_w, tile_h), {"kind":"club", "id":str(club.id)}, "CompetitionGapLink_%d" % i, "Ouvrir le club · " + G.club_name(club))
 		if link != null:
 			link.tooltip_text = "Ouvrir le club · " + G.club_name(club)
 			load("res://ui/retour_tuile.gd").brancher(link, tile, C.px(Charte.RAYON_CARTE))
@@ -84,10 +89,23 @@ func _rendez_vous_sans_match() -> Dictionary:
 		return {"chip": "PROCHAINE RENCONTRE", "title": Office.scheduled_opponent(app, scheduled), "when": Office.scheduled_when(app, scheduled), "venue": Office.scheduled_venue(app, scheduled), "button": app.primary_text().trim_suffix("  →"), "continue": true, "action": app.primary_action, "id": "CompetitionScheduledAdvance", "title_name": "UpcomingOpponent"}
 	return {"chip": "", "title": "Aucune rencontre programmée", "when": str(app.model.meta.get("roundLabel", "")), "venue": "", "button": "Voir le calendrier du club", "action": func(): _switch("calendar"), "id": "CompetitionCalendarLink", "title_name": ""}
 
+## Amical quand c'est le prochain match : pas encore jouable, donc ni préparation ni dossier de match, seul « Continuer ».
+func _rendez_vous_amical(amical: Dictionary) -> Dictionary:
+	var domicile: bool = amical.get("home", {}).get("id") == own.get("id")
+	var adversaire: Dictionary = amical.get("away" if domicile else "home", {})
+	return {"chip": "PROCHAINE RENCONTRE", "title": G.club_name(adversaire), "when": _date(amical) + " · " + _location(amical), "venue": _venue_name(amical), "button": app.primary_text().trim_suffix("  →"), "continue": true, "action": app.primary_action, "id": "CompetitionFriendlyAdvance", "title_name": "UpcomingOpponent",
+		"amical": "%s · %d/%d" % [CompetitionTag.texte("amical", app.model), int(amical.get("numero", 1)), int(amical.get("total", 1))], "club": str(adversaire.get("id", ""))}
+
 func _prochain(y: float) -> float:
-	var card := _carte(self, Rect2(LEFT + GAP, y, RIGHT, 330 if next_fixture.is_empty() else 430), "PROCHAIN RENDEZ-VOUS", "CompetitionNextFixture")
-	if next_fixture.is_empty():
-		var info := _rendez_vous_sans_match()
+	var direct: Variant = app.model.get("live")
+	var amical: Dictionary = {} if direct is Dictionary and not direct.is_empty() else Amicaux.prochain(app.model)
+	var officiel := amical.is_empty() and not next_fixture.is_empty()
+	var card := _carte(self, Rect2(LEFT + GAP, y, RIGHT, 430 if officiel else 330), "PROCHAIN RENDEZ-VOUS", "CompetitionNextFixture")
+	if not officiel:
+		var info := _rendez_vous_sans_match() if amical.is_empty() else _rendez_vous_amical(amical)
+		if info.has("amical"):
+			CompetitionTag.build(card, Rect2(250, 70, RIGHT - 274, 34), "amical", app.model, {"texte": str(info.amical), "taille": 19, "poids": 800, "pastille": true, "ajuste": true, "nom": "CompetitionNextTag"})
+			_entity_area(card, Rect2(20, 108, RIGHT - 40, 44), {"kind":"club", "id":str(info.club)}, "CompetitionFriendlyOpponent", "Ouvrir le club · " + str(info.title))
 		if not str(info.chip).is_empty(): D.text(card, 24, 92, str(info.chip), 17, C.MUTED, 700, RIGHT - 48)
 		var title := D.text(card, 24, 140, str(info.title), 36, C.IVORY, 800, RIGHT - 48)
 		title.add_theme_font_override("font", Charte.TITRE_GRAS)
@@ -176,7 +194,7 @@ func _calendrier_club(y: float) -> float:
 	var card := _carte(self, Rect2(LEFT + GAP, y, RIGHT, 340), "CALENDRIER DU CLUB", "CompetitionCalendarPreview")
 	D.text(card, RIGHT - 24, 40, "6 prochains", 17, C.MUTED, 500, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 	_lien(card, Rect2(RIGHT - 264, 296, 250, 36), "Toute la saison →", func(): _switch("calendar"), "OpenFullCalendar", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
-	var upcoming := fixtures.filter(func(fixture: Dictionary): return not fixture.get("played", false))
+	var upcoming := Amicaux.avec(app.model, fixtures).filter(func(fixture: Dictionary): return not fixture.get("played", false))
 	if upcoming.is_empty():
 		D.text(card, 24, 112, "Aucun rendez-vous programmé.", 22, C.MUTED, 500, RIGHT - 48, HORIZONTAL_ALIGNMENT_LEFT, true)
 		return y + 340
@@ -195,6 +213,9 @@ func _bas_gauche() -> void:
 		left_bottom = y + 211
 		return
 	var results: Array = season_results.filter(func(result: Dictionary): return _competition_id(result, league.id) == league.id and result.get("pair") is Array and result.get("score") is Array).slice(0, 5)
+	# Tableau long (16 clubs) : un ou deux résultats de moins plutôt qu'une barre de défilement (bas de la colonne de droite : 1268).
+	var place := floori((1268.0 - y - 82 - GAP - 130) / 34.0)
+	if mode == "league" and place >= 3: results = results.slice(0, place)
 	var height := 70 + maxi(1, results.size()) * 34 + 12
 	var recent := _panel(self, Rect2(0, y, LEFT, height), "DERNIERS RÉSULTATS", "", "CompetitionRecentResults")
 	for i in results.size():
