@@ -16,10 +16,10 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const HOTE := "RecrutementHote"
 ## Écrans de transfert « un écran par offre » (transfert_kit.gd) : liste des affaires, A1 à A4 de l'achat, V1 de la vente.
-const TRANSFERTS := ["affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
+const TRANSFERTS := ["affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue", "dernier_jour"]
 ## Relève : plus une sous-page (D7, accord de Léo via le directeur, 30/11) mais une source du tableau (recruitment_releve.gd).
-const PAGES := ["interclub", "rapport", "dossier", "recruteur", "affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
-const TITRES := {"interclub":"Marché entre clubs", "rapport":"Rapport d’observation", "dossier":"Dossier", "recruteur":"Rapport du recruteur", "affaires":"Affaires en cours", "offre_club":"Faire une offre", "reponse_club":"Réponse du club", "contrat_agent":"Contrat avec l’agent", "accord":"Accord", "offre_recue":"Offre reçue"}
+const PAGES := ["interclub", "rapport", "dossier", "recruteur", "affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue", "dernier_jour"]
+const TITRES := {"interclub":"Marché entre clubs", "rapport":"Rapport d’observation", "dossier":"Dossier", "recruteur":"Rapport du recruteur", "affaires":"Affaires en cours", "offre_club":"Faire une offre", "reponse_club":"Réponse du club", "contrat_agent":"Contrat avec l’agent", "accord":"Accord", "offre_recue":"Offre reçue", "dernier_jour":"Dernière minute"}
 const LARGEUR := 1560.0
 
 ## Sous-page demandée (sinon "").
@@ -87,7 +87,7 @@ static func retour(app: Control) -> void:
 			var args: Dictionary = (retour_page as Dictionary).duplicate()
 			args.erase("kind")
 			ouvrir(app, str(retour_page.kind), args)
-		elif genre == "affaires" or bool(courant.get("libre", false)): fermer(app)
+		elif genre in ["affaires", "dernier_jour"] or bool(courant.get("libre", false)): fermer(app)
 		else: ouvrir(app, "affaires")
 		return
 	if str(courant.get("kind", "")) == "dossier" and str(courant.get("retour", "")) in ["releve", "interclub"]: ouvrir(app, str(courant.retour))
@@ -142,7 +142,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 		# Libellé = destination réelle du retour (lien comme Échap) : marché entre clubs, dossier, rapport, fiche, affaires.
 		libelle_retour = {"dossier": "← Retour au dossier", "interclub": "← Retour au marché entre clubs", "recruteur": "← Retour au rapport du recruteur", "rapport": "← Retour au rapport", "fiche": "← Retour à la fiche"}.get(genre_retour, "← Retour aux affaires")
 		# Joueur libre approché depuis le Recrutement (sans page de retour) : le retour ferme la page, vers le Recrutement.
-		if genre_retour.is_empty() and bool(courant.get("libre", false)): libelle_retour = "← Retour au recrutement"
+		if genre_retour.is_empty() and (bool(courant.get("libre", false)) or kind == "dernier_jour"): libelle_retour = "← Retour au recrutement"
 		if genre_retour == "origine": libelle_retour = {"Recrutement": "← Retour au recrutement", "Effectif": "← Retour à la fiche"}.get(str(courant.retour_page.get("route", "")), "← Retour")
 	if kind == "dossier": libelle_retour = "← Retour " + ("au marché entre clubs" if str(courant.get("retour", "")) == "interclub" else "à la relève")
 	var fiche_cible: bool = kind == "interclub" and load("res://ui/immersive08/marche_entre_clubs.gd").vue_ouverte(app, courant)
@@ -154,6 +154,10 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	# sans effet, le reprend (action la plus sûre par défaut, comme l'Annuler de l'ancienne fenêtre).
 	_focus_si_libre.call_deferred(lien_retour.get_instance_id())
 	Kit.touche(page, lien_retour.size.x / C.density + 10, 32, "Échap")
+	# Dernier jour des transferts (maquette C) : la page entière, bandeau jaune à la place du titre.
+	if kind == "dernier_jour":
+		load("res://ui/immersive08/transfert_dernier_jour.gd").construire(app, page)
+		return
 	var titre := Kit.titre_page(page, 0, 98, str(TITRES.get(kind, "")), 38, 1400)
 	titre.name = "RecrutementSubpageTitle"
 	if not fiche_cible: D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
