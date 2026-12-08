@@ -223,11 +223,18 @@ function factory(){
  // seuil des vedettes (moyenne de nos 15 meilleurs + 10), l'idée du staff s'arrête à cette moyenne + 4.
  const FLOU=17,ECARTS=[-8,-7,-6,-5,-4,-3,3,4,5];
  const autour=c=>{const min=Math.max(0,Math.min(101-FLOU,Math.round(c)-(FLOU-1)/2));return {min,max:min+FLOU-1};};
+ // Convoqués du rassemblement en cours de SA sélection : le sélectionneur les connaît, ils ne sont jamais « jamais observés »
+ // (une seule note, sur sa feuille comme sur la fiche de leur club).
+ function convoquesSelection(s){
+  const nat=s?.national,nation=nat?.role?.nation,date=nat?.career?.date,today=s?.preseason?.today;
+  const vu=today&&today<date?today:date;
+  return new Set(nation?(nat.career?.callups||[]).filter(c=>c.nation===nation&&c.from<=vu&&vu<=c.through).flatMap(c=>c.playerIds||[]):[]);
+ }
  function visibility(s){
-  const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s),cout=coutObservation(s);
+  const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s),cout=coutObservation(s),convoques=convoquesSelection(s);
   const nos=(s?.clubs?.[s.club]?.players||[]).map(p=>p.rating).filter(number).sort((a,b)=>b-a).slice(0,15),moyenne=nos.length===15?nos.reduce((n,v)=>n+v,0)/15:null;
   for(const p of players(s).values()){
-   const r=known.get(p.id),owned=p.owned,stage=owned?'club':r?.stage??'unobserved',flou=!owned&&!masque&&!r,exact=owned||!masque&&!flou;
+   const r=known.get(p.id),owned=p.owned,stage=owned?'club':r?.stage??'unobserved',flou=!owned&&!masque&&!r&&!convoques.has(p.id),exact=owned||!masque&&!flou;
    out[p.id]={rating:owned?p.rating:null,ratingRange:owned?null:r?.ratingRange??null,potential:null,
     potentialRange:owned?interval(p.potential,5,salt(s)+':'+p.id+':club:potential:'+p.potential):r?.potentialRange??null,
     knowledge:{version:VERSION,owned,stage,observedAt:owned?null:r?{season:r.season,week:r.week,date:null}:null},scouting:scouting(s,p,staff,cout)};

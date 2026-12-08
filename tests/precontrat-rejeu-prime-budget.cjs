@@ -12,6 +12,8 @@ test('Monde : rejeu d’une ancienne bascule, prime de pré-contrat tombé rembo
     creer(jeu);
     const vm = jeu.bridge.vm;
     const lire = source => JSON.parse(vm.run('JSON.stringify(' + source + ')'));
+    // Le joueur visé refuserait ce club (vedettes-petits-clubs.cjs) ; hors sujet, neutralisé.
+    vm.run("vedetteRefus = () => ''");
     const offre = lire(`(() => {
       club().cash = 10e6;
       budgetTransfertsEtat(true).enveloppe = 5e6;

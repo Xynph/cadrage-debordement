@@ -9,6 +9,8 @@ test('Une ancienne boîte dont la lettre et la clé ont été purgées ne réann
   try {
     creer(jeu);
     const vm = jeu.bridge.vm;
+    // Joueur libre cher : au club géré ici il refuse de venir (vedettes-petits-clubs.cjs) ; hors sujet, neutralisé.
+    vm.run("vedetteRefus = () => ''");
     vm.run('club().cash = 30e6; budgetTransfertsEtat(true).enveloppe = 8e6');
     const cible = jeu.call('snapshot').market.find(p => p.available && p.agent && p.salary >= 3000);
     const { demande } = jeu.call('affaire_devis_contrat', { playerId: cible.id }).meta.devis.agent;

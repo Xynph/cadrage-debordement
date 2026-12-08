@@ -69,10 +69,13 @@ for (const mode of ['world-champ']) {
         assert.equal(player.attributesV2Estimated, undefined, player.id);
         assert.equal(player.knowledge.owned, false, player.id);
         assert.equal(player.knowledge.stage, 'unobserved', player.id);
-        // Mode « Précises » (défaut, décision de Léo du 25/11/2026) : les autres clubs montrent leurs qualités ;
-        // Niveau et Potentiel restent cachés (lettre du staff à l'écran). Le masquage (option « fourchette ») : tests/qualites-fourchette.cjs.
-        assert.equal(player.knowledge.exact, true, player.id);
+        // Mode « Précises » (défaut) : un joueur jamais observé reste incertain (choix de Léo, 07/12/2026), qualités en
+        // fourchette de 17 points ; Niveau et Potentiel cachés. L'option « fourchette » : tests/qualites-fourchette.cjs.
+        assert.equal(player.knowledge.exact, undefined, player.id);
+        assert.equal(player.knowledge.qualitesLargeur, 17, player.id);
         assert.deepEqual(Object.keys(player.attributesV2).sort(), referenceKeys, player.id);
+        assert.deepEqual(Object.keys(player.attributesV2Range).sort(), referenceKeys, player.id);
+        for (const range of Object.values(player.attributesV2Range)) assert.equal(range.max - range.min, 16, player.id);
         assert.equal(player.rating, null, player.id);
         assert.equal(player.potential, null, player.id);
       }
