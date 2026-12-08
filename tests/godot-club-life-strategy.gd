@@ -130,12 +130,12 @@ func run() -> void:
 	# Repères sans écran dédié : petite fenêtre visuelle, refermée par Échap.
 	for window: Array in [[1, "DirectionLien_Organisation", "DirectionFenetreOrganisation"], [2, "DirectionLien_Humeur", "DirectionFenetrePublic"], [2, "DirectionLien_Affluence", "DirectionFenetrePublic"], [2, "DirectionLien_Abonnes", "DirectionFenetrePublic"]]:
 		await check_window(window[0], window[1], window[2])
-	# Supporters (idée FM27 n° 15, option B de Léo) : une seule humeur, l'anneau des tribunes ; plus de « Sentiment ».
+	# Supporters : une seule humeur, écrite en tête des groupes (« Le stade vu d'en haut », 08/12) ; plus de « Sentiment ».
 	await open_tab(2)
 	var fans: Dictionary = app.model.clubLife.clubStrategy.fans
 	check(not fans.has("sentiment") and fans.get("humeur") != null and fans.get("supporters", {}).get("mood") == fans.get("humeur"), "Une seule humeur des supporters : %s" % str(fans.get("humeur")))
 	check(app.body.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and l.text.contains("Sentiment")).is_empty(), "Plus aucun « Sentiment » à l'écran")
-	check(find("SupportersTribunes") != null and find("SupportersBilletterie") != null, "Tribunes puis billetterie")
+	check(find("SupportersTribunes") != null and find("SupportersBilletterie") != null, "Tribunes et billetterie")
 	var groupes: Array = app.body.find_children("SupportersGroupe_*", "Button", true, false)
 	check(groupes.size() == 6, "Une ligne par groupe de supporters (%d)" % groupes.size())
 	if not groupes.is_empty():
@@ -145,13 +145,13 @@ func run() -> void:
 		check(groupe != null and str(groupe.name) == "SupportersFenetreGroupe", "Ligne d'un groupe : sa petite fenêtre")
 		check(PetiteFenetre.fermer_derniere(self), "Échap referme la fenêtre du groupe")
 		await settle()
-	var anneau := find("SupportersAnneau")
-	check(anneau != null, "Anneau de l'humeur")
-	if anneau != null:
-		await scroll_to(anneau)
-		await click_at(anneau.get_global_rect().get_center())
+	var note := find("SupportersHumeur")
+	check(note != null, "Note de l'humeur")
+	if note != null:
+		await scroll_to(note)
+		await click_at(note.get_global_rect().get_center())
 		var public := PetiteFenetre.ouverte(self)
-		check(public != null and str(public.name) == "DirectionFenetrePublic" and public.find_child("PublicHumeur", true, false) != null, "Centre de l'anneau : « Le public » avec l'humeur")
+		check(public != null and str(public.name) == "DirectionFenetrePublic" and public.find_child("PublicHumeur", true, false) != null, "Note de l'humeur : « Le public » avec l'humeur")
 		check(PetiteFenetre.fermer_derniere(self), "Échap referme « Le public »")
 		await settle()
 	await open_tab(1)
