@@ -100,6 +100,10 @@ func overview() -> void:
 	app.management_ui[app.Immersive.ClubCanvas.KEY] = "overview"
 	app._navigate("Club")
 	await settle(10)
+	# L'écran quitté peut laisser une requête au moteur : un clic pendant l'attente n'ouvre sa cible qu'à la réponse.
+	var limite := Time.get_ticks_msec() + 60000
+	while app.waiting and Time.get_ticks_msec() < limite: await process_frame
+	await settle(4)
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
