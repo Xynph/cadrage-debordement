@@ -128,7 +128,7 @@ static func render(app: Control) -> bool:
 		photo.texture = BanqueImages.texture(fond)
 		photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		photo.modulate = Color(1, 1, 1, FOND_OPACITE)
+		photo.modulate = Color(1, 1, 1, FOND_OPACITE_BUREAU if app.route == "Bureau" else FOND_OPACITE)
 		photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		photo.set_meta("banque_image", fond)
@@ -446,6 +446,8 @@ static func _existing_page(app: Control, immersive_match: bool) -> void:
 ## (liste dans la PR « fonds photo par page »). Écrans plein écran (direct, réunion, avant-match) hors coque : sans fond.
 const FOND_PHOTO := true
 const FOND_OPACITE := 0.16
+## Bureau C2 (Léo, 08/12/2026 : « remets l'image de fond ») : la photo du bureau se voit, ses panneaux restent voilés.
+const FOND_OPACITE_BUREAU := 0.62
 const FONDS := {"Bureau":"fond-bureau", "Réception":"mail-finances", "Effectif":"fond-effectif",
 	"Vestiaire":"vestiaire-avant-match-neutre", "Composition":"fond-composition", "Préparation":"fond-tactique",
 	"Plan de jeu":"mail-meteo-alerte", "Recrutement":"fond-transferts", "Club":"tribune-vide", "Stratégie":"mail-sponsor",

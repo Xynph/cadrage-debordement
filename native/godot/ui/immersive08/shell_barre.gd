@@ -159,7 +159,8 @@ static func _topbar(parent: Node, app: Control, layout: Control) -> void:
 	right -= f1_width + 4.0
 	# Gabi en pied n'existe que dans le Bureau dessiné (OfficeCanvas, dès 1600 px de large) ; en dessous, le Bureau classique
 	# n'a pas sa colonne : le médaillon du bandeau reste affiché, sinon Gabi disparaît de l'écran.
-	var gabi_en_pied: bool = app.route == "Bureau" and app.get_window().size.x >= Shell.OFFICE_CANVAS_MIN_WIDTH and not national and is_instance_valid(app.get("coach")) and app.coach.has_method("bureau_disponible") and app.coach.bureau_disponible()
+	# Bureau C2 (08/12/2026) : plus de Gabi en pied, le médaillon du bandeau reste affiché partout.
+	var gabi_en_pied := false
 	var gabi := Control.new()
 	gabi.name = "GabiBandeau"
 	gabi.mouse_filter = Control.MOUSE_FILTER_IGNORE

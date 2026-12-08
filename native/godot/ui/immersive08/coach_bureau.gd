@@ -19,6 +19,19 @@ func installer_bureau(zone: Control, extra: Callable = Callable()) -> void:
 	if is_instance_valid(_pied) and _pied.has_method("set_moment") and not conseil.is_empty():
 		_pied.set_moment({"id": "semaine:" + _career_context(app.model) + ":" + str(hash(conseil.get("texte", ""))), "categorie": str(conseil.get("categorie", "consigne")), "ton": str(conseil.get("ton", Avis.NEUTRE))})
 
+## Bureau C2 (08/12/2026) : plus de zone de Gabi en pied. Le Bureau garde le suivi des premiers pas, le conseil de la
+## semaine (bandeau du haut) et le guidage qui pointe ses cibles.
+func bureau_sans_zone() -> void:
+	_bureau = null
+	_bureau_extra = Callable()
+	_bureau_figure = null
+	PremiersPas.observer(profile, str(app.route), app.model, str(app.last_command), bool(app.bridge.last_response_ok))
+	_semaine = Semaine.synthese(app.model)
+	var conseil: Dictionary = _semaine.get("conseil", {})
+	if is_instance_valid(_pied) and _pied.has_method("set_moment") and not conseil.is_empty():
+		_pied.set_moment({"id": "semaine:" + _career_context(app.model) + ":" + str(hash(conseil.get("texte", ""))), "categorie": str(conseil.get("categorie", "consigne")), "ton": str(conseil.get("ton", Avis.NEUTRE))})
+	load("res://ui/immersive08/gabi_guidage.gd").maj(self)
+
 func _couleur(nom: String) -> Color:
 	return {"or": Charte.IVOIRE, "menthe": Charte.V, "ambre": Charte.IVOIRE, "rouge": Charte.D}.get(nom, Charte.IVOIRE)
 

@@ -1,4 +1,9 @@
-extends "res://ui/immersive08/office_rangee_basse.gd"
+extends "res://ui/immersive08/office_bureau_droite.gd"
+## Bureau « C2 Grand terrain » (choix de Léo du 08/12/2026, avec l'image de fond) : rangée d'accès en haut, puis quatre
+## colonnes — messages, actualités, budget | mon XV sur un grand terrain | classement, calendrier, mes joueurs |
+## prochain adversaire, infirmerie, entraînement, le club. Aucune action sur place : tout mène à son écran.
+## Blocs : office_bureau_gauche.gd, office_bureau_terrain.gd, office_bureau_droite.gd (socle : office_bureau_socle.gd).
+## Historique : refonte du 30/11/2026 ci-dessous (ses blocs restent pour les écrans et tests qui les lisent).
 ## Bureau (refonte du 30/11/2026, maquette « bureau-opt1 » validée par Léo) : en haut la carte du prochain match pleine
 ## largeur aux couleurs de l'adversaire (bande « nos 5 / dernier duel / leurs 5 » en bas) ; dessous trois colonnes :
 ## classement complet ; action à faire puis le groupe ; courrier puis le bilan de saison (avec Gabi en petite zone).
@@ -97,99 +102,107 @@ static func _place_estimee(app: Control) -> Vector2:
 	return Vector2(PAGE_WIDTH, maxf(700.0, h))
 
 static func _composer(page: Control, app: Control, place: Vector2) -> void:
-	var gabi: bool = is_instance_valid(app.get("coach")) and app.coach.has_method("bureau_disponible") and app.coach.bureau_disponible()
-	var largeur := int(minf(PAGE_WIDTH, place.x))
+	var largeur := minf(PAGE_WIDTH, place.x)
 	var hauteur := floorf(place.y)
-	# Premiers pas de Gabi (pré-saison) : bandeau pleine largeur en tête de page, pris sur la hauteur de la carte du match
-	# (les colonnes, Gabi compris, gardent leur place ; jamais de défilement) ; il est posé à toutes les tailles, y compris 1280×720.
-	var pas_h := PREMIERS_PAS_H if is_instance_valid(app.get("coach")) and app.coach.has_method("premiers_pas_visibles") and app.coach.premiers_pas_visibles() else 0.0
 	# Échelle réelle de la zone de contenu (inset × gabarit) et plancher des corps : 12 px réels à l'écran.
 	var layout: Control = app.root_content.get_node_or_null("ImmersiveLayout") if is_instance_valid(app.get("root_content")) else null
 	Socle.echelle = (layout.scale.y if layout != null and layout.scale.y > 0.0 else 1.0) * .9736
 	var plancher_avant := C.plancher
 	C.plancher = maxi(12, ceili(12.0 / Socle.echelle - .02))
-	# Carte du prochain match : un tiers de la hauteur (430 à 500 unités).
-	Socle.fixture_h = clampf(roundf(hauteur * .34), 400.0, float(FIXTURE_H))
+	var coach: Variant = app.get("coach")
 	var y := 0.0
-	Socle.forme_vide = bande_vide(app)
-	Affiche.sombre = Affiche.est_sombre(app)
-	# Petite densité : le classement s'élargit (noms entiers au plancher de 12 px), le milieu et le courrier se resserrent.
-	var cols: Array = ([860, 690, 666] if C.density < .6 else [820, 700, 696]) if C.density < .7 else COL_W
-	# Toute la ligue au classement avant tout : si elle ne tient pas, la carte du match cède de sa hauteur (jusqu'à
-	# l'échelle minimale de son haut) ; ce qui manque encore passe en « … +N », jamais un club de zone.
-	var manque: float = Bas.classement_complet_h(app.model, float(cols[0])) + 1.0 - (hauteur - carte_h() - GAP)
-	if manque > 0.0: Socle.fixture_h = maxf(minf(Socle.fixture_h, Affiche.fixture_h_min()), Socle.fixture_h - manque)
-	if pas_h > 0.0:
-		# Le guide est toujours posé, y compris en petite fenêtre : la carte du match cède sa hauteur jusqu'à son minimum,
-		# le reste vient des colonnes du dessous (le classement montre alors quelques lignes de moins, « … +N »).
-		Socle.fixture_h = maxf(Socle.fixture_h - pas_h - GAP, minf(Socle.fixture_h, Affiche.fixture_h_min()))
-	var carte_h := carte_h()
-	if pas_h > 0.0:
-		app.coach.carte_premiers_pas(page, Rect2(0, y, largeur, pas_h))
-		y += pas_h + GAP
-	var fixture := _plate(page, Rect2(0, y, largeur, carte_h), "OfficeFixture")
-	_fixture(fixture, app, largeur)
-	y += carte_h + GAP
+	# Premiers pas de Gabi (début de carrière) : bandeau pleine largeur en tête, ses cibles restent sur la page.
+	if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles():
+		coach.carte_premiers_pas(page, Rect2(0, y, largeur, PREMIERS_PAS_H))
+		y += PREMIERS_PAS_H + GAP * .5
+	_acces(page, app, Rect2(0, y, largeur, acces_h()))
+	y += acces_h() + GAP * .5
 	var hc := floorf(hauteur - y)
-	var x := 0
-	_standings(_titree(page, Rect2(x, y, cols[0], hc), "CLASSEMENT", "OfficeStandings"), app, cols[0], int(hc))
-	x += int(cols[0]) + GAP
-	# Milieu : ACTION À FAIRE (trois lignes, deux si la place manque) puis LE GROUPE.
-	var pas_action := atteinte(56.0 if C.density >= .75 else 52.0)
-	var actions_h := 76.0 + pas_action * (3 if hc - (76.0 + pas_action * 3) - GAP >= _groupe_min() else 2)
-	_actions(_titree(page, Rect2(x, y, cols[1], actions_h), "ACTION À FAIRE", "OfficeDecisions"), app, cols[1], actions_h)
-	var groupe_h := hc - actions_h - GAP
-	_group(_titree(page, Rect2(x, y + actions_h + GAP, cols[1], groupe_h), "LE GROUPE", "OfficeGroup"), app, cols[1], int(groupe_h))
-	x += int(cols[1]) + GAP
-	# Droite : COURRIER puis SAISON (Gabi en petite zone dessous s'il reste sa place, sinon il s'efface le premier).
-	var droite: int = cols[2]
-	var pas_l := maxf(60.0, pas_lettre(app, droite))
-	var saison_min := 200.0 if gabi else 164.0
-	var buste_min := 150.0 * (float(app.size.y) / 1080.0) / maxf(.1, C.density * Socle.echelle) + 2.0
-	var saison_gabi := 176.0 + buste_min
-	var lettres_max := 5
-	# Gabi garde sa place si son buste tient sous le bilan avec cinq lettres, sinon quatre, sinon trois (un seul Gabi,
-	# choix de Léo du 02/12 : une fois les premiers pas finis ou masqués, Gabi en pied reste ; à 1280 × 720, un objet de
-	# lettre sur deux lignes ne le chasse plus, le COURRIER descend à trois lettres) ; la décision ne dépend
-	# que de la géométrie (jamais de la longueur de sa phrase). Sans lui, le bilan reste compact et toute la hauteur libre
-	# revient au COURRIER (lettres plus aérées, une ou deux de plus) : jamais de grand vide dans le bloc SAISON.
-	var bulle_tient := droite - 48.0 - 270.0 * .92 - 20.0 - Charte.decalage(260.0) - 36.0 >= 120.0
-	var lettres_gabi := 0
-	if gabi and bulle_tient and buste_min <= 270.0:
-		for n: int in [lettres_max, lettres_max - 1, 3]:
-			if 78.0 + pas_l * n + GAP + saison_gabi <= hc:
-				lettres_gabi = n
-				break
-	var avec_gabi := lettres_gabi > 0
-	var lettres := lettres_gabi if avec_gabi else clampi(int((hc - GAP - saison_min - 78.0) / pas_l), 3, lettres_max)
-	var journal_h := 78.0 + pas_l * lettres
-	if not avec_gabi: journal_h = maxf(journal_h, hc - GAP - saison_min)
-	_journal(_titree(page, Rect2(x, y, droite, journal_h), "COURRIER", "OfficeJournal"), app, droite, journal_h)
-	var saison := Rect2(x, y + journal_h + GAP, droite, hc - journal_h - GAP)
-	if gabi:
-		# Gabi en petite zone dans le bloc SAISON : portrait et bulle en bas s'il en a la place (sinon la zone ne garde
-		# que le bilan), bilan de saison au-dessus (son carnet de la semaine n'est plus au Bureau).
-		var zone := D.panel(page, saison, "", "", "", "GabiBureau")
-		zone.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU, maxi(3, C.px(24)), 0))
-		zone.clip_contents = true
-		zone.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-		Charte.ombre_derriere(zone)
-		var plancher_saison := C.plancher
-		var extra := func(parent: Control, haut: float, large: float) -> float:
-			var carnet := parent.get_node_or_null("GabiCarnet")
-			if carnet != null:
-				parent.remove_child(carnet)
-				carnet.queue_free()
-			var avant := C.plancher
-			C.plancher = plancher_saison
-			var bas := _saison(parent, app, large, SAISON_COMPACTE_H, true)
-			C.plancher = avant
-			# Sans la place du buste (petite fenêtre), Gabi s'efface : le bilan prend toute la zone.
-			if not avec_gabi or parent.get_meta("sans_gabi", false): return parent.size.y / C.density
-			return bas - haut - 12.0
-		app.coach.installer_bureau(zone, extra)
-	else:
-		_saison(_plate(page, saison, "OfficeSeasonCard"), app, droite, saison.size.y, false)
+	var dispo := largeur - GAP * 3
+	var parts := [1.08, 1.52, 1.04, .92]
+	var somme := 4.56
+	var cols: Array = []
+	for p: float in parts: cols.append(floorf(dispo * p / somme))
+	var x := 0.0
+	# 1. Messages, actualités, budget.
+	var w0: float = cols[0]
+	var budget := lignes_budget(app.model)
+	var budget_h := tete_h() + budget.size() * pas_budget() + 8.0 if not budget.is_empty() else 0.0
+	var actus := articles(app.model)
+	var msg := messages_essentiels(app)
+	var msg_min := tete_h() + pas_message() * 3.0 + 8.0
+	var actus_h := 0.0
+	if not actus.is_empty():
+		var n_actus := clampi(int((hc - budget_h - GAP * 2 - msg_min - tete_h() - 8.0) / pas_actu()), 0, mini(3, actus.size()))
+		if n_actus > 0: actus_h = tete_h() + n_actus * pas_actu() + 8.0
+	var msg_h := hc - (budget_h + GAP if budget_h > 0.0 else 0.0) - (actus_h + GAP if actus_h > 0.0 else 0.0)
+	var a_faire: int = msg.a_faire.size()
+	var c := _bloc(page, Rect2(x, y, w0, msg_h), "Messages", "OfficeJournal", "Réception", func(): app._navigate("Réception"), ("%d à répondre" % a_faire) if a_faire > 0 else "", ROUGE)
+	_messages(c, app, w0, msg_h, msg)
+	var yy := y + msg_h + GAP
+	if actus_h > 0.0:
+		_actualites(_bloc(page, Rect2(x, yy, w0, actus_h), "Actualités", "OfficeActualites", "Presse", func(): ouvrir_revue(app)), app, w0, actus_h, actus)
+		yy += actus_h + GAP
+	if budget_h > 0.0:
+		_budget(_bloc(page, Rect2(x, yy, w0, budget_h), "Budget", "OfficeBudget", "Finances", func(): app._navigate("Finances")), app, w0, budget_h, budget)
+	x += w0 + GAP
+	# 2. Mon XV.
+	var w1: float = cols[1]
+	var places := feuille(app.model)
+	var remplacer := a_remplacer(places)
+	_xv(_bloc(page, Rect2(x, y, w1, hc), titre_xv(app.model), "OfficeXv", "Composition", func(): app._navigate("Composition"), ("%d à remplacer" % remplacer) if remplacer > 0 else "", ROUGE), app, w1, hc, places)
+	x += w1 + GAP
+	# 3. Classement complet, calendrier, mes joueurs.
+	var w2: float = cols[2]
+	var clubs := lignes_ligue(app.model).size()
+	var cal_min := tete_h() + entete_tableau() + 3.0 * pas_calendrier() + 6.0
+	var stats := meilleurs(app.model)
+	var class_h := minf(classement_h(clubs), hc - cal_min - GAP)
+	var reste := hc - class_h - GAP
+	var stats_h := 0.0
+	if not stats.is_empty():
+		var n_stats := clampi(int((reste - cal_min - GAP - tete_h() - 6.0) / pas_stat()), 0, mini(5, stats.size()))
+		var n_cal := int((reste - tete_h() - entete_tableau() - 6.0) / pas_calendrier())
+		# Le calendrier garde au plus 7 rencontres ; le reste va aux joueurs.
+		n_stats = clampi(maxi(n_stats, int((reste - (tete_h() + entete_tableau() + mini(7, n_cal) * pas_calendrier() + 6.0) - GAP - tete_h() - 6.0) / pas_stat())), 0, mini(5, stats.size()))
+		if n_stats > 0: stats_h = tete_h() + n_stats * pas_stat() + 6.0
+	var cal_h := reste - (stats_h + GAP if stats_h > 0.0 else 0.0)
+	_classement(_bloc(page, Rect2(x, y, w2, class_h), "Classement", "OfficeStandings", "Complet", func(): Office.open_current_standings(app)), app, w2, class_h)
+	_calendrier(_bloc(page, Rect2(x, y + class_h + GAP, w2, cal_h), "Calendrier", "OfficeCalendar", "Saison", func(): app._navigate("Calendrier")), app, w2, cal_h)
+	if stats_h > 0.0:
+		_mes_joueurs(_bloc(page, Rect2(x, y + class_h + GAP + cal_h + GAP, w2, stats_h), "Mes joueurs", "OfficeMesJoueurs", "Effectif", func(): app._navigate("Effectif")), app, w2, stats_h, stats)
+	x += w2 + GAP
+	# 4. Prochain adversaire, infirmerie, entraînement, le club.
+	var w3: float = largeur - x
+	var adv_h := adversaire_h()
+	var jours := semaine(app.model)
+	var ent_h := entrainement_h() if not jours.is_empty() else 0.0
+	var club := lignes_club(app)
+	var club_h := tete_h() + club.size() * pas_club() + 8.0
+	var inf_h := hc - adv_h - GAP - (ent_h + GAP if ent_h > 0.0 else 0.0) - club_h - GAP
+	var inf_min := tete_h() + pas_infirmerie() + 8.0
+	if inf_h < inf_min:
+		# Petite fenêtre : le club perd ses dernières lignes entières avant l'infirmerie.
+		var manque := inf_min - inf_h
+		var retirees := ceili(manque / pas_club())
+		club = club.slice(0, maxi(0, club.size() - retirees))
+		club_h = tete_h() + club.size() * pas_club() + 8.0
+		inf_h = hc - adv_h - GAP - (ent_h + GAP if ent_h > 0.0 else 0.0) - club_h - GAP
+	var yd := y
+	var fixture := _bloc(page, Rect2(x, yd, w3, adv_h), "Prochain adversaire", "OfficeFixture", "Calendrier", func(): app._navigate("Calendrier"))
+	_adversaire(fixture, app, w3, adv_h)
+	yd += adv_h + GAP
+	var inf := infirmerie(app.model)
+	var blesses := inf.filter(func(p: Dictionary): return etat_joueur(p) == "blesse").size()
+	_bloc_infirmerie(_bloc(page, Rect2(x, yd, w3, inf_h), "Infirmerie", "OfficeGroup", "Effectif", func(): app._navigate("Effectif"), ("%d absent%s" % [blesses, "s" if blesses > 1 else ""]) if blesses > 0 else "", ROUGE), app, w3, inf_h, inf)
+	yd += inf_h + GAP
+	if ent_h > 0.0:
+		_entrainement(_bloc(page, Rect2(x, yd, w3, ent_h), "Entraînement", "OfficeTraining", "Programme", func(): ouvrir_entrainement(app)), app, w3, ent_h, jours)
+		yd += ent_h + GAP
+	if not club.is_empty():
+		_club(_bloc(page, Rect2(x, yd, w3, club_h), "Le club", "OfficeClub", "Club", func(): app._navigate("Club")), app, w3, club_h, club)
+	# Gabi : plus de zone en pied au Bureau C2 ; ses premiers pas et son suivi restent branchés.
+	if is_instance_valid(coach) and coach.has_method("bureau_sans_zone"): coach.bureau_sans_zone()
 	C.plancher = plancher_avant
 	page.custom_minimum_size = Vector2(largeur, hauteur) * C.density
 
