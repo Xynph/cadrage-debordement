@@ -628,9 +628,14 @@ func _blocked(ignore: Window = null, save_shortcut: bool = false, lecture_select
 static func est_infobulle(node: Node) -> bool:
 	return node is PopupPanel and (node as PopupPanel).theme_type_variation == &"TooltipPanel"
 
+## Écran plein qui tient lieu de fenêtre (groupe « ecran_fenetre », ex. l'écran Reprendre) : le jeu dessous ne réagit pas.
+static func ecran_fenetre(node: Node) -> bool:
+	return node is CanvasItem and node.is_in_group(&"ecran_fenetre") and (node as CanvasItem).is_visible_in_tree() and not node.is_queued_for_deletion()
+
 func _has_popup(node: Node, ignore: Window) -> bool:
 	for child in node.get_children():
 		if child is Window and child != ignore and child.visible and not child.is_queued_for_deletion() and not est_infobulle(child): return true
+		if ecran_fenetre(child): return true
 		if _has_popup(child, ignore): return true
 	return false
 

@@ -53,6 +53,77 @@ func press(name: String) -> bool:
 	if button == null or button.disabled or not button.is_visible_in_tree(): return false
 	button.pressed.emit()
 	return true
+## Rendez-vous d'arrivée de la direction réglé comme le joueur (il bloque déjà tout le bureau) : sous l'écran Reprendre,
+## c'est alors l'écran seul qui doit tenir le jeu immobile.
+func regler_rendez_vous() -> void:
+	for pas in 6:
+		var scene: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+		if not scene is Dictionary: break
+		if not scene.get("completed", false) and scene.get("ackAllowed", false):
+			app._command("club_meeting_ack", {"meetingId": scene.get("id")})
+			await wait_engine()
+			scene = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+		if scene is Dictionary and scene.get("completed", false):
+			app._command("club_meeting_continue", {"meetingId": scene.get("id")})
+			await wait_engine()
+		else: break
+## Touche envoyée comme au clavier (Ctrl, Alt possibles).
+func touche(code: Key, ctrl := false, alt := false) -> void:
+	for appuye in [true, false]:
+		var evenement := InputEventKey.new()
+		evenement.keycode = code
+		evenement.physical_keycode = code
+		evenement.ctrl_pressed = ctrl
+		evenement.alt_pressed = alt
+		evenement.pressed = appuye
+		root.push_input(evenement)
+		await process_frame
+	await settle()
+## Sous l'écran Reprendre, le jeu ne réagit pas (même règle que sous une fenêtre) : Continuer, jour suivant, menu, retour,
+## recherche.
+func jeu_dessous_immobile() -> void:
+	var route: String = app.route
+	var commande: String = str(app.last_command)
+	check(press("CareerSlotsRemove_" + str(app.bridge.career_slots.get("saved", [{}])[0].get("id", ""))), "Corbeille avant Annuler")
+	await settle()
+	check(press("CareerSlotsConfirmAnnuler"), "Suppression : Annuler")
+	await settle()
+	app.get_viewport().gui_release_focus()
+	await touche(KEY_K, true)
+	var focus := app.get_viewport().gui_get_focus_owner()
+	check(not (focus is LineEdit) and (focus == null or view().is_ancestor_of(focus)), "Ctrl+K : pas de focus dans la recherche dessous")
+	app.get_viewport().gui_release_focus()
+	await touche(KEY_6)
+	check(app.route == route, "Touche 6 : la page dessous ne change pas")
+	route = app.route
+	await touche(KEY_LEFT, false, true)
+	check(app.route == route, "Alt+← : la page dessous ne change pas")
+	app.get_viewport().gui_release_focus()
+	await touche(KEY_SPACE)
+	check(not app.waiting and str(app.last_command) == commande and view() != null, "Espace sans focus : Continuer ne part pas sous l'écran Reprendre")
+	await wait_engine()
+	commande = str(app.last_command)
+	await touche(KEY_J, true)
+	check(not app.waiting and str(app.last_command) == commande, "Ctrl+J : aucun jour ne passe sous l'écran Reprendre")
+	await wait_engine()
+	check(view() != null and app.bridge.career_slots.get("saved", []).size() == 1, "Écran Reprendre toujours ouvert, rien supprimé")
+## Nom de club très long dans les lignes : jamais de « … », le nom entier tient (plus petit ou sur deux lignes).
+func nom_long_entier() -> void:
+	var rangee: Dictionary = app.bridge.career_slots.get("saved", [])[0]
+	var ancien: Variant = rangee.get("apercu")
+	var long := "Association sportive olympique des rugbymen de la vallée de la Garonne et des coteaux"
+	rangee["apercu"] = {"club": {"name": long}}
+	view()._render()
+	await settle()
+	var ok := false
+	for noeud in view().find_children("CareerSlotsName", "Label", true, false):
+		var nom := noeud as Label
+		ok = nom.text == long.to_upper() and nom.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and nom.get_minimum_size().x <= nom.size.x + 1.0 and nom.get_line_count() <= 2 and nom.get_visible_line_count() >= nom.get_line_count()
+	check(ok, "Nom de club très long : entier dans la ligne, sans « … »")
+	if ancien == null: rangee.erase("apercu")
+	else: rangee["apercu"] = ancien
+	view()._render()
+	await settle()
 func club_name() -> String:
 	return str(app.model.get("club", {}).get("name", ""))
 func finish() -> void:
@@ -115,6 +186,7 @@ func run() -> void:
 	await command("new_career", {"mode":"world-champ", "club":1})
 	var second := club_name()
 	check(not second.is_empty() and second != first, "Seconde carrière créée")
+	await regler_rendez_vous()
 	app.open_career_slots()
 	await wait_engine()
 	var saved: Array = app.bridge.career_slots.get("saved", [])
@@ -126,6 +198,8 @@ func run() -> void:
 	check(saved[0].get("apercu") is Dictionary and saved[0].apercu.get("club", {}).get("name", "") == first, "Carrière rangée avec son aperçu (blason, division)")
 	for taille in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		check(await layout_fits(taille), "Écran Reprendre sans défilement ni texte coupé en %dx%d" % [taille.x, taille.y])
+	await nom_long_entier()
+	await jeu_dessous_immobile()
 	# Échap referme l'écran.
 	var echap := InputEventAction.new()
 	echap.action = "ui_cancel"

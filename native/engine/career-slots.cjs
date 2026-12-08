@@ -98,7 +98,15 @@ function hasActive(dataDir) {
 function active(dataDir) {
   const saved = readProfile(dataDir);
   if (!saved || typeof saved.store['bdt-v1'] !== 'string') return null;
-  return { ...summarize(saved.store['bdt-v1']), savedAt: fs.statSync(path.join(dataDir, 'donnees.json')).mtime.toISOString() };
+  const savedAt = fs.statSync(path.join(dataDir, 'donnees.json')).mtime.toISOString();
+  return { ...summarize(saved.store['bdt-v1']), savedAt, savedAtLocal: heureLocale(savedAt) };
+}
+// Date d'enregistrement à l'heure du PC À CETTE DATE (heure d'été ou d'hiver du jour de l'enregistrement, pas du jour de
+// lecture) : « 2026-12-06T21:08:00 » ; null si illisible.
+function heureLocale(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
 }
 function list(dataDir) {
   if (!fs.existsSync(root(dataDir))) return [];
@@ -108,7 +116,7 @@ function list(dataDir) {
     try {
       const meta = JSON.parse(fs.readFileSync(path.join(root(dataDir), id, 'resume.json'), 'utf8'));
       if (meta.version !== 1 || meta.id !== id) continue;
-      entries.push({ id, club: String(meta.club), season: meta.season, round: meta.round, savedAt: String(meta.savedAt), ...(meta.apercu && typeof meta.apercu === 'object' ? { apercu: meta.apercu } : {}) });
+      entries.push({ id, club: String(meta.club), season: meta.season, round: meta.round, savedAt: String(meta.savedAt), savedAtLocal: heureLocale(String(meta.savedAt)), ...(meta.apercu && typeof meta.apercu === 'object' ? { apercu: meta.apercu } : {}) });
     } catch { /* rangement interrompu : ignoré, jamais effacé */ }
   }
   return entries.sort((a, b) => b.savedAt.localeCompare(a.savedAt) || a.id.localeCompare(b.id));
@@ -230,4 +238,4 @@ function command(request, host) {
     return { id, ok: false, model: null, error: error.message, careerSlots: { active: attempt(() => active(dataDir), null), saved: attempt(() => list(dataDir), []) } };
   }
 }
-module.exports = { CAREER_KEYS, apercu, list, active, stash, restore, remove, summarize, command, archivedCareer };
+module.exports = { CAREER_KEYS, apercu, heureLocale, list, active, stash, restore, remove, summarize, command, archivedCareer };

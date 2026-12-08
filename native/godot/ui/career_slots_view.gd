@@ -47,9 +47,17 @@ static func describe(entry: Dictionary) -> String:
 	var parts: Array[String] = []
 	if entry.get("season") != null: parts.append("Saison " + G.season_label(entry.season))
 	if entry.get("round") != null: parts.append("Journée %d" % (int(entry.round) + 1))
-	var date := date_locale(str(entry.get("savedAt", "")))
+	var date := date_entree(entry)
 	if not date.is_empty(): parts.append("Enregistrée le " + date.replace(" · ", " à "))
 	return " · ".join(parts)
+
+## Date d'enregistrement d'une entrée du moteur : « savedAtLocal » (heure du PC au jour de l'enregistrement, été ou hiver,
+## calculée par career-slots.cjs) ; sinon « savedAt » converti avec le décalage du jour.
+static func date_entree(entry: Dictionary, avec_heure := true) -> String:
+	var local := str(entry.get("savedAtLocal", "")) if entry.get("savedAtLocal") != null else ""
+	if local.length() >= 16:
+		return "%s/%s/%s" % [local.substr(8, 2), local.substr(5, 2), local.substr(0, 4)] + (" · " + local.substr(11, 5) if avec_heure else "")
+	return date_locale(str(entry.get("savedAt", "")), avec_heure)
 
 ## Date d'enregistrement (UTC dans la liste du moteur) à l'heure du PC : « 06/12/2026 · 21:08 » ; vide si illisible.
 static func date_locale(iso: String, avec_heure := true) -> String:
@@ -105,6 +113,11 @@ func _ready() -> void:
 	# Même plan que les scènes immersives et le voile d'attente du moteur (z 100) : ajouté après une scène ouverte, l'écran
 	# la couvre ; le voile d'attente, replacé en dernier à chaque commande, reste au-dessus de lui.
 	z_index = 100
+	# Tient lieu de fenêtre : Continuer, raccourcis et navigation du bureau dessous ne réagissent pas (navigation_controller,
+	# raccourcis_clavier) ; le focus quitte la page dessous.
+	add_to_group(&"ecran_fenetre")
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != null and not is_ancestor_of(focus): focus.release_focus()
 	_app.bridge.career_slots_changed.connect(_on_slots)
 	_app.bridge.command_failed.connect(_on_failure)
 	get_viewport().size_changed.connect(_rendre_plus_tard)
@@ -440,7 +453,7 @@ func _gauche(colonne: VBoxContainer, largeur: float) -> void:
 	milieu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	C.fill(milieu)
 	bas.add_child(milieu)
-	var date := date_locale(str(active.get("savedAt", "")))
+	var date := date_entree(active)
 	if not date.is_empty():
 		var sauve := C.h(10)
 		sauve.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -662,10 +675,11 @@ func _ligne(entry: Dictionary) -> void:
 	C.fill(pile)
 	ligne.add_child(pile)
 	var nom := _texte(str(club.name).to_upper(), 34, Charte.IVOIRE, Charte.TITRE_FICHE)
-	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	nom.clip_text = true
 	nom.custom_minimum_size.x = C.px(120)
+	nom.name = "CareerSlotsName"
 	pile.add_child(nom)
+	# Jamais de « … » : un nom long rapetisse pour tenir dans la largeur de la ligne, puis passe sur deux lignes.
+	pile.resized.connect(_ajuster_nom.bind(nom, pile))
 	if vue.get("league") != null:
 		var division := _pastille(str(vue.league), _couleur_division(str(vue.league)), 16)
 		pile.add_child(division)
@@ -685,7 +699,7 @@ func _ligne(entry: Dictionary) -> void:
 		var rang := _texte(_ordinal(vue.rank), 46, _couleur_rang(vue.rank, vue.get("teams")), Charte.TITRE_EXTRA)
 		rang.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		fin.add_child(rang)
-	var date := date_locale(str(entry.get("savedAt", "")), false)
+	var date := date_entree(entry, false)
 	if not date.is_empty():
 		var jour := _texte(date, 19, Charte.IVOIRE_2)
 		jour.add_theme_font_override("font", Charte.TEXTE)
@@ -693,6 +707,15 @@ func _ligne(entry: Dictionary) -> void:
 		fin.add_child(jour)
 	_transparent(bouton)
 	ligne.add_child(_bouton_corbeille("CareerSlotsRemove_" + id, func(): _confirm_remove(entry, bouton)))
+
+func _ajuster_nom(nom: Label, pile: Control) -> void:
+	if not is_instance_valid(nom) or pile.size.x <= 0.0: return
+	var budget := pile.size.x
+	var taille := 34.0
+	while taille > 20.0 and Charte.TITRE_FICHE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x > budget: taille -= 2.0
+	nom.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	var trop_long: bool = Charte.TITRE_FICHE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x > budget
+	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if trop_long else TextServer.AUTOWRAP_OFF
 
 func _nouvelle() -> Button:
 	var bouton := Button.new()

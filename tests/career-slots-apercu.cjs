@@ -20,6 +20,14 @@ assert.equal(propre.trust, 100);
 assert.equal(slots.apercu({ last: [1, 'a'], rank: Infinity }).last, null);
 assert.equal(slots.apercu({ rank: Infinity }).rank, null);
 
+// Heure locale de l'enregistrement : décalage du jour enregistré (été +2 h, hiver +1 h à Paris), pas celui du jour de lecture.
+const fuseau = process.env.TZ;
+process.env.TZ = 'Europe/Paris';
+assert.equal(slots.heureLocale('2026-07-01T10:00:00.000Z'), '2026-07-01T12:00:00');
+assert.equal(slots.heureLocale('2026-12-06T20:08:00.000Z'), '2026-12-06T21:08:00');
+assert.equal(slots.heureLocale('illisible'), null);
+if (fuseau === undefined) delete process.env.TZ; else process.env.TZ = fuseau;
+
 const temp = fs.mkdtempSync(path.join(process.env.TEMP || os.tmpdir(), 'rl27-apercu-'));
 try {
   const profil = career => JSON.stringify({ protocol: 1, seed: 1, clock: 0, store: { 'bdt-v1': JSON.stringify(career) } });
