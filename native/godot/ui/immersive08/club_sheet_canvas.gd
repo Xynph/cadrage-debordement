@@ -20,8 +20,8 @@ const Tenue = preload("res://ui/tenue_club.gd")
 const ROUTE := "Fiche club"
 const WIDTH := 2248
 const HEIGHT := 1240
-## « Rapport » (idée n° 10 de la revue FM27, 23/11/2026) : XV habituel en maillots colorés par fréquence, bandes d'où
-## partent les essais, essais par tranche de 10 min (preparation_adversaire.gd, aussi dans la Préparation).
+## « Rapport » : leur XV, d'où partent leurs essais et quand ; bandeau compact et actions propres à cet onglet
+## (fiche_club_rapport.gd).
 const TABS := ["Vue d’ensemble", "Effectif", "XV type", "Statistiques", "Rapport"]
 const TAB_ICONS := ["shield", "people", "tactic", "trophy", "target"]
 ## Largeur d'un onglet (pas de 12 compris) : les cinq onglets tiennent avant les actions (x = 1240).
@@ -143,6 +143,9 @@ func _build() -> void:
 		if failed: D.button(waiting, Rect2(40, 200, 300, 56), "Réessayer", func(): app.remove_meta("club_sheet_requested"); request(app, club_id), false, "arrow", false, app.accent, "ClubSheetRetry")
 		else: request(app, club_id)
 		return
+	if active == 4:
+		load("res://ui/immersive08/fiche_club_rapport.gd").construire(self)
+		return
 	_hero()
 	_tabs()
 	workspace = Control.new()
@@ -154,7 +157,6 @@ func _build() -> void:
 		1: _squad()
 		2: _xv()
 		3: _stats()
-		4: _rapport()
 
 # ---- Identité ---------------------------------------------------------------------------------
 
@@ -273,10 +275,6 @@ func _form(parent: Control, origin: Vector2, form: Variant, side: float) -> void
 		var chip := D.rect(parent, Rect2(origin.x + i * (side + 8), origin.y, side, side), Color(TINTS.get(code, DRAW), .22), 5, TINTS.get(code, DRAW))
 		chip.name = "Forme%d" % i
 		D.text(chip, side / 2, side * .72, code, 26, TINTS.get(code, DRAW), 800, side, HORIZONTAL_ALIGNMENT_CENTER)
-
-## Onglet « Rapport » : même rapport que la sous-page « Rapport adverse » de la Préparation, à la taille de l'onglet.
-func _rapport() -> void:
-	load("res://ui/immersive08/preparation_adversaire.gd").onglet_club(app, self, workspace, club_id, data, 844.0)
 
 # ---- Onglets et actions -----------------------------------------------------------------------
 
