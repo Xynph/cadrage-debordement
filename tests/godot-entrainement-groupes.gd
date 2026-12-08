@@ -65,6 +65,47 @@ func first_mobile(list: String) -> String:
 	return ""
 func in_list(id: String, list: String) -> bool:
 	return rows(list).any(func(row: Control): return str(row.get_meta("player_id"))==id)
+# Auto : liste de ce que le moteur fera à la prochaine séance (autoModes, lu dans le modèle).
+func expected(p: Dictionary) -> String:
+	if float(p.get("injury",0))>0: return "repos"
+	var plan:=str(p.get("loadPlan","collective"))
+	if plan=="collective": plan=str(p.autoModes.normal)
+	return "normal" if plan=="collective" else "intense" if plan=="intense" else plan
+func auto_lists() -> void:
+	await command("set_intensite_auto",{"niveau":4,"mode":"repos"})
+	var tired:=squad().filter(func(p: Dictionary): return str(p.loadPlan)=="collective" and float(p.get("injury",0))<=0 and str(p.autoModes.normal)=="repos")
+	check(not tired.is_empty(),"Des joueurs Auto que le moteur met au repos")
+	if tired.is_empty(): return
+	var misplaced:=squad().filter(func(p: Dictionary): return not in_list(str(p.id),expected(p))).size()
+	check(misplaced==0,"Auto : chaque joueur dans la liste de sa prochaine séance (%d mal rangés)" % misplaced)
+	var id:=str(tired[0].id)
+	check(found("TrainingAuto_"+key(id))!=null,"Joueur Auto au repos marqué AUTO")
+	await click("TrainingRight_"+key(id))
+	check(player(id).loadPlan=="normal" and in_list(id,"normal"),"Déplacer un joueur Auto fixe sa charge")
+	check(found("TrainingAuto_"+key(id))==null,"Charge fixée : plus de marque AUTO")
+	await command("set_player_load",{"playerId":id,"mode":"collective"})
+	await command("set_intensite_auto",{"niveau":4,"mode":"normal"})
+# Un vrai clic sur un menu l'ouvre au-dessus du bouton sans rien choisir ; un second clic choisit.
+func menus(width: int) -> void:
+	for menu_id: String in ["TrainingGroupSort","TrainingGroupRole"]:
+		var button:=found(menu_id) as OptionButton
+		var before:=button.selected
+		await click(menu_id)
+		button=found(menu_id) as OptionButton
+		var popup:=button.get_popup()
+		check(popup.visible,"%d : %s ouvert par un simple clic" % [width,menu_id])
+		check(button.selected==before,"%d : %s : le clic ne choisit rien (%d)" % [width,menu_id,button.selected])
+		if not popup.visible: continue
+		check(popup.position.y>=0 and popup.position.y+popup.size.y<=button.get_screen_position().y+1,"%d : %s ouvert vers le haut" % [width,menu_id])
+		var point:=Vector2(popup.position)+Vector2(popup.size.x/2.0,popup.size.y*1.5/popup.item_count)
+		await motion(point,false,point); await create_timer(0.5).timeout
+		await mouse(point,true); await mouse(point,false)
+		await attendre()
+		button=found(menu_id) as OptionButton
+		check(button.selected==1,"%d : %s : le second clic choisit (%d)" % [width,menu_id,button.selected])
+		button.get_popup().hide()
+		button.select(0); button.item_selected.emit(0)
+		await attendre()
 func layout(width: int, height: int, capture: bool = false) -> void:
 	root.size=Vector2i(width,height); await settle(); app._render(); await settle(); await settle()
 	var screen:=Rect2(Vector2.ZERO,root.get_visible_rect().size).grow(2)
@@ -108,6 +149,10 @@ func run() -> void:
 	app.Immersive.open_training(app); await settle()
 	app.find_child("ImmersiveTraining",true,false)._open_tab(1); await settle()
 	await layout(1920,1080)
+	await auto_lists()
+	for size: Vector2i in [Vector2i(1280,720),Vector2i(2560,1440),Vector2i(1920,1080)]:
+		await layout(size.x,size.y)
+		await menus(size.x)
 
 	# Plan du staff : un clic l'applique.
 	await click("SupportTraining_proteger")
@@ -161,9 +206,18 @@ func run() -> void:
 	await layout(1920,1080)
 	await click("SupportTraining_relever")
 	for i in 5: await click("TrainingLeft_"+key(first_mobile("normal")))
+	# Un blessé (posé dans le modèle affiché) : sa pastille doit être entière aux trois tailles.
+	# Quelques joueurs repassés en Auto : la marque AUTO se voit sur les captures.
+	var back: Array=rows("normal").slice(0,8).map(func(row: Control): return str(row.get_meta("player_id")))
+	for id_auto: String in back: await command("set_player_load",{"playerId":id_auto,"mode":"collective"})
+	var hurt:=player(first_mobile("normal"))
+	hurt.injury=3
 	await layout(1280,720,true)
 	await layout(2560,1440,true)
 	await layout(1920,1080,true)
+	check(found("TrainingInjured_"+key(str(hurt.id)))!=null,"Pastille du blessé affichée")
+	hurt.injury=0
+	app._render(); await settle()
 
 	# Clic sur le nom : la fiche.
 	var named:=first_mobile("normal")

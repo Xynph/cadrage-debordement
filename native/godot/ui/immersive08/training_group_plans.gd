@@ -49,11 +49,9 @@ static func ouvrir_part(canvas: Control, plan: Dictionary, donnees: Array, indic
 static func blesse(p: Dictionary) -> bool:
 	return float(p.get("injury", 0)) > 0
 
-## Liste d'un joueur : blessé = repos (comme au moteur), « collective » (Auto) avec le mode collectif.
-static func liste_de(p: Dictionary) -> int:
-	if blesse(p): return 0
-	var plan := str(p.get("loadPlan", "collective"))
-	return 0 if plan == "repos" else 2 if plan == "intense" else 1
+## Liste d'un joueur : ce qui lui arrivera à la prochaine séance (blessé, choix individuel ou Auto, règle lue du moteur).
+static func liste_de(app: Control, p: Dictionary) -> int:
+	return IntensiteAuto.MODES.find(IntensiteAuto.intensite(app, p))
 
 ## Plan « en place » : chaque joueur valide a déjà le réglage que le plan lui donnerait.
 static func en_place(squad: Array, plan: Dictionary) -> bool:
@@ -67,7 +65,7 @@ static func en_place(squad: Array, plan: Dictionary) -> bool:
 
 ## Change un joueur de liste. Vers Normal : Auto si sa forme donne déjà une séance normale, sinon « normal » imposé.
 static func deplacer(canvas: Control, p: Dictionary, vers: int) -> void:
-	if p.is_empty() or blesse(p) or canvas.locked or canvas.trained or liste_de(p) == vers: return
+	if p.is_empty() or blesse(p) or canvas.locked or canvas.trained or liste_de(canvas.app, p) == vers: return
 	var mode: String = LISTES[vers][0]
 	if vers == 1 and IntensiteAuto.intensite(canvas.app, p.merged({"loadPlan": "collective", "loadMode": ""}, true)) == "normal": mode = "collective"
 	canvas.app._command("set_player_load", {"playerId": p.id, "mode": mode})
@@ -163,7 +161,7 @@ static func _liste(canvas: Control, indice: int, r: Rect2) -> void:
 	colonne.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU, maxi(3, C.px(24)), 0))
 	canvas.add_child(colonne)
 	D.place(colonne, r)
-	var membres: Array = canvas.squad.filter(func(p: Dictionary): return liste_de(p) == indice)
+	var membres: Array = canvas.squad.filter(func(p: Dictionary): return liste_de(canvas.app, p) == indice)
 	var w := r.size.x
 	_icone(colonne, str(info[2]), Rect2(18, 19, 30, 30), teinte)
 	var titre := D.text(colonne, 60, 44, str(info[1]), 30, teinte, 800)
@@ -250,9 +248,18 @@ static func _ligne(canvas: Control, p: Dictionary, indice: int, w: float, h: flo
 	var coupure := complet.find(" ")
 	var court := complet.left(1) + ". " + complet.substr(coupure + 1) if coupure > 0 else complet
 	D.text(lien, 48, h / 2.0 - 5, court.to_upper(), 22, Charte.IVOIRE, 800, l_nom)
-	D.text(lien, 48, h - 11, str(p.get("pos", "")), 16, Charte.IVOIRE_2, 500, l_nom)
+	var poste := D.text(lien, 48, h - 11, str(p.get("pos", "")), 16, Charte.IVOIRE_2, 500)
+	if IntensiteAuto.auto(p):
+		D.text(lien, 48 + poste.size.x / C.density + 10, h - 11, "AUTO", 14, Charte.DORE, 800).name = "TrainingAuto_" + cle
 	var condition := clampf(float(p.get("condition", 0)), 0.0, 100.0)
 	D.text(ligne, x_barre - 12, h / 2.0 + 7, "%d %%" % roundi(condition), 22, Charte.couleur_attribut(condition), 800, x_barre - 12 - x_forme, HORIZONTAL_ALIGNMENT_RIGHT)
+	# Blessé : sa pastille prend aussi la place de la jauge de charge.
+	if blesse(p):
+		var croix := D.chip(ligne, Rect2(x_barre, h / 2.0 - 16, w - 6.0 - x_barre, 32), "✚ %d sem." % int(p.get("injury", 0)), Charte.PERTE)
+		croix.name = "TrainingInjured_" + cle
+		croix.mouse_filter = Control.MOUSE_FILTER_PASS
+		croix.tooltip_text = "Blessé"
+		return ligne
 	var charge := clampf(float(p.get("physicalLoad", 0)), 0.0, 100.0)
 	D.rect(ligne, Rect2(x_barre, h / 2.0 - 5, 48, 9), Charte.PANNEAU_3, 4)
 	if charge > 0: D.rect(ligne, Rect2(x_barre, h / 2.0 - 5, maxf(5.0, 48.0 * charge / 100.0), 9), Charte.INTENSIF if charge >= 55.0 else Charte.NORMAL, 4)
@@ -261,35 +268,29 @@ static func _ligne(canvas: Control, p: Dictionary, indice: int, w: float, h: flo
 	jauge.tooltip_text = "Charge %d / 100" % roundi(charge)
 	ligne.add_child(jauge)
 	D.place(jauge, Rect2(x_barre, h / 2.0 - 14, 48, 28))
-	if blesse(p):
-		var croix := D.chip(ligne, Rect2(x_fleches, h / 2.0 - 16, 2.0 * fleche + 4.0, 32), "✚ %d sem." % int(p.get("injury", 0)), Charte.PERTE)
-		croix.name = "TrainingInjured_" + cle
-		croix.mouse_filter = Control.MOUSE_FILTER_PASS
-		croix.tooltip_text = "Blessé"
-	else:
-		# Flèche gauche vers la liste précédente, droite vers la suivante, à la couleur de la destination.
-		for sens: int in [-1, 1]:
-			var vers := indice + sens
-			if vers < 0 or vers > 2: continue
-			var bouton := Button.new()
-			bouton.name = ("TrainingLeft_" if sens < 0 else "TrainingRight_") + cle
-			bouton.text = "‹" if sens < 0 else "›"
-			bouton.focus_mode = Control.FOCUS_ALL
-			bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			bouton.tooltip_text = str(LISTES[vers][1]).get_slice(" ·", 0).capitalize()
-			bouton.accessibility_name = "%s → %s" % [complet, bouton.tooltip_text]
-			bouton.add_theme_font_override("font", C.font(800))
-			bouton.add_theme_font_size_override("font_size", C.font_px(40))
-			var couleur: Color = LISTES[vers][3]
-			for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(etat, couleur)
-			bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
-			for etat in ["normal", "disabled"]: bouton.add_theme_stylebox_override(etat, C.box(Color.TRANSPARENT, Charte.FILET, 6, 0))
-			for etat in ["hover", "pressed", "hover_pressed"]: bouton.add_theme_stylebox_override(etat, C.box(Color(couleur, .18), couleur, 6, 0))
-			bouton.add_theme_stylebox_override("focus", C.box(Color.TRANSPARENT, Charte.IVOIRE, 6, 0))
-			bouton.disabled = fixe
-			bouton.pressed.connect(func(): deplacer(canvas, p, vers))
-			ligne.add_child(bouton)
-			D.place(bouton, C.reach_rect(Rect2(x_fleches + (0.0 if sens < 0 else fleche + 4.0), h / 2.0 - 17, fleche, 34)))
+	# Flèche gauche vers la liste précédente, droite vers la suivante, à la couleur de la destination.
+	for sens: int in [-1, 1]:
+		var vers := indice + sens
+		if vers < 0 or vers > 2: continue
+		var bouton := Button.new()
+		bouton.name = ("TrainingLeft_" if sens < 0 else "TrainingRight_") + cle
+		bouton.text = "‹" if sens < 0 else "›"
+		bouton.focus_mode = Control.FOCUS_ALL
+		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		bouton.tooltip_text = str(LISTES[vers][1]).get_slice(" ·", 0).capitalize()
+		bouton.accessibility_name = "%s → %s" % [complet, bouton.tooltip_text]
+		bouton.add_theme_font_override("font", C.font(800))
+		bouton.add_theme_font_size_override("font_size", C.font_px(40))
+		var couleur: Color = LISTES[vers][3]
+		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(etat, couleur)
+		bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
+		for etat in ["normal", "disabled"]: bouton.add_theme_stylebox_override(etat, C.box(Color.TRANSPARENT, Charte.FILET, 6, 0))
+		for etat in ["hover", "pressed", "hover_pressed"]: bouton.add_theme_stylebox_override(etat, C.box(Color(couleur, .18), couleur, 6, 0))
+		bouton.add_theme_stylebox_override("focus", C.box(Color.TRANSPARENT, Charte.IVOIRE, 6, 0))
+		bouton.disabled = fixe
+		bouton.pressed.connect(func(): deplacer(canvas, p, vers))
+		ligne.add_child(bouton)
+		D.place(bouton, C.reach_rect(Rect2(x_fleches + (0.0 if sens < 0 else fleche + 4.0), h / 2.0 - 17, fleche, 34)))
 	return ligne
 
 static func _pied(canvas: Control, colonne: Control, indice: int, w: float, h: float) -> void:
@@ -323,6 +324,12 @@ static func _choix(canvas: Control, parent: Control, r: Rect2, id: String, texte
 	C.style_bouton_contour(liste, 19)
 	liste.clip_text = true
 	liste.fit_to_longest_item = false
+	# En bas de page : le menu s'ouvre au relâchement et au-dessus du bouton, sinon il passe sous la souris et choisit seul.
+	liste.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+	var menu := liste.get_popup()
+	var monter := func():
+		if menu.visible: menu.position = Vector2i(liste.get_screen_position()) - Vector2i(0, menu.size.y + 4)
+	menu.about_to_popup.connect(func(): monter.call_deferred())
 	liste.item_selected.connect(func(i: int):
 		retenir.call(i)
 		canvas.state.erase("groupes_defile")
@@ -350,11 +357,11 @@ static func _depots(canvas: Control, noeud: Control, indice: int, colonne: Contr
 			var p: Dictionary = canvas.P.player(canvas.app.model, joueur_id)
 			if p.is_empty() or blesse(p) or canvas.locked or canvas.trained: return null
 			var apercu := PanelContainer.new()
-			apercu.add_theme_stylebox_override("panel", C.box(C.SELECTED, LISTES[liste_de(p)][3], Charte.RAYON_PETIT, 12))
+			apercu.add_theme_stylebox_override("panel", C.box(C.SELECTED, LISTES[liste_de(canvas.app, p)][3], Charte.RAYON_PETIT, 12))
 			apercu.add_child(C.label(str(p.get("name", "")), 22, Charte.IVOIRE, true, 700))
 			apercu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			noeud.set_drag_preview(apercu)
-			return {"kind": "training_load", "player_id": joueur_id, "from": liste_de(p)}
+			return {"kind": "training_load", "player_id": joueur_id, "from": liste_de(canvas.app, p)}
 	var accepte := func(_position: Vector2, data: Variant) -> bool:
 		return data is Dictionary and data.get("kind") == "training_load" and int(data.get("from", indice)) != indice
 	var pose := func(_position: Vector2, data: Variant) -> void:
