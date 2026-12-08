@@ -167,7 +167,7 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 	if compact:
 		D.text(row, 12, middle, "A%d" % int(fixture.get("numero", 1)) if amical else _round_code(fixture), 19, CompetitionTag.couleur(competition_id, app.model), 700, 66)
 		var short_label := D.text(row, 72, middle, _short_date(fixture) if not _short_date(fixture).is_empty() else _fixture_label(fixture), 19, C.IVORY, 600, 0)
-		if not date.is_empty(): D.line(row, Vector2(72, middle + 4), Vector2(72 + short_label.size.x / C.density, middle + 4), Charte.IVOIRE_3)
+		if not date.is_empty() and not amical: D.line(row, Vector2(72, middle + 4), Vector2(72 + short_label.size.x / C.density, middle + 4), Charte.IVOIRE_3)
 		_crest(row, opponent, Rect2(170, (line_height - 26) / 2.0, 26, 26))
 		D.text(row, 204, middle, G.club_name(opponent), 20, C.IVORY, 700, 236)
 		D.text(row, 444, middle, _location(fixture, true), 19, C.MUTED, 500, 96)
