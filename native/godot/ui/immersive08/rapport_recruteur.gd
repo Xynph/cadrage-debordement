@@ -299,6 +299,11 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var agent_nom := str(p.get("agent", {}).get("nom", "")) if p.get("agent") is Dictionary else ""
 	Pieces.pastille(cadre, 172 + Pieces.largeur_pastille(mot, "search"), 124, "Parler à " + agent_nom if not agent_nom.is_empty() and agent_nom != "L’agent" else "Parler à l’agent", "people", "RapportAgentOuvrir", "", Pieces.BLEU, Charte.PANNEAU_3,
 		func(): Agent.ouvrir(app, cadre.get_parent(), p))
+	# Comparateur (maquette A du 07/12/2026) : à droite de la ligne du titre, la piste rejoint la mémoire du comparateur.
+	var id_piste := str(p.get("id", ""))
+	var largeur_comparer := Pieces.largeur_pastille("Comparer", "rating")
+	Pieces.pastille(cadre.get_parent(), LARGEUR - largeur_comparer, 76, "Comparer", "rating", "RapportRecruteurComparer", "", Charte.IVOIRE, Charte.PANNEAU_3,
+		func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app, id_piste))
 	if bool(courant.get("agent", false)):
 		courant.erase("agent")
 		Agent.ouvrir(app, cadre.get_parent(), p)

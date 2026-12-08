@@ -252,6 +252,12 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 			# Petite fenêtre : zone cliquable portée à 24 px (le dessin de la pastille ne bouge pas).
 			vers_dossier.set_meta("cible_posee", true)
 			C.cible(vers_dossier)
+		# Comparateur (maquette A du 07/12/2026) : la piste rejoint la mémoire, l'écran Comparateur s'ouvre.
+		var comparer_piste := "Comparer →"
+		var largeur_piste := _largeur(comparer_piste,21)
+		var droite_piste := 2248.0 - (reserve if reserve > 0.0 else 24.0)
+		_lien(page,Rect2(droite_piste-largeur_piste,4,largeur_piste,38),comparer_piste,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,id),"FullPlayerCompare")
+		reserve = 2248.0 - droite_piste + largeur_piste + 28.0
 	# Affaire de transfert ouverte pour ce joueur : bandeau cliquable vers la page de son étape (écrans de transfert).
 	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
 	var affaire: Dictionary = Transfert.affaire_du_joueur(app,id)
