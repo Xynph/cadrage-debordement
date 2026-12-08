@@ -98,8 +98,15 @@ static func _bouton(parent: Container, texte: String, nom: String, action: Calla
 	var b := Button.new()
 	b.name = nom
 	b.text = texte
-	if plein: C.style_bouton_ivoire_plein(b, 21)
-	else: C.style_bouton_contour(b, 21)
+	C.style_bouton_contour(b, 21)
+	if plein:
+		# Aplat ivoire : dans le Club, l'or est réservé à « Continuer ».
+		for look: String in ["normal", "hover", "pressed"]:
+			var fond := (b.get_theme_stylebox(look) as StyleBoxFlat).duplicate() as StyleBoxFlat
+			fond.bg_color = Charte.IVOIRE if look != "hover" else Color.WHITE
+			fond.border_color = fond.bg_color
+			b.add_theme_stylebox_override(look, fond)
+		for cle: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(cle, Charte.PANNEAU)
 	b.custom_minimum_size.y = 48 * C.density
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -400,7 +407,7 @@ static func liens(app: Control, parent: Container) -> void:
 		b.name = nom
 		b.text = texte + " →"
 		C.style_bouton_lien(b, 19)
-		for cle: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(cle, Charte.DORE)
+		for cle: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(cle, Charte.IVOIRE)
 		b.pressed.connect(action)
 		rangee.add_child(b)
 	lien.call("Travail du club", "OrgaTravail", func(): app._navigate("Travail du club"))
