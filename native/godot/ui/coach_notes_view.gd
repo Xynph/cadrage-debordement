@@ -82,6 +82,8 @@ func _setup(app: Control, target: String) -> void:
 	name = "CoachNotebook"
 	title = "Mon carnet"
 	app._prepare_dialog(self, _taille.x)
+	# Non exclusive : le voile reçoit le clic « à côté » et rend la main au carnet.
+	exclusive = false
 	borderless = true
 	add_theme_stylebox_override("panel", _boite(FOND, 22, 0, Color(Charte.IVOIRE, .16)))
 	add_theme_constant_override("buttons_separation", 0)
@@ -683,6 +685,13 @@ func _confirm_remove() -> void:
 		confirmation.queue_free()
 		_send("coach_note_remove", {"context":_data.context.duplicate(true),"target":_target,"confirmed":true}))
 	Dialogs.show_centered(confirmation, Vector2i(520, 160))
+	# Fenêtre dans la fenêtre : son centrage se compte depuis le carnet, pas depuis le coin de l’écran.
+	_centrer(confirmation)
+
+## Après le recadrage différé des fenêtres (Dialogs), qui prend le carnet pour l’écran.
+func _centrer(fenetre: Window) -> void:
+	for image in 4: await get_tree().process_frame
+	if is_instance_valid(fenetre): fenetre.position = position + (size - fenetre.size) / 2
 
 func _on_model(model: Dictionary) -> void:
 	if _app.bridge.last_response_ok and _app.last_command in ["new_career", "import", "recover_profile", "restore_checkpoint"]:
