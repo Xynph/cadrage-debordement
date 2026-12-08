@@ -12,7 +12,11 @@ func _choisir_cran(crans: Control, axe: String, valeur: String) -> void:
 func _consignes() -> void:
 	var p := _pilotage()
 	var envois: Dictionary = view.get("_envois_consignes") if view != null and view.get("_envois_consignes") is Dictionary else {}
-	var vue := Pilotage.avec_envois(p, envois)
+	# Moteur à arrêts de jeu : rempli et dosages restent au cran en place, la demande est marquée à part. Sans file, le
+	# choix envoyé s'affiche tout de suite.
+	var a_file := p.get("arrets") is Dictionary
+	var vue := p if a_file else Pilotage.avec_envois(p, envois)
+	var demandes := _demandes(p, envois) if a_file else {}
 	# Colonne de droite : 360 px en 1280 (adaptation notée sur la planche), 500 px en 1920.
 	var large_droite := 450.0 if k < 1.0 else 416.0
 	var large_gauche := 1552.0 - 14.0 - large_droite
@@ -60,16 +64,16 @@ func _consignes() -> void:
 			bloc.name = "TeamGroup_" + id_groupe
 			cible.add_child(bloc)
 			bloc.add_child(_entete_famille(id_groupe, str(libelles.get(id_groupe, GROUPES[n][1])).to_upper(), _compte_classes(vue, membres)))
-			for axe: Dictionary in membres: bloc.add_child(_axe(vue, axe))
+			for axe: Dictionary in membres: bloc.add_child(_axe(vue, axe, demandes))
 			if n % 2 == 0: cible.add_child(_espace(6))
 		# Axe d'un groupe inconnu : en fin de colonne de droite, jamais perdu.
 		var connus: Array = GROUPES.map(func(g: Array) -> String: return g[0])
 		for axe: Dictionary in axes:
-			if not str(axe.get("groupe", "")) in connus: droite.add_child(_axe(vue, axe))
+			if not str(axe.get("groupe", "")) in connus: droite.add_child(_axe(vue, axe, demandes))
 	else:
 		# Moteur sans groupes : les axes sous un seul titre, le plan de jeu d'avant à droite.
 		gauche.add_child(_entete_groupe("EN DIRECT", "sans arrêter le match"))
-		for axe: Dictionary in axes: gauche.add_child(_axe(vue, axe))
+		for axe: Dictionary in axes: gauche.add_child(_axe(vue, axe, demandes))
 		droite.add_child(_entete_groupe("PLAN DE JEU", "match arrêté"))
 		_plan_de_jeu(droite)
 	droite.add_child(_espace(8))
@@ -81,6 +85,15 @@ func _consignes() -> void:
 	_carte_adversaire(aside, p, vue)
 	_carte_match(aside, _compte_classes(vue, axes))
 	_pied(_pied_consignes, ["← Retour à la composition", choisir_onglet.bind("composition"), "TeamToComposition"])
+
+## Crans demandés par axe : la file du prochain arrêt, puis les envois encore sans réponse (ils passent devant).
+## Redemander le cran en place annule l'attente : le moteur retire l'entrée.
+func _demandes(p: Dictionary, envois: Dictionary) -> Dictionary:
+	var demandes := {}
+	for e: Variant in Pilotage.file_arret(p):
+		if e is Dictionary and str(e.get("type", "")) == "consigne": demandes[str(e.get("axe", ""))] = str(e.get("valeur", ""))
+	for axe: Variant in envois: demandes[str(axe)] = str(envois[axe])
+	return demandes
 
 ## Nombre de crans choisis de chaque classe parmi ces axes.
 func _compte_classes(p: Dictionary, axes: Array) -> Dictionary:
@@ -150,11 +163,12 @@ func _entete_famille(id: String, texte: String, compte: Dictionary) -> Control:
 	return colonne
 
 ## Ligne d'un axe : icône, libellé (pause pour le plan de jeu), curseur à crans ; bilan dessous quand le cran en
-## place n'est pas neutre.
-func _axe(p: Dictionary, axe: Dictionary) -> Control:
+## place n'est pas neutre ; cran demandé et pas encore en place marqué d'un sablier.
+func _axe(p: Dictionary, axe: Dictionary, demandes: Dictionary) -> Control:
 	var id := str(axe.get("id", ""))
 	var options: Array = axe.get("options", []) if axe.get("options") is Array else []
 	var actuel := Pilotage.cran(p, axe)
+	var voulu := str(demandes.get(id, actuel))
 	var modifie := not actuel.is_empty() and actuel != cran_neutre(axe)
 	var en_pause_seulement := bool(axe.get("pause", false)) or id in ["planAttaque", "systemeDefense", "penalites"]
 	var cadre := _panneau(StyleBoxEmpty.new())
@@ -192,7 +206,8 @@ func _axe(p: Dictionary, axe: Dictionary) -> Control:
 	rangee.add_child(piste)
 	var crans := _h(3)
 	crans.name = "Consigne_%s_Crans" % id
-	crans.set_meta("cran", actuel)
+	# Le dernier cran demandé : recliquer le cran en place part bien (annulation), recliquer le demandé ne fait rien.
+	crans.set_meta("cran", voulu)
 	piste.add_child(crans)
 	var fini := bool(_live().get("finished", false))
 	var en_pause := bool(_live().get("paused", false))
@@ -201,7 +216,8 @@ func _axe(p: Dictionary, axe: Dictionary) -> Control:
 		var valeur := str(option_v.get("id", ""))
 		var texte := str(option_v.get("label", valeur))
 		# Même taille et une seule ligne pour tous les crans : libellé court, le complet en infobulle.
-		var bouton := _cran(libelle_court(texte), valeur == actuel, Curseurs.classe(id, valeur))
+		var attente := valeur == voulu and voulu != actuel
+		var bouton := _cran(libelle_court(texte), valeur == actuel, Curseurs.classe(id, valeur), attente)
 		bouton.name = "Consigne_%s_%s" % [id, valeur]
 		bouton.pressed.connect(_choisir_cran.bind(crans, id, valeur))
 		bouton.set_meta("axe", id)
@@ -209,6 +225,7 @@ func _axe(p: Dictionary, axe: Dictionary) -> Control:
 		bouton.tooltip_text = texte + ("\n" + aide if not aide.is_empty() else "")
 		bouton.disabled = fini or (en_pause_seulement and not en_pause)
 		if en_pause_seulement and not en_pause: bouton.tooltip_text += "\nChangement possible match arrêté."
+		if attente: bouton.tooltip_text += "\n⧗ Au prochain arrêt de jeu."
 		crans.add_child(bouton)
 	var bilan := bilan_court(p, id)
 	if modifie and not bilan.is_empty():
@@ -223,8 +240,9 @@ func _axe(p: Dictionary, axe: Dictionary) -> Control:
 		pile.add_child(decale)
 	return cadre
 
-## Cran du curseur : rempli à la couleur de sa classe quand il est choisi, sinon souligné d'un trait de cette couleur.
-func _cran(texte: String, choisi: bool, classe: String) -> Button:
+## Cran du curseur : rempli à la couleur de sa classe quand il est en place, sinon souligné d'un trait de cette couleur.
+## En attente du prochain arrêt : contour de sa couleur et sablier ; l'anneau de focus passe alors autour.
+func _cran(texte: String, choisi: bool, classe: String, attente: bool = false) -> Button:
 	var teinte: Color = Curseurs.TEINTES[classe]
 	var bouton := Button.new()
 	bouton.text = texte
@@ -244,8 +262,12 @@ func _cran(texte: String, choisi: bool, classe: String) -> Button:
 			boite.draw_center = false
 			boite.border_color = C.IVORY
 			boite.set_border_width_all(maxi(1, px(2)))
+			if attente: boite.set_expand_margin_all(px(3))
+		elif attente:
+			boite.border_color = teinte
+			boite.set_border_width_all(maxi(2, px(2)))
 		bouton.add_theme_stylebox_override(etat, boite)
-	var encre: Color = Curseurs.ENCRE if choisi else C.MUTED
+	var encre: Color = Curseurs.ENCRE if choisi else (C.IVORY if attente else C.MUTED)
 	for cle: String in ["font_color", "font_focus_color", "font_pressed_color"]: bouton.add_theme_color_override(cle, encre)
 	for cle: String in ["font_hover_color", "font_hover_pressed_color"]: bouton.add_theme_color_override(cle, Curseurs.ENCRE if choisi else C.IVORY)
 	bouton.add_theme_color_override("font_disabled_color", Curseurs.ENCRE if choisi else C.FAINT)
@@ -264,4 +286,21 @@ func _cran(texte: String, choisi: bool, classe: String) -> Button:
 		marque.offset_top = -px(6)
 		marque.offset_bottom = -px(3)
 		bouton.add_child(marque)
+	if attente:
+		bouton.set_meta("attente", true)
+		bouton.add_child(_sablier(teinte))
 	return bouton
+
+## Sablier à cheval sur le bord haut du cran, à droite : il ne couvre pas le libellé.
+func _sablier(teinte: Color) -> Control:
+	var pastille := _panneau(Curseurs.aplat(teinte, Charte.RAYON_PILULE, px(4), 0))
+	pastille.name = "Attente"
+	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pastille.anchor_left = 1.0
+	pastille.anchor_right = 1.0
+	pastille.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	pastille.offset_right = -px(4)
+	pastille.offset_left = -px(4)
+	pastille.offset_top = -px(10)
+	pastille.add_child(_texte("⧗", 12, Curseurs.ENCRE))
+	return pastille

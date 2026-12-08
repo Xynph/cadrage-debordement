@@ -221,7 +221,8 @@ func controler_charte(contexte: String) -> void:
 				if not Charte.porte_ombre(s): sans_ombre.append("%s.%s" % [c.name, etat])
 			elif s.shadow_size > 0: ombres.append("%s.%s" % [c.name, etat])
 			# Aucun cadre complet (panneaux, tuiles, crans, éteint) : au plus un filet ; l'anneau de focus doré est la règle.
-			if etat != "focus" and s.border_width_left > 0 and s.border_width_top > 0 and s.border_width_right > 0 and s.border_width_bottom > 0: cadres.append("%s.%s" % [c.name, etat])
+			# Excepté aussi le cran en attente d'un arrêt de jeu (contour à sa couleur), jugé par `controler_curseurs`.
+			if etat != "focus" and not c.has_meta("attente") and s.border_width_left > 0 and s.border_width_top > 0 and s.border_width_right > 0 and s.border_width_bottom > 0: cadres.append("%s.%s" % [c.name, etat])
 			# Un fond de bouton clair (ivoire ou proche) se lit comme un second bouton principal.
 			# Crans des curseurs de consignes exceptés (maquette A) : jugés un par un par `controler_curseurs`.
 			if etat == "normal" and c is BaseButton and not c.has_meta("axe") and s.bg_color.a > 0.99 and (s.bg_color.is_equal_approx(Charte.IVOIRE) or s.bg_color.get_luminance() > 0.5): pleins.append(str(c.name))
@@ -280,6 +281,10 @@ func controler_curseurs(contexte: String) -> void:
 	var p: Dictionary = fenetre._pilotage()
 	var comptes := {}
 	var total := {}
+	var file := {}
+	var arrets: Variant = p.get("arrets")
+	for e: Variant in arrets.get("file", []) if arrets is Dictionary else []:
+		if e is Dictionary and str(e.get("type", "")) == "consigne": file[str(e.axe)] = str(e.valeur)
 	for axe: Variant in p.get("axes", []):
 		if not axe is Dictionary: continue
 		var id := str(axe.id)
@@ -293,6 +298,23 @@ func controler_curseurs(contexte: String) -> void:
 			var repos := b.get_theme_stylebox("normal") as StyleBoxFlat
 			var eteint := b.get_theme_stylebox("disabled") as StyleBoxFlat
 			var marque: ColorRect = b.get_node_or_null("Marque")
+			var attendu: bool = str(file.get(id, "")) == valeur and valeur != str(p.get("consignes", {}).get(id, axe.get("valeur", "")))
+			var sablier: Control = b.get_node_or_null("Attente")
+			verifier(b.has_meta("attente") == attendu and (sablier != null) == attendu, contexte + " : %s_%s marqué en attente seulement s'il est dans la file (%s)" % [id, valeur, attendu])
+			for etat: String in ["normal", "hover", "pressed", "disabled"]:
+				var bord := b.get_theme_stylebox(etat) as StyleBoxFlat
+				var cotes := [bord.border_width_left, bord.border_width_top, bord.border_width_right, bord.border_width_bottom]
+				if attendu: verifier(cotes.min() >= 2 and meme_teinte(bord.border_color, TEINTES_ATTENDUES[classe]), contexte + " : %s_%s en attente, contour de sa classe (%s)" % [id, valeur, etat])
+				else: verifier(cotes.max() == 0, contexte + " : %s_%s sans contour hors attente (%s)" % [id, valeur, etat])
+			if attendu and sablier != null:
+				var signe: Array = sablier.find_children("*", "Label", true, false)
+				verifier(sablier.is_visible_in_tree() and signe.size() == 1 and signe[0].text == "⧗" and meme_teinte((sablier.get_theme_stylebox("panel") as StyleBoxFlat).bg_color, TEINTES_ATTENDUES[classe]), contexte + " : %s_%s porte le sablier de sa couleur" % [id, valeur])
+				var police: Font = b.get_theme_font("font")
+				var mesure := police.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size"))
+				var rect := b.get_global_rect()
+				# Capitales du libellé : la moitié centrale de la ligne de texte.
+				var libelle := Rect2(rect.get_center() - Vector2(mesure.x, mesure.y * .5) * .5, Vector2(mesure.x, mesure.y * .5))
+				verifier(not sablier.get_global_rect().intersects(libelle), contexte + " : %s_%s, le sablier ne couvre pas le libellé (%s / %s)" % [id, valeur, str(sablier.get_global_rect()), str(libelle)])
 			if b in remplis:
 				verifier(valeur == str(p.get("consignes", {}).get(id, axe.get("valeur", ""))), contexte + " : %s, le cran rempli est le cran en place (%s)" % [id, valeur])
 				verifier(repos.bg_color.a > 0.99 and meme_teinte(repos.bg_color, TEINTES_ATTENDUES[classe]) and meme_teinte(eteint.bg_color, TEINTES_ATTENDUES[classe]) and eteint.bg_color.a > 0.5 and marque == null, contexte + " : %s_%s rempli à la couleur de sa classe, sans trait" % [id, valeur])
@@ -505,6 +527,24 @@ func consignes_enrichies(contexte: String) -> void:
 	verifier(fenetre.find_child("TeamMatchSummary", true, false) != null, contexte + " : colonne de droite comblée (point sur le match)")
 	controler_textes(contexte + " consignes")
 	await controler_mise_en_page(contexte + " consignes")
+	# Changements en attente du prochain arrêt (file posée dans le modèle montré) : un par famille, dont le curseur à
+	# quatre crans ; même page, mêmes règles. (Rythme « Ralentir » : « Accélérer » est déjà en place depuis le clic d'avant.)
+	var attente := modele_enrichi()
+	var pilotage: Dictionary = attente.live.pilotage
+	var file: Array = []
+	for paire: Array in [["rythme", "lent"], ["piedJeu", "moins"], ["rucks", "prudente"], ["penalites", "touch"], ["maul", "souvent"]]:
+		file.append({"cle": "consigne:" + paire[0], "type": "consigne", "axe": paire[0], "valeur": paire[1], "auteur": "manager", "minute": 12, "n": file.size() + 1, "texte": paire[0]})
+	var arrets: Dictionary = pilotage.arrets.duplicate() if pilotage.get("arrets") is Dictionary else {}
+	arrets["file"] = file
+	pilotage["arrets"] = arrets
+	fenetre.update_frame(attente)
+	await poser(8)
+	var marques := fenetre.find_children("Attente", "", true, false).size()
+	verifier(marques == file.size(), contexte + " : un sablier par changement en attente (%d/%d)" % [marques, file.size()])
+	controler_textes(contexte + " consignes en attente")
+	await controler_mise_en_page(contexte + " consignes en attente")
+	fenetre.update_frame(modele_enrichi())
+	await poser(8)
 
 func roles_enrichis(contexte: String) -> void:
 	fenetre.choisir_onglet("roles")
