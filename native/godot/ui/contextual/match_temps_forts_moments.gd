@@ -440,7 +440,7 @@ func _valider(visible_fin: bool) -> void:
 
 ## Sortie des joueurs mise en scène (repli : CD_MATCH_SORTIE=0, causerie aussitôt comme avant).
 static func sorties_actives() -> bool:
-	return OS.get_environment("CD_MATCH_SORTIE") != "0"
+	return Match3D.actif() and OS.get_environment("CD_MATCH_SORTIE") != "0"
 
 ## Clé de la sortie que ce modèle annonce : « <rencontre>|mi-temps » ou « <rencontre>|fin » ; vide
 ## hors mi-temps et fin de match, ou sans projection du moteur.

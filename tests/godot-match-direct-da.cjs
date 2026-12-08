@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Écran 13 « Match en direct » (charte finale du 20/11/2026) dans le vrai jeu, avec le vrai moteur : bandeau du
 // score en haut à gauche (panneau 90 % rayon 18, couleur des clubs sur l'écusson seul, score 40 px), commandes
 // en pilule à droite, journal de deux lignes, bannière d'essai à la couleur du club qui marque, menu du match

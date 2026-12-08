@@ -19,6 +19,8 @@ func setup(owner_view: Control, container: Control, target: SubViewport, space: 
 	if retenu.is_empty() and preferences != null: retenu = str(preferences.data.get("match_highlights", ""))
 	var choisi := str(app.management_ui.get("match_temps_forts_niveau", retenu))
 	niveau = choisi if choisi in NIVEAUX else "dynamique"
+	# 3D coupée (match_3d.gd) : tout le match en 2D, quel que soit le réglage enregistré (jamais réécrit).
+	if not Match3D.actif(): niveau = "aucun"
 	var cadence := str(app.management_ui.get("match_temps_forts_horloge", OS.get_environment("CD_MATCH_TEMPS_FORTS_HORLOGE")))
 	horloge = cadence if HORLOGES.has(cadence) else "normale"
 	var allure := OS.get_environment("CD_MATCH_TEMPS_FORTS_VITESSE")
@@ -162,7 +164,7 @@ func choisir_horloge(valeur: String) -> void:
 	if between != null: between.terrain.cadence = float(HORLOGES[horloge]) / maxf(vitesse, 0.01)
 
 func choisir_niveau(id: String) -> void:
-	if id not in NIVEAUX or id == niveau: return
+	if not Match3D.actif() or id not in NIVEAUX or id == niveau: return
 	niveau = id
 	app.management_ui["match_temps_forts_niveau"] = id
 	# Le niveau choisi vaut pour les prochains matchs, comme la caméra.
@@ -212,7 +214,7 @@ func retient(live: Dictionary) -> bool:
 	var rencontre := str(direct.get("rencontre", "")) + "|"
 	if str(app.management_ui.get("match_temps_forts_rencontre", "")) != rencontre and int(live.get("minute", 0)) > 0: return false
 	if sortie_due(live): return true
-	if not direct.get("tempsFort") is Dictionary: return false
+	if not Match3D.actif() or not direct.get("tempsFort") is Dictionary: return false
 	return not deja_vu(rencontre + str(direct.tempsFort.get("cle", "")))
 
 ## Temps forts déjà montrés pendant la rencontre (clé « rencontre|cle ») : le dernier reste dans
@@ -283,7 +285,8 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 	# Ce qui a déjà été joué est retenu par rencontre : la vue peut être recréée
 	# (causerie de mi-temps) sans rejouer un temps fort, et un nouveau match repart de zéro.
 	var rencontre := str(direct.get("rencontre", "")) + "|"
-	var candidat: Variant = direct.get("tempsFort")
+	# 3D coupée : un temps fort projeté avant la première minute demandée (niveau par défaut du moteur) est ignoré.
+	var candidat: Variant = direct.get("tempsFort") if Match3D.actif() else null
 	var nouveau: bool = candidat is Dictionary and not deja_vu(rencontre + str(candidat.get("cle", "")))
 	var signale: Variant = direct.get("arret")
 	# Match repris en cours de route (sauvegarde) ou fin confiée à l'adjoint : ce que le

@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Grands moments du match 3D : bandeau « ESSAI » (marqueur, équipe), ralenti puis image tenue avant la
 // transformation, plan large et sortie des joueurs vers le tunnel à la mi-temps et en fin de match.
 // 1) logique et vue 3D sans moteur (godot-match-grands-moments.gd, rapide) ;

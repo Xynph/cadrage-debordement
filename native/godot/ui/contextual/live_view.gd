@@ -150,7 +150,7 @@ func _construire_barre_bas(frame: Control) -> void:
 	bar.add_child(bouton_equipe)
 	for title in ["Stats", "Journal"]:
 		bar.add_child(_lien(title.to_upper(), func(): _toggle_drawer(title)))
-	for pair in [["tv", "TV"], ["tactical", "VUE DE DESSUS"], ["action", "CONTACT"]]:
+	for pair in [["tv", "TV"], ["tactical", "VUE DE DESSUS"], ["action", "CONTACT"]] if Match3D.actif() else []:
 		var button := _lien(pair[1], func(): _choose_camera(pair[0]))
 		_camera_controls.append(button)
 		bar.add_child(button)

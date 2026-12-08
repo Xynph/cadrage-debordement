@@ -10,6 +10,7 @@ var director: Node
 var regie: Node
 var _cadence: OptionButton
 var _niveau: OptionButton
+const Match3D = preload("res://match_3d.gd")
 var _niveaux: Array = []
 var _reglages_temps_forts := false
 var app: Control

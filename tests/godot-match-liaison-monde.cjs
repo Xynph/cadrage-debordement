@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Liaisons entre temps forts contigus dans le vrai jeu, carrière Monde (seul mode de carrière depuis
 // le 13/11/2026) : la régie relie en 3D les temps forts contigus, à vitesse réelle même quand les
 // temps forts sont accélérés pour le test, et garde l'écran 2D entre deux temps forts non contigus.

@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Écran 2D du direct « Bord de terrain » (choix de Léo du 21/11/2026) capturé en jeu (CD_PLANCHE_TAILLES, 2560x1440, 1920x1080
 // et 1280x720 par défaut) ; chaque type d'élément cliqué ouvre sa petite fenêtre, Échap la ferme, on reste dans le match. Jeu rendu : à lancer sur le bureau caché
 // (godot-slot.ps1). CD_PLANCHE_DIRECT_2D=<dossier> reçoit <variante>/direct-2d-*.png. Carrière Monde préparée ici.

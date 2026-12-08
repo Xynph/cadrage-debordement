@@ -140,7 +140,7 @@ func _commandes() -> void:
 	plus.name = "MatchBetweenMore"
 	plus.text = "Plus ▾"
 	plus.flat = true
-	plus.tooltip_text = "Statistiques complètes, journal du match, autres matchs et classement en direct, confier la fin à l’adjoint, caméras."
+	plus.tooltip_text = "Statistiques complètes, journal du match, autres matchs et classement en direct, confier la fin à l’adjoint" + (", caméras." if Match3D.actif() else ".")
 	plus.focus_mode = Control.FOCUS_ALL
 	plus.set_meta("contextual_enabled", true)
 	C.style_bouton_lien(plus)
@@ -150,10 +150,11 @@ func _commandes() -> void:
 	_habiller_menu(menu)
 	for libelle: String in ["Statistiques", "Journal du match", "Confier la fin à l’adjoint", "Autres matchs et classement en direct"]: menu.add_item(libelle)
 	# Caméras du direct 3D (la barre du bas est masquée en temps forts).
-	menu.add_separator("Caméra des temps forts")
-	for paire: Array in [["Vue TV", "tv"], ["Vue de dessus", "tactical"], ["Vue contact", "action"]]:
-		menu.add_item(str(paire[0]))
-		menu.set_item_metadata(menu.item_count - 1, paire[1])
+	if Match3D.actif():
+		menu.add_separator("Caméra des temps forts")
+		for paire: Array in [["Vue TV", "tv"], ["Vue de dessus", "tactical"], ["Vue contact", "action"]]:
+			menu.add_item(str(paire[0]))
+			menu.set_item_metadata(menu.item_count - 1, paire[1])
 	# Vitesse de l'horloge entre deux temps forts : seulement ici (retouche de Léo du 21/11/2026), la courante cochée.
 	menu.add_separator("Vitesse de l’horloge")
 	for n in HORLOGES_IDS.size(): menu.add_radio_check_item(HORLOGES_COURTS[n], ID_VITESSE + n)
@@ -193,6 +194,8 @@ func _commandes() -> void:
 	# Réglages : vitesse de l'horloge et temps forts montrés, dans la colonne de droite (jamais une fenêtre).
 	parametres = _lien("Réglages", func(): _ouvrir_parametres(), "MatchBetweenSettings")
 	parametres.tooltip_text = "Temps forts montrés."
+	# Ce lien ne règle que les temps forts 3D : il part avec eux (la vitesse reste dans « Plus »).
+	parametres.visible = Match3D.actif()
 	parametres.add_theme_font_size_override("font_size", fpx(22 * BARRE_HAUT))
 	# Pendant un temps fort 3D (entracte caché), les mêmes réglages en menu déroulant sous le lien (exception de Léo).
 	menu_reglages = PopupMenu.new()
