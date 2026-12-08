@@ -44,6 +44,11 @@ const ICONES := {
 	"contrat": "M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5",
 	"droite": "M4 12h16 M14 6l6 6-6 6",
 	"gauche": "M20 12H4 M10 6l-6 6 6 6",
+	"souris": "M12 2.5a6 6 0 0 1 6 6v7a6 6 0 0 1-12 0v-7a6 6 0 0 1 6-6z M12 6.5v4",
+	"haut": "M12 20V4 M6 10l6-6 6 6",
+	"bas": "M12 4v16 M6 14l6 6 6-6",
+	"egal": "M5 9h14 M5 15h14",
+	"monde": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9 M12 3c-2.5 2.5-3.5 5.5-3.5 9s1 6.5 3.5 9",
 }
 const MASQUE := "shader_type canvas_item;
 uniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0);
