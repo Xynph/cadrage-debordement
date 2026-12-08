@@ -82,6 +82,8 @@ static func _header(app: Control, canvas: Control, tab: String) -> void:
 		D.place(bouton, Rect2(x, 70, largeur, 46))
 		x += largeur + 6
 	D.line(canvas, Vector2(0, 117), Vector2(W, 117), Charte.FILET)
+	# Histoire : sous-onglets (Saisons, Records…) à droite de la rangée des onglets.
+	if tab == "history" and app.route == "Club": HistoireRecords.barre(app, canvas)
 	# Raccourci ← → : en info-bulle des onglets, plus en mode d'emploi écrit (règle de Léo du 21/11/2026).
 	for onglet: Node in canvas.get_children():
 		if onglet is Button and str(onglet.name).begins_with("ClubTab_"): (onglet as Button).tooltip_text = "← → pour changer d’onglet"

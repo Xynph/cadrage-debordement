@@ -205,6 +205,8 @@ domains.blessuresSaison=require('./blessures-saison.cjs');
 domains.memoireClub=require('./memoire-club.cjs');
 // Jauges plafond salarial et JIFF / EQP sur trois saisons, lecture seule (native/engine/jauges-reglement.cjs).
 domains.jauges=require('./jauges-reglement.cjs');
+// Relevé des records du club (lecture seule : mémoire du club + saison en cours), assemblé côté worker : native/engine/records-club-etat.cjs.
+domains.recordsClubReleve=require('./records-club-etat.cjs');
 // Suspensions après carton, carrières nouvelles (S.suspensionsCartons) : native/engine/suspensions.cjs.
 domains.discipline=require('./suspensions.cjs');
 // Fiche d'arbitre du courrier de désignation (lecture seule).

@@ -62,7 +62,7 @@ const calendarPlanning=require('./calendar-planning.cjs'),calendarMail=require('
 const rotationPremiereLigne=require('./rotation-premiere-ligne.cjs');
 const jsonCopy=require('./json-copy.cjs'),worldVm=require('./world-vm.cjs'),worldModel=require('./world-model.cjs'),publishedVenue=require('./world-venues.cjs'),worldRegistry=require('./world-registry.json');
 const clubHistory=require('./club-history.json');
-const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs');
+const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),recordsClub=require('./records-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs');
 const {createWorldEditions}=require('./world-editions.cjs');
 const {extendWorldRegistry,extendJapanRegistry,extendNationaleRegistry,extendChampRegistry}=require('./world-pacific-registry.cjs');
 const pacificSource=path.join(__dirname,'world-pacific-extension.json');
@@ -805,17 +805,41 @@ function createBridge(options={}){
   // Palmarès connu dès le jour 1 (club-history.json) fusionné aux saisons archivées : club du manager et fiche club.
   // Écran Club > Histoire (histoire-club.cjs, docs/histoire-club-contrat.md) : salle des trophées et frise des saisons,
   // mémoire du club comprise (clubLife.memoireClub, memoire-club.cjs) ; noms de joueurs présentés comme le reste (pack).
+  // Saison close, pas encore passée : son résultat (titres, finales, rang) compte déjà au palmarès, avec la forme d'une
+  // saison archivée (le Monde ne l'archive qu'au passage). Lecture seule.
+  const saisonClose=model=>model.meta?.phase==='ended'&&!model.live;
+  const archivesAJour=model=>{
+   if(!saisonClose(model))return model.archives;
+   const annee=JSON.parse(run(`JSON.stringify((()=>{const w=S.worldMode,de=(o,k)=>Object.fromEntries(Object.entries(o||{}).map(([id,x])=>[id,x[k]]));return{season:S.season,champions:de(w.leagues,'champion'),finalists:de(w.leagues,'finalist'),europe:Object.fromEntries(Object.entries(w.europe||{}).map(([id,c])=>[id,{champion:c.champion,finalist:c.finalist}]))};})())`));
+   const league=(model.leagues||[]).find(l=>l?.id===model.meta.leagueId);
+   annee.standings=Array.isArray(league?.rows)?{[league.id]:league.rows.map(r=>r.id)}:{};
+   return {...model.archives,seasons:[...(model.archives?.seasons||[]),annee]};
+  };
   const attachHistoire=model=>{
    const id=model.club.id,league=(model.leagues||[]).find(l=>l?.id===model.meta.leagueId)??null;
    // Aucun rang tant que le championnat n'a pas commencé (ordre d'attente du classement).
    const commence=Array.isArray(league?.rows)&&league.rows.some(r=>r?.played>0);
    const h=histoireClub.build({palmares:model.club.palmares,history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[id]),archives:model.archives,memoire:model.clubLife?.memoireClub??null,clubId:id,season:model.meta.season,
-    courante:typeof model.meta.leagueId==='string'?{leagueId:model.meta.leagueId,rang:commence&&Number.isSafeInteger(model.club.rank)&&model.club.rank>0?model.club.rank:null,nbClubs:Array.isArray(league?.rows)?league.rows.length:null,titre:league?.champion?.id===id,finale:league?.finalist?.id===id}:null,
+    courante:typeof model.meta.leagueId==='string'?{leagueId:model.meta.leagueId,rang:commence&&Number.isSafeInteger(model.club.rank)&&model.club.rank>0?model.club.rank:null,nbClubs:Array.isArray(league?.rows)?league.rows.length:null,titre:league?.champion?.id===id,finale:league?.finalist?.id===id,terminee:saisonClose(model)}:null,
     identities:model.meta.competitionIdentities||{}});
    for(const s of h.saisons){if(s.capitaine)s.capitaine=packs.projectExtra(s.capitaine);if(s.marqueur)s.marqueur=packs.projectExtra(s.marqueur);}
    return h;
   };
-  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:model.archives,clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);return model;};
+  // Écran Club > Histoire > Records (records-club.cjs, docs/records-club-contrat.md) : relevé de la carrière
+  // (clubLife.recordsClubReleve) et records d'avant carrière ; recalculé seulement quand le relevé change.
+  let recordsMemo=null;
+  const attachRecords=model=>{
+   const releve=model.clubLife?.recordsClubReleve??null;
+   if(!releve)return;
+   const cle=JSON.stringify(releve);
+   if(recordsMemo?.cle!==cle){
+    const nomClub=id=>{try{return JSON.parse(run(`JSON.stringify(S.clubs?.[${Number(id)}]?.name??null)`));}catch{return null;}};
+    recordsMemo={cle,valeur:JSON.stringify(recordsClub.build({releve,nomClub}))};
+   }
+   const valeur=JSON.parse(recordsMemo.valeur);
+   if(valeur)model.recordsClub=packs.projectExtra(valeur);
+  };
+  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:archivesAJour(model),clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world')attachRecords(model);if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);return model;};
   // Réactivité (lot 19) : sections lourdes du modèle reprises d'une réponse à l'autre (projection-sections.cjs) et
   // versions des sections de la carrière à la place de leur texte pour la mémoire des domaines (state-versions.cjs).
   // CD_SECTIONS_PROJECTION=0 (ou projectionSections:false, ou sans mémoire des domaines) : projection complète d'avant.
@@ -928,7 +952,7 @@ function createBridge(options={}){
   // sentinelle serait lue à leur place) : presse (répliques de Gabi), compétition personnalisée (nom du championnat),
   // mémoire du club (frise de Club > Histoire, attachHistoire).
   // Les autres parties, mémorisables ou non, sont reprises quand leur texte brut et les réglages globaux sont les mêmes.
-  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub']);
+  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub','recordsClubReleve']);
   const projectLifeSections=(m,operation)=>{
    const live=projectionState.live;
    const staffKey=JSON.stringify(m.meta?.catalogue??null)+'\u0001'+JSON.stringify(m.meta?.database??null);

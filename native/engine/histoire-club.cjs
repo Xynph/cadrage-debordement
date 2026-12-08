@@ -130,7 +130,7 @@ function coupesDe(palmares, identities, divisionActuelle) {
  * @param {object} p.memoire    clubLife.memoireClub (memoire-club.cjs) ou null
  * @param {number} p.clubId
  * @param {number} p.season     saison en cours (1 = 2026-27)
- * @param {object} p.courante   {leagueId, rang, nbClubs, titre, finale} de la saison en cours, ou null
+ * @param {object} p.courante   {leagueId, rang, nbClubs, titre, finale, terminee} de la saison en cours, ou null
  * @param {object} p.identities model.meta.competitionIdentities
  */
 function build({ palmares = null, history = null, archives = null, memoire = null, clubId, season, courante = null, identities = {} } = {}) {
@@ -144,11 +144,13 @@ function build({ palmares = null, history = null, archives = null, memoire = nul
     })),
   ];
   const saisons = [...passees];
+  // Saison close mais pas encore passée : elle se lit comme terminée (rang compté), sans être encore « archivée ».
+  const terminee = courante?.terminee === true;
   if (courante && typeof courante.leagueId === 'string' && Number.isSafeInteger(season)) {
     saisons.push(ligne(identities, { year: ANNEE_CARRIERE + season, competition: courante.leagueId, rang: entier(courante.rang), nbClubs: entier(courante.nbClubs),
-      titre: courante.titre === true, finale: courante.finale === true && courante.titre !== true }, { ...memoireDe(memo?.courant), enCours: true }));
+      titre: courante.titre === true, finale: courante.finale === true && courante.titre !== true }, { ...memoireDe(memo?.courant), ...(terminee ? { terminee: true } : { enCours: true }) }));
   }
-  const rangs = passees.map(l => l.rang).filter(r => Number.isSafeInteger(r));
+  const rangs = (terminee ? saisons : passees).map(l => l.rang).filter(r => Number.isSafeInteger(r));
   const affluences = [...array(memo?.saisons).map(m => m.affluenceMax), memo?.courant?.affluenceMax].filter(n => Number.isSafeInteger(n) && n > 0);
   return {
     compteurs: {

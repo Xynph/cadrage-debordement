@@ -203,6 +203,7 @@ static func faits_de(app: Control, saison: Dictionary, years: Array, archives: A
 		var rang: Variant = saison.get("rang")
 		faits.append({"mot": "En cours" + (" · " + rang_texte(rang) if rang != null else ""), "comp": "", "nature": "cours"})
 	elif faits.is_empty():
+		if saison.get("terminee", false) and saison.get("rang") != null: faits.append({"mot": rang_texte(saison.rang), "comp": "", "nature": "rang"})
 		if saison.get("titre", false): faits.append({"mot": "Champion", "comp": "", "nature": "titre"})
 		elif saison.get("finale", false): faits.append({"mot": "Finaliste", "comp": "", "nature": "final"})
 	for year: Dictionary in years:
@@ -534,6 +535,7 @@ static func _colonne(colonne: Button, saison: Dictionary, divisions: Dictionary,
 	if saison.get("titre", false): puce(colonne, w / 2.0, 272, "TITRE", OR, Charte.ENCRE, "trophy", 22, 34, "StepMark", w - 6)
 	elif saison.get("finale", false): puce(colonne, w / 2.0, 272, "FINALE", ARGENT, Charte.ENCRE, "star", 22, 34, "StepMark", w - 6)
 	elif en_cours: puce(colonne, w / 2.0, 272, "EN COURS", Color(EN_COURS, .16), EN_COURS, "clock", 22, 34, "StepMark", w - 6)
+	elif saison.get("terminee", false): puce(colonne, w / 2.0, 272, "TERMINÉE", Color(Charte.IVOIRE, .12), Charte.IVOIRE, "check", 22, 34, "StepMark", w - 6)
 
 ## Légende de droite : divisions rencontrées, couleurs d'objectif, bouton « Comparer » (deux saisons dans le ruban).
 static func _legende(carte: Control, divisions: Dictionary, objectifs: Dictionary, comparables: bool) -> Button:
@@ -596,11 +598,15 @@ static func _centre(controle: Control) -> Control:
 	controle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return controle
 
+## Saison pas encore archivée (en cours, ou close avant le passage) : sa page est celle des Classements.
+static func _au_classement(saison: Dictionary) -> bool:
+	return bool(saison.get("enCours", false)) or bool(saison.get("terminee", false))
+
 ## La saison a-t-elle une page à ouvrir : en cours (Classements) ou jouée en carrière (archives) ? Les saisons d'avant
 ## carrière n'en ont pas.
 static func _ouvrable(saison: Dictionary, years: Array) -> Dictionary:
 	var out := saison.duplicate()
-	out["ouvrable"] = bool(saison.get("enCours", false)) or years.any(func(y: Dictionary) -> bool: return saison_courte(G.season_label(y.season)) == str(saison.get("saison", "")))
+	out["ouvrable"] = _au_classement(saison) or years.any(func(y: Dictionary) -> bool: return saison_courte(G.season_label(y.season)) == str(saison.get("saison", "")))
 	return out
 
 ## Saison en titre : elle ouvre ses archives (Classements pour la saison en cours) ; simple titre sans page à ouvrir.
@@ -614,12 +620,12 @@ static func _titre_saison(app: Control, saison: Dictionary, couleur: Color, id: 
 	b.text = str(saison.get("saison", "—")) + "  ›"
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.tooltip_text = "Classements" if saison.get("enCours", false) else "Archives"
+	b.tooltip_text = "Classements" if _au_classement(saison) else "Archives"
 	b.add_theme_font_override("font", C.EXTRA_BOLD)
 	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(34)))
 	for nom: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(nom, couleur)
 	styler(b, Color.TRANSPARENT, Color.TRANSPARENT, 8)
-	var action := aller_classements(app) if saison.get("enCours", false) else aller_archives(app)
+	var action := aller_classements(app) if _au_classement(saison) else aller_archives(app)
 	b.pressed.connect(action)
 	return b
 
@@ -640,6 +646,11 @@ static func _bilan_puces(rangee: HBoxContainer, saison: Dictionary) -> void:
 		return
 	var groupe := C.h(6)
 	groupe.name = "ClubHistoryRecord"
+	var perimetre := C.label("OFFICIELS", 18, Charte.IVOIRE_3, true, 700)
+	perimetre.name = "ClubHistoryRecordScope"
+	perimetre.tooltip_text = "Championnat, phases finales et coupes"
+	perimetre.mouse_filter = Control.MOUSE_FILTER_PASS
+	groupe.add_child(_centre(perimetre))
 	for t: Array in [["V", "v", Charte.GAIN], ["N", "n", OR], ["D", "d", Charte.PERTE]]:
 		groupe.add_child(Pastilles.pastille("%d %s" % [int(bilan.get(t[1], 0)), t[0]], t[2], "", "", 22))
 	rangee.add_child(_centre(groupe))
