@@ -279,7 +279,7 @@ static func _escalier(ctx: Dictionary, panneau: Control, taille: Vector2, tous: 
 		x += MW
 	gens.sort_custom(func(a: Array, b: Array): return float(a[0]) < float(b[0]))
 	var capitaine := str(ctx.app.model.get("captain", ""))
-	for g: Array in gens: _personne(ctx, panneau, o, k, g[1], g[2], float(g[3]), float(g[0]) + 2.0, float(g[4]), str(g[1].get("id", "")) == choisi, capitaine)
+	for g: Array in gens: _personne(ctx, panneau, o, k, g[1], g[2], float(g[3]), float(g[0]) + 2.0, float(g[4]), str(g[1].get("id", "")) == choisi, capitaine, taille.x)
 	_quai(ctx, panneau, o, k, f, x0, par_marche["P"].size(), prets.size())
 	# Titre et places pro (en haut à gauche, au-dessus des marches basses).
 	V.icone(panneau, Rect2(o + Vector2(0, 2) * k, Vector2(28, 28) * k), "arrow", OR)
@@ -305,7 +305,7 @@ static func _escalier(ctx: Dictionary, panneau: Control, taille: Vector2, tous: 
 
 ## Un jeune sur sa marche : buste dessiné, visage rond cerclé de la couleur de la marche, lettre de niveau, étoile du
 ## capitaine, étiquette dorée du nom s'il est choisi. Tout le personnage est cliquable.
-static func _personne(ctx: Dictionary, panneau: Control, o: Vector2, k: float, p: Dictionary, c: Color, cx: float, pieds: float, s: float, est_choisi: bool, capitaine: String) -> void:
+static func _personne(ctx: Dictionary, panneau: Control, o: Vector2, k: float, p: Dictionary, c: Color, cx: float, pieds: float, s: float, est_choisi: bool, capitaine: String, l_panneau: float) -> void:
 	var bw := s * 1.18
 	var h := s * .76 + s * .64
 	var corps := Corps.new()
@@ -318,6 +318,10 @@ static func _personne(ctx: Dictionary, panneau: Control, o: Vector2, k: float, p
 	panneau.add_child(corps)
 	D.place(corps, Rect2(o + Vector2(cx - bw / 2.0, pieds - h) * k, Vector2(bw, h) * k))
 	V.portrait(corps, Rect2(Vector2((bw - s) / 2.0, 0) * k, Vector2(s, s) * k), p, c, true)
+	# Cercle de la couleur de la marche par-dessus la photo (la photo détourée recouvre le bord du cadre).
+	var cercle := D.rect(corps, Rect2(Vector2((bw - s) / 2.0, 0) * k, Vector2(s, s) * k), Color.TRANSPARENT, 999, c)
+	(cercle.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(2, C.px(3)))
+	cercle.name = "PasserelleCercle"
 	var lettre := V.niveau_txt(p)
 	var th := s * .42 * k
 	var taille := roundi(th * .78)
@@ -329,8 +333,11 @@ static func _personne(ctx: Dictionary, panneau: Control, o: Vector2, k: float, p
 	if est_choisi:
 		var nom := str(p.get("name", ""))
 		var tt := roundi(21 * k)
-		var tw := V.largeur(nom, tt, false, 800) + 26.0 * k
-		var tag := D.rect(corps, Rect2(bw * k / 2.0 - tw / 2.0, -12.0 * k - 30.0 * k, tw, 30.0 * k), OR, 999)
+		var tw := minf(V.largeur(nom, tt, false, 800) + 26.0 * k, l_panneau - 16.0)
+		# Étiquette gardée dans le panneau (noms longs, visages au bord de l'escalier).
+		var gauche_corps := o.x + (cx - bw / 2.0) * k
+		var tx := clampf(gauche_corps + bw * k / 2.0 - tw / 2.0, 8.0, l_panneau - 8.0 - tw) - gauche_corps
+		var tag := D.rect(corps, Rect2(tx, -12.0 * k - 30.0 * k, tw, 30.0 * k), OR, 999)
 		tag.name = "PasserelleEtiquette"
 		V.chiffre(tag, tw / 2.0, 15.0 * k + tt * .36, nom, tt, ENCRE, tw + 20.0, HORIZONTAL_ALIGNMENT_CENTER)
 	var b := Button.new()
@@ -338,6 +345,7 @@ static func _personne(ctx: Dictionary, panneau: Control, o: Vector2, k: float, p
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.accessibility_name = str(p.get("name", ""))
+	b.set_meta("marche", str(p.get("marche", "")))
 	b.tooltip_text = str(p.get("name", ""))
 	for etat: String in ["normal", "hover", "pressed", "disabled"]: b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
 	b.add_theme_stylebox_override("focus", V.plat(Color.TRANSPARENT, Charte.IVOIRE, 2, 12))
@@ -413,7 +421,7 @@ static func _registre(ctx: Dictionary, panneau: Control, taille: Vector2, tous: 
 	entete.name = "PasserelleRegistreEntete"
 	entete.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panneau.add_child(entete)
-	D.place(entete, Rect2(16, 10, largeur, 36))
+	D.place(entete, Rect2(16, 4, largeur, 36))
 	for col: Dictionary in COLONNES:
 		var k := str(col.k)
 		var a: HorizontalAlignment = col.a
@@ -434,7 +442,7 @@ static func _registre(ctx: Dictionary, panneau: Control, taille: Vector2, tous: 
 			var desc: bool = (not bool(tri[1])) if actif else bool(col.get("desc", true))
 			ctx.state["tri_PasserelleRegistre"] = [k, desc]
 			(ctx.reconstruire as Callable).call())
-	D.rect(panneau, Rect2(16, 48, largeur + 14.0, 1), Charte.FILET)
+	D.rect(panneau, Rect2(16, 40, largeur + 14.0, 1), Charte.FILET)
 	var tries := tous.duplicate()
 	var cle_tri := str(tri[0])
 	var desc := bool(tri[1])
@@ -448,53 +456,69 @@ static func _registre(ctx: Dictionary, panneau: Control, taille: Vector2, tous: 
 	defile.follow_focus = true
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panneau.add_child(defile)
-	D.place(defile, Rect2(16, 52, largeur + 14.0, taille.y - 64))
+	D.place(defile, Rect2(16, 42, largeur + 14.0, taille.y - 46))
 	var lignes := VBoxContainer.new()
 	lignes.name = "PasserelleRegistreLignes"
-	lignes.add_theme_constant_override("separation", C.px(1))
+	lignes.add_theme_constant_override("separation", 0)
 	lignes.custom_minimum_size.x = C.px(largeur)
 	defile.add_child(lignes)
 	var memoire: Dictionary = ctx.state.scroll
 	var cle_def := "%s/%s" % [ctx.onglet, "PasserelleRegistre"]
 	defile.get_v_scroll_bar().value_changed.connect(func(v: float): memoire[cle_def] = int(v))
-	V.restaurer_defilement(defile, int(memoire.get(cle_def, 0)))
 	var filtre := str(ctx.state.get("marche_pro", ""))
+	var ouverte: Control = null
 	var max_min := 1
 	for p: Dictionary in tous: max_min = maxi(max_min, _minutes(p))
 	for i in range(MARCHES.size() - 1, -1, -1):
 		var m: Array = MARCHES[i]
 		if not filtre.is_empty() and filtre != m[0]: continue
 		var ps := tries.filter(func(p: Dictionary): return p.marche == m[0])
+		if ps.is_empty() and filtre != m[0]: continue  # groupe vide : pas d'en-tête (le registre tient sans défiler)
 		_groupe(ctx, lignes, largeur, str(m[0]), str(m[1]), str(m[2]), m[3], ps.size(), str(ps.reduce(func(a: int, p: Dictionary): return a + _minutes(p), 0)), filtre == m[0])
-		for p: Dictionary in ps: _ligne(ctx, lignes, largeur, p, m[3], max_min, str(p.get("id", "")) == choisi)
+		for p: Dictionary in ps:
+			var l := _ligne(ctx, lignes, largeur, p, m[3], max_min, str(p.get("id", "")) == choisi)
+			if str(p.get("id", "")) == choisi: ouverte = l
 	if filtre.is_empty() or filtre == "prets":
 		if not prets.is_empty() or filtre == "prets":
 			_groupe(ctx, lignes, largeur, "prets", "En prêt", "bus", VIOLET, prets.size(), "", filtre == "prets")
 			for pr: Dictionary in prets: _ligne_pret(lignes, largeur, pr, str(hotes.get(int(pr.get("to", -1)), "")))
+	# Jeune choisi : sa ligne ouverte est toujours amenée à l'écran (sinon, position de défilement gardée).
+	if ouverte == null: V.restaurer_defilement(defile, int(memoire.get(cle_def, 0)))
+	else: _montrer(defile, ouverte)
+
+static func _montrer(defile: ScrollContainer, ligne: Control) -> void:
+	(func():
+		if not is_instance_valid(defile) or not defile.is_inside_tree(): return
+		var arbre := defile.get_tree()
+		for i in 2:
+			await arbre.process_frame
+			if not is_instance_valid(defile) or not is_instance_valid(ligne) or not defile.is_inside_tree(): return
+		defile.ensure_control_visible(ligne)).call_deferred()
 
 ## Titre de groupe : pictogramme, marche, effectif, minutes cumulées, filet de la couleur (fond teinté si filtré).
 static func _groupe(_ctx: Dictionary, lignes: VBoxContainer, largeur: float, cle: String, titre: String, icone_id: String, c: Color, n: int, minutes: String, actif: bool) -> void:
 	var g := Control.new()
 	g.name = "PasserelleGroupe_" + cle
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	g.custom_minimum_size = Vector2(C.px(largeur), C.px(34))
+	g.custom_minimum_size = Vector2(C.px(largeur), C.px(26))
 	lignes.add_child(g)
-	if actif: D.rect(g, Rect2(0, 1, largeur, 31), Color(c, .14), 6)
-	V.icone(g, Rect2(8, 6, 20, 20), icone_id, c)
-	var t := V.chiffre(g, 36, 25, titre.to_upper(), 22, c)
+	if actif: D.rect(g, Rect2(0, 0, largeur, 24), Color(c, .14), 6)
+	V.icone(g, Rect2(8, 3, 19, 19), icone_id, c)
+	var t := V.chiffre(g, 36, 21, titre.to_upper(), 21, c)
 	t.name = "PasserelleGroupeTitre_" + cle
-	V.chiffre(g, 36 + V.largeur(titre.to_upper(), 22, false, 800) + 10, 26, str(n), 24, Charte.IVOIRE).name = "PasserelleGroupeCompte_" + cle
+	V.chiffre(g, 36 + V.largeur(titre.to_upper(), 21, false, 800) + 10, 22, str(n), 22, Charte.IVOIRE).name = "PasserelleGroupeCompte_" + cle
 	if not minutes.is_empty():
 		var lm := V.largeur(minutes, 18, false, 700)
-		V.texte(g, largeur - 8, 24, minutes, 18, Charte.IVOIRE_2, lm + 40, HORIZONTAL_ALIGNMENT_RIGHT, 700, false)
-		V.icone(g, Rect2(largeur - 8 - lm - 24, 8, 17, 17), "ball", Charte.IVOIRE_2)
-	D.rect(g, Rect2(0, 31, largeur, 2), c)
+		V.texte(g, largeur - 8, 20, minutes, 18, Charte.IVOIRE_2, lm + 40, HORIZONTAL_ALIGNMENT_RIGHT, 700, false)
+		V.icone(g, Rect2(largeur - 8 - lm - 24, 5, 16, 16), "ball", Charte.IVOIRE_2)
+	D.rect(g, Rect2(0, 24, largeur, 2), c)
 
 ## Ligne d'un jeune : visage, nom (carte au survol), lettres du staff, minutes en équipe 1re (barre), matchs joués.
 ## Choisi : la ligne s'ouvre sur une deuxième rangée (poste, âge, rôle au contrat, Prêter, Fiche).
-static func _ligne(ctx: Dictionary, lignes: VBoxContainer, largeur: float, p: Dictionary, c: Color, max_min: int, est_choisi: bool) -> void:
+static func _ligne(ctx: Dictionary, lignes: VBoxContainer, largeur: float, p: Dictionary, c: Color, max_min: int, est_choisi: bool) -> Control:
 	var hl := C.reach(H_LIGNE)
-	var h := hl * (2.0 if est_choisi else 1.0)
+	var h2 := maxf(hl, C.reach(36.0))  # deuxième rangée : boutons entiers (cible d'au moins 24 px comprise)
+	var h := hl + (h2 if est_choisi else 0.0)
 	var id := str(p.get("id", ""))
 	var ligne := Button.new()
 	ligne.name = "PasserelleLigne_" + id.validate_node_name()
@@ -527,13 +551,11 @@ static func _ligne(ctx: Dictionary, lignes: VBoxContainer, largeur: float, p: Di
 				V.texte(ligne, x, base, G.n(mn), 19, Charte.IVOIRE if mn > 0 else Charte.IVOIRE_3, 60, HORIZONTAL_ALIGNMENT_RIGHT, 700, false).name = "PasserelleMinutes"
 			"mj": V.texte(ligne, x, base, G.n(_cle(p, "mj")), 19, Charte.IVOIRE_2, col.w, col.a, 700, false)
 	if est_choisi:
-		var b2 := hl + base
+		var b2 := hl + h2 / 2.0 + 7.0
 		var info := "%s · %s ans" % [str(p.get("pos", "—")), G.n(p.get("age", "—"))]
 		var t := V.texte(ligne, 50, b2, info, 18, Charte.IVOIRE_2, 0, HORIZONTAL_ALIGNMENT_LEFT, 600)
 		t.name = "PasserelleInfo"
 		var xi := 50.0 + t.size.x / C.density + 12.0
-		var role := Role.role(p)
-		if not role.is_empty(): R.pastille(ligne, xi, b2, "Contrat " + Role.libelle(role).to_lower(), Role.couleur(role), "", "PasserelleRole", 16)
 		var droite := largeur - 8.0
 		var actions: Array = [["Fiche", Charte.IVOIRE, func(): V.ouvrir_fiche(ctx, id), "PasserelleFiche"]]
 		if p.get("loanEligible", false) and not ctx.data.get("locked", false): actions.push_front(["Prêter", ORANGE, func(): preter(ctx, id), "PasserellePreter"])
@@ -541,9 +563,14 @@ static func _ligne(ctx: Dictionary, lignes: VBoxContainer, largeur: float, p: Di
 			var a: Array = actions[i]
 			var l := V.largeur(str(a[0]), 17) + 36.0 + (18.0 if a[1] != Charte.IVOIRE else 0.0)
 			droite -= l
-			V.pilule(ligne, droite, hl + (hl - 36.0) / 2.0, str(a[0]), a[1], false, a[2], str(a[3]), "", true, 36.0, 17)
+			V.pilule(ligne, droite, hl + (h2 - C.reach(36.0)) / 2.0, str(a[0]), a[1], false, a[2], str(a[3]), "", true, 36.0, 17)
 			droite -= 8.0
+		# Rôle au contrat : seulement s'il tient avant les boutons (jamais dessous).
+		var role := Role.role(p)
+		var mot := "Contrat " + Role.libelle(role).to_lower()
+		if not role.is_empty() and xi + R.largeur(mot, 16) + 30.0 <= droite: R.pastille(ligne, xi, b2, mot, Role.couleur(role), "", "PasserelleRole", 16)
 	ligne.pressed.connect(func(): choisir(ctx, id))
+	return ligne
 
 ## Ligne d'un prêt en cours : pictogramme, nom, club d'accueil.
 static func _ligne_pret(lignes: VBoxContainer, largeur: float, pr: Dictionary, hote: String) -> void:
