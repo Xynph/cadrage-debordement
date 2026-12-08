@@ -681,7 +681,8 @@
       "tests/season-recap.cjs": 477,
       "tests/small-window-contracts.cjs": 111,
       "tests/godot-recherche.cjs": 105,
-      "tests/godot-centre-passerelle.cjs": 40
+      "tests/godot-centre-passerelle.cjs": 40,
+      "tests/godot-personnalisation-affiches.cjs": 45
     }
   },
   "memory": {
