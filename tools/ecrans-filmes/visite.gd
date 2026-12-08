@@ -192,6 +192,8 @@ const EXTRAS := [
 const EN_DIRECT := [
 	## Entracte 2D d'un vrai match arrêté à la mi-temps (horloge Éclair, aucun temps fort : le match y va vite).
 	{"id": "entracte", "libelle": "Entracte 2D (mi-temps)", "type": "direct", "entracte": true},
+	## Statistiques détaillées du match par-dessus l'entracte (lien « Stats » de la barre).
+	{"id": "stats-match", "libelle": "Match · statistiques détaillées", "type": "direct", "entracte": true, "stats": true},
 	## Consignes en un clic : entracte 2D, une consigne allumée, liste « Express » ouverte (ou fermée).
 	{"id": "consignes-express", "libelle": "Entracte 2D · consignes en un clic", "type": "direct", "entracte": true, "express": true},
 	{"id": "direct", "libelle": "Match en direct", "type": "direct"},
@@ -1757,10 +1759,17 @@ func ouvrir_en_direct(ecran: Dictionary) -> Dictionary:
 	if str(ecran.type) == "direct":
 		if is_instance_valid(equipe) and equipe.visible: equipe.fermer(false)
 		if bool(ecran.get("entracte", false)):
+			if vue.has_method("fermer_fenetre"): vue.fermer_fenetre()
 			var r: Dictionary = await ouvrir_entracte()
 			if int(ecran.get("fm", 0)) > 0 and str(r.get("statut", "")) == "ok": await presser_fm(int(ecran.fm))
+			if bool(ecran.get("stats", false)) and str(r.get("statut", "")) == "ok":
+				vue = surface()
+				if vue == null or not vue.has_method("ouvrir_fenetre_stats_detail"): return {"statut": "indisponible", "note": "fenêtre des statistiques absente"}
+				vue.ouvrir_fenetre_stats_detail()
+				await stabiliser()
 			if bool(ecran.get("express", false)) and str(r.get("statut", "")) == "ok": return await presser_express()
 			return r
+		if vue.has_method("fermer_fenetre"): vue.fermer_fenetre()
 		await stabiliser()
 		return {"statut": "ok"}
 	if not is_instance_valid(equipe) or not vue.has_method("ouvrir_equipe"): return {"statut": "indisponible", "note": "fenêtre Équipe absente"}

@@ -340,6 +340,11 @@ func _page() -> void:
 	lien_consignes = _lien("Consignes", func(): consignes_demandees.emit(), "MatchBetweenConsignes")
 	lien_consignes.add_theme_font_size_override("font_size", fpx(22 * BARRE_HAUT))
 	noeuds_barre.insert(3, lien_consignes)
+	lien_stats = _lien("Stats", func(): stats_detail_demandees.emit(), "MatchBetweenStatsDetail")
+	lien_stats.add_theme_font_size_override("font_size", fpx(22 * BARRE_HAUT))
+	# Lecture seule (aucune commande au moteur) : cliquable même pendant la minute en route.
+	lien_stats.set_meta("toujours_cliquable", true)
+	noeuds_barre.insert(4, lien_stats)
 	for noeud: Control in noeuds_barre: barre.add_child(noeud)
 	# Bouton « Banc » (idée FM27 n° 34, menu déroulant comme dans FM) : cris d'équipe, à un joueur, ajustements, ailes.
 	load("res://ui/contextual/match_banc_fm.gd").poser(self, barre, page)

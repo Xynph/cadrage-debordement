@@ -78,6 +78,8 @@ declare -A suite_limits=(
   [tests/godot-consignes-match.cjs]=1200
   # Consignes en un clic (bouton « Express ») : un seul jour de match préparé, direct surtout en pause jusqu'à la mi-temps, puis une relance.
   [tests/godot-consignes-express.cjs]=1200
+  # Statistiques détaillées en direct : un jour de match préparé, puis le direct jusqu'à la 36e à vitesse max, 3 tailles.
+  [tests/godot-match-stats-direct.cjs]=1200
   [tests/godot-immersive08.cjs]=600
   # Tirage au sort : vraie carrière Monde jouée côté Node jusqu'au début de la saison 2 (≈ 6 à 7 min en local), puis Godot.
   [tests/godot-tirage-ceremonie.cjs]=1800

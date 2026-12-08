@@ -859,6 +859,7 @@
       "tests/godot-conseil-adjoint.cjs": 297,
       "tests/godot-consignes-match.cjs": 414,
       "tests/godot-consignes-express.cjs": 504,
+      "tests/godot-match-stats-direct.cjs": 380,
       "tests/godot-continuer.cjs": 1624,
       "tests/godot-contrats-coup-oeil.cjs": 5,
       "tests/godot-coque-commune.cjs": 37,
