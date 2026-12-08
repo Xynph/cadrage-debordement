@@ -1,0 +1,6 @@
+== suites (4) (code 1)
+FAIL: La date ouvre la rencontre (Rivalités)
+not ok 1 - Rivalités : tableau des duels, dossier et états pauvres (carrière Monde)
+    FAIL: La date ouvre la rencontre (Rivalités)
+  name: 'AssertionError'
+::error file=tests/godot-rivalites.cjs::Godot : ECHEC (1), durée 169 s, limite 600s

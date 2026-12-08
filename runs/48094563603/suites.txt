@@ -1,0 +1,4 @@
+tests/godot-rivalites.cjs
+tests/godot-phrases-lot4.cjs
+tests/godot-phrases-lot10.cjs
+tests/godot-immersive08.cjs
