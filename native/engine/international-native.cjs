@@ -863,11 +863,13 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       })).filter(camp=>camp.players.length),
       currentManagedFixture:current,nextManagedFixture:current??overview.nextFixture,squad:overview.squad,sheet:overview.sheet,
       choicesBySlot:overview.choicesBySlot,
-      availability:projectAvailability({date:shown,clubManaged:managed.club,clubId,players,callups:overview.callups,
+      availability:projectAvailability({date:shown,clubManaged:managed.club,clubId,players,callups:overview.callups,pending:overview.pendingLists,
         releaseWindows:overview.releaseWindows,editions:overview.competitions,teams:[...teams,lionsTeam],clubReleaseFrom}),
       // Écran Sélections (30/11/2026) : rang mondial, pressentis de mon club pour la prochaine fenêtre.
       rankings:selections.worldRankings(worldRanking.nations,overview.rankingPoints,teams),
-      pressentis:selections.pressentis(overview.prospects,{date,seed:profile.career.seed,players,names:teamNames,competitionNames}),
+      // `releaseFrom` : jour où le club le laisse partir, s'il diffère du début du rassemblement (dimanche).
+      pressentis:selections.pressentis(overview.prospects,{date,seed:profile.career.seed,players,names:teamNames,competitionNames})
+        .map(row=>{const releaseFrom=clubReleaseFrom(row);return releaseFrom===row.from?row:{...row,releaseFrom};}),
     };
     // Candidatures en cours (07/12/2026) : les postes (`jobs`) sont calculés hors de la mémoire de la projection, dont la
     // présentation est reprise tant que ce texte ne change pas (worker.cjs, memoNational) ; une candidature le change.
