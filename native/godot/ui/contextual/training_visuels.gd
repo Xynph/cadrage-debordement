@@ -214,6 +214,7 @@ static func portrait_anneau(joueur: Dictionary, cote: float, epaisseur: float = 
 	anneau.epaisseur = epaisseur
 	anneau.position = Vector2.ZERO
 	anneau.size = Vector2(cote, cote)
+	anneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	boite.add_child(anneau)
 	if blessure(joueur) > 0:
 		var d := cote * 0.34

@@ -167,14 +167,8 @@ func run() -> void:
 
 	# Clic sur un visage : la fiche.
 	var named:=first_mobile("normal")
-	var visage:=found(token(named))
-	var recu: Array[bool]=[false]
-	if visage!=null: (visage as Button).pressed.connect(func(): recu[0]=true)
-	await motion(centre(visage),false,centre(visage))
-	var survol:=root.gui_get_hovered_control()
-	var attente: bool=app.waiting
 	await click(token(named))
-	check(not director().active() and app.route=="Effectif" and app.selected_player==named,"Clic sur un visage : fiche du joueur (%s, ouverte %s, %s / %s, reçu %s, attente %s, survol %s)" % [app.route,str(director().active() if is_instance_valid(app) else false),str(app.selected_player),named,str(recu[0]),str(attente),str(survol.get_path()) if survol!=null else "rien"])
+	check(not director().active() and app.route=="Effectif" and app.selected_player==named,"Clic sur un visage : fiche du joueur (%s, %s)" % [app.route,str(app.selected_player)])
 
 	# Enregistrement : la charge choisie à la souris survit au redémarrage.
 	await command("save")
