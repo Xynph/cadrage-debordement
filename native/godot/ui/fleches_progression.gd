@@ -1,15 +1,19 @@
 extends RefCounted
 ## Langage de tendance de tout le jeu (choix A de Léo du 07/12/2026 : maquettes fleches-developpement, fleches-survol et
 ## fleches-centre) : une pastille à chevrons ▲▲ ▲ = ▼ ▼▼.
-## Donnée : relevé MENSUEL des 36 qualités et du Niveau (native/engine/releve-qualites.cjs, champ « releve » du joueur) :
-## écart ARRONDI entre aujourd'hui et le plus ancien relevé des 12 derniers mois. Seuils : +2 ou plus ▲▲, +1 ▲, 0 =,
-## −1 ▼, −2 ou moins ▼▼. Sans relevé, qualité en fourchette ou joueur mal connu : aucune pastille (rien d'inventé, rien
-## de plus que ce que disent les chiffres).
+## Donnée : relevé MENSUEL des qualités (native/engine/releve-qualites.cjs, champ « releve » du joueur), aujourd'hui
+## contre le plus ancien relevé des 12 derniers mois, toujours sur les chiffres ARRONDIS que montre la fiche.
+##  - Qualité : +2 ou plus ▲▲, +1 ▲, 0 =, −1 ▼, −2 ou moins ▼▼.
+##  - Niveau : moyenne arrondie des 36 qualités montrées (jamais la note cachée) : 0 =, 1 à 4 points un chevron, 5 et
+##    plus deux. Ce sont les crans du moteur sur 4 semaines (moyenne ≥ 0,05 puis ≥ 0,35 point) × 13 pour 12 mois.
+## Sans relevé, qualité en fourchette ou joueur mal connu : aucune pastille (rien d'inventé, rien de plus que ce que
+## disent les chiffres). Tendance de saison d'un jeune : en crans de LETTRE (cran_lettres).
 ## Survol d'une pastille : petite carte (valeur, pastille, les 12 mois en cases colorées), sans clic (bulle_survol.gd).
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Bulle = preload("res://ui/bulle_survol.gd")
+const Notation = preload("res://ui/notation_staff.gd")
 
 ## Encre et opacité du fond de chaque cran (jetons des maquettes choisies).
 const ENCRES := {2: Color("2fe88d"), 1: Color("b4e65a"), 0: Color("7cc0f0"), -1: Color("ffa53c"), -2: Color("ff5d57")}
@@ -29,12 +33,45 @@ static func _p() -> Script:
 static func cran(ecart: float) -> int:
 	return clampi(roundi(ecart), -2, 2)
 
+## Cran d'un écart de Niveau (points de la moyenne des 36 qualités).
+static func cran_niveau(ecart: int) -> int:
+	return signi(ecart) * (2 if absi(ecart) >= 5 else 1) if ecart != 0 else 0
+
+## Cran entre deux valeurs, comparées arrondies : les mois s'additionnent alors exactement au total.
+static func _entre(avant: Variant, apres: Variant, niveau: bool) -> int:
+	var ecart := roundi(float(apres)) - roundi(float(avant))
+	return cran_niveau(ecart) if niveau else cran(ecart)
+
 ## Cran d'une série de 13 places (12 mois + aujourd'hui) : null sans aucun relevé avant aujourd'hui.
-static func lire(serie: Array) -> Variant:
+static func lire(serie: Array, niveau: bool = false) -> Variant:
 	if serie.size() < 13 or serie[12] == null: return null
 	for v: Variant in serie.slice(0, 12):
-		if v != null: return cran(float(serie[12]) - float(v))
+		if v != null: return _entre(v, serie[12], niveau)
 	return null
+
+## Série du Niveau montré : moyenne arrondie des 36 qualités (arrondies) à chaque place ; [] sans les 36.
+static func serie_niveau(qualites: Array) -> Array:
+	if qualites.size() != 36: return []
+	var sortie: Array = []
+	for k in 13:
+		var somme := 0
+		var compte := 0
+		for q: Dictionary in qualites:
+			if q.serie[k] == null: continue
+			somme += roundi(float(q.serie[k]))
+			compte += 1
+		sortie.append(float(roundi(somme / 36.0)) if compte == 36 else null)
+	return sortie
+
+## Tendance de saison d'un jeune (record de decisions.development) en crans de lettre MONTRÉS, depuis juillet : un cran
+## de lettre ▲, deux ou plus ▲▲ ; null si inconnue. Même calcul que la colonne de progression de la Formation.
+static func cran_lettres(model: Dictionary, jeune: Dictionary) -> Variant:
+	var developpement: Variant = jeune.get("development")
+	if not developpement is Dictionary: return null
+	var avant := Notation.rang_lettre(Notation.lettre_passee(model, jeune, developpement.get("seasonStart"), true))
+	var apres := Notation.rang_lettre(Notation.lettre_champ(jeune, "rating", true, model))
+	if avant < 0.0 or apres < 0.0: return null
+	return cran(apres - avant)
 
 ## Teinte des chevrons empilés d'un effet de séance (seance_effets.gd, classe Fleche).
 static func teinte(n: int) -> Color:
@@ -45,16 +82,17 @@ static func teinte(n: int) -> Color:
 static func donnees(app: Control, player: Dictionary) -> Dictionary:
 	var plages: Variant = player.get("attributesV2Range")
 	if str(player.get("releve", "")).is_empty() or (plages is Dictionary and not plages.is_empty()) or _p().valeurs(player).is_empty(): return {}
-	var cle := "%s|%s|%d|%s|%s" % [player.get("id", ""), player.get("releve", ""), hash(player.get("attributesV2")), player.get("rating", ""), app.model.get("meta", {}).get("calendarToday", "")]
+	var cle := "%s|%s|%d|%s" % [player.get("id", ""), player.get("releve", ""), hash(player.get("attributesV2")), app.model.get("meta", {}).get("calendarToday", "")]
 	if _cache.has(cle): return _cache[cle]
 	if _cache.size() > 400: _cache.clear()
 	var qualites := {}
-	for q: Dictionary in _p().qualites(app, player):
+	var liste: Array = _p().qualites(app, player)
+	for q: Dictionary in liste:
 		var n: Variant = lire(q.serie)
 		if n != null: qualites[q.cle] = {"cran": n, "serie": q.serie, "libelle": q.libelle}
 	var sortie := {"qualites": qualites}
-	var serie: Array = _p().niveau(app, player)
-	var niveau: Variant = lire(serie)
+	var serie := serie_niveau(liste)
+	var niveau: Variant = lire(serie, true)
 	if niveau != null: sortie["niveau"] = {"cran": niveau, "serie": serie}
 	_cache[cle] = sortie
 	return sortie
@@ -145,12 +183,12 @@ static func _survol(app: Control, parent: Control, zone: Rect2, serie: Array, ti
 	Bulle.lier(cible, "progression:" + id, func(): return courbe(app, serie, titre, n))
 
 ## Crans mois par mois (12 cases, la dernière = aujourd'hui) : écart avec le relevé précédent ; null sans relevé.
-static func mois_par_mois(serie: Array) -> Array:
+static func mois_par_mois(serie: Array, niveau: bool = false) -> Array:
 	var sortie: Array = []
 	var avant: Variant = serie[0] if serie.size() > 0 else null
 	for k in range(1, serie.size()):
 		var v: Variant = serie[k]
-		sortie.append(null if v == null or avant == null else cran(float(v) - float(avant)))
+		sortie.append(null if v == null or avant == null else _entre(avant, v, niveau))
 		if v != null: avant = v
 	return sortie
 
@@ -164,7 +202,7 @@ static func courbe(app: Control, serie: Array, titre: String, n: int) -> Control
 	bulle.size = bulle.custom_minimum_size
 	D.text(bulle, 22, 34, titre.to_upper(), 18, Charte.IVOIRE, 700, 300)
 	D.text(bulle, largeur - 22, 34, "12 MOIS", 16, Charte.IVOIRE_2, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
-	# Niveau (lettre du staff, valeur cachée) : jamais de chiffre.
+	# Niveau (lettre du staff) : jamais de chiffre.
 	var x := 22.0
 	if titre != "Niveau" and serie[-1] != null:
 		var aujourdhui := roundi(float(serie[-1]))
@@ -173,7 +211,7 @@ static func courbe(app: Control, serie: Array, titre: String, n: int) -> Control
 		chiffre.name = "FlecheCourbeValeur"
 		x += 92.0
 	pastille(bulle, Rect2(x, 60, 66, 40), n, "FlecheCourbeEcart")
-	var cases := mois_par_mois(serie)
+	var cases := mois_par_mois(serie, titre == "Niveau")
 	var pas := (largeur - 44.0 + 6.0) / 12.0
 	for k in cases.size():
 		var c: Pastille = pastille(bulle, Rect2(22 + k * pas, 122, pas - 6, 46), 0 if cases[k] == null else int(cases[k]), "FlecheCourbeMois%d" % k)

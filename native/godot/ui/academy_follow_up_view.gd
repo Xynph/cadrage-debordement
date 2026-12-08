@@ -11,6 +11,7 @@ const Charte = preload("res://ui/charte.gd")
 const P = preload("res://ui/immersive08/pastilles_club.gd")
 const L = preload("res://ui/immersive08/centre_compact_listes.gd")
 const Juniors = preload("res://ui/immersive08/centre_juniors.gd")
+const Tendances = preload("res://ui/fleches_progression.gd")
 
 static func build(app: Control) -> Control:
 	var page := G.h(16)
@@ -29,6 +30,7 @@ static func build(app: Control) -> Control:
 		text.add_child(P.pastille("Centre à ouvrir", P.ORANGE, "lock", "Le suivi des Juniors et des Espoirs s’ouvre avec les groupes du centre de formation."))
 		text.add_child(G.button("LE CENTRE DE FORMATION →", func(): app._navigate("Formation")))
 		return page
+	ctx.crans = _crans(app)
 	_summary(text, data, ctx)
 	text.add_child(G.separator())
 	_competitions(ctx, text, data.get("competitions", {}))
@@ -51,6 +53,24 @@ static func build(app: Control) -> Control:
 	_liste(ctx, list, people, data, mode, groupes)
 	return page
 
+## Tendance de saison de chaque jeune, en crans de lettre (comme la Formation) : jamais progression.season, qui est un
+## écart de la note cachée.
+static func _crans(app: Control) -> Dictionary:
+	var sortie := {}
+	var developpement: Dictionary = app.model.get("decisions", {}).get("development", {})
+	for jeune: Dictionary in developpement.get("academy", []) + developpement.get("professionals", []):
+		var n: Variant = Tendances.cran_lettres(app.model, jeune)
+		if n != null: sortie[str(jeune.get("id", ""))] = n
+	return sortie
+
+static func _pastille_tendance(n: int, nom: String, s: float) -> Control:
+	var tendance: Control = Tendances.Pastille.new()
+	tendance.name = nom
+	tendance.cran = n
+	tendance.custom_minimum_size = Vector2(roundf(28.0 * s), roundf(15.0 * s))
+	tendance.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return tendance
+
 static func _summary(parent: Node, data: Dictionary, ctx: Dictionary) -> void:
 	var crabos: Dictionary = data.get("juniors", {})
 	var espoirs: Dictionary = data.get("espoirs", {})
@@ -64,16 +84,24 @@ static func _summary(parent: Node, data: Dictionary, ctx: Dictionary) -> void:
 	var cap_c := int(crabos.get("cap", 35))
 	var total := int(data.get("total", 0))
 	var capacity := int(data.get("capacity", 75))
-	var average: float = float(summary.get("progression", 0))
+	# Moyenne des pastilles de la colonne Saison, tous groupes confondus.
+	var somme := 0
+	var connus := 0
+	for person: Dictionary in data.get("players", []):
+		var n: Variant = ctx.crans.get(str(person.get("id", "")))
+		if n == null: continue
+		somme += int(n)
+		connus += 1
+	var moyenne: Variant = roundi(somme / float(connus)) if connus > 0 else null
 	var injured := int(summary.get("injured", 0))
 	var ending := int(summary.get("ending", 0))
 	var report: Variant = summary.get("lastReport")
-	# Notation façon FM : sens de la progression, jamais l'écart chiffré du Niveau.
+	# Notation façon FM : sens de la progression (pastille), jamais l'écart chiffré du Niveau.
 	for t: Array in [
 		["%s / %s" % [G.n(count_c), G.n(cap_c)], "Juniors", P.ORANGE if count_c >= cap_c else P.BLEU, "Juniors", "people"],
 		[G.n(espoirs.get("count", 0)), "Espoirs", P.TURQUOISE, "Espoirs", "school"],
 		["%s / %s" % [G.n(total), G.n(capacity)], "Au centre", P.ORANGE if total >= capacity else Charte.IVOIRE, "Centre", "home"],
-		[Notation.sens(average), "Progression", P.VERT if average > 0 else P.ROUGE if average < 0 else Charte.IVOIRE, "Progression", "rating"],
+		["" if moyenne != null else "—", "Progression", Tendances.ENCRES[moyenne] if moyenne != null else Charte.IVOIRE, "Progression", "rating"],
 		[G.n(injured), "Infirmerie", P.ROUGE if injured > 0 else P.VERT, "Infirmerie", "heart"],
 		[G.n(summary.get("cracks", 0)), "Cracks", P.VIOLET, "Cracks", "star"],
 		[G.n(ending), "Fin de contrat", P.ORANGE if ending > 0 else Charte.IVOIRE, "FinContrat", "hourglass", "Espoirs en fin de contrat ou en dernière saison au centre"],
@@ -96,10 +124,11 @@ static func _summary(parent: Node, data: Dictionary, ctx: Dictionary) -> void:
 					ctx.state["tri_FollowUpListe"] = [tri, true]
 					ctx.app._render()
 			"Centre": action = func(): ctx.app._navigate("Centre")
-		_ligne_chiffre(lignes, str(t[4]), str(t[1]), str(t[0]), t[2], action, "FollowUpChiffre" + cle, str(t[5]) if t.size() > 5 else "", s)
+		var ligne := _ligne_chiffre(lignes, str(t[4]), str(t[1]), str(t[0]), t[2], action, "FollowUpChiffre" + cle, str(t[5]) if t.size() > 5 else "", s)
+		if cle == "Progression" and moyenne != null: ligne.add_child(_pastille_tendance(int(moyenne), "FollowUpProgressionPastille", s))
 
 ## Ligne de chiffre du panneau gauche : icône, libellé, valeur colorée à droite ; toute la ligne mène à `action`.
-static func _ligne_chiffre(parent: Node, icone: String, libelle: String, valeur: String, couleur: Color, action: Callable, id: String, bulle: String, s: float) -> void:
+static func _ligne_chiffre(parent: Node, icone: String, libelle: String, valeur: String, couleur: Color, action: Callable, id: String, bulle: String, s: float) -> HBoxContainer:
 	var haut := roundf(26.0 + 6.0 * s)
 	var h: HBoxContainer
 	var racine: Control
@@ -120,6 +149,7 @@ static func _ligne_chiffre(parent: Node, icone: String, libelle: String, valeur:
 		if racine.mouse_filter == Control.MOUSE_FILTER_IGNORE: racine.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(racine)
 	L._marquer(racine)
+	return h
 
 ## Compétitions de jeunes : une pastille par compétition ; clic = petite fenêtre « Compétition junior » du Centre.
 static func _competitions(ctx: Dictionary, parent: Node, data: Dictionary) -> void:
@@ -192,7 +222,6 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 	]
 	var lettre := (16.0 + 4.0 * s) / L.C.density
 	var cellule := func(cel: Control, col: Dictionary, e: Dictionary):
-		var progression: Dictionary = e.get("progression", {})
 		var al: HorizontalAlignment = col.get("a", HORIZONTAL_ALIGNMENT_LEFT)
 		match str(col.k):
 			"nom": _joueur(app, cel, e, f, roundi(22.0 + 3.0 * s))
@@ -202,12 +231,12 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 			"niv": cel.add_child(Notation.porte_pastille(Notation.lettre_champ(e, "rating", K.owned(e, true)), lettre, "FollowUpNiveau"))
 			"pot": cel.add_child(Notation.porte_pastille(Notation.lettre_champ(e, "potential", K.owned(e)), lettre, "FollowUpPotentiel"))
 			"saison":
-				var tendance: Control = load("res://ui/fleches_progression.gd").Pastille.new()
-				tendance.name = "FollowUpSaison"
-				tendance.cran = clampi(int(progression.get("season", 0)), -2, 2)
-				tendance.custom_minimum_size = Vector2(roundf(28.0 * s), roundf(15.0 * s))
+				var n: Variant = ctx.crans.get(str(e.get("id", "")))
+				if n == null:
+					L._txt(cel, "—", f, Charte.IVOIRE_3, null, al, true)
+					return
+				var tendance := _pastille_tendance(int(n), "FollowUpSaison", s)
 				tendance.size_flags_horizontal = Control.SIZE_SHRINK_CENTER | Control.SIZE_EXPAND
-				tendance.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 				cel.add_child(tendance)
 			"min": L._txt(cel, G.n(e.get("minutes", 0)), f, P.BLEU if int(e.get("minutes", 0)) > 0 else Charte.IVOIRE_3, null, al, true)
 			"plafond":
@@ -245,7 +274,7 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 			"age": return int(e.get("age", 0))
 			"niv": return Notation.tri_champ(e, "rating", K.owned(e, true))
 			"pot": return Notation.tri_champ(e, "potential", K.owned(e))
-			"saison": return signi(int(e.get("progression", {}).get("season", 0)))
+			"saison": return ctx.crans.get(str(e.get("id", "")))
 			"min": return int(e.get("minutes", 0))
 			"plafond": return int(e.get("matchCap", {}).get("count", 0)) if e.get("matchCap") is Dictionary else int(e.get("appearances", 0))
 			"infirmerie": return int(e.get("injury", 0))

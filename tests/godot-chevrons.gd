@@ -36,13 +36,33 @@ func finish() -> void:
 func b2(n: int) -> String:
 	return Progression.ALPHA[n >> 6] + Progression.ALPHA[n & 63]
 
-## Relevé d'un seul mois, six mois plus tôt : qualité n° i à `valeur − ECARTS[i % 5]`, niveau à `note − 1`.
+## Relevé d'un seul mois, six mois plus tôt : qualité n° i à `valeur − ECARTS[i % 5]`. La note cachée du relevé dit le
+## contraire (7 de PLUS qu'aujourd'hui) : une pastille de Niveau qui la lirait tomberait à ▼▼.
 func poser_releve(p: Dictionary) -> void:
 	var today := str(app.model.meta.calendarToday)
 	var mois := today.substr(0, 4).to_int() * 12 + today.substr(5, 2).to_int() - 1 - 6
-	var texte := "%04d-%02d:" % [mois / 12, mois % 12 + 1] + b2(roundi(float(p.rating)) - 1)
+	var texte := "%04d-%02d:" % [mois / 12, mois % 12 + 1] + b2(roundi(float(p.rating)) + 7)
 	for i in 36: texte += b2(roundi((float(p.attributesV2[Progression.CLES[i]]) - ECARTS[i % 5]) * 10.0))
 	p.releve = texte
+
+## Relevé d'un mois où chaque qualité valait `valeur − recul`, avec la note cachée `note`.
+func releve_uniforme(p: Dictionary, recul: float, note: int) -> void:
+	poser_releve(p)
+	var texte := str(p.releve).substr(0, 8) + b2(note)
+	for i in 36: texte += b2(roundi((float(p.attributesV2[Progression.CLES[i]]) - recul) * 10.0))
+	p.releve = texte
+
+## Tendance du Niveau attendue : moyenne arrondie des 36 qualités MONTRÉES, aujourd'hui moins au relevé
+## (0 : =, 1 à 4 points : un chevron, 5 et plus : deux).
+func attendu_niveau(p: Dictionary) -> int:
+	var avant := 0
+	var apres := 0
+	for i in 36:
+		var v := float(p.attributesV2[Progression.CLES[i]])
+		apres += roundi(v)
+		avant += roundi(roundi((v - ECARTS[i % 5]) * 10.0) / 10.0)
+	var e := roundi(apres / 36.0) - roundi(avant / 36.0)
+	return signi(e) * (2 if absi(e) >= 5 else 1) if e != 0 else 0
 
 func attendu(cle: String) -> int:
 	return CRANS[Progression.CLES.find(cle) % 5]
@@ -144,6 +164,31 @@ func formation_bas(tag: String) -> void:
 	check(not cartes.is_empty() and hors.is_empty(), "%s : pastilles dans leur carte « À décider » (%d cartes) %s" % [tag, cartes.size(), str(hors.slice(0, 4))])
 	check(sur_pied.is_empty(), "%s : aucune carte sur la bande ni sur le pied de page %s" % [tag, str(sur_pied.slice(0, 6))])
 
+## Suivi des jeunes : la saison se lit sur la LETTRE du staff (juillet puis aujourd'hui), jamais sur l'écart caché de
+## la note (progression.season, volontairement à l'opposé ici).
+func suivi(tag: String) -> void:
+	var jeunes: Array = app.model.decisions.development.academy
+	var lignes: Array = app.model.clubLife.academyFollowUp.players
+	var departs := {}
+	for j: Dictionary in jeunes:
+		if j.get("development") is Dictionary: departs[j.id] = j.development.get("seasonStart")
+	for cas: Array in [[0.0, 9, 0], [-40.0, -9, 2], [40.0, 9, -2]]:
+		for j: Dictionary in jeunes:
+			if j.get("development") is Dictionary: j.development.seasonStart = float(j.rating) + float(cas[0])
+		for l: Dictionary in lignes: l.progression.season = int(cas[1])
+		app.model.clubLife.academyFollowUp.summary.progression = float(cas[1])
+		app._navigate("Suivi des jeunes")
+		app._render()
+		await settle(12)
+		var pastilles: Array = visibles(app, "FollowUpSaison*")
+		var crans: Array = pastilles.map(func(n: Node): return int(n.get_meta("cran")))
+		var bons: int = crans.count(cas[2])
+		check(not crans.is_empty() and bons >= ceili(crans.size() * 0.9), "%s : Suivi, colonne Saison d'après les lettres, cran %d (%d / %d)" % [tag, cas[2], bons, crans.size()])
+		var moyenne := app.find_child("FollowUpProgressionPastille", true, false)
+		check(moyenne != null and int(moyenne.get_meta("cran")) == int(cas[2]), "%s : Suivi, ligne Progression en pastille d'après les lettres, cran %d (%s)" % [tag, cas[2], str(moyenne.get_meta("cran")) if moyenne != null else "absente"])
+	for j: Dictionary in jeunes:
+		if departs.has(j.id): j.development.seasonStart = departs[j.id]
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -159,6 +204,13 @@ func run() -> void:
 	check(Tendances.lire(serie(null, 50.0)) == null, "Aucun relevé passé : aucun cran")
 	var mois: Array = Tendances.mois_par_mois(serie(50.0, 52.0))
 	check(mois.size() == 12 and mois.count(null) == 11 and mois[11] == 2, "Mois par mois : seuls les mois relevés ont un cran " + str(mois))
+
+	# Cases mois par mois : elles ne disent jamais plus que le total (valeurs arrondies, comme les chiffres montrés).
+	var lente := serie(60.0, 63.0)
+	for k in range(6, 12): lente[k] = 60.0 + (k - 5) * 0.5
+	var cases: Array = Tendances.mois_par_mois(lente).filter(func(c: Variant): return c != null)
+	var somme: int = cases.reduce(func(a: int, b: int): return a + b, 0)
+	check(Tendances.lire(lente) == 2 and somme == 3 and cases.count(1) == 3, "Cases du survol cohérentes avec le total +3 %s" % str(cases))
 
 	app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
 	await wait_idle()
@@ -184,7 +236,16 @@ func run() -> void:
 	var id := str(joueur.id)
 	var donnees := Tendances.donnees(app, joueur)
 	check(donnees.get("qualites", {}).size() == 36 and Progression.CLES.all(func(k: String): return int(donnees.qualites[k].cran) == attendu(k)), "Données : le cran de chaque qualité suit le relevé")
-	check(int(donnees.get("niveau", {}).get("cran", 9)) == 1, "Données : tendance du Niveau +1")
+	check(int(donnees.get("niveau", {}).get("cran", 9)) == attendu_niveau(joueur), "Données : la tendance du Niveau suit la moyenne des qualités montrées (%s)" % str(donnees.get("niveau", {}).get("cran")))
+	# La note cachée (relevé et joueur) ne change rien à la pastille.
+	for cas: Array in [[0.0, 20, 0], [2.0, 20, 1], [-2.0, -20, -1], [6.0, -20, 2], [-6.0, 20, -2]]:
+		var essai := joueur.duplicate(true)
+		for k: String in Progression.CLES: essai.attributesV2[k] = 50.0
+		releve_uniforme(essai, cas[0], roundi(float(essai.rating)) + int(cas[1]))
+		var lu: Variant = Tendances.donnees(app, essai).get("niveau", {}).get("cran")
+		essai.rating = float(essai.rating) - 25.0
+		var encore: Variant = Tendances.donnees(app, essai).get("niveau", {}).get("cran")
+		check(lu == cas[2] and encore == cas[2], "Niveau : qualités %+.0f, note cachée à l'opposé : cran %d attendu (%s puis %s)" % [cas[0], cas[2], str(lu), str(encore)])
 	var flou := joueur.duplicate(true)
 	flou.attributesV2Range = {"passing": {"min": 40, "max": 50}}
 	check(Tendances.donnees(app, flou).is_empty(), "Qualités en fourchette : aucune tendance")
@@ -245,7 +306,8 @@ func run() -> void:
 			var p := ligne.find_child("Fleche_Niveau_" + pid, true, false)
 			if p == null: continue
 			avec += 1
-			if int(p.get_meta("cran")) == 1: justes += 1
+			var jeunes: Array = (developpement.academy + developpement.professionals).filter(func(j: Dictionary): return str(j.id).replace(":", "_") == pid)
+			if not jeunes.is_empty() and int(p.get_meta("cran")) == attendu_niveau(jeunes[0]): justes += 1
 		check(not lignes.is_empty() and avec > 0 and justes == avec, "%s : Formation, tendance du Niveau par ligne (%d / %d lignes)" % [tag, justes, lignes.size()])
 		check(app.find_child("AcademyPhrasePotentiel", true, false) != null and not str((app.find_child("AcademyPhrasePotentiel", true, false) as Control).tooltip_text).is_empty(), tag + " : marge en points, avis en infobulle")
 		mise_en_page(app.find_child("AcademyImmersiveTable", true, false), tag + " Formation tableau")
@@ -266,6 +328,22 @@ func run() -> void:
 		app._navigate("Effectif")
 		await settle(14)
 		var fleches: Array = visibles(app, "Fleche_Niveau_*")
-		check(not fleches.is_empty() and fleches.all(func(n: Node): return int(n.get_meta("cran")) == 1), "%s : Effectif, pastilles du Niveau (%d)" % [tag, fleches.size()])
+		var fausses: Array = []
+		for n: Node in fleches:
+			var siens: Array = app.model.squad.filter(func(j: Dictionary): return "Fleche_Niveau_" + str(j.id).replace(":", "_") == str(n.name))
+			if siens.is_empty() or int(n.get_meta("cran")) != attendu_niveau(siens[0]): fausses.append(str(n.name))
+		check(not fleches.is_empty() and fausses.is_empty(), "%s : Effectif, pastilles du Niveau d'après les qualités (%d, fausses %s)" % [tag, fleches.size(), str(fausses.slice(0, 3))])
+		# La pastille garde de l'air avec ce qui la suit (jauge de condition).
+		var air := 1e9
+		for n: Control in fleches:
+			var zone := n.get_global_rect()
+			for autre: Node in n.get_parent().get_children():
+				if autre == n or not autre is Control or autre is Button or str(autre.name).begins_with("FlecheSurvol") or not (autre as Control).visible: continue
+				var a := (autre as Control).get_global_rect()
+				# Un fond de ligne (commencé avant la pastille) n'est pas un voisin.
+				if a.position.x > zone.position.x and a.position.y < zone.end.y and a.end.y > zone.position.y: air = minf(air, a.position.x - zone.end.x)
+		var mini_air := 7.0 * taille.x / 1280.0
+		check(air >= mini_air, "%s : Effectif, au moins %.0f px entre la pastille et la jauge (%.1f)" % [tag, mini_air, air])
 		mise_en_page(app.find_child("ImmersiveRosterTable", true, false), tag + " Effectif")
+		await suivi(tag)
 	finish()
