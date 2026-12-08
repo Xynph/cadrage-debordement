@@ -1,6 +1,6 @@
 'use strict';
 // Trois retouches d'écran, carrière Monde (Godot réel + worker réel) à 1280 × 720 : mission de recrutement non envoyée
-// deux fois, réponse depuis la file « À faire » qui y reste, liste des absents du Club (8 lignes puis défilement).
+// deux fois, réponse depuis la file « À faire » qui y reste, absents du Club (sans défilement, le reste compté).
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

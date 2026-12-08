@@ -1,5 +1,5 @@
 extends RefCounted
-## Socle de l'écran Club (club_canvas.gd) : préchargements, constantes, outils communs (coche, liens, bandeau, pied de carte).
+## Socle de l'écran Club (club_canvas.gd) : préchargements, constantes, outils communs (liens, panneaux, photo des bandeaux).
 const EntityLink = preload("res://ui/entity_link.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -37,25 +37,6 @@ const HAUT := 1244.0
 const TABS := [["overview", "Vue d’ensemble"], ["jeu", "Notre jeu"], ["direction", "Direction"], ["infrastructure", "Infrastructures"], ["staff", "Staff"], ["organigramme", "Organigramme"], ["history", "Histoire"]]
 const LIGNE := 32.0
 
-## Case dessinée de la charte : coche (ok), point d'exclamation (alerte), croix (menace), tiret (neutre). Le sens est
-## dans la forme, jamais dans la couleur seule.
-class Coche extends Control:
-	var genre := "ok"
-	var couleur := Charte.IVOIRE
-	func _draw() -> void:
-		var s := minf(size.x, size.y)
-		draw_rect(Rect2(Vector2.ZERO, Vector2(s, s)).grow(-1.0), couleur, false, maxf(1.5, s * .08))
-		var w := maxf(1.5, s * .1)
-		match genre:
-			"ok": draw_polyline(PackedVector2Array([Vector2(s * .24, s * .54), Vector2(s * .44, s * .74), Vector2(s * .78, s * .28)]), couleur, w)
-			"croix":
-				draw_line(Vector2(s * .28, s * .28), Vector2(s * .72, s * .72), couleur, w)
-				draw_line(Vector2(s * .72, s * .28), Vector2(s * .28, s * .72), couleur, w)
-			"alerte":
-				draw_line(Vector2(s * .5, s * .2), Vector2(s * .5, s * .6), couleur, w)
-				draw_rect(Rect2(s * .44, s * .7, s * .12, s * .12), couleur)
-			_: draw_line(Vector2(s * .28, s * .5), Vector2(s * .72, s * .5), couleur, w)
-
 ## Entier avec espace fine-insécable (« 19 500 ») : lisible sans décimale ni point.
 static func _milliers(valeur: Variant) -> String:
 	if not (valeur is int or valeur is float): return str(valeur)
@@ -65,15 +46,6 @@ static func _milliers(valeur: Variant) -> String:
 		if index > 0 and (chiffres.length() - index) % 3 == 0: groupe += " "
 		groupe += chiffres[index]
 	return ("−" if int(valeur) < 0 else "") + groupe
-
-static func _coche(parent: Control, zone: Rect2, genre: String, couleur: Color = Charte.IVOIRE) -> Coche:
-	var forme := Coche.new()
-	forme.genre = genre
-	forme.couleur = couleur
-	forme.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(forme)
-	D.place(forme, zone)
-	return forme
 
 static func _navigation(app: Control) -> Node:
 	for field: Dictionary in app.get_property_list():
@@ -168,21 +140,6 @@ static func _lien(parent: Control, zone: Rect2, texte: String, action: Callable,
 
 static func _academy(model: Dictionary) -> Dictionary:
 	return model.get("clubLife", {}).get("academyPathways", {})
-
-## Trésorerie et salaires : deux liens vers Finances (valeurs du moteur ; texte simple si la navigation est indisponible).
-static func _footer(card: Panel, app: Control, finance: Dictionary, _board: Dictionary) -> void:
-	var cash: Variant = finance.get("cash", app.model.get("club", {}).get("cash"))
-	var largeur := card.size.x / C.density
-	var texte_cash := "Trésorerie · " + U.amount(cash) + " →"
-	var etiquette := Kit.texte(card, 30, 372, texte_cash, Charte.D if cash != null and float(cash) < 0.0 else Charte.IVOIRE, 500, 19)
-	etiquette.add_theme_font_override("font", Kit.texte_gras())
-	var lien_cash := _reading_area(app, card, Rect2(24, 346, 520, 40), {"kind": "finance", "id": "cash"}, "ClubCashLink", "Trésorerie")
-	# Mini-courbe de la trésorerie au survol (choix de Léo, 21/11/2026).
-	if lien_cash != null: preload("res://ui/mini_courbe_survol.gd").lier(app, lien_cash, "cash", "Trésorerie")
-	var salaires := "Salaires et cotisations · %s par semaine →" % G.euros(P.payroll(app.model).charge_weekly)
-	var etiquette_salaires := Kit.texte(card, 30, 410, salaires, Charte.IVOIRE, 760, 19)
-	etiquette_salaires.add_theme_font_override("font", Kit.texte_gras())
-	_reading_area(app, card, Rect2(24, 384, largeur - 48, 40), {"kind": "finance", "id": "wages"}, "ClubWagesLink", "Salaires")
 
 # --- Vestiaire -----------------------------------------------------------------------------------------------------------
 

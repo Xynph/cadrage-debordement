@@ -74,7 +74,7 @@ func run() -> void:
 	check(app._command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"}), "Carrière créée")
 	await wait_engine()
 	await Flow.settle_club_meetings(app, self, check)
-	await parcourir("club", ["ClubLastReview", "ClubDecideBadge*", "ClubDecideTile*"])
+	await parcourir("club", ["ClubLastReview", "ClubDecideBadge*"])
 	await parcourir("infra", ["ClubFacilityNextLevel", "ClubFacilityReason", "ClubStadiumFigure_*"])
 	await parcourir("histoire", ["ClubPalmaresVide", "ClubHistoryNo*"])
 	await parcourir("formation", ["AcademyContract*", "AcademyCount", "AcademyStarLegend", "AcademyNoSelection", "AcademyNoDecision"])
