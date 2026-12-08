@@ -10,6 +10,7 @@ const Club = preload("res://ui/immersive08/club_canvas.gd")
 const Records = preload("res://ui/immersive08/histoire_records.gd")
 const Devenus = preload("res://ui/immersive08/histoire_devenus.gd")
 const EntityLink = preload("res://ui/entity_link.gd")
+const Dossier = preload("res://ui/dossier_adverse.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 var app: Control
@@ -153,7 +154,8 @@ func contenu(cle: String, filtre: String = "") -> void:
 				else: check(tuile.find_child("ClubFormerNoLevel", true, false) != null, "%s : Niveau inconnu = « – » (%s)" % [cle, id])
 				for n: Node in tuile.find_children("*", "Label", true, false):
 					check(not (n as Label).text.is_valid_int(), "%s : aucun Niveau chiffré (%s)" % [cle, id])
-				check((tuile.find_child(id + "_lien", true, false) != null) == EntityLink.available(app, "player", l.id), "%s : cliquable ssi le joueur existe (%s)" % [cle, id])
+				var existe: bool = EntityLink.available(app, "player", l.id) or (not retraite and Dossier.disponible(app, str(l.id)))
+				check((tuile.find_child(id + "_lien", true, false) != null) == existe, "%s : cliquable ssi le joueur existe (%s)" % [cle, id])
 
 func ecran(nom: String) -> void:
 	for t: Vector2i in TAILLES:
@@ -237,6 +239,20 @@ func run() -> void:
 		menu = app.root_content.find_child("ClubFormerSeasons", true, false) as PopupMenu
 		menu.id_pressed.emit(0); await settle()
 		contenu("toutes")
+	# Parti jouant ailleurs : cliquable, son dossier s'ouvre.
+	var ailleurs := ""
+	var tuiles: Array = app.root_content.find_children("ClubFormerOut_*", "Panel", true, false)
+	for t: Node in tuiles:
+		var pid := str(t.get_meta("joueur"))
+		if not EntityLink.available(app, "player", pid) and Dossier.disponible(app, pid): ailleurs = str(t.name); break
+	check(not ailleurs.is_empty(), "Au moins un parti jouant dans un autre club")
+	if not ailleurs.is_empty():
+		await capture("partis-cliquables")
+		await presser(found(ailleurs + "_lien") as BaseButton, "Tuile d’un parti")
+		await attendre()
+		check(app.route == "Recrutement", "Le parti ouvre son dossier (route %s)" % app.route)
+		await capture("dossier-parti")
+		await page()
 	var lien := lien_de(found("ClubFormer"))
 	check(lien != null, "Au moins un joueur cliquable")
 	if lien != null:

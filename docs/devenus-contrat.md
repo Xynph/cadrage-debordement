@@ -35,6 +35,11 @@ Joueur = { id, nom, poste|null, age|null, appearanceId?, appearanceBuild?, appea
   âge, visage, nation d'un pack), arrivées et départs (saison, semaine, montant, Niveau au moment du mouvement, origine ou
   motif, club rejoint), effectif de chaque saison terminée (minutes pour le club, Niveau de fin de saison) et matchs du club.
   Un joueur retraité ou supprimé du Monde reste lisible par sa fiche.
+- Passages temporaires, jamais des mouvements : jeune du centre appelé pour un match, joueur prêté par le club (il reste au
+  club : `auClub`), joueur prêté au club, sélections nationales. Les jokers du manager sont de vraies signatures.
+- « Retraite » : seulement quand le jeu la dit (liste des retraités, ou âge de la retraite atteint au passage de saison).
+  Un joueur disparu du Monde sans retraite : `ou` sans club, ni libre ni retraite (« – »), Niveau `null`.
+- Écran : un joueur encore dans le jeu ouvre sa fiche (effectif, marché, ou dossier d'un joueur d'un autre club).
 - Relevés : après chaque commande qui peut toucher les clubs, et au passage de saison (départs de l'intersaison — retraites,
   fins de contrat — rattachés à la saison qui s'achève). Premier relevé ou changement de club du manager : point de départ,
   aucun mouvement inventé.

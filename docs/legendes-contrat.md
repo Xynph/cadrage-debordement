@@ -52,7 +52,7 @@ Legende = {
 - **Seuil de légende** (`LEGENDE_MATCHS` = 50) : un joueur de la carrière n'entre au XV de légende ou au Panthéon qu'à partir
   de 50 matchs officiels pour le club (total connu, matchs d'avant carrière compris). Les légendes d'avant carrière (données)
   restent sans condition.
-- **Période** : se ferme dès que le joueur quitte le club, même en pleine saison (un prêt ne la ferme pas). Seul le connu est
+- **Période** : se ferme dès que le joueur quitte le club, même en pleine saison (un prêt ne la ferme pas, ni le retour au centre d'un jeune appelé). Seul le connu est
   écrit : arrivée inconnue « jusqu’en 2033 » ; départ inconnu hors effectif « 2021 » ; jamais de tiret orphelin.
 - **Les cadres** : montrés à la place de « Bientôt les adieux » quand personne n'est sur le départ.
 - **Panthéon** : toutes les légendes d'avant carrière du club ; un joueur de la carrière y entre dès qu'il atteint, pour le

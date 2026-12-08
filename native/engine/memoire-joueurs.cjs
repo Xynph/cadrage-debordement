@@ -19,20 +19,27 @@
 // Rejeu (action-journal.cjs) : une ligne de journal sans la marque `memoireJoueurs` (moteur d'avant) n'écrit rien
 // (nativeAncienMemoireJoueurs, worker.cjs). Aucune consommation de hasard, aucune autre écriture que S.memoireJoueurs.
 //
+// Passages temporaires, jamais des mouvements : un jeune du centre appelé pour un match (espoirLoan) reste au centre ; un
+// joueur prêté par le club (academy_loan) reste au club ; un joueur prêté au club ne fait que passer. Les sélections
+// nationales ne sortent personne de l'effectif ; les jokers du manager sont de vraies signatures.
+// Retraite : seulement quand le jeu la dit (liste des retraités, ou âge de la retraite atteint au passage de saison, gardé
+// dans `retraites` car la liste du jeu est courte). Disparu du Monde sans retraite : destination inconnue.
 // Sauvegarde (facultative, absente = rien d'enregistré) :
 //  S.memoireJoueurs = {version:1, debut, courant:{club, joueurs:[[id, niveau|null, finContrat|null]]}|null,
 //   fiches:{id:[nom, poste|null, âge|null, appearanceId|null, banque 1|2|null, nationCode|null]},
 //   mouvements:[[saison, club, sens 1|-1, id, semaine, montant|null, niveau|null, motif|null, destination|null]],
 //   saisons:[{saison, club, matchs, joueurs:[[id, minutes, niveau|null]]}],
-//   frais:[[nom, "A"|"S"|"D", montant, saison]], grand:[signature des 3 dernières écritures]}
+//   frais:[[nom, "A"|"S"|"D", montant, saison]], grand:[signature des 3 dernières écritures], retraites?:[id]}
 //  motif d'une arrivée : "transfert" | "libre" | "formation" | null ; d'un départ : "vente" | "finContrat" | "retraite" |
 //  "depart". destination d'un départ : index du club du Monde, -1 joueur libre, null retraité ou inconnu.
+//  (absent du Monde : -1 pour une fin de contrat, sinon null).
 // Taille : ≈ 60 à 90 ko de JSON après 20 saisons (tests/devenus-club.cjs la mesure sur 20 saisons simulées).
 // Projection : clubLife.memoireJoueurs = {club, saison, termine, debut, effectif:[[id, niveau, finContrat, saisonRetraite]],
 //  fiches:[[id, nom, poste, âge, appearanceId, banque, nationCode]], mouvements:[[saison, sens, id, semaine, montant, niveau,
 //  motif, destination]], saisons:[[saison, matchs, [[id, minutes, niveau]]]] (saison en cours provisoire en dernier),
 //  partis:[[id, club|-1|null, retraité, Niveau estimé|null]], carrieres:[[id, [[saison, matchs, essais, points]]]],
-//  dernierDomicile:{semaine, adversaire, pour, contre, affluence, dernier, minutes:[[id, minutes]]}|null, pretes:[id]} | null ; tuples seulement (la connaissance des joueurs et les portraits du
+//  dernierDomicile:{semaine, adversaire, pour, contre, affluence, dernier, minutes:[[id, minutes]]}|null, pretes:[id],
+//  pretesNiveaux:[[id, niveau]], centre:[id]} | null ; tuples seulement (la connaissance des joueurs et les portraits du
 // worker ne s'y appliquent pas : le Niveau d'un joueur des autres clubs y est déjà réduit à ce que sait le staff).
 const files=Object.freeze([]),commands=Object.freeze([]);
 function factory(){
@@ -49,7 +56,27 @@ function factory(){
  const roleClub=s=>s.national?.role?.club!==false;
  const actif=s=>!!s&&monde(s)&&roleClub(s)&&Number.isSafeInteger(s.club)&&!!s.clubs?.[s.club];
  const semaine=s=>int(s.worldMode?.week,0,1000)?s.worldMode.week:int(s.round,0,1000)?s.round:0;
- const effectif=s=>(s.clubs?.[s.club]?.players||[]).filter(p=>p&&p.id!=null);
+ const groupe=s=>(s.clubs?.[s.club]?.players||[]).filter(p=>p&&p.id!=null);
+ const prets=s=>[s.v78to81,...Object.values(s.nativeAcademy?.offices||{}).map(o=>o?.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l&&l.season===s.season);
+ // Effectif du club : sans les jeunes appelés pour un match ni les joueurs prêtés au club.
+ const effectif=s=>{
+  const recus=new Set(prets(s).filter(l=>l.to===s.club&&l.from!==s.club).map(l=>String(l.id)));
+  return groupe(s).filter(p=>!p.espoirLoan&&!recus.has(String(p.id)));
+ };
+ // Joueurs du club prêtés, retrouvés dans leur club d'accueil.
+ const pretesAilleurs=s=>{
+  const out=new Map();
+  for(const l of prets(s)){
+   if(l.from!==s.club||l.to===s.club)continue;
+   const p=(s.clubs?.[l.to]?.players||[]).find(q=>q&&String(q.id)===String(l.id));
+   if(p)out.set(String(p.id),p);
+  }
+  return [...out.values()];
+ };
+ // Joueurs suivis pour les arrivées et départs.
+ const suivis=s=>[...effectif(s),...pretesAilleurs(s)];
+ // Jeunes du centre, appelés compris : du club sans être de l'effectif.
+ const jeunesDuClub=s=>[...(s.development?.academy||[]),...groupe(s).filter(p=>p.espoirLoan)].filter(p=>p&&p.id!=null);
  const niveau=p=>Number.isFinite(p?.rating)?Math.max(0,Math.min(100,Math.round(p.rating))):null;
  const fin=p=>int(p?.contractEnd,0,1000)?p.contractEnd:null;
  const MOTIFS_ARRIVEE=['transfert','libre','formation'],MOTIFS_DEPART=['vente','finContrat','retraite','depart'];
@@ -110,7 +137,20 @@ function factory(){
   for(const p of [...(s.economy?.freeAgents||[]),...(Array.isArray(s.market)?s.market:[])])if(p&&p.id!=null&&!ou.has(String(p.id)))ou.set(String(p.id),{club:-1,p});
   return ou;
  }
- const retraites=s=>new Set((s.development?.retired||[]).map(r=>String(r?.id)));
+ const retraites=s=>new Set([...(s.development?.retired||[]).map(r=>String(r?.id)),...(s.memoireJoueurs?.retraites||[])]);
+ // Avant un passage de saison : âge et âge de retraite des joueurs suivis et des anciens encore dans le Monde.
+ function ages(s){
+  const out=new Map(),ou=lieux(s),m=s.memoireJoueurs;
+  const ids=[...suivis(s).map(p=>String(p.id)),...(m?.mouvements||[]).filter(x=>x[2]===-1).map(x=>x[3])];
+  for(const id of ids){const p=ou.get(id)?.p;if(p&&int(p.age,0,120)&&int(p.dev?.retireAge,17,99))out.set(id,[p.age,p.dev.retireAge]);}
+  return out;
+ }
+ // Après : retraités annoncés par le jeu, ou sortis du Monde à l'âge de leur retraite.
+ function noterRetraites(s,avant){
+  const m=assurer(s),ou=lieux(s),liste=new Set((s.development?.retired||[]).map(r=>String(r?.id))),notes=new Set(m.retraites||[]);
+  for(const [id,[age,limite]] of avant)if(liste.has(id)||!ou.has(id)&&age+1>=limite)notes.add(id);
+  if(notes.size)m.retraites=[...notes].slice(-MAX_FICHES);
+ }
  function pousser(m,ligne){m.mouvements.push(ligne);if(m.mouvements.length>MAX_MOUVEMENTS)m.mouvements.splice(0,m.mouvements.length-MAX_MOUVEMENTS);}
 
  // Relevé : effectif du club comparé au précédent. `bord` : saison qui s'achève (départs du passage de saison).
@@ -119,7 +159,8 @@ function factory(){
   const m=assurer(s);
   const ecritures=m.courant?nouvellesEcritures(s,m):(m.grand=(Array.isArray(s.ledger)?s.ledger:[]).slice(0,3).map(signature),[]);
   if(ecritures.length)lireFrais(m,ecritures,s.season);
-  const joueurs=effectif(s),actuel=joueurs.map(p=>[String(p.id),niveau(p),fin(p)]);
+  const joueurs=suivis(s),actuel=joueurs.map(p=>[String(p.id),niveau(p),fin(p)]);
+  for(const p of groupe(s))if(p.espoirLoan)poserFiche(m,p);
   // Premier relevé ou nouveau club du manager : point de départ, aucun mouvement inventé.
   if(!m.courant||m.courant.club!==s.club){
    for(const p of joueurs)poserFiche(m,p);
@@ -144,10 +185,10 @@ function factory(){
    const lieu=ou.get(id)??null,saison=bord??s.season,nom=lieu?String(lieu.p.name||''):m.fiches[id]?.[0]??'';
    if(lieu)poserFiche(m,lieu.p);
    let montant=null,motif;
-   if(!lieu||partis.has(id))motif='retraite';
+   if(partis.has(id))motif='retraite';
    else{montant=prendre(m,nom,'D');motif=montant!==null?'vente':j[2]!==null&&j[2]<=saison?'finContrat':'depart';}
    if(motif==='finContrat')montant=0;
-   pousser(m,[saison,s.club,-1,id,w,montant,j[1],motif,motif==='retraite'?null:lieu.club]);
+   pousser(m,[saison,s.club,-1,id,w,montant,j[1],motif,motif==='retraite'?null:lieu?lieu.club:motif==='finContrat'?-1:null]);
   }
   m.courant.joueurs=actuel;
   return true;
@@ -217,9 +258,10 @@ function factory(){
   for(const x of mouvements)ids.add(x[2]);
   for(const l of saisons)for(const j of l[2])ids.add(j[0]);
   const ou=lieux(s),partis=retraites(s),connus=estimations(s);
+  const jeunes=new Map(jeunesDuClub(s).map(p=>[String(p.id),p]));
   const fiches=[];
   for(const id of ids){
-   const lieu=ou.get(id),f=lieu?fiche(lieu.p):m?.fiches?.[id];
+   const p=ou.get(id)?.p??jeunes.get(id),f=p?fiche(p):m?.fiches?.[id];
    if(f)fiches.push([id,...f]);
   }
   // Où sont les joueurs partis : club, libre, retraité ; Niveau tel que le staff le connaît.
@@ -227,8 +269,8 @@ function factory(){
   const lieuxPartis=[];
   for(const id of partisIds){
    if(ici.has(id))continue;
-   const lieu=ou.get(id),retraite=!lieu||partis.has(id);
-   lieuxPartis.push([id,retraite?null:lieu.club,retraite,retraite?null:connus.get(id)??null]);
+   const lieu=ou.get(id)??null,retraite=partis.has(id);
+   lieuxPartis.push([id,retraite?null:lieu?.club??null,retraite,retraite||!lieu?null:connus.get(id)??null]);
   }
   // Joueurs qui partent en fin de saison (retraite annoncée ou fin de contrat) : saison par saison pour le club (mémoire du
   // club, saison en cours comprise) et minutes du dernier match à domicile.
@@ -253,14 +295,15 @@ function factory(){
    });
   }
   // Joueurs prêtés par le club cette saison (espoirs-parcours) : hors effectif, mais toujours du club.
-  const pretes=[s.v78to81,...Object.values(s.nativeAcademy?.offices||{}).map(o=>o?.v78to81)].flatMap(o=>o?.loans||[])
-   .filter(l=>l&&l.from===club&&l.season===s.season).map(l=>String(l.id));
-  return {club,saison:s.season,termine:s.phase==='ended',debut:m?.debut??null,pretes,effectif:eff,fiches,mouvements,saisons,partis:lieuxPartis,carrieres,dernierDomicile:dom};
+  const pretes=prets(s).filter(l=>l.from===club).map(l=>String(l.id));
+  const pretesNiveaux=pretesAilleurs(s).map(p=>[String(p.id),niveau(p)]);
+  return {club,saison:s.season,termine:s.phase==='ended',debut:m?.debut??null,pretes,pretesNiveaux,centre:[...jeunes.keys()],effectif:eff,fiches,mouvements,saisons,partis:lieuxPartis,carrieres,dernierDomicile:dom};
  }
  function validate(s){
   if(!s||s.memoireJoueurs===undefined)return true;
   const m=s.memoireJoueurs,nbClubs=(s.clubs?.length??1)-1;
-  check(obj(m)&&m.version===VERSION&&cles(m,['version','debut','courant','fiches','mouvements','saisons','frais','grand'])&&int(m.debut,1,s.season),'état invalide');
+  check(obj(m)&&m.version===VERSION&&cles(m,['version','debut','courant','fiches','mouvements','saisons','frais','grand','retraites'])&&int(m.debut,1,s.season),'état invalide');
+  check(m.retraites===undefined||Array.isArray(m.retraites)&&m.retraites.length<=MAX_FICHES&&m.retraites.every(x=>texte(x)),'retraites invalides');
   const c=m.courant;
   check(c===null||obj(c)&&cles(c,['club','joueurs'])&&int(c.club,0,nbClubs)&&Array.isArray(c.joueurs)&&c.joueurs.length<=400
    &&c.joueurs.every(j=>Array.isArray(j)&&j.length===3&&texte(j[0])&&(j[1]===null||int(j[1],0,100))&&(j[2]===null||int(j[2],0,1000))),'effectif suivi invalide');
@@ -287,10 +330,10 @@ function factory(){
   if(typeof advanceSeason!=='function'||advanceSeason.__memoireJoueurs)return true;
   const original=advanceSeason;
   const wrapped=function(){
-   const s=etat();let ligne=null;
-   if(s&&!ancien()&&s.phase==='ended'&&!s.live&&actif(s)){try{observer(s);for(const p of effectif(s))poserFiche(s.memoireJoueurs,p);ligne=ligneSaison(s);}catch(e){ligne=null;}}
+   const s=etat();let ligne=null,avant=null;
+   if(s&&!ancien()&&s.phase==='ended'&&!s.live&&actif(s)){try{observer(s);for(const p of effectif(s))poserFiche(s.memoireJoueurs,p);ligne=ligneSaison(s);avant=ages(s);}catch(e){ligne=null;}}
    const prior=s?.season,result=original.apply(this,arguments),t=etat();
-   if(ligne&&t&&t.season===prior+1){noterSaison(t,ligne);observer(t,prior);}
+   if(ligne&&t&&t.season===prior+1){noterSaison(t,ligne);noterRetraites(t,avant);observer(t,prior);}
    return result;
   };
   Object.assign(wrapped,original);wrapped.__memoireJoueurs=true;advanceSeason=wrapped;

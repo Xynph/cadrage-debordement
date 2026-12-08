@@ -811,7 +811,7 @@ function createBridge(options={}){
   const attachRecords=model=>{
    const releve=model.clubLife?.recordsClubReleve??null;
    if(!releve)return;
-   const pretes=model.clubLife?.memoireJoueurs?.pretes??[];
+   const pretes=[...(model.clubLife?.memoireJoueurs?.pretes??[]),...(model.clubLife?.memoireJoueurs?.centre??[])];
    const cle=JSON.stringify([releve,pretes]);
    if(recordsMemo?.cle!==cle){
     const nomClub=id=>{try{return JSON.parse(run(`JSON.stringify(S.clubs?.[${Number(id)}]?.name??null)`));}catch{return null;}};

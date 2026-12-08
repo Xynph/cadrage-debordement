@@ -51,6 +51,10 @@ function build({ releve = null, nomClub = () => null } = {}) {
   if (!releve || !Number.isSafeInteger(releve.club)) return null;
   const fiches = new Map(array(releve.fiches).map(f => [f[0], f.slice(1)]));
   const effectif = new Map(array(releve.effectif).map(e => [e[0], e]));
+  // Prêtés par le club : toujours au club.
+  const pretes = new Set(array(releve.pretes)), niveauxPretes = new Map(array(releve.pretesNiveaux));
+  const ici = id => effectif.has(id) || pretes.has(id);
+  const niveauDe = id => effectif.has(id) ? effectif.get(id)[1] : niveauxPretes.get(id) ?? null;
   const saisons = array(releve.saisons);
   const lieux = new Map(array(releve.partis).map(l => [l[0], l]));
   const mouvements = array(releve.mouvements);
@@ -75,20 +79,20 @@ function build({ releve = null, nomClub = () => null } = {}) {
     if (sens === 1) {
       // Fin du séjour : départ suivant de ce joueur, sinon aujourd'hui.
       const depart = mouvements.find(x => x[1] === -1 && x[2] === id && (x[0] > saison || x[0] === saison && x[3] >= semaine));
-      const auClub = !depart && effectif.has(id);
+      const auClub = !depart && ici(id);
       const fin = depart ? depart[0] : enCours;
       const t = tempsDeJeu(saisons, id, saison, fin, enCours, false);
       const jugeable = !auClub || tempsDeJeu(saisons, id, saison, fin, enCours, true).terminees > 0;
       const verdict = !jugeable || t.pourcent === null ? null : t.pourcent >= BONNE_PIOCHE ? 'bonnePioche' : t.pourcent < RATE ? 'rate' : 'correct';
       compteurs.arrives++; compter(verdict);
       l.arrives.push({ ...joueur(id, fiches.get(id)), semaine, montant, origine: motif ?? null, niveauArrivee: niveau,
-        niveau: auClub ? effectif.get(id)[1] : depart ? depart[5] : null, auClub, tempsJeu: t.pourcent, verdict });
+        niveau: auClub ? niveauDe(id) : depart ? depart[5] : null, auClub, tempsJeu: t.pourcent, verdict });
     } else {
-      const lieu = lieux.get(id) ?? null, revenu = effectif.has(id);
+      const lieu = lieux.get(id) ?? null, revenu = ici(id);
       const retraite = motif === 'retraite' || !!lieu?.[2];
       const club = !retraite && lieu && Number.isSafeInteger(lieu[1]) && lieu[1] >= 0 ? { id: lieu[1], nom: nomClub(lieu[1]) ?? null } : null;
       const ou = { club, libre: !retraite && !!lieu && lieu[1] === -1, retraite, revenu };
-      const niveauActuel = revenu ? { valeur: effectif.get(id)[1], estime: false } : lieu && entier(lieu[3]) !== null ? { valeur: lieu[3], estime: true } : null;
+      const niveauActuel = revenu && niveauDe(id) !== null ? { valeur: niveauDe(id), estime: false } : lieu && entier(lieu[3]) !== null ? { valeur: lieu[3], estime: true } : null;
       // Coût du joueur : dernière arrivée connue avant ce départ.
       const arrivee = [...mouvements].reverse().find(x => x[1] === 1 && x[2] === id && (x[0] < saison || x[0] === saison && x[3] <= semaine));
       const cout = arrivee ? arrivee[4] : null;

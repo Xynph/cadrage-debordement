@@ -14,6 +14,7 @@ const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Competition = preload("res://ui/immersive08/competition_canvas.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const EntityLink = preload("res://ui/entity_link.gd")
+const Dossier = preload("res://ui/dossier_adverse.gd")
 
 ## Saison montrée seule ("" = toutes).
 const FILTRE := "club_devenus_saison"
@@ -252,10 +253,13 @@ static func _tuile(app: Control, parent: Control, zone: Rect2, id: String, l: Di
 		if ou.get("club") is Dictionary and ou.club.get("nom") != null: bulle.append(str(ou.club.nom))
 	if VERDICTS.has(verdict): bulle.append(str(VERDICTS[verdict][0]))
 	tuile.tooltip_text = " · ".join(bulle)
-	var joueur: Variant = l.get("id")
-	if joueur != null and EntityLink.available(app, "player", joueur):
+	var joueur := Legendes.txt(l.get("id"))
+	var fiche := not joueur.is_empty() and EntityLink.available(app, "player", joueur)
+	# Joueur d'un autre club : son dossier, comme depuis la page de ce club.
+	if fiche or (not retraite and Dossier.disponible(app, joueur)):
 		var lien := V.zone_cliquable(tuile, Rect2(Vector2.ZERO, zone.size), id + "_lien", tuile.tooltip_text, 12)
-		EntityLink.bind(lien, app, EntityLink.target("player", joueur), Legendes.txt(l.get("nom")))
+		if fiche: EntityLink.bind(lien, app, EntityLink.target("player", joueur), Legendes.txt(l.get("nom")))
+		else: lien.pressed.connect(func(): Dossier.ouvrir(app, joueur, Legendes.txt(l.get("nom"))))
 
 static func _detail_arrivee(tuile: Control, x: float, place: float, l: Dictionary, couleur: Color) -> void:
 	var temps := "%d %%" % int(l.tempsJeu) if l.get("tempsJeu") != null else "–"

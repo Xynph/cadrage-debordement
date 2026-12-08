@@ -87,8 +87,8 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
     if (minutes > 0) { if (!joueesPar.has(id)) joueesPar.set(id, new Set()); joueesPar.get(id).add(s); }
   }
   const capitaines = new Map();
-  // Prêtés par le club : ils en font toujours partie. Départs notés (saison du dernier).
-  const pretes = new Set(array(releve.pretes));
+  // Prêtés par le club et jeunes du centre : ils en font toujours partie. Départs notés (saison du dernier).
+  const pretes = new Set([...array(releve.pretes), ...array(releve.centre)]);
   const departs = new Map(array(releve.mouvements).filter(m => m[1] === -1).map(m => [m[2], m[0]]));
   const auClub = id => effectif.has(id) || pretes.has(id);
   for (const s of array(memoire?.saisons)) if (s?.capitaine?.id) capitaines.set(s.capitaine.id, (capitaines.get(s.capitaine.id) ?? 0) + 1);

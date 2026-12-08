@@ -136,7 +136,7 @@ function recordSaison(id, groupe, saisons, lire, { plusPetit = false, approche: 
  * @param {object} p.releve  clubLife.recordsClubReleve (records-club-etat.cjs) ou null
  * @param {object} [p.historiques] records d'avant carrière (défaut : records-historiques.json)
  * @param {function} [p.nomClub] index de club du Monde → nom (adversaire), sinon null
- * @param {string[]} [p.pretes] joueurs du club prêtés (clubLife.memoireJoueurs.pretes), absents de l’effectif
+ * @param {string[]} [p.pretes] joueurs du club hors effectif : prêtés et jeunes du centre (clubLife.memoireJoueurs.pretes et centre)
  * @returns {object|null} model.recordsClub
  */
 function build({ releve = null, historiques: h = null, nomClub = () => null, pretes = [] } = {}) {
