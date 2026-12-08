@@ -284,7 +284,8 @@ static func _garde(p: Dictionary, e: Dictionary, sauf: String = "") -> bool:
 	if sauf != "club" and int(e.club) >= 0 and int(float(str(p.get("clubId", -2)))) != int(e.club): return false
 	if str(e.vue) == "suivis":
 		if not str(p.get("id", "")) in suivis_cache: return false
-	elif sauf != "famille" and not large(e) and not dans_groupe(p, str(e.famille)): return false
+	# Poste inconnu (« tous », liste lue avant le premier rendu) : aucun filtre de poste.
+	elif sauf != "famille" and not large(e) and not groupe(str(e.famille)).is_empty() and not dans_groupe(p, str(e.famille)): return false
 	if sauf != "age" and not _age_ok(p, e): return false
 	var terme := str(e.nom).strip_edges().to_lower()
 	if sauf != "nom" and not terme.is_empty() and not (str(p.get("name", "")) + " " + str(p.get("club", "")) + " " + str(p.get("pos", ""))).to_lower().contains(terme): return false
