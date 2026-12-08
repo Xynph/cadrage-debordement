@@ -1,0 +1,44 @@
+::group::tests/godot-strategie-supporters.cjs
+Stratégie · Supporters (Godot) : {"controles":511,"coupes":{},"failures":[]}
+Captures : /home/runner/work/_temp/resultats/captures/supporters
+TAP version 13
+# Subtest: Stratégie · Supporters : le stade vu d’en haut, sans défilement, dans le vrai jeu
+ok 1 - Stratégie · Supporters : le stade vu d’en haut, sans défilement, dans le vrai jeu
+  ---
+  duration_ms: 50549.301572
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50554.176007
+CD_CPU_PROFILE suite=tests/godot-strategie-supporters.cjs user_s=111.25 system_s=2.95 wall_s=51.39 cpu_pct=222% max_rss_kb=1641980
+PASS tests/godot-strategie-supporters.cjs (52 s)
+::endgroup::
+::group::tests/godot-billetterie.cjs
+Billetterie (Godot) : {"apres":15,"avant":14,"confie":{"abonnement":127,"affiche":20,"base":15},"controles":25,"failures":[]}
+Captures : /tmp/tmp.RW5PCrnZvA/suite.ilxk5U/rl27-billetterie-captures-cilfE2
+TAP version 13
+# Subtest: Billetterie : trois prix de la saison, conseil et délégation dans le vrai jeu
+ok 1 - Billetterie : trois prix de la saison, conseil et délégation dans le vrai jeu
+  ---
+  duration_ms: 29209.160028
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29213.941174
+CD_CPU_PROFILE suite=tests/godot-billetterie.cjs user_s=33.47 system_s=2.32 wall_s=29.55 cpu_pct=121% max_rss_kb=1648688
+PASS tests/godot-billetterie.cjs (29 s)
+::endgroup::
