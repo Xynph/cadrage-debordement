@@ -156,7 +156,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
 | Recrutement (marché) | `ui/immersive08/recruitment_canvas.gd` (fichier public : `build`, `_build`, `target_available`, `open_report`, redéfinitions des statiques lus ailleurs), `recruitment_pages.gd`, `rapport_recruteur.gd` | `build` L57 / L65 |
-| Recherche ciblée (mission payante du recruteur) : profil recherché et résultats | `ui/immersive08/recherche_ciblee.gd` | `ouvrir`, `demander_plan`, `lancer`, `apres_reponse`, `_criteres`, `_liste` |
+| Recherche ciblée (mission payante du recruteur) : profil recherché et résultats | `ui/immersive08/recherche_ciblee.gd` | `ouvrir`, `demander_plan`, `lancer`, `apres_reponse`, `_echelle`, `_curseur`, `_liste`, `_recruteurs` |
 | · socle du Recrutement | `ui/immersive08/recruitment_socle.gd` (constantes, état, aides en statiques, actions de navigation, stub `_refresh`) | chaîne d'héritage socle ← entête ← filtres ← coût ← lignes ← tableau ← canvas |
 | · Titre, tuiles, besoins, onglets | `ui/immersive08/recruitment_entete.gd` | `_header`, `_tuiles`, `_needs`, `_tabs`, `fenetre_courte` |
 | · Filtres, pastilles de poste | `ui/immersive08/recruitment_filtres.gd` | `_filters`, `_choice`, `_pastilles_postes` |
