@@ -387,8 +387,8 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 # --- Joueur libre : refus du marché et conditions de l'offre ----------------------------------------------------------------
 
 const MOT_REFUS := {"match": "Match en cours", "calendrier": "Marché fermé", "ferme": "Fermé jusqu’à demain", "places": "Effectif complet",
-	"caisse": "Trésorerie", "budget": "Hors budget", "retraite": "Fin de carrière", "role": "Rôle refusé"}
-const ICONE_REFUS := {"match": "clock", "calendrier": "lock", "ferme": "lock", "places": "people", "caisse": "money", "budget": "shield", "retraite": "hourglass", "role": "flag"}
+	"caisse": "Trésorerie", "budget": "Hors budget", "retraite": "Fin de carrière", "role": "Rôle refusé", "ambition": "Vise plus haut"}
+const ICONE_REFUS := {"match": "clock", "calendrier": "lock", "ferme": "lock", "places": "people", "caisse": "money", "budget": "shield", "retraite": "hourglass", "role": "flag", "ambition": "star"}
 const ROLE_ICONE := {"titulaire": "ball", "rotation": "renew", "espoir": "school", "appoint": "people"}
 
 ## Refus du devis libre : une pastille rouge par raison (la raison complète en bulle) ; hors budget avec rallonge possible :

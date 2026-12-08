@@ -87,7 +87,7 @@ function factory(){
   // Chiffre affiché : la demande d'ouverture (hors exécution d'un accord) ; au-delà de la marge, avertissement en infobulle.
   const affiche=!execution&&demandeUnique()?Math.max(1000,affairesDemandeRecrue(p,c.id)):salary;
   const salaryWarning=affiche>salary&&!reason&&typeof a2rRefusRecrue==='function'?a2rRefusRecrue(affiche):'';
-  return {id:p.id,name:p.name,clubId:c.id,club:c.name,pos:p.pos,family:p.fam,age:p.age,contractEnd,sourceSalary,fee,salary:affiche,available:!reason,reason,releaseReason,...(salaryWarning?{salaryWarning}:{}),
+  return {id:p.id,name:p.name,clubId:c.id,club:c.name,pos:p.pos,family:p.fam,age:p.age,contractEnd,sourceSalary,fee,salary:affiche,available:!reason,reason,releaseReason,...(vedette?{vedette:true}:{}),...(salaryWarning?{salaryWarning}:{}),
    ...(clause?{clause:clause.montant}:{}),...(garde&&clause?{clauseRequise:true,garde}:{}),
    ...(pending?{pending:{date:pending.date,dateLabel:nativeVenteJoueurs.dateFr(pending.date),fee:pending.fee}}:{}),...(pre?{preContract:pre}:{}),...(fm?{forme:fm}:{}),...(niv!=null?{niveauCalcule:{niveau:niv}}:{})};
  }

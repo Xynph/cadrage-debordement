@@ -47,6 +47,10 @@ try {
   // Liste entre clubs : jamais le Niveau calculé du moteur pour un joueur jamais vu.
   const entre = (model.clubLife.interclubMarket?.candidates || model.clubLife.interclubMarket?.players || []).filter(p => p.knowledge?.stage === 'unobserved');
   for (const p of entre.slice(0, 200)) assert.equal(p.niveauCalcule, undefined, 'entre clubs : ' + p.name);
+  // La rumeur ne fait jamais un phénomène d’un joueur qui accepterait de venir : au plus notre moyenne + 4.
+  const accessibles = model.market.filter(p => p.knowledge?.stage === 'unobserved' && vrais.get(p.id) <= nous + 10);
+  assert.ok(accessibles.length > 10, 'des joueurs libres jamais vus à notre portée');
+  for (const p of accessibles) assert.ok((p.ratingRange.min + p.ratingRange.max) / 2 <= Math.round(nous + 4), 'surévalué : ' + p.name);
 } finally { jeu.fermer(); }
 
 // 4. Observé : qualités précises, comme avant. Nos joueurs : inchangés.

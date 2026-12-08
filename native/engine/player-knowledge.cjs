@@ -216,10 +216,13 @@ function factory(){
  // « Précises » : un joueur d'un autre club JAMAIS observé reste incertain (choix de Léo, 07/12/2026). Le staff n'a qu'une
  // idée de lui, décalée (`ecart`, fixe par joueur, jamais envoyé à l'écran) : qualités en fourchette de 17 points autour
  // de cette idée, une seule lettre qui peut se tromper. L'observer rend ses qualités précises, comme avant.
+ // La rumeur ne fait jamais passer pour un phénomène un joueur qui accepterait de venir : s'il n'est pas au-dessus du
+ // seuil des vedettes (moyenne de nos 15 meilleurs + 10), l'idée du staff s'arrête à cette moyenne + 4.
  const FLOU=17,ECARTS=[-8,-7,-6,-5,-4,-3,3,4,5];
  const autour=c=>{const min=Math.max(0,Math.min(101-FLOU,Math.round(c)-(FLOU-1)/2));return {min,max:min+FLOU-1};};
  function visibility(s){
   const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s),cout=coutObservation(s);
+  const nos=(s?.clubs?.[s.club]?.players||[]).map(p=>p.rating).filter(number).sort((a,b)=>b-a).slice(0,15),moyenne=nos.length===15?nos.reduce((n,v)=>n+v,0)/15:null;
   for(const p of players(s).values()){
    const r=known.get(p.id),owned=p.owned,stage=owned?'club':r?.stage??'unobserved',flou=!owned&&!masque&&!r,exact=owned||!masque&&!flou;
    out[p.id]={rating:owned?p.rating:null,ratingRange:owned?null:r?.ratingRange??null,potential:null,
@@ -227,7 +230,7 @@ function factory(){
     knowledge:{version:VERSION,owned,stage,observedAt:owned?null:r?{season:r.season,week:r.week,date:null}:null},scouting:scouting(s,p,staff,cout)};
    if(exact&&!owned)out[p.id].knowledge.exact=true;
    const largeur=owned?suivi(s,p):masque?(stage==='deep'?5:stage==='observed'?9:0):flou?FLOU:0;if(largeur>0)out[p.id].knowledge.qualitesLargeur=largeur;
-   if(flou){const ecart=ECARTS[hash(salt(s)+':'+p.id+':rumeur')%ECARTS.length];out[p.id].ecart=ecart;out[p.id].ratingRange=autour(p.rating+ecart);}
+   if(flou){let ecart=ECARTS[hash(salt(s)+':'+p.id+':rumeur')%ECARTS.length];if(moyenne!==null&&p.rating<=moyenne+10)ecart=Math.min(ecart,Math.round(moyenne+4)-p.rating);out[p.id].ecart=ecart;out[p.id].ratingRange=autour(p.rating+ecart);}
   }
   for(const [pid,r]of known)if(!out[pid]){out[pid]={rating:null,ratingRange:r.ratingRange,potential:null,potentialRange:r.potentialRange,knowledge:{version:VERSION,owned:false,stage:r.stage,observedAt:{season:r.season,week:r.week,date:null}}};}
   return out;
@@ -304,8 +307,9 @@ function factory(){
    if(pid&&hasPlayerData||looksLikePlayer){
     Object.assign(value,plainCopy(ownPerson));delete value.ecart;
     const ecart=ownPerson.ecart;
-    // Jamais observé : un Niveau calculé venu du moteur (liste entre clubs) ne part pas, seulement l'idée du staff.
-    if(ecart!==undefined){const n=value.niveauCalcule?.niveau;delete value.niveauCalcule;if(number(n))value.ratingRange=autour(n+ecart);}
+    // Jamais observé : un Niveau calculé venu du moteur (liste entre clubs) ne part pas, seulement l'idée du staff, la
+    // même dans la liste et sur la fiche.
+    if(ecart!==undefined)delete value.niveauCalcule;
     // Qualités en fourchette (option de carrière) : nos joueurs encore peu suivis par le staff, joueurs des autres
     // clubs observés (9 points) ou suivis en profondeur (5 points).
     const largeur=ownPerson.knowledge.qualitesLargeur??0;

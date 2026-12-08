@@ -719,7 +719,7 @@ static func recrutement(model: Dictionary, cible: Dictionary) -> Dictionary:
 	var jamais_vu: bool = cible.get("knowledge") is Dictionary and cible.knowledge.get("stage", "") == "unobserved" and cible.knowledge.get("exact", false) != true
 	if level == null or jamais_vu:
 		action.verdict = "a_suivre"
-		return _resultat("Je n'ai jamais vu jouer %s : ni note, ni rapport. Mets-le dans ta liste et envoie un recruteur avant de sortir le chéquier." % nom, "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
+		return _resultat("Je n'ai jamais vu jouer %s : aucun rapport sur lui. Mets-le dans ta liste et envoie un recruteur avant de sortir le chéquier." % nom, "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
 	var ecart: float = float(level) - float(average) if average != null else 0.0
 	# Niveau, potentiel et moyenne de notre effectif au poste en lettres (échelle du Niveau, comme à l'écran).
 	var lu := Notation.resume(model, cible, false)

@@ -438,6 +438,11 @@ func finish() -> void:
 ## Offre faite depuis la relève (page du Recrutement) : si le joueur répond par une contre-offre, l'écran « Offre au joueur »
 ## se rouvre avec la contre-offre en pastille, au lieu de revenir muet à la liste.
 func counter_on_page() -> void:
+	# Carrière au club 29 pour ce seul scénario : au 102, toutes les pistes qui demandent plus que le plancher refusent de venir
+	# (vedettes-petits-clubs.cjs).
+	app.management_ui.erase("recrutement_page");app._clear_dialogs()
+	await command("new_career",{"mode":"world-champ","club":29,"start":"veille"})
+	await ContextualFlow.settle_club_meetings(app, self, check)
 	var Pages=load("res://ui/immersive08/recruitment_pages.gd")
 	var candidates: Array=app.model.get("clubLife",{}).get("regenScouting",{}).get("candidates",[]).filter(func(c):return c.has("name") and c.get("available",false))
 	var seen_counter := false
@@ -448,6 +453,7 @@ func counter_on_page() -> void:
 		for m: Variant in app.model.get("market",[]):
 			if m is Dictionary and str(m.get("id",""))==str(c.id): return int(num(m.get("salary",0),0))
 		return 0
+	candidates=candidates.filter(func(c): return app.model.get("market",[]).any(func(m): return str(m.get("id",""))==str(c.id) and m.get("available",false)))
 	candidates.sort_custom(func(a: Dictionary,b: Dictionary): return int(demande_de.call(a))>int(demande_de.call(b)))
 	for person: Dictionary in candidates.slice(0,10):
 		app.management_ui.erase("recrutement_page");app.management_ui.erase("recherche_ciblee");app._clear_dialogs();app._navigate("Recrutement");await settle()
