@@ -1,46 +1,33 @@
 extends RefCounted
-## Onglet « Rapport » de la fiche d'un club (maquette A « Terrain et bandes », choix de Léo du 08/12/2026) : bandeau
-## compact (classement, forme, réputation, effectif, prochain match), onglets et actions, leur XV en maillots sur le
-## terrain (couleur = titularisations), bandes d'où partent les essais marqués / encaissés et essais par tranche de
-## 10 minutes. Données : `club_sheet` (club-sheet.cjs `rapport`), rien n'est calculé ni inventé ici ; calculs et petites
-## fenêtres communs avec la Préparation : preparation_adversaire.gd.
+## Onglet « Rapport » de la fiche d'un club (maquette A « Terrain et bandes », choix de Léo du 08/12/2026) : leur XV en
+## maillots sur le terrain (couleur = titularisations), bandes d'où partent les essais marqués / encaissés et essais par
+## tranche de 10 minutes ; rangée d'onglets et d'actions de toute la fiche (« Préparer le match » compris). Le bandeau
+## reste celui de la fiche (club_sheet_carte.gd). Données : `club_sheet` (club-sheet.cjs `rapport`), rien n'est inventé
+## ici ; calculs et petites fenêtres communs avec la Préparation : preparation_adversaire.gd.
 ## `fiche` : la page de club_sheet_canvas.gd (données, actions, liens) ; `page` : canevas de Préparation caché, pour ses
 ## aides de dessin (aucun écran de Préparation n'est bâti, aucune commande envoyée). Gabarit 2248 × 1240.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
-const G = preload("res://ui/game_skin.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
 const Charte = preload("res://ui/charte.gd")
-const Link = preload("res://ui/entity_link.gd")
-const Club = preload("res://ui/club_views.gd")
 const Calc = preload("res://ui/immersive08/preparation_adversaire.gd")
 
-const HAUT_ENTETE := 132.0
-const Y_ONGLETS := 148.0
-const Y_CORPS := 224.0
-const HAUT_CORPS := 1016.0
+const Y_ONGLETS := 320.0
+## Espace de l'onglet sous la rangée d'actions (ClubSheetWorkspace).
+const HAUT_CORPS := 844.0
 const LARGEUR_XV := 768.0
 const X_DROITE := 790.0
 const LARGEUR_DROITE := 1458.0
-const HAUT_ZONES := 556.0
+const HAUT_ZONES := 458.0
 ## Terrain vertical (l'équipe attaque vers le haut) : centre du rond de chaque maillot, en parts du terrain.
-const PLACES := {1: Vector2(.17, .068), 2: Vector2(.5, .068), 3: Vector2(.83, .068), 4: Vector2(.32, .18), 5: Vector2(.68, .18),
-	6: Vector2(.13, .285), 7: Vector2(.87, .285), 8: Vector2(.5, .31), 9: Vector2(.5, .425), 10: Vector2(.3, .53),
-	12: Vector2(.44, .632), 13: Vector2(.66, .74), 11: Vector2(.13, .745), 14: Vector2(.87, .625), 15: Vector2(.5, .878)}
-const ROND := 50.0
-const PLAQUE := Vector2(176, 32)
-const JOURS := ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
-const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+const PLACES := {1: Vector2(.17, .055), 2: Vector2(.5, .055), 3: Vector2(.83, .055), 4: Vector2(.32, .165), 5: Vector2(.68, .165),
+	6: Vector2(.13, .277), 7: Vector2(.87, .277), 8: Vector2(.5, .305), 9: Vector2(.5, .417), 10: Vector2(.3, .53),
+	12: Vector2(.44, .642), 13: Vector2(.66, .756), 11: Vector2(.13, .745), 14: Vector2(.87, .625), 15: Vector2(.5, .878)}
+const ROND := 46.0
+const PLAQUE := Vector2(176, 30)
 
 static func construire(fiche: Control) -> void:
-	_entete(fiche)
-	_onglets(fiche)
-	var zone := Control.new()
-	zone.name = "ClubSheetWorkspace"
-	zone.mouse_filter = Control.MOUSE_FILTER_PASS
-	fiche.add_child(zone)
-	D.place(zone, Rect2(0, Y_CORPS, 2248, HAUT_CORPS))
-	fiche.workspace = zone
+	var zone: Control = fiche.workspace
 	var page: Control = load("res://ui/immersive08/preparation_canvas.gd").new()
 	page.name = "RapportAdverseOutils"
 	page.app = fiche.app
@@ -59,136 +46,6 @@ static func construire(fiche: Control) -> void:
 	_zones(etat, zone)
 	_temps(etat, zone)
 
-# ---- Bandeau -----------------------------------------------------------------------------------
-
-static func _entete(fiche: Control) -> void:
-	var data: Dictionary = fiche.data
-	var identite: Dictionary = fiche._identity(fiche.club_id)
-	var couleur := Color(str(G.identity(identite).get("color", data.get("color", "#2d6a4f"))))
-	var hero := D.panel(fiche, Rect2(0, 0, 2248, HAUT_ENTETE), "", "", "", "ClubSheetHero")
-	hero.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	var degrade := Gradient.new()
-	degrade.set_color(0, Color(couleur, .55))
-	degrade.set_color(1, Color(couleur, 0.0))
-	var texture := GradientTexture2D.new()
-	texture.gradient = degrade
-	texture.width = 256
-	texture.height = 4
-	var fond := TextureRect.new()
-	fond.name = "ClubColour"
-	fond.texture = texture
-	fond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hero.add_child(fond)
-	D.place(fond, Rect2(0, 0, 1300, HAUT_ENTETE))
-	var blason := G.crest(identite, C.px(96))
-	blason.name = "ClubSheetCrest"
-	hero.add_child(blason)
-	D.place(blason, Rect2(30, 18, 96, 96))
-	var x := _reperes(fiche, hero)
-	var place_nom := x - 190.0
-	var titre := D.text(hero, 154, 68, str(data.get("name", G.club_name(identite))).to_upper(), 52, Charte.IVOIRE, 800, place_nom)
-	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
-	titre.name = "ClubSheetName"
-	var position := 154.0
-	var ligue_id := str(data.get("leagueId", "")) if data.get("leagueId") != null else ""
-	var ligue := str(data.get("leagueName", "")) if data.get("leagueName") != null else ""
-	if ligue.is_empty() and not ligue_id.is_empty(): ligue = Club.competition_name(ligue_id, fiche.app.model)
-	if not ligue.is_empty():
-		var large := minf(R.largeur(ligue, 23) + 14.0, place_nom * .6)
-		var lien := Link.name_link(fiche.app, hero, Rect2(position - 4, 82, large, 36), "competition", ligue_id, ligue, 23, Charte.IVOIRE, "ClubSheetLeague")
-		lien.tooltip_text = "Ouvrir le classement · " + ligue
-		position += large + 4.0
-	var lieu: Array[String] = []
-	var stade := str(data.get("stadium", "")) if data.get("stadium") != null else ""
-	if not stade.is_empty(): lieu.append(stade)
-	var places: Variant = data.get("capacity")
-	if places is float or places is int: lieu.append("%s places" % fiche._thousands(places))
-	if not lieu.is_empty() and x - position > 120.0:
-		D.text(hero, position, 108, ("·  " if position > 154.0 else "") + ", ".join(lieu), 23, Charte.IVOIRE_2, 600, x - position - 24.0).name = "ClubSheetVenue"
-
-## Repères de droite, posés de droite à gauche ; renvoie le bord gauche du premier.
-static func _reperes(fiche: Control, hero: Control) -> float:
-	var data: Dictionary = fiche.data
-	var table: Dictionary = data.get("table", {})
-	var x := 2224.0
-	# Prochain match (ou match en cours quand la fiche vient du direct).
-	var direct: Dictionary = fiche._match_en_cours()
-	var suivant: Variant = data.get("next")
-	var texte := "—"
-	var adversaire := -1
-	var titre := "PROCHAIN MATCH"
-	if not direct.is_empty():
-		titre = "MATCH EN COURS"
-		var marque: Array = direct.get("score", [0, 0])
-		texte = "%d′ · %d – %d" % [int(direct.get("minute", 0)), int(marque[0]), int(marque[1])]
-	elif suivant is Dictionary:
-		adversaire = int(suivant.get("opponent", -1))
-		var nom := "contre nous" if adversaire == int(fiche.app.model.get("club", {}).get("id", -2)) else G.club_name(fiche._identity(adversaire))
-		texte = "%s · %s" % [Calc._couper(nom, 30, 330), _quand(fiche.app, suivant)]
-	var large := maxf(R.largeur(texte, 30), R.largeur(titre, 18)) + 10.0
-	x -= large
-	D.text(hero, x, 46, titre, 18, Charte.IVOIRE_3, 700, large)
-	var valeur := D.text(hero, x, 94, texte, 30, Charte.DORE, 800, large)
-	valeur.name = "ClubSheetNextMatch"
-	# Un clic ouvre la préparation (c'est notre prochain match) ou la fiche de leur adversaire.
-	var action := Callable()
-	var aide := ""
-	if _prochain_contre_eux(fiche):
-		action = _preparer.bind(fiche)
-		aide = "Préparer le match"
-	elif adversaire >= 0 and Link.available(fiche.app, "club", adversaire):
-		action = func(): fiche.app.navigation_controller.open_entity({"kind":"club", "id":str(adversaire)})
-		aide = "Ouvrir · " + G.club_name(fiche._identity(adversaire))
-	if action.is_valid(): _lien_repere(hero, Rect2(x - 8, 24, large + 16, 90), action, "ClubSheetNextMatchLink", aide)
-	# Effectif : un clic ouvre l'onglet.
-	var effectif := str(int(data.get("squadSize", 0)))
-	var age := "%s ans" % fiche._decimal(data.get("averageAge"))
-	x = _repere(hero, x, "EFFECTIF", effectif, age, Charte.IVOIRE, "ClubSheetSquadFigure")
-	_lien_repere(hero, Rect2(x - 8, 24, R.largeur(effectif, 38) + R.largeur(age, 20) + 30, 90), fiche._select.bind(1), "ClubSheetSquadLink", "Effectif")
-	var reputation: Variant = data.get("reputation")
-	var mot := "—"
-	if reputation is float or reputation is int: mot = str(fiche._reputation_text()).get_slice(" · ", 1)
-	x = _repere(hero, x, "RÉPUTATION", mot, str(int(reputation)) if reputation is float or reputation is int else "", Charte.DORE, "ClubSheetReputation")
-	var forme: Array = table.get("form", []) if table.get("form") is Array else []
-	var large_forme := maxf(R.largeur("FORME", 18) + 10.0, forme.size() * 42.0 - 8.0 if not forme.is_empty() else 30.0)
-	x -= large_forme + 44.0
-	D.text(hero, x, 46, "FORME", 18, Charte.IVOIRE_3, 700, large_forme)
-	if forme.is_empty(): D.text(hero, x, 94, "—", 30, Charte.IVOIRE_3, 800, 30)
-	else: fiche._form(hero, Vector2(x, 64), forme, 34)
-	var points := "%s pts · %s J" % [G.n(table.get("points", 0)), G.n(table.get("played", 0))]
-	x = _repere(hero, x, "CLASSEMENT", fiche._rank_text(), points, Charte.IVOIRE, "ClubSheetRank")
-	return x
-
-## Un repère « titre / gros chiffre + précision » posé à gauche de `droite` ; renvoie son bord gauche.
-static func _repere(hero: Control, droite: float, titre: String, valeur: String, precision: String, couleur: Color, id: String) -> float:
-	var large_valeur := R.largeur(valeur, 38, 800) + 4.0
-	var large_precision := R.largeur(precision, 20) + 4.0 if not precision.is_empty() else 0.0
-	var large := maxf(large_valeur + (large_precision + 10.0 if large_precision > 0 else 0.0), R.largeur(titre, 18) + 4.0)
-	var x := droite - large - 44.0
-	D.text(hero, x, 46, titre, 18, Charte.IVOIRE_3, 700, large)
-	D.text(hero, x, 94, valeur, 38, couleur, 800, large_valeur).name = id
-	if large_precision > 0: D.text(hero, x + large_valeur + 10.0, 94, precision, 20, Charte.IVOIRE_2, 600, large_precision)
-	return x
-
-static func _lien_repere(hero: Control, zone: Rect2, action: Callable, id: String, aide: String) -> void:
-	var cible := Control.new()
-	cible.name = id + "Zone"
-	hero.add_child(cible)
-	D.place(cible, zone)
-	R.cliquable(cible, action, id, aide)
-
-## « aujourd’hui 15:00 », sinon « sam. 3 oct. · 15:00 ».
-static func _quand(app: Control, match_prevu: Dictionary) -> String:
-	var date := str(match_prevu.get("date", "")) if match_prevu.get("date") != null else ""
-	var heure := str(match_prevu.get("kickoffLocal", "")) if match_prevu.get("kickoffLocal") != null else ""
-	if date.length() < 10: return "date à fixer"
-	var meta: Dictionary = app.model.get("meta", {})
-	if date.left(10) == str(meta.get("calendarToday", meta.get("date", ""))).left(10): return ("aujourd’hui " + heure).strip_edges()
-	var jour := int(Time.get_datetime_dict_from_unix_time(int(Time.get_unix_time_from_datetime_string(date.left(10) + "T12:00:00"))).weekday)
-	var libelle := "%s %d %s" % [JOURS[jour], int(date.substr(8, 2)), MOIS[clampi(int(date.substr(5, 2)) - 1, 0, 11)]]
-	return libelle if heure.is_empty() else libelle + " · " + heure
-
 # ---- Onglets et actions ------------------------------------------------------------------------
 
 ## Notre prochain match est-il contre ce club ? (sinon le bouton « Préparer le match » n'existe pas).
@@ -201,19 +58,17 @@ static func _prochain_contre_eux(fiche: Control) -> bool:
 static func _preparer(fiche: Control) -> void:
 	load("res://ui/immersive08/preparation_canvas.gd").ouvrir_sous_page(fiche.app, "")
 
-static func _onglets(fiche: Control) -> void:
+static func onglets(fiche: Control) -> void:
 	var x := 0.0
 	for i in fiche.TABS.size():
 		var actif: bool = i == fiche.active
-		var large := R.largeur(fiche.TABS[i], 25) + 40.0 + (34.0 if actif else 0.0)
-		var onglet := D.button(fiche, Rect2(x, Y_ONGLETS, large, 58), fiche.TABS[i], fiche._select.bind(i), false, fiche.TAB_ICONS[i] if actif else "", false, fiche.app.accent, "ClubSheetTab%d" % i)
-		D.tab_state(onglet, Vector2(large, 58), actif, fiche.TAB_ICONS[i])
-		if actif: onglet.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		else: onglet.icon = null
-		onglet.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var large := R.largeur(fiche.TABS[i], 25) + 84.0
+		var rect := Rect2(x, Y_ONGLETS, large, 58)
+		var onglet := D.button(fiche, rect, fiche.TABS[i], fiche._select.bind(i), false, fiche.TAB_ICONS[i], false, fiche.app.accent, "ClubSheetTab%d" % i)
+		D.tab_state(onglet, rect.size, actif, fiche.TAB_ICONS[i])
 		onglet.toggle_mode = true
 		onglet.button_pressed = actif
-		x += large + 6.0
+		x += large + 4.0
 	var own: bool = fiche._own()
 	var suivi: bool = fiche._followed()
 	var en_match: bool = not fiche._match_en_cours().is_empty()
@@ -228,15 +83,15 @@ static func _onglets(fiche: Control) -> void:
 	var droite := 2248.0
 	for i in range(actions.size() - 1, -1, -1):
 		var action: Array = actions[i]
-		var large := R.largeur(action[0], 21) + 70.0
+		var large := R.largeur(action[0], 21) + 66.0
 		droite -= large
 		var bouton := D.button(fiche, Rect2(droite, Y_ONGLETS, large, 58), action[0], action[3], action[1] == "ClubSheetPrepare", action[2], true, fiche.app.accent, action[1])
 		bouton.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton.tooltip_text = action[4]
 		if action[1] == "ClubSheetFollow": _contour_dore(bouton)
-		droite -= 10.0
+		droite -= 8.0
 	if en_match:
-		var indisponible := "Calendrier : après le match" if own else "Calendrier, comparaison, recrutement : après le match"
+		var indisponible := "Calendrier : disponible après le match" if own else "Calendrier, comparaison, recrutement : disponibles après le match"
 		D.text(fiche, droite - 8, Y_ONGLETS + 37, indisponible, 20, Charte.IVOIRE_3, 600, droite - x - 16, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubSheetAfterMatch"
 
 static func _contour_dore(bouton: Button) -> void:
@@ -278,11 +133,11 @@ static func _xv(etat: Dictionary, zone: Control) -> void:
 	_remplir_xv(etat, contenu)
 	var x := 24.0
 	for palier: Array in Calc.PALIERS:
-		var rond := D.rect(panneau, Rect2(x, HAUT_CORPS - 33, 14, 14), palier[1], Charte.RAYON_PILULE)
+		var rond := D.rect(panneau, Rect2(x, HAUT_CORPS - 27, 14, 14), palier[1], Charte.RAYON_PILULE)
 		rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(panneau, x + 21, HAUT_CORPS - 19, str(palier[2]), 18, palier[1], 700, R.largeur(str(palier[2]), 18) + 4.0)
+		D.text(panneau, x + 21, HAUT_CORPS - 13, str(palier[2]), 18, palier[1], 700, R.largeur(str(palier[2]), 18) + 4.0)
 		x += 21.0 + R.largeur(str(palier[2]), 18) + 28.0
-	D.text(panneau, LARGEUR_XV - 24, HAUT_CORPS - 19, "TITULARISATIONS", 18, Charte.IVOIRE_3, 700, LARGEUR_XV - x - 40.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(panneau, LARGEUR_XV - 24, HAUT_CORPS - 13, "TITULARISATIONS", 18, Charte.IVOIRE_3, 700, LARGEUR_XV - x - 40.0, HORIZONTAL_ALIGNMENT_RIGHT)
 
 static func _remplir_xv(etat: Dictionary, contenu: Control) -> void:
 	for enfant in contenu.get_children():
@@ -302,7 +157,7 @@ static func _remplir_xv(etat: Dictionary, contenu: Control) -> void:
 			Calc.mode_xv = mode
 			_remplir_xv(etat, contenu), "RapportAdverseXVModeLien_" + mode, texte)
 		x -= 8.0
-	var terrain := Rect2(24, 70, LARGEUR_XV - 48, HAUT_CORPS - 116)
+	var terrain := Rect2(24, 62, LARGEUR_XV - 48, HAUT_CORPS - 102)
 	var pelouse := D.rect(contenu, terrain, Charte.PELOUSE, Charte.RAYON_PETIT)
 	pelouse.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for bande in 8:
@@ -394,16 +249,16 @@ static func _zones(etat: Dictionary, zone: Control) -> void:
 	var x := 24.0
 	for code: String in ["j", "b", "m"]:
 		var origine: Array = Calc.ORIGINES[code]
-		var trait := D.rect(panneau, Rect2(x, 83, 22, 8), origine[1], 3)
+		var trait := D.rect(panneau, Rect2(x, 75, 22, 8), origine[1], 3)
 		trait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var libelle := str(origine[0]).to_upper()
-		D.text(panneau, x + 30, 94, libelle, 18, Charte.IVOIRE_2, 700, R.largeur(libelle, 18) + 4.0)
+		D.text(panneau, x + 30, 86, libelle, 18, Charte.IVOIRE_2, 700, R.largeur(libelle, 18) + 4.0)
 		x += 30.0 + R.largeur(libelle, 18) + 30.0
-	var sens := D.text(panneau, LARGEUR_DROITE - 54, 94, "LIGNE D’ESSAI", 18, Charte.IVOIRE_3, 700, R.largeur("LIGNE D’ESSAI", 18) + 4.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	var sens := D.text(panneau, LARGEUR_DROITE - 54, 86, "LIGNE D’ESSAI", 18, Charte.IVOIRE_3, 700, R.largeur("LIGNE D’ESSAI", 18) + 4.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	sens.name = "RapportAdverseSens"
-	page._marque(panneau, LARGEUR_DROITE - 44, 88, 18, "droite", Charte.IVOIRE_3)
-	_bande(etat, panneau, 132.0, true)
-	_bande(etat, panneau, 348.0, false)
+	page._marque(panneau, LARGEUR_DROITE - 44, 80, 18, "droite", Charte.IVOIRE_3)
+	_bande(etat, panneau, 120.0, true)
+	_bande(etat, panneau, 298.0, false)
 
 ## Une bande : quatre zones de départ de l'action, la ligne d'essai à droite ; `haut` : ligne de base de son titre.
 static func _bande(etat: Dictionary, panneau: Panel, haut: float, pour: bool) -> void:
@@ -426,8 +281,8 @@ static func _bande(etat: Dictionary, panneau: Panel, haut: float, pour: bool) ->
 	var comptes: Array = Calc._par_zone(essais)
 	var maxi_zone := maxi(1, comptes.max())
 	var large := (LARGEUR_DROITE - 48.0) / Calc.ZONES.size()
-	var y := haut + 12.0
-	var hauteur := 140.0
+	var y := haut + 10.0
+	var hauteur := 110.0
 	for i in Calc.ZONES.size():
 		var gauche := 24.0 + i * large
 		var n: int = comptes[i]
@@ -436,11 +291,11 @@ static func _bande(etat: Dictionary, panneau: Panel, haut: float, pour: bool) ->
 		var bouton: Button = page._zone(panneau, Rect2(gauche, y, large - 2, hauteur), Calc._fenetre_essais.bind(etat, Calc._filtre_zone(essais, i), "%s · %s" % ["Marqués" if pour else "Encaissés", Calc.ZONES[i][0]]), "RapportAdverseZone%s%d" % ["Pour" if pour else "Contre", i], "%d essai%s · %s" % [n, "s" if n > 1 else "", Calc.ZONES[i][0]])
 		Calc._survol_clair(page, bouton)
 		bouton.disabled = not suivi
-		var chiffre := D.text(panneau, gauche + large / 2.0, y + 88, str(n) if suivi else "—", 60, couleur if n > 0 else Charte.IVOIRE_3, 800, large - 8, HORIZONTAL_ALIGNMENT_CENTER)
+		var chiffre := D.text(panneau, gauche + large / 2.0, y + 70, str(n) if suivi else "—", 54, couleur if n > 0 else Charte.IVOIRE_3, 800, large - 8, HORIZONTAL_ALIGNMENT_CENTER)
 		chiffre.add_theme_font_override("font", Charte.TITRE_FICHE)
 		chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if n > 0: _traits(panneau, essais, i, gauche + large / 2.0, y + 112)
-		D.text(panneau, gauche + large / 2.0, y + hauteur + 26, str(Calc.ZONES[i][0]).to_upper(), 18, Charte.IVOIRE_2, 700, large, HORIZONTAL_ALIGNMENT_CENTER)
+		if n > 0: _traits(panneau, essais, i, gauche + large / 2.0, y + 88)
+		D.text(panneau, gauche + large / 2.0, y + hauteur + 24, str(Calc.ZONES[i][0]).to_upper(), 18, Charte.IVOIRE_2, 700, large, HORIZONTAL_ALIGNMENT_CENTER)
 		if i > 0: D.line(panneau, Vector2(gauche - 1, y), Vector2(gauche - 1, y + hauteur), Color(Charte.IVOIRE, .35), 2)
 	D.line(panneau, Vector2(LARGEUR_DROITE - 24, y), Vector2(LARGEUR_DROITE - 24, y + hauteur), Charte.IVOIRE, 3)
 
@@ -465,8 +320,8 @@ static func _traits(panneau: Panel, essais: Array, zone: int, centre: float, y: 
 
 static func _temps(etat: Dictionary, zone: Control) -> void:
 	var page = etat.page
-	var haut := HAUT_CORPS - HAUT_ZONES - 18.0
-	var panneau := D.panel(zone, Rect2(X_DROITE, HAUT_ZONES + 18.0, LARGEUR_DROITE, haut), "Essais par tranche de 10 min", "calendar", "", "RapportAdverseTemps")
+	var haut := HAUT_CORPS - HAUT_ZONES - 14.0
+	var panneau := D.panel(zone, Rect2(X_DROITE, HAUT_ZONES + 14.0, LARGEUR_DROITE, haut), "Essais par tranche de 10 min", "calendar", "", "RapportAdverseTemps")
 	if int(etat.detailles) == 0:
 		var texte := "Aucun match joué" if int(etat.joues) == 0 else "Résultats seuls"
 		var pastille := R.pastille(panneau, (LARGEUR_DROITE - R.largeur(texte, 26)) / 2.0 - 12.0, haut / 2.0 + 40.0, texte, Charte.IVOIRE_2, "", "RapportAdverseSansDetail", 26)
@@ -484,10 +339,10 @@ static func _temps(etat: Dictionary, zone: Control) -> void:
 	var contre: Array = Calc._par_tranche(Calc._filtre(etat.essais, false))
 	var maxi_t := maxi(1, maxi(pour.max(), contre.max()))
 	var pas := (LARGEUR_DROITE - 48.0) / Calc.TRANCHES
-	var sommet := 70.0
-	var bas := haut - 44.0
+	var sommet := 62.0
+	var bas := haut - 34.0
 	var milieu := (sommet + bas) / 2.0
-	var demi := (bas - sommet) / 2.0 - 30.0
+	var demi := (bas - sommet) / 2.0 - 28.0
 	D.line(panneau, Vector2(24, milieu), Vector2(LARGEUR_DROITE - 24, milieu), Color(Charte.IVOIRE, .3), 2)
 	for t in Calc.TRANCHES:
 		var gauche := 24.0 + t * pas
@@ -506,4 +361,4 @@ static func _temps(etat: Dictionary, zone: Control) -> void:
 		if liste.is_empty():
 			var point := D.rect(panneau, Rect2(gauche + pas / 2.0 - 5, milieu - 5, 10, 10), Color(Charte.IVOIRE, .3), Charte.RAYON_PILULE)
 			point.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(panneau, gauche + pas / 2.0, haut - 14, Calc._libelle_tranche(t), 18, Charte.IVOIRE_2, 600, pas, HORIZONTAL_ALIGNMENT_CENTER)
+		D.text(panneau, gauche + pas / 2.0, haut - 10, Calc._libelle_tranche(t), 18, Charte.IVOIRE_2, 600, pas, HORIZONTAL_ALIGNMENT_CENTER)

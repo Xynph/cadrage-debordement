@@ -164,7 +164,9 @@ func nation() -> void:
 		if not check(shown("AgendaFenetreCadre"), "La pastille ouvre la petite fenêtre : " + id): continue
 		var score := "%d – %d" % [int(fixture.result.home), int(fixture.result.away)]
 		var captions := texts(node("AgendaFenetreCadre"))
-		check(captions.has(score), "Score égal au moteur %s : %s %s" % [id, score, str(captions)])
+		# Le score est écrit en trois textes (chiffre, tiret, chiffre) dans le nœud RencontreScore.
+		var ecrit := " ".join(texts(node("RencontreScore")))
+		check(ecrit == score, "Score égal au moteur %s : %s %s" % [id, score, ecrit])
 		check(captions.any(func(t: String): return t.contains(long_date(str(fixture.date)))), "Date égale au moteur %s : %s" % [id, long_date(str(fixture.date))])
 		await close_by_escape(id)
 

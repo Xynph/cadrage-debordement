@@ -14,6 +14,7 @@ const G = preload("res://ui/game_skin.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const Bilan = preload("res://ui/immersive08/transfert_bilan.gd")
 const Salary = preload("res://ui/salary_display.gd")
+const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 
 const LIGNE := 70.0
 const FAMILLES := {"Pilier gauche": "Piliers", "Pilier droit": "Piliers", "Talonneur": "Talonneurs", "Deuxième ligne": "2e ligne", "Troisième ligne": "3e ligne", "Numéro 8": "3e ligne",
@@ -94,6 +95,9 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	if conclu and not bilan.is_empty():
 		Bilan.ajouter(cadre, fond, Rect2(zone_recap.position, Vector2(zone_recap.size.x, 502.0)), bilan, libre)
 	_pied(app, cadre, a, accord, conclu, id, player_id)
+	# Accord à signer : la barre montre « avant › après » (masse et joueurs formés).
+	if statut == "a_traiter" and accord.get("salaire") != null and accord.get("saisons") != null:
+		Jauges.apres_signature(app, float(accord.salaire), int(accord.saisons), Jauges.local_de(app, player_id), str(accord.get("arrivee", "immediate")) != "immediate")
 	cadre.set_meta("page", {"etape": "accord", "joueur": player_id, "conclu": conclu})
 
 static func _bandeau(app: Control, cadre: Control, zone: Rect2, a: Dictionary, joueur: Dictionary, conclu: bool) -> void:
