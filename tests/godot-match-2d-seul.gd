@@ -186,7 +186,7 @@ func run() -> void:
 	var images := 0
 	var en_3d := 0
 	var depart := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - depart < 300000 and int(live().get("minute", 0)) < 46 and not live().get("finished", false):
+	while Time.get_ticks_msec() - depart < 300000 and (int(live().get("minute", 0)) < 46 or int(live().get("period", 1)) < 2) and not live().get("finished", false):
 		var scene: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
 		if scene is Dictionary and not app.waiting: await command("match_talk_continue", {"key": scene.key, "phase": scene.phase, "skip": true})
 		view = surface()
@@ -204,7 +204,7 @@ func run() -> void:
 				await command("pause", {"paused": false})
 		await process_frame
 	Engine.time_scale = 1.0
-	check(int(live().get("minute", 0)) >= 46, "le match passe la mi-temps (minute %d)" % int(live().get("minute", 0)))
+	check(int(live().get("minute", 0)) >= 46 and int(live().get("period", 1)) >= 2, "le match passe la mi-temps (minute %d, période %d)" % [int(live().get("minute", 0)), int(live().get("period", 1))])
 	check(images > 30 and en_3d == 0, "aucune image en 3D (%d sur %d)" % [en_3d, images])
 	view = surface()
 	if view != null and view.regie != null:
@@ -213,7 +213,44 @@ func run() -> void:
 		await capture("match-2d-seconde-periode")
 	print("MATCH_2D minute %d, score %s" % [int(live().get("minute", 0)), str(live().get("score", ""))])
 	check(str(p.data.match_highlights) == "integral" and str(p.data.camera) == "action", "réglage enregistré inchangé")
+	await consigne_apres_mi_temps()
+	await sans_projection()
 	finir()
+
+## Chemin du joueur : après la mi-temps, une consigne « Express » part au moteur.
+func consigne_apres_mi_temps() -> void:
+	await wait_command()
+	if not live().get("paused", false): await command("pause", {"paused": true})
+	await settle(20)
+	var view := surface()
+	var express: Node = view.regie.between.get_node_or_null("MatchExpress") if view != null and view.regie != null else null
+	check(express != null and express.bouton.is_visible_in_tree(), "« Express » dans la bande après la mi-temps")
+	if express == null: return
+	app.bridge.sent_commands.clear()
+	express.choisir("bonus")
+	var fin := Time.get_ticks_msec() + 60000
+	while is_instance_valid(express) and not express._memoire().envois.is_empty() and Time.get_ticks_msec() < fin: await process_frame
+	check(is_instance_valid(express) and "set_consignes" in app.bridge.sent_commands and express._memoire().envois.is_empty() and express.allumee() == "bonus",
+		"après la mi-temps, la consigne express part au moteur (%s)" % str(app.last_error))
+
+## Projection du direct indisponible : l'écran 2D reste, jamais de repli sur la scène 3D.
+func sans_projection() -> void:
+	await wait_command()
+	var view := surface()
+	if view == null or view.regie == null:
+		check(false, "direct à l'écran pour le repli")
+		return
+	var sans: Dictionary = live().duplicate()
+	sans.erase("direct")
+	sans["directError"] = "projection coupée (contrôle)"
+	var modele: Dictionary = app.model.duplicate()
+	modele["live"] = sans
+	view.update_frame(modele)
+	await settle(10)
+	check(view.regie.between.is_visible_in_tree() and view.get("_viewport").render_target_update_mode == SubViewport.UPDATE_DISABLED,
+		"sans projection du direct : l'écran 2D reste")
+	view.update_frame(app.model)
+	await settle(4)
 
 func finir() -> void:
 	print("MATCH_2D fin : %d contrôles, %d échec(s)" % [checks, failures.size()])

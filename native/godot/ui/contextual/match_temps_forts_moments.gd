@@ -216,6 +216,7 @@ func _vers_inter() -> void:
 	# filmé dans l'axe coupait vers la caméra de tribune, sur le ballon derrière les poteaux, loin des joueurs
 	# (pelouse vide pendant le fondu, films du 26/11). Relâché une fois l'écran intermédiaire opaque.
 	if cadrage != null:
+		cadrage.fige = true
 		if _fondu != null and _fondu.is_valid(): _fondu.chain().tween_callback(_relacher_cadrage)
 		else: _relacher_cadrage()
 	between.repeindre()
