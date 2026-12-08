@@ -218,8 +218,10 @@ static func _droite_dispo(v: Control, d: Control) -> void:
 		var jj: Dictionary = prog[i]
 		var z := o.zone(d, 44 + (i % 3) * (cw + 14.0), y + floori(i / 3.0) * 74.0, cw, 64, func() -> void: Fenetres.joueur(v, jj), "RecapProgression_" + str(jj.get("id", "")), 999)
 		o.aplat(z, 0, 0, cw, 64, Charte.PANNEAU_2, 999)
-		o.portrait(z, 10, 10, 44, jj, Color.TRANSPARENT, 0)
-		o.texte(z, Outils.nom_famille(str(jj.get("name", ""))), Outils.BARLOW, 24, Charte.CREME, 62, 32 - o.hauteur(Outils.BARLOW, 24) * 0.5, 108)
+		# 1280 : la police minimale élargit les noms, le portrait leur laisse la place.
+		var compact := o.k < 0.6
+		if not compact: o.portrait(z, 10, 10, 44, jj, Color.TRANSPARENT, 0)
+		o.texte(z, Outils.nom_famille(str(jj.get("name", ""))), Outils.BARLOW, 24, Charte.CREME, 18 if compact else 62, 32 - o.hauteur(Outils.BARLOW, 24) * 0.5, 156 if compact else 108)
 		var lt := Outils.lettres_saison(jj)
 		if int(lt.debut) >= 0 and int(lt.fin) >= 0:
 			o.lettre_cent(z, 176, 14, int(lt.debut), 60, 36, 24)

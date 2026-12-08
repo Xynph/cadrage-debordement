@@ -194,7 +194,7 @@ static func _contrats(v: Control, d: Control, y: float) -> void:
 	var zt := o.zone(d, 60 + wt, y + 4, wn, 44, func() -> void: Fenetres.liste_joueurs(v, "Contrats", "CONTRATS QUI EXPIRENT", contrats, Charte.MORAL), "RecapContratsListe", 999)
 	o.pilule(zt, 0, 0, mot_nb, Charte.PANNEAU_3, Charte.CREME, 22, "gens", 44)
 	y += 52.0
-	o.texte(d, Outils.legende_matchs("tout").to_upper(), Outils.BARLOW_GRAS, 19, Charte.GRIS_VERT, 450, y, 160, HORIZONTAL_ALIGNMENT_CENTER, 1)
+	o.texte(d, Outils.legende_matchs("tout").to_upper(), Outils.BARLOW_GRAS, 19, Charte.GRIS_VERT, 406, y, 240, HORIZONTAL_ALIGNMENT_CENTER, 1)
 	y += 26.0
 	# Une page de contrats ; la dernière ligne « +N autres » passe aux suivants (tous se décident ici).
 	var place := maxi(2, int((1224.0 - y) / 70.0))

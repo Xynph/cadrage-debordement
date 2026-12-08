@@ -47,7 +47,8 @@ static func joueurs(v: Control, p: Control) -> void:
 	perimetre.name = "RecapMurPerimetre"
 	o.aplat(d, 610, 345, 406, 2, Charte.FILET)
 	var cols := [["M", 636], ["MOY.", 706], ["ESS.", 782], ["PTS", 852], ["HDM", 920], ["PROG.", 990]]
-	for c: Array in cols: o.texte(d, str(c[0]), Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, float(c[1]) - 30, 350, 60, HORIZONTAL_ALIGNMENT_CENTER, 1)
+	# 68 de large : à 1280 le texte plancher (13 px) ne tient plus dans 60.
+	for c: Array in cols: o.texte(d, str(c[0]), Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, float(c[1]) - 34, 350, 68, HORIZONTAL_ALIGNMENT_CENTER, 1)
 	o.texte(d, "JOUEUR", Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, 130, 350, 0, HORIZONTAL_ALIGNMENT_LEFT, 1)
 	var hl := clampf(840.0 / maxf(1.0, liste.size()), 56.0, 84.0)
 	var y := 382.0
