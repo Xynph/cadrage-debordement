@@ -301,13 +301,29 @@ func preparation(suffixe: String) -> void:
 		print("ETOILES_FICHE : pas de joueurs adverses à surveiller dans cette carrière")
 		return
 	check(app.root_content.find_children("PreparationThreatStars*", "Control", true, false).is_empty(), "Préparation : plus d'étoiles")
+	# La fiche du club adverse porte la lettre du terrain : on l'attend avant de comparer.
+	var club_id := int(app.model.decisions.preparation.get("opponent", {}).get("id", -1))
+	var Fiche = load("res://ui/immersive08/club_sheet_canvas.gd")
+	for i in 240:
+		if not Fiche.cached(app, club_id).is_empty(): break
+		await process_frame
+	await settle(30)
+	var effectif := {}
+	for joueur: Dictionary in Fiche.cached(app, club_id).get("squad", []): effectif[str(joueur.get("id", ""))] = joueur
+	check(not effectif.is_empty(), "Préparation : fiche du club adverse reçue")
 	for i in mini(3, menaces.size()):
 		var m: Dictionary = menaces[i]
-		# Danger publié seulement, en LETTRE : note au poste si connue, sinon Niveau estimé d'après l'observation, sinon
-		# « ? » (jamais une valeur cachée, jamais un chiffre).
+		# Une seule lettre par joueur (règle du 04/12/2026) : celle du terrain, d'après la fiche de son club ; sinon la
+		# note publiée par le dossier ; « ? » seulement sans aucune note (jamais une valeur cachée, jamais un chiffre).
 		var connue: bool = m.get("note") is int or m.get("note") is float
 		var attendu := Notation.texte_note(Notation.lettre_note(app.model, m, float(m.note) if connue else -1.0, false, "poste" if connue else "niveau"))
 		if not connue and Savoir.bounds(m, "rating").is_empty(): attendu = "?"
+		var du_terrain := Notation.texte_note(Notation.lettre_champ(effectif.get(str(m.get("id", "")), {}), "rating", false, app.model)) if effectif.has(str(m.get("id", ""))) else "?"
+		if du_terrain != "?": attendu = du_terrain
+		for case: Node in app.find_children("PreparationTheirXICell*Lettre", "Control", true, false):
+			var lien := app.find_child("PreparationTheirXIName_" + str(case.name).trim_prefix("PreparationTheirXICell").trim_suffix("Lettre"), true, false)
+			if lien != null and str(lien.get_meta("entity_id", "")) == str(m.get("id", "")):
+				check(str(case.get_meta("lettre", "")) == attendu, "Préparation : même lettre sur le terrain et la carte du joueur %d" % i)
 		var pastille := named("PreparationThreatLevel%d" % i)
 		check(pastille != null and str(pastille.get_meta("valeur", "")) == attendu and str(pastille.get_meta("lettre", "")) == attendu, "Préparation : pastille du joueur %d = %s" % [i, attendu])
 		if pastille != null:

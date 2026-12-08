@@ -98,18 +98,28 @@ func _poser_phase(live: Dictionary) -> void:
 	_ajuster_phase()
 
 ## L'état du jeu tient dans sa place de la bande des commandes (bouton « Banc » ajouté le 24/11) : la police baisse un
-## peu plutôt que de couper le mot (« En paus »).
+## peu plutôt que de couper le mot (« En paus ») ; sans place même ainsi (noms de clubs longs), il se retire.
 func _ajuster_phase() -> void:
-	if not is_instance_valid(phase) or phase.size.x <= 1.0: return
+	if not is_instance_valid(phase): return
+	var barre := phase.get_parent() as HBoxContainer
+	if barre == null or barre.size.x <= 1.0: return
 	if not phase.has_meta("taille_base"): phase.set_meta("taille_base", phase.get_theme_font_size("font_size"))
 	if not phase.resized.is_connected(_ajuster_phase): phase.resized.connect(_ajuster_phase)
 	var base := int(phase.get_meta("taille_base"))
 	var cadre: StyleBox = phase.get_theme_stylebox("normal")
-	var place := phase.size.x - (cadre.get_margin(SIDE_LEFT) + cadre.get_margin(SIDE_RIGHT) if cadre != null else 0.0)
+	# Place laissée par les commandes (calculée sans l'état lui-même, qu'il soit affiché ou retiré).
+	var place := barre.size.x - (cadre.get_margin(SIDE_LEFT) + cadre.get_margin(SIDE_RIGHT) if cadre != null else 0.0)
+	var ecart := barre.get_theme_constant("separation")
+	for autre: Node in barre.get_children():
+		var c := autre as Control
+		if c != null and c != phase and c.visible and not c.is_queued_for_deletion(): place -= c.get_combined_minimum_size().x + ecart
+	# Le fond des commandes avance à gauche d'Équipe : la case de l'état s'arrête avant lui.
+	if barre.has_meta("debord_fond"): place -= maxf(0.0, float(barre.get_meta("debord_fond")) - ecart)
 	var police: Font = phase.get_theme_font("font")
 	var taille := base
 	while taille > maxi(12, roundi(base * 0.6)) and police.get_string_size(phase.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > place: taille -= 1
 	if phase.get_theme_font_size("font_size") != taille: phase.add_theme_font_size_override("font_size", taille)
+	phase.visible = police.get_string_size(phase.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x <= place + 1.0
 
 ## Pied : la vitesse de l'horloge (dans Réglages) et où trouver les autres matchs (menu Plus).
 func _poser_pied() -> void:
