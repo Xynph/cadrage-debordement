@@ -1,0 +1,12 @@
+== suites (1) (code 1)
+ECHEC : consignes toutes envoyées
+ECHEC : après la mi-temps, recliquer rend les réglages d'avant ["rythme=rapide au lieu de normal", "relance=relancer au lieu de selon", "piedJeu=moins au lieu de normal", "maul=souvent au lieu de selon", "penalites=touch au lieu de auto"]
+SCRIPT ERROR: Invalid call. Nonexistent function 'liste_ouverte' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'allumee' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'liste_ouverte' in base 'Nil'.
+ECHEC : « MatchExpress_ballon » cliquable
+ECHEC : consignes toutes envoyées
+SCRIPT ERROR: Invalid call. Nonexistent function '_memoire' in base 'Nil'.
+ECHEC : jeu commencé, rien en attente (45, { "piedJeu": "normal" })
+ECHEC : sans attente : aucun sablier ({ "piedJeu": "normal", "penalites": "auto", "maul": "selon" })
+::error file=tests/godot-consignes-express.cjs::Godot : ECHEC (1), durée 675 s, limite 1200s

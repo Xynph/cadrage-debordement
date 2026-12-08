@@ -1,0 +1,553 @@
+[... tronqué : 106588 octets, fin conservée ...]
+e] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 56.5 kind=live min=5.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err=Une décision est déjà en cours. Cette nouvelle action n'a pas été retenue ; réessaie après sa réponse. derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 57.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 57.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 57.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 58.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 58.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 59.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 59.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 60.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 60.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 61.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=6 envois=7 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 61.8
+CONSIGNES_EXPRESS TRACE 62.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=6 envois=7 enRoute=finDeMatch] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 62.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=5 envois=6 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 62.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=5 envois=6 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 62.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=4 envois=5 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 63.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=4 envois=5 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 63.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 64.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 64.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=2 envois=3 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 64.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=2 envois=3 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 65.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=1 envois=2 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 65.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=1 envois=2 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 65.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=0 envois=1 enRoute=discipline] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 66.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=0 envois=1 enRoute=discipline] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 66.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=points aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 67.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=1 envois=2 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 67.8
+CONSIGNES_EXPRESS TRACE 68.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=1 envois=2 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 68.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=discipline] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 68.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=discipline] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 68.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 70.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=camp aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 70.3
+CONSIGNES_EXPRESS TRACE 70.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=camp aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 70.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=camp aEnv=2 envois=3 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 71.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=camp aEnv=2 envois=3 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 71.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=camp aEnv=1 envois=2 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 72.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=camp aEnv=1 envois=2 enRoute=touche] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 72.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=camp aEnv=0 envois=1 enRoute=coupsEnvoi] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 72.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=camp aEnv=0 envois=1 enRoute=coupsEnvoi] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 72.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 73.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 73.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 75.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=1 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 75.8
+CONSIGNES_EXPRESS TRACE 76.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=1 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 76.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 76.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 77.0
+CONSIGNES_EXPRESS TRACE 77.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 77.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=2 envois=3 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 78.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=2 envois=3 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 78.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=1 envois=2 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 78.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=1 envois=2 enRoute=touche] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 78.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=coupsEnvoi] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 79.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=coupsEnvoi] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 79.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 80.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 80.4
+CONSIGNES_EXPRESS TRACE 80.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 80.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=2 envois=3 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 81.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=2 envois=3 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 81.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=1 envois=2 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 82.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=1 envois=2 enRoute=touche] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 82.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=1 enRoute=coupsEnvoi] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 82.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=1 enRoute=coupsEnvoi] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 82.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 83.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 83.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 85.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=4 envois=5 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 85.2
+CONSIGNES_EXPRESS TRACE 85.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=4 envois=5 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 85.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 86.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=3 envois=4 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 86.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=2 envois=3 enRoute=coupsEnvoi] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 86.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=2 envois=3 enRoute=coupsEnvoi] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 87.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=1 envois=2 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 87.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=1 envois=2 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 87.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=0 envois=1 enRoute=discipline] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 88.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=0 envois=1 enRoute=discipline] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 88.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 89.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=1 envois=2 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 89.2
+CONSIGNES_EXPRESS TRACE 89.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=1 envois=2 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 89.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=discipline] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 90.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=discipline] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 90.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 90.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 91.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 91.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 92.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS clics_et_liste fini à 97 s
+CONSIGNES_EXPRESS TRACE envoye() 97.9
+CONSIGNES_EXPRESS TRACE 99.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 99.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 99.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 100.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 100.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 101.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 101.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 102.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 102.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 102.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 102.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 103.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 103.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 103.4
+CONSIGNES_EXPRESS TRACE envoye() 103.6
+CONSIGNES_EXPRESS TRACE 103.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 104.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 104.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 105.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 105.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 106.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 106.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 107.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 107.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 108.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 108.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 108.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 109.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 110.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 110.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 110.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 110.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=7 envois=7 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 110.9
+CONSIGNES_EXPRESS TRACE 111.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=7 envois=7 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 111.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=6 envois=7 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 111.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=6 envois=7 enRoute=finDeMatch] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 112.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=5 envois=6 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 112.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=5 envois=6 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 112.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=4 envois=5 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 113.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=4 envois=5 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 113.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 114.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 114.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=2 envois=3 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 114.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=2 envois=3 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 114.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=1 envois=2 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 115.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=1 envois=2 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 115.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=0 envois=1 enRoute=discipline] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 116.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=0 envois=1 enRoute=discipline] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 116.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 116.4
+CONSIGNES_EXPRESS TRACE 116.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=points aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 117.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 117.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=points aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 118.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=points aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 118.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 119.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 119.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 119.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 120.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 120.3
+CONSIGNES_EXPRESS TRACE 120.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 120.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 121.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 122.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 122.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 122.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 122.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 123.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 123.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 125.9
+CONSIGNES_EXPRESS TRACE 126.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 126.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 127.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 127.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 128.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 128.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 129.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 129.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 129.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 130.4 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 130.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 131.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 132.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 132.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 133.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 133.6
+CONSIGNES_EXPRESS TRACE 133.8 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 134.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 134.5 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 134.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 135.2 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 135.3 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 135.9 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 136.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 136.6 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 136.7 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 137.0 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 137.5 kind=live min=5.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 138.1 kind=live min=5.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 138.7 kind=live min=5.0 paused=true fin=false talk=- arret=carton-10 etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 139.0 kind=live min=5.0 paused=true fin=false talk=- arret=carton-10 etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 139.5 kind=live min=5.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 139.7 kind=live min=5.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 139.9 kind=live min=5.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued=pause discrets=0
+CONSIGNES_EXPRESS TRACE 140.2 kind=live min=6.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 140.9 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 141.3
+CONSIGNES_EXPRESS TRACE 141.6 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 142.1 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 142.5 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 143.0 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 143.4 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 143.8 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 144.3 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 144.8 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 145.2 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 145.6 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 146.0 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 146.5 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 147.3 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 147.9 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=4 envois=5 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 148.2 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=ballon aEnv=4 envois=5 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 148.3 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=ballon aEnv=4 envois=5 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 148.4 kind=live min=6.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=ballon aEnv=3 envois=4 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 149.1 kind=live min=6.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=3 envois=4 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 149.1
+CONSIGNES_EXPRESS TRACE 149.3 kind=live min=6.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=3 envois=4 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 149.8 kind=live min=6.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=3 envois=4 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 149.8 kind=live min=6.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=2 envois=3 enRoute=rucks] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 150.9 kind=live min=7.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=ballon aEnv=2 envois=3 enRoute=rucks] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 151.1 kind=live min=7.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=2 envois=3 enRoute=rucks] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 151.2 kind=live min=7.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=2 envois=3 enRoute=rucks] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 151.3 kind=live min=7.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=1 envois=2 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 152.2 kind=live min=8.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=ballon aEnv=1 envois=2 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 152.4 kind=live min=8.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=1 envois=2 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 152.6 kind=live min=8.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=1 envois=2 enRoute=touche] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 152.7 kind=live min=8.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=1 enRoute=melee] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 153.7 kind=live min=9.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=1 enRoute=melee] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 153.9 kind=live min=9.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=1 enRoute=melee] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 154.1 kind=live min=9.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=1 enRoute=melee] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 154.2 kind=live min=9.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 155.1 kind=live min=10.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 155.3 kind=live min=10.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 155.5 kind=live min=10.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued=pause discrets=0
+CONSIGNES_EXPRESS TRACE 155.9 kind=live min=11.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 156.5 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 156.9
+CONSIGNES_EXPRESS TRACE 157.2 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 157.7 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 158.1 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 158.5 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 159.0 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 159.5 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 159.9 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 160.4 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 160.8 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 161.2 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS pendant_envoi fini à 161 s
+CONSIGNES_EXPRESS TRACE envoye() 161.9
+CONSIGNES_EXPRESS TRACE 162.0 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 162.6
+CONSIGNES_EXPRESS TRACE 162.6 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=6 envois=6 enRoute=] queued=set_consignes discrets=0
+CONSIGNES_EXPRESS TRACE 163.1 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=6 envois=6 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 163.2 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 163.8 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 164.5 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 164.6 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 165.3 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 165.4 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 166.0 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 166.1 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 166.7 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 166.8 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 167.4 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 167.5 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 168.1 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 168.2 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 168.4
+CONSIGNES_EXPRESS TRACE 168.8 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 169.3 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 169.6 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 170.1 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 170.5 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 171.0 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 171.4 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 171.9 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 172.3 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 172.9 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 173.3 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 173.7 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 174.6 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 174.7 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 175.3 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 175.5
+CONSIGNES_EXPRESS TRACE 175.5 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=camp aEnv=4 envois=4 enRoute=] queued=set_consignes discrets=0
+CONSIGNES_EXPRESS TRACE 176.0 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=camp aEnv=4 envois=4 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 176.1 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=camp aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 176.7 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 177.4 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=3 envois=4 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 177.5 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=2 envois=3 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 178.1 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=2 envois=3 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 178.2 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=1 envois=2 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 178.9 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=1 envois=2 enRoute=touche] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 178.9 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=1 enRoute=coupsEnvoi] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 179.7 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=1 enRoute=coupsEnvoi] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 179.8 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 179.9
+CONSIGNES_EXPRESS TRACE 180.3 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 180.9 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 181.2 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 181.7 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 182.1 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 182.6 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 183.0 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 183.4 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=camp aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 184.2
+CONSIGNES_EXPRESS TRACE 184.3 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 184.4 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err=Consigne inconnue. derr=<null> mem[id= aEnv=0 envois=1 enRoute=touche] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 184.5 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err=Consigne inconnue. derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 185.7 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err=Consigne inconnue. derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 186.6 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS ordre_et_refus fini à 186 s
+CONSIGNES_EXPRESS TRACE 187.6 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=4 envois=5 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 187.6
+CONSIGNES_EXPRESS TRACE 188.0 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=4 envois=5 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 188.1 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=3 envois=4 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 188.7 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=3 envois=4 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 188.7 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=2 envois=3 enRoute=rucks] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 189.3 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=2 envois=3 enRoute=rucks] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 189.4 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=1 envois=2 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 190.0 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=1 envois=2 enRoute=touche] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 190.1 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=1 enRoute=melee] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 190.9 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=1 enRoute=melee] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 190.9 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS arret_de_jeu fini à 192 s
+CONSIGNES_EXPRESS TRACE 192.2 kind=live min=11.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 192.8 kind=live min=11.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 193.0 kind=live min=11.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 193.5 kind=live min=12.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 193.6 kind=live min=12.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 194.1 kind=live min=12.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 195.3 kind=live min=12.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 195.7 kind=live min=12.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 196.0 kind=live min=12.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 196.5 kind=live min=13.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 196.7 kind=live min=13.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 197.3 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 208.2 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=4 envois=5 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 208.5
+CONSIGNES_EXPRESS TRACE 208.7 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=4 envois=5 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 208.8 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=3 envois=4 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 209.5 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=3 envois=4 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 209.7 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=2 envois=3 enRoute=rucks] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 210.3 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=2 envois=3 enRoute=rucks] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 210.4 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=1 envois=2 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 211.1 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=1 envois=2 enRoute=touche] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 211.2 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=melee] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 211.8 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=melee] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 212.0 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 212.5 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 212.8
+CONSIGNES_EXPRESS TRACE 213.0 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 213.1 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 213.8 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 214.0 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 214.5 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 214.6 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 215.3 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 215.4 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 216.0 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 216.2 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 216.8 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 217.0 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 217.3
+CONSIGNES_EXPRESS TRACE 217.5 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=7 envois=8 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 218.0 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=7 envois=8 enRoute=finDeMatch] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 218.1 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=6 envois=7 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 218.8 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=6 envois=7 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 219.0 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=5 envois=6 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 219.6 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=5 envois=6 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 219.8 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=4 envois=5 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 220.4 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=4 envois=5 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 220.5 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=3 envois=4 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 221.1 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=3 envois=4 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 221.3 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=2 envois=3 enRoute=rucks] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 221.9 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=2 envois=3 enRoute=rucks] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 222.1 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=1 envois=2 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 222.7 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=1 envois=2 enRoute=touche] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 222.9 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=1 enRoute=melee] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 223.4 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=1 enRoute=melee] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 223.6 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 226.1 kind=live min=13.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 226.6 kind=live min=13.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 226.8 kind=live min=13.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS touches fini à 227 s
+CONSIGNES_EXPRESS TRACE 227.4 kind=live min=14.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 227.4 kind=live min=14.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 228.8 kind=live min=15.0 paused=false fin=false talk=- arret=- etat=1 btw=false wait=false cmd=tick err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 235.1 kind=live min=15.0 paused=false fin=false talk=- arret=- etat=1 btw=false wait=true cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 235.7 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=ballon aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS temps fort 3D : true, minute 15
+CONSIGNES_EXPRESS TRACE 247.3 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=7 envois=8 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 247.8 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=7 envois=8 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 247.8
+CONSIGNES_EXPRESS TRACE 248.4 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=6 envois=7 enRoute=rucks] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 248.9 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=6 envois=7 enRoute=rucks] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 249.3 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=touche] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 250.3 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=touche] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 250.8 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=melee] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 251.3 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=melee] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 251.8 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 252.3 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=finDeMatch] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 252.7 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 253.3 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 253.8 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 254.3 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 254.9 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 255.3 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 255.7 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS trois_d fini à 273 s
+CONSIGNES_EXPRESS TRACE 274.9 kind=live min=15.0 paused=true fin=false talk=- arret=- etat=1 btw=false wait=true cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 275.4 kind=live min=15.0 paused=false fin=false talk=- arret=- etat=1 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 278.8 kind=live min=15.0 paused=false fin=false talk=- arret=- etat=2 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 279.3 kind=live min=15.0 paused=false fin=false talk=- arret=- etat=2 btw=false wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 279.9 kind=live min=16.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 280.0 kind=live min=16.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 280.6 kind=live min=17.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 280.7 kind=live min=17.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 281.4 kind=live min=18.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 281.6 kind=live min=18.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 282.1 kind=live min=19.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 282.1 kind=live min=19.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 283.0 kind=live min=20.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 283.1 kind=live min=20.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 283.6 kind=live min=21.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 283.7 kind=live min=21.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 284.5 kind=live min=22.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 284.6 kind=live min=22.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 285.1 kind=live min=23.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 285.3 kind=live min=23.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 286.1 kind=live min=24.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 286.2 kind=live min=24.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 286.7 kind=live min=25.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 286.8 kind=live min=25.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 287.7 kind=live min=26.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 287.8 kind=live min=26.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 288.3 kind=live min=27.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 288.4 kind=live min=27.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 289.2 kind=live min=28.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 289.3 kind=live min=28.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 290.0 kind=live min=29.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 290.1 kind=live min=29.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 290.8 kind=live min=30.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 290.9 kind=live min=30.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 291.4 kind=live min=31.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 291.5 kind=live min=31.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 292.3 kind=live min=32.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 292.4 kind=live min=32.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 292.9 kind=live min=33.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 293.0 kind=live min=33.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 293.9 kind=live min=34.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 294.0 kind=live min=34.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 294.5 kind=live min=35.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 294.6 kind=live min=35.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 295.4 kind=live min=36.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 295.5 kind=live min=36.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 296.0 kind=live min=37.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 296.1 kind=live min=37.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 296.9 kind=live min=38.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 297.0 kind=live min=38.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 297.7 kind=live min=39.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 297.8 kind=live min=39.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 298.7 kind=live min=40.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 298.8 kind=live min=40.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 299.3 kind=live min=41.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 299.4 kind=live min=41.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 300.2 kind=live min=42.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 300.3 kind=live min=42.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 300.9 kind=live min=43.0 paused=true fin=false talk=half arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 301.2 kind=live min=43.0 paused=true fin=false talk=half arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 301.6 kind=live min=43.0 paused=true fin=false talk=half arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS seconde mi-temps, minute 43
+CONSIGNES_EXPRESS TRACE 303.5 kind=live min=43.0 paused=true fin=false talk=half arret=- etat=3 btw=false wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 309.7 kind=locker min=43.0 paused=true fin=false talk=half arret=- etat=- btw=- wait=false cmd=pause err= derr=<null> mem[-] queued= discrets=0
+CONSIGNES_EXPRESS TRACE envoye() 310.0
+CONSIGNES_EXPRESS TRACE envoye() 430.8
+CONSIGNES_EXPRESS mi_temps fini à 552 s
+CONSIGNES_EXPRESS nouveau_match fini à 552 s
+CONSIGNES_EXPRESS TRACE 553.5 kind=locker min=43.0 paused=true fin=false talk=half arret=- etat=- btw=- wait=true cmd=match_talk_continue err= derr=<null> mem[-] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 555.0 kind=live min=43.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=match_talk_continue err= derr=<null> mem[id= aEnv=4 envois=5 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 555.1 kind=live min=43.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id= aEnv=4 envois=5 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 555.5 kind=live min=43.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id= aEnv=4 envois=5 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 555.6 kind=live min=43.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id= aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 556.7 kind=live min=44.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=false cmd=tick err= derr=<null> mem[id= aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 556.8 kind=live min=44.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id= aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 557.0 kind=live min=44.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id= aEnv=3 envois=4 enRoute=relance] queued=pause discrets=1
+CONSIGNES_EXPRESS TRACE 557.0 kind=live min=44.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=tick err= derr=<null> mem[id= aEnv=3 envois=4 enRoute=relance] queued=pause discrets=0
+CONSIGNES_EXPRESS TRACE 558.1 kind=live min=45.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id= aEnv=3 envois=4 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 558.2 kind=live min=45.0 paused=false fin=false talk=- arret=- etat=0 btw=true wait=true cmd=pause err= derr=<null> mem[id= aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 558.7 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 559.3 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 559.4 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=1 envois=2 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 560.3 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=1 envois=2 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 560.4 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 561.0 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=0 envois=1 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 561.1 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id= aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 562.3 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=1
+CONSIGNES_EXPRESS TRACE envoye() 562.4
+CONSIGNES_EXPRESS TRACE 562.8 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=5 envois=6 enRoute=finDeMatch] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 562.9 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 563.5 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=4 envois=5 enRoute=rythme] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 563.5 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 564.2 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=3 envois=4 enRoute=relance] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 564.3 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 565.0 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=2 envois=3 enRoute=piedJeu] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 565.1 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 565.8 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=1 envois=2 enRoute=maul] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 565.9 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=1
+CONSIGNES_EXPRESS TRACE 566.6 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=1 enRoute=penalites] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 566.7 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=pause err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 573.7 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 574.2 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 575.1 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 575.5 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 580.7 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 581.3 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 582.3 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 582.8 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 583.7 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=true cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS TRACE 584.1 kind=live min=45.0 paused=true fin=false talk=- arret=- etat=0 btw=true wait=false cmd=set_consignes err= derr=<null> mem[id=bonus aEnv=0 envois=0 enRoute=] queued= discrets=0
+CONSIGNES_EXPRESS fenetre_en_attente fini à 585 s
+CONSIGNES_EXPRESS checks=180 failures=6
+  - consignes toutes envoyées
+  - après la mi-temps, recliquer rend les réglages d'avant ["rythme=rapide au lieu de normal", "relance=relancer au lieu de selon", "piedJeu=moins au lieu de normal", "maul=souvent au lieu de selon", "penalites=touch au lieu de auto"]
+  - « MatchExpress_ballon » cliquable
+  - consignes toutes envoyées
+  - jeu commencé, rien en attente (45, { "piedJeu": "normal" })
+  - sans attente : aucun sablier ({ "piedJeu": "normal", "penalites": "auto", "maul": "selon" })
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ECHEC : consignes toutes envoyées
+ECHEC : après la mi-temps, recliquer rend les réglages d'avant ["rythme=rapide au lieu de normal", "relance=relancer au lieu de selon", "piedJeu=moins au lieu de normal", "maul=souvent au lieu de selon", "penalites=touch au lieu de auto"]
+SCRIPT ERROR: Invalid call. Nonexistent function 'liste_ouverte' in base 'Nil'.
+          at: ouvrir_liste (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-consignes-express.gd:186)
+SCRIPT ERROR: Invalid call. Nonexistent function 'allumee' in base 'Nil'.
+          at: allumee_est (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-consignes-express.gd:214)
+SCRIPT ERROR: Invalid call. Nonexistent function 'liste_ouverte' in base 'Nil'.
+          at: ouvrir_liste (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-consignes-express.gd:186)
+ECHEC : « MatchExpress_ballon » cliquable
+ECHEC : consignes toutes envoyées
+SCRIPT ERROR: Invalid call. Nonexistent function '_memoire' in base 'Nil'.
+          at: nouveau_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-consignes-express.gd:711)
+ECHEC : jeu commencé, rien en attente (45, { "piedJeu": "normal" })
+ECHEC : sans attente : aucun sablier ({ "piedJeu": "normal", "penalites": "auto", "maul": "selon" })
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-consignes-express.cjs user_s=1966.32 system_s=40.96 wall_s=674.35 cpu_pct=297% max_rss_kb=2802640
+::error file=tests/godot-consignes-express.cjs::Godot : ECHEC (1), durée 675 s, limite 1200s
+::endgroup::
