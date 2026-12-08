@@ -71,11 +71,14 @@ func run() -> void:
 	if rows != null:
 		for row: Node in rows.find_children("*", "Button", true, false):
 			if row.get_meta("player_id", "") == id:
-				badge = row.find_child("RosterBadgeOuvrir_Suspendu", true, false) as Button
+				badge = row.find_child("SanteInfo_" + str(id).validate_node_name(), true, false) as Button
 				if badge != null: break
 	check(badge != null, "Effectif : pastille Suspendu sur la ligne du joueur")
 	if badge != null:
 		badge.pressed.emit()
+		await settle()
+		check(app.find_child("SanteMatchs", true, false) != null and app.find_child("SanteFiche", true, false) != null, "Effectif : petite fenêtre du suspendu (matchs restants)")
+		if app.find_child("SanteFiche", true, false) != null: (app.find_child("SanteFiche", true, false) as Button).pressed.emit()
 		await settle()
 		var hero := named("PlayerHeroAvailability") as Label
 		check(hero != null and "Suspendu" in hero.text, "Fiche : statut Suspendu dans le bandeau")
