@@ -3,10 +3,10 @@ const fs=require('node:fs'),path=require('node:path');
 const registry=require('./staff-registry.json');
 const worldRegistry=require('./world-staff-registry.json');
 const completion=require('./staff-completion.cjs');
-// Présentation des fonctions : certains intitulés du registre (et des anciennes sauvegardes, qui les ont recopiés) citent un
-// vrai club ou abrègent une vraie compétition. Les données restent intactes (validation et rejeu identiques) ; seul le libellé affiché est remplacé. Les
+// Présentation des fonctions : d'anciennes sauvegardes ont recopié des intitulés d'un registre antérieur, propres à une
+// organisation. Leurs données restent intactes (validation et rejeu identiques) ; seul le libellé affiché est remplacé. Les
 // intitulés d'origine sont reconnus par leur empreinte (sha256 tronqué), jamais écrits en clair ici.
-const ROLES_AFFICHES=Object.freeze({'b30cf94a96508d9d':'Defence and Transition Coach','719d8d6a0d3ef5b7':'Head of the Academy','1b3be261049c4b6c':'Skills and Transition Coach','0469affa13a1f0e9':'Head Coach','9d7e901a071e5ff5':'Attack Coach','0fe5f39c51e25f19':'Assistant Strength & Conditioning Coach'});
+const ROLES_AFFICHES=Object.freeze({'b30cf94a96508d9d':'Defence and Transition Coach','719d8d6a0d3ef5b7':'Head of the Academy','1b3be261049c4b6c':'Skills and Transition Coach','0469affa13a1f0e9':'Head Coach','9d7e901a071e5ff5':'Attack Coach','0fe5f39c51e25f19':'Assistant Strength & Conditioning Coach','9ac0a6ee97221859':'Assistant Strength & Conditioning Coach','8cc7feb3343ae0bf':'Responsable de la détection – Entraîneur adjoint','86c113ba56933a4f':'Entraîneur adjoint – Responsable des rucks et attitudes au contact','8e9d49ca3d9f1471':'PERFORMANCE ANALYST','aa287da9b4dfe91e':'Personal Development Manager','06d1ac97e7aedcad':'Player Development Manager','8c0194b50b898dcb':'Assistant Analyst'});
 const roleAffiche=r=>typeof r==='string'?(ROLES_AFFICHES[require('node:crypto').createHash('sha256').update(r).digest('hex').slice(0,16)]??r):r;
 function presenterRoles(model){for(const team of model.staff?.teams||[])for(const p of team.members||[]){if(p.roleLabel!==undefined)p.roleLabel=roleAffiche(p.roleLabel);if(p.role!==undefined)p.role=roleAffiche(p.role);}return model;}
 const COMMON_ID='rugby-common-2026-10-31-v1';

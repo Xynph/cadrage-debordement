@@ -67,13 +67,13 @@ const NOMS={
  assert.equal(v4.competitionIdentityVersion,1,'v4 inchangé');
 }
 
-// Intitulé de staff qui abrégeait une vraie compétition : présenté sans l’abréviation, donnée du registre intacte.
+// Intitulé de staff qui abrégeait une vraie compétition : l’abréviation n’est plus ni dans le registre ni à l’écran.
 {
  const staff=require('../native/engine/staff.cjs'),membre='staff:67:0538a1475ac7f8dd';
  const brut=staff.forDatabase(registry.id).registry.clubs.flatMap(c=>c.members).find(p=>p.id===membre);
  const vu=staff.project({meta:{mode:'world',database:{id:registry.id},catalogue:[]}}).staff.teams.flatMap(t=>t.members).find(p=>p.id===membre);
  assert.equal(vu.role,'Assistant Strength & Conditioning Coach');
- assert.notEqual(brut.role,vu.role,'registre non modifié');
+ assert.equal(brut.role,vu.role,'registre générique');
 }
 
 // 3. Carrière réelle, comparée à sa jumelle sans pack.
