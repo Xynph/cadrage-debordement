@@ -83,6 +83,8 @@ func run() -> void:
 	await ouvrir("formation")
 	check(app.root_content.find_child("AcademyShortcuts", true, false) != null, "Raccourcis derrière un « ? »")
 	await ouvrir("vestiaire")
-	check(app.root_content.find_child("ChapterInfo", true, false) != null, "Règle des entretiens derrière un « i »")
+	# « La carte des liens » (#1669) : la règle des duos est dans le « i » de la carte DUO.
+	var regle := app.root_content.find_child("DuoInfo", true, false) as Control
+	check(regle != null and regle.is_visible_in_tree() and regle.tooltip_text.contains("mentorat exige le relais"), "Règle des entretiens derrière un « i »")
 	print("PHRASES_LOT3 ", JSON.stringify({"checks": checks, "failures": failures, "destinations": destinations}))
 	quit(0 if failures.is_empty() else 1)

@@ -163,6 +163,10 @@ func run() -> void:
 	check(cle_courante() == "stage" and g.index == 2, "Le guide avance : pas 3 MAINTENANT, le stage (" + cle_courante() + ")")
 	check(reprise_ouverte(), "Pas 3 : on reste sur « La reprise »")
 	await cible_reprise("stage")
+	# L'amical arrêté prend l'affiche du Bureau (#1665), sans bande des résultats : les places de référence sont reprises
+	# sur cette affiche, puis comparées guidage affiché et masqué.
+	_places.clear()
+	await deux_gabi(true, " (pas 3)")
 	await aller("Bureau")
 	check(g.nom_cible == "GabiPremiersPasAction" and g.spot_visible(), "Au Bureau, spot sur le bouton du pas (" + str(g.nom_cible) + ")")
 	# Échap : lève le spot sans ouvrir le menu ; l'Échap suivant ouvre le menu.
@@ -309,7 +313,8 @@ func echap_avant_spot() -> void:
 	var g := guide()
 	check(g != null and g.spot_visible(), "Classements : spot allumé (" + (str(g.nom_cible) if g != null else "") + ")")
 	if g == null: return
-	var rencontres: Array = app.root_content.find_children("CalendarFixture_*", "Button", true, false)
+	# Les amicaux, en tête du calendrier (#1665), n'ont pas de fiche : la première rencontre qui s'ouvre.
+	var rencontres: Array = app.root_content.find_children("CalendarFixture_*", "Button", true, false).filter(func(b: Node): return (b as Button).mouse_filter != Control.MOUSE_FILTER_IGNORE)
 	check(not rencontres.is_empty(), "Classements : une rencontre à ouvrir")
 	if rencontres.is_empty(): return
 	(rencontres[0] as Button).pressed.emit(); await settle()

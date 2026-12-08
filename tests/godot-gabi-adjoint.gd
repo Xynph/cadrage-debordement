@@ -97,6 +97,9 @@ func _composition() -> void:
 	_check(target >= 0, "Composition : un poste a un remplaçant éligible")
 	if target < 0: return
 	var tired := model.duplicate(true)
+	# Les conditions sont changées à la main : l'alerte de fatigue du moteur, lue sur les vraies conditions d'après match,
+	# ne vaut plus (elle ferait garder la liste du staff sur le titulaire visé).
+	tired.selection.erase("fatigue")
 	var out_id := ""
 	for assignment: Dictionary in tired.selection.slots:
 		if int(assignment.slot) == target: out_id = str(assignment.playerId)

@@ -1,5 +1,6 @@
 extends SceneTree
 const ContextualFlow = preload("helpers/contextual_flow.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 
 var checks := 0
@@ -384,7 +385,10 @@ func close_progress() -> void:
 func advance_until(id: String, reached: Callable) -> bool:
 	var place: String = app.route
 	for press in 60:
-		if not await edition_action(id): return false
+		# Un amical avant le match officiel : la carte du calendrier porte son propre « Continuer » (#1665).
+		var bouton := id
+		if id=="CompetitionChampAdvance" and not Amicaux.prochain(app.model).is_empty(): bouton = "CompetitionFriendlyAdvance"
+		if not await edition_action(bouton): return false
 		await worker()
 		await ContextualFlow.settle_club_meetings(app, self, check)
 		await close_progress()
