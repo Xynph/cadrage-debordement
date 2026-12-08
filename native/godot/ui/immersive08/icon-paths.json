@@ -39,5 +39,9 @@
   "news": "M4 5H20V19H4ZM8 9H16M8 13H16M8 16H12",
   "trash": "M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17",
   "close": "M6 6L18 18M18 6L6 18",
-  "shield-plain": "M12 2L21 6V13C21 18 16 21 12 23C8 21 3 18 3 13V6Z"
+  "shield-plain": "M12 2L21 6V13C21 18 16 21 12 23C8 21 3 18 3 13V6Z",
+  "download":"M12 3v12 M7 10l5 5 5-5 M5 20h14",
+  "play": "M7 5l12 7-12 7Z",
+  "screen": "M3 5h18v11H3Z M8 20h8 M12 16v4",
+  "exit": "M14 4h6v16h-6 M15 12H4 M8 8l-4 4 4 4"
 }
