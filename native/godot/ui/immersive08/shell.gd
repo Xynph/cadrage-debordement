@@ -17,6 +17,7 @@ const TacticsCanvas = preload("res://ui/immersive08/tactics_canvas.gd")
 const TacticsNation = preload("res://ui/immersive08/tactics_nation.gd")
 const PlayerCanvas = preload("res://ui/immersive08/player_canvas.gd")
 const FichePage = preload("res://ui/immersive08/fiche_page.gd")
+const StaffFiche = preload("res://ui/immersive08/staff_fiche.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
 const Training = preload("res://ui/immersive08/training_canvas.gd")
 const Academy = preload("res://ui/immersive08/academy_canvas.gd")
@@ -313,6 +314,8 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 	if app.route == EuropePage.ROUTE: return EuropePage
 	# Fiche complète d'une piste du marché ou d'un Espoir (clic sur le nom), à toutes les tailles.
 	if not FichePage.actuelle(app).is_empty(): return FichePage
+	# Fiche d'un membre du staff : la même page que la fiche joueur, à toutes les tailles.
+	if not StaffFiche.actuelle(app).is_empty(): return StaffFiche
 	# Composition (choix de Léo du 19/11/2026, variante 1) : page dédiée à toutes les tailles, avec son propre en-tête.
 	if app.route == "Composition": return TacticsCanvas
 	# Sélections › Feuille de match (04/12/2026) : le même écran que la Composition, pour la sélection.

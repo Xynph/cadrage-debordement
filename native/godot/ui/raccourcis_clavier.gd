@@ -171,6 +171,11 @@ func _retour() -> bool:
 	if is_instance_valid(retour) and retour.is_visible_in_tree():
 		retour.pressed.emit()
 		return true
+	# Fiche d'un membre du staff : même touche, retour à l'annuaire.
+	var annuaire := app.root_content.find_child("StaffProfileDirectory", true, false) as Button
+	if is_instance_valid(annuaire) and annuaire.is_visible_in_tree():
+		annuaire.pressed.emit()
+		return true
 	# Sous-page de la Composition (tireurs et lanceur, espoir, renforts) : Échap revient à la composition.
 	var composition: Button = app.root_content.find_child("CompositionRetour", true, false) as Button
 	if is_instance_valid(composition) and composition.is_visible_in_tree():
