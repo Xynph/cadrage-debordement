@@ -130,13 +130,16 @@ function rejouer(sansRepere) {
 // (rôles du staff, entraîneurs des clubs IA), le rejeu du journal reste identique à lui-même.
 // Noms de compétitions inventés (lot N1, 07/12/2026, accord du directeur) : seuls 15 libellés changent (14 objectifs + 1 actualité),
 // aucun état, score, finance, id ni graine. Ancienne empreinte : 8b2028e2232d369d3eb0ea1036d23de16e8cbddcf96877ea97b49a82dcfcc81c.
-// Carrière sans repère des noms par nationalité : ancien comportement intact, empreinte inchangée.
-assert.equal(rejouer(true), 'd1fbc2b94aa743a0c36215fe1f9d0b0a153f27a09b6aa8752b27329c4ba0fb51');
+// Fonctions génériques du staff (08/12/2026, accord du directeur) : la carrière de départ, créée par le test, recopie les
+// registres ; dans les deux états seuls 12 staffCareer.people[].roleLabel changent (comparaison complète avec main
+// 2a867372a), aucun rôle, id, ordre, longueur de liste, finance ni graine. Empreintes d'avant : d1fbc2b9… et 6ea4df82….
+// Carrière sans repère des noms par nationalité : ancien comportement intact.
+assert.equal(rejouer(true), '8f5d99a6e935f5d1f5b64d82e469ce961bc578cc794a6014866c5d0934a11a24');
 // Noms par nationalité (07/12/2026, accord du directeur, #1625) : la carrière de départ créée par le test porte le repère,
 // donc d'autres noms inventés (joueurs, staff, dirigeants), les textes qui les citent (actualités, courrier, registre des
 // comptes, transferts, bureau des contrats), generation.nation et nameSalt du staff et le repère, plus les noms de la base
 // qui détonnaient avec la nationalité affichée (258 noms de joueurs au total) ; aucune longueur de liste, id, note, score,
-// finance ni graine. Empreinte avant ce lot : d1fbc2b9… (ci-dessus) ; versions précédentes de #1625 : 9b71d2cb… (sans les
+// finance ni graine. Empreinte avant ce lot : d1fbc2b9… ; versions précédentes de #1625 : 9b71d2cb… (sans les
 // joueurs de la base), 81a1e08fd337aece91ac33a9054857b6058b361175e0224c2c5e564c7f1eea15 (règle des noms de la base plus stricte).
-assert.equal(rejouer(false), '6ea4df822708c4ab1a94d28725a8dc9607356d798d51928abb0ee196380a7fc8');
+assert.equal(rejouer(false), '974a821501e7add0831bcadd46d2a8ae9c2ac1a552567fe2a1760a88d8175d23');
 console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).');
