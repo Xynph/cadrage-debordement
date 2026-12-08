@@ -2264,7 +2264,8 @@ function createBridge(options={}){
    // Renvoi disputé après des points : un journal ouvert par une ligne sans version a été écrit avant le lot, sur une
    // carrière d'avant le lot. Elle garde l'ancien renvoi : aucune de ses rencontres, ni son direct, ne porte la version.
    const demarque=actions.length>0&&actions[0].renvoiScoreVersion===undefined&&peek("!!S&&(!!S.live?.renvoiScoreVersion||(S.worldMode?.fixtures||[]).some(f=>f.renvoiScoreVersion!==undefined))");
-   if(demarque){run('for(const f of S.worldMode?.fixtures||[])delete f.renvoiScoreVersion;if(S.live)delete S.live.renvoiScoreVersion;');cleanSave=null;}   const prendreBase=()=>({seed,clock,store:copyStore(store),text:run('JSON.stringify(S)'),programme:programmeEnVigueur()});
+   if(demarque){run('for(const f of S.worldMode?.fixtures||[])delete f.renvoiScoreVersion;if(S.live)delete S.live.renvoiScoreVersion;');cleanSave=null;}
+   const prendreBase=()=>({seed,clock,store:copyStore(store),text:run('JSON.stringify(S)'),programme:programmeEnVigueur()});
    let base=prendreBase();
    // Profil d'avant l'alignement des rôles du staff (#1512), aligné à ce chargement : ce que l'alignement a changé.
    // Un journal écrit par le moteur d'alors est rejoué avec les rôles d'avant (repli ci-dessous), puis aligné.
