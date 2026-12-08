@@ -401,7 +401,7 @@ static func _existing_page(app: Control, immersive_match: bool) -> void:
 		"Calendrier":
 			if Selections.nation_only(app.model): app.body.add_child(Selections.calendar(app))
 			else:
-				D.button(app.heading.get_parent(),Rect2(1050,16,340,52),"Programme du mois",func(): TrainingMois.ouvrir(app),false,"calendar",true,app.accent,"CalendarShowMonth")
+				D.button(app.heading.get_parent(),Rect2(1050,16,340,52),"Entraînement",func(): TrainingMois.ouvrir(app),false,"calendar",true,app.accent,"CalendarShowMonth")
 				app.body.add_child(app.ClubViews.calendar(app))
 		"Classements": app.body.add_child(app.ClubViews.tables(app))
 		"Finances": app.body.add_child(app.ClubViews.finance(app))

@@ -470,7 +470,7 @@ static func _mini(page: Control, data: Dictionary, y: float, hauteur: float) -> 
 		page.app._render(false))
 
 static func _programme(page: Control, parent: Control, zone: Rect2, date: String) -> void:
-	page._lien(parent, zone, "Programme du mois →", func(): load("res://ui/immersive08/training_mois.gd").ouvrir(page.app, date), "CalendarShowMonth", 19, false, HORIZONTAL_ALIGNMENT_RIGHT)
+	page._lien(parent, zone, "Entraînement →", func(): load("res://ui/immersive08/training_mois.gd").ouvrir(page.app, date), "CalendarShowMonth", 19, false, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # --- vue mois -----------------------------------------------------------------------------------------------------
 

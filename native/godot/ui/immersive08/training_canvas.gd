@@ -1,5 +1,5 @@
 extends Control
-## Vue de la semaine. Les repères organisent les décisions d’une seule séance simulée.
+## Entraînement : le calendrier (training_calendrier.gd) est l’écran ; Groupes (et « Selon la forme ») en accès secondaire.
 const C = preload("res://ui/immersive08/components.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -19,6 +19,7 @@ const Lignes = preload("res://ui/immersive08/training_semaine_lignes.gd")
 const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
 const Mois = preload("res://ui/immersive08/training_mois.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
+const Calendrier = preload("res://ui/immersive08/training_calendrier.gd")
 const TABS = ["Semaine", "Groupes", "Individuel", "Staff", "Fatigue", "Mois"]
 const MODES = {"repos":"Récupération", "normal":"Charge normale", "intense":"Intensive"}
 const INDIVIDUAL = {"collective":"Auto", "repos":"Récupération", "normal":"Charge normale", "intense":"Intensive"}
@@ -96,48 +97,36 @@ func _build() -> void:
 		state.week = week_key
 		state.stored_mode = training_mode
 		state.erase("mode")
-	active_tab = clampi(int(state.get("tab", 0)), 0, TABS.size() - 1)
-	app.heading = D.text(self, 27, 103, "PLAN D’ENTRAÎNEMENT", 72, C.IVORY, 800, 780)
+	active_tab = int(state.get("tab", 0))
+	if active_tab not in [1, 2]:
+		active_tab = 0
+		_calendrier()
+		return
+	state.erase("seance_cible")
+	app.heading = D.text(self, 27, 103, "GROUPES", 72, C.IVORY, 800, 780)
 	app.heading.add_theme_font_override("font", C.Charte.TITRE_FICHE)
-	var opponent: Dictionary = P.next_fixture(app.model)
-	var fixture := "Aucune rencontre annoncée"
-	if not opponent.is_empty():
-		var home: Dictionary = opponent.get("home", {})
-		var is_home: bool = home.get("id") == app.model.get("club", {}).get("id")
-		var location := "Terrain neutre" if opponent.get("neutral", false) else ("Réception" if is_home else "Déplacement")
-		fixture = location + " · " + G.club_name(opponent.get("away", {}) if is_home else home)
-	D.text(self, 30, 142, "Semaine %s  ·  %s" % [G.n(int(meta.get("week", 0)) + 1), fixture], 27, C.IVORY, 500, 785)
-	# Groupes occupe toute la largeur : chiffres et séance vont au bord droit.
+	# Groupes occupe toute la largeur : les chiffres vont au bord droit.
 	var marge := 505.0 if active_tab == 1 else 0.0
 	Lignes.entete(self, meta, marge)
-	# Six onglets resserrés (Mois, 22/11/2026) : la rangée garde sa place à gauche du dossier et de la séance.
-	for i in TABS.size():
-		var tab := ClubUI.tab(self, Rect2(4 + i * 166, 169, 155, 58), TABS[i], i == active_tab, func(): _open_tab(i), "TrainingTab" + str(i))
+	_action(self, Rect2(4, 169, 300, 58), "← Calendrier", func(): _open_tab(0), false, "", "TrainingBackToCalendar")
+	for i in 2:
+		var tab := ClubUI.tab(self, Rect2(330 + i * 266, 169, 255, 58), ["Les trois listes", "Selon la forme"][i], active_tab == i + 1, func(): _open_tab(i + 1), "TrainingTab" + str(i + 1))
 		tab.add_theme_font_size_override("font_size", C.font_px(27))
-		var shape := tab.get_theme_stylebox("normal")
-		tab.add_theme_stylebox_override("pressed", shape)
-		var hover := shape.duplicate() as StyleBoxTexture
-		if hover != null:
-			hover.modulate_color = Color(1.08, 1.08, 1.08)
-			for key in ["hover", "hover_pressed"]: tab.add_theme_stylebox_override(key, hover)
 		tab.toggle_mode = true
-		tab.set_pressed_no_signal(i == active_tab)
-	var dossier := _action(self, Rect2(1002, 169, 294, 58), "Dossier & consignes", func():
-		if app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.tab = 0
-		app._navigate("Préparation"), false, "", "TrainingBackToPreparation")
-	dossier.tooltip_text = "Revenir au dossier de préparation et aux consignes de jeu"
-	var validate := _action(self, Rect2(1316 + marge, 166, 424, 58), "Séance effectuée" if trained else "Effectuer la séance", _validate, false, "arrow", "TrainingValidateWeek")
-	validate.tooltip_text = "Séance déjà effectuée cette semaine." if trained else "Séance indisponible pendant le match ou après la saison." if locked else "Une séance collective par semaine. Tu pourras choisir sa charge."
-	validate.disabled = trained or locked
-	validate.add_theme_font_size_override("font_size", C.font_px(33))
+		tab.set_pressed_no_signal(active_tab == i + 1)
 	D.line(self, Vector2(2, 234), Vector2(1741 + marge, 234))
-	match active_tab:
-		0: Lignes.semaine(self, opponent)
-		1: _groups()
-		2: _individuals()
-		3: _staff_tab()
-		4: Fatigue.build(app, self, state)
-		5: Mois.construire(self)
+	if active_tab == 1: _groups()
+	else: _individuals()
+
+## Deux semaines à venir ; sans calendrier daté (anciennes carrières), le programme du mois reste.
+func _calendrier() -> void:
+	if Calendrier.disponible(app):
+		Calendrier.construire(self)
+		return
+	app.heading = D.text(self, 27, 103, "ENTRAÎNEMENT", 72, C.IVORY, 800, 780)
+	app.heading.add_theme_font_override("font", C.Charte.TITRE_FICHE)
+	_action(self, Rect2(1696, 40, 240, 58), "Groupes", func(): _open_tab(1), false, "people", "TrainingOpenGroups")
+	Mois.construire(self)
 
 func _risk(p: Dictionary) -> float:
 	return maxf(float(p.get("physicalLoad", 0)), 100.0 - float(p.get("condition", 100)))
@@ -157,7 +146,10 @@ func _staff_members() -> Array:
 ## Tuiles du haut : le moral mène au Vestiaire, les autres à l'onglet Fatigue.
 func _open_metric(index: int) -> void:
 	if index == 1: app._navigate("Vestiaire")
-	else: _open_tab(4)
+	else:
+		if not app.management_ui.get("roster") is Dictionary: app.management_ui.roster = load("res://ui/management_state.gd").defaults()
+		app.management_ui.roster.immersive_tab = 1
+		app._navigate("Effectif")
 
 ## Ligne d'état de chaque carte de la semaine (même ordre que SLOTS).
 func _captions(fixture: Dictionary) -> Array:
@@ -620,7 +612,7 @@ func _open_tab(index: int) -> void:
 	state.tab = index
 	var owner := app
 	owner._render()
-	ClubUI.focus(owner, "TrainingTab" + str(index))
+	ClubUI.focus(owner, "TrainingOpenGroups" if index == 0 else "TrainingTab" + str(index))
 
 func _open_slot(index: int) -> void:
 	match index:

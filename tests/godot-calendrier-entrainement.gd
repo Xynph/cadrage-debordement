@@ -1,0 +1,193 @@
+extends SceneTree
+const ContextualFlow = preload("helpers/contextual_flow.gd")
+var app: Control
+var C: Script
+var checks := 0
+var failures: Array[String] = []
+func _initialize() -> void: call_deferred("run")
+func check(ok: bool, message: String) -> void:
+	checks+=1
+	if not ok: failures.append(message); printerr("FAIL: ",message)
+func settle() -> void:
+	for frame in 8: await process_frame
+func attendre() -> void:
+	await settle()
+	var until:=Time.get_ticks_msec()+30000
+	while app.waiting and Time.get_ticks_msec()<until: await process_frame
+	app.timer.stop()
+	await settle()
+func command(id: String, payload: Dictionary = {}) -> void:
+	check(app._command(id,payload),"Commande acceptée · "+id)
+	await attendre()
+func found(id: String) -> Control: return app.find_child(id,true,false) as Control
+func view() -> Control: return found("TrainingCalendar")
+func mouse(point: Vector2, down: bool) -> void:
+	var e:=InputEventMouseButton.new(); e.button_index=MOUSE_BUTTON_LEFT; e.pressed=down; e.position=point; e.global_position=point
+	e.button_mask=MOUSE_BUTTON_MASK_LEFT if down else 0
+	root.push_input(e); await process_frame
+func motion(point: Vector2, held: bool, previous: Vector2) -> void:
+	var e:=InputEventMouseMotion.new(); e.position=point; e.global_position=point; e.relative=point-previous
+	e.button_mask=MOUSE_BUTTON_MASK_LEFT if held else 0
+	root.push_input(e); await process_frame
+func centre(c: Control) -> Vector2: return c.get_global_transform_with_canvas()*(c.size/2.0)
+func click_at(p: Vector2) -> void:
+	await motion(p,false,p); await mouse(p,true); await mouse(p,false)
+	await attendre()
+func click(id: String) -> void:
+	var c:=found(id)
+	check(c!=null and c.is_visible_in_tree(),"Présent et visible · "+id)
+	if c==null: return
+	await click_at(centre(c))
+## Point au milieu de la case (jour, ligne).
+func point_case(date: String, ligne: String) -> Vector2:
+	var r: Rect2=view().jours[date].rects[ligne]
+	return view().get_global_transform_with_canvas()*(r.get_center()*C.density)
+## Glisse depuis `from_id` jusqu'à `q` ; `pendant` observe l'écran avant de lâcher.
+func glisser(from_id: String, q: Vector2, pendant: Callable = Callable()) -> void:
+	var a:=found(from_id)
+	check(a!=null,"Glisser : %s présent" % from_id)
+	if a==null: return
+	var p:=centre(a)
+	await motion(p,false,p); await mouse(p,true)
+	var last:=p
+	for i in range(1,9):
+		var m:=p.lerp(q,i/8.0)
+		await motion(m,true,last); last=m
+	check(root.gui_is_dragging(),"La séance suit la souris · "+from_id)
+	if pendant.is_valid(): pendant.call()
+	await mouse(q,false)
+	await attendre()
+func camps() -> Dictionary: return app.model.calendarPlanning.camps
+func jour(date: String) -> Dictionary:
+	for s: Dictionary in camps().semaines:
+		for j: Dictionary in s.jours:
+			if j.date==date: return j
+	return {}
+func seance(date: String, ligne: String, label: String) -> Dictionary:
+	for s: Dictionary in jour(date).get(ligne,[]):
+		if s.label==label: return s
+	return {}
+func id_seance(s: Dictionary) -> String: return "TrainingSession_"+str(s.get("id","")).replace(":","_")
+## Jours de la 2e semaine affichée, sans match, où `ligne` est libre.
+func libres(ligne: String) -> Array:
+	return camps().semaines[1].jours.filter(func(j: Dictionary): return j.match==null and j[ligne].size()<2).map(func(j: Dictionary): return str(j.date))
+func vider(date: String) -> void:
+	for ligne: String in ["avants","arrieres"]:
+		while not jour(date).get(ligne,[]).is_empty():
+			await command("calendar_session_remove",{"sessionId":jour(date)[ligne][0].id})
+func layout(width: int, height: int, capture: bool = false) -> void:
+	root.size=Vector2i(width,height); await settle(); app._render(); await settle(); await settle()
+	var screen:=Rect2(Vector2.ZERO,root.get_visible_rect().size).grow(2)
+	var v:=view()
+	check(v!=null,"%d : calendrier affiché" % width)
+	if v==null: return
+	for id: String in ["TrainingWeek_0","TrainingWeek_1","TrainingPalette","TrainingFollowAssistant","TrainingOpenGroups","ContextualObserveTraining","TrainingCalendarNext"]:
+		var c:=found(id)
+		check(c!=null and screen.encloses(c.get_global_transform_with_canvas()*Rect2(Vector2.ZERO,c.size)),"%d : %s dans l'écran" % [width,id])
+	for s: Dictionary in camps().seances:
+		check(found("TrainingPalette_"+str(s.label).validate_node_name().replace(" ","_"))!=null,"%d : palette · %s" % [width,s.label])
+	var cut: Array[String]=[]
+	for l: Label in v.find_children("*","Label",true,false):
+		if l.get_theme_font("font").get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,l.get_theme_font_size("font_size")).x>l.size.x+1.5: cut.append(l.text)
+	check(cut.is_empty(),"%d : texte coupé %s" % [width,str(cut.slice(0,8))])
+	var folder:=OS.get_environment("CD_CAPTURE_DIR")
+	if capture and not folder.is_empty():
+		DirAccess.make_dir_recursive_absolute(folder)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(folder.path_join("calendrier-%d.png" % width))
+func gestes(width: int) -> void:
+	var dates:=libres("avants")
+	check(dates.size()>=2,"%d : deux jours libres" % width)
+	if dates.size()<2: return
+	var d1: String=dates[0]
+	var d2: String=dates[1]
+	await vider(d1); await vider(d2)
+	# Permis : la mêlée sur la ligne des avants.
+	var vus:={}
+	await glisser("TrainingPalette_Mêlée",point_case(d1,"avants"),func():
+		vus.ok=found("TrainingDropOk_%s_avants" % d1)!=null
+		vus.non=found("TrainingDropNo_%s_arrieres" % d1)!=null)
+	check(vus.get("ok",false) and vus.get("non",false),"%d : cases permises et interdites montrées" % width)
+	check(not seance(d1,"avants","Mêlée").is_empty() and jour(d1).arrieres.is_empty(),"%d : mêlée posée chez les avants" % width)
+	# Refusé : le jeu au pied sur les avants.
+	var avant:=JSON.stringify(camps().semaines)
+	await glisser("TrainingPalette_Jeu_au_pied",point_case(d1,"avants"),func(): vus.hachure=found("TrainingDropNo_%s_avants" % d1)!=null)
+	check(vus.get("hachure",false),"%d : cible interdite hachurée" % width)
+	check(JSON.stringify(camps().semaines)==avant,"%d : dépôt interdit sans effet" % width)
+	check(found("TrainingDropNo_%s_avants" % d1)==null,"%d : marques effacées après le glisser" % width)
+	# D'un jour à l'autre.
+	await glisser(id_seance(seance(d1,"avants","Mêlée")),point_case(d2,"avants"))
+	check(seance(d1,"avants","Mêlée").is_empty() and not seance(d2,"avants","Mêlée").is_empty(),"%d : séance déplacée" % width)
+	# Retirer en la glissant vers la palette.
+	await glisser(id_seance(seance(d2,"avants","Mêlée")),centre(found("TrainingPalette_Force")))
+	check(seance(d2,"avants","Mêlée").is_empty(),"%d : retirée sur la palette" % width)
+	# Clic sur un créneau : seules les séances permises, un clic pose.
+	await click("TrainingSlot_%s_arrieres" % d1)
+	check(found("TrainingChoice_Circulation")!=null and found("TrainingChoice_Mêlée")==null,"%d : liste du créneau trois-quarts" % width)
+	await click("TrainingChoice_Circulation")
+	check(not seance(d1,"arrieres","Circulation").is_empty() and found("TrainingSlotWindow")==null,"%d : choisie au créneau" % width)
+	await click("TrainingRemove_"+str(seance(d1,"arrieres","Circulation").get("id","")).replace(":","_"))
+	check(seance(d1,"arrieres","Circulation").is_empty(),"%d : retirée avec ×" % width)
+func run() -> void:
+	C=load("res://ui/immersive08/components.gd")
+	root.size=Vector2i(1920,1080)
+	app=load("res://main.tscn").instantiate(); root.add_child(app)
+	app.coach.speech.set_muted(true)
+	var until:=Time.get_ticks_msec()+30000
+	while app.model.is_empty() and Time.get_ticks_msec()<until: await process_frame
+	app.timer.stop()
+	await command("new_career",{"mode":"world-champ","club":29})
+	await ContextualFlow.settle_club_meetings(app,self,check)
+	app.coach.profile.data.enabled=false
+	app.coach.close()
+	app.Immersive.open_training(app); await attendre()
+	check(app.model.calendarPlanning.get("camps") is Dictionary,"Modèle à deux lignes présent")
+	await layout(1920,1080)
+	if view()==null: app.bridge.stop(); quit(1); return
+	await gestes(1920)
+	# Jour de match : seule l'activation.
+	var matchs: Array=camps().semaines[1].jours.filter(func(j: Dictionary): return j.match!=null)
+	if not matchs.is_empty():
+		var jm:=str(matchs[0].date)
+		check(view().permis({"id":"","date":"","kind":"speed","label":"Activation","cibles":["avants","arrieres"],"jourDeMatch":true},jm,"avants") or not matchs[0].avants.is_empty(),"Activation permise le jour du match")
+		check(not view().permis({"id":"","date":"","kind":"strength","label":"Force","cibles":["avants","arrieres"],"jourDeMatch":false},jm,"avants"),"Force refusée le jour du match")
+		check(found("TrainingMatch_"+jm)!=null,"Match visible")
+	# L'adjoint : un clic, état visible.
+	check(found("TrainingAssistantFace")!=null and found("TrainingAssistantName")!=null,"Visage et nom de l'adjoint")
+	await click("TrainingFollowAssistant")
+	var suivie: Array=camps().semaines.slice(0,2).filter(func(s: Dictionary): return s.adjointSuivi)
+	check(suivie.size()==1,"Avis de l'adjoint suivi")
+	check((found("TrainingAssistantState") as Label).text.contains("SUIVI"),"État « suivi » affiché")
+	# Semaines suivante et précédente.
+	var plage:=(found("TrainingCalendarRange") as Label).text
+	await click("TrainingCalendarNext")
+	check((found("TrainingCalendarRange") as Label).text!=plage,"Semaine suivante")
+	await click("TrainingCalendarPrev")
+	check((found("TrainingCalendarRange") as Label).text==plage,"Semaine précédente")
+	# Priorité, Groupes, Observer.
+	if found("TrainingPriority")!=null and not (found("TrainingPriority") as Button).disabled:
+		await click("TrainingPriority")
+		var option: Dictionary=app.model.decisions.training.collective.options[1]
+		await click("CollectiveFocus_"+str(option.id))
+		check(app.model.decisions.training.collective.selected==option.id,"Priorité choisie en un clic")
+	await click("TrainingOpenGroups")
+	check(found("TrainingList_normal")!=null and view()==null,"Accès Groupes")
+	await click("TrainingTab2")
+	check(found("TrainingList_normal")==null,"Accès « Selon la forme »")
+	await click("TrainingBackToCalendar")
+	check(view()!=null,"Retour au calendrier")
+	await click("ContextualObserveTraining")
+	check(found("ContextualTraining")!=null,"Voir l'entraînement")
+	app.contextual_director.close_training(); await attendre()
+	await layout(1280,720)
+	await gestes(1280)
+	await layout(1280,720,true)
+	await layout(1920,1080,true)
+	# La séance se fait comme avant avec le calendrier composé.
+	await command("train",{"mode":"normal"})
+	check(app.model.meta.trained==true,"Séance effectuée")
+	app._render(); await settle()
+	check(camps().semaines[0].modifiable==false,"Semaine faite : verrouillée")
+	print("CALENDRIER ENTRAINEMENT : ",checks," contrôles ; ",failures.size()," échec(s)")
+	app.bridge.stop()
+	quit(0 if failures.is_empty() else 1)
