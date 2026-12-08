@@ -214,7 +214,7 @@ static func montrer(app: Control, player_id: String, source: String, ancre: Cont
 	var trouve: Dictionary = _commune().trouver(app, player_id, source)
 	if trouve.is_empty(): return null
 	# Feuille de la sélection (relais, tactics_nation.gd) : convoqué complet, lu à l'affichage (fiche_page.gd, convoque).
-	if app.get("tactics_nation") != null: trouve.joueur = load("res://ui/immersive08/fiche_page.gd").convoque(app, trouve.joueur)
+	if app.get("tactics_nation") != null or trouve.source == "selection": trouve.joueur = load("res://ui/immersive08/fiche_page.gd").convoque(app, trouve.joueur)
 	# Densité du gabarit (2560 × 1440 = 1) lue sur l'écran au moment de l'apparition, puis rendue telle quelle.
 	var avant := C.density
 	var ecran := app.get_viewport_rect().size
@@ -548,7 +548,7 @@ static func _corps(carte: Panel, app: Control, player: Dictionary, source: Strin
 
 ## Rapport du staff (notation façon FM, choix B de Léo) : Niveau et Potentiel en LETTRE du staff (pastille ronde,
 ## relative à notre effectif), palier écrit dans une pilule, phrase de potentiel ; jamais de chiffre ni de jauge.
-## Progression de la saison : flèche seule.
+## Progression de la saison : pastille de tendance seule.
 static func _rapport_staff(carte: Panel, app: Control, player: Dictionary, source: String, zone: Rect2) -> void:
 	var Notation: Script = load("res://ui/notation_staff.gd")
 	var bloc := _panneau(carte, zone, Charte.PANNEAU)
@@ -569,16 +569,18 @@ static func _rapport_staff(carte: Panel, app: Control, player: Dictionary, sourc
 		else:
 			var phrase := D.text(bloc, 20, by + 28, str(note.phrase.texte), 17, note.phrase.couleur, 700, w - 100)
 			phrase.name = "CarteJoueurPhrasePotentiel"
-	# Progression de la saison (suivi individuel du moteur) : flèche d'après les LETTRES montrées (départ de saison et
-	# maintenant), jamais un écart de la valeur cachée ; rien si la lettre n'a pas bougé.
-	var sens := "="
+	# Progression de la saison (suivi individuel du moteur) : pastille d'après les LETTRES montrées (départ de saison et
+	# maintenant : une lettre d'écart ▲ / ▼, deux ou plus ▲▲ / ▼▼), jamais un écart de la valeur cachée ; rien si la
+	# lettre n'a pas bougé.
+	var crans := 0
 	for person: Variant in app.model.get("decisions", {}).get("development", {}).get("professionals", []):
 		if person is Dictionary and str(person.get("id", "")) == str(player.get("id", "")):
 			var dev: Variant = person.get("development")
-			if dev is Dictionary and _nombre(dev.get("seasonStart")): sens = Notation.sens_depuis(app.model, player, dev.seasonStart, propre)
-	if sens != "=":
-		var hausse := sens == "▲"
-		D.text(bloc, w - 20, 38, "▲" if hausse else "▼", 22, Charte.GAIN if hausse else Charte.PERTE, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT).name = "CarteJoueurProgression"
+			if dev is Dictionary and _nombre(dev.get("seasonStart")) and Notation.sens_depuis(app.model, player, dev.seasonStart, propre) != "=":
+				var ecart_rang: float = Notation.rang_lettre(Notation.lettre_niveau(app.model, player, propre)) - Notation.rang_lettre(Notation.lettre_passee(app.model, player, dev.seasonStart, propre))
+				crans = clampi(roundi(ecart_rang), -2, 2) if absf(ecart_rang) >= 1.0 else int(signf(ecart_rang))
+	if crans != 0:
+		load("res://ui/fleches_progression.gd").pastille(bloc, Rect2(w - 20 - 48, 18, 48, 30), crans, "CarteJoueurProgression")
 
 ## État : condition (jauge verte), charge de travail, forme (cinq dernières notes), moral du groupe (bleu).
 static func _etat(carte: Panel, app: Control, player: Dictionary, _source: String, zone: Rect2) -> void:

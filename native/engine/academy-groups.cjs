@@ -243,6 +243,7 @@ module.exports = function academyGroups() {
     const juniorsAfter = juniors(remaining).length + keep.length;
     if (juniorsAfter > JUNIORS_CAP) throw Error(`Il faut d'abord faire de la place : ${juniorsAfter} Juniors pour ${JUNIORS_CAP} places.`);
     if (remaining.length + keep.length > capacity) throw Error(`Le centre est plein : ${capacity} jeunes au plus.`);
+    if (typeof CDNativeAcademy !== 'undefined') CDNativeAcademy.noterLiberes(s, academy.filter(p => release.includes(p.id)));
     s.development.academy = remaining.concat(intake.players.filter(p => keep.includes(p.id)));
     delete s.academyIntake;
     news(`Génération ${(typeof libelleSaison==='function'?libelleSaison:String)(s.season)} : ${keep.length} jeune(s) rejoignent les Juniors${release.length ? `, ${release.length} quittent le centre` : ''}.`);

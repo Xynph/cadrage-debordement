@@ -247,7 +247,7 @@ static func _pour(app: Control, r: Dictionary) -> Array:
 	var faits: Dictionary = p.get("playerFacts", {}) if p.get("playerFacts") is Dictionary else {}
 	if _nombre(faits.get("seniorCaps")) and int(faits.seniorCaps) > 0: liste.append(["flag", "International", "%d sél." % int(faits.seniorCaps), fiche])
 	var quota: Variant = p.get("quota")
-	if quota is Dictionary and bool(quota.get("counts", quota.get("jiff", false))): liste.append(["shield", "JIFF", "✓", fiche])
+	if quota is Dictionary and bool(quota.get("ok", false)): liste.append(["shield", str(quota.get("label", "JIFF")), "✓", fiche])
 	var postes := 0
 	for cle in ["primaryPositions", "secondaryPositions"]:
 		if p.get(cle) is Array: postes += (p.get(cle) as Array).size()
@@ -277,7 +277,7 @@ static func _contre(app: Control, r: Dictionary) -> Array:
 	var stade := str(p.get("knowledge", {}).get("stage", "")) if p.get("knowledge") is Dictionary else ""
 	if stade != "deep" and not K.exact(p): liste.append(["search", "Qualités à confirmer", "", fiche])
 	var quota: Variant = p.get("quota")
-	if quota is Dictionary and quota.has("counts") and not bool(quota.counts): liste.append(["shield", "Non JIFF", "", fiche])
+	if quota is Dictionary and quota.has("ok") and not bool(quota.ok): liste.append(["shield", "Non " + str(quota.get("label", "JIFF")), "", fiche])
 	return liste
 
 # --- Construction --------------------------------------------------------------------------------------------------------

@@ -12,7 +12,8 @@ func _columns() -> Array:
 			{"id":"minutes", "titre":"MINUTES", "tri":"minutes", "x":1780.0, "w":140.0, "align":2}, {"id":"status", "titre":"STATUT", "tri":"status", "x":1950.0, "w":290.0, "align":0}]
 	return [{"id":"num", "titre":"#", "tri":"source", "x":22.0, "w":40.0, "align":1}, {"id":"name", "titre":"JOUEUR", "tri":"name", "x":132.0, "w":420.0, "align":0},
 		{"id":"pos", "titre":"POSTE", "tri":"pos", "x":580.0, "w":190.0, "align":0}, {"id":"age", "titre":"ÂGE", "tri":"age", "x":790.0, "w":70.0, "align":2},
-		{"id":"note", "titre":"NIV.", "tri":"note", "x":880.0, "w":80.0, "align":1}, {"id":"potential", "titre":"POTENTIEL", "tri":"potential", "x":990.0, "w":470.0, "align":0},
+		{"id":"note", "titre":"NIV.", "tri":"note", "x":880.0, "w":80.0, "align":1}, {"id":"potential", "titre":"POT. · MARGE", "tri":"potential", "x":990.0, "w":210.0, "align":0},
+		{"id":"tendance", "titre":"TENDANCE", "tri":"", "x":1250.0, "w":160.0, "align":0},
 		{"id":"minutes", "titre":"MINUTES", "tri":"minutes", "x":1480.0, "w":130.0, "align":2},
 		{"id":"contract", "titre":"FIN DU CONTRAT", "tri":"contract", "x":1640.0, "w":170.0, "align":2}, {"id":"status", "titre":"STATUT", "tri":"status", "x":1850.0, "w":390.0, "align":0}]
 
@@ -114,17 +115,22 @@ func _draw_rows(columns: Array) -> void:
 		if not col_n.is_empty():
 			var w_n := Notation.largeur_note(note.niveau_note, PASTILLE)
 			var pastille_n := Notation.pastille_note(hit, col_n.x + col_n.w / 2.0 - w_n / 2.0, ROW / 2.0, note.niveau_note, PASTILLE, "AcademyLettreNiveau")
+			# Tendance du Niveau : sa colonne (Effectif) ou contre la lettre (Progression).
 			var fl_niv: Dictionary = Fleches.donnees(app, p).get("niveau", {})
-			if not fl_niv.is_empty(): Fleches.marquer_pastille(app, pastille_n, int(fl_niv.cran), fl_niv.serie, "Niveau", "Niveau_" + str(p.id).replace(":", "_"))
+			var col_t := _col(columns, "tendance")
+			if not fl_niv.is_empty():
+				if col_t.is_empty(): Fleches.marquer_pastille(app, pastille_n, int(fl_niv.cran), fl_niv.serie, "Niveau", "Niveau_" + str(p.id).replace(":", "_"))
+				else: Fleches.poser(app, hit, Rect2(col_t.x + 14, (ROW - Fleches.TAILLE.y) / 2.0, Fleches.TAILLE.x, Fleches.TAILLE.y), int(fl_niv.cran), fl_niv.serie, "Niveau", "Niveau_" + str(p.id).replace(":", "_"))
+			elif not col_t.is_empty(): D.text(hit, col_t.x + 36, 21 + DY, "—", 20, Charte.IVOIRE_3, 500, 40, HORIZONTAL_ALIGNMENT_CENTER)
 		var col_p := _col(columns, "potential")
 		if not col_p.is_empty():
 			var lp := Notation.pastille(hit, col_p.x, ROW / 2.0, int(note.potentiel), PASTILLE, "AcademyLettrePotentiel")
-			D.text(hit, col_p.x + lp + 10, 21 + DY, str(note.phrase.texte), 17, note.phrase.couleur, 600, col_p.w - lp - 10, HORIZONTAL_ALIGNMENT_LEFT, true).name = "AcademyPhrasePotentiel"
+			_marge(hit, col_p.x + lp + 12, note.phrase, int(note.potentiel))
 		var gain: Variant = _delta(p)
 		if not _col(columns, "change").is_empty():
 			var colonne_gain := _col(columns, "change")
-			var mot := "—" if gain == null else "▲" if int(gain) > 0 else "▼" if int(gain) < 0 else "—"
-			_cellule(hit, colonne_gain, mot, Charte.V if gain != null and int(gain) > 0 else Charte.D if gain != null and int(gain) < 0 else Charte.IVOIRE_3, true)
+			if gain == null: _cellule(hit, colonne_gain, "—", Charte.IVOIRE_3, true)
+			else: Fleches.pastille(hit, Rect2(colonne_gain.x, (ROW - Fleches.TAILLE.y) / 2.0, Fleches.TAILLE.x, Fleches.TAILLE.y), clampi(int(gain), -2, 2), "AcademyChange")
 		if not _col(columns, "start").is_empty():
 			# Niveau en juillet : lettre du staff (même échelle que la colonne NIV.), jamais le chiffre du moteur.
 			var col_s := _col(columns, "start")
@@ -145,6 +151,28 @@ func _draw_rows(columns: Array) -> void:
 		var police_nom := nom.get_theme_font("font")
 		var largeur_nom: float = police_nom.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x / C.density if police_nom != null else Kit.largeur(str(p.name), 20)
 		_lien_nom(hit, p, Rect2(60, 0, 520, ROW), largeur_nom)
+
+## Marge jusqu'au potentiel en trois points (l'avis du staff : beaucoup, encore, peu, plus rien ; « ? » s'il hésite) ;
+## sa formulation reste en infobulle, jamais écrite dans la ligne.
+const MARGES := {"beaucoup": 3, "marge": 2, "peu": 1, "declin": 0}
+
+func _marge(row: Control, x: float, phrase: Dictionary, potentiel: int) -> void:
+	var zone := Control.new()
+	zone.name = "AcademyPhrasePotentiel"
+	zone.mouse_filter = Control.MOUSE_FILTER_PASS
+	zone.tooltip_text = str(phrase.texte)
+	zone.set_meta("cran", str(phrase.cran))
+	row.add_child(zone)
+	D.place(zone, Rect2(x, 4, 66, ROW - 8))
+	if not MARGES.has(phrase.cran):
+		D.text(zone, 0, 19, "?", 20, Charte.IVOIRE_3, 700, 40)
+		return
+	for i in 3:
+		var plein: bool = i < int(MARGES[phrase.cran])
+		var point := D.rect(zone, Rect2(i * 22, (ROW - 8) / 2.0 - 7, 14, 14), Notation.couleur(potentiel) if plein else Color.TRANSPARENT, 7, Color.TRANSPARENT if plein else Color(Charte.CREME, .35))
+		point.name = "AcademyMarge%d" % i
+		point.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		point.set_meta("plein", plein)
 
 func _cellule(row: Control, col: Dictionary, texte: String, couleur: Color, gras: bool = false) -> Label:
 	if col.is_empty(): return null
