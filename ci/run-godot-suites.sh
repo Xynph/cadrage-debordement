@@ -54,6 +54,9 @@ declare -A suite_limits=(
   [tests/match-rating-curve.cjs]=600
   [tests/godot-art-direction.cjs]=600
   [tests/godot-match-temps-forts.cjs]=900
+  # Annonces synchronisées avec le terrain 2D : carrière Monde côté Node puis une mi-temps de vrai match ;
+  # 192 s sur le PC de Léo chargé (07/12), marge pour un runner lent.
+  [tests/godot-match-annonces-synchro.cjs]=600
   # Écran 2D du direct : carrière Monde côté Node jusqu au jour du match, puis le match en rendu logiciel (minute 12, 3 tailles dont 1280 × 720, 7 fenêtres).
   [tests/godot-planche-direct-2d.cjs]=1200
   # Carte joueur au survol dans le direct : même préparation (carrière Monde jusqu au jour du match) puis match en rendu logiciel, 2 tailles ; dépassait 300 s sur runner.
@@ -71,6 +74,8 @@ declare -A suite_limits=(
   [tests/godot-consignes-match.cjs]=1200
   # Consignes en un clic (bouton « Express ») : un seul jour de match préparé, direct surtout en pause jusqu'à la mi-temps, puis une relance.
   [tests/godot-consignes-express.cjs]=1200
+  # Trois carrières Monde préparées (la polémique seule : 154 s en local) : coupée à 300 s sur le runner (08/12).
+  [tests/godot-imprevu-fenetre.cjs]=900
   [tests/godot-immersive08.cjs]=600
   # Grands moments : préparation Node (carrière Monde jusqu'au jour du match), puis le match ENTIER en rendu logiciel
   # (premier essai, sorties de mi-temps et de fin). Depuis le 24/11 (phases arrêtées #1199, arrêts de jeu #1216-#1219),
@@ -85,6 +90,7 @@ declare -A suite_limits=(
   [tests/godot-panneaux-effectif.cjs]=600
   # Planificateur : carrière Monde créée côté Node (sans match), puis le vrai jeu (~30 s).
   [tests/godot-planificateur.cjs]=600
+  [tests/godot-prets.cjs]=600
   # Avant-match « Dernière rencontre » : carrière Monde jusqu'au 1er match, match délégué, match suivant, 3 tailles.
   [tests/godot-avant-match-bilan.cjs]=900
   # Notes de match : préparation Node de la carrière Monde (~68 jours jusqu'au premier match, 3 matchs), puis Godot.
@@ -128,6 +134,11 @@ declare -A suite_limits=(
   # Pont natif en carrière Monde (deux workers jumeaux, un match délégué, exports de ~20 Mo) puis le vrai pont Godot ;
   # 151 s mesurées sur le PC de Léo le 16/11/2026 (Windows, Godot 4.7.2).
   [tests/godot-engine.cjs]=600
+  # Histoire du club : carrière Monde côté Node puis Godot à trois résolutions ; Records verts à 286 s sur 300 sur runner,
+  # puis coupés à 300 s (08/12). Limite ≈ 2 à 3 fois la mesure, assertions inchangées.
+  [tests/godot-club-records.cjs]=900
+  [tests/godot-club-legendes.cjs]=900
+  [tests/godot-club-devenus.cjs]=900
 )
 # Suites INFORMATIVES : exécutées et journalisées, mais un échec n'empêche pas le job (avertissement + ligne
 # « informatif » dans le résumé). Une suite n'y reste que tant qu'elle est instable ; à retirer dès qu'elle est stabilisée.
@@ -150,7 +161,7 @@ for test in "${suites[@]}"; do
   executed=$((executed+1))
   echo "::group::$test"
   start=$SECONDS
-  limit="${CD_GODOT_SUITE_LIMIT:-${suite_limits[$test]:-300}}s"
+  limit="${CD_GODOT_SUITE_LIMIT:-${suite_limits[$test]:-900}}s"
   IFS=$'\t' read -r poids poids_repartition < <(awk -F'\t' -v f="$test" '$1==f{print $2 "\t" $3; exit}' "$work/poids-godot.tsv")
   # Plancher : deux fois le poids mesuré (section godot de ci/suite-weights.json), comme run-shard-suites.sh (28/11) ;
   # match-pelouse-vide coupée à 300 s le 29/11 pour un poids de 332 s.

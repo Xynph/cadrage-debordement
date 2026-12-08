@@ -111,7 +111,6 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Relevés par atelier-ecrans (**déjà sur `main`**, non mesurés) :
   9. **À traiter en tête du prochain lot sauvegardes** : sauvegarde de secours verrouillée pendant un changement de carrière : le changement reste partiel, le moteur charge la carrière B alors que l'écran montre A ; une action pourrait alors débiter B.
   10. Coupure pendant le rangement d'une carrière : un doublon reste.
-- Le jeu annonce "8 copies" de sécurité ; huit vraies copies Monde dépasseraient sans doute 256 Mio : à mesurer (signalé, non mesuré).
 - Risques rares avec un outil extérieur qui restaure un fichier dans une fenêtre étroite : principal remplacé entre la comparaison et la suppression du temporaire (`profile-safety.cjs` ~l.222) ; carrière restaurée juste après le dernier contrôle de confirmation (`worker.cjs` ~l.1233).
 - Texte à ne pas reprendre tel quel : « Reprendre la dernière sauvegarde lisible ? » promet un ordre que le moteur ne garantit pas.
 - Faire : petites PR, **une perte à la fois**, en commençant par 1 à 3 ; pour chacune, un test rouge sur `main` (ou sur la branche) puis vert, et une contre-relecture. Rapport complet : relecture n°4 du 03/12/2026 (atelier Codex).

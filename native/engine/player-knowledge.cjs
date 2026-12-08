@@ -216,15 +216,31 @@ function factory(){
  //  • « En fourchette » : aucun chiffre exact hors de notre club ; joueur pas observé = qualités inconnues ; observé =
  //    qualités en fourchette de 9 points ; suivi en profondeur = fourchette de 5 (knowledge.qualitesLargeur).
  const fourchette=s=>object(s?.qualitesJoueurs)&&s.qualitesJoueurs.mode==='fourchette';
+ // « Précises » : un joueur d'un autre club JAMAIS observé reste incertain (choix de Léo, 07/12/2026). Le staff n'a qu'une
+ // idée de lui, décalée (`ecart`, fixe par joueur, jamais envoyé à l'écran) : qualités en fourchette de 17 points autour
+ // de cette idée, une seule lettre qui peut se tromper. L'observer rend ses qualités précises, comme avant.
+ // La rumeur ne fait jamais passer pour un phénomène un joueur qui accepterait de venir : s'il n'est pas au-dessus du
+ // seuil des vedettes (moyenne de nos 15 meilleurs + 10), l'idée du staff s'arrête à cette moyenne + 4.
+ const FLOU=17,ECARTS=[-8,-7,-6,-5,-4,-3,3,4,5];
+ const autour=c=>{const min=Math.max(0,Math.min(101-FLOU,Math.round(c)-(FLOU-1)/2));return {min,max:min+FLOU-1};};
+ // Convoqués du rassemblement en cours de SA sélection : le sélectionneur les connaît, ils ne sont jamais « jamais observés »
+ // (une seule note, sur sa feuille comme sur la fiche de leur club).
+ function convoquesSelection(s){
+  const nat=s?.national,nation=nat?.role?.nation,date=nat?.career?.date,today=s?.preseason?.today;
+  const vu=today&&today<date?today:date;
+  return new Set(nation?(nat.career?.callups||[]).filter(c=>c.nation===nation&&c.from<=vu&&vu<=c.through).flatMap(c=>c.playerIds||[]):[]);
+ }
  function visibility(s){
-  const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s),cout=coutObservation(s);
+  const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s),cout=coutObservation(s),convoques=convoquesSelection(s);
+  const nos=(s?.clubs?.[s.club]?.players||[]).map(p=>p.rating).filter(number).sort((a,b)=>b-a).slice(0,15),moyenne=nos.length===15?nos.reduce((n,v)=>n+v,0)/15:null;
   for(const p of players(s).values()){
-   const r=known.get(p.id),owned=p.owned,stage=owned?'club':r?.stage??'unobserved',exact=owned||!masque;
+   const r=known.get(p.id),owned=p.owned,stage=owned?'club':r?.stage??'unobserved',flou=!owned&&!masque&&!r&&!convoques.has(p.id),exact=owned||!masque&&!flou;
    out[p.id]={rating:owned?p.rating:null,ratingRange:owned?null:r?.ratingRange??null,potential:null,
     potentialRange:owned?interval(p.potential,5,salt(s)+':'+p.id+':club:potential:'+p.potential):r?.potentialRange??null,
     knowledge:{version:VERSION,owned,stage,observedAt:owned?null:r?{season:r.season,week:r.week,date:null}:null},scouting:scouting(s,p,staff,cout)};
    if(exact&&!owned)out[p.id].knowledge.exact=true;
-   const largeur=owned?suivi(s,p):masque?(stage==='deep'?5:stage==='observed'?9:0):0;if(largeur>0)out[p.id].knowledge.qualitesLargeur=largeur;
+   const largeur=owned?suivi(s,p):masque?(stage==='deep'?5:stage==='observed'?9:0):flou?FLOU:0;if(largeur>0)out[p.id].knowledge.qualitesLargeur=largeur;
+   if(flou){let ecart=ECARTS[hash(salt(s)+':'+p.id+':rumeur')%ECARTS.length];if(moyenne!==null&&p.rating<=moyenne+10)ecart=Math.min(ecart,Math.round(moyenne+4)-p.rating);out[p.id].ecart=ecart;out[p.id].ratingRange=autour(p.rating+ecart);}
   }
   for(const [pid,r]of known)if(!out[pid]){out[pid]={rating:null,ratingRange:r.ratingRange,potential:null,potentialRange:r.potentialRange,knowledge:{version:VERSION,owned:false,stage:r.stage,observedAt:{season:r.season,week:r.week,date:null}}};}
   return out;
@@ -293,14 +309,21 @@ function factory(){
    }
    if(value.connuSelection===true){
     delete value.connuSelection;
-    if(ownPerson&&(pid&&hasPlayerData||looksLikePlayer)&&!ownPerson.knowledge.owned)ownPerson={...ownPerson,rating:number(value.rating)?value.rating:ownPerson.rating,knowledge:{...ownPerson.knowledge,exact:true,selection:true}};
+    if(ownPerson&&(pid&&hasPlayerData||looksLikePlayer)&&!ownPerson.knowledge.owned){
+     const {ecart,...connu}=ownPerson,{qualitesLargeur,...savoir}=ownPerson.knowledge;
+     ownPerson={...connu,rating:number(value.rating)?value.rating:ownPerson.rating,...(ecart===undefined?{}:{ratingRange:null}),knowledge:{...(ecart===undefined?ownPerson.knowledge:savoir),exact:true,selection:true}};
+    }
    }
    if(pid&&hasPlayerData||looksLikePlayer){
-    Object.assign(value,plainCopy(ownPerson));
+    Object.assign(value,plainCopy(ownPerson));delete value.ecart;
+    const ecart=ownPerson.ecart;
+    // Jamais observé : un Niveau calculé venu du moteur (liste entre clubs) ne part pas, seulement l'idée du staff, la
+    // même dans la liste et sur la fiche.
+    if(ecart!==undefined)delete value.niveauCalcule;
     // Qualités en fourchette (option de carrière) : nos joueurs encore peu suivis par le staff, joueurs des autres
     // clubs observés (9 points) ou suivis en profondeur (5 points).
     const largeur=ownPerson.knowledge.qualitesLargeur??0;
-    if(largeur>0&&object(value.attributesV2))value.attributesV2Range=Object.fromEntries(Object.entries(value.attributesV2).filter(([,v])=>number(v)&&v>=0&&v<=100).map(([k,v])=>[k,interval(v,largeur,pid+':qualite:'+k)]));
+    if(largeur>0&&object(value.attributesV2))value.attributesV2Range=Object.fromEntries(Object.entries(value.attributesV2).filter(([,v])=>number(v)&&v>=0&&v<=100).map(([k,v])=>[k,ecart===undefined?interval(v,largeur,pid+':qualite:'+k):autour(v+ecart+hash(pid+':rumeur:'+k)%5-2)]));
     else if(Object.hasOwn(value,'attributesV2Range'))delete value.attributesV2Range;
     for(const k of levels)if(Object.hasOwn(value,k)&&!ownPerson.knowledge.owned&&!ownPerson.knowledge.selection)value[k]=null;
     if(!voit(ownPerson.knowledge)){if(Object.hasOwn(value,'positionRatings'))value.positionRatings={};for(const k of ['_familyNotes','positionNotes'])if(Object.hasOwn(value,k))value[k]={};}
@@ -308,6 +331,8 @@ function factory(){
     if(!voit(ownPerson.knowledge))for(const k of attrs)if(Object.hasOwn(value,k))value[k]=k==='skillBase'?null:{};
     else if(largeur>0&&!ownPerson.knowledge.owned)for(const k of attrs)if(k!=='attributesV2'&&Object.hasOwn(value,k))value[k]=k==='skillBase'?null:{};
     derive(value,ownPerson);
+    // derive refait un Niveau calculé depuis les fourchettes : retiré aussi, la fiche garde la lettre de la liste.
+    if(ecart!==undefined)delete value.niveauCalcule;
     if(value.assessment){
      // Niveau et Potentiel jamais en chiffre (notation en lettres, 24-25/11/2026) : la fiche montre la lettre du staff ;
      // les lignes chiffrées du rapport (« Niveau : 63 / 100 », « Potentiel : 79–89 / 100 ») partent.
@@ -329,10 +354,10 @@ function factory(){
     if(key==='knowledge'||key==='ratingRange'||key==='potentialRange')continue;
     const child=value[key];
     if(ceilingSet.has(key)){value[key]=null;continue;}
-    if(ownPerson&&boundKeys.has(key)){value[key]=key==='noteMin'?ownPerson.ratingRange?.min??null:key==='noteMax'?ownPerson.ratingRange?.max??null:key==='potentialMin'?ownPerson.potentialRange?.min??null:ownPerson.potentialRange?.max??null;continue;}
+    if(ownPerson&&boundKeys.has(key)){value[key]=ownPerson.ecart!==undefined?null:key==='noteMin'?ownPerson.ratingRange?.min??null:key==='noteMax'?ownPerson.ratingRange?.max??null:key==='potentialMin'?ownPerson.potentialRange?.min??null:ownPerson.potentialRange?.max??null;continue;}
     if(ownPerson&&!ownPerson.knowledge.owned&&!ownPerson.knowledge.selection&&(levelSet.has(key)||key==='rating')){value[key]=null;continue;}
     if(ownPerson&&key==='evidence'&&object(child)){
-     child.seen=ownPerson.knowledge.stage!=='unobserved';child.noteMin=ownPerson.ratingRange?.min??null;child.noteMax=ownPerson.ratingRange?.max??null;child.potentialMin=ownPerson.potentialRange?.min??null;child.potentialMax=ownPerson.potentialRange?.max??null;
+     child.seen=ownPerson.knowledge.stage!=='unobserved';child.noteMin=ownPerson.ecart!==undefined?null:ownPerson.ratingRange?.min??null;child.noteMax=ownPerson.ecart!==undefined?null:ownPerson.ratingRange?.max??null;child.potentialMin=ownPerson.potentialRange?.min??null;child.potentialMax=ownPerson.potentialRange?.max??null;
      child.label=child.seen?'Observé':'Non observé';
     }
     visit(child,ownPerson);

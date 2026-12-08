@@ -25,7 +25,10 @@ static func qualities_visible(person: Dictionary, own_context: bool = false) -> 
 	return exact(person,own_context) or (number(largeur) and float(largeur) > 0.0)
 
 static func _unobserved(person: Dictionary, own_context: bool) -> bool:
-	return not exact(person,own_context) and _metadata(person).get("stage","") == "unobserved"
+	if exact(person,own_context) or _metadata(person).get("stage","") != "unobserved": return false
+	# Option « Précises » : joueur jamais observé mais le staff en a une idée (fourchette large) : une lettre, qui peut se tromper.
+	var largeur: Variant = _metadata(person).get("qualitesLargeur")
+	return not (number(largeur) and float(largeur) > 0.0)
 
 static func bounds(person: Dictionary, field: String, own_context: bool = false) -> Dictionary:
 	if field in ["rating","note","roleNote"] and exact(person,own_context):

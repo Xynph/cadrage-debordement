@@ -218,6 +218,7 @@ func _vers_inter() -> void:
 	if cadrage != null:
 		if _fondu != null and _fondu.is_valid(): _fondu.chain().tween_callback(_relacher_cadrage)
 		else: _relacher_cadrage()
+	between.repeindre()
 	suivi.append({"evenement": "intermediaire", "horloge": str(_live.get("direct", {}).get("horloge", "")), "debut_ms": Time.get_ticks_msec()})
 
 ## Fin du fondu vers l'écran intermédiaire : la caméra repasse au cadrage large (rien si un temps fort est reparti).
@@ -227,12 +228,41 @@ func _relacher_cadrage() -> void:
 func _apres_lecture() -> void:
 	# Arrêt-décision : jamais au milieu d'un temps fort, toujours après.
 	if _arret_attendu.is_empty(): return
+	# Ni avant que le terrain 2D n'arrive au fait (carton, blessure) : le moteur s'arrête tout de suite, rien ne se
+	# perd, et le panneau s'ouvre à l'image.
+	# Ni sous une fenêtre (Équipe, menu…) : « Valider et reprendre » le refermerait sans qu'il ait été vu.
+	var cle := str(_arret_attendu.get("cle", ""))
+	var cache: bool = between.couvert.is_valid() and bool(between.couvert.call())
+	if etat == INTER and (cache or (_image_en_retard() and int(cle.get_slice("-", cle.get_slice_count("-") - 1)) >= between.limite_montree(_live))):
+		if _pause_arret != cle and not _live.get("paused", false) and not _live.get("finished", false):
+			if app._command("pause", {"paused": true}): _pause_arret = cle
+		return
+	_pause_arret = ""
 	arret = _arret_attendu
 	_arret_attendu = {}
 	between.montrer_arret(arret)
 	suivi.append({"evenement": "arret", "cle": str(arret.get("cle", "")), "horloge": str(arret.get("horloge", "")), "debut_ms": Time.get_ticks_msec()})
 	if not _live.get("paused", false) and not _live.get("finished", false):
 		_pause_envoyee = app._command("pause", {"paused": true})
+
+## Vrai quand le terrain 2D, à l'écran, rejoue encore des faits en retard sur le moteur.
+func _image_en_retard() -> bool:
+	return between != null and between.is_visible_in_tree() and between.terrain.en_retard()
+
+## Le terrain 2D avance : l'arrêt-décision attendu s'ouvre à son fait ; à jour, la mi-temps ou la fin se montrent.
+func _suivre_rattrapage() -> void:
+	var retard := _image_en_retard()
+	if etat == INTER and not _live.is_empty():
+		if not _arret_attendu.is_empty(): _apres_lecture()
+		if _etait_en_retard and not retard:
+			_etait_en_retard = false
+			if _retenu.is_empty() and sortie_due(_live): _debut_sortie()
+			else:
+				_habiller()
+				if not cle_sortie(_live).is_empty() and is_instance_valid(view.director): view.director.call_deferred("sync")
+			if bool(_live.get("finished", false)) and view.has_method("_suivre_apres_match"): view._suivre_apres_match()
+			return
+	_etait_en_retard = retard
 
 # --- Affichage ---------------------------------------------------------------
 
@@ -295,17 +325,19 @@ func _habiller() -> void:
 		# Temps fort retenu par l'entracte : score et horloge d'avant lui (rien n'est annoncé avant l'image).
 		var montre_live: Dictionary = _live_inter if not _retenu.is_empty() and not _live_inter.is_empty() else _live
 		# Score de ce qui a été montré, pas celui du moteur (une minute d'avance).
-		var marque: Array = montre_live.get("direct", {}).get("score", montre_live.get("score", [0, 0]))
+		var vu: Dictionary = between.vue_montree(montre_live, montre_live.direct).live if montre_live.get("direct") is Dictionary else montre_live
+		var marque: Array = vu.get("direct", {}).get("score", vu.get("score", [0, 0]))
 		# Le terrain 2D rejoue encore des faits en retard sur le moteur : le score suit ce qu'il montre.
 		var differe: Array = between.score_differe()
 		if not differe.is_empty(): marque = differe
 		if marque.size() >= 2: view.score.text = "%d — %d" % [int(marque[0]), int(marque[1])]
 		var heure := str(montre_live.get("direct", {}).get("horloge", ""))
-		if _live.get("finished", false) and _retenu.is_empty(): view.clock.text = "TERMINÉ"
-		elif montre_live.get("atBreak", false): view.clock.text = "MI-TEMPS"
+		var en_retard := _image_en_retard()
+		if _live.get("finished", false) and _retenu.is_empty() and not en_retard: view.clock.text = "TERMINÉ"
+		elif montre_live.get("atBreak", false) and not en_retard: view.clock.text = "MI-TEMPS"
 		elif not heure.is_empty(): view.clock.text = heure
 		_habiller_horloge()
-		_valider(_live.get("finished", false) and _retenu.is_empty())
+		_valider(_live.get("finished", false) and _retenu.is_empty() and not en_retard)
 		if not voile.visible:
 			voile.modulate.a = 1.0
 			voile.show()

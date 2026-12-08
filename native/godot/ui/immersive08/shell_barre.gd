@@ -297,7 +297,7 @@ static func _page_caption(app: Control) -> String:
 		var onglet := int(app.management_ui.roster.get("immersive_tab", 0))
 		# Chargé ici et non en tête : la page Effectif dépend elle-même de la coque.
 		var vues: Array = load("res://ui/immersive08/squad_socle.gd").VUES
-		if onglet > 0: return str(vues[clampi(onglet, 0, vues.size() - 1)])
+		if onglet > 0: return str(vues[onglet]) if onglet < vues.size() else "Prêts"
 	return {"Effectif":"Vue d'ensemble","Composition":"Composition", "Classements":"Classements", "Réception":"Courrier"}.get(app.route, app.route)
 
 static func _crumbs_width(crumbs: Array) -> float:
@@ -455,6 +455,8 @@ static func sync_continue(app: Control) -> void:
 	# Courrier obligatoire en attente : Continuer devient le bouton ROUGE « ACTION À FAIRE » (ui/action_obligatoire.gd).
 	var actions: Array = app.actions_obligatoires() if app.has_method("actions_obligatoires") else []
 	var rouge := not actions.is_empty()
+	# Imprévu en attente : sa fenêtre s'ouvre d'elle-même (avance, chargement, retour du moteur).
+	if rouge and str(actions[0].get("type", "")) == "imprevu": load("res://ui/imprevu_fenetre.gd").ouvrir.call_deferred(app)
 	# TRAITEMENT pendant l'avance, MESSAGES quand des courriers de l'avance restent à lire (ui/barre_temps.gd) ; le rouge prime.
 	var etat: String = Temps.etat(app, rouge)
 	if etat == "traitement": label.text = "TRAITEMENT"

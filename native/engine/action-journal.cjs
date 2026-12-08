@@ -26,6 +26,9 @@
 // "memoireClub":true : au passage de saison, ligne de la mémoire du club (S.memoireClub : bilan, capitaine, joueurs,
 // affluence ; memoire-club.cjs, 07/12/2026) ; sans ce champ, rien n'est écrit, comme avant. Écrit sur la seule ligne
 // next_season (seule commande qui passe la saison) : le journal reste léger.
+// "memoireJoueurs":true : joueurs passés au club (S.memoireJoueurs : identité, arrivées et départs avec montant du grand
+// livre, effectif et minutes de chaque saison ; memoire-joueurs.cjs, 07/12/2026) ; sans ce champ, rien n'est écrit, comme avant.
+// Écrit sur les seules lignes de commandes qui peuvent toucher les clubs (même condition que le relevé, worker.cjs).
 // "amicauxJouables":true : amicaux du club disputés par le staff (score, fatigue, blessures, commotion, récupération d’été,
 // reprise.cjs) ; sans ce champ, l’amical reste un score au courrier, comme avant ce lot. La même marque type « commotion » la
 // blessure d’un joueur en protocole, tous matchs (club-mail.cjs) ; sans elle, type tiré comme avant.
@@ -36,7 +39,10 @@
 // (academy.cjs) ; sans ce champ, rien n'est noté et la saison s'affiche inconnue.
 // "archivesDetaillees":true : la saison close garde aussi ses lignes finales et ses phases finales (`detail` de l'archive,
 // world-career.cjs, 08/12/2026) ; sans ce champ, archive d'avant (rangs, champion, finaliste). Écrit sur la seule ligne next_season.
-// Journal léger : `vRegion` et `riviereCentre` sont absents des lignes set_tactics (aucun effet sur elles).
+// "equilibreTactique":true : seulement sur la ligne qui a créé le match du manager, avec l'équilibre des consignes du
+// 07/12/2026 (rendement décroissant, contre du banc adverse, jeu risqué, ballon gardé : EQUILIBRE, dist/match-pilotage.js) ;
+// sans ce champ, le match créé au rejeu garde les règles d'avant.
+// Journal léger : `vRegion`, `vedettes` et `riviereCentre` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

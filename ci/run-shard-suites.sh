@@ -70,6 +70,8 @@ budget() {
   # Les autres réserves longues sont provisoires après les timeouts observés sur
   # 42891746395, sans retirer de contrôle.
   case "$1" in
+    # Carrières Monde sur plusieurs passages (train du 08/12/2026) : coupées au délai par défaut de 180 s sur le runner.
+    tests/devenus-passages.cjs|tests/imprevus-carriere.cjs|tests/prets-pros-carriere.cjs|tests/devenus-club.cjs) echo 900s ;;
     tests/world-worker-season.cjs) echo 1200s ;;
     tests/native-manager-career-worker.cjs) echo 900s ;;
     # Mobilité du manager (ex-tests/manuel) : saison lue dans la sauvegarde générée avant les suites (étape « Générer la sauvegarde de fin de saison »,
@@ -207,6 +209,8 @@ budget() {
     # 23/11/2026 : 323 s en local sur main, 352 s avec les arrêts de jeu (PR #1216) ; 480 s dépassées en CI (Suites 1/10) ; budget ≈ 2,5 fois.
     # 27/11/2026 : aile faible sur 1000 matchs (accord de Léo) : 520 s en local à vide ; 900 s ne laissaient plus que 1,7 fois ; budget ≈ 3 fois.
     tests/match-pilotage.cjs) echo 1500s ;;
+    # Équilibre des consignes (07/12/2026) : carrière Monde + 8 séries de 48 matchs, ~150 s en local ; budget ≈ 3 fois.
+    tests/match-equilibre-consignes.cjs) echo 480s ;;
     # Cris à un joueur et permutation des ailes (idée FM27 n° 34) : carrière Monde + 5 séries de 300 matchs, ~150 s en local.
     tests/match-cris-joueur.cjs) echo 480s ;;
     # Dilemmes rugby (#925, 18/11/2026) : la presse rapide en carrière Monde passe de 149 à 172 s en local (commotions, doublons, relâchement
@@ -393,7 +397,10 @@ budget() {
     tests/club-cree.cjs) echo 900s ;;
     # Club créé, saison entière jouée puis relue à l’écran (1065 s en local sous charge).
     tests/club-cree-saison.cjs) echo 2400s ;;
-    *) echo 180s ;;
+    # Intitulés de staff (08/12/2026) : quatre carrières Monde dont une partie jouée 16 matchs avec toutes les réponses
+    # balayées ; 664 s en local sous charge, coupée à 180 s en CI. Budget ≈ 2 fois la mesure, contrôles inchangés.
+    tests/staff-intitules-anterieurs.cjs) echo 1500s ;;
+    *) echo 900s ;; # Défaut relevé de 180 à 900 s (08/12/2026, accord du directeur) : durée de contrôle seulement.
   esac
 }
 

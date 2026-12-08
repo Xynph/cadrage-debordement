@@ -4,7 +4,7 @@ extends RefCounted
 const ADVANCE_COMMANDS := ["advance_japan_preparation", "advance_pacific_preparation", "advance_champ_preparation"]
 const ADVANCE_BUTTONS := [
 	"OfficePreparationAction", "OfficePrimaryAction", "JapanPreparationDossierAdvance",
-	"JapanPreparationAdvance", "PacificPreparationAdvance", "ChampPreparationAdvance", "CompetitionChampAdvance",
+	"JapanPreparationAdvance", "PacificPreparationAdvance", "ChampPreparationAdvance", "CompetitionChampAdvance", "CompetitionFriendlyAdvance",
 ]
 const IDLE_LABELS := &"season_preparation_idle_labels"
 

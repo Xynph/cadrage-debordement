@@ -20,6 +20,7 @@ const President = preload("res://ui/creation_options/president_word.gd")
 const Rivals = preload("res://ui/creation_options/rivals.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
 const PORTRAIT = preload("res://guide/coach_portrait.gd")
+const Porte = preload("res://ui/immersive08/creation_porte.gd")
 const TRI := "creation_tri"
 const RECHERCHE := "creation_recherche"
 const FORMAT := "creation_format_ouvert"
@@ -177,14 +178,18 @@ static func build(app: Control, ctx: Dictionary) -> Control:
 	var titles := C.h(14)
 	titles.alignment = BoxContainer.ALIGNMENT_BEGIN
 	head.add_child(C.fill(titles))
-	var title := _titre("Choisir son club", 37)
+	# Deux portes (maquette C) : « Reprendre un club » (écran habituel) ou « + Créer mon club » (Porte.panneau).
+	var creer: bool = Porte.creer(app)
+	var title := _titre("Ton club" if creer else "Choisir son club", 37)
 	title.name = "CreationTitle"
 	titles.add_child(title)
-	var season := Entry.creation_season(app, division)
-	var subtitle := _texte("%s · %d clubs" % [_competition_name(app, division), division_clubs.size()] + (" · saison " + season if not season.is_empty() else ""), C.MUTED)
-	subtitle.name = "CreationSubtitle"
-	subtitle.size_flags_vertical = Control.SIZE_SHRINK_END
-	titles.add_child(subtitle)
+	titles.add_child(Porte.bascule(app))
+	if not creer:
+		var season := Entry.creation_season(app, division)
+		var subtitle := _texte("%s · %d clubs" % [_competition_name(app, division), division_clubs.size()] + (" · saison " + season if not season.is_empty() else ""), C.MUTED)
+		subtitle.name = "CreationSubtitle"
+		subtitle.size_flags_vertical = Control.SIZE_SHRINK_END
+		titles.add_child(subtitle)
 	head.add_child(_recherche(app))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = C.px(10)
@@ -193,8 +198,8 @@ static func build(app: Control, ctx: Dictionary) -> Control:
 	page.add_child(C.rule())
 	_onglets_championnats(app, page, ctx)
 	page.add_child(C.rule())
-	# Défis de départ (carrière Monde, rôle club) : une ligne de liens sous les championnats.
-	if ctx.mode == "world-champ":
+	# Défis de départ (carrière Monde, rôle club) : une ligne de liens sous les championnats (pas pour un club créé).
+	if ctx.mode == "world-champ" and not creer:
 		var defis := C.margin(0)
 		defis.add_theme_constant_override("margin_top", C.px(8))
 		page.add_child(defis)
@@ -670,6 +675,10 @@ static func _bouton_suivant(app: Control, content: VBoxContainer, ctx: Dictionar
 static func suivant(app: Control, ctx: Dictionary) -> void:
 	var selected: Dictionary = ctx.selected
 	if selected.is_empty(): return
+	# Porte Créer : l'étape suivante est le dessin du club (Identité), « Fonder » mène ensuite à la Carrière.
+	if Porte.creer(app):
+		Porte.dessiner(app, ctx)
+		return
 	if ctx.role != "club" and (ctx.nation as Dictionary).is_empty(): return
 	app.management_ui[Entry.CREATION_STEP] = "carriere"
 	app._render()

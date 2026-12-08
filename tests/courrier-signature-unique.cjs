@@ -10,6 +10,8 @@ test('Une signature est annoncée une seule fois après la purge des courriers',
   let recharge;
   try {
     creer(jeu);
+    // Joueur libre cher : au club 102 ils refusent tous de venir (vedettes-petits-clubs.cjs) ; refus hors sujet ici.
+    jeu.bridge.vm.run("vedetteRefus=()=>''");
     jeu.bridge.vm.run('club().cash=3e7;budgetTransfertsEtat(true).enveloppe=8e6');
     const cible = jeu.call('snapshot').market.find(p => p.available && p.agent && p.salary >= 3000);
     assert.ok(cible, 'joueur libre disponible');

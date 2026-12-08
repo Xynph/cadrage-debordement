@@ -92,7 +92,7 @@ var PENALITES={jeu:.01,attaque:.035,melee:.3,meleeDominant:.015,touche:.07};
 // ligne, risqueLigne, sauteursLigne : touche près de la ligne (à moins de `ligne` m, plein effet à 5 m), la défense
 // regroupée met tous ses sauteurs au contre : risque et écart de touche s'ajoutent, à proportion de la proximité.
 var PENALTOUCHE={risque:.08,sauteurs:.012,porte:.14,porteAvants:.012,porteMin:.04,ligne:22,risqueLigne:.06,sauteursLigne:.012};
-function penaltoucheRisque(l,side,a,b){if(!penalitesRules(l))return 0;if(!(side===0?l.territory>50:l.territory<50))return 0;const d=side===0?100-l.territory:l.territory,P=PENALTOUCHE,pr=Math.max(0,Math.min(1,(P.ligne-d)/(P.ligne-5)));return (a-b)*(P.sauteurs+pr*P.sauteursLigne)-P.risque-pr*P.risqueLigne}
+function penaltoucheRisque(l,side,a,b){if(!penalitesRules(l))return 0;if(!(side===0?l.territory>50:l.territory<50))return 0;const d=side===0?100-l.territory:l.territory,P=PENALTOUCHE,pr=Math.max(0,Math.min(1,(P.ligne-d)/(P.ligne-5)));return (a-b)*(P.sauteurs+pr*P.sauteursLigne)-P.risque-pr*P.risqueLigne+(typeof equilibrePenaltouche==='function'?equilibrePenaltouche(l,side):0)}
 function ballonPorteBase(l,side){if(!penalitesRules(l))return null;const av=p=>p.fam<=3,defense=(unit(l,1-side,'power',av)+unit(l,1-side,'tackle',av))/2;return {base:PENALTOUCHE.porte+(unit(l,side,'power',av)-defense)*PENALTOUCHE.porteAvants,min:PENALTOUCHE.porteMin}}
 // Défense regroupée en fin de match (26/11/2026, docs/ia-decisions-match-20261126.md), rencontres `iaDecisionsVersion` : sur
 // la touche gagnée après une pénaltouche et la séquence qui suit (même camp au ballon, aucun point marqué entre-temps),
@@ -193,7 +193,7 @@ let CONTRE_RULES=1;
 const CONTRE=Object.freeze({large:.03,metres:5});
 function contreRules(l){return essaisRules(l)&&l.contreVersion===1}
 // Ballon perdu au sol par `perdant` : on note la relance possible de l'adversaire (rien si l'on ne jouait pas au large).
-function noterContre(l,perdant){if(!contreRules(l))return;if(effectiveAttack(l,perdant)==='large')l.contre={side:1-perdant,minute:l.minute};else delete l.contre}
+function noterContre(l,perdant){if(!contreRules(l))return;if(effectiveAttack(l,perdant)==='large'||typeof equilibreContre==='function'&&equilibreContre(l,perdant))l.contre={side:1-perdant,minute:l.minute};else delete l.contre}
 function contreEdge(l,side){return contreRules(l)&&l.contre&&l.contre.side===side&&l.contre.minute===l.minute-1&&l.possession===side?CONTRE.large:0}
 function defensivePlan(l,side){return tacticalRules(l)?effectiveDefence(l,side):'equilibre'}
 function tacticalEdge(l,side){
@@ -203,12 +203,12 @@ function tacticalEdge(l,side){
  const pressure=d==='pression'?-.045:d==='prudente'?.025:0;
  return (attack-defence)*.004+pressure+(l.weather==='Pluie'&&a==='large'?-.075:0)+(l.weather==='Vent'&&a==='occupation'?-.025:0)+relachementEdge(l,side)+contreEdge(l,side);
 }
-function tacticalPenaltyAdjustment(l,defender){return !tacticalRules(l)?0:defensivePlan(l,defender)==='pression'?.045:defensivePlan(l,defender)==='prudente'?-.02:0}
+function tacticalPenaltyAdjustment(l,defender){return !tacticalRules(l)?0:defensivePlan(l,defender)==='pression'?.045:defensivePlan(l,defender)==='prudente'?-.02*(typeof equilibreFacteur==='function'?equilibreFacteur(l,defender,'systemeDefense'):1):0}
 function handFaultProbability(l,side){if(!tacticalRules(l))return .12;const a=effectiveAttack(l,side),d=defensivePlan(l,1-side);return clamp(.12+ATTACK_EFFECTS[a].error+(l.weather==='Pluie'&&a==='large'?.04:0)+(d==='pression'?.02:d==='prudente'?-.01:0)+clamp((70-unit(l,side,'pass'))*.0015,-.045,.045)+METEO_MATCH.enAvant.pluie*meteoNiveau(l,'pluie')+(typeof pilotageHandFault==='function'?pilotageHandFault(l,side):0),.04,.28)}
-function failedCarryError(l,side){const base=meteoActive(l)?METEO_MATCH.ballonPerdu.base+METEO_MATCH.ballonPerdu.pluie*l.meteo.pluie:l.weather==='Pluie'?.55:.3;return tacticalRules(l)?clamp(base+ATTACK_EFFECTS[effectiveAttack(l,side)].error,.1,.8):base}
+function failedCarryError(l,side){const base=meteoActive(l)?METEO_MATCH.ballonPerdu.base+METEO_MATCH.ballonPerdu.pluie*l.meteo.pluie:l.weather==='Pluie'?.55:.3;return tacticalRules(l)?clamp(base+ATTACK_EFFECTS[effectiveAttack(l,side)].error,.1,.8)*(typeof equilibreContact==='function'?equilibreContact(l,side):1):base}
 function carryGain(l,side){const g=carryGainBase(l,side)+(contreEdge(l,side)>0?CONTRE.metres:0)+(l.pilotage&&typeof pilotageGain==='function'?pilotageGain(l,side):0);return meteoNiveau(l,'terrain')==='lourd'?Math.max(1,Math.round(g*METEO_MATCH.terrainLourd.gain)):g}
-function carryGainBase(l,side){if(!tacticalRules(l))return rand(12,25);const range=ATTACK_EFFECTS[effectiveAttack(l,side)].gain,d=defensivePlan(l,1-side),shift=d==='pression'?4:d==='prudente'?-4:0;return rand(Math.max(3,range[0]+shift),range[1]+shift)}
-function tacticalFinishAdjustment(l,side){return !tacticalRules(l)?0:ATTACK_EFFECTS[effectiveAttack(l,side)].finish+(defensivePlan(l,1-side)==='pression'?.04:defensivePlan(l,1-side)==='prudente'?-.055:0)}
+function carryGainBase(l,side){if(!tacticalRules(l))return rand(12,25);const range=ATTACK_EFFECTS[effectiveAttack(l,side)].gain,d=defensivePlan(l,1-side),shift=d==='pression'?4:d==='prudente'?Math.round(-4*(typeof equilibreFacteur==='function'?equilibreFacteur(l,1-side,'systemeDefense'):1)):0;return rand(Math.max(3,range[0]+shift),range[1]+shift)}
+function tacticalFinishAdjustment(l,side){return !tacticalRules(l)?0:ATTACK_EFFECTS[effectiveAttack(l,side)].finish+(typeof equilibreFinition==='function'?equilibreFinition(l,side):0)+(defensivePlan(l,1-side)==='pression'?.04:defensivePlan(l,1-side)==='prudente'?-.055*(typeof equilibreFacteur==='function'?equilibreFacteur(l,1-side,'systemeDefense'):1):0)}
 function openKickProbability(l,side){const p=openKickBase(l,side)*(1+(jeuPiedRules(l)?JEU_PIED.pluie:METEO_MATCH.piedJeu.pluie)*meteoNiveau(l,'pluie'));return clamp(l.pilotage&&typeof pilotageKickProb==='function'?pilotageKickProb(l,side,p):p,0,.85)}
 function openKickBase(l,side){if(!tacticalRules(l))return l.tactics[side]==='occupation'?.5:0;if(jeuPiedRules(l))return jeuPiedBase(l,side);const distance=Math.abs(attackingGoal(side)-l.territory),style=effectiveAttack(l,side);if(style==='occupation')return distance>50?.65:distance>22?.35:.08;return distance>50?(style==='conquete'?.04:style==='large'?.06:.08):distance>22?.025:.01}
 function jeuPiedBase(l,side){

@@ -29,7 +29,7 @@ const ManagerPlanning = preload("res://ui/manager_planning.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
-const READ_ONLY_COMMANDS := ["club_sheet", "match_sheet", "national_edition", "national_xv", "competition_stats"]
+const READ_ONLY_COMMANDS := ["prets_sheet", "club_sheet", "match_sheet", "national_edition", "national_xv", "competition_stats", "measure_checkpoint"]
 
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
@@ -62,7 +62,11 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var model_before: Dictionary = m.model
 	var reception_id := ""
 	if received_command == CareerProgression.CONTINUE_COMMAND and is_instance_valid(m.continue_progress):
-		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary: m.continue_progress.finish(value.meta.advanceUntilEvent, value)
+		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary:
+			# Imprévu : la fenêtre d'avance cède tout de suite la place à celle de l'imprévu (ui/imprevu_fenetre.gd).
+			var arret: Variant = value.meta.advanceUntilEvent.get("stop")
+			if arret is Dictionary and str(arret.get("kind", "")) == "imprevu": m.continue_progress.dismiss()
+			else: m.continue_progress.finish(value.meta.advanceUntilEvent, value)
 		else: m.continue_progress.dismiss()
 	if received_command == CareerProgression.CONTINUE_COMMAND and m._decision_due(value, response_ok): m.call_deferred("_open_reprise_decision")
 	if response_ok and (received_command in ["advance_day", CareerProgression.CONTINUE_COMMAND, "preseason_advance", "finish_round", "next_season", "national_play_match"] or SeasonPreparation.is_advance(received_command)):

@@ -85,6 +85,14 @@ test('assemblage : saisons d’avant carrière dans l’ordre, archives, trophé
   assert.deepEqual(vide, { compteurs: { titres: 0, finales: 0, saisons: 0, meilleurRang: null, recordAffluence: null }, coupes: [], saisons: [] });
 });
 
+test('saison close avant le passage : ligne terminée, rang compté au meilleur rang', () => {
+  const voir = courante => histoire.build({ clubId: 29, season: 1, courante: { leagueId: 'elite', rang: 3, nbClubs: 14, titre: false, finale: false, ...courante } });
+  const close = voir({ terminee: true }), l = close.saisons.at(-1);
+  assert.deepEqual([l.enCours, l.terminee, l.rang, close.compteurs.meilleurRang, close.compteurs.saisons], [false, true, 3, 3, 0]);
+  const enCours = voir({});
+  assert.deepEqual([enCours.saisons.at(-1).enCours, enCours.saisons.at(-1).terminee, enCours.compteurs.meilleurRang], [true, undefined, null]);
+});
+
 test('Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ; rejeu identique, ligne d’avant sans écriture', { timeout: 1200000 }, () => {
   const dir = path.join(racine, 'carriere');
   let jeu = ouvrir(dir);
@@ -122,6 +130,12 @@ test('Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ;
     jeu = ouvrir(dir);
     model = jeu.regler(jeu.call('snapshot'));
     assert.equal(model.meta.canAdvanceSeason, true, 'saison close');
+    const close = model.histoireClub.saisons.at(-1);
+    assert.deepEqual([close.saison, close.enCours, close.terminee], ['2026-27', false, true], 'terminée avant le passage de saison');
+    // Bilan de la carte : tous les matchs officiels ; parcours : classement du championnat seul.
+    const rangee = model.leagues.find(l => l.id === model.meta.leagueId).rows.find(r => r.id === model.club.id);
+    assert.deepEqual([close.bilan.v, close.bilan.n, close.bilan.d], attendu.bilan);
+    assert.ok(close.bilan.v + close.bilan.n + close.bilan.d >= rangee.played, 'le championnat est compris dans les matchs officiels');
     // Une décision notée au journal (ligne modèle : marques, horloge, programme), puis le disque copié à cet instant.
     model = jeu.regler(jeu.call('set_delegation', { key: 'contracts', enabled: true }));
     const avantPassage = lignes(dir);
@@ -135,7 +149,7 @@ test('Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ;
     // aujourd'hui. Sa ligne est écrite ici comme le ferait journalAppend, pour prouver la marque si cela change.
     assert.equal(lignes(dir).some(l => l.c === 'next_season'), false);
     const modele = actions.at(-1);
-    const passage = { ...modele, c: 'next_season', p: { confirmed: true }, s: graineAvant, e: graineApres, transferts: J.TRANSFERTS, memoireClub: true, archivesDetaillees: true };
+    const passage = { ...modele, c: 'next_season', p: { confirmed: true }, s: graineAvant, e: graineApres, transferts: J.TRANSFERTS, memoireClub: true, archivesDetaillees: true, memoireJoueurs: true };
     delete passage.bilan; delete passage.reprise;
 
     const memoire = JSON.parse(jeu.bridge.vm.run('JSON.stringify(S.memoireClub)'));
@@ -203,6 +217,16 @@ test('Monde : rang inconnu avant le 1er match, champion reconnu, capitaine de la
     model = jeu.call('snapshot');
     assert.deepEqual([courante().titre, courante().finale], [false, true], 'finale de la saison en cours reconnue');
     jeu.bridge.vm.run(`S.worldMode.leagues[${ligue}].finalist=null;`);
+    // Saison close, pas encore passée : le titre est déjà dans la salle et dans les faits de la saison.
+    const titres = model.histoireClub.compteurs.titres;
+    jeu.bridge.vm.run(`S.worldMode.leagues[${ligue}].champion=29;globalThis.phaseEssai=S.phase;S.phase='ended';`);
+    model = jeu.call('snapshot');
+    assert.deepEqual([courante().enCours, courante().terminee, courante().titre], [false, true, true]);
+    assert.equal(model.histoireClub.compteurs.titres, titres + 1, 'titre compté avant le passage de saison');
+    assert.ok(model.club.palmares.timeline.some(x => x.year === 2027 && x.kind === 'titre'), 'fait de la saison');
+    jeu.bridge.vm.run(`S.worldMode.leagues[${ligue}].champion=null;S.phase=phaseEssai;`);
+    model = jeu.call('snapshot');
+    assert.deepEqual([courante().enCours, model.histoireClub.compteurs.titres], [true, titres]);
     // Capitaine de la saison : celui des courriers du capitaine, même épuisé le jour du relevé ; aucun hasard.
     const releve = () => JSON.parse(jeu.bridge.vm.run('JSON.stringify(nativeSystems.domain("memoireClub").releve(S).capitaine)'));
     const leader = jeu.bridge.vm.run('CDRelationsV70.leader(S).id');

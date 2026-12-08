@@ -8,9 +8,10 @@ const ContextualFlow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
 const Finance = preload("res://ui/immersive08/finance_canvas.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
+const Mercato = preload("res://ui/immersive08/finance_mercato.gd")
 const TABS := ["summary", "cash", "wages", "transfers", "budget", "clubs"]
 ## Zones cliquables dont le clic doit mener ailleurs (écran ou onglet différent) ; les tris et pages restent sur place.
-const PREFIXES := ["FinanceSeasonBudget", "FinanceMetricLink", "FinanceVerdictLink", "FinanceWatch", "FinanceDueRow", "FinanceAllocationRow", "FinanceLedgerRow_", "FinanceCommitmentLink", "FinanceAdjustBudget", "FinanceRecruitment", "FinanceTransferContracts", "FinanceBudgetDecisions", "FinanceTotalLink", "FinanceProjection", "FinanceMargin", "FinancePlayersPayroll", "FinanceForecastWeeks", "FinanceNothingCommitted", "FinanceWagesScope", "FinanceWagesSeasonEnd", "FinanceWagesCount", "FinanceVerdictMargin", "FinanceVerdictAutonomy", "FinanceMetric0", "FinanceMetric2", "FinanceTransfersLeft", "FinanceTransferRow", "FinanceCascade", "FinanceWagesCap"]
+const PREFIXES := ["FinanceSeasonBudget", "FinanceMetricLink", "FinanceVerdictLink", "FinanceWatch", "FinanceDueRow", "FinanceAllocationRow", "FinanceLedgerRow_", "FinanceCommitmentLink", "FinanceAdjustBudget", "FinanceRecruitment", "FinanceTransferContracts", "FinanceBudgetDecisions", "FinanceTotalLink", "FinanceProjection", "FinanceMargin", "FinancePlayersPayroll", "FinanceForecastWeeks", "FinanceNothingCommitted", "FinanceWagesScope", "FinanceWagesSeasonEnd", "FinanceWagesCount", "FinanceVerdictMargin", "FinanceVerdictAutonomy", "FinanceMetric0", "FinanceMetric2", "FinanceTransfersLeft", "FinanceTransferRow", "FinanceCascade", "FinanceWagesCap", "FinanceTransferLeft", "FinanceTransferBalance", "FinanceTransferEnding", "FinanceTransferReachable", "FinanceTransferPayrollLien", "FinanceTransferMovesLien", "FinancePosteRow", "FinancePosteChercher", "FinancePosteJoueur_", "FinancePosteFins"]
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -124,6 +125,18 @@ func run() -> void:
 			await settle()
 			check(etat() != avant, "« %s » (onglet %s) mène ailleurs (%s)" % [nom, tab, etat()])
 			check(open_windows() == fenetres_avant, "Aucune fenêtre ouverte par « %s » : %s" % [nom, str(open_windows())])
+	# Transferts « mercato par poste » : une ligne par poste ; « Chercher » ouvre le Recrutement filtré sur la ligne.
+	for i in Mercato.LIGNES.size():
+		await ouvrir("transfers")
+		var chercher := named("FinancePosteChercher%d" % i) as Button
+		check(chercher != null and chercher.is_visible_in_tree(), "Transferts : « Chercher » de la ligne %s" % Mercato.LIGNES[i][1])
+		if chercher == null: continue
+		chercher.pressed.emit()
+		await settle()
+		check(app.route == "Recrutement" and str(app.management_ui.market.position) in Mercato.LIGNES[i][2], "« Chercher » %s : Recrutement filtré (%s, %s)" % [Mercato.LIGNES[i][1], app.route, str(app.management_ui.market.position)])
+	# Avis du staff : lu dans les besoins du recrutement (besoin sans deux joueurs aptes = urgent).
+	for cas: Array in [[[], "—"], [[{"slot": 0, "need": false, "healthy": 3}], "Couvert"], [[{"slot": 0, "need": true, "healthy": 2}], "À prévoir"], [[{"slot": 0, "need": false, "healthy": 3}, {"slot": 2, "need": true, "healthy": 1}], "Urgent"], [[{"slot": 1, "need": true, "healthy": 0}], "—"]]:
+		check(str(Mercato.avis(cas[0], [0, 2])[0]) == str(cas[1]), "Avis du staff %s pour %s" % [cas[1], str(cas[0])])
 	# Ctrl+Tab : onglet suivant.
 	await ouvrir("summary")
 	var touche := InputEventKey.new()
@@ -144,6 +157,7 @@ func run() -> void:
 		(noms_joueurs[0] as Button).pressed.emit()
 		await settle()
 		check(app.route == "Effectif" and open_windows() == fenetres_avant, "Un nom de joueur ouvre la fiche complète (%s)" % app.route)
+	await echeancier(fenetres_avant)
 	# Synthèse : deux pastilles du verdict (marge → Budget, autonomie → Trésorerie).
 	for cas: Array in [["FinanceVerdictMarginLien", "budget"], ["FinanceVerdictAutonomyLien", "cash"]]:
 		await ouvrir("summary")
@@ -216,3 +230,71 @@ func run() -> void:
 	if failures.is_empty(): print("OK finances-ecran : %d vérifications" % checks)
 	else: printerr("ÉCHECS : %d / %d" % [failures.size(), checks])
 	quit(0 if failures.is_empty() else 1)
+
+## Salaires « Échéancier » (maquette B) : contrats rangés par année de fin, « Prolonger » sur ceux de la saison, tri à
+## plat, masse qui se libère, cinq portes, et aucun défilement de la page à 1920 × 1080 comme à 1280 × 720.
+func echeancier(fenetres_avant: Array[String]) -> void:
+	var Echeancier: Script = load("res://ui/immersive08/finance_echeancier.gd")
+	var cas := [{"id":"a","salary":100,"contractEnd":2}, {"id":"b","salary":300,"contractEnd":1}, {"id":"c","salary":200,"contractEnd":0}, {"id":"d","salary":50}, {"id":"e","salary":400,"contractEnd":2}]
+	var ranges: Array = Echeancier.groupes(cas, 1)
+	check(str(ranges.map(func(g: Dictionary): return [g.fin, g.joueurs.map(func(p: Dictionary): return p.id), g.total])) == str([[1, ["b", "c"], 500.0], [2, ["e", "a"], 500.0], [null, ["d"], 50.0]]), "Échéancier : années croissantes, du plus payé au moins payé, sans date en dernier (%s)" % str(ranges))
+	check(Echeancier.groupes(cas, 1, true).map(func(g: Dictionary): return g.fin) == [2, 1, null], "Échéancier : tri inversé des années")
+	app.management_ui.erase("finance_wage_sort")
+	var squad: Array = app.model.get("squad", [])
+	var saison := int(app.model.meta.get("season", 1))
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		root.size = taille
+		DisplayServer.window_set_size(taille)
+		app.management_ui.finance_wage_scroll = 0
+		await ouvrir("wages")
+		var rows := named("FinanceWageRows")
+		check(rows.get_children().filter(func(n: Node): return n is Button and str(n.name).begins_with("FinancePlayer_")).size() == squad.size(), "%s : un contrat par joueur" % str(taille))
+		var titres: Array = rows.get_children().filter(func(n: Node): return str(n.name).begins_with("FinanceWageGroup_"))
+		check(titres.size() == Echeancier.groupes(squad, saison).size() and titres.size() > 0, "%s : un titre par année de fin (%d)" % [str(taille), titres.size()])
+		# La page ne défile pas : seule la liste le peut, et tout le reste tient dans la fenêtre.
+		var page: ScrollContainer = app.body_scroll
+		check(page == null or not page.get_v_scroll_bar().visible, "%s : la page Salaires ne défile pas" % str(taille))
+		var ecran := root.get_visible_rect().grow(1.0)
+		for nom in ["FinanceSalaryTable", "FinanceWageScroll", "FinanceWagesFreed", "FinanceWagesDoors", "FinanceWagesGo_budget"]:
+			var bloc := named(nom)
+			check(bloc != null and ecran.encloses(bloc.get_global_rect()), "%s : %s tient dans l'écran (%s)" % [str(taille), nom, str(bloc.get_global_rect()) if bloc != null else "absent"])
+		var liste := (named("FinanceWageScroll") as Control).get_global_rect().grow(1.0)
+		var premier := rows.get_children().filter(func(n: Node): return n is Button and str(n.name).begins_with("FinancePlayer_"))[0] as Control
+		check(premier.get_global_rect().position.x >= liste.position.x and premier.get_global_rect().end.x <= liste.end.x, "%s : « Contrat » entier dans la liste" % str(taille))
+		var portes := (named("FinanceWagesDoors") as Control).get_global_rect().grow(1.0)
+		check(portes.encloses((named("FinanceWagesGo_budget") as Control).get_global_rect()), "%s : les cinq portes tiennent dans leur cadre" % str(taille))
+	var libres := 0.0
+	for groupe: Dictionary in Echeancier.groupes(squad, saison):
+		if groupe.fin != null: libres += float(groupe.total)
+	var segments := named("FinanceWagesFreed").find_children("FinanceFreed_*", "Button", true, false)
+	check(segments.size() == squad.filter(func(p: Dictionary): return p.get("contractEnd") != null).size() and libres > 0.0, "Masse qui se libère : un segment par contrat daté (%d)" % segments.size())
+	# « Prolonger » : les contrats de la saison dont la négociation est ouverte, et eux seuls.
+	var attendus := squad.filter(func(p: Dictionary): return p.get("contractEnd") != null and int(p.contractEnd) <= saison and bool(p.get("renewal", {}).get("available", false)))
+	var prolonger: Array = named("FinanceWageRows").find_children("FinanceWageRenew_*", "Button", false, false)
+	check(prolonger.size() == attendus.size(), "« Prolonger » sur les %d contrats ouverts de la saison (%d)" % [attendus.size(), prolonger.size()])
+	if not prolonger.is_empty():
+		(prolonger[0] as Button).pressed.emit()
+		await settle()
+		check(app.get_node_or_null("ContractOffer") != null, "« Prolonger » ouvre la négociation")
+		app._clear_dialogs()
+		await settle()
+	# Tri par salaire : liste à plat, du plus payé au moins payé, la fin en colonne.
+	await ouvrir("wages")
+	(named("FinanceSort_salary") as Button).pressed.emit()
+	await settle()
+	var plat := named("FinanceWageRows")
+	var ordre: Array = plat.get_children().filter(func(n: Node): return n is Button and str(n.name).begins_with("FinancePlayer_")).map(func(n: Node): return str(n.name))
+	check(ordre == Finance.wage_rows(squad, "salary", true).map(func(p: Dictionary): return "FinancePlayer_" + str(p.id).replace(":", "_")), "Tri Salaire : du plus payé au moins payé")
+	check(plat.get_children().filter(func(n: Node): return str(n.name).begins_with("FinanceWageGroup_")).is_empty(), "Tri Salaire : plus de titres d'année")
+	(named("FinanceSort_contractEnd") as Button).pressed.emit()
+	await settle()
+	check(not named("FinanceWageRows").get_children().filter(func(n: Node): return str(n.name).begins_with("FinanceWageGroup_")).is_empty(), "Tri Fin : retour à l'échéancier")
+	# Les cinq portes mènent à leur écran.
+	for porte: Array in [["contrats", "Effectif"], ["effectif", "Effectif"], ["recrutement", "Recrutement"], ["formation", "Formation"], ["budget", "Finances"]]:
+		app.management_ui.erase("finance_wage_sort")
+		await ouvrir("wages")
+		(named("FinanceWagesGo_" + porte[0]) as Button).pressed.emit()
+		await settle()
+		check(app.route == porte[1] and open_windows() == fenetres_avant, "Porte « %s » → %s (%s)" % [porte[0], porte[1], app.route])
+		if porte[0] == "budget": check(str(app.management_ui.get(Finance.KEY, "")) == "budget", "Porte Budget : onglet Budget")
+		if porte[0] == "effectif": check(int(app.management_ui.roster.immersive_tab) == 4, "Porte Effectif : profondeur par poste")

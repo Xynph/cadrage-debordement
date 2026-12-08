@@ -122,7 +122,13 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	if pas_h > 0.0:
 		# Le guide est toujours posé, y compris en petite fenêtre : la carte du match cède sa hauteur jusqu'à son minimum,
 		# le reste vient des colonnes du dessous (le classement montre alors quelques lignes de moins, « … +N »).
-		Socle.fixture_h = maxf(Socle.fixture_h - pas_h - GAP, minf(Socle.fixture_h, Affiche.fixture_h_min()))
+		if Socle.forme_vide:
+			# Sans bande des résultats, la part rendue à la page suit `fixture_h` : on retire le bandeau à la carte
+			# réellement dessinée, pour que les colonnes (Gabi, tuiles Saison) ne bougent pas avec ou sans le guide.
+			var minimum := Affiche.fixture_h_min() - Affiche._forme_h_pleine()
+			Socle.fixture_h = Affiche.fixture_h_pour(maxf(carte_h() - pas_h - GAP, minf(carte_h(), minimum)))
+		else:
+			Socle.fixture_h = maxf(Socle.fixture_h - pas_h - GAP, minf(Socle.fixture_h, Affiche.fixture_h_min()))
 	var carte_h := carte_h()
 	if pas_h > 0.0:
 		app.coach.carte_premiers_pas(page, Rect2(0, y, largeur, pas_h))

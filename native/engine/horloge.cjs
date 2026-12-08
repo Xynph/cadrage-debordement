@@ -30,6 +30,8 @@ function dansPlage(cle, plage) {
 // Heure d'un courrier du club (club-mail.cjs, projection : {id, date, categorie}).
 function heureCourrier(mail) {
   if (!mail || mail.id === undefined) return null;
+  // Courrier dont l'heure vient de ce qu'il raconte (suites d'un imprévu).
+  if (RE.test(mail.heureFixe || '')) return mail.heureFixe;
   const plage = H.courrier[mail.categorie] || H.courrier.autre;
   return dansPlage('courrier|' + mail.id + '|' + (mail.date || ''), plage);
 }
@@ -38,6 +40,8 @@ function heureCourrier(mail) {
 // ctx : {coupDEnvoi: 'HH:MM'|null (rencontre du club ce jour-là), heureMail: id => 'HH:MM'|null}.
 function heureArret(stop, date, ctx = {}) {
   if (!stop || !stop.kind) return H.debutJournee;
+  // Imprévu : l'heure fixée par ses règles (route du match, matin de l'expert).
+  if (stop.kind === 'imprevu' && RE.test(stop.heure || '')) return stop.heure;
   if (stop.kind === 'match') {
     const ko = RE.test(ctx.coupDEnvoi || '') ? ctx.coupDEnvoi : H.coupDEnvoiParDefaut;
     return texte(Math.max(DEBUT, minutes(ko) - H.avantCoupDEnvoi));

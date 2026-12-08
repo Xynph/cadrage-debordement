@@ -4,7 +4,7 @@ extends "res://ui/contextual/live_view_fenetres.gd"
 ## Petite fenêtre d'un fait du match (essai, pénalité, carton, repère de la frise, dernier fait) : écusson du club,
 ## type, minute, auteur (sa fenêtre s'il est des nôtres) et score d'après ; « Journal » ouvre le tiroir à ce fait.
 func ouvrir_fenetre_fait(i: int) -> void:
-	var live := _live()
+	var live := _montre()
 	var evenements: Array = live.get("events", []) if live.get("events") is Array else []
 	var direct: Dictionary = live.get("direct", {}) if live.get("direct") is Dictionary else {}
 	var repere: Dictionary = {}

@@ -20,7 +20,8 @@ func _entete_page() -> void:
 	var police: Font = Charte.TITRE_FICHE
 	var largeur_titre := police.get_string_size("EFFECTIF", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(58))).x / C.density
 	set_meta("titre_droite", maxf(largeur_titre, (nombre.size.x + saison_p.size.x) / C.density + 10.0))
-	_tuiles(joueurs, saison)
+	# Prêts : les tuiles de l'effectif laissent la place aux repères de la règle (maquette B).
+	if int(state.get("immersive_tab", 0)) != ONGLET_PRETS: _tuiles(joueurs, saison)
 
 ## Moyenne de niveau du XV (numéros 1 à 15) et son évolution depuis le début de saison, si elle est connue pour tout le XV.
 func _xv() -> Dictionary:
@@ -191,6 +192,9 @@ func _onglets() -> void:
 		focus_onglet.set_expand_margin_all(2)
 		onglet.add_theme_stylebox_override("focus", focus_onglet)
 		x += largeur + 8.0
+	if preload("res://ui/immersive08/prets_page.gd").ouverts(app): _onglet_prets(x, y, courant)
+	# Prêts : la droite de la rangée porte les repères de la règle.
+	if courant == ONGLET_PRETS: return
 	# À droite : changer d'onglet, comparer, Vestiaire.
 	var droite := LARGEUR
 	var largeur_vestiaire := _largeur("Vestiaire →", 19) + 24.0 if planif else 170.0
@@ -210,13 +214,39 @@ func _onglets() -> void:
 		droite -= largeur_europe + 4.0
 	set_meta("plan_liens_x", droite - 4.0)
 
+## Onglet « Prêts » et le nombre de joueurs partis.
+func _onglet_prets(x: float, y: float, courant: int) -> void:
+	var nombre: int = preload("res://ui/immersive08/prets_page.gd").en_cours(app.model)
+	var actif := courant == ONGLET_PRETS
+	var largeur := _largeur("Prêts", 19) + 44.0 + (36.0 if nombre > 0 else 0.0)
+	var onglet := _lien(self, Rect2(x, y, largeur, 44), "Prêts", func():
+		state.immersive_tab = ONGLET_PRETS
+		state.erase("plan_fenetre")
+		state.pret_fiche = ""
+		app._render(), "RosterTab%d" % ONGLET_PRETS, Charte.IVOIRE if actif else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
+	onglet.accessibility_name = "Onglet Prêts" + (" · actif" if actif else "")
+	D.tab_state(onglet, Vector2(largeur, 44), actif, "")
+	onglet.icon = null
+	var focus_onglet := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
+	focus_onglet.set_expand_margin_all(2)
+	onglet.add_theme_stylebox_override("focus", focus_onglet)
+	if nombre > 0:
+		onglet.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			var style := onglet.get_theme_stylebox(etat) as StyleBoxFlat
+			if style != null: style.content_margin_left = C.px(22)
+		var badge := D.rect(onglet, Rect2(largeur - 46, 8, 28, 28), Color("4fd1c5"), 999)
+		badge.name = "PretsBadge"
+		D.text(badge, 14, 21, str(nombre), 17, Charte.ENCRE, 800, 28, HORIZONTAL_ALIGNMENT_CENTER)
+
 func _planificateur() -> bool:
 	return int(state.get("immersive_tab", 0)) == 4
 
 func _onglet_suivant() -> void:
-	var i := (int(state.get("immersive_tab", 0)) + 1) % VUES.size()
+	var total := VUES.size() + (1 if preload("res://ui/immersive08/prets_page.gd").ouverts(app) else 0)
+	var i := (int(state.get("immersive_tab", 0)) + 1) % total
 	state.immersive_tab = i
-	state.sort = ["Poste","Condition","Échéance","Potentiel","Poste","Poste"][i]
+	state.sort = ["Poste","Condition","Échéance","Potentiel","Poste","Poste","Poste"][i]
 	state.descending = i in [1,3]
 	app.roster_sort = state.sort
 	app._render()

@@ -441,6 +441,12 @@ static func fixture_h_min() -> float:
 static func carte_h() -> float:
 	return fixture_h - (_forme_h_pleine() if forme_vide else 0.0)
 
+## `fixture_h` qui donne une carte sans bande de cette hauteur (l'inverse de `carte_h`).
+static func fixture_h_pour(carte: float) -> float:
+	var bande_min := atteinte(52.0) + 16.0
+	var h := carte / (1.0 - FORME_H / float(FIXTURE_H))
+	return h if FORME_H * h / float(FIXTURE_H) >= bande_min else carte + bande_min
+
 ## Vrai si la bande du bas n'aurait rien à montrer : ni résultat de l'un ou l'autre club, ni dernier duel (direct, semaine
 ## exempte : pas de bande non plus, la carte garde alors sa hauteur normale).
 static func bande_vide(app: Control) -> bool:

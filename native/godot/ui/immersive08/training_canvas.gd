@@ -107,7 +107,9 @@ func _build() -> void:
 		var location := "Terrain neutre" if opponent.get("neutral", false) else ("Réception" if is_home else "Déplacement")
 		fixture = location + " · " + G.club_name(opponent.get("away", {}) if is_home else home)
 	D.text(self, 30, 142, "Semaine %s  ·  %s" % [G.n(int(meta.get("week", 0)) + 1), fixture], 27, C.IVORY, 500, 785)
-	Lignes.entete(self, meta)
+	# Groupes occupe toute la largeur : chiffres et séance vont au bord droit.
+	var marge := 505.0 if active_tab == 1 else 0.0
+	Lignes.entete(self, meta, marge)
 	# Six onglets resserrés (Mois, 22/11/2026) : la rangée garde sa place à gauche du dossier et de la séance.
 	for i in TABS.size():
 		var tab := ClubUI.tab(self, Rect2(4 + i * 166, 169, 155, 58), TABS[i], i == active_tab, func(): _open_tab(i), "TrainingTab" + str(i))
@@ -124,11 +126,11 @@ func _build() -> void:
 		if app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.tab = 0
 		app._navigate("Préparation"), false, "", "TrainingBackToPreparation")
 	dossier.tooltip_text = "Revenir au dossier de préparation et aux consignes de jeu"
-	var validate := _action(self, Rect2(1316, 166, 424, 58), "Séance effectuée" if trained else "Effectuer la séance", _validate, false, "arrow", "TrainingValidateWeek")
+	var validate := _action(self, Rect2(1316 + marge, 166, 424, 58), "Séance effectuée" if trained else "Effectuer la séance", _validate, false, "arrow", "TrainingValidateWeek")
 	validate.tooltip_text = "Séance déjà effectuée cette semaine." if trained else "Séance indisponible pendant le match ou après la saison." if locked else "Une séance collective par semaine. Tu pourras choisir sa charge."
 	validate.disabled = trained or locked
 	validate.add_theme_font_size_override("font_size", C.font_px(33))
-	D.line(self, Vector2(2, 234), Vector2(1741, 234))
+	D.line(self, Vector2(2, 234), Vector2(1741 + marge, 234))
 	match active_tab:
 		0: Lignes.semaine(self, opponent)
 		1: _groups()
@@ -579,16 +581,8 @@ func _staff_cards(tile: Panel) -> void:
 		_person_link(tile,Rect2(121,y+3,width-306 if i < 2 else width-141,C.reach(38)),"staff",person,"TrainingStaffName_"+person_key)
 
 func _groups() -> void:
-	var section := D.panel(self, Rect2(4, 260, 1740, 950), "Plans de travail", "people", "", "TrainingGroupPlans")
 	var data: Dictionary = support.get("training", {})
-	var plans: Array = data.get("plans", [])
-	if plans.is_empty():
-		D.text(section, 25, 97, "Aucun plan proposé pour cette carrière.", 23, C.MUTED, 500, 1620)
-	else:
-		section.size.y = C.px(Plans.hauteur_section())
-		Plans.build(self, section, plans, data.get("available", false), _plans_reason())
-	_chart()
-	_vigilance()
+	Plans.build(self, data.get("plans", []), data.get("available", false), _plans_reason())
 
 ## Pourquoi « Appliquer le plan » est grisé (mêmes conditions que le moteur : ni match en cours, ni séance déjà faite).
 func _plans_reason() -> String:

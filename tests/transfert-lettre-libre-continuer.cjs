@@ -19,6 +19,8 @@ test('Continuer reçoit le courrier de signature d’un joueur libre et valide l
   const jeu = ouvrir({ testVm: true, deferredCommits: true });
   try {
     let modele = creer(jeu);
+    // Joueurs libres chers : au club 102 ils refusent tous de venir (vedettes-petits-clubs.cjs) ; hors sujet ici, neutralisé.
+    jeu.bridge.vm.run("vedetteRefus=()=>''");
     modele = jeu.regler(jeu.call('preseason_advance', { fromDate: modele.meta.calendarToday, until: 'saison' }));
     assert.equal(jeu.bridge.vm.run('S.clubMail?.last'), modele.meta.calendarToday, 'la réception est déjà ouverte');
     jeu.bridge.vm.run('club().cash=3e7;budgetTransfertsEtat(true).enveloppe=8e6');

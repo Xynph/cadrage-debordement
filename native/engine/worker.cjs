@@ -37,7 +37,7 @@ const REGLES_RECRUE_JOURNAL=1;
 // d'ouverture (17 août) même pendant l'avant-saison ; 1 : jour de l'avant-saison, celui de la barre (nativeReglesDateJournal, lu par vente-joueurs.cjs).
 const REGLES_DATE_JOURNAL=1;
 // Prêts de pros sortants au journal (`vPrets`, prets-pros.cjs) : commandes pret_pro_* acceptées seulement sous ce marqueur.
-// Personne ne l'écrit encore (aucun écran) : seul le banc d'essai (option pretsPros:true) l'active et le note sur ses lignes.
+// Posé en jeu depuis l'onglet Effectif › Prêts (08/12/2026) ; option pretsPros:false : commandes refusées (essais).
 const REGLES_PRETS_JOURNAL=1;
 // Observer la région (`vRegion`, 08/12/2026) : 0 (ligne sans marque, moteur de main) : les trois premiers jeunes de la région, sans
 // estimation ; 1 : jeunes sans estimation puis à affiner, estimation du staff, refus sans débit s'il n'y a plus rien à apprendre
@@ -62,7 +62,7 @@ const calendarPlanning=require('./calendar-planning.cjs'),calendarMail=require('
 const rotationPremiereLigne=require('./rotation-premiere-ligne.cjs');
 const jsonCopy=require('./json-copy.cjs'),worldVm=require('./world-vm.cjs'),worldModel=require('./world-model.cjs'),publishedVenue=require('./world-venues.cjs'),worldRegistry=require('./world-registry.json');
 const clubHistory=require('./club-history.json');
-const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs');
+const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),recordsClub=require('./records-club.cjs'),legendesClub=require('./legendes-club.cjs'),devenusClub=require('./devenus-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs');
 const {createWorldEditions}=require('./world-editions.cjs');
 const {extendWorldRegistry,extendJapanRegistry,extendNationaleRegistry,extendChampRegistry}=require('./world-pacific-registry.cjs');
 const pacificSource=path.join(__dirname,'world-pacific-extension.json');
@@ -103,7 +103,7 @@ const LEGACY_PURGE_NOTICE='Les carrières des anciens modes de jeu ont été ret
 const CAREER_STATE_KEYS=['bdt-v1','bdt-backup-v1','bdt-before-import','bdt-recovery-invalid','bdt-backup-development','bdt-backup-economy'];
 const CAREER_SIDE_KEYS=['bdt-matchday-pending','bdt-exported-at'];
 const PRESS_PROGRESSION=new Set(['advance_day','begin_match','finish_round','next_season','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation']);
-const COMMANDS=new Set([...SYSTEM_COMMANDS,'population_enable','academy_groups_preview','academy_groups_enable','competition_editor_preview','epcr_preview','club_sheet','match_sheet','set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','snapshot','new_career','train','auto_lineup','begin_match','tick','pause','delegate','advance_day','finish_round','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation','save','import','export','shutdown','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer','recover_profile','pack_inspect','pack_install','pack_select','advance_until_event']);
+const COMMANDS=new Set([...SYSTEM_COMMANDS,'population_enable','academy_groups_preview','academy_groups_enable','competition_editor_preview','epcr_preview','club_sheet','match_sheet','prets_sheet','set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','snapshot','new_career','train','auto_lineup','begin_match','tick','pause','delegate','advance_day','finish_round','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation','save','import','export','shutdown','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer','recover_profile','pack_inspect','pack_install','pack_select','advance_until_event']);
 COMMANDS.add('observe_player');
 // Rallonge demandée au conseil (budget-transferts.cjs) : contrôleur dans gestion.cjs.
 COMMANDS.add('transfer_budget_extension');
@@ -113,6 +113,7 @@ COMMANDS.add('competition_stats');
 COMMANDS.add('start_challenges');
 COMMANDS.add('restore_checkpoint');
 COMMANDS.add('remove_checkpoint');
+COMMANDS.add('measure_checkpoint');
 COMMANDS.add('calendar_template');
 COMMANDS.add('calendar_mail_decide');
 // Remplacer une seule séance d'un jour (Entraînement › Mois, fiche de séance ; calendar-planning.cjs swapSession).
@@ -324,8 +325,8 @@ function createBridge(options={}){
   ctx.nativeRandomPeek=lireGraine;
   ctx.nativeRandomPreview=calculate=>{const before=lireGraine();try{return calculate();}finally{poserGraine(before);}};
   ctx.nativeMandatoryPress=options.mandatoryPress===true;
-  // Prêts de pros (prets-pros.cjs) : ouverts seulement au banc d'essai, jamais dans le jeu tant qu'aucun écran n'existe.
-  ctx.nativeReglesPretsJournal=options.pretsPros===true?REGLES_PRETS_JOURNAL:undefined;
+  // Prêts de pros (prets-pros.cjs) : ouverts en jeu (Effectif › Prêts).
+  ctx.nativeReglesPretsJournal=options.pretsPros===false?undefined:REGLES_PRETS_JOURNAL;
   // Semaine de doublon (semaine-doublon.cjs) : essais seulement tant qu'aucun écran ne permet d'y répondre ; le jeu ne
   // passe jamais l'option. Active, chaque ligne du journal porte la marque `semaineDoublon`, reprise au rejeu.
   ctx.nativeSemaineDoublon=options.semaineDoublon===true;
@@ -804,17 +805,74 @@ function createBridge(options={}){
   // Palmarès connu dès le jour 1 (club-history.json) fusionné aux saisons archivées : club du manager et fiche club.
   // Écran Club > Histoire (histoire-club.cjs, docs/histoire-club-contrat.md) : salle des trophées et frise des saisons,
   // mémoire du club comprise (clubLife.memoireClub, memoire-club.cjs) ; noms de joueurs présentés comme le reste (pack).
+  // Saison close, pas encore passée : son résultat (titres, finales, rang) compte déjà au palmarès, avec la forme d'une
+  // saison archivée (le Monde ne l'archive qu'au passage). Lecture seule.
+  const saisonClose=model=>model.meta?.phase==='ended'&&!model.live;
+  const archivesAJour=model=>{
+   if(!saisonClose(model))return model.archives;
+   const annee=JSON.parse(run(`JSON.stringify((()=>{const w=S.worldMode,de=(o,k)=>Object.fromEntries(Object.entries(o||{}).map(([id,x])=>[id,x[k]]));return{season:S.season,champions:de(w.leagues,'champion'),finalists:de(w.leagues,'finalist'),europe:Object.fromEntries(Object.entries(w.europe||{}).map(([id,c])=>[id,{champion:c.champion,finalist:c.finalist}]))};})())`));
+   const league=(model.leagues||[]).find(l=>l?.id===model.meta.leagueId);
+   annee.standings=Array.isArray(league?.rows)?{[league.id]:league.rows.map(r=>r.id)}:{};
+   return {...model.archives,seasons:[...(model.archives?.seasons||[]),annee]};
+  };
   const attachHistoire=model=>{
    const id=model.club.id,league=(model.leagues||[]).find(l=>l?.id===model.meta.leagueId)??null;
    // Aucun rang tant que le championnat n'a pas commencé (ordre d'attente du classement).
    const commence=Array.isArray(league?.rows)&&league.rows.some(r=>r?.played>0);
    const h=histoireClub.build({palmares:model.club.palmares,history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[id]),archives:model.archives,memoire:model.clubLife?.memoireClub??null,clubId:id,season:model.meta.season,
-    courante:typeof model.meta.leagueId==='string'?{leagueId:model.meta.leagueId,rang:commence&&Number.isSafeInteger(model.club.rank)&&model.club.rank>0?model.club.rank:null,nbClubs:Array.isArray(league?.rows)?league.rows.length:null,titre:league?.champion?.id===id,finale:league?.finalist?.id===id}:null,
+    courante:typeof model.meta.leagueId==='string'?{leagueId:model.meta.leagueId,rang:commence&&Number.isSafeInteger(model.club.rank)&&model.club.rank>0?model.club.rank:null,nbClubs:Array.isArray(league?.rows)?league.rows.length:null,titre:league?.champion?.id===id,finale:league?.finalist?.id===id,terminee:saisonClose(model)}:null,
     identities:model.meta.competitionIdentities||{}});
    for(const s of h.saisons){if(s.capitaine)s.capitaine=packs.projectExtra(s.capitaine);if(s.marqueur)s.marqueur=packs.projectExtra(s.marqueur);}
    return h;
   };
-  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:model.archives,clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);return model;};
+  // Écran Club > Histoire > Records (records-club.cjs, docs/records-club-contrat.md) : relevé de la carrière
+  // (clubLife.recordsClubReleve) et records d'avant carrière ; recalculé seulement quand le relevé change.
+  let recordsMemo=null;
+  const attachRecords=model=>{
+   const releve=model.clubLife?.recordsClubReleve??null;
+   if(!releve)return;
+   const pretes=[...(model.clubLife?.memoireJoueurs?.pretes??[]),...(model.clubLife?.memoireJoueurs?.centre??[])];
+   const cle=JSON.stringify([releve,pretes]);
+   if(recordsMemo?.cle!==cle){
+    const nomClub=id=>{try{return JSON.parse(run(`JSON.stringify(S.clubs?.[${Number(id)}]?.name??null)`));}catch{return null;}};
+    recordsMemo={cle,valeur:JSON.stringify(recordsClub.build({releve,nomClub,pretes}))};
+   }
+   const valeur=JSON.parse(recordsMemo.valeur);
+   if(valeur)model.recordsClub=packs.projectExtra(valeur);
+  };
+  // Écrans Club > Histoire > Légendes et Anciens et recrues (legendes-club.cjs, devenus-club.cjs ; docs/legendes-contrat.md,
+  // docs/devenus-contrat.md) : mémoire des joueurs (clubLife.memoireJoueurs), totaux de carrière (recordsClubReleve),
+  // capitaines (memoireClub) et titres des saisons archivées ; recalculés seulement quand ces entrées changent. Portraits et
+  // noms présentés comme le reste du modèle.
+  let memoireJoueursMemo=null;
+  const attachMemoireJoueurs=model=>{
+   const releve=model.clubLife?.memoireJoueurs??null;
+   if(!releve)return;
+   const id=releve.club,titres=new Map();
+   for(const l of clubPalmares.fromArchives(model.archives,id))if(l.kind==='titre'&&Number.isSafeInteger(l.year))titres.set(l.year-2026,(titres.get(l.year-2026)??0)+1);
+   const records=model.clubLife?.recordsClubReleve??null,memoire=model.clubLife?.memoireClub??null;
+   const feuille=Array.isArray(model.lineup)?model.lineup:[];
+   const cle=JSON.stringify([releve,records,memoire?.saisons??null,[...titres],feuille]);
+   if(memoireJoueursMemo?.cle!==cle){
+    let noms=[];try{noms=JSON.parse(run('JSON.stringify((S.clubs||[]).map(c=>c?.name??null))'));}catch{noms=[];}
+    const nomClub=i=>Number.isSafeInteger(i)?noms[i]??null:null;
+    const nation=pid=>{try{return nationalFacts.origin(pid)??null;}catch{return null;}};
+    const sortie={legendes:legendesClub.build({releve,records,memoire,titres,nation,nomClub,feuille}),devenus:devenusClub.build({releve,nomClub})};
+    // Visages : même calcul que les joueurs du modèle (portrait-looks.cjs) ; clés nom/poste (comme les records) pour que la
+    // connaissance des joueurs ne greffe rien sur ces lignes d'histoire (Niveau déjà réduit à ce que sait le staff).
+    const upgrade=/^world/.test(String(model.meta?.mode??''));
+    const visages=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(visages);return;}
+     if(typeof o.id==='string'&&typeof o.poste==='string'&&typeof o.nom==='string'){const p={id:o.id,name:o.nom,pos:o.poste,age:Number.isFinite(o.age)?o.age:25,...(o.appearanceId?{appearanceId:o.appearanceId}:{}),...(o.appearanceBankVersion?{appearanceBankVersion:o.appearanceBankVersion}:{})};
+      portraitLooks.patch(p,upgrade);for(const k of ['appearanceId','appearanceBuild','appearanceBankVersion'])if(p[k]!==undefined)o[k]=p[k];}
+     for(const v of Object.values(o))if(v&&typeof v==='object')visages(v);};
+    visages(sortie);
+    memoireJoueursMemo={cle,valeur:JSON.stringify(sortie)};
+   }
+   const valeur=JSON.parse(memoireJoueursMemo.valeur);
+   if(valeur.legendes)model.legendesClub=packs.projectExtra(valeur.legendes);
+   if(valeur.devenus)model.devenusClub=packs.projectExtra(valeur.devenus);
+  };
+  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:archivesAJour(model),clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world'){attachRecords(model);attachMemoireJoueurs(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);return model;};
   // Réactivité (lot 19) : sections lourdes du modèle reprises d'une réponse à l'autre (projection-sections.cjs) et
   // versions des sections de la carrière à la place de leur texte pour la mémoire des domaines (state-versions.cjs).
   // CD_SECTIONS_PROJECTION=0 (ou projectionSections:false, ou sans mémoire des domaines) : projection complète d'avant.
@@ -927,7 +985,7 @@ function createBridge(options={}){
   // sentinelle serait lue à leur place) : presse (répliques de Gabi), compétition personnalisée (nom du championnat),
   // mémoire du club (frise de Club > Histoire, attachHistoire).
   // Les autres parties, mémorisables ou non, sont reprises quand leur texte brut et les réglages globaux sont les mêmes.
-  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub']);
+  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub','recordsClubReleve','memoireJoueurs']);
   const projectLifeSections=(m,operation)=>{
    const live=projectionState.live;
    const staffKey=JSON.stringify(m.meta?.catalogue??null)+'\u0001'+JSON.stringify(m.meta?.database??null);
@@ -1146,13 +1204,16 @@ function createBridge(options={}){
   const decisionTransfert=c=>c==='sale_answer'||c.startsWith('affaire_')||c.startsWith('interclub_');
   const avanceCarriere=(commande,params)=>PRESS_PROGRESSION.has(commande)||debrief(commande,params);
   const mettreDirectReprisEnPause=()=>peek('!!S?.live&&!S.live.finished&&!S.live.paused&&(S.live.paused=true)');
+  // Marque equilibreTactique : seulement sur la ligne d'une commande qui a créé le match du manager avec l'équilibre des
+  // consignes (initPilotage, dist/match-pilotage.js, pose nativeEquilibreCree) ; les autres lignes restent inchangées.
+  const equilibreCree=()=>{if(ctx.nativeEquilibreCree!==true)return {};delete ctx.nativeEquilibreCree;return {equilibreTactique:true};};
   const journalAppend=(command,payload,priorSeed,programme)=>{
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    // Journal léger : un réglage de consignes ne touche pas au centre ; la mémoire et les archives ne s'écrivent
-    // qu'au passage de saison.
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{vRegion:REGLES_REGION_JOURNAL,riviereCentre:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true}:{}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
+    // ne s'écrivent qu'au passage de saison.
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -1192,7 +1253,7 @@ function createBridge(options={}){
   // décision est alors écrite d'abord, comme avant.
   const COALESCING=new Set([...PRESS_PROGRESSION,'save','advance_until_event']);
   // Lectures pures (aucune écriture de la carrière) : elles gardent le texte des sections de la projection précédente.
-  const READ_ONLY=new Set(['snapshot','club_sheet','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats']);
+  const READ_ONLY=new Set(['snapshot','prets_sheet','club_sheet','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats','measure_checkpoint']);
   let pendingCommit=null,pendingFailure=null,coalescing=null,undoPending=false,warmPending=false;
   // Relevés différés de la mémoire de projection (state-versions.cjs, memoTextLater) : faits après la réponse, en
   // dernière étape de l'écriture différée ; abandonnés si une commande arrive avant.
@@ -1306,6 +1367,8 @@ function createBridge(options={}){
    // Ligne d'un journal écrit avant #1515 (sans `suspendusDimanche`) : avance Monde dans l'ordre d'alors.
    if(replay||ancienOrdreDimanche)ctx.nativeAncienOrdreDimanche=ancienOrdreDimanche||replay.suspendusDimanche!==true;
    try{
+    // Marque de création du match du manager (equilibreCree) : remise à zéro à chaque commande.
+    delete ctx.nativeEquilibreCree;
     if(replay){
      ctx.nativeAnciennePaieStaffMonde=replay.paieStaffMonde!==true;
      ctx.nativeLegacyStaffWage=replay.staffWage!==2;
@@ -1322,6 +1385,8 @@ function createBridge(options={}){
      ctx.nativeAncienOffresSelections=replay.offresSelections!==true;
      // Avant amicauxJouables : amicaux au courrier seulement, sans match, fatigue, blessure ni récupération (reprise.cjs).
      ctx.nativeAncienAmicaux=replay.amicauxJouables!==true;
+     // Avant equilibreTactique : match du manager sans équilibre des consignes (EQUILIBRE, dist/match-pilotage.js).
+     ctx.nativeAncienEquilibre=replay.equilibreTactique!==true;
      // Avant memoireClub : aucune ligne de mémoire du club écrite au passage de saison (memoire-club.cjs, 07/12/2026).
      ctx.nativeAncienMemoireClub=replay.memoireClub!==true;
      // Semaine de doublon (semaine-doublon.cjs) : seulement les lignes qui portent la marque.
@@ -1330,6 +1395,10 @@ function createBridge(options={}){
      ctx.nativeAncienRiviere=replay.riviereCentre!==true;
      // Avant archivesDetaillees : saison close archivée sans lignes finales ni phases finales (world-career.cjs, archiveDetail).
      ctx.nativeAncienArchives=replay.archivesDetaillees!==true;
+     // Avant vedettes : aucun joueur ne refuse de venir pour la taille du club (club-budget.cjs, vedetteRefus).
+     ctx.nativeAncienVedettes=replay.vedettes!==true;
+     // Avant memoireJoueurs : ni identité, ni mouvement, ni effectif de saison des joueurs du club (memoire-joueurs.cjs, 07/12/2026).
+     ctx.nativeAncienMemoireJoueurs=replay.memoireJoueurs!==true;
      // Avant staffSansRecu : une séance jouée sans reçu laissait la clôture retirer de la paie ordinaire les renforts
      // réglés après elle, et la prévision comptait leur forfait de la semaine.
      ctx.nativeAncienSansRecuStaff=replay.staffSansRecu!==true;
@@ -1351,6 +1420,15 @@ function createBridge(options={}){
     // séance ne s'y joue) ; un rejeu repose celui noté dans son journal (poserProgramme).
     if(!READ_ONLY.has(command)){peek('nativeSectionsFresh=false');stateEpoch++;versionsSynced=false;if(!replay&&!peek('!!S?.live'))poserProgrammeCourant();}
     if(command==='snapshot')return {id,ok:true,model:snapshot()};
+    if(command==='measure_checkpoint'){
+     // Fenêtre « Copies de sécurité » : poids de la copie qu'une reprise ferait d'abord (lecture seule).
+     let room={bytes:0,reused:false};
+     try{if(peek('!!S')&&fs.existsSync(file)){
+      const text=saveDocumentText();
+      room=profileSafety.measure({profile:profileSafety.readProfile(file),replaySeed:preMatch?preMatch.seed:seed,replayClock:preMatch?preMatch.clock:clock,text,reason:'restauration',...JSON.parse(run('JSON.stringify({club:S.clubs[S.club].name,season:S.season,round:S.round??0})'))});
+     }}catch{}
+     const model=snapshotRaw();model.meta.checkpointRoom=room;return {id,ok:true,model:projectKnowledge(model)};
+    }
     if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');const backup=path.join(dataDir,'donnees-endommagees-'+randomUUID()+'.json');fs.copyFileSync(file,backup,fs.constants.COPYFILE_EXCL);recoveryBackup=backup;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
     if(profileError&&!['snapshot','shutdown'].includes(command))throw Error(profileError+' Confirme la récupération du profil.');
     if(command==='national_edition'){
@@ -1380,6 +1458,13 @@ function createBridge(options={}){
      const model=snapshotRaw();model.clubSheet=JSON.parse(run('JSON.stringify(nativeSystems.domain("clubSheet").sheet(nativePayload.club))'));model.clubSheet.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,payload.club,clubHistory[payload.club]),archives:model.archives,clubId:payload.club,clubName:model.clubSheet.name});
      // La fiche est lue à part : même présentation que le modèle (noms, logos, compétitions du pack actif).
      model.clubSheet=packs.projectExtra(model.clubSheet);
+     return {id,ok:true,model:projectKnowledge(model)};
+    }
+    // Onglet Effectif › Prêts (lecture seule, rien n'est écrit) : native/engine/prets-pros.cjs, `feuille`.
+    if(command==='prets_sheet'){
+     if(Object.keys(payload).length)throw Error('Paramètres des prêts invalides.');
+     if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
+     const model=snapshotRaw();model.pretsSheet=packs.projectExtra(JSON.parse(run('JSON.stringify(nativeSystems.domain("pretsPros").feuille())')));
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Page d'une rencontre (lecture seule, rien n'est écrit) : native/engine/avant-match.cjs, `rencontre`.
@@ -1851,6 +1936,8 @@ function createBridge(options={}){
       // Suspensions après carton (suspensions.cjs) : carrières créées dans la partie du joueur depuis le 07/12/2026 ;
       // les carrières déjà commencées restent sans. Carrières de test : `suspensionsCartons: true`.
       if(options.suspensionsCartons??options.partieJoueur===true)run('CDDiscipline.creer(S,nativeCreationVariation.seed)');
+      // Imprévus (imprevus-carriere.cjs) : même règle, carrières créées dans la partie du joueur ; tests : `imprevus: true`.
+      if(options.imprevus??options.partieJoueur===true)run('S.imprevusVersion=1');
       // Option « Qualités des joueurs » (notation façon FM) : en fourchette tant que le staff ne les a pas assez suivis
       // (player-knowledge.cjs, suivi). Absente = « Précises » (défaut, carrières d'avant).
       // Identité du manager (identite-manager.cjs) : absente = carrière d'avant, rien ne change.
@@ -1927,6 +2014,11 @@ function createBridge(options={}){
      run("nativeSystems.domain('testsPhysiques').observe();");
      // Blessures de la saison du club (blessures-saison.cjs) : incidents du direct, rechutes, décisions médicales, nouvelle saison.
      run("nativeSystems.domain('blessuresSaison').observe();");
+     // Imprévus (imprevus-carriere.cjs) : suites à leur date puis ouverture du jour ; inactif sans S.imprevusVersion.
+     run("nativeSystems.domain('imprevus').observe();");
+     // Joueurs passés au club (memoire-joueurs.cjs) : arrivées, départs, montants du grand livre ; seulement après une commande
+     // qui peut toucher les clubs (aucun mouvement possible sinon).
+     if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('memoireJoueurs').observe();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
       // Reprendre le réglage d'avant le repos après les soins, les rechutes et le calendrier médical.
       if(!stateVersions.untouched(command,payload).includes('clubs'))run('if(S&&typeof CDTrainingPlansV67==="object")for(const p of S.clubs?.[S.club]?.players||[])CDTrainingPlansV67.restoreAfterInjury(p);');
@@ -2046,10 +2138,13 @@ function createBridge(options={}){
      delete ctx.nativeAncienEffetsSelections;
      delete ctx.nativeAncienOffresSelections;
      delete ctx.nativeAncienAmicaux;
+     delete ctx.nativeAncienEquilibre;
      delete ctx.nativeAncienMemoireClub;
      ctx.nativeSemaineDoublon=options.semaineDoublon===true;
      delete ctx.nativeAncienRiviere;
      delete ctx.nativeAncienArchives;
+     delete ctx.nativeAncienVedettes;
+     delete ctx.nativeAncienMemoireJoueurs;
      delete ctx.nativeAncienSansRecuStaff;
      delete ctx.nativeAncienPrevisionSemaineOuverte;
     }
@@ -2212,6 +2307,7 @@ function createBridge(options={}){
    // Décision de préparation attendue aujourd'hui (reprise.cjs) : refus comme un rendez-vous obligatoire,
    // sans rien écrire ; « Jour suivant », lui, la confie au staff.
    if(current.days===0&&before?.decisions?.length)return {id,ok:false,model:snapshot(),error:continuer.decisionText(before.decisions)};
+   if(current.days===0&&before?.imprevu)return {id,ok:false,model:snapshot(),error:'Un imprévu attend ta décision.'};
    for(;;){
     poserProgrammeCourant();const seedBefore=seed,programmeJour=programmeEnVigueur(),r=handleCommand({id,command:'advance_day',payload:{fromDate:today}},true);
     if(!r.ok){
@@ -2227,7 +2323,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),transferts:actionJournal.TRANSFERTS});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,vedettes:true,memoireJoueurs:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),...equilibreCree(),transferts:actionJournal.TRANSFERTS});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).
@@ -2249,7 +2345,19 @@ function createBridge(options={}){
    }
    return finishAdvance(id,current,stop);
   }
+  // Intitulés de staff d'un registre antérieur (staff.cjs) : la carrière chargée est examinée une fois ; le remplacement
+  // s'applique à la ligne envoyée à l'interface (handle.afficher). null : pas encore examinée ; false : rien à remplacer.
+  let remplacement=null;
   function handle(request){
+   if(['new_career','import','restore_checkpoint','recover_profile'].includes(request?.command))remplacement=null;
+   const response=handleFrontiere(request);
+   if(remplacement===null&&!leanModel&&!closed){
+    const textes=JSON.parse(peek('JSON.stringify('+staff.TEXTES_ENREGISTRES+')'));
+    if(textes)remplacement=staff.presentateur(textes)??false;
+   }
+   return response;
+  }
+  function handleFrontiere(request){
    // Relevés différés non faits avant cette commande : abandonnés (la mémoire concernée sera recalculée directement).
    dropWarm();
    if(['new_career','import','restore_checkpoint','next_season','advance_day'].includes(request?.command)){infoQueue=null;if(request?.command!=='advance_day')horlogeCourante=null;}
@@ -2298,7 +2406,8 @@ function createBridge(options={}){
    if(pendingCommit||pendingFailure||undoPending)return false;
    return journal.count()===0&&typeof store['bdt-v1']==='string'&&memeQuePublie();
   };
-  Object.assign(handle,{flush,pending,flushStep:flushNext,publieIntact});
+  const afficher=ligne=>remplacement?remplacement(ligne):ligne;
+  Object.assign(handle,{flush,pending,flushStep:flushNext,publieIntact,afficher});
   // Reprise du journal au chargement : actions notées depuis la dernière sauvegarde complète, rejouées sur le profil
   // chargé avec leur horloge et leur graine ; la graine obtenue après chaque action doit être celle notée. Un journal
   // qui ne peut pas être repris n'est jamais effacé : il est conservé sous un autre nom et le joueur en est informé.
@@ -2403,7 +2512,7 @@ function createBridge(options={}){
       if(a.pauseReprise===true)mettreDirectReprisEnPause();
       ctx.avecVersionRenvoiScore(a.renvoiScoreVersion,()=>handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a));
      }catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;delete ctx.nativeReglesDateJournal;delete ctx.nativeReglesRegionJournal;delete ctx.nativeBancVersion;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;ctx.nativeReglesPretsJournal=options.pretsPros===true?REGLES_PRETS_JOURNAL:undefined;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;delete ctx.nativeReglesDateJournal;delete ctx.nativeReglesRegionJournal;delete ctx.nativeBancVersion;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;ctx.nativeReglesPretsJournal=options.pretsPros===false?undefined:REGLES_PRETS_JOURNAL;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;
@@ -2585,7 +2694,7 @@ if(require.main===module){
   // La réponse part d'abord ; la décision courante en attente est écrite ensuite, pendant que l'interface affiche.
   // Par étapes (voir flushStep) : une commande arrivée entre deux étapes est lue sans attendre la fin de l'écriture.
   const step=()=>{let done=true;try{done=bridge.handle.flushStep();}catch{}if(!done)setImmediate(step);};
-  process.stdout.write((base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>setImmediate(step));if(result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
+  process.stdout.write(bridge.handle.afficher(base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>setImmediate(step));if(result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
  });
  input.on('close',()=>bridge.close());process.on('exit',()=>bridge.close());
 }

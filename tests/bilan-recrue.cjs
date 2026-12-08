@@ -26,7 +26,7 @@ function signerLibre(jeu, model) {
 function signerInterclub(jeu) {
  jeu.bridge.vm.run('S.budgetTransferts.enveloppe=8e6;club().cash=3e7');
  const c = lire(jeu, `nativeSystems.domain('interclubMarket').project().candidates
-  .find(x=>!x.releaseReason&&!x.clause&&x.fee>=300000&&x.fee<=2000000)`);
+  .find(x=>!x.releaseReason&&x.reason!=='Il vise un club plus ambitieux'&&!x.clause&&x.fee>=300000&&x.fee<=2000000)`);
  assert.ok(c, 'candidat entre clubs');
  const fee = lire(jeu, `nativeSystems.domain('interclubMarket').devisVendeur(${JSON.stringify(c.id)},${c.clubId}).plancher`);
  const offre = jeu.call('affaire_offre', { playerId: c.id, sellerId: c.clubId, fee }).meta.affaire;

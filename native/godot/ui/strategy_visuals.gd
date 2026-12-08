@@ -1,9 +1,9 @@
 extends RefCounted
-## Graphiques, tuiles d'offre et petites fenêtres de Club › Direction (revue visuelle du 21/11/2026, n° 2 ; choix de
-## Léo : règle à crans de la relève, mini-histogrammes des partenaires, tuiles d'offre, anneau du sentiment).
+## Pictogrammes, graphiques et petites fenêtres de Club › Direction (revue visuelle du 21/11/2026, n° 2) ; la palette des
+## données sert aussi à l'onglet Finances (strategy_finances.gd).
 ## Aucune donnée propre : chaque chiffre vient de `clubLife.clubStrategy`. Palette commune des données, jamais seule
-## porteuse d'un sens (chaque barre, cran, anneau ou pastille a son chiffre ou son mot écrit) ; pas de doré (Continuer).
-## Exemple : `Visuel.tuile_offre(rangee, "video", "Analyse vidéo", "12 000 €", "paiement unique", pilule)`.
+## porteuse d'un sens (chaque barre, anneau ou pastille a son chiffre ou son mot écrit) ; pas de doré (Continuer).
+## Exemple : `Visuel.picto("poignee", 38, Visuel.BLEU)`.
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Tuile = preload("res://ui/tuile_choix.gd")
@@ -67,38 +67,6 @@ static func zone_cliquable(zone: Control, action: Callable) -> void:
 		if clic or touche:
 			zone.accept_event()
 			action.call())
-
-## Tuile d'offre : pictogramme teinté et titre, gros chiffre, légende, graphique éventuel ; en pied la pastille d'état
-## (`etat` : Control de Tuile.pastille, ou null) et la pilule. Un clic sur la tuile vaut un clic sur sa pilule (même
-## confirmation en place) ; pilule grisée : tuile inerte, la pastille ou l'info-bulle de la pilule dit pourquoi.
-static func tuile_offre(parent: Container, icone: String, titre: String, chiffre: String, legende: String, pilule: Button, etat: Control = null, graphique: Control = null, detail: String = "") -> PanelContainer:
-	var couleur := teinte(icone)
-	var tuile = Tuile.new(titre, "", false, couleur, true, detail)
-	tuile.custom_minimum_size.x = C.px(250)
-	parent.add_child(tuile)
-	var image := picto(icone, 34, couleur)
-	if tuile.titre != null:
-		var tete: Control = tuile.titre.get_parent()
-		tete.add_child(image)
-		tete.move_child(image, 0)
-		# Hauteur de deux lignes de titre : chiffres et graphiques alignés d'une tuile à l'autre.
-		tete.custom_minimum_size.y = C.px(64)
-	else:
-		tuile.contenu.add_child(image)
-		image.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var bloc := C.v(0)
-	tuile.contenu.add_child(bloc)
-	bloc.add_child(C.label(chiffre, 40, Charte.IVOIRE, true, 700))
-	if not legende.is_empty(): bloc.add_child(C.label(legende, 19, Charte.IVOIRE_2))
-	if graphique != null: tuile.contenu.add_child(graphique)
-	if etat != null: tuile.pied.add_child(etat)
-	var vide := Control.new()
-	C.fill(vide)
-	tuile.pied.add_child(vide)
-	tuile.pied.add_child(pilule)
-	Tuile.proteger(tuile)
-	if not pilule.disabled: zone_cliquable(tuile, func(): if not pilule.disabled: pilule.pressed.emit())
-	return tuile
 
 ## Chiffre clé avec pictogramme teinté (onglet Supporters) ; renvoie la ligne pour y brancher sa petite fenêtre.
 ## `couleur` : teinte propre à la donnée (la même partout sur l'écran) ; par défaut, celle du pictogramme.
@@ -217,65 +185,3 @@ class Histogramme extends Dessin:
 			draw_rect(Rect2(gauche, socle - hauteur, largeur, hauteur), couleur if part > 0 else Charte.FILET)
 			ecrire(C.BOLD, Vector2(x, socle - hauteur - C.px(7)), str(barre.montant), C.font_px(17), Charte.IVOIRE, colonne, HORIZONTAL_ALIGNMENT_CENTER)
 			ecrire(Charte.TEXTE, Vector2(x, size.y - C.px(6)), str(barre.critere), C.font_px(16), couleur, colonne, HORIZONTAL_ALIGNMENT_CENTER)
-
-## Règle à crans : un rail, un cran par montant placé à l'échelle, une pilule cliquable sous chaque cran ; le cran actuel
-## est plein et marqué « ACTUEL » (mot écrit, pas seulement la couleur). Un clic sur un cran vaut un clic sur sa pilule.
-## `crans` : [{valeur, actuel}] ; `boutons` : une pilule par cran, construite par la vue (commande, confirmation en place).
-class Regle extends Dessin:
-	var crans: Array = []
-	var boutons: Array = []
-	const MARGE := 130.0
-	const RAIL_Y := 58.0
-	func _init(liste: Array = [], pilules: Array = []) -> void:
-		crans = liste
-		boutons = pilules
-		custom_minimum_size.y = C.px(150)
-		for bouton: Button in boutons: add_child(bouton)
-		resized.connect(_placer)
-		for bouton: Button in boutons: bouton.minimum_size_changed.connect(_placer)
-	func _ready() -> void: _placer.call_deferred()
-	func _cran(position: Vector2) -> int:
-		if absf(position.y - C.px(RAIL_Y)) > C.px(30): return -1
-		for i in crans.size():
-			if absf(position.x - _x(i)) <= C.px(30) and i < boutons.size() and not (boutons[i] as Button).disabled: return i
-		return -1
-	## Centre d'un cran, dans le repère de la règle (tests : clic réel sur le cran).
-	func centre_cran(index: int) -> Vector2:
-		return Vector2(_x(index), C.px(RAIL_Y))
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseMotion:
-			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _cran(event.position) >= 0 else Control.CURSOR_ARROW
-		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			var i := _cran(event.position)
-			if i >= 0:
-				accept_event()
-				(boutons[i] as Button).pressed.emit()
-	func _x(index: int) -> float:
-		var maximum := 1.0
-		for cran: Dictionary in crans: maximum = maxf(maximum, float(cran.valeur))
-		var gauche := float(C.px(MARGE))
-		return gauche + (size.x - 2.0 * gauche) * float(crans[index].valeur) / maximum
-	func _placer() -> void:
-		if not is_inside_tree(): return
-		for i in boutons.size():
-			var bouton: Button = boutons[i]
-			var taille := bouton.get_combined_minimum_size()
-			bouton.size = taille
-			bouton.position = Vector2(_x(i) - taille.x / 2.0, C.px(RAIL_Y) + C.px(28))
-		queue_redraw()
-	func _draw() -> void:
-		if crans.is_empty(): return
-		var y := float(C.px(RAIL_Y))
-		var debut := _x(0)
-		var fin := _x(crans.size() - 1)
-		var epaisseur := float(C.px(10))
-		draw_rect(Rect2(debut, y - epaisseur / 2.0, fin - debut, epaisseur), Charte.PANNEAU_3)
-		for i in crans.size():
-			if crans[i].actuel and i > 0: draw_rect(Rect2(debut, y - epaisseur / 2.0, _x(i) - debut, epaisseur), VERT)
-		for i in crans.size():
-			var x := _x(i)
-			var actuel: bool = crans[i].actuel
-			draw_circle(Vector2(x, y), C.px(16), Charte.PANNEAU)
-			draw_circle(Vector2(x, y), C.px(14), VERT if actuel else Charte.PANNEAU_3)
-			if not actuel: draw_arc(Vector2(x, y), C.px(13), 0, TAU, 48, Charte.IVOIRE_2, C.px(3), true)
-			if actuel: ecrire(C.BOLD, Vector2(x - C.px(100), y - C.px(26)), "ACTUEL", C.font_px(20), VERT, C.px(200), HORIZONTAL_ALIGNMENT_CENTER)

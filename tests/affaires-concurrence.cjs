@@ -43,7 +43,7 @@ test('Concurrence : surprise déterministe, surenchère gagnante puis perdante, 
   const concurrence = o => run('Object.assign(nativeAffairesReglages.concurrence,' + JSON.stringify(o) + ')');
   // Période des mutations ouverte (mai-juin) : les clubs gérés enchérissent. Club à l'aise pour acheter.
   run(`calInterclub=()=>({ouverte:true,reouverture:null,raison:'',note:''});S.budgetTransferts.enveloppe=8e6;club().cash=3e7`);
-  const cibles = lire(`(()=>{const m=nativeSystems.domain('interclubMarket');return m.project().candidates.filter(c=>!c.releaseReason&&!c.clause&&c.fee>=300000&&c.fee<=2e6)
+  const cibles = lire(`(()=>{const m=nativeSystems.domain('interclubMarket');return m.project().candidates.filter(c=>!c.releaseReason&&c.reason!=='Il vise un club plus ambitieux'&&!c.clause&&c.fee>=300000&&c.fee<=2e6)
    .map(c=>{const dv=m.devisVendeur(c.id,c.clubId),r=m.rivauxDetail(dv);return {id:c.id,sellerId:c.clubId,plancher:dv.plancher,n:r.length};}).filter(c=>c.n>0).slice(0,4);})()`);
   assert.ok(cibles.length >= 4, 'au moins quatre joueurs convoités par des clubs gérés : ' + cibles.length);
   const offreAcceptee = c => Math.ceil(c.plancher / 5000) * 5000;
