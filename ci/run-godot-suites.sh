@@ -117,6 +117,8 @@ declare -A suite_limits=(
   # Dernier jour des transferts : carrière Monde côté Node menée au 30 juin, puis Godot (courrier, page, trois tailles, clôture).
   [tests/godot-dernier-jour-transferts.cjs]=1200
   [tests/godot-argent-proprietaire.cjs]=1200
+  # Archives (08/12/2026) : deux saisons Monde closes côté Node (~2 min), import, puis Godot aux trois tailles.
+  [tests/godot-archives.cjs]=900
   # Pelouse vide : verte à 288 s sur 300 (28/11), coupée à 300 s la nuit suivante ; ×1,6 comme les autres (accord du 26/11).
   [tests/godot-match-pelouse-vide.cjs]=480
   # A2R et président : carrière Monde côté Node (Toulouse, comptes simulés), puis Godot (deux courriers en Réception).

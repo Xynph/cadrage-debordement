@@ -152,14 +152,19 @@ static func open_target(owner_app: Control, kind: String, id: Variant) -> bool:
 		var date := str(_target_session(owner_app, id).get("date", "")) if kind == "session" else str(id)
 		load("res://ui/immersive08/training_mois.gd").ouvrir(owner_app, date, true)
 		return true
-	# Club : fiche du club (écran). Rencontre : sous-page de Classements, avec retour et historique (jamais une fenêtre).
+	# Club : fiche du club (écran). Rencontre : fenêtre de détail (ui/fenetre_rencontre.gd) portée par Classements, avec retour et historique.
 	if kind == "club":
 		if not is_instance_valid(owner_app.navigation_controller): return false
 		return owner_app.navigation_controller.open_entity({"kind": "club", "id": str(id)})
+	# Depuis un autre écran (Bureau, Club…) : la fenêtre se pose dessus et le referme tel quel.
+	if not owner_app.route in ["Classements", "Calendrier"] and is_instance_valid(owner_app.root_content):
+		return load("res://ui/immersive08/competition_canvas.gd").superposer(owner_app, str(id))
 	var request := {"kind": "fixture", "id": str(id)}
 	# Ouverte depuis « Dans le monde » ou « Revue de presse » : le retour de la fiche rendra cet onglet.
 	if owner_app.route == "Classements" and not owner_app.management_ui.has("competition_page") and str(owner_app.management_ui.get("competition", {}).get("tab", "")) in ["monde", "revue"]:
 		request.depuis_onglet = true
+	# Ouverte depuis le Calendrier : la fenêtre se pose sur le calendrier, et sa fermeture y revient.
+	if owner_app.route == "Calendrier": request.depuis_calendrier = true
 	owner_app.management_ui.competition_page = request
 	owner_app._navigate("Classements", false, true)
 	return true
@@ -242,7 +247,7 @@ func _switch(tab_id: String) -> void:
 		if app.route == "Classements": app._render(false)
 		else: app._navigate("Classements")
 
-# --- Sous-pages (rencontre, archives) : jamais de petite fenêtre ----------------------------------------------------
+# --- Sous-page des archives, fenêtre d'une rencontre ----------------------------------------------------------------
 
 func _page_state(key: String) -> Dictionary:
 	if not app.management_ui.get(key) is Dictionary: app.management_ui[key] = {"page": 0}
