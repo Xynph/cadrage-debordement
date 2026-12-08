@@ -1,7 +1,7 @@
 'use strict';
 const files=[],commands=['staff_employment_enable','staff_employment_adopt','staff_employment_hire','staff_employment_renew','staff_employment_release','staff_employment_retire'];
 function factory(){
- const LEGACY_POLICY='voluntary-role-wages-v1',POLICY='normal-staff-wages-v2',RATES={coach:500,assistant:350,formation:300,scout:250,analyst:250,medical:400,fitness:300,support:200},RESERVE=50000,MAX_CONTRACTS=512;
+ const LEGACY_POLICY='voluntary-role-wages-v1',POLICY='normal-staff-wages-v2',RATES={coach:500,assistant:350,formation:300,scout:250,analyst:250,medical:400,fitness:300,support:200},RESERVE=50000,MAX_CONTRACTS=512,CLAUSES=['formation','maintien','relegation'];
  const copy=x=>JSON.parse(JSON.stringify(x)),object=x=>!!x&&typeof x==='object'&&!Array.isArray(x),shape=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&Object.keys(x).every(k=>keys.includes(k));
  const int=(v,a,b)=>Number.isSafeInteger(v)&&v>=a&&v<=b,id=v=>typeof v==='string'&&/^[A-Za-z0-9:._-]{1,240}$/.test(v);
  const check=(ok,msg)=>{if(!ok)throw Error('Emploi rémunéré du staff : '+msg+'.');};
@@ -28,8 +28,9 @@ function factory(){
   const budget=nativeStaffWageBudget;
   return Math.round(budget.salaireStaffCategorie(category,division,level)*(1+budget.COTISATIONS)/weeks);
  }
+ // Contrat négocié (staff-negociation.cjs, champ `nego`) : le montant signé reste le montant payé, jamais le barème.
  function contractWage(s,c,p=contractPerson(s,c)){
-  const basis=!c.wageBasis&&p?wageBasis(s,p,c.clubId):null;
+  const basis=!c.wageBasis&&!c.nego&&p?wageBasis(s,p,c.clubId):null;
   return basis?weeklyWage(basis):c.salary;
  }
  function basisForOffer(s,p,current,forfaits){
@@ -59,9 +60,12 @@ function factory(){
   for(const c of st.contracts){
    const fields=['staffId','clubId','role','salary','startSeason','startWeek','endSeason'];
    if(c?.wageBasis!==undefined)fields.push('wageBasis');
+   if(c?.nego!==undefined)fields.push('nego');
    check(shape(c,fields)&&id(c.staffId)&&enabled(s,c.clubId)&&Object.hasOwn(RATES,c.role)&&int(c.startSeason,1,s.season)&&int(c.startWeek,0,100)&&(c.startSeason<s.season||c.startWeek<=week(s))&&int(c.endSeason,c.startSeason,Math.min(9999,s.season+3)),'engagement invalide');
    const basis=c.wageBasis;
-   if(basis===undefined)check(c.salary===RATES[c.role],'ancien salaire invalide');
+   if(c.nego!==undefined)check(normal&&basis===undefined&&shape(c.nego,['prime','clauses','hebdo'])&&int(c.salary,25,1000000)&&int(c.nego.hebdo,1,1000000)&&int(c.nego.prime,0,100000000)
+    &&Array.isArray(c.nego.clauses)&&c.nego.clauses.every(x=>CLAUSES.includes(x))&&new Set(c.nego.clauses).size===c.nego.clauses.length,'contrat négocié invalide');
+   else if(basis===undefined)check(c.salary===RATES[c.role],'ancien salaire invalide');
    else check(normal&&shape(basis,['category','division','level','weeks',...(basis.forfait===undefined?[]:['forfait'])])
     &&(basis.forfait===undefined||!!forfaitService(basis.forfait))&&Object.hasOwn(budget.STAFF_REFERENCE,basis.category)
     &&Object.hasOwn(budget.DIVISIONS,basis.division)&&int(basis.level,40,85)&&int(basis.weeks,1,200)
@@ -121,6 +125,33 @@ function factory(){
   }
   validate(s);return {staffEmploymentAction:{command,cost:actionCost,policy:policy(s)}};
  }
+ // Barème d'une offre du club joué pour ce membre (montant par paie), tel que le devis l'écrit.
+ function bareme(s,p){
+  const current=s.staffEmployment?.contracts.find(c=>c.staffId===p.id&&c.clubId===s.club&&validContract(s,c));
+  const forfaits=current?globalThis.CDStaffServices?.forfaitsActifs(s,p.id):null;
+  const basis=basisForOffer(s,p,current,forfaits),salary=basis?weeklyWage(basis):RATES[p.role];
+  return {bareme:salary,actuel:current?contractWage(s,current,p):salary,sousContrat:!!current};
+ }
+ // Trésorerie demandée pour une signature : réserve et huit paies de tous les contrats du club, celui-ci compris.
+ function provision(s,staffId,salary,endSeason){
+  const autres=contractsFor(s,s.club).filter(c=>c.staffId!==staffId).reduce((sum,c)=>sum+c.salary*Math.min(8,remaining(s,c)),0);
+  const paies=salary===undefined?0:remaining(s,{staffId,endSeason});
+  return {reserve:RESERVE,autres,total:RESERVE+autres+(salary||0)*Math.min(8,paies),paies};
+ }
+ // Signature d'une négociation (staff-negociation.cjs) : active la rémunération du club au besoin, engage ou prolonge dans
+ // la carrière du staff puis écrit le contrat au montant signé. La trésorerie a été vérifiée par l'appelant.
+ function signer(s,{staffId,renew,years,salary,nego}){
+  const person=people(s).find(q=>q.id===staffId);check(person,'profil indisponible');
+  check(int(years,1,3)&&int(salary,25,1000000),'durée ou salaire invalide');
+  if(!enabled(s)){if(!s.staffEmployment)s.staffEmployment={version:1,policy:policy(s),clubs:[],contracts:[],payments:[],lastPayroll:null};s.staffEmployment.clubs.push({clubId:s.club,season:s.season,week:week(s)});}
+  const st=s.staffEmployment,role=person.role,end=s.season+years-1,context_=context(s);
+  check(st.contracts.filter(c=>validContract(s,c)&&c.staffId!==staffId).length<MAX_CONTRACTS,'capacité contractuelle atteinte');
+  if(renew)withCareer('staff_renew',{context:context_,confirmed:true,staffId,years});
+  else withCareer('staff_hire',{context:context_,confirmed:true,candidateId:staffId,years});
+  st.contracts=st.contracts.filter(q=>q.staffId!==staffId&&validContract(s,q));
+  st.contracts.push({staffId,clubId:s.club,role,salary,startSeason:s.season,startWeek:week(s),endSeason:end,nego});st.policy=POLICY;
+  validate(s);
+ }
  function contractsFor(s,clubId){
   const contracts=[];
   for(const c of s.staffEmployment?.contracts||[]){
@@ -157,7 +188,7 @@ function factory(){
   const totals=new Map();
   for(const c of st.contracts){
    const person=contractPerson(s,c);if(!person)continue;
-   const basis=!c.wageBasis?wageBasis(s,person,c.clubId):null;
+   const basis=!c.wageBasis&&!c.nego?wageBasis(s,person,c.clubId):null;
    if(basis){c.wageBasis=basis;c.salary=weeklyWage(basis);st.policy=POLICY;}
    if(forfaitCouvre(s,c))continue;
    const total=totals.get(c.clubId)??{amount:0,forfait:0};
@@ -193,6 +224,6 @@ function factory(){
   };
   Object.assign(wrapped,prior);wrapped.__employment=true;financeWeek=wrapped;
  }
- return {execute,project,validate,installHooks,installPayrollHook,payroll,contractsFor,payrollForecast};
+ return {execute,project,validate,installHooks,installPayrollHook,payroll,contractsFor,payrollForecast,bareme,provision,signer};
 }
 module.exports={files,commands,factory};

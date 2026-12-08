@@ -42,6 +42,9 @@ func membre_dans(modele: Dictionary, cible: String) -> Dictionary:
 	return {}
 
 func ouvrir_devis(id: String = "", embauche: bool = false) -> Button:
+	# Cette suite éprouve le transport du devis à durée seule (saison close, contrats non rémunérés) : le fil de négociation
+	# qui le remplace en saison a sa propre suite (godot-staff-negociation).
+	app.management_ui["staff_devis_simple"] = true
 	var cible := staff_id if id.is_empty() else id
 	var ligne := noeud("StaffRow_" + cible.validate_node_name())
 	if not verifier(ligne != null, "Candidat à recruter visible" if embauche else "Membre à prolonger visible"): return null
