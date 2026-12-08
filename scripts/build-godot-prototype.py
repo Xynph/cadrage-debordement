@@ -235,7 +235,6 @@ def build(args):
         "Conserver le dossier complet avec runtime et engine. Windows x64.\n\n"
         "Monde + Champ : 116 clubs, dont 114 jouables. Chaque club démarre avec au moins 40 pros, 30 U18 et 30 U21.\n"
         "Pour compléter les centres d’une ancienne carrière, ouvrez Formation puis vérifiez le passage aux nouveaux effectifs.\n"
-        "Le jeu de base et les fichiers importés d’une même édition partagent le même catalogue et les mêmes règles.\n"
         "Choisissez un pays ou International, puis une division et un club.\n"
         "À la création, ouvrez Personnalisation puis « Importer un fichier » pour choisir un ZIP.\n"
         "Disponible à la création et dans les paramètres de carrière.\n"
@@ -378,8 +377,7 @@ def build(args):
         "Exemple-personnalisation-nationale.zip cible Monde + Nationale et les identifiants dans\n"
         "engine/world-nationale-extension.json et world-nationale-staff-extension.json.\n"
         "Exemple-personnalisation-champ.zip cible Monde + Champ et ses nouveaux identifiants dans\n"
-        "engine/world-champ-extension.json et world-champ-staff-extension.json.\n"
-        "Les images personnalisées sont fournies séparément dans les fichiers importés.\n",
+        "engine/world-champ-extension.json et world-champ-staff-extension.json.\n",
         encoding="utf-8")
     if source_provenance(args.source_commit) != provenance:
         raise ValueError("La provenance Git a changé pendant la construction")
