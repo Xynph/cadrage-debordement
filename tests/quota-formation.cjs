@@ -78,7 +78,7 @@ test('Trajectoire : besoin du prochain match (cas du dernier match à 18 JIFF)',
   assert.ok(r.a.need > 16 && r.a.margin === -5, 'en retard : plus de 16 à aligner');
   assert.ok(r.b.need < 16 && r.b.margin === 60, 'en avance : moins de 16');
   assert.equal(r.c.need, Math.max(0, Math.ceil((16 * (r.c.sheets + r.remaining) - r.c.total) / r.remaining)));
-  // Un seul match restant : le manque se rattrape en entier sur ce match (Racing 92 : 18 JIFF à la dernière journée).
+  // Un seul match restant : le manque se rattrape en entier sur ce match (cas réel d'un club d'élite : 18 JIFF à la dernière journée).
   const last = JSON.parse(h.run(`(()=>{const ci=S.worldMode.leagues.elite.members.find(x=>x!==S.club);const all=S.worldMode.fixtures.filter(x=>x.phase==='league'&&x.competitionId==='elite'&&(x.homeId===ci||x.awayId===ci));
    S.worldMode.week=all[all.length-1].week;S.jiff.counts[ci]=[all.length-1,16*all.length-18];return JSON.stringify(CDJiff.standing(S,ci));})()`));
   assert.equal(last.remaining, 1);
