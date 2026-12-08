@@ -46,7 +46,7 @@ static func construire(page: Control) -> void:
 	var liens: Array = tableau.get("ties", [])
 	if tours.is_empty() and liens.is_empty():
 		D.text(panel, page.LEFT / 2.0, ARBRE / 2.0, "—", 44, C.MUTED, 700, 200, HORIZONTAL_ALIGNMENT_CENTER)
-	elif tours.is_empty(): _barrages_seuls(page, panel, liens)
+	elif tours.is_empty(): _barrages_seuls(page, panel, tableau)
 	else: _arbre(page, panel, tableau)
 	_regle(page, panel, tableau)
 	_bas(page)
@@ -60,6 +60,15 @@ static func _nom_court(nom: String, largeur: float, taille: int, poids: int) -> 
 	while mots.size() > 1 and preload("res://ui/immersive08/reperes.gd").largeur(" ".join(mots), taille, poids) > largeur:
 		mots.remove_at(mots.size() - 1)
 	return " ".join(mots)
+
+## Nom de club jamais coupé dans l'arbre : sans les derniers mots, puis sans la seconde moitié d'un nom composé, sinon le sigle.
+static func _nom_tient(club: Dictionary, largeur: float, taille: int, poids: int) -> String:
+	var Reperes := preload("res://ui/immersive08/reperes.gd")
+	var court := _nom_court(G.club_name(club), largeur, taille, poids)
+	if Reperes.largeur(court, taille, poids) <= largeur: return court
+	var tete := court.get_slice("-", 0)
+	if tete.length() > 3 and tete not in ["Saint", "Sainte"] and Reperes.largeur(tete, taille, poids) <= largeur: return tete
+	return G.club_abbr(club)
 
 static func _titre(parent: Node, x: float, y: float, texte: String, taille: int, teinte: Color) -> Label:
 	var label := D.text(parent, x, y, texte, taille, teinte, 800, 0)
@@ -124,9 +133,10 @@ static func _ordres(tours: Array) -> Array:
 static func _arbre(page: Control, panel: Control, tableau: Dictionary) -> void:
 	var tours: Array = tableau.stages
 	var n := tours.size()
-	var champion_l := 164.0 if n >= 4 else 210.0
-	var entre := 22.0 if n >= 4 else 52.0
-	var carte_l: float = minf(430.0, (page.LEFT - 48.0 - champion_l - entre * n) / n)
+	# À quatre tours (16 qualifiés), marges resserrées : « Clermont-Ferrand » doit tenir à 1280 × 720.
+	var champion_l := 176.0 if n >= 4 else 210.0
+	var entre := 16.0 if n >= 4 else 52.0
+	var carte_l: float = minf(430.0, (page.LEFT - (24.0 if n >= 4 else 48.0) - champion_l - entre * n) / n)
 	var x0: float = (page.LEFT - (carte_l * n + entre * n + champion_l)) / 2.0
 	var haut := 112.0
 	var bas := ARBRE - 112.0
@@ -214,6 +224,16 @@ static func _attente(page: Control, tableau: Dictionary, ordres: Array, k: int, 
 static func _affiche(page: Control, panel: Control, tableau: Dictionary, ordres: Array, k: int, i: int, zone: Rect2, rang: float) -> void:
 	var match_: Dictionary = tableau.stages[k].matches[i]
 	var publiee: bool = match_.get("fixtureId") != null
+	# Égalité tranchée au départage : écrit sur la carte, la couleur du score ne suffit pas.
+	var departage: bool = match_.get("played", false) and match_.get("winner") != null and match_.score[0] == match_.score[1]
+	var marge := (zone.size.y - rang * 2) / 3.0
+	if departage:
+		# Huit affiches dans la colonne : les rangs se serrent ; ailleurs la carte s'allonge vers le bas.
+		if tableau.stages[k].matches.size() > 4:
+			rang = 24.0
+			marge = 1.0
+			zone = Rect2(zone.position.x, zone.get_center().y - 35.0, zone.size.x, 70.0)
+		else: zone.size.y += 22.0
 	var carte := D.rect(panel, zone, Charte.PANNEAU_2, 12)
 	carte.name = "PlayoffMatch_%d_%d" % [k, i]
 	carte.set_meta("projete", not publiee)
@@ -225,9 +245,10 @@ static func _affiche(page: Control, panel: Control, tableau: Dictionary, ordres:
 		pointille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(pointille)
 		D.place(pointille, Rect2(Vector2.ZERO, zone.size))
-	var marge := (zone.size.y - rang * 2) / 3.0
 	for j in 2:
 		_camp(page, carte, tableau, ordres, match_, k, i, j, Rect2(6, marge + j * (rang + marge), zone.size.x - 12, rang))
+	if departage:
+		D.text(carte, zone.size.x - 10, zone.size.y - 4, "après départage", 15, Charte.OR, 700, zone.size.x - 20, HORIZONTAL_ALIGNMENT_RIGHT).name = "PlayoffTiebreak_%d_%d" % [k, i]
 
 static func _camp(page: Control, carte: Control, tableau: Dictionary, ordres: Array, match_: Dictionary, k: int, i: int, j: int, zone: Rect2) -> void:
 	var camp: Dictionary = match_.sides[j]
@@ -244,7 +265,8 @@ static func _camp(page: Control, carte: Control, tableau: Dictionary, ordres: Ar
 	var cote := 22.0 if serre else 28.0
 	var numero := D.rect(ligne, Rect2(8, milieu - cote / 2.0, cote, cote), _teinte_rang(page, int(camp.seed)) if camp.get("seed") != null and not club.is_empty() else Charte.PANNEAU_3, 6)
 	D.text(numero, cote / 2.0, cote / 2.0 + 6, G.n(camp.seed) if camp.get("seed") != null else "?", 16, Charte.PANNEAU if camp.get("seed") != null and not club.is_empty() else C.MUTED, 800, cote, HORIZONTAL_ALIGNMENT_CENTER)
-	var x := 8 + cote + 10
+	var ecart := 6.0 if serre else 10.0
+	var x := 8 + cote + ecart
 	var valeur := ""
 	var teinte_valeur := C.MUTED
 	if match_.get("played", false):
@@ -257,18 +279,18 @@ static func _camp(page: Control, carte: Control, tableau: Dictionary, ordres: Ar
 	if not valeur.is_empty():
 		var label := D.text(ligne, zone.size.x - 10, base, valeur, taille if match_.get("played", false) else 17, teinte_valeur, 800, 76, HORIZONTAL_ALIGNMENT_RIGHT)
 		label.name = "PlayoffValue_%d_%d_%d" % [k, i, j]
-		valeur_l = 40.0 if match_.get("played", false) else 70.0
+		valeur_l = 40.0 if match_.get("played", false) else preload("res://ui/immersive08/reperes.gd").largeur(valeur, 17, 800) + 10.0
 	if club.is_empty():
 		var attente := D.text(ligne, x, base, _attente(page, tableau, ordres, k, camp), 17 if serre else 21, C.MUTED, 600, zone.size.x - x - 10)
 		attente.name = "PlayoffWait_%d_%d_%d" % [k, i, j]
 		return
 	var ecusson := 22.0 if serre else 30.0
 	page._crest(ligne, club, Rect2(x, milieu - ecusson / 2.0, ecusson, ecusson))
-	x += ecusson + 10
+	x += ecusson + ecart
 	var gagne: bool = match_.get("played", false) and match_.get("winner") == club.get("id")
 	var poids := 800 if gagne or notre else 700
-	var place_nom := zone.size.x - x - valeur_l - 6
-	var nom := D.text(ligne, x, base, _nom_court(G.club_name(club), place_nom, taille, poids), taille, C.IVORY if not match_.get("played", false) or gagne else C.MUTED, poids, place_nom)
+	var place_nom := zone.size.x - x - valeur_l - 4
+	var nom := D.text(ligne, x, base, _nom_tient(club, place_nom, taille, poids), taille, C.IVORY if not match_.get("played", false) or gagne else C.MUTED, poids, place_nom)
 	nom.name = "PlayoffClub_%d_%d_%d" % [k, i, j]
 	page._entity_area(ligne, Rect2(0, 0, zone.size.x - valeur_l, zone.size.y), {"kind":"club", "id":str(club.id)}, "PlayoffClubLink_%d_%d_%d" % [k, i, j], "Ouvrir le club · " + G.club_name(club))
 	if match_.get("played", false):
@@ -289,8 +311,8 @@ static func _champion(page: Control, panel: Control, tableau: Dictionary, finale
 	page._icon(boite, "trophy", Rect2(milieu - 22, 10, 44, 44), Charte.OR)
 	page._crest(boite, club, Rect2(milieu - 40, 62, 80, 80))
 	_centre(boite, milieu, 170, "CHAMPION", 22, Charte.OR, zone.size.x - 12)
-	var nom := _centre(boite, milieu, 202, _nom_court(G.club_name(club), zone.size.x - 12, 22, 800), 22, C.IVORY, zone.size.x - 12)
-	D.fit_title(nom, zone.size.x - 12, 24, 1, 14)
+	var nom := _centre(boite, milieu, 202, _nom_tient(club, zone.size.x - 6, 22, 800), 22, C.IVORY, zone.size.x - 6)
+	D.fit_title(nom, zone.size.x - 6, 24, 1, 14)
 	nom.name = "PlayoffChampionName"
 	page._entity_area(boite, Rect2(0, 0, zone.size.x, zone.size.y), {"kind":"club", "id":str(club.id)}, "PlayoffChampionLink", "Ouvrir le club · " + G.club_name(club))
 
@@ -318,17 +340,23 @@ static func _lien_hors_arbre(page: Control, panel: Control, lien: Dictionary, in
 		pointille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(pointille)
 		D.place(pointille, Rect2(Vector2.ZERO, zone.size))
-	D.text(carte, 12, 22, _nom_lien(page, lien), 15, Charte.OR, 800, zone.size.x - 190)
 	var scores := PackedStringArray()
+	var cumul := [0.0, 0.0]
 	for manche: Dictionary in manches:
 		if manche.get("score") is Array:
 			var inverse: bool = manche.get("homeId") != lien.home.get("clubId")
-			scores.append("%s–%s" % [G.n(manche.score[1 if inverse else 0]), G.n(manche.score[0 if inverse else 1])])
+			var points := [manche.score[1 if inverse else 0], manche.score[0 if inverse else 1]]
+			scores.append("%s–%s" % [G.n(points[0]), G.n(points[1])])
+			cumul = [cumul[0] + float(points[0]), cumul[1] + float(points[1])]
+	var departage: bool = lien.get("winner") != null and not scores.is_empty() and cumul[0] == cumul[1]
+	var droite_l := 300.0 if departage else 176.0
+	D.text(carte, 12, 22, _nom_lien(page, lien), 15, Charte.OR, 800, zone.size.x - droite_l - 14)
 	var resume := " · ".join(scores) if not scores.is_empty() else _date_courte(manches[0].get("date")) if not manches.is_empty() else ""
-	var droite := D.text(carte, zone.size.x - 12, 22, resume, 18, C.IVORY if not scores.is_empty() else C.MUTED, 800, 176, HORIZONTAL_ALIGNMENT_RIGHT)
+	if departage: resume += " après départage"
+	var droite := D.text(carte, zone.size.x - 12, 22, resume, 18, C.IVORY if not scores.is_empty() else C.MUTED, 800, droite_l, HORIZONTAL_ALIGNMENT_RIGHT)
 	droite.name = "PlayoffTieScore_%d" % index
 	if not scores.is_empty():
-		page._entity_area(carte, Rect2(zone.size.x - 186, 0, 186, 32), {"kind":"fixture", "id":str(manches[-1].get("fixtureId", ""))}, "PlayoffTieFixture_%d" % index, "Ouvrir la rencontre")
+		page._entity_area(carte, Rect2(zone.size.x - droite_l - 10, 0, droite_l + 10, 32), {"kind":"fixture", "id":str(manches[-1].get("fixtureId", ""))}, "PlayoffTieFixture_%d" % index, "Ouvrir la rencontre")
 	var demi := (zone.size.x - 36.0) / 2.0
 	for j in 2:
 		var camp: Dictionary = lien[["home", "away"][j]]
@@ -349,10 +377,16 @@ static func _lien_hors_arbre(page: Control, panel: Control, lien: Dictionary, in
 		page._entity_area(carte, Rect2(x, 32, demi, 38), {"kind":"club", "id":str(club.id)}, "PlayoffTieLink_%d_%d" % [index, j], "Ouvrir le club · " + G.club_name(club))
 
 ## Division sans titre à tableau (deuxième division japonaise) : ses barrages de montée en grand.
-static func _barrages_seuls(page: Control, panel: Control, liens: Array) -> void:
+static func _barrages_seuls(page: Control, panel: Control, tableau: Dictionary) -> void:
 	var largeur := 900.0
+	var liens: Array = tableau.get("ties", [])
+	var haut := 220.0
+	# Saison finie : le champion de la division, au-dessus des barrages.
+	if tableau.get("champion") != null:
+		_champion(page, panel, tableau, {}, Rect2((page.LEFT - 320.0) / 2.0, 96, 320, 216))
+		haut = 348.0
 	for index in liens.size():
-		_lien_hors_arbre(page, panel, liens[index], index, Rect2((page.LEFT - largeur) / 2.0, 220 + index * 120, largeur, 78))
+		_lien_hors_arbre(page, panel, liens[index], index, Rect2((page.LEFT - largeur) / 2.0, haut + index * 120, largeur, 78))
 
 # ---------------------------------------------------------------- règle des places
 

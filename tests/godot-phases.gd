@@ -59,7 +59,7 @@ func coupes(racine: Node) -> Array:
 		var l := n as Label
 		if not l.is_visible_in_tree() or l.text.is_empty() or l.autowrap_mode != TextServer.AUTOWRAP_OFF: continue
 		# Les noms longs et les infobulles gardent leurs points de suspension : seuls chiffres et titres comptent.
-		if not (str(l.name).begins_with("PlayoffValue") or str(l.name).begins_with("PlayoffStage") or str(l.name).begins_with("PlayoffWait") or str(l.name) in ["PlayoffBasis", "CardTitle"]): continue
+		if not (str(l.name).begins_with("PlayoffValue") or str(l.name).begins_with("PlayoffStage") or str(l.name).begins_with("PlayoffWait") or str(l.name).begins_with("PlayoffTiebreak") or str(l.name) in ["PlayoffBasis", "CardTitle"]): continue
 		if l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 2.0: sortie.append(l.text)
 	return sortie
 
@@ -100,7 +100,7 @@ func verifier(etat: String, id: String) -> void:
 					if valeur == null or valeur.text != str(int(m.score[j])) or (found("PlayoffFixture_%d_%d_%d" % [k, i, j]) != null) != Canvas.target_available(app, "fixture", m.fixtureId): faux.append("score %d.%d.%d" % [k, i, j])
 	check(faux.is_empty(), contexte + " : arbre conforme au moteur (%s)" % str(faux.slice(0, 6)))
 	for index in tableau.ties.size(): check(found("PlayoffTie_%d" % index) != null, contexte + " : barrage %d" % index)
-	if not tableau.stages.is_empty():
+	if not tableau.stages.is_empty() or tableau.get("champion") != null:
 		var champion := found("PlayoffChampion")
 		check(champion != null and club_de(champion) == tableau.get("champion"), contexte + " : champion au bout")
 		if tableau.get("champion") != null: check(found("PlayoffChampionName") != null and found("PlayoffChampionLink") != null, contexte + " : nom du champion cliquable")
@@ -161,6 +161,88 @@ func etat_de(nom: String, chemin: String) -> void:
 			mesurer(nom, id)
 			await capture("%s-%s" % [nom, id])
 
+## Renomme un club partout dans le modèle posé (nom long d'un seul mot).
+func renommer(valeur: Variant, id: Variant, nom: String) -> void:
+	if valeur is Array:
+		for v: Variant in valeur: renommer(v, id, nom)
+	elif valeur is Dictionary:
+		if typeof(valeur.get("id")) == typeof(id) and valeur.get("id") == id and valeur.has("name"):
+			valeur.name = nom
+			if valeur.get("presentation") is Dictionary: valeur.presentation.name = nom
+		for v: Variant in valeur.values(): renommer(v, id, nom)
+
+func entier(label: Label) -> bool:
+	return label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x + 1.0
+
+## Nom long lisible en entier, départage écrit, champion nommé sans tableau.
+func defauts_signales(chemin: String) -> void:
+	for joue: bool in [false, true]:
+		app.model = JSON.parse_string(FileAccess.get_file_as_string(chemin))
+		var coupe := ligue("champions")
+		jouer(coupe)
+		if not joue:
+			# Huitièmes projetés : clubs et points du jour, rien de joué.
+			coupe.bracket.basis = "projected"
+			coupe.bracket.champion = null
+			for row: Dictionary in coupe.rows: row.points = 57.0
+			for k in coupe.bracket.stages.size():
+				for m: Dictionary in coupe.bracket.stages[k].matches:
+					m.played = false
+					m.fixtureId = null
+					m.winner = null
+					m.score = null
+					if k > 0:
+						for camp: Dictionary in m.sides: camp.clubId = null
+		var premier: Variant = coupe.bracket.stages[0].matches[0].sides[0].get("clubId")
+		check(premier != null, "Nom long : un club à la première affiche")
+		renommer(app.model, premier, "Clermont-Ferrand Volcans XV")
+		if joue:
+			for place: Array in [[0, 0], [1, 1], [3, 0]]: coupe.bracket.stages[place[0]].matches[place[1]].score = [20.0, 20.0]
+		for taille_voulue: Vector2i in TAILLES:
+			await taille(taille_voulue)
+			await ouvrir("champions")
+			var contexte := "champions %s %d" % ["joué" if joue else "projeté", root.size.x]
+			var vus := 0
+			for label: Label in app.root_content.find_children("PlayoffClub_*", "Label", true, false):
+				if not label.text.begins_with("Clermont"): continue
+				vus += 1
+				check(label.text.begins_with("Clermont-Ferrand") and entier(label), contexte + " : nom entier (%s « %s »)" % [label.name, label.text])
+			var attendus := 0
+			for tour: Dictionary in coupe.bracket.stages:
+				for m: Dictionary in tour.matches: attendus += m.sides.filter(func(c: Dictionary): return c.get("clubId") == premier).size()
+			# Le jeu a aussi son propre club de ce nom : au moins les affiches du club renommé.
+			check(vus >= attendus and attendus >= (4 if joue else 1), contexte + " : nom long à chaque affiche (%d, %d attendus)" % [vus, attendus])
+			if joue:
+				var champion := found("PlayoffChampionName") as Label
+				check(champion.text.begins_with("Clermont-Ferrand") and entier(champion), contexte + " : champion entier")
+				var mentions: Array = app.root_content.find_children("PlayoffTiebreak_*", "Label", true, false)
+				var noms: Array = mentions.map(func(n: Node): return str(n.name))
+				noms.sort()
+				check(noms == ["PlayoffTiebreak_0_0", "PlayoffTiebreak_1_1", "PlayoffTiebreak_3_0"], contexte + " : départage sur les seules affiches à égalité (%s)" % str(noms))
+				check(mentions.all(func(n: Node): return (n as Label).text == "après départage" and entier(n as Label)), contexte + " : mention « après départage » entière")
+				mesurer("départage", "champions")
+				await capture("departage-champions")
+			else: await capture("nomlong-champions")
+	app.model = JSON.parse_string(FileAccess.get_file_as_string(chemin))
+	var d2 := ligue("jlo-d2")
+	d2.bracket.champion = d2.rows[0].id
+	# Barrage à égalité sur l'ensemble des deux manches : le vainqueur est au départage.
+	var lien: Dictionary = d2.bracket.ties[0]
+	lien.home.clubId = d2.rows[0].id
+	lien.away.clubId = d2.rows[1].id
+	lien.winner = lien.home.clubId
+	lien.legs = [{"fixtureId": "essai:a", "homeId": lien.home.clubId, "date": null, "score": [20.0, 13.0]}, {"fixtureId": "essai:b", "homeId": lien.away.clubId, "date": null, "score": [17.0, 10.0]}]
+	d2.bracket.basis = "done"
+	for taille_voulue: Vector2i in TAILLES:
+		await taille(taille_voulue)
+		await ouvrir("jlo-d2")
+		var nom := found("PlayoffChampionName") as Label
+		check(nom != null and club_de(found("PlayoffChampion")) == d2.rows[0].id and found("PlayoffChampionLink") != null, "jlo-d2 %d : champion nommé" % root.size.x)
+		if nom != null: mesurer("champion", "jlo-d2")
+		var score := found("PlayoffTieScore_0") as Label
+		check(score.text.ends_with("après départage") and entier(score), "jlo-d2 %d : départage écrit sur le barrage (%s)" % [root.size.x, score.text])
+		await capture("champion-jlo-d2")
+
 func run() -> void:
 	var fichiers: Dictionary = JSON.parse_string(OS.get_environment("CD_PHASES_MODELES"))
 	root.size = Vector2i(1920, 1080)
@@ -200,6 +282,7 @@ func run() -> void:
 				await ouvrir(id)
 				verifier("joué", id)
 				mesurer("joué", id)
+	await defauts_signales(fichiers.projete)
 	# En dernier : la fiche interroge le moteur, qui n'a pas de carrière derrière le modèle posé.
 	app.model = JSON.parse_string(FileAccess.get_file_as_string(fichiers.projete))
 	await ouvrir(str(app.model.meta.leagueId))
