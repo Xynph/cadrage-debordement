@@ -376,7 +376,8 @@ static func _toi(app: Control, carte: Pieces.Carte, centre: Vector2) -> void:
 		role.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Nom et surnom sous le disque, sur un fond sombre (posés sur les liens).
 	var lignes: Array = []
-	if not nom.is_empty(): lignes.append([nom, 18, Charte.IVOIRE, ""])
+	if visage != null: lignes.append(["MANAGER", 15, Charte.IVOIRE_2, ""])
+	if not nom.is_empty(): lignes.append([Donnees.nom_court(nom), 18, Charte.IVOIRE, ""])
 	if not _surnom_manager(app).is_empty(): lignes.append(["« %s »" % _surnom_manager(app), 17, Charte.DORE, "OrgaManagerSurnom"])
 	var y := d + 12.0
 	for ligne: Array in lignes:

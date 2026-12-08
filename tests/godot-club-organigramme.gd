@@ -327,9 +327,9 @@ func reglages() -> void:
 	check(app.model.decisions.delegation.training == true, "Charge confiée au préparateur")
 
 func liberer_et_recruter() -> void:
-	# Le médecin : personne d'autre au club ne peut tenir son poste, qui devient donc libre.
 	var medecin := du_role("doctor")
 	var id := str(medecin.id)
+	var effectif := StaffServices.membres(app).size()
 	await clic(noeud_de(id), "visage du médecin à libérer")
 	check(node("OrgaLiberer") != null, "Libérer proposé")
 	if node("OrgaLiberer") == null: return
@@ -346,12 +346,15 @@ func liberer_et_recruter() -> void:
 	await clic(ok, "confirmer")
 	check(not StaffServices.membres(app).any(func(p: Dictionary): return str(p.id) == id), "Membre libéré")
 	await settle(8)
+	# Un poste obligatoire n'est jamais laissé vide : le club le pourvoit aussitôt (règle du moteur).
+	check(StaffServices.membres(app).size() == effectif and str(du_role("doctor").get("id", "")) != id, "Le poste de médecin est repris")
+	# Le siège vide vient d'un poste en plus visé : un clic, puis « Recruter » sur le siège.
+	await clic(node("OrgaCercle_coaching"), "cercle Entraîneurs")
+	await clic(node("OrgaCiblePlus"), "viser un poste en plus")
 	var vides := noeuds().filter(func(n: Control) -> bool: return str(n.name).begins_with("OrgaVide_"))
-	var libres := 0
-	for s: Dictionary in StaffServices.projection(app).services:
-		for f: Dictionary in s.fonctions: libres += maxi(0, int(f.minimum) - f.ids.size())
-	check(libres > 0 and not vides.is_empty(), "Siège « Recruter » pour le poste libre (%d)" % libres)
+	check(not vides.is_empty(), "Siège « Recruter » pour le poste visé")
 	page_propre("poste libre")
+	shot("organigramme-poste-libre-1920")
 	if vides.is_empty(): return
 	var sid := str(vides[0].get("service"))
 	await clic(vides[0], "siège vide")
@@ -419,7 +422,7 @@ func grand_ecran() -> void:
 		await ouvrir_organigramme()
 		page_propre(str(t.x))
 		panneaux_propres(app.root_content, ["OrgaFiche", "OrgaPanneauService", "OrgaServices"], str(t.x))
-		shot("organigramme-poste-libre-%d" % t.x if t.x < 2000 else "organigramme-2560")
+		if t.x > 2000: shot("organigramme-2560")
 
 ## Staff au maximum (et au-delà) dans un service, un service vide : modèle d'affichage retouché, aucune commande.
 func charges() -> void:
