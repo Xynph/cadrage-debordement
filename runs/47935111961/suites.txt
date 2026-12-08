@@ -1,0 +1,7 @@
+tests/godot-finances-ecran.cjs
+tests/godot-salaires-affichage.cjs
+tests/godot-budget-transferts.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-world-entity-targets.cjs
+tests/godot-navigation-carriere-robuste.cjs
+tests/godot-immersive08.cjs
