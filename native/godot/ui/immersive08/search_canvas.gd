@@ -301,9 +301,17 @@ static func _club(app: Control, ligne: Control, taille: Vector2, contexte: Dicti
 	var x := 22.0 + cote + 18.0
 	var rang := int(fiche.get("rang", 0))
 	var place := taille.x - x - (110.0 if rang > 0 else 22.0)
-	_nom(ligne, x, milieu - 4, G.club_name(club), place, str(contexte.needle))
+	var detail := str(fiche.get("ligue", ""))
+	if str(entry.id) == str(contexte.own_id): detail = "Ton club" if detail.is_empty() else "Ton club · " + detail
+	elif str(entry.label).contains("★"): detail = "★ " + (detail if not detail.is_empty() else "Suivi")
 	var detail_x := x
 	var drapeau := Identity.flag_texture(str(fiche.get("drapeau", "")))
+	# Championnat trop long pour une ligne (petite fenêtre) : deux lignes, le nom remonte.
+	var libre := C.px(place - (0.0 if drapeau == null else 44.0))
+	var lignes := PackedStringArray([detail])
+	if C.font(600).get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, C.plancher).x > libre: lignes = _couper(detail, C.font(600), C.plancher, libre)
+	var monte := 13.0 if lignes.size() > 1 else 0.0
+	_nom(ligne, x, milieu - 4 - monte, G.club_name(club), place, str(contexte.needle))
 	if drapeau != null:
 		var image := TextureRect.new()
 		image.texture = drapeau
@@ -311,12 +319,9 @@ static func _club(app: Control, ligne: Control, taille: Vector2, contexte: Dicti
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ligne.add_child(image)
-		D.place(image, Rect2(x, milieu + 10, 34, 23))
+		D.place(image, Rect2(x, milieu + 10 - monte, 34, 23))
 		detail_x += 44.0
-	var detail := str(fiche.get("ligue", ""))
-	if str(entry.id) == str(contexte.own_id): detail = "Ton club" if detail.is_empty() else "Ton club · " + detail
-	elif str(entry.label).contains("★"): detail = "★ " + (detail if not detail.is_empty() else "Suivi")
-	_detail(ligne, detail_x, milieu + 29, detail, place - (detail_x - x))
+	for i in lignes.size(): _detail(ligne, detail_x, milieu + 29 - monte + i * 25.0, lignes[i], place - (detail_x - x))
 	if rang <= 0: return
 	var part := float(rang) / maxf(1.0, float(fiche.get("nombre", rang)))
 	var couleur := VERT if part <= .3 else CITRON if part <= .6 else ORANGE if part <= .85 else ROUGE
@@ -329,36 +334,76 @@ static func _staff(ligne: Control, taille: Vector2, contexte: Dictionary, entry:
 	identite["portraitRole"] = "staff"
 	var cote := minf(70.0, taille.y - 20.0)
 	var milieu := taille.y / 2.0
-	_visage(ligne, Rect2(22, milieu - cote / 2.0, cote, cote), identite)
 	var x := 22.0 + cote + 16.0
+	var role := str(p.get("roleLabel", p.get("role", ""))).strip_edges()
+	var logement := _loger(role.to_upper(), taille.x - x - 90.0, taille.x - x - 22.0, taille.x - 44.0, taille.y)
+	# Intitulé hors normes : la pastille prend toute la rangée, sans portrait.
+	if logement.sans_visage: x = 22.0
+	else: _visage(ligne, Rect2(22, milieu - cote / 2.0, cote, cote), identite)
 	var place := taille.x - x - 90.0
-	var role := str(p.get("roleLabel", p.get("role", "")))
-	var mot := role.to_upper()
-	var police := _police(22)
-	# Fonction trop longue pour une ligne lisible : deux lignes dans la pastille, le nom remonte.
-	var lignes: Array[String] = [mot]
-	var plus_petit := maxi(C.plancher, roundi(C.font_px(police) * .85))
-	if C.font(700).get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, plus_petit).x > C.px(place - 26.0): lignes = _couper(mot)
+	var lignes: PackedStringArray = logement.lignes
 	var double := lignes.size() > 1
-	_nom(ligne, x, milieu - (18 if double else 4), str(p.get("name", "")), place, str(contexte.needle))
+	# Fonction sur plusieurs lignes : le nom remonte. Très longue : la lettre monte à côté du nom, la pastille prend la largeur.
+	var tete := 38.0 if logement.large else 36.0
+	var haut := maxf(0.0, (taille.y - tete - float(logement.hauteur)) / 2.0)
+	_nom(ligne, x, haut + tete - 10.0 if double else milieu - 4, str(p.get("name", "")), place, str(contexte.needle))
 	if not role.is_empty():
 		var couleur := _couleur_role(role)
 		var large := 0.0
-		for texte in lignes: large = maxf(large, _mesure(texte, police, 700) + 26.0)
-		large = minf(place, large)
-		D.rect(ligne, Rect2(x, milieu + (-7 if double else 9), large, 52 if double else 30), Color(couleur, .17), 15)
+		var corps: int = logement.corps
+		for texte in lignes: large = maxf(large, C.font(700).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x / C.density + 26.0)
+		large = minf(taille.x - x - 22.0 if logement.large else place, large)
+		var pastille := haut + tete if double else milieu + 9
+		D.rect(ligne, Rect2(x, pastille, large, float(logement.hauteur) if double else 30.0), Color(couleur, .17), 15)
 		for i in lignes.size():
-			_ajuster(D.text(ligne, x + 13, milieu + ((16 + i * 23) if double else 32), lignes[i], police, couleur, 700, large - 26), large - 26)
+			var base: float = pastille + 2.0 + float(logement.pas) * (i + .8) if double else milieu + 32
+			var texte := D.text(ligne, x + 13, base, lignes[i], _police(22), couleur, 700, large - 26)
+			texte.name = "SearchRole"
+			texte.add_theme_font_size_override("font_size", corps)
+			# D.text a posé le libellé pour le corps demandé : le recaler sur le corps retenu.
+			texte.position.y = C.px(base) - C.font(700).get_ascent(corps)
+			texte.size.y = C.font(700).get_height(corps)
 	var niveau: Variant = p.get("level", p.get("rating", p.get("quality")))
-	Notes.pastille_note(ligne, taille.x - 70, milieu, Conversation.lettre_staff(niveau), 48, "SearchStaffLevel")
+	Notes.pastille_note(ligne, taille.x - 70, haut + 18.0 if logement.large else milieu, Conversation.lettre_staff(niveau), 36 if logement.large else 48, "SearchStaffLevel")
 
-## Coupe au plus près du milieu, à une espace.
-static func _couper(texte: String) -> Array[String]:
-	var coupe := -1
-	for i in texte.length():
-		if texte[i] == " " and (coupe < 0 or absi(i - texte.length() / 2) < absi(coupe - texte.length() / 2)): coupe = i
-	if coupe < 0: return [texte]
-	return [texte.left(coupe), texte.substr(coupe + 1)]
+## Place une fonction de staff sans jamais la couper : une ligne si elle reste lisible, sinon autant de lignes que
+## nécessaire au plus grand corps qui tient dans la rangée ; puis la pastille passe sous la lettre, puis sous le portrait.
+static func _loger(mot: String, etroit: float, plein: float, entier: float, rangee: float) -> Dictionary:
+	var police := C.font(700)
+	var maximum := maxi(C.plancher, C.font_px(_police(22)))
+	var plus_petit := maxi(C.plancher, roundi(maximum * .85))
+	for corps in range(maximum, plus_petit - 1, -1):
+		if police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x <= C.px(etroit - 26.0):
+			return {"lignes":PackedStringArray([mot]), "corps":corps, "pas":0.0, "hauteur":30.0, "large":false, "sans_visage":false}
+	var resultat := {}
+	for essai: Array in [[etroit, false, false], [plein, true, false], [entier, true, true]]:
+		var large: bool = essai[1]
+		for corps in range(maximum, C.plancher - 1, -1):
+			var lignes := _couper(mot, police, corps, C.px(float(essai[0]) - 26.0))
+			var pas := (float(corps) if large else ceilf(corps * 1.05)) / C.density
+			var hauteur := pas * lignes.size() + 5.0
+			resultat = {"lignes":lignes, "corps":corps, "pas":pas, "hauteur":hauteur, "large":large, "sans_visage":essai[2]}
+			if (38.0 if large else 36.0) + hauteur <= rangee: return resultat
+	return resultat
+
+## Retour à la ligne aux espaces (un mot plus large que la place est coupé entre deux lettres).
+static func _couper(texte: String, police: Font, corps: int, dispo: float) -> PackedStringArray:
+	var lignes := PackedStringArray()
+	var courante := ""
+	for mot in texte.split(" ", false):
+		var essai := mot if courante.is_empty() else courante + " " + mot
+		if police.get_string_size(essai, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x <= dispo:
+			courante = essai
+			continue
+		if not courante.is_empty(): lignes.append(courante)
+		courante = mot
+		while courante.length() > 1 and police.get_string_size(courante, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > dispo:
+			var n := courante.length() - 1
+			while n > 1 and police.get_string_size(courante.left(n), HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > dispo: n -= 1
+			lignes.append(courante.left(n))
+			courante = courante.substr(n)
+	if not courante.is_empty(): lignes.append(courante)
+	return lignes
 
 static func _destination(ligne: Control, taille: Vector2, contexte: Dictionary, entry: Dictionary) -> void:
 	var textes := _ecran(entry)

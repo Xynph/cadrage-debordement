@@ -100,6 +100,7 @@ func run() -> void:
 	await famille()
 	await ouvertures()
 	await vides()
+	await fonctions()
 	print("RECHERCHE ", JSON.stringify({"checks":checks, "failures":failures}))
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
@@ -177,3 +178,61 @@ func vides() -> void:
 	var first := named("SearchResult0") as Button
 	check(first != null and str(first.get_meta("search_candidate").kind) == "training", "Une seule famille : l'écran Entraînement en tête")
 	geometry("Une seule famille")
+
+## Les fonctions de staff les plus longues du jeu (registres), plus un intitulé à la limite des 160 caractères d'une
+## sauvegarde : entières, dans leur rangée, hors de la lettre de niveau ; puis toutes les pages de chaque famille.
+func fonctions() -> void:
+	var longues: Array = JSON.parse_string(OS.get_environment("CD_RECHERCHE_FONCTIONS"))
+	check(longues != null and longues.size() >= 40 and str(longues[1]).length() >= 80, "Fonctions les plus longues fournies")
+	var membres: Array = []
+	for team: Dictionary in app.model.staff.teams: membres.append_array(team.members)
+	var origine: Array = membres.map(func(person: Dictionary): return str(person.get("roleLabel", "")))
+	for i in mini(longues.size(), membres.size()): membres[i].roleLabel = longues[i]
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		await size_to(size)
+		await search("a")
+		roles("%d colonnes, fonctions longues" % size.x)
+		await press("SearchFilter_Staff")
+		roles("%d famille Staff, fonctions longues" % size.x)
+		await capture("recherche-staff-fonctions-longues-%d" % size.x)
+	for i in mini(longues.size(), membres.size()): membres[i].roleLabel = origine[i]
+	await size_to(Vector2i(1280, 720))
+	await search("a")
+	for family in ["Staff", "Joueurs", "Clubs", "Écrans"]:
+		await press("SearchFilter_" + family)
+		var page := 1
+		while true:
+			var place := "1280 %s page %d" % [family, page]
+			var avant := failures.size()
+			geometry(place)
+			if family == "Staff": roles(place)
+			if failures.size() > avant: await capture("recherche-defaut-%s-%d" % [family.to_lower(), page])
+			var suivant := named("SearchNext") as Button
+			if suivant == null or suivant.disabled: break
+			suivant.pressed.emit()
+			await settle(2)
+			page += 1
+
+## Chaque rangée de staff montre sa fonction en entier, dans la rangée et sans passer sur la lettre.
+func roles(place: String) -> void:
+	geometry(place)
+	var faux: Array[String] = []
+	for ligne: Button in results():
+		var entry: Dictionary = ligne.get_meta("search_candidate")
+		if str(entry.kind) != "staff": continue
+		var texte := ""
+		var cadre := ligne.get_global_rect().grow(1.5)
+		var lettre := ligne.find_child("SearchStaffLevel", true, false) as Control
+		for label: Label in ligne.find_children("*", "Label", true, false):
+			if not str(label.name).contains("SearchRole"): continue
+			texte += label.text
+			var zone := label.get_global_rect()
+			var encre := Rect2(zone.position, Vector2(label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x, zone.size.y))
+			if encre.position.y < cadre.position.y - 2.0 or encre.end.y > cadre.end.y + 2.0 or encre.end.x > cadre.end.x: faux.append("hors rangée : " + label.text)
+			if lettre != null and encre.grow(-2.0).intersects(lettre.get_global_rect()): faux.append("sur la lettre : " + label.text)
+		var attendu := ""
+		for team: Dictionary in app.model.staff.teams:
+			for person: Dictionary in team.members:
+				if str(person.get("id", "")) == str(entry.id): attendu = str(person.get("roleLabel", person.get("role", "")))
+		if texte.replace(" ", "") != attendu.to_upper().replace(" ", ""): faux.append("incomplète : %s au lieu de %s" % [texte, attendu])
+	check(faux.is_empty(), "%s : fonctions entières (%s)" % [place, " | ".join(faux.slice(0, 4))])
