@@ -246,7 +246,10 @@ static func pastille_selections(parent: Control, app: Control, x: float, y: floa
 	var large := Pieces.pastille(parent, x, y, mot, icone, id, "", Charte.PERTE if absents > 0 else Charte.GAIN, Charte.PANNEAU_3, func(): dispo.open(app))
 	# Même nom sur les deux écrans : le lien vers le suivi international.
 	var lien := parent.find_child(id + "Lien", true, false)
-	if lien != null: lien.name = "InternationalAvailabilityOpen"
+	if lien != null:
+		lien.name = "InternationalAvailabilityOpen"
+		# Cible plus haute que la pilule (34) : au moins 24 px en 720p.
+		D.place(lien, Rect2(0, -9, large, 52))
 	return large
 
 static func _prochain_match(data: Dictionary) -> Dictionary:
