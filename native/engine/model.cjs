@@ -10,6 +10,8 @@ module.exports=function nativeModel(){
  meta.feuilleMode=feuilleMode();
  // Identité du manager choisie à la création (identite-manager.cjs) ; absente des carrières d'avant (rien n'est ajouté).
  if(S?.identiteManager)meta.identiteManager=JSON.parse(JSON.stringify(S.identiteManager));
+ // Club créé par le joueur (club-cree.cjs) ; absent des autres carrières (rien n'est ajouté).
+ if(S?.clubCree)meta.clubCree=JSON.parse(JSON.stringify(S.clubCree));
  if(!S)return {protocol:1,club:null,league:[],squad:[],next:null,history:[],messages:[],ledger:[],live:null,meta};
  const sorted=ranked(),divisionRankings=france?Object.fromEntries(['elite','accession'].map(id=>[id,CDFranceCompetition.ranked(S,id)])):null;
  const summary=c=>({id:c.id,name:c.name,abbr:c.abbr,color:c.color,stadium:c.stadium,cash:c.cash,goal:c.goal,points:c.points-(france&&typeof CDJiff!=='undefined'?CDJiff.deduction(S,c.id):0),rank:rankedFor(c).findIndex(x=>x.id===c.id)+1,presentation:presentation(S.customCompetition?c:CDFranceClubs.forCareer(S,c.id))});
