@@ -11,89 +11,89 @@ const HAUTEUR := 482.0
 const DEMI_CONTOUR := [
 	# Tête et oreille.
 	Vector2(0, 2), Vector2(11, 3), Vector2(19, 8), Vector2(23.5, 18), Vector2(25, 29), Vector2(24.6, 34),
-	Vector2(26.4, 34.5), Vector2(27.6, 39), Vector2(26.6, 45), Vector2(24, 47.5), Vector2(22.2, 51), Vector2(18.5, 56.5),
-	Vector2(13.5, 61),
-	# Cou épais, trapèzes.
-	Vector2(16, 66), Vector2(19, 71), Vector2(24, 75.5), Vector2(35, 79), Vector2(47, 82.5),
-	# Deltoïde.
-	Vector2(56, 85.5), Vector2(62.5, 90.5), Vector2(66.5, 98), Vector2(68, 108),
+	Vector2(26.4, 34.5), Vector2(27.6, 39), Vector2(26.6, 45), Vector2(24.4, 47.5), Vector2(23, 51.5), Vector2(20.4, 57),
+	Vector2(18.4, 61),
+	# Cou de rugbyman, trapèzes hauts et pentus.
+	Vector2(21.6, 64.5), Vector2(26, 68.5), Vector2(33, 72.5), Vector2(41, 76.5), Vector2(53, 80.5),
+	# Deltoïde massif.
+	Vector2(63, 84), Vector2(70.5, 90), Vector2(75, 99), Vector2(76.4, 110),
 	# Bras : biceps, coude, avant-bras.
-	Vector2(68.2, 120), Vector2(69, 134), Vector2(70.2, 148), Vector2(71, 162), Vector2(72, 174),
-	Vector2(74.6, 188), Vector2(76.6, 202), Vector2(77.6, 217), Vector2(78, 230),
+	Vector2(77.6, 122), Vector2(79.4, 136), Vector2(80.4, 150), Vector2(79.6, 163), Vector2(79.6, 175),
+	Vector2(82.6, 189), Vector2(84, 203), Vector2(83.4, 217), Vector2(81, 229),
 	# Main (paume vers la cuisse).
-	Vector2(80.4, 240), Vector2(83, 252), Vector2(83.8, 264), Vector2(82.6, 274), Vector2(79.6, 281.5), Vector2(75.2, 284),
-	Vector2(71.2, 281), Vector2(69.2, 272), Vector2(68.6, 262), Vector2(66.4, 254), Vector2(66.8, 245), Vector2(67.6, 236),
+	Vector2(83, 240), Vector2(85.4, 252), Vector2(86, 264), Vector2(84.6, 274), Vector2(81.4, 281.5), Vector2(77, 284),
+	Vector2(73, 281), Vector2(71, 272), Vector2(70.6, 262), Vector2(68.6, 254), Vector2(69, 245), Vector2(70, 236),
 	# Face interne de l'avant-bras et du bras, aisselle.
-	Vector2(66.4, 219), Vector2(63.6, 203), Vector2(61.4, 189), Vector2(60.2, 175), Vector2(59.4, 163),
-	Vector2(58.2, 149), Vector2(56.8, 136), Vector2(55.2, 126), Vector2(52.4, 119),
-	# Flanc : grand dorsal, taille, hanche.
-	Vector2(51, 126), Vector2(50.4, 137), Vector2(49, 150), Vector2(45.6, 166), Vector2(42.8, 182), Vector2(42.2, 195),
-	Vector2(44.4, 208), Vector2(48, 220), Vector2(51.2, 234),
-	# Cuisse, genou.
-	Vector2(53.2, 249), Vector2(55, 265), Vector2(54.2, 283), Vector2(51.6, 301), Vector2(48, 319), Vector2(43.4, 334),
-	Vector2(42, 345), Vector2(41.6, 356),
-	# Mollet, cheville, pied.
-	Vector2(43.6, 369), Vector2(46, 381), Vector2(44.6, 395), Vector2(39.4, 411), Vector2(35, 427), Vector2(31.4, 441),
-	Vector2(30.4, 451), Vector2(32.4, 459), Vector2(34.6, 467), Vector2(33.6, 474), Vector2(28.4, 477.5), Vector2(20, 478.5),
-	Vector2(13.2, 477.4), Vector2(10.2, 472.6),
+	Vector2(69, 219), Vector2(66.6, 203), Vector2(63.6, 189), Vector2(62, 175), Vector2(60.8, 163),
+	Vector2(59.8, 149), Vector2(59.2, 136), Vector2(59, 127), Vector2(56.6, 120),
+	# Flanc : grand dorsal large, taille droite et pleine, hanches plus étroites que les épaules.
+	Vector2(55.6, 128), Vector2(55, 140), Vector2(54, 153), Vector2(52.8, 166), Vector2(51.8, 180), Vector2(51.4, 194),
+	Vector2(51.4, 208), Vector2(51.8, 222), Vector2(52.4, 236),
+	# Cuisse massive, genou.
+	Vector2(54, 250), Vector2(55.4, 266), Vector2(55, 284), Vector2(53, 302), Vector2(49.6, 319), Vector2(46, 334),
+	Vector2(43.6, 345), Vector2(43.2, 356),
+	# Mollet épais, cheville, pied.
+	Vector2(47, 368), Vector2(49.6, 381), Vector2(48.6, 396), Vector2(42.6, 412), Vector2(37, 428), Vector2(32.6, 441),
+	Vector2(31.4, 451), Vector2(33.4, 459), Vector2(35.6, 467), Vector2(34.6, 474), Vector2(29.4, 477.5), Vector2(21, 478.5),
+	Vector2(14, 477.4), Vector2(11, 472.6),
 	# Face interne : cheville, mollet, genou, cuisse, entrejambe.
-	Vector2(11, 462), Vector2(12, 452), Vector2(12.2, 441), Vector2(13, 427), Vector2(14.4, 412), Vector2(14.4, 398),
-	Vector2(14.2, 386), Vector2(13.8, 373), Vector2(13.4, 361), Vector2(12.8, 349), Vector2(13.2, 338), Vector2(10, 320),
-	Vector2(7, 300), Vector2(4.4, 281), Vector2(2.6, 267), Vector2(1.6, 260), Vector2(0, 258),
+	Vector2(11.8, 462), Vector2(12.6, 452), Vector2(12.6, 441), Vector2(12.8, 427), Vector2(13.4, 412), Vector2(13.4, 398),
+	Vector2(12.8, 386), Vector2(12.4, 373), Vector2(12.2, 361), Vector2(11.8, 349), Vector2(11.2, 338), Vector2(8.2, 320),
+	Vector2(4.2, 300), Vector2(2.2, 281), Vector2(1.2, 267), Vector2(0.8, 261), Vector2(0, 259),
 ]
 
 ## Lignes des muscles (côté droit de l'image, recopiées en miroir ; une ligne sur l'axe n'est tracée qu'une fois).
-## [points, force] : force 1 = ligne principale, 0.6 = détail.
+## [points, force(, bras)] : force 1 = ligne principale, 0.6 = détail ; `bras` : suit l'écart des bras.
 const LIGNES_FACE := [
-	[[Vector2(6, 63), Vector2(8.5, 70), Vector2(10, 76)], 0.8],                                   # sterno-cléido-mastoïdien
-	[[Vector2(4, 79), Vector2(16, 79.5), Vector2(30, 81.5), Vector2(44, 85), Vector2(54, 88)], 0.9],  # clavicule
-	[[Vector2(0, 84), Vector2(0, 122)], 0.6],                                                      # sternum
-	[[Vector2(2, 92), Vector2(3, 108), Vector2(9, 119), Vector2(22, 124), Vector2(36, 122), Vector2(46, 114), Vector2(52, 102)], 1.0],  # pectoral
-	[[Vector2(52.5, 90), Vector2(56, 104), Vector2(59.5, 117), Vector2(63, 127)], 0.8, true],              # deltoïde / biceps
-	[[Vector2(61, 136), Vector2(65.5, 150), Vector2(66.5, 161)], 0.55, true],                             # biceps
-	[[Vector2(62, 168), Vector2(67.5, 171)], 0.6, true],                                                 # pli du coude
-	[[Vector2(70, 183), Vector2(72.5, 198), Vector2(74, 214)], 0.55, true],                              # avant-bras
-	[[Vector2(0, 127), Vector2(0, 208)], 0.7],                                                     # ligne blanche
-	[[Vector2(19, 128), Vector2(21.5, 146), Vector2(22, 166), Vector2(21, 186), Vector2(17, 203), Vector2(9, 216)], 0.85],  # grand droit
-	[[Vector2(1.5, 143), Vector2(10, 141.5), Vector2(20.5, 143)], 0.6],
-	[[Vector2(1.5, 161), Vector2(11, 159.5), Vector2(21.5, 161.5)], 0.6],
-	[[Vector2(1.5, 180), Vector2(11, 178.5), Vector2(21, 180.5)], 0.55],
-	[[Vector2(-1.2, 196), Vector2(0, 199), Vector2(1.2, 196)], 0.6],                                # nombril
-	[[Vector2(36, 134), Vector2(41, 146), Vector2(42, 160)], 0.5],                                 # dentelé
-	[[Vector2(43, 196), Vector2(36, 214), Vector2(24, 233), Vector2(10, 249), Vector2(3, 256)], 0.9],  # pli de l'aine
-	[[Vector2(46, 238), Vector2(36, 262), Vector2(26, 288), Vector2(17, 316), Vector2(15, 336)], 0.6],  # couturier
-	[[Vector2(48, 262), Vector2(44, 290), Vector2(38, 316), Vector2(33, 333)], 0.65],               # vaste externe
-	[[Vector2(30, 268), Vector2(29, 296), Vector2(28.5, 322)], 0.45],                              # droit fémoral
-	[[Vector2(13, 306), Vector2(18, 322), Vector2(22.5, 335), Vector2(19, 340)], 0.65],            # vaste interne
-	[[Vector2(27, 336.5), Vector2(32.5, 339), Vector2(34.5, 346), Vector2(32, 353), Vector2(27, 355.5), Vector2(22, 353), Vector2(20, 346), Vector2(22, 339), Vector2(27, 336.5)], 0.75],  # rotule
-	[[Vector2(26, 362), Vector2(25, 385), Vector2(23.5, 410), Vector2(21.5, 437)], 0.55],          # tibia
-	[[Vector2(36, 366), Vector2(38.5, 384), Vector2(35, 404)], 0.45],                              # jambier
-	[[Vector2(15.5, 372), Vector2(18, 388), Vector2(18.5, 402)], 0.5],                             # mollet (face)
+	[[Vector2(7, 62), Vector2(10, 70), Vector2(12, 77)], 0.8],                                     # sterno-cléido-mastoïdien
+	[[Vector2(4, 79), Vector2(18, 79.5), Vector2(34, 81.5), Vector2(50, 85), Vector2(61, 89)], 0.9],  # clavicule
+	[[Vector2(0, 84), Vector2(0, 126)], 0.6],                                                      # sternum
+	[[Vector2(2, 92), Vector2(3, 110), Vector2(10, 123), Vector2(26, 129), Vector2(42, 127), Vector2(53, 118), Vector2(59, 104)], 1.0],  # pectoral
+	[[Vector2(59.5, 90), Vector2(63, 104), Vector2(66.5, 118), Vector2(69.5, 128)], 0.8, true],     # deltoïde / biceps
+	[[Vector2(66, 136), Vector2(71, 150), Vector2(72, 161)], 0.55, true],                          # biceps
+	[[Vector2(66, 168), Vector2(72, 171)], 0.6, true],                                             # pli du coude
+	[[Vector2(74, 183), Vector2(76.5, 198), Vector2(78, 214)], 0.55, true],                        # avant-bras
+	[[Vector2(0, 131), Vector2(0, 210)], 0.7],                                                     # ligne blanche
+	[[Vector2(21, 132), Vector2(24, 150), Vector2(24.5, 170), Vector2(23.5, 190), Vector2(19, 206), Vector2(10, 218)], 0.85],  # grand droit
+	[[Vector2(1.5, 147), Vector2(11, 145.5), Vector2(23, 147)], 0.6],
+	[[Vector2(1.5, 165), Vector2(12, 163.5), Vector2(24, 165.5)], 0.6],
+	[[Vector2(1.5, 183), Vector2(12, 181.5), Vector2(23.5, 183.5)], 0.55],
+	[[Vector2(-1.2, 198), Vector2(0, 201), Vector2(1.2, 198)], 0.6],                                # nombril
+	[[Vector2(42, 136), Vector2(47, 148), Vector2(48.5, 162)], 0.5],                               # dentelé
+	[[Vector2(49, 196), Vector2(41, 215), Vector2(27, 234), Vector2(11, 250), Vector2(3, 257)], 0.9],  # pli de l'aine
+	[[Vector2(49, 240), Vector2(38, 264), Vector2(27, 290), Vector2(17, 318), Vector2(15, 337)], 0.6],  # couturier
+	[[Vector2(50, 264), Vector2(46, 292), Vector2(40, 318), Vector2(35, 334)], 0.65],              # vaste externe
+	[[Vector2(31, 270), Vector2(30, 298), Vector2(29.5, 323)], 0.45],                              # droit fémoral
+	[[Vector2(11.5, 306), Vector2(17, 323), Vector2(22, 336), Vector2(18.5, 341)], 0.65],          # vaste interne
+	[[Vector2(28, 336.5), Vector2(33.5, 339), Vector2(35.5, 346), Vector2(33, 353), Vector2(28, 355.5), Vector2(23, 353), Vector2(21, 346), Vector2(23, 339), Vector2(28, 336.5)], 0.75],  # rotule
+	[[Vector2(27, 362), Vector2(26, 385), Vector2(24.5, 410), Vector2(22, 437)], 0.55],            # tibia
+	[[Vector2(38, 366), Vector2(41, 384), Vector2(37, 404)], 0.45],                                # jambier
+	[[Vector2(14, 372), Vector2(17, 388), Vector2(17.5, 402)], 0.5],                               # mollet (face)
 	[[Vector2(20, 451), Vector2(26, 453)], 0.5],                                                   # malléole
-	[[Vector2(75.5, 266), Vector2(75, 281)], 0.45, true], [[Vector2(79.5, 264), Vector2(80, 277)], 0.4, true], # doigts
+	[[Vector2(77.5, 266), Vector2(77, 281)], 0.45, true], [[Vector2(81.5, 264), Vector2(82, 277)], 0.4, true],  # doigts
 ]
 const LIGNES_DOS := [
-	[[Vector2(0, 70), Vector2(0, 226)], 0.75],                                                     # colonne
-	[[Vector2(10.5, 62), Vector2(14, 70)], 0.6],                                                   # nuque
-	[[Vector2(-14, 55), Vector2(-7, 57.5), Vector2(0, 58), Vector2(7, 57.5), Vector2(14, 55)], 0.5],  # cheveux
-	[[Vector2(50, 88), Vector2(36, 96), Vector2(22, 107), Vector2(10, 124), Vector2(0, 142)], 0.9],  # trapèze
-	[[Vector2(15, 95), Vector2(30, 92.5), Vector2(41, 97), Vector2(43, 108), Vector2(33, 126), Vector2(22, 131), Vector2(16, 118), Vector2(15, 95)], 0.6],  # omoplate
-	[[Vector2(52, 89), Vector2(57, 104), Vector2(61, 118), Vector2(64, 128)], 0.85, true],               # deltoïde postérieur
-	[[Vector2(62.5, 134), Vector2(64, 150), Vector2(63, 164)], 0.55, true],                              # triceps
-	[[Vector2(65, 170), Vector2(67, 175), Vector2(66, 180)], 0.6, true],                                 # coude
-	[[Vector2(71, 186), Vector2(73, 202), Vector2(74.5, 216)], 0.5, true],                               # avant-bras
-	[[Vector2(50, 128), Vector2(40, 150), Vector2(26, 176), Vector2(12, 196), Vector2(4, 204)], 0.85],  # grand dorsal
-	[[Vector2(8, 210), Vector2(9.5, 214)], 0.5],                                                   # fossettes
-	[[Vector2(45, 212), Vector2(30, 216), Vector2(14, 222), Vector2(2, 228)], 0.6],                # crête iliaque
-	[[Vector2(0, 228), Vector2(0, 258)], 0.85],                                                    # sillon fessier
-	[[Vector2(47, 226), Vector2(51.5, 244), Vector2(47, 260), Vector2(34, 267), Vector2(18, 266), Vector2(3, 260)], 0.95],  # fessier
-	[[Vector2(28, 272), Vector2(29, 298), Vector2(30.5, 324), Vector2(31, 340)], 0.6],             # ischios
-	[[Vector2(14, 276), Vector2(17, 304), Vector2(21, 328), Vector2(24, 342)], 0.55],
-	[[Vector2(17, 349), Vector2(27, 351.5), Vector2(38, 349)], 0.7],                               # creux poplité
-	[[Vector2(41, 361), Vector2(42, 382), Vector2(36, 402), Vector2(30, 414)], 0.7],               # jumeaux
-	[[Vector2(16, 362), Vector2(18, 383), Vector2(24, 402), Vector2(28, 414)], 0.7],
-	[[Vector2(28.5, 362), Vector2(28.5, 398)], 0.45],
-	[[Vector2(27.5, 416), Vector2(24.5, 438), Vector2(22, 456)], 0.65],                            # tendon d'Achille
+	[[Vector2(0, 70), Vector2(0, 228)], 0.75],                                                     # colonne
+	[[Vector2(12, 62), Vector2(16, 70)], 0.6],                                                     # nuque
+	[[Vector2(-15, 56), Vector2(-7.5, 58.5), Vector2(0, 59), Vector2(7.5, 58.5), Vector2(15, 56)], 0.5],  # cheveux
+	[[Vector2(57, 87), Vector2(42, 96), Vector2(26, 108), Vector2(12, 126), Vector2(0, 146)], 0.9],  # trapèze
+	[[Vector2(17, 96), Vector2(34, 93), Vector2(46, 98), Vector2(48, 110), Vector2(37, 129), Vector2(25, 134), Vector2(18, 120), Vector2(17, 96)], 0.6],  # omoplate
+	[[Vector2(59, 89), Vector2(64, 104), Vector2(68, 118), Vector2(70.5, 128)], 0.85, true],        # deltoïde postérieur
+	[[Vector2(67, 134), Vector2(69, 150), Vector2(68, 164)], 0.55, true],                          # triceps
+	[[Vector2(69, 170), Vector2(71, 175), Vector2(70, 180)], 0.6, true],                           # coude
+	[[Vector2(75, 186), Vector2(77, 202), Vector2(78.5, 216)], 0.5, true],                         # avant-bras
+	[[Vector2(55, 130), Vector2(45, 153), Vector2(30, 180), Vector2(14, 199), Vector2(4, 207)], 0.85],  # grand dorsal
+	[[Vector2(8, 212), Vector2(9.5, 216)], 0.5],                                                   # fossettes
+	[[Vector2(50, 213), Vector2(33, 218), Vector2(16, 224), Vector2(2, 230)], 0.6],                # crête iliaque
+	[[Vector2(0, 230), Vector2(0, 259)], 0.85],                                                    # sillon fessier
+	[[Vector2(50, 228), Vector2(52, 245), Vector2(48, 261), Vector2(34, 268), Vector2(18, 267), Vector2(3, 261)], 0.95],  # fessier
+	[[Vector2(29, 273), Vector2(30, 299), Vector2(31.5, 325), Vector2(32, 341)], 0.6],             # ischios
+	[[Vector2(13, 277), Vector2(16, 305), Vector2(20, 329), Vector2(23, 343)], 0.55],
+	[[Vector2(16, 349), Vector2(28, 351.5), Vector2(40, 349)], 0.7],                               # creux poplité
+	[[Vector2(44, 361), Vector2(45, 382), Vector2(38.5, 403), Vector2(31, 415)], 0.7],             # jumeaux
+	[[Vector2(15, 362), Vector2(17, 384), Vector2(24, 403), Vector2(28.5, 415)], 0.7],
+	[[Vector2(29.5, 362), Vector2(29.5, 399)], 0.45],
+	[[Vector2(28.5, 417), Vector2(25, 439), Vector2(22.5, 456)], 0.65],                            # tendon d'Achille
 ]
 
 ## Point de chaque zone [vue F, vue B] sur le côté droit de l'image (x >= 0). De face, la droite du joueur est à
@@ -101,12 +101,12 @@ const LIGNES_DOS := [
 const POINTS := {
 	"commotion": {"F": Vector2(0, 26), "B": Vector2(0, 26)},
 	"cou": {"F": Vector2(0, 69), "B": Vector2(0, 68)},
-	"epaule": {"F": Vector2(57, 95), "B": Vector2(57, 97)},
-	"cotes": {"F": Vector2(35, 141)},
+	"epaule": {"F": Vector2(64, 96), "B": Vector2(64, 98)},
+	"cotes": {"F": Vector2(40, 143)},
 	"contusion": {"F": Vector2(33, 280)},
-	"ischios": {"B": Vector2(25, 300)},
-	"genou": {"F": Vector2(27, 346)},
-	"croises": {"F": Vector2(27, 346), "B": Vector2(27, 350)},
+	"ischios": {"B": Vector2(27, 300)},
+	"genou": {"F": Vector2(28, 346)},
+	"croises": {"F": Vector2(28, 346), "B": Vector2(28, 350)},
 	"mollet": {"B": Vector2(30, 386)},
 	"cheville": {"F": Vector2(21, 452), "B": Vector2(21, 448)},
 }
@@ -160,8 +160,8 @@ static func miroir(pts: Array) -> Array:
 ## Contour complet (sens horaire), lissé.
 static func contour() -> PackedVector2Array:
 	var pts: Array = DEMI_CONTOUR.duplicate()
-	var debut := DEMI_CONTOUR.find(Vector2(68, 108))
-	var fin := DEMI_CONTOUR.find(Vector2(52.4, 119))
+	var debut := DEMI_CONTOUR.find(Vector2(76.4, 110))
+	var fin := DEMI_CONTOUR.find(Vector2(56.6, 120))
 	var decale := bras(pts.slice(debut, fin + 1))
 	for i in decale.size(): pts[debut + i] = decale[i]
 	var gauche := miroir(pts.slice(1, pts.size() - 1))
