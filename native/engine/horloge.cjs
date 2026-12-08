@@ -30,6 +30,8 @@ function dansPlage(cle, plage) {
 // Heure d'un courrier du club (club-mail.cjs, projection : {id, date, categorie}).
 function heureCourrier(mail) {
   if (!mail || mail.id === undefined) return null;
+  // Courrier dont l'heure vient de ce qu'il raconte (suites d'un imprévu).
+  if (RE.test(mail.heureFixe || '')) return mail.heureFixe;
   const plage = H.courrier[mail.categorie] || H.courrier.autre;
   return dansPlage('courrier|' + mail.id + '|' + (mail.date || ''), plage);
 }

@@ -79,6 +79,10 @@ for (const type of ['car', 'gel', 'polemique']) {
       assert.ok(recus.includes('imprevu_verdict'), 'courrier du résultat');
       if (type !== 'polemique') assert.ok(recus.includes('imprevu_facture'), 'courrier de la facture');
       const lus = m.clubLife.clubMail.mails.filter(x => /imprevu_/.test(x.type));
+      if (type === 'car') {
+        const h = m.meta.horloge.courriers;
+        for (const x of lus) assert.ok(h[x.id] > a.heure, `courrier « ${x.sujet} » daté ${h[x.id]}, après l’arrêt de ${a.heure}`);
+      }
       assert.ok(lus.length >= 1 && lus.every(x => x.sujet && x.corps && x.expediteur && !/[{}]/.test(x.sujet + x.corps + x.expediteur)), JSON.stringify(lus));
       assert.equal(dossier(vm).etat, 'clos');
       const apres = etat(vm);

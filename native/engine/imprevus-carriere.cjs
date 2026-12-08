@@ -125,7 +125,13 @@ function factory(){
  const POSTES={bacher:'bâches',substitution:'terrain de substitution',decaler_heure:'horaire décalé',urgence:'frais d’urgence',amende:'amende',detour:'détour',navettes:'navettes',attendre:'attente',demander_delai:'délai',se_taire:'',regretter:'',accuser:'',saisir_prive:''};
  const euros=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' €';
  // Courrier en Réception (club-mail.cjs), jour même : le résultat puis la facture.
- const message=(d,etape,sujet,texte,signature)=>nativeSystems.domain('clubMail').deposer(S,'imprevu_'+etape,d.id,{sujet,texte,signature});
+ const message=(d,etape,sujet,texte,signature)=>nativeSystems.domain('clubMail').deposer(S,'imprevu_'+etape,d.id,{sujet,texte,signature,heure:heureSuite(S,d,etape)});
+ // Heure du courrier (présentation) : jamais avant ce qu'il raconte (arrivée du car, pelouse jugée à midi).
+ function heureSuite(s,d,etape){
+  const f=rencontre(s,d.fixtureId),r=CDImprevus.effets(s,d.id);
+  const verdict=d.type==='car'&&f?Math.min(23*60,minutes(coupDEnvoi(s,f))-R().car.presenceAvantMinutes+r.retard):d.type==='gel'?12*60:14*60;
+  return heure(etape==='verdict'?verdict:d.facture===d.verdict?Math.min(23*60+30,verdict+10):10*60);
+ }
  // Verdict : ce qui s'est passé, en faits courts.
  function raconter(s,d){
   const r=CDImprevus.effets(s,d.id),titre=TITRES[d.type][d.cause],parts=[];
