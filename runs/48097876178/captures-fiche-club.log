@@ -1,0 +1,19 @@
+RAPPORT_CLUB {"controles":4279,"failures":[],"mesures":{"adversaire_textes":136,"aucun-match_textes":95,"charge_textes":146,"detailles":3.0,"essais":15,"loin_textes":98,"matchs":3.0,"route_joueur":"Recrutement"},"taille":"(1920, 1080)"}
+RAPPORT_CLUB {"controles":4279,"failures":[],"mesures":{"adversaire_textes":136,"aucun-match_textes":95,"charge_textes":146,"detailles":3.0,"essais":15,"loin_textes":98,"matchs":3.0,"route_joueur":"Recrutement"},"taille":"(1280, 720)"}
+RAPPORT_CLUB {"controles":4279,"failures":[],"mesures":{"adversaire_textes":136,"aucun-match_textes":95,"charge_textes":146,"detailles":3.0,"essais":15,"loin_textes":98,"matchs":3.0,"route_joueur":"Recrutement"},"taille":"(2560, 1440)"}
+TAP version 13
+# Subtest: Fiche club › Rapport (Godot, Monde) : actions, XV cliquable, états pauvres, 720p et 1080p
+ok 1 - Fiche club › Rapport (Godot, Monde) : actions, XV cliquable, états pauvres, 720p et 1080p
+  ---
+  duration_ms: 289822.544798
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 289832.212723
