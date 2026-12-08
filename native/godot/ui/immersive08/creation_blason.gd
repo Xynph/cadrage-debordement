@@ -11,6 +11,7 @@ const Charte = preload("res://ui/charte.gd")
 const Identite = preload("res://ui/immersive08/creation_identite.gd")
 const Blason = preload("res://ui/blason.gd")
 const Cadre = preload("res://ui/immersive08/creation_club.gd")
+const Maillot = preload("res://ui/maillot.gd")
 
 ## Adversaire du score d'exemple (maquette).
 const ADVERSAIRE := {"forme": "rond", "partition": "raye", "c1": "#1d7a3c", "c2": "#f4cd1e", "c3": "#111315", "embleme": "sapin",
@@ -22,7 +23,6 @@ const FOND_CARTE := Color("16201f")
 const SCORE := Color("f5c043")
 
 static var U := 16.0
-static var _maillots: Dictionary = {}
 
 # ================================================================ état
 
@@ -223,40 +223,9 @@ static func _sigle(e: Dictionary, b: Dictionary) -> String:
 	var s := str(e.get("sigle", "")).strip_edges()
 	return (s if not s.is_empty() else str(b.initiales)).to_upper()
 
-## Maillot simple et provisoire (cerceaux, chevron, écharpe ou uni ; col et poignets c3), blason sur le cœur : le module
-## des maillots le remplacera.
+## Maillot de l'aperçu (onglets Identité et Blason), blason sur le cœur : le dessin des maillots (ui/maillot.gd).
 static func _maillot(k: Dictionary, b: Dictionary, cote: int) -> Texture2D:
-	var cle := JSON.stringify([k, b, cote])
-	if _maillots.has(cle): return _maillots[cle]
-	var corps := "M104 22C120 34 180 34 196 22L246 40C262 46 270 56 276 72L298 140L250 158L236 120L236 304C200 314 100 314 64 304L64 120L50 158L2 140L24 72C30 56 38 46 54 40Z"
-	var dessin := ""
-	match str(k.get("motif", "uni")):
-		"cerceaux":
-			for i in 7: dessin += '<rect y="%d" width="300" height="22" fill="%s"/>' % [46 + i * 44, k.c2]
-		"chevron": dessin = '<path d="M-10 70L150 170L310 70V118L150 218L-10 118Z" fill="%s"/>' % k.c2
-		"echarpe": dessin = '<path d="M40 -10H110L310 250V320H270Z" fill="%s"/>' % k.c2
-	var poignet := "M2 140L50 158L53.5 148L5.5 130Z"
-	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="-4 -4 308 324"><defs><clipPath id="m"><path d="%s"/></clipPath>' % [cote, roundi(cote * 324.0 / 308.0), corps]
-	svg += '<linearGradient id="o" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient></defs>'
-	svg += '<path d="M104 22C120 10 180 10 196 22C180 34 120 34 104 22Z" fill="%s"/>' % Blason.melange(k.c1, "#000000", .5)
-	svg += '<g clip-path="url(#m)"><rect x="-10" y="-10" width="320" height="340" fill="%s"/>%s<path d="%s" fill="%s"/><g transform="translate(300 0) scale(-1 1)"><path d="%s" fill="%s"/></g><rect x="-10" y="-10" width="320" height="340" fill="url(#o)"/></g>' % [k.c1, dessin, poignet, k.c3, poignet, k.c3]
-	svg += '<path d="%s" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2.4"/>' % corps
-	svg += '<path d="M104 22C120 34 180 34 196 22L201 30C184 46 116 46 99 30Z" fill="%s"/><path d="M150 42L112 30L124 68Z M150 42L188 30L176 68Z" fill="%s" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>' % [k.c3, k.c3]
-	svg += '<rect x="143" y="42" width="14" height="40" fill="%s"/><circle cx="150" cy="54" r="2.6" fill="%s"/><circle cx="150" cy="70" r="2.6" fill="%s"/></svg>' % [Blason.melange(k.c1, "#000000", .15), k.c3, k.c3]
-	var image := Image.new()
-	if image.load_svg_from_string(svg, 1.0) != OK: return null
-	# Blason sur le cœur, à droite de la patte.
-	var ecu := (Blason.texture(b, cote * .2) as ImageTexture)
-	if ecu != null:
-		var petite := ecu.get_image()
-		petite.convert(image.get_format())
-		var x := roundi(cote * (196.0 + 4.0) / 308.0 - petite.get_width() / 2.0)
-		var y := roundi(cote * (70.0 + 4.0) / 308.0)
-		image.blend_rect(petite, Rect2i(Vector2i.ZERO, petite.get_size()), Vector2i(x, y))
-	var tex := ImageTexture.create_from_image(image)
-	if _maillots.size() > 64: _maillots.erase(_maillots.keys()[0])
-	_maillots[cle] = tex
-	return tex
+	return Maillot.texture(k, cote, b)
 
 # ---------------------------------------------------------------- choix (droite)
 

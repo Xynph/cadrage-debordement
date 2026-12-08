@@ -13,11 +13,11 @@ const Blason = preload("res://ui/blason.gd")
 const ETAT := "club_cree"
 ## Valeur de `management_ui.creation_step` qui montre ces écrans.
 const ETAPE := "club_cree"
-## [clé, libellé, module]. Module vide : onglet affiché, pas encore ouvert. Maillots : mettre ici le chemin du module.
+## [clé, libellé, module]. Module vide : onglet affiché, pas encore ouvert.
 const ONGLETS := [
 	["identite", "Identité", "res://ui/immersive08/creation_club_identite.gd"],
 	["blason", "Blason", "res://ui/immersive08/creation_blason.gd"],
-	["maillots", "Maillots", ""],
+	["maillots", "Maillots", "res://ui/immersive08/creation_maillots.gd"],
 ]
 const DEPART := {"version": 1, "onglet": "identite", "nom": "", "sigle": "", "ville": "", "annee": "", "surnom": "", "stade": "",
 	"color": "#13264d", "color2": "#c8202f", "clubId": -1, "pays": "", "division": "", "defilement": 0}
@@ -189,8 +189,12 @@ static func page(app: Control) -> Control:
 	scene.set_meta("creation_ctx", {"etape": ETAPE, "selected": {}, "teams": [], "preferred": preferred, "pack_name": pack})
 	C.fill(scene, true)
 	scene.theme = load("res://ui/immersive08/legacy_style.gd").theme(C.IVORY)
-	if etat(app).onglet != "identite" and _module(etat(app).onglet).has_method("entrer") and not etat(app).get("entree") is Dictionary:
-		_module(etat(app).onglet).entrer(app)
+	# La page reconstruite en cours de route ne doit pas écraser ce qu'« Annuler » reprendra (`entree` du blason,
+	# `entree_<onglet>` ailleurs).
+	var onglet: String = etat(app).onglet
+	var garde := "entree" if onglet == "blason" else "entree_" + onglet
+	if onglet != "identite" and _module(onglet).has_method("entrer") and not etat(app).get(garde) is Dictionary:
+		_module(onglet).entrer(app)
 	_remplir(app, scene)
 	return scene
 
