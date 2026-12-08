@@ -607,8 +607,8 @@ static func _echelle(carte: Control, app: Control, player: Dictionary) -> void:
 
 ## Pied d'une colonne : la saison, puis ses lettres de début et de fin.
 static func _colonne_saison(parent: Control, x: float, saison: Variant, bilan: String, encre: Color, id: String) -> void:
-	D.text(parent, x, ECHELLE_BAS + 46, _saison_courte(saison), 19, encre, 700, 112, HORIZONTAL_ALIGNMENT_CENTER).name = id
-	if not bilan.is_empty(): D.text(parent, x, ECHELLE_BAS + 72, bilan, 18, Charte.IVOIRE_2, 700, 114, HORIZONTAL_ALIGNMENT_CENTER).name = id + "Lettres"
+	D.text(parent, x, ECHELLE_BAS + 51, _saison_courte(saison), 19, encre, 700, 112, HORIZONTAL_ALIGNMENT_CENTER).name = id
+	if not bilan.is_empty(): D.text(parent, x, ECHELLE_BAS + 76, bilan, 18, Charte.IVOIRE_2, 700, 114, HORIZONTAL_ALIGNMENT_CENTER).name = id + "Lettres"
 
 ## Petite courbe 12 mois d'une qualité (sans chiffre) ; une place vide coupe le trait.
 class MiniTrace extends Control:
