@@ -275,6 +275,7 @@ func _colonne(parent: Control, rectangle: Rect2, m: Dictionary, i: int, etroit: 
 	bande.name = "AmicalBilan_%d" % i
 	if score is Array:
 		_pill(bande, (w - 36 - _largeur_pill("Disputé", "check", 20)) / 2.0, 32, "Disputé", Charte.IVOIRE, "check", "AmicalDispute_%d" % i, 20)
+		_compte_rendu(carte, w, m, i, int(score[0]) - int(score[1]))
 		return
 	_niveau(bande, 0, 32, (w - 36) * .42, int(choisi.get("level", 0)), "AmicalNiveauAffiche_%d" % i, 19, true)
 	_recette(bande, (w - 36) * .56, 32, int(choisi.get("receipts", 0)), 24, "AmicalRecetteAffiche_%d" % i)
@@ -289,6 +290,30 @@ func _colonne(parent: Control, rectangle: Rect2, m: Dictionary, i: int, etroit: 
 		_ligne(carte, Rect2(0, 398.0 + k * pas, w, pas), m, propositions[k], i, k, etroit)
 	if bool(m.get("editable", false)):
 		_gabi(carte, Rect2((w - 330) / 2.0, h - 70, 330, 56), "Gabi choisit ce match", _commande.bind({"date": str(m.date), "gabi": true}), "AmicalGabi_%d" % i)
+
+## Amical joué : issue, blessés et jeunes alignés (noms cliquables).
+func _compte_rendu(carte: Control, w: float, m: Dictionary, i: int, ecart: int) -> void:
+	var issue: Array = ["Victoire", PRET, "check"] if ecart > 0 else ["Défaite", ALERTE, ""] if ecart < 0 else ["Match nul", AVOIR, ""]
+	_pill(carte, (w - _largeur_pill(issue[0], issue[2], 24)) / 2.0, 398, issue[0], issue[1], issue[2], "AmicalIssue_%d" % i, 24)
+	var rendu: Dictionary = m.report if m.get("report") is Dictionary else {}
+	var y := 466.0
+	for bloc: Array in [["blesses", "Blessés", "Aucun blessé", ALERTE], ["jeunes", "Jeunes alignés", "Aucun jeune aligné", ATTAQUE]]:
+		var lignes: Array = rendu.get(bloc[0], [])
+		if lignes.is_empty():
+			_pill(carte, 24, y + 12, bloc[2], Charte.IVOIRE_2, "", "AmicalVide_%s_%d" % [bloc[0], i], 19)
+			y += 62.0
+			continue
+		_etiquette(carte, 24, y, "%s · %d" % [bloc[1], lignes.size()], w - 48)
+		y += 18.0
+		for k in mini(lignes.size(), 5):
+			var joueur: Dictionary = lignes[k]
+			var valeur := "%d sem." % int(joueur.semaines) if bloc[0] == "blesses" else "%d min" % int(joueur.minutes)
+			var large_valeur := _largeur_pill(valeur, "", 19)
+			D.rect(carte, Rect2(0, y + 51, w, 1), Color(Charte.IVOIRE, .1))
+			Link.name_link(app, carte, Rect2(24, y + 6, w - 60 - large_valeur, 40), "academy" if bool(joueur.get("academy", false)) else "player", str(joueur.id), str(joueur.name), 25, Charte.IVOIRE, "AmicalJoueur_%s_%d_%d" % [bloc[0], i, k])
+			_pill(carte, w - 20 - large_valeur, y + 26, valeur, bloc[3], "", "", 19)
+			y += 52.0
+		y += 44.0
 
 func _niveau(parent: Control, x: float, centre_y: float, place: float, niveau: int, id: String, taille: int, centre: bool = false) -> float:
 	var info: Array = NIVEAUX[clampi(niveau, -2, 2) + 2]
@@ -400,9 +425,11 @@ func _info(parent: Control, rectangle: Rect2, club: Dictionary, p: Dictionary, i
 	parent.add_child(bouton)
 	D.place(bouton, C.reach_rect(rectangle))
 	var image := C.icon("info", 18, Charte.IVOIRE_2)
-	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	image.name = "Pictogramme"
 	bouton.add_child(image)
-	image.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	# Centré sur la ligne du nom (posé à la main : les ancres le décalaient d'une demi-icône vers le bas).
+	image.size = image.custom_minimum_size
+	image.position = ((bouton.size - image.size) / 2.0).round()
 	var delai := Timer.new()
 	delai.one_shot = true
 	delai.wait_time = 0.5

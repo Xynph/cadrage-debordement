@@ -19,7 +19,12 @@ func response() -> void:
 	await settle()
 	check(not app.waiting and app.bridge.last_response_ok,"Réponse du vrai moteur : "+app.last_error)
 func press(button: BaseButton) -> void:
+	var nom := String(button.name)
 	button.grab_focus(); await settle()
+	# La création du manager (étape « Toi », 07/12) redessine l'écran quand ses aperçus arrivent : bouton retrouvé.
+	if not is_instance_valid(button) or not button.is_inside_tree(): button = app.find_child(nom,true,false) as BaseButton
+	check(button != null,"Bouton toujours là : "+nom)
+	if button == null: return
 	button.pressed.emit(); await settle()
 func capture(name: String) -> void:
 	if DisplayServer.get_name()=="headless": return
@@ -84,6 +89,10 @@ func check_options_layout() -> void:
 		for scroll: ScrollContainer in app.find_child("CarnetCreation",true,false).find_children("*","ScrollContainer",true,false):
 			check(not scroll.get_v_scroll_bar().visible,"Aucun défilement vertical (%s) à %dx%d" % [scroll.name,root.size.x,root.size.y])
 func run() -> void:
+	# Une erreur de script arrête la suite sans quitter : sortie en échec avant la limite de la batterie.
+	create_timer(240.0).timeout.connect(func():
+		printerr("FAIL: suite non terminée en 240 s")
+		quit(1))
 	root.size=window_size()
 	app=load("res://main.tscn").instantiate(); root.add_child(app)
 	var deadline := Time.get_ticks_msec()+90000

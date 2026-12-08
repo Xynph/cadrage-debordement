@@ -463,13 +463,14 @@ function factory(){
   const joues=old?old.matchs.filter(m=>m.r):[],dernier=joues.length?dayOf(joues[joues.length-1].date):-Infinity;
   const prevues=dates.filter(d=>d>dernier).slice(0,Math.max(0,4-joues.length)).map(iso);
   if(old&&old.programme===programme&&old.matchs.filter(m=>!m.r).map(m=>m.date).join()===prevues.join())return old;
-  // Choix du manager repris au même rang : ceux du bloc (même programme), sinon ceux faits à l'intersaison.
+  // Choix du manager repris : ceux du bloc (même programme), à leur date si elle existe encore, sinon à la date libre
+  // la plus proche ; à défaut de bloc, ceux faits à l'intersaison, au même rang.
   const prevus=st.amicauxPrevus,choix={};
-  if(old){if(old.programme===programme)old.matchs.forEach((m,i)=>{if(!m.r&&m.choisi)choix[i]={adv:m.adv,dom:m.dom,...m.choisi};});}
+  if(old){if(old.programme===programme)reporter(old.matchs.filter(m=>!m.r&&m.choisi),prevues,joues.length,choix);}
   else if(prevus?.season===s.season&&prevus.programme===programme)Object.assign(choix,prevus.choix);
-  const matchs=joues.slice(),pris=new Set(Object.values(choix).map(c=>c.adv));
+  const matchs=joues.slice(),pris=new Set([...Object.values(choix),...joues.filter(m=>m.choisi)].map(c=>c.adv));
   for(const date of prevues){
-   const index=matchs.length,c=choix[index],libre=c?null:adversaireLibre(s,index,programme,s.season,pris);if(!c&&!libre)continue;
+   const index=matchs.length,c=choix[index],libre=c?null:adversaireLibre(s,index,programme,s.season,pris);if(!c&&libre===null)continue;
    const day=dayOf(date),note={id:'amical:'+date,day,index},dom=c?c.dom:domHabituel(programme,index);
    let r=null;
    if(st.notes.includes(note.id)){const x=amicalScoreAncien(s,note);r={nous:x.us,eux:x.them,blesses:[],jeunes:null};}
@@ -479,6 +480,14 @@ function factory(){
   if(prevus&&prevus.season<=s.season)delete st.amicauxPrevus;
   st.amicaux={season:s.season,club:s.club,programme,matchs,joueurs:old?old.joueurs:[],soin:old?old.soin:null};
   return st.amicaux;
+ }
+ function reporter(anciens,dates,debut,choix){
+  const poser=(m,i)=>{choix[debut+i]={adv:m.adv,dom:m.dom,...m.choisi};};
+  const restants=anciens.filter(m=>{const i=dates.indexOf(m.date);if(i>=0)poser(m,i);return i<0;});
+  for(const m of restants){
+   const ecart=i=>Math.abs(dayOf(dates[i])-dayOf(m.date)),libres=dates.map((d,i)=>i).filter(i=>!choix[debut+i]).sort((a,b)=>ecart(a)-ecart(b));
+   if(libres.length)poser(m,libres[0]);
+  }
  }
  const domHabituel=(programme,index)=>programme==='rodage'||programme===PRUDENT&&index%2===0;
  // Adversaire que le jeu retient au rang donné ; `pris` (choix du manager) : jamais deux amicaux contre le même club.
@@ -894,16 +903,19 @@ function factory(){
  }
  // Trois autres propositions par date, selon le programme : écart de niveau visé et terrain.
  const PLACES={rodage:[[-10,true],[-5,true],[-1,false]],equilibre:[[-6,true],[0,false],[4,false]],releve:[[1,true],[4,false],[9,false]]};
- // Quatre propositions par date : l'adversaire habituel d'abord, jamais le même club sur deux dates.
+ // Quatre propositions par date : l'adversaire habituel d'abord, jamais le même club sur deux dates, et jamais un club
+ // déjà joué ou choisi à une autre date (la commande le refuserait).
  function propositions(s,plan,force){
   const own=force(s.club),pris=new Set([s.club,...plan.matchs.map(m=>m.def[0])]);
-  return plan.matchs.map(m=>{
-   const out=[{adv:m.def[0],dom:m.def[1]}];
-   if(!m.r)PLACES[plan.programme].forEach(([ecart,dom],k)=>{
-    if(plan.programme===PRUDENT&&k===1)dom=!m.def[1];
+  return plan.matchs.map((m,rang)=>{
+   const ailleurs=new Set(plan.matchs.filter((x,i)=>i!==rang&&(x.choisi||x.r)).map(x=>x.adv));
+   const out=ailleurs.has(m.def[0])?[]:[{adv:m.def[0],dom:m.def[1]}],places=PLACES[plan.programme].map(([ecart,dom],k)=>[ecart,plan.programme===PRUDENT&&k===1?!m.def[1]:dom]);
+   // Adversaire habituel pris ailleurs : un quatrième club de notre niveau prend sa place.
+   if(!out.length)places.unshift([0,m.def[1]]);
+   if(!m.r)places.forEach(([ecart,dom])=>{
     let best=null,note=Infinity;
     for(const c of s.clubs){
-     if(pris.has(c.id)||!disponible(s,c.id,m.date,plan.season))continue;
+     if(pris.has(c.id)||ailleurs.has(c.id)||!disponible(s,c.id,m.date,plan.season))continue;
      const n=Math.abs(force(c.id)-own-ecart)/2+trajet(s.club,c.id).km/600+2*unit('amical-proposition:'+plan.season+':'+s.club+':'+m.date+':'+c.id);
      if(n<note){note=n;best=c.id;}
     }
@@ -914,6 +926,11 @@ function factory(){
   });
  }
  // Lecture pour l'écran : estimations du staff (arrondies, erreur stable par adversaire), jamais les vraies valeurs.
+ function compteRendu(s,r){
+  const club=s.clubs[s.club].players,centre=academyOf(s,s.club),de=id=>club.find(p=>String(p.id)===String(id))||centre.find(p=>String(p.id)===String(id));
+  const ligne=(id,plus)=>{const p=de(id);return p?[{id:p.id,name:p.name,academy:!club.includes(p),...plus}]:[];};
+  return {blesses:(r.blesses||[]).flatMap(x=>ligne(x.id,{semaines:x.semaines})),jeunes:Object.entries(r.jeunes||{}).flatMap(([id,minutes])=>ligne(id,{minutes}))};
+ }
  function projeterAmicaux(s){
   const plan=planAmicaux(s);if(!plan)return null;
   const force=forces(s),listes=propositions(s,plan,force),now=today(s),base=RECEIPT[leagueOf(s,s.club)]??20000;
@@ -925,7 +942,7 @@ function factory(){
     level:d<=-6?-2:d<=-2.5?-1:d<2.5?0:d<6?1:2,receipts:mille(base*option.receipts+x.recette-habituel+.12*base*erreur('recette',adv+':'+dom)),fatigue:charge<1.04?0:charge<1.14?1:2};
   };
   return {season:plan.season,programme:plan.programme,matches:plan.matchs.map((m,i)=>({date:m.date,numero:i+1,total:plan.matchs.length,
-   editable:!m.r&&(plan.season!==s.season||dayOf(m.date)>now),chosen:m.choisi,score:m.r?[m.r.nous,m.r.eux]:null,adv:m.adv,dom:m.dom,
+   editable:!m.r&&(plan.season!==s.season||dayOf(m.date)>now),chosen:m.choisi,score:m.r?[m.r.nous,m.r.eux]:null,report:m.r?compteRendu(s,m.r):null,adv:m.adv,dom:m.dom,
    selected:voir(m.adv,m.dom),proposals:m.r?[]:listes[i].map(p=>voir(p.adv,p.dom))}))};
  }
  // {date, adv} : choisir une proposition ; {date, gabi:true} ou {gabi:true} : rendre la date (ou toutes) à Gabi.

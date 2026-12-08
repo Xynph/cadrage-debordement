@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const { test, after } = require('node:test');
 const A = require('./helpers/amicaux.cjs');
 const M = require('./helpers/carriere-monde.cjs');
@@ -149,4 +150,90 @@ test('Quatre amicaux, puis la saison suivante : choix faits à l’intersaison e
     assert.equal(A.lire(jeu, "'amicauxPrevus' in S.reprise"), false);
     jeu.bridge.vm.run('validateCareer(S)');
   } finally { jeu.fermer(); }
+});
+
+// Toulouse Capitole porte l'identifiant 0 : jamais pris pour « pas d'adversaire ».
+test('Toulouse (identifiant 0) : aucune date perdue, et on peut le choisir', { timeout: 1800000 }, () => {
+  const { partie, jeu, model: debut } = ouvrirPartie('toulouse', 1);
+  let model = debut;
+  try {
+    const avant = vue(model);
+    const i = avant.matches.findIndex(m => m.adv === 0);
+    assert.ok(i >= 0, 'Toulouse est un adversaire habituel de Bordeaux');
+    // Un clic sur une autre date : les trois amicaux restent, Toulouse compris.
+    const autre = avant.matches[(i + 1) % 3];
+    model = jeu.regler(jeu.call('reprise_amical', { date: autre.date, adv: autre.proposals[1].adv }));
+    assert.equal(bloc(jeu).matchs.length, 3, 'les trois amicaux restent');
+    assert.equal(bloc(jeu).matchs[i].adv, 0);
+    assert.equal(vue(model).matches.length, 3);
+    // On le remplace puis on le reprend.
+    model = jeu.regler(jeu.call('reprise_amical', { date: avant.matches[i].date, adv: vue(model).matches[i].proposals[1].adv }));
+    model = jeu.regler(jeu.call('reprise_amical', { date: avant.matches[i].date, adv: 0 }));
+    assert.equal(bloc(jeu).matchs[i].adv, 0);
+    assert.equal(bloc(jeu).matchs.length, 3);
+    jeu.bridge.vm.run('validateCareer(S)');
+    rejouer(jeu, partie, 'toulouse');
+  } finally { jeu.bridge.close(); }
+});
+
+// Journal écrit par la base 1e7bf192b (Bath, « relevé », Toulouse au programme) : mêmes adversaires, même carrière.
+test('Journal de la base (Bath, relevé) : rejoué à l’identique, quatre amicaux', { timeout: 1800000 }, () => {
+  const base = JSON.parse(zlib.brotliDecompressSync(fs.readFileSync(path.join(__dirname, 'fixtures', 'amicaux-main-1e7bf192b-30-releve.json.br'))).toString('utf8'));
+  assert.equal(base.amicaux.matchs.length, 4);
+  assert.ok(base.amicaux.matchs.some(m => m.adv === 0), 'Toulouse au programme de la base');
+  const partie = dossier('base');
+  fs.mkdirSync(A.profil(partie), { recursive: true });
+  for (const [f, t] of Object.entries(base.fichiers)) fs.writeFileSync(path.join(A.profil(partie), f), t);
+  const jeu = A.ouvrir(partie);
+  try {
+    const notice = jeu.call('snapshot').meta.autosave.notice;
+    assert.deepEqual([notice.replayed, notice.total, notice.alert], [base.lignes, base.lignes, false], notice.text);
+    assert.deepEqual(bloc(jeu), base.amicaux, 'mêmes amicaux que la base');
+    assert.deepEqual(A.empreinte(jeu), base.continu, 'carrière identique à celle de la base');
+  } finally { jeu.bridge.close(); }
+});
+
+// Chaque proposition affichée est acceptée au clic, même après un amical joué contre un adversaire choisi.
+test('Après un amical joué : toute proposition affichée se choisit, jamais le même club deux fois', { timeout: 1800000 }, () => {
+  const { jeu, model: debut } = ouvrirPartie('joue', 9);
+  let model = debut;
+  try {
+    const [m1, m2] = vue(model).matches, choisi = m1.proposals[2].adv;
+    model = jeu.regler(jeu.call('reprise_amical', { date: m1.date, adv: choisi }));
+    model = A.jusqua(jeu, model, m1.date);
+    assert.ok(bloc(jeu).matchs[0].r, 'premier amical joué');
+    const bilan = vue(model).matches[0].report;
+    assert.ok(bilan && Array.isArray(bilan.blesses) && Array.isArray(bilan.jeunes), 'compte rendu de l’amical joué');
+    for (const m of vue(model).matches.slice(1)) assert.ok(!m.proposals.some(p => p.adv === choisi), 'l’adversaire joué n’est plus proposé le ' + m.date);
+    for (const rang of [1, 2]) {
+      for (let k = 0; k < vue(model).matches[rang].proposals.length; k++) {
+        const m = vue(model).matches[rang], p = m.proposals[k];
+        model = jeu.regler(jeu.call('reprise_amical', { date: m.date, adv: p.adv }));
+        assert.equal(vue(model).matches[rang].adv, p.adv);
+        assert.equal(new Set(bloc(jeu).matchs.map(x => x.adv)).size, 3, 'trois clubs différents');
+      }
+    }
+    assert.equal(m2.date, vue(model).matches[1].date);
+  } finally { jeu.bridge.close(); }
+});
+
+// Date de reprise changée : un choix reste à sa date quand elle existe encore, sinon passe à la date la plus proche.
+test('Changer la date de reprise garde les choix', { timeout: 1800000 }, () => {
+  const { jeu, model: debut } = ouvrirPartie('date', 9);
+  let model = debut;
+  try {
+    const [m1, , m3] = vue(model).matches;
+    model = jeu.regler(jeu.call('reprise_amical', { date: m1.date, adv: m1.proposals[1].adv }));
+    model = jeu.regler(jeu.call('reprise_amical', { date: m3.date, adv: m3.proposals[2].adv }));
+    const voulus = [m1.proposals[1].adv, m3.proposals[2].adv];
+    const dates = model.clubLife.reprise.options.map(o => o.date);
+    for (const date of dates) {
+      model = jeu.regler(jeu.call('reprise_choose', { date }));
+      const b = bloc(jeu), gardes = b.matchs.filter(m => m.choisi).map(m => m.adv);
+      assert.equal(gardes.length, Math.min(2, b.matchs.length), 'choix gardés à la reprise du ' + date + ' : ' + JSON.stringify(b.matchs.map(m => [m.date, m.adv, !!m.choisi])));
+      assert.ok(gardes.every(a => voulus.includes(a)));
+      assert.equal(new Set(b.matchs.map(m => m.adv)).size, b.matchs.length);
+    }
+    assert.ok(dates.length > 1, 'plusieurs dates de reprise possibles');
+  } finally { jeu.bridge.close(); }
 });

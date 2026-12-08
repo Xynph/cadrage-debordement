@@ -438,6 +438,12 @@ static func fixture_h_min() -> float:
 	return ceilf(266.0 * K_CARTE_MIN + marge_bas + ah + ph + _forme_h_pleine())
 
 ## Hauteur réelle de la carte : sans bande du bas, elle rend sa hauteur à la page.
+static func fixture_h_sans_bande(retire: float) -> float:
+	var plancher_carte := fixture_h_min() - _forme_h_pleine() - 266.0 * (K_CARTE_MIN - .55)
+	var cible := maxf(carte_h() - retire, minf(carte_h(), plancher_carte))
+	# Inverse de `carte_h` : la bande retirée suit la hauteur de page, avec son propre plancher.
+	return maxf(cible / (1.0 - FORME_H / float(FIXTURE_H)), cible + atteinte(52.0) + 16.0)
+
 static func carte_h() -> float:
 	return fixture_h - (_forme_h_pleine() if forme_vide else 0.0)
 

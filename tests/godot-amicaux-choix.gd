@@ -112,6 +112,12 @@ func mise_en_page(cle: String, colonnes: int) -> void:
 			check(cadre.grow(1).encloses(rect(l)), "%s : « %s » dans sa colonne" % [cle, l.text])
 			var voulu := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 			check(l.size.x + 1.5 >= voulu, "%s : « %s » non coupé (%.0f pour %.0f)" % [cle, l.text, l.size.x, voulu])
+		for k in 4:
+			var nom_club := noeud("AmicalNom_%d_%d" % [i, k])
+			var info := noeud("AmicalInfo_%d_%d" % [i, k])
+			if nom_club == null or info == null: continue
+			var dessin := info.get_node("Pictogramme") as Control
+			check(absf(rect(dessin).get_center().y - rect(nom_club).get_center().y) <= 2.0, "%s : (i) à la hauteur du nom (%.1f)" % [cle, rect(dessin).get_center().y - rect(nom_club).get_center().y])
 		for b: Button in colonne.find_children("AmicalNom_*", "Button", true, false) + colonne.find_children("AmicalAffiche_*", "Button", true, false):
 			var voulu := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
 			check(b.size.x + 1.5 >= voulu, "%s : nom « %s » non coupé" % [cle, b.text])
@@ -203,4 +209,56 @@ func run() -> void:
 		await cliquer("AmicalProposition_3_1", Vector2(.05, .5))
 		check(int(amicaux()[3].adv) == voulu, "4 col. %d : un clic choisit" % t.x)
 		await capture("amicaux-choix-4-%d" % t.x)
+	await toulouse()
+	await joue()
 	finish()
+
+## Toulouse porte l'identifiant 0 : un clic le choisit, aucune date ne se perd.
+func toulouse() -> void:
+	await nouvelle_carriere(1)
+	await resolution(Vector2i(1920, 1080))
+	await ouvrir()
+	# L'adversaire par défaut dépend des effectifs de la partie : on prend Toulouse là où il est proposé.
+	var i := -1
+	var j := -1
+	for k in amicaux().size():
+		for n in amicaux()[k].proposals.size():
+			if int(amicaux()[k].proposals[n].adv) == 0: i = k; j = n
+	check(amicaux().size() == 3 and i >= 0, "Toulouse : proposé à Bordeaux (%d dates)" % amicaux().size())
+	if i < 0: return
+	if int(amicaux()[i].adv) == 0: await cliquer("AmicalProposition_%d_%d" % [i, (j + 1) % 4], Vector2(.05, .5))
+	await cliquer("AmicalProposition_%d_%d" % [i, j], Vector2(.05, .5))
+	check(amicaux().size() == 3 and int(amicaux()[i].adv) == 0, "Toulouse : choisi d'un clic, trois dates")
+	var autre := (i + 1) % 3
+	await cliquer("AmicalProposition_%d_1" % autre, Vector2(.05, .5))
+	check(amicaux().size() == 3 and int(amicaux()[i].adv) == 0 and bool(amicaux()[autre].chosen), "Toulouse : un choix ailleurs garde les trois dates")
+	await cliquer("AmicalNom_%d_%d" % [i, j])
+	check(str(app.route) != "Préparation", "Toulouse : son nom ouvre sa fiche (%s)" % app.route)
+
+## Premier amical joué : la colonne montre l'issue, les blessés et les jeunes.
+func joue() -> void:
+	await nouvelle_carriere(9)
+	await ouvrir()
+	var date := str(amicaux()[0].date)
+	app._command("reprise_decide", {"decision": "amicaux", "option": "equilibre"})
+	await wait_idle()
+	for essai in 60:
+		if str(app.model.meta.calendarToday) >= date: break
+		for d: Dictionary in app.model.clubLife.reprise.get("decisions", []):
+			if bool(d.get("pending", false)):
+				app._command("reprise_decide", {"decision": d.key, "option": "staff"})
+				await wait_idle()
+		await Flow.settle_club_meetings(app, self, check)
+		if not app._command("advance_day", {"fromDate": str(app.model.meta.calendarToday)}): break
+		await wait_idle()
+	await Flow.settle_club_meetings(app, self, check)
+	await degager()
+	check(amicaux()[0].get("score") != null, "Premier amical joué (%s)" % date)
+	for t: Vector2i in [Vector2i(2560, 1440), Vector2i(1280, 720)]:
+		await resolution(t)
+		await ouvrir()
+		await mise_en_page("joué %d" % t.x, 3)
+		check(noeud("AmicalIssue_0") != null, "joué %d : issue affichée" % t.x)
+		check(noeud("AmicalVide_blesses_0") != null or noeud("AmicalJoueur_blesses_0_0") != null, "joué %d : blessés" % t.x)
+		check(noeud("AmicalVide_jeunes_0") != null or noeud("AmicalJoueur_jeunes_0_0") != null, "joué %d : jeunes" % t.x)
+		await capture("amicaux-joue-%d" % t.x)

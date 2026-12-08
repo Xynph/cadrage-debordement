@@ -314,7 +314,8 @@ func echap_avant_spot() -> void:
 	var g := guide()
 	check(g != null and g.spot_visible(), "Classements : spot allumé (" + (str(g.nom_cible) if g != null else "") + ")")
 	if g == null: return
-	var rencontres: Array = app.root_content.find_children("CalendarFixture_*", "Button", true, false)
+	# Les amicaux au calendrier (07/12) n'ont pas de page : la première rencontre qui s'ouvre.
+	var rencontres: Array = app.root_content.find_children("CalendarFixture_*", "Button", true, false).filter(func(b: Node) -> bool: return b.has_meta("entity_kind"))
 	check(not rencontres.is_empty(), "Classements : une rencontre à ouvrir")
 	if rencontres.is_empty(): return
 	(rencontres[0] as Button).pressed.emit(); await settle()
@@ -390,7 +391,11 @@ func deux_gabi(guidage: bool, suffixe: String) -> void:
 	# La bulle du conseil suit sa parole (elle change avec la semaine) : comparée seulement à parole égale.
 	var parole: Label = app.root_content.find_child("GabiBureauParole", true, false)
 	var cle_bulle := "GabiBureauBulle|" + (parole.text if parole != null else "")
+	# Places comparées à affiche égale : depuis le 07/12 le Bureau montre l'amical, une carte plus basse, une fois le
+	# programme arrêté.
+	var affiche := "amical" if not preload("res://ui/amicaux.gd").prochain(app.model).is_empty() else "officiel"
 	for nom: String in [cle_bulle, "GabiBureauFigure", "OfficeSeasonObjective", "OfficeSeasonTrust", "OfficeSeasonCash"]:
+		nom += "|" + affiche
 		var noeud: Control = app.root_content.find_child(nom.get_slice("|", 0), true, false)
 		if noeud == null: continue
 		var r := rect(noeud)
