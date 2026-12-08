@@ -177,6 +177,7 @@ func tester() -> void:
 	await captures()
 	await fiche_convoque()
 	await entete_comme_au_club()
+	await xv_de_la_fiche_nation()
 
 	# Feuille de 23 (premier joueur libre à chaque place) : Jouer actif et le match part.
 	var choix: Dictionary = app.model.international.choicesBySlot
@@ -550,6 +551,74 @@ func fiche_convoque() -> void:
 		verifier(cible is Dictionary and str(cible.get("id", "")) == premier and str(cible.get("source", "")) == "selection", "Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (%s)" % str(cible))
 	if app.waiting: await attendre_moteur()
 	await retour_feuille()
+
+## Fiche de la sélection dirigée, bloc « Mon XV » : chaque joueur posé est cliquable (vraie souris) et a sa mini-fiche
+## au (i) ; chaque place vide mène à la Feuille de match.
+func xv_de_la_fiche_nation() -> void:
+	var nation := str(app.model.international.nation)
+	var poses: Array = Array(app.model.international.feuille.lineup).filter(func(id: Variant): return id != null)
+	if not await ouvrir_fiche_nation(nation): return
+	var titre := noeud("NationXVTitre") as Label
+	verifier(titre != null and titre.text == "MON XV", "Fiche de la sélection : « Mon XV »")
+	var liens := app.find_children("NationXVJoueur_*", "Button", true, false)
+	verifier(liens.size() == poses.size() and not poses.is_empty(), "Mon XV : chaque joueur posé est cliquable (%d/%d)" % [liens.size(), poses.size()])
+	var vides := app.find_children("NationXVVide_*", "Button", true, false)
+	verifier(vides.size() == 15 - poses.size(), "Mon XV : chaque place vide est cliquable (%d)" % vides.size())
+	if liens.is_empty(): return
+	var id := str(poses[0])
+	var lien := noeud("NationXVJoueur_" + id.validate_node_name()) as Button
+	var info := lien.find_child("CarteJoueurInfo_*", true, false) as Control if lien != null else null
+	verifier(info != null, "Mon XV : bouton (i) sur le joueur")
+	if info != null:
+		var Carte: Script = load("res://ui/carte_joueur_survol.gd")
+		await souris(Vector2(4, 4))
+		await attendre_ms(100)
+		await souris(info.get_global_rect().get_center())
+		var limite := Time.get_ticks_msec() + 6000
+		var carte: Control = null
+		while Time.get_ticks_msec() < limite:
+			carte = root.find_child(Carte.NOM, true, false) as Control
+			if carte != null and not carte.is_queued_for_deletion(): break
+			await process_frame
+		verifier(carte != null and carte.is_visible_in_tree() and str(carte.get_meta("player_id", "")) == id, "Mon XV : survol 0,5 s du (i), mini-fiche visible")
+		await souris(Vector2(4, 4))
+		await attendre_ms(300)
+		if app.waiting: await attendre_moteur()
+		for i in 5: await process_frame
+	lien = noeud("NationXVJoueur_" + id.validate_node_name()) as Button
+	if lien != null: await cliquer(lien.get_global_rect().get_center())
+	var notre: bool = Array(app.model.get("squad", [])).any(func(p: Variant): return p is Dictionary and str(p.get("id", "")) == id)
+	var cible: Variant = app.management_ui.get("fiche_joueur")
+	verifier(notre or (cible is Dictionary and str(cible.get("id", "")) == id and str(cible.get("source", "")) == "selection"), "Mon XV : un clic ouvre la fiche du joueur (%s, %s)" % [app.route, str(cible)])
+	if app.waiting: await attendre_moteur()
+	app.set_meta("immersive08_full_player", false)
+	app.management_ui.erase("fiche_joueur")
+	if not await ouvrir_fiche_nation(nation): return
+	var rond := app.find_child("NationXVVide_*", true, false) as Button
+	if rond != null:
+		await cliquer(rond.get_global_rect().get_center())
+		verifier(app.route == "Sélections" and noeud("NationalSheetRelay") != null, "Mon XV : un clic sur un rond vide ouvre la Feuille de match (%s)" % app.route)
+	await retour_feuille()
+
+func ouvrir_fiche_nation(nation: String) -> bool:
+	app.navigation_controller.open_entity({"kind": "nation", "id": nation})
+	var limite := Time.get_ticks_msec() + 60000
+	while (app.waiting or noeud("NationMaillot_1") == null) and Time.get_ticks_msec() < limite: await process_frame
+	for i in 8: await process_frame
+	verifier(noeud("NationMaillot_1") != null, "Fiche de la sélection ouverte, XV affiché")
+	return noeud("NationMaillot_1") != null
+
+func cliquer(point: Vector2) -> void:
+	await souris(point)
+	for appui in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = appui
+		e.position = point
+		e.global_position = point
+		root.push_input(e)
+		await process_frame
+	for i in 8: await process_frame
 
 ## Actions du Recrutement visibles sur une fiche (« Suivre cette piste », « Observer », « Approcher », « Fais-le
 ## observer ») : le sélectionneur seul n'a pas de Recrutement (rôle « nation »).

@@ -31,6 +31,12 @@ static func _personnes(app: Control, source: String) -> Array:
 			return (inter.get("squad", []) if inter is Dictionary else []).filter(func(p: Variant): return p is Dictionary and p.get("knowledge") is Dictionary and p.knowledge.get("selection", false) == true)
 	return []
 
+## Fiche d'un convoqué : le retour mène à l'écran de Sélections resté ouvert dessous, le libellé le nomme.
+static func retour_selection(app: Control) -> String:
+	if load("res://ui/immersive08/tactics_nation.gd").active(app): return str(RETOURS.selection)
+	var vue: Variant = app.management_ui.get("international")
+	return "Retour à la sélection" if vue is Dictionary and not str(vue.get("navigation_id", "")).is_empty() else "Retour aux Sélections"
+
 ## Joueur projeté et sa source ; `source` vide : effectif d'abord, puis marché, puis Espoirs.
 static func trouver(app: Control, id: String, source: String = "") -> Dictionary:
 	if id.is_empty(): return {}

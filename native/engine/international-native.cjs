@@ -950,6 +950,36 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return withTables(edition);
   }
 
-  return { initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, attenteReouverture };
+  // XV d'une sélection pour sa fiche (07/12/2026). LECTURE SEULE, comme national_edition : la feuille du manager quand
+  // c'est la sienne et qu'elle existe, sinon le XV que le moteur retiendrait aujourd'hui. Le Niveau reste derrière la
+  // frontière de connaissance : ligne de la fiche du club du joueur (club-sheet.cjs), projetée par le worker.
+  function probableXV(nation) {
+    const profile = read();
+    if (!profile || !teamIds.includes(nation)) throw Error('Sélection indisponible.');
+    const managed = role(profile);
+    const context = managed.nation === nation ? sheetContext(profile) : null;
+    const stored = context ? storedSheet(profile, context.choices) : [];
+    const players = roster();
+    const date = jourVu(profile);
+    const result = career.probableSheet(profile.career, { nation, date, players,
+      preferredLineup: stored.slice(0, 15), preferredReserves: stored.slice(15) });
+    const out = { nation, source: context ? 'feuille' : result?.called ? 'groupe' : 'probable', players: [] };
+    if (!result) return out;
+    // « Je fais moi-même » : seules les places que le manager a remplies.
+    const ids = context && sheetMode(profile) === 'manuel' ? stored.slice(0, 15) : result.lineup;
+    const connus = managed.nation === nation ? new Set([...(result.called ? result.playerIds : []), ...stored.filter(Boolean)]) : new Set();
+    const lignes = JSON.parse(lignesNiveauTexte(ids.map(id => result.byId.get(id)).filter(p => p && p.clubId != null).map(p => [p.id, p.clubId])));
+    out.players = ids.map(id => {
+      const p = id && result.byId.get(id);
+      if (!p) return null;
+      const base = { id: p.id, name: p.name, pos: p.pos, fam: p.fam, age: p.age, rating: p.rating, renfort: !!p.nationalReserve,
+        ...(p.clubId != null ? { clubId: p.clubId } : {}) };
+      if (connus.has(p.id)) return { ...base, connuSelection: true, ...(lignes[p.id] ? { niveauLigne: lignes[p.id] } : {}) };
+      return { ...lignes[p.id], ...base };
+    });
+    return out;
+  }
+
+  return { initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
 };
 module.exports.regleAttenteReouverture = regleAttenteReouverture;

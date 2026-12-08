@@ -118,6 +118,10 @@ const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_appl
 const NATIONAL_SHEET_COMMANDS=new Set(['national_set_sheet','national_set_feuille_mode']);
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
 COMMANDS.add('national_edition');
+// XV d'une sélection (fiche nationale) : lecture seule.
+COMMANDS.add('national_xv');
+// Champs de la ligne du joueur utiles au seul calcul du Niveau : retirés après la frontière de connaissance.
+const NATIONAL_XV_KEYS=['id','name','pos','fam','age','rating','renfort','clubId','niveauCalcule','knowledge','portrait','portraitIndex','portraitPath','identity','appearanceId','appearanceBuild','appearanceBankVersion','playerFacts'];
 const NATIONAL_ONLY_COMMANDS=new Set(['new_career','import','save','advance_day','next_season',...NATIONAL_COMMANDS]);
 // Avant-saison d'un sélectionneur seul : l'avance par semaine ou jusqu'à l'ouverture lui est aussi permise.
 const NATIONAL_ONLY_PRESEASON='preseason_advance';
@@ -1179,7 +1183,7 @@ function createBridge(options={}){
   // décision est alors écrite d'abord, comme avant.
   const COALESCING=new Set([...PRESS_PROGRESSION,'save','advance_until_event']);
   // Lectures pures (aucune écriture de la carrière) : elles gardent le texte des sections de la projection précédente.
-  const READ_ONLY=new Set(['snapshot','club_sheet','match_sheet','national_edition','epcr_preview','competition_editor_preview','club_preview','start_challenges']);
+  const READ_ONLY=new Set(['snapshot','club_sheet','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges']);
   let pendingCommit=null,pendingFailure=null,coalescing=null,undoPending=false,warmPending=false;
   // Relevés différés de la mémoire de projection (state-versions.cjs, memoTextLater) : faits après la réponse, en
   // dernière étape de l'écriture différée ; abandonnés si une commande arrive avant.
@@ -1345,6 +1349,16 @@ function createBridge(options={}){
      continuePlan(model);
      model.nationalEdition=packs.projectLate(nationalEdition);
      return {id,ok:true,model:projectKnowledge(model)};
+    }
+    if(command==='national_xv'){
+     if(typeof payload.nation!=='string'||Object.keys(payload).some(k=>k!=='nation'))throw Error('Paramètres de sélection invalides.');
+     const nationalXV=national.probableXV(payload.nation);
+     const model=snapshotRaw();
+     continuePlan(model);
+     model.nationalXV=packs.projectExtra(nationalXV);
+     const projected=projectKnowledge(model);
+     projected.nationalXV={...projected.nationalXV,players:projected.nationalXV.players.map(p=>p&&Object.fromEntries(Object.entries(p).filter(([k])=>NATIONAL_XV_KEYS.includes(k))))};
+     return {id,ok:true,model:projected};
     }
     if(command==='competition_editor_preview'){const model=snapshotRaw();model.competitionEditor=competitionEditor.project(payload);return {id,ok:true,model:projectKnowledge(model)};}
     // Fiche d'un club (lecture seule, rien n'est écrit) : native/engine/club-sheet.cjs.
@@ -2232,7 +2246,7 @@ function createBridge(options={}){
    pendingFailure=null;
    // Toute commande autre qu'une lecture peut modifier la carrière : le texte des sections n'est plus réputé à jour.
    if(!READ_ONLY.has(request?.command))peek('nativeSectionsFresh=false');
-   const reading=request?.command==='snapshot'||request?.command==='national_edition';
+   const reading=request?.command==='snapshot'||request?.command==='national_edition'||request?.command==='national_xv';
    if(!reading)projectionCache.clear();
    allowProjectionCache=reading;
    try{
