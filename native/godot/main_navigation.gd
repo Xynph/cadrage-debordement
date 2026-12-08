@@ -61,6 +61,7 @@ static func forget_subpages(m: Control, target: String) -> void:
 	if m.management_ui.has("formation_page"): load("res://ui/immersive08/formation_pages.gd").oublier(m)
 	# Sous-page du Staff (contrat, mentorat, engagements) : refermée en changeant d'écran.
 	m.management_ui.erase("club_page")
+	m.management_ui.erase("retour_mentorat")
 	m.management_ui.erase("charge_joueur")
 	# Sous-page de l'avant-match (délégation, espoir) : refermée dès qu'on change d'écran.
 	m.management_ui.erase("avant_page")

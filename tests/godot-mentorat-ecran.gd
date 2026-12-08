@@ -56,8 +56,9 @@ func sample(nb_duos: int, nb_mentors: int, nb_jeunes: int, nb_finis: int) -> Dic
 	var options: Array = QUALITES.map(func(q: Array): return {"key": q[0], "label": q[1]})
 	for i in nb_mentors:
 		var id := "staff:%d" % i
-		membres.append({"id": id, "name": "Maximilien VANDERMEULEN-OSTROWSKI %d" % i, "roleLabel": "Entraîneur de la défense", "level": 45 + (i * 7) % 40})
-		mentors.append({"id": id, "name": "Maximilien VANDERMEULEN-OSTROWSKI %d" % i, "role": "coach", "converted": i % 2 == 0, "observedSessions": i % 9})
+		var fonction: Array = [["coach", "Entraîneur de la défense"], ["formation", "Responsable de la formation"], ["coach", "Entraîneur principal"], ["assistant", "Entraîneur adjoint"], ["coach", "Responsable des phases de conquête"]][i % 5]
+		membres.append({"id": id, "name": "Maximilien VANDERMEULEN-OSTROWSKI %d" % i, "role": fonction[0], "roleLabel": fonction[1], "level": 45 + (i * 7) % 40})
+		mentors.append({"id": id, "name": "Maximilien VANDERMEULEN-OSTROWSKI %d" % i, "role": fonction[0], "converted": i % 2 == 0, "observedSessions": i % 9})
 	for i in nb_jeunes:
 		var id := "jeune:%d" % i
 		var fiche := {"id": id, "name": "Barthélémy DELACROIX-MONTGOMERY %d" % i, "pos": "Troisième ligne aile", "age": 16 + i % 9, "potentialRange": {"min": 60 + i % 20, "max": 70 + i % 20}, "rating": 55, "portraitIndex": i}
@@ -67,7 +68,7 @@ func sample(nb_duos: int, nb_mentors: int, nb_jeunes: int, nb_finis: int) -> Dic
 	var duos: Array = []
 	for i in nb_duos:
 		duos.append({"staffId": "staff:%d" % i, "playerId": "jeune:%d" % i, "focus": "tackle", "focusLabel": "Plaquage", "staffName": mentors[i].name, "playerName": jeunes[i].name,
-			"sessions": [5, 8, 3, 0, 6, 8][i], "targetShare": .5 if i == 1 else .25, "active": i != 2, "reason": "" if i != 2 else "Plan individuel prioritaire", "blesse": i == 2,
+			"sessions": [5, 8, 3, 0, 6, 8][i], "targetShare": .5 if i == 1 else .25, "active": i != 2 and i != 4, "reason": "Plan individuel prioritaire" if i == 2 else ("Qualité individuelle modifiée" if i == 4 else ""), "blesse": i == 2,
 			"courbe": [] if i == 3 else [.5, .55, .6, .62, .7], "tendance": null if i == 3 else [1, 1, -1, 0, 1, 0][i], "observations": []})
 	var finis: Array = []
 	for i in nb_finis:
@@ -172,6 +173,10 @@ func geometrie(host: Host, taille: Vector2i, etat: String) -> void:
 		check(not l.text.contains("…"), "Pas de points de suspension %s %s : %s" % [etat, taille, l.text])
 	var listes := host.canvas.find_children("*", "ScrollContainer", true, false).map(func(s: Node): return str(s.name))
 	for nom: String in listes: check(nom in ["MentoratMentors", "MentoratJeunes", "MentoratTermines"], "Seules les longues listes défilent %s : %s" % [etat, nom])
+	for i in 6:
+		var part := noeud(host, "MentoratPart_%d" % i)
+		var fiche := noeud(host, "MentoratFiche_%d" % i)
+		if part != null and fiche != null: check(part.get_global_rect().end.x <= fiche.get_global_rect().position.x, "La pastille ne mord pas sur « Fiche » %s %s : duo %d" % [etat, taille, i])
 	var atelier := noeud(host, "MentoratAtelier")
 	for q: Control in atelier.find_children("MentoratQualite_*", "Button", true, false):
 		check(atelier.get_global_rect().encloses(q.get_global_rect()), "Qualité dans l'atelier %s %s : %s" % [etat, taille, q.name])
@@ -203,7 +208,7 @@ func run() -> void:
 		await nouveau(host, sample(6, 20, 40, 30))
 		geometrie(host, taille, "chargé")
 		check(str(noeud(host, "MentoratNbDuos").get_meta("valeur")) == "6/6" and str(noeud(host, "MentoratNbLibres").get_meta("valeur")) == "14", "Compteurs duos et mentors libres")
-		check(str(noeud(host, "MentoratNbSommeil").get_meta("valeur")) == "1" and str(noeud(host, "MentoratNbSeances").get_meta("valeur")) == "30/48", "Compteurs sommeil et séances")
+		check(str(noeud(host, "MentoratNbSommeil").get_meta("valeur")) == "2" and str(noeud(host, "MentoratNbSeances").get_meta("valeur")) == "30/48", "Compteurs sommeil et séances")
 		for i in 6:
 			var ligne := noeud(host, "MentoratDuo_%d" % i)
 			check(ligne != null and noeud(host, "MentoratSuivi").get_global_rect().encloses(ligne.get_global_rect()), "Duo %d visible sans défiler" % i)

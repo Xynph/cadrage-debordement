@@ -9,7 +9,7 @@ test('old career consultation is pure and explicit enable is required',()=>{cons
 test('mentoring routes existing training XP and records only completed unique sessions',()=>{const h=setup(),r=h.r;h.command('staff_mentoring_enable');h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});r('var expected=.055*ageGrowth(p)*growthFitnessFactor(p);developmentTraining(p,"normal",0)');near(r('p.dev.xp'),r('expected*.75'));near(r('p.dev.specialization.xp'),r('expected*.25'));near(r('p.dev.xp+p.dev.specialization.xp'),r('expected'));assert.equal(r('mentor.project().assignments[0].sessions'),1);r('developmentTraining(p,"normal",0)');assert.equal(r('mentor.project().assignments[0].sessions'),1);});
 test('observed mentor experience unlocks concentration, never extra XP',()=>{const h=setup(),r=h.r;h.command('staff_mentoring_enable');h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});r('for(let i=0;i<8;i++){S.round=i;developmentTraining(p,"normal",0)}');assert.equal(r('mentor.project().assignments[0].sessions'),8);assert.equal(r('mentor.project().assignments[0].targetShare'),.5);r('p.dev.xp=0;p.dev.specialization.xp=0;S.round=9;developmentTraining(p,"normal",0)');near(r('p.dev.xp'),r('p.dev.specialization.xp'));});
 test('explicit youth plan wins over mentor, no experience for a bypassed assignment',()=>{const h=setup(),r=h.r;h.command('staff_mentoring_enable');h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});r('CDYouthDevelopment.enable(S);CDYouthDevelopment.setPlan(S,p.id,"specialist","scrum");developmentTraining(p,"normal",0)');near(r('p.dev.xp'),r('p.dev.specialization.xp'));assert.equal(r('mentor.project().assignments[0].sessions'),0);});
-test('rest injury departed mentor and annual players never receive mentoring',()=>{for(const scenario of ['p.injury=2','S.staffCareer.people[0][0].clubId=null','p.lnrRatingsVersion=1']){const h=setup(),r=h.r;h.command('staff_mentoring_enable');h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});r(scenario+';developmentTraining(p,"normal",0)');assert.equal(r('mentor.project().assignments[0].sessions'),0);}const h=setup();h.command('staff_mentoring_enable');h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:h.r('p.id'),focus:'scrum'});h.r('developmentTraining(p,"repos",0)');assert.equal(h.r('mentor.project().assignments[0].sessions'),0);});
+test('rest injury departed mentor and annual players never receive mentoring',()=>{for(const scenario of ['p.injury=2','S.staffCareer.people[0][0].clubId=null','p.lnrRatingsVersion=1']){const h=setup(),r=h.r;h.command('staff_mentoring_enable');h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});r(scenario+';developmentTraining(p,"normal",0)');assert.equal(r('S.staffMentoring.experience[0].sessions.length'),0);}const h=setup();h.command('staff_mentoring_enable');h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:h.r('p.id'),focus:'scrum'});h.r('developmentTraining(p,"repos",0)');assert.equal(h.r('mentor.project().assignments[0].sessions'),0);});
 test('strict roundtrip and refused commands preserve state',()=>{const h=setup(),r=h.r;h.command('staff_mentoring_enable');h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});r('developmentTraining(p,"normal",0);var imported=JSON.parse(JSON.stringify(S));mentor.validate(imported)');const before=r('JSON.stringify(S)');assert.throws(()=>h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'goal'}));assert.equal(r('JSON.stringify(S)'),before);assert.throws(()=>r('imported.staffMentoring.experience[0].sessions.push({...imported.staffMentoring.experience[0].sessions[0]});mentor.validate(imported)'));r('imported=JSON.parse(JSON.stringify(S));imported.staffMentoring.experience[0].sessions[0].amount=Infinity');assert.throws(()=>r('mentor.validate(imported)'));});
 
 test('mobility clears six dormant assignments and departed experience only on a successful assignment',()=>{const h=setup(),r=h.r;h.command('staff_mentoring_enable');r('S.staffMentoring.assignments=Array.from({length:6},(_,i)=>({staffId:"old:"+i,playerId:"former:"+i,focus:"scrum",clubId:1,season:1,week:0}));S.staffMentoring.experience=Array.from({length:64},(_,i)=>({staffId:"old:"+i,sessions:[]}));mentor.validate(S)');const before=r('JSON.stringify(S)');assert.throws(()=>h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'goal'}));assert.equal(r('JSON.stringify(S)'),before);h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});assert.equal(r('S.staffMentoring.assignments.length'),1);assert.equal(r('S.staffMentoring.experience.length'),1);});
@@ -33,16 +33,51 @@ test('une fin de duo garde séances réelles, motif et vrai sens de l’évoluti
  assert.deepEqual([fini[0].motif,fini[0].seances,fini[0].evolution,fini[0].saison],['libere',10,1,1]);
  assert.deepEqual(json(h,'S.mentoratSuivi.courbes'),[]);r('mentor.validate(JSON.parse(JSON.stringify(S)))');
 });
-test('changer de qualité ou de jeune termine le duo ; refaire le même duo ne termine rien',()=>{
- const h=setup(),r=h.r;demarrer(h);h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});
+const semaine=(h,n)=>h.r('S.round='+n+';developmentTraining(p,"normal",0)');
+test('changer de qualité ou de jeune termine un duo qui a travaillé ; refaire le même duo ne termine rien',()=>{
+ const h=setup(),r=h.r;demarrer(h);semaine(h,1);h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});
  assert.equal(json(h,'S.mentoratSuivi.termines').length,0);
  h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'tackle'});
- assert.deepEqual(json(h,'S.mentoratSuivi.termines.map(t=>[t.motif,t.focus,t.seances])'),[['qualite','scrum',0]]);
+ assert.deepEqual(json(h,'S.mentoratSuivi.termines.map(t=>[t.motif,t.focus,t.seances])'),[['qualite','scrum',1]]);
+ // Essais de qualité la même semaine : aucune ligne « 0 séance ».
+ h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'scrum'});
+ h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'tackle'});
+ assert.equal(json(h,'S.mentoratSuivi.termines').length,1);
+ semaine(h,2);
  r('var q=S.development.academy.find(x=>x!==p);q.age=18;var qf=developmentFocusOptions(q)[1]');
  h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('q.id'),focus:r('qf')});
  assert.equal(json(h,'S.mentoratSuivi.termines.at(-1).motif'),'remplace');
- r('S.development.academy=S.development.academy.filter(x=>x!==q)');h.command('staff_mentor_remove',{staffId:'mentor:test'});
- assert.equal(json(h,'S.mentoratSuivi.termines.at(-1).motif'),'jeune');
+});
+test('changer la qualité garde la ligne du duo à sa place',()=>{
+ const h=setup(),r=h.r;demarrer(h);
+ r('S.staffCareer.people[0].push({id:"mentor:deux",name:"Second témoin",role:"coach",clubId:0,contractEnd:3,level:55});var q=S.development.academy.find(x=>x!==p);q.age=18;var qf=developmentFocusOptions(q)[1]');
+ h.command('staff_mentor_assign',{staffId:'mentor:deux',playerId:r('q.id'),focus:r('qf')});
+ h.command('staff_mentor_assign',{staffId:'mentor:test',playerId:r('p.id'),focus:'tackle'});
+ assert.deepEqual(json(h,'mentor.project().assignments.map(a=>a.staffId)'),['mentor:test','mentor:deux']);
+});
+test('un jeune parti clôt le duo à l’entraînement suivant, sur la valeur suivie pendant le duo, avec son nom',()=>{
+ const h=setup(),r=h.r;demarrer(h);r('for(let i=1;i<4;i++){S.round=i;if(i===2)p.dev.specialization.xp=.49;developmentTraining(p,"normal",0)}');
+ const nom=r('p.name');
+ r('var autre=S.development.academy.find(x=>x!==p);S.development.academy=S.development.academy.filter(x=>x!==p);p.skills.scrum-=20;S.round=4;developmentTraining(autre,"normal",0)');
+ assert.deepEqual(json(h,'S.staffMentoring.assignments'),[]);
+ assert.deepEqual(json(h,'S.mentoratSuivi.termines.map(t=>[t.motif,t.seances,t.evolution,t.saison,t.semaine,t.playerName])'),[['jeune',3,1,1,4,nom]]);
+ assert.equal(json(h,'mentor.project().termines[0].playerName'),nom,'jamais un identifiant');
+ r('mentor.validate(JSON.parse(JSON.stringify(S)))');
+});
+test('un jeune prêté ne clôt pas son duo',()=>{
+ const h=setup(),r=h.r;demarrer(h);semaine(h,1);
+ r('var autre=S.development.academy.find(x=>x!==p);S.development.academy=S.development.academy.filter(x=>x!==p);S.v78to81={loans:[{id:p.id,from:0,to:1,season:S.season}]};S.round=2;developmentTraining(autre,"normal",0)');
+ assert.equal(json(h,'S.staffMentoring.assignments').length,1);assert.equal(json(h,'S.mentoratSuivi.termines').length,0);
+});
+test('les 25 ans au passage de saison closent le duo, daté de la saison finie',()=>{
+ const h=setup(),r=h.r;demarrer(h);semaine(h,7);r('S.season++;S.round=0;p.age=25;mentor.constater(S,[1,7])');
+ assert.deepEqual(json(h,'S.mentoratSuivi.termines.map(t=>[t.motif,t.seances,t.saison,t.semaine])'),[['age',1,1,7]]);
+ assert.deepEqual(json(h,'S.staffMentoring.assignments'),[]);
+});
+test('sans la marque, un départ ne clôt rien',()=>{
+ const h=setup(),r=h.r;demarrer(h);semaine(h,1);
+ r('var nativeAncienMentoratSuivi=true;S.staffCareer.people[0][0].clubId=null;S.round=2;developmentTraining(p,"normal",0)');
+ assert.equal(json(h,'S.staffMentoring.assignments').length,1);assert.equal(json(h,'S.mentoratSuivi.termines').length,0);
 });
 test('ligne de journal sans la marque mentoratSuivi : rien n’est écrit, progression identique',()=>{
  const a=setup(),b=setup();b.r('var nativeAncienMentoratSuivi=true');

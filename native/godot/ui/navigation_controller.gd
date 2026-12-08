@@ -732,6 +732,10 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	var id := str(target.get("id", ""))
 	if kind in ["player", "squad"] and _person("squad", id).is_empty(): kind = "selection" if _convoque(target) else "market"
 	var page_origin := _page_reader_origin() if source == null and kind in ["club", "fixture", "report"] else {}
+	# Fiche d'un joueur ouverte depuis le Mentorat : son retour y ramène (player_canvas.gd) ; toute autre ouverture l'oublie.
+	if kind in ["player", "squad", "market", "academy", "selection"]:
+		if str(target.get("retour", "")) == "mentorat": app.management_ui.retour_mentorat = id
+		else: app.management_ui.erase("retour_mentorat")
 	var destination := ""
 	var opened := true
 	match kind:
@@ -774,6 +778,8 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 			opened = app.Immersive.Selections.open_target(app, id)
 		"staff":
 			destination = "Staff"
+			# La fiche remplace la sous-page du Staff ouverte (sinon elle s'ouvre dessous) ; Précédent y revient.
+			app.management_ui.erase("club_page")
 			opened = app.StaffViews.open_target(app, id)
 		"club":
 			# Fiche du club (club_sheet_canvas.gd) ; le club du manager ouvre son écran « Club »

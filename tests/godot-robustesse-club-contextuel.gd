@@ -59,6 +59,57 @@ func clic(nom: String) -> bool:
 	b.pressed.emit()
 	return true
 
+## Vraie souris sur la vraie coque : au centre du contrôle.
+func clic_souris(nom: String) -> bool:
+	var c := app.find_child(nom, true, false) as Control
+	if not verifier(c != null and c.is_visible_in_tree(), "Contrôle visible : " + nom): return false
+	var ou := c.get_global_rect().get_center()
+	var mouvement := InputEventMouseMotion.new()
+	mouvement.position = ou
+	mouvement.global_position = ou
+	root.push_input(mouvement, true)
+	for appuye in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = appuye
+		e.position = ou
+		e.global_position = ou
+		root.push_input(e, true)
+	await poser()
+	return true
+
+func touche_clavier(code: Key, alt: bool = false) -> void:
+	for appuye in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.alt_pressed = alt
+		e.pressed = appuye
+		root.push_input(e)
+	await poser()
+
+func mentorat_affiche() -> bool:
+	var page := app.root_content.find_child("ClubSubpage_mentorat", true, false) as Control
+	return app.route == "Staff" and page != null and page.is_visible_in_tree()
+
+## Depuis le tableau des duos, avec la vraie navigation : la fiche du mentor se voit (pas sous le Mentorat) et Précédent
+## revient ; la fiche du jeune revient au Mentorat par Échap comme par son lien de retour.
+func verifier_fiches(mentor: String) -> void:
+	if not await clic_souris("MentoratDuoMentor_0"): return
+	var fiche := app.root_content.find_child("StaffProfile", true, false) as Control
+	verifier(fiche != null and fiche.is_visible_in_tree() and str(fiche.get_meta("staff_id", "")) == mentor and app.root_content.find_child("ClubSubpage_mentorat", true, false) == null, "La fiche du mentor remplace le Mentorat")
+	await touche_clavier(KEY_LEFT, true)
+	if not verifier(mentorat_affiche(), "Précédent revient de la fiche du mentor au Mentorat"): Pages.ouvrir(app, "mentorat")
+	await poser()
+	for retour: String in ["Échap", "lien"]:
+		if not await clic_souris("MentoratFiche_0"): return
+		var lien := app.root_content.find_child("PlayerBackToSquad", true, false) as Button
+		if not verifier(lien != null and lien.text.contains("Mentorat"), "La fiche du jeune annonce son retour au Mentorat (%s)" % (lien.text if lien != null else "absente")): pass
+		if retour == "Échap": await touche_clavier(KEY_ESCAPE)
+		elif not await clic_souris("PlayerBackToSquad"): return
+		if not verifier(mentorat_affiche(), "%s : retour de la fiche du jeune au Mentorat" % retour):
+			Pages.ouvrir(app, "mentorat")
+			await poser()
+
 ## Atelier : le mentor, le jeune, puis les pastilles de qualité apparaissent.
 func choisir_mentorat(mentor: String, jeune: String) -> bool:
 	var etat: Dictionary = app.management_ui.club_page
@@ -118,6 +169,7 @@ func verifier_mentorat() -> void:
 	verifier(not alerte_mentorat_visible(), "Aucune fausse alerte ne recouvre le suivi des duos")
 	var duos: Array = app.model.clubLife.staffMentoring.assignments.duplicate(true)
 	verifier(duos.size() == 1 and duos[0].staffId == premier and duos[0].playerId == pupille and duos[0].focus == axe, "Le moteur a affecté le premier mentor au jeune")
+	await verifier_fiches(premier)
 	# Second mentor sur le même jeune : l'écran le dit avant le clic ; la commande forcée est refusée et le choix reste.
 	# Le jeune suivi amène son mentor : le second se choisit ensuite.
 	if not clic("JeuneChoix_" + pupille): return
@@ -177,7 +229,7 @@ func verifier_coupure_mentorat(mentor: String, pupille: String, axe: String) -> 
 	await poser()
 	verifier(app.bridge.last_response_ok, "Après la coupure, le moteur répond à la nouvelle affectation : " + app.last_error)
 	var finis: Array = app.model.clubLife.staffMentoring.get("termines", [])
-	verifier(finis.size() == 1 and finis[0].motif == "qualite" and app.find_child("MentoratTermine_0", true, false) != null, "Le duo remplacé entre dans les duos terminés")
+	verifier(finis.is_empty() and app.find_child("MentoratAucunTermine", true, false) != null, "Un duo sans aucune séance n'entre pas dans l'historique")
 	app._clear_dialogs()
 
 func verifier_centre(taille: Vector2i, nom_defilement: String) -> void:

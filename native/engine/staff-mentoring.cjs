@@ -2,8 +2,10 @@
 const files=Object.freeze([]),commands=Object.freeze(['staff_mentoring_enable','staff_mentor_assign','staff_mentor_remove']);
 // Serialized with the closed native manifest. No new XP, RNG, fees or salary.
 // Suivi des duos (écran « Mentorat des jeunes », 08/12/2026) : S.mentoratSuivi garde les faits vus à partir de maintenant,
-// jamais reconstitués : par duo en cours la qualité au départ, un relevé par semaine d'entraînement (9 derniers) et les
-// séances du duo ; à la fin du duo une ligne « terminé » (motif, séances, sens réel de l'évolution). Rejeu
+// jamais reconstitués : par duo en cours les noms, la qualité au départ, un relevé par semaine d'entraînement (9 derniers)
+// et les séances du duo ; à la fin d'un duo qui a eu au moins une séance, une ligne « terminé » (motif, séances, sens de
+// l'évolution relevée pendant le duo). Un départ (jeune ou mentor) et les 25 ans closent le duo suivi à l'entraînement
+// suivant ou au passage de saison (daté alors de la saison finie) ; un prêt ne le clôt pas. Rejeu
 // (action-journal.cjs) : une ligne de journal sans la marque `mentoratSuivi` n'écrit rien (nativeAncienMentoratSuivi,
 // worker.cjs). L'écran ne reçoit jamais la valeur d'une qualité : la courbe part en hauteurs relatives au départ.
 function factory(){
@@ -41,17 +43,21 @@ function factory(){
  function validerSuivi(s){
   const st=s.mentoratSuivi,quand=x=>int(x?.[0],1,s.season)&&int(x?.[1],0,100),mesure=v=>v===null||typeof v==='number'&&Number.isFinite(v);
   check(shape(st,['version','courbes','termines'])&&st.version===1&&Array.isArray(st.courbes)&&st.courbes.length<=MAX_ASSIGNMENTS&&Array.isArray(st.termines)&&st.termines.length<=MAX_TERMINES,'suivi des duos invalide');
-  for(const c of st.courbes)check(shape(c,['staffId','playerId','focus','clubId','base','points','seances','derniere'])&&id(c.staffId)&&id(c.playerId)&&QUALITES.includes(c.focus)&&int(c.clubId,0,s.clubs.length-1)&&mesure(c.base)&&Array.isArray(c.points)&&c.points.length<=MAX_POINTS&&c.points.every(x=>Array.isArray(x)&&x.length===3&&quand(x)&&typeof x[2]==='number'&&Number.isFinite(x[2]))&&int(c.seances,0,MAX_SEANCES)&&(c.derniere===null||Array.isArray(c.derniere)&&c.derniere.length===2&&quand(c.derniere)),'courbe de duo invalide');
+  for(const c of st.courbes)check(shape(c,['staffId','staffName','playerId','playerName','focus','clubId','base','points','seances','derniere'])&&typeof c.staffName==='string'&&c.staffName.length<=240&&typeof c.playerName==='string'&&c.playerName.length<=240&&id(c.staffId)&&id(c.playerId)&&QUALITES.includes(c.focus)&&int(c.clubId,0,s.clubs.length-1)&&mesure(c.base)&&Array.isArray(c.points)&&c.points.length<=MAX_POINTS&&c.points.every(x=>Array.isArray(x)&&x.length===3&&quand(x)&&typeof x[2]==='number'&&Number.isFinite(x[2]))&&int(c.seances,0,MAX_SEANCES)&&(c.derniere===null||Array.isArray(c.derniere)&&c.derniere.length===2&&quand(c.derniere)),'courbe de duo invalide');
   for(const t of st.termines)check(shape(t,['staffId','staffName','playerId','playerName','focus','clubId','saison','semaine','seances','motif','evolution'])&&id(t.staffId)&&id(t.playerId)&&typeof t.staffName==='string'&&t.staffName.length<=240&&typeof t.playerName==='string'&&t.playerName.length<=240&&QUALITES.includes(t.focus)&&int(t.clubId,0,s.clubs.length-1)&&quand([t.saison,t.semaine])&&(t.seances===null||int(t.seances,0,MAX_SEANCES))&&MOTIFS.includes(t.motif)&&[null,-1,0,1].includes(t.evolution),'duo terminé invalide');
  }
  // Valeur réelle de la qualité travaillée (niveau général et points ciblés compris) ; null tant que le profil n'existe pas.
  const valeur=(p,k)=>p?.skills&&Number.isFinite(p.skills[k])&&Number.isFinite(p.skillBase)?p.skills[k]+p.rating-p.skillBase+(typeof focusedBonus==='function'?focusedBonus(p,k):0):null;
  const partout=(s,playerId)=>players(s).find(p=>p.id===playerId)||(s.clubs||[]).flatMap(c=>c.players||[]).find(p=>p.id===playerId)||(s.economy?.freeAgents||[]).find(p=>p.id===playerId);
+ // Noms affichés : la personne si elle existe encore, sinon le nom gardé par le suivi ; jamais un identifiant.
+ const nomJeune=(s,a)=>String(partout(s,a.playerId)?.name||courbe(s,a)?.playerName||'Joueur parti').slice(0,240);
+ const nomMentor=(s,a)=>String(staff(s).find(m=>m.id===a.staffId)?.name||courbe(s,a)?.staffName||'Mentor parti').slice(0,240);
+ const pretes=s=>[s.v78to81,...Object.values(s.nativeAcademy?.offices||{}).map(o=>o?.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===s.season).concat(typeof pretsProsSortants==='function'?pretsProsSortants(s):[]).map(l=>l.id);
  const suivi=s=>s.mentoratSuivi||(s.mentoratSuivi={version:1,courbes:[],termines:[]});
  const courbe=(s,a)=>s.mentoratSuivi?.courbes.find(c=>c.staffId===a.staffId&&c.playerId===a.playerId&&c.focus===a.focus&&c.clubId===a.clubId);
  function ouvrirCourbe(s,a,base){
   const st=suivi(s);st.courbes=st.courbes.filter(c=>c.staffId!==a.staffId&&s.staffMentoring.assignments.some(x=>x.staffId===c.staffId&&x.playerId===c.playerId&&x.focus===c.focus));
-  const c={staffId:a.staffId,playerId:a.playerId,focus:a.focus,clubId:a.clubId,base,points:[],seances:0,derniere:null};st.courbes.push(c);return c;
+  const c={staffId:a.staffId,staffName:nomMentor(s,a),playerId:a.playerId,playerName:nomJeune(s,a),focus:a.focus,clubId:a.clubId,base,points:[],seances:0,derniere:null};st.courbes.push(c);return c;
  }
  const sens=(c,p,k)=>{const fin=valeur(p,k)??c?.points.at(-1)?.[2]??null;return c&&c.base!==null&&fin!==null?Math.sign(fin-c.base):null;};
  // Pourquoi un lien ne peut plus travailler (sinon null) : sert au motif d'un duo terminé.
@@ -60,11 +66,28 @@ function factory(){
   if(!available(s,staff(s).find(m=>m.id===a.staffId)))return 'mentor';
   const p=players(s).find(p=>p.id===a.playerId);return !p?'jeune':!eligible(p)?(p.age>24?'age':'jeune'):null;
  }
- function terminer(s,a,motif){
+ function terminer(s,a,motif,quand){
   if(ancien())return;
-  const st=suivi(s),c=courbe(s,a),p=partout(s,a.playerId),m=staff(s).find(m=>m.id===a.staffId);
-  st.termines.push({staffId:a.staffId,staffName:String(m?.name||a.staffId).slice(0,240),playerId:a.playerId,playerName:String(p?.name||a.playerId).slice(0,240),focus:a.focus,clubId:a.clubId,saison:s.season,semaine:week(s),seances:c?c.seances:null,motif,evolution:sens(c,p,a.focus)});
-  st.termines=st.termines.slice(-MAX_TERMINES);st.courbes=st.courbes.filter(x=>x.staffId!==a.staffId);
+  const st=suivi(s),c=courbe(s,a),staffName=nomMentor(s,a),playerName=nomJeune(s,a);
+  st.courbes=st.courbes.filter(x=>x.staffId!==a.staffId);
+  if(c&&!c.seances)return;
+  // Sens relevé pendant le duo : jamais la valeur actuelle d'un joueur parti ailleurs.
+  const fin=c?.points.at(-1)?.[2];
+  st.termines.push({staffId:a.staffId,staffName,playerId:a.playerId,playerName,focus:a.focus,clubId:a.clubId,saison:quand?quand[0]:s.season,semaine:quand?Math.min(100,Math.max(0,quand[1]|0)):week(s),seances:c?c.seances:null,motif,evolution:c&&c.base!==null&&fin!==undefined?Math.sign(fin-c.base):null});
+  st.termines=st.termines.slice(-MAX_TERMINES);
+ }
+ // Clôt les duos suivis que le jeu vient de rompre pour de bon (départ, 25 ans). Un duo jamais suivi reste en sommeil.
+ // `quand` [saison, semaine] : au passage de saison (native-systems.cjs, après les contrats du staff), la saison finie.
+ function constater(s,quand){
+  if(ancien()||!active(s)||!s.mentoratSuivi?.courbes.length)return;
+  const finis=[];
+  for(const a of s.staffMentoring.assignments){
+   if(!courbe(s,a))continue;
+   const motif=rupture(s,a);
+   if(!motif||motif==='club'||motif==='jeune'&&(players(s).some(p=>p.id===a.playerId)||pretes(s).includes(a.playerId)))continue;
+   terminer(s,a,motif,quand);finis.push(a);
+  }
+  if(finis.length)s.staffMentoring.assignments=s.staffMentoring.assignments.filter(a=>!finis.includes(a));
  }
  // Relevé après une semaine d'entraînement du jeune suivi (séance encadrée comptée seulement si elle l'a été).
  function relever(s,a,p,avant,encadree){
@@ -105,7 +128,9 @@ function factory(){
     if(!e){e={staffId:m.id,sessions:[]};st.experience.push(e);}
     const specialization=ensureSpecialization(q);if(!explicit(s,q)&&specialization.focus!==p.focus){specialization.focus=p.focus;specialization.xp=0;}
     const duo={staffId:m.id,playerId:q.id,focus:p.focus,clubId:s.club,season:s.season,week:week(s)};
-    st.assignments=st.assignments.filter(a=>a.staffId!==m.id);st.assignments.push(duo);
+    // Changer de qualité ou de jeune garde la ligne du mentor à sa place.
+    if(!ancien()&&st.assignments.some(a=>a.staffId===m.id))st.assignments=st.assignments.map(a=>a.staffId===m.id?duo:a);
+    else{st.assignments=st.assignments.filter(a=>a.staffId!==m.id);st.assignments.push(duo);}
     if(!ancien()&&!courbe(s,duo))ouvrirCourbe(s,duo,valeur(q,p.focus));
    }
   }
@@ -121,13 +146,14 @@ function factory(){
    players:players(s).filter(eligible).map(p=>({id:p.id,name:p.name,pos:p.pos,age:p.age,blesse:!!p.injury,planPrioritaire:!!explicit(s,p),focus:developmentFocusValue(p),acquisEnCours:(p.dev?.specialization?.xp||0)>0,focusOptions:options(p).map(key=>({key,label:libelle(key)}))})),
    dormantAutres:enabled?st.assignments.filter(a=>a.clubId!==s.club).length:0,
    termines:enabled?(s.mentoratSuivi?.termines||[]).filter(t=>t.clubId===s.club&&t.saison>=s.season-1).reverse().map(t=>({staffId:t.staffId,staffName:staff(s).find(m=>m.id===t.staffId)?.name||t.staffName,playerId:t.playerId,playerName:partout(s,t.playerId)?.name||t.playerName,focus:t.focus,focusLabel:libelle(t.focus),saison:t.saison,seances:t.seances,motif:t.motif,evolution:t.evolution})):[],
-   assignments:enabled?st.assignments.filter(a=>a.clubId===s.club).map(a=>{const p=players(s).find(p=>p.id===a.playerId),m=staff(s).find(m=>m.id===a.staffId),e=experience(s,a);const reason=!available(s,m)?'Mentor parti, contrat terminé ou rôle incompatible':!p?'Jeune sorti du club':!eligible(p)?'Âge ou progression annuelle incompatible':developmentFocusValue(p)!==a.focus?'Qualité individuelle modifiée':explicit(s,p)?'Plan individuel prioritaire':'';const c=courbe(s,a);return {...copy(a),playerName:p?.name||partout(s,a.playerId)?.name||a.playerId,staffName:m?.name||a.staffId,focusLabel:libelle(a.focus),sessions:e.sessions.length,targetShare:share(s,a),active:!reason,reason,blesse:!!p?.injury,courbe:hauteurs(c),tendance:c&&c.points.length?sens(c,p,a.focus):null,observations:copy(e.sessions)};}):[]};
+   assignments:enabled?st.assignments.filter(a=>a.clubId===s.club).map(a=>{const p=players(s).find(p=>p.id===a.playerId),m=staff(s).find(m=>m.id===a.staffId),e=experience(s,a);const reason=!available(s,m)?'Mentor parti, contrat terminé ou rôle incompatible':!p?'Jeune sorti du club':!eligible(p)?'Âge ou progression annuelle incompatible':developmentFocusValue(p)!==a.focus?'Qualité individuelle modifiée':explicit(s,p)?'Plan individuel prioritaire':'';const c=courbe(s,a);return {...copy(a),playerName:nomJeune(s,a),staffName:nomMentor(s,a),focusLabel:libelle(a.focus),sessions:e.sessions.length,targetShare:share(s,a),active:!reason,reason,blesse:!!p?.injury,courbe:hauteurs(c),tendance:c&&c.points.length?sens(c,p,a.focus):null,observations:copy(e.sessions)};}):[]};
  }
  function installHooks(){
   if(typeof developmentTraining!=='function'||developmentTraining.__nativeMentoring)return true;
   const original=developmentTraining;
   const wrapped=function(p,mode,ci=null){
-   const s=state(),suivi_=s&&!s.live&&s.phase==='league'&&active(s)?s.staffMentoring.assignments.find(a=>a.playerId===p?.id&&a.clubId===s.club):null;
+   const s=state();if(s&&!s.live&&s.phase==='league')constater(s);
+   const suivi_=s&&!s.live&&s.phase==='league'&&active(s)?s.staffMentoring.assignments.find(a=>a.playerId===p?.id&&a.clubId===s.club):null;
    // Duo en cours (même en sommeil) dont le mentor et le jeune sont toujours là : relevé de la qualité après la semaine.
    const observe=suivi_&&!rupture(s,suivi_)&&players(s).includes(p)?suivi_:null,avant=observe?valeur(p,observe.focus):null;
    const a=s&&!s.live&&s.phase==='league'&&mode!=='repos'&&!p.injury?assignment(s,p):null;
@@ -143,6 +169,6 @@ function factory(){
    return result;
   };Object.assign(wrapped,original);wrapped.__nativeMentoring=true;developmentTraining=wrapped;return true;
  }
- return {validate,execute,project,installHooks};
+ return {validate,execute,project,installHooks,constater};
 }
 module.exports={files,commands,factory};

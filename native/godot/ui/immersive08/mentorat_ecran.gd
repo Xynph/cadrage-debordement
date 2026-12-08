@@ -93,6 +93,12 @@ static func _fonction(membre: Dictionary) -> String:
 static func _role(membre: Dictionary, ancien: bool) -> String:
 	return _fonction(membre) + (" · ancien joueur" if ancien else "")
 
+## Fonction qui tient dans `largeur` au plus petit corps : sinon le métier en un mot.
+static func _role_court(membre: Dictionary, largeur: float) -> String:
+	var fonction := _fonction(membre)
+	if _mesure(fonction, 1, 500) <= largeur: return fonction
+	return str({"formation": "Formation", "assistant": "Adjoint"}.get(str(membre.get("role", "")), "Entraîneur"))
+
 static func _poste(pos: String) -> String:
 	return pos.replace("Troisième ligne", "3e ligne").replace("Deuxième ligne", "2e ligne").replace("Première ligne", "1re ligne")
 
@@ -295,7 +301,7 @@ static func _bandeau(app: Control, racine: Control, data: Dictionary) -> void:
 		["MentoratNbLibres", str(libres), "Mentors libres", Reperes.TURQUOISE, "person"],
 		["MentoratNbJeunes", str(data.get("players", []).size()), "Jeunes 15-24 ans", Reperes.VERT, "school"],
 		["MentoratNbSommeil", str(sommeil), "En sommeil", Reperes.ROUGE if sommeil > 0 else Charte.IVOIRE_2, "warning"],
-		["MentoratNbSeances", "%d/%d" % [seances, duos.size() * SEANCES] if not duos.is_empty() else "0", "Séances encadrées", Reperes.VIOLET, "train"],
+		["MentoratNbSeances", "%d/%d" % [seances, duos.size() * SEANCES] if not duos.is_empty() else "0", "Séances observées", Reperes.VIOLET, "train"],
 	]
 	var x := 140.0
 	for t: Array in tuiles:
@@ -332,7 +338,8 @@ static func _ouvrir_jeune(app: Control, id: String) -> void:
 	var trouve := _jeune(app, id)
 	if str(trouve.genre).is_empty() or app.get("navigation_controller") == null: return
 	if trouve.genre == "player": app.selected_player = id
-	app.navigation_controller.open_entity({"kind": trouve.genre, "id": id, "section": ""})
+	# « retour » : la fiche revient au Mentorat par son lien et par Échap.
+	app.navigation_controller.open_entity({"kind": trouve.genre, "id": id, "section": "", "retour": "mentorat"})
 
 static func _ouvrir_mentor(app: Control, id: String) -> void:
 	if app.get("navigation_controller") == null: return
@@ -348,7 +355,7 @@ static func _activation(app: Control, panneau: Control, data: Dictionary) -> voi
 static func _duos(app: Control, racine: Control, panneau: Control, data: Dictionary, h: float) -> void:
 	_titre(panneau, 14, "Duos en cours", "people")
 	var duos: Array = data.get("assignments", [])
-	for col: Array in [[16, "Mentor"], [360, "Jeune"], [662, "Pot."], [716, "Qualité"], [926, "Séances"], [1076, "Part ciblée"]]:
+	for col: Array in [[16, "Mentor"], [360, "Jeune"], [662, "Pot."], [716, "Qualité"], [916, "Observées"], [1058, "Part ciblée"]]:
 		ecrire(panneau, col[0], 78, str(col[1]).to_upper(), 20, Charte.IVOIRE_3, 190, HORIZONTAL_ALIGNMENT_LEFT, 700)
 	D.line(panneau, Vector2(16, 88), Vector2(GAUCHE - 16, 88), Charte.FILET)
 	if duos.is_empty():
@@ -374,7 +381,7 @@ static func _duos(app: Control, racine: Control, panneau: Control, data: Diction
 		var mentor := _bouton(ligne, Rect2(2, 2, 272, h - 6), "MentoratDuoMentor_%d" % i, func(): _ouvrir_mentor(app, sid))
 		_visage(mentor, 6, (h - 6 - cote) / 2.0, cote, membre, Charte.OR)
 		_nom(mentor, 68, m - 7, str(a.staffName), 200)
-		ecrire(mentor, 68, m + 19, _role(membre, fiche_mentor.get("converted", false)), 20, Charte.IVOIRE_2, 200, HORIZONTAL_ALIGNMENT_LEFT, 500, _fonction(membre))
+		ecrire(mentor, 68, m + 19, _role(membre, fiche_mentor.get("converted", false)), 20, Charte.IVOIRE_2, 200, HORIZONTAL_ALIGNMENT_LEFT, 500, _role_court(membre, 200))
 		_glissable(mentor, "mentor", sid, str(a.staffName))
 		Notation.pastille(ligne, 278, m - 1, _lettre_staff(membre), 36, "MentoratDuoNiveau_%d" % i)
 		ecrire(ligne, 330, m + 8, "→", 28, Charte.IVOIRE_3, 24, HORIZONTAL_ALIGNMENT_CENTER)
@@ -400,14 +407,14 @@ static func _duos(app: Control, racine: Control, panneau: Control, data: Diction
 		ecrire(ligne, 916, m + 19, "%d/%d" % [n, SEANCES], 20, Charte.IVOIRE_2, 120)
 		if sommeil.is_empty():
 			var part := roundi(float(a.get("targetShare", 0)) * 100)
-			pastille(ligne, 1066, m - 18, "%d %% ciblé" % part, Reperes.VERT if part >= 50 else Charte.OR, "MentoratPart_%d" % i)
+			pastille(ligne, 1050, m - 18, "%d %% ciblé" % part, Reperes.VERT if part >= 50 else Charte.OR, "MentoratPart_%d" % i)
 		else:
-			pastille(ligne, 1066, m - 18, sommeil, Reperes.ROUGE, "MentoratPart_%d" % i)
+			pastille(ligne, 1050, m - 18, sommeil, Reperes.ROUGE, "MentoratPart_%d" % i)
 			var aide := Control.new()
 			aide.mouse_filter = Control.MOUSE_FILTER_PASS
 			aide.tooltip_text = str(a.get("reason", ""))
 			ligne.add_child(aide)
-			D.place(aide, Rect2(1066, m - 18, 170, 34))
+			D.place(aide, Rect2(1050, m - 18, 176, 34))
 		var fiche := _bouton(ligne, Rect2(1232, m - 21, 64, 42), "MentoratFiche_%d" % i, func(): _ouvrir_jeune(app, pid))
 		ecrire(fiche, 32, 29, "Fiche", 22, Charte.OR, 60, HORIZONTAL_ALIGNMENT_CENTER, 700)
 		fiche.accessibility_name = "Fiche de " + str(a.playerName)
@@ -576,7 +583,7 @@ static func _atelier(app: Control, racine: Control, panneau: Control, data: Dict
 			b.accessibility_name = str(m.name)
 			_visage(b, 8, 6, 44, membre)
 			_nom(b, 62, 25, str(m.name), 330, 24)
-			ecrire(b, 62, 49, _role(membre, m.get("converted", false)), 20, Charte.IVOIRE_2, 330, HORIZONTAL_ALIGNMENT_LEFT, 500)
+			ecrire(b, 62, 49, _role(membre, m.get("converted", false)), 20, Charte.IVOIRE_2, 330, HORIZONTAL_ALIGNMENT_LEFT, 500, _role_court(membre, 330))
 			Notation.pastille(b, 404, 28, _lettre_staff(membre), 34)
 			var n := int(m.get("observedSessions", 0))
 			_crans(b, 452, 22, n, Reperes.VERT if n >= SEANCES else Charte.OR, 12)
