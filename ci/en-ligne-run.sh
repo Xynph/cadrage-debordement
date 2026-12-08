@@ -203,6 +203,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     phase "captures Centre › Centres (carte du monde et registre ; 1440p, 1080p, 1280x720)" captures-centres.log \
       env CD_CENTRES_GRAPHICS=1 CD_CENTRES_OUTPUT="$cap/centres" node tests/godot-centre-centres.cjs
   fi
+  if veut filieres; then
+    mkdir -p "$cap/filieres"
+    phase "captures Centre › Filières (carte du monde et région ; 1440p, 1080p, 1280x720)" captures-filieres.log \
+      envCD_FILIERES_GRAPHICS=1 CD_FILIERES_OUTPUT="$cap/filieres" node tests/godot-centre-filieres.cjs
+  fi
   if veut derby; then
     mkdir -p "$cap/derby"
     phase "captures étiquette Derby (Bureau, Composition, Préparation ; 1080p)" captures-derby.log \

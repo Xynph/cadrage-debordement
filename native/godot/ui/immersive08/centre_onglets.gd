@@ -22,7 +22,7 @@ static func onglet(ctx: Dictionary, nom: String, zone: Rect2) -> void:
 	match nom:
 		"Parcours": _parcours(ctx, zone)
 		"Centres": load("res://ui/immersive08/centre_centres.gd").construire(ctx, zone)  # carte du monde + registre (choix 47)
-		"Filières": _filieres(ctx, zone)
+		"Filières": load("res://ui/immersive08/centre_filieres.gd").construire(ctx, zone)  # carte du monde (choix 51)
 		"Passerelle pro": Passerelle.construire(ctx, zone)
 		"Générations": load("res://ui/immersive08/centre_generations.gd").poser(ctx, zone)
 		_: _centre(ctx, zone)
@@ -357,116 +357,9 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 static func _fenetre_candidats(ctx: Dictionary, c: Dictionary) -> void:
 	load("res://ui/immersive08/centre_centres.gd")._fenetre_candidats(ctx, c)
 
-# --- Filières : régions, clubs formateurs et jeunes repérés --------------------------------------------------------
+# --- Filières : centre_filieres.gd (carte du monde en points et panneau de la région, choix 51 du 07/12/2026) -----
 
-static func _filieres(ctx: Dictionary, zone: Rect2) -> void:
-	var data: Dictionary = ctx.data
-	var verrou: bool = data.get("locked", false)
-	var prospects: Array = data.get("prospects", [])
-	var regions: Array = data.get("regions", [])
-	var region_f := str(ctx.state.get("region", ""))
-	var discover := V.cout(ctx, "discover", 3000)
-	var partner := V.cout(ctx, "partner", 2000)
-	var h_reg := V.ENTETE + 8 + regions.size() * 54.0 + 10
-	var reg := V.panneau(ctx.racine, Rect2(0, zone.position.y, GAUCHE, h_reg), "Régions", "globe", "FilieresRegions")
-	for i in regions.size():
-		var region := str(regions[i])
-		var teinte: Color = V.COULEURS[i % V.COULEURS.size()]
-		var n := prospects.filter(func(p: Dictionary): return str(p.region) == region).size()
-		var y := V.ENTETE + 6 + i * 54.0
-		var choisi := region == region_f
-		var b := V.zone_cliquable(reg, Rect2(10, y, GAUCHE - 20, 50), V.aller(ctx, "Filières", "region", "" if choisi else region), "FilieresRegion%d" % i, region, 8)
-		if choisi: b.add_theme_stylebox_override("normal", V.plat(Charte.PANNEAU_2.lerp(teinte, .3), teinte, 1, 8))
-		D.rect(b, Rect2(12, 19, 12, 12), teinte, Charte.RAYON_PILULE)
-		V.texte(b, 36, 32, region, 20, Charte.IVOIRE, 200, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-		V.chiffre(b, 262, 35, G.n(n), 28, teinte, 50, HORIZONTAL_ALIGNMENT_RIGHT)
-		V.pilule(b, GAUCHE - 30 - V.largeur(V.euros(discover), 17) - 54, 7, V.euros(discover), V.DEPENSE, false, func(): V.envoyer(ctx, "academy_discover", {"region": region}, discover, "Détecter · " + region), "FilieresDetecter%d" % i, "", not verrou, 36, 17)
-	var yf := zone.position.y + h_reg + ECART
-	var feeders: Array = data.get("feeders", [])
-	var partenaires: Array = data.get("partners", [])
-	var fp := V.panneau(ctx.racine, Rect2(0, yf, GAUCHE, zone.size.y - h_reg - ECART), "Clubs formateurs", "flag", "FilieresFormateurs", Callable(), G.n(partenaires.size()), V.PROGRES)
-	# Une ligne par club ; en petite fenêtre (cibles de 25 px), la liste défile dans le panneau.
-	var h_dispo := zone.size.y - h_reg - ECART - V.ENTETE - 12
-	var hl := maxf(C.reach(34.0) + 2, minf(40.0, h_dispo / maxf(1, feeders.size())))
-	var defile := ScrollContainer.new()
-	defile.name = "FilieresFormateursDefile"
-	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	fp.add_child(defile)
-	D.place(defile, Rect2(0, V.ENTETE + 4, GAUCHE, h_dispo + 4))
-	var liste_f := Control.new()
-	liste_f.mouse_filter = Control.MOUSE_FILTER_PASS
-	liste_f.custom_minimum_size = Vector2(GAUCHE - 14, feeders.size() * hl) * C.density
-	defile.add_child(liste_f)
-	for i in feeders.size():
-		var f: Dictionary = feeders[i]
-		var fid := str(f.id)
-		var ok := partenaires.has(fid)
-		var y := i * hl
-		var nom_f := str(f.name)
-		var b := V.zone_cliquable(liste_f, Rect2(10, y, GAUCHE - 34, hl - 2), func(): _partenariat(ctx, fid, nom_f, ok or verrou, partner), "FilieresFormateur_" + fid.validate_node_name(), nom_f, 6)
-		V.icone(b, Rect2(10, (hl - 2 - 20) / 2.0, 20, 20), "check" if ok else "flag", V.PROGRES if ok else Charte.IVOIRE_3)
-		V.texte(b, 40, hl / 2.0 + 6, str(f.name), 18, Charte.IVOIRE if ok else Charte.IVOIRE_2, 270, HORIZONTAL_ALIGNMENT_LEFT, 600)
-		V.texte(b, GAUCHE - 48, hl / 2.0 + 6, "Partenaire" if ok else V.euros(partner), 17, V.PROGRES if ok else V.DEPENSE, 120, HORIZONTAL_ALIGNMENT_RIGHT, 700, false)
-	# Jeunes repérés.
-	var filtre := str(ctx.state.get("filtre_prospects", ""))
-	var garde := func(p: Dictionary, f: String) -> bool:
-		match f:
-			"zero": return int(p.scouted) == 0
-			"suivis": return int(p.scouted) > 0 and not p.trial
-			"essai": return bool(p.trial)
-		return true
-	var dans_region := prospects.filter(func(p: Dictionary): return region_f.is_empty() or str(p.region) == region_f)
-	var montres := dans_region.filter(func(p: Dictionary): return garde.call(p, filtre))
-	var colonnes := [
-		{"k": "nom", "t": "JOUEUR", "x": 16.0, "w": 330.0, "tri": true, "desc": false},
-		{"k": "club", "t": "CLUB FORMATEUR", "x": 360.0, "w": 290.0, "tri": true, "desc": false},
-		{"k": "age", "t": "ÂGE", "x": 660.0, "w": 50.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "poste", "t": "POSTE", "x": 740.0, "w": 180.0, "tri": true, "desc": false},
-		{"k": "pot", "t": "POT.", "x": 930.0, "w": 100.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "obs", "t": "OBSERVATIONS", "x": 1070.0, "w": 170.0, "tri": true},
-		{"k": "essai", "t": "ESSAI", "x": 1260.0, "w": 120.0, "tri": true},
-		{"k": "suite", "t": "", "x": 1400.0, "w": 320.0},
-	]
-	var watch := V.cout(ctx, "watch", 500)
-	var trial := V.cout(ctx, "trial", 1000)
-	var recruit := V.cout(ctx, "recruit", 8000)
-	var cellule := func(ligne: Control, col: Dictionary, p: Dictionary, h: float, base: float):
-		var x: float = col.ax
-		var w: float = col.w
-		var a: HorizontalAlignment = col.get("a", HORIZONTAL_ALIGNMENT_LEFT)
-		match str(col.k):
-			"nom": V.cellule_joueur(ctx, ligne, x, h, base, p, w, "")
-			"club": V.texte(ligne, x, base, str(p.clubName), 18, Charte.IVOIRE_2, w, a, 500)
-			"age": V.texte(ligne, x, base, G.n(p.age), 19, Charte.IVOIRE_2, w, a, 500)
-			"poste": V.texte(ligne, x, base, str(p.pos), 19, Charte.IVOIRE, w, a, 500)
-			"pot":
-				var vu := int(p.scouted) > 0
-				V.texte(ligne, x, base, V.potentiel_txt(p) if vu else "?", 21, V.couleur_champ(p, "potential") if vu else Charte.IVOIRE_3, w, a, 700, false)
-			"obs":
-				V.crans(ligne, x, h / 2.0 - 5, int(p.scouted), 3, V.MINUTES, 30, 10)
-				V.texte(ligne, x + 112, base, "%d/3" % int(p.scouted), 18, V.MINUTES if int(p.scouted) > 0 else Charte.IVOIRE_3, 50, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-			"essai":
-				if p.trial: R.pastille(ligne, x, base, "Fait", V.PROGRES, "check", "", 17)
-				else: V.texte(ligne, x, base, "—", 19, Charte.IVOIRE_3, w)
-			"suite":
-				var s := _suite_prospect(p, watch, trial, recruit)
-				if not s.is_empty(): R.pastille(ligne, x, base, str(s[1]), s[2], str(s[3]), "", 17)
-	var cle := func(p: Dictionary, k: String) -> Variant:
-		match k:
-			"nom": return str(p.name)
-			"club": return str(p.clubName)
-			"age": return int(p.age)
-			"poste": return str(p.pos)
-			"pot": return V.valeur(p, "potential") if int(p.scouted) > 0 else -1.0
-			"obs": return int(p.scouted)
-			"essai": return 1 if p.trial else 0
-		return null
-	var table := V.liste(ctx, Rect2(X_LISTE, zone.position.y, L_LISTE, zone.size.y), 62, colonnes, montres, cellule, cle, func(p: Dictionary, _l: Control): _fenetre_prospect(ctx, p), func(p: Dictionary, _r: int): return "FilieresJeune_" + str(p.id).validate_node_name(), "FilieresListe", [], ["obs", true])
-	var defs := [["", "Tous", Charte.IVOIRE, G.n(dans_region.size())], ["zero", "À observer", Charte.IVOIRE_2, G.n(dans_region.filter(func(p: Dictionary): return garde.call(p, "zero")).size())], ["suivis", "Observés", V.MINUTES, G.n(dans_region.filter(func(p: Dictionary): return garde.call(p, "suivis")).size())], ["essai", "Essai fait", V.PROGRES, G.n(dans_region.filter(func(p: Dictionary): return garde.call(p, "essai")).size())]]
-	V.pilules(table, 16, 12, defs, filtre, func(v: Variant):
-		ctx.state.filtre_prospects = str(v)
-		(ctx.reconstruire as Callable).call(), "FilieresFiltre")
-
+## Partenariat, étape suivante et actions d'un jeune (aussi utilisés par l'affichage compact).
 static func _partenariat(ctx: Dictionary, fid: String, nom: String, ferme: bool, prix: int) -> void:
 	if not ferme: V.envoyer(ctx, "academy_partner", {"feederId": fid}, prix, "Partenariat · " + nom)
 
