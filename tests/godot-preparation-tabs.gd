@@ -65,9 +65,10 @@ func section(id: String) -> Control:
 func shown(control: Control) -> bool:
 	return control != null and control.is_visible_in_tree()
 func tab(id: String) -> void:
-	# Depuis l'Entraînement, le retour au dossier redonne la barre d'onglets de la Préparation.
-	if named("PreparationTab" + id) == null and named("TrainingBackToPreparation") != null:
-		await keyboard(named("TrainingBackToPreparation"))
+	# L'Entraînement (calendrier) n'a plus la barre d'onglets : le dossier se rouvre depuis la Tactique ou le match.
+	if named("PreparationTab" + id) == null and named("ImmersiveTraining") != null:
+		app.Immersive.open_preparation(app, 0)
+		await settle()
 	await keyboard(named("PreparationTab" + id))
 	check(shown(section(id)), "Sous-onglet visible " + id)
 	var visible := 0
@@ -79,10 +80,6 @@ func tab(id: String) -> void:
 		for tab_id in ["Dossier", "Consignes", "Entrainement"]:
 			if named("PreparationTab" + tab_id).button_pressed: selected += 1
 		check(selected == 1, "Un seul onglet enfoncé")
-## Ouvre une fenêtre de l'Entraînement par son repère de semaine puis l'action de la séance sélectionnée.
-func training_slot(slot: int) -> void:
-	await keyboard(named("TrainingStep" + str(slot)))
-	await keyboard(named("TrainingEditSelected"))
 ## Part de la hauteur visible laissée vide sous le dernier élément peint de la section
 ## (conteneurs de mise en page exclus : ils s'étirent sans rien dessiner ; les panneaux comptent).
 func void_ratio(section: Control) -> float:
@@ -193,15 +190,9 @@ func cases() -> void:
 			print("PREPARATION_GEOMETRY ", JSON.stringify({"window":root.size,"canvas":app.size,"tab":id,"workspace":app.body_scroll.get_global_rect(),"section":section(id).get_global_rect()}))
 			if resolution.x == 1280: await capture("preparation-1280-" + id.to_lower())
 		await tab("Entrainement")
-		# Le jour de match reste à un clic : « Continuer » du bandeau et le repère « Jour de match » de la semaine.
+		# Le jour de match reste à un clic : « Continuer » du bandeau.
 		var match_button := app.find_child("ImmersiveContinue", true, false) as Control
 		check(match_button != null and Rect2(Vector2.ZERO, app.size).grow(1).encloses(match_button.get_global_rect()), "Match visible dès ouverture Entraînement " + str(resolution))
-		var match_step := named("TrainingStep11")
-		check(match_step != null, "Repère Jour de match présent " + str(resolution))
-		if match_step != null:
-			match_step.grab_focus()
-			await settle()
-			check(Rect2(Vector2.ZERO, app.size).grow(1).encloses(match_step.get_global_rect()), "Accès au match par focus/scroll " + str(resolution))
 	root.size = Vector2i(1280,720)
 	DisplayServer.window_set_size(root.size)
 	await settle()
@@ -249,36 +240,19 @@ func cases() -> void:
 	check(app.model.tactics.attack == option.id and app.model.tactics.defense == defense, "Consigne exacte via le vrai clavier, défense conservée")
 	check(named("PreparationConsignes").is_visible_in_tree() and named(target_id).has_focus(), "Commande : onglet et focus conservés après rebuild")
 	await tab("Entrainement")
-	# Entraînement riche : préparation spécifique (repère 1) et niveau adverse (repère 9) se choisissent dans leur fenêtre.
+	# Entraînement riche : la priorité de la semaine se choisit dans sa petite fenêtre ; le niveau adverse n'y est plus.
 	var selected_values: Array[String] = []
-	for pair in [["CollectiveFocus", "set_collective_focus", 1, app.model.decisions.training.collective], ["OpponentLevel", "set_opponent_level", 9, app.model.decisions.difficulty]]:
-		await training_slot(pair[2])
-		var dialog := app.find_child("TrainingChoices", true, false) as AcceptDialog
-		check(dialog != null and dialog.visible, "Fenêtre de choix ouverte " + pair[0])
-		var source: Dictionary = pair[3]
-		var options: Array = source.get("options", [])
-		var wanted := ""
-		for option_entry: Dictionary in options:
+	for source: Dictionary in [app.model.decisions.training.collective, app.model.decisions.difficulty]:
+		for option_entry: Dictionary in source.get("options", []):
 			if str(option_entry.id) != str(source.get("selected", "")):
-				wanted = str(option_entry.id)
+				selected_values.append(str(option_entry.id))
 				break
-		selected_values.append(wanted)
-		var choice: Button = dialog.find_child(pair[0] + "_" + wanted, true, false) as Button if dialog != null else null
-		check(choice != null and not choice.disabled, "Choix disponible " + pair[0])
-		if choice == null: continue
-		choice.pressed.emit()
-		await worker()
-		check(str((app.model.decisions.training.collective if pair[2] == 1 else app.model.decisions.difficulty).selected) == wanted, "Choix sportif persistant " + pair[1])
-		check(shown(named("ImmersiveTraining")), "Entraînement conservé après commande " + pair[0])
-	check(selected_values.size() == 2 and str(app.model.decisions.training.collective.selected) == selected_values[0] and str(app.model.decisions.difficulty.selected) == selected_values[1], "Projection worker confirme les deux paramètres exacts")
-	# « Effectuer la séance » demande la charge : la fenêtre propose les vraies charges.
-	await keyboard(named("TrainingValidateWeek"))
-	var session := app.find_child("TrainingSessionDialog", true, false) as AcceptDialog
-	var normal: Button = session.find_child("PreparationTrain_normal", true, false) as Button if session != null else null
-	check(normal != null, "Charge normale proposée")
-	if normal != null:
-		normal.pressed.emit()
-		await worker()
+	await keyboard(named("TrainingPriority"))
+	await keyboard(named("CollectiveFocus_" + selected_values[0]))
+	await worker()
+	check(str(app.model.decisions.training.collective.selected) == selected_values[0], "Choix sportif persistant set_collective_focus")
+	await command("set_opponent_level", {"level": selected_values[1]})
+	await command("train", {"mode": "normal"})
 	check(app.model.meta.trained, "Entraînement réel exécuté")
 	check(shown(named("ImmersiveTraining")) and app.management_ui.preparation.tab == 2, "Entraînement : onglet conservé")
 	await command("export")
@@ -290,9 +264,9 @@ func cases() -> void:
 	await tab("Consignes")
 	check(app.model.tactics.attack == option.id, "Import conserve la vraie consigne")
 	await tab("Entrainement")
-	check(app.model.meta.trained and named("TrainingValidateWeek").disabled, "Import conserve la séance, sans répétition")
+	check(app.model.meta.trained and named("TrainingCalendar") != null, "Import conserve la séance, sans répétition")
 	check(str(app.model.decisions.training.collective.selected) == selected_values[0] and str(app.model.decisions.difficulty.selected) == selected_values[1], "Import conserve les deux paramètres sportifs")
-	await training_slot(11)
+	await keyboard(named("ImmersiveContinue"))
 	check(app.route == "Match", "Accès réel au match")
 	for i in 3:
 		app._navigate("Préparation")

@@ -1013,9 +1013,8 @@ func families() -> void:
 	check(week!=null and app.management_ui.preparation.tab==2,"Plan d'entraînement : raccordé à la vraie préparation")
 	if week!=null:
 		await capture("09-entrainement-2560x1440")
-		await click(week.find_child("TrainingBackToPreparation",true,false))
+		app.Immersive.open_preparation(app,0)
 		await settle()
-		check(app.route=="Préparation" and app.management_ui.preparation.tab==0,"Retour au dossier de préparation")
 	for item: Array in FAMILIES:
 		app._navigate(item[0])
 		await settle()
@@ -1190,7 +1189,7 @@ func rich_720_subpages() -> void:
 	check(consignes!=null and consignes.is_visible_in_tree(),"Consignes ouvertes dans la Préparation riche en 720p")
 	rich_720_readable(app.find_child("ImmersivePreparation",true,false) as Control,"Préparation · Consignes")
 	app.management_ui.preparation.tab = 0
-	for tab in 5:
+	for tab in 3:
 		if not app.management_ui.get("immersive_training") is Dictionary: app.management_ui.immersive_training = {}
 		app.management_ui.immersive_training.tab = tab
 		app.Immersive.open_training(app)
@@ -1199,7 +1198,7 @@ func rich_720_subpages() -> void:
 		var training := app.find_child("ImmersiveTraining",true,false) as Control
 		check(training!=null and training.is_visible_in_tree() and app.find_child("CompactRouteArt",true,false)==null,"Entraînement riche en 720p · onglet %d" % tab)
 		rich_720_readable(training,"Entraînement · onglet %d" % tab)
-		if tab in [0,4]: await capture("09-entrainement-%d-1280x720" % tab)
+		if tab == 0: await capture("09-entrainement-%d-1280x720" % tab)
 	app.management_ui.immersive_training.tab = 0
 	app.management_ui.preparation.tab = 0
 	app._navigate("Plan de jeu")
@@ -1265,12 +1264,6 @@ func navigation_flow() -> void:
 	check(match_smallest[0]>=11.0,"Aucun texte sous 11 px dans l’avant-match en 720p · %.1f px · %s « %s »" % [match_smallest[0],match_smallest[1],match_smallest[2]])
 	await key(KEY_LEFT,false,true)
 	check(app.route=="Préparation" and app.management_ui.preparation.tab==2,"Alt gauche retrouve l’onglet Entraînement sélectionné sur place")
-	# Lien local de l'Entraînement riche : repère « Jour de match », puis son action.
-	if await edition_action("TrainingStep11"): await edition_action("TrainingEditSelected")
-	check(app.route=="Match","Le repère Jour de match de l’Entraînement ouvre l’avant-match en 720p")
-	app.management_ui.immersive_training.slot = 0
-	await key(KEY_LEFT,false,true)
-	check(app.route=="Préparation" and app.management_ui.preparation.tab==2 and app.bridge._next_id==command_id,"Le lien local conserve aussi l’onglet et la navigation reste sans commande")
 	root.size = original_size
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	# Le gabarit natif se redimensionne après un délai (cf. resize_shell) : sans cette attente, l'effectif s'ouvre

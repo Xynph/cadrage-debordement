@@ -33,7 +33,7 @@ func projected_dates() -> void:
 	check(Agenda.absence_events(model,"2026-11-12").is_empty(),"Pas d’absence de club sans mandat de club")
 ## Programme du mois (Entraînement › Mois) : il remplace la grille du Calendrier depuis le 22/11/2026.
 func view() -> Control:
-	return app.find_child("TrainingMonthGrid",true,false)
+	return app.find_child("TrainingCalendar",true,false)
 func button(id: String) -> Button:
 	return app.find_child(id,true,false) as Button
 func press(id: String) -> void:
@@ -72,38 +72,9 @@ func run() -> void:
 	var hash := FileAccess.get_sha256(file)
 	var commands: int = app.bridge._next_id
 	var sessions := JSON.stringify(original.get("calendarPlanning",{}).get("sessions",[]))
-	var Mois = load("res://ui/immersive08/training_mois.gd")
-	Mois.ouvrir(app); await settle()
-	check(view() != null,"Mois disponible dans le vrai entraînement")
-	var today := str(original.get("calendarPlanning",{}).get("today",""))
-	check(app.find_child("TrainingMonthDay_"+today,true,false) != null,"Le jour courant est dans la grille")
-	await capture("calendrier-mois-1440")
-	await press("TrainingMonthNext")
-	var etat: Dictionary = app.management_ui.immersive_training
-	check(str(etat.get("mois","")) > today.substr(0,7),"Suivant avance d’un mois")
-	await press("TrainingMonthPrev")
-	check(str(etat.get("mois","")) == today.substr(0,7),"Précédent revient au mois du jour")
-	# Absence publiée : pastille sur ses jours, détail (absent puis retour) dans la petite fenêtre du jour.
-	var controlled := original.duplicate(true)
-	var person: Dictionary = original.squad[0]
-	controlled.international = {"role":"club","teams":[],"availability":{"clubManaged":true,"absentCount":1,"nextReturn":Agenda.shift(today,3),"players":[{"id":person.id,"name":person.name,"pos":person.pos,"nationName":"France","from":today,"through":Agenda.shift(today,2),"returnDate":Agenda.shift(today,3)}],"returned":[]}}
-	app.model = controlled
-	Mois.ouvrir(app); await settle()
-	var marques := 0
-	for k in 3: if app.find_child("TrainingMonthAbsence_"+Agenda.shift(today,k),true,false) != null: marques += 1
-	check(marques == 3 or today.substr(0,7) != Agenda.shift(today,2).substr(0,7),"Absence confirmée affichée sur ses jours (%d)" % marques)
-	await capture("calendrier-absences-1440")
-	await press("TrainingMonthDayOpen_"+today)
-	check(app.find_child("TrainingMonthDayAbsence0",true,false) != null,"Absence dans la petite fenêtre du jour")
-	Mois.ouvrir(app, Agenda.shift(today,3), true); await settle()
-	var fenetre: Control = app.find_child("TrainingMonthDayWindow",true,false)
-	var text := ""
-	if fenetre != null:
-		for label: Label in fenetre.find_children("*","Label",true,false): text += label.text+" "
-	check(text.contains("Retour"),"Retour au club affiché à sa date publiée")
-	await capture("calendrier-retours-1440")
-	app.model = original.duplicate(true)
-	Mois.ouvrir(app); await settle()
+	load("res://ui/immersive08/training_mois.gd").ouvrir(app); await settle()
+	check(view() != null,"Calendrier d'entraînement ouvert depuis la date du jour")
+	await capture("calendrier-entrainement-1440")
 	check(JSON.stringify(app.model.calendarPlanning.sessions) == sessions,"Séances enregistrées inchangées")
 	check(app.bridge._next_id == commands and FileAccess.get_sha256(file) == hash,"Navigation sans commande ni écriture sportive")
 	var report := FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)

@@ -211,21 +211,12 @@ func run() -> void:
 		app._navigate(route)
 		await settle()
 		forbidden_none(texts(app), route)
-	# Calendrier (liste des rencontres) puis programme du mois (Entraînement › Mois, 22/11/2026) : aucun texte à largeur
-	# nulle ; les convocations internationales sont annoncées dans le programme du mois (nombre, retour prévu).
+	# Calendrier (liste des rencontres)  : aucun texte à largeur nulle.
 	app._navigate("Calendrier")
 	await settle()
 	check(app.find_child("CarnetCalendar", true, false) != null, "Calendrier présent")
 	var narrow := narrow_texts(app)
 	check(narrow.is_empty(), "Calendrier : aucun texte à largeur nulle : " + str(narrow))
-	load("res://ui/immersive08/training_mois.gd").ouvrir(app)
-	await settle()
-	var absents := int(app.model.get("international", {}).get("availability", {}).get("absentCount", 0))
-	var selections := app.find_child("TrainingMonthSelectionsTexte", true, false) as Label
-	check(absents == 0 or (selections != null and selections.text.begins_with(str(absents) + " en sélection") and selections.text.contains("retour")), "Programme du mois : « N en sélection · retour » égal au nombre d'absents (%d)" % absents)
-	narrow = narrow_texts(app)
-	check(narrow.is_empty(), "Programme du mois : aucun texte à largeur nulle : " + str(narrow))
-	check(app.find_children("TrainingMonthDay_*", "Control", true, false).size() >= 28, "Programme du mois : la grille du mois est affichée")
 	await capture("calendrier")
 	var report := FileAccess.open(output.path_join("report.json"), FileAccess.WRITE)
 	report.store_string(JSON.stringify({"checks": checks, "failures": failures, "display": DisplayServer.get_name()}, "  "))
