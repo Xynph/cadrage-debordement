@@ -311,6 +311,65 @@ func club_cree_en_match() -> void:
 	salle.queue_free()
 
 
+## Club créé uni (domicile `couleur`, extérieur blanc, alternatif noir).
+func club_uni(couleur: String) -> Dictionary:
+	return club_cree(DOM.merged({"motif": "uni", "c1": couleur}, true), EXT.merged({"motif": "uni", "c1": Maillot.BLANC}, true),
+		ALT.merged({"motif": "uni", "c1": Maillot.NOIR}, true))
+
+
+## Teintes réellement portées en 3D : le jeu dessiné du club créé, l'aplat (skin_safe) d'un club existant.
+func portees(kit: Dictionary) -> Array[Color]:
+	if kit.has("jeu"): return Maillot.dominantes(kit.jeu)
+	var aplat: Array[Color] = [kit.shirt]
+	return aplat
+
+
+## Les deux tenues portées se distinguent, chez lui et en déplacement.
+func lisibles(couleur: String, adverse: Color) -> Array[String]:
+	var confusions: Array[String] = []
+	for chez_lui: bool in [true, false]:
+		var teams := [club_uni(couleur), {"color": adverse.to_html(false)}] if chez_lui else [{"color": adverse.to_html(false)}, club_uni(couleur)]
+		var couleurs: Array[Color] = [Color(couleur), adverse]
+		if not chez_lui: couleurs.reverse()
+		var kits := Kit.resolve_clubs(couleurs, teams)
+		var d := Maillot.distance(portees(kits[0]), portees(kits[1]))
+		if d < Maillot.CONFUSION:
+			confusions.append("%s %s #%s (%.2f)" % [couleur, "reçoit" if chez_lui else "chez", adverse.to_html(false), d])
+	return confusions
+
+
+func tenues_lisibles() -> void:
+	# Cas relevé le 08/12 : rouge uni contre un rouge clair de catalogue, porté en rouge vif en 3D (skin_safe).
+	for cas: Array in [["#c8202f", "#d45054"], ["#741a2b", "#844b46"], ["#ec7420", "#aa8746"]]:
+		var confusions := lisibles(cas[0], Color(cas[1]))
+		check(confusions.is_empty(), "%s contre %s : tenues distinctes en 3D %s" % [cas[0], cas[1], confusions])
+	for chez_lui: bool in [true, false]:
+		var teams := [club_uni("#c8202f"), {"color": "#d45054"}] if chez_lui else [{"color": "#d45054"}, club_uni("#c8202f")]
+		var pair := vue(teams)
+		var view: NativeMatchView = pair[1]
+		var cree := 0 if chez_lui else 1
+		var rouges := 0
+		for entry: Dictionary in view._actors.values():
+			var mats := surfaces(entry.model)
+			var teinte: Color = (mats.Shirt2 as ShaderMaterial).get_shader_parameter("c1") if mats.Shirt2 is ShaderMaterial else (mats.Shirt2 as StandardMaterial3D).albedo_color
+			if Maillot.ecart(teinte, Color("#c8202f")) < Maillot.CONFUSION: rouges += 1
+		check(rouges == 15, "Rouge uni %s le rouge clair : 15 joueurs en rouge, pas 30 (%d)" % ["reçoit" if chez_lui else "chez", rouges])
+		check(chez_lui or str(view._kits[cree].cle) != "domicile", "Rouge uni chez le rouge clair : change de jeu (%s)" % view._kits[cree].get("cle"))
+		liberer(pair)
+	# Balayage : chaque teinte unie de la palette contre chaque couleur de club du catalogue.
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/clubs.json"))
+	var clubs: Array = data.get("clubs", data) if data is Dictionary else (data if data is Array else [])
+	var confusions: Array[String] = []
+	var essais := 0
+	for teinte: Array in Maillot.Blason.PALETTE:
+		for club: Variant in clubs:
+			if club is Dictionary and Color.html_is_valid(str(club.get("color", ""))):
+				essais += 1
+				confusions.append_array(lisibles(str(teinte[1]), Color(str(club.color))))
+	check(essais >= 21 * 20, "Balayage palette × clubs : %d essais" % essais)
+	check(confusions.is_empty(), "Palette unie × clubs : %d tenues confondues %s" % [confusions.size(), confusions.slice(0, 12)])
+
+
 # ---------------------------------------------------------------- rendu (captures, mesure)
 
 func enregistrer(viewport: SubViewport, nom: String) -> void:
@@ -320,6 +379,21 @@ func enregistrer(viewport: SubViewport, nom: String) -> void:
 	DirAccess.make_dir_recursive_absolute(capture_dir)
 	image.save_png(capture_dir.path_join(nom + ".png"))
 	print("CAPTURE ", capture_dir.path_join(nom + ".png"))
+
+
+## Caméra de côté qui cadre les deux équipes.
+func camera_deux(view: NativeMatchView) -> Camera3D:
+	var centres := [Vector3.ZERO, Vector3.ZERO]
+	for entry: Dictionary in view._actors.values():
+		centres[entry.side] += (entry.model as Node3D).global_position / 15.0
+	var milieu: Vector3 = (centres[0] + centres[1]) / 2.0
+	var d: Vector3 = centres[1] - centres[0]
+	var camera := Camera3D.new()
+	view.add_child(camera)
+	camera.global_position = milieu + Vector3(-d.z, 0, d.x).normalized() * 30.0 + Vector3.UP * 12.0
+	camera.look_at(milieu, Vector3.UP)
+	camera.current = true
+	return camera
 
 
 ## Caméra devant (ou derrière) un joueur, à hauteur de poitrine.
@@ -365,13 +439,18 @@ func rendu() -> void:
 			camera.queue_free()
 		liberer(pair)
 	# Vue match (caméra du match) : club créé chez lui puis en déplacement.
-	for cas: Array in [["domicile", [club_cree(), {"color": "#e6c229"}]], ["deplacement", [{"color": "#14284f"}, club_cree()]]]:
+	for cas: Array in [["domicile", [club_cree(), {"color": "#e6c229"}]], ["deplacement", [{"color": "#14284f"}, club_cree()]],
+			["rouge-domicile", [club_uni("#c8202f"), {"color": "#d45054"}]], ["rouge-deplacement", [{"color": "#d45054"}, club_uni("#c8202f")]]]:
 		var pair := vue(cas[1], Vector2i(1600, 900))
 		await enregistrer(pair[0], "match-" + cas[0])
 		var view: NativeMatchView = pair[1]
-		var camera := camera_pres(view, "m3d_%d_8" % (0 if cas[0] == "domicile" else 1), false, 6.0)
+		var camera := camera_pres(view, "m3d_%d_8" % (0 if str(cas[0]).ends_with("domicile") else 1), false, 6.0)
 		await enregistrer(pair[0], "match-%s-rapproche" % cas[0])
 		camera.queue_free()
+		if str(cas[0]).begins_with("rouge"):
+			camera = camera_deux(view)
+			await enregistrer(pair[0], "match-%s-deux-equipes" % cas[0])
+			camera.queue_free()
 		liberer(pair)
 	# Vestiaire.
 	var vp := SubViewport.new()
@@ -401,6 +480,7 @@ func run() -> void:
 	clubs_existants()
 	maillages()
 	club_cree_en_match()
+	tenues_lisibles()
 	if graphique() and not capture_dir.is_empty():
 		await rendu()
 	print("MAILLOTS_3D ", JSON.stringify({"checks": checks, "failures": failures}))

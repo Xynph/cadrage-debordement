@@ -35,11 +35,13 @@ static func resolve(colors: Array[Color]) -> Array[Dictionary]:
 			"marker": away, "outlined_marker": away == ANTHRACITE and away != colors[1]}]
 
 ## Tenues des deux équipes d'après leurs fiches (`teams` du direct) : `resolve` tel quel tant qu'aucun club ne porte de
-## maillot dessiné (tous les clubs existants), sinon le choix du terrain 2D.
+## maillot dessiné (tous les clubs existants), sinon la règle du terrain 2D jugée sur les teintes portées en 3D : un club
+## existant y est habillé de skin_safe(couleur) (rouge clair #d45054 → rouge vif #d41117), c'est elle qui compte.
 static func resolve_clubs(colors: Array[Color], teams: Array) -> Array[Dictionary]:
 	if not teams.any(func(club: Variant) -> bool: return Maillot.porte(club)):
 		return resolve(colors)
-	return resolve_choix(colors, Maillot.tenues_du_match(teams, colors), [_blason(teams, 0), _blason(teams, 1)])
+	var portees: Array[Color] = [skin_safe(colors[0]), skin_safe(colors[1])]
+	return resolve_choix(colors, Maillot.tenues_du_match(teams, portees), [_blason(teams, 0), _blason(teams, 1)])
 
 ## Empreinte des maillots dessinés et blasons des deux équipes ; vide quand aucune n'en porte (clubs existants).
 static func cle_maillots(teams: Array) -> String:
