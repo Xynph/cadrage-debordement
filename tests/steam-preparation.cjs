@@ -59,5 +59,5 @@ for (const needle of ['Godot', 'Node.js', 'SIL Open Font License', 'Quaternius',
   'IA', 'affilié', 'Données personnelles', 'Valve'])
   assert.ok(all.includes(needle), 'crédit manquant : ' + needle);
 assert.doesNotMatch(all, /fictif|montant fictif/i, 'immersion : pas de mention « fictif »');
-assert.match(read('native/godot/main.gd'), /preload\("res:\/\/ui\/credits_view\.gd"\)\.fill\(d\)/);
+assert.match(read('native/godot/main.gd'), /preload\("res:\/\/ui\/credits_view\.gd"\)\.ouvrir\(self\)/);
 console.log('Préparation Steam : réglage d’export, Steamworks inactif, modèles steamcmd et crédits vérifiés.');

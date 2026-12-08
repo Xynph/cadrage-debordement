@@ -407,14 +407,16 @@ func offer_page() -> void:
 ## un clic à côté.
 func offer_pieces(pid: String) -> void:
 	var PetiteFenetre: Variant = load("res://ui/petite_fenetre.gd")
-	for id in ["Transfert_commun_joueur", "Transfert_contrat_masse", "Transfert_commun_budget", "Transfert_contrat_grille", "Transfert_contrat_agent", "Transfert_contrat_role_titulaire", "Transfert_contrat_role_appoint", "Transfert_contrat_demande_salaire", "Transfert_contrat_demande_saisons", "Transfert_contrat_prime_0", "Transfert_contrat_reaction_satisfait"]:
+	# Discussion sujet par sujet (07/12/2026) : le rôle promis est le premier sujet ; la demande (salaire, saisons) se lit
+	# au sujet Salaire (contrôlée après la promesse) ; la prime est un sujet et une ligne du récapitulatif.
+	for id in ["Transfert_commun_joueur", "Transfert_contrat_masse", "Transfert_commun_budget", "Transfert_contrat_grille", "Transfert_contrat_agent", "Transfert_contrat_role_titulaire", "Transfert_contrat_role_appoint", "Transfert_contrat_sujet_prime", "Transfert_contrat_recap_prime", "Transfert_contrat_reaction_satisfait", "Transfert_contrat_envoyer"]:
 		check(node(id) != null, "Négociation : pièce %s affichée" % id)
 	check(node("ContractTransferBudget") == null or not node("ContractTransferBudget").is_visible_in_tree(), "Offre au joueur : plus de phrase « Disponible pour les transferts »")
-	# Rôle promis obligatoire : contrat fermé (aucune case cliquable), donc rien à signer.
+	# Rôle promis obligatoire : contrat fermé (« Envoyer l'offre » grisé), donc rien à signer.
 	await create_timer(.3).timeout
-	var cases := func() -> Array: return app.root_content.find_children("Transfert_contrat_case_*", "Button", true, false)
-	check(node("Transfert_contrat_grille") != null and cases.call().is_empty(), "Sans rôle promis : contrat fermé")
-	check(cases.call().is_empty() and node("RecrutementPageValider") == null, "Sans rôle promis : signature grisée (aucune case cliquable)")
+	var cases := func() -> Array: return app.root_content.find_children("Transfert_contrat_envoyer", "Button", true, false).filter(func(b: Node): return not (b as Button).disabled)
+	check(node("Transfert_contrat_grille") != null and node("Transfert_contrat_envoyer") != null and cases.call().is_empty(), "Sans rôle promis : contrat fermé")
+	check(cases.call().is_empty() and node("RecrutementPageValider") == null, "Sans rôle promis : signature grisée (« Envoyer l'offre » grisé)")
 	var promis := ""
 	# Journal des commandes réellement envoyées au moteur (engine_bridge.sent_commands) à partir d'ici.
 	var envoyees_avant := int(app.bridge._next_id)
@@ -428,10 +430,23 @@ func offer_pieces(pid: String) -> void:
 		await wait_engine()
 		if not cases.call().is_empty(): break
 	await create_timer(.3).timeout
+	# Discussion sujet par sujet (07/12) : la promesse passe au sujet Salaire ; on revient au sujet Rôle pour voir la carte choisie.
+	var sujet_role := node("Transfert_contrat_sujet_roleLien") as Button
+	if sujet_role != null:
+		sujet_role.pressed.emit()
+		for essai in 10:
+			await wait_engine()
+			if node("Transfert_contrat_role_" + promis) != null: break
 	check(not promis.is_empty() and node("Transfert_contrat_role_" + promis) != null and bool(node("Transfert_contrat_role_" + promis).get_meta("choisi", false)), "Un clic promet le rôle (%s)" % promis)
-	var durees := {}
-	for b: Node in cases.call(): durees[str(b.name).get_slice("_", 3)] = true
-	check(not durees.is_empty() and durees.size() == app.root_content.find_children("Transfert_contrat_duree_*", "", true, false).size(), "Rôle promis : champs salaire et durée visibles (une case cliquable par durée : %s)" % str(durees.keys()))
+	if node("Transfert_contrat_sujet_salaireLien") != null:
+		(node("Transfert_contrat_sujet_salaireLien") as Button).pressed.emit()
+		for essai in 10:
+			await wait_engine()
+			if node("Transfert_contrat_salaire_valeur") != null: break
+	var saisons_devis: Array = node("Transfert_contrat_grille").get_meta("saisons", []) if node("Transfert_contrat_grille") != null else []
+	var durees := saisons_devis.filter(func(x): return node("Transfert_contrat_duree_%dLien" % int(x)) != null)
+	check(node("Transfert_contrat_salaire_valeur") != null and not durees.is_empty() and durees.size() == saisons_devis.size(), "Rôle promis : champs salaire et durée visibles (un bouton par durée : %s)" % str(durees))
+	check(node("Transfert_contrat_demande_salaire") != null and node("Transfert_contrat_demande_saisons") != null, "Négociation : sa demande (salaire, saisons) au sujet Salaire")
 	var premiere: Button = cases.call()[0] if not cases.call().is_empty() else null
 	check(premiere != null and not premiere.disabled and premiere.accessibility_name.contains("saison"), "Rôle promis : la proposition part en un clic (%s)" % (premiere.accessibility_name if premiere != null else "—"))
 	var liens := ["Transfert_contrat_etapeLien", "Transfert_contrat_demande_salaireLien", "Transfert_contrat_demande_saisonsLien", "Transfert_contrat_primeLien", "Transfert_contrat_masseLien", "Transfert_contrat_transfertsLien", "Transfert_contrat_agentLien"]
@@ -439,6 +454,8 @@ func offer_pieces(pid: String) -> void:
 	var vus := 0
 	for i in liens.size():
 		var lien := node(liens[i]) as Button
+		# Le détail de la prime est sur sa carte : le sujet Prime s'ouvre d'abord (un clic de navigation).
+		if lien == null and liens[i] == "Transfert_contrat_primeLien" and await press("Transfert_contrat_sujet_primeLien"): lien = node(liens[i]) as Button
 		if lien == null:
 			check(false, "Négociation : %s cliquable" % liens[i])
 			continue
@@ -479,8 +496,9 @@ func offer_pieces(pid: String) -> void:
 ## entouré, coûts immédiat et total (petite fenêtre de la prime) ; un clic sur un cran ou une clause l'applique.
 func offre_guidee(pid: String) -> void:
 	var commandes := int(app.bridge._next_id)
-	for id in ["Transfert_contrat_clause_sans", "Transfert_contrat_prime_0", "Transfert_contrat_clause_basse"]:
-		check(node(id) != null, "Offre guidée : %s affiché" % id)
+	# Discussion sujet par sujet (07/12/2026) : prime et clause se règlent sur leur carte (− / +, saisie), plus en crans.
+	var envoi_prevu := func() -> Dictionary: return node("Transfert_contrat_envoyer").get_meta("envoi", {}) if node("Transfert_contrat_envoyer") != null else {}
+	check(await press("Transfert_contrat_sujet_primeLien") and node("Transfert_contrat_prime") != null and node("Transfert_contrat_prime_plus") != null, "Offre guidée : réglage de la prime affiché")
 	var prime_lien := node("Transfert_contrat_primeLien") as Button
 	check(prime_lien != null, "Offre guidée : prime cliquable (coûts)")
 	if prime_lien != null:
@@ -493,20 +511,25 @@ func offre_guidee(pid: String) -> void:
 	var conseils := 0
 	for n: Node in app.root_content.find_children("Transfert_contrat_conseil_*", "Panel", true, false):
 		if n.get_meta("conseil", false) and not str(n.name).ends_with("salaire"): conseils += 1
-	check(conseils >= 1, "Offre guidée : conseil du recruteur entouré sur la prime ou la clause (%d)" % conseils)
-	var avant: Variant = T.charge_libre(app, pid).get("prime", -1)
-	var cran := node("Transfert_contrat_prime_1Lien") as Button
+	var avant: Variant = envoi_prevu.call().get("prime", -1)
+	var cran := node("Transfert_contrat_prime_plus") as Button
 	if cran != null:
 		cran.pressed.emit()
 		await wait_engine()
-		var apres: Variant = T.charge_libre(app, pid).get("prime", -1)
-		check(str(apres) != str(avant) and node("Transfert_contrat_prime_1") != null and bool(node("Transfert_contrat_prime_1").get_meta("choisi", false)), "Prime : un clic sur un cran change la prime (%s → %s)" % [str(avant), str(apres)])
-	var basse := node("Transfert_contrat_clause_basseLien") as Button
-	check(basse != null, "Clause basse cliquable")
+		var apres: Variant = envoi_prevu.call().get("prime", -1)
+		check(str(apres) != str(avant) and int(node("Transfert_contrat_prime").get_meta("valeur", 0)) == int(apres), "Prime : un clic sur + change la prime (%s → %s)" % [str(avant), str(apres)])
+	check(await press("Transfert_contrat_sujet_clauseLien") and node("Transfert_contrat_clause_sans") != null and node("Transfert_contrat_clause") != null, "Offre guidée : clause (« Sans » et réglage) affichée")
+	for n: Node in app.root_content.find_children("Transfert_contrat_conseil_*", "Panel", true, false):
+		if n.get_meta("conseil", false) and not str(n.name).ends_with("salaire"): conseils += 1
+	check(conseils >= 1, "Offre guidée : conseil du recruteur sur la prime ou la clause (%d)" % conseils)
+	var basse := node("Transfert_contrat_clause_plus") as Button
+	check(basse != null, "Clause : premier montant cliquable")
 	if basse != null:
 		basse.pressed.emit()
 		await wait_engine()
-		check(str(T.charge_libre(app, pid).get("clause", "sans")) != "sans" and node("Transfert_contrat_clause_basse") != null and bool(node("Transfert_contrat_clause_basse").get_meta("choisi", false)), "Clause : un clic choisit la clause basse (%s)" % str(T.charge_libre(app, pid).get("clause", "sans")))
+		var montant := int(envoi_prevu.call().get("clauseMontant", 0))
+		check(montant > 0 and montant == int(node("Transfert_contrat_clause").get_meta("valeur", -1)) and montant == int((node("Transfert_contrat_clause").get_meta("bornes", {}) as Dictionary).get("min", -2)), "Clause : un clic choisit le premier montant (%d)" % montant)
+	await press("Transfert_contrat_sujet_salaireLien")
 	for essai in 10:
 		if node("Transfert_contrat_conseil_salaire") != null: break
 		await wait_engine()
@@ -526,13 +549,23 @@ func conseil_clic(pid: String) -> void:
 	T.approcher(app, pid)
 	for essai in 20:
 		await wait_engine()
+		if node("Transfert_contrat_sujet_salaireLien") != null: break
+	await press("Transfert_contrat_sujet_salaireLien")
+	for essai in 20:
 		if node("Transfert_contrat_conseil_salaire") != null: break
+		await wait_engine()
 	var conseil := node("Transfert_contrat_conseil_salaire")
 	check(conseil != null, "Conseil du recruteur posé sur le salaire (écran rouvert)")
 	if conseil != null:
-		var case_conseil := node(str(conseil.get_meta("case", ""))) as Button
-		check(case_conseil != null and not case_conseil.disabled, "Conseil de salaire : case conseillée cliquable (%s)" % str(conseil.get_meta("case", "")))
+		# Discussion sujet par sujet : le conseil règle le salaire, « Envoyer l'offre » l'envoie (avant : case conseillée).
 		var salaire_conseil := int(conseil.get_meta("salaire", -1))
+		check(await press("Transfert_contrat_conseil_salaireLien"), "Conseil de salaire : raccourci cliquable")
+		var case_conseil: Button = null
+		for essai in 20:
+			case_conseil = node("Transfert_contrat_envoyer") as Button
+			if case_conseil != null and not case_conseil.disabled and int(case_conseil.get_meta("salaire", -1)) == salaire_conseil: break
+			await wait_engine()
+		check(case_conseil != null and not case_conseil.disabled and int(case_conseil.get_meta("salaire", -1)) == salaire_conseil, "Conseil de salaire : offre au salaire conseillé prête à partir (%d)" % salaire_conseil)
 		if case_conseil != null:
 			case_conseil.pressed.emit()
 			var envoyee := {}

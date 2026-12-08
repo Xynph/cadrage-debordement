@@ -202,7 +202,7 @@ static func vignette(joueur: Dictionary, identite: Dictionary, choisi: bool, rel
 	return carte(colonne, action, "RelationshipPortrait_" + str(joueur.get("id", "")), "%s · satisfaction %s" % [nom, str(int(score)) if score is int or score is float else "—"], Charte.IVOIRE if choisi else Charte.FILET, true, choisi)
 
 ## Petite fenêtre visuelle : tous les joueurs suivis en portraits ; un clic choisit et ferme. Échap, ✕ et clic à côté ferment.
-static func fenetre_portraits(app: Control, joueurs: Array, identites: Dictionary, choisi: String, relais: String, choisir: Callable) -> void:
+static func fenetre_portraits(app: Control, joueurs: Array, identites: Dictionary, choisi: String, relais: String, choisir: Callable, intitule: String = "Le groupe") -> void:
 	var calque := Control.new()
 	calque.name = "RelationshipPortraitsWindow"
 	calque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -225,7 +225,7 @@ static func fenetre_portraits(app: Control, joueurs: Array, identites: Dictionar
 	var colonne := C.v(12)
 	panneau.add_child(colonne)
 	var tete := C.h(8)
-	var titre := C.label("Le groupe", 24, Charte.IVOIRE, true, 700)
+	var titre := C.label(intitule, 24, Charte.IVOIRE, true, 700)
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tete.add_child(titre)
 	var croix := G.button("✕", fermer)

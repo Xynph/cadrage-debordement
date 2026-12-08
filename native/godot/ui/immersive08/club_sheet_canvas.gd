@@ -102,6 +102,8 @@ static func invalidate(owner_app: Control, ids: Array = []) -> void:
 	if ids.is_empty():
 		if owner_app.has_meta("club_sheet_cache"): owner_app.remove_meta("club_sheet_cache")
 		if owner_app.has_meta("club_sheet_requested"): owner_app.remove_meta("club_sheet_requested")
+		# Même portée pour les rencontres lues (competition_rencontre.gd).
+		if owner_app.has_meta("match_sheet_cache"): owner_app.remove_meta("match_sheet_cache")
 		return
 	var cache: Dictionary = owner_app.get_meta("club_sheet_cache", {})
 	var requested: String = owner_app.get_meta("club_sheet_requested", "")

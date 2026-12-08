@@ -1,5 +1,5 @@
 'use strict';
-const files=Object.freeze([]),commands=Object.freeze(['youth_development_enable','youth_development_plan']);
+const files=Object.freeze([]),commands=Object.freeze(['youth_development_enable','youth_development_plan','youth_development_plans']);
 // Serialized in the native VM: measurement and routing only, never a growth engine.
 function factory(){
  const POLICY='existing-growth-budget-v1',MAX_ROWS=200,MAX_OBSERVATIONS=6;
@@ -242,11 +242,17 @@ function factory(){
   });
   return {available:true,enabled,canEnable:!enabled&&!s.live&&s.phase==='league',locked,reason:enabled?'':'Activer le suivi pour commencer des références réelles, sans reconstruire le passé.',context:context(s),plans:copy(PLANS),limits:{minAge:15,maxAge:24,maxTracked:MAX_ROWS,maxObservations:MAX_OBSERVATIONS,attributeBonus:4,totalBonus:8},players};
  }
+ // Objectif donné à plusieurs jeunes d'un clic (Suivi des jeunes) : mêmes règles que `youth_development_plan`, jeune par
+ // jeune ; un seul refus annule tout le lot (la carrière est reprise telle quelle par le moteur).
+ function setPlans(s,plans){
+  check(Array.isArray(plans)&&plans.length>=1&&plans.length<=MAX_ROWS&&plans.every(x=>shape(x,['playerId','plan','focus']))&&new Set(plans.map(x=>x.playerId)).size===plans.length,'lot d’objectifs invalide');
+  for(const x of plans)setPlan(s,x.playerId,x.plan,x.focus);
+ }
  function execute(command,payload){
-  const s=state();check(s,'carrière absente');const specific=command==='youth_development_plan'?['playerId','plan','focus']:[];
-  check(['youth_development_enable','youth_development_plan'].includes(command)&&shape(payload,['context','confirmed',...specific])&&shape(payload.context,['season','week','club'])&&payload.confirmed===true,'commande ou paramètres invalides');
+  const s=state();check(s,'carrière absente');const specific=command==='youth_development_plan'?['playerId','plan','focus']:command==='youth_development_plans'?['plans']:[];
+  check(['youth_development_enable','youth_development_plan','youth_development_plans'].includes(command)&&shape(payload,['context','confirmed',...specific])&&shape(payload.context,['season','week','club'])&&payload.confirmed===true,'commande ou paramètres invalides');
   const now=context(s);check(Object.keys(now).every(k=>payload.context[k]===now[k]),'contexte périmé');validate(s);
-  if(command==='youth_development_enable')check(enable(s),'suivi déjà actif');else setPlan(s,payload.playerId,payload.plan,payload.focus);
+  if(command==='youth_development_enable')check(enable(s),'suivi déjà actif');else if(command==='youth_development_plans')setPlans(s,payload.plans);else setPlan(s,payload.playerId,payload.plan,payload.focus);
   validate(s);return {youthDevelopmentAction:{command,playerId:payload.playerId??null,plan:payload.plan??null,cost:0,growthAwarded:0}};
  }
  return {active,enable,setPlan,project,validate,execute,observe,growthShare,installHooks:()=>true};

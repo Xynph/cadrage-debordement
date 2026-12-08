@@ -289,7 +289,9 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
     }
    }
   }
-  const replacements=new Map();if(chosen){for(const c of edition.clubs){const cp=chosen.clubs[c.id];if(cp?.name)replacements.set(c.name,cp.name);}for(const p of identityPlayers(edition)){const pp=playerIdentity(chosen,p.id);if(pp?.name)replacements.set(p.name,pp.name);}for(const c of model.meta.catalogue){if(chosen.clubs[c.id]?.name)replacements.set(c.name,chosen.clubs[c.id].name);}}
+  const replacements=new Map();if(chosen){for(const c of edition.clubs){const cp=chosen.clubs[c.id];if(cp?.name)replacements.set(c.name,cp.name);}for(const p of identityPlayers(edition)){const pp=playerIdentity(chosen,p.id);if(pp?.name)replacements.set(p.name,pp.name);}for(const c of model.meta.catalogue){if(chosen.clubs[c.id]?.name)replacements.set(c.name,chosen.clubs[c.id].name);}
+   // Ancien nom gardé par une carrière créée avant un renommage du registre (world-model.cjs) : présenté par le pack aussi.
+   if(world)for(const [id,name] of Object.entries(model.meta.careerClubNames||{})){const to=chosen.clubs[id]?.name;if(to&&typeof name==='string'&&name)replacements.set(name,to);}}
   if(chosen)for(const c of staff.registry.clubs)for(const p of c.members){const custom=chosen.staff?.[p.id];if(custom?.name)replacements.set(p.name,custom.name);}
   // A career keeps the names it was started with. Texts that quote them follow the pack too, by identifier.
   const carried=(value,sink)=>{
@@ -381,6 +383,8 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   const projectCatalogue=(clubs,pack)=>{const out=walk(clubs,pack,false)||[],rename=pack&&leagues.renamer(databaseFor(pack.meta.databaseId),pack);return rename?rename(out):out;};
   lastRename=leagues.renamer(edition,chosen);
   model.meta.catalogue=projectCatalogue(catalogue,creationPack);
+  // Club gardant un ancien nom (carrière d'avant un renommage) : le pack de la carrière le présente aussi au catalogue.
+  if(world&&chosen&&model.meta.careerClubNames)model.meta.catalogue=model.meta.catalogue.map(c=>Object.hasOwn(model.meta.careerClubNames,c.id)&&chosen.clubs[c.id]?.name?{...c,name:chosen.clubs[c.id].name,...(chosen.clubs[c.id].abbr?{abbr:chosen.clubs[c.id].abbr}:{})}:c);
   const selectedId=pack=>pack?.meta.id??'base';
   for(const [key,clubs,pack] of [['world',worldCatalogue,internationalCreation],['legacy',legacyCatalogue,legacyCreation],['pacific',pacificCatalogue,pacificPack],['japan',japanCatalogue,japanPack],['nationale',nationaleCatalogue,nationalePack],['champ',champCatalogue,champPack]]){
    if(!clubs)continue;

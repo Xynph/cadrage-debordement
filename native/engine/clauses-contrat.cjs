@@ -18,6 +18,16 @@
 //    partir, même s'il refusait (effectif minimum, famille de poste) ; le joueur doit encore accepter son salaire.
 //  - Prix d'ouverture : le vendeur accepte une indemnité un peu sous sa demande (90 à 95 %, tirage sur le joueur et la
 //    saison) et contre-propose ce minimum sinon (interclub-market.cjs).
+//  - Clause à montant libre (« comme FM », demande de Léo du 07/12/2026) : clé `clauseMontant` (€) au lieu du niveau, de
+//    la clause « basse » (plancher) à deux fois la « haute » (plafond), par 10 000 € (arrondi des repères). Remise de
+//    salaire exacte aux trois repères (7, 4, 2 %), linéaire entre eux, nulle au plafond ; repères confondus (plancher de
+//    20 000 €) : la plus forte remise du montant commun. Le contrat garde la forme {niveau, montant…} : niveau = repère le
+//    plus proche (à égalité, le moins cher).
+//  - Club en France (registre du monde, pays FR ; convention collective du rugby professionnel 2026-27, art. 8.3 et
+//    10.2.2, décision de Léo du 07/12/2026) : « clause de départ », somme fixée au contrat, exerçable seulement en fin
+//    de saison (période des mutations d'été de vente-joueurs.json), interdite aux espoirs (moins de 23 ans à la
+//    signature). Seuls les NOUVEAUX contrats à montant libre la portent (p.clauseLiberatoire.depart = true) ; la forme
+//    « niveau » reste acceptée telle quelle (anciens journaux, contrats existants rejoués à l'identique).
 // Signer à l'avance (dernière année de contrat, sans indemnité) : déjà le pré-contrat de calendrier-mutations.cjs.
 // Plafond salarial : déjà dans club-budget.cjs (finance.budget.plafondSalarial / margePlafond), affiché sur l'offre.
 // Fonctions globales de la VM : clausesOffre(p, kind), clausesPreparer(p, kind, payload), clausesFin(), clausesPoser(p,
@@ -29,6 +39,8 @@ function factory(){
  const REGLES=Object.freeze({
   clauses:Object.freeze({haute:Object.freeze({fois:2.5,remise:.02}),moyenne:Object.freeze({fois:1.6,remise:.04}),basse:Object.freeze({fois:1,remise:.07})}),
   arrondiClause:10000,clauseMin:20000,
+  libre:Object.freeze({plafondFois:2,pas:10000}),
+  depart:Object.freeze({ageEspoirMax:22}),
   prime:Object.freeze({part:.15,crans:3,arrondi:1000}),
   ia:Object.freeze({partAvecClause:35,saisonsMin:2.5,saisonsPas:.5,saisonsCrans:5,seuilValeur:1.3,chanceSemaine:30,besoinMin:20,reserveAcheteur:350000,activationsParSaison:1}),
   vendeur:Object.freeze({ouverture:.9,ecart:6,arrondi:1000}),
@@ -43,6 +55,29 @@ function factory(){
   return [{niveau:'sans',montant:0,remise:0},...['haute','moyenne','basse'].map(n=>({niveau:n,montant:Math.max(REGLES.clauseMin,arrondiHaut(v*REGLES.clauses[n].fois,REGLES.arrondiClause)),remise:REGLES.clauses[n].remise}))];
  }
  const remise=niveau=>REGLES.clauses[niveau]?.remise||0;
+ // Clause à montant libre : bornes {min, max, pas} pour une valeur de joueur (plancher = « basse », plafond = 2 × « haute »).
+ function bornesClause(valeur){
+  const m=Object.fromEntries(niveaux(valeur).map(x=>[x.niveau,x.montant]));
+  return {min:m.basse,max:REGLES.libre.plafondFois*m.haute,pas:REGLES.libre.pas};
+ }
+ // Montant libre → {niveau, montant, remise} ; null hors bornes ou hors pas. Repères triés par montant (à montant égal, la
+ // plus forte remise), puis le plafond à remise nulle ; remise exacte sur un repère, linéaire entre deux (4 décimales).
+ function clauseLibre(valeur,montant){
+  const b=bornesClause(valeur);
+  if(!entier(montant)||montant<b.min||montant>b.max||(montant-b.min)%b.pas!==0)return null;
+  const reperes=niveaux(valeur).filter(x=>x.niveau!=='sans').sort((x,y)=>x.montant-y.montant||y.remise-x.remise);
+  const points=reperes.filter((x,i)=>i===0||reperes[i-1].montant!==x.montant).concat([{niveau:null,montant:b.max,remise:0}]);
+  let taux=0;
+  const exact=points.find(x=>x.montant===montant);
+  if(exact)taux=exact.remise;
+  else{
+   const i=points.findIndex(x=>x.montant>montant),a=points[i-1],z=points[i];
+   taux=Math.round((a.remise+(z.remise-a.remise)*(montant-a.montant)/(z.montant-a.montant))*1e4)/1e4;
+  }
+  // Niveau enregistré : repère le plus proche (à égalité, le moins cher, donc le premier dans l'ordre des montants).
+  const proche=reperes.reduce((x,y)=>Math.abs(y.montant-montant)<Math.abs(x.montant-montant)?y:x);
+  return {niveau:proche.niveau,montant,remise:taux};
+ }
  // Crans de prime en plus de la prime de base pour une durée : 0, puis 1/3, 2/3 et 3/3 de 15 % des salaires demandés.
  function crans(demande,semaines,annees){
   const max=REGLES.prime.part*Math.max(0,demande)*Math.max(1,semaines)*Math.max(1,annees),r=REGLES.prime.arrondi;
@@ -50,8 +85,9 @@ function factory(){
   return [...new Set(out)];
  }
  // Salaire minimum accepté (non arrondi) une fois la clause et la prime en plus comptées ; arrondi à la centaine supérieure.
- function minimum(brut,{niveau='sans',extra=0,semaines=SEMAINES_PAYEES,annees=1}={}){
-  const apresClause=brut*(1-remise(niveau));
+ // `taux` : remise d'une clause à montant libre (clauseLibre) ; absent, celle du niveau.
+ function minimum(brut,{niveau='sans',extra=0,semaines=SEMAINES_PAYEES,annees=1,taux}={}){
+  const apresClause=brut*(1-(taux===undefined?remise(niveau):taux));
   const baisse=Math.min(Math.max(0,extra)/(Math.max(1,semaines)*Math.max(1,annees)),REGLES.prime.part*brut);
   return Math.ceil(Math.max(0,apresClause-baisse)/100)*100;
  }
@@ -67,7 +103,7 @@ function factory(){
   const V=REGLES.vendeur,part=V.ouverture+(hash('vendeur|'+id+'|'+saison)%V.ecart)/100;
   return Math.min(demande,arrondiHaut(demande*part,V.arrondi));
  }
- const valide=c=>!!c&&typeof c==='object'&&['haute','moyenne','basse'].includes(c.niveau)&&entier(c.montant)&&c.montant>0&&entier(c.saison)&&entier(c.fin)&&entier(c.club);
+ const valide=c=>!!c&&typeof c==='object'&&['haute','moyenne','basse'].includes(c.niveau)&&entier(c.montant)&&c.montant>0&&entier(c.saison)&&entier(c.fin)&&entier(c.club)&&(c.depart===undefined||c.depart===true);
  const etatValide=e=>!!e&&typeof e==='object'&&e.version===1&&(e.semaine===null||typeof e.semaine==='string')&&Array.isArray(e.activations)&&e.activations.every(a=>a&&entier(a.saison)&&typeof a.playerId==='string'&&entier(a.clubId)&&entier(a.montant));
  // Semaine tirée pour une activation (graine, saison, semaine) : 30 chances sur 1 000.
  const semaineTiree=(graine,saison,semaine)=>hash(graine+':'+saison+':'+semaine+':clause')%1000<REGLES.ia.chanceSemaine;
@@ -83,15 +119,56 @@ function factory(){
   return typeof wageForecastWeeks==='function'?wageForecastWeeks():46;
  }
  const valeur=p=>typeof transferValue==='function'?transferValue(JSON.parse(JSON.stringify(p))):0;
- // Ce que l'écran d'offre lit (model.cjs) : prime de base, crans par durée, clauses avec leur montant et leur effet.
+ // Pays du club joué (registre du monde) ; hors carrière Monde, la France.
+ function paysClub(s=vm()){
+  if(!s)return null;
+  try{
+   if(typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.active==='function'&&CDWorldCareer.active(s)){
+    const r=CDWorldCareer.edition(s)?.registry?.clubs?.find(c=>c.id===s.club);
+    if(typeof r?.country==='string')return r.country;
+   }
+  }catch{}
+  return 'FR';
+ }
+ // Clause de départ (club en France) : fin de saison seulement, jamais pour un espoir.
+ const clauseDepart=()=>paysClub()==='FR';
+ const espoir=p=>Number.isFinite(p?.age)&&p.age<=REGLES.depart.ageEspoirMax;
+ const clauseInterdite=p=>clauseDepart()&&espoir(p);
+ // Fin de saison : jour dans une période des mutations (vente-joueurs.json, mode « fenetres »).
+ function finSaison(jour=typeof venteJour==='function'?venteJour():null){
+  if(!jour||typeof nativeVenteJoueurs==='undefined')return false;
+  const f=nativeVenteJoueurs.fenetre(jour,nativeVenteJoueurs.REGLAGES);
+  return f.mode==='fenetres'&&f.ouverte;
+ }
+ // Ce que l'écran d'offre lit (model.cjs) : prime de base, crans par durée, clauses avec leur montant et leur effet ;
+ // bornes de la prime libre (celles de preparer) et de la clause libre ; club en France : clauseDepart, et clauseInterdite
+ // (sans bornes) pour un espoir.
  function offre(p,kind){
-  const demande=askingWage(p,kind),w=semainesPaie();
-  return {semaines:w,primeBase:contractFee(p,kind),crans:{1:crans(demande,w,1),2:crans(demande,w,2),3:crans(demande,w,3)},partPrime:REGLES.prime.part,clauses:niveaux(valeur(p))};
+  const demande=askingWage(p,kind),w=semainesPaie(),base=contractFee(p,kind),v=valeur(p),interdite=clauseInterdite(p),depart=clauseDepart();
+  return {semaines:w,primeBase:base,crans:{1:crans(demande,w,1),2:crans(demande,w,2),3:crans(demande,w,3)},partPrime:REGLES.prime.part,clauses:niveaux(v),
+   primeBornes:{min:base,max:base+crans(demande,semainesOffre(),3).at(-1),pas:REGLES.prime.arrondi},
+   ...(depart?{clauseDepart:true}:{}),...(interdite?{clauseInterdite:true}:{clauseBornes:bornesClause(v)})};
+ }
+ // Clause à montant libre d'une charge (clé clauseMontant) : contrôlée, ou erreur claire.
+ // `convenue` : clause déjà acceptée par l'agent (signature après accord, comme primeConvenue) : gardée telle quelle même
+ // si la valeur du joueur a bougé depuis ; sa remise est celle du montant ramené dans les bornes du moment.
+ function clauseDeCharge(p,niveau,montant,convenue=false){
+  if(niveau!=='sans')throw Error('Clause invalide : un niveau ou un montant, pas les deux.');
+  if(clauseInterdite(p))throw Error('Pas de clause de départ pour un espoir.');
+  const v=valeur(p);
+  let c=clauseLibre(v,montant);
+  if(!c&&convenue&&entier(montant)&&montant>0){
+   const b=bornesClause(v),borne=Math.min(b.max,Math.max(b.min,b.min+Math.round((montant-b.min)/b.pas)*b.pas)),r=clauseLibre(v,borne);
+   if(r)c={...r,montant};
+  }
+  if(!c){const b=bornesClause(v);throw Error('Clause invalide : de '+b.min+' à '+b.max+' €, par '+b.pas+' €.');}
+  return clauseDepart()?{...c,depart:true}:c;
  }
  // Avant negotiateContract (gestion.cjs) : vérifie prime et clause, puis les rend actives pour ce joueur pendant la commande.
- function preparer(p,kind,payload,primeConvenue){
+ function preparer(p,kind,payload,primeConvenue,clauseConvenue=false){
   const niveau=payload.clause===undefined?'sans':payload.clause;
   if(!NIVEAUX.includes(niveau))throw Error('Offre invalide.');
+  const libre=payload.clauseMontant===undefined?null:clauseDeCharge(p,niveau,payload.clauseMontant,clauseConvenue===true);
   const semaines=semainesOffre(),base=contractFee(p,kind),prime=payload.prime===undefined?base:payload.prime;
   const extra=prime-base;
   if(primeConvenue===undefined){
@@ -101,6 +178,10 @@ function factory(){
   }else if(!entier(primeConvenue)||primeConvenue<0||payload.prime!==undefined&&payload.prime!==primeConvenue){
    throw Error('Offre invalide.');
   }
+  if(libre){
+   actif={id:p.id,kind,niveau:libre.niveau,montant:libre.montant,extra,annees:payload.years,semaines,primeConvenue,taux:libre.remise,...(libre.depart?{depart:true}:{})};
+   return {...actif};
+  }
   const clause=niveaux(valeur(p)).find(x=>x.niveau===niveau);
   actif={id:p.id,kind,niveau,montant:clause.montant,extra,annees:payload.years,semaines,primeConvenue};
   return {...actif};
@@ -109,14 +190,14 @@ function factory(){
  function poser(p,extras,s=vm()){
   if(!p||!s)return false;
   if(!extras||extras.niveau==='sans'){delete p.clauseLiberatoire;return true;}
-  p.clauseLiberatoire={niveau:extras.niveau,montant:extras.montant,saison:s.season,fin:p.contractEnd,club:s.club};
+  p.clauseLiberatoire={niveau:extras.niveau,montant:extras.montant,saison:s.season,fin:p.contractEnd,club:s.club,...(extras.depart===true?{depart:true}:{})};
   return true;
  }
  // Clause en vigueur d'un joueur : la sienne si elle tient à son contrat et à son club, sinon celle dérivée d'un club géré.
  function joueur(p,clubId,s=vm()){
   if(!p||!s)return null;
   const c=p.clauseLiberatoire;
-  if(valide(c)&&c.fin===p.contractEnd&&c.club===clubId)return {niveau:c.niveau,montant:c.montant,saison:c.saison};
+  if(valide(c)&&c.fin===p.contractEnd&&c.club===clubId)return {niveau:c.niveau,montant:c.montant,saison:c.saison,...(c.depart===true?{depart:true}:{})};
   if(clubId===s.club)return null;
   const m=clauseIA(p.id,p.salary,p.contractEnd);return m?{niveau:'ia',montant:m,saison:null}:null;
  }
@@ -125,8 +206,8 @@ function factory(){
   const neuf={version:1,semaine:null,activations:[]};if(ecrire&&s)s.clausesContrat=neuf;return neuf;
  }
  // Un club géré paie la clause d'un joueur du club joué (période des mutations, au plus une par saison).
- // force : tests (ni période ni tirage).
- function activer({force=false}={}){
+ // force : tests (ni période ni tirage) ; jourTest : tests, jour lu pour la fin de saison d'une clause de départ.
+ function activer({force=false,jourTest}={}){
   const s=vm();if(!s||s.live||!s.clubs?.[s.club]||typeof venteNouvelAccord!=='function'||typeof calFenetreAccords!=='function')return null;
   const acc=calFenetreAccords();if(!acc||!acc.reouverture)return null;
   const jour=typeof venteJour==='function'?venteJour():null;
@@ -139,7 +220,7 @@ function factory(){
   if(st.activations.filter(a=>a.saison===s.season).length>=I.activationsParSaison)return null;
   const c=s.clubs[s.club],notes=c.players.map(p=>roleNote(p)).sort((a,b)=>b-a),mediane=notes[Math.floor(notes.length/2)]??0;
   const departs=typeof venteDepartsConclus==='function'?venteDepartsConclus().get(c.id)??null:null;
-  const cands=c.players.map(p=>({p,cl:joueur(p,s.club)})).filter(({p,cl})=>cl&&cl.saison<s.season&&roleNote(p)>=mediane&&
+  const cands=c.players.map(p=>({p,cl:joueur(p,s.club)})).filter(({p,cl})=>cl&&cl.saison<s.season&&(!cl.depart||finSaison(jourTest??jour))&&roleNote(p)>=mediane&&
    !(typeof venteRaisonListe==='function'&&venteRaisonListe(p))&&!(typeof venteGarde==='function'&&venteGarde(p,c,departs))&&cl.montant<=valeur(p)*I.seuilValeur)
    .map(x=>({...x,attrait:valeur(x.p)/x.cl.montant})).sort((a,b)=>b.attrait-a.attrait||(a.p.id<b.p.id?-1:1));
   for(const {p,cl} of cands){
@@ -164,7 +245,7 @@ function factory(){
  }
  function installHooks(){
   globalThis.clausesOffre=(p,kind)=>offre(p,kind);
-  globalThis.clausesPreparer=(p,kind,payload,primeConvenue)=>preparer(p,kind,payload,primeConvenue);
+  globalThis.clausesPreparer=(p,kind,payload,primeConvenue,clauseConvenue)=>preparer(p,kind,payload,primeConvenue,clauseConvenue);
   globalThis.clausesFin=()=>fin();
   globalThis.clausesPoser=(p,extras)=>poser(p,extras);
   globalThis.clauseIA=p=>p?clauseIA(p.id,p.salary,p.contractEnd):null;
@@ -176,7 +257,7 @@ function factory(){
     if(!actif||!p||p.id!==actif.id||kind!==actif.kind)return original.apply(this,arguments);
     const age=p.age>=31&&years===3?1.12:years===1?1.08:years===3?.96:1;
     const brut=askingWage(p,kind)*(.86+(seedHash(p.id)%8)/100)*age*(1+satisfactionWageRate(p,kind));
-    return Math.min(original.apply(this,arguments),minimum(brut,{niveau:actif.niveau,extra:actif.extra,semaines:actif.semaines,annees:years}));
+    return Math.min(original.apply(this,arguments),minimum(brut,{niveau:actif.niveau,extra:actif.extra,semaines:actif.semaines,annees:years,taux:actif.taux}));
    };
    Object.assign(wrapped,original);wrapped.__clauses=true;reservationWage=wrapped;
   }
@@ -191,8 +272,8 @@ function factory(){
   return true;
  }
  return {project(){return null;},validate,execute(){throw Error('Aucune commande de clause.');},installHooks,observe:()=>activer(),activer,clearTransient(){actif=null;},offre,joueur,etat,
-  REGLES,NIVEAUX,niveaux,remise,crans,minimum,clauseIA,vendeurMinimum,semaineTiree,hash};
+  paysClub,clauseDepart,clauseInterdite,espoir,finSaison,REGLES,NIVEAUX,niveaux,remise,bornesClause,clauseLibre,crans,minimum,clauseIA,vendeurMinimum,semaineTiree,hash};
 }
 // Fonctions pures (tests) : mêmes définitions que dans la VM.
 const pur=factory();
-module.exports={files,commands,factory,REGLES:pur.REGLES,NIVEAUX:pur.NIVEAUX,niveaux:pur.niveaux,remise:pur.remise,crans:pur.crans,minimum:pur.minimum,clauseIA:pur.clauseIA,vendeurMinimum:pur.vendeurMinimum,semaineTiree:pur.semaineTiree,hash:pur.hash};
+module.exports={files,commands,factory,REGLES:pur.REGLES,NIVEAUX:pur.NIVEAUX,niveaux:pur.niveaux,remise:pur.remise,bornesClause:pur.bornesClause,clauseLibre:pur.clauseLibre,crans:pur.crans,minimum:pur.minimum,clauseIA:pur.clauseIA,vendeurMinimum:pur.vendeurMinimum,semaineTiree:pur.semaineTiree,hash:pur.hash};

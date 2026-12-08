@@ -115,7 +115,7 @@ static func _ledger(card: Panel, app: Control, ledger: Array, limit: int, key: S
 	var first := _pagination(app, card, ledger.size(), limit, key, largeur)
 	var droite_sorties := largeur - 30.0
 	var droite_entrees := largeur - 250.0
-	var chip_x := largeur - 600.0
+	var chip_x := largeur - (600.0 if largeur < 1700.0 else 900.0)
 	Brique._bloc(card, Rect2(10, 60, largeur - 20, 36), Charte.PANNEAU_2)
 	Brique._etiquette(card, 24, 84, "N°", 60)
 	# Compétition et journée dites une seule fois : en-tête pour la 1re ligne de la page, puis à chaque changement de journée.
@@ -164,29 +164,40 @@ static func _ledger(card: Panel, app: Control, ledger: Array, limit: int, key: S
 		Brique._texte(card, droite_entrees, y + 22, "+"+G.euros(amount) if amount > 0 else G.euros(amount) if amount == 0 else "—", 18, Charte.GAIN if amount > 0 else Charte.IVOIRE_3, 190, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Brique._texte(card, droite_sorties, y + 22, "−"+G.euros(absf(amount)) if amount < 0 else "—", 18, Charte.PERTE if amount < 0 else Charte.IVOIRE_3, 190, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-static func _cash(app: Control, canvas: Control, zone: Rect2, ledger: Array) -> void:
+## Courbe à gauche, totaux et prévision à droite, journal sur toute la largeur (sans la colonne répétée d'avant le 07/12).
+static func _cash(app: Control, canvas: Control, zone: Rect2, ledger: Array, v: Dictionary) -> void:
 	var x := zone.position.x
-	_chart(app, Brique._panneau(canvas, Rect2(x, zone.position.y, zone.size.x, 330), "Solde et mouvements", "FinanceChart"), ledger, zone.size.x)
+	var courbe_w := 1612.0
+	_chart(app, Brique._panneau(canvas, Rect2(x, zone.position.y, courbe_w, 440), "Solde et mouvements", "FinanceChart"), ledger, courbe_w)
 	var incoming := 0.0
 	var outgoing := 0.0
 	for entry: Dictionary in ledger:
 		var amount := float(entry.get("amount",0))
 		incoming += maxf(0.0,amount)
 		outgoing += maxf(0.0,-amount)
-	var totals := Brique._panneau(canvas, Rect2(x, zone.position.y + 346, zone.size.x, 104), "", "FinanceJournalTotals")
+	var droite := zone.size.x - courbe_w - 16.0
+	var totals := Brique._panneau(canvas, Rect2(x + courbe_w + 16.0, zone.position.y, droite, 440), "", "FinanceJournalTotals")
 	var net := incoming - outgoing
 	var details := [["Entrées enregistrées", "+" + G.euros(incoming) if incoming > 0.0 else G.euros(0), Charte.GAIN if incoming > 0.0 else Charte.IVOIRE],
 		["Sorties enregistrées", "−" + G.euros(outgoing) if outgoing > 0.0 else G.euros(0), Charte.PERTE if outgoing > 0.0 else Charte.IVOIRE],
 		["Solde net des mouvements", ("+" if net > 0 else "") + G.euros(net).replace("-", "−"), Charte.GAIN if net > 0.0 else Charte.PERTE if net < 0.0 else Charte.IVOIRE]]
-	var colonne := zone.size.x / 3.0
 	for i in details.size():
-		# Chaque total a l'allure des chiffres cliquables du haut : il ouvre le Budget (recettes et charges de la saison).
-		var total_lien := Brique._zone(totals, Rect2(i * colonne + 6, 6, colonne - 12, 92), func(): F._ouvrir_onglet(app, "budget"), "FinanceTotalLink" + str(i), "Ouvrir · Budget : recettes et charges prévues de la saison")
+		# Chaque total est cliquable : il ouvre le Budget (recettes et charges de la saison).
+		var total_lien := Brique._zone(totals, Rect2(6, 6 + i * 120.0, droite - 12, 114), func(): F._ouvrir_onglet(app, "budget"), "FinanceTotalLink" + str(i), "Ouvrir · Budget : recettes et charges prévues de la saison")
 		F._lier(app, total_lien, F._onglet_cible("budget"), "Ouvrir · Budget")
-		Brique._etiquette(totals, 20 + i * colonne, 34, details[i][0], colonne - 30).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._titre(totals, 20 + i * colonne, 82, details[i][1], 38, details[i][2], colonne - 30).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._etiquette(totals, 24, 42 + i * 120.0, details[i][0], droite - 48).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._titre(totals, 24, 96 + i * 120.0, details[i][1], 44, details[i][2], droite - 48).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Prévision de fin de saison et marge de la semaine : elles étaient dans la colonne de gauche.
+	var px := 24.0
+	var prevue: Variant = v.get("forecast")
+	if prevue != null:
+		px += Pieces.pastille(totals, px, 386, "Fin de saison %s" % U.amount(prevue), "calendar", "FinanceProjectionEnd", "", Pieces.ROUGE if float(prevue) < 0.0 else Pieces.VERT, Charte.PANNEAU_3, func(): F._vers(app, "budget")) + 10.0
+	var marge: Variant = v.get("margin")
+	if marge != null:
+		var texte_marge := ("▲ +" if float(marge) > 0.0 else "▼ " if float(marge) < 0.0 else "") + U.amount(marge) + " / sem."
+		Pieces.pastille(totals, px, 386, texte_marge, "", "FinanceMarginWeek", "", Pieces.ROUGE if float(marge) < 0.0 else Pieces.VERT, Charte.PANNEAU_3, func(): F._vers(app, "budget"))
+	var journal := Brique._panneau(canvas, Rect2(x, zone.position.y + 456, zone.size.x, 100 + F.LEDGER_PAGE * 33 + 14), "Journal des flux", "FinanceLedger")
 	var texte_mouvements := P.plural(ledger.size(), "mouvement conservé", "mouvements conservés")
-	var largeur_mouvements := Pieces.pastille(canvas, x + 4, zone.position.y + 448, texte_mouvements, "", "FinanceLedgerCount")
-	Pieces.info(canvas, x + 4 + largeur_mouvements + 8, zone.position.y + 452, "Un clic sur une ligne ouvre l'écran qui l'explique · le journal ne se confond pas avec la trésorerie du club.", "FinanceLedgerInfo")
-	var journal := Brique._panneau(canvas, Rect2(x, zone.position.y + 484, zone.size.x, 100 + F.LEDGER_PAGE * 33 + 14), "Journal des flux", "FinanceLedger")
+	var largeur_mouvements := Pieces.pastille(journal, 290, 10, texte_mouvements, "", "FinanceLedgerCount")
+	Pieces.info(journal, 290 + largeur_mouvements + 8, 14, "Un clic sur une ligne ouvre l'écran qui l'explique · le journal ne se confond pas avec la trésorerie du club.", "FinanceLedgerInfo")
 	_ledger(journal, app, ledger, F.LEDGER_PAGE, "cash", zone.size.x)

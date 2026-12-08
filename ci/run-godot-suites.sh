@@ -94,6 +94,8 @@ declare -A suite_limits=(
   [tests/godot-fiche-club.cjs]=1200
   # Préparation Node de la carrière Monde (~46 jours) puis Godot : 126 à 221 s mesurés selon le runner.
   [tests/godot-reader-history.cjs]=600
+  # Page d'une rencontre : carrière Monde préparée jusqu'au premier match joué, puis six affiches aux trois tailles.
+  [tests/godot-rencontre.cjs]=900
   [tests/godot-analysis-club-graphics.cjs]=600
   # Préparation Node de la carrière Monde jusqu'au premier match (~60 jours simulés, sauvegarde de ~50 Mo) puis Godot : ~2 à 5 min.
   [tests/native-club-support-ui.cjs]=600

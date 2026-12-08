@@ -1,7 +1,7 @@
 extends RefCounted
-## Finances (direction artistique du 19/11/2026). Synthèse « façon Effectif » (finance_synthese.gd, choix du 22/11) :
-## cinq tuiles-chiffres, trois colonnes de listes à lignes et « Solde sur 12 mois » (trésorerie semaine par semaine).
-## Les autres onglets gardent une colonne de verdict fixe à gauche (verdict, trésorerie, budget de transferts, marge).
+## Finances (direction artistique du 19/11/2026). En-tête commun : onglets chiffrés (finance_onglets.gd, choix B du 07/12),
+## sans colonne répétée. Synthèse « façon Effectif » (finance_synthese.gd, choix du 22/11) : cinq tuiles-chiffres, trois
+## colonnes de listes à lignes et « Solde sur 12 mois » ; Budget « de la recette au résultat » (finance_budget.gd).
 ## Tout montant, ligne ou nom ouvre l'écran qui l'explique ; une semaine du solde ouvre une petite fenêtre visuelle ; aucun or (réservé à Continuer).
 const FocusLater = preload("res://ui/focus_later.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -12,7 +12,7 @@ const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const Traces = preload("res://ui/immersive08/finance_traces.gd")
 const Brique = preload("res://ui/immersive08/finance_briques.gd")
-const Colonne = preload("res://ui/immersive08/finance_colonne.gd")
+const Onglets = preload("res://ui/immersive08/finance_onglets.gd")
 const Journal = preload("res://ui/immersive08/finance_journal.gd")
 const Listes = preload("res://ui/immersive08/finance_listes.gd")
 const OngletBudget = preload("res://ui/immersive08/finance_budget.gd")
@@ -24,12 +24,10 @@ const WAGES_SCOPE_KEY = "immersive08_finance_wages_due"
 const TABS = [["summary","Synthèse"],["cash","Trésorerie"],["wages","Salaires"],["transfers","Transferts"],["budget","Budget"],["clubs","Classement"]]
 ## Mouvements par page du journal (onglet Trésorerie) ; les autres journaux gardent huit lignes.
 const LEDGER_PAGE := 14
-## Largeur de la colonne de verdict et zone de contenu à sa droite (onglets autres que la Synthèse).
-const COLONNE_W := 620.0
-const CONTENU_X := 636.0
-const CONTENU_W := 1612.0
-const HAUT := 150.0
-const BAS := 1230.0
+## Zone de contenu sous les onglets chiffrés.
+const LARGEUR := 2248.0
+const HAUT := 204.0
+const BAS := 1236.0
 const PALIERS := [
 	["Saine", "les recettes couvrent les dépenses"],
 	["Sous tension", "perte chaque semaine, trésorerie positive en fin de saison"],
@@ -167,14 +165,13 @@ static func build(app: Control, canvas: Control) -> void:
 	var finance: Dictionary = U.strategy(app.model).get("finance", {})
 	var ledger: Array = accounts.get("ledger", app.model.get("ledger", []))
 	var verdict_data := verdict(app, accounts, finance)
-	_entete(app, canvas, tab)
+	_entete(app, canvas, tab, accounts, finance, verdict_data)
 	if tab == "summary":
 		_synthese(app, canvas, accounts, finance, ledger, verdict_data)
 		return
-	Colonne._colonne(app, canvas, accounts, finance, ledger, verdict_data, tab)
-	var zone := Rect2(CONTENU_X, HAUT, CONTENU_W, BAS - HAUT)
+	var zone := Rect2(0, HAUT, LARGEUR, BAS - HAUT)
 	match tab:
-		"cash": Journal._cash(app, canvas, zone, ledger)
+		"cash": Journal._cash(app, canvas, zone, ledger, verdict_data)
 		"wages": Listes._wages(app, canvas, zone, finance)
 		"transfers": Listes._transfers(app, canvas, zone, ledger)
 		"clubs": Listes._clubs(app, canvas, zone, accounts)
@@ -192,23 +189,18 @@ static func hospitality(parent: Node, rectangle: Rect2) -> void:
 	parent.add_child(image)
 	D.place(image, rectangle)
 
-static func _entete(app: Control, canvas: Control, tab: String) -> void:
+static func _entete(app: Control, canvas: Control, tab: String, accounts: Dictionary, finance: Dictionary, v: Dictionary) -> void:
 	Brique._titre(canvas, 4, 52, "FINANCES", 62, Charte.IVOIRE, 520).add_theme_font_override("font", Charte.TITRE_FICHE)
 	var semaine := int(app.model.meta.get("week",0)) + 1
-	var etat := "bilan de la saison" if app.model.meta.get("phase","") == "ended" else "chiffres arrêtés à la semaine %d" % semaine
-	Brique._texte(canvas, 300, 50, "Saison %s · %s" % [G.season_label(app.model.meta.get("season",1)), etat], 21, Charte.IVOIRE_2, 1100)
-	D.line(canvas, Vector2(0, 134), Vector2(2248, 134), Charte.FILET)
+	var etat := "bilan de la saison" if app.model.meta.get("phase","") == "ended" else "sem. %d" % semaine
+	Brique._texte(canvas, 300, 50, "Saison %s · %s" % [G.season_label(app.model.meta.get("season",1)), etat], 22, Charte.IVOIRE_2, 1100)
 	var clavier := Clavier.new()
 	clavier.ouvrir = func(cle: String): _ouvrir_onglet(app, cle)
 	clavier.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for i in TABS.size():
 		if TABS[i][0] == tab: clavier.courant = i
 	canvas.add_child(clavier)
-	var largeur := 226.0
-	for i in TABS.size():
-		var cle: String = TABS[i][0]
-		var id := "FinanceTab_" + cle
-		Brique._bouton(canvas, Rect2(i * (largeur + 6), 80, largeur, 54), TABS[i][1].to_upper(), func(): _ouvrir_onglet(app, cle), "onglet", "", id, cle == tab)
+	Onglets.barre(app, canvas, TABS, tab, Onglets.chiffres(app, accounts, finance, v), int(v.palier), func(cle: String): _ouvrir_onglet(app, cle))
 
 # ---- Synthèse -----------------------------------------------------------------------------------------------
 
