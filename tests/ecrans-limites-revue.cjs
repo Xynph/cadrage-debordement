@@ -149,7 +149,7 @@ test('Monde : le dossier montre le club d’accueil et la provenance du prêt en
 
 test('Câblage des confrontations : la ligne sous le bilan reçoit la prochaine date et le stade', () => {
   const source = sourceGodot('club_sheet_canvas.gd');
-  assert.match(source, /func _rivalry_panel\(\)[\s\S]*?if played > 0 and upcoming is Dictionary:\n\s*var stade: Variant = upcoming\.get\("stadium"\)\n\s*pied = _date\(upcoming\.get\("date"\), upcoming\.get\("kickoffLocal"\)\)\n\s*if stade is String and not stade\.is_empty\(\): pied \+= " · " \+ stade\n\s*D\.text\(panel, 24, 400, pied,/);
+  assert.match(source, /func _rivalry_panel\(\)[\s\S]*?if played > 0 and upcoming is Dictionary:\n\s*var stade: Variant = upcoming\.get\("stadium"\)\n\s*pied = _date\(upcoming\.get\("date"\), upcoming\.get\("kickoffLocal"\)\)\n\s*if stade is String and not stade\.is_empty\(\): pied \+= " · " \+ stade\n\s*D\.text\(panel, 332, 264, pied,/);
 });
 
 test('Monde : Biarritz–Nice ouvre la Pro D2 à 19 h', () => {

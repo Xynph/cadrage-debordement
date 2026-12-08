@@ -576,14 +576,15 @@ static func archives(model: Dictionary) -> Array:
 	return out
 
 ## Archives restreintes par média (`filtre`, « » = tous) et par titre (`recherche`, sans accent ni casse), sur TOUTES les semaines :
-## les semaines sans article restant disparaissent, la pagination s'applique ensuite.
-static func filtrer(archives: Array, filtre: String, recherche: String) -> Array:
+## les semaines sans article restant disparaissent, la pagination s'applique ensuite. `rubrique` (« » = toutes) : Match, Terrain…
+static func filtrer(archives: Array, filtre: String, recherche: String, rubrique: String = "") -> Array:
 	var q := _sans_accent(recherche.strip_edges().to_lower())
 	var out: Array = []
 	for s: Dictionary in archives:
 		var gardes: Array = []
 		for a: Dictionary in s.articles:
 			if filtre != "" and str(a.get("journaliste", {}).get("outlet", "")) != filtre: continue
+			if rubrique != "" and str(a.get("rubrique", "")) != rubrique: continue
 			if q != "" and not _sans_accent(str(a.titre).to_lower()).contains(q): continue
 			gardes.append(a)
 		if gardes.is_empty(): continue

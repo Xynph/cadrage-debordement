@@ -20,19 +20,14 @@ func aide_sous_clic_tenu() -> void:
 		if not dossier.is_empty(): DirAccess.remove_absolute(dossier.path_join("banc-essai.json"))
 	app.model.get("meta", {}).erase("leagueBenchmark")
 	app._navigate("Réglages"); await settle()
-	var tabs := app.find_child("PreferencesTabs", true, false) as TabContainer
-	check(tabs != null, "Page Réglages ouverte pour le clic tenu")
-	if tabs == null: return
+	var page := app.find_child("PreferencesPage", true, false) as Control
+	check(page != null, "Page Réglages ouverte pour le clic tenu")
+	if page == null: return
 	var attente := Time.get_ticks_msec() + 5000
 	while not app.waiting and Time.get_ticks_msec() < attente: await process_frame
 	check(app.waiting and app.last_command == "league_benchmark", "Vraie mesure de la machine en cours")
-	var barre := tabs.get_tab_bar()
-	var onglet: Vector2 = barre.get_global_transform() * barre.get_tab_rect(2).get_center()
-	await appui_souris(onglet, true); await appui_souris(onglet, false)
-	check(tabs.current_tab == 2, "Clic réel sur l'onglet Affichage")
-	await settle()
 	var bouton := app.find_child("PreferencesCoachHelp", true, false) as Button
-	check(bouton != null and bouton.is_visible_in_tree(), "Aide du coach visible dans l'onglet Affichage")
+	check(bouton != null and bouton.is_visible_in_tree(), "Aide du coach visible dans la page Réglages")
 	if bouton == null: return
 	var defilement: Node = bouton.get_parent()
 	while defilement != null and not defilement is ScrollContainer: defilement = defilement.get_parent()
@@ -48,8 +43,8 @@ func aide_sous_clic_tenu() -> void:
 	await appui_souris(point, false)
 	await settle(); await settle()
 	check(app.coach.visible and app.coach.expanded, "Aide du coach tenue pendant la mesure : l'aide s'ouvre au relâchement")
-	var apres := app.find_child("PreferencesTabs", true, false) as TabContainer
-	check(apres != null and apres.current_tab == 2, "Après la mesure, la page Réglages garde l'onglet Affichage choisi")
+	var apres := app.find_child("PreferencesPage", true, false) as Control
+	check(app.route == "Réglages" and apres != null, "Après la mesure, la page Réglages reste affichée")
 	app.coach.close(); await settle()
 func corps() -> void:
 	await aide_sous_clic_tenu()

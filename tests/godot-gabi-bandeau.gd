@@ -217,7 +217,9 @@ func bandeau_bureau(zone: Control, topbar: Control) -> void:
 	check(coach._adjoint_actif(), "Bureau : Gabi reste actif (bulle, conseil) via Gabi en pied")
 	var search: Control = topbar.find_child("ImmersiveSearch", true, false)
 	var date: Control = topbar.find_child("ImmersiveCalendarDate", true, false)
-	check(search != null and search.is_visible_in_tree() and search.size.x >= 293.0 * C.density, "Bureau : recherche entière (%d px)" % search.size.x)
+	# Club à plafond ou quota : les jauges sont dans la barre et la recherche est repliée en loupe.
+	var jauges: bool = topbar.find_child("ImmersiveGauges", true, false) != null
+	check(search != null and search.is_visible_in_tree() and (bool(search.get_meta("repliee", false)) if jauges else search.size.x >= 293.0 * C.density), "Bureau : recherche entière, ou loupe avec les jauges (%d px)" % search.size.x)
 	check(date != null and date.is_visible_in_tree() and date.get_global_rect().position.x > search.get_global_rect().end.x, "Bureau : date lisible, à droite de la recherche")
 	check(topbar.get_global_rect().grow(1).encloses(search.get_global_rect()) and topbar.get_global_rect().grow(1).encloses(date.get_global_rect()), "Bureau : recherche et date dans le bandeau")
 	check(app.header_date != null and not str(app.header_date.text).is_empty(), "Bureau : date affichée")
