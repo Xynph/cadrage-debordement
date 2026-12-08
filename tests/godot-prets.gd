@@ -208,5 +208,34 @@ func run() -> void:
 				check(rappel == null and found("PretsSansRetour") != null, "Sans clause : pas de bouton, la raison en pastille")
 				await click_id("PretsFenetreFermer")
 				check(found("PretsFenetre") == null, "La fenêtre se ferme")
+	# Trois des nôtres dans le même club : tous cliquables, et ce club reste en première page pour chaque joueur.
+	await onglet()
+	var vue: Dictionary = Prets.lue(app)
+	var suivis: Array = vue.get("prets", [])
+	if suivis.is_empty():
+		check(false, "Un prêt en cours pour le cas « trois chez eux »")
+	else:
+		var modele: Dictionary = suivis[0]
+		for n in 2:
+			var copie := modele.duplicate(true)
+			copie.id = "copie-%d" % n
+			suivis.append(copie)
+		app._render(false)
+		await settle(12)
+		var ids: Array = [str(modele.id), "copie-0", "copie-1"]
+		var vus := 0
+		for id: String in ids:
+			var b := found("PretsPrete_" + id)
+			if b != null and Rect2(Vector2.ZERO, Vector2(root.size)).encloses(b.get_global_rect()): vus += 1
+		check(vus == 3, "Trois prêtés du même club à l'écran (%d)" % vus)
+		await capture("trois")
+		var absents := 0
+		var essayes := 0
+		for p: Dictionary in vue.joueurs:
+			if essayes >= 8 or found("PretsJoueur_" + str(p.id).validate_node_name()) == null: continue
+			essayes += 1
+			await click_id("PretsJoueur_" + str(p.id).validate_node_name())
+			if found("PretsPrete_" + str(modele.id)) == null: absents += 1
+		check(absents == 0, "Le suivi reste en première page quel que soit le joueur choisi (%d absences)" % absents)
 	print("PRETS %d controles, %d echec" % [checks, failures.size()])
 	quit(1 if not failures.is_empty() else 0)

@@ -33,7 +33,7 @@ const X_NOTRES := 1500.0
 
 const DIVISIONS := {"elite": ["ÉLITE", Color("ecca35")], "accession": ["ACCESSION", Color("4da3ff")], "nationale": ["FÉDÉRALE", Color("a47cff")]}
 const AVIS := {"titulaire": ["TITULAIRE PROBABLE", Color("3fcf7e"), 0], "rotation": ["EN ROTATION", Color("ecca35"), 1], "appoint": ["DOUBLURE", Color("ff5d57"), 2]}
-const BLOCAGES := {"date": "DATE PASSÉE", "complet": "COMPLET", "quota": "QUOTA ATTEINT", "place": "PAS DE PLACE", "interet": "PAS INTÉRESSÉ"}
+const BLOCAGES := {"date": "DATE PASSÉE", "complet": "COMPLET", "quota": "QUOTA ATTEINT", "place": "PAS DE PLACE", "interet": "PAS INTÉRESSÉ", "refus": "IL REFUSE"}
 const MOTIFS := {"blesse": "BLESSÉ", "contrat": "SANS CONTRAT", "feuille": "DANS LES 23", "prete": "DÉJÀ PRÊTÉ"}
 
 var app: Control
@@ -275,9 +275,9 @@ func _clubs_listes(joueur: Dictionary, par_page: int) -> Array:
 		if not division.is_empty() and str(c.division) != division: continue
 		var reponse: Dictionary = reponses.get(str(int(c.id)), {})
 		var ligne := {"club": c, "reponse": reponse, "rang": _rang_club(int(c.id))}
-		if not reponse.is_empty() and reponse.get("blocage") == null: libres.append(ligne)
-		elif not _prets_de(int(c.id)).is_empty(): hotes.append(ligne)
-		elif tous: libres.append(ligne)
+		# Un club qui a des nôtres reste en première page quel que soit le joueur choisi (suivi, rappel).
+		if not _prets_de(int(c.id)).is_empty(): hotes.append(ligne)
+		elif tous or (not reponse.is_empty() and str(reponse.get("blocage")) in ["<null>", "refus"]): libres.append(ligne)
 	var ordre := func(a: Dictionary, b: Dictionary) -> bool:
 		var ba: bool = a.reponse.get("blocage") != null
 		var bb: bool = b.reponse.get("blocage") != null
@@ -391,10 +391,11 @@ func _rangee_club(panneau: Control, ligne: Dictionary, joueur: Dictionary, y: fl
 	var notres := _prets_de(id)
 	var x := X_NOTRES - 12.0
 	var place_libre := rangee.size.x / C.density - x
-	for k in mini(notres.size(), 2):
-		var l := (place_libre - 8.0) / mini(notres.size(), 2)
-		_prete(rangee, notres[k], Rect2(x + k * (l + 4.0), m - 33, minf(l, 360.0), 66))
-	if notres.size() > 2: R.pastille(rangee, X_NOTRES - 12, h - 4, "+ %d" % (notres.size() - 2), Charte.IVOIRE_2, "", "PretsAutres", 14)
+	if notres.size() == 1: _prete(rangee, notres[0], Rect2(x, m - 33, minf(place_libre - 8.0, 360.0), 66))
+	else:
+		# Plusieurs des nôtres : un visage cliquable chacun, tous à l'écran (nom dans la fenêtre de suivi).
+		var pas := minf(74.0, (place_libre - 8.0) / maxf(1.0, notres.size()))
+		for k in notres.size(): _prete_visage(rangee, notres[k], Rect2(x + k * pas, m - 33, pas - 4.0, 66))
 	if notres.is_empty(): D.text(rangee, X_NOTRES - 12, m + 8, "—", 22, C.MUTED, 600, 40).name = "PretsPersonne"
 	rangee.poser_voile()
 
@@ -416,6 +417,16 @@ func _prete(rangee: Control, l: Dictionary, zone: Rect2) -> void:
 		for note: Variant in notes.slice(maxi(0, notes.size() - 2)):
 			x += _note(bouton, x, base - 23, float(note)) + 6.0
 		if _peu_joue(l): R.pastille(bouton, x, base, "PEU", R.ORANGE, "", "PretsPeu", 15)
+
+## Un des nôtres parmi plusieurs : visage seul, point de couleur s'il est blessé, rappelé ou peu utilisé.
+func _prete_visage(rangee: Control, l: Dictionary, zone: Rect2) -> void:
+	var bouton := _lien(rangee, zone, "PretsPrete_" + str(l.id), "Suivi du prêt · " + str(l.get("nom", "")), func(): state.pret_fiche = str(l.id); app._render(false), rangee)
+	var cote := minf(56.0, zone.size.x - 4.0)
+	var fiche: Variant = l.get("fiche")
+	if fiche is Dictionary: _visage(bouton, Rect2((zone.size.x - cote) / 2.0, (66.0 - cote) / 2.0, cote, cote), fiche, "PretsPreteVisage", false).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var blesse := fiche is Dictionary and int(fiche.get("injury", 0)) > 0
+	var couleur: Variant = Color("4fd1c5") if str(l.get("statut", "")) == "rappele" else (R.ROUGE if blesse else (R.ORANGE if _peu_joue(l) else null))
+	if couleur != null: D.rect(bouton, Rect2(zone.size.x - 16.0, 2, 14, 14), couleur, 7).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 ## « Peu » de temps de jeu : moins de 30 minutes par match de son club d’accueil, après deux matchs.
 static func _peu_joue(l: Dictionary) -> bool:

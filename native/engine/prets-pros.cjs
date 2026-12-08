@@ -213,9 +213,12 @@ function factory(){
  function destination(s,st,p,c,jour){
   const div=division(s,c.id),t=tempsPromis(s,c,p),q=quotas(s,st,s.club,c.id);
   const interet=hash(st.graine+'|'+s.season+'|'+(s.worldMode?.week??s.round)+'|'+p.id+'|'+c.id)%100;
-  const blocage=jour>limite(s,div)?'date':places(s,c)<=0?'complet':!q.ok?'quota':!t?'place':interet<REGLES.offres.seuilInteret?'interet':null;
+  const ferme=jour>limite(s,div)?'date':places(s,c)<=0?'complet':!q.ok?'quota':!t?'place':interet<REGLES.offres.seuilInteret?'interet':null;
+  // Le joueur peut dire non : annoncé avant le dépôt, jamais découvert après.
+  const refus=ferme?null:reponseJoueur(s,p,{club:c.id,temps:t.id});
+  const blocage=ferme||(refus?'refus':null);
   const clause=!blocage&&interet>=REGLES.seuilClauseRappel;
-  return {division:div,temps:t?.id??null,partPreteur:t?100-t.partAccueil:null,blocage,
+  return {division:div,temps:t?.id??null,partPreteur:t?100-t.partAccueil:null,blocage,refus,
    rappel:clause&&allersRetours(s,{de:s.club,vers:c.id}),rappelDoublons:clause,quotas:q};
  }
  const accueillants=s=>s.clubs.filter(c=>c.id!==s.club&&francaise(s,c.id));
@@ -226,9 +229,8 @@ function factory(){
   check(eligible(s,st,p),raisonEligible(s,st,p)+'.');
   check(c&&c.id!==s.club&&francaise(s,c.id),'club d’accueil hors de France.');
   const d=destination(s,st,p,c,jour);
+  check(!d.refus,p.name+' refuse : il '+d.refus+'.');
   check(!d.blocage,RAISONS_BLOCAGE[d.blocage]+'.');
-  const refus=reponseJoueur(s,p,{club:c.id,temps:d.temps});
-  check(!refus,p.name+' refuse : il '+refus+'.');
   const neuf=etatPrets(s,true);ouvrirSaison(s,neuf);
   signer(s,neuf,p,c.id,d,jour);
   return {ok:true};

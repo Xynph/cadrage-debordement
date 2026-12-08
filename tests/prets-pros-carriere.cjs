@@ -127,11 +127,13 @@ test('Écran Prêts : lecture seule, joueur déposé sur un club, suivi et journ
     let choix = null, refuse = null;
     for (const [id, par] of Object.entries(feuille.reponses)) for (const [club, r] of Object.entries(par)) {
       if (!r.blocage && !choix && accepte(id, Number(club), r.temps)) choix = { id, club: Number(club), r };
-      if (r.blocage && !refuse) refuse = { id, club: Number(club) };
+      if (r.blocage === 'refus' && !refuse) refuse = { id, club: Number(club) };
+      // Un club montré ouvert ne mène jamais à un refus du joueur après le dépôt.
+      if (!r.blocage) assert.ok(accepte(id, Number(club), r.temps), `${id} refuserait le club ${club} pourtant ouvert`);
     }
     assert.ok(choix && refuse);
     const non = jeu.brut('pret_pro_conclure', { playerId: refuse.id, club: refuse.club });
-    assert.equal(non.ok, false);
+    assert.equal(non.ok, false); assert.match(non.error, /refuse/);
     assert.equal(jeu.bridge.vm.run('S.pretsPros===undefined'), true, 'un refus n’écrit rien');
     jeu.call('pret_pro_conclure', { playerId: choix.id, club: choix.club });
     const J = JSON.stringify(choix.id);
