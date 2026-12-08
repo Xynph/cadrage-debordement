@@ -16,7 +16,7 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const JaugeAnneau = preload("res://ui/jauge_anneau.gd")
 
 const COULEURS := {"abonnes": Charte.MORAL, "familles": Charte.CONDITION, "amateurs": Charte.REPOS, "connectes": Charte.CONFIANCE,
-	"partenaires": Charte.INTENSIF, "occasionnels": Charte.GRIS_VERT}
+	"partenaires": Charte.INTENSIF, "occasionnels": Charte.ATTRIBUT_55}
 const ICONES := {"resultats": "trophy", "classement": "rating", "prix": "money", "proximite": "home", "formation": "school", "image": "globe", "accueil": "star"}
 const IMPORTANCE := ["", "Secondaire", "Souhaitée", "Importante", "Indispensable"]
 const PLAN_ICONES := {"rank": "trophy", "wins": "trophy", "points": "rating", "cash": "money", "youth": "school"}
@@ -276,73 +276,6 @@ static func fenetre_groupe(app: Control, data: Dictionary, id: String, public: C
 	attente_ligne.add_child(pastille_reaction(att.get("reaction")))
 	var attente_lien := ligne("SupportersFenetreAttente", [[attente_ligne, 0]], func(): _ouvrir_attente(app, data, att, public), 64)
 	Visuel.petite_fenetre(app, "SupportersFenetreGroupe", str(seg.label), [haut, attente_lien])
-
-## Onglet Supporters : anneau (humeur au centre, clic = « Le public ») et une ligne par groupe qui réunit part,
-## attente, importance et réaction ; un clic sur une ligne ou une tranche ouvre la petite fenêtre du groupe.
-static func tribunes(app: Control, page: Container, data: Dictionary, public: Callable) -> void:
-	var segments: Array = data.get("segments", [])
-	if segments.is_empty(): return
-	# Panneau de la charte (PANNEAU, rayon 18, ombre) : plus la feuille papier, depuis l'ossature de la Stratégie (30/11).
-	var cadre := PanelContainer.new()
-	C.fill(cadre)
-	cadre.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PANNEAU, 22))
-	page.add_child(cadre)
-	var carte := C.v(14)
-	cadre.add_child(carte)
-	carte.name = "SupportersTribunes"
-	var tete := C.h(14)
-	carte.add_child(tete)
-	var titre := Tuile.titre_bloc("Les tribunes")
-	C.fill(titre)
-	tete.add_child(titre)
-	tete.add_child(_petit_chiffre("people", G.n(data.get("crowd", 0)), "SPECTATEURS PAR MATCH"))
-	var corps := C.h(36)
-	carte.add_child(corps)
-	var pie := Camembert.new(segments, 330, true)
-	pie.name = "SupportersAnneau"
-	var r := reaction(data.get("mood"))
-	pie.centre_haut = "—" if data.get("mood") == null else str(int(data.mood))
-	pie.centre_bas = str(r[0]).to_upper()
-	pie.couleur_centre = r[1]
-	pie.choisir = func(i: int): fenetre_groupe(app, data, str(segments[i].id), public)
-	pie.choisir_centre = public
-	corps.add_child(pie)
-	var tableau := C.v(2)
-	tableau.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tableau.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	corps.add_child(tableau)
-	# Attente en colonne extensible (le libellé entier tient en 1280), groupe en largeur fixe.
-	tableau.add_child(entete([["Groupe", 330], ["Part", 200], ["Attente", 0], ["Importance", 170], ["Réaction", 180]]))
-	for s: Dictionary in segments:
-		var id := str(s.id)
-		var e := _attente(data, id)
-		var nom := C.h(10)
-		nom.add_child(carre(id))
-		nom.add_child(_texte(str(s.label), 22))
-		var part := C.h(10)
-		var barre := _BarrePart.new(float(s.share), couleur(id))
-		part.add_child(barre)
-		part.add_child(_texte("%d %%" % int(s.share), 22, couleur(id), 700))
-		var attente := C.h(10)
-		attente.add_child(C.icon(ICONES.get(str(e.get("kind", "")), "target"), 24, Charte.IVOIRE_2))
-		attente.add_child(_texte(str(e.get("label", "—")), 19, Charte.IVOIRE))
-		var rangee := ligne("SupportersGroupe_" + id, [[nom, 330], [part, 200], [attente, 0], [importance(int(e.get("importance", 0)), 130), 170], [pastille_reaction(e.get("reaction")), 180]], func(): fenetre_groupe(app, data, id, public), 60)
-		rangee.tooltip_text = "%s · %s" % [str(s.label), str(e.get("label", "—"))]
-		tableau.add_child(rangee)
-
-## Barre horizontale de la part d'un groupe (rail sombre, remplissage de la couleur du groupe).
-class _BarrePart extends Control:
-	var part := 0.0
-	var teinte := Charte.IVOIRE
-	func _init(valeur: float = 0.0, couleur_barre: Color = Charte.IVOIRE) -> void:
-		part = clampf(valeur / 100.0, 0.0, 1.0)
-		teinte = couleur_barre
-		custom_minimum_size = Vector2(C.px(110), C.px(12))
-		size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Charte.PANNEAU_3)
-		draw_rect(Rect2(0, 0, size.x * part, size.y), teinte)
 
 static func _petit_chiffre(icone: String, valeur: String, legende: String) -> HBoxContainer:
 	var l := C.h(10)

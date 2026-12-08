@@ -479,50 +479,28 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 		lignes[2].add_child(bouton)
 	if season_over: lignes[2].add_child(Tuile.pastille("Saison terminée", Charte.GRIS_VERT, "clock"))
 
+## Stratégie · Supporters « Le stade vu d'en haut » (maquette B, 08/12/2026, strategy_supporters.gd) ; les décisions
+## restent appliquées ici, au clic.
+const StadeSupporters = preload("res://ui/strategy_supporters.gd")
+
 static func _fans(app: Control, page: Container, data: Dictionary, locked: bool) -> void:
 	var f: Dictionary = data.fans
-	var profil: Dictionary = f.get("supporters", {})
-	if not profil.is_empty(): Supporters.tribunes(app, page, profil, func(): _public(app, f))
-	_territoire(app, page, f)
-	var card := _panneau(page)
-	card.name = "SupportersBilletterie"
-	var open := func(): _public(app, f)
-	# Billetterie réelle (choix de Léo du 23/11/2026) : stade rempli, trois prix au curseur, responsable de la billetterie
-	# (billetterie_vue.gd) ; estimations ≈ seulement. Sans budget de saison : l'ancienne politique de prix.
-	if f.has("ticketing"):
-		card.add_child(Tuile.titre_bloc("Billetterie"))
-		Billetterie.construire(card, f, locked, func(commande: String, donnees: Dictionary): _appliquer(app, commande, donnees), open)
-	else:
-		card.add_child(Tuile.titre_bloc("Billetterie"))
-		# Trois cellules de même largeur sur toute la carte, contenu centré : espacement régulier, milieux alignés.
-		var metrics := C.h(0)
-		card.add_child(metrics)
-		var cell := func() -> CenterContainer:
-			var box := CenterContainer.new()
-			box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			box.size_flags_stretch_ratio = 1.0
-			metrics.add_child(box)
-			Tuile.proteger(box)
-			return box
-		LienZone.relier(Visuel.chiffre_picto(cell.call(), "people", G.n(f.expectedAttendance), "AFFLUENCE PRÉVUE"), "DirectionLien_Affluence", "Le public", open)
-		LienZone.relier(Visuel.chiffre_picto(cell.call(), "heart", _pourcent(int(f.get("humeurPublic", 0))), "PUBLIC · HUMEUR", Billetterie.teinte_humeur(int(f.get("humeurPublic", 0)))), "DirectionLien_Humeur", "Le public", open)
-		LienZone.relier(Visuel.chiffre_picto(cell.call(), Billetterie.ICONE_ABONNES, G.n(f.subscribers), "ABONNÉS", Billetterie.ABONNES), "DirectionLien_Abonnes", "Le public", open)
-		var price_row := C.h(10)
-		card.add_child(price_row)
-		for price: Dictionary in f.prices:
-			var button := _toggle("%s · %s" % [PRIX.get(price.id, str(price.id).capitalize()), G.euros(price.price)], func(): _appliquer(app, "club_fans_price", {"key":price.id}), f.policy == price.id)
-			button.name = "FansPrice_" + str(price.id)
-			button.disabled = locked
-			price_row.add_child(button)
-	for category: Dictionary in [{"title":"Faire venir","key":"campaigns","command":"club_fans_campaign","icon":"people"},{"title":"Tisser des liens","key":"community","command":"club_fans_community","icon":"heart"},{"title":"Accueillir au stade","key":"services","command":"club_fans_service","icon":"home"}]:
-		var actions := _panneau(page)
-		actions.add_child(Tuile.titre_bloc(category.title, "Dépenses prévues, sans nouvelle recette automatique."))
-		for option: Dictionary in f[category.key]:
-			var short: bool = data.finance.cash < option.cost
-			var state: Control = Tuile.pastille("Engagé", Charte.V, "check") if option.used else _short(app, "DirectionLien_%s_%s" % [category.key, option.id]) if short else null
-			# Clic = appliqué (règle de Léo du 23/11/2026) : ni confirmation ni bouton Valider.
-			var pilule := _choice(app, category.command, {"key":option.id, "confirmed":true}, locked or option.used or short, true, "Choisir", "Déjà engagé" if option.used else "Trésorerie insuffisante" if short else "")
-			_ligne_offre(actions, "StrategieOffre_%s_%s" % [category.key, option.id], category.icon, option.label, G.euros(option.cost), short, state, pilule, _go(app, "Finances") if short else open)
+	StadeSupporters.construire(app, page, data, locked, {
+		"appliquer": func(commande: String, donnees: Dictionary, engage: bool): _appliquer(app, commande, donnees, engage),
+		"public": func(): _public(app, f),
+		"territoire": func(): _club(app, "territory"),
+		"prereglages": func(carte: VBoxContainer): _prereglages(app, carte, f, locked)})
+
+## Sans budget de saison : l'ancienne politique de prix, en trois choix.
+static func _prereglages(app: Control, carte: VBoxContainer, f: Dictionary, locked: bool) -> void:
+	carte.add_child(Tuile.titre_bloc("Billetterie"))
+	var price_row := C.h(10)
+	carte.add_child(price_row)
+	for price: Dictionary in f.prices:
+		var button := _toggle("%s · %s" % [PRIX.get(price.id, str(price.id).capitalize()), G.euros(price.price)], func(): _appliquer(app, "club_fans_price", {"key":price.id}), f.policy == price.id)
+		button.name = "FansPrice_" + str(price.id)
+		button.disabled = locked
+		price_row.add_child(button)
 
 ## Offre en ligne façon Effectif (accord de Léo via le directeur, 30/11 : plus de grille de tuiles) : picto teinté de sa
 ## famille, nom, coût lisible avant le clic, pastille d'état, pilule. Clic sur la ligne = clic sur la pilule ; pilule
@@ -540,57 +518,6 @@ static func _ligne_offre(parent: Container, nom: String, icone: String, titre: S
 	if not pilule.disabled: pilule.mouse_filter = Control.MOUSE_FILTER_STOP
 	parent.add_child(ligne)
 	return ligne
-
-## Tuile du territoire (S8) : photo de la ville, nom de la ville et chiffre clé (places du stade) ; un clic ouvre
-## Club › Territoire, comme les liens du stade des Infrastructures. Ni surtitre ni légende.
-static func _territoire(app: Control, page: Container, f: Dictionary) -> void:
-	var photo := G.club_picture(app.model.club, "city")
-	photo.custom_minimum_size.y = C.px(150)
-	# Cadre à coins de carte de la charte (RAYON_CARTE) qui découpe la photo ; le clic et le nom de nœud restent sur lui.
-	var cadre := PanelContainer.new()
-	cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	cadre.add_theme_stylebox_override("panel", Charte.sans_ombre(C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 0)))
-	page.add_child(cadre)
-	cadre.add_child(photo)
-	var content: VBoxContainer = photo.get_meta("content")
-	content.add_theme_constant_override("separation", C.px(2))
-	for edge in ["left", "right", "top", "bottom"]: content.get_parent().add_theme_constant_override("margin_" + edge, C.px(16))
-	# Voile sombre dégradé (gauche → droite) sous le texte : contraste net du chiffre crème sur une photo claire.
-	var degrade := Gradient.new()
-	degrade.set_color(0, Color(0.03, 0.06, 0.07, 0.92))
-	degrade.set_color(1, Color(0.03, 0.06, 0.07, 0.0))
-	degrade.add_point(0.30, Color(0.03, 0.06, 0.07, 0.80))
-	degrade.add_point(0.55, Color(0.03, 0.06, 0.07, 0.30))
-	var voile_texture := GradientTexture2D.new()
-	voile_texture.gradient = degrade
-	voile_texture.fill_from = Vector2(0, 0.5)
-	voile_texture.fill_to = Vector2(1, 0.5)
-	var voile := TextureRect.new()
-	voile.name = "SupportersTerritoireVoile"
-	voile.texture = voile_texture
-	voile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	voile.stretch_mode = TextureRect.STRETCH_SCALE
-	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	photo.add_child(voile)
-	photo.move_child(voile, content.get_parent().get_index())
-	var vide := Control.new()
-	C.fill(vide, true)
-	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(vide)
-	var identite := G.identity(app.model.club)
-	var ville := str(identite.get("city", "")).strip_edges()
-	if ville.is_empty(): ville = str(identite.get("stadium", "")).strip_edges()
-	var ligne := C.h(14)
-	content.add_child(ligne)
-	ligne.add_child(Visuel.picto("home", 36, Visuel.TURQUOISE))
-	var colonne := C.v(0)
-	ligne.add_child(colonne)
-	var capacite: Variant = f.get("capacity")
-	colonne.add_child(C.label(G.euros(capacite).replace("€", "").strip_edges() + " places" if capacite != null else "—", 34, Charte.IVOIRE, true, 700))
-	if not ville.is_empty(): colonne.add_child(C.label(ville.to_upper(), 17, Charte.IVOIRE_2, true, 600))
-	for enfant in photo.find_children("*", "Control", true, false): (enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	LienZone.relier(cadre, "SupportersTerritoire", "Club › Territoire", func(): _club(app, "territory"))
 
 ## Saison lisible d'une entrée d'historique (saison, sinon semaine).
 static func _when(entry: Dictionary) -> String:
