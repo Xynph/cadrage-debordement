@@ -1,5 +1,6 @@
 extends RefCounted
-## Réception, colonne de gauche : filtres (catégorie, sujet, état), liste groupée par jour et ligne d'un courrier.
+## Réception : rangée de filtres (états, services, favoris, archives) au-dessus des deux colonnes, puis, à gauche, la
+## liste groupée par jour et la ligne d'un courrier avec ses réponses (maquette B, 08/12/2026).
 const C = preload("res://ui/immersive08/components.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const Portraits = preload("res://ui/game_skin.gd")
@@ -12,129 +13,97 @@ const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const Expediteur = preload("res://ui/immersive08/expediteur_courrier.gd")
+const Reponses = preload("res://ui/immersive08/reception_reponses.gd")
 
-## En tête de la liste : une seule rangée (Tous · Non lus · À faire) et un menu « Sujet » qui regroupe
-## les services, les favoris, les archives et les états rares (En attente, Infos).
-static func _list_filters(card: Panel, app: Control, state: Dictionary, active: Array, all_subjects: Array) -> void:
-	var todo: int = Reading.counts(active, app.model).todo
-	# [légende, nom du bouton, dossier, état, infobulle]
-	var filters := [
-		["Tous", "InboxFolder0", 0, "all", "Tous les messages"],
-		["Non lus %d" % Canvas.unread(app), "InboxFolder1", 1, "all", "Messages non lus"],
-		["À faire %d" % todo, "InboxActivity_todo", 0, "todo", Reading.LABELS.todo + ". Les messages sans décision explicite restent des informations."],
+## Réponses sur la ligne d'un courrier à faire : hauteur de base, corps du texte et écart.
+const ACTION_H := 36.0
+const ACTION_TEXTE := 17
+const ACTION_GAP := 8.0
+
+## Rangée de filtres sur toute la largeur : Tous · Non lus · À faire, un filtre coloré par service qui a du courrier,
+## les états rares quand ils existent (En attente, Infos), puis Favoris et Archives. Elle passe à la ligne si la place
+## manque. Rend sa hauteur (unités du gabarit).
+static func _list_filters(page: Control, app: Control, state: Dictionary, active: Array) -> float:
+	var counts := Reading.counts(active, app.model)
+	var neutre: bool = state.category == "Tous"
+	# [légende, nom du bouton, dossier, état, service, couleur, icône, choisi, infobulle]
+	var filters: Array = [
+		["Tous %d" % active.size(), "InboxFolder0", 0, "all", "Tous", C.IVORY, "", state.folder == 0 and state.activity_filter == "all" and neutre, "Tous les messages"],
+		["Non lus %d" % Canvas.unread(app), "InboxFolder1", 1, "all", "Tous", C.IVORY, "mail", state.folder == 1 and state.activity_filter == "all" and neutre, "Messages non lus"],
+		["À faire %d" % counts.todo, "InboxActivity_todo", 0, "todo", "Tous", C.Charte.INTENSIF, "warning", state.folder == 0 and state.activity_filter == "todo", Reading.LABELS.todo + ". Les messages sans décision explicite restent des informations."],
 	]
-	# Pastilles à la taille de leur texte, menu « Sujet » sur le reste de la rangée (aucun recouvrement en petite fenêtre).
-	var bar := C.h(8)
-	bar.name = "InboxFilterRow"
-	card.add_child(bar)
-	D.place(bar, Rect2(14,Canvas._header_rows()[0],Canvas.LIST_WIDTH-28,Canvas._h(44)))
-	# Bandeau des filtres (demande de Léo du 21/11/2026) : la rangée de filtres dans un panneau teinté détouré.
-	Bandeau.poser(card, Rect2(6, Canvas._header_rows()[0] - 8, Canvas.LIST_WIDTH - 12, Canvas._h(44) + 16))
-	for index in filters.size():
-		var filter: Array = filters[index]
+	for service: String in Canvas.SERVICES:
+		var count := active.filter(func(message: Dictionary): return Canvas._service(message) == service).size()
+		if count == 0 and state.category != service: continue
+		filters.append(["%s %d" % [service, count], "InboxService_" + service, 0, "all", service, Messages.couleur(service), Canvas.SERVICE_ICONS.get(service, "home"), state.category == service, service])
+	for key: String in ["waiting", "info"]:
+		if int(counts[key]) == 0 and state.activity_filter != key: continue
+		var mot: String = "En attente" if key == "waiting" else "Infos"
+		filters.append(["%s %d" % [mot, int(counts[key])], "InboxActivity_" + key, 0, key, "Tous", C.MUTED, "", state.folder != 3 and state.activity_filter == key, Reading.LABELS[key]])
+	var favoris := active.filter(func(item: Dictionary): return state.marks.get(item.id, {}).get("favorite", false)).size()
+	filters.append(["Favoris %d" % favoris, "InboxFolder2", 2, "all", "Tous", C.GOLD, "star", state.folder == 2 and neutre, "Messages favoris"])
+	filters.append(["Archives %d" % Canvas.messages_archived(app), "InboxFolder3", 3, "all", "Tous", C.MUTED, "", state.folder == 3 and neutre, "Messages archivés"])
+	var hauteur := Canvas._h(44)
+	var x := 8.0
+	var y := 8.0
+	for filter: Array in filters:
+		var chosen: bool = filter[7]
 		var folder: int = filter[2]
 		var activity: String = filter[3]
+		var category: String = filter[4]
 		var id: String = filter[1]
-		var chosen: bool = state.folder == folder and state.activity_filter == activity
+		var tone: Color = filter[5]
 		var action := C.button(filter[0], func():
 			state.folder = folder
 			state.activity_filter = activity
-			state.category = "Tous"
+			state.category = category
 			if activity != "all": state.selected = ""
 			state.scroll = 0
 			Canvas._redraw(app,id), false, app.accent)
 		action.name = id
 		action.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		action.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
-		action.custom_minimum_size = Vector2(C.px(84), 0)
+		action.custom_minimum_size = Vector2.ZERO
+		action.add_theme_font_size_override("font_size", C.font_px(19))
 		for look in ["normal", "hover", "pressed", "focus"]:
-			# Charte finale : filtre actif = pilule en aplat crème, texte panneau ; inactif = pilule à contour.
-			var pill := C.box(C.IVORY if chosen else C.RAISED if look == "hover" else Color(C.PANEL, 0), C.Charte.OR if look == "focus" else Color.TRANSPARENT if chosen else C.LINE, C.Charte.RAYON_PILULE, 16)
+			# Charte finale : filtre actif = pilule en aplat crème, texte panneau ; inactif = voile et contour de sa couleur.
+			var pill := C.box(C.IVORY if chosen else Color(tone, .22 if look == "hover" else .10), C.Charte.OR if look == "focus" else Color.TRANSPARENT if chosen else Color(tone, .5), C.Charte.RAYON_PILULE, 12)
 			pill.content_margin_top = 0; pill.content_margin_bottom = 0
 			action.add_theme_stylebox_override(look, pill)
-		action.tooltip_text = filter[4]
+		action.tooltip_text = filter[8]
 		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			action.add_theme_color_override(key, C.Charte.PANNEAU if chosen else C.Charte.IVOIRE)
-		bar.add_child(action)
-	var subject := OptionButton.new()
-	subject.name = "InboxSubject"
-	subject.fit_to_longest_item = false
-	subject.clip_text = true
-	subject.add_theme_font_override("font",C.BOLD)
-	subject.add_theme_font_size_override("font_size",maxi(12,C.px(18)))
-	subject.tooltip_text = "Sujet : services du club, favoris, archives, messages en attente ou d'information"
-	var entries: Array = []
-	for category: String in Canvas.SUBJECTS:
-		var count := all_subjects.size() if category == "Tous" else all_subjects.filter(func(message: Dictionary): return message.category == category).size()
-		entries.append({"kind":"category", "value":category, "label":("Tous les sujets" if category == "Tous" else category) + " (%d)" % count, "short":"Sujet : tous" if category == "Tous" else "Sujet : " + category})
-	var chosen_entry := -1
-	for index in entries.size():
-		if entries[index].kind == "category" and entries[index].value == state.category: chosen_entry = index
-	var extra_selected: bool = state.folder != 3 and state.activity_filter in ["waiting", "info"]
-	for index in entries.size():
-		subject.add_item(entries[index].label, index)
-	subject.add_separator()
-	var statuses := {"waiting":Reading.counts(active, app.model).waiting, "info":Reading.counts(active, app.model).info}
-	for extra: Array in Canvas.SUBJECT_EXTRAS:
-		var count_text := ""
-		match extra[0]:
-			"archives": count_text = " (%d)" % Canvas.messages_archived(app)
-			"favorites": count_text = " (%d)" % active.filter(func(item: Dictionary): return state.marks.get(item.id, {}).get("favorite", false)).size()
-			_: count_text = " (%d)" % statuses[extra[0]]
-		entries.append({"kind":extra[0], "value":extra[0], "label":str(extra[1]) + count_text, "short":"Sujet : " + str(extra[1])})
-		subject.add_item(entries[-1].label, entries.size() - 1)
-		if (extra[0] == "archives" and state.folder == 3) or (extra[0] == "favorites" and state.folder == 2) or (extra[0] in ["waiting", "info"] and extra_selected and state.activity_filter == extra[0]): chosen_entry = entries.size() - 1
-	subject.select(subject.get_item_index(maxi(chosen_entry, 0)))
-	subject.text = entries[maxi(chosen_entry, 0)].short
-	subject.item_selected.connect(func(index: int):
-		var entry: Dictionary = entries[subject.get_item_id(index)]
-		match entry.kind:
-			"category":
-				state.category = entry.value
-				if state.folder >= 2: state.folder = 0
-				if state.activity_filter in ["waiting", "info"]: state.activity_filter = "all"
-			"archives", "favorites":
-				state.folder = 3 if entry.kind == "archives" else 2
-				state.category = "Tous"
-				state.activity_filter = "all"
-			_:
-				state.folder = 0
-				state.activity_filter = entry.kind
-				state.selected = ""
-		state.scroll = 0
-		Canvas._redraw(app,"InboxSubject"))
-	# Menu aux jetons de la charte : fond sombre, bordure fine, rayon 0, texte ivoire ; la fenêtre du menu suit.
-	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var skin := C.box(C.RAISED if look in ["hover", "pressed"] else C.PANEL, C.IVORY if look == "focus" else C.LINE, 0, 10)
-		subject.add_theme_stylebox_override(look, skin)
-	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: subject.add_theme_color_override(key, C.IVORY)
-	var menu := subject.get_popup()
-	menu.add_theme_stylebox_override("panel", C.box(C.PANEL, C.LINE, 0, 6))
-	menu.add_theme_stylebox_override("hover", C.box(C.SELECTED, Color.TRANSPARENT, 0, 6))
-	menu.add_theme_font_override("font", C.BODY)
-	menu.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
-	for key in ["font_color", "font_hover_color", "font_accelerator_color"]: menu.add_theme_color_override(key, C.IVORY)
-	menu.add_theme_color_override("font_separator_color", C.FAINT)
-	subject.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	subject.custom_minimum_size.x = C.px(120)
-	bar.add_child(subject)
+			action.add_theme_color_override(key, C.Charte.PANNEAU if chosen else tone)
+		var largeur := C.BOLD.get_string_size(action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density + 34.0
+		var icone: String = filter[6]
+		if not icone.is_empty():
+			action.icon = C.icon_texture(icone, C.Charte.PANNEAU if chosen else tone)
+			action.expand_icon = true
+			action.add_theme_constant_override("icon_max_width", C.px(20))
+			largeur += 30.0
+		if x > 8.0 and x + largeur > Canvas.PAGE.x - 8.0:
+			x = 8.0
+			y += hauteur + 8.0
+		page.add_child(action)
+		D.place(action, Rect2(x, y, largeur, hauteur))
+		x += largeur + 8.0
+	var total := y + hauteur + 8.0
+	# Bandeau des filtres (demande de Léo du 21/11/2026) : la rangée dans un panneau teinté détouré.
+	Bandeau.poser(page, Rect2(0, 0, Canvas.PAGE.x, total))
+	return total
 
-static func _list(card: Panel, app: Control, state: Dictionary, messages: Array, entries: Array) -> void:
-	var top := Canvas._header_rows()[1]
-	D.line(card,Vector2(0,top),Vector2(Canvas.LIST_WIDTH,top),Color(C.LINE,.6))
+static func _list(card: Panel, app: Control, state: Dictionary, messages: Array, entries: Array, height: float) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.name = "InboxMessageScroll"
 	scroll.tooltip_text = "↑ ↓ choisir · Entrée ouvrir le courrier"
 	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	card.add_child(scroll)
-	D.place(scroll,Rect2(0,top+1,Canvas.LIST_WIDTH,Canvas._height(state)-top-2))
+	D.place(scroll,Rect2(0,1,Canvas.LIST_WIDTH,height-2))
 	var rows := C.v(0)
 	rows.name = "InboxMessageRows"
 	C.fill(rows)
 	scroll.add_child(rows)
 	if messages.is_empty():
-		D.text(card,26,top+52,"Aucun message dans cette vue.",24,C.MUTED,600,Canvas.LIST_WIDTH-52)
+		D.text(card,26,52,"Aucun message dans cette vue.",24,C.MUTED,600,Canvas.LIST_WIDTH-52)
 	var section := ""
 	var sections := 0
 	for entry: Dictionary in entries:
@@ -270,7 +239,8 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 ## Une ligne de la liste, sur deux lignes (choix A de Léo, 23/11/2026) : pastille de catégorie colorée (icône + mot ;
 ## clic = filtre de la liste sur ce sujet), expéditeur et heure ; objet en gras si non lu, avec un point de la couleur
 ## de la catégorie ; étiquette « RÉPONSE REQUISE · échéance » (rouge, ⚠) et liseré rouge sur un courrier du club qui
-## attend une décision, « À FAIRE » (doré) ou « ! URGENT » sinon.
+## attend une décision, « À FAIRE » (doré) ou « ! URGENT » sinon. Un courrier à faire porte ses réponses en boutons
+## sous cette étiquette (un clic envoie, sans ouvrir le courrier).
 static func _row(rows: Control, app: Control, state: Dictionary, message: Dictionary) -> void:
 	var id := Canvas._row_id(message)
 	var selected: bool = message.id == state.selected
@@ -283,7 +253,18 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 	# Répondu (par toi ou par Gabi) : ligne normale, sans rouge, avec une marque sobre « ✓ RÉPONDU ».
 	var repondu := not tagged and Messages.repondu(app, message)
 	var width := Canvas.LIST_WIDTH - 16
+	var actions: Array = _row_actions(app, message) if tagged else []
+	var due: String = Canvas._deadline(app, message) if tagged else ""
+	# Avec des réponses sur la ligne, l'étiquette ne garde que l'échéance : les boutons disent qu'une réponse attend.
+	var caption := ""
+	if tagged:
+		if actions.is_empty(): caption = ("RÉPONSE REQUISE" if requise else "! URGENT" if reading.urgent else "À FAIRE") + ("" if due.is_empty() else " · " + due.to_upper())
+		else: caption = due.to_upper() if not due.is_empty() else "! URGENT" if reading.urgent else "À FAIRE"
+	var tag_width := 0.0
+	if tagged: tag_width = minf(width - 56, C.font(700).get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(15)).x / C.density + 22 + (22 if requise else 0))
+	var layout := _action_layout(actions, width, tag_width)
 	var height := 110.0 if tagged or repondu else 86.0
+	if not actions.is_empty(): height = float(layout.bottom) + 10.0
 	var row := C.button("", func():
 		state.selected = message.id
 		state.press_opened = message.id if message.has("press_invitation") else ""
@@ -312,11 +293,11 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 	# Direction A (05/12/2026) : barre de la couleur de la famille (le rouge « réponse requise » garde la sienne).
 	if not requise: D.rect(row, Rect2(0, 0, 4, height), teinte, 0).name = "InboxRowFamily"
 	var filtre := func():
-		state.category = str(message.get("category", "Tous"))
+		state.category = service
 		if state.folder >= 2: state.folder = 0
 		state.activity_filter = "all"
 		state.scroll = 0
-		Canvas._redraw(app, "InboxSubject")
+		Canvas._redraw(app, "InboxService_" + service)
 	var hour := str(message.get("hour", ""))
 	var meta_width := (84.0 if not hour.is_empty() else 0.0) + (30.0 if mark.get("favorite", false) else 0.0) + (54.0 if count > 1 else 0.0)
 	if is_unread: D.rect(row, Rect2(14, 22, 12, 12), teinte, 6).name = "UnreadDot"
@@ -356,12 +337,10 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 		title.text = subject
 		title.tooltip_text = subject
 	if tagged:
-		var due := Canvas._deadline(app, message)
-		var caption := ("RÉPONSE REQUISE" if requise else "! URGENT" if reading.urgent else "À FAIRE") + ("" if due.is_empty() else " · " + due.to_upper())
 		var tone: Color = Messages.ROUGE_BANDE if requise or reading.urgent else C.GOLD
-		var tag_width := minf(width - 56, C.font(700).get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(15))).x / C.density + 22 + (22 if requise else 0))
+		var place: Vector2 = Vector2(36, 80) if actions.is_empty() else layout.tag
 		# Doré : voile de la charte (jamais un aplat doré hors Continuer) ; rouge : voile de la bande « réponse requise ».
-		var tag := D.rect(row, Rect2(36, 80, tag_width, 24), C.Charte.VOILE_DORE if tone == C.GOLD else Color(tone, .16), 6)
+		var tag := D.rect(row, Rect2(place.x, place.y, tag_width, 24), C.Charte.VOILE_DORE if tone == C.GOLD else Color(tone, .16), 6)
 		tag.name = "InboxTodoTag"
 		var tx := 10.0
 		if requise:
@@ -370,12 +349,94 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 			D.place(alerte, Rect2(8, 4, 16, 16))
 			tx = 30.0
 		D.text(tag, tx, 18, caption, 15, tone, 700, tag_width - tx - 6)
+		for index in actions.size(): _action_button(row, app, actions[index], layout.rects[index])
 	elif repondu:
 		var marque := "✓ GABI A RÉPONDU" if ClubMail.delegated(app.model, message.club_mail) else "✓ RÉPONDU"
 		var marque_w := C.font(700).get_string_size(marque, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(15))).x / C.density + 22
 		var fait := D.rect(row, Rect2(36, 80, marque_w, 24), Color(C.Charte.GRIS_VERT, .12), 6)
 		fait.name = "InboxRowAnswered"
 		D.text(fait, 10, 18, marque, 15, C.Charte.GRIS_VERT, 700, marque_w - 14)
+
+## Réponses portées par la ligne d'un courrier à faire : {name, label, color, icon, enabled, tooltip, action}.
+## Courrier du club : ses réponses, « Le recevoir » quand l'entretien est possible, puis Gabi s'il accepte la
+## délégation. Changement de date : les deux choix de préparation. Aucun effet n'est annoncé.
+static func _row_actions(app: Control, message: Dictionary) -> Array:
+	var result: Array = []
+	if message.get("calendar_notice", {}).get("status") == "pending":
+		for choix: Array in [["InboxRowRecalibrate", "Recaler la préparation", "recalibrate", "calendar"], ["InboxRowKeep", "Conserver la préparation", "keep", "check"]]:
+			result.append({"name":choix[0], "label":choix[1], "color":Messages.couleur("Calendrier"), "icon":choix[3], "enabled":true, "tooltip":choix[1],
+				"action":Reponses._decide_calendar_from_row.bind(app, message, choix[2])})
+		return result
+	var mail: Dictionary = message.get("club_mail", {})
+	if mail.is_empty() or not ClubMail.awaiting(app.model, mail): return result
+	var adjoint: Variant = mail.get("adjoint")
+	for option: Dictionary in mail.get("reponses", []):
+		var id := str(option.get("id", ""))
+		var dispo: bool = option.get("disponible", false)
+		var infobulle := str(option.get("libelle", ""))
+		if not dispo: infobulle += "\n" + str(option.get("raison", ""))
+		elif adjoint is String and adjoint == id: infobulle += "\nAvis de Gabi"
+		result.append({"name":"InboxRowReply_" + id, "label":str(option.get("libelle", "")), "color":Messages.genre(str(option.get("genre", "neutre")))[0], "icon":"",
+			"enabled":dispo, "tooltip":infobulle, "action":Reponses._reply_from_row.bind(app, message, id, bool(option.get("ouvrir", false)))})
+	var entretien: Dictionary = load("res://ui/conversation_panneau.gd").courrier(app.model, str(mail.get("id", "")))
+	if not entretien.is_empty():
+		result.append({"name":"InboxRowRecevoir", "label":"Reprendre l’entretien" if entretien.get("reprise", false) else "Le recevoir", "color":C.IVORY, "icon":"people",
+			"enabled":true, "tooltip":"Le recevoir en tête à tête", "action":Reponses._receive_from_row.bind(app, message, str(entretien.get("playerId", "")), str(entretien.get("sujet", "")))})
+	if adjoint is String:
+		result.append({"name":"InboxRowDelegate", "label":"Gabi", "color":Messages.GABI, "icon":"people", "enabled":true, "tooltip":"Gabi répond à ta place",
+			"action":Reponses._reply_from_row.bind(app, message, ClubMail.DELEGUER, false)})
+	return result
+
+## Place des boutons (passage à la ligne) puis de l'échéance, à droite de la dernière ligne si elle y tient :
+## {rects, tag, bottom}, en unités du gabarit dans la ligne.
+static func _action_layout(actions: Array, width: float, tag_width: float) -> Dictionary:
+	var rects: Array[Rect2] = []
+	if actions.is_empty(): return {"rects":rects, "tag":Vector2.ZERO, "bottom":0.0}
+	var left := 36.0
+	var right := width - 14.0
+	var h := Canvas._h(ACTION_H)
+	var x := left
+	var y := 84.0
+	for action: Dictionary in actions:
+		var w := C.BOLD.get_string_size(str(action.label), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(ACTION_TEXTE)).x / C.density + 28.0
+		if not str(action.icon).is_empty(): w += 26.0
+		w = minf(w, right - left)
+		if x > left and x + w > right:
+			x = left
+			y += h + ACTION_GAP
+		rects.append(Rect2(x, y, w, h))
+		x += w + ACTION_GAP
+	if x + tag_width > right: return {"rects":rects, "tag":Vector2(left, y + h + ACTION_GAP), "bottom":y + h + ACTION_GAP + 24.0}
+	return {"rects":rects, "tag":Vector2(right - tag_width, y + (h - 24.0) / 2.0), "bottom":y + h}
+
+## Bouton de réponse d'une ligne : voile et texte de la couleur de la famille de la réponse.
+static func _action_button(row: Button, app: Control, spec: Dictionary, rect: Rect2) -> void:
+	var tone: Color = spec.color
+	var button := Button.new()
+	button.name = str(spec.name)
+	button.text = str(spec.label)
+	button.focus_mode = Control.FOCUS_ALL
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_override("font", C.BOLD)
+	button.add_theme_font_size_override("font_size", C.font_px(ACTION_TEXTE))
+	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var teinte: Color = C.Charte.GRIS_VERT if look == "disabled" else tone
+		var voile := .06 if look == "disabled" else .34 if look in ["hover", "pressed"] else .16
+		var style := C.box(Color(teinte, voile), teinte if look in ["hover", "focus"] else Color(teinte, .55), C.Charte.RAYON_PILULE, 10)
+		style.content_margin_top = 0; style.content_margin_bottom = 0
+		C.Charte.sans_ombre(style)
+		button.add_theme_stylebox_override(look, style)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: button.add_theme_color_override(key, tone.lightened(.25))
+	button.add_theme_color_override("font_disabled_color", C.FAINT)
+	if not str(spec.icon).is_empty():
+		button.icon = C.icon_texture(str(spec.icon), tone)
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", C.px(18))
+	button.disabled = not spec.enabled or app.waiting
+	button.tooltip_text = str(spec.tooltip)
+	button.pressed.connect(spec.action)
+	row.add_child(button)
+	D.place(button, rect)
 
 ## Notice en tête de la liste : un rendez-vous obligatoire passe avant tout le reste (#810), avec un accès direct.
 static func _blocking_notice(rows: Control, app: Control) -> void:

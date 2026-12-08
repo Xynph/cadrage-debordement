@@ -136,6 +136,41 @@ static func _reply_club_mail(app: Control, mail_id: String, choice: String) -> v
 	state.expanded_threads[Canvas.Reading.thread_key(suivant)] = true
 	Canvas._mark_members(state, suivant, "read", true)
 
+## Courrier traité depuis la liste : lu, gardé sous « Non lus » à sa place, liste sans saut.
+static func _handle_row(app: Control, message: Dictionary) -> Dictionary:
+	var state: Dictionary = Canvas._state(app)
+	var liste: ScrollContainer = app.root_content.find_child("InboxMessageScroll", true, false)
+	if liste != null: state.scroll = liste.scroll_vertical
+	Canvas._mark_members(state, message, "read", true)
+	if state.folder == 1:
+		for member: String in Canvas.members(message): state.garder_non_lus[member] = true
+	return state
+
+## Réponse donnée depuis la liste (un clic, sans confirmation). Le courrier ouvert ne change pas, sauf si la réponse
+## ouvre un écran (ce courrier est alors sélectionné, pour que l'écran s'ouvre au retour du moteur) ou si c'est déjà
+## lui qui est ouvert (même suite que depuis la lettre).
+static func _reply_from_row(app: Control, message: Dictionary, choice: String, opens: bool) -> void:
+	if app.waiting: return
+	var state := _handle_row(app, message)
+	var mail_id := str(message.club_mail.id)
+	if opens: state.selected = mail_id
+	if str(state.selected) == mail_id: _reply_club_mail(app, mail_id, choice)
+	else: ClubMail.reply(app, mail_id, choice)
+
+## « Le recevoir » depuis la liste : le courrier s'ouvre et l'entretien avec lui.
+static func _receive_from_row(app: Control, message: Dictionary, joueur: String, sujet: String) -> void:
+	if app.waiting: return
+	var state := _handle_row(app, message)
+	state.selected = str(message.id)
+	app._render()
+	_recevoir(app, joueur, sujet, str(message.club_mail.id))
+
+## Changement de date tranché depuis la liste.
+static func _decide_calendar_from_row(app: Control, message: Dictionary, choice: String) -> void:
+	if app.waiting: return
+	_handle_row(app, message)
+	app._command("calendar_mail_decide", {"id":str(message.id), "choice":choice})
+
 static func _open_international(app: Control, event: Dictionary) -> void:
 	if _is_club_return(app, event):
 		app._navigate("Effectif")

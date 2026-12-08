@@ -2,9 +2,11 @@ extends RefCounted
 ## Messages à réponse (idée FM27 n° 20, choix de Léo du 23/11/2026 : A avec des réponses visuelles comme B).
 ## Catégorie de chaque courrier en pastille de couleur franche (clic = filtre de la liste), non lus en gras avec un point
 ## de la couleur de la catégorie, et bande rouge « RÉPONSE REQUISE » au bas d'un courrier du club qui attend une
-## décision : une tuile par réponse propre au mail (pictogramme + couleur franche de sa famille, libellé, effets en
-## chiffres colorés) plus « Déléguer » (Gabi répond à ta place). Un clic sur une tuile ENVOIE la réponse : aucun bouton
-## de confirmation (règle de Léo du 23/11/2026). Une fois répondu, la bande dit la réponse donnée, par toi ou par Gabi.
+## décision : une tuile par réponse propre au mail (pictogramme + couleur franche de sa famille, libellé) plus
+## « Déléguer » (Gabi répond à ta place). Aucun effet n'est annoncé (08/12/2026 : ni flèche ni sens) : seuls un montant,
+## la raison d'une réponse indisponible et l'avis de Gabi (la réponse que le moteur dit qu'il donnerait, `adjoint`)
+## s'affichent. Un clic sur une tuile ENVOIE la réponse : aucun bouton de confirmation (règle de Léo du 23/11/2026). Une
+## fois répondu, la bande dit la réponse donnée, par toi ou par Gabi.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -33,9 +35,13 @@ static var GENRES := {
 const GABI := Charte.CREME
 const ROUGE_BANDE := Charte.PERTE
 ## Tuiles « remplies » (retouche de Léo du 23/11) : libellé à la taille du corps du message, effets lisibles, grande icône.
-const TUILE_H := 124.0
+const TUILE_H := 96.0
 const TAILLE_TITRE := 24
 const TAILLE_EFFET := 20
+const TAILLE_AVIS := 18
+const AVIS := "Avis de Gabi"
+## Largeur sous laquelle les tuiles passent sur deux rangées.
+const TUILE_MIN := 300.0
 const CARRE := 76.0
 const ICONE := 46
 ## Début du texte dans la tuile (après le carré de l'icône) et marge droite.
@@ -87,7 +93,7 @@ static func largeur_pastille(service: String, taille: int) -> float:
 ## Hauteur de la bande en pied du courrier ouvert : réponse requise (selon la tuile la plus haute), réponse donnée,
 ## ou 0.
 static func hauteur_bande(app: Control, message: Dictionary) -> float:
-	if attend(app, message): return 64.0 + _hauteur_tuiles(message) + 22.0
+	if attend(app, message): return 64.0 + _rangees(message) * (_hauteur_tuiles(message) + GAP) - GAP + 22.0
 	if repondu(app, message): return FAITE_H
 	return 0.0
 
@@ -111,40 +117,45 @@ static func bande(card: Panel, app: Control, message: Dictionary, largeur: float
 	if ouverte: _requise(zone, app, message, largeur, echeance, requise, envoyer)
 	else: _faite(zone, app, message, largeur, h)
 
-## Largeur d'une tuile : les réponses du mail et « Déléguer » se partagent la largeur de la bande.
-static func _largeur_tuile(message: Dictionary, largeur: float = -1.0) -> float:
+## Colonnes des tuiles : les réponses du mail et « Déléguer » sur une rangée, trois par rangée si elles seraient trop
+## étroites.
+static func _colonnes(message: Dictionary, largeur: float = -1.0) -> int:
 	if largeur < 0.0: largeur = load("res://ui/immersive08/reception_canvas.gd").DETAIL_WIDTH
 	var n := (message.club_mail.get("reponses", []) as Array).size() + 1
-	return (largeur - 80.0 - GAP * (n - 1)) / n
+	return n if (largeur - 80.0 - GAP * (n - 1)) / n >= TUILE_MIN else 3
 
-## Effets affichés sur la tuile d'une réponse : [symbole, texte, couleur] ; indisponible : la raison seule.
-static func _effets(option: Dictionary) -> Array:
+static func _rangees(message: Dictionary) -> int:
+	var n := (message.club_mail.get("reponses", []) as Array).size() + 1
+	return ceili(float(n) / _colonnes(message))
+
+static func _largeur_tuile(message: Dictionary, largeur: float = -1.0) -> float:
+	if largeur < 0.0: largeur = load("res://ui/immersive08/reception_canvas.gd").DETAIL_WIDTH
+	var colonnes := _colonnes(message, largeur)
+	return (largeur - 80.0 - GAP * (colonnes - 1)) / colonnes
+
+## Ce que la tuile écrit sous le libellé, [symbole, texte, couleur] : la raison d'une réponse indisponible, sinon son
+## seul montant en euros. Ni flèche ni sens d'effet.
+static func _details(option: Dictionary) -> Array:
 	if not option.get("disponible", false): return [["×", str(option.get("raison", "Indisponible")), C.FAINT]]
-	# Sans effet chiffré : rien sous le libellé (pas de phrase « sans effet »).
-	if str(option.get("effets", "")).strip_edges().is_empty(): return []
-	var lignes: Array = load("res://ui/immersive08/reception_canvas.gd").consequences(str(option.get("effets", "")))
-	# Une ligne neutre (=) qui répète le libellé de la réponse (« Demander l'apport » / « Demande d'apport ») n'apprend rien.
-	var racines := _racines(str(option.get("libelle", "")))
-	lignes = lignes.filter(func(ligne: Array) -> bool:
-		if ligne[0] != "=": return true
-		var propres := _racines(str(ligne[1]))
-		return propres.is_empty() or not propres.all(func(mot: String) -> bool: return racines.has(mot)))
-	return lignes.slice(0, 4)
+	var lignes: Array = []
+	for part: String in str(option.get("effets", "")).split(" · ", false):
+		if part.contains("€"): lignes.append(["", part.strip_edges(), C.MUTED])
+	return lignes
 
-## Racines (5 premières lettres sans accent, mots de plus de 3 lettres) d'un texte : sert à repérer une répétition.
-static func _racines(texte: String) -> Array[String]:
-	var result: Array[String] = []
-	var plat: String = load("res://ui/management_state.gd").fold(texte).replace("’", " ").replace("'", " ")
-	for mot: String in plat.split(" ", false):
-		if mot.length() > 3: result.append(mot.left(5))
-	return result
+static func _texte_detail(ligne: Array) -> String:
+	return str(ligne[1]) if str(ligne[0]).is_empty() else "%s %s" % [ligne[0], ligne[1]]
 
-## Lignes du contenu d'une tuile : [lignes du libellé, lignes de chaque effet…] (retour à la ligne, jamais d'ellipse).
-static func _contenu(libelle: String, effets: Array, largeur: float) -> Array:
+## L'avis du staff : la réponse que Gabi donnerait aujourd'hui, selon le moteur.
+static func _conseillee(mail: Dictionary, option: Dictionary) -> bool:
+	var adjoint: Variant = mail.get("adjoint")
+	return adjoint is String and option.get("disponible", false) and adjoint == str(option.get("id", ""))
+
+## Lignes du contenu d'une tuile : [lignes du libellé, lignes de chaque détail…] (retour à la ligne, jamais d'ellipse).
+static func _contenu(libelle: String, details: Array, largeur: float) -> Array:
 	var R = load("res://ui/immersive08/reception_canvas.gd")
-	# Mêmes polices que les étiquettes : libellé en gras (C.font(700)), effets en texte courant (C.BODY) ; marge de 4.
+	# Mêmes polices que les étiquettes : libellé en gras (C.font(700)), détails en texte courant (C.BODY) ; marge de 4.
 	var result: Array = [R.wrapped_lines(libelle, TAILLE_TITRE, largeur - 4.0, C.font(700))]
-	for effet: Array in effets: result.append(R.wrapped_lines("%s %s" % [effet[0], effet[1]], TAILLE_EFFET, largeur - 4.0, C.BODY))
+	for detail: Array in details: result.append(R.wrapped_lines(_texte_detail(detail), TAILLE_EFFET, largeur - 4.0, C.BODY))
 	return result
 
 ## Hauteur d'une ligne (unités de mise en page) : celle de la police réelle, qui ne descend jamais sous 12 px (petite
@@ -155,17 +166,20 @@ static func _ligne_titre() -> float:
 static func _ligne_effet() -> float:
 	return C.BODY.get_height(maxi(12, C.px(TAILLE_EFFET))) / C.density + 2.0
 
-static func _hauteur_contenu(lignes: Array) -> float:
+static func _ligne_avis() -> float:
+	return C.font(700).get_height(maxi(12, C.px(TAILLE_AVIS))) / C.density + 4.0
+
+static func _hauteur_contenu(lignes: Array, avis: bool) -> float:
 	var total := _ligne_titre() * int(lignes[0])
 	for i in range(1, lignes.size()): total += _ligne_effet() * int(lignes[i]) + 2.0
-	return total + (6.0 if lignes.size() > 1 else 0.0)
+	return total + (6.0 if lignes.size() > 1 else 0.0) + (_ligne_avis() + 4.0 if avis else 0.0)
 
 ## Hauteur commune des tuiles : la plus haute, jamais sous TUILE_H.
 static func _hauteur_tuiles(message: Dictionary) -> float:
 	var w := _largeur_tuile(message) - TEXTE_X - MARGE_D
 	var h := TUILE_H
 	for option: Dictionary in message.club_mail.get("reponses", []):
-		h = maxf(h, _hauteur_contenu(_contenu(str(option.get("libelle", "")), _effets(option), w)) + 32.0)
+		h = maxf(h, _hauteur_contenu(_contenu(str(option.get("libelle", "")), _details(option), w), _conseillee(message.club_mail, option)) + 24.0)
 	return h
 
 ## Réponse requise : ⚠ + RÉPONSE REQUISE (Anton) + échéance, puis une tuile par réponse et la tuile « Déléguer ».
@@ -190,23 +204,28 @@ static func _requise(zone: Panel, app: Control, message: Dictionary, largeur: fl
 	var adjoint: Variant = mail.get("adjoint")
 	var w := _largeur_tuile(message, largeur)
 	var h := _hauteur_tuiles(message)
-	var x := 40.0
+	var colonnes := _colonnes(message, largeur)
+	var place := func(index: int) -> Rect2: return Rect2(40.0 + (index % colonnes) * (w + GAP), 64.0 + (index / colonnes) * (h + GAP), w, h)
+	var rang := 0
 	for option: Dictionary in options:
 		var famille := genre(str(option.get("genre", "neutre")))
 		var dispo: bool = option.get("disponible", false)
 		var id := str(option.get("id", ""))
-		var tuile := _tuile(zone, app, Rect2(x, 64, w, h), "InboxClubMailReply_" + id, str(option.get("libelle", "")), famille[0], famille[1], _effets(option), dispo, envoyer.bind(id))
+		var details := _details(option)
+		var avis := _conseillee(mail, option)
+		var tuile := _tuile(zone, app, place.call(rang), "InboxClubMailReply_" + id, str(option.get("libelle", "")), famille[0], famille[1], details, dispo, envoyer.bind(id), avis)
 		tuile.set_meta("option_id", id)
 		tuile.set_meta("genre", str(option.get("genre", "neutre")))
-		var detail: String = load("res://ui/immersive08/reception_canvas.gd").effets_sans_chiffre(str(option.get("effets", "")))
-		tuile.tooltip_text = str(option.get("libelle", "")) + ("\n" + detail if not detail.is_empty() else "") + ("" if dispo else "\n" + str(option.get("raison", "")))
-		x += w + GAP
+		var infobulle := str(option.get("libelle", ""))
+		for detail: Array in details: infobulle += "\n" + str(detail[1])
+		tuile.tooltip_text = infobulle + ("\n" + AVIS if avis else "")
+		rang += 1
 	var sans_gabi := [] if adjoint is String else [["×", "Ta décision", C.FAINT]]
-	var gabi := _tuile(zone, app, Rect2(x, 64, w, h), "InboxClubMailDelegate", "Déléguer à Gabi", GABI, "people", sans_gabi, adjoint is String, envoyer.bind(ClubMail.DELEGUER))
+	var gabi := _tuile(zone, app, place.call(rang), "InboxClubMailDelegate", "Déléguer à Gabi", GABI, "people", sans_gabi, adjoint is String, envoyer.bind(ClubMail.DELEGUER))
 	gabi.tooltip_text = "Gabi répond à ta place" if adjoint is String else "Gabi te laisse décider"
 
-## Tuile de réponse : carré de couleur franche avec le pictogramme, libellé entier, effets en couleurs (un par ligne).
-static func _tuile(zone: Panel, app: Control, rect: Rect2, nom: String, libelle: String, teinte: Color, icone: String, effets: Array, actif: bool, action: Callable) -> Button:
+## Tuile de réponse : carré de couleur franche avec le pictogramme, libellé entier, montant ou raison, avis de Gabi.
+static func _tuile(zone: Panel, app: Control, rect: Rect2, nom: String, libelle: String, teinte: Color, icone: String, details: Array, actif: bool, action: Callable, avis: bool = false) -> Button:
 	var tuile := Button.new()
 	tuile.name = nom
 	tuile.focus_mode = Control.FOCUS_ALL
@@ -231,10 +250,10 @@ static func _tuile(zone: Panel, app: Control, rect: Rect2, nom: String, libelle:
 		var picto := C.icon(icone, C.px(ICONE), Charte.ENCRE)
 		carre.add_child(picto)
 		D.place(picto, Rect2((CARRE - ICONE) / 2.0, (CARRE - ICONE) / 2.0, ICONE, ICONE))
-	# Libellé et effets entiers (retour à la ligne, jamais d'ellipse), centrés dans la hauteur de la tuile.
+	# Libellé et détails entiers (retour à la ligne, jamais d'ellipse), centrés dans la hauteur de la tuile.
 	var largeur := rect.size.x - TEXTE_X - MARGE_D
-	var lignes := _contenu(libelle, effets, largeur)
-	var y := maxf(8.0, (rect.size.y - _hauteur_contenu(lignes)) / 2.0)
+	var lignes := _contenu(libelle, details, largeur)
+	var y := maxf(8.0, (rect.size.y - _hauteur_contenu(lignes, avis)) / 2.0)
 	var titre := C.wrap(libelle, TAILLE_TITRE, Charte.CREME if actif else Charte.IVOIRE_3, true, 700)
 	titre.name = "InboxReplyLabel"
 	titre.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -242,16 +261,24 @@ static func _tuile(zone: Panel, app: Control, rect: Rect2, nom: String, libelle:
 	tuile.add_child(titre)
 	D.place(titre, Rect2(TEXTE_X, y, largeur, _ligne_titre() * int(lignes[0]) + 2))
 	y += _ligne_titre() * int(lignes[0]) + 6.0
-	# Effets en chiffres colorés (▲ favorable, ▼ défavorable, = neutre), un par ligne.
-	for i in effets.size():
-		var effet: Array = effets[i]
-		var etiquette := C.wrap("%s %s" % [effet[0], effet[1]], TAILLE_EFFET, effet[2] if actif or effet[0] == "×" else C.FAINT, false, 600)
+	for i in details.size():
+		var detail: Array = details[i]
+		var etiquette := C.wrap(_texte_detail(detail), TAILLE_EFFET, detail[2], false, 600)
 		etiquette.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tuile.add_child(etiquette)
 		etiquette.name = "InboxReplyEffect" # après add_child : InboxReplyEffect, InboxReplyEffect2…
 		D.place(etiquette, Rect2(TEXTE_X, y, largeur, _ligne_effet() * int(lignes[i + 1]) + 2))
 		y += _ligne_effet() * int(lignes[i + 1]) + 2.0
+	if avis:
+		var large := minf(largeur, C.font(700).get_string_size(AVIS.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(TAILLE_AVIS)).x / C.density + 20.0)
+		var fond := D.rect(tuile, Rect2(TEXTE_X, y + 2.0, large, _ligne_avis()), Color(GABI, .16), 6, Color(GABI, .6))
+		fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mot := C.label(AVIS.to_upper(), TAILLE_AVIS, GABI, true, 700)
+		mot.name = "InboxReplyAdvice"
+		mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fond.add_child(mot)
+		D.place(mot, Rect2(9, 2, large - 12.0, _ligne_avis() - 4.0))
 	return tuile
 
 ## Réponse donnée : carré de la famille de la réponse, « TA RÉPONSE » ou « GABI A RÉPONDU », libellé.
