@@ -6,6 +6,7 @@ extends SceneTree
 ## déjà vu, au plus CD_ARBITRE_MATCHS rencontres).
 const Flow = preload("helpers/contextual_flow.gd")
 const Arbitre = preload("res://ui/immersive08/reception_arbitre.gd")
+const Visages = preload("res://ui/visage_manager.gd")
 const TAILLES := [Vector2i(2560, 1440), Vector2i(1280, 720), Vector2i(1920, 1080)]
 var app: Control
 var checks := 0
@@ -145,23 +146,27 @@ func run() -> void:
 		var connu := await chercher(true, int(OS.get_environment("CD_ARBITRE_MATCHS")))
 		if not connu.is_empty(): await controler(connu, "connu")
 		else: print("Aucun arbitre déjà vu deux fois")
+	if not captures.is_empty(): await planche()
 	print("COURRIER_ARBITRE %d controles, %d echec(s)" % [checks, failures.size()])
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
 
-## Aucun arbitre ne porte un visage du club, et deux arbitres n'ont jamais le même.
+## Un visage par arbitre, du bon genre, de 30 à 59 ans, jamais celui du manager.
 func controler_visages(f: Dictionary) -> void:
-	var pris: Dictionary = Arbitre.visages_pris(app.model)
-	check(pris.size() > 3, "Visages du club relevés (%d)" % pris.size())
-	check(not Arbitre.cases().any(func(c: Array): return "staff" in str(c[0])), "Aucun portrait de la banque du staff")
-	var vus := {}
-	for rang in int(f.arbitre.collegues):
-		var visage: Dictionary = Arbitre.visage_arbitre(app.model, {"femme": f.arbitre.femme, "rang": rang, "collegues": f.arbitre.collegues})
-		if visage.is_empty(): continue
-		check(not pris.has(visage.cle) and not vus.has(visage.cle), "Visage propre à l'arbitre %d (%s)" % [rang, visage.cle])
-		vus[visage.cle] = true
-	if not bool(f.arbitre.femme): check(vus.size() == int(f.arbitre.collegues), "Un portrait par arbitre (%d/%d)" % [vus.size(), int(f.arbitre.collegues)])
-
+	var affiche := found("ArbitreVisage")
+	check(affiche != null and str(affiche.get_meta("visage", "")) == Arbitre.visage_arbitre(app.model, f.arbitre), "Portrait affiché : celui de l'arbitre")
+	var pris := str(Arbitre.VISAGES.get(str(f.arbitre.id), ""))
+	for manager: String in ["", "manager-" + pris]:
+		var model: Dictionary = app.model.duplicate()
+		model["meta"] = app.model.meta.duplicate()
+		if not manager.is_empty(): model.meta["identiteManager"] = {"visage": {"type": "banque", "id": manager}}
+		var vus := {}
+		for id: String in Arbitre.VISAGES:
+			var femme := str(Arbitre.VISAGES[id]).begins_with("f")
+			var visage := Arbitre.visage_arbitre(model, {"id": id, "femme": femme})
+			check(visage.begins_with("manager-f" if femme else "manager-h") and int(visage.right(2)) <= 24 and visage != manager and not vus.has(visage), "Visage de %s (%s)" % [id, visage])
+			check(Visages.banque(visage) != null, "Portrait présent : " + visage)
+			vus[visage] = true
 func press_preparation() -> void:
 	var liens: Array = app.root_content.find_children("*", "Button", true, false).filter(func(b: Button): return b.is_visible_in_tree() and ("Ouvrir · Préparation" in [b.text, b.accessibility_name] or b.find_children("*", "Label", true, false).any(func(l: Label): return l.text == "Ouvrir · Préparation")))
 	check(not liens.is_empty(), "Lien « Ouvrir · Préparation » toujours là")
@@ -170,3 +175,27 @@ func press_preparation() -> void:
 	bouton.pressed.emit()
 	await settle(16)
 	check(found("InboxArbitre") == null, "Préparation : l'écran change")
+
+func planche() -> void:
+	await taille(Vector2i(1920, 1080))
+	var fond := ColorRect.new()
+	fond.color = Color("101c1e")
+	fond.size = app.size
+	root.add_child(fond)
+	var i := 0
+	for id: String in Arbitre.VISAGES:
+		var femme := str(Arbitre.VISAGES[id]).begins_with("f")
+		var zone := Vector2(40 + (i % 8) * 232, 40 + (i / 8) * 340)
+		var image := Visages.vue(Visages.banque(Arbitre.visage_arbitre(app.model, {"id": id, "femme": femme})))
+		fond.add_child(image)
+		image.position = zone
+		image.size = Vector2(200, 200)
+		var nom := Label.new()
+		nom.text = id
+		nom.add_theme_font_size_override("font_size", 22)
+		fond.add_child(nom)
+		nom.position = zone + Vector2(0, 208)
+		i += 1
+	await capture("planche")
+	fond.queue_free()
+	await settle()

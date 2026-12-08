@@ -36,9 +36,7 @@ function factory(){
   const a=arbitreDuMatch(match.id,match.competitionId);if(!a)return null;
   // Seulement ce qu'on savait au moment de la désignation : les rencontres d'avant ce match.
   const avec=joues.filter(r=>r.date<jour&&arbitreDuMatch(r.fixtureId,r.competitionId)?.id===a.id).map(r=>ligne(r,s.club));
-  // Rang parmi les arbitres du même genre : l'écran en tire un visage par arbitre.
-  const genre=ARBITRES.filter(x=>!!x.f===!!a.f);
-  return {arbitre:{id:a.id,nom:a.nom,pays:a.pays,femme:!!a.f,rang:genre.findIndex(x=>x.id===a.id),collegues:genre.length,...Object.fromEntries(AXES.map(k=>[k,a[k]]))},moyennes:moyennes(match.competitionId),
+  return {arbitre:{id:a.id,nom:a.nom,pays:a.pays,femme:!!a.f,...Object.fromEntries(AXES.map(k=>[k,a[k]]))},moyennes:moyennes(match.competitionId),
    match:{fixtureId:String(match.id),date:jour,journee:match.journee,domicile:match.domicile,adversaire:match.adversaire},
    bilan:{matchs:avec.length,gagnes:avec.filter(r=>r.issue==='V').length,nuls:avec.filter(r=>r.issue==='N').length,perdus:avec.filter(r=>r.issue==='D').length,
     jaunes:avec.reduce((n,r)=>n+r.jaunes,0),rouges:avec.reduce((n,r)=>n+r.rouges,0)},

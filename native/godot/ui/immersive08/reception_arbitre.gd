@@ -10,9 +10,7 @@ const R = preload("res://ui/immersive08/reperes.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const Identity = preload("res://ui/player_identity.gd")
-const BanqueImages = preload("res://ui/banque_images.gd")
-const RegenPortrait = preload("res://ui/regen_portrait.gd")
-const Conseil = preload("res://ui/contextual/board_discussion.gd")
+const VisageManager = preload("res://ui/visage_manager.gd")
 
 const TYPE := "arbitre"
 const VERT := Color("7fbf7a")
@@ -93,73 +91,26 @@ static func _titre(app: Control, bloc: Control, f: Dictionary, largeur: float, s
 	if not mot.is_empty():
 		R.pastille(bloc, l_titre + 16.0, 40, mot, ROUGE if urgent else Color("e0a04a"), "clock", "ArbitreEcheance", 20)
 
-## Portraits d'hommes de la banque des joueurs, jamais celle du staff : [planche, case, colonnes]. 128 visages, pris de
-## cinq en cinq pour que deux arbitres voisins ne se ressemblent pas.
-static func cases() -> Array:
-	var sortie: Array = []
-	for k in 128:
-		var n := 32 + (k * 5) % 128
-		sortie.append(["res://art/regen-bank-v2/players-%02d.png" % (n / 16), n % 16, 4])
-	return sortie
+## Visage de chaque arbitre dans la banque d'adultes de la création du manager (tenues sobres, 30 à 59 ans : 01 à 24),
+## du genre de l'arbitre et choisi d'après son nom. Ni le staff ni les joueurs ne se servent de cette banque.
+const VISAGES := {"castaing": "h06", "dubernet": "h18", "peyregne": "h22", "saint-criq": "h23", "larrouturou": "h05",
+	"coustal": "h03", "bergeyre": "h11", "arrouy": "h10", "mazars": "h16", "soubiron": "h19", "pritchard": "h01", "furlong": "h09",
+	"whitcombe": "h17", "ferrandi": "h24", "rawiri": "h02", "oosthuysen": "h15", "pettigrew": "h07", "morishima": "h08",
+	"iturraspe": "h13", "kiknavelidze": "h14", "hallworth": "h21", "escaich": "f05", "claverie": "f14", "strachan": "f09"}
 
-## Visages déjà portés au club (effectif, staff en poste, candidats, direction) : clés « planche:case ».
-static func visages_pris(model: Dictionary) -> Dictionary:
-	var personnes: Array = []
-	var club := str(int(model.club.id)) if model.get("club") is Dictionary and _entier(model.club.get("id")) else ""
-	for equipe: Variant in model.get("staff", {}).get("teams", []):
-		if equipe is Dictionary and _entier(equipe.get("id")) and str(int(equipe.id)) == club: personnes.append_array(equipe.get("members", []))
-	var vie: Variant = model.get("clubLife")
-	if vie is Dictionary: personnes.append_array(vie.get("staffCareer", {}).get("candidates", []))
-	var pris := {}
-	for p: Variant in model.get("squad", []):
-		if p is Dictionary: pris[_cle_visage(p)] = true
-	for p: Variant in personnes:
-		if not p is Dictionary: continue
-		var identite: Dictionary = p.duplicate()
-		identite["portraitRole"] = "staff"
-		pris[_cle_visage(identite)] = true
-	for v: Dictionary in Conseil.visages(Conseil.personnes(model), club).values(): pris[_cle_visage(v)] = true
-	return pris
+## Identifiant du visage d'un arbitre. Le manager a pris le sien (ou arbitre sans visage attitré) : le premier visage
+## du même genre que personne ne porte, pour qu'aucun doublon n'apparaisse.
+static func visage_arbitre(model: Dictionary, a: Dictionary) -> String:
+	var identite: Variant = model.get("meta", {}).get("identiteManager")
+	var manager := str(identite.get("visage", {}).get("id", "")) if identite is Dictionary and identite.get("visage") is Dictionary else ""
+	var genre := "f" if bool(a.get("femme", false)) else "h"
+	var attitre := str(VISAGES.get(str(a.get("id", "")), ""))
+	if attitre.begins_with(genre) and "manager-" + attitre != manager: return "manager-" + attitre
+	for age: int in [30, 40, 50]:
+		for id: String in VisageManager.visages(genre, age):
+			if id != manager and not id.trim_prefix("manager-") in VISAGES.values(): return id
+	return ""
 
-static func _cle_visage(identite: Dictionary) -> String:
-	var d := RegenPortrait.describe(identite)
-	return "%s:%d" % [d.get("assetPath", "res://art/regen-staff-atlas.png"), int(d.get("assetCell", d.get("cell", 0)))]
-
-## Visage d'un arbitre : {cle, texture}, ou {} (initiales). Un seul portrait de femme arbitre : il va à la première.
-## Les hommes ont chacun leur case ; celui dont la case est portée au club prend la première restée libre.
-static func visage_arbitre(model: Dictionary, a: Dictionary) -> Dictionary:
-	var rang := int(a.get("rang", 0))
-	if bool(a.get("femme", false)):
-		var photo: Texture2D = BanqueImages.texture("arbitre") if rang == 0 else null
-		return {"cle": "arbitre", "texture": photo} if photo != null else {}
-	var toutes := cases()
-	var occupe := visages_pris(model)
-	var attribution := {}
-	var collegues := int(a.get("collegues", rang + 1))
-	for r in mini(collegues, toutes.size()):
-		var cle := "%s:%d" % [toutes[r][0], toutes[r][1]]
-		if not occupe.has(cle):
-			attribution[r] = toutes[r]
-			occupe[cle] = true
-	for r in collegues:
-		if attribution.has(r): continue
-		for case_: Array in toutes:
-			var cle := "%s:%d" % [case_[0], case_[1]]
-			if occupe.has(cle): continue
-			attribution[r] = case_
-			occupe[cle] = true
-			break
-	if not attribution.has(rang) or not ResourceLoader.exists(attribution[rang][0]): return {}
-	var choisie: Array = attribution[rang]
-	var planche := load(choisie[0]) as Texture2D
-	if planche == null: return {}
-	var colonnes: int = choisie[2]
-	var cellule := planche.get_size() / Vector2(colonnes, 4)
-	var texture := AtlasTexture.new()
-	texture.atlas = planche
-	texture.region = Rect2(Vector2(int(choisie[1]) % colonnes, int(choisie[1]) / colonnes) * cellule, cellule)
-	texture.filter_clip = true
-	return {"cle": "%s:%d" % [choisie[0], choisie[1]], "texture": texture}
 static func _portrait(app: Control, bloc: Control, f: Dictionary, zone: Rect2) -> void:
 	var a: Dictionary = f.arbitre
 	var carte := D.rect(bloc, zone, Charte.PANNEAU_2, 16)
@@ -170,18 +121,15 @@ static func _portrait(app: Control, bloc: Control, f: Dictionary, zone: Rect2) -
 	cadre.name = "ArbitrePortrait"
 	cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	var visage := visage_arbitre(app.model, a)
-	if visage.is_empty():
-		# Plus de portrait libre : initiales sur fond neutre, jamais le visage d'une autre personne.
+	var portrait := VisageManager.banque(visage)
+	if portrait == null:
+		# Banque absente : initiales sur fond neutre, jamais le visage d'une autre personne.
 		var initiales := ""
 		for morceau: String in str(a.nom).split(" ", false).slice(0, 2): initiales += morceau.left(1).to_upper()
 		D.text(cadre, cote / 2.0, cote / 2.0 + 24, initiales, 68, Charte.IVOIRE_2, 800, cote, HORIZONTAL_ALIGNMENT_CENTER).name = "ArbitreInitiales"
 	else:
-		var image := TextureRect.new()
-		image.name = "ArbitreVisage"
-		image.texture = visage.texture
-		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var image := VisageManager.vue(portrait, "ArbitreVisage")
+		image.set_meta("visage", visage)
 		cadre.add_child(image)
 		D.place(image, Rect2(0, 0, cote, cote))
 	var bague := D.rect(carte, Rect2(milieu - cote / 2.0, 18, cote, cote), Color.TRANSPARENT, 999, VERT)

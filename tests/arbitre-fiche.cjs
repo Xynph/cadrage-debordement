@@ -56,6 +56,14 @@ test('Fiche : le bilan ne compte que la saison en cours', () => {
   assert.equal(f.match.journee, null, 'pas de journée en phase finale');
 });
 
+test('Visages : chaque arbitre a le sien, du bon genre', () => {
+  const arbitres = JSON.parse(vm.runInContext('JSON.stringify(ARBITRES.map(a => [a.id, a.f ? "f" : "h"]))', monde()));
+  const ecran = fs.readFileSync(path.join(__dirname, '../native/godot/ui/immersive08/reception_arbitre.gd'), 'utf8');
+  const table = Object.fromEntries([...ecran.match(/const VISAGES := \{[^}]+\}/)[0].matchAll(/"([a-z-]+)": "([hf]\d\d)"/g)].map(m => [m[1], m[2]]));
+  for (const [id, genre] of arbitres) assert.equal(table[id]?.[0], genre, id);
+  assert.equal(new Set(Object.values(table)).size, arbitres.length);
+});
+
 test('Fiche : absente sans rencontre le lendemain', () => {
   const ctx = monde();
   ctx.donnees = { club: 102, history: [], worldMode: { fixtures: [] }, clubMail: { mails: [{ id: 'mail-1', type: 'arbitre', date: '2026-10-02' }] } };
