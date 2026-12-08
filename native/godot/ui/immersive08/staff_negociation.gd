@@ -126,10 +126,22 @@ static func compte(v: Dictionary, fiche: Dictionary, o: Dictionary) -> Dictionar
 	var apres := int(v.get("tresorerie", 0)) - entree
 	var reserve := int(v.get("reserve", 50000))
 	var provision := reserve + int(fiche.get("provisionAutres", 0)) + par_paie * mini(8, total)
-	return {"engagement": entree + par_paie * total, "formation": formation, "maintien": int(couts.get("maintien", 6)) * int(o.salaire) if "maintien" in o.clauses else 0,
+	# Prolongation sans surcoût : jamais de réserve demandée (comme le moteur).
+	var constant: bool = bool(fiche.get("renew", false)) and int(o.salaire) <= int(fiche.get("actuel", 0)) and int(o.prime) == 0 and (o.clauses as Array).is_empty()
+	return {"constant": constant, "possible": constant or (apres >= reserve and apres >= provision), "engagement": entree + par_paie * total, "formation": formation, "maintien": int(couts.get("maintien", 6)) * int(o.salaire) if "maintien" in o.clauses else 0,
 		"reserve_ok": apres >= reserve, "paies_ok": apres >= provision}
 
+## Un double clic ne vaut qu'une décision : rien tant que la précédente attend le moteur, ni dans la demi-seconde qui suit
+## (le second clic tomberait sur le bouton redessiné à la même place).
+static func _libre(app: Control) -> bool:
+	if app.waiting and (str(app.last_command).begins_with("staff_nego_") or str(app.queued_action.get("command", "")).begins_with("staff_nego_")): return false
+	var maintenant := Time.get_ticks_msec()
+	if maintenant - int(app.get_meta("staff_nego_clic", -10000)) < 500: return false
+	app.set_meta("staff_nego_clic", maintenant)
+	return true
+
 static func _envoyer(app: Control, v: Dictionary, staff_id: String, o: Dictionary) -> void:
+	if not _libre(app): return
 	app._command("staff_nego_offre", {"confirmed": true, "context": (v.context as Dictionary).duplicate(true), "staffId": staff_id,
 		"salaire": int(o.salaire), "saisons": int(o.saisons), "prime": int(o.prime), "clauses": (o.clauses as Array).duplicate()})
 
@@ -319,14 +331,19 @@ static func _carte_active(app: Control, p: Control, zone: Rect2, person: Diction
 	var toi := _dernier(fil, "offre")
 	var milieu := _milieu(fiche, e, toi)
 	var abordable: Dictionary = compte(v, fiche, e)
-	var accepter_ok: bool = abordable.reserve_ok and abordable.paies_ok
+	var accepter_ok: bool = abordable.possible
 	var couper: Dictionary = compte(v, fiche, milieu)
-	var couper_ok: bool = couper.reserve_ok and couper.paies_ok
-	var rompre := func(): app._command("staff_nego_rompre", {"confirmed": true, "context": (v.context as Dictionary).duplicate(true), "staffId": staff_id})
+	var couper_ok: bool = couper.possible
+	var rompre := func():
+		if _libre(app): app._command("staff_nego_rompre", {"confirmed": true, "context": (v.context as Dictionary).duplicate(true), "staffId": staff_id})
 	var choix: Array = [
 		["✓ Accepter", _court(e), Pieces.VERT, "StaffNegoAccept", func(): _envoyer(app, v, staff_id, e), accepter_ok],
 		["⇄ Couper la poire en deux", "≈ " + _court(milieu), Charte.IVOIRE, "StaffNegoSplit", func(): _envoyer(app, v, staff_id, milieu), couper_ok],
 		["× Rompre", "peut signer ailleurs" if int(fiche.get("rivaux", 0)) > 0 and not bool(fiche.get("renew", false)) else ("il reste au club jusqu’au terme" if fiche.get("renew", false) else "il reste libre"), Pieces.ROUGE, "StaffNegoBreak", rompre, true]]
+	# Sa demande est hors de portée : la reconduction au coût actuel prend la place du milieu.
+	if fiche.get("reconduction", false):
+		var inchange := {"salaire": int(fiche.actuel), "saisons": int(fiche.saisonsMin), "prime": 0, "clauses": []}
+		choix[1] = ["↻ Reconduire", _court(inchange), Charte.IVOIRE, "StaffNegoRenew", func(): _envoyer(app, v, staff_id, inchange), true]
 	# 1280 : les trois réponses à droite des montants ; au-delà, sous eux.
 	var bx := fin_cases + 12.0 if dense else 16.0
 	var by := 54.0 if dense else 134.0
@@ -386,7 +403,7 @@ static func _replique(app: Control, p: Control, zone: Rect2, person: Dictionary,
 			app._render.call_deferred())
 		cx += l + 12.0
 	var etat := compte(v, fiche, b)
-	var possible: bool = etat.reserve_ok and etat.paies_ok
+	var possible: bool = etat.possible
 	var envoyer := Kit.bouton_ivoire(carte, Rect2(zone.size.x - 236, y, 220, 52), "Envoyer →", func(): _envoyer(app, v, str(person.id), b), "StaffNegoSend")
 	envoyer.disabled = not possible
 	for etat_style in ["normal", "hover", "pressed"]:
@@ -462,7 +479,9 @@ static func _cout(app: Control, page: Control, zone: Rect2, person: Dictionary, 
 	if apres > avant: D.rect(p, Rect2(22 + l * avant / maximum, 142, l * (apres - avant) / maximum, 8), Pieces.ORANGE, 4)
 	var x := 22.0
 	var y := 166.0
-	if statut != "accord":
+	if statut != "accord" and etat.constant:
+		x += T.pastille(p, x, y, "Sans surcoût", Pieces.VERT, "glyphe:✓", "StaffNegoSansSurcout") + 8.0
+	elif statut != "accord":
 		x += T.pastille(p, x, y, "Réserve", Pieces.VERT if etat.reserve_ok else Pieces.ROUGE, "glyphe:✓" if etat.reserve_ok else "glyphe:×", "StaffNegoReserve") + 8.0
 		x += T.pastille(p, x, y, "8 paies", Pieces.VERT if etat.paies_ok else Pieces.ROUGE, "glyphe:✓" if etat.paies_ok else "glyphe:×", "StaffNegoPaies") + 8.0
 	if int(etat.maintien) > 0:

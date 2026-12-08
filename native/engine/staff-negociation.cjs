@@ -10,6 +10,9 @@
 //  - Une offre qui couvre sa dernière demande est toujours acceptée. Sinon il contre-propose, se tend si l'offre est trop
 //    basse, et rompt à la quatrième offre refusée. Un candidat avec d'autres clubs intéressés signe ailleurs à la
 //    rupture ; sinon il reste libre. Dans les deux cas, plus de discussion avec lui avant la saison suivante.
+//  - Club qui ne peut pas payer sa demande : un membre en poste se reconduit toujours à ce qu'il coûte déjà (même salaire,
+//    sans prime ni clause). Une prolongation sans surcoût ne demande jamais de réserve ; au coût actuel, sans contrat
+//    rémunéré, elle reste la prolongation ordinaire du staff (aucun passage en contrats payés).
 //  - Clauses : « formation » (4 semaines de salaire à la signature, niveau + 2), « maintien » (6 semaines de salaire à
 //    chaque fin de saison sans relégation), « relegation » (il part libre si le club descend).
 //  - Rejeu : seules ses deux commandes écrivent S.staffNegociation ; sans elles une carrière est inchangée, et aucune
@@ -115,6 +118,10 @@ function factory(){
    .sort((a,b)=>a.ecart-b.ecart||a.id-b.id).slice(0,6);
   return proches.length?proches[hache('rival:'+graine(s)+':'+s.season+':'+p.id)%proches.length].id:null;
  }
+ // Prolongation qui ne coûte pas plus que ce que le club paie déjà pour lui.
+ const sansSurcout=(profile,o)=>profile.renew&&o.salaire<=profile.actuel&&o.prime===0&&!o.clauses.length;
+ // Sa demande du moment est hors de portée : il reste au coût actuel si le club le propose.
+ const reconductible=(s,staffId,profile,a)=>profile.renew&&!finançable(s,staffId,a);
  function ligne(s,qui,type,o){return {qui,type,week:week(s),...termes(o)};}
  function rompre(s,p,dossier,profile,qui){
   const derniere=[...dossier.fil].reverse().find(e=>e.type!=='rupture');
@@ -123,7 +130,8 @@ function factory(){
  }
  function conclure(s,p,dossier,profile,offre){
   const salary=parPaie(s,offre.salaire),renew=profile.renew;
-  emploi().signer(s,{staffId:p.id,renew,years:offre.saisons,salary,nego:{prime:offre.prime,clauses:[...offre.clauses],hebdo:offre.salaire}});
+  if(sansSurcout(profile,offre)&&offre.salaire===profile.actuel&&!emploi().remunere(s,p.id))CDStaffCareer.execute('staff_renew',{context:context(s),confirmed:true,staffId:p.id,years:offre.saisons});
+  else emploi().signer(s,{staffId:p.id,renew,years:offre.saisons,salary,nego:{prime:offre.prime,clauses:[...offre.clauses],hebdo:offre.salaire}});
   if(offre.prime)ledgerEntry('Prime de signature staff : '+p.name,-offre.prime);
   const membre=people(s).find(q=>q.id===p.id);
   if(offre.clauses.includes('formation')){ledgerEntry('Formation du staff : '+p.name,-COUT.formation*offre.salaire);membre.level=Math.min(85,membre.level+GAIN_FORMATION);}
@@ -151,10 +159,12 @@ function factory(){
    check(int(saisons,profile.saisonsMin,profile.saisonsMax),'durée incompatible');
    check(Array.isArray(clauses)&&clauses.every(c=>CLAUSES.includes(c))&&new Set(clauses).size===clauses.length,'clause inconnue');
    const offre={salaire,saisons,prime,clauses:CLAUSES.filter(c=>clauses.includes(c))};
-   check(finançable(s,p.id,offre),'réserve de 50 000 € et provision de huit paies requises');
+   const constant=sansSurcout(profile,offre);
+   check(constant||finançable(s,p.id,offre),'réserve de 50 000 € et provision de huit paies requises');
    const a0=dossier.fil[0],a=[...dossier.fil].reverse().find(e=>e.qui==='lui');
+   const reconduit=constant&&offre.salaire===profile.actuel&&reconductible(s,p.id,profile,a);
    dossier.offres++;
-   const r=repondre(graine(s)+':'+s.season+':'+p.id,profile,a0,a,offre,dossier.offres,dossier.humeur);
+   const r=reconduit?{issue:'accord',humeur:dossier.humeur}:repondre(graine(s)+':'+s.season+':'+p.id,profile,a0,a,offre,dossier.offres,dossier.humeur);
    dossier.humeur=r.humeur;issue=r.issue;dossier.fil.push(ligne(s,'toi','offre',offre));
    if(r.issue==='accord')conclure(s,p,dossier,profile,offre);
    else if(r.issue==='rupture')rompre(s,p,dossier,profile,'lui');
@@ -228,7 +238,8 @@ function factory(){
    const base=profile||{};
    const contrat=s.staffEmployment?.contracts.find(c=>c.staffId===p.id&&c.clubId===s.club);
    membres[p.id]={...base,...(profile?{priorite:dossier&&dossier.offres>0?profile.priorite:'',avis:equipe.map(c=>avis(s,c,p,profile,meilleurs)),
-    provisionAutres:emploi().provision(s,p.id).autres,aContrat:!!contrat}:{})};
+    provisionAutres:emploi().provision(s,p.id).autres,aContrat:!!contrat,
+    ...(reconductible(s,p.id,profile,[...(dossier?.fil||[])].reverse().find(e=>e.qui==='lui'&&e.type!=='rupture')||profile.demande)?{reconduction:true}:{})}:{})};
   }
   const dossiers={};
   for(const d of s.staffNegociation?.dossiers||[]){

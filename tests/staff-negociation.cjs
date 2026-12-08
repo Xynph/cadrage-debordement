@@ -42,6 +42,47 @@ function candidats(model) {
   return libres.filter(p => v.membres[p.id]?.demande && !v.dossiers[p.id]);
 }
 
+test('Club pauvre : chaque membre en poste se reconduit à ce qu’il coûte déjà, sans passer en contrats payés', { timeout: 900000 }, () => {
+  // Trésorerie posée hors commande : la mémoire des projections ne le verrait pas.
+  const jeu = Monde.ouvrir({ testVm: true, memoDomains: false });
+  try {
+    Monde.creer(jeu, 103);
+    jeu.bridge.vm.run('S.clubs[S.club].cash=40000');
+    let model = jeu.call('snapshot');
+    const equipe = () => model.clubLife.staffCareer.teams.find(t => t.id === model.club.id).members.filter(p => lecture(model).membres[p.id]?.renew && !lecture(model).dossiers[p.id]);
+    const total = equipe().length;
+    assert.ok(total >= 10, 'une équipe à prolonger');
+    const paie = () => charge(jeu, '[budgetStaff(club()),S.clubs[S.club].cash,S.staffEmployment===undefined]');
+    const avant = paie();
+    assert.equal(equipe().filter(p => lecture(model).membres[p.id].reconduction).length, total, 'aucune demande à sa portée');
+    for (const p of equipe()) {
+      const m = lecture(model).membres[p.id];
+      model = jeu.call('staff_nego_offre', commande(model, p.id, { salaire: m.actuel, saisons: m.saisonsMin, prime: 0, clauses: [] }));
+      assert.equal(lecture(model).dossiers[p.id].statut, 'accord', p.id);
+      assert.equal(charge(jeu, 'S.staffCareer.people.flat().find(q=>q.id===' + JSON.stringify(p.id) + ').contractEnd'), model.meta.season + m.saisonsMin - 1);
+    }
+    const apres = paie();
+    assert.deepEqual(apres.slice(1), [40000, true], 'ni débit ni contrat payé');
+    assert.equal(apres[0].annuel, avant[0].annuel, 'même masse de staff');
+    // Au-dessus du coût actuel : toujours refusé faute de réserve.
+    const autre = candidats(model)[0];
+    assert.match(jeu.brut('staff_nego_offre', commande(model, autre.id, termes(lecture(model).membres[autre.id].demande))).error, /réserve/);
+    // Club déjà passé en contrats payés : la reconduction écrit le contrat au montant déjà payé.
+    jeu.bridge.vm.run('S.clubs[S.club].cash=5000000');
+    model = jeu.call('snapshot');
+    const libre = candidats(model).sort((a, b) => a.level - b.level)[0];
+    model = jeu.call('staff_nego_offre', commande(model, libre.id, termes(lecture(model).membres[libre.id].demande)));
+    jeu.bridge.vm.run('delete S.staffNegociation;S.staffCareer.people.flat().filter(p=>p.clubId===S.club&&p.id!==' + JSON.stringify(libre.id) + ').forEach(p=>p.contractEnd=S.season);S.clubs[S.club].cash=40000');
+    model = jeu.call('snapshot');
+    const membre = equipe().find(p => p.id !== libre.id), m = lecture(model).membres[membre.id];
+    model = jeu.call('staff_nego_offre', commande(model, membre.id, { salaire: m.actuel, saisons: m.saisonsMin, prime: 0, clauses: [] }));
+    assert.equal(lecture(model).dossiers[membre.id].statut, 'accord');
+    const contrat = charge(jeu, '[S.staffEmployment.contracts.find(c=>c.staffId===' + JSON.stringify(membre.id) + ').salary,nativeSystems.domain("staffEmployment").bareme(S,S.staffCareer.people.flat().find(p=>p.id===' + JSON.stringify(membre.id) + ')).actuel]');
+    assert.equal(contrat[0], contrat[1], 'payé comme avant');
+    assert.equal(charge(jeu, 'S.clubs[S.club].cash'), 40000);
+  } finally { jeu.fermer(); }
+});
+
 test('Carrière Monde : embauche à plusieurs tours, budget, clauses, prolongation, rupture et rejeu identique', { timeout: 900000 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-staff-nego-'));
   const options = { testVm: true, journal: true, savePolicy: 'mois' };

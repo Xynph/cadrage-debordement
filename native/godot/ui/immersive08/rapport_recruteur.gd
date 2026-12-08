@@ -261,6 +261,9 @@ static func _contre(app: Control, r: Dictionary) -> Array:
 	var finances := func(): app.navigation_controller.open_entity({"kind": "finance", "id": "transfers"})
 	var liste: Array = []
 	if r.note >= 0 and r.rang > 2: liste.append(["people", "Hors des 23", "n° %d" % r.rang, fiche])
+	# Quatre lignes au plus à l’écran : le statut JIFF, règle de la feuille de match, passe avant les qualités.
+	var quota: Variant = p.get("quota")
+	if quota is Dictionary and quota.has("ok") and not bool(quota.ok): liste.append(["shield", "Non " + str(quota.get("label", "JIFF")), "", fiche])
 	for q: Array in r.qualites:
 		if float(q[2]) < 55.0 and liste.size() < 3: liste.append(["warning", str(NOMS_QUALITES.get(q[0], q[0])), _texte_qualite(q), fiche])
 	if _nombre(p.get("age")) and int(p.age) >= 31: liste.append(["hourglass", "Fin de carrière", "%d ans" % int(p.age), fiche])
@@ -276,8 +279,6 @@ static func _contre(app: Control, r: Dictionary) -> Array:
 		liste.append(["money", "Salaire au-dessus du groupe", "+%d %%" % int(100.0 * (float(p.salary) / plafond - 1.0)), finances])
 	var stade := str(p.get("knowledge", {}).get("stage", "")) if p.get("knowledge") is Dictionary else ""
 	if stade != "deep" and not K.exact(p): liste.append(["search", "Qualités à confirmer", "", fiche])
-	var quota: Variant = p.get("quota")
-	if quota is Dictionary and quota.has("ok") and not bool(quota.ok): liste.append(["shield", "Non " + str(quota.get("label", "JIFF")), "", fiche])
 	return liste
 
 # --- Construction --------------------------------------------------------------------------------------------------------
