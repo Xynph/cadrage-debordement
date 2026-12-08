@@ -45,7 +45,7 @@ const REGLES_PRETS_JOURNAL=1;
 const REGLES_REGION_JOURNAL=1;
 // Salaire maximum proposable au journal (`vSalaireMax`) : 0 (ligne sans marque, moteur de main) : 100 000 € par semaine
 // partout ; 1 : maximum selon le club dans les championnats sans plafond salarial (nativeReglesSalaireMaxJournal, lu par
-// club-budget.cjs, salaireMaxProposable).
+// club-budget.cjs, salaireMaxProposable). Écrite sur les seules commandes qui proposent un salaire.
 const REGLES_SALAIRE_MAX_JOURNAL=1;
 const {factory:internationalCallups}=require('./international-callups.cjs');
 const factsFile=path.join(__dirname,'player-real-facts.json');
@@ -1158,7 +1158,7 @@ function createBridge(options={}){
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
-    action.vSalaireMax=REGLES_SALAIRE_MAX_JOURNAL;
+    if(/^(extend_contract|recruit|precontract_offer|affaire_|interclub_)/.test(command))action.vSalaireMax=REGLES_SALAIRE_MAX_JOURNAL;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
