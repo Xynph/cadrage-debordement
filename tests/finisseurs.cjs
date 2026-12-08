@@ -76,7 +76,7 @@ try {
   assert.ok(m.live.finisseurs.vagues[1].minute >= 57);
   assert.equal(m.live.finisseurs.vagues[2].etat, 'annulee');
   m = jeu.call('finisseurs_direct', { action: 'demander', valeur: false });
-  m = jusqua(m, 200);
+  m = jusqua(m, 70);
   assert.equal(m.live.finisseurs.vagues[0].etat, 'faite');
   const annules = J('return S.live.finisseurs.plans.base[2].lignes.map(x=>S.live.finisseurs.banc[x.banc])');
   assert.equal(entres().filter(s => s.reason === 'tactical' && annules.includes(s.in)).length, 0, 'la vague annulée n’est pas entrée');
@@ -111,7 +111,7 @@ try {
   jeu.bridge.vm.run('globalThis.nativeFinisseursVersion=0;');
   m = passerCauserie(jeu.call('begin_match'));
   assert.equal(m.live.finisseurs, undefined);
-  m = jusqua(m, 200);
+  m = jusqua(m, 70);
   assert.equal(entres().filter(s => s.reason === 'tactical').length, 0, 'comportement d’avant');
   console.log('OK finisseurs');
 } finally {

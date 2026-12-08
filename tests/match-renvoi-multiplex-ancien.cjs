@@ -30,6 +30,8 @@ test('À la reprise d’une ancienne rencontre Monde, les scores du multiplex re
     // Produire l'ancien direct et son multiplex avec la probabilité d'origine.
     // Moteur d'avant le lot : aucune rencontre mise au calendrier ni aucun match créé ne porte la version du renvoi.
     ancien.bridge.vm.run('versionRenvoiScoreCreation = undefined');
+    // Ni banc de finisseurs (08/12/2026) : le journal écrit alors ses lignes sans la marque `finisseurs`.
+    ancien.bridge.vm.run('nativeFinisseursVersion = 0');
     let model = M.jouerLeMatch(ancien, M.creer(ancien, 92), { delegue: false });
     while (model.live.direct.journee.minute < 67 && !model.live.finished) {
       model = skipMatchTalk(model, ancien.call);
