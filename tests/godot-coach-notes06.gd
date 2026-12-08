@@ -26,11 +26,6 @@ func check(ok: bool, message: String) -> void:
 	if not ok: failures.append(message); printerr(message)
 func settle() -> void:
 	for i in 6: await process_frame
-## Ligne de la liste de gauche pour un dossier ; null s’il n’y est pas.
-func ligne(popup: Node, cible: String) -> Button:
-	for b: Button in popup.find_children("CoachNoteRow_*", "Button", true, false):
-		if not b.is_queued_for_deletion() and str(b.get_meta("target", "")) == cible: return b
-	return null
 func run() -> void:
 	root.size = Vector2i(1280,720)
 	var app := App.new()
@@ -41,11 +36,12 @@ func run() -> void:
 	var popup: AcceptDialog = ui.open(app)
 	await settle()
 	var editor: TextEdit = popup.find_child("CoachNoteText",true,false)
+	var picker: OptionButton = popup.find_child("CoachNoteTarget",true,false)
 	var save: Button = popup.find_child("CoachNoteSave",true,false)
 	var cancel: Button = popup.find_child("CoachNoteCancel",true,false)
 	var status: Label = popup.find_child("CoachNoteStatus",true,false)
 	check(editor != null and editor.text.contains("😀"),"Note existante lisible en Unicode")
-	check(popup.size.y <= 660 and editor.size.y < popup.size.y,"Popup et éditeur bornés à720p : %s / %s" % [popup.size,editor.size])
+	check(popup.size.y <= 600 and editor.size.y <= 270,"Popup et éditeur bornés à720p : %s / %s" % [popup.size,editor.size])
 	check(app.bridge.model_changed.get_connections().size() == 1,"Connexion unique au modèle")
 	check(ui.open(app) == popup,"Réouverture réutilise le popup")
 	check(app.bridge.model_changed.get_connections().size() == 1,"Réouverture sans connexion doublée")
@@ -53,8 +49,8 @@ func run() -> void:
 	editor.text = "Brouillon & <plan> 😀";editor.text_changed.emit()
 	check(not save.disabled,"Brouillon explicite enregistrable")
 	ui.open(app);check(editor.text == "Brouillon & <plan> 😀","Réouverture du même dossier conserve le brouillon")
-	ligne(popup,"missing:old-player").pressed.emit();await settle()
-	check(editor.text == "Brouillon & <plan> 😀" and popup._target == "career","Changement de cible ne perd pas le brouillon")
+	picker.select(1);picker.item_selected.emit(1);await settle()
+	check(editor.text == "Brouillon & <plan> 😀" and picker.selected == 0,"Changement de cible ne perd pas le brouillon")
 	cancel.pressed.emit();check(editor.text == original and app.sent.is_empty(),"Annulation sans commande ni sauvegarde")
 	editor.text = "😀".repeat(2000);editor.text_changed.emit();check(not save.disabled,"2000points Unicode acceptés")
 	editor.text += "a";editor.text_changed.emit();check(save.disabled,"2001points refusés sans troncature silencieuse")
@@ -72,10 +68,12 @@ func run() -> void:
 	accepted.meta.coachNote = {"command":"coach_note_save","target":"career","context":accepted.clubLife.coachNotebook.context}
 	app.model = accepted;app.bridge.last_response_ok = true;app.bridge.model_changed.emit(accepted)
 	check(status.text.contains("Enregistré") and save.disabled,"Seul reçu exact déclare la note enregistrée")
-	var missing := ligne(popup,"missing:old-player")
-	check(missing != null,"Ancien dossier absent reste accessible")
-	if missing != null: check(str(missing.get_meta("caption")) == "Dossier indisponible","Absence sans faux numéro de note ni identité cachée")
-	missing.pressed.emit();await settle()
+	var missing := -1
+	for i in picker.item_count:
+		if picker.get_item_metadata(i) == "missing:old-player": missing = i
+	check(missing >= 0,"Ancien dossier absent reste accessible")
+	if missing >= 0: check(picker.get_item_text(missing) == "Dossier indisponible","Absence sans faux numéro de note ni identité cachée")
+	picker.select(missing);picker.item_selected.emit(missing);await settle()
 	check(editor.text == "Ancien dossier — garder la note.","Note d’un joueur absent conservée")
 	check(status.text.contains("indisponible"),"Aucune identité inventée pour le dossier absent")
 	var remove: Button = popup.find_child("CoachNoteRemove",true,false)
