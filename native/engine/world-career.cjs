@@ -739,6 +739,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    const entry=fixtureEntry(S,f,r);
    S.history.push(entry);
    applySuspensionCredits(S,f,credits);
+   // Cartons de la rencontre : sanctions posées après la purge, jamais consommées par ce match (suspensions.cjs).
+   if(typeof CDDiscipline!=='undefined')CDDiscipline.rencontre(S,f,live);
    updateOppositionMorale(entry);worldRecordResult(entry);results.push(entry);
   }
   const own=results.find(r=>r.pair.includes(S.club)),won=CDFranceCareer.recordOwnOutcome(own);if(own&&S.lastReport&&Number.isInteger(own.affluence)&&String(S.lastReport.pair)===String(own.pair))S.lastReport.affluence=own.affluence;if(own&&typeof derbyAftermath==='function')derbyAftermath(S,own);
@@ -763,6 +765,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   // Le mercato de la semaine s'ouvre sur le même classement que la clôture.
   marketStandings={state:S,season:S.season,tables};
   try{refreshMarket();}finally{marketStandings=null;}
+  if(typeof CDDiscipline!=='undefined')CDDiscipline.ouvrirSemaine(S);
   viderIndisponiblesFeuille();repairSheet();save();view='dashboard';
  }
  function advance(){
@@ -782,6 +785,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   // Build next year's entrants before clearing the results they are based on.
   S.season++;newSeason(S);nativeSystems.domain('clubSheet').archiverConfrontations(S);S.history=[];S.lastReport=null;S.ending=null;S.trained=false;
   for(const c of S.clubs){c.points=c.played=c.won=c.drawn=c.lost=c.pf=c.pa=c.bonus=0;c.form=[];c.morale=75;for(const p of c.players){p.condition=100;p.injury=soins.get(p.id)??0;p.managerLoad={minutes:0,streak:0};if(p.physicalLoad)p.physicalLoad.fatigue=0;}}
+  // Cumul de cartons resté sans match de saison régulière : purgé dès la reprise du championnat (suspensions.cjs).
+  if(typeof CDDiscipline!=='undefined')CDDiscipline.ouvrirSemaine(S);
   ledgerEntry('Financement de début de saison',2500000);worldNewSeason(true);S.morale=75;beginDevelopmentSeason();resetSatisfactionSeason();v39SeasonReset();careerSeasonStart();feuilleDepart(true);refreshMarket();managerMobilityOnSeasonStart();
   if(soins.size)nativeSystems.domain('blessuresSaison').reporter(S);
   trimHistories(S);news('Une nouvelle saison commence. Le prochain objectif est devant nous.');save();

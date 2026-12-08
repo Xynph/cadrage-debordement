@@ -1772,6 +1772,9 @@ function createBridge(options={}){
       run('CDNativeAcademyGroups.start(S)');
       ctx.nativeCreationVariation={version:1,seed:priorSeed,varyCurrent:payload.varyCurrent??true};
       run('nativeProfessionalDepth.fill(S);nativeCareerVariation.apply(S,nativeCreationVariation);nativeAttributeStore.complete(S);');
+      // Suspensions après carton (suspensions.cjs) : carrières créées dans la partie du joueur depuis le 07/12/2026 ;
+      // les carrières déjà commencées restent sans. Carrières de test : `suspensionsCartons: true`.
+      if(options.suspensionsCartons??options.partieJoueur===true)run('CDDiscipline.creer(S,nativeCreationVariation.seed)');
       // Option « Qualités des joueurs » (notation façon FM) : en fourchette tant que le staff ne les a pas assez suivis
       // (player-knowledge.cjs, suivi). Absente = « Précises » (défaut, carrières d'avant).
       // Identité du manager (identite-manager.cjs) : absente = carrière d'avant, rien ne change.
