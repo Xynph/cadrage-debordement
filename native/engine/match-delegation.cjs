@@ -24,7 +24,9 @@ function factory(){
   const side=l.userSide;if(!(side===0||side===1)||l.finished)return;
   // Les fonctions du moteur ignorent le côté du manager : on le masque le temps de leur appel.
   l.userSide=-1;
-  try{adaptManager(l,side);aiSubs(l,side);}finally{l.userSide=side;}
+  // Plan de finisseurs préparé par le manager : c'est lui qui fait le banc (finisseurs.cjs).
+  const plan=typeof CDFinisseurs!=='undefined'&&CDFinisseurs.personnel(l);
+  try{adaptManager(l,side);if(plan)opponentDefensiveScout(l,side);else aiSubs(l,side);}finally{l.userSide=side;}
   // Consignes en direct (match-pilotage.js) : le staff les ajuste, plus ou moins bien selon sa compétence.
   if(typeof pilotageStaff==='function')pilotageStaff(l);
  }

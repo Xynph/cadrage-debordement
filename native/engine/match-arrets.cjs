@@ -409,7 +409,10 @@ function factory(){
   const p=etat(l),ev=l.events||[];let arret=ballonMort(l);
   for(let i=Math.min(p.arrets.ev,ev.length);!arret&&i<ev.length;i++){const e=ev[i];if(ARRET_TYPES.has(e?.type)||ARRET_SORTES.has(e?.scene?.kind))arret=true;}
   fatigue(l);
+  // Banc de finisseurs (finisseurs.cjs) : les vagues dues rejoignent la file avant l'arrêt, puis sont notées.
+  if(typeof CDFinisseurs!=='undefined')CDFinisseurs.avant(l);
   if(arret&&p.file.length)appliquer(l,'arret');
+  if(typeof CDFinisseurs!=='undefined')CDFinisseurs.apres(l);
   p.arrets.ev=ev.length;
  }
  function projection(l){
