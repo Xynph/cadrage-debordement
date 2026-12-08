@@ -514,7 +514,9 @@ class Courbe extends Control:
 		return zone.position.y + zone.size.y * (maximum - valeur) / (maximum - _plancher())
 	func _draw() -> void:
 		var corps := C.font_px(17)
-		var zone := Rect2(C.px(110), corps, maxf(1.0, size.x - C.px(118)), maxf(1.0, size.y - corps * 2.6))
+		var grand := C.font_px(26)
+		# Une bande libre au-dessus du tracé : le chiffre de fin s'y pose même quand la fin est tout en haut.
+		var zone := Rect2(C.px(110), grand * 1.35, maxf(1.0, size.x - C.px(118)), maxf(1.0, size.y - grand * 1.35 - corps * 1.6))
 		var zero := _y(0.0, zone)
 		draw_rect(Rect2(zone.position.x, zero, zone.size.x, maxf(0.0, zone.end.y - zero)), Color(Charte.PERTE, .14))
 		var valeur := minimum
@@ -543,12 +545,10 @@ class Courbe extends Control:
 			trajet.append(fin)
 			draw_polyline(trajet, teinte, maxf(2.0, C.px(4)), true)
 			draw_circle(fin, maxf(3.0, C.px(7)), teinte)
-			var grand := C.font_px(26)
 			# Le chiffre se pose du côté que le trait ne traverse pas.
 			var descend := futur.size() > 1 and float(futur[-2]) > float(prevue)
-			var dessus := fin.y - grand * .7
-			if descend or dessus < zone.position.y + grand: dessus = fin.y + grand * 1.4
-			if dessus > zone.end.y: dessus = fin.y - grand * .7
+			var dessus := fin.y - grand * .6
+			if descend and fin.y + grand * 1.4 <= zone.end.y: dessus = fin.y + grand * 1.4
 			draw_string(C.BOLD, Vector2(zone.end.x - C.px(300), dessus), "≈ " + U.amount(prevue), HORIZONTAL_ALIGNMENT_RIGHT, C.px(292), grand, teinte)
 		draw_circle(ici, maxf(3.0, C.px(7)), Charte.IVOIRE)
 
