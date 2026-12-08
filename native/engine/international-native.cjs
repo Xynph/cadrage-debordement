@@ -66,7 +66,16 @@ const ROSTER = `(()=>{const liste=typeof nativeSystems!=='undefined'?nativeSyste
 // offre, comme avant les candidatures. Jamais dans le jeu : aucun écran n'envoie de prise de poste sans offre.
 module.exports = function nativeInternational(run, ctx, facts, enabled, peek = run, reglages = {}) {
   const posteDirect = reglages.posteDirect === true;
-  const career = createInternationalCareer(competitions, callups, facts);
+  // Noms inventés des joueurs de complément (noms-nationalite.cjs, installé dans la VM de la carrière). Tirés de
+  // l'identifiant seul : mémorisés. Harnais sans ce module : « Renfort » comme avant.
+  const nomsDuVivier = new Map();
+  function nommer(nation, ids, homonymes) {
+    const key = JSON.stringify([nation, ids.length, homonymes]);
+    if (!nomsDuVivier.has(key)) nomsDuVivier.set(key, JSON.parse(run("JSON.stringify(typeof nativeNomsNationalite!=='undefined'?nativeNomsNationalite.renforts(" +
+      JSON.stringify(nation) + ',' + JSON.stringify(ids) + ',' + JSON.stringify(homonymes) + '):null)')));
+    return nomsDuVivier.get(key);
+  }
+  const career = createInternationalCareer(competitions, callups, facts, nommer);
   const teams = teamIds.map(id => ({ id, name: facts.nations[id]?.[0] ?? id, flagCode: facts.nations[id]?.[1] ?? null }));
   // Les Lions jouent des tests sans être une sélection que l'on peut diriger.
   const teamNames = { [competitions.LIONS]: competitions.TEAM_NAMES[competitions.LIONS], ...Object.fromEntries(teams.map(team => [team.id, team.name])) };

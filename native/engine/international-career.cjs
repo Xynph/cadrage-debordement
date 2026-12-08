@@ -3,7 +3,8 @@
 const { hostDossier } = require('./international-hosts.cjs');
 const worldRanking = require('./classement-mondial.json');
 
-function createInternationalCareer(competitions, callups, playerFacts = {}) {
+// `nommer(nation, ids, homonymes)` (facultatif, international-native.cjs) : prénoms et noms inventés du vivier.
+function createInternationalCareer(competitions, callups, playerFacts = {}, nommer = null) {
  const facts = playerFacts.players ?? playerFacts;
  const historic = competitions.COMPETITION_IDS.map(id => competitions.createEdition(id));
  const templateCache = new Map(historic.map(edition => [edition.id, edition]));
@@ -34,7 +35,23 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
  const sameResult = (a, b) => shape(a, Object.keys(b)) && Object.entries(b).every(([key, value]) => a[key] === value);
  const copy = value => JSON.parse(JSON.stringify(value));
  const campKey = camp => [camp.competitionId, camp.nation, camp.from].join('/');
- const pool = nation => callups.nationalReservePool(nation, 91 - 2.05 * Math.max(0, ranking.indexOf(nation)));
+ // Vivier de complément : seul le nom (affichage, jamais enregistré) change. `players` : joueurs des clubs, pour qu'aucun
+ // sélectionnable de la nation ne porte le même nom qu'un joueur de complément.
+ const plie = name => String(name).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+ const pool = (nation, players = []) => {
+  const rows = callups.nationalReservePool(nation, 91 - 2.05 * Math.max(0, ranking.indexOf(nation)));
+  if (!nommer) return rows;
+  const ids = rows.map(row => row.id), homonymes = [];
+  let names = nommer(nation, ids, homonymes);
+  for (let tour = 0; names && tour < 8; tour++) {
+   const donnes = new Set(names.filter(Boolean).map(plie));
+   const pris = players.filter(p => p.name && donnes.has(plie(p.name)) && knownEligibility(p.id, nation));
+   if (!pris.length) break;
+   homonymes.push(...pris.map(p => p.name));
+   names = nommer(nation, ids, homonymes);
+  }
+  return names ? rows.map((row, i) => names[i] ? { ...row, name: names[i] } : row) : rows;
+ };
  const isReserve = (id, nation) => new RegExp('^national-' + nation + '-(?:0[1-9]|[12][0-9]|3[0-3])$').test(id);
  const campSize = competitionId => worldCup(competitionId) ? 33 : 30;
  const archiveDate = date => (yearOf(date) - 1) + '-01-01';
@@ -232,7 +249,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
    represented ??= representedNations(state);
    const unavailableIds = state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds);
    const playerIds = callups.selectCallups({
-    players: [...players, ...pool(camp.nation)], nation: camp.nation, date,
+    players: [...players, ...pool(camp.nation, players)], nation: camp.nation, date,
     size: campSize(camp.competitionId), unavailableIds,
     isEligible: (player, nation) => knownEligibility(player.id, nation) && mayRepresent(represented, player.id, nation),
    });
@@ -275,7 +292,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   const camp = state.callups.find(row => row.competitionId === fixture.competitionId &&
    row.nation === nation && isActive(row, fixture.date));
   check(camp, 'Rassemblement international introuvable.');
-  const reserves = pool(nation);
+  const reserves = pool(nation, players);
   const squad = [...players, ...reserves];
   // Protocole FFR-LNR 2026-27 (liste de 33, rapport RugbyPass : https://www.rugbypass.com/fr/news/liste-33-joueurs-xv-de-france-2027/) :
   // le XV de France fait jouer ces joueurs au maximum 9 fois sur les 12 tests de la saison. Fenêtre glissante de
@@ -545,7 +562,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   for (const camp of future.filter(row => row.from <= limitDate)) {
    const unavailableIds = state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds);
    const ids = callups.selectCallups({
-    players: [...players, ...pool(camp.nation)], nation: camp.nation, date, size: 33, unavailableIds,
+    players: [...players, ...pool(camp.nation, players)], nation: camp.nation, date, size: 33, unavailableIds,
     isEligible: (player, nation) => knownEligibility(player.id, nation) && mayRepresent(represented, player.id, nation),
    });
    ids.forEach((id, rank) => { if (club.has(id)) rows.push({ playerId: id, nation: camp.nation, competitionId: camp.competitionId,
