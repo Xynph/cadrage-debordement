@@ -168,9 +168,30 @@ static func _engagements(app: Control, racine: Control, data: Dictionary, lignes
 	if ranges.is_empty():
 		_vide(carte, Rect2(18, 108, 1292, 560), "calendar", 5)
 		return
-	for i in mini(LIGNES, ranges.size()):
-		_ligne_engagement(app, carte, ranges[i], 112 + i * 70, i)
-	if ranges.size() > LIGNES: D.text(carte, 1306, 676, "+%d" % (ranges.size() - LIGNES), 18, C.MUTED, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT)
+	var page := _page(app, carte, "engagements", ranges.size(), LIGNES, Rect2(1180, 112 + (LIGNES - 1) * 70 + 12, 130, 44))
+	for i in page.size():
+		_ligne_engagement(app, carte, ranges[page[i]], 112 + i * 70, i)
+
+## Lignes de la page en cours ; s'il y en a trop, la dernière place devient « +N » (page suivante), puis « ‹ » au bout
+## pour revenir à la première. Rend les indices à montrer.
+static func _page(app: Control, carte: Control, cle: String, total: int, places: int, bouton: Rect2) -> Array:
+	var indices: Array = []
+	if total <= places:
+		for i in total: indices.append(i)
+		return indices
+	var par_page := places - 1
+	var pages := ceili(float(total) / par_page)
+	var etat_cle := "locker_carnet_page_" + cle
+	var page := clampi(int(app.management_ui.get(etat_cle, 0)), 0, pages - 1)
+	for i in range(page * par_page, mini(total, (page + 1) * par_page)): indices.append(i)
+	var reste := total - (page + 1) * par_page
+	var suivante := func():
+		app.management_ui[etat_cle] = page + 1 if reste > 0 else 0
+		app._render()
+		U.focus(app, "LockerCarnetPlus_" + cle)
+	var plus := D.button(carte, bouton, "+%d" % reste if reste > 0 else "‹", suivante, false, "arrow", true, U.GREEN, "LockerCarnetPlus_" + cle)
+	C.style_bouton_contour(plus, 18)
+	return indices
 
 static func _ligne_engagement(app: Control, carte: Control, l: Dictionary, y: float, i: int) -> void:
 	var id := str(l.id)
@@ -215,36 +236,60 @@ static func _journal(app: Control, racine: Control, data: Dictionary) -> void:
 	if events.is_empty():
 		_vide(carte, Rect2(18, 108, 868, 560), "clock", 5)
 		return
-	for i in mini(LIGNES, events.size()):
-		var e: Dictionary = events[i]
-		var y := 112.0 + i * 70
+	# Hauteur de ligne selon la vraie hauteur des pastilles (à 1280 × 720 le plancher de police les grandit) : les filets
+	# et le titre suivant ne les touchent jamais ; moins de lignes par page si besoin.
+	var serre := C.density < .6
+	var essai := _suite(str(events[0].get("choice", "")), serre)
+	carte.add_child(essai)
+	var hauteur_pastilles := essai.get_combined_minimum_size().y / C.density
+	carte.remove_child(essai)
+	essai.free()
+	var h := maxf(70.0, ceilf(38.0 + hauteur_pastilles + 8.0))
+	var places := maxi(2, int(floor((683.0 - 112.0 - 4.0) / h)))
+	var page := _page(app, carte, "journal", events.size(), places, Rect2(756, 112 + (places - 1) * h + (h - 44) / 2.0, 130, 44))
+	for i in page.size():
+		var e: Dictionary = events[page[i]]
+		var y := 112.0 + i * h
 		var sujet: Array = SUJETS.get(str(e.get("kind", "")), ["info", Pastilles.BLEU])
-		var semaine := D.text(carte, 22, y + 46, "S%d" % (int(e.get("week", 0)) + 1), 30, sujet[1], 800, 80)
+		var semaine := D.text(carte, 22, y + h / 2.0 + 12, "S%d" % (int(e.get("week", 0)) + 1), 30, sujet[1], 800, 80)
 		semaine.name = "LockerCarnetSemaine_%d" % i
 		semaine.tooltip_text = "Saison %s · semaine %d" % [G.season_label(e.get("season", "—")), int(e.get("week", 0)) + 1]
 		semaine.mouse_filter = Control.MOUSE_FILTER_PASS
-		D.rect(carte, Rect2(110, y + 12, 46, 46), sujet[1], Charte.RAYON_PILULE)
+		D.rect(carte, Rect2(110, y + (h - 46) / 2.0, 46, 46), sujet[1], Charte.RAYON_PILULE)
 		var icone := C.icon(sujet[0], 22, Charte.PANNEAU)
 		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(icone)
-		D.place(icone, Rect2(122, y + 24, 22, 22))
-		D.text(carte, 172, y + 30, str(e.get("title", "Entretien")), 22, C.IVORY, 700, 600)
-		var rangee := C.h(6)
+		D.place(icone, Rect2(122, y + (h - 22) / 2.0, 22, 22))
+		# À 1280 × 720 (pastilles en flèches seules) le titre prend toute la ligne et le nom descend à côté des flèches.
+		D.text(carte, 172, y + 30, str(e.get("title", "Entretien")), 22, C.IVORY, 700, 646 if serre else 418)
+		var rangee := _suite(str(e.get("choice", "")), serre)
 		rangee.name = "LockerCarnetSuite_%d" % i
-		rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var choix := str(e.get("choice", ""))
-		rangee.add_child(Pastilles.pastille(str(CHOIX.get(choix, "Décision consignée")).to_upper(), Charte.IVOIRE, "", str(CHOIX.get(choix, "")), 13))
-		# Petite fenêtre (1280 × 720) : la flèche seule, le mot en infobulle.
-		var serre := C.density < .6
-		for s: Array in SUITES.get(choix, []):
-			var mot := "%s %s" % ["▲" if s[1] else "▼", s[0]]
-			rangee.add_child(Pastilles.pastille(mot.left(1) if serre else mot, Pastilles.VERT if s[1] else Pastilles.ROUGE, "", mot, 13))
 		carte.add_child(rangee)
-		D.place(rangee, Rect2(172, y + 38, 600, 28))
+		D.place(rangee, Rect2(172, y + 38, 440 if serre else 650, hauteur_pastilles))
+		# Le joueur : nom court et visage ; un clic ouvre sa fiche, le (i) (à gauche du nom) sa carte.
 		var id := str(e.get("playerId", ""))
-		_visage(carte, app, id, Vector2(858, y + 34), 44, Charte.FILET)
-		_lien_fiche(app, carte, Rect2(832, y + 8, 52, 52), id, "LockerCarnetJournalJoueur_%d" % i)
-		D.line(carte, Vector2(18, y + 68), Vector2(886, y + 68), Color(C.LINE, .55))
+		var ligne_nom := y + 38.0 + hauteur_pastilles * .72 if serre else y + 30.0
+		var nom := D.text(carte, 818, ligne_nom, _court(_nom(app, id)), 20, C.IVORY, 700, 180, HORIZONTAL_ALIGNMENT_RIGHT)
+		nom.name = "LockerCarnetJournalNom_%d" % i
+		_visage(carte, app, id, Vector2(858, y + h / 2.0), 44, Charte.FILET)
+		_lien_fiche(app, carte, Rect2(596, y + 4, 290, h - 8), id, "LockerCarnetJournalJoueur_%d" % i, true)
+		D.line(carte, Vector2(18, y + h - 2), Vector2(886, y + h - 2), Color(C.LINE, .55))
+
+## Choix fait, puis sa suite en ▲ / ▼ ; à 1280 × 720 la flèche seule, le mot en infobulle.
+static func _suite(choix: String, serre: bool) -> HBoxContainer:
+	var rangee := C.h(6)
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_child(Pastilles.pastille(str(CHOIX.get(choix, "Décision consignée")).to_upper(), Charte.IVOIRE, "", str(CHOIX.get(choix, "")), 13))
+	for s: Array in SUITES.get(choix, []):
+		var mot := "%s %s" % ["▲" if s[1] else "▼", s[0]]
+		rangee.add_child(Pastilles.pastille(mot.left(1) if serre else mot, Pastilles.VERT if s[1] else Pastilles.ROUGE, "", mot, 13))
+	return rangee
+
+## « Liam Tarrant » → « L. Tarrant ».
+static func _court(nom: String) -> String:
+	var mots := nom.split(" ", false)
+	if mots.size() < 2: return nom
+	return "%s. %s" % [mots[0].substr(0, 1), " ".join(mots.slice(1))]
 
 # ---- Outils -------------------------------------------------------------------------------------------------------
 
@@ -311,10 +356,13 @@ static func _zone(parent: Control, rectangle: Rect2, id: String, bulle: String, 
 	D.place(bouton, rectangle)
 	return bouton
 
-static func _lien_fiche(app: Control, parent: Control, zone: Rect2, id: String, nom: String) -> void:
+## Zone qui ouvre la fiche du joueur (clic) ; son (i) montre sa carte. `info_a_gauche` : le (i) au bord gauche, loin du
+## visage posé à droite (un clic sur le visage ouvre toujours la fiche).
+static func _lien_fiche(app: Control, parent: Control, zone: Rect2, id: String, nom: String, info_a_gauche: bool = false) -> void:
 	if id.is_empty() or not Link.available(app, "player", id): return
 	var bouton := Link.styled_button(parent, zone, "", 18, C.IVORY, nom)
 	Link.bind(bouton, app, {"kind": "player", "id": id}, _nom(app, id))
+	if info_a_gauche: bouton.set_meta("info_a", Vector2(2, (C.px(zone.size.y) - maxf(14.0, C.px(18))) / 2.0))
 	CarteSurvol.lier_info(app, bouton, id, "squad", Callable(), true)
 
 ## Nom long : la police se réduit (jusqu'au plancher commun) plutôt que de couper le texte.
