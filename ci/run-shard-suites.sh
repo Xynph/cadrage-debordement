@@ -393,6 +393,9 @@ budget() {
     tests/club-cree.cjs) echo 900s ;;
     # Club créé, saison entière jouée puis relue à l’écran (1065 s en local sous charge).
     tests/club-cree-saison.cjs) echo 2400s ;;
+    # Intitulés de staff (08/12/2026) : quatre carrières Monde dont une partie jouée 16 matchs avec toutes les réponses
+    # balayées ; 664 s en local sous charge, coupée à 180 s en CI. Budget ≈ 2 fois la mesure, contrôles inchangés.
+    tests/staff-intitules-anterieurs.cjs) echo 1500s ;;
     *) echo 180s ;;
   esac
 }
