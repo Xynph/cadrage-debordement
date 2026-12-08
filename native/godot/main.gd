@@ -478,12 +478,7 @@ func _update_match() -> void:
 
 func _credits() -> void:
 	_clear_dialogs()
-	var d := AcceptDialog.new()
-	_prepare_dialog(d, 760)
-	preload("res://ui/credits_view.gd").fill(d)
-	add_child(d)
-	ImmersiveDialogs.show_centered(d, Vector2i(900,640))
-	d.confirmed.connect(d.queue_free)
+	preload("res://ui/credits_view.gd").ouvrir(self)
 
 ## Reprise avant le match (décision de Léo, 16/11/2026) : une carrière n'est jamais enregistrée en plein match. Du coup
 ## d'envoi à la validation du résultat (direct, entracte, causeries), quitter fait reprendre la carrière avant le coup

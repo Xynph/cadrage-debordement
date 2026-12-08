@@ -93,6 +93,9 @@ static func liberer(app: Control) -> void:
 	if app.waiting and str(app.last_command) == "career_slots" and app.bridge.last_response_ok: app.waiting = false
 
 static func remplir(app: Control, page: Control, quoi: String) -> void:
+	if quoi == "credits":
+		_credits(app, page)
+		return
 	var marge := MarginContainer.new()
 	marge.name = "AccueilSousPage_" + quoi
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -138,7 +141,7 @@ static func remplir(app: Control, page: Control, quoi: String) -> void:
 		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		defile.follow_focus = true
 		surface.add_child(defile)
-		var contenu: Control = _credits() if quoi == "credits" else Carrieres.new(app)
+		var contenu: Control = Carrieres.new(app)
 		C.fill(contenu)
 		defile.add_child(contenu)
 	if not depuis_creation(app):
@@ -147,20 +150,14 @@ static func remplir(app: Control, page: Control, quoi: String) -> void:
 		page.add_child(echap)
 	retour.ready.connect(func(): (func(): if is_instance_valid(retour) and retour.is_inside_tree(): retour.grab_focus()).call_deferred(), CONNECT_ONE_SHOT)
 
-static func _credits() -> Control:
-	var texte := RichTextLabel.new()
-	texte.name = "CreditsText"
-	texte.bbcode_enabled = true
-	texte.fit_content = true
-	texte.scroll_active = false
-	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texte.add_theme_font_override("normal_font", C.BODY)
-	texte.add_theme_font_override("bold_font", C.BOLD)
-	texte.add_theme_font_size_override("normal_font_size", C.font_px(24))
-	texte.add_theme_font_size_override("bold_font_size", C.font_px(24))
-	texte.add_theme_color_override("default_color", Charte.IVOIRE)
-	texte.text = Credits.bbcode(Credits.load_data())
-	return texte
+## Le générique prend tout l'écran d'accueil ; « Retour » et Échap ramènent au menu.
+static func _credits(app: Control, page: Control) -> void:
+	var generique: Control = Credits.new()
+	generique.name = "AccueilSousPage_credits"
+	generique.nom_retour = "AccueilRetour"
+	generique.retour = func(): fermer(app)
+	if app.user_preferences != null: generique.en_lecture = not app.user_preferences.data.reduced_motion
+	page.add_child(generique)
 
 ## « Mes carrières » (native/engine/career-slots.cjs) : la carrière en cours, les carrières rangées, ouvrir ou supprimer
 ## (confirmation en place), nouvelle carrière. Le moteur enregistre la carrière ouverte avant chaque changement.
