@@ -489,6 +489,12 @@ func run() -> void:
 		await capture("final-%d" % t.x)
 		await touche(KEY_ESCAPE)
 		check(fenetre() == null, "%d : Échap ferme" % t.x)
+	# La minute de la fenêtre est celle du bandeau : un arrêt de jeu ne la bloque pas (« 401’ » en 2e mi-temps).
+	for h: Array in [["40+1:15", "40+1’"], ["57:00", "57’"]]:
+		surface().clock.text = h[0]
+		await clic("MatchBetweenStatsDetail")
+		check(texte(Stats.NOM + "Minute") == h[1], "bandeau « %s » : la fenêtre dit « %s » (%s)" % [h[0], h[1], texte(Stats.NOM + "Minute")])
+		await touche(KEY_ESCAPE)
 	print("MATCH_STATS_DIRECT comparaisons=%d en_avance=%d redessins=%d pastilles=%d attributions=%d minute=%d" % [comparaisons, en_avance, redessins, pastilles, attributions.size(), int(live().get("minute", 0))])
 	finir()
 

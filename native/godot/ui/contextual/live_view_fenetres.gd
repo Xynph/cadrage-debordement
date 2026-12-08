@@ -365,7 +365,7 @@ func _memoire_stats(live: Dictionary) -> Dictionary:
 	var n: int = (live.get("events", []) as Array).size()
 	var m: Variant = app.get_meta(STATS_MEMOIRE, {})
 	if not (m is Dictionary and str(m.get("rencontre", "?")) == rencontre and n >= int(m.get("n", 0))):
-		m = {"rencontre": rencontre, "n": 0, "limite": 0, "minute": 0, "attribues": {}, "valeurs": {}, "noms": {}, "pret": false, "depuis": Time.get_ticks_msec()}
+		m = {"rencontre": rencontre, "n": 0, "limite": 0, "attribues": {}, "valeurs": {}, "noms": {}, "pret": false, "depuis": Time.get_ticks_msec()}
 		app.set_meta(STATS_MEMOIRE, m)
 	m.n = n
 	return m
@@ -437,11 +437,12 @@ func _donnees_stats() -> Dictionary:
 		teintes.append(Color.from_hsv(brute.h, maxf(brute.s, .72), maxf(brute.v, .82)) if brute.s > .15 else brute)
 	# Couleurs trop proches : l'adversaire passe en bleu franc.
 	if Vector3(teintes[0].r - teintes[1].r, teintes[0].g - teintes[1].g, teintes[0].b - teintes[1].b).length() < 0.35: teintes[1] = Color("55a6ee")
-	var texte := str(direct.get("horlogeMontree", "")).get_slice(":", 0).replace("′", "").replace("’", "").replace("'", "").strip_edges()
-	m.minute = maxi(int(m.minute), texte.to_int() if not texte.is_empty() else int(montre.get("minute", 0)))
+	# La minute est celle du bandeau, arrêts de jeu compris (« 40+1 »).
+	var minute := minute_de(clock.text).trim_suffix("'")
+	if minute.is_empty(): minute = str(int(montre.get("minute", 0)))
 	# Un choix attend, moteur arrêté, et la fenêtre le cache.
 	var decision: bool = regie != null and regie.etat == regie.INTER and (not regie.arret.is_empty() or (not regie._arret_attendu.is_empty() and bool(live.get("paused", false))))
-	return Stats.donnees(events.slice(0, m.limite), nous, xv, teintes, clubs, "%d’" % int(m.minute), clic,
+	return Stats.donnees(events.slice(0, m.limite), nous, xv, teintes, clubs, minute + "’", clic,
 		{"valeurs": m.valeurs, "attribues": m.attribues, "deduire": m.pret, "noms": m.noms, "decision": decision, "fermer": fermer_fenetre})
 
 ## Clic sur un nom de la fenêtre : sa mini-fiche, pour les deux équipes ; recliqué, elle se ferme.
