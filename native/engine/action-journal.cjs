@@ -37,8 +37,8 @@
 // "prodigesSansContrat":true : à 15 ans, un jeune du centre est sans contrat, promotion et contrat Espoir refusés jusqu'à
 // ses 16 ans (academy-groups.cjs, 08/12/2026) ; sans ce champ, il peut signer comme avant.
 // "semaineDoublon":true : règles de la semaine de doublon (semaine-doublon.cjs : relais, arrêt, bilan de retour, blessure en
-// sélection, crédit JIFF des 33). Écrite seulement avec l'option d'essai du moteur `semaineDoublon` ; le jeu ne l'écrit pas
-// encore (aucun écran) ; sans elle, rien de ce lot.
+// sélection, crédit JIFF des 33). Écrite quand le moteur est ouvert avec l'option `semaineDoublon` (le jeu, depuis son écran du
+// 08/12/2026, et les tests qui la demandent) ; sans elle, rien de ce lot.
 // "riviereCentre":true : total du centre à la clôture et départs des jeunes notés pour la rivière des générations
 // (academy.cjs) ; sans ce champ, rien n'est noté et la saison s'affiche inconnue.
 // "archivesDetaillees":true : la saison close garde aussi ses lignes finales et ses phases finales (`detail` de l'archive,

@@ -5,6 +5,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const U = preload("res://ui/management_state.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
+const Doublon = preload("res://ui/immersive08/doublon_page.gd")
 
 static func _action_rect(index: int, top: int) -> Rect2:
 	var width := minf(520.0, (Canvas._reading_width() - 18) / 2.0)
@@ -52,6 +53,11 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 				else:
 					caption = "Joueur parti du club"
 					indisponible = true
+		# Courrier de doublon : l’écran des absents et des relais.
+		if ecran == "doublon":
+			caption = "Préparer le doublon"
+			ouverture = Callable(Doublon, "open").bind(app, "depart")
+			indisponible = not Doublon.utile(app.model)
 		# Tirage d'une coupe où le club est engagé (saison 2 et suivantes) : le courrier ouvre la cérémonie.
 		var Tirage: Script = load("res://ui/immersive08/tirage_ceremonie.gd")
 		var ceremonie: Dictionary = Tirage.pour_courrier(app.model, mail)
@@ -90,7 +96,7 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		elif destination in ["international", "national_job"]:
 			var caption := "Voir les offres de sélection" if destination == "national_job" else "Ouvrir les sélections"
 			if _has_match_sheet(app, event): caption = "Préparer la feuille de match"
-			elif _is_club_return(app, event): caption = "Voir l’effectif"
+			elif _is_club_return(app, event): caption = "Voir le retour" if _retour_doublon(app) else "Voir l’effectif"
 			D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, _open_international.bind(app,event)),true,"arrow",false,app.accent,"InboxOpenInternational")
 	else:
 		var caption := "Ouvrir · " + str(message.route)
@@ -183,7 +189,8 @@ static func _decide_calendar_from_row(app: Control, message: Dictionary, choice:
 
 static func _open_international(app: Control, event: Dictionary) -> void:
 	if _is_club_return(app, event):
-		app._navigate("Effectif")
+		if _retour_doublon(app): Doublon.open(app, "retour")
+		else: app._navigate("Effectif")
 		return
 	app.management_ui.international_section = "offers" if event.action == "national_job" else "callups"
 	if _has_match_sheet(app, event): app.management_ui.international_section = "sheet"
@@ -196,6 +203,9 @@ static func _open_international(app: Control, event: Dictionary) -> void:
 	else:
 		app.management_ui.international_nation = str(event.get("nation", ""))
 	app._navigate("Sélections")
+
+static func _retour_doublon(app: Control) -> bool:
+	return not (Doublon.donnees(app.model).get("retours", []) as Array).is_empty()
 
 static func _is_club_return(app: Control, event: Dictionary) -> bool:
 	return event.get("kind") == "international_return" and not app.Immersive.Selections.nation_only(app.model)

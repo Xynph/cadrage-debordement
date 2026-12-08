@@ -33,6 +33,7 @@ const Rivalry = preload("res://ui/immersive08/rivalry_canvas.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const Comparateur = preload("res://ui/immersive08/comparateur_canvas.gd")
 const EuropePage = preload("res://ui/immersive08/europe_canvas.gd")
+const DoublonPage = preload("res://ui/immersive08/doublon_page.gd")
 const Locker = preload("res://ui/immersive08/locker_canvas.gd")
 const Career = preload("res://ui/immersive08/career_canvas.gd")
 const Selections = preload("res://ui/international_view.gd")
@@ -310,6 +311,7 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 	if app.route == ClubSheet.ROUTE: return ClubSheet
 	if app.route == Comparateur.ROUTE: return Comparateur
 	if app.route == EuropePage.ROUTE: return EuropePage
+	if app.route == DoublonPage.ROUTE: return DoublonPage
 	# Fiche complète d'une piste du marché ou d'un Espoir (clic sur le nom), à toutes les tailles.
 	if not FichePage.actuelle(app).is_empty(): return FichePage
 	# Fiche d'un membre du staff : la même page que la fiche joueur, à toutes les tailles.
@@ -346,7 +348,7 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 ## Entraînement est rangé sous Tactique (onglet « Entraînement » de Tactique et de la Préparation).
 const RAIL_SECTIONS := [
 	["Bureau", "Bureau", ["Bureau"]],
-	["Réception", "Réception", ["Réception"]],
+	["Réception", "Réception", ["Réception", "Doublon"]],
 	["Effectif", "Effectif", ["Effectif", "Vestiaire"]],
 	["Tactique", "Composition", ["Composition", "Préparation", "Plan de jeu", "Match"]],
 	["Recrutement", "Recrutement", ["Recrutement"]],
@@ -357,7 +359,7 @@ const RAIL_SECTIONS := [
 ]
 const RAIL_NATION := [["Réception", "Réception", ["Réception"]], ["Sélections", "Sélections", ["Sélections"]], ["Calendrier", "Calendrier", ["Calendrier"]]]
 ## Écrans propres à la coque (aucune fenêtre) : résultats de recherche et réglages.
-const SHELL_ROUTES := ["Recherche", "Réglages", "Comparateur", "Préparation Europe"]
+const SHELL_ROUTES := ["Recherche", "Réglages", "Comparateur", "Préparation Europe", "Doublon"]
 const RAIL_WIDTH := 309.0
 const RAIL_HEADER := 152.0
 const RAIL_TOP := 169.0

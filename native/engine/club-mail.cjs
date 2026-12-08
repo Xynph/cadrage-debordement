@@ -857,7 +857,9 @@ function factory() {
     doublon(F, t) {
       const f = F.next;
       if (!f || f.phase !== 'league' || f.competitionId !== F.lid || F.d < shift(f.date, -7) || F.d >= f.date || typeof nativeSystems === 'undefined') return [];
-      const v = nativeSystems.domain('doublons').impact(F.s, f, t.seuils || {});
+      // Écran de la semaine de doublon (marque `semaineDoublon`) : un seul titulaire absent suffit à écrire au manager.
+      const seuils = typeof nativeSemaineDoublon !== 'undefined' && nativeSemaineDoublon === true ? { absents: 1, titulaires: 1 } : t.seuils || {};
+      const v = nativeSystems.domain('doublons').impact(F.s, f, seuils);
       return v ? [{ key: f.id, vars: v }] : [];
     },
     // Protocole des Bleus (liste de 33) : un courrier de la cellule FFR-LNR par match, pour le joueur le mieux noté qui doit souffler.
@@ -1392,6 +1394,12 @@ function factory() {
         if (r.ligueId) mail.ligueId = r.ligueId;
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
+        // Écran de la semaine de doublon (marque `semaineDoublon`) : le courrier ouvre l'écran, plus de réponse toute faite.
+        if (m.type === 'doublon' && typeof nativeSemaineDoublon !== 'undefined' && nativeSemaineDoublon === true) {
+          mail.ecran = 'doublon';
+          mail.corps = String(mail.corps).split(String.fromCharCode(10, 10))[0];
+          if (m.status === 'nouveau') return mail;
+        }
         if (m.status !== 'nouveau') return mail;
         const raisons = {};
         // « Le recevoir » (conversation) n'est pas une tuile de réponse : la Réception l'ouvre par son propre bouton.
