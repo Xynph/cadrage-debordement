@@ -26,7 +26,7 @@ test('Le terrain par rencontre Pacifique se projette seulement sur le bon match 
  a.equal(neutral,5);
 });
 
-test('La carrière des Crusaders montre ses deux rencontres distinctes à Christchurch et ne stocke pas le libellé',t=>{
+test('La carrière du club de Christchurch montre ses deux rencontres distinctes à domicile et ne stocke pas le libellé',t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cd-srp-venue-'));
  const b=require('../native/engine/worker.cjs').createBridge({dataDir:dir,seed:403,now:1788134400000});
  t.after(()=>{b.close();fs.rmSync(dir,{recursive:true,force:true});});

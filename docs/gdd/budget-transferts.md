@@ -211,7 +211,7 @@ transferts » alloué par un conseil ni une dépense annuelle de recrutement hor
 négocient de gré à gré, sans barème, et se situent surtout entre **100 et 500 k€** (clause libératoire du cas Jaminet :
 450 k€ ; Nu'u, Colomiers → Vannes : ≈ 300 k€ estimés) ; (3) le **record connu** est Kolbe, Toulouse → Toulon, ≈ **1,8 M€** ;
 (4) un club de Top 14 dépense en réalité **0 à 2 rachats par saison** ; (5) budgets réels : Top 14 de 26 M€ (Vannes) à
-60,3 M€ (Toulouse), Pro D2 de 5,5 M€ (Aurillac) à 20 M€ (Provence Rugby), moyenne 11 M€ ; (6) de nombreux clubs sont
+60,3 M€ (Toulouse), Pro D2 de 5,5 M€ (Aurillac) à 20 M€ (Aix), moyenne 11 M€ ; (6) de nombreux clubs sont
 déficitaires, donc peu de marge. Conséquence : `taux.elite` 0,020 → **0,015** (médiane Top 14 de 1,16 M€ à 855 k€,
 soit 6 à 7 rachats médians) et `plafond` 0,06 → **0,04** (maximum Top 14 de 1,84 M€ à 1,39 M€, sous le record réel de
 1,8 M€). Les montants de presse sont des estimations ; recoupement avec le Livre 4 LNR encore à faire.

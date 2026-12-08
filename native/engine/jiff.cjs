@@ -358,7 +358,7 @@ function factory(){
  //   marge     : qualifiés comptés en trop (+) ou en moins (−) par rapport à « objectif × feuilles jouées » ;
  //   besoinProchain : ceil((objectif × feuilles de la saison − total compté) / matchs restants), borné à la feuille ;
  //   horsDePortee   : même après une feuille de 23 qualifiés, la moyenne ne se rattrape plus.
- // Le cas réel du Racing 92, qui devait aligner 18 JIFF à la dernière journée, est ce calcul à un match restant.
+ // Le cas réel d'un club d'élite, qui devait aligner 18 JIFF à la dernière journée, est ce calcul à un match restant.
  function standing(s,clubId){
   const q=quota(s,clubId);if(!q)return null;
   const row=s.jiff.counts[clubId]||[0,0],fixtures=leagueFixtures(s,clubId,q.league);

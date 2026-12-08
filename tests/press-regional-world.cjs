@@ -87,7 +87,7 @@ const root=fs.mkdtempSync(path.join(os.tmpdir(),'cd-presse-locale-'));
 let b,seq=0;
 const good=(command,payload={})=>{const r=b.handle({id:++seq,command,payload});assert.equal(r.ok,true,command+': '+r.error);return r.model;};
 try{
- // Club français, anglais, écossais, irlandais (Ulster), japonais, fidjien.
+ // Club français, anglais, écossais, irlandais (Belfast), japonais, fidjien.
  for(const [club,region] of [[3,'fr:elite'],[30,'en:prem'],[44,'sco:urc'],[42,'ie:urc'],[68,'jp:jlo-d1'],[62,'pac:srp'],[58,'nz:srp'],[52,'za:urc'],[nationale,'fr:nationale'],[102,'en:champ']]){
   b?.close();b=createBridge({testVm:true,dataDir:fs.mkdtempSync(path.join(root,'c')),seed:4242,now:1700000000000});
   const m=good('new_career',{mode:'world-champ',club}),press=m.clubLife.press,ids=new Set(bank.journalistsFor(region).map(j=>j.id));

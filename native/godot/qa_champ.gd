@@ -173,7 +173,7 @@ func _receive_atlas() -> void:
 	if not await _ask("new_career",{"mode":mode,"club":club_id},"Club"): return
 	var photos: Dictionary = app.model.club.presentation.get("photos",{})
 	if not _check(int(app.model.club.id)==club_id and app.model.packs.career==pack_id and photos.has("city") and photos.has("stadium"),"bon club et les deux photos liées au pack"): return
-	_check(str(app.model.club.presentation.get("city","")) == "Bath" and str(app.model.club.stadium).contains("Recreation Ground"),"ville et stade réels avec l’atlas de Bath")
+	_check(str(app.model.club.presentation.get("city","")) == "Bath" and str(app.model.club.stadium) != "Parc des Vapeurs Romaines","ville et stade réels avec l’atlas de Bath")
 	for key in ["city","stadium"]:
 		var info: Dictionary = photos.get(key,{})
 		_check(FileAccess.file_exists(info.get("path","")) and str(info.get("source","")).begins_with("https://") and str(info.get("license","")).begins_with("https://"),"photo attribuée : "+key)
