@@ -83,6 +83,28 @@ func controler(clubs: Array, largeur: int) -> void:
 			if centres[i].distance_to(centres[j]) < cote * .6: serres += 1
 	check(serres == 0, "%d : écussons distincts (%d recouverts)" % [largeur, serres])
 
+## Zones nommées par la taille (jamais les mots de la santé), initiales gardées, pointillés coupés devant les noms.
+func controler_carte(largeur: int) -> void:
+	var plot := found("FinanceClubsPlot")
+	if plot == null: return
+	var mots: Array = plot.get("mots") if plot.get("mots") is Array else []
+	check(mots.map(func(m: Dictionary): return m.texte) == ["ÉCONOMES", "GROS BUDGETS", "PETITS BUDGETS", "DÉPENSIERS"], "%d : mots des zones %s" % [largeur, str(mots.map(func(m: Dictionary): return m.texte))])
+	var sans := 0
+	for point: Node in plot.find_children("FinanceClubPoint*", "Button", true, false):
+		for blason: Node in point.find_children("ClubCrestRecolored*", "", true, false):
+			var initiales := blason.get_children().filter(func(n: Node): return n is Label)
+			if initiales.is_empty() or not (initiales[0] as Label).visible or (initiales[0] as Label).text.length() > 2: sans += 1
+	check(sans == 0, "%d : initiales dans les écussons (%d sans)" % [largeur, sans])
+	var etiquettes: Array = plot.get("etiquettes") if plot.get("etiquettes") is Array else []
+	var traits: Array = plot.get("traits") if plot.get("traits") is Array else []
+	check(not etiquettes.is_empty() and not traits.is_empty(), "%d : noms et pointillés posés" % largeur)
+	var barres := 0
+	for t: Array in traits:
+		var trait_zone := Rect2(t[0], (t[1] as Vector2) - (t[0] as Vector2)).grow(.5)
+		for e: Dictionary in etiquettes + mots:
+			if trait_zone.intersects(e.zone): barres += 1
+	check(barres == 0, "%d : pointillés hors des noms (%d traversés)" % [largeur, barres])
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -96,6 +118,7 @@ func run() -> void:
 		app.management_ui.erase("finance_clubs_selection")
 		await ouvrir()
 		controler(clubs, v.x)
+		controler_carte(v.x)
 		await capture("classement")
 
 	# Liste et carte liées : survol, clic (choisit), second clic (fiche).
@@ -124,6 +147,17 @@ func run() -> void:
 	point.pressed.emit()
 	await settle(6)
 	check(int(plot.get("choisi")) == int(point.get_meta("club_id")), "clic sur la carte : la liste suit")
+	# B choisi sur la carte, fiche de A par son nom, retour : A reste choisi.
+	(found("FinanceClubName%d" % autre) as Button).pressed.emit()
+	await settle(4)
+	await wait_worker()
+	await settle(10)
+	app.navigation_controller._travel(-1)
+	await settle(4)
+	await wait_worker()
+	await settle(10)
+	plot = found("FinanceClubsPlot")
+	check(plot != null and int(plot.get("choisi")) == id, "retour après le nom d'un club : il reste choisi")
 	for commande: String in ["FinanceClubSheet%d" % autre, "FinanceClubCrest%d" % autre, "FinanceClubName%d" % autre, "FinanceClubRow%d deux fois" % autre]:
 		await ouvrir()
 		var nom := commande.trim_suffix(" deux fois")

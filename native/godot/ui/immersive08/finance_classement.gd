@@ -19,9 +19,21 @@ const SELECTION := "finance_clubs_selection"
 const ETATS := [["riche", "Riche"], ["saine", "Saine"], ["correcte", "Correcte"], ["fragile", "Fragile"]]
 const TEINTES := {"riche": Charte.REPOS, "saine": Charte.GAIN, "correcte": Charte.MORAL, "fragile": Charte.PERTE}
 
-## Initiales des écussons : masquées à 1280 (elles débordent), lisibles au-dessus.
-static func _seuil() -> float:
-	return 11.0 if Brique._etroit() else 6.0
+## Écusson à deux initiales claires, qui tiennent dans le bouclier et restent à toutes les tailles (maquette 1280).
+static func ecusson(club: Dictionary, largeur: int) -> Control:
+	var blason := G.crest(club, largeur, 6.0)
+	blason.custom_minimum_size = Vector2.ZERO
+	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for enfant in blason.get_children():
+		if not enfant is Label: continue
+		var initiales := enfant as Label
+		initiales.text = initiales.text.substr(0, 2)
+		initiales.add_theme_font_override("font", Charte.TITRE_GRAS)
+		initiales.add_theme_font_size_override("font_size", maxi(9, roundi(largeur * .34)))
+		initiales.add_theme_color_override("font_color", Color.WHITE)
+		initiales.add_theme_color_override("font_outline_color", Color(0, 0, 0, .75))
+		initiales.add_theme_constant_override("outline_size", maxi(2, roundi(largeur * .09)))
+	return blason
 
 static func teinte(club: Dictionary) -> Color:
 	return TEINTES.get(str(club.get("etiquette", "")), Charte.IVOIRE_2)
@@ -101,9 +113,7 @@ class Liaison extends RefCounted:
 				cartouche.remove_child(ancien)
 				ancien.queue_free()
 			var cote := cartouche.size.y * .86
-			var blason := G.crest(c, int(cote), 11.0 if C.density < .6 else 6.0)
-			blason.custom_minimum_size = Vector2.ZERO
-			blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var blason: Control = load("res://ui/immersive08/finance_classement.gd").ecusson(c, int(cote))
 			cartouche.add_child(blason)
 			blason.position = Vector2(C.px(10), (cartouche.size.y - cote) / 2.0)
 			blason.size = Vector2(cote, cote)
@@ -164,6 +174,9 @@ class Carte extends Control:
 	var choisi := -1
 	var tous_les_noms := true
 	var calque: Control   ## les noms, dessinés par-dessus les écussons
+	var mots: Array = []        ## mots des quatre zones : texte, couleur, base, zone
+	var etiquettes: Array = []  ## noms posés : id, texte, corps, zone
+	var traits: Array = []      ## pointillés du club montré [début, fin], coupés devant les noms
 
 	func diametre(id: int) -> float:
 		var c := liaison.club(id)
@@ -223,38 +236,75 @@ class Carte extends Control:
 				style.shadow_size = C.px(14)
 			for etat in ["normal", "hover", "pressed", "hover_pressed"]: point.add_theme_stylebox_override(etat, style)
 			var blason: Control = point.get_child(0)
-			var cote := d * .74
+			var cote := d * .9
 			blason.position = Vector2(d - cote, d - cote) / 2.0
 			blason.size = Vector2(cote, cote)
 			point.z_index = 2 if cle == montre else 1 if own else 0
+		disposer()
 		queue_redraw()
 		if is_instance_valid(calque): calque.queue_redraw()
 
-	func _draw() -> void:
-		var moitie := size / 2.0
+	## Les zones disent la taille du budget (masse salariale en largeur, trésorerie en hauteur), jamais la santé.
+	## Puis les noms, puis les pointillés qui les contournent.
+	func disposer() -> void:
 		var police: Font = Charte.TITRE_GRAS
 		var corps := C.font_px(26)
 		var marge := float(C.px(16))
-		var zones := [["ÉCONOMES", Charte.MORAL, Vector2.ZERO, false, false], ["RICHES", Charte.GAIN, Vector2(moitie.x, 0), true, false],
-			["FRAGILES", Charte.PERTE, Vector2(0, moitie.y), false, true], ["ENDETTÉS", Pieces.ORANGE, moitie, true, true]]
-		for z: Array in zones:
-			draw_rect(Rect2(z[2], moitie), Color(z[1], .08))
+		mots.clear()
+		for z: Array in [["ÉCONOMES", Charte.MORAL, false, false], ["GROS BUDGETS", Charte.GAIN, true, false],
+				["PETITS BUDGETS", Charte.PERTE, false, true], ["DÉPENSIERS", Pieces.ORANGE, true, true]]:
 			var large := police.get_string_size(z[0], HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
-			var x: float = size.x - large - marge if z[3] else marge
-			var y: float = size.y - marge if z[4] else marge + police.get_ascent(corps)
-			draw_string(police, Vector2(x, y), z[0], HORIZONTAL_ALIGNMENT_LEFT, -1, corps, z[1])
+			var base := Vector2(size.x - large - marge if z[2] else marge, size.y - marge if z[3] else marge + police.get_ascent(corps))
+			mots.append({"texte": z[0], "couleur": z[1], "base": base, "zone": Rect2(base - Vector2(0, police.get_ascent(corps)), Vector2(large, police.get_height(corps)))})
+		_placer_noms()
+		traits.clear()
+		if centres.has(montre):
+			var p: Vector2 = centres[montre]
+			traits.append_array(_couper(Vector2(0, p.y), p))
+			traits.append_array(_couper(p, Vector2(p.x, size.y)))
+
+	## Morceaux d'un trait horizontal ou vertical (début avant fin) qui ne passent sur aucun mot.
+	func _couper(debut: Vector2, fin: Vector2) -> Array:
+		var axe := 0 if is_equal_approx(debut.y, fin.y) else 1
+		var morceaux := [[debut, fin]]
+		for mot: Dictionary in mots + etiquettes:
+			var r: Rect2 = (mot.zone as Rect2).grow(C.px(5))
+			var suite := []
+			for m: Array in morceaux:
+				var a: Vector2 = m[0]
+				var b: Vector2 = m[1]
+				if a[1 - axe] < r.position[1 - axe] or a[1 - axe] > r.end[1 - axe] or r.end[axe] <= a[axe] or r.position[axe] >= b[axe]:
+					suite.append(m)
+					continue
+				if r.position[axe] > a[axe]:
+					var coupe := a
+					coupe[axe] = r.position[axe]
+					suite.append([a, coupe])
+				if r.end[axe] < b[axe]:
+					var reprise := a
+					reprise[axe] = r.end[axe]
+					suite.append([reprise, b])
+			morceaux = suite
+		return morceaux
+
+	func _draw() -> void:
+		var moitie := size / 2.0
+		var coins := [Vector2.ZERO, Vector2(moitie.x, 0), Vector2(0, moitie.y), moitie]
+		for i in mots.size():
+			var mot: Dictionary = mots[i]
+			draw_rect(Rect2(coins[i], moitie), Color(mot.couleur, .08))
+			draw_string(Charte.TITRE_GRAS, mot.base, mot.texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(26), mot.couleur)
 		var axe := Color(Charte.IVOIRE, .3)
 		draw_line(Vector2(0, 0), Vector2(0, size.y), axe, maxf(1.0, C.px(3)))
 		draw_line(Vector2(0, size.y), size, axe, maxf(1.0, C.px(3)))
-		if centres.has(montre):
-			var p: Vector2 = centres[montre]
-			var pointille := Color(Charte.IVOIRE, .45)
-			draw_dashed_line(Vector2(0, p.y), p, pointille, maxf(1.0, C.px(2.5)), maxf(4.0, C.px(10)))
-			draw_dashed_line(p, Vector2(p.x, size.y), pointille, maxf(1.0, C.px(2.5)), maxf(4.0, C.px(10)))
+		for t: Array in traits:
+			draw_dashed_line(t[0], t[1], Color(Charte.IVOIRE, .45), maxf(1.0, C.px(2.5)), maxf(4.0, C.px(10)))
 
 	## Noms : le club montré et le nôtre d'abord, puis les autres s'il reste une place libre autour de leur écusson.
-	func noms(toile: Control) -> void:
+	func _placer_noms() -> void:
+		etiquettes.clear()
 		var pris: Array[Rect2] = []
+		for mot: Dictionary in mots: pris.append(mot.zone)
 		for id: int in centres:
 			var d := diametre(id)
 			pris.append(Rect2((centres[id] as Vector2) - Vector2(d, d) / 2.0, Vector2(d, d)))
@@ -293,12 +343,18 @@ class Carte extends Control:
 						retenu = essai
 			var zone: Rect2 = retenu
 			pris.append(zone)
+			etiquettes.append({"id": id, "texte": texte, "corps": corps, "zone": zone})
+
+	func noms(toile: Control) -> void:
+		var police: Font = Charte.TITRE_GRAS
+		for e: Dictionary in etiquettes:
+			var zone: Rect2 = e.zone
 			var encre := Charte.IVOIRE
-			if id == montre:
+			if int(e.id) == montre:
 				toile.draw_style_box(load("res://ui/immersive08/finance_classement.gd")._boite(Charte.IVOIRE, 8), zone)
 				encre = Charte.NOIR_PANNEAU
-			elif bool(club.get("own", false)): encre = Charte.DORE
-			toile.draw_string(police, zone.position + Vector2(C.px(7), C.px(2) + police.get_ascent(corps)), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, encre)
+			elif bool(liaison.club(int(e.id)).get("own", false)): encre = Charte.DORE
+			toile.draw_string(police, zone.position + Vector2(C.px(7), C.px(2) + police.get_ascent(int(e.corps))), e.texte, HORIZONTAL_ALIGNMENT_LEFT, -1, int(e.corps), encre)
 
 # ---------------------------------------------------------------------------------------------------------------
 
@@ -380,7 +436,7 @@ static func _liste(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 
 	var haut := 96.0
 	var pas := minf(66.0, (zone.size.y - haut - 8.0) / maxf(1.0, liaison.clubs.size()))
-	var cote := minf(42.0, pas - 10.0)
+	var cote := minf(50.0, pas - 6.0)
 	for i in liaison.clubs.size():
 		var club: Dictionary = liaison.clubs[i]
 		var id := int(club.get("id", -1))
@@ -401,15 +457,15 @@ static func _liste(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 		var base := milieu + 8.0
 		if mien: D.line(ligne, Vector2(0, 3), Vector2(0, h - 3), Charte.DORE, 5)
 		D.text(ligne, 32, base + 1, str(i + 1), 24, Charte.DORE if mien else Charte.IVOIRE_2, 700, 36, HORIZONTAL_ALIGNMENT_CENTER)
-		_blason(ligne, club, Rect2(56, milieu - cote / 2.0, cote, cote))
-		var ecusson := _zone_nue(ligne, Rect2(56, milieu - cote / 2.0, cote, cote), "FinanceClubCrest%d" % i, "Fiche · " + G.club_name(club))
+		_blason(ligne, club, Rect2(52, milieu - cote / 2.0, cote, cote))
+		var ecusson := _zone_nue(ligne, Rect2(52, milieu - cote / 2.0, cote, cote), "FinanceClubCrest%d" % i, "Fiche · " + G.club_name(club))
 		ecusson.pressed.connect(liaison.ouvrir.bind(id))
 		Brique._bloc(ligne, Rect2(104, milieu - cote * .34, 6, cote * .68), Color(str(G.identity(club).get("color", club.get("color", "#b94850")))))
 		var nom_x := x_nom - 12.0
 		var nom_max := x_sante - 12.0 - nom_x - 8.0
 		var nom := G.club_name(club)
 		var large_nom := minf(nom_max, C.font(700).get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(21))).x / C.density + 12.0)
-		var lien := Link.name_link(app, ligne, Rect2(nom_x - 4, milieu - 16, large_nom, 32), "club", str(id), nom, 21, Charte.IVOIRE, "FinanceClubName%d" % i)
+		var lien := _nom(app, ligne, Rect2(nom_x - 4, milieu - 16, large_nom, 32), id, nom, "FinanceClubName%d" % i, liaison)
 		if mien and nom_max - large_nom >= 68.0:
 			var pastille := _pastille(ligne, Rect2(nom_x + large_nom, milieu - 14, 62, 28), "NOUS", Charte.DORE, 16)
 			pastille.name = "FinanceClubOwn"
@@ -507,9 +563,7 @@ static func _carte(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 		point.add_theme_stylebox_override("focus", _boite(Color.TRANSPARENT, 60, Charte.IVOIRE, 3))
 		point.set_meta("club_id", id)
 		carte.add_child(point)
-		var blason := G.crest(club, C.px(40), _seuil())
-		blason.custom_minimum_size = Vector2.ZERO
-		blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var blason := ecusson(club, C.px(47))
 		point.add_child(blason)
 		point.pressed.connect(liaison.cliquer.bind(id))
 		point.mouse_entered.connect(liaison.survoler.bind(id))
@@ -521,6 +575,19 @@ static func _carte(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 	vertical.rotation = -PI / 2.0
 	vertical.position = Vector2(C.px(30) - vertical.size.y / 2.0, C.px(plot.position.y + plot.size.y))
 
+## Nom cliquable : comme Link.name_link, mais la sélection est retenue avant que l'historique ne photographie l'écran,
+## pour que « retour » la rende.
+static func _nom(app: Control, parent: Node, rectangle: Rect2, id: int, nom: String, node: String, liaison: Liaison) -> Control:
+	if not Link.available(app, "club", str(id)):
+		return Link.name_link(app, parent, rectangle, "club", str(id), nom, 21, Charte.IVOIRE, node)
+	var lien := Link.styled_button(parent, rectangle, nom, 21, Charte.IVOIRE, node)
+	lien.tooltip_text = "Ouvrir · " + nom
+	lien.accessibility_name = "Ouvrir · " + nom
+	lien.set_meta("entity_kind", "club")
+	lien.set_meta("entity_id", str(id))
+	lien.pressed.connect(liaison.ouvrir.bind(id))
+	return lien
+
 static func _pastille(parent: Node, rectangle: Rect2, texte: String, couleur: Color, corps: int) -> Panel:
 	var boite := D.rect(parent, rectangle, Color(couleur, .17), int(rectangle.size.y / 2.0))
 	var label := D.text(boite, rectangle.size.x / 2.0, rectangle.size.y / 2.0 + corps * .36, texte, corps, couleur, 700, rectangle.size.x - 8, HORIZONTAL_ALIGNMENT_CENTER)
@@ -528,9 +595,7 @@ static func _pastille(parent: Node, rectangle: Rect2, texte: String, couleur: Co
 	return boite
 
 static func _blason(parent: Node, club: Dictionary, rectangle: Rect2) -> void:
-	var blason := G.crest(club, C.px(rectangle.size.x), _seuil())
-	blason.custom_minimum_size = Vector2.ZERO
-	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var blason := ecusson(club, C.px(rectangle.size.x))
 	parent.add_child(blason)
 	D.place(blason, rectangle)
 
