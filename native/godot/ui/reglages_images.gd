@@ -353,18 +353,7 @@ static func _ecran_de_jeu(parent: Node, profile: RefCounted, majs: Array[Callabl
 	for index in nombre:
 		var taille := DisplayServer.screen_get_size(index)
 		libelles.append("Écran %d · %d × %d%s" % [index + 1, taille.x, taille.y, " (principal)" if index == DisplayServer.get_primary_screen() else ""])
-	var liste := OptionButton.new()
-	liste.name = "PreferencesDisplayScreen"
-	liste.set_meta("immersive_style_applied", true)
-	liste.fit_to_longest_item = false
-	liste.clip_text = true
-	liste.custom_minimum_size = Vector2(C.px(250), maxi(25, C.px(50)))
-	C.fill(liste)
-	_police(liste, 22)
-	var fond := _pastille(Charte.PANNEAU_2, 18)
-	for etat: String in ["normal", "hover", "pressed", "disabled"]: liste.add_theme_stylebox_override(etat, fond)
-	liste.add_theme_stylebox_override("focus", _anneau())
-	_styler_menu(liste.get_popup())
+	var liste := _liste("PreferencesDisplayScreen", 250)
 	for valeur: String in libelles: liste.add_item(valeur)
 	liste.disabled = nombre == 0
 	liste.tooltip_text = "Automatique conserve l’écran choisi au lancement. Un écran sélectionné est mémorisé."
@@ -379,6 +368,22 @@ static func _ecran_de_jeu(parent: Node, profile: RefCounted, majs: Array[Callabl
 			liste.set_item_disabled(liste.selected, true)
 		else:
 			liste.select(memorise + 1))
+
+## Liste déroulante en pastille, aux couleurs de la charte.
+static func _liste(nom: String, largeur: float) -> OptionButton:
+	var liste := OptionButton.new()
+	liste.name = nom
+	liste.set_meta("immersive_style_applied", true)
+	liste.fit_to_longest_item = false
+	liste.clip_text = true
+	liste.custom_minimum_size = Vector2(C.px(largeur), maxi(25, C.px(50)))
+	C.fill(liste)
+	_police(liste, 22)
+	var fond := _pastille(Charte.PANNEAU_2, 18)
+	for etat: String in ["normal", "hover", "pressed", "disabled"]: liste.add_theme_stylebox_override(etat, fond)
+	liste.add_theme_stylebox_override("focus", _anneau())
+	_styler_menu(liste.get_popup())
+	return liste
 
 ## Liste déroulée aux couleurs de la charte : cadre net, lignes à la taille du bouton, ronds de choix visibles.
 static func _styler_menu(menu: PopupMenu) -> void:
@@ -525,6 +530,7 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		tuiles.add_child(tuile)
 		tuile.pressed.connect(func(): regler.call("autosave", choix[0]))
 		majs.append(func(): _choisir_tuile(tuile, str(profile.data.get("autosave", "semaine")) == choix[0], choix[2]))
+	_adversaires(sauvegarde, app)
 	zone.add_child(_filet_vertical())
 	_gabi(zone, app)
 	zone.add_child(_filet_vertical())
@@ -553,6 +559,25 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		rang.add_child(touche)
 		rang.add_child(C.label(str(ligne[1]), 21, Charte.IVOIRE_2))
 		grille.add_child(rang)
+
+## Niveau des entraîneurs adverses : réglage de la carrière (envoyé au moteur, pas au profil), grisé en fin de partie.
+static func _adversaires(parent: Node, app: Control) -> void:
+	var difficulte: Variant = app.model.get("decisions", {}).get("difficulty") if app._has_career() else null
+	if not difficulte is Dictionary or difficulte.get("options", []).is_empty(): return
+	var rang := C.h(10)
+	parent.add_child(rang)
+	rang.add_child(_legende("ADVERSAIRES", 0))
+	var liste := _liste("PreferencesOpponentLevel", 220)
+	liste.accessibility_name = "Entraîneurs adverses"
+	var ids: Array = []
+	for option: Dictionary in difficulte.options:
+		ids.append(option.get("id"))
+		liste.add_item(str(option.get("label", "")))
+	liste.select(ids.find(difficulte.get("selected")))
+	liste.disabled = not difficulte.get("available", false)
+	liste.item_selected.connect(func(index: int):
+		if not app._command("set_opponent_level", {"level":ids[index]}): liste.select(ids.find(app.model.get("decisions", {}).get("difficulty", {}).get("selected"))))
+	rang.add_child(liste)
 
 ## Pastille « ✓ date » de la dernière sauvegarde complète ; elle suit une sauvegarde faite depuis la page.
 static func _derniere_sauvegarde(parent: Node, app: Control) -> void:

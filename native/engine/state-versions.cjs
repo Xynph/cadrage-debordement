@@ -41,6 +41,8 @@ const UNTOUCHED = Object.freeze({
   transfer_budget_extension: NONE,
   // Séance d'un jour remplacée (calendar-planning.cjs swapSession) : planning des entraînements (section légère).
   calendar_session: NONE,
+  // Calendrier à deux lignes : même planning ; « suivre l'adjoint » règle aussi les charges des joueurs du club.
+  calendar_session_add: NONE, calendar_session_remove: NONE, calendar_session_move: NONE, calendar_week_copy: NONE, calendar_follow_assistant: except('clubs'),
   // Ton donné à l'agent d'une piste (ton-agent.cjs) : section légère tonAgent seulement.
   agent_ton: NONE, agent_question: NONE,
   // Conversations (conversations.cjs) : S.conversations et le moral (sections légères) ; satisfaction du joueur et promesse
@@ -84,12 +86,12 @@ function untouched(command, payload) {
 // du manager dans `clubs` (S.clubs[S.club], S.club inchangé). Les autres clubs (~13,8 Mo) ne sont alors pas
 // resérialisés ; le club du manager l'est, joueur par joueur et champ par champ (voir SOURCE, parties de la section des
 // clubs). Vérifié en mode vérification (les autres clubs sont relus et comparés).
-const OWN_CLUB = Object.freeze(new Set(['set_player_load', 'appliquer_avis_kine', 'set_development_focus', 'set_position_learning', 'set_player_role', 'training_plan', 'extend_contract', 'staff_meeting', 'observe_player', 'club_mail_reply']));
+const OWN_CLUB = Object.freeze(new Set(['set_player_load', 'appliquer_avis_kine', 'set_development_focus', 'set_position_learning', 'set_player_role', 'training_plan', 'extend_contract', 'staff_meeting', 'observe_player', 'club_mail_reply', 'calendar_follow_assistant']));
 const ownClubOnly = command => OWN_CLUB.has(command);
 
 // Commandes sans effet sur la note et les qualités des joueurs, même si elles touchent la section des clubs (consigne de
 // charge, axe de progression : appliqués à la prochaine séance).
-const PLAYERS_STABLE = Object.freeze(new Set(['set_player_load', 'appliquer_avis_kine', 'set_development_focus', 'set_position_learning', 'set_player_role']));
+const PLAYERS_STABLE = Object.freeze(new Set(['set_player_load', 'appliquer_avis_kine', 'set_development_focus', 'set_position_learning', 'set_player_role', 'calendar_follow_assistant']));
 
 // Commande sans effet sur aucune section lourde (clubs et centres compris), ou déclarée sans effet sur les qualités : la
 // note et les qualités des joueurs ne bougent pas ; la complétion des attributs détaillés n'a pas à relever leurs

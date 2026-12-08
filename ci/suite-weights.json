@@ -1001,9 +1001,17 @@
       "tests/godot-retouches-coherence.cjs": 99,
       "tests/godot-sante-financiere.cjs": 34,
       "tests/godot-soundscape06.cjs": 2,
+<<<<<<< HEAD
+=======
+      "tests/godot-staff-reponse-contrat.cjs": 61,
+      "tests/godot-stats-par-poste.cjs": 21,
+      "tests/godot-stats-tableaux.cjs": 208,
+      "tests/godot-style-de-jeu.cjs": 78,
+>>>>>>> 191fc5674
       "tests/godot-suivi-touche.cjs": 217,
       "tests/godot-survols-club-courbe-rebours.cjs": 267,
       "tests/godot-tests-physiques.cjs": 286,
+<<<<<<< HEAD
       "tests/godot-tirage-ceremonie.cjs": 700,
       "tests/godot-fiche-blessures-planche.cjs": 298,
       "tests/godot-entrainement-groupes.cjs": 50,
@@ -1011,9 +1019,19 @@
       "tests/godot-training-month.cjs": 25,
       "tests/godot-training-room-clicks.cjs": 25,
       "tests/godot-training-week-clicks.cjs": 40,
+=======
+      "tests/godot-training-room-clicks.cjs": 25,
+      "tests/godot-traitement-fenetre.cjs": 75,
+      "tests/godot-traitement-fil-vide.cjs": 47,
+>>>>>>> 191fc5674
       "tests/godot-transfert-bilan.cjs": 125,
       "tests/godot-transferts-ecrans.cjs": 129,
       "tests/godot-vente-joueurs.cjs": 56,
+<<<<<<< HEAD
+=======
+      "tests/godot-vestiaire-liens.cjs": 3,
+      "tests/godot-visage-photo.cjs": 6,
+>>>>>>> 191fc5674
       "tests/godot-world-entity-targets.cjs": 4,
       "tests/godot-zones-classement.cjs": 3,
       "tests/match-pass-live.cjs": 3,
@@ -1026,6 +1044,7 @@
       "tests/calendrier-mutations.cjs": 777,
       "tests/season-recap.cjs": 477,
       "tests/small-window-contracts.cjs": 100,
+<<<<<<< HEAD
       "tests/godot-recherche.cjs": 105,
       "tests/godot-centre-passerelle.cjs": 40,
       "tests/godot-personnalisation-affiches.cjs": 45,
@@ -1121,6 +1140,10 @@
       "tests/godot-rencontre.cjs": 62,
       "tests/godot-stats-tableaux.cjs": 208,
       "tests/godot-vestiaire-liens.cjs": 3
+=======
+      "tests/godot-entrainement-groupes.cjs": 50,
+      "tests/godot-calendrier-entrainement.cjs": 60
+>>>>>>> 191fc5674
     }
   },
   "memory": {

@@ -104,6 +104,12 @@ static func _ouvrir_carnet(app: Control, onglet: int) -> void:
 	app.management_ui.playbook_tab = onglet
 	app._navigate("Plan de jeu")
 
+## Condition, charge, joueurs à surveiller : Effectif › Condition.
+static func _vers_forme(app: Control) -> void:
+	if not app.management_ui.get("roster") is Dictionary: app.management_ui.roster = load("res://ui/management_state.gd").defaults()
+	app.management_ui.roster.immersive_tab = 1
+	app._navigate("Effectif")
+
 static func _ouvrir_entrainement(app: Control, onglet: int) -> void:
 	if not app.management_ui.get("immersive_training") is Dictionary: app.management_ui.immersive_training = {}
 	app.management_ui.immersive_training.tab = onglet
@@ -383,10 +389,10 @@ static func _entrainement(app: Control, page: Control) -> void:
 	var surveilles := squad.filter(func(p: Dictionary) -> bool: return not Watch.watch_reason(p).is_empty())
 	surveilles.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.get("condition", 100)) < float(b.get("condition", 100)))
 	var tuiles := [
-		["%d %%" % roundi(float(P.group(app.model).get("condition", 0))), "Condition", Charte.CONDITION, "heart", func(): _ouvrir_entrainement(app, 4)],
+		["%d %%" % roundi(float(P.group(app.model).get("condition", 0))), "Condition", Charte.CONDITION, "heart", func(): _vers_forme(app)],
 		[str(roundi(float(meta.get("morale", 0)))) if meta.get("morale") is float or meta.get("morale") is int else "—", "Moral", Charte.MORAL, "people", func(): app._navigate("Vestiaire")],
-		["%d" % roundi(charge / maxi(1, squad.size())), "Charge /100", Charte.INTENSIF, "train", func(): _ouvrir_entrainement(app, 4)],
-		[str(surveilles.size()), "À surveiller", Charte.PERTE if not surveilles.is_empty() else Charte.IVOIRE_2, "warning", func(): _ouvrir_entrainement(app, 4)],
+		["%d" % roundi(charge / maxi(1, squad.size())), "Charge /100", Charte.INTENSIF, "train", func(): _vers_forme(app)],
+		[str(surveilles.size()), "À surveiller", Charte.PERTE if not surveilles.is_empty() else Charte.IVOIRE_2, "warning", func(): _vers_forme(app)],
 	]
 	_carte_forme(app, page)
 	load("res://ui/immersive08/tactics_entrainement_lignes.gd").construire(app, page, tuiles, surveilles)

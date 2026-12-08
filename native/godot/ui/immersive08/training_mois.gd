@@ -72,14 +72,18 @@ static var _textures: Dictionary = {}
 
 # --- Entrées depuis les autres écrans ---------------------------------------------------------------------------------
 
-## Ouvre l'onglet Mois sur le mois de `date` (jour du jour si vide), et la petite fenêtre de ce jour si `jour`.
+## Ouvre le calendrier d'entraînement sur la semaine de `date` (semaine en cours si vide), jour entouré si `jour`.
 static func ouvrir(app: Control, date: String = "", jour: bool = false) -> void:
 	if not app.management_ui.get("immersive_training") is Dictionary: app.management_ui.immersive_training = {}
 	var state: Dictionary = app.management_ui.immersive_training
-	state.tab = ONGLET
+	state.tab = 0
+	for cle in ["cal_date", "cal_jour", "jour_ouvert"]: state.erase(cle)
+	if str(state.get("seance_cible", {}).get("date", "")) != date: state.erase("seance_cible")
+	state.cal_semaine = 0
 	if Agenda.valid_date(date):
 		state.mois = date.substr(0, 7)
-		if jour: state.jour_ouvert = date
+		state.cal_date = date
+		if jour: state.cal_jour = date
 	else:
 		state.erase("mois")
 	load("res://ui/immersive08/shell.gd").open_training(app)
