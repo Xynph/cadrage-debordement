@@ -1337,8 +1337,7 @@ func _native06_reception() -> void:
 	popup = app.get_node_or_null("CoachNotebook")
 	_check(popup != null and popup.visible, "Native06 player note opens from Overview by keyboard")
 	if popup == null: return
-	var picker: OptionButton = popup.find_child("CoachNoteTarget",true,false)
-	_check(str(picker.get_item_metadata(picker.selected)) == player_id, "Native06 player note uses the current stable ID")
+	_check(str(popup.get("_target")) == player_id, "Native06 player note uses the current stable ID")
 	editor = popup.find_child("CoachNoteText",true,false)
 	editor.text = "Mon repère personnel sur ce joueur."; editor.text_changed.emit()
 	await _key_action(popup.find_child("CoachNoteSave",true,false)); await _wait(); await _settle()

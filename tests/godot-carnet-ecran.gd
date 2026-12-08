@@ -1,0 +1,155 @@
+extends SceneTree
+## « Mon carnet » à deux volets (maquette A choisie par Léo le 08/12/2026) dans le vrai jeu, carrière Monde :
+## notes à gauche, page à droite, filtres, recherche, « + Joueur », Ctrl + Entrée, noms reconnus, brouillon gardé.
+## CD_CARNET_CAPTURES=<dossier> (+ CD_CARNET_TAILLE=LxH).
+const ContextualFlow = preload("helpers/contextual_flow.gd")
+const Selection = preload("res://ui/immersive08/tactics_selection.gd")
+var app: Control
+var popup: AcceptDialog
+var checks := 0
+var failures: Array[String] = []
+var captures := OS.get_environment("CD_CARNET_CAPTURES")
+var taille := Vector2i(1920, 1080)
+
+func _initialize() -> void: call_deferred("run")
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(message)
+		printerr("FAIL: ", message)
+func settle(frames := 10) -> void:
+	for frame in frames: await process_frame
+func wait_worker(limit_ms := 120000) -> void:
+	await settle(2)
+	var until := Time.get_ticks_msec() + limit_ms
+	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	await settle()
+func trouve(id: String) -> Node: return popup.find_child(id, true, false)
+func lignes() -> Array:
+	return popup.find_children("CoachNoteRow_*", "Button", true, false).filter(func(b: Node): return not b.is_queued_for_deletion())
+func cibles() -> Array: return lignes().map(func(b: Button): return str(b.get_meta("target")))
+func noter(cible: String, texte: String) -> void:
+	app._command("coach_note_save", {"context": app.model.clubLife.coachNotebook.context, "target": cible, "text": texte})
+	await wait_worker()
+	check(app.bridge.last_response_ok, "Note enregistrée · " + cible)
+func presser(id: String) -> void:
+	var b := trouve(id) as Button
+	check(b != null and not b.disabled, "Bouton disponible · " + id)
+	if b != null: b.pressed.emit()
+	await settle()
+
+func capture(nom: String) -> void:
+	if captures.is_empty(): return
+	if is_instance_valid(app.coach):
+		if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
+		app.coach.close()
+	await settle(30)
+	await create_timer(1.5).timeout
+	var image := root.get_texture().get_image()
+	if image != null: image.save_png(captures.path_join("%s-%d.png" % [nom, taille.x]))
+
+func appliquer_taille() -> void:
+	root.mode = Window.MODE_WINDOWED
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	root.borderless = true
+	root.size = taille
+	DisplayServer.window_set_size(taille)
+	await create_timer(0.5).timeout
+
+func run() -> void:
+	var voulu := OS.get_environment("CD_CARNET_TAILLE").split("x")
+	if voulu.size() == 2: taille = Vector2i(int(voulu[0]), int(voulu[1]))
+	await appliquer_taille()
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	app.coach.speech.set_muted(true)
+	await wait_worker()
+	# Le jeu règle sa fenêtre au démarrage : on la remet à la taille demandée.
+	await appliquer_taille()
+	app._command("new_career", {"mode": "world-champ", "club": 0})
+	await wait_worker()
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	app.coach.close()
+	app._navigate("Bureau")
+	await settle()
+	var effectif: Array = app.model.squad
+	var autre := ""
+	var autre_nom := ""
+	for row: Dictionary in app.model.clubLife.coachNotebook.targets:
+		if row.target != "career" and Selection.player(app.model, str(row.target)).is_empty():
+			autre = str(row.target)
+			autre_nom = str(row.name)
+			break
+	var prenom_nom := str(effectif[1].name)
+	var famille := prenom_nom.substr(prenom_nom.find(" ") + 1)
+	await noter(str(effectif[0].id), "Le relancer au pied, il hésite encore sous pression.\nLui faire travailler la touche avec " + prenom_nom + ".")
+	await noter(str(effectif[1].id), "Capitaine naturel. Prolonger avant Noël, il en parle aux autres.")
+	await noter(str(effectif[2].id), "Inquiet pour son contrat. Ne pas le laisser filer sans une offre.")
+	await noter(autre, "À suivre pour l’été.")
+	await noter("career", "Monter en deux saisons. Bâtir autour des jeunes du centre, garder %s coûte que coûte.\nSaison 1 : finir dans les six premiers sans dépasser la masse salariale.\nÉté 2027 : un ouvreur de métier (piste : %s), un 2e ligne puissant." % [famille, autre_nom])
+
+	popup = load("res://ui/coach_notes_view.gd").open(app, "career")
+	await settle(20)
+	check(popup.visible and popup.size.x <= taille.x and popup.size.y <= taille.y, "Carnet dans l’écran : %s" % popup.size)
+	check(cibles().size() == 5 and cibles()[0] == "career", "Cinq notes, l’intention en tête : %s" % [cibles()])
+	check((trouve("CoachNoteTotal") as Label).text == "5 / 100", "Compteur de notes")
+	var page := trouve("CoachNoteText") as TextEdit
+	var reconnus: Array = []
+	for spans: Array in (page.syntax_highlighter.spans as Dictionary).values():
+		for s: Array in spans: reconnus.append(s[2])
+	check(str(effectif[1].id) in reconnus and autre in reconnus, "Noms cités reconnus : %s" % [reconnus])
+	var fermer := trouve("CoachNoteClose") as Button
+	check(fermer != null and fermer.get_global_rect().end.x <= popup.size.x, "Croix dans la fenêtre")
+	var supprimer := trouve("CoachNoteRemove") as Button
+	check(supprimer.get_global_rect().end.x <= popup.size.x and supprimer.get_global_rect().end.y <= popup.size.y, "Boutons du bas dans la fenêtre : %s" % supprimer.get_global_rect())
+	await capture("carnet")
+
+	await presser("CoachNoteFilter1")
+	check(cibles().size() == 3 and not autre in cibles(), "Filtre Mon club : %s" % [cibles()])
+	await presser("CoachNoteFilter2")
+	check(cibles() == [autre], "Filtre Ailleurs : %s" % [cibles()])
+	await presser("CoachNoteFilter0")
+	var cherche := trouve("CoachNoteSearch") as LineEdit
+	cherche.text = "Prolonger"
+	cherche.text_changed.emit(cherche.text)
+	await settle()
+	check(cibles() == [str(effectif[1].id)], "Recherche dans le texte : %s" % [cibles()])
+	cherche.text = ""
+	cherche.text_changed.emit("")
+	await settle()
+
+	await presser("CoachNoteAdd")
+	check(cibles().size() > 5, "« + Joueur » liste l’effectif")
+	var neuf := str(effectif[5].id)
+	for b: Button in lignes():
+		if str(b.get_meta("target")) == neuf:
+			b.pressed.emit()
+			break
+	await settle()
+	check(popup._target == neuf and page.text.is_empty(), "Page neuve du joueur choisi")
+	page.text = "À revoir après la reprise."
+	page.text_changed.emit()
+	check((trouve("CoachNoteDirty") as Control).visible, "Pastille « modifiée »")
+	await capture("carnet-brouillon")
+	for b: Button in lignes():
+		if str(b.get_meta("target")) == "career":
+			b.pressed.emit()
+			break
+	await settle()
+	check(popup._target == neuf and page.text == "À revoir après la reprise.", "Le brouillon n’est pas perdu")
+	var entree := InputEventKey.new()
+	entree.keycode = KEY_ENTER
+	entree.ctrl_pressed = true
+	entree.pressed = true
+	page.gui_input.emit(entree)
+	await wait_worker()
+	check(app.model.clubLife.coachNotebook.entries.any(func(e: Dictionary): return e.target == neuf), "Ctrl + Entrée enregistre")
+	check(cibles().size() == 6, "La note neuve rejoint la liste")
+
+	await presser("CoachNoteClose")
+	check(app.get_node_or_null("CoachNotebook") == null and app.get_node_or_null("CoachNoteVeil") == null, "La croix ferme le carnet et son voile")
+	print("CARNET ECRAN %d controles, %d echec(s)" % [checks, failures.size()])
+	app.closing = true
+	app.bridge.stop()
+	quit(1 if not failures.is_empty() else 0)

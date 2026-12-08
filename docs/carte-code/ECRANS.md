@@ -21,6 +21,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Coque : en-tête de page, onglets, pied de page, ligne d'état | `ui/immersive08/shell_entete.gd` | `_heading` L43, `onglet` L136, `_footer` L162 |
 | Page par route | `ui/immersive08/shell.gd` | `_existing_page` L414 (match sur `app.route`) |
 | Raccourcis clavier | `ui/navigation_controller.gd`, `ui/raccourcis_clavier.gd` | `handle_shortcut` |
+| « Mon carnet » (notes du coach) : fenêtre à deux volets, notes filtrables à gauche, page à droite, noms cités ouvrant la fiche ; ouverte par le Bureau et la fiche joueur | `ui/coach_notes_view.gd`, moteur `native/engine/coach-notes.cjs` ; test `tests/godot-carnet-ecran.cjs` | `open`, `_fill_list`, `_load_target` |
 | Menu pause, réglages | `ui/preferences_dialog.gd`, `main_dialogues.gd` | `pause_menu` L60, `confirm` L39, `file_selected` L96 |
 | Réglages du match (menu Échap → Réglages) : petite fenêtre ardoise sur le match flouté, onglets Confort, Son, Affichage, Touches ; mêmes réglages que `preferences_dialog.gd` (un réglage ajouté là s’ajoute aussi ici) | `ui/contextual/match_reglages.gd`, ouverte par `ui/contextual/live_view_menu.gd` (`ouvrir_reglages`, `_monter_reglages`) ; test `tests/godot-match-direct-da.gd` (`reglages_en_fenetre`) | `monter`, `_confort`, `_sons`, `_affichage`, `_touches`, `_placer` |
 | Recherche (Ctrl K) | `ui/immersive08/search_canvas.gd` | `build` L17 |
