@@ -189,7 +189,7 @@ budget() {
     tests/budget-rechargement-2026.cjs|tests/budget-rechargement-7.cjs) echo 2700s ;;
     # Suites Monde de 76 à 131 s (main 44443910094 et PR #943 44447171817), sans limite propre donc à 180 s : même ralentissement du runner ; budget ≈ 2,5-3 fois.
     tests/ai-roster-cycle.cjs|tests/continuer-arrets-saison.cjs|tests/essais-realistes.cjs|tests/reactivite-projection-rapide-semaines.cjs|tests/reactivite-projection-verification-direct.cjs|tests/sauvegarde-journal-plantage-monde.cjs) echo 300s ;;
-    tests/avant-match-donnees.cjs|tests/reactivite-projection-verification-semaines.cjs) echo 360s ;;
+    tests/avant-match-donnees.cjs|tests/rencontre.cjs|tests/reactivite-projection-verification-semaines.cjs) echo 360s ;;
     # Chorégraphe (#591, 15/11) : sous-test natif passé au Monde, deux carrières world-champ jouées minute par minute (drapeau éteint puis allumé), 580 s en local sous charge.
     tests/match-choregraphe.cjs) echo 1200s ;;
     # Pont natif en carrière Monde (#828) : deux workers jumeaux, un match délégué, exports de ~20 Mo, sept workers successifs ; 151 s en local avec Godot, 180 s dépassées en CI.

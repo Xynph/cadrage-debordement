@@ -175,13 +175,14 @@ func _sous_page() -> bool:
 	elif kind != "archives":
 		app.management_ui.erase("competition_page")
 		return false
+	if kind == "fixture":
+		# Page d'une rencontre : competition_rencontre.gd (en-tête et colonne de droite des Compétitions compris).
+		load("res://ui/immersive08/competition_rencontre.gd").construire(self, fixture)
+		return true
 	var back := _lien(self, Rect2(0, 8, 460, 40), "← Retour au classement", _fermer_page, "CompetitionPageBack", 21)
 	back.tooltip_text = "Retour · Échap"
 	D.line(self, Vector2(0, 62), Vector2(WIDTH, 62), Charte.FILET)
-	if kind == "archives":
-		_page_archives()
-	else:
-		_page_rencontre(fixture)
+	_page_archives()
 	return true
 
 func _titre_page(texte: String) -> void:
@@ -259,82 +260,3 @@ func _ligne_archive(parent: Control, text: String, club_id: Variant, size: int, 
 	area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	area.show_behind_parent = true
 	Link.bind(area, app, {"kind":"club", "id":str(club_id)}, "Ouvrir le club · " + Club._archive_club(app, club_id))
-
-func _page_rencontre(fixture: Dictionary) -> void:
-	var competition_id := _competition_id(fixture)
-	var heading := _fixture_label(fixture)
-	if international:
-		var stage := _dated_phase(fixture)
-		heading = _competition_name(fixture) + " · " + stage
-		if competition_id == "access-nationale": heading = _competition_name(fixture)
-	_titre_page(heading)
-	# Gabarit du « Prochain rendez-vous » : plaques inclinées aux couleurs des clubs, score entre les deux.
-	var panel := D.rect(self, Rect2(0, 140, LEFT, 800), Charte.PANNEAU, Charte.RAYON_PANNEAU)
-	panel.name = "CompetitionFixtureDetails"
-	panel.set_meta("entity_kind", "fixture")
-	panel.set_meta("entity_id", str(fixture.get("id", "")))
-	var home_club: Dictionary = fixture.get("home", {})
-	var away_club: Dictionary = fixture.get("away", {})
-	var home_plate := _plaque(panel, Rect2(32, 28, 560, 88), home_club, "FixtureClub_home", false)
-	var away_plate := _plaque(panel, Rect2(LEFT - 592, 28, 560, 88), away_club, "FixtureClub_away", true)
-	for plate: Button in [home_plate, away_plate]:
-		if plate.tooltip_text.is_empty(): plate.tooltip_text = plate.accessibility_name
-	var middle := _score(fixture) if fixture.get("played", false) else "CONTRE"
-	var middle_label := D.text(panel, 592, 86, middle, 52 if fixture.get("played", false) else 22, C.IVORY if fixture.get("played", false) else C.MUTED, 800, LEFT - 1184, HORIZONTAL_ALIGNMENT_CENTER)
-	middle_label.add_theme_font_override("font", Charte.TITRE_GRAS)
-	middle_label.name = "CompetitionFixtureScore"
-	# Centré entre les deux plaques une fois la police de titre posée (sa largeur change avec la police).
-	var middle_w := middle_label.get_theme_font("font").get_string_size(middle, HORIZONTAL_ALIGNMENT_LEFT, -1, middle_label.get_theme_font_size("font_size")).x
-	middle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	middle_label.size.x = middle_w + 4
-	middle_label.position.x = LEFT / 2.0 * C.density - middle_w / 2.0
-	var content := C.v(14)
-	panel.add_child(content)
-	D.place(content, Rect2(32, 140, LEFT - 64, 640))
-	var place := _location(fixture)
-	var venue := _venue_name(fixture)
-	if not venue.is_empty(): place += "  ·  " + venue
-	var date := P.fixture_date(fixture, true)
-	if not date.is_empty():
-		var raw_date: Variant = fixture.get("date")
-		if target_available(app, "date", raw_date):
-			content.add_child(_nav_lien(date + " · voir dans le calendrier →", {"kind":"date", "id":raw_date}, "FixtureCalendarDate", 22))
-		else: content.add_child(C.label(date, 26, C.IVORY, true, 700))
-	if target_available(app, "competition", competition_id):
-		content.add_child(_nav_lien(_competition_name(fixture) + " · voir le classement →", {"kind":"competition", "id":competition_id}, "FixtureCompetition", 22))
-	content.add_child(C.label(_phase(fixture) + "  ·  " + place, 24, C.MUTED))
-	if fixture.get("played", false):
-		var code := _fixture_outcome(fixture)
-		var verdict := str(S.RESULTS.get(code, {}).get("label", "Issue non renseignée"))
-		var result := C.label((code + "  ·  " + verdict if code in RESULT_TINTS else verdict).to_upper(), 34, RESULT_TINTS.get(code, C.IVORY), true, 800)
-		result.add_theme_font_override("font", Charte.TITRE_GRAS)
-		result.name = "CompetitionFixtureResult"
-		content.add_child(result)
-		_fixture_statistics(content, fixture)
-		var winner: Variant = _fixture_winner(fixture)
-		if winner != null and identities.has(winner):
-			content.add_child(C.label("Vainqueur : " + G.club_name(identities[winner]), 26, C.IVORY))
-	else:
-		content.add_child(C.label("Match à jouer", 30, C.IVORY, true, 700))
-		if _is_next(fixture):
-			var live: bool = not app._live().is_empty()
-			var prepare := Button.new()
-			prepare.name = "CompetitionFixturePrepare"
-			prepare.text = app.match_day_caption(("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →")
-			prepare.set_meta("immersive_style_applied", true)
-			C.style_bouton_contour(prepare, 22)
-			prepare.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			prepare.pressed.connect(func(): app._navigate("Match" if live else "Préparation"))
-			content.add_child(prepare)
-	content_bottom = 960.0
-
-## Lien de la charte vers une entité (club, date, compétition) : un clic change d'écran.
-func _nav_lien(caption: String, target: Dictionary, id: String, size: int = 20) -> Button:
-	var button := Button.new()
-	button.name = id
-	button.text = caption
-	button.set_meta("immersive_style_applied", true)
-	C.style_bouton_lien(button, size, true)
-	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	Link.bind(button, app, target, caption)
-	return button
