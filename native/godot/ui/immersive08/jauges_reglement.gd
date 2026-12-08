@@ -124,6 +124,18 @@ static func _touchee(apercu: Dictionary, decalage: int) -> bool:
 	var debut := 1 if bool(apercu.differe) else 0
 	return decalage >= debut and decalage < debut + int(apercu.saisons)
 
+## Joueur déjà compté la saison `decalage` (prolongation).
+static func _deja(apercu: Dictionary, decalage: int) -> bool:
+	return not apercu.is_empty() and decalage < int(apercu.sous_contrat)
+
+## Ce que la signature ajoute à la masse annuelle de la saison `decalage`.
+static func _ajout(apercu: Dictionary, decalage: int) -> float:
+	if not _touchee(apercu, decalage): return 0.0
+	return float(apercu.annuel) - (float(apercu.ancien) if _deja(apercu, decalage) else 0.0)
+
+static func _signe(valeur: float) -> String:
+	return ("−" if valeur < 0.0 else "+") + millions(absf(valeur), 2)
+
 # --- Barre haute ---------------------------------------------------------------------------------------------------------
 
 ## Pose les jauges dans la barre, bord droit `droite` ; renvoie la largeur prise.
@@ -141,11 +153,14 @@ static func poser(barre: Control, app: Control, droite: float, haut_barre: float
 
 ## Point d'entrée des écrans de signature. `salaire_hebdo` en euros par semaine ; `local` : true/false (formé
 ## localement) ou null ; `differe` : arrivée à la saison suivante. `ouvrir` : ouvre aussitôt la fenêtre.
-static func apres_signature(app: Control, salaire_hebdo: float, saisons: int, local: Variant, differe: bool = false, ouvrir: bool = false) -> void:
+## Prolongation : `ancien` {salaire (hebdo), saisons (déjà sous contrat, saison en cours comprise)} : sur ces saisons le
+## joueur est déjà compté, seul l'écart de salaire s'ajoute.
+static func apres_signature(app: Control, salaire_hebdo: float, saisons: int, local: Variant, differe: bool = false, ouvrir: bool = false, ancien: Dictionary = {}) -> void:
 	if salaire_hebdo <= 0.0 or saisons < 1 or not is_instance_valid(app.root_content): return
 	var zone := app.root_content.find_child(NOEUD, true, false) as Control
 	if zone == null: return
-	var apercu := {"annuel": salaire_hebdo * SEMAINES, "saisons": saisons, "local": local, "differe": differe}
+	var apercu := {"annuel": salaire_hebdo * SEMAINES, "saisons": saisons, "local": local, "differe": differe,
+		"ancien": float(ancien.get("salaire", 0)) * SEMAINES, "sous_contrat": int(ancien.get("saisons", 0))}
 	_remplir(zone, app, apercu)
 	if ouvrir: _ouvrir.call_deferred(app, zone.get_child(0) as Button, "masse" if a_masse(donnees(app)) else "quota", apercu)
 
@@ -225,7 +240,7 @@ static func _jauge_masse(zone: Control, app: Control, vue: Dictionary, x: float,
 	var saison: Dictionary = vue.seasons[decalage]
 	var masse := float(saison.wageBill)
 	var plafond := float(saison.cap)
-	var apres := masse + (float(apercu.annuel) if _touchee(apercu, decalage) else 0.0)
+	var apres := masse + _ajout(apercu, decalage)
 	var morceaux := []
 	if _touchee(apercu, decalage):
 		var decimales := 2 if millions(masse) == millions(apres) else 1
@@ -350,7 +365,7 @@ static func _ouvrir(app: Control, source: Button, genre: String, apercu: Diction
 	if not apercu.is_empty():
 		if not quota.is_empty() and apercu.local != null:
 			droite -= _pastille(fond, "GaugeSignatureQuota", droite, 16, str(quota.label) + " ✓" if bool(apercu.local) else "Non " + str(quota.label), Pieces.VERT if bool(apercu.local) else Charte.IVOIRE_2, bool(apercu.local)) + 8.0
-		if masse: _pastille(fond, "GaugeSignatureWage", droite, 16, "+%s M€" % millions(float(apercu.annuel), 2), Pieces.ORANGE)
+		if masse: _pastille(fond, "GaugeSignatureWage", droite, 16, "%s M€" % _signe(_ajout(apercu, 1 if bool(apercu.differe) else 0)), Pieces.ORANGE)
 	elif composition:
 		_pastille(fond, "GaugeSheet", droite, 16, "%d %s / %d" % [int(quota.effective), str(quota.label), int(FEUILLE)], teinte_quota(float(quota.effective), float(quota.target)), true)
 	elif genre == "masse":
@@ -417,7 +432,7 @@ static func _tableau(fond: Control, y: float, large: float, vue: Dictionary, ape
 		var touchee := _touchee(apercu, i)
 		if masse:
 			var valeur := float(saison.wageBill)
-			var apres := valeur + (float(apercu.annuel) if touchee else 0.0)
+			var apres := valeur + _ajout(apercu, i)
 			var fin_barre := large - 140.0 - (190.0 if not quota.is_empty() else 50.0)
 			if quota.is_empty(): fin_barre = large - 190.0
 			var depart := fin_barre + 10.0
@@ -429,10 +444,10 @@ static func _tableau(fond: Control, y: float, large: float, vue: Dictionary, ape
 			var texte := millions(apres)
 			var l := Outils._rw(Charte.TITRE_EXTRA, texte, 28) + 4.0
 			Outils._label(ligne, Rect2(depart, 0, l, 48), texte, 28, couleur, Charte.TITRE_EXTRA).name = "GaugeSeasonWage"
-			var suite := "+" + millions(float(apercu.annuel), 2) if touchee else "M€"
+			var suite := _signe(_ajout(apercu, i)) if touchee else "M€"
 			Outils._label(ligne, Rect2(depart + l + 4, 2, 80, 48), suite, 18, Charte.IVOIRE_2, C.BOLD).name = "GaugeSeasonUnit"
 		if not quota.is_empty():
-			var plus := 1 if touchee and apercu.local == true else 0
+			var plus := 1 if touchee and apercu.local == true and not _deja(apercu, i) else 0
 			var nombre := int(saison.qualified) + plus
 			var pastille := Panel.new()
 			pastille.name = "GaugeSeasonQuota"

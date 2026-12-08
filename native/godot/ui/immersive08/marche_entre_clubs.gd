@@ -7,6 +7,7 @@ extends RefCounted
 ## un clic sur un cran envoie `precontract_offer` (mêmes paramètres que l'ancienne fenêtre) ; l'état revient en pastille.
 ## L'affaire dédiée « précontrat » (sens prévu dans le moteur) viendra plus tard.
 ## Exemple : `Pages.ouvrir(app, "interclub", {"club_id": 7})` ou `{"nom": "Dupont"}` filtre la liste à l'entrée.
+const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -882,6 +883,8 @@ static func _cible_actions(app: Control, carte: Control, zone: Rect2, p: Diction
 ## montre le salaire et la prime (budget du manager, chiffres exacts) ; un clic envoie `precontract_offer`.
 static func _etat_ouvert(app: Control, racine: Control, zone: Rect2, p: Dictionary, pre: Dictionary, e: Dictionary) -> void:
 	e.annees = clampi(int(e.annees), int(pre.get("minYears", 1)), int(pre.get("maxYears", 1)))
+	# La barre montre « avant › après » pour la demande et la durée choisie (arrivée à la saison suivante).
+	Jauges.apres_signature(app, float(salaire_cran(pre, 1.0)), int(e.annees), Jauges.local_de(app, str(p.id)), true)
 	T.legende(racine, zone.position.x, zone.position.y + 28, "Durée")
 	var xa := zone.position.x + 126.0
 	for n in range(int(pre.get("minYears", 1)), int(pre.get("maxYears", 1)) + 1):
