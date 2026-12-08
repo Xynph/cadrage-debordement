@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { after, before, test } = require('node:test');
-const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
+const { ouvrir, creer, jusquAuMatch, jouerLeMatch } = require('./helpers/carriere-monde.cjs');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-liste-europe-'));
 const options = { dataDir: dir, journal: true, savePolicy: 'mois', hebdomadaire: true, testVm: true };
@@ -77,6 +77,41 @@ test('Valider enregistre la liste sans rien changer d’autre, et le journal la 
   const relu = jeu.call('snapshot');
   assert.deepEqual(relu.epcrPreparation.validated, { ids: ids.slice(1, 40) });
   assert.deepEqual(etat(), garde, 'rejeu du journal : carrière identique');
+});
+
+test('La liste reste validée à chaque relecture du moteur : snapshot, sauvegarde, match', () => {
+  const gardee = ids.slice(1, 40);
+  const verifier = (modele, moment) => assert.deepEqual(modele.epcrPreparation.validated, { ids: gardee }, moment);
+  assert.equal(valider(gardee).ok, true);
+  verifier(jeu.call('snapshot'), 'première relecture');
+  verifier(jeu.call('snapshot'), 'seconde relecture');
+  verifier(jeu.call('save'), 'sauvegarde (Ctrl+S)');
+  verifier(jeu.call('snapshot'), 'après la sauvegarde');
+  const avantMatch = jusquAuMatch(jeu, jeu.call('snapshot'));
+  verifier(avantMatch, 'jour du match');
+  verifier(jouerLeMatch(jeu, avantMatch), 'match joué, rendez-vous réglés');
+  verifier(jeu.call('snapshot'), 'relecture suivante');
+});
+
+test('Premières lignes : dix piliers ou talonneurs, ou tous ceux de l’effectif s’il en a moins', () => {
+  const modele = jeu.call('snapshot');
+  const avants = modele.squad.filter(p => p.primaryPosition <= 3).map(p => p.id);
+  const autres = modele.squad.filter(p => p.primaryPosition > 3).map(p => p.id);
+  assert.ok(avants.length >= 10 && autres.length >= 19);
+  for (const liste of [autres.slice(0, 19), [...avants.slice(0, 9), ...autres.slice(0, 20)]]) {
+    const reponse = valider(liste);
+    assert.equal(reponse.error, '10 premières lignes minimum');
+  }
+  assert.equal(valider([...avants.slice(0, 10), ...autres.slice(0, 9)]).ok, true);
+  // Effectif de huit premières lignes : les huit, ni plus ni moins exigé.
+  jeu.bridge.vm.run(`globalThis.effectif=S.clubs[S.club].players.slice();S.clubs[S.club].players=S.clubs[S.club].players.filter(p=>!${JSON.stringify(avants.slice(8))}.includes(p.id))`);
+  const essai = liste => jeu.bridge.vm.run(`(()=>{const avant=S.listeEurope;try{nativeSystems.domain("listeEurope").execute("epcr_validate",${JSON.stringify({ registeredIds: liste, competitionId: 'champions' })});return 'ok'}catch(e){return e.message}finally{S.listeEurope=avant}})()`);
+  try {
+    assert.equal(essai([...avants.slice(0, 7), ...autres.slice(0, 20)]), '10 premières lignes minimum');
+    assert.equal(essai([...avants.slice(0, 8), ...autres.slice(0, 20)]), 'ok');
+  } finally {
+    jeu.bridge.vm.run('S.clubs[S.club].players=globalThis.effectif');
+  }
 });
 
 test('Joueur parti : retiré de la liste montrée ; saison suivante ou autre club : liste à refaire', () => {

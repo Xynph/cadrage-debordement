@@ -3,8 +3,10 @@
 // État facultatif S.listeEurope={version:1,season,club,competitionId,ids} : une seule liste, celle de la dernière
 // validation. Absente des carrières d'avant (rien n'est écrit sans la commande `epcr_validate`). Elle ne vaut que pour
 // sa saison, son club et sa coupe : la saison suivante, la liste est à refaire. Aucun effet sur la composition ni les
-// matchs ; aucun tirage. Règles : celles du validateur 2026/27 (CDEpcr, epcr-eligibility.cjs : 42 au plus, de quoi
-// compter dix premières lignes), reconduites par le jeu aux saisons suivantes. Un refus n'écrit rien.
+// matchs ; aucun tirage. Règles : celles du validateur 2026/27 (CDEpcr, epcr-eligibility.cjs : 42 au plus, dix
+// premières lignes), reconduites par le jeu aux saisons suivantes. Faute de données de qualification, comptent comme
+// premières lignes les piliers et talonneurs (par poste) ; un effectif qui en a moins de dix doit les inscrire tous.
+// Un refus n'écrit rien.
 const files=Object.freeze([]),commands=Object.freeze(['epcr_validate']);
 function factory(){
  const VERSION=1,COUPES=['champions','challenge'],MAX=42;
@@ -12,6 +14,8 @@ function factory(){
  const check=(ok,msg)=>{if(!ok)throw Error(msg);};
  const etat=()=>typeof S==='undefined'?null:S;
  const effectif=s=>s.clubs?.[s.club]?.players||[];
+ // Pilier ou talonneur : poste principal comme position-aptitudes.cjs (poste, sinon famille ; familles 0 et 1).
+ const premiereLigne=p=>{const n=POS.indexOf(p.pos),f=n>=0?FAMILIES[n]:p.fam;return f===0||f===1;};
  // Même appartenance que la préparation européenne (epcr-preparation.cjs, memberships).
  const engage=(s,id)=>{const c=s.worldMode?.europe?.[id];return !!c&&((c.pools||[]).some(p=>p.includes(s.club))||(c.transfers||[]).includes(s.club));};
  function validate(s){
@@ -39,7 +43,8 @@ function factory(){
   const verdict=CDEpcr.registration(ids.map(id=>({id,frontRow:null})),{season:'2026/27',competitionId});
   const codes=verdict.violations.map(v=>v.code);
   check(!codes.includes('registration-size'),'42 joueurs maximum');
-  check(!codes.includes('registration-front-row'),'10 premières lignes minimum');
+  const avants=effectif(s).filter(premiereLigne).map(p=>p.id),choisis=new Set(ids);
+  check(!codes.includes('registration-front-row')&&avants.filter(id=>choisis.has(id)).length>=Math.min(10,avants.length),'10 premières lignes minimum');
   check(codes.length===0,'Liste refusée');
   s.listeEurope={version:VERSION,season:s.season,club:s.club,competitionId,ids:ids.slice()};
  }

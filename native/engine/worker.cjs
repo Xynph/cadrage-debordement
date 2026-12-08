@@ -911,9 +911,9 @@ function createBridge(options={}){
   };
   // Parties de la vie du club lues par une autre étape avant la présentation finale (reprise impossible : la
   // sentinelle serait lue à leur place) : presse (répliques de Gabi), compétition personnalisée (nom du championnat),
-  // mémoire du club (frise de Club > Histoire, attachHistoire).
+  // mémoire du club (frise de Club > Histoire, attachHistoire), liste européenne validée (epcrPreparation.project).
   // Les autres parties, mémorisables ou non, sont reprises quand leur texte brut et les réglages globaux sont les mêmes.
-  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub']);
+  const LIFE_READ_EARLY=new Set(['press','customCompetition','memoireClub','listeEurope']);
   const projectLifeSections=(m,operation)=>{
    const live=projectionState.live;
    const staffKey=JSON.stringify(m.meta?.catalogue??null)+'\u0001'+JSON.stringify(m.meta?.database??null);

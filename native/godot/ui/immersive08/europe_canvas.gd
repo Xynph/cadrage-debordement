@@ -3,7 +3,8 @@ extends Control
 ## Un clic sur un joueur l'inscrit ou le retire (42 au plus), « Valider la liste » l'enregistre dans la carrière
 ## (commande `epcr_validate`, native/engine/liste-europe.cjs). Aucun effet sur la composition ni les matchs.
 ## À l'ouverture : la liste validée de la saison, sinon la proposition du staff, faite sur les lettres montrées (jamais un
-## chiffre caché). Le brouillon vit dans `management_ui.europe` : il survit à un nouveau rendu, « ← Retour » le laisse.
+## chiffre caché). Le brouillon vit dans `management_ui.europe` : il survit à un nouveau rendu, à l'aller-retour vers une
+## fiche et à la sortie de la page, jusqu'à la validation, une autre saison ou une autre coupe.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -16,6 +17,7 @@ const FocusLater = preload("res://ui/focus_later.gd")
 const ROUTE := "Préparation Europe"
 const REQUETE := "europe_requete"
 const PLAFOND := 42
+const PREMIERES_LIGNES := 10   ## piliers et talonneurs exigés (moins si l'effectif en a moins), comme le moteur
 ## [titre, maillots, nombre conseillé] : 42 au total.
 const COLONNES := [["Piliers", [1, 3], 6], ["Talonneurs", [2], 3], ["2e ligne", [4, 5], 6], ["3e ligne", [6, 7, 8], 7],
 	["Mêlée", [9], 3], ["Ouvreurs", [10], 3], ["Centres", [12, 13], 5], ["Ailiers", [11, 14], 5], ["Arrières", [15], 4]]
@@ -48,7 +50,8 @@ static func open(owner_app: Control) -> void:
 	if not owner_app.model.get("epcrPreparation") is Dictionary: return
 	if owner_app.route != ROUTE:
 		owner_app.management_ui.europe_origine = owner_app.route
-		owner_app.management_ui.erase("europe")
+		var brouillon: Variant = owner_app.management_ui.get("europe")
+		if brouillon is Dictionary: brouillon.refus = ""
 	owner_app._navigate(ROUTE)
 	var cible := owner_app.root_content.find_child("EpcrValidate", true, false) as Control
 	if cible != null: cible.grab_focus.call_deferred()
@@ -91,11 +94,30 @@ func _de_la_colonne(k: int) -> Array:
 	ids.sort_custom(_avant)
 	return ids
 
-## Proposition du staff : le nombre conseillé par poste, puis les meilleurs restants jusqu'à 42.
+## Proposition du staff : le nombre conseillé par poste, assez de piliers et talonneurs, puis les meilleurs jusqu'à 42.
 func proposition() -> Dictionary:
 	var choix := {}
 	for k in COLONNES.size():
 		for id: String in _de_la_colonne(k).slice(0, int(COLONNES[k][2])): choix[id] = true
+	var avants: Array = _joueurs.keys().filter(func(id: String): return colonne_de(_joueurs[id]) < 2)
+	avants.sort_custom(_avant)
+	var manque := mini(PREMIERES_LIGNES, avants.size()) - avants.filter(func(id: String): return choix.has(id)).size()
+	for id: String in avants:
+		if manque <= 0: break
+		if choix.has(id): continue
+		choix[id] = true
+		manque -= 1
+	# Trop plein : le moins bon du poste (hors première ligne) le plus fourni sort.
+	while choix.size() > PLAFOND:
+		var sortant := ""
+		var fourni := 0
+		for k in range(2, COLONNES.size()):
+			var pris := _de_la_colonne(k).filter(func(id: String): return choix.has(id))
+			if pris.size() > fourni:
+				fourni = pris.size()
+				sortant = pris.back()
+		if sortant.is_empty(): break
+		choix.erase(sortant)
 	var reste: Array = _joueurs.keys().filter(func(id: String): return not choix.has(id))
 	reste.sort_custom(_avant)
 	for id: String in reste:
@@ -136,6 +158,8 @@ func _construire() -> void:
 		var p: Dictionary = equipe.get(id, candidate)
 		_joueurs[id] = p
 		_rangs[id] = Vector2(Notation.rang_tri(p, "rating", true, app.model), Notation.rang_tri(p, "potential", true, app.model))
+	var club: Variant = app.model.get("club", {}).get("id")
+	if app.management_ui.get("europe", {}).get("club", club) != club: app.management_ui.erase("europe")
 	etat = app.management_ui.get("europe", {})
 	if not app.management_ui.has("europe") or etat.get("competition") != data.get("competitionId") or etat.get("season") != data.get("season"):
 		etat = {"competition": data.get("competitionId"), "season": data.get("season"), "selected": {}, "ordre": [], "refus": "", "pret": false}
@@ -151,6 +175,7 @@ func _construire() -> void:
 			etat.ordre.append(ids.filter(func(id: String): return selected.has(id)) + ids.filter(func(id: String): return not selected.has(id)))
 		etat.selected = selected.duplicate()
 		etat.pret = true
+		etat.club = club
 	else:
 		for id: String in etat.selected:
 			if _joueurs.has(id): selected[id] = true
@@ -354,13 +379,21 @@ func basculer(id: String) -> void:
 		return
 	_modifie()
 
+## Le poste prend exactement le choix de la proposition globale. Au plafond, les moins bons joueurs hors proposition des
+## autres postes cèdent leur place (pastille « 42 max »).
 func avis_du_staff(k: int) -> void:
 	if pending: return
-	var ids := _de_la_colonne(k)
-	for id: String in ids: selected.erase(id)
-	for id: String in ids.slice(0, int(COLONNES[k][2])):
-		if selected.size() < PLAFOND: selected[id] = true
-	_modifie()
+	var staff := proposition()
+	for id: String in _de_la_colonne(k):
+		if staff.has(id): selected[id] = true
+		else: selected.erase(id)
+	var hors: Array = selected.keys().filter(func(id: String): return not staff.has(id))
+	hors.sort_custom(_avant)
+	var plein := selected.size() > PLAFOND
+	while selected.size() > PLAFOND and not hors.is_empty(): selected.erase(hors.pop_back())
+	etat.selected = selected.duplicate()
+	etat.refus = "%d max" % PLAFOND if plein else ""
+	_actualiser()
 
 func _remplacer(choix: Dictionary) -> void:
 	if pending: return

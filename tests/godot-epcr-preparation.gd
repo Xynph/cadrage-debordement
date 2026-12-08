@@ -208,9 +208,24 @@ func run() -> void:
 	check(validee() == null and app.last_error.is_empty() and not app.connection_error and windows(app).is_empty(), "Un refus n'enregistre rien et n'ouvre rien")
 	await capture("refus")
 
-	# Avis du staff par colonne.
+	# Avis du staff : chaque poste prend exactement le choix de la proposition ; les neuf enchaînés la redonnent.
+	var staff: Dictionary = page().proposition()
+	check(staff.size() == 42 and staff.keys().filter(func(i: String): return Europe.colonne_de(joueur(i)) < 2).size() >= 10, "Proposition : 42 dont dix premières lignes")
 	await press("EpcrStaffColumn0")
-	check(pris(0) == mini(int(Europe.COLONNES[0][2]), app.model.squad.filter(func(p: Dictionary): return Europe.colonne_de(p) == 0).size()) and page().selected.size() == pris(0), "Avis du staff : la colonne seule (%d)" % pris(0))
+	check(page().selected.size() == pris(0) and pris(0) == staff.keys().filter(func(i: String): return Europe.colonne_de(joueur(i)) == 0).size(), "Avis du staff : la colonne seule (%d)" % pris(0))
+	# Départ le plus défavorable : 42 inscrits en commençant par les joueurs écartés par le staff.
+	await press("EpcrSelectNone")
+	var contraires: Array = page().cards.map(func(c: Button): return str(c.get_meta("player_id")))
+	contraires.sort_custom(func(x: String, y: String): return int(staff.has(x)) < int(staff.has(y)))
+	for i: String in contraires.slice(0, 42): page().basculer(i)
+	var plafonne := false
+	for k in Europe.COLONNES.size():
+		await press("EpcrStaffColumn%d" % k)
+		plafonne = plafonne or statut() == "42 max"
+		check(page().selected.size() <= 42, "Avis du staff : jamais plus de 42")
+	check(plafonne, "Au plafond, la pastille « 42 max »")
+	check(page().selected.size() == 42 and page().selected.has_all(staff.keys()), "Les neuf avis enchaînés redonnent la proposition")
+	await press("EpcrSelectNone")
 	await press("EpcrStaffProposal")
 	check(page().selected.size() == 42, "Proposition du staff")
 
@@ -228,6 +243,14 @@ func run() -> void:
 	check(app.route == "Effectif" and page() == null, "Retour")
 	await ouvrir()
 	check(page().selected.size() == 42 and page().selected.has_all(gardee.keys()) and statut() == "✓ Validée", "La liste validée revient")
+	# Relectures du moteur (sauvegarde Ctrl+S, snapshot) : toujours validée, même sans brouillon gardé.
+	for commande: String in ["save", "snapshot"]:
+		await press("EuropeRetour")
+		app.management_ui.erase("europe")
+		check(app._command(commande), "Commande " + commande)
+		await wait_worker()
+		await ouvrir()
+		check(validee() is Dictionary and page().selected.has_all(gardee.keys()) and statut() == "✓ Validée", "Après %s : toujours validée (%s)" % [commande, statut()])
 
 	# Une modification la repasse « à valider ».
 	dedans = carte(true)
@@ -249,6 +272,14 @@ func run() -> void:
 		await settle(20)
 		await wait_worker()
 		check(page() != null and page().selected.size() == avant, "Retour de la fiche : brouillon gardé")
+		# Sortie vers l'Effectif depuis la fiche, puis réouverture : le brouillon non validé est toujours là.
+		page().cards[0].find_child("EpcrFiche_*", false, false).pressed.emit()
+		await settle(20)
+		await wait_worker()
+		app._navigate("Effectif")
+		await settle(20)
+		await ouvrir()
+		check(page() != null and page().selected.size() == avant and statut().contains("À valider"), "Brouillon gardé après « Effectif »")
 
 	# Colonne très chargée (synthétique, affichage seul) : toujours sans défilement.
 	var effectif: Array = app.model.squad.duplicate()
