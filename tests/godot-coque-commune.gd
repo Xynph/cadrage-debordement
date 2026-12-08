@@ -224,7 +224,7 @@ func footer() -> void:
 	check(await press("ImmersiveSidebarAction0") and app.route == "Carrière", "Pied : Carrière")
 	check(await press("ImmersiveSidebarAction1") and app.route == "Réglages", "Pied : Réglages ouvre l'écran Réglages")
 	check(visible_windows().is_empty(), "Réglages : aucune fenêtre")
-	check(named("PreferencesPage") != null and named("PreferencesTabs") != null, "Écran Réglages : onglets des paramètres dans la coque")
+	check(named("PreferencesPage") != null and named("ReglagesBandes") != null, "Écran Réglages : commandes des paramètres dans la coque")
 	var renders: int = app.screen_renders
 	var line := named("ImmersiveSaveLine") as Button
 	check(line != null and (line.text.begins_with("Sauvegardé") or line.text.begins_with("Pas encore")), "Ligne de sauvegarde au pied du rail (%s)" % (line.text if line != null else "?"))

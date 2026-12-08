@@ -247,7 +247,8 @@ func verifier_fenetre() -> void:
 	var fenetre := app.find_child("AgendaFenetre", true, false)
 	if not check(fenetre != null, "Le clic ouvre la petite fenêtre du match"): return
 	var texte := textes(fenetre)
-	check(texte.contains("Demi-finale") and not texte.contains("semi-final"), "Phase en français dans la fenêtre : " + texte.left(200))
+	# La fenêtre écrit la phase en capitales.
+	check(texte.to_upper().contains("DEMI-FINALE") and not texte.to_lower().contains("semi-final"),"Phase en français dans la fenêtre : " + texte.left(200))
 	check(texte.contains("(t.a.b.)"), "La fenêtre garde « (t.a.b.) » au vainqueur")
 	await capture("rencontres-final-fenetre-" + str(viewport_size.x))
 	fenetre.get_parent().remove_child(fenetre)

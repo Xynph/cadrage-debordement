@@ -300,7 +300,12 @@ func press_action(id: String) -> void:
 
 func actions() -> void:
 	await press_action("PauseCareers")
-	check(app.get_node_or_null("CareerSlots") != null, "Mes carrières")
+	var careers := app.get_node_or_null("CareerSlots")
+	check(careers != null, "Mes carrières")
+	# Écran plein cadre : refermé à la main avant de rouvrir le menu.
+	if careers != null:
+		app.remove_child(careers)
+		careers.queue_free()
 	app._clear_dialogs()
 	app.pause_menu()
 	await settle()
