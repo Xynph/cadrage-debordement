@@ -535,6 +535,7 @@
       "tests/godot-ecran-club.cjs": 23,
       "tests/godot-ecrans-chargement.cjs": 44,
       "tests/godot-effectif-da.cjs": 26,
+  "tests/godot-equilibre-postes.cjs": 30,
       "tests/godot-engine.cjs": 464,
       "tests/godot-equipe-type.cjs": 334,
       "tests/godot-fenetre-blessure.cjs": 22,
