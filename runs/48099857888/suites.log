@@ -1,0 +1,43 @@
+::group::tests/godot-rapport-club.cjs
+RAPPORT_CLUB {"controles":4266,"failures":[],"mesures":{"adversaire_textes":136,"aucun-match_textes":90,"charge_textes":146,"detailles":3.0,"essais":15,"loin_textes":93,"matchs":3.0,"route_joueur":"Recrutement"},"taille":"(1920, 1080)"}
+RAPPORT_CLUB {"controles":4266,"failures":[],"mesures":{"adversaire_textes":136,"aucun-match_textes":90,"charge_textes":146,"detailles":3.0,"essais":15,"loin_textes":93,"matchs":3.0,"route_joueur":"Recrutement"},"taille":"(1280, 720)"}
+TAP version 13
+# Subtest: Fiche club › Rapport (Godot, Monde) : actions, XV cliquable, états pauvres, 720p et 1080p
+ok 1 - Fiche club › Rapport (Godot, Monde) : actions, XV cliquable, états pauvres, 720p et 1080p
+  ---
+  duration_ms: 120732.189733
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120738.827812
+CD_CPU_PROFILE suite=tests/godot-rapport-club.cjs user_s=132.88 system_s=7.72 wall_s=121.61 cpu_pct=115% max_rss_kb=2892116
+PASS tests/godot-rapport-club.cjs (122 s)
+::endgroup::
+::group::tests/godot-fiche-club.cjs
+Fiche club (Godot) : 1080p {"effectif":58,"effectif_textes":212,"rapport_essais":11,"rapport_textes":139,"stats_textes":178,"vue_textes":132,"xv":15,"xv_textes":139} · 720p {"effectif":58,"effectif_textes":212,"rapport_essais":11,"rapport_textes":139,"stats_textes":178,"vue_textes":132,"xv":15,"xv_textes":139}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+ok 1 - Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+  ---
+  duration_ms: 187846.072061
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 187852.567643
+CD_CPU_PROFILE suite=tests/godot-fiche-club.cjs user_s=351.52 system_s=11.35 wall_s=188.22 cpu_pct=192% max_rss_kb=2900168
+PASS tests/godot-fiche-club.cjs (188 s)
+::endgroup::
