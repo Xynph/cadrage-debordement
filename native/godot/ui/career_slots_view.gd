@@ -124,7 +124,11 @@ func _ready() -> void:
 	_render()
 
 func _exit_tree() -> void:
-	if not is_instance_valid(_app) or _app.bridge == null: return
+	if not is_instance_valid(_app): return
+	# « Page précédente / suivante » grisés pendant l'écran : recalculés une fois l'écran parti.
+	var navigation: Variant = _app.get("navigation_controller")
+	if is_instance_valid(navigation) and navigation.has_method("_refresh_controls"): navigation.call_deferred("_refresh_controls")
+	if _app.bridge == null: return
 	if _app.bridge.career_slots_changed.is_connected(_on_slots): _app.bridge.career_slots_changed.disconnect(_on_slots)
 	if _app.bridge.command_failed.is_connected(_on_failure): _app.bridge.command_failed.disconnect(_on_failure)
 
@@ -136,7 +140,9 @@ func _rendre_plus_tard() -> void:
 		if is_inside_tree(): _render()).call_deferred()
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not event.is_pressed() or event.is_echo() or _app.waiting: return
+	if not is_visible_in_tree(): return
+	if _piege_focus(event): return
+	if not event.is_pressed() or event.is_echo() or _app.waiting: return
 	if event.is_action("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		var bloc: Node = _liste.get_node_or_null("CareerSlotsConfirm") if _liste != null else null
@@ -152,6 +158,50 @@ func _input(event: InputEvent) -> void:
 		if find_child("CareerSlotsResume", true, false) == null: return
 		get_viewport().set_input_as_handled()
 		_fermer()
+
+## Le focus reste dans l'écran, comme dans une fenêtre : Tab, Maj+Tab et les flèches passent d'une commande de l'écran à
+## l'autre (en boucle), Ctrl/Alt+touche et Espace hors de l'écran sont avalés ; rien n'atteint la page cachée dessous.
+func _piege_focus(event: InputEvent) -> bool:
+	var touche := event as InputEventKey
+	if touche == null: return false
+	var code: int = touche.keycode if touche.keycode != 0 else touche.physical_keycode
+	var focus := get_viewport().gui_get_focus_owner()
+	var dedans := focus != null and is_ancestor_of(focus)
+	var sens := 0
+	if code == KEY_TAB: sens = -1 if touche.shift_pressed else 1
+	elif code == KEY_BACKTAB: sens = -1
+	elif not touche.ctrl_pressed and not touche.alt_pressed and code in [KEY_UP, KEY_LEFT]: sens = -1
+	elif not touche.ctrl_pressed and not touche.alt_pressed and code in [KEY_DOWN, KEY_RIGHT]: sens = 1
+	if sens != 0 and not touche.ctrl_pressed and not touche.alt_pressed:
+		get_viewport().set_input_as_handled()
+		if touche.pressed: _deplacer_focus(focus if dedans else null, sens)
+		return true
+	if touche.ctrl_pressed or touche.alt_pressed or touche.meta_pressed or (code == KEY_SPACE and not dedans):
+		get_viewport().set_input_as_handled()
+		return true
+	return false
+
+func _focusables() -> Array[Control]:
+	var liste: Array[Control] = []
+	for noeud in find_children("*", "Control", true, false):
+		var control := noeud as Control
+		if control.focus_mode == Control.FOCUS_NONE or not control.is_visible_in_tree() or control.is_queued_for_deletion(): continue
+		if control is BaseButton and (control as BaseButton).disabled: continue
+		liste.append(control)
+	return liste
+
+func _deplacer_focus(depuis: Control, sens: int) -> void:
+	var liste := _focusables()
+	if liste.is_empty(): return
+	var index := liste.find(depuis)
+	var cible: Control = liste[0 if sens > 0 else liste.size() - 1] if index < 0 else liste[posmod(index + sens, liste.size())]
+	cible.grab_focus()
+	var defile := cible.get_parent()
+	while defile != null and defile != self and not defile is ScrollContainer: defile = defile.get_parent()
+	if defile is ScrollContainer: (defile as ScrollContainer).ensure_control_visible(cible)
+
+func _unhandled_key_input(_event: InputEvent) -> void:
+	if is_visible_in_tree(): get_viewport().set_input_as_handled()
 
 func _fermer() -> void:
 	if not _pending.is_empty(): return
@@ -675,11 +725,12 @@ func _ligne(entry: Dictionary) -> void:
 	C.fill(pile)
 	ligne.add_child(pile)
 	var nom := _texte(str(club.name).to_upper(), 34, Charte.IVOIRE, Charte.TITRE_FICHE)
-	nom.custom_minimum_size.x = C.px(120)
 	nom.name = "CareerSlotsName"
+	# Retour à la ligne permis : le nom n'impose aucune largeur, la colonne de droite garde la sienne.
+	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pile.add_child(nom)
 	# Jamais de « … » : un nom long rapetisse pour tenir dans la largeur de la ligne, puis passe sur deux lignes.
-	pile.resized.connect(_ajuster_nom.bind(nom, pile))
+	pile.resized.connect(_ajuster_nom.bind(nom, pile, bouton, marge))
 	if vue.get("league") != null:
 		var division := _pastille(str(vue.league), _couleur_division(str(vue.league)), 16)
 		pile.add_child(division)
@@ -708,14 +759,17 @@ func _ligne(entry: Dictionary) -> void:
 	_transparent(bouton)
 	ligne.add_child(_bouton_corbeille("CareerSlotsRemove_" + id, func(): _confirm_remove(entry, bouton)))
 
-func _ajuster_nom(nom: Label, pile: Control) -> void:
+func _ajuster_nom(nom: Label, pile: Control, bouton: Control, marge: Control) -> void:
 	if not is_instance_valid(nom) or pile.size.x <= 0.0: return
 	var budget := pile.size.x
 	var taille := 34.0
 	while taille > 20.0 and Charte.TITRE_FICHE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x > budget: taille -= 2.0
 	nom.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
-	var trop_long: bool = Charte.TITRE_FICHE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x > budget
-	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if trop_long else TextServer.AUTOWRAP_OFF
+	# Nom sur plusieurs lignes : la ligne grandit en hauteur (la liste défile au-delà de quatre), jamais en largeur.
+	(func():
+		if is_instance_valid(bouton) and is_instance_valid(marge):
+			bouton.custom_minimum_size.y = maxf(C.px(HAUTEUR_LIGNE), marge.get_combined_minimum_size().y)
+			_ajuster_liste()).call_deferred()
 
 func _nouvelle() -> Button:
 	var bouton := Button.new()

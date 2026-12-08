@@ -68,13 +68,14 @@ func regler_rendez_vous() -> void:
 			await wait_engine()
 		else: break
 ## Touche envoyée comme au clavier (Ctrl, Alt possibles).
-func touche(code: Key, ctrl := false, alt := false) -> void:
+func touche(code: Key, ctrl := false, alt := false, maj := false) -> void:
 	for appuye in [true, false]:
 		var evenement := InputEventKey.new()
 		evenement.keycode = code
 		evenement.physical_keycode = code
 		evenement.ctrl_pressed = ctrl
 		evenement.alt_pressed = alt
+		evenement.shift_pressed = maj
 		evenement.pressed = appuye
 		root.push_input(evenement)
 		await process_frame
@@ -107,23 +108,44 @@ func jeu_dessous_immobile() -> void:
 	check(not app.waiting and str(app.last_command) == commande, "Ctrl+J : aucun jour ne passe sous l'écran Reprendre")
 	await wait_engine()
 	check(view() != null and app.bridge.career_slots.get("saved", []).size() == 1, "Écran Reprendre toujours ouvert, rien supprimé")
-## Nom de club très long dans les lignes : jamais de « … », le nom entier tient (plus petit ou sur deux lignes).
+## Nom de club très long dans les lignes : jamais de « … » ni de coupe, le nom entier tient (plus petit ou sur plusieurs
+## lignes) ; la colonne de droite garde sa largeur, date et corbeille restent dans l'écran, à chaque taille.
 func nom_long_entier() -> void:
 	var rangee: Dictionary = app.bridge.career_slots.get("saved", [])[0]
 	var ancien: Variant = rangee.get("apercu")
 	var long := "Association sportive olympique des rugbymen de la vallée de la Garonne et des coteaux"
 	rangee["apercu"] = {"club": {"name": long}}
-	view()._render()
-	await settle()
-	var ok := false
-	for noeud in view().find_children("CareerSlotsName", "Label", true, false):
-		var nom := noeud as Label
-		ok = nom.text == long.to_upper() and nom.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and nom.get_minimum_size().x <= nom.size.x + 1.0 and nom.get_line_count() <= 2 and nom.get_visible_line_count() >= nom.get_line_count()
-	check(ok, "Nom de club très long : entier dans la ligne, sans « … »")
+	for taille in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		view()._render()
+		check(await layout_fits(taille, "reprendre-long"), "Nom très long : tout dans l'écran en %dx%d" % [taille.x, taille.y])
+		var colonne := view().find_child("CareerSlotsOthers", true, false) as Control
+		check(colonne != null and colonne.size.x <= load("res://ui/immersive08/components.gd").px(820) + 1.0, "Nom très long : colonne de droite à sa largeur en %dx%d" % [taille.x, taille.y])
+		var corbeille := view().find_child("CareerSlotsRemove_" + str(rangee.get("id", "")), true, false) as Control
+		check(corbeille != null and Rect2(Vector2.ZERO, Vector2(taille)).encloses(corbeille.get_global_rect()) and colonne.get_global_rect().grow(1.0).encloses(corbeille.get_global_rect()), "Nom très long : corbeille dans l'écran en %dx%d" % [taille.x, taille.y])
+		var ok := false
+		for noeud in view().find_children("CareerSlotsName", "Label", true, false):
+			var nom := noeud as Label
+			var ligne := nom.get_parent() as Control
+			ok = nom.text == long.to_upper() and nom.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and not nom.clip_text and nom.get_visible_line_count() >= nom.get_line_count() and nom.size.x <= ligne.size.x + 1.0
+		check(ok, "Nom très long : entier, sans « … » ni coupe en %dx%d" % [taille.x, taille.y])
 	if ancien == null: rangee.erase("apercu")
 	else: rangee["apercu"] = ancien
 	view()._render()
 	await settle()
+## Le focus reste dans l'écran : Tab, Maj+Tab, flèches, Ctrl+Tab n'atteignent jamais la page cachée (Espace y agirait).
+func focus_enferme() -> void:
+	var route: String = app.route
+	var dehors := 0
+	# Chaque touche répétée plus de fois qu'il n'y a de commandes dans l'écran : sans piège, le focus en sortirait.
+	for etape in [[KEY_TAB, false, false], [KEY_TAB, false, true], [KEY_DOWN, false, false], [KEY_RIGHT, false, false], [KEY_UP, false, false], [KEY_LEFT, false, false], [KEY_TAB, true, false], [KEY_TAB, true, true]]:
+		for fois in 14:
+			await touche(etape[0], etape[1], false, etape[2])
+			var focus := app.get_viewport().gui_get_focus_owner()
+			if focus != null and (view() == null or not view().is_ancestor_of(focus)):
+				dehors += 1
+				printerr("Focus hors de l'écran : %s" % focus.get_path())
+	check(dehors == 0, "Tab, Maj+Tab, flèches, Ctrl+Tab : le focus reste dans l'écran Reprendre")
+	check(app.route == route, "Tab et Ctrl+Tab : la page dessous ne change pas")
 func club_name() -> String:
 	return str(app.model.get("club", {}).get("name", ""))
 func finish() -> void:
@@ -199,6 +221,7 @@ func run() -> void:
 	for taille in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		check(await layout_fits(taille), "Écran Reprendre sans défilement ni texte coupé en %dx%d" % [taille.x, taille.y])
 	await nom_long_entier()
+	await focus_enferme()
 	await jeu_dessous_immobile()
 	# Échap referme l'écran.
 	var echap := InputEventAction.new()
@@ -207,6 +230,9 @@ func run() -> void:
 	Input.parse_input_event(echap)
 	await settle()
 	check(view() == null, "Échap : retour")
+	var navigation: Node = app.navigation_controller
+	if is_instance_valid(navigation) and is_instance_valid(navigation._back):
+		check(navigation._back.disabled == (navigation._blocked() or navigation._destination(-1) < 0), "Après l'écran : Page précédente recalculée")
 	app.open_career_slots()
 	await wait_engine()
 	check(press("CareerSlotsOpen_" + first_id), "Bouton Ouvrir actif")
