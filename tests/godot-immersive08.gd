@@ -1166,10 +1166,9 @@ func desktop_1080() -> void:
 		elif route=="Calendrier":
 			check(app.find_child("CalendarShowMonth",true,false)!=null,"Calendrier en 720p : liste et lien vers le programme du mois")
 		elif route=="Rivalités":
-			var hero := app.find_child("RivalryHero",true,false) as Control
-			var photo := hero.find_child("Art_stadium",true,false) as TextureRect if hero!=null else null
 			var tab := app.find_child("RivalryTab0",true,false) as Button
-			check(photo!=null and photo.texture!=null and photo.is_visible_in_tree(),"Illustration originale visible dans les Rivalités paginées à 720p")
+			# « Tableau des duels » (maquette A, 08/12/2026) : plus de bandeau photo, les trois chiffres et la liste.
+			check(app.find_child("RivalryHeroTile0",true,false)!=null and app.find_child("RivalryPairs",true,false)!=null,"Rivalités à 720p : chiffres et tableau des duels")
 			check(tab!=null and tab.get_meta("immersive_style_applied",false) and tab.focus_mode==Control.FOCUS_ALL and not tab.disabled,"Le tableau paginé garde ses commandes immersives et accessibles à 720p")
 			await capture("61-rivalites-1280x720")
 		else:

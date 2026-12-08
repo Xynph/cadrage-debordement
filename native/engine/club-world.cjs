@@ -74,6 +74,25 @@ module.exports={files:['interclub-world-v124-v130.js'],commands:[],factory:funct
   s.interclubWorld=recovered;
   return true;
  }
+ // Compétitions › Rivalités (08/12/2026), lecture seule, rien n'est écrit : prochaine affiche de chaque duel au calendrier
+ // (rencontres déjà tirées et non jouées), dernières rencontres, et chaleur du derby quand elle dépasse la tension du
+ // registre (rivalité ancienne : la même valeur que le match et la presse, `derbyTension`).
+ function completerDuels(s,pairs){
+  const cle=(a,b)=>Math.min(a,b)+':'+Math.max(a,b),joues=new Set((s.history||[]).map(r=>r.fixtureId)),prochains=new Map();
+  for(const f of s.worldMode?.fixtures||[]){
+   if(f.homeId==null||f.awayId==null||typeof f.date!=='string'||joues.has(f.id))continue;
+   const k=cle(f.homeId,f.awayId),connu=prochains.get(k);
+   if(!connu||f.date<connu.date||f.date===connu.date&&String(f.id)<String(connu.fixtureId))prochains.set(k,{fixtureId:f.id,date:f.date,homeId:f.homeId,neutral:!!f.neutral,competitionId:f.competitionId??null});
+  }
+  const rencontres=nativeSystems.domain('clubSheet').rencontresDuels(s);
+  for(const p of pairs){
+   const k=cle(p.a,p.b),suivant=prochains.get(k),liste=rencontres.get(k);
+   if(suivant)p.next=suivant;
+   if(liste)p.meetings=liste;
+   const chaleur=typeof derbyTension==='function'?derbyTension(s,p.a,p.b):0;
+   if(chaleur>p.tension)p.heat=chaleur;
+  }
+ }
  function project(){
   if(!S)return null;const w=CDInterclubWorld.state(S);
   const france=typeof CDFranceCompetition!=='undefined'&&CDFranceCompetition.active(S);
@@ -90,6 +109,7 @@ module.exports={files:['interclub-world-v124-v130.js'],commands:[],factory:funct
   const pairs=copy(Object.values(w.pairs)).sort((a,b)=>b.tension-a.tension||b.games-a.games||a.a-b.a||a.b-b.b);
   if(world(S)){
    const cumuls=nativeSystems.domain('clubSheet').cumulsConfrontations(S,Object.keys(w.pairs));
+   completerDuels(S,pairs);
    for(const p of pairs){
     const {dernier,...cumul}=cumuls.get(p.a+':'+p.b);
     Object.assign(p,cumul);
