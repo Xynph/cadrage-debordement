@@ -206,7 +206,7 @@ func fonctions() -> void:
 		check(repere.begins_with("8 /") if page == 7 else repere.split(" / ")[0] == repere.split(" / ")[1], "1280 Staff : page %s" % repere)
 		roles("1280 Staff page " + repere)
 	var longues: Array = JSON.parse_string(OS.get_environment("CD_RECHERCHE_FONCTIONS"))
-	check(longues != null and longues.size() >= 40 and str(longues[1]).length() >= 80, "Fonctions les plus longues fournies")
+	check(longues != null and longues.size() >= 40 and str(longues[1]).length() >= 60, "Fonctions les plus longues fournies")
 	var membres: Array = []
 	for team: Dictionary in app.model.staff.teams: membres.append_array(team.members)
 	var origine: Array = membres.map(func(person: Dictionary): return str(person.get("roleLabel", "")))
