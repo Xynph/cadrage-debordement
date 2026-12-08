@@ -123,7 +123,8 @@ func corrections() -> void:
 		check(dedans != null and is_equal_approx(dedans.size.x, float(essai[1])) and is_equal_approx(case.custom_minimum_size.x, 56.0), "Écusson du bandeau à %d px dans sa case de 56 (%s)" % [essai[1], str(dedans.size if dedans != null else null)])
 		case.free()
 	plaques.free()
-	for kind: Array in [["city", "club-forest.png"], ["stadium", "stadium.png"]]:
+	# « stadium.png » porte le nom d'un stade peint sur sa tribune : jamais pour un club créé.
+	for kind: Array in [["city", "club-forest.png"], ["stadium", "entry-ground.png"]]:
 		var neutre: Texture2D = G._territory_texture({"id": 5, "blason": MORVELLE}, kind[0], true)
 		check(neutre != null and neutre.resource_path.ends_with(str(kind[1])), "Club créé : visuel neutre (%s)" % kind[0])
 		check(G._territory_texture({"id": 5, "blason": MORVELLE}, kind[0], false) == null, "Club créé : aucune photo propre (%s)" % kind[0])
