@@ -165,8 +165,8 @@ static func feuille(model: Dictionary) -> Array:
 			if not s is Dictionary: continue
 			var slot := int(s.get("slot", -1))
 			if slot < 0 or slot > 22: continue
-			var numero := int(s.get("positionNumber", slot + 1)) if _num(s.get("positionNumber")) else slot + 1
-			places.append({"slot": slot, "numero": numero, "joueur": P.player(model, str(s.get("playerId", ""))) if s.get("playerId") != null else {}})
+			# Numéro de feuille : 1 à 15 pour les titulaires, 16 à 23 pour le banc (le poste suit la place).
+			places.append({"slot": slot, "numero": slot + 1, "joueur": P.player(model, str(s.get("playerId", ""))) if s.get("playerId") != null else {}})
 		places.sort_custom(func(a: Dictionary, b: Dictionary): return a.slot < b.slot)
 		return places
 	var ids: Array = model.get("lineup", []) if model.get("lineup") is Array else []

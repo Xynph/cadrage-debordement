@@ -35,12 +35,6 @@ static func _acces(page: Control, app: Control, r: Rect2) -> void:
 			_ligne(rangee, Rect2(x, 4.0, largeur, r.size.y - 8.0), func(): app._navigate(route), "OfficeAcces" + route.validate_node_name(), str(e[0]))
 		_t(rangee, x + 16.0, (r.size.y - lh(19)) / 2.0 + asc(19), str(e[0]), 19, Charte.IVOIRE if actif else Charte.IVOIRE_2, 800, largeur - 30.0)
 		x += largeur + 6.0
-	var meta: Dictionary = app.model.get("meta", {})
-	var saison := str(meta.get("seasonLabel", ""))
-	var semaine: Variant = meta.get("week")
-	var info := saison + ((" · semaine %d" % int(semaine)) if _num(semaine) else "")
-	if not info.is_empty() and x + lw(info, 16, 600) + 20.0 < r.size.x:
-		_t(rangee, r.size.x - 4.0, (r.size.y - lh(16, 600)) / 2.0 + asc(16, 600), info, 16, Charte.IVOIRE_3, 600, lw(info, 16, 600) + 4.0, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # ---------------------------------------------------------------------------------------------------------
 # Classement
@@ -64,7 +58,7 @@ static func _classement(card: Panel, app: Control, w: float, h: float) -> void:
 	var nombre := int((h - tete_h() - entete_tableau() - 6.0) / pc)
 	var lignes := _fenetre_classement(toutes, own, adversaire, maxi(3, nombre))
 	var y := tete_h()
-	var cols := _colonnes(w, [["RG", 40.0, HORIZONTAL_ALIGNMENT_CENTER], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["J", 34.0, HORIZONTAL_ALIGNMENT_CENTER], ["DIFF.", 56.0, HORIZONTAL_ALIGNMENT_CENTER], ["PTS", 46.0, HORIZONTAL_ALIGNMENT_CENTER]])
+	var cols := _colonnes(w, [["RG", 34.0, HORIZONTAL_ALIGNMENT_CENTER], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["J", 30.0, HORIZONTAL_ALIGNMENT_CENTER], ["DIFF.", 56.0, HORIZONTAL_ALIGNMENT_CENTER], ["PTS", 42.0, HORIZONTAL_ALIGNMENT_CENTER]])
 	_entete(card, cols, y)
 	y += entete_tableau()
 	for i in lignes.size():
@@ -81,15 +75,15 @@ static func _classement(card: Panel, app: Control, w: float, h: float) -> void:
 		var club: Dictionary = row
 		_ligne(card, Rect2(10, ry + 1, w - 20, pc - 2), func(): ouvrir_club(app, club), "OfficeStandingRow_%s" % str(row.get("id", i)).validate_node_name(), G.club_name(row))
 		var zone := Zones.of(row)
-		if not zone.is_empty(): D.rect(card, Rect2(12, ry + 4, 4, pc - 8), Zones.tint(str(zone.get("kind", ""))), 1)
-		_t(card, cols[0].x, base, str(row.get("rank", i + 1)), 18, Charte.IVOIRE_2, 800, cols[0].w, HORIZONTAL_ALIGNMENT_CENTER)
+		if not zone.is_empty(): D.rect(card, Rect2(11, ry + 5, 3, pc - 10), Zones.tint(str(zone.get("kind", ""))), 1)
+		_t(card, cols[0].x + cols[0].w / 2.0, base, str(int(row.get("rank", i + 1))) if _num(row.get("rank")) else str(i + 1), 18, Charte.IVOIRE_2, 800, cols[0].w, HORIZONTAL_ALIGNMENT_CENTER)
 		var ec := minf(24.0, pc - 8.0)
 		_blason_couleurs(card, row, Rect2(cols[1].x, ry + (pc - ec) / 2.0, ec, ec))
 		_t(card, cols[1].x + ec + 8.0, base, G.club_name(row), 18, Charte.IVOIRE, 800 if nous or eux else 700, cols[1].w - ec - 10.0)
-		_t(card, cols[2].x, base, G.n(row.get("played", 0)), 17, Charte.IVOIRE_2, 600, cols[2].w, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, cols[2].x + cols[2].w / 2.0, base, G.n(row.get("played", 0)), 17, Charte.IVOIRE_2, 600, cols[2].w, HORIZONTAL_ALIGNMENT_CENTER)
 		var diff := int(row.get("pf", 0)) - int(row.get("pa", 0)) if _num(row.get("pf")) and _num(row.get("pa")) else 0
-		_t(card, cols[3].x, base, ("+%d" % diff) if diff > 0 else str(diff), 17, VERT if diff > 0 else ROUGE if diff < 0 else Charte.IVOIRE_2, 700, cols[3].w, HORIZONTAL_ALIGNMENT_CENTER)
-		_t(card, cols[4].x, base, G.n(row.get("points", 0)), 18, Charte.IVOIRE, 800, cols[4].w, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, cols[3].x + cols[3].w / 2.0, base, ("+%d" % diff) if diff > 0 else str(diff), 17, VERT if diff > 0 else ROUGE if diff < 0 else Charte.IVOIRE_2, 700, cols[3].w, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, cols[4].x + cols[4].w / 2.0, base, G.n(row.get("points", 0)), 18, Charte.IVOIRE, 800, cols[4].w, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Colonnes d'un tableau : [{x, w, titre, align}] ; largeur -1 = colonne élastique.
 static func _colonnes(w: float, specs: Array) -> Array:
@@ -99,14 +93,15 @@ static func _colonnes(w: float, specs: Array) -> Array:
 	var x := 20.0
 	var sortie: Array = []
 	for s: Array in specs:
-		var l: float = float(s[1]) if float(s[1]) > 0.0 else maxf(60.0, w - 40.0 - fixe - 8.0)
+		var l: float = float(s[1]) if float(s[1]) > 0.0 else maxf(60.0, w - 40.0 - fixe - 8.0 * (specs.size() - 1))
 		sortie.append({"x": x, "w": l, "titre": s[0], "align": s[2]})
-		x += l + (8.0 if float(s[1]) <= 0.0 else 0.0)
+		x += l + 8.0
 	return sortie
 
 static func _entete(card: Panel, cols: Array, y: float) -> void:
 	for c: Dictionary in cols:
-		_t(card, c.x, y + 4.0 + asc(13, 600), str(c.titre), 13, Charte.IVOIRE_3, 600, c.w, c.align)
+		var ancre: float = c.x + (c.w / 2.0 if c.align == HORIZONTAL_ALIGNMENT_CENTER else c.w if c.align == HORIZONTAL_ALIGNMENT_RIGHT else 0.0)
+		_t(card, ancre, y + 4.0 + asc(13, 600), str(c.titre), 13, Charte.IVOIRE_3, 600, c.w, c.align)
 
 # ---------------------------------------------------------------------------------------------------------
 # Calendrier
@@ -140,7 +135,7 @@ static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
 	var own: Variant = app.model.get("club", {}).get("id")
 	var next := P.next_fixture(app.model)
 	var y := tete_h()
-	var cols := _colonnes(w, [["DATE", 66.0, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", 36.0, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", 92.0, HORIZONTAL_ALIGNMENT_CENTER]])
+	var cols := _colonnes(w, [["DATE", 66.0, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", 46.0, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", 96.0, HORIZONTAL_ALIGNMENT_CENTER]])
 	_entete(card, cols, y)
 	y += entete_tableau()
 	if liste.is_empty(): _t(card, 20, y + 30, TIRET, 20, Charte.IVOIRE_3)
@@ -155,17 +150,17 @@ static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
 		_t(card, cols[0].x, base, date_breve(str(f.get("date", ""))), 16, Charte.IVOIRE_2, 700, cols[0].w)
 		_t(card, cols[1].x, base, G.club_name(adv), 17, Charte.IVOIRE, 700, cols[1].w)
 		var lieu := P.fixture_location_kind(f, own)
-		_t(card, cols[2].x, base, {"home": "D", "away": "E", "neutral": "N"}.get(lieu, TIRET), 16, Charte.IVOIRE_2, 700, cols[2].w, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, cols[2].x + cols[2].w / 2.0, base, {"home": "D", "away": "E", "neutral": "N"}.get(lieu, TIRET), 16, Charte.IVOIRE_2, 700, cols[2].w, HORIZONTAL_ALIGNMENT_CENTER)
 		var score: Variant = f.get("score")
 		if bool(f.get("played", false)) and score is Array and score.size() == 2:
 			var nous_dom: bool = f.get("home", {}).get("id") == own
 			var pour := int(score[0] if nous_dom else score[1])
 			var contre := int(score[1] if nous_dom else score[0])
 			var c := VERT if pour > contre else ROUGE if pour < contre else Charte.IVOIRE_2
-			_t(card, cols[3].x, base, "%d-%d" % [pour, contre], 17, c, 800, cols[3].w, HORIZONTAL_ALIGNMENT_CENTER)
+			_t(card, cols[3].x + cols[3].w / 2.0, base, "%d-%d" % [pour, contre], 17, c, 800, cols[3].w, HORIZONTAL_ALIGNMENT_CENTER)
 		else:
 			var heure := str(f.get("kickoffLocal", ""))
-			_t(card, cols[3].x, base, heure if heure.length() >= 4 else TIRET, 16, Charte.IVOIRE_2, 700, cols[3].w, HORIZONTAL_ALIGNMENT_CENTER)
+			_t(card, cols[3].x + cols[3].w / 2.0, base, heure if heure.length() >= 4 else TIRET, 16, Charte.IVOIRE_2, 700, cols[3].w, HORIZONTAL_ALIGNMENT_CENTER)
 
 # ---------------------------------------------------------------------------------------------------------
 # Mes joueurs (statistiques de saison du moteur : notes de match)

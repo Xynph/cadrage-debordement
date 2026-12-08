@@ -128,7 +128,7 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var w0: float = cols[0]
 	var budget := lignes_budget(app.model)
 	var budget_h := tete_h() + budget.size() * pas_budget() + 8.0 if not budget.is_empty() else 0.0
-	var actus := articles(app.model)
+	var actus: Array = articles(app.model).filter(func(a: Dictionary): return lignes_titre(str(a.get("titre", "")), 19, w0 - 42.0) <= 2)
 	var msg := messages_essentiels(app)
 	var msg_min := tete_h() + pas_message() * 3.0 + 8.0
 	var actus_h := 0.0

@@ -154,6 +154,10 @@ static func _porte(card: Panel, r: Rect2, porte: Array) -> void:
 	_ligne(card, r, porte[2], str(porte[3]), str(porte[0]) + ((" · " + str(porte[1])) if not str(porte[1]).is_empty() else ""))
 	var base := r.position.y + (r.size.y - lh(17)) / 2.0 + asc(17)
 	var lw0 := lw(str(porte[0]), 15, 600) + 10.0
-	_t(card, r.position.x + 12.0, base, str(porte[0]), 15, Charte.IVOIRE_2, 600, lw0)
-	if not str(porte[1]).is_empty(): _t(card, r.position.x + 12.0 + lw0, base, str(porte[1]), 17, Charte.IVOIRE, 800, r.size.x - 50.0 - lw0)
+	var place := r.size.x - 50.0
+	var valeur := str(porte[1])
+	# Sans place pour le libellé et la valeur entiers : le libellé seul (la valeur reste dans l'infobulle).
+	if not valeur.is_empty() and lw0 + lw(valeur, 17, 800) + 4.0 > place: valeur = ""
+	_t(card, r.position.x + 12.0, base, str(porte[0]), 15 if not valeur.is_empty() else 17, Charte.IVOIRE_2 if not valeur.is_empty() else Charte.IVOIRE, 600 if not valeur.is_empty() else 800, place)
+	if not valeur.is_empty(): _t(card, r.position.x + 12.0 + lw0, base, valeur, 17, Charte.IVOIRE, 800, place - lw0)
 	_t(card, r.end.x - 12.0, base, "→", 18, ACCENT, 800, 24, HORIZONTAL_ALIGNMENT_RIGHT)

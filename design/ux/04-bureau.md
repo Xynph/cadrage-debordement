@@ -2,7 +2,29 @@
 
 Décisions de Léo du 19/11/2026 intégrées : densité « Football Manager » (corps ~13 px, tableaux 12-13 px, en-têtes 11-12 px, jamais sous 11 px à 1080p ; lignes de tableau 24-26 px ; échelle d'interface 90/100/115/130 %) ; règle unique d'Échap (ferme la fenêtre, sinon retour de fiche/sous-écran, sinon menu pause) et bouton « Menu » visible dans la coque.
 
-## Choix de Léo, revue DA du 19/11/2026 (intégré dans `office_canvas.gd`)
+## Choix de Léo du 08/12/2026 : « C2 mais remets l'image de fond » (remplace les choix du 19/11 et du 30/11)
+
+Maquette : `captures/bureau-attractif-20261207/bureau-C2-*.png` (noms et chiffres de la maquette inventés, jamais repris).
+Code : `office_canvas.gd` (`_composer`) ← `office_bureau_droite.gd` ← `office_bureau_terrain.gd` ← `office_bureau_gauche.gd`
+← `office_bureau_socle.gd`.
+- Fond : la photo du Bureau (`shell.fond_ecran` → `fond-bureau`) à `FOND_OPACITE_BUREAU`, panneaux voilés (`PANNEAU_BUREAU`).
+- Haut : rangée d'accès (Vue d'ensemble, Réception, Calendrier, Classements, Effectif, Composition, Finances, Sélections
+  si la carrière en a), saison et semaine à droite. Premiers pas de Gabi au-dessus quand ils sont en cours.
+- Colonne 1 : MESSAGES (à répondre d'abord, pastille « N à répondre », porte Réception ; clic = la lettre) ; ACTUALITÉS
+  (revue de presse du jeu ; clic = la revue) ; BUDGET (caisse, enveloppe de transferts, salaires de la semaine ; clic = Finances).
+- Colonne 2 : MON XV POUR <jour> : 15 titulaires sur un terrain vertical (numéro, nom, note de saison des notes de match,
+  condition ; indisponible en rouge, à surveiller en orange), banc 16-23 noté, portes Plan de jeu et Avant-match (Préparation).
+  Survol d'un joueur : cerclé + étiquette « Fiche de … » ; clic : sa fiche.
+- Colonne 3 : CLASSEMENT complet (extrait « … +N » si la place manque ; clic = fiche du club), CALENDRIER (deux matchs
+  joués puis les suivants ; clic = le match ou le jour), MES JOUEURS (meilleure note, essais, points, plaquages, mètres).
+- Colonne 4 : PROCHAIN ADVERSAIRE (club, date, lieu, rang, forme ; direct : score), INFIRMERIE (indisponibles puis
+  condition < 80 %), ENTRAÎNEMENT (7 jours du programme ; clic = Entraînement), LE CLUB (recrutement, offres, contrats,
+  direction, vestiaire, formation, sélections ; chaque ligne mène à son écran).
+- Aucune action sur place ; donnée absente du moteur = bloc ou ligne absente, ou « – ». Une page sans défilement : en petit,
+  on retire des lignes entières (club, calendrier, mes joueurs, actualités), jamais de texte sous 12 px réels.
+- Gabi n'a plus de zone en pied : le médaillon du bandeau reste ; premiers pas et guidage inchangés.
+
+## Choix de Léo, revue DA du 19/11/2026 (remplacé le 08/12/2026)
 
 **Variante 1 · Affiche et Gabi** (maquette `04-bureau-1.png`). Emprunts : le **face-à-face chiffré** de la variante 3
 (classement, 5 derniers, bilan, différence de points des deux clubs du prochain match, uniquement des données connues) et

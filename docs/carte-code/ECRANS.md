@@ -30,6 +30,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
 | Bureau (dessiné) | `ui/immersive08/office_canvas.gd` (fichier public : `build`, `_titree`, redéfinitions des statiques lus ailleurs : `noms_cliquables`, `message_ids`, `open_message`, `short_rows`…), `office.gd` | `build` L29 / `office.gd` L278 |
+| · Bureau C2 (08/12) : composition `_composer` dans `office_canvas.gd` ; blocs | `office_bureau_socle.gd` (corps, panneau `_bloc`, ligne `_ligne`, ouvertures, lecture des données), `office_bureau_gauche.gd` (messages, actualités, budget), `office_bureau_terrain.gd` (mon XV, banc, portes), `office_bureau_droite.gd` (rangée d'accès, classement, calendrier, mes joueurs, adversaire, infirmerie, entraînement, le club) | `_composer` |
 | · socle du Bureau | `ui/immersive08/office_socle.gd` (préloads, constantes, plaque, titre, liens, zones cliquables, pastilles, noms de joueurs cliquables, `short_rows`) | chaîne d'héritage socle ← affiche ← priorités et groupe ← rangée du bas ← canvas |
 | · Affiche du prochain match | `ui/immersive08/office_affiche.gd` | `_fixture`, `_prochain`, `_face_a_face`, `_sans_prochain`, `_live_content`, `compte_a_rebours` |
 | · Priorités, objectif, état du groupe | `ui/immersive08/office_priorites_groupe.gd` | `_priorities`, `_objectif`, `_group`, `_exemple_surveille`, `_blesses`, `objective_status` |

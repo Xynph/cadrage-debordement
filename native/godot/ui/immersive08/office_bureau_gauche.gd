@@ -66,7 +66,15 @@ static func articles(model: Dictionary) -> Array:
 	return numero.get("ordre", []) if numero.get("ordre") is Array else []
 
 static func pas_actu() -> float:
-	return atteinte(maxf(62.0, lh(19, 700) + lh(15, 500) + 14.0))
+	return atteinte(maxf(62.0, maxf(lh(19, 700) + lh(15, 500), 2.0 * lh(19, 700)) + 12.0))
+
+## Nombre de lignes d'un titre au corps `u` dans `largeur` (unités), coupé aux mots.
+static func lignes_titre(texte: String, u: float, largeur: float) -> int:
+	var paragraphe := TextParagraph.new()
+	paragraphe.add_string(texte, C.font(700), maxi(C.plancher, C.px(u)))
+	paragraphe.width = C.px(largeur)
+	paragraphe.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+	return paragraphe.get_line_count()
 
 static func ouvrir_revue(app: Control) -> void:
 	load("res://ui/immersive08/revue_de_presse.gd").preparer_arrivee(app, [])
@@ -75,17 +83,31 @@ static func ouvrir_revue(app: Control) -> void:
 static func _actualites(card: Panel, app: Control, w: float, h: float, liste: Array) -> void:
 	var y := tete_h()
 	var pas_a := pas_actu()
-	var nombre := mini(liste.size(), int((h - y - 4.0) / pas_a))
+	var largeur_titre := w - 42.0
+	var lisibles: Array = liste.filter(func(a: Dictionary): return lignes_titre(str(a.get("titre", "")), 19, largeur_titre) <= 2)
+	var nombre := mini(lisibles.size(), int((h - y - 4.0) / pas_a))
 	for i in nombre:
-		var a: Dictionary = liste[i]
+		var a: Dictionary = lisibles[i]
 		var ry := y + i * pas_a
 		var titre := str(a.get("titre", ""))
 		if i > 0: D.line(card, Vector2(16, ry), Vector2(w - 16, ry), Color(Charte.FILET, .7))
 		_ligne(card, Rect2(10, ry + 1, w - 20, pas_a - 2), ouvrir_revue.bind(app), "OfficeActu%d" % (i + 1), titre)
 		var x := 22.0
 		var texture: Texture2D = Actus.texture(str(a.get("image", ""))) if a.has("image") else null
-		var vh := pas_a - 14.0
-		if texture != null and _vignette_photo(card, texture, Rect2(x, ry + 7, vh * 1.55, vh)): x += vh * 1.55 + 12.0
+		var vh := minf(pas_a - 14.0, 56.0)
+		var vw := vh * 1.55
+		# Titre entier avant tout : la vignette s'efface s'il ne tient plus sur une ligne, puis le titre passe sur deux
+		# lignes (sans sous-titre) ; jamais de titre coupé.
+		var un_avec := lw(titre, 19) <= w - 20 - x - vw - 12.0
+		var un_sans := lw(titre, 19) <= w - 20 - x
+		if texture != null and un_avec and _vignette_photo(card, texture, Rect2(x, ry + (pas_a - vh) / 2.0, vw, vh)): x += vw + 12.0
+		if not un_avec and not un_sans:
+			var titre_l := _t(card, x, ry + (pas_a - 2.0 * lh(19)) / 2.0 + asc(19), titre, 19, Charte.IVOIRE, 700, 0.0)
+			titre_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			titre_l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			titre_l.max_lines_visible = 2
+			titre_l.size = Vector2(C.px(w - 20 - x), titre_l.get_theme_font("font").get_height(titre_l.get_theme_font_size("font_size")) * 2.0)
+			continue
 		var b1 := ry + (pas_a - lh(19) - lh(15, 500)) / 2.0 + asc(19)
 		_t(card, x, b1, titre, 19, Charte.IVOIRE, 700, w - 20 - x)
 		var rubrique := str(a.get("rubrique", "")).to_lower()
