@@ -115,3 +115,54 @@ test('native career exposes confirmed absence and actual release windows without
   native.project(model);
   assert.equal(JSON.stringify(ctx.S),before);
 });
+
+// Règle de mise à disposition de la carrière Monde (world-career.clubFrom) : un rassemblement du dimanche libère le lundi.
+const monday = camp => {
+  const from = new Date(camp.from + 'T00:00:00Z').getUTCDay() === 0 ? new Date(Date.parse(camp.from) + 86400000).toISOString().slice(0, 10) : camp.from;
+  return from <= camp.through ? from : camp.from;
+};
+
+test('days of a list still to be announced are unknown from the club release day, never from the Sunday assembly', () => {
+  // 31/01/2027 est un dimanche : le match de ce jour se joue avec tout le monde.
+  const result = projectAvailability({...base,date:'2027-01-25',callups:[],clubReleaseFrom:monday,
+    pending:[{from:'2027-01-31',through:'2027-02-07'},{from:'2027-02-08',through:'2027-02-14',extension:true},
+      {from:'2027-02-28',through:'2027-02-28',extension:true}]});
+  assert.deepEqual(result.unknown,[{from:'2027-02-01',through:'2027-02-14'},{from:'2027-02-28',through:'2027-02-28'}]);
+  assert.equal('unknown' in projectAvailability({...base,pending:[]}),false);
+  assert.equal('unknown' in projectAvailability({...base,clubManaged:false,pending:[{from:'2027-03-01',through:'2027-03-02'}]}),false);
+});
+
+test('every day the career calls known matches the real absences, through Sundays and extended camps', () => {
+  const competitions = require('../native/engine/international-competitions.cjs');
+  const callups = require('../native/engine/international-callups.cjs');
+  const { createInternationalCareer } = require('../native/engine/international-career.cjs');
+  const nations = ['FRA','ARG','NZL','RSA','ENG','SCO','ITA','USA','ESP','GEO'];
+  const club = nations.flatMap(nation => [1, 2].map(n => ({id:`lnr:${nation}${n}`,name:nation+n,pos:'Talonneur',fam:1,age:26,rating:97,condition:100,injury:0,clubId:0,nation})));
+  const facts = {players:Object.fromEntries(club.map(p => [p.id,{seniorNation:p.nation,seniorCaps:3}]))};
+  const game = createInternationalCareer(competitions, callups, facts);
+  const ids = club.map(p => p.id);
+  const next = (date, n = 1) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
+  let state = game.initial('2026-10-05', 42);
+  const real = {}, said = [];
+  let extended = false;
+  for (let date = '2026-10-05'; date <= '2027-03-29'; date = next(date)) {
+    if (date !== state.date) state = game.advance(state, {from:state.date,to:date,players:club,clubPlayerIds:ids}).state;
+    const view = game.project(state, {date,players:club,clubPlayerIds:ids});
+    const a = projectAvailability({date,clubManaged:true,clubId:0,players:club,callups:view.callups,releaseWindows:view.releaseWindows,
+      editions:view.competitions,teams:[],clubReleaseFrom:monday,pending:view.pendingLists});
+    real[date] = a.players.map(p => p.id).sort().join();
+    const known = [...a.players, ...(a.announced || [])];
+    const unknown = D => (a.unknown || []).some(w => w.from <= D && D <= w.through);
+    // Prolongation (phase finale à désigner) : le 28/11 est encore inconnu le 7/11.
+    if (date === '2026-11-07') extended = unknown('2026-11-28');
+    for (let i = 0; i <= 70; i += 1) {
+      const D = next(date, i);
+      if (!unknown(D)) said.push([date, D, known.filter(p => p.from <= D && D < p.returnDate).map(p => p.id).sort().join()]);
+    }
+  }
+  const judged = said.filter(([, D]) => D in real);
+  assert.deepEqual(judged.filter(([, D, who]) => who !== real[D]).slice(0, 3), []);
+  assert.ok(judged.filter(([, , who]) => who).length > 200, 'known days with absentees');
+  assert.ok(judged.filter(([date, D, who]) => D > date && !who).length > 200, 'known days without absentees');
+  assert.equal(extended, true);
+});

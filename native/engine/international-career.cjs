@@ -554,6 +554,51 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   return rows;
  }
 
+ // Listes encore à annoncer qui peuvent prendre un joueur du club (écran Disponibilités, 08/12/2026) : les fenêtres
+ // sans liste, et les jours qu'ajouterait une rencontre dont les équipes restent à désigner (phase finale : un
+ // rassemblement prolongé, ou un nouveau). Tant qu'un jour y figure, ses absents ne sont pas connus. Lecture seule.
+ function pendingLists(state, editions, shown, clubPlayerIds) {
+  const club = new Set(clubPlayerIds);
+  if (!club.size) return [];
+  const represented = representedNations(state);
+  const eligible = new Map();
+  const mayCall = nation => {
+   if (!eligible.has(nation)) eligible.set(nation, [...club].some(id => knownEligibility(id, nation) && mayRepresent(represented, id, nation)));
+   return eligible.get(nation);
+  };
+  const announced = new Map(state.callups.filter(camp => camp.from <= shown).map(camp => [campKey(camp), camp]));
+  const current = windows(editions);
+  const rows = current.filter(camp => camp.through >= shown && !announced.has(campKey(camp)) && mayCall(camp.nation))
+   .map(camp => ({ from: camp.from, through: camp.through }));
+  for (const edition of editions) {
+   const open = edition.fixtures.filter(fixture => !fixture.homeId || !fixture.awayId);
+   if (!open.length) continue;
+   const options = worldCup(edition.id) ? { worldCup: true, openingDate: edition.fixtures[0].date } : undefined;
+   for (const team of edition.teams) {
+    const known = current.filter(camp => camp.competitionId === edition.id && camp.nation === team.id);
+    const forTeam = edition.fixtures.filter(fixture => involves(fixture, team.id));
+    for (const period of callups.releasePeriods([...forTeam, ...open], options)) {
+     let from = period.from, previous = null;
+     // Jours en plus de ceux déjà au calendrier : après un rassemblement, c'est sa prolongation (une liste déjà
+     // annoncée sans joueur du club ne peut plus en prendre) ; sinon une liste nouvelle.
+     const add = through => {
+      if (through < from || through < shown) return;
+      const camp = previous && announced.get(campKey(previous));
+      if (camp ? !camp.playerIds.some(id => club.has(id)) : !mayCall(team.id)) return;
+      rows.push(previous ? { from, through, extension: true } : { from, through });
+     };
+     for (const row of known.filter(row => row.through >= period.from && row.from <= period.through)) {
+      add(shift(row.from, -1));
+      if (shift(row.through, 1) > from) from = shift(row.through, 1);
+      previous = row;
+     }
+     add(period.through);
+    }
+   }
+  }
+  return rows;
+ }
+
  function archivedTemplates(state, year) {
   const results = state.results[year] ?? {};
   return calendar(state, year, year).filter(template =>
@@ -629,6 +674,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
    date, competitions: competitionViews, archivedEditions, fixtures: fixtureList, callups: arrived,
    releaseWindows: windows(editions), rankingPoints: rankingPoints(snapshot, [...new Set([...startPoints.keys(), ...nations.keys()])].filter(id => id !== lions)),
    prospects: prospects(snapshot, editions, date, players, clubPlayerIds),
+   pendingLists: pendingLists(snapshot, editions, shown, clubPlayerIds),
    appearances: snapshot.appearances, currentFixture, nextFixture, squad: squad.map(player => ({
     id: player.id, name: player.name, pos: player.pos, fam: player.fam, age: player.age,
     rating: player.rating, condition: player.condition, injury: player.injury,

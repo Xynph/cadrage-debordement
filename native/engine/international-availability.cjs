@@ -1,10 +1,11 @@
 'use strict';
 
 // Read-only presentation of confirmed releases. Future windows never predict names.
+// `pending` : listes encore à annoncer (international-career.pendingLists) ; leurs jours sortent en `unknown`.
 const shift = (date, days) => new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
-function projectAvailability({ date, clubManaged, clubId, players, callups, releaseWindows, editions, teams, clubReleaseFrom = camp => camp.from }) {
+function projectAvailability({ date, clubManaged, clubId, players, callups, releaseWindows, editions, teams, clubReleaseFrom = camp => camp.from, pending = [] }) {
   const own = clubManaged ? players.filter(player => player.clubId === clubId) : [];
   const ownById = new Map(own.map(player => [player.id, player]));
   const nations = new Map(teams.map(team => [team.id, team.name]));
@@ -70,7 +71,16 @@ function projectAvailability({ date, clubManaged, clubId, players, callups, rele
   }
   const announced = [...later.values()].filter(item => !active.has(item.id))
     .sort((a, b) => compare(a.from, b.from) || compare(a.name, b.name) || compare(a.id, b.id));
-  return { ...(announced.length ? { announced } : {}), date, clubManaged: !!clubManaged, absentCount: absent.length, nextReturn: absent[0]?.returnDate ?? null,
+  // Même règle de mise à disposition que pour les convoqués ; une prolongation, elle, ne laisse pas de jour au club.
+  const unknown = [];
+  const open = pending.map(row => ({ from: row.extension ? row.from : clubReleaseFrom(row), through: row.through }))
+    .filter(row => clubManaged && row.through >= date && row.from <= row.through).sort((a, b) => compare(a.from, b.from));
+  for (const row of open) {
+    const last = unknown.at(-1);
+    if (!last || row.from > shift(last.through, 1)) unknown.push(row);
+    else if (row.through > last.through) last.through = row.through;
+  }
+  return { ...(announced.length ? { announced } : {}), ...(unknown.length ? { unknown } : {}), date, clubManaged: !!clubManaged, absentCount: absent.length, nextReturn: absent[0]?.returnDate ?? null,
     clubCallupCounts: Object.fromEntries([...confirmedByNation].map(([nation, ids]) => [nation, ids.size])),
     positions, players: absent, horizonDate, windows,
     returned: [...returned.values()].sort((a, b) => compare(b.returnDate, a.returnDate) || compare(a.id, b.id)) };

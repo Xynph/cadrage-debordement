@@ -2,7 +2,7 @@ extends RefCounted
 ## Sélections › Disponibilités du club, choix B « Match par match » (07/12/2026) : les colonnes sont les prochains matchs du
 ## club, une ligne par joueur (absence en barre sur les matchs manqués, hachurée tant qu'il est pressenti), une pastille
 ## d'absents par match, la doublure en bout de ligne. Affichage seulement : tout vient de international.availability,
-## international.pressentis, squad et calendar. Un match au-delà de ce que le jeu sait reste neutre.
+## international.pressentis, squad et calendar. Un match qu'une liste encore à annoncer peut toucher reste neutre.
 const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -58,7 +58,8 @@ static func joueurs(app: Control, state: Dictionary) -> Array:
 		var nom_nation := str(_iv().team_by_id(app.model, nation).get("name", p.get("nationName", nation)))
 		var comp_id := str(p.get("competitionId", p.get("competition", "")))
 		var comp_nom: String = _vue()._sans_annee(str(p.get("competitionName", p.get("competition", comp_id))))
-		var du := str(p.get("from", ""))
+		# Pressenti : il ne part qu'à sa mise à disposition (même règle que les convoqués).
+		var du := str(p.get("releaseFrom", p.get("from", "")))
 		var au := str(p.get("through", ""))
 		# Convoqué : absent jusqu'à la veille de son retour au club ; pressenti : la fenêtre annoncée.
 		var retour := str(p.get("returnDate", "")) if p.get("returnDate") is String else ""
@@ -93,23 +94,11 @@ static func absent_le(j: Dictionary, iso: String) -> bool:
 		if (str(s.du).is_empty() or str(s.du) <= iso) and iso < str(s.fin): return true
 	return false
 
-## Premier jour sur lequel le jeu ne sait rien : début de la première fenêtre que les pressentis ne couvrent pas (ils
-## portent sur la prochaine fenêtre et celles qui commencent dans les 13 jours qui suivent) ; sinon la fin des 90 jours.
-static func horizon(state: Dictionary) -> String:
-	var aujourdhui := str(state.get("date", ""))
-	var futures: Array = []
-	var toutes: Array = []
-	for cle: String in ["windows", "seasonWindows"]:
-		if state.get(cle) is Array: toutes.append_array(state[cle])
-	if state.get("nationWindows") is Dictionary: toutes.append_array((state.nationWindows as Dictionary).values())
-	for w: Variant in toutes:
-		if w is Dictionary and str(w.get("from", "")) > aujourdhui: futures.append(str(w.from))
-	futures.sort()
-	if not futures.is_empty():
-		var limite := _decaler(str(futures[0]), 13)
-		for du: String in futures:
-			if du > limite: return du
-	return _decaler(str(state.get("horizonDate", "")), 1)
+## Une liste encore à annoncer peut toucher ce jour (fenêtre sans liste, phase finale à désigner) : absents inconnus.
+static func inconnu(state: Dictionary, iso: String) -> bool:
+	for w: Variant in state.get("unknown", []):
+		if w is Dictionary and str(w.get("from", "")) <= iso and iso <= str(w.get("through", "")): return true
+	return false
 
 ## Prochains matchs du club (toutes compétitions), pas encore joués.
 static func matchs(app: Control, aujourdhui: String) -> Array:
@@ -235,9 +224,7 @@ static func _journee(phase: String) -> String:
 		"Barrage aller-retour": "Barr.", "Petite finale": "3e pl.", "Barrage d’accession": "Barr.", "Match de classement": "Class."}.get(phase, phase)
 
 static func _adversaire(nom: String) -> String:
-	var mots := nom.split(" ", false)
-	if nom.length() <= 12 or mots.size() < 2: return nom
-	return "%s %s." % [mots[0], mots[mots.size() - 1].left(1)]
+	return nom.trim_suffix(" XV").trim_suffix(" Rugby")
 
 static func _entete_match(app: Control, f: Dictionary, i: int, etroit: bool) -> Button:
 	var adv: Dictionary = f.adv
@@ -392,12 +379,13 @@ static func _frise_joueur(app: Control, j: Dictionary, isos: Array) -> Control:
 		var barre := _barre(app, j, s, vide, texte)
 		barre.set_meta("col_debut", a)
 		barre.set_meta("col_fin", b)
+		# Deux périodes de la même sélection : deux noms de nœud.
+		if zone.has_node(NodePath(barre.name)): barre.name = "%s_%d" % [barre.name, poses.size()]
 		zone.add_child(barre)
 		poses.append({"barre": barre, "a": a, "b": b, "revenu": revenu, "vide": vide})
 	zone.resized.connect(func():
 		var pas := zone.size.x / n
-		var h := minf(C.px(48), zone.size.y)
-		var y := (zone.size.y - h) / 2.0
+		var places: Array = []
 		for e: Dictionary in poses:
 			var x: float = e.a * pas + C.px(5)
 			var w: float = (e.b - e.a) * pas - C.px(10)
@@ -412,8 +400,18 @@ static func _frise_joueur(app: Control, j: Dictionary, isos: Array) -> Control:
 				w = minf(maxf(pas * 1.2, float(e.barre.get_meta("largeur_texte")) + C.px(90)), zone.size.x)
 				x = e.a * pas - w / 2.0
 			w = minf(w, zone.size.x - C.px(10))
-			e.barre.position = Vector2(clampf(x, 0.0, maxf(0.0, zone.size.x - w)), y)
-			e.barre.size = Vector2(w, h))
+			x = clampf(x, 0.0, maxf(0.0, zone.size.x - w))
+			var ligne := 0
+			while places.any(func(r: Dictionary): return r.ligne == ligne and x < r.fin and r.x < x + w): ligne += 1
+			places.append({"barre": e.barre, "x": x, "w": w, "fin": x + w, "ligne": ligne})
+		var lignes := 1
+		for r: Dictionary in places: lignes = maxi(lignes, int(r.ligne) + 1)
+		var ecart := 2.0
+		var h := minf(C.px(48), (zone.size.y - ecart * (lignes - 1)) / lignes)
+		var y := (zone.size.y - h * lignes - ecart * (lignes - 1)) / 2.0
+		for r: Dictionary in places:
+			r.barre.position = Vector2(r.x, y + r.ligne * (h + ecart))
+			r.barre.size = Vector2(r.w, h))
 	return zone
 
 static func _nom_joueur(app: Control, pid: String, nom: String, id: String, largeur: float, taille: int, info: bool) -> Button:
@@ -551,7 +549,6 @@ static func panneau(app: Control, etat: Dictionary, tous: Array, visibles: Array
 	var l := _largeurs(app)
 	var colonnes := matchs(app, str(state.get("date", "")))
 	var isos: Array = colonnes.map(func(f: Dictionary): return str(f.iso))
-	var limite := horizon(state)
 	var liste := C.v(0)
 	liste.name = "SelectionsListe"
 	var tete := MarginContainer.new()
@@ -605,8 +602,7 @@ static func panneau(app: Control, etat: Dictionary, tous: Array, visibles: Array
 	var jours: Array = []
 	for i in colonnes.size():
 		var iso: String = isos[i]
-		var n: int = tous.filter(func(j: Dictionary): return absent_le(j, iso)).size()
-		if n == 0 and not limite.is_empty() and iso >= limite: n = -1
+		var n: int = -1 if inconnu(state, iso) else tous.filter(func(j: Dictionary): return absent_le(j, iso)).size()
 		jours.append(_pastille_absents(app, colonnes[i], i, n))
 	_etaler(zone_jours, jours, 0)
 	var a3 := _cellule(l.doublure)

@@ -1042,7 +1042,7 @@ static func _tuile_haute(t: Button) -> void:
 ## Disponibilités. Club dirigé : choix B « Match par match » (07/12/2026) — tuiles et filtres sur une ligne, puis la
 ## grille des prochains matchs du club (selections_dispo_grille.gd). Sélectionneur sans club : tuiles et frise des 90 jours.
 static func disponibilites(app: Control) -> Control:
-	var view := C.v(C.px(14))
+	var view := C.v(C.px(8))
 	view.name = "Disponibilités"
 	C.fill(view, true)
 	var state: Dictionary = load("res://ui/international_availability.gd").data(app.model)
@@ -1050,7 +1050,7 @@ static func disponibilites(app: Control) -> Control:
 	var etat := _etat(app, "dispo")
 	var club: bool = state.get("clubManaged", false)
 	var windows: Array = state.get("windows", [])
-	var tuiles := C.h(16)
+	var tuiles := C.h(10)
 	view.add_child(tuiles)
 	var ouvrir_convocations := func():
 		app.management_ui.international_section = "callups"
@@ -1070,6 +1070,9 @@ static func disponibilites(app: Control) -> Control:
 	if not club:
 		view.add_child(_frise(app, state))
 		return marquer(view)
+	# Espacements de la maquette du club ; le sélectionneur sans club garde les siens (au-dessus).
+	view.add_theme_constant_override("separation", C.px(C.px(14)))
+	tuiles.add_theme_constant_override("separation", C.px(16))
 	for t: Button in chiffres: _tuile_haute(t)
 	var toutes: Array = Grille.joueurs(app, state)
 	# Filtres : tous, compétitions, pressentis, revenus (un joueur compte une fois par filtre).
