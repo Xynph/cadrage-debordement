@@ -206,9 +206,10 @@ func run() -> void:
 	check(levier != null and not levier.disabled, "Un levier vers un écran du jeu")
 	if levier == null: return finish()
 	var route := str(levier.get_meta("cible", {}).get("route", ""))
+	var libelle_levier := levier.text
 	await cliquer(levier)
 	await attendre(func(): return not app.waiting and not app.contextual_director.active(), 30000)
-	check(not app.contextual_director.active() and app.route == route, "Clic sur « %s » : écran %s ouvert (route %s)" % [levier.text, route, app.route])
+	check(not app.contextual_director.active() and app.route == route, "Clic sur « %s » : écran %s ouvert (route %s)" % [libelle_levier, route, app.route])
 	check(app.model.get("live") is Dictionary and bool(app.model.live.get("finished", false)), "Résultat toujours à valider")
 	await settle(10)
 	check(app.primary_button != null and app.primary_button.is_visible_in_tree(), "Bouton Continuer visible")
@@ -221,11 +222,13 @@ func run() -> void:
 	var toutes := ecran.find_child("ApresMatchToutesNotes", true, false) as Button
 	check(toutes != null, "Lien vers toutes les notes")
 	if toutes != null:
+		# Le clic reconstruit l'écran (le bouton cliqué est libéré) : son libellé se lit avant.
+		var libelle := toutes.text
 		await cliquer(toutes)
 		await settle(6)
 		var defile := ecran.find_child("ApresMatchNotesDefile", true, false)
 		var n_notes := defile.find_children("ApresMatchJoueur_*", "Button", true, false).size() if defile != null else -1
-		check(ecran.find_child("ApresMatchDetailTitre", true, false) != null and toutes.text == "Les %d notes →" % n_notes, "Détail : toutes les notes (%d)" % n_notes)
+		check(ecran.find_child("ApresMatchDetailTitre", true, false) != null and libelle == "Les %d notes →" % n_notes, "Détail : toutes les notes (%d)" % n_notes)
 		check(ecran.find_child("ApresMatchJournal", true, false) != null and ecran.find_child("ApresMatchStatsDefile", true, false) != null, "Détail : statistiques complètes et journal")
 		var retour := ecran.find_child("ApresMatchRetour", true, false) as Button
 		if retour != null: await cliquer(retour)
