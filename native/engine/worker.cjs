@@ -111,6 +111,9 @@ COMMANDS.add('calendar_template');
 COMMANDS.add('calendar_mail_decide');
 // Remplacer une seule séance d'un jour (Entraînement › Mois, fiche de séance ; calendar-planning.cjs swapSession).
 COMMANDS.add('calendar_session');
+// Calendrier à deux lignes AVANTS / TROIS-QUARTS : poser, retirer, déplacer une séance, suivre l'adjoint.
+['calendar_session_add','calendar_session_remove','calendar_session_move','calendar_follow_assistant'].forEach(command=>COMMANDS.add(command));
+const CALENDAR_CAMPS={calendar_session_add:'addSession',calendar_session_remove:'removeSession',calendar_session_move:'moveSession',calendar_follow_assistant:'followAssistant'};
 // national_set_sheet, national_set_feuille_mode : feuille de match de la sélection et son réglage propre (international-native.cjs, 04/12/2026).
 // national_apply : candidature à un poste de sélectionneur (international-native.cjs, 07/12/2026).
 const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_apply','national_play_match','national_set_sheet','national_set_feuille_mode'];
@@ -645,6 +648,14 @@ function createBridge(options={}){
   const poserProgrammeCourant=()=>{if(ancienProgramme)return;try{ctx.nativeProgrammeEffets=lireProgrammeCourant();}catch(error){ctx.nativeProgrammeEffets=null;throw error;}};
   // Le Bilan peut s'ouvrir après la clôture ou un import, quand le programme des commandes est périmé.
   ctx.nativeProgrammeBilan=()=>ancienProgramme?undefined:lireProgrammeCourant();
+  // Adjoint retenu pour l'entraînement (calendar-planning.cjs chooseAssistant) : sa fiche pour l'écran (sans chiffre) et
+  // ce dont sa semaine tient compte. Sans staff de carrière : le staff du club, sans nom.
+  function adjointEntrainement(){
+   const r=JSON.parse(run('JSON.stringify(nativeSystems.domain("weekProgram").releveAdjoint())'));
+   const p=calendarPlanning.chooseAssistant(r.people,r.club,r.season);
+   return {vue:p?{id:String(p.id),nom:p.name,role:p.roleLabel}:{id:null,nom:null,role:'Staff du club'},
+    staff:{niveau:p?.level??60,fatigue:r.fatigue}};
+  }
   function projectCalendar(model, operation){
    if(ancienProgramme)ctx.nativeProgrammeEffets=null;
    if(!model.club)return;
@@ -661,6 +672,10 @@ function createBridge(options={}){
    }else if(operation?.command==='calendar_session'){
     if(!today||model.live)throw Error('La planification est indisponible.');
     planning=calendarPlanning.swapSession(planningModel,planning,operation.payload,today,{anchors:calendarMail.anchors(mail),trained:model.meta?.trained===true});
+   }else if(Object.hasOwn(CALENDAR_CAMPS,operation?.command??'')){
+    if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
+    planning=calendarPlanning[CALENDAR_CAMPS[operation.command]](planningModel,planning,operation.payload,today,{anchors:calendarMail.anchors(mail),trained:model.meta?.trained===true,
+     ...(operation.command==='calendar_follow_assistant'?{staff:adjointEntrainement().staff}:{})});
    }else if(operation?.command==='calendar_mail_decide'){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     const anchors=calendarMail.anchors(mail);
@@ -674,6 +689,10 @@ function createBridge(options={}){
     ...calendarPlanning.project(planningModel,planning,today,{anchors:calendarMail.anchors(mail)}),
     ...(fixtures===model.calendar ? {} : {fixtures}),simulatedDates
    };
+   if(!leanModel&&!simulatedDates&&today&&peek('!!S')){
+    const camps=calendarPlanning.vueCamps(planningModel,planning,today,{anchors:calendarMail.anchors(mail),trained:model.meta?.trained===true});
+    if(camps)model.calendarPlanning.camps={...camps,adjoint:adjointEntrainement().vue};
+   }
    model.calendarMail=calendarMail.project(mail);
    // Programme de la semaine (séances) : posé par la carrière (programmeDeLaCarriere), jamais par la présentation.
    if(ancienProgramme){const semaine=model.calendarPlanning.week;ctx.nativeProgrammeEffets=semaine&&!simulatedDates?JSON.parse(JSON.stringify({...semaine,season:model.meta?.season,round:model.meta?.week})):null;}
@@ -1792,6 +1811,9 @@ function createBridge(options={}){
       ctx.nativeRepriseReplay=replay;
       try{extra=run('nativeSystems.domain("reprise").execute(nativeCommand,nativePayload,nativeRepriseReplay)');}
       finally{delete ctx.nativeRepriseReplay;}
+     }else if(command==='calendar_follow_assistant'){
+      // Charges de la semaine en cours ; la semaine elle-même est posée à la projection du calendrier (refus : annulé).
+      ctx.nativePayload=payload;run('nativeSystems.domain("weekProgram").chargesAdjoint(nativePayload.weekStart)');
      }else if(SYSTEM_COMMANDS.has(command)){ctx.nativeCommand=command;extra=run('nativeSystems.execute(nativeCommand,nativePayload)');}
      else if(['set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','transfer_budget_extension','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer'].includes(command)){ctx.nativeCommand=command;extra=run('nativeGestion(nativeCommand,nativePayload)');}
      // Un ancien journal Monde pouvait avoir déjà validé le résultat en quittant le vestiaire.
