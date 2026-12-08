@@ -107,6 +107,7 @@ function bootstrap(){
  const CDMatchNotes=nativeSystems.domain('matchNotes');
  const CDYouthDevelopment=nativeSystems.domain('youthDevelopment');
  const CDJiff=nativeSystems.domain('jiff');
+ const CDDiscipline=nativeSystems.domain('discipline');
  const CDYouthNational=nativeSystems.domain('youthNational');
  // Suivi du centre : le chantier des compétitions de jeunes s'y branche par CDAcademyFollowUp.connect().
  const CDAcademyFollowUp=nativeSystems.domain('academyFollowUp');
@@ -198,6 +199,8 @@ domains.testsPhysiques=require('./tests-physiques.cjs');
 domains.roleJoueur=require('./role-joueur.cjs');
 // Blessures survenues pendant la saison du club (compteur persisté, récap de fin de saison) : native/engine/blessures-saison.cjs.
 domains.blessuresSaison=require('./blessures-saison.cjs');
+// Suspensions après carton, carrières nouvelles (S.suspensionsCartons) : native/engine/suspensions.cjs.
+domains.discipline=require('./suspensions.cjs');
 // Fiche d'arbitre du courrier de désignation (lecture seule).
 domains.arbitreFiche=require('./arbitre-fiche.cjs');
 // Santé lisible : niveau de risque, raisons et dossier des blessés, lecture pure (native/engine/sante-lisible.cjs).
