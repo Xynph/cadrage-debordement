@@ -536,6 +536,18 @@
       ],
       "reponses": []
     },
+    "imprevu_verdict": {
+      "categorie": "moments", "declencheur": "suite", "priorite": 17, "nature": "info", "ecran": "Calendrier",
+      "expediteur": "{signature}",
+      "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
+      "reponses": []
+    },
+    "imprevu_facture": {
+      "categorie": "moments", "declencheur": "suite", "priorite": 17, "nature": "info", "ecran": "Finances",
+      "expediteur": "{signature}",
+      "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
+      "reponses": []
+    },
     "affaire_signature_libre": {
       "categorie": "transferts", "declencheur": "affaire_signature_libre", "priorite": 18, "nature": "info", "ecran": "affaire",
       "expediteur": "Le directeur sportif",

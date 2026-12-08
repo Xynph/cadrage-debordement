@@ -22,6 +22,26 @@ const FAMILLES := {"car": ["IMPRÉVU · TRANSPORT", Color("f2a53a")], "gel": ["I
 const IMAGES := {"car": "voyage-bus-equipe", "gel": "stade-pelouse-sec-jour", "polemique": "mail-presse-polemique"}
 const JOURS := ["DIM.", "LUN.", "MAR.", "MER.", "JEU.", "VEN.", "SAM."]
 const MOIS := ["JANV.", "FÉVR.", "MARS", "AVR.", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
+## Aucune photo de pelouse gelée dans la banque : le givre (ou la neige) est posé sur la photo de la pelouse.
+const GIVRE := """shader_type canvas_item;
+uniform float neige = 0.0;
+float hasard(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float bruit(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hasard(i), hasard(i + vec2(1.0, 0.0)), f.x), mix(hasard(i + vec2(0.0, 1.0)), hasard(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	float gris = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+	vec3 froid = mix(c.rgb, vec3(gris) * vec3(0.92, 1.0, 1.14), 0.7);
+	float sol = smoothstep(0.66, 0.78, UV.y);
+	float plaques = bruit(UV * vec2(9.0, 26.0)) * 0.65 + bruit(UV * vec2(30.0, 90.0)) * 0.35;
+	float cristaux = smoothstep(0.55, 0.95, bruit(UV * vec2(260.0, 190.0)));
+	float blanc = sol * clamp(0.18 + smoothstep(0.3, 0.8, plaques) * 0.45 + cristaux * 0.25 + neige * 0.4, 0.0, 0.94) + (1.0 - sol) * 0.1;
+	COLOR = vec4(mix(froid, vec3(0.88, 0.93, 0.98), blanc), c.a);
+}"""
 const LIBRES := [KEY_TAB, KEY_BACKTAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
 
 var app: Control
@@ -213,8 +233,13 @@ func _image(a: Dictionary) -> Control:
 	photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Gel : la même pelouse, vue au froid.
-	if str(a.type) == "gel": photo.modulate = Color(0.68, 0.84, 1.0)
+	if str(a.type) == "gel":
+		var shader := Shader.new()
+		shader.code = GIVRE
+		var matiere := ShaderMaterial.new()
+		matiere.shader = shader
+		matiere.set_shader_parameter("neige", 1.0 if str(a.cause) == "neige" else 0.0)
+		photo.material = matiere
 	cadre.add_child(photo)
 	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return cadre

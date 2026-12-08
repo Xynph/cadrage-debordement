@@ -1570,6 +1570,17 @@ function factory() {
     return true;
   }
 
+  // Courrier déposé par un autre système le jour même (imprevus-carriere.cjs) ; `cle` : une seule fois.
+  function deposer(s, type, cle, vars) {
+    if (!TYPES[type] || !world(s)) return false;
+    const d = todayOf(s), st = ensure(s), key = type + ':' + cle;
+    if (!date(d) || st.sent[key]) return false;
+    st.sent[key] = d;
+    st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f: 0, vars: sanitize(vars), player: null, status: 'info', choice: null });
+    while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
+
   // `recevoir(s, d)` : réception sur un état donné (tests : une réception n'écrit que la boîte).
   // Origine de la blessure, enregistrée sur le joueur AU MOMENT où elle survient (demande de Léo, 18/11/2026) :
   // le bulletin la lit là (causeText), sans dépendre du journal du club. Entraînement hebdomadaire (trainWeek) et
@@ -1606,7 +1617,7 @@ function factory() {
     }
     return true;
   }
-  return { project, validate, execute, observe, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

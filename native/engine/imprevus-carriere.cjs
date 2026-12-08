@@ -43,6 +43,9 @@ function factory(){
  // Jauge à trois barres : [barres, mot].
  const j=(n,mot)=>({n,mot});
 
+ // Un car en panne ne fait ni file ni détour : mêmes choix du moteur, dits autrement.
+ const PANNE={attendre:['Attendre le dépanneur','Le car reste sur le bas-côté'],detour:['Louer un car sur place','Les joueurs changent de car']};
+ const texteChoix=(d,id)=>(d.cause==='panne'&&PANNE[id])||CHOIX[d.type][id];
  // Estimations montrées avant d'agir : tirées des plages des règles, jamais du résultat qui sera tiré.
  function estimationCar(id,ko){
   const C=R().car,o=C.choix[id],[a,b]=C.retardBrut,plafond=C.presenceAvantMinutes+C.decalageMax;
@@ -95,7 +98,8 @@ function factory(){
   }
   out.choix=d.choix.map(id=>{
    const e=d.type==='car'?estimationCar(id,ko):d.type==='gel'?estimationGel(id,d.faits.expert):estimationPolemique(id);
-   return {id,libelle:CHOIX[d.type][id][0],precision:CHOIX[d.type][id][1],...e,avis:{role:ROLES[d.avis[id].role],ton:d.avis[id].ton,mot:TONS[d.avis[id].ton]},conseille:id===ordre};
+   const prix=d.type==='car'?R().car.choix[id].cout:0;
+   return {id,libelle:texteChoix(d,id)[0],precision:texteChoix(d,id)[1]+(prix?' · ≈ '+String(prix/1000).replace('.',',')+' k€':''),...e,avis:{role:ROLES[d.avis[id].role],ton:d.avis[id].ton,mot:TONS[d.avis[id].ton]},conseille:id===ordre};
   });
   return out;
  }
@@ -120,11 +124,12 @@ function factory(){
  }
  const POSTES={bacher:'bâches',substitution:'terrain de substitution',decaler_heure:'horaire décalé',urgence:'frais d’urgence',amende:'amende',detour:'détour',navettes:'navettes',attendre:'attente',demander_delai:'délai',se_taire:'',regretter:'',accuser:'',saisir_prive:''};
  const euros=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' €';
- const message=(titre,texte)=>{if(typeof managerMessage==='function')managerMessage(titre,texte);else if(typeof news==='function')news(titre+' : '+texte);};
+ // Courrier en Réception (club-mail.cjs), jour même : le résultat puis la facture.
+ const message=(d,etape,sujet,texte,signature)=>nativeSystems.domain('clubMail').deposer(S,'imprevu_'+etape,d.id,{sujet,texte,signature});
  // Verdict : ce qui s'est passé, en faits courts.
  function raconter(s,d){
   const r=CDImprevus.effets(s,d.id),titre=TITRES[d.type][d.cause],parts=[];
-  if(d.choisi.parStaff)parts.push('Choix du staff : '+CHOIX[d.type][d.choisi.id][0].toLowerCase()+'.');
+  if(d.choisi.parStaff)parts.push('Choix du staff : '+texteChoix(d,d.choisi.id)[0].toLowerCase()+'.');
   if(d.type==='car'){
    const f=rencontre(s,d.fixtureId),ko=f?minutes(coupDEnvoi(s,f)):15*60;
    parts.push('Arrivée au stade à '+heure(ko-R().car.presenceAvantMinutes+r.retard)+'.');
@@ -138,13 +143,13 @@ function factory(){
    parts.push(r.convocation?r.instance+' : '+(r.amende?'amende.':'rappel à l’ordre.'):'Aucune suite disciplinaire.');
    if(r.reconnaissance)parts.push('L’arbitrage reconnaît une erreur.');
   }
-  message(titre,parts.join(' '));
+  message(d,'verdict',titre,parts.join(' '),d.type!=='polemique'?'L’intendant':r.convocation?r.instance:'L’attaché de presse');
  }
  function payer(s,d){
   const r=CDImprevus.effets(s,d.id);
   if(!r||!rencontre(s,d.fixtureId)||typeof ledgerEntry!=='function')return;
   for(const l of r.facture)ledgerEntry('Imprévu · '+(POSTES[l.poste]||TITRES[d.type][d.cause].toLowerCase()),-l.montant);
-  message(TITRES[d.type][d.cause]+' : la facture',r.facture.map(l=>{const p=POSTES[l.poste]||'frais';return p[0].toUpperCase()+p.slice(1)+' '+euros(l.montant);}).join(' · '));
+  message(d,'facture',TITRES[d.type][d.cause]+' : la facture',r.facture.map(l=>{const p=POSTES[l.poste]||'frais';return p[0].toUpperCase()+p.slice(1)+' '+euros(l.montant);}).join(' · '),'L’intendant');
  }
  function appliquer(s,evenements){
   for(const e of evenements){
@@ -224,9 +229,12 @@ function factory(){
   return true;
  }
  function installHooks(){
-  // Coup d'envoi : après la séance du jour, avant la création du match.
-  const debut=rugbyBegin;
-  rugbyBegin=function(reducedBench,afterTraining){return debut.call(this,reducedBench,function(){const r=afterTraining?.apply(this,arguments);avantMatch(etat());return r;});};
+  // Coup d'envoi : à la création de la rencontre du club (après la séance, faite le jour même ou avant).
+  const creer=createRugbyMatch;
+  createRugbyMatch=function(pair,legacy=null,automated=false,preparation=null){
+   if(!legacy&&!automated&&pair?.includes(etat()?.club))avantMatch(etat());
+   return creer.call(this,pair,legacy,automated,preparation);
+  };
  }
  // Gel : affluence et recette de la rencontre suivent le terrain choisi (club-budget.cjs, budgetSpectateurs).
  function billetterie(s,c,f,n){

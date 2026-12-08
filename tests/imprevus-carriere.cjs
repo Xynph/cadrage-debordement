@@ -60,7 +60,26 @@ for (const type of ['car', 'gel', 'polemique']) {
       m = jeu.call('imprevu_decider', { id: a.id, choix: choix.id });
       assert.equal(m.clubLife.imprevus.attente, null);
       assert.equal(dossier(vm).choisi.id, choix.id);
+      if (type === 'car') {
+        // Séance faite avant le coup d'envoi : la fraîcheur des 23 doit quand même être entamée au match.
+        m = jeu.regler(m);
+        if (!vm('S.trained')) m = jeu.regler(jeu.call('train'));
+        if (!m.selection.valid) m = jeu.call('auto_lineup');
+        const total = () => vm('S.clubs[S.club].players.filter(p=>[...S.lineup,...S.reserves].includes(p.id)).reduce((n,p)=>n+p.condition,0)');
+        const frais = total();
+        const depart = jeu.brut('begin_match');
+        assert.equal(depart.ok, true, depart.error);
+        m = depart.model;
+        assert.ok(total() <= frais - 23, `fraîcheur des 23 entamée au coup d’envoi (${frais} puis ${total()})`);
+      }
       m = jusqu(jeu, vm, m, () => dossier(vm).etat === 'clos');
+      // Le résultat et la facture arrivent en Réception (courrier affiché par le jeu), pas dans une boîte cachée.
+      m = jeu.regler(m);
+      const recus = JSON.parse(vm("JSON.stringify(S.clubMail.mails.filter(x=>x.type.startsWith('imprevu_')).map(x=>x.type))"));
+      assert.ok(recus.includes('imprevu_verdict'), 'courrier du résultat');
+      if (type !== 'polemique') assert.ok(recus.includes('imprevu_facture'), 'courrier de la facture');
+      const lus = m.clubLife.clubMail.mails.filter(x => /imprevu_/.test(x.type));
+      assert.ok(lus.length >= 1 && lus.every(x => x.sujet && x.corps && x.expediteur && !/[{}]/.test(x.sujet + x.corps + x.expediteur)), JSON.stringify(lus));
       assert.equal(dossier(vm).etat, 'clos');
       const apres = etat(vm);
       if (type === 'polemique') assert.notDeepEqual([apres.moral, apres.fans, apres.presse], [avant.moral, avant.fans, avant.presse]);
