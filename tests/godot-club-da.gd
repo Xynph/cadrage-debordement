@@ -564,12 +564,28 @@ func tabs() -> void:
 			# Staff (charte finale) : le doré est permis pour le focus et l'attention écrite (« ✕ Libérer », « ! ») ;
 			# seul un aplat doré est interdit (vérifié par staff_tab). Les autres onglets gardent l'ancienne règle.
 			if cle == "staff": continue
+			# Direction : l'or de la feuille de route est voulu (choix n° 29 A, #1701, strategy_view.gd).
+			if cle == "direction" and or_voulu_direction(control as Control): continue
 			# Charte finale : l'anneau de focus doré des pilules est permis (comme au Staff) ; aucun or au repos.
 			if gold_on(control as Control, false):
 				dores += 1
 				if not noms_dores.has(str(control.name)): noms_dores.append(str(control.name))
 		check(dores == 0, "Onglet " + cle + " : aucune couleur or (%d) %s" % [dores, ", ".join(noms_dores.slice(0, 16))])
 	await overview()
+
+## Seuls le titre, les boutons « Engager » et les libellés des lignes de projet portent l'or sur l'onglet direction.
+func or_voulu_direction(control: Control) -> bool:
+	var nom := str(control.name)
+	if nom == "StrategieTitre": return true
+	if control is Button and nom.begins_with("club_board_project_"): return true
+	if not control is Label: return false
+	# En-tête de la colonne de la saison en cours, doré lui aussi (strategy_projet.gd, feuille de route).
+	if (control as Label).text.to_upper().begins_with("SAISON ACTUELLE · "): return true
+	var parent := control.get_parent()
+	while parent != null:
+		if str(parent.name).begins_with("StrategieProjet_"): return true
+		parent = parent.get_parent()
+	return false
 
 ## Une confirmation d'argent s'ouvre dans la page (bloc), jamais en fenêtre ; Annuler la ferme sans rien envoyer.
 func confirmation_en_place() -> void:
