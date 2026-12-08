@@ -1,0 +1,78 @@
+::group::tests/godot-club-organigramme.cjs
+organigramme : 542 vérifications
+TAP version 13
+# Subtest: Club Organigramme : cercles, fiche au clic, retours et candidats du service
+ok 1 - Club Organigramme : cercles, fiche au clic, retours et candidats du service
+  ---
+  duration_ms: 48601.911883
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48606.795481
+CD_CPU_PROFILE suite=tests/godot-club-organigramme.cjs user_s=51.48 system_s=3.27 wall_s=48.63 cpu_pct=112% max_rss_kb=1489920
+PASS tests/godot-club-organigramme.cjs (48 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+not ok 1 - Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+  ---
+  duration_ms: 49957.827171
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-club-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CLUB_DA {"checks":272,"failures":["Onglet direction : aucune couleur or (8) StrategieTitre, @Label@14684, @Label@14868, club_board_project_video, @Label@14880, club_board_project_medical, @Label@14892, club_board_project_logistique"]}
+    ERROR: 10 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 41 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    FAIL: Onglet direction : aucune couleur or (8) StrategieTitre, @Label@14684, @Label@14868, club_board_project_video, @Label@14880, club_board_project_medical, @Label@14892, club_board_project_logistique
+    WARNING: 32 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 149 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 1 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    + actual - expected
+    
+    + [
+    +   'Onglet direction : aucune couleur or (8) StrategieTitre, @Label@14684, @Label@14868, club_board_project_video, @Label@14880, club_board_project_medical, @Label@14892, club_board_project_logistique'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Onglet direction : aucune couleur or (8) StrategieTitre, @Label@14684, @Label@14868, club_board_project_video, @Label@14880, club_board_project_medical, @Label@14892, club_board_project_logistique'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-club-da.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49962.921607
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=49.62 system_s=2.31 wall_s=49.98 cpu_pct=103% max_rss_kb=1474208
+::error file=tests/godot-club-da.cjs::Godot : ECHEC (1), durée 50 s, limite 300s
+::endgroup::

@@ -1,0 +1,2 @@
+tests/godot-club-organigramme.cjs
+tests/godot-club-da.cjs
