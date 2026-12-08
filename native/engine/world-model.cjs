@@ -177,6 +177,8 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   if(confirmedResult)m.live=null;
   m.club=clubSummary(S.club);m.league=tables[W.leagueId(S)].map(tableRow);
   if(edition.version>=2)m.meta.edition=edition.mode;
+  // Montées et descentes Élite / Accession déjà décidées (saison finie, pas encore passée) : lues par les archives.
+  m.mouvementMonde=S.worldMode.movement?{promoted:S.worldMode.movement.promoted.slice(),relegated:S.worldMode.movement.relegated.slice()}:null;
   if(edition.version>=3){m.meta.competitionRules+=' · Japon D1/D2 '+years.join('-');m.japanPromotion=copy(S.worldMode.japan);CDWorldJapanQuota.project(S,m);}
   // En D2 japonaise, le deuxième de la saison régulière est qualifié pour le barrage d'accession.
   m.leagues=edition.leagueIds.map(id=>{const l=S.worldMode.leagues[id];return{id,name:R.leagues.find(x=>x.id===id).name,phase:l.phase,champion:l.champion===null?null:clubSummary(l.champion),finalist:id==='jlo-d2'||l.finalist===null?null:clubSummary(l.finalist),rows:tables[id].map(tableRow)};});

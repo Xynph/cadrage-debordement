@@ -33,6 +33,8 @@
 // encore (aucun écran) ; sans elle, rien de ce lot.
 // "riviereCentre":true : total du centre à la clôture et départs des jeunes notés pour la rivière des générations
 // (academy.cjs) ; sans ce champ, rien n'est noté et la saison s'affiche inconnue.
+// "archivesDetaillees":true : la saison close garde aussi ses lignes finales et ses phases finales (`detail` de l'archive,
+// world-career.cjs, 08/12/2026) ; sans ce champ, archive d'avant (rangs, champion, finaliste).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
