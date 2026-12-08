@@ -138,7 +138,7 @@ func _draw_rows(columns: Array) -> void:
 		if not _col(columns, "contract").is_empty():
 			var fin: Variant = p.get("contractEnd")
 			var colonne_fin := _col(columns, "contract")
-			_cellule(hit, colonne_fin, G.contract_year(fin) if fin is int or fin is float else "—", Charte.IVOIRE if _a_decider(p) else Charte.IVOIRE_2)
+			_cellule(hit, colonne_fin, G.contract_year(fin) if fin is int or fin is float else "" if p.get("sansContrat", false) else "—", Charte.IVOIRE if _a_decider(p) else Charte.IVOIRE_2)
 		var colonne_statut := _col(columns, "status")
 		_statut(hit, p, colonne_statut.x)
 		D.line(hit, Vector2(0, ROW - 1), Vector2(WIDTH, ROW - 1), Color(Charte.FILET, .5))

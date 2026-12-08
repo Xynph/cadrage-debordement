@@ -82,7 +82,9 @@ static func build(app: Control) -> Control:
 		focus.item_selected.connect(func(index: int): app._command("set_development_focus", {"playerId":person.id, "focus":focus.get_item_metadata(index)}))
 		controls.add_child(focus)
 		if mode == "academy":
-			if data.get("promotionAvailable", false):
+			if person.get("sansContrat", false):
+				pass
+			elif data.get("promotionAvailable", false):
 				_promotion(controls,app,data,person)
 			else:
 				var review := G.button("EXAMINER LE PREMIER CONTRAT", func(): open_player(app, str(person.id)))

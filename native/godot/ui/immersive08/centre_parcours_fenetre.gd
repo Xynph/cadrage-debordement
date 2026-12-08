@@ -278,7 +278,9 @@ static func _avenir(f: Dictionary, bloc: Control) -> void:
 		var annees := SeasonLabel.label(saison + i)
 		if annees.length() == 9: annees = annees.left(5) + annees.right(2)
 		_texte(f, bloc, _r(f, 16 + i * 140, 52, 136, 16), annees, Charte.TITRE_GRAS, 13, Charte.IVOIRE_3, 1)
-	_legende(f, bloc, 78, "CONTRAT ESPOIR")
+	# À 15 ans (moteur : sansContrat) : barres grisées, sans montant.
+	var sans: bool = p.get("sansContrat", false)
+	_legende(f, bloc, 78, "CONTRAT ESPOIR · À 16 ANS" if sans else "CONTRAT ESPOIR")
 	var signe: Dictionary = {}
 	for e: Dictionary in data.get("engagements", []):
 		if str(e.get("id", "")) == id: signe = e
@@ -287,19 +289,20 @@ static func _avenir(f: Dictionary, bloc: Control) -> void:
 		var frais := int(p.contractFees[an - 1]) if p.get("contractFees") is Array and p.contractFees.size() >= an else 0
 		var en_cours: bool = couvert == an
 		# Engagement en cours : « Signé », jamais une somme qui se lirait comme le prix de la durée restante.
-		var montant := "SIGNÉ" if en_cours else V.euros(frais)
+		var montant := "SIGNÉ" if en_cours else "" if sans else V.euros(frais)
 		var zone := _r(f, 16, 100 + (an - 1) * 40, 136.0 + (an - 1) * 140.0, 36)
 		# Une durée déjà couverte par l'engagement en cours ne se signe plus (le moteur la refuse).
-		var libre: bool = a and an > couvert
+		var libre: bool = a and not sans and an > couvert
 		var b := _bouton(f, bloc, zone, "CVEngagement_%d" % an, "Contrat Espoir %d an%s %s" % [an, "s" if an > 1 else "", montant], en_cours, libre, func(): V.envoyer(ctx, "academy_contract", {"playerId": id, "years": an}, frais, "Contrat Espoir"), AVENIR if en_cours else Color.TRANSPARENT, AVENIR if en_cours else Color(AVENIR, .4), 10 * g)
 		var encre := Charte.ENCRE if en_cours else (Charte.CREME if libre else Charte.IVOIRE_3)
 		_contrat(f, b, an, [montant], encre, Charte.ENCRE if en_cours else (AVENIR if libre else Color(AVENIR, .45)))
 	_legende(f, bloc, 230, "PREMIER CONTRAT PRO")
-	var pro: bool = a and bool(data.get("promotionAvailable", false))
+	var pro: bool = a and not sans and bool(data.get("promotionAvailable", false))
 	for an in [1, 2, 3]:
 		var salaire := int(p.promotionSalary[an - 1]) if p.get("promotionSalary") is Array and p.promotionSalary.size() >= an else 0
 		var zone := _r(f, 16, 252 + (an - 1) * 40, 136.0 + (an - 1) * 140.0, 36)
-		var b := _bouton(f, bloc, zone, "CVPro_%d" % an, "Premier contrat pro %d an%s %s" % [an, "s" if an > 1 else "", G.salary(salaire)], false, pro, func():
+		var montants := ["", ""] if sans else [G.salary(salaire), G.salary_amount(salaire)]
+		var b := _bouton(f, bloc, zone, "CVPro_%d" % an, "Premier contrat pro %d an%s %s" % [an, "s" if an > 1 else "", montants[0]], false, pro, func():
 			preload("res://ui/academy_pathways_view.gd")._send(ctx.app, data, "academy_promote", {"playerId": id, "years": an}, "Premier contrat professionnel", "%s · %s · %d saison(s)" % [p.name, G.salary(salaire), an]), Color.TRANSPARENT, Color.TRANSPARENT, 10 * g)
 		var tirets := Tirets.new()
 		tirets.teinte = Color(AVENIR, .55 if pro else .3)
@@ -307,7 +310,7 @@ static func _avenir(f: Dictionary, bloc: Control) -> void:
 		tirets.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(tirets)
 		tirets.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_contrat(f, b, an, [G.salary(salaire), G.salary_amount(salaire)], Charte.CREME if pro else Charte.IVOIRE_3, AVENIR if pro else Color(AVENIR, .45))
+		_contrat(f, b, an, montants, Charte.CREME if pro else Charte.IVOIRE_3, AVENIR if pro else Color(AVENIR, .45))
 	_autres(f, bloc)
 
 ## Durée à gauche, montant à droite ; à l'étroit (barre d'un an) le montant le plus court.
