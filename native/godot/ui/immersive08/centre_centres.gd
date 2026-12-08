@@ -38,7 +38,7 @@ const GROUPES := [
 	["fj", "Fidji", ["fj"], [], R.ORANGE, 178.0, -17.8],
 ]
 ## Divisions (championnat du club du centre) : [libellé, couleur].
-const DIVISIONS := [["Élite", Charte.DORE], ["Accession", Color("7cc0f5")], ["Régional", Charte.GRIS_VERT]]
+const DIVISIONS := [["Élite", Charte.DORE], ["Accession", Color("7cc0f5")], ["Fédérale", Charte.GRIS_VERT]]
 const NIVEAU := {"elite": 0, "prem": 0, "urc": 0, "srp": 0, "jlo-d1": 0, "accession": 1, "champ": 1, "jlo-d2": 1, "guest": 1, "nationale": 2}
 
 static func groupe_de(c: Dictionary) -> String:
@@ -57,6 +57,19 @@ static func groupe_de(c: Dictionary) -> String:
 
 static func niveau(c: Dictionary) -> int:
 	return int(NIVEAU.get(str(c.get("league", "")), 1))
+
+## Taille de police qui fait tenir `texte` dans `largeur` (unités du gabarit), sans descendre sous `mini`.
+static func _taille(texte: String, taille: int, largeur: float, corps: bool = true, poids: int = 600, mini: int = 14) -> int:
+	var t := taille
+	while t > mini and V.largeur(texte, t, corps, poids) + 4.0 > largeur: t -= 1
+	return t
+
+## Meilleur candidat d'un centre observé (tri par potentiel tel que le club le connaît), sinon {}.
+static func _meilleur(c: Dictionary) -> Dictionary:
+	var m := {}
+	for p: Dictionary in c.get("candidates", []):
+		if m.is_empty() or V.valeur(p, "potential") > V.valeur(m, "potential"): m = p
+	return m
 
 static func _def(id: String) -> Array:
 	for g: Array in GROUPES:
@@ -91,7 +104,8 @@ static func construire(ctx: Dictionary, zone: Rect2) -> void:
 		for c: Dictionary in tous:
 			if c.get("own", false): ouvert = groupe_de(c)
 		if not par_groupe.has(ouvert) and not ordre.is_empty(): ouvert = ordre[0]
-	var st := {"ctx": ctx, "centres": centres, "par_groupe": par_groupe, "ordre": ordre, "ouvert": ouvert, "passe": passe, "verrou": data.get("locked", false), "observe": V.cout(ctx, "centerScout", 1200)}
+	var tri: Array = ctx.state.get("centres_tri", ["", false])
+	var st := {"ctx": ctx, "tri": tri, "centres": centres, "par_groupe": par_groupe, "ordre": ordre, "ouvert": ouvert, "passe": passe, "verrou": data.get("locked", false), "observe": V.cout(ctx, "centerScout", 1200)}
 	var y0 := zone.position.y
 	var gauche := D.rect(ctx.racine, Rect2(0, y0, L_CARTE, zone.size.y), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	gauche.name = "CentresCartePanneau"
@@ -106,7 +120,7 @@ static func construire(ctx: Dictionary, zone: Rect2) -> void:
 	_bande(st, gauche, y_strip, h_strip, candidats)
 	var y_fin_carte := y_strip - 22.0
 	if not candidats.is_empty():
-		var h_cand := 40.0 + 2 * 52.0 + 8.0
+		var h_cand := 40.0 + PAS_CARTE + H_CARTE + 4.0
 		y_fin_carte -= h_cand + 10.0
 		_grille_candidats(st, gauche, Rect2(16, y_fin_carte + 10.0, L_CARTE - 32, h_cand), candidats)
 	_carte(st, gauche, Rect2(16, 68, L_CARTE - 32, y_fin_carte - 68))
@@ -228,7 +242,7 @@ static func _drapeau(parent: Control, zone: Rect2, code: String) -> void:
 	parent.add_child(t)
 	D.place(t, zone)
 
-## Barre de répartition par division (Élite, Accession, Régional).
+## Barre de répartition par division (Élite, Accession, Fédérale).
 static func _barre_divisions(parent: Control, zone: Rect2, liste: Array) -> void:
 	var n := [0, 0, 0]
 	for c: Dictionary in liste: n[niveau(c)] += 1
@@ -243,13 +257,38 @@ static func _barre_divisions(parent: Control, zone: Rect2, liste: Array) -> void
 		D.rect(parent, Rect2(x, zone.position.y, maxf(4.0, w - 3.0), zone.size.y), DIVISIONS[i][1], Charte.RAYON_PILULE)
 		x += w
 
+## Clé de tri d'une colonne du registre (clic sur l'en-tête ; second clic = sens inverse).
+static func _cle(c: Dictionary, k: String) -> Variant:
+	match k:
+		"nom": return str(c.name).to_lower()
+		"div": return niveau(c)
+		"jeunes": return int(c.count)
+		"pot":
+			var m := _meilleur(c)
+			return V.valeur(m, "potential") if not m.is_empty() else -1.0
+		"vu": return 1 if c.scouted else 0
+	return 0
+
 static func _liste(st: Dictionary, id: String) -> Array:
 	var l: Array = (st.par_groupe.get(id, []) as Array).filter(st.passe)
+	var tri: Array = st.tri
 	l.sort_custom(func(a: Dictionary, b: Dictionary):
+		if not str(tri[0]).is_empty():
+			var ka: Variant = _cle(a, tri[0])
+			var kb: Variant = _cle(b, tri[0])
+			if ka != kb: return ka > kb if tri[1] else ka < kb
 		if niveau(a) != niveau(b): return niveau(a) < niveau(b)
 		if int(a.count) != int(b.count): return int(a.count) > int(b.count)
 		return str(a.name) < str(b.name))
 	return l
+
+static func _trier(st: Dictionary, k: String) -> void:
+	var ctx: Dictionary = st.ctx
+	var tri: Array = st.tri
+	# Premier clic : du plus grand au plus petit (de A à Z pour le nom) ; même colonne = sens inverse.
+	ctx.state.centres_tri = [k, not tri[1]] if tri[0] == k else [k, k != "nom" and k != "div"]
+	if ctx.state.get("scroll") is Dictionary: (ctx.state.scroll as Dictionary).erase("centres")
+	(ctx.reconstruire as Callable).call()
 
 static func _choisir(st: Dictionary, id: String) -> void:
 	var ctx: Dictionary = st.ctx
@@ -259,15 +298,51 @@ static func _choisir(st: Dictionary, id: String) -> void:
 	(ctx.reconstruire as Callable).call()
 
 # --- Registre -----------------------------------------------------------------------------------------------------------
-const COLS := {"nom": 16.0, "div": 452.0, "jeunes": 590.0, "vu": 742.0, "act": 784.0}
+const VISAGES := 3
+## Cartes des candidats sous la carte : hauteur (deux lignes de texte, même au plancher de 1280) et pas vertical.
+const H_CARTE := 64.0
+const PAS_CARTE := 70.0
+
+## Colonnes du registre, calculées de droite à gauche sur les largeurs réelles des textes (police plancher comprise en
+## 1280 × 720) : action, observé, meilleur potentiel, visages des candidats (masqués en petite fenêtre), jeunes, division.
+static func _cols(st: Dictionary, largeur: float) -> Dictionary:
+	var k := {}
+	var droite := largeur - 10.0
+	k.act_w = maxf(R.largeur(V.euros(st.observe), 17, 700) + 30.0, R.largeur("88", 19, 800) + 36.0)
+	k.act = droite - k.act_w
+	k.vu = k.act - 34.0
+	k.pot_w = maxf(R.largeur("POT. ▾", 16, 700), R.largeur("88", 21, 800)) + 8.0
+	k.pot = k.vu - 14.0 - k.pot_w
+	k.visages = k.pot - 10.0 - (0.0 if C.dense() else VISAGES * 30.0)
+	k.jeunes_n = R.largeur("88", 21, 800) + 6.0
+	k.jeunes = k.visages - 12.0 - k.jeunes_n - 64.0
+	var div_w := 0.0
+	for d: Array in DIVISIONS: div_w = maxf(div_w, R.largeur(str(d[0]).to_upper(), 15) + 26.0)
+	k.div_w = maxf(div_w, R.largeur("DIVISION ▾", 16, 700) + 8.0)
+	k.div = k.jeunes - 12.0 - k.div_w
+	k.nom = 16.0
+	k.nom_w = k.div - 12.0 - (k.nom + 40.0)
+	return k
 
 static func _registre(st: Dictionary, panneau: Panel) -> void:
 	var ctx: Dictionary = st.ctx
 	var w := panneau.size.x / C.density
 	var h := panneau.size.y / C.density
-	for e: Array in [["CENTRE", COLS.nom + 6], ["DIVISION", COLS.div], ["JEUNES", COLS.jeunes]]:
-		D.text(panneau, e[1], 36, e[0], 16, Charte.IVOIRE_3, 700, 160)
-	V.icone(panneau, Rect2(COLS.vu, 20, 20, 20), "check", Charte.IVOIRE_3)
+	var tri: Array = st.tri
+	var k0 := _cols(st, w - 28)
+	st.cols = k0
+	# En-têtes cliquables : tri de la liste ouverte (flèche sur la colonne active).
+	for e: Array in [["nom", "CENTRE", k0.nom + 20, k0.nom_w], ["div", "DIVISION", k0.div + 14, k0.div_w], ["jeunes", "JEUNES", k0.jeunes + 14, k0.jeunes_n + 64.0], ["pot", "POT.", k0.pot + 14, k0.pot_w], ["vu", "", k0.vu + 14, 28.0]]:
+		var k: String = e[0]
+		var actif: bool = tri[0] == k
+		var encre := Charte.IVOIRE if actif else Charte.IVOIRE_3
+		var titre := str(e[1]) + ((" ▾" if tri[1] else " ▴") if actif else "")
+		var zt := V.zone_cliquable(panneau, Rect2(e[2] - 6, 12, e[3] + 6, 34), func(): _trier(st, k), "CentresTri_" + k, "Trier", 6)
+		(zt.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = Color.TRANSPARENT
+		if k == "vu":
+			V.icone(zt, Rect2(6, 7, 20, 20), "check", encre)
+		else:
+			D.text(zt, 6, 24, titre, 16, encre, 700, e[3] - 6).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var y := 50.0
 	var nb_bandeaux: int = st.ordre.size()
 	var reste := h - 14.0 - y - nb_bandeaux * (_bandeau_h() + 6.0)
@@ -306,7 +381,20 @@ static func _registre(st: Dictionary, panneau: Panel) -> void:
 			V.restaurer_defilement(defile, int(ctx.state.scroll.centres))
 		defile.get_v_scroll_bar().value_changed.connect(func(v: float):
 			if ctx.state.get("scroll") is Dictionary: ctx.state.scroll.centres = int(v))
+		_par_lignes(defile)
 		y += n * _ligne_h() + 2.0
+
+## La molette (et la barre) s'arrêtent toujours sur une ligne entière, dans le sens du mouvement.
+static func _par_lignes(defile: ScrollContainer) -> void:
+	var barre := defile.get_v_scroll_bar()
+	var memo := {"avant": barre.value}
+	barre.value_changed.connect(func(v: float):
+		var pas := _ligne_h() * C.density
+		if pas <= 0.0: return
+		var rang := ceilf(v / pas - .02) if v > float(memo.avant) else floorf(v / pas + .02)
+		var cible := minf(roundf(rang * pas), barre.max_value - barre.page)
+		memo.avant = cible
+		if absf(cible - v) > .5: barre.value = cible)
 
 ## Bandeau d'un pays : liseré, drapeaux, nom, nombre, barre des divisions, observés / total, chevron. Clic = ouvrir.
 static func _bandeau(st: Dictionary, parent: Control, zone: Rect2, g: Array, liste: Array, on: bool, id: String) -> Control:
@@ -325,7 +413,9 @@ static func _bandeau(st: Dictionary, parent: Control, zone: Rect2, g: Array, lis
 	var nb := G.n(liste.size())
 	D.text(fond, x, 34, nb, 26, Charte.NOIR_PANNEAU if on else Charte.IVOIRE, 800, R.largeur(nb, 26, 800) + 6)
 	x += R.largeur(nb, 26, 800) + 14.0
-	_barre_divisions(fond, Rect2(x, 20, minf(150.0, zone.size.x - x - 260.0), 9), liste)
+	var lb := minf(150.0, zone.size.x - x - 260.0)
+	if on: D.rect(fond, Rect2(x - 5, 15, lb + 8, 19), Color(Charte.NOIR_PANNEAU, .82), Charte.RAYON_PILULE)  # lisible sur la couleur du pays
+	_barre_divisions(fond, Rect2(x, 20, lb, 9), liste)
 	var tous: Array = st.par_groupe.get(id, [])
 	var vus := tous.filter(func(c: Dictionary): return c.scouted).size()
 	var dr := "%d / %d" % [vus, tous.size()]
@@ -352,17 +442,30 @@ static func _ligne(st: Dictionary, parent: Control, zone: Rect2, c: Dictionary, 
 	var blason: Control = G.crest({"id": c.get("clubId"), "name": str(c.name), "abbr": str(c.get("abbr", "")), "color": str(c.get("color", "#556070")), "color2": str(c.get("color2", "#f2ecdc"))}, C.px(28))
 	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(blason)
-	D.place(blason, Rect2(COLS.nom, (h - 28) / 2.0, 28, 28))
-	var nom := D.text(b, COLS.nom + 40, base, str(c.name), 20, Charte.IVOIRE, 600, COLS.div - COLS.nom - 52, HORIZONTAL_ALIGNMENT_LEFT, true)
-	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var k: Dictionary = st.cols
+	D.place(blason, Rect2(k.nom, (h - 28) / 2.0, 28, 28))
+	var t := _taille(str(c.name), 20, k.nom_w, true, 600, 15)
+	var nom := D.text(b, k.nom + 40, base, str(c.name), t, Charte.IVOIRE, 600, k.nom_w, HORIZONTAL_ALIGNMENT_LEFT, true)
 	nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var dv: Array = DIVISIONS[niveau(c)]
-	var past := R.pastille(b, COLS.div, base - 1, str(dv[0]).to_upper(), dv[1], "", "", 15)
+	var past := R.pastille(b, k.div, base - 1, str(dv[0]).to_upper(), dv[1], "", "", 15)
 	past.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.text(b, COLS.jeunes, base + 1, G.n(c.count), 21, Charte.IVOIRE, 800, 40).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.rect(b, Rect2(COLS.jeunes + 44, h / 2.0 - 3, 70, 6), Charte.PANNEAU_3, Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.rect(b, Rect2(COLS.jeunes + 44, h / 2.0 - 3, maxf(6.0, 70.0 * clampf(float(c.count) / 60.0, 0, 1)), 6), R.BLEU, Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var vu := V.icone(b, Rect2(COLS.vu, (h - 20) / 2.0, 20, 20), "check", R.BLEU if c.scouted else Charte.IVOIRE)
+	D.text(b, k.jeunes, base + 1, G.n(c.count), 21, Charte.IVOIRE, 800, k.jeunes_n).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var xb: float = k.jeunes + k.jeunes_n
+	D.rect(b, Rect2(xb, h / 2.0 - 3, 60, 6), Charte.PANNEAU_3, Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	D.rect(b, Rect2(xb, h / 2.0 - 3, maxf(6.0, 60.0 * clampf(float(c.count) / 60.0, 0, 1)), 6), R.BLEU, Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Centre observé : visages de ses meilleurs candidats et meilleur potentiel (tel que le club le connaît).
+	var m := _meilleur(c)
+	if c.scouted and not C.dense():
+		var cands: Array = (c.get("candidates", []) as Array).duplicate()
+		cands.sort_custom(func(a: Dictionary, z: Dictionary): return V.valeur(a, "potential") > V.valeur(z, "potential"))
+		for i in mini(cands.size(), VISAGES):
+			V.portrait(b, Rect2(k.visages + i * 30.0, (h - 28) / 2.0, 28, 28), cands[i], V.couleur_champ(cands[i], "potential"), true).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not m.is_empty():
+		V.chiffre(b, k.pot + k.pot_w, base + 1, V.potentiel_txt(m), 21, V.couleur_champ(m, "potential"), k.pot_w, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	elif c.scouted:
+		D.text(b, k.pot + k.pot_w, base, "—", 20, Charte.IVOIRE_3, 700, k.pot_w, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vu := V.icone(b, Rect2(k.vu, (h - 20) / 2.0, 20, 20), "check", R.BLEU if c.scouted else Charte.IVOIRE)
 	if not c.scouted: vu.modulate.a = .22  # l'encre des icônes ignore l'alpha : voile par modulate
 	var droite := zone.size.x - 10.0
 	if c.scouted:
@@ -377,12 +480,66 @@ static func _ligne(st: Dictionary, parent: Control, zone: Rect2, c: Dictionary, 
 		D.text(b, droite - lp - 2, base, prix, 17, Charte.DORE, 700, lp + 4).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 static func _fenetre_candidats(ctx: Dictionary, c: Dictionary) -> void:
-	var elements: Array = []
-	for p: Dictionary in c.get("candidates", []):
-		elements.append({"id": str(p.id), "libelle": str(p.name), "sous": "%s · pot. %s · %s" % [p.pos, V.potentiel_txt(p), V.euros(p.get("fee", 0))], "couleur": V.couleur_champ(p, "potential")})
-	V.fenetre_liste(ctx, "CentresCandidatsFenetre", str(c.name), "people", elements, func(id: Variant):
-		for p: Dictionary in c.get("candidates", []):
-			if str(p.id) == str(id): V.envoyer(ctx, "academy_recruit", {"playerId": str(p.id), "offer": int(p.fee)}, int(p.fee), "Recruter " + str(p.name)))
+	_fenetre_liste_candidats(ctx, str(c.name), c.get("candidates", []), false)
+
+## Petite fenêtre des candidats : une ligne par joueur (visage, nom, poste, centre si besoin, potentiel, prix), colonnes
+## mesurées sur les textes réels : rien n'est coupé, même en 1280 × 720. Clic sur une ligne = recrutement (prix confirmé).
+static func _fenetre_liste_candidats(ctx: Dictionary, titre: String, candidats: Array, avec_centre: bool) -> void:
+	var nom_f := "CentresCandidatsFenetre"
+	var t := 20
+	var l_nom := 0.0
+	var l_centre := 0.0
+	var l_pos := 0.0
+	var l_pot := 0.0
+	var l_prix := 0.0
+	for p: Dictionary in candidats:
+		l_nom = maxf(l_nom, V.largeur(str(p.name), t, true, 600))
+		if avec_centre: l_centre = maxf(l_centre, V.largeur(str(p.get("centre", "")), 18, true, 600))
+		l_pos = maxf(l_pos, R.largeur(str(p.get("pos", "")), 18, 700))
+		l_pot = maxf(l_pot, R.largeur(V.potentiel_txt(p), 22, 800) + 6.0)
+		l_prix = maxf(l_prix, R.largeur(V.euros(p.get("fee", 0)), 18, 700))
+	var ecart := 28.0
+	var interieur := 56.0 + l_nom + ecart + (l_centre + ecart if avec_centre else 0.0) + l_pos + ecart + l_pot + ecart + l_prix + 16.0
+	var L := clampf(interieur + 66.0, 760.0, V.LARGEUR - 80.0)
+	var H := 860.0
+	var fond := V.Fenetre.ouvrir(ctx.page, nom_f, titre.to_upper(), "people", L, H)
+	var defile := ScrollContainer.new()
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	fond.add_child(defile)
+	D.place(defile, Rect2(24, 80, L - 48, H - 104))
+	var lignes := VBoxContainer.new()
+	lignes.add_theme_constant_override("separation", C.px(2))
+	lignes.custom_minimum_size.x = C.px(L - 66)
+	defile.add_child(lignes)
+	var lw := L - 66.0
+	for i in candidats.size():
+		var p: Dictionary = candidats[i]
+		var ligne := Button.new()
+		ligne.name = "%sLigne%d" % [nom_f, i]
+		ligne.custom_minimum_size = Vector2(C.px(lw), C.px(C.reach(V.LIGNE + 6.0)))
+		load("res://ui/survol_ligne.gd").appliquer(ligne, false, Color.TRANSPARENT, ctx.app.accent)
+		ligne.accessibility_name = "Recruter " + str(p.name)
+		lignes.add_child(ligne)
+		var hl := C.reach(V.LIGNE + 6.0)
+		var base := hl / 2.0 + 7.0
+		var pt := V.couleur_champ(p, "potential")
+		V.portrait(ligne, Rect2(8, (hl - 36) / 2.0, 36, 36), p, pt, true).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var x := 56.0
+		D.text(ligne, x, base, str(p.name), t, Charte.IVOIRE, 600, l_nom + 4, HORIZONTAL_ALIGNMENT_LEFT, true).name = "CandidatNom"
+		x += l_nom + ecart
+		if avec_centre:
+			D.text(ligne, x, base, str(p.get("centre", "")), 18, Charte.IVOIRE_2, 600, l_centre + 4, HORIZONTAL_ALIGNMENT_LEFT, true).name = "CandidatCentre"
+			x += l_centre + ecart
+		D.text(ligne, x, base, str(p.get("pos", "")), 18, R.BLEU, 700, l_pos + 4).name = "CandidatPoste"
+		var xd := lw - 16.0
+		D.text(ligne, xd, base, V.euros(p.get("fee", 0)), 18, V.DEPENSE, 700, l_prix + 4, HORIZONTAL_ALIGNMENT_RIGHT).name = "CandidatPrix"
+		xd -= l_prix + ecart
+		V.chiffre(ligne, xd, base + 1, V.potentiel_txt(p), 22, pt, l_pot + 4, HORIZONTAL_ALIGNMENT_RIGHT).name = "CandidatPotentiel"
+		for n: Node in ligne.get_children():
+			if n is Control: (n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ligne.pressed.connect(func():
+			V.Fenetre.fermer(ctx.page, nom_f)
+			_recruter(ctx, p))
 
 # --- Candidats et bande des chiffres -----------------------------------------------------------------------------------
 static func _candidats(centres: Array) -> Array:
@@ -410,34 +567,36 @@ static func _grille_candidats(st: Dictionary, parent: Control, zone: Rect2, cand
 	var montres := mini(candidats.size(), 8)
 	for i in montres:
 		var x := zone.position.x + (i % 4) * (cw + 8.0)
-		var y := zone.position.y + 40.0 + floori(i / 4.0) * 52.0
+		var y := zone.position.y + 40.0 + floori(i / 4.0) * PAS_CARTE
 		if i == 7 and candidats.size() > 8:
-			var plus := V.zone_cliquable(parent, Rect2(x, y, cw, C.reach(46.0)), func(): _fenetre_tous(ctx, candidats), "CentresCandidatsTous", "Tous les candidats", 10)
+			var plus := V.zone_cliquable(parent, Rect2(x, y, cw, H_CARTE), func(): _fenetre_tous(ctx, candidats), "CentresCandidatsTous", "Tous les candidats", 10)
 			(plus.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = Charte.PANNEAU_2
-			D.text(plus, 0, 31, "+ %d" % (candidats.size() - 7), 23, Charte.IVOIRE, 800, cw, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			D.text(plus, cw / 2.0, H_CARTE / 2.0 + 9.0, "+ %d" % (candidats.size() - 7), 24, Charte.IVOIRE, 800, cw - 20, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 			break
 		var p: Dictionary = candidats[i]
 		var pt := V.couleur_champ(p, "potential")
-		var b := V.zone_cliquable(parent, Rect2(x, y, cw, C.reach(46.0)), func(): _recruter(ctx, p), "CentresCandidat%d" % i, "Recruter " + str(p.name), 10)
+		var b := V.zone_cliquable(parent, Rect2(x, y, cw, H_CARTE), func(): _recruter(ctx, p), "CentresCandidat%d" % i, "Recruter " + str(p.name), 10)
 		(b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = Charte.PANNEAU_2
-		V.portrait(b, Rect2(6, 5, 36, 36), p, pt, true)
+		# Petite fenêtre (1280) : sans visage, la place va au nom (police déjà au plancher).
+		var xt := 12.0 if C.dense() else 54.0
+		if not C.dense(): V.portrait(b, Rect2(6, (H_CARTE - 40) / 2.0, 40, 40), p, pt, true)
+		# Deux lignes : le nom en entier, puis le poste et le prix ; le potentiel à droite.
 		var pot := V.potentiel_txt(p)
-		var lpot := R.largeur(pot, 24, 800)
-		var prix := V.euros(p.get("fee", 0))
-		var lprix := R.largeur(prix, 16, 700)
-		var nom := D.text(b, 50, 30, str(p.name), 18, Charte.IVOIRE, 600, cw - 50 - lprix - lpot - 30, HORIZONTAL_ALIGNMENT_LEFT, true)
-		nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var lpot := R.largeur(pot, 26, 800) + 6.0
+		var wn := cw - xt - lpot - 22.0
+		var nom := D.text(b, xt, 27, str(p.name), _taille(str(p.name), 19, wn, true, 600, 14), Charte.IVOIRE, 600, wn, HORIZONTAL_ALIGNMENT_LEFT, true)
+		nom.name = "CentresCandidatNom"
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(b, cw - lpot - 16 - lprix - 8, 29, prix, 16, V.DEPENSE, 700, lprix + 4).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		V.chiffre(b, cw - lpot - 10, 32, pot, 24, pt, lpot + 4)
+		var prix := V.euros(p.get("fee", 0))
+		var lprix := R.largeur(prix, 15, 700)
+		var poste := D.text(b, xt, 52, str(p.get("pos", "")), 15, R.BLEU, 700, wn - lprix - 10)
+		poste.name = "CentresCandidatPoste"
+		poste.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.text(b, xt + wn, 52, prix, 15, V.DEPENSE, 700, lprix + 4, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		V.chiffre(b, cw - 10, H_CARTE / 2.0 + 10.0, pot, 26, pt, lpot + 4, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 static func _fenetre_tous(ctx: Dictionary, candidats: Array) -> void:
-	var elements: Array = []
-	for p: Dictionary in candidats:
-		elements.append({"id": str(p.id), "libelle": str(p.name), "sous": "%s · %s · pot. %s · %s" % [p.centre, p.pos, V.potentiel_txt(p), V.euros(p.get("fee", 0))], "couleur": V.couleur_champ(p, "potential")})
-	V.fenetre_liste(ctx, "CentresCandidatsFenetre", "Candidats", "people", elements, func(id: Variant):
-		for p: Dictionary in candidats:
-			if str(p.id) == str(id): _recruter(ctx, p))
+	_fenetre_liste_candidats(ctx, "Candidats", candidats, true)
 
 ## Bande du bas : candidats (visages ou silhouettes), prix d'une observation, centres observés, enveloppe.
 static func _bande(st: Dictionary, parent: Control, y: float, h: float, candidats: Array) -> void:

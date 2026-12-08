@@ -36,3 +36,29 @@ test('Centre › Centres : carte du monde déplaçable et registre par pays', { 
     console.log('Captures : ' + sortie);
   } finally { fs.rmSync(profil, { recursive: true, force: true }); }
 });
+
+// Division d'un centre = division courante de son club (montées et descentes), pas celle du registre de départ
+// (vérificateur du 08/12/2026 : 6 centres faux en saison 2, graine 7). Sans Godot : projection du vrai moteur.
+test('Centre › Centres : division courante après une montée et une descente', { timeout: 300000 }, () => {
+  const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-centres-div-'));
+  try {
+    const jeu = M.ouvrir({ dataDir: profil, testVm: true, mandatoryPress: false });
+    try {
+      let model = M.creer(jeu, 102);
+      model = jeu.call('academy_activate', { ...model.clubLife.academyPathways.context, confirmed: true });
+      const vm = jeu.bridge.vm;
+      // Échange un club de l'Élite et un club de l'Accession (hors club du joueur), comme une montée / descente.
+      const echange = vm.run(`(()=>{const L=S.worldMode.leagues,a=L.elite.members.find(id=>id!==S.club),b=L.accession.members.find(id=>id!==S.club);
+        L.elite.members[L.elite.members.indexOf(a)]=b;L.accession.members[L.accession.members.indexOf(b)]=a;return [a,b];})()`);
+      model = jeu.call('snapshot');
+      const centres = model.clubLife.academyPathways.centers;
+      const ligue = id => (centres.find(c => c.clubId === id) || {}).league;
+      assert.equal(ligue(echange[0]), 'accession', 'club descendu : centre en Accession');
+      assert.equal(ligue(echange[1]), 'elite', 'club monté : centre en Élite');
+      for (const c of centres.filter(c => c.clubId != null && c.league)) {
+        const courante = vm.run(`CDWorldCareer.leagueId(S,${JSON.stringify(c.clubId)})`);
+        if (courante !== 'guest') assert.equal(c.league, courante, 'division courante du centre ' + c.name);
+      }
+    } finally { jeu.fermer(); }
+  } finally { fs.rmSync(profil, { recursive: true, force: true }); }
+});
