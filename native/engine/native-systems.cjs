@@ -107,6 +107,7 @@ function bootstrap(){
  const CDMatchNotes=nativeSystems.domain('matchNotes');
  const CDYouthDevelopment=nativeSystems.domain('youthDevelopment');
  const CDJiff=nativeSystems.domain('jiff');
+ const CDDiscipline=nativeSystems.domain('discipline');
  const CDYouthNational=nativeSystems.domain('youthNational');
  // Suivi du centre : le chantier des compétitions de jeunes s'y branche par CDAcademyFollowUp.connect().
  const CDAcademyFollowUp=nativeSystems.domain('academyFollowUp');
@@ -202,6 +203,10 @@ domains.blessuresSaison=require('./blessures-saison.cjs');
 domains.memoireClub=require('./memoire-club.cjs');
 // Relevé des records du club (lecture seule : mémoire du club + saison en cours), assemblé côté worker : native/engine/records-club-etat.cjs.
 domains.recordsClubReleve=require('./records-club-etat.cjs');
+// Suspensions après carton, carrières nouvelles (S.suspensionsCartons) : native/engine/suspensions.cjs.
+domains.discipline=require('./suspensions.cjs');
+// Santé lisible : niveau de risque, raisons et dossier des blessés, lecture pure (native/engine/sante-lisible.cjs).
+domains.santeLisible=require('./sante-lisible.cjs');
 const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
 const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');

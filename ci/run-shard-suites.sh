@@ -380,6 +380,9 @@ budget() {
     # (03 et 07/12/2026). reprise-journal-banc-mele-strict : 92 à 98 s en local, coupée à 180 s en CI (Suites 4/17, run
     # 47789903521). Budget ≈ 3 fois, contrôles inchangés.
     tests/reprise-journal-banc-marque.cjs|tests/reprise-journal-banc-mele.cjs|tests/reprise-journal-banc-mele-strict.cjs) echo 420s ;;
+    # Composition « Manuel » (carrière Monde) : 96 à 160 s en CI sur le 07/12/2026 selon le runner, coupée à 180 s sur main
+    # (run 47895509863, runner 1,6 fois plus lent sur toutes les suites du lot). Budget ≈ 2 fois ce cas, contrôles inchangés.
+    tests/feuille-fm.cjs) echo 420s ;;
     *) echo 180s ;;
   esac
 }

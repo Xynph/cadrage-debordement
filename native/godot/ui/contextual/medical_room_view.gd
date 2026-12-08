@@ -358,7 +358,7 @@ func _ligne(player: Dictionary, rang: int) -> Button:
 	var charge: Variant = _charge(player)
 	row.add_child(_chiffre("%d" % roundi(float(charge)) if charge != null else "—", Visuels.couleur_charge(float(charge)) if charge != null else Charte.IVOIRE_3, 64))
 	var semaines := int(player.get("injury", 0))
-	row.add_child(_chiffre("%d SEM." % semaines if semaines > 0 else "—", Charte.PERTE if semaines > 0 else Charte.IVOIRE_3, 74))
+	row.add_child(_chiffre(preload("res://ui/club_mail.gd").duree_blessure(player, "%d SEM." % semaines).trim_prefix("retour ") if semaines > 0 else "—", Charte.PERTE if semaines > 0 else Charte.IVOIRE_3, 74))
 	var suivi := HBoxContainer.new()
 	suivi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	suivi.custom_minimum_size.x = px(124)
@@ -463,7 +463,7 @@ func _dossier(parent: Control) -> void:
 		var pastille := Button.new()
 		pastille.name = "MedicalInjuryChip"
 		var nature := str(preload("res://ui/club_mail.gd").injury_label(app.model, player))
-		pastille.text = "✚  %s · %d SEM." % [nature.to_upper() if not nature.is_empty() else "BLESSÉ", injury]
+		pastille.text = "✚  %s · %s" % [nature.to_upper() if not nature.is_empty() else "BLESSÉ", preload("res://ui/club_mail.gd").duree_blessure(player, "%d SEM." % injury).to_upper()]
 		pastille.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		pastille.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		pastille.custom_minimum_size.y = px(24)
@@ -482,7 +482,7 @@ func _dossier(parent: Control) -> void:
 	if cond is int or cond is float: _tuile(tuiles, "CONDITION", "%d" % roundi(float(cond)), Visuels.couleur_condition(float(cond)), float(cond))
 	var charge: Variant = _charge(player)
 	if charge != null: _tuile(tuiles, "CHARGE", "%d" % roundi(float(charge)), Visuels.couleur_charge(float(charge)), float(charge))
-	_tuile(tuiles, "RETOUR", "%d SEM." % injury if injury > 0 else "APTE", Charte.PERTE if injury > 0 else Charte.GAIN, -1.0)
+	_tuile(tuiles, "RETOUR", preload("res://ui/club_mail.gd").duree_blessure(player, "%d SEM." % injury).trim_prefix("retour ") if injury > 0 else "APTE", Charte.PERTE if injury > 0 else Charte.GAIN, -1.0)
 	var etats := S.G.h(px(6))
 	list.add_child(etats)
 	# Étape médicale seulement : la charge prévue a sa propre pastille juste après.

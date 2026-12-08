@@ -6,6 +6,7 @@ extends RefCounted
 ## le glisser (aperçu, pastille de dépôt, panneau « Hors groupe ») et le visage de moral. Clics et touches (Espace
 ## prendre / poser, Suppr libérer, I carte joueur, Maj+Entrée fiche) : tactics_canvas.gd.
 ## Exemple : `Vertical.build(app, page, choisir, clavier, avis, bleus, 1301.0)`.
+const Sante = preload("res://ui/pastilles_sante.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -244,7 +245,11 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 		if info_dessous: Carte.deplacer_info(nom, Vector2(x, y + 12 - cote_info / 2.0) * C.density - nom.position)
 		var d := 48.0
 		Poste.poser(bouton, Rect2(w / 2.0 + 8.0, (cote - d / 1.6) / 2.0 + 2.0, d, d / 1.6), note, familiarite, "TacticsPositionRating%02d" % (slot + 1), false, true, false, marque)
+		# Santé : UNE seule pastille au plus, à gauche du portrait (sous le repère d'avis du staff).
+		Sante.une(app, bouton, maxf(2.0, px - Sante.taille().x + 8.0), 28.0 if avis.has(slot) else 6.0, person)
+		var sante := Sante.etats(app, person)
 		accessible += "%s · %s" % [str(person.get("name", "")), Poste.accessible(note, familiarite)]
+		if not sante.is_empty(): accessible += " · " + Sante.mot(sante[0]).to_lower()
 		if not texte_forme.is_empty(): accessible += " · condition " + texte_forme
 		if palier != null: accessible += " · moral : " + mot_moral(int(palier)).to_lower()
 	if avis.has(slot):

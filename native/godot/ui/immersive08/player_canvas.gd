@@ -694,7 +694,7 @@ static func _health(card:Panel,app:Control,player:Dictionary) -> void:
 	D.line(card,Vector2(24,175),Vector2(538,175))
 	var available := "Disponible pour le groupe"
 	var dispo := Commune.disponibilite(app, player, "squad")
-	if injury > 0: available = preload("res://ui/club_mail.gd").injury_label(app.model, player)+" · "+G.n(injury)+" sem."
+	if injury > 0: available = preload("res://ui/club_mail.gd").injury_label(app.model, player)+" · "+preload("res://ui/club_mail.gd").duree_blessure(player, G.n(injury)+" sem.")
 	elif dispo.etat == "suspendu": available = str(dispo.texte)
 	elif recovering: available = "En reprise"
 	D.text(card,24,222,available,29,C.ALERT if injury>0 or dispo.etat == "suspendu" else C.GOLD if recovering else C.MINT,700,514).name = "PlayerAvailability"

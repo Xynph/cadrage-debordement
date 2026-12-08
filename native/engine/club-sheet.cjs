@@ -414,6 +414,7 @@ function factory(){
    // Faits du joueur (nationalité, sélections, taille, poids) : projetés comme sur les autres écrans, pas portés par le joueur.
    const f=qa.playerFacts||p.playerFacts||{};
    return {...ligneNiveau(p,qa),
+    ...(p.commotion?.protocole?{commotion:{retour:p.commotion.protocole.retour,enCours:true}}:{}),
     injury:Number(p.injury)||0,suspension:Number(p.suspension)||0,contractEnd:p.contractEnd??null,salary:p.salary??null,
     nationality:f.nationality??p.lnrNationality??null,flagCode:f.flagCode??null,seniorCaps:f.seniorCaps??null,seniorNationName:f.seniorNationName??null,onInternationalDuty:!!f.onInternationalDuty,
     appearanceId:p.appearanceId??null,appearanceBuild:p.appearanceBuild??null,appearanceBankVersion:p.appearanceBankVersion??null,portraitPath:p.portraitPath??null,
