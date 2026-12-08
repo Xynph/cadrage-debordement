@@ -238,7 +238,9 @@ static func _send_queued_action(m: Control) -> void:
 		for key: String in ["attack", "defense"]:
 			if tactics.has(key): next.payload[key] = tactics[key]
 	if next.has("mail_navigation_revision"): m.set_meta("club_mail_reply_navigation", next.mail_navigation_revision)
+	m.set_meta("envoi_de_file", true)
 	m._command(next.command, next.payload, next.get("target_route", ""))
+	m.remove_meta("envoi_de_file")
 
 static func _roles_after_refusal(model: Dictionary, queued: Dictionary) -> Array[Dictionary]:
 	var roles := TacticsRoles.view(model)
@@ -281,8 +283,25 @@ static func decision_due(value: Dictionary, ok: bool) -> bool:
 	if ok and advance is Dictionary and advance.get("stop") is Dictionary and str(advance.stop.get("kind", "")) == "decision": return true
 	return not ok and not (value.get("clubLife", {}).get("reprise", {}).get("due", []) as Array).is_empty()
 
+## Réponse à une demande discrète (consignes « Express » du direct) : le modèle suit, sans toucher à l'attente, à la
+## commande en cours ni à la file. Une décision du joueur déjà affichée d'avance reste affichée.
+static func recevoir_discret(m: Control, erreur: String) -> void:
+	if m.closing or m.bridge.model.is_empty(): return
+	# Refus du moteur : le message habituel (la pastille s'éteint avec le modèle).
+	if not erreur.is_empty(): refuse_action(m, erreur)
+	var value: Dictionary = m.bridge.model
+	if not m.optimistic_edits.is_empty(): value = Optimistic.apply(value, m.optimistic_edits)
+	if m.queued_action.get("optimistic") is Array: value = Optimistic.apply(value, m.queued_action.optimistic)
+	m.model = value
+	if is_instance_valid(m.match_screen): m.match_screen.update_frame(m.model)
+
 static func send_command(m: Control, command: String, payload: Dictionary, target_route: String) -> bool:
 	if m.closing: return false
+	# Consigne réglée à la main : l'envoi « Express » encore à faire sur cet axe est retiré (l'ordre des clics fait foi).
+	# Au clic seulement : un ordre repris dans la file a déjà été compté, le recompter effacerait un choix plus récent.
+	var express: Variant = m.management_ui.get("match_express")
+	if express is Dictionary and not m.has_meta("envoi_de_file"):
+		load("res://ui/contextual/match_consignes_express.gd").action_du_joueur(express, command, payload)
 	if m.connection_error or m.bridge.child_pid <= 0 or m.bridge._stopping:
 		if command == "league_benchmark": m.management_ui.erase("league_benchmark_requested")
 		return false
