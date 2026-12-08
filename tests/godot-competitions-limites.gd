@@ -121,7 +121,9 @@ func verifier_archives(juillet: Dictionary) -> void:
 
 func verifier_stats(pro_d2: Dictionary) -> void:
 	var app := construire(pro_d2, "elite", "stats")
-	verifier(texte_affiche(app.find_child("StandingsContext", true, false), "Club non engagé"), "Le club de Pro D2 n’est pas engagé en élite")
-	var chiffres := app.find_child("CompetitionLeagueStats", true, false)
-	verifier(texte_affiche(chiffres, "Points marqués") and texte_affiche(chiffres, "36"), "Le bilan conserve les 36 points marqués en élite")
+	# Statistiques (07/12/2026) : club non engagé en élite → bandeau sans blason du club, chiffres de la ligue gardés.
+	var bandeau := app.find_child("StatsBandeauClub", true, false)
+	verifier(bandeau != null and bandeau.find_child("StatsBandeauNom", true, false) == null, "Le club de Pro D2 n’est pas engagé en élite")
+	var points := app.find_child("StatsLigue_points", true, false) as Label
+	verifier(points != null and points.text == "36", "Le bilan conserve les 36 points marqués en élite")
 	app.free()
