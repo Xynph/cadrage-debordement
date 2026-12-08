@@ -67,12 +67,15 @@ func plus_petits(noeud: Node) -> Dictionary:
 		if cote < cible[0]: cible = [cote, str(b.name)]
 	return {"texte": texte, "cible": cible}
 
-## Textes du registre et des étiquettes qui ne tiennent pas dans leur boîte (points de suspension exceptés).
+## Textes qui ne tiennent pas dans leur boîte, points de suspension compris (un « … » est un texte coupé).
 func coupes(noeud: Node) -> Array[String]:
 	var l: Array[String] = []
 	for n: Node in noeud.find_children("*", "Label", true, false):
 		var t := n as Label
-		if not t.is_visible_in_tree() or t.text.is_empty() or t.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS: continue
+		if not t.is_visible_in_tree() or t.text.is_empty(): continue
+		# Ligne masquée par le défilement de sa liste : hors de la vue.
+		var defile := t.get_parent().get_parent().get_parent() as ScrollContainer if t.get_parent() != null and t.get_parent().get_parent() != null else null
+		if defile != null and not defile.get_global_rect().grow(1).encloses(t.get_global_rect()): continue
 		var w := t.get_theme_font("font").get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
 		if w > t.size.x + 1.0: l.append("%s (%d/%d)" % [t.text.left(24), int(w), int(t.size.x)])
 	return l
@@ -168,6 +171,15 @@ func controler(taille: Vector2i) -> void:
 			var n := h / ligne.size.y
 			mesure.lignes = snappedf(n, .01)
 			verifier(absf(n - roundf(n)) < .05 and n >= 4, cle + " : liste d'un nombre entier de lignes (%s)" % snappedf(n, .01))
+			# Molette : la liste s'arrête sur une ligne entière (jamais une ligne coupée en haut).
+			var barre := liste.get_v_scroll_bar()
+			if barre.max_value - barre.page > ligne.size.y * 2:
+				barre.value = ligne.size.y * 1.3
+				await poser(2)
+				var r := float(liste.scroll_vertical) / ligne.size.y
+				verifier(absf(r - roundf(r)) < .06, cle + " : défilement arrêté sur une ligne entière (%s)" % snappedf(r, .01))
+				barre.value = 0
+				await poser(2)
 	await poser(30)
 	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
 		verifier(root.get_texture().get_image().save_png(sortie.path_join("centres-%s.png" % cle)) == OK, "capture " + cle)
@@ -211,6 +223,41 @@ func observer() -> void:
 	var tab := app.find_child("CentreVisuel", true, false) as Control
 	verifier(tab != null and str(tab.get_meta("onglet", "")) == "Centres", "on reste sur l'onglet Centres après l'observation")
 
+## Candidats sous la carte et leur petite fenêtre : rien de coupé, le poste visible, « + n » centré.
+func controler_candidats(cle: String) -> void:
+	var v := app.find_child("CentreVisuel", true, false) as Control
+	var cartes: Array = v.find_children("CentresCandidat*", "Button", true, false) if v != null else []
+	verifier(not cartes.is_empty(), cle + " : cartes des candidats")
+	for b: Control in cartes:
+		var c := coupes(b)
+		verifier(c.is_empty(), "%s : texte coupé sur %s : %s" % [cle, b.name, ", ".join(c)])
+		if str(b.name) == "CentresCandidatsTous":
+			var t := b.find_children("*", "Label", true, false)[0] as Label
+			verifier(absf(t.get_global_rect().get_center().x - b.get_global_rect().get_center().x) < 3.0, cle + " : « + n » centré")
+		else:
+			var poste := b.find_child("CentresCandidatPoste", true, false) as Label
+			verifier(poste != null and not poste.text.strip_edges().is_empty(), cle + " : poste du candidat sur " + str(b.name))
+	# Petite fenêtre : tous les candidats si « + n », sinon ceux du centre observé (clic sur sa ligne).
+	var ouvrir: Button = v.find_child("CentresCandidatsTous", true, false) as Button
+	if ouvrir == null:
+		for n: Node in v.find_children("CentreLigne_*", "Button", true, false):
+			for c: Dictionary in app.model.clubLife.academyPathways.centers:
+				if c.scouted and str(c.id).validate_node_name() == str(n.name).trim_prefix("CentreLigne_"): ouvrir = n
+	verifier(ouvrir != null, cle + " : accès à la fenêtre des candidats")
+	if ouvrir == null: return
+	ouvrir.pressed.emit(); await poser(8)
+	var f := app.find_child("CentresCandidatsFenetre", true, false) as Control
+	verifier(f != null, cle + " : fenêtre des candidats")
+	if f == null: return
+	verifier(Rect2(Vector2.ZERO, Vector2(root.size)).grow(1).encloses(f.get_global_rect()), cle + " : fenêtre entière à l'écran")
+	var c2 := coupes(f)
+	verifier(c2.is_empty(), cle + " : textes coupés dans la fenêtre des candidats : " + ", ".join(c2))
+	verifier(f.find_child("CandidatPoste", true, false) != null and f.find_child("CandidatPotentiel", true, false) != null and f.find_child("CandidatPrix", true, false) != null, cle + " : poste, potentiel et prix dans la fenêtre")
+	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
+		root.get_texture().get_image().save_png(sortie.path_join("centres-fenetre-%s.png" % cle))
+	load("res://ui/immersive08/fenetre_visuelle.gd").fermer(app, "CentresCandidatsFenetre")
+	await poser(6)
+
 func executer() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
@@ -225,6 +272,7 @@ func executer() -> void:
 		await ouvrir_onglet(); await poser(30)
 		if DisplayServer.get_name() != "headless" and not sortie.is_empty():
 			root.get_texture().get_image().save_png(sortie.path_join("centres-observe-%dx%d.png" % [taille.x, taille.y]))
+		await controler_candidats("%dx%d" % [taille.x, taille.y])
 	print("CENTRES ", JSON.stringify({"controles": controles, "mesures": mesures, "failures": echecs}))
 	app.closing = true
 	app.bridge.stop()

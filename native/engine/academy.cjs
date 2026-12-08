@@ -21,7 +21,8 @@ function factory(){
  function juniorResults(s,cat='E'){return worldTopology(s)?youthMatches()?.ownResults(s,cat)||[]:[];}
  // Union du club joué (pays du registre mondial) : ses filières « nationales » n'exigent pas d'autorisation internationale.
  // Identité affichée d'un centre du Monde (onglet Centres, carte du monde) : pays, championnat et couleurs du club. Lecture seule.
- function centerIdentities(s){const rows=new Map((typeof CDWorldEditions!=='undefined'?CDWorldEditions.forState(s)?.registry?.clubs||[]:[]).map(r=>[r.id,r]));return id=>{const r=rows.get(id)||{},c=s.clubs[id]||{};return {country:typeof r.country==='string'?r.country:null,league:r.leagueId??null,abbr:c.abbr??r.abbr??null,color:c.color??r.color??null,color2:r.color2??null};};}
+ function ligueCourante(s,id){if(typeof CDWorldCareer==='undefined')return null;try{const lg=CDWorldCareer.leagueId(s,id);return lg&&lg!=='guest'?lg:null;}catch{return null;}}
+ function centerIdentities(s){const rows=new Map((typeof CDWorldEditions!=='undefined'?CDWorldEditions.forState(s)?.registry?.clubs||[]:[]).map(r=>[r.id,r]));return id=>{const r=rows.get(id)||{},c=s.clubs[id]||{};return {country:typeof r.country==='string'?r.country:null,league:ligueCourante(s,id)??r.leagueId??null,abbr:c.abbr??r.abbr??null,color:c.color??r.color??null,color2:r.color2??null};};}
  function homeUnion(s){if(!world(s))return 'FR';const row=typeof CDWorldEditions!=='undefined'?CDWorldEditions.forState(s)?.registry?.clubs?.find(c=>c.id===s.club):null;return typeof row?.country==='string'&&/^[A-Z]{2}$/.test(row.country)?row.country:'FR';}
  function migrate(s){if(!worldTopology(s)||keys.every(k=>s[k]!==undefined)&&MODES.includes(s.nativeAcademy.mode))return;if(!MODES.includes(s.nativeAcademy.mode))s.nativeAcademy.mode='equilibre';ensureOffice(s);}
  // Prix indexés sur les moyens du club (caisse de début de saison, sinon caisse) : 4 M€ = prix historiques ; borne basse
