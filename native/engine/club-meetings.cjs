@@ -21,10 +21,11 @@ module.exports={
   const readCommands=['snapshot','export','save','load','import','shutdown','list_profiles','profile_list'];
   // Réglages de présentation des packs d'identités : ni temps, ni effectif, ni finances, ni décision de club.
   // Ils restent possibles pendant un rendez-vous ; le pack n'est appliqué qu'à l'affichage (voir docs/packs-pendant-un-rendez-vous.md).
-  // Suivre un club (fiche club) : simple préférence de lecture, permise pendant un rendez-vous.
+  // Suivre un club (fiche club) ou un joueur d'un autre club (marché entre clubs) : simple préférence de lecture, permise
+  // pendant un rendez-vous.
   // Choix d'un contrat sur le récap de saison : une intention appliquée à « Nouvelle saison ». La scène est en plein
   // écran : ce choix ne doit ni attendre un rendez-vous ni en faire naître un qu'on ne pourrait pas ouvrir d'ici.
-  const presentationCommands=['pack_inspect','pack_install','pack_select','club_follow','recap_contract'];
+  const presentationCommands=['pack_inspect','pack_install','pack_select','club_follow','recap_contract','interclub_follow'];
   const passive=command=>readCommands.includes(command)||presentationCommands.includes(command);
   // Refus d'une action pendant un rendez-vous obligatoire : nommer CE rendez-vous et dire où le trouver (recette native
   // du 16/11/2026 : le message générique laissait le joueur sans piste en début de carrière).

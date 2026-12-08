@@ -37,6 +37,8 @@ const UNTOUCHED = Object.freeze({
   set_intensite_auto: NONE,
   club_meeting_ack: NONE, club_meeting_continue: NONE, pause: NONE, match_talk_decide: NONE, match_incident_choice: NONE,
   manager_recruitment_watch: NONE, regen_shortlist: NONE,
+  // Joueur d'un autre club suivi depuis le marché entre clubs (interclub-market.cjs) : S.interclubSuivis seulement.
+  interclub_follow: NONE,
   // Rallonge du conseil (budget-transferts.cjs) : budgetTransferts, confiance et nouvelles (sections légères).
   transfer_budget_extension: NONE,
   // Séance d'un jour remplacée (calendar-planning.cjs swapSession) : planning des entraînements (section légère).
