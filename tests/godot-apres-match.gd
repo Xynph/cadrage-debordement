@@ -182,7 +182,7 @@ func run() -> void:
 	var bonus := ecran.find_child("ApresMatchBonus", true, false)
 	check(bonus != null and bonus.find_children("*", "Label", true, false).any(func(l: Label): return l.text == "1 – 1"), "Bandeau : bonus de la journée des deux clubs (1 – 1)")
 	var forme_nous := ecran.find_child("ApresMatchForme", true, false)
-	check(forme_nous != null and forme_nous.find_children("ApresMatchPastille*", "Control", true, false).size() == 5, "Bandeau : forme de notre club, cinq pastilles")
+	check(forme_nous != null and forme_nous.get_children().filter(func(n: Node): return n is PanelContainer and n.find_child("FondPastille", true, false) != null).size() == 5, "Bandeau : forme de notre club, cinq pastilles")
 	check(ecran.find_child("ApresMatchHomme", true, false) != null and ecran.find_child("ApresMatchHomme", true, false).find_child("PastilleNote", true, false) != null, "Bandeau : homme du match et sa note")
 	check(ecran.find_child("ApresMatchDepartage", true, false) == null, "Match de championnat gagné au score : aucun mot de départage")
 	var bandeau := ecran.find_child("ApresMatchBandeau", true, false) as Control
