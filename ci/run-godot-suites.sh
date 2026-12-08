@@ -126,6 +126,11 @@ declare -A suite_limits=(
   # Pont natif en carrière Monde (deux workers jumeaux, un match délégué, exports de ~20 Mo) puis le vrai pont Godot ;
   # 151 s mesurées sur le PC de Léo le 16/11/2026 (Windows, Godot 4.7.2).
   [tests/godot-engine.cjs]=600
+  # Histoire du club : carrière Monde côté Node puis Godot à trois résolutions ; Records verts à 286 s sur 300 sur runner,
+  # puis coupés à 300 s (08/12). Limite ≈ 2 à 3 fois la mesure, assertions inchangées.
+  [tests/godot-club-records.cjs]=900
+  [tests/godot-club-legendes.cjs]=900
+  [tests/godot-club-devenus.cjs]=900
 )
 # Suites INFORMATIVES : exécutées et journalisées, mais un échec n'empêche pas le job (avertissement + ligne
 # « informatif » dans le résumé). Une suite n'y reste que tant qu'elle est instable ; à retirer dès qu'elle est stabilisée.
