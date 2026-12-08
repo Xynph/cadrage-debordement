@@ -200,6 +200,8 @@ budget() {
     # 23/11/2026 : 323 s en local sur main, 352 s avec les arrêts de jeu (PR #1216) ; 480 s dépassées en CI (Suites 1/10) ; budget ≈ 2,5 fois.
     # 27/11/2026 : aile faible sur 1000 matchs (accord de Léo) : 520 s en local à vide ; 900 s ne laissaient plus que 1,7 fois ; budget ≈ 3 fois.
     tests/match-pilotage.cjs) echo 1500s ;;
+    # Équilibre des consignes (07/12/2026) : carrière Monde + 8 séries de 48 matchs, ~150 s en local ; budget ≈ 3 fois.
+    tests/match-equilibre-consignes.cjs) echo 480s ;;
     # Cris à un joueur et permutation des ailes (idée FM27 n° 34) : carrière Monde + 5 séries de 300 matchs, ~150 s en local.
     tests/match-cris-joueur.cjs) echo 480s ;;
     # Dilemmes rugby (#925, 18/11/2026) : la presse rapide en carrière Monde passe de 149 à 172 s en local (commotions, doublons, relâchement
