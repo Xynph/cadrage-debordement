@@ -1,7 +1,7 @@
 extends Control
 ## Calendrier d'un mois, composant réutilisable (Compétitions › Calendrier, puis entraînement) : grille de jours et pastilles
 ## de match, de séance ou de rendez-vous. Il ne lit aucune donnée du jeu : l'appelant fournit tout à `configurer`, place le
-## composant AVANT de le configurer (la taille décide du nombre de pastilles par case) et écoute `jour_clique`.
+## composant AVANT de le configurer (la taille décide du nombre de pastilles par cellule) et écoute `jour_clique`.
 ## Pastille : {"genre": "match"|"seance"|"rdv", "titre", "detail", "couleur": Color, "texture": Texture2D, "ecusson": Control}.
 signal jour_clique(date: String)
 
@@ -57,10 +57,10 @@ func _dessiner() -> void:
 	for numero in range(1, nombre + 1):
 		var date := "%s-%02d" % [mois, numero]
 		var place := debut + numero - 1
-		var case := _case(date, numero, Vector2(largeur, hauteur))
-		add_child(case)
-		case.position = Vector2((place % 7) * (largeur + ecart), entete + floori(place / 7.0) * (hauteur + ecart))
-		case.size = Vector2(largeur, hauteur)
+		var cellule := _case(date, numero, Vector2(largeur, hauteur))
+		add_child(cellule)
+		cellule.position = Vector2((place % 7) * (largeur + ecart), entete + floori(place / 7.0) * (hauteur + ecart))
+		cellule.size = Vector2(largeur, hauteur)
 
 func _texte(valeur: String, taille: float, couleur: Color, poids: int) -> Label:
 	var label := Label.new()
@@ -76,16 +76,16 @@ func _texte(valeur: String, taille: float, couleur: Color, poids: int) -> Label:
 
 func _case(date: String, numero: int, taille: Vector2) -> Button:
 	var pastilles: Array = jours.get(date, [])
-	var case := Button.new()
-	case.name = "Jour_" + date
-	case.clip_contents = true
-	case.set_meta("date", date)
-	case.set_meta("immersive_style_applied", true)
-	case.set_meta("pastilles", pastilles.size())
-	case.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var cellule := Button.new()
+	cellule.name = "Jour_" + date
+	cellule.clip_contents = true
+	cellule.set_meta("date", date)
+	cellule.set_meta("immersive_style_applied", true)
+	cellule.set_meta("pastilles", pastilles.size())
+	cellule.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var mots := PackedStringArray([date.substr(8, 2) + "/" + date.substr(5, 2)])
 	for p: Dictionary in pastilles: mots.append(("%s %s" % [p.get("titre", ""), p.get("detail", "")]).strip_edges())
-	case.accessibility_name = " · ".join(mots)
+	cellule.accessibility_name = " · ".join(mots)
 	var fond := Charte.PANNEAU_2
 	if compact and not pastilles.is_empty(): fond = Charte.PANNEAU_2.lerp(pastilles[0].get("couleur", Charte.IVOIRE), .28)
 	var bord := Color.TRANSPARENT
@@ -98,16 +98,16 @@ func _case(date: String, numero: int, taille: Vector2) -> Button:
 		style.set_corner_radius_all(Charte.RAYON_PETIT)
 		style.border_color = Charte.IVOIRE if look == "focus" else bord
 		if look == "focus" or bord != Color.TRANSPARENT: style.set_border_width_all(maxi(2, C.px(3)))
-		case.add_theme_stylebox_override(look, style)
-	case.pressed.connect(func(): jour_clique.emit(date))
+		cellule.add_theme_stylebox_override(look, style)
+	cellule.pressed.connect(func(): jour_clique.emit(date))
 	var passe := not aujourdhui.is_empty() and date < aujourdhui
 	var chiffre := _texte(str(numero), 18 if compact else 20, Charte.IVOIRE_3 if passe else Charte.IVOIRE, 700)
-	case.add_child(chiffre)
+	cellule.add_child(chiffre)
 	if compact:
 		chiffre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		chiffre.position = Vector2.ZERO
 		chiffre.size = taille
-		return case
+		return cellule
 	var marge := C.px(8)
 	chiffre.position = Vector2(marge, C.px(2))
 	var haut := maxf(C.px(24), C.font_px(20) + 4)
@@ -121,17 +121,17 @@ func _case(date: String, numero: int, taille: Vector2) -> Button:
 		if y + h + suite > taille.y and posees > 0:
 			var plus := _texte("+%d" % reste, 14, Charte.IVOIRE_2, 700)
 			plus.name = "Reste"
-			case.add_child(plus)
+			cellule.add_child(plus)
 			plus.position = Vector2(taille.x - C.px(44), C.px(2))
 			plus.size = Vector2(C.px(40), haut)
 			plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			break
 		var bloc := _pastille(p, Vector2(taille.x - 2 * C.px(5), h))
-		case.add_child(bloc)
+		cellule.add_child(bloc)
 		bloc.position = Vector2(C.px(5), y)
 		y += h + C.px(3)
 		posees += 1
-	return case
+	return cellule
 
 func _hauteur(p: Dictionary) -> int:
 	if str(p.get("genre", "")) == "match": return C.font_px(17) + C.font_px(14) + C.px(12)
