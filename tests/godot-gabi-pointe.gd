@@ -464,17 +464,19 @@ func run() -> void:
 		var zone_g: Control = app.root_content.find_child("GabiBureau", true, false)
 		var carte_apres: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
 		print("GABI_POINTE %s zone=%s premiers pas apres=%s" % [nom, zone_g.get_global_rect() if zone_g else null, carte_apres != null and carte_apres.is_visible_in_tree()])
-		var figure_c: Control = coach._bureau_figure
-		check(is_instance_valid(figure_c) and figure_c.is_visible_in_tree(), nom + " : Gabi en pied au Bureau")
+		# Bureau C2 (choix de Léo du 08/12/2026) : plus de Gabi en pied ; Gabi parle depuis son médaillon du bandeau, que
+		# la bulle vise désormais (mêmes contrôles : pointe, rien de couvert, Gabi non recouvert).
+		check(not is_instance_valid(coach._bureau_figure) or not coach._bureau_figure.is_visible_in_tree(), nom + " : plus de Gabi en pied au Bureau")
+		var figure_c: Control = app.root_content.find_child("GabiBandeau", true, false)
+		check(is_instance_valid(figure_c) and figure_c.is_visible_in_tree(), nom + " : Gabi dans le bandeau du Bureau")
 		if not is_instance_valid(figure_c): continue
 		var figure := figure_c.get_global_rect()
 		# Règle de Léo (02/12/2026) : plus de bulle fixe du conseil, et aucune bulle ouverte d'elle-même en arrivant au Bureau.
 		check(app.find_child("GabiBureauBulle", true, false) == null, nom + " : plus de bulle fixe du conseil au Bureau (seul Gabi)")
 		check(not coach._bulle.visible, nom + " : aucune bulle ouverte d'elle-même au Bureau (%s)" % str(coach._contenu.get("titre", "")))
-		# Les commandes voisines de Gabi sont bien mesurées : tuiles Saison et portraits des cadres.
+		# Les commandes du Bureau sont bien mesurées (plus de tuiles Saison ni de portraits des cadres au Bureau C2).
 		var noms := commandes().map(func(z: Array) -> String: return str(z[0]))
-		check(noms.any(func(s: String) -> bool: return s.begins_with("OfficeSeason")), nom + " : tuiles Saison à l'écran")
-		check(noms.any(func(s: String) -> bool: return s.begins_with("OfficeFormPortrait")), nom + " : portraits des cadres à l'écran")
+		check(noms.any(func(s: String) -> bool: return s.begins_with("OfficeXv")) and noms.any(func(s: String) -> bool: return s.begins_with("OfficeStandingRow_")), nom + " : commandes du Bureau à l'écran")
 		# Vrai clic sur Gabi en pied : sa bulle s'ouvre avec le conseil de la semaine (celui de l'ancienne bulle fixe).
 		await conseil_au_clic(nom, figure)
 		# Bulle ouverte d'un clic sur Gabi, avec le conseil en attente (actions comprises).
@@ -499,7 +501,6 @@ func run() -> void:
 		# autrement ; à 2560 et 1920, le message habituel tient sans rien effacer.
 		var etat: Array = effacables()
 		print("GABI_EFFACE %s habituel %s" % [nom, etat])
-		check(int(etat[0]) > 0, nom + " : portraits et infirmerie du GROUPE effaçables pendant que Gabi parle")
 		if t.x > 1280: check(int(etat[1]) == 0, nom + " : message habituel, rien d'effacé (la bulle tient) " + str(etat))
 		await echap()
 		check(not bulle.visible and menu() == null, nom + " : Échap ferme la bulle, pas de menu")
@@ -516,7 +517,7 @@ func run() -> void:
 				print("GABI_LONG %s %s bulle=%s effaces=%s couvre=%s" % [nom, fermeture, cadre_long, effacables(), sous_long])
 				check(sous_long.is_empty(), "%s message long (%s) : la bulle ne couvre aucun élément cliquable %s" % [nom, fermeture, sous_long])
 				if fermeture == "croix": contrastes(nom + " message long", bulle)
-				check(cadre_long.intersection(coach._bureau_figure.get_global_rect()).get_area() < 1.0, "%s message long : la bulle ne recouvre pas Gabi" % nom)
+				check(cadre_long.intersection(figure).get_area() < 1.0, "%s message long : la bulle ne recouvre pas Gabi" % nom)
 				match fermeture:
 					"croix":
 						(bulle.find_child("GabiBulleFermer", true, false) as Button).emit_signal("pressed"); await settle()
@@ -546,7 +547,7 @@ func run() -> void:
 				if m0 != null: m0.hide(); m0.queue_free(); await settle()
 				if str(app.route) != "Bureau": app._navigate("Bureau"); await settle(10)
 				if coach.expanded: coach.close(); await settle()
-				check(int(effacables()[1]) == 0 and int(effacables()[0]) > 0, "%s : au retour au Bureau (%s), rien ne reste effacé %s" % [nom, fermeture, effacables()])
+				check(int(effacables()[1]) == 0, "%s : au retour au Bureau (%s), rien ne reste effacé %s" % [nom, fermeture, effacables()])
 		# Grand mode : un Échap ferme le guide seulement, le suivant ouvre le menu.
 		coach.open_help(); await settle()
 		check(coach.expanded, nom + " : aide ouverte")

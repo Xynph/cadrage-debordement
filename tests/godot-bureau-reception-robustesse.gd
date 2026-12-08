@@ -3,6 +3,7 @@ extends SceneTree
 const Flow = preload("helpers/contextual_flow.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
+const BureauSocle = preload("res://ui/immersive08/office_bureau_socle.gd")
 
 var app: Control
 var failures: Array[String] = []
@@ -94,7 +95,8 @@ func courrier_du_bureau() -> void:
 	etat.expanded_threads[fil] = false
 	app._navigate("Bureau")
 	await settle()
-	var ordre := Reception.display_order(app)
+	# Bureau C2 : les lettres à répondre passent devant ; les rangs sont ceux de la liste du Bureau.
+	var ordre: Array = BureauSocle.messages_essentiels(app).liste
 	var ids := ["international:" + str(annonce.id), "international:" + str(guide.id)]
 	var index := ordre.find_custom(func(message: Dictionary) -> bool: return message.id in ids)
 	var ouvrir := control("OfficeJournalMessage%d" % (index + 1)) as Button if index >= 0 else null
@@ -137,7 +139,7 @@ func courrier_favori_regroupe() -> void:
 	await settle()
 	var ids := Reception.display_order(app).map(func(message: Dictionary) -> String: return str(message.id))
 	check(ids == [id_recent, id_milieu, id_ancien], "Au Bureau, le courrier non favori sépare les deux lettres")
-	var rang := ids.find(id_ancien)
+	var rang := (BureauSocle.messages_essentiels(app).liste as Array).map(func(message: Dictionary) -> String: return str(message.id)).find(id_ancien)
 	var ouvrir := control("OfficeJournalMessage%d" % (rang + 1)) as Button if rang >= 0 else null
 	check(ouvrir != null, "La lettre favorite la plus ancienne est cliquable depuis le Bureau")
 	if ouvrir != null:

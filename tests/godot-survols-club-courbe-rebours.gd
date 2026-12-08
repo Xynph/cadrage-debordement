@@ -200,12 +200,10 @@ func courbes() -> void:
 	await courbe("Club", "cash", "club-courbe-tresorerie")
 	await courbe("Club", "morale", "")
 	await aller("Bureau")
-	await courbe("Bureau", "morale", "bureau-courbe-moral")
-	await courbe("Bureau", "condition", "")
 	check(app.find_child("ImmersiveMatchCountdown", true, false) == null, "Bureau : pas de compte à rebours (bloc Prochain match déjà là)")
-	# Les jauges du Bureau mènent quelque part : condition → groupe, moral → vestiaire.
-	var moral := app.find_child("OfficeGroupMorale", true, false) as Button
-	check(moral != null, "Bureau : jauge du moral cliquable")
+	# Bureau C2 (08/12/2026) : plus de jauges ni de mini-courbes au Bureau ; le moral mène toujours au vestiaire (bloc Le club).
+	var moral := app.find_child("OfficeClubVestiaire", true, false) as Button
+	check(moral != null, "Bureau : ligne du moral cliquable")
 	if moral != null:
 		moral.pressed.emit()
 		await settle()
@@ -237,7 +235,8 @@ func ancienne_sauvegarde() -> void:
 	# Sauvegarde d'avant le relevé : pas d'historique → pas de bulle, pas d'erreur.
 	app.model.erase("groupHistory")
 	app.model.erase("clubNext")
-	await aller("Bureau")
+	app.management_ui.roster.immersive_tab = 0
+	await aller("Effectif")
 	check(lie("courbe:morale") == null and lie("courbe:condition") == null, "Sans relevé : pas de mini-courbe du groupe")
 	await aller("Classements")
 	var ancre: Control = lies("club:")[0] if not lies("club:").is_empty() else null

@@ -11,7 +11,8 @@ extends SceneTree
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const ROUTES := ["Réception", "Bureau", "Effectif", "Composition", "Préparation", "Recrutement", "Club", "Finances", "Classements", "Formation"]
-const OFFICE_CARDS := ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal", "OfficeRecruitment"]
+## Blocs du Bureau C2 (choix de Léo du 08/12/2026).
+const OFFICE_CARDS := ["OfficeJournal", "OfficeActualites", "OfficeBudget", "OfficeXv", "OfficeStandings", "OfficeCalendar", "OfficeMesJoueurs", "OfficeFixture", "OfficeGroup", "OfficeTraining", "OfficeClub"]
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -150,10 +151,8 @@ func bandeau(route: String) -> void:
 	var coach: Control = app.coach
 	var zone: Control = app.root_content.find_child("GabiBandeau", true, false)
 	var topbar: Control = app.root_content.find_child("ImmersiveTopbar", true, false)
-	if route == "Bureau":
-		await bandeau_bureau(zone, topbar)
-		return
-	check(app.root_content.find_child("GabiBureau", true, false) == null, "Gabi en pied seulement au Bureau : " + route)
+	# Bureau C2 (08/12/2026) : plus de Gabi en pied, le Bureau garde Gabi dans le bandeau comme tous les écrans.
+	check(app.root_content.find_child("GabiBureau", true, false) == null, "Plus de Gabi en pied : " + route)
 	check(zone != null and zone.is_visible_in_tree(), "Gabi dans le bandeau : " + route)
 	if zone == null or topbar == null: return
 	var band := zone.get_global_rect()
@@ -205,25 +204,6 @@ func fil_entier(coach: Control, zone: Control, route: String) -> void:
 		check(gauche.visible and texte.position.x < coach._fil_marge, "Fil de Gabi : en défilant, fondu à gauche (%.1f px) : %s" % [texte.position.x, route])
 		coach._fil_regle(true)
 
-## Bureau : Gabi en pied est affiché, donc plus de visage ni de remarque dans le bandeau (une seule Gabi à l'écran).
-func bandeau_bureau(zone: Control, topbar: Control) -> void:
-	var coach: Control = app.coach
-	check(app.root_content.find_child("GabiBureau", true, false) != null, "Bureau : Gabi en pied affiché")
-	check(zone != null and zone.get_meta("masque", false), "Bureau : bandeau de Gabi marqué comme masqué")
-	for id: String in ["GabiMedaillon", "GabiVisageImage", "GabiRemarque", "GabiBandeauTitre", "GabiPastille", "GabiFil"]:
-		var node: Node = zone.find_child(id, true, false) if zone != null else null
-		check(node == null or not (node as Control).is_visible_in_tree(), "Bureau : %s masqué dans le bandeau" % id)
-	check(zone == null or zone.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Bureau : zone masquée sans clic (ne gêne pas la recherche)")
-	check(coach._adjoint_actif(), "Bureau : Gabi reste actif (bulle, conseil) via Gabi en pied")
-	var search: Control = topbar.find_child("ImmersiveSearch", true, false)
-	var date: Control = topbar.find_child("ImmersiveCalendarDate", true, false)
-	check(search != null and search.is_visible_in_tree() and search.size.x >= 293.0 * C.density, "Bureau : recherche entière (%d px)" % search.size.x)
-	check(date != null and date.is_visible_in_tree() and date.get_global_rect().position.x > search.get_global_rect().end.x, "Bureau : date lisible, à droite de la recherche")
-	check(topbar.get_global_rect().grow(1).encloses(search.get_global_rect()) and topbar.get_global_rect().grow(1).encloses(date.get_global_rect()), "Bureau : recherche et date dans le bandeau")
-	check(app.header_date != null and not str(app.header_date.text).is_empty(), "Bureau : date affichée")
-	await capture("bandeau-bureau")
-
-## Clic sur Gabi : bulle d'avis (« Ton avis, Gabi ? » + menu), sous le bandeau ; fermée d'un clic ailleurs.
 func bulle(legere: String) -> void:
 	var coach: Control = app.coach
 	app._navigate("Effectif"); await settle()
@@ -307,55 +287,28 @@ func click_at(point: Vector2) -> void:
 		await process_frame
 	await settle()
 
-## Bureau : la zone de Gabi est une vraie zone de l'écran, sans chevauchement, et les blocs restent lisibles.
+## Bureau C2 (choix de Léo du 08/12/2026) : plus de Gabi en pied ni de bloc Saison ; Gabi reste dans le bandeau. Les blocs
+## restent lisibles (boutons distincts, textes dans leur bloc) et la bulle ouverte depuis le bandeau ne recouvre rien.
 func bureau() -> void:
 	var coach: Control = app.coach
-	# Un seul Gabi (choix de Léo, accord de Léo via le directeur, 02/12) : pendant les premiers pas, Gabi en pied est
-	# masqué au profit du guide du menu. Ces contrôles visent Gabi en pied : guide masqué d'abord, mêmes contrôles.
 	load("res://guide/gabi_premiers_pas.gd").masquer(coach.profile)
 	app._navigate("Bureau"); await settle()
 	if coach.expanded: coach.close()
 	coach.fermer_bulle(); await settle()
-	var zone: Control = app.root_content.find_child("GabiBureau", true, false)
-	check(zone != null and zone.is_visible_in_tree(), "Zone de Gabi au Bureau")
+	check(app.root_content.find_child("GabiBureau", true, false) == null, "Bureau : plus de Gabi en pied")
+	var zone: Control = app.root_content.find_child("GabiBandeau", true, false)
+	check(zone != null and zone.is_visible_in_tree(), "Bureau : Gabi dans le bandeau")
 	if zone == null: return
-	var rect := zone.get_global_rect()
-	var body: Rect2 = app.body_scroll.get_global_rect()
-	check(rect.position.x >= body.position.x - 1 and rect.end.x <= body.end.x + 1, "Zone de Gabi dans la largeur de l'écran")
-	# Refonte du 30/11 : Gabi est dans le bloc Saison (plus une colonne haute) ; la zone garde la hauteur de son buste.
-	check(rect.size.y >= 150.0 * app.size.y / 1080.0, "Zone de Gabi à la hauteur de son buste (saison, bilan, buste)")
-	for id: String in OFFICE_CARDS:
-		var card: Control = app.root_content.find_child(id, true, false)
-		# La frise « Prochains matchs » est dans la colonne de Gabi (choix de Léo) : elle n'est pas à côté mais dedans.
-		if card == null or zone.is_ancestor_of(card): continue
-		check(not card.get_global_rect().intersects(rect), "Zone de Gabi sans chevauchement : " + id)
-	# Le carnet de la semaine n'est plus au Bureau (30/11) : le bilan de la saison (objectif du conseil) et le lien « Mon carnet » le remplacent.
-	var carnet: Control = zone.find_child("OfficeBoardObjective", true, false)
-	var figure: Control = zone.find_child("GabiBureauFigure", true, false)
-	check(carnet != null and zone.find_child("OpenCoachNotebook", true, false) != null and figure != null, "Bilan de la saison, lien du carnet et buste de Gabi")
-	if carnet != null and figure != null:
-		check(not carnet.get_global_rect().intersects(figure.get_global_rect()), "Buste de Gabi sans chevauchement du bilan de la saison")
-		check(rect.grow(1).encloses(carnet.get_global_rect()) and rect.grow(1).encloses(figure.get_global_rect()), "Bilan et figure dans la zone")
-		check((figure as TextureRect).texture != null, "Buste de Gabi rendu")
-		check(figure.get_global_rect().size.y >= app.size.y * .14 and figure.get_global_rect().size.y <= app.size.y * .22, "Buste de Gabi de 160 à 200 px (%d px de haut)" % figure.get_global_rect().size.y)
-	# Plus de carnet de la semaine (30/11) : pas de doublon de l'État du groupe, la parole de Gabi (bulle fixe) porte le conseil.
-	for key in ["groupe", "alerte"]: check(zone.find_child("GabiLigne_" + key, true, false) == null, "Pas de doublon de l'État du groupe : " + key)
-	# Règle de Léo (02/12/2026, accord via le directeur) : plus de bulle fixe ; la parole et « Suivre le conseil » sont
-	# dans la bulle ouverte d'un clic sur Gabi (contrôles plus bas, mêmes valeurs).
-	var legende: Label = app.root_content.find_child("OfficeFixtureCaption", true, false)
-	# Avant la programmation des amicaux (début de carrière) il n'y a pas de prochain match : la carte dit alors où en est la semaine.
+	# Synthèse de la semaine : le bloc « Prochain adversaire » dit le match (ou mène au calendrier sans match).
 	var carte_match: Control = app.root_content.find_child("OfficeFixture", true, false)
-	var dit_le_match: bool = legende != null and not legende.text.strip_edges().is_empty()
-	if not dit_le_match and carte_match != null:
-		dit_le_match = carte_match.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and not l.text.strip_edges().is_empty())
-	check(dit_le_match, "Synthèse de la semaine : match (carte du prochain match)")
+	check(carte_match != null and carte_match.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and not l.text.strip_edges().is_empty()), "Synthèse de la semaine : match (bloc du prochain adversaire)")
 	if is_instance_valid(coach._pied):
 		check(coach._pied.visible, "Gabi animé pendant l'affichage du Bureau")
 	# Blocs du Bureau : aucun bouton n'en recouvre un autre ni un texte (correction de « Préparer la suite »).
 	var planning: Control = app.root_content.find_child("OfficeManagerPlanning", true, false)
-	var calendar: Control = app.root_content.find_child("OfficeCalendarAction", true, false)
-	# Large : « Préparer la suite du club » n'est plus au Bureau (dans Préparation) ; le lien du calendrier reste seul.
-	check(calendar != null and (planning == null or not planning.get_global_rect().intersects(calendar.get_global_rect())), "« Tout le calendrier » est présent et sans chevauchement")
+	var calendar: Control = app.root_content.find_child("OfficeCalendarPorte", true, false)
+	# « Préparer la suite du club » n'est plus au Bureau (dans Préparation) ; la porte du calendrier reste seule.
+	check(calendar != null and (planning == null or not planning.get_global_rect().intersects(calendar.get_global_rect())), "« Calendrier → » est présent et sans chevauchement")
 	for id: String in OFFICE_CARDS:
 		var card: Control = app.root_content.find_child(id, true, false)
 		if card == null: continue
@@ -375,18 +328,13 @@ func bureau() -> void:
 		var outside := card.get_global_rect().grow(2)
 		for label: Label in labels:
 			if label.autowrap_mode == TextServer.AUTOWRAP_OFF: check(outside.encloses(painted(label)) or painted(label).size.x < 1, "Texte dans son bloc %s : %s" % [id, label.text])
-	# Bulle ouverte depuis Gabi en pied (visage du bandeau masqué) : à gauche de la colonne, sans la recouvrir.
-	await click_at(figure.get_global_rect().get_center() if figure != null else rect.get_center())
-	check(coach._bulle.visible, "Bureau : clic sur Gabi en pied, sa bulle s'ouvre")
-	# Le conseil de la semaine se lit dans cette bulle (ex-bulle fixe) : parole dans la zone, « Suivre le conseil ».
+	# Bulle ouverte d'un clic sur Gabi dans le bandeau : conseil de la semaine et « Suivre le conseil ».
+	await click_at(zone.get_global_rect().get_center())
+	check(coach._bulle.visible, "Bureau : clic sur Gabi, sa bulle s'ouvre")
 	var parole: Label = coach._bulle_texte
 	check(coach._bulle.visible and not parole.text.strip_edges().is_empty(), "Synthèse de la semaine : conseil")
-	if coach._bulle.visible: check(rect.grow(1).encloses(parole.get_global_rect()), "Parole de Gabi dans la zone : conseil")
 	var follow: Button = coach._bulle_suivre
 	check(coach._bulle.visible and is_instance_valid(follow) and follow.text == "Suivre le conseil", "Conseil avec action au Bureau")
-	var colonne := zone.get_global_rect()
-	# DA du Bureau : la bulle s'ouvre dans la colonne de Gabi, à gauche de son buste, sans cacher son visage.
-	check(figure != null and not coach._bulle.get_global_rect().intersects(figure.get_global_rect().grow(-6.0)), "Bureau : la bulle ne recouvre pas le buste de Gabi")
 	check(Rect2(Vector2.ZERO, app.size).grow(1).encloses(coach._bulle.get_global_rect()), "Bureau : bulle entière dans l'application")
 	await capture("bureau-bulle")
 	# Une réplique spontanée commence par l'information utile du moteur, avec son bouton d'action.
@@ -414,14 +362,15 @@ func bureau() -> void:
 func coupe() -> void:
 	var coach: Control = app.coach
 	app._navigate("Bureau"); await settle()
+	var avant: Rect2 = (app.root_content.find_child("OfficeFixture", true, false) as Control).get_global_rect()
 	coach.disable(); await settle()
 	var zone: Control = app.root_content.find_child("GabiBandeau", true, false)
 	check(zone == null or not zone.is_visible_in_tree(), "Gabi coupé : plus de Gabi dans le bandeau")
-	check(app.root_content.find_child("GabiBureau", true, false) == null, "Gabi coupé : Bureau classique")
+	check(app.root_content.find_child("GabiBureau", true, false) == null, "Gabi coupé : Bureau sans Gabi en pied")
 	var fixture: Control = app.root_content.find_child("OfficeFixture", true, false)
-	check(fixture != null and absf(fixture.size.x - 2248 * C.density) <= 1.5, "Gabi coupé : la carte du prochain match garde sa pleine largeur, les blocs ne bougent pas")
+	check(fixture != null and fixture.get_global_rect().is_equal_approx(avant), "Gabi coupé : les blocs du Bureau ne bougent pas (%s / %s)" % [fixture.get_global_rect() if fixture != null else Rect2(), avant])
 	coach.open_help(); await settle()
 	coach.close(); await settle()
 	zone = app.root_content.find_child("GabiBandeau", true, false)
 	check(zone != null and zone.is_visible_in_tree(), "Gabi réactivé : de retour dans le bandeau")
-	check(app.root_content.find_child("GabiBureau", true, false) != null, "Gabi réactivé : de retour au Bureau")
+	check(app.root_content.find_child("GabiBureau", true, false) == null, "Gabi réactivé : toujours sans Gabi en pied au Bureau")

@@ -4,9 +4,12 @@ extends "res://ui/immersive08/office_bureau_gauche.gd"
 ## et avant-match. Survol d'un joueur : cerclé, avec l'étiquette de sa destination ; clic : sa fiche.
 
 ## Place des numéros 1 à 15 sur le terrain (fraction de largeur, fraction de hauteur), avants en haut.
-const POSTES := {1: Vector2(.2, .02), 2: Vector2(.5, .02), 3: Vector2(.8, .02), 4: Vector2(.36, .17), 5: Vector2(.64, .17),
-	6: Vector2(.13, .32), 8: Vector2(.5, .34), 7: Vector2(.87, .32), 9: Vector2(.37, .5), 10: Vector2(.63, .56),
-	11: Vector2(.1, .73), 12: Vector2(.36, .72), 13: Vector2(.62, .76), 14: Vector2(.9, .73), 15: Vector2(.5, 1.0)}
+## Largeur de chaque numéro sur le terrain (la hauteur vient de RANGS) ; rangées voisines en quinconce quand c'est possible.
+const POSTES := {1: Vector2(.2, 0), 2: Vector2(.5, 0), 3: Vector2(.8, 0), 4: Vector2(.35, 0), 5: Vector2(.65, 0),
+	6: Vector2(.1, 0), 8: Vector2(.5, 0), 7: Vector2(.9, 0), 9: Vector2(.3, 0), 10: Vector2(.7, 0),
+	11: Vector2(.08, 0), 12: Vector2(.37, 0), 13: Vector2(.63, 0), 14: Vector2(.92, 0), 15: Vector2(.5, 0)}
+## Rangée de chaque numéro sur le terrain (0 : première ligne … 5 : arrière).
+const RANGS := {1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 2, 7: 2, 8: 2, 9: 3, 10: 3, 11: 4, 12: 4, 13: 4, 14: 4, 15: 5}
 const ETIQUETTE := Color(0.047, 0.067, 0.078, 0.84)
 
 static func titre_xv(model: Dictionary) -> String:
@@ -56,24 +59,71 @@ static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) ->
 	# Terrain.
 	var terrain := Rect2(pad, y + 4.0, w - pad * 2, bas - y - 4.0)
 	_pelouse(card, terrain)
-	# Rond, nom et « note · % » : les rangées les plus proches (10 et 13) sont à 0,2 de la hauteur utile, d'où un bloc d'un
-	# sixième au plus. Faute de place, la ligne « note · % » s'efface (le signe d'absence reste sur le rond) avant que le
-	# rond ne passe sous 30 ; jamais de chevauchement.
-	var place_bloc := (terrain.size.y - 16.0) / 6.0
-	var avec_sous := true
-	var d := minf(clampf(terrain.size.y * .078, 36.0, 58.0), place_bloc - 2.0 - lh(19) - lh(15))
-	# Visages lisibles avant tout (choix de Léo, 08/12) : sous 26 px réels, la ligne « note · % » cède sa place au rond.
-	if d < 30.0 or d * C.density * echelle < 26.0:
-		avec_sous = false
-		d = minf(clampf(terrain.size.y * .078, 36.0, 58.0), place_bloc - 2.0 - lh(19))
-	d = maxf(d, 24.0)
-	var bloc_h := d + 2.0 + lh(19) + (lh(15) if avec_sous else 0.0)
+	# Visages (choix de Léo, 08/12) : le plus grand rond possible, jusqu'à 72 unités (~60 px réels en 1920), sur toute la
+	# hauteur du terrain en six rangées. Deux joueurs de rangées différentes trop proches en largeur doivent être séparés
+	# d'un bloc entier (rond, nom, « note · % ») ; le rond est réduit jusqu'à ce que tout tienne, puis seulement la ligne
+	# « note · % » s'efface (le signe d'absence reste sur le rond). Jamais de chevauchement.
 	var nom_max := terrain.size.x / 4.4
-	for place: Dictionary in places:
-		if int(place.slot) >= 15: continue
-		var pos: Vector2 = POSTES.get(int(place.numero), Vector2(.5, .5))
-		var cx := terrain.position.x + 12.0 + pos.x * (terrain.size.x - 24.0)
-		var top := terrain.position.y + 8.0 + pos.y * (terrain.size.y - 16.0 - bloc_h)
+	var titulaires: Array = places.filter(func(p: Dictionary): return int(p.slot) < 15)
+	var xs := {}
+	var largeurs := {}
+	for place: Dictionary in titulaires:
+		var n_ := int(place.numero)
+		var pos: Vector2 = POSTES.get(n_, Vector2(.5, .5))
+		xs[n_] = terrain.position.x + 12.0 + pos.x * (terrain.size.x - 24.0)
+		var p_: Dictionary = place.joueur
+		largeurs[n_] = minf(lw(_nom_court(str(p_.get("name", ""))) if not p_.is_empty() else TIRET, 19, 800) + 14.0, nom_max)
+	var haut_utile := terrain.size.y - 16.0
+	var avec_sous := true
+	var d := 72.0
+	var ecarts: Array = [0.0, 0.0, 0.0, 0.0, 0.0]
+	for _essai in 200:
+		var texte_h := lh(19, 800) + (lh(15) + 1.0 if avec_sous else 0.0)
+		var bloc := d + 2.0 + texte_h
+		# Contraintes : pour deux joueurs de rangées ra < rb, l'écart vertical juste nécessaire pour qu'aucune pièce de
+		# l'un (rond avec pastille et signe, puis nom et « note · % ») ne touche une pièce de l'autre : deux rangées
+		# décalées en largeur s'emboîtent (rond à côté du nom), deux joueurs l'un sous l'autre sont séparés d'un bloc.
+		var demi_rond := d / 2.0 + maxf(d * .5, lh(15, 800)) * .3 + 3.0
+		var contraintes: Array = []
+		for i in titulaires.size():
+			for j in range(i + 1, titulaires.size()):
+				var ni := int(titulaires[i].numero)
+				var nj := int(titulaires[j].numero)
+				if int(RANGS.get(ni, 0)) == int(RANGS.get(nj, 0)): continue
+				var haut_n := ni if int(RANGS.get(ni, 0)) < int(RANGS.get(nj, 0)) else nj
+				var bas_n := nj if haut_n == ni else ni
+				var dx := absf(float(xs[ni]) - float(xs[nj]))
+				# Pièces [demi-largeur, haut, bas] à partir du haut du rond.
+				var pieces_haut := [[demi_rond, 0.0, d], [float(largeurs[haut_n]) / 2.0, d + 2.0, bloc]]
+				var pieces_bas := [[demi_rond, 0.0, d], [float(largeurs[bas_n]) / 2.0, d + 2.0, bloc]]
+				var besoin := 0.0
+				for a: Array in pieces_haut:
+					for b: Array in pieces_bas:
+						if dx < float(a[0]) + float(b[0]) + 4.0: besoin = maxf(besoin, float(a[2]) - float(b[1]) + 4.0)
+				if besoin > 0.0: contraintes.append([int(RANGS.get(haut_n, 0)), int(RANGS.get(bas_n, 0)), besoin])
+		contraintes.sort_custom(func(u: Array, v: Array): return u[1] - u[0] < v[1] - v[0])
+		ecarts = [0.0, 0.0, 0.0, 0.0, 0.0]
+		for c: Array in contraintes:
+			var somme := 0.0
+			for k in range(c[0], c[1]): somme += float(ecarts[k])
+			if somme < float(c[2]):
+				for k in range(c[0], c[1]): ecarts[k] = float(ecarts[k]) + (float(c[2]) - somme) / float(c[1] - c[0])
+		var total := bloc
+		for e: float in ecarts: total += e
+		if total <= haut_utile or (d <= 24.0 and not avec_sous):
+			var reste := maxf(0.0, haut_utile - total) / 5.0
+			for k in 5: ecarts[k] = float(ecarts[k]) + reste
+			break
+		if d * C.density * echelle < 26.0 and avec_sous:
+			avec_sous = false
+			d = 72.0
+			continue
+		d -= 2.0
+	var hauts: Array = [0.0]
+	for k in 5: hauts.append(float(hauts[k]) + float(ecarts[k]))
+	for place: Dictionary in titulaires:
+		var cx: float = xs[int(place.numero)]
+		var top := terrain.position.y + 8.0 + float(hauts[int(RANGS.get(int(place.numero), 0))])
 		_titulaire(card, app, Vector2(cx, top), d, nom_max, place, avec_sous)
 
 static func _pelouse(card: Panel, r: Rect2) -> void:

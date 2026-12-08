@@ -235,10 +235,13 @@ func survols(etat: String) -> void:
 				check(app.body_scroll.get_global_rect().grow(1.0).encloses(tag.get_global_rect()), "%s : étiquette du n° %s entière à l'écran" % [etat, numero])
 		else:
 			# Retour commun des tuiles (ui/retour_tuile.gd) : voile crème qui monte au survol (80 ms).
+			# Les liens « … → » gardent le survol des liens (texte doré, filet sous le texte).
 			var retour := b.get_node_or_null("RetourTuile")
 			if retour != null:
-				for i in 12: await process_frame
-			check(retour != null and float(retour.get("survol")) > .5, "%s : « %s » s'allume au survol (%s)" % [etat, b.name, retour.get("survol") if retour != null else "sans retour"])
+				await create_timer(.2).timeout
+				await process_frame
+			var lien := retour == null and b.flat and b.get_theme_color("font_hover_color") != b.get_theme_color("font_color") and b.get_theme_stylebox("hover") != b.get_theme_stylebox("normal")
+			check(lien or (retour != null and float(retour.get("survol")) > .5), "%s : « %s » s'allume au survol (%s)" % [etat, b.name, retour.get("survol") if retour != null else "sans retour"])
 		vus += 1
 	await souris(Vector2(2, 2))
 	for anneau: Node in page().find_children("OfficeXvSurvol*", "Control", true, false):

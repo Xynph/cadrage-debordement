@@ -155,25 +155,15 @@ func _current_office(model: Dictionary) -> void:
 	if hero == null: return
 	var texts: Array[String] = []
 	for label in _labels(hero): texts.append(label.text)
-	var venue := hero.find_child("OfficeFixtureVenue", true, false) as Label
+	# Bureau C2 (08/12/2026) : le bloc « Prochain adversaire » dit domicile / extérieur / terrain neutre dans la ligne de
+	# la date ; il n'écrit plus le nom du stade ni ne montre de photo (le rendu classique ci-dessous les vérifie toujours).
+	var detail := hero.find_child("OfficeFixtureDate", true, false) as Label
 	var neutral: bool = model.next.neutral
-	var location_ok: bool
-	if neutral: location_ok = texts.has("NEUTRE")
-	elif model.next.home.id == model.club.id: location_ok = texts.has("À DOMICILE")
-	else: location_ok = texts.has("EXTÉRIEUR") or texts.has("À L’EXTÉRIEUR")
-	_check(location_ok, "Current responsive office emits actual fixture location")
-	var explicit_venue: String = model.next.venue if model.next.get("venue") is String else ""
-	if neutral and explicit_venue.is_empty():
-		_check(venue == null, "Unspecified neutral venue never claims the home stadium")
-	elif neutral:
-		_check(venue != null and venue.is_visible_in_tree() and venue.text == explicit_venue and venue.text != str(model.next.home.presentation.stadium), "Neutral ground displays its own venue")
-	elif not neutral:
-		_check(venue != null and venue.text == str(model.next.home.presentation.stadium), "Current office emits actual home stadium")
-	var honest_art := false
-	for image in hero.find_children("*", "TextureRect", true, false):
-		if image.has_meta("immersive_art"):
-			honest_art = image.texture != null and image.tooltip_text == "Vue du club"
-	_check(honest_art or hero.find_child("OfficeTerritoryPreviews", true, false) != null, "Current office identifies generic artwork or club territory photographs")
+	var lieu := "terrain neutre" if neutral else ("domicile" if model.next.home.id == model.club.id else "extérieur")
+	_check(detail != null and detail.is_visible_in_tree() and detail.text.ends_with(lieu), "Current responsive office emits actual fixture location")
+	if neutral:
+		var stade := str(model.next.home.presentation.stadium)
+		_check(not "\n".join(texts).contains(stade), "Neutral venue never claims the home stadium")
 
 func _offices() -> void:
 	for dimensions in [Vector2i(1440,900),Vector2i(1920,1080)]:

@@ -274,6 +274,9 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var quand := P.fixture_date(next)
 	var amical := "%s %d/%d" % [CompetitionTag.texte("amical", app.model), int(next.get("numero", 1)), int(next.get("total", 1))] if est_amical else ""
 	var detail := " · ".join([amical, quand, lieu].filter(func(t: String): return not t.is_empty()))
+	# Ligne trop longue (amical en petite fenêtre) : le lieu, puis l'heure, s'effacent plutôt que de couper.
+	if lw(detail, 15, 600) > w - 24 - x: detail = " · ".join([amical, quand].filter(func(t: String): return not t.is_empty()))
+	if lw(detail, 15, 600) > w - 24 - x: detail = " · ".join([amical, quand.get_slice(" · ", 0)].filter(func(t: String): return not t.is_empty()))
 	_t(card, x, haut + lh(24, 800) + asc(15, 600), detail, 15, Charte.IVOIRE_2, 600, w - 24 - x).name = "OfficeFixtureDate"
 	y += bloc + 4.0
 	var row := _ligne_club(app.model, adv.get("id"))

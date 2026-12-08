@@ -99,20 +99,19 @@ test('Monde : un jalon automatique ancien encore ouvert est repris en semaine 1'
   assert.deepEqual(plan(reprise), [12, 11, 11, 10, 9]);
 });
 
-test('Monde : le verdict Manqué alimente le texte visible de la tuile Saison', () => {
+test('Monde : le verdict Manqué alimente le texte visible des objectifs au Club', () => {
   const verdict = run(`(() => {
     const b = CDBoardCalendar.create('club-'+S.club, S.season);
     const o = CDBoardCalendar.objective(b, { id: 'rank', type: 'rank', target: 11, deadline: 1 });
     return CDBoardCalendar.review(o, { week: 1, metrics: { rank: 12 } }).state.objectives[0].status;
   })()`);
   assert.equal(verdict, 'missed');
-  const groupe = source('ui/immersive08/office_priorites_groupe.gd');
-  assert.match(groupe, /"missed": \["Manqué", "bad"\]/);
-  const bureau = source('ui/immersive08/office_saison.gd');
-  // Contrat de lecture GDScript : le verdict doit alimenter le libellé de la jauge, lui-même dessiné.
-  assert.ok(/var libelle[^\n]*objectif\.trend[^\n]*"Manqué"[\s\S]*"id": "OfficeSeasonObjective", "libelle": libelle/.test(bureau),
-    'le verdict Manqué alimente le libellé visible');
-  assert.match(bureau, /D\.text\(parent, [^\n]*str\(j\.libelle\)/);
+  // Bureau C2 (08/12/2026) : plus de tuile Saison au Bureau ; le verdict se lit sur la ligne du jalon, au Club.
+  assert.match(source('ui/immersive08/club_socle.gd'), /GOAL_STATUS = \{[^\n]*"missed":"Manqué"/);
+  const conseil = source('ui/immersive08/club_conseil.gd');
+  // Contrat de lecture GDScript : le verdict doit alimenter le statut de la ligne, lui-même dessiné.
+  assert.match(conseil, /"statut": GOAL_STATUS\.get\(etat, etat\)/);
+  assert.match(conseil, /Kit\.texte\(rangee, [^\n]*str\(ligne\.statut\)/);
 });
 
 test('Monde : la carte de chargement lit la cible affichée dans le Club', () => {

@@ -236,16 +236,14 @@ func fatigue() -> void:
 	coach.fermer_bulle()
 	# Carte « État du groupe » : jamais « Aucune alerte physique » avec des titulaires sous 70 %.
 	await settle(10)
-	var groupe := app.find_child("OfficeSquadAction", true, false)
-	check(groupe != null, "Carte de l'état du groupe au Bureau")
-	var page := app.find_child("OfficeSquadAction", true, false)
-	var racine: Node = page
-	while racine != null and not (racine is Panel or racine is PanelContainer): racine = racine.get_parent()
+	# Bureau C2 (08/12/2026) : la carte « État du groupe » devient le bloc INFIRMERIE, qui liste un par un les joueurs
+	# fatigués (sous le seuil de la Composition, 75 %) avec leur %, au lieu d'une pastille « N fatigués < 70 % ».
+	var racine := app.find_child("OfficeGroup", true, false) as Control
+	check(racine != null, "Bloc Infirmerie (état du groupe) au Bureau")
 	var carte := texts(racine) if racine != null else texts(app)
-	check(not carte.contains("Aucune alerte physique"), "Carte du groupe : pas d'« Aucune alerte physique » (%d sous 70 %%)" % nombre)
-	# Pastille « N fatigué(s) < 70 % » (Bureau sur une page du 30/11/2026 : le mot « fatigués » nomme la pastille ; plus de phrase « N titulaires… »).
-	var pastille := "%d fatigué%s < 70 %%" % [nombre, "s" if nombre > 1 else ""]
-	check(carte.contains(pastille), "Carte du groupe : pastille « %s » : %s" % [pastille, carte.replace("\n", " | ")])
+	check(not carte.contains("Aucune alerte physique"), "Infirmerie : pas d'« Aucune alerte physique » (%d sous 70 %%)" % nombre)
+	var lignes := racine.find_children("OfficeInfirmerie*", "Button", true, false) if racine != null else []
+	check(lignes.size() >= mini(nombre, 3), "Infirmerie : les titulaires sous 70 %% y sont listés (%d lignes pour %d) : %s" % [lignes.size(), nombre, carte.replace("\n", " | ")])
 	await capture("bureau-etat-groupe")
 	# Sans alerte du moteur : l'ancien message revient seulement quand rien n'est à signaler.
 	var sans: Dictionary = app.model.duplicate(true)

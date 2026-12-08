@@ -18,7 +18,7 @@ const UPCOMING_BORDER = C.LINE
 const TIMELINE_TILE := 156
 const TIMELINE_TILE_JAPAN := 182
 ## Blocs principaux du Bureau, dans l'ordre de la page : rien ne doit se chevaucher.
-const PAGE_BLOCKS := ["OfficeFixture","OfficeDecisions","OfficeGroup","OfficeStandings","OfficeJournal","OfficeRecruitment","OfficeTimeline","OfficeRecentResults","OfficeSeasonCard","GabiPremiersPasCarte","GabiBureau"]
+const PAGE_BLOCKS := ["OfficeAcces","OfficeJournal","OfficeActualites","OfficeBudget","OfficeXv","OfficeStandings","OfficeCalendar","OfficeMesJoueurs","OfficeFixture","OfficeGroup","OfficeTraining","OfficeClub","GabiPremiersPasCarte"]
 
 static func _live_fixture(model: Dictionary, pair: Array, include_next: bool = true) -> Dictionary:
 	if pair.size() != 2: return {}

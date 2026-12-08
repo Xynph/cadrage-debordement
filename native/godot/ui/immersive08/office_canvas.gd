@@ -114,7 +114,10 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	# Premiers pas de Gabi (début de carrière) : bandeau pleine largeur en tête, ses cibles restent sur la page.
 	if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles():
 		# Petites fenêtres : le plancher des corps grossit les deux lignes de la carte ; elle grandit plutôt que de les couper.
-		var carte_h := maxf(PREMIERS_PAS_H, 12.0 + 2.6 * maxf(C.plancher, C.px(14)) / C.density)
+		# Même plancher que la carte (14 px réels au moins, coach_bureau.carte_premiers_pas) : libellé, puis le pas en cours.
+		var corps := float(maxi(maxi(C.plancher, 14), C.px(19))) / C.density
+		var haut_libelle := maxf(5.0, float(maxi(maxi(C.plancher, 14), C.px(18))) / C.density * .85 - 15.0)
+		var carte_h := maxf(PREMIERS_PAS_H, haut_libelle + 26.0 + corps * 1.35 + 4.0)
 		coach.carte_premiers_pas(page, Rect2(0, y, largeur, carte_h))
 		y += carte_h + GAP * .5
 	_acces(page, app, Rect2(0, y, largeur, acces_h()))

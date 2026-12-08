@@ -115,14 +115,16 @@ func ecran_bureau(cle: String, rang: int, prochain: Dictionary) -> void:
 	app._navigate("Bureau")
 	await settle(12)
 	await degager()
-	var legende := vivant(app, "OfficeFixtureCaption") as Label
-	check(legende != null and legende.text == "AMICAL %d/3 · PROCHAIN MATCH" % rang, "%s : affiche (%s)" % [cle, legende.text if legende != null else "absente"])
+	# Bureau C2 (08/12/2026) : l'affiche devient le bloc « Prochain adversaire » ; la ligne date porte « Match amical N/3 ».
+	var legende := vivant(app, "OfficeFixtureDate") as Label
+	check(legende != null and legende.text.begins_with("Match amical %d/3" % rang), "%s : bloc du prochain adversaire (%s)" % [cle, legende.text if legende != null else "absent"])
 	if legende == null: return
-	var carte := legende.get_parent() as Control
-	check(textes(carte).contains(adversaire(prochain).to_upper()), "%s : adversaire sur l'affiche (%s)" % [cle, textes(carte)])
-	check(textes(vivant(app, "OfficeFixtureCompetition")).contains("Match amical"), cle + " : pastille « Match amical »")
+	var carte := vivant(app, "OfficeFixture") as Control
+	check(carte != null and textes(carte).contains(adversaire(prochain)), "%s : adversaire dans le bloc (%s)" % [cle, textes(carte) if carte != null else ""])
+	if carte == null: return
 	check(vivant(app, "OfficeNextDate") == null, cle + " : date de l'amical sans lien")
-	for nom: String in ["OfficeSelectionAction", "OfficePreparationAction", "OfficeOpponentFileAction"]:
+	# Ni avant-match, ni dossier adverse, ni forme pour un amical (ex-OfficeSelectionAction : la composition reste la porte du XV).
+	for nom: String in ["OfficePreparationAction", "OfficeOpponentFileAction", "OfficeOpponentForm"]:
 		check(vivant(app, nom) == null, "%s : pas de bouton %s" % [cle, nom])
 	var cadre := carte.get_global_rect().grow(1.0)
 	for l: Label in carte.find_children("*", "Label", true, false):

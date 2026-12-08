@@ -9,8 +9,8 @@ extends SceneTree
 ## - Réglages : la pastille « Premiers pas » masque puis remet le guide ; « Masquer » du Bureau le retire.
 ## - les 5 pas écran par écran, vrais clics : Club ; Bureau → « La reprise » (options des amicaux, puis du stage,
 ##   défilées jusqu'à elles à 1280) ; Tactique → Composition (« Proposition du staff ») ; Recrutement.
-## - un seul Gabi (choix de Léo, 02/12) : pendant le guidage celui de gauche, Gabi en pied masqué sans rien déplacer ;
-##   terminé, masqué (Bureau, Réglages), carrière rechargée, ancien profil d'une carrière avancée : Gabi en pied seul.
+## - Bureau C2 (08/12/2026) : jamais de Gabi en pied ; pendant le guidage celui de gauche, sans déplacer le pied de page ;
+##   terminé, masqué (Bureau, Réglages), carrière rechargée, ancien profil d'une carrière avancée : Gabi du bandeau.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const PremiersPas = preload("res://guide/gabi_premiers_pas.gd")
 const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
@@ -369,27 +369,26 @@ func choisir(cle: String) -> void:
 	await cliquer(rect(option).get_center())
 	await wait_model(); await settle()
 
-## Un seul Gabi au Bureau (choix de Léo, 02/12) : pendant le guidage, celui de gauche ; sinon Gabi en pied. La place
-## de Gabi en pied reste réservée pendant le guidage : la bulle et les tuiles Saison ne bougent pas.
+## Bureau C2 (08/12/2026) : plus de Gabi en pied ; pendant le guidage celui de gauche, sinon Gabi du bandeau. Le bloc
+## « Le club », calé en pied de page, ne bouge pas quand le guide et son bandeau vont et viennent.
 var _places := {}
 func deux_gabi(guidage: bool, suffixe: String) -> void:
 	await aller("Bureau"); await create_timer(.4).timeout; await settle()
 	var g := guide()
 	var figure: Control = app.coach._bureau_figure
+	check(not is_instance_valid(figure) or not figure.is_visible_in_tree(), "Aucun Gabi en pied" + suffixe)
 	if guidage:
 		check(g != null and g.visible and g.disque.size.x > 0.0, "Gabi de gauche affiché" + suffixe)
-		check(is_instance_valid(figure) and not figure.is_visible_in_tree(), "Gabi en pied masqué" + suffixe)
 	else:
 		check(g == null or not g.visible, "Gabi de gauche absent" + suffixe)
-		check(is_instance_valid(figure) and figure.is_visible_in_tree(), "Gabi en pied affiché" + suffixe)
-	# La bulle du conseil suit sa parole (elle change avec la semaine) : comparée seulement à parole égale.
-	var parole: Label = app.root_content.find_child("GabiBureauParole", true, false)
-	var cle_bulle := "GabiBureauBulle|" + (parole.text if parole != null else "")
-	for nom: String in [cle_bulle, "GabiBureauFigure", "OfficeSeasonObjective", "OfficeSeasonTrust", "OfficeSeasonCash"]:
-		var noeud: Control = app.root_content.find_child(nom.get_slice("|", 0), true, false)
+		var bandeau: Control = app.root_content.find_child("GabiBandeau", true, false)
+		check(bandeau != null and bandeau.is_visible_in_tree(), "Gabi du bandeau affiché" + suffixe)
+	for nom: String in ["OfficeClub"]:
+		var noeud: Control = app.root_content.find_child(nom, true, false)
+		check(noeud != null, "Bloc « %s » au Bureau" % nom + suffixe)
 		if noeud == null: continue
 		var r := rect(noeud)
-		if _places.has(nom): check((_places[nom] as Rect2).is_equal_approx(r), "« %s » ne bouge pas (%s / %s)" % [nom.get_slice("|", 0), _places[nom], r] + suffixe)
+		if _places.has(nom): check((_places[nom] as Rect2).is_equal_approx(r), "« %s » ne bouge pas (%s / %s)" % [nom, _places[nom], r] + suffixe)
 		else: _places[nom] = r
 
 ## Ferme le jeu (moteur arrêté) puis le relance : la carrière reprend sur le même profil.
