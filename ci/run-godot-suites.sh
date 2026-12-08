@@ -80,6 +80,8 @@ declare -A suite_limits=(
   [tests/godot-consignes-express.cjs]=1200
   # Statistiques détaillées en direct : un jour de match préparé, puis le direct jusqu'à la 36e à vitesse max, 3 tailles.
   [tests/godot-match-stats-direct.cjs]=1200
+  # Trois carrières Monde préparées (la polémique seule : 154 s en local) : coupée à 300 s sur le runner (08/12).
+  [tests/godot-imprevu-fenetre.cjs]=900
   [tests/godot-immersive08.cjs]=600
   # Tirage au sort : vraie carrière Monde jouée côté Node jusqu'au début de la saison 2 (≈ 6 à 7 min en local), puis Godot.
   [tests/godot-tirage-ceremonie.cjs]=1800
@@ -148,8 +150,7 @@ declare -A suite_limits=(
   [tests/godot-club-legendes.cjs]=900
   [tests/godot-club-devenus.cjs]=900
   # Phases finales : carrière Monde (8 semaines) côté Node puis le vrai écran sur 11 compétitions ; 108 s en local (07/12).
-  # Fenêtre d’imprévu coupée à 300 s sur runner (train du 08/12) ; joker médical et amicaux jouent aussi une carrière.
-  [tests/godot-imprevu-fenetre.cjs]=900
+  # Joker médical et amicaux jouent aussi une carrière.
   [tests/godot-joker-medical.cjs]=900
   [tests/godot-amicaux-choix.cjs]=900
   [tests/godot-phases.cjs]=600
