@@ -225,7 +225,7 @@ static func _frise(app: Control, card: VBoxContainer, data: Dictionary, plan: Ar
 	var colonnes: Array = [["Objectif", 0], ["Importance", L_IMPORTANCE]]
 	for saison: Dictionary in plan:
 		if saison.get("current", false):
-			colonnes.append(["Saison actuelle · S%d / %d" % [int(data.context.week), int(data.finance.weeksPerSeason)], L_ACTUELLE])
+			colonnes.append(["Saison actuelle · S%d / %d" % [maxi(1, int(data.context.week)), int(data.finance.weeksPerSeason)], L_ACTUELLE])
 		else:
 			colonnes.append([G.season_label(saison.season), L_SAISON])
 	var tete := Lignes.entete(colonnes)
@@ -345,7 +345,7 @@ class Regle extends Control:
 		for i in range(pilules.size() - 1, -1, -1):
 			var p: Button = pilules[i]
 			p.reset_size()
-			var largeur := maxf(p.get_combined_minimum_size().x, C.px(104))
+			var largeur := p.get_combined_minimum_size().x
 			var hauteur := maxf(p.get_combined_minimum_size().y, p.custom_minimum_size.y)
 			var gauche := clampf(_x(echeances[i]) - largeur / 2.0, 0.0, maxf(0.0, limite - largeur))
 			p.size = Vector2(largeur, hauteur)
@@ -445,6 +445,22 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 
 # --- Donner un cap ----------------------------------------------------------------------------------------------------
 
+## Grand bouton : pictogramme et mot centrés ensemble (l'icône d'un Button reste collée à son bord).
+static func _centrer(bouton: Button, texte: String, icone: String, encre: Color) -> void:
+	bouton.icon = null
+	bouton.accessibility_name = texte
+	var centre := CenterContainer.new()
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bouton.add_child(centre)
+	var ligne := C.h(10)
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centre.add_child(ligne)
+	var image := Visuel.picto(icone, 30, encre)
+	ligne.add_child(image)
+	ligne.add_child(C.label(texte, 28, encre, true, 800))
+	Tuile.proteger(centre)
+
 static func _chiffre(parent: Container, icone: String, couleur: Color, valeur: String, legende: String, nom: String, destination: String, action: Callable) -> void:
 	var zone := HBoxContainer.new()
 	zone.add_theme_constant_override("separation", C.px(12))
@@ -469,7 +485,9 @@ static func _cap(app: Control, parent: Container, b: Dictionary, locked: bool, a
 	card.add_child(row)
 	for key: String in CAP:
 		var cap: Array = CAP[key]
-		var button := _pilule(str(cap[0]).to_upper(), cap[1], cap[2], func(): appliquer.call("club_board_priority", {"key":key}), b.priority == key, 25, 76.0)
+		var choisie: bool = b.priority == key
+		var button := _pilule("", cap[1], cap[2], func(): appliquer.call("club_board_priority", {"key":key}), choisie, 25, 100.0)
+		_centrer(button, str(cap[0]).to_upper(), cap[1], Charte.PANNEAU if choisie else cap[2])
 		button.name = "BoardPriority_" + key
 		button.disabled = locked
 		C.fill(button)
@@ -513,7 +531,7 @@ class BarreCouts extends Control:
 	func _init(valeurs: Array, caisse: float) -> void:
 		parts = valeurs
 		tresorerie = caisse
-		custom_minimum_size.y = C.px(24)
+		custom_minimum_size.y = C.px(30)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _draw() -> void:
 		var total := 0.0
@@ -523,7 +541,8 @@ class BarreCouts extends Control:
 		draw_style_box(C.box(Color(Charte.GAIN if tresorerie >= total else Charte.PERTE, .22), Color.TRANSPARENT, rayon, 0), Rect2(Vector2.ZERO, Vector2(size.x * maxf(0.0, tresorerie) / echelle, size.y)))
 		var x := 0.0
 		for i in parts.size():
-			var largeur := size.x * float(parts[i][0]) / echelle
+			# Largeur plancher : un petit coût reste lisible (son pictogramme) face à une grosse trésorerie.
+			var largeur := maxf(float(C.px(40)), size.x * float(parts[i][0]) / echelle)
 			draw_rect(Rect2(x, 0, maxf(1.0, largeur - 2), size.y), parts[i][2])
 			var cote := size.y * .75
 			var image := Visuel.picto_texture(parts[i][1], Charte.PANNEAU)
@@ -568,7 +587,7 @@ static func _projets(app: Control, parent: Container, data: Dictionary, locked: 
 		var ligne := Lignes.ligne("StrategieProjet_" + id, [[_carre(style[0], style[1]), 52], [Lignes._texte(str(project.label), 26, Charte.IVOIRE, 700), 0],
 			[state, 0 if short else 130], [montant, 150], [pilule, 150]], func():
 				if not pilule.disabled: pilule.pressed.emit()
-				else: ouvrir.call(), 66)
+				else: ouvrir.call(), 88)
 		# La pilule active reste un vrai bouton (survol, clic, clavier) ; grisée, le clic passe à la ligne.
 		if not pilule.disabled: pilule.mouse_filter = Control.MOUSE_FILTER_STOP
 		if short: state.mouse_filter = Control.MOUSE_FILTER_STOP
