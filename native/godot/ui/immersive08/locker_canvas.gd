@@ -3,7 +3,6 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
-const Legacy = preload("res://ui/immersive08/legacy_style.gd")
 const Relations = preload("res://ui/relationships_view.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -25,9 +24,8 @@ static func build(app: Control, canvas: Control) -> void:
 	_tabs(app,canvas,tab)
 	match tab:
 		"people":
-			var detail := Relations.build(app)
-			U.place_detail(canvas, Rect2(0,439,2248,805), detail)
-			Legacy.apply(detail,U.GREEN)
+			# « La carte des liens » (choix C de Léo, 07/12/2026) : à voir, réseau du groupe, joueur et duo choisis.
+			load("res://ui/immersive08/locker_liens.gd").build(app,canvas)
 			load("res://ui/discussion_joueur.gd").reprendre(app,canvas)
 		"history": _history(app,canvas,data)
 		_: _overview(app,canvas,data)
