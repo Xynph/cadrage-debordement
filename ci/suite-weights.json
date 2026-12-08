@@ -622,6 +622,7 @@
       "tests/godot-planche-direct-2d.cjs": 446,
       "tests/godot-planche-direct-stat-periodes.cjs": 318,
       "tests/godot-planche-direct-tableau.cjs": 345,
+      "tests/godot-plan-de-jeu.cjs": 76,
       "tests/godot-planificateur.cjs": 34,
       "tests/godot-portraits-prechauffage.cjs": 19,
       "tests/godot-poste-carte-survol.cjs": 235,
