@@ -34,6 +34,8 @@
 // "amicauxJouables":true : amicaux du club disputés par le staff (score, fatigue, blessures, commotion, récupération d’été,
 // reprise.cjs) ; sans ce champ, l’amical reste un score au courrier, comme avant ce lot. La même marque type « commotion » la
 // blessure d’un joueur en protocole, tous matchs (club-mail.cjs) ; sans elle, type tiré comme avant.
+// "prodigesSansContrat":true : à 15 ans, un jeune du centre est sans contrat, promotion et contrat Espoir refusés jusqu'à
+// ses 16 ans (academy-groups.cjs, 08/12/2026) ; sans ce champ, il peut signer comme avant.
 // "semaineDoublon":true : règles de la semaine de doublon (semaine-doublon.cjs : relais, arrêt, bilan de retour, blessure en
 // sélection, crédit JIFF des 33). Écrite seulement avec l'option d'essai du moteur `semaineDoublon` ; le jeu ne l'écrit pas
 // encore (aucun écran) ; sans elle, rien de ce lot.
@@ -49,7 +51,7 @@
 // lignes : QUALITES, dist/match-pilotage.js), marque distincte d'equilibreTactique ; sans ce champ (ligne d'avant, ou
 // ligne portant seulement equilibreTactique), le match créé au rejeu garde les règles d'avant. Seules les rencontres
 // mises au calendrier depuis le renvoi du 05/12/2026 (renvoiScoreVersion) y ont droit.
-// Journal léger : `vRegion`, `vedettes` et `riviereCentre` sont absents des lignes set_tactics (aucun effet sur elles).
+// Journal léger : `vRegion`, `vedettes`, `riviereCentre` et `prodigesSansContrat` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

@@ -331,7 +331,18 @@ module.exports = function academyGroups() {
     }
   }
 
+  // Décision de Léo (08/12/2026) : à 15 ans, un jeune est au centre sans contrat (ni salaire, ni échéance, ni signature) ;
+  // à 16 ans, au passage de saison, il suit la règle des autres jeunes. Rejeu d'une ligne de journal sans la marque
+  // `prodigesSansContrat` : comme avant.
+  const sansContrat = p => globalThis.nativeAncienProdiges !== true && !!p && p.age < 16;
+
   function installHooks() {
+    // Seule porte d'une signature hors parcours (commande, courrier, doublon). Les commandes du Centre : academy.cjs.
+    const promote = globalThis.promoteYouth;
+    if (typeof promote === 'function') globalThis.promoteYouth = function (id) {
+      if (sansContrat(S?.development?.academy.find(p => p.id === id))) return false;
+      return promote.apply(this, arguments);
+    };
     const legacy = globalThis.intakeYouth;
     // The native worker fills the active centre after ageing, departures and
     // manager mobility. Legacy centres keep their existing intake window.
@@ -340,5 +351,5 @@ module.exports = function academyGroups() {
     };
   }
 
-  return { start, afterSeason, preview, enable, validate, installHooks, confirmIntake, settleIntake, intakeProject, proposal, staffChoice };
+  return { start, afterSeason, preview, enable, validate, installHooks, confirmIntake, settleIntake, intakeProject, proposal, staffChoice, sansContrat };
 };
