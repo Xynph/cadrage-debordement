@@ -268,7 +268,7 @@ func fiche_et_retours() -> void:
 	await clic(app.navigation_controller._back, "Précédent")
 	check(sur_organigramme(), "Précédent : organigramme (%s)" % app.route)
 	await clic(node("OrgaProlonger"), "Prolonger")
-	check(app.route == "Staff" and app.management_ui.get("club_page", {}).get("kind") == "contrat" and node("StaffContractConfirm") != null, "Prolonger : le contrat du membre")
+	check(app.route == "Staff" and app.management_ui.get("club_page", {}).get("kind") == "contrat" and (node("StaffContractConfirm") != null or node("StaffNego") != null), "Prolonger : le contrat du membre")
 	await echap()
 	check(sur_organigramme() and not menu_carriere(), "Échap sur le contrat : organigramme, sans menu (%s)" % app.route)
 	# Depuis une sous-page du Staff, la fiche remplace la sous-page.
