@@ -614,8 +614,11 @@ static func _create(app: Control, selected: Dictionary, mode: String) -> void:
 	var manager: Dictionary = load("res://ui/immersive08/creation_identite.gd").payload(app)
 	if not manager.is_empty(): payload.manager = manager
 	var connu := bool(app.management_ui.get("creation_connu", false)) and role != "nation"
+	# Toute première partie sur ce profil (ni carrière en place, ni souvenir de Gabi) : rencontre au vestiaire, une fois.
+	var premiere: bool = mode == "world-champ" and role != "nation" and not connu and not app._has_career() 		and is_instance_valid(app.coach) and not app.coach.profile.data.has("accueil") and not app.coach.profile.data.has("premiers_pas")
 	var action := func():
 		app.set_meta("creation_connu", connu)
+		app.set_meta("gabi_vestiaire", premiere)
 		if app._command("new_career", payload) and is_instance_valid(app.entry_scroll):
 			_show_creation_waiting(app, app.entry_scroll)
 	if app._has_career():
