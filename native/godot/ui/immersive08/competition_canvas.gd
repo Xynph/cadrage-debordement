@@ -30,7 +30,7 @@ static func build(owner_app: Control, canvas: Control) -> void:
 	canvas.add_child(page)
 	D.place(page, Rect2(0, 0, WIDTH, 1240))
 	page._build()
-	var bottom: float = maxf(1240.0, page.content_bottom + 10.0)
+	var bottom: float = maxf(1240.0, page.content_bottom + 8.0)  # 1268 + 8 : sans barre d'un pixel en 1280 × 720
 	page.size.y = C.px(bottom)
 	canvas.custom_minimum_size.y = maxf(canvas.custom_minimum_size.y, C.px(bottom))
 
@@ -86,6 +86,8 @@ func _build() -> void:
 	_bas_gauche()
 	_colonne_droite()
 	content_bottom = maxf(left_bottom, right_bottom)
+	# Le menu de compétition passe en dernier de la page : Godot donne les clics selon l'ordre des nœuds, pas z_index.
+	if _menu_list != null: _menu_list.reparent(self)
 
 # --- Outils de composition (jetons de la charte, aucune couleur codée en dur) -----------------------------------
 
@@ -149,7 +151,7 @@ func _input(event: InputEvent) -> void:
 		_menu_list.visible = false
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed:
-		var point := get_viewport().get_mouse_position()
+		var point: Vector2 = event.position
 		if not _menu_list.get_global_rect().has_point(point) and not _menu_button.get_global_rect().has_point(point): _menu_list.visible = false
 
 func _fermer_page() -> void:
