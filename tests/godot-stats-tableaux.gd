@@ -158,6 +158,14 @@ func clubs() -> void:
 	var nuage := app.find_children("StatsNuageClub_*", "Button", true, false)
 	check(nuage.size() == st.get("clubs", []).size(), "Nuage : un blason par club (%d / %d)" % [nuage.size(), st.get("clubs", []).size()])
 	check(found("StatsNuageNous") != null, "Nuage : ton club cerclé d'or")
+	var noms := app.find_children("StatsNuageNom_*", "Label", true, false)
+	check(noms.size() * 2 >= nuage.size(), "Nuage : noms à côté des blasons (%d / %d)" % [noms.size(), nuage.size()])
+	check(noms.any(func(l: Node) -> bool: return (l as Label).get_theme_color("font_color").is_equal_approx(Stats.Charte.OR)), "Nuage : nom de ton club en or")
+	var chevauchements := 0
+	for a: Node in noms:
+		for b: Node in nuage:
+			if (a as Control).get_global_rect().grow(-2).intersects((b as Control).get_global_rect().grow(-2)): chevauchements += 1
+	check(chevauchements == 0, "Nuage : aucun nom sur un blason (%d)" % chevauchements)
 	for i in Stats.PAIRES.size():
 		await press("StatsPaire_%d" % i)
 		check(found("StatsNuage") != null and int(app.management_ui.competition.stats_paire) == i, "Paire d'axes %d" % i)

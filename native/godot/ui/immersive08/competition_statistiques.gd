@@ -24,7 +24,8 @@ const Socle = preload("res://ui/immersive08/competition_socle.gd")
 
 const W := 2248.0
 const HAUT := 150.0
-const BAS := 1230.0
+## Bas de la page : 1230 au moins, plus bas si la fenêtre le permet (pas de bande vide sous les panneaux).
+static var BAS := 1230.0
 const CONTENU := 212.0
 
 const VUES := [["joueurs", "Joueurs"], ["clubs", "Clubs"], ["saison", "Saison"]]
@@ -182,6 +183,10 @@ static func _minimum_matchs(st: Dictionary) -> int:
 static func construire(page) -> float:
 	var etat := _etat(page)
 	var st := donnees(page)
+	BAS = 1230.0
+	var app: Control = page.app
+	if is_instance_valid(app.get("body_scroll")) and app.body_scroll.size.y > 0:
+		BAS = clampf(app.body_scroll.size.y / maxf(C.density, 0.01) - 12.0, 1230.0, 1360.0)
 	_bandeau_vues(page, etat)
 	match str(etat.stats_vue):
 		"clubs": return _vue_clubs(page, st, etat)
@@ -269,7 +274,8 @@ static func _ligne(page, parent: Node, zone: Rect2, rang: int, nous: bool, cible
 	b.set_meta("immersive_style_applied", true)
 	b.set_meta("nous", nous)
 	Survol.appliquer(b, nous, Color.TRANSPARENT, app.accent).rang_fixe = rang
-	if nous: D.rect(b, Rect2(0, 3, 4, zone.size.y - 6), Charte.OR, 2).name = "StatsNous"
+	# Ton joueur, ton club : la ligne entière en doré (maquettes A et C).
+	if nous: D.rect(b, Rect2(0, 0, zone.size.x, zone.size.y), Color(Charte.OR, .2), 6, Color(Charte.OR, .7)).name = "StatsNous"
 	var ok := false
 	if is_instance_valid(app.get("navigation_controller")) and app.navigation_controller.has_method("entity_available"):
 		ok = app.navigation_controller.entity_available(cible)
@@ -315,7 +321,7 @@ static func _ligne_joueur(page, parent: Node, y: float, largeur: float, hauteur:
 	var club := _club(page, j.get("club"))
 	var ligne := _ligne(page, parent, Rect2(0, y, largeur, hauteur - 2), rang - 1, nous, _cible_joueur(page, j), "%s · %s" % [str(j.get("name", "")), G.club_name(club)], id)
 	var mi := hauteur / 2.0
-	D.text(ligne, 6, mi + 8, str(rang), 21, Charte.OR if nous else C.MUTED, 800, 30, HORIZONTAL_ALIGNMENT_CENTER)
+	D.text(ligne, 22, mi + 8, str(rang), 21, Charte.OR if nous else C.MUTED, 800, 34, HORIZONTAL_ALIGNMENT_CENTER)
 	var face := minf(hauteur - 6, 34.0)
 	_portrait(ligne, j, Rect2(42, mi - face / 2.0, face, face))
 	var x_nom := 42 + face + 10
@@ -690,6 +696,11 @@ static func _nuage(page, zone: Rect2, st: Dictionary, etat: Dictionary) -> void:
 	D.rect(p, Rect2(cadre.position.x, moyen.y, moyen.x - cadre.position.x, cadre.end.y - moyen.y), Color(Charte.PERTE, .14), 0).name = "StatsZoneFaible"
 	D.line(p, Vector2(moyen.x, cadre.position.y), Vector2(moyen.x + 1, cadre.end.y), Charte.IVOIRE_3)
 	D.line(p, Vector2(cadre.position.x, moyen.y), Vector2(cadre.end.x, moyen.y + 1), Charte.IVOIRE_3)
+	# Repères posés sur les données : moyenne de la ligue au pied et à gauche des deux lignes médianes.
+	if moyen.x - cadre.position.x > 110 and cadre.end.x - moyen.x > 110:
+		D.text(p, moyen.x, cadre.end.y + 24, texte_club(sx[4], mx), 15, Charte.IVOIRE_2, 800, 100, HORIZONTAL_ALIGNMENT_CENTER).name = "StatsMoyenneX"
+	if moyen.y - cadre.position.y > 40 and cadre.end.y - moyen.y > 40:
+		D.text(p, cadre.position.x - 8, moyen.y + 6, texte_club(sy[4], my), 15, Charte.IVOIRE_2, 800, 70, HORIZONTAL_ALIGNMENT_RIGHT).name = "StatsMoyenneY"
 	for k in 2:
 		var bornes := bx if k == 0 else by
 		var spec := sx if k == 0 else sy
@@ -716,10 +727,55 @@ static func _nuage(page, zone: Rect2, st: Dictionary, etat: Dictionary) -> void:
 		if lien != null:
 			lien.set_meta("x", q[1])
 			lien.set_meta("y", q[2])
+	_etiquettes_nuage(page, p, cadre, points, pos, taille)
+
+## Noms courts des clubs à côté des blasons (maquette B) : dessous, dessus, à droite ou à gauche, la première place libre
+## dans le cadre ; sans place libre, le nom reste au survol du blason. Ton club passe en premier.
+static func _etiquettes_nuage(page, p: Node, cadre: Rect2, points: Array, pos: Callable, taille: float) -> void:
+	var police: Font = C.font(800)
+	var pixels := maxi(C.plancher, C.px(15))
+	var dens := maxf(C.density, 0.01)
+	var pris: Array[Rect2] = []
+	var ordre: Array = []
+	for q: Array in points:
+		var centre: Vector2 = pos.call(q[1], q[2])
+		pris.append(Rect2(centre - Vector2(taille, taille) / 2.0, Vector2(taille, taille)).grow(2))
+		if _est_nous(page, q[0].id): ordre.push_front([q, centre])
+		else: ordre.append([q, centre])
+	for e: Array in ordre:
+		var c: Dictionary = e[0][0]
+		var centre: Vector2 = e[1]
+		var club := _club(page, c.id)
+		var nous := _est_nous(page, c.id)
+		var court := str(G.identity(club).get("shortName", "")).strip_edges()
+		if court.is_empty():
+			var mots := G.club_name(club).split(" ", false)
+			court = mots[0] if not mots.is_empty() else ""
+			if mots.size() > 1 and mots[0] in ["La", "Le", "Les", "Saint", "St", "Mont"]: court += " " + mots[1]
+		var w := police.get_string_size(court, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x / dens + 6
+		var h := police.get_height(pixels) / dens
+		var demi := taille / 2.0
+		var essais: Array[Rect2] = [Rect2(centre.x - w / 2.0, centre.y + demi + 1, w, h), Rect2(centre.x - w / 2.0, centre.y - demi - h - 1, w, h),
+			Rect2(centre.x + demi + 4, centre.y - h / 2.0, w, h), Rect2(centre.x - demi - 4 - w, centre.y - h / 2.0, w, h)]
 		if nous:
-			var place_droite := cadre.end.x - centre.x - taille * 0.72 - 4
-			if place_droite >= 150.0: _nom_club(p, centre.x + taille * 0.72, centre.y + 7, club, 17, Charte.OR, minf(220.0, place_droite))
-			else: _nom_club(p, centre.x - taille * 0.72, centre.y + 7, club, 17, Charte.OR, minf(220.0, centre.x - cadre.position.x - taille), HORIZONTAL_ALIGNMENT_RIGHT)
+			# Ton club ne reste jamais sans nom : places plus loin (sous le halo, en diagonale).
+			for dy: float in [demi * 0.4 + 2, demi * 0.9, demi * 1.4]:
+				essais.append(Rect2(centre.x - w / 2.0, centre.y + demi + dy, w, h))
+				essais.append(Rect2(centre.x - w / 2.0, centre.y - demi - h - dy, w, h))
+				essais.append(Rect2(centre.x + demi * 0.6, centre.y + demi + dy, w, h))
+				essais.append(Rect2(centre.x - demi * 0.6 - w, centre.y + demi + dy, w, h))
+		for r: Rect2 in essais:
+			if not cadre.encloses(r): continue
+			var libre := true
+			for autre: Rect2 in pris:
+				if autre.intersects(r) and not autre.has_point(centre):
+					libre = false
+					break
+			if not libre: continue
+			var l := D.text(p, r.position.x + 3, r.position.y + h * 0.78, court, 15, Charte.OR if nous else C.IVORY, 800, w - 6)
+			l.name = "StatsNuageNom_%d" % int(_n(c.id))
+			pris.append(r)
+			break
 
 ## Chiffres clés du club (ou du premier du championnat si ton club n'y joue pas) : valeur, rang, barre contre la ligue.
 static func _chiffres_club(page, zone: Rect2, st: Dictionary) -> void:
