@@ -28,6 +28,8 @@
 // "amicauxJouables":true : amicaux du club disputés par le staff (score, fatigue, blessures, commotion, récupération d’été,
 // reprise.cjs) ; sans ce champ, l’amical reste un score au courrier, comme avant ce lot. La même marque type « commotion » la
 // blessure d’un joueur en protocole, tous matchs (club-mail.cjs) ; sans elle, type tiré comme avant.
+// "listeEurope":1 : sur la seule commande epcr_validate, version des règles de la liste européenne (liste-europe.cjs) ;
+// les journaux d'avant n'ont ni cette commande ni cette marque et se rejouent sans rien écrire de plus.
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

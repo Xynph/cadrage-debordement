@@ -34,6 +34,7 @@ function bootstrap(){
  const CDMatchNotesMoteur=(${matchNotes.moteur.toString()})();
  const CDMatchStats=(${matchStats.fabrique.toString()})();
  const CDEffetsSimules=(${effetsSimules.fabrique.toString()})();
+ const CDEpcr=(${require('./epcr-eligibility.cjs').factory.toString()})();
  const nativeSystems=(()=>{
   const domains={${definitions}},owners=new Map(),memo=new Map(),memoStats={};
   // Domaines mémorisables : projections coûteuses relues sans changement entre deux décisions (marché entre clubs,
@@ -215,4 +216,6 @@ if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives
 domains.pretsPros=require('./prets-pros.cjs');
 const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands]);
 if(new Set(commandesPrets).size!==commandesPrets.length)throw Error('Commandes natives de domaine en double.');
-module.exports={files:allFiles,commands:commandesPrets,bootstrap};
+// Liste européenne validée par le manager (native/engine/liste-europe.cjs).
+domains.listeEurope=require('./liste-europe.cjs');
+module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands]),bootstrap};

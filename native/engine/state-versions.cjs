@@ -31,6 +31,8 @@ const UNTOUCHED = Object.freeze({
   set_tactics: NONE, set_penalty_policy: NONE, set_consignes: NONE, appliquer_staff: NONE, set_role_direct: NONE, cri: NONE, file_arret: NONE, set_collective_focus: NONE, set_opponent_level: NONE,
   // Postes visés du staff par service (staff-services.cjs) : S.staffServices seulement.
   staff_services_target: NONE,
+  // Liste européenne validée (liste-europe.cjs) : S.listeEurope seulement.
+  epcr_validate: NONE,
   set_delegation: NONE, press_policy: NONE, club_follow: NONE, set_lineup: NONE, auto_lineup: NONE,
   set_intensite_auto: NONE,
   club_meeting_ack: NONE, club_meeting_continue: NONE, pause: NONE, match_talk_decide: NONE, match_incident_choice: NONE,
