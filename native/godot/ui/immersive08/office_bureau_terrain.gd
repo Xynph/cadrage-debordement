@@ -126,7 +126,9 @@ static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float
 	var etiquette := D.rect(card, Rect2(cx - nom_w / 2.0, ny, nom_w, lh(19, 800)), ETIQUETTE, 5)
 	etiquette.name = "OfficeXvNom" + numero
 	_t(card, cx, ny + asc(19, 800), nom, 19, Charte.IVOIRE_2 if etat == "blesse" else Charte.IVOIRE, 800, nom_w - 14.0, HORIZONTAL_ALIGNMENT_CENTER)
-	var sous := absence(p) if etat == "blesse" else (texte_note(note_saison(app.model, str(p.get("id", "")))) + "  " + condition(p) if not p.is_empty() else "")
+	# Sans note de saison (aucun match joué) : la condition seule, jamais un tiret qui se lirait « - 100 % ».
+	var note: Variant = note_saison(app.model, str(p.get("id", ""))) if not p.is_empty() else null
+	var sous := absence(p) if etat == "blesse" else ((texte_note(note) + "  " if note != null else "") + condition(p) if not p.is_empty() else "")
 	if not sous.is_empty():
 		var sw := lw(sous, 15, 700) + 10.0
 		D.rect(card, Rect2(cx - sw / 2.0, ny + lh(19, 800) + 1.0, sw, lh(15)), ETIQUETTE, 4)

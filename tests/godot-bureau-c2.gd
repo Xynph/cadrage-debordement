@@ -262,12 +262,13 @@ func intersaison(m: Dictionary) -> void:
 	if m.get("calendarPlanning") is Dictionary: m.calendarPlanning.sessions = []
 
 func amical(m: Dictionary) -> void:
-	if not m.get("next") is Dictionary or m.next.is_empty(): return
-	m.next.competitionId = "amical"
-	m.next.numero = 1
-	m.next.total = 3
+	var prochain: Dictionary = load("res://ui/immersive08/projection.gd").next_fixture(m)
+	if prochain.is_empty(): return
+	prochain.competitionId = "amical"
+	prochain.numero = 1
+	prochain.total = 3
 	for f: Dictionary in m.get("calendar", []):
-		if f.get("id") == m.next.get("id"):
+		if f.get("id") == prochain.get("id"):
 			f.competitionId = "amical"
 			f.numero = 1
 			f.total = 3
