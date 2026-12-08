@@ -1093,7 +1093,7 @@ function budgetBilletterieClub(c,statut=null){
 }
 const budgetPolitique=c=>c.id===S.club&&S.v111to116&&typeof S.v111to116.price==='string'?S.v111to116.price:'equilibree';
 // Tirage des abonnés estimés : il suit le sigle. Le club 17, renommé le 07/12/2026, garde le tirage d'avant (même public).
-const budgetCleAbonnes=c=>c.abbr==='CAX'?'CCX':String(c.abbr??c.name??c.id);
+const budgetCleAbonnes=c=>{const abbr=typeof nativeClubCree!=='undefined'?nativeClubCree.cle(S,c):c.abbr;return abbr==='CAX'?'CCX':String(abbr??c.name??c.id);};
 const budgetCapacite=c=>Number.isInteger(c.stadiumCapacity)&&c.stadiumCapacity>0?c.stadiumCapacity:typeof CDWorldStadiumCapacities!=='undefined'&&Number.isInteger(CDWorldStadiumCapacities[c.id])?CDWorldStadiumCapacities[c.id]:12000;
 const budgetAccueil=id=>typeof investAccueil==='function'?nativeClubInvestments.facteurAccueil(investAccueil(id)):1;
 // Prix de la saison du club du manager (choix de Léo du 23/11/2026) : S.billetterie = {version:1, saison, base, abonnement,
@@ -1659,8 +1659,9 @@ function salaryDemandBreakdownRecrue(p,kind,s){
  if(s!==S||!budgetActif()||!p||typeof p.id!=='string')return plancher?{...r,asked:Math.max(r.asked,Math.round(plancher/10)*10)}:r;
  const juste=recrueMemo?recrueJuste(p):nativeStartingSalaries.demande(S,budgetForcesDemande(),S.club,p,nativeLeagueEconomy);
  if(kind==='renew'){const base=Math.max(p.salary,juste);return {...r,base,asked:Math.max(p.salary,Math.round(base*(1+(r.modifier||0))/10)*10)};}
- const parNom=nom=>{const c=S.clubs.find(x=>x.name===nom);return c?budgetLigue(c.id):null;};
- const a=nativeLeagueEconomy.attrait({origine:nativeLeagueEconomy.origine(p,id=>S.clubs[id]?budgetLigue(id):null,parNom),destination:budgetLigue(S.club),joueurId:p.id,age:p.age,situation:nativeLeagueEconomy.situation(p,S.season,S.club,club().name)});
+ const clubNomme=nom=>typeof nativeClubCree!=='undefined'?nativeClubCree.designe(S,nom):S.clubs.find(x=>x.name===nom);
+ const parNom=nom=>{const c=clubNomme(nom);return c?budgetLigue(c.id):null;},passe=nativeLeagueEconomy.dernierClub(p);
+ const a=nativeLeagueEconomy.attrait({origine:nativeLeagueEconomy.origine(p,id=>S.clubs[id]?budgetLigue(id):null,parNom),destination:budgetLigue(S.club),joueurId:p.id,age:p.age,situation:nativeLeagueEconomy.situation(p,S.season,S.club,passe&&clubNomme(passe)?.id===S.club?passe:club().name)});
  if(plancher)return {...r,base:juste,asked:Math.max(Math.ceil(p.salary/10)*10,Math.round(Math.max(juste,plancher)*a.multiplicateur/10)*10)};
  return {...r,base:juste,asked:Math.max(10,Math.round(juste*a.multiplicateur/10)*10)};
 }

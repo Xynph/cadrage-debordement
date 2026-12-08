@@ -28,6 +28,13 @@
 // "amicauxJouables":true : amicaux du club disputés par le staff (score, fatigue, blessures, commotion, récupération d’été,
 // reprise.cjs) ; sans ce champ, l’amical reste un score au courrier, comme avant ce lot. La même marque type « commotion » la
 // blessure d’un joueur en protocole, tous matchs (club-mail.cjs) ; sans elle, type tiré comme avant.
+// "semaineDoublon":true : règles de la semaine de doublon (semaine-doublon.cjs : relais, arrêt, bilan de retour, blessure en
+// sélection, crédit JIFF des 33). Écrite seulement avec l'option d'essai du moteur `semaineDoublon` ; le jeu ne l'écrit pas
+// encore (aucun écran) ; sans elle, rien de ce lot.
+// "riviereCentre":true : total du centre à la clôture et départs des jeunes notés pour la rivière des générations
+// (academy.cjs) ; sans ce champ, rien n'est noté et la saison s'affiche inconnue.
+// "archivesDetaillees":true : la saison close garde aussi ses lignes finales et ses phases finales (`detail` de l'archive,
+// world-career.cjs, 08/12/2026) ; sans ce champ, archive d'avant (rangs, champion, finaliste).
 // "dispoHebdo":true : relevé hebdomadaire du groupe avec le nombre de joueurs disponibles (club-budget.cjs, récap de
 // saison) ; sans ce champ, le relevé reste celui d'avant.
 // "bilanCourrier":true : courrier récapitulatif à la fin de notre championnat (club-mail.cjs) ; sans ce champ, aucun

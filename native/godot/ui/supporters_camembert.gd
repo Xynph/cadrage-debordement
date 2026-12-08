@@ -1,11 +1,10 @@
 extends RefCounted
-## Supporters en camembert et plan des dirigeants sur 5 ans (revue FM27, idée n° 15 ; planche A/B du 22/11/2026).
+## Supporters en camembert (revue FM27, idée n° 15 ; planche A/B du 22/11/2026).
 ## Club › Direction › Supporters : types de supporters (part de la foule prévue), leurs attentes avec une barre
-## d'importance et leur réaction en pastille. Projet sportif : plan sur 5 saisons (saison en cours = jalons réels).
+## d'importance et leur réaction en pastille. Le plan sur 5 ans du Projet sportif est dans strategy_projet.gd.
 ## Option B choisie par Léo le 23/11/2026 : anneau avec l'humeur au centre (l'humeur UNIQUE des supporters, qui fait
 ## varier le public des matchs à domicile et compte dans le bilan du conseil) + une ligne par groupe (part, attente,
-## importance, réaction) ; plan en tableau objectifs × saisons. Données : `clubStrategy.fans.supporters` et
-## `clubStrategy.board.plan` (moteur, club-strategy.cjs). Chaque ligne, tranche ou cellule ouvre l'écran pertinent ou
+## importance, réaction). Données : `clubStrategy.fans.supporters` (moteur, club-strategy.cjs). Chaque ligne, tranche ou cellule ouvre l'écran pertinent ou
 ## une petite fenêtre ; le centre de l'anneau ouvre « Le public ».
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -19,9 +18,6 @@ const COULEURS := {"abonnes": Charte.MORAL, "familles": Charte.CONDITION, "amate
 	"partenaires": Charte.INTENSIF, "occasionnels": Charte.GRIS_VERT}
 const ICONES := {"resultats": "trophy", "classement": "rating", "prix": "money", "proximite": "home", "formation": "school", "image": "globe", "accueil": "star"}
 const IMPORTANCE := ["", "Secondaire", "Souhaitée", "Importante", "Indispensable"]
-const PLAN_ICONES := {"rank": "trophy", "wins": "trophy", "points": "rating", "cash": "money", "youth": "school"}
-const PLAN_STATUTS := {"pending": ["À suivre", "clock", Charte.GRIS_VERT], "met": ["Atteint", "check", Charte.CONDITION], "missed": ["Manqué", "warning", Charte.PERTE],
-	"unverified": ["Non vérifiable", "info", Charte.GRIS_VERT], "future": ["À venir", "hourglass", Charte.IVOIRE_3]}
 
 static func couleur(id: String) -> Color:
 	return COULEURS.get(id, Charte.IVOIRE_2)
@@ -139,6 +135,7 @@ class Camembert extends Control:
 ## Barre d'importance : 4 crans violets, le mot écrit à côté (jamais la couleur seule).
 class Importance extends Control:
 	var niveau := 0
+	var teinte := Charte.CONFIANCE
 	func _init(valeur: int = 0, largeur: float = 120.0) -> void:
 		niveau = clampi(valeur, 0, 4)
 		custom_minimum_size = Vector2(C.px(largeur), C.px(10))
@@ -149,7 +146,7 @@ class Importance extends Control:
 		var largeur := (size.x - ecart * 3) / 4.0
 		for i in 4:
 			var zone := Rect2(i * (largeur + ecart), 0, largeur, size.y)
-			draw_rect(zone, Charte.CONFIANCE if i < niveau else Charte.PANNEAU_3)
+			draw_rect(zone, teinte if i < niveau else Charte.PANNEAU_3)
 
 static func importance(niveau: int, largeur: float = 120.0) -> VBoxContainer:
 	var bloc := C.v(4)
@@ -351,67 +348,3 @@ static func _petit_chiffre(icone: String, valeur: String, legende: String) -> HB
 	l.add_child(C.label(valeur, 30, Charte.IVOIRE, true, 700))
 	l.add_child(C.label(legende, 16, Charte.IVOIRE_2, true, 600))
 	return l
-
-# --- Plan des dirigeants sur 5 ans ------------------------------------------------------------------------------------
-
-static func _objectif_texte(o: Dictionary) -> String:
-	match str(o.get("label", "")):
-		"rank": return "Classement ≤ %s" % G.n(o.target)
-		"wins": return "Victoires ≥ %s" % G.n(o.target)
-		"points": return "Points ≥ %s" % G.n(o.target)
-		"cash": return "Trésorerie positive" if float(o.get("target", 0)) <= 0 else "Trésorerie ≥ " + G.euros(o.target)
-		"youth": return "Lancer un jeune du centre"
-	return str(o.get("label", ""))
-
-static func _objectif_court(o: Dictionary) -> String:
-	match str(o.get("label", "")):
-		"rank": return "≤ %s" % G.n(o.target)
-		"wins", "points": return "≥ %s" % G.n(o.target)
-		"cash": return "≥ 0 €" if float(o.get("target", 0)) <= 0 else "≥ " + G.euros(o.target)
-		"youth": return "%s jeune" % G.n(o.target)
-	return "—"
-
-static func _ouvrir_objectif(app: Control, o: Dictionary) -> void:
-	match str(o.get("label", "")):
-		"cash": app._navigate("Finances")
-		"youth": app._navigate("Centre")
-		_: app._navigate("Classements")
-
-static func _saison(saison: Dictionary) -> String:
-	return "Saison actuelle" if saison.get("current", false) else G.season_label(saison.season)
-
-## Plan des dirigeants : tableau objectifs × saisons, toutes les saisons visibles d'un coup ; chaque ligne ouvre
-## l'écran qui juge l'objectif.
-static func plan_cinq_ans(app: Control, parent: Container, plan: Array) -> void:
-	var bloc := C.v(2)
-	bloc.name = "PlanCinqAns"
-	parent.add_child(bloc)
-	var genres: Array = []
-	for saison: Dictionary in plan:
-		for o: Dictionary in saison.get("objectives", []):
-			if not genres.has(str(o.label)): genres.append(str(o.label))
-	var colonnes: Array = [["Objectif", 0], ["Importance", 170]]
-	for saison: Dictionary in plan: colonnes.append([_saison(saison), 190])
-	bloc.add_child(entete(colonnes))
-	for genre: String in genres:
-		var exemple: Dictionary = {}
-		var cellules: Array = []
-		for saison: Dictionary in plan:
-			var trouve: Dictionary = {}
-			for o: Dictionary in saison.get("objectives", []):
-				if str(o.label) == genre: trouve = o
-			if exemple.is_empty() and not trouve.is_empty(): exemple = trouve
-			var cellule := C.h(8)
-			if trouve.is_empty():
-				cellule.add_child(_texte("—", 22, Charte.IVOIRE_3))
-			else:
-				var s: Array = PLAN_STATUTS.get(str(trouve.get("status", "")), ["—", "info", Charte.GRIS_VERT])
-				cellule.add_child(C.icon(s[1], 20, s[2]))
-				cellule.add_child(_texte(_objectif_court(trouve), 24, Charte.IVOIRE if saison.get("current", false) else Charte.IVOIRE_2, 700))
-			cellules.append([cellule, 190])
-		var nom := C.h(12)
-		nom.add_child(C.icon(PLAN_ICONES.get(genre, "target"), 26, Charte.CONFIANCE))
-		nom.add_child(_texte(_objectif_texte(exemple).replace(" ≤ " + G.n(exemple.get("target", "")), "").replace(" ≥ " + G.n(exemple.get("target", "")), ""), 22))
-		var rangee: Array = [[nom, 0], [importance(int(exemple.get("importance", 0)), 130), 170]]
-		rangee.append_array(cellules)
-		bloc.add_child(ligne("PlanObjectif_" + genre, rangee, func(): _ouvrir_objectif(app, exemple), 62))
