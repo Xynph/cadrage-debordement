@@ -52,13 +52,24 @@ test('même graine : S.history identique avec et sans déroulé anticipé, multi
   const avec = partie({ multiplex: true }), sans = partie({ multiplex: false });
   try {
     // Aucune différence au coup d'envoi : même carrière (match compris) et même flux principal.
-    const a = jouerEnDirect(avec.jeu, avec.model, model => {
+    let faitsVus = 0;
+    const a =jouerEnDirect(avec.jeu, avec.model, model => {
       const direct = model.live.direct, j = direct?.journee;
       assert.ok(j, 'journée projetée dans le direct');
       const montree = direct.echantillon.minutes;
       assert.ok(j.minute <= montree, `minute du multiplex ${j.minute} ≤ minute montrée ${montree}`);
       for (const m of j.matchs) assert.ok(m.fini || m.minute <= j.minute, 'aucune rencontre en avance sur notre match');
+      // Multiplex B : journée, notre match et fil daté, jamais au-delà de la minute montrée.
+      assert.ok(Number.isInteger(j.numero) && j.numero >= 1 && j.numero <= j.rounds, 'numéro de journée');
+      assert.deepEqual([j.notre.home.score, j.notre.away.score], direct.score, 'notre score dans le multiplex');
+      assert.ok(Array.isArray(j.faits));
+      for (const f of j.faits) assert.ok(f.minute <= j.minute || model.live.finished, `fait à ${f.minute}' après la minute montrée ${j.minute}`);
+      assert.ok(!j.faits.some(f => f.type === 'correction'), 'aucune correction montrée');
+      const zones = new Map(); for (const f of j.faits) if (f.type === 'zone') zones.set(f.clubId, (zones.get(f.clubId) || 0) + 1);
+      assert.ok([...zones.values()].every(n => n === 1), 'un seul changement de zone par club');
+      faitsVus = Math.max(faitsVus, j.faits.length);
     });
+    assert.ok(faitsVus > 0, 'le fil du multiplex annonce des faits');
     const b = jouerEnDirect(sans.jeu, sans.model);
     assert.equal(b.model.live.direct.journee ?? null, null, 'sans multiplex, pas de journée');
     assert.deepEqual(a.model.live.score, b.model.live.score, 'notre match se joue de la même façon');

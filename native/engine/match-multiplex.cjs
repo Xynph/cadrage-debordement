@@ -79,7 +79,8 @@ function factory(){
   const timed=units.map(u=>({...u,minute:1+Math.floor(next()*79)})).sort((a,b)=>a.minute-b.minute);
   const rows=[[0,0,0,0,0]],acc=[0,0,0,0];
   for(const u of timed){acc[u.side]+=u.points;acc[2+u.side]+=u.try;rows.push([u.minute,acc[0],acc[1],acc[2],acc[3]]);}
-  return {rows,end:80};
+  // Minutes réparties, score vrai : le fil (multiplex-fil.cjs) n'en date aucune marque.
+  return {rows,end:80,reconstitue:true};
  }
  // Déroulé anticipé des autres rencontres de notre compétition (copie de la carrière, hasard isolé).
  function prepare(){
@@ -132,7 +133,39 @@ function factory(){
  function stateAt(rows,minute){let row=rows[0];for(const r of rows){if(r[0]<=minute)row=r;else break;}return row;}
  // Multiplex et classement à la minute montrée de notre match (`minute`, `score`, `essais` lus
  // dans le journal déjà montré ; `fini` : tout le match a été montré).
- function journee(minute,fini,score,essais){
+ // Fil daté des faits montrés (multiplex-fil.cjs, injecté en CDMultiplexFil) : autres matchs et le nôtre (`deroule` :
+ // lignes [minute, dom, ext, essaisDom, essaisExt] tirées des faits déjà montrés), bonus au barème de la compétition et
+ // changements de zone du classement « si ça finit ainsi ». Lecture seule ; mémorisé par minute et déroulé montrés.
+ function faitsDuJour(s,c,own,W,m,fini,deroule){
+  if(typeof CDMultiplexFil==='undefined')return [];
+  const lignes=Array.isArray(deroule)?deroule.filter(r=>Array.isArray(r)&&r.length===5&&r.every(Number.isFinite)):[];
+  const cle=JSON.stringify([m,fini===true,lignes]);
+  if(c.fil&&c.fil.cle===cle)return c.fil.faits;
+  const fixtures=new Map([[own.id,own]]),resultats=new Map();
+  const matchs=[];
+  for(const x of c.matchs.values()){
+   fixtures.set(x.fixture.id,x.fixture);resultats.set(x.fixture.id,x.result);
+   matchs.push({id:x.fixture.id,homeId:x.fixture.homeId,awayId:x.fixture.awayId,rows:x.timeline.rows,...(x.timeline.reconstitue?{reconstitue:true}:{})});
+  }
+  if(lignes.length)matchs.push({id:own.id,homeId:own.homeId,awayId:own.awayId,rows:[[0,0,0,0,0],...lignes]});
+  const ligue=c.phase==='league'&&Object.hasOwn(s.worldMode.leagues,c.competitionId);
+  const zones=ligue&&typeof CDWorldStandingsZones!=='undefined'&&CDWorldStandingsZones.competitions?.[c.competitionId]?.scope==='league'?CDWorldStandingsZones.competitions[c.competitionId].zones:[];
+  const nous=W.live();
+  const classement=ligue?etats=>W.rows(c.competitionId,etats.map(e=>{const f=fixtures.get(e.id);return W.entry(f,{...(e.id===own.id?nous:resultats.get(e.id)),score:e.score,tries:e.tries});})).map(r=>({clubId:r.clubId})):null;
+  const fin=fini===true?Infinity:m;
+  const faits=CDMultiplexFil.aLEcran(CDMultiplexFil.fil({matchs,minute:fin,bonus:CDWorldCareer.matchBonus(own),classement,zones}));
+  c.fil={cle,faits};
+  return faits;
+ }
+ // Journée de la compétition (numéro, dernière de la phase de classement, règle du coup d'envoi commun).
+ function tour(s,own){
+  const memes=s.worldMode.fixtures.filter(f=>f.competitionId===own.competitionId&&f.phase===own.phase);
+  const rounds=memes.reduce((n,f)=>Math.max(n,(Number(f.round)|0)+1),0),round=Number(own.round)|0;
+  const derniere=own.phase==='league'&&rounds>0&&round===rounds-1;
+  const simultanee=typeof CDMultiplexFil==='undefined'?null:CDMultiplexFil.derniereJourneeSimultanee({competitionId:own.competitionId,phase:own.phase,round,rounds});
+  return {numero:round+1,rounds,derniere,simultanee};
+ }
+ function journee(minute,fini,score,essais,deroule){
   const s=typeof S==='undefined'?null:S;
   if(!enabled||!world(s)||!s.live)return null;
   const own=ownFixture(s);if(!own)return null;
@@ -163,7 +196,12 @@ function factory(){
     gagnes:r.won|0,nuls:r.drawn|0,perdus:r.lost|0,forme:Array.isArray(r.form)?r.form.slice(-5):[],
     bonusOff:jour(r,'offensiveBonus'),bonusDef:jour(r,'defensiveBonus'),rangOfficiel:classe?avant.get(r.clubId)?.rang??null:null,delta:classe&&avant.has(r.clubId)?avant.get(r.clubId).rang-(i+1):0,nous:r.clubId===s.club}));
   }
-  return {minute:m,matchs,classement};
+  // Multiplex B : notre match, la journée et le fil daté (rien de neuf dans la sauvegarde, aucun tirage).
+  const ours=[Math.max(0,score?.[0]|0),Math.max(0,score?.[1]|0)],ourTries=[Math.max(0,essais?.[0]|0),Math.max(0,essais?.[1]|0)];
+  const notre={id:own.id,home:{...club(own.homeId),score:ours[0],essais:ourTries[0]},away:{...club(own.awayId),score:ours[1],essais:ourTries[1]},minute:m,fini:fini===true};
+  let faits=[];
+  try{faits=faitsDuJour(s,c,own,W,m,fini,deroule);}catch{faits=[];}
+  return {minute:m,matchs,classement,competitionId:c.competitionId,phase:c.phase,...tour(s,own),notre,faits};
  }
  return {
   project(){return null;},validate(){return true;},execute(){throw Error('Multiplex : aucune commande.');},installHooks(){return true;},

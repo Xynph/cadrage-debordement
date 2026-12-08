@@ -56,6 +56,8 @@ declare -A suite_limits=(
   [tests/godot-match-temps-forts.cjs]=900
   # Écran 2D du direct : carrière Monde côté Node jusqu au jour du match, puis le match en rendu logiciel (minute 12, 3 tailles dont 1280 × 720, 7 fenêtres).
   [tests/godot-planche-direct-2d.cjs]=1200
+  # Multiplex B plein écran : même préparation que la planche du direct 2D, puis 3 tailles et vrais clics.
+  [tests/godot-multiplex-b.cjs]=1200
   # Carte joueur au survol dans le direct : même préparation (carrière Monde jusqu au jour du match) puis match en rendu logiciel, 2 tailles ; dépassait 300 s sur runner.
   [tests/godot-planche-carte-joueur.cjs]=1200
   # Évolution par période et parts du direct : même préparation (carrière Monde jusqu au jour du match) ; dépassait 300 s sur runner (22/11).
