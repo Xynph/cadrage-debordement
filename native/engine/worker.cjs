@@ -1367,6 +1367,8 @@ function createBridge(options={}){
    return change;
   }
   // `replay` : ligne du journal rejouée au chargement (horloge et graine enregistrées, ni projection ni écriture).
+  let marqueDoublonSuspendue=false;
+  const reprendreMarqueDoublon=()=>{if(marqueDoublonSuspendue){ctx.nativeSemaineDoublon=true;marqueDoublonSuspendue=false;}};
   function handleCommand(request,light=false,replay=null){
    dropWarm();
    let id=null;const epochBefore=stateEpoch;
@@ -1378,7 +1380,8 @@ function createBridge(options={}){
     delete ctx.nativeQualitesCree;
     // Journal léger : un réglage de consignes se joue sans la marque semaineDoublon (ni relais ni courrier de doublon),
     // comme au rejeu de sa ligne qui ne la porte pas ; marque remise avant la projection.
-    if(!replay)ctx.nativeSemaineDoublon=options.semaineDoublon===true&&request?.command!=='set_tactics';
+    reprendreMarqueDoublon();
+    if(!replay&&request?.command==='set_tactics'&&ctx.nativeSemaineDoublon===true){ctx.nativeSemaineDoublon=false;marqueDoublonSuspendue=true;}
     if(replay){
      ctx.nativeAnciennePaieStaffMonde=replay.paieStaffMonde!==true;
      ctx.nativeLegacyStaffWage=replay.staffWage!==2;
@@ -2076,7 +2079,7 @@ function createBridge(options={}){
      // Rejeu : l'état suffit, ni projection ni écriture (le journal décrit déjà cette commande).
      if(replay){if(defer)unvalidated=true;cleanSave=null;return {id,ok:true,light:true};}
      if(light){if(sectionsOn)run('nativeStateVersions.markDirty('+JSON.stringify(stateVersions.HEAVY)+')');if(journal)journalAppend(command,request.payload??{},priorSeed,priorProgramme);cleanSave=!sessionDay&&typeof store['bdt-v1']==='string'?store['bdt-v1']:null;return {id,ok:true,light:true,check:dayCheck,deferred:sessionDay};}
-     ctx.nativeSemaineDoublon=options.semaineDoublon===true;
+     reprendreMarqueDoublon();
      const model=snapshotRaw({command,payload});mark('projection');if(extra)Object.assign(model.meta,JSON.parse(JSON.stringify(extra)));
      if(command==='begin_match'&&model.meta.feuilleMode!=='historique'){
       const feuilleMessage=run('globalThis.nativeFeuilleMessage');
