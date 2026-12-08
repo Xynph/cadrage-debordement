@@ -4,7 +4,7 @@ extends RefCounted
 ## ouvre ce courrier (le plus ancien d'abord), AUCUNE avance n'est possible (Continuer, Espace, Ctrl+J, commandes d'avance) tant
 ## que l'action n'est pas faite ; le bouton Continuer revient dès que le courrier est traité.
 ##
-## Une action = {"type": String, "id": String, "ouvrir": "reception" | "rendez_vous" | "conference" | "feuille_selection"} : `id` est l'identifiant du courrier
+## Une action = {"type": String, "id": String, "ouvrir": "reception" | "rendez_vous" | "conference" | "feuille_selection" | "doublon"} : `id` est l'identifiant du courrier
 ## en Réception ("reception") ; "rendez_vous" rouvre la scène du rendez-vous obligatoire du moteur ; "conference" ouvre le courrier
 ## d'invitation de la conférence de presse puis sa salle.
 ##
@@ -14,7 +14,7 @@ extends RefCounted
 ## Réception, puis la salle de presse en plein écran ([{"type": "conference", "id": "<invitation>", "ouvrir": "conference"}]).
 ## Entretien avec un joueur (écran de conversation, 05/12/2026) : commencé et pas fini, il bloque l'avance comme un rendez-vous ;
 ## "conversation" rouvre son panneau (ui/conversation_panneau.gd).
-const TYPES := ["rendez_vous", "selection", "conference", "conversation"]
+const TYPES := ["rendez_vous", "selection", "conference", "conversation", "doublon"]
 
 ## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).
 static func en_attente(model: Dictionary) -> Array:
@@ -60,6 +60,12 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 		# Entretien commencé et pas fini (clubLife.conversations.courante).
 		"conversation":
 			return load("res://ui/conversation_panneau.gd").en_attente(model)
+		# Semaine de doublon (semaine-doublon.cjs, `arret`) : un titulaire manque au départ, ou un international rentre blessé.
+		"doublon":
+			var arret: Variant = load("res://ui/immersive08/doublon_page.gd").donnees(model).get("arret")
+			if not arret is Dictionary: return []
+			var retour := str(arret.get("raison", "")) == "retour"
+			return [{"type": type, "id": "doublon/" + ("retour" if retour else str(arret.get("fixtureId", ""))), "ouvrir": "doublon"}]
 	return []
 
 ## Rendez-vous du club obligatoire : celui de la presse (conférence d'arrivée) passe par son courrier comme la conférence convoquée.
@@ -93,6 +99,8 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		app._open_press_conference()
 	elif str(action.ouvrir) == "feuille_selection":
 		app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
+	elif str(action.ouvrir) == "doublon":
+		load("res://ui/immersive08/doublon_page.gd").open(app, "retour" if str(action.id) == "doublon/retour" else "depart")
 	elif str(action.ouvrir) == "conversation":
 		load("res://ui/conversation_panneau.gd").ouvrir(app)
 	elif str(action.ouvrir) == "conversation_staff":

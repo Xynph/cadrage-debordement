@@ -271,6 +271,7 @@ static func _page_caption(app: Control) -> String:
 	if app.route == "Composition" and int(app.management_ui.get("tactique_onglet", 0)) in [1, 2, 4]: return str(["", "Consignes", "Phases arrêtées", "", "Entraînement"][int(app.management_ui.tactique_onglet)])
 	if app.route == Comparateur.ROUTE: return Comparateur.caption(app)
 	if app.route == EuropePage.ROUTE: return "Préparer l’Europe"
+	if app.route == "Doublon": return load("res://ui/immersive08/doublon_page.gd").caption(app)
 	if Shell._is_training(app): return "Entraînement"
 	if app.route == "Recherche":
 		var query := str(app.management_ui.get("search_query", "")).strip_edges()

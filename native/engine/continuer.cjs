@@ -28,6 +28,8 @@ const STOPS = Object.freeze({
   // Plus aucune délégation à l'adjoint (réglage « Conférences ordinaires » et après-match tenu par Gabi retirés).
   conference: { mandatory: true, label: 'Conférence de presse obligatoire' },
   conversation: { mandatory: true, label: 'Un joueur demande à te parler' },
+  // Semaine de doublon (semaine-doublon.cjs, marque `semaineDoublon`) : un titulaire part, ou un international rentre blessé.
+  doublon: { mandatory: true, label: 'Semaine de doublon' },
   calendrier: { mandatory: true, label: 'Calendrier modifié' },
   blocage: { mandatory: true, label: 'Avance impossible' },
   invitation: { mandatory: false, label: 'Invitation de presse' },
@@ -113,6 +115,7 @@ const SIGNAL_SOURCE = `(function(){
   // Résumés des éléments des 7 derniers jours, lus seulement les jours où un élément arrive (arrêt hebdomadaire).
   notesBrief:typeof CDReprise!=='undefined'&&today&&(s.reprise?.notes||[]).some(id=>id.endsWith(':'+today))?CDReprise.notesBrief(s,new Date(Date.parse(today)-6*86400000).toISOString().slice(0,10),today):{},
   preseason:!!pre,
+  doublon:(()=>{try{const a=nativeSystems.domain('semaineDoublon').arret(s);return a?{raison:a.raison,cle:a.raison+':'+(a.fixtureId??a.playerIds.join(','))}:null;}catch(e){return null;}})(),
   courrier:(()=>{try{return nativeSystems.domain('clubMail').stops(s);}catch(e){return [];}})(),
   // Feuille de 23 impossible avec les seuls pros disponibles au prochain match (espoirs-match.cjs shortage).
   court:world&&today?(()=>{try{return nativeSystems.domain('espoirsMatch').shortage(s);}catch(e){return null;}})():null,
@@ -234,6 +237,7 @@ function detect(before, after, settings, repriseDate = null) {
     ['decision', () => added(before.decisions || [], after.decisions || []).length && decisionText(after.decisions)],
     ['conference', () => after.press && 'La presse t’attend avant de continuer.'],
     ['conversation', () => (after.sceneActive || added(before.sceneIds, after.sceneIds).length) && 'Une demande d’entretien t’attend en Réception.'],
+    ['doublon', () => after.doublon && after.doublon.cle !== before.doublon?.cle && (after.doublon.raison === 'retour' ? 'Un international rentre blessé.' : 'Des titulaires partent en sélection.')],
     ['calendrier', () => after.fixtures !== before.fixtures && 'Une rencontre du club a été ajoutée ou déplacée.'],
     ['blocage', () => (after.ended || after.live || !after.canAdvance) && (after.ended ? 'La saison est terminée.' : 'Le moteur n’autorise pas le jour suivant.')],
     ['invitation', () => added(before.pressIds, after.pressIds).length && 'Une invitation de presse est arrivée en Réception.'],

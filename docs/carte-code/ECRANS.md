@@ -11,6 +11,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Bouton principal « Continuer » (libellé fixe, état en pastille, jamais de destination) | `main_navigation.gd`, `ui/career_progression.gd` | `primary_text`, `continue_block`, `primary_action` |
 | Courriers obligatoires : bouton rouge « ACTION À FAIRE » à la place de Continuer, avance bloquée (un type = une ligne dans `TYPES` + une branche de `_trouver`) | `ui/action_obligatoire.gd`, `ui/immersive08/shell_barre.gd` | `en_attente`, `ouvrir`, `_habiller_action` |
 | Où arrive « Continuer » après une avance ordinaire (table des destinations, nouveautés, graine, mémoire) | `ui/continuer_arrivee.gd` | `DESTINATIONS`, `choisir`, `arrivee` (appelée par `main_moteur.gd` `receive`) |
+| Semaine de doublon et retour de sélection (arrêt « ACTION À FAIRE » si un titulaire manque ou si un rentrant est blessé ; courrier « Préparer le doublon ») | `ui/immersive08/doublon_page.gd`, moteur `native/engine/semaine-doublon.cjs` ; test `tests/godot-doublon-ecran.cjs` | `open`, `donnees`, `_depart` |
 | Commandes et réponses du moteur | `main_moteur.gd` | `receive` L23, `send_command` L161, `failed` L290, `live_tick` L354 |
 | Panneau d'attente, ligne d'état | `main_etat.gd` | `command_wait_context` L109, `settled_status_text` L170 |
 | Démarrage de la coque | `main_demarrage.gd` | `ready` L14 |
