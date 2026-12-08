@@ -46,6 +46,33 @@ func resize(value: Vector2i) -> void:
 	await settle()
 func node(view: Node, id: String) -> Control:
 	return view.find_child(id, true, false) as Control
+## Double clic réel de la souris au centre d'un contrôle de la fenêtre.
+func double_click(view: Window, control: Control) -> void:
+	var point := control.get_global_rect().get_center() + Vector2(view.position)
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	motion.global_position = point
+	root.push_input(motion, true)
+	await process_frame
+	for index in 2:
+		for down: bool in [true, false]:
+			var event := InputEventMouseButton.new()
+			event.position = point
+			event.global_position = point
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.double_click = down and index == 1
+			event.pressed = down
+			root.push_input(event, true)
+			await process_frame
+	await settle()
+## Aucun texte sous le corps de la maquette (12 px, 16 à 2560).
+func readable(view: Window) -> bool:
+	var floor_size := 16 if root.size.x >= 2560 else 12
+	for label: Label in view.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree() and not label.text.is_empty() and label.get_theme_font_size("font_size") < floor_size: return false
+	return true
+func megabytes(value: float) -> float:
+	return value * 1048576.0
 ## Le contenu couvre toute la fenêtre (une reconstruction ne le réduit pas à sa taille minimale).
 func filled(view: Window) -> bool:
 	var surface := node(view, "ProfileSafetySurface")
@@ -75,7 +102,7 @@ func run() -> void:
 		return
 	entry.grab_focus()
 	await key(KEY_ENTER)
-	await settle()
+	await wait_engine()
 	var view := app.get_node_or_null("ProfileSafety") as AcceptDialog
 	check(view != null, "Entrée sur le menu ouvre la gestion des copies")
 	if view == null:
@@ -93,6 +120,9 @@ func run() -> void:
 	var restore := node(view, "ProfileSafetyRestore_" + id) as Button
 	check(restore != null and not restore.disabled and restore.text.begins_with("Reprendre "), "Reprise nommée sur la bonne copie")
 	check(node(view, "ProfileSafetyExport") != null and node(view, "ProfileSafetyImport") != null, "Exporter et importer présents")
+	var measured: float = view._next_bytes
+	check(measured > megabytes(1), "Le moteur a pesé la carrière ouverte : " + str(measured))
+	check(node(view, "ProfileSafetyKept") != null and readable(view), "Carrière en cours annoncée à l'abri, textes lisibles")
 	await capture("reel")
 	check(filled(view), "Le contenu couvre la fenêtre")
 
@@ -128,11 +158,28 @@ func run() -> void:
 		await app._close(1)
 		return
 	check(confirmation.get_cancel_button().has_focus(), "Annuler reçoit le focus de sécurité")
+	check(confirmation.size.x >= 1000 and confirmation.get_label().get_theme_font_size("font_size") >= 22, "Confirmation ample et lisible : " + str(confirmation.size))
+	check(confirmation.get_cancel_button().size.x >= 220 and confirmation.get_cancel_button().size.y >= 60, "Annuler reste ample après habillage")
 	check((Vector2(confirmation.position) + Vector2(confirmation.size) / 2.0).distance_to(Vector2(root.size) / 2.0) < 30, "Confirmation centrée")
 	await capture("confirmation-reprise")
 	await key(KEY_ENTER)
 	await settle()
 	check(FileAccess.get_sha256(file) == before and app.bridge._next_id == sent, "Annulation sans commande ni écriture")
+
+	# Double clic : Échap ferme encore la confirmation, et elle seule.
+	for action: String in ["Restore", "Remove"]:
+		await double_click(view, node(view, "ProfileSafety%s_%s" % [action, id]))
+		check(view.find_child("ProfileSafetyConfirm", true, false) != null, "Double clic : confirmation ouverte " + action)
+		await key(KEY_ESCAPE)
+		await settle()
+		check(is_instance_valid(view) and view.visible and view.find_child("ProfileSafetyConfirm", true, false) == null, "Double clic puis Échap ferme la confirmation " + action)
+		if not is_instance_valid(view) or view.find_child("ProfileSafetyConfirm", true, false) != null: break
+	check(app.bridge._next_id == sent, "Le double clic n'envoie aucune commande")
+	if not is_instance_valid(view) or view.find_child("ProfileSafetyConfirm", true, false) != null:
+		if is_instance_valid(view): view.queue_free()
+		await settle()
+		view = load("res://ui/profile_safety_view.gd").open(app)
+		await wait_engine()
 
 	# Export : la fenêtre se ferme et le sélecteur de fichiers du jeu s'ouvre.
 	(node(view, "ProfileSafetyExport") as Button).pressed.emit()
@@ -140,31 +187,34 @@ func run() -> void:
 	check(app.file_dialog.visible and not app.import_mode and app.get_node_or_null("ProfileSafety") == null, "Exporter ouvre le sélecteur de la carrière")
 	app.file_dialog.hide()
 	view = load("res://ui/profile_safety_view.gd").open(app)
-	await settle()
+	await wait_engine()
 	(node(view, "ProfileSafetyImport") as Button).pressed.emit()
 	await settle()
 	check(app.file_dialog.visible and app.import_mode, "Importer ouvre le sélecteur de fichiers")
 	app.file_dialog.hide()
 
 	view = load("res://ui/profile_safety_view.gd").open(app)
-	await settle()
+	await wait_engine()
 	await key(KEY_ESCAPE)
 	await settle()
 	check(app.get_node_or_null("ProfileSafety") == null and app.get_node_or_null("ProfileSafetyVoile") == null and app.find_child("ImmersivePauseMenu", false, false) == null, "Échap ferme la fenêtre et rien d’autre")
 
 	view = load("res://ui/profile_safety_view.gd").open(app)
-	await settle()
+	await wait_engine()
 	(node(view, "ProfileSafetyRestore_" + id) as Button).pressed.emit()
 	await settle()
+	measured = view._next_bytes
 	confirmation = view.find_child("ProfileSafetyConfirm", true, false)
 	confirmation.confirmed.emit()
 	await wait_engine()
+	var written: Array = app.model.meta.profileSafety.entries.filter(func(item): return item.reason == "restauration")
+	check(written.size() == 1 and absf(float(written[0].bytes) - measured) < measured * .01, "Le poids annoncé est celui de la copie écrite : %s / %s" % [str(measured), str(written[0].bytes if not written.is_empty() else 0)])
 	check(app.bridge.last_response_ok and app.model.club.id == 29, "La confirmation reprend réellement la copie")
 	check(app.route == "Réception", "Une reprise par copie ouvre la Réception de la carrière restaurée")
 	check(app.model.meta.profileSafetyReceipt.command == "restore_checkpoint", "Reçu de restauration exact")
 	check(app.get_node_or_null("ProfileSafety") == null and app.get_node_or_null("ProfileSafetyVoile") == null, "Fenêtre et voile retirés après la reprise")
 	view = load("res://ui/profile_safety_view.gd").open(app)
-	await settle()
+	await wait_engine()
 	var removed_id: String = app.model.meta.profileSafety.entries[0].id
 	before = FileAccess.get_sha256(file)
 	(node(view, "ProfileSafetyRemove_" + removed_id) as Button).pressed.emit()
@@ -210,6 +260,7 @@ func presentation() -> void:
 		profile.store_8(0)
 		profile.close()
 	app.model.meta.profileSafety = {"entries":entries, "quotaEntries":4, "quotaBytes":91000000, "maxEntries":8, "maxBytes":268435456, "error":""}
+	app.model.meta.checkpointRoom = {"bytes":23900000, "reused":false}
 	var commands: int = app.bridge._next_id
 	var view: AcceptDialog = load("res://ui/profile_safety_view.gd").open(app)
 	await settle()
@@ -226,6 +277,10 @@ func presentation() -> void:
 			check(inside(view, node(view, control)), "Dans la fenêtre : %s %s" % [control, str(resolution)])
 		var surface := node(view, "ProfileSafetyScroll") as ScrollContainer
 		check(surface.follow_focus, "La liste suit le clavier")
+		check(readable(view), "Textes lisibles " + str(resolution))
+		var big := node(view, "ProfileSafetyRestore_presentation-1") as Button
+		var wide := resolution.x >= 2560
+		check(big.get_theme_font_size("font_size") >= (29 if wide else 22) and big.size.y >= (69 if wide else 52), "Action de reprise ample et lisible " + str(resolution))
 		if resolution.x == 1280:
 			check(node(view, "ProfileSafetySlot_presentation-0").size.y == 64, "Lignes de 64 px à 1280")
 		# Quatre copies comptées et un secours d'adaptation : places 5 à 8 libres.
@@ -254,6 +309,30 @@ func presentation() -> void:
 	for control: String in ["ProfileSafetyClose", "ProfileSafetyRemove_presentation-1", "ProfileSafetyRestore_presentation-1", "ProfileSafetyDelete_presentation-1", "ProfileSafetyExport", "ProfileSafetyImport", "ProfileSafetyTable"]:
 		check(inside(view, node(view, control)), "Nom très long : %s reste dans la fenêtre" % control)
 	await capture("nom-long")
+	# Tailles d'une vraie carrière : 46 Mio par copie, la limite de 256 Mio tombe à cinq copies, pas à huit.
+	for item: Dictionary in entries: item.bytes = int(megabytes(46))
+	entries[1].club = names[1]
+	entries[0].reason = "import"
+	app.model.meta.profileSafety = {"entries":entries, "quotaEntries":5, "quotaBytes":int(megabytes(230)), "maxEntries":8, "maxBytes":268435456, "error":""}
+	app.model.meta.checkpointRoom = {"bytes":megabytes(46), "reused":false}
+	view.queue_free()
+	await settle()
+	view = load("res://ui/profile_safety_view.gd").open(app)
+	await settle()
+	for free in range(6, 9): check((node(view, "ProfileSafetyFreeState_%d" % free) as Label).text == "Plein", "Place %d non annoncée libre" % free)
+	check(node(view, "ProfileSafetyFull") != null and node(view, "ProfileSafetyKept") == null and node(view, "ProfileSafetyRoom") == null, "Aucune place libre annoncée, aucune promesse de copie")
+	check((node(view, "ProfileSafetyBytes") as Label).get_theme_color("font_color") == view.Charte.ROUGE, "Jauge Mio en rouge")
+	check((node(view, "ProfileSafetyRestore_presentation-0") as Button).disabled, "Reprise grisée tant qu'il faut supprimer une copie")
+	check(not (node(view, "ProfileSafetyDelete_presentation-0") as Button).disabled, "Suppression toujours possible")
+	await capture("plein")
+	entries.resize(3)
+	app.model.meta.profileSafety.quotaEntries = 3
+	app.model.meta.profileSafety.quotaBytes = int(megabytes(138))
+	view._render()
+	await settle()
+	check((node(view, "ProfileSafetyFreeState_4") as Label).text == "Libre" and (node(view, "ProfileSafetyFreeState_5") as Label).text == "Libre" and (node(view, "ProfileSafetyFreeState_6") as Label).text == "Plein", "Trois copies de 46 Mio : deux places utilisables")
+	check(not (node(view, "ProfileSafetyRestore_presentation-0") as Button).disabled and node(view, "ProfileSafetyRoom") != null, "Reprise rendue après suppression")
+	app.model.meta.erase("checkpointRoom")
 	app.model.meta.profileSafety = {"entries":[], "quotaEntries":0, "quotaBytes":0, "maxEntries":8, "maxBytes":268435456, "error":""}
 	view._render()
 	await settle()

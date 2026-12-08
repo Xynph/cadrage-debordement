@@ -19,6 +19,11 @@ var _status_text := ""
 var _status_alert := false
 var _pending: Dictionary = {}
 var _selected := ""
+## Poids de la copie qu'une reprise ferait d'abord de la carrière ouverte (mesuré par le moteur ; 0 : inconnu).
+var _next_bytes := 0.0
+var _next_reused := false
+var _measured := false
+var _confirmation: ConfirmationDialog
 ## Facteur d'échelle de la maquette (1 à 1280 et 1920, 1,33 à 2560).
 var _k := 1.0
 var _compact := false
@@ -33,6 +38,7 @@ static func open(app: Control) -> AcceptDialog:
 	popup._setup(app)
 	app.add_child(popup)
 	popup._place()
+	popup._measure()
 	return popup
 
 func _setup(app: Control) -> void:
@@ -53,6 +59,7 @@ func _setup(app: Control) -> void:
 	get_label().visible = false
 	confirmed.connect(queue_free)
 	canceled.connect(queue_free)
+	focus_entered.connect(_return_focus)
 	_voile = ColorRect.new()
 	_voile.name = "ProfileSafetyVoile"
 	_voile.color = Color(0, 0, 0, .62)
@@ -91,6 +98,33 @@ func _settle_size(wanted: Vector2i) -> void:
 
 func _px(value: float) -> int:
 	return roundi(value * _k)
+
+## Demande une fois au moteur le poids de la prochaine copie ; repoussé tant qu'une autre commande est en cours.
+func _measure() -> void:
+	if _measured or not is_inside_tree() or _entries().is_empty() or _current().is_empty(): return
+	var known: Variant = _app.model.get("meta", {}).get("checkpointRoom")
+	if known is Dictionary:
+		_take_room(known)
+		_render()
+	elif not _app.waiting and _app._command("measure_checkpoint"):
+		_render()
+
+func _take_room(room: Dictionary) -> void:
+	_measured = true
+	_next_bytes = float(room.get("bytes", 0))
+	_next_reused = bool(room.get("reused", false))
+
+## Copies de ce poids encore acceptées : la règle du moteur, en nombre ET en place disque.
+func _free_copies() -> int:
+	var data := _data()
+	var free := maxi(0, int(data.get("maxEntries", 8)) - int(data.get("quotaEntries", _entries().size())))
+	if _next_bytes <= 0: return free
+	var left := float(data.get("maxBytes", 268435456)) - float(data.get("quotaBytes", data.get("usedBytes", 0)))
+	return clampi(floori(left / _next_bytes), 0, free)
+
+## La carrière ouverte peut-elle être mise à l'abri avant une reprise ?
+func _can_restore() -> bool:
+	return _current().is_empty() or _next_reused or _free_copies() > 0
 
 func _data() -> Dictionary:
 	return _app.model.get("meta", {}).get("profileSafety", {})
@@ -285,11 +319,13 @@ func _render_places(columns: HBoxContainer) -> void:
 	var used := float(data.get("quotaBytes", data.get("usedBytes", 0))) / 1048576.0
 	var limit := float(data.get("maxBytes", 268435456)) / 1048576.0
 	var gauges := _h(column, 10)
-	_gauge(gauges, count, maximum, Charte.REPOS, 0)
-	var quota := _text(gauges, "%d / %d" % [count, maximum], 17, Charte.REPOS)
+	var count_color: Color = Charte.ROUGE if count >= maximum else Charte.REPOS
+	var bytes_color: Color = Charte.ROUGE if used * 1048576.0 + maxf(1.0, _next_bytes) > limit * 1048576.0 else Charte.CONFIANCE
+	_gauge(gauges, count, maximum, count_color, 0)
+	var quota := _text(gauges, "%d / %d" % [count, maximum], 17, count_color)
 	quota.name = "ProfileSafetyQuota"
-	_gauge(gauges, used, limit, Charte.CONFIANCE, 110)
-	var weight := _text(gauges, "%d / %d Mio" % [ceili(used), roundi(limit)], 17, Charte.CONFIANCE)
+	_gauge(gauges, used, limit, bytes_color, 110)
+	var weight := _text(gauges, "%d / %d Mio" % [ceili(used), roundi(limit)], 17, bytes_color)
 	weight.name = "ProfileSafetyBytes"
 	if not str(data.get("error", "")).is_empty():
 		var error := _text(column, str(data.error), 14, Charte.ROUGE, C.BODY)
@@ -310,8 +346,10 @@ func _render_places(columns: HBoxContainer) -> void:
 		var counted := str(entry.get("reason", "")) != "adaptation-reprise"
 		if counted: place += 1
 		_slot(list, entry, str(place) if counted else "+")
+	# Les places que la place disque ne permet plus de remplir sont dites pleines, pas libres.
+	var usable := _free_copies()
 	for free in range(place + 1, maximum + 1):
-		_free_slot(list, free)
+		_free_slot(list, free, free - place <= usable)
 
 func _gauge(parent: Node, value: float, maximum: float, color: Color, width: float) -> void:
 	var bar := ProgressBar.new()
@@ -395,7 +433,7 @@ func _slot(list: VBoxContainer, entry: Dictionary, number: String) -> void:
 	remove.accessibility_name = "Supprimer la copie " + club
 	remove.disabled = _busy()
 
-func _free_slot(list: VBoxContainer, number: int) -> void:
+func _free_slot(list: VBoxContainer, number: int, usable: bool) -> void:
 	var frame := Control.new()
 	frame.name = "ProfileSafetyFree_%d" % number
 	frame.custom_minimum_size.y = _slot_height()
@@ -407,7 +445,7 @@ func _free_slot(list: VBoxContainer, number: int) -> void:
 		for side in 4: frame.draw_dashed_line(corners[side], corners[(side + 1) % 4], color, 1.0, 5.0))
 	var row := _slot_row(frame, str(number))
 	_icon(row, "shield-plain", 28, Charte.CREME).modulate.a = .18
-	_text(row, "Libre", 15, Charte.IVOIRE_3, C.DISPLAY)
+	_text(row, "Libre" if usable else "Plein", 15, Charte.IVOIRE_3 if usable else Charte.ROUGE, C.DISPLAY).name = "ProfileSafetyFreeState_%d" % number
 
 func _select(id: String) -> void:
 	if _selected == id: return
@@ -520,17 +558,19 @@ func _render_comparison(columns: HBoxContainer) -> void:
 		error.name = "ProfileSafetyError"
 		error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_table(detail, entry, facts, current)
-	if not current.is_empty() and not entry.is_empty():
-		var data := _data()
-		var free := maxi(0, int(data.get("maxEntries", 8)) - int(data.get("quotaEntries", _entries().size())))
+	# Rien n'est promis avant que le moteur ait pesé la carrière.
+	if not current.is_empty() and not entry.is_empty() and _measured:
+		var free := _free_copies()
+		var possible := _can_restore()
 		var guard := _h(detail, 10)
-		_icon(guard, "shield-plain", 22, Charte.CONDITION if free > 0 else Charte.ROUGE)
+		guard.name = "ProfileSafetyGuard"
+		_icon(guard, "shield-plain", 22, Charte.CONDITION if possible else Charte.ROUGE)
 		_text(guard, "Carrière en cours", 16, Charte.IVOIRE, C.DISPLAY)
-		if free > 0:
-			_pill(guard, "Copiée avant reprise", Charte.CONDITION)
-			_pill(guard, "Places libres : %d" % free, Charte.REPOS)
+		if possible:
+			_pill(guard, "Copiée avant reprise", Charte.CONDITION).name = "ProfileSafetyKept"
+			if free > 0: _pill(guard, "Places libres : %d" % free, Charte.REPOS).name = "ProfileSafetyRoom"
 		else:
-			_pill(guard, "Aucune place libre", Charte.ROUGE)
+			_pill(guard, "Aucune place libre", Charte.ROUGE).name = "ProfileSafetyFull"
 
 	_status = _text(column, _status_text, 15, Charte.ROUGE if _status_alert else Charte.IVOIRE, C.BODY)
 	_status.name = "ProfileSafetyStatus"
@@ -556,7 +596,7 @@ func _render_comparison(columns: HBoxContainer) -> void:
 		restore.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		restore.custom_minimum_size.x = ceilf(minf(wanted, room - beside))
 		restore.tooltip_text = caption
-		restore.disabled = not bool(entry.get("available", false)) or _busy() or _recovery()
+		restore.disabled = not bool(entry.get("available", false)) or _busy() or _recovery() or not _can_restore()
 		var remove := _button(actions, remove_caption, "trash", Charte.ROUGE, Color.TRANSPARENT, Color(Charte.ROUGE, .55), 52, 18, func(): _confirm_remove(entry))
 		remove.name = "ProfileSafetyDelete_" + id
 		remove.disabled = _busy()
@@ -686,6 +726,7 @@ func _confirm(caption: String, text: String, action: String, command: String, id
 		button.add_theme_font_size_override("font_size", 22)
 		button.custom_minimum_size = Vector2(220, 60)
 	add_child(dialog)
+	_confirmation = dialog
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.confirmed.connect(func():
 		dialog.queue_free()
@@ -699,6 +740,12 @@ func _confirm(caption: String, text: String, action: String, command: String, id
 	dialog.get_label().add_theme_font_size_override("font_size", 24)
 	dialog.get_cancel_button().grab_focus()
 	_align_confirmation(dialog)
+
+## Un second clic (double clic) tombe à côté de la confirmation et rend le focus à cette fenêtre : Échap ne
+## fermait plus rien. La confirmation ouverte le reprend aussitôt.
+func _return_focus() -> void:
+	if is_instance_valid(_confirmation) and not _confirmation.is_queued_for_deletion() and _confirmation.visible:
+		_confirmation.grab_focus.call_deferred()
 
 func _readable_action(button: Button) -> void:
 	button.add_theme_font_size_override("font_size", 22)
@@ -722,7 +769,13 @@ func _align_confirmation(dialog: ConfirmationDialog) -> void:
 	dialog.get_cancel_button().grab_focus()
 
 func _on_model(model: Dictionary) -> void:
-	if _pending.is_empty(): return
+	if _pending.is_empty():
+		var room: Variant = model.get("meta", {}).get("checkpointRoom")
+		if not _measured and room is Dictionary:
+			_take_room(room)
+			_render.call_deferred()
+		elif not _measured: _measure.call_deferred()
+		return
 	var receipt: Variant = model.get("meta", {}).get("profileSafetyReceipt")
 	if not _app.bridge.last_response_ok or not receipt is Dictionary: return
 	if receipt.get("command") != _pending.command or receipt.get("id") != _pending.id: return

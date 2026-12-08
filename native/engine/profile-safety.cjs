@@ -285,6 +285,28 @@ function createStore(dataDir) {
     if (entry.legacy) return { ...entry, ...readLegacy(id) };
     return { ...entry, text: JSON.stringify(verifyFiles(entry, location(id))) };
   }
+  // Document de reprise écrit dans carriere.json.
+  function replaySave(text, seed, clock) {
+    if (Buffer.byteLength(text,'utf8') > LIMITS.save-512) refusal('la copie dépasserait sa taille maximale ; remplacement annulé.');
+    const document=JSON.parse(text);if(Object.hasOwn(document,'exportedAt'))document.exportedAt=new Date(clock).toISOString();document.nativeReplay={seed,clock};
+    const save=Buffer.from(JSON.stringify(document),'utf8');
+    if(save.length>LIMITS.save)refusal('état de reprise trop volumineux.');
+    return { save, saveHash: digest(save) };
+  }
+  // Descriptif d'une copie : sa taille ne dépend ni de l'identifiant ni de la date tirés au moment d'écrire.
+  const manifestOf = ({ id, createdAt, reason, club, season, round, seed, clock, profileHash, saveHash }) =>
+    ({ version: 1, id, createdAt, reason, club, season, round, seed, clock, profileHash, saveHash });
+  // Lecture seule : octets que la copie ordinaire de la carrière ouverte prendrait dans le quota, et
+  // si une copie identique existe déjà (checkpoint la réutilise sans rien ajouter).
+  function measure({ profile, text, reason, club, season, round, replaySeed, replayClock }) {
+    const parsed = JSON.parse(profile);
+    const seed = replaySeed ?? parsed.seed, clock = replayClock ?? parsed.clock;
+    const profileHash = digest(profile);
+    const { save, saveHash } = replaySave(text, seed, clock);
+    const manifest = Buffer.from(JSON.stringify(manifestOf({ id: randomUUID(), createdAt: new Date().toISOString(), reason, club, season, round, seed, clock, profileHash, saveHash })), 'utf8');
+    const reused = scan().entries.some(entry => entry.available && entry.profileHash === profileHash && entry.saveHash === saveHash && entry.reason === reason);
+    return { bytes: profile.length + save.length + manifest.length, reused };
+  }
   function checkpoint({ profile, text, reason, club, season, round, replaySeed, replayClock }) {
     if (!Buffer.isBuffer(profile)) refusal('profil original requis.');
     if (profile.length > LIMITS.profile) refusal('la copie dépasserait sa taille maximale ; remplacement annulé.');
@@ -305,18 +327,14 @@ function createStore(dataDir) {
     // Réserve des secours pleine : la carrière est publiée sans nouveau secours ; les copies existantes restent.
     if (adaptation && !previous && state.adaptationEntries >= LIMITS.adaptations) return null;
     if (adaptation && typeof text === 'function') text = text();
-    if (Buffer.byteLength(text,'utf8') > LIMITS.save-512) refusal('la copie dépasserait sa taille maximale ; remplacement annulé.');
-    const document=JSON.parse(text);if(Object.hasOwn(document,'exportedAt'))document.exportedAt=new Date(clock).toISOString();document.nativeReplay={seed,clock};
-    const save=Buffer.from(JSON.stringify(document),'utf8');
-    if(save.length>LIMITS.save)refusal('état de reprise trop volumineux.');
-    const saveHash = digest(save);
+    const { save, saveHash } = replaySave(text, seed, clock);
     // A failed replacement can be retried without accumulating the same backup.
     const existing = !adaptation && state.entries.find(entry => entry.available && entry.profileHash === profileHash && entry.saveHash === saveHash && entry.reason === reason);
     if (existing) { load(existing.id); return existing; }
     const token = randomUUID();
     const id = previous ? previous.id : adaptation ? adaptationId : token;
-    const meta = { version: 1, id, createdAt: new Date().toISOString(), reason, club, season, round,
-      seed, clock, profileHash, saveHash };
+    const meta = manifestOf({ id, createdAt: new Date().toISOString(), reason, club, season, round,
+      seed, clock, profileHash, saveHash });
     if (adaptation) Object.assign(meta, { profileBytes: profile.length, saveBytes: save.length });
     const manifest = Buffer.from(JSON.stringify(meta), 'utf8');
     const bytes = profile.length + save.length + manifest.length;
@@ -402,6 +420,6 @@ function createStore(dataDir) {
     }
     return removed;
   }
-  return { project, load, checkpoint, remove, purge, readProfile: (file, hash) => read(file, LIMITS.profile, true, hash) };
+  return { project, load, measure, checkpoint, remove, purge, readProfile: (file, hash) => read(file, LIMITS.profile, true, hash) };
 }
 module.exports = { createStore, LIMITS, checkProfileSize };
