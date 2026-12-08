@@ -51,7 +51,24 @@ func cliquer(nom: String) -> void:
 	if bouton == null or bouton.disabled: return
 	await clic(bouton.get_global_rect().get_center())
 
-## Rien ne défile, tout tient dans la fenêtre, aucun texte coupé.
+## La courbe lit la prévision de la saison quand le moteur la donne, sinon la seule fin prévue (repli).
+## Renvoie la fin affichée.
+func prevision(contexte: String) -> float:
+	var finance: Dictionary = app.model.clubLife.clubStrategy.finance
+	var saison: Variant = finance.get("previsionSaison")
+	var courbe := trouver("StrategieCourbe")
+	verifier(courbe != null and courbe.get("prevue") != null, "courbe et fin prévue présentes " + contexte)
+	if courbe == null or courbe.get("prevue") == null: return 0.0
+	var affichee := float(courbe.get("prevue"))
+	var points: Array = courbe.get("futur")
+	if saison is Dictionary:
+		verifier(is_equal_approx(affichee, float(saison.fin)) and points.size() == (saison.semaines as Array).size(), "prévision de la saison lue %s : %s sur %d semaines" % [contexte, affichee, points.size()])
+	else:
+		verifier(is_equal_approx(affichee, float(finance.baseForecast)) and points.is_empty(), "repli sur la fin prévue %s : %s" % [contexte, affichee])
+	print("PREVISION ", contexte, " : ", "saison" if saison is Dictionary else "repli", " fin=", affichee, " caisse=", app.model.finance.cash)
+	return affichee
+
+## Rien ne défile, tout tient dans la fenêtre, aucun texte coupé, aucune cible sous 24 px.
 func mise_en_page(taille: Vector2i, prefixe := "strategie-finances") -> void:
 	root.size = taille
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
@@ -79,6 +96,16 @@ func mise_en_page(taille: Vector2i, prefixe := "strategie-finances") -> void:
 		var voulu := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 		verifier(l.size.x + 1.0 >= voulu, "texte entier%s : « %s » (%d / %d)" % [suffixe, l.text, int(l.size.x), int(voulu)])
 		verifier(not l.text.contains("▲") and not l.text.contains("▼"), "aucune flèche d'effet%s : « %s »" % [suffixe, l.text])
+	# Chaque cible cliquable (bouton ou zone-lien) fait au moins 24 px affichés.
+	var cibles := 0
+	for c: Control in page.find_children("*", "Control", true, false):
+		if not (c is BaseButton or c.has_meta("lien_destination")) or not c.is_visible_in_tree(): continue
+		cibles += 1
+		var cadre := c.get_global_rect().size
+		verifier(minf(cadre.x, cadre.y) >= 24.0, "cible d'au moins 24 px%s : %s (%.1f × %.1f)" % [suffixe, c.name, cadre.x, cadre.y])
+	verifier(cibles >= 20, "cibles mesurées%s : %d" % [suffixe, cibles])
+	var investi := trouver("DirectionLien_Releve")
+	verifier(investi != null and investi.get_global_rect().size.y >= 24.0, "« Investi » d'au moins 24 px" + suffixe)
 	# Les cartes de la relève dessinent leur texte : il tient dans la carte.
 	var regle := trouver("StrategieRegleReleve")
 	verifier(regle != null and regle.size.x > 0 and regle.size.y > 0, "règle de la relève dessinée" + suffixe)
@@ -119,12 +146,17 @@ func executer() -> void:
 	await ouvrir()
 	verifier((trouver("club_academy_investment_4000") as Button).disabled, "montant actuel grisé")
 	# Partenaire : « Signer » sur la ligne, un seul clic, avance encaissée une fois.
+	await ouvrir()
+	var fin_avant := prevision("avant signature")
 	var avant: float = app.model.finance.cash
 	await cliquer("club_sponsor_sign_avance")
 	await attendre_moteur()
 	verifier(app.model.finance.cash == avant + 120000, "signature en un clic : %s -> %s" % [avant, app.model.finance.cash])
 	await ouvrir()
 	verifier(trouver("club_sponsor_sign_avance") == null and (trouver("club_sponsor_sign_prudent") as Button).disabled, "une seule signature : les autres offres sont grisées")
+	var fin_apres := prevision("après signature")
+	if app.model.clubLife.clubStrategy.finance.get("previsionSaison") is Dictionary:
+		verifier(fin_apres > fin_avant, "la signature remonte la prévision de la saison : %s -> %s" % [fin_avant, fin_apres])
 	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
 		await poser(40)
 		root.get_texture().get_image().save_png(sortie.path_join("strategie-finances-apres-signature.png"))

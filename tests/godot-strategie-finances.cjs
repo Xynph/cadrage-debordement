@@ -31,6 +31,7 @@ test('Stratégie · Finances : bureau financier sans défilement et décisions e
     assert.ok(ligne, 'rapport Godot : ' + journal.slice(-2000));
     const rapport = JSON.parse(ligne.slice('BUREAU_FINANCIER '.length));
     console.log('Stratégie · Finances (Godot) : ' + JSON.stringify(rapport));
+    for (const l of journal.split(/\r?\n/)) if (l.startsWith('PREVISION ')) console.log(l);
     assert.deepEqual(rapport.failures, []);
     assert.equal(r.status, 0, journal.slice(-3000));
     console.log('Captures : ' + sortie);

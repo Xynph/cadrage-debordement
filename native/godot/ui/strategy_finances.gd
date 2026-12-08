@@ -2,11 +2,11 @@ extends RefCounted
 ## Club › Direction › Stratégie, onglet Finances « Le bureau financier » (maquette A choisie par Léo, 08/12/2026) : cinq
 ## chiffres en bandeau, les trois partenaires comparés ligne à ligne (« Signer » sur la ligne), la trésorerie prévue
 ## jusqu'à la fin de saison ; à droite la relève, les installations et ce que veut la direction. Sans défilement.
-## Lecture seule : tout vient de `clubLife.clubStrategy` et du modèle ; la courbe relie les relevés de la saison à la seule
-## prévision du moteur (aucun point inventé). Un partenaire pas encore signé n'a ni courbe ni flèche : l'avis du
+## Lecture seule : tout vient de `clubLife.clubStrategy` et du modèle ; la courbe relie les relevés de la saison à la
+## prévision du moteur (`finance.previsionSaison`, semaine par semaine ; sans elle, la seule fin prévue `baseForecast`),
+## sans aucun point calculé par l'écran. Un partenaire pas encore signé n'a ni courbe ni flèche : l'avis du
 ## directeur commercial est un mot. Les décisions partent au clic par `actions.appliquer` (strategy_view.gd).
 ## Exemple : `Finances.construire(app, page, data, locked, {"appliquer": ..., "club": ..., "onglet": ...})`.
-const Copy = preload("res://ui/management_copy.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -21,7 +21,6 @@ const Conseil = preload("res://ui/contextual/board_discussion.gd")
 
 ## Largeur de la colonne de droite et des colonnes du tableau des partenaires (unités du gabarit ; 0 = le reste).
 const DROITE := 720.0
-const SERRE := 6
 const COLONNES := [["Offre", 0.0], ["Par semaine", 160.0], ["Avance", 170.0], ["Par victoire", 170.0], ["Avis commercial", 300.0], ["Décider", 180.0]]
 ## Un partenaire : couleur de sa famille et avis du directeur commercial (un mot, jamais un effet chiffré).
 const PARTENAIRES := {"prudent": [Visuel.BLEU, "Du régulier"], "performance": [Visuel.VERT, "Pari sur les victoires"], "avance": [Visuel.VIOLET, "De l’air tout de suite"]}
@@ -58,14 +57,18 @@ static func construire(app: Control, page: Container, data: Dictionary, locked: 
 # --- Pièces communes ---------------------------------------------------------------------------------------------
 
 ## Panneau de la charte (rayon 18, sans bordure) ; renvoie sa colonne de contenu. La colonne de droite empile trois
-## panneaux : lignes resserrées (SERRE) pour tenir à 1280×720.
-static func _panneau(parent: Node, nom: String, etendu: bool = false, entre: int = 10) -> VBoxContainer:
+## panneaux : lignes et marges haute et basse resserrées (`serre`) pour tenir à 1280×720 avec des cibles de 24 px.
+static func _panneau(parent: Node, nom: String, etendu: bool = false, serre: bool = false) -> VBoxContainer:
 	var cadre := PanelContainer.new()
 	cadre.name = nom
 	C.fill(cadre, etendu)
-	cadre.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PANNEAU, 16))
+	var fond := C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PANNEAU, 16)
+	if serre:
+		fond.content_margin_top = C.px(12)
+		fond.content_margin_bottom = C.px(12)
+	cadre.add_theme_stylebox_override("panel", fond)
 	parent.add_child(cadre)
-	var colonne := C.v(entre)
+	var colonne := C.v(6 if serre else 10)
 	cadre.add_child(colonne)
 	return colonne
 
@@ -78,12 +81,16 @@ static func _titre(parent: Container, texte: String, detail: String = "") -> HBo
 	ligne.add_child(titre)
 	return ligne
 
+## Hauteur d'une cible cliquable : jamais sous 24 px affichés à 1280×720 (components.TARGET_MIN).
+static func _hauteur_cible() -> float:
+	return maxf(C.TARGET_MIN, float(C.px(36)))
+
 static func _lien(parent: Container, texte: String, nom: String, action: Callable) -> Button:
 	var bouton := Button.new()
 	bouton.name = nom
 	bouton.text = texte
 	C.style_bouton_lien(bouton, 19)
-	bouton.custom_minimum_size.y = maxf(24.0, float(C.px(36)))
+	bouton.custom_minimum_size.y = _hauteur_cible()
 	bouton.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bouton.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	bouton.set_meta("style_charte", true)
@@ -285,13 +292,19 @@ static func _partenaires(app: Control, parent: Container, data: Dictionary, lock
 
 static func _prevision(app: Control, parent: Container, f: Dictionary) -> void:
 	var panneau := _panneau(parent, "StrategiePrevision", true)
-	var tete := _titre(panneau, "Trésorerie prévue jusqu’à la fin de saison", Copy.notice("strategy", str(f.get("notice", ""))))
+	var tete := _titre(panneau, "Trésorerie prévue jusqu’à la fin de saison")
 	var passe := releves(app)
 	var restantes := int(f.get("remainingWeeks", 0)) if str(app.model.get("meta", {}).get("phase", "")) != "ended" else 0
-	var prevue: Variant = f.get("baseForecast") if restantes > 0 else null
+	# Prévision de la saison (partenaire signé, formation et entretien comptés) quand le moteur la fournit.
+	var saison: Variant = f.get("previsionSaison")
+	var par_semaine: Array = []
+	if restantes > 0 and saison is Dictionary:
+		for s: Dictionary in saison.get("semaines", []): par_semaine.append(float(s.cash))
+	var prevue: Variant = null
+	if restantes > 0: prevue = f.get("baseForecast") if par_semaine.is_empty() else saison.fin
 	if not passe.is_empty(): tete.add_child(Tuile.pastille("Relevé", Charte.GRIS_VERT))
 	if prevue != null: tete.add_child(Tuile.pastille("Prévision", Charte.GAIN if float(prevue) >= 0 else Charte.PERTE))
-	var courbe := Courbe.new(passe, float(f.cash), prevue, restantes, int(f.weeksPerSeason))
+	var courbe := Courbe.new(passe, float(f.cash), prevue, restantes, int(f.weeksPerSeason), par_semaine)
 	C.fill(courbe, true)
 	courbe.custom_minimum_size.y = C.px(220)
 	panneau.add_child(courbe)
@@ -300,10 +313,11 @@ static func _prevision(app: Control, parent: Container, f: Dictionary) -> void:
 # --- Relève -------------------------------------------------------------------------------------------------------
 
 static func _releve(app: Control, parent: Container, f: Dictionary, locked: bool, actions: Dictionary, visages: Dictionary) -> void:
-	var panneau := _panneau(parent, "StrategieReleve", false, SERRE)
+	var panneau := _panneau(parent, "StrategieReleve", false, true)
 	var tete := _titre(panneau, "Financer la relève", "L’engagement est prélevé à la séance ; il développe les Espoirs.")
 	var investi := C.h(8)
 	_texte(investi, "Investi : " + G.euros(f.academySpent), 19, Charte.IVOIRE_2)
+	investi.custom_minimum_size.y = _hauteur_cible()
 	Tuile.proteger(investi)
 	tete.add_child(LienZone.relier(investi, "DirectionLien_Releve", "Formation", func(): app._navigate("Formation")))
 	var crans: Array = []
@@ -338,7 +352,7 @@ static func _rang(parent: Container, nom: String = "") -> HBoxContainer:
 
 static func _installations(app: Control, parent: Container, data: Dictionary, locked: bool, actions: Dictionary) -> void:
 	var f: Dictionary = data.finance
-	var panneau := _panneau(parent, "StrategieBatiments", false, SERRE)
+	var panneau := _panneau(parent, "StrategieBatiments", false, true)
 	var tete := _titre(panneau, "Installations", "Entretien du prochain niveau indiqué au devis. Une amélioration par saison.")
 	var devis_tous := _lien(tete, "Tous les devis →", "StrategieDevis", func(): (actions.club as Callable).call("infrastructure"))
 	devis_tous.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -393,7 +407,10 @@ static func _devis(app: Control, panneau: Container, q: Dictionary, locked: bool
 	cout.add_child(C.label("NIVEAU %d" % (int(q.level) + 1), 16, Charte.IVOIRE_2, true, 600))
 	_ecart(ligne)
 	if q.used: ligne.add_child(Tuile.pastille("Engagé", Charte.V, "check"))
-	elif not q.affordable: ligne.add_child(LienZone.relier(Tuile.pastille("Trésorerie insuffisante", Visuel.ORANGE, "warning"), "DirectionLien_InstallationsTresorerie", "Finances", func(): app._navigate("Finances")))
+	elif not q.affordable:
+		var manque := LienZone.relier(Tuile.pastille("Trésorerie insuffisante", Visuel.ORANGE, "warning"), "DirectionLien_InstallationsTresorerie", "Finances", func(): app._navigate("Finances"))
+		manque.custom_minimum_size.y = _hauteur_cible()
+		ligne.add_child(manque)
 	var pilule := Tuile.pilule("Engager", "club_facility_upgrade_action", not bloque, raison, func(): (actions.appliquer as Callable).call("club_facility_upgrade", {"cost": q.cost, "level": q.level}, true))
 	pilule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(pilule)
@@ -404,7 +421,7 @@ static func _devis(app: Control, panneau: Container, q: Dictionary, locked: bool
 # --- La direction -------------------------------------------------------------------------------------------------
 
 static func _direction(app: Control, parent: Container, data: Dictionary, actions: Dictionary, visages: Dictionary) -> void:
-	var panneau := _panneau(parent, "StrategieDirection", true, SERRE)
+	var panneau := _panneau(parent, "StrategieDirection", true, true)
 	var tete := _titre(panneau, "Ce que veut la direction")
 	var conseil := _lien(tete, "Le conseil →", "StrategieConseil", func(): (actions.club as Callable).call("overview"))
 	conseil.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -454,27 +471,30 @@ class Etincelle extends Control:
 		draw_polyline(points, couleur, maxf(1.5, C.px(3)), true)
 
 ## Trésorerie : relevés de la saison (trait ivoire), puis la prévision du moteur jusqu'à la dernière semaine (trait de
-## couleur) ; sous zéro, la zone rouge. Aucun point intermédiaire n'est calculé.
+## couleur, semaine par semaine si `futur` est donné, sinon un trait droit) ; sous zéro, la zone rouge. La fin est une
+## estimation (« ≈ »).
 class Courbe extends Control:
 	var passe: Array
 	var aujourdhui := 0.0
 	var prevue: Variant = null
+	var futur: Array = []
 	var restantes := 0
 	var semaines := 0
 	var minimum := 0.0
 	var maximum := 1.0
 	var pas := 1.0
-	func _init(releves_lus: Array, caisse: float, fin: Variant, semaines_restantes: int, semaines_saison: int) -> void:
+	func _init(releves_lus: Array, caisse: float, fin: Variant, semaines_restantes: int, semaines_saison: int, par_semaine: Array = []) -> void:
 		passe = releves_lus.duplicate()
 		aujourdhui = caisse
 		# Le dernier relevé est celui d'aujourd'hui quand la caisse n'a pas bougé depuis.
 		if not passe.is_empty() and absf(float(passe.back()) - caisse) < 1.0: passe.pop_back()
 		prevue = fin
-		restantes = semaines_restantes if fin != null else 0
+		if fin != null: futur = par_semaine
+		restantes = 0 if fin == null else semaines_restantes if futur.is_empty() else futur.size()
 		semaines = semaines_saison
 		var bas := minf(0.0, caisse)
 		var haut := maxf(0.0, caisse)
-		for v: float in passe:
+		for v: float in passe + futur:
 			bas = minf(bas, v)
 			haut = maxf(haut, v)
 		if prevue != null:
@@ -518,11 +538,17 @@ class Courbe extends Control:
 		if prevue != null:
 			var teinte: Color = Charte.GAIN if float(prevue) >= 0.0 else Charte.PERTE
 			var fin := Vector2(zone.end.x, _y(float(prevue), zone))
-			draw_line(ici, fin, teinte, maxf(2.0, C.px(4)), true)
+			var trajet := PackedVector2Array([ici])
+			for i in futur.size() - 1: trajet.append(Vector2(lerpf(x_jour, zone.end.x, (i + 1) / float(futur.size())), _y(float(futur[i]), zone)))
+			trajet.append(fin)
+			draw_polyline(trajet, teinte, maxf(2.0, C.px(4)), true)
 			draw_circle(fin, maxf(3.0, C.px(7)), teinte)
 			var grand := C.font_px(26)
+			# Le chiffre se pose du côté que le trait ne traverse pas.
+			var descend := futur.size() > 1 and float(futur[-2]) > float(prevue)
 			var dessus := fin.y - grand * .7
-			if dessus < zone.position.y + grand: dessus = fin.y + grand * 1.4
+			if descend or dessus < zone.position.y + grand: dessus = fin.y + grand * 1.4
+			if dessus > zone.end.y: dessus = fin.y - grand * .7
 			draw_string(C.BOLD, Vector2(zone.end.x - C.px(300), dessus), "≈ " + U.amount(prevue), HORIZONTAL_ALIGNMENT_RIGHT, C.px(292), grand, teinte)
 		draw_circle(ici, maxf(3.0, C.px(7)), Charte.IVOIRE)
 
