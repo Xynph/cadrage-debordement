@@ -379,6 +379,10 @@ func tuiles() -> void:
 			var contexte := "Tuile %s depuis l'onglet %d" % [id, onglet]
 			if not await click_id("EffectifTuile" + id): continue
 			await settle(8)
+			if id == "Aptes":
+				# La tuile ouvre « Équilibre par poste » ; le filtre est sur le compte en tête de la fenêtre.
+				if not await click_id("EquilibreAptes"): continue
+				await settle(8)
 			var attendu := 0 if id == "Niveau" or onglet in [2, 4] else onglet
 			check(int(etat.get("immersive_tab", 0)) == attendu, contexte + " : onglet %d" % attendu)
 			var applique: bool = str(app.roster_sort) == "Niveau" if id == "Niveau" else (str(etat.contract) == "Fin de saison" if id == "Contrats" else str(etat.family) == id)

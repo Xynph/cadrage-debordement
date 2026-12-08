@@ -1,5 +1,6 @@
 extends SceneTree
 const ContextualFlow = preload("helpers/contextual_flow.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 
 var checks := 0
@@ -224,6 +225,7 @@ func pacific() -> void:
 	check(badge!=null and badge.text=="Monde · %d clubs jouables" % count,"Accueil indique le vrai nombre de clubs jouables au Pacifique")
 	await click(app.find_child("EntryNewCareer",true,false))
 	await settle()
+	await passer_etape_toi()
 	if not await edition_action("CreationCountry_international"): return
 	var division := app.find_child("CreationDivision_srp",true,false) as Button
 	check(division!=null,"Le vrai choix de division Pacifique est présent")
@@ -336,6 +338,17 @@ func pacific() -> void:
 	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 	parcours_fini = true
 
+## « Nouvelle carrière » ouvre d’abord l’étape « 1 Toi » (#1620, 07/12/2026) ; l’identité du manager est facultative :
+## on passe au choix du club comme le parcours d’accueil (étape club), puis les contrôles d’origine.
+func passer_etape_toi() -> void:
+	var deadline := Time.get_ticks_msec() + 30000
+	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
+	await settle()
+	check(app.route=="Création" and app.find_child("CreationIdentityTitle",true,false)!=null,"Nouvelle carrière ouvre d’abord l’étape 1 Toi")
+	app.management_ui["creation_step"]="club"
+	app._render()
+	await settle()
+
 func edition_action(id: String) -> bool:
 	# Le moteur répond encore (mesure de la machine, aperçu du club) : sa réponse reconstruit la page et détruit le
 	# bouton trouvé. On attend la fin avant de le chercher.
@@ -372,7 +385,10 @@ func close_progress() -> void:
 func advance_until(id: String, reached: Callable) -> bool:
 	var place: String = app.route
 	for press in 60:
-		if not await edition_action(id): return false
+		# Un amical avant le match officiel : la carte du calendrier porte son propre « Continuer » (#1665).
+		var bouton := id
+		if id=="CompetitionChampAdvance" and not Amicaux.prochain(app.model).is_empty(): bouton = "CompetitionFriendlyAdvance"
+		if not await edition_action(bouton): return false
 		await worker()
 		await ContextualFlow.settle_club_meetings(app, self, check)
 		await close_progress()
@@ -416,6 +432,7 @@ func japan(compact: bool) -> void:
 	var badge := app.find_child("EntryWorldCount",true,false) as Label
 	check(badge!=null and badge.text=="Monde · %d clubs jouables" % playable,"Accueil compte les vrais clubs jouables du catalogue Japon")
 	if not await edition_action("EntryNewCareer"): return
+	await passer_etape_toi()
 	if not await edition_action("CreationCountry_JP"): return
 	if not await edition_action("CreationDivision_"+division): return
 	var first := 80 if compact else 68
@@ -506,6 +523,7 @@ func nationale(compact: bool) -> void:
 	var badge := app.find_child("EntryWorldCount",true,false) as Label
 	check(badge!=null and badge.text=="Monde · %d clubs jouables" % playable,"Accueil compte les vrais clubs jouables de l’édition Nationale")
 	if not await edition_action("EntryNewCareer"): return
+	await passer_etape_toi()
 	if not await edition_action("CreationCountry_FR"): return
 	if not await edition_action("CreationDivision_nationale"): return
 	var scroll := app.find_child("CreationClubsScroll",true,false) as ScrollContainer
@@ -646,6 +664,7 @@ func champ(compact: bool) -> void:
 	app._navigate("Accueil")
 	await settle()
 	if not await edition_action("EntryNewCareer"): return
+	await passer_etape_toi()
 	if not await edition_action("CreationCountry_GB"): return
 	if not await edition_action("CreationDivision_champ"): return
 	# Création : Gabi (« Gabi · ? », « Visite ») ne recouvre aucun bouton de la page.

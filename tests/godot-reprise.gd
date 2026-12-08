@@ -99,6 +99,8 @@ func run() -> void:
 	var clubs := app.find_child("CreationClubGrid",true,false) as GridContainer
 	check(clubs!=null and clubs.get_child_count()>0,"Vrais clubs disponibles")
 	await press(clubs.get_child(0) as Button)
+	# Le dossier du club lit le moteur puis redessine l'écran : attendre avant de viser ses boutons.
+	await idle()
 	await capture("creation-1-club")
 	# Écran du club allégé : les options de carrière ont leur écran (étape 03), ouvert par « Options de carrière ».
 	check(app.find_child("CreationStartChoice",true,false)==null and app.find_child("CreationStart",true,false)==null,"Écran du club sans options de carrière")
