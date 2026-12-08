@@ -79,6 +79,9 @@ test('même graine : S.history identique avec et sans déroulé anticipé, multi
     assert.ok(finale.matchs.length >= 5, 'les autres rencontres de la journée');
     assert.ok(finale.matchs.every(m => m.fini));
     assert.ok(finale.classement.length >= 10 && finale.classement.filter(r => r.nous).length === 1);
+    // Un bonus pris dans la journée figure au fil (barème de la compétition réellement branché).
+    assert.ok(finale.classement.some(r => r.bonusOff > 0 || r.bonusDef > 0), 'la journée donne au moins un bonus');
+    assert.ok(finale.faits.some(f => f.type === 'bonus'), 'le fil annonce les bonus');
 
     // Classement officiel d'avant la journée : base des bonus du jour et des flèches.
     const avantJournee = vmJson(avec.jeu, `CDWorldCareer.rows(S,${JSON.stringify(competition)})`);

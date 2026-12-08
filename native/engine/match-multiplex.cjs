@@ -153,7 +153,7 @@ function factory(){
   const nous=W.live();
   const classement=ligue?etats=>W.rows(c.competitionId,etats.map(e=>{const f=fixtures.get(e.id);return W.entry(f,{...(e.id===own.id?nous:resultats.get(e.id)),score:e.score,tries:e.tries});})).map(r=>({clubId:r.clubId})):null;
   const fin=fini===true?Infinity:m;
-  const faits=CDMultiplexFil.aLEcran(CDMultiplexFil.fil({matchs,minute:fin,bonus:CDWorldCareer.matchBonus(own),classement,zones}));
+  const faits=CDMultiplexFil.aLEcran(CDMultiplexFil.fil({matchs,minute:fin,bonus:CDWorldCareer.matchBonus(s,own),classement,zones}));
   c.fil={cle,faits};
   return faits;
  }
