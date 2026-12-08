@@ -1,11 +1,15 @@
 extends "res://ui/immersive08/competition_colonne.gd"
 ## Classements, phases finales, calendrier et résultats de la carrière native.
-## Fichier public de l'écran (construction, en-tête, sous-pages rencontre et archives) ; le reste vit dans la chaîne
+## Fichier public de l'écran (construction, en-tête, rencontre — fenêtre ou page —, sous-page des archives) ; le reste vit dans la chaîne
 ## competition_socle.gd ← competition_classement.gd ← competition_calendrier.gd ← competition_colonne.gd.
 
 const Socle = preload("res://ui/immersive08/competition_socle.gd")
 const NationaleArchive = preload("res://ui/immersive08/nationale_archive.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
+const FenetreRencontre = preload("res://ui/fenetre_rencontre.gd")
+const Visuel = preload("res://ui/selections_visuel.gd")
+const FENETRE := "FenetreRencontrePage"
+const JOURS := ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."]
 
 ## Points d'entrée publics de la lecture : redéfinis ici, car `has_method` d'un script ne voit pas les statiques hérités
 ## (navigation_controller.gd teste `target_available` sur ce fichier). Le corps est dans competition_socle.gd.
@@ -66,7 +70,7 @@ func _build() -> void:
 	name = "CarnetCalendar" if app.route == "Calendrier" else "CarnetStandings"
 	_context()
 	mode = "calendar" if app.route == "Calendrier" else str(state.get("tab", "league"))
-	if _sous_page(): return
+	if not _rencontre() and _sous_page(): return
 	_header()
 	left_bottom = TOP + 760.0
 	# « Dans le monde » (revue FM27, idée 30, choix A de Léo du 23/11/2026) : le journal du monde, onglet de Compétitions.
@@ -157,32 +161,81 @@ func _input(event: InputEvent) -> void:
 		var point: Vector2 = event.position
 		if not _menu_list.get_global_rect().has_point(point) and not _menu_button.get_global_rect().has_point(point): _menu_list.visible = false
 
+## Rencontre ouverte depuis un autre écran : la fenêtre seule, posée dessus. L'instance qui la compose reste cachée
+## dans le calque et vit avec lui ; un changement d'écran retire le tout.
+static func superposer(owner_app: Control, id: String) -> bool:
+	var fixture := Socle._target_fixture(owner_app, id)
+	if fixture.is_empty(): return false
+	var page: Control = load("res://ui/immersive08/competition_canvas.gd").new()
+	page.app = owner_app
+	page.name = "RencontreContexte"
+	page.set_meta(&"superposee", true)
+	page.hide()
+	page._context(true)
+	for division: Dictionary in page.leagues:
+		if str(division.get("id", "")) == str(owner_app.model.meta.get("leagueId", "")): page.league = division
+	var calque: Control = page._fenetre_rencontre(fixture)
+	calque.set_meta(&"superposee", id)
+	calque.add_child(page)
+	var suivie: WeakRef = weakref(calque)
+	owner_app.root_content.tree_exiting.connect(func():
+		var reste: Variant = suivie.get_ref()
+		if reste != null: (reste as Node).queue_free(), CONNECT_ONE_SHOT)
+	return true
+
 func _fermer_page() -> void:
+	if get_meta(&"superposee", false):
+		FenetreRencontre.retirer(app, FENETRE)
+		return
 	var request: Variant = app.management_ui.get("competition_page")
-	# Fiche de match ouverte d'ailleurs : l'onglet du monde resté en mémoire ne doit pas cacher le classement.
-	if request is Dictionary and request.get("kind") == "fixture" and not request.get("depuis_onglet", false) and str(state.get("tab", "")) in ["monde", "revue"]:
-		state.tab = "league"
+	var retour := "Classements"
+	if request is Dictionary and request.get("kind") == "fixture":
+		FenetreRencontre.retirer(app, FENETRE)
+		if request.get("depuis_calendrier", false): retour = "Calendrier"
+		# Fiche de match ouverte d'ailleurs : l'onglet du monde resté en mémoire ne doit pas cacher le classement.
+		elif not request.get("depuis_onglet", false) and str(state.get("tab", "")) in ["monde", "revue"]:
+			state.tab = "league"
 	app.management_ui.erase("competition_page")
-	app._navigate("Classements", true, true)
+	app._navigate(retour, true, true)
+
+## Rencontre jouée : la page garde son fond (calendrier ou onglet d'origine) et la fenêtre de détail se pose dessus.
+## Rencontre à jouer : `_sous_page` ouvre la page d'avant-match (competition_rencontre.gd).
+func _rencontre() -> bool:
+	var request: Variant = app.management_ui.get("competition_page")
+	if not request is Dictionary or str(request.get("kind", "")) != "fixture": return false
+	var fixture := _target_fixture(app, str(request.get("id", "")))
+	if fixture.is_empty():
+		app.management_ui.erase("competition_page")
+		return false
+	if not fixture.get("played", false): return false
+	if request.get("depuis_calendrier", false): mode = "calendar"
+	elif mode in ["monde", "revue"] and not request.get("depuis_onglet", false): mode = "league"
+	_poser_fenetre(fixture)
+	# La fenêtre vit avec sa page : un changement d'écran la retire.
+	tree_exiting.connect(func():
+		var reste: Variant = _suivie.get_ref()
+		if reste != null: (reste as Node).queue_free())
+	return true
+
+var _suivie: WeakRef
+
+func _poser_fenetre(fixture: Dictionary) -> void:
+	var calque := _fenetre_rencontre(fixture)
+	_suivie = weakref(calque)
+	calque.move_to_front.call_deferred()
 
 func _sous_page() -> bool:
 	var request: Variant = app.management_ui.get("competition_page")
 	if not request is Dictionary: return false
 	var kind := str(request.get("kind", ""))
-	var fixture: Dictionary = {}
 	if kind == "fixture":
-		fixture = _target_fixture(app, str(request.get("id", "")))
-		if fixture.is_empty():
-			app.management_ui.erase("competition_page")
-			return false
-	elif kind != "archives":
+		# Match à jouer : competition_rencontre.gd (en-tête et colonne de droite des Compétitions compris).
+		load("res://ui/immersive08/competition_rencontre.gd").construire(self, _target_fixture(app, str(request.get("id", ""))))
+		return true
+	if kind != "archives":
 		app.management_ui.erase("competition_page")
 		return false
-	if kind == "fixture":
-		# Page d'une rencontre : competition_rencontre.gd (en-tête et colonne de droite des Compétitions compris).
-		load("res://ui/immersive08/competition_rencontre.gd").construire(self, fixture)
-		return true
-	var back := _lien(self, Rect2(0, 8, 460 if kind != "archives" else 200, 40), "← Retour au classement" if kind != "archives" else "← Classement", _fermer_page, "CompetitionPageBack", 21)
+	var back := _lien(self, Rect2(0, 8, 200, 40), "← Classement", _fermer_page, "CompetitionPageBack", 21)
 	back.tooltip_text = "Retour · Échap"
 	D.line(self, Vector2(0, 62), Vector2(WIDTH, 62), Charte.FILET)
 	_page_archives()
@@ -196,3 +249,79 @@ func _titre_page(texte: String) -> void:
 ## « La courbe des saisons » (maquette B choisie par Léo, 07/12/2026) : competition_archives.gd.
 func _page_archives() -> void:
 	content_bottom = load("res://ui/immersive08/competition_archives.gd").construire(self)
+
+## Détail d'une rencontre : données du calendrier et de l'historique, rien d'inventé.
+func _fenetre_rencontre(fixture: Dictionary) -> Control:
+	var competition_id := _competition_id(fixture)
+	var joue: bool = fixture.get("played", false)
+	var resultat := _history_for(fixture) if joue else {}
+	var phase := _fixture_label(fixture)
+	var nom_competition := _league_short(league)
+	if international:
+		nom_competition = _competition_name(fixture)
+		phase = "" if competition_id == "access-nationale" else _dated_phase(fixture)
+	var lieu_genre := _location_kind(fixture)
+	var cotes: Array = []
+	for side in 2:
+		var cle: String = ["home", "away"][side]
+		var club: Dictionary = fixture.get(cle, {})
+		var cible := {"kind": "club", "id": str(club.get("id", ""))}
+		var lien := Button.new()
+		lien.name = "FixtureClub_" + cle
+		lien.accessibility_name = "Ouvrir le club · " + G.club_name(club)
+		lien.tooltip_text = lien.accessibility_name
+		if target_available(app, "club", cible.id): Link.bind(lien, app, cible, lien.accessibility_name)
+		else: lien.disabled = true
+		cotes.append({"nom": G.club_name(club), "brut": club, "lien": lien,
+			"lieu": "" if lieu_genre == "neutral" else ["Domicile", "Extérieur"][side]})
+	var boutons: Array = []
+	var raw_date: Variant = fixture.get("date")
+	if target_available(app, "date", raw_date): boutons.append(_nav_lien("Calendrier", {"kind":"date", "id":raw_date}, "FixtureCalendarDate", "calendar"))
+	if target_available(app, "competition", competition_id): boutons.append(_nav_lien("Classement", {"kind":"competition", "id":competition_id}, "FixtureCompetition", "rating"))
+	var actions: Array = []
+	if not joue and _is_next(fixture):
+		var live: bool = not app._live().is_empty()
+		var prepare := Button.new()
+		prepare.name = "CompetitionFixturePrepare"
+		prepare.text = app.match_day_caption(("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →")
+		C.style_bouton_contour(prepare, 22)
+		prepare.pressed.connect(func(): app._navigate("Match" if live else "Préparation"))
+		actions.append(prepare)
+	var date := P.fixture_date(fixture, true)
+	if not date.is_empty():
+		var jour: Dictionary = Time.get_datetime_dict_from_datetime_string(str(raw_date).left(10) + "T00:00:00", true)
+		if jour.has("weekday"): date = JOURS[int(jour.weekday)] + " " + date
+	var lieu := _venue_name(fixture)
+	if lieu.is_empty(): lieu = _location(fixture)
+	elif lieu_genre == "neutral": lieu += " · " + _location(fixture)
+	var score: Variant = fixture.get("score")
+	var stats: Variant = fixture.get("stats", resultat.get("stats", []))
+	var tries: Variant = fixture.get("tries", resultat.get("tries", []))
+	var gagnant: Variant = _fixture_winner(fixture) if joue else null
+	return FenetreRencontre.construire(app, {
+		"calque": FENETRE, "cadre": "CompetitionFixtureDetails", "croix": "CompetitionPageBack", "match": "CompetitionFixtureContenu",
+		"fermer": _fermer_page, "refaire": _refaire.bind(fixture), "meta": {"entity_kind": "fixture", "entity_id": str(fixture.get("id", ""))},
+		"comp_nom": nom_competition, "couleur_comp": CompetitionTag.couleur(competition_id, app.model),
+		"logo": CompetitionTag.logo(competition_id, app.model), "phase": phase, "boutons": boutons, "actions": actions,
+		"dom": cotes[0], "ext": cotes[1], "joue": joue, "score": score if score is Array else [],
+		"attente": str(fixture.get("kickoffLocal")) if fixture.get("kickoffLocal") is String and not str(fixture.get("kickoffLocal")).is_empty() else "contre",
+		"code": _fixture_outcome(fixture), "tries": tries if tries is Array else [], "stats": stats if stats is Array else [],
+		"essais": FenetreRencontre.essais_de(app.model, resultat if not resultat.is_empty() else fixture) if joue else [],
+		"date": date, "lieu": "" if lieu == "—" else lieu, "lieu_icone": C.fixture_location_icon(lieu_genre),
+		"pastilles": func(flux: HFlowContainer):
+			if gagnant != null and identities.has(gagnant): flux.add_child(Visuel._puce("Vainqueur : " + G.club_name(identities[gagnant]), Charte.GAIN, "check", 18)),
+	})
+
+## Taille de l'écran changée : la fenêtre est recomposée.
+func _refaire(fixture: Dictionary) -> void:
+	if get_meta(&"superposee", false): superposer(app, str(fixture.get("id", "")))
+	else: _poser_fenetre(fixture)
+
+## Lien de la fenêtre vers une entité (date, compétition) : un clic change d'écran.
+func _nav_lien(caption: String, target: Dictionary, id: String, icone: String) -> Button:
+	var button := Button.new()
+	button.name = id
+	button.text = caption
+	button.icon = C.icon_texture(icone, Charte.IVOIRE)
+	Link.bind(button, app, target, caption)
+	return button
