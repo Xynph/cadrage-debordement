@@ -27,6 +27,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Réglages (Accueil, fenêtre, match), confirmations, fichiers de carrière | `ui/preferences_dialog.gd`, `main_dialogues.gd` | `confirm`, `file_selected` |
 | Écran Réglages de la carrière (commandes en images) | `ui/reglages_images.gd` | `page`, `_bande_son`, `_bande_image`, `_bande_monde`, `_bande_partie` |
 | Recherche (Ctrl K) : quatre familles côte à côte, famille entière paginée | `ui/immersive08/search_canvas.gd` (test `tests/godot-recherche.cjs`) | `build`, `_colonnes`, `_famille_entiere`, `_ligne` |
+| « Mon carnet » (notes du coach) : fenêtre à deux volets, notes filtrables à gauche, page à droite, noms cités ouvrant la fiche ; ouverte par le Bureau et la fiche joueur | `ui/coach_notes_view.gd`, moteur `native/engine/coach-notes.cjs` ; test `tests/godot-carnet-ecran.cjs` | `open`, `_fill_list`, `_load_target` |
 | Réglages du match (menu Échap → Réglages) : petite fenêtre ardoise sur le match flouté, onglets Confort, Son, Affichage, Touches ; mêmes réglages que `preferences_dialog.gd` (un réglage ajouté là s’ajoute aussi ici) | `ui/contextual/match_reglages.gd`, ouverte par `ui/contextual/live_view_menu.gd` (`ouvrir_reglages`, `_monter_reglages`) ; test `tests/godot-match-direct-da.gd` (`reglages_en_fenetre`) | `monter`, `_confort`, `_sons`, `_affichage`, `_touches`, `_placer` |
 | Calendrier du mois | `ui/immersive08/training_mois.gd`, `calendar_agenda.gd` | `ouvrir` L75 |
 
