@@ -210,6 +210,17 @@ static func render(app: Control) -> bool:
 		var bureau: Control = OfficeCanvas.build(app) if physical.x >= OFFICE_CANVAS_MIN_WIDTH else Office.build(app)
 		app.body.add_child(bureau)
 		page_entree = bureau
+		# Bureau sur une page, composé pour la taille de la fenêtre (planchers des corps, colonnes, terrain) : une fenêtre
+		# redimensionnée le recompose au lieu de le rapetisser (bas coupé, défilement).
+		var taille_vue := Vector2(physical)
+		var recomposer := func():
+			if not is_instance_valid(bureau) or not bureau.is_inside_tree() or app.route != "Bureau": return
+			if Vector2(app.get_window().size).distance_to(taille_vue) < 2.0 or app.has_meta("bureau_recompose"): return
+			app.set_meta("bureau_recompose", true)
+			(func():
+				app.remove_meta("bureau_recompose")
+				if is_instance_valid(bureau) and bureau.is_inside_tree() and app.route == "Bureau": app._render()).call_deferred()
+		app.root_content.resized.connect(recomposer)
 	else: _existing_page(app,immersive_match)
 	# Arrivée sur une page : blocs en cascade et jauges qui se remplissent (pas à chaque rafraîchissement).
 	# Page classique : un seul enfant dans le corps (souvent un conteneur) → on anime ses blocs à lui.

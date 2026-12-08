@@ -149,9 +149,11 @@ static func pastille_club(model: Dictionary) -> Dictionary:
 		var t := fond
 		fond = second
 		second = t
+	# L'or reste à Continuer : un club tout or garde sa teinte assombrie, un liseré or devient l'encre.
+	if Charte._proche_de_l_or(fond): fond = Color.from_hsv(fond.h, fond.s, .4)
 	var encre := Charte.IVOIRE if Charte.contraste(Charte.IVOIRE, fond) >= Charte.contraste(Charte.NUIT, fond) else Charte.NUIT
 	var lisere := second
-	if Charte.contraste(lisere, fond) < 1.6: lisere = encre
+	if Charte._proche_de_l_or(lisere) or Charte.contraste(lisere, fond) < 1.6: lisere = encre
 	if minf(Charte.contraste(fond, Charte.PELOUSE), Charte.contraste(fond, Charte.PELOUSE_2)) < 1.8 and minf(Charte.contraste(lisere, Charte.PELOUSE), Charte.contraste(lisere, Charte.PELOUSE_2)) < 1.8:
 		lisere = Charte.CREME if fond.get_luminance() < .45 else Charte.NUIT
 	return {"fond": fond, "encre": encre, "lisere": lisere}

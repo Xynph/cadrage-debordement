@@ -124,6 +124,34 @@ func pas_d_or() -> void:
 				aplats.append(str(controle.name))
 				break
 	check(aplats.is_empty(), "Aucun aplat doré dans la page du Bureau (Continuer le porte seul) : " + str(aplats))
+	# Ni bord ni anneau doré au repos (liseré des visages, pastilles de numéro, cadres) : l'or reste à Continuer.
+	var bords: Array[String] = []
+	for noeud: Node in page().find_children("*", "Control", true, false):
+		var controle := noeud as Control
+		if controle == null or not controle.is_visible_in_tree(): continue
+		for style_nom in ["panel", "normal"]:
+			var style := controle.get_theme_stylebox(style_nom) as StyleBoxFlat
+			if style == null: continue
+			var bord := maxi(maxi(style.border_width_left, style.border_width_right), maxi(style.border_width_top, style.border_width_bottom))
+			if (bord > 0 and style.border_color.a > .3 and Charte._proche_de_l_or(style.border_color)) or (style.bg_color.a > .3 and Charte._proche_de_l_or(style.bg_color)):
+				bords.append(str(controle.name)); break
+	check(bords.is_empty(), "Aucun bord ni fond doré dans la page du Bureau : " + str(bords.slice(0, 8)))
+	# Tous les clubs du monde (seconde couleur dorée comprise) : fond, liseré et encre des visages du XV jamais dorés.
+	var Canvas: Script = load("res://ui/immersive08/office_canvas.gd")
+	var dores: Array[String] = []
+	var vus := {}
+	var clubs: Array = [app.model.get("club", {})]
+	for f: Dictionary in app.model.get("calendar", []):
+		for cote in ["home", "away"]:
+			if f.get(cote) is Dictionary: clubs.append(f[cote])
+	for league: Dictionary in app.model.get("leagues", []): clubs.append_array(league.get("rows", []))
+	for ligne: Dictionary in clubs:
+		if vus.has(str(ligne.get("id", ""))): continue
+		vus[str(ligne.get("id", ""))] = true
+		var couleurs: Dictionary = Canvas.pastille_club({"club": ligne})
+		for cle: String in ["fond", "lisere", "encre"]:
+			if Charte._proche_de_l_or(couleurs[cle]): dores.append("%s %s" % [ligne.get("name", ""), cle])
+	check(vus.size() > 10 and dores.is_empty(), "Visages du XV sans or pour %d clubs : %s" % [vus.size(), str(dores.slice(0, 8))])
 	# Bureau C2 : l'avant-match est une porte en pied du XV (ligne qui s'allume), plus une pilule ; elle reste sans aplat.
 	var principal := page().find_child("OfficePreparationAction", true, false) as Button
 	if principal != null and principal.is_visible_in_tree():
@@ -137,20 +165,20 @@ func bandeau_et_gabi() -> void:
 	if photo != null:
 		check(affiche != null and photo.get_global_rect().size.y <= 160.0 * app.size.y / 1080.0, "Bandeau d'illustration de 160 px au plus (%d px)" % photo.get_global_rect().size.y)
 		check(app.find_child("OfficeFixtureVeil", true, false) != null, "Bandeau d'illustration voilé")
-	var figure := app.find_child("GabiBureauFigure", true, false) as Control
-	if figure != null:
-		var haut := figure.get_global_rect().size.y
-		check(haut >= 150.0 * app.size.y / 1080.0 and haut <= 205.0 * app.size.y / 1080.0, "Buste de Gabi de 160 à 200 px (%d px)" % haut)
+	# Bureau C2 (08/12/2026) : Gabi n'est plus en pied dans la page, il est le médaillon du bandeau (GabiBandeau).
+	var figure := app.find_child("GabiBandeau", true, false) as Control
+	check(app.find_child("GabiBureauFigure", true, false) == null, "Plus de Gabi en pied au Bureau")
 	# Règle de Léo (02/12/2026, accord via le directeur) : plus de bulle fixe ; la bulle du conseil s'ouvre d'un vrai clic
-	# sur Gabi en pied (même contrôle de couleur, sur la bulle ouverte).
+	# sur Gabi (même contrôle de couleur, sur la bulle ouverte).
 	check(app.find_child("GabiBureauBulle", true, false) == null, "Plus de bulle fixe au Bureau (seul Gabi)")
-	# Un seul Gabi : pendant les premiers pas, Gabi en pied est masqué (le guidage parle) ; on masque les pas pour le cliquer.
+	# Un seul Gabi : pendant les premiers pas, celui du bandeau laisse parler le guidage ; on masque les pas pour le cliquer.
 	var pas_masques := false
-	if figure != null and not figure.is_visible_in_tree():
+	if figure == null or not figure.is_visible_in_tree():
 		load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
 		pas_masques = true
 		await bureau()
-		figure = app.find_child("GabiBureauFigure", true, false) as Control
+		figure = app.find_child("GabiBandeau", true, false) as Control
+	check(figure != null and figure.is_visible_in_tree(), "Gabi du bandeau visible au Bureau")
 	if figure != null:
 		for pressed in [true, false]:
 			var ev := InputEventMouseButton.new()
@@ -159,14 +187,19 @@ func bandeau_et_gabi() -> void:
 			root.push_input(ev)
 			await process_frame
 		await settle()
-	# Bureau C2 (08/12/2026) : plus de Gabi en pied dans la page ; le contrôle de sa bulle ne vaut que s'il y est (le Gabi
-	# de la barre latérale est couvert par les suites godot-gabi-*).
 	var bulle := app.coach._bulle as Control
-	if figure != null: check(bulle != null and bulle.visible, "Clic sur Gabi : sa bulle s'ouvre")
-	if figure != null and bulle != null and bulle.visible:
+	check(bulle != null and bulle.visible, "Clic sur Gabi : sa bulle s'ouvre")
+	if bulle != null and bulle.visible:
 		var fond := bulle.get_theme_stylebox("panel") as StyleBoxFlat
 		# Couleur A des bulles de Gabi (crème façon BD) : accord « Léo via le directeur, 02/12 » ; seule la valeur attendue change.
 		check(fond != null and fond.bg_color.is_equal_approx(Charte.PAPIER), "Bulle de Gabi en crème (papier)")
+		check(Rect2(Vector2.ZERO, app.size).grow(1.0).encloses(bulle.get_global_rect()), "Bulle de Gabi entière dans l'application")
+		# La bulle ne vide pas l'écran : aucun bloc du Bureau ne disparaît pendant qu'il parle (au plus ce qu'elle couvre).
+		var blocs_effaces: Array[String] = []
+		for id: String in Office.PAGE_BLOCKS:
+			var bloc := page().find_child(id, true, false) as Control
+			if bloc != null and not bloc.visible: blocs_effaces.append(id)
+		check(blocs_effaces.is_empty(), "Bulle ouverte : aucun bloc du Bureau effacé " + str(blocs_effaces))
 	app.coach.fermer_bulle()
 	if pas_masques:
 		load("res://guide/gabi_premiers_pas.gd").remettre(app.coach.profile)

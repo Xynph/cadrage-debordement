@@ -242,8 +242,22 @@ func fatigue() -> void:
 	check(racine != null, "Bloc Infirmerie (état du groupe) au Bureau")
 	var carte := texts(racine) if racine != null else texts(app)
 	check(not carte.contains("Aucune alerte physique"), "Infirmerie : pas d'« Aucune alerte physique » (%d sous 70 %%)" % nombre)
-	var lignes := racine.find_children("OfficeInfirmerie*", "Button", true, false) if racine != null else []
-	check(lignes.size() >= mini(nombre, 3), "Infirmerie : les titulaires sous 70 %% y sont listés (%d lignes pour %d) : %s" % [lignes.size(), nombre, carte.replace("\n", " | ")])
+	# Chaque titulaire sous 70 % y est, nommé avec son % (ou compté dans « +N » quand le bloc est plein) : même exigence
+	# que l'ancienne pastille « N fatigués < 70 % », titulaire par titulaire.
+	var lignes: Array = racine.find_children("OfficeInfirmerie*", "Button", true, false) if racine != null else []
+	var aides: Array = lignes.filter(func(b: Node): return str(b.name) != "OfficeInfirmeriePlus").map(func(b: Node): return str((b as Button).accessibility_name))
+	var plus := racine.find_child("OfficeInfirmeriePlus", true, false) as Button if racine != null else null
+	var restants := int(str(plus.accessibility_name).get_slice(" ", 0)) if plus != null else 0
+	var absents: Array[String] = []
+	for starter: Variant in donnees.starters:
+		if not starter is Dictionary: continue
+		var joueur: Dictionary = {}
+		for p: Dictionary in app.model.get("squad", []):
+			if str(p.get("id", "")) == str(starter.get("playerId", "")): joueur = p
+		var nom_joueur := str(joueur.get("name", starter.get("playerId", "")))
+		var attendu := "%s · %d %%" % [nom_joueur, roundi(float(joueur.get("condition", starter.get("condition", 0))))]
+		if not aides.has(attendu): absents.append(attendu)
+	check(absents.size() <= restants, "Infirmerie : chaque titulaire sous 70 %% listé avec son %% (%d sur %d, « +%d ») ; manquent %s : %s" % [nombre - absents.size(), nombre, restants, str(absents), str(aides)])
 	await capture("bureau-etat-groupe")
 	# Sans alerte du moteur : l'ancien message revient seulement quand rien n'est à signaler.
 	var sans: Dictionary = app.model.duplicate(true)

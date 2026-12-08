@@ -159,6 +159,7 @@ func destination(nom: String) -> Array:
 		"OfficeLiveOpen": "Match", "OfficeGroupPorte": "Effectif", "OfficeTrainingPorte": "Préparation", "OfficeClubPorte": "Club",
 		"OfficeClubRecrutement": "Recrutement", "OfficeClubOffres": "Recrutement", "OfficeClubContrats": "Effectif",
 		"OfficeClubDirection": "Club", "OfficeClubVestiaire": "Vestiaire", "OfficeClubFormation": "Formation", "OfficeClubSelections": "Sélections"}
+	if nom == "OfficeInfirmeriePlus": return ["Effectif", ""]
 	if fixes.has(nom): return [fixes[nom], ""]
 	if nom == "OpenCoachNotebook": return ["Bureau", ""]
 	if nom.begins_with("OfficeAcces"): return [nom.trim_prefix("OfficeAcces"), ""]
@@ -287,6 +288,20 @@ func noms_longs(m: Dictionary) -> void:
 	for message: Variant in m.get("messages", []):
 		if message is Dictionary: message.subject = "Point complet sur la préparation physique de l'effectif et les échéances du mois"
 
+## Neuf blessés : en petite fenêtre l'infirmerie ne les montre pas tous, la dernière ligne dit « +N ».
+func infirmerie_pleine(m: Dictionary) -> void:
+	var squad: Array = m.get("squad", [])
+	for i in mini(9, squad.size()):
+		if squad[i] is Dictionary: squad[i].injury = 2 + i
+
+func controle_infirmerie() -> void:
+	var liste: Array = Canvas.infirmerie(app.model)
+	var lignes := page().find_children("OfficeInfirmerie*", "Button", true, false).filter(func(b: Node): return str(b.name) != "OfficeInfirmeriePlus")
+	var plus := page().find_child("OfficeInfirmeriePlus", true, false) as Button
+	var restants := int(str(plus.accessibility_name).get_slice(" ", 0)) if plus != null else 0
+	check(liste.size() >= 9 and lignes.size() + restants == liste.size(), "Infirmerie 1280 : %d lignes + « +%d » = %d joueurs à suivre" % [lignes.size(), restants, liste.size()])
+	check(lignes.size() == liste.size() or plus != null, "Infirmerie 1280 : « +N » quand la liste ne tient pas")
+
 func sans_prochain_match(m: Dictionary) -> void:
 	m.next = {}
 	m.live = {}
@@ -356,6 +371,7 @@ func run() -> void:
 	await avec_modele("Sans prochain match", sans_prochain_match, controle_sans_match)
 	await avec_modele("Intersaison", intersaison)
 	await avec_modele("Amical", amical, controle_amical)
+	await avec_modele("Infirmerie pleine", infirmerie_pleine, controle_infirmerie)
 	# 3. Jour de match (porte d'avant-match), puis match en cours, puis après le match.
 	check(await ContextualFlow.prepare_match_day(app, self, check), "Jour du premier match atteint")
 	await bureau()

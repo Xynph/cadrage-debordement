@@ -390,19 +390,26 @@ func _layout_bulle() -> void:
 	# Quelle que soit la place libre trouvée, la bulle reste entière dans l'application.
 	x = clampf(x, 8.0, maxf(8.0, app.size.x - width - 8.0))
 	y = clampf(y, y_min, maxf(y_min, app.size.y - height - 8.0))
-	# Bureau C2 (page pleine de commandes) : sans place libre, les blocs sous la bulle s'effacent le temps qu'il parle
-	# et reviennent à la fermeture (même règle que les tuiles du Bureau, choix de Léo du 02/12/2026).
-	if not dans_zone and str(app.get("route")) == "Bureau" and _recouvre(Rect2(x, y, width, height).grow(-1.0), _zones_interactives()):
-		var cadre_bulle := Rect2(x, y, width, height).grow(4.0)
-		for id: String in load("res://ui/immersive08/office.gd").PAGE_BLOCKS:
-			var bloc := app.find_child(id, true, false) as Control
-			if bloc != null and bloc.is_visible_in_tree() and bloc.get_global_rect().intersects(cadre_bulle):
-				bloc.visible = false
-				_effaces.append(bloc)
-		var carnet := app.find_child("OpenCoachNotebook", true, false) as Control
-		if carnet != null and carnet.is_visible_in_tree() and carnet.get_global_rect().intersects(cadre_bulle):
-			carnet.visible = false
-			_effaces.append(carnet)
+	# Bureau C2 (page pleine de commandes) : d'abord une bulle plus étroite posée là où elle ne couvre rien ; sinon,
+	# seules les commandes qu'elle couvre vraiment s'effacent le temps qu'il parle et reviennent à la fermeture (même
+	# règle que les tuiles du Bureau, choix de Léo du 02/12/2026). Le reste de la page ne bouge pas.
+	if not dans_zone and not au_dessus and str(app.get("route")) == "Bureau" and _recouvre(Rect2(x, y, width, height).grow(-1.0), _zones_interactives()):
+		var plus_etroite := maxf(_bulle_actions.get_combined_minimum_size().x, _bulle_menu.get_combined_minimum_size().x) + 40.0
+		for essai: float in [width * .85, width * .72, maxf(plus_etroite, 300.0)]:
+			if essai >= width - 1.0 or essai < plus_etroite: continue
+			var h_essai := _hauteur_bulle(essai)
+			var libre_essai := _position_libre(Vector2(clampf(face.position.x - 22.0, 8.0, app.size.x - essai - 8.0), y_min), Vector2(essai, h_essai), y_min)
+			if not _recouvre(Rect2(libre_essai, Vector2(essai, h_essai)).grow(-1.0), _zones_interactives()):
+				width = essai; height = h_essai; x = libre_essai.x; y = libre_essai.y
+				break
+		if _bulle.size.x != width: _hauteur_bulle(width)
+		var cadre_bulle := Rect2(x, y, width, height).grow(2.0)
+		for z: Node in app.find_children("*", "BaseButton", true, false):
+			var commande := z as Control
+			if commande.is_visible_in_tree() and commande.mouse_filter != Control.MOUSE_FILTER_IGNORE and not _bulle.is_ancestor_of(commande) \
+					and not (is_instance_valid(_bandeau) and _bandeau.is_ancestor_of(commande)) and commande.get_global_rect().intersects(cadre_bulle):
+				commande.visible = false
+				_effaces.append(commande)
 	# Bulle très haute remontée sur « Continuer » : sous le bouton si elle y tient, sinon à sa gauche (rien de tronqué).
 	if au_dessus and Rect2(x, y, width, height).intersects(rect_continuer):
 		if rect_continuer.end.y + 12.0 + height <= app.size.y - 8.0: y = rect_continuer.end.y + 12.0

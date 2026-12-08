@@ -94,6 +94,8 @@ func polices(nom: String, racine: Control) -> void:
 
 ## Portraits et infirmerie du GROUPE au Bureau (méta « gabi_efface ») et tuiles Saison (méta « gabi_efface_saison ») :
 ## [nombre, nombre effacés].
+## Bureau C2 (08/12/2026) : plus de marques ; ce que la bulle efface est la liste tenue par Gabi (coach._effaces), et
+## tout contrôle caché de la page du Bureau compte aussi (rien ne doit rester caché après la fermeture).
 func effacables() -> Array:
 	var total := 0
 	var caches := 0
@@ -101,6 +103,16 @@ func effacables() -> Array:
 		if (n as Control).get_meta("gabi_efface", false) or (n as Control).get_meta("gabi_efface_saison", false):
 			total += 1
 			if not (n as Control).visible: caches += 1
+	var effaces: Array = app.coach.get("_effaces") if app.coach.get("_effaces") is Array else []
+	for c: Variant in effaces:
+		if is_instance_valid(c) and not (c as Control).get_meta("gabi_efface", false) and not (c as Control).get_meta("gabi_efface_saison", false):
+			total += 1
+			if not (c as Control).visible: caches += 1
+	# Boutons de la page cachés hors de cette liste : un effacement perdu (jamais rendu) compte aussi.
+	var page := app.find_child("CareerWorkspace", true, false)
+	if page != null and str(app.route) == "Bureau":
+		for b in page.find_children("Office*", "BaseButton", true, false):
+			if not (b as Control).visible and not effaces.has(b): caches += 1
 	return [total, caches]
 
 ## Message long de Gabi, comme le jeu le compose quand l'ambiance est de tour (coach_canvas._replique_utile) : le conseil,

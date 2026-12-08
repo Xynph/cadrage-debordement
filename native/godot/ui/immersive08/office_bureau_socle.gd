@@ -143,7 +143,6 @@ static func etat_joueur(p: Dictionary) -> String:
 	if _num(p.get("condition")) and float(p.condition) < CONDITION_BONNE: return "fatigue"
 	return ""
 
-## Couleur de la condition, celle de la Composition.
 ## Prochain match du club : l'amical quand il passe avant la rencontre officielle (les amicaux ne sont pas dans
 ## model.calendar), sinon la prochaine rencontre officielle.
 static func prochain_match(model: Dictionary) -> Dictionary:
@@ -153,6 +152,7 @@ static func prochain_match(model: Dictionary) -> Dictionary:
 static func est_amical(model: Dictionary, f: Dictionary) -> bool:
 	return str(f.get("competitionId", "")) == "amical" or (not f.is_empty() and f == Amicaux.prochain(model))
 
+## Couleur de la condition, celle de la Composition.
 static func couleur_condition(p: Dictionary) -> Color:
 	return Visuels.couleur_condition(float(p.condition)) if _num(p.get("condition")) else Charte.IVOIRE_2
 
@@ -170,7 +170,8 @@ static func absence(p: Dictionary) -> String:
 	return ""
 
 static func condition(p: Dictionary) -> String:
-	return "%d %%" % floori(float(p.condition)) if _num(p.get("condition")) else TIRET
+	# Même arrondi que la Composition, la fiche et l'infirmerie médicale (roundi) : 74,6 se lit « 75 % » partout.
+	return "%d %%" % roundi(float(p.condition)) if _num(p.get("condition")) else TIRET
 
 ## Feuille de match : 23 places {numero, joueur} (joueur vide si la place l'est), de la sélection du moteur.
 static func feuille(model: Dictionary) -> Array:

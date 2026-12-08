@@ -324,7 +324,15 @@ static func _bloc_infirmerie(card: Panel, app: Control, w: float, h: float, list
 	if liste.is_empty():
 		_t(card, 20, y + pi / 2.0 + asc(18) * .4, TIRET, 18, Charte.IVOIRE_3)
 		return
-	var nombre := mini(liste.size(), int((h - y - 4.0) / pi))
+	var place := maxi(1, int((h - y - 4.0) / pi))
+	var nombre := mini(liste.size(), place)
+	# Liste plus longue que le bloc : la dernière ligne dit combien restent (« +N »), et ouvre l'Effectif.
+	if liste.size() > place:
+		nombre = place - 1
+		var ry_plus := y + nombre * pi
+		var restants := liste.size() - nombre
+		_ligne(card, Rect2(10, ry_plus, w - 20, pi), func(): app._navigate("Effectif"), "OfficeInfirmeriePlus", "%d autres · Effectif" % restants)
+		_t(card, 20, ry_plus + (pi - lh(17)) / 2.0 + asc(17), "+%d" % restants, 17, Charte.IVOIRE_2, 800, w - 40)
 	for i in nombre:
 		var p: Dictionary = liste[i]
 		var ry := y + i * pi
