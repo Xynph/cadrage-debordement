@@ -137,12 +137,15 @@ function rejouer(sansRepere) {
 // Club 17 renommé (07/12/2026, accord du directeur) : la carrière neuve créée par le test porte le nouveau nom, donc les
 // deux empreintes changent. Comparé à main : 6 différences, toutes dues au nom ou au sigle (nom, sigle, 1 actualité,
 // 1 transfert, 2 textes de mercato), aucune autre. Empreintes précédentes : d1fbc2b9… (sans repère), 6ea4df82… (avec).
-assert.equal(rejouer(true), '9eed2c6c285c46a074cdd4c1ab707dcf03e9554b17338b9cad5c961ea51b5d92');
+// Fonctions génériques du staff (08/12/2026, accord du directeur) : seuls 12 staffCareer.people[].roleLabel changent dans
+// les deux états (comparaison complète avec l’état sans #1708). Empreintes précédentes : 9eed2c6c… (sans repère),
+// 02e912e3… (avec).
+assert.equal(rejouer(true), 'de4ce027572f097fcfe6c22bdfbb8d3d29990d2f5fb7d25b7e99e7f2da0f6b25');
 // Noms par nationalité (07/12/2026, accord du directeur, #1625) : la carrière de départ créée par le test porte le repère,
 // donc d'autres noms inventés (joueurs, staff, dirigeants), les textes qui les citent (actualités, courrier, registre des
 // comptes, transferts, bureau des contrats), generation.nation et nameSalt du staff et le repère, plus les noms de la base
 // qui détonnaient avec la nationalité affichée (258 noms de joueurs au total) ; aucune longueur de liste, id, note, score,
 // finance ni graine. Empreinte avant ce lot : d1fbc2b9… (ci-dessus) ; versions précédentes de #1625 : 9b71d2cb… (sans les
 // joueurs de la base), 81a1e08fd337aece91ac33a9054857b6058b361175e0224c2c5e564c7f1eea15 (règle des noms de la base plus stricte).
-assert.equal(rejouer(false), '02e912e31e3e1bfef650d5957b151c4c7b94fb8f9abd9f5dcb71a1bede4d70fc');
+assert.equal(rejouer(false), 'a9e58d96bd1a485a2b852d707b478b983aa9728fba4de0f2590afd2b1b952de6');
 console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).');
