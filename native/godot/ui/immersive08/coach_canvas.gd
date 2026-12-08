@@ -268,14 +268,13 @@ func _avoid_primary_controls() -> void:
 	if _place_in_creation_slot(): return
 	super._avoid_primary_controls()
 
-## Création (bandeau du haut) et Packs (pied de page) : les boutons compacts occupent l'emplacement réservé.
+## Création et Packs (bandeau du haut ; pied de page dans les paramètres) : les boutons compacts occupent l'emplacement réservé.
 func _place_in_creation_slot() -> bool:
 	if expanded or _error_panel.visible or not is_instance_valid(app): return false
 	var route := _route_aide()
 	if route not in ["Création", "Packs"]: return false
 	if not is_instance_valid(app.root_content): return false
 	var packs := route == "Packs"
-	# Packs : la place est dans le pied de page, sous son filet (marge garantie avec le filet).
 	var slot := app.root_content.find_child("PacksGabiSlot" if packs else "CreationGabiSlot", true, false) as Control
 	if slot == null or not slot.is_visible_in_tree(): return false
 	var rect := slot.get_global_rect()
