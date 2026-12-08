@@ -284,7 +284,7 @@ static func _forme(page: Control, tuile: Control, forme: Variant) -> void:
 static func vue_ensemble(page: Control) -> void:
 	_le_club(page)
 	_saison(page)
-	_face_a_toi(page)
+	page._rivalry_panel()
 
 static func _le_club(page: Control) -> void:
 	var club := D.panel(page.workspace, Rect2(0, 0, 720, 844), "Le club", "shield", "", "ClubSheetIdentity")
@@ -532,42 +532,21 @@ static func _a_venir(page: Control, panneau: Control) -> void:
 
 # ---- Face à toi -------------------------------------------------------------------------------------
 
-static func _face_a_toi(page: Control) -> void:
-	var panneau := D.panel(page.workspace, Rect2(1584, 0, 664, 844), "Face à toi", "tactic", "", "ClubSheetHeadToHead")
-	var h2h: Dictionary = page.data.get("headToHead", {})
-	var joues := int(h2h.get("played", 0))
-	var a_venir: Variant = h2h.get("upcoming")
-	var en_cours: Dictionary = page._match_en_cours()
-	D.rect(panneau, Rect2(20, 72, 624, 258), Charte.PANNEAU_2, 14)
-	if joues == 0 and not en_cours.is_empty():
-		# Fiche ouverte depuis le direct : la première confrontation se joue en ce moment.
-		var ids: Array = en_cours.get("ids", [])
-		var marque: Array = en_cours.get("score", [0, 0])
-		D.text(panneau, 332, 108, "MATCH EN COURS · %de MINUTE" % int(en_cours.get("minute", 0)), 21, Charte.INTENSIF, 700, 600, HORIZONTAL_ALIGNMENT_CENTER)
-		if ids.size() >= 2:
-			_ecusson(page, panneau, int(ids[0]), Rect2(60, 126, 100, 100))
-			_ecusson(page, panneau, int(ids[1]), Rect2(504, 126, 100, 100))
-		D.text(panneau, 332, 192, "%d – %d" % [int(marque[0]), int(marque[1])], 52, Charte.IVOIRE, 800, 300, HORIZONTAL_ALIGNMENT_CENTER)
-		var noms := [G.club_name(page._identity(int(ids[0]))), G.club_name(page._identity(int(ids[1])))] if ids.size() >= 2 else ["", ""]
-		D.text(panneau, 332, 282, "%s  %d – %d  %s" % [noms[0], int(marque[0]), int(marque[1]), noms[1]], 24, Charte.IVOIRE, 700, 600, HORIZONTAL_ALIGNMENT_CENTER).name = "ClubSheetHeadToHeadLive"
-	elif joues == 0:
-		page._upcoming_meeting(panneau, a_venir)
-	else:
-		_duel(page, panneau, a_venir, true)
-	_bilan(page, panneau, h2h)
-	var derniers: Array = h2h.get("last", [])
-	for i in mini(derniers.size(), 3):
-		var r: Dictionary = derniers[i]
-		var code := str(r.get("outcome", "N"))
-		var lieu := "à domicile" if r.get("home", false) else "à l’extérieur"
-		if r.get("neutral", false): lieu = page._lieu_neutre(r)
-		elif r.get("home") == null: lieu = "lieu non conservé"
-		var date: String = page._date(r.get("date")) if r.get("date") != null else "saison %d" % int(r.get("season", 0))
-		D.text(panneau, 332, 466 + i * 30, "%s  %d–%d  %s · %s" % [code, int(r.get("for", 0)), int(r.get("against", 0)), lieu, date], 22, page.TINTS.get(code, Charte.IVOIRE), 600, 616, HORIZONTAL_ALIGNMENT_CENTER)
-	_joueurs_cles(page, panneau, 568.0 if joues > 0 else 470.0, 3 if joues > 0 else 4)
+## Fiche ouverte depuis le direct : la première confrontation se joue en ce moment.
+static func _direct(page: Control, panneau: Control, en_cours: Dictionary) -> void:
+	var ids: Array = en_cours.get("ids", [])
+	var marque: Array = en_cours.get("score", [0, 0])
+	D.text(panneau, 332, 108, "MATCH EN COURS · %de MINUTE" % int(en_cours.get("minute", 0)), 21, Charte.INTENSIF, 700, 600, HORIZONTAL_ALIGNMENT_CENTER)
+	if ids.size() >= 2:
+		_ecusson(page, panneau, int(ids[0]), Rect2(60, 126, 100, 100))
+		_ecusson(page, panneau, int(ids[1]), Rect2(504, 126, 100, 100))
+	D.text(panneau, 332, 192, "%d – %d" % [int(marque[0]), int(marque[1])], 52, Charte.IVOIRE, 800, 300, HORIZONTAL_ALIGNMENT_CENTER)
+	var noms := [G.club_name(page._identity(int(ids[0]))), G.club_name(page._identity(int(ids[1])))] if ids.size() >= 2 else ["", ""]
+	D.text(panneau, 332, 282, "%s  %d – %d  %s" % [noms[0], int(marque[0]), int(marque[1]), noms[1]], 24, Charte.IVOIRE, 700, 600, HORIZONTAL_ALIGNMENT_CENTER).name = "ClubSheetHeadToHeadLive"
 
-## Carte du prochain duel : les deux écussons, le lieu, la date (et le stade), la compétition.
-static func _duel(page: Control, panneau: Control, a_venir: Variant, joue: bool) -> void:
+## Carte du prochain duel : les deux écussons, la pastille du lieu et la compétition. La date et le stade
+## sont écrits par la fiche (club_sheet_canvas.gd), avec les autres libellés de rencontre.
+static func _duel(page: Control, panneau: Control, a_venir: Variant) -> void:
 	var sien := int(page.app.model.get("club", {}).get("id", -1))
 	D.text(panneau, 332, 108, "PROCHAINE CONFRONTATION" if a_venir is Dictionary else "FACE À FACE", 21, Charte.IVOIRE_2, 700, 600, HORIZONTAL_ALIGNMENT_CENTER)
 	_ecusson(page, panneau, sien, Rect2(60, 122, 104, 104), "ClubSheetOwnCrest")
@@ -578,18 +557,6 @@ static func _duel(page: Control, panneau: Control, a_venir: Variant, joue: bool)
 	var neutre: bool = a_venir.get("neutral", false)
 	var domicile: bool = a_venir.get("home", false)
 	D.chip(panneau, Rect2(237, 156, 190, 36), "Terrain neutre" if neutre else "Domicile" if domicile else "Extérieur", Charte.IVOIRE_2 if neutre else Charte.GAIN if domicile else Charte.INTENSIF)
-	var stade := str(a_venir.get("stadium", "")) if a_venir.get("stadium") != null else ""
-	var date: String = page._date(a_venir.get("date"), a_venir.get("kickoffLocal"))
-	if joue:
-		D.text(panneau, 332, 264, date + (" · " + stade if not stade.is_empty() else ""), 28, Charte.IVOIRE, 800, 604, HORIZONTAL_ALIGNMENT_CENTER)
-	else:
-		D.text(panneau, 332, 262, date, 36, Charte.IVOIRE, 800, 604, HORIZONTAL_ALIGNMENT_CENTER)
-		var lieu := "Terrain neutre" if neutre else "À domicile" if domicile else "À l’extérieur"
-		if neutre:
-			var site: String = page._lieu_neutre(a_venir)
-			if site != lieu: lieu += " · " + site
-		elif not stade.is_empty(): lieu += " · " + stade
-		D.text(panneau, 332, 290, lieu, 22, Charte.IVOIRE_2, 600, 604, HORIZONTAL_ALIGNMENT_CENTER)
 	var id := str(a_venir.get("competitionId", ""))
 	var competition := Club.competition_name(id, page.app.model)
 	if competition.is_empty(): competition = "Compétition à préciser"

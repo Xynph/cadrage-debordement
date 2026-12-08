@@ -7,6 +7,7 @@ extends Control
 ## déjà appliquée par le moteur. Coordonnées de référence 2248 × 1240 (gabarit immersif).
 const C = preload("res://ui/immersive08/components.gd")
 const Carte = preload("res://ui/immersive08/club_sheet_carte.gd")
+const Charte = preload("res://ui/charte.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Club = preload("res://ui/club_views.gd")
@@ -412,11 +413,54 @@ static func _lieu_neutre(duel: Dictionary) -> String:
 ## Face-à-face sans match passé : le prochain duel entre les deux clubs, sinon les écussons et un état court.
 func _upcoming_meeting(panel: Control, upcoming: Variant) -> void:
 	if upcoming is Dictionary:
-		Carte._duel(self, panel, upcoming, false)
+		Carte._duel(self, panel, upcoming)
+		D.text(panel, 332, 262, _date(upcoming.get("date"), upcoming.get("kickoffLocal")), 36, Charte.IVOIRE, 800, 604, HORIZONTAL_ALIGNMENT_CENTER)
+		var lieu := "À domicile" if upcoming.get("home", false) else "À l’extérieur"
+		var stade: Variant = upcoming.get("stadium")
+		if upcoming.get("neutral", false):
+			lieu = "Terrain neutre"
+			var site := _lieu_neutre(upcoming)
+			if site != lieu: lieu += " · " + site
+		elif stade is String and not stade.is_empty(): lieu += " · " + stade
+		D.text(panel, 332, 290, lieu, 22, Charte.IVOIRE_2, 600, 604, HORIZONTAL_ALIGNMENT_CENTER)
 		return
-	if club_id >= 0: Carte._duel(self, panel, null, false)
+	if club_id >= 0: Carte._duel(self, panel, null)
 	D.text(panel, 332, 262, "Aucune confrontation enregistrée", 28, C.IVORY, 800, 600, HORIZONTAL_ALIGNMENT_CENTER)
 	D.text(panel, 332, 298, "Aucun match prévu entre ces deux clubs", 21, C.MUTED, 600, 600, HORIZONTAL_ALIGNMENT_CENTER).name = "ClubSheetHeadToHeadEmpty"
+
+## « Face à toi » : direct ou prochaine confrontation, bilan, dernières rencontres, joueurs clés.
+## Le terrain neutre prime dans les trois libellés de rencontre.
+func _rivalry_panel() -> void:
+	var panel := D.panel(workspace, Rect2(1584, 0, 664, 844), "Face à toi", "tactic", "", "ClubSheetHeadToHead")
+	var h2h: Dictionary = data.get("headToHead", {})
+	var played := int(h2h.get("played", 0))
+	var upcoming: Variant = h2h.get("upcoming")
+	var en_cours := _match_en_cours()
+	D.rect(panel, Rect2(20, 72, 624, 258), Charte.PANNEAU_2, 14)
+	if played == 0 and not en_cours.is_empty(): Carte._direct(self, panel, en_cours)
+	elif played == 0: _upcoming_meeting(panel, upcoming)
+	else: Carte._duel(self, panel, upcoming)
+	# Après un premier duel, le lieu publié par le moteur (site neutre compris) suit la date.
+	var pied := ""
+	if played > 0 and upcoming is Dictionary:
+		var stade: Variant = upcoming.get("stadium")
+		pied = _date(upcoming.get("date"), upcoming.get("kickoffLocal"))
+		if stade is String and not stade.is_empty(): pied += " · " + stade
+		D.text(panel, 332, 264, pied, 28, Charte.IVOIRE, 800, 604, HORIZONTAL_ALIGNMENT_CENTER)
+	Carte._bilan(self, panel, h2h)
+	if played > 0:
+		var last: Array = h2h.get("last", [])
+		if last.is_empty():
+			D.text(panel, 332, 466, "Aucun résultat", 22, Charte.IVOIRE_2, 600, 616, HORIZONTAL_ALIGNMENT_CENTER)
+		for i in mini(last.size(), 3):
+			var r: Dictionary = last[i]
+			var code := str(r.get("outcome", "N"))
+			var lieu := "à domicile" if r.get("home", false) else "à l’extérieur"
+			if r.get("neutral", false): lieu = _lieu_neutre(r)
+			elif r.get("home") == null: lieu = "lieu non conservé"
+			var date := _date(r.get("date")) if r.get("date") != null else "saison %d" % int(r.get("season", 0))
+			D.text(panel, 332, 466 + i * 30, "%s  %d–%d  %s · %s" % [code, int(r.get("for", 0)), int(r.get("against", 0)), lieu, date], 22, TINTS.get(code, Charte.IVOIRE), 600, 616, HORIZONTAL_ALIGNMENT_CENTER)
+	Carte._joueurs_cles(self, panel, 568.0 if played > 0 else 470.0, 3 if played > 0 else 4)
 
 # ---- Joueurs ----------------------------------------------------------------------------------
 
