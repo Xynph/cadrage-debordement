@@ -18,6 +18,7 @@ const Pieces = preload("res://ui/immersive08/centre_compact_pieces.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Jauges = preload("res://ui/jeune_jauges.gd")
 
+const TEXTE_REMISE := "La progression ciblée en cours repart de zéro."
 const LARGEUR := 2248.0
 const HAUTEUR := 1244.0
 const LIGNES := 14
@@ -63,8 +64,6 @@ var entete: Control
 var filtres: Control
 var recherche: LineEdit
 
-## Envoie un lot d'objectifs un par un : le moteur ne reçoit la commande suivante qu'après sa réponse. S'arrête au premier
-## refus ou si la semaine, la saison ou le club change.
 static func build(application: Control, page: Control, joueur: String = "") -> void:
 	var vue: Control = new()
 	vue.app = application
@@ -242,8 +241,8 @@ func _dessiner_entete(montres: int) -> void:
 	x += 44.0
 	var academie := jeunes.filter(func(p: Dictionary): return str(p.get("stage", "")) == "academy").size()
 	var a_revoir := jeunes.filter(_a_revoir).size()
-	for t: Array in [["YouthTileCount", montres, "jeunes", Charte.IVOIRE, 0, false], ["YouthTileAcademy", academie, "académie", VERT, 1, false],
-			["YouthTilePro", jeunes.size() - academie, "pros", BLEU, 2, false], ["YouthTileReview", a_revoir, "à revoir", ORANGE, 0, true]]:
+	for t: Array in [["YouthTileCount", montres, "jeunes" if montres > 1 else "jeune", Charte.IVOIRE, 0, false], ["YouthTileAcademy", academie, "académie", VERT, 1, false],
+			["YouthTilePro", jeunes.size() - academie, "pros" if jeunes.size() - academie > 1 else "pro", BLEU, 2, false], ["YouthTileReview", a_revoir, "à revoir", ORANGE, 0, true]]:
 		var nombre := str(t[1])
 		var mot := str(t[2]).to_upper()
 		var large := _mesure(nombre, 34, 800) + _mesure(mot, 20) + 38.0
@@ -709,9 +708,7 @@ func _dessiner_barre() -> void:
 		if b.disabled: b.modulate = Color(1, 1, 1, 0.45)
 		# Enjeu montré avant le clic : cet objectif remettrait à zéro une progression ciblée en cours.
 		elif concernes.any(func(p: Dictionary): return _remet_a_zero(p, _cible(p, "general" if cle == "general" else part, "" if cle == "general" else cle))):
-			var alerte := D.rect(b, Rect2(large - 20, 4, 16, 16), ORANGE, 8)
-			alerte.name = "YouthPlanReset"
-			b.tooltip_text = "La progression ciblée en cours repart de zéro."
+			_alerte_remise(b, large)
 		if not b.disabled and concernes.size() < n:
 			# Combien des cochés peuvent le recevoir : au coin bas de l'icône, à l'écart du mot.
 			_texte(b, large - 6 if empile else 52.0, 14 if empile else 47, "%d/%d" % [concernes.size(), n], 16, Charte.IVOIRE, 800, 0, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -728,7 +725,15 @@ func _dessiner_barre() -> void:
 		puce.tooltip_text = "%s · %s générale / ciblée" % [str(r[2]), str(r[0])]
 		puce.disabled = not actif
 		if puce.disabled: puce.modulate = Color(1, 1, 1, 0.45)
+		elif choisis.any(func(p: Dictionary): return p.get("canPlan", false) and _remet_a_zero(p, _cible(p, plan))):
+			_alerte_remise(puce, large)
 		x += large + 8.0
+
+## Enjeu montré avant le clic (décision du 29/11) : il remettrait à zéro une progression ciblée en cours.
+func _alerte_remise(bouton: Button, largeur: float) -> void:
+	var alerte := D.rect(bouton, Rect2(largeur - 18, 0, 16, 16), ORANGE, 8)
+	alerte.name = "YouthPlanReset"
+	bouton.tooltip_text = TEXTE_REMISE
 
 # --- Suivi détaillé d'un jeune (petite fenêtre dans la page) -------------------------------------------------------------
 
@@ -787,12 +792,6 @@ func _detail(p: Dictionary) -> void:
 	croix.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	croix.focus_mode = Control.FOCUS_ALL
 	C.style_bouton_lien(croix, 30)
-	var echap := Shortcut.new()
-	var touche := InputEventAction.new()
-	touche.action = "ui_cancel"
-	echap.events = [touche]
-	croix.shortcut = echap
-	croix.shortcut_in_tooltip = false
 	croix.pressed.connect(_fermer_detail)
 	tete.add_child(croix)
 	var colonnes := C.h(C.px(28))
@@ -808,6 +807,7 @@ func _detail(p: Dictionary) -> void:
 	var statut := C.h(6)
 	gauche.add_child(statut)
 	vue._review(gauche, p, actions, statut)
+	if not annuel: _progression_detail(gauche, p)
 	vue._faits(droite, p)
 	vue._suites(droite, p)
 	var conseille: Variant = p.get("review", {}).get("recommendation", {}).get("suggestedPlan")
@@ -822,6 +822,11 @@ func _detail(p: Dictionary) -> void:
 		suivre.name = "YouthReviewApply"
 		suivre.disabled = app.waiting or not p.get("canPlan", false)
 		actions.add_child(suivre)
+		if _remet_a_zero(p, _cible(p, str(conseille))):
+			suivre.tooltip_text = TEXTE_REMISE
+			var remise := Jauges.pastille("Progression ciblée remise à zéro", ORANGE, "warning", 18)
+			remise.name = "YouthPlanReset"
+			actions.add_child(remise)
 	corps.add_child(actions)
 	var centrer := func():
 		if not is_instance_valid(cadre): return
@@ -830,6 +835,39 @@ func _detail(p: Dictionary) -> void:
 	cadre.minimum_size_changed.connect(centrer, CONNECT_DEFERRED)
 	centrer.call_deferred()
 	croix.grab_focus.call_deferred()
+
+## Progression du travail en cours : part générale (barre) et ciblée ; un clic ouvre la fiche.
+func _progression_detail(parent: Container, p: Dictionary) -> void:
+	var courant: Dictionary = p.get("current", {})
+	var bloc := C.v(C.px(4))
+	bloc.name = "YouthProgressBlock"
+	bloc.mouse_filter = Control.MOUSE_FILTER_STOP
+	bloc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bloc.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed: _fiche(p, 4))
+	parent.add_child(bloc)
+	var libelle := C.h(8)
+	libelle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bloc.add_child(libelle)
+	var legende := Jauges.legende("Progression générale")
+	legende.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	libelle.add_child(legende)
+	var parts := Jauges.legende("%d %% · ciblée %d %%" % [roundi(float(courant.get("generalXP", 0)) * 100), roundi(float(courant.get("focusedXP", 0)) * 100)], 18, Charte.IVOIRE_2)
+	parts.name = "YouthProgressShares"
+	libelle.add_child(parts)
+	var barre_generale := Jauges.BarreFine.new()
+	barre_generale.name = "YouthGeneralProgress"
+	barre_generale.part = float(courant.get("generalXP", 0))
+	barre_generale.couleur = Jauges.BLEU
+	barre_generale.custom_minimum_size = Vector2(0, maxi(4, C.px(8)))
+	barre_generale.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bloc.add_child(barre_generale)
+
+## Échap ferme le suivi détaillé et rien d'autre : la touche est consommée avant le menu de la carrière.
+func _shortcut_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and get_node_or_null("YouthDetail") != null:
+		get_viewport().set_input_as_handled()
+		_fermer_detail()
 
 func _fermer_detail() -> void:
 	var ouvert := get_node_or_null("YouthDetail")

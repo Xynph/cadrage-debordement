@@ -38,6 +38,17 @@ func press(id: String) -> bool:
 	await settle()
 	return true
 
+## Vraie touche Échap, par le même chemin que le clavier.
+func echap() -> void:
+	for appui in [true, false]:
+		var touche := InputEventKey.new()
+		touche.keycode = KEY_ESCAPE
+		touche.physical_keycode = KEY_ESCAPE
+		touche.pressed = appui
+		root.push_input(touche)
+		await process_frame
+	await settle()
+
 func youths() -> Array:
 	return app.model.clubLife.youthDevelopment.players
 
@@ -118,7 +129,17 @@ func run() -> void:
 	await open_page()
 	await liste_tri_filtres()
 	await objectifs()
+	await alerte_remise()
 	await detail()
+	# Une seule ligne affichée : le compteur s'écrit au singulier.
+	var champ := node("YouthDevelopmentSearch") as LineEdit
+	champ.text = str(youths()[0].name)
+	champ.text_changed.emit(champ.text)
+	await settle()
+	check(rows().size() == 1 and (node("YouthTileCount") as Button).accessibility_name == "1 jeune", "Singulier : %s" % (node("YouthTileCount") as Button).accessibility_name)
+	champ.text = ""
+	champ.text_changed.emit("")
+	await settle()
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 		await resize(taille)
 		var tag := "%dx%d" % [taille.x, taille.y]
@@ -222,6 +243,19 @@ func objectifs() -> void:
 	for p: Dictionary in piliers: etat.selection[str(p.id)] = true
 	check(await press("YouthSort_progression"), "Liste redessinée")
 
+## Un jeune qui a une progression ciblée en cours : « 100/0 » et « Général » préviennent avant le clic.
+func alerte_remise() -> void:
+	var etat: Dictionary = app.management_ui.youth_development
+	var cible: Dictionary = youths().filter(func(p: Dictionary): return p.canPlan and p.activeFocus != null and p.activeFocus != "equilibre")[0]
+	cible.current.focusedXP = 0.4
+	etat.selection = {str(cible.id): true}
+	check(await press("YouthSort_progression"), "Barre redessinée")
+	for id in ["YouthShare_general", "YouthObjective_general"]:
+		check(node(id).find_child("YouthPlanReset", false, false) != null and node(id).tooltip_text.contains("repart de zéro"), "Alerte avant remise à zéro · " + id)
+	cible.current.focusedXP = 0.0
+	check(await press("YouthSort_progression") and node("YouthShare_general").find_child("YouthPlanReset", false, false) == null, "Pas d'alerte sans progression ciblée")
+	etat.selection = {}
+
 func detail() -> void:
 	var pastilles := nodes("YouthGoal_*")
 	check(not pastilles.is_empty(), "Pastilles d'objectif")
@@ -231,6 +265,11 @@ func detail() -> void:
 	for id in ["YouthDetailPanel", "YouthReviewState", "YouthRecentReview", "YouthReviewAdvice"]:
 		check(node(id) != null, "Détail du suivi : " + id)
 	check(windows().is_empty(), "Détail dans la page, pas de fenêtre système")
+	check(node("YouthProgressBlock") != null and node("YouthGeneralProgress") != null and str(node("YouthProgressShares").get("text")).contains("CIBLÉE"), "Détail : progression générale et ciblée")
+	await echap()
+	check(node("YouthDetail") == null and windows().is_empty() and node("FormationSubpage_suivi") != null, "Échap ferme le détail seul, sans menu de la carrière (%s)" % ", ".join(windows().map(func(w: Node): return str(w.name))))
+	(nodes("YouthGoal_*")[0] as Button).pressed.emit()
+	await settle()
 	check(await press("YouthDetailClose") and node("YouthDetail") == null, "Détail refermé")
 	var conseille: Array = youths().filter(func(p: Dictionary): return p.canPlan and p.review.recommendation.get("suggestedPlan") != null and p.review.recommendation.suggestedPlan != p.plan and p.review.recommendation.suggestedPlan in p.availablePlans)
 	if conseille.is_empty(): return
