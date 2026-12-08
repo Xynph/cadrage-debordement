@@ -2,6 +2,7 @@ extends SceneTree
 # Structural contract fixtures only. End-to-end worker coverage is contextual-flow.
 const Director = preload("res://ui/contextual/director.gd")
 const Charte = preload("res://ui/charte.gd")
+const Causerie = preload("helpers/causerie_geometrie.gd")
 class Host extends Control:
 	var model: Dictionary = {}
 	var root_content: Control
@@ -79,10 +80,25 @@ func run() -> void:
 	options[4].text = "On se déplace pour gagner, pas pour subir. Soyez durs dès le coup d'envoi et ne lâchez rien jusqu'au bout."
 	var scene := {"key":"test:fixture","phase":"pre","context":{"score":[0,0]},"participants":participants,"options":options,"decision":null}
 	host.model = {"club":{"id":0,"name":"Club de test","color":"#234e53"},"squad":squad,"meta":{"trained":false},"clubLife":{"matchTalks":{"scene":scene},"sceneInvitations":{"active":null}}}
+	# Ce que le jeu connaît autour du match : classement et forme, météo et vent, stade, caractère et moral des joueurs.
+	host.model.meta.identiteManager = {"visage":{"type":"banque","id":"manager-h09"}}
+	host.model.league = [{"id":0,"rank":13,"played":8,"form":["D","D","V","D","N"]},{"id":1,"rank":4,"played":8,"form":["V","V","D","V","V"]}]
+	host.model.live = {"userSide":0,"teams":[{"id":0,"name":"Club de test","abbr":"CDT","stadium":"Stade des Essais"},{"id":1,"name":"Les Voisins","abbr":"VOI"}],
+		"meteo":{"libelle":"Grand vent","conseil":"Le staff conseille de jouer au pied.","ventDos":[1,0]}}
+	var relations: Array = []
+	for k in participants.size(): relations.append({"id":participants[k].id,"score":50 + k,"personality":{"trait":["Calme","Ambitieux","Leader"][k % 3]}})
+	host.model.clubLife.relationships = {"players":relations}
+	scene.context = {"score":[0,0],"userSide":0,"venue":"home"}
 	var director := Director.new(); host.add_child(director); director.setup(host)
 	check(director.sync(), "talk opens")
 	await settle()
 	check(not host.root_content.visible and not host.coach.visible, "shell and coach hidden")
+	Causerie.avant_la_parole(self, director.view, "à l'ouverture")
+	check(director.view.find_child("TalkStake", true, false) != null and director.view.find_child("TalkWeather", true, false) != null \
+		and director.view.find_child("TalkManager", true, false) != null and director.view.find_child("TalkMiniTrait", true, false) != null, "stake, weather, manager and player card are shown")
+	var visage: Control = director.view.find_child("TalkManagerFace", true, false)
+	var portrait: Array = visage.find_children("VisageManager", "TextureRect", true, false) if visage != null else []
+	check(portrait.size() == 1 and portrait[0].size.x > visage.size.x * .8 and portrait[0].size.y > visage.size.y * .8, "the manager's own face fills the centre")
 	check(director.view.options_grid.columns in [2, 6] and director.view.options_grid.get_child_count() == 6, "six declarations in a readable grid")
 	# Le ton d'abord (en or, en capitales), la phrase dessous ; le ton furieux est un choix comme les autres.
 	var tone_texts: Array = director.view.options_grid.find_children("TalkChoiceTone", "Label", true, false).map(func(l: Label) -> String: return l.text)
@@ -98,15 +114,16 @@ func run() -> void:
 	check(photos.size() == 23, "all 23 actual projected participants have portraits")
 	var viewport := director.view.find_child("ContextualRoomViewport", true, false)
 	check(viewport is SubViewportContainer and viewport.stretch and viewport.get_child(0).own_world_3d, "native full viewport room")
-	var roles: Array = director.view.find_children("ParticipantPosition", "Label", true, false)
-	check(roles.size() == 23, "each actual participant has a position under his name")
-	for role: Label in roles:
-		var card: Node = card_of(role)
+	var cartes: Array = Causerie.joueurs(director.view)
+	check(cartes.size() == 23 and cartes.all(func(c: Node) -> bool: return not str(c.get_meta("position", "")).is_empty()), "each actual participant carries his position")
+	for card: Node in cartes:
 		var id: String = str(card.get_meta("participant_id"))
-		if id == participants[0].id: check(role.get_meta("position") == "Pilier gauche", "starter jersey 1 overrides primary centre")
-		if id == participants[5].id: check(role.get_meta("position") == "Troisième ligne aile", "starter jersey 6 is flanker despite primary hooker")
-		if id == participants[15].id: check(role.get_meta("position") == "Arrière", "bench jersey 16 shows actual primary fullback")
-		if id == participants[22].id: check(role.get_meta("position") == "Pilier droit", "bench jersey 23 shows actual primary tighthead")
+		if id == participants[0].id: check(card.get_meta("position") == "Pilier gauche", "starter jersey 1 overrides primary centre")
+		if id == participants[5].id: check(card.get_meta("position") == "Troisième ligne aile", "starter jersey 6 is flanker despite primary hooker")
+		if id == participants[15].id: check(card.get_meta("position") == "Arrière", "bench jersey 16 shows actual primary fullback")
+		if id == participants[22].id: check(card.get_meta("position") == "Pilier droit", "bench jersey 23 shows actual primary tighthead")
+	var roles: Array = director.view.find_children("ParticipantPosition", "Label", true, false)
+	check(roles.size() == 8 and roles.all(func(r: Label) -> bool: return r.get_meta("position") == card_of(r).get_meta("position")), "each substitute shows his position under his name")
 	check(director.view._position_label({"number":18}, {"rosterProfile":{"position":{"primary":"Centre"}}}) == "Centre", "missing bench pos uses authoritative profile primary")
 	check(director.view._position_label({"number":16}, {}) == "Poste non renseigné", "missing bench position remains explicitly unknown")
 	check(director.view._position_label({"number":20}, {"pos":"Numéro 8"}) == "Troisième ligne centre", "bench primary number eight uses third-row centre terminology")
@@ -120,6 +137,21 @@ func run() -> void:
 		for number in range(1, 24):
 			var row: Control = director.view.find_child("Participant_%d" % number, true, false)
 			check(row != null and row.get_global_rect().size.y >= 24 and Rect2(Vector2.ZERO, host.size).encloses(row.get_global_rect()), "player row %d is a 24 px target on screen at %s" % [number, str(resolution)])
+	for resolution in [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440)]:
+		await taille(resolution)
+		Causerie.page(self, director.view, host.size, "avant la parole")
+		Causerie.avant_la_parole(self, director.view, "avant la parole " + str(resolution))
+	await taille(Vector2i(1280,720))
+	# Le nom ouvre la fiche (sans commande) ; la fiche se referme sur la causerie.
+	var liens := director.view.find_children("ParticipantNameLink", "Button", true, false)
+	check(liens.size() == 23, "each player name is a link")
+	# Viser une ligne allume la moitié visée.
+	director.view._set_audience("forwards")
+	await settle()
+	check(Causerie.joueurs(director.view).all(func(c: Node) -> bool:
+		var avant: bool = participants[int(str(c.name).get_slice("_", 1)) - 1].group == "forwards"
+		return is_equal_approx(c.modulate.a, 1.0) == avant), "aiming at the forwards lights that half only")
+	director.view._set_audience("group")
 	# Toute tuile agit. Onglet Groupe : un clic sur chaque joueur ouvre sa petite fenêtre (numéro, tuiles d'état, fiche).
 	var windows := 0
 	for number in range(1, 24):
@@ -156,6 +188,8 @@ func run() -> void:
 	director.view._select_choice(options[1])
 	check(host.sent.is_empty(), "a declaration cannot be pronounced to nobody")
 	director.view._toggle_player(participants[0].id)
+	await settle()
+	Causerie.page(self, director.view, host.size, "joueurs visés")
 	check(host.sent.is_empty() and JSON.stringify(host.model) == original, "recipient selection remains local")
 	director.view._select_choice(options[1])
 	check(host.sent.size() == 1 and host.sent[0][0] == "match_talk_decide", "clicking a declaration pronounces it without confirmation")
@@ -175,6 +209,14 @@ func run() -> void:
 			var phrase: Label = card.find_child("TalkChoiceText", true, false)
 			check(phrase != null and phrase.get_visible_line_count() == phrase.get_line_count() and card.get_global_rect().grow(1).encloses(phrase.get_global_rect()), "tone card sentence is never cut at " + str(resolution))
 			check(is_equal_approx(card.size.y, director.view.options_grid.get_child(0).size.y), "six tone cards share one height at " + str(resolution))
+	# Touches 1 à 6 : le ton du même rang.
+	var envois := host.sent.size()
+	var touche := InputEventKey.new()
+	touche.physical_keycode = KEY_3
+	touche.pressed = true
+	root.push_input(touche)
+	await process_frame
+	check(host.sent.size() == envois + 1 and str(host.sent.back()[1].get("choiceId", "")) == str(options[2].id), "key 3 pronounces the third tone")
 	host.waiting = true; director._refresh_controls()
 	check(director.view.options_grid.get_child(0).disabled, "pending response disables duplicate command")
 	host.waiting = false
@@ -190,22 +232,16 @@ func run() -> void:
 	await photographier("apres-1280x720")
 	await taille(Vector2i(1920,1080)); await photographier("apres-1920x1080")
 	await taille(Vector2i(1280,720))
-	# Après la parole : chaque ligne garde le mot de sa réaction dans une pastille et prend, ligne entière, la couleur
-	# franche de cette réaction (Galvanisé, Indifférent et Vexé : trois teintes distinctes).
-	var reaction_cards := 0
+	# Après la parole : chaque visage porte le symbole et la couleur de sa réaction, le mot est sous le compteur.
+	var portees: int = Causerie.reactions_portees(director.view, scene.decision)
+	check(portees == 23, "each player carries his reaction symbol and colour (%d/23)" % portees)
 	var teintes := {}
-	for card: Node in director.view.find_children("*", "Button", true, false):
-		if not card.has_meta("participant_id"): continue
-		var index: int = participants.map(func(p: Dictionary): return p.id).find(card.get_meta("participant_id"))
-		var shown: Label = card.find_child("ParticipantReaction", true, false)
-		var reaction: Dictionary = reactions[index] if index >= 0 else {}
-		var attendu: Color = Charte.PANNEAU.lerp(director.view.couleur_reaction(reaction), .38)
-		var fond: StyleBoxFlat = (card as Button).get_theme_stylebox("normal") as StyleBoxFlat
-		if index >= 0 and shown != null and shown.text.contains(str(states[index % 3][1]).to_upper()) and fond != null and fond.bg_color.is_equal_approx(attendu):
-			reaction_cards += 1
-			teintes[states[index % 3][0]] = fond.bg_color
-	check(reaction_cards == 23, "each player row shows his reaction word and is tinted with its colour (%d/23)" % reaction_cards)
-	check(teintes.size() == 3 and not teintes.galvanise.is_equal_approx(teintes.vexe) and not teintes.galvanise.is_equal_approx(teintes.indifferent), "three reactions, three row colours")
+	for card: Node in Causerie.joueurs(director.view): teintes[(card.get_meta("teinte", Color.BLACK) as Color).to_html()] = true
+	check(teintes.size() == 3 and not teintes.has(Color.BLACK.to_html()), "three reactions, three colours")
+	for resolution in [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440)]:
+		await taille(resolution)
+		Causerie.page(self, director.view, host.size, "après la parole")
+	await taille(Vector2i(1280,720))
 	var go_on: Button = director.view.find_child("TalkContinue", true, false)
 	check(go_on != null and go_on.custom_minimum_size.y >= 70 and go_on.get_theme_font_size("font_size") >= 24, "Continuer is a large primary button after the talk")
 	if go_on != null: check(Rect2(Vector2.ZERO, host.size).encloses(go_on.get_global_rect()), "Continuer stays on screen at 720p")
@@ -220,6 +256,7 @@ func run() -> void:
 		check(Rect2(Vector2.ZERO, host.size).encloses(card.get_global_rect()), "reaction player card stays on screen at 720p")
 		for detail: Control in role.get_parent().get_children():
 			check(card.get_global_rect().encloses(detail.get_global_rect()), "name, position and reaction fit the same player card at 720p " + str(detail.name) + " " + str(detail.get_global_rect()) + " in " + str(card.get_global_rect()))
+	host.model.erase("live")
 	host.model.clubLife.matchTalks.scene = null
 	check(not director.sync(), "empty context closes")
 	check(host.root_content.visible and host.coach.visible, "shell restored")

@@ -1,6 +1,7 @@
 extends SceneTree
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const ContextualFlow = preload("helpers/contextual_flow.gd")
+const Causerie = preload("helpers/causerie_geometrie.gd")
 # Run against the staged native project and an empty CD_GODOT_DATA_DIR. Every
 # career/match transition below goes through main._command and the real worker.
 const G = preload("res://ui/game_skin.gd")
@@ -94,6 +95,8 @@ func locker_check(phase: String) -> void:
 	var ids: Array = talk().get("participants", []).map(func(player: Dictionary): return str(player.id))
 	check(cards.size() == 23 and ids.size() == 23, "All actual 15 starters and 8 substitutes are represented")
 	var found: Array[String] = []
+	Causerie.page(self, director.view, Vector2(root.size), phase + " avant la parole")
+	Causerie.avant_la_parole(self, director.view, phase)
 	for card in cards:
 		var id := str(card.get_meta("participant_id"))
 		check(id in ids and not id in found, "Card belongs to one actual match participant")
@@ -111,13 +114,14 @@ func locker_check(phase: String) -> void:
 				if int(slot.slot) == number - 1: expected_position = str(slot.label)
 			if number in [6, 7] and expected_position == "Troisième ligne": expected_position = "Troisième ligne aile"
 		if expected_position in ["Numéro 8", "N° 8", "N°8"]: expected_position = "Troisième ligne centre"
+		check(str(card.get_meta("position", "")) == expected_position and not expected_position.is_empty(), "Jersey role for starter or actual primary position for substitute " + id)
+		var name_label: Label = card.find_child("ParticipantName", true, false)
+		check(str(card.get_meta("player_name", "")) == str(player.get("name", "")) and name_label != null and not name_label.text.is_empty(), "Card names the actual player")
 		var position_label: Label = card.find_child("ParticipantPosition", true, false)
-		check(position_label != null and str(position_label.get_meta("position", "")) == expected_position and not expected_position.is_empty(), "Jersey role for starter or actual primary position for substitute " + id)
-		if position_label != null:
+		check((position_label != null) == (number > 15), "Substitutes write their position, starters are placed by their jersey")
+		if position_label != null and name_label != null:
 			check(position_label.is_visible_in_tree() and card.get_global_rect().encloses(position_label.get_global_rect()), "Position is visibly contained in the actual player card")
-			var name_label: Label = card.find_child("ParticipantName", true, false)
-			check(str(card.get_meta("player_name", "")) == str(player.get("name", "")) and name_label != null and not name_label.text.is_empty(), "Card names the actual player")
-			check(name_label != null and position_label.get_global_rect().position.x > name_label.get_global_rect().position.x, "Actual position is displayed next to the player name, in his row")
+			check(position_label.get_global_rect().position.y > name_label.get_global_rect().position.y, "Actual position is displayed under the player name, in his row")
 		var portrait: TextureRect = card.find_child("ParticipantPortrait", true, false)
 		check(portrait != null and portrait.texture != null, "Actual participant has a visible portrait")
 		if portrait != null and not player.is_empty():
@@ -297,7 +301,7 @@ func run() -> void:
 	if not await ContextualFlow.settle_club_meetings(app, self, check): await finish(); return
 	await ask("auto_lineup")
 	await ask("begin_match")
-	for resolution in resolutions([Vector2i(1280,720),Vector2i(1600,900)]):
+	for resolution in resolutions([Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440)]):
 		root.size = resolution
 		await settle()
 		check(root.size == resolution, "Actual locker client area matches requested " + str(resolution))
@@ -353,9 +357,10 @@ func run() -> void:
 	check(choice_button != null and not choice_button.disabled, "A real selected recipient enables the declarations")
 	if choice_button != null: choice_button.pressed.emit()
 	check(app.waiting and app.last_command == "match_talk_decide", "Clicking a declaration pronounces it at once (public command bookkeeping)")
+	# « Relancer le moteur » (caché tant que le moteur répond) n'est pas une décision : il ne se grise jamais.
 	var disabled_while_waiting := true
 	for button in director.overlay.find_children("*", "BaseButton", true, false):
-		if not button.disabled: disabled_while_waiting = false
+		if not button.disabled and button.name != "ContextualReconnect": disabled_while_waiting = false
 	check(disabled_while_waiting, "Contextual decisions disabled while real worker is pending")
 	await wait_command("match_talk_decide")
 	check(talk().decision.choiceId == option.id and talk().decision.playerIds.size() == 1, "Real decision records offered choice and actual selected player")
@@ -363,11 +368,15 @@ func run() -> void:
 	await process_frame
 	var reaction: Dictionary = director.view.reaction_of(talk().decision, talk().participants[0].id)
 	var ligne: Button = director.view.find_child("Participant_%d" % int(talk().participants[0].number), true, false)
-	var fond_ligne: StyleBoxFlat = ligne.get_theme_stylebox("normal") as StyleBoxFlat if ligne != null else null
-	var mot: Label = ligne.find_child("ParticipantReaction", true, false) if ligne != null else null
-	check(not reaction.is_empty() and fond_ligne != null and fond_ligne.bg_color.is_equal_approx(preload("res://ui/charte.gd").PANNEAU.lerp(director.view.couleur_reaction(reaction), .38)), "The addressed player's whole row takes his reaction colour")
-	check(mot != null and mot.text.contains(str(reaction.get("label", "?")).to_upper()), "The reaction word stays in the row's pill")
-	await capture("pre-decision")
+	check(not reaction.is_empty() and ligne != null and (ligne.get_meta("teinte", Color.BLACK) as Color).is_equal_approx(director.view.couleur_reaction(reaction)), "The addressed player takes his reaction colour")
+	check(Causerie.reactions_portees(director.view, talk().decision) == 1, "Symbol, colour and written word of the addressed player's reaction")
+	for resolution in resolutions([Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(1280,720)]):
+		root.size = resolution
+		await settle()
+		Causerie.page(self, director.view, Vector2(root.size), "après la parole")
+		await capture("pre-decision-" + str(resolution.x))
+	root.size = initial_resolution
+	await settle()
 	director.view._continue()
 	await wait_command("match_talk_continue")
 	immersive_check("live")
@@ -412,7 +421,20 @@ func run() -> void:
 	locker_check("half")
 	check(app.model.live.atBreak, "Talk opens on real atBreak boundary")
 	await capture("half")
-	director.view._continue(true)
+	# Mi-temps : tout le groupe, par une carte de ton ; les réactions sont portées par les visages.
+	var carte_ton: Button = director.view.options_grid.get_child(2)
+	carte_ton.pressed.emit()
+	await wait_command("match_talk_decide")
+	await process_frame
+	check(Causerie.reactions_portees(director.view, talk().decision) == talk().decision.reactions.size() and talk().decision.reactions.size() > 1, "Half-time group talk shows every reaction")
+	for resolution in resolutions([Vector2i(1920,1080),Vector2i(1280,720)]):
+		root.size = resolution
+		await settle()
+		Causerie.page(self, director.view, Vector2(root.size), "mi-temps après la parole")
+		await capture("half-decision-" + str(resolution.x))
+	root.size = initial_resolution
+	await settle()
+	director.view._continue()
 	await wait_command("match_talk_continue")
 	await reach("post")
 	locker_check("post")

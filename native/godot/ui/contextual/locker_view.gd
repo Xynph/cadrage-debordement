@@ -9,6 +9,11 @@ const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const FocusLater = preload("res://ui/focus_later.gd")
+const Cercle = preload("res://ui/contextual/locker_cercle.gd")
+const VisageManager = preload("res://ui/visage_manager.gd")
+const Constantes = preload("res://ui/contextual/live_view_constantes.gd")
+const MOMENTS := [["pre", "Avant-match"], ["half", "Mi-temps"], ["post", "Après-match"]]
+const DESTINATAIRES := [["group", "Groupe", "Parler à tout le groupe"], ["forwards", "Avants", "Parler aux avants"], ["backs", "Arrières", "Parler aux arrières"], ["players", "Joueurs", "Viser des joueurs"]]
 ## Six tons de causerie (match-pilotage.js, TONS_LABELS) : libellé de repli quand le moteur n'en donne pas.
 const TONS := {"calm": "Calme", "demanding": "Exigeant", "warm": "Encourageant", "furious": "Furieux", "protective": "Rassurant", "assertive": "Affirmé"}
 ## Pictogramme de chaque ton (tracés 24 × 24, trait de 1,8 comme les icônes de la coque) : vague, cible, cœur, flamme,
@@ -59,6 +64,10 @@ var _vp := Vector2.ZERO
 var _fenetre: Control
 var _page_fiche: Control
 var _fenetre_id := ""
+## Échelle de la maquette (1 en 1920 × 1080) et joueur montré dans la mini-fiche de gauche.
+var _s := 1.0
+var _vu_id := ""
+var _mini: VBoxContainer
 
 func _ready() -> void:
 	name = "ContextualLocker"
@@ -69,155 +78,690 @@ func _ready() -> void:
 func _on_viewport_resized() -> void:
 	if get_viewport_rect().size != _vp and not scene.is_empty():
 		_fingerprint = ""
-		_draw()
+		_composer()
 
 func update_frame(value: Dictionary, data: Dictionary) -> void:
 	model = value
 	scene = data
-	var fingerprint := JSON.stringify([data, value.get("squad", []), value.get("club", {}), value.get("live", {}).get("meteo") if value.get("live") is Dictionary else null])
+	var fingerprint := JSON.stringify([data, value.get("squad", []), value.get("club", {}), value.get("live", {}).get("meteo") if value.get("live") is Dictionary else null, value.get("league", []), value.get("clubLife", {}).get("relationships", {})])
 	if fingerprint == _fingerprint: return
 	_fingerprint = fingerprint
-	_draw()
+	_composer()
 
 func px(value: float) -> int:
 	return int(round(value * _k))
 
-func _draw() -> void:
+## Mesure de la maquette (1920 × 1080) ramenée à la fenêtre.
+func u(value: float) -> int:
+	return int(round(value * _s))
+
+## Taille de texte de la maquette : jamais sous 11 px.
+func f(value: float) -> int:
+	return maxi(11, u(value))
+
+## Reconstruction de l'écran (pas le dessin de Godot : un redessin ne doit pas refaire les boutons sous la souris).
+func _composer() -> void:
 	var fiche_id := str(_page_fiche.get_meta("player_id")) if is_instance_valid(_page_fiche) else ""
 	if is_instance_valid(ui): remove_child(ui); ui.queue_free()
 	_vp = get_viewport_rect().size
 	_k = clampf(minf(_vp.y / 720.0, _vp.x / 1280.0), 1.0, 2.0)
+	_s = clampf(minf(_vp.y / 1080.0, _vp.x / 1920.0), .6, 1.4)
 	ui = Control.new()
 	S.full(ui)
 	add_child(ui)
-	var column := S.frame(ui, px(16))
-	column.add_theme_constant_override("separation", px(10))
+	var voile := ColorRect.new()
+	voile.color = Color(Charte.NUIT, .55)
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	S.full(voile)
+	ui.add_child(voile)
+	var column := S.frame(ui, maxi(12, u(20)))
+	column.add_theme_constant_override("separation", u(12))
 	var phase := str(scene.get("phase", "pre"))
-	var title: String = {"pre":"Avant le match", "half":"Mi-temps", "post":"Après le match"}.get(phase, "Le vestiaire")
-	var context: Dictionary = scene.get("context", {})
-	var subtitle := S.G.club_name(model.get("club", {}))
 	var live: Dictionary = model.get("live", {}) if model.get("live") is Dictionary else {}
-	var teams: Array = live.get("teams", [])
-	if teams.size() == 2: subtitle = "%s  —  %s" % [S.G.club_name(teams[0]), S.G.club_name(teams[1])]
-	var scores: Array = context.get("score", [])
-	if phase != "pre" and scores.size() == 2: subtitle += "   ·   %s — %s" % [score_text(scores[0]), score_text(scores[1])]
-	var head := S.G.h(px(14))
-	column.add_child(head)
-	head.add_child(S.G.crest(model.get("club", {}), px(42)))
-	var head_words := S.G.v(px(1))
-	S.G.fill(head_words)
-	head.add_child(head_words)
-	head_words.add_child(_text(title, px(23), S.TEXT, Charte.TITRE_FICHE))
-	head_words.add_child(_text(subtitle, px(13), S.MUTED))
-	_layout(column, live, phase)
+	_entete(column, live, phase)
+	var body := S.G.h(maxi(10, u(18)))
+	S.G.fill(body, true)
+	column.add_child(body)
+	var gauche := S.G.v(u(12))
+	gauche.name = "TalkContextColumn"
+	gauche.custom_minimum_size.x = maxi(228, u(376))
+	body.add_child(gauche)
+	var milieu := S.G.v(u(10))
+	S.G.fill(milieu, true)
+	body.add_child(milieu)
+	var droite := S.G.v(u(10))
+	droite.name = "TalkColumn"
+	droite.custom_minimum_size.x = maxi(266, u(356))
+	body.add_child(droite)
+	if phase != "post": _enjeu(gauche, live)
+	if phase in ["pre", "half"] and not live.is_empty(): _meteo(gauche, live, phase)
+	_mini = S.G.v(0)
+	gauche.add_child(_mini)
+	_mini_fiche()
+	var par := {}
+	for participant: Dictionary in scene.get("participants", []): par[int(participant.get("number", 0))] = participant
+	_cercle(milieu, par)
+	_talk(milieu)
+	_banc(droite, par)
 	# La consultation du joueur survit au redimensionnement et aux mises à jour du modèle.
 	if not fiche_id.is_empty(): open_full_sheet(fiche_id)
 	elif not _fenetre_id.is_empty(): open_player_window(_fenetre_id)
 	director._refresh_controls()
 
-# --- La liste des 23 (façon Effectif) à gauche, la causerie à droite (choix de Léo du 22/11/2026, idée FM27 n° 7). ---
+func _entete(column: VBoxContainer, live: Dictionary, phase: String) -> void:
+	var head := S.G.h(u(16))
+	head.name = "TalkHeader"
+	column.add_child(head)
+	var ecusson := S.G.crest(model.get("club", {}), maxi(36, u(48)))
+	ecusson.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(ecusson)
+	var words := S.G.v(0)
+	S.G.fill(words)
+	head.add_child(words)
+	var title: String = {"pre":"Avant le match", "half":"Mi-temps", "post":"Après le match"}.get(phase, "Le vestiaire")
+	words.add_child(_text(title.to_upper(), f(36), S.TEXT, Charte.TITRE_EXTRA))
+	var context: Dictionary = scene.get("context", {})
+	var subtitle := S.G.club_name(model.get("club", {}))
+	var teams: Array = live.get("teams", [])
+	if teams.size() == 2: subtitle = "%s — %s" % [S.G.club_name(teams[0]), S.G.club_name(teams[1])]
+	var scores: Array = context.get("score", [])
+	if phase != "pre" and scores.size() == 2: subtitle += " · %s — %s" % [score_text(scores[0]), score_text(scores[1])]
+	var lieu := str({"home": "Domicile", "away": "Extérieur", "neutral": "Terrain neutre"}.get(str(context.get("venue", "")), ""))
+	if not lieu.is_empty(): subtitle += " · " + lieu
+	var journee := _journee(live)
+	if not journee.is_empty(): subtitle += " · " + journee
+	var sous := _text(subtitle, f(19), S.MUTED, Charte.TITRE)
+	sous.name = "TalkSubtitle"
+	words.add_child(sous)
+	# Les trois moments : repères, pas des commandes.
+	for moment: Array in MOMENTS:
+		var actif: bool = moment[0] == phase
+		var pilule := PanelContainer.new()
+		pilule.name = "TalkMoment_" + str(moment[0])
+		pilule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pilule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pilule.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.DORE if actif else Color(Charte.CREME, .06), Color.TRANSPARENT, u(12), u(5)))
+		pilule.add_child(_text(str(moment[1]).to_upper(), f(14), Charte.ENCRE if actif else Charte.IVOIRE_3, Charte.TITRE_GRAS))
+		head.add_child(pilule)
 
-func _layout(column: VBoxContainer, live: Dictionary, phase: String) -> void:
-	var body := S.G.h(px(14))
-	S.G.fill(body, true)
-	column.add_child(body)
-	var liste := S.panel(body, px(8))
-	liste.name = "TalkList"
-	liste.add_theme_constant_override("separation", 0)
-	S.G.fill(liste.get_parent().get_parent(), true)
-	var tete := S.G.h(px(8))
-	tete.custom_minimum_size.y = px(22)
-	liste.add_child(tete)
-	for c: Array in COLONNES:
-		var l := _text(c[0], px(11), Charte.IVOIRE_3, Charte.TITRE_GRAS)
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		if int(c[1]) > 0: l.custom_minimum_size.x = px(c[1])
-		else: S.G.fill(l)
-		tete.add_child(l)
-	var par := {}
-	for participant: Dictionary in scene.get("participants", []): par[int(participant.get("number", 0))] = participant
-	var rang := 0
-	for g: Array in [["AVANTS", range(1, 9)], ["ARRIÈRES", range(9, 16)], ["REMPLAÇANTS", range(16, 24)]]:
-		var st := _text(str(g[0]), px(11), Charte.D, Charte.TITRE_GRAS)
-		st.custom_minimum_size.y = px(13)
-		st.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		liste.add_child(st)
-		for n: int in g[1]:
-			if not par.has(n): continue
-			liste.add_child(_ligne(par[n], rang))
-			rang += 1
-	# La parole à droite : météo, destinataires et six tons, ou le bilan et Continuer.
-	var parole := S.G.v(px(8))
-	parole.name = "TalkColumn"
-	parole.custom_minimum_size.x = px(420)
-	body.add_child(parole)
-	if phase in ["pre", "half"] and not live.is_empty(): _meteo(parole, live, phase)
-	_talk(parole)
-	parole.add_child(_air())
+## « J9 » seulement quand le calendrier du jeu nomme la journée de cette affiche de championnat.
+func _journee(live: Dictionary) -> String:
+	var calendrier: Variant = model.get("calendar", [])
+	var teams: Array = live.get("teams", [])
+	if not calendrier is Array or teams.size() != 2: return ""
+	for rencontre: Variant in calendrier:
+		if not rencontre is Dictionary or str(rencontre.get("phase", "")) != "league" or bool(rencontre.get("played", false)): continue
+		var nom := str(rencontre.get("label", ""))
+		if not nom.begins_with("Journée "): continue
+		var recevant: Variant = rencontre.get("home")
+		var visiteur: Variant = rencontre.get("away")
+		if recevant is Dictionary and visiteur is Dictionary and str(recevant.get("id", "?")) == str(teams[0].get("id", "")) and str(visiteur.get("id", "?")) == str(teams[1].get("id", "")):
+			return "J" + nom.trim_prefix("Journée ")
+	return ""
 
-# --- La causerie (commune) : destinataires, six tons, sans prendre la parole ; après la parole, le bilan. ---
+# --- Colonne de gauche : l'enjeu, la météo, la mini-fiche. ---
+
+func _bloc(parent: Control, titre: String, nom: String) -> VBoxContainer:
+	var shell := PanelContainer.new()
+	shell.name = nom
+	shell.add_theme_stylebox_override("panel", Charte.style_panneau(Color(Charte.NOIR_PANNEAU, .92), u(18), maxi(10, u(14))))
+	parent.add_child(shell)
+	var column := S.G.v(u(7))
+	shell.add_child(column)
+	if not titre.is_empty():
+		var tete := _text(titre.to_upper(), f(22), S.TEXT, Charte.TITRE_EXTRA)
+		tete.name = nom + "Title"
+		column.add_child(tete)
+	return column
+
+## Ligne « INTITULÉ … valeur ».
+func _rang_info(parent: Control, titre: String, valeur: Control) -> void:
+	var row := S.G.h(u(8))
+	row.custom_minimum_size.y = u(24)
+	parent.add_child(row)
+	var l := _text(titre.to_upper(), f(13), Charte.IVOIRE_3, Charte.TITRE_GRAS)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	S.G.fill(l)
+	row.add_child(l)
+	valeur.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	valeur.size_flags_horizontal = Control.SIZE_SHRINK_END
+	row.add_child(valeur)
+
+func _enjeu(parent: Control, live: Dictionary) -> void:
+	var teams: Array = live.get("teams", [])
+	if teams.size() != 2: return
+	var context: Dictionary = scene.get("context", {})
+	var camp := int(context.get("userSide", live.get("userSide", -1)))
+	if camp < 0 or camp > 1: return
+	var nous := _ligne_classement(teams[camp])
+	var eux := _ligne_classement(teams[1 - camp])
+	var classes: bool = int(nous.get("played", 0)) > 0 and int(eux.get("played", 0)) > 0 and int(nous.get("rank", 0)) > 0 and int(eux.get("rank", 0)) > 0
+	var formes: Array = []
+	for item: Array in [["Notre forme", nous], ["Leur forme", eux]]:
+		var forme: Variant = (item[1] as Dictionary).get("form", [])
+		if forme is Array and not forme.is_empty(): formes.append([item[0], forme.slice(maxi(0, forme.size() - 5))])
+	if not classes and formes.is_empty(): return
+	var bloc := _bloc(parent, "Enjeu", "TalkStake")
+	if classes:
+		var a := int(nous.rank)
+		var b := int(eux.rank)
+		var rangs := S.G.h(u(6))
+		rangs.name = "TalkStakeRanks"
+		rangs.add_child(_text("1er" if a == 1 else "%de" % a, f(18), Charte.GAIN if a < b else Charte.INTENSIF, Charte.TITRE_GRAS))
+		rangs.add_child(_text("vs", f(15), Charte.IVOIRE_3, Charte.TITRE_GRAS))
+		rangs.add_child(_text("1er" if b == 1 else "%de" % b, f(18), Charte.GAIN if b < a else Charte.INTENSIF, Charte.TITRE_GRAS))
+		_rang_info(bloc, "Classement", rangs)
+	for item: Array in formes:
+		var cases := S.G.h(maxi(2, u(3)))
+		for resultat: Variant in item[1]:
+			var code := str(resultat)
+			var case := PanelContainer.new()
+			case.custom_minimum_size = Vector2(maxi(17, u(26)), maxi(17, u(24)))
+			case.add_theme_stylebox_override("panel", Charte.style_pilule(Constantes.FORME_TEINTES.get(code, Charte.IVOIRE_2), Color.TRANSPARENT, 0, 0))
+			var lettre := _text(code, f(14), Charte.ENCRE, Charte.TITRE_GRAS)
+			lettre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			case.add_child(lettre)
+			cases.add_child(case)
+		_rang_info(bloc, str(item[0]), cases)
+
+func _ligne_classement(equipe: Variant) -> Dictionary:
+	var classement: Variant = model.get("league", [])
+	if not classement is Array or not equipe is Dictionary: return {}
+	for ligne: Variant in classement:
+		if ligne is Dictionary and str(ligne.get("id", "")) == str(equipe.get("id", "?")): return ligne
+	return {}
+
+## Caractère connu du joueur (celui de « Discuter » et du Vestiaire), "" sinon.
+func _caractere(id: Variant) -> String:
+	var life: Variant = model.get("clubLife", {})
+	var relations: Variant = life.get("relationships", {}) if life is Dictionary else {}
+	var members: Variant = relations.get("players", []) if relations is Dictionary else []
+	if members is Array:
+		for member: Variant in members:
+			if member is Dictionary and str(member.get("id", "")) == str(id):
+				var perso: Variant = member.get("personality")
+				return str(perso.get("trait", "")) if perso is Dictionary else ""
+	return ""
+
+func _participant(id: Variant) -> Dictionary:
+	for row: Dictionary in scene.get("participants", []):
+		if str(row.get("id", "")) == str(id): return row
+	return {}
+
+## Joueur montré à gauche : le dernier visé, sinon le dernier touché, sinon le premier de ceux à qui l'on parle.
+func _joueur_montre() -> Dictionary:
+	if audience == "players" and not selected_ids.is_empty(): return _participant(selected_ids.back())
+	var vu := _participant(_vu_id)
+	if not vu.is_empty(): return vu
+	var premier: Dictionary = {}
+	for row: Dictionary in scene.get("participants", []):
+		if audience in ["group", "players"] or row.get("group") == audience:
+			if premier.is_empty() or int(row.get("number", 99)) < int(premier.get("number", 99)): premier = row
+	return premier
+
+func _mini_fiche() -> void:
+	if not is_instance_valid(_mini): return
+	for child in _mini.get_children():
+		_mini.remove_child(child)
+		child.queue_free()
+	var participant := _joueur_montre()
+	var id: Variant = participant.get("id")
+	var player := S.person(model, id)
+	if player.is_empty(): return
+	var vise: bool = audience == "players" and id in selected_ids and not scene.get("decision") is Dictionary
+	var bloc := _bloc(_mini, "Joueur visé" if vise else "Mini-fiche", "TalkMini")
+	bloc.get_parent().set_meta("player_id", str(id))
+	var haut := S.G.h(u(12))
+	bloc.add_child(haut)
+	var portrait := _portrait(player, maxi(40, u(56)), true)
+	portrait.name = "TalkMiniPortrait"
+	haut.add_child(portrait)
+	var mots := S.G.v(0)
+	mots.alignment = BoxContainer.ALIGNMENT_CENTER
+	S.G.fill(mots)
+	haut.add_child(mots)
+	var nom := _lien_nom(id, Nom.surname(str(player.get("name", ""))).to_upper(), f(22), HORIZONTAL_ALIGNMENT_LEFT)
+	nom.name = "TalkMiniName"
+	nom.custom_minimum_size.y = maxi(24, u(28))
+	mots.add_child(nom)
+	var poste := _text("%s · n° %d" % [_position_label(participant, player), int(participant.get("number", 0))], f(14), S.MUTED)
+	poste.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mots.add_child(poste)
+	var cond: Variant = player.get("condition")
+	if cond is int or cond is float: _rang_info(bloc, "Condition", _text("%d" % roundi(float(cond)), f(17), Charte.couleur_attribut(float(cond)), Charte.TITRE_GRAS))
+	var moral: Variant = _player_morale(player)
+	if moral != null: _rang_info(bloc, "Moral", _text("%d" % roundi(float(moral)), f(17), Charte.MORAL, Charte.TITRE_GRAS))
+	var caractere := _caractere(id)
+	if not caractere.is_empty():
+		var valeur := _text(caractere.to_upper(), f(14), S.TEXT, Charte.TITRE_GRAS)
+		valeur.name = "TalkMiniTrait"
+		_rang_info(bloc, "Caractère", valeur)
+	if _note_de(id) != null: _rang_info(bloc, "Note", _pastille_note(id))
+	var decision: Dictionary = scene.get("decision", {}) if scene.get("decision") is Dictionary else {}
+	var reaction := reaction_of(decision, id)
+	if not str(reaction.get("label", "")).is_empty():
+		_rang_info(bloc, "Réaction", _text("%s %s" % [symbole_reaction(reaction), str(reaction.label).to_upper()], f(15), couleur_reaction(reaction), Charte.TITRE_GRAS))
+	var lien := _lien_nom(id, "Fiche complète  →", f(15), HORIZONTAL_ALIGNMENT_LEFT, false)
+	lien.name = "TalkMiniSheet"
+	lien.custom_minimum_size.y = maxi(26, u(30))
+	bloc.add_child(lien)
+
+## Lien vers la fiche complète : le texte seul, souligné, sur une cible d'au moins 24 px.
+func _lien_nom(id: Variant, texte: String, taille: int, alignement: HorizontalAlignment, souligne: bool = true) -> Button:
+	var lien := S.button("", func(): _ouvrir_depuis_nom(id))
+	lien.custom_minimum_size = Vector2(0, 24)
+	for etat in ["normal", "disabled", "pressed"]: lien.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+	lien.add_theme_stylebox_override("hover", _fond_ligne(Color(Charte.CREME, .10)))
+	lien.add_theme_stylebox_override("focus", _fond_ligne(Color.TRANSPARENT, Charte.CREME))
+	lien.tooltip_text = "Fiche complète"
+	var label := _text(texte, taille, S.TEXT, Charte.TITRE_GRAS)
+	label.horizontal_alignment = alignement
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	S.full(label)
+	lien.add_child(label)
+	if souligne:
+		label.draw.connect(func():
+			var large := minf(label.size.x, Charte.TITRE_GRAS.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x)
+			var x := (label.size.x - large) / 2.0 if alignement == HORIZONTAL_ALIGNMENT_CENTER else 0.0
+			var y := minf(label.size.y - 1.0, label.size.y / 2.0 + taille * .62)
+			label.draw_line(Vector2(x, y), Vector2(x + large, y), Color(Charte.CREME, .28), 1.0))
+	return lien
+
+func _ouvrir_depuis_nom(id: Variant) -> void:
+	if app.waiting: return
+	_vu_id = str(id)
+	_mini_fiche()
+	open_full_sheet(id)
+
+# --- Le cercle des quinze et le manager. ---
+
+func _cercle(parent: Control, par: Dictionary) -> void:
+	var zone := Cercle.new()
+	zone.name = "TalkList"
+	zone.echelle = _s
+	S.G.fill(zone, true)
+	zone.custom_minimum_size.y = u(360)
+	parent.add_child(zone)
+	for n in range(1, 16):
+		if not par.has(n): continue
+		var node := _joueur_cercle(par[n])
+		zone.add_child(node)
+		zone.joueurs[n] = node
+	var centre := _centre()
+	zone.add_child(centre)
+	zone.centre = centre
+	centre.minimum_size_changed.connect(func(): if is_instance_valid(zone): zone.placer_centre())
+
+func _centre() -> Control:
+	var decision: Variant = scene.get("decision")
+	var centre := S.G.v(u(8))
+	centre.name = "TalkCentre"
+	var teinte := tone_color(str(decision.get("tone", ""))) if decision is Dictionary else Charte.DORE
+	var d := maxi(56, u(96))
+	var disque := Cercle.Anneau.new()
+	disque.name = "TalkManager"
+	disque.couleur = teinte
+	disque.part = 1.0
+	disque.epais = maxf(2.0, 3.0 * _s)
+	disque.custom_minimum_size = Vector2(d, d)
+	disque.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	disque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centre.add_child(disque)
+	# Le visage choisi à la création ; carrières d'avant : l'icône.
+	var texture := VisageManager.texture(model)
+	var marge := float(maxi(4, u(6)))
+	var visage: Control
+	if texture != null:
+		visage = VisageManager.disque(texture, d - 2.0 * marge, Color.TRANSPARENT, 0.0, "TalkManagerFace")
+	else:
+		marge = d * .24
+		visage = _icon_rect(Icones.icon_texture("people", Charte.IVOIRE), int(d - 2.0 * marge))
+	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visage.custom_minimum_size = Vector2.ZERO
+	disque.add_child(visage)
+	visage.position = Vector2(marge, marge)
+	visage.size = Vector2(d - 2.0 * marge, d - 2.0 * marge)
+	# Hors de l'arbre, « resized » ne part pas : le médaillon est ajusté ici, sinon le visage reste invisible.
+	if texture != null: visage.call("_fit")
+	if decision is Dictionary:
+		_message(centre, decision)
+		return centre
+	var chips := S.G.h(u(6))
+	chips.name = "TalkAudiences"
+	chips.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	centre.add_child(chips)
+	# Pas de mode d'emploi à l'écran (règle de Léo) : les pilules se comprennent seules, le détail est en infobulle.
+	for item: Array in DESTINATAIRES:
+		var button := S.button(str(item[1]), func(): _set_audience(item[0]))
+		button.name = "TalkAudience_" + str(item[0])
+		button.tooltip_text = item[2]
+		button.custom_minimum_size.y = maxi(26, u(34))
+		button.add_theme_font_size_override("font_size", f(15))
+		button.add_theme_font_override("font", Charte.TITRE_GRAS)
+		var actif: bool = audience == item[0]
+		for state in ["normal", "hover", "pressed"]:
+			var fond: Color = Charte.CREME if actif else (Charte.PANNEAU_3 if state != "normal" else Color(Charte.NOIR_PANNEAU, .85))
+			button.add_theme_stylebox_override(state, Charte.style_pilule(fond, Color.TRANSPARENT if actif else Charte.FILET, u(13), 2))
+		if actif:
+			for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+				button.add_theme_color_override(key, Charte.ENCRE)
+		chips.add_child(button)
+	# En mode Joueurs, seul l'état compte : combien de joueurs sont visés.
+	if audience == "players":
+		var aucun := selected_ids.is_empty()
+		var prompt := "Aucun joueur visé" if aucun else "%d joueur%s visé%s" % [selected_ids.size(), "s" if selected_ids.size() > 1 else "", "s" if selected_ids.size() > 1 else ""]
+		var prompt_label := _text(prompt, f(15), S.MUTED if aucun else Charte.VERT_CLAIR, Charte.TITRE_GRAS)
+		prompt_label.name = "TalkPrompt"
+		prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		centre.add_child(prompt_label)
+	return centre
+
+## Après la parole, sous le manager : le ton, à qui, et la phrase prononcée.
+func _message(centre: VBoxContainer, decision: Dictionary) -> void:
+	var cible := ""
+	for item: Array in DESTINATAIRES:
+		if item[0] == str(decision.get("audience", "")): cible = str(item[1])
+	var titre := ("Le staff a parlé · " if str(decision.get("par", "manager")) == "staff" else "") + tone_label(decision)
+	if not cible.is_empty(): titre += " · " + cible
+	var title := _text(titre, f(18), tone_color(str(decision.get("tone", ""))), Charte.TITRE_GRAS)
+	title.name = "TalkDecisionTone"
+	title.uppercase = true
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	centre.add_child(title)
+	var phrase := _wrap_text("« %s »" % str(decision.get("text", "")), f(15), S.TEXT)
+	phrase.name = "TalkDecisionText"
+	phrase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	phrase.custom_minimum_size.x = maxi(250, u(380))
+	phrase.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	centre.add_child(phrase)
+
+## État commun d'un joueur à l'écran (cercle et banc).
+func _etat_joueur(participant: Dictionary) -> Dictionary:
+	var id: Variant = participant.get("id")
+	var player := S.person(model, id)
+	var decision: Dictionary = scene.get("decision", {}) if scene.get("decision") is Dictionary else {}
+	var dedans: bool = audience in ["group", "players"] or participant.get("group") == audience
+	var vise: bool = audience == "players" and id in selected_ids
+	if not decision.is_empty():
+		dedans = id in decision.get("playerIds", [])
+		vise = dedans and str(decision.get("audience", "")) == "players"
+	var reaction := reaction_of(decision, id)
+	if str(reaction.get("label", "")).is_empty(): reaction = {}
+	return {"id": id, "player": player, "number": int(participant.get("number", 0)), "decision": decision, "dedans": dedans,
+		"vise": vise, "reaction": reaction, "poste": _position_label(participant, player),
+		"nom": str(player.get("name", "Identité indisponible"))}
+
+## Bouton commun d'un joueur : mêmes métadonnées au cercle et sur le banc ; clic = viser (mode Joueurs) ou sa fenêtre.
+func _bouton_joueur(e: Dictionary) -> Button:
+	var id: Variant = e.id
+	var bouton := S.button("", func(): _on_player_pressed(id))
+	bouton.name = "Participant_%d" % e.number
+	bouton.set_meta("participant_id", id)
+	bouton.set_meta("player_name", str(e.player.get("name", "")))
+	bouton.set_meta("position", e.poste)
+	if not e.reaction.is_empty(): bouton.set_meta("teinte", couleur_reaction(e.reaction))
+	if not e.dedans: bouton.modulate = Color(1, 1, 1, .4)
+	return bouton
+
+func _pastille_ronde(texte: String, fond: Color, encre: Color, d: float, nom: String) -> Label:
+	var label := _text(texte, f(13), encre, Charte.TITRE_EXTRA)
+	label.name = nom
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var style := StyleBoxFlat.new()
+	style.bg_color = fond
+	style.set_corner_radius_all(int(d))
+	style.set_border_width_all(1)
+	style.border_color = Charte.NOIR_PANNEAU if fond != Charte.NOIR_PANNEAU else Charte.FILET
+	label.add_theme_stylebox_override("normal", style)
+	label.size = Vector2(d, d)
+	return label
+
+## Badge en haut à droite du visage : réaction après la parole, coche ou case en mode Joueurs.
+func _badge_joueur(e: Dictionary, d: float) -> Control:
+	if not e.reaction.is_empty():
+		var symbole := symbole_reaction(e.reaction)
+		var badge := _pastille_ronde(symbole, couleur_reaction(e.reaction), Charte.ENCRE, d, "ParticipantReaction")
+		badge.set_meta("reaction", str(e.reaction.label))
+		return badge
+	if e.vise:
+		var coche := _badge_vise(int(d))
+		coche.size = Vector2(d, d)
+		return coche
+	if audience == "players" and e.decision.is_empty():
+		var case := _pastille_ronde("", Color(Charte.NOIR_PANNEAU, .9), S.TEXT, d, "ParticipantTargetBox")
+		(case.get_theme_stylebox("normal") as StyleBoxFlat).border_color = Charte.IVOIRE_2
+		return case
+	return null
+
+func _jauge(valeur: float, couleur: Color) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.max_value = 100
+	bar.value = clampf(valeur, 0.0, 100.0)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_theme_stylebox_override("background", Charte.style_pilule(Charte.PANNEAU_3, Color.TRANSPARENT, 0, 0))
+	bar.add_theme_stylebox_override("fill", Charte.style_pilule(couleur, Color.TRANSPARENT, 0, 0))
+	return bar
+
+func _joueur_cercle(participant: Dictionary) -> Button:
+	var e := _etat_joueur(participant)
+	var node := _bouton_joueur(e)
+	for etat in ["normal", "disabled"]: node.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+	for etat in ["hover", "pressed"]: node.add_theme_stylebox_override(etat, _fond_ligne(Color(Charte.CREME, .08)))
+	node.add_theme_stylebox_override("focus", _fond_ligne(Color.TRANSPARENT, Charte.CREME))
+	var anneau := Cercle.Anneau.new()
+	anneau.name = "ParticipantRing"
+	anneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	anneau.epais = maxf(3.0, 4.0 * _s)
+	var cond: Variant = e.player.get("condition")
+	if not e.reaction.is_empty():
+		anneau.couleur = couleur_reaction(e.reaction)
+		anneau.part = 1.0
+	elif cond is int or cond is float:
+		anneau.couleur = Charte.couleur_attribut(float(cond))
+		anneau.part = float(cond) / 100.0
+	node.add_child(anneau)
+	var portrait := _portrait(e.player, 8, true)
+	portrait.custom_minimum_size = Vector2.ZERO
+	node.add_child(portrait)
+	var taille_pastille := float(maxi(17, u(26)))
+	var numero := _pastille_ronde(str(e.number), Charte.NOIR_PANNEAU, S.TEXT, taille_pastille, "ParticipantNumber")
+	node.add_child(numero)
+	var badge := _badge_joueur(e, float(maxi(19, u(30))))
+	if badge != null: node.add_child(badge)
+	var note: Control = null
+	if _note_de(e.id) != null:
+		note = _pastille_note(e.id)
+		note.name = "ParticipantNote"
+		node.add_child(note)
+	var lien := _lien_nom(e.id, Nom.surname(e.nom).to_upper() if not e.player.is_empty() else e.nom, f(15), HORIZONTAL_ALIGNMENT_CENTER)
+	lien.name = "ParticipantNameLink"
+	(lien.get_child(0) as Label).name = "ParticipantName"
+	(lien.get_child(0) as Label).vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	node.add_child(lien)
+	var moral: Variant = _player_morale(e.player)
+	var barre: ProgressBar = null
+	if moral != null:
+		barre = _jauge(float(moral), Charte.MORAL)
+		barre.name = "ParticipantMorale"
+		node.add_child(barre)
+	var info: Control = null
+	if not e.player.is_empty():
+		info = CarteSurvol.lier_info(app, node, str(e.id), "squad", Callable(), true)
+		if info != null: info.self_modulate = Color(1, 1, 1, .55)
+		node.mouse_entered.connect(_mini_fiche_devant)
+	node.set_meta("poser", func(d: float, w: float, nom_h: float):
+		var x := roundf((w - d) / 2.0)
+		anneau.position = Vector2(x, 0); anneau.size = Vector2(d, d)
+		var bord := anneau.epais + 1.0
+		portrait.position = Vector2(x + bord, bord); portrait.size = Vector2(d - 2.0 * bord, d - 2.0 * bord)
+		numero.position = Vector2(x - 5.0, -5.0)
+		if badge != null: badge.position = Vector2(x + d - badge.size.x + 7.0, -6.0)
+		if note != null:
+			note.size = note.get_combined_minimum_size()
+			note.position = Vector2(minf(w - note.size.x, x + d - note.size.x * .6), d - note.size.y + 1.0)
+		lien.position = Vector2(0, d + 1.0); lien.size = Vector2(w, nom_h - 1.0)
+		if barre != null:
+			var large := minf(w - 12.0, maxf(40.0, 64.0 * _s))
+			barre.position = Vector2(roundf((w - large) / 2.0), d + nom_h - 6.0); barre.size = Vector2(large, maxf(4.0, 5.0 * _s))
+		if info != null:
+			node.set_meta("info_a", Vector2(maxf(0.0, x - 9.0), d - info.size.y - 1.0))
+			info.position = node.get_meta("info_a"))
+	return node
+
+# --- Le banc. ---
+
+func _banc(parent: Control, par: Dictionary) -> void:
+	var bloc := _bloc(parent, "", "TalkBench")
+	S.G.fill(bloc.get_parent(), true)
+	S.G.fill(bloc, true)
+	bloc.add_theme_constant_override("separation", 0)
+	var numeros: Array = range(16, 24).filter(func(n: int) -> bool: return par.has(n))
+	var tete := S.G.h(u(8))
+	bloc.add_child(tete)
+	var titre := _text("BANC", f(22), S.TEXT, Charte.TITRE_EXTRA)
+	S.G.fill(titre)
+	tete.add_child(titre)
+	tete.add_child(_text(str(numeros.size()), f(15), Charte.IVOIRE_3, Charte.TITRE_GRAS))
+	for n: int in numeros:
+		bloc.add_child(_ligne_banc(par[n]))
+	if not scene.get("decision") is Dictionary:
+		var skip := S.button("SANS PRENDRE LA PAROLE", func(): _continue(true))
+		skip.name = "TalkSkip"
+		skip.custom_minimum_size.y = maxi(34, u(52))
+		skip.add_theme_font_size_override("font_size", f(17))
+		skip.add_theme_font_override("font", Charte.TITRE_GRAS)
+		parent.add_child(skip)
+
+func _ligne_banc(participant: Dictionary) -> Button:
+	var e := _etat_joueur(participant)
+	var ligne := _bouton_joueur(e)
+	ligne.custom_minimum_size.y = maxi(46, u(58))
+	S.G.fill(ligne, true)
+	var fond := Charte.SELECTION if e.vise else Color.TRANSPARENT
+	if not e.reaction.is_empty(): fond = Charte.PANNEAU.lerp(couleur_reaction(e.reaction), .16)
+	for etat in ["normal", "disabled"]: ligne.add_theme_stylebox_override(etat, _fond_ligne(fond))
+	for etat in ["hover", "pressed"]: ligne.add_theme_stylebox_override(etat, _fond_ligne(Charte.PANNEAU_3))
+	ligne.add_theme_stylebox_override("focus", _fond_ligne(Color.TRANSPARENT, Charte.CREME))
+	var row := S.G.h(maxi(4, u(7)))
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	S.full(row)
+	ligne.add_child(row)
+	var num := _text(str(e.number), f(16), S.TEXT, Charte.TITRE_GRAS)
+	num.custom_minimum_size.x = maxi(16, u(24))
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(num)
+	var d := maxi(30, u(40))
+	var portrait := _portrait(e.player, d, true)
+	row.add_child(portrait)
+	var mots := S.G.v(0)
+	mots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mots.alignment = BoxContainer.ALIGNMENT_CENTER
+	S.G.fill(mots)
+	row.add_child(mots)
+	var lien := _lien_nom(e.id, Nom.surname(e.nom).to_upper() if not e.player.is_empty() else e.nom, f(16), HORIZONTAL_ALIGNMENT_LEFT)
+	lien.name = "ParticipantNameLink"
+	(lien.get_child(0) as Label).name = "ParticipantName"
+	mots.add_child(lien)
+	var detail := S.G.h(u(6))
+	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mots.add_child(detail)
+	var poste := _text(str(POSTES_COURTS.get(e.poste, e.poste)), f(13), S.MUTED)
+	poste.name = "ParticipantPosition"
+	poste.set_meta("position", e.poste)
+	detail.add_child(poste)
+	var moral: Variant = _player_morale(e.player)
+	if moral != null:
+		var barre := _jauge(float(moral), Charte.MORAL)
+		barre.name = "ParticipantMorale"
+		barre.custom_minimum_size = Vector2(maxi(14, u(30)), maxi(4, u(5)))
+		barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		detail.add_child(barre)
+	# Avant la parole : la condition ; après : la réaction. En mode Joueurs, la case à cocher s'ajoute.
+	var cellule := CenterContainer.new()
+	cellule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cellule.custom_minimum_size.x = maxi(24, u(40))
+	row.add_child(cellule)
+	var badge := _badge_joueur(e, float(maxi(18, u(26))))
+	if badge != null:
+		badge.custom_minimum_size = badge.size
+		cellule.add_child(badge)
+	else:
+		var cond: Variant = e.player.get("condition")
+		if cond is int or cond is float:
+			var c := _text("%d" % roundi(float(cond)), f(16), Charte.couleur_attribut(float(cond)), Charte.TITRE_GRAS)
+			c.name = "ParticipantCondition"
+			cellule.add_child(c)
+	var note := CenterContainer.new()
+	note.name = "ParticipantNote"
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.custom_minimum_size.x = maxi(34, u(46))
+	note.add_child(_pastille_note(e.id))
+	row.add_child(note)
+	var marge := Control.new()
+	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marge.custom_minimum_size.x = 1
+	row.add_child(marge)
+	if not e.player.is_empty():
+		var info := CarteSurvol.lier_info(app, ligne, str(e.id), "squad", Callable(), true)
+		if info != null:
+			info.self_modulate = Color(1, 1, 1, .55)
+			var poser := func():
+				if not is_instance_valid(info) or not is_instance_valid(ligne) or not is_instance_valid(portrait): return
+				ligne.set_meta("info_a", Vector2(maxf(0.0, portrait.position.x - 8.0), (ligne.size.y + d) / 2.0 - info.size.y))
+				info.position = ligne.get_meta("info_a")
+			ligne.resized.connect(poser)
+			row.sort_children.connect(poser)
+		ligne.mouse_entered.connect(_mini_fiche_devant)
+	return ligne
+
+# --- La causerie : six tons (touches 1 à 6) ; après la parole, les compteurs et Continuer. ---
 
 func _talk(parent: Control) -> void:
-	var declarations := S.panel(parent, px(14))
-	declarations.add_theme_constant_override("separation", px(10))
 	var decision: Variant = scene.get("decision")
 	if decision is Dictionary:
-		_bilan_causerie(declarations, decision)
+		options_grid = null
+		_bilan_causerie(parent, decision)
 		# Le bouton de sortie, grand et en or : c'est la seule action qui reste (le seul aplat doré de l'écran).
 		var go_on := S.button("CONTINUER   →", _continue, true, true)
 		go_on.name = "TalkContinue"
-		go_on.custom_minimum_size.y = maxi(74, px(64))
-		go_on.add_theme_font_size_override("font_size", maxi(24, px(24)))
+		go_on.custom_minimum_size.y = maxi(72, u(72))
+		go_on.add_theme_font_size_override("font_size", maxi(24, u(30)))
+		go_on.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		go_on.tooltip_text = "Reprendre le match (Entrée ou Espace)"
 		for state in ["normal", "hover", "pressed"]:
 			var style := Charte.style_pilule(Charte.OR_VIF if state == "hover" else Charte.DORE, Color.TRANSPARENT, 24, 8)
 			go_on.add_theme_stylebox_override(state, style)
-		declarations.add_child(go_on)
+		parent.add_child(go_on)
 		call_deferred("_focus_continue", go_on)
 		return
-	var recipient_row := S.G.h(px(8))
-	declarations.add_child(recipient_row)
-	# Pas de mode d'emploi à l'écran (règle de Léo) : les onglets se comprennent seuls, le détail est en infobulle.
-	for item in [["group", "GROUPE", "Parler à tout le groupe"], ["forwards", "AVANTS", "Parler aux avants"], ["backs", "ARRIÈRES", "Parler aux arrières"], ["players", "JOUEURS", "Viser des joueurs : touche leurs cartes, puis ta phrase"]]:
-		var button := S.button(item[1], func(): _set_audience(item[0]))
-		button.name = "TalkAudience_" + str(item[0])
-		button.tooltip_text = item[2]
-		button.custom_minimum_size.y = px(40)
-		button.add_theme_font_size_override("font_size", px(15))
-		button.add_theme_font_override("font", Charte.TITRE_GRAS)
-		S.G.fill(button)
-		# Onglet actif : aplat crème, texte encre (charte) ; le doré reste à l'action principale.
-		if audience == item[0]:
-			for state in ["normal", "hover", "pressed"]:
-				button.add_theme_stylebox_override(state, Charte.style_pilule(Charte.CREME, Color.TRANSPARENT, 16, 6))
-			for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-				button.add_theme_color_override(key, Charte.ENCRE)
-		recipient_row.add_child(button)
-	var waiting_players: bool = audience == "players" and selected_ids.is_empty()
-	# En mode Joueurs, seul l'état compte : combien de joueurs sont visés.
-	if audience == "players":
-		var prompt := "Aucun joueur visé" if waiting_players else "%d joueur%s visé%s" % [selected_ids.size(), "s" if selected_ids.size() > 1 else "", "s" if selected_ids.size() > 1 else ""]
-		var prompt_label := _text(prompt, px(15), S.MUTED if waiting_players else Charte.VERT_CLAIR, Charte.TITRE_GRAS)
-		prompt_label.name = "TalkPrompt"
-		declarations.add_child(prompt_label)
 	options_grid = GridContainer.new()
 	options_grid.name = "TalkDeclarations"
-	options_grid.columns = 2
-	options_grid.add_theme_constant_override("h_separation", px(10))
-	options_grid.add_theme_constant_override("v_separation", px(10))
-	declarations.add_child(options_grid)
-	var ready_to_speak: bool = not waiting_players and scene.get("options", []).size() == 6
+	options_grid.columns = 6
+	options_grid.add_theme_constant_override("h_separation", maxi(6, u(10)))
+	parent.add_child(options_grid)
+	var ready_to_speak: bool = not (audience == "players" and selected_ids.is_empty()) and scene.get("options", []).size() == 6
+	var rang := 0
 	for option: Dictionary in scene.get("options", []):
-		options_grid.add_child(_choice_card(option, ready_to_speak))
-	var skip_row := S.G.h(px(8))
-	declarations.add_child(skip_row)
-	skip_row.add_child(_hspace())
-	var skip := S.button("SANS PRENDRE LA PAROLE", func(): _continue(true))
-	skip.name = "TalkSkip"
-	skip.custom_minimum_size = Vector2(px(250), px(40))
-	skip.add_theme_font_size_override("font_size", px(15))
-	skip.add_theme_font_override("font", Charte.TITRE_GRAS)
-	skip_row.add_child(skip)
+		rang += 1
+		options_grid.add_child(_choice_card(option, ready_to_speak, rang))
+
+## Touches 1 à 6 (rangée du haut, AZERTY compris, ou pavé) : le ton du même rang.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or is_instance_valid(_fenetre) or is_instance_valid(_page_fiche): return
+	var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	var rang := code - KEY_1
+	if code >= KEY_KP_1 and code <= KEY_KP_6: rang = code - KEY_KP_1
+	if rang < 0 or rang > 5 or not is_instance_valid(options_grid) or rang >= options_grid.get_child_count(): return
+	var card: Button = options_grid.get_child(rang)
+	if card.disabled: return
+	get_viewport().set_input_as_handled()
+	card.pressed.emit()
 
 ## Focus clavier sur Continuer (Entrée/Espace), si le bouton est toujours affiché.
 func _focus_continue(button: Button) -> void:
@@ -229,13 +773,6 @@ static func _hspace() -> Control:
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return space
-
-## Espace vertical extensible : centre la causerie dans sa colonne.
-static func _air() -> Control:
-	var air := Control.new()
-	air.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	air.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	return air
 
 ## Texte à la taille demandée (sans le barème des anciens écrans), police au choix.
 static func _text(value: Variant, size: int, color: Color = S.TEXT, font: Font = null) -> Label:
@@ -359,42 +896,47 @@ func _mini_fiche_devant() -> void:
 	var fiche: Control = MiniFiche.actuelle(app)
 	if fiche != null: fiche.z_index = 200
 
-## Tuile d'un ton : pictogramme et mot, la phrase complète dessous en plus petit.
+## Carte d'un ton : touche, pictogramme, mot, la phrase complète dessous en plus petit.
 ## Un clic prononce la phrase aussitôt (aucune confirmation).
-func _choice_card(option: Dictionary, enabled: bool = true) -> Button:
+func _choice_card(option: Dictionary, enabled: bool, rang: int) -> Button:
 	var card := _tone_button(option, enabled)
-	card.custom_minimum_size = Vector2(0, px(88))
+	card.custom_minimum_size = Vector2(0, u(170))
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + side, px(12) if side in ["left", "right"] else px(9))
+	for side in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + side, maxi(7, u(12)))
 	S.full(margin)
 	card.add_child(margin)
-	var words := S.G.v(px(3))
+	var words := S.G.v(u(5))
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(words)
-	var head := S.G.h(px(8))
+	var teinte := tone_color(str(option.get("tone", "")))
+	var head := S.G.h(0)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.add_child(head)
-	var icon := _icon_rect(tone_icon(str(option.get("tone", "")), tone_color(str(option.get("tone", "")))), px(26))
+	var icon := _icon_rect(tone_icon(str(option.get("tone", "")), teinte), maxi(24, u(40)))
 	icon.name = "TalkChoiceIcon"
 	head.add_child(icon)
-	var tone := _text(tone_label(option).to_upper(), px(20), S.TEXT, Charte.TITRE_GRAS)
+	head.add_child(_hspace())
+	var touche := _text(str(rang), f(13), Charte.IVOIRE_3, Charte.TITRE_GRAS)
+	touche.name = "TalkChoiceKey"
+	touche.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	head.add_child(touche)
+	var tone := _text(tone_label(option).to_upper(), f(21), teinte, Charte.TITRE_EXTRA)
 	tone.name = "TalkChoiceTone"
-	head.add_child(tone)
-	var sentence := _text(str(option.get("text", "")), px(13), S.MUTED)
+	words.add_child(tone)
+	var sentence := _text("« %s »" % str(option.get("text", "")), f(14), S.MUTED)
 	sentence.name = "TalkChoiceText"
 	sentence.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	S.G.fill(sentence)
 	words.add_child(sentence)
 	# La phrase entière, jamais coupée : toutes les cartes prennent la hauteur de la plus longue (grille régulière).
 	card.set_meta("contenu", margin)
 	margin.minimum_size_changed.connect(_egaliser_cartes)
 	return card
 
-## Hauteur commune des six cartes de ton : celle du contenu le plus haut (au moins 88 px de 720p).
+## Hauteur commune des six cartes de ton : celle du contenu le plus haut (au moins 170 px de la maquette).
 func _egaliser_cartes() -> void:
 	if not is_instance_valid(options_grid): return
-	var hauteur := float(px(88))
+	var hauteur := float(u(170))
 	for card: Node in options_grid.get_children():
 		var contenu: Variant = card.get_meta("contenu", null)
 		if contenu is Control and is_instance_valid(contenu): hauteur = maxf(hauteur, (contenu as Control).get_combined_minimum_size().y)
@@ -443,42 +985,84 @@ static func reaction_color(reaction: Dictionary) -> Color:
 	var direction: int = signi(int(delta)) if delta is int or delta is float else 0
 	return Pilotage.teinte(direction, S.MUTED)
 
-## Après la parole : ton et phrase, qui a parlé, effet sur le moral et répartition des réactions visibles.
-func _bilan_causerie(parent: VBoxContainer, decision: Dictionary) -> void:
-	var by_staff := str(decision.get("par", "manager")) == "staff"
-	var title := _text(("Le staff a parlé · " if by_staff else "Ton message · ") + tone_label(decision), px(22), tone_color(str(decision.get("tone", ""))), Charte.TITRE_GRAS)
-	title.name = "TalkDecisionTone"
-	parent.add_child(title)
-	parent.add_child(_wrap_text("« %s »" % str(decision.get("text", "")), px(17), S.TEXT))
-	var morale: int = int(decision.get("moraleDelta", 0)) if decision.get("moraleDelta") is int or decision.get("moraleDelta") is float else 0
-	if str(decision.get("audience", "")) != "players":
-		var morale_text := "Moral du groupe inchangé" if morale == 0 else "Moral du groupe %s%d" % ["+" if morale > 0 else "−", absi(morale)]
-		var morale_label := _text(morale_text, px(15), Pilotage.teinte(signi(morale), S.MUTED))
-		morale_label.name = "TalkDecisionMorale"
-		parent.add_child(morale_label)
-	var counts := {}
-	var order: Array = []
-	var colors := {}
+## Après la parole : un compteur par réaction visible, le moral du groupe et les joueurs vexés.
+func _bilan_causerie(parent: Control, decision: Dictionary) -> void:
+	var barre := S.G.h(maxi(6, u(10)))
+	barre.name = "TalkResult"
+	parent.add_child(barre)
+	var comptes := {}
+	var exemples := {}
+	var vexes: Array = []
 	var rows: Array = decision.get("reactions") if decision.get("reactions") is Array else []
 	for row: Variant in rows:
 		if not row is Dictionary or str(row.get("label", "")).is_empty(): continue
 		var label := str(row.label)
-		if not counts.has(label):
-			order.append(label)
-			counts[label] = 0
-			colors[label] = reaction_color(row)
-		counts[label] = int(counts[label]) + 1
-	if not order.is_empty():
-		parent.add_child(_barre_reactions(rows))
-	if not order.is_empty():
-		var summary := S.G.h(10)
+		comptes[label] = int(comptes.get(label, 0)) + 1
+		exemples[label] = row
+		if str(row.get("etat", "")) == "vexe": vexes.append(row.get("id"))
+	if not comptes.is_empty():
+		var summary := S.G.h(maxi(6, u(10)))
 		summary.name = "TalkDecisionReactions"
-		parent.add_child(summary)
-		for label: String in order:
-			var nombre := int(counts[label])
-			var mot := label.to_lower()
-			if nombre > 1 and not mot.ends_with("s"): mot += "s"
-			summary.add_child(_text("%d %s" % [nombre, mot], px(14), colors[label]))
+		S.G.fill(summary)
+		barre.add_child(summary)
+		# Ordre fixe, du plus porté au plus braqué.
+		var labels: Array = comptes.keys()
+		var ordre: Array = REACTIONS.keys()
+		labels.sort_custom(func(a: String, b: String) -> bool: return ordre.find(str(exemples[a].get("etat", ""))) < ordre.find(str(exemples[b].get("etat", ""))))
+		for label: String in labels:
+			var teinte := couleur_reaction(exemples[label])
+			var tuile := PanelContainer.new()
+			tuile.name = "TalkCount_" + str(exemples[label].get("etat", "")).validate_node_name()
+			tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var style := Charte.style_panneau(Color(Charte.NOIR_PANNEAU, .92), u(16), maxi(7, u(12)))
+			style.border_color = teinte
+			style.border_width_top = maxi(3, u(4))
+			tuile.add_theme_stylebox_override("panel", style)
+			S.G.fill(tuile)
+			var column := S.G.v(0)
+			column.alignment = BoxContainer.ALIGNMENT_CENTER
+			tuile.add_child(column)
+			column.add_child(_text(str(int(comptes[label])), f(44), teinte, Charte.TITRE_EXTRA))
+			var mot := _text("%s %s" % [symbole_reaction(exemples[label]), label.to_upper()], f(15), teinte, Charte.TITRE_GRAS)
+			mot.name = "TalkCountLabel"
+			mot.clip_text = true
+			mot.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			mot.tooltip_text = label
+			column.add_child(mot)
+			summary.add_child(tuile)
+	var avec_moral: bool = str(decision.get("audience", "")) != "players"
+	if not avec_moral and vexes.is_empty(): return
+	var bloc := _bloc(barre, "", "TalkResultSide")
+	bloc.get_parent().custom_minimum_size.x = maxi(190, u(290))
+	bloc.alignment = BoxContainer.ALIGNMENT_CENTER
+	if avec_moral:
+		var morale: int = int(decision.get("moraleDelta", 0)) if decision.get("moraleDelta") is int or decision.get("moraleDelta") is float else 0
+		var morale_text := "Moral du groupe inchangé" if morale == 0 else "Moral du groupe %s%d" % ["+" if morale > 0 else "−", absi(morale)]
+		var morale_label := _text(morale_text, f(16), Pilotage.teinte(signi(morale), S.MUTED), Charte.TITRE_GRAS)
+		morale_label.name = "TalkDecisionMorale"
+		morale_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bloc.add_child(morale_label)
+	if not vexes.is_empty():
+		var rangee := HFlowContainer.new()
+		rangee.name = "TalkOffended"
+		rangee.add_theme_constant_override("h_separation", 4)
+		rangee.add_theme_constant_override("v_separation", 2)
+		bloc.add_child(rangee)
+		rangee.add_child(_text("VEXÉS", f(13), Charte.IVOIRE_3, Charte.TITRE_GRAS))
+		var d := maxi(24, u(34))
+		for id: Variant in vexes.slice(0, 4):
+			var player := S.person(model, id)
+			if player.is_empty(): continue
+			var bouton := S.button("", func(): _on_player_pressed(id))
+			bouton.custom_minimum_size = Vector2(d, d)
+			bouton.tooltip_text = str(player.get("name", ""))
+			for etat in ["normal", "disabled"]: bouton.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+			var portrait := _portrait(player, d, true)
+			portrait.name = "TalkOffendedPortrait"
+			S.full(portrait)
+			bouton.add_child(portrait)
+			rangee.add_child(bouton)
+		if vexes.size() > 4: rangee.add_child(_text("+%d" % (vexes.size() - 4), f(14), S.MUTED, Charte.TITRE_GRAS))
 
 func _position_label(participant: Dictionary, player: Dictionary) -> String:
 	var number := int(participant.get("number", 0))
@@ -508,20 +1092,21 @@ func _select_choice(option: Dictionary) -> void:
 	if app.waiting or scene.get("decision") is Dictionary: return
 	if audience == "players" and selected_ids.is_empty(): return
 	selected_choice = str(option.get("id", ""))
-	_draw()
+	_composer()
 	_pronounce()
 
 func _set_audience(value: String) -> void:
 	if app.waiting: return
 	audience = value
-	_draw()
+	_composer()
 
 func _toggle_player(id: Variant) -> void:
 	if app.waiting or scene.get("decision") is Dictionary: return
 	audience = "players"
+	_vu_id = str(id)
 	if id in selected_ids: selected_ids.erase(id)
 	else: selected_ids.append(id)
-	_draw()
+	_composer()
 
 ## Score d'un camp sans décimales (le direct peut transmettre 21.0).
 static func score_text(value: Variant) -> String:
@@ -530,8 +1115,13 @@ static func score_text(value: Variant) -> String:
 ## Clic sur un joueur : dans l'onglet Joueurs (avant la parole), il est visé ou ne l'est plus ; ailleurs, sa petite fenêtre.
 func _on_player_pressed(id: Variant) -> void:
 	if app.waiting: return
-	if audience == "players" and not scene.get("decision") is Dictionary: _toggle_player(id)
-	else: open_player_window(id)
+	if audience == "players" and not scene.get("decision") is Dictionary:
+		_toggle_player(id)
+		return
+	_vu_id = str(id)
+	_mini_fiche()
+	director._refresh_controls()
+	open_player_window(id)
 
 ## Petite fenêtre visuelle d'un joueur (règle de Léo : permise si elle reste visuelle) : portrait, numéro, nom, poste,
 ## tuiles d'état (condition, fatigue, moral, réaction après la parole) et l'accès à la fiche complète.
@@ -733,94 +1323,68 @@ func _continue(skip: bool = false) -> void:
 	if skip: payload.skip = true
 	director.command("match_talk_continue", payload)
 
-## La météo du match vue du vestiaire : ciel et terrain, camp qui a le vent dans le dos, conseil du staff.
+## La météo du match vue du vestiaire : ciel et terrain, camp qui a le vent dans le dos, stade ; conseil du staff en
+## infobulle.
 func _meteo(parent: Control, live: Dictionary, phase: String) -> void:
 	var titre := Meteo.libelle(live)
-	if titre.is_empty(): return
-	var cadre := S.panel(parent, px(12))
+	var equipes: Array = live.get("teams", [])
+	var stade := ""
+	if str(scene.get("context", {}).get("venue", "")) != "neutral" and not equipes.is_empty() and equipes[0] is Dictionary and equipes[0].get("stadium") is String:
+		stade = str(equipes[0].stadium).strip_edges()
+	if titre.is_empty() and stade.is_empty(): return
+	var cadre := _bloc(parent, "Météo", "TalkWeatherPanel")
 	cadre.name = "TalkWeather"
-	cadre.add_theme_constant_override("separation", px(4))
-	# Pas de phrase à l'écran (charte) : le conseil du staff passe en infobulle du titre, la phrase du vent en infobulle
-	# de sa pastille courte « VENT ▶ sigle du camp qui l'a dans le dos ».
-	var conseil := Meteo.conseil(live)
-	var entete := _text("LA MÉTÉO  ·  " + titre.to_upper(), px(14), Charte.MORAL, Charte.TITRE_GRAS)
-	entete.name = "TalkWeatherTitle"
-	if not conseil.is_empty():
-		entete.tooltip_text = conseil
-		entete.mouse_filter = Control.MOUSE_FILTER_PASS
-	cadre.add_child(entete)
+	# Pas de phrase à l'écran (charte) : le conseil du staff passe en infobulle du ciel, la phrase du vent en infobulle
+	# de sa pastille courte « ▶ sigle du camp qui l'a dans le dos ».
 	var periode := 2 if phase == "half" else 1
 	var camp := Meteo.camp_vent(live, periode)
-	var equipes: Array = live.get("teams", [])
 	if camp >= 0:
 		var vent := PanelContainer.new()
 		vent.name = "TalkWind"
 		vent.mouse_filter = Control.MOUSE_FILTER_PASS
 		vent.tooltip_text = Meteo.phrase_vent(live, phase)
-		vent.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		vent.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.PANNEAU_2.lerp(Charte.MORAL, .22), Color.TRANSPARENT, px(10), px(4)))
+		vent.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.PANNEAU_2.lerp(Charte.MORAL, .22), Color.TRANSPARENT, u(10), 2))
 		var sigle := S.G.club_abbr(equipes[camp]) if camp < equipes.size() and equipes[camp] is Dictionary else ""
-		var mot := _text("VENT  ▶  " + sigle.to_upper(), px(13), Charte.MORAL.lerp(Charte.CREME, .35), Charte.TITRE_GRAS)
+		var mot := _text("▶ " + sigle.to_upper(), f(15), Charte.MORAL.lerp(Charte.CREME, .35), Charte.TITRE_GRAS)
 		mot.name = "TalkWindLabel"
 		vent.add_child(mot)
-		cadre.add_child(vent)
+		_rang_info(cadre, "Vent", vent)
+	if not titre.is_empty():
+		var conseil := Meteo.conseil(live)
+		var ciel := _text(titre.to_upper(), f(16), Charte.MORAL.lerp(Charte.CREME, .35), Charte.TITRE_GRAS)
+		ciel.name = "TalkWeatherTitle"
+		if not conseil.is_empty():
+			ciel.tooltip_text = conseil
+			ciel.mouse_filter = Control.MOUSE_FILTER_PASS
+		_rang_info(cadre, "Ciel", ciel)
+	if not stade.is_empty():
+		var lieu := _text(stade, f(15), Charte.INTENSIF, Charte.TITRE_GRAS)
+		lieu.name = "TalkStadium"
+		lieu.tooltip_text = stade
+		lieu.mouse_filter = Control.MOUSE_FILTER_PASS
+		lieu.clip_text = true
+		lieu.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lieu.custom_minimum_size.x = minf(maxi(150, u(250)), Charte.TITRE_GRAS.get_string_size(stade, HORIZONTAL_ALIGNMENT_LEFT, -1, f(15)).x + 2.0)
+		_rang_info(cadre, "Stade", lieu)
 
 static func _wrap_text(value: Variant, size: int, color: Color) -> Label:
 	var label := _text(value, size, color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
 
-# --- Réactions en pastilles colorées, ligne de chaque joueur teintée après la parole. ---
+# --- Réactions : une couleur et un symbole par état ; le mot reste écrit sous les compteurs et en mini-fiche. ---
 
-## État de réaction (moteur, PILOTAGE_ETATS) : couleur franche et symbole ; le mot reste toujours écrit.
+## État de réaction (moteur, PILOTAGE_ETATS) : couleur franche et symbole.
 const REACTIONS := {"galvanise": [Charte.REPOS, "▲▲"], "motive": [Charte.GAIN, "▲"], "serein": [Charte.MORAL, "●"],
-	"indifferent": [Charte.GRIS_VERT, "–"], "tendu": [Charte.INTENSIF, "▼"], "vexe": [Charte.PERTE, "▼"], "relache": [Charte.CONFIANCE, "▼"]}
+	"indifferent": [Charte.GRIS_VERT, "–"], "relache": [Charte.CONFIANCE, "◆"], "tendu": [Charte.INTENSIF, "▼"], "vexe": [Charte.PERTE, "▼▼"]}
 
 static func couleur_reaction(reaction: Dictionary) -> Color:
 	var defaut: Array = [reaction_color(reaction), ""]
 	return REACTIONS.get(str(reaction.get("etat", "")), defaut)[0]
 
-## Pastille de réaction : fond teinté, symbole + mot en couleur franche ; « — » avant la parole.
-func _pastille_reaction(reaction: Dictionary, taille: int) -> Control:
-	var label := str(reaction.get("label", ""))
-	if label.is_empty():
-		var vide := _text("—", taille, Charte.IVOIRE_3)
-		vide.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		return vide
-	var teinte := couleur_reaction(reaction)
-	var p := PanelContainer.new()
-	p.name = "ParticipantReactionPill"
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	p.add_theme_stylebox_override("panel", Charte.style_pilule(Color(Charte.NOIR_PANNEAU, .55), Color.TRANSPARENT, px(8), px(2)))
-	var defaut: Array = [teinte, ""]
-	var symbole: String = REACTIONS.get(str(reaction.get("etat", "")), defaut)[1]
-	var mot := _text((symbole + "  " if not symbole.is_empty() else "") + label.to_upper(), taille, teinte.lerp(Charte.CREME, .35), Charte.TITRE_GRAS)
-	mot.name = "ParticipantReaction"
-	mot.set_meta("reaction", label)
-	p.add_child(mot)
-	return p
-
-## Barre empilée des réactions (une couleur par état, proportionnelle au nombre de joueurs).
-func _barre_reactions(rows: Array) -> Control:
-	var barre := HBoxContainer.new()
-	barre.name = "TalkReactionsBar"
-	barre.add_theme_constant_override("separation", 2)
-	barre.custom_minimum_size.y = px(10)
-	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var comptes := {}
-	for row: Variant in rows:
-		if row is Dictionary: comptes[str(row.get("etat", ""))] = int(comptes.get(str(row.get("etat", "")), 0)) + 1
-	for etat: String in REACTIONS:
-		if not comptes.has(etat): continue
-		var bloc := Panel.new()
-		bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bloc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bloc.size_flags_stretch_ratio = float(comptes[etat])
-		bloc.add_theme_stylebox_override("panel", Charte.style_pilule(REACTIONS[etat][0], Color.TRANSPARENT, 0, 0))
-		barre.add_child(bloc)
-	return barre
+static func symbole_reaction(reaction: Dictionary) -> String:
+	var defaut: Array = [Color.TRANSPARENT, "●"]
+	return REACTIONS.get(str(reaction.get("etat", "")), defaut)[1]
 
 ## En cours de match, un joueur resté sur le banc n'a pas de note du jour.
 func _note_de(id: Variant) -> Variant:
@@ -836,142 +1400,24 @@ func _note_de(id: Variant) -> Variant:
 func _pastille_note(id: Variant) -> Control:
 	var note: Variant = _note_de(id)
 	if note == null:
-		var vide := _text("—", px(13), Charte.IVOIRE_3)
+		var vide := _text("—", f(15), Charte.IVOIRE_3)
 		vide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		return vide
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	p.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.couleur_note(note), Color.TRANSPARENT, px(6), px(1)))
-	var l := _text(("%.1f" % float(note)).replace(".", ","), px(13), Charte.encre_note(note), Charte.TITRE_GRAS)
+	p.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.couleur_note(note), Color.TRANSPARENT, maxi(4, u(8)), 0))
+	var l := _text(("%.1f" % float(note)).replace(".", ","), f(15), Charte.encre_note(note), Charte.TITRE_GRAS)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	return p
-
-## Colonnes de la liste (largeurs en px de 720p ; -1 = le nom prend la place restante).
-const COLONNES := [["", 26], ["N°", 34], ["", 36], ["JOUEUR", -1], ["POSTE", 104], ["COND.", 54], ["MORAL", 54], ["RÉACTION", 150], ["NOTE", 50], ["", 22]]
 
 func _fond_ligne(fond: Color, contour: Color = Color.TRANSPARENT) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()
 	st.bg_color = fond
 	st.draw_center = fond.a > 0
-	st.set_corner_radius_all(Charte.RAYON_PETIT)
+	st.set_corner_radius_all(Charte.RAYON_CARTE)
 	if contour.a > 0:
 		st.border_color = contour
 		st.set_border_width_all(1)
 	return st
-
-## Ligne d'un joueur : clic = viser (onglet Joueurs) ou sa petite fenêtre ; survol = mini-fiche ; après la parole,
-## toute la ligne prend la couleur franche de sa réaction (le mot reste écrit dans la pastille).
-func _ligne(participant: Dictionary, rang: int) -> Button:
-	var id: Variant = participant.get("id")
-	var player := S.person(model, id)
-	var decision: Dictionary = scene.get("decision", {}) if scene.get("decision") is Dictionary else {}
-	var reaction := reaction_of(decision, id)
-	var number := int(participant.get("number", 0))
-	var ligne := S.button("", func(): _on_player_pressed(id))
-	ligne.name = "Participant_%d" % number
-	ligne.set_meta("participant_id", id)
-	ligne.custom_minimum_size.y = px(24)
-	var in_audience: bool = audience in ["group", "players"] or participant.get("group") == audience
-	var targeted: bool = audience == "players" and id in selected_ids
-	if not decision.is_empty():
-		in_audience = id in decision.get("playerIds", [])
-		targeted = in_audience and str(decision.get("audience", "")) == "players"
-	var fond := Charte.SELECTION if targeted else (Charte.PANNEAU if rang % 2 == 0 else Charte.PANNEAU_2)
-	# Après la parole : fond de ligne teinté franc à la couleur de la réaction.
-	if not str(reaction.get("label", "")).is_empty(): fond = Charte.PANNEAU.lerp(couleur_reaction(reaction), .38)
-	ligne.set_meta("fond", fond)
-	ligne.set_meta("player_name", str(player.get("name", "")))
-	for etat in ["normal", "disabled"]: ligne.add_theme_stylebox_override(etat, _fond_ligne(fond))
-	for etat in ["hover", "pressed"]: ligne.add_theme_stylebox_override(etat, _fond_ligne(fond.lerp(Charte.CREME, .10)))
-	ligne.add_theme_stylebox_override("focus", _fond_ligne(Color.TRANSPARENT, Charte.CREME))
-	if not player.is_empty():
-		var info := CarteSurvol.lier_info(app, ligne, str(id), "squad", Callable(), true)
-		# Le (i) a sa propre colonne (réservée en fin de ligne) et se centre en hauteur sur la ligne.
-		if info != null:
-			var centrer := func(): if is_instance_valid(info) and is_instance_valid(ligne): info.position.y = roundf((ligne.size.y - info.size.y) / 2.0)
-			ligne.resized.connect(centrer)
-			centrer.call()
-		ligne.mouse_entered.connect(_mini_fiche_devant)
-	if not in_audience: ligne.modulate = Color(1, 1, 1, .45)
-	var row := S.G.h(px(8))
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	S.full(row)
-	row.offset_left = px(4)
-	row.offset_right = -px(4)
-	ligne.add_child(row)
-	# Case à cocher (onglet Joueurs) : coche verte = visé.
-	var caseb := CenterContainer.new()
-	caseb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caseb.custom_minimum_size = Vector2(px(26), px(14))
-	row.add_child(caseb)
-	if targeted:
-		caseb.add_child(_badge_vise(px(16)))
-	elif audience == "players" and decision.is_empty():
-		var vide := Panel.new()
-		vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vide.custom_minimum_size = Vector2(px(14), px(14))
-		var st := StyleBoxFlat.new()
-		st.draw_center = false
-		st.border_color = Charte.IVOIRE_2
-		st.set_border_width_all(1)
-		st.set_corner_radius_all(3)
-		vide.add_theme_stylebox_override("panel", st)
-		caseb.add_child(vide)
-	var num := _text(str(number), px(15), S.TEXT, Charte.TITRE_FICHE)
-	num.custom_minimum_size.x = px(34)
-	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	num.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(num)
-	var cadre := CenterContainer.new()
-	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cadre.custom_minimum_size.x = px(36)
-	cadre.add_child(_portrait(player, px(19), true))
-	row.add_child(cadre)
-	var full_name := str(player.get("name", "Identité indisponible"))
-	var nom := _text(Nom.surname(full_name).to_upper() if not player.is_empty() else full_name, px(14), S.TEXT, Charte.TITRE_GRAS)
-	nom.name = "ParticipantName"
-	nom.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	nom.clip_text = true
-	S.G.fill(nom)
-	row.add_child(nom)
-	var poste_long := _position_label(participant, player)
-	var poste := _text(str(POSTES_COURTS.get(poste_long, poste_long)), px(12), S.TEXT if not reaction.is_empty() else S.MUTED)
-	poste.name = "ParticipantPosition"
-	poste.set_meta("position", poste_long)
-	poste.tooltip_text = poste_long
-	poste.custom_minimum_size.x = px(104)
-	poste.clip_text = true
-	poste.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(poste)
-	var cond: Variant = player.get("condition")
-	var a_cond: bool = cond is int or cond is float
-	var c := _text("%d" % roundi(float(cond)) if a_cond else "—", px(14), Charte.couleur_attribut(float(cond)) if a_cond else Charte.IVOIRE_3, Charte.TITRE_GRAS)
-	c.custom_minimum_size.x = px(54)
-	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(c)
-	var moral: Variant = _player_morale(player)
-	var m := _text("%d" % roundi(float(moral)) if moral != null else "—", px(14), Charte.MORAL if moral != null else Charte.IVOIRE_3, Charte.TITRE_GRAS)
-	m.custom_minimum_size.x = px(54)
-	m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(m)
-	var cellule := HBoxContainer.new()
-	cellule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cellule.custom_minimum_size.x = px(150)
-	cellule.add_child(_pastille_reaction(reaction, px(11)))
-	row.add_child(cellule)
-	var note := CenterContainer.new()
-	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	note.custom_minimum_size.x = px(50)
-	note.add_child(_pastille_note(id))
-	var place_info := Control.new()
-	place_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	place_info.custom_minimum_size.x = px(22)
-	row.add_child(note)
-	row.add_child(place_info)
-	ligne.tooltip_text = "%d · %s · %s" % [number, full_name, poste_long] + (" · " + str(reaction.label) if reaction.has("label") else "")
-	# La ligne tient tout son contenu (numéro en Anton, pastilles), quelle que soit l'échelle.
-	var hauteur := px(24)
-	row.minimum_size_changed.connect(func(): if is_instance_valid(ligne): ligne.custom_minimum_size.y = maxf(hauteur, row.get_combined_minimum_size().y))
-	return ligne
