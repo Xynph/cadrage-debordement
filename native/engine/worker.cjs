@@ -2165,10 +2165,18 @@ function createBridge(options={}){
    }
    return finishAdvance(id,current,stop);
   }
-  // Dernière frontière avant l'écran : aucun intitulé de staff d'un registre antérieur ne sort, d'où qu'il soit recopié.
+  // Dernière frontière avant l'écran, pour les seules carrières qui ont enregistré une fonction d'un registre antérieur
+  // (examinées une fois par carrière chargée) : les autres ne paient rien.
+  let intitulesAnterieurs=null;
   function handle(request){
+   if(['new_career','import','restore_checkpoint','recover_profile'].includes(request?.command))intitulesAnterieurs=null;
    const response=handleFrontiere(request);
-   return leanModel?response:staff.presenterAnciens(response);
+   if(leanModel||closed)return response;
+   if(intitulesAnterieurs===null){
+    const textes=JSON.parse(peek('JSON.stringify('+staff.TEXTES_ENREGISTRES+')'));
+    if(textes)intitulesAnterieurs=staff.concernee(textes);
+   }
+   return intitulesAnterieurs?staff.presenterReponse(response):response;
   }
   function handleFrontiere(request){
    // Relevés différés non faits avant cette commande : abandonnés (la mémoire concernée sera recalculée directement).

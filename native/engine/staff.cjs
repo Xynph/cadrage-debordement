@@ -27,8 +27,10 @@ const fnv=x=>{let n=2166136261;for(let i=0;i<x.length;i++)n=Math.imul(n^x.charCo
 const plis=x=>x.toLowerCase().replace(/’/g,"'");
 const signature=(ancien,affiche)=>{const t=plis(ancien);return [t.length,fnv(t.slice(0,4)),fnv(t),affiche];};
 let debuts=null,connus=0,court=0;
+// Les mêmes libellés reviennent à chaque commande : résultat gardé par texte court.
+const memo=new Map();
 function indexer(){
- debuts=new Map();connus=ANTERIEURS.length;court=Math.min(...ANTERIEURS.map(e=>e[0]));
+ debuts=new Map();memo.clear();connus=ANTERIEURS.length;court=Math.min(...ANTERIEURS.map(e=>e[0]));
  for(const e of [...ANTERIEURS].sort((a,b)=>b[0]-a[0])){if(!debuts.has(e[1]))debuts.set(e[1],[]);debuts.get(e[1]).push(e);}
 }
 // Remplace chaque intitulé d'origine trouvé en début de mot, seul ou dans une phrase.
@@ -36,6 +38,12 @@ function roleAffiche(texte){
  if(typeof texte!=='string')return texte;
  if(connus!==ANTERIEURS.length)indexer();
  if(texte.length<court)return texte;
+ if(texte.length>200)return remplacer(texte);
+ let sortie=memo.get(texte);
+ if(sortie===undefined){if(memo.size>=8192)memo.clear();memo.set(texte,sortie=remplacer(texte));}
+ return sortie;
+}
+function remplacer(texte){
  const t=plis(texte);if(t.length!==texte.length)return texte;
  let sortie='',fait=0;
  for(let i=0;i<=t.length-court;i++){
@@ -48,7 +56,7 @@ function roleAffiche(texte){
  }
  return fait?sortie+texte.slice(fait):texte;
 }
-// Toute une réponse du moteur, sur place. L'export de la carrière (texte de sauvegarde) n'est jamais touché.
+// Une branche d'une réponse du moteur, sur place. L'export de la carrière (texte de sauvegarde) n'est jamais touché.
 function presenterAnciens(valeur){
  if(!valeur||typeof valeur!=='object')return valeur;
  for(const cle of Object.keys(valeur)){
@@ -59,6 +67,20 @@ function presenterAnciens(valeur){
  return valeur;
 }
 function presenterRoles(model){for(const team of model.staff?.teams||[])for(const p of team.members||[]){if(p.roleLabel!==undefined)p.roleLabel=roleAffiche(p.roleLabel);if(p.role!==undefined)p.role=roleAffiche(p.role);}return model;}
+// Branches d'une réponse qui recopient une fonction hors des fiches du staff (déjà présentées par applyCareerPresentation).
+const BRANCHES_MODELE=['live','tactics','decisions','lastReport','news'];
+const BRANCHES_CLUB=['clubMail','conversationsStaff','conversations','conversationsGroupe','discussionJoueur','staffServices','sceneInvitations','matchTalks','clubMeetings','staffMentoring','performanceAnalysis','testsPhysiques','santeLisible','conseilJeu','avantMatch','matchArrets','weekProgram','reprise','preseason','clubSupport','clubStrategy','managerCareer','press'];
+function presenterReponse(reponse){
+ const modele=reponse?.model;
+ for(const cle of BRANCHES_MODELE)presenterAnciens(modele?.[cle]);
+ for(const cle of BRANCHES_CLUB)presenterAnciens(modele?.clubLife?.[cle]);
+ presenterAnciens(reponse?.progress);presenterAnciens(reponse?.stop);
+ return reponse;
+}
+// Textes de la carrière qui ont pu recopier une fonction : fiches enregistrées, lots du directeur sportif, courriers qui les
+// résument. Évalué dans la VM ; null sans carrière.
+const TEXTES_ENREGISTRES='S?[...new Set((S.staffCareer?.people??[]).flat().map(p=>p.roleLabel))].concat((S.manager?.staffDesk?.lots??[]).flatMap(l=>[...l.prolonges,...l.departs,...l.recrues].map(x=>x.role)),(S.clubMail?.mails??[]).map(m=>m.vars?.resume).filter(Boolean)):null';
+const concernee=textes=>textes.some(t=>roleAffiche(t)!==t);
 const COMMON_ID='rugby-common-2026-10-31-v1';
 const WORLD_ID='rugby-world-2026-11-08-v1';
 const PACIFIC_ID='rugby-world-2026-11-09-pacific-v2';
@@ -184,4 +206,4 @@ function applyCareerPresentation(model){
  for(const list of [career.candidates,career.market])for(const p of list||[])person(p);
  return model;
 }
-module.exports={project,applyCareerPresentation,presenterAnciens,anterieurs:ANTERIEURS,signature,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};
+module.exports={project,applyCareerPresentation,presenterAnciens,presenterReponse,TEXTES_ENREGISTRES,concernee,anterieurs:ANTERIEURS,signature,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};

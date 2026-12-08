@@ -104,8 +104,12 @@ test('Une carrière d’avant n’affiche plus aucun ancien intitulé, dans tout
         const vus = new Set(), brut = jeu.bridge.handle.bind(jeu.bridge);
         let reponses = 0;
         jeu.bridge.handle = demande => { const r = brut(demande); reponses++; for (const c of restes(r)) vus.add(c); return r; };
-        jouer(jeu, jeu.regler(jeu.call('snapshot')), 1);
+        const presenter = staff.presenterReponse;
+        let passages = 0;
+        staff.presenterReponse = r => { passages++; return presenter(r); };
+        try { jouer(jeu, jeu.regler(jeu.call('snapshot')), 1); } finally { staff.presenterReponse = presenter; }
         assert.ok(reponses > 3, 'parcours joué');
+        assert.ok(passages > 3, 'carrière concernée : réponses présentées');
         assert.deepEqual([...vus], [], 'club ' + club);
         const enregistres = JSON.parse(jeu.bridge.vm.run('JSON.stringify(S.staffCareer.people.flat())'));
         assert.ok(restes(enregistres).length > 0, 'la carrière garde ses intitulés enregistrés');
@@ -114,5 +118,22 @@ test('Une carrière d’avant n’affiche plus aucun ancien intitulé, dans tout
   } finally {
     retablir();
     fs.rmSync(dossier, { recursive: true, force: true });
+  }
+});
+
+test('Une carrière neuve ne paie aucun balayage des réponses', () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-staffint-neuve-'));
+  const presenter = staff.presenterReponse;
+  let passages = 0;
+  staff.presenterReponse = r => { passages++; return presenter(r); };
+  const jeu = ouvrir({ ...options, leanModel: false, dataDir });
+  try {
+    creer(jeu, 34);
+    jeu.call('snapshot');
+    assert.equal(passages, 0);
+  } finally {
+    staff.presenterReponse = presenter;
+    jeu.fermer();
+    fs.rmSync(dataDir, { recursive: true, force: true });
   }
 });
