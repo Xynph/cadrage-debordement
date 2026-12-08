@@ -53,7 +53,7 @@ func cliquer(nom: String) -> void:
 	await clic(bouton.get_global_rect().get_center())
 
 ## Rien ne défile, tout tient dans la fenêtre, aucun texte coupé ni élément recouvert par son voisin.
-func mise_en_page(taille: Vector2i) -> void:
+func mise_en_page(taille: Vector2i, prefixe := "projet") -> void:
 	root.size = taille
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 	await ouvrir()
@@ -84,7 +84,7 @@ func mise_en_page(taille: Vector2i) -> void:
 		verifier(not (echeances[i - 1] as Control).get_global_rect().intersects((echeances[i] as Control).get_global_rect()), "échéances distinctes" + suffixe)
 	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
 		await poser(40)
-		verifier(root.get_texture().get_image().save_png(sortie.path_join("projet-%d.png" % taille.x)) == OK, "capture" + suffixe)
+		verifier(root.get_texture().get_image().save_png(sortie.path_join("%s-%d.png" % [prefixe, taille.x])) == OK, "capture" + suffixe)
 
 func dialogues() -> Array:
 	return app.find_children("*", "AcceptDialog", true, false).filter(func(d: Window): return d.visible).map(func(d): return d.dialog_text)
@@ -158,7 +158,7 @@ func executer() -> void:
 		if pilule != null:
 			for l: Label in pilule.find_children("*", "Label", true, false): textes.append(l.text)
 	for o: Dictionary in rangs: verifier(textes.has("≤ %d" % int(o.target)), "cible ≤ %d affichée : %s" % [int(o.target), str(textes)])
-	for taille in [Vector2i(1280, 720), Vector2i(1920, 1080)]: await mise_en_page(taille)
+	for taille in [Vector2i(1280, 720), Vector2i(1920, 1080)]: await mise_en_page(taille, "projet-deux-jalons")
 	# Les liens des chiffres.
 	for lien: Array in [["DirectionLien_Disponibles", "Effectif"], ["DirectionLien_Condition", "Effectif"], ["DirectionLien_Jauge", "Effectif"], ["ProjetBarreCouts", "Finances"]]:
 		await ouvrir()
@@ -187,7 +187,7 @@ func executer() -> void:
 			e.double_click = fois == 1 and appuye
 			root.push_input(e, true)
 	await attendre_moteur()
-	verifier(dialogues().is_empty(), "aucun message après un double clic : " + str(dialogues()))
+	verifier(dialogues().is_empty() and bool(app.get_meta("refus_acquitte", true)), "aucun message après un double clic : " + str(dialogues()))
 	verifier(cout > 0 and app.model.finance.cash == avant - cout, "projet débité une fois : %s -> %s" % [avant, app.model.finance.cash])
 	await ouvrir()
 	verifier((trouver("club_board_project_video") as Button).disabled, "projet engagé : bouton grisé")
