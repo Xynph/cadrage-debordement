@@ -152,7 +152,7 @@ static func open_target(owner_app: Control, kind: String, id: Variant) -> bool:
 		var date := str(_target_session(owner_app, id).get("date", "")) if kind == "session" else str(id)
 		load("res://ui/immersive08/training_mois.gd").ouvrir(owner_app, date, true)
 		return true
-	# Club : fiche du club (écran). Rencontre : sous-page de Classements, avec retour et historique (jamais une fenêtre).
+	# Club : fiche du club (écran). Rencontre : fenêtre de détail (ui/fenetre_rencontre.gd) portée par Classements, avec retour et historique.
 	if kind == "club":
 		if not is_instance_valid(owner_app.navigation_controller): return false
 		return owner_app.navigation_controller.open_entity({"kind": "club", "id": str(id)})
@@ -160,6 +160,8 @@ static func open_target(owner_app: Control, kind: String, id: Variant) -> bool:
 	# Ouverte depuis « Dans le monde » ou « Revue de presse » : le retour de la fiche rendra cet onglet.
 	if owner_app.route == "Classements" and not owner_app.management_ui.has("competition_page") and str(owner_app.management_ui.get("competition", {}).get("tab", "")) in ["monde", "revue"]:
 		request.depuis_onglet = true
+	# Ouverte depuis le Calendrier : la fenêtre se pose sur le calendrier, et sa fermeture y revient.
+	if owner_app.route == "Calendrier": request.depuis_calendrier = true
 	owner_app.management_ui.competition_page = request
 	owner_app._navigate("Classements", false, true)
 	return true
@@ -242,7 +244,7 @@ func _switch(tab_id: String) -> void:
 		if app.route == "Classements": app._render(false)
 		else: app._navigate("Classements")
 
-# --- Sous-pages (rencontre, archives) : jamais de petite fenêtre ----------------------------------------------------
+# --- Sous-page des archives, fenêtre d'une rencontre ----------------------------------------------------------------
 
 func _page_state(key: String) -> Dictionary:
 	if not app.management_ui.get(key) is Dictionary: app.management_ui[key] = {"page": 0}
@@ -258,33 +260,6 @@ func _turn(key: String, direction: int, id: String) -> void:
 		target = owner_app.find_child(id + ("Next" if direction < 0 else "Previous"), true, false) as Button
 	if target != null: FocusLater.grab(target)
 
-
-func _fixture_statistics(content: VBoxContainer, fixture: Dictionary) -> void:
-	var result := _history_for(fixture)
-	var stats: Variant = fixture.get("stats", result.get("stats"))
-	if not stats is Array or stats.size() != 2 or not stats[0] is Dictionary or not stats[1] is Dictionary: return
-	content.add_child(C.rule())
-	content.add_child(C.label("STATISTIQUES · DOMICILE / EXTÉRIEUR", 23, C.IVORY, true, 700))
-	for item: Array in [["Pénalités concédées", "penalties"], ["Cartons jaunes", "yellows"]]:
-		content.add_child(C.label("%s · %s / %s" % [item[0], S.count_text(stats[0].get(item[1])), S.count_text(stats[1].get(item[1]))], 22, C.IVORY))
-	for item: Array in [["Mêlées conservées", "scrumsWon", "scrums"], ["Touches conservées", "lineoutsWon", "lineouts"], ["Tirs de pénalité", "goals", "goalAttempts"], ["Transformations", "conversions", "conversionAttempts"]]:
-		# Essai de pénalité (penaltyTries) : 7 points sans tentative, retiré des transformations affichées.
-		# Drops (drops, dropAttempts) : comptés avec les buts du moteur, retirés des tirs de pénalité affichés.
-		var vals: Array = []
-		for side: int in 2:
-			var retire: Array = [0, 0]
-			if item[1] == "conversions":
-				var pt: int = int(stats[side].get("penaltyTries", 0))
-				retire = [pt, pt]
-			elif item[1] == "goals":
-				retire = [int(stats[side].get("drops", 0)), int(stats[side].get("dropAttempts", 0))]
-			var rang := 0
-			for key: String in [item[1], item[2]]:
-				var v: Variant = stats[side].get(key)
-				var r: int = retire[rang]
-				rang += 1
-				vals.append(int(v) - r if r > 0 and (v is int or v is float) else v)
-		content.add_child(C.wrap("%s · %s / %s — %s / %s" % [item[0], S.count_text(vals[0]), S.count_text(vals[1]), S.count_text(vals[2]), S.count_text(vals[3])], 22, C.MUTED))
 
 func _date_provenance(content: VBoxContainer, fixture: Dictionary) -> void:
 	var source: String = {

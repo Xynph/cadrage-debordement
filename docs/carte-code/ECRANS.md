@@ -163,12 +163,13 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 ## Compétition
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
-| Calendrier, classements | `ui/immersive08/competition_canvas.gd` (fichier public : `build`, en-tête, sous-pages rencontre et archives), `standings_zones.gd` | `build` L6 |
+| Calendrier, classements | `ui/immersive08/competition_canvas.gd` (fichier public : `build`, en-tête, rencontre ouverte et sous-page archives), `standings_zones.gd` | `build` L6 |
 | · socle de Compétitions | `ui/immersive08/competition_socle.gd` (constantes, état, cibles `open_target`/`target_available`, outils partagés) | chaîne d'héritage socle ← classement ← calendrier ← colonne ← canvas |
 | · Classements (tableau) | `ui/immersive08/competition_classement.gd` (tri, tableau, menu de compétition, zones, plaque) | `_classement` |
 | · Calendrier, phases, stats | `ui/immersive08/competition_calendrier.gd` | `_calendar`, `_playoffs`, `_stats` |
 | · Composant commun « compétition » (logo + nom dans la couleur de la source `meta.competitionIdentities`, pastille sombre, repli trophée neutre) ; source moteur `native/engine/competition-identities.cjs`, logos `art/competitions/<id>.png` | `ui/competition_tag.gd` (utilisé par le calendrier, l'en-tête et « Prochain rendez-vous » ; reste à brancher ailleurs : lot C2) | `build`, `identite`, `couleur`, `logo` |
-| · Agenda hors Compétitions (fenêtres < 1920×1080, nationale/champ < 1280×720 ; sélectionneur sans club) | `ui/agenda_calendrier.gd` (appelé par `ClubViews.calendar` et `international_view.calendar` ; petite fenêtre du match) | `club`, `nation`, `_detail` |
+| · Agenda hors Compétitions (fenêtres < 1920×1080, nationale/champ < 1280×720 ; sélectionneur sans club) | `ui/agenda_calendrier.gd` (appelé par `ClubViews.calendar` et `international_view.calendar` ; détail d'un match) | `club`, `nation`, `_detail` |
+| · Fenêtre de détail d'une rencontre (tous championnats et sélections : bandeau face à face, frise des essais, barres) | `ui/fenetre_rencontre.gd` (appelée par `competition_canvas._fenetre_rencontre` et `agenda_calendrier._detail` ; fermeture : Échap, croix, voile) | `construire`, `essais_de`, `scores_exacts` |
 | · Colonne de droite, bande du bas | `ui/immersive08/competition_colonne.gd` | `_colonne_droite`, `_bas_gauche` |
 | · Revue de presse (onglet après « Dans le monde » ; remplace l'écran Presse, 30/11) | `ui/immersive08/revue_de_presse.gd` (feuille de journal, petites fenêtres article et journaliste), `revue_de_presse_donnees.gd` (numéro, archives, textes), `canvas_presse_trame_papier.gdshader` (trame des photos) | `construire`, `numero`, `archives` |
 | Rivalités | `ui/immersive08/rivalry_canvas.gd` | `build` L35 |

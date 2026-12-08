@@ -492,6 +492,7 @@
       "tests/godot-bureau-da.cjs": 173,
       "tests/godot-calendar-agenda.cjs": 20,
       "tests/godot-calendrier-da.cjs": 19,
+      "tests/godot-fenetre-rencontre.cjs": 15,
       "tests/godot-calendrier-mutations.cjs": 98,
       "tests/godot-candidatures-monde.cjs": 33,
       "tests/godot-career-slots.cjs": 38,

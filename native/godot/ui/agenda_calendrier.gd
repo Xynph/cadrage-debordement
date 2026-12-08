@@ -12,7 +12,7 @@ const GameSkin = preload("res://ui/game_skin.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
 const SelVue = preload("res://ui/selections_vue.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
-const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const FenetreRencontre = preload("res://ui/fenetre_rencontre.gd")
 const ClubViews = preload("res://ui/club_views.gd")
 const CompetitionTag = preload("res://ui/competition_tag.gd")
 
@@ -141,29 +141,6 @@ static func _ouvrir_fiche(app: Control, r: Dictionary, cote: Dictionary) -> void
 	if str(cible.id).is_empty() or not app.navigation_controller.entity_available(cible): return
 	_fermer(app)
 	app.navigation_controller.open_entity(cible)
-
-static func _nom_lien(app: Control, r: Dictionary, cote: Dictionary, taille: int, couleur: Color = Charte.IVOIRE) -> Control:
-	var disponible: bool = not str(cote.id).is_empty() and app.navigation_controller.entity_available(_cible(r, cote))
-	if not disponible: return _t(str(cote.nom), taille, couleur, 700)
-	var b := Button.new()
-	b.name = "AgendaAdversaire_" + str(cote.id).validate_node_name()
-	b.text = str(cote.nom)
-	b.flat = true
-	b.clip_text = true
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_override("font", C.BOLD)
-	b.add_theme_font_size_override("font_size", maxi(13, C.px(taille)))
-	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(etat, couleur)
-	for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-	b.add_theme_stylebox_override("focus", Visuel._boite(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 2))
-	b.accessibility_name = "Ouvrir la fiche · " + str(cote.nom)
-	b.tooltip_text = b.accessibility_name
-	b.pressed.connect(_ouvrir_fiche.bind(app, r, cote))
-	return b
 
 static func _icone_lieu(genre: String, couleur: Color = Charte.IVOIRE_2, taille: int = 20) -> Control:
 	return _centrer(C.icon(C.fixture_location_icon(genre), taille, couleur))
@@ -672,80 +649,10 @@ static func nation(app: Control) -> Control:
 	Visuel.marquer(page)
 	return page
 
-# ---------------------------------------------------------------- petite fenêtre du match (anthracite satiné)
+# ---------------------------------------------------------------- petite fenêtre du match (ui/fenetre_rencontre.gd)
 
 static func _fermer(app: Control) -> void:
-	var ancien := app.get_node_or_null("AgendaFenetre")
-	if ancien != null:
-		ancien.remove_from_group(PetiteFenetre.GROUPE)
-		app.remove_child(ancien)
-		ancien.queue_free()
-
-static func _fenetre(app: Control, titre: String, couleur: Color, remplir: Callable, cle_comp: String = "") -> void:
-	_fermer(app)
-	var calque := Control.new()
-	calque.name = "AgendaFenetre"
-	calque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	app.add_child(calque)
-	calque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var voile := ColorRect.new()
-	voile.name = "AgendaFenetreACote"
-	voile.color = Color(0, 0, 0, .45)
-	calque.add_child(voile)
-	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var fermer := func(): _fermer(app)
-	voile.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and e.pressed: fermer.call())
-	var centre := CenterContainer.new()
-	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	calque.add_child(centre)
-	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var cadre := PanelContainer.new()
-	cadre.name = "AgendaFenetreCadre"
-	cadre.custom_minimum_size.x = maxi(C.px(820), 600)
-	var satin = load("res://ui/contextual/match_menu_joueur.gd").style_satin(true)
-	satin.set_content_margin_all(C.px(24))
-	cadre.add_theme_stylebox_override("panel", satin)
-	centre.add_child(cadre)
-	var col := C.v(16)
-	cadre.add_child(col)
-	var tete := C.h(12)
-	col.add_child(tete)
-	var barre := ColorRect.new()
-	barre.color = couleur
-	barre.custom_minimum_size = Vector2(maxi(4, C.px(6)), C.px(34))
-	tete.add_child(_centrer(barre))
-	if not cle_comp.is_empty():
-		var titre_comp := _comp_ligne(app, cle_comp, titre.to_upper(), "", 30, 800, "AgendaFenetreCompetition", false)
-		titre_comp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		(titre_comp.get_node("CompetitionTagName") as Label).add_theme_font_override("font", Charte.TITRE_FICHE)
-		tete.add_child(titre_comp)
-	else:
-		var t := _t(titre.to_upper(), 30, Charte.IVOIRE, 800)
-		t.add_theme_font_override("font", Charte.TITRE_FICHE)
-		tete.add_child(t)
-	var croix := Visuel._pilule("✕", Charte.IVOIRE_2, fermer, "AgendaFenetreFermer", "", 20)
-	croix.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tete.add_child(croix)
-	remplir.call(col)
-	Visuel.marquer(calque)
-	PetiteFenetre.enregistrer(calque, fermer)
-
-static func _cote_fenetre(app: Control, r: Dictionary, cote: Dictionary, rang: String) -> Control:
-	var col := C.v(6)
-	C.fill(col)
-	var e := _embleme(r, cote, 72)
-	e.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(e)
-	var nom := _nom_lien(app, r, cote, 26)
-	if nom is Button: (nom as Button).alignment = HORIZONTAL_ALIGNMENT_CENTER
-	elif nom is Label: (nom as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(nom)
-	if not rang.is_empty():
-		var p := Visuel._puce(rang, Charte.MORAL, "trophy", 18)
-		p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		col.add_child(p)
-	return col
+	FenetreRencontre.retirer(app, "AgendaFenetre")
 
 static func _rang_mondial(app: Control, id: String) -> String:
 	var classement: Variant = app.model.get("international", {}).get("rankings")
@@ -754,73 +661,75 @@ static func _rang_mondial(app: Control, id: String) -> String:
 		if x is Dictionary and str(x.get("nation", "")) == id: return "N° %d mondial" % int(x.get("rank", 0))
 	return ""
 
+## Un côté du bandeau : nom, blason ou drapeau, rang mondial, et le lien vers sa fiche quand elle existe.
+static func _cote_fenetre(app: Control, r: Dictionary, cote: Dictionary, domicile: bool) -> Dictionary:
+	var nation := str(r.genre) == "nation"
+	var sortie := {"nom": str(cote.nom), "brut": cote.brut, "rang": _rang_mondial(app, str(cote.id)) if nation else "",
+		"lieu": "" if str(r.lieu_genre) == "neutral" else "Domicile" if domicile else "Extérieur"}
+	if nation: sortie.embleme = func(largeur: int): return _iv().nation_badge(cote.brut, largeur)
+	if not str(cote.id).is_empty() and app.navigation_controller.entity_available(_cible(r, cote)):
+		var b := Button.new()
+		b.name = "AgendaAdversaire_" + str(cote.id).validate_node_name()
+		b.accessibility_name = "Ouvrir la fiche · " + str(cote.nom)
+		b.tooltip_text = b.accessibility_name
+		b.pressed.connect(_ouvrir_fiche.bind(app, r, cote))
+		sortie.lien = b
+	return sortie
+
 static func _detail(app: Control, r: Dictionary) -> void:
-	_fenetre(app, str(r.comp_nom), r.couleur, func(col: VBoxContainer):
-		var ligne := C.h(12)
-		ligne.name = "AgendaDetailMatch"
-		col.add_child(ligne)
-		ligne.add_child(_cote_fenetre(app, r, r.dom, _rang_mondial(app, str(r.dom.id)) if str(r.genre) == "nation" else ""))
-		var centre := C.v(4)
-		centre.custom_minimum_size.x = C.px(190)
-		ligne.add_child(_centrer(centre))
-		if bool(r.joue):
-			var brut: Dictionary = r.brut
-			var sd := ""
-			if str(r.genre) == "club":
-				var s: Variant = brut.get("score")
-				if s is Array and (s as Array).size() == 2: sd = "%s – %s" % [GameSkin.n(s[0]), GameSkin.n(s[1])]
-			else:
-				var res: Dictionary = brut.get("result", {})
-				sd = "%s – %s" % [GameSkin.n(int(res.get("home", 0))), GameSkin.n(int(res.get("away", 0)))]
-			var score := _t(sd if not sd.is_empty() else "—", 52, Charte.IVOIRE, 800)
-			score.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
-			score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			centre.add_child(score)
+	var brut: Dictionary = r.brut
+	var club := str(r.genre) == "club"
+	var resultat: Dictionary = FenetreRencontre.resultat_de(app.model, brut) if club and bool(r.joue) else {}
+	var score: Array = []
+	var tries: Array = []
+	if bool(r.joue):
+		if club:
+			if brut.get("score") is Array: score = brut.score
+			tries = resultat.get("tries", [])
 		else:
-			var vs := _t(_heure_ou_vs(r), 44, Charte.IVOIRE_2, 800)
-			vs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			centre.add_child(vs)
-		var res_p := _resultat(r, false, 22)
-		res_p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		centre.add_child(res_p)
-		ligne.add_child(_cote_fenetre(app, r, r.ext, _rang_mondial(app, str(r.ext.id)) if str(r.genre) == "nation" else ""))
-		# Pastilles : date, lieu, phase, et ce que le moteur donne en plus.
-		var flux := HFlowContainer.new()
-		flux.name = "AgendaDetailPastilles"
-		flux.add_theme_constant_override("h_separation", C.px(10))
-		flux.add_theme_constant_override("v_separation", C.px(10))
-		col.add_child(flux)
-		flux.add_child(Visuel._puce(_jour_long(str(r.iso)) + (" · " + str(r.heure) if not str(r.heure).is_empty() else ""), Charte.IVOIRE, "calendar", 22))
-		var lieu := str(r.lieu) if not str(r.lieu).is_empty() else ""
-		var mot_lieu := _mot_lieu(str(r.lieu_genre))
-		var texte_lieu := (lieu if not lieu.is_empty() else mot_lieu) + (" · " + mot_lieu if not lieu.is_empty() and not mot_lieu.is_empty() and str(r.lieu_genre) != "home" else "")
-		if not texte_lieu.is_empty(): flux.add_child(Visuel._puce(texte_lieu, Charte.REPOS, C.fixture_location_icon(str(r.lieu_genre)), 22))
-		flux.add_child(Visuel._puce(str(r.phase), r.couleur, "trophy", 22))
-		var brut: Dictionary = r.brut
-		if str(r.genre) == "club": _pastilles_club(flux, brut)
-		else: _pastilles_nation(flux, brut, {str(r.dom.id): r.dom.nom, str(r.ext.id): r.ext.nom})
-		# Liens : la fiche adverse et la compétition.
-		var liens := C.h(10)
-		col.add_child(liens)
-		if str(r.genre) == "club":
-			var cible := {"kind": "competition", "id": str(r.comp_cle)}
-			if app.navigation_controller.entity_available(cible):
-				var k := Visuel._pilule("Classement", r.couleur, func():
-					_fermer(app)
-					app.navigation_controller.open_entity(cible), "AgendaDetailCompetition", "trophy", 20)
-				k.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
-				liens.add_child(k)
-		else:
-			var k := Visuel._pilule("Compétition", r.couleur, func():
+			var res: Dictionary = brut.get("result", {})
+			score = [int(res.get("home", 0)), int(res.get("away", 0))]
+			if res.get("homeTries") != null and res.get("awayTries") != null: tries = [int(res.homeTries), int(res.awayTries)]
+	var lieu := str(r.lieu)
+	var mot_lieu := _mot_lieu(str(r.lieu_genre))
+	if lieu.is_empty(): lieu = mot_lieu
+	elif str(r.lieu_genre) == "neutral": lieu += " · " + mot_lieu
+	# Liens : la compétition et, pour le club, le jour au calendrier.
+	var boutons: Array = []
+	if club:
+		var jour := {"kind": "date", "id": str(r.iso)}
+		if not str(r.iso).is_empty() and app.navigation_controller.entity_available(jour):
+			boutons.append(Visuel._pilule("Calendrier", Charte.IVOIRE, func():
 				_fermer(app)
-				var etat: Dictionary = app.management_ui.get("international_editions", {})
-				app.navigation_controller.open_entity({
-					"kind": "menu", "route": "Sélections", "section": "editions", "depuis_agenda": true,
-					"edition": {"year": _iv()._edition_year(r.edition), "edition": r.edition.id,
-						"page": 0, "pool": 0, "mode": etat.get("mode", 0)},
-				}), "AgendaDetailCompetition", "trophy", 20)
-			k.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
-			liens.add_child(k), str(r.comp_cle))
+				app.navigation_controller.open_entity(jour), "AgendaDetailCalendrier", "calendar", 20))
+		var cible := {"kind": "competition", "id": str(r.comp_cle)}
+		if app.navigation_controller.entity_available(cible):
+			boutons.append(Visuel._pilule("Classement", r.couleur, func():
+				_fermer(app)
+				app.navigation_controller.open_entity(cible), "AgendaDetailCompetition", "trophy", 20))
+	else:
+		var k := Visuel._pilule("Compétition", r.couleur, func():
+			_fermer(app)
+			var etat: Dictionary = app.management_ui.get("international_editions", {})
+			app.navigation_controller.open_entity({
+				"kind": "menu", "route": "Sélections", "section": "editions", "depuis_agenda": true,
+				"edition": {"year": _iv()._edition_year(r.edition), "edition": r.edition.id,
+					"page": 0, "pool": 0, "mode": etat.get("mode", 0)},
+			}), "AgendaDetailCompetition", "trophy", 20)
+		boutons.append(k)
+	FenetreRencontre.construire(app, {
+		"calque": "AgendaFenetre", "cadre": "AgendaFenetreCadre", "croix": "AgendaFenetreFermer", "match": "AgendaDetailMatch",
+		"flux": "AgendaDetailPastilles", "fermer": func(): _fermer(app),
+		"comp_nom": str(r.comp_nom), "couleur_comp": r.couleur, "logo": CompetitionTag.logo(str(r.comp_cle), app.model), "phase": str(r.phase),
+		"boutons": boutons, "dom": _cote_fenetre(app, r, r.dom, true), "ext": _cote_fenetre(app, r, r.ext, false),
+		"joue": bool(r.joue), "score": score, "attente": _heure_ou_vs(r), "code": str(r.code), "tries": tries,
+		"essais": FenetreRencontre.essais_de(app.model, resultat), "stats": resultat.get("stats", []),
+		"date": _jour_long(str(r.iso)) + (" · " + str(r.heure) if not str(r.heure).is_empty() else ""),
+		"lieu": lieu, "lieu_icone": C.fixture_location_icon(str(r.lieu_genre)),
+		"pastilles": func(flux: HFlowContainer):
+			if club: _pastilles_club(flux, brut)
+			else: _pastilles_nation(flux, brut, {str(r.dom.id): r.dom.nom, str(r.ext.id): r.ext.nom}),
+	})
 
 static func _heure_ou_vs(r: Dictionary) -> String:
 	return str(r.heure) if not str(r.heure).is_empty() else "contre"
@@ -841,8 +750,6 @@ static func _pastilles_club(flux: HFlowContainer, f: Dictionary) -> void:
 
 static func _pastilles_nation(flux: HFlowContainer, f: Dictionary, noms: Dictionary = {}) -> void:
 	var res: Variant = f.get("result")
-	if res is Dictionary and res.get("homeTries") != null and res.get("awayTries") != null:
-		flux.add_child(Visuel._puce("Essais %d – %d" % [int(res.homeTries), int(res.awayTries)], Charte.CONDITION, "ball", 20))
 	# Égalité départagée aux tirs au but (result.winnerId) : « (t.a.b.) » accolé au vainqueur (choix de Léo du 03/12/2026).
 	if res is Dictionary and res.get("winnerId") != null and int(res.get("home", 0)) == int(res.get("away", 0)):
 		var id := str(res.winnerId)

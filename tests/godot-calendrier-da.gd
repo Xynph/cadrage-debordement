@@ -1,7 +1,8 @@
 extends SceneTree
 # Classements (variante 1 « Tableau et rendez-vous à droite », décision de Léo du 20/11/2026), carrière Monde réelle :
 # tout ce qui ressemble à un lien en est un (club, rencontre, date, compétition, en-tête de colonne), aucune fenêtre ouverte
-# par un clic (la rencontre et les archives sont des sous-pages avec retour), au plus un aplat doré (Continuer le porte).
+# système ouverte par un clic (la rencontre est une fenêtre ardoise posée sur la page, les archives une sous-page avec
+# retour), au plus un aplat doré (Continuer le porte).
 const Flow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
 var app: Control
@@ -54,10 +55,10 @@ func fill_of(button: Button, state: String) -> Color:
 
 ## Charte finale : au plus un aplat doré (fond de bouton) par page, Continuer (coque) portant le sien ; les boutons de la
 ## page sont des pilules (rayon >= 999) ; aucun bouton visible sans effet.
-func check_buttons(label: String) -> void:
+func check_buttons(label: String, racine: Node = null) -> void:
 	var aplats := 0
 	var morts: Array[String] = []
-	for button: Button in page().find_children("*", "Button", true, false):
+	for button: Button in (page() if racine == null else racine).find_children("*", "Button", true, false):
 		if not button.is_visible_in_tree(): continue
 		var dore := false
 		for state in ["normal", "hover", "pressed"]:
@@ -67,6 +68,10 @@ func check_buttons(label: String) -> void:
 		if not button.disabled and button.mouse_filter != Control.MOUSE_FILTER_IGNORE and button.get_signal_connection_list("pressed").is_empty(): morts.append(str(button.name))
 	check(aplats == 0, label + " : aucun aplat doré dans la page, Continuer le porte seul (" + str(aplats) + ")")
 	check(morts.is_empty(), label + " : aucun bouton sans effet " + str(morts))
+
+## La fenêtre de la rencontre est posée sur l'application, au-dessus de la page.
+func fenetre(nom: String) -> Node:
+	return app.find_child(nom, true, false)
 
 func click(button: Button) -> void:
 	var nom := str(button.name)
@@ -153,28 +158,28 @@ func run() -> void:
 		await click(menu)
 	check_buttons("Classement")
 
-	# Une ligne du calendrier ouvre la rencontre (sous-page avec retour) ; Retour revient au classement.
+	# Une ligne du calendrier ouvre la rencontre (fenêtre avec fermeture) ; la croix revient au classement.
 	var fixtures := page().find_children("CalendarFixture_*", "Button", true, false)
 	check(not fixtures.is_empty(), "Le calendrier du club liste des rencontres")
 	if not fixtures.is_empty():
 		await click(fixtures[0])
-		check(app.route == "Classements" and app.management_ui.get("competition_page", {}).get("kind", "") == "fixture", "La rencontre s'ouvre en sous-page de Classements")
-		check(page() != null and page().find_child("CompetitionFixtureDetails", true, false) != null, "La page de la rencontre est affichée")
+		check(app.route == "Classements" and app.management_ui.get("competition_page", {}).get("kind", "") == "fixture", "La rencontre s'ouvre depuis Classements")
+		check(page() != null and fenetre("CompetitionFixtureDetails") != null, "La fenêtre de la rencontre est affichée")
 		# Gabarit du « Prochain rendez-vous » : deux plaques de clubs, chacune ouvre la fiche du club.
 		for side in ["home", "away"]:
-			var plate := page().find_child("FixtureClub_" + side, true, false) as Button
+			var plate := fenetre("FixtureClub_" + side) as Button
 			check(plate != null and plate.get_meta("entity_kind", "") == "club", "Rencontre : plaque du club (" + side + ") reliée à sa fiche")
-		check_buttons("Rencontre")
-		# Règle unique d'Échap : retour de la sous-page, jamais le menu de la carrière par-dessus.
+		check_buttons("Rencontre", fenetre("CompetitionFixtureDetails"))
+		# Règle unique d'Échap : la fenêtre se ferme, jamais le menu de la carrière par-dessus.
 		await escape()
 		check(app.route == "Classements" and not app.management_ui.has("competition_page") and page() != null and page().find_child("StandingsTableFrame", true, false) != null, "Échap sur la rencontre : le classement revient")
 		var rouvrir := page().find_children("CalendarFixture_*", "Button", true, false) if page() != null else []
 		if not app.management_ui.has("competition_page") and not rouvrir.is_empty(): await click(rouvrir[0])
-		var retour := page().find_child("CompetitionPageBack", true, false) as Button
-		check(retour != null, "Retour au classement présent")
+		var retour := fenetre("CompetitionPageBack") as Button
+		check(retour != null, "Croix de fermeture présente")
 		if retour != null:
 			await click(retour)
-			check(not app.management_ui.has("competition_page") and page().find_child("StandingsTableFrame", true, false) != null, "Retour : le classement revient")
+			check(not app.management_ui.has("competition_page") and fenetre("CompetitionFixtureDetails") == null and page().find_child("StandingsTableFrame", true, false) != null, "Croix : le classement revient")
 	# Archives : sous-page aussi.
 	# Une saison archivée (projection : les identifiants sont ceux des vrais clubs de la carrière) : le champion cité est un lien.
 	var league_rows: Array = app.model.leagues[0].get("rows", [])
@@ -225,11 +230,11 @@ func run() -> void:
 		app._navigate("Classements")
 		await settle(10)
 	# Onglet « Dans le monde » ou « Revue de presse » resté en mémoire (arrivée de « Continuer ») : une rencontre ouverte
-	# depuis le Calendrier rend le classement, par Échap comme par « Retour au classement ».
+	# depuis le Calendrier rend le Calendrier, par Échap comme par la croix.
 	# Rencontre ouverte par le premier cas, rouverte plus bas depuis « Dans le monde ».
 	var connue := ""
 	for onglet: String in ["monde", "revue"]:
-		for geste: String in ["Échap", "Retour au classement"]:
+		for geste: String in ["Échap", "Croix"]:
 			var cas := "Onglet « %s » mémorisé, %s depuis une rencontre du Calendrier" % [onglet, geste]
 			app.management_ui.competition.tab = onglet
 			app._navigate("Calendrier")
@@ -241,17 +246,17 @@ func run() -> void:
 			check(app.management_ui.get("competition_page", {}).get("kind", "") == "fixture", cas + " : la rencontre s'ouvre")
 			connue = str(app.management_ui.get("competition_page", {}).get("id", ""))
 			if geste == "Échap": await escape()
-			else: await mouse_click(page().find_child("CompetitionPageBack", true, false) as Button)
-			check(app.route == "Classements" and not app.management_ui.has("competition_page") and page().find_child("StandingsTableFrame", true, false) != null, cas + " : le classement revient (onglet " + str(app.management_ui.competition.tab) + ")")
+			else: await mouse_click(fenetre("CompetitionPageBack") as Button)
+			check(app.route == "Calendrier" and not app.management_ui.has("competition_page") and fenetre("CompetitionFixtureDetails") == null and not app.find_children("CalendarFixture_*", "Button", true, false).is_empty(), cas + " : le Calendrier revient (route " + app.route + ")")
 	# Rencontre ouverte depuis « Dans le monde » (affiches et actualités) : le retour rend l'onglet d'origine.
-	for geste: String in ["Échap", "Retour au classement"]:
+	for geste: String in ["Échap", "Croix"]:
 		app.management_ui.competition.tab = "monde"
 		app._navigate("Classements")
 		await settle(10)
 		check(load("res://ui/immersive08/competition_canvas.gd").open_target(app, "fixture", connue), "Depuis « Dans le monde » : la rencontre s'ouvre (" + geste + ")")
 		await settle(10)
 		if geste == "Échap": await escape()
-		else: await mouse_click(page().find_child("CompetitionPageBack", true, false) as Button)
+		else: await mouse_click(fenetre("CompetitionPageBack") as Button)
 		check(not app.management_ui.has("competition_page") and app.management_ui.competition.tab == "monde" and page().find_child("StandingsTableFrame", true, false) == null, "Depuis « Dans le monde », " + geste + " : on revient à « Dans le monde »")
 	app.management_ui.competition.tab = "league"
 	app._navigate("Classements")
