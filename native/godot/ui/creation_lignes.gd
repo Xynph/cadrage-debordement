@@ -252,7 +252,10 @@ static func _bouton_or(texte: String, action: Callable, id: String, actif: bool,
 static func etape1(app: Control, page: Control, row: HBoxContainer, ctx: Dictionary, screen: Vector2i) -> void:
 	var titre := page.find_child("CreationTitle", true, false) as Label
 	if titre != null: titre.add_theme_font_override("font", Charte.TITRE_FICHE)
-	_canvas()._dossier(app, row, ctx, screen)
+	# Porte « Créer mon club » : le panneau « Ton club » remplace celui du club choisi.
+	var creer: bool = _canvas().Porte.creer(app)
+	if creer: _canvas().Porte.panneau(app, row, ctx, screen)
+	else: _canvas()._dossier(app, row, ctx, screen)
 	var suite := row.find_child("CreationNext", true, false) as Button
 	if suite != null and not (ctx.selected as Dictionary).is_empty() and not suite.disabled: _ajuster_suite(suite)
 	var col := C.v(8)
@@ -260,7 +263,7 @@ static func etape1(app: Control, page: Control, row: HBoxContainer, ctx: Diction
 	C.fill(col, true)
 	row.add_child(col)
 	col.add_child(_barre_filtres(app, ctx))
-	var entetes := _entetes(app)
+	var entetes := _entetes(app, "LA PLACE DE" if creer else "")
 	# Une colonne : une ligne par club (nom gardé pour la recherche, les films et les tests).
 	var corps := GridContainer.new()
 	corps.name = "CreationClubGrid"
@@ -392,7 +395,7 @@ static func _barre_filtres(app: Control, ctx: Dictionary) -> Control:
 	return barre
 
 ## En-têtes triables : un clic trie (du plus fort au plus faible), un second clic inverse.
-static func _entetes(app: Control) -> Control:
+static func _entetes(app: Control, titre_club: String = "") -> Control:
 	var bande := PanelContainer.new()
 	bande.name = "CreationClubHeaders"
 	var s := Visuel._boite(Charte.BANDEAU_ENTETE, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
@@ -414,7 +417,8 @@ static func _entetes(app: Control) -> Control:
 		var actif := cle == tri
 		var b := Button.new()
 		b.name = "CreationSort_" + cle
-		b.text = str(col[0]) + ((" ▴" if inverse else " ▾") if actif else "")
+		var titre := titre_club if cle == "nom" and not titre_club.is_empty() else str(col[0])
+		b.text = titre + ((" ▴" if inverse else " ▾") if actif else "")
 		b.flat = true
 		b.clip_text = true
 		b.toggle_mode = true
@@ -688,33 +692,36 @@ static func _bloc_club(app: Control, parent: Node, selected: Dictionary, preferr
 	var col := _bloc(parent, "CreationOptionsClub", "Ton club")
 	var tete := C.h(14)
 	col.add_child(tete)
-	var ecusson: Control = _entry()._creation_crest(selected, C.px(84), preferred == "base")
+	# Club créé (porte « Créer mon club ») : son nom, sa ville, son stade, son blason et son année à la place du club repris.
+	var cree: Dictionary = _canvas().Porte.champ(app, int(selected.get("id", -1)), "club")
+	var ecusson: Control = load("res://ui/blason.gd").controle(cree.blason, C.px(84)) if not cree.is_empty() else _entry()._creation_crest(selected, C.px(84), preferred == "base")
 	ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tete.add_child(_centrer(ecusson))
 	var noms := C.v(0)
 	C.fill(noms)
 	_centrer(noms)
 	tete.add_child(noms)
-	var nom := C.label(G.club_name(selected).to_upper(), 34, Charte.IVOIRE, true, 400)
+	var nom := C.label((str(cree.nom) if not cree.is_empty() else G.club_name(selected)).to_upper(), 34, Charte.IVOIRE, true, 400)
 	nom.name = "CreationClubTitle"
 	nom.add_theme_font_override("font", Charte.TITRE_FICHE)
 	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nom.max_lines_visible = 2
 	noms.add_child(nom)
-	noms.add_child(_t(str(_entry()._territory(selected)), 18, Charte.IVOIRE_2, 600))
+	noms.add_child(_t(str(cree.ville) if not cree.is_empty() else str(_entry()._territory(selected)), 18, Charte.IVOIRE_2, 600))
 	var faits: Array = []
-	var stade := str(selected.get("stadium", "")).strip_edges()
+	var stade := str(cree.stade) if not cree.is_empty() else str(selected.get("stadium", "")).strip_edges()
 	if not stade.is_empty(): faits.append(["Stade", _t(stade, 19, Charte.IVOIRE, 700), "home"])
 	var p := _palier(selected)
 	if int(p.get("bas", -1)) >= 0: faits.append(["Niveau", _niveau_cellule(selected, 18), "star"])
 	var roster: Dictionary = selected.get("startingRoster", {}) if selected.get("startingRoster") is Dictionary else {}
 	if not roster.is_empty(): faits.append(["Joueurs", _t("%d · %d av. · %d arr." % [int(roster.get("forwards", 0)) + int(roster.get("backs", 0)), int(roster.get("forwards", 0)), int(roster.get("backs", 0))], 19, Charte.IVOIRE, 700), "people"])
 	if selected.has("cashMillions"): faits.append(["Trésorerie", _t(President.millions(float(selected.cashMillions)), 21, Charte.GAIN, 800), ""])
-	var defi := Defis.choix(app, int(selected.get("id", -1)))
+	var defi := Defis.choix(app, int(selected.get("id", -1))) if cree.is_empty() else {}
 	var but := str(defi.objectif) if not defi.is_empty() else str(selected.get("goal", "")).strip_edges()
 	if not but.is_empty(): faits.append(["Conseil", _puce(but, _conseil_couleur(but), "trophy", 17), ""])
 	var histoire: Dictionary = selected.get("history", {}) if selected.get("history") is Dictionary else {}
-	if histoire.has("founded"): faits.append(["Fondé", _t(str(int(histoire.founded)), 19, Charte.IVOIRE, 700), ""])
+	if not cree.is_empty(): faits.append(["Fondé", _t(str(int(cree.annee)), 19, Charte.IVOIRE, 700), ""])
+	elif histoire.has("founded"): faits.append(["Fondé", _t(str(int(histoire.founded)), 19, Charte.IVOIRE, 700), ""])
 	for i in faits.size(): _fait(col, "CreationClubFait_%d" % i, faits[i], i)
 
 static func _fait(parent: Node, id: String, fait: Array, i: int) -> void:

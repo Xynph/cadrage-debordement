@@ -2,7 +2,7 @@ extends RefCounted
 ## Onglet « Ton club · Identité » (maquette validée captures/personnalisation-20261207/creer-club.png, creer-club-1280.png,
 ## creer-club.html). À gauche le formulaire (nom, court, ville, fondé en, surnom, stade, deux couleurs) et « Prend la place
 ## de » (pays, division, liste des clubs, seule zone qui défile) ; à droite l'aperçu (blason, maillots, en match, stade, ce
-## qui est repris) ; « Fonder <nom> » forme le champ `clubCree` (management_ui.club_cree.fonde).
+## qui est repris) ; « Fonder <nom> » forme le champ `clubCree` (management_ui.club_cree.fonde) et mène à l'étape Carrière.
 ## Colonnes : seules les données du catalogue de création (Conseil, Trésorerie, Stade, Niveau) ; les places ne
 ## s'affichent que si le catalogue donne `stadiumCapacity`. Le rival vient de l'aperçu moteur (`club_preview`).
 const C = preload("res://ui/immersive08/components.gd")
@@ -126,7 +126,16 @@ static func fonder(app: Control, scene: Control) -> void:
 	var champ := Cadre.payload(app)
 	if champ.is_empty(): return
 	Cadre.etat(app).fonde = champ
-	_pied_etat(app, scene)
+	# Suite de la création : étape Carrière sur la place prise (porte « Créer mon club » ouverte : `_create` envoie
+	# `clubCree`). Le rôle « Sélection seule », refusé avec un club créé, revient à « Club ».
+	var club := Cadre.remplace(app)
+	app.management_ui["creation_porte"] = "creer"
+	app.club_division = str(club.get("division", app.club_division))
+	app.management_ui[Entry.CREATION_SELECTION] = int(club.id)
+	app.selected_club = int(club.id)
+	if str(app.management_ui.get("creation_role", "club")) == "nation": app.management_ui.creation_role = "club"
+	app.management_ui[Entry.CREATION_STEP] = "carriere"
+	app._render()
 
 static func retour(app: Control) -> void:
 	app.management_ui[Entry.CREATION_STEP] = "club"

@@ -1,6 +1,9 @@
 extends SceneTree
 ## Écran « Ton club · Identité » (ui/immersive08/creation_club_identite.gd, cadre creation_club.gd) :
-## - aucune entrée de la création n'y mène ; à 1280 × 720, 1920 × 1080 et 2560 × 1440 : sans défilement de page (seule la
+## - entrée par la porte « + Créer mon club » de l'étape Club (« Reprendre un club » par défaut) : panneau « Ton club »
+##   sans défilement aux trois tailles ; « Dessiner mon club » → Identité → Blason → Maillots → « Fonder » → Carrière →
+##   carrière réellement créée avec `meta.clubCree` ; la porte Reprendre crée une carrière sans `clubCree` ;
+## - à 1280 × 720, 1920 × 1080 et 2560 × 1440 : sans défilement de page (seule la
 ##   liste des clubs défile), sans coupe ni chevauchement, textes d'au moins 14 px ;
 ## - frappe au clavier et clics réels : champs, couleurs, pays, division, club remplacé, Au hasard, onglets, liens,
 ##   « Fonder » et « ← Club » ; le blason suit le nom, le sigle, l'année et les couleurs ;
@@ -11,6 +14,7 @@ const Cadre = preload("res://ui/immersive08/creation_club.gd")
 const Onglet = preload("res://ui/immersive08/creation_club_identite.gd")
 const Entry = preload("res://ui/entry_screens.gd")
 const Kit = preload("res://ui/creation_options/kit.gd")
+const G = preload("res://ui/carnet_skin.gd")
 const CLES := ["clubId", "nom", "sigle", "ville", "surnom", "annee", "stade", "color", "color2", "blason", "maillots"]
 const SAISIE := [["nom", "Morvelle XV"], ["sigle", "mxv"], ["ville", "Morvelle"], ["annee", "1907"], ["surnom", "Les Corsaires"], ["stade", "Stade des Ormeaux"]]
 
@@ -209,13 +213,136 @@ func shot(nom: String) -> void:
 
 # ---------------------------------------------------------------- parcours
 
-func sans_entree() -> void:
+## Porte « Créer mon club » de l'étape Club, à une taille : sans défilement de page, panneau entier, à côté de la liste.
+func porte(format: Vector2i) -> void:
+	var contexte := "porte Créer · %d × %d" % [format.x, format.y]
+	root.size = format
+	if graphique(): DisplayServer.window_set_size(format)
+	await create_timer(.2).timeout
+	Entry.begin_creation(app)
+	await settle(10)
+	if not await clic("CreationPorte_creer"): return
+	# Élite : l'aperçu reçu ici ne doit pas servir au test de frappe de l'Identité (clubs d'Accession).
+	await clic("CreationDivision_elite")
+	var choix: Array = (node("CreationClubGrid") as Container).get_children().filter(func(n: Node): return n is Button and n.is_visible_in_tree())
+	if choix.size() > 7: await clic(str(choix[7].name))
+	await taper("CreationPorteNom", "Morvelle XV")
+	var until := Time.get_ticks_msec() + 60000
+	while app.waiting and Time.get_ticks_msec() < until: await process_frame
+	await settle(10)
+	var scroll := app.entry_scroll as ScrollContainer
+	check(scroll != null and not scroll.get_v_scroll_bar().visible, "Page sans défilement · " + contexte)
+	var vue := root.get_visible_rect().grow(1)
+	var panneau := node("CreationPorteCreer")
+	var liste := node("CreationClubListColumn")
+	check(panneau != null and liste != null, "Panneau « Ton club » et liste des clubs · " + contexte)
+	if panneau == null or liste == null: return
+	check(vue.encloses(panneau.get_global_rect()) and vue.encloses(liste.get_global_rect()), "Panneau et liste entiers · " + contexte)
+	var voulu := panneau.get_combined_minimum_size()
+	check(panneau.size.x + 1 >= voulu.x and panneau.size.y + 1 >= voulu.y, "Panneau sans débord (%s pour %s) · %s" % [str(voulu.round()), str(panneau.size.round()), contexte])
+	check(not panneau.get_global_rect().grow(-1).intersects(liste.get_global_rect().grow(-1)), "Panneau et liste sans chevauchement · " + contexte)
+	for nom in ["CreationPorteBlason", "CreationPorteNom", "CreationPorteMaillots", "CreationPorteCarte", "CreationPorteChiffres", "CreationPorteDessiner", "CreationPorteGabi"]:
+		var c := node(nom)
+		check(c != null and c.is_visible_in_tree() and panneau.get_global_rect().grow(1).encloses(c.get_global_rect()) and c.size.y >= 12, "%s dans le panneau · %s" % [nom, contexte])
+	for n: Node in panneau.find_children("*", "Label", true, false):
+		var l := n as Label
+		if not l.is_visible_in_tree() or l.autowrap_mode != TextServer.AUTOWRAP_OFF or l.clip_text: continue
+		var large := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+		check(large <= l.size.x + 1.5, "Texte non coupé « %s » (%d pour %d) · %s" % [l.text, roundi(large), roundi(l.size.x), contexte])
+	check((node("CreationSort_nom") as Button).text.begins_with("LA PLACE DE"), "Colonne « La place de » · " + contexte)
+	await shot("porte-creer")
+	# L'écran Identité testé ensuite part sans club proposé ni aperçu gardé (comme avant l'entrée).
+	for k in [Entry.CREATION_SELECTION, Kit.PREVIEW_CACHE, Kit.PREVIEW_REQUESTED, "creation_porte"]: app.management_ui.erase(k)
+
+func attendre_carriere(contexte: String) -> void:
+	var until := Time.get_ticks_msec() + 300000
+	while (app.waiting or app.route == "Création") and Time.get_ticks_msec() < until:
+		for d: Node in app.find_children("*", "ConfirmationDialog", true, false):
+			if (d as Window).visible: (d as ConfirmationDialog).get_ok_button().pressed.emit()
+		for b: Node in app.find_children("*", "Button", true, false):
+			if b.is_visible_in_tree() and (b as Button).text.strip_edges().to_lower() == "confirmer": (b as Button).pressed.emit()
+		await process_frame
+	await settle(10)
+	check(app._has_career() and app.route != "Création", "Carrière créée · " + contexte)
+
+## Entrée « Créer mon club » : porte par défaut Reprendre ; Créer → Identité → Blason → Maillots → Fonder → Carrière →
+## une vraie carrière avec `meta.clubCree` ; puis Reprendre avec un brouillon en cours : carrière sans `clubCree`.
+func entree() -> void:
+	var contexte := "entrée %d × %d" % [taille.x, taille.y]
+	root.size = taille
+	if graphique(): DisplayServer.window_set_size(taille)
+	await create_timer(.2).timeout
 	Entry.begin_creation(app)
 	await settle(10)
 	check(node("CarnetCreation") != null and node("ClubCreeForm") == null, "Création ouverte sur le choix du club")
-	var entrees: Array = app.root_content.find_children("*", "BaseButton", true, false).filter(func(b: Node): return b is Button and "créer" in (b as Button).text.to_lower() and "club" in (b as Button).text.to_lower())
-	check(entrees.is_empty(), "Aucune entrée « Créer mon club » dans la création")
 	check(not Onglet.recevoir_apercu(app), "Sur « Choisir son club », l'aperçu reçu redessine toute la page (Président, Rivaux)")
+	var reprendre := node("CreationPorte_reprendre") as Button
+	var creer := node("CreationPorte_creer") as Button
+	check(reprendre != null and creer != null and reprendre.button_pressed and not creer.button_pressed, "Deux portes, « Reprendre un club » par défaut")
+	check(node("CreationDossierFrame") != null and node("CreationPorteCreer") == null, "Porte Reprendre : panneau du club habituel")
+	if creer == null: return
+	await shot("porte-reprendre")
+	await clic("CreationPorte_creer")
+	check(node("CreationPorteCreer") != null and node("CreationDossierFrame") == null and node("CreationClubGrid") != null, "Porte Créer : panneau « Ton club » et liste des clubs")
+	check(not (node("CreationPorteDessiner") as Button).disabled or (node("CreationPorteDessiner") as Button).text != "", "Bouton « Dessiner mon club »")
+	var lignes: Array = (node("CreationClubGrid") as Container).get_children().filter(func(n: Node): return n is Button and n.is_visible_in_tree())
+	var cible: Dictionary = lignes[mini(2, lignes.size() - 1)].get_meta("club")
+	await clic("CreationClub%d" % int(cible.id))
+	await taper("CreationPorteNom", "Morvelle XV")
+	check(str(etat().nom) == "Morvelle XV" and int(etat().clubId) == int(cible.id), "Nom et place du club créé · " + contexte)
+	check((node("CreationPorteCarte").find_child("CreationPorteCarteNom", true, false) as Label).text == G.club_name(cible).to_upper(), "« Prend la place de » le club choisi · " + contexte)
+	if not await clic("CreationPorteDessiner"): return
+	check(str(app.management_ui.get(Entry.CREATION_STEP)) == "club_cree" and node("ClubCreeForm") != null, "« Dessiner mon club » ouvre l'Identité · " + contexte)
+	check((node("ClubCreeId_nom") as LineEdit).text == "Morvelle XV" and int(etat().clubId) == int(cible.id) and node("ClubCreeClub_%d" % int(cible.id)) != null and node("ClubCreeClub_%d" % int(cible.id)).get_meta("choisi"), "Nom saisi et place déjà choisie · " + contexte)
+	await shot("identite-depuis-porte")
+	for s: Array in SAISIE.slice(1): await taper("ClubCreeId_" + s[0], s[1])
+	if await clic("ClubCreeOnglet_blason"): await clic("ClubCreeForme_moderne")
+	if await clic("ClubCreeOnglet_maillots"): check(node("ClubCreeForm") == null, "Onglet Maillots ouvert · " + contexte)
+	await clic("ClubCreeOnglet_identite")
+	check(fonder_actif(), "« Fonder » actif · " + contexte)
+	await clic("ClubCreeFonder")
+	check(str(app.management_ui.get(Entry.CREATION_STEP)) == "carriere" and node("CreationStart") != null, "« Fonder » mène à l'étape Carrière · " + contexte)
+	var titre := node("CreationClubTitle") as Label
+	check(titre != null and titre.text == "MORVELLE XV", "Étape Carrière au nom du club créé (%s) · %s" % [titre.text if titre != null else "—", contexte])
+	# Aller-retour par la porte Reprendre : le brouillon reste.
+	await clic("CreationBackToClubs")
+	await clic("CreationPorte_reprendre")
+	check(node("CreationDossierFrame") != null, "Retour à Reprendre · " + contexte)
+	await clic("CreationPorte_creer")
+	check((node("CreationPorteNom") as LineEdit).text == "Morvelle XV" and str(etat().stade) == "Stade des Ormeaux", "Brouillon gardé à la porte Créer · " + contexte)
+	await clic("CreationPorteDessiner")
+	await clic("ClubCreeFonder")
+	if not await clic("CreationStart"): return
+	await attendre_carriere(contexte + " · club créé")
+	var meta: Dictionary = app.model.get("meta", {})
+	check(meta.get("clubCree") is Dictionary and str(meta.clubCree.get("nom")) == "Morvelle XV" and int(meta.clubCree.get("clubId", -1)) == int(cible.id), "Carrière créée avec meta.clubCree (%s) · %s" % [str(meta.get("clubCree", "absent")).left(120), contexte])
+	check(str(app.model.get("club", {}).get("name", "")) == "Morvelle XV", "Le club de la carrière est le club créé (%s) · %s" % [str(app.model.get("club", {}).get("name", "")), contexte])
+	# Nouvelle création : brouillon commencé à la porte Créer, puis Reprendre : aucune trace de clubCree.
+	# La carrière neuve s'ouvre sur l'accueil du président (la navigation attend) : nouveau profil vide.
+	app.queue_free()
+	app = null
+	for frame in 5: await process_frame
+	var profil := OS.get_environment("CD_GODOT_DATA_DIR").path_join("reprise")
+	DirAccess.make_dir_recursive_absolute(profil)
+	OS.set_environment("CD_GODOT_DATA_DIR", profil)
+	await demarrer()
+	Entry.begin_creation(app)
+	await settle(10)
+	check(node("CreationPorte_creer") != null and not app._has_career(), "Création rouverte sur un profil vide · " + contexte)
+	await clic("CreationPorte_creer")
+	await taper("CreationPorteNom", "Morvelle XV")
+	check(str(etat().get("nom", "")) == "Morvelle XV", "Brouillon commencé · " + contexte)
+	await clic("CreationPorte_reprendre")
+	if node("CreationClubGrid") == null: return
+	lignes = (node("CreationClubGrid") as Container).get_children().filter(func(n: Node): return n is Button and n.is_visible_in_tree())
+	var repris: Dictionary = lignes[0].get_meta("club")
+	await clic("CreationClub%d" % int(repris.id))
+	await clic("CreationNext")
+	check(node("CreationStart") != null and (node("CreationClubTitle") as Label).text == G.club_name(repris).to_upper(), "Reprendre : étape Carrière du club repris · " + contexte)
+	if not await clic("CreationStart"): return
+	await attendre_carriere(contexte + " · club repris")
+	meta = app.model.get("meta", {})
+	check(not meta.has("clubCree") and str(app.model.get("club", {}).get("name", "")) == G.club_name(repris), "Reprendre : carrière sans clubCree (%s) · %s" % [str(app.model.get("club", {}).get("name", "")), contexte])
 
 func ecran(format: Vector2i) -> void:
 	var contexte := "%d × %d" % [format.x, format.y]
@@ -302,10 +429,8 @@ func ecran(format: Vector2i) -> void:
 	check((node("ClubCreeOnglet_maillots") as Button).disabled != Cadre.ouvert("maillots"), "Onglet Maillots selon son module · " + contexte)
 	mise_en_page(contexte + " · blason refait")
 	await shot("identite-blason")
-	# Fonder.
-	if await clic("ClubCreeFonder"):
-		check(etat().get("fonde") is Dictionary and etat().fonde == Cadre.payload(app), "« Fonder » forme le champ clubCree · " + contexte)
-		check((node("ClubCreeFonder") as Button).disabled, "« Fonder » une seule fois · " + contexte)
+	# « Fonder » (parcours jusqu'à la carrière : entree()).
+	check(fonder_actif() and not Cadre.payload(app).is_empty(), "« Fonder » prêt, champ clubCree formé · " + contexte)
 	# Au hasard : couleurs et club.
 	var avant := [etat().color, etat().color2, etat().clubId]
 	if await clic("ClubCreeHasard"):
@@ -332,20 +457,24 @@ func mise_en_page_longue(contexte: String) -> void:
 		check(p != null and vue.encloses(p.get_global_rect()) and p.size.x + 1 >= p.get_combined_minimum_size().x and p.size.y + 1 >= p.get_combined_minimum_size().y, "%s tient · %s" % [nom, contexte])
 	check(not node("ClubCreeGabi").get_global_rect().intersects(node("ClubCreePied").get_global_rect()), "Gabi et boutons séparés · " + contexte)
 
-func run() -> void:
-	var demande := OS.get_environment("CD_CLUB_TAILLE")
-	if "x" in demande: taille = Vector2i(int(demande.get_slice("x", 0)), int(demande.get_slice("x", 1)))
-	root.size = taille
-	if graphique(): DisplayServer.window_set_size(root.size)
+func demarrer() -> void:
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
 	var until := Time.get_ticks_msec() + 120000
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
 	check(not app.model.is_empty(), "Application et catalogue réels prêts")
-	await sans_entree()
+
+func run() -> void:
+	var demande := OS.get_environment("CD_CLUB_TAILLE")
+	if "x" in demande: taille = Vector2i(int(demande.get_slice("x", 0)), int(demande.get_slice("x", 1)))
+	root.size = taille
+	if graphique(): DisplayServer.window_set_size(root.size)
+	await demarrer()
 	for format: Vector2i in ([taille] if not capture_dir.is_empty() else [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]):
+		await porte(format)
 		await ecran(format)
+	await entree()
 	var clubs: Array = app.pack_manager.creation_catalogue().map(func(c: Dictionary): return {"id": int(c.id), "name": c.name, "stadium": c.get("stadium", "")})
 	print("CLUB_CREE ", JSON.stringify({"champ": champ_final, "clubs": clubs}))
 	print("CLUB_IDENTITE ", JSON.stringify({"checks": checks, "failures": failures}))
