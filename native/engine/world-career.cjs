@@ -404,6 +404,77 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   if(final){state.champion=final.winner;state.finalist=final.pair.find(id=>id!==final.winner);state.phase='ended';}
   else state.phase=phases.find(phase=>s.worldMode.fixtures.some(f=>f.competitionId===id&&f.phase===phase&&!s.history.some(r=>r.fixtureId===f.id)))||phases[0];
  }
+ // Phases finales d'une compétition pour le tableau de l'écran (world-phases.cjs) : lecture seule, aucun tirage. Mêmes
+ // fonctions de règlement, mêmes têtes de série et mêmes dates que la création réelle des affiches (planStages).
+ function phaseSpec(s,id){
+  const w=s.worldMode,cup=CUPS.includes(id),l=cup?w.europe[id]:w.leagues[id];
+  if(!l)return null;
+  const records=s.history.filter(r=>r.competitionId===id&&r.phase!=='league'&&r.phase!=='pool');
+  const installed=w.fixtures.filter(f=>f.competitionId===id&&f.phase!=='league'&&f.phase!=='pool');
+  const standing=leagueId=>{const table=rows(s,leagueId);return table.some(r=>r.played>0)?table:null;};
+  const windows=lnrOpening(s)?lnrCalendar.playoffs[id]:null;
+  const dates=windows?Object.fromEntries(Object.entries(windows).map(([phase,window])=>[phase,window[0]])):
+   s.season===1?REG.initialKnockoutDates?.[id]:undefined;
+  const count=cup?16:id==='prem'?4:id==='urc'?8:japanLeague(id)&&id!==JP.leagues[0]?0:6;
+  const phases=cup?['r16','quarter','semi','final']:id==='srp'?SRP.phases:id==='urc'?['quarter','semi','final']:id==='prem'?['semi','final']:
+   champLeague(id)||(japanLeague(id)&&id===JP.leagues[0])?['quarter','semi','final']:japanLeague(id)?[]:['barrage','semi','final'];
+  const build=(phase,seeds,results)=>
+   id==='srp'?SRP.knockoutFixtures({competitionId:id,season:srpSeason(s),seeds,phase,results,...srpOptions}):
+   japanLeague(id)?JP.knockout({year:japanYear(s),anchor:japanAnchor(s),seeds,phase,results}):
+   nationallyMutable(id)?N.knockoutFixtures({phase,seeds,results,...nationaleOptions(s)}):
+   champLeague(id)?CH.knockoutFixtures({phase,seeds,results,...champOptions(s)}):
+   C.knockoutFixtures({competitionId:id,season:2026+s.season-1,seeds,phase,results,dates});
+  const spec={id,kind:cup?'cup':'league',formKey:[id,s.season,lnrOpening(s)?1:0].join(':'),count,phases,build,records,installed,
+   seeds:l.seeds?.length?l.seeds.slice():null,champion:l.champion??null,projected:null,table:null,cut:null,marks:[],ties:phaseTies(s,id,standing)};
+  if(cup){
+   const tables=cupTables(s,id);
+   if(tables.some(t=>t.some(r=>r.played>0))){
+    const order=cupId=>w.draws['pool:'+cupId]?.ranks;
+    const elite=C.poolQualifiers({competitionId:'champions',tables:cupTables(s,'champions'),drawOrder:order('champions')});
+    const mine=id==='champions'?elite:C.poolQualifiers({competitionId:id,tables,transfers:elite.transfers,drawOrder:order(id)});
+    const seeds=spec.seeds||mine.qualifiers.map(r=>r.clubId),inside=new Set(seeds);
+    spec.projected=seeds;
+    const points=tables.flat().map(r=>({clubId:r.clubId,points:r.points}));
+    spec.cut={points,lastIn:Math.min(...points.filter(r=>inside.has(r.clubId)).map(r=>r.points)),
+     firstOut:Math.max(0,...points.filter(r=>!inside.has(r.clubId)).map(r=>r.points))};
+   }
+   return spec;
+  }
+  const table=standing(id);
+  if(table){
+   spec.table=table.map(r=>({clubId:r.clubId,points:r.points,played:r.played}));
+   spec.projected=table.map(r=>r.clubId);
+   // Paliers : les exemptés du premier tour (deux premiers d'un tableau à six), puis la dernière place qualifiée.
+   spec.marks=count===6?[2,6]:count?[count]:[2];
+  }
+  return spec;
+ }
+ // Rencontres hors tableau : barrages entre divisions et petite finale japonaise. Réelles dès que le moteur les publie,
+ // sinon annoncées avec le classement du jour (camp `null` tant qu'il dépend d'une finale à jouer).
+ function phaseTies(s,id,standing){
+  const w=s.worldMode,ties=[];
+  const side=(clubId,league,rank=null)=>({clubId:clubId??null,league,rank});
+  const played=f=>{const r=s.history.find(r=>r.fixtureId===f.id);return{fixtureId:f.id,homeId:f.homeId,date:f.date??f.simulationDate??f.dateWindow?.[0]??null,score:r?r.score.slice():null,winner:r?.winner??null};};
+  const rankIn=(table,clubId)=>table?table.findIndex(r=>r.clubId===clubId)+1||null:null;
+  const barrage=(kind,competitionId,homeLeague,awayLeague,awayRank)=>{
+   const f=w.fixtures.find(f=>f.competitionId===competitionId),away=standing(awayLeague);
+   const home=f?f.homeId:w.leagues[homeLeague]?.finalist??null,visitor=f?f.awayId:away?.[awayRank-1]?.clubId??null;
+   ties.push({kind,legs:f?[played(f)]:[],home:side(home,homeLeague),away:side(visitor,awayLeague,f?rankIn(away,visitor):awayRank),winner:f?played(f).winner:null});
+  };
+  if(id==='elite'||id==='accession')barrage('access','access','accession','elite',13);
+  if(N&&(id==='accession'||id===N.LEAGUE))barrage('access-nationale',N.ACCESS,N.LEAGUE,'accession',15);
+  if(japanLeague(id)){
+   const [one,two]=JP.leagues,upper=standing(one),lower=standing(two);
+   const pairs=w.japan?.pairs??[0,1].map(i=>({upperId:upper?.[10+i]?.clubId??null,lowerId:lower?.[1-i]?.clubId??null,upperRank:11+i,lowerRank:2-i}));
+   pairs.forEach((p,i)=>{
+    const legs=w.fixtures.filter(f=>f.competitionId===JP.promotionId&&[f.homeId,f.awayId].includes(p.upperId)).map(played);
+    ties.push({kind:'promotion',legs,home:side(p.upperId,one,p.upperRank),away:side(p.lowerId,two,p.lowerRank),winner:w.japan?.outcomes?.[i]?.winner??null});
+   });
+   const bronze=id===one&&w.fixtures.find(f=>f.competitionId===one&&f.phase==='third-place');
+   if(bronze)ties.push({kind:'third-place',legs:[played(bronze)],home:side(bronze.homeId,one),away:side(bronze.awayId,one),winner:played(bronze).winner});
+  }
+  return ties;
+ }
  function appendJapan(s,allowDraw){
   const w=s.worldMode,[one,two]=JP.leagues;
   const complete=id=>w.fixtures.filter(f=>f.competitionId===id&&f.phase==='league').every(f=>s.history.some(r=>r.fixtureId===f.id));
@@ -1062,5 +1133,5 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   };
  }
  // Aliases prevent named inner functions shadowing the globals they replace.
- return Object.freeze({active,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
+ return Object.freeze({active,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
 };

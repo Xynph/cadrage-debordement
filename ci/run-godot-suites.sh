@@ -139,6 +139,8 @@ declare -A suite_limits=(
   [tests/godot-club-records.cjs]=900
   [tests/godot-club-legendes.cjs]=900
   [tests/godot-club-devenus.cjs]=900
+  # Phases finales : carrière Monde (8 semaines) côté Node puis le vrai écran sur 11 compétitions ; 108 s en local (07/12).
+  [tests/godot-phases.cjs]=600
 )
 # Suites INFORMATIVES : exécutées et journalisées, mais un échec n'empêche pas le job (avertissement + ligne
 # « informatif » dans le résumé). Une suite n'y reste que tant qu'elle est instable ; à retirer dès qu'elle est stabilisée.

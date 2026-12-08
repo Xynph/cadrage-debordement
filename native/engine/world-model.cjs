@@ -201,6 +201,10 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
    league.openingDate=first?.date??null;
    league.openingKickoffLocal=first?.kickoffLocal??null;
    withZones(league);
+   league.bracket=CDWorldPhases.tableau(W.phaseSpec(S,league.id),S.club);
+   // Clubs du tableau absents de ce classement (barrages entre divisions, reversés de coupe).
+   const cites=[...league.bracket.stages.flatMap(t=>t.matches.flatMap(x=>x.sides)),...league.bracket.ties.flatMap(t=>[t.home,t.away])];
+   league.bracket.clubs=[...new Set(cites.map(x=>x.clubId).filter(id=>id!==null&&!league.rows.some(r=>r.id===id)))].map(clubSummary);
   }
   const venue=f=>fixtureVenue(f,S.season,S.clubs);
   m.calendar=S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>{const r=confirmedResult?.worldContext.id===f.id?confirmedResult:S.history.find(r=>r.fixtureId===f.id);return{id:f.id,label:(R.leagues.find(l=>l.id===f.competitionId)?.name||names[f.competitionId]||f.competitionId)+' · '+(f.phase==='league'||f.phase==='pool'?'J'+(f.round+1):f.phase==='promotion'?'Manche '+f.leg:phaseLabels[f.phase]||(f.competitionId==='champ'?champPhases[f.phase]:null)||f.phase),week:f.week,date:f.date,home:clubSummary(f.homeId),away:clubSummary(f.awayId),score:r?.score||null,played:!!r,phase:f.phase,leagueId:f.competitionId,competitionId:f.competitionId,neutral:f.neutral,competitionRound:f.round,venue:venue(f),winner:r?.winner??null,...dateProof(f)};}).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
