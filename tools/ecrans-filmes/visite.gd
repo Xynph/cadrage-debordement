@@ -190,6 +190,11 @@ const EXTRAS := [
 const EN_DIRECT := [
 	## Entracte 2D d'un vrai match arrêté à la mi-temps (horloge Éclair, aucun temps fort : le match y va vite).
 	{"id": "entracte", "libelle": "Entracte 2D (mi-temps)", "type": "direct", "entracte": true},
+	## Fenêtre des statistiques de match par-dessus l'entracte (présentation : CD_VARIANTE_STATS ; onglets de la variante a).
+	{"id": "stats-match", "libelle": "Match · statistiques (mêlée)", "type": "direct", "entracte": true, "stats": "melee"},
+	{"id": "stats-match-touche", "libelle": "Match · statistiques (touche)", "type": "direct", "entracte": true, "stats": "touche"},
+	{"id": "stats-match-pied", "libelle": "Match · statistiques (jeu au pied)", "type": "direct", "entracte": true, "stats": "pied"},
+	{"id": "stats-match-rucks", "libelle": "Match · statistiques (rucks)", "type": "direct", "entracte": true, "stats": "rucks"},
 	{"id": "direct", "libelle": "Match en direct", "type": "direct"},
 	## Planches FM27 (n° 34-35) : entracte 2D puis boutons pressés dans l'ordre (noms de nœuds, « * » final : préfixe).
 	{"id": "fm-direct-1", "libelle": "Planche FM27 · direct, étape 1", "type": "direct", "entracte": true, "fm": 1},
@@ -1718,9 +1723,16 @@ func ouvrir_en_direct(ecran: Dictionary) -> Dictionary:
 	if str(ecran.type) == "direct":
 		if is_instance_valid(equipe) and equipe.visible: equipe.fermer(false)
 		if bool(ecran.get("entracte", false)):
+			if vue.has_method("fermer_fenetre"): vue.fermer_fenetre()
 			var r: Dictionary = await ouvrir_entracte()
 			if int(ecran.get("fm", 0)) > 0 and str(r.get("statut", "")) == "ok": await presser_fm(int(ecran.fm))
+			if ecran.has("stats") and str(r.get("statut", "")) == "ok":
+				vue = surface()
+				if vue == null or not vue.has_method("ouvrir_fenetre_stats_detail"): return {"statut": "indisponible", "note": "fenêtre des statistiques absente"}
+				vue.ouvrir_fenetre_stats_detail(str(ecran.stats))
+				await stabiliser()
 			return r
+		if vue.has_method("fermer_fenetre"): vue.fermer_fenetre()
 		await stabiliser()
 		return {"statut": "ok"}
 	if not is_instance_valid(equipe) or not vue.has_method("ouvrir_equipe"): return {"statut": "indisponible", "note": "fenêtre Équipe absente"}

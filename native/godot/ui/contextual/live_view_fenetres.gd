@@ -283,6 +283,35 @@ func fermer_fenetre() -> void:
 			if fermer is Callable and (fermer as Callable).is_valid(): (fermer as Callable).call()
 			return
 
+# --- Statistiques en direct (PROTOTYPE, données de démonstration) -------------------------------------------------
+
+## Grande fenêtre des statistiques par-dessus le match (✕, Échap, clic à côté). Présentation : CD_VARIANTE_STATS (a, b, c).
+func ouvrir_fenetre_stats_detail(onglet: String = "") -> void:
+	var live := _live()
+	var teams: Array = live.get("teams", [])
+	if teams.size() < 2: return
+	var direct: Dictionary = live.get("direct", {}) if live.get("direct") is Dictionary else {}
+	var camp := int(direct.get("camp", 0))
+	var nous := camp if camp in [0, 1] else 0
+	var Stats: Script = load("res://ui/contextual/match_stats_detail.gd")
+	var clubs: Array = []
+	var teintes: Array = []
+	for k in 2:
+		var club: Dictionary = _club_complet(teams[nous if k == 0 else 1 - nous])
+		clubs.append(str(S.G.identity(club).get("abbr", club.get("abbr", S.G.club_name(club)))))
+		var brute: Color = Charte.club_trait(_couleur_club(club, k))
+		# Couleurs franches : la teinte du club, plus saturée et plus claire.
+		teintes.append(Color.from_hsv(brute.h, maxf(brute.s, .72), maxf(brute.v, .82)) if brute.s > .15 else brute)
+	# Couleurs trop proches : l'adversaire passe en bleu franc.
+	if Vector3(teintes[0].r - teintes[1].r, teintes[0].g - teintes[1].g, teintes[0].b - teintes[1].b).length() < 0.35: teintes[1] = Color("55a6ee")
+	var minute := str(direct.get("horlogeMontree", "")).get_slice(":", 0).replace("′", "").replace("’", "").replace("'", "").strip_edges()
+	var fond := _ouvrir_fenetre(Stats.NOM, "", Stats.LARGEUR, Stats.HAUTEUR)
+	var variante := OS.get_environment("CD_VARIANTE_STATS").to_lower()
+	Stats.construire(fond, Stats.donnees(live, nous, teintes, clubs, minute + "’" if not minute.is_empty() else "%d’" % int(live.get("minute", 0))), variante if variante in ["a", "b", "c"] else "a", onglet)
+	# La croix reste au-dessus du contenu.
+	var croix := fond.find_child(Stats.NOM + "Fermer", false, false)
+	if croix != null: fond.move_child(croix, -1)
+
 # --- Idée FM27 n° 33 : consignes en petite fenêtre, le match continue derrière ------------------------------------
 
 ## Ouvre la petite fenêtre des consignes (sans pause) ; `envoyer(axe, valeur)` demande un cran, qui part au
