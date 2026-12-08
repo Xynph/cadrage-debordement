@@ -69,7 +69,7 @@ function factory(){
  function xvType(club){
   const taken=new Set(),xv=[];
   for(let slot=0;slot<15;slot++){
-   const best=club.players.filter(p=>!p.injury&&!taken.has(p.id)&&eligibleAt(p,slot)).sort((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1))[0];
+   const best=club.players.filter(p=>!p.injury&&!(Number(p.suspension)>0)&&!taken.has(p.id)&&eligibleAt(p,slot)).sort((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1))[0];
    xv.push(best?best.id:null);if(best)taken.add(best.id);
   }
   return xv;
@@ -149,7 +149,8 @@ function factory(){
   const remplaces=new Set(titulaires.map(x=>[empreinte(cle+'|remplace|'+x),x]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1)).slice(0,entres.length).map(([,x])=>x));
   return [...titulaires.map(x=>[x,remplaces.has(x)?55+Math.floor(empreinte(cle+'|minutes|'+x)*16):80]),...entres.map(x=>[x,10+Math.floor(empreinte(cle+'|minutes|'+x)*16)])];
  }
- const etatDe=p=>Number(p.injury)>0?'blesse':(Number.isFinite(p.condition)?p.condition:100)>=REGLES.etat.frais?'frais':(Number.isFinite(p.condition)?p.condition:100)>=REGLES.etat.entame?'entame':'use';
+ // Ordre : blessé, suspendu, puis la condition.
+ const etatDe=p=>Number(p.injury)>0?'blesse':Number(p.suspension)>0?'suspendu':(Number.isFinite(p.condition)?p.condition:100)>=REGLES.etat.frais?'frais':(Number.isFinite(p.condition)?p.condition:100)>=REGLES.etat.entame?'entame':'use';
  const cleRetour=(camp,pid)=>camp.nation+'/'+camp.competitionId+'/'+camp.through+'/'+pid;
  function retours(s){
   const t=today(s);if(!t)return [];
@@ -169,10 +170,10 @@ function factory(){
      if(m){minutes+=m[1];matchs++;}
     }
     const b=st(s)?.blessures?.[pid],enSelection=!!b&&b.date>=camp.from&&b.date<=camp.through&&Number(p.injury)>0;
-    const cle=cleRetour(camp,pid);
+    const cle=cleRetour(camp,pid),dispo=apte(s,p,nextFixture(s)?.date??t);
     out.set(pid,{id:pid,name:p.name,pos:p.pos,nation:camp.nation,competitionId:camp.competitionId,retour,cle,minutes,matchs,
      etat:etatDe(p),condition:Math.round(Number.isFinite(p.condition)?p.condition:100),blesseEnSelection:enSelection,semaines:Number(p.injury)||0,
-     choix:st(s)?.retours?.[cle]??null,choixPossibles:Number(p.injury)>0?['repos']:['xv','banc','repos']});
+     suspension:Number(p.suspension)||0,choix:st(s)?.retours?.[cle]??null,choixPossibles:dispo?['xv','banc','repos']:['repos']});
    }
   }
   return [...out.values()].sort((a,b)=>(a.retour<b.retour?1:a.retour>b.retour?-1:0)||(a.id<b.id?-1:1));
@@ -187,6 +188,8 @@ function factory(){
    const option=club.players.filter(q=>!pris.has(q.id)&&(q.age||18)>=18&&apte(s,q,f?.date)&&eligibleAt(q,now)).sort((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1))[0];
    setSlot(s,now,option?option.id:null);return;
   }
+  // Jamais un joueur inapte (blessé, suspendu, retenu) sur la feuille.
+  check(apte(s,p,nextFixture(s)?.date??today(s)),p.name+' n’est pas disponible');
   const range=choix==='xv'?[0,15]:[15,23];
   if(now>=range[0]&&now<range[1])return;
   const avant=(st(s)?.relais||[]).filter(r=>r.sortant===p.id).map(r=>r.slot).find(k=>k>=range[0]&&k<range[1]&&eligibleAt(p,k));
@@ -313,7 +316,7 @@ function factory(){
   if(command==='doublon_retour'){
    const r=retours(s).find(x=>x.id===payload?.playerId);
    check(r,'ce joueur ne revient pas de sélection');
-   check(r.choixPossibles.includes(payload.choix),r.etat==='blesse'?'un blessé ne peut que souffler':'choix inconnu');
+   check(r.choixPossibles.includes(payload.choix),r.etat==='blesse'?'un blessé ne peut que souffler':r.choixPossibles.length===1?'un joueur indisponible ne peut que souffler':'choix inconnu');
    const p=s.clubs[s.club].players.find(q=>q.id===r.id);
    placer(s,p,payload.choix);
    const x=ensure(s);x.retours[r.cle]=payload.choix;

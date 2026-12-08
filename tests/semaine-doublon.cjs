@@ -103,20 +103,20 @@ test('relais choisi à l’avance : posé seulement la semaine de son match', ()
 test('bilan de retour : minutes, état, XV / banc / repos, blessé en sélection', () => {
  const h = world();
  const ids = JSON.parse(h.run(`JSON.stringify((()=>{const club=S.clubs[S.club];const all=club.players.map(p=>p.id);
-  const a=S.lineup.find(Boolean),b=S.lineup.filter(Boolean)[1],c=club.players.find(p=>![...S.lineup,...S.reserves].includes(p.id)&&!p.injury&&p.age>=18).id;
+  const a=S.lineup.find(Boolean),b=S.lineup.filter(Boolean)[1],d=S.lineup.filter(Boolean)[2],c=club.players.find(p=>![...S.lineup,...S.reserves].includes(p.id)&&!p.injury&&!p.suspension&&p.age>=18).id;
   const others=Array.from({length:20},(_,i)=>'renfort-'+i);
-  S.national.career.callups.push({nation:'FRA',competitionId:'x',from:shift(today,-9),through:shift(today,-1),playerIds:[a,b,c]});
+  S.national.career.callups.push({nation:'FRA',competitionId:'x',from:shift(today,-9),through:shift(today,-1),playerIds:[a,b,c,d]});
   S.national.career.appearances.push({fixtureId:'test-1',date:shift(today,-3),nation:'FRA',playedIds:[a,b,...others.slice(0,13),c,...others.slice(13,17)],completed:true});
   S.national.career.appearances.push({fixtureId:'test-0',date:shift(today,-12),nation:'FRA',playedIds:[a,...others.slice(0,14)],completed:true});
   const P=id=>club.players.find(p=>p.id===id);
-  P(a).condition=90;P(c).condition=60;P(b).injury=3;
+  P(a).condition=90;P(c).condition=60;P(b).injury=3;P(d).injury=0;P(d).suspension=2;
   SD.noterBlessures(S,{fixtureId:'test-1',nation:'FRA',date:shift(today,-3)},[{id:b,semaines:3}]);
-  return {a,b,c,seed:S.national.career.seed};})())`));
+  return {a,b,c,d,seed:S.national.career.seed};})())`));
  // La carrière internationale du moteur (international-native.cjs) réécrit S.national après une commande : le rassemblement
  // inventé ici est lu directement dans la VM.
  const retour = (playerId, choix) => h.run(`SD.execute('doublon_retour',${JSON.stringify({ playerId, choix })})`);
  const p = project(h), r = Object.fromEntries(p.retours.map(x => [x.id, x]));
- assert.deepEqual(Object.keys(r).sort(), [ids.a, ids.b, ids.c].sort());
+ assert.deepEqual(Object.keys(r).sort(), [ids.a, ids.b, ids.c, ids.d].sort());
  // Minutes : seul le test du rassemblement compte (pas celui d'avant), même calcul qu'international-native.cjs.
  const row = { fixtureId: 'test-1', playedIds: JSON.parse(h.run('JSON.stringify(S.national.career.appearances.find(r=>r.fixtureId==="test-1").playedIds)')) };
  const attendu = new Map(module_.factory().minutesSelection(row, 'selection|' + ids.seed + '|test-1|FRA'));
@@ -143,6 +143,18 @@ test('bilan de retour : minutes, état, XV / banc / repos, blessé en sélection
  retour(ids.c, 'banc');
  assert.equal(h.run(`S.reserves.includes(${JSON.stringify(ids.c)})&&!S.lineup.includes(${JSON.stringify(ids.c)})`), true);
  assert.equal(project(h).retours.find(x => x.id === ids.c).choix, 'banc');
+ // Suspendu pendant le rassemblement : seulement le repos, jamais sur la feuille ; il n'arrête pas l'avance.
+ assert.equal(r[ids.d].etat, 'suspendu');
+ assert.deepEqual(r[ids.d].choixPossibles, ['repos']);
+ assert.throws(() => retour(ids.d, 'xv'), /indisponible/);
+ assert.throws(() => retour(ids.d, 'banc'), /indisponible/);
+ assert.ok(!p.arret.playerIds.includes(ids.d));
+ retour(ids.d, 'repos');
+ assert.equal(h.run(`[...S.lineup,...S.reserves].includes(${JSON.stringify(ids.d)})`), false, 'suspendu : hors de la feuille');
+ // Le XV type ignore les suspendus : un suspendu absent n'est jamais compté titulaire manquant.
+ const titulaire = h.run(`(()=>{const c=S.national.career.callups;c.push({nation:'FRA',competitionId:'y',from:'2099-01-01',through:'2099-01-02',playerIds:[${JSON.stringify(ids.d)}]});
+  try{return SD.absents(S,{id:'x',date:'2099-01-01'}).joueurs.find(j=>j.id===${JSON.stringify(ids.d)}).titulaire;}finally{c.pop();}})()`);
+ assert.equal(titulaire, false);
  assert.doesNotThrow(() => h.run('validateCareer(S)'));
 });
 
