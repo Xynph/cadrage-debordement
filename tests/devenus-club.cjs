@@ -207,7 +207,8 @@ test('rejeu : lignes marquées identiques ; lignes d’avant sans écriture, res
     const contexte = JSON.parse(jeu.bridge.vm.run('JSON.stringify({season:S.season,week:S.worldMode?.week??S.round??0,club:S.club})'));
     model = jeu.call('observe_player', { playerId: cible, confirmed: true, context: contexte });
     const actions = lignes(dir).filter(l => l.c);
-    assert.ok(actions.length > 0 && actions.every(l => l.memoireJoueurs === true), 'décisions notées et marquées');
+    const { untouched } = require('../native/engine/state-versions.cjs');
+    assert.ok(actions.some(l => l.memoireJoueurs === true) && actions.every(l => l.memoireJoueurs === (untouched(l.c, l.p).includes('clubs') ? undefined : true)), 'marque sur les seules décisions qui peuvent toucher les clubs');
     suite = etat(jeu); sansMemoire = etat(jeu, true);
     memoire = jeu.bridge.vm.run('JSON.stringify(S.memoireJoueurs)');
     // Disque au moment d'une coupure (avant la fermeture, qui publie le profil complet).
