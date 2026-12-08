@@ -30,10 +30,13 @@ test('Fenêtre Équipe : pilier n°3 en carton jaune gardé à son poste avec la
       carton = JSON.parse(vm.run(`JSON.stringify((() => { const l = S.live, sh = l.sheets[l.userSide], id = sh.on[2]; delete l.incidentChoix;
         return { id, donne: giveMatchCard(l, l.userSide, id, 'yellow') }; })())`));
       assert.equal(carton.donne, true, 'moteur : carton jaune donné au pilier n°3');
-      // Une minute de jeu : l'événement de carton est montré, comme en match (direct.cartons rempli).
-      m = jeu.call('tick', { minute: true, temps_forts: 'dynamique' });
+      // Du jeu jusqu'à ce que le carton soit montré, comme en match (direct.cartons rempli). Le direct retient tout
+      // tant que l'action en cours n'est pas close (borneEntracte, match-direct.cjs) : selon le déroulé tiré, une
+      // minute ne suffit pas toujours. Cinq minutes au plus, bien avant le retour du joueur (dix minutes).
+      const montre = () => (m.live.direct?.cartons || []).some(c => c.id === carton.id);
+      for (let minute = 0; minute < 5 && (minute === 0 || !montre()); minute++) m = jeu.call('tick', { minute: true, temps_forts: 'dynamique' });
       m = jeu.call('pause', { paused: true });
-      assert.ok((m.live.direct?.cartons || []).some(c => c.id === carton.id), 'direct.cartons contient le pilier exclu');
+      assert.ok(montre(), 'direct.cartons contient le pilier exclu');
       sauvegarde = vm.run('JSON.stringify(createSaveDocument())');
     } finally { jeu.fermer(); }
     const fichier = path.join(profil, 'carton-save.json');

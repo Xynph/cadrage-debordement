@@ -258,7 +258,7 @@ func run() -> void:
 		finir()
 		return
 	chrono("coup d'envoi")
-	for etape: Callable in [clics_et_liste, pendant_envoi, ordre_et_refus, arret_de_jeu, touches, trois_d, mi_temps, nouveau_match]:
+	for etape: Callable in [clics_et_liste, pendant_envoi, ordre_et_refus, arret_de_jeu, touches, trois_d, mi_temps, nouveau_match, fenetre_en_attente]:
 		await etape.call()
 		chrono(etape.get_method())
 	finir()
@@ -334,6 +334,109 @@ func clics_et_liste() -> void:
 	await settle(10)
 	check(express().liste_ouverte() and not banc().menu_ouvert(), "« Express » ouvert : le menu « Cris » se ferme")
 	await fermer_liste()
+
+## Fenêtre Équipe : {rempli: axe → cran rempli, marque: axe → cran au sablier, dosages: nom → compte montré}.
+func lire_fenetre() -> Dictionary:
+	var r := {"rempli": {}, "marque": {}, "dosages": {}}
+	var equipe: Control = surface().equipe
+	for b: Button in equipe.find_children("Consigne_*_*", "Button", true, false):
+		if not b.has_meta("axe"): continue
+		var axe := str(b.get_meta("axe"))
+		if (b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.a > 0.0: r.rempli[axe] = str(b.get_meta("valeur"))
+		if b.get_node_or_null("Attente") != null: r.marque[axe] = str(b.get_meta("valeur"))
+	for c: Control in equipe.find_children("*", "Control", true, false):
+		if c.has_meta("parts") and c.is_visible_in_tree() and (str(c.name).begins_with("TeamDosage_") or str(c.name) == "TeamRiskBar"): r.dosages[str(c.name)] = c.get_meta("parts")
+	return r
+
+func ouvrir_consignes() -> void:
+	surface().ouvrir_equipe("consignes")
+	await settle(10)
+
+## Vrai clic sur un cran de la fenêtre Équipe, puis la réponse du moteur.
+func cran(axe: String, valeur: String) -> void:
+	await clic("Consigne_%s_%s" % [axe, valeur])
+	await wait_command()
+	await settle(6)
+
+## En attente dans le moteur, par axe.
+func file_moteur() -> Dictionary:
+	var Pilotage: Script = load("res://ui/contextual/match_consignes.gd")
+	var d := {}
+	for e: Variant in Pilotage.file_arret(Pilotage.pilotage(live())):
+		if e is Dictionary and str(e.get("type", "")) == "consigne": d[str(e.axe)] = str(e.valeur)
+	return d
+
+## Cran appliqué sur le terrain (sans la file), pour tous les axes.
+func en_place() -> Dictionary:
+	var Pilotage: Script = load("res://ui/contextual/match_consignes.gd")
+	var p: Dictionary = Pilotage.pilotage(live())
+	var d := {}
+	for a: Variant in Pilotage.axes(p):
+		if a is Dictionary: d[str(a.id)] = Pilotage.cran(p, a)
+	return d
+
+## Pendant le jeu, un changement attend l'arrêt : la fenêtre Équipe le marque (sablier) après « Express » comme après un
+## clic, le cran rempli et les dosages restent à ce qui est en place, recliquer le cran en place annule.
+func fenetre_en_attente() -> void:
+	# Coup d'envoi passé (avant, tout s'applique tout de suite), match en pause, rien en attente.
+	if int(live().get("minute", 0)) <= 0:
+		await causerie()
+		await pause(false)
+		Engine.time_scale = 4.0
+		await until(func(): return int(live().get("minute", 0)) > 0, 120000)
+		Engine.time_scale = 1.0
+	await pause_en_2d()
+	var base := en_place()
+	for axe: String in file_moteur(): await command("set_consignes", {"axe": axe, "valeur": base[axe]})
+	await settle(10)
+	express()._memoire().id = ""
+	express().rafraichir(true)
+	check(int(live().get("minute", 0)) > 0 and file_moteur().is_empty(), "jeu commencé, rien en attente (%d, %s)" % [int(live().get("minute", 0)), str(file_moteur())])
+	await ouvrir_consignes()
+	var avant := lire_fenetre()
+	check(avant.marque.is_empty() and avant.rempli.size() >= 6 and avant.dosages.size() == 5, "sans attente : aucun sablier (%s)" % str(avant.marque))
+	surface().equipe.fermer(false)
+	await settle(6)
+	await cliquer("bonus")
+	await fermer_liste()
+	var voulu := {}
+	for axe: String in reglages("bonus"):
+		if str(reglages("bonus")[axe]) != str(base[axe]): voulu[axe] = str(reglages("bonus")[axe])
+	check(voulu.has("rythme") and voulu.size() >= 3 and file_moteur() == voulu, "« Express » : %d changements en file (%s / %s)" % [voulu.size(), str(file_moteur()), str(voulu)])
+	await ouvrir_consignes()
+	var vu := lire_fenetre()
+	check(vu.marque == voulu, "après « Express » : un sablier sur chaque cran en attente (%s / %s)" % [str(vu.marque), str(voulu)])
+	check(vu.rempli == avant.rempli and vu.dosages == avant.dosages, "après « Express » : crans remplis et dosages inchangés (%s)" % str(vu.dosages))
+	for t: Vector2i in [PETIT, Vector2i(1920, 1080)]:
+		await taille(t, 12)
+		root.gui_release_focus()
+		await settle(6)
+		await capture("final-attente-express-%d" % t.x)
+	await taille(PETIT, 12)
+	# Recliquer le cran en place : le moteur retire l'attente, le sablier part.
+	await cran("rythme", base.rythme)
+	var sans: Dictionary = voulu.duplicate()
+	sans.erase("rythme")
+	vu = lire_fenetre()
+	check(file_moteur() == sans and vu.marque == sans, "recliquer le cran en place annule l'attente (%s / %s)" % [str(file_moteur()), str(vu.marque)])
+	# Nouveau clic : de nouveau en attente ; recliquer le cran au sablier n'envoie rien.
+	app.bridge.sent_commands.clear()
+	await cran("rythme", "rapide")
+	check(app.bridge.sent_commands.has("set_consignes"), "le clic en jeu part au moteur")
+	vu = lire_fenetre()
+	check(file_moteur() == voulu and vu.marque == voulu and vu.rempli == avant.rempli and vu.dosages == avant.dosages, "un clic en jeu : sablier, cran en place toujours rempli (%s)" % str(vu.marque))
+	app.bridge.sent_commands.clear()
+	await cran("rythme", "rapide")
+	check(not app.bridge.sent_commands.has("set_consignes") and file_moteur() == voulu, "recliquer le cran en attente : rien ne part")
+	for t: Vector2i in [Vector2i(1920, 1080), PETIT]:
+		await taille(t, 12)
+		await capture("final-attente-clic-%d" % t.x)
+	# Tout annuler par la fenêtre, un clic par cran en place.
+	for axe: String in voulu: await cran(axe, base[axe])
+	vu = lire_fenetre()
+	check(file_moteur().is_empty() and vu.marque.is_empty() and vu.rempli == avant.rempli, "tout annulé : aucun sablier (%s / %s)" % [str(file_moteur()), str(vu.marque)])
+	surface().equipe.fermer(false)
+	await settle(6)
 
 ## Commandes de la bande que l'envoi ne doit jamais griser.
 func grisees() -> Array:

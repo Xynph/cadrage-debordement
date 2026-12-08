@@ -432,6 +432,14 @@ function factory(){
  const jouable=s=>{const st=s?.reprise;return g.nativeAncienAmicaux!==true&&active(s)&&hasClub(s)&&!!st&&!st.auto&&st.season===s.season&&s.phase!=='ended'&&Array.isArray(st.notes)&&typeof CDEffetsSimules!=='undefined'&&typeof CDLeagueDetail!=='undefined';};
  // Amicaux figés de la saison en cours pour le club dirigé, ou null.
  const bloc=s=>{const b=jouable(s)?s.reprise.amicaux:null;return b&&b.season===s.season&&b.club===s.club?b:null;};
+ // Lecture seule pour le calendrier, le Bureau et « Traitement » : amicaux figés disputés ou encore à venir, jamais
+ // mêlés aux rencontres officielles (ni classement, ni statistiques, ni préparation).
+ function amicauxVus(s){
+  const b=active(s)&&hasClub(s)?s.reprise?.amicaux:null;
+  if(!b||b.season!==s.season||b.club!==s.club)return [];
+  const now=today(s);
+  return b.matchs.map((m,i)=>({date:m.date,numero:i+1,total:b.matchs.length,adv:m.adv,dom:m.dom,score:m.r?[m.r.nous,m.r.eux]:null})).filter(m=>m.score||dayOf(m.date)>=now);
+ }
  const youthMinutes=(s,p,day,factor)=>{const base=25+hash('amical:'+s.season+':'+p.id+':'+day)%31;return factor===1?base:Math.round(clamp(base*factor,10,80));};
  // Dates qui se disputent : celles qui ont leur courrier (jamais la veille de la 1re rencontre).
  function datesAmicaux(s){
@@ -954,7 +962,7 @@ function factory(){
    return {id:p.id,name:p.name,pos:p.pos,nation:x.nation,from:iso(dayOf(year(season)+'-'+(NC.has(x.nation)?'07-04':'06-27'))),through:iso(x.back-1),returnDate:iso(x.back)};
   }).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||(a.id<b.id?-1:1));
  }
- const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,retainNextDefault,journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief});
+ const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,retainNextDefault,journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus});
  g.CDReprise=api;
  return {project,validate,execute,installHooks,create,sync,pending,creation};
 }

@@ -3,8 +3,9 @@ extends RefCounted
 ## « Suivi des jeunes » (objectifs et gains observés, ancienne fenêtre youth_development_view) et « Nouvelle génération du
 ## centre » (revue d'effectif : garder / libérer, ancienne fenêtre academy_intake_view). Chacune garde la coque, un retour
 ## « ← Retour à la formation » et une étape d'historique Précédent / Suivant (`management_ui.formation_page`).
-## Le suivi des jeunes construit encore son contenu dans une fenêtre : elle est construite puis ADOPTÉE (masquée, son contenu
-## passe dans la page), comme pour le Recrutement (recruitment_pages.gd). La revue d'effectif est dessinée ici.
+## Le suivi des jeunes est dessiné par formation_suivi.gd. Le prêt construit encore son contenu dans une fenêtre : elle est
+## construite puis ADOPTÉE (masquée, son contenu passe dans la page), comme pour le Recrutement (recruitment_pages.gd).
+## La revue d'effectif est dessinée ici.
 ## Exemple : `Pages.ouvrir(app, "suivi")`, `Pages.ouvrir(app, "suivi", {"player_id": id})`, `Pages.ouvrir(app, "revue")`.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -17,11 +18,6 @@ const HOTE := "FormationHote"
 const PAGES := ["suivi", "revue", "pret"]
 const TITRES := {"suivi":"Suivi des jeunes", "revue":"Nouvelle génération du centre", "pret":"Prêt d’un jeune professionnel"}
 const LARGEUR := 1700.0
-## Le suivi des jeunes (grille de trois tuiles, choix de Léo du 21/11/2026) prend toute la largeur de la page.
-const LARGEUR_SUIVI := 2248.0
-
-static func _largeur(kind: String) -> float:
-	return LARGEUR_SUIVI if kind == "suivi" else LARGEUR
 
 static func actuelle(app: Control) -> String:
 	var etat_page: Variant = app.management_ui.get("formation_page")
@@ -80,13 +76,16 @@ static func _vider_hote(app: Control) -> void:
 
 ## Page entière : barre de retour, titre, contenu adopté ou dessiné ici.
 static func build(app: Control, page: Control, kind: String) -> void:
+	if kind == "suivi":
+		load("res://ui/immersive08/formation_suivi.gd").build(app, page, str(etat(app).get("player_id", "")))
+		return
 	var lien_retour := Kit.lien(page, Rect2(0, 4, 0, 38), "← Retour à la formation", func(): fermer(app), "FormationRetour", 20)
 	lien_retour.tooltip_text = ""
 	Kit.touche(page, lien_retour.size.x / C.density + 10, 32, "Échap")
 	var titre := Kit.titre_page(page, 0, 98, str(TITRES.get(kind, "")).to_upper(), 38, 1400)
 	titre.name = "FormationSubpageTitle"
 	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
-	var cadre := D.rect(page, Rect2(0, 146, _largeur(kind), 1000), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	var cadre := D.rect(page, Rect2(0, 146, LARGEUR, 1000), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	cadre.name = "FormationSubpage_" + kind
 	cadre.mouse_filter = Control.MOUSE_FILTER_PASS
 	cadre.clip_contents = true
@@ -101,7 +100,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	var zone := Control.new()
 	zone.name = "FormationAdopte"
 	cadre.add_child(zone)
-	D.place(zone, Rect2(24, 18, _largeur(kind) - 48, 940))
+	D.place(zone, Rect2(24, 18, LARGEUR - 48, 940))
 	for enfant: Variant in hote.get_meta("contenu", []):
 		if not is_instance_valid(enfant): continue
 		if enfant.get_parent() != null: enfant.get_parent().remove_child(enfant)
@@ -118,7 +117,7 @@ static func _hote(app: Control, kind: String) -> Control:
 	if hote != null: _vider_hote(app)
 	var etat_courant := etat(app)
 	var joueur := str(etat_courant.get("player_id", ""))
-	var fenetre: AcceptDialog = load("res://ui/academy_pathways_view.gd").open_professional(app, joueur) if kind == "pret" else load("res://ui/youth_development_view.gd").open(app, joueur, true)
+	var fenetre: AcceptDialog = load("res://ui/academy_pathways_view.gd").open_professional(app, joueur)
 	if fenetre == null: return null
 	hote = Control.new()
 	hote.name = HOTE

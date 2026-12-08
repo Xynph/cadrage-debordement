@@ -480,17 +480,56 @@ func affaire_de(id: String) -> Dictionary:
 		if a is Dictionary and str(a.get("playerId", "")) == id and str(a.get("sens", "achat")) == "achat": trouvee = a
 	return trouvee
 
-## Une case de la grille (une colonne, première durée disponible) de la page A3 : le bouton, ou null.
-func case_cliquable(colonne: int) -> Button:
-	for duree in [1, 2, 3]:
-		var bouton := node("Transfert_contrat_case_%d_%d" % [duree, colonne]) as Button
-		if bouton != null and not bouton.disabled: return bouton
-	return null
+## Discussion sujet par sujet (07/12/2026) : l'offre se compose (salaire réglé, durée en bouton) puis part par le seul
+## bouton « Envoyer l'offre » (avant : un clic sur une case de la grille = envoi). Une « colonne » est un palier de salaire
+## du devis du staff (meta « paliers » de la barre de réplique, même rang que l'ancienne grille).
 
-## Clique une colonne de la grille ; attend la nouvelle page (le devis se redemande après chaque réponse).
-func proposer(colonne: int) -> bool:
+## « Envoyer l'offre » s'il est actif (devis reçu, offre possible), sinon null.
+func envoi_possible() -> Button:
+	var bouton := node("Transfert_contrat_envoyer") as Button
+	return bouton if bouton != null and not bouton.disabled and not bouton.is_queued_for_deletion() else null
+
+func attendre_envoi(secondes := 15) -> Button:
+	var until := Time.get_ticks_msec() + secondes * 1000
+	while envoi_possible() == null and Time.get_ticks_msec() < until: await wait_engine()
+	return envoi_possible()
+
+## Salaire saisi comme le joueur : sujet Salaire, clic sur le montant, texte, Entrée (borné et ramené au pas par l'écran).
+func regler_salaire(montant: int) -> bool:
+	if node("Transfert_contrat_salaire_valeur") == null: await press("Transfert_contrat_sujet_salaireLien")
+	var valeur := node("Transfert_contrat_salaire_valeur") as Button
+	if valeur == null: return false
+	valeur.pressed.emit()
+	await process_frame
+	var champ := node("Transfert_contrat_salaire_saisie") as LineEdit
+	if champ == null: return false
+	champ.text = str(montant)
+	champ.text_submitted.emit(champ.text)
 	await wait_engine()
-	var bouton := case_cliquable(colonne)
+	return true
+
+## Première durée (1, 2 puis 3 saisons) avec laquelle l'offre peut partir, comme la première ligne cliquable de l'ancienne grille.
+func duree_envoyable() -> bool:
+	for duree in [1, 2, 3]:
+		if not await press("Transfert_contrat_duree_%dLien" % duree): continue
+		if await attendre_envoi(8) != null: return true
+	return false
+
+func paliers() -> Array:
+	var barre := node("Transfert_contrat_grille")
+	return barre.get_meta("paliers", []) if barre != null else []
+
+## Offre au palier `colonne` (première durée possible) : prête à partir ; renvoie « Envoyer l'offre » ou null.
+func composer(colonne: int) -> Button:
+	await wait_engine()
+	var p := paliers()
+	if colonne >= p.size() or not await regler_salaire(int(p[colonne])): return null
+	if not await duree_envoyable(): return null
+	return envoi_possible()
+
+## Compose puis envoie ; attend la nouvelle page (le devis se redemande après chaque réponse).
+func proposer(colonne: int) -> bool:
+	var bouton := await composer(colonne)
 	if bouton == null: return false
 	bouton.pressed.emit()
 	await wait_engine()
@@ -504,12 +543,11 @@ func dialogues_visibles() -> Array:
 		if (n as Window).visible: sortie.append(str((n as AcceptDialog).dialog_text).left(80))
 	return sortie
 
-## Double clic rapide (deux appuis à une image d'écart) sur la même case : une seule proposition part, aucune
+## Double clic rapide (deux appuis à une image d'écart) sur « Envoyer l'offre » : une seule proposition part, aucune
 ## fenêtre « Une décision est déjà en cours », la page reste celle du contrat ou passe à l'étape suivante.
 func double_clic(colonne: int, player_id: String, n_avant: int) -> void:
-	await wait_engine()
-	var bouton := case_cliquable(colonne)
-	check(bouton != null, "Double clic : case cliquable")
+	var bouton := await composer(colonne)
+	check(bouton != null, "Double clic : offre prête à partir")
 	if bouton == null: return
 	var nom := str(bouton.name)
 	bouton.pressed.emit()
@@ -521,29 +559,33 @@ func double_clic(colonne: int, player_id: String, n_avant: int) -> void:
 	var dlg := dialogues_visibles()
 	await wait_engine()
 	dlg.append_array(dialogues_visibles())
-	check(dlg.is_empty(), "Double clic rapide sur une case : aucune fenêtre d'erreur · " + str(dlg))
+	check(dlg.is_empty(), "Double clic rapide sur « Envoyer l'offre » : aucune fenêtre d'erreur · " + str(dlg))
 	var n_apres := int(affaire_de(player_id).get("propositions", {}).get("n", 0))
 	check(n_apres == n_avant + 1, "Double clic rapide : une seule proposition envoyée (%d → %d)" % [n_avant, n_apres])
 	if page_kind() == "contrat_agent": await attendre("Transfert_contrat_grille", 8)
 	check(page_kind() in ["contrat_agent", "accord"] and (node("Transfert_contrat_grille") != null or node("RecrutementSubpage_accord") != null or str(affaire_de(player_id).get("statut", "")) == "refuse"), "Double clic rapide : page cohérente (%s)" % page_kind())
 
-## La case la plus mal accueillie par le staff (« Mal parti » d'abord, puis le salaire le plus bas) : la proposition qui a le plus de chances d'être refusée.
-func case_la_pire() -> Button:
-	var pire: Button = null
-	var pire_cle := Vector2(99, 0)
+## L'offre la plus mal accueillie par le staff : le salaire le plus bas permis (saisie sous le plancher, ramenée au
+## minimum du moteur), sur la durée la plus mal accueillie (« Mal parti » d'abord) : la plus susceptible d'être refusée.
+func composer_la_pire() -> Button:
+	await wait_engine()
+	if not await regler_salaire(1): return null
+	await attendre_envoi(8)
 	var rang := {"mal": 0, "incertain": 1, "bon": 2}
-	for carte: Node in app.root_content.find_children("Transfert_contrat_case_*_carte", "", true, false):
-		var bouton := node(str(carte.name).trim_suffix("_carte")) as Button
-		if bouton == null or bouton.disabled: continue
-		var cle := Vector2(float(rang.get(str(carte.get_meta("accueil", "bon")), 2)), float(carte.get_meta("salaire", 0)))
-		if cle.x < pire_cle.x or (cle.x == pire_cle.x and cle.y < pire_cle.y):
-			pire = bouton
-			pire_cle = cle
-	return pire
+	var pire := -1
+	var pire_rang := 99
+	for duree in [1, 2, 3]:
+		var b := node("Transfert_contrat_duree_%d" % duree)
+		if b == null or node("Transfert_contrat_duree_%dLien" % duree) == null: continue
+		var r := int(rang.get(str(b.get_meta("accueil", "bon")), 2))
+		if r < pire_rang:
+			pire_rang = r
+			pire = duree
+	if pire > 0: await press("Transfert_contrat_duree_%dLien" % pire)
+	return await attendre_envoi(8)
 
 func proposer_la_pire() -> bool:
-	await wait_engine()
-	var bouton := case_la_pire()
+	var bouton := await composer_la_pire()
 	if bouton == null: return false
 	bouton.pressed.emit()
 	await wait_engine()
@@ -577,12 +619,11 @@ func contrat_rupture() -> void:
 	if not arrive: return
 	await attendre("Transfert_contrat_grille")
 	var id := str(second.id)
-	var grille: Array = app.root_content.find_children("Transfert_contrat_case_*_carte", "", true, false).map(func(c: Node): return "%d:%d:%s" % [int(c.get_meta("saisons", 0)), int(c.get_meta("salaire", 0)), str(c.get_meta("accueil", ""))])
-	print("ETAPE   grille du second : %s · demande %s" % [" ".join(PackedStringArray(grille)), str(affaire_de(id).get("agent", {}))])
+	print("ETAPE   paliers du second : %s · demande %s" % [str(paliers()), str(affaire_de(id).get("agent", {}))])
 	for tour in 3:
 		if page_kind() != "contrat_agent" or node("Transfert_contrat_grille") == null: break
 		var n_avant := int(affaire_de(id).get("propositions", {}).get("n", 0))
-		check(await proposer_la_pire(), "Proposition basse %d : un clic sur une case" % (tour + 1))
+		check(await proposer_la_pire(), "Proposition basse %d : composée puis envoyée" % (tour + 1))
 		var a := await attendre_proposition(id, n_avant)
 		check(int(a.get("propositions", {}).get("n", 0)) == n_avant + 1, "Proposition comptée (%d)" % (n_avant + 1))
 		if str(a.get("statut", "")) == "a_traiter" and int(a.get("etape", 0)) == 3:
@@ -599,7 +640,7 @@ func contrat_rupture() -> void:
 	if str(fin.get("statut", "")) == "refuse":
 		check(page_kind() == "contrat_agent" and node("Transfert_contrat_ferme_etat") != null, "Rupture : état lisible sur la page")
 		check(str(fin.get("reaction", "")) == "agace" and node("Transfert_contrat_ferme_reaction") != null, "Rupture : agent agacé")
-		check(node("Transfert_contrat_grille") == null, "Rupture : plus de case cliquable")
+		check(node("Transfert_contrat_grille") == null and node("Transfert_contrat_envoyer") == null, "Rupture : plus de réglage ni d'envoi")
 		check(node("Transfert_contrat_abandonner") == null and node("Transfert_contrat_retour") != null, "Rupture : sortie par Retour")
 		shot("transferts-3-contrat-rupture")
 		check(await press("RecrutementRetour") and page_kind() == "dossier", "Rupture : ← Retour mène au dossier d'où l'offre est partie (%s)" % page_kind())
@@ -620,12 +661,15 @@ func contrat_et_accord() -> void:
 	if page_kind() == "contrat_agent":
 		check(node("Transfert_contrat_agent_nom") != null and node("Transfert_contrat_agent_visage") != null, "A3 : l'agent (visage et nom)")
 		check(node("Transfert_contrat_demande_salaire") != null and node("Transfert_contrat_demande_saisons") != null, "A3 : sa demande, salaire et saisons")
-		var cases: Array = app.root_content.find_children("Transfert_contrat_case_*_carte", "", true, false)
-		var durees := {}
-		for c: Node in cases: durees[int(c.get_meta("saisons", 0))] = true
-		check(cases.size() >= 5 and cases.size() % 5 == 0 and durees.size() == cases.size() / 5, "A3 : une ligne par durée, cinq salaires (%d cases)" % cases.size())
-		var accueils := cases.filter(func(c: Node): return str(c.get_meta("accueil", "")) in ["bon", "incertain", "mal"] or node(str(c.name).trim_suffix("_carte") + "_hors_plafond") != null)
-		check(accueils.size() == cases.size(), "A3 : chaque case porte l'accueil du staff")
+		# Discussion sujet par sujet : un salaire réglable (cinq paliers du staff en repères) et un bouton par durée.
+		await attendre_envoi(10)
+		var barre := node("Transfert_contrat_grille")
+		var saisons_devis: Array = barre.get_meta("saisons", []) if barre != null else []
+		var boutons_duree := saisons_devis.filter(func(s): return node("Transfert_contrat_duree_%dLien" % int(s)) != null)
+		check(paliers().size() == 5 and not saisons_devis.is_empty() and boutons_duree.size() == saisons_devis.size() and node("Transfert_contrat_salaire_valeur") != null, "A3 : salaire réglable (5 paliers du staff), un bouton par durée (%s · %s)" % [str(paliers()), str(saisons_devis)])
+		# L'estimation du staff (Bon accueil / Incertain / Mal parti) suit le salaire affiché, pour chaque durée et sur le réglage.
+		var accueils := saisons_devis.filter(func(s): return str(node("Transfert_contrat_duree_%d" % int(s)).get_meta("accueil", "")) in ["bon", "incertain", "mal"] if node("Transfert_contrat_duree_%d" % int(s)) != null else false)
+		check(accueils.size() == saisons_devis.size() and (str(node("Transfert_contrat_salaire").get_meta("accueil", "")) in ["bon", "incertain", "mal"] or node("Transfert_contrat_hors_plafond") != null), "A3 : chaque durée porte l'accueil du staff")
 		check(node("Transfert_contrat_propositions") != null and int(node("Transfert_contrat_propositions").get_meta("n", -1)) == 0 and int(node("Transfert_contrat_propositions").get_meta("max", 0)) == 3, "A3 : propositions 0 sur 3")
 		for r in ["satisfait", "reserve", "agace"]: check(node("Transfert_contrat_reaction_" + r) != null and not bool(node("Transfert_contrat_reaction_" + r).get_meta("allumee", true)), "A3 : réaction « %s » éteinte avant la première proposition" % r)
 		check(node("Transfert_contrat_masse_montant") != null and node("Transfert_contrat_masse_barre") != null and node("Transfert_contrat_masse_marge") != null, "A3 : masse salariale, barre et marge")
@@ -637,7 +681,7 @@ func contrat_et_accord() -> void:
 		for colonne in [2, 4, 4]:
 			if page_kind() != "contrat_agent" or node("Transfert_contrat_grille") == null: break
 			var n_avant := int(affaire_de(id).get("propositions", {}).get("n", 0))
-			check(await proposer(colonne), "A3 : un clic sur une case envoie la proposition")
+			check(await proposer(colonne), "A3 : l'offre composée part par « Envoyer l'offre »")
 			var en_cours := await attendre_proposition(id, n_avant)
 			if str(en_cours.get("statut", "")) == "a_traiter" and int(en_cours.get("etape", 0)) == 3:
 				# La réponse du moteur est reçue : la réaction est l'un des trois mots, et lui seul est allumé en pastille.
@@ -791,7 +835,7 @@ func libre_geometrie() -> void:
 		var vue := Rect2(Vector2.ZERO, Vector2(root.get_visible_rect().size)).grow(1)
 		var page := node("RecrutementSubpage_contrat_agent")
 		check(page != null and vue.encloses(page.get_global_rect()), "Libre : écran Contrat dans la fenêtre %s (%s)" % [str(resolution), str(page.get_global_rect()) if page != null else "absent"])
-		for id in ["Transfert_contrat_role_rotation", "Transfert_contrat_prime_0", "Transfert_contrat_clause_sans", "Transfert_contrat_grille", "Transfert_contrat_retour"]:
+		for id in ["Transfert_contrat_role_rotation", "Transfert_contrat_sujet_prime", "Transfert_contrat_recap_prime", "Transfert_contrat_recap_clause", "Transfert_contrat_grille", "Transfert_contrat_envoyer", "Transfert_contrat_retour"]:
 			var piece := node(id)
 			check(piece != null and vue.encloses(piece.get_global_rect()), "Libre : %s dans la fenêtre %s" % [id, str(resolution)])
 	root.size = taille_initiale
@@ -815,28 +859,26 @@ func libre_contrat_et_accord() -> void:
 	check(frise != null and frise.find_child("Transfert_commun_frise_2", true, false) != null and frise.find_child("Transfert_commun_frise_3", true, false) == null and int(frise.get_meta("etape", 0)) == 1, "Libre : frise à 2 étapes (Contrat, Accord)")
 	check(node("Transfert_commun_libre") != null and node("Transfert_commun_club") == null, "Libre : pastille « Libre » à la place du club")
 	for role in ["titulaire", "rotation", "espoir", "appoint"]: check(node("Transfert_contrat_role_" + role) != null, "Libre : rôle promis proposé · " + role)
-	check(node("Transfert_contrat_prime_0") != null, "Libre : prime à la signature en crans")
-	check(node("Transfert_contrat_clause_sans") != null, "Libre : clause libératoire proposée")
+	# Discussion sujet par sujet : prime et clause sont des sujets (rangée Sujets) et des lignes du récapitulatif.
+	check(node("Transfert_contrat_sujet_primeLien") != null and node("Transfert_contrat_recap_prime") != null, "Libre : prime à la signature proposée (sujet et récapitulatif)")
+	check(node("Transfert_contrat_sujet_clauseLien") != null and node("Transfert_contrat_recap_clause") != null, "Libre : clause proposée (sujet et récapitulatif)")
 	check(node("Transfert_contrat_abandonner") == null and node("Transfert_contrat_retour") != null, "Libre : rien à abandonner tant qu'aucune proposition n'est partie")
 	check(node("Transfert_contrat_confirmer") == null, "Libre : aucun bouton Confirmer")
-	check(case_cliquable(0) == null and case_cliquable(4) == null, "Libre : rôle à promettre avant toute proposition (grille sans clic)")
+	check(envoi_possible() == null and node("Transfert_contrat_envoyer") != null, "Libre : rôle à promettre avant toute proposition (« Envoyer l'offre » grisé)")
 	sans_effet_exact("Libre · contrat avant d'agir")
 	shot("transferts-libre-contrat-debut")
 	await libre_geometrie()
 	var role := role_libre()
 	check(not role.is_empty() and await press("Transfert_contrat_role_%sLien" % role), "Libre : un clic promet le rôle (%s)" % role)
-	await attendre("Transfert_contrat_case_1_0", 15)
-	if node("Transfert_contrat_prime_1Lien") != null: check(await press("Transfert_contrat_prime_1Lien"), "Libre : un clic choisit un cran de prime")
-	if node("Transfert_contrat_clause_hauteLien") != null: check(await press("Transfert_contrat_clause_hauteLien"), "Libre : un clic choisit la clause")
-	await attendre("Transfert_contrat_case_1_0", 15)
-	var conditions := T.charge_libre(app, id)
-	check(str(conditions.get("role", "")) == role, "Libre : rôle gardé dans les conditions de l'offre")
-	var haute := -1
-	for colonne in range(4, -1, -1):
-		if case_cliquable(colonne) != null:
-			haute = colonne
-			break
-	check(haute >= 0, "Libre : grille cliquable une fois le rôle promis · " + noms())
+	check(await attendre_envoi() != null, "Libre : offre possible une fois le rôle promis · " + noms())
+	# Prime (+ un pas) et clause (« Sans » → premier montant) : sujets choisis, réglages − / +, l'offre entière les porte.
+	check(await press("Transfert_contrat_sujet_primeLien") and await press("Transfert_contrat_prime_plus"), "Libre : un clic augmente la prime")
+	if node("Transfert_contrat_sujet_clauseLien") != null: check(await press("Transfert_contrat_sujet_clauseLien") and await press("Transfert_contrat_clause_plus"), "Libre : un clic choisit une clause")
+	await attendre_envoi()
+	var envoi_prevu: Dictionary = node("Transfert_contrat_envoyer").get_meta("envoi", {}) if node("Transfert_contrat_envoyer") != null else {}
+	check(str(envoi_prevu.get("role", "")) == role and int(envoi_prevu.get("prime", 0)) > 0 and (node("Transfert_contrat_sujet_clauseLien") == null or int(envoi_prevu.get("clauseMontant", 0)) > 0), "Libre : rôle, prime et clause dans l'offre entière · " + JSON.stringify(envoi_prevu))
+	var haute := paliers().size() - 1
+	check(haute >= 0, "Libre : paliers du staff connus une fois le rôle promis · " + noms())
 	shot("transferts-libre-contrat-conditions")
 	var affaire_id := ""
 	var premier := true
@@ -844,7 +886,7 @@ func libre_contrat_et_accord() -> void:
 		if page_kind() != "contrat_agent" or node("Transfert_contrat_grille") == null: break
 		var n_avant := int(affaire_de(id).get("propositions", {}).get("n", 0))
 		if premier: await double_clic(colonne, id, n_avant)
-		else: check(await proposer(colonne), "Libre : un clic sur une case envoie la proposition")
+		else: check(await proposer(colonne), "Libre : l'offre composée part par « Envoyer l'offre »")
 		premier = false
 		var en_cours := affaire_de(id)
 		var until := Time.get_ticks_msec() + 30000
@@ -895,7 +937,7 @@ func libre_rupture() -> void:
 	if role.is_empty() or not await press("Transfert_contrat_role_%sLien" % role):
 		check(false, "Libre rupture : un rôle promis cliquable (%s)" % role)
 		return
-	await attendre("Transfert_contrat_case_1_0", 15)
+	await attendre_envoi()
 	for tour in 3:
 		if page_kind() != "contrat_agent" or node("Transfert_contrat_grille") == null: break
 		check(await proposer_la_pire(), "Libre rupture : proposition basse %d" % (tour + 1))
@@ -913,7 +955,7 @@ func libre_rupture() -> void:
 	T.approcher(app, id)
 	await wait_engine()
 	await attendre("Transfert_contrat_refus_ferme", 15)
-	check(node("Transfert_contrat_refus_ferme") != null and case_cliquable(0) == null, "Libre rupture : nouvelle approche fermée jusqu'au lendemain")
+	check(node("Transfert_contrat_refus_ferme") != null and envoi_possible() == null, "Libre rupture : nouvelle approche fermée jusqu'au lendemain")
 
 # --- V1 · Offre reçue ---------------------------------------------------------------------------------------------------------
 

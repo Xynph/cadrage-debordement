@@ -84,7 +84,7 @@ static func _construire(app: Control, page: Control) -> Control:
 		return page
 	var choisir_cb := func(slot: int): choisir(app, slot)
 	var clavier_cb := func(event: InputEvent, slot: int, carte: Control): clavier(app, event, slot, carte)
-	if nation: app.tactics_nation.entete(app, page)
+	if nation: app.tactics_nation.entete(app, page, {"choisir": func(slot: int): montrer_candidats(app, slot), "corriger": _place_a_corriger(app)})
 	else:
 		_entete(app, page)
 		_onglets(app, page)

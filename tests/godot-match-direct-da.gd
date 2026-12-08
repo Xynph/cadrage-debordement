@@ -562,8 +562,10 @@ func run() -> void:
 	check(page.visible and page.find_child("PreferencesPage", true, false) != null and not menu.visible and fenetres().is_empty(), "Réglages : page du direct, pas une fenêtre")
 	for nom in ["PreferencesLeagueDetail", "PreferencesPack", "PreferencesCoachHelp"]:
 		var b := page.find_child(nom, true, false) as Button
-		check(b == null or (b.disabled and b.text.contains("disponible après le match")), "Réglages en match : « %s » grisé, « disponible après le match »" % nom)
+		check(b == null or (b.disabled and b.text.to_lower().contains("après le match")), "Réglages en match : « %s » grisé, « après le match »" % nom)
 	check(muets(page).is_empty(), "Réglages en match : aucun clic sans réponse : " + str(muets(page)))
+	await reglages_en_fenetre(view)
+	page = view.get("page")
 	(page.find_child("MatchPageBack", true, false) as Button).pressed.emit()
 	await settle(4)
 	check(not page.visible and menu.visible, "Retour des réglages au menu du match")
@@ -888,6 +890,90 @@ func pause_fenetre_rouverte() -> void:
 	await settle(6)
 	check(not en_pause.call(), "Fenêtres enchaînées : reprise en file, la fermeture relance le match")
 
+## Réglages du match (maquette « menu-match-reglages » A) : petite fenêtre au-dessus du match, entière et sous le
+## bandeau du score aux trois tailles, quatre onglets sans défilement, un clic choisit et enregistre.
+func reglages_en_fenetre(view: Control) -> void:
+	var preferences: Variant = app.user_preferences
+	var onglet_avant := int(app.management_ui.get("reglages_onglet", 0))
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		root.size = taille
+		root.content_scale_size = taille
+		await settle(8)
+		for onglet: String in ["Son", "Affichage", "Touches", "Confort"]:
+			(view.page.find_child("MatchReglagesOnglet" + onglet, true, false) as Button).pressed.emit()
+			await settle(5)
+			var panneau: Control = view.page.find_child("MatchReglagesPanel", true, false)
+			var cadre := panneau.get_global_rect()
+			var score_bas: float = (view.get("_coque_score") as Control).get_global_rect().end.y
+			check(Rect2(Vector2.ZERO, Vector2(taille)).encloses(cadre) and cadre.size.x < taille.x * 0.5 and cadre.position.y >= score_bas, "Réglages %s %d : petite fenêtre entière, sous le score (%s, score %s)" % [onglet, taille.x, str(cadre), str(score_bas)])
+			var dehors: Array[String] = []
+			for n: Node in panneau.find_children("*", "Control", true, false):
+				var c := n as Control
+				if c.is_visible_in_tree() and (c is Label or c is BaseButton or c is Range) and not cadre.grow(1).encloses(c.get_global_rect()): dehors.append(str(c.name))
+			check(dehors.is_empty() and panneau.find_children("*", "ScrollContainer", true, false).filter(func(n: Node) -> bool: return (n as Control).get_window() == root).is_empty(), "Réglages %s %d : rien de coupé, aucun défilement : %s" % [onglet, taille.x, str(dehors)])
+			check(muets(panneau).is_empty(), "Réglages %s : aucun clic sans réponse" % onglet)
+			var pied: Control = panneau.find_child("MatchReglagesMenu", true, false)
+			check(pied.get_global_rect().grow(1).encloses((pied.find_child("Mot", true, false) as Control).get_global_rect()) and pied.get_global_rect().grow(1).encloses((pied.find_child("Touche*", true, false) as Control).get_global_rect()), "Réglages %d : « Menu du match » et sa touche tiennent dans la pilule" % taille.x)
+			if proof != "": await capture("reglages-%s-%d" % [onglet.to_lower(), taille.x])
+	var camera_avant := str(preferences.data.camera)
+	(view.page.find_child("PreferencesCamera_1", true, false) as Button).pressed.emit()
+	await settle(3)
+	check(str(preferences.data.camera) == "tactical", "Réglages : un clic choisit la caméra et l'enregistre")
+	(view.page.find_child("PreferencesMotion", true, false) as Button).button_pressed = true
+	await settle(3)
+	check(bool(preferences.data.reduced_motion) and (view.page.find_child("PreferencesCamera_0", true, false) as Button).disabled, "Réglages : mouvements réduits, caméra figée")
+	(view.page.find_child("PreferencesMotion", true, false) as Button).button_pressed = false
+	await settle(3)
+	preferences.set_value("camera", camera_avant)
+	# Sauvegarde automatique : réglage local, la fenêtre se redessine seule (aucune réponse du moteur à attendre).
+	var autosave_avant := str(preferences.data.get("autosave", "semaine"))
+	(view.page.find_child("PreferencesAutosave_0", true, false) as Button).pressed.emit()
+	await settle(4)
+	var jour: Button = view.page.find_child("PreferencesAutosave_0", true, false)
+	var semaine: Button = view.page.find_child("PreferencesAutosave_1", true, false)
+	check(str(preferences.data.autosave) == "jour" and bool(jour.get_meta("choisi")) and not bool(semaine.get_meta("choisi")), "Réglages : la sauvegarde automatique choisie est enregistrée et affichée aussitôt")
+	preferences.set_value("autosave", autosave_avant)
+	await reglages_reconstruits(view)
+	app.management_ui["reglages_onglet"] = onglet_avant
+
+## Mode de fenêtre et écran de jeu redimensionnent le jeu pendant le clic : la fenêtre des réglages est reconstruite
+## avant le redessin demandé par l'ancienne, qui ne doit rien faire (toute « SCRIPT ERROR » fait échouer la suite).
+## Sans rendu le jeu ne change pas de taille : la reconstruction est demandée juste avant le clic, dans le même ordre.
+## Avec rendu, les vrais clics suivent aussi.
+func reglages_reconstruits(view: Control) -> void:
+	(view.page.find_child("MatchReglagesOngletAffichage", true, false) as Button).pressed.emit()
+	await settle(4)
+	var rendus := [false] if DisplayServer.get_name() == "headless" else [false, true]
+	for vrai: bool in rendus:
+		for nom: String in ["PreferencesWindowed", "PreferencesFullscreen", "PreferencesDisplayScreen"]:
+			var ancienne: Node = view.page.find_child("MatchReglages", true, false)
+			var commande: BaseButton = view.page.find_child(nom, true, false)
+			if not vrai:
+				view.set("_page_cle", "")
+				view.call_deferred("_actualiser_page")
+			if commande is OptionButton: (commande as OptionButton).item_selected.emit(0)
+			else: commande.pressed.emit()
+			await settle(20)
+			var nouvelle: Node = view.page.find_child("MatchReglages", true, false)
+			check(nouvelle != null and (vrai or nouvelle != ancienne) and view.page.find_child("PreferencesFullscreen", true, false) != null, "Réglages : « %s » garde la fenêtre sur l'onglet Affichage" % nom)
+			if vrai and proof != "": await capture("reglages-apres-" + nom.to_lower())
+	if not DisplayServer.get_name() == "headless":
+		root.mode = Window.MODE_WINDOWED
+		root.size = Vector2i(1920, 1080)
+		root.content_scale_size = root.size
+		await settle(20)
+		var liste: OptionButton = view.page.find_child("PreferencesDisplayScreen", true, false)
+		for taille: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+			root.size = taille
+			root.content_scale_size = taille
+			await settle(10)
+			liste = view.page.find_child("PreferencesDisplayScreen", true, false)
+			liste.show_popup()
+			await settle(8)
+			check(liste.get_popup().get_theme_font_size("font_size") >= liste.get_theme_font_size("font_size"), "Réglages %d : la liste des écrans a la taille de la fenêtre" % taille.x)
+			if proof != "": await capture("reglages-liste-%d" % taille.x)
+			liste.get_popup().hide()
+			await settle(3)
 func capture(nom: String) -> void:
 	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw

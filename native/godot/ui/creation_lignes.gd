@@ -571,8 +571,8 @@ static func cadre2(app: Control, page: Control) -> Control:
 	var etapes := C.h(14)
 	etapes.name = "CreationSteps"
 	rangee.add_child(_centrer(etapes))
-	# Fil « 1 Identité › 2 Visage › 3 Parcours › 4 Club › 5 Carrière » : libellés en capitales à l'affichage ; les trois
-	# premiers ramènent aux écrans du manager, « 4 Club » au choix du club.
+	# Fil « 1 Identité › 2 Visage › 3 Parcours › 4 Personnage › 5 Club › 6 Carrière » : libellés en capitales à
+	# l'affichage ; les quatre premiers ramènent aux écrans du manager, « 5 Club » au choix du club.
 	var Identite: GDScript = load("res://ui/immersive08/creation_identite.gd")
 	var fiche: Dictionary = Identite.etat(app)
 	var liens: Array = []
@@ -580,7 +580,7 @@ static func cadre2(app: Control, page: Control) -> Control:
 		var ecran: Array = Identite.PAGES[k]
 		var cible: String = ecran[0]
 		liens.append(["%d  %s" % [k + 1, ecran[1]], str(ecran[2]), func(): Identite.aller(app, cible), not Identite.accessible(fiche, cible)])
-	liens.append(["4  Club", "CreationStepClub", func():
+	liens.append(["%d  Club" % (Identite.PAGES.size() + 1), "CreationStepClub", func():
 		app.management_ui["creation_step"] = "club"
 		app._render(), false])
 	for l: Array in liens:
@@ -599,7 +599,7 @@ static func cadre2(app: Control, page: Control) -> Control:
 		etapes.add_child(_centrer(_fixe(_t("›", 20, Charte.IVOIRE_3))))
 	var actif := C.v(2)
 	etapes.add_child(_centrer(actif))
-	var actif_t := C.label("5  Carrière", 23, Charte.IVOIRE, true, 800)
+	var actif_t := C.label("%d  Carrière" % (Identite.PAGES.size() + 2), 23, Charte.IVOIRE, true, 800)
 	actif_t.uppercase = true
 	actif_t.name = "CreationStepCareer"
 	actif_t.add_theme_font_override("font", Charte.TITRE_EXTRA)

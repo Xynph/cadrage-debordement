@@ -101,18 +101,48 @@ func capture(name: String) -> void:
 	var image := root.get_texture().get_image()
 	check(image.get_size()==Vector2i(2560,1440),"Capture réelle 2560×1440")
 	check(image.save_png(output.path_join(name+".png"))==OK,"Capture "+name)
+## Contexte de l'offre de prolongation (negociation_agent.construire : meta « ctx » de la toile).
+func ctx_of(dialog: ConfirmationDialog) -> Dictionary:
+	var toile := dialog.find_child("OffreVisuelle",true,false) if is_instance_valid(dialog) else null
+	var c: Variant = toile.get_meta("ctx",{}) if toile != null else {}
+	return c if c is Dictionary else {}
+## Textes visibles fautifs : montant sans espace des milliers (« 2715 € »), réplique de l'agent sans point final.
+func textes_fautifs(racine: Node) -> Array:
+	var colle := RegEx.create_from_string("\\d{4,}\\s?€")
+	var out := []
+	if racine == null: return out
+	for n: Node in racine.find_children("*","Label",true,false):
+		var l := n as Label
+		if l.is_visible_in_tree() and (colle.search(l.text) != null or l.text.strip_edges().ends_with("mieux")): out.append(l.text)
+	return out
+var promis_prolong := ""
 func low_offer(id: String, recruiting: bool) -> void:
 	var dialog: ConfirmationDialog = await open(id,recruiting)
 	await promise(dialog)
+	if not recruiting: promis_prolong = str(ctx_of(dialog).get("role",""))
 	var salary := part(dialog,"OfferSalary") as SpinBox
 	var years := part(dialog,"OfferYears") as SpinBox
 	salary.value=1000
 	years.value=years.min_value
+	if not recruiting:
+		await settle()
+		check(not dialog.get_ok_button().disabled and "Trop bas." in fil_agent(dialog),"Trop bas : l'offre basse reste envoyable (%s)" % str(fil_agent(dialog)))
 	await send(dialog)
 	await wait_response()
+## Répliques de l'agent dans le fil de la prolongation.
+func fil_agent(dialog: ConfirmationDialog) -> Array:
+	var out := []
+	for i in 12:
+		var l := dialog.find_child("NegoBulle_%dTexte" % i,true,false) as Label if is_instance_valid(dialog) else null
+		if l != null: out.append(l.text)
+	return out
 ## Écran « Contrat avec l'agent » (recrutement d'une piste du marché, accord de Léo via le directeur, 30/11).
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
+const Offre = preload("res://ui/offre_visuelle.gd")
+const NegoAgent = preload("res://ui/negociation_agent.gd")
+const Retour = preload("res://ui/decision_feedback.gd")
+const G = preload("res://ui/game_skin.gd")
 var promis := ""
 func wait_engine() -> void:
 	var deadline := Time.get_ticks_msec()+45000
@@ -123,13 +153,96 @@ func visible_node(id: String) -> Control:
 	return n if n != null and n.is_visible_in_tree() else null
 func contrat_page() -> Control:
 	return visible_node("RecrutementSubpage_contrat_agent")
+## Discussion sujet par sujet (07/12/2026) : un seul bouton d'envoi, « Envoyer l'offre », actif quand l'offre composée peut
+## partir (avant : les cases cliquables de la grille).
 func cases() -> Array:
-	return app.root_content.find_children("Transfert_contrat_case_*","Button",true,false).filter(func(b: Node): return not b.is_queued_for_deletion())
+	return app.root_content.find_children("Transfert_contrat_envoyer","Button",true,false).filter(func(b: Node): return not b.is_queued_for_deletion() and not (b as Button).disabled)
+## Salaire saisi comme le joueur (sujet Salaire, clic sur le montant, texte, Entrée) puis la durée en bouton ; attend l'offre prête.
+func composer(salaire: int, saisons: int) -> Button:
+	if visible_node("Transfert_contrat_salaire_valeur") == null:
+		var sujet := visible_node("Transfert_contrat_sujet_salaireLien") as Button
+		if sujet != null: sujet.pressed.emit();await wait_engine()
+	var valeur := visible_node("Transfert_contrat_salaire_valeur") as Button
+	if valeur == null: return null
+	valeur.pressed.emit();await process_frame
+	var champ := visible_node("Transfert_contrat_salaire_saisie") as LineEdit
+	if champ == null: return null
+	champ.text = str(salaire);champ.text_submitted.emit(champ.text);await wait_engine()
+	var duree := visible_node("Transfert_contrat_duree_%dLien" % saisons) as Button
+	if duree == null: return null
+	duree.pressed.emit()
+	return await offre_prete(salaire, saisons)
+## « Envoyer l'offre » actif portant exactement ce salaire et ces saisons (devis du moteur reçu), sinon null.
+func offre_prete(salaire: int, saisons: int) -> Button:
+	for essai in 20:
+		await wait_engine()
+		for b: Node in cases():
+			var envoi: Dictionary = b.get_meta("envoi",{})
+			if int(envoi.get("salaire",-1)) == salaire and int(envoi.get("saisons",-1)) == saisons: return b as Button
+	return null
+## Vrais événements souris / clavier (coordonnées du viewport).
+func souris_sur(c: Control, appui: bool) -> void:
+	var p := c.get_global_transform_with_canvas() * (c.size / 2.0)
+	var m := InputEventMouseMotion.new();m.position = p;m.global_position = p;root.push_input(m,true)
+	var b := InputEventMouseButton.new();b.button_index = MOUSE_BUTTON_LEFT;b.pressed = appui;b.position = p;b.global_position = p;root.push_input(b,true)
+func frappe(texte: String) -> void:
+	for ch in texte:
+		for appui in [true,false]:
+			var k := InputEventKey.new();k.keycode = (KEY_0 + int(ch)) as Key;k.physical_keycode = k.keycode;k.unicode = ch.unicode_at(0);k.pressed = appui
+			root.push_input(k,true);await process_frame
+## Correctifs PR2 (points 6 et 7) : un rendu de la page (réponse du moteur) pendant un appui maintenu sur + ou pendant la
+## frappe ne recrée ni le bouton ni le champ ; les crans et les chiffres tapés comptent.
+func gestes_reels_pendant_rendu() -> void:
+	var sujet := visible_node("Transfert_contrat_sujet_salaireLien") as Button
+	if visible_node("Transfert_contrat_salaire_valeur") == null and sujet != null: sujet.pressed.emit();await wait_engine()
+	var reg := visible_node("Transfert_contrat_salaire")
+	var plus := visible_node("Transfert_contrat_salaire_plus")
+	var pas := int((reg.get_meta("bornes",{}) as Dictionary).get("pas",100)) if reg != null else 100
+	var v0 := int(reg.get_meta("valeur",0)) if reg != null else -1
+	var tient := false
+	if plus != null:
+		souris_sur(plus,true)
+		await create_timer(.6).timeout
+		app._render()
+		await create_timer(1.2).timeout
+		tient = is_instance_valid(plus) and plus.is_inside_tree() and not plus.is_queued_for_deletion()
+		if is_instance_valid(plus): souris_sur(plus,false)
+		await wait_engine()
+	reg = visible_node("Transfert_contrat_salaire")
+	var v1 := int(reg.get_meta("valeur",0)) if reg != null else -1
+	check(tient and (v1 - v0) / maxi(1,pas) >= 5,"Maintien sur + avec un rendu pendant l'appui : bouton gardé, %d crans" % ((v1 - v0) / maxi(1,pas)))
+	var valeur := visible_node("Transfert_contrat_salaire_valeur")
+	var tape := str(maxi(1,v1 - 3 * pas))
+	var garde := false
+	if valeur != null:
+		souris_sur(valeur,true);await process_frame;souris_sur(valeur,false)
+		await settle()
+		var champ := visible_node("Transfert_contrat_salaire_saisie") as LineEdit
+		if champ != null:
+			await frappe(tape.left(2))
+			app._render()
+			await process_frame
+			await frappe(tape.substr(2))
+			garde = is_instance_valid(champ) and champ.is_inside_tree() and champ.text == tape
+			var entree := InputEventKey.new();entree.keycode = KEY_ENTER;entree.physical_keycode = KEY_ENTER;entree.pressed = true;root.push_input(entree,true)
+			await wait_engine()
+	reg = visible_node("Transfert_contrat_salaire")
+	var v2 := int(reg.get_meta("valeur",0)) if reg != null else -1
+	check(garde and absi(v2 - int(tape)) <= pas and visible_node("Transfert_contrat_salaire_saisie") == null,"Frappe avec un rendu pendant la saisie : champ gardé, %d / %s" % [v2, tape])
 func approcher(id: String) -> void:
 	T.approcher(app,id)
 	for essai in 20:
 		await wait_engine()
 		if visible_node("Transfert_contrat_grille") != null or visible_node("Transfert_contrat_ferme") != null: break
+## Discussion sujet par sujet (07/12) : la carte du rôle promis se lit au sujet Rôle ; on revient ensuite au sujet Salaire.
+func role_choisi(role: String) -> bool:
+	var sujet_role := visible_node("Transfert_contrat_sujet_roleLien") as Button
+	if sujet_role != null: sujet_role.pressed.emit();await wait_engine()
+	var carte := visible_node("Transfert_contrat_role_"+role)
+	var choisi := carte != null and bool(carte.get_meta("choisi",false))
+	var sujet_salaire := visible_node("Transfert_contrat_sujet_salaireLien") as Button
+	if sujet_salaire != null: sujet_salaire.pressed.emit();await wait_engine()
+	return choisi
 func promettre() -> void:
 	for role in ["rotation","titulaire","espoir","appoint"]:
 		var lien := visible_node("Transfert_contrat_role_%sLien" % role) as Button
@@ -164,16 +277,19 @@ func affaire_libre(id: String) -> Dictionary:
 	for a: Variant in T.affaires(app):
 		if a is Dictionary and str(a.get("playerId","")) == id and bool(a.get("libre",false)) and (derniere.is_empty() or int(str(a.get("id","a0")).substr(1)) > int(str(derniere.get("id","a0")).substr(1))): derniere = a
 	return derniere
-## Proposition basse : rôle promis, la case la plus basse de la durée la plus courte (un clic = la proposition part).
+## Proposition basse : rôle promis, le palier le plus bas du staff sur la durée la plus courte (composée, puis envoyée).
 func low_offer_contrat(id: String) -> void:
 	await approcher(id)
 	if str(T.charge_libre(app,id).get("role","")).is_empty(): await promettre()
 	var n_avant := int(affaire_libre(id).get("propositions",{}).get("n",0))
 	var basse: Button = null
+	var barre := visible_node("Transfert_contrat_grille")
+	var paliers: Array = barre.get_meta("paliers",[]) if barre != null else []
 	for duree in [1,2,3]:
-		basse = visible_node("Transfert_contrat_case_%d_0" % duree) as Button
+		if paliers.is_empty(): break
+		basse = await composer(int(paliers[0]), duree)
 		if basse != null: break
-	check(basse != null,"Case la plus basse cliquable")
+	check(basse != null,"Offre au palier le plus bas prête à partir")
 	if basse == null: return
 	basse.pressed.emit()
 	for essai in 30:
@@ -199,13 +315,23 @@ func demande_exacte_premier_clic(deja: String) -> void:
 		var voulue: Dictionary = (d.get("agent",{}) as Dictionary).get("demande",{}) if d.get("agent") is Dictionary else {}
 		var grille_node := visible_node("Transfert_contrat_grille")
 		var attendu := maxi(int(voulue.get("salaire",0)), int(grille_node.get_meta("plancher",0)) if grille_node != null else 0)
-		var carte: Node = null
-		for c: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % int(voulue.get("saisons",0)),"",true,false):
-			if int(c.get_meta("salaire",-1)) == attendu: carte = c
-		var bouton := visible_node(str(carte.name).trim_suffix("_carte")) as Button if carte != null else null
-		var envoi: Dictionary = carte.get_meta("envoi",{}) if carte != null else {}
+		# Raccourci « Demande » (sa demande exacte, au plancher au moins) et durée voulue : « Envoyer l'offre » porte exactement ces conditions.
+		# Lire le devis peut redessiner la page : le raccourci est attendu comme un joueur attend l'écran.
+		for essai in 20:
+			if visible_node("Transfert_contrat_demande_colonneLien") != null: break
+			await wait_engine()
+		# Chaque clic redessine la page (nœuds libérés) : présence notée avant le clic.
+		var raccourci := visible_node("Transfert_contrat_demande_colonneLien") as Button
+		var avec_raccourci := raccourci != null
+		if avec_raccourci: raccourci.pressed.emit();await wait_engine()
+		var voulue_duree := visible_node("Transfert_contrat_duree_%dLien" % int(voulue.get("saisons",0))) as Button
+		var avec_duree := voulue_duree != null
+		if avec_duree: voulue_duree.pressed.emit()
+		var bouton: Button = null
+		if avec_raccourci and avec_duree: bouton = await offre_prete(attendu, int(voulue.get("saisons",0)))
+		var envoi: Dictionary = bouton.get_meta("envoi",{}) if bouton != null else {}
 		var etiquette := visible_node("Transfert_contrat_demande_salaire") as Label
-		check(bouton != null and not voulue.is_empty() and int(envoi.get("salaire",-1)) == attendu and int(envoi.get("saisons",-1)) == int(voulue.get("saisons",0)) and etiquette != null and etiquette.text.contains(Salary.amount(attendu)),"Case DEMANDE de %s : affiche et envoie %d € (%s)" % [pid, attendu, JSON.stringify(envoi)])
+		check(bouton != null and not voulue.is_empty() and int(envoi.get("salaire",-1)) == attendu and int(envoi.get("saisons",-1)) == int(voulue.get("saisons",0)) and etiquette != null and etiquette.text.contains(Salary.exact_amount(attendu)),"DEMANDE de %s : affichée et envoyée à %d € (%s)" % [pid, attendu, JSON.stringify(envoi)])
 		if bouton == null: continue
 		bouton.pressed.emit()
 		for essai in 30:
@@ -258,15 +384,17 @@ func run() -> void:
 	await settle();await create_timer(.3).timeout
 	check(cases().is_empty(),"Signature grisée sans rôle promis")
 	await promettre()
-	check(not cases().is_empty() and bool(visible_node("Transfert_contrat_role_"+promis).get_meta("choisi",false)),"Rôle promis : contrat ouvert")
+	var ouvert := not cases().is_empty()
+	var promis_vu: bool = await role_choisi(promis)
+	check(ouvert and promis_vu,"Rôle promis : contrat ouvert")
 	var viewport := Rect2(Vector2.ZERO,root.get_visible_rect().size)
 	page = contrat_page()
 	check(page != null and page.size.x>=1450 and viewport.grow(1).encloses(page.get_global_rect()) and visible_node("Transfert_contrat_grille") != null,"Surface de négociation conçue pour1440p")
-	var montant := visible_node("Transfert_contrat_case_%d_0_montant" % int(cases()[0].get_meta("saisons",1))) as Label if not cases().is_empty() else null
-	if montant == null:
-		for n: Node in app.root_content.find_children("Transfert_contrat_case_*_montant","Label",true,false): montant = n;break
-	# Accord de Léo via le directeur, 30/11 : même double borne (18 à 22) sur le montant affiché dans la case de salaire.
-	check(montant != null and montant.get_theme_font_size("font_size")>=18 and montant.get_theme_font_size("font_size")<=22,"Montant lisible en1440p (%s)" % (str(montant.get_theme_font_size("font_size")) if montant != null else "absent"))
+	# Discussion sujet par sujet (07/12/2026) : le montant est celui du réglage du salaire (− / +, saisie, image B). Plancher de
+	# lisibilité inchangé (18 px) ; la borne haute de 22 px (taille des anciennes cases) devient 40 px, la taille du réglage
+	# (à valider par le directeur, voir le rapport).
+	var montant := visible_node("Transfert_contrat_salaire_montant") as Label
+	check(montant != null and montant.get_theme_font_size("font_size")>=18 and montant.get_theme_font_size("font_size")<=40,"Montant lisible en1440p (%s)" % (str(montant.get_theme_font_size("font_size")) if montant != null else "absent"))
 	var retour := visible_node("RecrutementRetour") as Button
 	check(retour != null and retour.has_focus(),"Annulation focalisée par défaut")
 	var portrait: Node = null
@@ -284,7 +412,8 @@ func run() -> void:
 	check(visible_node("Transfert_contrat_masse") != null and visible_node("Transfert_commun_budget") != null and visible_node("Transfert_contrat_demande_salaire") != null,"Budgets à gauche, bulles de l'agent à droite")
 	check(app.bridge._next_id==requests and FileAccess.get_sha256(profile)==before and app.model.finance.cash==cash,"Saisie et lecture ne débitent ni écrivent")
 	await capture("contrat-recrutement-initial-1440")
-	var escape := InputEventKey.new();escape.keycode=KEY_ESCAPE;escape.pressed=true;root.push_input(escape,true)
+	await gestes_reels_pendant_rendu()
+	var escape :=InputEventKey.new();escape.keycode=KEY_ESCAPE;escape.pressed=true;root.push_input(escape,true)
 	await settle()
 	check(contrat_page() == null,"Échap ferme sans proposition")
 	check(FileAccess.get_sha256(profile)==before and T.affaire_du_joueur(app,id).is_empty(),"Annuler n'envoie aucune proposition")
@@ -297,10 +426,19 @@ func run() -> void:
 	a = T.affaire_du_joueur(app,id)
 	var counter: Dictionary=(a.get("agent",{}) as Dictionary).get("demande",{})
 	var counter_disk := FileAccess.get_sha256(profile)
+	# Rechargement en pleine négociation : l'état de l'écran est perdu (rôle, prime, clause) ; seule reste la carrière, où le
+	# moteur garde les conditions de l'offre envoyée dans l'affaire (offreGardee, clé `memoriser`).
+	app.management_ui.erase("transfert")
+	var garde: Variant = a.get("offreGardee")
+	check(garde is Dictionary and str((garde as Dictionary).get("role","")) == promis,"Offre envoyée gardée pour un rechargement (%s)" % JSON.stringify(garde))
 	await approcher(id)
-	check(str(T.charge_libre(app,id).get("role","")) == promis and bool(visible_node("Transfert_contrat_role_"+promis).get_meta("choisi",false)) and not cases().is_empty(),"Contre-offre : le rôle promis reste promis")
+	var ouvert_c := not cases().is_empty()
+	var promis_c: bool = await role_choisi(promis)
+	check(str(T.charge_libre(app,id).get("role","")) == promis and promis_c and ouvert_c,"Contre-offre : le rôle promis reste promis")
 	var demande_label := visible_node("Transfert_contrat_demande_salaire") as Label
-	check(demande_label != null and demande_label.text.contains(Salary.amount(counter.get("salaire",0))),"Contre-offre retrouvée après snapshot")
+	check(demande_label != null and demande_label.text.contains(Salary.exact_amount(counter.get("salaire",0))),"Contre-offre retrouvée après snapshot")
+	var fautifs_r := textes_fautifs(contrat_page())
+	check(fautifs_r.is_empty(),"Contrat recrue : montants exacts avec espace des milliers, répliques ponctuées (%s)" % str(fautifs_r))
 	check(int(a.get("propositions",{}).get("n",0))==1,"Numéro réellement enregistré")
 	check((await discussion_contrat(0)).begins_with("1"),"Prochaine tentative : 2 (une faite)")
 	var allumee := false
@@ -320,12 +458,14 @@ func run() -> void:
 	var plancher_devis := int(grille_node.get_meta("plancher",-1)) if grille_node != null else -1
 	check(plancher_devis > 0 and int(counter.get("salaire",0)) > plancher_devis,"Contre-offre au-dessus du plancher (%d > %d)" % [int(counter.get("salaire",0)), plancher_devis])
 	var attendu := maxi(int(counter.get("salaire",0)), plancher_devis)
-	var reprise: Button = null
-	var carte_demande: Node = null
-	for c: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % int(counter.get("saisons",0)),"",true,false):
-		if int(c.get_meta("salaire",-1)) == attendu: carte_demande = c
-	if carte_demande != null: reprise = visible_node(str(carte_demande.name).trim_suffix("_carte")) as Button
-	var envoi: Dictionary = carte_demande.get_meta("envoi",{}) if carte_demande != null else {}
+	# Raccourci « Demande » puis la durée de sa contre-offre : « Envoyer l'offre » porte exactement ses conditions.
+	var raccourci_c := visible_node("Transfert_contrat_demande_colonneLien") as Button
+	if raccourci_c != null: raccourci_c.pressed.emit()
+	await wait_engine()
+	var duree_c := visible_node("Transfert_contrat_duree_%dLien" % int(counter.get("saisons",0))) as Button
+	if duree_c != null: duree_c.pressed.emit()
+	var reprise: Button = await offre_prete(attendu, int(counter.get("saisons",0)))
+	var envoi: Dictionary = reprise.get_meta("envoi",{}) if reprise != null else {}
 	check(reprise != null and not reprise.disabled and int(envoi.get("salaire",-1)) == attendu and int(envoi.get("saisons",-1)) == int(counter.get("saisons",0)),"Reprendre contre-offre copie conditions exactes (%d saisons · %d · envoi %s)" % [int(counter.get("saisons",0)), attendu, JSON.stringify(envoi)])
 	check(FileAccess.get_sha256(profile)==counter_disk and app.model.finance.cash==cash,"Reprendre conditions ne transmet pas l'offre")
 	await capture("contrat-recrutement-contreoffre-1440")
@@ -386,7 +526,40 @@ func run() -> void:
 	var renewal_id := str(renewal.id)
 	await low_offer(renewal_id,false)
 	check(current(renewal_id,false).renewal.negotiation.status=="counter","Contre-offre réelle pour prolongation")
+	# Rechargement en pleine prolongation : le rôle promis de l'offre envoyée revient (gardé par le moteur dans la discussion).
+	app.management_ui.erase("negociation_roles")
+	check(str(current(renewal_id,false).renewal.negotiation.get("offreGardee",{}).get("role","")) == promis_prolong,"Prolongation : rôle de l'offre gardé dans la discussion")
 	dialog=await open(renewal_id,false)
+	check(not promis_prolong.is_empty() and str(ctx_of(dialog).get("role","")) == promis_prolong,"Prolongation rechargée : rôle promis repris (%s / %s)" % [str(ctx_of(dialog).get("role","")), promis_prolong])
+	var c_p := ctx_of(dialog)
+	# Contre-offre rouverte (correctif du 07/12/2026) : la durée de la contre-offre et le salaire demandé pour ce rôle et cette
+	# durée (jamais le salaire du devis, demandé sans rôle), au plancher au moins.
+	var nego_r: Dictionary = current(renewal_id,false).renewal.negotiation
+	var ans_r := int((c_p.years as SpinBox).value) if c_p.get("years") is SpinBox else -1
+	var attendu_r := maxi(Offre.seuil_du_role(current(renewal_id,false).renewal, promis_prolong, ans_r), NegoAgent.plancher(c_p)) if not c_p.is_empty() else -1
+	check(ans_r == int(nego_r.get("years",0)) and c_p.get("salary") is SpinBox and Salary.input_weekly(c_p.salary) == attendu_r,"Contre-offre rouverte : durée %d / %d, salaire %d / %d" % [ans_r, int(nego_r.get("years",0)), Salary.input_weekly(c_p.salary) if c_p.get("salary") is SpinBox else -1, attendu_r])
+	# Demande sous le plancher (jeunes à petit salaire, club 102 : seuil 200 € pour un plancher de 210 €) : la demande affichée
+	# et la contre-offre restent au plancher, le montant que le moteur accepte.
+	if not c_p.is_empty() and c_p.quote.get("roles") is Dictionary:
+		var c_bas: Dictionary = c_p.duplicate()
+		c_bas["quote"] = (c_p.quote as Dictionary).duplicate(true)
+		for r: Dictionary in c_bas.quote.roles.liste:
+			r["salary"] = 1
+			r["seuils"] = [1, 1, 1]
+		var d_bas := NegoAgent.donnees(c_bas)
+		var plancher_p := NegoAgent.plancher(c_p)
+		check(plancher_p > 1 and NegoAgent._demande_role(c_bas, promis_prolong) == plancher_p and int(d_bas.demande) == plancher_p and int(d_bas.cible) >= plancher_p,"Demande jamais sous le plancher (%d · %d · %d / %d)" % [NegoAgent._demande_role(c_bas, promis_prolong), int(d_bas.demande), int(d_bas.cible), plancher_p])
+	var sujet_salaire := dialog.find_child("NegoSujet_salaireLien",true,false) as Button
+	if sujet_salaire != null: sujet_salaire.pressed.emit()
+	elif c_p.get("redessiner") is Callable:
+		c_p["sujet"] = "salaire";(c_p.redessiner as Callable).call()
+	await settle()
+	var champ := dialog.find_child("OfferSalary",true,false) as SpinBox
+	var affiche := champ.get_line_edit().get_node_or_null("NegoSalaireAffiche") as Label if champ != null else null
+	check(affiche != null and champ != null and affiche.visible and affiche.text == Salary.exact(Salary.input_weekly(champ)) and not RegEx.create_from_string("\\d{4,}").search(affiche.text),"Salaire saisi écrit avec l'espace des milliers (%s)" % (affiche.text if affiche != null else "absent"))
+	var fautifs_p := textes_fautifs(dialog.find_child("OffreVisuelle",true,false))
+	check(fautifs_p.is_empty(),"Prolongation : montants exacts avec espace des milliers, répliques ponctuées (%s)" % str(fautifs_p))
+	check(Retour._ecrit("Offre de 1900 € sur 3 saison(s)") == "Offre de 1 900 € sur 3 saisons" and Retour._ecrit("1 saison(s)") == "1 saison","Bandeau : milliers espacés, saisons accordées")
 	check(dialog.find_child("OfferSummary",true,false).text.contains("écart") and dialog.find_child("OfferSummary",true,false).text.contains("Échéance actuelle"),"Contrat actuel et écart conservés")
 	await capture("contrat-prolongation-contreoffre-1440")
 	var renewal_quote: Dictionary=current(renewal_id,false).renewal.duplicate(true)
@@ -398,6 +571,19 @@ func run() -> void:
 	check(app.model.finance.cash==pre_signature_cash-renewal_quote.fee,"Prime unique débitée uniquement à signature")
 	check(current(renewal_id,false).salary==agreed_salary,"Salaire signé égal au montant autorisé")
 	check(app.model.squad.size()==count,"Prolongation ne duplique pas l'effectif")
+	# Signé, fenêtre encore ouverte : contrat et prime déjà comptés par le modèle, contre-offre close.
+	await settle()
+	var apres: Array = ["NegoDureeContre","NegoMasseAjout","NegoTresoreriePrime","OffreContreOffre"].filter(func(n: String): return is_instance_valid(dialog) and dialog.find_child(n,true,false) != null and (dialog.find_child(n,true,false) as Control).is_visible_in_tree())
+	var tresor_apres := dialog.find_child("NegoTresorerieApres",true,false) as Label if is_instance_valid(dialog) else null
+	check(is_instance_valid(dialog) and bool(ctx_of(dialog).get("signe",false)) and apres.is_empty(),"Après signature : ni CONTRE, ni ajout à la masse, ni prime en plus (%s)" % str(apres))
+	check(tresor_apres != null and tresor_apres.text == G.euros(app.model.finance.cash),"Après signature : trésorerie affichée = trésorerie réelle (%s)" % (tresor_apres.text if tresor_apres != null else "absente"))
+	# Bandeau « Contrat actuel » : le contrat signé (nouvelle échéance, nouveau salaire), pas l'ancien.
+	var bandeau_c := dialog.find_child("NegoContratActuel",true,false) if is_instance_valid(dialog) else null
+	var mots_c: Array = bandeau_c.find_children("*","Label",true,false).map(func(n: Node): return (n as Label).text) if bandeau_c != null else []
+	var signe_j := current(renewal_id,false)
+	var fin_c := ("Fin " + G.contract_year(signe_j.get("contractEnd"))).to_upper()
+	check(fin_c in mots_c and Salary.exact(signe_j.get("salary")).to_upper() in mots_c,"Après signature : bandeau Contrat actuel à jour (%s attendu %s · %s)" % [str(mots_c), fin_c, Salary.exact(signe_j.get("salary"))])
+	if is_instance_valid(dialog): dialog.canceled.emit();await settle()
 	var second_renewal: Dictionary = {}
 	for player: Dictionary in app.model.squad:
 		if str(player.id)!=renewal_id and player.get("renewal",{}).get("available",false) and player.salary>2000: second_renewal=player;break
@@ -410,8 +596,45 @@ func run() -> void:
 		dialog=await open(second_id,false)
 		check(dialog.get_ok_button().disabled and not dialog.find_child("OfferSalary",true,false).editable,"Prolongation retirée : champs et confirmation verrouillés")
 		check(app.model.finance.cash==before_withdrawal,"Trois refus de prolongation sans débit")
+		# Rupture : aucune prime ne sera payée, la trésorerie affichée est la vraie, sans étiquette « Prime ».
+		await settle()
+		var tresor_r := dialog.find_child("NegoTresorerieApres",true,false) as Label
+		var prime_r := dialog.find_child("NegoTresoreriePrime",true,false) as Control
+		check(tresor_r != null and tresor_r.text == G.euros(app.model.finance.cash) and (prime_r == null or not prime_r.is_visible_in_tree()),"Rupture : trésorerie sans prime (%s · étiquette %s)" % [tresor_r.text if tresor_r != null else "absente", str(prime_r != null)])
 		await capture("contrat-prolongation-retrait-1440")
 		dialog.canceled.emit();await settle()
+	# Prolongation : la demande affichée est le seuil du rôle promis pour la durée choisie, et l'envoyer signe.
+	var troisieme: Dictionary = {}
+	for player: Dictionary in app.model.squad:
+		if str(player.id) not in [renewal_id, str(second_renewal.get("id",""))] and player.get("renewal",{}).get("available",false) and str(player.get("renewal",{}).get("negotiation",{}).get("status","")) not in ["counter","withdrawn","signed"]: troisieme=player;break
+	check(not troisieme.is_empty(),"Troisième prolongation pour la demande par rôle et durée")
+	if not troisieme.is_empty():
+		var tid := str(troisieme.id)
+		dialog=await open(tid,false)
+		await promise(dialog)
+		var c3 := ctx_of(dialog)
+		var role3 := str(c3.get("role",""))
+		var ans := dialog.find_child("OfferYears",true,false) as SpinBox
+		var lues: Array = []
+		var justes := not role3.is_empty()
+		for n in range(int(ans.min_value), int(ans.max_value)+1):
+			ans.value = n;await settle()
+			var seuil := Offre.seuil_du_role(current(tid,false).renewal, role3, n)
+			var etiquette := dialog.find_child("NegoRoleDemande_"+role3,true,false)
+			var texte := ""
+			if etiquette is Label: texte = (etiquette as Label).text
+			elif etiquette != null:
+				for l: Node in etiquette.find_children("*","Label",true,false): texte = (l as Label).text;break
+			lues.append("%d:%s/%d" % [n, texte, seuil])
+			if seuil < 0 or not texte.contains(Salary.exact_amount(seuil)): justes = false
+		check(justes,"Demande affichée = seuil du rôle %s par durée (%s)" % [role3, str(lues)])
+		var signer_n := int(ans.max_value)
+		ans.value = signer_n;await settle()
+		var demande3 := Offre.seuil_du_role(current(tid,false).renewal, role3, signer_n)
+		Salary.set_input_weekly(dialog.find_child("OfferSalary",true,false) as SpinBox, float(demande3));await settle()
+		dialog.confirmed.emit();await wait_response()
+		check(str(current(tid,false).get("renewal",{}).get("negotiation",{}).get("status","")) != "counter" and int(current(tid,false).salary) == demande3,"Demande affichée envoyée telle quelle : signée (%d € · %d saisons · statut %s)" % [demande3, signer_n, str(app.model.get("meta",{}).get("negotiation",{}).get("status",""))])
+		if is_instance_valid(dialog): dialog.canceled.emit();await settle()
 	await demande_exacte_premier_clic(id)
 	var final := FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
 	final.store_string(JSON.stringify({"checks":checks,"failures":failures,"display":DisplayServer.get_name(),"resolution":[2560,1440]},"  "));final.close()
