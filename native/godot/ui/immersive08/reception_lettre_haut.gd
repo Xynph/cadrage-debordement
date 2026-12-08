@@ -80,11 +80,17 @@ static func faits(app: Control, player: Dictionary) -> Array:
 	if semaines > 0:
 		var sem := ceili(semaines)
 		liste.append([ClubMail.injury_label(app.model, player), C.Charte.PERTE, "InboxConcernedAvailability"])
-		liste.append(["%d semaine%s" % [sem, "s" if sem > 1 else ""], C.Charte.INTENSIF, "InboxFactDuree"])
+		if ClubMail.retour_commotion(player).is_empty(): liste.append(["%d semaine%s" % [sem, "s" if sem > 1 else ""], C.Charte.INTENSIF, "InboxFactDuree"])
 		var today := Canvas._today(app)
 		if today.length() >= 10:
 			var retour := Canvas._shift(today, sem * 7)
-			liste.append(["Retour ≈ " + Canvas._short_date(retour, today, false), C.Charte.CONDITION, "InboxFactRetour"])
+			var approx := "≈ "
+			# Commotion : la date du protocole fait foi.
+			var commotion: Variant = player.get("commotion")
+			if commotion is Dictionary and bool(commotion.get("enCours", false)) and str(commotion.get("retour", "")).length() >= 10:
+				retour = str(commotion.retour).substr(0, 10)
+				approx = ""
+			liste.append(["Retour " + approx + Canvas._short_date(retour, today, false), C.Charte.CONDITION, "InboxFactRetour"])
 			var next: Variant = app.model.get("next")
 			if next is Dictionary and str(next.get("date", "")).length() >= 10 and str(next.date).left(10) < retour:
 				liste.append(["Absent " + Canvas._short_date(str(next.date).left(10), today), C.Charte.PERTE, "InboxFactAbsent"])
