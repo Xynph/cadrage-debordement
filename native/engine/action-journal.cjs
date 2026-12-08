@@ -26,6 +26,8 @@
 // "amicauxJouables":true : amicaux du club disputés par le staff (score, fatigue, blessures, commotion, récupération d’été,
 // reprise.cjs) ; sans ce champ, l’amical reste un score au courrier, comme avant ce lot. La même marque type « commotion » la
 // blessure d’un joueur en protocole, tous matchs (club-mail.cjs) ; sans elle, type tiré comme avant.
+// "riviereCentre":true : total du centre à la clôture et départs des jeunes notés pour la rivière des générations
+// (academy.cjs) ; sans ce champ, rien n'est noté et la saison s'affiche inconnue.
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

@@ -143,14 +143,15 @@ func sept_saisons() -> void:
 			for i in pros[s - 1]:
 				var p: Dictionary = effectif[(s * 5 + i) % effectif.size()]
 				var parti: bool = i == 2
-				l.append({"id": "youth-parti-%d" % s if parti else p.id, "name": p.name, "pos": p.pos, "clubId": 3 if parti else app.model.club.id, "minutes": 0 if i == 1 else 80 * (i + s), "selections": 1 if i == 0 and s < 5 else 0})
+				l.append({"id": "youth-parti-%d" % s if parti else p.id, "name": p.name, "pos": p.pos, "clubId": 3 if parti else app.model.club.id, "minutes": null if parti and s == 4 else (0 if i == 1 else 80 * (i + s)), "selections": 1 if i == 0 and s < 5 else 0})
 			promus.append({"season": s, "joueurs": l})
 			var d: Array = []
 			for i in 6 + s: d.append({"id": "youth-depart-%d-%d" % [s, i], "name": "Parti", "pos": "Pilier", "clubId": (i * 3 + s) % 12 if i % 3 != 0 else null})
 			partis.append({"season": s, "joueurs": d})
 	promus.append({"season": 7, "joueurs": []})
 	ap.generations = generations
-	ap.riviere = {"promus": promus, "partis": partis}
+	# Saisons 1 et 2 : d'avant le suivi, ni total ni départs.
+	ap.riviere = {"promus": promus, "partis": partis, "totaux": [3, 4, 5, 6].map(func(s: int): return {"season": s, "total": 40 + s})}
 	app.management_ui.immersive_centre.erase("riviere_saison")
 
 func executer() -> void:
@@ -203,8 +204,26 @@ func executer() -> void:
 		(page().find_child("GenerationsSaison0", true, false) as Button).pressed.emit(); await poser(12)
 		var ancien := page().find_child("GenerationsFluxPremiere", true, false) as Label
 		verifier(ancien != null and ancien.text == "–", "saison trop ancienne : équipe première inconnue, pas estimée")
+		verifier((page().find_child("GenerationsFluxCentre", true, false) as Label).text == "–", "saison non suivie : sortis inconnus")
+		verifier((page().find_child("GenerationsPartis", true, false) as Label).text == "– partis", "saison non suivie : départs inconnus")
+		verifier((page().find_child("GenerationsPartisTotal", true, false) as Label).text == "–", "total des départs inconnu avec une saison non suivie")
+		verifier(texte_bouton() == "Les Espoirs", "liste d'une saison sans total : aucun compte")
+		await capturer("sept-generations-non-suivie-1920x1080")
 		await liste_des_espoirs(20)
+		(page().find_child("GenerationsSaison3", true, false) as Button).pressed.emit(); await poser(12)
+		verifier((page().find_child("GenerationsFluxPremiere", true, false) as Label).text == "–", "passé pro introuvable : équipe première inconnue")
+		verifier(texte_bouton() == "20 des 44 Espoirs", "liste coupée annoncée avec le total du centre : " + texte_bouton())
+		(page().find_child("GenerationsSaison4", true, false) as Button).pressed.emit(); await poser(12)
+		var morte := page().find_child("GenerationsPro0", true, false) as Control
+		verifier(morte != null and not morte is Button, "joueur sans fiche : ligne non cliquable")
+		var visages := page().find_child("GenerationsBulle", true, false).find_children("GenerationsVisage*", "Button", true, false).size()
+		verifier(visages == 2, "joueur sans fiche : visage non cliquable (%d visages cliquables sur 3)" % visages)
+		await capturer("sept-generations-sans-fiche-1920x1080")
 	terminer()
+
+func texte_bouton() -> String:
+	var textes: Array = page().find_child("GenerationsOuvrirListe", true, false).find_children("*", "Label", true, false)
+	return "" if textes.is_empty() else (textes[0] as Label).text
 
 func terminer() -> void:
 	print("GENERATIONS " + JSON.stringify({"checks": controles, "failures": echecs, "mesures": mesures}))

@@ -73,7 +73,8 @@ class Dessin extends Control:
 static func saison_courante(data: Dictionary) -> int:
 	return int(data.get("context", {}).get("season", 0))
 
-## Les générations, de la plus ancienne à la saison en cours. `partis` et `promus` valent null quand le jeu ne les a plus.
+## Les générations, de la plus ancienne à la saison en cours. `partis`, `total`, `promus` valent null quand le jeu ne les
+## connaît pas à coup sûr.
 static func generations(data: Dictionary) -> Array:
 	var courante := saison_courante(data)
 	var riviere: Dictionary = data.get("riviere", {})
@@ -81,6 +82,8 @@ static func generations(data: Dictionary) -> Array:
 	for e: Dictionary in riviere.get("promus", []): promus[int(e.season)] = e.joueurs
 	var partis := {}
 	for e: Dictionary in riviere.get("partis", []): partis[int(e.season)] = e.joueurs
+	var totaux := {}
+	for e: Dictionary in riviere.get("totaux", []): totaux[int(e.season)] = int(e.total)
 	var archives: Array = data.get("generations", []).duplicate()
 	archives.sort_custom(func(a: Dictionary, b: Dictionary): return int(a.season) < int(b.season))
 	var liste: Array = []
@@ -90,15 +93,16 @@ static func generations(data: Dictionary) -> Array:
 		var pros := int(a.get("graduates", 0))
 		var connus: Variant = promus.get(s, [] if pros == 0 else null)
 		liste.append({"saison": s, "courante": false, "pros": pros, "promus": connus, "partis": partis.get(s),
-			"reputation": int(a.get("reputation", 0)), "espoirs": a.get("players", [])})
+			"reputation": int(a.get("reputation", 0)), "espoirs": a.get("players", []), "total": totaux.get(s)})
 	var ceux: Array = promus.get(courante, [])
-	liste.append({"saison": courante, "courante": true, "pros": maxi(ceux.size(), data.get("promotions", []).size()), "promus": ceux, "partis": null,
-		"reputation": int(data.get("reputation", 0)), "espoirs": data.get("players", [])})
+	liste.append({"saison": courante, "courante": true, "pros": maxi(ceux.size(), data.get("promotions", []).size()), "promus": ceux, "partis": null if (partis.get(courante, []) as Array).is_empty() else partis[courante],
+		"reputation": int(data.get("reputation", 0)), "espoirs": data.get("players", []), "total": data.get("players", []).size()})
 	for i in liste.size():
 		var g: Dictionary = liste[i]
 		g.libelle = G.season_label(g.saison)
 		g.couleur = COURANTE if g.courante else PASSEES[posmod(int(g.saison) - 1, PASSEES.size())]
-		g.premiere = null if g.promus == null else (g.promus as Array).filter(func(j: Dictionary): return float(j.get("minutes", 0)) > 0).size()
+		# Un passé pro introuvable n'a pas de minutes : le compte de la génération n'est plus sûr.
+		g.premiere = null if g.promus == null or (g.promus as Array).any(func(j: Dictionary): return j.get("minutes", 0) == null) else (g.promus as Array).filter(func(j: Dictionary): return float(j.minutes) > 0).size()
 		g.selection = null if g.promus == null else (g.promus as Array).filter(func(j: Dictionary): return int(j.get("selections", 0)) > 0).size()
 		g.sortis = null if g.partis == null else int(g.pros) + (g.partis as Array).size()
 	return liste
@@ -203,8 +207,10 @@ static func _riviere(ctx: Dictionary, zone: Rect2, liste: Array, choix: int) -> 
 	var k := _echelle(tailles, place, ligne, 14.0, 11.0)
 	var places := maxi(0, int(data.get("places", 0)))
 	var departs := 0
+	var inconnus := false
 	for g: Dictionary in vus:
 		if g.partis != null: departs += (g.partis as Array).size()
+		elif not g.courante: inconnus = true
 	# Colonnes suivantes : pros empilés depuis le haut, puis les places libres et le bassin des départs.
 	var y := HAUT
 	var colonnes: Array = [{}, {}, {}, {}]
@@ -297,7 +303,9 @@ static func _riviere(ctx: Dictionary, zone: Rect2, liste: Array, choix: int) -> 
 			if not colonnes[etape].has(s): continue
 			var n: Array = colonnes[etape][s]
 			dessin.noeuds.append([Rect2(ETAPES_X[etape], n[0], NOEUD, n[1]), teinte, false])
-			var t := _chiffre(p, ETAPES_X[etape] + NOEUD + 10.0, n[0] + n[1] / 2.0 + _t(24) * .34, G.n(n[2]), 24, teinte)
+			var hp := _t(24) + 8.0
+			D.rect(p, Rect2(ETAPES_X[etape] + NOEUD + 4.0, n[0] + n[1] / 2.0 - hp / 2.0, _large(G.n(n[2]), 24) + 14.0, hp), Color(Charte.PANNEAU, .94), 999)
+			var t := _chiffre(p, ETAPES_X[etape] + NOEUD + 11.0, n[0] + n[1] / 2.0 + _t(24) * .34, G.n(n[2]), 24, Charte.IVOIRE)
 			t.name = "GenerationsCompte_%d_%d" % [s, etape]
 			V.zone_cliquable(p, Rect2(ETAPES_X[etape] - 4.0, n[0] + n[1] / 2.0 - C.reach(36.0) / 2.0, NOEUD + 60.0, C.reach(36.0)), _choisir(ctx, s), "GenerationsNoeud_%d_%d" % [s, etape], "%s %s" % [g.libelle, ETAPES[etape][0]], 8)
 	if not libre.is_empty():
@@ -306,12 +314,12 @@ static func _riviere(ctx: Dictionary, zone: Rect2, liste: Array, choix: int) -> 
 		var l := _large(texte_places, 24)
 		_chiffre(p, ETAPES_X[1] + NOEUD + 10.0, libre.y + libre.h / 2.0 + _t(24) * .34, texte_places, 24, COURANTE).name = "GenerationsPlaces"
 		V.zone_cliquable(p, Rect2(ETAPES_X[1] - 4.0, libre.y + libre.h / 2.0 - C.reach(36.0) / 2.0, l + NOEUD + 22.0, C.reach(36.0)), V.aller(ctx, "Passerelle pro"), "GenerationsPlacesLien", texte_places, 8)
-	if departs > 0:
-		var h := departs * k_partis
-		dessin.noeuds.append([Rect2(ETAPES_X[1], y_partis, NOEUD, h), Color("6f7c78"), false])
+	if departs > 0 or inconnus:
+		var h := departs * k_partis if departs > 0 else ligne
+		dessin.noeuds.append([Rect2(ETAPES_X[1], y_partis, NOEUD, h), Color("6f7c78"), departs == 0])
 		var cy := minf(y_partis + h / 2.0, bas - _t(34) - 4.0)
 		V.texte(p, ETAPES_X[1] + NOEUD + 12.0, cy - 4.0, "PARTIS", 20, GRIS, 200, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
-		_chiffre(p, ETAPES_X[1] + NOEUD + 12.0, cy + _t(34), G.n(departs), 34, Charte.IVOIRE).name = "GenerationsPartisTotal"
+		_chiffre(p, ETAPES_X[1] + NOEUD + 12.0, cy + _t(34), _nombre(null if inconnus else departs), 34, Charte.IVOIRE).name = "GenerationsPartisTotal"
 	_bulle(ctx, p, dessin, colonnes, libre, choisie, fins)
 	dessin.queue_redraw()
 
@@ -348,7 +356,7 @@ static func _bulle(ctx: Dictionary, p: Control, dessin: Dessin, colonnes: Array,
 		var cx := 18.0 + i * pas
 		V.portrait(cadre, Rect2(cx, 12, cote, cote), j.fiche, choisie.couleur, true)
 		_note(cadre, cx + cote / 2.0, 12 + cote + 8 + pastille / 2.0, j.fiche, "rating", pastille)
-		V.zone_cliquable(cadre, Rect2(cx - 6, 8, cote + 12, haut - 14), j.clic, "GenerationsVisage%d" % i, str(j.fiche.get("name", "")), 12)
+		if (j.clic as Callable).is_valid(): V.zone_cliquable(cadre, Rect2(cx - 6, 8, cote + 12, haut - 14), j.clic, "GenerationsVisage%d" % i, str(j.fiche.get("name", "")), 12)
 
 ## Pastille de la lettre du staff (jamais le chiffre) ; rien pour un joueur parti du club.
 static func _note(parent: Control, cx: float, cy: float, p: Dictionary, champ: String, taille: float) -> void:
@@ -356,6 +364,10 @@ static func _note(parent: Control, cx: float, cy: float, p: Dictionary, champ: S
 	var l: Dictionary = Notation.lettre_champ(p, champ, true)
 	if champ == "rating": Notation.pastille_note(parent, cx - Notation.largeur_note(l, taille) / 2.0, cy, l, taille, "GenerationsNiveau_" + str(p.id).validate_node_name())
 	else: Notation.pastille(parent, cx - taille / 2.0, cy, int(l.bas), taille, "GenerationsPotentiel_" + str(p.id).validate_node_name())
+
+## Une fiche complète existe (effectif, marché ou convoqué) : sinon le joueur n'est pas présenté comme cliquable.
+static func _ouvrable(ctx: Dictionary, id: String) -> bool:
+	return ctx.app.navigation_controller.entity_available({"kind": "player", "id": id})
 
 ## Les joueurs mis en avant pour une génération : {fiche, clic, minutes, sous, club}.
 static func _vedettes(ctx: Dictionary, g: Dictionary) -> Array:
@@ -370,7 +382,9 @@ static func _vedettes(ctx: Dictionary, g: Dictionary) -> Array:
 			var sous := str(fiche.get("pos", ""))
 			if not chez_nous.is_empty(): sous += " · %s ans" % G.n(chez_nous.get("age", 0))
 			elif not club.is_empty(): sous = G.club_name(club)
-			gens.append({"fiche": fiche, "clic": func(): V.ouvrir_fiche(ctx, id), "minutes": int(j.get("minutes", 0)), "sous": sous, "club": club, "ordre": int(j.get("minutes", 0))})
+			var clic := (func(): V.ouvrir_fiche(ctx, id)) if _ouvrable(ctx, id) else Callable()
+			var joues: Variant = j.get("minutes", 0)
+			gens.append({"fiche": fiche, "clic": clic, "minutes": null if joues == null else int(joues), "sous": sous, "club": club, "ordre": -1 if joues == null else int(joues)})
 		gens.sort_custom(func(a: Dictionary, b: Dictionary): return a.ordre > b.ordre if a.ordre != b.ordre else str(a.fiche.name) < str(b.fiche.name))
 	if gens.is_empty() and g.courante:
 		var meilleurs: Array = data.get("players", []).duplicate()
@@ -413,7 +427,7 @@ static func _panneau(ctx: Dictionary, zone: Rect2, liste: Array, choix: int) -> 
 	var puces_y := zone.size.y - h_puces - 6.0
 	var bouton_h := C.reach(52.0)
 	var bouton_y := puces_y - bouton_h - 10.0
-	var partis_h := 0.0 if g.partis == null else (54.0 if (g.partis as Array).is_empty() else 108.0)
+	var partis_h := (0.0 if g.courante else 54.0) if g.partis == null else (54.0 if (g.partis as Array).is_empty() else 108.0)
 	var partis_y := bouton_y - partis_h - 8.0
 	var rep_y := partis_y - 58.0
 	_joueurs(ctx, p, Rect2(0, y + 2, L, rep_y - y - 4), g)
@@ -423,13 +437,16 @@ static func _panneau(ctx: Dictionary, zone: Rect2, liste: Array, choix: int) -> 
 	D.rect(p, rail, Charte.PANNEAU_3, 5)
 	if int(g.reputation) > 0: D.rect(p, Rect2(rail.position, Vector2(maxf(10.0, rail.size.x * clampf(float(g.reputation) / 100.0, 0, 1)), 10)), V.REPUTATION, 5)
 	_chiffre(p, L - 22, rep_y + 42, G.n(g.reputation), 32, V.REPUTATION, 60, HORIZONTAL_ALIGNMENT_RIGHT)
-	if g.partis != null: _partis(ctx, p, Rect2(0, partis_y, L, partis_h), g.partis)
+	if partis_h > 0: _partis(ctx, p, Rect2(0, partis_y, L, partis_h), g.partis)
 	var saison: int = g.saison
 	var n := (g.espoirs as Array).size()
 	var ouvrir := V.zone_cliquable(p, Rect2(14, bouton_y, L - 28, bouton_h), func(): fenetre(ctx, saison), "GenerationsOuvrirListe", "Les Espoirs de %s" % g.libelle, 12)
 	ouvrir.add_theme_stylebox_override("normal", V.plat(Charte.PANNEAU_2, Charte.FILET, 1, 12))
 	V.icone(ouvrir, Rect2(20, bouton_h / 2.0 - 13, 26, 26), "people", teinte)
-	V.texte(ouvrir, 60, bouton_h / 2.0 + _t(21) * .36, "Les %d Espoirs" % n, 21, Charte.IVOIRE, L - 160)
+	# La liste d'une saison passée s'arrête à 35 jeunes : son compte n'est donné qu'avec le total du centre.
+	var libelle := "Les Espoirs"
+	if g.total != null: libelle = "Les %d Espoirs" % int(g.total) if n >= int(g.total) else "%d des %d Espoirs" % [n, int(g.total)]
+	V.texte(ouvrir, 60, bouton_h / 2.0 + _t(21) * .36, libelle, 21, Charte.IVOIRE, L - 160)
 	V.icone(ouvrir, Rect2(L - 28 - 44, bouton_h / 2.0 - 12, 24, 24), "arrow", Charte.IVOIRE_2)
 	ouvrir.disabled = n == 0
 	D.rect(p, Rect2(0, puces_y - 4, L, 2), Charte.FILET)
@@ -459,14 +476,16 @@ static func _joueurs(ctx: Dictionary, p: Control, zone: Rect2, g: Dictionary) ->
 	for i in n:
 		var j: Dictionary = gens[i]
 		var f: Dictionary = j.fiche
-		var ligne := Button.new()
+		var cliquable := (j.clic as Callable).is_valid()
+		var ligne: Control = Button.new() if cliquable else Control.new()
 		ligne.name = "GenerationsPro%d" % i
-		ligne.accessibility_name = str(f.get("name", ""))
-		ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		load("res://ui/survol_ligne.gd").appliquer(ligne, false, Color.TRANSPARENT, ctx.app.accent)
+		if cliquable:
+			ligne.accessibility_name = str(f.get("name", ""))
+			ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			load("res://ui/survol_ligne.gd").appliquer(ligne, false, Color.TRANSPARENT, ctx.app.accent)
+			(ligne as Button).pressed.connect(j.clic)
 		p.add_child(ligne)
 		D.place(ligne, Rect2(0, y + i * h, L, h))
-		ligne.pressed.connect(j.clic)
 		V.portrait(ligne, Rect2(18, h / 2.0 - 34, 68, 68), f, g.couleur, true)
 		var droite := L - 18.0
 		var pastille := _t(30)
@@ -487,11 +506,11 @@ static func _joueurs(ctx: Dictionary, p: Control, zone: Rect2, g: Dictionary) ->
 		nom.name = "GenerationsNom%d" % i
 		V.texte(ligne, x, haut + _t(20) + _t(17) * .9 + 4.0, str(j.sous), 17, Charte.IVOIRE_2, largeur, HORIZONTAL_ALIGNMENT_LEFT, 500)
 		var y_min := haut + _t(20) + _t(17) * 2.0 + 6.0
-		var texte_min := "%s min" % V.mille(j.minutes)
+		var texte_min := "– min" if j.minutes == null else "%s min" % V.mille(j.minutes)
 		var lm := V.largeur(texte_min, 17) + 4.0
 		var rail := Rect2(x, y_min - 9.0, maxf(40.0, minf(110.0, largeur - lm - 12.0)), 8)
 		D.rect(ligne, rail, Charte.PANNEAU_3, 4)
-		if int(j.minutes) > 0: D.rect(ligne, Rect2(rail.position, Vector2(maxf(8.0, rail.size.x * clampf(float(j.minutes) / 800.0, 0, 1)), 8)), g.couleur, 4)
+		if j.minutes != null and int(j.minutes) > 0: D.rect(ligne, Rect2(rail.position, Vector2(maxf(8.0, rail.size.x * clampf(float(j.minutes) / 800.0, 0, 1)), 8)), g.couleur, 4)
 		V.texte(ligne, rail.end.x + 10.0, y_min, texte_min, 17, Charte.IVOIRE_2, lm, HORIZONTAL_ALIGNMENT_LEFT, 500)
 		D.rect(ligne, Rect2(0, h - 2, L, 2), Charte.FILET)
 	if reste > 0:
@@ -500,8 +519,11 @@ static func _joueurs(ctx: Dictionary, p: Control, zone: Rect2, g: Dictionary) ->
 		V.texte(plus, (L - 28) / 2.0, C.reach(40.0) / 2.0 + _t(20) * .36, "+ %d" % reste, 20, g.couleur, 120, HORIZONTAL_ALIGNMENT_CENTER, 800, false)
 
 ## Départs : blasons des clubs rejoints (clic = fiche du club) puis silhouettes sans club.
-static func _partis(ctx: Dictionary, p: Control, zone: Rect2, partis: Array) -> void:
+static func _partis(ctx: Dictionary, p: Control, zone: Rect2, partis: Variant) -> void:
 	D.rect(p, Rect2(0, zone.position.y, zone.size.x, 2), Charte.FILET)
+	if partis == null:
+		_chiffre(p, 22, zone.position.y + 40, "– partis", 28, Charte.IVOIRE_2).name = "GenerationsPartis"
+		return
 	var titre := "%d parti%s" % [partis.size(), "s" if partis.size() > 1 else ""]
 	_chiffre(p, 22, zone.position.y + 40, titre, 28, Charte.IVOIRE).name = "GenerationsPartis"
 	if partis.is_empty(): return
@@ -570,7 +592,7 @@ static func fenetre(ctx: Dictionary, saison: int, pros: bool = false) -> void:
 				var fleche: Dictionary = {} if parti else Fleches.donnees(ctx.app, p).get("niveau", {})
 				if not fleche.is_empty(): Fleches.marquer(ctx.app, niv, int(fleche.cran), fleche.serie, "Niveau", "Niveau_" + str(p.id).replace(":", "_"))
 			"pot": V.texte(ligne, x, base, "–" if parti else V.potentiel_txt(p), 21, Charte.IVOIRE_3 if parti else V.couleur_champ(p, "potential"), w, a, 700, false)
-			"min": V.texte(ligne, x, base, V.mille(p.get("minutes", 0)), 19, V.MINUTES, w, a, 700, false)
+			"min": V.texte(ligne, x, base, "–" if p.get("minutes", 0) == null else V.mille(p.get("minutes", 0)), 19, V.MINUTES, w, a, 700, false)
 			"traj":
 				if p.has("path") or p.has("strategy"):
 					var t := V.trajectoire(str(p.get("path", p.get("strategy", "equilibre"))))
@@ -582,7 +604,7 @@ static func fenetre(ctx: Dictionary, saison: int, pros: bool = false) -> void:
 			"age": return int(p.get("age", 0))
 			"niv": return null if p.get("parti", false) else V.valeur(p, "rating")
 			"pot": return null if p.get("parti", false) else V.valeur(p, "potential")
-			"min": return int(p.get("minutes", 0))
+			"min": return null if p.get("minutes", 0) == null else int(p.get("minutes", 0))
 			"traj": return str(p.get("path", p.get("strategy", "")))
 		return null
 	var au_clic := func(p: Dictionary, _l: Control):
@@ -591,3 +613,12 @@ static func fenetre(ctx: Dictionary, saison: int, pros: bool = false) -> void:
 		if not V.joueur(data, pid).is_empty(): V.fenetre_parcours(ctx, pid)
 		else: V.ouvrir_fiche(ctx, pid)
 	V.liste(local, Rect2(24, 82, L - 48, H - 106), 0, colonnes, joueurs, cellule, cle, au_clic, func(p: Dictionary, _r: int): return "GenerationsJoueur_" + str(p.id).validate_node_name(), "GenerationsListe", [], ["pot", true])
+	# Ligne sans fiche à ouvrir (parti du centre et introuvable) : ni survol ni clic.
+	for e: Dictionary in joueurs:
+		var pid := str(e.id)
+		if not V.joueur(data, pid).is_empty() or _ouvrable(ctx, pid): continue
+		var inerte := fond.find_child("GenerationsJoueur_" + pid.validate_node_name(), true, false) as Control
+		if inerte != null:
+			inerte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			inerte.mouse_default_cursor_shape = Control.CURSOR_ARROW
+			inerte.focus_mode = Control.FOCUS_NONE
