@@ -1,0 +1,125 @@
+::group::tests/fiche-club-monde.cjs
+fiche club : 3 feuilles pour le club 7, compteurs 29184 o (0.11 % de l'état, 24.5 Mio)
+TAP version 13
+# Subtest: XV le plus fréquent : feuilles connues, déterministe, format compact validé
+ok 1 - XV le plus fréquent : feuilles connues, déterministe, format compact validé
+  ---
+  duration_ms: 5.633777
+  type: 'test'
+  ...
+# Subtest: Dernier XV aligné : quinze jetons par club, relu sur l’effectif actuel, validé
+ok 2 - Dernier XV aligné : quinze jetons par club, relu sur l’effectif actuel, validé
+  ---
+  duration_ms: 0.434717
+  type: 'test'
+  ...
+# Subtest: Points forts / faibles : chaque indicateur comparé à la moyenne du championnat
+ok 3 - Points forts / faibles : chaque indicateur comparé à la moyenne du championnat
+  ---
+  duration_ms: 0.88124
+  type: 'test'
+  ...
+# Subtest: Fiche club en carrière Monde : feuilles réelles, XV type recalculé, lecture seule, ancienne sauvegarde, clubs suivis
+ok 4 - Fiche club en carrière Monde : feuilles réelles, XV type recalculé, lecture seule, ancienne sauvegarde, clubs suivis
+  ---
+  duration_ms: 88252.677056
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88265.683973
+CD_CPU_PROFILE suite=tests/fiche-club-monde.cjs user_s=95.10 system_s=6.36 wall_s=88.45 cpu_pct=114% max_rss_kb=2879704
+PASS tests/fiche-club-monde.cjs (88 s)
+::endgroup::
+::group::tests/godot-fiche-club.cjs
+Fiche club (Godot) : 1080p {"effectif":58,"effectif_textes":212,"rapport_essais":11,"rapport_textes":139,"stats_textes":178,"vue_textes":132,"xv":15,"xv_textes":139} · 720p {"effectif":58,"effectif_textes":212,"rapport_essais":11,"rapport_textes":139,"stats_textes":178,"vue_textes":132,"xv":15,"xv_textes":139}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+ok 1 - Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+  ---
+  duration_ms: 181016.014775
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 181022.140518
+CD_CPU_PROFILE suite=tests/godot-fiche-club.cjs user_s=299.42 system_s=13.47 wall_s=181.43 cpu_pct=172% max_rss_kb=2760272
+PASS tests/godot-fiche-club.cjs (182 s)
+::endgroup::
+::group::tests/godot-fiche-club-identite.cjs
+1280x720 : {"identite":false,"lignes":58,"nationalites":58,"route_joueur":"Recrutement","selections":58}
+2560x1440 : {"identite":false,"lignes":58,"nationalites":58,"route_joueur":"Recrutement","selections":58}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : nationalité et sélections dans l’Effectif, dossier du joueur
+ok 1 - Fiche club (Godot, Monde) : nationalité et sélections dans l’Effectif, dossier du joueur
+  ---
+  duration_ms: 50261.612971
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50265.865583
+CD_CPU_PROFILE suite=tests/godot-fiche-club-identite.cjs user_s=125.89 system_s=4.84 wall_s=50.59 cpu_pct=258% max_rss_kb=1122972
+PASS tests/godot-fiche-club-identite.cjs (50 s)
+::endgroup::
+::group::tests/godot-fiches-limites.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+FICHES LIMITES : 102 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+ok 1 - Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+  ---
+  duration_ms: 77309.465218
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77314.420962
+CD_CPU_PROFILE suite=tests/godot-fiches-limites.cjs user_s=97.80 system_s=7.03 wall_s=77.34 cpu_pct=135% max_rss_kb=1956672
+PASS tests/godot-fiches-limites.cjs (78 s)
+::endgroup::
+::group::tests/godot-retouches-coherence.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE fiche_club
+PHASE gabi
+PHASE finances
+PHASE calendrier
+INFO : aucune absence dans le mois courant (pas de marqueur à mesurer)
+PHASE delegation_a_22
+DIAG import : vacant=17 next=true jour=2026-08-21 reduced={ "size": 22.0, "vacantNumber": 17.0 } valid=false
+RETOUCHES COHERENCE 189 controles, 0 echec
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-retouches-coherence.cjs user_s=83.30 system_s=10.01 wall_s=82.59 cpu_pct=112% max_rss_kb=2718452
+PASS tests/godot-retouches-coherence.cjs (82 s)
+::endgroup::

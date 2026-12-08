@@ -1,0 +1,5 @@
+tests/fiche-club-monde.cjs
+tests/godot-fiche-club.cjs
+tests/godot-fiche-club-identite.cjs
+tests/godot-fiches-limites.cjs
+tests/godot-retouches-coherence.cjs
