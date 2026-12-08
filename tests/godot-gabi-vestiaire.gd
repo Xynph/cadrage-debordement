@@ -71,8 +71,9 @@ func run() -> void:
 	await cliquer("GabiVestiaire_suite")
 	check(vestiaire() == null, "La scène se retire")
 	await ContextualFlow.settle_club_meetings(app, self, check)
-	app._navigate("Bureau"); await settle()
-	check(str(app.route) == "Bureau", "Puis le Bureau (" + str(app.route) + ")")
+	await settle()
+	check(str(app.route) == "Bureau", "Rendez-vous d'arrivée finis : le Bureau, sans rien demander (" + str(app.route) + ")")
+	check(not app.coach.expanded and not app.coach._bulle.visible, "Pas de second accueil de Gabi")
 	guide = app.get_node_or_null("GabiGuidage") as Control
 	check(guide != null and guide.visible and guide.grand, "Gabi en grand montre le premier pas")
 	app._render(); await settle()

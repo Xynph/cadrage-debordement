@@ -327,6 +327,10 @@ func depart(start: String, faits: int, deja: Array) -> void:
 ## « Plus tard » (vrai clic) range Gabi, Gabi en pied revient ; un clic sur lui le rappelle ; « Allons-y » mène au Club.
 func plus_tard() -> void:
 	var g := guide()
+	# Clic sur le grand Gabi : rien dessous ne s'ouvre.
+	var fenetres := app.get_child_count()
+	await cliquer((g.scene.figure as Rect2).get_center())
+	check(str(app.route) == "Bureau" and app.get_child_count() == fenetres and g.grand and (g.scene._gabi as Control).mouse_filter == Control.MOUSE_FILTER_STOP, "Le clic sur Gabi ne traverse pas")
 	await cliquer(rect(g.find_child("GabiScenePlusTard", true, false)).get_center())
 	check(g.remis() and not g.visible, "Plus tard : Gabi rangé")
 	check(str(app.route) == "Bureau", "Plus tard : on reste au Bureau")

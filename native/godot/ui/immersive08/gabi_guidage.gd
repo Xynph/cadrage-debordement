@@ -264,6 +264,8 @@ func _disposer() -> void:
 	_portrait.size = disque.size
 	if _portrait is GabiPortrait and disque.size.x > 8.0: (_portrait as GabiPortrait).set_render_size(Vector2i(roundi(disque.size.x * 1.5), roundi(disque.size.y * 1.5)))
 	_disposer_scene()
+	# Une autre bulle de Gabi (aide de l'écran) ne se pose jamais sur la cible.
+	if not grand and cible.size.x > 0.0 and "_bulle" in coach and is_instance_valid(coach._bulle) and coach._bulle.visible and coach._bulle.get_global_rect().intersects(cible): coach.fermer_bulle()
 	queue_redraw()
 
 func _disposer_scene() -> void:

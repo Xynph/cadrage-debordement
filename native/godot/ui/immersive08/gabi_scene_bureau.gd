@@ -45,7 +45,6 @@ func installer(source: TextureRect) -> void:
 	_gabi.name = "GabiSceneFigure"
 	_gabi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_gabi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_gabi.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_gabi)
 	_boite = Control.new()
 	_boite.name = "GabiSceneBulle"
@@ -119,6 +118,8 @@ func disposer(cle: String, cible: Rect2, bord_gauche: float, etats: Array) -> bo
 		if bulle.size.x > 0.0: break
 	visible = bulle.size.x > 0.0
 	if not visible: return false
+	# Reposé ici : une fois dans l'arbre, le portrait vivant se met seul en « laisse passer », et le clic atteindrait l'écran.
+	_gabi.mouse_filter = Control.MOUSE_FILTER_STOP
 	_gabi.position = figure.position
 	_gabi.size = figure.size
 	if _gabi is GabiPortrait: (_gabi as GabiPortrait).set_render_size(Vector2i(roundi(figure.size.x * 1.25), roundi(figure.size.y * 1.25)))
