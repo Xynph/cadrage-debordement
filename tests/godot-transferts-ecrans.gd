@@ -13,6 +13,7 @@ extends SceneTree
 const Flow = preload("helpers/contextual_flow.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
+const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 var app: Control
 var checks := 0
@@ -672,7 +673,9 @@ func contrat_et_accord() -> void:
 		check(accueils.size() == saisons_devis.size() and (str(node("Transfert_contrat_salaire").get_meta("accueil", "")) in ["bon", "incertain", "mal"] or node("Transfert_contrat_hors_plafond") != null), "A3 : chaque durée porte l'accueil du staff")
 		check(node("Transfert_contrat_propositions") != null and int(node("Transfert_contrat_propositions").get_meta("n", -1)) == 0 and int(node("Transfert_contrat_propositions").get_meta("max", 0)) == 3, "A3 : propositions 0 sur 3")
 		for r in ["satisfait", "reserve", "agace"]: check(node("Transfert_contrat_reaction_" + r) != null and not bool(node("Transfert_contrat_reaction_" + r).get_meta("allumee", true)), "A3 : réaction « %s » éteinte avant la première proposition" % r)
-		check(node("Transfert_contrat_masse_montant") != null and node("Transfert_contrat_masse_barre") != null and node("Transfert_contrat_masse_marge") != null, "A3 : masse salariale, barre et marge")
+		# Marge et repère seulement dans un championnat à plafond (jauges réglementaires).
+		var plafonne := Jauges.a_masse(Jauges.donnees(app))
+		check(node("Transfert_contrat_masse_montant") != null and node("Transfert_contrat_masse_barre") != null and (node("Transfert_contrat_masse_marge") != null) == plafonne, "A3 : masse salariale, barre et marge")
 		check(node("Transfert_contrat_abandonner") != null and node("Transfert_contrat_retour") != null, "A3 : Retour et Abandonner")
 		check(node("Transfert_contrat_confirmer") == null, "A3 : aucun bouton Confirmer")
 		sans_effet_exact("A3 · avant d'agir")
