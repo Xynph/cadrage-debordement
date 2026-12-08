@@ -6,6 +6,26 @@ const assert = require('node:assert/strict');
 const { monter } = require('./helpers/joker-medical.cjs');
 
 const j = monter();
+// La vraie discussion de contrat : affaire marquée `joker`, montants libres, signature par les règles du joker.
+const envoyer = (nom, payload) => { const r = j.jeu.brut(nom, payload); assert.equal(r.ok, true, nom + ' : ' + r.error); return r.model.meta; };
+function discussion(pilier, pl) {
+  const base = { playerId: pilier.playerId, joker: pl.id };
+  const avant = j.run('JSON.stringify(S.affairesTransferts||null)');
+  const d = envoyer('affaire_devis_contrat', { ...base, salaire: pilier.salaire }).devis;
+  assert.equal(j.run('JSON.stringify(S.affairesTransferts||null)'), avant, 'devis : lecture seule');
+  assert.deepEqual([d.saisons, d.prime, d.joker.blesseId, d.agent.demande.salaire], [[1], 0, pl.id, pilier.salaire]);
+  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(d.joker.fin) && d.joker.horsPlafond);
+  assert.equal(j.jeu.brut('affaire_contrat', { ...base, salaire: pilier.salaire, saisons: 2 }).ok, false, 'durée imposée');
+  const cash = j.lire('S.clubs[S.club].cash');
+  const a = envoyer('affaire_contrat', { ...base, salaire: pilier.salaire, saisons: 1 }).affaire;
+  assert.deepEqual([a.etape, a.statut, a.joker.fin], [4, 'a_traiter', d.joker.fin]);
+  const fin = envoyer('affaire_signer', { id: a.id }).affaire;
+  assert.equal(fin.statut, 'conclu');
+  assert.ok(j.joueur(pilier.playerId), 'arrivé tout de suite');
+  assert.equal(j.lire('S.clubs[S.club].cash'), cash, 'aucune prime');
+  j.commande();
+  assert.equal(j.vue().contrats.find(x => x.playerId === pilier.playerId).fin, d.joker.fin);
+}
 const { jeu, run, lire, vue, absent, commande, poser, joueur, signer, refus, etape } = j;
 
 try {
@@ -86,7 +106,7 @@ try {
   poser(`S.jokerMedical.absences[${JSON.stringify(pl.id)}].selection=true`);
   const pilier = absent(pl.id).candidats.find(x => x.origine === 'libre' && !x.verrou);
   assert.ok(pilier && pilier.horsPlafond, 'hors plafond proposé');
-  assert.equal(signer(pilier, pl.id), true);
+  discussion(pilier, pl);
   assert.equal(vue().compteur.premiereLigne, 1);
   assert.equal(run('jokerMedicalHorsPlafondHebdo(S.club)'), pilier.salaire);
   assert.equal(vue().masse, lire('S.clubs[S.club].players.reduce((n,p)=>n+p.salary,0)') * 52 - pilier.salaire * 52);

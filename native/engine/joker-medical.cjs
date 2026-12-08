@@ -11,6 +11,8 @@
 // Plafond salarial : le joker compte, sauf un par saison pour un blessé en sélection. Un joueur non formé en France prend
 // une place de non formé en France (celle du blessé s'il en occupe une).
 //
+// Discussion de contrat (affaires-transferts.cjs, affaire marquée `joker`) : jokerMedicalConditions(playerId, blesseId,
+// salary) donne la demande, la date de fin imposée et ce qui bloque (lecture pure).
 // Branchement d'une négociation : jokerMedicalSigner({playerId, blesseId, salary}, {salaireConvenu:true}) signe après un
 // accord obtenu ailleurs ; jokerMedicalAccepte(playerId, salary) est la réponse minimale du joueur, remplaçable.
 //
@@ -181,6 +183,8 @@ function factory(){
   else if(typeof a2rRefusRecrue==='function'){const r=a2rRefusRecrue(salaire);if(r){verrou='gestion';raison=r;}}
   return {horsPlafond,masseApres,plafond,formeFrance,verrou,raison};
  }
+ // Date de retour annoncée partout : jamais avant le retour minimum (le blessé remplacé est retenu jusque-là).
+ const retourPrevu=(a,auj)=>{const min=retourMinimum(a.debut,auj);return a.retour>min?a.retour:min;};
  // Droit ouvert pour ce blessé, aujourd'hui : '' ou la raison.
  function fermeture(s,p,auj){
   const a=s.jokerMedical.absences[p?.id],d=dates(auj);
@@ -190,6 +194,18 @@ function factory(){
   if(auj>d.contrat||auj>d.dossier&&!s.jokerMedical.dossiers[p.id])return 'Date limite dépassée.';
   if(!premiereLigne(p)&&deLaSaison(s).filter(c=>!c.premiereLigne).length>=MAX)return 'Les deux jokers médicaux de la saison sont engagés.';
   return '';
+ }
+ // Conditions d'une discussion de contrat avec un candidat, pour ce blessé et ce salaire (lecture pure).
+ function conditionsDiscussion(playerId,blesseId,salaire){
+  const s=etat();if(!actif(s))return null;
+  const auj=aujourdhui(s),x=chercher(s,playerId),blesse=trouve(s,blesseId);
+  if(!auj||!x)return null;
+  const {p,origine}=x,ferme=fermeture(s,blesse,auj),a=s.jokerMedical.absences[blesseId],mini=plancher();
+  const base={nom:p.name,poste:p.pos,age:p.age,origineId:origine?origine.id:null,origineNom:origine?origine.name:null,plancher:mini,demande:demande(s,p,origine),fin:null,horsPlafond:false,blocage:null};
+  if(ferme)return {...base,blocage:{code:'joker',raison:ferme}};
+  if(!disponible(s,p)||!naturalSlot(p,slotDe(blesse)))return {...base,blocage:{code:'indisponible',raison:'Ce joueur ne peut pas être joker à ce poste.'}};
+  const k=conditions(s,p,origine,blesse,a,Number.isInteger(salaire)?salaire:mini);
+  return {...base,fin:finImposee(a,auj),horsPlafond:k.horsPlafond,blocage:k.verrou?{code:k.verrou,raison:k.raison+'.'}:null};
  }
  function deposer(playerIdBlesse){
   const s=etat();requis(actif(s)&&!s.live,'Joker médical indisponible.');
@@ -268,7 +284,7 @@ function factory(){
  function ouvertures(s){
   if(!actif(s)||!soumis(s))return [];
   const auj=aujourdhui(s);if(!auj)return [];
-  return s.clubs[s.club].players.filter(p=>!fermeture(s,p,auj)).map(p=>{const a=s.jokerMedical.absences[p.id];return {playerId:p.id,name:p.name,pos:p.pos,debut:a.debut,retour:finImposee(a,auj),limite:s.jokerMedical.dossiers[p.id]?dates(auj).contrat:dates(auj).dossier};});
+  return s.clubs[s.club].players.filter(p=>!fermeture(s,p,auj)).map(p=>{const a=s.jokerMedical.absences[p.id];return {playerId:p.id,name:p.name,pos:p.pos,debut:a.debut,retour:retourPrevu(a,auj),limite:s.jokerMedical.dossiers[p.id]?dates(auj).contrat:dates(auj).dossier};});
  }
  function project(){
   const s=etat();
@@ -281,7 +297,7 @@ function factory(){
    const c=saison.find(x=>x.blesseId===p.id);
    if(!c&&!eligible(a,auj))return [];
    const raison=c?'':fermeture(s,p,auj);
-   return [{playerId:p.id,name:p.name,pos:p.pos,debut:a.debut,retour:a.retour,retourMinimum:retourMinimum(a.debut,auj),finJoker:c?c.fin:finImposee(a,auj),
+   return [{playerId:p.id,name:p.name,pos:p.pos,debut:a.debut,retour:retourPrevu(a,auj),retourMinimum:retourMinimum(a.debut,auj),finJoker:c?c.fin:finImposee(a,auj),
     premiereLigne:premiereLigne(p),selection:a.selection,formeFrance:forme(s,p),dossier:s.jokerMedical.dossiers[p.id]??null,
     ouvert:!c&&!raison,raison,joker:c?ligneContrat(s,c):null,candidats:c||raison?[]:candidats(s,p,a)}];
   });
@@ -307,6 +323,7 @@ function factory(){
  function installHooks(){
   globalThis.jokerMedicalSigner=signer;
   globalThis.jokerMedicalAccepte=accepte;
+  globalThis.jokerMedicalConditions=conditionsDiscussion;
   globalThis.jokerMedicalEst=estJoker;
   globalThis.jokerMedicalHorsPlafondHebdo=horsPlafondHebdo;
   globalThis.jokerMedicalHorsPlafondCloture=horsPlafondCloture;

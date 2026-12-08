@@ -22,6 +22,15 @@ func wait_worker(limit_ms := 90000) -> void:
 	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
 	await settle(14)
+## Le devis du moteur arrive en différé : attendre que « Envoyer » soit posé et le moteur libre.
+func wait_devis() -> void:
+	var until := Time.get_ticks_msec() + 60000
+	await settle(20)
+	while Time.get_ticks_msec() < until:
+		var bouton := found("Transfert_contrat_envoyer") as Button
+		if not app.waiting and bouton != null and not bouton.disabled: break
+		await process_frame
+	await settle(14)
 func found(id: String) -> Control:
 	return app.root_content.find_child(id, true, false) as Control if is_instance_valid(app.root_content) else null
 func press(id: String) -> bool:
@@ -110,23 +119,25 @@ func run() -> void:
 	if cible.is_empty(): return finir()
 	var cle := str(cible.playerId).replace(":", "_").replace(".", "_")
 	await press("JokerNegocier_" + cle)
-	var champ := found("JokerSalaire") as LineEdit
-	check(champ != null and champ.text == str(int(cible.salaire)), "fenêtre : montant demandé proposé")
-	# Montant trop bas : refus du joueur, la fenêtre reste et l'on peut remonter.
-	var plancher := 1000
-	if champ != null and int(cible.salaire) > plancher + 100:
-		await press("JokerSalaireMoins100")
-		await press("JokerProposer")
-		await wait_worker()
-		var refus := found("JokerReponse")
-		check(refus != null and str(refus.get_meta("statut", "")) in ["refus_joueur"], "refus affiché")
-		await press("JokerSalairePlus100")
+	await wait_devis()
+	var grille := found("Transfert_contrat_grille")
+	check(grille != null and found("Transfert_contrat_carte_fin") != null, "discussion de contrat ouverte sur le joker")
+	check(found("Transfert_contrat_carte_duree") == null and found("Transfert_contrat_sujet_clause") == null and found("Transfert_contrat_carte_role") == null, "ni durée, ni clause, ni rôle")
+	var envoi := found("Transfert_contrat_envoyer") as Button
+	check(envoi != null and not envoi.disabled and int(envoi.get_meta("salaire", 0)) == int(cible.salaire), "la demande est proposée (%s)" % str(app.last_error))
+	if envoi == null: return finir()
+	for nom: String in ["Transfert_contrat_discussion", "Transfert_contrat_recap"]: tient(nom)
 	await capturer("negociation")
-	await press("JokerProposer")
+	await wait_devis()
+	await press("Transfert_contrat_envoyer")
 	await wait_worker()
-	var reponse := found("JokerReponse")
-	check(reponse != null and str(reponse.get_meta("statut", "")) == "signe", "signature affichée (%s)" % str(app.last_error))
-	await press("JokerNegoTerminer")
+	check(found("Transfert_accord_signer") != null and found("Transfert_accord_fin") != null, "accord à signer avec la date de fin (%s)" % str(app.last_error))
+	await capturer("accord")
+	await press("Transfert_accord_signer")
+	await wait_worker()
+	check(found("Transfert_accord_recrutement") != null, "joker signé (%s)" % str(app.last_error))
+	await press("Transfert_accord_recrutement")
+	await wait_worker()
 	check(found("JokerEngage") != null and found("JokerContrat_" + cle) != null, "joker engagé à l’écran")
 	check(int(Joker.vue(app.model).contrats.size()) == 1, "contrat au moteur")
 	await capturer("engage")

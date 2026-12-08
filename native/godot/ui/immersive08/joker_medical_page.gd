@@ -10,11 +10,9 @@ const Notation = preload("res://ui/notation_staff.gd")
 const Attributs = preload("res://ui/player_attributes.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
-const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 
 const ONGLET := 4
 const TYPE_MAIL := "joker_medical"
-const META := "joker_nego"
 const ROUGE := Color("ee6a55")
 const VERT := Color("7fd08a")
 const ORANGE := Color("eaa448")
@@ -95,7 +93,6 @@ static func preparer(app: Control, blesse: String = "") -> void:
 	etat.focus = "MarketTabJoker"
 	app.management_ui.erase("recrutement_page")
 	app.management_ui.erase("fiche_joueur")
-	if app.has_meta(META): app.remove_meta(META)
 
 static func _choisir(app: Control, cle: String, valeur: String, focus: String) -> void:
 	app.management_ui.market[cle] = valeur
@@ -214,7 +211,6 @@ static func construire(page: Control, app: Control) -> void:
 	_absents(page, app, v, liste, blesse)
 	_table(page, app, v, blesse, candidats, choisi)
 	_frise(page, app, v, blesse, choisi)
-	if app.has_meta(META): _fenetre.call_deferred(app)
 
 static func _compteurs(page: Control, v: Dictionary) -> void:
 	var k: Dictionary = v.compteur
@@ -493,78 +489,19 @@ static func _frise(page: Control, app: Control, v: Dictionary, blesse: Dictionar
 
 # ---------------------------------------------------------------- engagement
 
-## Seul point d'entrée de la négociation d'un joker (à rebrancher sur l'écran de discussion quand il sera fusionné).
-## Provisoire : petite fenêtre, montant libre, « Proposer » envoie joker_signer et la réponse s'affiche.
+## Seul point d'entrée de la négociation d'un joker : la discussion de contrat (transfert_contrat.gd), sur l'affaire
+## ouverte pour ce joueur et ce blessé s'il y en a une.
 static func joker_negocier(app: Control, candidat: Dictionary, blesse: Dictionary) -> void:
-	app.set_meta(META, {"candidat": candidat.duplicate(true), "blesse": blesse.duplicate(true), "salaire": int(candidat.salaire), "envoye": false})
-	_fenetre(app)
-
-static func _fermer(app: Control) -> void:
-	if app.has_meta(META): app.remove_meta(META)
-
-static func _fenetre(app: Control) -> void:
-	if not is_instance_valid(app) or not app.has_meta(META) or not is_instance_valid(app.root_content): return
-	var page := app.root_content.find_child("CarnetMarket", true, false) as Control
-	if page == null or page.is_queued_for_deletion(): return
-	var nego: Dictionary = app.get_meta(META)
-	var c: Dictionary = nego.candidat
-	var blesse: Dictionary = nego.blesse
-	var v := vue(app.model)
-	var fond := Fenetre.ouvrir(page, "JokerNego", str(c.name), "", 780, 450, _fermer.bind(app))
-	_visage(fond, _joueur(c), Rect2(30, 82, 90, 90))
-	_texte(fond, 138, 112, str(c.pos).to_upper(), 19, Charte.IVOIRE_2, 800, 300)
-	var x := 138.0
-	x += _pilule(fond, x, 128, "JOKER → " + _jour(str(blesse.finJoker)), BLEU) + 8.0
-	_pilule(fond, x, 128, "Sans club" if c.get("clubName") == null else str(c.clubName), Charte.IVOIRE)
-	var reponse: Variant = app.model.get("meta", {}).get("jokerMedical")
-	if nego.envoye and reponse is Dictionary and str(reponse.get("playerId", "")) == str(c.playerId) and not app.waiting:
-		var statut := str(reponse.get("status", ""))
-		var couleur := VERT if statut == "signe" else ORANGE if statut == "refus_joueur" else ROUGE
-		var bloc := _fond(fond, Rect2(30, 196, 720, 100), Charte.PANNEAU_3.lerp(couleur, .2), 12, couleur, "JokerReponse")
-		bloc.set_meta("statut", statut)
-		_texte(bloc, 360, 62, str(reponse.get("message", "")), 26, Charte.IVOIRE, 800, 700, HORIZONTAL_ALIGNMENT_CENTER, "JokerReponseTexte")
-		if statut != "refus_joueur":
-			_bouton(fond, Rect2(260, 346, 260, 64), "Fermer", func(): Fenetre.fermer(page, "JokerNego"), "JokerNegoTerminer")
+	var T: Script = load("res://ui/immersive08/transfert_kit.gd")
+	var id := str(candidat.playerId)
+	var absent := str(blesse.playerId)
+	app.management_ui.market.joker_blesse = absent
+	app.management_ui.market.joker_candidat = id
+	for a: Variant in T.affaires(app):
+		if a is Dictionary and a.get("joker") is Dictionary and str(a.joker.get("blesseId", "")) == absent and str(a.get("playerId", "")) == id and str(a.get("statut", "")) == "a_traiter":
+			T.ouvrir(app, T.page_de(a), {"id": str(a.id), "player_id": id, "libre": true})
 			return
-	_texte(fond, 390, 224 if not nego.envoye else 326, "€ / SEMAINE", 17, Charte.IVOIRE_2, 800, 200, HORIZONTAL_ALIGNMENT_CENTER)
-	var y := 240.0 if not nego.envoye else 336.0
-	var champ := LineEdit.new()
-	champ.name = "JokerSalaire"
-	champ.text = str(int(nego.salaire))
-	champ.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	champ.add_theme_font_override("font", Charte.TITRE_GRAS)
-	champ.add_theme_font_size_override("font_size", maxi(14, C.px(32)))
-	champ.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3, Color(Charte.CREME, .25), 10, 0))
-	champ.add_theme_stylebox_override("focus", C.box(Color.TRANSPARENT, Charte.IVOIRE, 10, 0))
-	fond.add_child(champ)
-	D.place(champ, Rect2(300, y, 180, 58))
-	var masse := _fond(fond, Rect2(30, 360 if not nego.envoye else 270, 0, 0), Color.TRANSPARENT)
-	var maj := func() -> void:
-		for enfant: Node in masse.get_children():
-			masse.remove_child(enfant)
-			enfant.queue_free()
-		if c.get("horsPlafond", false):
-			_pilule(masse, 0, 14, "HORS PLAFOND", VERT, "", 19)
-			return
-		var apres := float(v.get("masse", 0)) + float(nego.salaire) * 52.0
-		var trop: bool = v.get("plafond") != null and apres > float(v.plafond)
-		_pilule(masse, 0, 14, "MASSE %s / %s M€" % [_millions(apres), _millions(v.get("plafond"))], ROUGE if trop else VERT, "JokerNegoMasse", 19)
-	maj.call()
-	champ.text_changed.connect(func(texte: String):
-		nego.salaire = int(texte.replace(" ", "")) if texte.replace(" ", "").is_valid_int() else 0
-		maj.call())
-	var pas := [[-500, 36.0], [-100, 168.0], [100, 492.0], [500, 624.0]]
-	for q: Array in pas:
-		var delta: int = q[0]
-		_bouton(fond, Rect2(q[1], y, 120, 58), "%+d" % delta, func():
-			nego.salaire = clampi(int(nego.salaire) + delta, 0, 100000)
-			champ.text = str(int(nego.salaire))
-			maj.call(), "JokerSalaire%s%d" % ["Plus" if delta > 0 else "Moins", absi(delta)], false)
-	var envoyer := _bouton(fond, Rect2(490, 362 if not nego.envoye else 270, 260, 64 if not nego.envoye else 52), "Proposer", func():
-		if app.waiting or int(nego.salaire) <= 0: return
-		nego.envoye = true
-		app._command("joker_signer", {"playerId": str(c.playerId), "blesseId": str(blesse.playerId), "salary": int(nego.salaire)}), "JokerProposer")
-	champ.text_submitted.connect(func(_t: String): envoyer.pressed.emit())
+	T.ouvrir(app, "contrat_agent", {"player_id": id, "libre": true, "joker": absent})
 
 # ---------------------------------------------------------------- courrier du médecin
 

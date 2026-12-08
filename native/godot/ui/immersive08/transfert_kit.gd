@@ -277,7 +277,9 @@ static func apres_reponse(app: Control, commande: String, ok: bool) -> void:
 	# Se retirer face à un rival en lice = affaire perdue : on reste sur l'état fermé (écusson du rival, « Perdu »).
 	var perdue := recue is Dictionary and str((recue as Dictionary).get("statut", "")) == "perdu"
 	if commande == "affaire_abandonner" and not perdue:
-		app.management_ui.recrutement_page = {"kind": "affaires"}
+		# Joker médical abandonné : retour à son onglet.
+		if recue is Dictionary and (recue as Dictionary).get("joker") is Dictionary: app.management_ui.erase("recrutement_page")
+		else: app.management_ui.recrutement_page = {"kind": "affaires"}
 	elif commande in ["affaire_devis", "affaire_offre", "affaire_accepter_demande", "affaire_contrat", "affaire_signer", "affaire_surencherir", "affaire_abandonner"] and recue is Dictionary:
 		var courant: Dictionary = (etat as Dictionary)
 		var suite := {"kind": page_de(recue), "id": str(recue.get("id", "")), "player_id": str(recue.get("playerId", "")), "seller_id": int(float(str(recue.get("clubId", -1))))}
@@ -291,7 +293,14 @@ static func personne(app: Control, id: String) -> Dictionary:
 	for source: String in ["squad", "market"]:
 		for p: Variant in app.model.get(source, []):
 			if p is Dictionary and str(p.get("id", "")) == id: return p
-	return load("res://ui/prospect_profile.gd").projected_person(app, "interclub", id)
+	var projetee: Dictionary = load("res://ui/prospect_profile.gd").projected_person(app, "interclub", id)
+	if not projetee.is_empty(): return projetee
+	# Candidat au joker médical : la ligne que le moteur présente pour le blessé.
+	var Joker: Script = load("res://ui/immersive08/joker_medical_page.gd")
+	for absent: Dictionary in Joker.absents(app.model):
+		for candidat: Dictionary in absent.get("candidats", []):
+			if str(candidat.get("playerId", "")) == id: return Joker._joueur(candidat)
+	return {}
 
 static func notre_joueur(app: Control, id: String) -> bool:
 	for p: Variant in app.model.get("squad", []):
@@ -794,7 +803,9 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 		var qui := "Nous" if de == "nous" else str(rival_de(a).get("nom", "—")) if annonce_rival else (nom_club if not nom_club.is_empty() else "—") if de == "club" else nom_agent
 		var ligne := D.text(fond, 64, y + 20, "%s · %s" % [date_courte(e.get("jour")), qui], 17, Charte.IVOIRE_2, 600, zone.size.x - 200, HORIZONTAL_ALIGNMENT_LEFT, true)
 		ligne.name = "Transfert_commun_fil_qui_%d" % i
-		var somme := chiffre(fond, 64, y + 62, "—" if annonce_rival else montant(e), couleur, 32, 300)
+		# Joker médical : ni indemnité ni prime, la signature et le refus de son club n'ont pas de montant.
+		var sans_montant := annonce_rival or (a.get("joker") is Dictionary and str(e.get("unite", "")) == "eur")
+		var somme := chiffre(fond, 64, y + 62, "—" if sans_montant else montant(e), couleur, 32, 300)
 		somme.name = "Transfert_commun_fil_montant_%d" % i
 		var delta := str(e.get("delta", ""))
 		if delta == "up" or delta == "down":
