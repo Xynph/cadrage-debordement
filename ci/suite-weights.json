@@ -521,6 +521,7 @@
       "tests/godot-consignes-match.cjs": 366,
       "tests/godot-consignes-express.cjs": 380,
       "tests/godot-match-stats-direct.cjs": 380,
+      "tests/godot-match-pause-barre.cjs": 380,
       "tests/godot-continuer.cjs": 1303,
       "tests/godot-contrats-coup-oeil.cjs": 4,
       "tests/godot-coque-commune.cjs": 33,

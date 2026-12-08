@@ -296,14 +296,15 @@ func _input(event: InputEvent) -> void:
 		elif not page_ouverte and not equipe.visible and not play.disabled and not get_viewport().gui_get_focus_owner() is BaseButton:
 			get_viewport().set_input_as_handled()
 			_pause()
-	elif code == KEY_T and not menu_ouvert and not page_ouverte and not equipe.visible and not _live().get("finished", false):
+	# T : la fenêtre Équipe, aussi depuis la barre de pause (pas pendant la confirmation « Confier la fin »).
+	elif code == KEY_T and not (menu_ouvert and _menu_mode != "menu") and not page_ouverte and not equipe.visible and not _live().get("finished", false):
 		get_viewport().set_input_as_handled()
 		ouvrir_equipe()
-	elif menu_ouvert and code in [KEY_LEFT, KEY_RIGHT]:
+	# Barre de pause : ← → passent d'un bouton à l'autre ; sur « Vitesse », ↑ accélère et ↓ ralentit.
+	elif menu_ouvert and code in [KEY_UP, KEY_DOWN]:
 		var vitesse: Control = menu.find_child("MatchMenuVitesse", true, false)
-		if vitesse != null and vitesse.has_focus():
-			get_viewport().set_input_as_handled()
-			_changer_vitesse(1 if code == KEY_RIGHT else -1)
+		get_viewport().set_input_as_handled()
+		if vitesse != null and vitesse.has_focus(): _changer_vitesse(1 if code == KEY_UP else -1)
 
 ## Échap : ferme ce qui est ouvert (page, menu, fenêtre Équipe, tiroir) ; sinon met en pause et ouvre le
 ## menu du match (jamais celui de la carrière).

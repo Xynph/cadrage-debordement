@@ -363,11 +363,17 @@ func _filet() -> ColorRect:
 	filet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return filet
 
+## Barre de pause centrée en bas (à `pause_barre_marge_bas` du bord), « PAUSE » centré dans la place au-dessus.
 func _placer_menu() -> void:
 	if not is_instance_valid(_menu_panneau): return
 	_menu_panneau.reset_size()
 	var taille := _menu_panneau.size
-	_menu_panneau.position = Vector2(roundf((size.x - taille.x) * 0.5), roundf(maxf(size.y * 0.22, (size.y - taille.y) * 0.4)))
+	var haut_barre := roundf(size.y - pause_barre_marge_bas * echelle - taille.y)
+	_menu_panneau.position = Vector2(roundf((size.x - taille.x) * 0.5), haut_barre)
+	if not is_instance_valid(_menu_titre): return
+	_menu_titre.reset_size()
+	var t := _menu_titre.size
+	_menu_titre.position = Vector2(roundf((size.x - t.x) * 0.5), roundf(minf(size.y * 0.42 - t.y * 0.5, haut_barre - t.y - 24.0 * echelle)))
 
 func _vitesse_libelle() -> String:
 	if regie != null: return str(VITESSES_LIBELLES.get(str(regie.horloge), "Normale"))

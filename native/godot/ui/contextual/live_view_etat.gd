@@ -78,6 +78,11 @@ var _journal_lignes: Array = []
 var menu: Control
 var _menu_voile: ColorRect
 var _menu_panneau: PanelContainer
+## « PAUSE » en grand au centre, au-dessus de la barre de pause.
+var _menu_titre: VBoxContainer
+## Écart entre la barre de pause et le bas de l'écran (pixels 1080p) : la future frise d'informations de la vue 3D
+## n'aura qu'à l'augmenter pour poser la barre au-dessus d'elle.
+var pause_barre_marge_bas := 36.0
 var _menu_mode := ""
 var _menu_quitter_arme := false
 var _menu_cle := ""
