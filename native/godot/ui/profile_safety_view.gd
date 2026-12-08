@@ -11,6 +11,8 @@ const REASONS := {"import":"Avant un import", "nouvelle-carriere":"Avant une nou
 ## Origine sur la ligne : libellé court et couleur franche (toujours avec le mot).
 const ORIGINS := {"import":["Avant un import", Charte.INTENSIF], "nouvelle-carriere":["Avant nouvelle carrière", Charte.CONFIANCE], "restauration":["Avant restauration", Color("d9c75a")], "adaptation-reprise":["Avant adaptation", Charte.MORAL]}
 const SURFACE := Color("13211f")
+## Repli seulement : la limite vient du moteur (profile-safety.cjs, LIMITS.bytes, envoyée dans maxBytes).
+const DEFAULT_MAX_BYTES := 512 * 1024 * 1024
 var _app: Control
 var _root: PanelContainer
 var _voile: ColorRect
@@ -119,7 +121,7 @@ func _free_copies() -> int:
 	var data := _data()
 	var free := maxi(0, int(data.get("maxEntries", 8)) - int(data.get("quotaEntries", _entries().size())))
 	if _next_bytes <= 0: return free
-	var left := float(data.get("maxBytes", 268435456)) - float(data.get("quotaBytes", data.get("usedBytes", 0)))
+	var left := float(data.get("maxBytes", DEFAULT_MAX_BYTES)) - float(data.get("quotaBytes", data.get("usedBytes", 0)))
 	return clampi(floori(left / _next_bytes), 0, free)
 
 ## La carrière ouverte peut-elle être mise à l'abri avant une reprise ?
@@ -317,7 +319,7 @@ func _render_places(columns: HBoxContainer) -> void:
 	var maximum := int(data.get("maxEntries", 8))
 	var count := int(data.get("quotaEntries", entries.size()))
 	var used := float(data.get("quotaBytes", data.get("usedBytes", 0))) / 1048576.0
-	var limit := float(data.get("maxBytes", 268435456)) / 1048576.0
+	var limit := float(data.get("maxBytes", DEFAULT_MAX_BYTES)) / 1048576.0
 	var gauges := _h(column, 10)
 	var count_color: Color = Charte.ROUGE if count >= maximum else Charte.REPOS
 	var bytes_color: Color = Charte.ROUGE if used * 1048576.0 + maxf(1.0, _next_bytes) > limit * 1048576.0 else Charte.CONFIANCE

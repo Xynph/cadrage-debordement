@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const { compressChampBeforeImport } = require('./save-compression.cjs');
-const LIMITS = Object.freeze({ entries: 8, bytes: 256 * 1024 * 1024, profile: 64 * 1024 * 1024, save: 24 * 1024 * 1024 + 512, manifest: 4096, adaptations: 8 });
+// bytes : place des 8 copies ordinaires (environ 46 à 60 Mio chacune) ; adaptationBytes : réserve à part des secours d'adaptation.
+const LIMITS = Object.freeze({ entries: 8, bytes: 512 * 1024 * 1024, profile: 64 * 1024 * 1024, save: 24 * 1024 * 1024 + 512, manifest: 4096, adaptations: 8, adaptationBytes: 256 * 1024 * 1024 });
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const ADAPTATION_ID = /^adaptation-[0-9a-f]{64}$/;
 const LEGACY_ADAPTATION = /^donnees-avant-(adaptation-[0-9a-f]{64})\.json$/;
@@ -255,7 +256,7 @@ function createStore(dataDir) {
       else entries.push(legacyEntry(id, stat));
     }
     entries.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || a.id.localeCompare(b.id));
-    // Les secours d'adaptation ont leur propre réserve, bornée : le quota ordinaire (8 copies, 256 Mio)
+    // Les secours d'adaptation ont leur propre réserve, bornée : le quota ordinaire (LIMITS.entries, LIMITS.bytes)
     // reste celui des imports, nouvelles carrières et restaurations.
     const ordinary = entries.filter(entry => entry.reason !== 'adaptation-reprise');
     const quotaBytes = ordinary.reduce((total, entry) => total + entry.bytes, 0);
@@ -341,9 +342,9 @@ function createStore(dataDir) {
     if (manifest.length > LIMITS.manifest) refusal('descriptif trop volumineux.');
     // L'adaptation d'un original lisible va dans sa réserve, hors du quota ordinaire ;
     // les remplacements ordinaires restent soumis au quota, comme avant les secours.
-    if (adaptation && !previous && state.adaptationBytes + bytes > LIMITS.bytes) return null;
+    if (adaptation && !previous && state.adaptationBytes + bytes > LIMITS.adaptationBytes) return null;
     if (!adaptation && (state.quotaEntries >= LIMITS.entries || state.quotaBytes + bytes > LIMITS.bytes))
-      refusal('limite atteinte (8 copies ou 256 Mio). Supprime explicitement une copie dans « Copies de sécurité », puis réessaie.');
+      refusal(`limite atteinte (${LIMITS.entries} copies ou ${LIMITS.bytes / (1024 * 1024)} Mio). Supprime explicitement une copie dans « Copies de sécurité », puis réessaie.`);
     ensure(true);
     const temporary = path.join(root, '.preparation-' + token), target = path.join(root, id);
     const displaced = previous && !previous.legacy ? path.join(root, '.preparation-' + randomUUID()) : null;

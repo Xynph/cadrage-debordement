@@ -122,7 +122,7 @@ func safety_entries() -> void:
 	var entries: Array = []
 	for index in 8:
 		entries.append({"id":"geometry_only_"+str(index),"club":str(app.model.club.name)+" · copie "+str(index+1),"season":index+1,"round":index+2,"createdAt":"2026-11-11T12:00:00.000Z","reason":"nouvelle-carriere","bytes":10485760,"available":true})
-	app.model.meta.profileSafety={"entries":entries,"maxEntries":8,"usedBytes":83886080,"maxBytes":268435456}
+	app.model.meta.profileSafety={"entries":entries,"maxEntries":8,"usedBytes":83886080,"maxBytes":536870912}
 	app.open_profile_safety(); await settle()
 	var view := app.find_child("ProfileSafety",true,false) as AcceptDialog
 	await safety_measure(view,"profile-safety-eight",8)

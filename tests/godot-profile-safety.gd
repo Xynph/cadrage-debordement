@@ -112,7 +112,7 @@ func run() -> void:
 	check(view.size == Vector2i(1340, 760), "Taille de la maquette à 1080p : " + str(view.size))
 	var id: String = app.model.meta.profileSafety.entries[0].id
 	check(node(view, "ProfileSafetyQuota").text == "1 / 8", "Quota visible")
-	check(node(view, "ProfileSafetyBytes").text.ends_with("/ 256 Mio"), "Place disque visible")
+	check(node(view, "ProfileSafetyBytes").text.ends_with("/ 512 Mio"), "Place disque visible")
 	check(node(view, "ProfileSafetySlot_" + id) != null, "Une place occupée")
 	for free in range(2, 9): check(node(view, "ProfileSafetyFree_%d" % free) != null, "Place libre %d" % free)
 	for row: String in ["club", "season", "round", "date", "size", "match"]:
@@ -259,7 +259,7 @@ func presentation() -> void:
 		profile.seek(14900000 + index * 1700000)
 		profile.store_8(0)
 		profile.close()
-	app.model.meta.profileSafety = {"entries":entries, "quotaEntries":4, "quotaBytes":91000000, "maxEntries":8, "maxBytes":268435456, "error":""}
+	app.model.meta.profileSafety = {"entries":entries, "quotaEntries":4, "quotaBytes":91000000, "maxEntries":8, "maxBytes":536870912, "error":""}
 	app.model.meta.checkpointRoom = {"bytes":23900000, "reused":false}
 	var commands: int = app.bridge._next_id
 	var view: AcceptDialog = load("res://ui/profile_safety_view.gd").open(app)
@@ -309,12 +309,12 @@ func presentation() -> void:
 	for control: String in ["ProfileSafetyClose", "ProfileSafetyRemove_presentation-1", "ProfileSafetyRestore_presentation-1", "ProfileSafetyDelete_presentation-1", "ProfileSafetyExport", "ProfileSafetyImport", "ProfileSafetyTable"]:
 		check(inside(view, node(view, control)), "Nom très long : %s reste dans la fenêtre" % control)
 	await capture("nom-long")
-	# Tailles d'une vraie carrière : 46 Mio par copie, la limite de 256 Mio tombe à cinq copies, pas à huit.
-	for item: Dictionary in entries: item.bytes = int(megabytes(46))
+	# Plus grosses copies permises (profil 64 Mio + export 24 Mio) : la limite de 512 Mio tombe à cinq copies, pas à huit.
+	for item: Dictionary in entries: item.bytes = int(megabytes(88))
 	entries[1].club = names[1]
 	entries[0].reason = "import"
-	app.model.meta.profileSafety = {"entries":entries, "quotaEntries":5, "quotaBytes":int(megabytes(230)), "maxEntries":8, "maxBytes":268435456, "error":""}
-	app.model.meta.checkpointRoom = {"bytes":megabytes(46), "reused":false}
+	app.model.meta.profileSafety = {"entries":entries, "quotaEntries":5, "quotaBytes":int(megabytes(440)), "maxEntries":8, "maxBytes":536870912, "error":""}
+	app.model.meta.checkpointRoom = {"bytes":megabytes(88), "reused":false}
 	view.queue_free()
 	await settle()
 	view = load("res://ui/profile_safety_view.gd").open(app)
@@ -327,13 +327,13 @@ func presentation() -> void:
 	await capture("plein")
 	entries.resize(3)
 	app.model.meta.profileSafety.quotaEntries = 3
-	app.model.meta.profileSafety.quotaBytes = int(megabytes(138))
+	app.model.meta.profileSafety.quotaBytes = int(megabytes(264))
 	view._render()
 	await settle()
-	check((node(view, "ProfileSafetyFreeState_4") as Label).text == "Libre" and (node(view, "ProfileSafetyFreeState_5") as Label).text == "Libre" and (node(view, "ProfileSafetyFreeState_6") as Label).text == "Plein", "Trois copies de 46 Mio : deux places utilisables")
+	check((node(view, "ProfileSafetyFreeState_4") as Label).text == "Libre" and (node(view, "ProfileSafetyFreeState_5") as Label).text == "Libre" and (node(view, "ProfileSafetyFreeState_6") as Label).text == "Plein", "Trois copies de 88 Mio : deux places utilisables")
 	check(not (node(view, "ProfileSafetyRestore_presentation-0") as Button).disabled and node(view, "ProfileSafetyRoom") != null, "Reprise rendue après suppression")
 	app.model.meta.erase("checkpointRoom")
-	app.model.meta.profileSafety = {"entries":[], "quotaEntries":0, "quotaBytes":0, "maxEntries":8, "maxBytes":268435456, "error":""}
+	app.model.meta.profileSafety = {"entries":[], "quotaEntries":0, "quotaBytes":0, "maxEntries":8, "maxBytes":536870912, "error":""}
 	view._render()
 	await settle()
 	check(node(view, "ProfileSafetyEmpty") != null and node(view, "ProfileSafetyFree_1") != null and node(view, "ProfileSafetyFree_8") != null, "Sans copie : huit places libres")

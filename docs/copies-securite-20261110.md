@@ -36,8 +36,9 @@ refusé ne remplit pas la liste avec des copies identiques.
 
 ## Bornes et refus
 
-La limite est de **8 copies ou 256 Mio cumulés**. Le profil brut est limité à
-64 Mio et l'export à 24 Mio, plus une petite enveloppe de reprise. Aucune copie
+La limite est de **8 copies ou 512 Mio cumulés**. Le profil brut est limité à
+64 Mio et l'export à 24 Mio, plus une petite enveloppe de reprise. Les secours d'adaptation ont leur réserve à
+part (8 copies ou 256 Mio). Aucune copie
 n'est effacée automatiquement. Si le quota ou l'écriture bloque la protection,
 le remplacement est refusé et la carrière actuelle est conservée. Le joueur
 peut supprimer explicitement une copie puis réessayer.
