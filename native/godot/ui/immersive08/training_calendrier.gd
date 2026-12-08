@@ -1,7 +1,7 @@
 extends Control
 ## Écran principal de l'entraînement (présentation B, 08/12/2026) : deux semaines, une ligne AVANTS et une ligne
 ## TROIS-QUARTS par jour, séances collectives sur toute la hauteur, palette en bas. Moteur : model.calendarPlanning.camps ;
-## commandes calendar_session_add / _remove / _move et calendar_follow_assistant. Aucun état de jeu ici : l'écran
+## commandes calendar_session_add / _remove / _move, calendar_week_copy et calendar_follow_assistant. Aucun état de jeu ici : l'écran
 ## montre, le moteur décide. Coordonnées en unités du gabarit (toile 2248 × 1230).
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -105,27 +105,36 @@ func _monter() -> void:
 func _entete() -> void:
 	app.heading = D.text(self, 2, 62, "ENTRAÎNEMENT", 60, Charte.IVOIRE, 800, 430)
 	app.heading.add_theme_font_override("font", C.Charte.TITRE_FICHE)
-	_fleche(Rect2(444, 12, 60, 60), "‹", "TrainingCalendarPrev", depart > 0, -1)
+	_fleche(Rect2(346, 12, 60, 60), "‹", "TrainingCalendarPrev", depart > 0, -1)
 	var fin := mini(depart + 1, semaines.size() - 1)
 	var plage := "%s – %s" % [_court(str(semaines[depart].jours[0].date)), _court(str(semaines[fin].jours[6].date))]
-	var texte := D.text(self, 679, 55, plage, 38, Charte.IVOIRE, 800, 330, HORIZONTAL_ALIGNMENT_CENTER)
+	var texte := D.text(self, 566, 55, plage, 38, Charte.IVOIRE, 800, 300, HORIZONTAL_ALIGNMENT_CENTER)
 	texte.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 	texte.name = "TrainingCalendarRange"
-	_fleche(Rect2(854, 12, 60, 60), "›", "TrainingCalendarNext", depart < semaines.size() - 2, 1)
+	_fleche(Rect2(726, 12, 60, 60), "›", "TrainingCalendarNext", depart < semaines.size() - 2, 1)
 
-	var voir := _bouton(self, Rect2(1908, 12, 340, 60), "Voir l’entraînement", "ContextualObserveTraining", Charte.REPOS, false, "eye",
+	var voir := _bouton(self, Rect2(1924, 12, 324, 60), "Voir l’entraînement", "ContextualObserveTraining", Charte.REPOS, false, "eye",
 		func(): app.contextual_director.open_training())
 	voir.disabled = not app._live().is_empty() or app.model.get("meta", {}).get("phase") == "ended"
-	_bouton(self, Rect2(1696, 12, 200, 60), "Groupes", "TrainingOpenGroups", Charte.GAIN, false, "people", func(): page._open_tab(1))
+	_bouton(self, Rect2(1734, 12, 180, 60), "Groupes", "TrainingOpenGroups", Charte.GAIN, false, "people", func(): page._open_tab(1))
 	var collectif: Dictionary = app.model.get("decisions", {}).get("training", {}).get("collective", {})
 	if not collectif.get("options", []).is_empty():
 		var nom := "Priorité"
 		for o: Dictionary in collectif.options:
 			if o.get("id") == collectif.get("selected"): nom = str(o.label)
-		var b := _bouton(self, Rect2(1346, 12, 338, 60), nom + "  ▾", "TrainingPriority", Charte.INTENSIF, false, "flag", func(): _priorites(collectif))
+		var b := _bouton(self, Rect2(1398, 4, 326, 68), _deux_lignes(nom) + "  ▾", "TrainingPriority", Charte.INTENSIF, false, "flag", func(): _priorites(collectif))
 		b.disabled = not collectif.get("available", false)
 		b.accessibility_name = "Priorité de la semaine : " + nom
-	_adjoint(Rect2(932, 8, 400, 68))
+	_adjoint(Rect2(798, 12, 350, 60))
+	_recopier(Rect2(1158, 4, 230, 68))
+
+## Libellé long coupé en deux lignes à l'espace le plus proche du milieu : jamais tronqué.
+static func _deux_lignes(texte: String) -> String:
+	if texte.length() <= 14: return texte
+	var coupe := -1
+	for i in texte.length():
+		if texte[i] == " " and (coupe < 0 or absi(2 * i - texte.length()) < absi(2 * coupe - texte.length())): coupe = i
+	return texte if coupe < 0 else texte.substr(0, coupe) + "\n" + texte.substr(coupe + 1)
 
 func _fleche(r: Rect2, signe: String, id: String, actif: bool, sens: int) -> void:
 	var b := _bouton(self, r, signe, id, Charte.IVOIRE_2, false, "", func():
@@ -136,7 +145,7 @@ func _fleche(r: Rect2, signe: String, id: String, actif: bool, sens: int) -> voi
 	b.disabled = not actif
 	b.accessibility_name = "Semaine suivante" if sens > 0 else "Semaine précédente"
 
-## Première semaine affichée que l'on peut encore composer : celle que « Suivre l'adjoint » concerne.
+## Première semaine affichée que l'on peut encore composer : celle de « Suivre l'adjoint » et de la recopie.
 func _semaine_adjoint() -> Dictionary:
 	for i in range(depart, mini(depart + 2, semaines.size())):
 		if bool(semaines[i].get("modifiable", false)): return semaines[i]
@@ -161,14 +170,23 @@ func _adjoint(r: Rect2) -> void:
 	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visage.name = "TrainingAssistantFace"
 	b.add_child(visage)
-	D.place(visage, Rect2(8, 6, 56, 56))
+	D.place(visage, Rect2(8, 2, 56, 56))
 	var encre: Color = Charte.ENCRE if suivi else Charte.IVOIRE
-	var haut := D.text(b, 76, 32, "✓ ADJOINT SUIVI" if suivi else "SUIVRE L’ADJOINT", 26, encre, 800, r.size.x - 86)
+	var haut := D.text(b, 76, 28, "✓ ADJOINT SUIVI" if suivi else "SUIVRE L’ADJOINT", 26, encre, 800, r.size.x - 86)
 	haut.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 	haut.name = "TrainingAssistantState"
-	var bas := D.text(b, 76, 56, nom, 20, encre if suivi else Charte.IVOIRE_2, 600, r.size.x - 86)
+	var bas := D.text(b, 76, 52, nom, 20, encre if suivi else Charte.IVOIRE_2, 600, r.size.x - 86)
 	bas.name = "TrainingAssistantName"
 	for l: Label in [haut, bas]: l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## Un clic : la semaine visée reprend les séances de la semaine d'avant (jours de match et jours passés inchangés).
+func _recopier(r: Rect2) -> void:
+	var semaine := _semaine_adjoint()
+	var b := _bouton(self, r, "Recopier la\nsemaine d’avant", "TrainingCopyWeek", Charte.IVOIRE_2, false, "", func():
+		var s := _semaine_adjoint()
+		if not s.is_empty(): app._command("calendar_week_copy", {"weekStart": s.weekStart}))
+	b.disabled = verrou or not bool(semaine.get("recopiable", false))
+	b.accessibility_name = "Recopier la semaine d’avant"
 
 func _priorites(collectif: Dictionary) -> void:
 	var options: Array = collectif.get("options", [])
@@ -315,7 +333,7 @@ func _seance(parent: Control, r: Rect2, seance: Dictionary, date: String, ligne:
 		_picto(b, str(seance.kind), Rect2(r.size.x / 2 - 24, r.size.y / 2 - 54, 48, 48), Charte.ENCRE)
 		_mot(b, 8, r.size.y / 2 + 36, nom, 29, Charte.ENCRE, r.size.x - 16)
 	else:
-		_mot(b, 40, r.size.y / 2 + 10, nom, 27, Charte.ENCRE, r.size.x - 80)
+		_mot(b, 40, r.size.y / 2 + 10, nom, 27, Charte.ENCRE, r.size.x - 92)
 		_picto(b, str(seance.kind), Rect2(10, r.size.y / 2 - 13, 26, 26), Charte.ENCRE)
 	b.set_drag_forwarding(_tirer.bind(_charge(seance, date)) if actif else Callable(), _peut.bind(date, ligne, b), _lacher.bind(date, ligne, b))
 	if not actif: return
@@ -333,7 +351,8 @@ func _seance(parent: Control, r: Rect2, seance: Dictionary, date: String, ligne:
 	x.add_theme_stylebox_override("hover", _plat(Color(1, 1, 1, .45)))
 	x.add_theme_stylebox_override("focus", _plat(Color.TRANSPARENT, Charte.ENCRE, 2))
 	b.add_child(x)
-	D.place(x, Rect2(r.size.x - 38, 3, 35, 35))
+	# 50 unités : au moins 24 px en 720p.
+	D.place(x, Rect2(r.size.x - 51, 1, 50, 50))
 	x.pressed.connect(func(): app._command("calendar_session_remove", {"sessionId": seance.id}))
 
 func _creneau(parent: Control, r: Rect2, date: String, ligne: String, id: String) -> void:
@@ -382,13 +401,13 @@ func _palette() -> void:
 	var rang := 0
 	for camp: String in ["collectif", "avants", "arrieres"]:
 		var liste: Array = rangees[camp]
-		var hauteur := 102.0 if camp == "collectif" else 48.0
+		var hauteur := 104.0 if camp == "collectif" else 50.0 # 50 : au moins 24 px en 720p
 		var y: float = 8 + rang * 54
 		var etiquette := D.rect(fond, Rect2(12, y, 176, hauteur), TEINTE_LIGNE[camp], 10)
 		etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_mot(etiquette, 2, hauteur / 2 + 9, str(NOMS_LIGNE[camp]).replace("\n", ""), 24, Charte.ENCRE, 172)
 		for i in liste.size():
-			_vignette(fond, Rect2(200 + (i % colonnes) * (largeur + 8), y + floori(i / float(colonnes)) * 54, largeur, 48), liste[i])
+			_vignette(fond, Rect2(200 + (i % colonnes) * (largeur + 8), y + floori(i / float(colonnes)) * 54, largeur, 50), liste[i])
 		rang += 2 if camp == "collectif" else 1
 
 func _vignette(parent: Control, r: Rect2, s: Dictionary) -> void:
@@ -551,6 +570,7 @@ func _bouton(parent: Control, r: Rect2, texte: String, id: String, teinte: Color
 	b.add_theme_stylebox_override("focus", focus)
 	b.text = texte
 	b.clip_text = true
+	b.add_theme_constant_override("line_spacing", -C.px(8))
 	b.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 	b.add_theme_font_size_override("font_size", C.font_px(40 if texte.length() == 1 else 26 if texte.length() <= 20 else 20))
 	var encre: Color = Charte.ENCRE if plein else teinte

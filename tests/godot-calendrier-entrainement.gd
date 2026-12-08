@@ -75,13 +75,21 @@ func vider(date: String) -> void:
 	for ligne: String in ["avants","arrieres"]:
 		while not jour(date).get(ligne,[]).is_empty():
 			await command("calendar_session_remove",{"sessionId":jour(date)[ligne][0].id})
+## Chaque ligne du libellé tient entre les marges (et l'icône) du bouton.
+func texte_entier(b: Button, texte: String) -> bool:
+	var boite:=b.get_theme_stylebox("normal")
+	var reste:=b.size.x-boite.content_margin_left-boite.content_margin_right
+	if b.icon!=null: reste-=b.get_theme_constant("icon_max_width")+b.get_theme_constant("h_separation")
+	for ligne: String in texte.split("\n"):
+		if b.get_theme_font("font").get_string_size(ligne,HORIZONTAL_ALIGNMENT_LEFT,-1,b.get_theme_font_size("font_size")).x>reste+1.5: return false
+	return true
 func layout(width: int, height: int, capture: bool = false) -> void:
 	root.size=Vector2i(width,height); await settle(); app._render(); await settle(); await settle()
 	var screen:=Rect2(Vector2.ZERO,root.get_visible_rect().size).grow(2)
 	var v:=view()
 	check(v!=null,"%d : calendrier affiché" % width)
 	if v==null: return
-	for id: String in ["TrainingWeek_0","TrainingWeek_1","TrainingPalette","TrainingFollowAssistant","TrainingOpenGroups","ContextualObserveTraining","TrainingCalendarNext"]:
+	for id: String in ["TrainingWeek_0","TrainingWeek_1","TrainingPalette","TrainingFollowAssistant","TrainingCopyWeek","TrainingPriority","TrainingOpenGroups","ContextualObserveTraining","TrainingCalendarNext"]:
 		var c:=found(id)
 		check(c!=null and screen.encloses(c.get_global_transform_with_canvas()*Rect2(Vector2.ZERO,c.size)),"%d : %s dans l'écran" % [width,id])
 	for s: Dictionary in camps().seances:
@@ -90,6 +98,13 @@ func layout(width: int, height: int, capture: bool = false) -> void:
 	for l: Label in v.find_children("*","Label",true,false):
 		if l.get_theme_font("font").get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,l.get_theme_font_size("font_size")).x>l.size.x+1.5: cut.append(l.text)
 	check(cut.is_empty(),"%d : texte coupé %s" % [width,str(cut.slice(0,8))])
+	for id: String in ["TrainingCopyWeek","TrainingPriority","TrainingOpenGroups","ContextualObserveTraining"]:
+		var b:=found(id) as Button
+		if b!=null: check(texte_entier(b,b.text),"%d : libellé entier · %s" % [width,b.text])
+	var priorite:=found("TrainingPriority") as Button
+	if priorite!=null:
+		for o: Dictionary in app.model.decisions.training.collective.options:
+			check(texte_entier(priorite,view()._deux_lignes(str(o.label))+"  ▾"),"%d : priorité entière · %s" % [width,o.label])
 	var folder:=OS.get_environment("CD_CAPTURE_DIR")
 	if capture and not folder.is_empty():
 		DirAccess.make_dir_recursive_absolute(folder)
@@ -168,6 +183,21 @@ func run() -> void:
 	var suivie: Array=camps().semaines.slice(0,2).filter(func(s: Dictionary): return s.adjointSuivi)
 	check(suivie.size()==1,"Avis de l'adjoint suivi")
 	check((found("TrainingAssistantState") as Label).text.contains("SUIVI"),"État « suivi » affiché")
+	# Recopier la semaine d'avant : un clic, la semaine visée (la première) reprend la précédente.
+	await click("TrainingCalendarNext")
+	var cible: Dictionary=camps().semaines[1]
+	check(bool(cible.recopiable) and not (found("TrainingCopyWeek") as Button).disabled,"Recopie disponible")
+	await click("TrainingCopyWeek")
+	check(camps().semaines[1].personnalisee,"Semaine recopiée posée")
+	for i in 7:
+		var a: Dictionary=camps().semaines[0].jours[i]
+		var b: Dictionary=camps().semaines[1].jours[i]
+		if b.match!=null: continue
+		for ligne: String in ["avants","arrieres"]:
+			var la: Array=a[ligne].map(func(x: Dictionary): return x.label); la.sort()
+			var lb: Array=b[ligne].map(func(x: Dictionary): return x.label); lb.sort()
+			check(la==lb,"Recopie · %s %s : %s / %s" % [b.date,ligne,la,lb])
+	await click("TrainingCalendarPrev")
 	# Semaines suivante et précédente.
 	var plage:=(found("TrainingCalendarRange") as Label).text
 	await click("TrainingCalendarNext")

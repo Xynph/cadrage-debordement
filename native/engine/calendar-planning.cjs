@@ -653,6 +653,29 @@ function followAssistant(model,state,{weekStart:lundi} = {},date,{anchors = [],t
  return plan.fermer();
 }
 
+// « Recopier la semaine d'avant » : les jours à venir de la semaine reprennent les séances du même jour sept jours plus tôt
+// (ligne comprise). Un jour de match garde les siennes ; les jours passés ne bougent pas.
+function copyWeek(model,state,{weekStart:lundi} = {},date,{anchors = [],trained = false} = {}) {
+ const plan = ouvrirPlan(model,state,date,{anchors,trained});
+ if (!isDate(lundi) || weekStart(lundi) !== lundi || lundi < weekStart(plan.today)) throw Error('Semaine inconnue.');
+ plan.modifiable(lundi < plan.today ? plan.today : lundi);
+ const source = plan.sessions.filter(session=>weekStart(session.date) === dayOffset(lundi,-7));
+ if (!source.length) throw Error('La semaine d’avant n’a aucune séance.');
+ const entry = plan.semaine(lundi);
+ const gardees = entry.sessions.filter(session=>session.date < plan.today || plan.matchs.has(session.date));
+ const ids = new Set(gardees.map(session=>session.id));
+ let rang = 0;
+ const copies = source.map(session=>{
+  const {id,date:ancien,fixtureId,...seance} = nue(session);
+  return {...seance,date:dayOffset(ancien,7)};
+ }).filter(session=>session.date >= plan.today && !plan.matchs.has(session.date)).map(session=>{
+  while (ids.has(`copie:${session.date}:${rang}`)) rang++;
+  return {id:`copie:${session.date}:${rang++}`,...session};
+ });
+ entry.sessions = [...gardees,...copies];
+ return plan.fermer();
+}
+
 // Modèle de vue du calendrier à deux lignes : lecture pure, aucun chiffre d'effet.
 function vueCamps(model,state,date,{anchors = [],trained = false} = {}) {
  const today = dateOf(model,date);
@@ -669,6 +692,7 @@ function vueCamps(model,state,date,{anchors = [],trained = false} = {}) {
   const lundi = dayOffset(courante,7*n), faite = trained && n === 0;
   return {weekStart:lundi,current:n === 0,modifiable:!faite,personnalisee:posees.has(lundi),
    adjointSuivi:posees.has(lundi) && saved.weeks[lundi].adjoint,
+   recopiable:!faite && sessions.some(session=>weekStart(session.date) === dayOffset(lundi,-7)),
    jours:Array.from({length:7},(_,i)=>{
     const jour = dayOffset(lundi,i), match = rencontres.find(fixture=>fixture.date === jour);
     const duJour = sessions.filter(session=>session.date === jour);
@@ -683,4 +707,4 @@ function vueCamps(model,state,date,{anchors = [],trained = false} = {}) {
 }
 
 module.exports = {project,applyTemplate,swapSession,reschedule,keepSchedule,validateState,weekEffects,EFFETS,CATALOGUE,
- addSession,removeSession,moveSession,followAssistant,chooseAssistant,vueCamps,CAMPS_SEANCES,NOUVELLES};
+ addSession,removeSession,moveSession,followAssistant,copyWeek,chooseAssistant,vueCamps,CAMPS_SEANCES,NOUVELLES};

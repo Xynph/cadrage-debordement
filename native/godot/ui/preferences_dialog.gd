@@ -160,6 +160,18 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 			LeagueDetail.open_career(app))
 		choose.name = "PreferencesLeagueDetail"
 		comfort.add_child(choose)
+	# Réglage de la carrière (envoyé au moteur, pas au profil) : absent hors carrière, grisé en match ou en fin de partie.
+	var decisions: Variant = app.model.get("decisions") if not depuis_accueil and app._has_career() else null
+	var difficulty: Variant = decisions.get("difficulty") if decisions is Dictionary else null
+	if difficulty is Dictionary and not difficulty.get("options", []).is_empty():
+		comfort.add_child(C.label("ADVERSAIRES",20,C.GOLD,true,700))
+		var options: Array = difficulty.options
+		var opponent := _choice(comfort,"Entraîneurs adverses",options.map(func(option: Dictionary): return str(option.get("label", ""))),"PreferencesOpponentLevel")
+		var ids: Array = options.map(func(option: Dictionary): return option.get("id"))
+		opponent.select(ids.find(difficulty.get("selected")))
+		opponent.disabled = not difficulty.get("available", false)
+		opponent.item_selected.connect(func(index: int):
+			if not app._command("set_opponent_level", {"level":ids[index]}): opponent.select(ids.find(app.model.get("decisions", {}).get("difficulty", {}).get("selected"))))
 	comfort.add_child(C.label("SAUVEGARDE",20,C.GOLD,true,700))
 	var autosave := _choice(comfort,"Sauvegarde automatique",["Chaque jour","Chaque semaine","Chaque mois"],"PreferencesAutosave")
 	# Guide des premiers pas de Gabi : pastille pour le masquer ou le remettre (profil du guide, hors carrière).

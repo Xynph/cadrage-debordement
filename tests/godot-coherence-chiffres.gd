@@ -151,8 +151,12 @@ func run() -> void:
 	forbidden_none(tactics, "Tactique")
 	app.Immersive.open_training(app)
 	await settle()
+	# Calendrier d'entraînement : le match s'affiche dans sa semaine, on s'y rend.
+	app.management_ui.immersive_training["cal_date"] = str(fixture.date)
+	app._render()
+	await settle()
 	var training := texts(app)
-	check(training.contains(opponent), "Entraînement : prochaine rencontre contre " + opponent)
+	check(training.to_upper().contains(opponent.to_upper()), "Entraînement : prochaine rencontre contre " + opponent)
 	forbidden_none(training, "Entraînement")
 	app._navigate("Classements")
 	await settle()

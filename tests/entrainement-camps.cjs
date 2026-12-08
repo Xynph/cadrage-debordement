@@ -5,7 +5,7 @@
 //  2. poser, retirer, déplacer : chaque séance sur sa ligne, une collective sur les deux, refus sans effet ;
 //  3. effets, fatigue et qualités d'une séance de camp : ce camp seulement ;
 //  4. « suivre l'adjoint » : meilleur membre du staff, semaine posée, charges de la semaine, un clic ;
-//  5. reprise par le journal : même carrière.
+//  5. « recopier la semaine d'avant » puis reprise par le journal : même carrière.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const planning = require('../native/engine/calendar-planning.cjs');
@@ -188,6 +188,29 @@ try {
   const retouche = vue().semaines[2].jours.flatMap(j => j.avants).find(x => x.modifiable);
   model = jeu.call('calendar_session_remove', { sessionId: retouche.id });
   assert.equal(vue().semaines[2].adjointSuivi, false);
+
+  // Recopier la semaine d'avant : mêmes séances sept jours plus tard, ligne comprise ; les matchs gardent les leurs.
+  const copiable = vue().semaines.findIndex((w, i) => i > 1 && w.recopiable);
+  assert.ok(copiable > 1, 'une semaine à recopier');
+  const rangees = (w, match) => w.jours.map((j, i) => match[i] ? null : ['avants', 'arrieres'].map(l => j[l].map(x => x.label).sort()));
+  const matchs = vue().semaines[copiable].jours.map(j => !!j.match);
+  const modele = rangees(vue().semaines[copiable - 1], matchs);
+  const duMatchAvant = JSON.stringify(vue().semaines[copiable].jours.filter(j => j.match).map(j => [j.avants.map(x => x.label), j.arrieres.map(x => x.label)]));
+  const autres = () => JSON.stringify(vue().semaines.filter((w, i) => i !== copiable).map(w => w.jours));
+  const horsCible = autres();
+  model = jeu.call('calendar_week_copy', { weekStart: vue().semaines[copiable].weekStart });
+  assert.deepEqual(rangees(vue().semaines[copiable], matchs), modele, 'semaine recopiée');
+  assert.equal(JSON.stringify(vue().semaines[copiable].jours.filter(j => j.match).map(j => [j.avants.map(x => x.label), j.arrieres.map(x => x.label)])), duMatchAvant, 'jour de match inchangé');
+  assert.equal(autres(), horsCible, 'les autres semaines ne bougent pas');
+  assert.equal(vue().semaines[copiable].adjointSuivi, false);
+  refus('calendar_week_copy', { weekStart: '2020-01-06' });
+  // Semaine en cours : les jours passés restent, la semaine d'avant est celle jouée.
+  if (courante().recopiable) {
+    const passes = () => JSON.stringify(courante().jours.filter(j => j.passe));
+    const avantCopie = passes();
+    model = jeu.call('calendar_week_copy', { weekStart: courante().weekStart });
+    assert.equal(passes(), avantCopie, 'jours passés inchangés');
+  }
 
   // 5. Reprise : fin de séance, sauvegarde, réouverture.
   model = jeu.call('train');

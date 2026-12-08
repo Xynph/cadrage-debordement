@@ -40,7 +40,7 @@ const UNTOUCHED = Object.freeze({
   // Séance d'un jour remplacée (calendar-planning.cjs swapSession) : planning des entraînements (section légère).
   calendar_session: NONE,
   // Calendrier à deux lignes : même planning ; « suivre l'adjoint » règle aussi les charges des joueurs du club.
-  calendar_session_add: NONE, calendar_session_remove: NONE, calendar_session_move: NONE, calendar_follow_assistant: except('clubs'),
+  calendar_session_add: NONE, calendar_session_remove: NONE, calendar_session_move: NONE, calendar_week_copy: NONE, calendar_follow_assistant: except('clubs'),
   // Ton donné à l'agent d'une piste (ton-agent.cjs) : section légère tonAgent seulement.
   agent_ton: NONE, agent_question: NONE,
   // Conversations (conversations.cjs) : S.conversations et le moral (sections légères) ; satisfaction du joueur et promesse
