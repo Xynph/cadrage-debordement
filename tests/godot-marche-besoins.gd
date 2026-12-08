@@ -207,6 +207,7 @@ func poste_et_age() -> void:
 	await settle(4)
 	check(str(Marche.etat(app).famille) == "Pilier" and bool(node("InterclubPoste_Pilier").get_meta("choisi", false)), "Piliers choisis")
 	check(not lignes().is_empty() and ids().all(func(i: String) -> bool: return str(Marche.candidat(app, i).get("pos", "")).begins_with("Pilier")), "liste des piliers seulement")
+	lisibles()
 	check(await press("InterclubFiltreAge_jeunesLien"), "filtre ≤ 23")
 	await settle(4)
 	check(ids().all(func(i: String) -> bool: return int(Marche.candidat(app, i).get("age", 99)) <= 23), "≤ 23 : âges respectés")
@@ -217,6 +218,23 @@ func poste_et_age() -> void:
 	await settle(4)
 	var huits := Marche.candidats(app).filter(func(p: Dictionary) -> bool: return str(p.get("pos", "")).begins_with("Numéro 8"))
 	if not huits.is_empty(): check(Marche.liste(app).any(func(p: Dictionary) -> bool: return str(p.get("pos", "")).begins_with("Numéro 8")), "3e ligne : Numéros 8 des autres clubs compris")
+
+## Sur toutes les lignes : salaire entier et (i) du nom à gauche de l'écusson du club.
+func lisibles() -> void:
+	var coupes: Array = []
+	var chevauches: Array = []
+	for ligne: Node in lignes():
+		var id := str(ligne.get_meta("player_id", ""))
+		var cle := id.validate_node_name()
+		var salaire := ligne.find_child("InterclubSalaire_" + cle, true, false) as Label
+		if salaire == null or salaire.get_theme_font("font").get_string_size(salaire.text, HORIZONTAL_ALIGNMENT_LEFT, -1, salaire.get_theme_font_size("font_size")).x > salaire.size.x + 1.0:
+			coupes.append(salaire.text if salaire else "absent")
+		var info := ligne.find_child("CarteJoueurInfo_" + cle, true, false) as Control
+		var club := ligne.find_child("InterclubClub_" + cle, true, false) as Control
+		if info != null and club != null and info.get_global_rect().end.x > club.get_global_rect().position.x - load("res://ui/immersive08/components.gd").px(38):
+			chevauches.append(str(Marche.candidat(app, id).get("name", "")))
+	check(coupes.is_empty(), "salaire entier (%d coupés : %s)" % [coupes.size(), str(coupes.slice(0, 2))])
+	check(chevauches.is_empty(), "(i) avant l'écusson (%d : %s)" % [chevauches.size(), str(chevauches.slice(0, 3))])
 
 ## ☆ suivre (commande nouvelle) puis la vue « Joueurs suivis », retrait ; comparer depuis la liste.
 func suivre_et_comparer() -> void:
@@ -251,8 +269,9 @@ func suivre_et_comparer() -> void:
 	check(nom != null and nom.text == str(Marche.candidat(app, autre).get("name", "?")), "joueur de l'autre club dans le comparateur (%s)" % (nom.text if nom else "—"))
 	shot("marche-besoins-comparateur")
 	load("res://ui/immersive08/comparateur_canvas.gd").retour(app)
-	await settle(8)
-	check(node("InterclubMarket") != null, "retour au marché entre clubs")
+	await wait_engine()
+	await settle(30)
+	check(node("InterclubMarket") != null, "retour au marché entre clubs (écran %s, venu de %s, onglet %s)" % [app.route, str(app.management_ui.get("comparateur_origine", "?")), str(app.management_ui.get("recruitment_page", app.management_ui.get("recrutement_page", "?")))])
 
 ## On écrit « transferts », jamais « mutations » (textes affichés et infobulles de la page).
 func sans_mutations() -> void:
