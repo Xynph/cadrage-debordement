@@ -16,6 +16,8 @@ const ClubUI = preload("res://ui/immersive08/club_ui.gd")
 const Conversation = preload("res://ui/conversation_fiche.gd")
 const Services = preload("res://ui/immersive08/staff_services.gd")
 const Negociation = preload("res://ui/immersive08/staff_negociation.gd")
+const Identity = preload("res://ui/player_identity.gd")
+const Nations = preload("res://ui/immersive08/creation_identite.gd")
 
 const ONGLETS := [[0, "Vue d’ensemble"], [3, "Contrat"], [4, "Parcours"]]
 ## Hauteur utile : les cartes finissent à 1246, comme la fiche joueur.
@@ -197,12 +199,22 @@ static func _bandeau(page: Control, app: Control, infos: Dictionary) -> void:
 	if not _nom_service(infos).is_empty(): surtitre += " · " + _nom_service(infos).to_upper()
 	var nom := Fiche.titre_bandeau(hero, surtitre, str(personne.get("name", "")), "StaffProfileKicker", "StaffProfileName")
 	nom.uppercase = true
+	_ajuster(hero.get_node("StaffProfileKicker") as Label)
 	var faits: Array[String] = []
 	if personne.has("age"): faits.append("%s ans" % G.n(personne.age))
 	if infos.depuis != null: faits.append("au club depuis %s" % G.season_label(infos.depuis))
 	if personne.get("sourcePlayerId") != null: faits.append("ancien joueur")
 	if not str(infos.caractere).is_empty(): faits.append(str(infos.caractere))
-	D.text(hero, 300, 134, " · ".join(faits), 22, Charte.IVOIRE_2, 500, 1220, HORIZONTAL_ALIGNMENT_LEFT, true).name = "StaffProfileFacts"
+	# Identité écrite comme sur la fiche joueur : drapeau et pays (staff dont le moteur connaît la nation), puis le reste.
+	var identite := Identity.row(_nationalite(personne), 22, Charte.IVOIRE_2, app)
+	identite.name = "StaffProfileFacts"
+	var origine := identite.get_node_or_null("PlayerOriginFact") as Label
+	if origine != null: origine.add_theme_color_override("font_color", Charte.IVOIRE)
+	if not faits.is_empty():
+		if identite.get_child_count() > 0: identite.add_child(C.label("·", 22, Charte.IVOIRE_2))
+		identite.add_child(C.label(" · ".join(faits), 22, Charte.IVOIRE_2))
+	hero.add_child(identite)
+	D.place(identite, Rect2(300, 106, 1220, 34))
 	var fin := Commune.echeance(app, personne)
 	var accent: Color = app.get("accent") if app.get("accent") is Color else Charte.OR
 	Fiche.ligne_verdict(hero, Charte.club_trait(accent), str(infos.statut), "contrat jusqu’en " + fin if fin != "—" else "",
@@ -217,9 +229,32 @@ static func _bandeau(page: Control, app: Control, infos: Dictionary) -> void:
 
 # --- Colonne de gauche ----------------------------------------------------------------------------------------------
 
+## Nation d'un membre inventé (generation.nation) au format de la ligne d'identité des joueurs ; vide si inconnue.
+static func _nationalite(personne: Dictionary) -> Dictionary:
+	var origine: Variant = personne.get("generation")
+	if not origine is Dictionary: return {}
+	var code := str(origine.get("nation", ""))
+	if code == "IRE": code = "IRL"
+	for nation: Array in Nations.NATIONS:
+		if nation[0] == code: return {"nationality":nation[2], "flagCode":nation[1], "sansSelections":true}
+	return {}
+
+## Intitulé long : la police se réduit jusqu'à ce qu'il tienne entier.
+static func _ajuster(texte: Label) -> Label:
+	var police: Font = texte.get_theme_font("font")
+	var taille := texte.get_theme_font_size("font_size")
+	var ecrit := texte.text.to_upper() if texte.uppercase else texte.text
+	while taille > 8 and police.get_string_size(ecrit, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > texte.size.x:
+		taille -= 1
+	texte.add_theme_font_size_override("font_size", taille)
+	return texte
+
 static func _fait(card: Panel, x: float, y: float, largeur: float, libelle: String, valeur: String, couleur: Color, id: String) -> void:
 	D.text(card, x, y, libelle, 20, Charte.IVOIRE_2, 500, 220, HORIZONTAL_ALIGNMENT_LEFT, true)
-	D.text(card, x + largeur, y, valeur, 20, couleur, 600, largeur - 230, HORIZONTAL_ALIGNMENT_RIGHT, true).name = id
+	var place := largeur - (130.0 if libelle.length() <= 8 else 230.0)
+	var texte := D.text(card, x + largeur, y, valeur, 20, couleur, 600, place, HORIZONTAL_ALIGNMENT_RIGHT, true)
+	texte.name = id
+	_ajuster(texte)
 
 ## Qualités : le moteur ne note le staff que d'un Niveau ; il est situé sur l'échelle des lettres, puis son poste.
 static func _qualites(card: Panel, app: Control, infos: Dictionary) -> void:
@@ -240,8 +275,10 @@ static func _qualites(card: Panel, app: Control, infos: Dictionary) -> void:
 	if infos.depuis != null: gauche.append(["Au club depuis", G.season_label(infos.depuis)])
 	if personne.get("sourcePlayerId") != null: gauche.append(["Passé", "Ancien joueur"])
 	if not str(infos.caractere).is_empty() and gauche.size() < 4: gauche.append(["Caractère", str(infos.caractere)])
+	# Sans colonne « service » à droite, les lignes prennent toute la carte.
+	var large := GAUCHE - 48.0 if infos.service.is_empty() else 640.0
 	for i in gauche.size():
-		_fait(card, 24, 252.0 + i * 44.0, 640, str(gauche[i][0]), str(gauche[i][1]), Charte.IVOIRE, "StaffQuality%d" % i)
+		_fait(card, 24, 252.0 + i * 44.0, large, str(gauche[i][0]), str(gauche[i][1]), Charte.IVOIRE, "StaffQuality%d" % i)
 	var service: Dictionary = infos.service
 	if service.is_empty(): return
 	D.text(card, 740, 252, "Effet du service", 20, Charte.IVOIRE_2, 500, 220, HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -354,7 +391,7 @@ static func _service(card: Panel, app: Control, infos: Dictionary, colonnes: int
 		ligne.set_meta("staff_id", id)
 		if id == str(infos.id): D.rect(ligne, Rect2(0, 9, 5, 44), Charte.OR, 0)
 		D.text(ligne, 14, 23, str(membre.get("name", "")), 20, Charte.IVOIRE, 700, zone.size.x - 90, HORIZONTAL_ALIGNMENT_LEFT, true)
-		D.text(ligne, 14, 55, str(liste[i][1]), 16, Charte.IVOIRE_2, 500, zone.size.x - 90, HORIZONTAL_ALIGNMENT_LEFT, true)
+		_ajuster(D.text(ligne, 14, 55, str(liste[i][1]), 16, Charte.IVOIRE_2, 500, zone.size.x - 90, HORIZONTAL_ALIGNMENT_LEFT, true))
 		if membre.get("level") != null: Notation.pastille_note(ligne, zone.size.x - 54, 31, _lettre(membre.level), 36)
 	if liste.size() > places or not infos.notre:
 		Kit.lien(card, Rect2(card.size.x / C.density - 20, 12, 0, 36), "Tout le staff →", func(): Services._tableau(app, 0), "StaffSameServiceAll", 18, true)
@@ -389,7 +426,11 @@ static func _echanges(card: Panel, app: Control, infos: Dictionary) -> void:
 static func _situation(card: Panel, infos: Dictionary) -> void:
 	Fiche._titre(card, "SITUATION")
 	Fiche._ligne(card, 96, "Statut", str(infos.statut), Charte.IVOIRE, "StaffStatusValue")
-	Fiche._ligne(card, 130, "Rôle", str(infos.role), Charte.IVOIRE, "StaffStatusRole")
+	var role := Fiche._ligne(card, 130, "Rôle", str(infos.role), Charte.IVOIRE, "StaffStatusRole")
+	# Carte étroite : l'intitulé prend toute la place laissée par « Rôle ».
+	role.position.x = C.px(110)
+	role.size.x = C.px(DROITE - 134)
+	_ajuster(role)
 	if infos.p.has("age"): Fiche._ligne(card, 164, "Âge", "%s ans" % G.n(infos.p.age), Charte.IVOIRE, "StaffStatusAge")
 
 static func _mentorat_possible(app: Control, infos: Dictionary) -> bool:

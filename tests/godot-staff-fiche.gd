@@ -150,6 +150,20 @@ func executer() -> void:
 	await ouvrir("staff", candidat)
 	verifier(trouver("StaffHire") != null and trouver("StaffStatusCard") != null, "candidat : situation et contrat à proposer")
 	await mise_en_page(Vector2i(1280, 720), "staff-candidat")
+	# Intitulés les plus longs du jeu et des registres : entiers sur la vue d'ensemble et le contrat ; nationalité écrite.
+	for personne: Dictionary in app.model.clubLife.staffCareer.candidates:
+		if str(personne.get("id", "")) != candidat: continue
+		var avant := str(personne.get("roleLabel", ""))
+		for intitule in ["Entraîneur des avants, mêlée et touche", "Entraîneur des arrières, attaque et jeu au pied", "Entraîneur adjoint – Responsable des rucks et attitudes au contact"]:
+			personne.roleLabel = intitule
+			for onglet in [0, 3]:
+				await cliquer("StaffProfileTab%d" % onglet)
+				for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+					await mise_en_page(taille, "staff-intitule-long-onglet%d" % onglet)
+		personne.roleLabel = avant
+		if personne.get("generation") is Dictionary and personne.generation.has("nation"):
+			await cliquer("StaffProfileTab0")
+			verifier(trouver("PlayerOriginFact") != null, "candidat : nationalité écrite")
 
 	# Fiche joueur de la même partie, pour comparer.
 	await redimensionner(Vector2i(1920, 1080))
