@@ -1,0 +1,3 @@
+tests/godot-club-da.cjs
+tests/godot-immersive08.cjs
+tests/godot-gabi-pointe.cjs
