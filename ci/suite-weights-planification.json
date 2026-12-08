@@ -146,6 +146,7 @@
     "tests/godot-match-gestes.cjs": 25,
     "tests/histoire-club-carriere-longue.cjs": 36,
     "tests/histoire-club-faits-saison.cjs": 21,
+    "tests/histoire-club.cjs": 200,
     "tests/homme-du-match-postes.cjs": 140,
     "tests/horloge-journee.cjs": 96,
     "tests/incidents-match.cjs": 106,

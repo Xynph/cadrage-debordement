@@ -92,6 +92,9 @@ budget() {
     tests/amicaux-staff.cjs) echo 600s ;;
     # Réputation du sélectionneur sans club (07/12/2026) : trois carrières jusqu'à début septembre, 170 s en local.
     tests/selections-reputation.cjs) echo 600s ;;
+    # Club > Histoire (07/12/2026) : une saison Monde menée jusqu'au passage de saison (matchs des autres clubs
+    # remplacés par des scores fixes), puis deux rejeux du journal ; voir la mesure locale dans la PR.
+    tests/histoire-club.cjs) echo 600s ;;
     tests/native-nationale-reduced-bench.cjs|tests/godot-roster-foundation.cjs) echo 300s ;;
     # Lot 01 (Monde) : native-match-talks 779 s sous forte charge locale (deux carrières, plusieurs semaines).
     tests/native-match-talks.cjs) echo 900s ;;

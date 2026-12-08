@@ -200,6 +200,8 @@ domains.testsPhysiques=require('./tests-physiques.cjs');
 domains.roleJoueur=require('./role-joueur.cjs');
 // Blessures survenues pendant la saison du club (compteur persisté, récap de fin de saison) : native/engine/blessures-saison.cjs.
 domains.blessuresSaison=require('./blessures-saison.cjs');
+// Mémoire des saisons du club (bilan, capitaine, marqueurs, affluence), relevée au passage de saison : native/engine/memoire-club.cjs.
+domains.memoireClub=require('./memoire-club.cjs');
 // Suspensions après carton, carrières nouvelles (S.suspensionsCartons) : native/engine/suspensions.cjs.
 domains.discipline=require('./suspensions.cjs');
 // Santé lisible : niveau de risque, raisons et dossier des blessés, lecture pure (native/engine/sante-lisible.cjs).
