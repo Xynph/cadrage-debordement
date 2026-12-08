@@ -1,7 +1,7 @@
 extends RefCounted
 ## Club › Direction (« Les moyens de tes ambitions »), choix de Léo du 21/11/2026 sur la revue visuelle n° 2 :
-## Finances = règle à trois crans pour la relève + tuiles des partenaires avec mini-histogramme semaine / avance /
-## victoire ; Projet sportif = plan des dirigeants sur 5 saisons en tableau + lignes des projets ; Supporters =
+## Finances = « Le bureau financier » (maquette A du 08/12/2026, strategy_finances.gd) ;
+## Projet sportif = plan des dirigeants sur 5 saisons en tableau + lignes des projets ; Supporters =
 ## les tribunes (anneau de l'humeur unique des supporters, une ligne par groupe ; supporters_camembert.gd, option B de
 ## Léo du 23/11/2026), billetterie (affluence prévue, abonnés, effet de l'humeur sur le public, prix) puis les actions,
 ## appliquées au clic. Projets et actions en LISTES À LIGNES façon Effectif (accord de Léo via le directeur, 30/11 :
@@ -21,6 +21,7 @@ const Visuel = preload("res://ui/strategy_visuals.gd")
 const JaugeAnneau = preload("res://ui/jauge_anneau.gd")
 const Supporters = preload("res://ui/supporters_camembert.gd")
 const Billetterie = preload("res://ui/billetterie_vue.gd")
+const Finances = preload("res://ui/strategy_finances.gd")
 
 const PRIX := {"accessible":"Accessible", "equilibree":"Équilibrée", "premium":"Premium"}
 const STATUTS := {"pending":["À suivre", "clock", Charte.GRIS_VERT], "met":["Atteint", "check", Charte.V], "missed":["Manqué", "warning", Charte.PERTE], "unverified":["Non vérifiable", "info", Charte.GRIS_VERT]}
@@ -220,102 +221,17 @@ static func _pastille_tresorerie(cash: float) -> Control:
 	return cadre
 
 static func _finance(app: Control, page: Container, data: Dictionary, locked: bool) -> void:
-	var f: Dictionary = data.finance
-	var card := _panneau(page)
-	var amounts := C.h(20)
-	card.add_child(amounts)
-	_amount(amounts, "TRÉSORERIE DISPONIBLE", G.euros(f.cash), Charte.GAIN if f.cash >= 0 else Charte.PERTE, "DirectionLien_Tresorerie", "Finances", _go(app, "Finances"))
-	_amount(amounts, "SALAIRES "+G.salary_period(true).to_upper(), G.salary_amount(f.weeklyWages), Charte.INTENSIF, "DirectionLien_Salaires", "Finances", _go(app, "Finances"))
-	_amount(amounts, "PROJECTION DES ENGAGEMENTS", G.euros(f.baseForecast), Charte.MORAL, "DirectionLien_Projection", "Finances", _go(app, "Finances"))
-	_amount(amounts, "SEMAINES RESTANTES", "%d / %d" % [f.remainingWeeks, f.weeksPerSeason], Charte.REPOS, "DirectionLien_Semaines", "Calendrier", _go(app, "Calendrier"))
-	amounts.add_child(Tuile.info(Copy.notice("strategy", f.notice)))
-	if not f.facility is Dictionary:
-		card.add_child(Tuile.pastille("Installations · aucun devis", Charte.GRIS_VERT, "settings"))
-	var columns := C.h(16)
-	page.add_child(columns)
-	var investments := C.v(14)
-	C.fill(investments)
-	columns.add_child(investments)
-	var partners := C.v(14)
-	C.fill(partners)
-	columns.add_child(partners)
-	var trained: bool = app.model.meta.trained
-	var academy := _panneau(investments)
-	academy.add_child(Tuile.titre_bloc("Financer la relève", "L’engagement est prélevé à la séance ; il développe les Espoirs."))
-	var notches: Array = []
-	var pills: Array = []
-	for amount in [0, 4000, 12000]:
-		var current: bool = f.academyInvestment == amount
-		notches.append({"valeur":amount, "actuel":current})
-		pills.append(_choice(app, "club_academy_investment", {"amount":amount}, locked or trained or current, true, "%s / semaine" % G.euros(amount), "Montant actuel" if current else ""))
-	var ruler := Visuel.Regle.new(notches, pills)
-	ruler.name = "StrategieRegleReleve"
-	academy.add_child(ruler)
-	_amount(academy, "DÉJÀ INVESTI CETTE SAISON", G.euros(f.academySpent), Charte.IVOIRE, "DirectionLien_Releve", "Formation", _go(app, "Formation"))
-	if f.facility is Dictionary:
-		_installations(app, investments, f.facility, locked or trained)
-	var sponsors := _panneau(partners)
-	var tete_partenaires := C.h(12)
-	sponsors.add_child(tete_partenaires)
-	var titre_partenaires := Tuile.titre_bloc("Choisir son partenaire", "Une signature par saison, avant la cinquième journée.")
-	C.fill(titre_partenaires)
-	tete_partenaires.add_child(titre_partenaires)
-	# Légende des barres (semaine / avance / victoire) en pastilles de leur couleur, comme les barres des tuiles.
-	var legende := C.h(8)
-	legende.name = "StrategieLegendePartenaires"
-	legende.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tete_partenaires.add_child(legende)
-	for i in 3: legende.add_child(Tuile.pastille(["Semaine", "Avance", "Victoire"][i], Visuel.CRITERES[i], ["clock", "money", "trophy"][i]))
-	var best := {"weekly":1.0, "signing":1.0, "win":1.0}
-	for offer: Dictionary in data.sponsors:
-		for key in best: best[key] = maxf(best[key], float(offer[key]))
-	var cards := C.h(12)
-	sponsors.add_child(cards)
-	for offer: Dictionary in data.sponsors:
-		var chart := Visuel.Histogramme.new([
-			{"valeur":offer.weekly, "maximum":best.weekly, "montant":G.euros(offer.weekly), "critere":"semaine"},
-			{"valeur":offer.signing, "maximum":best.signing, "montant":G.euros(offer.signing), "critere":"avance"},
-			{"valeur":offer.win, "maximum":best.win, "montant":G.euros(offer.win), "critere":"victoire"}])
-		Visuel.tuile_offre(cards, "poignee", offer.label, G.euros(offer.weekly), "par semaine", _choice(app, "club_sponsor_sign", {"key":offer.id}, locked or not offer.available, true, "Signer", "Partenaire signé" if offer.selected else ""), Tuile.pastille("Signé", Charte.V, "check") if offer.selected else null, chart)
+	# « Le bureau financier » (strategy_finances.gd) ; les décisions restent appliquées ici, au clic.
+	var appliquer := func(commande: String, donnees: Dictionary, engage: bool = false): _appliquer(app, commande, donnees, engage)
+	var club := func(cle: String): _club(app, cle)
+	var onglet := func(index: int): _vers_onglet(app, page, index)
+	Finances.construire(app, page, data, locked, {"appliquer": appliquer, "club": club, "onglet": onglet})
 
-## Installations : une ligne façon Effectif (pictogramme, niveau en crans, coût du prochain niveau, état, pilule) au lieu
-## d'une tuile seule au milieu d'une grille vide. Clic sur la ligne = clic sur la pilule ; pilule grisée : la ligne ouvre
-## Club › Infrastructures (le devis détaillé).
-static func _installations(app: Control, parent: Container, q: Dictionary, locked: bool) -> void:
-	var panneau := _panneau(parent)
-	panneau.add_child(Tuile.titre_bloc("Installations", "Entretien du prochain niveau indiqué au devis. Une amélioration par saison."))
-	var blocked: bool = locked or q.used or not q.affordable
-	var reason := "Une amélioration par saison" if q.used else "Trésorerie insuffisante" if not q.affordable else ""
-	var ligne := C.h(16)
-	ligne.name = "StrategieInstallations"
-	panneau.add_child(ligne)
-	ligne.add_child(Visuel.picto("settings", 40, Visuel.ORANGE))
-	var niveau := C.v(4)
-	niveau.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ligne.add_child(niveau)
-	niveau.add_child(C.label("NIVEAU %d / 10" % int(q.level), 17, Charte.IVOIRE_2, true, 600))
-	var crans := C.h(4)
-	niveau.add_child(crans)
-	for i in 10:
-		var cran := Panel.new()
-		cran.custom_minimum_size = Vector2(C.px(16), C.px(10))
-		cran.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cran.add_theme_stylebox_override("panel", Charte.sans_ombre(C.box(Visuel.ORANGE if i < int(q.level) else Charte.PANNEAU_3, Color.TRANSPARENT, 3, 0)))
-		crans.add_child(cran)
-	var cout := C.v(0)
-	cout.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	C.fill(cout)
-	ligne.add_child(cout)
-	cout.add_child(C.label(G.euros(q.cost), 34, Charte.IVOIRE, true, 700))
-	cout.add_child(C.label("NIVEAU %d" % (int(q.level) + 1), 16, Charte.IVOIRE_2, true, 600))
-	if q.used: ligne.add_child(Tuile.pastille("Engagé", Charte.V, "check"))
-	elif not q.affordable: ligne.add_child(_short(app, "DirectionLien_InstallationsTresorerie"))
-	var pilule := _choice(app, "club_facility_upgrade", {"cost":q.cost,"level":q.level}, blocked, true, "Engager", reason)
-	pilule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ligne.add_child(pilule)
-	Tuile.proteger(ligne)
-	if not pilule.disabled: Visuel.zone_cliquable(ligne, func(): if not pilule.disabled: pilule.pressed.emit())
-	else: LienZone.relier(ligne, "StrategieInstallations", "Infrastructures", func(): _club(app, "infrastructure"))
+## Passe à un autre onglet depuis une page (lien « Supporters → » ou « Les jalons → »).
+static func _vers_onglet(app: Control, page: Control, index: int) -> void:
+	var racine: Node = page
+	while racine != null and str(racine.name) != "CarnetStrategie": racine = racine.get_parent()
+	if racine != null: montrer(app, racine as Control, index)
 
 ## Ouvre un onglet de Club (même chemin que les onglets du socle : clé de l'onglet, puis l'écran Club).
 static func _club(app: Control, cle: String) -> void:
