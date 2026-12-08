@@ -47,6 +47,25 @@ func echap(fenetre: Window) -> void:
 	fenetre.window_input.emit(touche)
 	await settle()
 
+## Clic et touche réels, par la fenêtre du jeu (pas par signal).
+func cliquer(point: Vector2) -> void:
+	for appuye in [true, false]:
+		var clic := InputEventMouseButton.new()
+		clic.button_index = MOUSE_BUTTON_LEFT
+		clic.pressed = appuye
+		clic.position = point
+		clic.global_position = point
+		root.push_input(clic, true)
+		await settle(3)
+
+func taper(code: Key) -> void:
+	var touche := InputEventKey.new()
+	touche.keycode = code
+	touche.physical_keycode = code
+	touche.pressed = true
+	root.push_input(touche, true)
+	await settle()
+
 func ouvert() -> bool: return is_instance_valid(popup) and popup.visible and not popup.is_queued_for_deletion()
 
 func capture(nom: String) -> void:
@@ -169,7 +188,11 @@ func run() -> void:
 	check(cibles().size() == 6, "La note neuve rejoint la liste")
 
 	await presser("CoachNoteRemove")
+	await settle(10)
 	var confirmation := popup.get_node_or_null("CoachNoteDeleteConfirm") as ConfirmationDialog
+	if confirmation != null:
+		var milieu := Vector2(confirmation.position) + Vector2(confirmation.size) / 2.0
+		check(milieu.distance_to(root.get_visible_rect().size / 2.0) < 60.0, "Confirmation au milieu de l’écran : %s" % milieu)
 	check(confirmation != null and confirmation.get_cancel_button().text == "Annuler" and confirmation.get_ok_button().text == "Supprimer", "Confirmation en français")
 	await capture("carnet-supprimer")
 	if confirmation != null: confirmation.get_cancel_button().pressed.emit()
@@ -180,7 +203,8 @@ func run() -> void:
 	check(app.get_node_or_null("CoachNotebook") == null and app.get_node_or_null("CoachNoteVeil") == null, "La croix ferme le carnet et son voile")
 	popup = load("res://ui/coach_notes_view.gd").open(app, "career")
 	await settle(20)
-	await echap(popup)
+	await cliquer(Vector2(8, 8))
+	await taper(KEY_ESCAPE)
 	await settle(10)
 	check(app.get_node_or_null("CoachNotebook") == null and app.get_node_or_null("CoachNoteVeil") == null, "Sans brouillon, Échap ferme le carnet")
 	print("CARNET ECRAN %d controles, %d echec(s)" % [checks, failures.size()])
