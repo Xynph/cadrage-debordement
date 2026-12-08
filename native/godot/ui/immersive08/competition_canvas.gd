@@ -78,10 +78,13 @@ func _build() -> void:
 	if mode == "revue":
 		content_bottom = load("res://ui/immersive08/revue_de_presse.gd").construire(self)
 		return
+	# « Statistiques » (choix de Léo du 07/12/2026 : les trois maquettes en sous-onglets, sans défilement).
+	if mode == "stats":
+		content_bottom = load("res://ui/immersive08/competition_statistiques.gd").construire(self)
+		return
 	match mode:
 		"calendar": _calendar()
 		"playoffs": _playoffs()
-		"stats": _stats()
 		_: _classement()
 	_bas_gauche()
 	_colonne_droite()
