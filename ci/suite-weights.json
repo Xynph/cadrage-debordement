@@ -550,6 +550,7 @@
       "tests/godot-finances-ecran.cjs": 134,
       "tests/godot-finitions.cjs": 164,
       "tests/godot-formation-da.cjs": 157,
+      "tests/godot-formation-suivi.cjs": 150,
       "tests/godot-forme-adverse.cjs": 200,
       "tests/godot-gabi-adjoint.cjs": 85,
       "tests/godot-gabi-bandeau.cjs": 24,

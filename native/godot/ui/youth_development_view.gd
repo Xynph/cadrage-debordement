@@ -6,7 +6,6 @@ const U = preload("res://ui/management_state.gd")
 const Dialogs = preload("res://ui/immersive08/dialogs.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
-const Champs = preload("res://ui/immersive08/champs_charte.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const Jauges = preload("res://ui/jeune_jauges.gd")
 const Notation = preload("res://ui/notation_staff.gd")
@@ -26,13 +25,8 @@ var page_label: Label
 var focused_player_id := ""
 var show_all: Button
 var bouton_suivi: Button
+## Habillage de la charte : ce script n'est plus affiché en page, il y construit le détail d'un jeune (formation_suivi.gd).
 var en_page := false
-## Sous-page : tuiles chiffres et pastilles d'état de l'en-tête, mises à jour à chaque redessin.
-var tuiles := {}
-var etat_suivi: HFlowContainer
-var champ_recherche: LineEdit
-var filtre_etape: OptionButton
-var filtre_revue: CheckButton
 
 const TEXTE_REGLES := "Les entraînements et les matchs font progresser les attributs et le niveau pendant la saison. Les plans orientent le travail à venir, sans gain immédiat ; le mentorat partage le même apprentissage. Pour les profils à progression annuelle, ces plans servent uniquement d’objectifs de suivi. Âge, personnalité, blessures, fatigue et temps de jeu influencent les progrès. Le potentiel peut évoluer au bilan de saison et ne garantit jamais le niveau atteint."
 const TEXTE_TRAVAIL := "Progression par le travail : le plan répartit les efforts à venir, sans gain supplémentaire."
@@ -42,12 +36,11 @@ static func entry(owner_app: Control,parent: Container) -> Button:
 	var button := G.button("SUIVRE LES JEUNES →",func(): open(owner_app))
 	button.name = "OpenYouthDevelopment"; parent.add_child(button); return button
 
-## `en_page` : le contenu est adopté par la sous-page « Suivi des jeunes » de la Formation (habillage de la charte) ;
-## sinon c'est l'ancienne fenêtre, qui garde son habillage d'origine.
-static func open(owner_app: Control, player_id: String = "", en_page: bool = false) -> AcceptDialog:
+## Fenêtre d'origine (la sous-page de la Formation est dessinée par formation_suivi.gd).
+static func open(owner_app: Control, player_id: String = "") -> AcceptDialog:
 	owner_app._clear_dialogs()
 	var view: AcceptDialog = load("res://ui/youth_development_view.gd").new()
-	view.app = owner_app; view.focused_player_id = player_id; view.en_page = en_page; view._build(); return view
+	view.app = owner_app; view.focused_player_id = player_id; view._build(); return view
 
 # --- Habillage : charte (page) ou carnet d'origine (fenêtre) ---------------------------------------------------------------
 
@@ -106,12 +99,6 @@ func _carte(parent: Node) -> VBoxContainer:
 	carte.add_child(contenu)
 	return contenu
 
-## Champ de recherche, liste déroulante et case à cocher aux jetons de la charte finale (page seulement).
-func _habiller(controle: Control) -> void:
-	if not en_page: return
-	if controle is OptionButton: Champs.liste(controle)
-	elif controle is CheckButton: Champs.case(controle)
-	elif controle is LineEdit: Champs.champ(controle)
 ## Nom du jeune : clic = fiche complète, survol (ou focus + I) = mini-fiche. Sans fiche à ouvrir, simple texte (jamais de faux lien).
 func _nom(parent: Container, person: Dictionary) -> Control:
 	var id := str(person.get("id", ""))
@@ -157,19 +144,15 @@ func _build() -> void:
 	scroll = ScrollContainer.new(); scroll.name = "YouthDevelopmentScroll"; scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scroll.follow_focus = true; add_child(scroll)
 	body = G.v(10); G.fill(body,true); scroll.add_child(body)
 	var data := _data()
-	if _court():
-		_entete(data)
-	else:
-		body.add_child(_titre("Des objectifs, puis des faits", "Académie et jeunes professionnels · club courant"))
-		body.add_child(_t(TEXTE_REGLES,14))
-		if not str(data.get("reason","")).is_empty(): body.add_child(_t(str(data.reason),13))
+	body.add_child(_titre("Des objectifs, puis des faits", "Académie et jeunes professionnels · club courant"))
+	body.add_child(_t(TEXTE_REGLES,14))
+	if not str(data.get("reason","")).is_empty(): body.add_child(_t(str(data.reason),13))
 	if data.get("canEnable",false):
 		var enable := _b("DÉMARRER LE SUIVI DES JEUNES",_enable); enable.name = "YouthDevelopmentEnable"; enable.disabled = app.waiting; body.add_child(enable); bouton_suivi = enable
 		# Vue reconstruite pendant la réponse : le bouton garde son état « ✓ » (pas de second envoi).
 		if state.get("suivi_envoye", false) and app.waiting:
-			enable.text = "✓  Suivi démarré" if en_page else "✓  SUIVI DÉMARRÉ"
+			enable.text = "✓  SUIVI DÉMARRÉ"
 			enable.disabled = true
-		if _court(): enable.tooltip_text = str(data.get("reason",""))
 	show_all = _b("REVENIR À TOUS LES JEUNES",func(): focused_player_id = ""; _redraw())
 	show_all.name = "YouthDevelopmentShowAll"; body.add_child(show_all)
 	var filters := HFlowContainer.new(); body.add_child(filters)
@@ -181,15 +164,8 @@ func _build() -> void:
 	stage.item_selected.connect(func(index: int): focused_player_id = ""; state.stage = index; state.page = 0; _redraw())
 	var review_filter := CheckButton.new(); review_filter.name = "YouthReviewFilter"; review_filter.text = "PARCOURS À REVOIR"; review_filter.button_pressed = bool(state.get("review",false)); filters.add_child(review_filter)
 	review_filter.toggled.connect(func(value: bool): focused_player_id = ""; state.review = value; state.page = 0; _redraw())
-	champ_recherche = search; filtre_etape = stage; filtre_revue = review_filter
-	for controle: Control in [search, stage, review_filter]: _habiller(controle)
-	if not _court():
-		counter = _t("",13); counter.name = "YouthDevelopmentCount"; body.add_child(counter)
-	if _court():
-		var grille := GridContainer.new(); grille.columns = 3
-		grille.add_theme_constant_override("h_separation", C.px(16)); grille.add_theme_constant_override("v_separation", C.px(16))
-		list = grille
-	else: list = G.v(8)
+	counter = _t("",13); counter.name = "YouthDevelopmentCount"; body.add_child(counter)
+	list = G.v(8)
 	list.name = "YouthDevelopmentRows"; body.add_child(list)
 	var paging := G.h(8); body.add_child(paging)
 	previous = _b("← PRÉCÉDENT",func(): state.page -= 1; _redraw()); previous.name = "YouthDevelopmentPrevious"; paging.add_child(previous)
@@ -247,19 +223,14 @@ func _redraw() -> void:
 	var start: int = int(state.page)*PAGE_SIZE
 	for person: Dictionary in people.slice(start,start+PAGE_SIZE):
 		_person(person)
-	if people.is_empty(): list.add_child(_t("Aucun jeune" if _court() else "Aucun jeune dans cette sélection.",14))
-	if _court():
-		_maj_entete(people)
-	else:
-		counter.text = "%d jeune%s · %s" % [people.size(),"s" if people.size() > 1 else "","suivi actif" if _data().get("enabled",false) else "suivi à démarrer"]
-		if not str(state.get("draft_notice","")).is_empty(): counter.text += "\n"+str(state.draft_notice)
-		if _data().get("locked",false): counter.text += "\nObjectifs verrouillés : révise-les avant la séance, hors match et pendant la saison régulière."
+	if people.is_empty(): list.add_child(_t("Aucun jeune dans cette sélection.",14))
+	counter.text = "%d jeune%s · %s" % [people.size(),"s" if people.size() > 1 else "","suivi actif" if _data().get("enabled",false) else "suivi à démarrer"]
+	if not str(state.get("draft_notice","")).is_empty(): counter.text += "\n"+str(state.draft_notice)
+	if _data().get("locked",false): counter.text += "\nObjectifs verrouillés : révise-les avant la séance, hors match et pendant la saison régulière."
 	previous.disabled = start==0; next.disabled = start+PAGE_SIZE>=people.size()
 	page_label.text = "%d / %d" % [int(state.page)+1,maxi(1,ceili(float(people.size())/PAGE_SIZE))]
 
 func _person(person: Dictionary) -> void:
-	if _court():
-		_tuile_jeune(person); return
 	var card := _carte(list); card.name = "YouthDevelopmentCard"; card.set_meta("player_id",str(person.id))
 	var row := G.h(10); card.add_child(row)
 	var portrait := G.portrait(0,64,person)
@@ -312,15 +283,8 @@ func _objectif(card: Container, person: Dictionary, annual: bool) -> void:
 	for entry: Dictionary in person.get("focusOptions",[]):
 		focus.add_item(str(entry.label)); focus.set_item_metadata(focus.item_count-1,str(entry.key))
 		if entry.key==selected_focus: focus.select(focus.item_count-1)
-	_habiller(plan); _habiller(focus)
 	var description := _t("",12)
-	if _court() and not str(person.get("planReason","")).is_empty():
-		var ligne := C.h(8); card.add_child(ligne)
-		description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ligne.add_child(description)
-		var raison := _info(str(person.planReason)); raison.name = "YouthPlanReason"
-		ligne.add_child(raison)
-	else: card.add_child(description)
+	card.add_child(description)
 	var update_focus := func():
 		var chosen: String = str(plan.get_item_metadata(plan.selected)) if plan.item_count>0 else ""
 		focus.visible = chosen in ["specialist","integration"] and focus.item_count>0
@@ -328,14 +292,8 @@ func _objectif(card: Container, person: Dictionary, annual: bool) -> void:
 			if entry.key==chosen:
 				var sens := "Objectif de suivi uniquement : aucune modification de la courbe annuelle ou du temps de jeu." if annual else str(entry.get("description",""))
 				var repartition := "%d %% générale / %d %% ciblée" % [roundi(float(entry.get("generalShare",0))*100),roundi(float(entry.get("targetShare",0))*100)]
-				if _court():
-					# Sans phrase : la répartition chiffrée reste écrite, le sens du plan passe en infobulle de la liste.
-					plan.tooltip_text = sens
-					description.text = "" if annual else "Répartition · " + repartition
-					description.visible = not annual
-				else:
-					description.text = sens
-					if not annual: description.text += " · répartition du budget : " + repartition
+				description.text = sens
+				if not annual: description.text += " · répartition du budget : " + repartition
 	var remember := func():
 		if plan.item_count==0: return
 		var key := str(plan.get_item_metadata(plan.selected))
@@ -375,8 +333,7 @@ func _objectif(card: Container, person: Dictionary, annual: bool) -> void:
 			for i in plan.item_count:
 				if str(plan.get_item_metadata(i))==str(suggested): plan.select(i); update_focus.call(); remember.call(); save.grab_focus())
 		prepare.name = "YouthReviewPrepare"; prepare.disabled = save.disabled; card.add_child(prepare)
-		if _court(): prepare.tooltip_text = "Préparer ne modifie rien : relis la répartition, puis confirme l’objectif choisi."
-		else: card.add_child(_t("Préparer ne modifie rien : relis la répartition, puis confirme l’objectif choisi.",12))
+		card.add_child(_t("Préparer ne modifie rien : relis la répartition, puis confirme l’objectif choisi.",12))
 
 ## `boutons` reçoit les actions (examiner, contrat, prêt) et `tete` l'état du suivi en icône + libellé (dispositions A/B).
 func _review(parent: Container,person: Dictionary,boutons: Container = null,tete: Container = null) -> void:
@@ -466,8 +423,7 @@ func _review(parent: Container,person: Dictionary,boutons: Container = null,tete
 		boutons.add_child(loan)
 
 
-## Sous-page de la Formation (grille de tuiles, choix de Léo du 21/11/2026) : plus de phrase d'explication à l'écran ;
-## compteurs en tuiles, états en pastilles, explications derrière un « i ». La fenêtre d'origine garde son texte.
+## Détail d'un jeune dans la sous-page : pastilles et textes courts ; la fenêtre d'origine garde ses phrases.
 func _court() -> bool:
 	return en_page
 
@@ -492,92 +448,7 @@ func _cliquable(controle: Control, action: Callable, survol: bool = false) -> vo
 		controle.mouse_entered.connect(func(): controle.add_theme_stylebox_override("panel", clair))
 		controle.mouse_exited.connect(func(): controle.add_theme_stylebox_override("panel", repos))
 
-## Fiche complète du jeune, sur l'onglet voulu (0 vue d'ensemble / disponibilité, 2 performances, 4 développement).
-func _ouvrir_fiche(person: Dictionary, onglet: int = 0) -> void:
-	var professionnel := str(person.get("stage", "")) == "professional"
-	var cible := {"kind": "player" if professionnel else "academy", "id": str(person.get("id", ""))}
-	if not app.navigation_controller.entity_available(cible): return
-	app.management_ui.immersive_player_tab = onglet if professionnel or onglet in [0, 4] else 0
-	app.navigation_controller.open_entity(cible)
-
-## Compteurs du haut = filtres de la liste (« Jeunes affichés » remet tout à zéro).
-func _filtrer(etape: int, revue: bool) -> void:
-	focused_player_id = ""
-	state.query = ""; state.stage = etape; state.review = revue; state.page = 0
-	if champ_recherche != null: champ_recherche.text = ""
-	if filtre_etape != null: filtre_etape.select(etape)
-	if filtre_revue != null: filtre_revue.set_pressed_no_signal(revue)
-	_redraw()
-
-## « i » : explication en infobulle, au survol.
-func _info(texte: String) -> Control:
-	var icone := C.icon("info",24,Charte.IVOIRE_2)
-	icone.name = "YouthDevelopmentInfo"
-	icone.mouse_filter = Control.MOUSE_FILTER_STOP
-	icone.mouse_default_cursor_shape = Control.CURSOR_HELP
-	icone.tooltip_text = texte
-	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return icone
-
-func _tuile(nom: String, legende: String) -> Label:
-	var cadre := PanelContainer.new()
-	cadre.name = nom
-	cadre.add_theme_stylebox_override("panel",Charte.style_panneau(Charte.PANNEAU_2,Charte.RAYON_CARTE,C.px(14)))
-	cadre.set_meta("style_charte",true); cadre.set_meta("immersive_style_applied",true)
-	cadre.custom_minimum_size.x = C.px(170)
-	var colonne := C.v(0); cadre.add_child(colonne)
-	var chiffre := Jauges.chiffre("0",44,Charte.IVOIRE); colonne.add_child(chiffre)
-	colonne.add_child(Jauges.legende(legende))
-	tuiles[nom] = chiffre
-	return chiffre
-
-func _entete(data: Dictionary) -> void:
-	var colonne := _titre("Des objectifs, puis des faits", "Académie et jeunes professionnels · club courant")
-	body.add_child(colonne)
-	var titre := colonne.get_child(0) as Control
-	colonne.remove_child(titre)
-	var ligne := C.h(12); ligne.add_child(titre); colonne.add_child(ligne); colonne.move_child(ligne, 0)
-	ligne.add_child(_info(TEXTE_REGLES+"\n\n"+TEXTE_TRAVAIL+"\n"+TEXTE_ANNUEL))
-	(colonne.get_child(1) as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
-	var bandeau := C.h(14); body.add_child(bandeau)
-	counter = _tuile("YouthTileCount","Jeunes affichés"); counter.name = "YouthDevelopmentCount"
-	var filtres := {"YouthTileCount": [0, false], "YouthTileAcademy": [1, false], "YouthTilePro": [2, false], "YouthTileReview": [0, true]}
-	bandeau.add_child(counter.get_parent().get_parent())
-	for cle in [["YouthTileAcademy","Académie"],["YouthTilePro","Jeunes pros"],["YouthTileReview","Parcours à revoir"]]:
-		bandeau.add_child(_tuile(cle[0],cle[1]).get_parent().get_parent())
-	for nom: String in filtres:
-		var reglage: Array = filtres[nom]
-		_cliquable(bandeau.find_child(nom, false, false) as Control, func(): _filtrer(int(reglage[0]), bool(reglage[1])), true)
-	etat_suivi = _flux(); etat_suivi.size_flags_horizontal = Control.SIZE_EXPAND_FILL; etat_suivi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bandeau.add_child(etat_suivi)
-
-func _maj_entete(people: Array) -> void:
-	var tous: Array = _data().get("players",[])
-	counter.text = G.n(people.size())
-	(tuiles.YouthTileAcademy as Label).text = G.n(tous.filter(func(p: Dictionary): return str(p.get("stage",""))=="academy").size())
-	(tuiles.YouthTilePro as Label).text = G.n(tous.filter(func(p: Dictionary): return str(p.get("stage",""))=="professional").size())
-	var a_revoir := tous.filter(func(p: Dictionary): return str(p.get("review",{}).get("status","")) in ["review","context"]).size()
-	(tuiles.YouthTileReview as Label).text = G.n(a_revoir)
-	(tuiles.YouthTileReview as Label).add_theme_color_override("font_color",Jauges.ORANGE if a_revoir > 0 else Charte.IVOIRE)
-	for enfant in etat_suivi.get_children(): etat_suivi.remove_child(enfant); enfant.queue_free()
-	var actif: bool = _data().get("enabled",false)
-	var demarrable: bool = not actif and _data().get("canEnable",false) and not app.waiting
-	var suivi := Jauges.pastille("Suivi actif" if actif else "Suivi à démarrer",Jauges.VERT if actif else Jauges.BLEU,"check" if actif else "clock",17,demarrable)
-	suivi.name = "YouthTrackingState"
-	etat_suivi.add_child(suivi)
-	if demarrable: _cliquable(suivi, _enable)
-	if _data().get("locked",false):
-		var verrou := Jauges.pastille("Objectifs verrouillés",Jauges.ORANGE,"warning",17,false)
-		verrou.tooltip_text = "Révise-les avant la séance, hors match et pendant la saison régulière."; verrou.mouse_filter = Control.MOUSE_FILTER_STOP
-		etat_suivi.add_child(verrou)
-	if not str(state.get("draft_notice","")).is_empty():
-		var remis := Jauges.pastille("Choix réinitialisés",Jauges.ORANGE,"info",17,false)
-		remis.tooltip_text = str(state.draft_notice); remis.mouse_filter = Control.MOUSE_FILTER_STOP
-		etat_suivi.add_child(remis)
-
-# --- Sous-page : tuiles des jeunes ------------------------------------------------------------------------------------
-
-## Mêmes faits que la disposition d'origine, sans la phrase de modèle (écrite une fois en tête d'écran).
+## Faits depuis la référence suivie, pour le détail d'un jeune.
 func _faits(parent: Container, person: Dictionary) -> void:
 	var baseline: Variant = person.get("baseline")
 	var deltas: Variant = person.get("deltas")
@@ -603,127 +474,13 @@ func _suites(parent: Container, person: Dictionary) -> void:
 		parent.add_child(etape)
 	if not _court() and not str(person.get("planReason","")).is_empty(): parent.add_child(_t(str(person.planReason),13,G.ALERT))
 
-func _modele(person: Dictionary) -> PanelContainer:
-	var annual: bool = str(person.get("model",""))=="annual-v11"
-	var chip := Jauges.pastille("Progression annuelle" if annual else "Progression par le travail",Charte.IVOIRE_2,"calendar" if annual else "train",16)
-	chip.tooltip_text = TEXTE_ANNUEL if annual else TEXTE_TRAVAIL
-	chip.mouse_filter = Control.MOUSE_FILTER_STOP
-	return chip
-
-func _blessure(person: Dictionary) -> String:
-	var semaines := int(person.get("injury",0))
-	return "aucune" if semaines <= 0 else "%s sem." % G.n(semaines)
-
-func _portrait(person: Dictionary, taille: int) -> Control:
-	var portrait := G.portrait(0,C.px(taille),person)
-	portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	return portrait
-
-func _identite(parent: Container, person: Dictionary) -> void:
-	_nom(parent,person)
-	parent.add_child(_t("%s · %s ans" % [str(person.pos),G.n(person.age)],16))
-
-func _flux(ecart: int = 8) -> HFlowContainer:
-	var flux := HFlowContainer.new()
-	flux.add_theme_constant_override("h_separation",C.px(ecart))
-	flux.add_theme_constant_override("v_separation",C.px(6))
-	return flux
-
-## Tuile (grille de trois) : portrait, niveau en gros chiffre au barème, potentiel dessous, niveau posé sur la fourchette
-## de potentiel (40-100), progression, condition et fatigue en jauges ; état du suivi en icône ; détail des faits replié.
-func _tuile_jeune(person: Dictionary) -> void:
-	var card := _carte(list); card.name = "YouthDevelopmentCard"; card.set_meta("player_id",str(person.id))
-	card.add_theme_constant_override("separation",C.px(10))
-	var cadre := card.get_parent() as Control
-	cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cadre.name = "YouthTile_" + str(person.id).validate_node_name()
-	_cliquable(cadre, func(): _ouvrir_fiche(person, 0), true)
-	# Carte liée à la tuile (touche I) sans second « i » : posé dans un conteneur, il prenait toute la tuile (« i » géant) ;
-	# le seul « i » de la tuile suit le nom (_nom).
-	load("res://ui/carte_joueur_survol.gd").lier(app, cadre, str(person.id), "squad" if str(person.get("stage","")) == "professional" else "academy")
-	var annual: bool = str(person.get("model",""))=="annual-v11"
-	var current: Dictionary = person.get("current",{})
-	var tete := C.h(16); card.add_child(tete)
-	tete.add_child(_portrait(person,104))
-	var identite := C.v(4); identite.size_flags_horizontal = Control.SIZE_EXPAND_FILL; tete.add_child(identite)
-	_identite(identite,person)
-	var etat := C.h(6); identite.add_child(etat)
-	var chiffres := C.v(0); tete.add_child(chiffres)
-	# Niveau et Potentiel MONTRÉS (lettres du staff) : couleurs et jauge posées sur l'estimation affichée, jamais sur la
-	# valeur cachée du moteur (écart du vérificateur, 25/11).
-	var niveau: Variant = Notation.valeur_montree(person,"rating",K.owned(person,true))
-	# Pastilles rondes des lettres (comme l'Effectif) : Niveau en grand, Potentiel dessous (25/11, revue du vérificateur).
-	var ligne_niv := C.h(0); ligne_niv.alignment = BoxContainer.ALIGNMENT_END; chiffres.add_child(ligne_niv)
-	var gros := Notation.porte_pastille(Notation.lettre_champ(person,"rating",K.owned(person,true)),56.0,"YouthLevelLettre")
-	gros.name = "YouthLevel"; gros.tooltip_text = "Niveau général"
-	ligne_niv.add_child(gros)
-	var potentiel: Variant = Notation.valeur_montree(person,"potential",K.owned(person))
-	var ligne_pot := C.h(6); ligne_pot.alignment = BoxContainer.ALIGNMENT_END; chiffres.add_child(ligne_pot)
-	ligne_pot.add_child(Jauges.legende("Potentiel",15))
-	var pot := Notation.porte_pastille(Notation.lettre_champ(person,"potential",K.owned(person)),32.0,"YouthPotentialLettre")
-	pot.tooltip_text = G.potential_tooltip(person)
-	ligne_pot.add_child(pot)
-	chiffres.name = "YouthLevelBlock"
-	chiffres.tooltip_text = G.potential_tooltip(person)
-	_cliquable(chiffres, func(): _ouvrir_fiche(person, 4))
-	var barre_niveau := Jauges.barre_niveau_potentiel({"min": niveau} if niveau != null else {},{"min": float(potentiel) - Notation.PAS / 2.0, "max": float(potentiel) + Notation.PAS / 2.0} if potentiel != null else {},G.rating_text(person,true),G.potential_text(person))
-	card.add_child(barre_niveau)
-	_cliquable(barre_niveau, func(): _ouvrir_fiche(person, 4))
-	if annual:
-		var modele := _modele(person); modele.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; card.add_child(modele)
-		_cliquable(modele, func(): _ouvrir_fiche(person, 4))
-	else:
-		var progression := C.v(3); card.add_child(progression)
-		progression.name = "YouthProgressBlock"
-		_cliquable(progression, func(): _ouvrir_fiche(person, 4))
-		var libelle := C.h(8); progression.add_child(libelle)
-		var leg := Jauges.legende("Progression générale"); leg.size_flags_horizontal = Control.SIZE_EXPAND_FILL; libelle.add_child(leg)
-		libelle.add_child(Jauges.legende("%s · ciblée %s" % [_pourcent(current.get("generalXP",0)),_pourcent(current.get("focusedXP",0))],16,Charte.IVOIRE_2))
-		var barre := Jauges.BarreFine.new(); barre.part = float(current.get("generalXP",0)); barre.couleur = Jauges.BLEU
-		barre.custom_minimum_size = Vector2(0,maxi(4,C.px(8))); barre.name = "YouthGeneralProgress"
-		progression.add_child(barre)
-	var jauges := C.h(18); card.add_child(jauges)
-	var condition := float(person.get("condition",0))
-	var fatigue := float(person.get("fatigue",0))
-	var blesse := int(person.get("injury",0)) > 0
-	var jauge_condition := Jauges.mini_jauge("YouthCondition","Condition","%s %%" % G.n(condition),condition/100.0,Jauges.VERT,Charte.IVOIRE,110)
-	var jauge_fatigue := Jauges.mini_jauge("YouthFatigue","Fatigue","%s / 100" % G.n(fatigue),fatigue/100.0,Jauges.ORANGE,Charte.IVOIRE,110)
-	for jauge: Control in [jauge_condition,jauge_fatigue]:
-		jauge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		jauges.add_child(jauge)
-	jauges.add_child(Jauges.mini_jauge("YouthInjury","Blessure",_blessure(person),-1.0,Jauges.ORANGE,Jauges.ORANGE if blesse else Charte.IVOIRE,100))
-	for jauge: Control in jauges.get_children(): _cliquable(jauge, func(): _ouvrir_fiche(person, 0))
-	var faits := _flux(); card.add_child(faits)
-	var minutes := Jauges.pastille("%s min en carrière" % G.n(person.get("careerMinutes",current.get("careerMinutes",0))),Charte.IVOIRE_2,"clock",16)
-	minutes.name = "YouthMinutes"
-	faits.add_child(minutes)
-	_cliquable(minutes, func(): _ouvrir_fiche(person, 2))
-	var detail := C.v(5); detail.name = "YouthTileDetail"
-	var actions := _flux(10)
-	_faits(detail,person)
-	_review(detail,person,actions,etat)
-	_suites(detail,person)
-	var deplier := Button.new(); deplier.name = "YouthTileToggle"; deplier.flat = true; deplier.focus_mode = Control.FOCUS_ALL
-	C.style_bouton_lien(deplier,19); deplier.set_meta("style_charte",true); deplier.set_meta("immersive_style_applied",true)
-	deplier.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	detail.visible = str(person.id) == focused_player_id
-	var libeller := func(): deplier.text = "Masquer le détail du suivi ▴" if detail.visible else "Détail du suivi ▾"
-	libeller.call()
-	deplier.pressed.connect(func(): detail.visible = not detail.visible; libeller.call())
-	_cliquable(etat.find_child("YouthReviewState", false, false) as Control, func(): deplier.pressed.emit())
-	card.add_child(deplier)
-	card.add_child(detail)
-	if actions.get_child_count() > 0: card.add_child(actions)
-	else: actions.queue_free()
-	_objectif(card,person,annual)
-
 func _enable() -> void:
 	var payload := {"confirmed":true,"context":_data().get("context",{}).duplicate(true)}
 	# Un clic démarre le suivi (règle de Léo, décision de la direction du 29/11) : plus de fenêtre de confirmation.
 	# Même retour que « Appliquer cet objectif » : « ✓ » et désactivé dès le clic, avant la réponse du moteur.
 	state.suivi_envoye = true
 	if is_instance_valid(bouton_suivi):
-		bouton_suivi.text = "✓  Suivi démarré" if en_page else "✓  SUIVI DÉMARRÉ"
+		bouton_suivi.text = "✓  SUIVI DÉMARRÉ"
 		bouton_suivi.disabled = true
 	app._command("youth_development_enable",payload)
 
@@ -733,8 +490,7 @@ func _confirm_plan(person: Dictionary,plan: String,focus: Variant) -> void:
 	# Clic direct (décision de la direction, 29/11) : l'enjeu est montré avant, par la pastille « YouthPlanReset ».
 	app._command("youth_development_plan",payload)
 
-static func _pourcent(value: Variant) -> String: return "%d %%" % roundi(float(value)*100)
-static func _decimal(value: Variant) -> String: return "%.2f" % float(value)
+static func _decimal(value: Variant) -> String: return ("%.2f" % float(value)).trim_suffix(".00")
 ## ▲ ▼ du Niveau depuis la référence suivie, d'après les LETTRES montrées (référence puis maintenant), jamais l'écart de
 ## la valeur cachée ; « = » si la lettre n'a pas bougé ou si la référence n'est pas connue.
 func _sens_niveau(person: Dictionary, baseline: Variant) -> String:

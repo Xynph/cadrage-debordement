@@ -170,6 +170,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Centre compact : onglets Parcours et Centres | `ui/immersive08/centre_compact_parcours_centres.gd` | `_parcours` L7, `_centres` L73 |
 | Centre compact : onglets Filières, Passerelle pro, Générations | `ui/immersive08/centre_compact_filieres_passerelle.gd` | `_filieres` L6, `_passerelle` L106, `_generations` L171 |
 | Suivi des jeunes | `ui/academy_follow_up_view.gd` | — |
+| Formation › sous-page « Suivi des jeunes » (classement de progression E → S, tri, cases à cocher, barre d'objectifs en un clic, détail d'un jeune en petite fenêtre ; la fenêtre d'origine `ui/youth_development_view.gd` fournit bilan et faits) | `ui/immersive08/formation_suivi.gd` (aiguillage `formation_pages.gd`) ; test `tests/godot-formation-suivi` | `build`, `_ligne`, `_dessiner_barre`, `_detail` |
 
 ## Compétition
 | Écran | Fichier(s) | Entrée |
