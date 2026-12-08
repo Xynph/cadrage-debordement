@@ -165,7 +165,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (!avant || !state || !Array.isArray(state.appearances)) return;
     const vus = new Set(avant);
     const groupes = state.appearances.filter(row => row.completed !== false && Array.isArray(row.playedIds) && !vus.has(row.fixtureId + '/' + row.nation))
-      .map(row => { const cle = 'selection|' + state.seed + '|' + row.fixtureId + '|' + row.nation; return { cle, fixtureId: row.fixtureId, nation: row.nation, joueurs: minutesSelection(row, cle) }; });
+      .map(row => { const cle = 'selection|' + state.seed + '|' + row.fixtureId + '|' + row.nation; return { cle, fixtureId: row.fixtureId, nation: row.nation, date: row.date, joueurs: minutesSelection(row, cle) }; });
     if (!groupes.length) return;
     ctx.nativeEffetsSelection = groupes;
     // Un appel par camp (incidents comptés par équipe, comme au moteur complet) ; renforts du vivier : figurants.
@@ -174,7 +174,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       run(`(()=>{if(typeof CDEffetsSimules==='undefined')return;const parId=new Map();for(const c of S.clubs)for(const p of c.players)parId.set(p.id,p);
         for(const g of nativeEffetsSelection){const joueurs=[],figurants=[];for(const [id,minutes] of g.joueurs){const p=parId.get(id);if(p)joueurs.push({p,minutes});else figurants.push(minutes);}
          const avant=typeof __mesureSelection==='function'?joueurs.map(({p})=>[p.condition,Number(p.injury)||0]):null;
-         CDEffetsSimules.appliquer(S,{cle:g.cle,joueurs,figurants});
+         const blesses=CDEffetsSimules.appliquer(S,{cle:g.cle,joueurs,figurants});
+         // Blessure « en sélection » notée après les tirages (semaine-doublon.cjs, marque de journal seulement).
+         if(typeof nativeSemaineDoublon!=='undefined'&&nativeSemaineDoublon===true)nativeSystems.domain('semaineDoublon').noterBlessures(S,g,blesses);
          if(avant)__mesureSelection(g,joueurs,avant);}
         if(typeof CDDiscipline!=='undefined')CDDiscipline.selections(S,nativeEffetsSelection);})()`);
     } finally { delete ctx.nativeEffetsSelection; }
@@ -948,6 +950,36 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return withTables(edition);
   }
 
-  return { initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, attenteReouverture };
+  // XV d'une sélection pour sa fiche (07/12/2026). LECTURE SEULE, comme national_edition : la feuille du manager quand
+  // c'est la sienne et qu'elle existe, sinon le XV que le moteur retiendrait aujourd'hui. Le Niveau reste derrière la
+  // frontière de connaissance : ligne de la fiche du club du joueur (club-sheet.cjs), projetée par le worker.
+  function probableXV(nation) {
+    const profile = read();
+    if (!profile || !teamIds.includes(nation)) throw Error('Sélection indisponible.');
+    const managed = role(profile);
+    const context = managed.nation === nation ? sheetContext(profile) : null;
+    const stored = context ? storedSheet(profile, context.choices) : [];
+    const players = roster();
+    const date = jourVu(profile);
+    const result = career.probableSheet(profile.career, { nation, date, players,
+      preferredLineup: stored.slice(0, 15), preferredReserves: stored.slice(15) });
+    const out = { nation, source: context ? 'feuille' : result?.called ? 'groupe' : 'probable', players: [] };
+    if (!result) return out;
+    // « Je fais moi-même » : seules les places que le manager a remplies.
+    const ids = context && sheetMode(profile) === 'manuel' ? stored.slice(0, 15) : result.lineup;
+    const connus = managed.nation === nation ? new Set([...(result.called ? result.playerIds : []), ...stored.filter(Boolean)]) : new Set();
+    const lignes = JSON.parse(lignesNiveauTexte(ids.map(id => result.byId.get(id)).filter(p => p && p.clubId != null).map(p => [p.id, p.clubId])));
+    out.players = ids.map(id => {
+      const p = id && result.byId.get(id);
+      if (!p) return null;
+      const base = { id: p.id, name: p.name, pos: p.pos, fam: p.fam, age: p.age, rating: p.rating, renfort: !!p.nationalReserve,
+        ...(p.clubId != null ? { clubId: p.clubId } : {}) };
+      if (connus.has(p.id)) return { ...base, connuSelection: true, ...(lignes[p.id] ? { niveauLigne: lignes[p.id] } : {}) };
+      return { ...lignes[p.id], ...base };
+    });
+    return out;
+  }
+
+  return { initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
 };
 module.exports.regleAttenteReouverture = regleAttenteReouverture;

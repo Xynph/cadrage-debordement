@@ -800,7 +800,7 @@ static func workspace(app: Control, page: Control) -> Control:
 	shell.add_child(column)
 	column.add_child(_barre(app, ctx))
 	# Écrans du manager (maquette A « Plein stade ») : la page porte son fond de stade jusqu'aux bords, sans pied.
-	var plein := str(ctx.get("etape", "club")) == "toi"
+	var plein := str(ctx.get("etape", "club")) in ["toi", "club_cree"]
 	var body := C.margin(0)
 	for edge in ["left", "right"]: body.add_theme_constant_override("margin_" + edge, 0 if plein else C.px(64 if screen.x >= 1600 else 32))
 	body.add_theme_constant_override("margin_top", 0 if plein else C.px(28))
