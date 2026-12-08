@@ -160,7 +160,7 @@ func mise_en_page_vitrine(taille: Vector2i) -> void:
 func vitrine() -> void:
 	await mise_en_page_vitrine(Vector2i(1280, 720))
 	await mise_en_page_vitrine(Vector2i(1920, 1080))
-	var attendus := {"VitrineCompte": "Classements", "VitrineReputation": "Classements", "VitrineSemaines": "Calendrier"}
+	var attendus := {"VitrineReputation": "Classements", "VitrineSemaines": "Calendrier"}
 	for nom: String in attendus:
 		await ouvrir_mobilite()
 		var pastille := app.root_content.find_child(nom, true, false) as Button

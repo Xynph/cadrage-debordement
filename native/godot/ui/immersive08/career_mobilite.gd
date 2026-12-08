@@ -6,10 +6,12 @@ extends RefCounted
 ## réputation, semaines), postes ouverts (tous les clubs, triés par affinité ; la liste seule défile) et « Construire la
 ## suite » (plan sur trois saisons, un profil du carnet). Un clic choisit et valide : club (carte ou liste) = choisi et
 ## amené en vue ; Postuler = candidature envoyée ; Offre = prise de poste en petite fenêtre (confirmer ou refuser).
-## Règle de Léo « postuler comme FM » : rien ne garantit une offre ; candidatures fermées, l'intérêt d'un club n'est pas
-## montré (seuls « Technicien », « Exigeant », « Finances » restent, comme l'ancienne vitrine).
-## Le jeu n'a pas : le visage du manager (le blason du club le remplace), les vraies villes des clubs (chaque club est
-## posé dans son pays, à une place tirée de son numéro), la lettre de potentiel d'un profil sans rapport.
+## Règle de Léo « postuler comme FM » : rien ne garantit une offre ; avant de postuler, aucun club ne se distingue (ni
+## motif, ni compteur d'intéressés) ; le motif d'un refus vient dans la réponse, après la candidature.
+## Carte : clubs français à leur ville (champ `city`), Nationale et Japon à leur région (`region`), clubs de l'URC à leur
+## nation (`shield`) ; ailleurs le club est posé au centre de sa nation, sans ville prétendue.
+## Le jeu n'a pas : le visage du manager (le blason du club le remplace), la ville des clubs hors de France, la lettre de
+## potentiel d'un profil sans rapport.
 ## Coordonnées en unités du gabarit (toile 2248 × 1244).
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -72,15 +74,43 @@ static func _etat(app: Control) -> Dictionary:
 
 # --- Données ------------------------------------------------------------------------------------------------------------
 
-## Pays de carte d'un club (catalogue : pays et championnat) ; vide s'il n'est pas sur la carte.
-static func pays_de(entree: Dictionary, id: int) -> String:
+## Villes des clubs français (champ `city` du catalogue du jeu de base) : coordonnées écrites ici, aucune donnée externe.
+const VILLES := {
+	"Toulouse": Vector2(1.44, 43.60), "Bordeaux": Vector2(-0.58, 44.84), "La Rochelle": Vector2(-1.15, 46.16),
+	"Toulon": Vector2(5.93, 43.12), "Pau": Vector2(-0.37, 43.30), "Bayonne": Vector2(-1.47, 43.49),
+	"Clermont-Ferrand": Vector2(3.09, 45.78), "Lyon": Vector2(4.84, 45.76), "Montpellier": Vector2(3.88, 43.61),
+	"Castres": Vector2(2.24, 43.61), "Nanterre": Vector2(2.21, 48.89), "Paris": Vector2(2.35, 48.86),
+	"Perpignan": Vector2(2.90, 42.70), "Vannes": Vector2(-2.76, 47.66), "Béziers": Vector2(3.22, 43.34),
+	"Biarritz": Vector2(-1.56, 43.48), "Brive-la-Gaillarde": Vector2(1.53, 45.16), "Colomiers": Vector2(1.34, 43.61),
+	"Grenoble": Vector2(5.72, 45.19), "Nice": Vector2(7.26, 43.70), "Oyonnax": Vector2(5.66, 46.26),
+	"Aix-en-Provence": Vector2(5.45, 43.53), "Narbonne": Vector2(3.00, 43.18), "Agen": Vector2(0.62, 44.20),
+	"Angoulême": Vector2(0.16, 45.65), "Aurillac": Vector2(2.44, 44.93), "Dax": Vector2(-1.05, 43.71),
+	"Montauban": Vector2(1.35, 44.02), "Nevers": Vector2(3.16, 46.99), "Valence": Vector2(4.89, 44.93),
+}
+## Régions du catalogue (champ `region`) : Nationale française, Japon, Championship anglais.
+const REGIONS := {
+	"nat-sud-ouest": Vector2(0.3, 43.9), "nat-alpes": Vector2(5.9, 45.4), "nat-nord": Vector2(2.9, 49.9), "nat-atlantique": Vector2(-1.2, 46.9),
+	"kanto": Vector2(139.6, 35.8), "kansai": Vector2(135.5, 34.7), "chubu": Vector2(137.1, 35.3), "ouest": Vector2(132.4, 34.0),
+}
+## Centre de chaque nation, quand le jeu ne dit rien de plus (aucune ville prétendue).
+const CENTRES := {
+	"en": Vector2(-1.4, 52.6), "wa": Vector2(-3.6, 52.1), "sc": Vector2(-3.9, 56.4), "ie": Vector2(-8.0, 53.2), "ni": Vector2(-6.5, 54.6),
+	"fr": Vector2(2.4, 46.6), "it": Vector2(12.3, 43.0), "ge": Vector2(43.6, 42.1), "pt": Vector2(-8.2, 39.6), "za": Vector2(25.5, -29.5),
+	"jp": Vector2(138.4, 36.3), "au": Vector2(147.0, -31.0), "nz": Vector2(175.2, -39.8), "fj": Vector2(178.0, -17.8),
+}
+## Écusson de l'URC (champ `shield` du catalogue) : nation des clubs britanniques.
+const ECUS := {"wales": "wa", "scotland-italy": "sc", "ireland": "ni"}
+
+## Nation de carte d'un club (catalogue : pays, championnat, écusson URC) ; vide s'il n'est pas sur la carte.
+## « ni » (Irlande du Nord) se peint et se pavoise avec l'Irlande.
+static func pays_de(entree: Dictionary) -> String:
 	var pays := str(entree.get("country", "")).to_upper()
 	var ligue := str(entree.get("leagueId", entree.get("division", "")))
 	match pays:
 		"FR": return "fr"
 		"GB":
-			if ligue in ["prem", "champ"]: return "en"
-			return "sc" if id % 2 == 0 else "wa"
+			if ligue == "urc": return str(ECUS.get(str(entree.get("shield", "")), ""))
+			return "en"
 		"IE": return "ie"
 		"IT": return "it"
 		"GE": return "ge"
@@ -90,42 +120,26 @@ static func pays_de(entree: Dictionary, id: int) -> String:
 		"AU": return "au"
 		"NZ": return "nz"
 		"FJ": return "fj"
-	if ligue.begins_with("jlo"): return "jp"
-	if ligue in ["elite", "accession", "nationale"]: return "fr"
-	if ligue in ["prem", "champ"]: return "en"
 	return ""
 
-## Place d'un club dans son pays : tirée de son numéro (toujours la même), sur une terre du pays, loin des voisins.
-static func position(id: int, code: String, prises: Array) -> Vector2:
-	if code == "fj": return Vector2(177.6 + (id % 5) * .35, -17.4 - (id % 3) * .4)
-	var polys: Array = CartePoints.PAYS.get(code, [])
-	if polys.is_empty(): return Vector2.INF
-	var x0 := INF
-	var x1 := -INF
-	var y0 := INF
-	var y1 := -INF
-	for s: String in [polys[0]]:
-		for paire: String in s.split(" ", false):
-			var v := paire.split(",")
-			x0 = minf(x0, float(v[0]))
-			x1 = maxf(x1, float(v[0]))
-			y0 = minf(y0, float(v[1]))
-			y1 = maxf(y1, float(v[1]))
-	var valeur: int = 2 + CartePoints.IDS.find(code)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = id * 7919 + 13
-	var meilleur := Vector2((x0 + x1) / 2.0, (y0 + y1) / 2.0)
-	var ecart := -1.0
-	for i in 60:
-		var p := Vector2(rng.randf_range(x0, x1), rng.randf_range(y0, y1))
-		if CartePoints.lire(p.x, p.y) != valeur: continue
-		var d := 99.0
-		for q: Vector2 in prises: d = minf(d, p.distance_to(q))
-		if d > ecart:
-			ecart = d
-			meilleur = p
-		if d > 1.2: break
-	return meilleur
+## Code de teinte et de drapeau d'une nation de carte.
+static func teinte(code: String) -> String: return "ie" if code == "ni" else code
+
+## Ancrage d'un club : sa ville (clubs français), sinon sa région (Nationale, Japon), sinon le centre de sa nation.
+## Plusieurs clubs sur un même ancrage s'écartent en tournesol serré autour de lui (rang dans l'ancrage).
+static func ancrage(entree: Dictionary, code: String) -> Array:
+	var ville := str(entree.get("city", ""))
+	if code == "fr" and VILLES.has(ville): return ["ville:" + ville, VILLES[ville]]
+	var region := str(entree.get("region", ""))
+	if REGIONS.has(region): return ["region:" + region, REGIONS[region]]
+	if CENTRES.has(code): return ["nation:" + code, CENTRES[code]]
+	return ["", Vector2.INF]
+
+static func ecart(centre: Vector2, rang: int, pas: float) -> Vector2:
+	if rang == 0: return centre
+	var a := rang * 2.39996
+	var r := pas * sqrt(float(rang))
+	return centre + Vector2(cos(a) * r, sin(a) * r)
 
 static func _identite(app: Control, id: int) -> Dictionary:
 	for ligue: Dictionary in app.model.get("leagues", []):
@@ -140,7 +154,7 @@ static func _catalogue(app: Control, id: int) -> Dictionary:
 		if club is Dictionary and int(club.get("id", -1)) == id: return club
 	return {}
 
-## Clubs de la page : {id, nom, ligue, pays, aff, raison, candidature, lonlat}, triés par affinité.
+## Clubs de la page : {id, nom, ident, ligue, pays, aff, candidature, ll}, triés par affinité.
 static func clubs(app: Control, data: Dictionary) -> Array:
 	var source: Array = []
 	if data.get("window", false): source = data.get("opportunities", [])
@@ -152,18 +166,23 @@ static func clubs(app: Control, data: Dictionary) -> Array:
 		if candidatures.has(cle) or saison == null or a.get("season") == null or int(a.season) != int(saison): continue
 		candidatures[cle] = a
 	var liste: Array = []
-	var prises: Array = []
-	for o: Variant in source:
-		if not o is Dictionary: continue
+	var rangs := {}
+	var tries: Array = source.filter(func(o: Variant): return o is Dictionary and int(o.get("clubId", -1)) >= 0)
+	tries.sort_custom(func(a: Dictionary, b: Dictionary): return int(a.clubId) < int(b.clubId))
+	for o: Dictionary in tries:
 		var id := int(o.get("clubId", -1))
-		if id < 0: continue
 		var ident := _identite(app, id)
 		var cat := _catalogue(app, id)
-		var code := pays_de(cat if not cat.is_empty() else ident, id)
-		var ll := position(id, code, prises) if not code.is_empty() else Vector2.INF
-		if ll != Vector2.INF: prises.append(ll)
+		var entree: Dictionary = cat if not cat.is_empty() else ident
+		var code := pays_de(entree)
+		var anc: Array = ancrage(entree, code)
+		var ll: Vector2 = anc[1]
+		if ll != Vector2.INF:
+			var rang := int(rangs.get(anc[0], 0))
+			rangs[anc[0]] = rang + 1
+			ll = ecart(ll, rang, .12 if str(anc[0]).begins_with("ville:") else .32)
 		liste.append({"id": id, "nom": G.club_name(ident) if not ident.is_empty() else Manager._club(app, id), "ident": ident,
-			"ligue": str(o.get("leagueId", "")), "pays": code, "aff": int(o.get("affinity", 0)), "raison": str(o.get("reason", "")),
+			"ligue": str(o.get("leagueId", "")), "pays": teinte(code), "aff": int(o.get("affinity", 0)),
 			"candidature": candidatures.get(id), "ll": ll})
 	liste.sort_custom(func(a: Dictionary, b: Dictionary):
 		if a.aff != b.aff: return a.aff > b.aff
@@ -312,14 +331,13 @@ static func _carte(ctx: Dictionary, zone: Rect2) -> void:
 		st.cam = carte.cam.duplicate()
 		if grappes.occupe: return
 		_encart_suivre(ctx, encart, sur)
-		var g := _grappes(carte, sur)
+		var g := _grappes(carte, sur, _gardes(carte, panneau))
 		var sig := "|".join(g.map(func(x: Array): return ",".join(x.map(func(c: Dictionary): return str(c.id)))))
 		if sig != grappes.sig:
 			grappes.sig = sig
 			grappes.occupe = true
 			_poser(ctx, carte, g)
-			grappes.occupe = false
-		_masquer(carte, panneau))
+			grappes.occupe = false)
 	carte.clic.connect(func(id: String):
 		var ids := id.split(",", false)
 		if ids.size() > 1:
@@ -334,23 +352,18 @@ static func _carte(ctx: Dictionary, zone: Rect2) -> void:
 		if choisi != null and choisi.ll != Vector2.INF and not carte.dedans(choisi.ll.x, choisi.ll.y, 90.0):
 			carte.voler_vers(carte.camera_sur(choisi.ll.x, choisi.ll.y))
 
-## Écussons et étiquettes sous une légende ou l'encart : cachés (la vue déplacée les rend).
-static func _masquer(carte: CartePoints, panneau: Control) -> void:
+## Zones posées sur la carte (légendes, encart), en unités : un club dessous n'a ni écusson ni étiquette ni trait.
+static func _gardes(carte: CartePoints, panneau: Control) -> Array:
 	var gardes: Array = []
 	for n: Node in panneau.get_children():
-		if n is Control and (n as Control).visible and n != carte and (str(n.name).begins_with("Mobilite")): gardes.append((n as Control).get_rect())
-	for n: Node in carte.calque.get_children():
-		var a := n as Control
-		if a == null or not a.visible or not str(a.name).begins_with("MobiliteAncre_"): continue
-		var r := a.get_rect()
-		if gardes.any(func(g: Rect2): return g.intersects(r)):
-			a.visible = false
-			var e := carte.calque.get_node_or_null(NodePath(str(a.name).replace("Ancre", "Etiquette")))
-			if e != null: (e as Control).visible = false
+		if n is Control and (n as Control).visible and n != carte and str(n.name).begins_with("Mobilite"):
+			var r := (n as Control).get_rect()
+			gardes.append(Rect2(r.position / C.density, r.size / C.density))
+	return gardes
 
 ## Regroupe les écussons qui se toucheraient à la vue courante : une grappe par case de 92 unités, puis les grappes
 ## voisines trop proches fusionnent une fois (pas de chaîne qui avale tout un pays).
-static func _grappes(carte: CartePoints, sur: Array) -> Array:
+static func _grappes(carte: CartePoints, sur: Array, gardes: Array = []) -> Array:
 	const CASE := 92.0
 	var cases := {}
 	var ordre: Array = []
@@ -381,6 +394,9 @@ static func _grappes(carte: CartePoints, sur: Array) -> Array:
 			else:
 				j += 1
 		i += 1
+	pts = pts.filter(func(x: Dictionary):
+		var r := _rayon_grappe(x.l)
+		return not gardes.any(func(g: Rect2): return g.grow(r).has_point(x.p)))
 	return pts.map(func(x: Dictionary): return x.l)
 
 static func _rayon_grappe(l: Array) -> float:
@@ -604,23 +620,35 @@ static func _candidatures(ctx: Dictionary, zone: Rect2) -> void:
 		var bouton := p.find_child("ManagerCareerCancel", false, false) as Control
 		droite -= annuler
 		D.place(bouton, Rect2(droite, cy - 20, annuler, 40))
+		# Prise de poste en attente : « Prochaine saison » puis le club ; place comptée depuis « Ouvertes », sans chevauchement.
 		var club := Manager._club(app, pending.get("toClub"))
-		var w := R.largeur(club, 19, 700) + 20.0
-		droite -= w + 10.0
-		var lien := Link.name_link(app, p, Rect2(droite, cy - 18, w, 36), "club", pending.get("toClub"), club, 19, Charte.GAIN, "ManagerCareerProchainClub")
-		lien.tooltip_text = club
+		var libre := droite - 10.0 - x
 		var prochaine := "Prochaine saison"
 		var wp := R.largeur(prochaine, 17, 700) + 52.0
+		var nom := club
+		var w := R.largeur(nom, 19, 700) + 20.0
+		var complet := wp + 6.0 + w <= libre
+		if not complet:
+			wp = 40.0
+			if wp + 6.0 + w > libre:
+				nom = G.club_abbr(_identite(app, int(pending.get("toClub"))))
+				w = R.largeur(nom, 19, 700) + 20.0
+		droite -= w + 10.0
+		var lien := Link.name_link(app, p, Rect2(droite, cy - 18, w, 36), "club", pending.get("toClub"), nom, 19, Charte.GAIN, "ManagerCareerProchainClub")
+		lien.tooltip_text = club
 		droite -= wp + 6.0
-		R.pastille(p, droite, cy + 7, prochaine, Charte.GAIN, "flag", "ManagerCareerProchaine", 17)
+		if complet: R.pastille(p, droite, cy + 7, prochaine, Charte.GAIN, "flag", "ManagerCareerProchaine", 17)
+		else:
+			var dr := D.rect(p, Rect2(droite, cy - 17, 34, 34), Color(Charte.GAIN, .14), Charte.RAYON_PILULE)
+			dr.name = "ManagerCareerProchaine"
+			dr.tooltip_text = prochaine
+			V.icone(dr, Rect2(7, 7, 20, 20), "flag", Charte.GAIN)
 		return
 	var vue: Variant = data.get("outlook")
 	var pastilles: Array = []
 	if vue is Dictionary:
-		var interesses := (vue.get("clubs", []) as Array).filter(func(c): return c is Dictionary and c.get("reason") == "offer").size()
 		pastilles = [["VitrineReputation", str(int(vue.get("reputation", 0))), Charte.CONFIANCE, "star", "Réputation", func(): app._navigate("Classements")],
-			["VitrineSemaines", "%d sem." % int(vue.get("weeksLeft", 0)), Charte.REPOS, "hourglass", "Semaines avant l'ouverture", func(): app._navigate("Calendrier")],
-			["VitrineCompte", str(interesses), Charte.GAIN, "", "Clubs", func(): app._navigate("Classements")]]
+			["VitrineSemaines", "%d sem." % int(vue.get("weeksLeft", 0)), Charte.REPOS, "hourglass", "Semaines avant l'ouverture", func(): app._navigate("Calendrier")]]
 	elif not (data.get("opportunities", []) as Array).is_empty():
 		var o: Dictionary = data.opportunities[0]
 		pastilles = [["VitrineReputation", str(int(o.get("reputation", 0))), Charte.CONFIANCE, "star", "Réputation", func(): app._navigate("Classements")]]
@@ -698,16 +726,14 @@ static func _ligne(ctx: Dictionary, c: Dictionary, w: float, h: float, rang: int
 			var fiche := V.zone_cliquable(ligne, Rect2(8, cy - 24, 46, 48), Callable(), "MobiliteFiche_%d" % c.id, "Fiche du club", 8)
 			fiche.custom_minimum_size = Vector2.ZERO
 			Link.bind(fiche, app, Link.target("club", c.id), str(c.nom))
-	var dense := C.density < .75
 	var x_aff := w - 150.0 - 180.0
 	var nom_w := x_aff - 66.0 - 12.0
-	var nom_l := V.texte(ligne, 64, cy - 1 if not dense else cy + 8, c.nom, 23, Charte.IVOIRE, nom_w, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+	var nom_l := V.texte(ligne, 64, cy - 1, c.nom, 23, Charte.IVOIRE, nom_w, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 	nom_l.name = "Nom"
 	var def: Array = PAYS.get(c.pays, ["", Charte.IVOIRE_2, ""])
-	if not dense:
-		_drapeau(ligne, Rect2(64, cy + 6, 24, 16), str(def[2]))
-		var ch := V.texte(ligne, 94, cy + 20, Views.competition_name(str(c.ligue), app.model), 17, Charte.IVOIRE_2, nom_w - 30)
-		ch.name = "Championnat"
+	_drapeau(ligne, Rect2(64, cy + 6, 24, 16), str(def[2]))
+	var ch := V.texte(ligne, 94, cy + 20, Views.competition_name(str(c.ligue), app.model), 17, Charte.IVOIRE_2, nom_w - 30)
+	ch.name = "Championnat"
 	var couleur := aff_couleur(c.aff)
 	D.rect(ligne, Rect2(x_aff, cy - 4, 96, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 	D.rect(ligne, Rect2(x_aff, cy - 4, 96.0 * clampf(c.aff / 100.0, .04, 1.0), 8), couleur, Charte.RAYON_PILULE)
@@ -715,7 +741,7 @@ static func _ligne(ctx: Dictionary, c: Dictionary, w: float, h: float, rang: int
 	_action(ctx, ligne, Rect2(w - 174, cy - 21, 166, 42), c)
 	return ligne
 
-## Action d'une ligne : Postuler, Offre (petite fenêtre), état d'une candidature, ou raison connue d'un club.
+## Action d'une ligne : Postuler, Offre (petite fenêtre), réponse à une candidature, ou Postuler verrouillé.
 static func _action(ctx: Dictionary, ligne: Control, zone: Rect2, c: Dictionary) -> void:
 	var app: Control = ctx.app
 	var data: Dictionary = ctx.data
@@ -737,11 +763,8 @@ static func _action(ctx: Dictionary, ligne: Control, zone: Rect2, c: Dictionary)
 	if ouvert and pending == null:
 		_bouton(ligne, zone, "Postuler", "mail", false, func(): app._command("manager_career_apply", {"context": context, "clubId": c.id}), "ManagerCareerApply_%d" % c.id)
 		return
-	match c.raison:
-		"stable": _pastille_action(ligne, zone, "Technicien", "", Charte.IVOIRE_2, "MobiliteRaison_%d" % c.id)
-		"reputation": _pastille_action(ligne, zone, "Exigeant", "warning", Color("e0a04a"), "MobiliteRaison_%d" % c.id)
-		"finances": _pastille_action(ligne, zone, "Finances", "warning", Color("d9634f"), "MobiliteRaison_%d" % c.id)
-		_: _pastille_action(ligne, zone, "Postuler", "lock", Charte.IVOIRE_3, "MobiliteFerme_%d" % c.id)
+	# Candidatures fermées : le même verrou pour tous, l'intérêt d'un club ne se lit qu'en postulant.
+	_pastille_action(ligne, zone, "Postuler", "lock", Charte.IVOIRE_3, "MobiliteFerme_%d" % c.id)
 
 static func _pastille_action(parent: Control, zone: Rect2, texte: String, icone: String, couleur: Color, id: String) -> void:
 	var fond := D.rect(parent, zone, Color(couleur, .12), Charte.RAYON_PILULE)
@@ -947,7 +970,8 @@ static func fenetre_carnet(ctx: Dictionary, suivis: bool) -> void:
 	var data: Dictionary = ctx.data
 	var tous: Array = data.get("recruitment", [])
 	var liste: Array = tous.filter(func(p: Dictionary): return p.get("watched", false)) if suivis else tous
-	var fond := Fenetre.ouvrir(_page(ctx), "MobiliteFenetreCarnet", "PROFILS SUIVIS" if suivis else "CARNET DU RECRUTEMENT", "search", 1500, 860)
+	var fond := Fenetre.ouvrir(_page(ctx), "MobiliteFenetreCarnet", "PROFILS SUIVIS" if suivis else "CARNET DU RECRUTEMENT", "search", 1500, 900)
+	_rapports(ctx, fond, Rect2(24, 500, 812, 380))
 	if liste.is_empty():
 		R.pastille(fond, 32, 120, "Aucun profil", Charte.IVOIRE_2, "search", "ManagerCarnetVide", 20)
 		return
@@ -955,7 +979,7 @@ static func fenetre_carnet(ctx: Dictionary, suivis: bool) -> void:
 	var detail := Control.new()
 	detail.name = "MobiliteDevis"
 	fond.add_child(detail)
-	D.place(detail, Rect2(860, 86, 616, 740))
+	D.place(detail, Rect2(860, 86, 616, 790))
 	var dessiner := func(i: int) -> void:
 		for e in detail.get_children():
 			detail.remove_child(e)
@@ -983,7 +1007,7 @@ static func fenetre_carnet(ctx: Dictionary, suivis: bool) -> void:
 				V.texte(tu, 10, 76, str(d[1]).to_upper(), 15, Charte.IVOIRE_2, w - 20, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 				x += w
 			y += 104.0
-	var lignes := _defile(fond, Rect2(24, 86, 812, 740))
+	var lignes := _defile(fond, Rect2(24, 86, 812, 396))
 	for i in liste.size():
 		var p: Dictionary = liste[i]
 		var l := _ligne_fenetre(lignes, 812, 58)
@@ -994,6 +1018,34 @@ static func fenetre_carnet(ctx: Dictionary, suivis: bool) -> void:
 		R.pastille(l, 480, 37, str(p.get("pos", "")), Charte.GAIN, "", "", 17)
 		V.chiffre(l, 800, 38, G.salary(p.get("salary", 0)), 20, Charte.IVOIRE_2, 160, HORIZONTAL_ALIGNMENT_RIGHT)
 	dessiner.call(choisi.i)
+
+## Rapports datés : les huit derniers (joueur, saison et semaine, note), du plus récent au plus ancien.
+static func _rapports(ctx: Dictionary, parent: Control, zone: Rect2) -> void:
+	var app: Control = ctx.app
+	var bloc := Control.new()
+	bloc.name = "MobiliteRapports"
+	parent.add_child(bloc)
+	D.place(bloc, zone)
+	V.icone(bloc, Rect2(0, 6, 22, 22), "calendar", Charte.DORE)
+	V.texte(bloc, 32, 25, "RAPPORTS DATÉS", 18, Charte.DORE, 400, HORIZONTAL_ALIGNMENT_LEFT, 800, false)
+	var rapports: Array = (ctx.data.get("reports", []) as Array).slice(-8)
+	rapports.reverse()
+	if rapports.is_empty():
+		R.pastille(bloc, 0, 76, "Aucun rapport", Charte.IVOIRE_2, "search", "ManagerRapportsVide", 18)
+		return
+	var h := 42.0
+	for i in rapports.size():
+		var r: Dictionary = rapports[i]
+		var y := 40.0 + i * h
+		D.line(bloc, Vector2(0, y), Vector2(zone.size.x, y), Charte.FILET)
+		var nom := Manager._player(app, str(r.get("playerId", "")))
+		Link.name_link(app, bloc, Rect2(0, y + 3, 430, h - 6), "player", r.get("playerId"), nom, 19, Charte.IVOIRE, "ManagerRapportJoueur_%d" % i)
+		var quand := "%s · S%d" % [G.season_label(r.get("season", 0)), int(r.get("week", 0))]
+		var q := R.pastille(bloc, 450, y + h / 2.0 + 6, quand, Charte.REPOS, "calendar", "ManagerRapportDate_%d" % i, 16)
+		q.name = "ManagerRapportQuand_%d" % i
+		var note := str(r.get("grade")) if r.get("grade") != null else "—"
+		var n := V.chiffre(bloc, zone.size.x - 8, y + h / 2.0 + 9, note, 24, Charte.IVOIRE, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+		n.name = "ManagerRapportNote_%d" % i
 
 static func _defile(parent: Control, zone: Rect2) -> VBoxContainer:
 	var d := ScrollContainer.new()

@@ -138,6 +138,9 @@ func controler(taille: Vector2i) -> void:
 		var n := v.find_child(z, true, false)
 		verifier(n != null and n.find_children("*", "ScrollContainer", true, false).is_empty(), cle + " : " + z + " sans défilement")
 	verifier(v.find_child("ManagerCareerDepuis", true, false) != null, cle + " : mandat affiché")
+	# Postuler comme FM : avant la candidature, aucun club ne se distingue (ni motif, ni compteur d'intéressés).
+	verifier(v.find_children("MobiliteRaison_*", "", true, false).is_empty() and v.find_child("VitrineCompte", true, false) == null, cle + " : intérêt des clubs caché avant la candidature")
+	if not lignes.is_empty(): verifier((lignes[0] as Node).find_child("Championnat", true, false) != null, cle + " : championnat et drapeau sur chaque ligne")
 	# Carte : écussons, étiquettes sans chevauchement, glisser, zoom, mini-carte.
 	var k := v.find_child("MobiliteCarte", true, false) as Control
 	verifier(k != null and k.is_visible_in_tree(), cle + " : carte du monde")
@@ -170,6 +173,90 @@ func controler(taille: Vector2i) -> void:
 		verifier(root.get_texture().get_image().save_png(sortie.path_join("mobilite-%s.png" % cle)) == OK, "capture " + cle)
 	mesures[cle] = mesure
 
+## Géographie : écusson URC -> nation, ville des clubs français, région des clubs japonais ; aucune parité.
+func geographie() -> void:
+	var M = load("res://ui/immersive08/career_mobilite.gd")
+	var attendu := {"wales": "wa", "scotland-italy": "sc", "ireland": "ni"}
+	var vus := 0
+	for club: Variant in app.catalogue:
+		if not club is Dictionary: continue
+		var e: Dictionary = club
+		var code: String = M.pays_de(e)
+		if str(e.get("country", "")) == "GB" and str(e.get("leagueId", "")) == "urc":
+			vus += 1
+			verifier(code == attendu.get(str(e.get("shield", "")), "?"), "%s : nation de l'écusson %s (%s)" % [e.get("name", ""), e.get("shield", ""), code])
+		var a: Array = M.ancrage(e, code)
+		if code == "fr" and M.VILLES.has(str(e.get("city", ""))):
+			verifier(a[0] == "ville:" + str(e.city), "%s : posé à %s" % [e.get("name", ""), e.city])
+		if code == "jp":
+			verifier(str(a[0]).begins_with("region:") or str(a[0]) == "nation:jp", "%s : posé dans sa région" % e.get("name", ""))
+		if not code.is_empty(): verifier(a[1] != Vector2.INF, "%s : ancré sur la carte" % e.get("name", ""))
+	verifier(vus >= 6, "clubs britanniques de l'URC vus (%d)" % vus)
+	verifier(M.VILLES.Paris.y > 48.0 and M.VILLES.Toulon.y < 43.5 and M.VILLES.Toulon.x > 5.0, "Paris au nord, Toulon sur la Méditerranée")
+
+## Prise de poste en attente (affichage seul, donnée remise ensuite) : à 1920 et 1280, « Ouvertes », « Prochaine saison »,
+## le club et « Annuler » ne se chevauchent pas, même avec le nom de club le plus long.
+func attente() -> void:
+	var mc: Dictionary = app.model.clubLife.managerCareer
+	var avant: Variant = mc.get("pending")
+	var long := -1
+	var lmax := 0
+	for club: Variant in app.catalogue:
+		if club is Dictionary and str(club.get("name", "")).length() > lmax:
+			lmax = str(club.name).length()
+			long = int(club.id)
+	mc["pending"] = {"toClub": long, "fromClub": 0, "season": 0, "offerId": "x", "coachChanges": 0}
+	for taille in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		await poser(4)
+		var v := await ouvrir()
+		var p: Control = v.find_child("MobiliteCandidatures", true, false) as Control if v != null else null
+		verifier(p != null, "attente : bandeau Candidatures")
+		if p == null: continue
+		var zones: Array = []
+		for nom in ["MobiliteBascule", "ManagerCareerOuvertes", "ManagerCareerFermees", "ManagerCareerProchaine", "ManagerCareerProchainClub", "ManagerCareerCancel"]:
+			var n := p.find_child(nom, true, false) as Control
+			if n != null and n.is_visible_in_tree(): zones.append([nom, n.get_global_rect()])
+		verifier(zones.size() >= 5, "%dx%d attente : éléments posés (%d)" % [taille.x, taille.y, zones.size()])
+		for i in zones.size():
+			verifier(p.get_global_rect().grow(1).encloses(zones[i][1]), "%dx%d attente : %s dans le bandeau" % [taille.x, taille.y, zones[i][0]])
+			for j in range(i + 1, zones.size()):
+				verifier(not (zones[i][1] as Rect2).intersects(zones[j][1]), "%dx%d attente : %s chevauche %s" % [taille.x, taille.y, zones[i][0], zones[j][0]])
+		var c := coupes(p)
+		verifier(c.is_empty(), "%dx%d attente : textes coupés : %s" % [taille.x, taille.y, ", ".join(c)])
+		if DisplayServer.get_name() != "headless" and not sortie.is_empty():
+			await poser(10)
+			root.get_texture().get_image().save_png(sortie.path_join("mobilite-attente-%dx%d.png" % [taille.x, taille.y]))
+	if avant == null: mc.erase("pending")
+	else: mc["pending"] = avant
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await poser(4)
+
+## Offre reçue : « Refuser l'offre » est un bouton rouge à part, ni à la place ni au style de « Rester sur le carnet ».
+func offre() -> void:
+	var v := await ouvrir()
+	if v == null: return
+	var Manager = load("res://ui/manager_career_view.gd")
+	var ctx: Dictionary = app.model.clubLife.managerCareer.get("context", {})
+	var refus := {"n": 0}
+	Manager._confirm(app, ctx, {"id": "x", "clubId": int(app.catalogue[0].id)}, func(): refus.n += 1)
+	await poser(8)
+	var r := app.find_child("CareerOfferRefuser", true, false) as Button
+	var a := app.find_child("CareerOfferAnnuler", true, false) as Button
+	var c := app.find_child("CareerOfferConfirmer", true, false) as Button
+	verifier(r != null and a != null and c != null, "offre : Rester, Refuser et Confirmer présents")
+	if r != null and a != null and c != null:
+		verifier(a.text != r.text and not a.get_global_rect().intersects(r.get_global_rect()) and not c.get_global_rect().intersects(r.get_global_rect()), "offre : Refuser à part")
+		verifier(r.get_theme_color("font_color") != a.get_theme_color("font_color"), "offre : Refuser d'un autre style")
+		if DisplayServer.get_name() != "headless" and not sortie.is_empty():
+			await poser(20)
+			root.get_texture().get_image().save_png(sortie.path_join("mobilite-offre-%dx%d.png" % [root.size.x, root.size.y]))
+		a.pressed.emit()
+		await poser(4)
+		verifier(refus.n == 0 and app.find_child("CareerOfferRefuser", true, false) == null, "offre : Rester ferme sans refuser")
+
 ## Clic sur une ligne, puis sur un écusson de la carte : le club est choisi (ligne allumée) et reste choisi.
 func choisir() -> void:
 	var v := await ouvrir()
@@ -189,11 +276,19 @@ func choisir() -> void:
 	await poser(10)
 	var k := v.find_child("MobiliteCarte", true, false) as Control
 	var cible: Control = null
-	for e: Control in k.find_children("MobiliteAncre_*", "", true, false):
-		var n := str(e.name).trim_prefix("MobiliteAncre_")
-		if e.visible and not n.contains("_") and int(n) != id:
-			cible = e
-			break
+	# Clubs lointains posés au centre de leur nation : groupés ; la vue d'Europe (recentrer) montre des écussons seuls.
+	for essai in 2:
+		for e: Control in k.find_children("MobiliteAncre_*", "", true, false):
+			var n := str(e.name).trim_prefix("MobiliteAncre_")
+			if e.visible and not n.contains("_") and int(n) != id:
+				cible = e
+				break
+		if cible != null or essai == 1: break
+		var recentrer := k.find_child("CarteRecentrer", true, false) as Button
+		if recentrer == null: break
+		recentrer.pressed.emit()
+		await create_timer(1.0).timeout
+		await poser(10)
 	verifier(cible != null, "un écusson seul visible sur la carte")
 	if cible == null: return
 	var autre := int(str(cible.name).trim_prefix("MobiliteAncre_"))
@@ -220,6 +315,11 @@ func fenetres() -> void:
 		if f != null:
 			var c := coupes(f)
 			verifier(c.is_empty(), d[1] + " : textes coupés : " + ", ".join(c))
+			if d[1] == "MobiliteFenetreCarnet":
+				var rap := f.find_child("MobiliteRapports", true, false)
+				verifier(rap != null, "Carnet : rapports datés")
+				var nb := mini(8, (app.model.clubLife.managerCareer.get("reports", []) as Array).size())
+				if rap != null: verifier(rap.find_children("ManagerRapportNote_*", "", true, false).size() == nb, "Carnet : %d derniers rapports datés (%d)" % [nb, rap.find_children("ManagerRapportNote_*", "", true, false).size()])
 			if d[1] == "MobiliteFenetreCarnet" and not (app.model.clubLife.managerCareer.get("recruitment", []) as Array).is_empty():
 				verifier(f.find_child("ManagerRecruitmentWatchDevis", true, false) != null, "Carnet : devis et Suivre")
 			if DisplayServer.get_name() != "headless" and not sortie.is_empty() and d[0] != "MobiliteCarnet":
@@ -233,6 +333,9 @@ func executer() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	await activer()
+	await geographie()
+	await attente()
+	await offre()
 	for taille in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]: await controler(taille)
 	root.size = Vector2i(1920, 1080)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
