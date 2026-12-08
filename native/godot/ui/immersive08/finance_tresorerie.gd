@@ -1,7 +1,7 @@
 extends RefCounted
 ## Finances › Trésorerie « courbe de la saison » (maquette A, 08/12/2026) : le solde relevé semaine par semaine, les
-## pointillés jusqu'à la seule prévision du moteur (fin de saison), « d'où vient, où va l'argent » et le journal.
-## Lecture seule : aucune valeur ni jalon calculé ici que le moteur ne fournit pas.
+## pointillés de la prévision semaine par semaine du moteur (estimation du staff) avec ses rendez-vous, « d'où vient,
+## où va l'argent » et le journal. Lecture seule : aucune valeur ni jalon calculé ici que le moteur ne fournit pas.
 
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -92,15 +92,24 @@ static func _courbe(app: Control, canvas: Control, carte: Panel, largeur: float,
 	var accounts: Dictionary = app.model.get("finance", {})
 	var finance: Dictionary = U.strategy(app.model).get("finance", {})
 	var periode := str(app.management_ui.get(PERIODE_KEY, "saison"))
+	var brut: Variant = finance.get("previsionSaison")
+	var ps: Dictionary = brut if brut is Dictionary and app.model.meta.get("phase", "") != "ended" else {}
 	var entrees := 0.0
 	var sorties := 0.0
-	for e: Dictionary in ledger:
-		entrees += maxf(0.0, float(e.get("amount", 0)))
-		sorties += maxf(0.0, -float(e.get("amount", 0)))
+	var portee := "SAISON"
+	if ps.is_empty():
+		# Sans budget de saison, seuls les mouvements du journal sont connus : le titre le dit.
+		portee = "%d MOUV." % ledger.size()
+		for e: Dictionary in ledger:
+			entrees += maxf(0.0, float(e.get("amount", 0)))
+			sorties += maxf(0.0, -float(e.get("amount", 0)))
+	else:
+		entrees = float(ps.entrees)
+		sorties = float(ps.sorties)
 	var x := 470.0
 	for tuile: Array in [["ENTRÉES", _signe(entrees, U.amount(entrees)), Charte.GAIN], ["SORTIES", _signe(-sorties, U.amount(sorties)), Charte.PERTE]]:
 		var lien := Brique._zone(carte, Rect2(x - 10, 8, 250, 74), _aller(app, "budget"), "FinanceTotalLink%d" % (0 if tuile[0] == "ENTRÉES" else 1), "Ouvrir · Budget")
-		Brique._etiquette(carte, x, 30, tuile[0], 230).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._etiquette(carte, x, 30, "%s · %s" % [tuile[0], portee], 240).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Brique._titre(carte, x, 72, tuile[1], 40, tuile[2], 230).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lien.set_meta("montant", tuile[1])
 		x += 270.0
@@ -118,16 +127,23 @@ static func _courbe(app: Control, canvas: Control, carte: Panel, largeur: float,
 		Brique._bouton(carte, Rect2(px, 20, large, 40), str(PERIODES[i][1]), func(): app.management_ui[PERIODE_KEY] = cle; app._render(); U.focus(app, "FinancePeriode_" + cle, ""), "onglet", "", "FinancePeriode_" + cle, cle == periode)
 
 	var lignes := releves(app, accounts, periode)
+	var restantes := 0
+	var prevue: Variant = null
+	var chemin: Array = []
+	var debut := 0
+	if periode == "saison" and not ps.is_empty():
+		# La saison part de la caisse du 1er jour : la courbe retombe sur les entrées moins les sorties.
+		var depart := float(ps.depart)
+		if not lignes.is_empty(): lignes[0].variation = float(lignes[0].cash) - depart
+		lignes.push_front({"date": "", "cash": depart, "variation": null})
+		debut = 1
+		for p: Dictionary in ps.semaines: chemin.append(float(p.cash))
+		restantes = chemin.size()
+		prevue = float(ps.fin)
 	var trace := Trace.new()
 	trace.name = "FinanceSaisonPlot"
 	trace.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var restantes := 0
-	var prevue: Variant = null
-	var detail: Variant = finance.get("projection")
-	if periode == "saison" and detail is Dictionary and detail.get("remainingWeeks") != null and finance.get("baseForecast") != null and app.model.meta.get("phase", "") != "ended":
-		restantes = int(detail.remainingWeeks)
-		if restantes > 0: prevue = float(finance.baseForecast)
-	trace.preparer(lignes, prevue, restantes)
+	trace.preparer(lignes, prevue, restantes, chemin)
 	carte.add_child(trace)
 	var gauche := 140.0
 	var sommet := 112.0
@@ -142,15 +158,20 @@ static func _courbe(app: Control, canvas: Control, carte: Panel, largeur: float,
 	var cases := trace.cases()
 	var pas := large_trace / cases
 	var saut := maxi(1, ceili(cases / 8.0))
+	# Numéros de semaine alignés sur l'en-tête : le point du jour porte la semaine en cours.
+	var semaine_du_jour := int(app.model.meta.get("week", 0)) + 1
 	for i in cases:
-		if i == 0 or (i + 1) % saut == 0 or i == cases - 1:
+		if i == 0 or i % saut == 0 or i == cases - 1:
 			if i == cases - 1 or cases - 1 - i >= saut / 2.0 or i == 0:
-				Brique._texte(carte, gauche + pas * (i + .5), sommet + haut_trace + 28, "S%d" % (i + 1), 16, Charte.IVOIRE_2, 80, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
+				var numero := semaine_du_jour - (lignes.size() - 1) + i
+				var repere := "Début" if i < debut else "S%d" % numero if numero > 0 else ""
+				if periode != "saison": repere = _date_axe(str(lignes[i].date)) if i < lignes.size() else ""
+				Brique._texte(carte, gauche + pas * (i + .5), sommet + haut_trace + 28, repere, 16, Charte.IVOIRE_2, 80, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Chaque semaine relevée est cliquable : petite fenêtre date, solde, variation.
-	for i in lignes.size():
+	for i in range(debut, lignes.size()):
 		var semaine: Dictionary = lignes[i]
 		var centre := gauche + pas * (i + .5)
-		var bouton := Brique._zone(carte, Rect2(centre - pas * .5, sommet, pas, haut_trace), func(): load("res://ui/immersive08/finance_solde.gd")._fenetre_semaine(app, canvas, semaine, centre), "FinanceSaisonSemaine_%d" % i, "%s · %s" % [str(semaine.date), U.amount(semaine.cash)])
+		var bouton := Brique._zone(carte, Rect2(centre - pas * .5, sommet, pas, haut_trace), func(): load("res://ui/immersive08/finance_solde.gd")._fenetre_semaine(app, canvas, semaine, centre), "FinanceSaisonSemaine_%d" % (i - debut), "%s · %s" % [str(semaine.date), U.amount(semaine.cash)])
 		bouton.add_theme_stylebox_override("hover", Brique._style(Color(Charte.IVOIRE, .08)))
 		bouton.add_theme_stylebox_override("pressed", Brique._style(Color(Charte.IVOIRE, .12)))
 	var dernier: Dictionary = lignes.back()
@@ -160,20 +181,53 @@ static func _courbe(app: Control, canvas: Control, carte: Panel, largeur: float,
 	Brique._titre(carte, xa + (14 if apres else -14), ya + 34, "%s · auj." % U.amount(dernier.cash), 24, Charte.IVOIRE, 300, HORIZONTAL_ALIGNMENT_LEFT if apres else HORIZONTAL_ALIGNMENT_RIGHT).name = "FinanceSaisonAujourdhui"
 	if prevue != null:
 		var yf := sommet + haut_trace * trace.part(float(prevue))
-		Brique._titre(carte, gauche + large_trace - 4, yf + (38 if yf < sommet + 40 else -16), "≈ %s" % U.amount(prevue), 28, Charte.PERTE if float(prevue) < 0.0 else BLEU, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "FinanceSaisonPrevue"
+		var bas := yf < sommet + 70
+		Brique._titre(carte, gauche + large_trace - pas - 16, yf + (38 if bas else -16), "≈ %s" % U.amount(prevue), 28, Charte.PERTE if float(prevue) < 0.0 else BLEU, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "FinanceSaisonPrevue"
+		Brique._texte(carte, gauche + large_trace - pas - 16, yf + (64 if bas else -46), "estimation du staff", 16, Charte.IVOIRE_2, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "FinanceSaisonEstimation"
+		_rendez_vous(app, carte, ps.get("rendezVous", []), Rect2(gauche, sommet, large_trace, haut_trace), trace, xa, pas)
+
+static func _date_axe(date: String) -> String:
+	return "%s/%s" % [date.substr(8, 2), date.substr(5, 2)] if date.length() == 10 else ""
+
+## Les rendez-vous de la prévision, sous la courbe à venir (là où le passé a ses barres) : chacun ouvre son écran.
+static func _rendez_vous(app: Control, carte: Panel, rendez_vous: Array, cadre: Rect2, trace: Control, xa: float, pas: float) -> void:
+	var rangs := [-INF, -INF]
+	var large := 190.0 if C.density > .6 else 250.0
+	var n := 0
+	for r: Dictionary in rendez_vous:
+		var type := str(r.type)
+		var x := xa + pas * int(r.semaine)
+		var gauche := clampf(x - large * .5, xa + 6.0, cadre.end.x - large)
+		var rang := 0 if gauche >= float(rangs[0]) else 1 if gauche >= float(rangs[1]) else -1
+		if rang < 0: continue
+		rangs[rang] = gauche + large + 8.0
+		var y := cadre.end.y - 38.0 - rang * 40.0
+		var cash := float(trace.get("chemin")[int(r.semaine) - 1])
+		var sommet := cadre.position.y + cadre.size.y * float(trace.call("part", cash))
+		var couleur: Color = Pieces.ORANGE if type == "derby" else Color("3fcf7e") if type == "partenaire" else Color("ecca35")
+		D.rect(carte, Rect2(x - 1, sommet, 2, maxf(2.0, y - sommet)), Color(couleur, .6)).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var texte := "Partenaire à signer" if type == "partenaire" else "%s ≈ +%s" % ["Derby" if type == "derby" else "Prime", U.amount(r.montant)]
+		var aller: Callable = func(): app._navigate("Calendrier") if type == "derby" else _aller(app, "infrastructures" if type == "partenaire" else "budget").call()
+		var bouton := Brique._bouton(carte, Rect2(gauche, y, large, 34), texte, aller, "onglet", "", "FinanceRendezVous_%d" % n)
+		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		bouton.add_theme_color_override("font_color", couleur)
+		bouton.set_meta("type", type)
+		n += 1
 
 class Trace extends Control:
 	var lignes: Array = []
 	var prevue: Variant = null
 	var restantes := 0
+	var chemin: Array = []
 	var minimum := 0.0
 	var maximum := 1.0
 	var pas := 1.0
 	var variation_max := 1.0
 	const PART_COURBE := .72
 
-	func preparer(releves_lus: Array, fin: Variant, semaines_restantes: int) -> void:
+	func preparer(releves_lus: Array, fin: Variant, semaines_restantes: int, soldes_prevus: Array = []) -> void:
 		lignes = releves_lus
+		chemin = soldes_prevus
 		prevue = fin
 		restantes = semaines_restantes if fin != null else 0
 		var bas := INF
@@ -185,6 +239,9 @@ class Trace extends Control:
 		if prevue != null:
 			bas = minf(bas, float(prevue))
 			haut = maxf(haut, float(prevue))
+		for solde: float in chemin:
+			bas = minf(bas, solde)
+			haut = maxf(haut, solde)
 		if lignes.is_empty(): bas = 0.0; haut = 1.0
 		if bas < 0.0: haut = maxf(haut, 0.0)
 		if haut - bas < 1.0:
@@ -231,8 +288,12 @@ class Trace extends Control:
 		var ici: Vector2 = points[points.size() - 1]
 		draw_line(Vector2(ici.x, 0), Vector2(ici.x, size.y), Color(Charte.IVOIRE_3, .8), 1.0)
 		if prevue != null:
-			var fin := Vector2(size.x - largeur * .5, size.y * part(float(prevue)))
-			draw_dashed_line(ici, fin, BLEU, maxf(2, C.px(4)), maxf(6, C.px(14)), true, true)
+			var avant := ici
+			for i in chemin.size():
+				var suivant := Vector2(ici.x + largeur * (i + 1), size.y * part(float(chemin[i])))
+				draw_dashed_line(avant, suivant, BLEU, maxf(2, C.px(4)), maxf(6, C.px(14)), true, true)
+				avant = suivant
+			var fin := avant
 			draw_circle(fin, C.px(9), Charte.PERTE if float(prevue) < 0.0 else BLEU)
 		if points.size() > 1: draw_polyline(points, BLEU, maxf(2, C.px(4)), true)
 		draw_circle(ici, C.px(13), Charte.PANNEAU)
@@ -279,14 +340,16 @@ static func _familles(app: Control, carte: Panel, ledger: Array, largeur: float)
 static func _journal(app: Control, carte: Panel, ledger: Array, largeur: float) -> void:
 	var Journal = load("res://ui/immersive08/finance_journal.gd")
 	var limite: int = F.LEDGER_PAGE
-	var premier: int = Journal._pagination(app, carte, ledger.size(), limite, "cash", largeur)
-	if ledger.is_empty():
+	var choisi: int = F.ledger_index(app, app.management_ui.get(F.LEDGER_SELECTION_KEY, ""))
+	var indices: Array = range(ledger.size()).filter(func(i: int) -> bool: return i == choisi or not is_zero_approx(float(ledger[i].get("amount", 0))))
+	var premier: int = Journal._pagination(app, carte, indices.size(), limite, "cash", largeur)
+	if indices.is_empty():
 		Brique._titre(carte, 24, 130, "Aucune opération enregistrée", 30, Charte.IVOIRE, largeur - 48)
 		return
-	var choisi: int = F.ledger_index(app, app.management_ui.get(F.LEDGER_SELECTION_KEY, ""))
 	var pas := (carte.size.y / maxf(C.density, .01) - 70.0) / limite
-	for i in mini(limite, ledger.size() - premier):
-		var e: Dictionary = ledger[premier + i]
+	for i in mini(limite, indices.size() - premier):
+		var index: int = indices[premier + i]
+		var e: Dictionary = ledger[index]
 		var brut := str(e.get("title", "Opération"))
 		var cle := famille(brut)
 		var f: Array = FAMILLES[cle]
@@ -294,9 +357,9 @@ static func _journal(app: Control, carte: Panel, ledger: Array, largeur: float) 
 		var montant := float(e.get("amount", 0))
 		var y := 62.0 + i * pas
 		var m := y + pas / 2.0
-		var selectionne := choisi == premier + i
+		var selectionne := choisi == index
 		if selectionne: Brique._bloc(carte, Rect2(12, y, largeur - 24, pas - 2), Charte.PANNEAU_3, Charte.IVOIRE).name = "FinanceLedgerSelection"
-		Brique._zone(carte, Rect2(12, y, largeur - 24, pas - 2), _aller(app, str(f[3])), "FinanceLedgerRow_%d" % (premier + i), "Ouvrir · %s : %s" % [DESTINATIONS[f[3]], titre], true)
+		Brique._zone(carte, Rect2(12, y, largeur - 24, pas - 2), _aller(app, str(f[3])), "FinanceLedgerRow_%d" % index, "Ouvrir · %s : %s" % [DESTINATIONS[f[3]], titre], true)
 		var journee := ""
 		var libelle := titre
 		var parties := titre.split(" · ")

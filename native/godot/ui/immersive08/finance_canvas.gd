@@ -52,7 +52,9 @@ class Clavier extends Control:
 ## (marge < 0, trésorerie prévue en fin de saison ≥ 0), 2 = en danger (trésorerie ou prévision < 0) ; -1 = inconnu.
 static func verdict(app: Control, accounts: Dictionary, finance: Dictionary) -> Dictionary:
 	var cash: Variant = accounts.get("cash", app.model.get("club", {}).get("cash"))
-	var forecast: Variant = finance.get("baseForecast")
+	# La prévision de la saison (elle compte le partenaire signé) ; à défaut, celle des engagements connus.
+	var saison: Variant = finance.get("previsionSaison")
+	var forecast: Variant = saison.fin if saison is Dictionary else finance.get("baseForecast")
 	var margin: Variant = null
 	if finance.has("weeklyIncome") and finance.has("weeklyCosts"): margin = float(finance.weeklyIncome) - float(finance.weeklyCosts)
 	var palier := -1
@@ -147,7 +149,7 @@ static func open_target(app: Control, id: Variant) -> bool:
 	app.management_ui[KEY] = "cash" if index >= 0 else str(id)
 	if index >= 0:
 		app.management_ui[LEDGER_SELECTION_KEY] = str(id)
-		app.management_ui[PAGE_KEY_PREFIX + "cash"] = floori(float(index) / float(LEDGER_PAGE))
+		app.management_ui[PAGE_KEY_PREFIX + "cash"] = floori(float(_ledger_projection(app).slice(0, index).filter(func(e: Dictionary) -> bool: return not is_zero_approx(float(e.get("amount", 0)))).size()) / float(LEDGER_PAGE))
 	app._navigate("Finances", false)
 	if index >= 0:
 		var target := app.find_child("FinanceLedgerTarget",true,false) as Control

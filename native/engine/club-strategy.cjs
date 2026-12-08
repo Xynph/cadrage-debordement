@@ -48,12 +48,35 @@ function factory(){
  // (300 000 à 450 000 € tirés à chaque réception) des réceptions restantes, primes de victoire exclues.
  const HOME_GATE=375000;
  const homeLeft=()=>world(S)?S.worldMode.fixtures.filter(x=>x.homeId===S.club&&!x.neutral&&x.week>=S.worldMode.week).length:0;
+ // Prévision de la saison semaine par semaine, estimation du staff : la seule, pour tous les écrans. Lecture seule, rien
+ // n'est enregistré. La fin reprend la prévision du budget, corrigée de ce que la caisse a bougé depuis son calcul, du
+ // partenaire signé, de la formation payée et de l'entretien. Les réceptions portent leur recette, la dernière semaine la
+ // prime de classement et le soutien du propriétaire ; le reste est réparti également. Entrées et sorties : toute la saison.
+ function previsionSaison(f,partner,academy,upkeep){
+  const b=f.budget,reste=f.remainingWeeks;
+  if(!b||!world(S)||!(reste>0)||!Number.isFinite(b.depart)||!Number.isFinite(f.baseForecast))return null;
+  const cash=f.cash,fin=Math.round(f.baseForecast+(Number.isFinite(b.tresorerie)?cash-b.tresorerie:0)+(partner-academy-upkeep)*reste);
+  const hors=cash-b.depart-(b.recettesCompte-b.chargesCompte)+b.rembourseCompte;
+  const maintenant=S.worldMode.week,dernier=(b.primeClassementPrevue||0)+(b.apportPrevu||0),gains=Array(reste).fill(0),rendezVous=[];
+  S.worldMode.fixtures.filter(x=>x.homeId===S.club&&!x.neutral&&x.week>=maintenant).forEach(x=>{
+   const i=Math.min(reste,x.week-maintenant+1),derby=typeof isDerby==='function'&&!!isDerby(S,S.club,x.awayId);
+   const gain=Math.round(b.gainReception*(derby?1.3:1));gains[i-1]+=gain;
+   if(derby)rendezVous.push({type:'derby',semaine:i,club:x.awayId,montant:gain});
+  });
+  if(careerIntegrated()&&!S.careerManagement.sponsor&&!S.live&&S.phase==='league'&&S.round<=4)rendezVous.push({type:'partenaire',semaine:Math.min(reste,5-S.round),montant:null});
+  if(b.primeClassementPrevue>0)rendezVous.push({type:'prime',semaine:reste,montant:b.primeClassementPrevue});
+  const courant=(fin-cash-dernier-gains.reduce((n,g)=>n+g,0))/reste;
+  let solde=cash;
+  const semaines=gains.map((g,i)=>{solde+=courant+g+(i===reste-1?dernier:0);return {semaine:maintenant+i+1,cash:i===reste-1?fin:Math.round(solde)};});
+  return {fin,depart:b.depart,entrees:Math.round(b.recettesCompte+Math.max(0,hors)),sorties:Math.round(b.chargesCompte+Math.max(0,-hors)+b.rembourseCompte),semaines,rendezVous:rendezVous.sort((x,y)=>x.semaine-y.semaine)};
+ }
  function withLevers(f,partner,academy,upkeep,wage){
   // Lecture de la prévision : marge courante (hors guichet, primes et soutien) et reste de la prévision, de sorte que
   // trésorerie + marge courante + autres apports = trésorerie prévue. Une seule définition pour tous les écrans.
   f.projection={cash:f.cash,weeklyMargin:f.weeklyIncome-f.weeklyCosts,remainingWeeks:f.remainingWeeks,
    marginTotal:(f.weeklyIncome-f.weeklyCosts)*f.remainingWeeks,
    otherInflows:f.baseForecast-f.cash-(f.weeklyIncome-f.weeklyCosts)*f.remainingWeeks,forecast:f.baseForecast};
+  f.previsionSaison=previsionSaison(f,partner,academy,upkeep);
   if(typeof nativeClubBudget==='undefined'||typeof nativeClubBudget.leviers!=='function')return f;
   const reste=f.remainingWeeks,q=f.facility,devis=q&&!q.used&&q.affordable!==false?q.cost:null,b=f.budget;
   const common={reste,formationHebdo:academy,devis,masseHebdo:wage};

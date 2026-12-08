@@ -1859,10 +1859,14 @@ function budgetFinance(hebdoFormation,hebdoPartenaire,entretien){
  const staff=budgetStaff(c),type=budgetCopie(nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines,domicile:false,alea:0.5,libelle:'',gere:true,formation:budgetCentre(c),billets:budgetBillets(c,null,repere),staff})),somme=f=>type.filter(f).reduce((s,e)=>s+e.amount,0);
  // Charges hors joueurs : tout ce que la semaine type débite, moins les salaires des joueurs et leurs cotisations.
  const salaires=chiffresMasse().chargeHebdo,fonctionnement=Math.max(0,-somme(e=>e.amount<0)-salaires)+paie.hebdo,centre=-somme(e=>/Centre de formation/.test(e.title)),recettes=somme(e=>e.amount>0)+hebdoPartenaire;
+ // Ce qu'une réception rapporte en plus d'une semaine sans match à domicile (prévision semaine par semaine).
+ const reception=nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines,domicile:true,alea:0.5,libelle:'',gere:true,formation:budgetCentre(c),billets:budgetBillets(c,null,repere),staff});
+ const gainReception=Math.max(0,reception.reduce((s,e)=>s+Math.max(0,e.amount),0)-somme(e=>e.amount>0));
  const staffHebdo=-somme(e=>e.title.endsWith(nativeClubBudget.LIBELLE_STAFF)),staffCharge=Math.round(staffHebdo*(1+nativeClubBudget.COTISATIONS)/100)*100+paie.hebdo;
  return {weeklyWages:salaires,weeklyIncome:recettes,weeklyCosts:salaires+fonctionnement+hebdoFormation+entretien,baseForecast:prevision.tresoreriePrevue,
   notice:'Prévision de fin de saison : recettes, charges, prime de classement et soutien du propriétaire compris ; transferts à venir non comptés.',
   budget:{...budgetCopie(prevision),fonctionnementHebdo:fonctionnement,centreFormationHebdo:centre,staffHebdo:staffCharge,semainesDePaie:semaines,plancherSalaire:budgetPlancherHebdo(),
+   depart:compte.depart,recettesCompte:compte.recettes,chargesCompte:compte.charges,rembourseCompte:compte.rembourse||0,gainReception,
    cascade:budgetCopie(nativeClubBudget.cascade({prevision,compte,forces,clubId:c.id,semaines,comptees:Number.isInteger(compte.semainesComptees)?compte.semainesComptees:b.semaines,reste:Math.max(0,semaines-b.semaines),masseHebdo:masse,formation:budgetCentre(c)}))}};
 }
 `;

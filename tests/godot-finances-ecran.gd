@@ -135,7 +135,7 @@ func run() -> void:
 	check(str(app.management_ui.get(Finance.KEY, "")) == "cash", "Ctrl+Tab ouvre l'onglet suivant")
 	# Trésorerie : mouvements du journal paginés, Précédent / Suivant.
 	await ouvrir("cash")
-	check(named("FinanceLedger") != null and named("FinanceLedgerRow_0") != null or (app.model.get("finance", {}).get("ledger", []) as Array).is_empty(), "Journal des flux : lignes cliquables")
+	check(named("FinanceLedger") != null and not app.find_children("FinanceLedgerRow_*", "Button", true, false).is_empty() or (app.model.get("finance", {}).get("ledger", []) as Array).is_empty(), "Journal des flux : lignes cliquables")
 	# Salaires : noms de joueurs, clic = fiche complète.
 	await ouvrir("wages")
 	var noms_joueurs: Array = app.body.find_children("FinancePlayerName_*", "Button", true, false)
@@ -198,9 +198,16 @@ func run() -> void:
 	var courbe := named("FinanceSaisonPlot")
 	check(courbe != null and not (courbe.get("lignes") as Array).is_empty(), "Trésorerie : courbe des relevés de la saison")
 	if courbe != null:
-		var attendue: Variant = app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance", {}).get("baseForecast")
+		var lue: Variant = app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance", {}).get("previsionSaison")
 		var montree: Variant = courbe.get("prevue")
-		check(montree == null or (attendue != null and is_equal_approx(float(montree), float(attendue))) or attendue == null, "Pointillés : la prévision du moteur (%s / %s)" % [montree, attendue])
+		check(lue is Dictionary and montree != null and is_equal_approx(float(montree), float(lue.fin)), "Pointillés : la prévision du moteur (%s)" % [montree])
+		if lue is Dictionary:
+			check((courbe.get("chemin") as Array).size() == (lue.semaines as Array).size() and is_equal_approx(float((courbe.get("chemin") as Array).back()), float(lue.fin)), "Un point par semaine, jusqu'à la fin prévue")
+			var lignes_lues: Array = courbe.get("lignes")
+			check(absf(float(lignes_lues.back().cash) - float(lignes_lues.front().cash) - (float(lue.entrees) - float(lue.sorties))) <= 1.0, "La courbe colle aux entrées moins les sorties")
+			var rendez_vous := app.find_children("FinanceRendezVous_*", "Button", true, false)
+			check(not rendez_vous.is_empty() or (lue.rendezVous as Array).is_empty(), "Les rendez-vous de la prévision sont posés (%d)" % rendez_vous.size())
+		check(named("FinanceSaisonEstimation") != null, "La prévision est dite estimation du staff")
 		check(named("FinanceSaisonSemaine_0") != null, "Une semaine relevée est cliquable")
 	var familles := app.find_children("FinanceFamille_*", "Button", true, false)
 	check(not familles.is_empty() or (app.model.get("finance", {}).get("ledger", []) as Array).is_empty(), "D'où vient, où va l'argent : familles cliquables")
