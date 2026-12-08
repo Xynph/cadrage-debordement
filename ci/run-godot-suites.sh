@@ -140,6 +140,10 @@ declare -A suite_limits=(
   [tests/godot-club-legendes.cjs]=900
   [tests/godot-club-devenus.cjs]=900
   # Phases finales : carrière Monde (8 semaines) côté Node puis le vrai écran sur 11 compétitions ; 108 s en local (07/12).
+  # Fenêtre d’imprévu coupée à 300 s sur runner (train du 08/12) ; joker médical et amicaux jouent aussi une carrière.
+  [tests/godot-imprevu-fenetre.cjs]=900
+  [tests/godot-joker-medical.cjs]=900
+  [tests/godot-amicaux-choix.cjs]=900
   [tests/godot-phases.cjs]=600
 )
 # Suites INFORMATIVES : exécutées et journalisées, mais un échec n'empêche pas le job (avertissement + ligne
