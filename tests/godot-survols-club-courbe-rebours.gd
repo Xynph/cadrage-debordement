@@ -211,6 +211,12 @@ func courbes() -> void:
 		check(app.route == "Vestiaire", "Moral → Vestiaire (%s)" % app.route)
 	app.Immersive.open_training(app)
 	await settle()
+	# L'Entraînement s'ouvre sur son calendrier (sans chiffres du groupe) : les tuiles condition et moral sont aux Groupes.
+	var entrainement := app.find_child("ImmersiveTraining", true, false) as Control
+	check(entrainement != null, "Entraînement ouvert")
+	if entrainement != null:
+		entrainement._open_tab(1)
+		await settle()
 	await courbe("Entraînement", "condition", "")
 	await courbe("Entraînement", "morale", "entrainement-courbe-moral")
 	# Effectif (21/11/2026) : tuiles des totaux « condition moy. » et « moral » au-dessus de la liste.
