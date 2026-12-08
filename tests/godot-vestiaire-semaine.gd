@@ -3,7 +3,7 @@ extends SceneTree
 ## carrière Monde : aucune flèche d'effet avant d'agir (avis de l'adjoint), filtres, fiche, menu ⋯, Discuter, décision.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const Semaine = preload("res://ui/immersive08/locker_semaine.gd")
-const Liens = preload("res://ui/immersive08/locker_liens.gd")
+const Conversations = preload("res://ui/conversation_panneau.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -106,9 +106,84 @@ func sans_effets() -> void:
 		var mot := found("LockerAvisMot_" + choix) as Label
 		check(mot != null and not mot.text.is_empty() and mot.text.split(" ").size() <= 3, "Avis du staff en trois mots au plus : " + choix)
 
+## Texte de la pastille d'état en tête de page.
+func etat() -> String:
+	var puce := found("LockerStage")
+	if puce == null: return ""
+	return (puce.find_children("*", "Label", true, false)[0] as Label).text
+
+## Un joueur dont un courrier attend est dans « Veulent te voir », avec son sujet.
+func courriers() -> void:
+	var lettres: Array = Conversations.donnees(app.model).get("courriers", [])
+	check(not lettres.is_empty(), "Un courrier de joueur en attente")
+	if not await presser("LockerFiltre_voir"): return
+	for c: Dictionary in lettres:
+		var id := str(c.playerId).validate_node_name()
+		check(found("LockerLigne_" + id) != null, "Auteur du courrier dans « Veulent te voir » : " + id)
+		var puce := found("LockerSujet_" + id)
+		var attendu := str(Conversations.TITRES.get(str(c.sujet), "À voir")).to_upper()
+		check(puce != null and (puce.find_children("*", "Label", true, false)[0] as Label).text == attendu, "Sujet du courrier : " + attendu)
+	await presser("LockerFiltre_tous")
+
+## Boutons de filtre et de ligne : au moins 24 px à l'écran.
+func hauteurs(t: Vector2i) -> void:
+	var echelle: float = app.get_viewport().get_final_transform().get_scale().y
+	var boutons: Array = []
+	for motif: String in ["LockerFiltre_*", "LockerDiscuter_*", "LockerMenu_*", "LockerOpenSquad"]:
+		boutons.append_array(app.find_children(motif, "Button", true, false))
+	check(boutons.size() > 10, "Boutons de la liste trouvés %s" % t)
+	var petits: Array = boutons.filter(func(b: Button): return b.get_global_rect().size.y * echelle < 23.9)
+	check(petits.is_empty(), "Boutons d'au moins 24 px %s : %s" % [t, "" if petits.is_empty() else str(petits[0].name) + " " + str(petits[0].get_global_rect().size.y * echelle)])
+
+## Un seul (i) dans la carte de décision, celui du relais présent, la barre d'humeur compte tout le monde, un même sujet
+## ouvre la même chose.
+func details(t: Vector2i) -> void:
+	check(found("LockerWeeklyEvent").find_children("CarteJoueurInfo_*", "Control", true, false).size() == 1, "Un seul (i) dans la décision %s" % t)
+	var relais := found("LockerLeaderInfo")
+	check(relais != null and found("LockerMetric4").get_global_rect().grow(1).encloses(relais.get_global_rect()), "(i) du relais dans sa carte %s" % t)
+	var carte := found("LockerMood")
+	var total := 0
+	for bloc: Control in carte.find_children("LockerMoodPart*", "Control", true, false):
+		total += int((bloc.find_children("*", "Label", true, false)[0] as Label).text)
+		check(carte.get_global_rect().grow(1).encloses(bloc.get_global_rect()) and bloc.size.x >= bloc.size.y * .8, "Segment d'humeur entier %s : %s" % [t, bloc.name])
+	check(total == rel().players.size(), "Barre d'humeur : %d / %d" % [total, rel().players.size()])
+	var genres := {}
+	for p: Dictionary in rel().players:
+		var s := Semaine.sujet(app, rel(), p)
+		if s.is_empty(): continue
+		check(genres.get(s[0], s[2]) == s[2], "Même sujet, même action : %s" % s[0])
+		genres[s[0]] = s[2]
+
+## La séance de la semaine passée : la décision est fermée, la raison est dite, rien ne se recouvre.
+func apres_seance(export: String) -> void:
+	await taille(Vector2i(1920, 1080))
+	check(app._command("import", {"text": FileAccess.get_file_as_string(export)}), "Carrière de test réimportée")
+	await wait_worker()
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	app.coach.close()
+	app._command("train", {"mode": "normal"})
+	await wait_worker()
+	check(bool(app.model.meta.trained), "Séance de la semaine faite")
+	check(rel().get("event") is Dictionary and not rel().event.get("available", true), "Décision fermée par le moteur")
+	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		await taille(t)
+		await ouvrir()
+		await capture("vestiaire-semaine-apres-seance")
+		check(etat() == "DÉCISION FERMÉE", "En-tête après la séance %s : %s" % [t, etat()])
+		var puce := found("LockerUnavailable")
+		check(puce != null, "Raison affichée %s" % t)
+		if puce == null: continue
+		var mot := (puce.find_children("*", "Label", true, false)[0] as Label).text
+		check(mot == "SÉANCE DÉJÀ FAITE", "Raison en trois mots : " + mot)
+		for b: Button in found("LockerWeeklyEvent").find_children("*", "Button", true, false):
+			check(not b.get_global_rect().intersects(puce.get_global_rect()), "La raison ne recouvre rien %s : %s" % [t, b.name])
+		var ecouter := found("LockerDecision_ecouter") as Button
+		check(ecouter != null and ecouter.disabled, "Réponses fermées %s" % t)
+		geometrie(t)
+
 func filtres() -> void:
 	var data := rel()
-	var a_voir := Liens.liste_a_voir(app, data)
+	var a_voir := Semaine.a_voir(app, data)
 	for f: Array in Semaine.FILTRES:
 		var cle: String = f[0]
 		var attendu := Semaine.joueurs(app, data, a_voir, cle)
@@ -149,15 +224,19 @@ func run() -> void:
 		await capture("vestiaire-semaine")
 		geometrie(t)
 		sans_effets()
+		hauteurs(t)
+		details(t)
+		check(etat() == "DÉCISIONS OUVERTES", "En-tête : décisions ouvertes %s" % t)
 		check(lignes().size() == rel().players.size(), "Une ligne par joueur %s" % t)
 		var replie := t.x == 1280
 		check((app.find_children("LockerContrat_*", "Label", true, false).is_empty()) == replie, "Colonne Au contrat %s" % t)
 		check((app.find_children("LockerSujet_*", "Control", true, false).is_empty()) == replie, "Colonne Sujet %s" % t)
 
 	await filtres()
+	await courriers()
 
 	# Nom -> fiche complète, puis retour.
-	var id := str(Semaine.joueurs(app, rel(), Liens.liste_a_voir(app, rel()), "tous")[1].id)
+	var id := str(Semaine.joueurs(app, rel(), Semaine.a_voir(app, rel()), "tous")[1].id)
 	if await presser("LockerJoueur_" + id.validate_node_name()):
 		check(app.route == "Effectif" and app.selected_player == id, "Ligne -> fiche du joueur")
 	await ouvrir()
@@ -205,9 +284,18 @@ func run() -> void:
 		check(rel().get("event") == null and rel().history.size() == avant + 1 and str(rel().history[0].choice) == "ecouter", "Décision appliquée au moteur")
 		check(found("LockerDecisionTaken") != null and found("LockerDecision_ecouter") == null, "Écran : décision prise")
 		check(Semaine.decision_prise(rel()), "État « décision prise »")
+		check(etat() == "DÉCISION PRISE", "En-tête après la décision : " + etat())
 		await capture("vestiaire-semaine-decidee")
 	await presser("LockerPromise")
 	check(found("RelationshipPortraitsWindow") != null, "Promettre… -> choix du joueur")
+	if found("RelationshipPortraitsWindow") != null:
+		var vignettes := found("RelationshipPortraitsWindow").find_children("RelationshipPortrait_*", "PanelContainer", true, false)
+		check(vignettes.size() == rel().players.size(), "Promettre… : tout l'effectif, %d / %d" % [vignettes.size(), rel().players.size()])
+		var ecran := Rect2(Vector2.ZERO, app.get_viewport_rect().size).grow(2)
+		check(vignettes.all(func(v: Control): return ecran.encloses(v.get_global_rect())), "Promettre… : fenêtre dans l'écran")
+		await capture("vestiaire-semaine-promettre")
+		found("RelationshipPortraitsWindow").queue_free()
+		await settle()
 	await ouvrir()
 	await presser("LockerHistoryAction")
 	check(found("VestiaireCarnet") != null, "Promesses -> Engagements et historique")
@@ -215,6 +303,7 @@ func run() -> void:
 	check(found("VestiaireLiens") != null, "Onglet Entretiens et duos intact")
 	await presser("LockerTab_week")
 	check(found("VestiaireSemaine") != null, "Retour sur Cette semaine")
+	await apres_seance(export)
 	print("VESTIAIRE_SEMAINE checks=%d failures=%d" % [checks, failures.size()])
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)

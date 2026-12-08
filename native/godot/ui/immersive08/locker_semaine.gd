@@ -43,11 +43,11 @@ static func build(app: Control, canvas: Control, data: Dictionary, onglets: Call
 	racine.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(racine)
 	D.place(racine, Rect2(0, 0, 2248, BAS))
-	var a_voir := Liens.liste_a_voir(app, data)
+	var demandes := a_voir(app, data)
 	_tete(app, racine, data)
 	onglets.call()
 	_chiffres(app, canvas, racine, data)
-	_groupe(app, racine, data, a_voir)
+	_groupe(app, racine, data, demandes)
 	_decision(app, racine, data)
 	_vie(app, racine, data)
 	for label: Label in racine.find_children("*", "Label", true, false): Liens._tenir(label)
@@ -74,11 +74,24 @@ static func rang(p: Dictionary) -> String:
 	var d: Variant = p.get("discussion")
 	return str(d.get("hierarchie", "groupe")) if d is Dictionary else "groupe"
 
+## « Veulent te voir » : la liste « À voir » de l'autre onglet, plus les joueurs dont un courrier attend (après la
+## décision de la semaine).
+static func a_voir(app: Control, data: Dictionary) -> Array:
+	var liste := Liens.liste_a_voir(app, data)
+	var place := 1 if not liste.is_empty() and bool(liste[0].get("evenement", false)) else 0
+	for c: Variant in load("res://ui/conversation_panneau.gd").donnees(app.model).get("courriers", []):
+		if not c is Dictionary or str(c.get("mailId", "")).is_empty(): continue
+		var id := str(c.get("playerId", ""))
+		if _suivi(data, id).is_empty() or liste.any(func(e): return str(e.id) == id): continue
+		liste.insert(place, {"id": id, "raison": str(c.get("sujet", "")), "evenement": false})
+		place += 1
+	return liste
+
 ## Joueurs d'un filtre, ceux qui veulent te voir en tête, puis l'ordre de l'effectif.
-static func joueurs(app: Control, data: Dictionary, a_voir: Array, filtre: String) -> Array:
+static func joueurs(app: Control, data: Dictionary, demandes: Array, filtre: String) -> Array:
 	var tous: Array = data.get("players", [])
 	var rangs := {}
-	for i in a_voir.size(): rangs[str(a_voir[i].id)] = i
+	for i in demandes.size(): rangs[str(demandes[i].id)] = i
 	var ordre := {}
 	var squad: Array = app.model.get("squad", [])
 	for i in squad.size(): ordre[str(squad[i].get("id", ""))] = i
@@ -99,7 +112,7 @@ static func joueurs(app: Control, data: Dictionary, a_voir: Array, filtre: Strin
 	gardes.sort_custom(func(x, y): return place.call(x) < place.call(y))
 	return gardes
 
-## Sujet d'un joueur : [mot, couleur, genre ("parler" | "contrat" | "tensions")], [] sinon.
+## Sujet d'un joueur : [mot, couleur, genre ("parler" | "contrat")], [] sinon. Un même mot ouvre toujours la même chose.
 static func sujet(app: Control, data: Dictionary, p: Dictionary) -> Array:
 	var id := str(p.get("id", ""))
 	var Panneau = load("res://ui/conversation_panneau.gd")
@@ -119,7 +132,7 @@ static func sujet(app: Control, data: Dictionary, p: Dictionary) -> Array:
 		for t: Variant in tensions.get("players", []):
 			if t is Dictionary and str(t.get("id", "")) == id and not (t.get("raisons", []) as Array).is_empty():
 				var raison: Array = Liens.RAISONS.get(str(t.raisons[0]), ["À voir", Pastilles.ORANGE])
-				return [str(raison[0]), raison[1], "tensions"]
+				return [str(raison[0]), raison[1], "contrat" if str(t.raisons[0]) == "contrat" else "parler"]
 	if _fin_de_contrat(app, id): return ["Contrat", Charte.OR, "contrat"]
 	return []
 
@@ -183,12 +196,21 @@ static func _tete(app: Control, racine: Control, data: Dictionary) -> void:
 	D.text(racine, x, 46, journee, 24, C.MUTED, 600, largeur)
 	x += largeur + 16
 	if not data.get("active", false):
-		var activer := _bouton(racine, Rect2(x, 15, 310, 44), "Activer le suivi", func(): app._command("relationship_activate", {"context": data.get("context", {})}), "ActivateRelationships")
+		var activer := _bouton(racine, Rect2(x, 12, 310, 50), "Activer le suivi", func(): app._command("relationship_activate", {"context": data.get("context", {})}), "ActivateRelationships")
 		activer.disabled = app.waiting or not data.get("available", false)
 		return
 	var ouvert: bool = data.get("available", false)
-	var etat := "DÉCISIONS INDISPONIBLES" if not ouvert else ("DÉCISION PRISE" if decision_prise(data) else "DÉCISIONS OUVERTES")
-	var puce := D.chip(racine, Rect2(x, 22, minf(300.0, _largeur(etat, 19) + 30), 32), etat, Pastilles.VERT if ouvert else Pastilles.ORANGE)
+	var etat := "DÉCISIONS INDISPONIBLES"
+	var teinte := Pastilles.ORANGE
+	if ouvert:
+		var event: Variant = data.get("event")
+		if event is Dictionary:
+			etat = "DÉCISIONS OUVERTES" if event.get("available", false) else "DÉCISION FERMÉE"
+			if event.get("available", false): teinte = Pastilles.VERT
+		else:
+			etat = "DÉCISION PRISE" if decision_prise(data) else "RIEN À DÉCIDER"
+			teinte = Pastilles.VERT if decision_prise(data) else Charte.IVOIRE_2
+	var puce := D.chip(racine, Rect2(x, 22, minf(300.0, _largeur(etat, 19) + 30), 32), etat, teinte)
 	puce.name = "LockerStage"
 	if not ouvert:
 		puce.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -262,9 +284,17 @@ static func _chiffres(app: Control, canvas: Control, racine: Control, data: Dict
 		D.text(relais, 24, 84, "RELAIS PRESSENTI ★", 18, C.MUTED, 700, 300)
 		return
 	_visage(relais, app, leader, Vector2(54, 50), 68, Charte.OR)
-	D.text(relais, 104, 52, _nom(app, leader), 32, C.IVORY, 700, 394)
+	var large := minf(360.0, _largeur(_nom(app, leader), 32) + 4)
+	D.text(relais, 104, 52, _nom(app, leader), 32, C.IVORY, 700, large)
 	D.text(relais, 104, 82, "RELAIS PRESSENTI ★", 18, C.MUTED, 700, 390)
-	_lien_fiche(app, relais, Rect2(0, 0, 516, 100), leader, "LockerLeaderLink")
+	_lien_simple(app, relais, Rect2(0, 0, 516, 100), leader, "LockerLeaderLink")
+	if Link.available(app, "player", leader):
+		var apres := Control.new()
+		apres.name = "LockerLeaderInfo"
+		apres.mouse_filter = Control.MOUSE_FILTER_PASS
+		relais.add_child(apres)
+		D.place(apres, Rect2(104 + large + 4, 24, 34, 34))
+		CarteSurvol.lier_info(app, apres, leader, "squad", Callable(), true)
 
 # ---- Le groupe ------------------------------------------------------------------------------------------------------
 
@@ -275,26 +305,26 @@ static func colonnes() -> Dictionary:
 	return {"joueur": [16, 322], "role": [348, 104], "humeur": [462, 136], "statut": [606, 152], "contrat": [766, 124], "lien": [898, 112],
 		"sujet": [1022, 196], "discuter": [1226, 176], "plus": [1410, 52]}
 
-static func _groupe(app: Control, racine: Control, data: Dictionary, a_voir: Array) -> void:
+static func _groupe(app: Control, racine: Control, data: Dictionary, demandes: Array) -> void:
 	var carte := D.panel(racine, Rect2(0, HAUT, GAUCHE, BAS - HAUT), "Le groupe", "people", "", "LockerGroup")
 	var total: int = data.get("players", []).size()
-	D.text(carte, GAUCHE - 20, 38, "%d joueurs · %d à voir" % [total, a_voir.size()], 22, C.MUTED, 600, 500, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(carte, GAUCHE - 20, 38, "%d joueurs · %d à voir" % [total, demandes.size()], 22, C.MUTED, 600, 500, HORIZONTAL_ALIGNMENT_RIGHT)
 	var filtre := str(app.management_ui.get(FILTRE, "tous"))
 	var serre := C.density < .6
 	var x := 16.0
 	for f: Array in FILTRES:
 		var cle: String = f[0]
-		var libelle := "%s %d" % [f[1], joueurs(app, data, a_voir, cle).size()]
+		var libelle := "%s %d" % [f[1], joueurs(app, data, demandes, cle).size()]
 		var largeur := _largeur(libelle, 22) + (26.0 if serre else 34.0)
 		var filtrer := func():
 			app.management_ui[FILTRE] = cle
 			app.management_ui[DEFILE] = 0
 			app._render()
 			U.focus(app, "LockerFiltre_" + cle)
-		var onglet := U.tab(carte, Rect2(x, 66, largeur, 44), libelle, filtre == cle, filtrer, "LockerFiltre_" + cle)
+		var onglet := U.tab(carte, Rect2(x, 62, largeur, 50), libelle, filtre == cle, filtrer, "LockerFiltre_" + cle)
 		_serrer(onglet, 22, 6)
 		x += largeur + (6.0 if serre else 8.0)
-	var effectif := _bouton(carte, Rect2(GAUCHE - 16 - (150.0 if serre else 220.0), 66, 150.0 if serre else 220.0, 44), "Effectif ›" if serre else "Ouvrir l'effectif ›", func(): app._navigate("Effectif"), "LockerOpenSquad")
+	var effectif := _bouton(carte, Rect2(GAUCHE - 16 - (150.0 if serre else 220.0), 62, 150.0 if serre else 220.0, 50), "Effectif ›" if serre else "Ouvrir l'effectif ›", func(): app._navigate("Effectif"), "LockerOpenSquad")
 	effectif.add_theme_color_override("font_color", Charte.OR)
 	var cols := colonnes()
 	var titres := {"joueur": "Joueur", "role": "Rôle", "humeur": "Humeur", "statut": "Statut", "contrat": "Au contrat", "lien": "Lien avec toi", "sujet": "Sujet"}
@@ -302,7 +332,7 @@ static func _groupe(app: Control, racine: Control, data: Dictionary, a_voir: Arr
 		if cols.has(cle): D.text(carte, cols[cle][0], 138, str(titres[cle]).to_upper(), 18, C.MUTED, 700, cols[cle][1])
 	D.text(carte, cols.plus[0] + cols.plus[1], 138, "ACTIONS", 18, C.MUTED, 700, 170, HORIZONTAL_ALIGNMENT_RIGHT)
 	D.line(carte, Vector2(14, 148), Vector2(GAUCHE - 14, 148), Color(C.LINE, .8))
-	var lignes := joueurs(app, data, a_voir, filtre)
+	var lignes := joueurs(app, data, demandes, filtre)
 	if lignes.is_empty():
 		var vide := C.icon("people", 80, Color(Charte.IVOIRE_2, .5))
 		vide.name = "LockerGroupeVide"
@@ -394,11 +424,10 @@ static func _ligne(app: Control, liste: Control, data: Dictionary, p: Dictionary
 			var ouvrir: Callable
 			match str(s[2]):
 				"contrat": ouvrir = func(): _contrat(app, id)
-				"tensions": ouvrir = func(): load("res://ui/immersive08/panneaux_effectif.gd").fenetre_tensions(app.find_child("ImmersiveLockerRoom", true, false), app)
 				_: ouvrir = func(): load("res://ui/conversation_panneau.gd").discuter(app, id)
 			_zone(ligne, Rect2(cols.sujet[0], 10, largeur, 42), "LockerSujetOuvrir_" + id.validate_node_name(), str(s[0]), ouvrir)
-	_discuter(app, ligne, data, p, Rect2(cols.discuter[0], 8, cols.discuter[1], 46))
-	var plus := _bouton(ligne, Rect2(cols.plus[0], 8, cols.plus[1], 46), "⋯", func(): menu(app, id), "LockerMenu_" + id.validate_node_name())
+	_discuter(app, ligne, data, p, Rect2(cols.discuter[0], 6, cols.discuter[1], 50))
+	var plus := _bouton(ligne, Rect2(cols.plus[0], 6, cols.plus[1], 50), "⋯", func(): menu(app, id), "LockerMenu_" + id.validate_node_name())
 	_serrer(plus, 24, 4)
 	plus.tooltip_text = "Actions"
 
@@ -478,12 +507,18 @@ static func _decision(app: Control, racine: Control, data: Dictionary) -> void:
 		_sans_decision(app, carte, data)
 		return
 	var id := str(event.get("playerId", ""))
-	var puce := D.chip(carte, Rect2(DROITE - 196, 14, 176, 30), "CETTE SEMAINE", Pastilles.ORANGE)
-	puce.name = "LockerEventWeek"
+	var fermee: bool = not event.get("available", false)
+	var mention := raison_fermee(app).to_upper() if fermee else "CETTE SEMAINE"
+	var large := _largeur(mention, 19) + 30
+	var puce := D.chip(carte, Rect2(DROITE - 20 - large, 14, large, 30), mention, Pastilles.ROUGE if fermee else Pastilles.ORANGE)
+	puce.name = "LockerUnavailable" if fermee else "LockerEventWeek"
+	if fermee:
+		puce.mouse_filter = Control.MOUSE_FILTER_PASS
+		puce.tooltip_text = str(data.get("reason", ""))
 	var present := not P.player(app.model, id).is_empty()
 	if present:
 		_visage(carte, app, id, Vector2(80, 128), 112, Pastilles.ORANGE)
-		_lien_fiche(app, carte, Rect2(22, 70, 116, 116), id, "LockerEventPortraitLink")
+		_lien_simple(app, carte, Rect2(22, 70, 116, 116), id, "LockerEventPortraitLink")
 	var titre := D.text(carte, 154, 96, str(event.get("title", "Point de vestiaire")), 30, C.IVORY, 700, DROITE - 174)
 	titre.name = "LockerEventTitle"
 	D.fit_title(titre, DROITE - 174, 70, 2, 18)
@@ -517,10 +552,13 @@ static func _decision(app: Control, racine: Control, data: Dictionary) -> void:
 		y += 74
 	if present and _fin_de_contrat(app, id):
 		_reponse(app, carte, y, "contrat", "Parler contrat", func(): _contrat(app, id), "LockerDecision_contrat", true, staff, avis(app, data, event, "contrat"))
-	if not event.get("available", false):
-		var raison := Pastilles.pastille("Choix indisponibles", Pastilles.ORANGE, "warning", str(data.get("reason", "")), 20, "LockerUnavailable")
-		carte.add_child(raison)
-		D.place(raison, Rect2(20, 520 - 36, 340, 32))
+
+## Pourquoi la décision est fermée, en deux ou trois mots.
+static func raison_fermee(app: Control) -> String:
+	if bool(app.model.get("meta", {}).get("trained", false)): return "Séance déjà faite"
+	var live: Variant = app.model.get("live")
+	if live is Dictionary and not live.is_empty() and not bool(live.get("finished", false)): return "Match en cours"
+	return "Négociation ou intersaison"
 
 ## Une réponse : bouton à gauche, avis de l'adjoint à droite (visage et deux ou trois mots).
 static func _reponse(app: Control, carte: Panel, y: float, cle: String, libelle: String, action: Callable, id: String, actif: bool, staff: Dictionary, mot: Array) -> void:
@@ -561,7 +599,7 @@ static func _sans_decision(app: Control, carte: Panel, data: Dictionary) -> void
 		var e: Dictionary = data.history[0]
 		var id := str(e.get("playerId", ""))
 		_visage(carte, app, id, Vector2(80, 136), 112, Pastilles.VERT)
-		_lien_fiche(app, carte, Rect2(22, 78, 116, 116), id, "LockerEventPortraitLink")
+		_lien_simple(app, carte, Rect2(22, 78, 116, 116), id, "LockerEventPortraitLink")
 		var titre := D.text(carte, 154, 112, str(e.get("title", "Point de vestiaire")), 30, C.IVORY, 700, DROITE - 174)
 		D.fit_title(titre, DROITE - 174, 70, 2, 18)
 		var largeur_nom := minf(380.0, _largeur(_nom(app, id), 26) + 8)
@@ -593,11 +631,11 @@ static func _vie(app: Control, racine: Control, data: Dictionary) -> void:
 	var suivis := 0
 	for n: int in comptes: suivis += n
 	var x := 20.0
-	var libre := DROITE - 40.0
+	var presentes := comptes.filter(func(n): return n > 0).size()
+	var libre := DROITE - 40.0 - 36.0 * presentes
 	for k in comptes.size():
 		if comptes[k] == 0 or suivis == 0: continue
-		var largeur := maxf(36.0, libre * comptes[k] / suivis)
-		largeur = minf(largeur, DROITE - 20 - x)
+		var largeur: float = 36.0 + libre * comptes[k] / suivis
 		var bloc := D.rect(carte, Rect2(x, 68, largeur - 2, 34), HUMEURS[k][2], 6)
 		bloc.name = "LockerMoodPart%d" % k
 		D.text(bloc, (largeur - 2) / 2, 25, str(comptes[k]), 22, Charte.PANNEAU, 800, largeur - 2, HORIZONTAL_ALIGNMENT_CENTER)
@@ -627,7 +665,7 @@ static func _a_faire(app: Control, carte: Panel, data: Dictionary, y0: float) ->
 	lignes.append(["flag", Charte.OR, "Promesses", "%d en cours" % n if n > 0 else "aucune", "", "Promettre…", "LockerPromise", func(): _promettre(app)])
 	var historique: Array = data.get("history", [])
 	var derniere := "—"
-	if not historique.is_empty(): derniere = "S%d · %s" % [int(historique[0].get("week", 0)) + 1, str(CHOIX.get(historique[0].get("choice"), "Décision"))]
+	if not historique.is_empty(): derniere = "%s · %s" % [anciennete(data, historique[0]), str(CHOIX.get(historique[0].get("choice"), "Décision"))]
 	lignes.append(["clock", Charte.IVOIRE_2, "Dernière décision", derniere, "", "Journal ›", "LockerJournal",
 		func(): U.select(app, "immersive08_locker_tab", "history", "LockerTab_history")])
 	var courriers: int = Panneau.donnees(app.model).get("courriers", []).size()
@@ -646,9 +684,16 @@ static func _a_faire(app: Control, carte: Panel, data: Dictionary, y0: float) ->
 		D.text(carte, 62, y + pas / 2 + 9, str(l[2]), 24, C.IVORY, 700, largeur)
 		if not str(l[3]).is_empty(): D.text(carte, 62 + largeur, y + pas / 2 + 9, str(l[3]), 20, C.MUTED, 600, DROITE - 62 - largeur - 220)
 		if not str(l[4]).is_empty(): D.chip(carte, Rect2(62 + largeur, y + pas / 2 - 15, _largeur(str(l[4]).to_upper(), 19) + 24, 30), str(l[4]).to_upper(), Pastilles.VERT if l[6] == "LockerMeeting" else Pastilles.ORANGE)
-		var bouton := _bouton(carte, Rect2(DROITE - 222, y + pas / 2 - 23, 204, 46), str(l[5]), l[7], str(l[6]))
+		var bouton := _bouton(carte, Rect2(DROITE - 222, y + pas / 2 - 25, 204, 50), str(l[5]), l[7], str(l[6]))
 		_serrer(bouton, 22, 10)
 		bouton.disabled = app.waiting
+
+static func anciennete(data: Dictionary, entree: Dictionary) -> String:
+	var context: Dictionary = data.get("context", {})
+	if int(entree.get("season", -1)) != int(context.get("season", -2)): return "saison passée"
+	var ecart := int(context.get("week", 0)) - int(entree.get("week", 0))
+	if ecart <= 0: return "cette semaine"
+	return "semaine passée" if ecart == 1 else "il y a %d sem." % ecart
 
 ## Réunion du groupe tenable : {invitation, reprise} ; {} sinon.
 static func _reunion(model: Dictionary) -> Dictionary:
@@ -659,15 +704,21 @@ static func _reunion(model: Dictionary) -> Dictionary:
 		if d is Dictionary and not str(d.get("invitation", "")).is_empty(): return d
 	return {}
 
-## « Promettre… » : les joueurs à qui une promesse est possible, puis le menu du joueur choisi.
+## « Promettre… » : tout l'effectif (ceux à qui c'est possible d'abord), puis le menu du joueur choisi.
 static func _promettre(app: Control) -> void:
 	var data: Dictionary = app.model.get("clubLife", {}).get("relationships", {})
-	var possibles: Array = data.get("players", []).filter(func(p): return p.get("promiseAvailable", false))
-	if possibles.is_empty(): possibles = data.get("players", [])
-	possibles.sort_custom(func(x, y): return float(x.get("score") if x.get("score") != null else 100) < float(y.get("score") if y.get("score") != null else 100))
+	var tous: Array = data.get("players", []).duplicate()
+	var cle := func(p: Dictionary) -> float:
+		return (0.0 if p.get("promiseAvailable", false) else 1000.0) + float(p.get("score") if p.get("score") != null else 100)
+	tous.sort_custom(func(x, y): return cle.call(x) < cle.call(y))
 	var identites := {}
-	for p: Dictionary in possibles: identites[str(p.id)] = _identite(app, str(p.id))
-	V.fenetre_portraits(app, possibles.slice(0, 32), identites, "", str(data.get("leaderId", "")), func(id: String): menu(app, id), "Promettre à")
+	for p: Dictionary in tous: identites[str(p.id)] = _identite(app, str(p.id))
+	V.fenetre_portraits(app, tous, identites, "", str(data.get("leaderId", "")), func(id: String): menu(app, id), "Promettre à")
+	# Gros effectif : plus de colonnes, pour que la fenêtre reste dans l'écran.
+	var fenetre := app.find_child("RelationshipPortraitsWindow", true, false)
+	if fenetre != null:
+		for grille: GridContainer in fenetre.find_children("*", "GridContainer", true, false):
+			grille.columns = clampi(ceili(tous.size() / 5.0), 8, 12)
 
 # ---- Outils ---------------------------------------------------------------------------------------------------------
 
@@ -695,6 +746,12 @@ static func _zone(parent: Control, rectangle: Rect2, id: String, bulle: String, 
 
 static func _lien_fiche(app: Control, parent: Control, zone: Rect2, id: String, nom: String) -> void:
 	Liens._lien_fiche(app, parent, zone, id, nom)
+
+## Zone qui ouvre la fiche, sans (i) (le joueur en a déjà un à côté de son nom).
+static func _lien_simple(app: Control, parent: Control, zone: Rect2, id: String, nom: String) -> void:
+	if id.is_empty() or not Link.available(app, "player", id): return
+	var bouton := Link.styled_button(parent, zone, "", 18, C.IVORY, nom)
+	Link.bind(bouton, app, {"kind": "player", "id": id}, _nom(app, id))
 
 static func _visage(parent: Control, app: Control, id: String, centre: Vector2, taille: float, anneau: Color) -> void:
 	_rond(parent, _identite(app, id), posmod(id.hash(), 32), centre, taille, anneau)
