@@ -156,7 +156,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (!avant || !state || !Array.isArray(state.appearances)) return;
     const vus = new Set(avant);
     const groupes = state.appearances.filter(row => row.completed !== false && Array.isArray(row.playedIds) && !vus.has(row.fixtureId + '/' + row.nation))
-      .map(row => { const cle = 'selection|' + state.seed + '|' + row.fixtureId + '|' + row.nation; return { cle, joueurs: minutesSelection(row, cle) }; });
+      .map(row => { const cle = 'selection|' + state.seed + '|' + row.fixtureId + '|' + row.nation; return { cle, fixtureId: row.fixtureId, nation: row.nation, joueurs: minutesSelection(row, cle) }; });
     if (!groupes.length) return;
     ctx.nativeEffetsSelection = groupes;
     // Un appel par camp (incidents comptés par équipe, comme au moteur complet) ; renforts du vivier : figurants.
@@ -166,7 +166,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
         for(const g of nativeEffetsSelection){const joueurs=[],figurants=[];for(const [id,minutes] of g.joueurs){const p=parId.get(id);if(p)joueurs.push({p,minutes});else figurants.push(minutes);}
          const avant=typeof __mesureSelection==='function'?joueurs.map(({p})=>[p.condition,Number(p.injury)||0]):null;
          CDEffetsSimules.appliquer(S,{cle:g.cle,joueurs,figurants});
-         if(avant)__mesureSelection(g,joueurs,avant);}})()`);
+         if(avant)__mesureSelection(g,joueurs,avant);}
+        if(typeof CDDiscipline!=='undefined')CDDiscipline.selections(S,nativeEffetsSelection);})()`);
     } finally { delete ctx.nativeEffetsSelection; }
   }
 
