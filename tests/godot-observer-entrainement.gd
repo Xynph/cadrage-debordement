@@ -176,6 +176,12 @@ func run() -> void:
 	await start_app()
 	await attendre()
 	check(str(player(small).get("loadPlan",""))=="repos","Charge enregistrée")
+	await open_room()
+	# La charge choisie ici est celle des zones et celle de la séance lancée.
+	await click("TrainingMode_intense")
+	check(str(app.management_ui.immersive_training.get("mode",""))=="intense" and not tokens("intense").is_empty(),"Charge intensive choisie : les zones suivent")
+	await click("TrainingPerform"); await attendre()
+	check(str(app.model.meta.get("training",""))=="intense" and bool(app.model.meta.get("trained",false)),"La séance lancée est bien intensive (%s)" % str(app.model.meta.get("training")))
 	print("OBSERVER ENTRAINEMENT : ",checks," contrôles ; ",failures.size()," échec(s)")
 	await stop_app()
 	quit(0 if failures.is_empty() else 1)

@@ -10,6 +10,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Charte = preload("res://ui/charte.gd")
 const Plans = preload("res://ui/immersive08/training_group_plans.gd")
+const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
 ## Zone : [clé, titre, icône, couleur] ; les trois premières suivent les listes de l'onglet Groupes.
 const ZONES := [["repos", "RÉCUPÉRATION", "renew", Charte.REPOS], ["normal", "COLLECTIF", "train", Charte.NORMAL],
 	["intense", "INTENSIF", "bolt", Charte.INTENSIF], ["infirmerie", "INFIRMERIE", "warning", Charte.PERTE]]
@@ -107,8 +108,8 @@ func _entete(w: float) -> void:
 # --- Terrain et zones -------------------------------------------------------------------------------------------------
 
 ## Zone d'un joueur : infirmerie s'il est blessé, sinon sa liste de l'onglet Groupes.
-static func zone_de(p: Dictionary) -> int:
-	return 3 if Plans.blesse(p) else Plans.liste_de(p)
+func zone_de(p: Dictionary) -> int:
+	return 3 if Plans.blesse(p) else Plans.liste_de(app, p)
 
 func _terrain(r: Rect2) -> void:
 	var pelouse := Pelouse.new()
@@ -293,9 +294,9 @@ func _reglages(r: Rect2, bandeau: bool) -> void:
 		return c
 	var charge: BoxContainer = colonne.call()
 	charge.add_child(S.label("Préparer la séance", 17, S.GOLD))
-	# Charge de la séance : choix local, envoyé avec « Effectuer la séance » (sinon le mode de la semaine).
-	var mode := mode_choisi if not mode_choisi.is_empty() else str(model.get("meta", {}).get("training", "normal"))
-	var choix := TV.choix_charge(mode, func(cle: String): mode_choisi = cle; _dessiner(), disponible)
+	# Charge de la séance : la même base que les zones, envoyée avec « Effectuer la séance ».
+	var mode := _mode_seance()
+	var choix := TV.choix_charge(mode, _choisir_charge, disponible)
 	charge.add_child(choix)
 	if maintained: charge.add_child(TV.pastille("check", "Réglages gardés", Charte.CONDITION, 15))
 	else: charge.add_child(TV.bouton_secondaire("Maintenir les réglages", "lock", func(): maintained = true; _dessiner(), "TrainingMaintain"))
@@ -312,11 +313,21 @@ func _reglages(r: Rect2, bandeau: bool) -> void:
 	if bandeau: charge.add_child(seance)
 	else: boite.add_child(seance)
 
+func _mode_seance() -> String:
+	return mode_choisi if not mode_choisi.is_empty() else IntensiteAuto.base_seance(app)
+
+## Le choix est partagé avec l'onglet Groupes : les zones et la séance lancée disent la même chose.
+func _choisir_charge(cle: String) -> void:
+	mode_choisi = cle
+	if not app.management_ui.get("immersive_training") is Dictionary: app.management_ui.immersive_training = {}
+	app.management_ui.immersive_training.mode = cle
+	_dessiner()
+
 func _perform_training() -> void:
 	if model.get("meta", {}).get("trained", false): return
 	# Maintaining the plan must preserve the actual collective mode, including
 	# recovery/intensive. A training_plan response may explicitly change it.
-	director.command("train", {"mode":mode_choisi if not mode_choisi.is_empty() else str(model.get("meta", {}).get("training", "normal"))})
+	director.command("train", {"mode":_mode_seance()})
 
 ## Pelouse : bandes et lignes d'un terrain vu de dessus (décor).
 class Pelouse extends Control:
