@@ -1,0 +1,44 @@
+TAP version 13
+# Stratégie · Finances (Godot) : {"controles":460,"failures":["aucun défilement (Finances) à 1280 : (1116.0, 490.0) / (1124.0, 469.0)","StrategiePrevision entier dans sa zone à 1280 : [P: (170.9716, 451.0463), S: (723.3881, 210.8661)] / [P: (167.0667, 187.4636), S: (1097.285, 457.8529)]","StrategieDirection entier dans sa zone à 1280 : [P: (901.1933, 564.2892), S: (351.4436, 97.62321)] / [P: (167.0667, 187.4636), S: (1097.285, 457.8529)]"]}
+# Subtest: Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+not ok 1 - Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 83944.805115
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-strategie-finances.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'aucun défilement (Finances) à 1280 : (1116.0, 490.0) / (1124.0, 469.0)',
+    +   'StrategiePrevision entier dans sa zone à 1280 : [P: (170.9716, 451.0463), S: (723.3881, 210.8661)] / [P: (167.0667, 187.4636), S: (1097.285, 457.8529)]',
+    +   'StrategieDirection entier dans sa zone à 1280 : [P: (901.1933, 564.2892), S: (351.4436, 97.62321)] / [P: (167.0667, 187.4636), S: (1097.285, 457.8529)]'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'aucun défilement (Finances) à 1280 : (1116.0, 490.0) / (1124.0, 469.0)'
+    1: 'StrategiePrevision entier dans sa zone à 1280 : [P: (170.9716, 451.0463), S: (723.3881, 210.8661)] / [P: (167.0667, 187.4636), S: (1097.285, 457.8529)]'
+    2: 'StrategieDirection entier dans sa zone à 1280 : [P: (901.1933, 564.2892), S: (351.4436, 97.62321)] / [P: (167.0667, 187.4636), S: (1097.285, 457.8529)]'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-strategie-finances.cjs:34:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84615.004941
