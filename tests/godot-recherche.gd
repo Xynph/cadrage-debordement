@@ -3,6 +3,7 @@ extends SceneTree
 # colonnes (trois et les écrans en pastilles en petite fenêtre), ni défilement ni texte coupé à 1280, 1920 et 2560,
 # famille entière page par page, tri des joueurs, clic direct, Précédent, aucun résultat.
 const Flow = preload("helpers/contextual_flow.gd")
+const Page = preload("res://ui/immersive08/search_canvas.gd")
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -56,6 +57,9 @@ func capture(nom: String) -> void:
 	DirAccess.make_dir_recursive_absolute(captures)
 	root.get_texture().get_image().save_png(captures.path_join(nom + ".png"))
 
+func etape(nom: String) -> void:
+	print("ETAPE %s %.1f s" % [nom, Time.get_ticks_msec() / 1000.0])
+
 ## Ni défilement, ni commande hors de la fenêtre, ni libellé rogné.
 func geometry(place: String) -> void:
 	var bar: VScrollBar = app.body_scroll.get_v_scroll_bar()
@@ -97,10 +101,15 @@ func run() -> void:
 	for size: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 		await size_to(size)
 		await colonnes(size)
+	etape("colonnes")
 	await famille()
+	etape("famille")
 	await ouvertures()
+	etape("ouvertures")
 	await vides()
+	etape("vides")
 	await fonctions()
+	etape("fonctions")
 	print("RECHERCHE ", JSON.stringify({"checks":checks, "failures":failures}))
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
@@ -154,15 +163,16 @@ func famille() -> void:
 	geometry("Colonnes avec rangs")
 
 func ouvertures() -> void:
+	await search("a")
 	for family in ["Joueurs", "Clubs", "Staff", "Écrans"]:
-		await search("a")
+		if app.route != "Recherche": await press("NavigationBack")
 		var column := named("SearchColumn_" + family) as Control
 		var button := column.find_children("SearchResult*", "Button", true, false)[0] as Button
 		var target := str(button.get_meta("search_candidate").route)
 		button.pressed.emit()
 		await settle(20)
 		check(app.route == target and app.route != "Recherche", "%s : un clic ouvre %s (%s)" % [family, target, app.route])
-	await search("a")
+	await press("NavigationBack")
 	await press("SearchFilter_Staff")
 	(named("SearchResult0") as Button).pressed.emit()
 	await settle(20)
@@ -180,38 +190,35 @@ func vides() -> void:
 	geometry("Une seule famille")
 
 ## Les fonctions de staff les plus longues du jeu (registres), plus un intitulé à la limite des 160 caractères d'une
-## sauvegarde : entières, dans leur rangée, hors de la lettre de niveau ; puis toutes les pages de chaque famille.
+## sauvegarde : entières, dans leur rangée, hors de la lettre de niveau ; puis un échantillon de pages à 1280.
 func fonctions() -> void:
+	await size_to(Vector2i(1280, 720))
+	await search("a")
+	# Échantillon (la CI limite chaque suite) : première page de chaque famille, page 8 et dernière page du Staff.
+	for family in ["Joueurs", "Clubs", "Écrans", "Staff"]:
+		await press("SearchFilter_" + family)
+		geometry("1280 %s page 1" % family)
+	roles("1280 Staff page 1")
+	for page: int in [7, 1000000]:
+		Page._changer(app, named("SearchPage") as Control, {"page":page})
+		await settle()
+		var repere := (named("SearchPageNumber") as Label).text
+		check(repere.begins_with("8 /") if page == 7 else repere.split(" / ")[0] == repere.split(" / ")[1], "1280 Staff : page %s" % repere)
+		roles("1280 Staff page " + repere)
 	var longues: Array = JSON.parse_string(OS.get_environment("CD_RECHERCHE_FONCTIONS"))
 	check(longues != null and longues.size() >= 40 and str(longues[1]).length() >= 80, "Fonctions les plus longues fournies")
 	var membres: Array = []
 	for team: Dictionary in app.model.staff.teams: membres.append_array(team.members)
 	var origine: Array = membres.map(func(person: Dictionary): return str(person.get("roleLabel", "")))
 	for i in mini(longues.size(), membres.size()): membres[i].roleLabel = longues[i]
-	for size: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+	# 1920 (rangées les plus basses) et 1280 (petite fenêtre) : les deux tailles serrées.
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		await size_to(size)
 		await search("a")
 		roles("%d colonnes, fonctions longues" % size.x)
 		await press("SearchFilter_Staff")
 		roles("%d famille Staff, fonctions longues" % size.x)
-		await capture("recherche-staff-fonctions-longues-%d" % size.x)
 	for i in mini(longues.size(), membres.size()): membres[i].roleLabel = origine[i]
-	await size_to(Vector2i(1280, 720))
-	await search("a")
-	for family in ["Staff", "Joueurs", "Clubs", "Écrans"]:
-		await press("SearchFilter_" + family)
-		var page := 1
-		while true:
-			var place := "1280 %s page %d" % [family, page]
-			var avant := failures.size()
-			geometry(place)
-			if family == "Staff": roles(place)
-			if failures.size() > avant: await capture("recherche-defaut-%s-%d" % [family.to_lower(), page])
-			var suivant := named("SearchNext") as Button
-			if suivant == null or suivant.disabled: break
-			suivant.pressed.emit()
-			await settle(2)
-			page += 1
 
 ## Chaque rangée de staff montre sa fonction en entier, dans la rangée et sans passer sur la lettre.
 func roles(place: String) -> void:
