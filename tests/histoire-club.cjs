@@ -126,7 +126,7 @@ test('Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ;
     model = jeu.regler(jeu.call('set_delegation', { key: 'contracts', enabled: true }));
     const avantPassage = lignes(dir);
     const actions = avantPassage.filter(l => l.c);
-    assert.ok(actions.length > 0 && actions.every(l => l.memoireClub === true), 'décisions notées et marquées');
+    assert.ok(actions.length > 0 && actions.every(l => l.memoireClub === undefined), 'décisions notées, sans la marque (réservée au passage de saison)');
     const base = copie(dir, 'base');
     const graineAvant = jeu.bridge.vm.seed();
     model = jeu.call('next_season', { confirmed: true });
@@ -135,7 +135,7 @@ test('Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ;
     // aujourd'hui. Sa ligne est écrite ici comme le ferait journalAppend, pour prouver la marque si cela change.
     assert.equal(lignes(dir).some(l => l.c === 'next_season'), false);
     const modele = actions.at(-1);
-    const passage = { ...modele, c: 'next_season', p: { confirmed: true }, s: graineAvant, e: graineApres, transferts: J.TRANSFERTS };
+    const passage = { ...modele, c: 'next_season', p: { confirmed: true }, s: graineAvant, e: graineApres, transferts: J.TRANSFERTS, memoireClub: true };
     delete passage.bilan; delete passage.reprise;
 
     const memoire = JSON.parse(jeu.bridge.vm.run('JSON.stringify(S.memoireClub)'));
