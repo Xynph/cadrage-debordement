@@ -35,6 +35,9 @@
 // (academy.cjs) ; sans ce champ, rien n'est noté et la saison s'affiche inconnue.
 // "archivesDetaillees":true : la saison close garde aussi ses lignes finales et ses phases finales (`detail` de l'archive,
 // world-career.cjs, 08/12/2026) ; sans ce champ, archive d'avant (rangs, champion, finaliste).
+// "equilibreTactique":true : seulement sur la ligne qui a créé le match du manager, avec l'équilibre des consignes du
+// 07/12/2026 (rendement décroissant, contre du banc adverse, jeu risqué, ballon gardé : EQUILIBRE, dist/match-pilotage.js) ;
+// sans ce champ, le match créé au rejeu garde les règles d'avant.
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

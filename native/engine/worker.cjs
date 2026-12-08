@@ -1146,11 +1146,14 @@ function createBridge(options={}){
   const decisionTransfert=c=>c==='sale_answer'||c.startsWith('affaire_')||c.startsWith('interclub_');
   const avanceCarriere=(commande,params)=>PRESS_PROGRESSION.has(commande)||debrief(commande,params);
   const mettreDirectReprisEnPause=()=>peek('!!S?.live&&!S.live.finished&&!S.live.paused&&(S.live.paused=true)');
+  // Marque equilibreTactique : seulement sur la ligne d'une commande qui a créé le match du manager avec l'équilibre des
+  // consignes (initPilotage, dist/match-pilotage.js, pose nativeEquilibreCree) ; les autres lignes restent inchangées.
+  const equilibreCree=()=>{if(ctx.nativeEquilibreCree!==true)return {};delete ctx.nativeEquilibreCree;return {equilibreTactique:true};};
   const journalAppend=(command,payload,priorSeed,programme)=>{
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,vRegion:REGLES_REGION_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),memoireClub:true,riviereCentre:true,archivesDetaillees:true,renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,vRegion:REGLES_REGION_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),memoireClub:true,riviereCentre:true,archivesDetaillees:true,...equilibreCree(),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -1304,6 +1307,8 @@ function createBridge(options={}){
    // Ligne d'un journal écrit avant #1515 (sans `suspendusDimanche`) : avance Monde dans l'ordre d'alors.
    if(replay||ancienOrdreDimanche)ctx.nativeAncienOrdreDimanche=ancienOrdreDimanche||replay.suspendusDimanche!==true;
    try{
+    // Marque de création du match du manager (equilibreCree) : remise à zéro à chaque commande.
+    delete ctx.nativeEquilibreCree;
     if(replay){
      ctx.nativeAnciennePaieStaffMonde=replay.paieStaffMonde!==true;
      ctx.nativeLegacyStaffWage=replay.staffWage!==2;
@@ -1320,6 +1325,8 @@ function createBridge(options={}){
      ctx.nativeAncienOffresSelections=replay.offresSelections!==true;
      // Avant amicauxJouables : amicaux au courrier seulement, sans match, fatigue, blessure ni récupération (reprise.cjs).
      ctx.nativeAncienAmicaux=replay.amicauxJouables!==true;
+     // Avant equilibreTactique : match du manager sans équilibre des consignes (EQUILIBRE, dist/match-pilotage.js).
+     ctx.nativeAncienEquilibre=replay.equilibreTactique!==true;
      // Avant memoireClub : aucune ligne de mémoire du club écrite au passage de saison (memoire-club.cjs, 07/12/2026).
      ctx.nativeAncienMemoireClub=replay.memoireClub!==true;
      // Semaine de doublon (semaine-doublon.cjs) : seulement les lignes qui portent la marque.
@@ -2051,6 +2058,7 @@ function createBridge(options={}){
      delete ctx.nativeAncienEffetsSelections;
      delete ctx.nativeAncienOffresSelections;
      delete ctx.nativeAncienAmicaux;
+     delete ctx.nativeAncienEquilibre;
      delete ctx.nativeAncienMemoireClub;
      ctx.nativeSemaineDoublon=options.semaineDoublon===true;
      delete ctx.nativeAncienRiviere;
@@ -2232,7 +2240,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),memoireClub:true,archivesDetaillees:true,transferts:actionJournal.TRANSFERTS});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),memoireClub:true,archivesDetaillees:true,...equilibreCree(),transferts:actionJournal.TRANSFERTS});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).

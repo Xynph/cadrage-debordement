@@ -118,6 +118,10 @@ function initPilotage(l){
  l.pilotage={arbitre:arbitreDuMatch(l.worldContext.id,l.worldContext.competitionId),consignes:{...CONSIGNES_NEUTRES},depuis:{},releves:{},etats:{},journal:[],staffMinute:-1,
   // Banc adverse : ses consignes (côté non joué) et sa mémoire (niveau du staff, tons déjà employés, derniers changements).
   consignesAdverses:{...CONSIGNES_NEUTRES},adversaire:{niveau:niveauAdverse(l),minute:-1,releve:null,tons:[],causeries:{},derniers:[]}};
+ // Équilibre des consignes (EQUILIBRE) : rencontres créées depuis le 07/12/2026, hors rejeu d'une ligne de journal
+ // écrite avant (sans la marque `equilibreTactique`, worker.cjs).
+ // `nativeEquilibreCree` : la ligne de journal de la commande en cours portera la marque (moteur natif).
+ if(EQUILIBRE_RULES&&!(typeof nativeAncienEquilibre!=='undefined'&&nativeAncienEquilibre===true)){l.equilibreVersion=1;l.pilotage.equilibre={usage:{},contres:{}};globalThis.nativeEquilibreCree=true}
 }
 // Relevé des chiffres utiles du club joué, pour mesurer l'effet d'une consigne depuis son changement.
 function pilotageReleve(l,u=l.userSide){
@@ -129,8 +133,10 @@ function pilotageReleve(l,u=l.userSide){
 function setConsigne(l,axe,valeur,auteur='manager'){
  if(!pilotageActif(l)||l.finished)return false;
  const c=CONSIGNES[axe];if(!c||!c.valeurs.some(v=>v[0]===valeur))return false;
- if(l.pilotage.consignes[axe]===valeur)return true;
+ if(l.pilotage.consignes[axe]===valeur){if(auteur!=='staff'&&l.pilotage.equilibre?.staff?.[axe])delete l.pilotage.equilibre.staff[axe];return true}
  l.pilotage.consignes[axe]=valeur;l.pilotage.depuis[axe]=l.minute;l.pilotage.releves[axe]=pilotageReleve(l);
+ // Équilibre des consignes : une consigne posée par le staff (match confié) garde les règles d'avant.
+ if(l.pilotage.equilibre){const E=l.pilotage.equilibre;if(auteur==='staff')E.staff={...E.staff,[axe]:true};else if(E.staff?.[axe]){delete E.staff[axe]}}
  if(auteur==='staff')l.pilotage.journal.push({minute:l.minute,auteur,texte:`Le staff passe « ${c.label} » sur « ${consigneLabel(axe,valeur)} ».`});
  l.pilotage.journal=l.pilotage.journal.slice(-30);
  return true;
@@ -230,24 +236,28 @@ function pilotageHandFault(l,side){
  if(!pilotageActif(l))return 0;
  const y=pilConsigne(l,side,'rythme'),r=pilConsigne(l,1-side,'rucks'),d=pilConsigne(l,1-side,'discipline');
  const rel=enCampPropre(l,side)?pilConsigne(l,side,'relance'):null,f=finDeMatch(l,side),c=pilConsigne(l,1-side,'cible');
- return (y==='rapide'?.02:y==='lent'?-.015:0)+(r==='agressive'?.025:r==='prudente'?-.01:0)+(d==='limite'?.01:d==='stricte'?-.005:0)
-  +(rel==='relancer'?.012:0)+(f==='montre'?-.025:f==='tout'?.025:0)
+ return (y==='rapide'?.02:y==='lent'?-.015:0)+(r==='agressive'?.025*equilibreFacteur(l,1-side,'rucks'):r==='prudente'?-.01:0)+(d==='limite'?.01:d==='stricte'?-.005:0)
+  +(rel==='relancer'?.012:0)+(f==='montre'?-.025*equilibreFacteur(l,side,'finDeMatch'):f==='tout'?.025:0)
   // Presser leur ouvreur : plus de ballons perdus chez l'attaquant, tant qu'il ne s'est pas adapté.
   +(c==='ouvreur'?.014*cibleForce(l,1-side):0)
   // Consignes individuelles et rôles : ballons perdus en attaque, ou arrachés par nos gratteurs.
-  +(pilIndiv()?.hand(l,side)??0);
+  +(pilIndiv()?.hand(l,side)??0)
+  // Jeu risqué, ballon gardé (EQUILIBRE) : 0 hors des rencontres marquées.
+  +equilibreEnAvant(l,side);
 }
 // Avantage du porteur `side` (kind 'attack') : rythme, pression adverse sur les rucks, plateforme de touche.
 function pilotageEdge(l,side,kind){
  if(!pilotageActif(l)||kind!=='attack')return 0;
  const y=pilConsigne(l,side,'rythme'),r=pilConsigne(l,1-side,'rucks'),d=pilConsigne(l,1-side,'discipline'),p=l.pilotage.plateforme;
  const rel=enCampPropre(l,side)?pilConsigne(l,side,'relance'):null,f=finDeMatch(l,side),c=pilConsigne(l,side,'cible');
- return (y==='rapide'?.02:y==='lent'?-.02:0)+(r==='agressive'?-.012:r==='prudente'?.012:0)+(d==='stricte'?.012:d==='limite'?-.008:0)+(p&&p.side===side&&l.minute-p.minute<=1?(p.lente?-CONSIGNES_POIDS.touche.lente:p.fond?CONSIGNES_POIDS.touche.fond:.05):0)
+ return (y==='rapide'?.02:y==='lent'?-.02:0)+(r==='agressive'?-.012*equilibreFacteur(l,1-side,'rucks'):r==='prudente'?.012:0)+(d==='stricte'?.012:d==='limite'?-.008:0)+(p&&p.side===side&&l.minute-p.minute<=1?(p.lente?-CONSIGNES_POIDS.touche.lente:p.fond?CONSIGNES_POIDS.touche.fond*equilibreFacteur(l,side,'touche'):.05):0)
   +(rel==='relancer'?.022:0)+(f==='montre'?-.012:f==='tout'?poidsFin(l,side).toutAvantage:0)
   // Attaquer leur aile la plus faible : voir AILE_FAIBLE.
   +(c==='aile'?aileEdge(l,side):0)
   // Consignes individuelles et rôles (attaque, ou défense du camp d'en face).
-  +(pilIndiv()?.edge(l,side)??0);
+  +(pilIndiv()?.edge(l,side)??0)
+  // Ballon gardé, contre-attaque sur jeu risqué (EQUILIBRE) : 0 hors des rencontres marquées.
+  +equilibreEdge(l,side);
 }
 // Notre camp (là où « Relance » joue) et fin de match (dès la 70e) pour le côté `side`.
 function enCampPropre(l,side){return side===0?l.territory<50:l.territory>50}
@@ -279,14 +289,18 @@ function aileEcart(l,defenseur){
 // Avantage d'exploitation (avant le coût), à pleine force.
 function aileFaible(l,defenseur){const A=AILE_FAIBLE;return clamp((aileEcart(l,defenseur)-A.seuil)*A.parPoint,0,A.max)}
 // Part de l'effet encore exploitable : pleine au choix de la consigne, `residuel` une fois l'adversaire adapté.
-function aileForce(l,side){const d=side===l.userSide?l.pilotage.depuis?.cible:null,A=AILE_FAIBLE;return Number.isFinite(d)?Math.max(A.residuel,1-(l.minute-d)/A.adaptation):1}
-function aileEdge(l,side){const f=aileForce(l,side);return aileFaible(l,1-side)*f-AILE_FAIBLE.previsible*(1-f)/(1-AILE_FAIBLE.residuel)}
+// Rencontre marquée (EQUILIBRE), consigne du manager : selon la mémoire du banc adverse (usage de « Viser l'aile »),
+// qu'un va-et-vient de la consigne ne remet pas à zéro.
+function aileForce(l,side){
+ if(side===l.userSide&&equilibreRules(l)&&!l.pilotage.equilibre.staff?.cible){const A=AILE_FAIBLE;return Math.max(A.residuel,1-(l.pilotage.equilibre.usage.cible||0)/A.adaptation)}
+ const d=side===l.userSide?l.pilotage.depuis?.cible:null,A=AILE_FAIBLE;return Number.isFinite(d)?Math.max(A.residuel,1-(l.minute-d)/A.adaptation):1}
+function aileEdge(l,side){const f=aileForce(l,side);return aileFaible(l,1-side)*f*equilibreFacteur(l,side,'cible')-AILE_FAIBLE.previsible*(1-f)/(1-AILE_FAIBLE.residuel)}
 // Mètres en plus d'un temps de jeu réussi par `side` (tactical-plans.js, carryGain).
 function pilotageGain(l,side){
  if(!pilotageActif(l))return 0;
- const p=l.pilotage.plateforme,indiv=(pilIndiv()?.gain(l,side)??0)+(p&&p.fond&&p.side===side&&l.minute-p.minute<=1?CONSIGNES_POIDS.touche.metres:0);
- if(pilConsigne(l,side,'cible')!=='aile')return indiv;
- const A=AILE_FAIBLE,f=aileForce(l,side);return indiv+(aileFaible(l,1-side)>0?Math.round(A.metres*f):0);
+ const p=l.pilotage.plateforme,indiv=(pilIndiv()?.gain(l,side)??0)+(p&&p.fond&&p.side===side&&l.minute-p.minute<=1?Math.round(CONSIGNES_POIDS.touche.metres*equilibreFacteur(l,side,'touche')):0);
+ if(pilConsigne(l,side,'cible')!=='aile')return indiv+equilibreMetres(l,side);
+ const A=AILE_FAIBLE,f=aileForce(l,side);return indiv+(aileFaible(l,1-side)>0?Math.round(A.metres*f*equilibreFacteur(l,side,'cible')):0)+equilibreMetres(l,side);
 }
 function pilotageKick(l,side){
  const k=pilConsigne(l,side,'piedJeu'),y=pilConsigne(l,side,'rythme'),rel=enCampPropre(l,side)?pilConsigne(l,side,'relance'):null,f=finDeMatch(l,side);
@@ -298,7 +312,7 @@ function pilotageKickProb(l,side,p){
  if(!pilotageActif(l))return p;
  if(typeof jeuPiedRules!=='function'||!jeuPiedRules(l)||(!CONSIGNES_POIDS.ordinateur.pied&&coteOrdinateur(l,side)))return p*pilotageKick(l,side);
  const P=CONSIGNES_POIDS,k=pilConsigne(l,side,'piedJeu'),y=pilConsigne(l,side,'rythme'),rel=enCampPropre(l,side)?pilConsigne(l,side,'relance'):null,f=finDeMatch(l,side);
- const w=1-(1-(k==='plus'?P.pied.occuper:0))*(1-(rel==='degager'?P.relance.degager:0));
+ const w=1-(1-(k==='plus'?P.pied.occuper*equilibreFacteur(l,side,'piedJeu'):0))*(1-(rel==='degager'?P.relance.degager*equilibreFacteur(l,side,'relance'):0));
  let q=p;
  if(w>0){const zone=jeuPiedZone(l,side),cible=Math.max(JEU_PIED.occupation[zone]*jeuPiedScore(l,side,zone),Math.min(.85,p*P.pied.plan));q=p+w*(cible-p)}
  return q*(k==='moins'?P.pied.garder:1)*(rel==='relancer'?P.relance.relancer:1)*(y==='lent'?1.1:1)*(f==='montre'?.6:f==='tout'?.8:1)*(pilIndiv()?.kick(l,side)??1);
@@ -306,7 +320,7 @@ function pilotageKickProb(l,side,p){
 // Ballon porté après une touche gagnée près de leur ligne : chance d'essai (rugby.js, contestSetPiece).
 function pilotageMaul(l,side,kind){
  if(kind!=='lineout')return 0;const m=pilConsigne(l,side,'maul');
- return (m==='souvent'?.07:m==='jamais'?-.08:0)+(pilIndiv()?.maul(l,side)??0);
+ return (m==='souvent'?.07*equilibreFacteur(l,side,'maul'):m==='jamais'?-.08:0)+(pilIndiv()?.maul(l,side)??0);
 }
 // Distance de leur ligne (m) d'où la touche gagnée tente le ballon porté (rugby.js, contestSetPiece ; 23 m sinon).
 function pilotageMaulZone(l,side,kind){const m=kind==='lineout'?pilConsigne(l,side,'maul'):null;return m==='souvent'||m==='jamais'?CONSIGNES_POIDS.maul.zone[m]:23}
@@ -342,11 +356,119 @@ function pilotageScrumWon(l,side){if(pilConsigne(l,side,'melee')==='vite')l.pilo
 // Coups d'envoi : {distance (facteur), garde (probabilité ajoutée de récupérer le ballon)} pour l'équipe qui botte.
 function pilotageRenvoi(l,team){
  const c=pilConsigne(l,team,'coupsEnvoi');
- return c==='courts'?{distance:.6,garde:.12}:c==='longs'?{distance:1.45,garde:-.07}:{distance:1,garde:0};
+ if(c==='longs'){const e=equilibreFacteur(l,team,'coupsEnvoi');return {distance:e===1?1.45:1+.45*e,garde:-.07}}
+ return c==='courts'?{distance:.6,garde:.12}:{distance:1,garde:0};
 }
 function pilotageLineout(l,side){const t=pilConsigne(l,side,'touche');return (t==='sure'?CONSIGNES_POIDS.touche.sure:t==='risquee'?-.06:0)+(pilIndiv()?.lineout(l,side)??0)}
 // Touche gagnée en fond d'alignement : meilleure plateforme pour l'action suivante ; lancer court « Sûr » : ballon lent.
 function pilotageLineoutWon(l,side){const t=pilConsigne(l,side,'touche');if(t==='risquee')l.pilotage.plateforme={side,minute:l.minute,fond:true};else if(t==='sure')l.pilotage.plateforme={side,minute:l.minute,lente:true}}
+
+// --- Équilibre des consignes (07/12/2026 ; mesure temp/rl27-mesure-b, tests/match-equilibre-consignes.cjs) ---
+// Mesure de départ : chaque réglage seul valait −7 à +6 points de victoires, mais les six meilleurs cumulés (coups
+// d'envoi longs, glissée prudente, aile faible, pénaltouche, rucks contestés, ballon porté) donnaient 73 % de victoires
+// à niveau égal contre tout plan adverse : effets additifs, banc adverse aveugle aux consignes du manager. « Tout
+// tenter » + « Accélérer » + « Relancer » ne coûtaient rien ; « Garder » + « Ralentir » ne gardaient pas le ballon.
+// Rencontres du manager marquées `equilibreVersion` (initPilotage), côté du manager seulement : les bancs de
+// l'ordinateur et les rencontres d'avant gardent leurs règles (facteur 1, ajout 0 : mêmes calculs au bit près), comme
+// les consignes que pose le staff quand le match lui est confié (E.staff, jusqu'à ce que le manager les reprenne).
+// Aucun tirage ajouté : le repérage passe par le hachage du match.
+// - `atouts` : consignes et plan au profit mesuré, du plus fort au plus faible. Rendement décroissant : le premier
+//   atout actif agit en plein, les suivants à `rangs` (le dernier poids vaut pour la suite) ; seule la part favorable
+//   est réduite, les coûts restent entiers.
+// - `contre` : le banc adverse revoit le jeu du manager toutes les 5 minutes (pilotageAdversaire). Un atout en place
+//   et cumule ce qu'il a vu : chaque minute où un atout agit ajoute 1 à sa mémoire (`usage`, equilibreMinute), chaque
+//   minute sans lui en retire `oubli` (le banc oublie lentement : retirer l'atout juste avant une revue ne remet rien
+//   à zéro). Une mémoire d'au moins `delai` minutes fait repérer l'atout avec la probabilité `voit` (hachage) ; son
+//   effet décroît alors en `bascule` minutes jusqu'au `residuel`. Bornes [staff faible, staff fort] interpolées sur
+//   `niveau` (compétence du banc adverse, niveauAdverse). Repéré, un atout le reste pour tout le match, même retiré
+//   puis repris. L'adaptation à l'aile faible (aileForce) suit la même mémoire de « Viser l'aile ».
+//   `penaltouche` : risque ajouté (part non couverte) à la touche sur pénalité « Toujours la touche ».
+// - `risque` : « Accélérer », « Relancer » et « Tout tenter » (actif en fin de match) ; à partir de `seuil`, chaque
+//   consigne risquée en plus du seuil − 1 ajoute `enAvant` de ballons perdus, et chaque ballon perdu ouvre une
+//   contre-attaque adverse (CONTRE, comme une attaque au large) qui gagne en plus `contre` d'avantage (défense
+//   désorganisée par le jeu risqué).
+// - `garder` : « Garder » (jeu au pied) + « Ralentir » : porteurs qui sécurisent le ballon au contact. Ballons perdus
+//   `enAvant`, ballon lâché au plaquage ×`contact` (tactical-plans.js, failedCarryError), temps de jeu réussi plus souvent (`edge` : moins de ballons rendus au plaquage) mais plus court (`metres`)
+//   et moins tranchant près de la ligne (`finition`) : la possession monte, on marque moins vite, l'adversaire a moins
+//   le ballon. (Une durée ajoutée aux actions ne sert à rien : la possession compte les actions jouées.)
+// Valeurs de jeu, étalonnées sur le banc miroir (Top 14, mêmes graines), non mesurées sur le rugby réel.
+var EQUILIBRE_RULES=1;
+const EQUILIBRE=Object.freeze({
+ atouts:Object.freeze([['coupsEnvoi','longs'],['systemeDefense','prudente'],['cible','aile'],['penalites','touch'],['rucks','agressive'],['maul','souvent'],['relance','degager'],['touche','risquee'],['finDeMatch','montre'],['piedJeu','plus']]),
+ rangs:Object.freeze([1,.8,.7,.6,.5,.45]),
+ contre:Object.freeze({niveau:[50,80],delai:[24,10],voit:[.4,.85],bascule:10,residuel:[.65,.3],penaltouche:.12,oubli:.2}),
+ risque:Object.freeze({seuil:2,enAvant:.02,contre:.05}),
+ garder:Object.freeze({enAvant:-.04,contact:.6,edge:.11,metres:-4,finition:-.28})
+});
+function equilibreRules(l){return !!(EQUILIBRE_RULES&&l&&l.equilibreVersion===1&&l.pilotage?.equilibre&&!l.pilotage.cotes&&l.userSide>=0&&pilotageActif(l))}
+// Valeur actuelle d'un axe d'atout du manager (plan de jeu compris ; fin de match : seulement une fois active). Une
+// consigne posée par le staff quand le match lui est confié ne compte pas (règles d'avant, comme les bancs de l'ordinateur).
+function equilibreValeur(l,axe){
+ const u=l.userSide;
+ if(l.pilotage.equilibre.staff?.[axe])return null;
+ return axe==='systemeDefense'?(l.defences?.[u]||'equilibre'):axe==='penalites'?(l.penaltyPolicies?.[u]||'auto'):axe==='finDeMatch'?finDeMatch(l,u):l.pilotage.consignes[axe];
+}
+function equilibreActifs(l){return EQUILIBRE.atouts.filter(([axe,v])=>equilibreValeur(l,axe)===v).map(([axe])=>axe)}
+// Part de l'effet favorable de l'atout `axe` encore acquise par `side` : 1 hors des rencontres marquées, pour
+// l'ordinateur et pour un axe qui n'est pas un atout actif.
+function equilibreFacteur(l,side,axe){
+ if(!equilibreRules(l)||side!==l.userSide)return 1;
+ const actifs=equilibreActifs(l),i=actifs.indexOf(axe);if(i<0)return 1;
+ const R=EQUILIBRE.rangs,v=EQUILIBRE.atouts.find(a=>a[0]===axe)[1],c=l.pilotage.equilibre.contres[axe+'='+v];
+ const rang=R[Math.min(i,R.length-1)];
+ if(!c)return rang;
+ const t=Math.max(0,Math.min(1,(l.minute-c.minute)/EQUILIBRE.contre.bascule));
+ return rang*(1-t*(1-c.residuel));
+}
+// Revue du banc adverse (toutes les 5 minutes) : il voit, ou pas encore, ce que le manager exploite.
+function equilibreRevue(l){
+ if(!equilibreRules(l)||!l.pilotage.adversaire||!l.worldContext)return;
+ const E=l.pilotage.equilibre,C=EQUILIBRE.contre,niveau=Number(l.pilotage.adversaire.niveau)||60;
+ const t=Math.max(0,Math.min(1,(niveau-C.niveau[0])/(C.niveau[1]-C.niveau[0]))),entre=([a,b])=>a+(b-a)*t;
+ const delai=entre(C.delai),voit=entre(C.voit),residuel=entre(C.residuel);
+ for(const [axe,v] of EQUILIBRE.atouts){
+  const cle=axe+'='+v;
+  if(E.contres[cle]||(E.usage[axe]||0)<delai)continue;
+  if((pilotageHash('equilibre|'+l.worldContext.id+'|'+l.minute+'|'+cle)%1000)/1000<voit)E.contres[cle]={minute:l.minute,residuel:Math.round(residuel*1000)/1000};
+ }
+}
+// Mémoire du banc adverse, chaque minute jouée : +1 pour un atout qui agit (fin de match : seulement une fois
+// active ; consigne du staff : rien), −`oubli` sinon, jamais sous 0.
+function equilibreMinute(l){
+ if(!equilibreRules(l))return;
+ const U=l.pilotage.equilibre.usage,o=EQUILIBRE.contre.oubli;
+ for(const [axe,v] of EQUILIBRE.atouts){const u=U[axe]||0;if(equilibreValeur(l,axe)===v)U[axe]=u+1;else if(u>0)U[axe]=Math.max(0,Math.round((u-o)*1000)/1000)}
+}
+// Poids du ballon gardé (effets et coûts, c'est un style de jeu entier) : rangé après les autres atouts actifs, seul il
+// agit en plein.
+function equilibreGardePoids(l){const R=EQUILIBRE.rangs;return R[Math.min(equilibreActifs(l).length,R.length-1)]}
+// Consignes risquées du manager en place (0 hors des rencontres marquées).
+function equilibreRisque(l,side){
+ if(!equilibreRules(l)||side!==l.userSide)return 0;
+ return (equilibreValeur(l,'rythme')==='rapide'?1:0)+(equilibreValeur(l,'relance')==='relancer'?1:0)+(equilibreValeur(l,'finDeMatch')==='tout'?1:0);
+}
+function equilibreContre(l,perdant){return equilibreRisque(l,perdant)>=EQUILIBRE.risque.seuil}
+function equilibreGarde(l,side){return equilibreRules(l)&&side===l.userSide&&equilibreValeur(l,'piedJeu')==='moins'&&equilibreValeur(l,'rythme')==='lent'}
+function equilibreEnAvant(l,side){
+ if(!equilibreRules(l)||side!==l.userSide)return 0;
+ const n=equilibreRisque(l,side),R=EQUILIBRE.risque;
+ return (n>=R.seuil?R.enAvant*(n-R.seuil+1):0)+(equilibreGarde(l,side)?EQUILIBRE.garder.enAvant*equilibreGardePoids(l):0);
+}
+// Avantage d'attaque de `side` : ballon gardé (manager), ou contre-attaque sur un ballon perdu par le jeu risqué du manager.
+function equilibreEdge(l,side){
+ if(!equilibreRules(l))return 0;
+ if(side===l.userSide)return equilibreGarde(l,side)?EQUILIBRE.garder.edge*equilibreGardePoids(l):0;
+ return l.contre&&l.contre.side===side&&l.contre.minute===l.minute-1&&l.possession===side&&equilibreContre(l,1-side)?EQUILIBRE.risque.contre:0;
+}
+// Ballon gardé : finition près de la ligne (tactical-plans.js, tacticalFinishAdjustment) et mètres par temps de jeu réussi.
+function equilibreFinition(l,side){return equilibreGarde(l,side)?EQUILIBRE.garder.finition*equilibreGardePoids(l):0}
+function equilibreMetres(l,side){return equilibreGarde(l,side)?Math.round(EQUILIBRE.garder.metres*equilibreGardePoids(l)):0}
+function equilibreContact(l,side){return equilibreGarde(l,side)?1-(1-EQUILIBRE.garder.contact)*equilibreGardePoids(l):1}
+// Touche sur pénalité « Toujours la touche » : risque ajouté selon la part de l'atout qui n'est plus acquise.
+function equilibrePenaltouche(l,side){
+ if(!equilibreRules(l)||side!==l.userSide)return 0;
+ const f=equilibreFacteur(l,side,'penalites');return f<1?-(1-f)*EQUILIBRE.contre.penaltouche:0;
+}
 
 // Bonus d'attribut d'un joueur du club joué selon son état (causerie) et le cri de la touche en cours.
 // Lu à chaque geste : cache par état et par cri.
@@ -714,6 +836,8 @@ function pilotageAdversaire(l){
  const o=1-l.userSide,recent=adv.releve||pilotageReleve(l,o),maintenant=pilotageReleve(l,o);
  adv.releve=maintenant;
  reglesDuStaff(l,o,l.pilotage.consignesAdverses,adv.niveau,'adverse|'+l.worldContext.id+'|',recent,maintenant,(axe,v)=>setConsigneAdverse(l,axe,v));
+ // Rencontres marquées : il lit aussi le jeu du manager (EQUILIBRE).
+ equilibreRevue(l);
 }
 
 // --- Matchs entre deux clubs de l'ordinateur (demande de Léo, 19/11/2026) ---
@@ -752,6 +876,7 @@ function pilotageApresMinute(l){
  const adv=l.pilotage.adversaire,u=l.userSide;
  if(!adv.causeries?.pre)causerieAdverse(l,'pre',contexteDuBanc(l,u,'pre'),'moteur');
  if(!adv.causeries?.half&&miTempsPassee(l))causerieAdverse(l,'half',contexteDuBanc(l,u,'half'),'moteur');
+ equilibreMinute(l);
  pilotageAdversaire(l);
 }
 // --- Moral individuel en match (revue FM27 de Léo, 22/11/2026) ---
