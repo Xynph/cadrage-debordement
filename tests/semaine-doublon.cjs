@@ -179,6 +179,22 @@ test('choix du staff : aucun maillot vide tant qu’un joueur peut le porter, un
  }
 });
 
+test('retour : un choix « XV » ou « Banc » n’est jamais chassé par le suivant ni par « Suivre le staff »', () => {
+ const h = world();
+ // Deux deuxièmes ligne reviennent : un seul maillot de leur poste sur le banc (19).
+ const ids = JSON.parse(h.run(`JSON.stringify((()=>{const gone=S.clubs[S.club].players.filter(p=>p.fam===2&&!p.injury&&!p.suspension).slice(0,3).map(p=>p.id);
+  S.national.career.callups.push({nation:'FRA',competitionId:'nations-championship-2026',from:shift(today,-14),through:shift(today,-1),playerIds:gone});
+  const on=new Set(gone);S.lineup=S.lineup.map(x=>on.has(x)?null:x);S.reserves=S.reserves.map(x=>on.has(x)?null:x);
+  return gone;})())`));
+ const banc = () => JSON.parse(h.run('JSON.stringify(S.reserves)'));
+ h.command('doublon_retour', { playerId: ids[0], choix: 'banc' });
+ h.command('doublon_retour', { playerId: ids[1], choix: 'banc' });
+ assert.ok(banc().includes(ids[0]) && banc().includes(ids[1]), 'les deux restent au banc');
+ h.command('doublon_retour', { staff: true });
+ assert.ok(banc().includes(ids[0]) && banc().includes(ids[1]), '« Suivre le staff » respecte les deux choix');
+ assert.doesNotThrow(() => h.run('validateCareer(S)'));
+});
+
 test('minutes recalculées à l’identique d’international-native.cjs', () => {
  const source = fs.readFileSync(path.join(__dirname, '../native/engine/international-native.cjs'), 'utf8');
  const empreinte = /const empreinte = (text => \{[^\n]*\});/.exec(source)[1];

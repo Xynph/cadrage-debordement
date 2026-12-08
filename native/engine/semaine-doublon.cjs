@@ -255,9 +255,12 @@ function factory(){
  // peut tenir dont l'occupant a le niveau le plus bas (titulaires pour « xv », remplaçants pour « banc »).
  function placer(s,p,choix){
   const club=s.clubs[s.club],byId=new Map(club.players.map(q=>[q.id,q])),slots=sheet(s),now=slots.indexOf(p.id);
+  // Les autres revenus déjà répartis : « XV » et « Banc » gardent leur maillot, « Repos » ne revient pas boucher un trou.
+  const repartis=retours(s).filter(r=>r.id!==p.id&&r.choix!==null);
+  const gardes=new Set(repartis.filter(r=>r.choix!=='repos').map(r=>r.id)),auRepos=repartis.filter(r=>r.choix==='repos').map(r=>r.id);
   if(choix==='repos'){
    if(now<0)return;
-   const f=nextFixture(s),pris=new Set(slots.filter(Boolean));
+   const f=nextFixture(s),pris=new Set([...slots.filter(Boolean),...auRepos]);
    const option=optionsPour(s,{date:f?.date},now,pris)[0];
    setSlot(s,now,option?option.id:null);return;
   }
@@ -265,12 +268,12 @@ function factory(){
   check(apte(s,p,prochaineDate(s)),p.name+' n’est pas disponible');
   const range=choix==='xv'?[0,15]:[15,23];
   if(now>=range[0]&&now<range[1])return;
-  const avant=(st(s)?.relais||[]).filter(r=>r.sortant===p.id).map(r=>r.slot).find(k=>k>=range[0]&&k<range[1]&&eligibleAt(p,k));
+  const avant=(st(s)?.relais||[]).filter(r=>r.sortant===p.id).map(r=>r.slot).find(k=>k>=range[0]&&k<range[1]&&eligibleAt(p,k)&&!gardes.has(slots[k]));
   let slot=avant;
   if(slot===undefined){
    let best=null;
    for(let k=range[0];k<range[1];k++){
-    if(!eligibleAt(p,k))continue;
+    if(!eligibleAt(p,k)||gardes.has(slots[k]))continue;
     const q=slots[k]?byId.get(slots[k]):null,rank=(naturel(p,k)?0:1000)+(q?niveau(q):-1);
     if(!best||rank<best.rank)best={k,rank};
    }
