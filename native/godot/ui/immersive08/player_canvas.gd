@@ -148,13 +148,9 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 			_sources(D.panel(page,Rect2(1514,top,734,520),"REPÈRES DE DÉPART","info","","FullPlayerSources"),app,player)
 			D.photo(page,"scouting",Rect2(1514,top+536,734,270))
 		6:
-			# Blessures en cours et passées (idée FM27 n° 36), dernier test de reprise à droite.
+			# Planche anatomique (choix 28 C de Léo, 07/12/2026) : blessures reliées au corps, reprise à droite.
 			FicheBlessures.construire(D.panel(page,Rect2(0,top,1670,HAUTEUR-top-50),"BLESSURES","heart","","PlayerInjuryHistory"),app,player)
-			var test := D.panel(page,Rect2(1686,top,562,330),"TEST DE REPRISE","heart","","PlayerReturnTest")
-			if not FicheBlessures.test_reprise(test,app,player):
-				test.queue_free()
-				D.photo(page,"medical-recovery",Rect2(1686,top,562,330))
-			else: D.photo(page,"medical-recovery",Rect2(1686,top+346,562,HAUTEUR-top-50-346))
+			FicheBlessures.colonne(page,app,player,Rect2(1686,top,562,HAUTEUR-top-50))
 	# Plus de pied « nom · 18 / 36 · tri » (04/12/2026) : il répétait la ligne de navigation de l'en-tête et passait sous
 	# « Espace Continuer » à 1280 × 720.
 	return page

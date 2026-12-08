@@ -284,7 +284,7 @@ func dates_commotion(id: String) -> void:
 	app.add_child(carte)
 	load("res://ui/immersive08/fiche_blessures.gd").construire(carte, app, p)
 	var duree := carte.find_child("FicheBlessuresDuree1", true, false) as Label
-	check(duree != null and duree.text == "retour 04/10", "Historique des blessures : date du protocole (%s)" % (duree.text if duree != null else "absente"))
+	check(duree != null and duree.text.ends_with("retour 04/10") and not duree.text.contains("sem."), "Historique des blessures : date du protocole (%s)" % (duree.text if duree != null else "absente"))
 	carte.queue_free()
 	var preparation: Control = load("res://ui/immersive08/preparation_xv.gd").new()
 	var remarque := str(preparation._remarque(p, "")[0])
