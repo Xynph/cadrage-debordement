@@ -238,7 +238,6 @@ var _equipe_pleine := true
 var etat_force := ""
 
 ## Survol d'une pastille : la mini-fiche pour un de nos joueurs ; « n° · poste · nom » en infobulle pour un adversaire.
-var _ancre_pastille: Control
 
 ## Légende des chiffres clés : notre club (carré plein) à gauche, l'adversaire (carré vide) à droite.
 var _legende_cle := ""

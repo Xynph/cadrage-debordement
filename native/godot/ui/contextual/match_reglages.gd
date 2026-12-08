@@ -6,6 +6,7 @@ extends Control
 
 signal retour
 
+const SonPrefs := preload("res://audio/sound_preferences.gd")
 const Charte = preload("res://ui/charte.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const FocusLater = preload("res://ui/focus_later.gd")
@@ -100,6 +101,7 @@ func monter(application: Control, echelle_hud: float, minute_arret: int, bandeau
 	profile = app.get("user_preferences")
 	son = app.soundscape.preferences if is_instance_valid(app.soundscape) else null
 	onglet = clampi(int(app.management_ui.get("reglages_onglet", 0)), 0, ONGLETS.size() - 1)
+	if ONGLETS[onglet][1] == "son" and SonPrefs.coupe(): onglet = 0
 	_voile()
 	panneau = PanelContainer.new()
 	panneau.name = "MatchReglagesPanel"
@@ -252,6 +254,7 @@ func _remplir() -> void:
 		_garnir(bouton, ONGLETS[i][1], ONGLETS[i][0], ENCRE if choisi else GRIS)
 		_habiller(bouton, Charte.CREME if choisi else Color(0, 0, 0, 0), Charte.CREME if choisi else Color(1, 1, 1, .08), Color(0, 0, 0, 0))
 		_barre.add_child(bouton)
+		if ONGLETS[i][1] == "son" and SonPrefs.coupe(): bouton.visible = false
 	if profile == null:
 		_corps.add_child(_texte("Réglages indisponibles", Charte.TITRE_GRAS, m(20, 18), Charte.PERTE))
 	else:
@@ -277,8 +280,9 @@ func _regler(cle: String, valeur: Variant) -> void:
 # --- Onglets -------------------------------------------------------------------------------------
 
 func _confort() -> void:
-	_groupe("Son", "son", BLEU)
-	_volume(_ligne("Volume général", "son", BLEU), "PreferencesVolume", int(profile.data.volume), BLEU, func(v: int): profile.set_value("volume", v))
+	if not SonPrefs.coupe():
+		_groupe("Son", "son", BLEU)
+		_volume(_ligne("Volume général", "son", BLEU), "PreferencesVolume", int(profile.data.volume), BLEU, func(v: int): profile.set_value("volume", v))
 	_groupe("Caméra et accessibilité", "camera", VIOLET)
 	var calme := bool(profile.data.reduced_motion)
 	var cameras := _segments(_ligne("Caméra", "camera", VIOLET), "PreferencesCamera", ["TV", "Vue de dessus", "Action"],

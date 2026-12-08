@@ -297,11 +297,6 @@ static func _echapper(texte: String) -> String:
 func _mini_fiche():
 	return load("res://ui/immersive08/mini_fiche.gd")
 
-func _survol_joueur(id: String, ancre: Control) -> void:
-	var fiche: Control = _mini_fiche().montrer(app, id, "squad", ancre)
-	# La mini-fiche se pose sur l'application : au-dessus de la scène du match (z 100).
-	if fiche != null: fiche.z_index = 200
-
 ## Id de l'un de `joueurs` dont le nom est `nom` (« Eddie WHITWORTH » : casse ignorée), sinon d'après le seul nom de
 ## famille s'il n'appartient qu'à un joueur ; "" si personne (adversaire : pas de fiche complète).
 static func joueur_par_nom(nom: String, joueurs: Array) -> String:

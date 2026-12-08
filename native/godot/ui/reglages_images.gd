@@ -5,6 +5,7 @@ extends RefCounted
 ## ui/preferences_dialog.gd (gardé pour l'Accueil, la fenêtre et le match) et mêmes noms de commandes.
 ## Toutes les mesures sont des unités du gabarit 2560 × 1440 (C.px).
 ## Exemple : `app.body.add_child(Reglages.page(app, app.user_preferences))`.
+const SonPrefs := preload("res://audio/sound_preferences.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
@@ -137,7 +138,11 @@ static func page(app: Control, profile: RefCounted) -> Control:
 	C.fill(haut, true, 1.18)
 	bandes.add_child(haut)
 	_bande_son(haut, profile, son, majs, rafraichir)
-	haut.add_child(_filet_vertical(0))
+	var apres_son := _filet_vertical(0)
+	haut.add_child(apres_son)
+	if SonPrefs.coupe():
+		(haut.get_child(0) as Control).visible = false
+		apres_son.visible = false
 	_bande_continuer(haut, app, profile, majs, regler)
 	bandes.add_child(C.rule())
 	_bande_image(bandes, app, profile, majs, regler)

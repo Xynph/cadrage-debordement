@@ -99,10 +99,6 @@ func lier_nom_bandeau(etiquette: Label, nom: String) -> void:
 			if clic != null and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT and not cible.is_empty():
 				etiquette.accept_event()
 				ouvrir_joueur(cible))
-		etiquette.mouse_entered.connect(func():
-			var cible := str(etiquette.get_meta("joueur_id", ""))
-			if not cible.is_empty(): _survol_joueur(cible, etiquette))
-		etiquette.mouse_exited.connect(func(): _mini_fiche().cacher(app, etiquette))
 	var lie := not id.is_empty()
 	etiquette.mouse_filter = Control.MOUSE_FILTER_STOP if lie else Control.MOUSE_FILTER_IGNORE
 	etiquette.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if lie else Control.CURSOR_ARROW

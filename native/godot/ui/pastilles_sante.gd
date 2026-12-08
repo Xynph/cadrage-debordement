@@ -30,7 +30,6 @@ const ETATS := {
 }
 const ENCRE_PASTILLE := Color("0b1517")
 const FENETRE := "FenetreSante"
-const PLATEAU := "SantePlateau"
 const SOURIS := "SanteSouris"
 ## Au-delà de ce déplacement entre l'appui et le relâchement, ce n'est plus un clic (seuil du glisser de Godot).
 const SEUIL_CLIC := 10.0
@@ -196,7 +195,7 @@ static func _receveur(ligne: Control, data: Variant) -> Control:
 		n = n.get_parent()
 	return null
 
-## Case « INFO » d'une ligne (`zone` en unités, dans `parent`) : pile au repos, plateau au survol, clic = petite fenêtre.
+## Case « INFO » d'une ligne (`zone` en unités, dans `parent`) : pile au repos, clic = petite fenêtre (rien au survol).
 ## Sans état, rien n'est posé. Le clic reste dans la case (la ligne ne s'ouvre pas).
 static func poser(app: Control, parent: Control, zone: Rect2, joueur: Dictionary) -> Button:
 	var liste := etats(app, joueur)
@@ -222,7 +221,6 @@ static func poser(app: Control, parent: Control, zone: Rect2, joueur: Dictionary
 		dos.name = "SanteDos_" + liste[i]
 		dos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pastille(bouton, x, y, liste[0], "SanteDevant")
-	bouton.mouse_entered.connect(func(): deployer(app, bouton, joueur))
 	bouton.pressed.connect(func(): _clic(app, joueur, bouton))
 	return bouton
 
@@ -247,115 +245,12 @@ static func une(app: Control, parent: Control, x: float, y: float, joueur: Dicti
 	bouton.pressed.connect(func(): _clic(app, joueur, bouton))
 	return bouton
 
-# ---------------------------------------------------------------- plateau déployé
-
-static func plateau(app: Control) -> Control:
-	var n := app.get_node_or_null(PLATEAU) as Control
-	return n if n != null and not n.is_queued_for_deletion() else null
-
-static func replier(app: Control) -> void:
-	var n := plateau(app)
-	if n == null: return
-	n.name = PLATEAU + "Ferme"
-	n.hide()
-	n.queue_free()
+# ---------------------------------------------------------------- petite fenêtre
 
 ## Rectangle à l'écran d'un contrôle (échelle comprise), dans le repère de l'application.
 static func _zone_dans(app: Control, controle: Control) -> Rect2:
 	var t := app.get_global_transform().affine_inverse() * controle.get_global_transform()
 	return Rect2(t.origin, controle.size * t.get_scale())
-
-## Pastilles côte à côte par-dessus la case ; le mot de la pastille visée au-dessus (la première par défaut).
-static func deployer(app: Control, case_: Button, joueur: Dictionary) -> Control:
-	if plateau(app) != null and plateau(app).get_meta("case", null) == case_: return plateau(app)
-	if _tenue(app): return null
-	replier(app)
-	if fenetre(app) != null or not case_.is_inside_tree() or case_.get_viewport().gui_is_dragging(): return null
-	var liste := etats(app, joueur)
-	if liste.is_empty(): return null
-	var zone := _zone_dans(app, case_)
-	var t := taille()
-	var ecart := 5.0
-	var largeur := liste.size() * t.x + (liste.size() - 1) * ecart + 12.0
-	var hauteur := t.y + 10.0
-	var fond := Plateau.new()
-	fond.name = PLATEAU
-	fond.app = app
-	fond.set_meta("case", case_)
-	fond.z_index = 60
-	var boite := C.box(ENCRE_PASTILLE, Color("8a9a9c"), Charte.RAYON_PETIT, 0)
-	boite.set_border_width_all(1)
-	fond.add_theme_stylebox_override("panel", boite)
-	fond.mouse_filter = Control.MOUSE_FILTER_STOP
-	app.add_child(fond)
-	# Le plateau recouvre la case : un glisser commencé sur lui part de la même ligne.
-	var ligne := case_.get_parent() as Control
-	relayer(fond, ligne)
-	fond.size = Vector2(largeur, hauteur) * C.density
-	fond.position = Vector2(clampf(zone.position.x + 2.0, 4.0, app.size.x - fond.size.x - 4.0), zone.get_center().y - fond.size.y / 2.0)
-	var bulle := Panel.new()
-	bulle.name = "SanteBulle"
-	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bulle.add_theme_stylebox_override("panel", C.box(Color("f2ecdc"), Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
-	var libelle := Label.new()
-	libelle.name = "Mot"
-	libelle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	libelle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	libelle.add_theme_font_override("font", Charte.TITRE_GRAS)
-	libelle.add_theme_font_size_override("font_size", C.font_px(20))
-	libelle.add_theme_color_override("font_color", ENCRE_PASTILLE)
-	libelle.add_theme_constant_override("shadow_offset_x", 0)
-	libelle.add_theme_constant_override("shadow_offset_y", 0)
-	bulle.add_child(libelle)
-	var nommer := func(cle: String, centre: float):
-		libelle.text = mot(cle)
-		var l := libelle.get_theme_font("font").get_string_size(libelle.text, HORIZONTAL_ALIGNMENT_LEFT, -1, libelle.get_theme_font_size("font_size")).x + 18.0 * C.density
-		var h := libelle.get_theme_font_size("font_size") + 10.0 * C.density
-		bulle.size = Vector2(l, h)
-		libelle.size = bulle.size
-		# Au-dessus du plateau, sinon dessous, toujours dans l'écran.
-		var y := -h - 4.0
-		if fond.position.y + y < 2.0: y = fond.size.y + 4.0
-		bulle.position = Vector2(clampf(centre - l / 2.0, 2.0 - fond.position.x, app.size.x - fond.position.x - l - 2.0), y)
-	for i in liste.size():
-		var cle: String = liste[i]
-		var x := 6.0 + i * (t.x + ecart)
-		var item := Button.new()
-		item.name = "SanteEtat_" + cle
-		_bouton_nu(item)
-		item.focus_mode = Control.FOCUS_NONE
-		item.accessibility_name = mot(cle)
-		fond.add_child(item)
-		D.place(item, Rect2(x, 5.0, t.x, t.y))
-		relayer(item, ligne)
-		pastille(item, 0, 0, cle)
-		var centre := (x + t.x / 2.0) * C.density
-		item.mouse_entered.connect(func(): nommer.call(cle, centre))
-		item.pressed.connect(func(): _clic(app, joueur, case_))
-	fond.add_child(bulle)
-	nommer.call(liste[0], (6.0 + t.x / 2.0) * C.density)
-	return fond
-
-## Le plateau se replie dès que la souris quitte la case et le plateau, ou que la case disparaît.
-class Plateau extends Panel:
-	var app: Control
-	## Dernière position reçue de la souris (repère de la fenêtre de jeu).
-	var souris := Vector2(-1, -1)
-	## Un glisser commence : le plateau s'efface pour laisser voir et recevoir les lignes dessous.
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_DRAG_BEGIN: (func(): load("res://ui/pastilles_sante.gd").replier(app)).call_deferred()
-	func _input(event: InputEvent) -> void:
-		if event is InputEventMouse: souris = (event as InputEventMouse).position
-	func _process(_delta: float) -> void:
-		var case_: Variant = get_meta("case", null)
-		if not is_instance_valid(case_) or not (case_ as Control).is_visible_in_tree() or (case_ as Control).is_queued_for_deletion():
-			load("res://ui/pastilles_sante.gd").replier(app)
-			return
-		if get_meta("tenu", false) or souris.x < 0 or load("res://ui/pastilles_sante.gd")._tenue(app): return
-		if not get_global_rect().grow(2.0).has_point(souris) and not (case_ as Control).get_global_rect().has_point(souris):
-			load("res://ui/pastilles_sante.gd").replier(app)
-
-# ---------------------------------------------------------------- petite fenêtre
 
 static func fenetre(app: Control) -> Control:
 	var n := app.get_node_or_null(FENETRE) as Control
@@ -396,7 +291,6 @@ static func _retour_selection(app: Control, id: String) -> String:
 
 ## Petite fenêtre à côté de `ancre` : ✕, Échap ou un clic ailleurs la ferme.
 static func ouvrir(app: Control, joueur: Dictionary, ancre: Control) -> Control:
-	replier(app)
 	fermer(app)
 	var liste := etats(app, joueur)
 	if liste.is_empty() or not is_instance_valid(ancre): return null

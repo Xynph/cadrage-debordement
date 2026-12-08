@@ -299,11 +299,9 @@ func run() -> void:
 	check(etroit == issue_seule, "Coup de pied très serré : l'issue seule : " + etroit)
 	var notre: Dictionary = app.model.squad[0]
 	var riche: RichTextLabel = lignes[0][1]
-	view._survol_joueur(str(notre.id), riche)
+	riche.meta_hover_started.emit(str(notre.id))
 	await settle(2)
-	var mini := app.get_node_or_null("MiniFicheJoueur")
-	check(mini != null and mini.visible and fenetres().is_empty(), "Survol d'un nom : mini-fiche posée dans le jeu, pas une fenêtre")
-	view._mini_fiche().cacher(app)
+	check(app.get_node_or_null("MiniFicheJoueur") == null and fenetres().is_empty(), "Survol d'un nom : rien ne s'ouvre")
 
 	# 3. Un seul aplat doré dans l'écran : « Valider la journée » (action principale). Texte doré, contours et focus permis.
 	var mes_noeuds: Array = [bandeau, view.play, view.get("indice_menu"), journal_panneau, view.get("_meteo_boite"), view.barre_commandes, view.drawer, view.regie.bandeau, view.regie.mention]

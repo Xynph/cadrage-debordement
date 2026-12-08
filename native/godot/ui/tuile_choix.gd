@@ -84,6 +84,8 @@ static func pastille(texte: String, couleur: Color = Charte.GRIS_VERT, icone: St
 ## Repère « i » : le mode d'emploi ou la règle reste derrière, en info-bulle (jamais en phrase à l'écran).
 static func info(detail: String) -> Control:
 	var rond := PanelContainer.new()
+	# Sans infobulle au survol (Léo, 08/12/2026), ce « i » n'ouvrirait rien : il ne se montre plus.
+	rond.visible = false
 	var style := C.box(Color.TRANSPARENT, Charte.IVOIRE_3, Charte.RAYON_PILULE, 0)
 	style.content_margin_left = C.px(9); style.content_margin_right = C.px(9)
 	style.content_margin_top = 0; style.content_margin_bottom = 0
