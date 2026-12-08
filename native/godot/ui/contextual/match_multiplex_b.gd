@@ -343,7 +343,9 @@ func _poser_courses(j: Dictionary, hauteur: float) -> void:
 	var blocs := decouper(classement.size(), hote._zones_journee if hote._zones_journee is Array else [], nous)
 	var lignes := 0
 	for bl: Dictionary in blocs: lignes += int(bl.a) - int(bl.de) + 1
-	var fixe := blocs.size() * (u(46) + u(30) + u(8)) + maxi(0, blocs.size() - 1) * u(12)
+	var nb_traits := 0
+	for bl: Dictionary in blocs: nb_traits += (bl.lignes as Array).size()
+	var fixe := blocs.size() * (u(46) + u(30) + u(8)) + maxi(0, blocs.size() - 1) * u(12) + nb_traits * maxi(2, u(3))
 	var haut_ligne := clampf((hauteur - fixe) / maxf(1.0, lignes), float(u(30)), float(u(58)))
 	var matchs := _matchs_par_club(j)
 	var faits: Array = j.get("faits", []) if j.get("faits") is Array else []
@@ -495,13 +497,13 @@ func _ligne(r: Dictionary, index: int, hauteur: float, matchs: Dictionary, faits
 
 ## Trait pointillé de la limite d'une zone, à sa couleur.
 func _pointilles(couleur: Color) -> Control:
-	var trait := Pointilles.new()
-	trait.name = "MatchMultiplexBLimite"
-	trait.couleur = couleur
-	trait.epaisseur = maxf(2.0, u(3))
-	trait.custom_minimum_size.y = maxi(2, u(3))
-	trait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return trait
+	var limite := Pointilles.new()
+	limite.name = "MatchMultiplexBLimite"
+	limite.couleur = couleur
+	limite.epaisseur = maxf(2.0, u(3))
+	limite.custom_minimum_size.y = maxi(2, u(3))
+	limite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return limite
 
 class Pointilles extends Control:
 	var couleur := Color.WHITE

@@ -198,7 +198,7 @@ func run() -> void:
 	await settle(10)
 	check(multiplex(view) == null and surface() == view and between.is_visible_in_tree(), "« Retour au terrain » : retour au match")
 	# 4. Menu « Plus » → « Autres matchs et classement en direct », puis Échap.
-	var plus := between.find_child("MatchBetweenMore", true, false) as MenuButton
+	var plus := view.find_child("MatchBetweenMore", true, false) as MenuButton
 	check(plus != null, "menu « Plus »")
 	if plus != null:
 		await cliquer(plus)
