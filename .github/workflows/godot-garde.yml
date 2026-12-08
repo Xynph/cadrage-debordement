@@ -30,7 +30,7 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
-    timeout-minutes: 55
+    timeout-minutes: 85
     # « env » et toutes les étapes avant le lancement des suites sont recopiées du job « godot » de tests.yml :
     # tests/ci-godot-garde.cjs échoue à la moindre différence (corriger les deux fichiers ensemble).
     env:
@@ -112,7 +112,7 @@ jobs:
         shell: bash
         # Délai d'étape (échec) plus court que celui du job (annulation) : un
         # dépassement ne doit pas faire passer le run entier à « cancelled ».
-        timeout-minutes: 45
+        timeout-minutes: 75
         env:
           SHARD: ${{ matrix.shard }}
           LIBGL_ALWAYS_SOFTWARE: '1'

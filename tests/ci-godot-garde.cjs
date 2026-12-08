@@ -216,7 +216,7 @@ for (const reglage of [/^    runs-on: .*$/m, /^    timeout-minutes: .*$/m, /^   
 }
 const lancement = job => job.slice(job.indexOf(LANCEMENT));
 const cadre = job => ({
-  entete: lancement(job).split('\n        env:\n')[0], // nom, shell, délai de 45 min
+  entete: lancement(job).split('\n        env:\n')[0], // nom, shell, délai de 75 min
   rendu: lancement(job).match(/^          (?:LIBGL_ALWAYS_SOFTWARE|GALLIUM_DRIVER): .*$/gm),
   ecran: lancement(job).match(/xvfb-run [^\n]*/)[0],
   etapes: job.match(/^      - .*$/gm)
