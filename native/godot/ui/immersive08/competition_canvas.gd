@@ -203,14 +203,19 @@ func _rencontre() -> bool:
 		return false
 	if request.get("depuis_calendrier", false): mode = "calendar"
 	elif mode in ["monde", "revue"] and not request.get("depuis_onglet", false): mode = "league"
-	var calque := _fenetre_rencontre(fixture)
-	calque.move_to_front.call_deferred()
+	_poser_fenetre(fixture)
 	# La fenêtre vit avec sa page : un changement d'écran la retire.
-	var suivie: WeakRef = weakref(calque)
 	tree_exiting.connect(func():
-		var reste: Variant = suivie.get_ref()
+		var reste: Variant = _suivie.get_ref()
 		if reste != null: (reste as Node).queue_free())
 	return true
+
+var _suivie: WeakRef
+
+func _poser_fenetre(fixture: Dictionary) -> void:
+	var calque := _fenetre_rencontre(fixture)
+	_suivie = weakref(calque)
+	calque.move_to_front.call_deferred()
 
 func _sous_page() -> bool:
 	var request: Variant = app.management_ui.get("competition_page")
@@ -350,7 +355,7 @@ func _fenetre_rencontre(fixture: Dictionary) -> Control:
 	var gagnant: Variant = _fixture_winner(fixture) if joue else null
 	return FenetreRencontre.construire(app, {
 		"calque": FENETRE, "cadre": "CompetitionFixtureDetails", "croix": "CompetitionPageBack", "match": "CompetitionFixtureContenu",
-		"fermer": _fermer_page, "meta": {"entity_kind": "fixture", "entity_id": str(fixture.get("id", ""))},
+		"fermer": _fermer_page, "refaire": _refaire.bind(fixture), "meta": {"entity_kind": "fixture", "entity_id": str(fixture.get("id", ""))},
 		"comp_nom": nom_competition, "couleur_comp": CompetitionTag.couleur(competition_id, app.model),
 		"logo": CompetitionTag.logo(competition_id, app.model), "phase": phase, "boutons": boutons, "actions": actions,
 		"dom": cotes[0], "ext": cotes[1], "joue": joue, "score": score if score is Array else [],
@@ -361,6 +366,11 @@ func _fenetre_rencontre(fixture: Dictionary) -> Control:
 		"pastilles": func(flux: HFlowContainer):
 			if gagnant != null and identities.has(gagnant): flux.add_child(Visuel._puce("Vainqueur : " + G.club_name(identities[gagnant]), Charte.GAIN, "check", 18)),
 	})
+
+## Taille de l'écran changée : la fenêtre est recomposée.
+func _refaire(fixture: Dictionary) -> void:
+	if get_meta(&"superposee", false): superposer(app, str(fixture.get("id", "")))
+	else: _poser_fenetre(fixture)
 
 ## Lien de la fenêtre vers une entité (date, compétition) : un clic change d'écran.
 func _nav_lien(caption: String, target: Dictionary, id: String, icone: String) -> Button:

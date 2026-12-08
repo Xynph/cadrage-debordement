@@ -719,7 +719,7 @@ static func _detail(app: Control, r: Dictionary) -> void:
 		boutons.append(k)
 	FenetreRencontre.construire(app, {
 		"calque": "AgendaFenetre", "cadre": "AgendaFenetreCadre", "croix": "AgendaFenetreFermer", "match": "AgendaDetailMatch",
-		"flux": "AgendaDetailPastilles", "fermer": func(): _fermer(app),
+		"flux": "AgendaDetailPastilles", "fermer": func(): _fermer(app), "refaire": func(): _detail(app, r),
 		"comp_nom": str(r.comp_nom), "couleur_comp": r.couleur, "logo": CompetitionTag.logo(str(r.comp_cle), app.model), "phase": str(r.phase),
 		"boutons": boutons, "dom": _cote_fenetre(app, r, r.dom, true), "ext": _cote_fenetre(app, r, r.ext, false),
 		"joue": bool(r.joue), "score": score, "attente": _heure_ou_vs(r), "code": str(r.code), "tries": tries,

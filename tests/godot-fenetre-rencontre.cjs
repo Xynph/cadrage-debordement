@@ -21,6 +21,6 @@ test('Fenêtre d’une rencontre : frise, statistiques, rien d’inventé, sans 
     if (result.error) throw result.error;
     assert.equal(result.status, 0, output.slice(-6000));
     assert.match(output, /FENETRE RENCONTRE : \d+ contrôles ; 0 échec/);
-    assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error/);
+    assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error|is_inside_tree/);
   } finally { fs.rmSync(profile, { recursive: true, force: true }); }
 });

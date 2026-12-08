@@ -82,6 +82,52 @@ func ouvrir(d: Dictionary) -> Control:
 func compte(calque: Control, motif: String) -> int:
 	return calque.find_children(motif, "", true, false).size()
 
+## Sous le nom du club : chaque essai garde sa minute, ou compte dans le « +N ».
+func minutes_en_tete(label: String, calque: Control, attendu: int) -> void:
+	var total := 0
+	var sans_minute: Array[String] = []
+	for ligne: Label in calque.find_children("RencontreEssai_*", "", true, false):
+		if ligne.text.begins_with("+"): total += int(ligne.text)
+		elif ligne.text.ends_with("'"): total += 1
+		else: sans_minute.append(ligne.text)
+	check(total == attendu and sans_minute.is_empty(), label + " : %d essais comptés sur %d sous le club, sans minute : %s" % [total, attendu, sans_minute])
+
+func taille_ecran(taille: Vector2i) -> void:
+	root.size = taille
+	root.content_scale_size = taille
+	await settle(8)
+
+## Écran redimensionné fenêtre ouverte : recomposée à la bonne taille, ou refermée si l'appelant ne sait pas la refaire.
+func redimensionnement() -> void:
+	await taille_ecran(Vector2i(1920, 1080))
+	var d := donnees(true)
+	d.refaire = func(): Fenetre.construire(app, d)
+	await ouvrir(d)
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		await taille_ecran(taille)
+		var calque := app.get_node_or_null("EssaiFenetre") as Control
+		var label := "redimensionnée en %d × %d" % [taille.x, taille.y]
+		check(calque != null, label + " : toujours ouverte")
+		if calque == null: return
+		verifier(label, calque)
+		var cadre := (calque.find_child("EssaiCadre", true, false) as Control).get_global_rect()
+		check(cadre.get_center().distance_to(app.get_viewport_rect().size / 2.0) < 30.0 and cadre.size.x > taille.x * .55, label + " : centrée et à sa taille " + str(cadre))
+	d.erase("refaire")
+	await ouvrir(d)
+	fermetures = 0
+	await taille_ecran(Vector2i(1920, 1080))
+	check(fermetures == 1, "Sans recomposition possible, l'écran redimensionné la ferme")
+	# Lien cliqué dans la fenêtre : la page d'origine part avant le retour du clavier (aucune erreur du moteur).
+	Fenetre.retirer(app, "EssaiFenetre")
+	var origine := Button.new()
+	app.add_child(origine)
+	origine.grab_focus()
+	await ouvrir(donnees(true))
+	Fenetre.retirer(app, "EssaiFenetre")
+	app.remove_child(origine)
+	await settle()
+	origine.free()
+
 func run() -> void:
 	Fenetre = load("res://ui/fenetre_rencontre.gd")
 	if Fenetre == null or not Fenetre.can_instantiate():
@@ -111,6 +157,15 @@ func run() -> void:
 		fleuve.essais = range(13).map(func(i: int): return {"minute": 3 + i * 6, "side": 0, "nom": "Julien Pelletier", "joueur": {"id": "q%d" % i, "name": "Julien Pelletier", "age": 25}})
 		calque = await ouvrir(fleuve)
 		verifier(label + " treize essais d'un camp", calque)
+		minutes_en_tete(label, calque, 13)
+		# Nom composé long, 13 essais : jamais coupé ni abrégé, et aucune minute perdue sous le nom du club.
+		var compose := "Jean-Baptiste PELLEGRINI-ARNOULD"
+		fleuve.essais = range(13).map(func(i: int): return {"minute": 3 + i * 6, "side": 0, "nom": compose, "joueur": {"id": "r%d" % i, "name": compose, "age": 25}})
+		calque = await ouvrir(fleuve)
+		verifier(label + " treize essais, nom composé", calque)
+		minutes_en_tete(label + " nom composé", calque, 13)
+		var abreges: Array = calque.find_children("RencontreMarqueur_*", "", true, false).map(func(l: Label): return l.text).filter(func(t: String): return t.ends_with("."))
+		check(abreges.is_empty() and calque.z_index >= 10, label + " : nom entier sur la frise, fenêtre au-dessus des (i) " + str(abreges.slice(0, 3)))
 		var sans_essais := donnees(false)
 		sans_essais.essais = []
 		calque = await ouvrir(sans_essais)
@@ -126,6 +181,8 @@ func run() -> void:
 		verifier(label + " à jouer", calque)
 		check(calque.find_child("RencontreAttente", true, false) != null and calque.find_child("EssaiPreparer", true, false) != null and calque.find_child("RencontreStats", true, false) == null, label + " : match à jouer, son action et aucun chiffre")
 		(calque.find_child("EssaiCroix", true, false) as Button).pressed.emit()
+		Fenetre.retirer(app, "EssaiFenetre")
 	check(fermetures == 3, "La croix ferme la fenêtre")
+	await redimensionnement()
 	print("FENETRE RENCONTRE : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	quit(0 if failures.is_empty() else 1)
