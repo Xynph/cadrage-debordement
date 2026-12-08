@@ -1,0 +1,341 @@
+extends SceneTree
+## Bureau C2 (choix de Léo du 08/12/2026, « C2 mais remets l'image de fond ») : quatre colonnes, grand terrain du XV,
+## une page sans défilement ni texte coupé de 2560 × 1440 à 1280 × 720 (noms longs compris), corps de 12 px réels au
+## moins, cibles de 24 px, chaque élément cliquable ouvre SA destination, le survol se voit (ligne allumée, anneau et
+## étiquette de destination sur le terrain), et les états de carrière : premiers pas, jour de match, match en cours,
+## après un match, sans prochain match, intersaison, amical. Vraie interface Godot + vrai moteur, carrière Monde.
+const Charte = preload("res://ui/charte.gd")
+const Canvas = preload("res://ui/immersive08/office_canvas.gd")
+const ContextualFlow = preload("helpers/contextual_flow.gd")
+const TAILLES := [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1440, 900), Vector2i(1280, 720)]
+const NOM_CLUB_LONG := "Olympique Universitaire de Saint-Barthélemy-d'Anjou-sur-Loire"
+const NOM_JOUEUR_LONG := "Maximilien-Alexandre Delacroix-Vandenberghe"
+var app: Control
+var failures: Array[String] = []
+var checks := 0
+
+func _initialize() -> void:
+	if OS.get_environment("CD_GODOT_DATA_DIR").is_empty():
+		quit(2)
+		return
+	call_deferred("run")
+
+func check(value: bool, message: String) -> void:
+	checks += 1
+	if not value:
+		failures.append(message)
+		printerr("FAIL: ", message)
+
+func settle() -> void:
+	for frame in 10: await process_frame
+
+func wait_model(id: String) -> void:
+	var deadline := Time.get_ticks_msec() + 30000
+	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < deadline: await process_frame
+	app.timer.stop()
+	check(not app.waiting and not app.model.is_empty() and app.bridge.last_response_ok, "Réponse du vrai moteur " + id)
+	await settle()
+
+func page() -> Control:
+	return app.find_child("ImmersiveOffice", true, false) as Control
+
+func bureau() -> void:
+	app.management_ui.erase("fiche_joueur")
+	app.set_meta("immersive08_full_player", false)
+	app._navigate("Bureau")
+	await settle()
+	if is_instance_valid(app.coach) and app.coach.has_method("close") and app.coach.expanded: app.coach.close()
+	if is_instance_valid(app.coach): app.coach.fermer_bulle()
+	await settle()
+
+func boutons() -> Array[Button]:
+	var liste: Array[Button] = []
+	if page() == null: return liste
+	for b: Node in page().find_children("*", "Button", true, false):
+		var bouton := b as Button
+		if bouton.is_visible_in_tree() and not bouton.disabled: liste.append(bouton)
+	return liste
+
+# ------------------------------------------------------------------------------------------------------------------
+# Mise en page : une page, rien hors de l'écran, aucun texte coupé, 12 px réels, cibles de 24 px.
+# ------------------------------------------------------------------------------------------------------------------
+
+## Même règle que le tour des écrans (tools/ecrans-filmes/visite.gd) : libellé plus large que sa place, lignes masquées.
+static func texte_coupe(l: Label) -> bool:
+	if l.size.x < 4.0 or l.text.strip_edges().is_empty(): return false
+	if l.autowrap_mode != TextServer.AUTOWRAP_OFF: return l.get_line_count() > l.get_visible_line_count()
+	if not l.clip_text and l.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING: return false
+	var police: Font = l.get_theme_font("font")
+	if police == null: return false
+	var style: StyleBox = l.get_theme_stylebox("normal")
+	var marge := style.get_minimum_size().x if style != null else 0.0
+	var texte := l.text.to_upper() if l.uppercase else l.text
+	return police.get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x - marge + 1.0
+
+## Texte réellement plus large que la carte qui le porte (débordement sans coupe).
+static func texte_hors_carte(l: Label, carte: Control) -> bool:
+	if carte == null or l.text.strip_edges().is_empty(): return false
+	return not carte.get_global_rect().grow(2.0).encloses(l.get_global_rect())
+
+func carte_de(c: Control) -> Control:
+	# Le bloc (enfant direct de la page) : les pastilles et étiquettes internes ne comptent pas comme cartes.
+	var n: Node = c
+	while n != null and n.get_parent() != page(): n = n.get_parent()
+	return n as Control if n is Panel and n != c else null
+
+func mise_en_page(nom: String) -> void:
+	await bureau()
+	check(page() != null, "%s : Bureau affiché" % nom)
+	if page() == null: return
+	var barre: VScrollBar = app.body_scroll.get_v_scroll_bar()
+	check(barre.max_value - barre.page <= 1.0, "%s : la page tient sans défiler (%.0f / %.0f)" % [nom, barre.max_value, barre.page])
+	var vue: Rect2 = app.body_scroll.get_global_rect().grow(1.0)
+	var hors: Array[String] = []
+	var coupes: Array[String] = []
+	var petits: Array[String] = []
+	for n: Node in page().find_children("*", "Control", true, false):
+		var c := n as Control
+		if not c.is_visible_in_tree() or c.size.x < 1.0 or c.size.y < 1.0: continue
+		if not vue.encloses(c.get_global_rect()): hors.append("%s %s" % [c.name, c.get_global_rect()])
+		if c is Label:
+			var l := c as Label
+			if texte_coupe(l) or texte_hors_carte(l, carte_de(l)): coupes.append("%s « %s »" % [l.name, l.text.left(50)])
+			var px := l.get_theme_font_size("font_size") * l.get_global_transform_with_canvas().get_scale().y
+			if not l.text.strip_edges().is_empty() and px < 11.9: petits.append("%s « %s » %.1f px" % [l.name, l.text.left(30), px])
+	check(hors.is_empty(), "%s : rien hors de l'écran %s (%d) %s" % [nom, vue, hors.size(), str(hors.slice(0, 5))])
+	check(coupes.is_empty(), "%s : aucun texte coupé ni hors de sa carte (%d) %s" % [nom, coupes.size(), str(coupes.slice(0, 5))])
+	check(petits.is_empty(), "%s : textes de 12 px réels au moins (%d) %s" % [nom, petits.size(), str(petits.slice(0, 5))])
+	var etroits: Array[String] = []
+	for b in boutons():
+		var cote := b.size * b.get_global_transform_with_canvas().get_scale()
+		if minf(cote.x, cote.y) < 23.5: etroits.append("%s %.0f×%.0f" % [b.name, cote.x, cote.y])
+	check(etroits.is_empty(), "%s : cibles de 24 px au moins (%d) %s" % [nom, etroits.size(), str(etroits.slice(0, 5))])
+	for id in ["OfficeAcces", "OfficeJournal", "OfficeXv", "OfficeStandings", "OfficeCalendar", "OfficeFixture", "OfficeGroup"]:
+		check(page().find_child(id, true, false) != null, "%s : bloc %s présent" % [nom, id])
+	# Blocs qui se chevauchent : jamais.
+	var blocs: Array[Control] = []
+	for n: Node in page().get_children():
+		if n is Panel and str(n.name).begins_with("Office") and (n as Control).visible: blocs.append(n as Control)
+	for i in blocs.size():
+		for j in range(i + 1, blocs.size()):
+			check(not blocs[i].get_global_rect().grow(-1.0).intersects(blocs[j].get_global_rect().grow(-1.0)), "%s : %s et %s ne se chevauchent pas" % [nom, blocs[i].name, blocs[j].name])
+
+func toutes_tailles(etat: String) -> void:
+	for taille: Vector2i in TAILLES:
+		root.size = taille
+		await settle()
+		await mise_en_page("%s %dx%d" % [etat, taille.x, taille.y])
+	root.size = Vector2i(1920, 1080)
+	await settle()
+
+# ------------------------------------------------------------------------------------------------------------------
+# Destinations : chaque élément cliquable ouvre la sienne.
+# ------------------------------------------------------------------------------------------------------------------
+
+## Joueur attendu derrière une case du terrain ou du banc (numéro = place + 1), sinon "".
+func joueur_du_numero(numero: int) -> String:
+	for place: Dictionary in Canvas.feuille(app.model):
+		if int(place.numero) == numero: return str(place.joueur.get("id", ""))
+	return ""
+
+## [route attendue, joueur attendu ("" : pas de fiche ; "*" : une fiche quelconque)] ; route "*" : tout autre écran.
+func destination(nom: String) -> Array:
+	var fixes := {"OfficeJournalPorte": "Réception", "OfficeActualitesPorte": "Classements", "OfficeBudgetPorte": "Finances",
+		"OfficeXvPorte": "Composition", "OfficeXvPlanDeJeu": "Plan de jeu", "OfficePreparationAction": "Préparation",
+		"OfficeStandingsPorte": "Classements", "OfficeCalendarPorte": "Calendrier", "OfficeMesJoueursPorte": "Effectif",
+		"OfficeFixturePorte": "Calendrier", "OfficeCalendarAction": "Calendrier", "OfficeStandingsAction": "Classements",
+		"OfficeLiveOpen": "Match", "OfficeGroupPorte": "Effectif", "OfficeTrainingPorte": "Préparation", "OfficeClubPorte": "Club",
+		"OfficeClubRecrutement": "Recrutement", "OfficeClubOffres": "Recrutement", "OfficeClubContrats": "Effectif",
+		"OfficeClubDirection": "Club", "OfficeClubVestiaire": "Vestiaire", "OfficeClubFormation": "Formation", "OfficeClubSelections": "Sélections"}
+	if fixes.has(nom): return [fixes[nom], ""]
+	if nom.begins_with("OfficeAcces"): return [nom.trim_prefix("OfficeAcces"), ""]
+	if nom.begins_with("OfficeJournalMessage"): return ["Réception", ""]
+	if nom.begins_with("OfficeActu"): return ["Classements", ""]
+	if nom.begins_with("OfficeBudget"): return ["Finances", ""]
+	if nom.begins_with("OfficeJourSeance"): return ["Préparation", ""]
+	if nom.begins_with("OfficeXvJoueur"): return ["Effectif", joueur_du_numero(int(nom.trim_prefix("OfficeXvJoueur")))]
+	if nom.begins_with("OfficeXvBanc"): return ["Effectif", joueur_du_numero(int(nom.trim_prefix("OfficeXvBanc")))]
+	if nom.begins_with("OfficeStat") or nom.begins_with("OfficeInfirmerie"): return ["Effectif", "*"]
+	if nom.begins_with("OfficeStandingRow_") or nom.begins_with("OfficeCalendrier") or nom in ["OfficeOpponentFileAction", "OfficeOpponentForm"]: return ["*", ""]
+	return []
+
+func destinations(etat: String) -> void:
+	await bureau()
+	var noms: Array[String] = []
+	for b in boutons(): noms.append(str(b.name))
+	check(noms.size() >= 30, "%s : le Bureau est très cliquable (%d éléments)" % [etat, noms.size()])
+	for nom in noms:
+		if nom.begins_with("GabiPremiersPas"): continue
+		var attendu := destination(nom)
+		check(not attendu.is_empty(), "%s : « %s » a une destination connue" % [etat, nom])
+		if attendu.is_empty(): continue
+		await bureau()
+		var bouton := page().find_child(nom, true, false) as Button if page() != null else null
+		if bouton == null or not bouton.is_visible_in_tree(): continue
+		app.selected_player = ""
+		bouton.pressed.emit()
+		await settle()
+		var route := str(app.route)
+		if str(attendu[0]) == "*": check(route != "Bureau", "%s : « %s » ouvre un autre écran (%s)" % [etat, nom, route])
+		else: check(route == str(attendu[0]), "%s : « %s » ouvre %s (ouvert : %s)" % [etat, nom, attendu[0], route])
+		var joueur := str(attendu[1])
+		if joueur == "*": check(not str(app.selected_player).is_empty() and app.get_meta("immersive08_full_player", false), "%s : « %s » ouvre une fiche de joueur" % [etat, nom])
+		elif not joueur.is_empty(): check(str(app.selected_player) == joueur and app.get_meta("immersive08_full_player", false), "%s : « %s » ouvre la fiche de son joueur (%s / %s)" % [etat, nom, app.selected_player, joueur])
+		check(root.find_children("*", "Window", true, false).filter(func(w: Node): return (w as Window).visible).is_empty(), "%s : « %s » n'ouvre aucune fenêtre" % [etat, nom])
+
+# ------------------------------------------------------------------------------------------------------------------
+# Survol : la ligne s'allume ; sur le terrain, anneau et étiquette « Fiche de … ».
+# ------------------------------------------------------------------------------------------------------------------
+
+func souris(position: Vector2) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = root.get_final_transform() * position
+	ev.global_position = ev.position
+	root.push_input(ev)
+	await process_frame
+	await process_frame
+
+func survols(etat: String) -> void:
+	await bureau()
+	var vus := 0
+	for b in boutons():
+		if str(b.name).begins_with("GabiPremiersPas"): continue
+		await souris(b.get_global_rect().get_center())
+		check(b.is_hovered(), "%s : survol de « %s » reconnu" % [etat, b.name])
+		if str(b.name).begins_with("OfficeXvJoueur"):
+			var numero := str(b.name).trim_prefix("OfficeXvJoueur")
+			var anneau := page().find_child("OfficeXvSurvol" + numero, true, false) as Control
+			var tag := page().find_child("OfficeXvDestination" + numero, true, false) as Control
+			check(anneau != null and anneau.visible and tag != null and tag.visible, "%s : survol du n° %s : anneau et destination visibles" % [etat, numero])
+			if tag != null:
+				var texte := tag.find_children("*", "Label", true, false)
+				check(not texte.is_empty() and str((texte[0] as Label).text).begins_with("Fiche de "), "%s : étiquette de destination « Fiche de … » au n° %s" % [etat, numero])
+				check(app.body_scroll.get_global_rect().grow(1.0).encloses(tag.get_global_rect()), "%s : étiquette du n° %s entière à l'écran" % [etat, numero])
+		else:
+			var style := b.get_theme_stylebox("hover") as StyleBoxFlat
+			var normal := b.get_theme_stylebox("normal") as StyleBoxFlat
+			check(style != null and normal != null and (style.bg_color != normal.bg_color or style.border_color != normal.border_color), "%s : « %s » s'allume au survol" % [etat, b.name])
+		vus += 1
+	await souris(Vector2(2, 2))
+	for anneau: Node in page().find_children("OfficeXvSurvol*", "Control", true, false):
+		check(not (anneau as Control).visible, "%s : anneau %s éteint quand la souris s'en va" % [etat, anneau.name])
+	check(vus >= 30, "%s : survols vérifiés (%d)" % [etat, vus])
+	# Aucune mini-fiche au survol d'un nom (règle de Léo, 25/11).
+	check(app.find_child("MiniFiche*", true, false) == null, "%s : aucune mini-fiche au survol" % etat)
+
+# ------------------------------------------------------------------------------------------------------------------
+# États dessinés à partir d'une copie du modèle (le moteur n'est pas modifié) : noms longs, sans prochain match,
+# intersaison, amical. Le modèle réel est remis après chaque état.
+# ------------------------------------------------------------------------------------------------------------------
+
+func avec_modele(etat: String, modifier: Callable, controle: Callable = Callable()) -> void:
+	var reel: Dictionary = app.model
+	var copie: Dictionary = reel.duplicate(true)
+	modifier.call(copie)
+	app.model = copie
+	await toutes_tailles(etat)
+	if controle.is_valid(): await controle.call()
+	app.model = reel
+	await bureau()
+
+func noms_longs(m: Dictionary) -> void:
+	for p: Dictionary in m.get("squad", []): p.name = NOM_JOUEUR_LONG
+	for league: Dictionary in m.get("leagues", []):
+		for row: Dictionary in league.get("rows", []): row.name = NOM_CLUB_LONG
+	for f: Dictionary in m.get("calendar", []):
+		for cote in ["home", "away"]:
+			if f.get(cote) is Dictionary and f[cote].get("id") != m.get("club", {}).get("id"): f[cote].name = NOM_CLUB_LONG
+	if m.get("next") is Dictionary:
+		for cote in ["home", "away"]:
+			if m.next.get(cote) is Dictionary and m.next[cote].get("id") != m.get("club", {}).get("id"): m.next[cote].name = NOM_CLUB_LONG
+	for message: Dictionary in m.get("messages", []): message.subject = "Point complet sur la préparation physique de l'effectif et les échéances du mois"
+
+func sans_prochain_match(m: Dictionary) -> void:
+	m.next = {}
+	m.live = {}
+	for f: Dictionary in m.get("calendar", []): f.played = true
+
+func intersaison(m: Dictionary) -> void:
+	m.next = {}
+	m.live = {}
+	m.calendar = []
+	if m.get("calendarPlanning") is Dictionary: m.calendarPlanning.sessions = []
+
+func amical(m: Dictionary) -> void:
+	if not m.get("next") is Dictionary or m.next.is_empty(): return
+	m.next.competitionId = "amical"
+	m.next.numero = 1
+	m.next.total = 3
+	for f: Dictionary in m.get("calendar", []):
+		if f.get("id") == m.next.get("id"):
+			f.competitionId = "amical"
+			f.numero = 1
+			f.total = 3
+
+func controle_amical() -> void:
+	await bureau()
+	var date := page().find_child("OfficeFixtureDate", true, false) as Label if page() != null else null
+	var texte := load("res://ui/competition_tag.gd").texte("amical", app.model) as String
+	check(date != null and date.text.begins_with(texte), "Amical : le prochain adversaire est marqué « %s » (%s)" % [texte, date.text if date != null else "absent"])
+
+func controle_sans_match() -> void:
+	await bureau()
+	check(page().find_child("OfficePreparationAction", true, false) == null, "Sans prochain match : pas de porte d'avant-match")
+	check(page().find_child("OfficeCalendarAction", true, false) != null, "Sans prochain match : le bloc adversaire mène au calendrier")
+	await destinations("Sans prochain match")
+
+# ------------------------------------------------------------------------------------------------------------------
+
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	await wait_model("snapshot initial")
+	check(app._command("new_career", {"club": 0, "mode": "world-champ"}), "Commande publique new_career")
+	await wait_model("new_career")
+	var maximize := Callable(app, "_keep_filled_display")
+	if root.size_changed.is_connected(maximize): root.size_changed.disconnect(maximize)
+	if root.focus_entered.is_connected(maximize): root.focus_entered.disconnect(maximize)
+	root.mode = Window.MODE_WINDOWED
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	await bureau()
+	# 1. Début de carrière : la carte des premiers pas de Gabi est en tête.
+	check(app.coach.premiers_pas_visibles() and page().find_child("GabiPremiersPasCarte", true, false) != null, "Début de carrière : carte des premiers pas en tête du Bureau")
+	await toutes_tailles("Premiers pas")
+	await destinations("Premiers pas")
+	await survols("Premiers pas")
+	root.size = Vector2i(1280, 720)
+	await settle()
+	await destinations("Premiers pas 1280x720")
+	await survols("Premiers pas 1280x720")
+	root.size = Vector2i(1920, 1080)
+	await settle()
+	# 2. Noms longs, sans prochain match, intersaison, amical (copies du modèle).
+	await avec_modele("Noms longs", noms_longs)
+	await avec_modele("Sans prochain match", sans_prochain_match, controle_sans_match)
+	await avec_modele("Intersaison", intersaison)
+	await avec_modele("Amical", amical, controle_amical)
+	# 3. Jour de match (porte d'avant-match), puis match en cours, puis après le match.
+	check(await ContextualFlow.prepare_match_day(app, self, check), "Jour du premier match atteint")
+	await bureau()
+	check(page().find_child("OfficePreparationAction", true, false) != null, "Jour de match : porte d'avant-match présente")
+	await toutes_tailles("Jour de match")
+	await destinations("Jour de match")
+	if await ContextualFlow.command_wait(app, self, check, "auto_lineup") and await ContextualFlow.command_wait(app, self, check, "begin_match"):
+		await bureau()
+		if app.route == "Bureau" and page() != null:
+			check(page().find_child("OfficeLiveOpen", true, false) != null and page().find_child("OfficeLiveScore", true, false) != null, "Match en cours : score en direct et accès au match")
+			await toutes_tailles("Match en cours")
+			await destinations("Match en cours")
+		else:
+			print("BUREAU C2 : match en cours, le Bureau n'est pas accessible (route %s) : état non dessiné" % app.route)
+		if await ContextualFlow.command_wait(app, self, check, "delegate") and app.model.get("live") is Dictionary and not app.model.live.is_empty():
+			await ContextualFlow.command_wait(app, self, check, "finish_round")
+		await ContextualFlow.settle_club_meetings(app, self, check)
+		await toutes_tailles("Après le match")
+		await destinations("Après le match")
+	print("BUREAU C2 : ", checks, " contrôles ; ", failures.size(), " échec(s)")
+	app.bridge.stop()
+	app.queue_free()
+	await settle()
+	quit(0 if failures.is_empty() else 1)

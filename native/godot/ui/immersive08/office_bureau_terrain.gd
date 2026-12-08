@@ -76,24 +76,56 @@ static func _pelouse(card: Panel, r: Rect2) -> void:
 	for f: float in [.08, .3, .5, .7, .92]:
 		D.line(fond, Vector2(0, r.size.y * f), Vector2(r.size.x, r.size.y * f), Color(Charte.CREME, .18 if f != .5 else .3), 2 if f == .5 else 1)
 
-## Un titulaire : rond numéroté (couleur d'état), nom sur étiquette sombre, note · condition ; survol cerclé + destination.
+## Pastille aux couleurs de notre club (choix de Léo du 08/12/2026) : fond = couleur du club (sa deuxième si la première
+## est dorée, l'or restant à Continuer), encre claire ou sombre selon le contraste, liseré de la deuxième couleur, ou
+## crème / nuit si la pastille se confond avec la pelouse. {fond, encre, liseré}.
+static func pastille_club(model: Dictionary) -> Dictionary:
+	var identite := G.identity(model.get("club", {}))
+	var fond := IdentiteClub.primary(identite)
+	var second := IdentiteClub.secondary(identite, fond)
+	if Charte._proche_de_l_or(fond) and not Charte._proche_de_l_or(second):
+		var t := fond
+		fond = second
+		second = t
+	var encre := Charte.IVOIRE if Charte.contraste(Charte.IVOIRE, fond) >= Charte.contraste(Charte.NUIT, fond) else Charte.NUIT
+	var lisere := second
+	if Charte.contraste(lisere, fond) < 1.6: lisere = encre
+	if minf(Charte.contraste(fond, Charte.PELOUSE), Charte.contraste(fond, Charte.PELOUSE_2)) < 1.8 and minf(Charte.contraste(lisere, Charte.PELOUSE), Charte.contraste(lisere, Charte.PELOUSE_2)) < 1.8:
+		lisere = Charte.CREME if fond.get_luminance() < .45 else Charte.NUIT
+	return {"fond": fond, "encre": encre, "lisere": lisere}
+
+## Un titulaire : pastille numérotée aux couleurs du club (blessé ou absent : pastille éteinte et signe rouge ✚ / !),
+## nom sur étiquette sombre, note · condition (le % seul porte la fatigue) ; survol cerclé + destination.
 static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float, nom_max: float, place: Dictionary) -> void:
 	var p: Dictionary = place.joueur
 	var numero := str(place.numero)
 	var etat := etat_joueur(p)
-	var fond := Charte.IVOIRE if etat == "" else couleur_etat(etat)
-	if p.is_empty(): fond = Charte.PANNEAU_3
+	var couleurs := pastille_club(app.model)
+	var fond: Color = couleurs.fond
+	var encre: Color = couleurs.encre
+	if p.is_empty() or etat == "blesse":
+		fond = Charte.PANNEAU_3
+		encre = Charte.IVOIRE_2
 	var cx := haut_centre.x
 	var top := haut_centre.y
-	var rond := D.rect(card, Rect2(cx - d / 2.0, top, d, d), fond, 999)
+	var rond := D.rect(card, Rect2(cx - d / 2.0, top, d, d), fond, 999, couleurs.lisere if not p.is_empty() and etat != "blesse" else Charte.IVOIRE_3)
 	rond.name = "OfficeXvNumero" + numero
-	_t(rond, d / 2.0, d / 2.0 + asc(fz(22), 800) * .36, numero, 22, Charte.PANNEAU if etat != "blesse" and not p.is_empty() else Charte.IVOIRE, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
+	var style_rond := rond.get_theme_stylebox("panel") as StyleBoxFlat
+	if style_rond != null: style_rond.set_border_width_all(maxi(2, C.px(3)))
+	_t(rond, d / 2.0, d / 2.0 + asc(fz(22), 800) * .36, numero, 22, encre, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
+	if etat == "blesse":
+		# Signe d'absence (forme, pas seulement couleur) : rond rouge à croix blanche (blessé) ou « ! » (suspendu, sélection).
+		var s := maxf(d * .46, 20.0)
+		var signe := D.rect(card, Rect2(cx + d / 2.0 - s * .7, top - s * .3, s, s), ROUGE, 999, Charte.IVOIRE)
+		signe.name = "OfficeXvAbsent" + numero
+		var croix := absence(p).begins_with("✚")
+		_t(signe, s / 2.0, s / 2.0 + asc(15, 800) * .36, "✚" if croix else "!", 15, Charte.IVOIRE, 800, s, HORIZONTAL_ALIGNMENT_CENTER)
 	var nom := _nom_court(str(p.get("name", ""))) if not p.is_empty() else TIRET
 	var nom_w := minf(lw(nom, 19, 800) + 14.0, nom_max)
 	var ny := top + d + 2.0
 	var etiquette := D.rect(card, Rect2(cx - nom_w / 2.0, ny, nom_w, lh(19, 800)), ETIQUETTE, 5)
 	etiquette.name = "OfficeXvNom" + numero
-	_t(card, cx, ny + asc(19, 800), nom, 19, couleur_etat(etat) if etat != "" else Charte.IVOIRE, 800, nom_w - 14.0, HORIZONTAL_ALIGNMENT_CENTER)
+	_t(card, cx, ny + asc(19, 800), nom, 19, Charte.IVOIRE_2 if etat == "blesse" else Charte.IVOIRE, 800, nom_w - 14.0, HORIZONTAL_ALIGNMENT_CENTER)
 	var sous := absence(p) if etat == "blesse" else (texte_note(note_saison(app.model, str(p.get("id", "")))) + "  " + condition(p) if not p.is_empty() else "")
 	if not sous.is_empty():
 		var sw := lw(sous, 15, 700) + 10.0
@@ -145,7 +177,7 @@ static func _remplacant(card: Panel, app: Control, r: Rect2, place: Dictionary) 
 	var dw := lw(droite_txt, 17) + 4.0 if not droite_txt.is_empty() else 0.0
 	var nw := lw(numero, 18, 800) + 8.0
 	_t(card, r.position.x + 8.0, base, numero, 18, Charte.IVOIRE_3, 800, nw)
-	_t(card, r.position.x + 8.0 + nw, base, nom, 18, couleur_etat(etat), 800, r.size.x - 24.0 - nw - dw)
+	_t(card, r.position.x + 8.0 + nw, base, nom, 18, ROUGE if etat == "blesse" else Charte.IVOIRE, 800, r.size.x - 24.0 - nw - dw)
 	if dw > 0.0: _t(card, r.end.x - 8.0, base, droite_txt, 17, ROUGE if etat == "blesse" else Charte.IVOIRE_2, 700, dw, HORIZONTAL_ALIGNMENT_RIGHT)
 
 ## Porte en pied du XV : libellé, valeur, flèche ; la ligne s'allume au survol.

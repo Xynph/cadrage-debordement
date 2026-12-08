@@ -35,6 +35,12 @@ static func _acces(page: Control, app: Control, r: Rect2) -> void:
 			_ligne(rangee, Rect2(x, 4.0, largeur, r.size.y - 8.0), func(): app._navigate(route), "OfficeAcces" + route.validate_node_name(), str(e[0]))
 		_t(rangee, x + 16.0, (r.size.y - lh(19)) / 2.0 + asc(19), str(e[0]), 19, Charte.IVOIRE if actif else Charte.IVOIRE_2, 800, largeur - 30.0)
 		x += largeur + 6.0
+	# « Mon carnet → » (#1397, demande de Léo) : le carnet de carrière garde son entrée au Bureau, à droite de la rangée.
+	var carnet_w := lw("Mon carnet →", 19, 800) + 24.0
+	if x + carnet_w <= r.size.x:
+		var lien := _ligne(rangee, Rect2(r.size.x - carnet_w, 4.0, carnet_w, r.size.y - 8.0), func(): Office.open_notebook(app), "OpenCoachNotebook", "Mon carnet")
+		lien.tooltip_text = "Mon carnet"
+		_t(rangee, r.size.x - 12.0, (r.size.y - lh(19)) / 2.0 + asc(19), "Mon carnet →", 19, ACCENT, 800, carnet_w - 20.0, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # ---------------------------------------------------------------------------------------------------------
 # Classement
@@ -243,7 +249,8 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var nom := _t(card, x, haut + asc(24, 800), G.club_name(adv), 24, Charte.IVOIRE, 800, w - 24 - x)
 	nom.name = "OfficeScheduledOpponent"
 	var quand := P.fixture_date(next)
-	var detail := " · ".join([quand, lieu].filter(func(t: String): return not t.is_empty()))
+	var amical := CompetitionTag.texte("amical", app.model) if str(next.get("competitionId", "")) == "amical" else ""
+	var detail := " · ".join([amical, quand, lieu].filter(func(t: String): return not t.is_empty()))
 	_t(card, x, haut + lh(24, 800) + asc(15, 600), detail, 15, Charte.IVOIRE_2, 600, w - 24 - x).name = "OfficeFixtureDate"
 	y += bloc + 4.0
 	var row := _ligne_club(app.model, adv.get("id"))
