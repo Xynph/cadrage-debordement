@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
-test('Observer la préparation : filtres, portraits, petite fenêtre du joueur et plans du staff', {
+test('Observer la préparation : filtres, charge, priorité et plans du staff', {
   skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent',
 }, () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-training-room-'));

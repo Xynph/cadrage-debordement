@@ -1003,6 +1003,7 @@
       "tests/godot-tirage-ceremonie.cjs": 700,
       "tests/godot-fiche-blessures-planche.cjs": 298,
       "tests/godot-entrainement-groupes.cjs": 50,
+      "tests/godot-observer-entrainement.cjs": 45,
       "tests/godot-training-month.cjs": 25,
       "tests/godot-training-room-clicks.cjs": 25,
       "tests/godot-training-week-clicks.cjs": 40,
