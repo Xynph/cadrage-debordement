@@ -831,18 +831,13 @@ func reception() -> void:
 	await settle()
 	check(app.route == "Effectif", "L'alerte contrat ouvre l'effectif réel")
 
-## Menu « Sujet » (archives, états rares) : même effet qu'un choix dans la liste déroulante.
+## Favoris, archives : leur pastille au-dessus de la liste.
 func choose_subject(prefix: String) -> void:
-	var menu := app.find_child("InboxSubject", true, false) as OptionButton
-	check(menu != null, "Menu Sujet disponible : " + prefix)
-	if menu == null: return
-	for index in menu.item_count:
-		if not menu.is_item_separator(index) and menu.get_item_text(index).begins_with(prefix):
-			menu.select(index)
-			menu.item_selected.emit(index)
-			await settle()
-			return
-	check(false, "Entrée de menu Sujet introuvable : " + prefix)
+	var chip := app.find_child({"Favoris":"InboxFolder2", "Archives":"InboxFolder3"}.get(prefix, ""), true, false) as Button
+	check(chip != null and chip.text.begins_with(prefix), "Filtre disponible : " + prefix)
+	if chip == null: return
+	chip.pressed.emit()
+	await settle()
 
 ## Courriers représentés par la liste : une ligne « ×N » réunit N courriers identiques consécutifs.
 func represented(list: Node) -> int:

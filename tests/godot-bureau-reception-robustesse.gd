@@ -45,7 +45,7 @@ func guide_du_bureau() -> void:
 	await touche(KEY_ESCAPE)
 	check(app.find_child("GabiPremiersPasFenetre", true, false) == null, "Échap ferme la fenêtre et le voile du Bureau")
 	await touche(KEY_2)
-	check(app.route == "Réception" and control("InboxSubject") != null, "Le raccourci 2 ouvre la Réception")
+	check(app.route == "Réception" and control("InboxFolder3") != null, "Le raccourci 2 ouvre la Réception")
 	# Quitter le Bureau fenêtre ouverte (menu de gauche, hors du voile) : la fenêtre et le voile disparaissent.
 	app._navigate("Bureau")
 	await settle()
@@ -53,7 +53,7 @@ func guide_du_bureau() -> void:
 	check(app.find_child("GabiPremiersPasFenetre", true, false) != null, "Premiers pas rouvert au Bureau")
 	app._navigate("Réception")
 	await settle()
-	check(app.route == "Réception" and control("InboxSubject") != null, "Le menu ouvre la Réception sous Premiers pas")
+	check(app.route == "Réception" and control("InboxFolder3") != null, "Le menu ouvre la Réception sous Premiers pas")
 	check(app.find_child("GabiPremiersPasFenetre", true, false) == null, "La fenêtre et le voile du Bureau disparaissent")
 
 func touche(code: Key) -> void:
@@ -66,16 +66,11 @@ func touche(code: Key) -> void:
 	await settle()
 
 func archives() -> void:
-	var sujets := control("InboxSubject") as OptionButton
-	check(sujets != null, "Menu Sujet de la Réception")
-	if sujets == null: return
-	for index in sujets.item_count:
-		if not sujets.get_item_text(index).begins_with("Archives"): continue
-		sujets.select(index)
-		sujets.item_selected.emit(index)
-		await settle()
-		return
-	check(false, "Entrée Archives du menu Sujet")
+	var chip := control("InboxFolder3") as Button
+	check(chip != null, "Filtre « Archives » de la Réception")
+	if chip == null: return
+	chip.pressed.emit()
+	await settle()
 
 func courrier_du_bureau() -> void:
 	var international: Dictionary = app.model.get("international", {})

@@ -1,7 +1,8 @@
 extends RefCounted
-## Réception, direction A « Bureau du manager » (maquette validée par Léo le 18/11/2026) : liste groupée par jour à
-## gauche, mail en grand au centre (réponses en cartes avec leurs conséquences réelles), panneau « Concerné » à droite
-## (joueur lié, échéance), gabarits presse (coupure de journal) et médical (tableau de l'infirmerie).
+## Réception, maquette B « Répondre depuis la liste » (choix de Léo du 08/12/2026 : « B mais plutôt 1/3 liste des mails,
+## 2/3 mail en cours ») : rangée de filtres et de services colorés sur toute la largeur, liste groupée par jour à gauche
+## (un courrier à faire porte ses réponses en boutons sur sa ligne), mail ouvert à droite (réponses en tuiles, avis de
+## Gabi, jamais d'effet annoncé), gabarits presse (coupure de journal) et médical (tableau de l'infirmerie).
 const Copy = preload("res://ui/management_copy.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const RoomIdentityCouleurs = preload("res://ui/contextual/rooms/room_identity.gd")
@@ -27,23 +28,21 @@ const ICONS = {"Staff":"train", "Médical":"heart", "Conseil":"shield", "Transfe
 const ROUTES = {"Staff":"Préparation", "Médical":"Effectif", "Conseil":"Club", "Transferts":"Recrutement", "Formation":"Formation", "Compétitions":"Calendrier", "Club":"Bureau", "Météo":"Composition"}
 ## Expéditeur affiché dans la liste et en tête du mail ouvert (le moteur ne signe que le courrier du club).
 const SENDERS = {"Staff":"Staff technique", "Médical":"Service médical", "Conseil":"Direction du club", "Transferts":"Cellule de recrutement", "Formation":"Centre de formation", "Compétitions":"Organisateur des compétitions", "Club":"Secrétariat du club", "Météo":"Intendance du club"}
-## Gabarit 2248 × 1124 (coordonnées 2560 × 1440 du jeu) : liste ≈ 25 %, mail au centre, panneau « Concerné » ≈ 21 %.
+## Gabarit 2248 × 1124 (coordonnées 2560 × 1440 du jeu) : liste 1/3, mail ouvert 2/3.
 const PAGE := Vector2(2248, 1124)
 ## Hauteur minimale du gabarit quand la fenêtre est basse.
 const MIN_HEIGHT := 680.0
-const LIST_WIDTH := 560.0
+const LIST_WIDTH := 744.0
 const GAP := 18.0
-const SIDE_WIDTH := 470.0
-## Largeur du mail quand le panneau « Concerné » est masqué (le mail s'élargit).
-const DETAIL_WIDTH := 2248.0 - 560.0 - 18.0
+## Largeur du mail ouvert.
+const DETAIL_WIDTH := 2248.0 - 744.0 - 18.0
 ## Marge intérieure du mail et largeur maximale de la colonne de lecture (≈ 700 px de la maquette).
 const PAD := 44.0
 const READING_MAX := 1100.0
-const SUBJECTS = ["Tous", "Staff", "Médical", "Conseil", "Transferts", "Formation", "Compétitions", "Météo", "Club"]
+## Services expéditeurs (clés de `_service`), dans l'ordre des filtres : seuls ceux qui ont du courrier sont montrés.
+const SERVICES = ["Médical", "Staff", "Compétitions", "Transferts", "Presse", "Conseil", "Sélections", "Formation", "Calendrier", "Invitation", "Météo", "Club"]
 ## Icône du service expéditeur (palette existante) ; un portrait n'est montré que pour une personne identifiée.
 const SERVICE_ICONS = {"Presse":"globe", "Sélections":"flag", "Calendrier":"calendar", "Invitation":"people", "Staff":"train", "Médical":"heart", "Conseil":"shield", "Transferts":"search", "Formation":"school", "Compétitions":"trophy", "Club":"home", "Météo":"cloud"}
-## Entrées du menu « Sujet » hors catégories : favoris, archives et états rares, pour qu'une seule rangée de filtres suffise.
-const SUBJECT_EXTRAS = [["favorites", "Favoris"], ["archives", "Archives"], ["waiting", "En attente"], ["info", "Infos"]]
 ## Délai avant qu'une demande du club sans réponse soit classée (club-mail.json, cadence.delaiReponse).
 const DELAI_REPONSE := 7
 ## Hauteur ajoutée à la fiche du panneau « Concerné » par ligne supplémentaire de « DISPONIBILITÉ ».
@@ -409,7 +408,7 @@ static func open_message(app: Control, id: String) -> void:
 	var state := _state(app)
 	for message: Dictionary in _messages(app):
 		if message.id != id: continue
-		if state.category != message.category: state.category = "Tous"
+		if state.category != _service(message): state.category = "Tous"
 		if not _visible(message, state): state.folder = 3 if state.marks.get(id, {}).get("archived", false) else 0
 		state.expanded_threads[Reading.thread_key(message)] = true
 		break
@@ -508,25 +507,16 @@ static func heading(row: Control, app: Control) -> Label:
 	if counts.urgent > 0:
 		var after := x + C.font(500).get_string_size(line + " · ", HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density
 		D.text(row,after,56,"! %d urgent%s" % [counts.urgent, "" if counts.urgent == 1 else "s"],19,C.Charte.PERTE,700,260).name = "InboxPageUrgent"
-	# En haut à droite : volume de la semaine, archives et « Tout lu » (agit sur les courriers d'information).
+	# En haut à droite : volume de la semaine et « Tout lu » (agit sur les courriers d'information). Les archives ont leur
+	# filtre dans la rangée sous le titre (maquette B).
 	var today := _unix(_today(app))
 	var week := messages.filter(func(message: Dictionary) -> bool:
 		var day := _day(message)
 		return not day.is_empty() and today - _unix(day) <= 7 * 86400 and today - _unix(day) >= 0).size()
-	var state := _state(app)
-	var archived := messages_archived(app)
 	var pending := markable_read(app, messages).size()
-	# Volume de la semaine et archives en tuiles (gros chiffre + légende) ; les archives ouvrent leur dossier.
 	var bandeau := C.h(10)
 	bandeau.name = "InboxPageVolume"
 	bandeau.add_child(Pastilles.tuile(str(week), "cette semaine", C.Charte.MORAL, C.Charte.PANNEAU_2, 26, "InboxPageWeekTile", true))
-	var ouvrir_archives := func():
-		state.folder = 3
-		state.category = "Tous"
-		state.activity_filter = "all"
-		state.scroll = 0
-		_redraw(app, "InboxFolder3")
-	bandeau.add_child(Pastilles.tuile(str(archived), "archivé" if archived < 2 else "archivés", C.Charte.IVOIRE if archived == 0 else C.Charte.REPOS, C.Charte.PANNEAU_2, 26, "InboxPageArchiveTile", true, Callable() if archived == 0 else ouvrir_archives))
 	var all_read := C.button("Tout lu ✓" if pending > 0 else "Tout est lu", func():
 		mark_all_read(app, _messages(app))
 		_redraw(app, "InboxMarkAllRead"), false, app.accent)
@@ -570,15 +560,13 @@ static func build(app: Control) -> Control:
 	var current: Dictionary = {}
 	for message: Dictionary in visible:
 		if message.id == state.selected: current=message; break
-	var category_view: Dictionary = state.duplicate()
-	category_view.category = "Tous"
-	var list := _surface(page,Rect2(0,0,LIST_WIDTH,height),"InboxMessages")
-	Liste._list_filters(list, app, state, messages.filter(func(item: Dictionary): return not state.marks.get(item.id, {}).get("archived", false)), messages.filter(func(item: Dictionary): return _visible(item,category_view)))
-	Liste._list(list,app,state,visible,entries)
-	# Variante « Liste et lettre » : deux colonnes seulement. Plus de panneau fixe à droite : les joueurs, clubs et
-	# rencontres cités sont des liens dans la lettre et sous elle (mini-fiche au survol d'un joueur).
+	var top: float = Liste._list_filters(page, app, state, messages.filter(func(item: Dictionary): return not state.marks.get(item.id, {}).get("archived", false))) + (8.0 if C.dense() else 12.0)
+	var list := _surface(page,Rect2(0,top,LIST_WIDTH,height-top),"InboxMessages")
+	Liste._list(list,app,state,visible,entries,height-top)
+	# Deux colonnes seulement (1/3, 2/3) : les joueurs, clubs et rencontres cités sont des liens dans la lettre et sous
+	# elle (mini-fiche au survol d'un joueur).
 	_w = DETAIL_WIDTH
-	Lettre._detail(_surface(page,Rect2(LIST_WIDTH+GAP,0,_w,height),"InboxDetail"),app,state,current,height)
+	Lettre._detail(_surface(page,Rect2(LIST_WIDTH+GAP,top,_w,height-top),"InboxDetail"),app,state,current,height-top)
 	if state.get("return_focus", false):
 		state.return_focus = false
 		_restore_reading.call_deferred(page, state)
@@ -602,11 +590,6 @@ static func _surface(parent: Control, area: Rect2, id: String, darker: bool = fa
 ## (police plancher de 12 px) quand la fenêtre est petite.
 static func _h(base: float) -> float:
 	return maxf(base, 32.0 / C.density)
-
-## Ordonnées de l'en-tête de liste : rangée de filtres, puis filet au-dessus des messages.
-static func _header_rows() -> Array[float]:
-	var filters := 16.0
-	return [filters, filters + _h(44) + 12]
 
 ## Marque (lu, favori, archivé) tous les courriers représentés par une ligne.
 static func _mark_members(state: Dictionary, message: Dictionary, key: String, value: bool) -> void:
@@ -656,7 +639,7 @@ static func _fit(app: Control, page: Control) -> void:
 	app._render()
 
 static func _visible(message: Dictionary, state: Dictionary) -> bool:
-	if state.category != "Tous" and state.category != message.category: return false
+	if state.category != "Tous" and state.category != _service(message): return false
 	var mark: Dictionary = state.marks.get(message.id, {})
 	var archived: bool = mark.get("archived", false)
 	if state.folder == 3: return archived
@@ -770,58 +753,6 @@ const INFIRMARY_MAX_ROWS := 460.0
 static func infirmary_rows(model: Dictionary) -> Array[Dictionary]:
 	return Coupure.infirmary_rows(model)
 
-## Conséquences d'une réponse, tirées de ses effets réels (texte du moteur « Moral +2 · Coût 5 000 € ») :
-## [symbole, texte, couleur] ; ▲ favorable, ▼ défavorable, = neutre. Pression et charge : une hausse est défavorable.
-## Risque de rechute : ▲ hausse (alerte), ▼ baisse ; date de retour : avancée favorable, retardée défavorable.
-static func consequences(effets: String) -> Array:
-	var result: Array = []
-	for part: String in effets.split(" · ", false):
-		var text := part.strip_edges()
-		if text.is_empty(): continue
-		var folded := U.fold(text)
-		# Risque de rechute : la flèche suit le sens du risque (▲ hausse, en alerte ; ▼ baisse, favorable).
-		if folded.begins_with("risque"):
-			var up := text.contains(" +")
-			result.append(["▲" if up else "▼", text, C.Charte.PERTE if up else C.Charte.GAIN])
-			continue
-		var direction := 0
-		if folded.begins_with("retour avance"): direction = 1
-		elif folded.begins_with("retour retarde"): direction = -1
-		elif folded.begins_with("cout") or folded.begins_with("frais"): direction = -1
-		elif folded.begins_with("recette"): direction = 1
-		elif not folded.begins_with("charge individuelle"):
-			var rise := text.contains(" +")
-			var fall := text.contains(" −") or text.contains(" -")
-			if rise or fall:
-				direction = 1 if rise else -1
-				# Pression et charge : la flèche dit le vrai sens (▲ monte, ▼ baisse), la couleur dit si c'est bon ou mauvais,
-				# comme le risque de rechute (sans chiffre, une flèche « favorable » ferait lire l'inverse).
-				if folded.begins_with("pression") or folded.begins_with("charge"):
-					result.append(["▲" if rise else "▼", text, C.Charte.PERTE if rise else C.Charte.GAIN])
-					continue
-		match direction:
-			1: result.append(["▲", text, C.Charte.GAIN])
-			-1: result.append(["▼", text, C.Charte.PERTE])
-			_: result.append(["=", text, C.MUTED])
-	if result.is_empty(): result.append(["=", "Sans effet chiffré", C.MUTED])
-	# Jamais l'effet exact avant d'agir : la flèche (et sa couleur) disent le sens, le chiffre se découvre après coup.
-	for ligne: Array in result: ligne[1] = sans_effet_chiffre(str(ligne[1]))
-	return result
-
-## Texte d'un effet sans son chiffre (« Risque de rechute −8 (4 %) » → « Risque de rechute », « Retour avancé au 14/09 » →
-## « Retour avancé ») ; les montants en euros et les noms de séances restent. Sert aussi à l'infobulle de la réponse.
-static func sans_effet_chiffre(texte: String) -> String:
-	var propre := texte
-	for motif: String in ["\\s*\\(\\d+(?:[.,]\\d+)?\\s?%\\)", "\\s[+−-]\\d+(?:[.,]\\d+)?(?!\\d|\\s?€)", "(?<=Retour avancé|Retour retardé)\\s(?:au \\d{1,2}/\\d{1,2}|de \\d+ semaines|d.une semaine)"]:
-		propre = RegEx.create_from_string(motif).sub(propre, "", true)
-	return propre.strip_edges()
-
-## Une réponse en texte du moteur, sans chiffres d'effet, pour son infobulle (plusieurs effets séparés par « · »).
-static func effets_sans_chiffre(effets: String) -> String:
-	var parts: PackedStringArray = []
-	for part: String in effets.split(" · ", false): parts.append(sans_effet_chiffre(part))
-	return " · ".join(parts)
-
 ## Nombre de lignes d'un texte à retour à la ligne (police et taille du jeu, largeur en unités de mise en page).
 static func wrapped_lines(text: String, font_size: int, width: float, font: Font = C.BODY) -> int:
 	var pixels := maxi(12, C.px(font_size))
@@ -857,7 +788,7 @@ static func _metric(parent: Control, rectangle: Rect2, icon: String, value: Stri
 static func _redraw(app: Control, focus: String) -> void:
 	var state := _state(app)
 	var scroll: ScrollContainer = app.root_content.find_child("InboxMessageScroll",true,false)
-	if is_instance_valid(scroll) and not focus.begins_with("InboxFolder") and not focus.begins_with("InboxActivity") and focus!="InboxSort" and focus!="InboxSubject":
+	if is_instance_valid(scroll) and not focus.begins_with("InboxFolder") and not focus.begins_with("InboxActivity") and not focus.begins_with("InboxService"):
 		state.scroll = scroll.scroll_vertical
 	app._render()
 	var action: Control = app.root_content.find_child(focus,true,false)
