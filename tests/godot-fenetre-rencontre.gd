@@ -106,6 +106,11 @@ func run() -> void:
 		verifier(label + " sans marqueurs", calque)
 		check(compte(calque, "RencontreMarque_*") == 7 and compte(calque, "RencontreVisage_*") == 0 and compte(calque, "RencontreMarqueur_*") == 0, label + " : marqueurs inconnus, rien d'inventé")
 		check(compte(calque, "RencontreScoreFil_*") == 0, label + " : avec des pénalités, aucun score au fil du match")
+		# Treize essais d'un même camp : les noms se raccourcissent sans jamais être coupés.
+		var fleuve := donnees(true)
+		fleuve.essais = range(13).map(func(i: int): return {"minute": 3 + i * 6, "side": 0, "nom": "Julien Pelletier", "joueur": {"id": "q%d" % i, "name": "Julien Pelletier", "age": 25}})
+		calque = await ouvrir(fleuve)
+		verifier(label + " treize essais d'un camp", calque)
 		var sans_essais := donnees(false)
 		sans_essais.essais = []
 		calque = await ouvrir(sans_essais)

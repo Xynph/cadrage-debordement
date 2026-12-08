@@ -156,6 +156,9 @@ static func open_target(owner_app: Control, kind: String, id: Variant) -> bool:
 	if kind == "club":
 		if not is_instance_valid(owner_app.navigation_controller): return false
 		return owner_app.navigation_controller.open_entity({"kind": "club", "id": str(id)})
+	# Depuis un autre écran (Bureau, Club…) : la fenêtre se pose dessus et le referme tel quel.
+	if not owner_app.route in ["Classements", "Calendrier"] and is_instance_valid(owner_app.root_content):
+		return load("res://ui/immersive08/competition_canvas.gd").superposer(owner_app, str(id))
 	var request := {"kind": "fixture", "id": str(id)}
 	# Ouverte depuis « Dans le monde » ou « Revue de presse » : le retour de la fiche rendra cet onglet.
 	if owner_app.route == "Classements" and not owner_app.management_ui.has("competition_page") and str(owner_app.management_ui.get("competition", {}).get("tab", "")) in ["monde", "revue"]:

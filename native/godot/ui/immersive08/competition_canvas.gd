@@ -156,7 +156,32 @@ func _input(event: InputEvent) -> void:
 		var point := get_viewport().get_mouse_position()
 		if not _menu_list.get_global_rect().has_point(point) and not _menu_button.get_global_rect().has_point(point): _menu_list.visible = false
 
+## Rencontre ouverte depuis un autre écran : la fenêtre seule, posée dessus. L'instance qui la compose reste cachée
+## dans le calque et vit avec lui ; un changement d'écran retire le tout.
+static func superposer(owner_app: Control, id: String) -> bool:
+	var fixture := Socle._target_fixture(owner_app, id)
+	if fixture.is_empty(): return false
+	var page: Control = load("res://ui/immersive08/competition_canvas.gd").new()
+	page.app = owner_app
+	page.name = "RencontreContexte"
+	page.set_meta(&"superposee", true)
+	page.hide()
+	page._context(true)
+	for division: Dictionary in page.leagues:
+		if str(division.get("id", "")) == str(owner_app.model.meta.get("leagueId", "")): page.league = division
+	var calque: Control = page._fenetre_rencontre(fixture)
+	calque.set_meta(&"superposee", id)
+	calque.add_child(page)
+	var suivie: WeakRef = weakref(calque)
+	owner_app.root_content.tree_exiting.connect(func():
+		var reste: Variant = suivie.get_ref()
+		if reste != null: (reste as Node).queue_free(), CONNECT_ONE_SHOT)
+	return true
+
 func _fermer_page() -> void:
+	if get_meta(&"superposee", false):
+		FenetreRencontre.retirer(app, FENETRE)
+		return
 	var request: Variant = app.management_ui.get("competition_page")
 	var retour := "Classements"
 	if request is Dictionary and request.get("kind") == "fixture":

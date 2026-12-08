@@ -36,9 +36,45 @@ static func retirer(app: Node, nom: String) -> void:
 	ancien.remove_from_group(PetiteFenetre.GROUPE)
 	app.remove_child(ancien)
 	ancien.queue_free()
+	# Le clavier revient là où il était à l'ouverture.
+	var avant: Variant = (ancien.get_meta(&"focus_avant") as WeakRef).get_ref() if ancien.has_meta(&"focus_avant") else null
+	if avant is Control and (avant as Control).is_inside_tree() and (avant as Control).is_visible_in_tree() and (avant as Control).focus_mode != Control.FOCUS_NONE:
+		(avant as Control).grab_focus.call_deferred(true)
+
+## Le clavier reste dans la fenêtre : un focus qui s'en échappe revient à la croix.
+class GardeClavier extends Node:
+	var calque: Control
+	var repli: Control
+	func _ready() -> void:
+		get_viewport().gui_focus_changed.connect(_focus_change)
+		repli.grab_focus.call_deferred(true)
+	func _focus_change(controle: Control) -> void:
+		if not calque.is_inside_tree() or calque.is_queued_for_deletion() or calque.is_ancestor_of(controle): return
+		if PetiteFenetre.ouverte(get_tree()) == calque: repli.grab_focus.call_deferred(true)
+
+## Tab et flèches tournent sur les boutons de la fenêtre.
+static func _retenir_clavier(calque: Control, croix: Button) -> void:
+	var boutons: Array = [croix]
+	for b: Button in calque.find_children("*", "Button", true, false):
+		if b != croix and not b.disabled and b.focus_mode != Control.FOCUS_NONE: boutons.append(b)
+	for i in boutons.size():
+		var b: Button = boutons[i]
+		var suivant: NodePath = b.get_path_to(boutons[(i + 1) % boutons.size()])
+		var precedent: NodePath = b.get_path_to(boutons[(i - 1 + boutons.size()) % boutons.size()])
+		b.focus_next = suivant
+		b.focus_previous = precedent
+		b.focus_neighbor_right = suivant
+		b.focus_neighbor_bottom = suivant
+		b.focus_neighbor_left = precedent
+		b.focus_neighbor_top = precedent
+	var garde := GardeClavier.new()
+	garde.calque = calque
+	garde.repli = croix
+	calque.add_child(garde)
 
 static func construire(app: Control, d: Dictionary) -> Control:
 	retirer(app, str(d.calque))
+	var focus_avant := app.get_viewport().gui_get_focus_owner()
 	var vue := app.get_viewport_rect().size
 	var compact := vue.y < 900.0
 	var g: Dictionary = (COMPACT if compact else GRAND).duplicate()
@@ -124,6 +160,9 @@ static func construire(app: Control, d: Dictionary) -> Control:
 
 	Visuel.marquer(calque)
 	PetiteFenetre.enregistrer(calque, fermer)
+	calque.set_meta(&"fenetre_modale", true)
+	if focus_avant != null: calque.set_meta(&"focus_avant", weakref(focus_avant))
+	_retenir_clavier(calque, croix)
 	return calque
 
 # ---------------------------------------------------------------- données
@@ -421,14 +460,31 @@ static func _marqueurs_tete(ctx: Dictionary, side: int, zone: Rect2) -> void:
 		return minute if str(e.get("nom", "")).is_empty() else "%s %s" % [_court(str(e.nom)), minute])
 	var large := 0.0
 	for t: String in libelles: large = maxf(large, _largeur(ctx, t, g.essai) + g.essai + 22.0)
+	var icones := true
 	if colonnes * large > zone.size.x:
 		large = zone.size.x / colonnes
+		# Colonnes serrées : le nom de famille seul plutôt qu'un nom coupé.
+		for i in essais.size():
+			if not str(essais[i].get("nom", "")).is_empty() and not _tient(ctx, libelles[i], large - g.essai - 8.0):
+				libelles[i] = "%s %d'" % [_famille(str(essais[i].nom)), int(essais[i].minute)]
+		# Toujours trop serré : les ballons laissent leur place au texte.
+		icones = libelles.all(func(t: String): return _tient(ctx, t, large - g.essai - 8.0))
 	for i in essais.size():
 		var col := i / rangs
 		var x: float = zone.end.x - (colonnes - col) * large if side == 1 else zone.position.x + col * large
 		var y: float = zone.position.y + (i % rangs) * pas
-		_icone(ctx, ctx.contenu, "ball", Rect2(x, y + pas * .18, g.essai * .9, g.essai * .9), ctx.couleurs[side])
-		_texte(ctx, ctx.contenu, libelles[i], Rect2(x + g.essai + 5, y, large - g.essai - 8, pas), g.essai, Charte.IVOIRE).name = "RencontreEssai_%d" % side
+		if icones: _icone(ctx, ctx.contenu, "ball", Rect2(x, y + pas * .18, g.essai * .9, g.essai * .9), ctx.couleurs[side])
+		var retrait: float = g.essai + 5.0 if icones else 0.0
+		_texte(ctx, ctx.contenu, libelles[i], Rect2(x + retrait, y, large - retrait - 3.0, pas), g.essai, Charte.IVOIRE if icones else ctx.couleurs[side]).name = "RencontreEssai_%d" % side
+
+## « Damien Arakawa » → « Arakawa ».
+static func _famille(nom: String) -> String:
+	var mots := nom.split(" ", false)
+	return nom if mots.size() < 2 else " ".join(mots.slice(1))
+
+## Le texte tient-il dans la largeur (unités du gabarit) au plus petit corps ?
+static func _tient(ctx: Dictionary, texte: String, largeur: float) -> bool:
+	return C.BOLD.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x <= largeur * float(ctx.m)
 
 ## « Damien Arakawa » → « D. Arakawa ».
 static func _court(nom: String) -> String:
@@ -584,7 +640,7 @@ static func _marque(ctx: Dictionary, parent: Control, essai: Dictionary, side: i
 				_place(ctx, image, Rect2(-t * .04, 0, t * 1.08, t * 1.12))
 				_rect(ctx, parent, Rect2(x - t / 2.0, vy, t, t), Color.TRANSPARENT, 999, couleur, 3.0)
 			"nom":
-				var mots := _court(nom)
+				var mots := _court(nom) if _tient(ctx, _court(nom), large + 6.0) else _famille(nom)
 				_texte(ctx, parent, mots, Rect2(x - large / 2.0 - 3, bloc.call(g.n * 1.15), large + 6, g.n * 1.15), g.n, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_CENTER).name = "RencontreMarqueur_%d" % side
 			"minute":
 				_texte(ctx, parent, minute, Rect2(x - large / 2.0, bloc.call(g.minute * 1.15), large, g.minute * 1.15), g.minute, couleur, HORIZONTAL_ALIGNMENT_CENTER, C.EXTRA_BOLD)

@@ -79,6 +79,57 @@ func click(button: Button) -> void:
 	await settle(10)
 	check(windows(app).is_empty(), "Aucune fenêtre après le clic sur " + nom)
 
+func touche(code: Key, ctrl := false, alt := false) -> void:
+	for appuyee in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.ctrl_pressed = ctrl
+		event.alt_pressed = alt
+		event.pressed = appuyee
+		root.push_input(event, true)
+	await settle()
+
+func dans_la_fenetre() -> bool:
+	var cible := root.gui_get_focus_owner()
+	var calque := fenetre("FenetreRencontrePage")
+	return cible != null and calque != null and calque.is_ancestor_of(cible)
+
+## Fenêtre ouverte depuis le Bureau et le Club : le clavier n'agit pas derrière et chaque fermeture rend le même écran.
+func clavier_et_retour() -> void:
+	var match_id := str(app.model.calendar[0].id)
+	for route: String in ["Bureau", "Club"]:
+		for geste: String in ["Échap", "croix", "clic à côté", "Alt+←"]:
+			app._navigate(route)
+			await settle(10)
+			var cas := "Depuis %s, %s" % [route, geste]
+			var page_avant: int = app.root_content.get_instance_id()
+			check(app.navigation_controller.open_entity({"kind": "fixture", "id": match_id}), cas + " : la rencontre s'ouvre")
+			await settle(10)
+			check(app.route == route and fenetre("CompetitionFixtureDetails") != null, cas + " : la fenêtre se pose sur l'écran (" + app.route + ")")
+			if geste == "Échap":
+				var jour := str(app.model.meta.get("calendarToday", ""))
+				await touche(KEY_J, true)
+				check(not app.waiting and str(app.model.meta.get("calendarToday", "")) == jour, cas + " : Ctrl+J n'avance pas")
+				await touche(KEY_K, true)
+				check(dans_la_fenetre(), cas + " : Ctrl+K ne sort pas de la fenêtre")
+				await touche(KEY_RIGHT, false, true)
+				check(app.route == route and fenetre("CompetitionFixtureDetails") != null, cas + " : Alt+→ sans effet")
+				for code: Key in [KEY_TAB, KEY_TAB, KEY_TAB, KEY_TAB, KEY_TAB, KEY_TAB, KEY_TAB, KEY_DOWN, KEY_DOWN, KEY_LEFT, KEY_UP, KEY_RIGHT]:
+					await touche(code)
+					check(dans_la_fenetre(), cas + " : le focus reste dans la fenêtre (touche %d)" % code)
+				await touche(KEY_ESCAPE)
+			elif geste == "croix": await mouse_click(fenetre("CompetitionPageBack") as Button)
+			elif geste == "Alt+←": await touche(KEY_LEFT, false, true)
+			else:
+				var clic := InputEventMouseButton.new()
+				clic.button_index = MOUSE_BUTTON_LEFT
+				clic.position = Vector2(8, 8)
+				clic.pressed = true
+				root.push_input(clic, true)
+				await settle(10)
+			check(app.route == route and fenetre("CompetitionFixtureDetails") == null and app.root_content.get_instance_id() == page_avant, cas + " : l'écran d'origine est intact (" + app.route + ")")
+
 ## Vrai clic de souris au centre du bouton.
 func mouse_click(button: Button) -> void:
 	check(button != null and button.is_visible_in_tree(), "Bouton à cliquer présent")
@@ -271,4 +322,5 @@ func run() -> void:
 	if autre != null:
 		await click(autre)
 		check(app.route != "Classements", "Un clic sur un club ouvre sa fiche (écran " + app.route + ")")
+	await clavier_et_retour()
 	finish()
