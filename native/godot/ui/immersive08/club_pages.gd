@@ -65,6 +65,11 @@ static func depuis_cle(valeur: String) -> Dictionary:
 static func build(app: Control, canvas: Control) -> void:
 	var courant := etat(app)
 	var kind := actuelle(app)
+	# Contrat du staff : le fil de négociation (maquette B) remplace le devis dès que le membre se négocie.
+	var Nego: Variant = load("res://ui/immersive08/staff_negociation.gd")
+	if kind == "contrat" and Nego.disponible(app, str(courant.get("staff_id", ""))):
+		Nego.build(app, canvas, str(courant.get("staff_id", "")))
+		return
 	var lien := Kit.lien(canvas, Rect2(0, TOP + 8, 0, 38), "← Retour au mentorat" if kind == "mentor" else "← Retour au staff", func(): retour(app), "ClubRetour", 20)
 	lien.tooltip_text = ""
 	Kit.touche(canvas, lien.size.x / C.density + 10, TOP + 38, "Échap")

@@ -206,6 +206,17 @@ function factory(){
  function retire(s,p,kind='retirement'){
   event(s,kind,p);setPeople(s.staffCareer,people(s.staffCareer).filter(q=>q.id!==p.id));
  }
+ // Négociation du staff (staff-negociation.cjs) : un candidat que le club n'a pas retenu signe ailleurs, ou un membre
+ // quitte le club par sa clause de relégation.
+ function signerAilleurs(s,staffId,clubId){
+  const p=people(s.staffCareer).find(q=>q.id===staffId);
+  if(!p||p.clubId!==null||!int(clubId,0,s.clubs.length-1)||p.retireAge-p.age<1)return false;
+  p.clubId=clubId;p.contractEnd=Math.min(s.season+1,s.season+p.retireAge-p.age-1);event(s,'ai-hire',p);return true;
+ }
+ function liberer(s,staffId){
+  const p=people(s.staffCareer).find(q=>q.id===staffId);if(!p||p.clubId===null)return false;
+  event(s,'release',p);p.clubId=null;p.contractEnd=null;prune(s);return true;
+ }
  function advance(s,completedSeason){
   if(!active(s))return false;
   const st=s.staffCareer;check(int(completedSeason,1,9999)&&s.season===completedSeason+1,'transition de saison invalide');
@@ -313,7 +324,7 @@ function factory(){
   else{check(p.age>=60,'retraite volontaire disponible à partir de 60 ans');retire(S,p,'voluntary-retirement');}
   prune(S);validate(S);return {staffCareerAction:{command,staffId:id,fee:0,salary:0,financialPolicy:FINANCE}};
  }
-  return {initialize,captureRetirement,advance,alignRoles,annulationAlignement,desaligner,previousReferenceRole,validate,project,execute,installHooks:()=>true};
+  return {initialize,captureRetirement,advance,signerAilleurs,liberer,alignRoles,annulationAlignement,desaligner,previousReferenceRole,validate,project,execute,installHooks:()=>true};
 }
 // Only trusted local function source is composed here; no save/request text is evaluated.
 const serializedFactory=Function('return ('+factory.toString().replace('function staffCompletionPolicy(){return null;}',require('./staff-completion.cjs').factory.toString())+')')();
