@@ -3,17 +3,16 @@ extends RefCounted
 ## blason-1280.png, blason.html), dans la DA de la création du manager (« Plein stade », creation_identite.gd) :
 ## à gauche l'aperçu (grand blason, nom, ville et année, puis le blason en situation : maillot, carte du menu, score,
 ## tailles réduites) ; à droite forme, partition, couleurs, emblème, inscription, contour et étoiles. Un clic choisit ;
-## « Au hasard » tire un blason lisible ; « Annuler » revient au dernier blason validé ; « Valider le blason » l'enregistre.
-## État dans app.management_ui["club_cree"] : identité du club (nom, sigle, ville, annee), `blason` validé (contrat
-## « club créé »), `brouillon` en cours, `onglet`. Onglets Identité / Blason / Maillots : seul Blason existe pour l'instant.
-## Aucune entrée de la création n'y mène encore (« Créer mon club » attend un choix de Léo) : `ecran(app)` sert au test.
+## « Au hasard » tire un blason lisible ; « Annuler » reprend le blason d'avant l'ouverture de l'onglet, « Valider le
+## blason » l'enregistre ; les deux reviennent à l'onglet Identité. Titre, onglets et état partagé : creation_club.gd
+## (`brouillon` : blason à l'écran, `blason` : validé, `entree` : à l'ouverture de l'onglet).
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Identite = preload("res://ui/immersive08/creation_identite.gd")
 const Blason = preload("res://ui/blason.gd")
+const Cadre = preload("res://ui/immersive08/creation_club.gd")
+const Maillot = preload("res://ui/maillot.gd")
 
-const ETAT := "club_cree"
-const ONGLETS := [["identite", "Identité"], ["blason", "Blason"], ["maillots", "Maillots"]]
 ## Adversaire du score d'exemple (maquette).
 const ADVERSAIRE := {"forme": "rond", "partition": "raye", "c1": "#1d7a3c", "c2": "#f4cd1e", "c3": "#111315", "embleme": "sapin",
 	"inscription": "aucune", "contour": "fin", "etoiles": 0}
@@ -24,40 +23,19 @@ const FOND_CARTE := Color("16201f")
 const SCORE := Color("f5c043")
 
 static var U := 16.0
-static var _maillots: Dictionary = {}
 
 # ================================================================ état
 
-## Club en création : identité saisie (vide tant que l'écran Identité n'existe pas) et blason.
 static func etat(app: Control) -> Dictionary:
-	if not app.management_ui.get(ETAT) is Dictionary:
-		app.management_ui[ETAT] = {"version": 1, "nom": "", "sigle": "", "ville": "", "annee": ""}
-	var e: Dictionary = app.management_ui[ETAT]
-	if not e.get("brouillon") is Dictionary:
-		e.brouillon = Blason.normaliser(e.blason) if e.get("blason") is Dictionary else depart(e)
-	if not e.has("onglet"): e.onglet = "blason"
-	return e
+	return Cadre.etat(app)
 
-## Change d'onglet (« Maillots » : creation_maillots.gd).
-static func ouvrir(app: Control, scene: Control, onglet: String) -> void:
-	etat(app).onglet = onglet
-	_rafraichir(app, scene)
-
-## Premier blason proposé : celui de départ, avec le nom, le sigle et l'année du club.
-static func depart(e: Dictionary) -> Dictionary:
-	var b := Blason.DEFAUT.duplicate()
-	b.ruban = str(e.get("nom", ""))
-	b.initiales = str(e.get("sigle", ""))
-	b.annee = str(e.get("annee", ""))
-	b.inscription = "ruban_annee" if not b.annee.is_empty() else "ruban"
-	if b.ruban.is_empty(): b.inscription = "annee" if not b.annee.is_empty() else "aucune"
-	return Blason.normaliser(b)
-
-static func valide(e: Dictionary) -> bool:
-	return e.get("blason") is Dictionary and Blason.normaliser(e.blason) == Blason.normaliser(e.brouillon)
+## Ouverture de l'onglet : le blason que « Annuler » reprendra.
+static func entrer(app: Control) -> void:
+	etat(app).entree = etat(app).brouillon.duplicate()
 
 static func choisir(app: Control, scene: Control, cle: String, valeur: Variant) -> void:
 	var e := etat(app)
+	e.erase("fonde")
 	e.brouillon[cle] = valeur
 	e.brouillon = Blason.normaliser(e.brouillon)
 	_rafraichir(app, scene)
@@ -82,71 +60,24 @@ static func au_hasard(app: Control, scene: Control) -> void:
 
 static func annuler(app: Control, scene: Control) -> void:
 	var e := etat(app)
-	e.brouillon = Blason.normaliser(e.blason) if e.get("blason") is Dictionary else depart(e)
-	_rafraichir(app, scene)
+	e.brouillon = Blason.normaliser(e.entree) if e.get("entree") is Dictionary else Cadre.depart(e)
+	Cadre.ouvrir(app, scene, "identite")
 
 static func valider(app: Control, scene: Control) -> void:
 	var e := etat(app)
+	if not Cadre.annee_valide(str(e.brouillon.annee)): return
 	e.blason = Blason.normaliser(e.brouillon)
-	_rafraichir(app, scene)
+	e.erase("fonde")
+	Cadre.ouvrir(app, scene, "identite")
 
 # ================================================================ écran
 
-## Écran entier (barre haute de la création, puis la scène) : seul le test l'ouvre pour l'instant.
-static func ecran(app: Control) -> Control:
-	var colonne := VBoxContainer.new()
-	colonne.name = "ClubCreeEcran"
-	colonne.add_theme_constant_override("separation", 0)
-	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colonne.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var scene := build(app)
-	colonne.add_child(load("res://ui/immersive08/creation_canvas.gd")._barre(app, {"etape": "club", "selected": {}}))
-	colonne.add_child(scene)
-	return colonne
-
-static func build(app: Control) -> Control:
-	var screen: Vector2i = app.get_window().size
-	C.configure(screen.y, screen.x)
-	U = 21.3333 * C.density
-	Identite.U = U
-	var scene: Container = Identite.Scene.new()
-	scene.name = "ClubCreeBlason"
-	scene.u = U
-	scene.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scene.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scene.theme = load("res://ui/immersive08/legacy_style.gd").theme(C.IVORY)
-	_remplir(app, scene)
-	return scene
-
 static func _rafraichir(app: Control, scene: Control) -> void:
-	for n in scene.get_children():
-		scene.remove_child(n)
-		n.queue_free()
-	_remplir(app, scene)
+	Cadre.rafraichir(app, scene)
 
-static func _remplir(app: Control, scene: Control) -> void:
+static func remplir(app: Control, scene: Control) -> void:
 	var e := etat(app)
-	Identite.U = U
-	Identite._fond(scene)
-	var titre := Identite._t("TON CLUB", 3.6, Charte.CREME, Charte.TITRE_FICHE, .01)
-	titre.name = "ClubCreeTitre"
-	Identite._poser(scene, titre, 2.5, 1.7, 20, 5.0, "gauche")
-	var onglets := HBoxContainer.new()
-	onglets.name = "ClubCreeOnglets"
-	onglets.add_theme_constant_override("separation", Identite._ri(.45))
-	for o: Array in ONGLETS:
-		var cle: String = o[0]
-		var b := Identite._pil(str(o[1]), cle == e.onglet, null, func(): ouvrir(app, scene, cle), "ClubCreeOnglet_" + cle, "p")
-		# Identité viendra ensuite : affiché, pas encore ouvert.
-		b.disabled = cle == "identite"
-		b.mouse_default_cursor_shape = Control.CURSOR_ARROW if b.disabled else Control.CURSOR_POINTING_HAND
-		onglets.add_child(b)
-	Identite._poser(scene, onglets, 17.6, 3.1, 40, 2.6, "gauche")
-	if e.onglet == "maillots":
-		load("res://ui/immersive08/creation_maillots.gd").remplir(app, scene)
-		return
-	var hasard := Identite._pil("Au hasard", false, null, func(): au_hasard(app, scene), "ClubCreeHasard", "p", Identite._icone(Identite.TRACE_DE, Charte.CREME, Identite._ri(1.3)))
-	Identite._poser(scene, hasard, 80, 3.1, 37.5, 2.6, "droite")
+	U = Cadre.U
 	_poser_apercu(app, scene, e)
 	var choix := Identite._panneau("ClubCreeChoix", .93, 2.0, 1.0)
 	Identite._poser(scene, choix, 49.5, 7, 68, 46.5)
@@ -158,8 +89,7 @@ static func _remplir(app: Control, scene: Control) -> void:
 	var annule := Identite._retour("Annuler", func(): annuler(app, scene), "ClubCreeAnnuler")
 	annule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pied.add_child(annule)
-	var fait := valide(e)
-	pied.add_child(Identite._bouton_or("Blason validé  ✓" if fait else "Valider le blason  →", func(): valider(app, scene), "ClubCreeValider", not fait))
+	pied.add_child(Identite._bouton_or("Valider le blason  →", func(): valider(app, scene), "ClubCreeValider", Cadre.annee_valide(str(e.brouillon.annee))))
 	Identite._poser(scene, pied, 50, 54.4, 67.5, 3.6, "droite")
 
 # ---------------------------------------------------------------- aperçu (gauche)
@@ -224,7 +154,7 @@ static func _situation(e: Dictionary, b: Dictionary) -> Control:
 	bande.add_child(rangee)
 	var maillot := TextureRect.new()
 	maillot.name = "ClubCreeMaillot"
-	maillot.texture = _maillot(b, Identite._ri(8.5 if not petit else 7.0))
+	maillot.texture = _maillot({"motif": "cerceaux", "c1": b.c1, "c2": b.c2, "c3": b.c3}, b, Identite._ri(8.5 if not petit else 7.0))
 	maillot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	maillot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	maillot.custom_minimum_size = Vector2(Identite._r(8.5 if not petit else 7.0), Identite._r(8.5 if not petit else 7.0))
@@ -293,35 +223,9 @@ static func _sigle(e: Dictionary, b: Dictionary) -> String:
 	var s := str(e.get("sigle", "")).strip_edges()
 	return (s if not s.is_empty() else str(b.initiales)).to_upper()
 
-## Maillot simple à cerceaux (c1 / c2, col et poignets c3), blason sur le cœur ; le module des maillots viendra après.
-static func _maillot(b: Dictionary, cote: int) -> Texture2D:
-	var cle := JSON.stringify([b, cote])
-	if _maillots.has(cle): return _maillots[cle]
-	var corps := "M104 22C120 34 180 34 196 22L246 40C262 46 270 56 276 72L298 140L250 158L236 120L236 304C200 314 100 314 64 304L64 120L50 158L2 140L24 72C30 56 38 46 54 40Z"
-	var cerceaux := ""
-	for i in 7: cerceaux += '<rect y="%d" width="300" height="22" fill="%s"/>' % [46 + i * 44, b.c2]
-	var poignet := "M2 140L50 158L53.5 148L5.5 130Z"
-	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="-4 -4 308 324"><defs><clipPath id="m"><path d="%s"/></clipPath>' % [cote, roundi(cote * 324.0 / 308.0), corps]
-	svg += '<linearGradient id="o" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient></defs>'
-	svg += '<path d="M104 22C120 10 180 10 196 22C180 34 120 34 104 22Z" fill="%s"/>' % Blason.melange(b.c1, "#000000", .5)
-	svg += '<g clip-path="url(#m)"><rect x="-10" y="-10" width="320" height="340" fill="%s"/>%s<path d="%s" fill="%s"/><g transform="translate(300 0) scale(-1 1)"><path d="%s" fill="%s"/></g><rect x="-10" y="-10" width="320" height="340" fill="url(#o)"/></g>' % [b.c1, cerceaux, poignet, b.c3, poignet, b.c3]
-	svg += '<path d="%s" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2.4"/>' % corps
-	svg += '<path d="M104 22C120 34 180 34 196 22L201 30C184 46 116 46 99 30Z" fill="%s"/><path d="M150 42L112 30L124 68Z M150 42L188 30L176 68Z" fill="%s" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>' % [b.c3, b.c3]
-	svg += '<rect x="143" y="42" width="14" height="40" fill="%s"/><circle cx="150" cy="54" r="2.6" fill="%s"/><circle cx="150" cy="70" r="2.6" fill="%s"/></svg>' % [Blason.melange(b.c1, "#000000", .15), b.c3, b.c3]
-	var image := Image.new()
-	if image.load_svg_from_string(svg, 1.0) != OK: return null
-	# Blason sur le cœur, à droite de la patte.
-	var ecu := (Blason.texture(b, cote * .2) as ImageTexture)
-	if ecu != null:
-		var petite := ecu.get_image()
-		petite.convert(image.get_format())
-		var x := roundi(cote * (196.0 + 4.0) / 308.0 - petite.get_width() / 2.0)
-		var y := roundi(cote * (70.0 + 4.0) / 308.0)
-		image.blend_rect(petite, Rect2i(Vector2i.ZERO, petite.get_size()), Vector2i(x, y))
-	var tex := ImageTexture.create_from_image(image)
-	if _maillots.size() > 64: _maillots.erase(_maillots.keys()[0])
-	_maillots[cle] = tex
-	return tex
+## Maillot de l'aperçu (onglets Identité et Blason), blason sur le cœur : le dessin des maillots (ui/maillot.gd).
+static func _maillot(k: Dictionary, b: Dictionary, cote: int) -> Texture2D:
+	return Maillot.texture(k, cote, b)
 
 # ---------------------------------------------------------------- choix (droite)
 
@@ -391,7 +295,7 @@ static func _formulaire(app: Control, scene: Control, cadre: Control, e: Diction
 	var champs := HBoxContainer.new()
 	champs.add_theme_constant_override("separation", Identite._ri(.5))
 	bloc.add_child(champs)
-	for c: Array in [["ruban", "Ruban", 13.0, 24], ["initiales", "Initiales", 4.6, 4], ["annee", "Année", 4.6, 4]]:
+	for c: Array in [["ruban", "Ruban", 13.0, 32], ["initiales", "Initiales", 4.6, 4], ["annee", "Année", 4.6, 4]]:
 		var etiquette := Identite._sur(str(c[1]))
 		etiquette.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		champs.add_child(etiquette)
@@ -512,17 +416,16 @@ static func _champ(app: Control, scene: Control, cle: String, largeur: float, lo
 	champ.add_theme_font_size_override("font_size", taille)
 	champ.custom_minimum_size = Vector2(Identite._r(largeur), Identite._r(2.4))
 	champ.accessibility_name = {"ruban": "Ruban", "initiales": "Initiales", "annee": "Année"}.get(cle, cle)
-	Identite._style_champ(champ, true)
+	Identite._style_champ(champ, cle != "annee" or Cadre.annee_valide(champ.text))
 	champ.text_changed.connect(func(texte: String):
 		var f := etat(app)
+		f.erase("fonde")
 		f.brouillon[cle] = texte
-		var ok := cle != "annee" or texte.is_empty() or texte.is_valid_int()
+		var ok := cle != "annee" or Cadre.annee_valide(texte)
 		Identite._style_champ(champ, ok)
-		_poser_apercu(app, scene, f)
-		var go := scene.find_child("ClubCreeValider", true, false) as Button
-		if go != null:
-			go.disabled = valide(f)
-			go.text = ("Blason validé  ✓" if go.disabled else "Valider le blason  →").to_upper())
+		var bouton := scene.find_child("ClubCreeValider", true, false) as Button
+		if cle == "annee" and bouton != null: bouton.disabled = not ok
+		_poser_apercu(app, scene, f))
 	return champ
 
 ## Étoiles de la pilule (1 à 3), dessinées.

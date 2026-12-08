@@ -23,10 +23,19 @@ test('Maillots du club créé : dessin, clubs existants intacts, terrain 2D, éc
     if (process.env.CD_MAILLOTS_JOURNAL) fs.writeFileSync(process.env.CD_MAILLOTS_JOURNAL, journal);
     if (r.error) throw new Error(r.error.message + '\n' + journal.slice(-4000));
     assert.doesNotMatch(journal, /SCRIPT ERROR|Parse Error/, journal.slice(-4000));
-    const ligne = journal.split('\n').find(l => l.startsWith('MAILLOTS '));
-    assert.ok(ligne, 'rapport Godot\n' + journal.slice(-4000));
-    const rapport = JSON.parse(ligne.slice('MAILLOTS '.length));
+    const ligne = cle => {
+      const l = journal.split('\n').find(x => x.startsWith(cle + ' '));
+      assert.ok(l, 'rapport Godot ' + cle + '\n' + journal.slice(-4000));
+      return JSON.parse(l.slice(cle.length + 1));
+    };
+    const rapport = ligne('MAILLOTS');
     assert.deepEqual(rapport.failures, [], `${rapport.failures.length} échecs sur ${rapport.checks} :\n` + rapport.failures.join('\n'));
     assert.equal(r.status, 0, journal.slice(-3000));
+    // Les maillots choisis à l'écran passent le contrôle du moteur (quand le moteur « club créé » est là).
+    const moteur = process.env.CD_CLUB_MOTEUR || path.join(racine, 'native/engine/club-cree.cjs');
+    if (fs.existsSync(moteur)) {
+      const { champ, clubs } = ligne('CLUB_CREE');
+      assert.doesNotThrow(() => require(path.resolve(moteur)).nouveau(champ, champ.clubId, clubs));
+    }
   } finally { fs.rmSync(profil, { recursive: true, force: true }); }
 });

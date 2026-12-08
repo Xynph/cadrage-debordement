@@ -79,7 +79,8 @@ func ecusson_club(club: Dictionary, largeur: int) -> Control:
 	else:
 		# L'image de l'écusson dessiné a une marge transparente (forme ≈ 65 % du cadre) : dessinée à 150 % dans une case
 		# de 44 px, la forme fait ≈ 44 px (taille choisie sur la planche) sans grandir le bandeau ni serrer les noms.
-		var dessin_taille := roundi(largeur * 1.5)
+		# Un blason créé (clé `blason`) remplit déjà son cadre : agrandi, il déborderait du bandeau.
+		var dessin_taille := largeur if S.G.identity(club).get("blason") is Dictionary else roundi(largeur * 1.5)
 		var dessin: Control = load("res://ui/tenue_club.gd").ecusson(club, dessin_taille)
 		if dessin == null: dessin = S.G.crest(club, dessin_taille)
 		dessin.custom_minimum_size = Vector2.ONE * dessin_taille

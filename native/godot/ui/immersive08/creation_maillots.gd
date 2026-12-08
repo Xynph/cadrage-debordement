@@ -1,17 +1,19 @@
 extends RefCounted
 ## Onglet « Maillots » de « Ton club » (Créer mon club, lot 6 ; maquette validée captures/personnalisation-20261207/
-## maillots.png, maillots-1280.png, maillots.html), dans la DA de l'onglet Blason (creation_blason.gd, qui garde le titre,
-## les onglets et le fond) : à gauche Domicile / Extérieur / Alternatif, l'écart domicile / extérieur, le maillot de face
-## et de dos, le short et les chaussettes ; à droite motif, couleurs, col, manches, short, chaussettes, blason et dos.
-## Un clic choisit ; « Copier le domicile » et « Au hasard » agissent sur le jeu affiché ; « Annuler » revient aux derniers
-## maillots validés ; « Valider les maillots » les enregistre.
-## État dans app.management_ui["club_cree"] (partagé avec l'onglet Blason) : `maillots` validés (contrat « club créé » :
-## domicile, exterieur, alternatif, nomDos, numero), `brouillon_maillots` en cours, `jeu` affiché.
+## maillots.png, maillots-1280.png, maillots.html), dans la DA de l'onglet Blason : à gauche Domicile / Extérieur /
+## Alternatif, l'écart domicile / extérieur, le maillot de face et de dos, le short et les chaussettes ; à droite motif,
+## couleurs, col, manches, short, chaussettes, blason et dos. Un clic choisit ; « Copier le domicile » et « Au hasard »
+## agissent sur le jeu affiché ; « Annuler » reprend les maillots d'avant l'ouverture de l'onglet, « Valider les
+## maillots » les garde ; les deux reviennent à l'onglet Identité. Titre, onglets, « Au hasard » et état partagé :
+## creation_club.gd (`maillots` : contrat « club créé », absent tant que rien ne diffère des maillots de départ ;
+## `entree_maillots` : à l'ouverture de l'onglet ; `jeu` : jeu affiché).
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Identite = preload("res://ui/immersive08/creation_identite.gd")
 const Blason = preload("res://ui/blason.gd")
 const Maillot = preload("res://ui/maillot.gd")
+const Cadre = preload("res://ui/immersive08/creation_club.gd")
+const Editeur = preload("res://ui/immersive08/creation_blason.gd")
 
 ## Fond de l'aperçu (dégradé en halo) et des lignes alternées (maquette).
 const FOND_HALO := [Color("24403c"), Color("122121"), Color("0b1415")]
@@ -24,46 +26,30 @@ const LIGNES := ["Motif", "Couleurs", "Col", "Manches", "Short", "Chaussettes", 
 
 # ================================================================ état
 
-static func _blason_ecran() -> GDScript:
-	return load("res://ui/immersive08/creation_blason.gd")
-
 static func etat(app: Control) -> Dictionary:
-	var e: Dictionary = _blason_ecran().etat(app)
+	var e: Dictionary = Cadre.etat(app)
 	if not str(e.get("jeu", "")) in Blason.cles(Maillot.JEUX): e.jeu = "domicile"
 	return e
 
-## Blason porté : le blason validé, sinon celui en cours sur l'onglet Blason.
+## Blason porté : celui à l'écran (onglet Blason), le même que sur l'aperçu de l'identité.
 static func blason(e: Dictionary) -> Dictionary:
-	return Blason.normaliser(e.blason if e.get("blason") is Dictionary else e.brouillon)
+	return Blason.normaliser(e.brouillon)
 
-## Premiers maillots proposés, aux couleurs du club.
-static func depart(e: Dictionary) -> Dictionary:
-	var b := blason(e)
-	var a := Blason._couleur(e.get("color"), b.c1)
-	var s := Blason._couleur(e.get("color2"), b.c2)
-	var ext: String = Maillot.BLANC if Blason.contraste(a, Maillot.BLANC) >= 2.5 else Maillot.NOIR
-	var alt := Maillot.NOIR
-	for t: String in [Maillot.NOIR, "#d9a52b", "#5aa9e6", "#c8202f"]:
-		if not Maillot.confondus([Color(t)], [Color(a), Color(ext)]):
-			alt = t
-			break
-	return Maillot.normaliser_jeux({
-		"domicile": {"motif": "cerceaux", "c1": a, "c2": s, "c3": b.c3, "col": "polo", "manches": "corps", "short": "c3", "chaussettes": "cerclees", "blason": "coeur"},
-		"exterieur": {"motif": "chevron", "c1": ext, "c2": a, "c3": s, "col": "rond", "manches": "corps", "short": "c1", "chaussettes": "revers", "blason": "coeur"},
-		"alternatif": {"motif": "echarpe", "c1": alt, "c2": s, "c3": "#d9a52b" if alt != "#d9a52b" else Maillot.NOIR, "col": "v", "manches": "corps", "short": "c1", "chaussettes": "bicolores", "blason": "coeur"},
-		"numero": 10})
-
-## Les maillots montrés : en cours, sinon validés, sinon ceux de départ (qui suivent le blason).
+## Les maillots montrés : ceux choisis, sinon ceux de départ aux couleurs du club.
 static func jeux(e: Dictionary) -> Dictionary:
-	if e.get("brouillon_maillots") is Dictionary: return e.brouillon_maillots
-	if e.get("maillots") is Dictionary: return Maillot.normaliser_jeux(e.maillots)
-	return depart(e)
+	return Maillot.normaliser_jeux(Cadre.maillots(e))
 
-static func valide(e: Dictionary) -> bool:
-	return e.get("maillots") is Dictionary and Maillot.normaliser_jeux(e.maillots) == jeux(e)
-
+## Maillots identiques à ceux de départ : rien n'est enregistré, ils continuent de suivre les couleurs du club.
 static func _garder(e: Dictionary, j: Dictionary) -> void:
-	e.brouillon_maillots = Maillot.normaliser_jeux(j)
+	e.erase("fonde")
+	var propre := Maillot.normaliser_jeux(j)
+	if propre == Maillot.normaliser_jeux(Cadre.maillots({"color": e.color, "color2": e.color2})): e.erase("maillots")
+	else: e.maillots = propre
+
+## Ouverture de l'onglet : les maillots que « Annuler » reprendra.
+static func entrer(app: Control) -> void:
+	var e := etat(app)
+	e.entree_maillots = {"maillots": (e.maillots as Dictionary).duplicate(true)} if e.get("maillots") is Dictionary else {}
 
 ## Change un réglage du jeu affiché.
 static func choisir(app: Control, scene: Control, cle: String, valeur: String) -> void:
@@ -111,14 +97,16 @@ static func au_hasard(app: Control, scene: Control) -> void:
 	_rafraichir(app, scene)
 
 static func annuler(app: Control, scene: Control) -> void:
-	etat(app).erase("brouillon_maillots")
-	_rafraichir(app, scene)
+	var e := etat(app)
+	var avant: Variant = e.get("entree_maillots")
+	if avant is Dictionary:
+		e.erase("fonde")
+		if avant.has("maillots"): e.maillots = (avant.maillots as Dictionary).duplicate(true)
+		else: e.erase("maillots")
+	Cadre.ouvrir(app, scene, "identite")
 
 static func valider(app: Control, scene: Control) -> void:
-	var e := etat(app)
-	e.maillots = Maillot.normaliser_jeux(jeux(e))
-	e.erase("brouillon_maillots")
-	_rafraichir(app, scene)
+	Cadre.ouvrir(app, scene, "identite")
 
 ## Écart domicile / extérieur, en un mot : faible quand les deux tenues se confondent sur le terrain.
 static func ecart(j: Dictionary) -> String:
@@ -127,22 +115,24 @@ static func ecart(j: Dictionary) -> String:
 	return "fort" if contraste > 6.0 else "moyen"
 
 static func _rafraichir(app: Control, scene: Control) -> void:
-	_blason_ecran()._rafraichir(app, scene)
+	Cadre.rafraichir(app, scene)
 
 # ================================================================ écran
 
-## Contenu de l'onglet, posé sur la scène de « Ton club » (titre, onglets et fond déjà là).
+## Contenu de l'onglet, posé sous l'en-tête du cadre (titre, onglets, « Au hasard » et fond déjà là).
 static func remplir(app: Control, scene: Control) -> void:
 	var e := etat(app)
 	var haut := HBoxContainer.new()
 	haut.name = "ClubCreeActions"
-	haut.add_theme_constant_override("separation", Identite._ri(.8))
 	var copie := Identite._pil("Copier le domicile", false, null, func(): copier_domicile(app, scene), "ClubCreeCopier", "p")
 	copie.disabled = e.jeu == "domicile"
 	copie.modulate.a = .45 if copie.disabled else 1.0
+	haut.alignment = BoxContainer.ALIGNMENT_END
 	haut.add_child(copie)
-	haut.add_child(Identite._pil("Au hasard", false, null, func(): au_hasard(app, scene), "ClubCreeHasard", "p", Identite._icone(Identite.TRACE_DE, Charte.CREME, Identite._ri(1.3))))
-	Identite._poser(scene, haut, 62, 3.1, 55.5, 2.6, "droite")
+	# À gauche du « Au hasard » du cadre, à sa largeur réelle.
+	var hasard := scene.get_node_or_null("ClubCreeHasard") as Control
+	var pris := hasard.get_combined_minimum_size().x / Identite.U if hasard != null else 11.0
+	Identite._poser(scene, haut, 62, 3.1, 55.5 - pris - .8, 2.6, "droite")
 	_poser_apercu(app, scene, e)
 	var choix := _masque("ClubCreeChoix", Color(Charte.PANNEAU, .93))
 	Identite._poser(scene, choix, 62, 7, 55.5, 46.5)
@@ -155,8 +145,7 @@ static func remplir(app: Control, scene: Control) -> void:
 	var annule := Identite._retour("Annuler", func(): annuler(app, scene), "ClubCreeAnnuler")
 	annule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pied.add_child(annule)
-	var fait := valide(e)
-	pied.add_child(Identite._bouton_or("Maillots validés  ✓" if fait else "Valider les maillots  →", func(): valider(app, scene), "ClubCreeValider", not fait))
+	pied.add_child(Identite._bouton_or("Valider les maillots  →", func(): valider(app, scene), "ClubCreeValider", true))
 	Identite._poser(scene, pied, 50, 54.4, 67.5, 3.6, "droite")
 
 ## Panneau arrondi qui découpe son contenu (halo, lignes alternées).
@@ -362,7 +351,7 @@ static func _formulaire(app: Control, scene: Control, cadre: Control, e: Diction
 		var apercu := k.duplicate()
 		apercu.motif = m
 		apercu.col = "rond"
-		motifs.add_child(_blason_ecran()._vignette(Maillot.texture(apercu, vignette - 6), k.motif == m, func(): choisir(app, scene, "motif", cle), "ClubCreeMotif_" + m, vignette, Maillot.libelle(Maillot.MOTIFS, m)))
+		motifs.add_child(Editeur._vignette(Maillot.texture(apercu, vignette - 6), k.motif == m, func(): choisir(app, scene, "motif", cle), "ClubCreeMotif_" + m, vignette, Maillot.libelle(Maillot.MOTIFS, m)))
 	var couleurs := _ligne(col, "Couleurs", large, 1.4)
 	var lignes := VBoxContainer.new()
 	lignes.add_theme_constant_override("separation", Identite._ri(.35))
@@ -386,7 +375,7 @@ static func _formulaire(app: Control, scene: Control, cadre: Control, e: Diction
 		rang.add_child(nom)
 		for t: Array in Blason.PALETTE:
 			var hexa: String = t[1]
-			var puce: Button = _blason_ecran()._teinte(hexa, str(t[0]), str(k[cle_c]) == hexa, func(): choisir(app, scene, cle_c, hexa), "ClubCreeCouleur_%s_%s" % [cle_c, hexa.trim_prefix("#")])
+			var puce: Button = Editeur._teinte(hexa, str(t[0]), str(k[cle_c]) == hexa, func(): choisir(app, scene, cle_c, hexa), "ClubCreeCouleur_%s_%s" % [cle_c, hexa.trim_prefix("#")])
 			puce.custom_minimum_size = Vector2(Identite._r(1.5), Identite._r(1.5))
 			# Filet clair : le noir et le marine restent visibles sur le panneau (maquette).
 			if str(k[cle_c]) != hexa: puce.add_theme_stylebox_override("normal", Identite._boite(Color(hexa), .3, Color(1, 1, 1, .18), 1))
@@ -469,11 +458,7 @@ static func _champ_nom(app: Control, scene: Control, texte: String) -> LineEdit:
 		var j := jeux(e).duplicate(true)
 		j.nomDos = propre
 		_garder(e, j)
-		_poser_apercu(app, scene, e)
-		var go := scene.find_child("ClubCreeValider", true, false) as Button
-		if go != null:
-			go.disabled = valide(e)
-			go.text = ("Maillots validés  ✓" if go.disabled else "Valider les maillots  →").to_upper())
+		_poser_apercu(app, scene, e))
 	return champ
 
 ## Numéro au dos, de 1 à 23 : − numéro +.

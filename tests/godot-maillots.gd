@@ -7,12 +7,13 @@ extends SceneTree
 ##   mêmes couleurs et mêmes encres qu'avant pour toutes les affiches du catalogue ;
 ## - club créé simulé : maillot dessiné ; au terrain 2D, domicile chez lui, en déplacement domicile puis extérieur puis
 ##   alternatif quand les couleurs se confondent ;
-## - onglet à 1280 × 720, 1920 × 1080 et 2560 × 1440 : sans défilement ni débord, clics réels (souris).
+## - onglet à 1280 × 720, 1920 × 1080 et 2560 × 1440 : sans défilement ni débord, clics réels (souris), dans le cadre
+##   « Ton club » (champ `maillots` du contrat, Annuler et Valider vers l'identité, aperçu de l'identité).
 ## Imprime une ligne MAILLOTS {checks, failures}. Captures (rendu graphique) : CD_MAILLOTS_CAPTURES=<dossier>
 ## (+ CD_MAILLOTS_TAILLE=1920x1080|2560x1440 ; sans taille : 1280x720).
 const Maillot = preload("res://ui/maillot.gd")
 const Blason = preload("res://ui/blason.gd")
-const Ecran = preload("res://ui/immersive08/creation_blason.gd")
+const Cadre = preload("res://ui/immersive08/creation_club.gd")
 const Onglet = preload("res://ui/immersive08/creation_maillots.gd")
 const G = preload("res://ui/game_skin.gd")
 const Tenue = preload("res://ui/tenue_club.gd")
@@ -29,6 +30,8 @@ var checks := 0
 var failures: Array[String] = []
 var capture_dir := OS.get_environment("CD_MAILLOTS_CAPTURES")
 var taille := Vector2i(1280, 720)
+## Champ `clubCree` formé avec des maillots choisis à l'écran (contrôlé par le moteur dans godot-maillots.cjs).
+var champ_final: Dictionary = {}
 
 func _initialize() -> void: call_deferred("run")
 
@@ -277,11 +280,8 @@ func node(nom: String) -> Control:
 	return app.root_content.find_child(nom, true, false) as Control if is_instance_valid(app.root_content) else null
 
 func monter() -> void:
-	for n in app.root_content.get_children():
-		if n is ColorRect: continue
-		app.root_content.remove_child(n)
-		n.queue_free()
-	app._entry_workspace(Ecran.ecran(app))
+	app.management_ui["creation_step"] = "club_cree"
+	app._navigate("Création")
 	await settle(10)
 
 func clic(nom: String) -> bool:
@@ -329,7 +329,7 @@ func mise_en_page(contexte: String) -> void:
 		check(vue.encloses(c.get_global_rect()), "« %s » à l'écran · %s" % [c.name, contexte])
 		for p: Control in [apercu, choix]:
 			if p.is_ancestor_of(c): check(p.get_global_rect().grow(1).encloses(c.get_global_rect()), "« %s » dans son panneau · %s" % [c.name, contexte])
-	for paire: Array in [["ClubCreePied", "ClubCreeGabi"], ["ClubCreeActions", "ClubCreeOnglets"], ["ClubCreePied", "ClubCreeChoix"], ["ClubCreeGabi", "ClubCreeApercu"]]:
+	for paire: Array in [["ClubCreePied", "ClubCreeGabi"], ["ClubCreeActions", "ClubCreeOnglets"], ["ClubCreeCopier", "ClubCreeHasard"], ["ClubCreePied", "ClubCreeChoix"], ["ClubCreeGabi", "ClubCreeApercu"]]:
 		var a := node(paire[0])
 		var b := node(paire[1])
 		check(a != null and b != null and not a.get_global_rect().intersects(b.get_global_rect()), "%s et %s sans chevauchement · %s" % [paire[0], paire[1], contexte])
@@ -352,14 +352,15 @@ func ecran(format: Vector2i) -> void:
 	root.size = format
 	if graphique(): DisplayServer.window_set_size(format)
 	await create_timer(.2).timeout
-	app.management_ui["club_cree"] = {"version": 1, "nom": "Morvelle XV", "sigle": "MXV", "ville": "Morvelle", "annee": "1907", "blason": MORVELLE.duplicate()}
+	app.management_ui["club_cree"] = {"version": 1, "onglet": "identite", "nom": "Morvelle XV", "sigle": "MXV", "ville": "Morvelle", "annee": "1907",
+		"color": DOM.c1, "color2": DOM.c2, "brouillon": MORVELLE.duplicate()}
 	await monter()
 	var contexte := "%d × %d" % [format.x, format.y]
-	check(node("ClubCreeLignes") != null and node("ClubCreeMaillotFace") == null, "L'écran s'ouvre sur le blason · " + contexte)
+	check(node("ClubCreeForm") != null and node("ClubCreeMaillotFace") == null, "L'écran s'ouvre sur l'identité · " + contexte)
 	if not await clic("ClubCreeOnglet_maillots"): return
 	check(etat().get("onglet") == "maillots" and node("ClubCreeMaillotFace") != null, "Onglet Maillots ouvert au clic · " + contexte)
-	# Premiers maillots : ceux de la maquette, tirés des couleurs du blason.
-	check(jeux().domicile == DOM and jeux().exterieur == EXT and jeux().alternatif == ALT, "Maillots de départ aux couleurs du club : " + str(jeux()))
+	# Premiers maillots : ceux de la maquette, aux couleurs du club ; rien n'est encore enregistré.
+	check(jeux().domicile == DOM and jeux().exterieur == EXT and jeux().alternatif == ALT and not etat().has("maillots"), "Maillots de départ aux couleurs du club : " + str(jeux()))
 	check((node("ClubCreeCopier") as Button).disabled, "Copier le domicile grisé sur le domicile · " + contexte)
 	check((node("ClubCreeEcartMot") as Label).text == "FORT", "Écart domicile / extérieur fort · " + contexte)
 	var champ := node("ClubCreeNomDos") as LineEdit
@@ -382,17 +383,33 @@ func ecran(format: Vector2i) -> void:
 		check(jeux().numero == 9 and (node("ClubCreeNumeroValeur") as Label).text == "9", "Numéro précédent · " + contexte)
 	mise_en_page(contexte + " · damier")
 	await shot("maillots-damier")
+	var m: Dictionary = etat().get("maillots", {})
+	check(m.keys() == ["domicile", "exterieur", "alternatif", "nomDos", "numero"] and m.domicile.motif == "damier" and m.numero == 9 and Cadre.maillots(etat()) == m, "Maillots écrits au format du contrat · " + contexte)
+	var libre: Dictionary = Cadre.clubs(app)[0]
+	etat().merge({"clubId": int(libre.id), "stade": "Stade des Ormeaux", "surnom": ""}, true)
+	champ_final = Cadre.payload(app)
+	check(champ_final.get("maillots") == m, "Les maillots choisis partent dans le champ clubCree · " + contexte)
+	etat().fonde = {}
+	if await clic("ClubCreeCol_rond"): check(not etat().has("fonde"), "Un changement rouvre « Fonder » · " + contexte)
 	if await clic("ClubCreeValider"):
-		var m: Dictionary = etat().get("maillots", {})
-		check(m.keys() == ["domicile", "exterieur", "alternatif", "nomDos", "numero"] and m.domicile.motif == "damier" and m.numero == 9, "Maillots validés au format du contrat · " + contexte)
-		check((node("ClubCreeValider") as Button).disabled, "Valider grisé une fois validé · " + contexte)
+		check(node("ClubCreeForm") != null and etat().maillots.domicile.motif == "damier", "Valider revient à l'identité, maillots gardés · " + contexte)
+		var apercu := node("ClubCreeMaillot_domicile") as TextureRect
+		check(apercu != null and apercu.texture != null and apercu.texture == Maillot.texture(etat().maillots.domicile, apercu.texture.get_width(), etat().brouillon), "L'aperçu de l'identité montre le maillot choisi · " + contexte)
+		await shot("maillots-identite")
+	var gardes := jeux().duplicate(true)
+	if not await clic("ClubCreeVersMaillots"): return
+	check(etat().onglet == "maillots", "Lien « Modifier → » de l'identité · " + contexte)
 	if await clic("ClubCreeJeu_exterieur"):
 		check(etat().jeu == "exterieur" and not (node("ClubCreeCopier") as Button).disabled, "Jeu extérieur affiché · " + contexte)
 	if await clic("ClubCreeCopier"):
 		check(jeux().exterieur == jeux().domicile, "Copier le domicile · " + contexte)
 		check((node("ClubCreeEcartMot") as Label).text == "FAIBLE", "Écart faible entre deux tenues identiques · " + contexte)
 	await shot("maillots-copie")
-	if await clic("ClubCreeAnnuler"): check(jeux().exterieur == EXT, "Annuler revient aux maillots validés · " + contexte)
+	# Page reconstruite en cours de route (réponse du moteur, fenêtre redimensionnée) : « Annuler » garde son repère.
+	await monter()
+	check(etat().onglet == "maillots" and jeux().exterieur == jeux().domicile, "Page reconstruite sur le même onglet · " + contexte)
+	if await clic("ClubCreeAnnuler"): check(jeux() == gardes and node("ClubCreeForm") != null, "Annuler reprend les maillots d'avant et revient à l'identité · " + contexte)
+	await clic("ClubCreeOnglet_maillots")
 	if await clic("ClubCreeJeu_alternatif"):
 		var avant := jeux().duplicate(true)
 		var change := false
@@ -409,6 +426,16 @@ func ecran(format: Vector2i) -> void:
 	if await clic("ClubCreeOnglet_blason"):
 		check(node("ClubCreeMaillotFace") == null and node("ClubCreeGrandBlason") != null, "Retour au blason · " + contexte)
 		if await clic("ClubCreeOnglet_maillots"): check(jeux() == garde and etat().jeu == "alternatif", "Maillots retrouvés · " + contexte)
+	# Revenir aux maillots de départ : de nouveau rien d'enregistré, ils suivent les couleurs du club.
+	app.management_ui.club_cree.erase("maillots")
+	etat().jeu = "domicile"
+	Cadre.changer(app, "color", "#1d7a3c")
+	Cadre.rafraichir(app, node("CarnetCreation"))
+	await settle()
+	check(jeux().domicile.c1 == "#1d7a3c", "Sans choix, les maillots suivent la couleur du club · " + contexte)
+	await clic("ClubCreeMotif_uni")
+	await clic("ClubCreeMotif_cerceaux")
+	check(not etat().has("maillots"), "Revenu au départ : rien d'enregistré · " + contexte)
 
 func run() -> void:
 	var demande := OS.get_environment("CD_MAILLOTS_TAILLE")
@@ -429,6 +456,8 @@ func run() -> void:
 		await ecran(format)
 	app.visible = false
 	await terrain_2d()
+	var clubs: Array = app.pack_manager.creation_catalogue().map(func(c: Dictionary): return {"id": int(c.id), "name": c.name, "stadium": c.get("stadium", "")})
+	print("CLUB_CREE ", JSON.stringify({"champ": champ_final, "clubs": clubs}))
 	print("MAILLOTS ", JSON.stringify({"checks": checks, "failures": failures}))
 	app.queue_free()
 	await settle()
