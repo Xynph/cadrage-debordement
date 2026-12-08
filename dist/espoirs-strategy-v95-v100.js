@@ -267,17 +267,20 @@
  }
  function regionTargets(s,region,stage){
   const n=s?.v95to100?.network;if(!n||!regionsOf(s).includes(region))return [];
-  const pool=regionPool(n,region),known=p=>typeof stage==='function'?stage(p.id):(p.scouted>0?'deep':undefined);
-  return [...pool.filter(p=>!known(p)),...pool.filter(p=>known(p)==='observed')].slice(0,3).map(p=>p.id);
+  const pool=regionPool(n,region),known=p=>typeof stage==='function'?stage(p.id):(p.scouted>0?'observed':undefined);
+  // À affiner : estimé mais pas encore à deux observations (le passage le porte à 2, comme une 2e observation individuelle :
+  // cran visible, projet débloqué). Au-delà, un passage ne changerait rien de visible.
+  return [...pool.filter(p=>!known(p)),...pool.filter(p=>known(p)&&p.scouted<2)].slice(0,3).map(p=>p.id);
  }
  function discover(s,region,save,rule){
   const st=ensure(s),n=st&&network(st,s),targets=rule&&n?regionTargets(s,region,rule.stage):null;
+  const refine=new Set((targets||[]).filter(id=>{const p=n.players.find(x=>x.id===id);return typeof rule.stage==='function'?!!rule.stage(id):p.scouted>0}));
   if(rule)rule.ids=[];
   if(!st||!unlocked(s)||!regionsOf(s).includes(region)||st.scouts>=3||(targets&&!targets.length)||!cost(s,price(s,3000)))return false;
   return transact(s,()=>{
    s.clubs[s.club].cash-=price(s,3000);st.scouts++;st.region=region;
    const pool=regionPool(n,region);
-   for(const p of targets?pool.filter(x=>targets.includes(x.id)):pool.slice(0,3))p.scouted=Math.max(1,p.scouted);
+   for(const p of targets?pool.filter(x=>targets.includes(x.id)):pool.slice(0,3))p.scouted=Math.max(refine.has(p.id)?2:1,p.scouted);
    if(rule)rule.ids=targets.slice();
    return true;
   },save);

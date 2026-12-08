@@ -55,9 +55,13 @@ test('Observer la région : estimation du staff, passages suivants utiles, refus
     cash = vue(jeu).cash; ap = reussir(jeu, 'academy_discover', { region, confirmed: true });
     assert.ok(ap.cash < cash, '3e passage payé');
     assert.deepEqual(etapes(jeu, premiers), ['deep', 'deep', 'deep'], 'estimation affinée');
-    assert.ok(ap.regionDone.includes(region), 'plus rien à apprendre : bouton éteint');
+    // Changement visible : chacun passe à deux observations (cran de l'écran, projet débloqué), comme une 2e observation individuelle.
+    assert.deepEqual(premiers.map(id => ap.prospects.find(x => x.id === id).scouted), [2, 2, 2], 'affinage visible : deux observations');
+    assert.deepEqual([...ap.regionDone].sort(), [...ap.regions].sort(), '3 passages de la saison : tous les boutons éteints');
     // Plus rien à apprendre : refusé, rien débité (limite de 3 passages remise à zéro pour isoler la règle).
     jeu.bridge.vm.run('S.v95to100.scouts=0');
+    assert.ok(vue(jeu).regionDone.includes(region), 'plus rien de visible à apprendre : bouton éteint');
+    assert.ok(vue(jeu).regionDone.length < vue(jeu).regions.length, 'les autres régions restent ouvertes');
     const avant = etat(jeu), r = agir(jeu, 'academy_discover', { region, confirmed: true });
     assert.equal(r.ok, false, 'commande refusée');
     const apres = etat(jeu);
