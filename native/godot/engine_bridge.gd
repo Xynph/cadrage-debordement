@@ -6,6 +6,8 @@ signal model_changed(model: Dictionary)
 ## Réponse partielle sans modèle (« Continuer » : avance en tranches, native/engine/continuer.cjs).
 signal progressed(progress: Dictionary)
 signal command_failed(message: String)
+## Réponse à une demande « discrète » (send_discret) : `model` est à jour ; `erreur` non vide si le moteur refuse.
+signal discret_recu(erreur: String)
 ## Sortie d'erreur du moteur, indépendante de la réponse à une commande.
 signal engine_diagnostic(message: String)
 ## Sauvegarde en arrière-plan du moteur (après la réponse) : state = "started", "done" ou "failed" (message = raison).
@@ -58,6 +60,8 @@ var _queue: Array[Dictionary] = []
 var _next_id: int = 0
 ## Noms des dernières commandes envoyées (les 256 dernières) : les recettes vérifient ce qu'un clic a demandé.
 var sent_commands: PackedStringArray = []
+## Identifiants des demandes discrètes sans réponse.
+var _discrets := {}
 var _stopping: bool = false
 var _stop_deadline_ms: int = 0
 ## Une panne n’est annoncée qu’une fois par moteur démarré.
@@ -128,6 +132,7 @@ func start(data_dir: String) -> void:
 	_stopping = false
 	_panne_signalee = false
 	_stop_deadline_ms = 0
+	_discrets.clear()
 	_wake = Semaphore.new()
 	_base_revision = -1
 	_thread = Thread.new()
@@ -170,6 +175,20 @@ func send(command: String, payload: Dictionary = {}) -> void:
 	_queue.append(request)
 	_mutex.unlock()
 	_wake.post()
+
+## Demande qui n'occupe pas le jeu (bouton « Express » du direct) : le moteur traite les demandes dans l'ordre, sa
+## réponse met `model` à jour et n'émet que `discret_recu` (ni `model_changed` ni `command_failed`).
+func send_discret(command: String, payload: Dictionary) -> bool:
+	if _stopping or child_pid <= 0: return false
+	var avant := _next_id
+	send(command, payload)
+	if _next_id == avant: return false
+	_discrets[_next_id] = true
+	return true
+
+## Demandes discrètes encore sans réponse.
+func discrets_en_route() -> int:
+	return _discrets.size() if child_pid > 0 and not _stopping else 0
 
 func stop() -> void:
 	if child_pid <= 0 or _stopping:
@@ -291,7 +310,23 @@ static func apply_patch(previous: Dictionary, patch: Dictionary, changes: Dictio
 			if not next.has(key): changes[key] = true
 	return next
 
+## Réponse discrète : seul `model` change ; `last_response_ok`, `last_changes` et `last_timing` restent ceux de la
+## dernière demande du jeu.
+func _accept_discret(response: Dictionary) -> void:
+	if response.get("patch") is Dictionary:
+		var next := apply_patch(model, response["patch"], {})
+		var patch_keys: Variant = response["patch"].get("keys")
+		if next.is_empty() and not (patch_keys is Array and patch_keys.is_empty()):
+			_transport_error("Réponse différentielle du moteur illisible.")
+			return
+		if not next.is_empty(): model = next
+	elif response.get("model") is Dictionary: model = response.model
+	discret_recu.emit("" if response.get("ok", false) else str(response.get("error", "Commande refusée.")))
+
 func _accept(response: Dictionary) -> void:
+	if _discrets.erase(int(response.get("id", -1))):
+		_accept_discret(response)
+		return
 	last_timing = response.get("_pont", {})
 	# Réponse à « shutdown » : la décision en attente est écrite, le moteur sort aussitôt.
 	if _stopping and str(last_timing.get("command", "")) == "shutdown" and _stop_deadline_ms > 0:
