@@ -234,7 +234,7 @@ func reply_from_list() -> void:
 	check(opened != id, "Le courrier répondu n'est pas celui qui est ouvert")
 	var line := app.root_content.find_child("InboxClubMail_" + id.replace("-", "_"), true, false) as Button
 	var quick := line.find_child("InboxRowReply_" + str(option.id), true, false) as Button if line != null else null
-	check(quick != null and not quick.disabled and quick.text == str(option.libelle), "Bouton de réponse sur la ligne : " + str(option.libelle))
+	check(quick != null and not quick.disabled and quick.text.begins_with(str(option.libelle)), "Bouton de réponse sur la ligne : " + str(option.libelle))
 	if quick == null or quick.disabled: return
 	check((line.find_child("InboxRowDelegate", true, false) != null) == (mail.get("adjoint") is String), "« Gabi » sur la ligne seulement s'il accepte la délégation")
 	var sequence: int = app.bridge._next_id
@@ -678,6 +678,15 @@ func direction_a(mail: Dictionary) -> void:
 	check(money == ["Coût 1 000 €"] and arrows(advised).is_empty(), "Le montant reste, sans flèche : " + str(money))
 	check(advised != null and advised.find_child("InboxReplyAdvice", true, false) != null and reply != null and reply.find_child("InboxReplyAdvice", true, false) == null, "Avis de Gabi sur la seule réponse qu'il donnerait")
 	check(press_row != null and node("InboxClubMail_mail_990001").find_child("InboxRowReply_dementir", true, false) != null and node("InboxClubMail_mail_990001").find_child("InboxRowDelegate", true, false) != null, "Réponses et « Gabi » sur la ligne du courrier de presse")
+	var press_line := node("InboxClubMail_mail_990001")
+	if press_line != null:
+		var priced := press_line.find_child("InboxRowReply_laisser", true, false) as Button
+		var free := press_line.find_child("InboxRowReply_dementir", true, false) as Button
+		var by_gabi := press_line.find_child("InboxRowDelegate", true, false) as Button
+		check(priced != null and priced.text == "Laisser dire · 1 000 €" and priced.size.x + .5 >= priced.get_theme_font("font").get_string_size(priced.text, HORIZONTAL_ALIGNMENT_LEFT, -1, priced.get_theme_font_size("font_size")).x, "Montant écrit en entier sur le bouton de ligne")
+		check(by_gabi != null and by_gabi.text == "Gabi · 1 000 €", "« Gabi » annonce le montant de sa réponse")
+		check(free != null and not free.text.contains("€"), "Aucun montant sur une réponse gratuite")
+		for piece: Button in press_line.find_children("InboxRow*", "Button", true, false): check(piece.size.x >= piece.size.y * 1.8, "Bouton de ligne jamais presque rond : " + piece.text)
 	check(node("InboxReplyBandTitle") != null and node("InboxSpaceHint") == null, "Bande « RÉPONSE REQUISE », sans rappel Espace (Espace = Continuer dans toute la coque)")
 	if not capture_dir.is_empty() and DisplayServer.get_name() != "headless":
 		check(root.get_texture().get_image().save_png(capture_dir.path_join("reception-presse-1920x1080.png")) == OK, "Capture presse")

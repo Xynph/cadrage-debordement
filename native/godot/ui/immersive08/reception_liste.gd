@@ -268,6 +268,8 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 	var height := 110.0 if tagged or repondu else 86.0
 	if not actions.is_empty(): height = float(layout.bottom) + 10.0
 	var row := C.button("", func():
+		# Second clic d'un double clic sur une réponse : la ligne reconstruite est sous le curseur, elle ne s'ouvre pas.
+		if Time.get_ticks_msec() - int(state.get("reponse_en_ligne", -1000)) < 500: return
 		state.selected = message.id
 		state.press_opened = message.id if message.has("press_invitation") else ""
 		# Ouvrir = lu, dans tous les filtres (demande de Léo du 05/12/2026). Sous « Non lus », la ligne reste à sa place
@@ -372,22 +374,34 @@ static func _row_actions(app: Control, message: Dictionary) -> Array:
 	var mail: Dictionary = message.get("club_mail", {})
 	if mail.is_empty() or not ClubMail.awaiting(app.model, mail): return result
 	var adjoint: Variant = mail.get("adjoint")
+	# Un clic débite : le prix est écrit sur le bouton (celui de la réponse de Gabi sur « Gabi »).
+	var prix_gabi := ""
 	for option: Dictionary in mail.get("reponses", []):
 		var id := str(option.get("id", ""))
+		var prix := _prix(option)
+		if adjoint is String and adjoint == id: prix_gabi = prix
 		var dispo: bool = option.get("disponible", false)
 		var infobulle := str(option.get("libelle", ""))
 		if not dispo: infobulle += "\n" + str(option.get("raison", ""))
 		elif adjoint is String and adjoint == id: infobulle += "\nAvis de Gabi"
-		result.append({"name":"InboxRowReply_" + id, "label":str(option.get("libelle", "")), "color":Messages.genre(str(option.get("genre", "neutre")))[0], "icon":"",
+		result.append({"name":"InboxRowReply_" + id, "label":str(option.get("libelle", "")) + prix, "color":Messages.genre(str(option.get("genre", "neutre")))[0], "icon":"",
 			"enabled":dispo, "tooltip":infobulle, "action":Reponses._reply_from_row.bind(app, message, id, bool(option.get("ouvrir", false)))})
 	var entretien: Dictionary = load("res://ui/conversation_panneau.gd").courrier(app.model, str(mail.get("id", "")))
 	if not entretien.is_empty():
 		result.append({"name":"InboxRowRecevoir", "label":"Reprendre l’entretien" if entretien.get("reprise", false) else "Le recevoir", "color":C.IVORY, "icon":"people",
 			"enabled":true, "tooltip":"Le recevoir en tête à tête", "action":Reponses._receive_from_row.bind(app, message, str(entretien.get("playerId", "")), str(entretien.get("sujet", "")))})
 	if adjoint is String:
-		result.append({"name":"InboxRowDelegate", "label":"Gabi", "color":Messages.GABI, "icon":"people", "enabled":true, "tooltip":"Gabi répond à ta place",
+		result.append({"name":"InboxRowDelegate", "label":"Gabi" + prix_gabi, "color":Messages.GABI, "icon":"people", "enabled":true, "tooltip":"Gabi répond à ta place",
 			"action":Reponses._reply_from_row.bind(app, message, ClubMail.DELEGUER, false)})
 	return result
+
+## Montant d'une réponse disponible, prêt à suivre son libellé (« · 4 000 € » ; une recette garde son mot).
+static func _prix(option: Dictionary) -> String:
+	var suite := ""
+	if not option.get("disponible", false): return suite
+	for part: String in str(option.get("effets", "")).split(" · ", false):
+		if part.contains("€"): suite += " · " + part.strip_edges().trim_prefix("Coût ")
+	return suite
 
 ## Place des boutons (passage à la ligne) puis de l'échéance, à droite de la dernière ligne si elle y tient :
 ## {rects, tag, bottom}, en unités du gabarit dans la ligne.
@@ -402,7 +416,8 @@ static func _action_layout(actions: Array, width: float, tag_width: float) -> Di
 	for action: Dictionary in actions:
 		var w := C.BOLD.get_string_size(str(action.label), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(ACTION_TEXTE)).x / C.density + 28.0
 		if not str(action.icon).is_empty(): w += 26.0
-		w = minf(w, right - left)
+		# Jamais presque rond : un bouton aussi haut que large (« Lu ») se barre d'un trait au raccord des arrondis.
+		w = clampf(w, h * 2.0, right - left)
 		if x > left and x + w > right:
 			x = left
 			y += h + ACTION_GAP

@@ -152,6 +152,7 @@ static func _handle_row(app: Control, message: Dictionary) -> Dictionary:
 static func _reply_from_row(app: Control, message: Dictionary, choice: String, opens: bool) -> void:
 	if app.waiting: return
 	var state := _handle_row(app, message)
+	state.reponse_en_ligne = Time.get_ticks_msec()
 	var mail_id := str(message.club_mail.id)
 	if opens: state.selected = mail_id
 	if str(state.selected) == mail_id: _reply_club_mail(app, mail_id, choice)
