@@ -3,7 +3,7 @@
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const SearchPage = preload("res://ui/immersive08/search_canvas.gd")
-const Preferences = preload("res://ui/preferences_dialog.gd")
+const Reglages = preload("res://ui/reglages_images.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
 const Raccourcis = preload("res://ui/raccourcis_clavier.gd")
@@ -305,6 +305,8 @@ static func open_preparation(app: Control, tab: int) -> void:
 	app._navigate("Préparation",true,true)
 
 static func _dedicated_page(app: Control, size: Vector2i) -> Script:
+	# Recherche (Ctrl K) : gabarit à l'échelle à toutes les tailles, sans défilement.
+	if app.route == "Recherche": return SearchPage
 	# Fiche d'un club : gabarit à l'échelle, lisible dès 1280 × 720.
 	if app.route == ClubSheet.ROUTE: return ClubSheet
 	if app.route == Comparateur.ROUTE: return Comparateur
@@ -425,11 +427,9 @@ static func _existing_page(app: Control, immersive_match: bool) -> void:
 		"Suivi des jeunes": app.body.add_child(app.AcademyFollowUpViews.build(app))
 		"Travail du club": app.body.add_child(app.SupportViews.build(app))
 		"Carrière": app.body.add_child(app.ManagerCareerViews.build(app))
-		"Recherche": app.body.add_child(SearchPage.build(app))
 		"Réglages":
-			var preferences := Preferences.page(app, app.user_preferences)
-			app.body.add_child(preferences)
-			Legacy.apply(preferences, app.accent)
+			# Choix 55 B (07/12/2026) : les commandes en images. Le formulaire à onglets reste pour l'Accueil et le match.
+			app.body.add_child(Reglages.page(app, app.user_preferences))
 		"Match":
 			app.match_screen = MatchCanvas.new() if immersive_match else MatchCompact.new()
 			app.match_screen.app = app

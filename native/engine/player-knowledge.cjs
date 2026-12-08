@@ -115,6 +115,9 @@ function factory(){
   for(const r of s.manager?.reports||[]){const token='mission:'+r.mission+':'+r.playerId;if(!prior.events.has(token))add(people.get(r.playerId),'mission:'+r.mission,{season:s.season,week:week(s)});}
   for(const p of prior.owned)if(!people.get(p.id)?.owned)add(p,'club:'+prior.club+':'+s.season+':'+week(s),undefined,true);
   if(command==='academy_watch')add(people.get(payload.playerId),'academy:'+s.season+':'+week(s)+':'+(s.v95to100?.network?.players.find(p=>p.id===payload.playerId)?.scouted??0));
+  // Observer la région (vRegion 1, 08/12/2026) : les jeunes réellement visés par le passage (academy.cjs, regionSeen),
+  // estimation du staff du même niveau qu'une observation individuelle ; un 2e passage sur un jeune l'affine.
+  if(command==='academy_discover')for(const pid of facts.regionPlayerIds||[])add(people.get(pid),'region:'+s.season+':'+(s.v95to100?.scouts??0));
   if(command==='academy_center_scout'){
    // The actual available candidate list is supplied by the academy projection,
    // never all players in a discovered centre.
@@ -337,7 +340,9 @@ function factory(){
   }
   visit(model);return model;
  }
- return {VERSION,LIMIT,hash,interval,players,validate,before,observe,captureMatch,visibility,project,scouting,plan,advanceJobs,installHooks,reports};
+ // Étape de l'estimation du staff par joueur (lecture seule) : 'observed', 'deep', ou absente.
+ const stages=s=>{const out=new Map();for(const [k,r] of records(s))out.set(k,r.stage);return out;};
+ return {VERSION,LIMIT,hash,interval,players,validate,before,observe,stages,captureMatch,visibility,project,scouting,plan,advanceJobs,installHooks,reports};
 }
 // Hors VM seulement (la projection détachée du worker) : le module du Niveau calculé.
 const niveauCalculeModule=require('./niveau-calcule.cjs');

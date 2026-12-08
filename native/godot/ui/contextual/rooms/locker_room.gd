@@ -1,6 +1,7 @@
 extends Node3D
 
 const RoomIdentity = preload("res://ui/contextual/rooms/room_identity.gd")
+const Maillot = preload("res://ui/maillot.gd")
 
 var green: StandardMaterial3D
 var deep_green: StandardMaterial3D
@@ -161,7 +162,46 @@ func build_room() -> void:
 	var motto := label3(club_name.to_upper(),Vector3(0,0.083,2.10),40,contrast_color)
 	motto.rotation_degrees.x = -90
 
+## Club créé (clé `maillots`, absente des clubs existants) : maillot de domicile dessiné (ui/maillot.gd), de dos avec
+## le numéro du casier, posé sur la même silhouette ; les clubs existants gardent le maillot uni ci-dessous.
+func jersey_dessine(parent: Node3D, number: int) -> bool:
+	var jeux := Maillot.jeux_de(get_meta("identity", {}))
+	if jeux.is_empty():
+		return false
+	var jeu := Maillot.normaliser(jeux.domicile)
+	var tex := Maillot.texture(jeu, 256, null, true, number)
+	if tex == null:
+		return false
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	# Silhouette du maillot de la maquette (repère 300 × 330), ramenée à 1,2 m sur 0,97 m.
+	var vue := Maillot.VUE_MAILLOT
+	for p: Vector2 in [Vector2(0, 0), Vector2(300, 0), Vector2(300, 320), Vector2(0, 320)]:
+		v.append(Vector3((p.x - 150.0) / 250.0, (316.0 - p.y) / 300.0 * 0.97, 0.0))
+		uv.append((p - vue.position) / vue.size)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Maillot dessine"
+	mesh.mesh = am
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.alpha_scissor_threshold = 0.5
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 0.85
+	mesh.material_override = m
+	parent.add_child(mesh)
+	return true
+
 func jersey(parent: Node3D, number: int, color_: Material) -> void:
+	if jersey_dessine(parent, number):
+		return
 	# Tailored shirt silhouette, with short sleeves and layered collar.
 	var mesh := MeshInstance3D.new()
 	var arr := []
