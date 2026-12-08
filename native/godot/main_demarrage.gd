@@ -152,6 +152,8 @@ static func apply_user_preferences(m: Control) -> void:
 		m.match_screen.apply_preferences()
 
 static func refresh_coach(m: Control) -> void:
+	# Première partie : Gabi accueille au vestiaire avant les rendez-vous d'arrivée.
+	if is_instance_valid(m.coach) and m.coach.has_method("rencontre_au_vestiaire"): m.coach.rencontre_au_vestiaire()
 	if is_instance_valid(m.contextual_director) and m.contextual_director.active():
 		if is_instance_valid(m.coach): m.coach.hide()
 		return

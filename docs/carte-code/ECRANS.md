@@ -45,6 +45,8 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Gabi : bulle qui descend du bandeau (construction, affichage, fermeture, « Suivre le conseil ») | `ui/immersive08/coach_bulle.gd` | `_build_adjoint` L16, `_montrer` L87, `suivre_conseil` L200 |
 | Gabi : bandeau du haut (pose, clic) et règles de parole (bulle ou indice) | `ui/immersive08/coach_bandeau.gd` | `installer_bandeau` L11, `_clic_bandeau` L151, `_dans_le_bandeau` L185 |
 | Gabi : chez lui au Bureau (zone en pied, carnet, premiers pas) | `ui/immersive08/coach_bureau.gd` | `installer_bureau` L11, `carte_premiers_pas` L148 |
+| Gabi : premiers pas (guide qui montre la cible ; en grand au Bureau avec bulle, « Allons-y » / « Plus tard ») | `ui/immersive08/gabi_guidage.gd`, `ui/immersive08/gabi_scene_bureau.gd` ; données `guide/gabi_premiers_pas.gd` | `_disposer`, `disposer` |
+| Gabi : premier contact au vestiaire (toute première partie seulement) | `guide/gabi_vestiaire.gd` ; appelé par `coach_bureau.gd` (`rencontre_au_vestiaire`), décidé dans `ui/entry_screens.gd` (`_create`) | `ouvrir`, signal `termine` |
 | Réception (courrier) : fichier principal (états, ordre des courriers, `build`, `heading`, consts) | `ui/immersive08/reception_canvas.gd` ← ses morceaux ci-dessous | `build` ~L535 |
 | Réception : maquette B (08/12/2026) : rangée de filtres et de services colorés sur toute la largeur, puis liste 1/3 (jours, ligne d'un courrier ; un courrier à faire porte ses réponses en boutons, un clic envoie sans l'ouvrir) et mail ouvert 2/3 | `ui/immersive08/reception_liste.gd` | `_list_filters`, `_list`, `_row`, `_row_actions` |
 | Réception : lettre ouverte (texte à liens, fil de lecture, mesures) | `ui/immersive08/reception_lettre.gd` | `_detail`, `_letter`, `entities` |

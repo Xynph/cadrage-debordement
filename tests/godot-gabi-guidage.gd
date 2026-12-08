@@ -4,7 +4,9 @@ extends SceneTree
 ## - la cible reste cliquable à travers le spot (vrai clic) ; un pas fait (écran ouvert ou décision du moteur) fait
 ##   réagir Gabi (FAIT) puis avancer le guide au pas suivant ;
 ## - un clic ailleurs ou Échap lève le spot, sans changer d'écran ni ouvrir le menu (Échap suivant : le menu) ;
-## - la bulle et Gabi tiennent dans la fenêtre et ne couvrent aucun bouton, à 1280, 1920 et 2560 ;
+## - hors du Bureau, la bulle et Gabi tiennent dans la fenêtre et ne couvrent aucun bouton, à 1280, 1920 et 2560 ;
+## - au Bureau (choix du 08/12), Gabi en grand : bulle et Gabi entiers, jamais sur la cible ; « Allons-y » mène au pas ;
+##   « Plus tard », Échap ou un clic ailleurs le rangent (Gabi en pied revient), un clic sur Gabi en pied le rappelle ;
 ## - « Gabi » au Bureau ouvre la liste des pas (FAIT / MAINTENANT / ENSUITE), Échap la ferme avant le menu ;
 ## - Réglages : la pastille « Premiers pas » masque puis remet le guide ; « Masquer » du Bureau le retire.
 ## - les 5 pas écran par écran, vrais clics : Club ; Bureau → « La reprise » (options des amicaux, puis du stage,
@@ -90,6 +92,16 @@ func mise_en_page(suffixe: String) -> void:
 	check(g != null and g.visible, "Guide visible" + suffixe)
 	if g == null: return
 	var fenetre := Rect2(Vector2.ZERO, Vector2(root.size))
+	if str(app.route) == "Bureau":
+		check(g.grand and g.scene.visible, "Gabi en grand au Bureau" + suffixe)
+		check(g.cible.size.x > 0.0, "Cible montrée : " + str(g.nom_cible) + suffixe)
+		for r: Rect2 in [g.scene.bulle, g.scene.figure]:
+			check(r.size.x > 0.0 and fenetre.grow(1).encloses(r), "Scène entière dans la fenêtre %s" % r + suffixe)
+			check(not r.intersects(g.cible), "La scène ne couvre pas la cible" + suffixe)
+		for nom: String in ["GabiSceneAllons", "GabiScenePlusTard", "GabiSceneParole"]:
+			var n: Control = g.find_child(nom, true, false)
+			check(n != null and (g.scene.bulle as Rect2).grow(1).encloses(rect(n)), "« %s » tient dans la bulle" % nom + suffixe)
+		return
 	check(g.bulle.size.x > 0.0 and fenetre.encloses(g.bulle), "Bulle entière dans la fenêtre" + suffixe)
 	check(g.disque.size.x > 0.0 and fenetre.encloses(g.disque), "Gabi entier dans la fenêtre" + suffixe)
 	check(g.cible.size.x > 0.0, "Cible montrée : " + str(g.nom_cible) + suffixe)
@@ -122,6 +134,7 @@ func run() -> void:
 		await taille(t); await aller("Bureau")
 		await mise_en_page(" (Bureau %d×%d)" % [t.x, t.y])
 	await taille(Vector2i(1920, 1080)); await aller("Bureau")
+	await plus_tard()
 	# Cible cliquable à travers le spot : un vrai clic sur l'entrée Club ouvre le Club et coche le pas.
 	g = guide()
 	var club: Control = app.root_content.find_child("Nav_Club", true, false)
@@ -174,13 +187,14 @@ func run() -> void:
 	await deux_gabi(true, " (pas 3)")
 	await aller("Bureau")
 	check(g.nom_cible == "GabiPremiersPasAction" and g.spot_visible(), "Au Bureau, spot sur le bouton du pas (" + str(g.nom_cible) + ")")
-	# Échap : lève le spot sans ouvrir le menu ; l'Échap suivant ouvre le menu.
+	# Échap : range Gabi sans ouvrir le menu ; l'Échap suivant ouvre le menu.
 	await echap()
-	check(g.spot_leve, "Échap : spot levé")
-	check(not menu_ouvert(), "Échap lève le spot avant d'ouvrir le menu")
+	check(g.remis() and not g.visible, "Échap : Gabi rangé")
+	check(not menu_ouvert(), "Échap range Gabi avant d'ouvrir le menu")
 	await echap()
 	check(menu_ouvert(), "Échap suivant : le menu de la carrière")
 	app._clear_dialogs(); await settle()
+	g.reprendre(); await settle()
 	await echap_avant_spot()
 	# Liste des pas, ouverte par « Gabi » au Bureau ; le guide se retire tant qu'elle est ouverte.
 	await aller("Bureau")
@@ -310,6 +324,28 @@ func depart(start: String, faits: int, deja: Array) -> void:
 	check(texte == "PREMIERS PAS · %d SUR 5" % faits, "Bandeau « %d SUR 5 » (%s)" % [faits, texte] + suffixe)
 	check(cle_courante() == "conseil", "Guide sur le conseil (" + cle_courante() + ")" + suffixe)
 
+## « Plus tard » (vrai clic) range Gabi, Gabi en pied revient ; un clic sur lui le rappelle ; « Allons-y » mène au Club.
+func plus_tard() -> void:
+	var g := guide()
+	await cliquer(rect(g.find_child("GabiScenePlusTard", true, false)).get_center())
+	check(g.remis() and not g.visible, "Plus tard : Gabi rangé")
+	check(str(app.route) == "Bureau", "Plus tard : on reste au Bureau")
+	var pied: Control = app.coach._bureau_figure
+	check(is_instance_valid(pied) and pied.is_visible_in_tree(), "Plus tard : Gabi en pied revient")
+	await aller("Effectif")
+	check(not guide().visible, "Plus tard : rien sur les autres écrans")
+	await aller("Bureau")
+	await cliquer(rect(app.coach._bureau_figure).get_center())
+	check(not g.remis() and g.grand, "Clic sur Gabi en pied : il revient en grand")
+	await cliquer(rect(g.find_child("GabiSceneAllons", true, false)).get_center())
+	await create_timer(.8).timeout; await settle()
+	check(str(app.route) == "Club", "Allons-y : le Club s'ouvre (" + str(app.route) + ")")
+	# Le pas est fait : on le rouvre pour la suite du parcours (clic sur la cible à travers le voile).
+	await attendre_reaction()
+	app.coach.profile.data.erase(PremiersPas.CLE)
+	await aller("Effectif"); await attendre_reaction()
+	await aller("Bureau")
+
 ## « La reprise » de la Préparation est ouverte.
 ## Ordre d'Échap pendant le guidage : la sous-page ouverte se referme, puis le champ focalisé rend le focus ; ensuite
 ## seulement le spot se lève ; enfin le menu.
@@ -387,10 +423,10 @@ func deux_gabi(guidage: bool, suffixe: String) -> void:
 	var g := guide()
 	var figure: Control = app.coach._bureau_figure
 	if guidage:
-		check(g != null and g.visible and g.disque.size.x > 0.0, "Gabi de gauche affiché" + suffixe)
+		check(g != null and g.visible and g.grand, "Gabi du guide affiché en grand" + suffixe)
 		check(is_instance_valid(figure) and not figure.is_visible_in_tree(), "Gabi en pied masqué" + suffixe)
 	else:
-		check(g == null or not g.visible, "Gabi de gauche absent" + suffixe)
+		check(g == null or not g.visible, "Gabi du guide absent" + suffixe)
 		check(is_instance_valid(figure) and figure.is_visible_in_tree(), "Gabi en pied affiché" + suffixe)
 	# La bulle du conseil suit sa parole (elle change avec la semaine) : comparée seulement à parole égale.
 	var parole: Label = app.root_content.find_child("GabiBureauParole", true, false)

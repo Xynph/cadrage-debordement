@@ -7,6 +7,8 @@ extends Control
 ## ailleurs ou Échap lève le spot pour ce pas sur cet écran. Absent pendant une scène obligatoire, le direct, la visite de Gabi ;
 ## absent aussi tant qu'une petite fenêtre ou une boîte est ouverte ; masqué avec les premiers pas (« Masquer » du Bureau,
 ## pastille « Premiers pas » des Réglages, qui le remet aussi) ou quand Gabi est désactivé.
+## Au Bureau (choix du 08/12, maquette B) : Gabi en grand, bulle crème et boutons (gabi_scene_bureau.gd) ; « Plus tard »,
+## Échap ou un clic ailleurs le rangent jusqu'au lendemain du jeu, au pas suivant ou à un clic sur Gabi en pied.
 ## Données : guide/gabi_premiers_pas.gd seulement (objectifs, courant, faits).
 
 const C = preload("res://ui/immersive08/components.gd")
@@ -14,6 +16,7 @@ const Charte = preload("res://ui/charte.gd")
 const PremiersPas = preload("res://guide/gabi_premiers_pas.gd")
 const GabiPortrait = preload("res://guide/coach_portrait_3d.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const Scene = preload("res://ui/immersive08/gabi_scene_bureau.gd")
 
 const MOTS := {"conseil": "Conseil", "amicaux": "Amicaux", "stage": "Stage", "composition": "XV", "recrutement": "Recrues"}
 ## Durée de la réaction « FAIT » avant de montrer le pas suivant (secondes).
@@ -39,6 +42,11 @@ var _faits := -1
 var _relayout := 0.0
 var _cadre: Panel
 var _portrait: TextureRect
+var scene: Control
+## Gabi est en grand au Bureau.
+var grand := false
+## Pas et jour du jeu pour lesquels « Plus tard » a été choisi (le temps de la séance, rien n'est enregistré).
+var _remis := ""
 
 ## Appelé après chaque rendu (coach_bureau.observer_premiers_pas) : crée le calque au besoin puis le met à jour.
 static func maj(coach_: Control) -> void:
@@ -83,14 +91,45 @@ func _ready() -> void:
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cadre.add_child(_portrait)
+	scene = Scene.new()
+	scene.installer(coach.portrait)
+	scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scene.visible = false
+	scene.allons_y.connect(_suivre)
+	scene.plus_tard.connect(remettre_a_plus_tard)
+	add_child(scene)
 	get_viewport().size_changed.connect(actualiser)
+
+func _cle_remise() -> String:
+	var meta: Dictionary = coach.app.model.get("meta", {})
+	var pas: Dictionary = PremiersPas.courant(PremiersPas.objectifs(coach.app.model, coach.profile.data))
+	return str(pas.get("cle", "")) + "|" + str(meta.get("calendarToday", ""))
+
+func remis() -> bool:
+	return not _remis.is_empty() and _remis == _cle_remise()
+
+func remettre_a_plus_tard() -> void:
+	_remis = _cle_remise()
+	actualiser()
+
+## Clic sur Gabi en pied après « Plus tard » : il revient.
+func reprendre() -> void:
+	_remis = ""
+	spot_leve = false
+	actualiser()
+
+func _suivre() -> void:
+	var action: Dictionary = courant.get("action", {})
+	if not action.is_empty(): coach._suivre_premier_pas(action)
 
 ## Le guide se montre : premiers pas en cours, Gabi activé, pas de direct, de scène obligatoire ni de visite.
 func actif() -> bool:
 	var app: Control = coach.app
 	if not is_instance_valid(app) or coach.profile == null or not bool(coach.profile.data.get("enabled", true)): return false
-	if not coach.premiers_pas_visibles(): return false
+	if not coach.premiers_pas_visibles() or remis(): return false
 	if not app._live().is_empty() or coach.expanded: return false
+	var vestiaire := app.get_node_or_null("GabiVestiaire")
+	if vestiaire != null and not vestiaire.is_queued_for_deletion(): return false
 	if "contextual_director" in app and is_instance_valid(app.contextual_director) and app.contextual_director.active(): return false
 	# Fenêtre TRAITEMENT de Continuer à l'écran : Gabi se retire et revient sur le même pas à sa fermeture.
 	if "continue_progress" in app and is_instance_valid(app.continue_progress) and app.continue_progress.visible: return false
@@ -104,7 +143,11 @@ func actualiser() -> void:
 	if not is_instance_valid(coach): return
 	_relayout = 0.0
 	visible = actif()
-	if not visible: return
+	_figure_bureau()
+	if not visible:
+		grand = false
+		scene.visible = false
+		return
 	liste = PremiersPas.objectifs(coach.app.model, coach.profile.data)
 	courant = PremiersPas.courant(liste)
 	index = -1
@@ -121,6 +164,11 @@ func actualiser() -> void:
 		_cle_spot = ecran
 		spot_leve = false
 	_disposer()
+
+## Un seul Gabi au Bureau : celui en pied ne revient que lorsque le guide est rangé ou fini.
+func _figure_bureau() -> void:
+	var figure: Variant = coach.get("_bureau_figure")
+	if is_instance_valid(figure): (figure as Control).visible = not coach.premiers_pas_visibles() or remis()
 
 func _rect(noeud: Control) -> Rect2:
 	var t := noeud.get_global_transform_with_canvas()
@@ -215,7 +263,23 @@ func _disposer() -> void:
 	_portrait.position = Vector2.ZERO
 	_portrait.size = disque.size
 	if _portrait is GabiPortrait and disque.size.x > 8.0: (_portrait as GabiPortrait).set_render_size(Vector2i(roundi(disque.size.x * 1.5), roundi(disque.size.y * 1.5)))
+	_disposer_scene()
 	queue_redraw()
+
+func _disposer_scene() -> void:
+	grand = false
+	if str(coach.app.route) == "Bureau" and reaction <= 0.0 and cible.size.x > 0.0 and not spot_leve:
+		var sections := _trouver("ImmersiveSidebarSections")
+		var etats := liste.map(func(o: Dictionary) -> String: return "fait" if o.fait else ("ici" if o.cle == courant.get("cle") else "apres"))
+		grand = scene.disposer(str(courant.get("cle", "")), cible, _rect(sections).end.x if sections != null else 0.0, etats)
+	scene.visible = grand
+	if not grand: return
+	_cadre.visible = false
+	disque = Rect2()
+	bulle = Rect2()
+	# La scène est la seule à parler, et ses boutons passent devant l'écran reconstruit.
+	if "_bulle" in coach and is_instance_valid(coach._bulle) and coach._bulle.visible: coach._bulle.visible = false
+	if get_index() != coach.app.get_child_count() - 1: coach.app.move_child(self, -1)
 
 func spot_visible() -> bool:
 	return visible and not spot_leve and cible.size.x > 0.0
@@ -226,13 +290,21 @@ func spot_visible() -> bool:
 func lever_spot() -> bool:
 	# État relu à l'instant (une boîte a pu s'ouvrir depuis le dernier passage de _process).
 	if not spot_visible() or not actif(): return false
-	spot_leve = true; queue_redraw()
+	if grand: remettre_a_plus_tard()
+	else:
+		spot_leve = true; queue_redraw()
 	return true
 
 ## Un clic hors de la cible lève le spot (le clic passe quand même). Échap qui ferme Gabi (sa bulle ouverte ou son
 ## aide en grand, gérées par coach_bulle) lève le spot du même coup, sans retenir la touche.
 func _input(event: InputEvent) -> void:
 	if not spot_visible(): return
+	if grand:
+		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT] and actif():
+			# Dans la bulle ou sur Gabi : à eux. Sur la cible : le clic passe. Ailleurs : « Plus tard », le clic passe.
+			if not (scene.bulle.has_point(event.position) or scene.figure.has_point(event.position) or cible.grow(12.0).has_point(event.position)):
+				remettre_a_plus_tard()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		if coach.expanded or ("_bulle" in coach and is_instance_valid(coach._bulle) and coach._bulle.visible):
 			spot_leve = true; queue_redraw()
@@ -259,6 +331,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if liste.is_empty(): return
 	var k := C.density
+	if grand:
+		_dessiner_cible()
+		return
 	if spot_visible(): _dessiner_spot(k)
 	if disque.size.x > 0.0: draw_circle(disque.get_center(), disque.size.x / 2.0 + maxf(2.0, 4.0 * k), Charte.MORAL if reaction <= 0.0 else Charte.CONDITION, true, -1.0, true)
 	if bulle.size.x > 0.0: _dessiner_bulle(k)
@@ -273,15 +348,26 @@ func _contour(r: Rect2, rayon: float, couleur: Color, epaisseur: float) -> void:
 	style.anti_aliasing = true
 	draw_style_box(style, r)
 
+## Scène au Bureau : voile franc, cible entourée de doré.
+func _dessiner_cible() -> void:
+	var s := size.y / 1080.0
+	var trou := cible.grow(8.0 * s)
+	_voile(trou, Color(0, 0, 0, .58))
+	var rayon := trou.size.y / 2.0
+	_contour(trou.grow(8.0 * s), rayon + 8.0 * s, Color(Charte.DORE, .35), maxf(3.0, 8.0 * s))
+	_contour(trou, rayon, Charte.DORE, maxf(2.0, 4.0 * s))
+
+func _voile(trou: Rect2, couleur: Color) -> void:
+	var s := size
+	draw_rect(Rect2(0, 0, s.x, trou.position.y), couleur)
+	draw_rect(Rect2(0, trou.end.y, s.x, s.y - trou.end.y), couleur)
+	draw_rect(Rect2(0, trou.position.y, trou.position.x, trou.size.y), couleur)
+	draw_rect(Rect2(trou.end.x, trou.position.y, s.x - trou.end.x, trou.size.y), couleur)
+
 ## Voile léger partout sauf autour de la cible (le calque ignore la souris : rien n'est bloqué).
 func _dessiner_spot(k: float) -> void:
 	var trou := cible.grow(maxf(6.0, 12.0 * k))
-	var voile := Color(0, 0, 0, .42)
-	var s := size
-	draw_rect(Rect2(0, 0, s.x, trou.position.y), voile)
-	draw_rect(Rect2(0, trou.end.y, s.x, s.y - trou.end.y), voile)
-	draw_rect(Rect2(0, trou.position.y, trou.position.x, trou.size.y), voile)
-	draw_rect(Rect2(trou.end.x, trou.position.y, s.x - trou.end.x, trou.size.y), voile)
+	_voile(trou, Color(0, 0, 0, .42))
 	_contour(trou, trou.size.y / 2.0 if cible_rail else maxf(8.0, 14.0 * k), Color(Charte.CREME, .85), maxf(2.0, 3.0 * k))
 
 ## Flèche courbe de la bulle vers la cible, séparée de la queue de la bulle (tournée vers Gabi).
