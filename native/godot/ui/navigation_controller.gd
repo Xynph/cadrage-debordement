@@ -792,6 +792,8 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 			opened = app.Immersive.Selections.open_target(app, id)
 		"staff":
 			destination = "Staff"
+			# La fiche remplace la sous-page du Staff ouverte (sinon elle s'ouvre dessous) ; Précédent y revient.
+			app.management_ui.erase("club_page")
 			opened = app.StaffViews.open_target(app, id)
 		"club":
 			# Fiche du club (club_sheet_canvas.gd) ; le club du manager ouvre son écran « Club »
