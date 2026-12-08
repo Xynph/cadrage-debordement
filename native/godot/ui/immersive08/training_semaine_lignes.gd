@@ -46,9 +46,9 @@ static func _chiffres(page: Control, meta: Dictionary) -> Array:
 	]
 
 ## Tuiles compactes à droite du titre (gabarit de l'Effectif).
-static func entete(page: Control, meta: Dictionary) -> void:
+static func entete(page: Control, meta: Dictionary, marge: float = 0.0) -> void:
 	var chiffres := _chiffres(page, meta)
-	var x := 1743.0
+	var x := 1743.0 + marge
 	for i in range(chiffres.size() - 1, -1, -1):
 		x -= 218.0
 		_tuile(page, Rect2(x, 26, 218, 92), chiffres[i], i)

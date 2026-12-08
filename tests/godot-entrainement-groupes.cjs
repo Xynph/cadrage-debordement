@@ -6,21 +6,22 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
-test('Entraînement › Groupes : chaque tuile, anneau, jauge et pastille ouvre sa destination', {
+// CD_CAPTURE_DIR : rendu réel (bureau caché) et captures 1280 / 1920 / 2560 ; sinon sans affichage.
+test('Entraînement › Groupes : flèches, cliqué-déposé, plan du staff, 1280 / 1920 / 2560', {
   skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent',
 }, () => {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-training-groups-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-entr-groupes-'));
+  const affichage = process.env.CD_CAPTURE_DIR ? ['--rendering-driver', 'opengl3'] : ['--headless'];
   const result = spawnSync(process.env.CD_GODOT_EXECUTABLE, [
-    '--headless', '--audio-driver', 'Dummy', '--max-fps', '120', '--path', 'native/godot',
-    '--script', path.resolve(__dirname, 'godot-training-groups-clicks.gd'),
+    ...affichage, '--audio-driver', 'Dummy', '--max-fps', '120', '--path', 'native/godot',
+    '--script', path.resolve(__dirname, 'godot-entrainement-groupes.gd'),
   ], {
     env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile },
-    encoding: 'utf8', windowsHide: true, timeout: 180000,
+    encoding: 'utf8', windowsHide: true, timeout: 150000,
   });
   const output = (result.stdout || '') + (result.stderr || '');
-  fs.writeFileSync(path.join(profile, 'godot.log'), output);
   console.log(output.trim());
-  console.log('Preuves clics groupes : ' + profile);
+  fs.rmSync(profile, { recursive: true, force: true });
   if (result.error) throw result.error;
   assert.equal(result.status, 0, output);
   assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error|ERROR:/);
