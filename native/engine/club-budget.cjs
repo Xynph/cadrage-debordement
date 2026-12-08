@@ -1172,7 +1172,8 @@ function budgetSpectateurs(c,f,{alea=null,resultats=null,prix=null,affiche=null,
  const capacite=budgetCapacite(c),grosse=affiche??budgetAffiche(c,f),ref=budgetPrixReference(c).base;saison=saison??budgetPrixSaison(c);
  const n=nativeClubBudget.spectateurs({capacite,resultats:resultats??(Array.isArray(c.form)?c.form.slice(-5):[]),cle:c.id+'|'+S.season+'|'+(f?.id??f?.fixtureId??''),phase:f?.phase||'league',
   accueil:budgetAccueil(c.id),humeur:humeur!==undefined?humeur:c.id===S.club?budgetHumeur():null,politique:(prix??(grosse?saison.affiche:saison.base))/ref,alea,affiche:grosse,abonnes:abonnes??budgetAbonnes(c,capacite,saison.abonnement),demande:budgetDemande(c)});
- return n;
+ // Imprévu (imprevus-carriere.cjs) : un match déplacé pour cause de gel perd une part de son public.
+ return f&&S.imprevusVersion===1?nativeSystems.domain('imprevus').billetterie(S,c,f,n):n;
 }
 // Spectateurs de la rencontre f (world-career.cjs, affluenceMatch).
 function budgetSpectateursMatch(c,f){return budgetSpectateurs(c,f);}

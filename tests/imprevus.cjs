@@ -1,10 +1,9 @@
 'use strict';
 // Imprévus rares (native/engine/imprevus.cjs, cadrage du 07/12/2026) : gel, car bloqué, polémique d'arbitrage.
-// Règles du moteur seulement : rien d'actif sans le marqueur `imprevusVersion`, que le jeu n'écrit pas encore.
+// Règles du moteur seulement (rien d'actif sans le marqueur `imprevusVersion`) ; le branchement en carrière est
+// vérifié par tests/imprevus-carriere.cjs.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const fs = require('node:fs');
-const path = require('node:path');
 const I = require('../native/engine/imprevus.cjs');
 const R = I.REGLES;
 
@@ -45,24 +44,6 @@ test('Sans marqueur : rien ne s’ouvre, aucun bloc d’état, sauvegarde sans v
   assert.equal(JSON.stringify(s), avant);
   assert.equal(I.valider(s), true);
   assert.throws(() => I.valider({ ...s, imprevus: { dossiers: [] } }), /sans version/);
-});
-
-test('Le jeu n’appelle pas le module : seul ce test le charge (rien d’actif en carrière)', () => {
-  const racine = path.join(__dirname, '..');
-  const lus = [];
-  for (const dossier of ['native/engine', 'dist', 'native/godot']) {
-    const pile = [path.join(racine, dossier)];
-    while (pile.length) {
-      const d = pile.pop();
-      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-        const p = path.join(d, e.name);
-        if (e.isDirectory()) { if (!['node_modules', '.godot', 'art', 'assets'].includes(e.name)) pile.push(p); continue; }
-        if (!/\.(c?js|gd)$/.test(e.name) || e.name === 'imprevus.cjs') continue;
-        if (/imprevus(?:\.cjs|\.json)/.test(fs.readFileSync(p, 'utf8'))) lus.push(path.relative(racine, p));
-      }
-    }
-  }
-  assert.deepEqual(lus, []);
 });
 
 test('Tirage par empreinte : même carrière, mêmes dossiers ; aucun appel à Math.random', () => {
