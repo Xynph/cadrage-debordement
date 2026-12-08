@@ -92,7 +92,8 @@ func verifier(taille: Vector2i, id: String, attendues: int, minutes: int) -> voi
 		var centre := rect_de(rp).get_center()
 		check(rect_de(face).has_point(centre) or rect_de(dos).has_point(centre), "Point %d sur une silhouette" % n + nom)
 		for i: int in rp.get_meta("cartes", []): reliees[i] = true
-		if (rp.get_meta("cartes", []) as Array).size() == 2: deux = true
+		if int(rp.get_meta("nombre", 0)) == 2: deux = true
+		check(int(rp.get_meta("nombre", 0)) >= (rp.get_meta("cartes", []) as Array).size(), "Point %d : chiffre ≥ fiches reliées" % n + nom)
 	check(n >= 3, "Points sur le corps : %d" % n + nom)
 	check(deux, "Deux blessures à l'épaule : un seul point « 2 »" + nom)
 	for c: Control in cartes:
@@ -107,7 +108,7 @@ func verifier(taille: Vector2i, id: String, attendues: int, minutes: int) -> voi
 	check(mn != null and mn.text == "%d′" % minutes, "Minutes conseillées par le médecin (%s)" % (mn.text if mn != null else "absentes") + nom)
 	var total := found("FicheBlessuresCompteTotal")
 	check(total != null and (total.find_child("Valeur", true, false) as Label).text == str(attendues), "Compteur des blessures" + nom)
-	check(found("FicheBlessuresZoneRepetee") != null, "Zone touchée deux fois signalée" + nom)
+	check(found("FicheBlessuresZoneRepetee1") != null, "Zone touchée deux fois signalée" + nom)
 	if test != null: check(cadre.size.y - rect_de(test).size.y < 2 and rect_de(test).end.x <= taille.x + 1, "Colonne de reprise à hauteur de la planche, dans l'écran" + nom)
 	var coupe := coupes(planche)
 	if test != null: coupe.append_array(coupes(test))
@@ -159,7 +160,64 @@ func run() -> void:
 			await create_timer(0.8).timeout
 			var image := root.get_texture().get_image()
 			if image != null: image.save_png(captures.path_join("final-%d.png" % taille.x))
+	await douze(id)
 	finir()
+
+func capturer(fichier: String) -> void:
+	if captures.is_empty(): return
+	if is_instance_valid(app.coach):
+		if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
+		app.coach.close()
+	await settle(12)
+	await create_timer(0.8).timeout
+	var image := root.get_texture().get_image()
+	if image != null: image.save_png(captures.path_join(fichier))
+
+## Douze blessures de face (genou, côtes, cuisse) : les deux colonnes servent, « + N » ouvre toute la liste, le chiffre
+## de chaque point égale « N fois » de la colonne de droite.
+func douze(id: String) -> void:
+	await taille_fenetre(Vector2i(1920, 1080))
+	var types := ["genou", "cotes", "contusion"]
+	var h: Array = []
+	for i in 12:
+		var debut := "%04d-%02d-10" % [2025 - int(i / 4), 10 - (i % 4) * 2]
+		var fin := "%04d-%02d-24" % [2025 - int(i / 4), 10 - (i % 4) * 2]
+		h.append({"date": debut, "fin": fin, "type": types[i % 3], "semaines": 2, "cause": "match", "enCours": false})
+	app.model.clubLife.testsPhysiques.historique[id] = h
+	Tests.ouvrir_fiche(app, id)
+	await settle(16)
+	var gauche := 0
+	var droite := 0
+	var milieu := float(found("PlayerInjuryHistory").get_global_rect().get_center().x)
+	var visibles := 0
+	for i in range(1, 13):
+		var c := found("FicheBlessuresLigne%d" % i)
+		if c == null: continue
+		visibles += 1
+		if c.get_global_rect().get_center().x < milieu: gauche += 1
+		else: droite += 1
+	check(gauche > 0 and droite > 0, "Douze blessures : les deux colonnes servent (%d / %d)" % [gauche, droite])
+	var plus := found("FicheBlessuresToutes") as BaseButton
+	check(visibles < 12 and plus != null and plus.is_visible_in_tree(), "Douze blessures : « + N » cliquable (%d fiches)" % visibles)
+	var n := 0
+	while found("FicheBlessuresRepere%d" % (n + 1)) != null:
+		n += 1
+		var rp := found("FicheBlessuresRepere%d" % n)
+		check(int(rp.get_meta("nombre", 0)) == 4, "Point %s : 4 blessures (%d)" % [rp.get_meta("zone", "?"), int(rp.get_meta("nombre", 0))])
+	check(n == 3, "Douze blessures : trois points (%d)" % n)
+	for k in range(1, 4):
+		var fois := found("FicheBlessuresZoneRepetee%d" % k) as Label
+		check(fois != null and fois.text == "4 fois", "« N fois » = chiffre du point, zone %d (%s)" % [k, fois.text if fois != null else "absent"])
+	await capturer("final-douze-1920.png")
+	if plus != null:
+		plus.pressed.emit()
+		await settle(12)
+		check(found("FicheBlessuresListe") != null and found("FicheBlessuresListeLigne12") != null, "« + N » : les douze blessures dans la fenêtre")
+		var liste := found("FicheBlessuresListe")
+		if liste != null:
+			var coupe := coupes(liste)
+			check(coupe.is_empty(), "Fenêtre : aucun texte coupé : %s" % ", ".join(coupe))
+		await capturer("final-douze-liste-1920.png")
 
 func finir() -> void:
 	print("FICHE_BLESSURES %d controles, %d echec(s)" % [checks, failures.size()])

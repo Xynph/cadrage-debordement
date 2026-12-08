@@ -13,13 +13,14 @@ const Blessure = preload("res://ui/immersive08/fenetre_blessure.gd")
 const Tests = preload("res://ui/immersive08/tests_physiques.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const Corps = preload("res://ui/immersive08/planche_corps.gd")
+const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 
 const CARTE_L := 384.0
 const CARTE_H := 150.0
 const ECART := 14.0
 const HAUT := 76.0
 const CAUSES := {"match": ["Match", R.BLEU, "ball"], "entrainement": ["Entraînement", R.ORANGE, "train"], "rechute": ["Rechute", R.VIOLET, "renew"]}
-## Gravité lue dans la durée annoncée : une semaine, légère ; jusqu'à quatre, moyenne ; au-delà, grave.
+## Gravité lue dans la durée (voir `gravite`).
 const GRAVITES := {"legere": ["Légère", Charte.ATTRIBUT_55], "moyenne": ["Moyenne", R.ORANGE], "grave": ["Grave", R.ROUGE]}
 const ORDRE_GRAVITE := ["legere", "moyenne", "grave"]
 
@@ -37,8 +38,9 @@ static func _date(iso: String) -> String:
 static func _colonne_face(droite: bool) -> int:
 	return 0 if droite else 1
 
+## Seuils du Bureau (office_priorites_groupe.gd : rouge dès 3 semaines) : une semaine légère, deux moyenne, trois et plus grave.
 static func gravite(semaines: int) -> String:
-	return "legere" if semaines <= 1 else "moyenne" if semaines <= 4 else "grave"
+	return "legere" if semaines <= 1 else "moyenne" if semaines <= 2 else "grave"
 
 static func _type(e: Dictionary) -> String:
 	return str(e.get("type", "")) if e.get("type") is String else ""
@@ -68,34 +70,67 @@ static func _taille(card: Control) -> Vector2:
 
 # ---------------------------------------------------------------- planche
 
-## Place les fiches : colonne 0 à gauche, 1 à droite (la face du côté de _colonne_face). Rend [{e, i, col, vue, ancre|null}], blessures cachées.
+## Vue (F ou B) de chaque zone touchée, par mot de zone (« Genou » réunit entorse et croisés) : une zone vue d'un seul
+## côté y reste ; une zone visible des deux est mise sur la vue la moins chargée.
+static func _vues_zones(h: Array) -> Dictionary:
+	var vues := {}
+	var compte := {"F": 0, "B": 0}
+	for passe in 2:
+		for e: Variant in h:
+			if not e is Dictionary: continue
+			var type := _type(e)
+			var mot := str(Blessure.ZONES.get(type, {}).get("mot", ""))
+			var v := Corps.vues(type)
+			if mot.is_empty() or v.is_empty(): continue
+			if passe == 0 and v.length() == 1 and not vues.has(mot): vues[mot] = v
+			elif passe == 1 and not vues.has(mot): vues[mot] = "F" if compte.F <= compte.B else "B"
+			if passe == 1: compte[vues[mot]] += 1
+	return vues
+
+## Place les fiches, de la plus récente à la plus ancienne : colonne de sa vue, sinon l'autre colonne si elle a de la
+## place (sans trait, qui traverserait un corps : le point de la zone compte la blessure), sinon cachée (toutes restent dans la fenêtre « + N »).
+## Rend [[{e, i, col, vue, point|null}], nombre de cachées].
 static func _repartir(h: Array, droite: bool, capacite: int) -> Array:
+	var vues := _vues_zones(h)
 	var cartes: Array = []
 	var n := [0, 0]
 	var cachees := 0
 	var i := 0
+	var cf := _colonne_face(droite)
 	for e: Variant in h:
 		if not e is Dictionary: continue
 		i += 1
 		var type := _type(e)
-		var vues := Corps.vues(type)
-		var cf := _colonne_face(droite)
-		var col: int = cf if vues == "F" else 1 - cf if vues == "B" else (0 if n[0] <= n[1] else 1)
-		# Même zone déjà sur la planche : même vue, un seul point pour les deux fiches.
-		if vues == "FB":
-			for c: Dictionary in cartes:
-				if _type(c.e) == type and n[c.col] < capacite:
-					col = c.col
-					break
-		if n[col] >= capacite and (vues == "FB" or vues == ""): col = 1 - col
+		var vue := str(vues.get(str(Blessure.ZONES.get(type, {}).get("mot", "")), ""))
+		var col: int = cf if vue == "F" else 1 - cf if vue == "B" else (0 if n[0] <= n[1] else 1)
+		var sa_colonne := col
+		if n[col] >= capacite: col = 1 - col
 		if n[col] >= capacite:
 			cachees += 1
 			continue
 		n[col] += 1
-		var vue := "" if vues.is_empty() else ("F" if col == cf else "B")
 		var point: Variant = Corps.point(type, vue, droite, bool(Blessure.ZONES.get(type, {}).get("cote", false))) if not vue.is_empty() else null
-		cartes.append({"e": e, "i": i, "col": col, "vue": vue, "point": point})
+		cartes.append({"e": e, "i": i, "col": col, "vue": vue, "point": point, "relie": point != null and col == sa_colonne})
 	return [cartes, cachees]
+
+## Repères du corps : un par zone touchée, avec TOUTES les blessures de l'historique (comme « N fois » à droite), même
+## celles dont la fiche ne tient pas sur la planche. Rend {clé: {vue, point, g, n, type}}.
+static func _reperes(h: Array, droite: bool) -> Dictionary:
+	var vues := _vues_zones(h)
+	var out := {}
+	for e: Variant in h:
+		if not e is Dictionary: continue
+		var type := _type(e)
+		var vue := str(vues.get(str(Blessure.ZONES.get(type, {}).get("mot", "")), ""))
+		if vue.is_empty(): continue
+		var p: Variant = Corps.point(type, vue, droite, bool(Blessure.ZONES.get(type, {}).get("cote", false)))
+		if p == null: continue
+		var cle := "%s:%d:%d" % [vue, roundi(p.x), roundi(p.y)]
+		var g := gravite(int(Tests._n(e.get("semaines"), 1.0)))
+		if not out.has(cle): out[cle] = {"vue": vue, "point": p, "g": g, "n": 0, "type": type}
+		out[cle].n += 1
+		if ORDRE_GRAVITE.find(g) > ORDRE_GRAVITE.find(out[cle].g): out[cle].g = g
+	return out
 
 ## Hauteurs des fiches d'une colonne : au plus près de leur zone, sans chevauchement, dans la carte.
 static func _empiler(souhaits: Array, haut: float, bas: float) -> Array:
@@ -150,7 +185,10 @@ static func construire(card: Panel, app: Control, player: Dictionary) -> void:
 	var capacite := maxi(1, int((hauteur - 16.0 - HAUT + ECART) / (CARTE_H + ECART)))
 	var r := _repartir(h, droite, capacite)
 	var cartes: Array = r[0]
-	if int(r[1]) > 0: R.pastille(card, x, 38, "+ %d" % int(r[1]), Charte.IVOIRE_3, "", "FicheBlessuresCachees", 18)
+	if int(r[1]) > 0:
+		# Fiches qui ne tiennent pas : « + N » ouvre la liste complète.
+		var plus := R.pastille(card, x, 38, "+ %d →" % int(r[1]), Charte.IVOIRE, "", "FicheBlessuresCachees", 18)
+		R.cliquable(plus, func(): liste(card.get_parent() as Control, app, player), "FicheBlessuresToutes", "Toutes les blessures")
 	var ancre := func(c: Dictionary) -> Vector2:
 		var p: Vector2 = c.point
 		return Vector2(centres[_colonne_face(droite) if c.vue == "F" else 1 - _colonne_face(droite)] + p.x * k, y0 + p.y * k)
@@ -166,33 +204,34 @@ static func construire(card: Panel, app: Control, player: Dictionary) -> void:
 	liens.name = "FicheBlessuresLiens"
 	card.add_child(liens)
 	D.place(liens, Rect2(0, 0, w, hauteur))
-	var reperes := {}
+	var reperes := _reperes(h, droite)
+	for cle: String in reperes: reperes[cle].cartes = []
 	for c: Dictionary in cartes:
-		if c.point == null: continue
+		if not c.relie: continue
 		var a: Vector2 = ancre.call(c)
 		var g := gravite(int(Tests._n(c.e.get("semaines"), 1.0)))
 		var bord := Vector2(cols_x[c.col] + (CARTE_L if c.col == 0 else 0.0), float(c.y) + CARTE_H / 2.0)
 		var coude := bord + Vector2(22.0 if c.col == 0 else -22.0, 0)
 		liens.segments.append([bord, coude, a, GRAVITES[g][1]])
-		var cle := "%s:%d:%d" % [c.vue, roundi(a.x), roundi(a.y)]
-		if not reperes.has(cle): reperes[cle] = {"a": a, "g": g, "cartes": [], "type": _type(c.e)}
-		reperes[cle].cartes.append(c.i)
-		if ORDRE_GRAVITE.find(g) > ORDRE_GRAVITE.find(reperes[cle].g): reperes[cle].g = g
+		var cle := "%s:%d:%d" % [c.vue, roundi(c.point.x), roundi(c.point.y)]
+		if reperes.has(cle): reperes[cle].cartes.append(c.i)
 	liens.queue_redraw()
 	var n := 0
 	for cle: String in reperes:
 		n += 1
 		var rp: Dictionary = reperes[cle]
 		var couleur: Color = GRAVITES[rp.g][1]
-		var a: Vector2 = rp.a
+		var a: Vector2 = ancre.call({"vue": rp.vue, "point": rp.point})
 		var halo := D.rect(card, Rect2(a - Vector2(34, 34), Vector2(68, 68)), Color(couleur, .22), 34)
 		halo.name = "FicheBlessuresRepere%d" % n
 		halo.set_meta("cartes", rp.cartes)
+		halo.set_meta("nombre", int(rp.n))
+		halo.set_meta("zone", _zone(str(rp.type), droite))
 		halo.set_meta("ancre", a)
 		halo.tooltip_text = _zone(str(rp.type), droite)
 		halo.mouse_filter = Control.MOUSE_FILTER_PASS
 		var rond := D.rect(halo, Rect2(13, 13, 42, 42), couleur, 21)
-		var chiffre := D.text(rond, 21, 29, str(rp.cartes.size()), 24, Charte.PANNEAU, 800, 42, HORIZONTAL_ALIGNMENT_CENTER)
+		var chiffre := D.text(rond, 21, 29, str(int(rp.n)), 24, Charte.PANNEAU, 800, 42, HORIZONTAL_ALIGNMENT_CENTER)
 		chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for c: Dictionary in cartes: _carte(card, app, player, c, Vector2(cols_x[c.col], float(c.y)), droite)
@@ -223,6 +262,42 @@ static func _carte(card: Panel, app: Control, player: Dictionary, c: Dictionary,
 	if not cause.is_empty(): x += R.pastille(ligne, x, 132, str(cause[0]), cause[1], cause[2], "FicheBlessuresOrigine%d" % i, 17).size.x / C.density + 10.0
 	if actif: R.pastille(ligne, x, 132, "En cours", R.ROUGE, "warning", "FicheBlessuresEtat%d" % i, 17)
 	else: R.pastille(ligne, x, 132, "Guéri · " + _date(str(e.get("fin", ""))).substr(0, 5), R.VERT, "check", "FicheBlessuresEtat%d" % i, 17)
+
+## Petite fenêtre « Toutes les blessures » (ouverte par « + N ») : tout l'historique en lignes, deux colonnes de 15.
+static func liste(page: Control, app: Control, player: Dictionary) -> void:
+	if page == null: return
+	var id := str(player.get("id", ""))
+	var h := historique(app.model, id)
+	var droite := hash(id + ":cote") % 2 == 0
+	var par_colonne := 15
+	var colonnes := 1 if h.size() <= par_colonne else 2
+	var lw := 940.0
+	var ligne_h := 60.0
+	var largeur := 56.0 + colonnes * lw + (colonnes - 1) * 24.0
+	var hauteur := 120.0 + mini(h.size(), par_colonne) * ligne_h + 24.0
+	var fond := Fenetre.ouvrir(page, "FicheBlessuresListe", "TOUTES LES BLESSURES · %d" % h.size(), "heart", largeur, hauteur)
+	var i := 0
+	for e: Variant in h.slice(0, par_colonne * 2):
+		if not e is Dictionary: continue
+		var x := 28.0 + int(i / par_colonne) * (lw + 24.0)
+		var y := 100.0 + (i % par_colonne) * ligne_h
+		i += 1
+		var type := _type(e)
+		var actif := bool(e.get("enCours", false))
+		var semaines := int(Tests._n(e.get("semaines"), 1.0))
+		var g := gravite(semaines)
+		var ligne := D.rect(fond, Rect2(x, y, lw, ligne_h - 6), Charte.PANNEAU_3 if i % 2 == 1 else Charte.PANNEAU_2, 8)
+		ligne.name = "FicheBlessuresListeLigne%d" % i
+		D.rect(ligne, Rect2(0, 8, 4, ligne_h - 22), GRAVITES[g][1], 2)
+		D.text(ligne, 16, 36, _date(str(e.get("date", ""))), 19, Charte.IVOIRE_2, 700, 120)
+		var duree := "%d sem." % semaines
+		if actif and type == "commotion": duree = ClubMail.duree_blessure(player, duree)
+		R.pastille(ligne, 146, 36, "%s · %s" % [GRAVITES[g][0], duree], GRAVITES[g][1], "", "", 16)
+		var libelle := ClubMail.injury_label(app.model, {"injuryType": type}) if not type.is_empty() else "Blessure"
+		D.text(ligne, 360, 36, libelle, 21, R.ROUGE if actif else Charte.IVOIRE, 700, 320)
+		D.text(ligne, 690, 36, _zone(type, droite), 18, Charte.IVOIRE_3, 600, 120)
+		if actif: R.pastille(ligne, 816, 36, "En cours", R.ROUGE, "", "", 16)
+		else: R.pastille(ligne, 816, 36, "Guéri · " + _date(str(e.get("fin", ""))).substr(0, 5), R.VERT, "", "", 16)
 
 ## Traits des fiches vers leur zone : [bord de la fiche, coude, zone, couleur] en unités du gabarit.
 class Liens extends Control:
@@ -299,7 +374,7 @@ static func colonne(page: Control, app: Control, player: Dictionary, rect: Rect2
 	for e: Variant in h:
 		if e is Dictionary and Blessure.ZONES.has(_type(e)): zones[_zone(_type(e), droite)] = int(zones.get(_zone(_type(e), droite), 0)) + 1
 	for z: String in zones:
-		if int(zones[z]) >= 2: lignes.append([z, "%d fois" % int(zones[z]), R.ORANGE, "FicheBlessuresZoneRepetee"])
+		if int(zones[z]) >= 2: lignes.append([z, "%d fois" % int(zones[z]), R.ORANGE, "FicheBlessuresZoneRepetee%d" % (lignes.filter(func(l: Array) -> bool: return str(l[3]).begins_with("FicheBlessuresZoneRepetee")).size() + 1)])
 	var bas_tuiles := rect.size.y - 20.0 - 112.0
 	for l: Array in lignes:
 		if y + 50.0 > bas_tuiles - 10.0: break
@@ -308,12 +383,17 @@ static func colonne(page: Control, app: Control, player: Dictionary, rect: Rect2
 		R.pastille(panel, w - 20.0 - (R.largeur(str(l[1]), 18) + 26.0), y + 32, str(l[1]), l[2], "", str(l[3]), 18)
 		y += 50.0
 	# Compteurs.
-	var absence := 0
+	# Absence : seulement le temps déjà manqué (du début de la blessure à la guérison, ou à aujourd'hui si elle dure).
+	var jours_manques := 0
+	var aujourdhui := _aujourdhui(app.model)
 	var derniere_fin := ""
 	var actif := false
 	for e: Variant in h:
 		if not e is Dictionary: continue
-		absence += int(Tests._n(e.get("semaines"), 1.0))
+		var fin := str(e.get("fin", "")) if e.get("fin") is String else ""
+		if fin.is_empty() or (aujourdhui.length() >= 10 and fin > aujourdhui.substr(0, 10)): fin = aujourdhui
+		var manques := _jours(str(e.get("date", "")), fin)
+		jours_manques += manques if manques >= 0 else (0 if bool(e.get("enCours", false)) else int(Tests._n(e.get("semaines"), 1.0)) * 7)
 		if bool(e.get("enCours", false)): actif = true
 		elif str(e.get("fin", "")) > derniere_fin: derniere_fin = str(e.get("fin", ""))
 	var sans := "—"
@@ -322,7 +402,7 @@ static func colonne(page: Control, app: Control, player: Dictionary, rect: Rect2
 		var jours := _jours(derniere_fin, _aujourdhui(app.model))
 		if jours >= 0: sans = "%d j" % jours
 	var tuiles := [["%d" % h.size(), "Blessures", R.ROUGE if not h.is_empty() else R.VERT, "FicheBlessuresCompteTotal"],
-		["%d sem." % absence, "Absence", R.ORANGE if absence > 0 else R.VERT, "FicheBlessuresCompteAbsence"],
+		["%d sem." % roundi(jours_manques / 7.0), "Absence", R.ORANGE if jours_manques > 0 else R.VERT, "FicheBlessuresCompteAbsence"],
 		[sans, "Sans blessure", R.ROUGE if actif else R.VERT, "FicheBlessuresCompteSans"]]
 	var tl := (w - 40.0 - 2 * 10.0) / 3.0
 	for t in 3:
