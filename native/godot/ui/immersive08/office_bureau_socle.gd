@@ -6,6 +6,9 @@ extends "res://ui/immersive08/office_rangee_basse.gd"
 ## Chaîne : rangée du bas ← ce socle ← colonne de gauche ← terrain ← colonnes de droite ← office_canvas.gd.
 
 ## Accent des portes et du survol du terrain (maquette C2) ; rouge, orange, vert seulement quand ils informent.
+const Visuels = preload("res://ui/contextual/training_visuels.gd")
+## Seuil de condition de la Composition (training_visuels.couleur_condition) : vert dès 75 %, orange dès 60 %, rouge dessous.
+const CONDITION_BONNE := 75.0
 const ACCENT := Color("9dc3e6")
 const ROUGE := Charte.PERTE
 const ORANGE := Charte.INTENSIF
@@ -133,12 +136,16 @@ static func note_saison(model: Dictionary, id: String) -> Variant:
 static func texte_note(v: Variant) -> String:
 	return TIRET if v == null else ("%.1f" % float(v)).replace(".", ",")
 
-## « blesse » (indisponible : blessé, suspendu, en sélection), « fatigue » (à surveiller), sinon « ».
+## « blesse » (indisponible : blessé, suspendu, en sélection), « fatigue » (condition sous le vert de la Composition), sinon « ».
 static func etat_joueur(p: Dictionary) -> String:
 	if p.is_empty(): return ""
 	if not U.indisponibilite(p).is_empty(): return "blesse"
-	if not U.watch_reason(p).is_empty(): return "fatigue"
+	if _num(p.get("condition")) and float(p.condition) < CONDITION_BONNE: return "fatigue"
 	return ""
+
+## Couleur de la condition, celle de la Composition.
+static func couleur_condition(p: Dictionary) -> Color:
+	return Visuels.couleur_condition(float(p.condition)) if _num(p.get("condition")) else Charte.IVOIRE_2
 
 static func couleur_etat(etat: String) -> Color:
 	return ROUGE if etat == "blesse" else ORANGE if etat == "fatigue" else Charte.IVOIRE

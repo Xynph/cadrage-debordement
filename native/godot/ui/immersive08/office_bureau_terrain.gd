@@ -98,7 +98,7 @@ static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float
 	if not sous.is_empty():
 		var sw := lw(sous, 15, 700) + 10.0
 		D.rect(card, Rect2(cx - sw / 2.0, ny + lh(19, 800) + 1.0, sw, lh(15)), ETIQUETTE, 4)
-		_t(card, cx, ny + lh(19, 800) + 1.0 + asc(15), sous, 15, ROUGE if etat == "blesse" else ORANGE if etat == "fatigue" else Charte.IVOIRE_2, 700, sw - 10.0, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, cx, ny + lh(19, 800) + 1.0 + asc(15), sous, 15, ROUGE if etat == "blesse" else couleur_condition(p), 700, sw - 10.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if p.is_empty(): return
 	# Survol : anneau autour du rond et étiquette de destination au-dessus ; clic : fiche du joueur.
 	var anneau := D.rect(card, Rect2(cx - d / 2.0 - 5.0, top - 5.0, d + 10.0, d + 10.0), Color.TRANSPARENT, 999, ACCENT)

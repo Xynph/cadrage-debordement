@@ -280,7 +280,7 @@ static func infirmerie(model: Dictionary) -> Array:
 	for p: Dictionary in model.get("squad", []):
 		var e := etat_joueur(p)
 		if e == "blesse": blesses.append(p)
-		elif e == "fatigue" and _num(p.get("condition")) and float(p.condition) < 80.0: surveilles.append(p)
+		elif e == "fatigue": surveilles.append(p)
 	blesses.sort_custom(func(a: Dictionary, b: Dictionary): return float(a.get("injury", 0)) > float(b.get("injury", 0)))
 	surveilles.sort_custom(func(a: Dictionary, b: Dictionary): return float(a.get("condition", 100)) < float(b.get("condition", 100)))
 	return blesses + surveilles
@@ -300,7 +300,7 @@ static func _bloc_infirmerie(card: Panel, app: Control, w: float, h: float, list
 		_ligne(card, Rect2(10, ry, w - 20, pi), func(): ouvrir_joueur(app, str(p.id)), "OfficeInfirmerie%d" % (i + 1), "%s · %s" % [p.get("name", ""), valeur])
 		var b := ry + (pi - lh(17)) / 2.0 + asc(17)
 		var vw := lw(valeur, 17, 800) + 4.0
-		_t(card, w - 20, b, valeur, 17, couleur_etat(e), 800, vw, HORIZONTAL_ALIGNMENT_RIGHT)
+		_t(card, w - 20, b, valeur, 17, ROUGE if e == "blesse" else couleur_condition(p), 800, vw, HORIZONTAL_ALIGNMENT_RIGHT)
 		_t(card, 20, b, _nom_court(str(p.get("name", ""))), 17, Charte.IVOIRE, 800, w - 50 - vw)
 
 # ---------------------------------------------------------------------------------------------------------
