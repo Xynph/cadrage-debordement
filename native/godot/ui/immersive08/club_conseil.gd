@@ -1,124 +1,246 @@
 extends "res://ui/immersive08/club_socle.gd"
-## Écran Club, vue d'ensemble, colonne de gauche : bandeau du club, le conseil (note, domaines, objectif, bilans).
+## Écran Club, vue d'ensemble : cadres communs, fiche du club, le conseil et les objectifs de la saison.
 
-## Bandeau du club : écusson, nom, lieu et chiffres. Un clic ouvre « Le stade ».
-static func _hero(app: Control, page: Control, fans: Dictionary) -> void:
-	var bandeau := Button.new()
-	bandeau.name = "ClubStadium"
-	bandeau.flat = false # un bouton « flat » ne dessine ni son fond ni son ombre
-	bandeau.focus_mode = Control.FOCUS_ALL
-	bandeau.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	bandeau.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU, Color.TRANSPARENT, 24, 0))
-	bandeau.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 24, 0))
-	bandeau.add_theme_stylebox_override("pressed", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 24, 0))
-	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, 24, 0)
-	focus.set_border_width_all(2)
-	bandeau.add_theme_stylebox_override("focus", focus)
-	bandeau.accessibility_name = "Voir le stade · " + str(G.identity(app.model.club).get("stadium", "le stade du club"))
-	bandeau.pressed.connect(func(): _tab(app, "territory", "ClubTab_overview"))
-	page.add_child(bandeau)
-	bandeau.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	D.place(bandeau, Rect2(0, 0, W, 110))
-	var photo := D.photo(bandeau, photo_entete(app.model, "overview"), Rect2(W * .4, 0, W * .6, 110), .5)
-	photo.modulate = Color(1, 1, 1, .32)
-	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+static func _cadre(parent: Control, zone: Rect2, id: String) -> Panel:
+	var cadre := D.rect(parent, zone, Charte.PANNEAU, 24)
+	cadre.name = id
+	cadre.mouse_filter = Control.MOUSE_FILTER_PASS
+	return cadre
+
+## Panneau titré avec son pictogramme coloré.
+static func _carte(parent: Control, zone: Rect2, titre: String, id: String, icone: String, teinte: Color) -> Panel:
+	var carte := _panneau(parent, zone, titre, id)
+	(carte.get_node("CardTitle") as Control).position.x += 40.0 * C.density
+	U.icon(carte, icone, Vector2(24, 17), teinte, 28)
+	return carte
+
+## Contenu d'une ligne « pictogramme · libellé · valeur · lien ».
+static func _remplir_rangee(hote: Control, haut: float, largeur: float, icone: String, teinte: Color, libelle: String, valeur: String, couleur: Color, lien: String) -> void:
+	U.icon(hote, icone, Vector2(6, haut + 12), teinte, 26)
+	# Le lien garde la place de « Stade → » à toutes les tailles ; le libellé prend ce que la valeur laisse.
+	var place_lien := Kit.largeur("Stade →", 18) + 6.0
+	var fin := largeur - 8.0 - place_lien - 6.0
+	var large := C.font(700).get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(26))).x / C.density + 8.0
+	Kit.texte(hote, 44, haut + 32, libelle, Charte.IVOIRE, fin - large - 52.0, 19)
+	var chiffre := D.text(hote, fin, haut + 34, valeur, 26, couleur, 700, large, HORIZONTAL_ALIGNMENT_RIGHT)
+	chiffre.name = "Valeur"
+	Kit.texte(hote, largeur - 8, haut + 32, lien, Charte.IVOIRE_2, place_lien, 18, HORIZONTAL_ALIGNMENT_RIGHT)
+
+## Pastille cliquable à la largeur exacte de son texte, centrée sur `milieu` ; en petite fenêtre la cible grandit sans
+## que le fond dessiné change. Rend sa largeur (unités).
+static func _puce_lien(parent: Control, x: float, milieu: float, texte: String, couleur: Color, id: String, action: Callable, droite: bool = false) -> float:
+	var police := Kit.texte_gras()
+	var large := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(16))).x / C.density + 24.0
+	var haut := C.reach(34.0)
+	var puce := Button.new()
+	puce.name = id
+	puce.text = texte
+	puce.set_meta("immersive_style_applied", true)
+	puce.focus_mode = Control.FOCUS_ALL
+	puce.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	puce.add_theme_font_override("font", police)
+	puce.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(16)))
+	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: puce.add_theme_color_override(etat, couleur)
+	for etat in ["normal", "hover", "pressed", "focus"]:
+		var style := C.box(Color(couleur, .26 if etat == "hover" else .15), Charte.IVOIRE if etat == "focus" else Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
+		if etat == "focus": style.set_border_width_all(2)
+		Charte.sans_ombre(style)
+		style.content_margin_top = 0
+		style.content_margin_bottom = 0
+		style.expand_margin_top = -(haut - 32.0) * C.density / 2.0
+		style.expand_margin_bottom = style.expand_margin_top
+		puce.add_theme_stylebox_override(etat, style)
+	puce.pressed.connect(action)
+	parent.add_child(puce)
+	D.place(puce, Rect2(x - large if droite else x, milieu - haut / 2.0, large, haut))
+	return large
+
+## Ligne entière cliquable.
+static func _rangee(parent: Control, zone: Rect2, id: String, nom: String, action: Callable) -> Button:
+	var rangee := Button.new()
+	rangee.name = id
+	Kit.styler_ligne(rangee, Color.TRANSPARENT)
+	rangee.accessibility_name = nom
+	rangee.pressed.connect(action)
+	parent.add_child(rangee)
+	D.place(rangee, zone)
+	return rangee
+
+## Fiche du club : écusson, nom, championnat, rang, puis les chiffres, chacun menant à son écran.
+static func _fiche(carte: Panel, app: Control, finance: Dictionary, fans: Dictionary) -> void:
+	var largeur := carte.size.x / C.density
+	var identite := G.identity(app.model.club)
 	var ecusson := G.crest(app.model.club, C.px(88))
 	ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bandeau.add_child(ecusson)
-	D.place(ecusson, Rect2(24, 11, 88, 88))
-	var identite := G.identity(app.model.club)
-	var nom := D.text(bandeau, 134, 60, G.club_name(app.model.club).to_upper(), 44, Charte.IVOIRE, 800, 1100)
+	carte.add_child(ecusson)
+	D.place(ecusson, Rect2(24, 24, 88, 96))
+	var nom := D.text(carte, 130, 62, G.club_name(app.model.club).to_upper(), 36, Charte.IVOIRE, 800, largeur - 146)
 	nom.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 	nom.name = "ClubHeroName"
-	var x_tuile := 134.0
-	if not str(identite.get("stadium", "")).is_empty():
-		x_tuile += Kit.largeur(str(identite.stadium), 19) + 16.0
-		Kit.texte(bandeau, 134, 92, str(identite.stadium), Charte.IVOIRE_2, 600, 19).name = "ClubStadiumName"
-	for chiffre: Array in [["capacity", "places", Pastilles.TURQUOISE], ["expectedAttendance", "affluence", Pastilles.BLEU], ["subscribers", "abonnés", Pastilles.VIOLET]]:
-		if not fans.has(chiffre[0]): continue
-		var tuile := Pastilles.tuile(G.n(fans[chiffre[0]]), str(chiffre[1]), chiffre[2], Color(Charte.PANNEAU, .78), 24, "ClubStadium_" + str(chiffre[0]), true)
-		tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		x_tuile += Pastilles.poser(bandeau, tuile, x_tuile, 70) + 8.0
-	var voir := Kit.texte(bandeau, W - 28, 60, "Voir le stade →", Charte.IVOIRE, 300, 19, HORIZONTAL_ALIGNMENT_RIGHT)
-	voir.add_theme_font_override("font", Kit.texte_gras())
-	voir.name = "ClubSeeStadium"
+	D.fit_title(nom, largeur - 146, 62, 2)
+	Kit.texte(carte, 130, 92, P.league_name(app.model), Charte.IVOIRE_2, largeur - 146, 18).name = "ClubDivision"
+	var x := 130.0
+	var rang := P.rank_ordinal(app.model.club)
+	if rang != "—":
+		x += _puce_lien(carte, x, 120, rang, Pastilles.BLEU, "ClubRankBadge", func(): app._navigate("Classements")) + 8.0
+	var histoire: Variant = identite.get("history")
+	if histoire is Dictionary and histoire.has("founded"):
+		Pastilles.poser(carte, Pastilles.pastille("Fondé en %d" % int(histoire.founded), Charte.IVOIRE_2, "", "", 17, "ClubFounded"), x, 104)
+	var lignes: Array = []
+	var stade := str(identite.get("stadium", "")).strip_edges()
+	var vers_stade := func(): _tab(app, "territory", "ClubTab_overview")
+	var vers_public := func(): _open_strategy(app, 2)
+	lignes.append(["ClubStadium", "home", Pastilles.TURQUOISE, stade if not stade.is_empty() else "Le stade", _milliers(fans.capacity) if fans.has("capacity") else "—", Charte.IVOIRE, "Stade →", vers_stade])
+	if fans.has("expectedAttendance"): lignes.append(["ClubStadium_expectedAttendance", "people", Pastilles.BLEU, "Affluence moyenne", _milliers(fans.expectedAttendance), Pastilles.BLEU, "→", vers_public])
+	if fans.has("subscribers"): lignes.append(["ClubStadium_subscribers", "star", Pastilles.VIOLET, "Abonnés", _milliers(fans.subscribers), Pastilles.VIOLET, "→", vers_public])
+	var haut := 146.0
+	for ligne: Array in lignes:
+		D.line(carte, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
+		var rangee := _rangee(carte, Rect2(18, haut + 1, largeur - 36, 50), str(ligne[0]), "%s · %s" % [ligne[3], ligne[4]], ligne[7])
+		_remplir_rangee(rangee, 0, largeur - 36, str(ligne[1]), ligne[2], str(ligne[3]), str(ligne[4]), ligne[5], str(ligne[6]))
+		haut += 51.0
+	_footer(carte, app, finance, {}, haut)
 
-static func _conseil(panneau: Panel, app: Control, finance: Dictionary, board: Dictionary) -> void:
-	var confiance: Variant = app.model.meta.get("trust")
+## Trésorerie et salaires : deux liens vers Finances (valeurs du moteur ; texte simple si la navigation est indisponible).
+static func _footer(card: Panel, app: Control, finance: Dictionary, _board: Dictionary, depart: float = 0.0) -> void:
+	var cash: Variant = finance.get("cash", app.model.get("club", {}).get("cash"))
+	var largeur := card.size.x / C.density
+	var lignes := [
+		["ClubCashLink", "cash", "money", "Trésorerie", U.amount(cash), Charte.D if cash != null and float(cash) < 0.0 else Pastilles.VERT],
+		["ClubWagesLink", "wages", "people", "Salaires / semaine", G.euros(P.payroll(app.model).charge_weekly), Pastilles.ORANGE]]
+	for i in lignes.size():
+		var ligne: Array = lignes[i]
+		var haut := depart + i * 51.0
+		D.line(card, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
+		var lien := _reading_area(app, card, Rect2(18, haut + 1, largeur - 36, 50), {"kind": "finance", "id": ligne[1]}, str(ligne[0]), str(ligne[3]))
+		var hote: Control = card if lien == null else lien
+		_remplir_rangee(hote, haut if lien == null else 0.0, largeur - 36, str(ligne[2]), ligne[5], str(ligne[3]), str(ligne[4]), ligne[5], "→")
+		# Mini-courbe de la trésorerie au survol (choix de Léo, 21/11/2026).
+		if lien != null and ligne[1] == "cash": preload("res://ui/mini_courbe_survol.gd").lier(app, lien, "cash", "Trésorerie")
+
+## Le conseil : note en lettre, courbe de la confiance, demande à la direction et domaines du bilan.
+static func _conseil(panneau: Panel, app: Control, strategie: Dictionary, finance: Dictionary) -> void:
 	var historique: Array = finance.get("boardHistory", [])
 	var dernier: Dictionary = historique[0] if not historique.is_empty() else {}
 	var largeur := panneau.size.x / C.density
 	if dernier.is_empty():
-		Pastilles.poser_a_droite(panneau, Pastilles.pastille("1er bilan à venir", Pastilles.BLEU, "clock", "Le conseil rend son premier bilan après quelques journées.", 18, "ClubLastReview", func(): _open_strategy(app, 1)), largeur - 24, 14)
+		_puce_lien(panneau, largeur - 24, 31, "1er bilan à venir", Pastilles.BLEU, "ClubLastReview", func(): _open_strategy(app, 1), true)
 	elif str(dernier.get("fixtureId", "")).is_empty():
 		Kit.texte(panneau, largeur - 24, 40, "dernier bilan · %s" % ConseilLettre.periode_bilan(dernier, false, int(app.model.meta.get("season", 0))), Charte.IVOIRE_2, 400, 18, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLastReview"
 	else:
 		Kit.texte(panneau, largeur - 24, 40, "dernier bilan après %s" % ConseilLettre.periode_bilan(dernier, false, int(app.model.meta.get("season", 0))), Charte.IVOIRE_2, 400, 18, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLastReview"
 	# Note du conseil en lettre (revue FM27, idée n° 8, option B « carnet de notes » choisie par Léo le 22/11/2026).
-	ConseilLettre.conseil(panneau, app, finance, largeur)
-	D.line(panneau, Vector2(24, 306), Vector2(largeur - 24, 306), Charte.FILET)
-	_objectif(panneau, app, board, 24, 322, 600)
-	ConseilLettre.bilans(panneau, app, historique, 664, 322, largeur - 664 - 24, _lier_bilan.bind(app))
+	ConseilLettre.conseil(panneau, app, strategie, largeur, _lier_bilan.bind(app))
+	if strategie.get("available", false):
+		Kit.bouton_ivoire(panneau, Rect2(largeur - 24 - 330, 66, 330, 46), "Présenter une demande", func(): _open_strategy(app, 1), "ClubCouncilRequest")
+	_lien(panneau, Rect2(largeur - 24 - 220, 122, 220, 36), "La direction →", func(): _tab(app, "direction"), "ClubCouncilDirection", 18).alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-## Objectif de la saison : l'objectif du club, puis le classement, les promesses publiques et les jalons du conseil ;
-## chaque ligne ouvre le suivi des objectifs.
-static func _objectif(panneau: Panel, app: Control, board: Dictionary, x: float, y: float, largeur: float) -> void:
-	var bloc := Control.new()
-	bloc.name = "ClubObjectives"
-	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panneau.add_child(bloc)
-	D.place(bloc, Rect2(x, y, largeur, 330))
-	Kit.etiquette(bloc, 0, 22, "Objectif de la saison", largeur)
+## Objectifs de la saison : l'objectif du club, le classement, les promesses publiques, les jalons du conseil et leur
+## frise ; chaque ligne ouvre le suivi des objectifs.
+static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board: Dictionary) -> void:
+	var largeur := panneau.size.x / C.density
+	var suivi := func(): _open_strategy(app, 1)
+	_lien(panneau, Rect2(largeur - 24 - 240, 12, 240, 36), "Projet sportif →", suivi, "ClubSportProject", 18).alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var but := str(board.get("rankLabel", app.model.club.get("goal", "Projet sportif")))
-	var titre := _texte_lignes(bloc, 0, 36, largeur, but, 28, Charte.TITRE_GRAS_ITALIQUE, Charte.IVOIRE, 2)
+	var titre := _texte_lignes(panneau, 24, 60, largeur - 48, but, 28, Charte.TITRE_GRAS_ITALIQUE, Charte.IVOIRE, 2)
 	titre.name = "ClubGoal"
 	titre.tooltip_text = but
-	var lignes: Array = []
 	var metriques: Dictionary = board.get("metrics", {})
 	var rang: Variant = metriques.get("rank", app.model.club.get("rank"))
 	var jouees := int(app.model.club.get("played", 0))
+	var classement := "Pas encore de classement"
 	if P.standings_open(app.model.club) and rang != null:
 		var place := "%s%s" % [G.n(rang), "er" if int(rang) == 1 else "e"]
-		lignes.append({"genre": "ok", "texte": "En cours : %s après %s" % [place, P.plural(jouees, "journée", "journées")] if jouees > 0 else "En cours : %s" % place, "statut": ""})
-	else:
-		lignes.append({"genre": "neutre", "texte": "Pas encore de classement", "statut": ""})
+		classement = "%s après %s" % [place, P.plural(jouees, "journée", "journées")] if jouees > 0 else place
+	var etat := _rangee(panneau, Rect2(18, 138, largeur - 36, 40), "ClubObjectiveRow0", classement, suivi)
+	var puce := Pastilles.pastille("En cours", Pastilles.BLEU, "", "", 16)
+	puce.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var apres := Pastilles.poser(etat, puce, 6, 6)
+	Kit.texte(etat, 20 + apres, 27, classement, Charte.IVOIRE, largeur - 80 - apres, 19)
+	var lignes: Array = []
 	var promesses: Variant = app.model.get("clubLife", {}).get("pressPromises", {})
 	var actives: Array = promesses.get("active", []) if promesses is Dictionary else []
 	for i in mini(2, actives.size()):
 		var promesse: Dictionary = actives[i]
 		var avancement: Dictionary = promesse.get("progress", {})
 		var suit: Variant = avancement.get("onTrack")
-		lignes.append({"genre": "neutre" if suit == null else ("ok" if suit else "alerte"), "texte": str(promesse.get("short", "Promesse publique")), "detail": str(avancement.get("short", "")), "statut": "À suivre" if suit == null else ("En bonne voie" if suit else "En retard"), "promesse": i + 1, "bulle": "Promesse publique : " + str(promesse.get("label", "")) + "\n" + str(avancement.get("label", ""))})
+		lignes.append({"texte": str(promesse.get("short", "Promesse publique")), "detail": str(avancement.get("short", "")), "part": -1.0, "statut": "À suivre" if suit == null else ("En bonne voie" if suit else "En retard"), "couleur": Charte.IVOIRE_2 if suit == null else (Pastilles.VERT if suit else Pastilles.ORANGE), "promesse": i + 1, "bulle": "Promesse publique : " + str(promesse.get("label", "")) + "\n" + str(avancement.get("label", ""))})
 	var objectifs: Array = board.get("objectives", [])
 	for objectif: Dictionary in objectifs:
-		if lignes.size() >= 5: break
+		if lignes.size() >= 4: break
 		var genre := str(objectif.get("type", ""))
-		var etat := str(objectif.get("status", "pending"))
+		var statut := str(objectif.get("status", "pending"))
 		var cible: Variant = objectif.get("target")
-		var chiffre := G.euros(cible) if genre == "cash" else G.n(cible)
-		lignes.append({"genre": "ok" if etat == "met" else ("croix" if etat == "missed" else "neutre"), "texte": "%s : %s · sem. %s" % [GOALS.get(genre, "Jalon du conseil"), chiffre, G.n(objectif.get("deadline", "—"))], "statut": GOAL_STATUS.get(etat, etat)})
-	var top := 118.0
+		var chiffre := G.n(cible)
+		if cible != null:
+			match genre:
+				"cash": chiffre = G.euros(cible)
+				"rank": chiffre = "%s%s" % [G.n(cible), "er" if int(cible) == 1 else "e"]
+				"wins": chiffre = P.plural(int(cible), "victoire", "victoires")
+				"points": chiffre = G.n(cible) + " pts"
+		# Avancement lu dans les mesures du moteur ; une place au classement n'a pas de jauge.
+		var part := -1.0
+		if genre != "rank" and metriques.get(genre) != null and cible != null and float(cible) > 0.0: part = clampf(float(metriques[genre]) / float(cible), 0.0, 1.0)
+		lignes.append({"texte": "Jalon · %s" % str(GOALS.get(genre, "conseil")).to_lower(), "detail": "%s · sem. %s" % [chiffre, G.n(objectif.get("deadline", "—"))], "part": part, "statut": GOAL_STATUS.get(statut, statut), "couleur": Pastilles.VERT if statut == "met" else (Pastilles.ROUGE if statut == "missed" else Charte.IVOIRE_2)})
 	for i in lignes.size():
 		var ligne: Dictionary = lignes[i]
-		var rangee := Button.new()
-		rangee.name = "ClubObjectiveRow%d" % i
-		Kit.styler_ligne(rangee, Color.TRANSPARENT)
-		rangee.accessibility_name = str(ligne.texte)
-		rangee.pressed.connect(func(): _open_strategy(app, 1))
-		bloc.add_child(rangee)
-		D.place(rangee, Rect2(0, top + i * LIGNE, largeur, LIGNE))
-		_coche(rangee, Rect2(4, 6, 20, 20), str(ligne.genre) if str(ligne.genre) != "neutre" else "neutre", Charte.IVOIRE if str(ligne.genre) != "neutre" else Charte.IVOIRE_2)
-		var texte := Kit.texte(rangee, 36, 22, str(ligne.texte), Charte.IVOIRE, largeur - 36 - (130 if not str(ligne.statut).is_empty() else 0), 18)
+		var haut := 184.0 + i * 64.0
+		D.line(panneau, Vector2(24, haut - 2), Vector2(largeur - 24, haut - 2), Charte.FILET)
+		var rangee := _rangee(panneau, Rect2(18, haut, largeur - 36, 60), "ClubObjectiveRow%d" % (i + 1), str(ligne.texte), suivi)
+		var texte := Kit.texte(rangee, 6, 29, str(ligne.texte), Charte.IVOIRE, 410, 19)
+		texte.add_theme_font_override("font", Kit.texte_gras())
 		if ligne.has("promesse"):
 			texte.name = "ClubPromise%d" % int(ligne.promesse)
 			texte.tooltip_text = str(ligne.get("bulle", ""))
-			texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if not str(ligne.statut).is_empty(): Kit.texte(rangee, largeur - 6, 22, str(ligne.statut), Charte.IVOIRE_2, 124, 17, HORIZONTAL_ALIGNMENT_RIGHT)
-	var suivre := Kit.lien(bloc, Rect2(0, top + 5 * LIGNE + 14, 0, 36), "Suivre les objectifs →", func(): _open_strategy(app, 1), "ClubBoardGoals", 19)
-	suivre.tooltip_text = ""
+		Kit.texte(rangee, 6, 53, str(ligne.detail), Charte.IVOIRE_2, 410, 17)
+		if float(ligne.part) >= 0.0:
+			D.rect(rangee, Rect2(440, 26, 290, 10), Charte.PANNEAU_3, Charte.RAYON_PILULE)
+			if float(ligne.part) > 0.0: D.rect(rangee, Rect2(440, 26, 290 * float(ligne.part), 10), Pastilles.BLEU if ligne.couleur == Charte.IVOIRE_2 else ligne.couleur, Charte.RAYON_PILULE)
+		var statut_texte := Kit.texte(rangee, largeur - 42, 37, str(ligne.statut), ligne.couleur, 160, 18, HORIZONTAL_ALIGNMENT_RIGHT)
+		statut_texte.add_theme_font_override("font", Kit.texte_gras())
+	Kit.bouton_ivoire(panneau, Rect2(24, 444, 320, 44), "Suivre les objectifs", suivi, "ClubBoardGoals")
+	var historique: Array = finance.get("boardHistory", [])
+	if not historique.is_empty():
+		var confiance: Variant = app.model.meta.get("trust")
+		_lien(panneau, Rect2(368, 448, 300, 36), "Bilans du conseil →", func(): ConseilLettre.fenetre_lettre(app, confiance, historique, _lier_bilan.bind(app)), "ClubTrustAll", 18)
+	_frise(panneau, app, finance, objectifs, historique, largeur)
 
-## Ce qui a fait bouger la confiance : un bilan du conseil par ligne (journée, confiance après le bilan, évolution, résultat du match
-## de la journée, cause). Une ligne ouvre le match quand il est connu, sinon les objectifs du conseil.
+## Frise de la saison : la semaine en cours (disque), les bilans déjà rendus (traits à la couleur de leur note) et les
+## échéances des jalons (cadres), toutes lues dans le moteur.
+static func _frise(panneau: Panel, app: Control, finance: Dictionary, objectifs: Array, historique: Array, largeur: float) -> void:
+	var semaines := int(finance.get("weeksPerSeason", 0))
+	if semaines <= 0 or not finance.has("remainingWeeks"): return
+	var gauche := 34.0
+	var longueur := largeur - 2.0 * gauche
+	var frise := Control.new()
+	frise.name = "ClubSeasonLine"
+	frise.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panneau.add_child(frise)
+	D.place(frise, Rect2(0, 494, largeur, 80))
+	D.rect(frise, Rect2(gauche, 20, longueur, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE)
+	var saison := int(app.model.get("meta", {}).get("season", 0))
+	for bilan: Variant in historique:
+		if not bilan is Dictionary or int(bilan.get("season", -1)) != saison: continue
+		D.rect(frise, Rect2(gauche + longueur * clampf(float(int(bilan.get("round", 0)) + 1) / semaines, 0.0, 1.0) - 3, 12, 6, 24), ConseilLettre.couleur(bilan.get("after")), 3)
+	var echeances: Array = []
+	for objectif: Dictionary in objectifs:
+		var semaine := int(objectif.get("deadline", 0))
+		if semaine > 0 and semaine <= semaines and not semaine in echeances: echeances.append(semaine)
+	echeances.sort()
+	var dernier_texte := -1000.0
+	for i in echeances.size():
+		var x := gauche + longueur * float(echeances[i]) / semaines
+		var repere := _rangee(frise, Rect2(x - 16, 4, 32, 40), "ClubSeasonMark%d" % i, "Jalon, semaine %d" % echeances[i], func(): _open_strategy(app, 1))
+		D.rect(repere, Rect2(9, 4, 14, 32), Charte.PANNEAU, 4, Pastilles.TURQUOISE)
+		if x - dernier_texte >= 104.0:
+			Kit.texte(frise, clampf(x, 52.0, largeur - 52.0), 66, "sem. %d" % echeances[i], Charte.IVOIRE_2, 100, 17, HORIZONTAL_ALIGNMENT_CENTER)
+			dernier_texte = x
+	var courante := clampi(semaines - int(finance.remainingWeeks), 0, semaines)
+	var disque := D.rect(frise, Rect2(gauche + longueur * float(courante) / semaines - 12, 12, 24, 24), Pastilles.BLEU, Charte.RAYON_PILULE)
+	disque.name = "ClubSeasonNow"
+
+# --- Bilans du conseil : le match de la journée --------------------------------------------------------------------------
+
 ## Ligne d'un bilan du conseil : ovale du résultat de la journée et lien vers la fiche du match (sinon le suivi des objectifs).
 static func _lier_bilan(rangee: Button, bilan: Dictionary, app: Control) -> void:
 	var rencontre := _rencontre_du_bilan(app, bilan, int(app.model.get("meta", {}).get("season", 1)))
@@ -178,5 +300,3 @@ static func _ovale_resultat(parent: Control, zone: Rect2, lettre: String) -> voi
 	forme.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(forme)
 	D.place(forme, zone)
-
-# --- Installations -------------------------------------------------------------------------------------------------------
