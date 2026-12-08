@@ -1,5 +1,5 @@
 extends RefCounted
-## Recherche ciblée (revue FM27, idée 26 ; option B choisie par Léo le 23/11/2026) : une seule page pour confier au
+## Recherche ciblée (revue FM27, idée 26 ; fenêtre dessinée, maquette C choisie par Léo le 08/12/2026) : une seule page pour confier au
 ## recruteur une recherche sur un poste du XV. Terrain des postes + rôles du poste à gauche, critères en pastilles en
 ## haut, liste des joueurs DÉJÀ OBSERVÉS qui collent (filtrée en direct, estimations du recruteur en lettres E- à S+ : note
 ## au poste + familiarité, note du rôle, potentiel ; jamais de chiffre, décision de Léo du 24/11), priorité et recruteurs en bas. Chaque clic choisit et s'applique tout de suite
@@ -28,7 +28,7 @@ const BROUILLONS := "recherche_ciblee_brouillons"
 const SEUILS := [-1, 4, 7, 10, 13, 16]
 const AGES := [[18, 40, "Tous"], [18, 23, "18-23"], [21, 26, "21-26"], [24, 29, "24-29"], [27, 33, "27-33"]]
 const INDEMNITES := [[0, "Libre"], [100000, "100 k€"], [400000, "400 k€"], [1000000, "1 M€"], [10000000, "Sans limite"]]
-const LIGNES := 13
+const LIGNES := 40
 ## Priorité : [id, mot, couleur, icône].
 const PRIORITES := [["prioritaire", "Prioritaire", Charte.PERTE, "warning"], ["standard", "Standard", Charte.MORAL, "search"], ["continue", "Continue", Charte.REPOS, "renew"]]
 
@@ -91,15 +91,6 @@ static func rouvrir(app: Control, page: Control) -> void:
 	var e: Variant = app.management_ui.get(CLE_PLAN, app.management_ui.get("recherche_ciblee"))
 	if e is Dictionary and bool(e.get("ouverte", false)): _rendre(app, page)
 
-## Zone cliquable (pixels) portée à 24 px affichés au moins sous la densité 0,75 (C.reach), autour de son centre.
-static func _cible(zone: Control) -> Control:
-	if zone == null or not C.dense(): return zone
-	var h := float(C.px(C.reach(zone.size.y / C.density)))
-	if h > zone.size.y:
-		zone.position.y -= (h - zone.size.y) / 2.0
-		zone.size.y = h
-	return zone
-
 ## Pas vertical (unités) entre deux rangées de pastilles de 34 : `pas`, élargi à 720p pour que les cibles agrandies
 ## (C.reach) ne se chevauchent pas.
 static func _pas(pas: float) -> float:
@@ -116,20 +107,20 @@ static func _pilule_action(parent: Control, zone: Rect2, texte: String, icone: S
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_theme_font_override("font", C.font(700))
 	b.add_theme_font_size_override("font_size", C.font_px(21))
-	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(etat, couleur)
-	b.add_theme_color_override("font_disabled_color", Color(couleur, .45))
-	b.icon = C.icon_texture(icone, couleur)
+	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(etat, Charte.ENCRE)
+	b.add_theme_color_override("font_disabled_color", Color(couleur, .6))
+	b.icon = C.icon_texture(icone, Charte.ENCRE)
 	b.add_theme_constant_override("icon_max_width", C.px(22))
 	b.add_theme_constant_override("h_separation", C.px(10))
 	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, .45))
-	var fond := Charte.PANNEAU_3.lerp(couleur, .16)
+	var fond := couleur
 	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var st := StyleBoxFlat.new()
 		st.set_corner_radius_all(999)
 		st.anti_aliasing = true
 		st.content_margin_left = C.px(18)
 		st.content_margin_right = C.px(18)
-		st.bg_color = fond.lerp(Charte.IVOIRE, .12) if etat in ["hover", "pressed"] else Color(fond, .5) if etat == "disabled" else fond
+		st.bg_color = fond.lerp(Charte.IVOIRE, .12) if etat in ["hover", "pressed"] else Charte.PANNEAU_3.lerp(couleur, .16) if etat == "disabled" else fond
 		if etat == "focus":
 			st.bg_color = Color.TRANSPARENT
 			st.border_color = Charte.IVOIRE
@@ -346,26 +337,114 @@ static func _desarmer(b: Button) -> void:
 	b.accessibility_name = b.text
 	b.tooltip_text = ""
 
-# --- Page --------------------------------------------------------------------------------------------------------------
+# --- Fenêtre (maquette C choisie par Léo le 08/12/2026 : tout est dessiné) --------------------------------------------
+
+const LARGEUR := 2080.0
+const HAUTEUR := 1140.0
+## Lettres des échelles, dans l'ordre de SEUILS : [lettre affichée, indice de couleur dans Notation].
+const BARRES := [["E", 1], ["D", 4], ["C", 7], ["B", 10], ["A", 13], ["S", 16]]
+## Ordre des crans du curseur d'âge (indices de AGES) : « Tous » au bout.
+const CRANS_AGE := [1, 2, 3, 4, 0]
 
 static func _rendre(app: Control, page: Control) -> void:
 	var e := _etat(app)
-	var fond := Fenetre.ouvrir(page, NOM, "RECHERCHE CIBLÉE", "search", 2120, 1110, func():
+	var fond := Fenetre.ouvrir(page, NOM, "RECHERCHE CIBLÉE", "search", LARGEUR, HAUTEUR, func():
 		e.ouverte = false
 		app.management_ui.erase(CLE_PLAN))
-	if e.has("besoin"): _besoin(fond, e.besoin)
-	_terrain(app, page, fond, Rect2(30, 92, 560, 760), e)
+	_entete(app, page, fond, e)
+	_terrain(app, page, fond, Rect2(36, 100, 590, 640), e)
 	_roles(app, page, fond, e)
-	_criteres(app, page, fond)
+	_echelle(app, page, fond, e, "note_l", "NOTE AU POSTE · AU MOINS", 661)
+	_echelle(app, page, fond, e, "pot_l", "POTENTIEL · AU MOINS", 1369)
+	var ages: Array = CRANS_AGE.map(func(k: int): return str(AGES[k][2]))
+	_curseur(app, page, fond, "age", "ÂGE", Rect2(661, 268, 671, 110), CRANS_AGE, ages, int(e.age), str(AGES[int(e.age)][2]), Charte.MORAL, false)
+	var sommes: Array = INDEMNITES.map(func(a: Array): return str(a[1]))
+	sommes[sommes.size() - 1] = "∞"
+	_curseur(app, page, fond, "indemnite", "INDEMNITÉ MAX.", Rect2(1369, 268, 671, 110), range(INDEMNITES.size()), sommes, int(e.indemnite), str(INDEMNITES[int(e.indemnite)][1]), Charte.INTENSIF, true)
 	_liste(app, fond, e)
 	_pied(app, page, fond, e)
 
+## Pastille du profil cherché (ou du besoin venu du Planificateur) après le titre ; liens à droite.
+static func _entete(app: Control, page: Control, fond: Control, e: Dictionary) -> void:
+	var titre := fond.get_node(NOM + "Titre") as Label
+	var x := 70.0 + titre.get_theme_font("font").get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, titre.get_theme_font_size("font_size")).x / C.density + 24.0
+	if e.has("besoin"): _besoin(fond, e.besoin, x)
+	elif int(e.poste) >= 0:
+		var profil := str(Plan.POSTES[int(e.poste)].nom)
+		for r: Array in Roles.roles_famille(_famille_role(e)):
+			if str(r[0]) == str(e.role): profil += " · " + str(r[2])
+		Pieces.pastille(fond, x, 26, profil.to_upper(), "", "RechercheProfil", "", Charte.ENCRE, Charte.IVOIRE)
+	var rapports: int = (app.model.get("decisions", {}).get("recruitment", {}).get("reports", []) as Array).size()
+	var droite := LARGEUR - 90.0
+	var liens := [["Rapports %d →" % rapports, "RechercheRapports", _vers_rapports.bind(app, e)], ["Marché entre clubs →", "RechercheInterclub", _vers_interclub.bind(app, e)]]
+	# Avec un besoin affiché, l'en-tête est déjà plein : les deux liens restent au Recrutement.
+	if e.has("besoin"): return
+	for lien: Array in liens:
+		var w := Pieces.largeur_pastille(str(lien[0]))
+		droite -= w
+		_bouton(fond, Rect2(droite, 24, w, 38), str(lien[0]), str(lien[1]), false, Charte.IVOIRE, lien[2], 18, "", false)
+		droite -= 12.0
+
+static func _quitter(app: Control, e: Dictionary) -> void:
+	e.ouverte = false
+	app.management_ui.erase(CLE_PLAN)
+
+static func _vers_rapports(app: Control, e: Dictionary) -> void:
+	_quitter(app, e)
+	var etat: Dictionary = app.management_ui.market
+	etat.immersive_tab = 3
+	etat.navigation_id = ""
+	etat.source = ""
+	etat.followed = false
+	etat.page = 0
+	app._render(false)
+
+static func _vers_interclub(app: Control, e: Dictionary) -> void:
+	_quitter(app, e)
+	load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub")
+
+## Pilule cliquable : pleine quand elle est retenue, à contour sinon (`bord` faux : lien sans contour).
+static func _bouton(parent: Control, zone: Rect2, texte: String, nom: String, actif: bool, couleur: Color, action: Callable, taille: int = 18, icone: String = "", bord: bool = true) -> Button:
+	var b := Button.new()
+	b.name = nom
+	b.text = texte
+	b.clip_text = true
+	b.focus_mode = Control.FOCUS_ALL
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_override("font", C.font(700))
+	b.add_theme_font_size_override("font_size", C.font_px(taille))
+	var encre: Color = Charte.ENCRE if actif else couleur
+	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(etat, encre)
+	if not icone.is_empty():
+		b.icon = C.icon_texture(icone, encre)
+		b.add_theme_constant_override("icon_max_width", C.px(18))
+		b.add_theme_constant_override("h_separation", C.px(6))
+	for etat in ["normal", "hover", "pressed", "focus"]:
+		var st := StyleBoxFlat.new()
+		st.set_corner_radius_all(999)
+		st.anti_aliasing = true
+		st.content_margin_left = C.px(6)
+		st.content_margin_right = C.px(6)
+		st.bg_color = couleur if actif else Color(Charte.IVOIRE, .1) if etat in ["hover", "pressed"] else Color.TRANSPARENT
+		if bord and not actif:
+			st.border_color = Color(couleur, .35)
+			st.set_border_width_all(maxi(1, C.px(1)))
+		if etat == "focus":
+			st.bg_color = Color.TRANSPARENT
+			st.border_color = Charte.IVOIRE
+			st.set_border_width_all(maxi(1, C.px(2)))
+		b.add_theme_stylebox_override(etat, st)
+	b.accessibility_name = texte
+	b.pressed.connect(action)
+	parent.add_child(b)
+	D.place(b, Rect2(zone.position.x, zone.position.y + (zone.size.y - C.reach(zone.size.y)) / 2.0, zone.size.x, C.reach(zone.size.y)))
+	return b
+
 ## Le besoin décrit le poste provenant du Planificateur, même si le manager affine ensuite ses critères.
-static func _besoin(fond: Control, besoin: Dictionary) -> void:
+static func _besoin(fond: Control, besoin: Dictionary, x: float) -> void:
 	var couverture := int(besoin.couverture)
 	var cible := int(besoin.cible)
 	var futur := int(besoin.decalage) > 0
-	var x := 620.0
 	x += Pieces.pastille(fond, x, 26, "%s · %s" % [str(besoin.poste), G.season_label(int(besoin.saison))],
 		"calendar", "RechercheBesoinSaison") + 12.0
 	var libelle := "Couverture projetée" if futur else "Couverture de l’effectif"
@@ -378,170 +457,294 @@ static func _besoin(fond: Control, besoin: Dictionary) -> void:
 		Pieces.pastille(fond, x, 26, texte, "warning", "RechercheBesoinAbsents",
 			"Absences connues aujourd’hui · blessure, suspension ou sélection", Charte.PERTE)
 
-## Terrain des 11 postes (paires regroupées) : carte cliquable = poste choisi ; note du meilleur de chez nous.
+## Cercle pointillé « poste à renforcer ».
+static func _pointilles(parent: Control, centre: Vector2, rayon: float, nom: String) -> void:
+	var cercle := Control.new()
+	cercle.name = nom
+	cercle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(cercle)
+	D.place(cercle, Rect2(centre - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2.0))
+	cercle.draw.connect(func():
+		var r := cercle.size.x / 2.0
+		var traits := 22 if rayon > 20.0 else 8
+		for k in traits:
+			var a := TAU * k / traits
+			cercle.draw_arc(Vector2(r, r), r - 1.5, a, a + TAU / traits * .55, 6, Charte.PERTE, maxf(1.5, C.px(3)), true))
+
+## Terrain des 11 postes (paires regroupées) en ronds : anneau et lettre = notre meilleur ; pointillés = poste à renforcer
+## (moins de deux joueurs naturels ou confirmés par maillot, comme le Planificateur).
 static func _terrain(app: Control, page: Control, fond: Control, zone: Rect2, e: Dictionary) -> void:
-	var pelouse := D.rect(fond, zone, Color("1e3a2a"), 12)
+	var pelouse := D.rect(fond, zone, Color("1f5236"), 12)
 	pelouse.name = "RechercheTerrain"
-	var ligne := Color(Charte.IVOIRE, .2)
-	for f: float in [.04, .5, .96]: D.line(pelouse, Vector2(12, zone.size.y * f), Vector2(zone.size.x - 12, zone.size.y * f), ligne, 2)
-	var lc := (zone.size.x - 48) / 3.0
-	var hc := (zone.size.y - 30 - 3 * 18) / 4.0
+	for k in 6:
+		if k % 2 == 1: D.rect(pelouse, Rect2(0, zone.size.y * k / 6.0, zone.size.x, zone.size.y / 6.0), Color(Charte.IVOIRE, .04))
+	D.line(pelouse, Vector2(0, zone.size.y * .5), Vector2(zone.size.x, zone.size.y * .5), Color(Charte.IVOIRE, .35), 2)
+	var projection := Plan.projection(app.model, 0)
+	var rangs := [104.0, 232.0, 372.0, 524.0]
 	for i in Plan.POSTES.size():
 		var poste: Dictionary = Plan.POSTES[i]
 		var b: Vector2 = poste.b
-		var r := Rect2(12 + b.x * (zone.size.x - 24 - lc), 15 + b.y * (hc + 18), lc, hc)
 		var choisi := i == int(e.poste)
-		var carte := D.rect(pelouse, r, Charte.IVOIRE if choisi else Color(Charte.NOIR_PANNEAU, .9), Charte.RAYON_CARTE)
-		carte.name = "RecherchePoste_%d" % i
-		var encre: Color = Charte.ENCRE if choisi else Charte.IVOIRE
-		var sigle := D.text(carte, 14, hc * .48, str(poste.sigle), 30, encre, 800, 70)
-		sigle.add_theme_font_override("font", Charte.TITRE_FICHE)
-		sigle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(carte, 14, hc - 12, str(poste.nom), 15, Charte.ENCRE_2 if choisi else Charte.IVOIRE_2, 600, lc - 20).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var d := 106.0 if choisi else 90.0
+		var centre := Vector2(106.0 + b.x * (zone.size.x - 212.0), rangs[int(b.y)])
 		var nous := _meilleur_chez_nous(app, int(poste.n[0]))
-		if Notation.rang_lettre(nous) >= 0.0:
-			Familiarite.poser_note(carte, lc - 66, hc * .48, nous, 26, 52, "RecherchePosteNous_%d" % i).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rang := Notation.rang_lettre(nous)
+		var teinte: Color = Notation.couleur(int(round(rang))) if rang >= 0.0 else Charte.IVOIRE_3
+		var rond := D.rect(pelouse, Rect2(centre - Vector2(d, d) / 2.0, Vector2(d, d)), Charte.IVOIRE if choisi else Color(Charte.NOIR_PANNEAU, .92), 999, teinte)
+		rond.name = "RecherchePoste_%d" % i
+		var style := rond.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		style.set_border_width_all(maxi(2, C.px(5)))
+		rond.add_theme_stylebox_override("panel", style)
+		var sigle := D.text(rond, d / 2.0, d * .52, str(poste.sigle), 28, Charte.ENCRE if choisi else Charte.IVOIRE, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
+		sigle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if rang >= 0.0:
+			var lettre := D.text(rond, d / 2.0, d * .8, Notation.texte_lettre(int(round(rang))), 19, Charte.ENCRE if choisi else teinte, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
+			lettre.name = "RecherchePosteNous_%d" % i
+			lettre.set_meta("lettre", lettre.text)
+			lettre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ordre: Dictionary = Plan.ordre(projection, i)
+		if Plan.profondeur(ordre) < int(ordre.titulaires) * 2: _pointilles(pelouse, centre, d / 2.0 + 11.0, "RecherchePosteRenforcer_%d" % i)
 		var index := i
-		Pieces.rendre_cliquable(carte, r.size, func():
+		Pieces.rendre_cliquable(rond, Vector2(d, d), func():
 			if int(e.poste) != index or not str(e.role).is_empty(): _nouveau_brouillon(app, e)
 			e.poste = index
 			e.role = ""
-			_rendre(app, page), "RecherchePosteChoisir_%d" % i, str(poste.nom), "", Charte.RAYON_CARTE)
+			_rendre(app, page), "RecherchePosteChoisir_%d" % i, str(poste.nom), "", Charte.RAYON_PILULE)
+	_pointilles(fond, Vector2(47, 838), 11.0, "RechercheLegendeRenforcer")
+	var a_renforcer := D.text(fond, 66, 845, "POSTE À RENFORCER", 16, Charte.IVOIRE_3, 700, 230)
+	a_renforcer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	D.text(fond, 320, 845, "LETTRE = NOTRE MEILLEUR", 16, Charte.IVOIRE_3, 700, 300)
 
-## Rôles du poste en pastilles sous le terrain (clic = choisi).
+## Rôles du poste en pilules sous le terrain (clic = choisi).
 static func _roles(app: Control, page: Control, fond: Control, e: Dictionary) -> void:
-	var roles: Array = [["", "", "Tous les rôles"]]
+	var roles: Array = [["", "", "Tous"]]
 	if int(e.poste) >= 0: roles += Roles.roles_famille(_famille_role(e))
+	var par_rang := mini(roles.size(), 4)
+	var w := (590.0 - (par_rang - 1) * 10.0) / par_rang
 	for k in roles.size():
 		var r: Array = roles[k]
-		var actif: bool = str(e.role) == str(r[0])
-		var w := Pieces.pastille(fond, 30, 870.0 + k * _pas(46.0), str(r[2]), "tactic" if not str(r[0]).is_empty() else "", "RechercheRole_%d" % k, "", Charte.ENCRE if actif else Charte.IVOIRE, Charte.IVOIRE if actif else Charte.PANNEAU_3)
 		var id := str(r[0])
-		_cible(Pieces.rendre_cliquable(fond.get_node("RechercheRole_%d" % k), Vector2(w, 34), func(): _changer(app, page, "role", id), "RechercheRoleChoisir_%d" % k, str(r[2]), "", Charte.RAYON_PILULE))
+		var b := _bouton(fond, Rect2(36 + (k % par_rang) * (w + 10.0), 756 + (k / par_rang) * _pas(44.0), w, 42), str(r[2]), "RechercheRoleChoisir_%d" % k,
+			str(e.role) == id, Charte.IVOIRE, _changer.bind(app, page, "role", id), 18)
+		if id.is_empty(): b.accessibility_name = "Tous les rôles"
+		b.tooltip_text = b.accessibility_name if par_rang == 4 else ""
 
-## Rangée de pastilles d'un critère : la pastille pleine est la valeur retenue ; clic = appliquée.
-static func _rangee(app: Control, page: Control, parent: Control, x: float, y: float, cle: String, valeurs: Array, mots: Array, couleur: Color, prefixe: String) -> float:
-	var e := _etat(app)
+## Échelle de lettres : une marche par seuil ; les marches à partir du seuil sont en couleur (clic = « au moins »).
+static func _echelle(app: Control, page: Control, fond: Control, e: Dictionary, cle: String, titre: String, x: float) -> void:
+	D.text(fond, x, 122, titre, 16, Charte.IVOIRE_3, 700, 420)
+	var retenu := int(e.get(cle, -1))
+	for k in BARRES.size():
+		var h := 42.0 + k * 13.0
+		var couvert: bool = retenu < 0 or int(SEUILS[k]) >= retenu
+		var teinte: Color = Notation.couleur(int(BARRES[k][1])) if couvert else Charte.PANNEAU_3
+		var marche := D.rect(fond, Rect2(x + k * 90.0, 250.0 - h, 84, h), teinte, Charte.RAYON_PETIT)
+		marche.name = "RechercheCritere_%s_%d" % [cle, k]
+		marche.set_meta("couvert", couvert)
+		var mot := D.text(marche, 42, 28, str(BARRES[k][0]), 22, Charte.ENCRE if couvert else Charte.IVOIRE_3, 800, 84, HORIZONTAL_ALIGNMENT_CENTER)
+		mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var valeur: int = SEUILS[k]
+		var libelle := "Tout niveau" if valeur < 0 else "Au moins " + Notation.texte_lettre(valeur)
+		# Zone cliquable sur toute la hauteur de l'échelle : les petites marches restent faciles à viser.
+		var zone := D.rect(fond, Rect2(x + k * 90.0, 140, 84, 110), Color.TRANSPARENT)
+		Pieces.rendre_cliquable(zone, Vector2(84, 110), _changer.bind(app, page, cle, valeur), "RechercheCritere_%sChoisir_%d" % [cle, k], libelle, libelle, Charte.RAYON_PETIT)
+
+## Curseur à crans : un clic sur une valeur la choisit, la poignée se tire aussi (appliquée au relâcher).
+## `valeurs[i]` est le critère du cran i ; `plafond` : la piste se remplit depuis la gauche (indemnité maximale).
+static func _curseur(app: Control, page: Control, fond: Control, cle: String, titre: String, zone: Rect2, valeurs: Array, mots: Array, retenu: int, texte: String, couleur: Color, plafond: bool) -> void:
+	var x := zone.position.x
+	var y := zone.position.y
+	var w := zone.size.x
+	D.text(fond, x, y + 20, titre, 16, Charte.IVOIRE_3, 700, 260)
+	D.text(fond, x + w, y + 22, texte.to_upper(), 20, couleur, 800, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "RechercheValeur_" + cle
+	var pas := (w - 60.0) / (valeurs.size() - 1)
+	var rang := maxi(0, valeurs.find(retenu))
+	D.rect(fond, Rect2(x, y + 54, w, 12), Charte.PANNEAU_3, 999)
+	var debut := x
+	var fin := x + 30.0 + rang * pas
+	if not plafond:
+		# Tranche d'âge : seule la tranche autour de la poignée est pleine ; « Tous » remplit la piste.
+		if retenu == 0: fin = x + w
+		else:
+			debut = fin - pas / 2.0
+			fin += pas / 2.0
+	var plein := D.rect(fond, Rect2(debut, y + 54, maxf(12.0, fin - debut), 12), couleur, 999)
+	plein.name = "RechercheRemplissage_" + cle
+	var poignee := D.rect(fond, Rect2(x + 30.0 + rang * pas - 16, y + 44, 32, 32), Charte.IVOIRE, 999, couleur)
+	poignee.name = "RecherchePoignee_" + cle
+	var style := poignee.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	style.set_border_width_all(maxi(2, C.px(5)))
+	poignee.add_theme_stylebox_override("panel", style)
+	poignee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var piste := Control.new()
+	piste.name = "RechercheCurseur_" + cle
+	piste.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	fond.add_child(piste)
+	D.place(piste, Rect2(x, y + 40, w, 40))
+	var tire := [false]
+	piste.gui_input.connect(func(ev: InputEvent):
+		var bouton := ev as InputEventMouseButton
+		var bouge := ev as InputEventMouseMotion
+		if bouton != null and bouton.button_index == MOUSE_BUTTON_LEFT: tire[0] = bouton.pressed
+		elif bouge == null or not tire[0]: return
+		var local: float = (ev as InputEventMouse).position.x / maxf(1.0, piste.size.x) * w
+		var vise := clampi(roundi((local - 30.0) / pas), 0, valeurs.size() - 1)
+		poignee.position.x = (x + 30.0 + vise * pas - 16) * C.density
+		if bouton != null and not bouton.pressed: _changer.call_deferred(app, page, cle, valeurs[vise]))
 	for k in valeurs.size():
-		var actif: bool = e.get(cle, -1) == valeurs[k]
-		var w := Pieces.pastille(parent, x, y, str(mots[k]), "", "%s_%d" % [prefixe, k], "", Charte.ENCRE if actif else couleur, couleur if actif else Charte.PANNEAU_3)
-		var valeur: Variant = valeurs[k]
-		_cible(Pieces.rendre_cliquable(parent.get_node("%s_%d" % [prefixe, k]), Vector2(w, 34), func(): _changer(app, page, cle, valeur), "%sChoisir_%d" % [prefixe, k], str(mots[k]), "", Charte.RAYON_PILULE))
-		x += w + 10
-	return x
+		var large := minf(pas, 130.0)
+		var gauche := clampf(x + 30.0 + k * pas - large / 2.0, x, x + w - large)
+		var b := _bouton(fond, Rect2(gauche, y + 80, large, 30), str(mots[k]), "RechercheCritere_%sChoisir_%d" % [cle, int(valeurs[k])], false,
+			couleur if k == rang else Charte.IVOIRE_3, _changer.bind(app, page, cle, valeurs[k]), 15, "", false)
+		b.set_meta("retenu", k == rang)
 
-static func _mots_notes(liste: Array, zero: String) -> Array:
-	return liste.map(func(v: int): return zero if v < 0 else "≥ " + Notation.texte_lettre(v))
-
-## Critères en pastilles, deux par rangée.
-static func _criteres(app: Control, page: Control, fond: Control) -> void:
-	var criteres := [
-		["NOTE", "note_l", SEUILS, _mots_notes(SEUILS, "Toutes"), Charte.ATTRIBUT_65],
-		["POTENTIEL", "pot_l", SEUILS, _mots_notes(SEUILS, "Tous"), Charte.CONFIANCE],
-		["ÂGE", "age", range(AGES.size()), AGES.map(func(a: Array): return str(a[2])), Charte.MORAL],
-		["INDEMNITÉ", "indemnite", range(INDEMNITES.size()), INDEMNITES.map(func(a: Array): return str(a[1])), Charte.INTENSIF],
-	]
-	for k in criteres.size():
-		var c: Array = criteres[k]
-		var x := 620.0 + (k % 2) * 750.0
-		var y := 92.0 + (k / 2) * _pas(50.0)
-		D.text(fond, x, y + 24, str(c[0]), 16, Charte.IVOIRE_3, 700, 120)
-		_rangee(app, page, fond, x + 124, y, str(c[1]), c[2], c[3], c[4], "RechercheCritere_" + str(c[1]))
-
-## Liste des joueurs déjà observés qui passent, façon Effectif : visage, nom, club (Libre en vert), âge, note au poste +
-## familiarité, note du rôle choisi, potentiel, indemnité, salaire. Clic sur la ligne = sa fiche.
+## Liste des joueurs déjà observés qui passent : visage, nom, club (Libre en vert), âge, note au poste + familiarité,
+## note du rôle choisi, potentiel, indemnité. Clic sur la ligne ou « Dossier » = sa fiche. Elle défile au-delà de 8.
 static func _liste(app: Control, fond: Control, e: Dictionary) -> void:
-	var liste := D.rect(fond, Rect2(620, 200, 1470, 720), Color(Charte.PANNEAU_3, .35), Charte.RAYON_CARTE)
-	liste.name = "RecherchePistes"
-	D.rect(liste, Rect2(0, 0, 1470, 44), Charte.BANDEAU_ENTETE, Charte.RAYON_CARTE).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var role := str(e.role)
-	var cols := [["JOUEUR", 70.0], ["CLUB", 420.0], ["ÂGE", 640.0], ["NOTE AU POSTE", 720.0], ["RÔLE", 980.0], ["POT.", 1070.0], ["INDEMNITÉ", 1160.0], ["SAL. " + Salary.period_label(true).to_upper(), 1300.0]]
-	for col: Array in cols:
-		if str(col[0]) == "RÔLE" and role.is_empty(): continue
-		D.text(liste, float(col[1]), 29, str(col[0]), 15, Charte.IVOIRE_3, 700, 200)
 	var trouves := pistes(app, e)
-	var h := 50.0
+	D.text(fond, 661, 412, "DÉJÀ OBSERVÉS", 16, Charte.IVOIRE_3, 700, 300)
+	D.text(fond, 2040, 412, str(trouves.size()), 22, Charte.IVOIRE, 800, 100, HORIZONTAL_ALIGNMENT_RIGHT).name = "RecherchePistesCompte"
+	D.line(fond, Vector2(661, 424), Vector2(2040, 424), Color(Charte.IVOIRE, .1), 1)
+	var cadre := ScrollContainer.new()
+	cadre.name = "RecherchePistes"
+	cadre.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	fond.add_child(cadre)
+	D.place(cadre, Rect2(661, 428, 1379, 486))
+	var h := 60.0
+	var contenu := Control.new()
+	contenu.custom_minimum_size = Vector2(0, C.px(h * trouves.size()))
+	contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cadre.add_child(contenu)
+	var role := str(e.role)
 	for i in mini(trouves.size(), LIGNES):
 		var t: Dictionary = trouves[i]
 		var x: Dictionary = t.x
-		var y := 50.0 + i * h
-		var ligne := D.rect(liste, Rect2(6, y, 1458, h - 2), Color(Charte.IVOIRE, .035) if i % 2 == 1 else Color.TRANSPARENT, Charte.RAYON_PETIT)
+		var ligne := D.rect(contenu, Rect2(0, i * h, 1364, h - 2), Color.TRANSPARENT)
 		ligne.name = "RecherchePiste_%d" % i
-		Visuel.portrait(ligne, Rect2(14, 7, 36, 36), {"id": x.get("id", ""), "name": x.get("nom", ""), "age": x.get("age", 0)})
-		D.text(ligne, 64, 32, str(x.get("nom", "")), 20, Charte.IVOIRE, 700, 340)
-		var club: Variant = x.get("club")
-		if club is Dictionary: D.text(ligne, 414, 32, str(club.get("nom", "")), 18, Charte.IVOIRE_2, 600, 210)
-		else: Pieces.pastille(ligne, 414, 7, "Libre", "", "RecherchePisteLibre_%d" % i, "", Charte.GAIN)
-		D.text(ligne, 634, 32, str(int(x.get("age", 0))), 20, Charte.IVOIRE_2, 700, 60)
-		Familiarite.poser_note(ligne, 714, 33, t.lettre, 24, 50, "RecherchePisteNote_%d" % i)
-		Familiarite.poser(ligne, 780, 32, int(t.fam), 18, "RecherchePisteFam_%d" % i)
-		if not role.is_empty() and Notation.rang_lettre(t.lettre_role) >= 0.0:
-			Notation.pastille_note(ligne, 974, (h - 2) / 2.0, t.lettre_role, 32, "RecherchePisteRole_%d" % i)
-		if Notation.rang_lettre(t.lettre_pot) >= 0.0: Notation.pastille_note(ligne, 1064, (h - 2) / 2.0, t.lettre_pot, 32, "RecherchePistePot_%d" % i)
-		else: D.text(ligne, 1064, 32, "—", 20, Charte.IVOIRE_3, 800, 80)
-		D.text(ligne, 1154, 32, _argent(int(x.get("indemnite", 0))), 20, Charte.INTENSIF, 700, 140)
-		D.text(ligne, 1294, 32, Salary.amount(x.get("salaire", 0)), 20, Charte.IVOIRE_2, 700, 160)
+		D.line(ligne, Vector2(0, h - 2), Vector2(1364, h - 2), Color(Charte.IVOIRE, .08), 1)
+		Visuel.portrait(ligne, Rect2(0, 7, 44, 44), {"id": x.get("id", ""), "name": x.get("nom", ""), "age": x.get("age", 0)}, Color.TRANSPARENT, true)
 		var id := str(x.get("id", ""))
-		Pieces.rendre_cliquable(ligne, Vector2(1458, h), func():
+		var ouvrir := func():
 			app.selected_player = id
-			app.navigation_controller.open_entity({"kind": "player", "id": id, "section": ""}), "RecherchePisteOuvrir_%d" % i, str(x.get("nom", "")), "", Charte.RAYON_PETIT)
+			app.navigation_controller.open_entity({"kind": "player", "id": id, "section": ""})
+		Pieces.rendre_cliquable(ligne, Vector2(1230, h - 2), ouvrir, "RecherchePisteOuvrir_%d" % i, str(x.get("nom", "")), "", Charte.RAYON_PETIT)
+		D.text(ligne, 62, 37, str(x.get("nom", "")), 21, Charte.IVOIRE, 800, 490).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var club: Variant = x.get("club")
+		if club is Dictionary: D.text(ligne, 560, 37, str(club.get("nom", "")), 19, Charte.IVOIRE_2, 600, 210).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		else: D.text(ligne, 560, 37, "Libre", 19, Charte.GAIN, 700, 210).name = "RecherchePisteLibre_%d" % i
+		D.text(ligne, 780, 37, "%d ans" % int(x.get("age", 0)), 19, Charte.IVOIRE_2, 600, 80).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Familiarite.poser_note(ligne, 862, 38, t.lettre, 24, 50, "RecherchePisteNote_%d" % i)
+		Familiarite.poser(ligne, 924, 37, int(t.fam), 18, "RecherchePisteFam_%d" % i, false)
+		if not role.is_empty() and Notation.rang_lettre(t.lettre_role) >= 0.0:
+			Notation.pastille_note(ligne, 996, (h - 2) / 2.0, t.lettre_role, 34, "RecherchePisteRole_%d" % i)
+		if Notation.rang_lettre(t.lettre_pot) >= 0.0: Notation.pastille_note(ligne, 1070, (h - 2) / 2.0, t.lettre_pot, 34, "RecherchePistePot_%d" % i)
+		else: D.text(ligne, 1070, 37, "—", 20, Charte.IVOIRE_3, 800, 60)
+		var gratuit := int(x.get("indemnite", 0)) <= 0
+		D.text(ligne, 1232, 37, "Libre" if gratuit else _argent(int(x.get("indemnite", 0))), 20, Charte.GAIN if gratuit else Charte.INTENSIF, 700, 112, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_bouton(ligne, Rect2(1250, 11, 112, 36), "Dossier →", "RechercheDossier_%d" % i, false, Charte.IVOIRE, ouvrir, 17)
 	if trouves.is_empty():
-		Pieces.pastille(liste, 40, 80, "0 joueur observé", "search", "RechercheAucune", "", Charte.IVOIRE_2)
+		Pieces.pastille(fond, 700, 460, "0 joueur observé", "search", "RechercheAucune", "", Charte.IVOIRE_2)
 
-## Recruteurs du staff : un rond par personne (initiales), plein = affecté ; clic = affecter / retirer.
-static func _recruteurs(app: Control, page: Control, parent: Control, x: float, y: float) -> void:
-	var e := _etat(app)
+## Mission ciblée qui occupe ce recruteur : [mission, poste, avancement] ou [] s'il est libre.
+static func _mission_de(app: Control, id: String) -> Array:
+	var cibles := {}
+	for m: Variant in app.model.get("decisions", {}).get("recruitment", {}).get("missions", []):
+		if m is Dictionary and m.get("cible") is Dictionary: cibles[str(m.get("id", ""))] = (m.cible as Dictionary).get("scouts", [])
+	var attente: Array = []
+	for mis: Dictionary in _donnees(app).get("missions", []):
+		if id not in (cibles.get(str(mis.get("id", "")), []) as Array): continue
+		var n := int(mis.get("maillot", 0))
+		var poste := "?"
+		for p: Dictionary in Plan.POSTES:
+			if n in p.n: poste = str(p.sigle)
+		var total := 0
+		for prio: Dictionary in _donnees(app).get("priorites", []):
+			if str(prio.get("id", "")) == str(mis.get("priorite", "")): total = int(prio.get("semaines", 0))
+		if str(mis.get("status", "")) == "active": return [mis, poste, "%d/%d" % [maxi(0, total - int(mis.get("remaining", 0))), total]]
+		if attente.is_empty(): attente = [mis, poste, "en file"]
+	return attente
+
+static func _couleur_priorite(id: String) -> Color:
+	for p: Array in PRIORITES:
+		if str(p[0]) == id: return p[2]
+	return Charte.MORAL
+
+## Fiche du recruteur dans le staff affiché (visage), sinon son nom seul.
+static func _membre(app: Control, m: Dictionary) -> Dictionary:
+	for equipe: Variant in app.model.get("staff", {}).get("teams", []):
+		if not equipe is Dictionary: continue
+		for membre: Variant in equipe.get("members", []):
+			if membre is Dictionary and str(membre.get("id", "")) == str(m.id): return membre
+	return {"id": str(m.id), "name": str(m.nom)}
+
+## Recruteurs en vignettes : visage, nom, libre ou mission en cours ; bord clair = envoyé. Renvoie le bord droit.
+static func _recruteurs(app: Control, page: Control, fond: Control, e: Dictionary, vues: Array) -> float:
 	var gens := recruteurs(app)
 	if gens.is_empty():
-		Pieces.pastille(parent, x, y + 8, "Aucun recruteur", "warning", "RechercheSansRecruteur", "", Charte.INTENSIF)
-		return
+		return 661.0 + Pieces.pastille(fond, 661, 1040, "Aucun recruteur", "warning", "RechercheSansRecruteur", "", Charte.INTENSIF)
 	var affectes := _affectes(app, e)
-	var dx := 0.0
+	var w := 200.0 if gens.size() <= 3 else minf(200.0, (700.0 - (gens.size() - 1) * 12.0) / gens.size())
+	var x := 661.0
 	for k in gens.size():
 		var m: Dictionary = gens[k]
 		var id := str(m.id)
 		var affecte: bool = id in affectes
-		# Petite fenêtre : le plancher de 12 px élargit le nom ; la colonne s'allonge pour qu'il tienne entier (jamais coupé).
-		var large := 210.0
-		if C.dense(): large = maxf(large, ceilf(C.font(700).get_string_size(str(m.nom), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(19))).x / C.density) + 8.0)
-		var rond := D.rect(parent, Rect2(x + dx, y, 50, 50), Charte.MORAL if affecte else Charte.PANNEAU_3, 999, Charte.IVOIRE if affecte else Color.TRANSPARENT)
-		rond.name = "RechercheRecruteur_%d" % k
-		var mots := Array(str(m.nom).split(" ", false))
-		var ini := "".join(PackedStringArray(mots.map(func(w: String): return w.substr(0, 1)))).substr(0, 2).to_upper()
-		D.text(rond, 25, 33, ini, 20, Charte.ENCRE if affecte else Charte.IVOIRE_2, 800, 50, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(parent, x + dx + 60, y + 22, str(m.nom), 19, Charte.IVOIRE if affecte else Charte.IVOIRE_2, 700, large).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(parent, x + dx + 60, y + 46, "Affecté" if affecte else "Libre", 15, Charte.MORAL if affecte else Charte.IVOIRE_3, 700, large).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dx += maxf(280.0, 60.0 + large + 10.0)
-		Pieces.rendre_cliquable(rond, Vector2(50, 50), func():
+		var carte := D.rect(fond, Rect2(x, 934, w, 176), Charte.PANNEAU_3.lerp(Charte.REPOS, .12) if affecte else Color(Charte.PANNEAU_3, .45), Charte.RAYON_CARTE, Charte.REPOS if affecte else Color(Charte.IVOIRE, .12))
+		carte.name = "RechercheRecruteur_%d" % k
+		var visage := D.rect(carte, Rect2(w / 2.0 - 38, 14, 76, 76), Charte.PANNEAU_2, 999)
+		visage.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+		visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var personne := _membre(app, m).duplicate(true)
+		personne.portraitRole = "staff"
+		var image := G.portrait_lazy(0, maxi(1, C.px(76)), personne)
+		image.name = "RechercheVisage_%d" % k
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		image.custom_minimum_size = Vector2.ZERO
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		visage.add_child(image)
+		D.place(image, Rect2(0, 0, 76, 76))
+		var mots := str(m.nom).split(" ", false)
+		var court := str(m.nom)
+		if mots.size() > 1: court = "%s. %s" % [mots[0].left(1), " ".join(mots.slice(1))]
+		D.text(carte, w / 2.0, 118, court, 18, Charte.IVOIRE, 800, w - 12, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mission := _mission_de(app, id)
+		var etat := "Libre" if mission.is_empty() else "%s · %s" % [mission[1], mission[2]]
+		var teinte: Color = Charte.GAIN if mission.is_empty() else _couleur_priorite(str(mission[0].get("priorite", "")))
+		var large := minf(w - 12.0, Pieces.largeur_pastille(etat, "", 15))
+		var nom_etat := "RechercheEtat_%d" % k
+		if not mission.is_empty():
+			nom_etat = "RechercheEnCours_%d" % vues.size()
+			vues.append(str(mission[0].get("id", "")))
+		Pieces.pastille(carte, (w - large) / 2.0, 130, etat, "", nom_etat, "", teinte, Charte.PANNEAU_3, Callable(), 15)
+		Pieces.rendre_cliquable(carte, Vector2(w, 176), func():
 			var liste: Array = affectes.duplicate()
 			if id in liste: liste.erase(id)
 			else: liste.append(id)
-			_changer(app, page, "recruteurs", liste), "RechercheRecruteurChoisir_%d" % k, str(m.nom), "", Charte.RAYON_PILULE)
+			_changer(app, page, "recruteurs", liste), "RechercheRecruteurChoisir_%d" % k, str(m.nom), "", Charte.RAYON_CARTE)
+		x += w + 16.0
+	return x
 
-## Pied : priorité, recruteurs, recherches en cours, nombre de joueurs observés qui collent, action en pilule claire.
+## Pied : recruteurs en vignettes, priorité, gros « Envoyer » avec son coût.
 static func _pied(app: Control, page: Control, fond: Control, e: Dictionary) -> void:
-	var x := 620.0
-	for p: Array in PRIORITES:
-		var actif: bool = str(e.priorite) == str(p[0])
-		var w := Pieces.pastille(fond, x, 944, str(p[1]), str(p[3]), "RecherchePriorite_" + str(p[0]), "", Charte.ENCRE if actif else p[2], p[2] if actif else Charte.PANNEAU_3)
-		var id := str(p[0])
-		_cible(Pieces.rendre_cliquable(fond.get_node("RecherchePriorite_" + id), Vector2(w, 34), func(): _changer(app, page, "priorite", id), "RecherchePrioriteChoisir_" + id, str(p[1]), "", Charte.RAYON_PILULE))
-		x += w + 10
-	_recruteurs(app, page, fond, x + 30, 936)
-	# Recherches en cours : poste + semaines restantes, couleur de la priorité.
-	var xm := 620.0
-	var en_cours: Array = _donnees(app).get("missions", [])
-	for k in mini(en_cours.size(), 4):
-		var mis: Dictionary = en_cours[k]
+	var vues: Array = []
+	var x := _recruteurs(app, page, fond, e, vues) + 14.0
+	# Missions que personne ne porte à l'écran (file d'attente, club sans recruteur nommé) : en pilules.
+	var xm := x
+	for mis: Dictionary in _donnees(app).get("missions", []):
+		if str(mis.get("id", "")) in vues or vues.size() >= 4: continue
 		var n := int(mis.get("maillot", 0))
-		var couleur: Color = Charte.MORAL
-		for p: Array in PRIORITES:
-			if str(p[0]) == str(mis.get("priorite", "")): couleur = p[2]
 		var sigle := str(Roles.POSTE.get(str(Roles.FAMILLE[n - 1]), "")) if n >= 1 and n <= 15 else "?"
 		var mot := "%s · %d sem." % [sigle, int(mis.get("remaining", 0))] if str(mis.get("status", "")) == "active" else "%s · en file" % sigle
-		xm += Pieces.pastille(fond, xm, 1018, mot, "renew" if str(mis.get("priorite", "")) == "continue" else "search", "RechercheEnCours_%d" % k, "", couleur) + 10
-	Pieces.pastille(fond, xm, 1018, "%d observés" % pistes(app, e).size(), "people", "RecherchePistesCompte", "", Charte.IVOIRE_2)
-	var b := _pilule_action(fond, Rect2(1610, 1006, 480, 52), "Envoyer le recruteur · 5 000 €", "search", Charte.REPOS, _envoyer.bind(app, e, fond), "RechercheLancer")
+		xm += Pieces.pastille(fond, xm, 950, mot, "search", "RechercheEnCours_%d" % vues.size(), "", _couleur_priorite(str(mis.get("priorite", ""))), Charte.PANNEAU_3, Callable(), 15) + 8.0
+		vues.append(str(mis.get("id", "")))
+	D.text(fond, x, 1050, "PRIORITÉ", 16, Charte.IVOIRE_3, 700, 160)
+	for p: Array in PRIORITES:
+		var id := str(p[0])
+		var w := Pieces.largeur_pastille(str(p[1]), str(p[3]))
+		_bouton(fond, Rect2(x, 1064, w, 46), str(p[1]), "RecherchePrioriteChoisir_" + id, str(e.priorite) == id, p[2], _changer.bind(app, page, "priorite", id), 18, str(p[3]))
+		x += w + 10.0
+	var gauche := maxf(x + 14.0, 1730.0)
+	var b := _pilule_action(fond, Rect2(gauche, 1032, 2040.0 - gauche, 78), "Envoyer · 5 000 €", "search", Charte.REPOS, _envoyer.bind(app, e, fond), "RechercheLancer")
 	b.tooltip_text = "5 000 € · le recruteur part chercher ce profil"
 	b.disabled = int(e.poste) < 0 or not bool(_donnees(app).get("disponible", false)) or app.has_meta(ENVOI_EN_COURS) or _mission_en_cours(app, e)
 	if deja_envoyee(app, e): _desarmer(b)
