@@ -226,7 +226,7 @@ static func _finance(app: Control, page: Container, data: Dictionary, locked: bo
 	card.add_child(amounts)
 	_amount(amounts, "TRÉSORERIE DISPONIBLE", G.euros(f.cash), Charte.GAIN if f.cash >= 0 else Charte.PERTE, "DirectionLien_Tresorerie", "Finances", _go(app, "Finances"))
 	_amount(amounts, "SALAIRES "+G.salary_period(true).to_upper(), G.salary_amount(f.weeklyWages), Charte.INTENSIF, "DirectionLien_Salaires", "Finances", _go(app, "Finances"))
-	_amount(amounts, "PROJECTION DES ENGAGEMENTS", G.euros(f.baseForecast), Charte.MORAL, "DirectionLien_Projection", "Finances", _go(app, "Finances"))
+	_amount(amounts, "PROJECTION DES ENGAGEMENTS", G.euros(f.get("finPrevue", f.baseForecast)), Charte.MORAL, "DirectionLien_Projection", "Finances", _go(app, "Finances"))
 	_amount(amounts, "SEMAINES RESTANTES", "%d / %d" % [f.remainingWeeks, f.weeksPerSeason], Charte.REPOS, "DirectionLien_Semaines", "Calendrier", _go(app, "Calendrier"))
 	amounts.add_child(Tuile.info(Copy.notice("strategy", f.notice)))
 	if not f.facility is Dictionary:

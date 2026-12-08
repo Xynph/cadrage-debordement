@@ -77,6 +77,9 @@ function factory(){
    marginTotal:(f.weeklyIncome-f.weeklyCosts)*f.remainingWeeks,
    otherInflows:f.baseForecast-f.cash-(f.weeklyIncome-f.weeklyCosts)*f.remainingWeeks,forecast:f.baseForecast};
   f.previsionSaison=previsionSaison(f,partner,academy,upkeep);
+  // Les écrans affichent une seule fin de saison ; baseForecast reste tel quel (les rendez-vous du club le lisent).
+  f.finPrevue=f.previsionSaison?f.previsionSaison.fin:f.baseForecast;
+  f.projection.forecast=f.finPrevue;f.projection.otherInflows=f.finPrevue-f.cash-f.projection.marginTotal;
   if(typeof nativeClubBudget==='undefined'||typeof nativeClubBudget.leviers!=='function')return f;
   const reste=f.remainingWeeks,q=f.facility,devis=q&&!q.used&&q.affordable!==false?q.cost:null,b=f.budget;
   const common={reste,formationHebdo:academy,devis,masseHebdo:wage};

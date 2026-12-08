@@ -33,6 +33,7 @@ const DESTINATIONS := {"budget": "Budget", "salaires": "Salaires", "formation": 
 
 static func famille(title: String) -> String:
 	var t := title.to_lower()
+	if t.contains("sponsor"): return "partenaire"
 	if t.begins_with("vente :") or t.begins_with("signature") or t.begins_with("prolongation"): return "contrats"
 	# Frais et primes payés sur les recettes de guichet imprévues : une charge à part.
 	if t.contains("frais de match"): return "matchs"
@@ -164,7 +165,7 @@ static func _courbe(app: Control, canvas: Control, carte: Panel, largeur: float,
 		if i == 0 or i % saut == 0 or i == cases - 1:
 			if i == cases - 1 or cases - 1 - i >= saut / 2.0 or i == 0:
 				var numero := semaine_du_jour - (lignes.size() - 1) + i
-				var repere := "Début" if i < debut else "S%d" % numero if numero > 0 else ""
+				var repere := "Début" if i < debut else "Fin" if restantes > 0 and i == cases - 1 else "S%d" % numero if numero > 0 else ""
 				if periode != "saison": repere = _date_axe(str(lignes[i].date)) if i < lignes.size() else ""
 				Brique._texte(carte, gauche + pas * (i + .5), sommet + haut_trace + 28, repere, 16, Charte.IVOIRE_2, 80, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Chaque semaine relevée est cliquable : petite fenêtre date, solde, variation.

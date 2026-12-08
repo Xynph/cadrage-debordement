@@ -27,6 +27,8 @@ try{
  call('club_sponsor_sign',{context:m.clubLife.clubStrategy.context,confirmed:true,key:'prudent'});
  const apres=controle(vue());
  assert.equal(apres.fin-avant.fin-(vue().baseForecast-base),9500*vue().remainingWeeks,'le partenaire signé compte chaque semaine');
+ assert.equal(vue().finPrevue,apres.fin,'une seule fin de saison pour les écrans');
+ assert.equal(vue().projection.forecast,apres.fin);
  assert.ok(!apres.rendezVous.some(r=>r.type==='partenaire'),'plus rien à signer');
  console.log('Prévision de la saison : OK (fin '+avant.fin+' → '+apres.fin+', '+apres.rendezVous.filter(r=>r.type==='derby').length+' derby(s)).');
 }finally{try{b?.close?.();}catch(e){}fs.rmSync(root,{recursive:true,force:true});}
