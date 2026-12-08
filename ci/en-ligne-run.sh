@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|plancher-pot) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|plancher-pot) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -206,7 +206,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut filieres; then
     mkdir -p "$cap/filieres"
     phase "captures Centre › Filières (carte du monde et région ; 1440p, 1080p, 1280x720)" captures-filieres.log \
-      envCD_FILIERES_GRAPHICS=1 CD_FILIERES_OUTPUT="$cap/filieres" node tests/godot-centre-filieres.cjs
+      env CD_FILIERES_GRAPHICS=1 CD_FILIERES_OUTPUT="$cap/filieres" node tests/godot-centre-filieres.cjs
+  fi
+  if veut mobilite; then
+    mkdir -p "$cap/mobilite"
+    phase "captures Carrière › Mobilité (carte du monde et postes ouverts ; 1440p, 1080p, 1280x720)" captures-mobilite.log       env CD_MOBILITE_GRAPHICS=1 CD_MOBILITE_OUTPUT="$cap/mobilite" node tests/godot-carriere-mobilite.cjs
   fi
   if veut derby; then
     mkdir -p "$cap/derby"
