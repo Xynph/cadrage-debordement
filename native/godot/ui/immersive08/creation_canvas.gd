@@ -811,6 +811,9 @@ static func workspace(app: Control, page: Control) -> Control:
 	if not plein: column.add_child(_pied(app))
 	return shell
 
+static func screen_large(app: Control) -> bool:
+	return app.get_window().size.x >= 1600
+
 static func _barre(app: Control, ctx: Dictionary) -> Control:
 	var bar := _surface(C.PANEL)
 	bar.name = "CreationTopbar"
@@ -844,10 +847,10 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	back.add_child(home)
 	back.add_child(_touche("Échap"))
 	row.add_child(_filet_vertical())
-	# Fil des étapes « 1 Identité › 2 Visage › 3 Parcours › 4 Club › 5 Carrière » : l'étape en cours soulignée ;
-	# chaque écran du manager s'ouvre dès que les précédents sont remplis ; « 4 Club » une fois la fiche complète ;
-	# « 5 Carrière » une fois un club choisi.
-	var steps := C.h(12)
+	# Fil des étapes « 1 Identité › 2 Visage › 3 Parcours › 4 Personnage › 5 Club › 6 Carrière » : l'étape en cours
+	# soulignée ; chaque écran du manager s'ouvre dès que les précédents sont remplis ; « 5 Club » une fois la fiche
+	# complète ; « 6 Carrière » une fois un club choisi. Fenêtre étroite : étapes resserrées.
+	var steps := C.h(12 if screen_large(app) else 7)
 	steps.name = "CreationSteps"
 	steps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(steps)
@@ -855,22 +858,23 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	var identite := str(ctx.get("etape", "club")) == "toi"
 	var Identite: GDScript = load("res://ui/immersive08/creation_identite.gd")
 	var fiche: Dictionary = Identite.etat(app)
-	var en_cours := ["identite", "visage", "parcours"].find(str(ctx.get("page", ""))) if identite else 3
+	var en_cours: int = Identite.rang(str(ctx.get("page", ""))) if identite else Identite.PAGES.size()
+	var rang_club: int = Identite.PAGES.size() + 1
 	for k in Identite.PAGES.size():
 		var ecran: Array = Identite.PAGES[k]
 		var cible: String = ecran[0]
 		var etat := "on" if k == en_cours else ("fait" if k < en_cours else "")
 		_etape(steps, k + 1, str(ecran[1]), etat, func(): Identite.aller(app, cible), str(ecran[2]), not Identite.accessible(fiche, cible))
 		steps.add_child(C.label("›", 20, C.FAINT, false))
-	_etape(steps, 4, "Club", "on" if not identite else "", func(): Identite.aller_club(app), "CreationStepClub", not Identite.complet(fiche))
+	_etape(steps, rang_club, "Club", "on" if not identite else "", func(): Identite.aller_club(app), "CreationStepClub", not Identite.pret(fiche))
 	steps.add_child(C.label("›", 20, C.FAINT, false))
 	var selected: Dictionary = ctx.get("selected", {})
 	if selected.is_empty():
-		var second := _etape(steps, 5, "Carrière", "", Callable(), "CreationStepCareer", true)
+		var second := _etape(steps, rang_club + 1, "Carrière", "", Callable(), "CreationStepCareer", true)
 		second.tooltip_text = "Choisis d’abord un club"
 		second.mouse_filter = Control.MOUSE_FILTER_PASS
 	else:
-		_etape(steps, 5, "Carrière  →", "", func(): suivant(app, ctx), "CreationStepCareer", false)
+		_etape(steps, rang_club + 1, "Carrière  →", "", func(): suivant(app, ctx), "CreationStepCareer", false)
 	row.add_child(C.fill(Control.new()))
 	var teams: Array = ctx.get("teams", [])
 	if not teams.is_empty():

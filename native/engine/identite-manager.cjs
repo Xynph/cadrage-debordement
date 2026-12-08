@@ -11,6 +11,9 @@
 //   Atelier du visage (07/12/2026) : un visage de la banque peut porter `reglages` (REGLAGES ci-dessous), dessinés par
 //   l'écran seul (ui/visage_atelier.gd) : aucun effet de jeu, et sans la clé la carrière s'écrit comme avant.
 //   poste : 1 à 9 (pilier … arrière) pour un passé de joueur, null sinon ; clubCoeur : id d'un club ou null.
+//   Écran « Personnage » (07/12/2026) : champ facultatif `personnage` = {surnom ('' = aucun), ville ('' = non dite),
+//   pays (NATIONS), specialites (liste sans doublon), appel, tenue, teinte, accessoire} ; présentation seule, aucun effet
+//   de jeu. Absent (écran non touché, carrières d'avant) : rien n'est écrit.
 const GENRES = Object.freeze(['f', 'h']);
 const NATIONS = Object.freeze(['FRA', 'ENG', 'IRL', 'RSA', 'NZL', 'SCO', 'WAL', 'ITA', 'AUS', 'ARG', 'FIJ', 'SAM', 'TGA', 'JPN', 'GEO', 'ESP', 'POR', 'ROU', 'USA', 'CAN']);
 const PASSES_JOUEUR = Object.freeze(['international', 'pro', 'amateur']);
@@ -27,6 +30,13 @@ const REGLAGES = Object.freeze({
   cheveux: ['courte', 'carre', 'tondu'], teinte: ['blonds', 'gris'], barbe: ['rase', 'moustache', 'bouc'], barbeGrise: [true],
   yeux: ['bleus', 'verts'], lunettes: [true], tenue: ['rouge', 'bordeaux', 'vert', 'noir'], casquette: [true], micro: [true],
 });
+// Personnage : listes fermées ; l'ordre des spécialités est celui de l'écriture dans la carrière.
+const SPECIALITES = Object.freeze(['preparation', 'video', 'formation', 'melee', 'pied', 'mental']);
+const APPELS = Object.freeze(['coach', 'patron', 'prenom', 'surnom', 'civilite']);
+const TENUES = Object.freeze(['costume', 'survetement', 'polo', 'coupevent', 'doudoune']);
+const TEINTES = Object.freeze(['club', 'noir', 'marine', 'gris']);
+const ACCESSOIRES = Object.freeze(['rien', 'casquette', 'bonnet', 'echarpe']);
+const CLES_PERSONNAGE = Object.freeze(['surnom', 'ville', 'pays', 'specialites', 'appel', 'tenue', 'teinte', 'accessoire']);
 const objet = v => !!v && typeof v === 'object' && !Array.isArray(v);
 // Lettres (accents compris), espace, apostrophe et trait d'union ; 1 à 24 caractères, sans espace au bord.
 const NOM = /^[\p{L}](?:[\p{L}' ’-]{0,22}[\p{L}])?$/u;
@@ -68,11 +78,29 @@ function visage(v, genre) {
   throw invalide('visage');
 }
 
+function personnage(p) {
+  if (!objet(p)) throw invalide('personnage');
+  for (const k of Object.keys(p)) if (!CLES_PERSONNAGE.includes(k)) throw invalide('champ du personnage ' + k);
+  for (const k of CLES_PERSONNAGE) if (!Object.hasOwn(p, k)) throw invalide('champ du personnage ' + k + ' manquant');
+  for (const k of ['surnom', 'ville']) if (typeof p[k] !== 'string' || (p[k] !== '' && !NOM.test(p[k]))) throw invalide(k);
+  if (!NATIONS.includes(p.pays)) throw invalide('pays d’origine');
+  const s = p.specialites;
+  if (!Array.isArray(s) || new Set(s).size !== s.length || !s.every(v => SPECIALITES.includes(v))) throw invalide('spécialités');
+  if (!APPELS.includes(p.appel) || (p.appel === 'surnom' && p.surnom === '')) throw invalide('appel');
+  if (!TENUES.includes(p.tenue)) throw invalide('tenue');
+  if (!TEINTES.includes(p.teinte)) throw invalide('couleurs de la tenue');
+  if (!ACCESSOIRES.includes(p.accessoire)) throw invalide('accessoire');
+  return {
+    surnom: p.surnom, ville: p.ville, pays: p.pays, specialites: SPECIALITES.filter(v => s.includes(v)),
+    appel: p.appel, tenue: p.tenue, teinte: p.teinte, accessoire: p.accessoire,
+  };
+}
+
 // Contrôle strict de `manager` (new_career) ; `debut` = date de début de carrière (âge couvert par les visages),
 // `clubValide(id)` = club de cœur proposé. Rend l'objet à écrire dans S.identiteManager.
 function valider(m, debut, clubValide = () => false) {
   if (!objet(m)) throw invalide('format');
-  for (const k of Object.keys(m)) if (!CLES.includes(k)) throw invalide('champ ' + k);
+  for (const k of Object.keys(m)) if (!CLES.includes(k) && k !== 'personnage') throw invalide('champ ' + k);
   for (const k of CLES) if (!Object.hasOwn(m, k)) throw invalide('champ ' + k + ' manquant');
   if (!GENRES.includes(m.genre)) throw invalide('genre');
   for (const k of ['prenom', 'nom']) if (typeof m[k] !== 'string' || !NOM.test(m[k])) throw invalide(k);
@@ -90,7 +118,8 @@ function valider(m, debut, clubValide = () => false) {
     version: choisi.reglages ? 2 : 1, genre: m.genre, prenom: m.prenom, nom: m.nom, naissance: m.naissance, nation: m.nation,
     visage: choisi, passe: m.passe, poste: m.poste, diplome: m.diplome, rugby: m.rugby,
     caractere: m.caractere, clubCoeur: m.clubCoeur,
+    ...(Object.hasOwn(m, 'personnage') ? { personnage: personnage(m.personnage) } : {}),
   };
 }
 
-module.exports = { valider, age, REGLAGES, DEBUT_CARRIERE, GENRES, NATIONS, PASSES, PASSES_JOUEUR, DIPLOMES, RUGBY, CARACTERES, AGE_MIN, AGE_MAX };
+module.exports = { valider, age, REGLAGES, SPECIALITES, APPELS, TENUES, TEINTES, ACCESSOIRES, DEBUT_CARRIERE, GENRES, NATIONS, PASSES, PASSES_JOUEUR, DIPLOMES, RUGBY, CARACTERES, AGE_MIN, AGE_MAX };
