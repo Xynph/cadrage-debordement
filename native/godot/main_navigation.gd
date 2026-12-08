@@ -279,7 +279,10 @@ static func primary_action(m: Control) -> void:
 	var daily: Dictionary = m._daily_progression()
 	if not daily.is_empty():
 		if daily.has("open"): m._open_reprise_decision()
-		elif daily.has("route"): m._navigate(daily.route)
+		elif daily.has("route"):
+			# Feuille incomplète alors qu'on est déjà sur la composition : le bouton ouvre la place à remplir, jamais inerte.
+			if daily.route == "Composition" and m.route == "Composition": load("res://ui/immersive08/tactics_canvas.gd").montrer_la_place(m)
+			else: m._navigate(daily.route)
 		elif daily.has("command"):
 			# Avance de Continuer : la barre note les courriers déjà là et passe en TRAITEMENT (ui/barre_temps.gd).
 			var avance: bool = str(daily.command) == CareerProgression.CONTINUE_COMMAND and not m.waiting

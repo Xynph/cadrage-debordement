@@ -129,6 +129,14 @@ func _choix_libre() -> bool:
 func _ack_attendu() -> bool:
 	return bool(meeting_data.get("ackAllowed", false)) and not bool(meeting_data.get("completed", false)) and not str(meeting_data.get("meetingId", "")).is_empty()
 
+## Suivi déjà « En cours » du blessé du rendez-vous : « CONTINUER » le garde, sans obliger à le recliquer.
+func _suivi_garde() -> String:
+	if str(meeting_data.get("meetingId", "")).is_empty() or selected_id != _entry_id or not _protocol_allowed(): return ""
+	var retenu := str(_followup().get("protocol", ""))
+	for protocol: Dictionary in _medical().get("protocols", []):
+		if not retenu.is_empty() and str(protocol.get("key", "")) == retenu: return retenu
+	return ""
+
 func _doctor() -> Dictionary:
 	for team: Dictionary in model.get("staff", {}).get("teams", []):
 		if str(team.get("id", "")) != str(model.get("club", {}).get("id", "")): continue
@@ -167,7 +175,7 @@ func _draw() -> void:
 	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.G.fill(vide)
 	bas.add_child(vide)
-	var close := S.button("CONTINUER   →", _continue, bool(meeting_data.get("completed", false)) or _ack_attendu(), true)
+	var close := S.button("CONTINUER   →", _continue, bool(meeting_data.get("completed", false)) or _ack_attendu() or not _suivi_garde().is_empty(), true)
 	close.name = "MedicalClose"
 	close.custom_minimum_size = Vector2(px(220), px(44))
 	close.add_theme_font_override("font", Charte.TITRE_GRAS)
@@ -777,6 +785,9 @@ func _continue() -> void:
 	if _ack_attendu():
 		_sortie_apres_ack = true
 		_acknowledge()
+	elif not _suivi_garde().is_empty():
+		_sortie_apres_ack = true
+		_choisir_protocole(_suivi_garde())
 
 func _sortie_differee(essais: int = 0) -> void:
 	if not is_inside_tree() or not bool(meeting_data.get("completed", false)): return
