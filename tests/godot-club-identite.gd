@@ -215,6 +215,7 @@ func sans_entree() -> void:
 	check(node("CarnetCreation") != null and node("ClubCreeForm") == null, "Création ouverte sur le choix du club")
 	var entrees: Array = app.root_content.find_children("*", "BaseButton", true, false).filter(func(b: Node): return b is Button and "créer" in (b as Button).text.to_lower() and "club" in (b as Button).text.to_lower())
 	check(entrees.is_empty(), "Aucune entrée « Créer mon club » dans la création")
+	check(not Onglet.recevoir_apercu(app), "Sur « Choisir son club », l'aperçu reçu redessine toute la page (Président, Rivaux)")
 
 func ecran(format: Vector2i) -> void:
 	var contexte := "%d × %d" % [format.x, format.y]

@@ -97,7 +97,8 @@ static func filtrer(app: Control, scene: Control, cle: String, valeur: String) -
 static func recevoir_apercu(app: Control) -> bool:
 	if app.route != "Création" or not is_instance_valid(app.root_content): return false
 	var scene := app.root_content.find_child("CarnetCreation", true, false) as Control
-	if scene == null or not scene.has_meta("creation_club_step"): return false
+	# La méta « creation_club_step » est posée par toute la création : seule l'étape « Ton club » se refait par colonne.
+	if scene == null or str((scene.get_meta("creation_ctx", {}) as Dictionary).get("etape", "")) != Cadre.ETAPE: return false
 	# Gardé tout de suite, quel que soit l'onglet : la réponse suivante le retire du modèle.
 	var recu: Variant = app.model.get("meta", {}).get("clubPreview")
 	if recu is Dictionary: Kit.preview(app, int(recu.get("club", -1)))
