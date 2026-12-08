@@ -3,6 +3,7 @@ extends Control
 
 const S = preload("res://ui/contextual/skin.gd")
 const T = preload("res://theme.gd")
+const EtatMontre = preload("res://ui/contextual/match_etat_montre.gd")
 const Terrain2D = preload("res://ui/contextual/match_terrain_2d.gd")
 const W = preload("res://ui/contextual/match_tableau_widgets.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")

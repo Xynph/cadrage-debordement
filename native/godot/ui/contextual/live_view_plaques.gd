@@ -136,13 +136,13 @@ func score_affiche() -> Array[int]:
 	var morceaux := score.text.replace("–", "—").split("—")
 	if morceaux.size() == 2 and morceaux[0].strip_edges().is_valid_int() and morceaux[1].strip_edges().is_valid_int():
 		return [int(morceaux[0].strip_edges()), int(morceaux[1].strip_edges())]
-	var marque: Variant = _live().get("score", [0, 0])
+	var marque: Variant = _montre().get("score", [0, 0])
 	return [int(marque[0]), int(marque[1])] if marque is Array and marque.size() >= 2 else [0, 0]
 
 ## Essais du club `cote` déjà montrés : repères du direct dont le score d'après ne dépasse pas celui du bandeau (le
 ## temps fort en cours n'est pas annoncé), sinon le compte du moteur.
 func _essais_montres(cote: int) -> int:
-	var live := _live()
+	var live := _montre()
 	var direct: Variant = live.get("direct")
 	if direct is Dictionary and direct.get("reperes") is Array:
 		var montre := score_affiche()
@@ -156,7 +156,7 @@ func _essais_montres(cote: int) -> int:
 ## Chiffre d'une ligne des statistiques du match (« Possession ») pour le club `cote` ; « — » sans donnée.
 func _chiffre_match(libelle: String, cote: int) -> String:
 	# Mêmes chiffres que le tiroir Statistiques du direct.
-	for ligne: Variant in _stats(_live()):
+	for ligne: Variant in _stats(_montre()):
 		if ligne is Dictionary and str(ligne.get("label", "")) == libelle:
 			var valeur: Variant = ligne.get("home" if cote == 0 else "away", "—")
 			# Compte du moteur (JSON : nombre à virgule) écrit en entier.

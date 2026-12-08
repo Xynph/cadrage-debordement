@@ -137,6 +137,9 @@ var _live: Dictionary = {}
 var _score: Array = [0, 0]
 var _arret_attendu: Dictionary = {}
 var _pause_envoyee := false
+## Arrêt-décision que le terrain 2D n'a pas encore atteint : pause demandée au moteur, panneau à l'arrivée de l'image.
+var _pause_arret := ""
+var _etait_en_retard := false
 var _pause_au_depart := false
 var _demande := false
 var _fondu: Tween

@@ -16,6 +16,8 @@ signal joueur_choisi(poste: int)
 signal levier_choisi(route: String)
 ## Score du dernier fait joué sur le terrain (le moteur a parfois une minute d'avance).
 signal score_joue(score: Array)
+## Un fait de plus vient d’être montré sur le terrain 2D.
+signal image_avancee
 ## Caméra du direct 3D choisie dans le menu Plus (« tv », « tactical », « action »).
 signal camera_demandee(mode: String)
 ## Consigne de fin de match choisie dans la tuile Bonus ({attack, defense, penalty}, commandes existantes).
@@ -99,7 +101,12 @@ var _cle := ""
 var _densite := 0.5
 var _arret: Dictionary = {}
 var _entracte := ["", false]
+## Ce que les panneaux montrent (état montré, match_etat_montre.gd) ; `_brut` : le dernier envoi du moteur, pour les
+## commandes et la reconstruction.
 var _dernier: Array = []
+var _brut: Array = []
+var _etat_montre := EtatMontre.new()
+var _alimentation := false
 var _lignes: Array = []
 var _acteurs: Dictionary = {}
 var _dernier_fait := -1

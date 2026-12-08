@@ -66,8 +66,14 @@ const GROUPES := [["attaque", "Attaque", "avec le ballon"], ["defense", "Défens
 func _rafraichir() -> void:
 	pass
 
-func _live() -> Dictionary:
+## Le dernier envoi du moteur : pour les commandes (fin, mi-temps, pause).
+func _brut() -> Dictionary:
 	return _model.get("live", {}) if _model.get("live") is Dictionary else {}
+
+## Le match tel que l'image le montre (carton, blessure, notes et score pas avant elle).
+func _live() -> Dictionary:
+	if view != null and view.has_method("montre_de"): return view.montre_de(_brut())
+	return _brut()
 
 ## « Valider et reprendre » : la fenêtre se ferme et le match repart.
 func fermer(reprendre: bool = true) -> void:

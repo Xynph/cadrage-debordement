@@ -434,6 +434,14 @@ func temps_forts_actifs() -> bool:
 func _live() -> Dictionary:
 	return model.get("live", {}) if model.get("live") is Dictionary else {}
 
+## Le match tel que l'image le montre : pour tout ce qui s'affiche. Les commandes lisent `_live()`.
+func _montre() -> Dictionary:
+	return montre_de(_live())
+
+## Même filtre pour un direct tenu par une fenêtre (Équipe).
+func montre_de(live: Dictionary) -> Dictionary:
+	return regie.montre_etat(live) if regie != null and not live.is_empty() else live
+
 ## Mémorise la demande du manager. Aucune demande : elle est posée. Sa propre demande : le 2e clic l'annule. Une pause déjà
 ## demandée par Relire ou une fenêtre : le clic ne la défait jamais (jamais de reprise involontaire).
 func _memoriser_pause(voulue: bool) -> void:

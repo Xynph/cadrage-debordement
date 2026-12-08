@@ -168,6 +168,14 @@ func recaler(indice: int) -> void:
 	suivi.append({"evenement": "recale", "i": indice})
 	if not _items.is_empty(): _integrer()
 
+## Reprise d'une sauvegarde ou fin confiée à l'adjoint : le terrain part de la dernière image du prochain envoi,
+## sans rejouer ce qui restait en file.
+func repartir() -> void:
+	_items = []
+	_file = []
+	_courant = {}
+	recaler(-1)
+
 func en_retard() -> bool:
 	return not _file.is_empty() or not _courant.is_empty()
 

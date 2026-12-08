@@ -73,7 +73,7 @@ func _construire_menu() -> void:
 func _actualiser_menu() -> void:
 	if not is_instance_valid(_menu_panneau): return
 	var reprise_en_match: bool = app.match_resumes_in_play()
-	var cle := JSON.stringify([_menu_mode, _menu_quitter_arme, reprise_en_match, int(_live().get("minute", 0)), _vitesse_libelle(), echelle])
+	var cle := JSON.stringify([_menu_mode, _menu_quitter_arme, reprise_en_match, int(_montre().get("minute", 0)), _vitesse_libelle(), echelle])
 	if cle == _menu_cle: return
 	_menu_cle = cle
 	var colonne: VBoxContainer = _menu_panneau.get_child(0)
@@ -89,7 +89,7 @@ func _actualiser_menu() -> void:
 	var pile := VBoxContainer.new()
 	pile.add_theme_constant_override("separation", roundi(4 * e))
 	tete.add_child(pile)
-	var minute := int(_live().get("minute", 0))
+	var minute := int(_montre().get("minute", 0))
 	var titre := _texte("CONFIER LA FIN À L’ADJOINT" if _menu_mode == "deleguer" else "MENU DU MATCH", Charte.TITRE_GRAS, Charte.IVOIRE)
 	titre.name = "MatchMenuTitle"
 	titre.add_theme_font_size_override("font_size", roundi(24 * e))
@@ -319,7 +319,7 @@ func _actualiser_page() -> void:
 	espace.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	C.fill(espace)
 	tete.add_child(espace)
-	var rappel := _pastille_hud("Pause · %d’" % maxi(1, int(_live().get("minute", 0))), "MatchPageNote")
+	var rappel := _pastille_hud("Pause · %d’" % maxi(1, int(_montre().get("minute", 0))), "MatchPageNote")
 	tete.add_child(rappel)
 	colonne.add_child(_filet())
 	var defile := ScrollContainer.new()
