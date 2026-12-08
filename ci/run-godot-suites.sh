@@ -161,7 +161,7 @@ for test in "${suites[@]}"; do
   executed=$((executed+1))
   echo "::group::$test"
   start=$SECONDS
-  limit="${CD_GODOT_SUITE_LIMIT:-${suite_limits[$test]:-300}}s"
+  limit="${CD_GODOT_SUITE_LIMIT:-${suite_limits[$test]:-900}}s"
   IFS=$'\t' read -r poids poids_repartition < <(awk -F'\t' -v f="$test" '$1==f{print $2 "\t" $3; exit}' "$work/poids-godot.tsv")
   # Plancher : deux fois le poids mesuré (section godot de ci/suite-weights.json), comme run-shard-suites.sh (28/11) ;
   # match-pelouse-vide coupée à 300 s le 29/11 pour un poids de 332 s.

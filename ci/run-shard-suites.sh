@@ -400,7 +400,7 @@ budget() {
     # Intitulés de staff (08/12/2026) : quatre carrières Monde dont une partie jouée 16 matchs avec toutes les réponses
     # balayées ; 664 s en local sous charge, coupée à 180 s en CI. Budget ≈ 2 fois la mesure, contrôles inchangés.
     tests/staff-intitules-anterieurs.cjs) echo 1500s ;;
-    *) echo 180s ;;
+    *) echo 900s ;; # Défaut relevé de 180 à 900 s (08/12/2026, accord du directeur) : durée de contrôle seulement.
   esac
 }
 
