@@ -192,32 +192,15 @@ static func _lien(parent: Control, zone: Rect2, texte: String, action: Callable,
 
 static func _barre(page: Control, app: Control, player: Dictionary, source: String) -> void:
 	var libelle: String = Commune.retour_selection(app) if source=="selection" else str(Commune.RETOURS.get(source,"Retour"))
-	var retour := _lien(page,Rect2(0,4,0,38),"← "+libelle,func():
+	var x := barre_retour(page,libelle,func():
 		app.set_meta("immersive08_full_player",false)
 		app.management_ui.erase("fiche_joueur")
 		app._navigate(str(Commune.ROUTES.get(source,"Effectif"))),"PlayerBackToSquad")
-	retour.tooltip_text = retour.text.trim_prefix("← ") + " · Échap"
-	var x := retour.size.x/C.density + 8
-	x += _touche(page,x,32,"Échap") + 36
 	var ids: Array[String] = Commune.liste(app,source)
 	var id := str(player.get("id",""))
-	var rang := ids.find(id)
-	var precedent := ids[rang-1] if rang > 0 else ""
-	var suivant := ids[rang+1] if rang >= 0 and rang < ids.size()-1 else ""
-	var voisin := func(cible: String, sens: String, debut: float, nom: String) -> float:
-		var personne: Dictionary = Commune.trouver(app,cible,source).get("joueur",{})
-		var texte := sens if cible.is_empty() else (("‹ " + str(personne.get("name",""))) if sens=="‹" else (str(personne.get("name","")) + " ›"))
-		var bouton := _lien(page,Rect2(debut,4,0,38),texte,func(): _ouvrir(app,cible,source),nom,20)
-		bouton.disabled = cible.is_empty()
-		bouton.tooltip_text = ("Joueur précédent" if sens=="‹" else "Joueur suivant") + (" · Maj+" + ("←" if sens=="‹" else "→") if not cible.is_empty() else " · début de la liste" if sens=="‹" else " · fin de la liste")
-		return bouton.size.x/C.density
-	x += voisin.call(precedent,"‹",x,"FichePrecedent") + 10
-	var rang_texte := ("%d / %d · %s" % [rang+1,ids.size(),Commune.libelle_liste(app,source)]) if rang >= 0 else Commune.libelle_liste(app,source)
-	var position := D.text(page,x,32,rang_texte,19,Charte.IVOIRE_2,500,_largeur(rang_texte,19),HORIZONTAL_ALIGNMENT_LEFT,true)
-	position.name = "FicheRangListe"
-	x += _largeur(rang_texte,19) + 10
-	x += voisin.call(suivant,"›",x,"FicheSuivant") + 8
-	_touche(page,x,32,"Maj ← →")
+	barre_voisins(page,x,ids,id,Commune.libelle_liste(app,source),
+		func(cible: String) -> String: return str((Commune.trouver(app,cible,source).get("joueur",{}) as Dictionary).get("name","")),
+		func(cible: String): _ouvrir(app,cible,source),"Joueur")
 	var reserve := 0.0
 	if source == "squad":
 		var note := "Ma note →"
@@ -259,6 +242,32 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		var largeur_pastille: float = Pieces.largeur_pastille(mot, "mail")
 		Pieces.pastille(page,2248.0-reserve-largeur_pastille,2,mot,"mail","FicheAffaireTransfert","",Pieces.ORANGE,Charte.PANNEAU_3,func(): Transfert.ouvrir_affaire(app,affaire,Transfert.origine(app)))
 
+## « ← Retour… » et sa touche, en tête d'une fiche (joueur ou staff) ; renvoie l'abscisse libre à sa droite.
+static func barre_retour(page: Control, libelle: String, action: Callable, id_retour: String) -> float:
+	var retour := _lien(page,Rect2(0,4,0,38),"← "+libelle,action,id_retour)
+	retour.tooltip_text = retour.text.trim_prefix("← ") + " · Échap"
+	var x := retour.size.x/C.density + 8
+	return x + _touche(page,x,32,"Échap") + 36
+
+## « ‹ précédent · 3 / 36 · liste · suivant › » : voisins de la liste d'origine, nommés, avec Maj ← →.
+static func barre_voisins(page: Control, x: float, ids: Array[String], id: String, liste: String, nom_de: Callable, ouvrir: Callable, genre: String) -> void:
+	var rang := ids.find(id)
+	var precedent := ids[rang-1] if rang > 0 else ""
+	var suivant := ids[rang+1] if rang >= 0 and rang < ids.size()-1 else ""
+	var voisin := func(cible: String, sens: String, debut: float, nom: String) -> float:
+		var texte := sens if cible.is_empty() else (("‹ " + str(nom_de.call(cible))) if sens=="‹" else (str(nom_de.call(cible)) + " ›"))
+		var bouton := _lien(page,Rect2(debut,4,0,38),texte,func(): ouvrir.call(cible),nom,20)
+		bouton.disabled = cible.is_empty()
+		bouton.tooltip_text = (genre + (" précédent" if sens=="‹" else " suivant")) + (" · Maj+" + ("←" if sens=="‹" else "→") if not cible.is_empty() else " · début de la liste" if sens=="‹" else " · fin de la liste")
+		return bouton.size.x/C.density
+	x += voisin.call(precedent,"‹",x,"FichePrecedent") + 10
+	var rang_texte := ("%d / %d · %s" % [rang+1,ids.size(),liste]) if rang >= 0 else liste
+	var position := D.text(page,x,32,rang_texte,19,Charte.IVOIRE_2,500,_largeur(rang_texte,19),HORIZONTAL_ALIGNMENT_LEFT,true)
+	position.name = "FicheRangListe"
+	x += _largeur(rang_texte,19) + 10
+	x += voisin.call(suivant,"›",x,"FicheSuivant") + 8
+	_touche(page,x,32,"Maj ← →")
+
 ## Joueur voisin de la liste d'origine (Maj+← / Maj+→) : même historique que tout lien joueur.
 static func _ouvrir(app: Control, id: String, source: String) -> void:
 	if id.is_empty(): return
@@ -266,25 +275,20 @@ static func _ouvrir(app: Control, id: String, source: String) -> void:
 	app.navigation_controller.open_entity({"kind":kind,"id":id,"selection":true} if source=="selection" else {"kind":kind,"id":id})
 
 static func _bandeau(page: Control, app: Control, player: Dictionary, source: String) -> void:
-	var hero:=D.panel(page,Rect2(0,52,2248,210),"","","","FullPlayerHero")
-	hero.clip_contents = true
 	var portrait: TextureRect
 	if not str(player.get("id","")).is_empty():
 		portrait = G.portrait(int(player.get("portraitIndex",0)),C.px(210),player)
 	else:
 		portrait = C.photo("player-hero",Vector2.ZERO,false)
 		portrait.tooltip_text = "Portrait du joueur"
-	hero.add_child(portrait)
-	D.place(portrait,Rect2(1,1,208,208))
+	var hero := cadre_bandeau(page,portrait,"FullPlayerHero")
 	var shirt_number: Variant = player.get("shirtNumber")
 	var number := G.n(shirt_number) if shirt_number != null else "—"
 	var shirt := _anton(D.text(hero,212,196,number,120,Color(Charte.IVOIRE,.16),800,120))
 	shirt.name="FullPlayerNumber"
 	shirt.mouse_filter = Control.MOUSE_FILTER_PASS
 	shirt.tooltip_text = "Numéro sur la feuille de match" if shirt_number != null else "Aucun numéro sur la feuille de match"
-	D.text(hero,300,36,"FICHE JOUEUR · "+Roster.primary_caption(player).to_upper(),17,Charte.IVOIRE_2,700,1200).name = "FullPlayerKicker"
-	var heading:=_anton(D.text(hero,298,92,str(player.name).to_upper(),52,Charte.IVOIRE,800,1220))
-	heading.name="ProfilePlayerName"
+	titre_bandeau(hero,"FICHE JOUEUR · "+Roster.primary_caption(player).to_upper(),str(player.name).to_upper(),"FullPlayerKicker","ProfilePlayerName")
 	var facts: Dictionary = player.get("playerFacts", {}) if player.get("playerFacts") is Dictionary else {}
 	var identite: HBoxContainer
 	if not facts.is_empty():
@@ -377,27 +381,45 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		liste.mouse_filter = Control.MOUSE_FILTER_PASS
 		liste.tooltip_text = "Liste élite du XV de France (protocole Fédération-Ligue) : au moins 2 repos sur 8 matchs de club."
 
+## Panneau du bandeau d'identité (joueur ou staff), portrait à gauche.
+static func cadre_bandeau(page: Control, portrait: Control, id: String) -> Panel:
+	var hero := D.panel(page,Rect2(0,52,2248,210),"","","",id)
+	hero.clip_contents = true
+	hero.add_child(portrait)
+	D.place(portrait,Rect2(1,1,208,208))
+	return hero
+
+## Surtitre et nom en Anton du bandeau d'identité ; renvoie le nom.
+static func titre_bandeau(hero: Panel, surtitre: String, nom: String, id_surtitre: String, id_nom: String) -> Label:
+	D.text(hero,300,36,surtitre,17,Charte.IVOIRE_2,700,1200).name = id_surtitre
+	var heading := _anton(D.text(hero,298,92,nom,52,Charte.IVOIRE,800,1220))
+	heading.name = id_nom
+	return heading
+
 ## Verdict en une ligne : statut de feuille · condition · contrat (le contrat ouvre l'onglet Contrat).
 static func _verdict(hero: Panel, app: Control, player: Dictionary, source: String) -> void:
-	D.rect(hero,Rect2(300,178,6,30),Charte.club_trait(app.accent),0)
 	var morceaux: Array[String] = []
 	var statut := Commune.statut_feuille(player,source)
 	if not statut.is_empty(): morceaux.append(statut.left(1).to_upper()+statut.substr(1))
 	var forme: Variant = Commune.condition(player)
 	if forme != null: morceaux.append("%d %%" % roundi(float(forme)))
-	var texte := " · ".join(morceaux)
-	var ligne := D.text(hero,322,202,texte,22,Charte.IVOIRE,600,700,HORIZONTAL_ALIGNMENT_LEFT,true)
-	ligne.name = "PlayerVerdict"
 	var fin := Commune.echeance(app,player)
-	if source == "squad" and fin != "—":
+	ligne_verdict(hero,Charte.club_trait(app.accent)," · ".join(morceaux),"contrat jusqu’en "+fin if source == "squad" and fin != "—" else "",func():
+		app.management_ui.immersive_player_tab = 3
+		app._render()
+		ClubUI.focus(app,"FullPlayerTab3"),["PlayerVerdict","PlayerVerdictContract","PlayerVerdictPoint"])
+
+## Ligne de verdict du bandeau (trait du club, texte, lien facultatif) ; `ids` : [ligne, lien, point].
+static func ligne_verdict(hero: Panel, trait_club: Color, texte: String, lien_texte: String, action: Callable, ids: Array) -> void:
+	D.rect(hero,Rect2(300,178,6,30),trait_club,0)
+	var ligne := D.text(hero,322,202,texte,22,Charte.IVOIRE,600,700,HORIZONTAL_ALIGNMENT_LEFT,true)
+	ligne.name = ids[0]
+	if not lien_texte.is_empty():
 		var police := C.BODY
 		var corps_verdict := maxi(C.plancher,C.px(22))
 		var fin_texte := 322.0 + (police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,corps_verdict).x/C.density if not texte.is_empty() else 0.0)
 		var x := fin_texte + (18.0 if not texte.is_empty() else 0.0)
-		var lien := _lien(hero,Rect2(x,172,0,36),"contrat jusqu’en "+fin,func():
-			app.management_ui.immersive_player_tab = 3
-			app._render()
-			ClubUI.focus(app,"FullPlayerTab3"),"PlayerVerdictContract",21)
+		var lien := _lien(hero,Rect2(x,172,0,36),lien_texte,action,ids[1],21)
 		lien.tooltip_text = "Ouvrir le contrat et la prolongation"
 		# Même ligne de base que le verdict (texte du bouton centré entre les marges de son style) : à 1280 × 720, le lien
 		# ne descend plus sous la ligne et le bas de « jusqu'en » n'est plus coupé par le bord de l'en-tête.
@@ -414,11 +436,18 @@ static func _verdict(hero: Panel, app: Control, player: Dictionary, source: Stri
 			var largeur_point := police.get_string_size("·",HORIZONTAL_ALIGNMENT_LEFT,-1,corps_verdict).x/C.density
 			var debut_lien := x + (style_lien.get_margin(SIDE_LEFT) if style_lien != null else 0.0)/C.density
 			var point := D.text(hero,fin_texte + (debut_lien - fin_texte - largeur_point)/2.0,202,"·",22,Charte.IVOIRE,600,0,HORIZONTAL_ALIGNMENT_LEFT,true)
-			point.name = "PlayerVerdictPoint"
+			point.name = ids[2]
 			point.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 static func _onglet(page: Control, app: Control, zone: Rect2, texte: String, index: int, choisi: bool) -> void:
 	var id := "FullPlayerTab"+str(index)
+	onglet(page,zone,texte,choisi,id,func():
+		app.management_ui.immersive_player_tab=index
+		app._render()
+		ClubUI.focus(app,id))
+
+## Onglet en pilule d'une fiche (joueur ou staff).
+static func onglet(page: Control, zone: Rect2, texte: String, choisi: bool, id: String, action: Callable) -> void:
 	var tab := Button.new()
 	tab.name = id
 	tab.text = texte
@@ -437,10 +466,7 @@ static func _onglet(page: Control, app: Control, zone: Rect2, texte: String, ind
 	var focus := C.box(Color.TRANSPARENT,Charte.OR,Charte.RAYON_PILULE,0)
 	focus.set_border_width_all(2)
 	tab.add_theme_stylebox_override("focus",focus)
-	tab.pressed.connect(func():
-		app.management_ui.immersive_player_tab=index
-		app._render()
-		ClubUI.focus(app,id))
+	tab.pressed.connect(action)
 	page.add_child(tab)
 	D.place(tab,zone)
 

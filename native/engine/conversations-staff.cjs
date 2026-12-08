@@ -16,7 +16,7 @@
 // Sauvegarde (créée à la première ouverture seulement : une carrière qui n'en ouvre aucune reste identique) :
 // S.conversationsStaff = {version:1, courante:C|null, historique:[H] (60 au plus), connus:{idStaff:n}, dits:{idStaff:[clé]}}.
 // Commandes : conversation_staff_ouvrir {context, staffId, sujet[, invitation]}, conversation_staff_dire {context, id, phrase}.
-// Projection : model.clubLife.conversationsStaff = {version, context, discussions:[{staffId, sourceId, role, sujet}], courante}.
+// Projection : model.clubLife.conversationsStaff = {version, context, discussions:[{staffId, sourceId, role, sujet}], courante, echanges?}.
 const DATA=require('./conversations-staff-repliques.json');
 const files=Object.freeze([]),commands=Object.freeze(['conversation_staff_ouvrir','conversation_staff_dire']);
 const prelude='const nativeConversationsStaffData=JSON.parse('+JSON.stringify(JSON.stringify(DATA))+');';
@@ -261,7 +261,9 @@ function factory(donnees,outils){
   const e=etat(s,false),discussions=[];
   for(const p of membres(s)){const su=sujetDe(p,s);if(su&&moment(sujet(su)?.ouverture)&&!faiteCetteSemaine(e,p.id,s))discussions.push({staffId:p.id,sourceId:p.sourceStaffId||p.id,role:roleDe(p),sujet:su});}
   const c=e.courante&&e.courante.season===s.season&&e.courante.week===semaine(s)?e.courante:null;
-  return {version:1,context:context(s),discussions,courante:c?vue(c,s,e):null};
+  // Derniers entretiens terminés (fiche du staff) : lecture seule de l'état déjà gardé ; clé absente tant qu'il n'y en a pas.
+  const echanges=e.historique.map(h=>({staffId:h.staffId,titre:sujet(h.sujet)?.titre||'',season:h.season,week:h.week,attitude:tendance(h.effet),suivi:!!h.suivi}));
+  return {version:1,context:context(s),discussions,courante:c?vue(c,s,e):null,...(echanges.length?{echanges}:{})};
  }
  function execute(command,p){
   const s=vm();if(!s)throw Error('Aucune carrière.');

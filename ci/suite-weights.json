@@ -1092,6 +1092,7 @@
       "tests/godot-sante-lisible.cjs": 64,
       "tests/godot-selections-rencontres.cjs": 26,
       "tests/godot-selections-robustesse.cjs": 39,
+      "tests/godot-staff-fiche.cjs": 80,
       "tests/godot-staff-negociation.cjs": 150,
       "tests/godot-staff-reponse-contrat.cjs": 61,
       "tests/godot-stats-par-poste.cjs": 21,

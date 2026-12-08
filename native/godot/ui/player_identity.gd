@@ -17,7 +17,8 @@ static func identity_parts(facts: Dictionary) -> Array[Dictionary]:
 	if facts.get("heightCm") is float or facts.get("heightCm") is int: sizes.append("%d cm" % int(facts.heightCm))
 	if facts.get("weightKg") is float or facts.get("weightKg") is int: sizes.append("%d kg" % int(facts.weightKg))
 	if not sizes.is_empty(): parts.append({"flag": "", "text": " · ".join(sizes), "key": "Dimensions"})
-	if not same_team:
+	# `sansSelections` : personne sans carrière internationale à écrire (membre du staff).
+	if not same_team and not facts.get("sansSelections", false):
 		parts.append({"flag": selection_flag, "text": (selection + " · " if not selection.is_empty() else "") + caps, "key": "Caps"})
 	return parts
 
