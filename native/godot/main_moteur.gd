@@ -29,7 +29,7 @@ const ManagerPlanning = preload("res://ui/manager_planning.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
-const READ_ONLY_COMMANDS := ["club_sheet", "match_sheet", "national_edition", "competition_stats"]
+const READ_ONLY_COMMANDS := ["club_sheet", "match_sheet", "national_edition", "national_xv", "competition_stats"]
 
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
@@ -394,6 +394,8 @@ static func refresh_after_response(m: Control, response_ok: bool, force_full: bo
 	if m.refresh_by_screen and response_ok and not force_full and m._has_career():
 		m.last_refresh = ScreenRefresh.plan(m.route, m._screen_stamp, m._screen_state(), m.bridge.last_changes, m.bridge.last_full_model)
 	if m.last_refresh == ScreenRefresh.FULL:
+		# « Ton club » (création) : l'aperçu reçu ne refait que sa colonne, une frappe en cours n'est pas perdue.
+		if response_ok and m.last_command == "club_preview" and load("res://ui/immersive08/creation_club_identite.gd").recevoir_apercu(m): return
 		# Lecture de fond (fiche du club adverse, demandée à la 1re ouverture de la Préparation) arrivée pendant un
 		# clic : redessiner supprimerait le bouton enfoncé et le clic serait perdu. Même chose pour l'estimation de la
 		# vitesse à la création (hors READ_ONLY_COMMANDS : les lecteurs suspendus restent périmés comme avant).

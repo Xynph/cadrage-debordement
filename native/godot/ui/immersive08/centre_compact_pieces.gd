@@ -140,7 +140,20 @@ static func _portrait(parent: Node, p: Dictionary, cote: int = 26) -> Control:
 	return image
 
 ## Disque aux initiales (blason sobre d'un centre ou d'un club formateur).
-static func _blason(parent: Node, nom: String, teinte: Color, cote: int = 26) -> Panel:
+## `club` : fiche d'un club créé (clé `blason` dans son identité) : son blason dessiné dans le disque.
+static func _blason(parent: Node, nom: String, teinte: Color, cote: int = 26, club: Dictionary = {}) -> Panel:
+	var identite: Dictionary = club.get("presentation", club) if club.get("presentation") is Dictionary else club
+	if identite.get("blason") is Dictionary:
+		var cadre := Panel.new()
+		cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cadre.custom_minimum_size = Vector2(cote, cote)
+		cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cadre.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		var dessin: TextureRect = load("res://ui/blason.gd").controle(identite.blason, cote)
+		dessin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		cadre.add_child(dessin)
+		parent.add_child(cadre)
+		return cadre
 	var rond := Panel.new()
 	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rond.custom_minimum_size = Vector2(cote, cote)

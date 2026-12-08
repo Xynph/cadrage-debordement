@@ -34,7 +34,7 @@
   function initialSubscribers(s){
     const c=club(s),seats=capacity(s),base=Number.isFinite(Number(c?.base))?Number(c.base):70;
     const t=clamp((base-60)/26,0,1);
-    let h=2166136261;const key=String(c?.abbr??c?.name??c?.id??'');
+    let h=2166136261;const key=String((typeof nativeClubCree!=='undefined'?nativeClubCree.cle(s,c):c?.abbr)??c?.name??c?.id??'');
     for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
     const jitter=((h%7)-3)/100;
     return clamp(Math.round(seats*clamp(0.25+0.5*t+jitter,0.2,0.78)),0,Math.min(seats,100000));
