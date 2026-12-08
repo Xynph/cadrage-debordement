@@ -2165,18 +2165,17 @@ function createBridge(options={}){
    }
    return finishAdvance(id,current,stop);
   }
-  // Dernière frontière avant l'écran, pour les seules carrières qui ont enregistré une fonction d'un registre antérieur
-  // (examinées une fois par carrière chargée) : les autres ne paient rien.
-  let intitulesAnterieurs=null;
+  // Intitulés de staff d'un registre antérieur (staff.cjs) : la carrière chargée est examinée une fois ; le remplacement
+  // s'applique à la ligne envoyée à l'interface (handle.afficher). null : pas encore examinée ; false : rien à remplacer.
+  let remplacement=null;
   function handle(request){
-   if(['new_career','import','restore_checkpoint','recover_profile'].includes(request?.command))intitulesAnterieurs=null;
+   if(['new_career','import','restore_checkpoint','recover_profile'].includes(request?.command))remplacement=null;
    const response=handleFrontiere(request);
-   if(leanModel||closed)return response;
-   if(intitulesAnterieurs===null){
+   if(remplacement===null&&!leanModel&&!closed){
     const textes=JSON.parse(peek('JSON.stringify('+staff.TEXTES_ENREGISTRES+')'));
-    if(textes)intitulesAnterieurs=staff.concernee(textes);
+    if(textes)remplacement=staff.presentateur(textes)??false;
    }
-   return intitulesAnterieurs?staff.presenterReponse(response):response;
+   return response;
   }
   function handleFrontiere(request){
    // Relevés différés non faits avant cette commande : abandonnés (la mémoire concernée sera recalculée directement).
@@ -2227,7 +2226,8 @@ function createBridge(options={}){
    if(pendingCommit||pendingFailure||undoPending)return false;
    return journal.count()===0&&typeof store['bdt-v1']==='string'&&memeQuePublie();
   };
-  Object.assign(handle,{flush,pending,flushStep:flushNext,publieIntact});
+  const afficher=ligne=>remplacement?remplacement(ligne):ligne;
+  Object.assign(handle,{flush,pending,flushStep:flushNext,publieIntact,afficher});
   // Reprise du journal au chargement : actions notées depuis la dernière sauvegarde complète, rejouées sur le profil
   // chargé avec leur horloge et leur graine ; la graine obtenue après chaque action doit être celle notée. Un journal
   // qui ne peut pas être repris n'est jamais effacé : il est conservé sous un autre nom et le joueur en est informé.
@@ -2509,7 +2509,7 @@ if(require.main===module){
   // La réponse part d'abord ; la décision courante en attente est écrite ensuite, pendant que l'interface affiche.
   // Par étapes (voir flushStep) : une commande arrivée entre deux étapes est lue sans attendre la fin de l'écriture.
   const step=()=>{let done=true;try{done=bridge.handle.flushStep();}catch{}if(!done)setImmediate(step);};
-  process.stdout.write((base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>setImmediate(step));if(result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
+  process.stdout.write(bridge.handle.afficher(base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>setImmediate(step));if(result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
  });
  input.on('close',()=>bridge.close());process.on('exit',()=>bridge.close());
 }

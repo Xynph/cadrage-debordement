@@ -41,4 +41,7 @@ function restes(valeur, chemin = 'reponse', sortie = []) {
   return sortie;
 }
 
-module.exports = { historique: Boolean(historique), anciens, fonctions, enregistre, restes };
+// Même recherche sur la ligne envoyée à l'interface (ces intitulés n'ont aucun caractère échappé en JSON).
+const cite = ligne => { const t = plis(ligne); return cherches.some(c => t.includes(c)); };
+
+module.exports = { cite, historique: Boolean(historique), anciens, fonctions, enregistre, restes };

@@ -7,13 +7,15 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
+const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const { test } = require('node:test');
 const staff = require('../native/engine/staff.cjs');
 const systems = require('../native/engine/native-systems.cjs');
+const modelDelta = require('../native/engine/model-delta.cjs');
 const { ouvrir, creer, jouer } = require('./helpers/carriere-monde.cjs');
 
-const { historique, anciens, fonctions, enregistre, restes } = require('./helpers/intitules-anterieurs.cjs');
+const { historique, anciens, fonctions, enregistre, restes, cite } = require('./helpers/intitules-anterieurs.cjs');
 
 const EDITIONS = ['rugby-common-2026-10-31-v1', 'rugby-world-2026-11-08-v1', 'rugby-world-2026-11-09-pacific-v2',
   'rugby-world-2026-11-09-japan-v3', 'rugby-world-2026-11-09-nationale-v4', 'rugby-world-2026-11-09-champ-v5'];
@@ -88,11 +90,14 @@ test('Une carrière créée avec les registres d’avant se charge et se rejoue 
   }
 });
 
+// La ligne envoyée à l'interface, comme la boucle du moteur : réponse différentielle puis remplacement d'affichage.
+const ligne = (jeu, encodeur, r) => (jeu.bridge.handle.afficher ?? (x => x))(encodeur.encode(r, encodeur.revision()));
+
 test('Une carrière d’avant n’affiche plus aucun ancien intitulé, dans tout ce que le moteur envoie à l’écran', () => {
   const retablir = empreintesDuTest();
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-staffint-ecran-'));
   try {
-    for (const club of [8, 34]) {
+    for (const [club, matchs] of [[8, 1], [34, 16]]) {
       const dataDir = path.join(dossier, String(club));
       avecAnciens(() => {
         const jeu = ouvrir({ ...options, dataDir });
@@ -101,20 +106,36 @@ test('Une carrière d’avant n’affiche plus aucun ancien intitulé, dans tout
       // Modèle complet, comme le jeu.
       const jeu = ouvrir({ ...options, leanModel: false, dataDir });
       try {
-        const vus = new Set(), brut = jeu.bridge.handle.bind(jeu.bridge);
-        let reponses = 0;
-        jeu.bridge.handle = demande => { const r = brut(demande); reponses++; for (const c of restes(r)) vus.add(c); return r; };
-        const presenter = staff.presenterReponse;
-        let passages = 0;
-        staff.presenterReponse = r => { passages++; return presenter(r); };
-        try { jouer(jeu, jeu.regler(jeu.call('snapshot')), 1); } finally { staff.presenterReponse = presenter; }
+        const vus = new Set(), brut = jeu.bridge.handle, encodeur = modelDelta.createEncoder();
+        let reponses = 0, conseils = 0;
+        // Chaque valeur affichée est partie dans une ligne : balayer les lignes suffit.
+        const espion = demande => {
+          const r = brut(demande), envoyee = ligne(jeu, encodeur, r);
+          reponses++;
+          if (cite(envoyee)) vus.add(demande.command + ' ' + restes(JSON.parse(envoyee)).map(c => c.replace(/[.][0-9]+(?=[.]|$)/g, '.n')).join(' '));
+          if (r.model?.selection?.staffAdvice?.conseils?.some(c => c.texte.startsWith('Ton '))) conseils++;
+          return r;
+        };
+        jeu.bridge.handle = Object.assign(espion, brut);
+        jouer(jeu, jeu.regler(jeu.call('snapshot')), matchs);
         assert.ok(reponses > 3, 'parcours joué');
-        assert.ok(passages > 3, 'carrière concernée : réponses présentées');
         assert.deepEqual([...vus], [], 'club ' + club);
+        if (club === 34) assert.ok(conseils > 0, 'le conseil du staff a bien cité une fonction');
         const enregistres = JSON.parse(jeu.bridge.vm.run('JSON.stringify(S.staffCareer.people.flat())'));
         assert.ok(restes(enregistres).length > 0, 'la carrière garde ses intitulés enregistrés');
+        // L'export de la carrière part tel quel.
+        const r = brut({ id: 999999, command: 'export', payload: {} });
+        assert.equal(r.ok, true, r.error);
+        const texte = r.model.meta.exportText;
+        assert.ok(restes([texte]).length > 0);
+        assert.equal(JSON.parse(ligne(jeu, modelDelta.createEncoder(), r)).patch.sub.meta.set.exportText, texte, 'export intact');
       } finally { jeu.fermer(); }
     }
+    // La vraie boucle du moteur (programme lancé par le jeu).
+    const sortie = execFileSync(process.execPath, [path.resolve(__dirname, '../native/engine/worker.cjs'), '--data-dir', path.join(dossier, '8')],
+      { input: ['snapshot', 'shutdown'].map((command, id) => JSON.stringify({ id, command, payload: {} }) + '\n').join(''), maxBuffer: 1 << 28 }).toString().trim().split('\n').map(l => JSON.parse(l));
+    assert.equal(sortie[0].ok, true, sortie[0].error);
+    assert.deepEqual(restes(sortie), [], 'sortie du programme');
   } finally {
     retablir();
     fs.rmSync(dossier, { recursive: true, force: true });
@@ -123,16 +144,13 @@ test('Une carrière d’avant n’affiche plus aucun ancien intitulé, dans tout
 
 test('Une carrière neuve ne paie aucun balayage des réponses', () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-staffint-neuve-'));
-  const presenter = staff.presenterReponse;
-  let passages = 0;
-  staff.presenterReponse = r => { passages++; return presenter(r); };
   const jeu = ouvrir({ ...options, leanModel: false, dataDir });
   try {
     creer(jeu, 34);
+    const texte = JSON.stringify([...anciens.values()]);
     jeu.call('snapshot');
-    assert.equal(passages, 0);
+    assert.equal(jeu.bridge.handle.afficher(texte), texte, 'aucun remplacement préparé');
   } finally {
-    staff.presenterReponse = presenter;
     jeu.fermer();
     fs.rmSync(dataDir, { recursive: true, force: true });
   }

@@ -27,60 +27,54 @@ const fnv=x=>{let n=2166136261;for(let i=0;i<x.length;i++)n=Math.imul(n^x.charCo
 const plis=x=>x.toLowerCase().replace(/’/g,"'");
 const signature=(ancien,affiche)=>{const t=plis(ancien);return [t.length,fnv(t.slice(0,4)),fnv(t),affiche];};
 let debuts=null,connus=0,court=0;
-// Les mêmes libellés reviennent à chaque commande : résultat gardé par texte court.
-const memo=new Map();
 function indexer(){
- debuts=new Map();memo.clear();connus=ANTERIEURS.length;court=Math.min(...ANTERIEURS.map(e=>e[0]));
+ debuts=new Map();connus=ANTERIEURS.length;court=Math.min(...ANTERIEURS.map(e=>e[0]));
  for(const e of [...ANTERIEURS].sort((a,b)=>b[0]-a[0])){if(!debuts.has(e[1]))debuts.set(e[1],[]);debuts.get(e[1]).push(e);}
 }
-// Remplace chaque intitulé d'origine trouvé en début de mot, seul ou dans une phrase.
-function roleAffiche(texte){
- if(typeof texte!=='string')return texte;
- if(connus!==ANTERIEURS.length)indexer();
- if(texte.length<court)return texte;
- if(texte.length>200)return remplacer(texte);
- let sortie=memo.get(texte);
- if(sortie===undefined){if(memo.size>=8192)memo.clear();memo.set(texte,sortie=remplacer(texte));}
- return sortie;
-}
-function remplacer(texte){
- const t=plis(texte);if(t.length!==texte.length)return texte;
- let sortie='',fait=0;
+// Intitulés d'origine présents dans un texte enregistré, seuls ou dans une phrase : [texte trouvé, fonction affichée].
+function reperer(texte,trouves){
+ const t=plis(texte);if(t.length!==texte.length)return;
  for(let i=0;i<=t.length-court;i++){
   if(i>0&&t[i-1]!==t[i-1].toUpperCase())continue;
   const e=debuts.get(fnv(t.slice(i,i+4)))?.find(e=>i+e[0]<=t.length&&fnv(t.slice(i,i+e[0]))===e[2]);
   if(!e)continue;
-  const trouve=texte.slice(i,i+e[0]);
-  sortie+=texte.slice(fait,i)+(trouve===trouve.toLowerCase()?e[3].toLowerCase():e[3]);
-  fait=i+e[0];i=fait-1;
+  trouves.set(texte.slice(i,i+e[0]),e[3]);
+  i+=e[0]-1;
  }
- return fait?sortie+texte.slice(fait):texte;
 }
-// Une branche d'une réponse du moteur, sur place. L'export de la carrière (texte de sauvegarde) n'est jamais touché.
-function presenterAnciens(valeur){
- if(!valeur||typeof valeur!=='object')return valeur;
- for(const cle of Object.keys(valeur)){
-  const v=valeur[cle];
-  if(typeof v==='string'){if(cle==='exportText')continue;const w=roleAffiche(v);if(w!==v)valeur[cle]=w;}
-  else if(v&&typeof v==='object')presenterAnciens(v);
+// Texte tel qu'il apparaît à l'intérieur d'une chaîne JSON.
+const enJson=x=>JSON.stringify(x).slice(1,-1);
+// Applique `f` à une ligne JSON sauf à la valeur de exportText (texte de sauvegarde, jamais réécrit).
+function horsExport(ligne,f){
+ const debut=ligne.indexOf('"exportText":"');if(debut<0)return f(ligne);
+ let fin=debut+14;
+ for(;;fin++){
+  fin=ligne.indexOf('"',fin);if(fin<0)return ligne;
+  let n=0;while(ligne[fin-1-n]==='\\')n++;
+  if(n%2===0)break;
  }
- return valeur;
+ return f(ligne.slice(0,debut))+ligne.slice(debut,fin+1)+f(ligne.slice(fin+1));
 }
-function presenterRoles(model){for(const team of model.staff?.teams||[])for(const p of team.members||[]){if(p.roleLabel!==undefined)p.roleLabel=roleAffiche(p.roleLabel);if(p.role!==undefined)p.role=roleAffiche(p.role);}return model;}
-// Branches d'une réponse qui recopient une fonction hors des fiches du staff (déjà présentées par applyCareerPresentation).
-const BRANCHES_MODELE=['live','tactics','decisions','lastReport','news'];
-const BRANCHES_CLUB=['clubMail','conversationsStaff','conversations','conversationsGroupe','discussionJoueur','staffServices','sceneInvitations','matchTalks','clubMeetings','staffMentoring','performanceAnalysis','testsPhysiques','santeLisible','conseilJeu','avantMatch','matchArrets','weekProgram','reprise','preseason','clubSupport','clubStrategy','managerCareer','press'];
-function presenterReponse(reponse){
- const modele=reponse?.model;
- for(const cle of BRANCHES_MODELE)presenterAnciens(modele?.[cle]);
- for(const cle of BRANCHES_CLUB)presenterAnciens(modele?.clubLife?.[cle]);
- presenterAnciens(reponse?.progress);presenterAnciens(reponse?.stop);
- return reponse;
+// Pour une carrière chargée : null si ses textes enregistrés ne portent aucun intitulé d'origine ; sinon la fonction qui
+// les remplace dans la ligne JSON envoyée à l'interface, en une passe, avec une expression construite une seule fois à
+// partir des seuls intitulés présents (tels quels, en minuscules, en capitales, avec majuscule initiale, deux apostrophes).
+function presentateur(textes){
+ if(connus!==ANTERIEURS.length)indexer();
+ const trouves=new Map();
+ for(const texte of textes)if(typeof texte==='string'&&texte.length>=court)reperer(texte,trouves);
+ if(!trouves.size)return null;
+ const casses=[x=>x,x=>x.toLowerCase(),x=>x.toUpperCase(),x=>x.charAt(0).toUpperCase()+x.slice(1)],formes=new Map();
+ for(const casse of casses)for(const [ancien,affiche] of trouves){
+  const rendu=casse===casses[0]?(ancien===ancien.toLowerCase()?affiche.toLowerCase():affiche):casse===casses[3]?affiche:casse(affiche);
+  for(const apostrophe of ["'",'’']){const cle=enJson(casse(ancien).replace(/['’]/g,apostrophe));if(!formes.has(cle))formes.set(cle,enJson(rendu));}
+ }
+ const motif=new RegExp([...formes.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+ const remplacer=morceau=>morceau.replace(motif,x=>formes.get(x));
+ return ligne=>horsExport(ligne,remplacer);
 }
 // Textes de la carrière qui ont pu recopier une fonction : fiches enregistrées, lots du directeur sportif, courriers qui les
 // résument. Évalué dans la VM ; null sans carrière.
 const TEXTES_ENREGISTRES='S?[...new Set((S.staffCareer?.people??[]).flat().map(p=>p.roleLabel))].concat((S.manager?.staffDesk?.lots??[]).flatMap(l=>[...l.prolonges,...l.departs,...l.recrues].map(x=>x.role)),(S.clubMail?.mails??[]).map(m=>m.vars?.resume).filter(Boolean)):null';
-const concernee=textes=>textes.some(t=>roleAffiche(t)!==t);
 const COMMON_ID='rugby-common-2026-10-31-v1';
 const WORLD_ID='rugby-world-2026-11-08-v1';
 const PACIFIC_ID='rugby-world-2026-11-09-pacific-v2';
@@ -192,18 +186,16 @@ function forDatabase(id){
 function project(model){
  const mode=model.meta?.mode,id=model.meta?.database?.id,selected=mode==='world'?forDatabase(id??WORLD_ID).registry:mode==='common'?forDatabase(COMMON_ID).registry:null;
  const career=model.clubLife?.staffCareer;
- if(career?.active&&Array.isArray(career.teams))return presenterRoles({...model,staff:{version:career.version,observedAt:null,teams:career.teams.map(c=>({...c,name:model.meta.catalogue.find(x=>x.id===c.id)?.name||'Club '+c.id,members:c.members.map(p=>({...p,personState:'career',portraitStatus:p.portraitStatus??'anonymous',identityStatus:p.identityStatus??'base'}))})),notice:career.notice||'Encadrement de carrière : contrats et passages de saison suivis. Aucun bonus sportif ni salaire ajouté au budget.'}});
+ if(career?.active&&Array.isArray(career.teams))return {...model,staff:{version:career.version,observedAt:null,teams:career.teams.map(c=>({...c,name:model.meta.catalogue.find(x=>x.id===c.id)?.name||'Club '+c.id,members:c.members.map(p=>({...p,personState:'career',portraitStatus:p.portraitStatus??'anonymous',identityStatus:p.identityStatus??'base'}))})),notice:career.notice||'Encadrement de carrière : contrats et passages de saison suivis. Aucun bonus sportif ni salaire ajouté au budget.'}};
  const teams=selected?selected.clubs.map(c=>({id:c.id,name:model.meta.catalogue.find(x=>x.id===c.id)?.name||'Club '+c.id,members:c.members.map(p=>/^\s*directeur sportif\s*$/i.test(String(p.roleLabel??p.role??''))?{...p,roleLabel:'Responsable du recrutement'}:{...p})})):[];
- return presenterRoles({...model,staff:{version:registry.version,observedAt:[PACIFIC_ID,JAPAN_ID,NATIONALE_ID,CHAMP_ID].includes(id)?selected.observedAt:registry.observedAt,teams,notice:'Retrouve les membres du staff et leurs fonctions. Les anciens membres restent consultables dans les archives.'}});
+ return {...model,staff:{version:registry.version,observedAt:[PACIFIC_ID,JAPAN_ID,NATIONALE_ID,CHAMP_ID].includes(id)?selected.observedAt:registry.observedAt,teams,notice:'Retrouve les membres du staff et leurs fonctions. Les anciens membres restent consultables dans les archives.'}};
 }
 function applyCareerPresentation(model){
- for(const list of [model.clubLife?.staffEmployment?.own,model.clubLife?.staffEmployment?.candidates])for(const p of list||[])if(p&&typeof p.roleLabel==='string')p.roleLabel=roleAffiche(p.roleLabel);
- for(const avis of Object.values(model.tactics?.roles?.avis||{}))if(avis&&typeof avis.roleLabel==='string')avis.roleLabel=roleAffiche(avis.roleLabel);
  const career=model.clubLife?.staffCareer;if(!career?.active)return model;
- const person=p=>{if(p&&typeof p.roleLabel==='string')p.roleLabel=roleAffiche(p.roleLabel);const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=roleAffiche(identity.role);if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
+ const person=p=>{const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=identity.role;if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
  for(const team of model.staff?.teams||[])for(const p of team.members)person(p);
  for(const team of career.teams||[])for(const p of team.members)person(p);
  for(const list of [career.candidates,career.market])for(const p of list||[])person(p);
  return model;
 }
-module.exports={project,applyCareerPresentation,presenterAnciens,presenterReponse,TEXTES_ENREGISTRES,concernee,anterieurs:ANTERIEURS,signature,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};
+module.exports={project,applyCareerPresentation,presentateur,TEXTES_ENREGISTRES,anterieurs:ANTERIEURS,signature,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};
