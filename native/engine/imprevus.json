@@ -15,6 +15,11 @@
     "car": { "parSaison": 0.3, "exterieur": true, "occasionsParDefaut": 12 },
     "polemique": { "parSaison": 0.8, "ecartMax": 7, "minuteTardive": 70, "occasionsParDefaut": 4 }
   },
+  "branchement": {
+    "_hypothese": "Conversion des effets vers les jauges de la carrière (valeurs de jeu) : points de condition perdus par cran de fraîcheur et selon l'échauffement ; points de moral, supporters et presse par cran.",
+    "car": { "fraicheur": 1, "echauffement": { "complet": 0, "ecourte": 3, "bacle": 6 }, "plancher": 30 },
+    "polemique": { "vestiaire": 2, "supporters": 3, "presse": 4 }
+  },
   "gel": {
     "_hypothese": "Gel dur (bâches insuffisantes) : un tiers des alertes, soit environ une saison sur six. Le match se joue toujours le même jour.",
     "alerteJoursAvant": 2,

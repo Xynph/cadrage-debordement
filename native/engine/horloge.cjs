@@ -38,6 +38,8 @@ function heureCourrier(mail) {
 // ctx : {coupDEnvoi: 'HH:MM'|null (rencontre du club ce jour-là), heureMail: id => 'HH:MM'|null}.
 function heureArret(stop, date, ctx = {}) {
   if (!stop || !stop.kind) return H.debutJournee;
+  // Imprévu : l'heure fixée par ses règles (route du match, matin de l'expert).
+  if (stop.kind === 'imprevu' && RE.test(stop.heure || '')) return stop.heure;
   if (stop.kind === 'match') {
     const ko = RE.test(ctx.coupDEnvoi || '') ? ctx.coupDEnvoi : H.coupDEnvoiParDefaut;
     return texte(Math.max(DEBUT, minutes(ko) - H.avantCoupDEnvoi));

@@ -1,10 +1,10 @@
 'use strict';
 // Imprévus rares du club joué (cadrage du 07/12/2026, prompts/CADRAGE-imprevus-20261207.md) : terrain gelé, car
-// bloqué, polémique d'arbitrage. Règles du moteur seulement (lots 1 à 3 du cadrage) : aucun écran, aucun courrier,
-// aucun arrêt ; le jeu n'appelle pas encore ce module.
+// bloqué, polémique d'arbitrage. Règles et tirages seulement (lots 1 à 3 du cadrage) : la carrière, l'arrêt du temps,
+// les effets et la fenêtre sont branchés par imprevus-carriere.cjs.
 //
-// Marqueur : rien ne se passe sans `s.imprevusVersion === 1`, que personne n'écrit encore (les tests le posent).
-// Les carrières neuves comme anciennes se rejouent donc à l'identique ; le bloc d'état `s.imprevus` n'existe que
+// Marqueur : rien ne se passe sans `s.imprevusVersion === 1`, posé à la création d'une carrière du joueur.
+// Les carrières commencées avant se rejouent donc à l'identique ; le bloc d'état `s.imprevus` n'existe que
 // dans une carrière marquée, après un premier imprévu.
 //
 // Tirages sans aléa du moteur (empreinte de la carrière, de la saison, de la rencontre), comme incidents-match.cjs :
@@ -127,7 +127,7 @@ function ouvrir(s,type,ctx,date){
  const f=ctx.fixture,id=idDe(s,type,f),C=R[type];
  // Causes d'hiver (neige) seulement de décembre à février.
  const causes=C.causes.filter(c=>!(C.causesHiver||[]).includes(c)||hiver(f.date));
- const d={id,type,saison:s.season,fixtureId:f.id,match:f.date,ouvert:date,france:france(s),cause:pick(causes,draw(s,'cause|'+id)),faits:{},
+ const d={id,type,saison:s.season,fixtureId:f.id,match:f.date,ouvert:date,france:france(s),cause:causes.includes(ctx.cause)?ctx.cause:pick(causes,draw(s,'cause|'+id)),faits:{},
   choix:options(type),avis:{},echeance:echeanceDe(type,f.date,date),etat:'alerte',choisi:null,resultat:null,verdict:null,facture:null,frise:[{etape:'alerte',date}]};
  if(type==='gel'){
   const dur=draw(s,'gravite|'+id)<C.probaDur,juste=draw(s,'expert|'+id)<C.fiabiliteExpert;
