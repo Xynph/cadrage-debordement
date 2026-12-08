@@ -323,7 +323,9 @@ function factory(){
   const out={fixtureId,pair,pov,joue:!!r,forme,
    faceAFace:{...bilan,derniers:bilan.derniers.map(d=>({...d,journee:journee(d.fixtureId)}))},
    // Arbitre désigné : le prochain match du manager (comme l'avant-match) ou une rencontre jouée.
-   arbitre:null,meteo:null,stats:null,joueurs:null};
+   arbitre:null,meteo:null,stats:null,joueurs:null,
+   // Stade tel que le calendrier le publie (un résultat de l'historique ne le porte pas, terrain neutre compris).
+   stade:f&&typeof nativeWorldVenue==='function'?nativeWorldVenue(f,s.season,s.clubs)??null:null};
   const competitionId=r?.competitionId??f?.competitionId;
   if((r||suivant)&&competitionId!=null)out.arbitre=arbitre({id:fixtureId,competitionId})?.nom??null;
   if(r){

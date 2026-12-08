@@ -386,8 +386,9 @@ static func _fixture_label(fixture: Dictionary) -> String:
 	var label := str(fixture.get("label", ""))
 	var round_value: Variant = fixture.get("competitionRound")
 	if label.is_empty() and round_value is String: label = round_value
-	if label.is_empty() and S.count_text(round_value) not in ["—", "0"] and fixture.get("phase") == "league":
-		label = "Journée " + G.n(round_value)
+	# `competitionRound` compte à partir de zéro (résultats de l'historique, sans libellé) : comme `_dated_phase`.
+	if label.is_empty() and (round_value is int or round_value is float) and fixture.get("phase") == "league":
+		label = "Journée " + G.n(int(round_value) + 1)
 	if label.is_empty(): label = "Semaine " + G.n(int(fixture.get("week", 0)) + 1)
 	return str(LABELS.get(label, label))
 

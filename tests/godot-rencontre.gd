@@ -148,6 +148,9 @@ func run() -> void:
 	if await ouvrir(suivant):
 		await tailles("premiere-journee", ["CompetitionFixtureDetails", "FixtureClub_home", "FixtureClub_away", "CompetitionFixtureStatus", "CompetitionFixturePrepare", "FixtureOpponentFile", "FixtureStandings", "FixtureCalendar", "FixtureHeadToHead", "FixtureKeyPlayers", "FixturePlayer_0_0", "FixturePlayer_1_0", "CompetitionPageBack"], ["FixtureStatistics", "CompetitionFixtureResult"])
 		check(found("FormEmpty_0") != null, "1re journée : cases de forme vides")
+		var place := found("CompetitionPlace")
+		var calendrier := found("CompetitionCalendarPreview")
+		check(found("FixtureStandingsExtract") == null and calendrier.get_global_rect().position.y - place.get_global_rect().end.y < 40.0, "1re journée : pas de vide sous « Ta place »")
 		check(found("FixtureWeather") != null and found("FixtureReferee") != null, "Veille du match : météo et arbitre annoncés")
 		await taille(Vector2i(1920, 1080))
 		for id: String in ["FixtureClub_home", "FixtureClub_away"]: check(found(id).get_meta("entity_kind", "") == "club", "Blason et nom ouvrent le club · " + id)
@@ -175,10 +178,41 @@ func run() -> void:
 	if not jouee_ailleurs.is_empty() and await ouvrir(jouee_ailleurs):
 		await tailles("autres-jouee", ["CompetitionFixtureResult", "FixtureHeadToHead", "FixtureStatistics"], ["CompetitionFixturePrepare", "FixtureOpponentFile"])
 
+	await au_dela_de_la_premiere_journee()
 	var apres := prochaine()
 	if not apres.is_empty() and apres != suivant and await ouvrir(apres):
 		await tailles("deuxieme-journee", ["FixtureHeadToHead", "FixtureKeyPlayers", "FixtureForm_home", "FixtureForm_away"], ["FixtureStatistics"])
 	fin()
+
+## Résultat d'un autre club au-delà de la 1re journée (sans libellé dans l'historique) : la pastille, le fil et
+## l'en-tête disent la même journée, et l'en-tête la compétition du match, pas la dernière consultée.
+func au_dela_de_la_premiere_journee() -> void:
+	var nous: int = int(app.model.club.id)
+	var resultat: Dictionary = {}
+	for r: Dictionary in app.model.get("history", []):
+		if int(r.get("competitionRound", 0)) < 1 or r.get("phase") != "league": continue
+		if r.get("pair", []).any(func(id: Variant): return int(id) == nous): continue
+		resultat = r
+		break
+	check(not resultat.is_empty(), "Résultat d'historique au-delà de la J1")
+	if resultat.is_empty(): return
+	var journee := int(resultat.competitionRound) + 1
+	var competition := str(resultat.competitionId)
+	var attendue: Dictionary = {}
+	var autre := ""
+	for division: Dictionary in app.model.get("leagues", []):
+		if str(division.id) == competition: attendue = division
+		else: autre = str(division.id)
+	app.table_division = autre
+	await taille(Vector2i(1920, 1080))
+	if not await ouvrir(str(resultat.fixtureId)): return
+	var pastille := found("FixtureRound")
+	var lu: Array = pastille.find_children("*", "Label", true, false).map(func(l: Node): return str(l.get("text"))) if pastille != null else []
+	check(lu == ["Championnat · J%d" % journee], "Pastille : J%d (%s)" % [journee, str(lu)])
+	check(texte("CompetitionSubheadRest").ends_with("Journée %d" % journee), "En-tête : Journée %d (%s)" % [journee, texte("CompetitionSubheadRest")])
+	check(texte("CompetitionSubhead") == Competition.Socle._league_short(attendue), "En-tête : compétition du match (%s)" % texte("CompetitionSubhead"))
+	check(found("FixtureVenue") != null, "Stade connu")
+	await tailles("autres-j%d" % journee, ["FixtureRound", "FixtureStatistics", "FixtureVenue"], [])
 
 func fin() -> void:
 	print("RENCONTRE %d controles, %d echec(s)" % [checks, failures.size()])

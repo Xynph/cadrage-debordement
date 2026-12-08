@@ -88,7 +88,7 @@ func _recevoir(_erreur: String) -> void:
 func _batir() -> void:
 	identifiant = str(fixture.get("id", ""))
 	clubs = [fixture.get("home", {}), fixture.get("away", {})]
-	page._header()
+	_entete()
 	data = lire(app, identifiant)
 	_fil()
 	_affiche()
@@ -98,7 +98,29 @@ func _batir() -> void:
 	page.content_bottom = BAS
 	if data.is_empty(): _demander()
 
+## En-tête commun, au nom de la compétition DU MATCH (et sa journée), quel que soit le classement consulté avant.
+func _entete() -> void:
+	var competition: String = page._competition_id(fixture)
+	var consulte: Dictionary = page.league
+	var du_match: Dictionary = {}
+	for division: Dictionary in page.leagues:
+		if str(division.get("id", "")) == competition: du_match = division
+	if du_match.is_empty() and not competition.is_empty(): du_match = {"id": competition, "name": page._competition_name(fixture), "phase": fixture.get("phase", "league")}
+	if not du_match.is_empty(): page.league = du_match
+	page._header()
+	page.league = consulte
+	var suite := page.get_node_or_null("CompetitionSubheadRest") as Label
+	if suite == null: return
+	var tour: Variant = fixture.get("competitionRound")
+	var moment: String = "Journée %d" % (int(tour) + 1) if str(fixture.get("phase", "league")) == "league" and (tour is int or tour is float) else page._dated_phase(fixture)
+	suite.text = "·  saison %s  ·  %s" % [G.season_label(app.model.meta.get("season", "—")), moment]
+	suite.tooltip_text = "%s %s" % [page._league_short(du_match), suite.text]
+
 func _joue() -> bool: return fixture.get("played", false)
+
+## Le sigle « XV » ne passe jamais seul à la ligne (espace insécable).
+static func _insecable(nom: String) -> String:
+	return nom.replace(" XV", "\u00a0XV")
 
 func _texte(parent: Node, x: float, base: float, valeur: String, taille: int, couleur: Color, poids: int, largeur: float, align := HORIZONTAL_ALIGNMENT_LEFT, nom := "") -> Label:
 	var label := D.text(parent, x, base, valeur, taille, couleur, poids, largeur, align)
@@ -213,7 +235,7 @@ func _camp(panneau: Control, club: Dictionary, cote: int) -> void:
 	var x := 188.0 if gauche else LARGEUR - 188 - 340
 	var align := HORIZONTAL_ALIGNMENT_LEFT if gauche else HORIZONTAL_ALIGNMENT_RIGHT
 	var nom := G.club_name(club)
-	var titre := _texte(panneau, x if gauche else x + 340, 118, nom.to_upper(), 46, C.IVORY, 800, 340, align, "FixtureClubName_" + nom_cote)
+	var titre := _texte(panneau, x if gauche else x + 340, 118, _insecable(nom.to_upper()), 46, C.IVORY, 800, 340, align, "FixtureClubName_" + nom_cote)
 	titre.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	D.fit_title(titre, 340, 108, 2, 20)
 	# Le blason et le nom ouvrent la fiche du club.
@@ -316,6 +338,7 @@ func _conditions(panneau: Control) -> void:
 	D.place(zone, Rect2(556, 200, LARGEUR - 1112, 58))
 	var elements: Array = []
 	var stade: String = page._venue_name(fixture)
+	if stade.is_empty() and data.get("stade") is String: stade = str(data.stade)
 	if stade.is_empty() and fixture.get("home", {}).get("stadium") is String and not bool(fixture.get("neutral", false)): stade = str(fixture.home.stadium)
 	if not stade.is_empty(): elements.append(["home", Charte.VERT_CLAIR, stade, "FixtureVenue"])
 	if data.get("meteo") is String: elements.append(["cloud", Color("9cc7ff"), str(data.meteo), "FixtureWeather"])
@@ -423,7 +446,7 @@ func _nom_court(club: Dictionary) -> String:
 ## Nom d'un club dans un duel : sur deux lignes plutôt que coupé.
 func _nom_duel(ligne: Control, x: float, pas: float, club: Dictionary, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	var nom := _nom_court(club)
-	var label := _texte(ligne, x, pas / 2.0 + 7, nom, 20, C.IVORY, 700, LARGEUR_NOM_DUEL, align)
+	var label := _texte(ligne, x, pas / 2.0 + 7, _insecable(nom), 20, C.IVORY, 700, LARGEUR_NOM_DUEL, align)
 	if _largeur(nom, 20, 700) <= LARGEUR_NOM_DUEL: return
 	D.fit_title(label, LARGEUR_NOM_DUEL, pas - 8, 2, 13)
 	label.position.y = (C.px(pas) - label.size.y) / 2.0
@@ -615,9 +638,25 @@ func _statistiques() -> void:
 
 func _colonne() -> void:
 	var y: float = page._ta_place(float(Socle.TOP)) + Socle.GAP
-	if not C.dense() and page._own_league_rows().any(func(club: Dictionary): return P.standings_open(club)): _extrait(y)
-	page._calendrier_club(BAS - 340)
+	if not C.dense() and page._own_league_rows().any(func(club: Dictionary): return P.standings_open(club)):
+		_extrait(y)
+		page._calendrier_club(BAS - 340)
+	else: _calendrier_long(y)
 	page.right_bottom = BAS
+
+## Sans extrait du classement (1280, ou aucun classement ouvert) : le calendrier du club remonte et remplit la colonne.
+func _calendrier_long(y: float) -> void:
+	page._calendrier_club(y)
+	var carte := page.get_node_or_null("CompetitionCalendarPreview") as Control
+	var a_venir: Array = page.fixtures.filter(func(f: Dictionary): return not f.get("played", false))
+	if carte == null or a_venir.size() <= 6: return
+	var places := mini(a_venir.size(), int((BAS - y - 88 - 50) / 34.0))
+	for i in range(6, places): page._calendar_row(carte, a_venir[i], 88 + i * 34, Socle.RIGHT, true)
+	carte.size.y = C.px(BAS - y)
+	var lien := carte.get_node_or_null("OpenFullCalendar") as Control
+	if lien != null: lien.position.y = C.px(BAS - y - 44)
+	for enfant: Node in carte.get_children():
+		if enfant is Label and (enfant as Label).text == "6 prochains": (enfant as Label).text = "%d prochains" % places
 
 ## Extrait du classement : les trois premiers, puis les voisins de notre club ; les deux clubs de la rencontre ressortent.
 func _extrait(y: float) -> void:

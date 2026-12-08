@@ -56,6 +56,7 @@ test('Entre deux autres clubs, rencontre jouée : score et statistiques de l’h
   assert.equal(r.pov, r0.pair[0]);
   assert.equal(r.joueurs, null);
   assert.equal(r.meteo, r0.weather ?? null);
+  assert.ok(typeof r.stade === 'string' && r.stade, 'stade du calendrier : un résultat de l’historique ne le porte pas');
   const lignes = Object.fromEntries(r.stats.map(l => [l[0], l.slice(1)]));
   assert.deepEqual(lignes.essais.slice(0, 2), r0.tries);
   assert.deepEqual(lignes.melees, [r0.stats[0].scrumsWon, r0.stats[1].scrumsWon, r0.stats[0].scrums, r0.stats[1].scrums]);
