@@ -155,11 +155,12 @@ static func poser(barre: Control, app: Control, droite: float, haut_barre: float
 ## localement) ou null ; `differe` : arrivée à la saison suivante. `ouvrir` : ouvre aussitôt la fenêtre.
 ## Prolongation : `ancien` {salaire (hebdo), saisons (déjà sous contrat, saison en cours comprise)} : sur ces saisons le
 ## joueur est déjà compté, seul l'écart de salaire s'ajoute.
-static func apres_signature(app: Control, salaire_hebdo: float, saisons: int, local: Variant, differe: bool = false, ouvrir: bool = false, ancien: Dictionary = {}) -> void:
+## `hors_plafond` (joker médical) : le joueur compte au quota, son salaire pas à la masse.
+static func apres_signature(app: Control, salaire_hebdo: float, saisons: int, local: Variant, differe: bool = false, ouvrir: bool = false, ancien: Dictionary = {}, hors_plafond: bool = false) -> void:
 	if salaire_hebdo <= 0.0 or saisons < 1 or not is_instance_valid(app.root_content): return
 	var zone := app.root_content.find_child(NOEUD, true, false) as Control
 	if zone == null: return
-	var apercu := {"annuel": salaire_hebdo * SEMAINES, "saisons": saisons, "local": local, "differe": differe,
+	var apercu := {"annuel": 0.0 if hors_plafond else salaire_hebdo * SEMAINES, "saisons": saisons, "local": local, "differe": differe,
 		"ancien": float(ancien.get("salaire", 0)) * SEMAINES, "sous_contrat": int(ancien.get("saisons", 0))}
 	_remplir(zone, app, apercu)
 	if ouvrir: _ouvrir.call_deferred(app, zone.get_child(0) as Button, "masse" if a_masse(donnees(app)) else "quota", apercu)

@@ -200,6 +200,7 @@ domains.testsPhysiques=require('./tests-physiques.cjs');
 domains.roleJoueur=require('./role-joueur.cjs');
 // Blessures survenues pendant la saison du club (compteur persisté, récap de fin de saison) : native/engine/blessures-saison.cjs.
 domains.blessuresSaison=require('./blessures-saison.cjs');
+
 // Mémoire des saisons du club (bilan, capitaine, marqueurs, affluence), relevée au passage de saison : native/engine/memoire-club.cjs.
 domains.memoireClub=require('./memoire-club.cjs');
 // Jauges plafond salarial et JIFF / EQP sur trois saisons, lecture seule (native/engine/jauges-reglement.cjs).
@@ -213,11 +214,13 @@ domains.santeLisible=require('./sante-lisible.cjs');
 // Semaine de doublon : absents et relais, arrêt, bilan de retour, crédit JIFF des 33 ; inactif sans la marque de journal
 // `semaineDoublon` (native/engine/semaine-doublon.cjs).
 domains.semaineDoublon=require('./semaine-doublon.cjs');
+// Joker médical du club du manager (native/engine/joker-medical.cjs), nouvelles carrières seulement.
+domains.jokerMedical=require('./joker-medical.cjs');
 const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
 const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands,...domains.semaineDoublon.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');
 // Prêts de pros sortants (native/engine/prets-pros.cjs) : commandes refusées hors du marqueur de journal `vPrets`.
 domains.pretsPros=require('./prets-pros.cjs');
-const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands]);
+const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands,...domains.jokerMedical.commands]);
 if(new Set(commandesPrets).size!==commandesPrets.length)throw Error('Commandes natives de domaine en double.');
 module.exports={files:allFiles,commands:commandesPrets,bootstrap};

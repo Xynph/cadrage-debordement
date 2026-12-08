@@ -921,10 +921,9 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	masse.name = "NegoMasse"
 	var w := zone.size.x
 	var ajout := int(d.ajout)
-	var semaines := int(d.semaines) if int(d.semaines) > 0 else 52
 	var plafond := float(d.saison.get("plafondSalarial", 0)) if d.saison.get("plafondSalarial") != null else 0.0
 	if d.get("plafond_jauges") != null: plafond = float(d.plafond_jauges)
-	var repere := plafond / semaines if plafond > 0 else -1.0
+	var repere := plafond / 52.0 if plafond > 0 else -1.0
 	_titre(masse, 22, 40, "Masse salariale " + G.salary_period(true), Charte.IVOIRE_2, _ft(15), w - 220)
 	_gros(masse, w - 22, 44, G.salary_amount(d.apres), Charte.IVOIRE, _ft(30), 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
 	var total := maxf(maxf(float(d.apres), float(d.masse)) * 1.08, repere * 1.04)
@@ -963,8 +962,9 @@ static func _fenetre_masse(toile: Control, d: Dictionary) -> void:
 	var tuiles: Array = [[G.salary(d.masse), "Actuelle", Charte.IVOIRE, "lock"], [("+" if int(d.ajout) >= 0 else "−") + Salary.exact(absi(int(d.ajout))), "Ce contrat", Pieces.ORANGE, "people"], [G.salary(d.apres), "Après", Pieces.BLEU, "money"]]
 	var marge: Variant = d.saison.get("margePlafond")
 	if marge is int or marge is float:
-		var semaines := int(d.semaines) if int(d.semaines) > 0 else 52
-		var apres := float(marge) - float(d.ajout) * semaines
+		# Plafond et masse des jauges réglementaires quand elles existent, pour dire la même chose que la barre.
+		if d.get("plafond_jauges") != null: marge = float(d.plafond_jauges) - float(d.masse) * 52.0
+		var apres := float(marge) - float(d.ajout) * 52.0
 		tuiles.append([G.euros(apres), "Marge plafond / an", Pieces.VERT if apres >= 0 else Pieces.ROUGE, "shield"])
 	Offre._fenetre(toile, "NegoFenetreMasse", "Masse salariale", tuiles, Pieces.BLEU)
 

@@ -16,6 +16,9 @@
 // Joueur libre (S.market, 30/11/2026) : affaire_devis_contrat {playerId, role?, cran?, prime?, clause?} (consultation),
 // affaire_contrat {playerId, salaire, saisons, role?, prime?, clause?} crée l'affaire (libre:true, clubId -1, étape 3) à la
 // première proposition ; affaire_signer {id} signe par la logique de recruit (gestion.cjs, nativeContratSigner).
+// Joker médical (joker-medical.cjs) : affaire_devis_contrat / affaire_contrat {playerId, joker: idBlessé, salaire} ouvrent
+// une affaire libre marquée `joker` (une saison, fin imposée, ni prime ni clause) ; affaire_signer passe par
+// jokerMedicalSigner (plafond, refus de l'autre club, arrivée immédiate). Sans la clé `joker`, rien ne change.
 // Montants libres (07/12/2026, écran « comme FM ») : affaire_devis_contrat accepte `salaire` (achat {id, salaire?}, libre
 // {…, salaire?}) et rend devis.salaireLibre = {salaire, a2r, masseApres, accueil:{saisons: bon|incertain|mal}, bornes:{min,
 // max, pas}}, accueil calculé comme celui des paliers ; joueur libre : `clauseMontant` (€, clauses-contrat.cjs) à la place
@@ -87,7 +90,10 @@ function factory() {
   && (a.rival === undefined || rivalValide(a.rival)) && (a.surprises === undefined || entier(a.surprises) && a.surprises >= 0 && a.surprises <= 9)
   && (a.suiviRecrue === undefined || a.sens === 'achat' && a.statut === 'conclu' && suiviValide(a.suiviRecrue))
   // Conditions de la dernière offre (clé `memoriser`) : joueur libre seulement.
-  && (a.offreGardee === undefined || a.libre === true && obj(a.offreGardee));
+  && (a.offreGardee === undefined || a.libre === true && obj(a.offreGardee))
+  // Joker médical : affaire libre marquée.
+  && (a.joker === undefined || a.libre === true && obj(a.joker) && typeof a.joker.blesseId === 'string' && date(a.joker.fin)
+   && (a.joker.origine === null || entier(a.joker.origine)) && typeof a.joker.horsPlafond === 'boolean' && (a.joker.refus === undefined || a.joker.refus === 'club'));
  const fini = x => Number.isFinite(x);
  const rivalValide = r => obj(r) && entier(r.clubId) && typeof r.nom === 'string' && r.nom.length <= 120 && ['club', 'contrat'].includes(r.etape) && ['en_lice', 'ecarte', 'gagne'].includes(r.statut)
   && (r.notre === undefined || fini(r.notre)) && (r.offre === undefined || fini(r.offre)) && (r.saisons === undefined || entier(r.saisons))
@@ -289,14 +295,15 @@ function factory() {
   return entier(fin) ? { ...accord, fin } : accord;
  }
  function ligne(a) {
-  const s = vm(), t = a.libre === true ? trouverLibre(a.playerId) : trouver(a.playerId, a.clubId), c = a.clubId >= 0 ? s.clubs[a.clubId] : null;
+  const s = vm(), t = a.joker ? trouverJoker(a) : a.libre === true ? trouverLibre(a.playerId) : trouver(a.playerId, a.clubId), c = a.clubId >= 0 ? s.clubs[a.clubId] : null;
   const fourchette = s.qualitesJoueurs?.mode === 'fourchette' && t && (!t.club || t.club.id !== s.club);
   const p = t?.p;
   const { suiviRecrue, ...publicAffaire } = a;
   const accordEnAttente = a.sens === 'achat' && a.statut === 'conclu' && !!accordDiffere(s, a, s.club);
   return { ...publicAffaire, accord: a.sens === 'vente' ? accordVenteVue(s, a) : accordAchatVue(s, a), libre: a.libre === true, etapeLibelle: libelle(a), rival: rivalVue(a),
    ...(accordEnAttente ? { accordEnAttente } : {}),
-   ...(a.sens === 'achat' && a.statut === 'conclu' ? { bilan: bilanVue(s, a, suiviRecrue) } : {}),
+   ...(a.sens === 'achat' && a.statut === 'conclu' && !a.joker ? { bilan: bilanVue(s, a, suiviRecrue) } : {}),
+   ...(a.joker ? { joker: { ...a.joker, origineNom: a.joker.origine === null ? null : s.clubs[a.joker.origine]?.name ?? null } } : {}),
    joueur: { id: a.playerId, nom: p?.name ?? a.nom ?? '', poste: p?.pos ?? a.poste ?? '', age: p?.age ?? a.age ?? null, note: p && !fourchette ? Math.round(Number(p.rating) || 0) : null, contratFin: p?.contractEnd ?? null },
    club: { ...a.club, id: a.clubId, nom: c?.name ?? '', classement: c ? classement(s, c) : null } };
  }
@@ -503,7 +510,9 @@ function factory() {
  }
  // Devis par joueur libre ({playerId}) ou affaire libre ({id}) : devisLibre ; sinon l'achat entre clubs, inchangé.
  const demandeLibre = p => typeof p.playerId === 'string' && p.id === undefined || typeof p.id === 'string' && etat(false).affaires[p.id]?.libre === true;
+ const demandeJoker = p => p.joker !== undefined || typeof p.id === 'string' && !!etat(false).affaires[p.id]?.joker;
  function devisContrat(p) {
+  if (demandeJoker(p)) return devisJoker(p);
   if (demandeLibre(p)) return devisLibre(p);
   // Clé facultative `salaire` (07/12/2026) : accueil estimé d'un salaire libre, calculé comme celui des paliers.
   if (Object.keys(p).some(k => k !== 'id' && k !== 'salaire') || typeof p.id !== 'string') fail('affaire invalide');
@@ -544,6 +553,7 @@ function factory() {
   return REACTIONS[Math.max(ecart, HUMEUR_NIVEAU[humeur] ?? 0)];
  }
  function contrat(p) {
+  if (demandeJoker(p)) return contratJoker(p);
   if (demandeLibre(p)) return contratLibre(p);
   if (Object.keys(p).length !== 3 || typeof p.id !== 'string' || !entier(p.salaire) || p.salaire < 1000 || p.salaire > 100000 || ![1, 2, 3].includes(p.saisons)) fail('proposition de contrat invalide');
   const s = vm(), e = etat(true), a = affaireContrat(p.id, 3), t = trouver(a.playerId, a.clubId);
@@ -617,11 +627,11 @@ function factory() {
   try { return o.role && typeof roleContratAvec === 'function' ? roleContratAvec(pl, o.role, fn) : fn(); }
   finally { if (extras && typeof clausesFin === 'function') clausesFin(); }
  }
- const libreOuverte = (e, id) => Object.values(e.affaires).find(a => a.libre === true && a.playerId === id && a.statut === 'a_traiter' && !perimee(a, vm())) || null;
+ const libreOuverte = (e, id) => Object.values(e.affaires).find(a => a.libre === true && !a.joker && a.playerId === id && a.statut === 'a_traiter' && !perimee(a, vm())) || null;
  // Rupture avec l'agent (« coupe court ») : joueur fermé jusqu'à la journée suivante, par l'affaire ou par l'ancienne négociation.
  function fermeLibre(id) {
   const s = vm(), j = journee(s);
-  if (Object.values(etat(false).affaires).some(a => a.libre === true && a.playerId === id && a.statut === 'refuse' && a.journee === j)) return true;
+  if (Object.values(etat(false).affaires).some(a => a.libre === true && a.playerId === id && a.statut === 'refuse' && a.joker?.refus !== 'club' && a.journee === j)) return true;
   const t = typeof talkKey === 'function' ? s.economy?.talks?.[talkKey(id, 'recruit')] : null;
   return !!t && (t.status === 'withdrawn' || t.status === 'counter' && t.attempts >= 3);
  }
@@ -731,6 +741,98 @@ function factory() {
   if (p.memoriser === true) a.offreGardee = { ...o };
   return reponse(a);
  }
+ // ------------------------------------------------------------------ joker médical : affaire libre marquée `joker`
+ // Le joueur est sans club ou sous contrat ailleurs ; un salaire, jusqu'à une date imposée. Droit, plafond, quota de non
+ // formés et réponse de l'autre club : joker-medical.cjs.
+ function trouverJoker(a) {
+  const t = trouver(a.playerId, a.joker.origine ?? undefined);
+  if (t) return t;
+  const p = vm().economy?.freeAgents?.find(x => x.id === a.playerId);
+  return p ? { p, club: null } : null;
+ }
+ const jokerConditions = (playerId, blesseId, salaire) => typeof jokerMedicalConditions === 'function' ? jokerMedicalConditions(playerId, blesseId, salaire) : null;
+ const jokerOuverte = (e, id, blesseId) => Object.values(e.affaires).find(a => a.joker?.blesseId === blesseId && a.playerId === id && a.statut === 'a_traiter' && !perimee(a, vm())) || null;
+ function cibleJoker(p, cles) {
+  if (Object.keys(p).some(k => !cles.includes(k))) fail('affaire invalide');
+  let a;
+  if (p.id !== undefined) {
+   a = etat(false).affaires[p.id];
+   if (!a?.joker || p.playerId !== undefined && p.playerId !== a.playerId || p.joker !== undefined && p.joker !== a.joker.blesseId) fail('affaire inconnue');
+   if (a.statut !== 'a_traiter' || perimee(a, vm()) || a.etape !== 3) fail('cette étape n’est pas ouverte');
+  } else {
+   if (typeof p.playerId !== 'string' || typeof p.joker !== 'string') fail('affaire invalide');
+   a = jokerOuverte(etat(false), p.playerId, p.joker);
+   if (a && a.etape !== 3) fail('un accord est déjà trouvé avec l’agent');
+  }
+  const playerId = a ? a.playerId : p.playerId, blesseId = a ? a.joker.blesseId : p.joker;
+  const c = jokerConditions(playerId, blesseId);
+  if (!c) fail('joker médical indisponible');
+  return { a, playerId, blesseId, c };
+ }
+ // Demande de l'agent (celle de la liste des candidats) et minimum caché, jamais au-dessus de la demande.
+ function salairesJoker(c, playerId) {
+  const bas = Math.round(c.demande * .93 / 100) * 100;
+  const min = typeof tonAgentSeuilAffaire === 'function' ? tonAgentSeuilAffaire(bas, playerId) : bas;
+  return { ask: c.demande, min: Math.max(c.plancher, Math.min(c.demande, min)) };
+ }
+ function devisJoker(p) {
+  if (p.salaire !== undefined && !salaireDevisValide(p.salaire, plancherLibre())) fail('salaire invalide');
+  const s = vm(), { a, playerId, blesseId, c } = cibleJoker(p, ['id', 'playerId', 'joker', 'salaire']);
+  const G = R().agent, { ask, min } = salairesJoker(c, playerId), estime = min * (1 + bruit(s, 'contrat:' + playerId + ':1'));
+  const ferme = fermeLibre(playerId) ? [{ code: 'ferme', raison: 'Le joueur ne négociera plus avant la prochaine journée.' }] : [];
+  const refus = [...ferme, ...(c.blocage ? [c.blocage] : [])];
+  const actuelle = masse();
+  // Hors plafond ou A2R à ce salaire précis (le reste est dans `refus`).
+  const palier = w => ({ salaire: w, a2r: !c.blocage && !!jokerConditions(playerId, blesseId, w)?.blocage, masseApres: actuelle + w,
+   accueil: { 1: w / estime >= G.accueil.bon ? 'bon' : w / estime >= G.accueil.incertain ? 'incertain' : 'mal' } });
+  const vu = new Set(), paliers = G.paliers.map(r => Math.max(c.plancher, arrondi(ask * r, G.arrondi))).filter(f => !vu.has(f) && vu.add(f));
+  const demande = a?.agent.demande || { salaire: ask, saisons: 1 };
+  return { devis: { id: a ? a.id : null, libre: true, playerId, joueur: { nom: c.nom, poste: c.poste, age: c.age },
+   joker: { blesseId, fin: c.fin ?? a?.joker.fin ?? null, origine: c.origineId, origineNom: c.origineNom, horsPlafond: c.horsPlafond },
+   agent: { nom: typeof tonAgentNom === 'function' ? tonAgentNom(playerId) : 'L’agent', demande, saisonsVoulues: 1 },
+   demandes: { 1: demande.salaire }, saisons: [1], durees: { 1: { prime: 0, refus } }, paliers: paliers.map(palier),
+   masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, prime: 0, indemnite: 0, refus, options: {},
+   propositions: a ? { ...a.propositions } : { n: 0, max: R().propositionsMax },
+   ...(p.salaire !== undefined ? { salaireLibre: { ...palier(p.salaire), bornes: salaireBornes(c.plancher) } } : {}) } };
+ }
+ function contratJoker(p) {
+  const s = vm(), e = etat(true);
+  expirer(e);
+  const cible = cibleJoker(p, ['id', 'playerId', 'joker', 'salaire', 'saisons']);
+  const { playerId, blesseId, c } = cible, max = R().propositionsMax;
+  let a = cible.a;
+  if (!entier(p.salaire) || p.salaire < c.plancher || p.salaire > SALAIRE_MAX || p.saisons !== 1) fail('proposition de contrat invalide');
+  if (a && a.propositions.n >= max) fail('trois propositions déjà faites');
+  if (fermeLibre(playerId)) throw Error('Le joueur ne négociera plus avant la prochaine journée.');
+  const blocage = jokerConditions(playerId, blesseId, p.salaire).blocage;
+  if (blocage) throw Error(blocage.raison);
+  if (!a) {
+   const nid = 'a' + e.suivant++;
+   a = e.affaires[nid] = { id: nid, sens: 'achat', libre: true, playerId, clubId: -1, etape: 3, statut: 'a_traiter', ouverteJour: jourEcritA(), journee: journee(s), echeanceJour: null, reponseJour: null, echanges: [],
+    propositions: { n: 0, max }, reaction: null, club: { demandeMin: null }, agent: { demande: null }, accord: null, nom: c.nom, poste: c.poste, age: c.age, indemnite: 0, contrat: null,
+    joker: { blesseId, fin: c.fin, origine: c.origineId, horsPlafond: c.horsPlafond } };
+   purger(e);
+  }
+  const { ask, min } = salairesJoker(c, playerId);
+  repondreAgent(s, a, trouverJoker(a).p, p, ask, min, () => {
+   const v = budgetVue();
+   return { indemnite: 0, salaire: p.salaire, saisons: 1, arrivee: 'immediate', budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: masse() + p.salaire };
+  });
+  return reponse(a);
+ }
+ function signerJoker(p) {
+  const a = etat(false).affaires[p.id];
+  if (a.statut !== 'a_traiter' || perimee(a, vm()) || a.etape !== 4 || !a.contrat) fail('cette étape n’est pas ouverte');
+  if (typeof jokerMedicalSigner !== 'function') fail('signature indisponible');
+  const res = jokerMedicalSigner({ playerId: a.playerId, blesseId: a.joker.blesseId, salary: a.contrat.salaire }, { salaireConvenu: true });
+  const signe = res.jokerMedical.status === 'signe';
+  ouvrirEchange(a, signe ? { de: 'nous', kind: 'signature', montant: 0, unite: 'eur', verdict: 'ok', delta: null }
+   : { de: 'club', kind: 'refus', montant: 0, unite: 'eur', verdict: null });
+  a.statut = signe ? 'conclu' : 'refuse';
+  if (signe) { a.accord = { ...a.accord, masseApres: masse() }; a.conclu = jourEcritA(); }
+  else a.joker.refus = 'club';
+  return reponse(a, res);
+ }
  // Bilan du dossier : photographie prise avant que l'effectif ne change, puis lecture des feuilles terminées.
  const recrueDuClub = (s, club, id) => s.clubs[club]?.players.find(p => p.id === id);
  const marqueEntree = p => [p?.joinedSeason, p?.joinedRound].every(nombre) ? [p.joinedSeason, p.joinedRound] : null;
@@ -827,6 +929,7 @@ function factory() {
  // ------------------------------------------------------------------ signature et abandon
  function signer(p) {
   if (Object.keys(p).length !== 1 || typeof p.id !== 'string') fail('affaire invalide');
+  if (etat(false).affaires[p.id]?.joker) return signerJoker(p);
   if (etat(false).affaires[p.id]?.libre === true) return signerLibre(p);
   const s = vm(), a = affaireContrat(p.id, 4);
   if (!a.contrat || !entier(a.indemnite)) fail('accord incomplet');
@@ -919,7 +1022,7 @@ function factory() {
  // Joueur libre : gabarit sans vendeur (club-mail.json, affaire_signature_libre), prime à la signature.
  function courriersLibres(s) {
   if (!s?.worldMode || !etatValide(s.affairesTransferts)) return [];
-  return Object.values(s.affairesTransferts.affaires).filter(a => a.libre === true && a.statut === 'conclu')
+  return Object.values(s.affairesTransferts.affaires).filter(a => a.libre === true && !a.joker && a.statut === 'conclu')
    .map(a => ({ key: 'sig:' + a.id, player: a.playerId, affaire: a.id, vars: { joueur: a.nom || '', montant: euros(a.indemnite || 0) } }));
  }
  // Courrier « [joueur] rejoint [rival] » (club-mail.json, affaire_perdue) : sans montant du rival. Perte constatée à

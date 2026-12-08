@@ -199,6 +199,8 @@ func _needs() -> void:
 
 func _tabs() -> void:
 	var x := 0.0
+	# Sur la page du joker médical, la rangée d'onglets monte sous les compteurs (ni besoins ni sources).
+	var y_onglets := 154.0 if tab == Joker.ONGLET else 266.0
 	for i in TABS.size():
 		var id := "MarketFollowed" if i == 2 else "MarketTab" + str(i)
 		var libelle: String = TABS[i]
@@ -233,8 +235,10 @@ func _tabs() -> void:
 			state.focus = "MarketSearch" if i == 1 else id
 			app._render(false))
 		add_child(bouton)
-		D.place(bouton, Rect2(x, 266 - h_onglet / 2.0, largeur, h_onglet))
+		D.place(bouton, Rect2(x, y_onglets - h_onglet / 2.0, largeur, h_onglet))
 		x += largeur + 8
+	if Joker.disponible(app.model): x = _onglet_joker(x, y_onglets)
+	if tab == Joker.ONGLET: return
 	# Sources : le marché des joueurs et la relève (décision D7, accord de Léo via le directeur, 30/11) sont deux sources
 	# de ce tableau ; les autres clubs restent un écran à part.
 	var droite := float(WIDTH) - 8.0
@@ -291,3 +295,29 @@ func _tabs() -> void:
 		bouton.tooltip_text = str(lien[6])
 		bouton.accessibility_name = "%s · %s" % [str(lien[6]), str(lien[1])]
 		limite -= largeur_lien + 8
+
+## Cinquième onglet, avec le nombre d'absents à remplacer.
+func _onglet_joker(x: float, y: float) -> float:
+	var n := Joker.a_pourvoir(app.model)
+	var libelle := "✚  Joker médical" + ("  %d" % n if n > 0 else "")
+	var choisi := tab == Joker.ONGLET
+	var largeur := Kit.largeur(libelle, 19) + 48
+	var bouton := Button.new()
+	bouton.name = "MarketTabJoker"
+	bouton.text = libelle
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
+	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+	var h := C.reach(44.0)
+	D.tab_state(bouton, Vector2(largeur, h), choisi, "")
+	bouton.icon = null
+	if not choisi and n > 0:
+		for etat: String in ["font_color", "font_hover_color", "font_focus_color"]: bouton.add_theme_color_override(etat, Joker.ROUGE.lightened(.2))
+	bouton.toggle_mode = true
+	bouton.button_pressed = choisi
+	bouton.pressed.connect(func():
+		Joker.preparer(app, str(state.get("joker_blesse", "")))
+		app._render(false))
+	add_child(bouton)
+	D.place(bouton, Rect2(x, y - h / 2.0, largeur, h))
+	return x + largeur + 8

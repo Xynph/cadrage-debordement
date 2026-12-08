@@ -14,7 +14,7 @@ const CATEGORY := {"infirmerie":"Médical", "commotion":"Médical", "tests":"Mé
 ## « fiche » sont des vues préparées (Effectif filtré, fiche d'un joueur).
 const ROUTES := ["Composition", "Effectif", "Classements", "Recrutement", "Préparation", "Vestiaire", "Presse", "Club", "Finances", "Formation", "Calendrier", "Réception", "Bureau"]
 ## « ventes » : Recrutement, offres reçues ouvertes (ui/player_sales_view.gd).
-const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "ventes":"Offres reçues", "affaire":"Affaire de transfert"}
+const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical"}
 ## « prolongation » : un autre club approche un joueur en fin de contrat (calendrier-mutations.cjs) ; le lien ouvre sa
 ## fiche sur l'onglet Contrat pour lui proposer une prolongation.
 const PROLONGATION := "Proposer une prolongation"
@@ -94,7 +94,7 @@ static func route_of(ecran: String) -> String:
 	if ecran == "Plan de jeu": return ecran
 	# Tests de reprise du médecin : sous-page de l'avant-match.
 	if ecran == "tests": return "Match"
-	if ecran == "fiche" or ecran == "ventes" or ecran == "prolongation" or ecran == "affaire": return "Recrutement"
+	if ecran == "fiche" or ecran == "ventes" or ecran == "prolongation" or ecran == "affaire" or ecran == "joker": return "Recrutement"
 	return ecran if ecran in ROUTES else "Bureau"
 
 ## Prépare l'écran utile (filtres de l'effectif) et rend la route à ouvrir ; "" si une fiche de joueur a été ouverte.
@@ -109,6 +109,10 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			return ""
 		return "Recrutement"
 	match ecran:
+		"joker":
+			# Courrier du médecin : onglet « Joker médical » du Recrutement, sur ce blessé.
+			load("res://ui/immersive08/joker_medical_page.gd").preparer(app, joueur)
+			return "Recrutement"
 		"infirmerie", "contrats":
 			var roster := U.defaults()
 			if ecran == "infirmerie": roster.available = "Blessés"
