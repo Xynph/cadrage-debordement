@@ -329,13 +329,16 @@ static func _famille(person: Dictionary) -> String:
 	var i := court.find(". ")
 	return court.substr(i + 2) if i > 0 else court
 
+static func _place_info() -> float:
+	return (maxf(14.0, C.px(18)) + 8.0) / C.density
+
 static func _nom(app: Control, parent: Control, x: float, centre: float, largeur: float, person: Dictionary, nom: String, couleur: Color = Charte.IVOIRE) -> void:
 	if person.is_empty():
 		D.text(parent, x, centre + 6, "—", 18, Charte.IVOIRE_3, 600, 30, HORIZONTAL_ALIGNMENT_LEFT, true)
 		return
 	var texte := _nom_court(person)
 	# Place du (i) gardée après le nom.
-	var libre := largeur - (maxf(14.0, C.px(18)) + 8.0) / C.density
+	var libre := largeur - _place_info()
 	if Kit.largeur(texte, 18) > libre: texte = _famille(person)
 	Kit.nom(app, parent, Rect2(x, centre - 15, minf(libre, Kit.largeur(texte, 18) + 6), 30), texte, str(person.get("id", "")), nom, couleur, 18)
 
@@ -399,7 +402,8 @@ static func build(app: Control, page: Control) -> void:
 	var x := 20.0
 	var rang := 0
 	for banc in hors:
-		var w := 128.0 + Kit.largeur(_nom_court(Selection.occupant(app.model, 15 + banc)), 18)
+		# Numéro et portrait, nom entier avec son (i), puis la note.
+		var w := 148.0 + Kit.largeur(_nom_court(Selection.occupant(app.model, 15 + banc)), 18) + _place_info()
 		if x > 20.0 and x + w > PANNEAUX_L - 20:
 			x = 20.0
 			rang += 1
@@ -619,7 +623,7 @@ static func _pied(app: Control, page: Control, rect: Rect2, vagues: Array, hors:
 		_brancher(app, puce, banc, cible)
 		_numero(puce, 8, 8, 16 + banc, Charte.IVOIRE)
 		_portrait(puce, person, 58, 4, 34, Color("dfe6dc"))
-		_nom(app, puce, 98, 21, places[k].size.x - 136, person, "FinisseursNomHors%d" % banc)
+		_nom(app, puce, 98, 21, places[k].size.x - 142, person, "FinisseursNomHors%d" % banc)
 		_niveau(app, puce, places[k].size.x - 36, 21, person, -1, "FinisseursNivHors%d" % banc)
 		puce.accessibility_name = "n° %d %s, hors vagues" % [16 + banc, str(person.get("name", ""))]
 		_marques(app, puce, places[k].size, banc, cible)

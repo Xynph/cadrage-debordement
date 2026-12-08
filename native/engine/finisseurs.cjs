@@ -106,7 +106,9 @@ function factory(){
   return 'base';
  }
  const vagues=(l,plan=planActif(l))=>l.finisseurs.plans[plan]||l.finisseurs.plans.base;
- const minuteDe=(l,i,w)=>Math.min(MAX+RETARD,w.minute+(l.finisseurs.retards[i]||0));
+ // Le suivi d'une vague est propre à son plan : la vague 1 « mené » reste à jouer après la vague 1 « de base ».
+ const cle=(plan,i)=>plan+':'+i;
+ const minuteDe=(l,k,w)=>Math.min(MAX+RETARD,w.minute+(l.finisseurs.retards[k]||0));
  const joueur=(l,id)=>id?matchPlayer(l,l.userSide,id):null;
  function condition(l,w,lignes){
   const u=l.userSide,marge=l.score[u]-l.score[1-u];
@@ -133,7 +135,7 @@ function factory(){
   for(const x of lignesDe(l,w).filter(x=>x.possible)){
    try{const r=CDMatchArrets.ajouter(l,{type:'remplacement',slot:x.slot,inId:x.inId},'staff');if(!r.annule&&r.applique!==false)ids.push(x.inId);}catch(e){}
   }
-  if(ids.length)f.lancees[i]={plan,ids};
+  if(ids.length)f.lancees[cle(plan,i)]={plan,i,ids};
   return ids.length;
  }
  // Avant d'appliquer la file : les vagues dues partent.
@@ -143,7 +145,8 @@ function factory(){
   if(deleg&&!f.personnel)return;
   const plan=planActif(l),m=matchMinute(l);
   vagues(l,plan).forEach((w,i)=>{
-   if(f.lancees[i]||f.faites[i]||f.annulees.includes(i)||m<minuteDe(l,i,w))return;
+   const k=cle(plan,i);
+   if(f.lancees[k]||f.faites[k]||f.annulees.includes(k)||m<minuteDe(l,k,w))return;
    if(f.demander&&!deleg)return;
    const lignes=lignesDe(l,w).filter(x=>x.possible);
    if(lignes.length&&condition(l,w,lignes))lancer(l,i,w,plan);
@@ -158,64 +161,68 @@ function factory(){
  function apres(l){
   if(!l?.finisseurs||!(l.userSide>=0))return;
   const f=l.finisseurs,u=l.userSide;
-  for(const [i,v] of Object.entries(f.lancees)){
-   if(f.faites[i])continue;
+  for(const [k,v] of Object.entries(f.lancees)){
+   if(f.faites[k])continue;
    const entres=(l.subs||[]).filter(s=>s.side===u&&v.ids.includes(s.in));
-   if(entres.length)f.faites[i]={...releve(l),plan:v.plan,ids:entres.map(s=>s.in)};
-   else if(!file(l).some(e=>e.type==='remplacement'&&v.ids.includes(e.inId))){delete f.lancees[i];if(!f.annulees.includes(Number(i)))f.annulees.push(Number(i));}
+   if(entres.length)f.faites[k]={...releve(l),plan:v.plan,i:v.i,ids:entres.map(s=>s.in)};
+   else if(!file(l).some(e=>e.type==='remplacement'&&v.ids.includes(e.inId))){delete f.lancees[k];if(!f.annulees.includes(k))f.annulees.push(k);}
   }
  }
- function retirerFile(l,i){
-  const f=l.finisseurs,v=f.lancees[i];if(!v||f.faites[i])return;
+ function retirerFile(l,k){
+  const f=l.finisseurs,v=f.lancees[k];if(!v||f.faites[k])return;
   for(const e of file(l).slice())if(e.type==='remplacement'&&e.auteur==='staff'&&v.ids.includes(e.inId))CDMatchArrets.retirer(l,e.cle);
-  delete f.lancees[i];
+  delete f.lancees[k];
  }
- function etatVague(l,i,w,lignes){
+ // Tous ses finisseurs déjà sur le terrain (par un autre plan ou le manager) : la vague est faite.
+ const rentree=lignes=>lignes.length>0&&lignes.every(x=>x.entre!==null);
+ function etatVague(l,k,w,lignes){
   const f=l.finisseurs;
-  if(f.faites[i])return 'faite';
-  if(f.annulees.includes(i))return 'annulee';
-  if(f.lancees[i])return 'file';
+  if(f.faites[k]||rentree(lignes))return 'faite';
+  if(f.annulees.includes(k))return 'annulee';
+  if(f.lancees[k])return 'file';
   const jouables=lignes.filter(x=>x.possible);
   if(!jouables.length)return 'impossible';
-  if(matchMinute(l)<minuteDe(l,i,w))return 'prete';
+  if(matchMinute(l)<minuteDe(l,k,w))return 'prete';
   if(!condition(l,w,jouables))return 'attend';
   return f.demander?'propose':'prete';
  }
  // Bilan par vague : écarts entre le relevé d'entrée de chaque vague et le suivant (puis la fin).
  function bilan(l,list){
-  const faites=Object.entries(l.finisseurs.faites).map(([i,v])=>({i:Number(i),...v})).sort((a,b)=>a.minute-b.minute||a.i-b.i);
+  const faites=Object.entries(l.finisseurs.faites).map(([k,v])=>({k,...v})).sort((a,b)=>a.minute-b.minute||a.i-b.i);
   if(!faites.length)return [];
   const zero={minute:0,score:[0,0],essais:[0,0],melees:[0,0],penalites:0,territoire:[0,0]},bornes=[zero];
   for(const v of faites){const dernier=bornes[bornes.length-1];if(dernier.vague!==undefined&&dernier.minute===v.minute){dernier.vagues.push(v.i);continue;}bornes.push({...v,vague:v.i,vagues:[v.i]});}
   bornes.push(releve(l));
   const u=l.userSide;
-  return bornes.slice(0,-1).map((a,k)=>{
-   const b=bornes[k+1],terr=b.territoire[0]-a.territoire[0],total=terr+b.territoire[1]-a.territoire[1];
+  return bornes.slice(0,-1).map((a,n)=>{
+   const b=bornes[n+1],terr=b.territoire[0]-a.territoire[0],total=terr+b.territoire[1]-a.territoire[1];
    const i=a.vague??null,w=i===null?null:(l.finisseurs.plans[a.plan]||list)[i];
-   return {de:a.minute,a:b.minute,vague:i,nom:w?nomVague(w.lignes):'',score:[0,1].map(s=>b.score[s]-a.score[s]),essais:b.essais[u]-a.essais[u],
+   return {de:a.minute,a:b.minute,cle:a.k??null,vague:i,nom:w?nomVague(w.lignes):'',score:[0,1].map(s=>b.score[s]-a.score[s]),essais:b.essais[u]-a.essais[u],
     melees:[b.melees[0]-a.melees[0],b.melees[1]-a.melees[1]],penalites:b.penalites-a.penalites,occupation:total>0?Math.round(100*terr/total):50};
-  });
+  }).filter(t=>t.vague!==null||t.a>t.de||t.score[0]+t.score[1]>0);
  }
  function live(l){
   if(!l?.finisseurs||!(l.userSide>=0))return {};
   const f=l.finisseurs,u=l.userSide,sh=l.sheets[u],plan=planActif(l),list=vagues(l,plan);
   const details=list.map((w,i)=>{
-   const faite=f.faites[i],source=faite?(f.plans[faite.plan]||f.plans.base)[i]:w;
-   const lignes=lignesDe(l,source).map(x=>{const entree=(l.subs||[]).find(s=>s.side===u&&s.in===x.inId);return {...x,entre:entree?entree.minute:null};});
-   return {i,nom:nomVague(source.lignes),minute:faite?faite.minute:minuteDe(l,i,w),quand:source.quand,etat:l.finished&&!faite?'annulee':etatVague(l,i,source,lignes),lignes};
+   const k=cle(plan,i),faite=f.faites[k];
+   const lignes=lignesDe(l,w).map(x=>{const entree=(l.subs||[]).find(s=>s.side===u&&s.in===x.inId);return {...x,entre:entree?entree.minute:null};});
+   const dejaLa=rentree(lignes);
+   return {i,nom:nomVague(w.lignes),minute:faite?faite.minute:dejaLa?Math.max(...lignes.map(x=>x.entre)):minuteDe(l,k,w),quand:w.quand,
+    etat:l.finished&&!faite&&!dejaLa?'annulee':etatVague(l,k,w,lignes),lignes};
   });
   const tranches=bilan(l,list),premiere=tranches.find(t=>t.vague!==null);
   let depuis=null;
   if(premiere){
-   const v=f.faites[premiere.vague],r=releve(l),terr=r.territoire[0]-v.territoire[0],total=terr+r.territoire[1]-v.territoire[1];
+   const v=f.faites[premiere.cle],r=releve(l),terr=r.territoire[0]-v.territoire[0],total=terr+r.territoire[1]-v.territoire[1];
    depuis={vague:premiere.vague,minute:v.minute,points:[0,1].map(s=>r.score[s]-v.score[s]),melees:[r.melees[0]-v.melees[0],r.melees[1]-v.melees[1]],penalites:r.penalites-v.penalites,occupation:total>0?Math.round(100*terr/total):50};
   }
   // Tous les remplaçants entrés (vagues, blessures, choix du manager).
   const entres=[],vus=new Set(sh.initial);
   for(const s of l.subs||[]){
    if(s.side!==u||vus.has(s.in))continue;vus.add(s.in);
-   const trouve=Object.entries(f.faites).find(([,v])=>v.ids.includes(s.in));
-   entres.push({id:s.in,minute:s.minute,vague:trouve?Number(trouve[0]):null,nom:trouve?details[Number(trouve[0])]?.nom||'':''});
+   const v=Object.values(f.faites).find(x=>x.ids.includes(s.in));
+   entres.push({id:s.in,minute:s.minute,vague:v?v.i:null,nom:v?nomVague(vagues(l,v.plan)[v.i].lignes):''});
   }
   const propose=l.finished?null:details.find(v=>v.etat==='propose')?.i??null;
   return {finisseurs:{plan,force:f.force,demander:f.demander,plans:Object.fromEntries(PLANS.map(k=>[k,k==='base'||!!f.plans[k]])),
@@ -230,15 +237,16 @@ function factory(){
    f.force=payload.plan;return {finisseurs:{plan:planActif(l)}};}
   if(a==='demander'){check(typeof payload.valeur==='boolean','Réglage invalide.');f.demander=payload.valeur;return {finisseurs:{demander:f.demander}};}
   const plan=planActif(l),i=payload.vague,w=vagues(l,plan)[i];
-  check(entier(i,0,MAX_VAGUES-1)&&!!w&&!f.faites[i],'Vague indisponible.');
+  const k=cle(plan,i);
+  check(entier(i,0,MAX_VAGUES-1)&&!!w&&!f.faites[k],'Vague indisponible.');
   if(a==='lancer'){
-   f.annulees=f.annulees.filter(x=>x!==i);retirerFile(l,i);
+   f.annulees=f.annulees.filter(x=>x!==k);retirerFile(l,k);
    check(lancer(l,i,w,plan)>0,'Aucun changement possible dans cette vague.');
    apres(l);return {finisseurs:{lancee:i}};
   }
-  if(a==='retarder'){retirerFile(l,i);f.retards[i]=Math.min(60,Math.max(f.retards[i]||0,matchMinute(l)-w.minute)+RETARD);return {finisseurs:{retardee:i,minute:minuteDe(l,i,w)}};}
+  if(a==='retarder'){retirerFile(l,k);f.retards[k]=Math.min(60,Math.max(f.retards[k]||0,matchMinute(l)-w.minute)+RETARD);return {finisseurs:{retardee:i,minute:minuteDe(l,k,w)}};}
   check(a==='annuler','Action de finisseurs inconnue.');
-  retirerFile(l,i);if(!f.annulees.includes(i))f.annulees.push(i);
+  retirerFile(l,k);if(!f.annulees.includes(k))f.annulees.push(k);
   return {finisseurs:{annulee:i}};
  }
  function executePlan(payload){
