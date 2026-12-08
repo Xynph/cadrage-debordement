@@ -24,7 +24,7 @@ const PLACES := {1: Vector2(.17, .055), 2: Vector2(.5, .055), 3: Vector2(.83, .0
 	6: Vector2(.13, .277), 7: Vector2(.87, .277), 8: Vector2(.5, .305), 9: Vector2(.5, .417), 10: Vector2(.3, .53),
 	12: Vector2(.44, .642), 13: Vector2(.66, .756), 11: Vector2(.13, .745), 14: Vector2(.87, .625), 15: Vector2(.5, .878)}
 const ROND := 46.0
-const PLAQUE := Vector2(176, 30)
+const PLAQUE := Vector2(204, 30)
 
 static func construire(fiche: Control) -> void:
 	var zone: Control = fiche.workspace
@@ -106,6 +106,15 @@ static func _contour_dore(bouton: Button) -> void:
 
 # ---- Leur XV -----------------------------------------------------------------------------------
 
+## Joueur au maillot : [id, titularisations à ce maillot] ou [] (vide). « Habituel » est le XV type de la fiche (un joueur
+## n'y occupe qu'un maillot, comme l'onglet « XV type ») ; les autres compositions viennent du rapport.
+static func _au_maillot(etat: Dictionary, index: int, mode: String) -> Array:
+	var type: Variant = etat.fiche.data.get("xv")
+	var cases: Array = type.get("slots", []) if type is Dictionary else []
+	if mode != "habituel" or index >= cases.size(): return Calc._au_maillot(etat, index, mode)
+	var case: Dictionary = cases[index]
+	return [str(case.id), int(case.get("starts", 0))] if case.get("id") != null else []
+
 ## Compositions disponibles : sans feuille de match, seul le XV probable existe (aucune pastille morte).
 static func _modes(etat: Dictionary) -> Array:
 	var disponibles := []
@@ -170,7 +179,7 @@ static func _remplir_xv(etat: Dictionary, contenu: Control) -> void:
 	var maillots: Array = etat.rapport.get("maillots", [])
 	for numero: int in PLACES.keys():
 		var centre: Vector2 = terrain.position + terrain.size * (PLACES[numero] as Vector2)
-		var choix: Array = Calc._au_maillot(etat, numero - 1, courant)
+		var choix: Array = _au_maillot(etat, numero - 1, courant)
 		var titul := int(choix[1]) if not choix.is_empty() else 0
 		# Le moteur ne garde que les trois titulaires les plus fréquents du maillot : au-delà, la part est inconnue.
 		var inconnue: bool = titul == 0 and courant != "habituel" and numero - 1 < maillots.size() and (maillots[numero - 1] as Array).size() >= 3
@@ -194,7 +203,10 @@ static func _remplir_xv(etat: Dictionary, contenu: Control) -> void:
 		if not joueur.is_empty():
 			# Le nom mène à la fiche du joueur, comme dans l'effectif du club.
 			var lien: Control = etat.fiche._player_link(plaque, Rect2(2, 0, place_nom, PLAQUE.y), joueur, 15, "RapportAdverseNom%d" % numero)
-			var court := Calc._couper(nom.to_upper(), 15, place_nom - 10.0)
+			# Nom trop long pour la plaque : le nom de famille seul avant de le couper.
+			var court := nom.to_upper()
+			if R.largeur(court, 15) > place_nom - 8.0 and court.find(" ") > 0: court = court.substr(court.find(" ") + 1)
+			court = Calc._couper(court, 15, place_nom - 8.0)
 			if lien is Button: (lien as Button).text = court
 			else: (lien as Label).text = court
 			if lien.tooltip_text.is_empty(): lien.tooltip_text = str(joueur.get("name", ""))
@@ -249,8 +261,8 @@ static func _zones(etat: Dictionary, zone: Control) -> void:
 	var x := 24.0
 	for code: String in ["j", "b", "m"]:
 		var origine: Array = Calc.ORIGINES[code]
-		var trait := D.rect(panneau, Rect2(x, 75, 22, 8), origine[1], 3)
-		trait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tiret := D.rect(panneau, Rect2(x, 75, 22, 8), origine[1], 3)
+		tiret.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var libelle := str(origine[0]).to_upper()
 		D.text(panneau, x + 30, 86, libelle, 18, Charte.IVOIRE_2, 700, R.largeur(libelle, 18) + 4.0)
 		x += 30.0 + R.largeur(libelle, 18) + 30.0
@@ -290,6 +302,7 @@ static func _bande(etat: Dictionary, panneau: Panel, haut: float, pour: bool) ->
 		voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var bouton: Button = page._zone(panneau, Rect2(gauche, y, large - 2, hauteur), Calc._fenetre_essais.bind(etat, Calc._filtre_zone(essais, i), "%s · %s" % ["Marqués" if pour else "Encaissés", Calc.ZONES[i][0]]), "RapportAdverseZone%s%d" % ["Pour" if pour else "Contre", i], "%d essai%s · %s" % [n, "s" if n > 1 else "", Calc.ZONES[i][0]])
 		Calc._survol_clair(page, bouton)
+		bouton.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
 		bouton.disabled = not suivi
 		var chiffre := D.text(panneau, gauche + large / 2.0, y + 70, str(n) if suivi else "—", 54, couleur if n > 0 else Charte.IVOIRE_3, 800, large - 8, HORIZONTAL_ALIGNMENT_CENTER)
 		chiffre.add_theme_font_override("font", Charte.TITRE_FICHE)
@@ -312,8 +325,8 @@ static func _traits(panneau: Panel, essais: Array, zone: int, centre: float, y: 
 		total += large
 	var x := centre - (total + 12.0) / 2.0
 	for morceau: Array in morceaux:
-		var trait := D.rect(panneau, Rect2(x, y, morceau[0], 9), morceau[1], 3)
-		trait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tiret := D.rect(panneau, Rect2(x, y, morceau[0], 9), morceau[1], 3)
+		tiret.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		x += float(morceau[0]) + 6.0
 
 # ---- Essais par tranche de 10 min ----------------------------------------------------------------
