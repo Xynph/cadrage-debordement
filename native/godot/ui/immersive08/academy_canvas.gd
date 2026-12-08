@@ -57,11 +57,11 @@ func _build() -> void:
 			strip = Control.new()
 			strip.name = "AcademyDecision"
 			add_child(strip)
-			D.place(strip, Rect2(0, STRIP_TOP, WIDTH, 112))
+			D.place(strip, Rect2(0, STRIP_TOP, WIDTH, STRIP_H))
 			cards = Control.new()
 			cards.name = "AcademyDecisions"
 			add_child(cards)
-			D.place(cards, Rect2(0, CARTES_TOP, WIDTH, 190))
+			D.place(cards, Rect2(0, CARTES_TOP, WIDTH, 40 + CARTE_H))
 			_strip()
 			_cartes()
 			_pied(group)

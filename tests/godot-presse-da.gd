@@ -5,6 +5,7 @@ extends SceneTree
 # plus d'entrée Presse ni d'onglet Portraits, aucune pastille d'effet ni mot de tonalité rattaché à un article.
 const Flow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
+const C = preload("res://ui/immersive08/components.gd")
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -244,6 +245,19 @@ func controles_donnees() -> void:
 		for s: Dictionary in D.filtrer(archives, filtre, ""):
 			check(not s.articles.is_empty(), "Aucune semaine vide avec le filtre « %s » (semaine %s)" % [filtre, str(s.numero)])
 			for a: Dictionary in s.articles: check(str(a.journaliste.outlet) == filtre, "Le filtre « %s » ne garde que ce média" % filtre)
+	# Rubrique (Historique en journal, choix 46) : ne garde que cette rubrique, sur toutes les semaines ; « » = toutes.
+	check(D.filtrer(archives, "", "", "").size() == archives.size(), "Sans rubrique : toutes les semaines")
+	for rubrique: String in ["Match", "Terrain"]:
+		var attendu_r := 0
+		for s: Dictionary in archives:
+			for a: Dictionary in s.articles:
+				if str(a.rubrique) == rubrique: attendu_r += 1
+		var obtenu_r := 0
+		for s: Dictionary in D.filtrer(archives, "", "", rubrique):
+			for a: Dictionary in s.articles:
+				obtenu_r += 1
+				check(str(a.rubrique) == rubrique, "La rubrique « %s » ne garde qu'elle (%s)" % [rubrique, str(a.titre)])
+		check(obtenu_r == attendu_r, "La rubrique « %s » garde tous ses articles (%d / %d)" % [rubrique, obtenu_r, attendu_r])
 	# Espaces insécables : nombre et unité, milliers.
 	var typo: String = D._typo("2 340 spectateurs, 60 % et 7 points")
 	check(typo == "2 340 spectateurs, 60 % et 7 points", "Espaces insécables dans les milliers et entre le nombre et son unité : " + typo.replace(" ", "_"))
@@ -527,6 +541,39 @@ func controles_accords() -> void:
 	check(D._forme_de(["D", "D", "D"]) == "3 défaites" and D._forme_de(["N"]) == "1 nul" and D._forme_de(["V", "N", "D"]) == "1 victoire, 1 nul et 1 défaite", "Bilans : accord à 0 et à 1 (« 3 défaites », « 1 nul »)")
 	check(D._points(0) == "0 point" and D._points(1) == "1 point" and D._points(2) == "2 points" and D._essais_chiffre(0) == "aucun essai" and D._essais_chiffre(1) == "1 essai" and D._penalites(1) == "1 pénalité" and D._cartons(1) == "un carton jaune", "Points, essais, pénalités et cartons : accord à 0 et à 1")
 
+## Historique AVEC archives (six semaines du modèle synthétique) posé dans la vraie page Compétitions, à la taille courante :
+## aucun texte coupé (lignes masquées) ni sorti de la feuille, et la page tient dans l'espace de travail (aucun défilement).
+func controle_historique_avec_archives(taille: String) -> void:
+	var Revue := load("res://ui/immersive08/revue_de_presse.gd")
+	var D := load("res://ui/immersive08/revue_de_presse_donnees.gd")
+	var p := page()
+	check(p != null, taille + " : page Compétitions présente")
+	if p == null: return
+	for ancien: Node in p.find_children("RevueArchives", "", true, false):
+		ancien.get_parent().remove_child(ancien)
+		ancien.free()
+	var numero: Dictionary = D.numero(app.model)
+	var archives: Array = D.archives(modele_synthetique())
+	for semaine in archives.size():
+		var etat := {"vue": "historique", "page": semaine, "filtre": "", "recherche": "", "type": ""}
+		var ctx := {"page": p, "app": app, "numero": numero, "archives": archives, "etat": etat, "gens": numero.signatures}
+		var bas: float = Revue._historique(p, ctx)
+		var feuille := p.find_child("RevueArchives", true, false) as Control
+		check(feuille != null and not feuille.find_children("RevueArchive_*", "Button", true, false).is_empty(), "%s, semaine %d : articles affichés" % [taille, semaine])
+		if feuille == null: continue
+		var coupes: Array[String] = []
+		for l: Label in feuille.find_children("*", "Label", true, false):
+			if not l.is_visible_in_tree() or l.text.strip_edges().is_empty(): continue
+			if l.max_lines_visible > 0 and l.get_line_count() > l.max_lines_visible: coupes.append(l.text.left(40))
+			elif l.position.y + l.size.y > feuille.size.y + 2.0: coupes.append("hors feuille : " + l.text.left(40))
+		check(coupes.is_empty(), "%s, semaine %d : aucun texte coupé %s" % [taille, semaine, str(coupes)])
+		var defile: Node = p.get_parent()
+		while defile != null and not defile is ScrollContainer: defile = defile.get_parent()
+		var haut_page := maxf(1240.0, bas + 10.0) * C.density
+		check(defile == null or haut_page <= (defile as ScrollContainer).size.y + 1.0, "%s, semaine %d : la page tient sans défiler (%.0f px pour %.0f)" % [taille, semaine, haut_page, (defile as ScrollContainer).size.y if defile != null else 0.0])
+		feuille.get_parent().remove_child(feuille)
+		feuille.free()
+
 func click(button: Button) -> void:
 	var nom := str(button.name)
 	button.pressed.emit()
@@ -648,6 +695,28 @@ func run() -> void:
 		check(petite_fenetre("RevueArticle") != null, "Un article des archives ouvre sa petite fenêtre")
 		fermer_petite_fenetre()
 		await settle(4)
+	# Historique en journal (choix 46) : bande des semaines, numéro en kiosque, colonne « En kiosque » en 1080p ; son bouton rend le Journal.
+	# Carrière neuve sans rencontre archivée : la bande n'a que le numéro en kiosque.
+	check(page().find_child("RevueSemaineKiosque", true, false) != null and (archives.is_empty() or not page().find_children("RevueSemaine_*", "Button", true, false).is_empty()), "Historique : bande des semaines et numéro en kiosque")
+	check(page().find_child("RevueRecherche", true, false) != null and page().find_child("RevueArchives", true, false).is_ancestor_of(page().find_child("RevueRecherche", true, false)), "Historique : la recherche est dans l'en-tête de la feuille")
+	var bouton_journal := page().find_child("RevueKiosqueJournal", true, false) as Button
+	check(bouton_journal != null, "Historique 1080p : colonne « En kiosque » et bouton du Journal")
+	if bouton_journal != null:
+		await click(bouton_journal)
+		check(page().find_child("RevuePapier", true, false) != null, "Le bouton du kiosque ouvre le Journal")
+		await click(page().find_child("RevueVueHistorique", true, false))
+	# Historique avec archives aux trois tailles : textes entiers, aucun défilement (vérificateur du 08/12, PR 1673).
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(1280, 720)]:
+		root.size = taille
+		await settle(6)
+		app._navigate("Presse")
+		await wait_idle()
+		await settle(10)
+		controle_historique_avec_archives("%dx%d" % [taille.x, taille.y])
+	root.size = Vector2i(1920, 1080)
+	app._navigate("Presse")
+	await wait_idle()
+	await settle(10)
 	# Retour au Journal ; 1280 × 720 : même feuille, cibles de 24 px.
 	await click(page().find_child("RevueVueJournal", true, false))
 	root.size = Vector2i(1280, 720)

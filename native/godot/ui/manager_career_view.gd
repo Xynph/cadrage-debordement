@@ -67,7 +67,8 @@ static func _saison_pastille(saison: Variant) -> Control:
 	return Pastilles.pastille(G.season_label(saison), Pastilles.BLEU, "calendar", "", 17)
 
 ## Prise de poste : petite fenêtre visuelle (deux écussons, saison, trois pastilles), Échap / ✕ / clic à côté la ferment.
-static func _confirm(app: Control, context: Dictionary, offer: Dictionary) -> void:
+## `refuser` (Carrière › Mobilité) : ajoute « Refuser l'offre », bouton rouge à part entre les deux autres.
+static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refuser: Callable = Callable()) -> void:
 	var page := app.find_child("ImmersiveManagerCareer", true, false) as Control
 	var saison := G.season_label(int(context.season) + 1)
 	var accepter := func(): app._command("manager_career_accept", {"context":context,"offerId":offer.id,"confirmed":true})
@@ -93,15 +94,35 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary) -> vo
 	var x := 28.0
 	for pastille: Array in [["Effectif inchangé", "people", "Les comptes, joueurs et centres restent dans leur club.", "Effectif"], ["Suivis clos", "search", "Les dossiers de recrutement actifs seront clos au changement de bureau.", "Suivis"], ["Sans salaire", "money", "Aucun salaire personnel ni indemnité de manager.", "Salaire"]]:
 		x += Pieces.pastille(fond, x, 340, pastille[0], pastille[1], "CareerOffer" + str(pastille[3]), pastille[2], Charte.IVOIRE, Charte.PANNEAU_3) + 10.0
-	D.button(fond, Rect2(28, 430, 450, 62), "Rester sur le carnet", func(): Fenetre.fermer(page, FENETRE_OFFRE), false, "", false, Color("176e49"), "CareerOfferAnnuler")
-	D.button(fond, Rect2(522, 430, 450, 62), "Confirmer la saison suivante", func():
+	# Avec `refuser` : trois boutons ; « Refuser l'offre » au milieu, en rouge, distinct de « Rester sur le carnet ».
+	var trois := refuser.is_valid()
+	var lb := 300.0 if trois else 450.0
+	D.button(fond, Rect2(28, 430, lb, 62), "Rester sur le carnet", func():
+		Fenetre.fermer(page, FENETRE_OFFRE), false, "", false, Color("176e49"), "CareerOfferAnnuler")
+	if trois:
+		var rouge := Color("e0605a")
+		var r := D.button(fond, Rect2(350, 430, lb, 62), "Refuser l’offre", func():
+			Fenetre.fermer(page, FENETRE_OFFRE)
+			refuser.call(), false, "", false, rouge, "CareerOfferRefuser")
+		r.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		for etat: String in ["normal", "hover", "pressed", "focus"]:
+			var st := (r.get_theme_stylebox(etat) as StyleBoxFlat)
+			if st == null: continue
+			st = st.duplicate()
+			st.bg_color = Color(rouge, .22 if etat == "hover" else .1)
+			st.border_color = rouge
+			st.set_border_width_all(maxi(1, C.px(2)))
+			r.add_theme_stylebox_override(etat, st)
+		for couleur: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			r.add_theme_color_override(couleur, rouge)
+	D.button(fond, Rect2(672.0 if trois else 522.0, 430, lb, 62), "Confirmer la saison suivante" if not trois else "Confirmer", func():
 		Fenetre.fermer(page, FENETRE_OFFRE)
 		accepter.call(), false, "arrow", false, Color("176e49"), "CareerOfferConfirmer")
 
 ## Candidatures fermées : vitrine « Clubs à l’écoute » (choix de Léo, 21/11), grisée tant que c'est fermé.
 ## Trois pastilles en tête, puis huit cartes club ; chaque carte ouvre la fiche du club.
 const ETATS_VITRINE := {
-	"offer": ["Intéressé", "check", "vert"],
+	"offer": ["À l’écoute", "check", "vert"],
 	"stable": ["Technicien en place", "shield", "bleu"],
 	"reputation": ["Exigeant", "warning", "orange"],
 	"finances": ["Finances", "warning", "rouge"],
@@ -115,7 +136,7 @@ static func _attente(app: Control, parent: Node, data: Dictionary) -> void:
 	var clubs: Array = (vue.get("clubs", []) as Array).filter(func(c): return c is Dictionary)
 	var interesses: Array = clubs.filter(func(c): return c.get("reason") == "offer")
 	var tete := _rangee(parent)
-	tete.add_child(Pastilles.pastille("%d club%s intéressé%s" % [interesses.size(), "s" if interesses.size() > 1 else "", "s" if interesses.size() > 1 else ""], Pastilles.VERT, "check", "", 18, "VitrineCompte", func(): app._navigate("Classements")))
+	tete.add_child(Pastilles.pastille("%d club%s à l’écoute" % [interesses.size(), "s" if interesses.size() > 1 else ""], Pastilles.VERT, "check", "", 18, "VitrineCompte", func(): app._navigate("Classements")))
 	tete.add_child(Pastilles.pastille("Réputation %d" % int(vue.get("reputation", 0)), Pastilles.VIOLET, "star", "", 18, "VitrineReputation", func(): app._navigate("Classements")))
 	tete.add_child(Pastilles.pastille("%d sem." % int(vue.get("weeksLeft", 0)), Pastilles.TURQUOISE, "hourglass", "", 18, "VitrineSemaines", func(): app._navigate("Calendrier")))
 	# Les plus prestigieux d'abord : intéressés, puis les autres.
