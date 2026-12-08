@@ -157,7 +157,7 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   if(!W.active(S))return m;
   const edition=W.edition(S),R=edition.registry,years=[2026+S.season-1,2027+S.season-1];
   const tables=Object.fromEntries([...edition.leagueIds,'guest'].map(id=>[id,W.ranked(S,id)])),summaries=new Map();
-  const clubSummary=id=>{if(!summaries.has(id)){const c=S.clubs[id],{players,...source}=R.clubs[id],table=tables[W.leagueId(S,id)];summaries.set(id,{id,name:c.name,abbr:c.abbr,color:c.color,stadium:c.stadium,cash:c.cash,goal:c.goal,points:c.points,rank:table.findIndex(x=>x.id===id)+1,standingsOpen:table.some(x=>x.played>0),presentation:c.name===source.name?source:{...source,name:c.name,abbr:c.abbr}});}return summaries.get(id);};
+  const clubSummary=id=>{if(!summaries.has(id)){const c=S.clubs[id],{players,...source}=R.clubs[id],table=tables[W.leagueId(S,id)];summaries.set(id,{id,name:c.name,abbr:c.abbr,color:c.color,stadium:c.stadium,cash:c.cash,goal:c.goal,points:c.points,rank:table.findIndex(x=>x.id===id)+1,standingsOpen:table.some(x=>x.played>0),presentation:(p=>typeof nativeClubCree!=='undefined'?nativeClubCree.fiche(S.clubCree,p):p)(c.name===source.name?source:{...source,name:c.name,abbr:c.abbr})});}return summaries.get(id);};
   const names={'jlo-d1-d2':'Barrage Japon D1 / D2','access-nationale':'Barrage Accession / Fédérale'},phaseLabels={'third-place':'Petite finale',promotion:'Barrage'},champPhases={quarter:'Quarts de finale',semi:'Demi-finales',final:'Finale'};
   const dateProof=f=>scheduleProof(f,R);
   const tableRow=r=>({...clubSummary(r.id),played:r.played,won:r.won,drawn:r.drawn,lost:r.lost,pf:r.pf,pa:r.pa,bonus:r.bonus,points:r.points,form:r.form,unresolvedTie:!!(r.unresolvedTie||r.sportingTie)});
@@ -177,6 +177,8 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   if(confirmedResult)m.live=null;
   m.club=clubSummary(S.club);m.league=tables[W.leagueId(S)].map(tableRow);
   if(edition.version>=2)m.meta.edition=edition.mode;
+  // Montées et descentes Élite / Accession déjà décidées (saison finie, pas encore passée) : lues par les archives.
+  m.mouvementMonde=S.worldMode.movement?{promoted:S.worldMode.movement.promoted.slice(),relegated:S.worldMode.movement.relegated.slice()}:null;
   if(edition.version>=3){m.meta.competitionRules+=' · Japon D1/D2 '+years.join('-');m.japanPromotion=copy(S.worldMode.japan);CDWorldJapanQuota.project(S,m);}
   // En D2 japonaise, le deuxième de la saison régulière est qualifié pour le barrage d'accession.
   m.leagues=edition.leagueIds.map(id=>{const l=S.worldMode.leagues[id];return{id,name:R.leagues.find(x=>x.id===id).name,phase:l.phase,champion:l.champion===null?null:clubSummary(l.champion),finalist:id==='jlo-d2'||l.finalist===null?null:clubSummary(l.finalist),rows:tables[id].map(tableRow)};});

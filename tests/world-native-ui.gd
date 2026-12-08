@@ -234,7 +234,11 @@ func check_competitions() -> void:
 	app.model.archives.seasons = [{"season":1,"champions":[{"leagueId":"urc","clubId":40}],"europe":{"champions":{"champion":30},"challenge":{"champion":31}}}]
 	await press(named("OpenArchives"))
 	var archive := named("SeasonArchives")
-	check(archive != null and text_present(archive, "Champion " + urc) and text_present(archive, "Champion " + champions) and text_present(archive, "Champion " + challenge), "Le palmarès sépare les titres des trois compétitions témoins")
+	# « La courbe des saisons » (08/12/2026) : un titre par compétition (logo, écusson du champion, nom lu au survol).
+	var titre := func(id: String, nom: String) -> bool:
+		var bloc := named("ArchiveTitre_" + id)
+		return bloc != null and str(bloc.get_meta("titre", "")).begins_with("Champion " + nom)
+	check(archive != null and titre.call("urc", urc) and titre.call("champions", champions) and titre.call("challenge", challenge), "Le palmarès sépare les titres des trois compétitions témoins")
 	app._clear_dialogs()
 	app.model.clubLife.clubWorld.archives = [{"season":1,"champions":{"prem":30.0},"europe":{"challenge":{"champion":31.0}}}]
 	app._navigate("Rivalités")

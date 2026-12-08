@@ -18,6 +18,11 @@ func check(value: bool, message: String) -> void:
 
 func settle() -> void:
 	for index in 8: await process_frame
+	# La fiche d'une sélection demande son XV au moteur (lecture seule) : on attend la réponse et le rendu qui suit.
+	if app != null and not app.model.is_empty() and app.waiting:
+		var until := Time.get_ticks_msec() + 45000
+		while app.waiting and Time.get_ticks_msec() < until: await process_frame
+		for index in 8: await process_frame
 
 func pret() -> bool:
 	var until := Time.get_ticks_msec() + 45000

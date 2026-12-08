@@ -174,6 +174,7 @@ static func begin_creation(app: Control, identite: bool = false) -> void:
 	app.management_ui.erase(CREATION_STEP)
 	app.management_ui.erase("creation_manager")
 	app.management_ui.erase("creation_toi")
+	app.management_ui.erase("club_cree")
 	if identite: app.management_ui[CREATION_STEP] = "toi"
 	app.management_ui.erase(LeagueDetail.SELECTION)
 	app.management_ui.erase("creation_role")
@@ -655,6 +656,9 @@ static func creation(app: Control) -> Control:
 	# Étape « 1 Toi » : qui es-tu ? (visage et fiche du manager), avant le club et le rôle.
 	if modern and str(app.management_ui.get(CREATION_STEP, "club")) == "toi":
 		return load("res://ui/immersive08/creation_identite.gd").build(app)
+	# « Ton club » (club créé) : aucune entrée de la création n'y mène encore.
+	if modern and str(app.management_ui.get(CREATION_STEP, "club")) == "club_cree":
+		return load("res://ui/immersive08/creation_club.gd").page(app)
 	var page := C.v(10) if modern else G.v(16)
 	page.name="CarnetCreation"
 	G.fill(page,true)

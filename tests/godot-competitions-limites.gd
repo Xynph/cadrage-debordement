@@ -115,15 +115,18 @@ func verifier_archives(juillet: Dictionary) -> void:
 	var promu: Dictionary = nationale.rows[0]
 	saison.archives = {"seasons": [{"season": 1, "movement": {"promoted": [saison.club.id]},
 		"nationale": {"movement": {"nationaleBoundary": {"promoted": [promu.id]}}}}]}
-	var app := construire(saison, "elite", "league", true)
-	var carnet := app.find_child("CompetitionArchivesPage", true, false)
+	# Archives « La courbe des saisons » (08/12/2026) : les mouvements de la saison se lisent sous la division montrée.
+	var app := construire(saison, "accession", "league", true)
+	var carnet := app.find_child("SeasonArchives", true, false)
 	verifier(texte_affiche(carnet, "Montée en %s · %s" % [Club.competition_name("accession", saison), G.club_name(promu)]),
 		"La montée depuis la Nationale figure dans la saison archivée")
 	app.free()
 
 func verifier_stats(pro_d2: Dictionary) -> void:
 	var app := construire(pro_d2, "elite", "stats")
-	verifier(texte_affiche(app.find_child("StandingsContext", true, false), "Club non engagé"), "Le club de Pro D2 n’est pas engagé en élite")
-	var chiffres := app.find_child("CompetitionLeagueStats", true, false)
-	verifier(texte_affiche(chiffres, "Points marqués") and texte_affiche(chiffres, "36"), "Le bilan conserve les 36 points marqués en élite")
+	# Statistiques (07/12/2026) : club non engagé en élite → bandeau sans blason du club, chiffres de la ligue gardés.
+	var bandeau := app.find_child("StatsBandeauClub", true, false)
+	verifier(bandeau != null and bandeau.find_child("StatsBandeauNom", true, false) == null, "Le club de Pro D2 n’est pas engagé en élite")
+	var points := app.find_child("StatsLigue_points", true, false) as Label
+	verifier(points != null and points.text == "36", "Le bilan conserve les 36 points marqués en élite")
 	app.free()

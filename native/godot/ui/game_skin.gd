@@ -11,6 +11,7 @@ const Art = preload("res://ui/art_widgets.gd")
 ## Depuis la charte finale, ces noms pointent sur les jetons de `Charte` (ui/charte.gd), seule source des couleurs.
 const Charte = preload("res://ui/charte.gd")
 const Accord = preload("res://ui/accord.gd")
+const Blason = preload("res://ui/blason.gd")
 const BG = Charte.FOND
 const PANEL = Charte.PANNEAU
 const LINE = Charte.FILET
@@ -189,6 +190,8 @@ static func club_abbr(club: Dictionary) -> String:
 ## `seuil_initiales` : corps (px) sous lequel les initiales sont masquées (11 par défaut ; plus bas pour les écrans de transfert).
 static func crest(club: Dictionary, width: int = 56, seuil_initiales: float = 11.0) -> Control:
 	var c := identity(club)
+	# Club créé (clé `blason`, absente des clubs existants) : blason dessiné par ui/blason.gd, avant tout pack.
+	if c.get("blason") is Dictionary: return Blason.controle(c.blason, width)
 	var provided := _pack_texture(str(c.get("logoPath", club.get("logoPath", "")))) != null
 	var texture := crest_texture(club)
 	if texture != null:
@@ -260,6 +263,7 @@ static func crest_render_control(texture: Texture2D) -> Control:
 ## Blason réel du club : celui du pack actif, sinon l'écusson officiel du championnat ; null sinon.
 static func crest_texture(club: Dictionary) -> Texture2D:
 	var c := identity(club)
+	if c.get("blason") is Dictionary: return Blason.texture(c.blason, CREST_RENDER_SIZE)
 	var texture := _pack_texture(str(c.get("logoPath", club.get("logoPath", ""))))
 	if texture != null: return texture
 	var slug := str(c.get("slug", ""))
@@ -402,8 +406,14 @@ static func _venue_texture(path: String) -> Texture2D:
 	venue_textures[path] = texture
 	return texture
 
+## Photo de stade par défaut. « stadium » a « Stade des Brumes » peint sur sa tribune : un club créé (clé `blason`)
+## reçoit un terrain sans aucune inscription.
+static func photo_stade(club: Dictionary) -> String:
+	return "entry-ground" if identity(club).get("blason") is Dictionary else "stadium"
+
 static func _territory_texture(club: Dictionary, kind: String, allow_fallback: bool) -> Texture2D:
-	var id := int(club.get("id", -1))
+	# Club créé (clé `blason`) : les photos rangées par numéro sont celles du club remplacé ; visuel neutre.
+	var id := -1 if club.get("blason") is Dictionary else int(club.get("id", -1))
 	var direct := "res://art/territories/%d-%s.png" % [id, kind]
 	if ResourceLoader.exists(direct): return load(direct) as Texture2D
 	if id >= 0 and id < 116 and id not in TERRITORY_STANDALONE:
@@ -422,7 +432,7 @@ static func _territory_texture(club: Dictionary, kind: String, allow_fallback: b
 			texture.filter_clip = true
 			return texture
 	if not allow_fallback: return null
-	var fallback := "club-forest" if kind == "city" else "stadium"
+	var fallback := "club-forest" if kind == "city" else photo_stade(club)
 	return load("res://art/immersive08/%s.png" % fallback) as Texture2D
 
 static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool = true, allow_fallback: bool = true) -> Control:
