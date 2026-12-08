@@ -66,9 +66,21 @@ test('chemins clients, symlinks et taille abusive ne sont jamais suivis', t => {
 test('quota octets inclut les fichiers corrompus ; aucune copie disparue', t => {
   const { root, store, input } = fixture(t);
   const entries = Array.from({ length: 4 }, (_, i) => store.checkpoint(input(i)));
-  for (const entry of entries) fs.truncateSync(path.join(root, 'Copies-securite', entry.id, 'profil.json'), 70 * 1024 * 1024);
-  assert.throws(() => store.checkpoint(input(99)), /limite atteinte/);
+  // Quatre profils d'un quart de la limite chacun : avec leurs exports et descriptifs, la place est dépassée.
+  for (const entry of entries) fs.truncateSync(path.join(root, 'Copies-securite', entry.id, 'profil.json'), LIMITS.bytes / 4);
+  assert.throws(() => store.checkpoint(input(99)), /limite atteinte \(8 copies ou 512 Mio\)/);
   assert.equal(store.project().entries.length, 4);
+});
+test('huit copies d’une vraie carrière (60 Mio) tiennent dans la place disque', t => {
+  const { root, store, input } = fixture(t);
+  for (let i = 0; i < LIMITS.entries - 1; i++) {
+    const entry = store.checkpoint(input(i));
+    fs.truncateSync(path.join(root, 'Copies-securite', entry.id, 'profil.json'), 60 * 1024 * 1024);
+  }
+  // La huitième est acceptée alors qu'il reste au moins 60 Mio pour elle.
+  assert.ok(LIMITS.bytes - store.project().quotaBytes >= 60 * 1024 * 1024);
+  assert.equal(store.checkpoint(input(99)).seed, 99);
+  assert.equal(store.project().quotaEntries, LIMITS.entries);
 });
 test('refus disque avant publication : pas de copie incomplète rendue disponible', t => {
   const { root, store, input } = fixture(t);

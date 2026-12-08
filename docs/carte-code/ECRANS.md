@@ -22,6 +22,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Coque : en-tête de page, onglets, pied de page, ligne d'état | `ui/immersive08/shell_entete.gd` | `_heading` L43, `onglet` L136, `_footer` L162 |
 | Page par route | `ui/immersive08/shell.gd` | `_existing_page` L414 (match sur `app.route`) |
 | Raccourcis clavier | `ui/navigation_controller.gd`, `ui/raccourcis_clavier.gd` | `handle_shortcut` |
+| Copies de sécurité (menu Carrière) : petite fenêtre, huit places à gauche, copie choisie comparée à la carrière en cours à droite ; secours d’adaptation hors des huit places (« + ») ; moteur `native/engine/profile-safety.cjs` ; test `tests/godot-profile-safety.cjs` | `ui/profile_safety_view.gd` | `open`, `_render_places`, `_render_comparison`, `_table`, `_confirm` |
 | Menu pause, réglages (Accueil, fenêtre, match) | `ui/preferences_dialog.gd`, `main_dialogues.gd` | `pause_menu` L60, `confirm` L39, `file_selected` L96 |
 | Écran Réglages de la carrière (commandes en images) | `ui/reglages_images.gd` | `page`, `_bande_son`, `_bande_image`, `_bande_monde`, `_bande_partie` |
 | Recherche (Ctrl K) : quatre familles côte à côte, famille entière paginée | `ui/immersive08/search_canvas.gd` (test `tests/godot-recherche.cjs`) | `build`, `_colonnes`, `_famille_entiere`, `_ligne` |

@@ -113,6 +113,7 @@ COMMANDS.add('competition_stats');
 COMMANDS.add('start_challenges');
 COMMANDS.add('restore_checkpoint');
 COMMANDS.add('remove_checkpoint');
+COMMANDS.add('measure_checkpoint');
 COMMANDS.add('calendar_template');
 COMMANDS.add('calendar_mail_decide');
 // Remplacer une seule séance d'un jour (Entraînement › Mois, fiche de séance ; calendar-planning.cjs swapSession).
@@ -1195,7 +1196,7 @@ function createBridge(options={}){
   // décision est alors écrite d'abord, comme avant.
   const COALESCING=new Set([...PRESS_PROGRESSION,'save','advance_until_event']);
   // Lectures pures (aucune écriture de la carrière) : elles gardent le texte des sections de la projection précédente.
-  const READ_ONLY=new Set(['snapshot','prets_sheet','club_sheet','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats']);
+  const READ_ONLY=new Set(['snapshot','prets_sheet','club_sheet','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats','measure_checkpoint']);
   let pendingCommit=null,pendingFailure=null,coalescing=null,undoPending=false,warmPending=false;
   // Relevés différés de la mémoire de projection (state-versions.cjs, memoTextLater) : faits après la réponse, en
   // dernière étape de l'écriture différée ; abandonnés si une commande arrive avant.
@@ -1360,6 +1361,15 @@ function createBridge(options={}){
     // séance ne s'y joue) ; un rejeu repose celui noté dans son journal (poserProgramme).
     if(!READ_ONLY.has(command)){peek('nativeSectionsFresh=false');stateEpoch++;versionsSynced=false;if(!replay&&!peek('!!S?.live'))poserProgrammeCourant();}
     if(command==='snapshot')return {id,ok:true,model:snapshot()};
+    if(command==='measure_checkpoint'){
+     // Fenêtre « Copies de sécurité » : poids de la copie qu'une reprise ferait d'abord (lecture seule).
+     let room={bytes:0,reused:false};
+     try{if(peek('!!S')&&fs.existsSync(file)){
+      const text=saveDocumentText();
+      room=profileSafety.measure({profile:profileSafety.readProfile(file),replaySeed:preMatch?preMatch.seed:seed,replayClock:preMatch?preMatch.clock:clock,text,reason:'restauration',...JSON.parse(run('JSON.stringify({club:S.clubs[S.club].name,season:S.season,round:S.round??0})'))});
+     }}catch{}
+     const model=snapshotRaw();model.meta.checkpointRoom=room;return {id,ok:true,model:projectKnowledge(model)};
+    }
     if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');const backup=path.join(dataDir,'donnees-endommagees-'+randomUUID()+'.json');fs.copyFileSync(file,backup,fs.constants.COPYFILE_EXCL);recoveryBackup=backup;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
     if(profileError&&!['snapshot','shutdown'].includes(command))throw Error(profileError+' Confirme la récupération du profil.');
     if(command==='national_edition'){

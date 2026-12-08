@@ -767,7 +767,8 @@
       "tests/godot-transfert-vente-plafond.cjs": 17,
       "tests/godot-transferts-rival.cjs": 63,
       "tests/godot-visage-photo.cjs": 6,
-      "tests/godot-fenetre-rencontre.cjs": 15
+      "tests/godot-fenetre-rencontre.cjs": 15,
+      "tests/godot-profile-safety.cjs": 90
     }
   },
   "memory": {
