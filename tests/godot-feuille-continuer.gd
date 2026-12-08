@@ -64,6 +64,12 @@ func tester() -> void:
 	app.primary_action()
 	await process_frame
 	verifier(app.route == "Composition", "Feuille vide : Continuer ouvre la Composition")
+	# Déjà sur la composition, le bouton n'est pas inerte : il ouvre les candidats de la place à remplir.
+	app.selected_slot = 9
+	app.primary_action()
+	await process_frame
+	verifier(app.route == "Composition" and app.selected_slot == 0, "Sur la Composition : Continuer ouvre la première place vide")
+	verifier(app.find_child("TacticsCandidates", true, false) != null, "Sur la Composition : candidats de la place affichés")
 	app._navigate("Match")
 	await process_frame
 	var coup := app.find_child("MatchKickoff", true, false) as Button
