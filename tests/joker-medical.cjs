@@ -111,7 +111,7 @@ try {
   assert.equal(run('jokerMedicalHorsPlafondHebdo(S.club)'), pilier.salaire);
   assert.equal(vue().masse, lire('S.clubs[S.club].players.reduce((n,p)=>n+p.salary,0)') * 52 - pilier.salaire * 52);
   // La jauge de la barre ne compte pas non plus le joker hors plafond.
-  const jauges = modele().clubLife.jauges;
+  const jauges = j.modele().clubLife.jauges;
   if (jauges?.seasons[0].wageBill !== undefined) assert.equal(jauges.seasons[0].wageBill, vue().masse);
   etape('première ligne');
 
