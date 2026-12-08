@@ -39,6 +39,10 @@ const REGLES_DATE_JOURNAL=1;
 // Prêts de pros sortants au journal (`vPrets`, prets-pros.cjs) : commandes pret_pro_* acceptées seulement sous ce marqueur.
 // Personne ne l'écrit encore (aucun écran) : seul le banc d'essai (option pretsPros:true) l'active et le note sur ses lignes.
 const REGLES_PRETS_JOURNAL=1;
+// Observer la région (`vRegion`, 08/12/2026) : 0 (ligne sans marque, moteur de main) : les trois premiers jeunes de la région, sans
+// estimation ; 1 : jeunes sans estimation puis à affiner, estimation du staff, refus sans débit s'il n'y a plus rien à apprendre
+// (nativeReglesRegionJournal, lu par academy.cjs).
+const REGLES_REGION_JOURNAL=1;
 const {factory:internationalCallups}=require('./international-callups.cjs');
 const factsFile=path.join(__dirname,'player-real-facts.json');
 const playerFactsCatalogue=fs.existsSync(factsFile)?JSON.parse(fs.readFileSync(factsFile,'utf8')):{};
@@ -1143,7 +1147,7 @@ function createBridge(options={}){
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),memoireClub:true,riviereCentre:true,renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,vRegion:REGLES_REGION_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),memoireClub:true,riviereCentre:true,renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -1868,7 +1872,7 @@ function createBridge(options={}){
      updatePressPolicy();
      if(advancesCareer||command==='new_career'||command==='import')run('nativeSystems.domain("press").observeInvitation(nativePressPrevious,'+(command==='new_career')+');');
      ctx.nativeKnowledgeVerify=stablePlayers==='verify';
-     run(`if(nativeKnowledge.observe(S,nativeKnowledgeBefore,nativeKnowledgeCommand,nativePayload,{observedPlayerIds:nativeKnowledgeCommand==='academy_center_scout'?(nativeSystems.domain('academyPathways').project().centers||[]).find(c=>c.id===nativePayload.centerId)?.candidates.map(p=>p.id)||[]:[]})&&nativeKnowledgeVerify)throw Error('Commande déclarée sans effet sur les joueurs : connaissance nouvelle ('+nativeKnowledgeCommand+').');`);
+     run(`if(nativeKnowledge.observe(S,nativeKnowledgeBefore,nativeKnowledgeCommand,nativePayload,{observedPlayerIds:nativeKnowledgeCommand==='academy_center_scout'?(nativeSystems.domain('academyPathways').project().centers||[]).find(c=>c.id===nativePayload.centerId)?.candidates.map(p=>p.id)||[]:[],regionPlayerIds:nativeKnowledgeCommand==='academy_discover'?nativeSystems.domain('academyPathways').regionSeen():[]})&&nativeKnowledgeVerify)throw Error('Commande déclarée sans effet sur les joueurs : connaissance nouvelle ('+nativeKnowledgeCommand+').');`);
      run("nativeSystems.domain('matchTalks').observe(nativeCommand);nativeSystems.domain('sceneInvitations').observe(nativeCommand);nativeSystems.domain('clubMeetings').observe(nativeCommand,nativePayload);");
      // Météo du prochain match du club fixée dès la veille (world-career.cjs), quelle que soit la commande qui y
      // mène (jour suivant, fin d'avant-saison, reprise choisie, chargement) ; jamais pendant un match.
@@ -2340,10 +2344,11 @@ function createBridge(options={}){
    // Demande d'une recrue : une ligne sans marque a été écrite par le moteur de main ; elle se rejoue avec la règle de main.
    const versionRecrue=a=>Object.hasOwn(a,'vRecrue')?a.vRecrue:0;
    const versionDate=a=>Object.hasOwn(a,'vDate')?a.vDate:0;
+   const versionRegion=a=>Object.hasOwn(a,'vRegion')?a.vRegion:0;
    const apply=count=>{
     let precedente=null,adapter=true;
     for(let i=0;i<count;i++){
-     const a=actions[i],version=versionAction(a),regime=regimeDe(a),marche=versionMarche(a),recrue=versionRecrue(a),dateV=versionDate(a);
+     const a=actions[i],version=versionAction(a),regime=regimeDe(a),marche=versionMarche(a),recrue=versionRecrue(a),dateV=versionDate(a),regionV=versionRegion(a);
      // Direction : une ligne sans marque se rejoue avec les règles d'origine (1), celles de main.
      const direction=a.direction===undefined?1:a.direction;
      // Sans marque `banc`, les rencontres créées par la ligne suivent les règles de remplacement du jeu de base.
@@ -2359,6 +2364,7 @@ function createBridge(options={}){
       if(a.vPrets!==undefined&&a.vPrets!==REGLES_PRETS_JOURNAL)throw Error('version des prêts de pros du journal inconnue');
       // Ligne sans marque `vPrets` : commandes de prêt de pro refusées, comme dans le jeu de base.
       ctx.nativeReglesPretsJournal=a.vPrets===REGLES_PRETS_JOURNAL?REGLES_PRETS_JOURNAL:undefined;
+      if(regionV!==0&&regionV!==REGLES_REGION_JOURNAL)throw Error('version de l’observation des régions du journal inconnue');
       // Version de renvoi inconnue : comme une version des contrats inconnue, les décisions qui précèdent restent reprises.
       if(a.renvoiScoreVersion!==undefined&&a.renvoiScoreVersion!==1)throw Error('version du renvoi après des points invalide');
       ctx.nativeReglesDettesJournal=version;
@@ -2368,13 +2374,13 @@ function createBridge(options={}){
       poserAncien(i);seed=a.s>>>0;peek('nativeSectionsFresh=false');projectionCache.clear();
       if(i===0&&regime===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
       if(adapter&&regime>0){run('nativeCorrigerContrats()');adapter=false;}
-      ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;ctx.nativeReglesMarcheJournal=marche;ctx.nativeReglesRecrueJournal=recrue;ctx.nativeReglesDateJournal=dateV;ctx.nativeBancVersion=banc;ctx.nativeRepriseHistorique=REPRISE_DEFAUT.has(a.c)&&a.reprise!==1;
+      ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;ctx.nativeReglesMarcheJournal=marche;ctx.nativeReglesRecrueJournal=recrue;ctx.nativeReglesDateJournal=dateV;ctx.nativeReglesRegionJournal=regionV;ctx.nativeBancVersion=banc;ctx.nativeRepriseHistorique=REPRISE_DEFAUT.has(a.c)&&a.reprise!==1;
       // Objectif de trésorerie : une ligne sans marque (jeu de base) ne garde que le verdict, pas le montant atteint.
       ctx.nativeObjectifMontantHistorique=a.objectifMontant!==true;
       if(a.pauseReprise===true)mettreDirectReprisEnPause();
       ctx.avecVersionRenvoiScore(a.renvoiScoreVersion,()=>handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a));
      }catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;delete ctx.nativeReglesDateJournal;delete ctx.nativeBancVersion;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;ctx.nativeReglesPretsJournal=options.pretsPros===true?REGLES_PRETS_JOURNAL:undefined;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;delete ctx.nativeReglesDateJournal;delete ctx.nativeReglesRegionJournal;delete ctx.nativeBancVersion;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;ctx.nativeReglesPretsJournal=options.pretsPros===true?REGLES_PRETS_JOURNAL:undefined;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;

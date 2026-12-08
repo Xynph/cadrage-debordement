@@ -397,7 +397,7 @@ static func _panneau(st: Dictionary, zone: Rect2) -> void:
 	var base := y + C.reach(40.0) / 2.0 + 7.0
 	if not toutes:
 		var faites := int(data.get("regionScouts", 0))
-		var possible: bool = not st.verrou and faites < SESSIONS_REGION
+		var possible: bool = not st.verrou and faites < SESSIONS_REGION and not (data.get("regionDone", []) as Array).has(region)
 		var libelle := "Observer" if _etroit() else "Observer la région"
 		var rang := (st.regions as Array).find(region)
 		var l := V.pilule(p, 16, y, libelle, couleur, false, func(): V.envoyer(ctx, "academy_discover", {"region": region}, st.discover, "Observer la région · " + region), "FilieresDetecter%d" % rang, "", possible, C.reach(40.0))
