@@ -30,6 +30,11 @@ try {
   assert.match(refus.error, /club plus ambitieux/);
   const devis = jeu.brut('transfer_offer_quote', { playerId: vedettes[0].id });
   if (devis.ok) assert.ok(JSON.stringify(devis.model).includes(MOTIF), 'le devis dit pourquoi');
+  // Relève du recrutement : même refus, signalé sur la ligne.
+  const releve = (model.clubLife.regenScouting?.candidates || []).filter(p => p.reason === MOTIF.slice(0, -1));
+  assert.ok(releve.length > 0, 'des vedettes dans la relève');
+  for (const p of releve) { assert.equal(p.available, false, p.name); assert.equal(p.vedette, true, p.name); }
+  assert.ok(vedettes.every(p => p.vedette === true), 'refus signalé sur la ligne');
   // Un joueur de notre niveau vient toujours.
   assert.ok(model.market.some(p => vrais.get(p.id) <= nous + 5 && p.reason !== MOTIF), 'des joueurs à notre portée restent');
 
@@ -47,6 +52,9 @@ try {
   // Liste entre clubs : jamais le Niveau calculé du moteur pour un joueur jamais vu.
   const entre = (model.clubLife.interclubMarket?.candidates || model.clubLife.interclubMarket?.players || []).filter(p => p.knowledge?.stage === 'unobserved');
   for (const p of entre.slice(0, 200)) assert.equal(p.niveauCalcule, undefined, 'entre clubs : ' + p.name);
+  const adverse = jeu.call('club_sheet', { club: 0 }).clubSheet.squad.filter(p => p.knowledge?.stage === 'unobserved');
+  assert.ok(adverse.length > 20);
+  for (const p of adverse) assert.equal(p.niveauCalcule, undefined, 'fiche adverse : ' + p.name);
   // La rumeur ne fait jamais un phénomène d’un joueur qui accepterait de venir : au plus notre moyenne + 4.
   const accessibles = model.market.filter(p => p.knowledge?.stage === 'unobserved' && vrais.get(p.id) <= nous + 10);
   assert.ok(accessibles.length > 10, 'des joueurs libres jamais vus à notre portée');

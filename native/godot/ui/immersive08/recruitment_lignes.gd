@@ -157,7 +157,9 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		var col := _col("action")
 		var en_cours: bool = item.get("scouting", {}).get("pending", false) if item.get("scouting") is Dictionary else false
 		var approcher: bool = (_observed(item) or releve) and not en_cours
-		var libelle := "En cours" if en_cours else "Approcher" if approcher else "Observer"
+		# Vedette qui refuse notre club : dit sur la ligne, ni observation ni approche à proposer d’ici.
+		var refuse: bool = item.get("vedette", false) or player.get("vedette", false)
+		var libelle := "Refuse" if refuse else "En cours" if en_cours else "Approcher" if approcher else "Observer"
 		var action := Button.new()
 		action.name = "MarketRowAction_" + player_id.replace(":", "_")
 		action.text = libelle
@@ -167,7 +169,8 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		action.add_theme_color_override("font_color", Charte.IVOIRE if approcher else Charte.IVOIRE_2)
 		action.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		# Relève : « Approcher » comme sur l'ancienne page, sans observation préalable, fermé si le candidat est bloqué.
-		action.disabled = en_cours or (releve and (app.waiting or not bool(item.get("available", false))))
+		action.disabled = refuse or en_cours or (releve and (app.waiting or not bool(item.get("available", false))))
+		if refuse: action.tooltip_text = str(item.get("reason", player.get("reason", "")))
 		action.set_meta("player_id", player_id)
 		action.accessibility_name = "%s : %s" % [libelle, item.get("name", "")]
 		action.pressed.connect(func():

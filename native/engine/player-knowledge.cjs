@@ -321,6 +321,8 @@ function factory(){
     if(!voit(ownPerson.knowledge))for(const k of attrs)if(Object.hasOwn(value,k))value[k]=k==='skillBase'?null:{};
     else if(largeur>0&&!ownPerson.knowledge.owned)for(const k of attrs)if(k!=='attributesV2'&&Object.hasOwn(value,k))value[k]=k==='skillBase'?null:{};
     derive(value,ownPerson);
+    // derive refait un Niveau calculé depuis les fourchettes : retiré aussi, la fiche garde la lettre de la liste.
+    if(ecart!==undefined)delete value.niveauCalcule;
     if(value.assessment){
      // Niveau et Potentiel jamais en chiffre (notation en lettres, 24-25/11/2026) : la fiche montre la lettre du staff ;
      // les lignes chiffrées du rapport (« Niveau : 63 / 100 », « Potentiel : 79–89 / 100 ») partent.
