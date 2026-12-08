@@ -78,6 +78,8 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · aides (tuiles, pastilles, fenêtre de joueurs, adaptation de la mise en page) | `ui/contract_review_aides.gd` | `_ouvrir_fenetre`, `_tile`, `_adapt` |
 | · corps (construction de l’écran, rafraîchissement, bandeau haut) | `ui/contract_review_corps.gd` | `_build`, `_refresh`, `_haut` |
 | Fiche joueur | `ui/immersive08/player_canvas.gd`, `fiche_page.gd`, `fiche_commune.gd`, `fiche_*.gd` | `build` L97 |
+| · Développement, vue Qualités (entraînement en trois cartes, courbe 12 mois, 36 attributs) | `ui/immersive08/developpement_qualites.gd` ; données : `progression_fiche.gd` | `construire` |
+| Pastilles de tendance ▲▲ ▲ = ▼ ▼▼ de tout le jeu (seuils, légende, bilan, carte au survol) | `ui/fleches_progression.gd` ; test `tests/godot-chevrons` | `donnees`, `lire`, `pastille`, `poser`, `courbe` |
 | · Fiche joueur › onglet Blessures (planche anatomique, choix 28 C : silhouettes face / dos vectorielles, fiches reliées à leur zone, reprise à droite) | `ui/immersive08/fiche_blessures.gd`, `ui/immersive08/planche_corps.gd` (contour, muscles, points des zones par type) ; test `tests/godot-fiche-blessures-planche` | `construire`, `_repartir`, `_empiler`, `colonne` |
 | · onglet Développement : courbe des qualités et vue « Niveau » (l’échelle des six niveaux, parcours et potentiel) | `ui/immersive08/progression_fiche.gd` | `construire`, `_construire_niveau`, `_echelle`, `bornes_paliers`, `_attributs_niveau` |
 | Composition / tactique | `ui/immersive08/tactics_canvas.gd` + `tactics_*.gd` | `build` L51 |

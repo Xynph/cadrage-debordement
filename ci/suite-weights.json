@@ -698,7 +698,8 @@
       "tests/godot-personnalisation-affiches.cjs": 45,
       "tests/godot-centre-generations.cjs": 60,
       "tests/godot-centre-filieres.cjs": 45,
-      "tests/godot-carriere-fiche.cjs": 45
+      "tests/godot-carriere-fiche.cjs": 45,
+      "tests/godot-chevrons.cjs": 27
     }
   },
   "memory": {

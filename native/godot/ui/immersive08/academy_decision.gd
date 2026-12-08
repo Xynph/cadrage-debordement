@@ -40,7 +40,7 @@ func _strip() -> void:
 	for enfant in strip.get_children():
 		strip.remove_child(enfant)
 		enfant.queue_free()
-	var fond := D.rect(strip, Rect2(0, 0, WIDTH, 100), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	var fond := D.rect(strip, Rect2(0, 0, WIDTH, STRIP_H), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if selected.is_empty():
 		Pastilles.poser(strip, Pastilles.pastille("Aucun jeune choisi", Charte.IVOIRE_2, "clock", "Choisis un jeune dans la liste pour décider de son avenir.", 20, "AcademyNoSelection"), 22, 34)
@@ -75,10 +75,21 @@ func _strip() -> void:
 	if police_nom != null: largeur_nom = minf(480.0, police_nom.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(32))).x / C.density + 6.0)
 	D.place(nom, Rect2(22, 30, largeur_nom, 44))
 	CarteSurvol.lier_info(app, nom, str(p.id), "squad" if pro else "academy", Callable(), false)
+	# Niveau, tendance du Niveau, potentiel, à droite du nom (bloc « Décision » de la maquette).
+	var tendance: Dictionary = Fleches.donnees(app, p).get("niveau", {})
+	var x_duo := 22.0 + largeur_nom + 36.0
+	if not tendance.is_empty() and x_duo + 140.0 <= 528.0:
+		var note := Notation.resume(app.model, p, true)
+		var w_n := Notation.largeur_note(note.niveau_note, 36)
+		Notation.pastille_note(strip, x_duo, 52, note.niveau_note, 36, "AcademyDecisionNiveau")
+		Fleches.poser(app, strip, Rect2(x_duo + w_n + 8, 37, 48, 30), int(tendance.cran), tendance.serie, "Niveau", "Decision_" + str(p.id).replace(":", "_"))
+		Notation.pastille(strip, x_duo + w_n + 64, 52, int(note.potentiel), 36, "AcademyDecisionPotentiel")
 	var fin: Variant = p.get("contractEnd")
-	var contrat := " · contrat d’espoir jusqu’en %s" % G.contract_year(fin) if (fin is int or fin is float) and not pro else ""
+	# En petite fenêtre, forme courte : la ligne ne doit pas être coupée avant le filet.
+	var mot_contrat := "contrat" if C.dense() else "contrat d’espoir"
+	var contrat := " · %s jusqu’en %s" % [mot_contrat, G.contract_year(fin)] if (fin is int or fin is float) and not pro else ""
 	Kit.texte(strip, 22, 92, "%s · %s ans%s" % [str(p.pos), G.n(p.age), contrat], Charte.IVOIRE_2, 520, 17)
-	D.line(strip, Vector2(540, 14), Vector2(540, 86), Charte.FILET)
+	D.line(strip, Vector2(540, 16), Vector2(540, STRIP_H - 16), Charte.FILET)
 	if pro:
 		var fiche := Kit.lien(strip, Rect2(570, 30, 0, 40), "Ouvrir sa fiche : suivi, contrat, développement →", func(): open_professional_progress(app, str(p.id)), "AcademyOpenProfessional", 19)
 		fiche.tooltip_text = ""
@@ -104,7 +115,11 @@ func _strip() -> void:
 			x_tuile += Pastilles.poser(strip, Pastilles.tuile(G.salary_amount(salaire), G.salary_period(), Pastilles.BLEU, Charte.PANNEAU_2, 26, "AcademyContractSalary", false, _ouvrir_fiche.bind(p)), x_tuile, 12) + 8.0
 		x_tuile += Pastilles.poser(strip, Pastilles.tuile(fin_contrat, "fin du contrat", Pastilles.TURQUOISE, Charte.PANNEAU_2, 26, "AcademyContractEnd", false, _ouvrir_fiche.bind(p)), x_tuile, 12) + 8.0
 		for enfant in strip.get_children():
-			if enfant.name in ["AcademyContractSalary", "AcademyContractEnd"]: (enfant as Control).tooltip_text = texte_contrat
+			if enfant.name in ["AcademyContractSalary", "AcademyContractEnd"]:
+				var tuile := enfant as Control
+				tuile.tooltip_text = texte_contrat
+				# Les tuiles gardent leur hauteur de texte en petite fenêtre : centrées dans la bande, jamais au-delà.
+				tuile.position.y = floorf((STRIP_H * C.density - tuile.size.y) / 2.0)
 	elif not texte_contrat.is_empty():
 		var contrat_note := Pastilles.pastille(restriction.trim_suffix(".").replace("Signature indisponible", "Signature impossible") if not restriction.is_empty() else "Places limitées", Pastilles.ORANGE, "warning", texte_contrat, 18, "AcademyContractNote", func(): app._navigate("Effectif"))
 		Pastilles.poser(strip, contrat_note, x, 16)
@@ -186,15 +201,27 @@ func _cartes() -> void:
 		carte.add_theme_stylebox_override("focus", focus)
 		carte.pressed.connect(func(): _choisir_depuis_carte(p))
 		cards.add_child(carte)
-		D.place(carte, Rect2(i * (largeur + 14.0), 44, largeur, 142))
-		Kit.marqueur(carte, Rect2(14, 18, 8, 96), Charte.IVOIRE if p.id == selected.get("id") else Charte.IVOIRE_2)
-		var entete := D.text(carte, 40, 38, "%s, %s, %s ans" % [str(p.name), str(p.pos).to_lower(), G.n(p.age)], 22, Charte.IVOIRE, 700, largeur - 60)
+		D.place(carte, Rect2(i * (largeur + 14.0), 40, largeur, CARTE_H))
+		Kit.marqueur(carte, Rect2(14, 14, 8, CARTE_H - 28), Charte.IVOIRE if p.id == selected.get("id") else Charte.IVOIRE_2)
+		var entete := D.text(carte, 40, 32, "%s, %s, %s ans" % [str(p.name), str(p.pos).to_lower(), G.n(p.age)], 22, Charte.IVOIRE, 700, largeur - 60)
 		entete.add_theme_font_override("font", Charte.TITRE_GRAS)
 		var raison := _pastilles_raison(p)
 		raison.name = "AcademyDecisionReasons"
 		carte.add_child(raison)
-		D.place(raison, Rect2(40, 62, largeur - 60, 76))
+		D.place(raison, Rect2(40, 44, largeur - 48, CARTE_H - 46))
+		_une_ligne(raison, (largeur - 48) * C.density)
 		_ignorer_souris(carte)
+
+## Les raisons tiennent sur une ligne : quand elles débordent, les deux lettres (redites par la puce « pépite », la carte
+## et la bande de décision) s'effacent.
+func _une_ligne(flux: HFlowContainer, place: float) -> void:
+	var duo := flux.get_node_or_null("AcademyDuoLettres") as Control
+	if duo == null: return
+	var largeur := float(flux.get_theme_constant("h_separation")) * (flux.get_child_count() - 1)
+	for enfant: Control in flux.get_children(): largeur += enfant.get_combined_minimum_size().x
+	if largeur > place:
+		flux.remove_child(duo)
+		duo.queue_free()
 
 ## Raison d'une carte « À décider » en pastilles : à trancher, pépite (★ potentiel · niveau), blessure, stagnation ; la phrase
 ## complète reste en infobulle et dans le nom accessible de la carte.
@@ -206,6 +233,14 @@ func _pastilles_raison(p: Dictionary) -> HFlowContainer:
 	var lettres := _lettres(p)
 	var niveau: String = lettres[0]
 	var potentiel: String = lettres[1]
+	var tendance: Dictionary = Fleches.donnees(app, p).get("niveau", {})
+	if not tendance.is_empty():
+		var chevrons: Control = Fleches.Pastille.new()
+		chevrons.name = "AcademyDecisionTendance"
+		chevrons.cran = int(tendance.cran)
+		chevrons.custom_minimum_size = Vector2(C.px(Fleches.TAILLE.x), C.px(Fleches.TAILLE.y + 2)).max(Vector2(22, 15))
+		chevrons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		flux.add_child(chevrons)
 	if _a_decider(p):
 		var bulle := "Contrat d’espoir à trancher cette saison : %s avant qu’un autre club ne s’y intéresse." % ("le promouvoir" if development.get("promotionAvailable", false) else "décide de son avenir")
 		flux.add_child(Pastilles.pastille("À trancher", Pastilles.ORANGE, "clock", bulle, 18))
@@ -217,7 +252,7 @@ func _pastilles_raison(p: Dictionary) -> HFlowContainer:
 	if blessure > 0: flux.add_child(Pastilles.pastille("%d sem." % ceili(blessure), Pastilles.ROUGE, "warning", "Blessé %s ; il manque les prochains matchs." % P.plural(ceili(blessure), "semaine", "semaines"), 18))
 	var gain: Variant = _delta(p)
 	if gain != null and int(gain) == 0 and int(p.get("age", 0)) >= 20: flux.add_child(Pastilles.pastille("Stagne", Pastilles.ORANGE, "clock", "Aucune progression cette saison à %d ans." % int(p.age), 18))
-	if flux.get_child_count() == 0: flux.add_child(_duo_lettres(p, false))
+	if flux.get_child_count() == (0 if tendance.is_empty() else 1): flux.add_child(_duo_lettres(p, false))
 	return flux
 
 ## Niveau et Potentiel du jeune en pastilles rondes (« niv. » / « pot. » en petit), dans l'ordre voulu.

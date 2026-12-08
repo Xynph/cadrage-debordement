@@ -199,6 +199,8 @@ static func grille_attributs(parent: Control, origine: Vector2, dimension: Vecto
 	var colonne := (dimension.x - ecart * 3.0) / 4.0
 	var fleches: Dictionary = {}
 	if tailles.has("app") and tailles.has("joueur"): fleches = Fleches.donnees(tailles.app, tailles.joueur).get("qualites", {})
+	# Colonne des pastilles de tendance, à droite des chiffres, seulement quand le joueur en a.
+	var retrait := 0.0 if fleches.is_empty() else 44.0
 	for i in PlayerAttributes.GROUPS.size():
 		var group: Array = PlayerAttributes.GROUPS[i]
 		var x := origine.x + i * (colonne + ecart)
@@ -217,7 +219,7 @@ static func grille_attributs(parent: Control, origine: Vector2, dimension: Vecto
 		for j in entries.size():
 			var pair: Array = entries[j]
 			var y := origine.y + titre + 10 + pas * (j + 1) - pas * .28
-			var nom := D.text(parent, x, y, pair[1], libelle, Charte.IVOIRE, 500, colonne - (80.0 if fourchettes.has(pair[0]) else 46.0), HORIZONTAL_ALIGNMENT_LEFT, bool(tailles.get("corps", true)))
+			var nom := D.text(parent, x, y, pair[1], libelle, Charte.IVOIRE, 500, colonne - (80.0 if fourchettes.has(pair[0]) else 46.0 if fleches.is_empty() else 34.0 + retrait), HORIZONTAL_ALIGNMENT_LEFT, bool(tailles.get("corps", true)))
 			# Plancher de 12 px (1280 × 720) : « Chasse au coup de … » prend sa forme courte, nom complet dans la bulle.
 			if C.dense() and PlayerAttributes.COURTS.has(pair[0]):
 				var police: Font = nom.get_theme_font("font")
@@ -234,13 +236,14 @@ static func grille_attributs(parent: Control, origine: Vector2, dimension: Vecto
 				en_plage.set_meta("fourchette", true)
 				en_plage.tooltip_text = "%s · %s / 100" % [pair[1], texte_plage]
 				continue
-			var number := D.text(parent, x + colonne, y, PlayerAttributes.caption(value), valeur, Charte.couleur_attribut(value), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
+			var number := D.text(parent, x + colonne - retrait, y, PlayerAttributes.caption(value), valeur, Charte.couleur_attribut(value), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
 			number.name = prefixe + str(pair[0])
 			number.tooltip_text = "%s · %s / 100" % [pair[1], PlayerAttributes.caption(value)] if value != null else "%s · inconnu" % pair[1]
-			# Flèche de progression sur 4 semaines + courbe 12 mois au survol (planche du 23/11/2026).
+			# Pastille de tendance sur 12 mois à droite du chiffre, petite carte au survol (choix du 07/12/2026).
 			if fleches.has(pair[0]):
 				var f: Dictionary = fleches[pair[0]]
-				Fleches.marquer(tailles.app, number, int(f.cran), f.serie, str(pair[1]), "Qualite_" + str(pair[0]))
+				var p := Fleches.pastille(parent, Rect2(x + colonne - 40, y - 19, 40, 24), int(f.cran), "Fleche_Qualite_" + str(pair[0]))
+				Fleches._survol(tailles.app, parent, Rect2(number.position, Vector2(p.position.x + p.size.x - number.position.x, number.size.y)), f.serie, str(pair[1]), int(f.cran), "Qualite_" + str(pair[0]))
 
 ## Légende du barème : six libellés colorés, alignés à droite sur `droite` (unités). Renvoie la largeur occupée.
 static func legende(parent: Control, droite: float, ligne: float, taille: int = 18) -> Control:
