@@ -358,8 +358,18 @@ func _modal() -> void:
 				"menu": app.pause_menu()
 			for i in 5: await process_frame
 			_dialog_bounds(kind + " " + str(dimensions))
+			# Les crédits sont une page plein cadre : mêmes bornes pour ses commandes.
+			if kind == "credits": _credits_bounds(kind + " " + str(dimensions))
 			_dismiss_errors()
 			await process_frame
+
+func _credits_bounds(context: String) -> void:
+	var client := Rect2(Vector2.ZERO, root.get_visible_rect().size)
+	var page: Control = app.get_node_or_null("CreditsPage")
+	_check(page != null and client.grow(1).encloses(page.get_global_rect()), context + " page fits the client")
+	if page == null: return
+	for button in page.find_child("CreditsCommandes", true, false).find_children("*", "Button", true, false):
+		_check(button.is_visible_in_tree() and client.encloses(button.get_global_rect()), context + " action button fits the client")
 
 func _dialog_bounds(context: String) -> void:
 	var client := Rect2(Vector2.ZERO, root.get_visible_rect().size)

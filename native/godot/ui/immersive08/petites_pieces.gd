@@ -70,12 +70,13 @@ static func rendre_cliquable(cadre: Control, taille: Vector2, action: Callable, 
 	return bouton
 
 ## Largeur (unités) d'une pastille portant ce mot.
-static func largeur_pastille(texte: String, icone: String = "") -> float:
-	return C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density + 32.0 + (26.0 if not icone.is_empty() else 0.0)
+## `taille` : corps du mot en unités (18 par défaut ; plus grand pour garder 13 px réels en 1280).
+static func largeur_pastille(texte: String, icone: String = "", taille: int = 18) -> float:
+	return C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density + 32.0 + (26.0 if not icone.is_empty() else 0.0)
 
 ## Pastille d'état : pilule, icône (forme) puis un mot. Renvoie sa largeur.
-static func pastille(parent: Node, x: float, y: float, texte: String, icone: String = "", id: String = "", bulle: String = "", couleur: Color = Charte.IVOIRE, fond: Color = Charte.PANNEAU_3, action: Callable = Callable()) -> float:
-	var largeur := largeur_pastille(texte, icone)
+static func pastille(parent: Node, x: float, y: float, texte: String, icone: String = "", id: String = "", bulle: String = "", couleur: Color = Charte.IVOIRE, fond: Color = Charte.PANNEAU_3, action: Callable = Callable(), taille: int = 18) -> float:
+	var largeur := largeur_pastille(texte, icone, taille)
 	var pilule := D.rect(parent, Rect2(x, y, largeur, 34), fond.lerp(couleur, .16) if couleur != Charte.IVOIRE and fond == Charte.PANNEAU_3 else fond, Charte.RAYON_PILULE)
 	pilule.name = id if not id.is_empty() else "Pastille_" + texte.validate_node_name()
 	pilule.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -89,7 +90,7 @@ static func pastille(parent: Node, x: float, y: float, texte: String, icone: Str
 		pilule.add_child(image)
 		D.place(image, Rect2(11, 8, 18, 18))
 		gauche = 37.0
-	var mot := D.text(pilule, gauche, 24, texte, 18, couleur, 600, largeur - gauche - 6, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var mot := D.text(pilule, gauche, 24, texte, taille, couleur, 600, largeur - gauche - 6, HORIZONTAL_ALIGNMENT_LEFT, true)
 	mot.name = pilule.name + "Texte"
 	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not bulle.is_empty():

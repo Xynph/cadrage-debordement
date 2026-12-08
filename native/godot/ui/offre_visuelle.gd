@@ -25,6 +25,10 @@ static func valeurs(ctx: Dictionary) -> Dictionary:
 	var du_role := demande_du_role(quote, str(ctx.get("role", "")))
 	if du_role >= 0: demande = du_role
 	var annees := int(ctx.years.value)
+	# Prolongation : la demande est le seuil de l'agent pour ce rôle et cette durée (role-contrat.cjs, seuils) : l'offrir signe.
+	if ctx.get("prolongation", false):
+		var seuil := seuil_du_role(quote, str(ctx.get("role", "")), annees)
+		if seuil >= 0: demande = seuil
 	var fee: Variant = quote.get("fee")
 	var premiere := int(ctx.first_season)
 	# Offre guidée : prime de base + cran choisi, clause choisie (recrutement seulement).
@@ -47,6 +51,16 @@ static func demande_du_role(quote: Dictionary, role: String) -> int:
 	if role.is_empty() or not (roles is Dictionary) or not (roles.get("liste") is Array): return -1
 	for r: Variant in roles.liste:
 		if r is Dictionary and str(r.get("role", "")) == role and (r.get("salary") is int or r.get("salary") is float): return int(r.salary)
+	return -1
+
+## Seuil de l'agent pour un rôle et une durée (prolongation, quote.roles.liste[].seuils[annees - 1]) ; -1 sinon.
+static func seuil_du_role(quote: Dictionary, role: String, annees: int) -> int:
+	var roles: Variant = quote.get("roles")
+	if role.is_empty() or annees < 1 or not (roles is Dictionary) or not (roles.get("liste") is Array): return -1
+	for r: Variant in roles.liste:
+		if r is Dictionary and str(r.get("role", "")) == role and r.get("seuils") is Array and annees <= (r.seuils as Array).size():
+			var s: Variant = r.seuils[annees - 1]
+			if s is int or s is float: return int(s)
 	return -1
 
 ## Écart de salaire au format des salaires affichés (arrondi et période du jeu).

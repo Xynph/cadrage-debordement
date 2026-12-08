@@ -160,7 +160,7 @@ function recordDevelopmentMatch(l){if(l.developmentRecorded)return;l.development
 // The weights are game balance; the keys are the anonymised catalogue codes.
 const ACADEMY_TRAINING_WEIGHT={
  TCX:4,BER:4,LOX:4,CVX:4,GAX:4,AGX:4,ACV:4,BCV:4,
- LCX:2,MGX:2,BNR:2,MLX:2,BOX:2,CCX:2,
+ LCX:2,MGX:2,BNR:2,MLX:2,BOX:2,CCX:2,CAX:2,
  LNX:4,MIX:4,BAV:2
 };
 // Qualité des fournées (décision de Léo du 12/11/2026) : en plus de la stature et de la

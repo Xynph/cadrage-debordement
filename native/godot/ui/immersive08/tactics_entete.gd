@@ -30,6 +30,7 @@ const LIGNE_2 := 66.0
 const HAUT_PLAQUE := 50.0
 
 ## `rappels` : {choisir: Callable(slot), valider: Callable(), corriger: int}.
+## La feuille de la sélection (tactics_nation.gd) reprend les pièces de cet en-tête : pastilles, plaques, date, lieu.
 static func build(app: Control, page: Control, rappels: Dictionary) -> void:
 	var titre := Kit.titre_page(page, 0, 40, "Composition", 38, 500)
 	titre.name = "CompositionTitle"
@@ -131,7 +132,7 @@ static func _feuille(app: Control, page: Control, x: float, limite: float, rappe
 	# Valide / Incomplète : la raison du moteur au survol ; clic → place à corriger (sinon le bouton Valider).
 	var etat: Array
 	if valide:
-		etat = _pastille(page, x, y, "Valide", "check", "TacticsValidity", Pieces.VERT, func(): _focus(app, "TacticsValidate"))
+		etat = _pastille(page, x, y, "Valide", "check", "TacticsValidity", Pieces.VERT, rappels.get("valide", func(): _focus(app, "TacticsValidate")))
 	else:
 		etat = _pastille(page, x, y, "Incomplète", "warning", "TacticsValidity", Pieces.ROUGE, func(): choisir.call(maxi(corriger, 0)), "\n".join(erreurs))
 		var lien := (etat[0] as Control).get_node_or_null("TacticsValidityLien")
@@ -155,7 +156,7 @@ static func _feuille(app: Control, page: Control, x: float, limite: float, rappe
 		x += float(p[1]) + 10
 	# Quota du championnat (JIFF / EQP) : nom LineupJiffNotice conservé.
 	var quota: Dictionary = app.model.get("clubLife", {}).get("jiff", {})
-	if bool(quota.get("applies", false)):
+	if bool(rappels.get("quota", true)) and bool(quota.get("applies", false)):
 		var compte := int(quota.get("currentSheet", 0)) + int(quota.get("doublon", 0))
 		var alerte := bool(quota.get("alert", false))
 		var texte := "%s %d/%s" % [str(quota.get("label", "JIFF")), compte, String.num(float(quota.get("target", 16)), 1).trim_suffix(".0").replace(".", ",")]
@@ -239,9 +240,13 @@ static func _bandeau(app: Control, page: Control) -> float:
 	x += _tuile_date(app, page, x, match_) + 12
 	var stade := P.fixture_venue(match_, true, true)
 	var lieu := P.fixture_location_kind(match_, nous_id)
+	var proprietaire: Dictionary = clubs[0]
+	return _lieu(page, x, stade, lieu, Callable() if lieu == "neutral" else func(): _ouvrir_club(app, proprietaire))
+
+## Stade puis pastille DOM. / EXT. / NEUTRE ; rend l'abscisse droite.
+static func _lieu(page: Control, x: float, stade: String, lieu: String, action: Callable) -> float:
+	var y := LIGNE_2 + (HAUT_PLAQUE - 34) / 2.0
 	if not stade.is_empty():
-		var proprietaire: Dictionary = clubs[0]
-		var action := Callable() if lieu == "neutral" else func(): _ouvrir_club(app, proprietaire)
 		x += _pastille(page, x, y, stade, "flag" if lieu == "neutral" else "home", "TacticsFixtureVenue", Pieces.TURQUOISE, action)[1] + 8
 	if lieu in ["home", "away"]:
 		var dom := lieu == "home"
@@ -252,12 +257,13 @@ static func _bandeau(app: Control, page: Control) -> float:
 
 ## Plaque de club (Avant-match en petit) : aplat aux couleurs du club, écusson (survol = mini-carte), nom en Anton.
 ## Clic → fiche du club. `anneau` : couleurs trop proches de l'autre club, contour seul.
-static func _plaque(app: Control, page: Control, x: float, club: Dictionary, couleur: Color, droite: bool, anneau: bool) -> Button:
+## `perso` (sélection nationale) : {nom, embleme: Control, action: Callable, acces} à la place de ceux du club.
+static func _plaque(app: Control, page: Control, x: float, club: Dictionary, couleur: Color, droite: bool, anneau: bool, perso: Dictionary = {}) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.tooltip_text = ""
-	b.accessibility_name = "Fiche du club %s" % G.club_name(club)
+	b.accessibility_name = str(perso.get("acces", "Fiche du club %s" % G.club_name(club)))
 	var fond := C.box(Color.TRANSPARENT if anneau else couleur, couleur if anneau else Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
 	if anneau: fond.set_border_width_all(2)
 	Charte.sans_ombre(fond)
@@ -269,20 +275,20 @@ static func _plaque(app: Control, page: Control, x: float, club: Dictionary, cou
 	focus.set_border_width_all(2)
 	focus.set_expand_margin_all(2)
 	b.add_theme_stylebox_override("focus", focus)
-	b.pressed.connect(func(): _ouvrir_club(app, club))
+	b.pressed.connect(perso.get("action", func(): _ouvrir_club(app, club)))
 	var encre := Charte.IVOIRE if anneau or Charte.contraste(Charte.IVOIRE, couleur) >= 3.0 else Charte.ENCRE
-	var nom := G.club_name(club).to_upper()
+	var nom := str(perso.get("nom", G.club_name(club))).to_upper()
 	var taille := 24
 	var largeur_nom := Charte.TITRE_FICHE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
 	var cote := 40.0
 	var largeur := 10 + cote + 12 + largeur_nom + 22
 	page.add_child(b)
 	D.place(b, Rect2(x, LIGNE_2, largeur, HAUT_PLAQUE))
-	var crest := G.crest(club, C.px(cote))
+	var crest: Control = perso.embleme if perso.has("embleme") else G.crest(club, C.px(cote))
 	crest.name = "Ecusson"
 	b.add_child(crest)
 	D.place(crest, Rect2(largeur - 10 - cote if droite else 10, (HAUT_PLAQUE - cote) / 2.0, cote, cote))
-	CarteClub.lier(crest, club)
+	if not perso.has("embleme"): CarteClub.lier(crest, club)
 	var label := D.text(b, 22 if droite else 10 + cote + 12, HAUT_PLAQUE / 2.0 + 10, nom, taille, encre, 500, largeur_nom + 4)
 	label.add_theme_font_override("font", Charte.TITRE_FICHE)
 	label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -296,8 +302,9 @@ static func _ouvrir_club(app: Control, club: Dictionary) -> void:
 	if (id is int or id is float or (id is String and not str(id).is_empty())) and app.navigation_controller.open_entity({"kind": "club", "id": CarteClub.cle(id)}): return
 	app._navigate("Classements")
 
-## Tuile date / heure : carte rayon 12, icône calendrier, date puis heure du coup d'envoi en grand. Clic → Calendrier.
-static func _tuile_date(app: Control, page: Control, x: float, match_: Dictionary) -> float:
+## Tuile date / heure : carte rayon 12, icône calendrier, date puis heure du coup d'envoi en grand. Clic → Calendrier
+## (ou `action`, nommée `destination` dans le libellé).
+static func _tuile_date(app: Control, page: Control, x: float, match_: Dictionary, action: Callable = Callable(), destination: String = "Calendrier") -> float:
 	var morceaux := P.fixture_date(match_).split(" · ")
 	var date := morceaux[0] if morceaux.size() > 0 else ""
 	var heure := morceaux[1] if morceaux.size() > 1 else ""
@@ -319,7 +326,8 @@ static func _tuile_date(app: Control, page: Control, x: float, match_: Dictionar
 		h.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.name = "Heure"
-	Pieces.rendre_cliquable(carte, Vector2(largeur, HAUT_PLAQUE), func(): app._navigate("Calendrier"), "TacticsFixtureDateLien", "%s %s · Calendrier" % [date, heure], "", Charte.RAYON_CARTE)
+	var ouvrir: Callable = action if action.is_valid() else func(): app._navigate("Calendrier")
+	Pieces.rendre_cliquable(carte, Vector2(largeur, HAUT_PLAQUE), ouvrir, "TacticsFixtureDateLien", "%s %s · %s" % [date, heure, destination], "", Charte.RAYON_CARTE)
 	return largeur
 
 # --- Suite de la feuille (ligne 2, à droite du bandeau) -----------------------------------------------------------
@@ -343,6 +351,11 @@ static func _suite_feuille(app: Control, page: Control, gauche: float, rappels: 
 			var r := Kit.lien(page, Rect2(x, y - 2, 0, 38), Cover.caption(devis) + " →", func(): SousPages.ouvrir(app, "renforts"), "LineupCover")
 			Cover.configure(r, devis, str(app.model.get("meta", {}).get("feuilleMode", "")))
 			x += r.size.x / C.density + 12
+	_premier_sous_80(app, page, x, choisir)
+
+## Premier joueur de la feuille sous 80 % : nom → fiche, pastille → candidats du poste.
+static func _premier_sous_80(app: Control, page: Control, x: float, choisir: Callable) -> void:
+	var y := LIGNE_2 + (HAUT_PLAQUE - 34) / 2.0
 	var bas := sous_80(app)
 	if bas.is_empty() or x + 360 > 2248: return
 	var premier: Array = bas[0]

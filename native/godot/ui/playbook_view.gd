@@ -4,9 +4,8 @@ const G = preload("res://ui/carnet_skin.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
-## Couleurs communes (Consignes, en-tête Tactique) : attaque bleue, défense violette.
-const ATTAQUE := Pastilles.BLEU
-const DEFENSE := Pastilles.VIOLET
+## Une couleur par style, comme sur le terrain du Plan de jeu.
+const Styles = preload("res://ui/immersive08/playbook_styles.gd")
 
 static func _choose(app: Control, key: String, value: String, zone: String = "", staff: bool = false) -> void:
 	var payload := {"context":app.model.clubLife.playbook.context.duplicate(true), "key":key, "value":value}
@@ -121,8 +120,8 @@ static func _advice(app: Control, parent: Container, data: Dictionary, available
 			var ligne := _ligne(zones, "PlaybookAdvicePret_" + str(zone.get("id", "")), func(): _onglet(app, 0))
 			ligne.add_child(_cellule(C.label("%02d" % numero, 24, Charte.IVOIRE_3, true, 800), 50))
 			ligne.add_child(_cellule(C.label(str(zone.get("label", "")), 24, Charte.IVOIRE, true, 700), 300))
-			ligne.add_child(_cellule(Pastilles.pastille(_libelle(data.get("attackOptions", []), str(zone.get("effectiveAttack", ""))), ATTAQUE, "ball", "Attaque", 20), 300))
-			ligne.add_child(_cellule(Pastilles.pastille(_libelle(data.get("defenceOptions", []), str(zone.get("effectiveDefence", ""))), DEFENSE, "shield", "Défense", 20), 300))
+			ligne.add_child(_cellule(Pastilles.pastille(_libelle(data.get("attackOptions", []), str(zone.get("effectiveAttack", ""))), Styles.couleur("attack", str(zone.get("effectiveAttack", ""))), "ball", "Attaque", 20), 300))
+			ligne.add_child(_cellule(Pastilles.pastille(_libelle(data.get("defenceOptions", []), str(zone.get("effectiveDefence", ""))), Styles.couleur("defence", str(zone.get("effectiveDefence", ""))), "shield", "Défense", 20), 300))
 			var locale: bool = zone.get("attack") != "inherit" or zone.get("defence") != "inherit"
 			ligne.add_child(Pastilles.pastille("Consigne locale" if locale else "Plan principal", Pastilles.TURQUOISE if locale else Charte.IVOIRE_2, "flag-solid" if locale else "renew", "", 17))
 			_fin(ligne)
@@ -177,7 +176,7 @@ static func _advice(app: Control, parent: Container, data: Dictionary, available
 			if option.id == suggestion.value: label = str(option.label)
 		var conseil := _rangee(card)
 		var attaque: bool = suggestion.kind == "attack"
-		conseil.add_child(Pastilles.pastille(("Attaque · " if attaque else "Défense · ") + label, ATTAQUE if attaque else DEFENSE, "ball" if attaque else "shield", str(suggestion.get("reason", "")), 19, "PlaybookAdviceConseil_" + str(suggestion.kind)))
+		conseil.add_child(Pastilles.pastille(("Attaque · " if attaque else "Défense · ") + label, Styles.couleur(str(suggestion.kind), str(suggestion.value)), "ball" if attaque else "shield", str(suggestion.get("reason", "")), 19, "PlaybookAdviceConseil_" + str(suggestion.kind)))
 		for zone: Dictionary in data.zones:
 			if zone[suggestion.kind] == "inherit" or zone[suggestion.kind] == suggestion.value: continue
 			var button := G.button("ADAPTER « %s » → %s" % [zone.label, label], func(): _choose(app, str(suggestion.kind), str(suggestion.value), str(zone.id), true))

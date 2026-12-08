@@ -90884,8 +90884,8 @@
       "slug": "colomiers",
       "division": "accession",
       "city": "Colomiers",
-      "name": "Colomiers Colombe XV",
-      "abbr": "CCX",
+      "name": "Colomiers Aussonnelle XV",
+      "abbr": "CAX",
       "color": "#6ba0d9",
       "color2": "#efe9dc",
       "stadium": "Stade des Envols",
@@ -399135,7 +399135,7 @@
       }
     },
     "inputHashes": {
-      "catalogue": "2690726518acb4a641c67482e032424f3e5b0d8c58acf9f87024b6717222759b",
+      "catalogue": "4a45155e0fb19634f0e5fe6e89b4c4c0906acfcc764f24c8b951a79168595817",
       "policy": "eb220be644d61325b525089901b9e57823cfb7b6d95e8f8891876671097bb3c4",
       "foreignInputs": "55101bd0f6df02d2ecad3d6fa343fcffcf6dd3975b69d3eee70bf1677df8b022",
       "initialFixtures": "f719b0d4b53989f8ac1d3fa98fee93b3c91a15c0c89b2a8925fff8beed20eb14"

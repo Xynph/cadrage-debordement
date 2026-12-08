@@ -6,6 +6,8 @@ extends "res://ui/immersive08/club_histoire.gd"
 ## Tout ce qui ressemble à un lien, une ligne ou un chiffre ouvre un écran ; aucune petite fenêtre (confirmations en place,
 ## actions longues du staff en sous-pages : club_pages.gd). Coordonnées en unités du gabarit (2248 de large), jetons de la charte.
 
+const Infrastructures = preload("res://ui/immersive08/club_infrastructures.gd")
+
 static func build(app: Control, canvas: Control) -> void:
 	canvas.name = "ImmersiveClub"
 	var tab: String = str(app.management_ui.get(KEY, "history" if app.management_ui.get("club_tab", 0) == 1 else "overview"))
@@ -28,7 +30,7 @@ static func build(app: Control, canvas: Control) -> void:
 			"Staff", "Travail du club": _staff_detail(app, corps)
 			_:
 				match tab:
-					"infrastructure": _infrastructure_detail(app, corps)
+					"infrastructure": Infrastructures.build(app, corps)
 					"history": _history(app, corps)
 					"territory": _territory(app, corps)
 					"jeu": ConseilJeu.build(app, corps)
