@@ -42,6 +42,9 @@ signal match_demande(rencontre: Dictionary)
 signal confier_fin_demande
 ## Vrai quand une fenêtre de la vue (Équipe) couvre l'entracte : le clavier de l'entracte se tait. Posé par la régie.
 var couvert: Callable = func() -> bool: return false
+## Moteur arrêté sans le manager, terrain encore en route (posé par la régie) : -1 sans objet, 0 l'image joue, 1 figée
+## par le manager. Espace fige ou relance alors l'image seule.
+var pause_image := -1
 ## Bande de la vue du match (sous le score) qui porte la barre de commandes, la même en 3D et
 ## pendant l'entracte ; sans elle, la barre reste en haut de l'écran intermédiaire.
 var hote_barre: Control

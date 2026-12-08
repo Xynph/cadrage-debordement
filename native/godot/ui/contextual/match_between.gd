@@ -1025,16 +1025,30 @@ func _input(event: InputEvent) -> void:
 	var arrete: bool = bool(live.get("paused", false)) or bool(live.get("atBreak", false))
 	match touche.keycode:
 		KEY_SPACE:
+			# Remplacement forcé : Espace valide le joueur visé au clavier (décision du 03/12).
+			var vise := get_viewport().gui_get_focus_owner()
+			if _choix_en_attente() and vise is Button and vise.get_parent() == arret_options:
+				get_viewport().set_input_as_handled()
+				if not (vise as Button).disabled: (vise as Button).pressed.emit()
+				return
+			# Moteur arrêté sans le manager, terrain encore en route : Espace fige ou relance l'image seule.
+			if pause_image >= 0:
+				get_viewport().set_input_as_handled()
+				if pause_image == 1: reprise_demandee.emit()
+				else: pause_demandee.emit()
+				return
+			# Arrêt ouvert : Espace le referme et reprend (à la mi-temps ou à la fin, le terrain finit de jouer).
+			if not _arret.is_empty():
+				get_viewport().set_input_as_handled()
+				reprise_demandee.emit()
+				return
 			# Fin ou mi-temps pas encore montrées (le terrain finit de jouer) : Espace ne relance rien à l'aveugle.
 			if bool(live.get("finished", false)): return
 			if bool(live.get("atBreak", false)) and terrain.en_retard():
 				get_viewport().set_input_as_handled()
 				return
-			# Remplacement forcé : Espace valide le joueur visé au clavier (décision du 03/12).
-			var vise := get_viewport().gui_get_focus_owner()
-			if _choix_en_attente() and vise is Button and vise.get_parent() == arret_options:
-				(vise as Button).pressed.emit()
-			elif arrete: reprise_demandee.emit()
+			get_viewport().set_input_as_handled()
+			if arrete: reprise_demandee.emit()
 			else: pause_demandee.emit()
 		KEY_T:
 			if is_instance_valid(equipe) and not equipe.disabled: tiroir_demande.emit("Équipe")

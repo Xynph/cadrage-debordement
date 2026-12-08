@@ -230,8 +230,10 @@ func _apres_lecture() -> void:
 	if _arret_attendu.is_empty(): return
 	# Ni avant que le terrain 2D n'arrive au fait (carton, blessure) : le moteur s'arrête tout de suite, rien ne se
 	# perd, et le panneau s'ouvre à l'image.
+	# Ni sous une fenêtre (Équipe, menu…) : « Valider et reprendre » le refermerait sans qu'il ait été vu.
 	var cle := str(_arret_attendu.get("cle", ""))
-	if etat == INTER and _image_en_retard() and int(cle.get_slice("-", cle.get_slice_count("-") - 1)) >= between.limite_montree(_live):
+	var cache: bool = between.couvert.is_valid() and bool(between.couvert.call())
+	if etat == INTER and (cache or (_image_en_retard() and int(cle.get_slice("-", cle.get_slice_count("-") - 1)) >= between.limite_montree(_live))):
 		if _pause_arret != cle and not _live.get("paused", false) and not _live.get("finished", false):
 			if app._command("pause", {"paused": true}): _pause_arret = cle
 		return

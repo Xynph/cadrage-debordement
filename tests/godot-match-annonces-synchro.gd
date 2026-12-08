@@ -15,6 +15,11 @@ var _pauses := 0
 var _arrets := 0
 var _capture_i := -1
 var _capture_faite := false
+## « mi-temps » : arrêt-décision au tick de la mi-temps avec des faits encore à jouer après lui (CD_GODOT_SEED choisie).
+var mode := OS.get_environment("CD_SYNCHRO_MODE")
+var _office_vu := false
+var _office_essais := 0
+var _arret_mi_temps := false
 
 func _initialize() -> void: call_deferred("run")
 
@@ -144,6 +149,95 @@ func espace() -> void:
 	_figer()
 	check(bool(live().get("paused", false)) != avant, "La touche Espace %s le match" % ("relance" if avant else "arrête"))
 
+## Vraie touche Espace, sans attendre de changement du moteur.
+func touche_espace() -> void:
+	root.gui_release_focus()
+	for appui in [true, false]:
+		var touche := InputEventKey.new()
+		touche.keycode = KEY_SPACE
+		touche.physical_keycode = KEY_SPACE
+		touche.pressed = appui
+		root.push_input(touche)
+	await settle(2)
+	await wait_command()
+	await settle(3)
+	_figer()
+
+## Vrai clic de souris au centre d'un bouton visible et actif.
+func clic(bouton: Control, nom: String) -> void:
+	var actif: bool = bouton != null and bouton.is_visible_in_tree() and not (bouton is BaseButton and (bouton as BaseButton).disabled)
+	check(actif, "%s : visible et cliquable" % nom)
+	if not actif: return
+	var centre := bouton.get_global_rect().get_center()
+	var survol := InputEventMouseMotion.new()
+	survol.position = centre
+	survol.global_position = centre
+	root.push_input(survol)
+	await process_frame
+	for appui in [true, false]:
+		var souris := InputEventMouseButton.new()
+		souris.button_index = MOUSE_BUTTON_LEFT
+		souris.position = centre
+		souris.global_position = centre
+		souris.pressed = appui
+		root.push_input(souris)
+		await process_frame
+	await wait_command()
+	await settle(3)
+	_figer()
+
+## Arrêt-décision attendu, moteur arrêté par la régie pendant que le terrain va au fait : pour le manager le match joue.
+## Sa pause (vraie touche Espace) fige le terrain sans relancer le moteur ; sa reprise (vrai clic) relance l'image seule.
+func pause_d_office() -> void:
+	_office_essais += 1
+	var fin := Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < fin and (app.waiting or not bool(live().get("paused", false))): await process_frame
+	await settle(3)
+	_figer()
+	var r := regie()
+	var view := surface()
+	if r == null or r._arret_attendu.is_empty() or not r.between.terrain.en_retard(): return
+	_office_vu = true
+	var ou := "arrêt %s attendu" % str(r._arret_attendu.get("cle", ""))
+	check(bool(live().get("paused", false)) and not r.between.terrain.gel, "%s : moteur arrêté par la régie, l'image joue" % ou)
+	check(view.play.text.begins_with("Pause"), "%s : le bouton dit Pause tant que l'image joue (%s)" % [ou, view.play.text])
+	await touche_espace()
+	check(bool(live().get("paused", false)), "%s : Espace ne relance pas le moteur" % ou)
+	check(r.between.terrain.gel, "%s : Espace fige le terrain" % ou)
+	check(view.play.text.begins_with("Reprendre"), "%s : le bouton dit Reprendre en pause (%s)" % [ou, view.play.text])
+	for k in 20: await process_frame
+	check(r.arret.is_empty() and r.between.terrain.gel, "%s : en pause, rien n'avance ni ne s'ouvre" % ou)
+	await clic(view.play, "Bouton Reprendre")
+	check(not r.between.terrain.gel and view.play.text.begins_with("Pause"), "%s : la reprise relance l'image (%s)" % [ou, view.play.text])
+	check(bool(live().get("paused", false)) and not r._arret_attendu.is_empty(), "%s : le moteur attend toujours l'arrivée du terrain au fait" % ou)
+
+## Arrêt-décision ouvert à la mi-temps alors que le terrain a encore des faits à jouer : le panneau se ferme d'un vrai
+## clic, le terrain finit de jouer et la causerie de mi-temps s'ouvre (jamais de blocage).
+func arret_de_mi_temps() -> void:
+	var r := regie()
+	_arret_mi_temps = true
+	var ou := "arrêt %s à la mi-temps" % str(r.arret.get("cle", ""))
+	check(r.between.terrain.en_retard(), "%s : des faits restent à jouer après lui" % ou)
+	var bouton: Button = r.between.arret_reprendre
+	# Choix du remplaçant à faire : l'option du staff, d'un vrai clic.
+	if r.between._choix_en_attente() and r.between.arret_options.get_child_count() > 0:
+		await clic(r.between.arret_options.get_child(0), "Option du staff")
+	await clic(bouton, "Reprendre le match")
+	check(r.arret.is_empty(), "%s : « Reprendre le match » ferme le panneau" % ou)
+	check(not r.between.terrain.gel, "%s : le terrain repart" % ou)
+	# Le terrain joue seul (comme dans le jeu) jusqu'au bout de la période.
+	r.between.terrain.set_process(true)
+	var fin := Time.get_ticks_msec() + 60000
+	var a_jour := false
+	while Time.get_ticks_msec() < fin and surface() != null and regie().retient(live()):
+		if not regie().between.terrain.en_retard(): a_jour = true
+		await process_frame
+	check(a_jour or (surface() != null and not regie().between.terrain.en_retard()), "%s : le terrain joue tous ses faits" % ou)
+	# La causerie de mi-temps prend l'écran (la vue du direct s'en va) ou n'est plus retenue par le terrain.
+	check(surface() == null or not regie().retient(live()), "%s : la causerie n'est plus retenue" % ou)
+	var scene: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
+	check(scene is Dictionary and not scene.is_empty(), "%s : la causerie de mi-temps attend le manager" % ou)
+
 func capture(nom: String) -> void:
 	if captures.is_empty(): return
 	await settle(40)
@@ -156,7 +250,11 @@ func derouler() -> void:
 	while regie() != null and regie().etat == Regie.INTER and regie().between.terrain.en_retard() and pas < 300:
 		pas += 1
 		var ecran: Control = regie().between
-		var i := en_avance()
+		var arret_attendu: bool = not regie()._arret_attendu.is_empty()
+		if arret_attendu and not _office_vu and _office_essais < 3 and not live().get("atBreak", false) and not live().get("finished", false):
+			await pause_d_office()
+			continue
+		var i := -1 if arret_attendu else en_avance()
 		if i >= 0:
 			var essai: bool = str(live().events[i].get("type", "")) == "try"
 			if essai: _essais_attendus += 1
@@ -227,6 +325,9 @@ func run() -> void:
 		check(false, "Le direct en temps forts s'ouvre")
 		finir()
 		return
+	if mode == "mi-temps":
+		await run_mi_temps()
+		return
 	var depart := Time.get_ticks_msec()
 	var mi_temps := false
 	var minutes := 0
@@ -262,6 +363,7 @@ func run() -> void:
 	print("MATCH_SYNCHRO_PARCOURS minutes=%d essais_attendus=%d points_attendus=%d pauses=%d mi_temps=%s arrets=%d duree=%d" % [minutes, _essais_attendus, _points_attendus, _pauses, str(mi_temps), _arrets, (Time.get_ticks_msec() - depart) / 1000])
 	check(_essais_attendus >= 1, "Au moins un essai attendu par le terrain")
 	check(_pauses == 2, "Deux vraies pauses pendant qu'un fait attendait (%d)" % _pauses)
+	check(_office_vu, "Un arrêt-décision attendu pendant que le terrain allait au fait")
 	# Fin confiée à l'adjoint : le terrain part de la dernière image, rien ne reste en arrière.
 	for k in 6:
 		if not await causerie(): break
@@ -275,6 +377,29 @@ func run() -> void:
 			check(not regie().between.terrain.en_retard(), "Fin confiée : le terrain n'a rien à rejouer")
 			check(surface().score.text == "%d — %d" % [int(score[0]), int(score[1])], "Fin confiée : score final au bandeau (%s)" % surface().score.text)
 			check(surface().clock.text == "TERMINÉ" and surface().finish.visible, "Fin confiée : TERMINÉ et validation (%s)" % surface().clock.text)
+	finir()
+
+## Première période jouée minute par minute jusqu'à l'arrêt-décision de la mi-temps.
+func run_mi_temps() -> void:
+	_pauses = 2
+	var depart := Time.get_ticks_msec()
+	var minutes := 0
+	while minutes < 60 and Time.get_ticks_msec() - depart < 200000 and not live().is_empty() and not live().get("finished", false):
+		if await causerie(): continue
+		if not await attendre_direct(): break
+		if live().get("paused", false) and regie().arret.is_empty(): await command("pause", {"paused": false})
+		await command("tick", {"minute": true, "temps_forts": "aucun"})
+		minutes += 1
+		await derouler()
+		if not regie().arret.is_empty():
+			if live().get("atBreak", false):
+				await arret_de_mi_temps()
+				break
+			await command("pause", {"paused": false})
+			await derouler()
+		if live().get("atBreak", false): break
+	print("MATCH_SYNCHRO_MI_TEMPS minutes=%d arret=%s office=%s duree=%d" % [minutes, str(_arret_mi_temps), str(_office_vu), (Time.get_ticks_msec() - depart) / 1000])
+	check(_arret_mi_temps, "Un arrêt-décision ouvert à la mi-temps avec des faits à jouer après lui")
 	finir()
 
 func finir() -> void:

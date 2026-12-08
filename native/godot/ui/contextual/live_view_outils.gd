@@ -221,7 +221,12 @@ static func periode_texte(live: Dictionary) -> String:
 func _etat_bandeau() -> Dictionary:
 	var action: bool = regie != null and regie.etat == regie.JEU
 	var attente: bool = regie != null and regie.etat == regie.ATTENTE
-	return etat_bandeau(_live(), temps_forts_actifs(), action, action and bool(regie.gel), attente)
+	var etat := etat_bandeau(_live(), temps_forts_actifs(), action, action and bool(regie.gel), attente)
+	# Moteur arrêté sans le manager, terrain encore en route : le bouton dit ce que montre l'image.
+	if regie != null and regie.image_seule():
+		etat["pause"] = "REPRENDRE" if regie.pause_manager else "PAUSE"
+		etat["pause_possible"] = true
+	return etat
 
 ## Pendant l'action 3D, la météo et le rappel Échap se retirent ; le bandeau du score reste entier.
 func _appliquer_bandeau(valeur: bool) -> void:
@@ -457,6 +462,8 @@ func _memoriser_pause(voulue: bool) -> void:
 
 ## Pause ou reprise demandée par l'entracte (bouton, Espace) : même règle que le bouton Pause.
 func demander_pause(voulue: bool) -> void:
+	# Moteur arrêté sans le manager, terrain encore en route : seule l'image se fige ou repart.
+	if regie != null and regie.pause_image(voulue): return
 	var live := _live()
 	if live.is_empty() or bool(live.get("finished", false)): return
 	if not _pause_applicable():
@@ -472,6 +479,7 @@ func _pause_applicable() -> bool:
 ## Pause du direct : jamais refusée tant que le match n'est pas fini. Moteur occupé (minute en route), qui se ferme ou
 ## injoignable : le clic est mémorisé (`_pause_voulue`), rien n'est envoyé, et il est appliqué dès que le moteur répond.
 func _pause() -> void:
+	if regie != null and regie.pause_image(str(_etat_bandeau().pause) != "REPRENDRE"): return
 	var live := _live()
 	if live.is_empty() or bool(live.get("finished", false)): return
 	var arrete := bool(live.get("paused", false))

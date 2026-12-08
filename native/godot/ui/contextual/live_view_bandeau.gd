@@ -297,7 +297,7 @@ func _poser_pause(etat: Dictionary) -> void:
 	if _pause_voulue != 0: libelle += " ⧗"
 	if play.text != libelle: play.text = libelle
 	# Jamais grisé tant que le match n'est pas fini (voulu par Léo) : le clic est mémorisé si le moteur est occupé.
-	var possible: bool = not bool(_live().get("finished", false)) and not _live().is_empty()
+	var possible: bool = (not bool(_live().get("finished", false)) or bool(etat.pause_possible)) and not _live().is_empty()
 	var aide := "" if bool(etat.pause_possible) or bool(_live().get("finished", false)) else "Le match est déjà arrêté : l’action en cours se termine."
 	if play.tooltip_text != aide: play.tooltip_text = aide
 	if bool(play.get_meta("contextual_enabled", true)) != possible:
