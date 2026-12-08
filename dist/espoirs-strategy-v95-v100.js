@@ -258,14 +258,27 @@
    }).join('')+'</ul>'+
    '<p class="help">Tous les clubs et joueurs sont fictifs. Les recrutements internationaux mineurs sont bloqués ; les clearance et accords sont simulés, jamais une preuve de conformité administrative réelle. L’historique formateur reste associé à chaque recrue.</p></section>';
  }
- function discover(s,region,save){
-  const st=ensure(s),n=st&&network(st,s);
-  if(!st||!unlocked(s)||!regionsOf(s).includes(region)||st.scouts>=3||!cost(s,price(s,3000)))return false;
+ // Observer la région (08/12/2026) : `rule` = {stage:id=>étape de l'estimation du staff ('observed', 'deep' ou rien)}.
+ // Les trois jeunes visés sont d'abord ceux sans estimation, puis ceux à affiner ('observed') ; aucun = commande refusée,
+ // rien débité. Sans `rule` (ligne de journal du moteur de main) : les trois premiers de la région, comme avant.
+ function regionPool(n,region){
+  const clubs=n.feeders.filter(x=>x.region===region);
+  return n.players.filter(x=>clubs.some(c=>c.id===x.clubId)&&x.status==='available');
+ }
+ function regionTargets(s,region,stage){
+  const n=s?.v95to100?.network;if(!n||!regionsOf(s).includes(region))return [];
+  const pool=regionPool(n,region),known=p=>typeof stage==='function'?stage(p.id):(p.scouted>0?'deep':undefined);
+  return [...pool.filter(p=>!known(p)),...pool.filter(p=>known(p)==='observed')].slice(0,3).map(p=>p.id);
+ }
+ function discover(s,region,save,rule){
+  const st=ensure(s),n=st&&network(st,s),targets=rule&&n?regionTargets(s,region,rule.stage):null;
+  if(rule)rule.ids=[];
+  if(!st||!unlocked(s)||!regionsOf(s).includes(region)||st.scouts>=3||(targets&&!targets.length)||!cost(s,price(s,3000)))return false;
   return transact(s,()=>{
    s.clubs[s.club].cash-=price(s,3000);st.scouts++;st.region=region;
-   const clubs=n.feeders.filter(x=>x.region===region);
-   const pool=n.players.filter(x=>clubs.some(c=>c.id===x.clubId)&&x.status==='available');
-   for(const p of pool.slice(0,3))p.scouted=Math.max(1,p.scouted);
+   const pool=regionPool(n,region);
+   for(const p of targets?pool.filter(x=>targets.includes(x.id)):pool.slice(0,3))p.scouted=Math.max(1,p.scouted);
+   if(rule)rule.ids=targets.slice();
    return true;
   },save);
  }
@@ -446,7 +459,7 @@
   }
   return true;
  }
- const api={regions:regionsOf,homeUnion:homeUnionOf,valid,ensure,network,model,watch,trial,partner,clearance,recruitFeeder,networkPanel,discover,recruit,meeting,load,ambition,choices,train,identity,rankings,settle,panel,install};
+ const api={regions:regionsOf,homeUnion:homeUnionOf,valid,ensure,network,model,watch,trial,partner,clearance,recruitFeeder,networkPanel,discover,regionTargets,recruit,meeting,load,ambition,choices,train,identity,rankings,settle,panel,install};
  root.CDEspoirsStrategyV95V100=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
  if(!root.CDNativeHeadless&&typeof document!=='undefined')install(root);

@@ -20,6 +20,7 @@
       "tests/suspendu-purge-monde.cjs": 520,
       "tests/demande-unique-journal-main.cjs": 260,
       "tests/demande-unique-corrections.cjs": 120,
+      "tests/observer-region-estimation.cjs": 120,
       "tests/reprise-monde-barrages-japon.cjs": 270,
       "tests/feuille-fm-2.cjs": 133,
       "tests/feuille-fm-3.cjs": 136,
