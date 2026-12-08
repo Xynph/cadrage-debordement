@@ -84,10 +84,23 @@ func _rendez_vous_sans_match() -> Dictionary:
 		return {"chip": "PROCHAINE RENCONTRE", "title": Office.scheduled_opponent(app, scheduled), "when": Office.scheduled_when(app, scheduled), "venue": Office.scheduled_venue(app, scheduled), "button": app.primary_text().trim_suffix("  →"), "continue": true, "action": app.primary_action, "id": "CompetitionScheduledAdvance", "title_name": "UpcomingOpponent"}
 	return {"chip": "", "title": "Aucune rencontre programmée", "when": str(app.model.meta.get("roundLabel", "")), "venue": "", "button": "Voir le calendrier du club", "action": func(): _switch("calendar"), "id": "CompetitionCalendarLink", "title_name": ""}
 
+## Amical quand c'est le prochain match : pas encore jouable, donc ni préparation ni dossier de match, seul « Continuer ».
+func _rendez_vous_amical(amical: Dictionary) -> Dictionary:
+	var domicile: bool = amical.get("home", {}).get("id") == own.get("id")
+	var adversaire: Dictionary = amical.get("away" if domicile else "home", {})
+	return {"chip": "PROCHAINE RENCONTRE", "title": G.club_name(adversaire), "when": _date(amical) + " · " + _location(amical), "venue": _venue_name(amical), "button": app.primary_text().trim_suffix("  →"), "continue": true, "action": app.primary_action, "id": "CompetitionFriendlyAdvance", "title_name": "UpcomingOpponent",
+		"amical": "%s · %d/%d" % [CompetitionTag.texte("amical", app.model), int(amical.get("numero", 1)), int(amical.get("total", 1))], "club": str(adversaire.get("id", ""))}
+
 func _prochain(y: float) -> float:
-	var card := _carte(self, Rect2(LEFT + GAP, y, RIGHT, 330 if next_fixture.is_empty() else 430), "PROCHAIN RENDEZ-VOUS", "CompetitionNextFixture")
-	if next_fixture.is_empty():
-		var info := _rendez_vous_sans_match()
+	var direct: Variant = app.model.get("live")
+	var amical: Dictionary = {} if direct is Dictionary and not direct.is_empty() else Amicaux.prochain(app.model)
+	var officiel := amical.is_empty() and not next_fixture.is_empty()
+	var card := _carte(self, Rect2(LEFT + GAP, y, RIGHT, 430 if officiel else 330), "PROCHAIN RENDEZ-VOUS", "CompetitionNextFixture")
+	if not officiel:
+		var info := _rendez_vous_sans_match() if amical.is_empty() else _rendez_vous_amical(amical)
+		if info.has("amical"):
+			CompetitionTag.build(card, Rect2(250, 70, RIGHT - 274, 34), "amical", app.model, {"texte": str(info.amical), "taille": 19, "poids": 800, "pastille": true, "ajuste": true, "nom": "CompetitionNextTag"})
+			_entity_area(card, Rect2(20, 108, RIGHT - 40, 44), {"kind":"club", "id":str(info.club)}, "CompetitionFriendlyOpponent", "Ouvrir le club · " + str(info.title))
 		if not str(info.chip).is_empty(): D.text(card, 24, 92, str(info.chip), 17, C.MUTED, 700, RIGHT - 48)
 		var title := D.text(card, 24, 140, str(info.title), 36, C.IVORY, 800, RIGHT - 48)
 		title.add_theme_font_override("font", Charte.TITRE_GRAS)
@@ -176,7 +189,7 @@ func _calendrier_club(y: float) -> float:
 	var card := _carte(self, Rect2(LEFT + GAP, y, RIGHT, 340), "CALENDRIER DU CLUB", "CompetitionCalendarPreview")
 	D.text(card, RIGHT - 24, 40, "6 prochains", 17, C.MUTED, 500, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 	_lien(card, Rect2(RIGHT - 264, 296, 250, 36), "Toute la saison →", func(): _switch("calendar"), "OpenFullCalendar", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
-	var upcoming := fixtures.filter(func(fixture: Dictionary): return not fixture.get("played", false))
+	var upcoming := Amicaux.avec(app.model, fixtures).filter(func(fixture: Dictionary): return not fixture.get("played", false))
 	if upcoming.is_empty():
 		D.text(card, 24, 112, "Aucun rendez-vous programmé.", 22, C.MUTED, 500, RIGHT - 48, HORIZONTAL_ALIGNMENT_LEFT, true)
 		return y + 340
