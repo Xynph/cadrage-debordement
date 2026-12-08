@@ -66,7 +66,8 @@ func dans(n: Node, ancetre: Node) -> bool:
 ## Commandes de l'écran (hors Gabi) : boutons, champs, curseurs, et contrôles cliquables (gui_input, STOP).
 func commandes() -> Array:
 	var sortie: Array = []
-	var figure: Control = app.coach._bureau_figure if is_instance_valid(app.coach._bureau_figure) else null
+	# Bureau C2 : Gabi est le médaillon du bandeau (GabiBandeau), plus la figure en pied.
+	var figure: Control = app.coach._bureau_figure if is_instance_valid(app.coach._bureau_figure) else app.find_child("GabiBandeau", true, false) as Control
 	for n in app.find_children("*", "Control", true, false):
 		var c := n as Control
 		if not c.is_visible_in_tree() or dans(c, app.coach) or dans(c, figure): continue
@@ -337,7 +338,8 @@ func jamais_seule() -> void:
 	coach._deliver_context("bureau", saison, "", "season:%s:%s:0:" % [parts[0], parts[1]])
 	await settle()
 	check(not coach.expanded and not bulle.visible, "Fin de saison au Bureau : ni grand mode ni bulle d'elle-même")
-	var figure: Control = coach._bureau_figure
+	# Bureau C2 : Gabi est le médaillon du bandeau (plus de figure en pied).
+	var figure: Control = coach._bureau_figure if is_instance_valid(coach._bureau_figure) else app.find_child("GabiBandeau", true, false) as Control
 	if is_instance_valid(figure): await clic(figure.get_global_rect().get_center())
 	check(bulle.visible and str(coach._bulle_texte.text) == str(saison.get("text", "")), "Fin de saison : le mot s'ouvre au clic sur Gabi, même contenu")
 	coach.fermer_bulle()

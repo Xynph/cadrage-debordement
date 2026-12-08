@@ -355,6 +355,9 @@ func _ligne_carnet(parent: Control, pad: float, y: float, text_w: float, libelle
 	label.add_theme_font_size_override("font_size", px)
 	label.add_theme_color_override("font_color", Charte.IVOIRE)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Largeur connue avant l'entrée dans l'arbre : sinon la hauteur minimale d'un texte à retour de ligne se calcule à
+	# largeur nulle (un mot par ligne) et la boîte du libellé descend loin sous la carte (petites fenêtres).
+	label.custom_minimum_size.x = C.px(text_w)
 	parent.add_child(label)
 	D.place(label, Rect2(x0, y + 24, text_w, height + 2))
 	if ouvrir.is_valid(): load("res://ui/immersive08/office_canvas.gd").noms_cliquables(app, parent, Rect2(x0, y + 24, text_w, height + 2), texte, 19, C.BODY)

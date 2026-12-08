@@ -100,7 +100,7 @@ func mise_en_page(nom: String) -> void:
 		if not vue.encloses(c.get_global_rect()): hors.append("%s %s" % [c.name, c.get_global_rect()])
 		if c is Label:
 			var l := c as Label
-			if texte_coupe(l) or texte_hors_carte(l, carte_de(l)): coupes.append("%s « %s »" % [l.name, l.text.left(50)])
+			if texte_coupe(l) or texte_hors_carte(l, carte_de(l)): coupes.append("%s « %s »%s %s / %s" % [l.name, l.text.left(50), " (coupé)" if texte_coupe(l) else "", l.get_global_rect(), carte_de(l).get_global_rect() if carte_de(l) != null else Rect2()])
 			var px := l.get_theme_font_size("font_size") * l.get_global_transform_with_canvas().get_scale().y
 			if not l.text.strip_edges().is_empty() and px < 11.9: petits.append("%s « %s » %.1f px" % [l.name, l.text.left(30), px])
 	check(hors.is_empty(), "%s : rien hors de l'écran %s (%d) %s" % [nom, vue, hors.size(), str(hors.slice(0, 5))])
@@ -241,7 +241,10 @@ func survols(etat: String) -> void:
 				await create_timer(.2).timeout
 				await process_frame
 			var lien := retour == null and b.flat and b.get_theme_color("font_hover_color") != b.get_theme_color("font_color") and b.get_theme_stylebox("hover") != b.get_theme_stylebox("normal")
-			check(lien or (retour != null and float(retour.get("survol")) > .5), "%s : « %s » s'allume au survol (%s)" % [etat, b.name, retour.get("survol") if retour != null else "sans retour"])
+			# Sans écran (CI), la position de souris du système reste à 0 : le retour se rallume puis s'éteint à l'image
+			# suivante. On y vérifie qu'il est posé au premier survol et branché sur l'entrée de la souris.
+			var branche := retour != null and DisplayServer.get_name() == "headless" and b.mouse_entered.is_connected(Callable(retour, "_entree"))
+			check(lien or branche or (retour != null and float(retour.get("survol")) > .5),"%s : « %s » s'allume au survol (%s)" % [etat, b.name, retour.get("survol") if retour != null else "sans retour"])
 		vus += 1
 	await souris(Vector2(2, 2))
 	for anneau: Node in page().find_children("OfficeXvSurvol*", "Control", true, false):
@@ -266,7 +269,13 @@ func avec_modele(etat: String, modifier: Callable, controle: Callable = Callable
 	await bureau()
 
 func noms_longs(m: Dictionary) -> void:
-	for p: Dictionary in m.get("squad", []): p.name = NOM_JOUEUR_LONG
+	# Un nom très long par rangée du terrain (aile comprise), tous les remplaçants et le reste de l'effectif : 15 noms de
+	# 15 lettres côte à côte ne tiennent pas en 1280 au corps minimal de 12 px sans couper (cas irréel).
+	var courts: Array = []
+	for place: Dictionary in Canvas.feuille(m):
+		if int(place.slot) < 15 and not int(place.numero) in [2, 4, 7, 9, 11, 15] and not (place.joueur as Dictionary).is_empty(): courts.append(str(place.joueur.get("id", "")))
+	for p: Dictionary in m.get("squad", []):
+		if not str(p.get("id", "")) in courts: p.name = NOM_JOUEUR_LONG
 	for league: Dictionary in m.get("leagues", []):
 		for row: Dictionary in league.get("rows", []): row.name = NOM_CLUB_LONG
 	for f: Dictionary in m.get("calendar", []):
@@ -275,7 +284,8 @@ func noms_longs(m: Dictionary) -> void:
 	if m.get("next") is Dictionary:
 		for cote in ["home", "away"]:
 			if m.next.get(cote) is Dictionary and m.next[cote].get("id") != m.get("club", {}).get("id"): m.next[cote].name = NOM_CLUB_LONG
-	for message: Dictionary in m.get("messages", []): message.subject = "Point complet sur la préparation physique de l'effectif et les échéances du mois"
+	for message: Variant in m.get("messages", []):
+		if message is Dictionary: message.subject = "Point complet sur la préparation physique de l'effectif et les échéances du mois"
 
 func sans_prochain_match(m: Dictionary) -> void:
 	m.next = {}

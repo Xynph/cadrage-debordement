@@ -93,7 +93,7 @@ static func _classement(card: Panel, app: Control, w: float, h: float) -> void:
 		if nous: D.rect(card, Rect2(10, ry + 1, w - 20, pc - 2), Color(Charte.SELECTION, .95), 4)
 		elif eux: D.rect(card, Rect2(10, ry + 1, w - 20, pc - 2), Color(Charte.PANNEAU_3, .9), 4)
 		var club: Dictionary = row
-		_ligne(card, Rect2(10, ry + 1, w - 20, pc - 2), func(): ouvrir_club(app, club), "OfficeStandingRow_%s" % str(row.get("id", i)).validate_node_name(), G.club_name(row))
+		_ligne(card, Rect2(10, ry + 1, w - 20, pc - 2), func(): ouvrir_club(app, club), "OfficeStandingRow_%s" % G.n(row.get("id", i)).validate_node_name(), G.club_name(row))
 		var zone := Zones.of(row)
 		if not zone.is_empty(): D.rect(card, Rect2(11, ry + 5, 3, pc - 10), Zones.tint(str(zone.get("kind", ""))), 1)
 		_t(card, cols[0].x + cols[0].w / 2.0, base, str(int(row.get("rank", i + 1))) if _num(row.get("rank")) else str(i + 1), 18, Charte.IVOIRE_2, 800, cols[0].w, HORIZONTAL_ALIGNMENT_CENTER)
@@ -253,7 +253,7 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 		etat.name = "OfficeLiveState"
 		_ligne(card, Rect2(10, y, w - 20, h - y - 6), func(): app._navigate("Match"), "OfficeLiveOpen", "Match en cours")
 		return
-	var next := P.next_fixture(app.model)
+	var next := prochain_match(app.model)
 	if next.is_empty():
 		_ligne(card, Rect2(10, y, w - 20, pas(40, 20)), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier")
 		_t(card, 20, y + pas(40, 20) / 2.0 + asc(20) * .4, TIRET, 20, Charte.IVOIRE_3)
@@ -262,8 +262,8 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var own: Variant = app.model.get("club", {}).get("id")
 	var bloc := maxf(64.0, lh(24, 800) + lh(15, 600) + 10.0)
 	# Amical : ni dossier adverse ni avant-match (comme l'ancienne affiche) ; le bloc reste informatif.
-	var est_amical := str(next.get("competitionId", "")) == "amical"
-	if not est_amical: _ligne(card, Rect2(10, y, w - 20, bloc), func(): ouvrir_club(app, adv), "OfficeOpponentFileAction", G.club_name(adv))
+	var match_amical := est_amical(app.model, next)
+	if not match_amical: _ligne(card, Rect2(10, y, w - 20, bloc), func(): ouvrir_club(app, adv), "OfficeOpponentFileAction", G.club_name(adv))
 	var ec := minf(56.0, bloc - 8.0)
 	_blason_couleurs(card, adv, Rect2(20, y + (bloc - ec) / 2.0, ec, ec)).name = "OfficeOpponentCrest"
 	var x := 20.0 + ec + 12.0
@@ -272,7 +272,7 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var nom := _t(card, x, haut + asc(24, 800), G.club_name(adv), 24, Charte.IVOIRE, 800, w - 24 - x)
 	nom.name = "OfficeScheduledOpponent"
 	var quand := P.fixture_date(next)
-	var amical := "%s %d/%d" % [CompetitionTag.texte("amical", app.model), int(next.get("numero", 1)), int(next.get("total", 1))] if est_amical else ""
+	var amical := "%s %d/%d" % [CompetitionTag.texte("amical", app.model), int(next.get("numero", 1)), int(next.get("total", 1))] if match_amical else ""
 	var detail := " · ".join([amical, quand, lieu].filter(func(t: String): return not t.is_empty()))
 	# Ligne trop longue (amical en petite fenêtre) : le lieu, puis l'heure, s'effacent plutôt que de couper.
 	if lw(detail, 15, 600) > w - 24 - x: detail = " · ".join([amical, quand].filter(func(t: String): return not t.is_empty()))
@@ -288,7 +288,7 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 		_t(card, w - 20, b, "%se · %s pts" % [G.n(row.get("rank", TIRET)), G.n(row.get("points", 0))], 18, Charte.IVOIRE, 800, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += pl
 		var forme: Array = row.get("form", []) if row.get("form") is Array else []
-		if not forme.is_empty() and not est_amical:
+		if not forme.is_empty() and not match_amical:
 			_ligne(card, Rect2(10, y, w - 20, pl), func(): ouvrir_club(app, adv), "OfficeOpponentForm", "Forme")
 			_t(card, 20, y + (pl - lh(17)) / 2.0 + asc(17), "Forme", 16, Charte.IVOIRE_3, 600, 120)
 			var n := mini(5, forme.size())

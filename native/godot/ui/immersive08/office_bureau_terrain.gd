@@ -13,7 +13,7 @@ const RANGS := {1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 2, 7: 2, 8: 2, 9: 3, 10: 3, 11:
 const ETIQUETTE := Color(0.047, 0.067, 0.078, 0.84)
 
 static func titre_xv(model: Dictionary) -> String:
-	var next := P.next_fixture(model)
+	var next := prochain_match(model)
 	var j := jour_semaine(str(next.get("date", ""))) if not next.is_empty() else -1
 	return "Mon XV pour " + JOURS_LONGS[j].to_lower() if j >= 0 else "Mon XV"
 
@@ -35,9 +35,9 @@ static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) ->
 	var bas := h - pad
 	# Portes en pied : Plan de jeu, puis l'avant-match s'il y a un prochain match.
 	var ph := porte_h()
-	var next := P.next_fixture(app.model)
+	var next := prochain_match(app.model)
 	var portes: Array = [["Plan de jeu", "", func(): app._navigate("Plan de jeu"), "OfficeXvPlanDeJeu"]]
-	if not next.is_empty() and str(next.get("competitionId", "")) != "amical":
+	if not next.is_empty() and not est_amical(app.model, next):
 		portes.append(["Avant-match", G.club_name(Office.fixture_opponent(app.model, next)), func(): app._navigate("Préparation"), "OfficePreparationAction"])
 	var pw := (w - pad * 2 - 10.0 * (portes.size() - 1)) / portes.size()
 	for i in portes.size():
@@ -63,9 +63,11 @@ static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) ->
 	# hauteur du terrain en six rangées. Deux joueurs de rangées différentes trop proches en largeur doivent être séparés
 	# d'un bloc entier (rond, nom, « note · % ») ; le rond est réduit jusqu'à ce que tout tienne, puis seulement la ligne
 	# « note · % » s'efface (le signe d'absence reste sur le rond). Jamais de chevauchement.
-	var nom_max := terrain.size.x / 4.4
+	# Nom long : jusqu'à un tiers du terrain, recentré vers l'intérieur au bord (ailes) plutôt que coupé.
+	var nom_max := terrain.size.x / 3.4
 	var titulaires: Array = places.filter(func(p: Dictionary): return int(p.slot) < 15)
 	var xs := {}
+	var xs_nom := {}
 	var largeurs := {}
 	for place: Dictionary in titulaires:
 		var n_ := int(place.numero)
@@ -73,6 +75,7 @@ static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) ->
 		xs[n_] = terrain.position.x + 12.0 + pos.x * (terrain.size.x - 24.0)
 		var p_: Dictionary = place.joueur
 		largeurs[n_] = minf(lw(_nom_court(str(p_.get("name", ""))) if not p_.is_empty() else TIRET, 19, 800) + 14.0, nom_max)
+		xs_nom[n_] = clampf(float(xs[n_]), terrain.position.x + 4.0 + float(largeurs[n_]) / 2.0, terrain.end.x - 4.0 - float(largeurs[n_]) / 2.0)
 	var haut_utile := terrain.size.y - 16.0
 	var avec_sous := true
 	var d := 72.0
@@ -92,14 +95,13 @@ static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) ->
 				if int(RANGS.get(ni, 0)) == int(RANGS.get(nj, 0)): continue
 				var haut_n := ni if int(RANGS.get(ni, 0)) < int(RANGS.get(nj, 0)) else nj
 				var bas_n := nj if haut_n == ni else ni
-				var dx := absf(float(xs[ni]) - float(xs[nj]))
-				# Pièces [demi-largeur, haut, bas] à partir du haut du rond.
-				var pieces_haut := [[demi_rond, 0.0, d], [float(largeurs[haut_n]) / 2.0, d + 2.0, bloc]]
-				var pieces_bas := [[demi_rond, 0.0, d], [float(largeurs[bas_n]) / 2.0, d + 2.0, bloc]]
+				# Pièces [centre, demi-largeur, haut, bas] à partir du haut du rond.
+				var pieces_haut := [[float(xs[haut_n]), demi_rond, 0.0, d], [float(xs_nom[haut_n]), float(largeurs[haut_n]) / 2.0, d + 2.0, bloc]]
+				var pieces_bas := [[float(xs[bas_n]), demi_rond, 0.0, d], [float(xs_nom[bas_n]), float(largeurs[bas_n]) / 2.0, d + 2.0, bloc]]
 				var besoin := 0.0
 				for a: Array in pieces_haut:
 					for b: Array in pieces_bas:
-						if dx < float(a[0]) + float(b[0]) + 4.0: besoin = maxf(besoin, float(a[2]) - float(b[1]) + 4.0)
+						if absf(float(a[0]) - float(b[0])) < float(a[1]) + float(b[1]) + 4.0: besoin = maxf(besoin, float(a[3]) - float(b[2]) + 4.0)
 				if besoin > 0.0: contraintes.append([int(RANGS.get(haut_n, 0)), int(RANGS.get(bas_n, 0)), besoin])
 		contraintes.sort_custom(func(u: Array, v: Array): return u[1] - u[0] < v[1] - v[0])
 		ecarts = [0.0, 0.0, 0.0, 0.0, 0.0]
@@ -124,7 +126,7 @@ static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) ->
 	for place: Dictionary in titulaires:
 		var cx: float = xs[int(place.numero)]
 		var top := terrain.position.y + 8.0 + float(hauts[int(RANGS.get(int(place.numero), 0))])
-		_titulaire(card, app, Vector2(cx, top), d, nom_max, place, avec_sous)
+		_titulaire(card, app, Vector2(cx, top), d, nom_max, place, avec_sous, float(xs_nom[int(place.numero)]))
 
 static func _pelouse(card: Panel, r: Rect2) -> void:
 	var fond := D.rect(card, r, Charte.PELOUSE, 10)
@@ -156,7 +158,7 @@ static func pastille_club(model: Dictionary) -> Dictionary:
 
 ## Un titulaire : pastille numérotée aux couleurs du club (blessé ou absent : pastille éteinte et signe rouge ✚ / !),
 ## nom sur étiquette sombre, note · condition (le % seul porte la fatigue) ; survol cerclé + destination.
-static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float, nom_max: float, place: Dictionary, avec_sous: bool = true) -> void:
+static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float, nom_max: float, place: Dictionary, avec_sous: bool = true, nom_cx: float = NAN) -> void:
 	var p: Dictionary = place.joueur
 	var numero := str(place.numero)
 	var etat := etat_joueur(p)
@@ -197,16 +199,17 @@ static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float
 	var nom := _nom_court(str(p.get("name", ""))) if not p.is_empty() else TIRET
 	var nom_w := minf(lw(nom, 19, 800) + 14.0, nom_max)
 	var ny := top + d + 2.0
-	var etiquette := D.rect(card, Rect2(cx - nom_w / 2.0, ny, nom_w, lh(19, 800)), ETIQUETTE, 5)
+	var nx := cx if is_nan(nom_cx) else nom_cx
+	var etiquette := D.rect(card, Rect2(nx - nom_w / 2.0, ny, nom_w, lh(19, 800)), ETIQUETTE, 5)
 	etiquette.name = "OfficeXvNom" + numero
-	_t(card, cx, ny + asc(19, 800), nom, 19, Charte.IVOIRE_2 if etat == "blesse" else Charte.IVOIRE, 800, nom_w - 14.0, HORIZONTAL_ALIGNMENT_CENTER)
+	_t(card, nx, ny + asc(19, 800), nom, 19, Charte.IVOIRE_2 if etat == "blesse" else Charte.IVOIRE, 800, nom_w - 14.0, HORIZONTAL_ALIGNMENT_CENTER)
 	# Sans note de saison (aucun match joué) : la condition seule, jamais un tiret qui se lirait « - 100 % ».
 	var note: Variant = note_saison(app.model, str(p.get("id", ""))) if not p.is_empty() else null
 	var sous := absence(p) if etat == "blesse" else ((texte_note(note) + "  " if note != null else "") + condition(p) if not p.is_empty() else "")
 	if not sous.is_empty() and avec_sous:
 		var sw := lw(sous, 15, 700) + 10.0
-		D.rect(card, Rect2(cx - sw / 2.0, ny + lh(19, 800) + 1.0, sw, lh(15)), ETIQUETTE, 4)
-		_t(card, cx, ny + lh(19, 800) + 1.0 + asc(15), sous, 15, ROUGE if etat == "blesse" else couleur_condition(p), 700, sw - 10.0, HORIZONTAL_ALIGNMENT_CENTER)
+		D.rect(card, Rect2(nx - sw / 2.0, ny + lh(19, 800) + 1.0, sw, lh(15)), ETIQUETTE, 4)
+		_t(card, nx, ny + lh(19, 800) + 1.0 + asc(15), sous, 15, ROUGE if etat == "blesse" else couleur_condition(p), 700, sw - 10.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if p.is_empty(): return
 	# Survol : anneau autour du rond et étiquette de destination au-dessus ; clic : fiche du joueur.
 	var anneau := D.rect(card, Rect2(cx - d / 2.0 - 5.0, top - 5.0, d + 10.0, d + 10.0), Color.TRANSPARENT, 999, ACCENT)

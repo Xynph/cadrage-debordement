@@ -390,6 +390,19 @@ func _layout_bulle() -> void:
 	# Quelle que soit la place libre trouvée, la bulle reste entière dans l'application.
 	x = clampf(x, 8.0, maxf(8.0, app.size.x - width - 8.0))
 	y = clampf(y, y_min, maxf(y_min, app.size.y - height - 8.0))
+	# Bureau C2 (page pleine de commandes) : sans place libre, les blocs sous la bulle s'effacent le temps qu'il parle
+	# et reviennent à la fermeture (même règle que les tuiles du Bureau, choix de Léo du 02/12/2026).
+	if not dans_zone and str(app.get("route")) == "Bureau" and _recouvre(Rect2(x, y, width, height).grow(-1.0), _zones_interactives()):
+		var cadre_bulle := Rect2(x, y, width, height).grow(4.0)
+		for id: String in load("res://ui/immersive08/office.gd").PAGE_BLOCKS:
+			var bloc := app.find_child(id, true, false) as Control
+			if bloc != null and bloc.is_visible_in_tree() and bloc.get_global_rect().intersects(cadre_bulle):
+				bloc.visible = false
+				_effaces.append(bloc)
+		var carnet := app.find_child("OpenCoachNotebook", true, false) as Control
+		if carnet != null and carnet.is_visible_in_tree() and carnet.get_global_rect().intersects(cadre_bulle):
+			carnet.visible = false
+			_effaces.append(carnet)
 	# Bulle très haute remontée sur « Continuer » : sous le bouton si elle y tient, sinon à sa gauche (rien de tronqué).
 	if au_dessus and Rect2(x, y, width, height).intersects(rect_continuer):
 		if rect_continuer.end.y + 12.0 + height <= app.size.y - 8.0: y = rect_continuer.end.y + 12.0

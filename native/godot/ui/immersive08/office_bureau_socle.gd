@@ -144,6 +144,15 @@ static func etat_joueur(p: Dictionary) -> String:
 	return ""
 
 ## Couleur de la condition, celle de la Composition.
+## Prochain match du club : l'amical quand il passe avant la rencontre officielle (les amicaux ne sont pas dans
+## model.calendar), sinon la prochaine rencontre officielle.
+static func prochain_match(model: Dictionary) -> Dictionary:
+	var amical := Amicaux.prochain(model)
+	return amical if not amical.is_empty() else P.next_fixture(model)
+
+static func est_amical(model: Dictionary, f: Dictionary) -> bool:
+	return str(f.get("competitionId", "")) == "amical" or (not f.is_empty() and f == Amicaux.prochain(model))
+
 static func couleur_condition(p: Dictionary) -> Color:
 	return Visuels.couleur_condition(float(p.condition)) if _num(p.get("condition")) else Charte.IVOIRE_2
 
