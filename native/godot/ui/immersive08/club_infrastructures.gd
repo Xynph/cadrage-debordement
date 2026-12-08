@@ -94,7 +94,7 @@ static func _argent(app: Control, p: Panel, finance: Dictionary) -> void:
 		var disponible := maxf(0.0, float(caisse) - RESERVE)
 		var total := float(devis.get("total", devis.cost))
 		var echelle := maxf(1.0, maxf(disponible, total))
-		for ligne: Array in [["Disponible", disponible, Charte.GAIN, 26.0], ["Devis niv. %d" % int(devis.nextLevel), total, Charte.DORE, 66.0]]:
+		for ligne: Array in [["Disponible", disponible, Charte.GAIN, 26.0], ["Devis niv. %d" % int(devis.nextLevel), total, Pastilles.ORANGE, 66.0]]:
 			Kit.texte(p, x, float(ligne[3]) + 17, str(ligne[0]).to_upper(), Charte.IVOIRE_2, 170, 15)
 			D.rect(p, Rect2(x + 180, float(ligne[3]) + 4, 420, 16), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 			var large := 420.0 * clampf(float(ligne[1]) / echelle, 0.0, 1.0)
@@ -286,7 +286,7 @@ static func _entrainement(app: Control, parent: Control, zone: Rect2, data: Dict
 	_colonne(p, COL_MOMENT, "En ce moment", "Engagé" if devis.used else "Aucun", Charte.IVOIRE, "chantier cette saison")
 	_colonne(p, COL_SUITE, "Prochaine étape", "Niveau %s" % G.n(devis.nextLevel), Charte.IVOIRE, "", 32)
 	var entretien := int(round(maxf(0.0, float(devis.get("total", devis.cost)) - float(devis.cost)) / 12.0))
-	_cout(p, devis.cost, "puis %s / sem." % G.euros(entretien) if entretien > 0 else "niveau %s" % G.n(devis.nextLevel), Charte.DORE, "ClubFacilityNextLevel", func(): app._navigate("Finances"))
+	_cout(p, devis.cost, "puis %s / sem." % G.euros(entretien) if entretien > 0 else "niveau %s" % G.n(devis.nextLevel), Pastilles.BLEU, "ClubFacilityNextLevel", func(): app._navigate("Finances"))
 	var raison := Pastilles.pastille("1 par saison", Charte.IVOIRE_2, "calendar", "Un investissement par saison, avant la séance de la semaine.", 18, "ClubFacilityReason")
 	if devis.used: raison = Pastilles.pastille("Déjà engagée", Charte.IVOIRE_2, "check", "Une amélioration a déjà été engagée cette saison.", 18, "ClubFacilityReason")
 	elif not devis.affordable: raison = Pastilles.pastille("À financer", Pastilles.ORANGE, "warning", "La trésorerie disponible est insuffisante pour ce devis.", 18, "ClubFacilityReason", func(): app._navigate("Finances"))
@@ -296,7 +296,7 @@ static func _entrainement(app: Control, parent: Control, zone: Rect2, data: Dict
 	if not devis.used:
 		var cadre := Panel.new()
 		cadre.name = "ClubBandSelected"
-		var style := C.box(Color.TRANSPARENT, Charte.DORE, 24, 0)
+		var style := C.box(Color.TRANSPARENT, Color(Charte.IVOIRE, .55), 24, 0)
 		style.set_border_width_all(maxi(1, C.px(3)))
 		style.draw_center = false
 		cadre.add_theme_stylebox_override("panel", style)
@@ -319,7 +319,7 @@ static func _medical(app: Control, parent: Control, zone: Rect2, data: Dictionar
 	var projet := _projet(data, "medical")
 	if not projet.is_empty():
 		_colonne(p, COL_SUITE, "Projet", str(projet.label), Charte.IVOIRE, "engagé" if projet.used else "", 28)
-		if not projet.used: _cout(p, projet.cost, "projet", Charte.DORE, "ClubMedicalCost", func(): Socle._open_strategy(app, 0))
+		if not projet.used: _cout(p, projet.cost, "projet", Pastilles.BLEU, "ClubMedicalCost", func(): Socle._open_strategy(app, 0))
 	_action(p, "Travail du club", func(): app._navigate("Travail du club"), "ClubFacilityMedical")
 
 static func _academie(app: Control, parent: Control, zone: Rect2, data: Dictionary) -> void:
@@ -333,7 +333,7 @@ static func _academie(app: Control, parent: Control, zone: Rect2, data: Dictiona
 	if niveau != null: _niveau(p, "Niveau", int(niveau), 3, Pastilles.VERT)
 	if ouvert: _colonne(p, COL_MOMENT, "En ce moment", "%s / %s" % [G.n(suivi.get("total", 0)), G.n(suivi.get("capacity", 75))], Charte.IVOIRE, "places occupées")
 	if int(finance.get("academyInvestment", 0)) > 0:
-		_cout(p, finance.academyInvestment, "par semaine", Charte.DORE, "ClubAcademyCost", func(): app._navigate("Finances"))
+		_cout(p, finance.academyInvestment, "par semaine", Pastilles.BLEU, "ClubAcademyCost", func(): app._navigate("Finances"))
 	_action(p, "Centre de formation", func(): app._navigate("Centre"), "ClubAcademyFacilities")
 
 static func _stade(app: Control, parent: Control, zone: Rect2, data: Dictionary) -> void:
@@ -383,7 +383,7 @@ static func _analyse(app: Control, parent: Control, zone: Rect2, data: Dictionar
 		_action(p, "Staff", func(): app._navigate("Staff"), "ClubAnalysisStaff")
 		return
 	var court: bool = float(data.get("finance", {}).get("cash", 0)) < float(projet.cost)
-	_cout(p, projet.cost, "projet", Charte.DORE, "ClubAnalysisCost", func(): Socle._open_strategy(app, 0))
+	_cout(p, projet.cost, "projet", Pastilles.BLEU, "ClubAnalysisCost", func(): Socle._open_strategy(app, 0))
 	var raison: Control = Pastilles.pastille("À financer", Pastilles.ORANGE, "warning", "La trésorerie disponible est insuffisante pour ce projet.", 18, "ClubAnalysisReason", func(): app._navigate("Finances")) if court else null
 	var lancer := _action(p, "Engager", func(): Strategy._appliquer(app, "club_board_project", {"kind": "video"}, true), "ClubAnalysisProject", raison)
 	lancer.disabled = not data.get("available", false) or app.waiting or court
