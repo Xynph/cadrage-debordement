@@ -58,6 +58,16 @@ static func _construire(app: Control, page: Control) -> void:
 	var reserve: Array = Base.pool(app.model)
 	var propres: Array = app.model.get("squad", []).map(func(p: Dictionary): return str(p.get("id", "")))
 	var memoire: Array = app.management_ui.compare
+	# Joueur d'un autre club ajouté depuis le marché entre clubs (08/12/2026) : pris dans le marché entre clubs (mêmes données
+	# que son dossier, fiche du club vendeur demandée pour ses qualités), seulement s'il est dans la mémoire du comparateur.
+	for id: Variant in memoire:
+		if reserve.any(func(p: Dictionary): return str(p.get("id", "")) == str(id)): continue
+		var autre: Dictionary = load("res://ui/prospect_profile.gd").projected_person(app, "interclub", str(id))
+		if autre.is_empty(): continue
+		autre["id"] = str(id)
+		autre["__interclub"] = true
+		load("res://ui/prospect_profile.gd").demander_qualites(app, autre)
+		reserve.append(autre)
 	var maximum := MAX
 	var ids: Array = memoire.filter(func(id): return reserve.any(func(p: Dictionary): return str(p.get("id", "")) == str(id))).slice(0, maximum)
 	memoire.assign(ids)
@@ -146,7 +156,7 @@ static func _entete(app: Control, page: Control, i: int, x: float, largeur: floa
 		D.place(emplacement, Rect2(x, 216, largeur, 70))
 		return
 	var id := str(joueur.get("id", ""))
-	var source := "squad" if id in propres else "market"
+	var source := "squad" if id in propres else "adverse" if joueur.get("__interclub", false) else "market"
 	var vignette := G.portrait_lazy(int(joueur.get("portraitIndex", 0)), C.px(60), joueur)
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(vignette)
@@ -188,4 +198,7 @@ static func _retirer(app: Control, id: String) -> void:
 	app._render(false)
 
 static func _ouvrir_fiche(app: Control, id: String, source: String) -> void:
+	if source == "adverse":
+		load("res://ui/immersive08/transfert_kit.gd").ouvrir_fiche(app, id)
+		return
 	app.navigation_controller.open_entity({"kind": "player" if source == "squad" else "market", "id": id})

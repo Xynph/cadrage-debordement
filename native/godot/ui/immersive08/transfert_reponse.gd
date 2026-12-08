@@ -89,7 +89,7 @@ static func _demande(app: Control, cadre: Control, zone: Rect2, a: Dictionary, c
 static func _contexte(app: Control, cadre: Control, zone: Rect2, d: Dictionary, id: String) -> void:
 	var fond := D.rect(cadre, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_reponse_contexte"
-	var rangees := [["people", "Autres clubs intéressés"], ["calendar", "Mutations"]]
+	var rangees := [["people", "Autres clubs intéressés"], ["calendar", "Transferts"]]
 	for i in rangees.size():
 		var y := 6.0 + i * 70.0
 		if i > 0: D.line(fond, Vector2(20, y), Vector2(zone.size.x - 20, y), Charte.FILET)

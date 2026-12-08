@@ -104,6 +104,8 @@ function factory(){
   const base={available,releasePolicy:available?releasePolicy(S):null,context:available?context():null,candidates:[],notice:'Accord de libération anticipée. Indemnité intégralement versée au club vendeur ; salaire proposé +5 % (minimum 1 000 €/semaine), échéance conservée. La profondeur de libération dépend de l’univers et reste affichée ; deux joueurs de la famille et deux piliers de chaque côté sont conservés. Réserve de 400 000 € et provision des huit prochaines semaines du nouveau salaire ; aucune inscription réglementaire automatique.'};
   if(!available)return base;
   base.notice+=' '+base.releasePolicy.notice;
+  // Joueurs suivis depuis le marché entre clubs (commande interclub_follow) : identifiants, dans l'ordre du suivi.
+  base.followed=Array.isArray(S.interclubSuivis)?S.interclubSuivis.slice():[];
   const f=mutations();
   base.window={open:f.ouverte,reopens:f.reouverture,reopensLabel:f.reouverture?nativeVenteJoueurs.dateFr(f.reouverture):'',reason:f.raison,note:f.note};
   const activeLoans=new Map(loans().map(l=>[l.id,l])),budget=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null;
@@ -262,7 +264,30 @@ function factory(){
   transferEvent(player.name+' rejoint '+buyer.name+' après concurrence entre '+result.offers.length+' club(s), pour '+money(win.fee)+'.');
   return {interclubTransfer:{playerId:player.id,sellerId:seller.id,buyerId:buyer.id,fee:win.fee,salary:win.salary,contractEnd:player.contractEnd,competingClubs:result.offers.length,humanWon:buyer.id===S.club}};
  }
+ // Suivre un joueur sous contrat ailleurs (écran « Marché entre clubs », 08/12/2026) : simple liste de lecture
+ // (S.interclubSuivis, créée au premier suivi), sans effet sur le marché ni sur la liste des agents libres suivis
+ // (watchPlayer en ferait un agent libre). Une carrière sans cette commande ne change pas.
+ const MAX_SUIVIS=60;
+ function suivre(p){
+  check(typeof S!=='undefined'&&S?.clubs?.[S.club],'aucune carrière');
+  check(object(p)&&Object.keys(p).length===2&&typeof p.playerId==='string'&&p.playerId.length>0&&p.playerId.length<=120&&typeof p.follow==='boolean','suivi invalide');
+  const avant=Array.isArray(S.interclubSuivis)?S.interclubSuivis:[];
+  if(p.follow){
+   check(S.clubs.some(c=>c.id!==S.club&&c.players.some(q=>q.id===p.playerId)),'joueur introuvable dans un autre club');
+   check(avant.includes(p.playerId)||avant.length<MAX_SUIVIS,MAX_SUIVIS+' joueurs suivis au plus');
+  }
+  const liste=avant.filter(id=>id!==p.playerId);if(p.follow)liste.push(p.playerId);
+  S.interclubSuivis=liste;
+  return {interclubFollow:{playerId:p.playerId,followed:p.follow}};
+ }
+ function valider(s){
+  if(!s||s.interclubSuivis===undefined)return true;
+  const l=s.interclubSuivis;
+  check(Array.isArray(l)&&l.length<=MAX_SUIVIS&&new Set(l).size===l.length&&l.every(id=>typeof id==='string'&&id.length>0&&id.length<=120),'joueurs suivis invalides');
+  return true;
+ }
  function execute(command,p){
+  if(command==='interclub_follow')return suivre(p);
   if(command==='interclub_negotiate')return {interclubNegotiation:negotiate(p)};
   if(command==='interclub_auction')return auction(p);
   check(command==='interclub_transfer','commande inconnue');check(typeof S!=='undefined'&&S?.economy&&!S.live&&S.phase==='league','accord indisponible');
@@ -351,6 +376,6 @@ function factory(){
  }
  // releasePolicy : même effectif minimum pour la vente de joueurs du club joué (vente-joueurs.cjs).
  // executerAchat : accords d'achat différés (calendrier-mutations.cjs), exécutés à l'ouverture par vente-joueurs.cjs.
- return {project,execute,validate:()=>true,installHooks:()=>true,releasePolicy,executerAchat,devisVendeur,periode,rivaux,rivauxDetail,rivalPrend,conclure};
+ return {project,execute,validate:valider,installHooks:()=>true,releasePolicy,executerAchat,devisVendeur,periode,rivaux,rivauxDetail,rivalPrend,conclure};
 }
-module.exports={files:[],commands:['interclub_transfer','interclub_negotiate','interclub_auction'],factory};
+module.exports={files:[],commands:['interclub_transfer','interclub_negotiate','interclub_auction','interclub_follow'],factory};

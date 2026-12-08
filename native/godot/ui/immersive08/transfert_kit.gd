@@ -349,6 +349,12 @@ static func jours_avant(app: Control, iso: Variant) -> int:
 	var b := Time.get_unix_time_from_datetime_string(str(iso).left(10) + "T00:00:00")
 	return roundi((b - a) / 86400.0)
 
+## Texte du moteur affiché sur les écrans de transfert (raisons, notes de période) : on écrit « transferts », jamais
+## « mutations » (consigne de Léo du 08/12/2026). Remplacé à l'affichage seulement : les textes enregistrés dans la
+## carrière (journal, courriers) restent ceux du moteur, pour le rejeu.
+static func sans_mutations(texte: String) -> String:
+	return texte.replace("mutations", "transferts").replace("Mutations", "Transferts").replace("mutation", "transfert").replace("Mutation", "Transfert")
+
 static func argent(v: Variant) -> String:
 	return G.euros(v)
 
@@ -516,9 +522,9 @@ static func bandeau_rival(app: Control, cadre: Control, zone: Rect2, a: Dictiona
 			bouton.set_meta("palier", palier)
 		else:
 			carte.modulate = Color(1, 1, 1, .72)
-			carte.tooltip_text = str(bloque)
+			carte.tooltip_text = sans_mutations(str(bloque))
 			carte.mouse_filter = Control.MOUSE_FILTER_STOP
-			pastille(carte, 18, y_pastille, "Bloqué", Pieces.ROUGE, "lock", nom_carte + "_bloque", Callable(), str(bloque))
+			pastille(carte, 18, y_pastille, "Bloqué", Pieces.ROUGE, "lock", nom_carte + "_bloque", Callable(), sans_mutations(str(bloque)))
 	return fond
 
 ## Affaire perdue (le rival a pris le joueur) : état fermé à la façon de `_ferme`, écusson du rival et « Perdu ».
@@ -543,12 +549,12 @@ static func ferme_perdu(app: Control, cadre: Control, zone: Rect2, a: Dictionary
 	D.text(etat, 62, 46, "PERDU", 32, Charte.PERTE, 800, 150).name = etat.name + "Texte"
 	return fond
 
-## Période des mutations : « Ouvertes jusqu'au 30 juin » ou « Fermées », puis l'arrivée du joueur. Renvoie la largeur posée.
+## Période des transferts : « Ouverts jusqu'au 30 juin » ou « Fermés », puis l'arrivée du joueur. Renvoie la largeur posée.
 static func pastilles_periode(parent: Node, x: float, y: float, periode: Dictionary, id: String = "Transfert_commun_periode") -> float:
 	var arrivee := str(periode.get("arrivee", ""))
 	var immediate := bool(periode.get("immediate", arrivee == "immediate"))
 	var ouverte := bool(periode.get("ouverte", immediate))
-	var pose := pastille(parent, x, y, "Ouvertes" if ouverte else "Fermées", Pieces.VERT if ouverte else Pieces.ROUGE, "check" if ouverte else "lock", id + "Mutations")
+	var pose := pastille(parent, x, y, "Ouverts" if ouverte else "Fermés", Pieces.VERT if ouverte else Pieces.ROUGE, "check" if ouverte else "lock", id + "Mutations")
 	var x2 := x + pose + 12
 	var date: Variant = periode.get("rouvre") if not ouverte else periode.get("jusqu", periode.get("fin"))
 	if date != null and not str(date).is_empty():

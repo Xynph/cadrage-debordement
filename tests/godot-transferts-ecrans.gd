@@ -210,9 +210,10 @@ func offre_depuis_le_dossier() -> void:
 		var ids: Array = []
 		for ligne: Node in app.root_content.find_children("InterclubLigne_*", "Button", true, false): ids.append(str(ligne.get_meta("player_id", "")))
 		return ids
+	# Variante C (08/12) : la lettre est une pastille ronde du staff (méta « lettre »), « ? » quand le staff ne sait rien.
 	var lettres := 0
-	for etiquette: Node in app.root_content.find_children("InterclubNiveau_*", "Label", true, false):
-		if str((etiquette as Label).text) not in ["—", ""]: lettres += 1
+	for etiquette: Node in app.root_content.find_children("InterclubNiveau_*", "", true, false):
+		if str(etiquette.get_meta("lettre", "")) not in ["?", "—", ""]: lettres += 1
 	check(lettres >= 1, "Marché entre clubs : au moins une ligne porte la lettre de niveau du staff (%d)" % lettres)
 	var avant: Array = ordre.call()
 	check(await press("InterclubTri_niveau"), "Marché entre clubs : en-tête Niv. cliquable")

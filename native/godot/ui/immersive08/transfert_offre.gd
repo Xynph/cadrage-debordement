@@ -1,6 +1,6 @@
 extends RefCounted
 ## A1 · « Faire une offre au club » (achat d'un joueur sous contrat) : joueur et club vendeur, valeur estimée par le staff
-## (pastille), autres clubs intéressés, période des mutations, budget, cinq paliers d'indemnité cliquables (un clic = l'offre
+## (pastille), autres clubs intéressés, période des transferts, budget, cinq paliers d'indemnité cliquables (un clic = l'offre
 ## part, jamais de bouton Confirmer ; chaque palier porte la pastille du staff et l'accueil attendu). Maquette opt-1 écran 1.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -42,11 +42,11 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	pied_gauche = T.pied(app, cadre, "offre", func(): Pages.retour(app), abandon)
 	cadre.set_meta("page", {"etape": "offre", "joueur": player_id, "paliers": paliers.size(), "pied": pied_gauche})
 
-## Club vendeur, valeur du joueur, autres clubs intéressés, mutations.
+## Club vendeur, valeur du joueur, autres clubs intéressés, transferts.
 static func _lignes(app: Control, cadre: Control, corps: Rect2, d: Dictionary, club: Dictionary) -> void:
 	var fond := D.rect(cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 316), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_offre_lignes"
-	var rangees := [["shield", "Club vendeur"], ["money", "Valeur du joueur"], ["people", "Autres clubs intéressés"], ["calendar", "Mutations"]]
+	var rangees := [["shield", "Club vendeur"], ["money", "Valeur du joueur"], ["people", "Autres clubs intéressés"], ["calendar", "Transferts"]]
 	for i in rangees.size():
 		var y := 8.0 + i * 76.0
 		if i > 0: D.line(fond, Vector2(20, y), Vector2(corps.size.x - 20, y), Charte.FILET)
@@ -70,7 +70,7 @@ static func _lignes(app: Control, cadre: Control, corps: Rect2, d: Dictionary, c
 	# Autres clubs intéressés.
 	# Clubs gérés qui pourraient surgir dans l'affaire : « En embuscade » et leurs écussons (jamais de montant).
 	T.embuscade(app, fond, 380, 8.0 + 2 * 76.0 + 14, d, "offre")
-	# Mutations : période et arrivée.
+	# Transferts : période et arrivée.
 	var periode: Dictionary = d.get("periode", {}) if d.get("periode") is Dictionary else {}
 	T.pastilles_periode(fond, 380, 8 + 3 * 76 + 21, periode, "Transfert_offre_periode")
 
