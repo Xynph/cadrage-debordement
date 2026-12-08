@@ -86,6 +86,9 @@ func _setup(app: Control, target: String) -> void:
 	add_theme_stylebox_override("panel", _boite(FOND, 22, 0, Color(Charte.IVOIRE, .16)))
 	add_theme_constant_override("buttons_separation", 0)
 	get_ok_button().visible = false
+	# Échap passe par _touche : un brouillon ne se perd pas en fermant.
+	dialog_close_on_escape = false
+	window_input.connect(_touche)
 	confirmed.connect(queue_free)
 	canceled.connect(queue_free)
 
@@ -94,6 +97,11 @@ func _setup(app: Control, target: String) -> void:
 	_voile.color = Color(0, 0, 0, .62)
 	_voile.set_anchors_preset(Control.PRESET_FULL_RECT)
 	app.add_child(_voile)
+	# Un clic sur le voile rend la main au carnet (sinon Échap et la frappe ne répondent plus).
+	_voile.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.pressed:
+			grab_focus()
+			_editor.grab_focus())
 	tree_exiting.connect(func(): if is_instance_valid(_voile): _voile.queue_free())
 
 	var volets := HBoxContainer.new()
@@ -141,6 +149,11 @@ func _pilule(texte: String, action: Callable, id: String, teinte: Color = Charte
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", C.BOLD)
 	b.add_theme_font_size_override("font_size", maxi(12, _px(taille)))
+	_habiller(b, teinte, plein)
+	b.pressed.connect(action)
+	return b
+
+func _habiller(b: Button, teinte: Color, plein: bool) -> void:
 	var normal := _boite(teinte if plein else Color.TRANSPARENT, 99, 0, Color(teinte, .55))
 	var survol := _boite(teinte.lightened(.1) if plein else Color(teinte, .14), 99, 0, teinte)
 	var eteint := _boite(Color.TRANSPARENT, 99, 0, Color(Charte.IVOIRE, .14))
@@ -158,8 +171,6 @@ func _pilule(texte: String, action: Callable, id: String, teinte: Color = Charte
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(c, encre)
 	b.add_theme_color_override("font_disabled_color", Color(Charte.IVOIRE, .35))
-	b.pressed.connect(action)
-	return b
 
 func _marge(contenu: Control, gauche: float, haut: float) -> MarginContainer:
 	var m := MarginContainer.new()
@@ -480,7 +491,7 @@ func _fill_head() -> void:
 		var fiche := _pilule("Fiche →", func(): _ouvrir_fiche(_target), "CoachNoteProfile", Charte.IVOIRE, false, 15)
 		fiche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_tete.add_child(fiche)
-	var fermer := _pilule("✕", queue_free, "CoachNoteClose")
+	var fermer := _pilule("✕", _fermer, "CoachNoteClose")
 	fermer.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_tete.add_child(fermer)
 
@@ -557,7 +568,7 @@ func _fiche_possible(cible: String) -> bool:
 
 func _ouvrir_fiche(cible: String) -> void:
 	if _brouillon():
-		_status.text = "Enregistre ou annule d’abord."
+		_retenir()
 		return
 	var navigation: Node = _app.get("navigation_controller")
 	hide()
@@ -569,12 +580,34 @@ func _ouvrir_fiche(cible: String) -> void:
 func _brouillon() -> bool:
 	return _editor.text != _source
 
+## Croix et Échap : un brouillon (ou un enregistrement en route) retient le carnet.
+func _fermer() -> void:
+	if not _pending.is_empty() or _brouillon():
+		_retenir()
+		return
+	queue_free()
+
+func _retenir() -> void:
+	_status.text = "Enregistre ou annule d’abord."
+	_status.add_theme_color_override("font_color", ORANGE)
+
+func _touche(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"): return
+	# Dans la recherche, Échap quitte la recherche, pas le carnet.
+	if _recherche.has_focus() or _ajout:
+		_ajout = false
+		_recherche.text = ""
+		_fill_list()
+		_editor.grab_focus.call_deferred()
+		return
+	_fermer()
+
 func _request_target(target: String) -> void:
 	if target == _target:
 		_fill_list()
 		return
 	if not _pending.is_empty() or _brouillon():
-		_status.text = "Enregistre ou annule d’abord."
+		_retenir()
 		return
 	_load_target(target)
 
@@ -608,6 +641,7 @@ func _changed() -> void:
 	_jauge.value = longueur
 	_jauge.add_theme_stylebox_override("fill", _boite(ROUGE if longueur > 2000 else VERT, 99, 0))
 	_modifiee.visible = dirty
+	if not dirty: _status.add_theme_color_override("font_color", Charte.IVOIRE_2)
 	_save_button.disabled = not _pending.is_empty() or not dirty or not _valid_text() or not available
 	_cancel_button.disabled = not _pending.is_empty() or not dirty
 	_remove_button.disabled = not _pending.is_empty() or _entry(_target).is_empty()
@@ -633,8 +667,16 @@ func _confirm_remove() -> void:
 	confirmation.name = "CoachNoteDeleteConfirm"
 	_app._prepare_dialog(confirmation, 520)
 	confirmation.title = "Supprimer cette note ?"
-	confirmation.dialog_text = _nom(_target)
-	confirmation.get_ok_button().text = "SUPPRIMER"
+	confirmation.dialog_text = "Supprimer la note « %s » ?" % _nom(_target)
+	confirmation.borderless = true
+	confirmation.add_theme_stylebox_override("panel", _boite(FOND, 18, 18, ROUGE, 2))
+	var question := confirmation.get_label()
+	question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	question.add_theme_font_override("font", C.BOLD)
+	question.add_theme_font_size_override("font_size", maxi(14, _px(20)))
+	question.add_theme_color_override("font_color", Charte.IVOIRE)
+	confirmation.get_ok_button().text = "Supprimer"
+	confirmation.get_cancel_button().text = "Annuler"
 	add_child(confirmation)
 	confirmation.canceled.connect(confirmation.queue_free)
 	confirmation.confirmed.connect(func():
