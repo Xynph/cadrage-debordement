@@ -138,6 +138,8 @@ function factory(){
   const paies=salary===undefined?0:remaining(s,{staffId,endSeason});
   return {reserve:RESERVE,autres,total:RESERVE+autres+(salary||0)*Math.min(8,paies),paies};
  }
+ // Ce membre passe-t-il par un contrat rémunéré : club activé, ou contrat déjà signé.
+ const remunere=(s,staffId)=>enabled(s)||contractsFor(s,s.club).some(c=>c.staffId===staffId);
  // Signature d'une négociation (staff-negociation.cjs) : active la rémunération du club au besoin, engage ou prolonge dans
  // la carrière du staff puis écrit le contrat au montant signé. La trésorerie a été vérifiée par l'appelant.
  function signer(s,{staffId,renew,years,salary,nego}){
@@ -224,6 +226,6 @@ function factory(){
   };
   Object.assign(wrapped,prior);wrapped.__employment=true;financeWeek=wrapped;
  }
- return {execute,project,validate,installHooks,installPayrollHook,payroll,contractsFor,payrollForecast,bareme,provision,signer};
+ return {execute,project,validate,installHooks,installPayrollHook,payroll,contractsFor,payrollForecast,bareme,provision,signer,remunere};
 }
 module.exports={files,commands,factory};

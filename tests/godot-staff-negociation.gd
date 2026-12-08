@@ -27,6 +27,8 @@ func attendre_moteur() -> void:
 	while (app.waiting or not app.queued_action.is_empty() or app.model.is_empty()) and Time.get_ticks_msec() < limite: await process_frame
 	verifier(not app.waiting and app.bridge.last_response_ok, "réponse du vrai moteur : " + str(app.last_error))
 	await poser(12)
+	# Le clic suivant du scénario n'est pas la suite d'un double clic.
+	await create_timer(0.7).timeout
 
 func trouver(nom: String) -> Control:
 	return app.root_content.find_child(nom, true, false) as Control
@@ -51,6 +53,27 @@ func cliquer(nom: String) -> void:
 	verifier(bouton != null and bouton.is_visible_in_tree() and not bouton.disabled, "commande disponible : " + nom)
 	if bouton == null or bouton.disabled: return
 	await clic(bouton.get_global_rect().get_center())
+
+## Deux clics au même endroit sans laisser le moteur répondre : une seule décision, aucune fenêtre de refus.
+func double_clic(nom: String) -> void:
+	print("double clic ", nom)
+	var bouton := trouver(nom) as BaseButton
+	verifier(bouton != null and bouton.is_visible_in_tree() and not bouton.disabled, "commande disponible : " + nom)
+	if bouton == null or bouton.disabled: return
+	var point := bouton.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	root.push_input(motion, true)
+	await process_frame
+	for appuye in [true, false, true, false]:
+		var e := InputEventMouseButton.new()
+		e.position = point
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = appuye
+		root.push_input(e, true)
+	await attendre_moteur()
+	verifier(not app.has_meta("refus_acquitte"), "double clic sur %s sans « Ta décision n'a pas été appliquée » : %s" % [nom, str(app.last_error)])
+	if app.has_meta("refus_acquitte"): app.remove_meta("refus_acquitte")
 
 func texte(nom: String) -> String:
 	var l := trouver(nom) as Label
@@ -123,6 +146,10 @@ func executer() -> void:
 	app.timer.stop()
 	await attendre_moteur()
 	print("moteur prêt ", app.route)
+	if OS.get_environment("CD_STAFF_NEGO_PAUVRE") == "1":
+		await club_pauvre()
+		finir()
+		return
 
 	# Embauche : ouverture, offre, contre-offre, milieu, accord.
 	await ouvrir(embauche, false)
@@ -141,19 +168,17 @@ func executer() -> void:
 		saisie.text_submitted.emit(str(roundi(float(voulu) * preload("res://ui/salary_display.gd").factor())))
 		await poser(10)
 		verifier(int(trouver("StaffNego_salaire").get_meta("valeur")) == voulu, "montant au clavier à l’euro près")
-	await cliquer("StaffNegoSend")
-	await attendre_moteur()
+	await double_clic("StaffNegoSend")
 	var d := dossier(embauche)
+	verifier(int(d.get("offres", 0)) == 1, "une seule offre envoyée : %d" % int(d.get("offres", 0)))
 	verifier(str(d.get("statut", "")) == "ouvert" and str(d.get("fil", [{}]).back().get("type", "")) == "contre", "contre-offre reçue : " + str(d.get("statut", "")))
 	verifier(texte("StaffNegoTour") == "Tour 2", "deuxième tour")
-	await cliquer("StaffNegoSplit")
-	await attendre_moteur()
+	await double_clic("StaffNegoSplit")
 	d = dossier(embauche)
 	verifier(int(d.get("offres", 0)) == 2, "couper la poire en deux compte comme une offre")
 	await trois_tailles("embauche-tours")
 	if str(d.get("statut", "")) == "ouvert":
-		await cliquer("StaffNegoAccept")
-		await attendre_moteur()
+		await double_clic("StaffNegoAccept")
 		d = dossier(embauche)
 	verifier(str(d.get("statut", "")) == "accord", "accord signé : " + str(d.get("statut", "")))
 	verifier(texte("StaffNegoAccord") == "Signé" and trouver("StaffNegoSend") == null, "page signée sans nouvelle offre")
@@ -170,12 +195,28 @@ func executer() -> void:
 	await attendre_moteur()
 	await trois_tailles("prolongation")
 	if str(dossier(prolonge).get("statut", "")) == "ouvert":
-		await cliquer("StaffNegoBreak")
-		await attendre_moteur()
+		await double_clic("StaffNegoBreak")
 		verifier(str(dossier(prolonge).get("statut", "")) == "rompu" and texte("StaffNegoAccord") == "Rompu", "rupture en un clic")
 		await mise_en_page(Vector2i(1280, 720), "prolongation-rompue")
 	await cliquer("ClubRetour")
 	verifier(trouver("StaffNego") == null, "retour au staff")
 
+	finir()
+
+## Sa demande est hors de portée : « Reconduire » au coût actuel, en un clic, sans débit.
+func club_pauvre() -> void:
+	await ouvrir(prolonge, true)
+	var v: Dictionary = app.model.clubLife.staffNegociation
+	var caisse := int(v.tresorerie)
+	verifier(caisse < 50000, "club sans réserve : %d" % caisse)
+	verifier(trouver("StaffNegoRenew") != null and trouver("StaffNegoSplit") == null, "la reconduction remplace le milieu")
+	verifier(trouver("StaffNegoAccept") != null and (trouver("StaffNegoAccept") as BaseButton).disabled, "sa demande reste hors de portée")
+	await trois_tailles("reconduction")
+	await double_clic("StaffNegoRenew")
+	var d := dossier(prolonge)
+	verifier(str(d.get("statut", "")) == "accord" and int(d.get("offres", 0)) == 1, "reconduit en une offre : " + str(d.get("statut", "")))
+	verifier(int(app.model.clubLife.staffNegociation.tresorerie) == caisse, "aucun débit")
+
+func finir() -> void:
 	print("STAFF_NEGO " + JSON.stringify({"controls": controles, "failures": echecs}))
 	app._close(0 if echecs.is_empty() else 1)
