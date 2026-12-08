@@ -61,6 +61,8 @@ function factory(){
  const nextFixture=s=>{try{return CDWorldCareer.userFixture(s);}catch(e){return null;}};
  const today=s=>{try{const d=typeof CDWorldCareer.calendarToday==='function'?CDWorldCareer.calendarToday(s):null;return date(d)?d:null;}catch(e){return null;}};
  const played=(s,fid)=>(s.history||[]).some(r=>r.fixtureId===fid);
+ // Prochaine rencontre du club, même quand la semaine en cours n'en a pas.
+ const prochaineDate=s=>nextFixture(s)?.date??(s.worldMode?.fixtures||[]).filter(z=>(z.homeId===s.club||z.awayId===s.club)&&z.date>=today(s)&&!played(s,z.id)).map(z=>z.date).sort()[0]??today(s);
  const sheet=s=>(s.lineup||[]).concat(s.reserves||[]);
  const setSlot=(s,slot,pid)=>{if(slot<15)s.lineup[slot]=pid;else s.reserves[slot-15]=pid;};
  function ensure(s){
@@ -102,7 +104,7 @@ function factory(){
     nation:camp?.nation??null,retour:date(camp?.through)?shift(camp.through,1):null,liste33:liste.has(p.id)};
   }).sort((a,b)=>(a.slot??99)-(b.slot??99)||(a.id<b.id?-1:1));
   for(const row of rows){
-   row.propose=null;row.autres=[];row.eligibles=row.slot===null?[]:optionsPour(s,f,row.slot,new Set()).map(q=>q.id);
+   row.propose=null;row.autres=[];row.eligibles=row.slot===null?[]:optionsPour(s,f,row.slot,new Set()).filter(q=>auPoste(q,row.slot)).map(q=>q.id);
    if(row.slot===null||row.choisi)continue;
    const options=optionsPour(s,f,row.slot,pris);
    if(options.length){row.propose=options[0].id;pris.add(options[0].id);}
@@ -110,13 +112,21 @@ function factory(){
   }
   return {titulaires:rows.filter(r=>r.titulaire).length,joueurs:rows};
  }
- const optionsPour=(s,f,slot,pris,tri)=>s.clubs[s.club].players.filter(q=>!pris.has(q.id)&&(q.age||18)>=18&&apte(s,q,f.date)&&eligibleAt(q,slot)).sort(tri||((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1)));
+ // Au poste : même famille que le maillot, ou presque aussi bon à ce poste qu'au sien. Hors du XV (banc), les règles du
+ // banc suffisent. Le staff ne sort de cette liste que faute de joueur, d'abord dans la même moitié (avants, arrières).
+ const famille=slot=>slot<15&&typeof FAMILIES!=='undefined'?FAMILIES[slot]:null;
+ const noteAu=(p,slot)=>slot<15&&typeof noteAuPoste==='function'?noteAuPoste(p,slot):niveau(p);
+ const auPoste=(p,slot)=>famille(slot)===null||p.fam===famille(slot)||noteAu(p,slot)>=.9*niveau(p);
+ const rangPoste=(p,slot)=>auPoste(p,slot)?0:(slot<8)===(p.fam<4)?1:2;
+ const parNote=slot=>(a,b)=>noteAu(b,slot)-noteAu(a,slot)||(a.id<b.id?-1:1);
+ const optionsPour=(s,f,slot,pris,tri)=>s.clubs[s.club].players.filter(q=>!pris.has(q.id)&&(q.age||18)>=18&&apte(s,q,f.date)&&eligibleAt(q,slot)).sort((a,b)=>rangPoste(a,slot)-rangPoste(b,slot)||(tri?tri(slot):parNote(slot))(a,b));
  const listeElite=s=>{const D=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons'):null;try{return D&&D.idSet?D.idSet(s):new Set();}catch(e){return new Set();}};
  const etatCondition=p=>Number.isFinite(p.condition)?p.condition:100;
+
  const TRIS=Object.freeze({
-  staff:(a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1),
-  frais:(a,b)=>etatCondition(b)-etatCondition(a)||niveau(b)-niveau(a)||(a.id<b.id?-1:1),
-  jeunes:(a,b)=>Number((b.age||18)<=REGLES.jeuneAge)-Number((a.age||18)<=REGLES.jeuneAge)||niveau(b)-niveau(a)||(a.id<b.id?-1:1)
+  staff:parNote,
+  frais:slot=>(a,b)=>etatCondition(b)-etatCondition(a)||parNote(slot)(a,b),
+  jeunes:slot=>(a,b)=>Number((b.age||18)<=REGLES.jeuneAge)-Number((a.age||18)<=REGLES.jeuneAge)||parNote(slot)(a,b)
  });
  // « Staff », « Les plus frais », « Les jeunes » : un clic redistribue toutes les places des absents.
  function repartir(s,f,a,mode){
@@ -130,12 +140,20 @@ function factory(){
    pris.add(best.id);relais(s,f,row.slot,best.id,row.id);
   }
  }
- // Semaine traitée : « Choix du staff », ou des relais à la main et plus aucun trou parmi les places des absents au XV.
+ // Places du XV restées vides (indisponibles d'avant le doublon) : le même choix les remplit.
+ function combler(s,f,mode){
+  for(let slot=0;slot<15;slot++){
+   const slots=sheet(s);if(slots[slot])continue;
+   const best=optionsPour(s,f,slot,new Set(slots.filter(Boolean)),TRIS[mode])[0];
+   if(best)setSlot(s,slot,best.id);
+  }
+ }
+ // Semaine traitée : « Choix du staff », ou plus aucun absent sur la feuille ni trou à leurs places du XV (relais posés ici
+ // ou feuille faite dans Composition).
  function traitee(s,f,a=absents(s,f)){
-  const t=st(s)?.traites?.[f.id];
-  if(t==='staff')return true;
+  if(st(s)?.traites?.[f.id]==='staff')return true;
   const slots=sheet(s),partis=new Set(a.joueurs.map(r=>r.id));
-  return t==='main'&&!a.joueurs.some(r=>r.slot!==null&&(r.surFeuille&&!r.choisi||r.slot<15&&(!slots[r.slot]||partis.has(slots[r.slot]))));
+  return !a.joueurs.some(r=>r.slot!==null&&(r.surFeuille&&!r.choisi||r.slot<15&&(!slots[r.slot]||partis.has(slots[r.slot]))));
  }
  // Relais en attente : posés la semaine de leur match (prochaine rencontre, hors direct), oubliés une fois le match joué.
  function applyRelais(s){
@@ -206,7 +224,7 @@ function factory(){
     }
     detail.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
     const b=st(s)?.blessures?.[pid],enSelection=!!b&&b.date>=camp.from&&b.date<=camp.through&&Number(p.injury)>0;
-    const cle=cleRetour(camp,pid),dispo=apte(s,p,nextFixture(s)?.date??t);
+    const cle=cleRetour(camp,pid),dispo=apte(s,p,prochaineDate(s));
     out.set(pid,{id:pid,name:p.name,pos:p.pos,nation:camp.nation,competitionId:camp.competitionId,from:camp.from,through:camp.through,retour,cle,minutes,matchs,
      detail:detail.map(x=>x[1]),place:placeUsuelle(club,pid),liste33:listeElite(s).has(pid),conseil:conseilDe(p,dispo),
      ...(Number(p.injury)>0&&p.injuryType?{injuryType:p.injuryType}:{}),
@@ -227,7 +245,7 @@ function factory(){
    setSlot(s,now,option?option.id:null);return;
   }
   // Jamais un joueur inapte (blessé, suspendu, retenu) sur la feuille.
-  check(apte(s,p,nextFixture(s)?.date??today(s)),p.name+' n’est pas disponible');
+  check(apte(s,p,prochaineDate(s)),p.name+' n’est pas disponible');
   const range=choix==='xv'?[0,15]:[15,23];
   if(now>=range[0]&&now<range[1])return;
   const avant=(st(s)?.relais||[]).filter(r=>r.sortant===p.id).map(r=>r.slot).find(k=>k>=range[0]&&k<range[1]&&eligibleAt(p,k));
@@ -258,7 +276,7 @@ function factory(){
    const lignes=(s.matchNotes.detail?.[p.id]||[]).filter(l=>semaines.has(l[0])&&l[3]>0);
    if(!lignes.length)continue;
    out.push({id:p.id,minutes:lignes.reduce((n,l)=>n+l[3],0),note:Math.round(lignes.reduce((n,l)=>n+l[4],0)/lignes.length)/10,surFeuille:slots.includes(p.id),
-    gardable:!slots.includes(p.id)&&apte(s,p,nextFixture(s)?.date)&&[0,1,2,3,4,5,6,7].some(k=>benchEligible(p,k))});
+    gardable:!slots.includes(p.id)&&apte(s,p,prochaineDate(s))&&[0,1,2,3,4,5,6,7].some(k=>benchEligible(p,k))});
   }
   out.sort((a,b)=>b.minutes-a.minutes||(a.id<b.id?-1:1));
   return {matchs:semaines.size,joueurs:out.slice(0,REGLES.relaisRetour)};
@@ -283,7 +301,9 @@ function factory(){
   for(const r of a?.joueurs||[]){const c=CDWorldCareer.clubReleaseOn(s,r.id,f.date);if(c)camps.push(c);}
   if(!camps.length)for(const r of rows)camps.push(r);
   if(!camps.length)return [];
-  return fenetre(s,camps.map(c=>c.from).sort()[0],camps.map(c=>c.through).sort().at(-1));
+  const frise=fenetre(s,camps.map(c=>c.from).sort()[0],camps.map(c=>c.through).sort().at(-1));
+  // Au départ, la frise commence à la journée préparée : jamais un match déjà joué.
+  return a?frise.filter(w=>w.retour||w.date>=f.date):frise;
  }
 
  // ------------------------------------------------------------------ blessure en sélection
@@ -388,7 +408,7 @@ function factory(){
    const f=fixtureFor(s,payload),a=absents(s,f);
    if(payload.mode!==undefined){
     check(Object.hasOwn(TRIS,payload.mode),'choix inconnu');
-    repartir(s,f,a,payload.mode);ensure(s).traites[f.id]='staff';applyRelais(s);
+    repartir(s,f,a,payload.mode);ensure(s).traites[f.id]='staff';applyRelais(s);combler(s,f,payload.mode);
     return {semaineDoublon:project()};
    }
    const slots=sheet(s);

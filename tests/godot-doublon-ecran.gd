@@ -153,6 +153,11 @@ func depart() -> void:
 	await click_id("DoublonMode_staff")
 	await wait_worker()
 	check(premier_trou().is_empty(), "Staff : plus de trou au XV")
+	check(range(15).all(func(k: int): return not occupant(k).is_empty()), "Staff : quinze joueurs au XV")
+	# Le staff compose à des postes qui tiennent : jamais un avant derrière ni un trois-quarts devant.
+	for k in 15:
+		var poste := int(Selection.player(app.model, occupant(k)).get("primaryPosition", 0))
+		check((k < 8) == (poste >= 1 and poste <= 8), "Staff : n° %d tenu par un %s" % [k + 1, "avant" if k < 8 else "trois-quarts"])
 	check(not Action.en_attente(app.model).any(func(a: Dictionary): return a.type == "doublon"), "Staff : Continuer revient")
 	check(app.route == "Doublon", "Le clic reste sur l'écran (route %s)" % app.route)
 	await capture("depart-staff")
@@ -168,6 +173,12 @@ func retour() -> void:
 	check(titre != null and titre.text == "RETOUR DE SÉLECTION", "Titre du retour")
 	tient("Retour")
 	await capture("retour")
+	var garder := app.find_children("DoublonGarder*", "Button", true, false)
+	if not garder.is_empty():
+		var bouton := garder[0] as Button
+		await click_id(str(bouton.name))
+		await wait_worker()
+		check(app.bridge.last_response_ok, "« Garder dans le groupe » accepté")
 	if found("DoublonSuivreStaff") != null:
 		await click_id("DoublonSuivreStaff")
 		await wait_worker()

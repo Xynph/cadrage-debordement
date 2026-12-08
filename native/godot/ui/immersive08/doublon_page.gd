@@ -264,13 +264,11 @@ func _absent_ids() -> Dictionary:
 func _tuiles_depart() -> Array:
 	var absents: Array = sd.get("absents", [])
 	var ids := _absent_ids()
+	# Trous du XV : place vide ou tenue par un parti.
 	var trous := 0
-	var places := 0
-	for r: Variant in absents:
-		if r.slot == null: continue
-		places += 1
-		var occupant := str(Selection.occupant(app.model, int(r.slot)).get("id", ""))
-		if occupant.is_empty() or ids.has(occupant): trous += 1
+	for k in 15:
+		var tenant := str(Selection.occupant(app.model, k).get("id", ""))
+		if tenant.is_empty() or ids.has(tenant): trous += 1
 	var jiff_oui := {}
 	var jiff: Variant = (app.model.get("clubLife", {}) as Dictionary).get("jiff")
 	var cible := 0
@@ -290,7 +288,7 @@ func _tuiles_depart() -> Array:
 	for r: Variant in absents:
 		if r.get("retour") != null and str(r.retour) > retour: retour = str(r.retour)
 	var tuiles := [["ABSENTS", absents.size(), "dont %d XV" % int(sd.get("titulaires", 0)), BLEU],
-		["TROUS", trous, "/ %d" % places, ROUGE if trous > 0 else VERT]]
+		["TROUS", trous, "/ 15", ROUGE if trous > 0 else VERT]]
 	if jiff is Dictionary and jiff.get("applies", false):
 		tuiles.append(["JIFF FEUILLE" if str(jiff.get("kind", "jiff")) == "jiff" else "FORMÉS FEUILLE", nombre_jiff, "/ %d" % cible, VERT if nombre_jiff >= cible else ORANGE])
 	else:
@@ -497,7 +495,7 @@ func _depart() -> void:
 			var carte := _carte(terrain, slot, func(): app._navigate("Composition"))
 			_trou(carte, ROUGE)
 			var plaque := _plaque(carte, "Poste vide", ROUGE)
-			_bas_centre(plaque, "COMPOSITION", Charte.IVOIRE_2)
+			_bas_centre(plaque, "COMPOSER", Charte.IVOIRE_2)
 		_numero(terrain.get_node("DoublonPlace%02d" % (slot + 1)), slot)
 	var bas := _liste_absents(absents, cible)
 	_candidats(cible, bas + 18.0)
@@ -675,7 +673,7 @@ func _retour() -> void:
 	# Un revenu absent du XV reste visible à sa place habituelle.
 	var habituels := {}
 	for r: Variant in retours:
-		if r.get("place") != null and not sur_xv.has(str(r.id)): habituels[int(r.place)] = r
+		if r.get("place") != null and r.get("choix") == null and not sur_xv.has(str(r.id)): habituels[int(r.place)] = r
 	for slot in 15:
 		var p := Selection.occupant(app.model, slot)
 		if habituels.has(slot):
@@ -683,7 +681,7 @@ func _retour() -> void:
 		elif p.is_empty():
 			var carte := _carte(terrain, slot, func(): app._navigate("Composition"))
 			_trou(carte, ROUGE)
-			_bas_centre(_plaque(carte, "Poste vide", ROUGE), "COMPOSITION", Charte.IVOIRE_2)
+			_bas_centre(_plaque(carte, "Poste vide", ROUGE), "COMPOSER", Charte.IVOIRE_2)
 		else:
 			var pid := str(p.id)
 			var carte := _carte(terrain, slot, func(): _fiche(pid))
@@ -692,7 +690,7 @@ func _retour() -> void:
 				var teinte := _teinte_etat(str(r.etat))
 				_visage(carte, Rect2(45, 2, 76, 76), p, teinte)
 				_note(carte, 108, 34, p, slot)
-				_bas_centre(_plaque(carte, _court(pid), teinte), "%s · %d %%" % [_mot_etat(str(r.etat)), int(r.condition)], teinte)
+				_bas_centre(_plaque(carte, _court(pid), teinte), _etat_court(r), teinte)
 			else:
 				_visage(carte, Rect2(45, 2, 76, 76), p, VERT)
 				_note(carte, 108, 34, p, slot)
@@ -712,8 +710,13 @@ func _revenu_hors_xv(terrain: Control, slot: int, r: Dictionary, occupant: Dicti
 	var teinte := _teinte_etat(str(r.etat))
 	_visage(carte, Rect2(45, 2, 76, 76), montre, teinte)
 	_note(carte, 108, 34, montre, slot)
-	var sous := "%s BLESSÉ" % _court(id).to_upper() if blesse else "%s · %d %%" % [_mot_etat(str(r.etat)), int(r.condition)]
+	var sous := "%s BLESSÉ" % _court(id).to_upper() if blesse else _etat_court(r)
 	_bas_centre(_plaque(carte, _court(pid), teinte), sous, teinte)
+
+## Petite fenêtre : la couleur dit l’état, la plaque ne garde que le chiffre.
+static func _etat_court(r: Dictionary) -> String:
+	if C.dense(): return "%d %%" % int(r.condition)
+	return "%s · %d %%" % [_mot_etat(str(r.etat)), int(r.condition)]
 
 static func _teinte_etat(e: String) -> Color:
 	return {"frais": VERT, "entame": ORANGE}.get(e, ROUGE)
