@@ -1,0 +1,114 @@
+::group::tests/bilan-validation-monde.cjs
+Débrief parlé ou passé, bilan, validation unique, sauvegarde, interruption, délégation et anciens profils Monde PASS.
+CD_CPU_PROFILE suite=tests/bilan-validation-monde.cjs user_s=159.11 system_s=8.96 wall_s=127.55 cpu_pct=131% max_rss_kb=3708964
+PASS tests/bilan-validation-monde.cjs (127 s)
+::endgroup::
+::group::tests/fraicheur-choix-blessure.cjs
+Choix sur blessure : la fraîcheur affichée par le calcul du direct correspond au nouvel entrant
+CD_CPU_PROFILE suite=tests/fraicheur-choix-blessure.cjs user_s=61.82 system_s=3.55 wall_s=53.90 cpu_pct=121% max_rss_kb=2776828
+PASS tests/fraicheur-choix-blessure.cjs (54 s)
+::endgroup::
+::group::tests/incidents-match.cjs
+TAP version 13
+# Subtest: Blessures et saignements : déterminisme, blessé hors jeu, retour après soins, durée après le match, IA sans choix
+ok 1 - Blessures et saignements : déterminisme, blessé hors jeu, retour après soins, durée après le match, IA sans choix
+  ---
+  duration_ms: 60127.327282
+  type: 'test'
+  ...
+# Subtest: Match délégué : pas de choix ; match commencé sans incidents : inchangé
+ok 2 - Match délégué : pas de choix ; match commencé sans incidents : inchangé
+  ---
+  duration_ms: 2625.60284
+  type: 'test'
+  ...
+# Subtest: Choix du manager : autre remplaçant, autre sortant, refus, présentation au direct et arrêt-décision
+ok 3 - Choix du manager : autre remplaçant, autre sortant, refus, présentation au direct et arrêt-décision
+  ---
+  duration_ms: 20165.613021
+  type: 'test'
+  ...
+# Subtest: Fenêtre Équipe : pilier exclu temporairement gardé à son poste jusqu’à l’entrée du spécialiste
+ok 4 - Fenêtre Équipe : pilier exclu temporairement gardé à son poste jusqu’à l’entrée du spécialiste
+  ---
+  duration_ms: 8159.123547
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91113.695909
+CD_CPU_PROFILE suite=tests/incidents-match.cjs user_s=102.68 system_s=5.14 wall_s=91.51 cpu_pct=117% max_rss_kb=3003640
+PASS tests/incidents-match.cjs (92 s)
+::endgroup::
+::group::tests/integration-cloud-complete.cjs
+TAP version 13
+# Subtest: Top 14 (Monde): validating the match summary preserves its day and closes the week only on Sunday
+ok 1 - Top 14 (Monde): validating the match summary preserves its day and closes the week only on Sunday
+  ---
+  duration_ms: 121998.339533
+  type: 'test'
+  ...
+# Subtest: Pro D2 (Monde): validating the match summary preserves its day and closes the week only on Sunday
+ok 2 - Pro D2 (Monde): validating the match summary preserves its day and closes the week only on Sunday
+  ---
+  duration_ms: 83521.364317
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 205526.86667
+CD_CPU_PROFILE suite=tests/integration-cloud-complete.cjs user_s=225.88 system_s=23.47 wall_s=205.92 cpu_pct=121% max_rss_kb=3857648
+PASS tests/integration-cloud-complete.cjs (206 s)
+::endgroup::
+::group::tests/match-arrets.cjs
+coups de pied : base 7.51 · consignes « au pied » 8.22 | rôles stratège 8.06 · attaquant 6.78
+ballons arrachés : base 6.79 · gratteurs 7.28 | pénalités : base 7.61 · gratteurs 8.45 | énergie des avants : base 73.54 · gratteurs 72.55
+écart de score : base 29.28 · pied 30.26 · gratteurs 29.52 · stratège 29.7 · attaquant 29.37
+Match en direct : file du prochain arrêt, vrais numéros, rôles et consignes individuelles, moral du banc PASS
+CD_CPU_PROFILE suite=tests/match-arrets.cjs user_s=305.45 system_s=4.81 wall_s=289.78 cpu_pct=107% max_rss_kb=2784868
+PASS tests/match-arrets.cjs (289 s)
+::endgroup::
+::group::tests/match-banc-donnees.cjs
+Banc : minutes, disponibilité et changements restants dans le direct PASS
+CD_CPU_PROFILE suite=tests/match-banc-donnees.cjs user_s=111.41 system_s=8.08 wall_s=101.66 cpu_pct=117% max_rss_kb=2989100
+PASS tests/match-banc-donnees.cjs (102 s)
+::endgroup::
+::group::tests/match-choregraphe.cjs
+::error file=tests/match-choregraphe.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/match-cris-joueur.cjs
+victoires sur 300 matchs serrés (niveau +3) : sans cri individuel 42.7 % (écart -2.08) · manager attentif 41.8 % (écart -2.33, 15.72 cris) · banc bavard 41.7 % (écart -2.28, 39.69 cris)
+ailes permutées (réussite en attaque 4.93 pts, en défense 2.04 pts au coup d'envoi), 300 matchs : écart -2.37 → -1.51 · mètres 253.31 → 261.93 · victoires 42.2 % → 45.7 %
+Cris à un joueur et permutation des ailes PASS
+CD_CPU_PROFILE suite=tests/match-cris-joueur.cjs user_s=191.11 system_s=5.23 wall_s=178.83 cpu_pct=109% max_rss_kb=3042984
+PASS tests/match-cris-joueur.cjs (179 s)
+::endgroup::
+::group::tests/match-direct.cjs
+::error file=tests/match-direct.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/match-essai-visible.cjs
+::error file=tests/match-essai-visible.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/match-moral.cjs
+match complet : {"n":46,"min":30,"max":81,"bouges":44,"pics":18,"projection":23}
+match-moral : OK
+CD_CPU_PROFILE suite=tests/match-moral.cjs user_s=62.31 system_s=3.55 wall_s=54.35 cpu_pct=121% max_rss_kb=2779176
+PASS tests/match-moral.cjs (54 s)
+::endgroup::
+::group::tests/match-notes.cjs
+Pourquoi : victoire [["tactique","À surveiller : on a joué 65 % du match dans notre moitié : il fallait sortir de notre camp au pied."]]
+::error file=tests/match-notes.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/match-pilotage.cjs
