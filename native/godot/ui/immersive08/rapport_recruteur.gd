@@ -268,7 +268,10 @@ static func _contre(app: Control, r: Dictionary) -> Array:
 		if float(q[2]) < 55.0 and liste.size() < 3: liste.append(["warning", str(NOMS_QUALITES.get(q[0], q[0])), _texte_qualite(q), fiche])
 	if _nombre(p.get("age")) and int(p.age) >= 31: liste.append(["hourglass", "Fin de carrière", "%d ans" % int(p.age), fiche])
 	var raison := str(p.get("reason", ""))
-	if not raison.is_empty() and not bool(p.get("available", false)):
+	# Vedette : libellé court entier (la raison complète serait coupée) et fiche du joueur, ce n’est pas une affaire d’argent.
+	if bool(p.get("vedette", false)) and not bool(p.get("available", false)):
+		liste.append(["lock", "Vise plus haut", "", fiche])
+	elif not raison.is_empty() and not bool(p.get("available", false)):
 		liste.append(["money" if raison.contains("udget") or raison.contains("résorerie") else "lock", raison.split(" · ")[0].substr(0, 26), "", finances])
 	# Salaire au-dessus du mieux payé de nos joueurs au poste.
 	var plafond := 0.0
