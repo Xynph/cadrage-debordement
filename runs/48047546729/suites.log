@@ -1,0 +1,85 @@
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 310 vérifications
+
+Preuves Finances : /tmp/tmp.Xc0xDUeR1q/suite.B3cfQn/cd-finances-ecran-5UbpVy
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=65.97 system_s=4.32 wall_s=81.10 cpu_pct=86% max_rss_kb=2644104
+PASS tests/godot-finances-ecran.cjs (81 s)
+::endgroup::
+::group::tests/godot-salaires-affichage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES_AFFICHAGE 200 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+ok 1 - Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+  ---
+  duration_ms: 39205.015173
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39209.627875
+CD_CPU_PROFILE suite=tests/godot-salaires-affichage.cjs user_s=42.42 system_s=2.68 wall_s=39.52 cpu_pct=114% max_rss_kb=1473108
+PASS tests/godot-salaires-affichage.cjs (40 s)
+::endgroup::
+::group::tests/godot-menu-vue-generale.cjs
+MENU VUE GENERALE : 119 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Menu de gauche : vue générale à chaque clic
+ok 1 - Menu de gauche : vue générale à chaque clic
+  ---
+  duration_ms: 24721.734775
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24726.899006
+CD_CPU_PROFILE suite=tests/godot-menu-vue-generale.cjs user_s=24.93 system_s=1.29 wall_s=24.75 cpu_pct=105% max_rss_kb=1169536
+PASS tests/godot-menu-vue-generale.cjs (25 s)
+::endgroup::
+::group::tests/godot-navigation-carriere-robuste.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NAVIGATION CARRIÈRE · 0 échec(s)
+Preuves navigation carrière · /tmp/tmp.Xc0xDUeR1q/suite.o164CH/rl27-navigation-carriere-Xjevjw
+CD_CPU_PROFILE suite=tests/godot-navigation-carriere-robuste.cjs user_s=55.85 system_s=3.26 wall_s=47.01 cpu_pct=125% max_rss_kb=2059372
+PASS tests/godot-navigation-carriere-robuste.cjs (47 s)
+::endgroup::
+::group::tests/godot-coherence-chiffres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE DES CHIFFRES : 101 contrôles ; 0 échecs
+Preuves cohérence : /tmp/tmp.Xc0xDUeR1q/suite.bsG3T1/cd-coherence-cP8cJM
+TAP version 13
+# Subtest: Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+ok 1 - Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+  ---
+  duration_ms: 21380.13445
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21385.603666
+CD_CPU_PROFILE suite=tests/godot-coherence-chiffres.cjs user_s=22.75 system_s=1.26 wall_s=21.41 cpu_pct=112% max_rss_kb=1191928
+PASS tests/godot-coherence-chiffres.cjs (21 s)
+::endgroup::
