@@ -57,13 +57,20 @@ func entier(dimensions: Vector2i) -> void:
 		var large := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 		if label.autowrap_mode == TextServer.AUTOWRAP_OFF:
 			check(large <= label.size.x + 1.5, "Texte entier « %s » (%d > %d) · %s" % [label.text, ceili(large), floori(label.size.x), dimensions])
+		else:
+			# Retour automatique : toutes les lignes visibles, aucun mot plus large que la place.
+			var permises := label.max_lines_visible if label.max_lines_visible > 0 else label.get_line_count()
+			check(label.get_line_count() <= permises and label.get_visible_line_count() >= label.get_line_count(), "Toutes les lignes de « %s » (%d / %d) · %s" % [label.text, label.get_visible_line_count(), label.get_line_count(), dimensions])
+			for mot: String in label.text.split(" ", false):
+				var w := font.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+				check(w <= label.size.x + 1.5, "Mot entier « %s » · %s" % [mot, dimensions])
 		check(label.get_theme_font_size("font_size") >= 11, "Texte lisible « %s » · %s" % [label.text, dimensions])
 	check(app.body_scroll == null or app.body_scroll.get_v_scroll_bar() == null or not app.body_scroll.get_v_scroll_bar().visible, "Sans défilement · %s" % dimensions)
 
 func capture(nom: String) -> void:
 	if captures.is_empty() or DisplayServer.get_name() == "headless": return
 	await settle(10)
-	DirAccess.make_dir_recursive_absolute(captures)
+	DirAccess.make_dir_recursive_absolute(captures.path_join(nom).get_base_dir())
 	root.get_texture().get_image().save_png(captures.path_join(nom + ".png"))
 
 ## Palmarès : saisons archivées lues pour le club dirigé à ce moment-là seulement.
@@ -80,6 +87,44 @@ func palmares_lu() -> void:
 	check(int(bilan.meilleur) == 1, "Meilleur rang")
 	var rester: Dictionary = Fiche.palmares(model, {"history": []})
 	check(rester.titres == [["elite", 2]] and rester.finales == [["accession", 1]], "Sans changement de club : celui d'aujourd'hui")
+
+## Noms les plus longs permis (24 + 24) et club de cœur au nom le plus long : tout entier aux trois tailles.
+func noms_longs() -> void:
+	var avant: Dictionary = app.model.meta.identiteManager.duplicate(true)
+	var long_club := {"id": avant.clubCoeur, "name": ""}
+	for ligue: Dictionary in app.model.get("leagues", []):
+		for club: Dictionary in ligue.get("rows", []):
+			if str(club.get("name", "")).length() > str(long_club.name).length(): long_club = club
+	app.model.meta.identiteManager.prenom = "Marie-Antoinette-Maëlys"
+	app.model.meta.identiteManager.nom = "Vandenbroucke-Montmirail"
+	app.model.meta.identiteManager.clubCoeur = long_club.id
+	for dimensions: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		await taille(dimensions)
+		await ouvrir()
+		entier(dimensions)
+		var nom := node("CareerManagerNom") as Label
+		var portrait := node("CareerPortrait")
+		check(nom != null and nom.text == "Marie-Antoinette-Maëlys VANDENBROUCKE-MONTMIRAIL" and nom.get_line_count() == 2, "Nom long sur deux lignes · %s" % dimensions)
+		check(nom != null and portrait != null and portrait.get_global_rect().end.y <= nom.get_global_rect().position.y + 2, "Le portrait ne touche pas le nom · %s" % dimensions)
+		await capture("verif/noms-longs-%d" % dimensions.x)
+	app.model.meta.identiteManager = avant
+
+## Prise de poste en attente : « Prochaine saison », son « i » et le club visé.
+func prise_de_poste() -> void:
+	var data: Dictionary = app.model.clubLife.managerCareer
+	var avant := data.duplicate(true)
+	data.active = true
+	data.pending = {"toClub": data.outlook.clubs[0].clubId}
+	for dimensions: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		await taille(dimensions)
+		await ouvrir()
+		entier(dimensions)
+		var etat := node("CareerCandidaturesEtat") as Label
+		check(etat != null and etat.text == "Prochaine saison", "Pastille « Prochaine saison » · %s" % dimensions)
+		check(node("Info_Mandat") != null and node("CareerProchainClub") != null, "« i » et club visé · %s" % dimensions)
+		await capture("verif/prise-de-poste-%d" % dimensions.x)
+	app.model.clubLife.managerCareer = avant
+	await ouvrir()
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -108,7 +153,12 @@ func run() -> void:
 	check(capacite != null and capacite.accessibility_name == "Places occupées %d / %d" % [int(data.occupied), int(data.capacity)], "Places du moteur")
 	var compte := node("CareerInteretCompte") as Label
 	var attendus: Array = (data.outlook.clubs as Array).filter(func(c): return c is Dictionary and c.reason == "offer")
-	check(compte != null and compte.text == str(attendus.size()), "Clubs intéressés du moteur")
+	check(compte != null and compte.text == str(attendus.size()), "Clubs à l'écoute du moteur")
+	var legende := node("CareerInteretLegende") as Label
+	check(legende != null and legende.text.ends_with("à l’écoute"), "Légende « à l’écoute »")
+	# Intersaison : plus d'outlook, les offres portent la réputation et restent triées.
+	var tries: Array = Fiche.interesses({"window": true, "opportunities": [{"clubId": 1, "reason": "offer", "clubReputation": 40}, {"clubId": 2, "reason": "stable", "clubReputation": 99}, {"clubId": 3, "reason": "offer", "clubReputation": 80}]})
+	check(tries.map(func(c): return c.clubId) == [3, 1], "Intersaison : les plus réputés d'abord")
 	for nom_bloc: String in ["CareerOpenPlan", "CareerOpenHistoryLien", "CareerMobilityLien", "CareerOpenRecruitmentLien", "CareerMobility", "CareerCandidatures", "CareerReputation", "CareerMetricLien0", "CareerMetricLien4"]:
 		await ouvrir()
 		var bouton := node(nom_bloc) as Button
@@ -126,6 +176,8 @@ func run() -> void:
 		await ouvrir()
 		entier(dimensions)
 		await capture("carriere-%d" % dimensions.x)
+	await noms_longs()
+	await prise_de_poste()
 	var activer := node("ManagerCareerActivate") as Button
 	check(activer != null and not activer.disabled, "Activer les candidatures depuis la fiche")
 	if activer != null:

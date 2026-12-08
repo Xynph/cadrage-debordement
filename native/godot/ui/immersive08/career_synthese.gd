@@ -118,20 +118,23 @@ static func _fiche(app: Control, canvas: Control, data: Dictionary, zone: Rect2)
 	cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	cadre.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU_3, Color.TRANSPARENT, 0, 22))
 	p.add_child(cadre)
-	D.place(cadre, Rect2(40, 24, 440, 440))
-	var tex := Visage.texture(app.model)
-	if tex != null:
-		var visage := Visage.vue(tex)
-		cadre.add_child(visage)
-		D.place(visage, Rect2(0, 0, 440, 440))
-	else:
-		_icone(cadre, Rect2(100, 100, 240, 240), "people", Charte.IVOIRE_3)
 	var nom := "%s %s" % [identite.get("prenom", ""), str(identite.get("nom", "")).to_upper()]
 	if nom.strip_edges().is_empty(): nom = "TOI"
 	var titre := D.text(p, 40, 522, nom, 52, Charte.IVOIRE, 700, zone.size.x - 64)
 	titre.name = "CareerManagerNom"
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
-	D.fit_title(titre, zone.size.x - 64, 70, 1, 28)
+	# Nom long (24 + 24 lettres permis) : deux lignes, le portrait rétrécit d'autant ; jamais de « … ».
+	var large := titre.get_theme_font("font").get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(40)).x
+	D.fit_title(titre, zone.size.x - 64, 70 if large <= C.px(zone.size.x - 64) else 128, 1 if large <= C.px(zone.size.x - 64) else 2, 20)
+	var cote := clampf(floorf(titre.position.y / C.density) - 28.0, 340.0, 440.0)
+	D.place(cadre, Rect2((zone.size.x - cote) / 2.0, 24, cote, cote))
+	var tex := Visage.texture(app.model)
+	if tex != null:
+		var visage := Visage.vue(tex)
+		cadre.add_child(visage)
+		D.place(visage, Rect2(0, 0, cote, cote))
+	else:
+		_icone(cadre, Rect2(cote / 2.0 - 120, cote / 2.0 - 120, 240, 240), "people", Charte.IVOIRE_3)
 	if not identite.is_empty():
 		var drapeau := ""
 		var pays := ""
@@ -178,7 +181,9 @@ static func _fiche(app: Control, canvas: Control, data: Dictionary, zone: Rect2)
 			_texte(p, x, y + 28, lignes[i][0], 19, Charte.IVOIRE_3, 214, 700, false)
 			var valeur := _texte(p, x, y + 66, lignes[i][1], 30, lignes[i][2], 214, 700, false)
 			valeur.name = "CareerParcoursValeur" + str(i)
-			D.fit_title(valeur, 214, 38, 1, 20)
+			D.fit_title(valeur, 214, 58, 2, 20)
+			# Deux lignes : sous la légende, jamais dessus.
+			if int(valeur.get_meta("fit_title_lines")) > 1: valeur.position.y = C.px(y + 33)
 	_filet(p, 1046, zone.size.x)
 	_texte(p, 40, 1108, "EN POSTE DEPUIS", 21, Charte.IVOIRE_3, 220, 700, false)
 	var depuis := _chiffre(p, zone.size.x - 40 - 240, 1112, G.season_label(_arrivee(data)), 34, Charte.REPOS, 240, HORIZONTAL_ALIGNMENT_LEFT)
@@ -456,7 +461,8 @@ static func _interet(app: Control, canvas: Control, data: Dictionary, zone: Rect
 	var compte := str(clubs.size()) if lu is Array else "—"
 	var couleur: Color = LIBRES if not clubs.is_empty() else Charte.IVOIRE_3
 	_chiffre(p, 24, 118, compte, 50, couleur, 100).name = "CareerInteretCompte"
-	_texte(p, 36 + R.largeur(compte, 50, 800), 114, "club intéressé" if clubs.size() <= 1 else "clubs intéressés", 23, Charte.IVOIRE_2, 340)
+	# Les clubs qui ne refuseraient pas aujourd'hui : « à l'écoute », pas « intéressés ».
+	_texte(p, 36 + R.largeur(compte, 50, 800), 114, "club à l’écoute" if clubs.size() <= 1 else "clubs à l’écoute", 23, Charte.IVOIRE_2, 340).name = "CareerInteretLegende"
 	var lw := zone.size.x - 28
 	var lignes := _liste(p, Rect2(14, 132, lw, 252), "CareerInteretListe")
 	for i in 3:
@@ -487,23 +493,24 @@ static func _candidatures(app: Control, parent: Control, data: Dictionary, zone:
 	var active: bool = data.get("active", false)
 	var pending: Variant = data.get("pending")
 	var ligne := _ligne(app, parent, zone, 0, _vers(app, "details", "CareerTab_details"), "CareerCandidatures", "Candidatures")
-	_texte(ligne, 12, 44, "Candidatures", 30, Charte.IVOIRE, 300, 700, false)
+	_texte(ligne, 12, 40, "Candidatures", 30, Charte.IVOIRE, 300, 700, false)
 	var nombre: int = data.get("applications", []).size()
-	var chiffre := _chiffre(ligne, zone.size.x - 130, 48, str(nombre), 38, CANDIDATURES if nombre > 0 else Charte.IVOIRE_3, 118)
+	var chiffre := _chiffre(ligne, zone.size.x - 130, 44, str(nombre), 38, CANDIDATURES if nombre > 0 else Charte.IVOIRE_3, 118)
 	chiffre.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	chiffre.name = "CareerCandidaturesNombre"
 	var etat := ["À activer", Charte.INTENSIF, "warning"]
-	if pending is Dictionary: etat = [Manager._club(app, pending.toClub), Charte.GAIN, "flag"]
+	if pending is Dictionary: etat = ["Prochaine saison", Charte.GAIN, "flag"]
 	elif data.get("window", false) and active: etat = ["Ouvertes", Charte.GAIN, "check"]
 	elif active: etat = ["En fin de saison", SEMAINES, "calendar"]
-	var p := R.pastille(ligne, 12, 98, str(etat[0]), etat[1], str(etat[2]), "CareerCandidaturesEtat")
-	p.size.x = minf(p.size.x, C.px(zone.size.x - 70))
-	p.clip_contents = true
-	if not pending is Dictionary:
-		Pieces.info(ligne, 24 + p.size.x / C.density, 76, "La prise de poste est effective au passage à la saison suivante.", "Mandat")
+	var p := R.pastille(ligne, 12, 80, str(etat[0]), etat[1], str(etat[2]), "CareerCandidaturesEtat")
+	Pieces.info(ligne, 24 + p.size.x / C.density, 58, "La prise de poste est effective au passage à la saison suivante.", "Mandat")
+	if pending is Dictionary:
+		var club := _texte(ligne, 12, 122, Manager._club(app, pending.toClub), 28, Charte.IVOIRE, zone.size.x - 24, 700, false)
+		club.name = "CareerProchainClub"
+		D.fit_title(club, zone.size.x - 24, 36, 1, 19)
 	if not active:
 		var l := R.largeur("Activer", 22, 700) + 56.0
-		var bouton := D.button(ligne, C.reach_rect(Rect2(zone.size.x - l - 8, 68, l, 48)), "Activer", func(): app._command("manager_career_activate", {"context": data.get("context", {})}), false, "", true, U.GREEN, "ManagerCareerActivate")
+		var bouton := D.button(ligne, C.reach_rect(Rect2(zone.size.x - l - 8, 52, l, 48)), "Activer", func(): app._command("manager_career_activate", {"context": data.get("context", {})}), false, "", true, U.GREEN, "ManagerCareerActivate")
 		C.style_bouton_contour(bouton, 22)
 		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bouton.accessibility_name = "Activer les candidatures"
