@@ -63,7 +63,12 @@ func souris(point: Vector2, appuye: Variant = null) -> void:
 		ev = b
 	ev.position = point
 	ev.global_position = point
-	root.push_input(ev, true)
+	# Sans fenêtre (CI), la souris poussée n'atteint pas la piste : l'événement lui est donné directement.
+	if DisplayServer.get_name() == "headless":
+		var piste := trouve("RechercheCurseur_indemnite") as Control
+		ev.position = point - piste.get_global_rect().position
+		piste.gui_input.emit(ev)
+	else: root.push_input(ev, true)
 	await settle(2)
 
 ## Tous les éléments cliquables tiennent dans le panneau.
@@ -146,6 +151,21 @@ func run() -> void:
 	await presser("RechercheRapports")
 	check(fenetre() == null or fenetre().is_queued_for_deletion(), "Lien Rapports : la fenêtre se ferme")
 	check(int(app.management_ui.market.get("immersive_tab", 0)) == 3, "Onglet des rapports ouvert")
+
+	# Un joueur observé sous contrat ailleurs ouvre son dossier (il ne se passait rien).
+	app.management_ui.market.immersive_tab = 0
+	app._navigate("Recrutement", false)
+	await settle(20)
+	(app.find_child("RechercheCibleeOuvrir", true, false) as Button).pressed.emit()
+	await settle(20)
+	for cle in ["note_l", "pot_l"]: etat()[cle] = -1
+	etat().age = 0
+	etat().indemnite = 4
+	await presser("RecherchePosteChoisir_8")
+	await presser("RechercheDossier_0")
+	await settle(30)
+	var pages: Script = load("res://ui/immersive08/recruitment_pages.gd")
+	check(pages.actuelle(app) == "dossier" or app.route == "Effectif", "« Dossier » ouvre le joueur (%s)" % pages.actuelle(app))
 	print("RECHERCHE ECRAN %d controles, %d echec(s)" % [checks, failures.size()])
 	app.closing = true
 	app.bridge.stop()

@@ -28,7 +28,6 @@ const BROUILLONS := "recherche_ciblee_brouillons"
 const SEUILS := [-1, 4, 7, 10, 13, 16]
 const AGES := [[18, 40, "Tous"], [18, 23, "18-23"], [21, 26, "21-26"], [24, 29, "24-29"], [27, 33, "27-33"]]
 const INDEMNITES := [[0, "Libre"], [100000, "100 k€"], [400000, "400 k€"], [1000000, "1 M€"], [10000000, "Sans limite"]]
-const LIGNES := 40
 ## Priorité : [id, mot, couleur, icône].
 const PRIORITES := [["prioritaire", "Prioritaire", Charte.PERTE, "warning"], ["standard", "Standard", Charte.MORAL, "search"], ["continue", "Continue", Charte.REPOS, "renew"]]
 
@@ -615,7 +614,7 @@ static func _liste(app: Control, fond: Control, e: Dictionary) -> void:
 	contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cadre.add_child(contenu)
 	var role := str(e.role)
-	for i in mini(trouves.size(), LIGNES):
+	for i in trouves.size():
 		var t: Dictionary = trouves[i]
 		var x: Dictionary = t.x
 		var ligne := D.rect(contenu, Rect2(0, i * h, 1364, h - 2), Color.TRANSPARENT)
@@ -623,9 +622,7 @@ static func _liste(app: Control, fond: Control, e: Dictionary) -> void:
 		D.line(ligne, Vector2(0, h - 2), Vector2(1364, h - 2), Color(Charte.IVOIRE, .08), 1)
 		Visuel.portrait(ligne, Rect2(0, 7, 44, 44), {"id": x.get("id", ""), "name": x.get("nom", ""), "age": x.get("age", 0)}, Color.TRANSPARENT, true)
 		var id := str(x.get("id", ""))
-		var ouvrir := func():
-			app.selected_player = id
-			app.navigation_controller.open_entity({"kind": "player", "id": id, "section": ""})
+		var ouvrir := _ouvrir_joueur.bind(app, e, id)
 		Pieces.rendre_cliquable(ligne, Vector2(1230, h - 2), ouvrir, "RecherchePisteOuvrir_%d" % i, str(x.get("nom", "")), "", Charte.RAYON_PETIT)
 		D.text(ligne, 62, 37, str(x.get("nom", "")), 21, Charte.IVOIRE, 800, 490).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var club: Variant = x.get("club")
@@ -643,6 +640,16 @@ static func _liste(app: Control, fond: Control, e: Dictionary) -> void:
 		_bouton(ligne, Rect2(1250, 11, 112, 36), "Dossier →", "RechercheDossier_%d" % i, false, Charte.IVOIRE, ouvrir, 17)
 	if trouves.is_empty():
 		Pieces.pastille(fond, 700, 460, "0 joueur observé", "search", "RechercheAucune", "", Charte.IVOIRE_2)
+
+## Notre joueur ou un dossier du marché : sa fiche ; sous contrat ailleurs : son dossier du marché entre clubs.
+static func _ouvrir_joueur(app: Control, e: Dictionary, id: String) -> void:
+	if not load("res://ui/immersive08/fiche_commune.gd").trouver(app, id).is_empty():
+		app.selected_player = id
+		app.navigation_controller.open_entity({"kind": "player", "id": id, "section": ""})
+		return
+	if not load("res://ui/prospect_profile.gd").target_available(app, "interclub", id): return
+	_quitter(app, e)
+	load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app, "interclub", id)
 
 ## Mission ciblée qui occupe ce recruteur : [mission, poste, avancement] ou [] s'il est libre.
 static func _mission_de(app: Control, id: String) -> Array:
@@ -682,7 +689,11 @@ static func _recruteurs(app: Control, page: Control, fond: Control, e: Dictionar
 	if gens.is_empty():
 		return 661.0 + Pieces.pastille(fond, 661, 1040, "Aucun recruteur", "warning", "RechercheSansRecruteur", "", Charte.INTENSIF)
 	var affectes := _affectes(app, e)
-	var w := 200.0 if gens.size() <= 3 else minf(200.0, (700.0 - (gens.size() - 1) * 12.0) / gens.size())
+	# La priorité et « Envoyer » gardent leur place à droite : les vignettes se serrent dans le reste.
+	var priorites := 0.0
+	for p: Array in PRIORITES: priorites += Pieces.largeur_pastille(str(p[1]), str(p[3])) + 10.0
+	var libre := 2040.0 - 661.0 - priorites - 14.0 - 14.0 - 300.0
+	var w := clampf((libre - (gens.size() - 1) * 16.0) / gens.size(), 96.0, 200.0)
 	var x := 661.0
 	for k in gens.size():
 		var m: Dictionary = gens[k]
