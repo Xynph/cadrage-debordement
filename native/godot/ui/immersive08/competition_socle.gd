@@ -259,33 +259,6 @@ func _turn(key: String, direction: int, id: String) -> void:
 	if target != null: FocusLater.grab(target)
 
 
-func _fixture_statistics(content: VBoxContainer, fixture: Dictionary) -> void:
-	var result := _history_for(fixture)
-	var stats: Variant = fixture.get("stats", result.get("stats"))
-	if not stats is Array or stats.size() != 2 or not stats[0] is Dictionary or not stats[1] is Dictionary: return
-	content.add_child(C.rule())
-	content.add_child(C.label("STATISTIQUES · DOMICILE / EXTÉRIEUR", 23, C.IVORY, true, 700))
-	for item: Array in [["Pénalités concédées", "penalties"], ["Cartons jaunes", "yellows"]]:
-		content.add_child(C.label("%s · %s / %s" % [item[0], S.count_text(stats[0].get(item[1])), S.count_text(stats[1].get(item[1]))], 22, C.IVORY))
-	for item: Array in [["Mêlées conservées", "scrumsWon", "scrums"], ["Touches conservées", "lineoutsWon", "lineouts"], ["Tirs de pénalité", "goals", "goalAttempts"], ["Transformations", "conversions", "conversionAttempts"]]:
-		# Essai de pénalité (penaltyTries) : 7 points sans tentative, retiré des transformations affichées.
-		# Drops (drops, dropAttempts) : comptés avec les buts du moteur, retirés des tirs de pénalité affichés.
-		var vals: Array = []
-		for side: int in 2:
-			var retire: Array = [0, 0]
-			if item[1] == "conversions":
-				var pt: int = int(stats[side].get("penaltyTries", 0))
-				retire = [pt, pt]
-			elif item[1] == "goals":
-				retire = [int(stats[side].get("drops", 0)), int(stats[side].get("dropAttempts", 0))]
-			var rang := 0
-			for key: String in [item[1], item[2]]:
-				var v: Variant = stats[side].get(key)
-				var r: int = retire[rang]
-				rang += 1
-				vals.append(int(v) - r if r > 0 and (v is int or v is float) else v)
-		content.add_child(C.wrap("%s · %s / %s — %s / %s" % [item[0], S.count_text(vals[0]), S.count_text(vals[1]), S.count_text(vals[2]), S.count_text(vals[3])], 22, C.MUTED))
-
 func _date_provenance(content: VBoxContainer, fixture: Dictionary) -> void:
 	var source: String = {
 		"published": "Date publiée",
@@ -413,8 +386,9 @@ static func _fixture_label(fixture: Dictionary) -> String:
 	var label := str(fixture.get("label", ""))
 	var round_value: Variant = fixture.get("competitionRound")
 	if label.is_empty() and round_value is String: label = round_value
-	if label.is_empty() and S.count_text(round_value) not in ["—", "0"] and fixture.get("phase") == "league":
-		label = "Journée " + G.n(round_value)
+	# `competitionRound` compte à partir de zéro (résultats de l'historique, sans libellé) : comme `_dated_phase`.
+	if label.is_empty() and (round_value is int or round_value is float) and fixture.get("phase") == "league":
+		label = "Journée " + G.n(int(round_value) + 1)
 	if label.is_empty(): label = "Semaine " + G.n(int(fixture.get("week", 0)) + 1)
 	return str(LABELS.get(label, label))
 

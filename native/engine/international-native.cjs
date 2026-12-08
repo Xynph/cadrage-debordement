@@ -66,7 +66,16 @@ const ROSTER = `(()=>{const liste=typeof nativeSystems!=='undefined'?nativeSyste
 // offre, comme avant les candidatures. Jamais dans le jeu : aucun écran n'envoie de prise de poste sans offre.
 module.exports = function nativeInternational(run, ctx, facts, enabled, peek = run, reglages = {}) {
   const posteDirect = reglages.posteDirect === true;
-  const career = createInternationalCareer(competitions, callups, facts);
+  // Noms inventés des joueurs de complément (noms-nationalite.cjs, installé dans la VM de la carrière). Tirés de
+  // l'identifiant seul : mémorisés. Harnais sans ce module : « Renfort » comme avant.
+  const nomsDuVivier = new Map();
+  function nommer(nation, ids, homonymes) {
+    const key = JSON.stringify([nation, ids.length, homonymes]);
+    if (!nomsDuVivier.has(key)) nomsDuVivier.set(key, JSON.parse(run("JSON.stringify(typeof nativeNomsNationalite!=='undefined'?nativeNomsNationalite.renforts(" +
+      JSON.stringify(nation) + ',' + JSON.stringify(ids) + ',' + JSON.stringify(homonymes) + '):null)')));
+    return nomsDuVivier.get(key);
+  }
+  const career = createInternationalCareer(competitions, callups, facts, nommer);
   const teams = teamIds.map(id => ({ id, name: facts.nations[id]?.[0] ?? id, flagCode: facts.nations[id]?.[1] ?? null }));
   // Les Lions jouent des tests sans être une sélection que l'on peut diriger.
   const teamNames = { [competitions.LIONS]: competitions.TEAM_NAMES[competitions.LIONS], ...Object.fromEntries(teams.map(team => [team.id, team.name])) };
@@ -863,11 +872,13 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       })).filter(camp=>camp.players.length),
       currentManagedFixture:current,nextManagedFixture:current??overview.nextFixture,squad:overview.squad,sheet:overview.sheet,
       choicesBySlot:overview.choicesBySlot,
-      availability:projectAvailability({date:shown,clubManaged:managed.club,clubId,players,callups:overview.callups,
+      availability:projectAvailability({date:shown,clubManaged:managed.club,clubId,players,callups:overview.callups,pending:overview.pendingLists,
         releaseWindows:overview.releaseWindows,editions:overview.competitions,teams:[...teams,lionsTeam],clubReleaseFrom}),
       // Écran Sélections (30/11/2026) : rang mondial, pressentis de mon club pour la prochaine fenêtre.
       rankings:selections.worldRankings(worldRanking.nations,overview.rankingPoints,teams),
-      pressentis:selections.pressentis(overview.prospects,{date,seed:profile.career.seed,players,names:teamNames,competitionNames}),
+      // `releaseFrom` : jour où le club le laisse partir, s'il diffère du début du rassemblement (dimanche).
+      pressentis:selections.pressentis(overview.prospects,{date,seed:profile.career.seed,players,names:teamNames,competitionNames})
+        .map(row=>{const releaseFrom=clubReleaseFrom(row);return releaseFrom===row.from?row:{...row,releaseFrom};}),
     };
     // Candidatures en cours (07/12/2026) : les postes (`jobs`) sont calculés hors de la mémoire de la projection, dont la
     // présentation est reprise tant que ce texte ne change pas (worker.cjs, memoNational) ; une candidature le change.

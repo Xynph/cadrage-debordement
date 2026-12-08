@@ -90,8 +90,13 @@ budget() {
     # Amicaux confiés au staff (07/12/2026) : carrière jusqu'à fin août, trois amicaux et reprise du journal coupé : 97 s en
     # local, coupé au délai par défaut (180 s) sur runner chargé.
     tests/amicaux-staff.cjs) echo 600s ;;
+    # Amicaux au calendrier (07/12/2026) : carrière jusqu'au 15 août, 30 s en local.
+    tests/amicaux-calendrier.cjs) echo 420s ;;
     # Réputation du sélectionneur sans club (07/12/2026) : trois carrières jusqu'à début septembre, 170 s en local.
     tests/selections-reputation.cjs) echo 600s ;;
+    # Club > Histoire (07/12/2026) : une saison Monde menée jusqu'au passage de saison (matchs des autres clubs
+    # remplacés par des scores fixes), puis deux rejeux du journal ; voir la mesure locale dans la PR.
+    tests/histoire-club.cjs) echo 600s ;;
     tests/native-nationale-reduced-bench.cjs|tests/godot-roster-foundation.cjs) echo 300s ;;
     # Lot 01 (Monde) : native-match-talks 779 s sous forte charge locale (deux carrières, plusieurs semaines).
     tests/native-match-talks.cjs) echo 900s ;;
@@ -184,7 +189,7 @@ budget() {
     tests/budget-rechargement-2026.cjs|tests/budget-rechargement-7.cjs) echo 2700s ;;
     # Suites Monde de 76 à 131 s (main 44443910094 et PR #943 44447171817), sans limite propre donc à 180 s : même ralentissement du runner ; budget ≈ 2,5-3 fois.
     tests/ai-roster-cycle.cjs|tests/continuer-arrets-saison.cjs|tests/essais-realistes.cjs|tests/reactivite-projection-rapide-semaines.cjs|tests/reactivite-projection-verification-direct.cjs|tests/sauvegarde-journal-plantage-monde.cjs) echo 300s ;;
-    tests/avant-match-donnees.cjs|tests/reactivite-projection-verification-semaines.cjs) echo 360s ;;
+    tests/avant-match-donnees.cjs|tests/rencontre.cjs|tests/reactivite-projection-verification-semaines.cjs) echo 360s ;;
     # Chorégraphe (#591, 15/11) : sous-test natif passé au Monde, deux carrières world-champ jouées minute par minute (drapeau éteint puis allumé), 580 s en local sous charge.
     tests/match-choregraphe.cjs) echo 1200s ;;
     # Pont natif en carrière Monde (#828) : deux workers jumeaux, un match délégué, exports de ~20 Mo, sept workers successifs ; 151 s en local avec Godot, 180 s dépassées en CI.
@@ -303,6 +308,8 @@ budget() {
     tests/reprise-ancienne-sauvegarde-date-passee.cjs) echo 300s ;;
     # Multiplex de la journée (16/11) : trois carrières Monde, matchs joués en direct jusqu'au bout, 234 s en local sous charge.
     # 20/11 : 323 à 362 s en local (barème V3), 600 s dépassées en CI sur main (run 44755683874) et sur la PR #1057 ; budget ≈ 2,5 fois.
+    # Fil du multiplex : un coup d'envoi réel, ~100 s sur le PC ; marge trop courte sous 180 s pour un runner lent (voir ci-dessus).
+    tests/multiplex-fil.cjs) echo 420s ;;
     tests/multiplex-direct.cjs) echo 900s ;;
     tests/progression-policies.cjs|tests/native-academy-groups.cjs|tests/profile-safety-worker.cjs) echo 420s ;;
     # JIFF en carrière Monde : une carrière world-champ jusqu'aux premières journées de Top 14, ~320 s en local sous charge.

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Écran « Finances » (revue DA du 19/11/2026 ; Synthèse « façon Effectif » du 22/11/2026, option B : cinq tuiles,
-## trois colonnes de listes, solde) : verdict en mots, colonne de verdict sur les autres onglets,
+## trois colonnes de listes, solde) : verdict en mots, barre d'onglets chiffrés sur tous les onglets (07/12/2026,
+## elle remplace la colonne de verdict),
 ## tout ce qui a l'air cliquable change d'écran / d'onglet, aucune fenêtre ouverte par un clic, aucun or (réservé à
 ## Continuer), valeurs lues dans les données du club. Carrière world-champ préparée par le .cjs.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
@@ -9,7 +10,7 @@ const Finance = preload("res://ui/immersive08/finance_canvas.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
 const TABS := ["summary", "cash", "wages", "transfers", "budget", "clubs"]
 ## Zones cliquables dont le clic doit mener ailleurs (écran ou onglet différent) ; les tris et pages restent sur place.
-const PREFIXES := ["FinanceSeasonBudget", "FinanceMetricLink", "FinanceVerdictLink", "FinanceWatch", "FinanceDueRow", "FinanceAllocationRow", "FinanceLedgerRow_", "FinanceCommitmentLink", "FinanceAdjustBudget", "FinanceRecruitment", "FinanceTransferContracts", "FinanceBudgetDecisions", "FinanceTotalLink", "FinanceProjection", "FinanceMargin", "FinancePlayersPayroll", "FinanceForecastWeeks", "FinanceNothingCommitted", "FinanceWagesScope", "FinanceWagesSeasonEnd", "FinanceWagesCount", "FinanceVerdictMargin", "FinanceVerdictAutonomy", "FinanceMetric0", "FinanceMetric2", "FinanceTransfersLeft", "FinanceTransferRow"]
+const PREFIXES := ["FinanceSeasonBudget", "FinanceMetricLink", "FinanceVerdictLink", "FinanceWatch", "FinanceDueRow", "FinanceAllocationRow", "FinanceLedgerRow_", "FinanceCommitmentLink", "FinanceAdjustBudget", "FinanceRecruitment", "FinanceTransferContracts", "FinanceBudgetDecisions", "FinanceTotalLink", "FinanceProjection", "FinanceMargin", "FinancePlayersPayroll", "FinanceForecastWeeks", "FinanceNothingCommitted", "FinanceWagesScope", "FinanceWagesSeasonEnd", "FinanceWagesCount", "FinanceVerdictMargin", "FinanceVerdictAutonomy", "FinanceMetric0", "FinanceMetric2", "FinanceTransfersLeft", "FinanceTransferRow", "FinanceCascade", "FinanceWagesCap"]
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -79,14 +80,20 @@ func run() -> void:
 	await command("import", {"text":FileAccess.get_file_as_string(proof.path_join("career.json"))})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	var fenetres_avant := open_windows()
-	# Verdict en mots + colonne fixe sur chaque onglet.
+	# Verdict en mots + trésorerie, transferts et résultat prévu (barre d'onglets chiffrés) sur chaque onglet.
 	for tab in TABS:
 		await ouvrir(tab)
 		var vue := app.find_child("ImmersiveFinance", true, false)
 		check(vue != null and vue.is_visible_in_tree(), "Finances affichées · onglet " + tab)
-		var mot := named("FinanceVerdictWord") as Label
-		check(mot != null and mot.text in ["SAINE", "SOUS TENSION", "EN DANGER", "INDISPONIBLE"], "Verdict écrit en mots sur l'onglet %s : « %s »" % [tab, mot.text if mot != null else ""])
-		check(named("Info_Palier0") != null and named("Info_Palier2") != null and named("FinanceMetric0") != null and named("FinanceMetric1") != null and named("FinanceMetric2") != null, "Verdict, trésorerie, budget de transferts et marge visibles · " + tab)
+		var mot := named("FinanceTabVerdict") as Label
+		check(mot != null and mot.is_visible_in_tree() and mot.text in ["SAINE", "SOUS TENSION", "EN DANGER", "INDISPONIBLE"], "Verdict écrit en mots sur l'onglet %s : « %s »" % [tab, mot.text if mot != null else ""])
+		for cle in ["cash", "transfers", "budget"]:
+			var chiffre := named("FinanceTabValeur_" + cle) as Label
+			check(chiffre != null and chiffre.is_visible_in_tree() and not chiffre.text.is_empty(), "Trésorerie, transferts et résultat prévu visibles · %s · %s" % [tab, cle])
+		if tab == "summary":
+			var grand := named("FinanceVerdictWord") as Label
+			check(grand != null and mot != null and grand.text == mot.text, "Synthèse : même verdict dans le panneau et l'onglet")
+			check(named("Info_Palier0") != null and named("Info_Palier2") != null and named("FinanceMetric0") != null and named("FinanceMetric1") != null and named("FinanceMetric2") != null, "Verdict, trésorerie, budget de transferts et marge visibles · " + tab)
 		check(gold_used(vue) == 0, "Aucun aplat doré dans l'onglet " + tab+" (Continuer le porte seul)")
 		check(open_windows() == fenetres_avant, "Aucune fenêtre ouverte par l'onglet " + tab)
 		var verdict := Finance.verdict(app, app.model.get("finance", {}), U.strategy(app.model).get("finance", {}))
@@ -191,12 +198,12 @@ func run() -> void:
 	var courbe := named("FinanceLedgerPlot")
 	if courbe != null and not (courbe.get("operations") as Array).is_empty():
 		check(courbe.call("graduations").any(func(v: float): return is_zero_approx(v)), "Courbe : le zéro est une graduation (%s)" % str(courbe.call("graduations")))
-	# 1280 × 720 : aucun texte du bloc verdict (mot, palier, trois paliers) n'en chevauche un autre (Synthèse et colonne fixe).
+	# 1280 × 720 : aucun texte du bloc verdict (mot, palier, trois paliers) ni de la barre d'onglets n'en chevauche un autre.
 	root.size = Vector2i(1280, 720)
 	DisplayServer.window_set_size(root.size)
 	for tab in ["summary", "cash"]:
 		await ouvrir(tab)
-		var bloc := named("FinanceVerdict")
+		var bloc := named("FinanceVerdict" if tab == "summary" else "FinanceTab_summary")
 		check(bloc != null, "Verdict présent à 1280 · " + tab)
 		if bloc == null: continue
 		var zones: Array = []
