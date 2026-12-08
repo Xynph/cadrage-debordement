@@ -185,6 +185,21 @@ func check_terrain(id: String) -> void:
 	app._render(false)
 	await settle(8)
 
+## Joueur jamais observé : 36 fourchettes de 17 points (couleur du milieu), jamais un chiffre seul.
+func check_fourchettes(root: Node, joueur: Dictionary, label: String) -> void:
+	var count := 0
+	var good := 0
+	for group: Array in PlayerAttributes.GROUPS:
+		for pair: Array in group[1]:
+			var node := root.find_child("PlayerDetailedAttribute_" + str(pair[0]), true, false) as Label
+			if node == null: continue
+			count += 1
+			var p: Dictionary = PlayerAttributes.plage(joueur, pair[0])
+			if not p.is_empty() and int(p.max) - int(p.min) == 16 and node.text == "%d-%d" % [int(p.min), int(p.max)] and color_of(node).is_equal_approx(Charte.couleur_attribut((float(p.min) + float(p.max)) / 2.0)) and node.is_visible_in_tree(): good += 1
+			else: printerr("  ", label, " ", pair[0], " : « ", node.text, " » attendu la fourchette ", p)
+	check(count == 36, label + " : 36 attributs affichés (" + str(count) + ")")
+	check(good == 36, label + " : fourchette de 17 points écrite pour chacun (" + str(good) + "/36)")
+
 ## Les 36 valeurs d'une grille : chiffre écrit (ou « — » ivoire-3 si inconnu) et couleur du barème.
 func check_grid(root: Node, prefix: String, values: Dictionary, label: String) -> void:
 	var count := 0
@@ -388,7 +403,8 @@ func run() -> void:
 	await settle(6)
 	check(not app.get_meta("immersive08_full_player", false) and app.route == "Effectif", "Retour à l'effectif")
 
-	# Option « Précises » (défaut, 25/11/2026) : une piste d'un autre club montre ses 36 qualités en chiffres et sa note au poste en lettre.
+	# Option « Précises » (défaut, 25/11/2026) : une piste d'un autre club montre ses 36 qualités et sa note au poste en lettre.
+	# Jamais observée, elle reste incertaine (choix de Léo, 07/12/2026) : fourchettes ; observée, des chiffres.
 	var visible_piste: Dictionary = {}
 	for player: Dictionary in app.model.get("market", []):
 		if Commune.valeurs(player, "market").size() == 36:
@@ -436,7 +452,18 @@ func run() -> void:
 			await settle(2)
 	# Fiche d'un joueur d'un AUTRE club (25/11/2026) : ses qualités sont affichées, Niveau et Potentiel jamais en chiffre.
 	if not visible_piste.is_empty():
+		# Jamais observé (07/12/2026) : ses 36 qualités en fourchettes larges, l'idée du staff.
+		var flou: Dictionary = visible_piste.duplicate(true)
+		var pagef: Control = load("res://ui/immersive08/player_canvas.gd").build(app, flou, "adverse")
+		app.add_child(pagef)
+		await settle(4)
+		check_fourchettes(pagef, flou, "Autre club jamais observé")
+		pagef.queue_free()
+		await settle(2)
+		# Observé : le moteur le publie précis (knowledge.exact, aucune fourchette ; tests/vedettes-petits-clubs.cjs).
 		var autre: Dictionary = visible_piste.duplicate(true)
+		autre.erase("attributesV2Range")
+		autre.knowledge = {"owned": false, "stage": "observed", "exact": true}
 		var pagea: Control = load("res://ui/immersive08/player_canvas.gd").build(app, autre, "adverse")
 		app.add_child(pagea)
 		await settle(4)

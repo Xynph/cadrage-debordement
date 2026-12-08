@@ -52,16 +52,18 @@ func executer() -> void:
 	await capturer("investissements-infrastructures.png")
 	app.management_ui["immersive08_finance_tab"] = "cash"  # DA : le journal des flux vit dans l'onglet Trésorerie
 	app._navigate("Finances"); await poser(20)
-	# Flux récents : huit écritures par page, les plus récentes d'abord ; on tourne les pages comme le manager.
+	# Flux récents : une page d’écritures à la fois, les plus récentes d’abord ; on tourne les pages comme le manager
+	# jusqu’à avoir lu les DEUX lignes (elles peuvent tomber sur deux pages qui se suivent).
 	var page := 0
 	var ledger := app.find_child("FinanceLedger", true, false)
-	while ledger != null and not textes(ledger).contains("Investissements") and page < 12:
+	var lignes := textes(ledger) if ledger != null else ""
+	while ledger != null and not (lignes.contains("Investissements : installations") and lignes.contains("Investissements : staff")) and page < 12:
 		var suivant := app.find_child("FinanceNext_cash", true, false) as Button
 		if suivant == null or suivant.disabled: break
 		suivant.emit_signal("pressed"); await poser(12); page += 1
 		ledger = app.find_child("FinanceLedger", true, false)
-	var lignes := textes(ledger) if ledger != null else ""
-	verifier(lignes.contains("Investissements : installations") and lignes.contains("Investissements : staff"), "lignes « Investissements » dans Flux récents (page %d) : « %s »" % [page + 1, lignes.left(600)])
+		if ledger != null: lignes += textes(ledger)
+	verifier(lignes.contains("Investissements : installations") and lignes.contains("Investissements : staff"), "lignes « Investissements » dans Flux récents (%d pages lues) : « %s »" % [page + 1, lignes.left(600)])
 	await capturer("investissements-finances.png")
 	# Recettes de guichet imprévues : la ligne « Frais de match et primes de résultats » est une charge (catégorie Matchs).
 	app.management_ui["immersive08_finance_tab"] = "cash"  # DA : le journal des flux vit dans l'onglet Trésorerie

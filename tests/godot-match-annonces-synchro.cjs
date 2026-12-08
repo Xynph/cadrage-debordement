@@ -24,8 +24,10 @@ const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-match-synchro-'));
 const captures = process.env.CD_SYNCHRO_CAPTURES || '';
 if (captures) fs.mkdirSync(captures, {recursive: true});
 // Deux passes : le match entier (graine 3 : pauses, arrêt-décision attendu à la 5e minute) ; la première période de la
-// graine MI_TEMPS (carton au tick de la mi-temps, 8 faits encore à jouer après lui : jamais de blocage).
-const MI_TEMPS = '123';
+// graine MI_TEMPS (choix de première ligne au tick de la mi-temps, 6 faits encore à jouer après lui : jamais de
+// blocage). Graine 123 jusqu’au 08/12/2026 : depuis que les notes peu utilisées comptent dans le match (#1718), elle
+// ne donne plus aucun arrêt à la mi-temps.
+const MI_TEMPS = '175';
 const sorties = [];
 for (const [mode, graine] of [['', '3'], ['mi-temps', MI_TEMPS]]) {
   const env = {...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: path.join(directory, 'jeu-' + (mode || 'match'), 'PrototypeGodot'),

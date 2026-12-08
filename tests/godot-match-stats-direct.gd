@@ -490,11 +490,23 @@ func run() -> void:
 		await touche(KEY_ESCAPE)
 		check(fenetre() == null, "%d : Échap ferme" % t.x)
 	# La minute de la fenêtre est celle du bandeau : un arrêt de jeu ne la bloque pas (« 401’ » en 2e mi-temps).
+	# La régie réécrit le bandeau à chaque image : elle est mise en veille le temps d’y écrire à sa place, sinon une
+	# machine lente laisse passer le rafraîchissement de la fenêtre (0,2 s), qui reprend la vraie minute.
+	await wait_command()
+	var ecrivain := regie()
+	ecrivain.set_process(false)
 	for h: Array in [["40+1:15", "40+1’"], ["57:00", "57’"]]:
 		surface().clock.text = h[0]
 		await clic("MatchBetweenStatsDetail")
 		check(texte(Stats.NOM + "Minute") == h[1], "bandeau « %s » : la fenêtre dit « %s » (%s)" % [h[0], h[1], texte(Stats.NOM + "Minute")])
 		await touche(KEY_ESCAPE)
+	# Fenêtre déjà ouverte : elle suit le bandeau qui change.
+	surface().clock.text = "40+1:15"
+	await clic("MatchBetweenStatsDetail")
+	surface().clock.text = "57:00"
+	check(await until(func() -> bool: return texte(Stats.NOM + "Minute") == "57’", 20000), "fenêtre ouverte : elle suit le bandeau (%s, bandeau %s)" % [texte(Stats.NOM + "Minute"), surface().clock.text])
+	await touche(KEY_ESCAPE)
+	ecrivain.set_process(true)
 	print("MATCH_STATS_DIRECT comparaisons=%d en_avance=%d redessins=%d pastilles=%d attributions=%d minute=%d" % [comparaisons, en_avance, redessins, pastilles, attributions.size(), int(live().get("minute", 0))])
 	finir()
 

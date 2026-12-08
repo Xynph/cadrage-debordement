@@ -182,11 +182,12 @@ func run() -> void:
 		var width := tab.get_theme_font("font").get_string_size(tab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tab.get_theme_font_size("font_size")).x
 		check(width <= room + 1.0, "Onglet de championnat non coupé : " + tab.text)
 	await capture("competitions")
-	# Club : charge salariale avec cotisations, libellé distinct
+	# Club : charge salariale avec cotisations, libellé distinct (ligne « Salaires / semaine » du tableau de bord, 08/12/2026)
 	app._navigate("Club")
 	await settle()
-	var club := texts(app)
-	check(club.contains("Salaires et cotisations") and club.contains(G.euros(payroll.charge_weekly)), "Club : « Salaires et cotisations » = " + G.euros(payroll.charge_weekly))
+	var ligne_salaires := app.find_child("ClubWagesLink", true, false) as Control
+	var charge := ligne_salaires.find_child("Valeur", true, false) as Label if ligne_salaires != null else null
+	check(charge != null and charge.text == G.euros(payroll.charge_weekly) and texts(ligne_salaires).contains("Salaires / semaine"), "Club : « Salaires / semaine » = " + G.euros(payroll.charge_weekly))
 	await capture("club")
 	# Finances
 	app.management_ui["immersive08_finance_tab"] = "summary"
@@ -215,12 +216,20 @@ func run() -> void:
 		app._navigate(route)
 		await settle()
 		forbidden_none(texts(app), route)
-	# Calendrier (liste des rencontres)  : aucun texte à largeur nulle.
+	# Calendrier (liste des rencontres) puis calendrier d’entraînement : aucun texte à largeur nulle ; les convocations
+	# internationales y sont annoncées (nombre, retour prévu).
 	app._navigate("Calendrier")
 	await settle()
 	check(app.find_child("CarnetCalendar", true, false) != null, "Calendrier présent")
 	var narrow := narrow_texts(app)
 	check(narrow.is_empty(), "Calendrier : aucun texte à largeur nulle : " + str(narrow))
+	app.Immersive.open_training(app)
+	await settle()
+	var absents := int(app.model.get("international", {}).get("availability", {}).get("absentCount", 0))
+	var selections := app.find_child("TrainingCalendarSelectionsTexte", true, false) as Label
+	check(absents == 0 or (selections != null and selections.text.begins_with(str(absents) + " en sélection") and selections.text.contains("retour")), "Entraînement : « N en sélection · retour » égal au nombre d'absents (%d)" % absents)
+	narrow = narrow_texts(app)
+	check(narrow.is_empty(), "Entraînement : aucun texte à largeur nulle : " + str(narrow))
 	await capture("calendrier")
 	var report := FileAccess.open(output.path_join("report.json"), FileAccess.WRITE)
 	report.store_string(JSON.stringify({"checks": checks, "failures": failures, "display": DisplayServer.get_name()}, "  "))

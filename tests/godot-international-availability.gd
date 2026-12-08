@@ -538,11 +538,12 @@ func run() -> void:
 			app._command("club_meeting_continue", {"meetingId":scene.get("id")})
 			check(await ready_for_input(), "Rendez-vous d'accueil terminé")
 		else: break
-	# Programme du mois du club (Entraînement › Mois, qui remplace la grille du Calendrier depuis le 22/11/2026).
+	# Entraînement du club (calendrier de deux semaines, 08/12/2026 ; programme du mois sans calendrier daté).
 	load("res://ui/immersive08/training_mois.gd").ouvrir(app)
 	await settle()
 	var summary := app.find_child("InternationalAvailabilityOpen", true, false) as Button
 	check(summary != null, "Calendrier club relié au suivi international")
+	await capture("entrainement-selections-" + str(root.size.x))
 	if summary != null: summary.pressed.emit()
 	await settle()
 	check(app.route == "Sélections" and app.management_ui.international_section == "availability", "Le calendrier ouvre le bon onglet")
