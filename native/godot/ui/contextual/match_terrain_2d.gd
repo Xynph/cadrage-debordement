@@ -126,6 +126,12 @@ func regler_equipes(valeur: Array) -> void:
 		change = choix[1].change
 	if change:
 		couleurs[1] = Charte.IVOIRE_2 if couleurs[0].get_luminance() < 0.6 else Charte.ENCRE_2
+		if not tenues[0].is_empty():
+			# Club créé chez lui : la tenue claire ou sombre qui ne se confond avec aucune teinte dominante de son maillot.
+			var cree := Maillot.dominantes(tenues[0])
+			var autre: Color = Charte.ENCRE_2 if couleurs[1] == Charte.IVOIRE_2 else Charte.IVOIRE_2
+			if Maillot.se_confondent([couleurs[1]], cree) and not Maillot.se_confondent([autre], cree):
+				couleurs[1] = autre
 	for cote in 2:
 		encres[cote] = Charte.ENCRE if couleurs[cote].get_luminance() > 0.55 else Charte.IVOIRE
 

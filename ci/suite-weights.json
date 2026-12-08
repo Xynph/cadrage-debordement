@@ -613,6 +613,7 @@
       "tests/godot-match-presentation.cjs": 8,
       "tests/godot-match-ralenti-essai.cjs": 9,
       "tests/godot-maillots.cjs": 90,
+      "tests/godot-maillots-3d.cjs": 45,
       "tests/godot-match-rendu.cjs": 2,
       "tests/godot-match-temps-forts.cjs": 679,
       "tests/godot-match-texte-image.cjs": 5,

@@ -226,14 +226,14 @@ func branchements() -> void:
 	face.free()
 	# Terrain 2D : [affiche, jeu attendu du club créé, camp du créé, l'adversaire change-t-il].
 	var terrain := Terrain.new()
-	terrain.regler_equipes([club_cree(), adversaire("#1d7a3c")])
-	check(terrain.tenues[0] == DOM and terrain.couleurs[0] == Color(DOM.c1) and terrain.couleurs[1] == Color("#1d7a3c") and terrain.tenues[1] == {}, "Chez lui : domicile, l'adversaire garde sa couleur")
+	terrain.regler_equipes([club_cree(), adversaire("#e6c229")])
+	check(terrain.tenues[0] == DOM and terrain.couleurs[0] == Color(DOM.c1) and terrain.couleurs[1] == Color("#e6c229") and terrain.tenues[1] == {}, "Chez lui : domicile, l'adversaire garde sa couleur")
 	terrain.regler_equipes([club_cree(), adversaire(DOM.c1)])
 	check(terrain.tenues[0] == DOM and terrain.couleurs[1] in [Charte.IVOIRE_2, Charte.ENCRE_2], "Chez lui : l'adversaire confondu change")
 	terrain.regler_equipes([club_cree(), adversaire(DOM.c2)])
 	check(terrain.couleurs[1] in [Charte.IVOIRE_2, Charte.ENCRE_2], "Chez lui : cerceaux rouges contre rouge, l'adversaire change")
-	terrain.regler_equipes([adversaire("#1d7a3c"), club_cree()])
-	check(terrain.tenues[1] == DOM and terrain.couleurs == duo("#1d7a3c", DOM.c1), "En déplacement sans confusion : son domicile")
+	terrain.regler_equipes([adversaire("#e6c229"), club_cree()])
+	check(terrain.tenues[1] == DOM and terrain.couleurs == duo("#e6c229", DOM.c1), "En déplacement sans confusion : son domicile")
 	terrain.regler_equipes([adversaire(DOM.c1), club_cree()])
 	check(terrain.tenues[1] == EXT and terrain.couleurs == duo(DOM.c1, EXT.c1), "En déplacement, confondu : l'extérieur, l'hôte garde sa couleur")
 	check(terrain.encres[1] == Charte.ENCRE, "Numéros sombres sur le maillot clair")
@@ -250,7 +250,7 @@ func branchements() -> void:
 
 ## Terrain 2D réel : trente pastilles, le club créé chez lui puis en déplacement.
 func terrain_2d() -> void:
-	var cas := [["match-2d-domicile", [club_cree(), adversaire("#1d7a3c")], 0], ["match-2d-exterieur", [adversaire(DOM.c1), club_cree()], 1],
+	var cas := [["match-2d-domicile", [club_cree(), adversaire("#e6c229")], 0], ["match-2d-exterieur", [adversaire(DOM.c1), club_cree()], 1],
 		["match-2d-adverse", [club_cree(), adversaire("#d9a52b")], 1]]
 	for c: Array in cas:
 		var terrain := Terrain.new()
