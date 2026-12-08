@@ -607,6 +607,7 @@
       "tests/godot-match-temps-forts.cjs": 679,
       "tests/godot-match-texte-image.cjs": 5,
       "tests/godot-menu-joueur-match.cjs": 390,
+      "tests/godot-menu-pause.cjs": 60,
       "tests/godot-meteo-vent.cjs": 319,
       "tests/godot-notes-match.cjs": 208,
       "tests/godot-objectif-bureau.cjs": 232,

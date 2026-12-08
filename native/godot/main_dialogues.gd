@@ -46,6 +46,7 @@ static func confirm(m: Control, title: String, text: String, callback: Callable,
 	d.get_ok_button().text = "CONFIRMER"
 	d.get_cancel_button().text = "ANNULER"
 	m.add_child(d)
+	garder_focus(d)
 	d.confirmed.connect(func(): callback.call(); d.queue_free())
 	d.canceled.connect(d.queue_free)
 	d.popup_centered(Vector2i(650,180))
@@ -58,6 +59,10 @@ static func prepare_dialog(m: Control, dialog: AcceptDialog, width: int) -> void
 		if not dialog.visible: m.call_deferred("_refresh_coach"))
 
 static func pause_menu(m: Control) -> void:
+	# Commande d'origine, retrouvée à la fermeture par « Retour au jeu » ou Échap.
+	var origine: Control = m.get_viewport().gui_get_focus_owner()
+	var retour: WeakRef = weakref(origine) if origine != null else null
+	var nom := str(origine.name) if origine != null else ""
 	m._clear_dialogs()
 	if not m._live().is_empty() and not m._live().get("paused",false) and not m._live().get("finished",false):
 		if not m._command("pause",{"paused":true}): return
@@ -65,10 +70,20 @@ static func pause_menu(m: Control) -> void:
 	d.name = "ImmersivePauseMenu"
 	m._prepare_dialog(d, 820)
 	d.title = "Ta carrière"
-	ImmersiveDialogs.pause_content(d,m)
-	for pair in [["Accueil","home"],["Mes carrières","career_slots"],["Exporter","export"],["Importer","import"],["Copies de sécurité","profile_safety"],["Paramètres","settings"],["Quitter","quit"]]:
-		var button := d.add_button(pair[0],false,pair[1])
-		if pair[1] == "profile_safety": button.name = "ProfileSafetyOpen"
+	var veil := ColorRect.new()
+	veil.name = "ImmersivePauseVeil"
+	veil.color = Color(0, 0, 0, .62)
+	veil.z_index = 200
+	m.add_child(veil)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var voile := veil.get_instance_id()
+	var lever := func():
+		var node := instance_from_id(voile) as Node
+		if node != null and not node.is_queued_for_deletion(): node.queue_free()
+	d.tree_exiting.connect(lever)
+	d.visibility_changed.connect(func():
+		if not d.visible: lever.call())
+	preload("res://ui/immersive08/pause_card.gd").new().setup(d, m)
 	d.custom_action.connect(func(action: String):
 		d.hide(); d.queue_free()
 		match action:
@@ -81,9 +96,37 @@ static func pause_menu(m: Control) -> void:
 			"quit": m.request_quit()
 	)
 	m.add_child(d)
-	d.confirmed.connect(d.queue_free)
-	d.canceled.connect(d.queue_free)
-	ImmersiveDialogs.show_centered(d,Vector2i(820,370))
+	var fermer := func():
+		d.queue_free()
+		_rendre_focus.call_deferred(m, retour, nom)
+	d.confirmed.connect(fermer)
+	d.canceled.connect(fermer)
+	garder_focus(d)
+	var taille: Vector2i = preload("res://ui/immersive08/pause_card.gd").size_for(m.get_viewport_rect().size)
+	d.min_size = Vector2i(taille.x, 0)
+	d.set_meta("immersive_dialog_minimum", d.min_size)
+	ImmersiveDialogs.show_centered(d, taille)
+
+static func _rendre_focus(m: Control, retour: WeakRef, nom: String) -> void:
+	if not is_instance_valid(m) or retour == null: return
+	var cible := retour.get_ref() as Control
+	# Écran redessiné pendant la pause (match mis en pause) : même commande, retrouvée par son nom.
+	if cible == null or not cible.is_inside_tree() or cible.is_queued_for_deletion():
+		cible = m.find_child(nom, true, false) as Control
+	if cible != null and cible.is_visible_in_tree() and cible.focus_mode != Control.FOCUS_NONE: cible.grab_focus()
+
+## Le second clic d'un double clic tombe à côté de la fenêtre qui vient de s'ouvrir et lui retirait le clavier :
+## Échap ne la fermait plus. Elle le reprend.
+static func garder_focus(d: Window) -> void:
+	var id := d.get_instance_id()
+	d.focus_exited.connect(func(): _reprendre_focus.call_deferred(id))
+
+static func _reprendre_focus(id: int) -> void:
+	var d := instance_from_id(id) as Window
+	if d == null or not d.is_inside_tree() or not d.visible or d.is_queued_for_deletion() or not d.is_embedded(): return
+	for child in d.find_children("*", "Window", true, false):
+		if (child as Window).visible: return
+	d.grab_focus()
 
 static func open_file(m: Control, importing: bool) -> void:
 	m.import_mode = importing

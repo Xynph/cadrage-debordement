@@ -21,7 +21,8 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Coque : en-tête de page, onglets, pied de page, ligne d'état | `ui/immersive08/shell_entete.gd` | `_heading` L43, `onglet` L136, `_footer` L162 |
 | Page par route | `ui/immersive08/shell.gd` | `_existing_page` L414 (match sur `app.route`) |
 | Raccourcis clavier | `ui/navigation_controller.gd`, `ui/raccourcis_clavier.gd` | `handle_shortcut` |
-| Menu pause, réglages | `ui/preferences_dialog.gd`, `main_dialogues.gd` | `pause_menu` L60, `confirm` L39, `file_selected` L96 |
+| Menu pause « Carte de pause » (Échap, bouton Menu) : fenêtre « Ta carrière » sans cadre sur un voile ; carte de la carrière à gauche, actions à droite ; en match, ni sauvegarde ni carnet | `ui/immersive08/pause_card.gd` (carte), `main_dialogues.gd` (fenêtre, actions, retour du focus, `garder_focus`) ; test `tests/godot-menu-pause.gd` | `setup`, `_career`, `_tiles`, `_actions` ; `pause_menu`
+| Réglages, confirmations, fichiers de carrière | `ui/preferences_dialog.gd`, `main_dialogues.gd` | `confirm`, `file_selected` |
 | Réglages du match (menu Échap → Réglages) : petite fenêtre ardoise sur le match flouté, onglets Confort, Son, Affichage, Touches ; mêmes réglages que `preferences_dialog.gd` (un réglage ajouté là s’ajoute aussi ici) | `ui/contextual/match_reglages.gd`, ouverte par `ui/contextual/live_view_menu.gd` (`ouvrir_reglages`, `_monter_reglages`) ; test `tests/godot-match-direct-da.gd` (`reglages_en_fenetre`) | `monter`, `_confort`, `_sons`, `_affichage`, `_touches`, `_placer` |
 | Recherche (Ctrl K) | `ui/immersive08/search_canvas.gd` | `build` L17 |
 | Calendrier du mois | `ui/immersive08/training_mois.gd`, `calendar_agenda.gd` | `ouvrir` L75 |
