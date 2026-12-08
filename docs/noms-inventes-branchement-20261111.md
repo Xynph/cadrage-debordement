@@ -210,10 +210,10 @@ Hors du périmètre de cette PR, à traiter par les étapes suivantes du plan :
   sportifs ; ils n'en tirent plus aucun nom.
 - **Journalistes** : dix journalistes réels dans
   `dist/press-question-bank.js`, traités par la PR #553.
-- **Clubs** : clés et identifiants de clubs réels (`toulouse`, `racing-92`,
-  `prem:bath`, `urc:leinster`, `srp:blues`…), noms de jeu bâtis sur une ville
+- **Clubs** : clés et identifiants de clubs réels (`toulouse`,
+  `prem:bath`, `urc:glasgow`, `srp:…`), noms de jeu bâtis sur une ville
   réelle pour les 30 clubs français, 14 noms de clubs réels dans
-  `dist/saves.js`, table de correspondance `world-data/mapping01/`.
+  `dist/saves.js`, table `world-data/mapping01/` (champs réels retirés depuis).
 - **Stades** : stades réels des 30 clubs français dans les registres, et
   fichiers de lieux `prem-urc-venues`, `jlo-venues`, `srp-venues`,
   `epcr-pool-venues`.

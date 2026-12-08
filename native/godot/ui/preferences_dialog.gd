@@ -9,6 +9,7 @@ const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PremiersPasGuide = preload("res://guide/gabi_premiers_pas.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 const PackViews = preload("res://ui/pack_views.gd")
+const Match3D = preload("res://match_3d.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
 const ONGLET_IDENTITES := "Personnalisation"
 const META_ONGLET_ACCUEIL := "accueil_parametres_onglet"
@@ -126,7 +127,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var titre_son := C.label("SON",20,C.GOLD,true,700)
 	comfort.add_child(titre_son)
 	var volume := _volume(comfort,"Volume global","PreferencesVolume")
-	comfort.add_child(C.label("CAMÉRA ET ACCESSIBILITÉ",20,C.GOLD,true,700))
+	comfort.add_child(C.label("CAMÉRA ET ACCESSIBILITÉ" if Match3D.actif() else "ACCESSIBILITÉ",20,C.GOLD,true,700))
 	# Même ligne « libellé à gauche, réglage à droite » que les autres réglages (police et taille identiques).
 	var motion_row := G.h(12); comfort.add_child(motion_row)
 	var motion_label := G.label("Mouvement réduit · mode calme",14); G.fill(motion_label); motion_row.add_child(motion_label)
@@ -135,11 +136,13 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	motion.accessibility_name = "Mouvement réduit · mode calme"
 	motion_row.add_child(motion)
 	# Plus de phrase d'aide : le mode calme s'explique en infobulle (ligne et case).
-	var calme := "Le mode calme garde une caméra tactique fixe. Les joueurs, les sons et les bulles restent disponibles."
+	var calme := "Le mode calme garde une caméra tactique fixe. Les joueurs, les sons et les bulles restent disponibles." if Match3D.actif() else ""
 	motion_label.tooltip_text = calme
 	motion.tooltip_text = calme
 	var camera := _choice(comfort,"Caméra préférée",["TV","Vue de dessus","Action"],"PreferencesCamera")
 	var quality := _choice(comfort,"Qualité de la scène",["Économie","Équilibrée","Détaillée"],"PreferencesQuality")
+	# Réglages du match 3D (match_3d.gd) : leur ligne entière disparaît avec lui.
+	for reglage: Control in [camera,quality]: reglage.get_parent().visible = Match3D.actif()
 	# Carrière Monde : championnats en détail complet ou en consultation, modifiables en cours
 	# de partie (effet dès la semaine suivante, comme le niveau de détail de FM).
 	var leagues: Variant = app.model.get("clubLife", {}).get("leagueDetail", {})
@@ -218,6 +221,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var salary_period := _choice(display,"Affichage des salaires",["Hebdomadaire","Mensuel","Annuel"],"PreferencesSalaryPeriod")
 	salary_period.tooltip_text = preload("res://ui/salary_display.gd").CONVENTION
 	var stadium := _choice(display,"Éclairage du stade",["Jour","Soirée"],"PreferencesStadiumLighting")
+	stadium.get_parent().visible = Match3D.actif()
 	# « Continuer » s'arrête toujours sur un match, un rendez-vous ou une décision obligatoire ; en plus :
 	# Les deux arrêts de « Continuer » partagent une ligne : l'onglet tient sans défilement dans le dialogue
 	# (recette Windows : boutons de mode de fenêtre entièrement visibles en 2560 × 1440).

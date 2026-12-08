@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Vraie interface + vrai moteur. Le match en temps forts est le mode de base : sans
 // aucune variable, le match enchaîne temps fort → écran intermédiaire → temps fort.
 // CD_MATCH_TEMPS_FORTS=0 rend le direct d'origine, sans régie.

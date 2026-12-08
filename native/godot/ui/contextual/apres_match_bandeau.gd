@@ -87,6 +87,9 @@ func _menu_plus() -> MenuButton:
 	var menu := plus.get_popup()
 	var cibles: Array = [{"kind": "detail", "ouvert": true}]
 	menu.add_item("Statistiques, notes et journal", 0)
+	if not _entres().is_empty():
+		menu.add_item("Les finisseurs", cibles.size())
+		cibles.append({"kind": "detail", "ouvert": true, "page": "finisseurs"})
 	var competition := str(_fixture().get("competitionId", ""))
 	if not _classement().is_empty() and not competition.is_empty():
 		menu.add_item("Classements de la compétition", cibles.size())

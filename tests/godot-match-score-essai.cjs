@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Bandeau du score pendant un essai 3D, carrière Monde : l'ancien score jusqu'à l'aplati, le nouveau score à
 // l'instant de la légende (+5), la transformation vue (+2) ; bandeau 2D de l'entracte cohérent.
 // Graine 3 par défaut (CD_SCORE_GRAINE) ; minutes jouées : CD_SCORE_MINUTES.

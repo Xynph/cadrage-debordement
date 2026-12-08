@@ -25,7 +25,9 @@ function factory(){
   // Les fonctions du moteur ignorent le côté du manager : on le masque le temps de leur appel.
   l.userSide=-1;
   const defense=l.defences?.[side];
-  try{adaptManager(l,side);aiSubs(l,side);}finally{l.userSide=side;}
+  // Plan de finisseurs préparé par le manager : c'est lui qui fait le banc (finisseurs.cjs).
+  const plan=typeof CDFinisseurs!=='undefined'&&CDFinisseurs.personnel(l);
+  try{adaptManager(l,side);if(plan)opponentDefensiveScout(l,side);else aiSubs(l,side);}finally{l.userSide=side;}
   // Équilibre des consignes (rencontres marquées) : un système de défense changé par l'adjoint est une consigne du staff.
   const E=l.pilotage?.equilibre;
   if(E&&l.defences?.[side]!==defense)E.staff={...E.staff,systemeDefense:true};

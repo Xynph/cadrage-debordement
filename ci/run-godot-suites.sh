@@ -82,6 +82,8 @@ declare -A suite_limits=(
   [tests/godot-match-stats-direct.cjs]=1200
   # Trois carrières Monde préparées (la polémique seule : 154 s en local) : coupée à 300 s sur le runner (08/12).
   [tests/godot-imprevu-fenetre.cjs]=900
+  # Un match en direct joué en entier (vagues, bulle, après-match) à deux tailles.
+  [tests/godot-finisseurs.cjs]=1500
   [tests/godot-immersive08.cjs]=600
   # Tirage au sort : vraie carrière Monde jouée côté Node jusqu'au début de la saison 2 (≈ 6 à 7 min en local), puis Godot.
   [tests/godot-tirage-ceremonie.cjs]=1800

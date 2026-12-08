@@ -414,7 +414,7 @@ func montrer_reglages_temps_forts(direct: Dictionary, source: Node) -> void:
 		_cadence.clear()
 		for text in ["Horloge posée", "Horloge normale", "Horloge rapide", "Horloge éclair"]: _cadence.add_item(text)
 		_cadence.select(maxi(0, ["lente", "normale", "rapide", "eclair"].find(source.horloge)))
-		_cadence.tooltip_text = "Vitesse de l’horloge entre deux temps forts. Un temps fort se joue toujours à vitesse réelle."
+		_cadence.tooltip_text = "Vitesse de l’horloge entre deux temps forts. Un temps fort se joue toujours à vitesse réelle." if Match3D.actif() else "Vitesse de l’horloge"
 	var niveaux: Array = direct.get("niveaux", [])
 	if JSON.stringify(niveaux) != JSON.stringify(_niveaux):
 		_niveaux = niveaux.duplicate(true)
@@ -422,7 +422,7 @@ func montrer_reglages_temps_forts(direct: Dictionary, source: Node) -> void:
 		for item: Dictionary in _niveaux: _niveau.add_item(str(item.get("label", "")))
 	for index in _niveaux.size():
 		if _niveaux[index].get("id") == source.niveau and _niveau.selected != index: _niveau.select(index)
-	_niveau.visible = not _niveaux.is_empty()
+	_niveau.visible = Match3D.actif() and not _niveaux.is_empty()
 	if source.get("between") != null: source.between.montrer_niveau(str(source.niveau))
 
 ## Vrai tant qu'un temps fort reste à montrer : la causerie attend la fin de l'action.

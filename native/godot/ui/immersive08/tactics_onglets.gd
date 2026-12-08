@@ -23,8 +23,9 @@ const Combinaisons = preload("res://ui/immersive08/tactics_combinaisons_vues.gd"
 const Combi = preload("res://ui/immersive08/tactics_combinaisons.gd")
 const Watch = preload("res://ui/management_state.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
+const Finisseurs = preload("res://ui/immersive08/tactics_finisseurs.gd")
 
-const NOMS := {1: "Consignes", 2: "Phases arrêtées", 4: "Entraînement"}
+const NOMS := {1: "Consignes", 2: "Phases arrêtées", 4: "Entraînement", 5: "Finisseurs"}
 const ATTAQUE := Pieces.BLEU
 const DEFENSE := Pieces.VIOLET
 const HAUT := 196.0
@@ -33,6 +34,8 @@ const BAS := 1298.0
 
 static func actuel(app: Control) -> int:
 	var onglet := int(app.management_ui.get("tactique_onglet", 0))
+	# Finisseurs : seulement quand le jeu les prépare (carrière, hors match).
+	if onglet == 5 and not Finisseurs.disponible(app): return 0
 	return onglet if NOMS.has(onglet) else 0
 
 static func choisir_onglet(app: Control, index: int) -> void:
@@ -45,6 +48,7 @@ static func build(app: Control, page: Control, onglet: int) -> void:
 		1: _consignes(app, page)
 		2: _phases(app, page)
 		4: _entrainement(app, page)
+		5: Finisseurs.build(app, page)
 
 # --- En-tête ---------------------------------------------------------------------------------------------------------
 
@@ -85,6 +89,8 @@ static func _entete(app: Control, page: Control, onglet: int) -> void:
 			x += _pastille(page, x, y, "Séance faite" if fait else "Séance à faire", "check" if fait else "train", "TacticsTabSeance", Pieces.VERT if fait else Pieces.ORANGE, func(): _ouvrir_entrainement(app, 0)) + 10
 			x += _pastille(page, x, y, "Semaine %d" % (int(meta.get("week", 0)) + 1), "calendar", "TacticsTabSemaine", Pieces.BLEU, func(): app._navigate("Calendrier")) + 10
 			Entete.bouton(page, 2248, "Plan d'entraînement", "train", func(): _ouvrir_entrainement(app, 0), "TacticsTabOpenFull")
+		5:
+			Finisseurs.entete(app, page)
 	Entete._bandeau(app, page)
 	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
 

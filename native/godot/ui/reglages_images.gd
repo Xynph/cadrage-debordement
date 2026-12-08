@@ -13,6 +13,7 @@ const Raccourcis = preload("res://ui/raccourcis_clavier.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PremiersPasGuide = preload("res://guide/gabi_premiers_pas.gd")
 const GabiPortrait = preload("res://guide/coach_portrait_3d.gd")
+const Match3D = preload("res://match_3d.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 const Pays = preload("res://ui/creation_options/leagues.gd")
 const PlayerIdentity = preload("res://ui/player_identity.gd")
@@ -276,35 +277,27 @@ static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, ma
 		func(v: String): regler.call("continue_injuries", v)).tooltip_text = aide
 
 static func _bande_image(parent: Node, app: Control, profile: RefCounted, majs: Array[Callable], regler: Callable) -> void:
-	var parts := _bande(parent, "Image", SVG_CAMERA, "IMAGE", VIOLET)
-	C.fill(parts[0], true, 1.14)
+	# Match en 2D seulement (match_3d.gd) : ni caméra, ni qualité de scène, ni stade ; la bande, plus basse, répartit
+	# la fenêtre, les salaires et le mode calme en trois colonnes.
+	var en_3d := Match3D.actif()
+	var parts := _bande(parent, "Image", SVG_CAMERA if en_3d else SVG_ECRAN, "IMAGE", VIOLET)
+	C.fill(parts[0], true, 1.14 if en_3d else 0.55)
 	var zone: HBoxContainer = parts[2]
-	var cameras := _groupe(zone, "CAMÉRA DU MATCH")
-	var rang := C.h(12)
-	rang.name = "PreferencesCamera"
-	cameras.add_child(rang)
-	for choix: Array in [["tv", "TV"], ["tactical", "Vue de dessus"], ["action", "Action"]]:
-		_vignette(rang, "PreferencesCamera_" + choix[0], choix[0], choix[1], 220, majs,
-			func() -> bool: return str(profile.data.camera) == choix[0],
-			func(): regler.call("camera", choix[0]),
-			func() -> String: return "Choix différé : le mode calme utilise une caméra tactique fixe." if bool(profile.data.reduced_motion) else "")
-	zone.add_child(_filet_vertical())
-	var qualites := _groupe(zone, "QUALITÉ DE LA SCÈNE")
-	var rang_q := C.h(12)
-	rang_q.name = "PreferencesQuality"
-	qualites.add_child(rang_q)
-	for choix: Array in [["economy", "Économie"], ["balanced", "Équilibrée"], ["detail", "Détaillée"]]:
-		_vignette(rang_q, "PreferencesQuality_" + choix[0], choix[0], choix[1], 168, majs,
-			func() -> bool: return str(profile.data.quality) == choix[0],
-			func(): regler.call("quality", choix[0]))
-	zone.add_child(_filet_vertical())
-	var droite := C.v(10)
-	droite.alignment = BoxContainer.ALIGNMENT_CENTER
-	C.fill(droite)
-	zone.add_child(droite)
+	if en_3d: _images_3d(zone, profile, majs, regler)
+	var droite: VBoxContainer = null
+	if en_3d:
+		droite = C.v(10)
+		droite.alignment = BoxContainer.ALIGNMENT_CENTER
+		C.fill(droite)
+		zone.add_child(droite)
 	# Mode de fenêtre (session) et écran de jeu.
 	var fenetre := C.h(10)
-	droite.add_child(fenetre)
+	if en_3d: droite.add_child(fenetre)
+	else:
+		var colonne := _groupe(zone, "FENÊTRE")
+		C.fill(colonne)
+		colonne.add_child(fenetre)
+		zone.add_child(_filet_vertical())
 	var piste := _piste(fenetre)
 	var plein := _segment("", SVG_PLEIN)
 	plein.name = "PreferencesFullscreen"
@@ -326,31 +319,61 @@ static func _bande_image(parent: Node, app: Control, profile: RefCounted, majs: 
 			montrer_mode.call())
 	majs.append(montrer_mode)
 	_ecran_de_jeu(fenetre, profile, majs, regler)
-	var stade := C.h(10)
-	droite.add_child(stade)
-	stade.add_child(_legende("STADE", 120))
-	_segments(stade, "PreferencesStadiumLighting", ["Jour", "Soirée"], ["day", "evening"], majs,
-		func() -> String: return str(profile.data.stadium),
-		func(v: String): regler.call("stadium", v)).tooltip_text = "Le réglage s’applique au stade 3D et est conservé pour les prochains matchs."
+	if en_3d:
+		var stade := C.h(10)
+		droite.add_child(stade)
+		stade.add_child(_legende("STADE", 120))
+		_segments(stade, "PreferencesStadiumLighting", ["Jour", "Soirée"], ["day", "evening"], majs,
+			func() -> String: return str(profile.data.stadium),
+			func(v: String): regler.call("stadium", v)).tooltip_text = "Le réglage s’applique au stade 3D et est conservé pour les prochains matchs."
 	var salaires := C.h(10)
-	droite.add_child(salaires)
-	salaires.add_child(_legende("SALAIRES", 120))
+	if en_3d:
+		droite.add_child(salaires)
+		salaires.add_child(_legende("SALAIRES", 120))
+	else:
+		_groupe(zone, "SALAIRES").add_child(salaires)
+		zone.add_child(_filet_vertical())
 	_segments(salaires, "PreferencesSalaryPeriod", ["Semaine", "Mois", "An"], ["weekly", "monthly", "annual"], majs,
 		func() -> String: return str(profile.data.salary_period),
 		func(v: String):
 			regler.call("salary_period", v)
 			app.call_deferred("_render", false)).tooltip_text = SalaryDisplay.CONVENTION
 	var calme_rang := C.h(10)
-	droite.add_child(calme_rang)
+	if en_3d: droite.add_child(calme_rang)
+	else: _groupe(zone, "ACCESSIBILITÉ").add_child(calme_rang)
 	var calme := _interrupteur("PreferencesMotion", "Mouvement réduit · mode calme")
 	calme_rang.add_child(calme)
 	var libelle := _legende("MOUVEMENT RÉDUIT", 0)
 	libelle.mouse_filter = Control.MOUSE_FILTER_STOP
-	libelle.tooltip_text = CALME
-	calme.tooltip_text = CALME
+	# L'infobulle parle de la caméra : elle part avec le match 3D.
+	if en_3d:
+		libelle.tooltip_text = CALME
+		calme.tooltip_text = CALME
 	calme_rang.add_child(libelle)
 	calme.toggled.connect(func(v: bool): regler.call("reduced_motion", v))
 	majs.append(func(): calme.set_pressed_no_signal(profile.data.reduced_motion))
+
+## Réglages du match 3D : caméra et qualité de la scène, en vignettes.
+static func _images_3d(zone: HBoxContainer, profile: RefCounted, majs: Array[Callable], regler: Callable) -> void:
+	var cameras := _groupe(zone, "CAMÉRA DU MATCH")
+	var rang := C.h(12)
+	rang.name = "PreferencesCamera"
+	cameras.add_child(rang)
+	for choix: Array in [["tv", "TV"], ["tactical", "Vue de dessus"], ["action", "Action"]]:
+		_vignette(rang, "PreferencesCamera_" + choix[0], choix[0], choix[1], 220, majs,
+			func() -> bool: return str(profile.data.camera) == choix[0],
+			func(): regler.call("camera", choix[0]),
+			func() -> String: return "Choix différé : le mode calme utilise une caméra tactique fixe." if bool(profile.data.reduced_motion) else "")
+	zone.add_child(_filet_vertical())
+	var qualites := _groupe(zone, "QUALITÉ DE LA SCÈNE")
+	var rang_q := C.h(12)
+	rang_q.name = "PreferencesQuality"
+	qualites.add_child(rang_q)
+	for choix: Array in [["economy", "Économie"], ["balanced", "Équilibrée"], ["detail", "Détaillée"]]:
+		_vignette(rang_q, "PreferencesQuality_" + choix[0], choix[0], choix[1], 168, majs,
+			func() -> bool: return str(profile.data.quality) == choix[0],
+			func(): regler.call("quality", choix[0]))
+	zone.add_child(_filet_vertical())
 
 static func _ecran_de_jeu(parent: Node, profile: RefCounted, majs: Array[Callable], regler: Callable) -> void:
 	var nombre := 0 if DisplayServer.get_name() == "headless" else DisplayServer.get_screen_count()

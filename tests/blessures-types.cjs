@@ -134,14 +134,14 @@ test('Rechute : tirée à la guérison selon le risque, déterministe, nouvelle 
 });
 
 test('Bulletin médical : vrai adversaire, domicile ou extérieur, notre score d’abord, entraînement ou rechute', () => {
-  const name = id => ({ 7: 'Stade Toulousain', 9: 'ASM Clermont' })[id] || '';
+  const name = id => ({ 7: 'Toulouse Capitole XV', 9: 'Clermont-Ferrand Volcans XV' })[id] || '';
   const results = [
     { date: '2026-09-11', opp: 7, home: true, us: 24, them: 17 },
     { date: '2026-09-18', opp: 9, home: false, us: 17, them: 24 },
   ];
   const cause = (c, d) => mail.blessures.cause({ injuryCause: c, injuryDate: d }, results, name, '2026-09-19');
-  assert.equal(cause('match', '2026-09-18'), 'Il est sorti touché sur le terrain de ASM Clermont (17-24, le 18/09).');
-  assert.equal(cause('match', '2026-09-12'), 'Il est sorti touché à domicile contre Stade Toulousain (24-17, le 11/09).');
+  assert.equal(cause('match', '2026-09-18'), 'Il est sorti touché sur le terrain de Clermont-Ferrand Volcans XV (17-24, le 18/09).');
+  assert.equal(cause('match', '2026-09-12'), 'Il est sorti touché à domicile contre Toulouse Capitole XV (24-17, le 11/09).');
   assert.equal(cause('entrainement', '2026-09-18'), "Il s'est blessé à l'entraînement, le 18/09.");
   assert.match(cause('rechute', '2026-09-18'), /rechuté à l'entraînement, le 18\/09/);
   assert.doesNotMatch(mail.blessures.cause({ injuryCause: 'match', injuryDate: '2026-09-18' }, [{ date: '2026-09-18', opp: 3, home: true, us: 10, them: 3 }], name, '2026-09-18'), /nos adversaires|contre  /);

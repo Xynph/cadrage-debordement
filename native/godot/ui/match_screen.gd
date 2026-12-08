@@ -7,6 +7,7 @@ const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const MeteoTexte = preload("res://ui/contextual/meteo_texte.gd")
+const Match3D = preload("res://match_3d.gd")
 var app: Control
 var stage: Node3D
 var clock: Label
@@ -150,6 +151,7 @@ func _ready() -> void:
 	var action := G.button("AU CONTACT",func():_choose_camera("action"))
 	bottom.add_child(action)
 	_camera_controls = [tv, tactical, action]
+	for bouton: Button in _camera_controls: bouton.visible = Match3D.actif()
 	var quality := OptionButton.new()
 	_quality_control = quality
 	quality.name = "MatchQuality"
@@ -157,6 +159,7 @@ func _ready() -> void:
 	for text in ["Économie", "Équilibré", "Détail"]: quality.add_item(text)
 	quality.select(1)
 	quality.item_selected.connect(_choose_quality)
+	quality.visible = Match3D.actif()
 	bottom.add_child(quality)
 	var speed:=OptionButton.new()
 	for text in ["Cadence ×1","Cadence ×4","Cadence ×12"]:speed.add_item(text)
@@ -204,7 +207,7 @@ func _ready() -> void:
 	app.pause_button=play
 	app.match_finish=finish
 	app.match_clock=clock
-	_caption = G.label("Jour de match · caméras TV, tactique et au contact",12,G.WHITE)
+	_caption = G.label("Jour de match · caméras TV, tactique et au contact" if Match3D.actif() else "",12,G.WHITE)
 	add_child(_caption)
 	get_viewport().size_changed.connect(_layout_short_height)
 	_layout_short_height()

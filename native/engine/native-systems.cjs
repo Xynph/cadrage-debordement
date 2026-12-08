@@ -201,6 +201,8 @@ domains.tonAgent=require('./ton-agent.cjs');
 domains.affairesTransferts=require('./affaires-transferts.cjs');
 // File « prochain arrêt de jeu », rôles du poste et consignes individuelles en direct (native/engine/match-arrets.cjs).
 domains.matchArrets=require('./match-arrets.cjs');
+// Banc de finisseurs par vagues : plan avant le match, exécution au prochain arrêt, bilan (native/engine/finisseurs.cjs).
+domains.finisseurs=require('./finisseurs.cjs');
 // Avis du conseil sur notre jeu : chiffres de la saison, attentes du club, note du jeu au bilan (native/engine/conseil-jeu.cjs).
 domains.conseilJeu=require('./conseil-jeu.cjs');
 // Tests physiques avant le match et historique des blessures (native/engine/tests-physiques.cjs).
@@ -234,7 +236,7 @@ domains.staffNegociation=require('./staff-negociation.cjs');
 // Joker médical du club du manager (native/engine/joker-medical.cjs), nouvelles carrières seulement.
 domains.jokerMedical=require('./joker-medical.cjs');
 const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
-const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands,...domains.semaineDoublon.commands,...domains.imprevus.commands,...domains.staffNegociation.commands]);
+const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.finisseurs.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands,...domains.semaineDoublon.commands,...domains.imprevus.commands,...domains.staffNegociation.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');
 // Prêts de pros sortants (native/engine/prets-pros.cjs) : commandes refusées hors du marqueur de journal `vPrets`.
 domains.pretsPros=require('./prets-pros.cjs');

@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Consignes en un clic pendant le match (bouton « Express ») : carrière Monde préparée côté Node au jour d'un match, puis
 // le vrai direct à vitesse maximale (sans temps fort, sauf pour le contrôle 3D) : allumer, changer, recliquer, réglage changé à la main,
 // commandes envoyées, arrêt de jeu, temps fort 3D, mi-temps, liste (✕, clic à côté, Échap, « Cris »), nouveau match.

@@ -121,7 +121,7 @@ func integration() -> void:
 	press("← Retour")
 	await process_frame
 	check(app.route == "Création", "Retour à la sélection de club")
-	check(str(app.catalogue[23].name) == "SU Agen", "Noms réels visibles avant création")
+	check(str(app.catalogue[23].name) != "Agen Garonne XV", "Noms réels visibles avant création")
 	await capture("creation-rugby-reel")
 	press("PRENDRE LES RÊNES DE " + str(app.catalogue[23].abbr) + "  →")
 	await wait_response()

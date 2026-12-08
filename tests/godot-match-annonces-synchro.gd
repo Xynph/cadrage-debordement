@@ -227,12 +227,17 @@ func arret_de_mi_temps() -> void:
 	check(not r.between.terrain.gel, "%s : le terrain repart" % ou)
 	# Le terrain joue seul (comme dans le jeu) jusqu'au bout de la période.
 	r.between.terrain.set_process(true)
+	# Match en 2D (3D coupée) : la causerie prend l'écran dès le dernier fait, sans sortie des joueurs. L'état du terrain
+	# est aussi relevé à l'instant où il quitte l'écran.
+	var terrain_2d: Node = r.between.terrain
+	var au_depart := {"a_jour": false}
+	terrain_2d.tree_exiting.connect(func(): au_depart.a_jour = not terrain_2d.en_retard(), CONNECT_ONE_SHOT)
 	var fin := Time.get_ticks_msec() + 60000
 	var a_jour := false
 	while Time.get_ticks_msec() < fin and surface() != null and regie().retient(live()):
 		if not regie().between.terrain.en_retard(): a_jour = true
 		await process_frame
-	check(a_jour or (surface() != null and not regie().between.terrain.en_retard()), "%s : le terrain joue tous ses faits" % ou)
+	check(a_jour or bool(au_depart.a_jour) or (surface() != null and not regie().between.terrain.en_retard()), "%s : le terrain joue tous ses faits" % ou)
 	# La causerie de mi-temps prend l'écran (la vue du direct s'en va) ou n'est plus retenue par le terrain.
 	check(surface() == null or not regie().retient(live()), "%s : la causerie n'est plus retenue" % ou)
 	var scene: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")

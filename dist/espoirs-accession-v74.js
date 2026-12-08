@@ -1,8 +1,8 @@
 'use strict';
 (function(root){
 const REAL=[
- ['Périgueux','Marcq-en-Barœul','Rennes','Suresnes','Massy','Soyaux-Angoulême','Mont-de-Marsan','Dax','Orléans','Montauban'],
- ['Bourgoin-Jallieu','Provence Rugby','Albi','Nice','Chambéry','Bourg-en-Bresse','Carcassonne','Narbonne','Béziers','Vienne']
+ ['Périgueux','Marcq-en-Barœul','Rennes','Suresnes','Massy','Angoulême','Mont-de-Marsan','Dax','Orléans','Montauban'],
+ ['Bourgoin-Jallieu','Aix-en-Provence','Albi','Nice','Chambéry','Bourg-en-Bresse','Carcassonne','Narbonne','Béziers','Vienne']
 ];
 const FICTION=[
  ['Périgord Rugby','Flandres Rugby','Arvor Rugby','Seine Ouest','Essonne Rugby','Charentes Rugby','Landes Rugby','Côte Sud Rugby','Loire Nord Rugby','Tarn Garonne Rugby'],

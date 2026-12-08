@@ -13,6 +13,8 @@ extends Node
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
+const MatchVagues = preload("res://ui/contextual/match_vagues.gd")
+const Fin = preload("res://ui/finisseurs_commun.gd")
 
 const NOM := "MatchBullesAdjoint"
 const BOITE := "MatchBetweenAdviceBubbles"
@@ -62,11 +64,20 @@ func _ecartes() -> Dictionary:
 
 # ------------------------------------------------------------------ les conseils
 
-## Bulles à montrer : [{cle, sorte: "attente"|"consigne"|"plan"|"changement", …}] ; [] sans avis de l'adjoint.
+## Bulles à montrer : [{cle, sorte: "vague"|"attente"|"consigne"|"plan"|"changement", …}] ; [] sans avis de l'adjoint.
 func bulles() -> Array:
 	if not actif() or bool(_live().get("finished", false)): return []
 	var r: Array = []
 	var file := _file()
+	# Banc de finisseurs en « Me demander » : la vague qui attend l'accord passe devant.
+	var fin: Variant = _live().get("finisseurs")
+	if fin is Dictionary and fin.get("propose") != null:
+		var v := MatchVagues.vague(_live(), int(fin.propose))
+		var app: Object = between._app()
+		var modele: Variant = app.get("model") if app != null else null
+		if not v.is_empty():
+			r.append({"cle": "vague:%s:%d:%d" % [str(fin.get("plan", "")), int(fin.propose), int(v.get("minute", 0))], "sorte": "vague", "vague": int(fin.propose),
+				"raison": MatchVagues.resume(modele if modele is Dictionary else {}, _live(), v)})
 	# Conseils déjà acceptés : en attente du prochain arrêt de jeu.
 	for e: Dictionary in file:
 		if str(e.get("auteur", "")) == "adjoint": r.append({"cle": "attente:" + str(e.get("cle", "")), "sorte": "attente", "fileCle": str(e.get("cle", "")), "texte": str(e.get("texte", "")), "type": str(e.get("type", ""))})
@@ -117,6 +128,7 @@ func accepter(b: Dictionary) -> void:
 	var app: Object = between._app()
 	if app == null: return
 	match str(b.sorte):
+		"vague": app._command("finisseurs_direct", {"action": "lancer", "vague": int(b.vague)})
 		"consigne": app._command("appliquer_staff", {"axes": b.axes})
 		"plan":
 			for x: Dictionary in b.lignes: app._command("file_arret", {"action": "ajouter", "change": {"type": "consigne", "axe": str(x.axe), "valeur": str(x.valeur)}, "auteur": "adjoint"})
@@ -226,6 +238,7 @@ func _habiller(b: Button, liseré: Color, attente: bool) -> void:
 		b.add_theme_stylebox_override(etat, st)
 
 const SORTES := {
+	"vague": ["Banc de finisseurs", "renew"],
 	"consigne": ["Consigne", "tactic"],
 	"plan": ["Plan de jeu", "tactic"],
 	"changement": ["Changement", "renew"],
@@ -269,7 +282,7 @@ func _dessiner(bs: Array) -> void:
 func _bulle(b: Dictionary, i: int) -> Button:
 	var sorte := str(b.sorte)
 	var attente := sorte == "attente"
-	var couleur := _couleur(sorte)
+	var couleur: Color = Fin.couleur(int(b.vague)) if sorte == "vague" else _couleur(sorte)
 	var bouton := Button.new()
 	bouton.name = "MatchBetweenAdviceBubble_%d" % i
 	bouton.set_meta("sorte", sorte)
@@ -303,6 +316,14 @@ func _bulle(b: Dictionary, i: int) -> Button:
 	var raison := str(b.get("raison", ""))
 	bouton.tooltip_text = str(SORTES[sorte][0]) + ("\n" + raison if not raison.is_empty() else "")
 	match sorte:
+		"vague":
+			for paire: Array in [["Vague %d dans l’arrêt ?" % (int(b.vague) + 1), 18, Charte.IVOIRE, true], [raison, 15, couleur, false]]:
+				var t := _texte(str(paire[0]), float(paire[1]), paire[2], bool(paire[3]))
+				t.clip_text = true
+				t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+				t.custom_minimum_size.x = px(120)
+				t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				col.add_child(t)
 		"attente":
 			var l := _texte(str(b.texte), 18, Charte.IVOIRE)
 			l.clip_text = true

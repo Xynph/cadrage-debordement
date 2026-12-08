@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Entracte du match, direction artistique du 19/11/2026 (variante 1, panneau d'arrêt de la 3, colonne Plaquages
 // de la 2) : tests/godot-match-entracte-da.gd (Godot réel, sans moteur). Blocs à l'écran, boutons qui agissent sans
 // fenêtre, un seul aplat doré, textes d'au moins 12 px, noms vers la fiche, panneau d'arrêt à droite, clavier.

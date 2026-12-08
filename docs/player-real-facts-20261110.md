@@ -37,7 +37,7 @@ Le deuxième passage ajoute 1 397 tailles et 1 262 poids par rapport au premier 
 | Japan Rugby League One | 1 078 | 1 078 | 1 078 | 1 078 |
 | Clubs invités | 91 | 89 | 85 | 85 |
 
-Les publications peuvent diverger selon la date et l’effectif. Les valeurs atypiques ont fait l’objet d’un contrôle supplémentaire. Par exemple, un poids de 183 kg repris d’un annuaire a été corrigé à 115 kg après recoupement. Les nouveaux identifiants de source sont opaques dans le dépôt et les fiches nominatives de provenance sont conservées dans le dossier de recherche. Les publications vérifiées en ligne dont la capture a échoué gardent leur lien dans ce dossier. [Brumbies](https://brumbies.rugby/news/brumbies-snare-hulking-hunter-backrower-tj-talaileva-2026827) · [EPCR](https://www.epcrugby.com/challenge-cup/clubs/black-lion/squad) · [SuperSport](https://campaigns.supersport.com/rugby/players/7f3ab651-984b-4976-bb49-8b84bb1898d4)
+Les publications peuvent diverger selon la date et l’effectif. Les valeurs atypiques ont fait l’objet d’un contrôle supplémentaire. Par exemple, un poids de 183 kg repris d’un annuaire a été corrigé à 115 kg après recoupement. Les nouveaux identifiants de source sont opaques dans le dépôt et les fiches nominatives de provenance sont conservées dans le dossier de recherche. Les publications vérifiées en ligne dont la capture a échoué gardent leur lien dans ce dossier. Site officiel d'un club · [EPCR](https://www.epcrugby.com/) · [SuperSport](https://campaigns.supersport.com/rugby/players/7f3ab651-984b-4976-bb49-8b84bb1898d4)
 
 ## Reconstruction hors ligne
 

@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Réglages « Commandes en images » (choix 55 B du 07/12/2026) dans le vrai jeu Godot : carrière world-champ,
 // chaque réglage se clique et s'enregistre, la page tient sans défilement à 1280×720, 1920×1080 et 2560×1440.
 // Captures (affichage graphique) : CD_REGLAGES_GRAPHICS=1 CD_REGLAGES_OUTPUT=<dossier>.

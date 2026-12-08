@@ -105,6 +105,8 @@ static func _club_meeting_command(application: Control, tree: SceneTree, verify:
 
 func _ready() -> void:
 	if not auto_start: return
+	# La réception couvre aussi le match 3D (caméras, qualité), coupé dans le jeu : rallumé pour elle seule (match_3d.gd).
+	OS.set_environment("CD_MATCH_3D", "1")
 	_observe_coach_voice()
 	call_deferred("_run")
 

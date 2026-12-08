@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

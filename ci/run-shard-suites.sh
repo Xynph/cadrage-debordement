@@ -404,6 +404,8 @@ budget() {
     # Composition « Manuel » (carrière Monde) : 96 à 160 s en CI sur le 07/12/2026 selon le runner, coupée à 180 s sur main
     # (run 47895509863, runner 1,6 fois plus lent sur toutes les suites du lot). Budget ≈ 2 fois ce cas, contrôles inchangés.
     tests/feuille-fm.cjs) echo 420s ;;
+    # Quatre rencontres Monde jouées en direct : 509 s sur le PC le 08/12/2026 ; budget large pour un runner lent.
+    tests/finisseurs.cjs) echo 1200s ;;
     # Club créé (08/12/2026) : trois carrières Monde dont une descente puis une montée (430 s en local sous charge).
     tests/club-cree.cjs) echo 900s ;;
     # Club créé, saison entière jouée puis relue à l’écran (1065 s en local sous charge).

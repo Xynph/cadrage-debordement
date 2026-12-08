@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Arrêts de jeu rares dans le VRAI écran du match (vraie interface, vraie régie, vraie liaison, vrai écran
 // intermédiaire), alimentés par une suite scriptée de faits du moteur : en-avant de A, en-avant de B, mêlée ;
 // puis carton suivi d'une blessure. Ces enchaînements n'arrivent presque jamais dans un match filmé

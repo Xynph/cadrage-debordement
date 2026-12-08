@@ -126,7 +126,7 @@ function factory(){
  // Remplace sur la feuille les joueurs de la liste qui doivent souffler. Meilleur joueur disponible du poste (le statut
  // JIFF est conservé quand c'est possible) ; si personne ne convient, le joueur reste sur la feuille.
  // Rotation du staff (décision de Léo du 19/11/2026) : un vrai staff étale les repos au lieu d'attendre que tous ses
- // internationaux arrivent ensemble au bout de la fenêtre (capture du 19/11 : 9 Toulousains à faire souffler le même
+ // internationaux arrivent ensemble au bout de la fenêtre (capture du 19/11 : 9 joueurs du même club à faire souffler le même
  // jour après 6 matchs pleins). Repos anticipé dès qu'il reste moins de ROTATION_AVANCE matchs de marge dans la
  // fenêtre, au plus ROTATION_MAX par match (les plus pressés, puis les moins frais) ; les repos obligatoires passent
  // toujours. 9 internationaux × 2 repos sur 8 matchs ≈ 2,25 repos par match : 3 suffisent à lisser.
