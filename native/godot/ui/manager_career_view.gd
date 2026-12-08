@@ -122,7 +122,7 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 ## Candidatures fermées : vitrine « Clubs à l’écoute » (choix de Léo, 21/11), grisée tant que c'est fermé.
 ## Trois pastilles en tête, puis huit cartes club ; chaque carte ouvre la fiche du club.
 const ETATS_VITRINE := {
-	"offer": ["Intéressé", "check", "vert"],
+	"offer": ["À l’écoute", "check", "vert"],
 	"stable": ["Technicien en place", "shield", "bleu"],
 	"reputation": ["Exigeant", "warning", "orange"],
 	"finances": ["Finances", "warning", "rouge"],
@@ -136,7 +136,7 @@ static func _attente(app: Control, parent: Node, data: Dictionary) -> void:
 	var clubs: Array = (vue.get("clubs", []) as Array).filter(func(c): return c is Dictionary)
 	var interesses: Array = clubs.filter(func(c): return c.get("reason") == "offer")
 	var tete := _rangee(parent)
-	tete.add_child(Pastilles.pastille("%d club%s intéressé%s" % [interesses.size(), "s" if interesses.size() > 1 else "", "s" if interesses.size() > 1 else ""], Pastilles.VERT, "check", "", 18, "VitrineCompte", func(): app._navigate("Classements")))
+	tete.add_child(Pastilles.pastille("%d club%s à l’écoute" % [interesses.size(), "s" if interesses.size() > 1 else ""], Pastilles.VERT, "check", "", 18, "VitrineCompte", func(): app._navigate("Classements")))
 	tete.add_child(Pastilles.pastille("Réputation %d" % int(vue.get("reputation", 0)), Pastilles.VIOLET, "star", "", 18, "VitrineReputation", func(): app._navigate("Classements")))
 	tete.add_child(Pastilles.pastille("%d sem." % int(vue.get("weeksLeft", 0)), Pastilles.TURQUOISE, "hourglass", "", 18, "VitrineSemaines", func(): app._navigate("Calendrier")))
 	# Les plus prestigieux d'abord : intéressés, puis les autres.

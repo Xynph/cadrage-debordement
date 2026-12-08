@@ -122,8 +122,9 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Finances : Synthèse (bandeau, listes) et courbe « Solde sur 12 mois » | `ui/immersive08/finance_synthese.gd`, `finance_solde.gd` | `construire`, `_solde`, `_fenetre_semaine` |
 | Finances : Trésorerie (courbe, journal des flux, pagination) | `ui/immersive08/finance_journal.gd` | `_cash`, `_ledger`, `_chart` |
 | Finances : Salaires, Transferts, Classement des clubs | `ui/immersive08/finance_listes.gd`, `finance_health.gd` | `_wages`, `_transfers`, `_clubs` |
+| Carrière du manager (Plan, Mobilité) | `ui/immersive08/career_canvas.gd` | `build` L14 |
+| Carrière : Synthèse « Fiche du manager » | `ui/immersive08/career_synthese.gd`, `ui/visage_manager.gd` | `construire`, `_fiche`, `palmares` |
 | Finances : Budget « de la recette au résultat » (cascade de la saison, 3 décisions ; montants `finance.budget.cascade`) | `ui/immersive08/finance_budget.gd` | `_budget`, `_colonnes`, `_cascade`, `_decisions` |
-| Carrière du manager | `ui/immersive08/career_canvas.gd` | `build` L14 |
 | Carrière › Mobilité et recrutement (carte du monde en points, postes ouverts, construire la suite ; choix 48) | `ui/immersive08/career_mobilite.gd` | `construire`, `clubs`, `_carte`, `_postes`, `_suite`, `fenetre_carnet` |
 
 ## Recrutement, transferts
