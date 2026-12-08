@@ -1,80 +1,8 @@
 extends RefCounted
-## Finances : tracés des courbes (mouvements du journal, solde sur 12 mois) et pictogramme d'état, dessinés à la main.
+## Finances : tracés des courbes (solde sur 12 mois) et pictogramme d'état, dessinés à la main.
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
-
-## Courbe des mouvements : série « nous » en trait du club ; sorties hachurées, entrées pleines (forme, pas couleur).
-class LedgerPlot extends Control:
-	var operations: Array = []
-	var minimum := 0.0
-	var maximum := 1.0
-	var cumulative := PackedFloat64Array()
-	var trait_club := Charte.CLUB_TRAIT
-	var pas := 0.2
-
-	func set_operations(visible_operations: Array) -> void:
-		operations = visible_operations.duplicate()
-		operations.reverse()
-		var net := 0.0
-		for entry: Dictionary in operations:
-			var amount := float(entry.get("amount", 0))
-			net += amount
-			cumulative.append(net)
-			minimum = minf(minimum, net)
-			maximum = maxf(maximum, maxf(absf(amount),net))
-		# Graduations rondes (1, 2 ou 5 × 10^n) avec le zéro sur une graduation : « 0 € » et non « −880 € ».
-		var brut := (maximum - minimum) / 5.0
-		var ordre := pow(10.0, floorf(log(brut) / log(10.0)))
-		var rapport := brut / ordre
-		pas = (1.0 if rapport <= 1.0 else 2.0 if rapport <= 2.0 else 5.0 if rapport <= 5.0 else 10.0) * ordre
-		maximum = ceilf(maximum / pas - 1e-9) * pas
-		minimum = floorf(minimum / pas + 1e-9) * pas
-		queue_redraw()
-
-	## Valeurs des graduations, de la plus haute à la plus basse.
-	func graduations() -> Array:
-		var valeurs := []
-		var nombre := roundi((maximum - minimum) / pas)
-		for i in nombre + 1: valeurs.append(maximum - i * pas)
-		return valeurs
-
-	func _height(value: float) -> float:
-		return size.y * (maximum - value) / (maximum - minimum)
-
-	func _draw() -> void:
-		for valeur in graduations():
-			var y := _height(valeur)
-			draw_line(Vector2(0,y), Vector2(size.x,y), Color(Charte.FILET,.7))
-		draw_line(Vector2.ZERO, Vector2(0,size.y), Charte.IVOIRE_3)
-		if operations.is_empty(): return
-		var zero := _height(0)
-		draw_dashed_line(Vector2(0,zero), Vector2(size.x,zero), Charte.IVOIRE_2, maxf(1,C.px(2)), maxf(4,C.px(8)))
-		var stride := size.x / maxi(12,operations.size())
-		var points := PackedVector2Array()
-		for i in operations.size():
-			var value := float(operations[i].get("amount",0))
-			var x := size.x - stride * (operations.size()-i-.5)
-			var top := _height(absf(value))
-			if value != 0:
-				var bar := Rect2(x-stride*.19,top,stride*.38,zero-top)
-				if value > 0:
-					draw_rect(bar, Charte.GAIN)
-				else:
-					draw_rect(bar, Color(Charte.PERTE,.18))
-					draw_rect(bar, Charte.PERTE, false, maxf(1,C.px(2)))
-					var step := maxf(5.0,C.px(7))
-					var offset := step
-					while offset < bar.size.x + bar.size.y:
-						var a := Vector2(bar.position.x + minf(offset,bar.size.x), bar.position.y + maxf(0.0,offset - bar.size.x))
-						var b := Vector2(bar.position.x + maxf(0.0,offset - bar.size.y), bar.position.y + minf(offset,bar.size.y))
-						draw_line(a, b, Charte.PERTE, 1.0)
-						offset += step
-			points.append(Vector2(x,_height(cumulative[i])))
-		if points.size() > 1: draw_polyline(points,trait_club,maxf(2,C.px(3)),true)
-		for point in points:
-			draw_circle(point, C.px(7), Charte.FOND)
-			draw_circle(point, C.px(5), trait_club)
 
 ## Solde sur 12 mois : trésorerie relevée chaque semaine (finance.cashHistory), les semaines disponibles étirées sur
 ## toute la largeur (52 au plus), la plus récente à droite.

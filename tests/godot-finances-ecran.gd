@@ -193,11 +193,42 @@ func run() -> void:
 		check(named("FinanceSoldeFenetre") == null, "Petite fenêtre fermée par " + fermeture)
 		if fermeture == "tresorerie": check(str(app.management_ui.get(Finance.KEY, "")) == "cash", "Petite fenêtre : la pastille Trésorerie ouvre l'onglet")
 		else: check(etat() == avant and app.route == "Finances", "Fermeture par %s : on reste sur la Synthèse (%s)" % [fermeture, etat()])
-	# Courbe des mouvements (onglet Trésorerie) : graduations rondes, le zéro (ligne pointillée) est une graduation.
+	# Trésorerie « courbe de la saison » : relevés réels, pointillés jusqu'à la seule prévision du moteur, familles, journal.
 	await ouvrir("cash")
-	var courbe := named("FinanceLedgerPlot")
-	if courbe != null and not (courbe.get("operations") as Array).is_empty():
-		check(courbe.call("graduations").any(func(v: float): return is_zero_approx(v)), "Courbe : le zéro est une graduation (%s)" % str(courbe.call("graduations")))
+	var courbe := named("FinanceSaisonPlot")
+	check(courbe != null and not (courbe.get("lignes") as Array).is_empty(), "Trésorerie : courbe des relevés de la saison")
+	if courbe != null:
+		var attendue: Variant = app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance", {}).get("baseForecast")
+		var montree: Variant = courbe.get("prevue")
+		check(montree == null or (attendue != null and is_equal_approx(float(montree), float(attendue))) or attendue == null, "Pointillés : la prévision du moteur (%s / %s)" % [montree, attendue])
+		check(named("FinanceSaisonSemaine_0") != null, "Une semaine relevée est cliquable")
+	var familles := app.find_children("FinanceFamille_*", "Button", true, false)
+	check(not familles.is_empty() or (app.model.get("finance", {}).get("ledger", []) as Array).is_empty(), "D'où vient, où va l'argent : familles cliquables")
+	(named("FinancePeriode_six") as Button).pressed.emit()
+	await settle()
+	check(named("FinanceSaisonPlot") != null and named("FinanceSaisonPlot").get("prevue") == null and (named("FinanceSaisonPlot").get("lignes") as Array).size() <= 6, "6 dernières semaines : sans prévision")
+	(named("FinancePeriode_saison") as Button).pressed.emit()
+	await settle()
+	var sortie := OS.get_environment("CD_FINANCES_CAPTURE")
+	if not sortie.is_empty() and DisplayServer.get_name() != "headless":
+		for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+			# La fenêtre est redimensionnée avant puis après le dessin : la page doit être celle de cette taille.
+			for essai in 3:
+				if Vector2i(root.get_texture().get_size()) != taille:
+					root.mode = Window.MODE_WINDOWED
+					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+					root.borderless = true
+					root.size = taille
+					DisplayServer.window_set_size(taille)
+					await create_timer(0.5).timeout
+				await ouvrir("cash")
+			if is_instance_valid(app.coach):
+				if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
+				app.coach.close()
+			await settle()
+			await create_timer(1.0).timeout
+			DirAccess.make_dir_recursive_absolute(sortie)
+			root.get_texture().get_image().save_png(sortie.path_join("tresorerie-%d.png" % taille.x))
 	# 1280 × 720 : aucun texte du bloc verdict (mot, palier, trois paliers) ni de la barre d'onglets n'en chevauche un autre.
 	root.size = Vector2i(1280, 720)
 	DisplayServer.window_set_size(root.size)

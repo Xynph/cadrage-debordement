@@ -114,11 +114,11 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Devis de contrat du staff | `ui/staff_career_view.gd` | `contrat_page`, `contract_response` |
 | Finances : fichier principal (onglets, accès depuis les autres écrans, verdict, `build`, consts) | `ui/immersive08/finance_canvas.gd` ← ses morceaux ci-dessous | `build` ~L163 |
 | Finances : pièces graphiques communes (panneaux, textes, boutons, zones) | `ui/immersive08/finance_briques.gd` | `_panneau`, `_bouton`, `_zone` |
-| Finances : tracés (courbe des mouvements, solde, pictogramme) | `ui/immersive08/finance_traces.gd` | `LedgerPlot`, `SoldePlot`, `Symbole` |
+| Finances : tracés (solde, pictogramme) | `ui/immersive08/finance_traces.gd` | `LedgerPlot`, `SoldePlot`, `Symbole` |
 | Finances : barre d'onglets chiffrés (un chiffre par onglet, pastille de verdict) | `ui/immersive08/finance_onglets.gd` | `barre`, `chiffres`, `rang_financier` |
 | Finances : pièces de la Synthèse (verdict, dernières dépenses, projection, vigilances) | `ui/immersive08/finance_colonne.gd` | `_verdict_panneau`, `_dernieres_depenses`, `_vigilances` |
 | Finances : Synthèse (bandeau, listes) et courbe « Solde sur 12 mois » | `ui/immersive08/finance_synthese.gd`, `finance_solde.gd` | `construire`, `_solde`, `_fenetre_semaine` |
-| Finances : Trésorerie (courbe, journal des flux, pagination) | `ui/immersive08/finance_journal.gd` | `_cash`, `_ledger`, `_chart` |
+| Finances : Trésorerie (maquette A du 08/12 : courbe du solde de la saison, pointillés jusqu'à la prévision du moteur, « d'où vient, où va l'argent », journal) | `ui/immersive08/finance_tresorerie.gd` ; `finance_journal.gd` (pagination, journal des Transferts, titres affichés) | `construire` ; `_ledger` |
 | Finances : Salaires, Transferts, Classement des clubs | `ui/immersive08/finance_listes.gd`, `finance_health.gd` | `_wages`, `_transfers`, `_clubs` |
 | Finances : Budget « de la recette au résultat » (cascade de la saison, 3 décisions ; montants `finance.budget.cascade`) | `ui/immersive08/finance_budget.gd` | `_budget`, `_colonnes`, `_cascade`, `_decisions` |
 | Carrière du manager | `ui/immersive08/career_canvas.gd` | `build` L14 |

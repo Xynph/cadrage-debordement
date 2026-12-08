@@ -75,7 +75,8 @@ func executer() -> void:
 		ledger = app.find_child("FinanceLedger", true, false)
 	var frais := textes(ledger) if ledger != null else ""
 	verifier(frais.contains("Frais de match et primes de résultats"), "ligne « Frais de match et primes de résultats » dans Flux récents (page %d) : « %s »" % [page + 1, frais.left(600)])
-	verifier(frais.contains("Matchs"), "catégorie « Matchs » de la ligne de frais : « %s »" % frais.left(600))
+	var familles := app.find_child("FinanceJournalTotals", true, false)
+	verifier(familles != null and textes(familles).contains("MATCHS"), "famille « Matchs » des frais : « %s »" % (textes(familles).left(600) if familles != null else ""))
 	await capturer("frais-de-match-finances.png")
 	print("INVESTISSEMENTS ", JSON.stringify({"controles": controles, "failures": echecs, "bloc": lu}))
 	app.closing = true
