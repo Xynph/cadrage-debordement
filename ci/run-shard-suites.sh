@@ -127,7 +127,8 @@ budget() {
     # Version Monde (migration du 13/11) : ~180-200 s en local, aussi sur main ; 180 s par défaut ne suffit plus.
     tests/performance-analysis.cjs) echo 600s ;;
     # Bulletin médical en vraie carrière Monde (coupe d'Europe + entraînement, jour par jour) : ~160 s en local ; 180 s dépassées en CI.
-    tests/blessure-bulletin-coupe-monde.cjs) echo 600s ;;
+    # 08/12/2026 : coupée à 686 s sur main (run 48138311517, runner lent), 272 s en local ; limite 900 s, contrôles inchangés.
+    tests/blessure-bulletin-coupe-monde.cjs) echo 900s ;;
     # 169 s en CI sur 180 (Suites 2/7, run de #947) : au ras du cap.
     tests/club-mail.cjs|tests/presse-rapide-monde.cjs) echo 400s ;;
     # Notes de match + XV type (carrière Monde) : une seule carrière jouée par le pont (4 journées) + deux comparaisons

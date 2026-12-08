@@ -22,6 +22,8 @@ const {signerExport}=require('./helpers/signature-export.cjs');
 function encodedDocument(doc,vm){return signerExport(doc,vm);}
 function legacyDocument(text,vm){
  const doc=JSON.parse(text);
+ // Les exports qui portaient ces fiches datent d'avant la mémoire des joueurs (memoire-joueurs.cjs, 07/12/2026).
+ delete doc.state.memoireJoueurs;
  for(const[id,row]of Object.entries(loadLegacy().aliases)){
   const player={...structuredClone(row.player),worldProfile:structuredClone(row.worldProfile)};
   // The source potential follows the policy already declared by this export.
@@ -32,7 +34,8 @@ function legacyDocument(text,vm){
  return encodedDocument(doc,vm);
 }
 // Un ancien export ne porte ni familiarité de poste ni rôle promis sur les six fiches historiques : le lecteur les
-// ajoute à l'import (familiarite-poste.cjs, role-contrat.cjs : rôle déduit pour l'effectif du manager). Rien d'autre
+// ajoute à l'import (familiarite-poste.cjs, role-contrat.cjs : rôle déduit pour l'effectif du manager), avec le point
+// de départ de la mémoire des joueurs (aucun mouvement inventé). Rien d'autre
 // ne change : même état au champ près, même RNG, et l'export migré se relit à l'identique.
 function importLegacy(h,text){
  h.go('import',{text});const out=h.export(),got=JSON.parse(out),want=JSON.parse(text);
@@ -43,6 +46,9 @@ function importLegacy(h,text){
   if(row.clubId===got.state.club){a.equal(mine.roleContrat?.deduit,true,alias+' : rôle déduit');a.equal(mine.roleContrat.club,got.state.club);theirs.roleContrat=mine.roleContrat;}
   else a.equal(mine.roleContrat,undefined,alias+' : pas de rôle promis hors du club du manager');
  }
+ const memoire=got.state.memoireJoueurs;
+ a.equal(want.state.memoireJoueurs,undefined);a.deepEqual([memoire?.courant?.club,memoire?.mouvements],[got.state.club,[]],'mémoire des joueurs : point de départ sans mouvement');
+ want.state.memoireJoueurs=memoire;
  a.deepEqual(got.state,want.state);a.equal(out,encodedDocument(got,h.vm));
  h.go('import',{text:out});a.equal(h.export(),out,'Export migré relu à l’identique');
  return out;
