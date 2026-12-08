@@ -16,6 +16,7 @@ const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Pastilles = preload("res://ui/contextual/match_banc_pastilles.gd")
+const Curseurs = preload("res://ui/contextual/match_equipe_curseurs.gd")
 ## Taille de la maquette : tout est écrit pour 1600×900 et mis à l'échelle (k) de la fenêtre.
 const REF := Vector2(1600, 900)
 ## Place de chaque numéro sur le terrain (% de la largeur, % de la hauteur), avants à gauche, attaque ▸.
@@ -54,7 +55,7 @@ var _conseil_ecarte := ""
 var _page: Control
 var _pied_ligne2: HBoxContainer  ## Seconde ligne du pied (arbitre) ; vide sur l'onglet Consignes.
 var _gras: FontVariation
-const CRAN_TAILLE := 14.0
+const CRAN_TAILLE := 15.0
 const LIBELLES_COURTS := {"Chercher les points": "Points", "Chercher la pénaltouche": "Pénaltouche", "Jouer vite à la main": "Jeu rapide", "Selon le contexte": "Auto",
 	"Montée agressive": "Montée", "Glissée prudente": "Glissée", "Jeu au large": "Large", "Jeu au près": "Près", "Jouer la montre": "La montre",
 	"Presser l’ouvreur": "Ouvreur", "Leur aile faible": "Aile faible", "Sortir vite": "Vite"}

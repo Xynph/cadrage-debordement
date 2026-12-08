@@ -23,6 +23,8 @@ static func compte_a_rebours(app: Control, fixture: Dictionary) -> String:
 const IdentiteClub = preload("res://ui/contextual/rooms/room_identity.gd")
 const ReboursMatch = preload("res://ui/rebours_match.gd")
 const CouleursLigues = preload("res://ui/immersive08/dans_le_monde_actus.gd")
+const CompetitionTag = preload("res://ui/competition_tag.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 ## Deux couleurs de club plus proches que ce seuil (distance RVB, comme match_avant_affiche.gd) : la carte prend la
 ## couleur secondaire de l'adversaire si elle est franche, sinon garde sa primaire ravivée (jamais un gris).
 const CLUBS_PROCHES := 0.22
@@ -39,6 +41,8 @@ static func _fixture(card: Panel, app: Control, w: int = PAGE_WIDTH) -> void:
 	Charte.ombre_derriere(card)
 	var match_info := Office.live_match(app.model)
 	var next: Dictionary = app.model.next if app.model.get("next") is Dictionary else {}
+	var amical := Amicaux.prochain(app.model)
+	if not amical.is_empty(): next = amical
 	if not match_info.is_empty() or next.is_empty():
 		# Direct, semaine exempte, préparation, intersaison : bandeau photo voilé, puis le contenu dessous.
 		# Bandeau photo raccourci en petite fenêtre : le contenu dessous (bouton compris) tient dans la carte.
@@ -125,6 +129,8 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var own: Variant = model.get("club", {}).get("id")
 	var adversaire: Dictionary = away if home.get("id") == own else home
 	forme_vide = bande_vide(app)
+	# Amical : pas encore jouable, donc ni feuille, ni préparation, ni dossier adverse (ils visent le match officiel).
+	var amical := str(next.get("competitionId", "")) == "amical"
 	var teintes := _teintes(model, adversaire)
 	var encre: Color = teintes.encre
 	var style := (card.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
@@ -151,7 +157,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var centre := w / 2.0
 	var largeur_centre := w - 2.0 * (BLOC_CLUB + 24.0)
 	# Badge de compétition : couleur fixe de la ligue ; clic = calendrier.
-	var competition := Office.fixture_competition(model, next)
+	var competition := CompetitionTag.texte("amical", model) if amical else Office.fixture_competition(model, next)
 	var couleur_ligue: Color = CouleursLigues.couleur(str(next.get("competitionId", next.get("leagueId", model.get("meta", {}).get("leagueId", "")))))
 	var encre_ligue := Charte.NUIT if Charte.contraste(Charte.NUIT, couleur_ligue) >= Charte.contraste(Charte.IVOIRE, couleur_ligue) else Charte.IVOIRE
 	var badge_w := minf(largeur_centre, _largeur(competition, 22, C.font(700)) + 84)
@@ -176,12 +182,15 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 		base_journee = haut + 21 + _corps(t_journee) * CAPITALES_ANTON / 2.0
 	var bas_lignes := maxf(haut + 42, base_journee) if cote_a_cote else base_journee
 	# Badge de compétition : couleur fixe de la ligue ; clic = calendrier.
-	var badge := D.rect(card, Rect2(x_badge, haut, badge_w, 42), couleur_ligue, 21)
-	badge.name = "OfficeFixtureCompetition"
-	var trophee := C.icon("trophy", 24, encre_ligue)
-	badge.add_child(trophee)
-	D.place(trophee, Rect2(22, 9, 24, 24))
-	D.text(badge, 54, 29, competition, 22, encre_ligue, 700, badge_w - 70)
+	if amical:
+		CompetitionTag.build(card, Rect2(x_badge, haut, badge_w, 42), "amical", model, {"taille": 22, "poids": 700, "logo": 30, "pastille": true, "nom": "OfficeFixtureCompetition"})
+	else:
+		var badge := D.rect(card, Rect2(x_badge, haut, badge_w, 42), couleur_ligue, 21)
+		badge.name = "OfficeFixtureCompetition"
+		var trophee := C.icon("trophy", 24, encre_ligue)
+		badge.add_child(trophee)
+		D.place(trophee, Rect2(22, 9, 24, 24))
+		D.text(badge, 54, 29, competition, 22, encre_ligue, 700, badge_w - 70)
 	_zone_simple(card, Rect2(x_badge, haut + 21 - atteinte(42) / 2.0, badge_w, atteinte(42)), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier · " + competition)
 	# Journée et date en très grand (Anton) : clic sur la date = la date au calendrier.
 	var caption: Label
@@ -190,12 +199,12 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	caption.name = "OfficeFixtureCaption"
 	Office.describe_fixture(caption, match_label + " · " + location)
 	var fin_ligne := x_badge + badge_w + 16 + _largeur_anton(texte_journee, t_journee) if cote_a_cote else centre + badge_w / 2.0
-	if P.is_derby(model): D.derby_chip(card, Rect2(fin_ligne + 12, haut + 6, 98, 30))
+	if not amical and P.is_derby(model): D.derby_chip(card, Rect2(fin_ligne + 12, haut + 6, 98, 30))
 	var taille_date := _taille_date_max(grande, _taille_anton(grande, roundi(104 * k), 56, largeur_centre), base_date, bas_lignes + ECART_LIGNES)
 	var date := _anton(card, centre, base_date, grande, taille_date, encre, largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
 	date.name = "OfficeFixtureDate"
 	date.tooltip_text = P.fixture_date(next, true) + " · " + competition
-	_label_reading(app, card, date, Office.date_reading_target(app, next), "OfficeNextDate", date.tooltip_text)
+	if not amical: _label_reading(app, card, date, Office.date_reading_target(app, next), "OfficeNextDate", date.tooltip_text)
 	# Heure, domicile / extérieur / neutre, stade : pilules sombres (lisibles sur toutes les couleurs de club).
 	var pilules: Array = []
 	var heure := str(next.get("kickoffLocal", ""))
@@ -211,9 +220,10 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var actions: Array = []
 	if jours >= 0: actions.append(["jx", 92.0])
 	# Feuille de match : icône et mot (« Feuille »), jamais un signe seul.
-	actions.append(["feuille", 28.0 + 8.0 + _largeur("Feuille", 20, C.font(700)) + 40.0])
-	actions.append(["preparer", 300.0])
-	actions.append(["dossier", 290.0])
+	if not amical:
+		actions.append(["feuille", 28.0 + 8.0 + _largeur("Feuille", 20, C.font(700)) + 40.0])
+		actions.append(["preparer", 300.0])
+		actions.append(["dossier", 290.0])
 	var total := 0.0
 	for a: Array in actions: total += float(a[1])
 	total += 14.0 * (actions.size() - 1)
@@ -254,7 +264,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 		var nom_texte := G.club_name(club).to_upper()
 		var nom := _anton(card, cx, 262 * k, nom_texte, _taille_anton(nom_texte, roundi(60 * k), 26, BLOC_CLUB), encre, BLOC_CLUB, HORIZONTAL_ALIGNMENT_CENTER)
 		_label_reading(app, card, nom, cible, "OfficeNext%sClubName" % cle, nom_texte)
-		_rang_forme(card, app, club, cx, 282 * k)
+		if not amical: _rang_forme(card, app, club, cx, 282 * k)
 	_bande_forme(card, app, next, home, away, w)
 
 ## « Préparer le match », ou le nom de la barre le jour de match (« PRÉPARATION », #1416) ; hôte sans barre : le libellé fixe.
@@ -436,7 +446,9 @@ static func carte_h() -> float:
 static func bande_vide(app: Control) -> bool:
 	var model: Dictionary = app.model
 	var next: Dictionary = model.next if model.get("next") is Dictionary else {}
-	if next.is_empty() or not Office.live_match(model).is_empty(): return false
+	if not Office.live_match(model).is_empty(): return false
+	if not Amicaux.prochain(model).is_empty(): return true
+	if next.is_empty(): return false
 	var own: Variant = model.get("club", {}).get("id")
 	var avant: Dictionary = model.get("clubLife", {}).get("avantMatch") if model.get("clubLife", {}).get("avantMatch") is Dictionary else {}
 	var formes: Array = avant.get("formeMatchs", []) if avant.get("formeMatchs") is Array else []

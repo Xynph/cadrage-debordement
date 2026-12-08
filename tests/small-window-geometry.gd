@@ -174,6 +174,19 @@ func dialog_measure(label: String, target: Window = null) -> void:
 		if dialog != app.file_dialog and dialog != app.pack_manager.picker: dialog.queue_free()
 	check(found,"Fenêtre réellement ouverte : "+label)
 	await settle()
+## Les crédits ne sont plus une fenêtre mais une page plein cadre : mêmes contrôles (page entière, commandes exposées).
+func page_credits_measure() -> void:
+	await settle()
+	var page: Control = app.get_node_or_null("CreditsPage")
+	check(page != null,"Page réellement ouverte : credits")
+	if page == null: return
+	var bounds := Rect2(Vector2.ZERO,Vector2(root.size))
+	check(overflow(page.get_global_rect(),bounds).max()<=1.5,"Page entière credits "+str(root.size))
+	for button in page.find_child("CreditsCommandes",true,false).find_children("*","Button",true,false):
+		check(button.is_visible_in_tree() and bounds.grow(1.5).encloses(button.get_global_rect()),"Commande exposable credits "+str(root.size)+" "+str(button.name))
+	await capture("credits")
+	app._clear_dialogs()
+	await settle()
 func dialogs() -> void:
 	app.confirm("Mesure de confirmation","Cette décision reste en attente pendant la mesure.",func(): check(false,"Aucune confirmation ne doit être validée"))
 	await dialog_measure("confirmation")
@@ -181,7 +194,7 @@ func dialogs() -> void:
 	await dialog_measure("information")
 	app.pause_menu(); await dialog_measure("pause")
 	app.preferences_window(); await dialog_measure("preferences")
-	app._credits(); await dialog_measure("credits")
+	app._credits(); await page_credits_measure()
 	app.open_file(true); await dialog_measure("import-file-picker")
 	load("res://ui/preparation_briefing.gd").open_all(app,func(): pass)
 	await dialog_measure("preparation-briefing")

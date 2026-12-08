@@ -98,7 +98,7 @@ function aiRosterReleasable(c,p,gone){
 // si la place obtenue ne suffit pas.
 function aiRosterRoomPicks(c,needed,keep=new Set(),replaceCost=0){
  if(!(needed>0))return [];
- const floor=aiRosterFloorWage(c),loaned=new Set((S.clubDirections?.loans||[]).map(l=>l.playerId));
+ const floor=aiRosterFloorWage(c),loaned=new Set((S.clubDirections?.loans||[]).map(l=>l.playerId).concat((typeof pretsProsSortants==='function'?pretsProsSortants(S):[]).map(l=>l.id)));
  const pool=c.players.filter(p=>!keep.has(p.id)&&!loaned.has(p.id)&&p.salary>Math.max(floor*2,replaceCost))
   .sort((a,b)=>aiRosterPriority(c,a)-aiRosterPriority(c,b)||b.salary-a.salary||a.id.localeCompare(b.id));
  const gone=new Set(),picks=[];let freed=0;
