@@ -33,8 +33,14 @@ func _build() -> void:
 		state.sort = "Niveau"; state.descending = true; app.roster_sort = "Niveau"
 	elif state.sort == "Étoiles":
 		state.sort = "Note au poste"; app.roster_sort = "Note au poste"
+	var prets := preload("res://ui/immersive08/prets_page.gd")
+	if int(state.get("immersive_tab", 0)) == ONGLET_PRETS and not prets.ouverts(app): state.immersive_tab = 0
 	_entete_page()
 	_onglets()
+	if int(state.get("immersive_tab", 0)) == ONGLET_PRETS:
+		# Prêts (maquette B du 08/12/2026) : glisser un joueur sur un club d'accueil (prets_page.gd).
+		prets.construire(self, app, HAUT_PAGE - 4)
+		return
 	if int(state.get("immersive_tab", 0)) == 2:
 		var review := preload("res://ui/contract_review.gd").build(app)
 		add_child(review)

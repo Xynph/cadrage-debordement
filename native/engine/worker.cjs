@@ -37,7 +37,7 @@ const REGLES_RECRUE_JOURNAL=1;
 // d'ouverture (17 août) même pendant l'avant-saison ; 1 : jour de l'avant-saison, celui de la barre (nativeReglesDateJournal, lu par vente-joueurs.cjs).
 const REGLES_DATE_JOURNAL=1;
 // Prêts de pros sortants au journal (`vPrets`, prets-pros.cjs) : commandes pret_pro_* acceptées seulement sous ce marqueur.
-// Personne ne l'écrit encore (aucun écran) : seul le banc d'essai (option pretsPros:true) l'active et le note sur ses lignes.
+// Posé en jeu depuis l'onglet Effectif › Prêts (08/12/2026) ; option pretsPros:false : commandes refusées (essais).
 const REGLES_PRETS_JOURNAL=1;
 // Observer la région (`vRegion`, 08/12/2026) : 0 (ligne sans marque, moteur de main) : les trois premiers jeunes de la région, sans
 // estimation ; 1 : jeunes sans estimation puis à affiner, estimation du staff, refus sans débit s'il n'y a plus rien à apprendre
@@ -103,7 +103,7 @@ const LEGACY_PURGE_NOTICE='Les carrières des anciens modes de jeu ont été ret
 const CAREER_STATE_KEYS=['bdt-v1','bdt-backup-v1','bdt-before-import','bdt-recovery-invalid','bdt-backup-development','bdt-backup-economy'];
 const CAREER_SIDE_KEYS=['bdt-matchday-pending','bdt-exported-at'];
 const PRESS_PROGRESSION=new Set(['advance_day','begin_match','finish_round','next_season','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation']);
-const COMMANDS=new Set([...SYSTEM_COMMANDS,'population_enable','academy_groups_preview','academy_groups_enable','competition_editor_preview','epcr_preview','club_sheet','match_sheet','set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','snapshot','new_career','train','auto_lineup','begin_match','tick','pause','delegate','advance_day','finish_round','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation','save','import','export','shutdown','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer','recover_profile','pack_inspect','pack_install','pack_select','advance_until_event']);
+const COMMANDS=new Set([...SYSTEM_COMMANDS,'population_enable','academy_groups_preview','academy_groups_enable','competition_editor_preview','epcr_preview','club_sheet','match_sheet','prets_sheet','set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','snapshot','new_career','train','auto_lineup','begin_match','tick','pause','delegate','advance_day','finish_round','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation','save','import','export','shutdown','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer','recover_profile','pack_inspect','pack_install','pack_select','advance_until_event']);
 COMMANDS.add('observe_player');
 // Rallonge demandée au conseil (budget-transferts.cjs) : contrôleur dans gestion.cjs.
 COMMANDS.add('transfer_budget_extension');
@@ -324,8 +324,8 @@ function createBridge(options={}){
   ctx.nativeRandomPeek=lireGraine;
   ctx.nativeRandomPreview=calculate=>{const before=lireGraine();try{return calculate();}finally{poserGraine(before);}};
   ctx.nativeMandatoryPress=options.mandatoryPress===true;
-  // Prêts de pros (prets-pros.cjs) : ouverts seulement au banc d'essai, jamais dans le jeu tant qu'aucun écran n'existe.
-  ctx.nativeReglesPretsJournal=options.pretsPros===true?REGLES_PRETS_JOURNAL:undefined;
+  // Prêts de pros (prets-pros.cjs) : ouverts en jeu (Effectif › Prêts).
+  ctx.nativeReglesPretsJournal=options.pretsPros===false?undefined:REGLES_PRETS_JOURNAL;
   // Semaine de doublon (semaine-doublon.cjs) : essais seulement tant qu'aucun écran ne permet d'y répondre ; le jeu ne
   // passe jamais l'option. Active, chaque ligne du journal porte la marque `semaineDoublon`, reprise au rejeu.
   ctx.nativeSemaineDoublon=options.semaineDoublon===true;
@@ -1190,7 +1190,7 @@ function createBridge(options={}){
   // décision est alors écrite d'abord, comme avant.
   const COALESCING=new Set([...PRESS_PROGRESSION,'save','advance_until_event']);
   // Lectures pures (aucune écriture de la carrière) : elles gardent le texte des sections de la projection précédente.
-  const READ_ONLY=new Set(['snapshot','club_sheet','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats']);
+  const READ_ONLY=new Set(['snapshot','prets_sheet','club_sheet','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats']);
   let pendingCommit=null,pendingFailure=null,coalescing=null,undoPending=false,warmPending=false;
   // Relevés différés de la mémoire de projection (state-versions.cjs, memoTextLater) : faits après la réponse, en
   // dernière étape de l'écriture différée ; abandonnés si une commande arrive avant.
@@ -1378,6 +1378,13 @@ function createBridge(options={}){
      const model=snapshotRaw();model.clubSheet=JSON.parse(run('JSON.stringify(nativeSystems.domain("clubSheet").sheet(nativePayload.club))'));model.clubSheet.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,payload.club,clubHistory[payload.club]),archives:model.archives,clubId:payload.club,clubName:model.clubSheet.name});
      // La fiche est lue à part : même présentation que le modèle (noms, logos, compétitions du pack actif).
      model.clubSheet=packs.projectExtra(model.clubSheet);
+     return {id,ok:true,model:projectKnowledge(model)};
+    }
+    // Onglet Effectif › Prêts (lecture seule, rien n'est écrit) : native/engine/prets-pros.cjs, `feuille`.
+    if(command==='prets_sheet'){
+     if(Object.keys(payload).length)throw Error('Paramètres des prêts invalides.');
+     if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
+     const model=snapshotRaw();model.pretsSheet=packs.projectExtra(JSON.parse(run('JSON.stringify(nativeSystems.domain("pretsPros").feuille())')));
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Page d'une rencontre (lecture seule, rien n'est écrit) : native/engine/avant-match.cjs, `rencontre`.
@@ -2401,7 +2408,7 @@ function createBridge(options={}){
       if(a.pauseReprise===true)mettreDirectReprisEnPause();
       ctx.avecVersionRenvoiScore(a.renvoiScoreVersion,()=>handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a));
      }catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;delete ctx.nativeReglesDateJournal;delete ctx.nativeReglesRegionJournal;delete ctx.nativeBancVersion;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;ctx.nativeReglesPretsJournal=options.pretsPros===true?REGLES_PRETS_JOURNAL:undefined;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;delete ctx.nativeReglesDateJournal;delete ctx.nativeReglesRegionJournal;delete ctx.nativeBancVersion;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;ctx.nativeReglesPretsJournal=options.pretsPros===false?undefined:REGLES_PRETS_JOURNAL;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;
