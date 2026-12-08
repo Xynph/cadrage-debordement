@@ -19,8 +19,12 @@
 //    résultat calculé comme les matchs simulés (league-detail.cjs, amical), fatigue, blessures et commotion
 //    (effets-simules.cjs), récupération semaine par semaine jusqu'à l'ouverture du calendrier, courrier avec les blessés.
 //    Une ligne de journal sans la marque `amicauxJouables` (worker.cjs) se rejoue comme avant : score au courrier seul.
+// 5. Adversaires choisis par le manager (08/12/2026, maquette B) : quatre propositions par date, « Gabi choisit » (les
+//    adversaires que le jeu retient de lui-même). Sans choix, rien ne change. Une date choisie porte `choisi` : adversaire
+//    habituel, écart de recette (ajouté au barème du programme) et intensité (fatigue et risque) ; en intersaison, les
+//    choix attendent dans S.reprise.amicauxPrevus. Les « ≈ » de l'écran sont des estimations à erreur stable.
 // Tout est déterministe (aucun Math.random). Provenance et barème : docs/reprise-choisie-20261113.md.
-const files=Object.freeze([]),commands=Object.freeze(['reprise_choose','reprise_youth','reprise_advance','reprise_decide']);
+const files=Object.freeze([]),commands=Object.freeze(['reprise_choose','reprise_youth','reprise_advance','reprise_decide','reprise_amical']);
 const STARTS=Object.freeze(['premiers-clubs','club','veille']);
 function factory(){
  const g=globalThis,DAY=86400000,WEEK=7,HISTORY=20,YOUTH_MAX=8,WINDOW=4,LATE_FROM=30;
@@ -349,12 +353,12 @@ function factory(){
  }
  // Force d'un club : moyenne des 23 meilleures notes (adversaire d'amical selon le programme).
  const strength=c=>{const r=c.players.map(p=>p.rating).sort((a,b)=>b-a).slice(0,23);return r.length?r.reduce((n,x)=>n+x,0)/r.length:0;};
- function friendlyOpponent(s,note,program){
+ function friendlyOpponent(s,note,program,season=s.season){
   const own=strength(s.clubs[s.club]),pool=s.clubs.filter(c=>c.id!==s.club&&c.players.length>=23).map(c=>({c,d:strength(c)-own}));
   const fit=program==='rodage'?pool.filter(x=>x.d<=-3):program==='releve'?pool.filter(x=>x.d>=2):pool.filter(x=>Math.abs(x.d)<3);
   const list=(fit.length?fit:pool).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d)||a.c.id-b.c.id).slice(0,10);
   // Un adversaire différent à chaque amical (rang dans le programme), point de départ tiré de la saison.
-  return list.length?list[(hash('amical-adversaire:'+s.season+':'+s.club)+note.index)%list.length]:null;
+  return list.length?list[(hash('amical-adversaire:'+season+':'+s.club)+note.index)%list.length]:null;
  }
  // Score d'un amical (déterministe : graine de la saison et de l'élément), partagé par le courrier et le résumé.
  function amicalScore(s,note){
@@ -459,17 +463,29 @@ function factory(){
   const joues=old?old.matchs.filter(m=>m.r):[],dernier=joues.length?dayOf(joues[joues.length-1].date):-Infinity;
   const prevues=dates.filter(d=>d>dernier).slice(0,Math.max(0,4-joues.length)).map(iso);
   if(old&&old.programme===programme&&old.matchs.filter(m=>!m.r).map(m=>m.date).join()===prevues.join())return old;
-  const matchs=joues.slice();
+  // Choix du manager repris au même rang : ceux du bloc (même programme), sinon ceux faits à l'intersaison.
+  const prevus=st.amicauxPrevus,choix={};
+  if(old){if(old.programme===programme)old.matchs.forEach((m,i)=>{if(!m.r&&m.choisi)choix[i]={adv:m.adv,dom:m.dom,...m.choisi};});}
+  else if(prevus?.season===s.season&&prevus.programme===programme)Object.assign(choix,prevus.choix);
+  const matchs=joues.slice(),pris=new Set(Object.values(choix).map(c=>c.adv));
   for(const date of prevues){
-   const index=matchs.length,opp=friendlyOpponent(s,{index},programme);if(!opp)continue;
-   const day=dayOf(date),note={id:'amical:'+date,day,index},dom=programme==='rodage'||programme===PRUDENT&&index%2===0;
+   const index=matchs.length,c=choix[index],libre=c?null:adversaireLibre(s,index,programme,s.season,pris);if(!c&&!libre)continue;
+   const day=dayOf(date),note={id:'amical:'+date,day,index},dom=c?c.dom:domHabituel(programme,index);
    let r=null;
    if(st.notes.includes(note.id)){const x=amicalScoreAncien(s,note);r={nous:x.us,eux:x.them,blesses:[],jeunes:null};}
-   matchs.push({date,adv:opp.c.id,dom,r});
+   matchs.push({date,adv:c?c.adv:libre,dom,r,...(c&&!r?{choisi:{def:c.def.slice(),ecart:c.ecart,charge:c.charge}}:{})});
   }
   if(!matchs.length)return old;
+  if(prevus&&prevus.season<=s.season)delete st.amicauxPrevus;
   st.amicaux={season:s.season,club:s.club,programme,matchs,joueurs:old?old.joueurs:[],soin:old?old.soin:null};
   return st.amicaux;
+ }
+ const domHabituel=(programme,index)=>programme==='rodage'||programme===PRUDENT&&index%2===0;
+ // Adversaire que le jeu retient au rang donné ; `pris` (choix du manager) : jamais deux amicaux contre le même club.
+ function adversaireLibre(s,index,programme,season,pris){
+  let opp=null;
+  for(let k=0;k<12;k++){opp=friendlyOpponent(s,{index:index+k},programme,season);if(!opp||!pris.size||!pris.has(opp.c.id))break;}
+  return opp?opp.c.id:null;
  }
  // Une semaine de récupération avant l'ouverture du calendrier (après, la séance hebdomadaire s'en charge), pour les
  // seuls joueurs alignés en amical : blessure qui se décompte, condition et charge comme une séance normale.
@@ -517,7 +533,7 @@ function factory(){
   // de jeunes, qui récupère jour après jour.
   const avant=alignes.map(({p})=>[p,p.condition,p.physicalLoad===undefined?undefined:{...p.physicalLoad}]);
   const blesses=CDEffetsSimules.appliquer(s,{cle:'amical|'+(s.careerVariation?.seed??s.leagueDetail?.salt??'cd')+'|'+s.season+'|'+match.date+'|'+s.club,
-   clubId:s.club,rencontre:f,joueurs:[...seniors,...alignes],
+   clubId:s.club,rencontre:f,joueurs:[...seniors,...alignes],...(match.choisi?{intensite:match.choisi.charge}:{}),
    origine:{type:'match',fixtureId:null,opp:match.adv,oppName:s.clubs[match.adv].name,home,neutral:false,us,them,date:match.date,season:s.season,round:s.round}});
   for(const [p,condition,load] of avant){
    p.condition=condition;if(load===undefined)delete p.physicalLoad;else p.physicalLoad=load;delete p.injuryOrigin;
@@ -618,7 +634,7 @@ function factory(){
   const fige=id===s.club?bloc(s):null,reels=fige?new Map(fige.matchs.filter(x=>x.r?.jeunes).map(x=>[dayOf(x.date),x.r.jeunes])):null;
   const youth=playYouth(s,id,row,ids,m.youth,reels?.size?reels:null);
   if(id===s.club){
-   const receipts=receiptsFor(leagueOf(s,s.club),fx.friendlies,m);
+   const receipts=receiptsFor(leagueOf(s,s.club),fx.friendlies,m)+(fige?fige.matchs.reduce((n,x)=>n+(x.choisi?.ecart||0),0):0);
    if(receipts&&typeof ledgerEntry==='function')ledgerEntry(receipts>0?'Recettes des matchs amicaux':'Frais de déplacement des matchs amicaux',receipts);
    const choices=Object.fromEntries(DECISION_KEYS.map(k=>{const v=st[DECISIONS[k].field];return [k,v?{id:v.id,staff:v.staff}:null];}));
    st.report={season:s.season,date:iso(row.rep),weeks:row.weeks,friendlies:fx.friendlies,effects:fx,youth,auto,choices,receipts};
@@ -813,8 +829,153 @@ function factory(){
   record(s,payload.decision,id,staff);
   return {reprise:{[payload.decision]:id}};
  }
+ // ------------------------------------------------------------ choix des adversaires amicaux
+ // Ville de chaque club (latitude, longitude), dans l'ordre des identifiants du registre : trajet des amicaux.
+ const LIEUX=[43.6,1.4,44.8,-0.6,46.2,-1.2,43.1,5.9,43.3,-0.4,43.5,-1.5,45.8,3.1,45.8,4.8,43.6,3.9,43.6,2.2,48.9,2.2,48.9,2.35,42.7,2.9,47.7,-2.8,
+  43.3,3.2,43.5,-1.6,45.2,1.5,43.6,1.3,45.2,5.7,43.7,7.3,46.3,5.7,43.5,5.4,43.2,3.0,44.2,0.6,45.6,0.2,44.9,2.4,43.7,-1.1,44.0,1.4,47.0,3.2,44.9,4.9,
+  51.4,-2.4,51.5,-2.6,50.7,-3.5,51.9,-2.2,51.45,-0.34,52.6,-1.1,55.0,-1.6,52.2,-0.9,53.5,-2.3,51.64,-0.23,
+  53.3,-6.3,52.7,-8.6,54.6,-5.9,53.3,-9.0,55.9,-4.3,55.95,-3.2,51.5,-3.2,51.6,-3.0,51.6,-3.9,51.7,-4.2,45.7,12.2,44.8,10.3,
+  -33.9,18.4,-25.75,28.2,-29.85,31.0,-26.2,28.05,-29.1,26.2,41.7,44.8,
+  -36.85,174.76,-35.3,149.1,-37.8,175.3,-43.5,172.6,-18.1,178.4,-45.9,170.5,-41.3,174.8,-27.5,153.0,-33.9,151.2,-31.95,115.86,
+  35.64,139.65,36.55,139.9,34.7,135.2,35.55,139.8,35.4,139.3,35.9,139.6,34.7,137.7,35.7,139.7,35.7,139.5,34.95,137.2,35.65,139.9,35.45,139.6,
+  42.9,143.2,34.68,135.6,35.67,139.82,33.6,130.4,34.69,135.5,35.86,139.4,35.2,136.9,34.65,135.4,
+  45.2,0.7,45.6,5.3,45.5,4.9,50.7,3.1,47.9,1.9,48.1,-1.7,49.4,1.1,48.9,2.23,48.7,2.3,43.9,2.15,43.9,-0.5,45.6,5.9,46.2,5.2,43.2,2.35,
+  52.5,0.1,54.5,-1.2,53.8,-2.4,54.0,-0.4,53.4,-1.5,50.4,-4.1,52.4,-1.5,52.0,-0.8,52.1,-2.7,51.3,-0.8,52.95,-1.15,51.75,-1.25,53.6,-1.8,51.8,-2.3];
+ const terre=id=>id>=40&&id<=43?'irlande':id>=30&&id<=49||id>=102?'bretagne':id>=52&&id<=56?'afrique':id>=68&&id<=87?'japon':
+  id===62?'fidji':[59,65,66,67].includes(id)?'australie':[58,60,61,63,64].includes(id)?'zelande':'continent';
+ const trajets=new Map();
+ function trajet(a,b){
+  const cle=a*1000+b;let t=trajets.get(cle);if(t)return t;
+  const rad=x=>x*Math.PI/180,p=i=>[rad(LIEUX[2*i]??48),rad(LIEUX[2*i+1]??2)],[x,y]=p(a),[u,v]=p(b);
+  const km=12742*Math.asin(Math.min(1,Math.sqrt(Math.sin((u-x)/2)**2+Math.cos(x)*Math.cos(u)*Math.sin((v-y)/2)**2))),mer=terre(a)!==terre(b);
+  const mode=!mer&&km<=320?'bus':!mer&&km<=900?'train':'avion',heures=mode==='bus'?km*1.25/75:mode==='train'?km*1.2/170+.3:km/750+.6;
+  t={km,mode,minutes:Math.max(15,Math.round(heures*60/(heures<1?15:5))*(heures<1?15:5))};trajets.set(cle,t);return t;
+ }
+ const mille=n=>Math.round(n/1000)*1000||0;
+ // Barème d'un adversaire (vérité du moteur) : recette nette d'un amical et intensité pour les joueurs.
+ function bareme(s,adv,dom,season,force){
+  const base=RECEIPT[leagueOf(s,s.club)]??20000,d=force(adv)-force(s.club),t=trajet(s.club,adv),heures=t.minutes/60;
+  const chance=.9+.2*unit('amical-affluence:'+season+':'+s.club+':'+adv);
+  const recette=dom?base*.5*clamp(1+d/12,.4,1.8)*chance:-base*clamp(.06+.04*heures+(t.mode==='avion'?.1:0),.08,.8)*chance;
+  const charge=1+clamp(d/8,-1,1)*.1+(dom?0:.05+.02*Math.min(8,heures));
+  return {d,t,recette,charge};
+ }
+ const forces=s=>{const memo=new Map();return id=>{let v=memo.get(id);if(v===undefined)memo.set(id,v=strength(s.clubs[id]));return v;};};
+ // Amicaux que l'écran montre et que la commande modifie : ceux de la préparation en cours, sinon (fin de saison) de
+ // la suivante. Chaque ligne : {date, adv, dom, def:[adv,dom], choisi, r}.
+ function planAmicaux(s){
+  const st=s?.reprise;if(!active(s)||!hasClub(s)||!st)return null;
+  const ligne=(date,m)=>({date,adv:m.adv,dom:m.dom,def:m.choisi?m.choisi.def:[m.adv,m.dom],choisi:!!m.choisi,r:m.r??null});
+  const prevoir=(season,programme,dates,choix)=>{
+   const pris=new Set(Object.values(choix).map(c=>c.adv)),out=[];
+   dates.forEach((date,i)=>{const c=choix[i];
+    if(c){out.push({date,adv:c.adv,dom:c.dom,def:c.def,choisi:true,r:null});return;}
+    const adv=adversaireLibre(s,i,programme,season,pris);if(adv!==null)out.push(ligne(date,{adv,dom:domHabituel(programme,i)}));});
+   return out.length?{season,programme,matchs:out}:null;
+  };
+  const t=target(s);
+  if(t!==null&&t!==s.season){
+   const calendar=upcomingCalendar(s);if(!calendar)return null;
+   const choice=st.season===t?st.choice:nextDefault(s,calendar);if(choice===undefined)return null;
+   const row=buildClub(s,s.club,tourists(s,t),{...st,season:s.season,choice,program:null,camp:null},calendar);if(!row)return null;
+   const programme=st.season===t&&st.program?.id||PRUDENT,prevus=st.amicauxPrevus;
+   return prevoir(t,programme,friendlyDates(row).filter(d=>d<calendar.first-1).map(iso),prevus?.season===t&&prevus.programme===programme?prevus.choix:{});
+  }
+  if(!jouable(s))return null;
+  const b=bloc(s);
+  if(b)return {season:s.season,programme:b.programme,matchs:b.matchs.map(m=>ligne(m.date,m))};
+  const first=fmDay(s,s.club);if(first===null||today(s)>first)return null;
+  return prevoir(s.season,st.program?.id||PRUDENT,datesAmicaux(s).map(iso),{});
+ }
+ // Un club est disponible s'il a repris l'entraînement et n'a pas commencé sa saison à la date de l'amical.
+ function disponible(s,id,date,season){
+  const reprise=clubDefault(s,id);if(!reprise||s.clubs[id].players.length<23)return false;
+  const decale=(season-s.season)*364;return reprise.day+decale<=dayOf(date)-10&&fmDay(s,id)+decale>dayOf(date);
+ }
+ // Trois autres propositions par date, selon le programme : écart de niveau visé et terrain.
+ const PLACES={rodage:[[-10,true],[-5,true],[-1,false]],equilibre:[[-6,true],[0,false],[4,false]],releve:[[1,true],[4,false],[9,false]]};
+ // Quatre propositions par date : l'adversaire habituel d'abord, jamais le même club sur deux dates.
+ function propositions(s,plan,force){
+  const own=force(s.club),pris=new Set([s.club,...plan.matchs.map(m=>m.def[0])]);
+  return plan.matchs.map(m=>{
+   const out=[{adv:m.def[0],dom:m.def[1]}];
+   if(!m.r)PLACES[plan.programme].forEach(([ecart,dom],k)=>{
+    if(plan.programme===PRUDENT&&k===1)dom=!m.def[1];
+    let best=null,note=Infinity;
+    for(const c of s.clubs){
+     if(pris.has(c.id)||!disponible(s,c.id,m.date,plan.season))continue;
+     const n=Math.abs(force(c.id)-own-ecart)/2+trajet(s.club,c.id).km/600+2*unit('amical-proposition:'+plan.season+':'+s.club+':'+m.date+':'+c.id);
+     if(n<note){note=n;best=c.id;}
+    }
+    if(best!==null){pris.add(best);out.push({adv:best,dom});}
+   });
+   if(!out.some(p=>p.adv===m.adv&&p.dom===m.dom)){if(out.length<4)out.push({adv:m.adv,dom:m.dom});else out[3]={adv:m.adv,dom:m.dom};}
+   return out;
+  });
+ }
+ // Lecture pour l'écran : estimations du staff (arrondies, erreur stable par adversaire), jamais les vraies valeurs.
+ function projeterAmicaux(s){
+  const plan=planAmicaux(s);if(!plan)return null;
+  const force=forces(s),listes=propositions(s,plan,force),now=today(s),base=RECEIPT[leagueOf(s,s.club)]??20000;
+  const option=DECISIONS.amicaux.options[plan.programme],habituel=plan.matchs.reduce((n,m)=>n+bareme(s,m.def[0],m.def[1],plan.season,force).recette,0)/plan.matchs.length;
+  const erreur=(quoi,adv)=>unit('amical-estimation:'+quoi+':'+plan.season+':'+s.club+':'+adv)-.5;
+  const voir=(adv,dom)=>{
+   const x=bareme(s,adv,dom,plan.season,force),c=s.clubs[adv],d=x.d+2.4*erreur('niveau',adv),charge=x.charge+.06*erreur('charge',adv);
+   return {adv,dom,name:c.name,league:leagueOf(s,adv),stadium:s.clubs[dom?s.club:adv].stadium??null,trip:dom?null:{mode:x.t.mode,minutes:x.t.minutes},
+    level:d<=-6?-2:d<=-2.5?-1:d<2.5?0:d<6?1:2,receipts:mille(base*option.receipts+x.recette-habituel+.12*base*erreur('recette',adv+':'+dom)),fatigue:charge<1.04?0:charge<1.14?1:2};
+  };
+  return {season:plan.season,programme:plan.programme,matches:plan.matchs.map((m,i)=>({date:m.date,numero:i+1,total:plan.matchs.length,
+   editable:!m.r&&(plan.season!==s.season||dayOf(m.date)>now),chosen:m.choisi,score:m.r?[m.r.nous,m.r.eux]:null,adv:m.adv,dom:m.dom,
+   selected:voir(m.adv,m.dom),proposals:m.r?[]:listes[i].map(p=>voir(p.adv,p.dom))}))};
+ }
+ // {date, adv} : choisir une proposition ; {date, gabi:true} ou {gabi:true} : rendre la date (ou toutes) à Gabi.
+ function amicalCommand(s,payload){
+  const st=s.reprise;if(!active(s)||!st)throw Error('Reprise indisponible.');
+  const cles=object(payload)?Object.keys(payload).sort().join():'';
+  const choisir=cles==='adv,date'&&Number.isSafeInteger(payload.adv),rendre=cles==='date,gabi'&&payload.gabi===true,tout=cles==='gabi'&&payload.gabi===true;
+  if(!choisir&&!rendre&&!tout||!tout&&!date(payload.date))throw Error('Choix d’amical invalide.');
+  const libre=(plan,m)=>!m.r&&(plan.season!==s.season||dayOf(m.date)>today(s));
+  let plan=planAmicaux(s);
+  if(!plan)throw Error('Les amicaux ne peuvent plus être modifiés.');
+  const rang=tout?-1:plan.matchs.findIndex(m=>m.date===payload.date);
+  if(tout?!plan.matchs.some(m=>libre(plan,m)):rang<0||!libre(plan,plan.matchs[rang]))throw Error('Cet amical ne peut plus être modifié.');
+  const force=forces(s),offre=choisir?propositions(s,plan,force)[rang].find(p=>p.adv===payload.adv):null;
+  if(choisir&&(!offre||plan.matchs.some((m,i)=>i!==rang&&(m.choisi||m.r)&&m.adv===payload.adv)))throw Error('Cet adversaire n’est pas proposé à cette date.');
+  // Un clic vaut aussi décision du programme affiché, tant qu'elle est attendue.
+  const prochaine=plan.season!==s.season,pose=prochaine?st.season===plan.season&&st.program:st.program;
+  if(!pose&&(prochaine||s.reprise&&dueDays(s)&&today(s)<=dueDays(s).amicaux))decideCommand(s,{decision:'amicaux',option:tout?'staff':plan.programme});
+  const modifier=(m,i)=>{
+   if(choisir){
+    if(i!==rang)return null;
+    if(offre.adv===m.def[0]&&offre.dom===m.def[1])return {adv:offre.adv,dom:offre.dom};
+    const a=bareme(s,offre.adv,offre.dom,plan.season,force),h=bareme(s,m.def[0],m.def[1],plan.season,force);
+    return {adv:offre.adv,dom:offre.dom,choisi:{def:m.def.slice(),ecart:mille(a.recette-h.recette),charge:Math.round(clamp(a.charge/h.charge,.8,1.25)*100)/100}};
+   }
+   return tout||i===rang?{adv:m.def[0],dom:m.def[1]}:null;
+  };
+  if(prochaine){
+   const anciens=st.amicauxPrevus?.season===plan.season&&st.amicauxPrevus.programme===plan.programme?st.amicauxPrevus.choix:{},choix={...anciens};
+   plan.matchs.forEach((m,i)=>{const x=modifier(m,i);if(!x)return;if(x.choisi)choix[i]={adv:x.adv,dom:x.dom,...x.choisi};else delete choix[i];});
+   if(Object.keys(choix).length)st.amicauxPrevus={season:plan.season,programme:plan.programme,choix};else delete st.amicauxPrevus;
+   return {reprise:{amicaux:plan.programme}};
+  }
+  const b=figer(s)??bloc(s);
+  if(!b)throw Error('Les amicaux ne peuvent plus être modifiés.');
+  {
+   b.matchs.forEach((m,i)=>{
+    if(!libre(plan,m))return;const x=modifier(ligneDe(m),i);if(!x)return;
+    m.adv=x.adv;m.dom=x.dom;if(x.choisi)m.choisi=x.choisi;else delete m.choisi;
+   });
+   // Jamais deux amicaux contre le même club : une date laissée à Gabi cède le sien.
+   const pris=new Set(b.matchs.filter(m=>m.choisi||m.r).map(m=>m.adv));
+   b.matchs.forEach((m,i)=>{if(!m.choisi&&!m.r&&pris.has(m.adv))m.adv=adversaireLibre(s,i,b.programme,s.season,pris)??m.adv;if(!m.choisi&&!m.r)pris.add(m.adv);});
+  }
+  return {reprise:{amicaux:plan.programme}};
+ }
+ const ligneDe=m=>({def:m.choisi?m.choisi.def:[m.adv,m.dom]});
  function execute(command,payload,replay){
   const s=S;
+  if(command==='reprise_amical')return amicalCommand(s,payload);
   if(command==='reprise_decide')return decideCommand(s,payload);
   if(command==='reprise_choose')return choose(s,payload,replay);
   if(command==='reprise_youth')return youth(s,payload);
@@ -856,6 +1017,7 @@ function factory(){
    youth:{max:YOUTH_MAX,selected:selected.slice(),staff:st.youth===null,suggested,candidates:candidates.slice(0,16).map(p=>({id:p.id,name:p.name,pos:p.pos,age:p.age,rating:p.rating,potential:p.dev?.potential??null}))},
    advice:def&&opts.length?gabi(away,club.players.length,opts.map(o=>o.day),opts.some(o=>o.day===chosen)?chosen:opts[0].day,fmM,ref,def.finalShift):null,
    decisions:row&&chosen!==null?projectDecisions(s,{t,next,league,own,row,chosen,now,away:away.length,youth:selected.length}):[],
+   amicaux:projeterAmicaux(s),
    due:due(s),
    report:st.report?JSON.parse(JSON.stringify(st.report)):null,history:st.history.slice()};
  }
@@ -911,15 +1073,25 @@ function factory(){
    &&r.blesses.every(x=>cles(x,['id','semaines','commotion'])&&texte(x.id)&&int(x.semaines,1,104)&&typeof x.commotion==='boolean')
    &&(r.jeunes===null||object(r.jeunes)&&Object.keys(r.jeunes).length<=YOUTH_MAX&&Object.entries(r.jeunes).every(([id,m])=>texte(id)&&int(m,0,80)));
   return cles(b,['season','club','programme','matchs','joueurs','soin'])&&int(b.season,1,s.season)&&int(b.club,0,s.clubs.length-1)&&Object.hasOwn(DECISIONS.amicaux.options,b.programme)
-   &&Array.isArray(b.matchs)&&b.matchs.length>=1&&b.matchs.length<=4&&b.matchs.every((m,i)=>cles(m,['date','adv','dom','r'])&&date(m.date)&&(i===0||b.matchs[i-1].date<m.date)&&int(m.adv,0,s.clubs.length-1)&&typeof m.dom==='boolean'&&resultat(m.r))
+   &&Array.isArray(b.matchs)&&b.matchs.length>=1&&b.matchs.length<=4&&b.matchs.every((m,i)=>cles(m,m?.choisi===undefined?['date','adv','dom','r']:['date','adv','dom','r','choisi'])&&date(m.date)&&(i===0||b.matchs[i-1].date<m.date)&&int(m.adv,0,s.clubs.length-1)&&typeof m.dom==='boolean'&&resultat(m.r)&&(m.choisi===undefined||choixValide(s,m.choisi,['def','ecart','charge'])))
    &&Array.isArray(b.joueurs)&&b.joueurs.length<=200&&b.joueurs.every(texte)&&(b.soin===null||date(b.soin));
+ }
+ function choixValide(s,c,k){
+  const club=x=>int(x,0,s.clubs.length-1);
+  return object(c)&&Object.keys(c).length===k.length&&k.every(y=>Object.hasOwn(c,y))&&Array.isArray(c.def)&&c.def.length===2&&club(c.def[0])&&typeof c.def[1]==='boolean'
+   &&int(c.ecart,-1000000,1000000)&&Number.isFinite(c.charge)&&c.charge>=.8&&c.charge<=1.25&&(!k.includes('adv')||club(c.adv)&&typeof c.dom==='boolean');
+ }
+ function prevusValides(s,p){
+  return object(p)&&Object.keys(p).length===3&&int(p.season,1,s.season+1)&&Object.hasOwn(DECISIONS.amicaux.options,p.programme)&&object(p.choix)
+   &&Object.entries(p.choix).every(([i,c])=>/^[0-3]$/.test(i)&&choixValide(s,c,['adv','dom','def','ecart','charge']));
  }
  function validate(s){
   const st=s?.reprise;if(st===undefined)return true;
   const fail=m=>{throw Error('Reprise : '+m+'.');},check=(ok,m)=>{if(!ok)fail(m);};
   // 9 clés avant les décisions de la préparation (16/11/2026), 12 depuis (décisions et éléments « À noter »).
   // Amicaux figés (07/12/2026) : clé `amicaux` en plus des 12, absente tant qu'aucun programme n'est figé.
-  const fige=object(st)&&Object.hasOwn(st,'amicaux'),n=object(st)?Object.keys(st).length-(fige?1:0):0;
+  const fige=object(st)&&Object.hasOwn(st,'amicaux'),prevus=object(st)&&Object.hasOwn(st,'amicauxPrevus'),n=object(st)?Object.keys(st).length-(fige?1:0)-(prevus?1:0):0;
+  if(prevus)check(n===12&&prevusValides(s,st.amicauxPrevus),'amicaux prévus invalides');
   if(fige)check(n===12&&amicauxValides(s,st.amicaux),'amicaux invalides');
   check(n===9&&st.program===undefined&&st.camp===undefined&&st.notes===undefined||n===12&&Array.isArray(st.notes)&&st.notes.length<=NOTE_MAX&&st.notes.every(x=>typeof x==='string'&&/^(retour|amical|stage|recrutement|veille):\d{4}-\d{2}-\d{2}$/.test(x))&&DECISION_KEYS.every(k=>{const v=st[DECISIONS[k].field];return v===null||object(v)&&Object.keys(v).length===2&&typeof v.id==='string'&&Object.hasOwn(DECISIONS[k].options,v.id)&&typeof v.staff==='boolean';}),'décisions de préparation invalides');
   check(object(st)&&st.version===1&&STARTS.includes(st.start)&&(int(st.season,1,s.season)||s.phase==='ended'&&st.season===s.season+1)&&typeof st.auto==='boolean','état invalide');

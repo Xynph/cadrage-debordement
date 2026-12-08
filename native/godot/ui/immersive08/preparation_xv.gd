@@ -344,18 +344,17 @@ func _numero_absent(parent: Control, x: float, centre_y: float, numero: int, i: 
 	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	D.text(rond, 14, 20, str(numero), 17, Charte.IVOIRE, 800, 28, HORIZONTAL_ALIGNMENT_CENTER)
 
-## « Préparer la suite » et « La reprise » : écrans pleins (aucune fenêtre), contenus des vrais ateliers du jeu.
+## « Préparer la suite » : écran plein (« La reprise » a le sien, reprise_ecran.gd) (aucune fenêtre), contenus des vrais ateliers du jeu.
 func _sous_externe(section: Control, sous_page: String) -> float:
 	_retour(section)
-	var titre := "Préparer la suite du club" if sous_page == "planning" else "La reprise"
+	var titre := "Préparer la suite du club"
 	var panneau := _panneau(section, Rect2(0, 66, 2248, 880), titre, "PreparationSub_" + sous_page)
 	var hote := Control.new()
 	hote.name = "PreparationSubHost"
 	hote.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panneau.add_child(hote)
 	D.place(hote, Rect2(20, 66, 2208, 796))
-	if sous_page == "planning": load("res://ui/manager_planning.gd").embed(app, hote)
-	else: load("res://ui/reprise_dialog.gd").embed(app, hote)
+	load("res://ui/manager_planning.gd").embed(app, hote)
 	return 66.0 + 880.0
 
 func _sous_xv(section: Control) -> float:

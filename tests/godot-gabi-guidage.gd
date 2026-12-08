@@ -162,6 +162,11 @@ func run() -> void:
 	await attendre_reaction()
 	check(cle_courante() == "stage" and g.index == 2, "Le guide avance : pas 3 MAINTENANT, le stage (" + cle_courante() + ")")
 	check(reprise_ouverte(), "Pas 3 : on reste sur « La reprise »")
+	# La reprise tient en onglets (08/12/2026) : Gabi montre l'onglet « Stage », un vrai clic l'ouvre.
+	cible_entiere("RepriseOnglet_stage", " (pas 3)")
+	var onglet: Control = app.root_content.find_child("RepriseOnglet_stage", true, false)
+	if onglet != null: await cliquer(rect(onglet).get_center())
+	await create_timer(.8).timeout; await settle()
 	await cible_reprise("stage")
 	await aller("Bureau")
 	check(g.nom_cible == "GabiPremiersPasAction" and g.spot_visible(), "Au Bureau, spot sur le bouton du pas (" + str(g.nom_cible) + ")")
