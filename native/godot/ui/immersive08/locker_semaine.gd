@@ -288,13 +288,15 @@ static func _chiffres(app: Control, canvas: Control, racine: Control, data: Dict
 	D.text(relais, 104, 52, _nom(app, leader), 32, C.IVORY, 700, large)
 	D.text(relais, 104, 82, "RELAIS PRESSENTI ★", 18, C.MUTED, 700, 390)
 	_lien_simple(app, relais, Rect2(0, 0, 516, 100), leader, "LockerLeaderLink")
-	if Link.available(app, "player", leader):
-		var apres := Control.new()
-		apres.name = "LockerLeaderInfo"
-		apres.mouse_filter = Control.MOUSE_FILTER_PASS
-		relais.add_child(apres)
-		D.place(apres, Rect2(104 + large + 4, 24, 34, 34))
-		CarteSurvol.lier_info(app, apres, leader, "squad", Callable(), true)
+	var lien := relais.get_node_or_null("LockerLeaderLink") as Control
+	if lien != null:
+		# Zone du nom, enfant du lien (le clic la traverse vers la fiche) ; le (i) se pose à droite du nom, sans le couvrir.
+		var zone_nom := Control.new()
+		zone_nom.name = "LockerLeaderInfo"
+		zone_nom.mouse_filter = Control.MOUSE_FILTER_PASS
+		lien.add_child(zone_nom)
+		D.place(zone_nom, Rect2(104, 23, large, 34))
+		CarteSurvol.lier_info(app, zone_nom, leader, "squad")
 
 # ---- Le groupe ------------------------------------------------------------------------------------------------------
 
