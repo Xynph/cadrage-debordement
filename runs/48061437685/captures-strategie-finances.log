@@ -1,0 +1,18 @@
+TAP version 13
+# Stratégie · Finances (Godot) : {"controles":460,"failures":[]}
+# Captures : /home/runner/work/_temp/resultats/captures/strategie-finances
+# Subtest: Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 92949.763707
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93419.721631

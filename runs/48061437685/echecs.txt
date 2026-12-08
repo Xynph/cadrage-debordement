@@ -1,0 +1,6 @@
+== suites (4) (code 1)
+FAIL: Cibles d’au moins 24 px en 720p · Sélections · availability · 23.4 px · DispoJour_0 «  »
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FAIL: Cibles d’au moins 24 px en 720p · Sélections · availability · 23.4 px · DispoJour_0 «  »
+::error file=tests/godot-immersive08.cjs::Godot : ECHEC (1), durée 219 s, limite 600s
