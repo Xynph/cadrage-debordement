@@ -90,6 +90,8 @@ budget() {
     # Amicaux confiés au staff (07/12/2026) : carrière jusqu'à fin août, trois amicaux et reprise du journal coupé : 97 s en
     # local, coupé au délai par défaut (180 s) sur runner chargé.
     tests/amicaux-staff.cjs) echo 600s ;;
+    # Archives détaillées (08/12/2026) : six fins de saison Monde (scores posés) et un journal court : 231 s en local.
+    tests/archives.cjs) echo 900s ;;
     # Réputation du sélectionneur sans club (07/12/2026) : trois carrières jusqu'à début septembre, 170 s en local.
     tests/selections-reputation.cjs) echo 600s ;;
     tests/native-nationale-reduced-bench.cjs|tests/godot-roster-foundation.cjs) echo 300s ;;

@@ -113,8 +113,9 @@ func verifier_archives(juillet: Dictionary) -> void:
 	var promu: Dictionary = nationale.rows[0]
 	saison.archives = {"seasons": [{"season": 1, "movement": {"promoted": [saison.club.id]},
 		"nationale": {"movement": {"nationaleBoundary": {"promoted": [promu.id]}}}}]}
-	var app := construire(saison, "elite", "league", true)
-	var carnet := app.find_child("CompetitionArchivesPage", true, false)
+	# Archives « La courbe des saisons » (08/12/2026) : les mouvements de la saison se lisent sous la division montrée.
+	var app := construire(saison, "accession", "league", true)
+	var carnet := app.find_child("SeasonArchives", true, false)
 	verifier(texte_affiche(carnet, "Montée en %s · %s" % [Club.competition_name("accession", saison), G.club_name(promu)]),
 		"La montée depuis la Nationale figure dans la saison archivée")
 	app.free()

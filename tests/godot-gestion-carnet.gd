@@ -148,7 +148,8 @@ func run() -> void:
 	app._navigate("Classements");await settle()
 	check(named(app,"OpenArchives") is Button,"Archives accessibles depuis les classements")
 	await activate(named(app,"OpenArchives"))
-	check(texts(named(app,"SeasonArchives")).contains("Aucune saison archivée"),"Nouvelle carrière : état vide explicite")
+	# « La courbe des saisons » (08/12/2026) : à vide, la saison en cours vit et les suivantes sont des fantômes.
+	check(named(app,"ArchiveEnCours")!=null and named(app,"ArchiveFantome_1")!=null,"Nouvelle carrière : saison en cours et saisons fantômes")
 	app._clear_dialogs();await settle()
 	var before:Dictionary=await state()
 	var filename:String=str(app.model.meta.dataDir).path_join("donnees.json")
@@ -353,7 +354,8 @@ func real_market_and_archives() -> void:
 	app._navigate("Classements");await settle()
 	await activate(named(app,"OpenArchives"))
 	var names:String=texts(named(app,"SeasonArchives"))
-	check(names.contains("SAISON 2026-2027") and names.contains("rang") and names.contains("Montées"),"Archive réelle S2 : saison, rang et mouvements visibles")
+	# Ancienne sauvegarde (archive sans détail) : la saison, son rang sur la courbe, son classement final.
+	check(names.contains("2026-27") and named(app,"ArchiveRang_1")!=null and names.contains("CLASSEMENT FINAL 2026-2027"),"Archive réelle S2 : saison, rang et classement visibles")
 	await capture("archives-reelles-s2")
 	app._clear_dialogs();await settle()
 	var original:Dictionary=app.model.duplicate(true)

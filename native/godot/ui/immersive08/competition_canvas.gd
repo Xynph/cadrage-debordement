@@ -173,7 +173,7 @@ func _sous_page() -> bool:
 	elif kind != "archives":
 		app.management_ui.erase("competition_page")
 		return false
-	var back := _lien(self, Rect2(0, 8, 460, 40), "← Retour au classement", _fermer_page, "CompetitionPageBack", 21)
+	var back := _lien(self, Rect2(0, 8, 460 if kind != "archives" else 200, 40), "← Retour au classement" if kind != "archives" else "← Classement", _fermer_page, "CompetitionPageBack", 21)
 	back.tooltip_text = "Retour · Échap"
 	D.line(self, Vector2(0, 62), Vector2(WIDTH, 62), Charte.FILET)
 	if kind == "archives":
@@ -187,76 +187,9 @@ func _titre_page(texte: String) -> void:
 	title.add_theme_font_override("font", Charte.TITRE_FICHE)
 	title.name = "CompetitionPageTitle"
 
+## « La courbe des saisons » (maquette B choisie par Léo, 07/12/2026) : competition_archives.gd.
 func _page_archives() -> void:
-	_titre_page("Le carnet des saisons")
-	var panel := D.rect(self, Rect2(0, 140, LEFT, 1000), Charte.PANNEAU, Charte.RAYON_PANNEAU)
-	panel.name = "CompetitionArchivesPage"
-	var content := C.v(10)
-	content.name = "SeasonArchives"
-	panel.add_child(content)
-	D.place(content, Rect2(32, 24, LEFT - 64, 940))
-	var seasons: Array = app.model.get("archives", {}).get("seasons", []).duplicate()
-	seasons.reverse()
-	var world: GDScript = World
-	if seasons.is_empty():
-		content.add_child(C.wrap("Aucune saison archivée", 22, C.MUTED))
-	var lines := 1
-	for year: Dictionary in seasons:
-		var heading := C.label("SAISON " + G.season_label(year.season), 30, C.IVORY, true, 800)
-		heading.add_theme_font_override("font", Charte.TITRE_GRAS)
-		heading.name = "SeasonArchiveHeading_" + G.n(year.season)
-		content.add_child(heading)
-		for winner: Dictionary in Club.archive_titles(year):
-			_ligne_archive(content, "Champion %s : %s" % [Club.competition_name(winner.leagueId, app.model), Club._archive_club(app, winner.clubId)], winner.clubId, 22, C.IVORY)
-		var standings: Dictionary = year.get("standings", {})
-		for league_id: Variant in standings.keys():
-			var ranks: Array = standings.get(league_id, [])
-			var position := ranks.find(own.get("id"))
-			if position >= 0: _ligne_archive(content, "Ton club · %s · %s sur %d en phase régulière" % [Club.competition_name(str(league_id), app.model), _ordinal(position + 1), ranks.size()], null, 20, C.IVORY)
-		for pair: Array in [["promoted", "Montées" if year.get("movement", {}).get("promoted", []).size() > 1 else "Montée"], ["relegated", "Descentes" if year.get("movement", {}).get("relegated", []).size() > 1 else "Descente"]]:
-			var moved: Array = year.get("movement", {}).get(pair[0], [])
-			if moved.is_empty(): continue
-			var names := PackedStringArray()
-			for id: Variant in moved: names.append(Club._archive_club(app, id))
-			_ligne_archive(content, pair[1] + " · " + ", ".join(names), moved[0] if moved.size() == 1 else null, 20, C.MUTED)
-		for line: String in NationaleArchive.movement_lines(app, year): _ligne_archive(content, line, null, 20, C.MUTED)
-		for barrage: Dictionary in world.japan_barrages(year):
-			for line: String in world.japan_lines(app, barrage): _ligne_archive(content, line, null, 20, C.MUTED)
-		content.add_child(C.rule())
-	# Hauteur du panneau : estimée ligne par ligne (titre de saison, ligne, filet), sans grand vide sous une page courte.
-	var estimate := 48.0
-	for child: Node in content.get_children():
-		estimate += 14.0 if child is HSeparator else 52.0 if str(child.name).begins_with("SeasonArchiveHeading_") else 38.0
-	lines = int(estimate)
-	var height := maxf(180.0, float(lines))
-	panel.size.y = C.px(height)
-	content.size.y = C.px(height - 60)
-	content_bottom = 160.0 + height
-
-## Une ligne du carnet ; quand elle cite un seul club connu, toute la ligne ouvre sa fiche (flèche et soulignement au survol).
-func _ligne_archive(parent: Control, text: String, club_id: Variant, size: int, tint: Color) -> void:
-	var linked := club_id != null and target_available(app, "club", str(club_id))
-	var label := C.wrap(text + ("  →" if linked else ""), size, tint)
-	parent.add_child(label)
-	if not linked: return
-	var area := Button.new()
-	# Identifiant entier (le JSON livre « 12.0 », et le point est interdit dans un nom de nœud).
-	area.name = "SeasonArchiveClub_" + (str(int(club_id)) if club_id is float or club_id is int else str(club_id).validate_node_name())
-	area.flat = true
-	area.set_meta("immersive_style_applied", true)
-	for look in ["normal", "hover", "pressed", "focus"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Charte.PANNEAU_3 if look == "hover" else Color(0, 0, 0, 0)
-		style.set_corner_radius_all(Charte.RAYON_PETIT)
-		if look == "focus":
-			style.border_color = Charte.IVOIRE
-			style.border_width_bottom = maxi(2, C.px(2))
-		area.add_theme_stylebox_override(look, style)
-	area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	label.add_child(area)
-	area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	area.show_behind_parent = true
-	Link.bind(area, app, {"kind":"club", "id":str(club_id)}, "Ouvrir le club · " + Club._archive_club(app, club_id))
+	content_bottom = load("res://ui/immersive08/competition_archives.gd").construire(self)
 
 func _page_rencontre(fixture: Dictionary) -> void:
 	var competition_id := _competition_id(fixture)

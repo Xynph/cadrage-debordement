@@ -239,6 +239,30 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   }
  }
  const nextPartition=previous=>Object.fromEntries(IDS.map(id=>[id,(previous.nationale?.movement?.[id]||previous.movement?.[id]||previous.japan?.movement?.[id]||previous.leagues[id].members).slice()]));
+ // Détail de la saison close (écran Compétitions › Archives, 08/12/2026), champ facultatif `detail` de l'archive :
+ // `tables` : lignes finales de chaque championnat dans l'ordre de `standings` [points, V, N, D, pf, pa, bonus] ;
+ // `ko` : rencontres hors championnat et hors poules de la saison (phases finales, barrages, coupes), dans l'ordre joué,
+ // [compétition, phase, recevant, visiteur, score recevant, score visiteur, vainqueur|null]. Une ligne de journal
+ // sans la marque `archivesDetaillees` (worker.cjs) clôt la saison comme avant, sans détail. Le relevé compact
+ // (annualResults, au-delà de 15 saisons) ne le garde pas.
+ const ARCHIVE_ROW=['points','won','drawn','lost','pf','pa','bonus'];
+ function archiveDetail(s,tables){
+  const season=s.season-1,ko=[];
+  for(const r of s.history){
+   if(r.season!==season||typeof r.competitionId!=='string'||typeof r.phase!=='string'||r.phase==='league'||r.phase==='pool')continue;
+   if(!Array.isArray(r.pair)||r.pair.length!==2||!Array.isArray(r.score)||r.score.length!==2)continue;
+   ko.push([r.competitionId,r.phase,r.pair[0],r.pair[1],r.score[0],r.score[1],r.pair.includes(r.winner)?r.winner:null]);
+  }
+  return {tables:Object.fromEntries(IDS.map(id=>[id,tables[id].map(r=>ARCHIVE_ROW.map(k=>r[k]))])),ko};
+ }
+ function validArchiveDetail(y){
+  const d=y.detail,V=CDWorldValidation;
+  if(!d||!V.keys(d,['tables','ko'])||!V.keys(d.tables,IDS)||!saveArray(d.ko,400))return false;
+  const row=x=>Array.isArray(x)&&x.length===ARCHIVE_ROW.length&&x.every((v,i)=>Number.isSafeInteger(v)&&(i===0||v>=0)&&Math.abs(v)<=100000);
+  const club=v=>saveInt(v,0,REG.clubs.length-1);
+  return IDS.every(id=>saveArray(d.tables[id],60)&&d.tables[id].length===y.standings[id].length&&d.tables[id].every(row))&&
+   d.ko.every(k=>Array.isArray(k)&&k.length===7&&typeof k[0]==='string'&&k[0].length<=40&&typeof k[1]==='string'&&k[1].length<=40&&club(k[2])&&club(k[3])&&saveInt(k[4],0,500)&&saveInt(k[5],0,500)&&(k[6]===null||k[6]===k[2]||k[6]===k[3]));
+ }
  function annualResult(y){
   return {
    season:y.season,standings:y.standings,
@@ -251,6 +275,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   const previousTables=initial?{}:Object.fromEntries(IDS.map(id=>[id,rows(s,id,s.season-1)]));
   const priorChallengeDraw=previous?.qualification?.challengeDrawPolicy?{policy:previous.qualification.challengeDrawPolicy,startSeason:previous.qualification.challengeDrawStartSeason,order:previous.qualification.drawOrders.challenge}:null;
   const yearbook=initial?[]:previous.yearbook.concat({season:s.season-1,...(priorChallengeDraw?{challengeDraw:copy(priorChallengeDraw)}:{}),standings:Object.fromEntries(IDS.map(id=>[id,previousTables[id].map(c=>c.clubId)])),champions:Object.fromEntries(IDS.map(id=>[id,previous.leagues[id].champion])),finalists:Object.fromEntries(IDS.map(id=>[id,previous.leagues[id].finalist])),movement:copy(previous.movement),europe:copy(previous.europe||{}),draws:copy(previous.draws),...(JP?{japan:{...copy(previous.japan),members:Object.fromEntries(JP.leagues.map(id=>[id,previous.leagues[id].members.slice()]))}}:{}),...(N?{nationale:{...copy(previous.nationale),members:frenchMembers(previous)}}:{}),...(CH?{champ:champBoundary()}: {})});
+  if(!initial&&globalThis.nativeAncienArchives!==true)yearbook.at(-1).detail=archiveDetail(s,previousTables);
   // Seul le résultat sportif de l'année sortante rejoint le relevé compact.
   const annualResults=yearbook.length>DETAILED_SEASONS?(previous.annualResults||[]).concat(annualResult(yearbook.shift())):previous?.annualResults;
   const annual=initial?null:annualEurope(s,previous,partition,previousTables);
@@ -809,7 +834,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   }
   let prior=null;
   for(const [i,y]of w.yearbook.entries()){
-   check(V.keys(y,['season','standings','champions','finalists','movement','europe','draws',...(y?.challengeDraw===undefined?[]:['challengeDraw']),...(JP?['japan']:[]),...(N?['nationale']:[]),...(CH?['champ']:[])])&&y.season===s.season-w.yearbook.length+i&&V.keys(y.standings,IDS)&&V.keys(y.champions,IDS)&&V.keys(y.finalists,IDS),'archive de saison invalide.');
+   check(V.keys(y,['season','standings','champions','finalists','movement','europe','draws',...(y?.challengeDraw===undefined?[]:['challengeDraw']),...(y?.detail===undefined?[]:['detail']),...(JP?['japan']:[]),...(N?['nationale']:[]),...(CH?['champ']:[])])&&y.season===s.season-w.yearbook.length+i&&V.keys(y.standings,IDS)&&V.keys(y.champions,IDS)&&V.keys(y.finalists,IDS),'archive de saison invalide.');
+   check(y.detail===undefined||validArchiveDetail(y),'détail de saison archivée invalide.');
    if(CH){
     check(eq(y.champ,champBoundary()),'frontières de la Division d’accession anglaise archivées modifiées.');
     const seeds=y.standings.champ?.slice(0,6);
