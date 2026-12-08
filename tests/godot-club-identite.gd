@@ -295,6 +295,18 @@ func entree() -> void:
 	check(str(app.management_ui.get(Entry.CREATION_STEP)) == "club_cree" and node("ClubCreeForm") != null, "« Dessiner mon club » ouvre l'Identité · " + contexte)
 	check((node("ClubCreeId_nom") as LineEdit).text == "Morvelle XV" and int(etat().clubId) == int(cible.id) and node("ClubCreeClub_%d" % int(cible.id)) != null and node("ClubCreeClub_%d" % int(cible.id)).get_meta("choisi"), "Nom saisi et place déjà choisie · " + contexte)
 	await shot("identite-depuis-porte")
+	# Place changée dans l'Identité puis « ← Club » : la porte garde la nouvelle place.
+	var autre: Dictionary = lignes[mini(4, lignes.size() - 1)].get_meta("club") if is_instance_valid(lignes[0]) else {}
+	if autre.is_empty():
+		for c: Dictionary in Onglet.liste(app):
+			if int(c.id) != int(cible.id): autre = c
+	(node("ClubCreeClub_%d" % int(autre.id)) as Button).pressed.emit()
+	await settle(10)
+	await clic("ClubCreeRetour")
+	var carte := node("CreationPorteCarte").find_child("CreationPorteCarteNom", true, false) as Label if node("CreationPorteCarte") != null else null
+	check(int(etat().clubId) == int(autre.id) and (node("CreationPorteCarte").find_child("CreationPorteCarteNom", true, false) as Label).text == G.club_name(autre).to_upper(), "Place changée dans l'Identité gardée après « ← Club » (%d, état %d, carte %s) · %s" % [int(autre.id), int(etat().clubId), carte.text if carte != null else "—", contexte])
+	cible = autre
+	await clic("CreationPorteDessiner")
 	for s: Array in SAISIE.slice(1): await taper("ClubCreeId_" + s[0], s[1])
 	if await clic("ClubCreeOnglet_blason"): await clic("ClubCreeForme_moderne")
 	if await clic("ClubCreeOnglet_maillots"): check(node("ClubCreeForm") == null, "Onglet Maillots ouvert · " + contexte)
@@ -304,6 +316,15 @@ func entree() -> void:
 	check(str(app.management_ui.get(Entry.CREATION_STEP)) == "carriere" and node("CreationStart") != null, "« Fonder » mène à l'étape Carrière · " + contexte)
 	var titre := node("CreationClubTitle") as Label
 	check(titre != null and titre.text == "MORVELLE XV", "Étape Carrière au nom du club créé (%s) · %s" % [titre.text if titre != null else "—", contexte])
+	# Un défi choisi à la porte Reprendre n'est jamais affiché sur le club créé.
+	var Defis: GDScript = load("res://ui/creation_options/defis.gd")
+	app.management_ui[Defis.CACHE] = [{"id": "essai", "titre": "Essai", "accroche": "", "clubs": [{"club": int(cible.id), "objectif": "Maintien", "niveau": "Abordable", "difficulte": 1, "rang": 1, "raison": ""}]}]
+	app.management_ui[Defis.CHOIX] = {"id": "essai", "club": int(cible.id)}
+	app._render()
+	await settle(10)
+	var fantomes: Array = node("CreationPresidentWord").find_children("*", "Label", true, false).filter(func(l: Node): return (l as Label).text.to_lower().begins_with("défi"))
+	check(not Defis.choix(app, int(cible.id)).is_empty() and fantomes.is_empty(), "Aucun défi affiché pour le club créé (%s) · %s" % [str(node("CreationPresidentWord").find_children("*", "Label", true, false).map(func(l: Node): return (l as Label).text)), contexte])
+	app.management_ui.erase(Defis.CHOIX)
 	# Aller-retour par la porte Reprendre : le brouillon reste.
 	await clic("CreationBackToClubs")
 	await clic("CreationPorte_reprendre")

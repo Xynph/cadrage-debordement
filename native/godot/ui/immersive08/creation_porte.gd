@@ -274,8 +274,15 @@ static func _chiffres(app: Control, selected: Dictionary) -> Control:
 		var valeur: Label = _lignes()._t(str(c[2]), 36, c[3] if str(c[2]) != "—" else Charte.IVOIRE_3, 800)
 		valeur.name = "Valeur"
 		valeur.add_theme_font_override("font", Charte.TITRE_EXTRA)
-		valeur.clip_text = true
-		valeur.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		if c[0] == "rival":
+			# Un rival sans ville porte un nom long : deux lignes plus petites plutôt qu'une coupe.
+			if str(c[2]).length() > 10:
+				valeur.add_theme_font_size_override("font_size", C.font_px(26))
+				valeur.add_theme_constant_override("line_spacing", -C.px(4))
+			valeur.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		else:
+			valeur.clip_text = true
+			valeur.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		bloc.add_child(valeur)
 	return rang
 

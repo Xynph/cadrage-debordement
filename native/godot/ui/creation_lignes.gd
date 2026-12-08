@@ -760,7 +760,7 @@ static func _bloc_president(app: Control, parent: Node, selected: Dictionary, da
 		n.name = "CreationPresidentName"
 		noms.add_child(n)
 	noms.add_child(_caps("Président", 14))
-	var defi := Defis.choix(app, int(selected.get("id", -1)))
+	var defi := Defis.choix(app, int(selected.get("id", -1))) if _canvas().Porte.champ(app, int(selected.get("id", -1)), "club").is_empty() else {}
 	var but := str(defi.objectif) if not defi.is_empty() else str(selected.get("goal", "")).strip_edges()
 	if not but.is_empty():
 		# Objectif du conseil en pastille (mot seul, couleur de l'exigence).
