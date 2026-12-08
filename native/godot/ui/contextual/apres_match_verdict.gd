@@ -1,99 +1,37 @@
 extends "res://ui/contextual/apres_match_bandeau.gd"
-## Après-match (apres_match.gd), morceau : colonne de gauche : « Pourquoi », fil du score, Gabi, sous-page « Voir plus ».
-## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← apres_match.gd.
+## Après-match (apres_match.gd), morceau : colonne de droite, haut : notes (3 meilleurs, 3 moins bons, lien vers les 23
+## notes), chantier de Gabi en une puce et leviers du « pourquoi » du moteur sans statistique ; sous-page « le match en
+## détail » (statistiques, notes de ton XV, journal) ; relevé de touche et créneau d'atelier.
+## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← bilan ← classement ← apres_match.gd.
 
 const AgendaTouche = preload("res://ui/immersive08/calendar_agenda.gd")
+
+## Cibles déjà posées par un bouton de l'écran (un levier du « pourquoi » n'est pas répété chez Gabi).
+var _cibles_posees: Array = []
 
 ## Écran et libellé du lien d'un levier : la section où l'on agit (composition, consignes du plan de jeu, entraînement
 ## de la discipline, condition dans l'effectif, préparation), sinon la route du moteur. {} sans destination.
 static func cible_levier(raison: Dictionary) -> Dictionary:
 	match str(raison.get("levier", "")):
-		"composition": return {"cible": {"kind": "menu", "route": "Composition"}, "libelle": "Revoir la composition"}
-		"tactique": return {"cible": {"kind": "menu", "route": "Plan de jeu"}, "libelle": "Ajuster les consignes"}
-		"discipline": return {"cible": {"kind": "training", "id": "team"}, "libelle": "Travailler à l’entraînement"}
-		"condition": return {"cible": {"kind": "menu", "route": "Effectif"}, "libelle": "Voir la condition"}
+		"composition": return {"cible": {"kind": "menu", "route": "Composition"}, "libelle": "Composition"}
+		"tactique": return {"cible": {"kind": "menu", "route": "Plan de jeu"}, "libelle": "Consignes"}
+		"discipline": return {"cible": {"kind": "training", "id": "team"}, "libelle": "Entraînement"}
+		"condition": return {"cible": {"kind": "menu", "route": "Effectif"}, "libelle": "Condition"}
 		"preparation": return {"cible": {"kind": "menu", "route": "Préparation"}, "libelle": "Préparer la semaine"}
 	var route := str(raison.get("route", ""))
 	if route.is_empty(): return {}
-	return {"cible": {"kind": "menu", "route": route}, "libelle": str(raison.get("action", "Ouvrir " + route))}
+	return {"cible": {"kind": "menu", "route": route}, "libelle": str(raison.get("action", route))}
 
-## « Pourquoi on a gagné / perdu / ce nul » : trois raisons au plus, du moteur (match-pourquoi.cjs), chacune avec
-## son sens (▲ point fort, ▼ à corriger : forme et mot) et le lien vers l'écran de son levier.
-func _pourquoi(parent: VBoxContainer) -> void:
-	var titre_ligne := _h(16)
-	parent.add_child(titre_ligne)
-	var intitule: String = {"victoire": "Pourquoi on a gagné", "defaite": "Pourquoi on a perdu", "nul": "Pourquoi ce nul"}.get(issue(), "Pourquoi ce résultat")
-	var decision: Variant = _live().get("decision")
-	if decision is Dictionary and not str(decision.get("motif", "")).is_empty():
-		# « Qualification / Élimination » seulement pour un tour qui mène au suivant ; une finale ou un barrage de division se gagne ou se perd.
-		var tour: bool = str(_fixture().get("phase", "")) in ["barrage", "r16", "quarter", "elimination", "semi"]
-		var mot := "Qualification" if tour else "Victoire"
-		if issue() != "victoire": mot = "Élimination" if tour else "Défaite"
-		intitule = mot + " " + str(decision.motif)
-	var titre := _texte(intitule.to_upper(), 28, Charte.IVOIRE, Charte.TITRE_EXTRA)
-	titre.name = "ApresMatchPourquoiTitre"
-	titre_ligne.add_child(titre)
+func _raisons() -> Array:
 	var bloc: Variant = _direct().get("pourquoi")
-	var raisons: Array = bloc.get("raisons", []) if bloc is Dictionary and bloc.get("raisons") is Array else []
-	var cadre := _panneau(Charte.PANNEAU, 0, 0)
-	parent.add_child(cadre)
-	var liste := _v(0)
-	cadre.add_child(liste)
-	var serre := _e < 0.8
-	var n := 0
-	for raison: Variant in raisons:
-		if not raison is Dictionary: continue
-		n += 1
-		var ligne := PanelContainer.new()
-		ligne.name = "ApresMatchRaison%d" % int(raison.get("rang", n))
-		var style := _fond(Color(0, 0, 0, 0), 20, 8 if serre else 26)
-		style.border_width_top = 1
-		style.border_color = MenuJoueur.teinte_bloc(Charte.FILET)
-		ligne.add_theme_stylebox_override("panel", style)
-		liste.add_child(ligne)
-		var r := _h(14)
-		ligne.add_child(r)
-		var rang := _texte(str(int(raison.get("rang", n))), 34, Charte.IVOIRE_3, Charte.TITRE_EXTRA)
-		rang.custom_minimum_size.x = _d(36)
-		r.add_child(rang)
-		var negatif := str(raison.get("sens", "")) == "negatif"
-		var sens := _h(6)
-		sens.custom_minimum_size.x = _d(128)
-		# « À corriger » : triangle au contour doré, mot en crème (un seul aplat doré par écran : Valider le résultat).
-		var fleche := _triangle(not negatif, Charte.PANNEAU if negatif else Charte.IVOIRE) as Trace
-		if negatif: fleche.bord = Charte.D
-		sens.add_child(fleche)
-		var mot_sens := _texte("À CORRIGER" if negatif else "POINT FORT", 13, Charte.IVOIRE, Charte.TITRE)
-		mot_sens.name = "Sens"
-		sens.add_child(mot_sens)
-		r.add_child(sens)
-		var levier := _texte(str(raison.get("levierLabel", "")).to_upper(), 15, Charte.IVOIRE, Charte.TITRE_GRAS)
-		levier.custom_minimum_size.x = _d(112)
-		r.add_child(levier)
-		var texte := _texte(str(raison.get("texte", "")), 16, Charte.IVOIRE, Charte.TEXTE, true)
-		C.fill(texte)
-		r.add_child(texte)
-		var levier_cible := cible_levier(raison)
-		var action := Control.new()
-		if not levier_cible.is_empty():
-			action = _lien(str(levier_cible.libelle) + " →", levier_cible.cible, 14, true)
-			action.name = "ApresMatchLevier_" + str(raison.get("levier", ""))
-			(action as Button).alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		action.custom_minimum_size.x = _d(200)
-		action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		r.add_child(action)
-	if n == 0:
-		var vide := _texte("Match trop équilibré : aucune cause nette", 16, Charte.IVOIRE_2, Charte.TEXTE, true)
-		vide.name = "ApresMatchSansRaison"
-		var m := MarginContainer.new()
-		for bord: String in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + bord, _d(20))
-		m.add_child(vide)
-		liste.add_child(m)
-	var plus := _lien("Voir plus : statistiques, notes, journal →", {"kind": "detail", "ouvert": true}, 15, true)
-	plus.name = "ApresMatchVoirPlus"
-	plus.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	parent.add_child(plus)
-	_touche(parent)
+	return bloc.get("raisons", []) if bloc is Dictionary and bloc.get("raisons") is Array else []
+
+## Lignes de statistiques comparées : celles du direct montré (feuille du match comprise), sinon celles du moteur.
+func _lignes_stats() -> Array:
+	var montrees: Variant = _direct().get("statsRows")
+	if montrees is Array and not (montrees as Array).is_empty(): return montrees
+	var brutes: Variant = _live().get("statsRows")
+	return brutes if brutes is Array else []
 
 ## Le relevé strict existe seulement sur les rencontres du manager enregistrées avec le compteur de lancers.
 static func releve_touche(stats: Variant) -> Dictionary:
@@ -187,78 +125,22 @@ func _creneau_touche(planning: Dictionary, date: String) -> Dictionary:
 		if secours.is_empty(): secours = cible
 	return secours
 
-func _touche(parent: VBoxContainer) -> void:
-	var bilan := bilan_touche()
-	if bilan.is_empty(): return
-	var cadre := _panneau(Charte.PANNEAU, 16, 8)
-	cadre.name = "ApresMatchTouche"
-	parent.add_child(cadre)
-	var col := _v(3)
-	cadre.add_child(col)
-	var compte: Dictionary = bilan.actuel
-	var titre := "Touche · données de lancer indisponibles"
-	if not compte.is_empty():
-		titre = "Touche · aucun lancer joué par notre équipe" if compte.lancers == 0 else "Touche · %d/%d ballons conservés sur nos lancers" % [compte.gardes, compte.lancers]
-	var legende := "Alignements joués. Hors remises rapides, lancers adverses et phases arrêtées avant le lancer."
-	if int(compte.get("lancers", 0)) in range(1, 10): legende += " Échantillon court."
-	var haut := _texte(titre, 16, Charte.IVOIRE, Charte.TITRE_GRAS, true)
-	haut.name = "ApresMatchToucheMesure"
-	col.add_child(haut)
-	col.add_child(_texte(legende, 13, Charte.IVOIRE_2, Charte.TEXTE, true))
+## Infobulle du bouton « Atelier touche » : le relevé de nos lancers et le suivi de l'atelier, en chiffres.
+func info_touche(bilan: Dictionary) -> String:
+	if bilan.is_empty(): return ""
+	var compte: Dictionary = bilan.get("actuel", {})
+	var lignes: Array[String] = []
+	if compte.is_empty(): lignes.append("Touche · données de lancer indisponibles")
+	elif int(compte.lancers) == 0: lignes.append("Touche · aucun lancer joué par notre équipe")
+	else: lignes.append("Touche · %d/%d ballons conservés sur nos lancers" % [compte.gardes, compte.lancers])
 	if bilan.has("atelier"):
 		var date := str(bilan.atelier)
-		var message := "Atelier touche au programme du %s/%s/%s." % [date.substr(8), date.substr(5, 2), date.substr(0, 4)]
+		var ligne := "Atelier touche · %s/%s/%s" % [date.substr(8), date.substr(5, 2), date.substr(0, 4)]
 		if not bool(bilan.get("prevu", false)):
-			message += " Depuis · %d/%d matchs renseignés" % [bilan.mesures, bilan.matchs]
-			if bilan.lancers > 0: message += ", %d/%d ballons conservés sur nos lancers" % [bilan.gardes, bilan.lancers]
-			message += ". Recul limité."
-		col.add_child(_texte(message, 14, Charte.IVOIRE_2, Charte.TEXTE, true))
-	if bilan.has("cible"):
-		var action := _lien("Préparer un atelier touche →", bilan.cible, 15, true)
-		action.name = "ApresMatchAtelierTouche"
-		action.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		col.add_child(action)
-
-## Fil du score : chaque essai et coup de pied réussi (`direct.marques`), sigle du club, minute, auteur, score.
-func _fil_du_score(parent: VBoxContainer) -> void:
-	var marques: Variant = _direct().get("marques")
-	if not marques is Array or marques.is_empty(): return
-	var cadre := _panneau(Charte.PANNEAU, 16, 10)
-	cadre.name = "ApresMatchFil"
-	_fil_cadre = cadre
-	parent.add_child(cadre)
-	var col := _v(4)
-	cadre.add_child(col)
-	col.add_child(_texte("FIL DU SCORE", 12, Charte.IVOIRE_2, Charte.TITRE))
-	var flux := HFlowContainer.new()
-	flux.add_theme_constant_override("h_separation", _d(18))
-	flux.add_theme_constant_override("v_separation", _d(4))
-	col.add_child(flux)
-	_fil_flux = flux
-	var equipes: Array = _live().get("teams", [])
-	for m: Variant in marques:
-		if not m is Dictionary: continue
-		var cote := int(m.get("equipe", -1))
-		var club: Dictionary = equipes[cote] if cote >= 0 and cote < equipes.size() and equipes[cote] is Dictionary else {}
-		var item := _h(6)
-		item.name = "ApresMatchMarque"
-		item.tooltip_text = str(m.get("texte", ""))
-		item.mouse_filter = Control.MOUSE_FILTER_PASS
-		item.add_child(_sigle(club, 28, 20, 12))
-		item.add_child(_texte(str(m.get("horloge", m.get("minute", ""))).trim_suffix("′").trim_suffix("'") + "′", 15, Charte.IVOIRE, Charte.TITRE_GRAS))
-		var nature := nature_marque(m, _e < 0.8 or _fil_court)
-		var mot := _texte(nature, 12, Charte.IVOIRE_2, Charte.TITRE)
-		mot.name = "Nature"
-		item.add_child(mot)
-		var nom := str(m.get("nom", ""))
-		if not nom.is_empty(): item.add_child(_lien_joueur(str(m.get("joueur", "")), nom, cote, 13))
-		var buteur: Variant = m.get("buteur")
-		if buteur is Dictionary and not str(buteur.get("nom", "")).is_empty():
-			item.add_child(_texte("transf.", 12, Charte.IVOIRE_2))
-			item.add_child(_lien_joueur(str(buteur.get("joueur", "")), str(buteur.nom), cote, 13))
-		var s: Variant = m.get("score")
-		if s is Array and s.size() == 2: item.add_child(_texte("%d–%d" % [int(s[0]), int(s[1])], 13, Charte.IVOIRE_2))
-		flux.add_child(item)
+			ligne += " · depuis : %d/%d matchs renseignés" % [bilan.mesures, bilan.matchs]
+			if bilan.lancers > 0: ligne += ", %d/%d ballons conservés" % [bilan.gardes, bilan.lancers]
+		lignes.append(ligne)
+	return "\n".join(PackedStringArray(lignes))
 
 ## Mot écrit d'une marque : « ESSAI », « ESSAI TRANSFORMÉ », « ESSAI DE PÉNALITÉ », « PÉNALITÉ », « DROP » (moteur : `nature`).
 ## `court` (petites hauteurs) : « ESSAI TR. », « ESSAI PÉN. », « PÉN. ».
@@ -299,15 +181,13 @@ func _phrase_gabi_phase() -> String:
 			return "Le barrage est terminé."
 	return ""
 
-## Gabi tire le verdict de la phase, ou les enseignements d'un match de championnat.
+## Gabi tire le verdict de la phase, ou les enseignements d'un match de championnat (phrase entière, en infobulle).
 func phrase_gabi() -> String:
 	var verdict := _phrase_gabi_phase()
 	if not verdict.is_empty(): return verdict
-	var bloc: Variant = _direct().get("pourquoi")
-	var raisons: Array = bloc.get("raisons", []) if bloc is Dictionary and bloc.get("raisons") is Array else []
 	var negatif := {}
 	var positif := {}
-	for r: Variant in raisons:
+	for r: Variant in _raisons():
 		if not r is Dictionary: continue
 		if str(r.get("sens", "")) == "negatif" and negatif.is_empty(): negatif = r
 		if str(r.get("sens", "")) != "negatif" and positif.is_empty(): positif = r
@@ -335,15 +215,153 @@ func phrase_gabi() -> String:
 	if morceaux.is_empty(): morceaux.append("Rien d’alarmant dans les chiffres : on garde cette base pour la semaine.")
 	return " ".join(PackedStringArray(morceaux))
 
+## Chantier de Gabi en une puce : le verdict d'une phase finale, sinon le levier à corriger, sinon celui à garder.
+func puce_gabi() -> String:
+	var verdict := _phrase_gabi_phase()
+	if not verdict.is_empty(): return verdict
+	var garder := ""
+	for r: Variant in _raisons():
+		if not r is Dictionary or str(r.get("levierLabel", "")).is_empty(): continue
+		if str(r.get("sens", "")) == "negatif": return "Chantier : " + str(r.levierLabel).to_lower()
+		if garder.is_empty(): garder = str(r.levierLabel).to_lower()
+	return ("À garder : " + garder) if not garder.is_empty() else "Rien d’alarmant"
+
+## Notes de notre camp (joueurs de l'effectif), de la meilleure à la moins bonne : [[id, note], …].
+func notes_xv() -> Array:
+	var lignes: Array = []
+	var donnees: Variant = _direct().get("notes")
+	if donnees is Dictionary:
+		for id: Variant in donnees:
+			var n: Variant = donnees[id]
+			if n is Dictionary and int(n.get("cote", _camp())) == _camp() and _dans_effectif(str(id)) and (n.get("note") is float or n.get("note") is int):
+				lignes.append([str(id), float(n.note)])
+	lignes.sort_custom(func(a: Array, b: Array): return a[1] > b[1] or (a[1] == b[1] and a[0] < b[0]))
+	return lignes
+
+func _joueur(id: String) -> Dictionary:
+	for p: Variant in model.get("squad", []):
+		if p is Dictionary and str(p.get("id", "")) == id: return p
+	return {}
+
+## Nom de famille en capitales (« Finn BUSH » → « BUSH », « T. Harlow » → « HARLOW »).
+static func famille(nom: String) -> String:
+	var mots := nom.strip_edges().split(" ", false)
+	if mots.is_empty(): return ""
+	var majuscules: Array[String] = []
+	for m: String in mots:
+		if m == m.to_upper() and m.to_lower() != m and not m.ends_with("."): majuscules.append(m)
+	return (" ".join(PackedStringArray(majuscules)) if not majuscules.is_empty() else mots[mots.size() - 1]).to_upper()
+
+## Notes : les trois meilleurs et les trois moins bons de notre XV (visage, note dans sa pastille, nom ; clic : sa fiche),
+## et le lien vers toutes les notes (sous-page du détail).
+func _notes(parent: VBoxContainer) -> void:
+	var lignes := notes_xv()
+	var cadre := _panneau(Charte.PANNEAU, 16, 10)
+	cadre.name = "ApresMatchNotes"
+	parent.add_child(cadre)
+	var col := _v(8)
+	cadre.add_child(col)
+	var titre := _h(8)
+	col.add_child(titre)
+	titre.add_child(_texte("NOTES", 18, Charte.IVOIRE, Charte.TITRE_GRAS))
+	titre.add_child(C.fill(Control.new()))
+	var tout := _lien("Les %d notes →" % lignes.size() if not lignes.is_empty() else "Notes, statistiques, journal →", {"kind": "detail", "ouvert": true}, 13)
+	tout.name = "ApresMatchToutesNotes"
+	titre.add_child(tout)
+	if lignes.is_empty():
+		col.add_child(_texte("Notes indisponibles pour ce match.", 13, Charte.IVOIRE_2))
+		return
+	var choisis: Array = lignes.slice(0, mini(3, lignes.size()))
+	var bas: Array = lignes.slice(maxi(choisis.size(), lignes.size() - 3))
+	var rang := _h(6)
+	rang.name = "ApresMatchNotesRang"
+	col.add_child(rang)
+	for l: Array in choisis: rang.add_child(_carte_note(l[0], l[1], "meilleur"))
+	if not bas.is_empty():
+		var filet := ColorRect.new()
+		filet.color = MenuJoueur.teinte_bloc(Charte.FILET)
+		filet.custom_minimum_size = Vector2(maxi(1, _d(1)), _d(56))
+		filet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		filet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rang.add_child(filet)
+		for l: Array in bas: rang.add_child(_carte_note(l[0], l[1], "moins"))
+
+func _carte_note(id: String, note: float, groupe: String) -> Button:
+	var joueur := _joueur(id)
+	var nom := str(joueur.get("name", ""))
+	var b := _lien("", {"kind": "player", "id": id}, 13)
+	b.name = "ApresMatchNote_" + id.validate_node_name()
+	b.set_meta("groupe", groupe)
+	b.set_meta("note", note)
+	b.tooltip_text = "%s · %s" % [nom, note_texte(note)] if b.tooltip_text.is_empty() else b.tooltip_text
+	C.fill(b)
+	for look in ["normal", "pressed", "disabled"]: b.add_theme_stylebox_override(look, StyleBoxEmpty.new())
+	var survol := _fond(Charte.PANNEAU_2, 4, 4, -1, -1, Charte.RAYON_CARTE)
+	b.add_theme_stylebox_override("hover", survol)
+	var focus := survol.duplicate() as StyleBoxFlat
+	focus.border_color = Charte.OR
+	focus.set_border_width_all(2)
+	b.add_theme_stylebox_override("focus", focus)
+	var col := _v(2)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cote := float(_d(54))
+	var visage := Control.new()
+	visage.custom_minimum_size = Vector2(cote + _d(14), cote + _d(4))
+	visage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var disque := Panel.new()
+	disque.name = "PortraitDisque"
+	var forme := StyleBoxFlat.new()
+	forme.bg_color = Charte.PANNEAU_3
+	forme.set_corner_radius_all(int(ceilf(cote / 2.0)))
+	forme.anti_aliasing = true
+	disque.add_theme_stylebox_override("panel", forme)
+	disque.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	disque.position = Vector2(_d(4), 0)
+	disque.size = Vector2(cote, cote)
+	disque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visage.add_child(disque)
+	if not joueur.is_empty():
+		var agrandi := cote * 1.12
+		var image := G.portrait(int(joueur.get("portraitIndex", 0)), int(agrandi), joueur)
+		image.tooltip_text = ""
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		image.position = Vector2((cote - agrandi) / 2.0, (cote - agrandi) / 2.0 + cote * 0.04)
+		image.size = Vector2(agrandi, agrandi)
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		disque.add_child(image)
+	var pastille := _pastille_note(note, 15)
+	visage.add_child(pastille)
+	pastille.position = Vector2(cote * 0.62, cote * 0.58)
+	col.add_child(visage)
+	var etiquette := _texte(famille(nom), 13, Charte.IVOIRE, Charte.TITRE_GRAS)
+	etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(etiquette)
+	b.add_child(col)
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	b.custom_minimum_size = Vector2(col.get_combined_minimum_size().x + _d(4), col.get_combined_minimum_size().y + _d(4))
+	return b
+
+## Gabi : portrait, chantier en une puce (phrase entière en infobulle), puis « Préparer la semaine » et les leviers du
+## « pourquoi » qu'aucune statistique de l'écran ne porte (condition, route du moteur).
 func _gabi(parent: VBoxContainer) -> void:
-	# Panneau à 18 qui porte deux cartes à 12 (portrait, bulle), séparées par 12 px de panneau.
-	var carte := _panneau(Charte.PANNEAU, 10, 10)
+	var carte := _panneau(Charte.PANNEAU, 12, 8)
 	carte.name = "ApresMatchGabi"
 	parent.add_child(carte)
 	var rang := _h(12)
 	carte.add_child(rang)
-	var cadre_portrait := _panneau(Charte.PANNEAU_2, 17, 5, Charte.RAYON_CARTE)
-	cadre_portrait.custom_minimum_size = Vector2(_d(116), _d(116))
+	var cadre_portrait := PanelContainer.new()
+	var rond := StyleBoxFlat.new()
+	rond.bg_color = Charte.PANNEAU_2
+	rond.set_corner_radius_all(Charte.RAYON_PILULE)
+	rond.anti_aliasing = true
+	cadre_portrait.add_theme_stylebox_override("panel", rond)
+	cadre_portrait.custom_minimum_size = Vector2(_d(46), _d(46))
+	cadre_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cadre_portrait.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	cadre_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rang.add_child(cadre_portrait)
 	var portrait := TextureRect.new()
 	var image := AtlasTexture.new()
@@ -358,23 +376,56 @@ func _gabi(parent: VBoxContainer) -> void:
 	matte.shader = MATTE
 	portrait.material = matte
 	cadre_portrait.add_child(portrait)
-	var bulle := _panneau(Charte.PANNEAU_2, 24, 12, Charte.RAYON_CARTE)
-	C.fill(bulle)
-	rang.add_child(bulle)
-	var interieur := _h(14)
-	bulle.add_child(interieur)
-	var filet_club := Trace.new("pave", Charte.club_trait(_couleur(model.get("club", {}) if model.get("club") is Dictionary else {})))
-	filet_club.custom_minimum_size = Vector2(_d(8), _d(90))
-	filet_club.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	interieur.add_child(filet_club)
-	var col := _v(2)
+	var col := _v(0)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	C.fill(col)
-	interieur.add_child(col)
-	col.add_child(_texte("GABI, TON ADJOINT", 12, Charte.IVOIRE_2, Charte.TITRE))
-	var phrase := _texte("« " + phrase_gabi() + " »", 16, Charte.IVOIRE, Charte.TEXTE, true)
-	phrase.name = "ApresMatchGabiPhrase"
-	col.add_child(phrase)
+	col.mouse_filter = Control.MOUSE_FILTER_PASS
+	col.tooltip_text = phrase_gabi()
+	rang.add_child(col)
+	col.add_child(_texte("GABI", 12, Charte.OR, Charte.TITRE_GRAS))
+	var puce := _texte(puce_gabi(), 18, Charte.IVOIRE, Charte.TITRE_GRAS, true)
+	puce.name = "ApresMatchGabiPhrase"
+	col.add_child(puce)
+	var actions := HFlowContainer.new()
+	actions.name = "ApresMatchGabiLeviers"
+	actions.alignment = FlowContainer.ALIGNMENT_END
+	actions.add_theme_constant_override("h_separation", _d(8))
+	actions.add_theme_constant_override("v_separation", _d(4))
+	actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rang.add_child(actions)
+	var leviers: Array = []
+	for r: Variant in _raisons():
+		if r is Dictionary and not str(r.get("levier", "")) in leviers: leviers.append(r)
+	if not leviers.any(func(r: Dictionary): return str(r.get("levier", "")) == "preparation"): leviers.append({"levier": "preparation"})
+	for r: Dictionary in leviers:
+		var lc := cible_levier(r)
+		if lc.is_empty() or _cibles_posees.has(lc.cible): continue
+		var b := _bouton_levier(str(lc.libelle), lc.cible, false)
+		b.name = "ApresMatchLevier_" + str(r.get("levier", "route")).validate_node_name()
+		actions.add_child(b)
+		_cibles_posees.append(lc.cible)
+
+## Bouton d'un levier : pilule à contour (secondaire), libellé et flèche ; `appuye` : statistique faible (fond PANNEAU_3).
+func _bouton_levier(libelle: String, cible: Dictionary, appuye: bool, taille: float = 14) -> Button:
+	var b := _lien(libelle + " →", cible, taille)
+	C.style_bouton_contour(b, int(taille))
+	for look in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var s := b.get_theme_stylebox(look) as StyleBoxFlat
+		if s == null: continue
+		s = s.duplicate() as StyleBoxFlat
+		s.content_margin_left = _d(14)
+		s.content_margin_right = _d(14)
+		s.content_margin_top = _d(4)
+		s.content_margin_bottom = _d(4)
+		if appuye and look in ["normal", "disabled"]:
+			s.bg_color = Charte.PANNEAU_3
+			s.border_color = Charte.PERTE
+		b.add_theme_stylebox_override(look, s)
+	b.add_theme_font_override("font", Charte.TITRE_GRAS)
+	b.add_theme_font_size_override("font_size", _f(taille))
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not b.disabled else Control.CURSOR_FORBIDDEN
+	return b
 
 func _sous_page(parent: VBoxContainer) -> void:
 	var titre := _h(16)
@@ -382,26 +433,31 @@ func _sous_page(parent: VBoxContainer) -> void:
 	var t := _texte("LE MATCH EN DÉTAIL", 28, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	t.name = "ApresMatchDetailTitre"
 	titre.add_child(t)
-	var retour := _lien("← Retour au pourquoi", {"kind": "detail", "ouvert": false}, 15, true)
+	var retour := _lien("← Retour au bilan", {"kind": "detail", "ouvert": false}, 15, true)
 	retour.name = "ApresMatchRetour"
 	retour.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	titre.add_child(retour)
 	var rang := _h(12)
 	rang.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(rang)
-	# Statistiques comparées du moteur.
+	# Statistiques comparées du moteur (toutes les lignes).
 	var stats := _panneau(Charte.PANNEAU, 16, 10)
 	C.fill(stats, true)
 	rang.add_child(stats)
+	var defile_stats := ScrollContainer.new()
+	defile_stats.name = "ApresMatchStatsDefile"
+	defile_stats.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	stats.add_child(defile_stats)
 	var col_stats := _v(2)
-	stats.add_child(col_stats)
+	C.fill(col_stats)
+	defile_stats.add_child(col_stats)
 	col_stats.add_child(_texte("STATISTIQUES", 12, Charte.IVOIRE_2, Charte.TITRE))
 	var equipes: Array = _live().get("teams", [])
 	var entete := _h(6)
 	entete.add_child(C.fill(_texte("", 12)))
 	for cote in 2: entete.add_child(_cellule_stat(G.club_abbr(equipes[cote]) if cote < equipes.size() and equipes[cote] is Dictionary else "", Charte.IVOIRE_2))
 	col_stats.add_child(entete)
-	for s: Variant in _live().get("statsRows", []):
+	for s: Variant in _lignes_stats():
 		if not s is Dictionary: continue
 		var ligne := _h(6)
 		var libelle := _texte(str(s.get("label", "")), 13, Charte.IVOIRE_2)
@@ -414,21 +470,18 @@ func _sous_page(parent: VBoxContainer) -> void:
 	var notes := _panneau(Charte.PANNEAU, 16, 10)
 	C.fill(notes, true)
 	rang.add_child(notes)
+	var defile_notes := ScrollContainer.new()
+	defile_notes.name = "ApresMatchNotesDefile"
+	defile_notes.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	notes.add_child(defile_notes)
 	var col_notes := _v(2)
-	notes.add_child(col_notes)
+	C.fill(col_notes)
+	defile_notes.add_child(col_notes)
 	col_notes.add_child(_texte("NOTES DE TON XV", 12, Charte.IVOIRE_2, Charte.TITRE))
-	var lignes: Array = []
-	var donnees: Variant = _direct().get("notes")
-	if donnees is Dictionary:
-		for id: Variant in donnees:
-			var n: Variant = donnees[id]
-			if n is Dictionary and int(n.get("cote", _camp())) == _camp() and _dans_effectif(str(id)): lignes.append([str(id), float(n.get("note", 0.0))])
-	lignes.sort_custom(func(a: Array, b: Array): return a[1] > b[1])
+	var lignes := notes_xv()
 	for l: Array in lignes:
 		var ligne := _h(6)
-		var nom := ""
-		for p: Variant in model.get("squad", []):
-			if p is Dictionary and str(p.get("id", "")) == l[0]: nom = str(p.get("name", ""))
+		var nom := str(_joueur(l[0]).get("name", ""))
 		var lien := _lien_joueur(l[0], nom, _camp(), 13)
 		C.fill(lien)
 		if lien is Button: _lien_adaptatif(lien as Button, nom, _nom_initiale(nom))
