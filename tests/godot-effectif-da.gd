@@ -369,8 +369,8 @@ func run() -> void:
 		await process_frame
 	await settle(4)
 	check(app.route == "Comparateur" and (app.find_child("RadarAxeFenetre", true, false) == null or app.find_child("RadarAxeFenetre", true, false).is_queued_for_deletion()), "Échap ferme d'abord la petite fenêtre")
-	await press("RadarSynthese0_Pointfort")
-	check(app.find_child("RadarAxeFenetre", true, false) != null, "Clic sur le point fort : petite fenêtre de l'axe")
+	await press("RadarAxe1")
+	check(app.find_child("RadarAxeFenetre", true, false) != null, "Clic sur Physique : petite fenêtre de l'axe (point fort retiré, maquette A du 07/12)")
 	var croix := app.find_child("RadarAxeFenetreFermer", true, false) as Button
 	if croix != null:
 		croix.pressed.emit()
