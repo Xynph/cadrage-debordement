@@ -45,6 +45,15 @@ func check(value: bool, message: String) -> void:
 		failures.append(message)
 		printerr("FAIL: " + message)
 
+## État qui explique une pause manquante : moteur, file de commandes, demandes mémorisées de l'écran, régie, bandeau.
+func diagnostic_pause(view: Control) -> String:
+	var regie = view.get("regie")
+	var etat: Dictionary = view._etat_bandeau()
+	return JSON.stringify({"paused": app.model.live.get("paused"), "waiting": app.waiting, "last": app.last_command, "file": str(app.queued_action.get("command", "")),
+		"voulue": view.get("_pause_voulue"), "apres": view.get("_reprendre_apres"), "en_route": view.get("_reprise_en_route"),
+		"regie": regie.etat if regie != null else -1, "gel": regie.gel if regie != null else null, "pause_manager": regie.pause_manager if regie != null else null,
+		"image_seule": regie.image_seule() if regie != null else null, "bandeau": etat, "atBreak": app.model.live.get("atBreak"), "arret": regie != null and not regie.arret.is_empty(), "fenetre": view.fenetre_ouverte()})
+
 func settle(frames: int = 8) -> void:
 	for i in frames: await process_frame
 
@@ -1802,7 +1811,10 @@ func terrain2d(view: Control) -> void:
 		var panneau: Control = hote.find_child("MatchFenetreJoueurPanneau", true, false) if hote != null else null
 		check(between.get("fiche_match") == null and panneau != null and str(panneau.get_meta("player_id", "")) == str(lineup[2].id), "Nom du 3 : sa petite fenêtre s'ouvre par-dessus l'entracte")
 		# La fenêtre de la carte (juste avant) a relancé le match en se fermant : la pause revient avec la commande du jeu.
-		check(await until(func(): return bool(app.model.live.get("paused", false)), 10000), "Fenêtre ouverte : le match est en pause")
+		# La pause part derrière la minute en route (file du jeu) : sur un exécuteur lent, cette minute peut durer plus de 10 s ;
+		# l'exigence reste la même (fenêtre ouverte = match en pause), seule l'attente de la réponse du moteur est élargie.
+		var en_pause := await until(func(): return bool(app.model.live.get("paused", false)), 40000)
+		check(en_pause, "Fenêtre ouverte : le match est en pause" + ("" if en_pause else " · " + diagnostic_pause(view)))
 		var echap := InputEventKey.new()
 		echap.keycode = KEY_ESCAPE
 		echap.pressed = true
