@@ -29,7 +29,7 @@ const DIVISIONS = Object.freeze(Object.fromEntries(Object.entries(ECONOMIE.CHAMP
 const COTISATIONS = 0.4;
 const FONCTIONNEMENT = 0.58;
 // Fonctionnement dégressif (choix de Léo du 23/11/2026 : « Staff et fonctionnement » énorme chez les gros budgets, 610 000 €
-// par semaine au Stade toulousain du jeu) : 58 % sur les 20 premiers M€ de recettes, 45 % au-delà. Les frais d'un club
+// par semaine au plus gros budget du jeu) : 58 % sur les 20 premiers M€ de recettes, 45 % au-delà. Les frais d'un club
 // (administration, déplacements, stade) ne grossissent pas au même rythme que ses recettes. Tous les calculs du budget
 // (masse autorisée, train de vie, prévision, perte prévue) lisent ce même montant.
 const SEUIL_FONCTIONNEMENT = 20e6, FONCTIONNEMENT_AU_DELA = 0.45;
@@ -124,7 +124,7 @@ const TOLERANCE_DEFICIT = 0.02;   // en part des recettes : en dessous, personne
 // il est réinvesti dans le club la saison suivante, ou remonte en partie à l'actionnaire.
 // Suite de #875 : la réserve est dégressive. Un club la compte sur ses 20 premiers M€ de recettes
 // (10 à 20 %), puis 5 % au-delà : un coussin pensé pour payer les salaires et passer une mauvaise
-// passe, pas pour thésauriser. Le Stade Toulousain réel (47 M€ de chiffre d'affaires, résultat net de
+// passe, pas pour thésauriser. Le plus gros budget réel (47 M€ de chiffre d'affaires, résultat net de
 // 0,2 à 1,5 M€ par an) ou les clubs anglais (tous en perte) n'empilent pas des dizaines de M€.
 const RESERVE = Object.freeze({ min: 0.1, ecart: 0.1, seuil: 20e6, auDela: 0.05 });
 // Au-delà de la moitié de la réserve, l'excédent ne dort plus : il est engagé en entier la saison
@@ -172,7 +172,7 @@ function apportProprietaire(compte, deficit, fin) {
 // PART_FORMATION des recettes, ce qui est déjà dans les 58 % de fonctionnement. Ce montant est
 // sorti de la ligne « Staff et fonctionnement » et montré à part ; un centre plus garni coûte plus,
 // un centre réduit coûte moins. Un Espoir coûte plus qu'un Junior (indemnité, hébergement, staff).
-// Repères : Stade Toulousain, Cour des comptes 2024 (OCR2024-29) : environ 19 000 € par jeune et par
+// Repères : le plus gros club français, Cour des comptes 2024 (OCR2024-29) : environ 19 000 € par jeune et par
 //   an facturés pour 35 jeunes, hors indemnités ; reversement LNR selon le classement des centres
 //   (~180 000 à 260 000 €) et aide régionale de 100 000 €. Les autres pays sont estimés à partir de
 //   leur organisation : académies anglaises cofinancées par la RFU, académies des fédérations

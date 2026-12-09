@@ -82,7 +82,7 @@ static func text(parent: Node, x: float, baseline: float, value: Variant, font_s
 ## Titre long (nom de club) : jusqu'à `max_lines` lignes coupées aux mots, puis taille réduite
 ## jusqu'à ce que tout tienne dans `width` × `max_height` (unités du gabarit). Jamais de points de suspension
 ## tant que la taille minimale suffit. Le bas du texte reste sur la ligne de base d'origine.
-## Exemple : `D.fit_title(D.text(rail,124,331,"VALENCE ROMANS DRÔME RUGBY",23,C.IVORY,700,222,HORIZONTAL_ALIGNMENT_CENTER),222,44)`.
+## Exemple : `D.fit_title(D.text(rail,124,331,"VALENCE ROMANS DRÔME XV",23,C.IVORY,700,222,HORIZONTAL_ALIGNMENT_CENTER),222,44)`.
 static func fit_title(label: Label, width: float, max_height: float, max_lines: int = 2, min_size: int = 13) -> Label:
 	var font: Font = label.get_theme_font("font")
 	var requested := label.get_theme_font_size("font_size")

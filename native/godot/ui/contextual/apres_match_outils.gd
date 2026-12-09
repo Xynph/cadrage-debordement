@@ -125,7 +125,9 @@ func _aide(b: Control, texte: String) -> void:
 ## Clic sur un lien : l'écran visé s'ouvre (le résultat reste à valider ; Espace ou « Continuer » ramène ici).
 func ouvrir(cible: Dictionary) -> void:
 	if str(cible.get("kind", "")) == "detail":
-		detail = bool(cible.get("ouvert", true))
+		var ouvert := bool(cible.get("ouvert", true))
+		page_finisseurs = ouvert and str(cible.get("page", "")) == "finisseurs"
+		detail = ouvert and not page_finisseurs
 		_cle = ""
 		_reconstruire()
 		return

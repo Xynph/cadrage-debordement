@@ -38,6 +38,7 @@ const EXTRAS := [
 	{"id": "tactique-consignes", "libelle": "Tactique · onglet Consignes (depuis la Composition)", "type": "tactique_onglet", "onglet": 1},
 	{"id": "tactique-phases", "libelle": "Tactique · onglet Phases arrêtées (depuis la Composition)", "type": "tactique_onglet", "onglet": 2},
 	{"id": "tactique-entrainement", "libelle": "Tactique · onglet Entraînement (depuis la Composition)", "type": "tactique_onglet", "onglet": 4},
+	{"id": "tactique-finisseurs", "libelle": "Tactique · onglet Finisseurs (depuis la Composition)", "type": "tactique_onglet", "onglet": 5},
 	{"id": "tactique-alertes", "libelle": "Tactique · pastilles Bleus et Nationale (maquette)", "type": "tactique_alertes"},
 	{"id": "tactique-bleus", "libelle": "Tactique · petite fenêtre des Bleus (maquette)", "type": "tactique_alertes", "fenetre": "LineupBleusNoticeLien"},
 	{"id": "tactique-nationale", "libelle": "Tactique · petite fenêtre des qualifications FFR (maquette)", "type": "tactique_alertes", "fenetre": "NationaleLicenceNoticeLien"},
@@ -196,6 +197,8 @@ const EN_DIRECT := [
 	{"id": "stats-match", "libelle": "Match · statistiques détaillées", "type": "direct", "entracte": true, "stats": true},
 	## Consignes en un clic : entracte 2D, une consigne allumée, liste « Express » ouverte (ou fermée).
 	{"id": "consignes-express", "libelle": "Entracte 2D · consignes en un clic", "type": "direct", "entracte": true, "express": true},
+	## Banc de finisseurs : entracte 2D, fenêtre des vagues ouverte.
+	{"id": "banc-vagues", "libelle": "Entracte 2D · fenêtre des vagues du banc", "type": "direct", "entracte": true, "vagues": true},
 	{"id": "direct", "libelle": "Match en direct", "type": "direct"},
 	## Planches FM27 (n° 34-35) : entracte 2D puis boutons pressés dans l'ordre (noms de nœuds, « * » final : préfixe).
 	{"id": "fm-direct-1", "libelle": "Planche FM27 · direct, étape 1", "type": "direct", "entracte": true, "fm": 1},
@@ -1768,6 +1771,12 @@ func ouvrir_en_direct(ecran: Dictionary) -> Dictionary:
 				vue.ouvrir_fenetre_stats_detail()
 				await stabiliser()
 			if bool(ecran.get("express", false)) and str(r.get("statut", "")) == "ok": return await presser_express()
+			if bool(ecran.get("vagues", false)) and str(r.get("statut", "")) == "ok":
+				var vagues: Node = root.find_child("MatchVagues", true, false)
+				if vagues == null or not vagues.disponible(): return {"statut": "indisponible", "note": "match sans banc de finisseurs"}
+				vagues.ouvrir()
+				await stabiliser()
+				if not vagues.ouverte(): return {"statut": "echec", "note": "fenêtre des vagues non ouverte"}
 			return r
 		if vue.has_method("fermer_fenetre"): vue.fermer_fenetre()
 		await stabiliser()

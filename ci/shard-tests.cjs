@@ -46,6 +46,7 @@ const GODOT_WEIGHTS_SECONDS = Object.freeze({
   'tests/godot-career-final-fixes.cjs': 152,
   'tests/godot-career-final-fixes-office.cjs': 98,
   'tests/godot-entity-navigation.cjs': 43,
+  'tests/godot-match-2d-seul.cjs': 150,
   'tests/godot-match-temps-forts.cjs': 642, // Dans le jeu, machine chargée.
 });
 // Une suite Godot inconnue démarre au moins un moteur : poids par défaut plus élevé.

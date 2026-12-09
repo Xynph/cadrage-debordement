@@ -73,7 +73,7 @@
 // prime de classement ou des recrues. Même règle que la Pro D2 : 2 % des recettes engagés au plus par saison, 6 % épargnés.
 // aideRelegue : aide de la ligue à un club qui descend du championnat `depuis` : montant versé chaque saison suivant la
 //              descente (versé avec la ligue, chaque semaine). Repère réel (LNR, redistribution 2025-2026, publiée le
-//              25/08/2026) : le RC Vannes, relégué du Top 14, touche une part de solidarité de 2 M€ en Pro D2, quand le
+//              25/08/2026) : un club relégué du Top 14, touche une part de solidarité de 2 M€ en Pro D2, quand le
 //              socle des autres clubs est de 1,4 M€ en moyenne (1,4 à 1,7) : environ 0,6 M€ de plus la première saison.
 //              La règle au-delà d'une saison n'est pas publiée : la deuxième saison (0,3 M€) est une estimation de jeu,
 //              pour une aide dégressive qui laisse le temps aux contrats de l'élite d'arriver à échéance.

@@ -2,7 +2,7 @@
 
 ## Format 2026–2027 et sources
 Source FFR : https://www.ffr.fr/actualites/competitions-federales-les-poules-pour-la-saison-2026-2027
-Poule 1–4 et format précis : https://www.stade.fr/association-sfp/association/la-poule-des-espoirs-26-27/
+Poule 1–4 et format précis : site officiel d'un club (lien retiré)
 Format complémentaire du Challenge : https://preprod.ubb.link/actualites/10418-espoirs-la-poule-est-connue-pour-cette-saison-26-27.html
 
 **24 centres Espoirs**, dont les 14 centres des clubs seniors jouables et **10 centres supplémentaires** provenant des clubs engagés en Reichel Élite (dont des clubs de PRO D2). Poules géographiques de la saison 2026–2027 via identifiants de club explicites, jamais les positions successives d'un tableau. En univers fictif, les noms fictifs remplacent les noms réels; en mode Rugby Réel optionnel, les noms des dix centres supplémentaires sont des libellés seulement et tous les joueurs Espoirs sont générés. Il ne s'agit PAS d'un export officiel FFR des effectifs ni de résultats réels.

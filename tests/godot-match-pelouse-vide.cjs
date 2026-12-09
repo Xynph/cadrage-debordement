@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Pelouse vide en transition dans le VRAI écran du match (vraie interface, vraie régie, vraie vue 3D, vrai écran
 // intermédiaire), alimenté par un VRAI match du moteur : toute la première mi-temps, minute par minute (temps forts,
 // écran intermédiaire, tirs au but et transformations). Film 1305c/film-2 image 0588 et films du 26/11 (sonde de

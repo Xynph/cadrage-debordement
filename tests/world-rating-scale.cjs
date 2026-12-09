@@ -86,7 +86,7 @@ const ELITE = ['elite', 'prem', 'urc', 'srp', 'jlo-d1'];
     for (const id of ELITE) {
       const list = byLeague(id);
       const gap = list[0].xv - list.at(-1).xv;
-      // Jusqu'à 17 : les derniers de l'URC ou de la Premiership sont très loin du premier (Zebre, Newcastle :
+      // Jusqu'à 17 : les derniers de l'URC ou de la Premiership sont très loin du premier (les derniers :
       // 0 à 2 victoires sur 18 en 2022-2025).
       assert.ok(gap >= 5 && gap <= 17, `${id} : écart meilleur/dernier XV ${gap.toFixed(1)} hors de [5 ; 17]`);
     }

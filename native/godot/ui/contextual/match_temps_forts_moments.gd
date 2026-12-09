@@ -216,6 +216,7 @@ func _vers_inter() -> void:
 	# filmé dans l'axe coupait vers la caméra de tribune, sur le ballon derrière les poteaux, loin des joueurs
 	# (pelouse vide pendant le fondu, films du 26/11). Relâché une fois l'écran intermédiaire opaque.
 	if cadrage != null:
+		cadrage.fige = true
 		if _fondu != null and _fondu.is_valid(): _fondu.chain().tween_callback(_relacher_cadrage)
 		else: _relacher_cadrage()
 	between.repeindre()
@@ -470,6 +471,12 @@ func _debut_sortie() -> void:
 	var depuis_inter := etat == INTER
 	var cle := cle_sortie(_live)
 	app.management_ui["match_temps_forts_sortie"] = cle
+	# Match en 2D (match_3d.gd) : pas de mise en scène. La mi-temps ou la fin restent retenues jusqu'ici, le temps que le
+	# terrain 2D joue ses derniers faits et que l'arrêt-décision s'ouvre ; la causerie ou le débrief suivent.
+	if not Match3D.actif():
+		_apres_lecture()
+		if is_instance_valid(view.director): view.director.call_deferred("sync")
+		return
 	_moment_essai = 0.0
 	_regler_ralenti()
 	# Mi-temps, fin de match : jamais de ralenti (ni rallongé, ni en cours).

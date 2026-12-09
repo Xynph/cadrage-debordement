@@ -18,6 +18,7 @@ const Visuels = preload("res://ui/contextual/training_visuels.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const BullesAdjoint = preload("res://ui/contextual/match_bulles_adjoint.gd")
+const Match3D = preload("res://match_3d.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 
 ## Libellés courts des stats comparées (le libellé complet en infobulle) : rien de tronqué.

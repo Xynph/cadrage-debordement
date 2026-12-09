@@ -438,6 +438,9 @@ func executer() -> void:
 		verifier(vue.meteo_ligne.visible and vue.meteo_ligne.text.begins_with("Grand vent · dans le dos de") and vue.meteo_ligne.text.ends_with("en 1re période"), "bandeau : vent de la 1re période « %s »" % vue.meteo_ligne.text)
 		verifier(not vue.meteo_ligne.tooltip_text.is_empty(), "bandeau : conseil du staff en infobulle")
 		await capturer("meteo-bandeau-direct", func(): vue.update_frame(avec_vent()))
+		# Mi-temps injectée dans la seule vue (le moteur n'y est pas) : sans cela, la fin de retenue resynchronise la vue
+		# avec le vrai modèle et remplace l'image injectée.
+		OS.set_environment("CD_MATCH_SORTIE", "0")
 		vue.update_frame(avec_vent(true))
 		await poser(4)
 		# Mi-temps atteinte par le moteur pendant un temps fort (18/11/2026) : le bandeau garde la

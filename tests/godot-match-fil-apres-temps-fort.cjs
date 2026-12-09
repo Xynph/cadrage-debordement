@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Fil et ligne d'état de l'écran intermédiaire au retour d'un temps fort, dans le VRAI écran du match (vraie
 // interface, vraie régie, vrai terrain 2D), alimentés par un VRAI match du moteur : chaque temps fort joué par le
 // moteur (plans, événements, borne, fil, déroulé réels) puis la minute qui suit, rejoués par la régie (receive).

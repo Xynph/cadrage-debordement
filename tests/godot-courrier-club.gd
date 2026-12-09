@@ -599,7 +599,7 @@ func direction_a(mail: Dictionary) -> void:
 		for row: Dictionary in division.get("rows", []):
 			if str(row.get("id")) != str(app.model.club.get("id")): rivals.append(row)
 	if not rivals.is_empty(): press.club = int(rivals[0].id)
-	var rival_name := str(rivals[0].get("name", "Stade Toulousain")) if not rivals.is_empty() else "Stade Toulousain"
+	var rival_name := str(rivals[0].get("name", "Toulouse Capitole XV")) if not rivals.is_empty() else "Toulouse Capitole XV"
 	# Bulletin du médecin tel que le moteur le rédige (type « blessure » de club-mail.json).
 	var medical := {"id":"mail-990002", "type":"blessure", "categorie":"infirmerie", "date":yesterday, "expediteur":"Le médecin du club",
 		"sujet":str(hurt.name) + " : Lésion des ischio-jambiers", "status":"nouveau", "ecran":"infirmerie", "arret":false, "joueur":str(hurt.id),

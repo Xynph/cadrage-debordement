@@ -13,6 +13,7 @@ extends Node
 ## Un temps fort se joue toujours à vitesse réelle ; seule l'horloge de l'écran
 ## intermédiaire se règle. CD_MATCH_TEMPS_FORTS_VITESSE ne sert qu'aux tests.
 const S = preload("res://ui/contextual/skin.gd")
+const Match3D = preload("res://match_3d.gd")
 const Between = preload("res://ui/contextual/match_between.gd")
 const Cadrage = preload("res://match_cadrage.gd")
 const Liaison = preload("res://match_liaison.gd")
