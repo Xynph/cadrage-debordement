@@ -227,6 +227,46 @@ func chiffres_caches(zone: Node, j: Dictionary) -> Array:
 		if re_fleche.search(t) != null or re_signe.search(t) != null or t.strip_edges() in [str(int(j.ratingStart)), str(int(j.rating))]: fautes.append(t)
 	return fautes
 
+func meme_ensemble(a: Array, b: Array) -> bool:
+	var x := a.duplicate()
+	var y := b.duplicate()
+	x.sort()
+	y.sort()
+	return x == y
+
+## Noms rangés du plus haut au plus bas : la lettre d'arrivée ne remonte jamais d'une ligne à la suivante.
+func fins_decroissantes(liste: Array, essai: Array) -> bool:
+	var precedente := 999
+	for id: String in liste:
+		var j: Dictionary = essai.filter(func(x: Dictionary) -> bool: return x.id == id)[0]
+		var fin := int(lettres(j).fin)
+		if fin > precedente: return false
+		precedente = fin
+	return true
+
+## Calque de courbes (une paire de points par joueur, dans l'ordre donné) : chaque courbe monte de ses crans de lettre
+## gagnés (descend de ceux perdus, à plat sans cran), tous au même pas, et les points de départ sont à la hauteur de
+## leur lettre de départ sur l'échelle commune.
+func courbes_fideles(vue: Control, ordre: Array, essai: Array, tag: String) -> void:
+	var trace: Variant = vue.find_child("RecapCourbes", true, false)
+	check(trace != null and trace.points.size() == 2 * ordre.size(), "%s : une courbe par joueur (%d points pour %d joueurs)" % [tag, trace.points.size() if trace != null else -1, ordre.size()])
+	if trace == null or trace.points.size() != 2 * ordre.size(): return
+	var pas := 0.0
+	for i in ordre.size():
+		var lt := lettres(essai.filter(func(x: Dictionary) -> bool: return x.id == ordre[i])[0])
+		if int(lt.crans) != 0 and pas == 0.0: pas = float((trace.points[2 * i][0] as Vector2).y - (trace.points[2 * i + 1][0] as Vector2).y) / float(lt.crans)
+	check(pas > 0.0, "%s : l'échelle des courbes a un pas (%.1f)" % [tag, pas])
+	if pas <= 0.0: return
+	var tolerance := pas * 0.05 + 1.0
+	var premier := lettres(essai.filter(func(x: Dictionary) -> bool: return x.id == ordre[0])[0])
+	var y0 := float((trace.points[0][0] as Vector2).y)
+	for i in ordre.size():
+		var lt := lettres(essai.filter(func(x: Dictionary) -> bool: return x.id == ordre[i])[0])
+		var depart := (trace.points[2 * i][0] as Vector2).y
+		var arrivee := (trace.points[2 * i + 1][0] as Vector2).y
+		check(absf((depart - arrivee) - int(lt.crans) * pas) <= tolerance, "%s : %s la courbe monte de %d cran(s) (%.1f px pour un pas de %.1f)" % [tag, ordre[i], int(lt.crans), depart - arrivee, pas])
+		check(absf((y0 - depart) - (int(lt.debut) - int(premier.debut)) * pas) <= tolerance, "%s : %s la courbe part de sa lettre de départ %s" % [tag, ordre[i], Notation.texte_lettre(int(lt.debut))])
+
 func page(vue: Control, cle: String) -> void:
 	vue.aller(vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find(cle))
 	await settle(3)
@@ -280,14 +320,18 @@ func run() -> void:
 			# Moitié gauche : les jeunes lancés (rangés par crans) ou les seuls progresseurs qui ont gagné au moins un cran.
 			var gauche_lances := ids(vue, "RecapJeune_*")
 			var gauche_prog := ids(vue, "RecapProgresseur_*")
+			# Écran des choix du 08/12 : une courbe par joueur (8 au plus), nom au bout de la courbe du plus haut au plus bas
+			# (lettre d'arrivée décroissante) ; les joueurs retenus sont toujours ceux qui ont gagné le plus de crans.
+			var courbes: Array = []
 			if variante == "lances":
-				var voulu := attendu([essai[2], essai[3], essai[4]], true)
-				check(gauche_lances == voulu and gauche_prog.is_empty(), "%s : jeunes lancés rangés par crans %s (attendu %s)" % [tag, str(gauche_lances), str(voulu)])
+				courbes = [essai[2].id, essai[3].id, essai[4].id]
+				check(meme_ensemble(gauche_lances, courbes) and fins_decroissantes(gauche_lances, essai) and gauche_prog.is_empty(), "%s : jeunes lancés en courbes, noms du plus haut au plus bas %s" % [tag, str(gauche_lances)])
 			else:
 				var hausses: Array = propres.filter(func(j: Dictionary) -> bool: return int(lettres(j).crans) > 0)
-				var voulu: Array = attendu(hausses, true).slice(0, 3)
-				check(gauche_prog == voulu and gauche_lances.is_empty(), "%s : progresseurs = crans gagnés, rangés %s (attendu %s)" % [tag, str(gauche_prog), str(voulu)])
+				courbes = attendu(hausses, true).slice(0, 8)
+				check(meme_ensemble(gauche_prog, courbes) and fins_decroissantes(gauche_prog, essai) and gauche_lances.is_empty(), "%s : progresseurs = crans gagnés, noms du plus haut au plus bas %s (attendu %s)" % [tag, str(gauche_prog), str(courbes)])
 				check(not "tb-topper" in gauche_prog and not "tb-fall" in gauche_prog and gauche_lances.is_empty(), "%s : ni le plus gros écart caché (0 cran) ni la baisse" % tag)
+			courbes_fideles(vue, courbes, essai, tag)
 			# Chaque ligne : lettre de départ, lettre d'arrivée, fleche d'après les crans, aucun chiffre d'estimation.
 			var zones: Array = []
 			for n: Node in vue.find_children("RecapProgression_*", "Button", true, false) + vue.find_children("RecapJeune_*", "Button", true, false) + vue.find_children("RecapProgresseur_*", "Button", true, false): zones.append(n)
@@ -298,8 +342,10 @@ func run() -> void:
 				var lt := lettres(j)
 				var tz := textes(z)
 				var fleche := Notation.sens(float(lt.crans))
-				check(Notation.texte_lettre(int(lt.debut)) in tz and Notation.texte_lettre(int(lt.fin)) in tz, "%s : %s lettres %s → %s dans %s" % [tag, id, Notation.texte_lettre(int(lt.debut)), Notation.texte_lettre(int(lt.fin)), str(tz)])
-				check(fleche in tz or fleche == "=", "%s : %s fleche %s d'après les crans %d dans %s" % [tag, id, fleche, int(lt.crans), str(tz)])
+				# Moitié droite : lettres et flèche écrites ; moitié gauche : la courbe les porte (courbes_fideles).
+				var en_courbe := not str(z.name).begins_with("RecapProgression_")
+				check(en_courbe or (Notation.texte_lettre(int(lt.debut)) in tz and Notation.texte_lettre(int(lt.fin)) in tz), "%s : %s lettres %s → %s dans %s" % [tag, id, Notation.texte_lettre(int(lt.debut)), Notation.texte_lettre(int(lt.fin)), str(tz)])
+				check(en_courbe or fleche in tz or fleche == "=", "%s : %s fleche %s d'après les crans %d dans %s" % [tag, id, fleche, int(lt.crans), str(tz)])
 				if fleche != "▲": check(not "▲" in tz, "%s : %s pas de ▲ sans cran gagné" % [tag, id])
 				if fleche != "▼": check(not "▼" in tz, "%s : %s pas de ▼ sans cran perdu" % [tag, id])
 				check(chiffres_caches(z, j).is_empty(), "%s : %s aucun chiffre d'estimation %s" % [tag, id, str(chiffres_caches(z, j))])
