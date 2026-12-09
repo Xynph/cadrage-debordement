@@ -562,6 +562,12 @@ func _remplir_banc(live: Dictionary) -> void:
 		ligne.add_child(_nom_joueur(str(joueur.get("name", "")), str(joueur.get("id", ""))))
 		var poste := _cellule(poste_court(str(joueur.get("pos", ""))), 28, DOUX, 17)
 		poste.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		# Code toujours entier (à 1280, « PG » et « PD » devenaient « P ») : c'est le nom qui s'abrège.
+		var police_poste := poste.get_theme_font("font")
+		for code: String in ["DM", poste.text]:
+			poste.custom_minimum_size.x = maxf(poste.custom_minimum_size.x, ceilf(police_poste.get_string_size(code, HORIZONTAL_ALIGNMENT_LEFT, -1, poste.get_theme_font_size("font_size")).x))
+		poste.clip_text = false
+		poste.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		ligne.add_child(poste)
 		# Un titulaire est désigné comme sortant : « au poste / dépanne / hors poste » de chaque remplaçant à sa place.
 		# Un seul pictogramme par ligne : ce marqueur REMPLACE « Prêt » d'un disponible ; les autres états (Blessé, Choc,

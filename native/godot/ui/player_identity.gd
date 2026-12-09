@@ -10,7 +10,8 @@ static func identity_parts(facts: Dictionary) -> Array[Dictionary]:
 	var flag := str(facts.get("flagCode", "")) if facts.get("flagCode") is String else ""
 	var selection := str(facts.get("seniorNationName", "")) if facts.get("seniorNationName") is String else ""
 	var selection_flag := str(facts.get("seniorFlagCode", "")) if facts.get("seniorFlagCode") is String else ""
-	var caps := "%d sélections XV" % int(facts.get("seniorCaps", 0))
+	var nombre := int(facts.get("seniorCaps", 0))
+	var caps := "%d sélection%s XV" % [nombre, "s" if nombre > 1 else ""]
 	var same_team := not selection.is_empty() and not origin.is_empty() and (origin == selection or (not flag.is_empty() and flag == selection_flag))
 	if not origin.is_empty(): parts.append({"flag": flag, "text": origin + (" · " + caps if same_team else ""), "key": "Origin"})
 	var sizes: Array[String] = []
