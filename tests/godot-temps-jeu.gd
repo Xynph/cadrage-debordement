@@ -17,6 +17,7 @@ class FakeApp extends Control:
 	var rendus := 0
 	var waiting := false
 	var navigation_controller: Object = null
+	var root_content: Control = null
 	func _live() -> Dictionary: return {}
 	func render() -> void: rendus += 1
 	func _render(_complet: bool = true) -> void: rendus += 1

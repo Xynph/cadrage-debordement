@@ -217,7 +217,15 @@ func run() -> void:
 	check((n(carte, "ContinueProgressWeek") as Label).text == "SEMAINE %d" % (int(app.model.meta.get("week", 0)) + 1), "Semaine du modèle en tête (%s)" % (n(carte, "ContinueProgressWeek") as Label).text)
 	var gabi_chip := n(carte, "ContinueProgressGabiText") as Label
 	check(not app.model.meta.has("morale") or (gabi_chip != null and gabi_chip.text == "GABI · MORAL DU GROUPE %d" % int(app.model.meta.morale)), "Chiffre de Gabi : moral du modèle")
-	check(n(grille, "ContinueProgressMatch") != null or n(grille, "ContinueProgressSession") != null, "Calendrier : séances ou match")
+	# La semaine montrée dit le programme du club : séance, match, amical ou repos sur chaque jour. Une semaine creuse
+	# (20/07 : aucune séance avant l’été) se lit en « Repos » ; dès qu'une séance du modèle tombe dans la semaine sans
+	# match ni amical, sa pastille est là.
+	var dim: String = fenetre._shift(fenetre._grille_lundi, 6)
+	var planning: Dictionary = app.model.get("calendarPlanning", {}) if app.model.get("calendarPlanning") is Dictionary else {}
+	var seances_semaine: Array = (planning.get("sessions", []) as Array).filter(func(s: Variant) -> bool: return s is Dictionary and str(s.get("date", "")) >= fenetre._grille_lundi and str(s.get("date", "")) <= dim)
+	var genres := ["Match", "Friendly", "Session", "Rest"].filter(func(g: String) -> bool: return n(grille, "ContinueProgress" + g) != null)
+	check(not genres.is_empty(), "Calendrier : séances, match ou repos sur la semaine (%s)" % str(genres))
+	check(seances_semaine.is_empty() or "Session" in genres or "Match" in genres or "Friendly" in genres, "Calendrier : les %d séances de la semaine sont montrées (%s)" % [seances_semaine.size(), str(genres)])
 	verifier_horloge(fenetre, "Départ")
 	var arreter := n(carte, "ContinueProgressHalt") as Button
 	check(arreter != null and arreter.is_visible_in_tree() and (n(arreter, "ContinueProgressHaltText") as Label).text == "Arrêter" and (n(arreter, "ContinueProgressHaltKey") as Label).is_visible_in_tree(), "Bouton « Arrêter » avec sa touche Espace")

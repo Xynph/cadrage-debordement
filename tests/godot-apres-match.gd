@@ -300,9 +300,10 @@ func run() -> void:
 	# Notes : trois meilleurs, trois moins bons, lien vers toutes les notes.
 	var meilleurs: Array = ecran.find_children("ApresMatchNote_*", "Button", true, false).filter(func(b: Button): return b.get_meta("groupe") == "meilleur").map(func(b: Button): return str(b.name).trim_prefix("ApresMatchNote_"))
 	var moins: Array = ecran.find_children("ApresMatchNote_*", "Button", true, false).filter(func(b: Button): return b.get_meta("groupe") == "moins").map(func(b: Button): return str(b.name).trim_prefix("ApresMatchNote_"))
-	check(meilleurs == ["p9", "p1", "p5"] and moins == ["p10", "p4", "p2"], "Trois meilleurs %s, trois moins bons %s" % [str(meilleurs), str(moins)])
+	# Le banc de finisseurs (f16 à f23, notes 5,8 à 7,55) joue aussi : 7 titulaires notés + 8 remplaçants = 15 notes.
+	check(meilleurs == ["p9", "f23", "f22"] and moins == ["p4", "f16", "p2"], "Trois meilleurs %s, trois moins bons %s" % [str(meilleurs), str(moins)])
 	var toutes := bouton(ecran, "ApresMatchToutesNotes")
-	check(toutes != null and toutes.text == "Les 7 notes →" and toutes.get_meta("cible", {}).get("kind") == "detail", "Lien vers les 7 notes")
+	check(toutes != null and toutes.text == "Les 15 notes →" and toutes.get_meta("cible", {}).get("kind") == "detail", "Lien vers les 15 notes")
 	# Fil du score en escalier.
 	check(ecran.find_child("ApresMatchFilCourbe", true, false) != null, "Fil du score en escalier")
 	var natures: Array = ecran.find_children("ApresMatchMarque*", "Control", true, false).map(func(m: Control): return m.get_meta("nature"))
@@ -442,7 +443,7 @@ func run() -> void:
 	for i in 4: await process_frame
 	check(ecran.find_child("ApresMatchDetailTitre", true, false) != null and ecran.find_child("ApresMatchJournal", true, false) != null, "Toutes les statistiques : statistiques, notes, journal")
 	var notes_detail: Array = ecran.find_child("ApresMatchNotesDefile", true, false).find_children("ApresMatchJoueur_*", "Button", true, false) if ecran.find_child("ApresMatchNotesDefile", true, false) != null else []
-	check(notes_detail.size() == 7, "Détail : les 7 notes de notre XV (%d)" % notes_detail.size())
+	check(notes_detail.size() == 15, "Détail : les 15 notes de notre groupe, remplaçants compris (%d)" % notes_detail.size())
 	var lignes_stats: Array = ecran.find_child("ApresMatchStatsDefile", true, false).find_children("*", "Label", true, false).filter(func(l: Label): return l.text == "Passes") if ecran.find_child("ApresMatchStatsDefile", true, false) != null else []
 	check(lignes_stats.size() == 1, "Détail : toutes les statistiques du moteur (Passes comprise)")
 	check(ecran.find_child("ApresMatchClassement", true, false) != null, "Le classement reste à droite pendant le détail")
