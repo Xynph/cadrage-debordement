@@ -67,7 +67,8 @@ for (let run = 0; run < PROFILE.runs.length; run++) {
 const OLD = require('./fixtures/ci/weights-js-20261113.json');
 const median = values => { const s = values.slice().sort((a, b) => a - b); return s[s.length >> 1]; };
 // 42 min depuis le train du 08/12/2026 : la batterie a grossi (2470 s rejouées), la coupure d'étape reste à 45 min.
-assert.ok(median(after) <= 42 * 60, 'Pic médian rejoué au-delà de 42 min : ' + median(after) + ' s');
+// 43 min depuis le 09/12/2026 (accord de Léo) : finisseurs (962 s en CI, sans poids jusque-là donc absente de ce rejeu) pèse maintenant 1165 s en trois suites : +1 min de travail par lot.
+assert.ok(median(after) <= 43 * 60, 'Pic médian rejoué au-delà de 43 min : ' + median(after) + ' s');
 // Avant/après le recalcul des poids : même 7×3, mêmes durées rejouées, répartition faite avec
 // les anciens poids (runs 10×2 du 12/11) contre les nouveaux (runs 7×3 du 13/11).
 {
