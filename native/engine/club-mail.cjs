@@ -683,6 +683,8 @@ function factory() {
       section(vars, 'monde', titre('monde_saison', vars), parMontant(monde).slice(0, MK.point?.monde ?? 3), MK.point?.monde ?? 3);
       return [{ key: P.fin.slice(0, 4), vars, vus: [...offres, ...accords, ...monde].map(x => x.id) }];
     },
+    // Dernier jour des transferts (dernier-jour-mutations.cjs, carrières créées avec son marqueur) : le jour même, une fois.
+    transferts_dernier_jour(F) { return typeof djCourriers === 'function' ? djCourriers(F.s, F.d) : []; },
     // Affaires de transfert (affaires-transferts.cjs) : « [joueur] a signé » ; ouvre l'écran de l'affaire (affaireId).
     affaire_signature(F) { return typeof affairesTransfertsCourriers === 'function' ? affairesTransfertsCourriers(F.s) : []; },
     affaire_signature_libre(F) { return typeof affairesTransfertsCourriersLibres === 'function' ? affairesTransfertsCourriersLibres(F.s) : []; },

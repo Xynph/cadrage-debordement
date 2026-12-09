@@ -383,6 +383,8 @@ budget() {
     # Calendrier des mutations v2 (#1018) : carrières Monde avancées jusqu'en mai et à la bascule de saison ;
     # 65 à 75 s en local, 180 s dépassées en CI (Suites 10/10, run 44661125959). Budget ≈ 3 fois, assertions inchangées.
     tests/clubs-geres-mutations.cjs|tests/effectif-sans-plancher.cjs|tests/calendrier-mutations.cjs) echo 540s ;;
+    # Dernier jour des transferts : deux carrières Monde menées au 1er juillet (≈ 50 s sur le PC de Léo).
+    tests/dernier-jour-transferts-carriere.cjs) echo 420s ;;
     # Remplaçants (lot K3) sur 5 sauvegardes Monde figées + carrière recréée : 158 s en local (03/12/2026), 180 s dépassées en CI (PR #1518) ; budget ≈ 3 fois.
     tests/match-remplacants.cjs) echo 480s ;;
     # Suites coupées par le temps sur main le 07/12/2026 (runners ~1,65 fois plus lents, sur fond du ralentissement

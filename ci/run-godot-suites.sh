@@ -132,6 +132,8 @@ declare -A suite_limits=(
   [tests/godot-vente-joueurs.cjs]=1200
   # Calendrier du recrutement : carrière Monde côté Node (pré-contrat signé, approche, courrier), puis Godot 1280×720 (Recrutement, marché entre clubs, pré-contrat, fiche, courrier).
   [tests/godot-calendrier-mutations.cjs]=1200
+  # Dernier jour des transferts : carrière Monde côté Node menée au 30 juin, puis Godot (courrier, page, trois tailles, clôture).
+  [tests/godot-dernier-jour-transferts.cjs]=1200
   [tests/godot-argent-proprietaire.cjs]=1200
   # Archives (08/12/2026) : deux saisons Monde closes côté Node (~2 min), import, puis Godot aux trois tailles.
   [tests/godot-archives.cjs]=900

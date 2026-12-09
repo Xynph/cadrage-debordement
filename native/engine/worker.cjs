@@ -518,6 +518,8 @@ function createBridge(options={}){
    ctx.nativeBudgetTransferts=require('./budget-transferts.cjs');run(ctx.nativeBudgetTransferts.BRANCHEMENT);
    ctx.nativeVenteJoueurs=require('./vente-joueurs.cjs');run(ctx.nativeVenteJoueurs.BRANCHEMENT);
    run(ctx.nativeCalendrierMutations.BRANCHEMENT);
+   // Dernier jour des transferts (dernier-jour-mutations.cjs) : actif seulement sous le marqueur posé à la création.
+   ctx.nativeDernierJour=require('./dernier-jour-mutations.cjs');run(ctx.nativeDernierJour.BRANCHEMENT);
   }
   // La décision de prolonger dépend du groupe après vieillissement, des transferts et de la
   // caisse disponible à cet instant. Exécuter la même bascule en mémoire jusqu'à l'arrêté du club.
@@ -2004,6 +2006,9 @@ function createBridge(options={}){
       if(options.reglesOfficielles??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.reglesOfficielles={version:1};');
       // Joker médical (joker-medical.cjs) : même porte, carrières nouvelles seulement.
       if(options.jokerMedical??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.jokerMedical={version:1,absences:{},contrats:[],dossiers:{},refus:{}};');
+      // Dernier jour des transferts (dernier-jour-mutations.cjs, 08/12/2026) : marqueur posé à la création seulement, dans la
+      // partie du joueur ; les carrières d'avant (et de test, sauf `dernierJourTransferts: true`) restent sans.
+      if(options.dernierJourTransferts??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.dernierJourTransferts={version:1};');
       if(process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run("if(budgetFrance()||budgetMonde()){nativeStartingSalaries.apply(S,budgetForces(),nativeLeagueEconomy,budgetLimites(true));[...S.economy.freeAgents,...S.market].forEach(budgetValeur);budgetOuvrir(true);}");
       run('if(nativePayload.feuille!==undefined)reglerFeuille(nativePayload.feuille);feuilleDepart();');
       // Directions des clubs gérés : carrières mondiales nouvelles seulement ; CD_DIRECTIONS_CLUBS=0 les coupe.
@@ -2063,6 +2068,9 @@ function createBridge(options={}){
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('roleContrat').observe();");
      // Clause libératoire payée par un club géré (clauses-contrat.cjs) : période des mutations, une semaine tirée, rare.
      if(advancesCareer)run("nativeSystems.domain('clausesContrat').observe();");
+     // Dernier jour des transferts (dernier-jour-mutations.cjs) : offres et rumeurs du dernier jour, clôture le lendemain ;
+     // avant le courrier qui l'annonce. Sans le marqueur de création : rien.
+     if(advancesCareer)run("if(typeof djObserver==='function')djObserver();");
      // Historique des blessures et tests de reprise d'avant-match (tests-physiques.cjs) : avant le courrier du médecin.
      run("nativeSystems.domain('testsPhysiques').observe();");
      // Blessures de la saison du club (blessures-saison.cjs) : incidents du direct, rechutes, décisions médicales, nouvelle saison.
