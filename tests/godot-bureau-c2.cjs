@@ -14,7 +14,7 @@ test('Bureau C2 : mise en page, destinations, survol, états', { skip: !process.
     '--headless', '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'),
     '--script', path.resolve(__dirname, 'godot-bureau-c2.gd'),
   ], {
-    env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile },
+    env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SEED: '777', CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile },
     encoding: 'utf8', windowsHide: true, timeout: 900000,
   });
   const output = (result.stdout || '') + (result.stderr || '');

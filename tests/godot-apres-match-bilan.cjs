@@ -17,7 +17,7 @@ test('Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tail
     const affichage = captures ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--max-fps', '120', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-apres-match-bilan.gd')], {
       cwd: racine, encoding: 'utf8', timeout: 840000, windowsHide: true,
-      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil, CD_APRES_MATCH_BILAN_CAPTURES: captures ? path.resolve(captures) : '' },
+      env: { ...process.env, CD_GODOT_SEED: '777', CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil, CD_APRES_MATCH_BILAN_CAPTURES: captures ? path.resolve(captures) : '' },
     });
     const journal = (r.stdout || '') + (r.stderr || '');
     console.log(journal.split('\n').filter(l => /contrôles|FAIL|APRES_MATCH_BILAN/.test(l)).join('\n'));
