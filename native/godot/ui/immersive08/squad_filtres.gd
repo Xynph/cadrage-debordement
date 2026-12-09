@@ -97,6 +97,7 @@ func _filtres() -> void:
 	var l_poste := 330.0 if _lt > 2000.0 else 250.0
 	var definitions := [["tous", "Tous"], ["avants", "Avants"], ["arrieres", "Arrières"], ["indisponibles", "Indisponibles"], ["fin", "Fin de contrat"], ["surveiller", "À surveiller"]]
 	if str(state.family) == "Aptes": definitions.append(["aptes", "Aptes"])
+	if str(state.family) in U.SEUILS_FORME: definitions.append([str(state.family).replace(" ", "").to_lower(), str(state.family)])
 	# Petite fenêtre (1366 × 768) : les puces gardent leur largeur, la recherche et le menu Poste rétrécissent pour ne rien chevaucher.
 	var l_filtres := _largeur("Filtres & tri", 19) + 22.0 + 40.0
 	var l_puces := 0.0
@@ -115,12 +116,6 @@ func _filtres() -> void:
 	touche.name = "RosterSearchKey"
 	recherche.text_changed.connect(func(valeur: String): state.search = valeur; state.scroll = 0; _refresh(false))
 	var x := _x0 + Bandeau.MARGE + l_rech + 24.0
-<<<<<<< HEAD
-	var definitions := [["tous", "Tous"], ["avants", "Avants"], ["arrieres", "Arrières"], ["indisponibles", "Indisponibles"], ["fin", "Fin de contrat"], ["surveiller", "À surveiller"]]
-	if str(state.family) == "Aptes": definitions.append(["aptes", "Aptes"])
-	if str(state.family) in U.SEUILS_FORME: definitions.append([str(state.family).replace(" ", "").to_lower(), str(state.family)])
-=======
->>>>>>> origin/claude/petites-corrections-20261209
 	for definition: Array in definitions:
 		var id: String = definition[0]
 		var texte: String = definition[1]
