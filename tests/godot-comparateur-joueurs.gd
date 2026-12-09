@@ -85,6 +85,12 @@ func wait_engine() -> void:
 	check(not app.waiting and app.bridge.last_response_ok,"Vraie réponse du moteur : "+str(app.last_error))
 	await settle()
 
+## Attend (30 s au plus) la fin de la requête en cours au moteur.
+func attendre_moteur_libre() -> void:
+	var fin := Time.get_ticks_msec()+30000
+	while app.waiting and Time.get_ticks_msec()<fin: await process_frame
+	await settle(6)
+
 func capture(name: String) -> void:
 	if capture_dir.is_empty() or DisplayServer.get_name()=="headless": return
 	await settle(16)
@@ -320,10 +326,17 @@ func maquette_a(mine_id: String, target_id: String, tag: String, actions: bool) 
 			await capture("comparateur-approcher-"+tag)
 		else: print("DIAG Approcher désactivé : ",approcher.tooltip_text if approcher!=null else "absent")
 	# Entrée « Comparer » de la fiche complète d'une piste (vrai clic).
+	# « Approcher » (1080p) lance une demande de devis au moteur : tant que la réponse n'est pas arrivée, l'ouverture d'une
+	# fiche est mise en attente par la navigation (course en rendu logiciel). On attend le moteur au repos avant d'ouvrir.
+	await attendre_moteur_libre()
+	await close_dialogs()
 	app.management_ui.compare=[mine_id]
 	app.navigation_controller.open_entity({"kind":"market","id":target_id})
 	await settle(30)
+	var fin_attente := Time.get_ticks_msec()+30000
+	while named("FullPlayerCompare")==null and Time.get_ticks_msec()<fin_attente: await settle(6)
 	var depuis_fiche := named("FullPlayerCompare")
+	if depuis_fiche==null: print("DIAG Fiche piste ",tag," : route=",app.route," attente=",app.waiting," erreur=",app.last_error," fiche=",app.management_ui.get("fiche_joueur"))
 	check(depuis_fiche!=null,"Fiche d'une piste "+tag+" : lien « Comparer »")
 	if depuis_fiche!=null:
 		await click(depuis_fiche,"Fiche d'une piste "+tag+" : Comparer")
