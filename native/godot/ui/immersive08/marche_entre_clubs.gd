@@ -423,18 +423,19 @@ static func ouvrir_precontrat(app: Control, id: String) -> void:
 	if id.is_empty(): courant.erase("precontrat")
 	else: courant["precontrat"] = id
 
-## Salaire d'un cran (rang 0 : la demande exacte ; sinon au moins la demande, arrondi à la centaine supérieure, plafond du
-## moteur 100 000 €/sem.). `rang` : place
+## Salaire d'un cran (rang 0 : la demande exacte ; sinon au moins la demande, arrondi à la centaine supérieure, maximum du
+## moteur : `salaryMax` du devis, sinon 100 000 €/sem.). `rang` : place
 ## du cran (0 = demande) ; chaque cran passe au moins une centaine au-dessus du précédent, sans quoi une petite demande
 ## (1 000 € : +5 % et +10 % arrondis tous deux à 1 100 €) donnerait deux cartes au même salaire.
 static func salaire_cran(pre: Dictionary, facteur: float, rang: int = 0) -> int:
 	var demande := int(pre.get("salary", 1000))
 	# Carte « Demande » : le chiffre exact du moteur (celui de la liste « Entre clubs »), sans arrondi à la centaine.
-	if rang == 0: return mini(100000, demande)
+	var maximum := int(pre.get("salaryMax", 100000))
+	if rang == 0: return mini(maximum, demande)
 	# Calcul entier (1 000 × 1,05 en flottant dépasse 1 050 d'un cheveu et l'arrondi supérieur sauterait une centaine).
 	var arrondi := ceili(float(demande * roundi(facteur * 100.0)) / 10000.0) * 100
 	var plancher := (demande if rang == 0 else ceili(demande / 100.0) * 100 + rang * 100)
-	return mini(100000, maxi(maxi(demande, plancher), arrondi))
+	return mini(maximum, maxi(maxi(demande, plancher), arrondi))
 
 ## Prime à la signature (même calcul que le moteur : arrondi supérieur(salaire × premiumWeeks, premiumStep)).
 static func prime(pre: Dictionary, salaire: int) -> int:

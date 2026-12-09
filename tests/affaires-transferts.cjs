@@ -106,10 +106,12 @@ test('Achat complet : devis, offre, contre-proposition, contrat, réaction, sign
   assert.doesNotMatch(JSON.stringify(dc), /%/);
   // Salaire libre (écran à montants libres, 07/12/2026) : chaque palier repris donne son accueil, le reste du devis est
   // inchangé, rien de caché ; saisie hors bornes ou clé inconnue refusée.
+  // Maximum du club (championnat sans plafond) : sous 100 000 € et au-dessus de chaque palier proposé.
+  assert.ok(dc.salaireMax < 100000 && dc.paliers.every(p => p.salaire <= dc.salaireMax), 'paliers sous le maximum du club : ' + dc.salaireMax);
   for (const p of dc.paliers) {
    const { salaireLibre, ...reste } = jeu.call('affaire_devis_contrat', { id: a2.id, salaire: p.salaire }).meta.devis;
    assert.deepEqual(reste, dc, 'devis identique hors salaireLibre');
-   assert.deepEqual(salaireLibre, { ...p, bornes: { min: 1000, max: 100000, pas: 100 } });
+   assert.deepEqual(salaireLibre, { ...p, bornes: { min: 1000, max: dc.salaireMax, pas: 100 } });
    assert.doesNotMatch(JSON.stringify(salaireLibre), INTERDIT);
   }
   for (const salaire of [999, 100001, 2500.5]) assert.equal(refus('affaire_devis_contrat', { id: a2.id, salaire }), 'Affaires de transfert : salaire invalide');

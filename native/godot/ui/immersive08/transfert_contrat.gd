@@ -122,7 +122,7 @@ static func demande_duree(voulue: Dictionary, d: Dictionary, duree: int) -> Dict
 	if duree <= 0 or not par is Dictionary or not ((par as Dictionary).has(str(duree)) or (par as Dictionary).has(duree)): return r
 	var s := int((par as Dictionary).get(str(duree), (par as Dictionary).get(duree, 0)))
 	if s <= 0: return r
-	if s != int(voulue.get("salaire", 0)): r["hors"] = s > 100000
+	if s != int(voulue.get("salaire", 0)): r["hors"] = s > int(d.get("salaireMax", 100000))
 	r["salaire"] = s
 	r["saisons"] = duree
 	return r
@@ -165,10 +165,10 @@ static func _bornes(v: Variant, repli: Dictionary) -> Dictionary:
 	if v is Dictionary and (v as Dictionary).has("min") and (v as Dictionary).has("max"): return {"min": int(v.min), "max": int(v.max), "pas": maxi(1, int(v.get("pas", repli.get("pas", 1))))}
 	return repli
 
-## Bornes du moteur : salaire (`salaireLibre.bornes`, sinon plancher → 100 000), prime (`offre.primeBornes`), clause.
+## Bornes du moteur : salaire (`salaireLibre.bornes`, sinon plancher → `salaireMax` du devis ou 100 000), prime (`offre.primeBornes`), clause.
 static func bornes_salaire(app: Control, d: Dictionary, libre: bool) -> Dictionary:
 	var sl: Variant = d.get("salaireLibre")
-	return _bornes(sl.get("bornes") if sl is Dictionary else null, {"min": plancher_hebdo(app, libre), "max": 100000, "pas": 100})
+	return _bornes(sl.get("bornes") if sl is Dictionary else null, {"min": plancher_hebdo(app, libre), "max": int(d.get("salaireMax", 100000)), "pas": 100})
 
 static func bornes_prime(offre: Dictionary) -> Dictionary:
 	return _bornes(offre.get("primeBornes"), {})
