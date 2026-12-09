@@ -110,7 +110,7 @@ test('Monde : le verdict Manqué alimente le texte visible des objectifs au Club
   assert.match(source('ui/immersive08/club_socle.gd'), /GOAL_STATUS = \{[^\n]*"missed":"Manqué"/);
   const conseil = source('ui/immersive08/club_conseil.gd');
   // Contrat de lecture GDScript : le verdict doit alimenter le statut de la ligne, lui-même dessiné.
-  assert.match(conseil, /"statut": GOAL_STATUS\.get\(etat, etat\)/);
+  assert.match(conseil, /"statut": GOAL_STATUS\.get\(statut, statut\)/);
   assert.match(conseil, /Kit\.texte\(rangee, [^\n]*str\(ligne\.statut\)/);
 });
 
