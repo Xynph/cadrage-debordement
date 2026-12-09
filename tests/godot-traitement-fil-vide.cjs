@@ -14,7 +14,7 @@ test('Fenêtre Traitement : fil vide rempli, courriers du départ et de l\'arrê
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-traitement-fil-vide-'));
   try {
     const result = spawnSync(godot, ['--headless', '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-traitement-fil-vide.gd')], {
-      env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile }, encoding: 'utf8', windowsHide: true, timeout: 480000,
+      env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile, CD_GODOT_SEED: process.env.CD_GODOT_SEED || '777' }, encoding: 'utf8', windowsHide: true, timeout: 480000,
     });
     const output = (result.stdout || '') + (result.stderr || '');
     console.log(output.trim().split('\n').filter(l => /contrôles|FAIL|ERROR/.test(l)).join('\n'));

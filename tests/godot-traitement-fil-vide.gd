@@ -3,7 +3,8 @@ extends SceneTree
 ## un aplat vide (NO-GO du vérificateur de la PR #1618) :
 ##  - fil vide → prochain match en grand, dernière nouvelle, ce qui vient, sur au moins la moitié de la colonne ;
 ##  - courrier du jour de départ arrivé après l'heure du départ, et courrier qui a arrêté l'avance : dans le fil ;
-##    courrier du jour de départ déjà là au départ : absent (pas de doublon avec l'avance précédente) ;
+##    courrier du jour de départ déjà là au départ : absent (pas de doublon avec l'avance précédente) ; second arrêt du
+##    même jour sur un courrier déjà montré : motif au-dessus du fil, ni répété ni compté ;
 ##  - amicaux de la préparation sur les pastilles de la semaine ou « à venir » ;
 ##  - rien de coupé à 1280×720, 1920×1080 et 2560×1440, taille de la maquette gardée.
 ## CD_TRAITEMENT_CAPTURES=<dossier> : captures vide-<largeur> et charge-<largeur> (rendu fenêtré requis).
@@ -161,6 +162,7 @@ func run() -> void:
 	for essai in 7:
 		for decision: String in decisions_en_attente():
 			if app._command("reprise_decide", {"decision": decision, "option": "staff"}): await wait_idle()
+		var deja_montres: Dictionary = fenetre._deja_montres.duplicate()
 		if not await cliquer_continuer(): break
 		await wait_idle()
 		await settle(4)
@@ -173,9 +175,16 @@ func run() -> void:
 		var info: Dictionary = app.model.get("meta", {}).get("advanceUntilEvent", {})
 		var stop: Dictionary = info.get("stop", {}) if info.get("stop") is Dictionary else {}
 		if str(stop.get("type", "")) == "courrier" and stop.get("mail") != null:
-			check(fenetre._courriers.has(str(stop.mail)), "%s : courrier de l'arrêt dans le fil (%s)" % [quand, str(stop.mail)])
 			var compte := n(fenetre.card, "ContinueProgressCountMails") as Label
-			check(compte != null and compte.text != "0", "%s : pas de « 0 courrier » sous le courrier de l'arrêt" % quand)
+			# Le moteur arrête une fois par courrier à réponse : le même jour, « Continuer » peut s'arrêter sur un courrier
+			# que la fenêtre précédente a déjà montré (règle du 2 bis). Selon le tirage, ce cas tombe dans les 7 arrivées.
+			if deja_montres.has(str(stop.mail)):
+				check(not fenetre._courriers.has(str(stop.mail)), "%s : courrier déjà montré, pas répété dans le fil (%s)" % [quand, str(stop.mail)])
+				check(fenetre.title.is_visible_in_tree() and fenetre.detail.is_visible_in_tree() and fenetre.detail.text == str(stop.get("detail", "")), "%s : courrier déjà montré, motif de l'arrêt au-dessus du fil" % quand)
+				check(compte != null and compte.text == str(fenetre._courriers.size()), "%s : courrier déjà montré, pas compté" % quand)
+			else:
+				check(fenetre._courriers.has(str(stop.mail)), "%s : courrier de l'arrêt dans le fil (%s)" % [quand, str(stop.mail)])
+				check(compte != null and compte.text != "0", "%s : pas de « 0 courrier » sous le courrier de l'arrêt" % quand)
 		if essai == 0:
 			for t: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 				await taille(t)
