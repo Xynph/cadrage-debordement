@@ -102,6 +102,7 @@ func run() -> void:
 		check(prolonger != null and prolonger.disabled == not bool(p.renewal.available), str(p.id) + " : bouton Prolonger selon le moteur")
 	var part_a := view.find_child(Review.action_id("ContractShare", "a"), true, false) as Button
 	check(part_a != null and part_a.tooltip_text.begins_with("30,0 %"), "Part de la masse : 3 000 sur 10 000 = 30,0 %")
+	check(part_a != null and (part_a.get_child(0) as Control).get_combined_minimum_size().x + 4.0 <= part_a.custom_minimum_size.x, "Part de la masse : barre et chiffre tiennent dans la colonne (rien sous la pastille de rôle)")
 	# Tris : conseil (prolonger, partir, vendre, vente, garder), part de la masse, temps de jeu.
 	check(Review.filtered(app.model.squad, {"sort": "conseil"}).map(func(p): return p.id) == ["a", "b", "d", "e", "c"], "Tri par conseil")
 	check(Review.filtered(app.model.squad, {"sort": "share", "descending": true}).map(func(p): return p.id) == ["d", "a", "c", "b", "e"], "Tri par part de la masse, salaire inconnu en dernier")

@@ -92,10 +92,11 @@ func _agir_conseil(pid: String, id: String) -> void:
 func _cellule_masse(player: Dictionary) -> Control:
 	var part := part_masse(player, _ctx)
 	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", 8)
+	ligne.add_theme_constant_override("separation", 6)
 	var plafond := maxf(0.01, 3.0 / maxf(1.0, float(_ctx.n)))
 	var barre := ProgressBar.new()
-	barre.custom_minimum_size = Vector2(40, 10)
+	# 24 + 6 + 56 + marges = la largeur minimale de la colonne (COLS « share ») : le chiffre ne passe pas sous la pastille de rôle à 1280.
+	barre.custom_minimum_size = Vector2(24, 10)
 	barre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	barre.max_value = plafond
