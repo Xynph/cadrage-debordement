@@ -84,6 +84,8 @@ declare -A suite_limits=(
   [tests/godot-imprevu-fenetre.cjs]=900
   # Un match en direct joué en entier (vagues, bulle, après-match) à deux tailles.
   [tests/godot-finisseurs.cjs]=1500
+  # Barre de pause du match (Échap) : un jour de match préparé, puis le direct jusqu'à la 4e et les sept boutons, 3 tailles.
+  [tests/godot-match-pause-barre.cjs]=1200
   [tests/godot-immersive08.cjs]=600
   # Tirage au sort : vraie carrière Monde jouée côté Node jusqu'au début de la saison 2 (≈ 6 à 7 min en local), puis Godot.
   [tests/godot-tirage-ceremonie.cjs]=1800
