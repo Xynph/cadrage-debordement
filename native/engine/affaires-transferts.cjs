@@ -543,6 +543,8 @@ function factory() {
   let demande = a.agent.demande || (regleRecrueMain() ? { salaire: Math.max(base, salaires(pl, voulues).min), saisons: voulues } : ouvertureAgent(pl));
   if (!regleRecrueMain()) demande = { ...demande, hors: demande.salaire > 100000 || (typeof a2rRefusRecrue === 'function' && !!a2rRefusRecrue(demande.salaire)) };
   return { devis: { id: a.id, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age }, agent: { nom, demande, saisonsVoulues: Math.min(saisonsVoulues(pl), max) },
+   // Arrivée si la signature se fait aujourd'hui (jauges réglementaires de l'écran).
+   arrivee: arrivee(IM().periode()),
    // Demande pour chaque durée (lecture seule) : jamais sous le minimum de l'agent pour cette durée ; la reprendre conclut.
    demandes: Object.fromEntries(saisons.map(y => [y, Math.max(demande.salaire, minimums[y])])),
    saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),

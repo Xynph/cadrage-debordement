@@ -99,6 +99,7 @@ test('Achat complet : devis, offre, contre-proposition, contrat, réaction, sign
 
   // 4. Devis de contrat : cinq salaires × durées, demande de l'agent, accueil par pastille.
   const dc = jeu.call('affaire_devis_contrat', { id: a2.id }).meta.devis;
+  assert.ok(["immediate", "1er mai", "1er juillet"].includes(dc.arrivee), "le devis du contrat dit quand le joueur arrive : " + dc.arrivee);
   assert.equal(dc.paliers.length, 5);
   assert.ok(dc.agent.demande.salaire > 0 && dc.agent.demande.saisons >= 1);
   for (const p of dc.paliers) for (const y of dc.saisons) assert.ok(ACCUEIL.includes(p.accueil[y]));

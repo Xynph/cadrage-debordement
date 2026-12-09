@@ -24,6 +24,7 @@ const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const Reglage = preload("res://ui/immersive08/reglage_montant.gd")
 const Dc = preload("res://ui/immersive08/discussion_contrat.gd")
 const Salary = preload("res://ui/salary_display.gd")
+const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 
 const K := Dc.COULEURS
 const ROLE_COULEUR := {"titulaire": Color("5cb0f0"), "rotation": Color("b08cff"), "espoir": Color("4fd0c8"), "appoint": Color("abb7b1")}
@@ -687,6 +688,10 @@ static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, f
 	var hors_plafond := bool(joker.get("horsPlafond", false))
 	if joker.is_empty(): y = _budget(app, cadre, R, Rect2(16, y, W - 32, 92), d, c, a, libre) + 12.0
 	_masse(app, cadre, R, Rect2(16, y, W - 32, 112), d, salaire if ouvert and not hors_plafond else 0)
+	# La barre montre « avant › après » pour l'offre en cours (achat entre clubs : arrivée immédiate ou à la bascule ;
+	# joker : la seule saison en cours, et rien à la masse s'il est hors plafond).
+	var saisons := duree if joker.is_empty() else 1
+	if ouvert and salaire > 0 and saisons > 0: Jauges.apres_signature(app, float(salaire), saisons, Jauges.local_de(app, player_id), str(d.get("arrivee", "immediate")) != "immediate", false, {}, hors_plafond)
 	y += 124.0
 	if hors_plafond:
 		T.pastille(R, 16, y, "Hors plafond", Pieces.VERT, "shield", "Transfert_contrat_joker_hors_plafond")
@@ -754,15 +759,18 @@ static func _masse(app: Control, cadre: Control, parent: Control, zone: Rect2, d
 	var finance: Dictionary = app.model.get("finance", {}) if app.model.get("finance") is Dictionary else {}
 	var budget: Variant = finance.get("budget")
 	var plafond_annuel: Variant = (budget as Dictionary).get("plafondSalarial") if budget is Dictionary else null
-	var semaines := int(paie.weeks) if int(paie.weeks) > 0 else 52
 	var L := zone.size.x - 32.0
 	T.legende(fond, 16, 28, "Masse salariale " + G.salary_period(true), L)
 	T.chiffre(fond, 16, 66, G.salary_amount(masse), Pieces.VIOLET, 30, L * .5).name = "Transfert_contrat_masse_montant"
 	var barre := D.rect(fond, Rect2(16, 78, L, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 	barre.name = "Transfert_contrat_masse_barre"
+	# Plafond de la saison en cours (jauges réglementaires) ; sans règle de plafond, ni repère ni pastille.
+	var jauges := Jauges.donnees(app)
+	if Jauges.a_masse(jauges): plafond_annuel = jauges.seasons[0].cap
 	var plafond := -1.0
 	if plafond_annuel is int or plafond_annuel is float:
-		plafond = float(plafond_annuel) / float(semaines)
+		# Base de 52 semaines, comme la masse (salaires hebdomadaires des contrats), le Budget et la jauge de la barre.
+		plafond = float(plafond_annuel) / 52.0
 		var total := maxf(plafond, masse + offre) * 1.06
 		var marge := plafond - masse
 		D.rect(barre, Rect2(0, 0, maxf(8.0, L * clampf(masse / total, 0.0, 1.0)), 8), Pieces.VIOLET, Charte.RAYON_PILULE)
@@ -772,7 +780,6 @@ static func _masse(app: Control, cadre: Control, parent: Control, zone: Rect2, d
 		T.pastille(fond, zone.size.x - 16 - Pieces.largeur_pastille(mot, "shield"), 14, mot, Pieces.VERT if marge > 0 else Pieces.ROUGE, "shield", "Transfert_contrat_masse_marge")
 	else:
 		D.rect(barre, Rect2(0, 0, L * .6, 8), Pieces.VIOLET, Charte.RAYON_PILULE)
-		T.pastille(fond, zone.size.x - 16 - Pieces.largeur_pastille("Pas de plafond", "shield"), 14, "Pas de plafond", Pieces.VERT, "shield", "Transfert_contrat_masse_marge")
 	if offre > 0:
 		var ajout := "▲ " + Salary.exact_amount(offre)
 		T.texte(fond, zone.size.x - 16, 104, ajout, K.indemnite, 17, L * .5, HORIZONTAL_ALIGNMENT_RIGHT, 700).name = "Transfert_contrat_masse_ajout"
