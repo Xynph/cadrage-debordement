@@ -269,8 +269,15 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 	var x := 20.0 + ec + 12.0
 	var haut := y + (bloc - lh(24, 800) - lh(15, 600)) / 2.0
 	var lieu: String = {"home": "domicile", "away": "extérieur", "neutral": "terrain neutre"}.get(P.fixture_location_kind(next, own), "")
-	var nom := _t(card, x, haut + asc(24, 800), G.club_name(adv), 24, Charte.IVOIRE, 800, w - 24 - x)
+	# Derby : la pastille « DERBY » (même élément que partout) se pose à droite du nom, qui lui laisse sa place.
+	var derby := not match_amical and P.is_derby(app.model)
+	var place_derby := 110.0 if derby else 0.0
+	var nom := _t(card, x, haut + asc(24, 800), G.club_name(adv), 24, Charte.IVOIRE, 800, w - 24 - x - place_derby)
 	nom.name = "OfficeScheduledOpponent"
+	if derby:
+		var puce := D.derby_chip(card, Rect2(w - 20 - 98, haut + (lh(24, 800) - 30.0) / 2.0, 98, 30))
+		puce.tooltip_text = ""
+		puce.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var quand := P.fixture_date(next)
 	var amical := "%s %d/%d" % [CompetitionTag.texte("amical", app.model), int(next.get("numero", 1)), int(next.get("total", 1))] if match_amical else ""
 	var detail := " · ".join([amical, quand, lieu].filter(func(t: String): return not t.is_empty()))

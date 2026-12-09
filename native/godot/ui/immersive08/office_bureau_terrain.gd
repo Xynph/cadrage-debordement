@@ -38,7 +38,10 @@ static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) ->
 	var next := prochain_match(app.model)
 	var portes: Array = [["Plan de jeu", "", func(): app._navigate("Plan de jeu"), "OfficeXvPlanDeJeu"]]
 	if not next.is_empty() and not est_amical(app.model, next):
-		portes.append(["Avant-match", G.club_name(Office.fixture_opponent(app.model, next)), func(): app._navigate("Préparation"), "OfficePreparationAction"])
+		# Le jour de match, la porte porte le nom du bouton Continuer de la barre (« Préparation », « Avant-match »…).
+		var nom_barre := str(app.continue_name()) if app.has_method("continue_name") else ""
+		var nom_porte := nom_barre.substr(0, 1) + nom_barre.substr(1).to_lower() if nom_barre in ["PRÉPARATION", "AVANT-MATCH", "DIRECT", "APRÈS-MATCH"] else "Avant-match"
+		portes.append([nom_porte, G.club_name(Office.fixture_opponent(app.model, next)), func(): app._navigate("Préparation"), "OfficePreparationAction"])
 	var pw := (w - pad * 2 - 10.0 * (portes.size() - 1)) / portes.size()
 	for i in portes.size():
 		_porte(card, Rect2(pad + i * (pw + 10.0), bas - ph, pw, ph), portes[i])

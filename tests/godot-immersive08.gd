@@ -274,7 +274,7 @@ func pacific() -> void:
 	await settle()
 	var office := app.find_child("OfficePreparationAction",true,false) as Button
 	# Bureau C2 (08/12/2026) : la préparation est la porte « Avant-match » du bloc du XV ; le Bureau n'agit plus sur place.
-	check(office!=null and office.accessibility_name.begins_with("Avant-match"),"Le Bureau expose la préparation avant le premier match")
+	check(office!=null and (office.accessibility_name.begins_with("Avant-match") or office.accessibility_name.to_upper().begins_with(str(app.continue_name()))),"Le Bureau expose la préparation avant le premier match")
 	await capture("44-pacifique-bureau-2560x1440")
 	app._navigate("Calendrier")
 	await settle()
