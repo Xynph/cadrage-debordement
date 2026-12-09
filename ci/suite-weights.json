@@ -864,6 +864,8 @@
       "tests/godot-match-stats-direct.cjs": 380,
       "tests/godot-match-pause-barre.cjs": 380,
       "tests/godot-dernier-jour-transferts.cjs": 300,
+      "tests/godot-bureau-c2.cjs": 900,
+      "tests/godot-effectif-1366.cjs": 150,
       "tests/godot-continuer.cjs": 1624,
       "tests/godot-contrats-coup-oeil.cjs": 5,
       "tests/godot-coque-commune.cjs": 37,
