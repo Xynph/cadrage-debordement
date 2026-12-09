@@ -694,6 +694,8 @@ function factory() {
     precontrat_approche(F) { return typeof calCourriers === 'function' ? calCourriers(F.s, 'approche') : []; },
     precontrat_signe(F) { return typeof calCourriers === 'function' ? calCourriers(F.s, 'signe') : []; },
     // Investissements des excédents (club-investments.cjs) : une fois par saison, tant que le manager n'a pas orienté.
+    // Bilan de fin de championnat : remis par bilanChampionnat (hors quotas), jamais par la tournée du jour.
+    bilan_championnat() { return []; },
     investissements(F) {
       const v = typeof investCourrier === 'function' ? investCourrier() : null;
       return v ? [{ key: 'investissements:' + F.s.season, vars: v }] : [];
@@ -1047,6 +1049,7 @@ function factory() {
     }
     remember(s, st, F);
     st.memo.season = s.season;
+    armerBilan(s, st);
     // Créée à la première signature annoncée seulement : sans elle, la boîte reste celle de l'ancien moteur.
     if (!globalThis.nativeRejeuAncienneCloture && (annoncees.size || st.memo.signatures !== undefined)) st.memo.signatures = [...annoncees];
     // Mémoire bornée : sujets récents, boîte plafonnée (les demandes en attente restent).
@@ -1392,6 +1395,7 @@ function factory() {
           arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
+        if (m.bilan) mail.bilan = JSON.parse(JSON.stringify(m.bilan));
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
         // Écran de la semaine de doublon (marque `semaineDoublon`) : le courrier ouvre l'écran, plus de réponse toute faite.
@@ -1531,8 +1535,66 @@ function factory() {
   }
 
   // Après chaque commande : une réception par jour de calendrier (carrière Monde journalière, saison ouverte).
+  // Courrier récapitulatif à la fin de notre championnat : champion, meilleurs joueurs, nos classements et le XV du
+  // championnat, en photographie (m.bilan) pour rester lisible les saisons suivantes. Il n'est « armé » (à la réception
+  // d'un jour, armerBilan) que si le championnat a été vu sans champion : une sauvegarde déjà au-delà de la finale ne reçoit rien après coup.
+  // Journal d'avant le marqueur bilanCourrier : rien n'est écrit.
+  function bilanChampionnat(s) {
+    if (globalThis.nativeAncienBilanCourrier === true || !obj(s.clubMail) || !obj(s.clubMail.memo) || !TYPES.bilan_championnat) return false;
+    let lid = null;
+    try { lid = CDWorldCareer.leagueId(s); } catch (e) { return false; }
+    const league = s.worldMode?.leagues?.[lid], st = s.clubMail;
+    if (!league || league.champion === null || league.champion === undefined) return false;
+    const d = todayOf(s);
+    if (st.memo.bilanArme !== s.season || !date(d)) return false;
+    delete st.memo.bilanArme;
+    const key = 'bilan_championnat:' + s.season + ':' + lid;
+    if (st.sent[key]) return false;
+    const bilan = photoChampionnat(s, lid, league);
+    st.sent[key] = d;
+    const n = (TYPES.bilan_championnat.formulations || []).length || 1;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'bilan_championnat', date: d, f: hash(d + '|' + s.club + '|' + key) % n,
+      vars: sanitize({ ligue: bilan.ligue, champion: bilan.champion?.nom || '', finaliste: bilan.finaliste?.nom || '', rang: bilan.nous.rang }),
+      player: null, status: 'info', choice: null, bilan });
+    const max = C.boite ?? 160;
+    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
+  function armerBilan(s, st) {
+    if (globalThis.nativeAncienBilanCourrier === true) return;
+    let league = null;
+    try { league = s.worldMode.leagues[CDWorldCareer.leagueId(s)]; } catch (e) { return; }
+    if (league && (league.champion === null || league.champion === undefined)) st.memo.bilanArme = s.season;
+  }
+  function photoChampionnat(s, lid, league) {
+    const club = i => { const c = s.clubs[i]; return c ? { id: i, nom: String(c.name || ''), abbr: String(c.abbr || ''), couleur: String(c.color || '') } : null; };
+    let fiche = null;
+    try { fiche = (nativeSystems.domain('matchNotes').project().equipeType?.ligues || []).find(l => l.id === lid) || null; } catch (e) { fiche = null; }
+    const xv = fiche?.saison?.saison === s.season ? fiche.saison.joueurs.map(j => ({ n: j.numero, id: j.id, nom: String(j.name || ''), club: club(j.club.id), note: j.noteMatch, matchs: j.matchs })) : [];
+    let table = [];
+    try { table = CDWorldCareer.rows(s, lid); } catch (e) { table = []; }
+    const mien = table.find(r => r.clubId === s.club) || null;
+    const place = (valeur, sens) => mien ? 1 + table.filter(r => (valeur(r) - valeur(mien)) * sens > 0).length : null;
+    const nous = { rang: mien ? table.indexOf(mien) + 1 : null, clubs: table.length, points: mien?.points ?? null,
+      attaque: place(r => r.pf, 1), defense: place(r => r.pa, -1), joueursXv: xv.filter(j => j.club?.id === s.club).length };
+    const meilleurs = xv.slice().sort((a, b) => b.note - a.note || a.n - b.n).slice(0, 3);
+    let marqueur = null;
+    for (const [id, e] of Object.entries(s.matchNotes?.reg?.[lid] || {})) {
+      if (!(e[3] > 0) || (marqueur && e[3] <= marqueur.essais)) continue;
+      const c = s.clubs.findIndex(x => x.players.some(p => p.id === id));
+      if (c < 0) continue;
+      marqueur = { id, nom: String(s.clubs[c].players.find(p => p.id === id).name || ''), club: club(c), essais: e[3] };
+    }
+    return { saison: s.season, ligue: String(fiche?.nom || ''), champion: club(league.champion),
+      finaliste: lid === 'jlo-d2' || league.finalist === null || league.finalist === undefined ? null : club(league.finalist),
+      nous, meilleurs, marqueur, xv };
+  }
+
   function observe() {
-    if (typeof S === 'undefined' || !S || !world(S) || pending(S) || S.phase === 'ended') return false;
+    if (typeof S === 'undefined' || !S || !world(S) || pending(S)) return false;
+    // Avant le garde « saison terminée » : la finale est souvent le dernier match de la saison.
+    const bilan = bilanChampionnat(S);
+    if (S.phase === 'ended') return bilan;
     const d = todayOf(S);
     typeInjuries(S, d);
     if (!date(d) || S.clubMail?.last === d) return false;
@@ -1563,6 +1625,7 @@ function factory() {
       check(m.delegue === undefined || (m.delegue === true && m.status === 'repondu'), 'délégation invalide');
       check(m.club === undefined || int(m.club, 0, 1e9) || text(m.club, 40), 'club du mail invalide');
       check(m.affaire === undefined || text(m.affaire, 80), 'affaire du mail invalide');
+      check(m.bilan === undefined || (m.type === 'bilan_championnat' && obj(m.bilan) && Array.isArray(m.bilan.xv) && m.bilan.xv.length <= 15 && JSON.stringify(m.bilan).length <= 12000), 'bilan du championnat invalide');
       for (const [k, v] of Object.entries(m.vars)) {
         const multiline = m.type === 'ds_staff' && k === 'resume';
         check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400, multiline), 'variable invalide');
@@ -1631,7 +1694,7 @@ function factory() {
     }
     return true;
   }
-  return { project, validate, execute, observe, deposer, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

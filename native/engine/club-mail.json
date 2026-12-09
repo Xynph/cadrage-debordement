@@ -889,6 +889,15 @@
         {"id":"plan","libelle":"Garder notre plan","effets":{},"resultat":"Préparation inchangée."}
       ]
     },
+    "bilan_championnat": {
+      "categorie": "competition", "declencheur": "bilan_championnat", "priorite": 25, "nature": "info", "ecran": "Classements",
+      "expediteur": "Le service communication",
+      "formulations": [
+        {"sujet":"Bilan du championnat","corps":"Champion : {champion}\nFinaliste : {finaliste}\nNotre classement : {rang}"},
+        {"sujet":"Le championnat est terminé","corps":"Champion : {champion}\nFinaliste : {finaliste}\nNotre classement : {rang}"}
+      ],
+      "reponses": []
+    },
     "tour_championnats": {
       "categorie": "competition", "declencheur": "tour_championnats", "priorite": 30, "nature": "routine", "ecran": "Classements",
       "expediteur": "Le service communication",

@@ -204,10 +204,12 @@ function scenario(club, attendu) {
     assert.equal(model.seasonRecap, null, 'pas de récap en cours de saison');
     const mi = compteur();
     assert.ok(mi && mi.saison === 1 && mi.nombre >= 0);
+    // Le harnais joue les journées sans avancer jour par jour : une réception du courrier à mi-saison, comme en jeu.
+    run("nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S));''");
     run('while(S.phase!=="ended")finishRound();""');
     model = jeu.call('snapshot');
     assert.equal(model.meta.phase, 'ended');
-    const r = model.seasonRecap;
+    let r = model.seasonRecap;
     assert.ok(r, 'récap à l’arrêt de fin de saison');
     const fin = compteur();
     assert.ok(fin.nombre > mi.nombre && fin.semaines > mi.semaines, 'les blessures de la fin de saison sont comptées');
@@ -215,6 +217,24 @@ function scenario(club, attendu) {
     assert.equal(r.injuries.weeks, fin.semaines);
     coherence(r, model, club, attendu);
     verifierTrophees(r, run);
+    // Notre XV de la saison : numéros uniques, joueurs du club avec assez de matchs, jamais de joueur ajouté pour remplir.
+    const effectif = new Set(JSON.parse(run('JSON.stringify(S.clubs[S.club].players.map(p=>p.id))')));
+    assert.ok(r.clubXv && r.clubXv.players.length >= 1 && r.clubXv.players.length <= 15);
+    assert.equal(new Set(r.clubXv.players.map(p => p.numero)).size, r.clubXv.players.length);
+    assert.equal(new Set(r.clubXv.players.map(p => p.id)).size, r.clubXv.players.length);
+    assert.ok(r.clubXv.players.every(p => effectif.has(p.id) && p.matchs >= r.clubXv.mini && p.numero >= 1 && p.numero <= 15));
+    // Courrier de fin de championnat : champion, notre rang et le XV du championnat d'une vraie fin de saison. Cette
+    // carrière avance sans jours : l'envoi après chaque commande est vérifié par tests/courrier-bilan-championnat.cjs.
+    run("nativeSystems.domain('clubMail').bilan(S);''");
+    model = jeu.call('snapshot');
+    const courriers = m => m.clubLife.clubMail.mails.filter(x => x.type === 'bilan_championnat');
+    assert.equal(courriers(model).length, 1, 'un courrier de bilan');
+    const bilan = courriers(model)[0].bilan;
+    assert.ok(bilan.champion.nom);
+    assert.equal(bilan.nous.rang, r.verdict.regularRank);
+    assert.equal(bilan.xv.length, r.xv ? 15 : 0);
+    assert.equal(model.seasonRecap.bilanCourrier, true);
+    r = model.seasonRecap;
     // Bilan toutes compétitions = les matchs du club dans l'historique de la saison ; recoupe joueurs et affluence.
     const hist = JSON.parse(run(`JSON.stringify(S.history.filter(h=>h.season===S.season&&Array.isArray(h.pair)&&h.pair.includes(S.club)).map(h=>({pair:h.pair,score:h.score,neutral:!!h.neutral,aff:Number.isInteger(h.affluence)})))`));
     const tout = r.record.overall;
@@ -246,6 +266,16 @@ function scenario(club, attendu) {
     assert.equal(compteur().nombre, 0);
     model = jeu.call('import', { text: signerExport(fichier, jeu.bridge.vm) });
     assert.deepEqual(model.seasonRecap, r);
+    // Sauvegarde déjà au-delà de la finale sans ce courrier : rien après coup.
+    const passee = JSON.parse(JSON.stringify(fichier));
+    passee.state.clubMail.mails = passee.state.clubMail.mails.filter(x => x.type !== 'bilan_championnat');
+    for (const k of Object.keys(passee.state.clubMail.sent)) if (k.startsWith('bilan_championnat')) delete passee.state.clubMail.sent[k];
+    jeu.call('import', { text: signerExport(passee, jeu.bridge.vm) });
+    run("nativeSystems.domain('clubMail').bilan(S);''");
+    model = jeu.call('snapshot');
+    assert.equal(courriers(model).length, 0, 'aucun courrier rétroactif');
+    assert.equal(model.seasonRecap.bilanCourrier, false);
+    model = jeu.call('import', { text: signerExport(fichier, jeu.bridge.vm) });
     // Une blessure survient (joueur valide du club) : comptée une fois, avec ses semaines, par les relevés posés autour
     // de l'entraînement de la semaine et de l'application des blessures d'une rencontre.
     const [id1, id2] = JSON.parse(run(`(()=>{const ps=S.clubs[S.club].players.filter(p=>!(p.injury>0)),trained=S.trained;
@@ -259,6 +289,12 @@ function scenario(club, attendu) {
     assert.equal(model.seasonRecap.injuries.count, fin.nombre + 2, 'récap à jour');
     model = jeu.call('save');
     assert.equal(compteur().nombre, fin.nombre + 2, 'pas comptées deux fois');
+    // Contrats qui expirent : le choix est gardé dans la partie et rendu par le récap (sans faire naître de rendez-vous : « Nouvelle saison » passe ensuite).
+    const libre = model.seasonRecap.contracts.find(c => c.blocage === '');
+    if (libre) for (const choice of ['plus_tard', 'prolonger']) {
+      model = jeu.call('recap_contract', { playerId: libre.id, choice });
+      assert.equal(model.seasonRecap.contracts.find(c => c.id === libre.id).choix, choice);
+    }
     // Nouvelle saison : plus de récap, compteur remis à zéro.
     model = jeu.regler(jeu.call('next_season', { confirmed: true }));
     assert.equal(model.meta.season, 2);

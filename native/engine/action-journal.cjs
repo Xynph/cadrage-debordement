@@ -55,6 +55,10 @@
 // lignes : QUALITES, dist/match-pilotage.js), marque distincte d'equilibreTactique ; sans ce champ (ligne d'avant, ou
 // ligne portant seulement equilibreTactique), le match créé au rejeu garde les règles d'avant. Seules les rencontres
 // mises au calendrier depuis le renvoi du 05/12/2026 (renvoiScoreVersion) y ont droit.
+// "dispoHebdo":true : relevé hebdomadaire du groupe avec le nombre de joueurs disponibles (club-budget.cjs, récap de
+// saison) ; sans ce champ, le relevé reste celui d'avant.
+// "bilanCourrier":true : courrier récapitulatif à la fin de notre championnat (club-mail.cjs) ; sans ce champ, aucun
+// courrier et aucune mémoire écrite.
 // Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
