@@ -223,7 +223,7 @@ func rencontre_au_vestiaire() -> void:
 		app.move_child(ouverte, -1)
 		return
 	if not bool(app.get_meta("gabi_vestiaire", false)) or app.waiting or not bool(profile.data.get("enabled", true)): return
-	if not app._has_career() or str(app.model.get("meta", {}).get("mode", "")) != "world" or str(app.route) in ["Accueil", "Création", "Packs"]: return
+	if not app._has_career() or str(app.model.get("meta", {}).get("mode", "")) != "world" or app.route in ["Accueil", "Création", "Packs"]: return
 	app.set_meta("gabi_vestiaire", false)
 	_bienvenue_dite()
 	var reduit: bool = is_instance_valid(app.user_preferences) and bool(app.user_preferences.data.get("reduced_motion", false))
