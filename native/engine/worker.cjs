@@ -198,7 +198,7 @@ function createBridge(options={}){
    }
    fs.writeFileSync(lockFd,ownership);identity=fs.fstatSync(lockFd);
   });
- }catch(e){if(lockFd!==undefined)fs.closeSync(lockFd);throw Error('Profil déjà utilisé ou verrou indisponible : '+e.message);}
+ }catch(e){if(lockFd!==undefined)fs.closeSync(lockFd);throw Error(e.code==='EEXIST'?'Le jeu est déjà ouvert sur cet ordinateur. Ferme l’autre fenêtre, puis relance-le.':'Ta sauvegarde est inaccessible pour le moment. Ferme les autres fenêtres du jeu, puis relance-le.');}
  let closed=false,store={},seed=(options.seed??Math.floor(Math.random()*0xffffffff))>>>0,clock=options.now??Date.now();
  let flushBeforeClose=()=>{};
  const close=()=>{

@@ -94,6 +94,17 @@ func _filtres() -> void:
 	# Colonne de panneaux dépliée : la rangée tient dans la largeur restante (recherche et menu Poste plus étroits).
 	var l_rech := 440.0 if _lt > 2000.0 else 300.0
 	var l_poste := 330.0 if _lt > 2000.0 else 250.0
+	var definitions := [["tous", "Tous"], ["avants", "Avants"], ["arrieres", "Arrières"], ["indisponibles", "Indisponibles"], ["fin", "Fin de contrat"], ["surveiller", "À surveiller"]]
+	if str(state.family) == "Aptes": definitions.append(["aptes", "Aptes"])
+	# Petite fenêtre (1366 × 768) : les puces gardent leur largeur, la recherche et le menu Poste rétrécissent pour ne rien chevaucher.
+	var l_filtres := _largeur("Filtres & tri", 19) + 22.0 + 40.0
+	var l_puces := 0.0
+	for definition: Array in definitions: l_puces += 34.0 + _largeur(str(definition[1]), 19) + 12.0 + _largeur(str(_compte_puce(str(definition[0]))), 19) + 8.0
+	var libre := _lt - 2.0 * Bandeau.MARGE - l_filtres - 20.0 - 24.0 - (l_puces - 8.0) - 12.0
+	if l_rech + l_poste > libre:
+		var reduction := maxf(libre, 330.0) / (l_rech + l_poste)
+		l_rech = maxf(170.0, floorf(l_rech * reduction))
+		l_poste = maxf(150.0, floorf(l_poste * reduction))
 	D.place(recherche, C.reach_rect(Rect2(_x0 + Bandeau.MARGE, y, l_rech, 42)))
 	var loupe := C.icon("search", 21, Charte.IVOIRE_2)
 	loupe.name = "RosterSearchGlyph"
@@ -103,8 +114,6 @@ func _filtres() -> void:
 	touche.name = "RosterSearchKey"
 	recherche.text_changed.connect(func(valeur: String): state.search = valeur; state.scroll = 0; _refresh(false))
 	var x := _x0 + Bandeau.MARGE + l_rech + 24.0
-	var definitions := [["tous", "Tous"], ["avants", "Avants"], ["arrieres", "Arrières"], ["indisponibles", "Indisponibles"], ["fin", "Fin de contrat"], ["surveiller", "À surveiller"]]
-	if str(state.family) == "Aptes": definitions.append(["aptes", "Aptes"])
 	for definition: Array in definitions:
 		var id: String = definition[0]
 		var texte: String = definition[1]
@@ -121,7 +130,7 @@ func _filtres() -> void:
 		x += largeur + 8.0
 	_styler_puces()
 	# À droite : menu Poste et Filtres & tri (menus déroulants, pas de fenêtre).
-	var largeur_filtres := _largeur("Filtres & tri", 19) + 22.0 + 40.0
+	var largeur_filtres := l_filtres
 	var filtres := MenuButton.new()
 	filtres.name = "RosterMoreFilters"
 	filtres.text = "Filtres & tri"
