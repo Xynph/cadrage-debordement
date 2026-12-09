@@ -246,8 +246,8 @@ func fatigue() -> void:
 	# que l'ancienne pastille « N fatigués < 70 % », titulaire par titulaire.
 	var lignes: Array = racine.find_children("OfficeInfirmerie*", "Button", true, false) if racine != null else []
 	var aides: Array = lignes.filter(func(b: Node): return str(b.name) != "OfficeInfirmeriePlus").map(func(b: Node): return str((b as Button).accessibility_name))
-	var plus := racine.find_child("OfficeInfirmeriePlus", true, false) as Button if racine != null else null
-	var restants := int(str(plus.accessibility_name).get_slice(" ", 0)) if plus != null else 0
+	var bouton_plus := racine.find_child("OfficeInfirmeriePlus", true, false) as Button if racine != null else null
+	var restants := int(str(bouton_plus.accessibility_name).get_slice(" ", 0)) if bouton_plus != null else 0
 	var absents: Array[String] = []
 	for starter: Variant in donnees.starters:
 		if not starter is Dictionary: continue
