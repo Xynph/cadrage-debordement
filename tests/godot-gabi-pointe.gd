@@ -515,13 +515,14 @@ func run() -> void:
 		# autrement ; à 2560 et 1920, le message habituel tient sans rien effacer.
 		var etat: Array = effacables()
 		print("GABI_EFFACE %s habituel %s" % [nom, etat])
-		# Bureau C2 (page pleine de commandes, choix de Léo du 08/12/2026) : la bulle se pose d'abord là où elle ne couvre rien ;
-		# sans place libre (aucune, même à 2560), seules les commandes qu'elle couvre vraiment s'effacent le temps qu'il parle.
-		# Rien ne s'efface hors de la bulle, et tout revient à la fermeture (contrôlé après Échap).
+		# Règle de Léo (02/12/2026, maintenue le 09/12 via le directeur) : hors parcours guidé de première partie, rien n'est
+		# recouvert ni effacé par Gabi au Bureau à 1920 et 2560 (le parcours guidé assombrit le Bureau : il n'est pas ici, le guide
+		# est masqué plus haut). À 1280, ce qui s'efface se limite aux commandes que la bulle couvre vraiment.
 		var hors_bulle: Array[String] = []
 		for c: Variant in app.coach.get("_effaces"):
 			if is_instance_valid(c) and not (c as Control).get_global_rect().intersects(cadre.grow(2.0)): hors_bulle.append(str((c as Control).name))
-		check(hors_bulle.is_empty(), nom + " : message habituel, seules les commandes couvertes par la bulle s'effacent " + str(hors_bulle) + " " + str(etat))
+		check(hors_bulle.is_empty(), nom + " : seules les commandes couvertes par la bulle s'effacent " + str(hors_bulle) + " " + str(etat))
+		if t.x > 1280: check(int(etat[1]) == 0, nom + " : message habituel, rien d'effacé (la bulle tient) " + str(etat))
 		await echap()
 		check(not bulle.visible and menu() == null, nom + " : Échap ferme la bulle, pas de menu")
 		check(app.find_child("GabiBureauBulle", true, false) == null, nom + " : bulle fermée, aucune bulle fixe ne revient (seul Gabi)")
