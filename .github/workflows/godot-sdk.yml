@@ -8,10 +8,11 @@ on:
     branches: [main]
     types: [labeled, ready_for_review]
   # Après fusion : plus à chaque fusion (rafales de fusions automatiques), mais sur
-  # créneau régulier sur le dernier main (toutes les 2 h). Mesure du 13/11 : chaque fusion
+  # créneau régulier sur le dernier main (une fois par nuit depuis le 09/12/2026, au lieu de toutes les 2 h : jobs non
+  # bloquants relancés même quand main n'avait pas changé). Mesure du 13/11 : chaque fusion
   # relançait ~20 jobs non bloquants. Relance immédiate : workflow_dispatch.
   schedule:
-    - cron: '41 */2 * * *'
+    - cron: '41 3 * * *'
   workflow_dispatch:
     inputs:
       scope:

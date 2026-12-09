@@ -85,6 +85,10 @@ jobs:
           set -euo pipefail
           vert=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=schedule&branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""' 2>/dev/null || echo "")
           if [[ "$vert" == "$GITHUB_SHA" ]]; then echo "deja_vert=true" >> "$GITHUB_OUTPUT"; echo "main $GITHUB_SHA déjà vert : rien à relancer"; fi
+          # 09/12/2026 : une batterie de ce même commit déjà en cours ou en attente (push de main, relance) : inutile d'en
+          # empiler une autre sur les 20 places de jobs ; le créneau suivant reprend si elle se termine rouge.
+          encours=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?branch=main&head_sha=$GITHUB_SHA&per_page=50" --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID) | select(.status == \"in_progress\" or .status == \"queued\")] | length" 2>/dev/null || echo 0)
+          if [[ "${encours:-0}" -gt 0 ]]; then echo "deja_vert=true" >> "$GITHUB_OUTPUT"; echo "main $GITHUB_SHA : $encours batterie(s) déjà en cours sur ce commit, rien à empiler"; fi
       - id: diff
         name: Classifier le changement et vérifier la syntaxe JS modifiée
         shell: bash

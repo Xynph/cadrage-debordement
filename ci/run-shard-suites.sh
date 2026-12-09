@@ -406,6 +406,8 @@ budget() {
     tests/feuille-fm.cjs) echo 420s ;;
     # Quatre rencontres Monde jouées en direct : 509 s sur le PC le 08/12/2026 ; budget large pour un runner lent.
     tests/finisseurs.cjs) echo 1200s ;;
+    # Les deux autres tiers de la même suite (09/12/2026) : 130 et 150 s sur le PC pour chacun ; budget ≈ 4 fois, contrôles inchangés.
+    tests/finisseurs-2.cjs|tests/finisseurs-3.cjs) echo 600s ;;
     # Club créé (08/12/2026) : trois carrières Monde dont une descente puis une montée (430 s en local sous charge).
     tests/club-cree.cjs) echo 900s ;;
     # Club créé, saison entière jouée puis relue à l’écran (1065 s en local sous charge).
