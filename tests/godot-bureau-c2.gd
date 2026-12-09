@@ -30,6 +30,12 @@ func check(value: bool, message: String) -> void:
 func settle() -> void:
 	for frame in 10: await process_frame
 
+## Attend le moteur libre (réponse reçue), puis quelques images.
+func moteur_libre() -> void:
+	var limite := Time.get_ticks_msec() + 30000
+	while app.waiting and Time.get_ticks_msec() < limite: await process_frame
+	await settle()
+
 func wait_model(id: String) -> void:
 	var deadline := Time.get_ticks_msec() + 30000
 	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < deadline: await process_frame
@@ -186,9 +192,16 @@ func destinations(etat: String) -> void:
 		await bureau()
 		var bouton := page().find_child(nom, true, false) as Button if page() != null else null
 		if bouton == null or not bouton.is_visible_in_tree(): continue
+		# En rendu logiciel (CI) le rafraîchissement du Bureau peut encore tourner : un clic donné pendant la requête du moteur est gardé
+		# (navigation_controller) et l'écran de secours passe devant la fiche. On clique donc moteur libre, puis on attend la fiche attendue.
+		await moteur_libre()
 		app.selected_player = ""
 		bouton.pressed.emit()
 		await settle()
+		await moteur_libre()
+		if not str(attendu[1]).is_empty():
+			var limite := Time.get_ticks_msec() + 10000
+			while str(app.selected_player).is_empty() and Time.get_ticks_msec() < limite: await process_frame
 		# « Mon carnet → » (#1397) : l'unique fenêtre voulue du Bureau, le carnet de carrière ; refermée aussitôt.
 		if nom == "OpenCoachNotebook":
 			var carnet := app.get_node_or_null("CoachNotebook") as Window
