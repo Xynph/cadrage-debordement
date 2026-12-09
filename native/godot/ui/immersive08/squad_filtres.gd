@@ -16,6 +16,7 @@ func _compte_puce(id: String) -> int:
 			"aptes": n += 1 if U.indisponibilite(p).is_empty() else 0
 			"fin": n += 1 if p.get("contractEnd") != null and int(p.contractEnd) <= saison else 0
 			"surveiller": n += 0 if U.watch_reason(p).is_empty() else 1
+			"sous65", "sous85": n += 1 if U.indisponibilite(p) != "blesse" and float(p.get("condition", 100)) < (65.0 if id == "sous65" else 85.0) else 0
 	return n
 
 func _puce_active(id: String) -> bool:
@@ -23,13 +24,13 @@ func _puce_active(id: String) -> bool:
 	if id == "fin": return str(state.contract) == "Fin de saison"
 	if id == "tous": return famille == "Tous" and str(state.contract) == "Tous"
 	if str(state.contract) != "Tous": return false
-	return famille == {"avants": "Avants", "arrieres": "Arrières", "indisponibles": "Indisponibles", "aptes": "Aptes", "surveiller": U.WATCH_FILTER}.get(id, "?")
+	return famille == {"avants": "Avants", "arrieres": "Arrières", "indisponibles": "Indisponibles", "aptes": "Aptes", "surveiller": U.WATCH_FILTER, "sous65": "Sous 65", "sous85": "Sous 85"}.get(id, "?")
 
 func _appliquer_puce(id: String) -> void:
 	var etait_surveillance: bool = state.family == U.WATCH_FILTER
 	state.family = "Tous"
 	state.contract = "Tous"
-	if id != "fin": state.family = {"avants": "Avants", "arrieres": "Arrières", "indisponibles": "Indisponibles", "aptes": "Aptes", "surveiller": U.WATCH_FILTER}.get(id, "Tous")
+	if id != "fin": state.family = {"avants": "Avants", "arrieres": "Arrières", "indisponibles": "Indisponibles", "aptes": "Aptes", "surveiller": U.WATCH_FILTER, "sous65": "Sous 65", "sous85": "Sous 85"}.get(id, "Tous")
 	else: state.contract = "Fin de saison"
 	app.roster_filter = state.family
 	state.scroll = 0
@@ -105,6 +106,7 @@ func _filtres() -> void:
 	var x := _x0 + Bandeau.MARGE + l_rech + 24.0
 	var definitions := [["tous", "Tous"], ["avants", "Avants"], ["arrieres", "Arrières"], ["indisponibles", "Indisponibles"], ["fin", "Fin de contrat"], ["surveiller", "À surveiller"]]
 	if str(state.family) == "Aptes": definitions.append(["aptes", "Aptes"])
+	if str(state.family) in U.SEUILS_FORME: definitions.append([str(state.family).replace(" ", "").to_lower(), str(state.family)])
 	for definition: Array in definitions:
 		var id: String = definition[0]
 		var texte: String = definition[1]
