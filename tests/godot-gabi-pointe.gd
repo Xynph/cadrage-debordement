@@ -515,13 +515,20 @@ func run() -> void:
 		# autrement ; à 2560 et 1920, le message habituel tient sans rien effacer.
 		var etat: Array = effacables()
 		print("GABI_EFFACE %s habituel %s" % [nom, etat])
-		# Bureau C2 (page pleine de commandes, choix de Léo du 08/12/2026) : la bulle se pose d'abord là où elle ne couvre rien ;
-		# sans place libre (aucune, même à 2560), seules les commandes qu'elle couvre vraiment s'effacent le temps qu'il parle.
-		# Rien ne s'efface hors de la bulle, et tout revient à la fermeture (contrôlé après Échap).
-		var hors_bulle: Array[String] = []
-		for c: Variant in app.coach.get("_effaces"):
-			if is_instance_valid(c) and not (c as Control).get_global_rect().intersects(cadre.grow(2.0)): hors_bulle.append(str((c as Control).name))
-		check(hors_bulle.is_empty(), nom + " : message habituel, seules les commandes couvertes par la bulle s'effacent " + str(hors_bulle) + " " + str(etat))
+		# Règle de Léo (02/12/2026, rétablie le 09/12) : hors parcours guidé, Gabi ne recouvre ni n'efface rien au Bureau, à toutes
+		# les tailles. La bulle du Bureau C2 est large et plate, dans la bande libre sous la barre du haut (une seule rangée de
+		# pilules, croix à droite).
+		if t.x > 1280:
+			check(int(etat[1]) == 0 and (coach.get("_effaces") as Array).is_empty(), nom + " : message habituel, rien d'effacé (la bulle tient) " + str(etat))
+			check(bulle.get_global_rect().size.y <= 150.0 * app.size.y / 1080.0, "%s : la bulle du Bureau est plate (%d px de haut)" % [nom, bulle.get_global_rect().size.y])
+		else:
+			# 1280 × 720 : la bande libre sous la barre (49 px) est plus basse que la plus petite bulle lisible (63 px) ; seules les
+			# commandes que la bulle couvre vraiment s'effacent, et elles reviennent à la fermeture.
+			var hors_bulle: Array[String] = []
+			for c: Variant in app.coach.get("_effaces"):
+				if is_instance_valid(c) and not (c as Control).get_global_rect().intersects(cadre.grow(2.0)): hors_bulle.append(str((c as Control).name))
+			check(hors_bulle.is_empty(), nom + " : seules les commandes couvertes par la bulle s'effacent " + str(hors_bulle))
+		print("GABI_PLATE %s %s" % [nom, bulle.get_global_rect()])
 		await echap()
 		check(not bulle.visible and menu() == null, nom + " : Échap ferme la bulle, pas de menu")
 		check(app.find_child("GabiBureauBulle", true, false) == null, nom + " : bulle fermée, aucune bulle fixe ne revient (seul Gabi)")
@@ -568,6 +575,27 @@ func run() -> void:
 				if str(app.route) != "Bureau": app._navigate("Bureau"); await settle(10)
 				if coach.expanded: coach.close(); await settle()
 				check(int(effacables()[1]) == 0, "%s : au retour au Bureau (%s), rien ne reste effacé %s" % [nom, fermeture, effacables()])
+		# Le premier clic ferme, le suivant agit : un clic sur la partie d'une commande effacée qui dépasse de la bulle ferme la
+		# bulle (tout revient) sans actionner cette commande.
+		if not message.is_empty() and str(app.route) == "Bureau":
+			await ouvrir_long(message)
+			var cadre_c: Rect2 = bulle.get_global_rect().grow(6.0)
+			var cible_c := Vector2(-1, -1)
+			for c: Variant in coach.get("_effaces"):
+				if not is_instance_valid(c): continue
+				var rc: Rect2 = (c as Control).get_global_rect()
+				if rc.end.x > cadre_c.end.x + 8.0: cible_c = Vector2(rc.end.x - 4.0, rc.get_center().y)
+				elif rc.end.y > cadre_c.end.y + 8.0: cible_c = Vector2(rc.get_center().x, rc.end.y - 4.0)
+				if cible_c.x >= 0.0: break
+			print("GABI_CLIC_FERME %s cible=%s effaces=%d" % [nom, cible_c, (coach.get("_effaces") as Array).size()])
+			if cible_c.x >= 0.0:
+				await clic(cible_c)
+				check(not bulle.visible, nom + " : un clic sur une commande effacée ferme la bulle")
+				check(str(app.route) == "Bureau", nom + " : ce premier clic n'actionne pas la commande dessous (" + str(app.route) + ")")
+				check(int(effacables()[1]) == 0, nom + " : tout est revenu après ce clic " + str(effacables()))
+				if str(app.route) != "Bureau": app._navigate("Bureau"); await settle(10)
+			else:
+				coach.fermer_bulle(); await settle()
 		# Grand mode : un Échap ferme le guide seulement, le suivant ouvre le menu.
 		coach.open_help(); await settle()
 		check(coach.expanded, nom + " : aide ouverte")

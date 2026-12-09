@@ -323,6 +323,8 @@ func _layout_bulle() -> void:
 	_continuer_vu = rect_continuer
 	if rect_continuer.size.y > 0.0 and rect_continuer.end.y > topbar.end.y: topbar.size.y += rect_continuer.end.y - topbar.end.y
 	var px := clampi(roundi(app.size.y / 1080.0 * 17.0), 14, 24)
+	# Chaque mise en place repart de la bulle ordinaire ; le Bureau C2 peut la remettre à plat plus bas (`_essai_plat`).
+	_bulle_plat(false)
 	# Bureau : la bulle tient dans la zone de Gabi, à gauche de son buste (la page est pleine de commandes, aucune autre place libre).
 	var colonne := Rect2()
 	var dans_zone := _bandeau_masque and is_instance_valid(_bureau_figure) and _bureau_figure.is_inside_tree() and _bureau_figure.get_parent() is Control
@@ -338,7 +340,7 @@ func _layout_bulle() -> void:
 	bouton.add_theme_font_size_override("font_size", px + (1 if dans_zone else 4))
 	bouton.custom_minimum_size = Vector2(32, 26) if dans_zone else Vector2(32, 30)
 	# Les deux rangées de pilules se suivent sans filet au Bureau (l'écart les sépare).
-	var filet := _bulle_menu.get_parent().get_node("GabiBulleTrait") as Control
+	var filet := _bulle_texte.get_parent().get_node("GabiBulleTrait") as Control
 	if dans_zone: filet.visible = false
 	else: filet.visible = _bulle_menu.visible and _bulle_actions.visible
 	for row in [_bulle_actions, _bulle_menu]:
@@ -356,10 +358,16 @@ func _layout_bulle() -> void:
 	_bulle_detail.add_theme_font_size_override("font_size", px - 2)
 	# Tout revient d'abord à l'écran : l'effacement se décide à nouveau à chaque mise en place.
 	_rendre_effaces()
+	# Bureau C2 (page pleine de commandes) : d'abord une bulle large et plate dans la bande libre sous la barre du haut ;
+	# elle ne couvre ni n'efface rien. Sans place (message long, noms), la bulle ordinaire suit, avec ses effacements.
+	var plat: Dictionary = _essai_bulle_plat(face, topbar, px) if not dans_zone and str(app.get("route")) == "Bureau" else {}
 	var height := _hauteur_bulle(width)
 	var x := clampf(face.position.x - 22.0, 8.0, app.size.x - width - 8.0)
 	var y := topbar.end.y + 12.0
-	if dans_zone:
+	if not plat.is_empty():
+		width = plat.w; x = plat.x; y = plat.y
+		height = _hauteur_bulle(width)
+	elif dans_zone:
 		# Visage du bandeau masqué : la bulle parle depuis Gabi en pied, à côté de lui (jamais sur lui), pointe vers sa tête.
 		var cadre := _cadre_bureau(width, topbar.end.y + 12.0)
 		# Choix de Léo (02/12/2026) : si elle couvre encore une commande, les portraits et l'infirmerie du GROUPE
@@ -375,13 +383,13 @@ func _layout_bulle() -> void:
 		x = cadre.position.x; y = cadre.position.y
 	var hauteur_change := absf(height - _hauteur_vue) > 0.5
 	_hauteur_vue = height
-	var y_min := topbar.end.y + 12.0
+	var y_min := topbar.end.y + (8.0 if not plat.is_empty() else 12.0)
 	# Gabi en bas de page (avant-match) : plus de place sous lui, la bulle s'ouvre au-dessus de lui.
 	var au_dessus := not dans_zone and y + height > app.size.y - 8.0
 	if au_dessus:
 		y_min = 8.0
 		y = maxf(y_min, zone.position.y - height - ECART_POINTE)
-	if not dans_zone:
+	if not dans_zone and plat.is_empty():
 		# Générique : la bulle ne recouvre aucun contrôle interactif de l'écran (boutons, champs, curseurs), ni Gabi.
 		var gabi: Array[Rect2] = []
 		if au_dessus: gabi.append(zone)
@@ -393,7 +401,7 @@ func _layout_bulle() -> void:
 	# Bureau C2 (page pleine de commandes) : d'abord une bulle plus étroite posée là où elle ne couvre rien ; sinon,
 	# seules les commandes qu'elle couvre vraiment s'effacent le temps qu'il parle et reviennent à la fermeture (même
 	# règle que les tuiles du Bureau, choix de Léo du 02/12/2026). Le reste de la page ne bouge pas.
-	if not dans_zone and not au_dessus and str(app.get("route")) == "Bureau" and _recouvre(Rect2(x, y, width, height).grow(-1.0), _zones_interactives()):
+	if not dans_zone and plat.is_empty() and not au_dessus and str(app.get("route")) == "Bureau" and _recouvre(Rect2(x, y, width, height).grow(-1.0), _zones_interactives()):
 		var plus_etroite := maxf(_bulle_actions.get_combined_minimum_size().x, _bulle_menu.get_combined_minimum_size().x) + 40.0
 		for essai: float in [width * .85, width * .72, maxf(plus_etroite, 300.0)]:
 			if essai >= width - 1.0 or essai < plus_etroite: continue
@@ -423,6 +431,87 @@ func _layout_bulle() -> void:
 	else: _bulle.global_position.x = x
 	_bulle.pointe_x = clampf(face.get_center().x - x, 24.0, width - 24.0)
 	_bulle.queue_redraw()
+
+## Bulle à plat (Bureau C2) : titre masqué, les deux rangs de pilules et la croix sur UN seul rang sous le texte.
+var _bulle_rangee: HBoxContainer
+var _bulle_a_plat := false
+
+func _bulle_plat(oui: bool) -> void:
+	if oui == _bulle_a_plat or not is_instance_valid(_bulle_texte) or not is_instance_valid(_bulle_menu): return
+	var colonne := _bulle_texte.get_parent() as VBoxContainer
+	var tete := colonne.get_child(0) as Control
+	var filet := colonne.get_node("GabiBulleTrait") as Control
+	var croix := _bulle.find_child("GabiBulleFermer", true, false) as Button
+	if _bulle_rangee == null:
+		_bulle_rangee = HBoxContainer.new()
+		_bulle_rangee.name = "GabiBulleRangee"
+		_bulle_rangee.add_theme_constant_override("separation", 8)
+		_bulle_rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ressort := Control.new()
+		ressort.name = "GabiBulleRessort"
+		ressort.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ressort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_bulle_rangee.add_child(ressort)
+		colonne.add_child(_bulle_rangee)
+	_bulle_a_plat = oui
+	if oui:
+		tete.hide(); filet.hide(); _bulle_rangee.show()
+		_bulle_actions.reparent(_bulle_rangee, false); _bulle_menu.reparent(_bulle_rangee, false); croix.reparent(_bulle_rangee, false)
+		_bulle_rangee.move_child(_bulle_actions, 0); _bulle_rangee.move_child(_bulle_menu, 1)
+		_bulle_rangee.move_child(_bulle_rangee.get_node("GabiBulleRessort"), 2); _bulle_rangee.move_child(croix, 3)
+		colonne.move_child(_bulle_rangee, -1)
+	else:
+		croix.reparent(tete, false)
+		_bulle_actions.reparent(colonne, false); _bulle_menu.reparent(colonne, false)
+		colonne.move_child(_bulle_actions, filet.get_index()); colonne.move_child(_bulle_menu, filet.get_index() + 1)
+		tete.show(); _bulle_rangee.hide()
+
+## Zones cliquables que la bulle à plat ne doit jamais couvrir : celles de `_zones_interactives` plus les zones à clic maison
+## (contrôle qui capte la souris et écoute `gui_input`, comme la rangée d'accès du Bureau C2).
+func _zones_plat() -> Array[Rect2]:
+	var zones := _zones_interactives()
+	for n: Node in app.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c == _bulle or _bulle.is_ancestor_of(c) or not c.is_visible_in_tree(): continue
+		if c.mouse_filter != Control.MOUSE_FILTER_STOP or c.gui_input.get_connections().is_empty(): continue
+		if is_instance_valid(_bandeau) and _bandeau.is_ancestor_of(c): continue
+		if is_instance_valid(_bureau_figure) and (_bureau_figure == c or _bureau_figure.is_ancestor_of(c)): continue
+		var r := c.get_global_rect()
+		if r.size.x > 4.0 and r.size.y > 4.0: zones.append(r)
+	return zones
+
+## Place libre pour la bulle à plat : sous la barre du haut, assez large pour le texte sur une ou deux lignes et pour un seul
+## rang de pilules, le médaillon de Gabi dans sa largeur (la pointe le vise). Vide si rien n'est libre (la bulle ordinaire reprend).
+func _essai_bulle_plat(face: Rect2, topbar: Rect2, px: int) -> Dictionary:
+	if not is_instance_valid(_bulle_noms) or _bulle_noms.visible: return {}
+	_bulle_plat(true)
+	var colonne := _bulle_texte.get_parent() as VBoxContainer
+	var peau := _bulle.get_theme_stylebox("panel") as StyleBoxFlat
+	var serrer := func(oui: bool) -> void:
+		if peau != null:
+			peau.set_content_margin(SIDE_TOP, 8 if oui else 12)
+			peau.set_content_margin(SIDE_BOTTOM, 8 if oui else 14)
+		colonne.add_theme_constant_override("separation", 4 if oui else 8)
+		for row in [_bulle_actions, _bulle_menu]:
+			for button in row.get_children():
+				if button is Button: button.custom_minimum_size.y = maxf(26.0, roundf(px * 1.7)) if oui else roundf(px * 2.0)
+		var croix := _bulle.find_child("GabiBulleFermer", true, false) as Button
+		if croix != null: croix.custom_minimum_size = Vector2(32, 26) if oui else Vector2(32, 30)
+	serrer.call(true)
+	var y0 := topbar.end.y + 8.0
+	var zones := _zones_plat()
+	var mini_w := _bulle_rangee.get_combined_minimum_size().x + 36.0
+	var centre := face.get_center().x
+	for fraction: float in [.34, .42, .5, .62]:
+		var w := maxf(app.size.x * fraction, mini_w)
+		var h := _hauteur_bulle(w)
+		for decalage: float in [.7, .5, .3, .85]:
+			var x := clampf(centre - w * decalage, 8.0, app.size.x - w - 8.0)
+			if centre < x + 28.0 or centre > x + w - 28.0: continue
+			if not _recouvre(Rect2(x, y0, w, h).grow(2.0), zones): return {"x": x, "y": y0, "w": w, "h": h}
+	serrer.call(false)
+	_bulle_plat(false)
+	return {}
 
 ## Hauteur de la bulle ouverte à la largeur `width` (la bulle prend cette taille).
 func _hauteur_bulle(width: float) -> float:
