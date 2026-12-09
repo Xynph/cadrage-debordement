@@ -993,6 +993,30 @@ function budgetBornesJuillet(c,ligues){
  };
 }
 const budgetPlancherHebdo=()=>nativeStartingSalaries.plancherHebdo(S,budgetLigue(S.club));
+// Salaire hebdomadaire le plus haut que le manager peut proposer à un joueur : le palier de son club dans un championnat
+// sans plafond salarial (league-economy.cjs, salaireMaxPalier), jamais sous ce que le joueur demande (avec une marge), ni
+// sous la contre-offre qu'il vient de faire, ni sous les montants de « demandes » (agent d'une affaire, pré-contrat).
+// Championnat plafonné, carrière hors Monde ou ligne de journal sans marque vSalaireMax : la borne d'origine des contrats.
+// Les clubs gérés ne la lisent pas.
+function salaireMaxProposable(p,kind,demandes){
+ const borne=CONTRACT_MAX_WEEKLY_WAGE;
+ if(globalThis.nativeReglesSalaireMaxJournal===0||!budgetActif()||!budgetMonde()||!p)return borne;
+ const pays=CDWorldCareer.edition(S)?.registry?.clubs?.find(c=>c.id===S.club)?.country??null;
+ const palier=nativeLeagueEconomy.salaireMaxPalier(budgetLigue(S.club),pays,S.club);
+ if(palier===null)return borne;
+ let demande=askingWage(p,kind);
+ if(kind==='recruit'&&typeof recrueDemandeOuverture==='function')demande=Math.max(demande,recrueDemandeOuverture(p));
+ if(kind==='renew')demande=Math.max(demande,p.salary);
+ let max=Math.max(palier,Math.ceil(demande*nativeLeagueEconomy.SALAIRE_MAX_MARGE/100)*100);
+ const t=S.economy?.talks?.[talkKey(p.id,kind)];
+ if(t&&t.status==='counter'&&Number.isFinite(t.acceptedSalary))max=Math.max(max,t.acceptedSalary);
+ for(const d of demandes||[])if(Number.isFinite(d))max=Math.max(max,d);
+ return Math.min(borne,max);
+}
+// Refus d'une proposition au-dessus de ce maximum ('' : proposable, ou borne d'origine, que les commandes vérifient déjà).
+const salaireMaxRefus=(p,kind,salaire,demandes)=>{const max=salaireMaxProposable(p,kind,demandes);return max<CONTRACT_MAX_WEEKLY_WAGE&&salaire>max?'Salaire maximum du club : '+money(max)+' par semaine.':'';};
+// Champ salaryMax des projections (fiches de contrat, marché) : absent tant que la borne d'origine s'applique.
+const salaireMaxVue=(p,kind,demandes)=>{const max=salaireMaxProposable(p,kind,demandes);return max<CONTRACT_MAX_WEEKLY_WAGE?{salaryMax:max}:{};};
 // Classement, réceptions de saison régulière et réceptions restantes de chaque club, à l'instant présent.
 // Calculé à chaque appel (un tri par division, peu coûteux) puis passé aux clubs de la semaine (worldWeeklyEconomy) :
 // l'ancienne mémoire de la semaine (clé saison, semaine, matchs du manager) gardait le classement d'avant les
@@ -1466,6 +1490,9 @@ function groupeReleve(){
   // Confiance des joueurs envers le manager (relationships.cjs, groupTrust), même relevé : sa courbe se lit ici aussi.
   const rel=typeof nativeSystems!=='undefined'?nativeSystems.domain('relationships'):null,confiance=rel&&typeof rel.groupTrust==='function'?rel.groupTrust(S):null;
   if(Number.isInteger(confiance))releve.confiance=confiance;
+  // Joueurs disponibles (ni blessés ni suspendus) à la fin de la semaine : courbe de l'infirmerie du récap de saison.
+  // Ligne de journal sans la marque dispoHebdo (worker.cjs) : rien n'est ajouté, comme avant.
+  if(globalThis.nativeAncienDispoHebdo!==true)releve.dispo=joueurs.filter(p=>!(p.injury>0)&&!(p.suspension>0)).length;
   if(dernier&&dernier.date===date)Object.assign(dernier,releve);else h.push(releve);
   if(h.length>70)h.splice(0,h.length-70);
  }catch(e){}

@@ -149,7 +149,7 @@ function factory(){
   // Vedette : le joueur dit non à notre club, quel que soit le salaire ; les enchères des autres clubs sont inchangées.
   const vedette=typeof vedetteRefus==='function'?vedetteRefus(player):'';
   const qs=salaireMain(player.salary),playerResponse={accepted:!vedette&&p.salary>=qs,counter:qs,reason:vedette||(p.salary>=qs?'Le joueur accepte ce salaire.':'Le joueur demande au moins '+money(qs)+' par semaine.')};
-  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary):'',horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null,offers=[],humanReady=!a2r&&!horsBudget&&sellerResponse.accepted&&playerResponse.accepted&&affordable(S.clubs[S.club],p.fee,p.salary);
+  const a2r=(typeof salaireMaxRefus==='function'?salaireMaxRefus(player,'recruit',p.salary):'')||(typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary):''),horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null,offers=[],humanReady=!a2r&&!horsBudget&&sellerResponse.accepted&&playerResponse.accepted&&affordable(S.clubs[S.club],p.fee,p.salary);
   if(humanReady)offers.push({clubId:S.club,club:S.clubs[S.club].name,fee:p.fee,salary:p.salary,need:publicNeed(S.clubs[S.club],player),human:true});
   // Hors période des mutations, les autres clubs n'enchérissent pas (ils respectent le même calendrier) : seul l'accord
   // différé du manager est possible.
@@ -272,6 +272,7 @@ function factory(){
   check(player&&!buyer.players.some(q=>q.id===p.playerId),'joueur indisponible');
   const q=quote(seller,player);check(q.available,q.reason);check(player.salary===p.sourceSalary&&player.contractEnd===p.contractEnd,'contrat source modifié');
   check(p.fee>=(q.clauseRequise?q.clause:typeof clauseVendeurMinimum==='function'?Math.min(q.fee,clauseVendeurMinimum(player,q.fee)):q.fee)||Number.isSafeInteger(q.clause)&&p.fee>=q.clause,'le vendeur refuse cette indemnité');check(p.salary>=salaireMain(player.salary),'le joueur refuse ce salaire');
+  const tropHaut=typeof salaireMaxRefus==='function'?salaireMaxRefus(player,'recruit',p.salary):'';if(tropHaut)throw Error(tropHaut);
   check(buyer.cash-p.fee>=400000,'réserve financière insuffisante');
   const horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null;if(horsBudget)throw Error(horsBudget);check(buyer.cash-p.fee-400000>=p.salary*Math.min(8,Math.max(0,wageForecastWeeks(S)-week())),'provision salariale insuffisante');
   // Accord différé (calendrier-mutations.cjs) : v2 toujours (changement de saison), sinon hors période des mutations.

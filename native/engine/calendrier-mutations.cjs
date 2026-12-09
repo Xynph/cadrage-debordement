@@ -293,7 +293,7 @@ function calPreContratDevis(c,p,budget){
   if(!refus){salary=s1;premium=p1;}
  }
  // premiumWeeks / premiumStep : prime = arrondi supérieur(salaire × premiumWeeks, premiumStep), recalculée par l'écran.
- return {available:!blocage,reason:blocage||'',salary,premium,premiumWeeks:calR().preContrats.primeSemaines,premiumStep:calR().preContrats.arrondi,minYears:1,maxYears,...dates,arrival:d.arrivee,arrivalLabel:calDateFr(d.arrivee),
+ return {...(typeof salaireMaxVue==='function'?salaireMaxVue(p,'recruit',[salary]):{}),available:!blocage,reason:blocage||'',salary,premium,premiumWeeks:calR().preContrats.primeSemaines,premiumStep:calR().preContrats.arrondi,minYears:1,maxYears,...dates,arrival:d.arrivee,arrivalLabel:calDateFr(d.arrivee),
   note:'Pré-contrat : il rejoindra ton club le '+calDateFr(d.arrivee)+', sans indemnité pour '+c.name+'. Seule la prime à la signature ('+nativeVenteJoueurs.euros(premium)+') est payée maintenant, sur le budget de transferts. Pré-contrats : encore '+Math.max(0,calR().preContrats.maxParSaison-calPreSignesSaison())+' sur '+calR().preContrats.maxParSaison+' cette saison.'};
 }
 // Commande precontract_offer {playerId, sellerId, salary, years, confirmed:true}.
@@ -306,6 +306,7 @@ function preContratProposer(q){
  const d=calPreContratDevis(c,p);if(!d.available)throw Error(d.reason);
  if(q.salary<d.salary)throw Error(p.name+' demande au moins '+nativeVenteJoueurs.euros(d.salary)+' par semaine.');
  if(q.salary>100000)throw Error('La demande salariale dépasse le plafond de 100 000 € par semaine.');
+ const tropHaut=typeof salaireMaxRefus==='function'?salaireMaxRefus(p,'recruit',q.salary,[d.salary]):'';if(tropHaut)throw Error(tropHaut);
  if(q.years<d.minYears||q.years>d.maxYears)throw Error('Durée possible : '+d.minYears+' à '+d.maxYears+' saison'+(d.maxYears>1?'s':'')+'.');
  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(q.salary):'';if(a2r)throw Error(a2r);
  const premium=nativeCalendrierMutations.prime(q.salary,calR());

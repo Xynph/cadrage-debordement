@@ -220,7 +220,7 @@ function factory() {
  function montantSurenchere(a, palier) {
   const r = a.rival, m = r.notre * K().paliers[palier];
   if (r.etape === 'club') { const pas = R().vendeur.arrondi; return Math.max(r.notre + pas, Math.ceil(m / pas) * pas); }
-  return Math.min(100000, Math.max(r.notre + 100, Math.ceil(m / 100) * 100));
+  return Math.min(salaireMaxAffaire(a), Math.max(r.notre + 100, Math.ceil(m / 100) * 100));
  }
  const facteurAttrait = (s, r) => { const A = K().attractivite, b = A.bornesResolution; return Math.pow(1 / Math.min(b[1], Math.max(b[0], attrait(s, r.clubId))), A.kResolution); };
  // Issue réelle (cachée) : notre offre face à celle du rival, attractivité des deux clubs et part de hasard déterministe.
@@ -235,7 +235,7 @@ function factory() {
    const hb = horsBudget(montant); if (hb) return hb;
    return s.clubs[s.club].cash - montant < 400000 ? 'Réserve financière insuffisante.' : null;
   }
-  if (montant <= a.rival.notre) return 'Plafond salarial de 100 000 € atteint.';
+  if (montant <= a.rival.notre) return salaireMaxAffaire(a) < SALAIRE_MAX ? 'Salaire maximum du club atteint.' : 'Plafond salarial de 100 000 € atteint.';
   return typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(montant) || null : null;
  }
  // Vue du rival : sans son offre ni l'exécution prévue ; nos montants et les pastilles du staff seulement.
@@ -541,7 +541,8 @@ function factory() {
   // vRecrue 1 : sans contre-demande, l'ouverture de la demande unique (chiffre de la liste). `hors` : demande au-delà de la
   // marge salariale ou du plafond de 100 000 € ; l'écran garde alors le palier de la grille (montant proposable, comme main).
   let demande = a.agent.demande || (regleRecrueMain() ? { salaire: Math.max(base, salaires(pl, voulues).min), saisons: voulues } : ouvertureAgent(pl));
-  if (!regleRecrueMain()) demande = { ...demande, hors: demande.salaire > 100000 || (typeof a2rRefusRecrue === 'function' && !!a2rRefusRecrue(demande.salaire)) };
+  const maximum = salaireMax(pl, a);
+  if (!regleRecrueMain()) demande = { ...demande, hors: demande.salaire > maximum || (typeof a2rRefusRecrue === 'function' && !!a2rRefusRecrue(demande.salaire)) };
   return { devis: { id: a.id, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age }, agent: { nom, demande, saisonsVoulues: Math.min(saisonsVoulues(pl), max) },
    // Arrivée si la signature se fait aujourd'hui (jauges réglementaires de l'écran).
    arrivee: arrivee(IM().periode()),
@@ -549,8 +550,9 @@ function factory() {
    demandes: Object.fromEntries(saisons.map(y => [y, Math.max(demande.salaire, minimums[y])])),
    saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, indemnite: a.indemnite, propositions: { ...a.propositions },
+   ...(maximum < SALAIRE_MAX ? { salaireMax: maximum } : {}),
    ...(p.salaire !== undefined ? { salaireLibre: { salaire: p.salaire, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(p.salaire) : false, masseApres: actuelle + p.salaire,
-    accueil: Object.fromEntries(saisons.map(y => [y, accueilDe(p.salaire, estimes[y])])), bornes: salaireBornes(1000) } } : {}) } };
+    accueil: Object.fromEntries(saisons.map(y => [y, accueilDe(p.salaire, estimes[y])])), bornes: salaireBornes(1000, maximum) } } : {}) } };
  }
  function niveauReaction(ratio, humeur) {
   const G = R().agent.reaction, ecart = ratio >= G.satisfait ? 0 : ratio >= G.reserve ? 1 : 2;
@@ -566,6 +568,7 @@ function factory() {
   if (p.saisons > saisonsMax(pl)) fail('cette durée dépasse la retraite prévue du joueur');
   if (a.rival?.statut === 'en_lice') fail(RIVAL_EN_LICE);
   if (a.propositions.n >= max) fail('trois propositions déjà faites');
+  const tropHaut = salaireTropHaut(pl, a, p.salaire); if (tropHaut) throw Error(tropHaut);
   const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
   const { ask, min } = salaires(pl, p.saisons);
   repondreAgent(s, a, pl, p, ask, min, () => accordAchat(s, a, p.salaire, p.saisons));
@@ -666,7 +669,11 @@ function factory() {
  // Salaire libre d'un devis (clé `salaire`, 07/12/2026) : mêmes bornes que la proposition (affaire_contrat), pas de la grille.
  const SALAIRE_MAX = 100000;
  const salaireDevisValide = (w, plancher) => entier(w) && w >= plancher && w <= SALAIRE_MAX;
- const salaireBornes = plancher => ({ min: plancher, max: SALAIRE_MAX, pas: R().agent.arrondi });
+ const salaireBornes = (plancher, max) => ({ min: plancher, max, pas: R().agent.arrondi });
+ // Maximum proposable à ce joueur (club-budget.cjs, salaireMaxProposable) : la demande en cours de l'agent reste proposable.
+ const salaireMax = (pl, a) => typeof salaireMaxProposable === 'function' ? salaireMaxProposable(pl, 'recruit', [a?.agent?.demande?.salaire]) : SALAIRE_MAX;
+ const salaireMaxAffaire = a => salaireMax(trouver(a.playerId, a.clubId)?.p, a);
+ const salaireTropHaut = (pl, a, w) => typeof salaireMaxRefus === 'function' ? salaireMaxRefus(pl, 'recruit', w, [a?.agent?.demande?.salaire]) : '';
  function devisLibre(p) {
   if (Object.keys(p).some(k => !['id', 'playerId', 'cran', 'salaire', ...CLES_OFFRE].includes(k))) fail('affaire invalide');
   if (p.salaire !== undefined && !salaireDevisValide(p.salaire, plancherLibre())) fail('salaire invalide');
@@ -698,6 +705,7 @@ function factory() {
   const paliersSalaire = G.paliers.map(r => Math.max(plancher, arrondi(base * r, G.arrondi))).filter(f => !vu.has(f) && vu.add(f));
   const estime = Object.fromEntries(saisons.map(y => [y, evaluations[y].seuil * (1 + bruit(s, 'contrat:' + pl.id + ':' + y))]));
   const actuelle = masse(), nom = typeof tonAgentNom === 'function' ? tonAgentNom(pl.id) : 'L’agent';
+  const maximum = salaireMax(pl, ouverte);
   const ouverteDemande = ouverte?.agent.demande || { salaire: Math.max(base, voulues ? seuil : 0), saisons: voulues };
   const palier = w => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w,
    accueil: Object.fromEntries(saisons.map(y => [y, w / estime[y] >= G.accueil.bon ? 'bon' : w / estime[y] >= G.accueil.incertain ? 'incertain' : 'mal'])) });
@@ -709,7 +717,8 @@ function factory() {
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, prime, indemnite: prime, refus,
    budget: { ...budgetVue(), caisse: Math.round(s.clubs[s.club].cash) }, options: offre ? { ...o, cran: p.cran } : o,
    propositions: ouverte ? { ...ouverte.propositions } : { n: 0, max: R().propositionsMax },
-   ...(p.salaire !== undefined ? { salaireLibre: { ...palier(p.salaire), bornes: salaireBornes(plancher) } } : {}) } };
+   ...(maximum < SALAIRE_MAX ? { salaireMax: maximum } : {}),
+   ...(p.salaire !== undefined ? { salaireLibre: { ...palier(p.salaire), bornes: salaireBornes(plancher, maximum) } } : {}) } };
  }
  function contratLibre(p) {
   const plancher = plancherLibre();
@@ -723,6 +732,7 @@ function factory() {
   if (!pl) fail('joueur absent du marché');
   if (p.saisons > saisonsMax(pl)) fail('cette durée dépasse la retraite prévue du joueur');
   if (a && a.propositions.n >= max) fail('trois propositions déjà faites');
+  const tropHaut = salaireTropHaut(pl, a, p.salaire); if (tropHaut) throw Error(tropHaut);
   const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
   avecOffre(pl, o, p.saisons, () => {
    const prime = contractFee(pl, 'recruit'), refus = refusLibre(pl, prime, o);

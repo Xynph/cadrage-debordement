@@ -169,8 +169,10 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	# Le plus petit salaire qu’un contrat peut porter vient du moteur quand il le fournit.
 	var floor_salary := float(app.model.get("finance",{}).get("salaryFloor",1000))
 	var initial_salary := float(quote.get("salary",player.get("salary",5000)))
-	var salary := _spin(proposal,"OfferSalary",Salary.field_label(),floor_salary,100000,initial_salary,100,"")
-	Salary.bind_input(salary,initial_salary,floor_salary,100000)
+	# Maximum du club pour ce joueur (championnat sans plafond salarial), sinon la borne des contrats.
+	var ceiling_salary := float(quote.get("salaryMax",100000))
+	var salary := _spin(proposal,"OfferSalary",Salary.field_label(),floor_salary,ceiling_salary,initial_salary,100,"")
+	Salary.bind_input(salary,initial_salary,floor_salary,ceiling_salary)
 	# Négociation : le champ et les crans à l’euro près, le montant affiché est le montant envoyé.
 	Salary.bind_input_exact(salary)
 	var years := _spin(proposal,"OfferYears","Durée du contrat",float(quote.get("minYears",1)),float(quote.get("maxYears",3)),maxf(float(quote.get("minYears",1)),2),1,"saison(s)")

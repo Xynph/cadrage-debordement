@@ -1,15 +1,15 @@
 {
-  "version": 2,
-  "_doc": "Dernier jour des mutations (native/engine/dernier-jour-mutations.cjs ; provenance et articles dans le cadrage hors dépôt). Module pur, NON BRANCHÉ : actif=false, aucune carrière ne change. echeances : dates limites de la saison réelle en MM-JJ, bornes comprises ; debutPromus / finPromus : dates des clubs promus, relégués ou en match d'accession. paliers : jours restants qui font passer une échéance en « derniere-semaine » puis « derniers-jours » ; 0 = « dernier-jour ». offres : offres de dernière minute reçues par le club joué à la clôture qui contient le dernier jour de la période des mutations (tirage déterministe graine + saison) ; montant = indemnité ordinaire (calendrier-mutations.indemnite, plafonnée aux salaires repris), sans majoration ; l'acheteur garde reserveAcheteur en caisse, reste sous sa limite de masse et a une place la saison suivante. rumeurs : bruits de dernière minute entre clubs gérés ; tauxRealisation : part tirée des rumeurs qui peuvent être de vraies pistes (une vraie piste exige aussi caisse, masse et place de l'acheteur).",
-  "actif": false,
+  "version": 3,
+  "_doc": "Dernier jour des transferts (native/engine/dernier-jour-mutations.cjs, écran « Dernière minute » du Recrutement). Branché seulement pour les carrières créées avec le marqueur S.dernierJourTransferts (posé à la création) : les carrières d'avant se rejouent à l'identique. echeances : dates limites DU JEU (calendrier-mutations.json, vente-joueurs.json fenetres, prets-pros.cjs dateLimite elite), MM-JJ, bornes comprises ; le test tests/dernier-jour-mutations.cjs vérifie qu'elles restent égales aux règles du jeu (les dates réelles de la saison 2026/2027 restent une question ouverte, non appliquée). paliers : jours restants qui font passer une échéance en « derniere-semaine » puis « derniers-jours » ; 0 = « dernier-jour ». offres : offres de dernière minute reçues par le club joué le dernier jour de la période (tirage déterministe graine + saison), déposées dans les offres reçues, refusées d'elles-mêmes à la clôture ; montant = indemnité ordinaire (calendrier-mutations.indemnite, plafonnée aux salaires repris) ; l'acheteur garde reserveAcheteur en caisse, reste sous sa limite de masse et a une place la saison suivante. rumeurs : bruits de dernière minute entre clubs gérés ; tauxRealisation : part tirée des rumeurs qui sont de vraies pistes (l'intéressé est alors pris parmi les clubs qui peuvent conclure ; aucun : la rumeur est fausse) ; une vraie piste est conclue à la clôture si elle tient encore (caisse, masse, place, garde de vente du vendeur), une fausse est démentie. candidatsMonde : joueurs des autres clubs lus (par note) avant le tri par valeur.",
+  "actif": true,
   "echeances": [
-    { "id": "mutations", "libelle": "Période des mutations", "debut": "05-01", "fin": "06-30", "finPromus": "07-07", "article": "4020" },
-    { "id": "sans-club", "libelle": "Joueurs sans club", "debut": "07-15", "fin": "12-31", "article": "4039" },
-    { "id": "supplementaires", "libelle": "Joueurs supplémentaires", "debut": "07-01", "debutPromus": "07-08", "fin": "01-31", "article": "4036" },
-    { "id": "jokers", "libelle": "Jokers médicaux", "debut": "07-01", "fin": "04-06", "article": "4044" },
-    { "id": "prets", "libelle": "Prêts", "debut": "07-01", "fin": "04-06", "article": "4054" }
+    { "id": "mutations", "libelle": "Transferts", "debut": "05-01", "fin": "06-30" },
+    { "id": "sans-club", "libelle": "Sans club", "debut": "05-01", "fin": "12-31" },
+    { "id": "supplementaires", "libelle": "Supplémentaires", "debut": "01-01", "fin": "01-31" },
+    { "id": "jokers", "libelle": "Jokers médicaux", "debut": "07-01", "fin": "03-31" },
+    { "id": "prets", "libelle": "Prêts", "debut": "07-01", "fin": "04-06" }
   ],
   "paliers": { "derniereSemaine": 7, "derniersJours": 3 },
   "offres": { "actives": true, "max": 2, "chance": 0.5, "candidats": 6, "besoinMin": 20, "reserveAcheteur": 350000 },
-  "rumeurs": { "actives": true, "max": 4, "candidats": 12, "besoinMin": 1, "tauxRealisation": 0.5, "reserveAcheteur": 350000 }
+  "rumeurs": { "actives": true, "max": 4, "candidats": 12, "candidatsMonde": 80, "besoinMin": 1, "tauxRealisation": 0.5, "reserveAcheteur": 350000, "majorationSalaire": 1.05 }
 }

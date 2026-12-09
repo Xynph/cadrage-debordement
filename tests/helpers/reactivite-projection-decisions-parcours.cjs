@@ -40,7 +40,7 @@ function decisions(options) {
     // Club du manager seulement (#socle) : prolongation, réunion du staff, observation ciblée.
     const renouvelable = model.squad.find(p => p.renewal.available);
     assert.ok(renouvelable, 'un contrat à prolonger');
-    model = call('extend_contract', { playerId: renouvelable.id, salary: 100000, years: renouvelable.renewal.minYears, confirmed: true });
+    model = call('extend_contract', { playerId: renouvelable.id, salary: renouvelable.renewal.salaryMax, years: renouvelable.renewal.minYears, confirmed: true });
     model = call('staff_meeting', { context: model.clubLife.clubSupport.context, plan: model.clubLife.clubSupport.meeting.options[0].key });
     const cible = jeu.bridge.vm.run('S.clubs[29].players[0].id');
     model = call('observe_player', { playerId: cible, confirmed: true, context: { season: model.meta.season, week: model.meta.week, club: model.club.id } });
