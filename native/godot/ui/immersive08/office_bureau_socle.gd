@@ -72,7 +72,7 @@ static func _bloc(page: Control, rectangle: Rect2, titre: String, id: String, po
 	var base := (tete_h() - 6.0) / 2.0 + asc(24, 800) * .5
 	var droite := w - 14.0
 	if not porte.is_empty() and action.is_valid():
-		var lien := _lien(card, droite, (tete_h() - 6.0) / 2.0 - maxf(32, C.reach(32)) / 2.0, porte + " →", action, id + "Porte", 18, true)
+		var lien := _lien(card, droite, maxf(0.0, (tete_h() - 6.0) / 2.0 - maxf(32, C.reach(32)) / 2.0), porte + " →", action, id + "Porte", 18, true)
 		lien.add_theme_color_override("font_color", ACCENT)
 		lien.accessibility_name = porte
 		droite = lien.position.x / C.density - 8.0

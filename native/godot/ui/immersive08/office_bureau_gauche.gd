@@ -23,6 +23,7 @@ static func _messages(card: Panel, app: Control, w: float, h: float, donnees: Di
 	var pas_m := pas_message()
 	var nombre := mini(liste.size(), int((h - y - 6.0) / pas_m))
 	var a_faire: Array = donnees.get("a_faire", [])
+	var Bas: Script = load("res://ui/immersive08/office_rangee_basse.gd")
 	for i in nombre:
 		var m: Dictionary = liste[i]
 		var rang := str(i + 1)
@@ -39,6 +40,12 @@ static func _messages(card: Panel, app: Control, w: float, h: float, donnees: Di
 		_expediteur(card, app, m, Rect2(22, ry + (pas_m - cote) / 2.0, cote, cote), teinte, service)
 		var x := 22.0 + cote + 12.0
 		var droite := w - 18.0
+		# Lettre « XV de la journée / de la saison » : sa vignette cliquable ouvre le XV type ; le texte lui laisse sa place.
+		var vw := minf(96.0, (pas_m - 14.0) * 1.5)
+		var vignette: Button = Bas._vignette_xv(app, str(m.get("text", "")), Rect2(w - 16.0 - vw, ry + 7.0, vw, pas_m - 14.0)) if Bas != null else null
+		if vignette != null:
+			card.add_child(vignette)
+			droite = w - 16.0 - vw - 10.0
 		var heure := str(m.get("hour", ""))
 		if heure.length() > 5: heure = heure.substr(0, 5)
 		var heure_w := lw(heure, 15, 600) + 4.0 if not heure.is_empty() else 0.0
