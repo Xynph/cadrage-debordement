@@ -67,16 +67,8 @@ static func _bloc(page: Control, rectangle: Rect2, titre: String, id: String, po
 	card.add_theme_stylebox_override("panel", Charte.style_panneau(PANNEAU_BUREAU, maxi(3, C.px(20)), 0))
 	page.add_child(card)
 	D.place(card, rectangle)
-	card.clip_contents = true
-	# Le panneau rogne son contenu, donc son ombre : elle passe à un calque frère derrière lui (« <id>Ombre »). Le fond
-	# translucide étant alors dessiné deux fois (calque puis panneau), chaque couche prend la moitié de la transparence :
-	# deux couches à 60 % se composent en un seul fond à 84 %, comme avant.
-	var calque := Charte.ombre_derriere(card)
-	if calque != null:
-		var moitie := 1.0 - sqrt(1.0 - PANNEAU_BUREAU.a)
-		for fond: Control in [calque, card]:
-			var style := fond.get_theme_stylebox("panel") as StyleBoxFlat
-			if style != null: style.bg_color.a = moitie
+	# Pas de clip_contents : un panneau qui rogne son contenu rogne aussi sa propre ombre (charte, ombre des jetons) ; le contenu
+	# de chaque bloc est dimensionné à la carte (suite godot-bureau-c2 : aucun texte coupé ni hors de sa carte).
 	var w := rectangle.size.x
 	var base := (tete_h() - 6.0) / 2.0 + asc(24, 800) * .5
 	var droite := w - 14.0
