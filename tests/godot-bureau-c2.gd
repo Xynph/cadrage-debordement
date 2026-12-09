@@ -192,8 +192,8 @@ func destinations(etat: String) -> void:
 		await bureau()
 		var bouton := page().find_child(nom, true, false) as Button if page() != null else null
 		if bouton == null or not bouton.is_visible_in_tree(): continue
-		# En rendu logiciel (CI) le rafraîchissement du Bureau peut encore tourner : un clic donné pendant la requête du moteur est gardé
-		# (navigation_controller) et l'écran de secours passe devant la fiche. On clique donc moteur libre, puis on attend la fiche attendue.
+		# En rendu logiciel (CI) le rafraîchissement du Bureau peut encore tourner : on clique moteur libre, puis on attend la fiche
+		# attendue (le clic pendant une requête a son propre contrôle, clic_pendant_requete).
 		await moteur_libre()
 		app.selected_player = ""
 		bouton.pressed.emit()
@@ -221,6 +221,42 @@ func destinations(etat: String) -> void:
 		if joueur == "*": check(not str(app.selected_player).is_empty() and app.get_meta("immersive08_full_player", false), "%s : « %s » ouvre une fiche de joueur" % [etat, nom])
 		elif not joueur.is_empty(): check(str(app.selected_player) == joueur and app.get_meta("immersive08_full_player", false), "%s : « %s » ouvre la fiche de son joueur (%s / %s)" % [etat, nom, app.selected_player, joueur])
 		check(root.find_children("*", "Window", true, false).filter(func(w: Node): return (w as Window).visible).is_empty(), "%s : « %s » n'ouvre aucune fenêtre" % [etat, nom])
+
+# ------------------------------------------------------------------------------------------------------------------
+# Clic pendant une requête du moteur : la fiche cliquée s'ouvre à la réponse, un clic ultérieur l'emporte.
+# ------------------------------------------------------------------------------------------------------------------
+
+## Lance une vraie requête depuis le Bureau, puis clique dans la même image, moteur occupé.
+func clics_pendant_requete(noms: Array) -> void:
+	await bureau()
+	await moteur_libre()
+	var cibles: Array[Button] = []
+	for nom: String in noms: cibles.append(page().find_child(nom, true, false) as Button)
+	check(not cibles.has(null), "Requête en cours : %s présents sur le Bureau" % str(noms))
+	if cibles.has(null): return
+	app.selected_player = ""
+	app.set_meta("immersive08_full_player", false)
+	check(app._command("snapshot") and app.waiting, "Requête en cours : le moteur est occupé au moment du clic")
+	for bouton in cibles:
+		bouton.pressed.emit()
+	await moteur_libre()
+
+func clic_pendant_requete() -> void:
+	await bureau()
+	var bancs: Array[String] = []
+	for b in boutons():
+		if str(b.name).begins_with("OfficeXvBanc"): bancs.append(str(b.name))
+	check(bancs.size() >= 2, "Requête en cours : le banc du Bureau est affiché (%d cases)" % bancs.size())
+	if bancs.size() < 2: return
+	var premier := joueur_du_numero(int(bancs[0].trim_prefix("OfficeXvBanc")))
+	var second := joueur_du_numero(int(bancs[1].trim_prefix("OfficeXvBanc")))
+	await clics_pendant_requete([bancs[0]])
+	check(app.route == "Effectif" and str(app.selected_player) == premier and app.get_meta("immersive08_full_player", false), "Requête en cours : la fiche du joueur cliqué s'ouvre à la réponse (%s, joueur « %s » / « %s »)" % [app.route, app.selected_player, premier])
+	# Le dernier clic l'emporte : autre joueur, puis autre écran.
+	await clics_pendant_requete([bancs[0], bancs[1]])
+	check(app.route == "Effectif" and str(app.selected_player) == second, "Requête en cours : le second joueur cliqué l'emporte (%s, « %s » / « %s »)" % [app.route, app.selected_player, second])
+	await clics_pendant_requete([bancs[0], "OfficeXvPorte"])
+	check(app.route == "Composition" and str(app.selected_player).is_empty(), "Requête en cours : un clic ultérieur ailleurs l'emporte (%s, joueur « %s »)" % [app.route, app.selected_player])
 
 # ------------------------------------------------------------------------------------------------------------------
 # Survol : la ligne s'allume ; sur le terrain, anneau et étiquette « Fiche de … ».
@@ -383,6 +419,7 @@ func run() -> void:
 	check(app.coach.premiers_pas_visibles() and page().find_child("GabiPremiersPasCarte", true, false) != null, "Début de carrière : carte des premiers pas en tête du Bureau")
 	await toutes_tailles("Premiers pas")
 	await destinations("Premiers pas")
+	await clic_pendant_requete()
 	await survols("Premiers pas")
 	root.size = Vector2i(1280, 720)
 	await settle()
