@@ -25,7 +25,7 @@ test('Comparateur de joueurs : vrai écran, case B vide puis second joueur au cl
  const affichage=dossier?['--display-driver',process.platform==='win32'?'windows':'x11','--rendering-method','gl_compatibility','--windowed','--resolution','1920x1080']:['--headless'];
  const run=spawnSync(godot,[...affichage,'--max-fps','120','--audio-driver','Dummy','--path',path.resolve(__dirname,'../native/godot'),'--script',path.resolve(__dirname,'godot-comparateur-joueurs.gd')],{
   windowsHide:true,encoding:'utf8',timeout:900000,
-  env:{...process.env,CD_GODOT_SELF_TEST:'0',CD_GODOT_GUIDE_MODULE_TEST:'1',CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_DATA_DIR:path.join(racine,'PrototypeGodot'),CD_COMPARATEUR_SAUVEGARDE:sauvegarde,CD_COMPARATEUR_CAPTURE:dossier?path.resolve(dossier):''},
+  env:{...process.env,CD_GODOT_SEED:process.env.CD_GODOT_SEED||'777',CD_GODOT_SELF_TEST:'0',CD_GODOT_GUIDE_MODULE_TEST:'1',CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_DATA_DIR:path.join(racine,'PrototypeGodot'),CD_COMPARATEUR_SAUVEGARDE:sauvegarde,CD_COMPARATEUR_CAPTURE:dossier?path.resolve(dossier):''},
  });
  const log=(run.stdout||'')+(run.stderr||'');fs.writeFileSync(path.join(racine,'godot.log'),log);console.log(log);
  fs.rmSync(sauvegarde,{force:true});

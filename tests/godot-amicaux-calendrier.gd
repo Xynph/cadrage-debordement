@@ -17,6 +17,10 @@ func check(ok: bool, message: String) -> void:
 		printerr("FAIL: " + message)
 
 func settle(frames := 8) -> void:
+	# Sous rendu logiciel, une requête du moteur tient la navigation en attente : on attend le moteur libre (30 s au plus).
+	if is_instance_valid(app):
+		var libre := Time.get_ticks_msec() + 30000
+		while app.waiting and Time.get_ticks_msec() < libre: await process_frame
 	for frame in frames: await process_frame
 
 func wait_idle(limit_ms := 180000) -> void:

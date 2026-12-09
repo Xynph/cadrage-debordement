@@ -231,7 +231,7 @@ func _process(_delta):
     quit(0)
  return false
 `);
- const child=spawn(process.env.CD_GODOT_EXECUTABLE,['--headless','--path',temp,'--script','test.gd'],{env:{...process.env,CD_NODE_EXECUTABLE:process.execPath},stdio:['ignore','pipe','pipe']});
+ const child=spawn(process.env.CD_GODOT_EXECUTABLE,['--headless','--path',temp,'--script','test.gd'],{env:{...process.env,CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_SEED:process.env.CD_GODOT_SEED||'777'},stdio:['ignore','pipe','pipe']});
  let output='',errors='';
  child.stdout.on('data',d=>output+=d);child.stderr.on('data',d=>errors+=d);
  const timer=setTimeout(()=>child.kill(),12000);
@@ -373,7 +373,7 @@ func _failed(message):
  push_error(message)
  quit(1)
 `);
- const child=spawn(process.env.CD_GODOT_EXECUTABLE,['--headless','--audio-driver','Dummy','--path',temp,'--script','test.gd'],{env:{...process.env,CD_NODE_EXECUTABLE:process.execPath},stdio:['ignore','pipe','pipe']});let output='',errors='';child.stdout.on('data',d=>output+=d);child.stderr.on('data',d=>errors+=d);
+ const child=spawn(process.env.CD_GODOT_EXECUTABLE,['--headless','--audio-driver','Dummy','--path',temp,'--script','test.gd'],{env:{...process.env,CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_SEED:process.env.CD_GODOT_SEED||'777'},stdio:['ignore','pipe','pipe']});let output='',errors='';child.stdout.on('data',d=>output+=d);child.stderr.on('data',d=>errors+=d);
  const timer=setTimeout(()=>child.kill(),270000);const code=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('exit',resolve);});clearTimeout(timer);
  try{assert.equal(code,0,output+'\n'+errors);assert.match(output,/GODOT_BRIDGE_PASS/);assert.doesNotMatch(errors,/SCRIPT ERROR|Parse Error|ERROR:/);console.log(output.trim());}finally{fs.rmSync(temp,{recursive:true,force:true});}
 }

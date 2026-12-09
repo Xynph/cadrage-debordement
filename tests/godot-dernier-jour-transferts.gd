@@ -23,6 +23,10 @@ func verifier(ok: bool, message: String) -> bool:
 	return ok
 
 func poser(images := 6) -> void:
+	# Sous rendu logiciel, une requête du moteur tient la navigation en attente : on attend le moteur libre (30 s au plus).
+	if is_instance_valid(app):
+		var libre := Time.get_ticks_msec() + 30000
+		while app.waiting and Time.get_ticks_msec() < libre: await process_frame
 	for i in images: await process_frame
 
 func attendre(etat: Callable, message: String, limite_ms := 120000) -> bool:
