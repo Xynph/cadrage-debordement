@@ -294,6 +294,7 @@ func destroy() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if is_instance_valid(app): rejoindre_le_bureau()
 	if not is_instance_valid(_bulle): return
 	if (not _file.is_empty() or not _file_message.is_empty()) and not app.waiting:
 		if not app.bridge.last_response_ok or not str(app.last_error).is_empty():

@@ -399,6 +399,15 @@ func advance_until(id: String, reached: Callable) -> bool:
 		if done: break
 	return true
 
+# Toute première partie du profil : Gabi attend au vestiaire, plein écran (08/12/2026) ; on lui répond comme le joueur.
+func sortir_du_vestiaire() -> void:
+	await settle()
+	if app.get_node_or_null("GabiVestiaire")==null: return
+	if not await edition_action("GabiVestiaire_connais"): return
+	if not await edition_action("GabiVestiaire_suite"): return
+	await worker()
+	check(app.get_node_or_null("GabiVestiaire")==null,"Gabi laisse la main après le vestiaire")
+
 # La page d’une rencontre ne montre plus de provenance (#1028, règle d’immersion ; option A du directeur, 02/12/2026) :
 # la date et l’heure sont affichées, aucune source, aucun fuseau technique, ni en texte ni en info-bulle.
 const PROVENANCE := ["Date publiée", "Jour de phase publié", "Date retenue", "Date provisoire", "Date de phase annoncée",
@@ -689,6 +698,7 @@ func champ(compact: bool) -> void:
 	if not await edition_action("CreationStart"): return
 	await worker()
 	await ContextualFlow.settle_club_meetings(app, self, check)
+	await sortir_du_vestiaire()
 	check(app.bridge.last_response_ok and app.model.meta.get("edition")=="world-champ" and app.model.meta.get("leagueId")=="champ" and app.model.club.get("id")==club_id and app.model.calendar.size()==26,"La carrière Champ est créée avec les 26 vraies rencontres")
 	if app.model.calendar.is_empty(): return
 	var first: Dictionary = app.model.calendar.front()
@@ -730,7 +740,9 @@ func champ(compact: bool) -> void:
 	var found := rows.find_custom(func(row: Node): return row.get_meta("fixture_id", "")==str(first.id))
 	check(found>=0,"La première journée du Champ est accessible au clic")
 	if found>=0:
-		await click(rows[found])
+		# La date et l’adversaire ont leur propre lien : la rencontre s’ouvre par la ligne, ici sous la pastille du lieu.
+		var lieu := (rows[found] as Node).find_child("CalendarPlace",true,false) as Control
+		await click(lieu if lieu!=null else rows[found] as Control)
 		await settle()
 		var detail := app.find_child("CompetitionFixtureDetails", true, false) as Control
 		check(detail!=null and detail.is_visible_in_tree(),"Le vrai détail du match Champ est une page visible")

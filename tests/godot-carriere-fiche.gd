@@ -121,7 +121,8 @@ func prise_de_poste() -> void:
 		entier(dimensions)
 		var etat := node("CareerCandidaturesEtat") as Label
 		check(etat != null and etat.text == "Prochaine saison", "Pastille « Prochaine saison » · %s" % dimensions)
-		check(node("Info_Mandat") != null and node("CareerProchainClub") != null, "« i » et club visé · %s" % dimensions)
+		var mandat := app.root_content.find_child("Info_Mandat", true, false) as Control
+		check(mandat != null and not mandat.is_visible_in_tree() and not mandat.tooltip_text.is_empty() and node("CareerProchainClub") != null, "Club visé, sans « i » qui n'ouvre rien · %s" % dimensions)
 		await capture("verif/prise-de-poste-%d" % dimensions.x)
 	app.model.clubLife.managerCareer = avant
 	await ouvrir()

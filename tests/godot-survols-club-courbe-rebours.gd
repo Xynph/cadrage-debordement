@@ -132,15 +132,14 @@ func classement() -> void:
 		if p != null and p.find_children("*", "Label", true, false).any(func(l): return (l as Label).text == "D"):
 			check(_teinte(p).is_equal_approx(Charte.PERTE), "Défaite rouge sur la mini-carte")
 	await capture("classement-carte-club", zone(ancre, bulle))
-	# Échap range la bulle.
-	var ev := InputEventKey.new()
-	ev.keycode = KEY_ESCAPE
-	ev.pressed = true
-	root.push_input(ev)
-	await settle()
-	# Le guetteur suit le survol réel ; sur le bureau caché des captures, la fenêtre n'a pas la souris : vérifié en headless.
-	if captures.is_empty(): check(ancre == null or Bulle.actuelle(ancre) == null, "Échap ferme la mini-carte")
-	if is_instance_valid(ancre): Bulle.cacher(ancre)
+	# Léo, 08/12/2026 : le survol seul n'ouvre plus rien.
+	if is_instance_valid(ancre):
+		Bulle.cacher(ancre)
+		souris(Vector2(4, 4))
+		await process_frame
+		souris(ancre.get_global_rect().get_center())
+		await create_timer(.8).timeout
+		check(not is_instance_valid(ancre) or Bulle.actuelle(ancre) == null, "Le survol seul n'ouvre aucune mini-carte")
 	souris(Vector2(4, 4))
 	# Tableau du classement : défaites en rouge, toujours avec la lettre D.
 	var defaites := 0
@@ -212,6 +211,12 @@ func courbes() -> void:
 		check(app.route == "Vestiaire", "Moral → Vestiaire (%s)" % app.route)
 	app.Immersive.open_training(app)
 	await settle()
+	# L'Entraînement s'ouvre sur son calendrier (sans chiffres du groupe) : les tuiles condition et moral sont aux Groupes.
+	var entrainement := app.find_child("ImmersiveTraining", true, false) as Control
+	check(entrainement != null, "Entraînement ouvert")
+	if entrainement != null:
+		entrainement._open_tab(1)
+		await settle()
 	await courbe("Entraînement", "condition", "")
 	await courbe("Entraînement", "morale", "entrainement-courbe-moral")
 	# Effectif (21/11/2026) : tuiles des totaux « condition moy. » et « moral » au-dessus de la liste.

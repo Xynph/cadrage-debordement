@@ -27,6 +27,7 @@ func _aide_calendrier(panel: Control) -> void:
 	panel.add_child(aide)
 	D.place(aide, Rect2(LEFT - 24 - 40, 10, 40, 40))
 	aide.pressed.connect(_ouvrir_aide_calendrier)
+	aide.visible = true
 
 func _ouvrir_aide_calendrier() -> void:
 	var fond := FenetreVisuelle.ouvrir(self, "CalendarHelpWindow", "Légende", "calendar", 760, 560)

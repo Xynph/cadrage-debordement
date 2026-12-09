@@ -580,9 +580,13 @@ func executer() -> void:
 	var textes := boutons_textes(vue)
 	rapport.boutons = textes
 	verifier("ÉQUIPE" in textes, "bouton ÉQUIPE visible (%s)" % str(textes))
-	verifier(not "TACTIQUE" in textes and not "BANC" in textes, "ni TACTIQUE ni BANC (%s)" % str(textes))
+	# Seule exception : « Banc » des finisseurs par vagues (match_vagues.gd, choix de Léo du 07/12), qui n'est pas l'ancien onglet Banc.
+	var anciens := vue.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.name != "MatchVaguesBouton")
+	var textes_anciens := anciens.filter(func(b: Button) -> bool: return b.is_visible_in_tree()).map(func(b: Button) -> String: return b.text.strip_edges().to_upper())
+	verifier(not "TACTIQUE" in textes_anciens and not "BANC" in textes_anciens, "ni TACTIQUE ni BANC (%s)" % str(textes))
 	for nom in ["MatchBetweenTactics", "MatchBetweenBench"]: verifier(vue.find_child(nom, true, false) == null, "ancien bouton absent : " + nom)
-	verifier(vue.find_children("*", "Button", true, false).all(func(b: Button) -> bool: return b.text.strip_edges().to_upper() not in ["TACTIQUE", "BANC"]), "aucun bouton TACTIQUE ou BANC, même masqué")
+	verifier(anciens.all(func(b: Button) -> bool: return b.text.strip_edges().to_upper() not in ["TACTIQUE", "BANC"]), "aucun bouton TACTIQUE ou BANC, même masqué")
+	verifier(textes.count("BANC") <= 1, "« Banc » : un seul bouton, celui des finisseurs (%s)" % str(textes))
 	# Ouverture : plein écran, le match se met en pause.
 	await ouvrir_par_le_bouton()
 	verifier(fenetre.visible, "la fenêtre s'ouvre")

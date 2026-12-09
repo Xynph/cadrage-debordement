@@ -25,6 +25,15 @@ window/stretch/aspect="expand"
 
 [audio]
 general/text_to_speech=true
+; Plus aucun son dans le jeu pour le moment (Léo, 08/12/2026) : pilote muet, et les réglages de son sont masqués
+; (rl27/son_coupe). Pour remettre le son : retirer ces deux lignes, les fichiers et le code sonores sont intacts.
+driver/driver="Dummy"
+rl27/son_coupe=true
+
+[gui]
+; Aucune infobulle au survol, nulle part (Léo, 08/12/2026) : le délai n'arrive jamais. Les textes `tooltip_text`
+; restent (nom accessible, tests).
+timers/tooltip_delay_sec=1000000000.0
 
 [physics]
 3d/physics_engine="Jolt Physics"

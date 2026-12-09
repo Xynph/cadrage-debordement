@@ -196,11 +196,10 @@ func pack_pages(taille_capture := Vector2i.ZERO, verifier_reponse := false) -> v
 			check(onglets != null and onglets.current_tab == 0, "Paramètres : premier onglet sélectionné")
 			var volume := node("PreferencesVolume") as SpinBox
 			var calme := node("PreferencesMotion") as CheckButton
-			check(volume != null and volume.is_visible_in_tree() and volume.editable, "Paramètres : son accessible")
+			check(volume != null and not volume.is_visible_in_tree(), "Paramètres : aucun réglage de son (son coupé)")
 			check(calme != null and calme.is_visible_in_tree() and not calme.disabled, "Paramètres : mode calme accessible")
-			var libelles := app.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text == "Volume global")
+			var libelles := app.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text == "Mouvement réduit · mode calme")
 			check(libelles.size() == 1 and (libelles[0] as Label).get_theme_color("font_color").get_luminance() > 0.5, "Paramètres : libellés lisibles sur le fond sombre")
-			verifier_largeur(volume)
 			verifier_largeur(calme)
 			if taille_capture != Vector2i.ZERO: shot("accueil-parametres-" + dimensions, taille_capture)
 			if onglets != null:
@@ -215,6 +214,9 @@ func pack_pages(taille_capture := Vector2i.ZERO, verifier_reponse := false) -> v
 				onglets = node("PreferencesTabs") as TabContainer
 				check(reponse and not app.waiting and onglets != null and onglets.get_instance_id() != avant, "Le moteur a réellement redessiné la page Paramètres")
 				check(app.route == "Accueil" and onglet_actif(onglets) == ONGLET_PACKS, "La réponse du moteur conserve la page et l'onglet Personnalisation")
+		# Une réponse du moteur (mesure de fond) peut redessiner la page entre-temps : on relit les onglets affichés.
+		await wait_engine()
+		onglets = node("PreferencesTabs") as TabContainer
 		var page := node("CarnetPacks")
 		check(page != null and page.is_visible_in_tree() and onglet_actif(onglets) == ONGLET_PACKS, entree + " : la vue existante est affichée dans l'onglet")
 		var importer := node("PackImportZip") as Button

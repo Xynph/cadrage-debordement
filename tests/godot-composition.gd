@@ -230,7 +230,8 @@ func entete_visuel() -> void:
 		check(b != null, "Présent : " + str(paire[0]))
 		if b == null: continue
 		b.pressed.emit()
-		await settle()
+		# Clic gardé pendant une réponse du moteur (runner lent) : la destination s'ouvre dès la réponse.
+		await wait_idle()
 		check(app.route == paire[1], "%s → %s (route : %s)" % [paire[0], paire[1], app.route])
 		# Plan et Défense : onglet Consignes de la même page.
 		if str(paire[0]) in ["TacticsPlanModify", "TacticsDefenseSummaryLien"]: check(int(app.management_ui.get("tactique_onglet", 0)) == 1, "%s → onglet Consignes" % paire[0])

@@ -123,7 +123,10 @@ func capture_current() -> void:
 	U.remember(app)
 	# Rencontre posée sur cet écran (Bureau, Club…) : Précédent la rouvrira.
 	var posee := app.get_node_or_null("FenetreRencontrePage")
-	history[cursor].rencontre = str(posee.get_meta(&"superposee", "")) if posee != null and not posee.is_queued_for_deletion() else ""
+	var ouverte := str(posee.get_meta(&"superposee", "")) if posee != null and not posee.is_queued_for_deletion() else ""
+	# Aucune rencontre : aucune clé, l'étape reste identique (un simple rafraîchissement ne la modifie pas).
+	if ouverte.is_empty(): history[cursor].erase("rencontre")
+	else: history[cursor].rencontre = ouverte
 	# Manual calendar reading can invalidate a session without changing route.
 	# Refresh that entry before destination deduplication, alongside its snapshot.
 	if str(history[cursor].get("target", {}).get("kind", "")) == "session":

@@ -140,8 +140,6 @@ func _construire_journal(frame: Control) -> void:
 		texte.add_theme_font_override("normal_font", Charte.texte_moyen())
 		texte.add_theme_color_override("default_color", Charte.IVOIRE if rang == 0 else Charte.IVOIRE_2)
 		C.fill(texte)
-		texte.meta_hover_started.connect(func(meta: Variant): _survol_joueur(str(meta), texte))
-		texte.meta_hover_ended.connect(func(_meta: Variant): _mini_fiche().cacher(app, texte))
 		texte.meta_clicked.connect(func(meta: Variant): ouvrir_joueur(str(meta)))
 		ligne.add_child(texte)
 		ligne.hide()
@@ -189,8 +187,6 @@ func _construire_tiroir() -> void:
 	journal.relire = ouvrir_relecture
 	journal.lier = func(texte: String) -> String: return liens_joueurs(texte, model.get("squad", []) if model.get("squad") is Array else [])
 	journal.sur_joueur = ouvrir_joueur
-	journal.survol_joueur = _survol_joueur
-	journal.fin_survol = func(ancre: Control): _mini_fiche().cacher(app, ancre)
 	journal.contexte_change = func(): if _page_sorte == "relecture": fermer_page()
 	journal_margin.add_child(journal)
 	for defilement: Node in drawer.find_children("*", "ScrollContainer", true, false):

@@ -203,6 +203,9 @@ func run() -> void:
 	if ligne != null:
 		ligne.pressed.emit()
 		await wait_command()
+	# Captures en 1920 puis 2560 (lentes sur un runner de CI) : match en pause pendant ce temps, sinon il file jusqu'à la
+	# 80e et le remplacement n'a plus lieu. La pause n'applique pas la file (match-arrets.cjs) ; until_vivant la lève.
+	if not live().get("finished", false): await command("pause", {"paused": true})
 	await capture_tailles(view, id)
 	# La file part au prochain arrêt de jeu : le match tourne, on attend qu'elle soit vide.
 	Engine.time_scale = 8.0

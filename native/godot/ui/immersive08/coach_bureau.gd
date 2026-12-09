@@ -2,6 +2,8 @@ extends "res://ui/immersive08/coach_bandeau.gd"
 ## Gabi adjoint, chez lui au Bureau : zone de Gabi en pied, carnet de la semaine, carte des premiers pas, pied du bandeau.
 ## Hérite du bandeau (coach_bandeau.gd) ; l'écran se lit par coach_canvas.gd.
 
+const Vestiaire = preload("res://guide/gabi_vestiaire.gd")
+
 ## Le Bureau réserve une zone à Gabi quand il est activé, en carrière (sinon : mise en page classique).
 func bureau_disponible() -> bool:
 	return is_instance_valid(app) and is_instance_valid(_bulle) and app._has_career() and profile.data.enabled
@@ -178,12 +180,16 @@ func _poser_figure_bureau(zone: Control, w: float, h: float, pad: float, buste_w
 	_bureau_figure.tooltip_text = "Gabi · clic : son avis"
 	_bureau_figure.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			_bureau_figure.accept_event(); _clic_bandeau())
+			_bureau_figure.accept_event()
+			var guidage := app.get_node_or_null("GabiGuidage")
+			if guidage != null and guidage.remis(): guidage.reprendre()
+			else: _clic_bandeau())
 	zone.add_child(_bureau_figure)
 	D.place(_bureau_figure, Rect2(w - pad - buste_w, h - 8 - buste_h, buste_w, buste_h))
 	# Un seul Gabi à la fois (choix de Léo, 02/12) : pendant les premiers pas, c'est le guide du menu (gabi_guidage.gd) ;
 	# Gabi en pied revient une fois les pas faits ou le guide masqué. Sa place reste réservée : rien ne bouge.
-	_bureau_figure.visible = not premiers_pas_visibles()
+	var guide := app.get_node_or_null("GabiGuidage")
+	_bureau_figure.visible = not premiers_pas_visibles() or (guide != null and guide.remis())
 	var source := _source_pied()
 	if source == null: return
 	_bureau_figure.texture = source.texture
@@ -208,6 +214,47 @@ func _plat(couleur: Color, rayon: int = 16) -> StyleBoxFlat:
 	style.set_corner_radius_all(maxi(3, C.px(rayon)))
 	style.anti_aliasing = true
 	return Charte.ombrer(style, rayon)
+
+## Premier contact au vestiaire (maquette A, 08/12), au premier écran de la toute première partie (entry_screens.gd).
+## La scène reste devant l'écran reconstruit ; le guide se tait tant qu'elle est là (gabi_guidage.actif).
+func rencontre_au_vestiaire() -> void:
+	var ouverte := app.get_node_or_null("GabiVestiaire")
+	if ouverte != null:
+		app.move_child(ouverte, -1)
+		return
+	if not bool(app.get_meta("gabi_vestiaire", false)) or app.waiting or not bool(profile.data.get("enabled", true)): return
+	if not app._has_career() or str(app.model.get("meta", {}).get("mode", "")) != "world" or app.route in ["Accueil", "Création", "Packs"]: return
+	app.set_meta("gabi_vestiaire", false)
+	_bienvenue_dite()
+	var reduit: bool = is_instance_valid(app.user_preferences) and bool(app.user_preferences.data.get("reduced_motion", false))
+	Vestiaire.ouvrir(app, app.model, reduit).termine.connect(_sortir_du_vestiaire)
+
+## Puis le Bureau, où Gabi montre le premier pas ; « Je connais la maison » lui épargne la visite (Réglages la remet).
+func _sortir_du_vestiaire(reponse: String) -> void:
+	if reponse == "connais": PremiersPas.masquer(profile)
+	_bureau_attendu = true
+	if str(app.route) == "Bureau": app.call_deferred("_render")
+
+## Le vestiaire vaut accueil : l'ancienne bulle « Te voilà dans la maison » ne se redit pas.
+func _bienvenue_dite() -> void:
+	var parts := _career_context(app.model).split(":")
+	if parts.size() < 2: return
+	var cle := "debut:%s:%s:0:" % [parts[0], parts[1]]
+	if cle in profile.data.events: return
+	profile.data.events.append(cle)
+	profile.save_profile(profile.data)
+
+## Sorti du vestiaire : le Bureau dès que les rendez-vous d'arrivée sont finis (appelé à chaque image).
+var _bureau_attendu := false
+func rejoindre_le_bureau() -> void:
+	if not _bureau_attendu or app.waiting or not app._has_career() or app.get_node_or_null("GabiVestiaire") != null: return
+	if is_instance_valid(app.contextual_director) and app.contextual_director.active(): return
+	var vie: Variant = app.model.get("clubLife")
+	var rendez_vous: Variant = vie.get("clubMeetings") if vie is Dictionary else null
+	if rendez_vous is Dictionary and rendez_vous.get("scene") is Dictionary: return
+	_bureau_attendu = false
+	# Parti ailleurs de lui-même entre-temps : on ne le ramène pas.
+	if str(app.route) == "Réception": app._navigate("Bureau")
 
 ## Appelé par main.gd après chaque rendu : coche les objectifs des premiers pas sur l'événement réel.
 func observer_premiers_pas(route: String, model: Dictionary, command: String, response_ok: bool) -> void:

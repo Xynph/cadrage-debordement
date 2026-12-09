@@ -297,11 +297,6 @@ static func _echapper(texte: String) -> String:
 func _mini_fiche():
 	return load("res://ui/immersive08/mini_fiche.gd")
 
-func _survol_joueur(id: String, ancre: Control) -> void:
-	var fiche: Control = _mini_fiche().montrer(app, id, "squad", ancre)
-	# La mini-fiche se pose sur l'application : au-dessus de la scène du match (z 100).
-	if fiche != null: fiche.z_index = 200
-
 ## Id de l'un de `joueurs` dont le nom est `nom` (« Eddie WHITWORTH » : casse ignorée), sinon d'après le seul nom de
 ## famille s'il n'appartient qu'à un joueur ; "" si personne (adversaire : pas de fiche complète).
 static func joueur_par_nom(nom: String, joueurs: Array) -> String:
@@ -347,6 +342,8 @@ func _aide_touches(bulle: String, nom: String) -> PanelContainer:
 	cadre.accessibility_name = bulle
 	cadre.mouse_filter = Control.MOUSE_FILTER_STOP
 	cadre.mouse_default_cursor_shape = Control.CURSOR_HELP
+	# Plus d'infobulle au survol (Léo, 08/12/2026) : ce « ? » n'ouvrirait rien.
+	cadre.visible = false
 	cadre.custom_minimum_size = Vector2(roundf(28 * echelle), roundf(28 * echelle))
 	cadre.add_theme_stylebox_override("panel", _fond_hud(Vector4.ZERO, Charte.PANNEAU_3, Charte.RAYON_PILULE))
 	var signe := _texte("?", Charte.texte_moyen(), Charte.IVOIRE_2)

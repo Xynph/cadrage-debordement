@@ -1363,7 +1363,7 @@ func _native06_reception() -> void:
 		var dialog_bounds := Rect2i(dialog.position, dialog.size)
 		_check(dialog.visible and client.encloses(dialog_bounds), "Native06 settings fit the actual client: " + str(dialog_bounds))
 		_check(dialog.find_child("PreferencesScroll",true,false) == null, "Native06 settings need no global scroll")
-		var groups := [["PreferencesVolume","PreferencesMotion","PreferencesCamera","PreferencesQuality","PreferencesReset"],["PreferencesInterfaceVolume","PreferencesStadiumVolume"],["PreferencesFullscreen","PreferencesWindowed"]]
+		var groups := [["PreferencesMotion","PreferencesCamera","PreferencesQuality","PreferencesReset"],["PreferencesInterfaceVolume","PreferencesStadiumVolume"],["PreferencesFullscreen","PreferencesWindowed"]]
 		for index in 3:
 			tabs.current_tab = index; await _settle()
 			for id: String in groups[index]:

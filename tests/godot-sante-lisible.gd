@@ -174,13 +174,11 @@ func glisser_pastille(contexte: String, prefixe: String, pastilles: String, depu
 	await souris(vers + Vector2(1, 1), MOUSE_BUTTON_MASK_LEFT)
 	await settle(2)
 	check(root.gui_is_dragging(), contexte + " : le glisser est parti")
-	check(Sante.plateau(app) == null, contexte + " : aucun plateau pendant le glisser")
 	await clic(vers, false)
 	await wait_idle()
 	await settle(20)
 	check(str(Selection.occupant(app.model, paire[1]).get("id", "")) == glisse, contexte + " : joueur déposé")
 	check(Sante.fenetre(app) == null, contexte + " : le glisser n'ouvre pas la petite fenêtre")
-	Sante.replier(app)
 	await souris(Vector2(2, 2))
 
 ## Saisir une ligne près de son bord et tirer vers la ligne voisine, toutes deux à pastilles : le joueur est échangé, rien
@@ -230,7 +228,6 @@ func glisser_voisines(nom: String) -> void:
 			check(str(Selection.occupant(app.model, b).get("id", "")) == glisse, contexte + " : joueur déposé")
 			check(Sante.fenetre(app) == null, contexte + " : pas de petite fenêtre")
 			Sante.fermer(app)
-			Sante.replier(app)
 			await souris(Vector2(2, 2))
 
 class Directeur extends Node:
@@ -344,24 +341,12 @@ func run() -> void:
 		if pile == null: continue
 		check(str(pile.find_child("SanteDevant", false, false).get_meta("etat")) == "haut", nom + " : la plus grave devant")
 		check(pile.find_child("SanteDos_rep", false, false) != null and pile.find_child("SanteDos_fat", false, false) != null, nom + " : les autres empilées derrière")
-		check(Sante.plateau(app) == null, nom + " : rien de déployé au repos")
 		await capture("effectif-repos-" + nom)
+		# Léo, 08/12/2026 : plus rien ne s'ouvre au survol d'une pastille.
+		var avant := app.get_child_count()
 		pile.mouse_entered.emit()
-		var plateau := Sante.plateau(app)
-		check(plateau != null, nom + " : plateau au survol")
-		if plateau != null:
-			plateau.set_meta("tenu", true)
-			await settle()
-			var items := ["haut", "rep", "fat"].map(func(k: String): return plateau.find_child("SanteEtat_" + k, false, false) as Button)
-			check(items.all(func(b): return b != null), nom + " : trois pastilles côte à côte")
-			if items.all(func(b): return b != null):
-				check(not ecran(items[0]).intersects(ecran(items[1])) and not ecran(items[1]).intersects(ecran(items[2])), nom + " : pastilles déployées sans recouvrement")
-				items[2].mouse_entered.emit()
-				await settle()
-				check(texte_de(plateau, "Mot") == "Fatigué", nom + " : un mot au-dessus de la pastille visée")
-			check(Rect2(Vector2.ZERO, Vector2(root.size)).encloses(ecran(plateau)), nom + " : plateau dans l'écran")
-			await capture("effectif-survol-" + nom)
-			Sante.replier(app)
+		await settle()
+		check(app.get_child_count() == avant and Sante.fenetre(app) == null, nom + " : rien ne s'ouvre au survol")
 		var route := str(app.route)
 		var f := await clic_case(ids[0])
 		check(f != null and str(app.route) == route, nom + " : clic = petite fenêtre, sans quitter l'écran")

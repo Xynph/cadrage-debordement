@@ -119,6 +119,8 @@ func executer() -> void:
 		verifier(int(p.data.display_screen) == index - 1 and liste.selected == index, "écran %d enregistré (%s)" % [index, p.data.display_screen])
 	var date := nomme("ReglagesSauvegardeDate") as Label
 	verifier(date != null and date.is_visible_in_tree() and not date.text.is_empty(), "date de la dernière sauvegarde")
+	# Son coupé (Léo, 08/12/2026) : la bande est masquée ; son code reste vérifié pour le retour du son.
+	verifier(not nomme("ReglagesBandeSon").is_visible_in_tree(), "son coupé : bande Son absente de l'écran")
 	# Son : curseurs, rouge et « Muet » à zéro, sons de match.
 	var general := nomme("PreferencesVolume") as VSlider
 	general.value = 0; await poser()

@@ -123,6 +123,15 @@ static func _place_a_corriger(app: Control) -> int:
 		if id != null and str(id) not in Selection.slot(app.model, index).get("eligibleIds", []): return index
 	return -1
 
+## « COMPOSITION → » pressé depuis la composition : candidats de la première place à corriger, sinon la ligne de validité.
+static func montrer_la_place(app: Control) -> void:
+	var place := _place_a_corriger(app)
+	if place >= 0:
+		montrer_candidats(app, place)
+		return
+	var corriger := app.root_content.find_child("TacticsCorriger", true, false) as Control
+	if corriger != null: FocusLater.grab(corriger)
+
 ## Onglets du chapitre Tactique et pastilles Plan / Défense (→ Consignes).
 static func _onglets(app: Control, page: Control) -> void:
 	var onglets := [[0, "Composition"], [1, "Consignes"], [2, "Phases arrêtées"], [4, "Entraînement"]]
