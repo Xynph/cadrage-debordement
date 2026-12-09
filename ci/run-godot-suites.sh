@@ -26,6 +26,9 @@ if [[ "${#suites[@]}" -eq 0 ]]; then
   exit 0
 fi
 export CD_GODOT_REQUIRED=1
+# Graine par défaut (09/12/2026) : sans elle chaque batterie tire au sort (blessures, retours d'internationaux, arrêts) et un
+# rouge différent sort à chaque passage. Une suite qui impose sa propre graine la garde ; CD_GODOT_SEED=<n> la remplace.
+export CD_GODOT_SEED="${CD_GODOT_SEED-777}"
 # Aucun export de CD_MODES_HERITES : les suites tournent en mode Monde ; celles qui portent le drapeau sont exclues.
 unset CD_MODES_HERITES
 export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--require=$root/ci/godot-env.cjs"
