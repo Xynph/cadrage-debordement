@@ -144,6 +144,8 @@ static func chapter(parent: Node, number: String, title: String, subtitle: Strin
 	var row := h(10)
 	band.add_child(row)
 	var marker:=PanelContainer.new()
+	# Numéro vide : pas de carré de numéro devant le titre.
+	marker.visible = not number.is_empty()
 	marker.custom_minimum_size=Vector2(28,28)
 	marker.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	var style:=Base.box(accent_ink(accent),"chip")

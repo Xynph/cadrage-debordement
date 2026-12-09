@@ -12,7 +12,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var unknown: Array = facts.identity_parts({"nationality":"Irlande", "flagCode":"ie", "seniorCaps":0})
-	if unknown.size() != 2 or unknown[1].text != "0 sélections XV":
+	if unknown.size() != 2 or unknown[1].text != "0 sélection XV":
 		printerr(str(unknown))
 		quit(1)
 		return

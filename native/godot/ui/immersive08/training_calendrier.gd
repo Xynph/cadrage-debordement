@@ -372,8 +372,13 @@ func _match(parent: Control, r: Rect2, rencontre: Dictionary, date: String) -> v
 	b.add_child(ecusson)
 	D.place(ecusson, Rect2(r.size.x / 2 - 55, r.size.y / 2 - 125, 110, 110))
 	var nom := G.club_name(club)
-	var taille := 34 if nom.length() <= 17 else 26
-	_mot(b, 8, r.size.y / 2 + 36, nom.to_upper(), taille, Charte.ENCRE, r.size.x - 16)
+	var taille := 34
+	while taille > 20 and Charte.TITRE_FICHE.get_string_size(nom.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(taille)).x > C.px(r.size.x - 16): taille -= 1
+	var adversaire := _mot(b, 8, r.size.y / 2 + 36, nom.to_upper(), taille, Charte.ENCRE, r.size.x - 16)
+	adversaire.name = "TrainingMatchAdversaire"
+	# Nom encore trop large à la plus petite taille : deux lignes plutôt qu'une coupe.
+	if Charte.TITRE_FICHE.get_string_size(adversaire.text, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(taille)).x > C.px(r.size.x - 16):
+		D.fit_title(adversaire, r.size.x - 16, 60)
 	_mot(b, 8, r.size.y / 2 + 76, "DOMICILE" if rencontre.get("domicile", false) else "EXTÉRIEUR", 24, Charte.ENCRE, r.size.x - 16)
 	b.accessibility_name = "Match · " + nom
 	b.pressed.connect(func(): app.Immersive.open_preparation(app, 0))
