@@ -25,6 +25,10 @@ func verifier_couleur_jauge() -> void:
 		check(visuel.couleur_jauge(50.0 - ecart, 50.0) == attendue, "Jauge de réputation · couleur = chances pour un écart de %d" % ecart)
 
 func settle() -> void:
+	# Sous rendu logiciel, une requête du moteur tient la navigation en attente : on attend le moteur libre (30 s au plus).
+	if is_instance_valid(app):
+		var limite := Time.get_ticks_msec() + 30000
+		while app.waiting and Time.get_ticks_msec() < limite: await process_frame
 	for index in 8: await process_frame
 
 func ready_for_input() -> bool:

@@ -9,6 +9,10 @@ var app: Control
 var parcours_fini := false	# vrai seulement si la portée jouée est allée jusqu'à sa dernière ligne
 
 func settle() -> void:
+	# Sous rendu logiciel, une requête du moteur tient la navigation en attente : on attend le moteur libre (30 s au plus).
+	if is_instance_valid(app):
+		var limite := Time.get_ticks_msec() + 30000
+		while app.waiting and Time.get_ticks_msec() < limite: await process_frame
 	for i in 8: await process_frame
 
 ## Une fenêtre (AcceptDialog, Popup…) visible sous l'application ?
