@@ -384,11 +384,6 @@ func _layout_bulle() -> void:
 	var hauteur_change := absf(height - _hauteur_vue) > 0.5
 	_hauteur_vue = height
 	var y_min := topbar.end.y + (8.0 if not plat.is_empty() else 12.0)
-	# Bureau : la bulle ordinaire passe sous la ligne « Saison · semaine » de l'en-tête, jamais dessus.
-	var saison := _texte_saison()
-	if not dans_zone and plat.is_empty() and saison.size.x > 0.0:
-		y_min = maxf(y_min, saison.end.y + 6.0)
-		y = maxf(y, y_min)
 	# Gabi en bas de page (avant-match) : plus de place sous lui, la bulle s'ouvre au-dessus de lui.
 	var au_dessus := not dans_zone and y + height > app.size.y - 8.0
 	if au_dessus:
@@ -415,6 +410,7 @@ func _layout_bulle() -> void:
 			if not _recouvre(Rect2(libre_essai, Vector2(essai, h_essai)).grow(-1.0), _zones_interactives()):
 				width = essai; height = h_essai; x = libre_essai.x; y = libre_essai.y
 				break
+		x = _x_hors_saison(Rect2(x, y, width, height), face)
 		if _bulle.size.x != width: _hauteur_bulle(width)
 		var cadre_bulle := Rect2(x, y, width, height).grow(2.0)
 		for z: Node in app.find_children("*", "BaseButton", true, false):
@@ -423,6 +419,8 @@ func _layout_bulle() -> void:
 					and not (is_instance_valid(_bandeau) and _bandeau.is_ancestor_of(commande)) and commande.get_global_rect().intersects(cadre_bulle):
 				commande.visible = false
 				_effaces.append(commande)
+	elif not dans_zone and plat.is_empty() and not au_dessus and str(app.get("route")) == "Bureau":
+		x = _x_hors_saison(Rect2(x, y, width, height), face)
 	# Bulle très haute remontée sur « Continuer » : sous le bouton si elle y tient, sinon à sa gauche (rien de tronqué).
 	if au_dessus and Rect2(x, y, width, height).intersects(rect_continuer):
 		if rect_continuer.end.y + 12.0 + height <= app.size.y - 8.0: y = rect_continuer.end.y + 12.0
@@ -506,7 +504,7 @@ func _essai_bulle_plat(face: Rect2, topbar: Rect2, px: int) -> Dictionary:
 	var y0 := topbar.end.y + 8.0
 	var zones := _zones_plat()
 	var saison := _texte_saison()
-	if saison.size.x > 0.0: zones.append(saison)
+	var repli := {}
 	var mini_w := _bulle_rangee.get_combined_minimum_size().x + 36.0
 	var centre := face.get_center().x
 	for fraction: float in [.34, .42, .5, .62]:
@@ -514,10 +512,17 @@ func _essai_bulle_plat(face: Rect2, topbar: Rect2, px: int) -> Dictionary:
 		var h := _hauteur_bulle(w)
 		for decalage: float in [.7, .5, .3, .85]:
 			var x := clampf(centre - w * decalage, 8.0, app.size.x - w - 8.0)
-			# La bulle à plat s'arrête avant la ligne « Saison · semaine » : elle glisse à gauche.
-			if saison.size.x > 0.0 and Rect2(x, y0, w, h).grow(2.0).intersects(saison): x = maxf(8.0, saison.position.x - w - 8.0)
-			if centre < x + 28.0 or centre > x + w - 28.0: continue
-			if not _recouvre(Rect2(x, y0, w, h).grow(2.0), zones): return {"x": x, "y": y0, "w": w, "h": h}
+			# La bulle à plat s'arrête avant la ligne « Saison · semaine » : elle glisse à gauche, si le médaillon reste
+			# dans sa largeur et qu'elle n'y couvre rien ; sinon la place d'origine reste.
+			for gauche: float in [minf(x, maxf(8.0, saison.position.x - w - 8.0)) if saison.size.x > 0.0 else x, x]:
+				if centre < gauche + 28.0 or centre > gauche + w - 28.0: continue
+				var cadre := Rect2(gauche, y0, w, h)
+				if _recouvre(cadre.grow(2.0), zones): continue
+				if not cadre.intersects(saison): return {"x": gauche, "y": y0, "w": w, "h": h}
+				if repli.is_empty(): repli = {"x": gauche, "y": y0, "w": w, "h": h}
+	if not repli.is_empty():
+		_hauteur_bulle(repli.w)
+		return repli
 	serrer.call(false)
 	_bulle_plat(false)
 	return {}
@@ -529,6 +534,18 @@ func _texte_saison() -> Rect2:
 	var r := s.get_global_rect()
 	var large := s.get_theme_font("font").get_string_size(s.text, HORIZONTAL_ALIGNMENT_LEFT, -1, s.get_theme_font_size("font_size")).x * s.get_global_transform().get_scale().x
 	return Rect2(r.end.x - large, r.position.y, large, r.size.y)
+
+## Bulle ordinaire du Bureau : abscisse qui libère « Saison · semaine » en glissant à gauche, à la même hauteur, seulement si
+## la pointe reste sur le médaillon et qu'aucune commande de plus qu'à la place d'origine n'est couverte ; sinon l'origine.
+func _x_hors_saison(cadre: Rect2, face: Rect2) -> float:
+	var saison := _texte_saison()
+	if saison.size.x <= 0.0 or not cadre.intersects(saison): return cadre.position.x
+	var glisse := Rect2(Vector2(saison.position.x - cadre.size.x - 8.0, cadre.position.y), cadre.size)
+	var centre := face.get_center().x
+	if glisse.position.x < 8.0 or centre < glisse.position.x + 24.0 or centre > glisse.end.x - 24.0: return cadre.position.x
+	for z: Rect2 in _zones_plat():
+		if glisse.grow(2.0).intersects(z) and not cadre.grow(2.0).intersects(z): return cadre.position.x
+	return glisse.position.x
 
 ## Hauteur de la bulle ouverte à la largeur `width` (la bulle prend cette taille).
 func _hauteur_bulle(width: float) -> float:
