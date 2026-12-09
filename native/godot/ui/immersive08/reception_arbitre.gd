@@ -22,9 +22,16 @@ const AXES := [["rucks", "Rucks", "ball"], ["melee", "Mêlée", "people"], ["hor
 const MARQUES := [["cartons", "Carton rapide", "Carton rare"], ["rucks", "Rucks surveillés", "Rucks libres"], ["melee", "Mêlée surveillée", "Mêlée libre"], ["horsJeu", "Hors-jeu surveillé", "Hors-jeu toléré"]]
 const PAYS := {"FR": "France", "GB": "Royaume-Uni", "IE": "Irlande", "IT": "Italie", "NZ": "Nouvelle-Zélande", "ZA": "Afrique du Sud", "AU": "Australie", "AR": "Argentine", "JP": "Japon", "GE": "Géorgie"}
 ## Hauteur de la fiche (unités du gabarit) : titre, portrait et habitudes, matchs.
-const HAUTEUR := 668.0
+const HAUTEUR := 636.0
 ## Sans match avec nous cette saison : titre, portrait et habitudes seulement.
 const HAUTEUR_SANS_MATCH := 520.0
+## Petite fenêtre (1280 : le pied du courrier y prend plus de place en unités) : fiche resserrée pour tenir sans défilement.
+const HAUTEUR_COMPACTE := 540.0
+const HAUTEUR_SANS_MATCH_COMPACTE := 440.0
+const DENSITE_COMPACTE := 0.7
+
+static func compacte() -> bool:
+	return C.density < DENSITE_COMPACTE
 
 ## Fiche du courrier ouvert, ou null (autre courrier, ou arbitre inconnu).
 static func fiche(app: Control, mail: Variant) -> Dictionary:
@@ -46,15 +53,18 @@ static func bloc_mail(app: Control, mail: Variant, largeur: float, sujet: String
 	var bloc := Control.new()
 	bloc.name = "InboxArbitre"
 	# Sans rencontre avec nous cette saison, la rangée des matchs n'est pas dessinée : la fiche s'arrête sous les cartes.
-	var hauteur := HAUTEUR if not (f.get("derniers", []) as Array).is_empty() else HAUTEUR_SANS_MATCH
+	var avec_matchs := not (f.get("derniers", []) as Array).is_empty()
+	var petite := compacte()
+	var hauteur := (HAUTEUR_COMPACTE if petite else HAUTEUR) if avec_matchs else (HAUTEUR_SANS_MATCH_COMPACTE if petite else HAUTEUR_SANS_MATCH)
 	bloc.custom_minimum_size = Vector2(C.px(largeur), C.px(hauteur))
 	bloc.set_meta("hauteur_px", float(C.px(hauteur)))
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	_titre(app, bloc, f, largeur, sujet, echeance, urgent)
 	var carte_largeur := 360.0
-	_portrait(app, bloc, f, Rect2(0, 76, carte_largeur, 440))
-	_habitudes(app, bloc, f, Rect2(carte_largeur + 32, 76, largeur - carte_largeur - 32, 440))
-	_avec_nous(app, bloc, f, Rect2(0, 532, largeur, 132))
+	var haut := 360.0 if petite else 440.0
+	_portrait(app, bloc, f, Rect2(0, 76, carte_largeur, haut))
+	_habitudes(app, bloc, f, Rect2(carte_largeur + 32, 76, largeur - carte_largeur - 32, haut))
+	_avec_nous(app, bloc, f, Rect2(0, 76 + haut + (12 if petite else 16), largeur, 100))
 	return bloc
 
 static func _titre(app: Control, bloc: Control, f: Dictionary, largeur: float, sujet: String, echeance: String, urgent: bool) -> void:
@@ -120,7 +130,9 @@ static func _portrait(app: Control, bloc: Control, f: Dictionary, zone: Rect2) -
 	var carte := D.rect(bloc, zone, Charte.PANNEAU_2, 16)
 	carte.name = "ArbitreCarte"
 	var milieu := zone.size.x / 2.0
-	var cote := 190.0
+	var petite := compacte()
+	var cote := 120.0 if petite else 190.0
+	var dy := cote - 190.0
 	var cadre := D.rect(carte, Rect2(milieu - cote / 2.0, 18, cote, cote), Charte.PANNEAU_3, 999)
 	cadre.name = "ArbitrePortrait"
 	cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
@@ -147,12 +159,14 @@ static func _portrait(app: Control, bloc: Control, f: Dictionary, zone: Rect2) -
 		fanion.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		fanion.stretch_mode = TextureRect.STRETCH_SCALE
 		carte.add_child(fanion)
-		D.place(fanion, Rect2(milieu + 44, 170, 52, 36))
+		var fl := 40.0 if petite else 52.0
+		var fh := 28.0 if petite else 36.0
+		D.place(fanion, Rect2(milieu + cote / 2.0 - (fl - 1.0), 18.0 + cote - fh - 2.0, fl, fh))
 	var nom := str(a.nom).to_upper()
 	var taille := 38
 	while taille > 24 and R.largeur(nom, taille, 800) > zone.size.x - 24: taille -= 2
-	D.text(carte, milieu, 252, nom, taille, Charte.IVOIRE, 800, zone.size.x - 16, HORIZONTAL_ALIGNMENT_CENTER).name = "ArbitreNom"
-	D.text(carte, milieu, 282, "%s · %s" % ["Arbitre", PAYS.get(str(a.pays), str(a.pays))], 21, Charte.IVOIRE_2, 600, zone.size.x - 16, HORIZONTAL_ALIGNMENT_CENTER).name = "ArbitrePays"
+	D.text(carte, milieu, 252 + dy, nom, taille, Charte.IVOIRE, 800, zone.size.x - 16, HORIZONTAL_ALIGNMENT_CENTER).name = "ArbitreNom"
+	D.text(carte, milieu, 282 + dy, "%s · %s" % ["Arbitre", PAYS.get(str(a.pays), str(a.pays))], 21, Charte.IVOIRE_2, 600, zone.size.x - 16, HORIZONTAL_ALIGNMENT_CENTER).name = "ArbitrePays"
 	var b: Dictionary = f.bilan
 	var tuiles := [[b.matchs, "MATCHS", Charte.IVOIRE, "ArbitreMatchs"], [b.gagnes, "GAGNÉS", VERT, "ArbitreGagnes"]]
 	if int(b.nuls) > 0: tuiles.append([b.nuls, "NULS", BLEU, "ArbitreNuls"])
@@ -161,7 +175,7 @@ static func _portrait(app: Control, bloc: Control, f: Dictionary, zone: Rect2) -
 	for i in tuiles.size():
 		var t: Array = tuiles[i]
 		var couleur: Color = t[2]
-		var case_ := D.rect(carte, Rect2(20 + i * pas, 300, pas - 10.0, 78), Color(couleur, .12), 12)
+		var case_ := D.rect(carte, Rect2(20 + i * pas, 300 + dy, pas - 10.0, 78), Color(couleur, .12), 12)
 		D.text(case_, (pas - 10.0) / 2.0, 42, str(int(t[0])), 36, couleur, 800, pas - 12.0, HORIZONTAL_ALIGNMENT_CENTER).name = t[3]
 		D.text(case_, (pas - 10.0) / 2.0, 66, t[1], 17, Charte.IVOIRE_2 if couleur == Charte.IVOIRE else couleur, 700, pas - 12.0, HORIZONTAL_ALIGNMENT_CENTER)
 	var total := int(b.jaunes) + int(b.rouges)
@@ -172,12 +186,12 @@ static func _portrait(app: Control, bloc: Control, f: Dictionary, zone: Rect2) -
 	var reste := "+%d" % (total - montres) if total > montres else ""
 	var l := l_libelle + (10.0 + montres * 21.0 if montres > 0 else 0.0) + (R.largeur(reste, 18, 700) + 6.0 if not reste.is_empty() else 0.0)
 	var x := milieu - l / 2.0
-	D.text(carte, x, 414, libelle, 18, Charte.IVOIRE_2, 700, l_libelle).name = "ArbitreCartonsTitre"
+	D.text(carte, x, 414 + dy, libelle, 18, Charte.IVOIRE_2, 700, l_libelle).name = "ArbitreCartonsTitre"
 	x += l_libelle + 10.0
 	for i in montres:
-		D.rect(carte, Rect2(x, 396, 16, 23), JAUNE if i < int(b.jaunes) else ROUGE, 3).name = "ArbitreCarton%d" % i
+		D.rect(carte, Rect2(x, 396 + dy, 16, 23), JAUNE if i < int(b.jaunes) else ROUGE, 3).name = "ArbitreCarton%d" % i
 		x += 21.0
-	if not reste.is_empty(): D.text(carte, x, 414, reste, 18, Charte.IVOIRE_2, 700, 50)
+	if not reste.is_empty(): D.text(carte, x, 414 + dy, reste, 18, Charte.IVOIRE_2, 700, 50)
 
 static func _habitudes(app: Control, bloc: Control, f: Dictionary, zone: Rect2) -> void:
 	var a: Dictionary = f.arbitre
@@ -196,32 +210,37 @@ static func _habitudes(app: Control, bloc: Control, f: Dictionary, zone: Rect2) 
 		x -= 18.0
 	D.rect(panneau, Rect2(x + 7, 4, 3, 22), Color(Charte.IVOIRE, .6), 0)
 	var moyennes: Dictionary = f.moyennes
+	var petite := compacte()
+	var pas_ligne := 60.0 if petite else 84.0
+	var d := (pas_ligne - 84.0) / 2.0
+	var pastille_l := 48.0 if petite else 58.0
 	for i in AXES.size():
 		var axe: Array = AXES[i]
-		var y := 38.0 + i * 84.0
+		var y := 38.0 + i * pas_ligne
 		var niveau := clampi(int(a.get(axe[0], 3)), 1, 5)
 		var vu := lecture(niveau)
 		var couleur: Color = vu[1]
 		D.line(panneau, Vector2(0, y), Vector2(l, y), Color(Charte.IVOIRE, .10))
-		var pastille := D.rect(panneau, Rect2(4, y + 13, 58, 58), Color(couleur, .15), 14)
-		var icone := C.icon(axe[2], 32, couleur)
+		var pastille := D.rect(panneau, Rect2(4, y + (pas_ligne - pastille_l) / 2.0, pastille_l, pastille_l), Color(couleur, .15), 14)
+		var icone_l := 28.0 if petite else 32.0
+		var icone := C.icon(axe[2], int(icone_l), couleur)
 		pastille.add_child(icone)
-		D.place(icone, Rect2(13, 13, 32, 32))
-		D.text(panneau, 80, y + 52, axe[1], 29, Charte.IVOIRE, 800, 180)
+		D.place(icone, Rect2((pastille_l - icone_l) / 2.0, (pastille_l - icone_l) / 2.0, icone_l, icone_l))
+		D.text(panneau, 80, y + 52 + d, axe[1], 26 if petite else 29, Charte.IVOIRE, 800, 180)
 		var jauge_x := 270.0
 		var jauge_l := l - jauge_x - 190.0
 		var cran := (jauge_l - 4 * 6.0) / 5.0
 		for k in 5:
-			var segment := D.rect(panneau, Rect2(jauge_x + k * (cran + 6.0), y + 31, cran, 22), couleur if k < niveau else Color(Charte.IVOIRE, .10), 5)
+			var segment := D.rect(panneau, Rect2(jauge_x + k * (cran + 6.0), y + 31 + d, cran, 22), couleur if k < niveau else Color(Charte.IVOIRE, .10), 5)
 			segment.name = "ArbitreCran_%s_%d" % [axe[0], k]
 		# Repère : la moyenne, au milieu du cran qu'elle atteint (une moyenne de 3 tombe au bout du troisième).
 		var moyenne := clampf(float(moyennes.get(axe[0], 3.0)), 0.0, 5.0)
-		var repere := D.rect(panneau, Rect2(jauge_x + moyenne * (cran + 6.0) - 6.0, y + 22, 3, 40), Color(Charte.IVOIRE, .65), 0)
+		var repere := D.rect(panneau, Rect2(jauge_x + moyenne * (cran + 6.0) - 6.0, y + 22 + d, 3, 40), Color(Charte.IVOIRE, .65), 0)
 		repere.name = "ArbitreMoyenne_" + str(axe[0])
 		var mot: String = str(vu[0]).to_upper()
 		var lm := R.largeur(mot, 21) + 28.0
-		R.pastille(panneau, l - lm, y + 49, mot, couleur, "", "ArbitreMot_" + str(axe[0]), 21)
-	var bas := 38.0 + AXES.size() * 84.0
+		R.pastille(panneau, l - lm, y + 49 + d, mot, couleur, "", "ArbitreMot_" + str(axe[0]), 21)
+	var bas := 38.0 + AXES.size() * pas_ligne
 	D.line(panneau, Vector2(0, bas), Vector2(l, bas), Color(Charte.IVOIRE, .10))
 	var px := 0.0
 	var poses := 0
@@ -241,29 +260,29 @@ static func _avec_nous(app: Control, bloc: Control, f: Dictionary, zone: Rect2) 
 	panneau.name = "ArbitreMatchsAvecNous"
 	bloc.add_child(panneau)
 	D.place(panneau, zone)
-	D.text(panneau, 0, 22, "AVEC NOUS CETTE SAISON", 20, Charte.IVOIRE_2, 800, 360)
+	D.text(panneau, 0, 20, "AVEC NOUS CETTE SAISON", 20, Charte.IVOIRE_2, 800, 360)
 	var l := (zone.size.x - 3 * 14.0) / 4.0
 	for i in mini(4, derniers.size()):
 		var m: Dictionary = derniers[i]
 		var couleur: Color = {"V": VERT, "D": ROUGE}.get(str(m.issue), BLEU)
-		var carte := D.rect(panneau, Rect2(i * (l + 14.0), 36, l, 90), Charte.PANNEAU_2, 12)
+		var carte := D.rect(panneau, Rect2(i * (l + 14.0), 32, l, 68), Charte.PANNEAU_2, 12)
 		carte.name = "ArbitreMatch%d" % i
-		D.rect(carte, Rect2(0, 10, 5, 70), couleur, 2)
+		D.rect(carte, Rect2(0, 8, 5, 52), couleur, 2)
 		var club := _club(app, m.adversaire)
-		_blason(carte, club, Rect2(16, 25, 40, 40))
+		_blason(carte, club, Rect2(16, 14, 40, 40))
 		var score := "%s %d-%d" % [m.issue, int(m.pour), int(m.contre)]
 		var ls := R.largeur(score, 22) + 24.0
 		var nom := G.club_name(club) if not club.is_empty() else "Adversaire"
-		D.text(carte, 66, 36, nom, 21, Charte.IVOIRE, 700, l - 74.0).name = "ArbitreMatchNom%d" % i
+		D.text(carte, 66, 29, nom, 21, Charte.IVOIRE, 700, l - 74.0).name = "ArbitreMatchNom%d" % i
 		var saison := ""
 		if _entier(m.get("saison")): saison = G.season_label(int(m.saison))
 		if saison.length() == 9: saison = saison.substr(0, 5) + saison.substr(7)
 		var quand := saison + (" · J%d" % int(m.journee) if _entier(m.get("journee")) else "")
-		D.text(carte, 66, 70, quand, 17, Charte.IVOIRE_3, 500, l - 74.0 - ls)
-		R.pastille(carte, l - ls - 10.0, 71, score, couleur, "", "ArbitreScore%d" % i, 22)
+		D.text(carte, 66, 56, quand, 17, Charte.IVOIRE_3, 500, l - 74.0 - ls)
+		R.pastille(carte, l - ls - 10.0, 57, score, couleur, "", "ArbitreScore%d" % i, 22)
 		var n := mini(3, int(m.jaunes) + int(m.rouges))
 		for k in n:
-			D.rect(carte, Rect2(l - ls - 18.0 - (n - k) * 15.0, 55, 11, 17), JAUNE if k < int(m.jaunes) else ROUGE, 2)
+			D.rect(carte, Rect2(l - ls - 18.0 - (n - k) * 15.0, 40, 11, 17), JAUNE if k < int(m.jaunes) else ROUGE, 2)
 		var ouvrir := R.cliquable(carte, func(): app.navigation_controller.open_entity({"kind": "club", "id": str(int(m.adversaire))}), "ArbitreMatchOuvrir%d" % i, "Fiche · " + nom)
 		ouvrir.tooltip_text = ""
 
