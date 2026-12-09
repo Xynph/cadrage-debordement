@@ -617,6 +617,10 @@ func run() -> void:
 			Input.parse_input_event(event)
 			await process_frame
 	await settle()
+	# Sous rendu logiciel, la fiche peut attendre la fin d'une requête du moteur : on lui laisse jusqu'à 30 s.
+	var jusque := Time.get_ticks_msec() + 30000
+	while (app.route != "Effectif" or app.selected_player != first.id) and Time.get_ticks_msec() < jusque:
+		await process_frame
 	check(app.route == "Effectif" and app.selected_player == first.id, "Entrée ouvre la bonne fiche réelle")
 	Availability.open(app)
 	await settle()
