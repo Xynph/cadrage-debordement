@@ -136,7 +136,8 @@ static func page(app: Control, profile: RefCounted) -> Control:
 		rafraichir.call()
 
 	var haut := C.h(0)
-	C.fill(haut, true, 1.18)
+	# Son coupé : Continuer reste seule sur sa rangée ; elle se range en deux colonnes, sur une rangée plus basse.
+	C.fill(haut, true, 0.62 if SonPrefs.coupe() else 1.18)
 	bandes.add_child(haut)
 	_bande_son(haut, profile, son, majs, rafraichir)
 	var apres_son := _filet_vertical(0)
@@ -263,15 +264,22 @@ static func _bande_son(parent: Node, profile: RefCounted, son: RefCounted, majs:
 static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, majs: Array[Callable], regler: Callable) -> void:
 	var parts := _bande(parent, "Continuer", SVG_AVANCE, "CONTINUER", ORANGE, 240)
 	var zone: HBoxContainer = parts[2]
-	var colonne := C.v(10)
-	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
-	zone.add_child(colonne)
+	var colonne: Control = zone
+	var cote_a_cote := SonPrefs.coupe()
+	if not cote_a_cote:
+		colonne = C.v(10)
+		(colonne as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+		zone.add_child(colonne)
 	var aide := "Les matchs, rendez-vous et décisions obligatoires arrêtent toujours « Continuer », comme les moments à savoir (veille et lendemain de match, rapport médical, fin de phase, mi-saison, marché, recruteur), parfois plusieurs fois le même jour."
 	var messages := _groupe(colonne, "ARRÊT SUR MESSAGES")
+	if cote_a_cote:
+		C.fill(messages)
+		zone.add_child(_filet_vertical(0))
 	_segments(messages, "PreferencesContinueMessages", ["Importants", "Tous", "Aucun"], ["importants", "tous", "aucun"], majs,
 		func() -> String: return str(profile.data.get("continue_messages", "importants")),
 		func(v: String): regler.call("continue_messages", v)).tooltip_text = aide
 	var blessures := _groupe(colonne, "ARRÊT SUR BLESSURES")
+	if cote_a_cote: C.fill(blessures)
 	_segments(blessures, "PreferencesContinueInjuries", ["Titulaires", "Tout l’effectif"], ["titulaires", "effectif"], majs,
 		func() -> String: return str(profile.data.get("continue_injuries", "titulaires")),
 		func(v: String): regler.call("continue_injuries", v)).tooltip_text = aide
@@ -681,6 +689,13 @@ static func _gabi(parent: Node, app: Control) -> void:
 		pas.toggled.connect(func(v: bool):
 			if v: PremiersPasGuide.remettre(guide)
 			else: PremiersPasGuide.masquer(guide))
+		# « Je connais la maison » les a masqués : un bouton les ramène, Gabi les remontre au Bureau.
+		if str(PremiersPasGuide.etat(guide.data).fin) == "masque" and PremiersPasGuide.avant_premiere_journee(app.model):
+			var revoir := _action("Revoir les premiers pas", "PreferencesRevoirPremiersPas", func():
+				PremiersPasGuide.remettre(guide)
+				app.call_deferred("_navigate", "Bureau"))
+			revoir.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			colonne.add_child(revoir)
 	var aide := _action("Aide du coach", "PreferencesCoachHelp", func(): app.call_deferred("_open_coach"))
 	aide.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	colonne.add_child(aide)
