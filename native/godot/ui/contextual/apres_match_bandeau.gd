@@ -257,9 +257,23 @@ func _infos() -> Control:
 	for k in blocs.size():
 		if k > 0:
 			var point := _texte("·", 15, Charte.IVOIRE_3)
+			point.name = "ApresMatchPoint%d" % k
 			flux.add_child(point)
 		flux.add_child(blocs[k])
+	flux.sort_children.connect(_cacher_points_de_coupure.bind(flux))
 	return flux
+
+## Un « · » ne finit ni ne commence une ligne : quand le bandeau passe à la ligne, il s'efface (sa place reste, la mise en
+## ligne ne change pas).
+func _cacher_points_de_coupure(flux: HFlowContainer) -> void:
+	for i in range(1, flux.get_child_count() - 1):
+		var point := flux.get_child(i) as Label
+		if point == null: continue
+		var y := point.get_rect().get_center().y
+		var meme_ligne := true
+		for voisin: Control in [flux.get_child(i - 1), flux.get_child(i + 1)]:
+			if absf(voisin.get_rect().get_center().y - y) > point.size.y * 0.5: meme_ligne = false
+		point.self_modulate.a = 1.0 if meme_ligne else 0.0
 
 ## Points de bonus de la journée des deux clubs du match, dans l'ordre du score ; [] sans classement.
 func _bonus() -> Array:
