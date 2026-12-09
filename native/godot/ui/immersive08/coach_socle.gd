@@ -384,6 +384,11 @@ func _layout_bulle() -> void:
 	var hauteur_change := absf(height - _hauteur_vue) > 0.5
 	_hauteur_vue = height
 	var y_min := topbar.end.y + (8.0 if not plat.is_empty() else 12.0)
+	# Bureau : la bulle ordinaire passe sous la ligne « Saison · semaine » de l'en-tête, jamais dessus.
+	var saison := _texte_saison()
+	if not dans_zone and plat.is_empty() and saison.size.x > 0.0:
+		y_min = maxf(y_min, saison.end.y + 6.0)
+		y = maxf(y, y_min)
 	# Gabi en bas de page (avant-match) : plus de place sous lui, la bulle s'ouvre au-dessus de lui.
 	var au_dessus := not dans_zone and y + height > app.size.y - 8.0
 	if au_dessus:
@@ -500,6 +505,8 @@ func _essai_bulle_plat(face: Rect2, topbar: Rect2, px: int) -> Dictionary:
 	serrer.call(true)
 	var y0 := topbar.end.y + 8.0
 	var zones := _zones_plat()
+	var saison := _texte_saison()
+	if saison.size.x > 0.0: zones.append(saison)
 	var mini_w := _bulle_rangee.get_combined_minimum_size().x + 36.0
 	var centre := face.get_center().x
 	for fraction: float in [.34, .42, .5, .62]:
@@ -507,11 +514,21 @@ func _essai_bulle_plat(face: Rect2, topbar: Rect2, px: int) -> Dictionary:
 		var h := _hauteur_bulle(w)
 		for decalage: float in [.7, .5, .3, .85]:
 			var x := clampf(centre - w * decalage, 8.0, app.size.x - w - 8.0)
+			# La bulle à plat s'arrête avant la ligne « Saison · semaine » : elle glisse à gauche.
+			if saison.size.x > 0.0 and Rect2(x, y0, w, h).grow(2.0).intersects(saison): x = maxf(8.0, saison.position.x - w - 8.0)
 			if centre < x + 28.0 or centre > x + w - 28.0: continue
 			if not _recouvre(Rect2(x, y0, w, h).grow(2.0), zones): return {"x": x, "y": y0, "w": w, "h": h}
 	serrer.call(false)
 	_bulle_plat(false)
 	return {}
+
+## Rectangle global du TEXTE « Saison · semaine » du Bureau (calé à droite dans une étiquette plus large) ; vide ailleurs.
+func _texte_saison() -> Rect2:
+	var s := app.find_child("OfficeSeason", true, false) as Label
+	if s == null or not s.is_visible_in_tree(): return Rect2()
+	var r := s.get_global_rect()
+	var large := s.get_theme_font("font").get_string_size(s.text, HORIZONTAL_ALIGNMENT_LEFT, -1, s.get_theme_font_size("font_size")).x * s.get_global_transform().get_scale().x
+	return Rect2(r.end.x - large, r.position.y, large, r.size.y)
 
 ## Hauteur de la bulle ouverte à la largeur `width` (la bulle prend cette taille).
 func _hauteur_bulle(width: float) -> float:

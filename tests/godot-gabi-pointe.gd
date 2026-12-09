@@ -507,6 +507,7 @@ func run() -> void:
 		print("GABI_POINTE %s bulle=%s buste=%s" % [nom, cadre, figure])
 		check(cadre.intersection(figure).get_area() < 1.0, nom + " : la bulle ne recouvre pas Gabi " + str(cadre.intersection(figure)))
 		vise(nom + " bulle ouverte", cadre, pointe(bulle), figure)
+		check(not cadre.intersects(coach._texte_saison()), nom + " : la bulle ne coupe pas « Saison · semaine »")
 		# Zéro élément cliquable couvert, aux trois tailles, sans tolérance.
 		var sous := couvertes(cadre)
 		print("GABI_COUVRE %s %s" % [nom, sous])
@@ -541,6 +542,7 @@ func run() -> void:
 				check(bulle.visible, "%s message long (%s) : bulle ouverte" % [nom, fermeture])
 				var cadre_long := bulle.get_global_rect()
 				var sous_long := couvertes(cadre_long)
+				check(not cadre_long.intersects(coach._texte_saison()), "%s message long (%s) : « Saison · semaine » entier" % [nom, fermeture])
 				print("GABI_LONG %s %s bulle=%s effaces=%s couvre=%s" % [nom, fermeture, cadre_long, effacables(), sous_long])
 				check(sous_long.is_empty(), "%s message long (%s) : la bulle ne couvre aucun élément cliquable %s" % [nom, fermeture, sous_long])
 				if fermeture == "croix": contrastes(nom + " message long", bulle)
