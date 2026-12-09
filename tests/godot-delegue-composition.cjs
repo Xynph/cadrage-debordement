@@ -46,7 +46,7 @@ if (!(fixe && fs.existsSync(fixe) && fs.existsSync(confiee))) {
 
 const result = spawnSync(godot, [...(process.env.CD_DELEGUE_CAPTURES ? ['--rendering-driver', 'vulkan'] : ['--headless']), '--max-fps', '120', '--audio-driver', 'Dummy', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-delegue-composition.gd')], {
   windowsHide: true, encoding: 'utf8', timeout: 540000,
-  env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: path.join(root, 'PrototypeGodot'), CD_DELEGUE_SAUVEGARDE: sauvegarde, CD_DELEGUE_SAUVEGARDE_CONFIEE: confiee },
+  env: { ...process.env, CD_GODOT_SEED: process.env.CD_GODOT_SEED || '777', CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: path.join(root, 'PrototypeGodot'), CD_DELEGUE_SAUVEGARDE: sauvegarde, CD_DELEGUE_SAUVEGARDE_CONFIEE: confiee },
 });
 const log = (result.stdout || '') + (result.stderr || '');
 fs.writeFileSync(path.join(root, 'godot.log'), log);

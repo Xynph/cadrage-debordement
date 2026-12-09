@@ -27,6 +27,11 @@ func wait_model() -> void:
 	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < until: await process_frame
 	check(not app.waiting and not app.model.is_empty(), "Moteur réel disponible")
 
+## Sous rendu logiciel, une requête du moteur peut tenir la navigation en attente : on attend la condition jusqu'à 30 s.
+func attendre(condition: Callable, secondes: float = 30.0) -> void:
+	var jusque := Time.get_ticks_msec() + int(secondes * 1000)
+	while not condition.call() and Time.get_ticks_msec() < jusque: await process_frame
+
 func settle(frames: int = 24) -> void:
 	await create_timer(.25).timeout
 	for i in frames: await process_frame
@@ -356,10 +361,14 @@ func delegation() -> void:
 	check(await ContextualFlow.prepare_match_day(app, self, check), "Jour de match atteint")
 	app.timer.stop()
 	app._navigate("Match"); await settle(40)
+	await attendre(func() -> bool:
+		var attendu := app.find_child("MatchOpenDelegation", true, false) as Button
+		return not app.waiting and attendu != null and attendu.is_visible_in_tree() and not attendu.disabled)
 	var bouton: Button = app.find_child("MatchOpenDelegation", true, false)
 	check(bouton != null and bouton.is_visible_in_tree() and not bouton.disabled, "Bouton « Déléguer le match » visible avant le coup d'envoi")
 	if bouton == null or bouton.disabled: return
 	bouton.pressed.emit(); await settle(30)
+	await attendre(func() -> bool: return app.find_child("MatchDelegationPage", true, false) != null)
 	# Plus de fenêtre : la délégation est une sous-page de l'avant-match (décision de Léo du 19/11/2026).
 	check(app.get_node_or_null("MatchDelegationDialog") == null, "Aucune fenêtre de délégation")
 	var dialogue: Control = app.find_child("MatchDelegationPage", true, false)
