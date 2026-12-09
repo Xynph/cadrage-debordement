@@ -55,3 +55,12 @@ Règles :
   carrière seuls (`etat` "avant", aucune `approche`). Rôle double club + sélection : records du club.
 - Noms : présentés comme le reste du modèle (pack actif compris).
 - Coût : le relevé parcourt la mémoire du club à chaque réponse ; l'assemblage n'est refait que si le relevé change.
+
+## Pack actif
+
+Un pack d'identités peut porter la rubrique facultative `records` (même condition que `boards`) :
+`records: { noms: [ { de: "<nom présent dans records-historiques.json>", vers: "<nom affiché>" } ] }`.
+`de` doit être un nom de record ou de légende du fichier (clubs et sélections), sans doublon ; `vers` : texte brut,
+80 caractères au plus ; 4000 entrées au plus ; tout autre champ est refusé. Les noms sont appliqués à l'affichage
+(`recordsClub`, légendes, « approche »), jamais écrits dans la sauvegarde. Sans la rubrique, rien ne change.
+Exemple d'essai : `{ "de": "Émile DELMAS", "vers": "Alpha TESTEUR" }`.

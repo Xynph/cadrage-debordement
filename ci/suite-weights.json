@@ -503,6 +503,7 @@
       "tests/blessures-repos-complet-reprise.cjs": 64,
       "tests/bleus-derogation-feuille.cjs": 14,
       "tests/board-pack-entraineur.cjs": 27,
+      "tests/records-identity-pack.cjs": 30,
       "tests/budget-prevision-apres-pret.cjs": 22,
       "tests/budget-prevision-reprise-monde.cjs": 72,
       "tests/career-final-fixes-clock-2.cjs": 254,
