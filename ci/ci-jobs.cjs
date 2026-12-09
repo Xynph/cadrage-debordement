@@ -30,6 +30,8 @@ const EXCLUSIVE_WEIGHT = 30;
 // 28/11/2026 : sept (poids remesurés sur les batteries du 27-28/11 : 267 min au total, 44 min par job à six, au bord de la
 // coupure de 45 min, des jobs coupés ce jour-là ; 38 min à sept). 10 lots JS + 7 Godot + classification = 18 jobs sur 20.
 // 03/12/2026 : dix (accord de Léo via le directeur). 13 lots JS + 10 Godot = 23 jobs par batterie complète.
+// 09/12/2026 : étape Godot à 75 min (job 85) au lieu de 45 : sur le run de main 48158495018, sept jobs sur dix ont été
+// coupés à 45 min (≈ 510 min de suites pour 10 × 45). Nombre de jobs inchangé.
 const GODOT_SHARD_COUNT = 10;
 // Garde Godot sur les pushes de main (accord de Léo via le directeur, 01/12/2026 ; renverse « jamais à chaque fusion ») :
 // 18 suites (ci/godot-garde.txt, ≈ 30 min de runner par run, mesuré le 02/12) sur trois jobs « Godot i/3 » du workflow à part

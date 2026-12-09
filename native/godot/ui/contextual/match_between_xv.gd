@@ -310,20 +310,8 @@ func joueur_de_pastille(cle: String) -> Dictionary:
 	return {}
 
 func _survol_pastille(cle: String) -> void:
-	var app: Object = _app()
-	if is_instance_valid(_ancre_pastille) and app is Control: MiniFiche.cacher(app, _ancre_pastille)
 	var j := joueur_de_pastille(cle)
 	terrain.tooltip_text = "" if j.is_empty() or j.nous else "%d · %s · %s" % [int(j.poste) + 1, str(j.poste_nom), str(j.nom)]
-	if j.is_empty() or not j.nous or not app is Control or not terrain.centres_dessin.has(cle): return
-	if not is_instance_valid(_ancre_pastille):
-		_ancre_pastille = Control.new()
-		_ancre_pastille.name = "MatchBetweenPitchAnchor"
-		_ancre_pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		terrain.add_child(_ancre_pastille)
-	var r := terrain.rayon_dessin
-	_ancre_pastille.position = (terrain.centres_dessin[cle] as Vector2) - Vector2(r, r)
-	_ancre_pastille.size = Vector2(r, r) * 2.0
-	MiniFiche.montrer(app, str(j.id), "squad", _ancre_pastille)
 
 ## Clic sur une pastille d'un de nos joueurs : sa fiche complète (règle de Léo sur les noms ; « ← Retour au direct »
 ## la referme), sa ligne de Mon XV gardant le focus derrière (Entrée ouvre Équipe sur lui). Pour un adversaire (pas

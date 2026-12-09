@@ -118,6 +118,9 @@ static func info(texte: String, signe: String = "i", id: String = "", cote: int 
 	var bouton := Button.new()
 	if not id.is_empty(): bouton.name = id
 	bouton.text = signe
+	# Plus d'infobulle au survol (Léo, 08/12/2026) : un rond qui n'ouvre rien ne se montre plus. L'appelant qui lui
+	# donne une action au clic le rend visible.
+	bouton.visible = false
 	bouton.flat = false
 	bouton.focus_mode = Control.FOCUS_ALL
 	bouton.mouse_default_cursor_shape = Control.CURSOR_HELP

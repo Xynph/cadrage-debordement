@@ -57,14 +57,17 @@ test('mode fourchette : aucune qualité exacte d’un autre club dans aucune cop
  assert.ok(!JSON.stringify(p).includes('"tackling":73'),'la vraie valeur 73 ne sort nulle part');
 });
 test('mode Précises (défaut) : qualités et notes au poste des autres clubs exactes, Niveau et Potentiel cachés',()=>{
- const s=fixturePrecise(),v=k.visibility(s);
- assert.equal(v.foreign.rating,null,'Niveau caché');assert.equal(v.foreign.knowledge.exact,true);assert.equal(v.foreign.knowledge.owned,false);assert.equal(v.foreign.knowledge.qualitesLargeur,undefined);assert.equal(v.foreign.potential,null);assert.equal(v.foreign.potentialRange,null,'non observé : potentiel inconnu');
+ const s=fixturePrecise();
+ // Jamais observé : incertain (choix de Léo, 07/12/2026).
+ const jamais=k.visibility(s).foreign;assert.equal(jamais.knowledge.exact,undefined);assert.equal(jamais.knowledge.qualitesLargeur,17);assert.equal(jamais.potentialRange,null,'non observé : potentiel inconnu');
+ const avant=k.before(s);mission(s,1);k.observe(s,avant,'advance_day');const v=k.visibility(s);
+ assert.equal(v.foreign.rating,null,'Niveau caché');assert.equal(v.foreign.knowledge.exact,true);assert.equal(v.foreign.knowledge.owned,false);assert.equal(v.foreign.knowledge.qualitesLargeur,undefined);assert.equal(v.foreign.potential,null);
  const doc=()=>({players:[{id:'foreign',rating:74,potential:86,attributesV2:{tackling:70,passing:55},positionRatings:{1:60},positionNotes:{1:60},_familyNotes:{pilier:60},roleRatings:{x:71},evidence:{noteMin:70,noteMax:76,potentialMin:80,potentialMax:90,label:'foo'},assessment:{observed:['Niveau : 74 / 100.','Prime relevée : 3000 € à cette date.'],estimates:['Potentiel : 80–90 / 100.','Autre estimation.']}}]});
  let m=doc();k.project(m,k.visibility(s));let p=m.players[0];
  assert.equal(p.rating,null,'Niveau caché');assert.deepEqual(p.attributesV2,{tackling:70,passing:55});assert.equal(p.attributesV2Range,undefined);assert.deepEqual(p.positionRatings,{1:60});assert.equal(p.potential,null,'potentiel jamais exact');
  assert.ok(!JSON.stringify(p.assessment).includes('/ 100')||!/Niveau : \d|Potentiel : \d/.test(JSON.stringify(p.assessment)));
  assert.ok(!/Niveau : d|Potentiel : d/.test(JSON.stringify(p.assessment)));
- assert.equal(p.evidence.noteMin,null,'les bornes d’observation restent celles du staff');
+ assert.equal(p.evidence.noteMin,v.foreign.ratingRange?.min??null,'les bornes d’observation restent celles du staff');
  // Observé : potentiel = fourchette du staff, jamais la valeur exacte.
  const b=k.before(s);mission(s,1);k.observe(s,b,'advance_day');const vo=k.visibility(s).foreign;assert.equal(vo.rating,null);assert.equal(vo.potential,null);assert.ok(vo.potentialRange&&vo.potentialRange.max-vo.potentialRange.min===10);
  m=doc();k.project(m,k.visibility(s));assert.equal(m.players[0].potential,null);assert.equal(m.players[0].attributesV2.tackling,70);assert.equal(m.players[0].attributesV2Range,undefined);

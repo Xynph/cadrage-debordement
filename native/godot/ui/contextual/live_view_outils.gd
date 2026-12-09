@@ -221,7 +221,12 @@ static func periode_texte(live: Dictionary) -> String:
 func _etat_bandeau() -> Dictionary:
 	var action: bool = regie != null and regie.etat == regie.JEU
 	var attente: bool = regie != null and regie.etat == regie.ATTENTE
-	return etat_bandeau(_live(), temps_forts_actifs(), action, action and bool(regie.gel), attente)
+	var etat := etat_bandeau(_live(), temps_forts_actifs(), action, action and bool(regie.gel), attente)
+	# Moteur arrêté sans le manager, terrain encore en route : le bouton dit ce que montre l'image.
+	if regie != null and regie.image_seule():
+		etat["pause"] = "REPRENDRE" if regie.pause_manager else "PAUSE"
+		etat["pause_possible"] = true
+	return etat
 
 ## Pendant l'action 3D, la météo et le rappel Échap se retirent ; le bandeau du score reste entier.
 func _appliquer_bandeau(valeur: bool) -> void:
@@ -292,11 +297,6 @@ static func _echapper(texte: String) -> String:
 func _mini_fiche():
 	return load("res://ui/immersive08/mini_fiche.gd")
 
-func _survol_joueur(id: String, ancre: Control) -> void:
-	var fiche: Control = _mini_fiche().montrer(app, id, "squad", ancre)
-	# La mini-fiche se pose sur l'application : au-dessus de la scène du match (z 100).
-	if fiche != null: fiche.z_index = 200
-
 ## Id de l'un de `joueurs` dont le nom est `nom` (« Eddie WHITWORTH » : casse ignorée), sinon d'après le seul nom de
 ## famille s'il n'appartient qu'à un joueur ; "" si personne (adversaire : pas de fiche complète).
 static func joueur_par_nom(nom: String, joueurs: Array) -> String:
@@ -342,6 +342,8 @@ func _aide_touches(bulle: String, nom: String) -> PanelContainer:
 	cadre.accessibility_name = bulle
 	cadre.mouse_filter = Control.MOUSE_FILTER_STOP
 	cadre.mouse_default_cursor_shape = Control.CURSOR_HELP
+	# Plus d'infobulle au survol (Léo, 08/12/2026) : ce « ? » n'ouvrirait rien.
+	cadre.visible = false
 	cadre.custom_minimum_size = Vector2(roundf(28 * echelle), roundf(28 * echelle))
 	cadre.add_theme_stylebox_override("panel", _fond_hud(Vector4.ZERO, Charte.PANNEAU_3, Charte.RAYON_PILULE))
 	var signe := _texte("?", Charte.texte_moyen(), Charte.IVOIRE_2)
@@ -412,7 +414,7 @@ func montrer_reglages_temps_forts(direct: Dictionary, source: Node) -> void:
 		_cadence.clear()
 		for text in ["Horloge posée", "Horloge normale", "Horloge rapide", "Horloge éclair"]: _cadence.add_item(text)
 		_cadence.select(maxi(0, ["lente", "normale", "rapide", "eclair"].find(source.horloge)))
-		_cadence.tooltip_text = "Vitesse de l’horloge entre deux temps forts. Un temps fort se joue toujours à vitesse réelle."
+		_cadence.tooltip_text = "Vitesse de l’horloge entre deux temps forts. Un temps fort se joue toujours à vitesse réelle." if Match3D.actif() else "Vitesse de l’horloge"
 	var niveaux: Array = direct.get("niveaux", [])
 	if JSON.stringify(niveaux) != JSON.stringify(_niveaux):
 		_niveaux = niveaux.duplicate(true)
@@ -420,7 +422,7 @@ func montrer_reglages_temps_forts(direct: Dictionary, source: Node) -> void:
 		for item: Dictionary in _niveaux: _niveau.add_item(str(item.get("label", "")))
 	for index in _niveaux.size():
 		if _niveaux[index].get("id") == source.niveau and _niveau.selected != index: _niveau.select(index)
-	_niveau.visible = not _niveaux.is_empty()
+	_niveau.visible = Match3D.actif() and not _niveaux.is_empty()
 	if source.get("between") != null: source.between.montrer_niveau(str(source.niveau))
 
 ## Vrai tant qu'un temps fort reste à montrer : la causerie attend la fin de l'action.
@@ -433,6 +435,14 @@ func temps_forts_actifs() -> bool:
 
 func _live() -> Dictionary:
 	return model.get("live", {}) if model.get("live") is Dictionary else {}
+
+## Le match tel que l'image le montre : pour tout ce qui s'affiche. Les commandes lisent `_live()`.
+func _montre() -> Dictionary:
+	return montre_de(_live())
+
+## Même filtre pour un direct tenu par une fenêtre (Équipe).
+func montre_de(live: Dictionary) -> Dictionary:
+	return regie.montre_etat(live) if regie != null and not live.is_empty() else live
 
 ## Mémorise la demande du manager. Aucune demande : elle est posée. Sa propre demande : le 2e clic l'annule. Une pause déjà
 ## demandée par Relire ou une fenêtre : le clic ne la défait jamais (jamais de reprise involontaire).
@@ -449,6 +459,8 @@ func _memoriser_pause(voulue: bool) -> void:
 
 ## Pause ou reprise demandée par l'entracte (bouton, Espace) : même règle que le bouton Pause.
 func demander_pause(voulue: bool) -> void:
+	# Moteur arrêté sans le manager, terrain encore en route : seule l'image se fige ou repart.
+	if regie != null and regie.pause_image(voulue): return
 	var live := _live()
 	if live.is_empty() or bool(live.get("finished", false)): return
 	if not _pause_applicable():
@@ -464,6 +476,7 @@ func _pause_applicable() -> bool:
 ## Pause du direct : jamais refusée tant que le match n'est pas fini. Moteur occupé (minute en route), qui se ferme ou
 ## injoignable : le clic est mémorisé (`_pause_voulue`), rien n'est envoyé, et il est appliqué dès que le moteur répond.
 func _pause() -> void:
+	if regie != null and regie.pause_image(str(_etat_bandeau().pause) != "REPRENDRE"): return
 	var live := _live()
 	if live.is_empty() or bool(live.get("finished", false)): return
 	var arrete := bool(live.get("paused", false))

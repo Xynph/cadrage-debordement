@@ -37,6 +37,8 @@ const Y_PIED := 1206.0
 ## Postes de l'équilibre du groupe : libellé et numéros de poste principal.
 const POSTES := [["Pilier gauche",[1]],["Talonneur",[2]],["Pilier droit",[3]],["Deuxième ligne",[4,5]],["3e ligne aile",[6,7]],["Numéro 8",[8]],["Demi de mêlée",[9]],["Ouvreur",[10]],["Ailier",[11,14]],["Centre",[12,13]],["Arrière",[15]]]
 const VUES := ["Vue d’ensemble","Condition","Contrats","Développement","Planificateur","Style de jeu"]
+## Onglet des prêts (prets_page.gd), après les précédents, pour les clubs qui peuvent prêter.
+const ONGLET_PRETS := 6
 const TRIS := ["Numéro","Poste","Autres postes","Nom","Niveau","Potentiel","Condition","Fatigue","Minutes","Moyenne","Forme","Statut","Âge","Salaire","Échéance","Motif","Info"]
 var app: Control
 var state: Dictionary

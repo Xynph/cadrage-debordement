@@ -267,8 +267,18 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 	_employment(app, acces)
 	if int(reading.get("tab", 0)) != 1:
 		bouton(acces, "Recruter un membre →", func():
-			reading.tab = 1; reading.page = 0; reading.search = ""; reading.scroll = 0
+			reading.tab = 1; reading.page = 0; reading.search = ""; reading.scroll = 0; reading.service = ""
 			app._render(), "StaffRecruitOpen")
+	# Candidats d'un seul service (« Recruter » de l'organigramme) : liste donnée par le moteur, filtre retiré d'un clic.
+	var service_voulu := str(reading.get("service", "")) if int(reading.get("tab", 0)) == 1 else ""
+	var candidats_service: Array = []
+	for s: Dictionary in app.model.get("clubLife", {}).get("staffServices", {}).get("services", []):
+		if str(s.id) == service_voulu: candidats_service = s.get("candidats", [])
+	var filtre_service := [service_voulu if not candidats_service.is_empty() else ""]
+	if not str(filtre_service[0]).is_empty():
+		bouton(acces, "%s ✕" % load("res://ui/immersive08/staff_services.gd").SERVICES.get(service_voulu, {}).get("titre", ""), func():
+			reading.service = ""; reading.page = 0; reading.scroll = 0
+			app._render(), "StaffFiltreService")
 	entete(parent, _salaire_visible(app))
 	var scroll := ScrollContainer.new()
 	scroll.name = "StaffList"
@@ -301,6 +311,8 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 				if int(team.id) == app.selected_staff_club: people = team.members
 		elif tabs.selected == 1: people = data.get("candidates", [])
 		else: people = data.get("retired", [])
+		if tabs.selected == 1 and not str(filtre_service[0]).is_empty():
+			people = people.filter(func(p: Dictionary): return str(p.get("id", "")) in candidats_service)
 		var query := U.fold(search.text).strip_edges()
 		var filtered := people.filter(func(p: Dictionary): return query.is_empty() or U.fold(str(p.name) + " " + str(p.get("roleLabel", p.role))).contains(query))
 		local.page = clampi(int(local.page), 0, maxi(0, ceili(float(filtered.size()) / PAGE_SIZE) - 1))
@@ -322,7 +334,13 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 		paging.visible = filtered.size() > PAGE_SIZE
 	previous.pressed.connect(func(): local.page -= 1; redraw.call())
 	next.pressed.connect(func(): local.page += 1; redraw.call())
-	tabs.item_selected.connect(func(index: int): reading.tab = index; local.page = 0; redraw.call())
+	tabs.item_selected.connect(func(index: int):
+		reading.tab = index; local.page = 0
+		# Changer d'onglet retire le filtre de service.
+		reading.service = ""; filtre_service[0] = ""
+		var puce := acces.get_node_or_null("StaffFiltreService")
+		if puce != null: puce.hide()
+		redraw.call())
 	search.text_changed.connect(func(query: String): reading.search = query; local.page = 0; redraw.call())
 	redraw.call()
 
@@ -512,70 +530,6 @@ static func _mentoring(app: Control, parent: Container) -> void:
 
 static func _mentor_overview(app: Control, _data: Dictionary) -> void:
 	load("res://ui/immersive08/club_pages.gd").ouvrir(app, "mentorat")
-
-static func mentorat_page(app: Control, parent: VBoxContainer, data: Dictionary, fermer: Callable) -> void:
-	parent.add_child(G.wrap(data.get("notice", ""), 14))
-	if not data.get("enabled", false):
-		var activate := G.button("ACTIVER LE MENTORAT", func():
-			app.confirm("Activer le mentorat", "Cette carrière conservera les affectations et les séances réellement encadrées. Aucun point de croissance ni salaire supplémentaire.", func(): app._command("staff_mentoring_enable", {"confirmed":true,"context":data.context.duplicate(true)})))
-		activate.name = "StaffMentoringEnable"
-		activate.disabled = not data.get("canEnable", false)
-		parent.add_child(activate)
-	else:
-		if int(data.get("dormantAssignments", 0)) > 0: parent.add_child(G.wrap("%d lien(s) devenu(s) indisponible(s), libéré(s) lors de ta prochaine affectation." % int(data.dormantAssignments), 12))
-		for assignment: Dictionary in data.get("assignments", []):
-			parent.add_child(G.wrap("%s → %s · %s · %d/8 séances · %d %% ciblés%s" % [assignment.staffName, assignment.playerName, assignment.focus, int(assignment.sessions), roundi(float(assignment.targetShare) * 100), " · " + str(assignment.reason) if not assignment.get("active", false) else ""], 13))
-			var remove := G.button("LIBÉRER LE MENTOR", func():
-				fermer.call(); app._command("staff_mentor_remove", {"confirmed":true,"context":data.context.duplicate(true),"staffId":str(assignment.staffId)}))
-			remove.name = "StaffMentorRemove"
-			remove.disabled = data.get("locked", true)
-			parent.add_child(remove)
-		var assign := G.button("CHOISIR UN MENTOR ET UN JEUNE →", func(): _mentor_dialog(app, data))
-		assign.name = "StaffMentorAssign"
-		assign.disabled = data.get("locked", true) or data.get("mentors", []).is_empty() or data.get("players", []).is_empty()
-		parent.add_child(assign)
-		if data.get("players", []).is_empty(): parent.add_child(G.wrap("Aucun jeune de 15 à 24 ans avec progression spécialisée disponible. Les courbes annuelles restent inchangées.", 12))
-
-static func _mentor_dialog(app: Control, _data: Dictionary) -> void:
-	load("res://ui/immersive08/club_pages.gd").ouvrir(app, "mentor")
-
-static func mentor_page(app: Control, list: VBoxContainer, data: Dictionary, _fermer: Callable, brouillon: Dictionary = {}) -> void:
-	list.add_child(G.wrap("Le mentor consacre son suivi à un seul jeune. La qualité ciblée prend une part de son expérience générale. Un plan individuel explicite garde priorité. Changer de qualité remet à zéro ses XP ciblés partiels, selon la règle existante.", 14))
-	var mentors := OptionButton.new()
-	mentors.name = "StaffMentorChoice"
-	for member: Dictionary in data.get("mentors", []):
-		mentors.add_item("%s · %d/8 séances observées%s" % [member.name, int(member.observedSessions), " · ancien joueur" if member.get("converted", false) else ""])
-		mentors.set_item_metadata(mentors.item_count - 1, member.id)
-		if str(member.id) == str(brouillon.get("staffId", "")): mentors.select(mentors.item_count - 1)
-	list.add_child(mentors)
-	var pupils := OptionButton.new()
-	pupils.name = "StaffMentorPupil"
-	for player: Dictionary in data.get("players", []):
-		pupils.add_item(str(player.name) + " · " + str(player.pos))
-		pupils.set_item_metadata(pupils.item_count - 1, player.id)
-		if str(player.id) == str(brouillon.get("playerId", "")): pupils.select(pupils.item_count - 1)
-	list.add_child(pupils)
-	var focus := OptionButton.new()
-	focus.name = "StaffMentorFocus"
-	list.add_child(focus)
-	var refresh := func():
-		focus.clear()
-		if pupils.selected < 0: return
-		var selected: Dictionary = data.players[pupils.selected]
-		for quality: Dictionary in selected.get("focusOptions", []):
-			focus.add_item(str(quality.label)); focus.set_item_metadata(focus.item_count - 1, quality.key)
-	pupils.item_selected.connect(func(_index: int): refresh.call())
-	refresh.call()
-	for i in focus.item_count:
-		if str(focus.get_item_metadata(i)) == str(brouillon.get("focus", "")): focus.select(i)
-	var affecter := func():
-		if mentors.selected < 0 or pupils.selected < 0 or focus.selected < 0: return
-		var payload := {"confirmed":true,"context":data.context.duplicate(true),"staffId":str(mentors.get_item_metadata(mentors.selected)),"playerId":str(pupils.get_item_metadata(pupils.selected)),"focus":str(focus.get_item_metadata(focus.selected))}
-		if app._command("staff_mentor_assign", payload):
-			brouillon.merge({"staffId":payload.staffId,"playerId":payload.playerId,"focus":payload.focus}, true)
-	var confirm := G.button("CONFIRMER L’AFFECTATION", affecter, true)
-	confirm.name = "StaffMentorConfirm"
-	list.add_child(confirm)
 
 static func _employment_person(app: Control, staff_id: String) -> Dictionary:
 	var data: Dictionary = app.model.get("clubLife", {}).get("staffEmployment", {})

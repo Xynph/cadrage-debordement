@@ -38,6 +38,7 @@ const EXTRAS := [
 	{"id": "tactique-consignes", "libelle": "Tactique · onglet Consignes (depuis la Composition)", "type": "tactique_onglet", "onglet": 1},
 	{"id": "tactique-phases", "libelle": "Tactique · onglet Phases arrêtées (depuis la Composition)", "type": "tactique_onglet", "onglet": 2},
 	{"id": "tactique-entrainement", "libelle": "Tactique · onglet Entraînement (depuis la Composition)", "type": "tactique_onglet", "onglet": 4},
+	{"id": "tactique-finisseurs", "libelle": "Tactique · onglet Finisseurs (depuis la Composition)", "type": "tactique_onglet", "onglet": 5},
 	{"id": "tactique-alertes", "libelle": "Tactique · pastilles Bleus et Nationale (maquette)", "type": "tactique_alertes"},
 	{"id": "tactique-bleus", "libelle": "Tactique · petite fenêtre des Bleus (maquette)", "type": "tactique_alertes", "fenetre": "LineupBleusNoticeLien"},
 	{"id": "tactique-nationale", "libelle": "Tactique · petite fenêtre des qualifications FFR (maquette)", "type": "tactique_alertes", "fenetre": "NationaleLicenceNoticeLien"},
@@ -49,7 +50,6 @@ const EXTRAS := [
 	{"id": "entrainement-seance-qualites", "libelle": "Entraînement · choix de séance · qualités travaillées au survol", "type": "entrainement_onglet", "onglet": 5, "jour": true, "seance": true, "seance_qualites": true},
 	{"id": "entrainement-seance-choisie", "libelle": "Entraînement · Mois · séance remplacée d'un clic", "type": "entrainement_onglet", "onglet": 5, "jour": true, "seance": true, "seance_choix": true},
 	{"id": "salle-entrainement", "libelle": "Observer la préparation (salle d'entraînement)", "type": "salle_entrainement"},
-	{"id": "salle-entrainement-joueur", "libelle": "Observer la préparation · petite fenêtre d'un joueur", "type": "salle_entrainement", "joueur": true},
 	{"id": "fiche-joueur", "libelle": "Fiche joueur", "type": "joueur"},
 	## Apprendre un poste (23/11/2026) : fiche du même joueur avec une cible choisie, puis la petite fenêtre des postes.
 	{"id": "fiche-joueur-apprendre", "libelle": "Fiche joueur · Apprendre un poste (cible choisie)", "type": "joueur", "apprendre": true},
@@ -162,7 +162,7 @@ const EXTRAS := [
 	{"id": "club-jeu-fenetre", "libelle": "Club · Notre jeu, petite fenêtre d'un chiffre", "type": "onglet_cle", "route": "Club", "cle": "immersive08_club_tab", "onglet": "jeu", "repos": "overview", "presser": "ConseilJeuLigne_0"},
 	## Organigramme du club (planche du 24/11/2026) : la carte en cercles, puis la petite fenêtre d'un membre.
 	{"id": "club-organigramme", "libelle": "Club · onglet Organigramme", "type": "onglet_cle", "route": "Club", "cle": "immersive08_club_tab", "onglet": "organigramme", "repos": "overview"},
-	{"id": "club-organigramme-fenetre", "libelle": "Club · Organigramme, petite fenêtre d'un membre", "type": "onglet_cle", "route": "Club", "cle": "immersive08_club_tab", "onglet": "organigramme", "repos": "overview", "presser": "OrgaMedecin"},
+	{"id": "club-organigramme-fenetre", "libelle": "Club · Organigramme, fiche d’un membre", "type": "onglet_cle", "route": "Club", "cle": "immersive08_club_tab", "onglet": "organigramme", "repos": "overview", "presser": "OrgaMedecin"},
 	## Staff par service (23/11/2026) : un poste en plus visé (même commande que le clic « + ») dans chaque service qui a un membre en surnombre.
 	{"id": "staff-services-renfort", "libelle": "Staff par service · postes en plus visés", "type": "staff_services"},
 	{"id": "vestiaire-entretiens", "libelle": "Vestiaire · onglet Entretiens et duos", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week"},
@@ -193,8 +193,12 @@ const EXTRAS := [
 const EN_DIRECT := [
 	## Entracte 2D d'un vrai match arrêté à la mi-temps (horloge Éclair, aucun temps fort : le match y va vite).
 	{"id": "entracte", "libelle": "Entracte 2D (mi-temps)", "type": "direct", "entracte": true},
+	## Statistiques détaillées du match par-dessus l'entracte (lien « Stats » de la barre).
+	{"id": "stats-match", "libelle": "Match · statistiques détaillées", "type": "direct", "entracte": true, "stats": true},
 	## Consignes en un clic : entracte 2D, une consigne allumée, liste « Express » ouverte (ou fermée).
 	{"id": "consignes-express", "libelle": "Entracte 2D · consignes en un clic", "type": "direct", "entracte": true, "express": true},
+	## Banc de finisseurs : entracte 2D, fenêtre des vagues ouverte.
+	{"id": "banc-vagues", "libelle": "Entracte 2D · fenêtre des vagues du banc", "type": "direct", "entracte": true, "vagues": true},
 	{"id": "direct", "libelle": "Match en direct", "type": "direct"},
 	## Planches FM27 (n° 34-35) : entracte 2D puis boutons pressés dans l'ordre (noms de nœuds, « * » final : préfixe).
 	{"id": "fm-direct-1", "libelle": "Planche FM27 · direct, étape 1", "type": "direct", "entracte": true, "fm": 1},
@@ -766,11 +770,6 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			await stabiliser()
 			var salle: Control = app.find_child("ContextualTraining", true, false)
 			if salle == null: return {"statut": "echec", "note": "salle d'entraînement non ouverte"}
-			if bool(ecran.get("joueur", false)):
-				var visuels = load("res://ui/contextual/training_visuels.gd")
-				var blesses: Array = app.model.get("squad", []).filter(func(j: Dictionary) -> bool: return int(j.get("injury", 0)) > 0)
-				visuels.ouvrir_joueur(salle, blesses[0] if not blesses.is_empty() else app.model.squad[0])
-				await stabiliser()
 		"salle_conseil":
 			if not (app.contextual_director.active() and app.contextual_director.kind == "board"):
 				# Attention : la suite de la visite filme cette CARRIÈRE NEUVE (qualités Précises), plus la carrière exportée.
@@ -1763,10 +1762,23 @@ func ouvrir_en_direct(ecran: Dictionary) -> Dictionary:
 	if str(ecran.type) == "direct":
 		if is_instance_valid(equipe) and equipe.visible: equipe.fermer(false)
 		if bool(ecran.get("entracte", false)):
+			if vue.has_method("fermer_fenetre"): vue.fermer_fenetre()
 			var r: Dictionary = await ouvrir_entracte()
 			if int(ecran.get("fm", 0)) > 0 and str(r.get("statut", "")) == "ok": await presser_fm(int(ecran.fm))
+			if bool(ecran.get("stats", false)) and str(r.get("statut", "")) == "ok":
+				vue = surface()
+				if vue == null or not vue.has_method("ouvrir_fenetre_stats_detail"): return {"statut": "indisponible", "note": "fenêtre des statistiques absente"}
+				vue.ouvrir_fenetre_stats_detail()
+				await stabiliser()
 			if bool(ecran.get("express", false)) and str(r.get("statut", "")) == "ok": return await presser_express()
+			if bool(ecran.get("vagues", false)) and str(r.get("statut", "")) == "ok":
+				var vagues: Node = root.find_child("MatchVagues", true, false)
+				if vagues == null or not vagues.disponible(): return {"statut": "indisponible", "note": "match sans banc de finisseurs"}
+				vagues.ouvrir()
+				await stabiliser()
+				if not vagues.ouverte(): return {"statut": "echec", "note": "fenêtre des vagues non ouverte"}
 			return r
+		if vue.has_method("fermer_fenetre"): vue.fermer_fenetre()
 		await stabiliser()
 		return {"statut": "ok"}
 	if not is_instance_valid(equipe) or not vue.has_method("ouvrir_equipe"): return {"statut": "indisponible", "note": "fenêtre Équipe absente"}

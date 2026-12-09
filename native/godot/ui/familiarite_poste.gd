@@ -76,7 +76,7 @@ static func poser_note(parent: Control, x: float, base: float, lettre: Dictionar
 	return p
 
 ## Barres de signal 5 crans : `niveau + 1` crans pleins à la couleur du niveau. Renvoie la largeur posée.
-static func poser_barres(parent: Control, x: float, bas: float, n: int, hauteur: float, nom: String) -> float:
+static func poser_barres(parent: Control, x: float, bas: float, n: int, hauteur: float, nom: String, teinte: Variant = null) -> float:
 	var cran := maxf(4.0, roundf(hauteur * .26))
 	var ecart := maxf(2.0, roundf(cran * .45))
 	var fond := Control.new()
@@ -89,7 +89,7 @@ static func poser_barres(parent: Control, x: float, bas: float, n: int, hauteur:
 	for i in 5:
 		var h := hauteur * (.36 + .16 * float(i))
 		var plein := n >= 0 and i <= n
-		var barre := D.rect(fond, Rect2(float(i) * (cran + ecart), hauteur - h, cran, h), couleur(n) if plein else Color(Charte.CREME, .14), 2)
+		var barre := D.rect(fond, Rect2(float(i) * (cran + ecart), hauteur - h, cran, h), (teinte if teinte is Color else couleur(n)) if plein else Color(Charte.CREME, .14), 2)
 		barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return largeur
 

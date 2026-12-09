@@ -74,15 +74,17 @@ func run() -> void:
 	check(app._command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"}), "Carrière créée")
 	await wait_engine()
 	await Flow.settle_club_meetings(app, self, check)
-	await parcourir("club", ["ClubLastReview", "ClubDecideBadge*", "ClubDecideTile*"])
+	await parcourir("club", ["ClubLastReview", "ClubDecideBadge*"])
 	await parcourir("infra", ["ClubFacilityNextLevel", "ClubFacilityReason", "ClubStadiumFigure_*"])
 	await parcourir("histoire", ["ClubPalmaresVide", "ClubHistoryNo*"])
 	await parcourir("formation", ["AcademyContract*", "AcademyCount", "AcademyStarLegend", "AcademyNoSelection", "AcademyNoDecision"])
 	await parcourir("vestiaire", ["RelationshipEventContext", "RelationshipTile*", "RelationshipInjury*", "RelationshipNoEvent"])
-	# Aucune phrase d'aide ne revient : les « i » et « ? » portent la règle en infobulle.
+	# Aucune phrase d'aide ne revient. Sans infobulle au survol (Léo, 08/12/2026), les « i » et « ? » ne se montrent plus.
 	await ouvrir("formation")
 	check(app.root_content.find_child("AcademyShortcuts", true, false) != null, "Raccourcis derrière un « ? »")
 	await ouvrir("vestiaire")
-	check(app.root_content.find_child("ChapterInfo", true, false) != null, "Règle des entretiens derrière un « i »")
+	# « La carte des liens » (#1669) : la règle des duos est dans le « i » de la carte DUO.
+	var regle := app.root_content.find_child("DuoInfo", true, false) as Control
+	check(regle != null and not regle.is_visible_in_tree() and regle.tooltip_text.contains("mentorat exige le relais"), "Règle des entretiens : plus de « i » qui n'ouvre rien")
 	print("PHRASES_LOT3 ", JSON.stringify({"checks": checks, "failures": failures, "destinations": destinations}))
 	quit(0 if failures.is_empty() else 1)

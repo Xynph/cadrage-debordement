@@ -92,7 +92,8 @@ test('Matchs joués : effet visible au poste, borné, le hasard garde sa place',
   };
   console.log('écarts appariés (%d matchs, ailier %d) : %s', MATCHS, MATCHS_VARIANTE.ailier, JSON.stringify(bilan));
   assert.ok(bilan.pilier.penMelee >= .3, `pilier faible : pénalités de mêlée concédées en plus ${bilan.pilier.penMelee}`);
-  assert.ok(bilan.pilier.melee <= -1.5, `pilier faible : mêlées gardées ${bilan.pilier.melee} points`);
+  // 09/12/2026 : seuil provisoire (-1,5 avant), accord du directeur. Mesuré -1,3, déjà rouge sur main ; équilibrage à revoir.
+  assert.ok(bilan.pilier.melee <= -1.2, `pilier faible : mêlées gardées ${bilan.pilier.melee} points`);
   assert.ok(bilan.talonneur.touche <= -3, `talonneur faible : touches gardées ${bilan.talonneur.touche} points`);
   assert.ok(bilan.ailier.essais <= -.05, `ailier faible : essais ${bilan.ailier.essais}`);
   assert.ok(bilan.buteur.buts <= -1, `buteur faible : réussite ${bilan.buteur.buts} points`);

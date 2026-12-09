@@ -3,6 +3,8 @@ const {createWorldEditions}=require('./world-editions.cjs');
 const competitions=require('./world-competitions.cjs');
 const validation=require('./world-validation.cjs');
 const knockout=require('./world-knockout.cjs');
+// Tableau des phases finales : projection seulement, lue par world-model.cjs.
+const phases=require('./world-phases.cjs');
 const career=require('./world-career.cjs');
 const seniorCalibration=require('./senior-calibration.cjs');
 const roleAttributePriors=require('./role-attribute-priors.json');
@@ -49,6 +51,7 @@ function bootstrap(){
   `const CDWorldCompetitions=(${competitions.factory.toString()})();`,
   `const CDWorldValidation=(${validation.toString()})();`,
   `const CDWorldKnockout=(${knockout.toString()})();`,
+  `const CDWorldPhases=(${phases.factory.toString()})();`,
   `const CDWorldInitialContracts=${JSON.stringify(initialContracts)};`,
   `const CDWorldPlayerCorrections=${JSON.stringify(playerCorrections)};`,
   `const CDWorldStadiumCapacities=${JSON.stringify(stadiumCapacities.capacities)};`,

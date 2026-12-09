@@ -1,6 +1,6 @@
 extends RefCounted
 ## Onglet Staff (écran Club, charte finale du 20/11/2026) : tableau dense de l'encadrement, délégations et accès, ou
-## fiche d'un membre (clic sur son nom ou sa ligne ; jamais de fiche à droite). Liens gris-vert + flèche, boutons en
+## fiche d'un membre (clic sur son nom ou sa ligne ; page pleine comme la fiche joueur). Liens gris-vert + flèche, boutons en
 ## pilule, aucun aplat doré. Les tableaux, liens et boutons viennent de staff_career_view.gd (Career.texte, .lien…).
 const G = preload("res://ui/carnet_skin.gd")
 const U = preload("res://ui/management_state.gd")
@@ -29,6 +29,8 @@ static func person_by_id(model: Dictionary, staff_id: String) -> Dictionary:
 static func open_target(app: Control, staff_id: String) -> bool:
 	if not target_available(app, staff_id): return false
 	reading(app).navigation_id = staff_id
+	# Nom cliqué depuis une sous-page du Staff (contrat, mentorat) : la fiche prend la place de la sous-page.
+	app.management_ui.erase("club_page")
 	return true
 
 static func target_available(app: Control, staff_id: String) -> bool:
@@ -58,112 +60,10 @@ static func portrait_link(app: Control, photo: Control, person: Dictionary) -> B
 	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return link
 
-## Une ligne « intitulé · valeur » de la fiche (rangée dense, filet dessous).
-static func _fait(parent: Container, intitule: String, valeur: String) -> void:
-	var row := Career.rangee()
-	row.custom_minimum_size.y = C.px(Career.LIGNE)
-	parent.add_child(row)
-	row.add_child(Career.texte(intitule, 18, Charte.IVOIRE_2, 300))
-	row.add_child(Career.texte(valeur, 18, Charte.IVOIRE))
-	Career.filet(parent)
-
-## Fiche d'un membre du staff : identité, contrat, parcours, puis Prolonger (bouton plein vert franc) et Libérer à part.
+## Fiche d'un membre : la fiche joueur appliquée au staff (immersive08/staff_fiche.gd).
 static func _profile(app: Control, parent: Container, person: Dictionary) -> void:
-	var scroll := ScrollContainer.new()
-	scroll.name = "StaffProfileScroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	parent.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.name = "StaffProfile"
-	list.add_theme_constant_override("separation", C.px(6))
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.set_meta("staff_id", str(person.id))
-	scroll.add_child(list)
-	var back := Career.lien("← Retour à l’annuaire", func():
-		reading(app).navigation_id = ""
-		app._render(false), "StaffProfileDirectory", 18)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	list.add_child(back)
-	var heading := Career.rangee(20)
-	list.add_child(heading)
-	var appearance := person.duplicate(true)
-	appearance.portraitRole = "staff"
-	var photo := G.portrait(0, C.px(96), appearance)
-	photo.custom_minimum_size = Vector2(C.px(96), C.px(110))
-	heading.add_child(photo)
-	var words := VBoxContainer.new()
-	words.add_theme_constant_override("separation", C.px(4))
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	heading.add_child(words)
-	var role := str(person.get("roleLabel", person.get("role", "Staff")))
-	words.add_child(Career.surtitre(role))
-	var title := C.label(str(person.get("name", "")), 40, Charte.IVOIRE, true, 700)
-	title.add_theme_font_override("font", Charte.TITRE_EXTRA)
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.custom_minimum_size.x = C.px(400)
-	title.name = "StaffProfileName"
-	words.add_child(title)
-	var equipe := ""
-	for team: Dictionary in app.model.get("staff", {}).get("teams", []):
-		if team.get("members", []).any(func(member: Dictionary): return str(member.get("id", "")) == str(person.id)):
-			equipe = str(team.get("name", ""))
-			break
-	var resume: Array[String] = []
-	if person.has("age"): resume.append("%s ans" % G.n(person.age))
-	if not equipe.is_empty(): resume.append(equipe)
-	if not resume.is_empty(): words.add_child(Career.texte(" · ".join(resume), 19, Charte.IVOIRE_2))
-	# Lot 4 : « Discuter » ouvre le panneau de conversation de droite (adjoint, médecin, préparateur), une fois par semaine ;
-	# « Reprendre l'entretien » s'il attend. Absente sinon (anciennes parties sans conversationsStaff comprises).
-	var discuter: Control = load("res://ui/conversation_panneau.gd").carte_staff(app, person)
-	if discuter != null:
-		discuter.name = "StaffProfileDiscuter"
-		discuter.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		discuter.custom_minimum_size.x = C.px(560)
-		list.add_child(discuter)
-	Career.filet(list)
-	_fait(list, "Rôle", role)
-	# Niveau en LETTRE (règle de Léo : jamais le chiffre), même échelle que le panneau de conversation.
-	if person.get("level") != null: _fait(list, "Niveau", load("res://ui/notation_staff.gd").texte_note(load("res://ui/conversation_fiche.gd").lettre_staff(person.level)))
-	if person.get("contractEnd") != null: _fait(list, "Contrat", "jusqu’à la saison %s" % G.season_label(person.contractEnd))
-	var employment := Career._employment_person(app, str(person.id))
-	if employment.get("employed", false):
-		_fait(list, "Salaire", "%s · %s paies restantes" % [G.salary(employment.get("displayPaidSalary", employment.get("paidSalary", 0))), G.n(employment.get("remainingPayments", 0))])
-		if employment.get("severance") != null: _fait(list, "Indemnité de rupture", "%s €" % G.n(employment.severance))
-	if person.get("sourcePlayerId") != null: _fait(list, "Parcours", "Ancien joueur · reconversion dans l’encadrement")
-	var events: Array = app.model.get("clubLife", {}).get("staffCareer", {}).get("history", []).filter(func(event: Dictionary):
-		return str(event.get("id", "")) == str(person.id))
-	if not events.is_empty():
-		var section := Career.etiquette("Parcours dans ta carrière")
-		section.custom_minimum_size.y = C.px(40)
-		list.add_child(section)
-		var labels := {"reference-already-retired":"Retraite", "player-conversion":"Reconversion dans le staff", "retirement":"Retraite", "voluntary-retirement":"Départ à la retraite", "contract-ended":"Fin de contrat", "ai-renewal":"Prolongation", "ai-hire":"Arrivée au club", "hire":"Arrivée au club", "renew":"Prolongation", "release":"Départ du club"}
-		for event: Dictionary in events:
-			_fait(list, "Saison %s" % G.season_label(event.get("season", "—")), str(labels.get(event.get("kind", ""), "Évolution du parcours")))
-	# Actions sur un membre de TON club (carrières du staff actives) : Prolonger en action principale, Libérer à part.
-	var own := false
-	for team: Dictionary in app.model.get("staff", {}).get("teams", []):
-		if int(team.get("id", -1)) == int(app.model.club.id) and team.get("members", []).any(func(member: Dictionary): return str(member.get("id", "")) == str(person.id)): own = true
-	var career: Dictionary = app.model.get("clubLife", {}).get("staffCareer", {})
-	if own and career.get("active", false) and (person.get("canRenew", false) or person.get("canRelease", false) or person.get("canRetire", false)):
-		var espace := Control.new()
-		espace.custom_minimum_size.y = C.px(14)
-		list.add_child(espace)
-		var actions := Career.rangee(24)
-		actions.name = "StaffProfileActions"
-		list.add_child(actions)
-		if person.get("canRenew", false):
-			var renew := Career.bouton_principal(actions, "Prolonger " + Kit.casse(str(person.name)), func(): Career._contract(app, person, career, true), "StaffRenew", 420.0)
-			renew.set_meta("staff_id", person.id)
-		if person.get("canRelease", false):
-			Career._departure(app, actions, person, career, "staff_release", "Libérer", "Le membre du staff redeviendra disponible au recrutement.", "Libérer " + Kit.casse(str(person.name)))
-		if person.get("canRetire", false):
-			Career._departure(app, actions, person, career, "staff_retire", "Retraite", "Cette personne quittera définitivement le marché du staff.")
-		var cout := "Libérer : une confirmation s’ouvre ici, avec le coût écrit."
-		if employment.get("employed", false): cout = "Libérer : indemnité de rupture de %s €, au plus deux paies ; confirmation ici même." % G.n(employment.get("severance", 0))
-		list.add_child(Career.texte(cout, 17, Charte.IVOIRE_2))
+	var fiche: Variant = load("res://ui/immersive08/staff_fiche.gd")
+	parent.add_child(fiche.construire(app, person))
 
 ## Délégations du staff (adjoint, préparateur) et accès rapides, sous le tableau.
 static func _delegations(app: Control, page: Container) -> void:

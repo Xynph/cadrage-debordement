@@ -157,6 +157,9 @@ var _tir_camera := Vector3.ZERO
 var _tir_camera_vitesse := Vector3.ZERO
 var _tir_vise := Vector3.ZERO
 var _tir_vise_vitesse := Vector3.ZERO
+## Fondu vers l'écran intermédiaire : le plan du tir reste tel qu'à la dernière image (`regler` le libère). Sans cela,
+## le ballon retombé ramenait la caméra sur le buteur d'un bond, sur une image longue, la 3D encore visible.
+var fige := false
 
 
 func _init(owner: Node3D) -> void:
@@ -171,6 +174,7 @@ func regler(on: bool, plan_kind: String = "", longue: bool = false) -> void:
 	temoin = null
 	points_regie.clear()
 	biais = 0.0
+	fige = false
 	large = longue or plan_kind in VOLS or plan_kind in ARRETS
 	if not tir.is_empty():
 		tir = {}
@@ -473,6 +477,7 @@ func _cadrer_tir(aspect: float, mode: String, delta: float, pose: bool) -> Array
 	axe /= distance
 	var devant := -axe
 	var pente := tan(deg_to_rad(float(CHAMPS.get(mode, 24.0))) * 0.5)
+	if fige and _tir_camera != Vector3.ZERO and not pose: return _plan_tir(pente)
 	var ballon: Vector3 = marque
 	if is_instance_valid(view._ball) and view._ball.visible:
 		ballon = view._ball.global_position
@@ -535,6 +540,11 @@ func _cadrer_tir(aspect: float, mode: String, delta: float, pose: bool) -> Array
 		var pas_vise: Array = Gestes._damp3(_tir_vise, vise, _tir_vise_vitesse, delta, TIR_LISSAGE)
 		_tir_vise = pas_vise[0]
 		_tir_vise_vitesse = pas_vise[1]
+	return _plan_tir(pente)
+
+
+## Plan du tir au format de `_cadrer_tir`, depuis la caméra et le point visé amortis.
+func _plan_tir(pente: float) -> Array:
 	var direction := _tir_camera - _tir_vise
 	var recule := direction.length()
 	if recule < 1.0:

@@ -29,7 +29,7 @@ const DIVISIONS = Object.freeze(Object.fromEntries(Object.entries(ECONOMIE.CHAMP
 const COTISATIONS = 0.4;
 const FONCTIONNEMENT = 0.58;
 // Fonctionnement dégressif (choix de Léo du 23/11/2026 : « Staff et fonctionnement » énorme chez les gros budgets, 610 000 €
-// par semaine au Stade toulousain du jeu) : 58 % sur les 20 premiers M€ de recettes, 45 % au-delà. Les frais d'un club
+// par semaine au plus gros budget du jeu) : 58 % sur les 20 premiers M€ de recettes, 45 % au-delà. Les frais d'un club
 // (administration, déplacements, stade) ne grossissent pas au même rythme que ses recettes. Tous les calculs du budget
 // (masse autorisée, train de vie, prévision, perte prévue) lisent ce même montant.
 const SEUIL_FONCTIONNEMENT = 20e6, FONCTIONNEMENT_AU_DELA = 0.45;
@@ -124,7 +124,7 @@ const TOLERANCE_DEFICIT = 0.02;   // en part des recettes : en dessous, personne
 // il est réinvesti dans le club la saison suivante, ou remonte en partie à l'actionnaire.
 // Suite de #875 : la réserve est dégressive. Un club la compte sur ses 20 premiers M€ de recettes
 // (10 à 20 %), puis 5 % au-delà : un coussin pensé pour payer les salaires et passer une mauvaise
-// passe, pas pour thésauriser. Le Stade Toulousain réel (47 M€ de chiffre d'affaires, résultat net de
+// passe, pas pour thésauriser. Le plus gros budget réel (47 M€ de chiffre d'affaires, résultat net de
 // 0,2 à 1,5 M€ par an) ou les clubs anglais (tous en perte) n'empilent pas des dizaines de M€.
 const RESERVE = Object.freeze({ min: 0.1, ecart: 0.1, seuil: 20e6, auDela: 0.05 });
 // Au-delà de la moitié de la réserve, l'excédent ne dort plus : il est engagé en entier la saison
@@ -172,7 +172,7 @@ function apportProprietaire(compte, deficit, fin) {
 // PART_FORMATION des recettes, ce qui est déjà dans les 58 % de fonctionnement. Ce montant est
 // sorti de la ligne « Staff et fonctionnement » et montré à part ; un centre plus garni coûte plus,
 // un centre réduit coûte moins. Un Espoir coûte plus qu'un Junior (indemnité, hébergement, staff).
-// Repères : Stade Toulousain, Cour des comptes 2024 (OCR2024-29) : environ 19 000 € par jeune et par
+// Repères : le plus gros club français, Cour des comptes 2024 (OCR2024-29) : environ 19 000 € par jeune et par
 //   an facturés pour 35 jeunes, hors indemnités ; reversement LNR selon le classement des centres
 //   (~180 000 à 260 000 €) et aide régionale de 100 000 €. Les autres pays sont estimés à partir de
 //   leur organisation : académies anglaises cofinancées par la RFU, académies des fédérations
@@ -1172,7 +1172,8 @@ function budgetSpectateurs(c,f,{alea=null,resultats=null,prix=null,affiche=null,
  const capacite=budgetCapacite(c),grosse=affiche??budgetAffiche(c,f),ref=budgetPrixReference(c).base;saison=saison??budgetPrixSaison(c);
  const n=nativeClubBudget.spectateurs({capacite,resultats:resultats??(Array.isArray(c.form)?c.form.slice(-5):[]),cle:c.id+'|'+S.season+'|'+(f?.id??f?.fixtureId??''),phase:f?.phase||'league',
   accueil:budgetAccueil(c.id),humeur:humeur!==undefined?humeur:c.id===S.club?budgetHumeur():null,politique:(prix??(grosse?saison.affiche:saison.base))/ref,alea,affiche:grosse,abonnes:abonnes??budgetAbonnes(c,capacite,saison.abonnement),demande:budgetDemande(c)});
- return n;
+ // Imprévu (imprevus-carriere.cjs) : un match déplacé pour cause de gel perd une part de son public.
+ return f&&S.imprevusVersion===1?nativeSystems.domain('imprevus').billetterie(S,c,f,n):n;
 }
 // Spectateurs de la rencontre f (world-career.cjs, affluenceMatch).
 function budgetSpectateursMatch(c,f){return budgetSpectateurs(c,f);}
@@ -1609,6 +1610,24 @@ const budgetForcesDemande=()=>{
 // de l'agent (reservationWage), ses contre-demandes, les paliers proposés et tous les contrôles d'argent gardent la règle
 // de main. Ligne de journal sans marque vRecrue (moteur de main) : nativeReglesRecrueJournal === 0, aucun plancher.
 const recrueRegleMain=()=>globalThis.nativeReglesRecrueJournal===0;
+// Les vedettes refusent les petits clubs (choix de Léo, 07/12/2026) : un joueur nettement au-dessus de notre XV (moyenne de
+// nos 15 meilleurs) ne vient pas, quel que soit le salaire. Sa force : le plus haut de son niveau et du niveau de ses
+// qualités (certains joueurs libres déjà en carrière ont des qualités bien au-dessus de leur niveau). Un ambitieux accepte un
+// écart plus petit, un moins ambitieux ou un joueur de 33 ans et plus un écart plus grand. Ligne de journal sans marque
+// « vedettes » : moteur d'avant, personne ne refuse.
+const VEDETTE_ECART=10,VEDETTE_MOTIF='Il vise un club plus ambitieux.',VEDETTE_MARGE_QUALITES=22;
+function vedetteRefus(p){
+ if(globalThis.nativeAncienVedettes||!Number.isFinite(p?.rating))return '';
+ const notes=(S?.clubs?.[S.club]?.players||[]).map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);
+ if(notes.length<15)return '';
+ let ambition=50;try{ambition=nativePotentialEvolution.traits(p).ambition;}catch(e){ambition=50;}
+ const seuil=notes.reduce((n,v)=>n+v,0)/notes.length+VEDETTE_ECART+(ambition>=70?-2:ambition<=35?3:0)+(p.age>=33?6:0);
+ let force=p.rating;
+ // Niveau des qualités : seulement quand il peut changer la réponse (des milliers de joueurs dans la liste entre clubs).
+ if(force<=seuil&&force+VEDETTE_MARGE_QUALITES>seuil&&typeof CDNiveauCalcule!=='undefined'){try{const n=CDNiveauCalcule.niveauJoueur(p)?.niveau;if(Number.isFinite(n))force=Math.max(force,n);}catch(e){force=p.rating;}}
+ return force>seuil?VEDETTE_MOTIF:'';
+}
+
 const recruePlancher=()=>{const v=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.recrue?.plancherActuel:null;return Number.isFinite(v)?v:1.05;};
 // Joueurs des autres clubs (identifiants) : index refait quand un effectif change (tableau remplacé ou taille changée).
 let recrueIndex={etat:null,club:-1,cles:[],ids:new Set()};
@@ -1730,7 +1749,7 @@ function budgetJoker(slot,exclus){
  const c=club(),l=budgetLimites(false).get(c.id),limite=l?l.limite:Infinity,masse=budgetMasse(c)*52,niveau=budgetJokerNiveau(c);
  let meilleur=null,salaire=0;
  for(const p of S.economy?.freeAgents||[]){
-  if(!p||exclus.has(p.id)||p.injury>0||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
+  if(!p||exclus.has(p.id)||vedetteRefus(p)||p.injury>0||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
   if(meilleur&&p.rating<=meilleur.rating)continue;
   const demande=salaryDemandBreakdown(p,'recruit').asked;
   if(!Number.isFinite(demande))continue;
@@ -1862,10 +1881,14 @@ function budgetFinance(hebdoFormation,hebdoPartenaire,entretien){
  const staff=budgetStaff(c),type=budgetCopie(nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines,domicile:false,alea:0.5,libelle:'',gere:true,formation:budgetCentre(c),billets:budgetBillets(c,null,repere),staff})),somme=f=>type.filter(f).reduce((s,e)=>s+e.amount,0);
  // Charges hors joueurs : tout ce que la semaine type débite, moins les salaires des joueurs et leurs cotisations.
  const salaires=chiffresMasse().chargeHebdo,fonctionnement=Math.max(0,-somme(e=>e.amount<0)-salaires)+paie.hebdo,centre=-somme(e=>/Centre de formation/.test(e.title)),recettes=somme(e=>e.amount>0)+hebdoPartenaire;
+ // Ce qu'une réception rapporte en plus d'une semaine sans match à domicile (prévision semaine par semaine).
+ const reception=nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines,domicile:true,alea:0.5,libelle:'',gere:true,formation:budgetCentre(c),billets:budgetBillets(c,null,repere),staff});
+ const gainReception=Math.max(0,reception.reduce((s,e)=>s+Math.max(0,e.amount),0)-somme(e=>e.amount>0));
  const staffHebdo=-somme(e=>e.title.endsWith(nativeClubBudget.LIBELLE_STAFF)),staffCharge=Math.round(staffHebdo*(1+nativeClubBudget.COTISATIONS)/100)*100+paie.hebdo;
  return {weeklyWages:salaires,weeklyIncome:recettes,weeklyCosts:salaires+fonctionnement+hebdoFormation+entretien,baseForecast:prevision.tresoreriePrevue,
   notice:'Prévision de fin de saison : recettes, charges, prime de classement et soutien du propriétaire compris ; transferts à venir non comptés.',
   budget:{...budgetCopie(prevision),fonctionnementHebdo:fonctionnement,centreFormationHebdo:centre,staffHebdo:staffCharge,semainesDePaie:semaines,plancherSalaire:budgetPlancherHebdo(),
+   depart:compte.depart,recettesCompte:compte.recettes,chargesCompte:compte.charges,rembourseCompte:compte.rembourse||0,gainReception,
    cascade:budgetCopie(nativeClubBudget.cascade({prevision,compte,forces,clubId:c.id,semaines,comptees:Number.isInteger(compte.semainesComptees)?compte.semainesComptees:b.semaines,reste:Math.max(0,semaines-b.semaines),masseHebdo:masse,formation:budgetCentre(c)}))}};
 }
 `;

@@ -31,9 +31,9 @@ const ROLE_COULEUR := {"titulaire": Color("5cb0f0"), "rotation": Color("b08cff")
 const ROLE_ICONE := {"titulaire": "ball", "rotation": "renew", "espoir": "school", "appoint": "people"}
 const MOT_REFUS := {"match": "Match en cours", "calendrier": "Marché fermé", "ferme": "Fermé jusqu’à la journée suivante", "places": "Effectif complet",
 	"caisse": "Trésorerie", "budget": "Hors budget", "retraite": "Fin de carrière", "role": "Rôle refusé",
-	"joker": "Joker fermé", "indisponible": "Indisponible", "plafond": "Plafond salarial", "non_forme": "Non-JIFF complet", "refus_club": "Refus de son club", "gestion": "A2R"}
+	"joker": "Joker fermé", "indisponible": "Indisponible", "plafond": "Plafond salarial", "non_forme": "Non-JIFF complet", "refus_club": "Refus de son club", "gestion": "A2R", "ambition": "Vise plus haut"}
 const ICONE_REFUS := {"match": "clock", "calendrier": "lock", "ferme": "lock", "places": "people", "caisse": "money", "budget": "shield", "retraite": "hourglass", "role": "flag",
-	"joker": "lock", "indisponible": "lock", "plafond": "shield", "non_forme": "people", "refus_club": "lock", "gestion": "shield"}
+	"joker": "lock", "indisponible": "lock", "plafond": "shield", "non_forme": "people", "refus_club": "lock", "gestion": "shield", "ambition": "star"}
 
 ## Gabarit (unités du cadre, 2248 de large) : discussion à gauche, récapitulatif à droite. La hauteur suit la place visible
 ## du corps de page (image B : fil et récapitulatif jusqu'en bas), 1000 au moins ; la barre « Ta réplique » garde sa hauteur,

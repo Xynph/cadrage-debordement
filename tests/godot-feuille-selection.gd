@@ -282,8 +282,19 @@ func mini_fiche_et_liberer() -> void:
 			break
 	verifier(info != null, "Candidat : bouton (i) visible")
 	if info != null:
+		var cible_info := str(info.get_meta("carte_joueur", ""))
 		await souris(Vector2(4, 4))
 		await attendre_ms(100)
+		# Liste redessinée entre-temps (réponse du moteur plus lente sur la CI) : le même (i), relu dans la nouvelle liste.
+		if not is_instance_valid(info):
+			info = null
+			lignes = noeud("TacticsCandidateRows")
+			for trouve: Node in (lignes.find_children("CarteJoueurInfo_*", "Control", true, false) if lignes != null else []):
+				if str(trouve.get_meta("carte_joueur", "")) == cible_info and (trouve as Control).is_visible_in_tree():
+					info = trouve
+					break
+			verifier(info != null, "Candidat : bouton (i) retrouvé après le redessin de la liste")
+	if info != null:
 		await souris(info.get_global_rect().get_center())
 		var limite := Time.get_ticks_msec() + 3000
 		carte = null

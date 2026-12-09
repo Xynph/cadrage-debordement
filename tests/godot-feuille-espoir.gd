@@ -34,6 +34,13 @@ func wait_engine() -> void:
 	check(not app.waiting and app.bridge.last_response_ok, "Vraie réponse du moteur : " + str(app.last_error))
 	await settle()
 
+# Écran posé et moteur au repos : un clic arrivé pendant une réponse est ignoré par l’avant-match (machine de CI lente).
+func au_repos() -> void:
+	await settle(40)
+	var deadline := Time.get_ticks_msec() + 180000
+	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
+	await settle()
+
 func capture(name: String) -> void:
 	await settle(16)
 	if DisplayServer.get_name() == "headless" or capture_prefix.is_empty(): return
@@ -80,7 +87,7 @@ func run() -> void:
 
 	# 1. Écran Match : les deux choix, défaut sur l'espoir.
 	app._navigate("Match")
-	await settle(40)
+	await au_repos()
 	var statut := app.find_child("MatchOpenSheetStatus", true, false) as Button
 	check(statut != null and statut.is_visible_in_tree() and statut.text.begins_with("Feuille incomplète"), "L'avant-match annonce la feuille incomplète")
 	var coup := bouton_texte("COUP D'ENVOI")
@@ -91,7 +98,7 @@ func run() -> void:
 	# Plus de fenêtre : sous-page de l'avant-match (décision de Léo du 19/11/2026).
 	check(app.get_node_or_null("FeuilleIncompleteDialog") == null, "Aucune fenêtre au coup d'envoi")
 	var page := app.find_child("FeuilleIncompletePage", true, false) as Control
-	check(page != null and page.is_visible_in_tree(), "La page « Feuille incomplète » s'ouvre")
+	check(page != null and page.is_visible_in_tree(), "La page « Feuille incomplète » s'ouvre (route %s, attente %s)" % [app.route, app.waiting])
 	if page == null: fin(); return
 	var choix_espoir := page.find_child("FeuilleChoix_espoir0", true, false) as CheckBox
 	var choix_22 := page.find_child("FeuilleChoix_a22", true, false) as CheckBox
@@ -105,7 +112,7 @@ func run() -> void:
 
 	# 2. Composition : lien « Appeler un espoir » → sous-page de la Composition (jamais une fenêtre, sans coup d'envoi).
 	app._navigate("Composition")
-	await settle(40)
+	await au_repos()
 	# La pastille « LineupCallEspoir » porte son bouton plat « LineupCallEspoirLien » (Pieces.pastille, en-tête visuel #1143).
 	var appel := app.find_child("LineupCallEspoirLien", true, false) as Button
 	check(appel != null and appel.is_visible_in_tree(), "Composition : lien « Appeler un espoir »")
@@ -131,7 +138,7 @@ func run() -> void:
 	# 3. Coup d'envoi : match à 23 avec le jeune (rendez-vous du club éventuels réglés d'abord).
 	await Rooms.settle_club_meetings(app, self, check)
 	app._navigate("Match")
-	await settle(40)
+	await au_repos()
 	await capture("feuille-complete")
 	coup = bouton_texte("COUP D'ENVOI")
 	check(coup != null and not coup.disabled, "Coup d'envoi direct")

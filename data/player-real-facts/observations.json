@@ -211,10 +211,9 @@
     "url": "https://competitions.ffr.fr/"
   },
   "measurement-9f44487dc534b2769d4891f4": {
-    "publisher": "LOU Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.lourugby.fr/"
+    "observedOn": "2026-11-10"
   },
   "measurement-0c061342dd0ed08d16a8e843": {
     "publisher": "It's Rugby",
@@ -244,10 +243,9 @@
     "captureSha256": "4c0f4cc10eb935572a7dbaaa08604514e00bc4b05258ea3c2b2b3b8350e480eb"
   },
   "measurement-c82272584141047dbce78598": {
-    "publisher": "Rugby Rochelais",
+    "publisher": "Site spécialisé",
     "scope": "league-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.rugbyrochelais.fr/"
+    "observedOn": "2026-11-10"
   },
   "measurement-0573218b660cd74b124507bc": {
     "publisher": "It's Rugby",
@@ -278,10 +276,9 @@
     "captureSha256": "6364e121036cc014ce3c8843d5f58ded6566f648220cb9c36d10bfe1ffd8be03"
   },
   "measurement-72f1e24304d3849778d566eb": {
-    "publisher": "Bordeaux Begles",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.ubbrugby.com/"
+    "observedOn": "2026-11-10"
   },
   "measurement-5b5de02df280bb8209544e57": {
     "publisher": "It's Rugby",
@@ -298,10 +295,9 @@
     "captureSha256": "24695466feb360b47455b166cb7f059c9063a15e24e008ec7575f2c26a7ec45a"
   },
   "measurement-53e0347979d81b56ceb4caf3": {
-    "publisher": "Section Paloise",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.section-paloise.com/"
+    "observedOn": "2026-11-10"
   },
   "measurement-912e0a2affc101cbc4357ffd": {
     "publisher": "Fédération Française de Rugby",
@@ -359,10 +355,9 @@
     "url": "https://www.ultimaterugby.com/"
   },
   "measurement-51cbd0bde728391fdae364a0": {
-    "publisher": "Stade Toulousain",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.stadetoulousain.fr/"
+    "observedOn": "2026-11-10"
   },
   "measurement-17fdd20227bbcb87a81b63d8": {
     "publisher": "It's Rugby",
@@ -372,10 +367,9 @@
     "captureSha256": "925612a7ed4dc08a0de6d1b14a9daf539a17649d5c85be84402d948cc7a4752e"
   },
   "measurement-7de62419d5c91d77aeefb65d": {
-    "publisher": "Soyaux Angoulême",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.saxvcharente.fr/"
+    "observedOn": "2026-11-10"
   },
   "measurement-347669a469f6e10a8575eae1": {
     "publisher": "It's Rugby",
@@ -406,10 +400,9 @@
     "captureSha256": "d85a77371f40cd3a0e91ef26e4302fe802be65c039b287a90876926e159335ad"
   },
   "measurement-c13e1c71b7fa3654242476a8": {
-    "publisher": "Castres Olympique",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://castres-olympique.com/"
+    "observedOn": "2026-11-10"
   },
   "measurement-65ebfd57aaf4546593e09368": {
     "publisher": "It's Rugby",
@@ -440,10 +433,9 @@
     "captureSha256": "ca0d4baf6743103b469d17c83e4df56dc4d86d3e42fd4efee97c8d713d281c62"
   },
   "measurement-9f6db9770a4a2aa3e416fe8f": {
-    "publisher": "RC Vannes",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.rugbyclubvannes.bzh/"
+    "observedOn": "2026-11-10"
   },
   "measurement-1ab2be34374d55ffc2c7cb7f": {
     "publisher": "It's Rugby",
@@ -481,10 +473,9 @@
     "captureSha256": "f4a00d1fb82bc4c1fa594a20c3b478cb0bad5641f4f276411cd694f79dc4f803"
   },
   "measurement-e6966447c73346e4dbc840e5": {
-    "publisher": "US Carcassonnaise",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.uscarcassonne.com/"
+    "observedOn": "2026-11-10"
   },
   "measurement-10ab4ce31bbf24bfd631dd98": {
     "publisher": "It's Rugby",
@@ -731,24 +722,21 @@
     "captureSha256": "18fa241cb3ded702dbd5c71be5a120c45421a9cb1fbe5cc55b4832ada1b16a52"
   },
   "measurement-40e6c5ec6a48354d8a466f83": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "b00f9312b50ee048bd2dc2e2a63fcd1895aceb151b43b053635f952e147e91ad"
   },
   "measurement-c29c12cd22e69d50d437e6ca": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "0aaa7ab2fb1b2938643f63431fefea5f46936db8e767fd3905f92271fb2b43e3"
   },
   "measurement-6f83cc13fc22b107711faba2": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "655ce9e0512abcd7b4c8904fee82fb51dab4b80e7750e1c556d6641236d247f7"
   },
   "measurement-aedd6bde9d4fd6b352e793f2": {
@@ -759,17 +747,15 @@
     "captureSha256": "f56a5094881fc6520774e56ee295d7610a1b2a116dc8e866b64ac3d13edb73e9"
   },
   "measurement-554494abe4f373bc293d7d08": {
-    "publisher": "Gloucester Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.gloucesterrugby.co.uk/",
     "captureSha256": "bfb64f227642257bc4767ab31fc202f0f427bbd288cccce67be7aed2a60fc057"
   },
   "measurement-a0fb2e752882d7f6e727fc5a": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "81479ba95b5b9b5d7b8d543476668c73a8fc5086691ce9739047d1f2231b7ee2"
   },
   "measurement-28098ff8768b167c89b6bccb": {
@@ -794,17 +780,15 @@
     "captureSha256": "b240f42d26c058ddce2b4cc213e0e5ba0e607494515db134a821a2a927349a7d"
   },
   "measurement-fc23e485df0e8cade6831e3f": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "5ec8d92c7fa779485b01a3a67beda9a467b38133810e91148289b50b0a51b477"
   },
   "measurement-978303124496ec360d970952": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "7b61d7db0aee79aa863508ca9cc76acaefce028691eec1443812fccc12404f09"
   },
   "measurement-7577b93a5d59423b74af9d7f": {
@@ -815,10 +799,9 @@
     "captureSha256": "1b615df2a7962969c5cc29bacaccccc8a6719189c6e2477a16e88b491009c5bd"
   },
   "measurement-957f9a9d559c122375b042b8": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "3809198b3ad3a19dbf2c8e254a264700968f715aaa8feac1ae545d1c2a712c50"
   },
   "measurement-ff37414308673184d142b7fe": {
@@ -829,80 +812,69 @@
     "captureSha256": "2c801269c22b207db83126b4053298abd6f0ea4f941c9052d9bb6f435f51e39c"
   },
   "measurement-9f3977d335325acb2cb8834a": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "72cfd917e989103d65a41b68ee1f7fc0fa970b26c0b2480b69c1a1c3a71bf3b2"
   },
   "measurement-baeb62f6ebc2897e80aa70bd": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "b3d70e125f6baff474fe0d4578ac7e453006dc7e47ac98b5bb71a0c73103a7ed"
   },
   "measurement-fe6e508fc8dbd1b9ec6a3103": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "c0f61fef820f5c3dbdeaa541e97c01044bf9cbc23a18fcd7c3f91787e4c5c491"
   },
   "measurement-532e765341bf9386a7bb154d": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "249b62bb2effd351294480be19f6f3d764bc40fb1f82dfcb18183a2c5b00ae37"
   },
   "measurement-1ffcd9f8b9d203c96ee91bb3": {
-    "publisher": "Leicester Tigers",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.leicestertigers.com/",
     "captureSha256": "ac16eb22833e2fee85f6765a9311cd2bb1cd4d66366a8a967b2105f6381f6f79"
   },
   "measurement-8ec3594a2717f8a70d8cab74": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "17a2b57f3f564468e5fdd117d73f11921bccc0e6523ad7b8c86174927cc4d0f7"
   },
   "measurement-ab66e8840b752fd3ad8373ee": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "17de036579eb05b351dc8635c545ccc11c9d1efda8adeef61b32081de32dae74"
   },
   "measurement-4cc00bacd222ee73819f8e72": {
-    "publisher": "Saracens",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://saracens.com/",
     "captureSha256": "3b48f53e504eefe0b157c4b3c2ffaa6a69d52d15ce4319cf46b840ad9183f8f6"
   },
   "measurement-2e8dac154daa021bfd6e5783": {
-    "publisher": "Saracens",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://saracens.com/",
     "captureSha256": "2d1de321d38a715a5867e8636ef5cf4ba8d7c0a67e08ec76be5d865de6014a78"
   },
   "measurement-8a99b8be416fd4b70f360350": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "f881ddb683685885645421497254c61fb0d6835e2b01753e93adfafade2b30d5"
   },
   "measurement-a6c8e2a12c66c1fe3728c15f": {
-    "publisher": "Leicester Tigers",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.leicestertigers.com/",
     "captureSha256": "2c2f6a1215149f13108cdc882d973447de717ea11f60c43cdbdf9ded5fb8f29a"
   },
   "measurement-a827070b24e1283ff4718d78": {
@@ -913,66 +885,57 @@
     "captureSha256": "fd43f6c0b7051c35f9b8fc1dc7c6de4963001606ab9d447e33da11b01bf94258"
   },
   "measurement-1aab0b9fa105c7226b65e681": {
-    "publisher": "Leicester Tigers",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.leicestertigers.com/",
     "captureSha256": "209932c740259060b5c1a1729c7942d36e45f3ef7fc3fcc51d11e84cbbda398e"
   },
   "measurement-28e6d6f1c7839810cb857818": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "c9f42facc4774ec63549e5af596ad64fb277dc4a16a7d59341c6ab7f45567953"
   },
   "measurement-0b95125cf8556049c33484c9": {
-    "publisher": "Saracens",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://saracens.com/",
     "captureSha256": "83623354b26e94f17a15bd2d4ba0268d011c9f5d01c65cfc33387c8e7318912c"
   },
   "measurement-0c9db0c2e0e7ccc5d46c2351": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "8363d58f12cdfd97b968d7d9320fe609b06b7acca90a9c02532206fa9f5c6276"
   },
   "measurement-b0a92d04cb747843b9431de2": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "7232b0e26a18659e591a6a93bdc6822eb410e33cff5ca5773494944f988a1b9d"
   },
   "measurement-72a99c738ea9082c85c0e21e": {
-    "publisher": "Saracens",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://saracens.com/",
     "captureSha256": "e01569e9f38bbae395cc20019d6fcd46a2daa9d6b5c083f661492ad6e3e05c16"
   },
   "measurement-e0086e7bf14ed58cfe20964d": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "a85b30fc575b2492491f5811f3e9d6f2fe9948a046beb6ee64873fcd733a384b"
   },
   "measurement-f0ba9fee89b730ea84f9b4c1": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "19ca27bf1417ac963726fd235128798c812010f993943a201fac0448c9e00af2"
   },
   "measurement-458270977abc6ba93d859d4b": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "f1c01ec4efd1bea8c22410147591b87c36b5a4ecb37bdf3a639525f2431271a0"
   },
   "measurement-fab6e0f41af311cdc3150362": {
@@ -983,17 +946,15 @@
     "captureSha256": "57e8c28165819543dfcc37d4b08ed8c5bbd81ebd958f16c0f9f0be59cc84c57a"
   },
   "measurement-64ed819abf0ad7f8007f2f4f": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "4a95bbab918f518d5c86f53e3969540a8efa177daebf4b44141bae2e24a53ea8"
   },
   "measurement-a1750b1c23736ef4b7fa45ab": {
-    "publisher": "Saracens",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://saracens.com/",
     "captureSha256": "22a33974e588f60cdd13ebad1d0a6a68af90cf3cf1dc81ce946e585ea9d7447a"
   },
   "measurement-14975b15b003ae05251cc223": {
@@ -1004,99 +965,85 @@
     "captureSha256": "3bd35277d461fa615337469f08a1d403749088fd0c87eb6549d198945a2588d1"
   },
   "measurement-5f1ab1e7cd9dbfbb632026fd": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "cc4c0882257d5a670c9d8da7b918701b31f65f0a473e830d8fece37c752f9eba"
   },
   "measurement-94f5295cb0f52b05cc9ca980": {
-    "publisher": "Bath Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.bathrugby.com/",
     "captureSha256": "6867163db147706bb9d1113a9805a0e279656bd217f5752e75a2d1f74841056a"
   },
   "measurement-3009ecd59ea9c50d08bda953": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "6e871e94b256f9a5f8b0ce2eda7b42ef45e4a6af263d21830c95eaeb88dbe8c2"
   },
   "measurement-e83e48485d80a2404961a6ba": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "00ef875211565dc8c525cf61d1d0c66a9ba3037a1131edafe8dab39e357ecb5c"
   },
   "measurement-65a869697963f72530b86a4f": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "a9310cbb6e9137fb21559c0ed498c41821b78428445e8d32497c9cbb62df882c"
   },
   "measurement-97b178321b19a35d55418e46": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "f23c34ae771958f9d9f5ae6309b4d0977244abe14f60636befaaadf664d74918"
   },
   "measurement-523f13906d925048a949603a": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "eda465002a0847b6323a223ee2b0df835ff3ca344cb746e5bbd43b1fd6d82f82"
   },
   "measurement-8613f9f8a7588c3eb9e1cdd1": {
-    "publisher": "Newcastle Red Bulls",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-08",
-    "url": "https://www.newcastleredbulls.com/"
+    "observedOn": "2026-11-08"
   },
   "measurement-eef695691dd5cae523d4a3a0": {
-    "publisher": "Saracens",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://saracens.com/",
     "captureSha256": "899d475f3d1b1815eb775c2833a9467cd65949743674820086ecb78c4b21929f"
   },
   "measurement-75cf3dedd105a12364e5a4c7": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "102829276d71e43419f8aa5b353e9618833bf94c5851135f10f749a7d3ac3d3d"
   },
   "measurement-4934747b8096b6ab1df33386": {
-    "publisher": "Newcastle Red Bulls",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-08",
-    "url": "https://www.newcastleredbulls.com/"
+    "observedOn": "2026-11-08"
   },
   "measurement-9773212df3d48e017e65fd60": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "ea82b3e762e3f1879580f5581e5781a342c1d24dd0f24205c573aff326b561aa"
   },
   "measurement-91f4fa8f52e8a3475772e861": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "a13bf73d1ddd8d7bb07134a143b41a09866a3d4873a4cca89d4ef17e46bdaf6b"
   },
   "measurement-29fefcbc8f2b79cca6368b76": {
-    "publisher": "Gloucester Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.gloucesterrugby.co.uk/",
     "captureSha256": "d6221b9ce41a5c0c8b853874b7c3a63a75f2c736f03da22a61a6341c4c39fcbe"
   },
   "measurement-41130161236aa4cbd117fc3a": {
@@ -1107,17 +1054,15 @@
     "captureSha256": "e23f96b9abeedd061ed95d97d424b376d2e401875fd8ff84395c975de3acbee9"
   },
   "measurement-1e0a05f120268074a7da38da": {
-    "publisher": "Gloucester Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.gloucesterrugby.co.uk/",
     "captureSha256": "f1352d91f39f0a544491841abc89c027206d90b95b3ae76c7b2328fdb5bf060f"
   },
   "measurement-a1192bd63c79e4832d5f0709": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "3f5f65aeff45ba40f4179f1e2174b48694ce05f1f9e7415fe23e1a8dc66ef0f2"
   },
   "measurement-ba91c20135f7cd8d90ee3690": {
@@ -1128,10 +1073,9 @@
     "captureSha256": "ead2a9323ba2df4519def1a00fffc33c400d1f90f245f1445013ca786042b8d8"
   },
   "measurement-9494adb59aa4f7d84bdbd706": {
-    "publisher": "Leicester Tigers",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.leicestertigers.com/",
     "captureSha256": "988274f8cdaf6083c16fe32ccb8d61900f0b7cc930adc26af20612f5b723c515"
   },
   "measurement-bb10cf4810baab925fedb5dd": {
@@ -1142,52 +1086,45 @@
     "captureSha256": "24a778d225adac25a71cd5c2fcb7f82130d453d621318ccd614ac0b387902909"
   },
   "measurement-36cc5732cf040522f1d7897b": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "254327540bbd1d37d2d446348953e933de7019ac2d761c48d609bbb304b749fc"
   },
   "measurement-6ca52ce9870cbd7d1e38f9d4": {
-    "publisher": "Gloucester Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.gloucesterrugby.co.uk/",
     "captureSha256": "2527f0ea2abb120172f1b5e8e72df713c7789d433a69e449ff6907321be65311"
   },
   "measurement-6dad92199dbdd820d63b6d70": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "85facb3c15b152cd5c99ed1d174d0d375113774466ffaf4273f5e82d3935785e"
   },
   "measurement-894691ae4cd8c686fd37c2cd": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "54279580fd9f3d63d6c0cbd95e8ed788234864b7ed2c3a0eb09382c666b76efa"
   },
   "measurement-37de49bdb7432672fdce2ce9": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "291c7e96f646c8a46c9972ddec3e593e65072d47960af30d8e8fe4187bd88e71"
   },
   "measurement-b87c0a524d5037dbac77ae95": {
-    "publisher": "Leicester Tigers",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.leicestertigers.com/",
     "captureSha256": "5760c494ccf732ce16723ad2edf5dabee6a8fa20aad5073d615a192871440f92"
   },
   "measurement-d85361d31590244daeac9b03": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "f180bb1f49f73945d268c6ddc7c029da3f0c9c064b7b7d635501ed80e095f75e"
   },
   "measurement-b9368b33eac549fe908bc096": {
@@ -1198,136 +1135,117 @@
     "captureSha256": "013be17c7a3f9ac3aca6fb9c1e64c94a49859a25feb8d51ead1ab36c078891f6"
   },
   "measurement-23e7ef014d580958d398eec9": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "785f83ac187cd2416b007f0a6dd51a2edddd20fe20ba0fbbc184cddfb6f92e33"
   },
   "measurement-51ffe609622c768936c4d3fc": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "f7732fae08bc1ba12eb9f0efeb8a6acd236bcb7508df3acfb839472465e35549"
   },
   "measurement-9662801b0180eab73d9cf0cc": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "05e6f9097c170dc599ee00b3728b3c177166b475efbd28b6bcd9acb5c423df79"
   },
   "measurement-562e7993269fac51791eefd6": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "0f0f8d1cd15566a91004a9a3aec08fc0f9791465db5604f58dfd7fb5128c535e"
   },
   "measurement-929bf50b66dfbb4d83084441": {
-    "publisher": "Bath Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.bathrugby.com/",
     "captureSha256": "187295ff4c3153bd917a47cd326ac5b1d23d605ba43e52197c19262027b09c07"
   },
   "measurement-dcb736d7237975720d29258d": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "730c6de2500abd8d7c1d88a097a7df7e1ec5f03f60993135952eb01614192ad2"
   },
   "measurement-921da42a30bb4ef8008d81b8": {
-    "publisher": "Bath Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.bathrugby.com/",
     "captureSha256": "0e66c9f367e59adb8ce05abcb388580349c2379c38630925a7ad1660aa93a4ca"
   },
   "measurement-16eb8a367eaf3a802105959f": {
-    "publisher": "Gloucester Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.gloucesterrugby.co.uk/",
     "captureSha256": "0027d218202dba3ffa5fcda75db46bbfbb975f26578ef4d191cda5e52cf916c9"
   },
   "measurement-d44b13f369551e4cf5222afc": {
-    "publisher": "Leicester Tigers",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.leicestertigers.com/",
     "captureSha256": "82f75b7ee679828d2fcd822906493155d1eddbf727b263f15a5e208377205cb5"
   },
   "measurement-e6cb48e713d296b7cf27727e": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "c82e0807a565cb1e929ffdad560531c42b6353fc35c90d348a7e6dea538b0ff7"
   },
   "measurement-9bba13c3aa5b205685f5b0a7": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "63cc414d58927879f432fc45af5a4d24692e87a8023c6c61138f1858f20192f1"
   },
   "measurement-c59c1029718744e6471331ee": {
-    "publisher": "Gloucester Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.gloucesterrugby.co.uk/",
     "captureSha256": "6758eb5b8af462241ba35dd03e6d6d0b2295abaafbd6014a2d341298c6d3efdb"
   },
   "measurement-469f386dca974ab19bca1a47": {
-    "publisher": "Gloucester Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.gloucesterrugby.co.uk/",
     "captureSha256": "29ab9bff7e5d6cc13e43722539504096cf721b16a1bc719a3cbaa916922d296b"
   },
   "measurement-2b6c2ab05f939189c666014b": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "0758adbb0ca34ea33344511d7195d718bd75b319d29f148864dcc9008cbd70ce"
   },
   "measurement-b613ac0195b749591f8e67e6": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "aea6d5679370f77c7d314565ca87e7f66866ad17d7925e3ee3934db47c594180"
   },
   "measurement-9fd44bf95528673444a5d9b2": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "13bc2d2875aaebc712199dc97e83de0cf152b7fc6b37f990b5be2c3d2491ea14"
   },
   "measurement-aac350c34e15a30c27840029": {
-    "publisher": "Leicester Tigers",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.leicestertigers.com/",
     "captureSha256": "0d3d9d0548ff8b8bb77b69468027c4b5bd00551e31f4fd4d947cf4d3271b00c8"
   },
   "measurement-37c869bd4182cefd60b2fd0e": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "87cc16e1a1c5b761e476bd757e67bde4304540aafa0164353a7ccbe338e9f5d0"
   },
   "measurement-061c3a736975b2aedbab895e": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "7749d608331bfbe2237f504e4c573d349a8724156e171ad813d600c3e9f65438"
   },
   "measurement-8b2d1b0e710185794e1b1d80": {
@@ -1338,44 +1256,38 @@
     "captureSha256": "92ffc9c1e7c129be6cabfa9e394f57af2b7b328e9c64fc1a6b625fb8b7501b51"
   },
   "measurement-50d34074b0bca778823f3573": {
-    "publisher": "Harlequins",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.quins.co.uk/",
     "captureSha256": "c6a65f4547bbeaa1071a90940fa42b556827d1b2ff457b29043a29d90eef3145"
   },
   "measurement-16c7958137d8bbf78ce7e7fb": {
-    "publisher": "Gloucester Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.gloucesterrugby.co.uk/",
     "captureSha256": "7d99cc78ad1ce51a27fdafa06c4181bf2a81297a08b85a13f49b643e656d8ff2"
   },
   "measurement-7003b91e7afda09f0c8152c9": {
-    "publisher": "Exeter Chiefs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.exeterchiefs.co.uk/",
     "captureSha256": "d8c5759d35078cc3f6ee73a14da3a3b1738907b766a21f67c647af92e4b9f8f5"
   },
   "measurement-125d8c2c787365e6119c1d02": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.northamptonsaints.co.uk/",
     "captureSha256": "3d1c4d7d6a06087fd94703c65271b19e251f72a8b7c697824e5b95a2648bff34"
   },
   "measurement-50b9e63c16f34d483b847c00": {
-    "publisher": "Newcastle Red Bulls",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-08",
-    "url": "https://www.newcastleredbulls.com/"
+    "observedOn": "2026-11-08"
   },
   "measurement-43f46544103bf89676fdcda7": {
-    "publisher": "Leicester Tigers",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.leicestertigers.com/",
     "captureSha256": "f1719130329604f55dfdea2f4d8a9fee38cd3370d8686319d9becfed1ff4f48a"
   },
   "measurement-2e572779d068299ad2473fdf": {
@@ -1414,17 +1326,15 @@
     "captureSha256": "ae986f49c89692a601a4dfa4c60b71012cf790bf8eb1259fe0e2dc59f44436cd"
   },
   "measurement-26448a953fee8a1e99ad53f9": {
-    "publisher": "Club URC ospreys",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.ospreysrugby.com/",
     "captureSha256": "cbd1e4df84fe8687b42a93b841f331b94da7186f60843be0bf8beccef54da5cb"
   },
   "measurement-a7441f955c569c5d1de5e9ea": {
-    "publisher": "Club URC ospreys",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.ospreysrugby.com/",
     "captureSha256": "aaded2b48852accd7e5bd69ee2df7023c34a2b90d11a016aaae1f94a3214eeb6"
   },
   "measurement-423865ae9fe91c315e02fcec": {
@@ -1453,10 +1363,9 @@
     "url": "https://scottishrugby.org/"
   },
   "measurement-7119d6eb9a76f6c3780f80dd": {
-    "publisher": "Club URC dragons",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://dragonsrfc.wales/",
     "captureSha256": "8edc514f20e17f19abf94ff94bc10759963f540f02d2a8bf2bf7091cb81bf88b"
   },
   "measurement-0bd80d2984ea86e2e18cd1c9": {
@@ -1466,24 +1375,21 @@
     "url": "https://scottishrugby.org/"
   },
   "measurement-a5fbaa23867dfd81bcd7bb91": {
-    "publisher": "Dublin University Football Club",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-10",
-    "url": "https://www.dufc.ie/",
     "captureSha256": "d59c051216d98c9ed3bf61069dd2d42003a908a29f1c7a888803fd6f49daa214"
   },
   "measurement-a4a68322badcf8ba4fae54d9": {
-    "publisher": "Glasgow Warriors",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-10",
-    "url": "https://glasgowwarriors.org/",
     "captureSha256": "1b5ead796729f4ef15825b7d884b67c815c40bb77d080f5f906e06a9bf99c973"
   },
   "measurement-e44bca885121ae19d7005c6f": {
-    "publisher": "Club URC bulls",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://bullsrugby.co.za/",
     "captureSha256": "66eb65aaa5f6ef4d9634db8c2ccbe0f81152a29425cab514ac1602eb8e865bb8"
   },
   "measurement-376a5f77bd68b76e65d47272": {
@@ -1494,59 +1400,51 @@
     "captureSha256": "6b95874332bf0618781c808e00d46d6300b684797e6d3caa2cffa9fdd7b42d97"
   },
   "measurement-b8fbf750d65e9729d4e7262a": {
-    "publisher": "Club URC ospreys",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.ospreysrugby.com/",
     "captureSha256": "14cee473a2bb849750f2d55b0b26321c7410696821d78de42c74b57badae389e"
   },
   "measurement-add5979fe57841e8ec82f068": {
-    "publisher": "Club URC zebre",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.zebreparma.it/",
     "captureSha256": "8df28def4ca3aa072e5f08255c288bf07b3cd7dce9a73bc5a2ee121c42e561c3"
   },
   "measurement-9d776f0e418d829e4db427c2": {
-    "publisher": "Club URC dragons",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://dragonsrfc.wales/",
     "captureSha256": "7aa93af947e4804a504283596e5387f987096c9bded3f0517d2dd1496466d98a"
   },
   "measurement-e5c0737f697a7b6c82253722": {
-    "publisher": "Club URC dragons",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://dragonsrfc.wales/",
     "captureSha256": "f0d61b5ff6802e0e21c3e95f41980b320619bd963ab9b757f1807edf7c1a2a68"
   },
   "measurement-9e26a9f47e97fd294baf7244": {
-    "publisher": "Club URC benetton",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://benettonrugby.it/",
     "captureSha256": "94dcd687c63dce5d809759839f8bf5d46ef2fc7fddfa0a92ba19cb2fdc948e0a"
   },
   "measurement-b6150484ab4c2ca498683ae1": {
-    "publisher": "Club URC ospreys",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.ospreysrugby.com/",
     "captureSha256": "ba2eba9218e4b91f30fb888c0cc60edd2cba50cb546b4a69a8088cc794bb9e20"
   },
   "measurement-a88ba17f99d44c7c2e04f981": {
-    "publisher": "Club URC zebre",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.zebreparma.it/",
     "captureSha256": "d139bfb1ca9369149ee965419cb8225608367ac082aea2a2b5c1ffb2a1d712c2"
   },
   "measurement-87ce86b656aed649eb0c5fd8": {
-    "publisher": "Club URC cardiff",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-08",
-    "url": "https://www.cardiffrugby.wales/",
     "captureSha256": "aa64f10d084ddb241ac53215230f582314dfe10fb31b72e685ac96965dbc7080"
   },
   "measurement-24c99d7e8582e68eead3043d": {
@@ -1640,10 +1538,9 @@
     "captureSha256": "99943c6557465aad76ffdd7d3395dff8ab2979722ccc2449226a00f0fd5a32b6"
   },
   "measurement-273729f6aa690a53aa5bb3cd": {
-    "publisher": "Zebre Parma",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-10",
-    "url": "https://www.zebreparma.it/",
     "captureSha256": "a140a45654bba9a7e84f05cc3fc47b4ad49118a0ae8f427735e51e27356a9da5"
   },
   "measurement-174d54aad750840e78f4a8d8": {
@@ -1682,24 +1579,21 @@
     "captureSha256": "f8ceeb9d64cedd9a7f90a46efc2897c1252196b640ca48e8e70dbd6b595e37d7"
   },
   "measurement-2c63023eca7c58ace3ae0c3c": {
-    "publisher": "Toyota Industries Shuttles Aichi",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-09",
-    "url": "https://shuttles-aichi.com/",
     "captureSha256": "2af91f6a7ac74c556fbc205a28f4d76a054cf387dbc11c60ff1b6df67302d7f5"
   },
   "measurement-3b462320f3a156c1e5e3e8b3": {
-    "publisher": "Hanazono Kintetsu Liners",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-09",
-    "url": "https://hanazono-liners.jp/",
     "captureSha256": "7614070daed6ed2f9cf09f40949016da1a29cdd7f41dfad12c8c1a5e3e2aeb21"
   },
   "measurement-811113475c4759d720283711": {
-    "publisher": "Toyota Industries Shuttles Aichi",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-09",
-    "url": "https://shuttles-aichi.com/",
     "captureSha256": "96dad5acffdcba2082b5875daf2d9364f2f81e4c9e0a9112a44c17f0cbf21c82"
   },
   "measurement-55c2303f51efd0f31d101166": {
@@ -1717,10 +1611,9 @@
     "captureSha256": "22ee0b8126c82b6828f4209890ee63f847d15bafd9385ffe9362d180caeb4f75"
   },
   "measurement-1d426aeeb7e0b1b3ff09d2b2": {
-    "publisher": "Toyota Industries Shuttles Aichi",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-09",
-    "url": "https://shuttles-aichi.com/",
     "captureSha256": "d02aa65cd282ac3fb19008798407bcb3550fb83419d6a93ff026284f47c5ef0f"
   },
   "measurement-d4891821853a9301c06753e4": {
@@ -1820,10 +1713,9 @@
     "url": "https://qld.rugby/"
   },
   "measurement-1b19e775f16bcdb483ed36df": {
-    "publisher": "Queensland Reds",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://reds.rugby/"
+    "observedOn": "2026-11-10"
   },
   "measurement-beff2c0c67bc1bd3c1049b42": {
     "publisher": "It’s Rugby",
@@ -1859,10 +1751,9 @@
     "captureSha256": "8994b12e8cb8d3a3192ef859785718901adf9e36ed1ac5258c85e97146a4d46a"
   },
   "measurement-f81b8c505da6740b41895666": {
-    "publisher": "ACT Brumbies",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://brumbies.rugby/"
+    "observedOn": "2026-11-10"
   },
   "measurement-a20728cedd4d8b87cd61c66b": {
     "publisher": "Japan Rugby Football Union",
@@ -1927,19 +1818,17 @@
     "captureSha256": "d90d6e225854dcafec5adaa3eb6961eef85a9aed224ffa8764284b292d5ebb2f"
   },
   "measurement-a2978e564e7cde1d9f9ad260": {
-    "publisher": "Queensland Reds",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://reds.rugby/"
+    "observedOn": "2026-11-10"
   },
   "measurement-b453aaf511c2ed0df951897a": {
-    "publisher": "Queensland Reds",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://reds.rugby/"
+    "observedOn": "2026-11-10"
   },
   "measurement-11e02e5c19b8a1b616c084c3": {
-    "publisher": "Rugby Australia / NSW Waratahs",
+    "publisher": "Rugby Australia",
     "scope": "club-profile",
     "observedOn": "2026-11-10",
     "url": "https://www.rugby.com.au/",
@@ -1958,10 +1847,9 @@
     "url": "https://nsw.rugby/"
   },
   "measurement-436c0168cacb5581c8c47591": {
-    "publisher": "Sydney Roosters",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-10",
-    "url": "https://www.roosters.com.au/",
     "captureSha256": "bb4340c87fd9ed265dc0d21f57a999ebc74422fb11a67392513fb4ec40ee3cfe"
   },
   "measurement-3f3b4b358c2cb968fb70723b": {
@@ -1972,10 +1860,9 @@
     "captureSha256": "8900fcf046cdf1dc6da3f4bd38920d2a01f06549c90dafaaa71151832d72e87d"
   },
   "measurement-0b97d3fc072deac394d50461": {
-    "publisher": "Northampton Saints",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.northamptonsaints.co.uk/"
+    "observedOn": "2026-11-10"
   },
   "measurement-8dd37a6b69465da98c416632": {
     "publisher": "Ultimate Rugby",
@@ -2008,10 +1895,9 @@
     "url": "https://itsrugby.es/"
   },
   "measurement-23067f22025f1278b307b451": {
-    "publisher": "Kobelco Kobe Steelers",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.kobesteelers.com/"
+    "observedOn": "2026-11-10"
   },
   "measurement-0aa8424512d9b88193a4952e": {
     "publisher": "It's Rugby",
@@ -2038,10 +1924,9 @@
     "url": "https://www.rugbypass.com/"
   },
   "measurement-49dec55c32a6c332e683a442": {
-    "publisher": "Glasgow Warriors",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
-    "observedOn": "2026-11-10",
-    "url": "https://www.glasgowwarriors.com/"
+    "observedOn": "2026-11-10"
   },
   "measurement-2d5461791f35386ac9909e2e": {
     "publisher": "Japan Rugby Football Union",
@@ -2087,10 +1972,9 @@
     "url": "https://itsrugby.fr/"
   },
   "measurement-6aaf4da2de7eb4b7b879bab1": {
-    "publisher": "Toyota Cheetahs",
+    "publisher": "Site officiel d'un club",
     "scope": "club-profile",
     "observedOn": "2026-11-10",
-    "url": "https://www.fscheetahs.co.za/",
     "captureSha256": "48b655274571b733275cab804846154d95dbf1f46e62141dad0a1982137e1c09"
   },
   "measurement-5223bd96e673cbba397c1b66": {
@@ -2101,28 +1985,24 @@
     "captureSha256": "a4d95d33f0c36c51a1d668c5952577fc1a0febbc05c477a1da2b20716d50a394"
   },
   "measurement-442213419aeed9bb14b6c333": {
-    "publisher": "Dragons RFC",
+    "publisher": "Site officiel d'un club",
     "scope": "national-xv",
-    "observedOn": "2026-11-10",
-    "url": "https://dragonsrfc.wales/"
+    "observedOn": "2026-11-10"
   },
   "measurement-ea18a49261e0f30e27d61a9d": {
-    "publisher": "Scarlets Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "national-xv",
-    "observedOn": "2026-11-10",
-    "url": "https://www.scarlets.wales/"
+    "observedOn": "2026-11-10"
   },
   "measurement-8554e8b01fcc2b7a91ee4679": {
-    "publisher": "Dragons RFC",
+    "publisher": "Site officiel d'un club",
     "scope": "national-xv",
-    "observedOn": "2026-11-10",
-    "url": "https://dragonsrfc.wales/"
+    "observedOn": "2026-11-10"
   },
   "measurement-507b1b27bad2866c91a044ba": {
-    "publisher": "Cardiff Rugby",
+    "publisher": "Site officiel d'un club",
     "scope": "national-xv",
-    "observedOn": "2026-11-10",
-    "url": "https://www.cardiffrugby.wales/"
+    "observedOn": "2026-11-10"
   },
   "measurement-ab2ae98d3ed2989333dd22ce": {
     "publisher": "SA Rugby",

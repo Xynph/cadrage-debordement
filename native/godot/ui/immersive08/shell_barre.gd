@@ -285,10 +285,12 @@ static func _page_caption(app: Control) -> String:
 	if app.route == "Recrutement" and FichePage.actuelle(app).is_empty() and app.management_ui.get("market") is Dictionary:
 		if int(app.management_ui.market.get("immersive_tab", 0)) == Recruitment.Joker.ONGLET and Recruitment.Joker.disponible(app.model): return "Joker médical"
 		return str(Recruitment.TABS[clampi(int(app.management_ui.market.get("immersive_tab", 0)), 0, Recruitment.TABS.size() - 1)])
-	# Tactique : le fil d'Ariane dit l'onglet courant (Consignes, Phases arrêtées, Entraînement).
-	if app.route == "Composition" and int(app.management_ui.get("tactique_onglet", 0)) in [1, 2, 4]: return str(["", "Consignes", "Phases arrêtées", "", "Entraînement"][int(app.management_ui.tactique_onglet)])
+	# Tactique : le fil d'Ariane dit l'onglet courant (Consignes, Phases arrêtées, Entraînement, Finisseurs).
+	if app.route == "Composition" and int(app.management_ui.get("tactique_onglet", 0)) in [1, 2, 4, 5]: return str(["", "Consignes", "Phases arrêtées", "", "Entraînement", "Finisseurs"][int(app.management_ui.tactique_onglet)])
 	if app.route == Comparateur.ROUTE: return Comparateur.caption(app)
 	if app.route == EuropePage.ROUTE: return "Préparer l’Europe"
+	if app.route == "Réception" and app.management_ui.get("tirage") is Dictionary: return "Tirage"
+	if app.route == "Doublon": return load("res://ui/immersive08/doublon_page.gd").caption(app)
 	if Shell._is_training(app): return "Entraînement"
 	if app.route == "Recherche":
 		var query := str(app.management_ui.get("search_query", "")).strip_edges()
@@ -298,7 +300,7 @@ static func _page_caption(app: Control) -> String:
 		var onglet := int(app.management_ui.roster.get("immersive_tab", 0))
 		# Chargé ici et non en tête : la page Effectif dépend elle-même de la coque.
 		var vues: Array = load("res://ui/immersive08/squad_socle.gd").VUES
-		if onglet > 0: return str(vues[clampi(onglet, 0, vues.size() - 1)])
+		if onglet > 0: return str(vues[onglet]) if onglet < vues.size() else "Prêts"
 	return {"Effectif":"Vue d'ensemble","Composition":"Composition", "Classements":"Classements", "Réception":"Courrier"}.get(app.route, app.route)
 
 static func _crumbs_width(crumbs: Array) -> float:
@@ -456,6 +458,8 @@ static func sync_continue(app: Control) -> void:
 	# Courrier obligatoire en attente : Continuer devient le bouton ROUGE « ACTION À FAIRE » (ui/action_obligatoire.gd).
 	var actions: Array = app.actions_obligatoires() if app.has_method("actions_obligatoires") else []
 	var rouge := not actions.is_empty()
+	# Imprévu en attente : sa fenêtre s'ouvre d'elle-même (avance, chargement, retour du moteur).
+	if rouge and str(actions[0].get("type", "")) == "imprevu": load("res://ui/imprevu_fenetre.gd").ouvrir.call_deferred(app)
 	# TRAITEMENT pendant l'avance, MESSAGES quand des courriers de l'avance restent à lire (ui/barre_temps.gd) ; le rouge prime.
 	var etat: String = Temps.etat(app, rouge)
 	if etat == "traitement": label.text = "TRAITEMENT"

@@ -22,9 +22,18 @@ for (const taille of tailles) {
     try {
       // Carrière Monde (club 102, veille de match) préparée par le vrai moteur : trois offres reçues pour nos joueurs et le courrier de l'une d'elles.
       let attendu;
-      const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true });
+      let jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true });
       try {
         let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
+        // Au club 102, les joueurs visés ici refusent de venir (vedettes-petits-clubs.cjs). Godot relance son propre moteur : la
+        // règle ne s'y neutralise pas, notre effectif est donc relevé de 6 points pour que ces mêmes joueurs acceptent, puis le
+        // moteur est rouvert (le marché entre clubs est gardé en mémoire).
+        jeu.bridge.vm.run('for(const p of club().players){p.rating=Math.min(95,p.rating+6);if(p.dev.potential<p.rating)p.dev.potential=p.rating;}');
+        jeu.call('save');
+        jeu.fermer();
+        jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true });
+        m = jeu.regler(jeu.call('snapshot'));
+        assert.ok(m.clubLife.interclubMarket.candidates.some(c => c.id === 'lnr:11251' && c.available), 'le joueur à acheter accepte de venir');
         const lire = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
         // accord du directeur, 04/12
         const plafond = p => lire(`calIndemnite(player('${p.id}'), 1e9)`);
@@ -55,6 +64,7 @@ for (const taille of tailles) {
         if (second) jeu.bridge.vm.run(`(()=>{const a=agentJoueurId('${second.id}');if(!S.tonAgent||S.tonAgent.version!==2)S.tonAgent={version:2,tons:{},relations:{}};if(a)S.tonAgent.relations[a]=-10;})()`);
         jeu.call('save');
         m = jeu.call('snapshot');
+        assert.ok(m.market.filter(p => p.available && p.salary >= 2000).length >= 3, 'trois joueurs libres approchables');
         attendu = { offres: m.sales.offers.map(o => ({ id: o.id, fee: o.fee, buyer: o.buyer, playerId: o.playerId })) };
         assert.equal(attendu.offres.length, 3);
         assert.deepEqual(m.sales.offers.find(o => o.id === 'godot-offre').counter.availablePercents, [5, 10, 15]);

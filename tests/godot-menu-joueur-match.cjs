@@ -17,6 +17,9 @@ const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-menu-joueur-match-')
   let model = call('new_career', {mode: 'world-champ', club: 0});
   for (let day = 0; day < 120; day++) { model = settleClubMeetings(model, call); if (model.meta.calendarCadence?.matchReady) break; model = call('advance_day', {fromDate: model.meta.calendarToday}); }
   model = settleClubMeetings(model, call); model = call('auto_lineup'); if (!model.selection?.valid) call('promote_cover', {confirmed: true});
+  // Aucune vague de finisseurs préparée : le seul remplacement du match est celui que le test demande par la fenêtre
+  // Équipe (une vague automatique au même arrêt remplacerait sa carte sortant / entrant par la sienne).
+  call('finisseurs_plan', {plan: 'base', vagues: []});
   fs.writeFileSync(path.join(directory, 'monde.json'), call('export').meta.exportText);
   bridge.close?.(); fs.rmSync(dataDir, {recursive: true, force: true});
 }

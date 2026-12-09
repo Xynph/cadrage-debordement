@@ -190,6 +190,9 @@ func run() -> void:
 	await essayer("événement du match", "MatchFenetreFait", "direct-2d-fenetre-fait-2560", func(): fait.gui_input.emit(clic), fait != null, view)
 	# Le bandeau du score est commun au temps fort 3D : une capture en plein temps fort (match relancé).
 	if OS.get_environment("CD_PLANCHE_TEMPS_FORT") == "1":
+		# La 3D est coupée dans le jeu (native/godot/match_3d.gd) : réactivée pour cette seule capture.
+		OS.set_environment("CD_MATCH_3D", "1")
+		view.regie.choisir_niveau("cles")
 		if app.model.live.get("paused", false): await command("pause", {"paused": false})
 		if await until(func(): return view.regie.etat == view.regie.JEU, 120000):
 			await settle(20)

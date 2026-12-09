@@ -48,8 +48,8 @@ test('Terrain neutre : ni « à domicile » ni « sur le terrain de »', () => {
 });
 
 test('Club hors base : le nom gardé à la blessure remplace « l’adversaire »', () => {
-  const inconnu = { injuryOrigin: match({ opp: 'hors-base:12', oppName: 'Benetton Trévise' }), injuryCause: 'match', injuryDate: D };
-  assert.match(mail.blessures.cause(inconnu, [], name, D), /à domicile contre Benetton Trévise \(31-38/);
+  const inconnu = { injuryOrigin: match({ opp: 'hors-base:12', oppName: 'Trévise Sile XV' }), injuryCause: 'match', injuryDate: D };
+  assert.match(mail.blessures.cause(inconnu, [], name, D), /à domicile contre Trévise Sile XV \(31-38/);
   // Ni identifiant connu ni nom gardé : le résultat archivé de la même rencontre nomme l’adversaire.
   const archive = [{ date: '2026-10-18', fixtureId: 'champions:2026:league:1:0:2', opp: 7, home: true, us: 31, them: 38 }];
   const sansNom = { injuryOrigin: match({ opp: 'hors-base:12', oppName: null }), injuryCause: 'match', injuryDate: D };

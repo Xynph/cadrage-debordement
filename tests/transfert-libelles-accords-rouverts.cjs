@@ -49,6 +49,8 @@ test('Libellés du contrat et du budget en rouvrant les accords conclus', async 
   try {
     creer(jeu);
     const lire = expression => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + expression + ')'));
+    // La recrue visée refuserait ce club (vedettes-petits-clubs.cjs) ; hors sujet, neutralisé.
+    jeu.bridge.vm.run("vedetteRefus = () => ''");
     const cible = lire(`(() => {
       club().cash = 3e7;
       budgetTransfertsEtat(true).enveloppe = 8e6;

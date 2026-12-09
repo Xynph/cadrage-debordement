@@ -7,7 +7,7 @@ set -uo pipefail
 REPO="${GITHUB_REPOSITORY:?}"
 ESSAI="${ESSAI:-false}"
 log() { echo "[relance-delai] $*"; }
-# Marques d'un délai : suite coupée (timeout code 124), étape coupée à 45 min, délai interne de la VM du moteur.
+# Marques d'un délai : suite coupée (timeout code 124), étape coupée à sa limite, délai interne de la VM du moteur.
 DELAI='ECHEC \(124\)|code 124|has timed out after|Script execution timed out|ETIMEDOUT'
 
 if (( ATTEMPT > 1 )); then log "déjà relancé (tentative $ATTEMPT) : rien à faire"; exit 0; fi

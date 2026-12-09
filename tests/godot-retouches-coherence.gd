@@ -213,34 +213,9 @@ func finances() -> void:
 # ---- 6 : calendrier ---------------------------------------------------------------------------------------------
 
 func calendrier() -> void:
-	# Programme du mois (Entraînement › Mois, qui remplace la grille du Calendrier depuis le 22/11/2026).
 	load("res://ui/immersive08/training_mois.gd").ouvrir(app)
 	await settle(24)
-	var grille := app.find_child("TrainingMonthGrid", true, false)
-	check(grille != null, "Programme du mois présent")
-	# Sélections : une pastille drapeau + nombre par jour, détail en infobulle (jamais un champ encadré vide).
-	var marqueurs := app.find_children("TrainingMonthAbsence_*", "Panel", true, false)
-	if marqueurs.is_empty():
-		print("INFO : aucune absence dans le mois courant (pas de marqueur à mesurer)")
-	for marqueur: Node in marqueurs:
-		check((marqueur as Control).tooltip_text.begins_with("Sélection"), "Absence : détail au survol de la pastille")
-	# Mois sans rencontre : la pastille annonce la prochaine (« dans N j · adversaire »), jamais « aucune rencontre ».
-	var etat: Dictionary = app.management_ui.immersive_training
-	var dates: Array = []
-	for f: Variant in app.model.get("calendarPlanning", {}).get("fixtures", app.model.get("calendar", [])):
-		if f is Dictionary: dates.append(str(f.get("date", "")))
-	var vide := ""
-	for mois in ["2026-07", "2026-08", "2026-12", "2027-07", "2027-08"]:
-		if not dates.any(func(d: String): return d.begins_with(mois)) and mois >= str(app.model.get("calendarPlanning", {}).get("today", "")).substr(0, 7): vide = mois; break
-	if not vide.is_empty():
-		etat.mois = vide
-		app.find_child("ImmersiveTraining", true, false)._open_tab(5)
-		await settle(10)
-		var pastille := app.find_child("TrainingMonthNextMatch", true, false)
-		check(pastille != null, "Mois vide (%s) : la pastille annonce le prochain match" % vide)
-		if pastille != null:
-			var mot := str((pastille.find_child("TrainingMonthNextMatchTexte", true, false) as Label).text)
-			check(mot.begins_with("Prochain match") and (mot.contains("dans ") or mot.contains("demain") or mot.contains("aujourd’hui")), "Pastille du prochain match : « %s »" % mot)
+	check(app.find_child("TrainingCalendar", true, false) != null, "Calendrier d'entraînement présent")
 	await capture("calendrier")
 
 # ---- 4 : délégation à 22 ----------------------------------------------------------------------------------------

@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const { compressChampBeforeImport } = require('./save-compression.cjs');
-const LIMITS = Object.freeze({ entries: 8, bytes: 256 * 1024 * 1024, profile: 64 * 1024 * 1024, save: 24 * 1024 * 1024 + 512, manifest: 4096, adaptations: 8 });
+// bytes : place des 8 copies ordinaires (environ 46 à 60 Mio chacune) ; adaptationBytes : réserve à part des secours d'adaptation.
+const LIMITS = Object.freeze({ entries: 8, bytes: 512 * 1024 * 1024, profile: 64 * 1024 * 1024, save: 24 * 1024 * 1024 + 512, manifest: 4096, adaptations: 8, adaptationBytes: 256 * 1024 * 1024 });
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const ADAPTATION_ID = /^adaptation-[0-9a-f]{64}$/;
 const LEGACY_ADAPTATION = /^donnees-avant-(adaptation-[0-9a-f]{64})\.json$/;
@@ -255,7 +256,7 @@ function createStore(dataDir) {
       else entries.push(legacyEntry(id, stat));
     }
     entries.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || a.id.localeCompare(b.id));
-    // Les secours d'adaptation ont leur propre réserve, bornée : le quota ordinaire (8 copies, 256 Mio)
+    // Les secours d'adaptation ont leur propre réserve, bornée : le quota ordinaire (LIMITS.entries, LIMITS.bytes)
     // reste celui des imports, nouvelles carrières et restaurations.
     const ordinary = entries.filter(entry => entry.reason !== 'adaptation-reprise');
     const quotaBytes = ordinary.reduce((total, entry) => total + entry.bytes, 0);
@@ -285,6 +286,28 @@ function createStore(dataDir) {
     if (entry.legacy) return { ...entry, ...readLegacy(id) };
     return { ...entry, text: JSON.stringify(verifyFiles(entry, location(id))) };
   }
+  // Document de reprise écrit dans carriere.json.
+  function replaySave(text, seed, clock) {
+    if (Buffer.byteLength(text,'utf8') > LIMITS.save-512) refusal('la copie dépasserait sa taille maximale ; remplacement annulé.');
+    const document=JSON.parse(text);if(Object.hasOwn(document,'exportedAt'))document.exportedAt=new Date(clock).toISOString();document.nativeReplay={seed,clock};
+    const save=Buffer.from(JSON.stringify(document),'utf8');
+    if(save.length>LIMITS.save)refusal('état de reprise trop volumineux.');
+    return { save, saveHash: digest(save) };
+  }
+  // Descriptif d'une copie : sa taille ne dépend ni de l'identifiant ni de la date tirés au moment d'écrire.
+  const manifestOf = ({ id, createdAt, reason, club, season, round, seed, clock, profileHash, saveHash }) =>
+    ({ version: 1, id, createdAt, reason, club, season, round, seed, clock, profileHash, saveHash });
+  // Lecture seule : octets que la copie ordinaire de la carrière ouverte prendrait dans le quota, et
+  // si une copie identique existe déjà (checkpoint la réutilise sans rien ajouter).
+  function measure({ profile, text, reason, club, season, round, replaySeed, replayClock }) {
+    const parsed = JSON.parse(profile);
+    const seed = replaySeed ?? parsed.seed, clock = replayClock ?? parsed.clock;
+    const profileHash = digest(profile);
+    const { save, saveHash } = replaySave(text, seed, clock);
+    const manifest = Buffer.from(JSON.stringify(manifestOf({ id: randomUUID(), createdAt: new Date().toISOString(), reason, club, season, round, seed, clock, profileHash, saveHash })), 'utf8');
+    const reused = scan().entries.some(entry => entry.available && entry.profileHash === profileHash && entry.saveHash === saveHash && entry.reason === reason);
+    return { bytes: profile.length + save.length + manifest.length, reused };
+  }
   function checkpoint({ profile, text, reason, club, season, round, replaySeed, replayClock }) {
     if (!Buffer.isBuffer(profile)) refusal('profil original requis.');
     if (profile.length > LIMITS.profile) refusal('la copie dépasserait sa taille maximale ; remplacement annulé.');
@@ -305,27 +328,23 @@ function createStore(dataDir) {
     // Réserve des secours pleine : la carrière est publiée sans nouveau secours ; les copies existantes restent.
     if (adaptation && !previous && state.adaptationEntries >= LIMITS.adaptations) return null;
     if (adaptation && typeof text === 'function') text = text();
-    if (Buffer.byteLength(text,'utf8') > LIMITS.save-512) refusal('la copie dépasserait sa taille maximale ; remplacement annulé.');
-    const document=JSON.parse(text);if(Object.hasOwn(document,'exportedAt'))document.exportedAt=new Date(clock).toISOString();document.nativeReplay={seed,clock};
-    const save=Buffer.from(JSON.stringify(document),'utf8');
-    if(save.length>LIMITS.save)refusal('état de reprise trop volumineux.');
-    const saveHash = digest(save);
+    const { save, saveHash } = replaySave(text, seed, clock);
     // A failed replacement can be retried without accumulating the same backup.
     const existing = !adaptation && state.entries.find(entry => entry.available && entry.profileHash === profileHash && entry.saveHash === saveHash && entry.reason === reason);
     if (existing) { load(existing.id); return existing; }
     const token = randomUUID();
     const id = previous ? previous.id : adaptation ? adaptationId : token;
-    const meta = { version: 1, id, createdAt: new Date().toISOString(), reason, club, season, round,
-      seed, clock, profileHash, saveHash };
+    const meta = manifestOf({ id, createdAt: new Date().toISOString(), reason, club, season, round,
+      seed, clock, profileHash, saveHash });
     if (adaptation) Object.assign(meta, { profileBytes: profile.length, saveBytes: save.length });
     const manifest = Buffer.from(JSON.stringify(meta), 'utf8');
     const bytes = profile.length + save.length + manifest.length;
     if (manifest.length > LIMITS.manifest) refusal('descriptif trop volumineux.');
     // L'adaptation d'un original lisible va dans sa réserve, hors du quota ordinaire ;
     // les remplacements ordinaires restent soumis au quota, comme avant les secours.
-    if (adaptation && !previous && state.adaptationBytes + bytes > LIMITS.bytes) return null;
+    if (adaptation && !previous && state.adaptationBytes + bytes > LIMITS.adaptationBytes) return null;
     if (!adaptation && (state.quotaEntries >= LIMITS.entries || state.quotaBytes + bytes > LIMITS.bytes))
-      refusal('limite atteinte (8 copies ou 256 Mio). Supprime explicitement une copie dans « Copies de sécurité », puis réessaie.');
+      refusal(`limite atteinte (${LIMITS.entries} copies ou ${LIMITS.bytes / (1024 * 1024)} Mio). Supprime explicitement une copie dans « Copies de sécurité », puis réessaie.`);
     ensure(true);
     const temporary = path.join(root, '.preparation-' + token), target = path.join(root, id);
     const displaced = previous && !previous.legacy ? path.join(root, '.preparation-' + randomUUID()) : null;
@@ -402,6 +421,6 @@ function createStore(dataDir) {
     }
     return removed;
   }
-  return { project, load, checkpoint, remove, purge, readProfile: (file, hash) => read(file, LIMITS.profile, true, hash) };
+  return { project, load, measure, checkpoint, remove, purge, readProfile: (file, hash) => read(file, LIMITS.profile, true, hash) };
 }
 module.exports = { createStore, LIMITS, checkProfileSize };

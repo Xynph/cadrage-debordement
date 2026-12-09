@@ -1,59 +1,12 @@
 extends RefCounted
-## Finances › Trésorerie : courbe des mouvements, catégories, pagination et journal des flux.
+## Finances : catégories, pagination et journal des mouvements (Transferts) ; la Trésorerie est dans finance_tresorerie.gd.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
-const P = preload("res://ui/immersive08/projection.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
-const Link = preload("res://ui/entity_link.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
-const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const F = preload("res://ui/immersive08/finance_canvas.gd")
-const Traces = preload("res://ui/immersive08/finance_traces.gd")
 const Brique = preload("res://ui/immersive08/finance_briques.gd")
-
-static func _chart(app: Control, card: Panel, ledger: Array, largeur: float) -> void:
-	var recent := ledger.slice(0,12)
-	var graph := Traces.LedgerPlot.new()
-	graph.name = "FinanceLedgerPlot"
-	graph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	graph.trait_club = Charte.VERT_CLAIR
-	graph.set_operations(recent)
-	card.add_child(graph)
-	var haut := 84.0
-	var hauteur := card.size.y / maxf(C.density, .01) - 150.0
-	D.place(graph, Rect2(150, haut, largeur - 190, hauteur))
-	if not recent.is_empty():
-		for valeur: float in graph.graduations():
-			var y := haut + hauteur * (graph.maximum - valeur) / (graph.maximum - graph.minimum)
-			Brique._texte(card, 134, y + 6, "0 €" if is_zero_approx(valeur) else U.amount(valeur), 16, Charte.IVOIRE_2, 110, HORIZONTAL_ALIGNMENT_RIGHT)
-	var pas := (largeur - 190) / 12.0
-	for i in recent.size():
-		var x := 150.0 + (largeur - 190) - pas * (i + .5)
-		var locator := F.ledger_locator(ledger,i)
-		if not locator.is_empty():
-			var link := Button.new()
-			link.name = "FinanceChartOperation_" + str(i)
-			link.flat = true
-			link.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
-			link.add_theme_stylebox_override("hover",Brique._style(Color(Charte.IVOIRE,.08),Charte.IVOIRE_2,2))
-			link.add_theme_stylebox_override("focus",Brique._style(Color.TRANSPARENT,Charte.IVOIRE,2))
-			link.set_meta("ledger_index",i)
-			var caption := "Mouvement %s · %s · %s" % ["le plus récent" if i == 0 else "n° %d en remontant" % (i+1),titre_affiche(str(recent[i].title)),G.euros(recent[i].amount)]
-			Link.bind(link,app,{"kind":"finance","id":locator},caption)
-			card.add_child(link)
-			D.place(link,Rect2(x-pas*.5,haut,pas,hauteur))
-	# Légende : forme et mot (série « nous » en trait du club, entrées pleines, sorties hachurées).
-	var trait_legende := Brique._bloc(card, Rect2(480, 28, 30, 5), Charte.VERT_CLAIR)
-	trait_legende.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Brique._texte(card, 520, 38, "Solde cumulé de ces mouvements", 16, Charte.IVOIRE, 440)
-	Brique._hachure_legende(card, 980, 24, true)
-	Brique._texte(card, 1008, 38, "Entrées", 16, Charte.IVOIRE, 130)
-	Brique._hachure_legende(card, 1150, 24, false)
-	Brique._texte(card, 1178, 38, "Sorties (hachurées)", 16, Charte.IVOIRE, 300)
-	Pieces.info(card, largeur - 46, 18, "Du plus ancien au plus récent · un clic sur un mouvement ouvre son détail", "FinanceChartInfo")
-	if recent.is_empty():
-		Brique._titre(card, largeur * .5, 190, "Le premier mouvement reste à venir", 36, Charte.IVOIRE, 900, HORIZONTAL_ALIGNMENT_CENTER)
 
 # Titre affiché d'une écriture : le journal garde le texte écrit à l'époque (rejeu à l'identique) ; seul l'affichage change.
 # Le dernier segment est reconnu par son empreinte, pour que le texte d'origine n'apparaisse pas dans le dépôt.
@@ -164,40 +117,6 @@ static func _ledger(card: Panel, app: Control, ledger: Array, limit: int, key: S
 		Brique._texte(card, droite_entrees, y + 22, "+"+G.euros(amount) if amount > 0 else G.euros(amount) if amount == 0 else "—", 18, Charte.GAIN if amount > 0 else Charte.IVOIRE_3, 190, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Brique._texte(card, droite_sorties, y + 22, "−"+G.euros(absf(amount)) if amount < 0 else "—", 18, Charte.PERTE if amount < 0 else Charte.IVOIRE_3, 190, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-## Courbe à gauche, totaux et prévision à droite, journal sur toute la largeur (sans la colonne répétée d'avant le 07/12).
+## Onglet Trésorerie (maquette « courbe de la saison »).
 static func _cash(app: Control, canvas: Control, zone: Rect2, ledger: Array, v: Dictionary) -> void:
-	var x := zone.position.x
-	var courbe_w := 1612.0
-	_chart(app, Brique._panneau(canvas, Rect2(x, zone.position.y, courbe_w, 440), "Solde et mouvements", "FinanceChart"), ledger, courbe_w)
-	var incoming := 0.0
-	var outgoing := 0.0
-	for entry: Dictionary in ledger:
-		var amount := float(entry.get("amount",0))
-		incoming += maxf(0.0,amount)
-		outgoing += maxf(0.0,-amount)
-	var droite := zone.size.x - courbe_w - 16.0
-	var totals := Brique._panneau(canvas, Rect2(x + courbe_w + 16.0, zone.position.y, droite, 440), "", "FinanceJournalTotals")
-	var net := incoming - outgoing
-	var details := [["Entrées enregistrées", "+" + G.euros(incoming) if incoming > 0.0 else G.euros(0), Charte.GAIN if incoming > 0.0 else Charte.IVOIRE],
-		["Sorties enregistrées", "−" + G.euros(outgoing) if outgoing > 0.0 else G.euros(0), Charte.PERTE if outgoing > 0.0 else Charte.IVOIRE],
-		["Solde net des mouvements", ("+" if net > 0 else "") + G.euros(net).replace("-", "−"), Charte.GAIN if net > 0.0 else Charte.PERTE if net < 0.0 else Charte.IVOIRE]]
-	for i in details.size():
-		# Chaque total est cliquable : il ouvre le Budget (recettes et charges de la saison).
-		var total_lien := Brique._zone(totals, Rect2(6, 6 + i * 120.0, droite - 12, 114), func(): F._ouvrir_onglet(app, "budget"), "FinanceTotalLink" + str(i), "Ouvrir · Budget : recettes et charges prévues de la saison")
-		F._lier(app, total_lien, F._onglet_cible("budget"), "Ouvrir · Budget")
-		Brique._etiquette(totals, 24, 42 + i * 120.0, details[i][0], droite - 48).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._titre(totals, 24, 96 + i * 120.0, details[i][1], 44, details[i][2], droite - 48).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Prévision de fin de saison et marge de la semaine : elles étaient dans la colonne de gauche.
-	var px := 24.0
-	var prevue: Variant = v.get("forecast")
-	if prevue != null:
-		px += Pieces.pastille(totals, px, 386, "Fin de saison %s" % U.amount(prevue), "calendar", "FinanceProjectionEnd", "", Pieces.ROUGE if float(prevue) < 0.0 else Pieces.VERT, Charte.PANNEAU_3, func(): F._vers(app, "budget")) + 10.0
-	var marge: Variant = v.get("margin")
-	if marge != null:
-		var texte_marge := ("▲ +" if float(marge) > 0.0 else "▼ " if float(marge) < 0.0 else "") + U.amount(marge) + " / sem."
-		Pieces.pastille(totals, px, 386, texte_marge, "", "FinanceMarginWeek", "", Pieces.ROUGE if float(marge) < 0.0 else Pieces.VERT, Charte.PANNEAU_3, func(): F._vers(app, "budget"))
-	var journal := Brique._panneau(canvas, Rect2(x, zone.position.y + 456, zone.size.x, 100 + F.LEDGER_PAGE * 33 + 14), "Journal des flux", "FinanceLedger")
-	var texte_mouvements := P.plural(ledger.size(), "mouvement conservé", "mouvements conservés")
-	var largeur_mouvements := Pieces.pastille(journal, 290, 10, texte_mouvements, "", "FinanceLedgerCount")
-	Pieces.info(journal, 290 + largeur_mouvements + 8, 14, "Un clic sur une ligne ouvre l'écran qui l'explique · le journal ne se confond pas avec la trésorerie du club.", "FinanceLedgerInfo")
-	_ledger(journal, app, ledger, F.LEDGER_PAGE, "cash", zone.size.x)
+	load("res://ui/immersive08/finance_tresorerie.gd").construire(app, canvas, zone, ledger, v)

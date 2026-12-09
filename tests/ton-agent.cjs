@@ -118,6 +118,9 @@ test('Joueur libre en affaire : pas de double écart de l’agent (demande et mi
   const lire = code => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + code + ')'));
   try {
     const model = creer(jeu);
+    // Joueurs libres chers : au club 102 ils refusent tous de venir (vedettes-petits-clubs.cjs) ; hors sujet ici, neutralisé.
+    jeu.bridge.vm.run("vedetteRefus=()=>''");
+    model.market = jeu.call('snapshot').market;
     jeu.bridge.vm.run('S.budgetTransferts.enveloppe=8e6;club().cash=3e7');jeu.call('save');
     const plancher = lire("typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():1000");
     // Pistes où l'écart de l'agent ne s'annule pas : un double comptage changerait la demande ET le minimum.

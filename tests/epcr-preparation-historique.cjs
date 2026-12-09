@@ -32,16 +32,12 @@ function reconstruire(brouillon, projection) {
     app: { management_ui: dictionnaire({ europe: dictionnaire(brouillon) }) },
     data: dictionnaire(projection),
     etat: dictionnaire(brouillon),
-    str: String,
   };
   const rejouer = (expression) => runInNewContext('(' + expression
-    .replace(/(data\.get\("[^"]+", ""\)) if data is Dictionary else ""/g, '(data !== null ? $1 : "")')
     .replaceAll('not ', '!')
     .replaceAll(' or ', ' || ') + ')', donnees);
   const etat = rejouer(garde) ? rejouer(initialisation) : brouillon;
-  assert.match(construction, /preview = \(etat\.preview if not etat\.preview\.is_empty\(\) else/);
-  const preview = Object.keys(etat.preview).length ? etat.preview : projection;
-  return { season: preview.season, competitionId: preview.competitionId, supported: preview.supported, result: etat.result };
+  return { season: etat.season, competition: etat.competition, pret: etat.pret };
 }
 
 let modele, brouillon;
@@ -52,24 +48,14 @@ before(() => {
     const projection = modele.epcrPreparation;
     assert.equal(projection.competitionId, 'champions');
     assert.equal(projection.season, '2026/27');
-    const apercu = jeu.call('epcr_preview', {
-      competitionId: projection.competitionId,
-      registeredIds: projection.registeredIds.slice(0, 22),
-    }).epcrPreparation;
-    brouillon = {
-      competition: apercu.competitionId, season: apercu.season, preview: apercu,
-      pret: true, pending: false, requested: apercu.registeredIds,
-      result: 'Rapport du brouillon 2026/27', rapport: true,
-    };
+    brouillon = { competition: 'champions', season: '2026/27', selected: {}, ordre: [], refus: '', pret: true };
   } finally {
     jeu.fermer();
   }
 });
 
-test('Monde : le retour au brouillon garde le rapport de la coupe et de la saison courantes', () => {
-  assert.deepEqual(reconstruire(brouillon, modele.epcrPreparation), {
-    season: '2026/27', competitionId: 'champions', supported: true, result: brouillon.result,
-  });
+test('Monde : le retour garde le brouillon de la coupe et de la saison courantes seulement', () => {
+  assert.deepEqual(reconstruire(brouillon, modele.epcrPreparation), { season: '2026/27', competition: 'champions', pret: true });
   const challenge = project({
     ...modele,
     leagues: modele.leagues.filter(coupe => coupe.id !== 'champions').map(coupe => coupe.id === 'challenge'
@@ -77,18 +63,15 @@ test('Monde : le retour au brouillon garde le rapport de la coupe et de la saiso
       : coupe),
   });
   assert.equal(challenge.competitionId, 'challenge');
-  assert.deepEqual(reconstruire(brouillon, challenge), {
-    season: '2026/27', competitionId: 'challenge', supported: true, result: '',
-  });
+  assert.deepEqual(reconstruire(brouillon, challenge), { season: '2026/27', competition: 'challenge', pret: false });
 });
 
-test('Monde : Précédent reconstruit le brouillon de la même coupe en 2027/28', () => {
+test('Monde : la saison suivante, la liste est à refaire', () => {
   assert.match(navigation, /U\.apply_reading\(app, entry\.reading\)[\s\S]*?app\._navigate\(entry\.route, false, true\)/);
   const projection = project({ ...modele, meta: { ...modele.meta, season: 2 } });
   assert.equal(projection.competitionId, 'champions');
-  assert.deepEqual(reconstruire(brouillon, projection), {
-    season: '2027/28', competitionId: 'champions', supported: false, result: '',
-  });
+  assert.equal(projection.validated, null);
+  assert.deepEqual(reconstruire(brouillon, projection), { season: '2027/28', competition: 'champions', pret: false });
 });
 
 test('Monde : Précédent saute la préparation européenne si le club ne participe plus', () => {

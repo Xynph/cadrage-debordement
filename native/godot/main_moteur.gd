@@ -29,7 +29,7 @@ const ManagerPlanning = preload("res://ui/manager_planning.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
-const READ_ONLY_COMMANDS := ["club_sheet", "match_sheet", "national_edition", "national_xv", "competition_stats"]
+const READ_ONLY_COMMANDS := ["prets_sheet", "club_sheet", "match_sheet", "national_edition", "national_xv", "competition_stats", "measure_checkpoint"]
 
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
@@ -62,7 +62,11 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var model_before: Dictionary = m.model
 	var reception_id := ""
 	if received_command == CareerProgression.CONTINUE_COMMAND and is_instance_valid(m.continue_progress):
-		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary: m.continue_progress.finish(value.meta.advanceUntilEvent, value)
+		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary:
+			# Imprévu : la fenêtre d'avance cède tout de suite la place à celle de l'imprévu (ui/imprevu_fenetre.gd).
+			var arret: Variant = value.meta.advanceUntilEvent.get("stop")
+			if arret is Dictionary and str(arret.get("kind", "")) == "imprevu": m.continue_progress.dismiss()
+			else: m.continue_progress.finish(value.meta.advanceUntilEvent, value)
 		else: m.continue_progress.dismiss()
 	if received_command == CareerProgression.CONTINUE_COMMAND and m._decision_due(value, response_ok): m.call_deferred("_open_reprise_decision")
 	if response_ok and (received_command in ["advance_day", CareerProgression.CONTINUE_COMMAND, "preseason_advance", "finish_round", "next_season", "national_play_match"] or SeasonPreparation.is_advance(received_command)):
@@ -134,7 +138,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if live_opening: m.command_wait_overlay.dismiss()
 		if is_instance_valid(m.soundscape): m.soundscape.observe_model(m.model,m.route,received_command,m._match_visible(),response_ok)
 		return
-	if m.bridge.last_response_ok and received_command not in ["epcr_preview", "competition_editor_preview"]: m.last_error = ""
+	if m.bridge.last_response_ok and received_command != "competition_editor_preview": m.last_error = ""
 	if response_ok:
 		var arrivee: Dictionary = {}
 		# Raison de l'arrivée de ce clic, remise à jour à TOUS les arrêts (obligatoire, imposée, libre) ; candidats du tirage effacés.
@@ -194,7 +198,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m.match_screen.update_frame(m.model)
 		# Changement d'écran, de boîte de réception, de carrière ou avance du calendrier : toujours le rendu complet.
 		else: m._refresh_after_response(response_ok, reset_career_ui or mentorat_affecte or coque_change or pret_actualise or m.route != route_before or not reception_id.is_empty() or received_command in ["next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
-	if response_ok and received_command == "epcr_preview": Immersive.EuropePage.recevoir_modele(value, m)
+	if response_ok and received_command == "epcr_validate": Immersive.EuropePage.recevoir_modele(value, m)
 	if m.bridge.last_response_ok:
 		if is_instance_valid(m.status):
 			m.status.text = m._status_line_text()
@@ -493,7 +497,7 @@ static func failed(m: Control, message: String) -> void:
 	if is_instance_valid(m.soundscape): m.soundscape.notify_error()
 	if m.decision_feedback != null: m.decision_feedback.complete(m.last_command, false, m.model)
 	m.waiting = false
-	if m.last_command == "epcr_preview": Immersive.EuropePage.recevoir_echec(message, m)
+	if m.last_command == "epcr_validate": Immersive.EuropePage.recevoir_echec(message, m)
 	# Requête refusée : une fiche cliquée pendant l'attente n'est pas ouverte après coup.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller._differee = []
 	if SeasonPreparation.is_advance(m.last_command): SeasonPreparation.show_pending(m, false)
@@ -516,12 +520,12 @@ static func failed(m: Control, message: String) -> void:
 			m.queued_action = roles.pop_front()
 			if not roles.is_empty(): m.queued_action["suite_roles"] = roles
 			_send_queued_action.call_deferred(m)
-	var epcr_dialog := m.find_child("EpcrPreparationDialog", true, false) if m.last_command == "epcr_preview" else null
+	var epcr_dialog := m.find_child("EpcrPreparationDialog", true, false) if m.last_command == "epcr_validate" else null
 	var editor_dialog := m.get_node_or_null("CompetitionEditorDialog") if m.last_command == "competition_editor_preview" else null
 	var market_dialog := m.get_node_or_null("InterclubMarket") if m.last_command in ["interclub_negotiate", "interclub_auction", "transfer_budget_extension"] else null
 	# A consultation refusal belongs to its report, never to the career decision
-	# status. Preserve an existing business error and the unsaved list.
-	if m.last_command in ["epcr_preview", "competition_editor_preview"] and not m.connection_error:
+	# status. Liste européenne refusée par les règles : sa raison est une pastille de la page.
+	if (m.last_command == "competition_editor_preview" or m.last_command == "epcr_validate" and not m.model.get("meta", {}).get("saveError", false)) and not m.connection_error:
 		if is_instance_valid(m.status):
 			m.status.text = m._status_line_text()
 			m.status.add_theme_color_override("font_color",Color("f1b6a9") if m._status_has_error() else G.MUTED)

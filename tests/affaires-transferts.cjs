@@ -17,7 +17,7 @@ const outils = jeu => {
  // Club à l'aise (enveloppe et caisse confortables) : le budget de transferts de départ est trop mince pour acheter.
  const riche = () => run('S.budgetTransferts.enveloppe=8e6;club().cash=3e7');
  const candidats = n => (riche(), lire(`(()=>{const m=nativeSystems.domain('interclubMarket'),v=typeof budgetTransfertsVue==='function'?budgetTransfertsVue():{actif:false};
-  return m.project().candidates.filter(c=>!c.releaseReason&&!c.clause&&c.fee<=(v.actif?v.disponible:1e9)*0.8&&c.fee>=300000&&c.fee<=2e6).slice(0,${n}).map(c=>({id:c.id,sellerId:c.clubId,fee:c.fee}));})()`));
+  return m.project().candidates.filter(c=>!c.releaseReason&&c.reason!=='Il vise un club plus ambitieux'&&!c.clause&&c.fee<=(v.actif?v.disponible:1e9)*0.8&&c.fee>=300000&&c.fee<=2e6).slice(0,${n}).map(c=>({id:c.id,sellerId:c.clubId,fee:c.fee}));})()`));
  return { lire, run, refus, candidats };
 };
 const arrondiHaut = (x, pas) => Math.ceil(x / pas) * pas;
@@ -234,6 +234,9 @@ test('Joueur libre : devis par joueur, affaire à la première proposition, sign
   creer(jeu, CLUB); creer(temoin, CLUB);
   const { lire, run, refus } = outils(jeu), T = outils(temoin);
   const riche = 'S.budgetTransferts.enveloppe=8e6;club().cash=3e7';
+  // Négociation avec des joueurs libres chers : au club 102 ils refusent tous de venir (vedettes-petits-clubs.cjs le
+  // vérifie) ; ce refus est hors du sujet ici et neutralisé dans les deux carrières.
+  jeu.bridge.vm.run("vedetteRefus=()=>''"); temoin.bridge.vm.run("vedetteRefus=()=>''");
   run(riche); T.run(riche);
   const [p1, p2, p3, p4] = pistesLibres(jeu, lire, 4);
   assert.ok(p4, 'quatre joueurs libres signables');

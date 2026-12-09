@@ -52,7 +52,7 @@ func projection_cases() -> void:
 func target_matches(index: int, entries: Array) -> void:
 	var target := found("FinanceLedgerTarget") as Label
 	check(app.route=="Finances" and app.management_ui[Finance.KEY]=="cash","Destination : vrai journal de trésorerie")
-	check(int(app.management_ui.get(Finance.PAGE_KEY_PREFIX+"cash",-1))==floori(float(index)/Finance.LEDGER_PAGE),"Page exacte de l’écriture n° "+str(index+1))
+	check(int(app.management_ui.get(Finance.PAGE_KEY_PREFIX+"cash",-1))==floori(float(entries.slice(0,index).filter(func(e: Dictionary) -> bool: return not is_zero_approx(float(e.get("amount",0)))).size())/Finance.LEDGER_PAGE),"Page exacte de l’écriture n° "+str(index+1))
 	check(target!=null,"Ligne ciblée réellement présente")
 	if target==null: return
 	check(target.get_meta("ledger_index",-1)==index and target.get_meta("ledger_entry",{})==entries[index],"Titre, montant et champs conservés correspondent à l’occurrence exacte")
@@ -92,26 +92,14 @@ func run() -> void:
 	var nav: Node=app.navigation_controller
 	check(nav.open_entity({"kind":"finance","id":"cash"}),"Trésorerie ouverte en lecture")
 	await settle()
-	var button:=found("FinanceChartOperation_9") as Button
-	check(button!=null and button.get_meta("ledger_index",-1)==9,"Dixième point/barre possède sa destination exacte")
-	if button==null: finish(); return
-	button.grab_focus(); await settle(); await key(KEY_ENTER)
-	target_matches(9,entries)
+	check(found("FinanceSaisonPlot")!=null,"Courbe du solde de la saison affichée")
+	check(nav.open_entity({"kind":"finance","id":Finance.ledger_locator(entries,13)}),"Mouvement visé en page 2 ouvert")
+	await settle(); target_matches(13,entries)
 	await capture("finance-operation-page2-1440")
 	nav._travel(-1); await settle()
-	check(app.management_ui[Finance.KEY]=="cash" and found("FinanceChartOperation_9").has_focus(),"Retour restaure onglet et focus du point source")
-	var graph: Variant=found("FinanceLedgerPlot")
-	var stride: float=graph.size.x/12.0
-	var zero: float=graph._height(0)
-	var top: float=graph._height(absf(float(entries[0].amount)))
-	await click(graph.global_position+Vector2(graph.size.x-stride*.5,clampf((zero+top)*.5,2,graph.size.y-2)))
-	target_matches(0,entries)
-	nav._travel(-1); await settle()
-	graph=found("FinanceLedgerPlot")
-	var cumulative: PackedFloat64Array=graph.cumulative
-	var point_y: float=graph._height(cumulative[cumulative.size()-2])
-	await click(graph.global_position+Vector2(graph.size.x-stride*1.5,clampf(point_y,2,graph.size.y-2)))
-	target_matches(1,entries)
+	check(app.management_ui[Finance.KEY]=="cash","Retour sur la Trésorerie")
+	check(nav.open_entity({"kind":"finance","id":Finance.ledger_locator(entries,0)}),"Mouvement le plus récent ouvert")
+	await settle(); target_matches(0,entries)
 	check(app.last_command==previous_command and saved==FileAccess.get_file_as_bytes(save_path),"Clics, clavier et retour n’émettent aucune commande ni écriture sportive")
 	await command("export")
 	check(before==JSON.parse_string(app.model.meta.exportText).state,"État sportif et RNG inchangés après consultation")

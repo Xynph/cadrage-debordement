@@ -3,6 +3,7 @@ extends Control
 
 const S = preload("res://ui/contextual/skin.gd")
 const T = preload("res://theme.gd")
+const EtatMontre = preload("res://ui/contextual/match_etat_montre.gd")
 const Terrain2D = preload("res://ui/contextual/match_terrain_2d.gd")
 const W = preload("res://ui/contextual/match_tableau_widgets.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
@@ -17,6 +18,7 @@ const Visuels = preload("res://ui/contextual/training_visuels.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const BullesAdjoint = preload("res://ui/contextual/match_bulles_adjoint.gd")
+const Match3D = preload("res://match_3d.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 
 ## Libellés courts des stats comparées (le libellé complet en infobulle) : rien de tronqué.

@@ -857,7 +857,9 @@ function factory() {
     doublon(F, t) {
       const f = F.next;
       if (!f || f.phase !== 'league' || f.competitionId !== F.lid || F.d < shift(f.date, -7) || F.d >= f.date || typeof nativeSystems === 'undefined') return [];
-      const v = nativeSystems.domain('doublons').impact(F.s, f, t.seuils || {});
+      // Écran de la semaine de doublon (marque `semaineDoublon`) : un seul titulaire absent suffit à écrire au manager.
+      const seuils = typeof nativeSemaineDoublon !== 'undefined' && nativeSemaineDoublon === true ? { absents: 1, titulaires: 1 } : t.seuils || {};
+      const v = nativeSystems.domain('doublons').impact(F.s, f, seuils);
       return v ? [{ key: f.id, vars: v }] : [];
     },
     // Protocole des Bleus (liste de 33) : un courrier de la cellule FFR-LNR par match, pour le joueur le mieux noté qui doit souffler.
@@ -1386,12 +1388,18 @@ function factory() {
       mails: list.map(m => {
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = (t.reponses || []).find(x => x.id === m.choice);
-        const mail = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
+        const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
           arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
+        // Écran de la semaine de doublon (marque `semaineDoublon`) : le courrier ouvre l'écran, plus de réponse toute faite.
+        if (m.type === 'doublon' && typeof nativeSemaineDoublon !== 'undefined' && nativeSemaineDoublon === true) {
+          mail.ecran = 'doublon';
+          mail.corps = String(mail.corps).split(String.fromCharCode(10, 10))[0];
+          if (m.status === 'nouveau') return mail;
+        }
         if (m.status !== 'nouveau') return mail;
         const raisons = {};
         // « Le recevoir » (conversation) n'est pas une tuile de réponse : la Réception l'ouvre par son propre bouton.
@@ -1576,6 +1584,17 @@ function factory() {
     return true;
   }
 
+  // Courrier déposé par un autre système le jour même (imprevus-carriere.cjs) ; `cle` : une seule fois.
+  function deposer(s, type, cle, vars) {
+    if (!TYPES[type] || !world(s)) return false;
+    const d = todayOf(s), st = ensure(s), key = type + ':' + cle;
+    if (!date(d) || st.sent[key]) return false;
+    st.sent[key] = d;
+    st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f: 0, vars: sanitize(vars), player: null, status: 'info', choice: null });
+    while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
+
   // `recevoir(s, d)` : réception sur un état donné (tests : une réception n'écrit que la boîte).
   // Origine de la blessure, enregistrée sur le joueur AU MOMENT où elle survient (demande de Léo, 18/11/2026) :
   // le bulletin la lit là (causeText), sans dépendre du journal du club. Entraînement hebdomadaire (trainWeek) et
@@ -1612,7 +1631,7 @@ function factory() {
     }
     return true;
   }
-  return { project, validate, execute, observe, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

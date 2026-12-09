@@ -29,7 +29,7 @@ func _redimensionne() -> void:
 
 ## Ouvre la fenêtre sur un onglet (et un joueur du XV choisi) ; le match se met en pause.
 func ouvrir(vers: String = "composition", poste: int = -1) -> void:
-	if bool(_live().get("finished", false)): return
+	if bool(_brut().get("finished", false)): return
 	onglet = vers if vers in ["consignes", "roles"] else "composition"
 	poste_choisi = poste
 	entrant_choisi = ""
@@ -45,12 +45,12 @@ func ouvrir(vers: String = "composition", poste: int = -1) -> void:
 
 func update_frame(model: Dictionary) -> void:
 	_model = model
-	if bool(_live().get("finished", false)) and visible: fermer(false)
+	if bool(_brut().get("finished", false)) and visible: fermer(false)
 	if visible: _rafraichir()
 
 func _process(_delta: float) -> void:
 	if app == null: return
-	var live := _live()
+	var live := _brut()
 	var fige := bool(live.get("finished", false)) or bool(live.get("atBreak", false))
 	var moteur_disponible: bool = not (app.waiting or bool(app.get("closing")) or bool(app.get("connection_error")))
 	if _veut_pause:

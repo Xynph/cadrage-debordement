@@ -13,6 +13,7 @@ extends Node
 ## Un temps fort se joue toujours à vitesse réelle ; seule l'horloge de l'écran
 ## intermédiaire se règle. CD_MATCH_TEMPS_FORTS_VITESSE ne sert qu'aux tests.
 const S = preload("res://ui/contextual/skin.gd")
+const Match3D = preload("res://match_3d.gd")
 const Between = preload("res://ui/contextual/match_between.gd")
 const Cadrage = preload("res://match_cadrage.gd")
 const Liaison = preload("res://match_liaison.gd")
@@ -137,6 +138,11 @@ var _live: Dictionary = {}
 var _score: Array = [0, 0]
 var _arret_attendu: Dictionary = {}
 var _pause_envoyee := false
+## Arrêt-décision que le terrain 2D n'a pas encore atteint : pause demandée au moteur, panneau à l'arrivée de l'image.
+var _pause_arret := ""
+## Pause voulue par le manager pendant que le moteur est arrêté sans lui (`image_seule`) : le terrain 2D se fige.
+var pause_manager := false
+var _etait_en_retard := false
 var _pause_au_depart := false
 var _demande := false
 var _fondu: Tween

@@ -682,10 +682,15 @@ func trois_d() -> void:
 		await fermer_liste()
 	regie().choisir_niveau("aucun")
 
+## La minute ne dit pas la période : la première, arrêts de jeu compris, peut durer jusqu'à « 40+3 » et plus, et la
+## causerie de mi-temps arrivait alors au milieu des clics (écran 2D remplacé par le vestiaire).
+func en_seconde_periode() -> bool:
+	return int(live().get("period", 1)) >= 2 and int(live().get("minute", 0)) >= 42
+
 func mi_temps() -> void:
 	var limite := Time.get_ticks_msec() + 420000
 	Engine.time_scale = 16.0
-	while Time.get_ticks_msec() < limite and int(live().get("minute", 0)) < 42 and not live().get("finished", false):
+	while Time.get_ticks_msec() < limite and not en_seconde_periode() and not live().get("finished", false):
 		await causerie()
 		await pause(false)
 		await reprendre_arret()
@@ -696,7 +701,7 @@ func mi_temps() -> void:
 		return
 	await pause_en_2d()
 	print("CONSIGNES_EXPRESS seconde mi-temps, minute %d" % int(live().get("minute", 0)))
-	check(int(live().get("minute", 0)) >= 40, "seconde mi-temps atteinte")
+	check(int(live().get("period", 1)) >= 2 and int(live().get("minute", 0)) >= 40, "seconde mi-temps atteinte")
 	await allumee_est("bonus", "après la mi-temps")
 	await cliquer("bonus")
 	verifier(depart, "après la mi-temps, recliquer rend les réglages d'avant")

@@ -404,7 +404,7 @@ static func _etat(app: Control, ligne: Control, p: Dictionary, cle: String) -> v
 		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Pré-contrat", Charte.CONFIANCE, "calendar", id, vue)
 	elif not pre.is_empty():
 		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Fin proche", Pieces.ORANGE, "calendar", id, vue, str(pre.get("reason", "")))
-	elif p.get("clauseRequise", false):
+	elif p.get("clauseRequise", false) and not p.get("vedette", false):
 		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Clause", Pieces.ORANGE, "lock", id, Callable(), str(p.get("garde", "")))
 	elif not p.get("available", false):
 		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Indisponible", Charte.IVOIRE_3, "lock", id, Callable(), str(p.get("reason", "")))

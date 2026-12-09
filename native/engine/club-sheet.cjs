@@ -245,6 +245,29 @@ function factory(){
   for(const p of cumuls.values())p.games=p.winsA+p.draws+p.winsB;
   return cumuls;
  }
+ // Dernières rencontres de TOUS les duels en un seul passage (Compétitions › Rivalités), lecture seule : mêmes sources que
+ // la fiche (archive des saisons closes, historique de la saison, échos des anciennes sauvegardes). Clé du duel →
+ // [saison, date, rencontre, score du plus petit identifiant, score de l'autre, vainqueur], plus récentes d'abord.
+ function rencontresDuels(s){
+  const duels=new Map(),vus=new Set(),registre=s.interclubWorld,archive=s.clubSheet?.confrontations;
+  const ajouter=(a,b,season,date,id,pa,pb,gagnant)=>{
+   const cle=cleDuel(a,b),connu=season+':'+id+':'+cle;if(vus.has(connu))return;vus.add(connu);
+   let liste=duels.get(cle);if(!liste)duels.set(cle,liste=[]);
+   liste.push([season,date??null,id,a<b?pa:pb,a<b?pb:pa,gagnant]);
+  };
+  for(const [cle,reste] of Object.entries(archive||{})){
+   const [a,b]=cle.split(':').map(Number);
+   for(const [id,date,season,scoreA,scoreB,,gagnant] of reste.scores||[])ajouter(a,b,season,date,id,scoreA,scoreB,gagnant);
+  }
+  for(const r of s.history||[]){
+   if(!Array.isArray(r.pair)||!Array.isArray(r.score))continue;
+   ajouter(r.pair[0],r.pair[1],r.season??s.season,r.date,r.fixtureId,r.score[0],r.score[1],CDInterclubWorld.matchWinner(r));
+  }
+  if(archive===undefined)for(const m of manchesJapon(s,new Set()))if(Array.isArray(m.score))ajouter(m.pair[0],m.pair[1],m.season,m.date,m.fixtureId,m.score[0],m.score[1],CDInterclubWorld.matchWinner(m));
+  for(const e of registre?.events||[])if(e.season<s.season&&e.fixtureId)ajouter(e.a,e.b,e.season,null,e.fixtureId,e.home,e.away,e.winner);
+  for(const [cle,liste] of duels)duels.set(cle,liste.sort((a,b)=>ordreDuels(a[1],a[0],b[1],b[0])).slice(0,DERNIERS_DUELS));
+  return duels;
+ }
  // `own` : point de vue du bilan (le club du manager par défaut) ; `limite` : nombre de duels rendus.
  function bilanConfrontations(s,club,historique=s.history||[],lire=resultat,own=s.club,limite=DERNIERS_DUELS){
   const bilan={played:0,won:0,drawn:0,lost:0,last:[]};
@@ -536,6 +559,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,sheet,lignesNiveau,enregistrer,archiverConfrontations,cumulsConfrontations,faceAFace:(s,own,adv,historique,limite)=>bilanConfrontations(s,adv,historique,resultat,own,limite),ligneNiveau,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
+ return {project,validate,execute,installHooks,sheet,lignesNiveau,enregistrer,archiverConfrontations,cumulsConfrontations,rencontresDuels,faceAFace:(s,own,adv,historique,limite)=>bilanConfrontations(s,adv,historique,resultat,own,limite),ligneNiveau,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
 }
 module.exports={files,commands,factory};

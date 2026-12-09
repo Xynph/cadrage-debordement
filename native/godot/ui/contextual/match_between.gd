@@ -15,6 +15,13 @@ extends "res://ui/contextual/match_between_adjoint.gd"
 ## par-dessus le match (joueur, club, fait, chiffre, match du multiplex). Il n'affiche que la projection `live.direct`
 ## du moteur et le modèle : aucun calcul sportif, aucune écriture d'état.
 
+## Multiplex de la journée en plein écran (match_multiplex_b.gd), ouvert par le menu « Plus ».
+var multiplex_b: Control
+
+func ouvrir_multiplex() -> void:
+	if journee_vue == null or not is_visible_in_tree(): return
+	multiplex_b = load("res://ui/contextual/match_multiplex_b.gd").ouvrir(self)
+
 func _ready() -> void:
 	name = "MatchBetween"
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -48,7 +55,7 @@ func _recaler_page() -> void:
 	var attendu := size.y - page.offset_top + page.offset_bottom
 	if page.size.y <= attendu + 1.0 or page.get_combined_minimum_size().y > attendu + 1.0: return
 	_construire()
-	if not _dernier.is_empty(): update_frame.callv(_dernier)
+	if not _brut.is_empty(): update_frame.callv(_brut)
 
 func _demander_recalage() -> void:
 	if is_inside_tree() and not get_tree().process_frame.is_connected(_recaler_page): get_tree().process_frame.connect(_recaler_page, CONNECT_ONE_SHOT)
@@ -61,7 +68,7 @@ func _a_l_echelle() -> void:
 	_densite = densite
 	_fenetre_compacte = compacte
 	_construire()
-	if not _dernier.is_empty(): update_frame.callv(_dernier)
+	if not _brut.is_empty(): update_frame.callv(_brut)
 
 ## Une seule mise en page (choix de Léo du 19/11/2026, variante 1 « Terrain au centre ») : la barre de
 ## commandes, puis Mon XV à gauche (titulaires, banc), le terrain 2D au centre, les chiffres clés à droite
@@ -133,7 +140,7 @@ func _commandes() -> void:
 	plus.name = "MatchBetweenMore"
 	plus.text = "Plus ▾"
 	plus.flat = true
-	plus.tooltip_text = "Statistiques complètes, journal du match, autres matchs et classement en direct, confier la fin à l’adjoint, caméras."
+	plus.tooltip_text = "Statistiques complètes, journal du match, autres matchs et classement en direct, confier la fin à l’adjoint" + (", caméras." if Match3D.actif() else ".")
 	plus.focus_mode = Control.FOCUS_ALL
 	plus.set_meta("contextual_enabled", true)
 	C.style_bouton_lien(plus)
@@ -143,10 +150,11 @@ func _commandes() -> void:
 	_habiller_menu(menu)
 	for libelle: String in ["Statistiques", "Journal du match", "Confier la fin à l’adjoint", "Autres matchs et classement en direct"]: menu.add_item(libelle)
 	# Caméras du direct 3D (la barre du bas est masquée en temps forts).
-	menu.add_separator("Caméra des temps forts")
-	for paire: Array in [["Vue TV", "tv"], ["Vue de dessus", "tactical"], ["Vue contact", "action"]]:
-		menu.add_item(str(paire[0]))
-		menu.set_item_metadata(menu.item_count - 1, paire[1])
+	if Match3D.actif():
+		menu.add_separator("Caméra des temps forts")
+		for paire: Array in [["Vue TV", "tv"], ["Vue de dessus", "tactical"], ["Vue contact", "action"]]:
+			menu.add_item(str(paire[0]))
+			menu.set_item_metadata(menu.item_count - 1, paire[1])
 	# Vitesse de l'horloge entre deux temps forts : seulement ici (retouche de Léo du 21/11/2026), la courante cochée.
 	menu.add_separator("Vitesse de l’horloge")
 	for n in HORLOGES_IDS.size(): menu.add_radio_check_item(HORLOGES_COURTS[n], ID_VITESSE + n)
@@ -178,13 +186,16 @@ func _commandes() -> void:
 		elif id == 2:
 			if is_visible_in_tree(): montrer_droite("delegation")
 			else: confier_fin_demande.emit()
-		elif id == 3: montrer_droite("journee")
+		# Autres matchs : le multiplex B en plein écran (choix de Léo du 08/12/2026), « Retour au terrain » ou Échap.
+		elif id == 3: ouvrir_multiplex()
 		else:
 			var index := menu.get_item_index(id)
 			if index >= 0 and menu.get_item_metadata(index) is String: camera_demandee.emit(str(menu.get_item_metadata(index))))
 	# Réglages : vitesse de l'horloge et temps forts montrés, dans la colonne de droite (jamais une fenêtre).
 	parametres = _lien("Réglages", func(): _ouvrir_parametres(), "MatchBetweenSettings")
 	parametres.tooltip_text = "Temps forts montrés."
+	# Ce lien ne règle que les temps forts 3D : il part avec eux (la vitesse reste dans « Plus »).
+	parametres.visible = Match3D.actif()
 	parametres.add_theme_font_size_override("font_size", fpx(22 * BARRE_HAUT))
 	# Pendant un temps fort 3D (entracte caché), les mêmes réglages en menu déroulant sous le lien (exception de Léo).
 	menu_reglages = PopupMenu.new()
@@ -332,11 +343,18 @@ func _page() -> void:
 	lien_consignes = _lien("Consignes", func(): consignes_demandees.emit(), "MatchBetweenConsignes")
 	lien_consignes.add_theme_font_size_override("font_size", fpx(22 * BARRE_HAUT))
 	noeuds_barre.insert(3, lien_consignes)
+	lien_stats = _lien("Stats", func(): stats_detail_demandees.emit(), "MatchBetweenStatsDetail")
+	lien_stats.add_theme_font_size_override("font_size", fpx(22 * BARRE_HAUT))
+	# Lecture seule (aucune commande au moteur) : cliquable même pendant la minute en route.
+	lien_stats.set_meta("toujours_cliquable", true)
+	noeuds_barre.insert(4, lien_stats)
 	for noeud: Control in noeuds_barre: barre.add_child(noeud)
 	# Bouton « Banc » (idée FM27 n° 34, menu déroulant comme dans FM) : cris d'équipe, à un joueur, ajustements, ailes.
 	load("res://ui/contextual/match_banc_fm.gd").poser(self, barre, page)
 	# Bouton « Express » (consignes en un clic), juste avant « Cris ».
 	load("res://ui/contextual/match_consignes_express.gd").poser(self, barre)
+	# Bouton « Banc » : la fenêtre des vagues de finisseurs.
+	load("res://ui/contextual/match_vagues.gd").poser(self, barre)
 	_page_d3(page)
 
 ## Pied : les raccourcis de l'écran et où trouver ce qui n'y est pas (vitesse, autres matchs).
@@ -351,6 +369,8 @@ func _pied(page: Control) -> void:
 	aide.accessibility_name = aide.tooltip_text
 	aide.mouse_filter = Control.MOUSE_FILTER_STOP
 	aide.mouse_default_cursor_shape = Control.CURSOR_HELP
+	# Plus d'infobulle au survol (Léo, 08/12/2026) : ce « ? » n'ouvrirait rien.
+	aide.visible = false
 	aide.custom_minimum_size = Vector2(px(28), px(28))
 	aide.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var fond := StyleBoxFlat.new()
@@ -659,7 +679,13 @@ func _colonne_droite(grille: Control) -> void:
 	var tete_multiplex := S.G.h(px(10))
 	colonne_multiplex.add_child(tete_multiplex)
 	var titre_multiplex := _titre_bloc("Multiplex", 22)
+	titre_multiplex.name = "MatchBetweenMultiplexTitle"
 	S.G.fill(titre_multiplex)
+	# Clic sur le titre : le multiplex B en plein écran.
+	titre_multiplex.mouse_filter = Control.MOUSE_FILTER_STOP
+	titre_multiplex.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	titre_multiplex.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT: ouvrir_multiplex())
 	tete_multiplex.add_child(titre_multiplex)
 	multiplex_precision = _texte("", 18, DOUX)
 	multiplex_precision.name = "MatchBetweenMultiplexMinute"
@@ -885,7 +911,7 @@ func _page_d3(page: Control) -> void:
 
 func update_frame(model: Dictionary, live: Dictionary, direct: Dictionary, appliquer: Callable) -> void:
 	if not is_node_ready(): return
-	_dernier = [model, live, direct, appliquer]
+	_brut = [model, live, direct, appliquer]
 	_tenir_gauche.call_deferred()
 	var densite := densite_pour(get_viewport_rect().size)
 	var compacte := compacte_pour(get_viewport_rect().size)
@@ -895,11 +921,41 @@ func update_frame(model: Dictionary, live: Dictionary, direct: Dictionary, appli
 		_construire()
 	var equipes: Array = live.get("teams", [])
 	_equipes = equipes
+	_etat_montre.recevoir(live, direct, model.get("decisions", {}).get("liveAdvice"))
 	terrain.direct = direct
 	terrain.camp = int(direct.get("camp", -1))
 	terrain.regler_equipes(equipes)
 	# Le terrain rejoue les faits que le joueur peut voir : rien au-delà du journal montré.
+	_alimentation = true
 	terrain.alimenter(direct.get("deroule", []), mini(live.get("events", []).size(), int(direct.get("borne", live.get("events", []).size()))))
+	_alimentation = false
+	repeindre()
+
+## Premier indice du journal que le terrain n'a pas encore montré (rien d'un temps fort à venir non plus).
+func limite_montree(live: Dictionary) -> int:
+	var n: int = live.get("events", []).size()
+	var direct: Variant = live.get("direct")
+	var borne := mini(n, int(direct.get("borne", n))) if direct is Dictionary else n
+	if terrain != null and terrain.en_retard() and terrain.prochain_i() >= 0: return mini(borne, terrain.prochain_i())
+	return borne
+
+## Le direct tel qu'il est montré (`limite` < 0 : celle du terrain 2D) : la source des panneaux et des petites fenêtres.
+func vue_montree(live: Dictionary, direct: Dictionary, limite: int = -1) -> Dictionary:
+	var conseil: Variant = _brut[0].get("decisions", {}).get("liveAdvice") if _brut.size() > 0 and _brut[0] is Dictionary else null
+	var retard: bool = limite < 0 and terrain != null and terrain.en_retard()
+	return _etat_montre.vue(live, direct, conseil, limite if limite >= 0 else limite_montree(live), retard)
+
+## Tous les panneaux, d'un coup, à l'état montré : à chaque envoi du moteur et à chaque fait joué sur le terrain.
+func repeindre() -> void:
+	if _brut.size() < 4 or not is_node_ready(): return
+	var model: Dictionary = _brut[0]
+	var appliquer: Callable = _brut[3]
+	var vue := vue_montree(_brut[1], _brut[2])
+	var live: Dictionary = vue.live
+	var direct: Dictionary = vue.direct
+	_dernier = [model, live, direct, appliquer]
+	var equipes: Array = _equipes
+	terrain.direct = direct
 	terrain.queue_redraw()
 	_etat(live, direct, equipes)
 	_pilotage = Pilotage.pilotage(live)
@@ -909,7 +965,10 @@ func update_frame(model: Dictionary, live: Dictionary, direct: Dictionary, appli
 	if banc_fm != null: banc_fm.rafraichir()
 	var express := get_node_or_null("MatchExpress")
 	if express != null: express.rafraichir()
+	var vagues := get_node_or_null("MatchVagues")
+	if vagues != null: vagues.rafraichir()
 	_remplir_journee(model, direct, equipes)
+	if is_instance_valid(multiplex_b): multiplex_b.rafraichir()
 	_remplir_bonus(model, live, direct)
 	_niveaux = direct.get("niveaux", [])
 	var voulu := niveau_regie if not niveau_regie.is_empty() else str(direct.get("niveau", ""))
@@ -943,7 +1002,8 @@ func update_frame(model: Dictionary, live: Dictionary, direct: Dictionary, appli
 	_remplir_banc(live)
 	_appliquer_blocage()
 	# Conseil de l'adjoint et composition tels qu'ils étaient avant la borne : rien d'un temps fort à venir.
-	var passe := _passe(model, live, direct)
+	var passe := _passe(model, _brut[1], _brut[2])
+	if vue.attente: passe = {"lineup": live.get("lineup", []), "conseil": vue.conseil}
 	var conseil: Variant = passe.conseil
 	var cle := JSON.stringify([direct.get("fil", []), direct.get("tableau", []), direct.get("chiffres", []), conseil, direct.get("notes", {}), direct.get("cartons", []), direct.get("feuille", {}).get("joueurs", {}) if direct.get("feuille") is Dictionary else {},
 		passe.lineup, direct.get("statsRows", []), live.get("paused", false), live.get("finished", false), terrain.couleurs, direct.get("pourquoi"), direct.get("hommeDuMatch"), direct.get("zone22"), direct.get("echantillon"), _pilotage.get("joueurs"),
@@ -990,16 +1050,34 @@ func _input(event: InputEvent) -> void:
 			fermer_fiche()
 			get_viewport().set_input_as_handled()
 		return
-	var live: Dictionary = _dernier[1] if _dernier.size() > 1 and _dernier[1] is Dictionary else {}
+	var live: Dictionary = _brut[1] if _brut.size() > 1 and _brut[1] is Dictionary else {}
 	var arrete: bool = bool(live.get("paused", false)) or bool(live.get("atBreak", false))
 	match touche.keycode:
 		KEY_SPACE:
-			if bool(live.get("finished", false)): return
 			# Remplacement forcé : Espace valide le joueur visé au clavier (décision du 03/12).
 			var vise := get_viewport().gui_get_focus_owner()
 			if _choix_en_attente() and vise is Button and vise.get_parent() == arret_options:
-				(vise as Button).pressed.emit()
-			elif arrete: reprise_demandee.emit()
+				get_viewport().set_input_as_handled()
+				if not (vise as Button).disabled: (vise as Button).pressed.emit()
+				return
+			# Moteur arrêté sans le manager, terrain encore en route : Espace fige ou relance l'image seule.
+			if pause_image >= 0:
+				get_viewport().set_input_as_handled()
+				if pause_image == 1: reprise_demandee.emit()
+				else: pause_demandee.emit()
+				return
+			# Arrêt ouvert : Espace le referme et reprend (à la mi-temps ou à la fin, le terrain finit de jouer).
+			if not _arret.is_empty():
+				get_viewport().set_input_as_handled()
+				reprise_demandee.emit()
+				return
+			# Fin ou mi-temps pas encore montrées (le terrain finit de jouer) : Espace ne relance rien à l'aveugle.
+			if bool(live.get("finished", false)): return
+			if bool(live.get("atBreak", false)) and terrain.en_retard():
+				get_viewport().set_input_as_handled()
+				return
+			get_viewport().set_input_as_handled()
+			if arrete: reprise_demandee.emit()
 			else: pause_demandee.emit()
 		KEY_T:
 			if is_instance_valid(equipe) and not equipe.disabled: tiroir_demande.emit("Équipe")

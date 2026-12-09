@@ -101,7 +101,13 @@ static func _tableau(app: Control, onglet: int) -> void:
 	var lecture: Dictionary = app.StaffViews.reading(app)
 	lecture.navigation_id = ""
 	lecture.tab = onglet; lecture.page = 0; lecture.search = ""; lecture.scroll = 0
+	lecture.service = ""
 	app.management_ui.erase("club_page")
+	# Depuis une autre page du Club (fenêtre d'un service de l'organigramme) : le tableau est dans l'onglet Staff.
+	if app.route != "Staff":
+		app.management_ui[CLE_VUE] = "tous"
+		app._navigate("Staff")
+		return
 	_vue(app, "tous")
 
 ## Postes visés en plus du minimum : un clic applique (pas de validation).

@@ -213,7 +213,7 @@ static func numero_feuille(live: Dictionary, id: String, repli: int) -> int:
 
 ## Tout ce que montre la fenêtre pour le joueur `id` (titulaire).
 static func donnees(view: Control, id: String) -> Dictionary:
-	var live: Dictionary = view._live()
+	var live: Dictionary = view._montre() if view.has_method("_montre") else view._live()
 	var lineup: Array = live.get("lineup", []) if live.get("lineup") is Array else []
 	var slot := -1
 	for i in lineup.size():

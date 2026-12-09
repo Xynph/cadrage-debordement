@@ -91,6 +91,17 @@ func run() -> void:
 			app._navigate(route)
 			await settle(40)
 			mesure("%d %s (arrivée)" % [taille.x, route])
+			# Premiers pas au Bureau (08/12) : Gabi en grand, sa scène est la seule à parler et range la petite bulle.
+			# Sa bulle crème ne recouvre pas non plus le bouton ; « Plus tard » la range pour la suite du contrôle.
+			var guidage := app.get_node_or_null("GabiGuidage")
+			if route == "Bureau" and guidage != null and bool(guidage.get("grand")):
+				var scene := guidage.get("scene") as Control
+				var rs: Rect2 = scene.get_global_transform() * (scene.get("bulle") as Rect2)
+				var rb := bouton().get_global_rect() if bouton() != null else Rect2()
+				check(rs.has_area() and rb.has_area() and not rs.intersects(rb), "%d Bureau (Gabi en grand) : la bulle %s ne recouvre pas le bouton %s" % [taille.x, str(rs), str(rb)])
+				guidage.remettre_a_plus_tard()
+				await settle(4)
+				check(not bool(guidage.get("grand")), "%d Bureau : « Plus tard » range Gabi en grand" % taille.x)
 			var peut_ouvrir: bool = is_instance_valid(app.coach) and app.coach.has_method("_montrer")
 			check(peut_ouvrir, "%d %s : Gabi permet d'ouvrir la bulle" % [taille.x, route])
 			if peut_ouvrir:

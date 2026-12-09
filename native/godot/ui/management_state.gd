@@ -187,7 +187,7 @@ static func apply_reading(app: Control, reading: Dictionary) -> void:
 	# Career data, pending contract drafts and career drafts follow the current
 	# session, independent of screen history.
 	var shared := {}
-	for key in ["career", "shortlist", "compare"] + STAFF_CONTRACT_STATE + CAREER_DRAFTS:
+	for key in ["career", "shortlist", "compare", "europe"] + STAFF_CONTRACT_STATE + CAREER_DRAFTS:
 		if app.management_ui.has(key): shared[key] = app.management_ui[key]
 	app.management_ui = reading.ui.duplicate(true)
 	if reading.ui.get("europe") is Dictionary: app.management_ui.europe = reading.ui.europe

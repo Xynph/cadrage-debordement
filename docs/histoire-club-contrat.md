@@ -11,7 +11,7 @@ histoireClub = {
     saison:"2026-27",
     division:{ id:string, nom:string, court:string },
     rang:int|null, nbClubs:int|null,
-    titre:bool, finale:bool, enCours:bool,
+    titre:bool, finale:bool, enCours:bool, terminee?:true,
     objectif:"atteint"|"moyen"|"rate"|null,
     bilan:{ v:int, n:int, d:int }|null,
     capitaine:{ id:string, nom:string }|null,
@@ -30,6 +30,10 @@ Règles :
 - Saisons d'avant carrière (club-history.json) : seulement les années où le club a un rang, un titre ou une finale de
   championnat ; une année de coupe gagnée ou en finale sans fait de championnat a sa ligne au nom de la coupe. Elles
   peuvent être espacées (ex. 2008-09 puis 2025-26). `nbClubs` y vaut toujours null.
+- Saison close avant le passage à la suivante : `enCours:false`, `terminee:true` ; son rang, son titre et ses finales
+  comptent déjà au palmarès et au meilleur rang (pas encore dans le compteur des saisons archivées).
+- `bilan` : tous les matchs officiels (championnat, phases finales, coupes, barrages) ; la carte « parcours » ne montre
+  que le classement du championnat.
 - `rang` de la saison en cours : null tant qu'aucun match du championnat n'est joué.
 - `division.court` : nom court du jeu (identité), sinon le nom complet.
 - `objectif` : verdict des objectifs de la direction déjà archivés (tous tenus = atteint, aucun = rate, sinon moyen) ;

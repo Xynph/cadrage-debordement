@@ -1,7 +1,8 @@
 extends RefCounted
 ## Finances (direction artistique du 19/11/2026). En-tête commun : onglets chiffrés (finance_onglets.gd, choix B du 07/12),
 ## sans colonne répétée. Synthèse « façon Effectif » (finance_synthese.gd, choix du 22/11) : cinq tuiles-chiffres, trois
-## colonnes de listes à lignes et « Solde sur 12 mois » ; Budget « de la recette au résultat » (finance_budget.gd).
+## colonnes de listes à lignes et « Solde sur 12 mois » ; Budget « de la recette au résultat » (finance_budget.gd) ;
+## Transferts « mercato par poste » (finance_mercato.gd).
 ## Tout montant, ligne ou nom ouvre l'écran qui l'explique ; une semaine du solde ouvre une petite fenêtre visuelle ; aucun or (réservé à Continuer).
 const FocusLater = preload("res://ui/focus_later.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -16,6 +17,7 @@ const Onglets = preload("res://ui/immersive08/finance_onglets.gd")
 const Journal = preload("res://ui/immersive08/finance_journal.gd")
 const Listes = preload("res://ui/immersive08/finance_listes.gd")
 const OngletBudget = preload("res://ui/immersive08/finance_budget.gd")
+const Mercato = preload("res://ui/immersive08/finance_mercato.gd")
 
 const KEY = "immersive08_finance_tab"
 const PAGE_KEY_PREFIX = "immersive08_finance_page_"
@@ -23,7 +25,7 @@ const LEDGER_SELECTION_KEY := "immersive08_finance_ledger_selection"
 const WAGES_SCOPE_KEY = "immersive08_finance_wages_due"
 const TABS = [["summary","Synthèse"],["cash","Trésorerie"],["wages","Salaires"],["transfers","Transferts"],["budget","Budget"],["clubs","Classement"]]
 ## Mouvements par page du journal (onglet Trésorerie) ; les autres journaux gardent huit lignes.
-const LEDGER_PAGE := 14
+const LEDGER_PAGE := 12
 ## Zone de contenu sous les onglets chiffrés.
 const LARGEUR := 2248.0
 const HAUT := 204.0
@@ -52,7 +54,9 @@ class Clavier extends Control:
 ## (marge < 0, trésorerie prévue en fin de saison ≥ 0), 2 = en danger (trésorerie ou prévision < 0) ; -1 = inconnu.
 static func verdict(app: Control, accounts: Dictionary, finance: Dictionary) -> Dictionary:
 	var cash: Variant = accounts.get("cash", app.model.get("club", {}).get("cash"))
-	var forecast: Variant = finance.get("baseForecast")
+	# La prévision de la saison (elle compte le partenaire signé) ; à défaut, celle des engagements connus.
+	var saison: Variant = finance.get("previsionSaison")
+	var forecast: Variant = saison.fin if saison is Dictionary else finance.get("baseForecast")
 	var margin: Variant = null
 	if finance.has("weeklyIncome") and finance.has("weeklyCosts"): margin = float(finance.weeklyIncome) - float(finance.weeklyCosts)
 	var palier := -1
@@ -147,7 +151,7 @@ static func open_target(app: Control, id: Variant) -> bool:
 	app.management_ui[KEY] = "cash" if index >= 0 else str(id)
 	if index >= 0:
 		app.management_ui[LEDGER_SELECTION_KEY] = str(id)
-		app.management_ui[PAGE_KEY_PREFIX + "cash"] = floori(float(index) / float(LEDGER_PAGE))
+		app.management_ui[PAGE_KEY_PREFIX + "cash"] = floori(float(_ledger_projection(app).slice(0, index).filter(func(e: Dictionary) -> bool: return not is_zero_approx(float(e.get("amount", 0)))).size()) / float(LEDGER_PAGE))
 	app._navigate("Finances", false)
 	if index >= 0:
 		var target := app.find_child("FinanceLedgerTarget",true,false) as Control
@@ -173,7 +177,7 @@ static func build(app: Control, canvas: Control) -> void:
 	match tab:
 		"cash": Journal._cash(app, canvas, zone, ledger, verdict_data)
 		"wages": Listes._wages(app, canvas, zone, finance)
-		"transfers": Listes._transfers(app, canvas, zone, ledger)
+		"transfers": Mercato._mercato(app, canvas, zone, ledger)
 		"clubs": preload("res://ui/immersive08/finance_classement.gd").construire(app, canvas, zone, accounts)
 		_: OngletBudget._budget(app, canvas, zone, finance)
 

@@ -2,13 +2,12 @@ extends RefCounted
 
 const Vestiaire = preload("res://ui/contextual/locker_view.gd")
 
-## Colonne NOTE de la ligne réellement affichée, avec la pastille ou le tiret.
+## Note du joueur réellement affiché (pastille ou tiret) ; au cercle, aucune pastille vaut « — ».
 static func _note(vue: Control, numero: int) -> String:
 	var ligne := vue.find_child("Participant_%d" % numero, true, false)
 	if ligne == null: return ""
-	var nom := ligne.find_child("ParticipantName", true, false)
-	if nom == null: return ""
-	var cellule := nom.get_parent().get_child(-2)
+	var cellule := ligne.find_child("ParticipantNote", true, false)
+	if cellule == null: return "—"
 	var textes := cellule.find_children("*", "Label", true, false)
 	return str(textes[0].text) if textes.size() == 1 else ""
 

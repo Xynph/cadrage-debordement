@@ -1,4 +1,5 @@
 extends RefCounted
+const SonPrefs := preload("res://audio/sound_preferences.gd")
 const FocusLater := preload("res://ui/focus_later.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -8,6 +9,7 @@ const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PremiersPasGuide = preload("res://guide/gabi_premiers_pas.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 const PackViews = preload("res://ui/pack_views.gd")
+const Match3D = preload("res://match_3d.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
 const ONGLET_IDENTITES := "Personnalisation"
 const META_ONGLET_ACCUEIL := "accueil_parametres_onglet"
@@ -122,9 +124,10 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		tabs.current_tab = clampi(int(app.management_ui.get("reglages_onglet",0)),0,tabs.get_tab_count() - 1)
 		tabs.tab_changed.connect(func(index: int): app.management_ui["reglages_onglet"] = index)
 	# Section « Son » en tête de Confort (le volume global n'est plus rangé sous la caméra) ; les canaux détaillés sont dans l'onglet Son.
-	comfort.add_child(C.label("SON",20,C.GOLD,true,700))
+	var titre_son := C.label("SON",20,C.GOLD,true,700)
+	comfort.add_child(titre_son)
 	var volume := _volume(comfort,"Volume global","PreferencesVolume")
-	comfort.add_child(C.label("CAMÉRA ET ACCESSIBILITÉ",20,C.GOLD,true,700))
+	comfort.add_child(C.label("CAMÉRA ET ACCESSIBILITÉ" if Match3D.actif() else "ACCESSIBILITÉ",20,C.GOLD,true,700))
 	# Même ligne « libellé à gauche, réglage à droite » que les autres réglages (police et taille identiques).
 	var motion_row := G.h(12); comfort.add_child(motion_row)
 	var motion_label := G.label("Mouvement réduit · mode calme",14); G.fill(motion_label); motion_row.add_child(motion_label)
@@ -133,11 +136,13 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	motion.accessibility_name = "Mouvement réduit · mode calme"
 	motion_row.add_child(motion)
 	# Plus de phrase d'aide : le mode calme s'explique en infobulle (ligne et case).
-	var calme := "Le mode calme garde une caméra tactique fixe. Les joueurs, les sons et les bulles restent disponibles."
+	var calme := "Le mode calme garde une caméra tactique fixe. Les joueurs, les sons et les bulles restent disponibles." if Match3D.actif() else ""
 	motion_label.tooltip_text = calme
 	motion.tooltip_text = calme
 	var camera := _choice(comfort,"Caméra préférée",["TV","Vue de dessus","Action"],"PreferencesCamera")
 	var quality := _choice(comfort,"Qualité de la scène",["Économie","Équilibrée","Détaillée"],"PreferencesQuality")
+	# Réglages du match 3D (match_3d.gd) : leur ligne entière disparaît avec lui.
+	for reglage: Control in [camera,quality]: reglage.get_parent().visible = Match3D.actif()
 	# Carrière Monde : championnats en détail complet ou en consultation, modifiables en cours
 	# de partie (effet dès la semaine suivante, comme le niveau de détail de FM).
 	var leagues: Variant = app.model.get("clubLife", {}).get("leagueDetail", {})
@@ -160,6 +165,18 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 			LeagueDetail.open_career(app))
 		choose.name = "PreferencesLeagueDetail"
 		comfort.add_child(choose)
+	# Réglage de la carrière (envoyé au moteur, pas au profil) : absent hors carrière, grisé en match ou en fin de partie.
+	var decisions: Variant = app.model.get("decisions") if not depuis_accueil and app._has_career() else null
+	var difficulty: Variant = decisions.get("difficulty") if decisions is Dictionary else null
+	if difficulty is Dictionary and not difficulty.get("options", []).is_empty():
+		comfort.add_child(C.label("ADVERSAIRES",20,C.GOLD,true,700))
+		var options: Array = difficulty.options
+		var opponent := _choice(comfort,"Entraîneurs adverses",options.map(func(option: Dictionary): return str(option.get("label", ""))),"PreferencesOpponentLevel")
+		var ids: Array = options.map(func(option: Dictionary): return option.get("id"))
+		opponent.select(ids.find(difficulty.get("selected")))
+		opponent.disabled = not difficulty.get("available", false)
+		opponent.item_selected.connect(func(index: int):
+			if not app._command("set_opponent_level", {"level":ids[index]}): opponent.select(ids.find(app.model.get("decisions", {}).get("difficulty", {}).get("selected"))))
 	comfort.add_child(C.label("SAUVEGARDE",20,C.GOLD,true,700))
 	var autosave := _choice(comfort,"Sauvegarde automatique",["Chaque jour","Chaque semaine","Chaque mois"],"PreferencesAutosave")
 	# Guide des premiers pas de Gabi : pastille pour le masquer ou le remettre (profil du guide, hors carrière).
@@ -183,6 +200,12 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var interface_volume := _volume(sound,"Sons d’interface","PreferencesInterfaceVolume")
 	var stadium_volume := _volume(sound,"Ambiance du stade","PreferencesStadiumVolume")
 	var match_sounds := _flag(sound,"Sons de match (public, sifflets, ambiance du stade)","PreferencesMatchSounds")
+	if SonPrefs.coupe():
+		titre_son.visible = false
+		(volume.get_parent() as Control).visible = false
+		var rang_son := sound.get_parent().get_index()
+		tabs.set_tab_hidden(rang_son, true)
+		if tabs.current_tab == rang_son: tabs.current_tab = 0
 	display.add_child(C.label("AFFICHAGE ET UNITÉS",20,C.GOLD,true,700))
 	var screen_count := 0 if DisplayServer.get_name() == "headless" else DisplayServer.get_screen_count()
 	var screen_labels := ["Automatique"]
@@ -198,6 +221,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var salary_period := _choice(display,"Affichage des salaires",["Hebdomadaire","Mensuel","Annuel"],"PreferencesSalaryPeriod")
 	salary_period.tooltip_text = preload("res://ui/salary_display.gd").CONVENTION
 	var stadium := _choice(display,"Éclairage du stade",["Jour","Soirée"],"PreferencesStadiumLighting")
+	stadium.get_parent().visible = Match3D.actif()
 	# « Continuer » s'arrête toujours sur un match, un rendez-vous ou une décision obligatoire ; en plus :
 	# Les deux arrêts de « Continuer » partagent une ligne : l'onglet tient sans défilement dans le dialogue
 	# (recette Windows : boutons de mode de fenêtre entièrement visibles en 2560 × 1440).
@@ -305,7 +329,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 			bouton.text = bouton.text.trim_suffix("…") + " · disponible après le match"
 			bouton.tooltip_text = "Disponible après le match."
 			bouton.disabled = true
-	return {"refresh":refresh, "focus":volume.get_line_edit(), "reset":func(): profile.reset_defaults(); refresh.call(), "tabs":tabs, "introduction":introduction, "error":error}
+	return {"refresh":refresh, "focus":motion if SonPrefs.coupe() else volume.get_line_edit(), "reset":func(): profile.reset_defaults(); refresh.call(), "tabs":tabs, "introduction":introduction, "error":error}
 
 static func _tabs(content: VBoxContainer) -> TabContainer:
 	var tabs := TabContainer.new()

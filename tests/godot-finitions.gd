@@ -255,16 +255,13 @@ func fatigue() -> void:
 # ---- 7 : calendrier ------------------------------------------------------------------------------------------------
 
 func calendrier() -> void:
-	# Programme du mois (Entraînement › Mois, qui remplace la grille du Calendrier depuis le 22/11/2026) : la grille
-	# tient entière dans la fenêtre, sans défilement.
+	# Calendrier d'entraînement : deux semaines et la palette entières dans la fenêtre, sans défilement.
 	load("res://ui/immersive08/training_mois.gd").ouvrir(app)
 	await settle(30)
-	var grille := app.find_child("TrainingMonthGrid", true, false) as Control
-	check(grille != null, "Programme du mois : grille présente")
-	if grille == null: return
 	var fenetre := Rect2(Vector2.ZERO, Vector2(root.size))
-	check(fenetre.grow(1).encloses(grille.get_global_rect()), "Grille entière dans la fenêtre : %s pour %s" % [str(grille.get_global_rect()), str(fenetre)])
-	check(app.find_children("TrainingMonthDay_*", "Panel", true, false).size() >= 28, "Un mois complet affiché")
+	for id in ["TrainingWeek_0", "TrainingWeek_1", "TrainingPalette"]:
+		var bloc := app.find_child(id, true, false) as Control
+		check(bloc != null and fenetre.grow(1).encloses(bloc.get_global_rect()), "Calendrier d'entraînement : %s entier dans la fenêtre" % id)
 	await capture("calendrier-haut")
 
 # ---- 8 : tour des écrans jamais capturés (28/11/2026) ---------------------------------------------------------------

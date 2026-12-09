@@ -46,9 +46,9 @@ test('Monde : masse salariale, échéances, marge et prochaine rencontre disent 
    assert.ok(p,quand+' : la projection est détaillée');
    assert.equal(p.weeklyMargin,strategy.weeklyIncome-strategy.weeklyCosts);
    assert.equal(p.marginTotal,p.weeklyMargin*strategy.remainingWeeks);
-   assert.equal(p.cash+p.marginTotal+p.otherInflows,strategy.baseForecast,quand+' : trésorerie + marge courante + autres apports = trésorerie prévue');
-   assert.equal(p.forecast,strategy.budget.tresoreriePrevue,quand+' : même prévision que le budget de saison');
-   if(p.weeklyMargin<0&&strategy.baseForecast>strategy.cash)assert.ok(p.otherInflows>0,quand+' : marge négative et prévision en hausse supposent des apports hors marge courante (guichet, primes, soutien du propriétaire)');
+   assert.equal(p.cash+p.marginTotal+p.otherInflows,strategy.finPrevue,quand+' : trésorerie + marge courante + autres apports = trésorerie prévue');
+   assert.equal(p.forecast,strategy.previsionSaison?strategy.previsionSaison.fin:strategy.budget.tresoreriePrevue,quand+' : même prévision de saison que la courbe');
+   if(p.weeklyMargin<0&&strategy.finPrevue>strategy.cash)assert.ok(p.otherInflows>0,quand+' : marge négative et prévision en hausse supposent des apports hors marge courante (guichet, primes, soutien du propriétaire)');
 
    // 4. Prochaine rencontre : une seule définition, avant-saison comprise.
    const prochaine=model.calendar.filter(x=>!x.played).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id))[0];

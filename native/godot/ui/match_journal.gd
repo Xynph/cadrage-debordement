@@ -38,13 +38,11 @@ var _ui_state: Dictionary = {}
 var _event_font_floor := MIN_EVENT_PIXELS
 # Tiroir du direct (écran 13, DA du 19/11/2026) : jetons de la Charte (ivoire sur panneau, aucun or, aucun cadre
 # complet, rayons 0), relecture dans une page du direct (`relire`), noms de nos joueurs liés (`lier` rend le BBCode
-# avec [url=id], `sur_joueur` ouvre la fiche, `survol_joueur` la mini-fiche). Hors du direct : style carnet et fenêtre.
+# avec [url=id], `sur_joueur` ouvre la fiche, rien au survol). Hors du direct : style carnet et fenêtre.
 var charte := false
 var relire: Callable
 var lier: Callable
 var sur_joueur: Callable
-var survol_joueur: Callable
-var fin_survol: Callable
 var contexte_change: Callable
 var _c_lien: Color = G.GOLD
 var _c_texte: Color = G.INK
@@ -344,8 +342,6 @@ func _render(position: int, follow: bool) -> void:
 			riche.add_theme_font_size_override("normal_font_size", 14)
 			riche.text = str(lier.call(text))
 			if sur_joueur.is_valid(): riche.meta_clicked.connect(func(id: Variant): sur_joueur.call(str(id)))
-			if survol_joueur.is_valid(): riche.meta_hover_started.connect(func(id: Variant): survol_joueur.call(str(id), riche))
-			if fin_survol.is_valid(): riche.meta_hover_ended.connect(func(_id: Variant): fin_survol.call(riche))
 			entry.add_child(riche)
 		else: entry.add_child(G.wrap(text, 14, _c_texte))
 		if event is Dictionary and event.get("scene") is Dictionary:

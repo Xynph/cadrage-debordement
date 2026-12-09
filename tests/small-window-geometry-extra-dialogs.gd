@@ -51,7 +51,7 @@ func dialogs() -> void:
 		for resolution: Vector2i in [Vector2i(2560,1440),Vector2i(1280,720),Vector2i(2560,1440)]:
 			root.size=resolution; DisplayServer.window_set_size(resolution); await settle()
 			var bounds := Rect2(Vector2(popup.position),Vector2(popup.size))
-			var close := popup.get_ok_button()
+			var close := popup.find_child("ProfileSafetyClose",true,false) as Button
 			var close_bounds := Rect2(close.get_global_rect().position+Vector2(popup.position),close.size)
 			check(popup.get_instance_id()==instance and Rect2(Vector2.ZERO,Vector2(resolution)).grow(1.5).encloses(bounds),"Même fenêtre de sauvegardes entière après resize "+str(resolution))
 			check(Rect2(Vector2.ZERO,Vector2(resolution)).grow(1.5).encloses(close_bounds),"Fermer les sauvegardes reste accessible après resize "+str(resolution))
@@ -85,7 +85,7 @@ func safety_measure(window: AcceptDialog, label: String, count: int) -> void:
 	var origin := window_origin(window)
 	var bounds := Rect2(origin,Vector2(window.size))
 	check(Rect2(Vector2.ZERO,Vector2(root.size)).grow(1.5).encloses(bounds),"Fenêtre entière "+label+" "+str(root.size))
-	var close := window.get_ok_button()
+	var close: Control = window.find_child("ProfileSafetyClose",true,false) as Control if window.name=="ProfileSafety" else window.get_ok_button()
 	var initial_close := close.get_global_rect()
 	await capture(label+"-initial")
 	var controls: Array = []
@@ -122,7 +122,7 @@ func safety_entries() -> void:
 	var entries: Array = []
 	for index in 8:
 		entries.append({"id":"geometry_only_"+str(index),"club":str(app.model.club.name)+" · copie "+str(index+1),"season":index+1,"round":index+2,"createdAt":"2026-11-11T12:00:00.000Z","reason":"nouvelle-carriere","bytes":10485760,"available":true})
-	app.model.meta.profileSafety={"entries":entries,"maxEntries":8,"usedBytes":83886080,"maxBytes":268435456}
+	app.model.meta.profileSafety={"entries":entries,"maxEntries":8,"usedBytes":83886080,"maxBytes":536870912}
 	app.open_profile_safety(); await settle()
 	var view := app.find_child("ProfileSafety",true,false) as AcceptDialog
 	await safety_measure(view,"profile-safety-eight",8)

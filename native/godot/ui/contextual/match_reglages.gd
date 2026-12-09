@@ -6,7 +6,9 @@ extends Control
 
 signal retour
 
+const SonPrefs := preload("res://audio/sound_preferences.gd")
 const Charte = preload("res://ui/charte.gd")
+const Match3D = preload("res://match_3d.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const FocusLater = preload("res://ui/focus_later.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
@@ -100,6 +102,7 @@ func monter(application: Control, echelle_hud: float, minute_arret: int, bandeau
 	profile = app.get("user_preferences")
 	son = app.soundscape.preferences if is_instance_valid(app.soundscape) else null
 	onglet = clampi(int(app.management_ui.get("reglages_onglet", 0)), 0, ONGLETS.size() - 1)
+	if ONGLETS[onglet][1] == "son" and SonPrefs.coupe(): onglet = 0
 	_voile()
 	panneau = PanelContainer.new()
 	panneau.name = "MatchReglagesPanel"
@@ -252,6 +255,7 @@ func _remplir() -> void:
 		_garnir(bouton, ONGLETS[i][1], ONGLETS[i][0], ENCRE if choisi else GRIS)
 		_habiller(bouton, Charte.CREME if choisi else Color(0, 0, 0, 0), Charte.CREME if choisi else Color(1, 1, 1, .08), Color(0, 0, 0, 0))
 		_barre.add_child(bouton)
+		if ONGLETS[i][1] == "son" and SonPrefs.coupe(): bouton.visible = false
 	if profile == null:
 		_corps.add_child(_texte("Réglages indisponibles", Charte.TITRE_GRAS, m(20, 18), Charte.PERTE))
 	else:
@@ -277,21 +281,25 @@ func _regler(cle: String, valeur: Variant) -> void:
 # --- Onglets -------------------------------------------------------------------------------------
 
 func _confort() -> void:
-	_groupe("Son", "son", BLEU)
-	_volume(_ligne("Volume général", "son", BLEU), "PreferencesVolume", int(profile.data.volume), BLEU, func(v: int): profile.set_value("volume", v))
-	_groupe("Caméra et accessibilité", "camera", VIOLET)
+	if not SonPrefs.coupe():
+		_groupe("Son", "son", BLEU)
+		_volume(_ligne("Volume général", "son", BLEU), "PreferencesVolume", int(profile.data.volume), BLEU, func(v: int): profile.set_value("volume", v))
+	var en_3d := Match3D.actif()
+	_groupe("Caméra et accessibilité" if en_3d else "Accessibilité", "camera" if en_3d else "calme", VIOLET)
 	var calme := bool(profile.data.reduced_motion)
-	var cameras := _segments(_ligne("Caméra", "camera", VIOLET), "PreferencesCamera", ["TV", "Vue de dessus", "Action"],
-		["tv", "tactical", "action"].find(profile.data.camera), VIOLET, func(i: int): _regler("camera", ["tv", "tactical", "action"][i]))
-	for bouton: Button in cameras:
-		bouton.disabled = calme
-		bouton.tooltip_text = "Choix différé : le mode calme utilise une caméra tactique fixe." if calme else "Caméra appliquée à la scène du match."
-	_segments(_ligne("Qualité de la scène", "oeil", VIOLET), "PreferencesQuality", ["Économie", "Équilibrée", "Détaillée"],
-		["economy", "balanced", "detail"].find(profile.data.quality), VIOLET, func(i: int): _regler("quality", ["economy", "balanced", "detail"][i]))
+	if en_3d:
+		var cameras := _segments(_ligne("Caméra", "camera", VIOLET), "PreferencesCamera", ["TV", "Vue de dessus", "Action"],
+			["tv", "tactical", "action"].find(profile.data.camera), VIOLET, func(i: int): _regler("camera", ["tv", "tactical", "action"][i]))
+		for bouton: Button in cameras:
+			bouton.disabled = calme
+			bouton.tooltip_text = "Choix différé : le mode calme utilise une caméra tactique fixe." if calme else "Caméra appliquée à la scène du match."
+		_segments(_ligne("Qualité de la scène", "oeil", VIOLET), "PreferencesQuality", ["Économie", "Équilibrée", "Détaillée"],
+			["economy", "balanced", "detail"].find(profile.data.quality), VIOLET, func(i: int): _regler("quality", ["economy", "balanced", "detail"][i]))
 	var mouvements := _ligne("Mouvements réduits", "calme", VIOLET)
 	var motion := _bascule(mouvements, "PreferencesMotion", calme, VIOLET, func(v: bool): _regler("reduced_motion", v))
-	motion.tooltip_text = "Le mode calme garde une caméra tactique fixe. Les joueurs, les sons et les bulles restent disponibles."
-	_infobulle(mouvements, motion.tooltip_text)
+	if en_3d:
+		motion.tooltip_text = "Le mode calme garde une caméra tactique fixe. Les joueurs, les sons et les bulles restent disponibles."
+		_infobulle(mouvements, motion.tooltip_text)
 	motion.accessibility_name = "Mouvements réduits"
 	var championnats := _monde()
 	if not championnats.is_empty():
@@ -374,9 +382,10 @@ func _affichage() -> void:
 			_regler("salary_period", ["weekly", "monthly", "annual"][i])
 			app.call_deferred("_render", false))
 	for bouton: Button in salaires: bouton.tooltip_text = Salaires.CONVENTION
-	var eclairage := _segments(_ligne("Éclairage du stade", "lumiere", BLEU), "PreferencesStadiumLighting", ["Jour", "Soirée"],
-		1 if profile.data.stadium == "evening" else 0, BLEU, func(i: int): _regler("stadium", ["day", "evening"][i]))
-	for bouton: Button in eclairage: bouton.tooltip_text = "Le réglage s’applique au stade 3D et est conservé pour les prochains matchs."
+	if Match3D.actif():
+		var eclairage := _segments(_ligne("Éclairage du stade", "lumiere", BLEU), "PreferencesStadiumLighting", ["Jour", "Soirée"],
+			1 if profile.data.stadium == "evening" else 0, BLEU, func(i: int): _regler("stadium", ["day", "evening"][i]))
+		for bouton: Button in eclairage: bouton.tooltip_text = "Le réglage s’applique au stade 3D et est conservé pour les prochains matchs."
 	_groupe("Continuer s’arrête sur", "message", SARCELLE)
 	var messages := _segments(_ligne("Messages", "message", SARCELLE), "PreferencesContinueMessages", ["Importants", "Tous", "Aucun"],
 		maxi(0, ["importants", "tous", "aucun"].find(str(profile.data.get("continue_messages", "importants")))), SARCELLE,

@@ -6,7 +6,7 @@ extends SceneTree
 ## et la régie reçoit une suite scriptée de faits du moteur (plans au format réel de native/engine/match-direct.cjs) :
 ##   1. en-avant de A (dernier plan 3D), liaison : en-avant de B, puis mêlée pour A ;
 ##   2. les mêmes faits rejoués par le terrain 2D de l'écran intermédiaire ;
-##   3. carton (carte ouverte, terrain 2D en retard de deux minutes), reprise, puis blessure.
+##   3. carton (terrain 2D en retard de deux minutes : la carte attend qu'il arrive au fait), reprise, puis blessure.
 ## Le texte rendu (bandeau, carte, horloge) est relu à chaque étape ; une capture PNG par étape quand le jeu est rendu.
 ## Vérificateur de #1319 : « En-avant » sans équipe, carte « CARTON JAUNE · 33′ » sous une horloge à 31:59.
 const Regie = preload("res://ui/contextual/match_temps_forts.gd")
@@ -317,9 +317,12 @@ func run() -> void:
 	var reperes := [{"kind": "card", "nom": "Paul DURAND", "minute": m0 + 2, "rouge": false}]
 	envoyer.call(m0 + 2, str(m0 + 2) + "′", str(m0) + "′", 6, reperes, carton, true)
 	await settle(6)
+	# Annonces synchronisées avec le terrain (07/12) : rien du carton avant que le terrain 2D n'y arrive.
+	check(ecran.terrain.en_retard() and ecran.terrain.horloge_montree() == str(m0) + "′" and regie.arret.is_empty(), "La carte du carton attend le terrain 2D, encore à la minute d'avant")
+	ecran.terrain.avancer(10.0)
+	await settle(6)
 	var titre := str(ecran.arret_titre.text) if is_instance_valid(ecran.arret_titre) else ""
 	var horloge := str(view.clock.text)
-	check(ecran.terrain.en_retard() and ecran.terrain.horloge_montree() == str(m0) + "′", "Fixture : le terrain 2D montre encore la minute d'avant quand la carte s'ouvre")
 	check(titre == "CARTON JAUNE · " + str(m0 + 2) + "′", "Carte d'arrêt du carton (%s)" % titre)
 	check(horloge.split(":")[0] == str(m0 + 2), "Carte et horloge : même minute, « CARTON JAUNE · %d′ » et %s" % [m0 + 2, horloge])
 	check(str(ecran.etat.text) == "Carton jaune pour Paul DURAND" and pastille(ecran), "Carton ouvert : le bandeau dit le carton, avec sa pastille (%s)" % str(ecran.etat.text))

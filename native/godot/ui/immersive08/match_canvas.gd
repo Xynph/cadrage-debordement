@@ -32,7 +32,7 @@ func _ready() -> void:
 	clock.add_theme_font_override("font",C.BOLD)
 	clock.add_theme_color_override("font_color",C.GOLD)
 	score.add_theme_font_override("font",C.EXTRA_BOLD)
-	_caption.text = "DIFFUSION DE LA RENCONTRE  ·  CAMÉRAS TV, TACTIQUE ET AU CONTACT  ·  ENCEINTE 3D GÉNÉRIQUE"
+	_caption.text = "DIFFUSION DE LA RENCONTRE  ·  CAMÉRAS TV, TACTIQUE ET AU CONTACT  ·  ENCEINTE 3D GÉNÉRIQUE" if Match3D.actif() else ""
 	_caption.add_theme_color_override("font_color",C.MUTED)
 	_add_badges()
 	_add_pitch_overlays()

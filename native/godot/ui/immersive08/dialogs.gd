@@ -2,7 +2,6 @@ extends RefCounted
 ## Habillage des fenêtres natives. La propriété des signaux reste chez l'appelant.
 const C = preload("res://ui/immersive08/components.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
-const G = preload("res://ui/game_skin.gd")
 
 static func prepare(dialog: AcceptDialog, width: int, accent: Color) -> void:
 	dialog.theme = Legacy.theme(accent)
@@ -107,30 +106,3 @@ static func _fit(dialog_id: int) -> void:
 	if available.x<0 or available.y<minimum_top: return
 	if file_picker or dialog.has_meta("immersive_dialog_size") or dialog.position.x<0 or dialog.position.y<minimum_top or dialog.position.x>available.x or dialog.position.y>available.y:
 		dialog.position=(available+Vector2i(0,title_height))/2
-
-static func pause_content(dialog: AcceptDialog, app: Control) -> void:
-	var body := C.v(13)
-	body.set_meta("immersive_style_applied",true)
-	body.custom_minimum_size.x = 734
-	dialog.add_child(body)
-	var context := C.card("LE CARNET DE CARRIÈRE")
-	body.add_child(context)
-	var row := C.h(18)
-	C.content(context).add_child(row)
-	var club: Dictionary = app.model.get("club") if app.model.get("club") is Dictionary else {}
-	if not club.is_empty(): row.add_child(G.crest(club,maxi(56,C.px(72))))
-	var copy := C.v(5)
-	C.fill(copy)
-	row.add_child(copy)
-	var meta: Dictionary = app.model.get("meta",{})
-	copy.add_child(C.wrap(G.club_name(club) if not club.is_empty() else "Profil de jeu",32,C.IVORY,true,700))
-	copy.add_child(C.wrap("Saison %s · %s" % [G.season_label(meta.get("season","—")),str(meta.get("roundLabel","Carrière locale"))],20,C.GOLD,true,600))
-	var storage := C.card("PROFIL ET SAUVEGARDES")
-	body.add_child(storage)
-	var details := C.content(storage)
-	details.add_child(C.wrap("Sauvegarde automatique dans un profil indépendant.",19,C.IVORY))
-	var profile := C.wrap(app._profile_path(),16,C.MUTED)
-	profile.tooltip_text=app._profile_path()
-	details.add_child(profile)
-	if app._status_has_error(): details.add_child(C.wrap(app._settled_status_text(),18,C.ALERT))
-	dialog.get_ok_button().text="Retour au jeu"

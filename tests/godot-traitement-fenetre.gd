@@ -272,8 +272,9 @@ func run() -> void:
 	ferme[0] = true
 	await settle(2)
 	check(not fenetre.visible and fenetre.stopping, "Croix : fenêtre fermée, arrêt demandé")
-	await gabi_revient("la croix pendant l'avance")
+	# Lu tout de suite : une avance courte peut être finie avant le retour de Gabi (une demi-seconde).
 	check(app.waiting and libelle() == "TRAITEMENT", "Croix : le temps continue dans la barre (« %s »)" % libelle())
+	await gabi_revient("la croix pendant l'avance")
 	await wait_idle()
 	app.bridge.progressed.disconnect(suivi)
 	var info: Dictionary = app.model.get("meta", {}).get("advanceUntilEvent", {})
@@ -324,6 +325,10 @@ func run() -> void:
 	echap()
 	await settle(2)
 	check(not fenetre.visible, "Échap à l'arrivée : fenêtre fermée")
+	# L'arrivée peut tomber sur un rendez-vous obligatoire du club : il passe avant Gabi, qui revient après lui.
+	if app.contextual_director.active():
+		check(not gabi().visible, "Échap à l'arrivée : le rendez-vous du club passe avant Gabi")
+		await Flow.settle_club_meetings(app, self, check)
 	await gabi_revient("Échap à l'arrivée")
 	await avance_tardive(OS.get_environment("CD_TRAITEMENT_CAPTURES"), jour_debut)
 	check(motifs_vus > 0, "Au moins une arrivée avec un motif d'arrêt affiché (%d)" % motifs_vus)
@@ -411,6 +416,10 @@ func arreter_et_fil(dossier: String) -> void:
 		if fenetre.visible: fenetre.dismiss()
 	check(not reel.is_empty(), "Fil : un courrier réel dans la boîte (%s, bouton « %s »)" % [today(), libelle()])
 	if reel.is_empty(): return
+	# Un rendez-vous obligatoire en attente neutralise le clic sur une ligne (voulu) : le régler d'abord.
+	await Flow.settle_club_meetings(app, self, check)
+	app._navigate("Bureau")
+	await settle(3)
 	var jour := today()
 	var messages := [
 		{"id": str(reel.id), "date": jour, "heure": "10:00", "categorie": str(reel.categorie), "categorieLabel": str(reel.categorieLabel), "expediteur": str(reel.expediteur), "sujet": str(reel.sujet)},
@@ -645,6 +654,10 @@ func reouverture(fenetre: Control, dossier: String) -> void:
 func reception_medicale(dossier: String) -> void:
 	etape("réception médicale")
 	await wait_idle()
+	# L'avance précédente peut finir sur un rendez-vous obligatoire du club, qui interdit la Réception : le régler d'abord.
+	await Flow.settle_club_meetings(app, self, check)
+	await wait_idle()
+	check(not app.contextual_director.active(), "Réception : aucun rendez-vous obligatoire en attente")
 	if app.continue_progress.visible: app.continue_progress.dismiss()
 	root.size = Vector2i(1280, 720)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
@@ -689,6 +702,9 @@ func ligne_reception(id: String) -> Control:
 ## jamais coupé par « … ».
 func verifier_nom(fenetre: Control, quand: String) -> void:
 	var f: Dictionary = fenetre._prochain_match()
+	# Un amical avant le match officiel prend la carte (#1665).
+	var amical: Dictionary = fenetre._prochain_amical(f)
+	if not amical.is_empty(): f = amical
 	if f.is_empty() or not fenetre._sheet.is_visible_in_tree(): return
 	var G = load("res://ui/game_skin.gd")
 	var cote := "away" if fenetre._domicile(f) else "home"

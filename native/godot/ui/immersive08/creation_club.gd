@@ -2,8 +2,8 @@ extends RefCounted
 ## « Ton club » (Créer mon club) : cadre commun des onglets Identité, Blason et Maillots (maquettes validées
 ## captures/personnalisation-20261207/creer-club.png, blason.png, maillots.png) : fond, titre, onglets, « Au hasard »,
 ## état partagé et champ `clubCree` du contrat envoyé à `new_career`.
-## Aucune entrée de la création n'y mène encore (« Créer mon club » attend un choix de Léo) : l'écran s'ouvre quand
-## `management_ui.creation_step` vaut ETAPE (tests).
+## Entrée : porte « + Créer mon club » de l'étape Club, « Dessiner mon club » (creation_porte.gd) ; l'écran s'ouvre quand
+## `management_ui.creation_step` vaut ETAPE ; « Fonder » mène à l'étape Carrière.
 ## Un module d'onglet donne `remplir(app, scene)` et `au_hasard(app, scene)`, et au besoin `entrer(app)` (à l'ouverture).
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")

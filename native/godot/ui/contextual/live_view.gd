@@ -150,7 +150,7 @@ func _construire_barre_bas(frame: Control) -> void:
 	bar.add_child(bouton_equipe)
 	for title in ["Stats", "Journal"]:
 		bar.add_child(_lien(title.to_upper(), func(): _toggle_drawer(title)))
-	for pair in [["tv", "TV"], ["tactical", "VUE DE DESSUS"], ["action", "CONTACT"]]:
+	for pair in [["tv", "TV"], ["tactical", "VUE DE DESSUS"], ["action", "CONTACT"]] if Match3D.actif() else []:
 		var button := _lien(pair[1], func(): _choose_camera(pair[0]))
 		_camera_controls.append(button)
 		bar.add_child(button)
@@ -220,6 +220,10 @@ func _process(_delta: float) -> void:
 
 func update_frame(value: Dictionary) -> void:
 	model = value
+	# Fiche du club adverse demandée par la fenêtre des statistiques : gardée avant que la réponse suivante l'efface.
+	if value.get("clubSheet") is Dictionary: FicheClubStats.cached(app, -1)
+	# Match rapide : le moteur n'est libre qu'entre deux réponses, la demande part là.
+	elif fenetre_stats_ouverte(): _demander_fiche_adverse.call_deferred()
 	if not is_node_ready(): return
 	var live := _live()
 	var teams: Array = live.get("teams", [{}, {}])
@@ -357,6 +361,7 @@ func _update_drawer() -> void:
 	if drawer_tab == "Journal":
 		journal.update_frame(regie.montre(live) if regie != null else live)
 		return
+	live = _montre()
 	var key := JSON.stringify([drawer_tab, _stats(live), live.get("finished")])
 	if key == _drawer_key: return
 	_drawer_key = key
@@ -392,6 +397,7 @@ func _suivre_apres_match() -> void:
 		apres_match.visible = fini
 		if fini: apres_match.update_frame(model)
 	_fin_montree = fini
+	if fini: ranger_fenetre_stats()
 	_suivre_rendu_3d()
 
 ## La scène 3D n'est rendue que si elle peut se voir : ni après-match par-dessus, ni écran intermédiaire posé à fond sur

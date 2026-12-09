@@ -262,6 +262,7 @@ function calRaisonPreContrat(c,p){
  if(x)return x.sens==='arrivee'&&x.clubId===S.club?'Pré-contrat signé : il rejoindra ton club le '+calDateFr(x.arrivee)+'.':'Il a déjà signé un pré-contrat avec un autre club.';
  if(S.live)return 'Match en cours : attends la fin de la journée.';
  const rt=calRaisonRetraite(p);if(rt)return rt;
+ const vedette=typeof vedetteRefus==='function'?vedetteRefus(p):'';if(vedette)return vedette;
  const j=calJour();if(!j)return 'Pré-contrats indisponibles dans cette carrière.';
  if(p.contractEnd!==S.season)return 'Son contrat ne s’achève pas cette saison.';
  const d=calPreDates(p);

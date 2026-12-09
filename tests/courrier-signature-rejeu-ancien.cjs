@@ -10,6 +10,8 @@ test('Rejeu d’une ancienne journée : la signature est réannoncée comme sur 
   const jeu = ouvrir({ testVm: true, deferredCommits: true });
   try {
     creer(jeu);
+    // Joueur libre cher : au club 102 ils refusent tous de venir (vedettes-petits-clubs.cjs) ; refus hors sujet ici.
+    jeu.bridge.vm.run("vedetteRefus=()=>''");
     const { run } = jeu.bridge.vm;
     run('club().cash=3e7;budgetTransfertsEtat(true).enveloppe=8e6');
     const cible = jeu.call('snapshot').market.find(p => p.available && p.agent && p.salary >= 3000);

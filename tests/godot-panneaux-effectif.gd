@@ -293,13 +293,11 @@ func run() -> void:
 		var relance = load("res://ui/user_preferences.gd").new()
 		check(relance.load_profile(str(app.model.meta.dataDir)) and bool(relance.data.get(Panneaux.CLE, {}).get("replie", false)) == replie, "Relance du jeu (fichier des préférences) : rouvre " + etiquette)
 
-	# Entraînement : programme jour par jour du moteur, clic sur la séance -> sa carte.
+	# Entraînement : le calendrier à deux lignes.
 	app.Immersive.open_training(app)
 	await settle(12)
-	for i in jours.size(): check(found("TrainingDay_%d" % i) != null, "Entraînement : jour %d" % i)
+	check(found("TrainingCalendar") != null, "Entraînement : calendrier")
 	await capture("entrainement")
-	if await click_id("TrainingDayOpen_%d" % int(programme.get("sessionDay", 0))):
-		check(int(app.management_ui.get("immersive_training", {}).get("slot", -1)) == 0, "Jour de séance -> carte Séance collective")
 
 	# Vestiaire : confiance des joueurs, tensions cliquables -> même petite fenêtre.
 	app._navigate("Vestiaire")

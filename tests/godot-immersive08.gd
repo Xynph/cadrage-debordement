@@ -1,5 +1,6 @@
 extends SceneTree
 const ContextualFlow = preload("helpers/contextual_flow.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 
 var checks := 0
@@ -384,7 +385,10 @@ func close_progress() -> void:
 func advance_until(id: String, reached: Callable) -> bool:
 	var place: String = app.route
 	for press in 60:
-		if not await edition_action(id): return false
+		# Un amical avant le match officiel : la carte du calendrier porte son propre « Continuer » (#1665).
+		var bouton := id
+		if id=="CompetitionChampAdvance" and not Amicaux.prochain(app.model).is_empty(): bouton = "CompetitionFriendlyAdvance"
+		if not await edition_action(bouton): return false
 		await worker()
 		await ContextualFlow.settle_club_meetings(app, self, check)
 		await close_progress()
@@ -394,6 +398,15 @@ func advance_until(id: String, reached: Callable) -> bool:
 			await settle()
 		if done: break
 	return true
+
+# Toute première partie du profil : Gabi attend au vestiaire, plein écran (08/12/2026) ; on lui répond comme le joueur.
+func sortir_du_vestiaire() -> void:
+	await settle()
+	if app.get_node_or_null("GabiVestiaire")==null: return
+	if not await edition_action("GabiVestiaire_connais"): return
+	if not await edition_action("GabiVestiaire_suite"): return
+	await worker()
+	check(app.get_node_or_null("GabiVestiaire")==null,"Gabi laisse la main après le vestiaire")
 
 # La page d’une rencontre ne montre plus de provenance (#1028, règle d’immersion ; option A du directeur, 02/12/2026) :
 # la date et l’heure sont affichées, aucune source, aucun fuseau technique, ni en texte ni en info-bulle.
@@ -685,6 +698,7 @@ func champ(compact: bool) -> void:
 	if not await edition_action("CreationStart"): return
 	await worker()
 	await ContextualFlow.settle_club_meetings(app, self, check)
+	await sortir_du_vestiaire()
 	check(app.bridge.last_response_ok and app.model.meta.get("edition")=="world-champ" and app.model.meta.get("leagueId")=="champ" and app.model.club.get("id")==club_id and app.model.calendar.size()==26,"La carrière Champ est créée avec les 26 vraies rencontres")
 	if app.model.calendar.is_empty(): return
 	var first: Dictionary = app.model.calendar.front()
@@ -726,7 +740,9 @@ func champ(compact: bool) -> void:
 	var found := rows.find_custom(func(row: Node): return row.get_meta("fixture_id", "")==str(first.id))
 	check(found>=0,"La première journée du Champ est accessible au clic")
 	if found>=0:
-		await click(rows[found])
+		# La date et l’adversaire ont leur propre lien : la rencontre s’ouvre par la ligne, ici sous la pastille du lieu.
+		var lieu := (rows[found] as Node).find_child("CalendarPlace",true,false) as Control
+		await click(lieu if lieu!=null else rows[found] as Control)
 		await settle()
 		var detail := app.find_child("CompetitionFixtureDetails", true, false) as Control
 		check(detail!=null and detail.is_visible_in_tree(),"Le vrai détail du match Champ est une page visible")
@@ -827,18 +843,13 @@ func reception() -> void:
 	await settle()
 	check(app.route == "Effectif", "L'alerte contrat ouvre l'effectif réel")
 
-## Menu « Sujet » (archives, états rares) : même effet qu'un choix dans la liste déroulante.
+## Favoris, archives : leur pastille au-dessus de la liste.
 func choose_subject(prefix: String) -> void:
-	var menu := app.find_child("InboxSubject", true, false) as OptionButton
-	check(menu != null, "Menu Sujet disponible : " + prefix)
-	if menu == null: return
-	for index in menu.item_count:
-		if not menu.is_item_separator(index) and menu.get_item_text(index).begins_with(prefix):
-			menu.select(index)
-			menu.item_selected.emit(index)
-			await settle()
-			return
-	check(false, "Entrée de menu Sujet introuvable : " + prefix)
+	var chip := app.find_child({"Favoris":"InboxFolder2", "Archives":"InboxFolder3"}.get(prefix, ""), true, false) as Button
+	check(chip != null and chip.text.begins_with(prefix), "Filtre disponible : " + prefix)
+	if chip == null: return
+	chip.pressed.emit()
+	await settle()
 
 ## Courriers représentés par la liste : une ligne « ×N » réunit N courriers identiques consécutifs.
 func represented(list: Node) -> int:
@@ -910,24 +921,17 @@ func resize_shell() -> void:
 	# le Calendrier ouvre directement la liste des rencontres.
 	check(app.find_child("CalendarMonthGrid",true,false)==null,"Calendrier : liste des rencontres, plus de grille mensuelle")
 	var locations: Array[String] = []
-	# Agenda (accord de Léo via le directeur, 01/12) : le lieu n'est plus un pictogramme mais la colonne « Domicile » ou
-	# « Extérieur » où s'écrit notre club ; mêmes deux contrôles, la colonne doit en plus correspondre au moteur.
-	var headers: Array = []
-	var bar := app.find_child("SelectionsEntetes",true,false)
-	if bar!=null: headers = bar.find_children("*","Label",true,false).map(func(l: Label): return l.text.to_upper())
-	var skin := preload("res://ui/game_skin.gd")
+	# Liste enrichie : chaque ligne dit « Dom. » ou « Ext. » en couleur, et doit correspondre au moteur.
 	var own: Variant = app.model.club.id
 	var list := app.find_child("CalendarScroll",true,false)
-	var lines: Array = list.find_children("AgendaLigne_*","Button",true,false) if list!=null else []
+	var lines: Array = list.find_children("CalendarFixture_*","Button",true,false) if list!=null else []
 	for line: Button in lines:
 		var found: Array = app.model.calendar.filter(func(f: Dictionary): return str(f.id)==str(line.get_meta("fixture_id","")))
-		if found.is_empty() or not headers.has("DOMICILE") or not headers.has("EXTÉRIEUR"): continue
-		var at_home: bool = found[0].home.id==own
-		var name_shown: String = skin.club_name(found[0].home if at_home else found[0].away)
-		for label: Label in line.find_children("*","Label",true,false):
-			if label.text!=name_shown: continue
-			var left: bool = label.get_global_rect().get_center().x < line.get_global_rect().get_center().x
-			if left==at_home: locations.append("à domicile" if left else "à l’extérieur")
+		var place := line.find_child("CalendarPlace",true,false)
+		if found.is_empty() or place==null: continue
+		var word: String = (place.get_child(0) as Label).text
+		if word=="Dom." and found[0].home.id==own: locations.append("à domicile")
+		elif word=="Ext." and found[0].away.id==own: locations.append("à l’extérieur")
 	check(locations.any(func(label): return "domicile" in label),"Le Calendrier identifie les matchs à domicile · marqueurs=%s · table=%s · ligue=%s · tableau CarnetCalendar=%s" % [str(locations),str(app.get_meta("calendar_table",false)),str(app.model.meta.get("leagueId")),str(app.find_child("CarnetCalendar",true,false))])
 	check(locations.any(func(label): return "extérieur" in label),"Le Calendrier identifie les déplacements")
 	await capture("14-calendrier-reperes-1440x900")
@@ -1035,9 +1039,8 @@ func families() -> void:
 	check(week!=null and app.management_ui.preparation.tab==2,"Plan d'entraînement : raccordé à la vraie préparation")
 	if week!=null:
 		await capture("09-entrainement-2560x1440")
-		await click(week.find_child("TrainingBackToPreparation",true,false))
+		app.Immersive.open_preparation(app,0)
 		await settle()
-		check(app.route=="Préparation" and app.management_ui.preparation.tab==0,"Retour au dossier de préparation")
 	for item: Array in FAMILIES:
 		app._navigate(item[0])
 		await settle()
@@ -1174,10 +1177,9 @@ func desktop_1080() -> void:
 		elif route=="Calendrier":
 			check(app.find_child("CalendarShowMonth",true,false)!=null,"Calendrier en 720p : liste et lien vers le programme du mois")
 		elif route=="Rivalités":
-			var hero := app.find_child("RivalryHero",true,false) as Control
-			var photo := hero.find_child("Art_stadium",true,false) as TextureRect if hero!=null else null
 			var tab := app.find_child("RivalryTab0",true,false) as Button
-			check(photo!=null and photo.texture!=null and photo.is_visible_in_tree(),"Illustration originale visible dans les Rivalités paginées à 720p")
+			# « Tableau des duels » (maquette A, 08/12/2026) : plus de bandeau photo, les trois chiffres et la liste.
+			check(app.find_child("RivalryHeroTile0",true,false)!=null and app.find_child("RivalryPairs",true,false)!=null,"Rivalités à 720p : chiffres et tableau des duels")
 			check(tab!=null and tab.get_meta("immersive_style_applied",false) and tab.focus_mode==Control.FOCUS_ALL and not tab.disabled,"Le tableau paginé garde ses commandes immersives et accessibles à 720p")
 			await capture("61-rivalites-1280x720")
 		else:
@@ -1212,7 +1214,7 @@ func rich_720_subpages() -> void:
 	check(consignes!=null and consignes.is_visible_in_tree(),"Consignes ouvertes dans la Préparation riche en 720p")
 	rich_720_readable(app.find_child("ImmersivePreparation",true,false) as Control,"Préparation · Consignes")
 	app.management_ui.preparation.tab = 0
-	for tab in 5:
+	for tab in 3:
 		if not app.management_ui.get("immersive_training") is Dictionary: app.management_ui.immersive_training = {}
 		app.management_ui.immersive_training.tab = tab
 		app.Immersive.open_training(app)
@@ -1221,7 +1223,7 @@ func rich_720_subpages() -> void:
 		var training := app.find_child("ImmersiveTraining",true,false) as Control
 		check(training!=null and training.is_visible_in_tree() and app.find_child("CompactRouteArt",true,false)==null,"Entraînement riche en 720p · onglet %d" % tab)
 		rich_720_readable(training,"Entraînement · onglet %d" % tab)
-		if tab in [0,4]: await capture("09-entrainement-%d-1280x720" % tab)
+		if tab == 0: await capture("09-entrainement-%d-1280x720" % tab)
 	app.management_ui.immersive_training.tab = 0
 	app.management_ui.preparation.tab = 0
 	app._navigate("Plan de jeu")
@@ -1287,12 +1289,6 @@ func navigation_flow() -> void:
 	check(match_smallest[0]>=11.0,"Aucun texte sous 11 px dans l’avant-match en 720p · %.1f px · %s « %s »" % [match_smallest[0],match_smallest[1],match_smallest[2]])
 	await key(KEY_LEFT,false,true)
 	check(app.route=="Préparation" and app.management_ui.preparation.tab==2,"Alt gauche retrouve l’onglet Entraînement sélectionné sur place")
-	# Lien local de l'Entraînement riche : repère « Jour de match », puis son action.
-	if await edition_action("TrainingStep11"): await edition_action("TrainingEditSelected")
-	check(app.route=="Match","Le repère Jour de match de l’Entraînement ouvre l’avant-match en 720p")
-	app.management_ui.immersive_training.slot = 0
-	await key(KEY_LEFT,false,true)
-	check(app.route=="Préparation" and app.management_ui.preparation.tab==2 and app.bridge._next_id==command_id,"Le lien local conserve aussi l’onglet et la navigation reste sans commande")
 	root.size = original_size
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	# Le gabarit natif se redimensionne après un délai (cf. resize_shell) : sans cette attente, l'effectif s'ouvre

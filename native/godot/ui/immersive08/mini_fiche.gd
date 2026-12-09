@@ -74,7 +74,13 @@ static func montrer(app: Control, player_id: String, source: String, ancre: Cont
 	if not is_instance_valid(ancre) or not ancre.is_inside_tree(): return null
 	var trouve: Dictionary = _commune().trouver(app, player_id, source)
 	if trouve.is_empty(): return null
-	var fiche := construire(app, trouve.joueur, trouve.source)
+	return poser(app, trouve.joueur, trouve.source, player_id, ancre)
+
+## Pose la mini-fiche d'une ligne de joueur déjà en main (adversaire dont la fiche du club n'est pas lue).
+static func poser(app: Control, joueur: Dictionary, source: String, player_id: String, ancre: Control) -> Control:
+	cacher(app)
+	if not is_instance_valid(ancre) or not ancre.is_inside_tree(): return null
+	var fiche := construire(app, joueur, source)
 	fiche.set_meta("ancre", ancre)
 	fiche.set_meta("player_id", player_id)
 	app.add_child(fiche)

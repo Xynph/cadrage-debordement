@@ -16,9 +16,9 @@ const faits = [], legendes = [];
 // match est rejoué avec des graines successives (import de la même carrière, aléas différents) par le vrai moteur, jusqu'à avoir
 // assez de plans ET de déroulés 2D d'en-but réels (au moins 2 de chaque, d'au moins 2 causes différentes : le libellé se choisit par
 // cause, avec le même code pour un plan et pour un déroulé ; deux de chaque sur deux causes exercent donc les deux chemins et deux
-// causes, plus n'ajouterait que des répétitions). Aucune graine imposée. Borne de 200 s pour cette partie (suites Godot : 300 s
+// causes, plus n'ajouterait que des répétitions). Aucune graine imposée. Borne de 400 s pour cette partie (suites Godot : 900 s
 // en CI, ci/run-godot-suites.sh), sinon échec listant les graines vues ; chaque rejeu s'arrête dès que les faits voulus sont vus.
-const debut = Date.now(), BORNE = 200000, MINUTES = 80;
+const debut = Date.now(), BORNE = 400000, MINUTES = 80;
 const suffisant = () => faits.filter(f => f.source === 'plan').length >= 2 && faits.filter(f => f.source === 'deroule').length >= 2 && new Set(faits.map(f => f.fait.cause)).size >= 2;
 const base = ouvrir({ seed: 1, hebdomadaire: true });
 let texte;

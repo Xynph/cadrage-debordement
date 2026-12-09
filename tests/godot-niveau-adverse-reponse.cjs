@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
-test('Entraînement : le dialogue de niveau reste utilisable après la séance', { skip: !(process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE) && 'SDK Godot requis' }, () => {
+test('Réglages : le niveau adverse se règle dans Réglages', { skip: !(process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE) && 'SDK Godot requis' }, () => {
   const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
   assert.ok(godot, 'SDK Godot requis : renseigner CD_GODOT_EXECUTABLE');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-niveau-adverse-reponse-'));

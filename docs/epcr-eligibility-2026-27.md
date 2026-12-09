@@ -1,6 +1,6 @@
 # Diagnostic EPCR — liste proposée et feuille 2026/27
 
-`native/engine/epcr-eligibility.cjs` fournit des diagnostics purs, sans lecture disque, horloge, sélection automatique ou hasard. Il ne constitue pas une inscription auprès d'EPCR et ne crée aucune inscription persistante dans la carrière. La date limite, les renforts et leurs contrats ne sont pas contrôlés par ce module.
+`native/engine/epcr-eligibility.cjs` fournit des diagnostics purs, sans lecture disque, horloge, sélection automatique ou hasard. Il ne constitue pas une inscription auprès d'EPCR et ne crée lui-même aucune inscription (la liste validée du manager est écrite par `liste-europe.cjs`). La date limite, les renforts et leurs contrats ne sont pas contrôlés par ce module.
 
 ## Sources et portée
 

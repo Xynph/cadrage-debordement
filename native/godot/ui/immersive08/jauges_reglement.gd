@@ -255,7 +255,7 @@ static func _jauge_masse(zone: Control, app: Control, vue: Dictionary, x: float,
 	_chiffres(bouton, LARGEUR_MASSE, "money", morceaux)
 	var echelle := _echelle(apres, plafond)
 	_barre(bouton, Rect2(12, 37, LARGEUR_MASSE - 24, 14), masse / echelle, plafond / echelle, teinte_masse(apres, plafond), (apres - masse) / echelle)
-	bouton.accessibility_name = "Masse salariale · %s sur %s M€" % [millions(apres), millions(plafond)]
+	bouton.accessibility_name = "Masse salariale · joueurs · %s sur %s M€" % [millions(apres), millions(plafond)]
 	bouton.tooltip_text = bouton.accessibility_name
 
 ## Moyenne de saison et, sur la Composition avant une journée de championnat, la moyenne après ce match.

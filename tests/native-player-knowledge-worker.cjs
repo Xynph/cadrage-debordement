@@ -41,9 +41,14 @@ test('canonical worker (mode Précises, défaut): qualités des autres clubs exa
  const dataDir=fs.mkdtempSync(path.join(os.tmpdir(),'oval-knowledge-precise-')),bridge=createBridge({dataDir,seed:12345,now:1794178800000});let id=0;
  t.after(()=>{bridge.close();fs.rmSync(dataDir,{recursive:true,force:true});});
  const good=(command,payload={})=>{const r=bridge.handle({id:++id,command,payload});assert.equal(r.ok,true,r.error);return r.model;};
- const model=settleClubMeetings(good('new_career',{club:4,mode:'world-champ'}),good);
+ let model=settleClubMeetings(good('new_career',{club:4,mode:'world-champ'}),good);
+ // Jamais observé, un joueur d'un autre club reste incertain (vedettes-petits-clubs.cjs) : la piste est d'abord observée.
+ const piste=model.market[0].id;model=advanceToNextMatch(model,good);
+ model=good('observe_player',{playerId:piste,confirmed:true,context:{season:model.meta.season,week:model.meta.week,club:4}});
+ for(let i=0;i<3&&model.market.find(p=>p.id===piste)?.knowledge.stage==='unobserved';i++){
+  if(model.next){model=good('auto_lineup');model=good('begin_match');model=good('delegate');}model=settleClubMeetings(good('finish_round'),good);}
  const raw=JSON.parse(JSON.parse(fs.readFileSync(path.join(dataDir,'PrototypeGodot','donnees.json'))).store['bdt-v1']);assert.equal(raw.qualitesJoueurs,undefined);
- const source=model.market[0];assert.ok(source,'une piste de recrutement');
+ const source=model.market.find(p=>p.id===piste);assert.ok(source,'une piste de recrutement');
 
  assert.equal(source.knowledge.owned,false);assert.equal(source.knowledge.exact,true);assert.equal(source.knowledge.qualitesLargeur,undefined);
  assert.equal(source.rating,null,'Niveau caché');const vrai=raw.clubs.flatMap(c=>c.players).find(p=>p.id===source.id);if(vrai){assert.deepEqual(source.attributesV2,vrai.attributesV2);}assert.equal(Object.keys(source.attributesV2).length,36);assert.equal(source.attributesV2Range,undefined);
