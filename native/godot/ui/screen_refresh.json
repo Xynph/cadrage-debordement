@@ -90,10 +90,11 @@
         "ui/immersive08/organigramme_fiche.gd",
         "ui/immersive08/staff_services.gd",
         "ui/immersive08/training_canvas.gd",
+        "ui/immersive08/travail_semaine.gd",
         "ui/optimistic_decisions.gd",
         "ui/staff_view.gd"
       ],
-      "note": "délégation à l'adjoint : entraînement (Préparation), staff_view.build (Staff), match, case des prolongations (Effectif > Contrats, contract_review) ; scènes contextuelles et fenêtre de délégation se redessinent seules"
+      "note": "délégation à l'adjoint : travail de la semaine (Préparation : séances, suivi médical, briefing, composition), entraînement (Préparation),staff_view.build (Staff), match, case des prolongations (Effectif > Contrats, contract_review) ; scènes contextuelles et fenêtre de délégation se redessinent seules"
     }
   }
 }

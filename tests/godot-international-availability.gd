@@ -25,6 +25,10 @@ func verifier_couleur_jauge() -> void:
 		check(visuel.couleur_jauge(50.0 - ecart, 50.0) == attendue, "Jauge de réputation · couleur = chances pour un écart de %d" % ecart)
 
 func settle() -> void:
+	# Sous rendu logiciel, une requête du moteur tient la navigation en attente : on attend le moteur libre (30 s au plus).
+	if is_instance_valid(app):
+		var limite := Time.get_ticks_msec() + 30000
+		while app.waiting and Time.get_ticks_msec() < limite: await process_frame
 	for index in 8: await process_frame
 
 func ready_for_input() -> bool:
@@ -617,6 +621,10 @@ func run() -> void:
 			Input.parse_input_event(event)
 			await process_frame
 	await settle()
+	# Sous rendu logiciel, la fiche peut attendre la fin d'une requête du moteur : on lui laisse jusqu'à 30 s.
+	var jusque := Time.get_ticks_msec() + 30000
+	while (app.route != "Effectif" or app.selected_player != first.id) and Time.get_ticks_msec() < jusque:
+		await process_frame
 	check(app.route == "Effectif" and app.selected_player == first.id, "Entrée ouvre la bonne fiche réelle")
 	Availability.open(app)
 	await settle()

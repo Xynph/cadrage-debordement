@@ -1,6 +1,6 @@
 extends Control
 ## Après-match (apres_match.gd), morceau : préchargements, dessin de la charte (`Trace`), variables, lecture du modèle du direct (issue, compétition, clubs) et petits formats de texte.
-## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← apres_match.gd.
+## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← bilan ← classement ← apres_match.gd.
 ## `_reconstruire` n'y est qu'un point d'entrée vide : la vraie construction vit dans apres_match.gd (qui la redéfinit).
 
 const C = preload("res://ui/immersive08/components.gd")
@@ -52,7 +52,7 @@ class Trace extends Control:
 var app: Control
 var director: Node
 var model: Dictionary = {}
-## Sous-page « Voir plus » (statistiques, notes de ton XV, journal) à la place du verdict, avec retour.
+## Sous-page « le match en détail » (statistiques, notes de ton XV, journal) à la place du bilan, avec retour.
 var detail := false
 ## Sous-page « Les finisseurs » (apres_match_finisseurs.gd), à la place de tout le verdict, avec retour.
 var page_finisseurs := false
@@ -62,11 +62,9 @@ var _e := 1.0
 var _clubs: Dictionary = {}
 var _droite: VBoxContainer
 var _gauche: VBoxContainer
-## Fil du score : son cadre, sa rangée de marques, et s'il écrit les natures en court (colonne de gauche à l'étroit).
+## Fil du score (panneau de la courbe en escalier) et panneau du classement.
 var _fil_cadre: Control
-var _fil_flux: HFlowContainer
-var _fil_court := false
-var _ta_place: Control
+var _tableau_cadre: Control
 var _autres: Control
 static var _gras: FontVariation
 

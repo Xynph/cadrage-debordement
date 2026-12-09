@@ -140,6 +140,7 @@ func run() -> void:
 	check(not mail.is_empty(), "Un courrier de désignation avec sa fiche")
 	if not mail.is_empty():
 		await controler(mail, "premier")
+		await controler_connu(mail)
 		await press_preparation()
 	if not captures.is_empty():
 		await taille(Vector2i(1920, 1080))
@@ -167,6 +168,27 @@ func controler_visages(f: Dictionary) -> void:
 			check(visage.begins_with("manager-f" if femme else "manager-h") and int(visage.right(2)) <= 24 and visage != manager and not vus.has(visage), "Visage de %s (%s)" % [id, visage])
 			check(Visages.banque(visage) != null, "Portrait présent : " + visage)
 			vus[visage] = true
+## Arbitre déjà vu (rangée « avec nous » dessinée) : fiche complète tenant sans défilement, rangée des matchs visible, dès 1280.
+func controler_connu(mail: Dictionary) -> void:
+	var f: Dictionary = fiches().get(str(mail.id), {})
+	var club := int(app.model.club.id)
+	if f.is_empty(): return
+	f.bilan = {"matchs": 4, "gagnes": 2, "nuls": 0, "perdus": 2, "jaunes": 1, "rouges": 0}
+	f.derniers = []
+	for i in 4: f.derniers.append({"adversaire": club, "issue": "V" if i % 2 == 0 else "D", "pour": 20, "contre": 17, "saison": 2026, "journee": i + 1, "jaunes": 1 if i == 0 else 0, "rouges": 0})
+	for v: Vector2i in TAILLES:
+		await taille(v)
+		await ouvrir(str(mail.id))
+		var defile := found("InboxReadingScroll") as ScrollContainer
+		var rangee := found("ArbitreMatchsAvecNous") as Control
+		check(defile != null and rangee != null, "%d : arbitre déjà vu, rangée des matchs dessinée" % v.x)
+		if defile == null or rangee == null: continue
+		var contenu := defile.get_child(0) as Control
+		check(contenu.get_combined_minimum_size().y <= defile.size.y + 1.5, "%d : arbitre déjà vu sans défilement (%d > %d)" % [v.x, contenu.get_combined_minimum_size().y, defile.size.y])
+		var bas := rangee.get_global_rect().end.y
+		check(bas <= defile.get_global_rect().end.y + 1.5 and bas <= root.size.y, "%d : rangée des matchs sous la ligne de flottaison (%d > %d)" % [v.x, bas, defile.get_global_rect().end.y])
+		check(defile.scroll_vertical == 0 and found("ArbitreMatch3") != null, "%d : quatre matchs visibles" % v.x)
+
 func press_preparation() -> void:
 	var liens: Array = app.root_content.find_children("*", "Button", true, false).filter(func(b: Button): return b.is_visible_in_tree() and ("Ouvrir · Préparation" in [b.text, b.accessibility_name] or b.find_children("*", "Label", true, false).any(func(l: Label): return l.text == "Ouvrir · Préparation")))
 	check(not liens.is_empty(), "Lien « Ouvrir · Préparation » toujours là")

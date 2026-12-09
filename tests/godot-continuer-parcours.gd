@@ -97,7 +97,10 @@ func balayage(etat: String) -> void:
 			app._navigate(paire[0])
 			await settle(3)
 			var doublon := app.find_child(paire[1], true, false) as Button
-			if doublon != null and doublon.is_visible_in_tree(): check(doublon.text.to_upper().begins_with(paire[2]) and app.continue_name() == paire[2], "Jour de match · %s · %s : même nom que la barre (« %s » / « %s »)" % [paire[0], paire[1], doublon.text, app.continue_name()])
+			if doublon != null and doublon.is_visible_in_tree():
+				# Bureau C2 : la porte « Préparation » du XV est une ligne cliquable dont le nom est dessiné (texte vide, nom accessible).
+				var nom_bouton := doublon.text if not doublon.text.is_empty() else doublon.accessibility_name
+				check(nom_bouton.to_upper().begins_with(paire[2]) and app.continue_name() == paire[2], "Jour de match · %s · %s : même nom que la barre (« %s » / « %s »)" % [paire[0], paire[1], nom_bouton, app.continue_name()])
 
 ## Des clics sur « Continuer » jusqu'au jour de match (`jusqu_au_match`) ou pour un nombre de clics donné.
 func parcours(limite: int, jusqu_au_match: bool) -> void:

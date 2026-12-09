@@ -150,12 +150,20 @@ func gabi() -> void:
 	var reel: Dictionary = app.model
 	app._navigate("Bureau")
 	await settle(20)
-	var zone: Control = app.coach._bureau
-	check(is_instance_valid(zone), "Bureau : zone de Gabi installée")
+	# Bureau C2 (08/12/2026) : plus de zone de Gabi en pied ; Gabi reste dans le bandeau du haut.
+	var zone: Control = app.find_child("GabiBandeau", true, false) as Control
+	check(is_instance_valid(zone) and not is_instance_valid(app.coach._bureau), "Bureau : Gabi dans le bandeau, sans zone en pied")
 	if is_instance_valid(zone):
+		# Les trois titulaires de l'alerte sont de vrais joueurs de l'effectif, dispos mais sous le vert (la carte lit la condition du joueur).
+		var fatigues := 0
+		for joueur: Dictionary in model.get("squad", []):
+			if fatigues >= 3: break
+			if preload("res://ui/immersive08/office_bureau_socle.gd").etat_joueur(joueur) == "":
+				joueur.condition = [60, 62, 66][fatigues]
+				fatigues += 1
+		check(fatigues == 3, "Trois joueurs disponibles à fatiguer pour la recette")
 		app.model = model
 		app.coach._semaine = Semaine.synthese(model)
-		app.coach._disposer_bureau(zone)
 		await settle(10)
 		# Depuis le 21/11, le carnet ne répète plus l'État du groupe ; le 30/11/2026 (Bureau sur une page, #1425) il n'est plus au Bureau du tout :
 		# les contrôles « pas de ligne groupe ni alerte » dans un carnet sont donc périmés (ils passent d'office) et sont REMPLACÉS par des contrôles
@@ -167,8 +175,11 @@ func gabi() -> void:
 		var groupe_bloc := app.find_child("OfficeGroup", true, false)
 		check(groupe_bloc != null, "Bureau : la carte LE GROUPE est affichée")
 		if groupe_bloc != null:
+			# Bureau C2 (08/12/2026) : la carte « Infirmerie » (OfficeGroup) lit la condition de l'effectif : un titulaire sous le vert
+			# (75 %) y a sa ligne « nom · 60 % », cliquable. Les trois titulaires de l'alerte y figurent, jamais « Rien d'inquiétant ».
 			var texte_groupe := texts(groupe_bloc)
-			check(texte_groupe.contains("3 fatigués") and not texte_groupe.contains("Rien d'inquiétant"), "Bureau : LE GROUPE montre l'alerte des 3 titulaires fatigués, jamais « Rien d'inquiétant » : " + texte_groupe)
+			var lignes_fatigue: Array = groupe_bloc.find_children("OfficeInfirmerie*", "Button", true, false).filter(func(b: Button) -> bool: return b.accessibility_name.ends_with(" %"))
+			check(lignes_fatigue.size() >= 1 and (lignes_fatigue.size() >= 3 or groupe_bloc.find_child("OfficeInfirmeriePlus", true, false) != null) and not texte_groupe.contains("Rien d'inquiétant"), "Bureau : l'infirmerie montre les titulaires fatigués, jamais « Rien d'inquiétant » (%d lignes) : %s" % [lignes_fatigue.size(), texte_groupe])
 		var adversaire_nom := str(Semaine._adversaire(model, fixture))
 		check(not adversaire_nom.is_empty(), "Bureau : la prochaine rencontre a un adversaire nommé")
 		var carte_match := app.find_child("OfficeFixture", true, false)

@@ -1,7 +1,7 @@
 'use strict';
-// Dernier jour des mutations (native/engine/dernier-jour-mutations.cjs) : dates limites de la saison réelle 2026/2027,
+// Dernier jour des transferts (native/engine/dernier-jour-mutations.cjs) : dates limites du jeu,
 // paliers, clôture qui contient le dernier jour, offres et rumeurs de dernière minute déterministes (caisse, masse, place,
-// garde de vente, besoin au poste), bilan. Module pur non branché : aucune carrière lancée.
+// garde de vente, besoin au poste), bilan. Fonctions pures : aucune carrière lancée (voir dernier-jour-transferts-carriere.cjs).
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const D = require('../native/engine/dernier-jour-mutations.cjs');
@@ -18,34 +18,50 @@ const CLUBS = Array.from({ length: 8 }, (_, i) => club(i));
 const GRAINES = Array.from({ length: 40 }, (_, i) => i + 1);
 const offres = (joueurs, clubs, graines = GRAINES) => graines.flatMap(graine => D.offresDerniereMinute({ graine, saison: SAISON, fin: FIN, joueurs, clubs }));
 
-test('non branché : actif=false et aucun module du jeu ne le charge', () => {
-  assert.equal(D.REGLAGES.actif, false);
+test('branché : actif, chargé par le moteur (worker.cjs), derrière le marqueur posé à la création', () => {
+  assert.equal(D.REGLAGES.actif, true);
   const fs = require('node:fs'), path = require('node:path');
-  const dir = path.join(__dirname, '..', 'native', 'engine');
-  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.cjs') && n !== 'dernier-jour-mutations.cjs'))
-    assert.ok(!fs.readFileSync(path.join(dir, f), 'utf8').includes('dernier-jour-mutations'), f + ' ne doit pas charger le module');
+  const worker = fs.readFileSync(path.join(__dirname, '..', 'native', 'engine', 'worker.cjs'), 'utf8');
+  assert.match(worker, /require\('\.\/dernier-jour-mutations\.cjs'\)/);
+  assert.match(worker, /S\.dernierJourTransferts=\{version:1\}/);
+  assert.match(D.BRANCHEMENT, /S\.dernierJourTransferts\.version===1/);
 });
 
-test('ouverture des mutations le 1er mai, fermeture le 30 juin (7 juillet pour un promu)', () => {
+test('dates limites = celles du jeu (vente, sans club, supplémentaires, jokers, prêts élite)', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const VENTE = require('../native/engine/vente-joueurs.json'), CALJ = require('../native/engine/calendrier-mutations.json');
+  const prets = fs.readFileSync(path.join(__dirname, '..', 'native', 'engine', 'prets-pros.cjs'), 'utf8').match(/dateLimite:Object\.freeze\(\{elite:'(\d\d-\d\d)'/)[1];
+  const e = id => D.REGLAGES.echeances.find(x => x.id === id);
+  const p = (x) => ({ debut: x.debut, fin: x.fin });
+  assert.deepEqual(p(e('mutations')), VENTE.fenetres.periodes[0]);
+  const chercher = (o, cle) => o && typeof o === 'object' ? (o[cle]?.periodes ? o[cle] : Object.values(o).map(v => chercher(v, cle)).find(Boolean)) : undefined;
+  const periode = cle => chercher(CALJ, cle).periodes[0];
+  assert.deepEqual(p(e('sans-club')), periode('libres'));
+  assert.deepEqual(p(e('supplementaires')), periode('supplementaires'));
+  assert.deepEqual(p(e('jokers')), periode('jokers'));
+  assert.equal(e('prets').fin, prets);
+  assert.equal(e('mutations').libelle, 'Transferts');
+});
+
+test('ouverture des transferts le 1er mai, fermeture le 30 juin', () => {
   assert.equal(D.echeances('2027-04-30').find(x => x.id === 'mutations'), undefined);
   assert.equal(D.echeances('2027-05-01').find(x => x.id === 'mutations').fin, '2027-06-30');
   const e = D.echeances('2027-06-30').find(x => x.id === 'mutations');
   assert.equal(e.restants, 0);
   assert.equal(e.palier, 'dernier-jour');
   assert.equal(D.echeances('2027-07-01').find(x => x.id === 'mutations'), undefined);
-  assert.equal(D.echeances('2026-07-03', { promu: true }).find(x => x.id === 'mutations').fin, '2026-07-07');
 });
 
-test('autres dates limites : sans club, supplémentaires (8 juillet pour un promu), jokers et prêts', () => {
-  assert.equal(D.echeances('2026-07-14').find(x => x.id === 'sans-club'), undefined);
+test('autres dates limites et prochaines échéances (pastilles de l’écran)', () => {
   assert.equal(D.echeances('2026-07-15').find(x => x.id === 'sans-club').fin, '2026-12-31');
-  assert.equal(D.echeances('2026-07-01').find(x => x.id === 'supplementaires').fin, '2027-01-31');
-  assert.equal(D.echeances('2026-07-07', { promu: true }).find(x => x.id === 'supplementaires'), undefined);
-  assert.equal(D.echeances('2026-07-08', { promu: true }).find(x => x.id === 'supplementaires').fin, '2027-01-31');
-  assert.equal(D.echeances('2027-04-06').find(x => x.id === 'jokers').palier, 'dernier-jour');
-  assert.equal(D.echeances('2027-04-07').find(x => x.id === 'jokers'), undefined);
+  assert.equal(D.echeances('2026-07-01').find(x => x.id === 'supplementaires'), undefined);
+  assert.equal(D.echeances('2027-01-01').find(x => x.id === 'supplementaires').fin, '2027-01-31');
+  assert.equal(D.echeances('2027-03-31').find(x => x.id === 'jokers').palier, 'dernier-jour');
+  assert.equal(D.echeances('2027-04-01').find(x => x.id === 'jokers'), undefined);
   assert.equal(D.echeances('2027-04-06').find(x => x.id === 'prets').finLabel, '6 avril 2027');
-  assert.deepEqual(D.echeances('2027-02-10').map(x => x.id), ['jokers', 'prets']);
+  assert.deepEqual(D.prochaines('2027-06-30').map(x => [x.id, x.fin]),
+    [['mutations', '2027-06-30'], ['sans-club', '2027-12-31'], ['supplementaires', '2028-01-31'], ['jokers', '2028-03-31'], ['prets', '2028-04-06']]);
+  assert.equal(D.prochaines('2027-06-30')[0].restants, 0);
 });
 
 test('paliers : bornes J-3 et J-7', () => {
@@ -71,7 +87,6 @@ test('clôture de semaine qui contient le dernier jour', () => {
   assert.equal(D.dernierJourDansCloture('2027-06-30', 'mutations', 1), '2027-06-30');
   assert.equal(D.dernierJourDansCloture('2027-06-29', 'mutations', 1), null);
   assert.equal(D.dernierJourDansCloture('2027-07-01'), null);
-  assert.equal(D.dernierJourDansCloture('2027-07-01', 'mutations', 7, { promu: true }), '2027-07-07');
 });
 
 test('entrées obligatoires : garde de vente, caisse, masse, places', () => {
@@ -158,4 +173,27 @@ test('bilan du dernier jour : bornes du et au comprises', () => {
   assert.deepEqual([b.n, b.total, b.top.map(x => x.texte)], [4, 1050, ['b', 'c', 'd']]);
   assert.equal(D.bilan(A, { du: '2027-06-30' }).n, 5, 'sans borne au, le 1er juillet compte');
   assert.equal(D.bilan(A, { au: '2027-06-29' }).n, 1);
+});
+
+test('rumeurs : part de vraies pistes proche de tauxRealisation quand des clubs peuvent conclure', () => {
+  const monde = JOUEURS.map((p, i) => ({ ...p, clubId: 100 + (i % 8), club: 'Club ' + (i % 8) }));
+  const r = GRAINES.flatMap(graine => D.rumeursDerniereMinute({ graine, saison: SAISON, joueurs: monde, clubs: CLUBS }));
+  const part = r.filter(x => x.vraie).length / r.length;
+  assert.ok(r.length >= 100, 'échantillon ' + r.length);
+  assert.ok(Math.abs(part - D.REGLAGES.rumeurs.tauxRealisation) < 0.12, 'part de vraies ' + part.toFixed(2));
+  // Une vraie piste désigne toujours un club qui peut conclure.
+  for (const x of r.filter(y => y.vraie)) {
+    const c = CLUBS.find(k => k.id === x.interesseId), p = monde.find(k => k.id === x.playerId);
+    assert.ok(D.peutAcheter(c, p, CAL.indemnite(p.valeur, p.salaire, p.contractEnd, SAISON), D.REGLAGES.rumeurs.reserveAcheteur));
+  }
+});
+
+test('besoin du club en fonction (jeu branché) : même règle que la table par poste', () => {
+  const avecFonction = CLUBS.map(c => { const { besoins, ...reste } = c; return { ...reste, besoin: p => besoins[p.poste] ?? 0 }; });
+  for (const graine of GRAINES.slice(0, 10)) {
+    assert.deepEqual(D.offresDerniereMinute({ graine, saison: SAISON, fin: FIN, joueurs: JOUEURS, clubs: avecFonction }),
+      D.offresDerniereMinute({ graine, saison: SAISON, fin: FIN, joueurs: JOUEURS, clubs: CLUBS }));
+  }
+  const sansBesoin = CLUBS.map(c => ({ ...c, besoins: undefined, besoin: () => 0 }));
+  assert.deepEqual(offres(JOUEURS, sansBesoin), []);
 });

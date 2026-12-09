@@ -20,7 +20,8 @@ try {
     windowsHide: true,
     encoding: 'utf8',
     timeout: 540000,
-    env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil },
+    // Graine fixe : voir tests/godot-feuille-fm.cjs (le retour de sélection blessé remplit la feuille par « Suivre le staff »).
+    env: { ...process.env, CD_GODOT_SEED: '12345', CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil },
   });
   const journal = (resultat.stdout || '') + (resultat.stderr || '');
   console.log(journal);

@@ -92,7 +92,7 @@ func run() -> void:
 	var avant: Control = app.match_screen.find_child("MatchOpening", true, false) if app.match_screen != null else null
 	check(avant != null and avant.is_visible_in_tree(), "Avant-match affiché")
 	if avant != null:
-		sans_phrase(avant, ["Condition des titulaires", "Pas encore de statistiques", "Entrée", "élément suivant", "Leur plan de jeu n'est pas encore connu"], "Match")
+		sans_phrase(avant, ["Condition des titulaires", "Pas encore de statistiques", "Entrée ou Espace", "élément suivant", "Leur plan de jeu n'est pas encore connu"], "Match")
 		aide(avant, "MatchOpenHelp", "Match")
 		avant.ouvrir_page("delegation"); await settle(10)
 		var page := app.find_child("MatchDelegationPage", true, false)

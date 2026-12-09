@@ -143,6 +143,32 @@ module.exports=function nativeSeasonRecapFactory(){
   return hasPlayoffZones&&!ctx.hasRelegation?'eliminated':'maintained';
  }
 
+ // Places par groupe de poste (même découpage que les équipes-types de match-notes.cjs).
+ const MINI_XV=5,NUMEROS_XV=[[1],[2],[3],[4,5],[6,7,8],[9],[10],[11,14],[12,13],[15]];
+ function composerClubXv(squad,championnat){
+  let groupeDe=null;try{groupeDe=nativeSystems.domain('matchNotes').groupeDe;}catch(e){return null;}
+  if(typeof groupeDe!=='function')return null;
+  const rangs=squad.filter(x=>x.t.matchs>=MINI_XV&&typeof x.t.moyenne==='number')
+   .sort((a,b)=>b.t.moyenne-a.t.moyenne||b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:a.p.id>b.p.id?1:0));
+  const pris=NUMEROS_XV.map(()=>[]);
+  for(const x of rangs){const g=groupeDe(x.p.pos);if(g>=0&&pris[g].length<NUMEROS_XV[g].length)pris[g].push(x);}
+  const retenus=[];
+  pris.forEach((liste,g)=>{
+   const places=new Array(NUMEROS_XV[g].length).fill(null),reste=liste.slice();
+   // Le numéro 8 revient au joueur inscrit à ce poste, s'il est retenu.
+   if(g===4){const k=reste.findIndex(x=>x.p.pos==='Numéro 8');if(k>=0)places[2]=reste.splice(k,1)[0];}
+   for(const x of reste)places[places.indexOf(null)]=x;
+   places.forEach((x,k)=>{if(x)retenus.push([NUMEROS_XV[g][k],x]);});
+  });
+  if(!retenus.length)return null;
+  retenus.sort((a,b)=>a[0]-b[0]);
+  const auChampionnat=new Set((championnat?.players||[]).filter(j=>j.mine).map(j=>j.id));
+  const players=retenus.map(([numero,x])=>({...person(x.p),numero,...x.t,noteMatch:x.t.moyenne,ratingStart:x.ratingStart,rating:x.rating,championnat:auChampionnat.has(x.p.id)}));
+  const somme=cle=>players.reduce((a,j)=>a+(j[cle]||0),0),moyenne=cle=>Math.round(somme(cle)/players.length*10)/10;
+  return {players,mini:MINI_XV,bilan:{moyenne:moyenne('moyenne'),age:moyenne('age'),essais:somme('essais'),points:somme('points'),hommeDuMatch:somme('hommeDuMatch'),
+   jeunes:players.filter(j=>j.age<=23).length,championnat:players.filter(j=>j.championnat).length}};
+ }
+
  function compute(m,club,cloture){
   const W=CDWorldCareer,season=S.season,clubId=S.club,own=S.clubs[clubId];
   const leagueId=W.leagueId(S),league=S.worldMode.leagues[leagueId];
@@ -204,6 +230,8 @@ module.exports=function nativeSeasonRecapFactory(){
   // Joueurs : totaux de la saison (feuilles de match, toutes compétitions).
   const st=S.matchNotes,current=st&&st.saison===season;
   const totals=p=>{const j=current?st.joueurs?.[p.id]:null,n=j?j.s[0]:0;return {matchs:n,moyenne:n?Math.round(j.s[1]/n)/10:null,essais:n?j.s[3]:0,points:n&&j.s.length>10?j.s[10]:0,minutes:n?j.s[2]:0,hommeDuMatch:n?j.s[6]:0};};
+  // Notes de la saison match par match (détail de l'effectif du manager, match-notes.cjs), dans l'ordre joué.
+  const notesDe=id=>{const d=current?st.detail?.[id]:null;return Array.isArray(d)?d.map(r=>r[4]/10):[];};
   const programme=typeof nativeProgrammeBilan==='function'?nativeProgrammeBilan():undefined;
   const squad=(own.players||[]).map(p=>{
    // Projeter la reprise sur une copie avec le programme courant et le joueur source pour reconnaître son club.
@@ -217,7 +245,7 @@ module.exports=function nativeSeasonRecapFactory(){
   // Le joueur de la saison figure toujours dans le mur (il remplace le dernier si le tri par matchs l'a laissé de côté).
   const mur=joues.slice(0,12);
   if(seasonPlayer&&!mur.some(x=>x.p.id===seasonPlayer.id)){const sx=joues.find(x=>x.p.id===seasonPlayer.id);if(sx)mur[11]=sx;}
-  const list=mur.map(x=>({...person(x.p),...x.t,ratingStart:x.ratingStart,rating:x.rating}));
+  const list=mur.map(x=>({...person(x.p),...x.t,ratingStart:x.ratingStart,rating:x.rating,notes:notesDe(x.p.id),contractEnd:Number.isInteger(x.p.contractEnd)?x.p.contractEnd:null}));
   const playerTotals=squad.reduce((a,x)=>({points:a.points+(x.t.points||0),tries:a.tries+(x.t.essais||0)}),{points:0,tries:0});
   const launched=squad.filter(x=>x.p.age<=21&&x.t.matchs>=1).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne,ratingStart:x.ratingStart,rating:x.rating}));
   const variations=squad.filter(x=>num(x.ratingStart)&&num(x.rating)&&x.rating!==x.ratingStart);
@@ -233,6 +261,10 @@ module.exports=function nativeSeasonRecapFactory(){
    const fiche=(nativeSystems.domain('matchNotes').project().equipeType?.ligues||[]).find(l=>l.manager&&l.saison&&l.saison.saison===season);
    if(fiche){const players=fiche.saison.joueurs.map(j=>{const o={id:j.id,name:j.name,pos:j.pos,age:j.age,numero:j.numero,poste:j.poste,matchs:j.matchs,noteMatch:j.noteMatch,club:club(j.club.id),mine:j.club.id===clubId};for(const k of ['portraitIndex','appearanceBankVersion','appearanceId','appearanceAge','sourcePlayerId','portraitPath'])if(j[k]!==undefined)o[k]=j[k];return o;});xv={players,mine:players.filter(p=>p.mine).length};}
   }catch(e){xv=null;}
+
+  // XV de la saison de NOTRE club : les meilleures moyennes par poste (toutes compétitions, au moins MINI_XV matchs).
+  // Poste sans joueur éligible : maillot vide (le numéro manque dans la liste).
+  const clubXv=composerClubXv(squad,xv);
 
   // Finances : cumuls de la saison (budget du club), relevés hebdomadaires, objectif de trésorerie du conseil.
   const budget=S.clubBudget?.clubs?.[clubId]||S.clubBudget?.clubs?.[String(clubId)]||{};
@@ -265,22 +297,25 @@ module.exports=function nativeSeasonRecapFactory(){
   const groups=(Array.isArray(S.groupHistory)?S.groupHistory:[]).filter(h=>h.saison===season);
   const mood=typeof budgetHumeur==='function'?budgetHumeur():null;
   const fans={mood:num(mood)?mood:null,moraleStart:groups.length?groups[0].morale:null,moraleEnd:groups.length?groups[groups.length-1].morale:null};
-  const contracts=squad.filter(x=>Number.isInteger(x.p.contractEnd)&&x.p.contractEnd<=season).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne}));
-   const trophies=(m.leagues||[]).filter(l=>l.champion?.id===clubId).map(l=>l.name);
+  const contracts=squad.filter(x=>Number.isInteger(x.p.contractEnd)&&x.p.contractEnd<=season).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne,...(typeof recapContratEtat==='function'?recapContratEtat(x.p):null)}));
+  const trophies=(m.leagues||[]).filter(l=>l.champion?.id===clubId).map(l=>l.name);
 
   // Blessures survenues pendant la saison (S.blessuresSaison, compteur persisté ; absent : ancienne sauvegarde → zéro).
   const bs=S.blessuresSaison&&S.blessuresSaison.saison===season?S.blessuresSaison:null;
   const who=id=>{for(const p of own.players||[])if(String(p.id)===id)return person(p);for(const c of S.clubs)for(const p of c.players||[])if(String(p.id)===id)return person(p);return {id,name:'',pos:'',age:null};};
   const injuries={count:bs?bs.nombre:0,weeks:bs?bs.semaines:0,longest:bs&&bs.plusLongue?{...who(bs.plusLongue.id),weeks:bs.plusLongue.semaines}:null,
    mostHit:bs?Object.entries(bs.joueurs).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]||(a[0]<b[0]?-1:1)).slice(0,3).map(([id,j])=>({...who(id),count:j[0],weeks:j[1]})):[]};
+  // Joueurs disponibles semaine par semaine (relevé du groupe) : seulement les semaines réellement relevées, sinon rien.
+  const dispo=groups.filter(h=>Number.isInteger(h.dispo)).map(h=>({date:h.date,n:h.dispo}));
+  const availability=dispo.length>=2?{seuil:23,weeks:dispo}:null;
   const verdict={code,word:WORDS[code],regularRank};
   const facts={verdict,injuries:injuries.count,leagueSize,xvMine:xv?xv.mine:0,seasonPlayer,launched,targetMet:finances.targetMet,result:finances.result,mood:fans.mood,moraleStart:fans.moraleStart,moraleEnd:fans.moraleEnd,fill:finances.attendance.fill,met:boardOut.met,total:boardOut.total,rankMissed:objectives.some(o=>o.type==='rank'&&o.status==='missed'),trustStart,trustEnd:boardOut.trustEnd};
   const idx=grades(facts),letters={},mentions={};
   for(const k of Object.keys(idx)){letters[k]=GRADES[idx[k]];mentions[k]=MENTION[letters[k]];}
   return {season,label:(typeof libelleSaison==='function'?libelleSaison:String)(season),club:club(clubId),
-   league:{id:leagueId,name:mLeague?.name||leagueId,rounds:leagueRounds},verdict,highlight,record,rounds,rankBest,rankWorst,winStreak:streak,knockouts,standings,xv,
+   league:{id:leagueId,name:mLeague?.name||leagueId,rounds:leagueRounds},verdict,highlight,record,rounds,rankBest,rankWorst,winStreak:streak,knockouts,standings,xv,clubXv,bilanCourrier:!!S.clubMail?.mails?.some(c=>c.type==='bilan_championnat'&&c.bilan?.saison===season),
    players:{seasonPlayer,list,totals:playerTotals},
-   youth:{launched,progressions},injuries,
+   youth:{launched,progressions},injuries,availability,
    finances,board:boardOut,fans,contracts,trophies,grades:letters,mentions,quotes:quotes(facts,idx,season+':'+clubId)};
  }
 
@@ -300,7 +335,7 @@ module.exports=function nativeSeasonRecapFactory(){
    const cloture=typeof budgetBilanCloture==='function'?budgetBilanCloture():null;
    // Mémoire : même carrière (objet S), même saison, semaine et historique ; plus les rares données qui bougent encore à
    // l'arrêt (trésorerie, effectif, confiance, blessures).
-   const key=[S.season,S.worldMode?.week,S.history.length,S.club,own?.cash,own?.players?.length,S.trust,S.blessuresSaison?.nombre,S.blessuresSaison?.semaines,cloture?.cash,cloture?.recettes,cloture?.charges].join(':');
+   const key=[S.season,S.worldMode?.week,S.history.length,S.club,own?.cash,own?.players?.length,S.trust,S.blessuresSaison?.nombre,S.blessuresSaison?.semaines,cloture?.cash,cloture?.recettes,cloture?.charges,JSON.stringify(S.manager?.recapContrats??null),S.clubMail?.seq,S.manager?.delegation?.contracts].join(':');
    if(key!==cacheKey||!cacheState.has(S)){cacheText=JSON.stringify(compute(m,club,cloture));cacheKey=key;cacheState=new WeakMap([[S,true]]);}
    return JSON.parse(cacheText);
   }

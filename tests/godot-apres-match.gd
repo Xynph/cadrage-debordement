@@ -1,14 +1,16 @@
 extends SceneTree
-## Après-match (ui/contextual/apres_match.gd), sans moteur : projection de fin de match construite comme celle du
-## moteur (`live.direct` : pourquoi, hommeDuMatch, marques, notes, journee.classement complet et journee.matchs ;
-## zones de la compétition dans `leagues`). Vérifie : verdict en mots et pastille V/N/D, trois raisons et leur levier,
-## classement complet (une ligne par club, zones lues dans les données, légende), autres matchs de la journée, tout ce
-## qui a l'air cliquable ouvre un écran (cible de navigation) ou valide le résultat, aucune fenêtre ouverte, charte finale
-## (20/11/2026 : un seul aplat doré, « Valider le résultat » en pilule ; panneaux arrondis sans bordure ; pastilles V/N/D
-## en pilule lisibles sans la couleur ; couleur des clubs seulement sur leur écusson ; pas de bandes alternées), sous-page
-## « Voir plus » avec retour, défaite sans raison, tenue en 1280×720, sous-page « Les finisseurs » (colonnes par tranche et
-## tableau des remplaçants entrés, à 1280×720 et 1920×1080, absente sans entrée).
-## CD_APRES_MATCH_PNG=<fichier.png> : capture 1920×1080, puis <fichier>-finisseurs-<hauteur>.png (rendu fenêtré requis).
+## Après-match « Bilan en chiffres » (ui/contextual/apres_match.gd ; choix de Léo du 08/12/2026 : C avec le grand bandeau
+## du score de B), sans moteur : projection de fin de match construite comme celle du moteur (`live.direct` : statsRows,
+## pourquoi, hommeDuMatch, marques, notes, journee.classement complet et journee.matchs ; zones dans `leagues`).
+## Vérifie : grand bandeau (verdict en mots, pastille V/N/D, score géant, essais, classement ▲▼, homme du match, bonus,
+## forme), sept barres lues dans les statistiques du moteur avec leur bouton de levier et la statistique faible marquée,
+## fil du score en escalier (une marche par marque, nature et auteur), 3 meilleurs et 3 moins bons, chantier de Gabi en une
+## puce et leviers du « pourquoi » sans statistique, classement complet avec ▲▼ (zones, légende), autres matchs ; tout ce qui
+## a l'air cliquable ouvre un écran ou valide le résultat, aucune fenêtre, charte finale (un seul aplat doré, panneaux
+## arrondis sans bordure, pastilles lisibles sans couleur, pas de bandes alternées), sous-page du détail avec retour,
+## défaite sans raison, page sans défilement et rien hors de l'écran en 2560, 1920 et 1280 (leviers en puces à 1280),
+## sous-page « Les finisseurs » (colonnes par tranche et tableau des remplaçants entrés, à 1280×720 et 1920×1080, absente sans entrée).
+## CD_APRES_MATCH_PNG=<fichier.png> : capture 1920×1080 (rendu fenêtré requis), puis <fichier>-finisseurs-<hauteur>.png.
 const ApresMatch = preload("res://ui/contextual/apres_match.gd")
 const Charte = preload("res://ui/charte.gd")
 var checks := 0
@@ -42,6 +44,13 @@ func check(ok: bool, message: String) -> void:
 
 const NOMS := ["Alder Test", "Brook Test", "Cobalt Test", "Dune Test", "Elm Test", "Fern Test", "Glen Test", "Heath Test", "Iris Test", "Juniper Test", "Kestrel Test", "Larch Test"]
 
+## Statistiques montrées par le moteur (direct.statsRows : moteur + feuille du match). Nous (domicile) : plaquages
+## manqués 30 contre 11 et mêlées 4/5 contre 2/2 sont nos statistiques faibles ; pénalités à égalité.
+const STATS_LIGNES := [{"label": "Possession", "home": "52%", "away": "48%"}, {"label": "Territoire", "home": "55%", "away": "45%"},
+	{"label": "Mêlées conservées", "home": "4 / 5", "away": "2 / 2"}, {"label": "Touches conservées", "home": "5 / 6", "away": "6 / 8"},
+	{"label": "Pénalités concédées", "home": 10, "away": 10}, {"label": "Plaquages manqués", "home": "30", "away": "11"},
+	{"label": "Mètres gagnés", "home": "449", "away": "196"}, {"label": "Passes", "home": "120", "away": "98"}]
+
 ## `nb_marques` : marques du fil du score (2 par défaut ; 16 pour un match chargé).
 func modele(issue: String, raisons: bool, nb_marques: int = 2) -> Dictionary:
 	var lignes: Array = []
@@ -73,10 +82,14 @@ func modele(issue: String, raisons: bool, nb_marques: int = 2) -> Dictionary:
 		"hommeDuMatch": {"joueur": "p9", "camp": 0, "nom": "T. Harlow", "note": 8.1, "essais": 1, "plaquages": 9, "metres": 64},
 		"marques": marques,
 		"adversaire": [{"joueur": "x4", "nom": "J. Pell", "poste": "Ailier", "note": 7.0, "essais": 1, "plaquages": 4, "metres": 58}],
-		"notes": {"p9": {"cote": 0, "note": 8.1}, "p10": {"cote": 0, "note": 6.4}, "x4": {"cote": 1, "note": 7.0}},
+		"notes": {"p9": {"cote": 0, "note": 8.1}, "p10": {"cote": 0, "note": 6.4}, "p1": {"cote": 0, "note": 7.2}, "p2": {"cote": 0, "note": 5.5},
+			"p3": {"cote": 0, "note": 6.9}, "p4": {"cote": 0, "note": 5.9}, "p5": {"cote": 0, "note": 7.0}, "x4": {"cote": 1, "note": 7.0}},
+		"statsRows": STATS_LIGNES,
 		"journee": {"minute": 80, "matchs": matchs, "classement": classement}}
 	# Banc de finisseurs : huit remplaçants entrés (sept par vagues, un sur blessure) et quatre tranches de durées inégales.
-	var effectif: Array = [{"id": "p9", "name": "T. Harlow", "pos": "Demi d’ouverture"}, {"id": "p10", "name": "B. Amos", "pos": "Pilier"}]
+	var effectif: Array = [{"id": "p9", "name": "T. Harlow", "pos": "Demi d’ouverture"}, {"id": "p10", "name": "B. Amos", "pos": "Pilier"},
+		{"id": "p1", "name": "Finn OLLER", "pos": "Talonneur"}, {"id": "p2", "name": "Ross GANNON", "pos": "Pilier"}, {"id": "p3", "name": "Ian NORTH", "pos": "Centre"},
+		{"id": "p4", "name": "Leo SUTTON", "pos": "Ailier"}, {"id": "p5", "name": "Max ABBOT", "pos": "Arrière"}]
 	var banc: Array = []
 	var numeros := {}
 	var entres: Array = []
@@ -139,22 +152,19 @@ func cadres_complets(ecran: Control) -> Array[String]:
 			trouves.append("%s.%s" % [ecran.get_path_to(n), cle])
 	return trouves
 
-## Fil du score qui défile : la zone doit finir exactement sur le bord bas d'une rangée (aucune rangée coupée en bas).
-## Renvoie les défauts ([] si pas de défilement ou zone calée à 1 px près).
-func rangees_coupees(ecran: Control) -> Array[String]:
+## Page sans défilement, rien hors de l'écran : aucun ScrollContainer hors de la sous-page du détail, et chaque bouton,
+## libellé ou panneau visible tient dans la vue (`marge` px de bas d'écran). Renvoie les défauts.
+func hors_ecran(ecran: Control, taille: Vector2i, marge: float) -> Array[String]:
 	var defauts: Array[String] = []
-	var defile := ecran.find_child("ApresMatchFilDefile", true, false) as ScrollContainer
-	if defile == null: return defauts
-	var flux := defile.get_child(0) as Control
-	var haut := defile.size.y
-	var cale := false
-	for e: Node in flux.get_children():
-		var c := e as Control
-		if c == null or not c.visible: continue
-		var bas := c.position.y + c.size.y
-		if absf(bas - haut) <= 1.0: cale = true
-		if c.position.y < haut - 1.0 and bas > haut + 1.0: defauts.append("rangée coupée (haut %.1f, bas %.1f, zone %.1f)" % [c.position.y, bas, haut])
-	if not cale: defauts.append("zone %.1f px : le bas ne tombe sur aucune rangée" % haut)
+	var vue := Rect2(Vector2.ZERO, Vector2(taille.x, taille.y - marge)).grow(1.0)
+	for n: Node in ecran.find_children("*", "Control", true, false):
+		var c := n as Control
+		if not c.is_visible_in_tree() or c.name == "FondSatin" or c is ColorRect and c.get_parent() == ecran: continue
+		if c is ScrollContainer and not bool(ecran.get("detail")): defauts.append("défilement : " + str(ecran.get_path_to(c)))
+		if not (c is BaseButton or c is Label or c is PanelContainer): continue
+		var r := c.get_global_rect()
+		if r.size.x < 1.0 or r.size.y < 1.0: continue
+		if not vue.encloses(r): defauts.append("%s hors de l'écran %s" % [ecran.get_path_to(c), str(r)])
 	return defauts
 
 ## Sous-page « Les finisseurs » : accès (lien et menu Plus), colonnes par tranche, tableau, tenue sans défilement, retour.
@@ -166,7 +176,7 @@ func verifier_finisseurs(ecran: Control, directeur: FauxDirecteur) -> void:
 		ecran.update_frame(modele("victoire", true))
 		for i in 12: await process_frame
 		var lien := ecran.find_child("ApresFinisseursLien", true, false) as Button
-		check(lien != null and lien.is_visible_in_tree(), etiquette + " : lien « Les finisseurs » près de « Voir plus »")
+		check(lien != null and lien.is_visible_in_tree(), etiquette + " : lien « Les finisseurs » dans le bilan")
 		var plus := ecran.find_child("ApresMatchPlus", true, false) as MenuButton
 		check(plus != null and (plus.get_meta("cibles", []) as Array).any(func(c: Dictionary): return c.get("page") == "finisseurs"), etiquette + " : entrée du menu Plus")
 		if lien == null: continue
@@ -208,13 +218,16 @@ func verifier_finisseurs(ecran: Control, directeur: FauxDirecteur) -> void:
 		check(retour != null, etiquette + " : retour")
 		if retour != null: retour.pressed.emit()
 		for i in 8: await process_frame
-		check(ecran.find_child("ApresMatchPourquoiTitre", true, false) != null and ecran.find_child("ApresFinisseursPage", true, false) == null, etiquette + " : retour au verdict")
+		check(ecran.find_child("ApresMatchBilan", true, false) != null and ecran.find_child("ApresFinisseursPage", true, false) == null, etiquette + " : retour au verdict")
 	var sans := modele("victoire", true)
 	sans.live.finisseurs = {"bilan": [], "entres": []}
 	ecran.update_frame(sans)
 	for i in 8: await process_frame
 	var menu := ecran.find_child("ApresMatchPlus", true, false) as MenuButton
 	check(ecran.find_child("ApresFinisseursLien", true, false) == null and menu != null and not (menu.get_meta("cibles", []) as Array).any(func(c: Dictionary): return c.get("page") == "finisseurs"), "Aucun remplaçant entré : pas d'accès aux finisseurs")
+
+func bouton(ecran: Control, nom: String) -> Button:
+	return ecran.find_child(nom, true, false) as Button
 
 func run() -> void:
 	# Comme la coque du jeu (shell.gd) : pas d'étirement, un pixel de l'écran = un pixel réel.
@@ -233,70 +246,115 @@ func run() -> void:
 	app.add_child(ecran)
 	ecran.update_frame(modele("victoire", true))
 	for i in 8: await process_frame
-	# Verdict et score.
+	# Grand bandeau : verdict, score géant, informations.
 	var verdict := ecran.find_child("ApresMatchVerdict", true, false) as Label
 	check(verdict != null and verdict.text == "VICTOIRE", "Verdict en mots : " + (verdict.text if verdict != null else "absent"))
 	check(ecran.find_child("ApresMatchPastilleV", true, false) != null, "Pastille V")
-	var titre := ecran.find_child("ApresMatchPourquoiTitre", true, false) as Label
-	check(titre != null and titre.text == "POURQUOI ON A GAGNÉ", "Titre du pourquoi selon l’issue")
-	for rang in [1, 2, 3]: check(ecran.find_child("ApresMatchRaison%d" % rang, true, false) != null, "Raison n° %d" % rang)
+	var score := ecran.find_child("ApresMatchScoreChiffres", true, false) as Label
+	check(score != null and score.text == "24 – 21" and score.get_theme_font_size("font_size") >= 80, "Score géant au centre du bandeau : " + (score.text if score != null else "absent"))
 	var contexte := ecran.find_child("ApresMatchContexte", true, false) as Label
 	check(contexte != null and contexte.text.begins_with("Division test · J9"), "Compétition et journée lues dans les données : " + (contexte.text if contexte != null else ""))
 	check(ecran.find_child("ApresMatchRang", true, false) != null, "Classement avant → après dans le bandeau")
-	# Bandeau photo du vestiaire : 30 % de la hauteur (324 px sur 1080), choix de Léo du 20/11 (charte : bandeau 30 %).
-	var bandeau_photo := ecran.find_child("ApresMatchBandeau", true, false) as Control
-	var part_bandeau := bandeau_photo.size.y / 1080.0 if bandeau_photo != null else 0.0
-	check(bandeau_photo != null and absf(bandeau_photo.size.y - 324.0) <= 1.0 and part_bandeau > 0.29 and part_bandeau < 0.31, "Bandeau photo à 30 %% de la hauteur : %.1f %% (%s px)" % [part_bandeau * 100.0, str(bandeau_photo.size.y) if bandeau_photo != null else "absent"])
-	# Classement complet, zones des données, légende.
+	var delta_bandeau := ecran.find_child("ApresMatchRangDelta", true, false) as Label
+	check(delta_bandeau != null and delta_bandeau.text == "1", "Bandeau : ▲ 1 place (delta du moteur)")
+	var essais := ecran.find_child("ApresMatchEssais", true, false)
+	check(essais != null and essais.find_children("*", "Label", true, false).any(func(l: Label): return l.text == "2 – 3"), "Bandeau : essais 2 – 3")
+	var bonus := ecran.find_child("ApresMatchBonus", true, false)
+	check(bonus != null and bonus.find_children("*", "Label", true, false).any(func(l: Label): return l.text == "1 – 1"), "Bandeau : bonus de la journée des deux clubs (1 – 1)")
+	var forme_nous := ecran.find_child("ApresMatchForme", true, false)
+	check(forme_nous != null and forme_nous.get_children().filter(func(n: Node): return n is PanelContainer and n.find_child("FondPastille", true, false) != null).size() == 5, "Bandeau : forme de notre club, cinq pastilles")
+	check(ecran.find_child("ApresMatchHomme", true, false) != null and ecran.find_child("ApresMatchHomme", true, false).find_child("PastilleNote", true, false) != null, "Bandeau : homme du match et sa note")
+	check(ecran.find_child("ApresMatchDepartage", true, false) == null, "Match de championnat gagné au score : aucun mot de départage")
+	var bandeau := ecran.find_child("ApresMatchBandeau", true, false) as Control
+	check(bandeau != null and bandeau.size.y >= 120.0 and bandeau.size.y <= 230.0, "Grand bandeau du score : %s px de haut" % (str(bandeau.size.y) if bandeau != null else "absent"))
+	# Bilan en chiffres : sept barres, valeurs du moteur, statistiques faibles marquées.
+	var attendues := {"possession": ["52 %", "48 %"], "territoire": ["55 %", "45 %"], "metres": ["449", "196"], "plaquages": ["30", "11"], "melees": ["4/5", "2/2"], "touches": ["5/6", "6/8"], "penalites": ["10", "10"]}
+	var ordre: Array = []
+	for n: Node in ecran.find_children("ApresMatchStat_*", "PanelContainer", true, false): ordre.append(str(n.name).trim_prefix("ApresMatchStat_"))
+	check(ordre == ["possession", "territoire", "metres", "plaquages", "melees", "touches", "penalites"], "Sept barres dans l'ordre de la maquette : " + str(ordre))
+	for cle: String in attendues:
+		var ligne := ecran.find_child("ApresMatchStat_" + cle, true, false)
+		var textes: Array = ligne.find_children("*", "Label", true, false).filter(func(l: Label): return l.name in ["Valeur0", "Valeur1", "ApresMatchToucheMesure"]).map(func(l: Label): return l.text) if ligne != null else []
+		check(textes == attendues[cle], "Barre %s : valeurs du moteur %s (lu %s)" % [cle, str(attendues[cle]), str(textes)])
+	var barre_plaquages := ecran.find_child("ApresMatchStat_plaquages", true, false)
+	var barre := barre_plaquages.find_child("Barre", true, false) if barre_plaquages != null else null
+	check(barre != null and absf(float(barre.get("part")) - 30.0 / 41.0) < 0.001, "Barre des plaquages manqués : part 30 / 41")
+	for cle: String in attendues:
+		var faible := bool(ecran.find_child("ApresMatchStat_" + cle, true, false).get_meta("faible", false))
+		check(faible == (cle in ["plaquages", "melees"]), "Statistique %s %s" % [cle, "faible (▼)" if cle in ["plaquages", "melees"] else "sans ▼"])
+	check(ecran.find_child("ApresMatchStat_plaquages", true, false).find_child("Libelle", true, false).get_theme_color("font_color") == Charte.PERTE, "Statistique faible : libellé en rouge")
+	# Chaque statistique à levier porte son bouton vers son écran.
+	var leviers := {"territoire": {"kind": "menu", "route": "Plan de jeu"}, "plaquages": {"kind": "menu", "route": "Plan de jeu"}, "melees": {"kind": "menu", "route": "Composition"},
+		"touches": {"kind": "training", "id": "team"}, "penalites": {"kind": "training", "id": "team"}}
+	for cle: String in leviers:
+		var b := bouton(ecran, "ApresMatchStatLevier_" + cle)
+		check(b != null and b.get_meta("cible", {}) == leviers[cle], "Levier de %s : %s" % [cle, str(b.get_meta("cible", {}) if b != null else "absent")])
+	for cle: String in ["possession", "metres"]: check(bouton(ecran, "ApresMatchStatLevier_" + cle) == null, "Pas de bouton sans levier : " + cle)
+	# Leviers du « pourquoi » : ceux qu'une statistique porte ne sont pas répétés ; condition et préparation chez Gabi.
+	check(bouton(ecran, "ApresMatchLevier_condition") != null and bouton(ecran, "ApresMatchLevier_condition").get_meta("cible", {}) == {"kind": "menu", "route": "Effectif"}, "Levier condition → Effectif (chez Gabi)")
+	check(bouton(ecran, "ApresMatchLevier_preparation") != null and bouton(ecran, "ApresMatchLevier_preparation").get_meta("cible", {}) == {"kind": "menu", "route": "Préparation"}, "Préparer la semaine → Préparation")
+	check(bouton(ecran, "ApresMatchLevier_tactique") == null and bouton(ecran, "ApresMatchLevier_discipline") == null, "Consignes et entraînement pas répétés chez Gabi")
+	check(ApresMatch.cible_levier({"levier": "composition"}).cible == {"kind": "menu", "route": "Composition"}, "Levier composition : Composition")
+	var gabi := ecran.find_child("ApresMatchGabiPhrase", true, false) as Label
+	check(gabi != null and gabi.text == "Chantier : discipline", "Chantier de Gabi en une puce : " + (gabi.text if gabi != null else ""))
+	# Notes : trois meilleurs, trois moins bons, lien vers toutes les notes.
+	var meilleurs: Array = ecran.find_children("ApresMatchNote_*", "Button", true, false).filter(func(b: Button): return b.get_meta("groupe") == "meilleur").map(func(b: Button): return str(b.name).trim_prefix("ApresMatchNote_"))
+	var moins: Array = ecran.find_children("ApresMatchNote_*", "Button", true, false).filter(func(b: Button): return b.get_meta("groupe") == "moins").map(func(b: Button): return str(b.name).trim_prefix("ApresMatchNote_"))
+	# Le banc de finisseurs (f16 à f23, notes 5,8 à 7,55) joue aussi : 7 titulaires notés + 8 remplaçants = 15 notes.
+	check(meilleurs == ["p9", "f23", "f22"] and moins == ["p4", "f16", "p2"], "Trois meilleurs %s, trois moins bons %s" % [str(meilleurs), str(moins)])
+	var toutes := bouton(ecran, "ApresMatchToutesNotes")
+	check(toutes != null and toutes.text == "Les 15 notes →" and toutes.get_meta("cible", {}).get("kind") == "detail", "Lien vers les 15 notes")
+	# Fil du score en escalier.
+	check(ecran.find_child("ApresMatchFilCourbe", true, false) != null, "Fil du score en escalier")
+	var natures: Array = ecran.find_children("ApresMatchMarque*", "Control", true, false).map(func(m: Control): return m.get_meta("nature"))
+	check(natures == ["PÉNALITÉ", "ESSAI TRANSFORMÉ"], "Fil du score : nature de chaque marque : " + str(natures))
+	var marque_adverse := ecran.find_child("ApresMatchMarque1", true, false) as Control
+	check(marque_adverse != null and marque_adverse.tooltip_text.contains("J. Pell") and marque_adverse.tooltip_text.contains("transf. R. Howell") and marque_adverse.tooltip_text.contains("3–7"), "Marche adverse : auteur, transformation, score : " + (marque_adverse.tooltip_text if marque_adverse != null else ""))
+	var marque_nous := bouton(ecran, "ApresMatchMarque0")
+	check(marque_nous != null and marque_nous.get_meta("cible", {}) == {"kind": "player", "id": "p9"}, "Marche de notre joueur : sa fiche")
+	# Classement complet, zones des données, légende, variation ▲▼.
 	for rang in range(1, 13): check(ecran.find_child("ApresMatchLigne%d" % rang, true, false) != null, "Ligne du classement n° %d" % rang)
 	var premiere := ecran.find_child("ApresMatchLigne1", true, false)
 	var derniere := ecran.find_child("ApresMatchLigne12", true, false)
 	check(premiere != null and premiere.get_meta("zone") == "playoff" and derniere != null and derniere.get_meta("zone") == "relegation", "Zones réelles du championnat sur les lignes")
 	check(ecran.find_child("ApresMatchLegende", true, false) != null, "Légende des zones")
 	check(premiere != null and premiere.find_child("StandingsZoneMark", true, false) != null, "Symbole de zone dessiné")
+	var delta3 := ecran.find_child("ApresMatchLigne3", true, false).find_child("Delta", true, false)
+	var delta1 := premiere.find_child("Delta", true, false) if premiere != null else null
+	check(delta3 != null and int(delta3.get_meta("delta", 0)) == 1 and delta3.find_children("*", "Control", true, false).any(func(n: Node): return n.get("forme") == "haut"), "Classement : ▲ pour notre club (+1)")
+	check(delta1 != null and delta1.find_children("*", "Label", true, false).any(func(l: Label): return l.text == "="), "Classement : « = » sans changement")
+	var lien_classement := bouton(ecran, "ApresMatchClassementLien")
+	check(lien_classement != null and lien_classement.get_meta("cible", {}) == {"kind": "competition", "id": "div-test"}, "Classement complet de la compétition à un clic")
 	var forme := premiere.find_child("Forme", true, false) if premiere != null else null
 	check(forme != null and forme.get_child_count() == 5, "Forme : cinq pastilles")
-	# Forme du moteur en V / N / D (D = défaite) ; une forme brute W / D / L (D = nul) est convertie.
 	check(forme != null and forme.get_child(2).name.begins_with("ApresMatchPastilleN") and forme.get_child(1).name.begins_with("ApresMatchPastilleD"), "Forme : un nul s'affiche N, une défaite D")
 	check(ApresMatch.forme_vnd(["W", "D", "L"]) == ["V", "N", "D"] and ApresMatch.forme_vnd(["V", "N", "D"]) == ["V", "N", "D"], "Forme brute W/D/L : le nul (D) devient N")
 	var sixieme := ecran.find_child("ApresMatchLigne6", true, false)
 	var forme6 := sixieme.find_child("Forme", true, false) if sixieme != null else null
 	check(forme6 != null and forme6.get_child_count() == 3 and forme6.get_child(1).name.begins_with("ApresMatchPastilleN"), "Forme W/D/L affichée V N D")
 	for m in 5: check(ecran.find_child("ApresMatchAutreMatch%d" % m, true, false) != null, "Autre match de la journée n° %d" % m)
-	check(ecran.find_child("ApresMatchTaPlace", true, false) != null, "Ta place")
-	check(ecran.find_child("ApresMatchFil", true, false) != null, "Fil du score")
-	var gabi := ecran.find_child("ApresMatchGabiPhrase", true, false) as Label
-	check(gabi != null and gabi.text.contains("discipline"), "Gabi nomme le levier à corriger : " + (gabi.text if gabi != null else ""))
 	# Charte finale : un seul aplat doré, « Valider le résultat », en pilule.
 	var dores := aplats_dores(ecran)
 	check(dores == ["ApresMatchValiderFond"], "Un seul aplat doré, Valider le résultat : " + str(dores))
 	var fond_valider := ecran.find_child("ApresMatchValiderFond", true, false)
 	check(fond_valider != null and float(fond_valider.get("rayon")) < 0.0, "Valider le résultat : pilule dorée")
-	var valider_1080 := ecran.find_child("ApresMatchValider", true, false) as Control
-	check(valider_1080 != null and valider_1080.get_global_rect().end.y <= 1080.0 - 16.0, "1920×1080 : Valider le résultat garde une marge basse d'au moins 16 px (%s)" % (str(valider_1080.get_global_rect()) if valider_1080 != null else "absent"))
 	var texte_valider := ecran.find_child("ApresMatchValiderTexte", true, false) as Label
 	check(texte_valider != null and texte_valider.get_theme_color("font_color") == Charte.PANNEAU, "Valider le résultat : texte PANNEAU sur le doré")
-	# Panneaux arrondis à 18, sans bordure ; aucun cadre complet hors focus et pilules.
-	for nom in ["ApresMatchClassement", "ApresMatchFil", "ApresMatchGabi", "ApresMatchTaPlace", "ApresMatchAutresMatchs", "ApresMatchScoreCadre"]:
+	for nom in ["ApresMatchBandeau", "ApresMatchBilan", "ApresMatchFil", "ApresMatchNotes", "ApresMatchGabi", "ApresMatchClassement", "ApresMatchAutresMatchs"]:
 		var panneau := ecran.find_child(nom, true, false) as PanelContainer
 		var sp := panneau.get_theme_stylebox("panel") as StyleBoxFlat if panneau != null else null
 		check(sp != null and sp.corner_radius_top_left == Charte.RAYON_PANNEAU and sp.border_width_left + sp.border_width_top + sp.border_width_right + sp.border_width_bottom == 0, "Panneau %s : rayon 18, sans bordure" % nom)
 	check(cadres_complets(ecran).is_empty(), "Aucun cadre complet : " + str(cadres_complets(ecran)))
-	# Couleur des clubs seulement sur leur écusson : le score et les plaques posent sur PANNEAU, pas sur la couleur du club.
 	for cote in 2:
 		var plaque := ecran.find_child("ApresMatchPlaque%d" % cote, true, false)
 		var traces: Array = plaque.find_children("*", "Control", true, false).filter(func(n: Node): return n.get("forme") == "pave" and n.name != "Ecusson") if plaque != null else [null]
 		check(plaque != null and traces.is_empty() and plaque.find_child("Ecusson", true, false) != null, "Plaque %d : écusson du club, sans fond à sa couleur" % cote)
-	# Pastilles V / N / D : pilule, lettre écrite, forme lisible sans la couleur (pleine, demi-pleine, contour).
 	var fond_v := ecran.find_child("ApresMatchPastilleV", true, false).find_child("FondPastille", true, false)
 	check(fond_v != null and float(fond_v.get("rayon")) < 0.0 and fond_v.get("couleur") == Charte.V, "Pastille V : pilule pleine vert clair")
 	var forme_d: Node = forme.get_child(1).find_child("FondPastille", true, false) if forme != null else null
 	check(forme_d != null and (forme_d.get("couleur") as Color).a == 0.0 and forme_d.get("bord") == Charte.D, "Pastille D : contour doré, sans aplat")
-	var texte_d: Node = forme.get_child(1).find_children("*", "Label", true, false)[0] if forme != null and forme.get_child(1).find_children("*", "Label", true, false).size() > 0 else null
-	check(texte_d != null and (texte_d as Label).get_theme_color("font_color") == Charte.IVOIRE, "Pastille D : lettre en crème (pas de doré en plus du contour)")
 	var forme_n: Node = forme.get_child(2).find_child("FondPastille", true, false) if forme != null else null
 	check(forme_n != null and (forme_n.get("couleur") as Color).a > 0.0 and (forme_n.get("couleur") as Color).a < 1.0, "Pastille N : demi-pleine")
-	# Classement : pas de bandes alternées ; notre club en ligne sélectionnée (coins de 6 px).
 	var fonds_lignes: Array = []
 	for rang in range(1, 13):
 		var ligne_c := ecran.find_child("ApresMatchLigne%d" % rang, true, false) as PanelContainer
@@ -306,6 +364,8 @@ func run() -> void:
 	var notre_ligne := ecran.find_child("ApresMatchLigne3", true, false) as PanelContainer
 	var style_nous := notre_ligne.get_theme_stylebox("panel") as StyleBoxFlat if notre_ligne != null else null
 	check(style_nous != null and style_nous.bg_color == Charte.SELECTION and style_nous.corner_radius_top_left > 0, "Notre club : ligne sélectionnée (SELECTION, coins arrondis)")
+	var defauts_1080 := hors_ecran(ecran, Vector2i(1920, 1080), 16.0)
+	check(defauts_1080.is_empty(), "1920×1080 : page sans défilement, rien hors de l'écran : " + str(defauts_1080))
 	var capture := OS.get_environment("CD_APRES_MATCH_PNG")
 	if not capture.is_empty() and DisplayServer.get_name() != "headless":
 		for i in 12: await process_frame
@@ -335,44 +395,23 @@ func run() -> void:
 		b.pressed.emit()
 		var ok: bool = directeur.cibles.size() == 1 and str(directeur.cibles[0].get("kind", "")) in connus and (not str(directeur.cibles[0].get("id", "")).is_empty() or not str(directeur.cibles[0].get("route", "")).is_empty())
 		check(ok, "Clic sur %s ouvre un écran : %s" % [b.name, str(directeur.cibles)])
-	# Chaque levier mène à sa section.
-	var attendus := {"condition": {"kind": "menu", "route": "Effectif"}, "tactique": {"kind": "menu", "route": "Plan de jeu"}, "discipline": {"kind": "training", "id": "team"}}
-	for levier: String in attendus:
-		var b := ecran.find_child("ApresMatchLevier_" + levier, true, false) as Button
-		check(b != null and b.get_meta("cible", {}) == attendus[levier], "Levier %s : %s" % [levier, str(b.get_meta("cible", {}) if b != null else "absent")])
-	check(ApresMatch.cible_levier({"levier": "composition"}).cible == {"kind": "menu", "route": "Composition"}, "Levier composition : Composition")
-	# Joueur adverse (règle de Léo, accord via le directeur 30/11) : survol du nom = rien, clic = mini-fiche (pas une fenêtre,
-	# pas la fiche du club), (i) = mini-fiche après 0,5 s.
-	var adverse := ecran.find_child("ApresMatchJoueur_x4", true, false) as Button
-	check(adverse != null and adverse.has_meta("fiche_adverse") and not adverse.has_meta("cible"), "Joueur adverse : lien de mini-fiche, aucun écran visé")
+	# Joueur adverse (marche du fil) : clic = mini-fiche (pas une fenêtre, pas la fiche du club), re-clic la range.
+	var adverse := ecran.find_child("ApresMatchMarque1", true, false) as Button
+	check(adverse != null and adverse.has_meta("fiche_adverse") and not adverse.has_meta("cible"), "Marche adverse : mini-fiche, aucun écran visé")
 	if adverse != null:
 		directeur.cibles.clear()
-		adverse.mouse_entered.emit()
-		await process_frame
-		check(ecran.get_node_or_null("MiniFicheAdverse") == null, "Joueur adverse : rien au survol du nom")
 		adverse.pressed.emit()
 		await process_frame
 		check(ecran.get_node_or_null("MiniFicheAdverse") != null and directeur.cibles.is_empty(), "Joueur adverse : le clic ouvre la mini-fiche (aucun écran)")
 		adverse.pressed.emit()
 		await process_frame
 		check(ecran.get_node_or_null("MiniFicheAdverse") == null, "Joueur adverse : re-clic range la mini-fiche")
-		check(adverse.find_child("CarteJoueurInfo_x4", true, false) != null, "Joueur adverse : bouton (i) à côté du nom")
 		var fiche: Control = ecran.montrer_fiche_adverse(adverse, "x4", "J. Pell", {"id": 100, "name": NOMS[0]}, 1)
 		var textes: Array = fiche.find_children("*", "Label", true, false).map(func(l: Label): return l.text) if fiche != null else []
 		check(fiche != null and not fiche.is_class("Window") and ("Ailier · " + NOMS[0]) in textes and "—" in textes, "Mini-fiche adverse : poste, club, niveau inconnu : " + str(textes))
 		ecran.cacher_fiche_adverse()
-	# Fil du score : nature écrite, auteur de la transformation.
-	var natures: Array = ecran.find_children("Nature", "Label", true, false).map(func(l: Label): return l.text)
-	check(natures == ["PÉNALITÉ", "ESSAI TRANSFORMÉ"], "Fil du score : nature de chaque marque : " + str(natures))
-	check(ecran.find_child("ApresMatchJoueur_x10", true, false) != null, "Fil du score : auteur de la transformation")
-	# Lien indisponible : grisé, raison écrite, aucun clic silencieux.
 	var indispo := ecran.find_child("ApresMatchClubLigne12", true, false) as Button
 	check(indispo != null and indispo.disabled and indispo.tooltip_text.begins_with("Fiche du club indisponible"), "Club indisponible : lien grisé et raison écrite")
-	# Ta place : écarts écrits sans ambiguïté.
-	var place := ecran.find_child("ApresMatchTaPlace", true, false)
-	var textes_place: Array = place.find_children("*", "Control", true, false).filter(func(n: Control): return n is Label or n is Button).map(func(n: Control): return n.get("text")) if place != null else []
-	check(textes_place.any(func(x: String): return x.begins_with("à égalité avec le 4e")) and textes_place.any(func(x: String): return x.begins_with("à 4 pts du 1er")), "Ta place : écarts écrits : " + str(textes_place))
-	# Autres matchs : jamais de troncature.
 	var autres := ecran.find_child("ApresMatchAutresMatchs", true, false)
 	var coupes: Array = autres.find_children("*", "Label", true, false).filter(func(l: Label): return l.clip_text or l.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING) if autres != null else [null]
 	check(coupes.is_empty(), "Autres matchs sans troncature")
@@ -397,69 +436,73 @@ func run() -> void:
 	directeur.cibles.clear()
 	if club_ligne != null: club_ligne.pressed.emit()
 	check(directeur.cibles == [{"kind": "club", "id": "104"}], "Club du classement → sa fiche : " + str(directeur.cibles))
-	# Aucune fenêtre ouverte par ces clics.
 	var fenetres := root.find_children("*", "Window", true, false).filter(func(w: Window): return w.visible)
 	check(fenetres.is_empty(), "Aucune fenêtre ouverte : " + str(fenetres))
-	# Sous-page « Voir plus » et retour.
+	# Sous-page du détail (statistiques complètes, notes du XV, journal) et retour.
 	(ecran.find_child("ApresMatchVoirPlus", true, false) as Button).pressed.emit()
 	for i in 4: await process_frame
-	check(ecran.find_child("ApresMatchDetailTitre", true, false) != null and ecran.find_child("ApresMatchJournal", true, false) != null, "Voir plus : statistiques, notes, journal")
+	check(ecran.find_child("ApresMatchDetailTitre", true, false) != null and ecran.find_child("ApresMatchJournal", true, false) != null, "Toutes les statistiques : statistiques, notes, journal")
+	var notes_detail: Array = ecran.find_child("ApresMatchNotesDefile", true, false).find_children("ApresMatchJoueur_*", "Button", true, false) if ecran.find_child("ApresMatchNotesDefile", true, false) != null else []
+	check(notes_detail.size() == 15, "Détail : les 15 notes de notre groupe, remplaçants compris (%d)" % notes_detail.size())
+	var lignes_stats: Array = ecran.find_child("ApresMatchStatsDefile", true, false).find_children("*", "Label", true, false).filter(func(l: Label): return l.text == "Passes") if ecran.find_child("ApresMatchStatsDefile", true, false) != null else []
+	check(lignes_stats.size() == 1, "Détail : toutes les statistiques du moteur (Passes comprise)")
 	check(ecran.find_child("ApresMatchClassement", true, false) != null, "Le classement reste à droite pendant le détail")
 	var retour := ecran.find_child("ApresMatchRetour", true, false) as Button
-	check(retour != null, "Retour au pourquoi")
+	check(retour != null, "Retour au bilan")
 	if retour != null: retour.pressed.emit()
 	for i in 4: await process_frame
-	check(ecran.find_child("ApresMatchPourquoiTitre", true, false) != null, "Retour au verdict")
-	# Défaite sans raison : verdict, message au lieu d'un bloc muet.
+	check(ecran.find_child("ApresMatchBilan", true, false) != null, "Retour au bilan en chiffres")
+	# Défaite sans raison : verdict, puce de Gabi sans chantier inventé.
 	ecran.update_frame(modele("defaite", false))
 	for i in 4: await process_frame
 	verdict = ecran.find_child("ApresMatchVerdict", true, false) as Label
 	check(verdict != null and verdict.text == "DÉFAITE", "Défaite en mots")
 	check(ecran.find_child("ApresMatchPastilleD", true, false) != null, "Pastille D")
-	check(ecran.find_child("ApresMatchSansRaison", true, false) != null, "Aucune raison : message affiché")
-	# Match chargé (défaite, 3 raisons, 16 marques) : le bouton doré et Gabi restent entiers à 1920×1080 (même seuil).
-	ecran.update_frame(modele("defaite", true, 16))
-	for i in 16: await process_frame
-	var valider_charge := ecran.find_child("ApresMatchValider", true, false) as Control
-	var gabi_charge := ecran.find_child("ApresMatchGabi", true, false) as Control
-	check(valider_charge != null and valider_charge.get_global_rect().end.y <= 1080.0 - 16.0, "1920×1080 chargé : Valider le résultat garde une marge basse d'au moins 16 px (%s)" % (str(valider_charge.get_global_rect()) if valider_charge != null else "absent"))
-	check(gabi_charge != null and gabi_charge.get_global_rect().end.y <= 1080.0 - 16.0, "1920×1080 chargé : Gabi entière dans l'écran (%s)" % (str(gabi_charge.get_global_rect()) if gabi_charge != null else "absent"))
-	check(ecran.find_children("Nature", "Label", true, false).size() == 16, "1920×1080 chargé : les 16 marques restent accessibles")
-	# 1280×720 : tout tient, rien sous 12 px.
-	root.size = Vector2i(1280, 720)
-	ecran.update_frame(modele("victoire", true))
-	for i in 10: await process_frame
-	var valider := ecran.find_child("ApresMatchValider", true, false) as Control
-	check(valider != null and valider.get_global_rect().end.y <= 721.0 and valider.get_global_rect().end.x <= 1281.0, "1280×720 : Valider le résultat dans l’écran (%s)" % (str(valider.get_global_rect()) if valider != null else "absent"))
-	var petits := ecran.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and l.get_theme_font_size("font_size") < 12)
-	check(petits.is_empty(), "1280×720 : aucun texte sous 12 px (%d)" % petits.size())
-	check(valider != null and valider.get_global_rect().end.y <= 720.0 - 12.0, "1280×720 : Valider le résultat garde une marge basse d'au moins 12 px")
-	var gabi_720 := ecran.find_child("ApresMatchGabi", true, false) as Control
-	check(gabi_720 != null and gabi_720.get_global_rect().end.y <= 721.0, "1280×720 : Gabi dans l'écran")
-	var place_720 := ecran.find_child("ApresMatchTaPlace", true, false) as Control
-	check(place_720 != null and place_720.is_visible_in_tree(), "1280×720 : Ta place reste (ligne condensée)")
-	var derniere_ligne := ecran.find_child("ApresMatchLigne12", true, false) as Control
-	check(derniere_ligne != null and derniere_ligne.get_global_rect().end.y <= 721.0, "1280×720 : classement complet visible")
-	ecran.update_frame(modele("defaite", true, 16))
-	for i in 16: await process_frame
-	var valider_720c := ecran.find_child("ApresMatchValider", true, false) as Control
-	var gabi_720c := ecran.find_child("ApresMatchGabi", true, false) as Control
-	check(valider_720c != null and valider_720c.get_global_rect().end.y <= 720.0 - 12.0, "1280×720 chargé : Valider le résultat garde une marge basse d'au moins 12 px (%s)" % (str(valider_720c.get_global_rect()) if valider_720c != null else "absent"))
-	check(gabi_720c != null and gabi_720c.get_global_rect().end.y <= 720.0 - 12.0, "1280×720 chargé : Gabi entière dans l'écran (%s)" % (str(gabi_720c.get_global_rect()) if gabi_720c != null else "absent"))
-	# Match chargé à toutes les tailles : Valider et Gabi dans l'écran, fil du score jamais coupé en bas de sa zone.
+	gabi = ecran.find_child("ApresMatchGabiPhrase", true, false) as Label
+	check(gabi != null and gabi.text == "Rien d’alarmant", "Aucune raison : puce de Gabi sans chantier : " + (gabi.text if gabi != null else ""))
+	check(bouton(ecran, "ApresMatchLevier_preparation") != null, "Aucune raison : Préparer la semaine reste")
+	# Match amical / sélection : ni classement, ni bonus, ni forme ; le reste de l'écran tient.
+	var amical := modele("nul", true)
+	amical.live.direct.journee = {}
+	amical.live.score = [17, 17]
+	amical.live.direct.score = [17, 17]
+	ecran.update_frame(amical)
+	for i in 6: await process_frame
+	check(ecran.find_child("ApresMatchClassement", true, false) == null and ecran.find_child("ApresMatchRang", true, false) == null and ecran.find_child("ApresMatchBonus", true, false) == null, "Sans classement : ni tableau, ni classement, ni bonus au bandeau")
+	verdict = ecran.find_child("ApresMatchVerdict", true, false) as Label
+	check(verdict != null and verdict.text == "MATCH NUL" and ecran.find_child("ApresMatchPastilleN", true, false) != null, "Match nul : mot et pastille N")
+	check(ecran.find_child("ApresMatchValider", true, false) != null, "Sans classement : Valider le résultat reste")
+	# Prolongation et tirs au but : mot du départage, fil jusqu'à la 100e.
+	var tab := modele("victoire", true)
+	tab.next.phase = "quarter"
+	tab.live.decision = {"kind": "shootout", "winner": 102, "motif": "aux tirs au but", "extraTime": true}
+	tab.live.pair = [102, 100]
+	ecran.update_frame(tab)
+	for i in 6: await process_frame
+	var departage := ecran.find_child("ApresMatchDepartage", true, false) as Label
+	check(departage != null and departage.text == "QUALIFICATION APRÈS PROLONGATION · AUX TIRS AU BUT", "Départage écrit : " + (departage.text if departage != null else "absent"))
+	var courbe := ecran.find_child("ApresMatchFilCourbe", true, false)
+	check(courbe != null and float(courbe.get("fin")) == 100.0, "Prolongation : fil du score jusqu'à la 100e")
+	# Match chargé (16 marques) et toutes les tailles : Valider, Gabi, fil et boutons dans l'écran, aucune barre de défilement.
 	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(2560, 1440)]:
-		for marques_n in [14, 16]:
+		for marques_n in [2, 16]:
 			root.size = taille
-			ecran.update_frame(modele("victoire" if marques_n == 14 else "defaite", true, marques_n))
+			ecran.update_frame(modele("victoire" if marques_n == 2 else "defaite", true, marques_n))
 			for i in 20: await process_frame
 			var marge := 16.0 if taille.y >= 1080 else 12.0
-			var etiquette := "%d×%d chargé (%d marques)" % [taille.x, taille.y, marques_n]
+			var etiquette := "%d×%d (%d marques)" % [taille.x, taille.y, marques_n]
 			var v := ecran.find_child("ApresMatchValider", true, false) as Control
-			var g := ecran.find_child("ApresMatchGabi", true, false) as Control
-			check(v != null and v.get_global_rect().end.y <= taille.y - marge, "%s : Valider le résultat garde une marge basse d'au moins %d px (%s)" % [etiquette, int(marge), str(v.get_global_rect()) if v != null else "absent"])
-			check(g != null and g.get_global_rect().end.y <= taille.y - marge, "%s : Gabi entière dans l'écran" % etiquette)
-			var coupees := rangees_coupees(ecran)
-			check(coupees.is_empty(), "%s : aucune rangée du fil du score coupée en bas de sa zone : %s" % [etiquette, str(coupees)])
+			check(v != null and v.get_global_rect().end.y <= taille.y - marge and v.get_global_rect().end.x <= taille.x, "%s : Valider le résultat dans l'écran (%s)" % [etiquette, str(v.get_global_rect()) if v != null else "absent"])
+			check(ecran.find_children("ApresMatchMarque*", "Control", true, false).size() == marques_n, "%s : chaque marque a sa marche" % etiquette)
+			var defauts := hors_ecran(ecran, taille, marge)
+			check(defauts.is_empty(), "%s : page sans défilement, rien hors de l'écran : %s" % [etiquette, str(defauts)])
+			var petits := ecran.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and l.get_theme_font_size("font_size") < 12)
+			check(petits.is_empty(), "%s : aucun texte sous 12 px (%d)" % [etiquette, petits.size()])
+			var levier := bouton(ecran, "ApresMatchStatLevier_territoire")
+			var en_puce := levier != null and levier.get_parent() is VBoxContainer
+			check(levier != null and levier.is_visible_in_tree() and en_puce == (taille.x < 1500), "%s : levier Consignes %s" % [etiquette, "en puce sous son libellé" if taille.x < 1500 else "dans la colonne des boutons"])
+			var notre := ecran.find_child("ApresMatchLigne3", true, false) as Control
+			check(notre != null and notre.is_visible_in_tree(), "%s : notre ligne du classement visible" % etiquette)
 	await verifier_finisseurs(ecran, directeur)
 	if failures.is_empty(): print("Après-match Godot · %d contrôles réussis" % checks)
 	else: printerr("Après-match Godot · %d échec(s) sur %d" % [failures.size(), checks])

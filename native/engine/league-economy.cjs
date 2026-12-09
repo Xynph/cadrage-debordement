@@ -113,6 +113,24 @@ function plafondSalarial(division, saison = 1, reglesOfficielles = false) {
   if (table) return table[Math.min(Math.max(saison, 1), table.length) - 1];
   return CHAMPIONNATS[division]?.plafond ?? null;
 }
+// Salaire hebdomadaire le plus haut que le manager peut proposer dans un championnat SANS plafond salarial (décision de
+// Léo, 08/12/2026 : plus de 100 000 € par semaine). Un championnat plafonné n'a pas d'entrée. Repères de presse : deuxième
+// division française 7 000, championnat celte, italien et sud-africain 6 000 à 18 000 selon le pays, première division
+// japonaise 20 000 ; troisièmes divisions, invités et deuxième division japonaise : estimations.
+// Un palier ne descend pas sous ce que le jeu paie ou fait demander à la création (mesure du 08/12/2026) : troisième
+// division française 4 000 (repère 1 800 ; payé jusqu'à 3 730), anglaise 4 500 (repère 1 800 ; demandé jusqu'à 4 380),
+// pays de Galles et Italie 7 000 (repère 6 000 ; demandé jusqu'à 6 740), invités 8 500 (estimation 6 000 ; payé jusqu'à
+// 8 250). La borne d'un joueur ne descend jamais sous ce qu'il demande, avec la marge SALAIRE_MAX_MARGE (club-budget.cjs,
+// salaireMaxProposable).
+const SALAIRE_MAX = Object.freeze({ accession: 7000, nationale: 4000, champ: 4500, urc: 7000, guest: 8500, 'jlo-d1': 20000, 'jlo-d2': 6000 });
+// Championnat réparti sur plusieurs pays : palier du pays du club (registre du monde), puis des clubs dont la fédération
+// diffère sous le même code pays (identifiants : Irlande du Nord, Écosse).
+const SALAIRE_MAX_PAYS = Object.freeze({ urc: Object.freeze({ IE: 13500, ZA: 18000, IT: 7000, GB: 7000 }) });
+const SALAIRE_MAX_CLUB = Object.freeze({ urc: Object.freeze({ 42: 13500, 44: 10000, 45: 10000 }) });
+const SALAIRE_MAX_MARGE = 1.5;
+// Palier d'un club, ou null dans un championnat plafonné ou inconnu.
+const salaireMaxPalier = (division, pays = null, clubId = null) =>
+  SALAIRE_MAX_CLUB[division]?.[clubId] ?? SALAIRE_MAX_PAYS[division]?.[pays] ?? SALAIRE_MAX[division] ?? null;
 // Seuls ces deux championnats gardent les salaires bruts de la règle : elle a été réglée sur eux.
 const REFERENCES = Object.freeze(['elite', 'accession']);
 
@@ -214,4 +232,4 @@ function origine(joueur, ligueDuClub, ligueDuNom = null) {
   return prefixe && Object.hasOwn(CHAMPIONNATS, prefixe) ? prefixe : null;
 }
 
-module.exports = Object.freeze({ CHAMPIONNATS, plafondSalarial, REFERENCES, QUITTER_REFERENCE, temperament, attrait, situation, origine, dernierClub, primeDescente, rabaisMontee, unite });
+module.exports = Object.freeze({ CHAMPIONNATS, plafondSalarial, SALAIRE_MAX, SALAIRE_MAX_MARGE, salaireMaxPalier, REFERENCES, QUITTER_REFERENCE, temperament, attrait, situation, origine, dernierClub, primeDescente, rabaisMontee, unite });

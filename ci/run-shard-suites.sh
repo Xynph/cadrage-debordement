@@ -334,6 +334,8 @@ budget() {
     # Lot 01 (Monde) : mesures locales sous charge, 2 créneaux partagés, 86 à 413 s ; délais doublés, assertions inchangées.
     tests/native-club-meetings.cjs|tests/native-club-meetings-packs.cjs|tests/native-club-support.cjs|tests/native-club-support-medical.cjs|tests/native-club-support-effects.cjs|tests/native-playbook.cjs|tests/native-coach-notes06-pack.cjs|tests/native-manager-career-pack.cjs|tests/native-player-knowledge-worker.cjs|tests/native-position-integration.cjs|tests/native-position-editions.cjs) echo 600s ;;
     tests/native-club-support-training-forecast.cjs) echo 900s ;;
+    # Travail du club, « Confié au staff » : carrière Monde, deux séances et une avance au match ; 111 s en local ; budget ≈ 4 fois.
+    tests/native-club-support-delegation.cjs) echo 420s ;;
     # Passé au Monde (lot 00), 364 s en CI sous charge (run 43483, Suites 5/7) ; délai de 420 s dépassé sur deux runs de PR, 900 s, assertions inchangées.
     tests/integration-cloud-complete.cjs) echo 900s ;;
     # Presse/recrutement06 en carrière Monde, 172 s seul en local et 180 s dépassé en CI (Suites 5/7) ; 420 s, assertions inchangées.
@@ -381,6 +383,8 @@ budget() {
     # Calendrier des mutations v2 (#1018) : carrières Monde avancées jusqu'en mai et à la bascule de saison ;
     # 65 à 75 s en local, 180 s dépassées en CI (Suites 10/10, run 44661125959). Budget ≈ 3 fois, assertions inchangées.
     tests/clubs-geres-mutations.cjs|tests/effectif-sans-plancher.cjs|tests/calendrier-mutations.cjs) echo 540s ;;
+    # Dernier jour des transferts : deux carrières Monde menées au 1er juillet (≈ 50 s sur le PC de Léo).
+    tests/dernier-jour-transferts-carriere.cjs) echo 420s ;;
     # Remplaçants (lot K3) sur 5 sauvegardes Monde figées + carrière recréée : 158 s en local (03/12/2026), 180 s dépassées en CI (PR #1518) ; budget ≈ 3 fois.
     tests/match-remplacants.cjs) echo 480s ;;
     # Suites coupées par le temps sur main le 07/12/2026 (runners ~1,65 fois plus lents, sur fond du ralentissement

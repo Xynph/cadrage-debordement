@@ -122,6 +122,16 @@ func reussie() -> Dictionary:
 		joueur("jowett", "Brodie JOWETT", "Pilier droit", 32, {"matchs":17, "moyenne":6.5, "essais":0, "points":0, "minutes":1000, "hommeDuMatch":0, "ratingStart":70, "rating":67}),
 		joueur("morcombe", "Ilan MORCOMBE", "Ailier", 18, {"matchs":3, "moyenne":5.9, "essais":1, "points":5, "minutes":150, "hommeDuMatch":0, "ratingStart":52, "rating":55})]
 	var sp: Dictionary = (liste[0] as Dictionary).duplicate()
+	liste[2].merge({"notes":[6.4, 7.8, 7.1, 5.9, 8.2, 7.0, 6.8, 7.4], "contractEnd":3})
+	# Notre XV de la saison : le numéro 14 n'a aucun joueur éligible (maillot vide).
+	var notre_xv: Array = []
+	for x: Array in xv_l:
+		if x[0] == 14: continue
+		var ids_nous := {8:"north", 10:"pendleton", 11:"redfern", 12:"bowker"}
+		notre_xv.append(joueur(str(ids_nous.get(x[0], "n%d" % x[0])), x[2], x[1], 26, {"numero":x[0], "matchs":x[4], "moyenne":x[5], "noteMatch":x[5], "essais":3, "points":15, "minutes":1500, "hommeDuMatch":1}))
+	var disponibles: Array = []
+	for i in 30: disponibles.append({"date":"2026-%02d-%02d" % [9 + i / 8, 1 + i % 8 * 3], "n":[31, 28, 25, 22, 27, 30][i % 6]})
+	var decisions := {"choix":"", "blocage":"", "staffDepart":false, "delegue":true}
 	var cash := [302, 288, 251, 236, 262, 298, 341, 372, 405, 446, 497, 612]
 	var historique: Array = []
 	for i in cash.size(): historique.append({"week":i * 4 + 1, "cash":cash[i] * 1000})
@@ -135,7 +145,9 @@ func reussie() -> Dictionary:
 		"knockouts":[{"phase":"quarter", "label":"Quart de finale", "opponent":clubs[5], "home":true, "neutral":false, "score":[31, 19], "won":true},
 			{"phase":"semi", "label":"Demi-finale", "opponent":clubs[1], "home":false, "neutral":false, "score":[23, 20], "won":true},
 			{"phase":"final", "label":"Finale", "opponent":clubs[0], "home":false, "neutral":true, "score":[24, 22], "won":true}],
-		"standings":standings, "xv":{"players":xv_j, "mine":4},
+		"standings":standings, "xv":{"players":xv_j, "mine":4}, "bilanCourrier":true,
+		"clubXv":{"players":notre_xv, "mini":5, "bilan":{"moyenne":7.2, "age":26.0, "essais":42, "points":210, "hommeDuMatch":14, "jeunes":0, "championnat":4}},
+		"availability":{"seuil":23, "weeks":disponibles},
 		"players":{"seasonPlayer":sp, "list":liste, "totals":{"points":718, "tries":84}},
 		"youth":{"launched":[liste[5], liste[6], liste[9]], "progressions":[liste[5], liste[6], liste[0], liste[3], liste[9], liste[7], liste[8], liste[2]]},
 		"injuries":{"count":14, "weeks":61, "longest":joueur("jowett", "Brodie JOWETT", "Pilier droit", 32, {"weeks":6}),
@@ -146,7 +158,7 @@ func reussie() -> Dictionary:
 			{"type":"points", "label":"Points", "target":70, "achieved":82, "status":"met"}, {"type":"cash", "label":"Trésorerie", "target":700000, "achieved":612000, "status":"missed"}],
 			"met":3, "total":4, "trustStart":68, "trustEnd":84},
 		"fans":{"mood":81, "moraleStart":74, "moraleEnd":86},
-		"contracts":[liste[7], liste[8], liste[4], joueur("zero", "Ewan ZEROMATCH", "Ailier", 22, {"matchs":0, "moyenne":null, "essais":0, "points":0, "minutes":0, "hommeDuMatch":0, "ratingStart":50, "rating":52})], "trophies":["Champion de Division d’accession anglaise"],
+		"contracts":[liste[7].merged(decisions), liste[8].merged(decisions), liste[4].merged(decisions), joueur("zero", "Ewan ZEROMATCH", "Ailier", 22, {"matchs":0, "moyenne":null, "essais":0, "points":0, "minutes":0, "hommeDuMatch":0, "ratingStart":50, "rating":52}).merged(decisions)], "trophies":["Champion de Division d’accession anglaise"],
 		"grades":{"res":"A", "jou":"A", "rel":"B+", "fin":"B", "sup":"A", "con":"B+", "gen":"A-"},
 		"mentions":{"res":"Excellent", "jou":"Excellent", "rel":"Bien", "fin":"Assez bien", "sup":"Excellent", "con":"Bien", "gen":"Très bien"},
 		"quotes":{"res":"De la 11e place au titre.", "jou":"Quatre des nôtres dans le XV.", "rel":"Trop de blessures, belle relève.",
@@ -185,9 +197,11 @@ func ratee() -> Dictionary:
 		r.standings[i].rank = i + 1
 		r.standings[i].zone = {"kind":"relegation", "label":"Relégation"} if i >= 12 else ({"kind":"quarter", "label":"Quarts"} if i < 6 else null)
 	var nombreux: Array = []
-	for i in 22: nombreux.append(joueur("ctr%d" % i, "Prénom%d NOM%d" % [i, i], "Ailier", 20 + i % 12, {"matchs":i % 9, "moyenne":(6.0 + i * 0.1) if i % 5 != 0 else null}))
+	for i in 22: nombreux.append(joueur("ctr%d" % i, "Prénom%d NOM%d" % [i, i], "Ailier", 20 + i % 12, {"matchs":i % 9, "moyenne":(6.0 + i * 0.1) if i % 5 != 0 else null, "choix":"", "blocage":"", "staffDepart":false, "delegue":false}))
 	r.contracts = nombreux
 	r.xv = null
+	r.clubXv = null
+	r.availability = null
 	r.players.seasonPlayer = null
 	r.trophies = []
 	r.youth = {"launched":[], "progressions":[r.players.list[9], r.players.list[7], r.players.list[8]]}
@@ -428,7 +442,7 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	var verdict: Label = vue.find_child("RecapVerdict", true, false)
 	check(verdict != null and verdict.text == recap.verdict.word, variante + " : verdict lu dans le moteur")
 	# 2. Les écrans, aux deux tailles : textes entiers, un seul aplat doré, captures.
-	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		await taille(app, res)
 		for i in vue.etapes.size():
 			vue.aller(i)
@@ -454,23 +468,15 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 			var suivant: Button = vue.find_child("RecapSuivant", true, false)
 			check(Rect2(Vector2.ZERO, Vector2(res)).encloses(suivant.get_global_rect()), "%s %s écran %d : Suivant visible" % [variante, res, i + 1])
 			await capturer("recap-%s-%d-%s-%dx%d" % [variante, i + 1, vue.cle_page(), res.x, res.y])
-	# 2b. Écran XV : jamais un article seul comme étiquette de club (« Le », « La »), noms à article compris.
+	# 2b. Écran XV : notre XV, maillot vide au numéro sans joueur, XV du championnat laissé au courrier.
 	var idx_xv: int = vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("xv")
 	if idx_xv >= 0:
-		for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
-			await taille(app, res)
-			vue.aller(idx_xv)
-			await settle(3)
-			var articles := ["le", "la", "les", "l'", "l’", "un", "une", "de", "du", "des"]
-			var seules: Array = []
-			var vues := 0
-			for z: Node in vue.find_children("RecapXv_*", "", true, false):
-				for l: Label in labels(z):
-					var t := l.text.strip_edges()
-					if t.to_lower() in articles: seules.append(t)
-					if t in ["HCX", "MDS", "PMT"]: vues += 1
-			check(seules.is_empty(), "%s %s : aucune étiquette de club réduite à un article %s" % [variante, res, str(seules)])
-			check(vues > 0, "%s %s : les clubs à article du XV sont nommés (abréviation)" % [variante, res])
+		vue.aller(idx_xv)
+		await settle(3)
+		check(vue.find_children("RecapXv_*", "", true, false).size() == 14, "%s : 14 maillots occupés (%d)" % [variante, vue.find_children("RecapXv_*", "", true, false).size()])
+		check(vue.find_child("RecapXvVide_14", true, false) != null and vue.find_child("RecapXv_14", true, false) == null, variante + " : numéro 14 sans joueur = maillot vide")
+		check(labels(vue.find_child("RecapXvCompte", true, false)).any(func(l: Label) -> bool: return l.text == "14 / 15"), variante + " : compte « 14 / 15 »")
+		check(vue.find_child("RecapXvChampionnat", true, false) == null, variante + " : pas de XV du championnat ici quand le courrier est parti")
 	# 2c. Troisième passage : onglet nommé comme l'écran, adversaire en clair, périmètre des tribunes, un seul libellé par poste.
 	if idx_xv >= 0: check(str(vue.etapes[idx_xv].libelle) == "XV de la saison", variante + " : onglet « XV de la saison » (un seul nom)")
 	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
@@ -488,14 +494,6 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 		var trib: Node = vue.find_child("RecapTribunes", true, false)
 		var n_perim := labels(trib).filter(func(l: Label) -> bool: return l.text.to_lower() == "toutes compét.").size()
 		check(n_perim >= 2, "%s %s : tribunes, périmètre « toutes compét. » sous la moyenne et les matchs à domicile (%d)" % [variante, res, n_perim])
-		if idx_xv >= 0:
-			vue.aller(idx_xv)
-			await settle(3)
-			var formes := {}
-			for z: Node in vue.find_children("RecapXv_*", "", true, false):
-				for l: Label in labels(z):
-					if " · " in l.text and ("2e l" in l.text or "Deuxième" in l.text): formes[l.text.split(" · ")[1]] = true
-			check(formes.size() <= 1, "%s %s : XV, un seul libellé pour la deuxième ligne %s" % [variante, res, str(formes.keys())])
 	# Axe de trésorerie : au moins trois graduations, une seule unité.
 	var Fin = load("res://ui/contextual/recap_saison_ecran_finances.gd")
 	for plage: Array in [[3100000.0, 4400000.0], [-120000.0, 450000.0], [0.0, 900000.0], [3950000.0, 4050000.0], [300000.0, 612000.0], [2500000.0, 4200000.0]]:
@@ -512,26 +510,17 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 		await taille(app, res)
 		var kk: float = res.y / 1440.0
-		# XV : une seule taille de police par texte sur les quinze cartes ; sous-titre entier (poste abrégé, jamais « … »).
+		# XV : une seule taille de police pour les quinze noms ; fenêtre d'un joueur, matchs avec leur périmètre.
 		if idx_xv >= 0:
 			vue.aller(idx_xv)
 			await settle(3)
 			var t_noms := {}
-			var t_details := {}
-			for z: Node in vue.find_children("RecapXv_*", "", true, false):
-				var nm: Node = z.find_child("RecapXvNom_*", false, false)
-				for l: Label in labels(z):
-					var sz := l.get_theme_font_size("font_size")
-					if nm != null and l.get_parent() == nm: t_noms[sz] = true
-					elif " · " in l.text: t_details[sz] = true
-			check(t_noms.size() == 1 and t_details.size() == 1, "%s %s : XV, une seule taille pour les noms %s et les sous-titres %s" % [variante, res, str(t_noms.keys()), str(t_details.keys())])
-			var carte4: Node = vue.find_child("RecapXv_4", true, false)
-			var sous4: Array = labels(carte4).map(func(l: Label) -> String: return l.text).filter(func(t: String) -> bool: return " · " in t)
-			check(not sous4.is_empty() and not str(sous4[0]).ends_with("…") and "ligne" in str(sous4[0]), "%s %s : sous-titre de la carte 4 entier %s" % [variante, res, str(sous4)])
-			# Petite fenêtre d'un de nos joueurs du XV : matchs du championnat ET toutes compétitions, chacun étiqueté.
+			for z: Node in vue.find_children("RecapXvNom_*", "", true, false):
+				for l: Label in labels(z): t_noms[l.get_theme_font_size("font_size")] = true
+			check(t_noms.size() == 1, "%s %s : XV, une seule taille pour les noms %s" % [variante, res, str(t_noms.keys())])
 			await cliquer(vue.find_child("RecapXv_8", true, false))
 			var lf: Array = labels(vue.find_child("RecapFenetre_Joueur", true, false)).map(func(l: Label) -> String: return l.text)
-			check("M. CHAMP." in lf and "M. TOUTES COMPÉT." in lf and "26" in lf and "26" in lf, "%s %s : fenêtre du joueur du XV, les deux périmètres %s" % [variante, res, str(lf)])
+			check("M. TOUTES COMPÉT." in lf and "26" in lf, "%s %s : fenêtre du joueur du XV, matchs toutes compétitions %s" % [variante, res, str(lf)])
 			await touche(KEY_ESCAPE)
 		# Écran 1 : sous-libellés séparés des grands chiffres ; accents du nom du club loin du pied du verdict.
 		vue.aller(0)
@@ -627,9 +616,19 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	check(ligne != null, variante + " : ligne du joueur cliquable")
 	if ligne != null:
 		await cliquer(ligne)
-		check(vue.find_child("RecapFenetre_Joueur", true, false) != null, variante + " : clic sur un joueur = petite fenêtre")
-		await capturer("recap-%s-fenetre-joueur-1920x1080" % variante)
-		await touche(KEY_ESCAPE)
+		var nom_scene: Array = labels(vue.find_child("RecapJoueurSaisonNom", true, false)).map(func(l: Label) -> String: return l.text)
+		check("REDFERN" in nom_scene and vue.find_child("RecapFenetre_Joueur", true, false) == null, variante + " : clic sur une ligne = le joueur prend la scène, sans fenêtre " + str(nom_scene))
+		if variante == "reussie": check(vue.find_children("RecapBarre_*", "", true, false).size() == 8, variante + " : une barre par match")
+		var fautes_scene := textes_coupes(vue, vue.find_child("RecapToile", true, false).get_global_rect()) + police_mini(vue)
+		check(fautes_scene.is_empty(), variante + " : scène du joueur propre " + str(fautes_scene.slice(0, 3)))
+		await capturer("recap-%s-joueur-en-scene-1920x1080" % variante)
+		await cliquer(vue.find_child("RecapJoueurSuiv", true, false))
+		var nom_suivant: Array = labels(vue.find_child("RecapJoueurSaisonNom", true, false)).map(func(l: Label) -> String: return l.text)
+		check(not "REDFERN" in nom_suivant, variante + " : › passe au voisin " + str(nom_suivant))
+		if variante == "reussie":
+			await cliquer(vue.find_child("RecapRetourSaison", true, false))
+			var nom_retour: Array = labels(vue.find_child("RecapJoueurSaisonNom", true, false)).map(func(l: Label) -> String: return l.text)
+			check("PENDLETON" in nom_retour, variante + " : « Joueur de la saison » revient " + str(nom_retour))
 	await cliquer(vue.find_child("RecapNote_jou", true, false))
 	check(vue.find_child("RecapFenetre_Note_jou", true, false) != null, variante + " : clic sur la note-lettre = petite fenêtre")
 	await touche(KEY_ESCAPE)
@@ -641,9 +640,9 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	# 5b. Un clic sur un nom (ou une ligne) ouvre toujours la petite fenêtre du joueur : jamais la fiche plein écran, jamais d'erreur.
 	var cibles: Array = []
 	if variante == "reussie":
-		cibles = [["jou", "RecapJoueurNom_redfern"], ["jou", "RecapJoueurSaisonPortrait"], ["xv", "RecapXvNom_8"], ["xv", "RecapXv_8"], ["con", "RecapContratNom_zero"], ["con", "RecapContrat_zero"]]
+		cibles = [["jou", "RecapJoueurSaisonNom"], ["jou", "RecapJoueurSaisonPortrait"], ["xv", "RecapXvNom_8"], ["xv", "RecapXv_8"], ["con", "RecapContratNom_zero"], ["con", "RecapContrat_zero"]]
 	else:
-		cibles = [["jou", "RecapJoueurNom_pendleton"], ["con", "RecapContratNom_ctr0"], ["con", "RecapContrat_ctr3"]]
+		cibles = [["jou", "RecapJoueurSaisonNom"], ["con", "RecapContratNom_ctr0"], ["con", "RecapContrat_ctr3"]]
 	for res: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		await taille(app, res)
 		for cible: Array in cibles:
@@ -659,7 +658,7 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 			check(vue.find_child("RecapFicheJoueur", true, false) == null, "%s %s : %s n'ouvre jamais la fiche plein écran" % [variante, res, cible[1]])
 			var fautes_fenetre := textes_coupes(vue, vue.find_child("RecapToile", true, false).get_global_rect()) + police_mini(vue)
 			check(fautes_fenetre.is_empty(), "%s %s : petite fenêtre propre %s" % [variante, res, str(fautes_fenetre.slice(0, 3))])
-			if cible[1] in ["RecapContratNom_zero", "RecapContratNom_ctr0", "RecapJoueurNom_redfern"]: await capturer("recap-%s-fenetre-joueur-nom-%dx%d" % [variante, res.x, res.y])
+			if cible[1] in ["RecapContratNom_zero", "RecapContratNom_ctr0", "RecapJoueurSaisonNom"]: await capturer("recap-%s-fenetre-joueur-nom-%dx%d" % [variante, res.x, res.y])
 			await touche(KEY_ESCAPE)
 			check(director.recap_ouvert(), variante + " : la scène reste après la petite fenêtre")
 	# 5c. Petite fenêtre d'une journée : sigle contenu dans le rond ; petite fenêtre d'un joueur stable : pas de « note 0 ».
@@ -723,12 +722,24 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 		check(plus != null, "ratee : « +N autres » présent pour 22 contrats")
 		if plus != null:
 			await cliquer(plus)
-			check(vue.find_child("RecapFenetre_Contrats", true, false) != null, "ratee : « +N » ouvre la liste des contrats")
-			check(vue.find_children("RecapListe_*", "", true, false).size() == 22, "ratee : les 22 joueurs sont dans la liste (%d)" % vue.find_children("RecapListe_*", "", true, false).size())
-			var fl := textes_coupes(vue, vue.find_child("RecapToile", true, false).get_global_rect()) + police_mini(vue)
-			check(fl.is_empty(), "ratee : liste des contrats propre " + str(fl.slice(0, 3)))
-			await capturer("recap-ratee-liste-contrats-1920x1080")
-			await touche(KEY_ESCAPE)
+			await settle(3)
+			check(vue.find_child("RecapContrat_ctr0", true, false) == null and not vue.find_children("RecapContrat_ctr*", "", true, false).is_empty(), "ratee : « +N autres » passe aux contrats suivants")
+		await cliquer(vue.find_child("RecapContratsListe", true, false))
+		check(vue.find_child("RecapFenetre_Contrats", true, false) != null, "ratee : le compte ouvre la liste des contrats")
+		check(vue.find_children("RecapListe_*", "", true, false).size() == 22, "ratee : les 22 joueurs sont dans la liste (%d)" % vue.find_children("RecapListe_*", "", true, false).size())
+		var fl := textes_coupes(vue, vue.find_child("RecapToile", true, false).get_global_rect()) + police_mini(vue)
+		check(fl.is_empty(), "ratee : liste des contrats propre " + str(fl.slice(0, 3)))
+		await capturer("recap-ratee-liste-contrats-1920x1080")
+		await touche(KEY_ESCAPE)
+	else:
+		# Un clic choisit et transmet la décision, sans bouton Confirmer.
+		vue.aller(vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("con"))
+		await settle(3)
+		app.commands.clear()
+		await cliquer(vue.find_child("RecapChoix_zero_prolonger", true, false))
+		await settle(3)
+		check(app.commands.size() == 1 and app.commands[0].command == "recap_contract" and app.commands[0].payload == {"playerId":"zero", "choice":"prolonger"}, "reussie : « Prolonger » part en un clic %s" % str(app.commands))
+		app.commands.clear()
 	await taille(app, Vector2i(2560, 1440))
 	# 6. « Nouvelle saison » se maintient (choix 54 de Léo, 07/12/2026 ; remplace l'ancienne étape « clic puis boîte
 	#    Confirmer ») : un clic ou un appui court sur Espace ne fait rien, aucune boîte ; maintenu, next_season part une fois.

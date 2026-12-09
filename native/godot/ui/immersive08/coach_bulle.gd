@@ -153,7 +153,7 @@ func _montrer(contenu: Dictionary) -> void:
 		for pilule in row.get_children():
 			if pilule is Button: _habiller_papier(pilule, bool(pilule.get_meta("actif", false)))
 	_bulle_menu.visible = _bulle_menu.get_child_count() > 0
-	_bulle_menu.get_parent().get_node("GabiBulleTrait").visible = _bulle_menu.visible and _bulle_actions.visible
+	_bulle_texte.get_parent().get_node("GabiBulleTrait").visible = _bulle_menu.visible and _bulle_actions.visible
 	var was_open := _bulle.visible
 	_bulle.show()
 	_bulle_reste = (BULLE_DUREE + _bulle_texte.text.length() * BULLE_PAR_CARACTERE) * (BULLE_ACTION if not action.is_empty() or not actions.is_empty() else 1.0)
@@ -232,7 +232,11 @@ func _input(event: InputEvent) -> void:
 		if _bulle.get_global_rect().grow(4).has_point(at): return
 		if is_instance_valid(_bandeau) and _bandeau.get_global_rect().has_point(at): return
 		if is_instance_valid(_bureau_figure) and _bureau_figure.is_visible_in_tree() and _bureau_figure.get_global_rect().has_point(at): return
+		# Des commandes effacées sous la bulle reviennent à sa fermeture : ce clic-là ne doit pas les actionner (le premier
+		# clic ferme, le suivant agit). Sans rien d'effacé, le clic continue vers ce qu'il visait.
+		var avait_efface := not _effaces.is_empty()
 		fermer_bulle()
+		if avait_efface: get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel"):
 		fermer_bulle()
 		get_viewport().set_input_as_handled()

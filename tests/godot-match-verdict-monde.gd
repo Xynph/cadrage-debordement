@@ -13,7 +13,7 @@ func verifier(ok: bool, raison: String) -> void:
 
 func _verifier_phrase(bilan: ApresMatch, attendue: String, contexte: String) -> void:
 	var phrase := bilan.find_child("ApresMatchGabiPhrase", true, false) as Label
-	verifier(phrase != null and phrase.text == "« %s »" % attendue,
+	verifier(phrase != null and phrase.text == attendue,
 		"Gabi (%s) : attendu « %s », reçu %s" % [contexte, attendue, phrase.text if phrase != null else "aucune bulle"])
 
 ## Variantes de projection pour éprouver la bulle, indépendamment du calendrier et du moteur de match.
@@ -36,7 +36,8 @@ func _tester_gabi(bilan: ApresMatch, fin: Dictionary, gagne_aux_tirs: bool) -> v
 	quart["next"]["phase"] = "quarter"
 	bilan.update_frame(quart)
 	_verifier_phrase(bilan, "On passe au tour suivant." if gagne_aux_tirs else "On sort de la course au titre.", "quart aux tirs au but")
-	var championnat := "Rien d’alarmant dans les chiffres : on garde cette base pour la semaine."
+	# Écran « Bilan en chiffres » (08/12/2026) : le chantier de Gabi tient en une puce ; sans raison du moteur, rien d'alarmant.
+	var championnat := "Rien d’alarmant"
 	var cas: Array = [
 		["barrage", false, "On sort de la course au titre."],
 		["r16", true, "On passe au tour suivant."],
@@ -80,17 +81,19 @@ func _tester() -> void:
 	root.add_child(bilan)
 	bilan.update_frame(fin)
 	var verdict := bilan.find_child("ApresMatchVerdict", true, false) as Label
-	var titre := bilan.find_child("ApresMatchPourquoiTitre", true, false) as Label
+	var titre := bilan.find_child("ApresMatchDepartage", true, false) as Label
 	var gagne: bool = fin.live.decision.winner == fin.club.id
 	verifier(verdict != null and verdict.text == ("VICTOIRE" if gagne else "DÉFAITE"), "Issue du club au bandeau")
 	verifier(titre != null and titre.text.contains("TIRS AU BUT"), "Motif du départage dans le bilan")
 	_tester_gabi(bilan, fin, gagne)
-	for cas_titre: Array in [["quarter", "QUALIFICATION " if gagne else "ÉLIMINATION "], ["final", "VICTOIRE " if gagne else "DÉFAITE "]]:
+	# Tour à élimination : qualification ou élimination ; finale : le verdict du bandeau suffit, le départage dit le motif.
+	for cas_titre: Array in [["quarter", "QUALIFICATION " if gagne else "ÉLIMINATION "], ["final", ""]]:
 		var projection := fin.duplicate(true)
 		projection["next"]["phase"] = cas_titre[0]
 		bilan.update_frame(projection)
-		var intitule := bilan.find_child("ApresMatchPourquoiTitre", true, false) as Label
-		verifier(intitule != null and intitule.text.begins_with(cas_titre[1]) and intitule.text.contains("TIRS AU BUT"),
+		var intitule := bilan.find_child("ApresMatchDepartage", true, false) as Label
+		var tour_ecrit: bool = intitule != null and (intitule.text.begins_with("QUALIFICATION") or intitule.text.begins_with("ÉLIMINATION"))
+		verifier(intitule != null and intitule.text.begins_with(cas_titre[1]) and intitule.text.contains("TIRS AU BUT") and tour_ecrit != str(cas_titre[1]).is_empty(),
 			"Titre du départage (%s) : attendu « %s… », reçu %s" % [cas_titre[0], cas_titre[1], intitule.text if intitule != null else "aucun titre"])
 	bilan.free()
 	if echecs == 0: print("Verdict du bilan Godot PASS")

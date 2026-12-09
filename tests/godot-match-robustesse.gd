@@ -40,7 +40,12 @@ func _menu(vue: Control) -> void:
 	check(pause and is_instance_valid(vue.menu) and vue.menu.visible, "Échap ouvre le menu et met le moteur en pause")
 	if not pause or not is_instance_valid(vue.menu): return
 	touche(KEY_T)
-	check(not vue.equipe.visible and vue.menu.visible, "T laisse le menu au premier plan")
+	# Barre de pause (choix C) : T ouvre la fenêtre Équipe depuis la barre, qui s'efface derrière elle.
+	check(vue.equipe.visible and not vue.menu.visible, "T ouvre la fenêtre Équipe depuis la barre de pause")
+	vue.equipe.fermer()
+	await process_frame
+	vue.ouvrir_menu()
+	check(not vue.equipe.visible and vue.menu.visible, "La barre de pause revient après la fenêtre Équipe")
 	touche(KEY_SPACE)
 	check(not vue.menu.visible, "Espace ferme le menu de pause")
 	check(await attendre(func(): return not app.waiting and not app.model.live.paused), "Le menu a repris le direct")

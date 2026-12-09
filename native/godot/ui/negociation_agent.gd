@@ -29,6 +29,7 @@ const Dc = preload("res://ui/immersive08/discussion_contrat.gd")
 const Reglage = preload("res://ui/immersive08/reglage_montant.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
+const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 const K := Dc.COULEURS
 const LARGEUR := 1900.0
 ## Récapitulatif (droite) et barre « Ta réplique » (bas de la discussion), en unités du gabarit.
@@ -162,6 +163,7 @@ static func donnees(ctx: Dictionary) -> Dictionary:
 		"contre_annees":int(negociation.get("years", 0)), "salaire":etat_salaire, "duree":etat_duree, "prime":etat_prime, "accord":accord,
 		"attendu":attendu, "choisi":choisi, "role":etat_role, "requis":role_requis(ctx), "masse":masse, "ajout":ajout, "apres":masse + ajout,
 		"semaines":int(paie.weeks), "saison":saison if saison is Dictionary else {}, "guidee":offre_guidee(ctx),
+		"plafond_jauges":Jauges.donnees(app).seasons[0].cap if Jauges.a_masse(Jauges.donnees(app)) else null,
 		"base":_demande_role(ctx, attendu, int(ctx.quote.get("salary", val.demande))), "signe":signe, "duree_hors":duree_hors,
 		"disponible":bool(ctx.quote.get("available", false)),
 		# Rien à payer : signé (la trésorerie du modèle a déjà payé la prime) ou rompu (aucune prime ne sera payée).
@@ -884,6 +886,7 @@ static func _recap(toile: Control, dessin: Control, ctx: Dictionary, d: Dictiona
 		Pieces.rendre_cliquable(l_ecart, Vector2(wl, 60), func(): Offre._fenetre_salaire(toile, d), "NegoTuileEcartLien", "Écart avec l’agent", "", Charte.RAYON_CARTE)
 	# Masse salariale et trésorerie, puis Signer : le bouton de validation de la fenêtre, seul aplat doré.
 	_budgets(toile, R, d, Rect2(16, y + 16, W - 32, 300))
+	_jauges(toile, ctx, d, vide)
 	var signer: Variant = ctx.get("signer")
 	if signer is Button:
 		var b := signer as Button
@@ -894,6 +897,22 @@ static func _recap(toile: Control, dessin: Control, ctx: Dictionary, d: Dictiona
 		b.add_theme_constant_override("icon_max_width", C.px(_ft(26)))
 		D.place(b, Rect2(zone.position.x + 24, zone.size.y - 24 - 92, W - 48, 92))
 
+## Barre haute « avant › après » pour la prolongation en cours : nouveau salaire jusqu'à la nouvelle échéance, à la place de
+## l'ancien sur les saisons déjà sous contrat. Fenêtre fermée, signée ou rompue : la barre revient à l'état du club.
+static func _jauges(toile: Control, ctx: Dictionary, d: Dictionary, vide: bool) -> void:
+	var app: Control = ctx.app
+	if vide or bool(d.signe) or not bool(d.prolongation):
+		Jauges.retirer(app)
+		return
+	var saison := int(app.model.get("meta", {}).get("season", 1))
+	var fin: Variant = d.get("fin_actuelle")
+	var saisons := int(d.premiere) + int(d.annees) - saison
+	var ancien := {"salaire": int(d.actuel), "saisons": int(fin) - saison + 1 if fin is int or fin is float else 0}
+	Jauges.apres_signature(app, float(d.propose), saisons, Jauges.local_de(app, str(d.id)), false, false, ancien)
+	if not toile.has_meta("jauges_suivies"):
+		toile.set_meta("jauges_suivies", true)
+		toile.tree_exiting.connect(func(): Jauges.retirer(app))
+
 # --- Budgets (droite) ----------------------------------------------------------------------------------------------------
 
 static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2) -> void:
@@ -902,9 +921,9 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	masse.name = "NegoMasse"
 	var w := zone.size.x
 	var ajout := int(d.ajout)
-	var semaines := int(d.semaines) if int(d.semaines) > 0 else 52
 	var plafond := float(d.saison.get("plafondSalarial", 0)) if d.saison.get("plafondSalarial") != null else 0.0
-	var repere := plafond / semaines if plafond > 0 else -1.0
+	if d.get("plafond_jauges") != null: plafond = float(d.plafond_jauges)
+	var repere := plafond / 52.0 if plafond > 0 else -1.0
 	_titre(masse, 22, 40, "Masse salariale " + G.salary_period(true), Charte.IVOIRE_2, _ft(15), w - 220)
 	_gros(masse, w - 22, 44, G.salary_amount(d.apres), Charte.IVOIRE, _ft(30), 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
 	var total := maxf(maxf(float(d.apres), float(d.masse)) * 1.08, repere * 1.04)
@@ -943,8 +962,9 @@ static func _fenetre_masse(toile: Control, d: Dictionary) -> void:
 	var tuiles: Array = [[G.salary(d.masse), "Actuelle", Charte.IVOIRE, "lock"], [("+" if int(d.ajout) >= 0 else "−") + Salary.exact(absi(int(d.ajout))), "Ce contrat", Pieces.ORANGE, "people"], [G.salary(d.apres), "Après", Pieces.BLEU, "money"]]
 	var marge: Variant = d.saison.get("margePlafond")
 	if marge is int or marge is float:
-		var semaines := int(d.semaines) if int(d.semaines) > 0 else 52
-		var apres := float(marge) - float(d.ajout) * semaines
+		# Plafond et masse des jauges réglementaires quand elles existent, pour dire la même chose que la barre.
+		if d.get("plafond_jauges") != null: marge = float(d.plafond_jauges) - float(d.masse) * 52.0
+		var apres := float(marge) - float(d.ajout) * 52.0
 		tuiles.append([G.euros(apres), "Marge plafond / an", Pieces.VERT if apres >= 0 else Pieces.ROUGE, "shield"])
 	Offre._fenetre(toile, "NegoFenetreMasse", "Masse salariale", tuiles, Pieces.BLEU)
 

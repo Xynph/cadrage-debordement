@@ -1,5 +1,6 @@
 extends SceneTree
 ## Réglages « Commandes en images » dans le vrai jeu (profil préparé par tests/godot-reglages-images.cjs).
+const PremiersPas = preload("res://guide/gabi_premiers_pas.gd")
 var app: Control
 var sortie := OS.get_environment("CD_REGLAGES_OUTPUT")
 var echecs: Array[String] = []
@@ -58,11 +59,22 @@ func page_entiere(cas: String) -> void:
 		verifier(cadre.encloses(r), "%s : %s hors de la page %s / %s" % [cas, str(c.name), r, cadre])
 		if c is Label and (c as Label).autowrap_mode == TextServer.AUTOWRAP_OFF:
 			verifier(c.size.x + 1.0 >= c.get_combined_minimum_size().x, "%s : texte coupé « %s »" % [cas, (c as Label).text])
+	continuer_rempli(cas)
 	var entete := nomme("ReglagesEntete")
 	if entete != null:
 		for nom in ["PreferencesPack", "PreferencesReset"]:
 			var b := nomme(nom)
 			verifier(b != null and b.get_global_rect().end.x <= float(root.size.x), cas + " : " + nom + " dans la fenêtre")
+
+## Son coupé : la bande Continuer reste seule sur sa rangée, ses deux réglages côte à côte et répartis (pas une bande à moitié vide).
+func continuer_rempli(cas: String) -> void:
+	var bande := nomme("ReglagesBandeContinuer")
+	var messages := nomme("PreferencesContinueMessages")
+	var blessures := nomme("PreferencesContinueInjuries")
+	if bande == null or messages == null or blessures == null or nomme("ReglagesBandeSon").is_visible_in_tree(): return
+	var cadre := bande.get_global_rect()
+	verifier(blessures.get_global_rect().position.x >= messages.get_global_rect().end.x, cas + " : Continuer, les deux réglages côte à côte")
+	verifier(blessures.get_global_rect().end.x >= cadre.position.x + cadre.size.x * 0.5, cas + " : Continuer répartie sur la bande (bord droit des réglages %d / %d)" % [blessures.get_global_rect().end.x, cadre.end.x])
 
 func executer() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -138,6 +150,16 @@ func executer() -> void:
 	verifier(son.get_flag("match_sounds") != avant, "sons de match basculés")
 	match_sons.button_pressed = avant; await poser()
 	verifier(nomme("PreferencesPremiersPas") is CheckButton and nomme("PreferencesCoachHelp") is Button, "Gabi : premiers pas et aide")
+	# « Je connais la maison » masque les premiers pas : un bouton des Réglages les ramène et mène au Bureau.
+	var guide: RefCounted = app.coach.profile
+	PremiersPas.masquer(guide)
+	app._navigate("Bureau"); await poser(6)
+	app._navigate("Réglages"); await poser(10); await attendre_moteur()
+	verifier(str(PremiersPas.etat(guide.data).fin) == "masque", "premiers pas masqués")
+	await appuyer("PreferencesRevoirPremiersPas")
+	verifier(str(PremiersPas.etat(guide.data).fin).is_empty() and app.route == "Bureau", "Revoir les premiers pas : de nouveau actifs, retour au Bureau (%s)" % app.route)
+	app._navigate("Réglages"); await poser(10); await attendre_moteur()
+	verifier(nomme("PreferencesRevoirPremiersPas") == null or not nomme("PreferencesRevoirPremiersPas").is_visible_in_tree(), "bouton absent quand les premiers pas sont actifs")
 	verifier(nomme("PreferencesShortcuts") != null and nomme("ReglagesTouches").get_child_count() == 7, "les sept raccourcis")
 	# Monde : une puce par championnat, le sien verrouillé, un clic suit un championnat dès la semaine suivante.
 	var puces := nomme("ReglagesChampionnats").find_children("ReglagesLigue_*", "Button", true, false)

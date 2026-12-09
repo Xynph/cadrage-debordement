@@ -42,7 +42,7 @@ const DESTINATIONS := [
 ## « conference » et « invitation » : la conférence de presse rétablie (arrêt non sautable) ; le moteur ne les émet pas encore.
 const OBLIGATOIRES := ["match", "rendez_vous", "decision", "conversation", "calendrier", "blocage", "limite", "arret", "conference", "invitation", "doublon"]
 ## Part des arrivées ordinaires (avec du neuf visible ailleurs) qui vont dans un écran occasionnel ; le reste, le Bureau.
-const P_OCCASIONNEL := 0.65
+const P_OCCASIONNEL := 0.60
 const BUREAU := "Bureau"
 const PLAFOND_NEUF := 3
 const SUJET_POIDS := 3

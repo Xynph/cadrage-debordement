@@ -542,7 +542,8 @@ static func failed(m: Control, message: String) -> void:
 	if m.connection_error or m.last_command == "tick": m.timer.stop()
 	# Moteur arrêté : le bouton principal devient « Relancer » (primary_action), la carrière reprend de sa sauvegarde.
 	var relancer_en_match: bool = m.connection_error and m.match_in_progress()
-	if m.connection_error:
+	var deja_ouvert := message.begins_with("Le jeu est déjà ouvert")
+	if m.connection_error and not deja_ouvert:
 		if is_instance_valid(m.primary_button): m._update_live_bar()
 		message += "\n\nLe moteur du jeu s’est arrêté. Clique sur « Relancer »%s : la carrière reprend à sa dernière sauvegarde." % ("" if relancer_en_match else " (bouton principal)")
 	# The immersive scene owns its visible error panel; a second modal would
@@ -556,7 +557,7 @@ static func failed(m: Control, message: String) -> void:
 	m._clear_dialogs()
 	var d := AcceptDialog.new()
 	m._prepare_dialog(d, 590)
-	d.title = "Moteur arrêté" if decision_unknown else "Ta décision n'a pas été appliquée"
+	d.title = "Jeu déjà ouvert" if deja_ouvert else "Moteur arrêté" if decision_unknown else "Ta décision n'a pas été appliquée"
 	d.dialog_text = message
 	if relancer_en_match:
 		d.get_ok_button().text = "Relancer"

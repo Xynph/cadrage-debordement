@@ -94,7 +94,8 @@ function factory(){
      const base=nativeClubBudget.PLAFOND_SALARIAL[later];
      cap=base?base+nativeClubBudget.creditAcademie(later,rows.map(r=>({id:r.player.id,age:r.age,salary:r.wage})),s.club):null;
     }else{
-     bill=chiffresMasse().annuelle;
+     // Joker médical hors plafond : payé, mais jamais compté contre le plafond.
+     bill=chiffresMasse().annuelle-(typeof jokerMedicalHorsPlafondHebdo==='function'?jokerMedicalHorsPlafondHebdo(s.club)*WEEKS:0);
      cap=budgetPlafondAnnuel(own);
     }
     Object.assign(row,{wageBill:bill,cap,margin:cap===null?null:cap-bill});

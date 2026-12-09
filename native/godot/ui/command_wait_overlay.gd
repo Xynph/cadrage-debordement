@@ -1,7 +1,10 @@
 extends Control
-## Écran d'attente, direction artistique « selon la durée » (choix de Léo, 20/11/2026), deux présentations :
-## - « Panneau sur le bureau » (chargements courts : passage de jour, sauvegarde…) : panneau carré ≈ 40 % de la
-##   largeur, l'écran derrière légèrement assombri, filet de tête, cartes de date jour → lendemain, titre, barre,
+## Écran d'attente, direction artistique « selon la durée » (choix de Léo, 20/11/2026), trois présentations :
+## - « La semaine qui défile » (passage de jour, option C choisie par Léo le 08/12/2026) : « SEMAINE N », moral du groupe
+##   (Gabi), les 7 jours avec le jour en cours éclairé et sa barre (ui/semaine_defile.gd), « sam. 26 → dim. 27 » ; le
+##   passage d'un seul jour ne s'arrête pas : ni « Arrêter » ni lien ;
+## - « Panneau sur le bureau » (autres chargements courts : sauvegarde…) : panneau carré ≈ 40 % de la
+##   largeur, l'écran derrière légèrement assombri, filet de tête, titre, barre,
 ##   conseil de Gabi ; au-delà de 20 s, « Plus long que prévu (N s)… » et « Arrêter → » (actif seulement si l'arrêt
 ##   est réel, sinon grisé avec sa raison) ;
 ## - « Le stade, puis le terrain » (longs chargements hors semaine : ouverture, création, nouvelle saison, import,
@@ -16,6 +19,9 @@ extends Control
 signal stop_requested
 
 const Charte = preload("res://ui/charte.gd")
+const Semaine = preload("res://ui/semaine_defile.gd")
+## Largeur de la semaine à 1920×1080 (px avant mise à l'échelle).
+const LARGEUR_SEMAINE := 1200.0
 const SCRIM := Color(Charte.NUIT, 0.42)
 const FADE_IN := 0.18
 const FADE_OUT := 0.14
@@ -44,6 +50,9 @@ var _enter_hint := Label.new()
 var _stop := LinkButton.new()
 var _stop_reason := Label.new()
 var _logo := TextureRect.new()
+var _grille := Semaine.new("CommandWait")
+var _gabi := HBoxContainer.new()
+var _picto := TextureRect.new()
 var _reveal := Timer.new()
 # Échéance réelle de l'apparition (horloge murale) : une image longue juste avant l'envoi ne doit pas avancer
 # le minuteur et montrer le panneau trop tôt.
@@ -136,6 +145,19 @@ func _ready() -> void:
 	_enter_hint.name = "CommandWaitEnterHint"
 	_enter_hint.text = "Entrée"
 	_configure(_enter_hint, Charte.IVOIRE_3, Charte.TEXTE)
+	_picto.name = "CommandWaitWeekIcon"
+	_picto.texture = load("res://ui/immersive08/components.gd").icon_texture("calendar", Charte.IVOIRE)
+	_picto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_picto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_picto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(_picto)
+	_frame.add_child(_grille)
+	_grille.minimum_size_changed.connect(func() -> void:
+		if week_mode(): _layout.call_deferred())
+	_gabi.name = "CommandWaitGabi"
+	_gabi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(_gabi)
+	for noeud: Control in [_picto, _grille, _gabi]: noeud.hide()
 	_link(_next_note, "CommandWaitNextNote", "Anecdote suivante →", "Une autre anecdote ou un autre conseil (Entrée)")
 	_next_note.pressed.connect(next_note)
 	_link(_stop, "CommandWaitStop", "Arrêter →", "")
@@ -149,7 +171,8 @@ func _ready() -> void:
 	dismiss()
 
 
-## Contexte visuel facultatif : kicker, date (AAAA-MM-JJ), flip (passage de jour), accent (couleur du club),
+## Contexte visuel facultatif : kicker, date (AAAA-MM-JJ), flip (passage de jour), semaine ({jours, titre, moral} du
+## passage de jour), accent (couleur du club),
 ## notes [{title, text}] (conseils et faits réels), photo (longs chargements), club_name / division / season /
 ## stadium (lus dans le modèle ; vide = ligne omise), progress (0 à 1, jamais inventé ; absent = indéterminée),
 ## progress_label, cancellable (arrêt réel).
@@ -168,8 +191,34 @@ func set_context(context: Dictionary) -> void:
 	_cancellable = bool(context.get("cancellable", false))
 	_note_clock = 0.0
 	_apply_note()
+	_remplir_semaine()
 	_layout()
 	queue_redraw()
+
+
+## Vrai pour « La semaine qui défile » (passage de jour avec une vraie date).
+func week_mode() -> bool:
+	return not stage_mode() and bool(_context.get("flip", false)) and Semaine.date_valide(str(_context.get("date", "")))
+
+
+## Jours et chiffre de Gabi du passage de jour, tels que préparés par le jeu (main_etat.gd) ; sans eux, les dates seules.
+func _remplir_semaine() -> void:
+	for child in _gabi.get_children():
+		_gabi.remove_child(child)
+		child.queue_free()
+	if not week_mode(): return
+	var date := str(_context.get("date", ""))
+	var semaine: Dictionary = _context.get("semaine", {}) if _context.get("semaine") is Dictionary else {}
+	var jours: Array = semaine.get("jours", []) if semaine.get("jours") is Array else []
+	if jours.is_empty(): jours = Semaine.donnees({}, date, [])
+	_grille.remplir(jours, date)
+	var moral := int(semaine.get("moral", -1))
+	if moral >= 0: _gabi.add_child(Semaine.puce_gabi(moral, -1, "CommandWaitGabiChip"))
+
+
+func _animer_barre(actif: bool) -> void:
+	_grille.barre.motion = actif and _motion
+	_grille.barre.set_process(actif and _motion)
 
 
 ## Pourcentage réel fourni par le moteur (0 à 1) et son libellé ; -1 : indéterminée.
@@ -215,6 +264,7 @@ func present(message: String, animate: bool = true, delay_seconds: float = 0.0) 
 	if visible and not _closing:
 		if _frame.visible:
 			set_process(true)
+			_animer_barre(true)
 			queue_redraw()
 		return
 	_closing = false
@@ -259,6 +309,7 @@ func reveal_now(message: String = "") -> void:
 	_set_alpha(1.0)
 	modulate.a = 1.0
 	set_process(true)
+	_animer_barre(true)
 	queue_redraw()
 
 
@@ -296,6 +347,7 @@ func _finish_dismiss() -> void:
 	_alpha = 0.0
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_process(false)
+	_animer_barre(false)
 
 
 func _kill_tween() -> void:
@@ -329,6 +381,7 @@ func _show_frame() -> void:
 	else:
 		_set_alpha(1.0)
 	set_process(true)
+	_animer_barre(true)
 	queue_redraw()
 
 
@@ -374,9 +427,85 @@ func _set_font(control: Control, px: int) -> void:
 
 func _layout() -> void:
 	if not is_node_ready(): return
+	var semaine := week_mode()
+	for noeud: Control in [_picto, _grille, _gabi]: noeud.visible = semaine
+	_frame.scale = Vector2.ONE
+	_habiller_textes(semaine)
 	if stage_mode(): _layout_stage()
+	elif semaine: _layout_semaine()
 	else: _layout_panel()
 	queue_redraw()
+
+
+## Couleurs, polices et alignements des textes communs, propres à la semaine ou rendus aux deux autres présentations.
+func _habiller_textes(semaine: bool) -> void:
+	_kicker.add_theme_color_override("font_color", Charte.IVOIRE if semaine else Charte.IVOIRE_2)
+	_kicker.add_theme_font_override("font", Charte.TITRE_EXTRA if semaine else Charte.TITRE_GRAS)
+	_status.add_theme_color_override("font_color", Charte.IVOIRE_2 if semaine else Charte.IVOIRE)
+	_detail.add_theme_color_override("font_color", Charte.IVOIRE if semaine else Charte.IVOIRE_2)
+	_detail.add_theme_font_override("font", Charte.TITRE_EXTRA if semaine else Charte.TEXTE)
+	_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if semaine else HORIZONTAL_ALIGNMENT_LEFT
+	_detail.autowrap_mode = TextServer.AUTOWRAP_OFF if semaine else TextServer.AUTOWRAP_WORD_SMART
+
+
+## La semaine qui défile : dessinée à 1920×1080 puis mise à l'échelle de l'écran (jamais sous 12 px réels).
+func _layout_semaine() -> void:
+	if size.x < 10.0: return
+	var s := maxf(minf(size.x / 1920.0, size.y / 1080.0), 12.0 / 14.0 + 0.002)
+	s = minf(s, size.x * 0.97 / LARGEUR_SEMAINE)
+	_scale = s
+	var pad := 28.0
+	var inner := LARGEUR_SEMAINE - pad * 2.0
+	var tete := 40.0
+	_set_font(_kicker, 28)
+	_set_font(_status, 20)
+	_set_font(_detail, 34)
+	_status.uppercase = false
+	_status.add_theme_font_override("font", Charte.TITRE_GRAS)
+	_status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var semaine: Dictionary = _context.get("semaine", {}) if _context.get("semaine") is Dictionary else {}
+	var titre := str(semaine.get("titre", ""))
+	if titre.is_empty(): titre = Semaine.titre({}, str(_context.get("date", "")))
+	_kicker.text = titre
+	_kicker.visible = true
+	_place(_picto, Rect2(pad, 22.0 + 9.0, 22.0, 22.0))
+	var titre_w := ceilf(Charte.TITRE_EXTRA.get_string_size(titre.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x) + 4.0
+	_place(_kicker, Rect2(pad + 32.0, 22.0, titre_w, tete))
+	var gabi_w := _gabi.get_combined_minimum_size().x
+	_place(_gabi, Rect2(pad + inner - gabi_w, 22.0, gabi_w, tete))
+	var x_status := pad + 32.0 + titre_w + 16.0
+	_place(_status, Rect2(x_status, 22.0, maxf(0.0, pad + inner - gabi_w - 12.0 - x_status), tete))
+	var y := 22.0 + tete + 14.0
+	var grille_h := maxf(Semaine.HAUTEUR, _grille.get_combined_minimum_size().y)
+	_place(_grille, Rect2(pad, y, inner, grille_h))
+	y += grille_h + 14.0
+	var bas := 46.0
+	_detail.text = Semaine.intervalle(str(_context.get("date", "")), _shift_date(str(_context.get("date", "")), 1))
+	_detail.visible = true
+	_place(_detail, Rect2(pad + inner * 0.6, y, inner * 0.4, bas))
+	_set_font(_long, 15)
+	_set_font(_stop, 17)
+	_set_font(_stop_reason, 14)
+	_place(_long, Rect2(pad, y, 300.0, bas))
+	_place(_stop, Rect2(pad + 310.0, y + 10.0, 110.0, 28.0))
+	_stop.size = Vector2(110.0, 28.0)
+	_update_long()
+	var long_shown := _long_visible()
+	y += bas
+	_place(_stop_reason, Rect2(pad, y, inner * 0.6, 40.0))
+	if long_shown and not _cancellable: y += 40.0
+	var base := Vector2(LARGEUR_SEMAINE, roundf(y + 20.0))
+	_frame.size = base
+	_frame.scale = Vector2(s, s)
+	_frame.position = ((size - base * s) * 0.5).floor()
+	_geo = {"mode": "week"}
+	for noeud: Control in [_next_note, _enter_hint, _legend, _club_line, _logo, _tip, _tip_title, _progress_text, _percent]: noeud.hide()
+	_long.visible = long_shown
+	_stop.visible = long_shown
+	_stop.disabled = not _cancellable
+	_stop.tooltip_text = "Arrêter l'opération en cours" if _cancellable else NO_STOP_REASON
+	_stop.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _cancellable else Control.CURSOR_ARROW
+	_stop_reason.visible = long_shown and not _cancellable
 
 
 ## Panneau sur le bureau : largeur ≈ 40 % de l'écran (420 à 860 px), hauteur selon le contenu, centré.
@@ -387,17 +516,13 @@ func _layout_panel() -> void:
 	_scale = s
 	var pad := roundf(30.0 * s)
 	var inner := width - pad * 2.0
-	var dates := _dates()
-	var has_dates := not dates.is_empty()
-	var card_w := roundf(78.0 * s)
-	var card_h := roundf(92.0 * s)
-	var x_text := pad + ((card_w * 2.0 + roundf(34.0 * s) + roundf(18.0 * s)) if has_dates else 0.0)
+	var x_text := pad
 	var text_w := width - pad - x_text
 	var y := roundf(26.0 * s)
 	var k_px := _px(13.0, s, 12)
 	var t_px := _px(26.0, s, 20)
 	var d_px := _px(14.0, s, 12)
-	var head_h := maxf(card_h, float(k_px + t_px + d_px * 2) * 1.55) if has_dates else float(k_px + t_px + d_px) * 1.5
+	var head_h := float(k_px + t_px + d_px) * 1.5
 	_set_font(_kicker, k_px)
 	_set_font(_status, t_px)
 	_set_font(_detail, d_px)
@@ -461,7 +586,7 @@ func _layout_panel() -> void:
 	_place(_stop_reason, Rect2(pad, long_y + stop_h, inner, reason_h))
 	long_h = stop_h + reason_h + roundf(10.0 * s)
 	_geo = {"mode": "panel", "pad": pad, "bar_y": bar_y, "bar_h": bar_h, "rule_y": rule_y, "tip_top": tip_top, "has_note": has_note,
-		"card_w": card_w, "card_h": card_h, "head_y": roundf(26.0 * s), "has_dates": has_dates, "long_y": long_y, "long_h": long_h, "inner": inner}
+		"long_y": long_y, "long_h": long_h, "inner": inner}
 	_update_long()
 	var long_shown := _long_visible()
 	var height := y + (long_h if long_shown else 0.0) + roundf(26.0 * s)
@@ -650,6 +775,7 @@ func _draw() -> void:
 	if not visible or not _frame.visible or _geo.is_empty():
 		return
 	if _geo.mode == "stage": _draw_stage()
+	elif _geo.mode == "week": _draw_week()
 	else: _draw_panel()
 
 
@@ -682,7 +808,6 @@ func _draw_panel() -> void:
 	draw_rect(Rect2(origin, Vector2(w, 1.0)), _fade(Charte.FILET))
 	draw_rect(Rect2(origin, Vector2(roundf(w * 0.15), maxf(3.0, roundf(3.0 * s)))), _fade(_accent()))
 	var pad: float = _geo.pad
-	if _geo.has_dates: _draw_dates(origin, s)
 	# Barre de progression.
 	var bar := Rect2(origin + Vector2(pad, _geo.bar_y), Vector2(w - pad * 2.0, _geo.bar_h))
 	_draw_bar(bar, 4, Charte.PANNEAU_3, Charte.IVOIRE_2, Charte.FILET)
@@ -691,28 +816,13 @@ func _draw_panel() -> void:
 	if _geo.has_note: _slant(origin.x + pad, origin.y + _geo.tip_top + 2.0, maxf(2.0, roundf(2.0 * s)), roundf(44.0 * s), _accent())
 
 
-func _draw_dates(origin: Vector2, s: float) -> void:
-	var today := _date_parts(str(_context.get("date", "")))
-	var tomorrow := _date_parts(_shift_date(str(_context.get("date", "")), 1))
-	var cw: float = _geo.card_w
-	var ch: float = _geo.card_h
-	var x: float = origin.x + _geo.pad
-	var y: float = origin.y + _geo.head_y
-	for card: Array in [[x, today], [x + cw + roundf(34.0 * s), tomorrow]]:
-		var rect := Rect2(card[0], y, cw, ch)
-		draw_rect(rect, _fade(Charte.PANNEAU_3))
-		var parts: Dictionary = card[1]
-		var top_px := _px(12.0, s, 12)
-		var small := "%s %s" % [str(parts.weekday).substr(0, 3) + ".", parts.month]
-		_centered(Charte.TITRE_GRAS, Vector2(rect.get_center().x, rect.position.y + top_px + roundf(10.0 * s)), small, top_px, Charte.IVOIRE_2)
-		_centered(Charte.TITRE_EXTRA_ITALIQUE, Vector2(rect.get_center().x, rect.end.y - roundf(14.0 * s)), str(parts.day), _px(42.0, s, 30), Charte.IVOIRE)
-	var arrow_px := _px(16.0, s, 14)
-	_centered(Charte.TEXTE, Vector2(x + cw + roundf(17.0 * s), y + ch * 0.5 + arrow_px * 0.35), "→", arrow_px, Charte.IVOIRE_2)
-
-
-func _centered(font: Font, base: Vector2, text: String, px: int, color: Color) -> void:
-	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	draw_string(font, Vector2(base.x - width * 0.5, base.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, _fade(color))
+## Fond de la semaine : voile léger et panneau arrondi à la taille affichée.
+func _draw_week() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), _fade(SCRIM))
+	var fond := Charte.style_panneau(_fade(Charte.PANNEAU), 18, 0)
+	fond.border_color = _fade(Charte.FILET)
+	fond.set_border_width_all(1)
+	draw_style_box(fond, Rect2(_frame.position, _frame.size * _frame.scale))
 
 
 ## Barre en segments : remplie jusqu'à `_progress` ; indéterminée (aucune donnée réelle) : un bloc qui glisse,
@@ -774,12 +884,6 @@ static func _shift_date(iso: String, days: int) -> String:
 	var unix := Time.get_unix_time_from_datetime_string(iso + "T12:00:00") + days * 86400
 	return Time.get_date_string_from_unix_time(unix)
 
-
-## Cartes de date du passage de jour : [jour, lendemain] ; vide hors passage de jour ou sans date réelle.
-func _dates() -> Array:
-	var iso := str(_context.get("date", ""))
-	if not bool(_context.get("flip", false)) or _date_parts(iso).is_empty(): return []
-	return [_date_parts(iso), _date_parts(_shift_date(iso, 1))]
 
 ## Largeur / hauteur de la texture du logo (2048 × 581 pour le logo définitif).
 func _logo_ratio() -> float:

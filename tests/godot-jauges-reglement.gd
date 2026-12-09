@@ -246,8 +246,47 @@ func avec_regles() -> void:
 		verifier(texte(panneau, "GaugeSignatureQuota") == "Non JIFF", cas + " : non JIFF")
 		barre_propre(cas + " différée")
 		await fermer()
+		# Prolongation : sur la saison déjà sous contrat seul l'écart de salaire s'ajoute, et le joueur n'est pas recompté au JIFF.
+		Jauges.apres_signature(app, 6200.0, 3, true, false, false, {"salaire": 4000, "saisons": 1})
+		panneau = await ouvrir_jauge("ImmersiveGaugeWage")
+		verifier(texte(panneau.find_child("GaugeSeason0", true, false), "GaugeSeasonUnit") == "+" + Jauges.millions(2200.0 * 52.0, 2), cas + " : prolongation, écart seul sur la saison en cours")
+		verifier(texte(panneau.find_child("GaugeSeason1", true, false), "GaugeSeasonUnit") == "+" + Jauges.millions(6200.0 * 52.0, 2), cas + " : prolongation, salaire entier ensuite")
+		verifier(texte(panneau, "GaugeSignatureWage") == "+" + Jauges.millions(2200.0 * 52.0, 2) + " M€", cas + " : prolongation, pastille de l'écart")
+		verifier(texte(panneau.find_child("GaugeSeason0", true, false), "GaugeSeasonQuota") == str(int(vue.seasons[0].qualified)) and texte(panneau.find_child("GaugeSeason1", true, false), "GaugeSeasonQuota") == str(int(vue.seasons[1].qualified) + 1), cas + " : prolongation, JIFF non recompté")
+		barre_propre(cas + " prolongation")
+		await fermer()
+		# Joker hors plafond : rien ajouté à la masse.
+		Jauges.apres_signature(app, 6200.0, 1, true, false, false, {}, true)
+		panneau = await ouvrir_jauge("ImmersiveGaugeWage")
+		verifier(texte(panneau, "GaugeSignatureWage") == "+" + Jauges.millions(0.0, 2) + " M€", cas + " : joker hors plafond, rien à la masse")
+		await fermer()
 		Jauges.retirer(app)
 		verifier(nomme("ImmersiveGaugeWage").find_child("JaugeApres", true, false) == null, cas + " : engagement retiré")
+	# Prolongation d'un joueur de l'effectif : la barre montre « avant › après », et la rend à la fermeture de la discussion.
+	app._navigate("Effectif")
+	await poser(14)
+	var sous_contrat: Array = app.model.get("squad", []).filter(func(p): return p.get("contractEnd") != null)
+	verifier(not sous_contrat.is_empty(), "joueur sous contrat dans l'effectif")
+	if not sous_contrat.is_empty():
+		app.SquadViews.contract(app, sous_contrat[0], false)
+		await poser(30)
+		var offre := app.find_child("ContractOffer", true, false) as ConfirmationDialog
+		verifier(offre != null and offre.visible, "prolongation : discussion ouverte")
+		# Un rôle promis d'abord, quand le club en demande un : sans lui, la barre reste à l'état du club.
+		for role in ["rotation", "titulaire", "espoir", "appoint"]:
+			var carte := app.find_child("NegoRole_" + role, true, false) as Button
+			if carte != null and carte.is_visible_in_tree():
+				carte.pressed.emit()
+				await poser(20)
+				break
+		var zone_prolongation := nomme("ImmersiveGaugeWage")
+		verifier(zone_prolongation != null and zone_prolongation.find_child("JaugeApres", true, false) != null, "prolongation : « avant › après » dans la barre")
+		if offre != null:
+			offre.hide()
+			offre.canceled.emit()
+			offre.queue_free()
+		await poser(20)
+		verifier(nomme("ImmersiveGaugeWage") != null and nomme("ImmersiveGaugeWage").find_child("JaugeApres", true, false) == null, "prolongation fermée : barre rendue")
 	# Rapport du recruteur : pastilles JIFF des points forts / faibles.
 	# Le marché libre n'a aujourd'hui aucun JIFF : le second passage force le statut d'une piste (affichage seul).
 	var pistes: Array = app.model.get("market", []).filter(func(p): return p.get("quota") is Dictionary and not bool(p.quota.ok))
