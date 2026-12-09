@@ -132,7 +132,7 @@ static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) ->
 		_titulaire(card, app, Vector2(cx, top), d, nom_max, place, avec_sous, float(xs_nom[int(place.numero)]))
 
 static func _pelouse(card: Panel, r: Rect2) -> void:
-	var fond := D.rect(card, r, Charte.PELOUSE, 10)
+	var fond := D.rect(card, r, Charte.PELOUSE, Charte.RAYON_CARTE)
 	fond.name = "OfficeXvTerrain"
 	fond.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	var bandes := 9

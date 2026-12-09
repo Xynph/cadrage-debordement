@@ -67,7 +67,8 @@ static func _bloc(page: Control, rectangle: Rect2, titre: String, id: String, po
 	card.add_theme_stylebox_override("panel", Charte.style_panneau(PANNEAU_BUREAU, maxi(3, C.px(20)), 0))
 	page.add_child(card)
 	D.place(card, rectangle)
-	card.clip_contents = true
+	# Pas de clip_contents : un panneau qui rogne son contenu rogne aussi sa propre ombre (charte, ombre des jetons) ; le contenu
+	# de chaque bloc est dimensionné à la carte (suite godot-bureau-c2 : aucun texte coupé ni hors de sa carte).
 	var w := rectangle.size.x
 	var base := (tete_h() - 6.0) / 2.0 + asc(24, 800) * .5
 	var droite := w - 14.0

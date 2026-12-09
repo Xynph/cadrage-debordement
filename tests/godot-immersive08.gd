@@ -712,9 +712,10 @@ func champ(compact: bool) -> void:
 	var first: Dictionary = app.model.calendar.front()
 	check(app.model.get("next")==null and first.date=="2026-09-19" and first.timezone=="Europe/London" and str(first.scheduleSource).begins_with("rfu-published"),"La préparation précède le vrai premier match publié")
 	# La frise des échéances n'existe plus (30/11) : la carte du Bureau affiche la date et l'heure du premier match publié.
+	# Bureau C2 (08/12/2026) : le bloc « Prochain adversaire » les porte dans « OfficeFixtureDate » (« 19/09/2026 · 15:00 · lieu »).
 	app._navigate("Bureau")
 	await settle()
-	var when := app.find_child("UpcomingWhen", true, false) as Label
+	var when := app.find_child("OfficeFixtureDate", true, false) as Label
 	check(when!=null and when.text.contains("19/09/2026") and when.text.contains(first.kickoffLocal),"La carte du Bureau affiche la date et l’heure du premier match")
 	await capture(("73" if compact else "72")+"-champ-bureau-"+dimensions)
 	# Recrutement, aide de Gabi ouverte (mode grand, bandeau en service) : « Approcher le joueur » reste dégagé.
@@ -914,7 +915,13 @@ func resize_shell() -> void:
 		await settle()
 		var screen := Rect2(Vector2.ZERO,Vector2(root.size))
 		check(root.size==size and app.size==Vector2(size),"Fenêtre et canvas natif redimensionnés à "+str(size))
-		check(app.find_child("OfficeFixture",true,false)==fixture and app.navigation_controller.history==history,"Le resize conserve contrôles et navigation à "+str(size))
+		# Bureau C2 (08/12/2026) : le Bureau est recomposé au redimensionnement, ses contrôles sont donc des instances neuves : on les
+		# relit par leur nom, et on vérifie qu'ils existent toujours et que la navigation est intacte.
+		fixture = app.find_child("OfficeFixture",true,false)
+		journal = app.find_child("OfficeJournal",true,false)
+		action = app.find_child("ImmersiveContinue",true,false)
+		check(fixture!=null and journal!=null and action!=null and app.navigation_controller.history==history,"Le resize conserve contrôles et navigation à "+str(size))
+		if fixture==null or journal==null or action==null: continue
 		for control: Control in [fixture,journal,action]:
 			var box := control.get_global_transform()*Rect2(Vector2.ZERO,control.size)
 			check(screen.grow(1).encloses(box),"%s entièrement visible à %s" % [control.name,str(size)])
