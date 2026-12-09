@@ -68,6 +68,15 @@ static func _bloc(page: Control, rectangle: Rect2, titre: String, id: String, po
 	page.add_child(card)
 	D.place(card, rectangle)
 	card.clip_contents = true
+	# Le panneau rogne son contenu, donc son ombre : elle passe à un calque frère derrière lui (« <id>Ombre »). Le fond
+	# translucide étant alors dessiné deux fois (calque puis panneau), chaque couche prend la moitié de la transparence :
+	# deux couches à 60 % se composent en un seul fond à 84 %, comme avant.
+	var calque := Charte.ombre_derriere(card)
+	if calque != null:
+		var moitie := 1.0 - sqrt(1.0 - PANNEAU_BUREAU.a)
+		for fond: Control in [calque, card]:
+			var style := fond.get_theme_stylebox("panel") as StyleBoxFlat
+			if style != null: style.bg_color.a = moitie
 	var w := rectangle.size.x
 	var base := (tete_h() - 6.0) / 2.0 + asc(24, 800) * .5
 	var droite := w - 14.0

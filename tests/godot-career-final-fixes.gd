@@ -159,8 +159,11 @@ func _current_office(model: Dictionary) -> void:
 	# la date ; il n'écrit plus le nom du stade ni ne montre de photo (le rendu classique ci-dessous les vérifie toujours).
 	var detail := hero.find_child("OfficeFixtureDate", true, false) as Label
 	var neutral: bool = model.next.neutral
-	var lieu := "terrain neutre" if neutral else ("domicile" if model.next.home.id == model.club.id else "extérieur")
-	_check(detail != null and detail.is_visible_in_tree() and detail.text.ends_with(lieu), "Current responsive office emits actual fixture location")
+	var lieu := "terrain neutre" if neutral else ("domicile" if model.next.home.id == model.club.id else ("extérieur" if model.next.away.id == model.club.id else ""))
+	# Demi-finale ou finale entre deux autres clubs (témoins de phase finale) : le Bureau C2 ne dit ni domicile ni extérieur
+	# pour une rencontre où notre club ne joue pas ; il écrit la date, et jamais un faux lieu.
+	var sans_lieu := lieu.is_empty() and detail != null and not detail.text.contains("domicile") and not detail.text.contains("extérieur") and detail.text.begins_with(str(model.next.date).substr(8, 2))
+	_check(detail != null and detail.is_visible_in_tree() and (detail.text.ends_with(lieu) if not lieu.is_empty() else sans_lieu), "Current responsive office emits actual fixture location · " + (detail.text if detail != null else "absent") + " · " + str(root.size))
 	if neutral:
 		var stade := str(model.next.home.presentation.stadium)
 		_check(not "\n".join(texts).contains(stade), "Neutral venue never claims the home stadium")
