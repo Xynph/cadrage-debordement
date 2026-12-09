@@ -16,7 +16,7 @@ test('Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)', { 
       ...(graphique ? [] : ['--headless']), '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'),
       '--script', path.resolve(__dirname, 'godot-amicaux-calendrier.gd'),
     ], {
-      env: { ...process.env, CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile },
+      env: { ...process.env, CD_GODOT_SEED: process.env.CD_GODOT_SEED || '777', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile },
       encoding: 'utf8', windowsHide: true, timeout: 480000,
     });
     const output = (result.stdout || '') + (result.stderr || '');

@@ -89,17 +89,17 @@ func menu_input(mouse: bool) -> void:
 func ordinary_routes() -> void:
 	# No open_help between the render under test and geometry / input assertions.
 	app.coach.close()
-	app._navigate("Accueil"); await settle()
+	app._navigate("Accueil"); await moteur_libre()
 	await command("snapshot")
 	for control in app.root_content.find_children("*", "Button", true, false):
 		if control.name == "EntryResume": control.pressed.emit(); break
 	await settle()
 	check(app.route == "Réception", "Reprise réelle vers la Réception depuis l'accueil")
-	app._navigate("Bureau"); await settle()
+	app._navigate("Bureau"); await moteur_libre()
 	coach_geometry("reprise")
 	await capture("bureau-coach-compact-" + str(root.size.x))
 	await menu_input(true)
-	app._navigate("Effectif"); await settle()
+	app._navigate("Effectif"); await moteur_libre()
 	coach_geometry("navigation compacte")
 	await menu_input(false)
 	app._navigate("Bureau"); await command("snapshot")
@@ -112,7 +112,7 @@ func ordinary_routes() -> void:
 	coach_geometry("navigation guide développé")
 	await menu_input(true)
 	app.coach.open_help(); await settle()
-	app._navigate("Bureau"); await settle()
+	app._navigate("Bureau"); await moteur_libre()
 	check(app.coach.expanded, "Coach réellement développé après navigation")
 	coach_geometry("navigation développée")
 	await capture("bureau-coach-developpe-" + str(root.size.x))
@@ -155,7 +155,7 @@ func visible_paint_overlaps(control: Control) -> bool:
 			if node.get_global_rect().intersects(control.get_global_rect()): return true
 	return false
 func market_keyboard() -> void:
-	app._navigate("Recrutement"); await settle()
+	app._navigate("Recrutement"); await moteur_libre()
 	for expected in ["MarketDirection", "MarketReset"]:
 		var candidate: Button
 		for control in app.body.find_children("*", "Button", true, false):
@@ -201,7 +201,7 @@ func market_coach_click() -> void:
 			app._clear_dialogs(); app.coach.close(); await settle()
 func profile_error() -> void:
 	DisplayServer.window_set_size(Vector2i(1280,800))
-	app._navigate("Match"); await settle()
+	app._navigate("Match"); await moteur_libre()
 	var filename: String = str(app.model.meta.dataDir).path_join("guide.json")
 	var held := filename + ".reception-avant"
 	check(DirAccess.rename_absolute(filename, held) == OK, "Préférences de réception préservées")
@@ -274,7 +274,7 @@ func run() -> void:
 		for resolution in tailles_creation():
 			root.size = resolution
 			DisplayServer.window_set_size(resolution); await settle()
-			app._navigate("Création"); await settle()
+			app._navigate("Création"); await moteur_libre()
 			await command("new_career", {"mode":"world-champ", "club":29, "start":"veille"}, "Bureau")
 			await ContextualFlow.settle_club_meetings(app, self, check)
 			coach_geometry("création")

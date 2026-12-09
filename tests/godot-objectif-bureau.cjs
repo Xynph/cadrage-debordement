@@ -28,7 +28,7 @@ test('Bureau : objectif du conseil et place actuelle', { skip: !godot && 'SDK Go
     const args = [...(graphique ? ['--display-driver', 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless']), '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-objectif-bureau.gd')];
     const commande = graphique && !process.env.DISPLAY ? 'xvfb-run' : godot;
     const complet = commande === 'xvfb-run' ? ['-a', '-s', '-screen 0 1920x1080x24', godot, ...args] : args;
-    const r = spawnSync(commande, complet, { cwd: racine, encoding: 'utf8', timeout: 300000, env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_OBJECTIF_OUTPUT: sortie } });
+    const r = spawnSync(commande, complet, { cwd: racine, encoding: 'utf8', timeout: 300000, env: { ...process.env, CD_GODOT_SEED: process.env.CD_GODOT_SEED || '777', CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_OBJECTIF_OUTPUT: sortie } });
     const journal = (r.stdout || '') + (r.stderr || '');
     if (r.error) throw r.error;
     assert.doesNotMatch(journal, /SCRIPT ERROR|Parse Error/, journal.slice(-3000));
