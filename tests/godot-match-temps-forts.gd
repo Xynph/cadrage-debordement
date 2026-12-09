@@ -834,9 +834,14 @@ func interval(view: Control) -> void:
 	var passer_vu := false
 	var debut := Time.get_ticks_msec()
 	var depart_tf: int = regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size()
-	while regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size() < depart_tf + 2 and Time.get_ticks_msec() - debut < 240000:
+	# Deux temps forts de plus ET trois heures « m:ss » vues en 2D : l'écart entre deux temps forts dépend du match joué
+	# (le moteur décide quand ils partent, parfois à quelques images l'un de l'autre), l'horloge est observée jusqu'à ce
+	# qu'elle ait eu le temps de défiler (butée inchangée : 240 s).
+	var roulantes_vues := 0
+	while (regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size() < depart_tf + 2 or roulantes_vues < 3) and Time.get_ticks_msec() - debut < 240000:
 		await process_frame
 		if regie.etat != regie.JEU:
+			if ":" in view.clock.text and not horloges.has(view.clock.text): roulantes_vues += 1
 			horloges[view.clock.text] = true
 			if between.find_children("*", "Button", true, false).any(func(b: Button): return b.is_visible_in_tree() and ("Passer" in b.text or "Skip" in b.name)): passer_vu = true
 	var attendu: float = (Time.get_ticks_msec() - debut) / 1000.0
