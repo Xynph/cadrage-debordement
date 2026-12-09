@@ -185,21 +185,6 @@ func check_terrain(id: String) -> void:
 	app._render(false)
 	await settle(8)
 
-## Joueur jamais observé : 36 fourchettes de 17 points (couleur du milieu), jamais un chiffre seul.
-func check_fourchettes(root: Node, joueur: Dictionary, label: String) -> void:
-	var count := 0
-	var good := 0
-	for group: Array in PlayerAttributes.GROUPS:
-		for pair: Array in group[1]:
-			var node := root.find_child("PlayerDetailedAttribute_" + str(pair[0]), true, false) as Label
-			if node == null: continue
-			count += 1
-			var p: Dictionary = PlayerAttributes.plage(joueur, pair[0])
-			if not p.is_empty() and int(p.max) - int(p.min) == 16 and node.text == "%d-%d" % [int(p.min), int(p.max)] and color_of(node).is_equal_approx(Charte.couleur_attribut((float(p.min) + float(p.max)) / 2.0)) and node.is_visible_in_tree(): good += 1
-			else: printerr("  ", label, " ", pair[0], " : « ", node.text, " » attendu la fourchette ", p)
-	check(count == 36, label + " : 36 attributs affichés (" + str(count) + ")")
-	check(good == 36, label + " : fourchette de 17 points écrite pour chacun (" + str(good) + "/36)")
-
 ## Les 36 valeurs d'une grille : chiffre écrit (ou « — » ivoire-3 si inconnu) et couleur du barème.
 func check_grid(root: Node, prefix: String, values: Dictionary, label: String) -> void:
 	var count := 0
@@ -404,7 +389,7 @@ func run() -> void:
 	check(not app.get_meta("immersive08_full_player", false) and app.route == "Effectif", "Retour à l'effectif")
 
 	# Option « Précises » (défaut, 25/11/2026) : une piste d'un autre club montre ses 36 qualités et sa note au poste en lettre.
-	# Jamais observée, elle reste incertaine (choix de Léo, 07/12/2026) : fourchettes ; observée, des chiffres.
+	# Jamais observée comprise (Léo, 09/12/2026) : des chiffres ; Niveau et Potentiel inconnus.
 	var visible_piste: Dictionary = {}
 	for player: Dictionary in app.model.get("market", []):
 		if Commune.valeurs(player, "market").size() == 36:
@@ -412,7 +397,7 @@ func run() -> void:
 			break
 	check(not visible_piste.is_empty(), "Précises : une piste du marché montre ses 36 qualités")
 	if not visible_piste.is_empty():
-		check(PlayerAttributes.detail(visible_piste).size() == 36 and not Notation.texte_champ(visible_piste, "rating", false, app.model).is_valid_int() and Notation.texte_champ(visible_piste, "rating", false, app.model) != "?", "Précises : Niveau de la piste en lettre")
+		check(PlayerAttributes.detail(visible_piste).size() == 36 and Notation.texte_champ(visible_piste, "rating", false, app.model) == "?" and Notation.texte_champ(visible_piste, "potential", false, app.model) == "?", "Précises, jamais observée : Niveau et Potentiel inconnus")
 		var principaux: Array = visible_piste.get("primaryPositions", [])
 		if not principaux.is_empty(): check(int(Notation.lettre_poste(app.model, visible_piste, int(principaux[0]), false).bas) >= 0, "Précises : note au poste de la piste en lettre")
 	# Option « En fourchette », joueur pas observé : le moteur ne publie aucune qualité, on retire ce qu'il ne publierait pas.
@@ -452,12 +437,13 @@ func run() -> void:
 			await settle(2)
 	# Fiche d'un joueur d'un AUTRE club (25/11/2026) : ses qualités sont affichées, Niveau et Potentiel jamais en chiffre.
 	if not visible_piste.is_empty():
-		# Jamais observé (07/12/2026) : ses 36 qualités en fourchettes larges, l'idée du staff.
-		var flou: Dictionary = visible_piste.duplicate(true)
-		var pagef: Control = load("res://ui/immersive08/player_canvas.gd").build(app, flou, "adverse")
+		# Jamais observé : ses 36 qualités en chiffres, tels que le moteur le publie.
+		var jamais_vu: Dictionary = visible_piste.duplicate(true)
+		check(str(jamais_vu.get("knowledge", {}).get("stage", "")) == "unobserved" and not jamais_vu.has("attributesV2Range"), "Piste jamais observée, aucune fourchette")
+		var pagef: Control = load("res://ui/immersive08/player_canvas.gd").build(app, jamais_vu, "adverse")
 		app.add_child(pagef)
 		await settle(4)
-		check_fourchettes(pagef, flou, "Autre club jamais observé")
+		check_grid(pagef, "PlayerDetailedAttribute_", jamais_vu.attributesV2, "Autre club jamais observé")
 		pagef.queue_free()
 		await settle(2)
 		# Observé : le moteur le publie précis (knowledge.exact, aucune fourchette ; tests/vedettes-petits-clubs.cjs).

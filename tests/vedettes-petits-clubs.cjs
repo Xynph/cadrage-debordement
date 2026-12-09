@@ -1,6 +1,6 @@
 'use strict';
-// Petits clubs (choix de Léo, 07/12/2026 : « les vedettes refusent les petits clubs, et un joueur non observé reste
-// incertain »). Constat d'origine : au plus petit club, 41 des 90 joueurs libres s'affichaient S+ pour 2 à 5 k€ par semaine,
+// Petits clubs (choix de Léo, 07/12/2026 : « les vedettes refusent les petits clubs » ; son second volet, qualités floues
+// d'un joueur non observé, est remplacé le 09/12/2026 : qualités visibles, Niveau et Potentiel inconnus). Constat d'origine : au plus petit club, 41 des 90 joueurs libres s'affichaient S+ pour 2 à 5 k€ par semaine,
 // qualités connues exactement sans les avoir vus (leurs qualités dépassaient leur niveau d'une douzaine de points).
 const assert = require('node:assert/strict');
 const { ouvrir } = require('./helpers/carriere-monde.cjs');
@@ -38,40 +38,33 @@ try {
   // Un joueur de notre niveau vient toujours.
   assert.ok(model.market.some(p => vrais.get(p.id) <= nous + 5 && p.reason !== MOTIF), 'des joueurs à notre portée restent');
 
-  // 3. Jamais observé : pas de qualités exactes, une idée du staff (fourchette large) qui n'est pas la vraie valeur.
+  // 3. Jamais observé (« Précises ») : qualités visibles comme dans Football Manager (Léo, 09/12/2026), Niveau inconnu.
   const libre = model.market.find(p => p.knowledge?.stage === 'unobserved');
   assert.ok(libre, 'joueur jamais observé sur le marché');
-  assert.notEqual(libre.knowledge.exact, true, 'pas de qualités exactes');
-  assert.equal(libre.knowledge.qualitesLargeur, 17);
+  assert.equal(libre.knowledge.exact, true, 'qualités exactes');
+  assert.equal(libre.knowledge.qualitesLargeur, undefined);
+  assert.equal(libre.attributesV2Range, undefined);
   assert.equal(libre.rating, null);
-  assert.equal(Object.hasOwn(libre, 'ecart'), false, 'le décalage du staff ne part pas à l’écran');
-  assert.equal(libre.ratingRange.max - libre.ratingRange.min, 16);
-  const plages = Object.entries(libre.attributesV2Range || {});
-  assert.ok(plages.length >= 20, 'qualités en fourchette');
-  for (const [cle, r] of plages) assert.equal(libre.attributesV2[cle], (r.min + r.max) / 2, 'qualité = milieu, jamais la vraie valeur : ' + cle);
+  assert.equal(libre.ratingRange, null, 'Niveau inconnu');
+  assert.equal(libre.niveauCalcule, undefined);
   // Liste entre clubs : jamais le Niveau calculé du moteur pour un joueur jamais vu.
   const entre = (model.clubLife.interclubMarket?.candidates || model.clubLife.interclubMarket?.players || []).filter(p => p.knowledge?.stage === 'unobserved');
   for (const p of entre.slice(0, 200)) assert.equal(p.niveauCalcule, undefined, 'entre clubs : ' + p.name);
   const adverse = jeu.call('club_sheet', { club: 0 }).clubSheet.squad.filter(p => p.knowledge?.stage === 'unobserved');
   assert.ok(adverse.length > 20);
   for (const p of adverse) assert.equal(p.niveauCalcule, undefined, 'fiche adverse : ' + p.name);
-  // La rumeur ne fait jamais un phénomène d’un joueur qui accepterait de venir : au plus notre moyenne + 4.
-  const accessibles = model.market.filter(p => p.knowledge?.stage === 'unobserved' && vrais.get(p.id) <= nous + 10);
-  assert.ok(accessibles.length > 10, 'des joueurs libres jamais vus à notre portée');
-  for (const p of accessibles) assert.ok((p.ratingRange.min + p.ratingRange.max) / 2 <= Math.round(nous + 4), 'surévalué : ' + p.name);
 } finally { jeu.fermer(); }
 
-// 4. Observé : qualités précises, comme avant. Nos joueurs : inchangés.
+// 4. Projection seule : jamais observé et observé.
 const etat = {
   season: 1, club: 0, round: 0, clubs: [{ id: 0, players: [{ id: 'a', rating: 60, age: 25 }] }, { id: 1, players: [{ id: 'b', rating: 80, age: 25 }, { id: 'c', rating: 80, age: 25 }] }],
   manager: { reports: [{ playerId: 'c', mission: 'm1', note: 80, potential: 85, season: 1, week: 0 }] }, market: [], economy: { week: 0 },
 };
 const vue = knowledge.visibility(etat);
 assert.equal(vue.a.knowledge.owned, true);
-assert.equal(vue.a.ecart, undefined);
-assert.equal(vue.b.knowledge.exact, undefined, 'jamais observé : incertain');
-assert.equal(vue.b.knowledge.qualitesLargeur, 17);
-assert.ok(Math.abs(vue.b.ecart) >= 3, 'l’idée du staff est décalée');
+assert.equal(vue.b.knowledge.exact, true, 'jamais observé : qualités précises');
+assert.equal(vue.b.knowledge.qualitesLargeur, undefined);
+assert.equal(vue.b.ratingRange, null, 'jamais observé : Niveau inconnu');
 assert.equal(vue.c.knowledge.exact, true, 'observé : précis');
-assert.equal(vue.c.knowledge.qualitesLargeur, undefined);
+assert.notEqual(vue.c.sansNiveau, true);
 console.log('vedettes-petits-clubs : OK');
