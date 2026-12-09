@@ -85,6 +85,8 @@ static func construire(toile: Control) -> void:
 	toile.add_child(vue)
 	D.place(vue, Rect2(0, 0, 2248, 1230))
 	vue._monter()
+	# Séance visée (lien « Préparer un atelier touche » de l'après-match) : sa fiche s'ouvre, comme sur l'ancien mois.
+	if toile.state.get("seance_cible") is Dictionary: load("res://ui/immersive08/seance_effets.gd").rendre(toile)
 
 func _monter() -> void:
 	semaines = camps.get("semaines", [])

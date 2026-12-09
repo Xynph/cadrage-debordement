@@ -128,7 +128,7 @@ func jouer() -> void:
 	var avant: Dictionary = app.model.get("calendarPlanning", {}).duplicate(true)
 	if not appuyer(apres(),"ApresMatchAtelierTouche"): return finir()
 	await process_frame
-	check(app.route == "Préparation" and app.find_child("TrainingSessionWindow",true,false) != null, "Fiche du créneau ouverte sur l’Entraînement")
+	check(app.route == "Préparation" and app.find_child("TrainingSessionWindow",true,false) != null, "Fiche du créneau ouverte sur l’Entraînement (écran %s)" % app.route)
 	check(app.model.calendarPlanning == avant and app.model.finance == finance and not app._live().is_empty(), "Navigation pure, match toujours à valider")
 	check(app.find_child("TrainingSessionPickTouche",true,false) == null, "Le résultat verrouille le choix")
 	var apercu := app.find_child("TrainingSessionSheetTitle",true,false) as Label
