@@ -199,7 +199,10 @@ func destinations(etat: String) -> void:
 			await settle()
 			continue
 		var route := str(app.route)
-		if str(attendu[0]) == "*": check(route != "Bureau", "%s : « %s » ouvre un autre écran (%s)" % [etat, nom, route])
+		# Rencontre jouée : sa page se pose sur le Bureau sans le quitter (navigation_controller « superposee »).
+		var posee := app.get_node_or_null("FenetreRencontrePage")
+		var rencontre_posee := nom.begins_with("OfficeCalendrier") and posee != null and posee.has_meta(&"superposee")
+		if str(attendu[0]) == "*": check(route != "Bureau" or rencontre_posee, "%s : « %s » ouvre un autre écran (%s)" % [etat, nom, route])
 		else: check(route == str(attendu[0]), "%s : « %s » ouvre %s (ouvert : %s)" % [etat, nom, attendu[0], route])
 		var joueur := str(attendu[1])
 		if joueur == "*": check(not str(app.selected_player).is_empty() and app.get_meta("immersive08_full_player", false), "%s : « %s » ouvre une fiche de joueur" % [etat, nom])
@@ -220,6 +223,11 @@ func souris(position: Vector2) -> void:
 
 func survols(etat: String) -> void:
 	await bureau()
+	# Gabi en grand (GabiScene) arrête la souris sur sa figure et sa bulle : on le range (« Plus tard »), les premiers pas restent.
+	var guidage: Control = app.get_node_or_null("GabiGuidage")
+	if guidage != null and guidage.visible:
+		guidage.call("remettre_a_plus_tard")
+		await settle()
 	var vus := 0
 	for b in boutons():
 		if str(b.name).begins_with("GabiPremiersPas"): continue
@@ -253,6 +261,9 @@ func survols(etat: String) -> void:
 	check(vus >= 30, "%s : survols vérifiés (%d)" % [etat, vus])
 	# Aucune mini-fiche au survol d'un nom (règle de Léo, 25/11).
 	check(app.find_child("MiniFiche*", true, false) == null, "%s : aucune mini-fiche au survol" % etat)
+	if guidage != null and guidage.call("remis"):
+		guidage.call("reprendre")
+		await settle()
 
 # ------------------------------------------------------------------------------------------------------------------
 # États dessinés à partir d'une copie du modèle (le moteur n'est pas modifié) : noms longs, sans prochain match,
