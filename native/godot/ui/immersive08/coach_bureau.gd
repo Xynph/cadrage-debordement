@@ -21,6 +21,19 @@ func installer_bureau(zone: Control, extra: Callable = Callable()) -> void:
 	if is_instance_valid(_pied) and _pied.has_method("set_moment") and not conseil.is_empty():
 		_pied.set_moment({"id": "semaine:" + _career_context(app.model) + ":" + str(hash(conseil.get("texte", ""))), "categorie": str(conseil.get("categorie", "consigne")), "ton": str(conseil.get("ton", Avis.NEUTRE))})
 
+## Bureau C2 (08/12/2026) : plus de zone de Gabi en pied. Le Bureau garde le suivi des premiers pas, le conseil de la
+## semaine (bandeau du haut) et le guidage qui pointe ses cibles.
+func bureau_sans_zone() -> void:
+	_bureau = null
+	_bureau_extra = Callable()
+	_bureau_figure = null
+	PremiersPas.observer(profile, str(app.route), app.model, str(app.last_command), bool(app.bridge.last_response_ok))
+	_semaine = Semaine.synthese(app.model)
+	var conseil: Dictionary = _semaine.get("conseil", {})
+	if is_instance_valid(_pied) and _pied.has_method("set_moment") and not conseil.is_empty():
+		_pied.set_moment({"id": "semaine:" + _career_context(app.model) + ":" + str(hash(conseil.get("texte", ""))), "categorie": str(conseil.get("categorie", "consigne")), "ton": str(conseil.get("ton", Avis.NEUTRE))})
+	load("res://ui/immersive08/gabi_guidage.gd").maj(self)
+
 func _couleur(nom: String) -> Color:
 	return {"or": Charte.IVOIRE, "menthe": Charte.V, "ambre": Charte.IVOIRE, "rouge": Charte.D}.get(nom, Charte.IVOIRE)
 
@@ -291,7 +304,9 @@ func _carte_premiers_pas(page: Control, rect: Rect2, liste: Array, objectif: Dic
 	var gabi_w := 150.0
 	var boutons_w := 300.0 + 124.0 + gabi_w + 24.0 * 3 + etats_w
 	var libelle := "PREMIERS PAS · %d SUR %d" % [PremiersPas.faits(liste), liste.size()]
-	_ligne_carnet(carte, pad, 18.0 if rect.size.y >= 90.0 else 5.0, rect.size.x - pad * 2 - 34 - boutons_w - 16, libelle, str(objectif.titre), "check", C.MINT, "GabiPremiersPas")
+	# Haut du libellé jamais au-dessus de la carte, même quand le plancher des corps le grossit (petites fenêtres).
+	var haut_libelle := maxf(5.0, float(maxi(C.plancher, C.px(18))) / C.density * .85 - 15.0)
+	_ligne_carnet(carte, pad, 18.0 if rect.size.y >= 90.0 else haut_libelle,rect.size.x - pad * 2 - 34 - boutons_w - 16, libelle, str(objectif.titre), "check", C.MINT, "GabiPremiersPas")
 	var action: Dictionary = objectif.action
 	var bouton_h := minf(rect.size.y - 6.0, C.reach(42.0))  # cible d'au moins 24 px réels, même en petite fenêtre
 	var x_etats := rect.size.x - pad - boutons_w
@@ -387,6 +402,9 @@ func _ligne_carnet(parent: Control, pad: float, y: float, text_w: float, libelle
 	label.add_theme_font_size_override("font_size", px)
 	label.add_theme_color_override("font_color", Charte.IVOIRE)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Largeur connue avant l'entrée dans l'arbre : sinon la hauteur minimale d'un texte à retour de ligne se calcule à
+	# largeur nulle (un mot par ligne) et la boîte du libellé descend loin sous la carte (petites fenêtres).
+	label.custom_minimum_size.x = C.px(text_w)
 	parent.add_child(label)
 	D.place(label, Rect2(x0, y + 24, text_w, height + 2))
 	if ouvrir.is_valid(): load("res://ui/immersive08/office_canvas.gd").noms_cliquables(app, parent, Rect2(x0, y + 24, text_w, height + 2), texte, 19, C.BODY)

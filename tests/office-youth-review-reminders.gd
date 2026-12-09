@@ -99,13 +99,15 @@ func run() -> void:
 	app.model.clubLife.press.conference.required=false
 	app._navigate("Bureau");await settle()
 	await capture("01-bureau-reexamen-1280")
-	var card: Button=app.find_child("OfficeYouthReviewAction",true,false) as Button
-	check(card!=null,"Le rappel est réellement affiché au Bureau")
+	# Bureau C2 (08/12/2026) : plus de liste de priorités à l'écran, donc plus de rappel cliquable au Bureau. La destination
+	# du rappel reste contrôlée par son ouverture directe (Office.open_priority).
+	var rappels := reminders(app.model)
+	check(rappels.size()==1,"Le rappel est publié pour le Bureau")
 	var profile:=str(app.model.meta.dataDir).path_join("donnees.json")
 	var profile_before:=FileAccess.get_sha256(profile)
 	var model_before:=JSON.stringify(app.model)
 	var commands: int=app.bridge._next_id
-	if card!=null: card.pressed.emit();await settle()
+	if rappels.size()==1: Office.open_priority(app,rappels[0]);await settle()
 	await capture("02-suivi-cible-1280")
 	# Le rappel ouvre un écran (la fiche de l'Espoir dans Formation), jamais une fenêtre.
 	var fenetres: Array=root.find_children("*","Window",true,false).filter(func(w:Node):return (w as Window).visible)

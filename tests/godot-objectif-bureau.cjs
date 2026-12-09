@@ -1,5 +1,5 @@
 'use strict';
-// Bureau, carte du classement : objectif du conseil avec place actuelle et tendance (« Top 6 · 4e · en avance »).
+// Objectif du conseil avec place actuelle (« Top 6 · 4e »), lu au Club depuis la porte « Direction » du Bureau C2.
 // Carrière world-champ (Pau, objectif « Top 6 »), deux matchs joués (délégués) pour ouvrir le classement.
 // Captures (affichage graphique) : CD_OBJECTIF_GRAPHICS=1 CD_OBJECTIF_OUTPUT=<dossier>.
 const assert = require('node:assert/strict');
@@ -10,7 +10,7 @@ const M = require('./helpers/carriere-monde.cjs');
 const godot = process.env.CD_GODOT_EXECUTABLE;
 const racine = path.resolve(__dirname, '..');
 
-test('Bureau : objectif du conseil, place actuelle et tendance', { skip: !godot && 'SDK Godot requis', timeout: 900000 }, () => {
+test('Bureau : objectif du conseil et place actuelle', { skip: !godot && 'SDK Godot requis', timeout: 900000 }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-objectif-'));
   try {
     const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false });
@@ -37,8 +37,7 @@ test('Bureau : objectif du conseil, place actuelle et tendance', { skip: !godot 
     const rapport = JSON.parse(ligne.slice('OBJECTIF '.length));
     console.log('Objectif (Godot) : ' + JSON.stringify(rapport) + ' ; rang moteur : ' + rang);
     assert.deepEqual(rapport.failures, []);
-    const tendance = rang <= 4 ? 'en avance' : rang <= 6 ? 'dans l’objectif' : rang <= 8 ? 'à portée' : 'en retard';
-    assert.ok(rapport.texte.startsWith('Top 6 · ' + rang + (rang === 1 ? 'er' : 'e') + ' · ' + tendance), rapport.texte);
+    assert.equal(rapport.texte, 'Top 6 · ' + rang + (rang === 1 ? 'er' : 'e'));
     assert.equal(r.status, 0, journal.slice(-3000));
     console.log('Captures : ' + sortie);
   } finally { fs.rmSync(profil, { recursive: true, force: true }); }

@@ -1,6 +1,6 @@
 extends SceneTree
-## Bureau (profil préparé par tests/godot-objectif-bureau.cjs) : pastille de l'objectif du conseil en tête
-## de la carte du classement, sans chevaucher le titre ni sortir de la carte. Capture 1920×1080 en graphique.
+## Bureau (profil préparé par tests/godot-objectif-bureau.cjs) : objectif du conseil et place actuelle au Club, atteints
+## depuis le Bureau ; géométrie du Bureau. Capture 1920×1080 en graphique.
 var app: Control
 var sortie := OS.get_environment("CD_OBJECTIF_OUTPUT")
 var echecs: Array[String] = []
@@ -36,8 +36,7 @@ func contraste(a: Color, b: Color) -> float:
 	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
 
 ## Bureau en 1280 × 720 (mise en page en conteneurs) et 1920 × 1080 (gabarit) : aucun bloc n'en recouvre un autre,
-## un seul défilement pour la page, chaque ligne du classement lisible en entier une fois amenée à l'écran,
-## tuiles « Prochains matchs » toutes à la même hauteur fixe.
+## un seul défilement pour la page, chaque ligne du classement lisible en entier une fois amenée à l'écran.
 func geometrie_bureau(taille: Vector2i) -> void:
 	root.size = taille
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
@@ -49,7 +48,7 @@ func geometrie_bureau(taille: Vector2i) -> void:
 	for id: String in Office.PAGE_BLOCKS:
 		var bloc := app.find_child(id, true, false) as Control
 		if bloc != null and bloc.is_visible_in_tree(): blocs.append(bloc)
-	# Large : profil à suivre et résultats sont sortis du Bureau (cinq blocs au moins) ; étroit : sept.
+	# Bureau C2 : quatre colonnes (au moins cinq blocs quelles que soient les données).
 	verifier(blocs.size() >= 5, "Bureau %s : les blocs principaux sont affichés (%d)" % [taille, blocs.size()])
 	for i in blocs.size():
 		var a := blocs[i]
@@ -59,7 +58,6 @@ func geometrie_bureau(taille: Vector2i) -> void:
 			var b := blocs[j]
 			if a.is_ancestor_of(b) or b.is_ancestor_of(a): continue
 			verifier(not a.get_global_rect().grow(-1.0).intersects(b.get_global_rect().grow(-1.0)), "Bureau %s : %s ne recouvre pas %s (%s / %s)" % [taille, a.name, b.name, a.get_global_rect(), b.get_global_rect()])
-	verifier(app.find_child("OfficeReadingScroll", true, false) == null, "Bureau %s : un seul défilement pour la page" % taille)
 	for bloc: Control in blocs:
 		var parent := bloc.get_parent()
 		while parent != null and parent != app.body_scroll:
@@ -74,9 +72,9 @@ func geometrie_bureau(taille: Vector2i) -> void:
 			await poser(2)
 			verifier(zone.encloses(bouton.get_global_rect()), "Bureau %s : ligne du classement %s lisible en entier" % [taille, bouton.name])
 	app.body_scroll.scroll_vertical = 0
-	# La frise « Prochains matchs » n'existe plus (30/11) : le calendrier reste ouvrable depuis la carte du prochain match.
-	var calendrier := app.find_child("OfficeCalendarAction", true, false) as Control
-	verifier(calendrier != null and calendrier.is_visible_in_tree() and zone.encloses(calendrier.get_global_rect()), "Bureau %s : le calendrier reste ouvrable depuis la carte du prochain match" % taille)
+	# La frise « Prochains matchs » n'existe plus (30/11) : le calendrier reste ouvrable depuis le bloc Calendrier.
+	var calendrier := app.find_child("OfficeCalendarPorte", true, false) as Control
+	verifier(calendrier != null and calendrier.is_visible_in_tree() and zone.encloses(calendrier.get_global_rect()), "Bureau %s : le calendrier reste ouvrable depuis le bloc Calendrier" % taille)
 	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(sortie.path_join("bureau-%d.png" % taille.x))
@@ -118,21 +116,23 @@ func executer() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	app._navigate("Bureau"); await poser(20)
-	# Refonte du 30/11 : l'objectif du conseil est dans le bloc SAISON (OfficeSeasonCard, ou GabiBureau quand Gabi y est), pas dans OfficeDecisions.
-	var carte := (app.find_child("OfficeSeasonCard", true, false) if app.find_child("OfficeSeasonCard", true, false) != null else app.find_child("GabiBureau", true, false)) as Control
-	verifier(carte != null, "carte de la saison")
+	# Bureau C2 (08/12/2026) : l'objectif du conseil n'est plus écrit au Bureau ; la porte « Direction » (bloc Le club)
+	# mène à l'écran Club, qui l'écrit avec la place actuelle (la tendance n'est plus affichée nulle part).
+	var porte := app.find_child("OfficeClubDirection", true, false) as Button
+	verifier(porte != null and porte.is_visible_in_tree(), "porte Direction au Bureau")
+	if porte != null: porte.pressed.emit()
+	await poser(20)
+	var carte := app.find_child("ClubObjectives", true, false) as Control
+	verifier(carte != null, "objectif de la saison au Club")
 	var texte := ""
 	if carte != null:
-		# L'objectif du conseil se lit sous le titre « Saison » : « Top 6 · 4e · en avance » (valeur, rang à côté, tendance en infobulle).
-		var objectif := carte.find_child("OfficeBoardObjective", true, false) as Label
-		verifier(objectif != null, "objectif du conseil")
-		if objectif != null:
-			var suivant := objectif.get_parent().get_child(objectif.get_index() + 1) as Label
-			var tendance := objectif.tooltip_text.get_slice(" · ", 1)
-			texte = objectif.text + (" " + suivant.text if suivant != null else "") + " · " + tendance
-			verifier(carte.get_global_rect().encloses(objectif.get_global_rect()), "objectif dans la carte")
-			var titre := carte.find_child("CardTitle", true, false) as Label
-			verifier(titre != null and titre.text.begins_with("SAISON") and titre.get_global_rect().end.y <= objectif.get_global_rect().position.y + 1.0, "objectif sous le titre, sans le chevaucher")
+		var objectif := carte.find_child("ClubGoal", true, false) as Label
+		var place := carte.find_child("ClubObjectiveRow0", true, false) as Button
+		verifier(objectif != null and place != null, "objectif du conseil et place actuelle")
+		if objectif != null and place != null:
+			texte = objectif.text + " · " + place.accessibility_name.trim_prefix("En cours : ").get_slice(" après ", 0)
+			verifier(carte.get_global_rect().grow(1.0).encloses(objectif.get_global_rect()), "objectif dans son bloc")
+			verifier(objectif.get_global_rect().position.y < place.get_global_rect().position.y, "objectif au-dessus de la place actuelle")
 	await poser(14)
 	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
 		verifier(root.get_texture().get_image().save_png(sortie.path_join("bureau-objectif.png")) == OK, "capture")

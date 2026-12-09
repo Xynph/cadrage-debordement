@@ -190,9 +190,7 @@ func _receive_atlas() -> void:
 	await _capture("atlas-prem-territoire-2560")
 	app._navigate("Bureau")
 	await _settle()
-	for id in ["OfficeCityPreview","OfficeStadiumPreview"]:
-		var tile := app.find_child(id,true,false) as Control
-		_check(tile != null and tile.get_meta("photo_from_pack",false),"aperçu photo dans le Bureau : "+id)
+	# Bureau C2 (08/12/2026) : plus d'aperçus ville / stade au Bureau ; les photos du pack sont contrôlées au Club ci-dessus.
 	await _capture("atlas-prem-bureau-2560")
 	if not await _ask("pack_select",{"id":"base","scope":"career","mode":mode},"Club"): return
 	await _settle()
