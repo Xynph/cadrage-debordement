@@ -96,7 +96,7 @@ test('Devis Monde : salaire libre évalué comme les paliers, prime et clause li
     assert.match(refus('affaire_devis_contrat', { prime: pb.max + 1000 }), /^Prime invalide : au plus/);
     assert.equal(refus('affaire_devis_contrat', { clauseMontant: cb.max + 10000 }), `Clause invalide : de ${cb.min} à ${cb.max} €, par 10000 €.`);
     assert.equal(refus('affaire_devis_contrat', { clause: 'haute', clauseMontant: cb.min }), 'Affaires de transfert : clause invalide : un niveau ou un montant, pas les deux');
-    assert.match(refus('affaire_contrat', { salaire: 5000, saisons: 1, prime: pb.min + 500 }), /^Prime invalide/);
+    assert.match(refus('affaire_contrat', { salaire: 3000, saisons: 1, prime: pb.min + 500 }), /^Prime invalide/);
     // Sauvegarde puis rechargement : même devis.
     const charge = { prime, clauseMontant }, avant = devis({ ...charge, salaire: cible.salary });
     jeu.call('save');
