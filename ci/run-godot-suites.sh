@@ -84,6 +84,8 @@ declare -A suite_limits=(
   [tests/godot-imprevu-fenetre.cjs]=900
   # Un match en direct joué en entier (vagues, bulle, après-match) à deux tailles.
   [tests/godot-finisseurs.cjs]=1500
+  # Barre de pause du match (Échap) : un jour de match préparé, puis le direct jusqu'à la 4e et les sept boutons, 3 tailles.
+  [tests/godot-match-pause-barre.cjs]=1200
   [tests/godot-immersive08.cjs]=600
   # Tirage au sort : vraie carrière Monde jouée côté Node jusqu'au début de la saison 2 (≈ 6 à 7 min en local), puis Godot.
   [tests/godot-tirage-ceremonie.cjs]=1800
@@ -105,6 +107,8 @@ declare -A suite_limits=(
   [tests/godot-prets.cjs]=600
   # Avant-match « Dernière rencontre » : carrière Monde jusqu'au 1er match, match délégué, match suivant, 3 tailles.
   [tests/godot-avant-match-bilan.cjs]=900
+  # Après-match « Bilan en chiffres » : carrière Monde jusqu'au 1er match, match délégué, vrais clics, 3 tailles.
+  [tests/godot-apres-match-bilan.cjs]=900
   # Notes de match : préparation Node de la carrière Monde (~68 jours jusqu'au premier match, 3 matchs), puis Godot.
   # Mesuré sur runner le 13/11 (run 43474285948) : 311 s, suite verte ; plafond 600 s = marge d'environ deux fois.
   [tests/godot-notes-match.cjs]=600
@@ -132,6 +136,10 @@ declare -A suite_limits=(
   [tests/godot-vente-joueurs.cjs]=1200
   # Calendrier du recrutement : carrière Monde côté Node (pré-contrat signé, approche, courrier), puis Godot 1280×720 (Recrutement, marché entre clubs, pré-contrat, fiche, courrier).
   [tests/godot-calendrier-mutations.cjs]=1200
+  # Dernier jour des transferts : carrière Monde côté Node menée au 30 juin, puis Godot (courrier, page, trois tailles, clôture).
+  [tests/godot-dernier-jour-transferts.cjs]=1200
+  # Bureau C2 : 17 000 contrôles aux trois tailles (~6 min sur un PC rapide, davantage sous xvfb).
+  [tests/godot-bureau-c2.cjs]=1800
   [tests/godot-argent-proprietaire.cjs]=1200
   # Archives (08/12/2026) : deux saisons Monde closes côté Node (~2 min), import, puis Godot aux trois tailles.
   [tests/godot-archives.cjs]=900

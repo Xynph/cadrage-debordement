@@ -1,6 +1,8 @@
-extends "res://ui/contextual/apres_match_verdict.gd"
-## Après-match (apres_match.gd), morceau : colonne de droite : classement complet, ta place, autres matchs, légende, bloc « Valider le résultat ».
-## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← apres_match.gd.
+extends "res://ui/contextual/apres_match_bilan.gd"
+## Après-match (apres_match.gd), morceau : colonne de droite, bas : classement après la journée (complet ; resserré
+## autour de notre place si la hauteur manque, le classement complet restant à un clic), variation ▲▼ de chaque club,
+## légende des zones, autres matchs, bloc « Valider le résultat ». Match sans classement (amical, sélection) : rien.
+## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← bilan ← classement ← apres_match.gd.
 
 func _zones() -> Array:
 	var z: Variant = _ligue().get("zones")
@@ -12,30 +14,9 @@ func _zone(rang: int) -> Dictionary:
 	return {}
 
 func _colonne_classement(parent: VBoxContainer) -> void:
-	var classement := _classement()
-	if not classement.is_empty():
-		var cadre := _panneau(Charte.PANNEAU, 16, 6 if _e < 0.8 else 10)
-		cadre.name = "ApresMatchClassement"
-		parent.add_child(cadre)
-		var col := _v(0)
-		cadre.add_child(col)
-		var titre := _h(8)
-		titre.custom_minimum_size.y = _d(28)
-		col.add_child(titre)
-		var etape := _etape_courte()
-		titre.add_child(_texte(("Classement après la " + etape if not etape.is_empty() else "Classement après la journée").to_upper(), 18, Charte.IVOIRE, Charte.TITRE_GRAS))
-		var droite := _texte(" · ".join(PackedStringArray([_nom_competition(), "%d clubs" % classement.size()]).slice(0 if not _nom_competition().is_empty() else 1)), 12, Charte.IVOIRE_2)
-		droite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		C.fill(droite)
-		titre.add_child(droite)
-		col.add_child(_ligne_table(["", "#", "CLUB", "J", "V", "N", "D", "DIFF.", "PTS", "FORME"], true))
-		for r: Variant in classement:
-			if r is Dictionary: col.add_child(_ligne_club(r, classement.size()))
-		var legende := _legende()
-		if legende != null: col.add_child(legende)
-		_ta_place = _place(classement, _e < 0.8)
-		if _ta_place != null: parent.add_child(_ta_place)
-	_autres = _autres_matchs(_e < 0.8)
+	_tableau_cadre = _tableau(false)
+	if _tableau_cadre != null: parent.add_child(_tableau_cadre)
+	_autres = _autres_matchs(true)
 	if _autres != null: parent.add_child(_autres)
 	var vide := Control.new()
 	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -43,13 +24,67 @@ func _colonne_classement(parent: VBoxContainer) -> void:
 	parent.add_child(vide)
 	parent.add_child(_bloc_valider())
 
-const LARGEURS := [30, 30, 0, 30, 30, 30, 30, 50, 40, 140]
+## Rangs montrés quand le classement est resserré : les trois premiers, nous et nos deux voisins de chaque côté, le dernier.
+static func rangs_resserres(total: int, nous: int) -> Array:
+	var rangs: Array = []
+	for r in [1, 2, 3, nous - 2, nous - 1, nous, nous + 1, nous + 2, total]:
+		if r >= 1 and r <= total and not r in rangs: rangs.append(r)
+	rangs.sort()
+	return rangs
+
+## Panneau du classement. `resserre` : seulement `rangs_resserres` (les trous marqués « … »), le lien « Classement complet »
+## ouvre toujours la compétition entière.
+func _tableau(resserre: bool) -> Control:
+	var classement := _classement()
+	if classement.is_empty(): return null
+	var cadre := _panneau(Charte.PANNEAU, 16, 6 if _e < 0.8 else 10)
+	cadre.name = "ApresMatchClassement"
+	cadre.set_meta("resserre", resserre)
+	var col := _v(0)
+	cadre.add_child(col)
+	var titre := _h(8)
+	titre.custom_minimum_size.y = _d(30)
+	col.add_child(titre)
+	var etape := _etape_courte()
+	titre.add_child(_texte(("Après la " + etape if not etape.is_empty() else "Après la journée").to_upper(), 20, Charte.IVOIRE, Charte.TITRE_EXTRA))
+	var droite := _texte(" · ".join(PackedStringArray([_nom_competition(), "%d clubs" % classement.size()]).slice(0 if not _nom_competition().is_empty() else 1)), 12, Charte.IVOIRE_2)
+	droite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	C.fill(droite)
+	titre.add_child(droite)
+	var competition := str(_fixture().get("competitionId", ""))
+	if not competition.is_empty():
+		var lien := _lien("Classement complet →", {"kind": "competition", "id": competition}, 13)
+		lien.name = "ApresMatchClassementLien"
+		titre.add_child(lien)
+	col.add_child(_ligne_table(["", "#", "CLUB", "J", "V", "N", "D", "DIFF.", "", "PTS", "FORME"], true))
+	var nous := 0
+	for r: Variant in classement:
+		if r is Dictionary and bool(r.get("nous", false)): nous = int(r.get("rang", 0))
+	var montres := rangs_resserres(classement.size(), nous if nous > 0 else 1) if resserre else []
+	var precedent := 0
+	for r: Variant in classement:
+		if not r is Dictionary: continue
+		var rang := int(r.get("rang", 0))
+		if resserre and not rang in montres: continue
+		if resserre and precedent > 0 and rang > precedent + 1:
+			var trou := _texte("…", 13, Charte.IVOIRE_3, Charte.TITRE_GRAS)
+			trou.name = "ApresMatchTrou%d" % rang
+			trou.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			trou.custom_minimum_size.y = _d(14)
+			col.add_child(trou)
+		precedent = rang
+		col.add_child(_ligne_club(r, classement.size()))
+	var legende := _legende()
+	if legende != null: col.add_child(legende)
+	return cadre
+
+const LARGEURS := [30, 30, 0, 30, 30, 30, 30, 50, 38, 40, 112]
 
 func _cellule(texte: String, k: int, couleur: Color = Charte.IVOIRE, police: Font = Charte.TEXTE, taille: float = 13) -> Label:
 	var l := _texte(texte, taille, couleur, police)
-	if LARGEURS[k] > 0: l.custom_minimum_size.x = _d(LARGEURS[k])
+	if LARGEURS[k] > 0: l.custom_minimum_size.x = maxi(_d(LARGEURS[k]), 112) if k == 10 else _d(LARGEURS[k])
 	else: C.fill(l)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if k in [1, 3, 4, 5, 6, 7, 8] else HORIZONTAL_ALIGNMENT_LEFT
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if k in [1, 3, 4, 5, 6, 7, 9] else HORIZONTAL_ALIGNMENT_LEFT
 	l.clip_text = true
 	return l
 
@@ -125,24 +160,34 @@ func _ligne_club(r: Dictionary, total: int) -> PanelContainer:
 	for k in [["gagnes", 4], ["nuls", 5], ["perdus", 6]]:
 		rangee.add_child(_cellule(str(int(r.get(k[0], 0))) if r.has(k[0]) else "", k[1]))
 	rangee.add_child(_cellule(signe(int(r.get("diff", 0))), 7, Charte.IVOIRE_2, Charte.TEXTE, 12))
-	rangee.add_child(_cellule(str(int(r.get("points", 0))), 8, Charte.IVOIRE, C.BOLD))
+	rangee.add_child(_case_delta(r))
+	rangee.add_child(_cellule(str(int(r.get("points", 0))), 9, Charte.IVOIRE, C.BOLD))
 	var forme := _h(3)
-	forme.custom_minimum_size.x = maxi(_d(LARGEURS[9]), 5 * 20 + 4 * 3)
+	forme.custom_minimum_size.x = maxi(_d(LARGEURS[10]), 5 * 20 + 4 * 3)
 	forme.name = "Forme"
 	for lettre: String in forme_vnd(r.get("forme", []) if r.get("forme") is Array else []):
 		forme.add_child(_pastille(lettre, 24, 16, 11))
 	rangee.add_child(forme)
 	return ligne
 
-## Forme en lettres V / N / D. Le moteur (CDWorldCareer.rows, via match-multiplex.cjs) l'écrit déjà en V / N / D, où
-## D veut dire défaite ; une forme brute W / D / L (D = nul) est reconnue à ses W ou L et convertie (W→V, D→N, L→D).
-static func forme_vnd(forme: Array) -> Array[String]:
-	var brute := forme.any(func(x: Variant): return str(x) in ["W", "L"])
-	var table: Dictionary = {"W": "V", "D": "N", "L": "D"} if brute else {"V": "V", "N": "N", "D": "D"}
-	var sortie: Array[String] = []
-	for x: Variant in forme:
-		if table.has(str(x)): sortie.append(str(table[str(x)]))
-	return sortie
+## Variation de place sur la journée (moteur : `delta`, rang officiel d'avant moins rang d'après) : ▲ vert, ▼ rouge, « = ».
+## Sans rang d'avant (première journée), case vide.
+func _case_delta(r: Dictionary) -> Control:
+	var boite := _h(2)
+	boite.name = "Delta"
+	boite.custom_minimum_size.x = _d(LARGEURS[8])
+	boite.alignment = BoxContainer.ALIGNMENT_END
+	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var avant: Variant = r.get("rangOfficiel")
+	if not (avant is float or avant is int): return boite
+	var delta := int(r.get("delta", 0))
+	boite.set_meta("delta", delta)
+	if delta == 0:
+		boite.add_child(_texte("=", 12, Charte.IVOIRE_3, Charte.TITRE_GRAS))
+		return boite
+	boite.add_child(_triangle(delta > 0, Charte.GAIN if delta > 0 else Charte.PERTE, 9))
+	boite.add_child(_texte(str(absi(delta)), 12, Charte.GAIN if delta > 0 else Charte.PERTE, Charte.TITRE_GRAS))
+	return boite
 
 ## Légende des zones présentes : symbole dessiné et libellé (« 1er à 4e · Phases finales »), puis la note courte.
 func _legende() -> Control:
@@ -162,85 +207,6 @@ func _legende() -> Control:
 		rang.add_child(item)
 	if not note.is_empty(): rang.add_child(_texte(note, 12, Charte.IVOIRE_2))
 	return rang
-
-## Écart de points écrit en toutes lettres : « 3 pts d'avance sur le 13e », « à 20 pts du 1er », « à égalité avec le 11e ».
-static func ecart_texte(ecart: int, rang: int) -> String:
-	if ecart > 0: return "%d pt%s d’avance sur le %s" % [ecart, "s" if ecart > 1 else "", ordinal(rang)]
-	if ecart < 0: return "à %d pt%s du %s" % [-ecart, "s" if ecart < -1 else "", ordinal(rang)]
-	return "à égalité avec le %s" % ordinal(rang)
-
-## Ta place : écart de points avec le premier et nos voisins directs (chacun mène à la fiche du club). `condense` :
-## une seule ligne (petites hauteurs d'écran), toujours présente.
-func _place(classement: Array, condense: bool = false) -> Control:
-	var nous := {}
-	for r: Variant in classement:
-		if r is Dictionary and bool(r.get("nous", false)): nous = r
-	if nous.is_empty(): return null
-	var rang := int(nous.get("rang", 0))
-	var voisins: Array = []
-	for cible in [1, rang - 1, rang + 1, rang + 2]:
-		if cible < 1 or cible > classement.size() or cible == rang or voisins.size() >= 3: continue
-		if voisins.any(func(v: Dictionary): return int(v.get("rang", 0)) == cible): continue
-		var r: Variant = classement[cible - 1]
-		if r is Dictionary: voisins.append(r)
-	var cadre := _panneau(Charte.PANNEAU, 16, 6 if condense else 10)
-	cadre.name = "ApresMatchTaPlace"
-	cadre.set_meta("condense", condense)
-	var col := _v(6)
-	cadre.add_child(col)
-	var titre := _h(8)
-	col.add_child(titre)
-	titre.add_child(_texte("TA PLACE", 15, Charte.IVOIRE, Charte.TITRE_GRAS))
-	var zone := _zone(rang)
-	var resume := "%s · %d pts" % [ordinal(rang), int(nous.get("points", 0))] + ((" · " + str(zone.get("label", "")).to_lower()) if not zone.is_empty() else "")
-	if condense:
-		titre.add_child(_texte(resume, 12, Charte.IVOIRE_2))
-		var flux := HFlowContainer.new()
-		flux.add_theme_constant_override("h_separation", _d(14))
-		col.add_child(flux)
-		for v: Dictionary in voisins:
-			var club_v := _club(v.get("clubId"))
-			var nom_v := G.club_name(club_v) if not club_v.is_empty() else str(v.get("nom", ""))
-			# Une seule ligne : le sigle du club (le nom entier reste en infobulle), jamais un nom coupé.
-			var court_v := G.club_abbr(club_v) if not club_v.is_empty() else str(v.get("abbr", nom_v))
-			var lien := _lien(ecart_texte(int(nous.get("points", 0)) - int(v.get("points", 0)), int(v.get("rang", 0))) + ", " + court_v, {"kind": "club", "id": _cle_id(v.get("clubId"))}, 12)
-			lien.name = "ApresMatchEcart%d" % int(v.get("rang", 0))
-			_aide(lien, "%s · %d pts" % [nom_v, int(v.get("points", 0))])
-			flux.add_child(lien)
-		return cadre
-	var droite := _texte(resume, 12, Charte.IVOIRE_2)
-	droite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	C.fill(droite)
-	titre.add_child(droite)
-	var cases := _h(8)
-	col.add_child(cases)
-	for v: Dictionary in voisins:
-		var ecart := int(nous.get("points", 0)) - int(v.get("points", 0))
-		var club := _club(v.get("clubId"))
-		var nom := G.club_name(club) if not club.is_empty() else str(v.get("nom", ""))
-		var b := _lien("", {"kind": "club", "id": _cle_id(v.get("clubId"))}, 12)
-		b.name = "ApresMatchEcart%d" % int(v.get("rang", 0))
-		_aide(b, "%s · %d pts" % [nom, int(v.get("points", 0))])
-		b.add_theme_stylebox_override("normal", _fond(Charte.PANNEAU_2, 10, 6, -1, -1, Charte.RAYON_CARTE))
-		b.add_theme_stylebox_override("hover", _fond(Charte.PANNEAU_3, 10, 6, -1, -1, Charte.RAYON_CARTE))
-		var focus_case := _fond(Charte.PANNEAU_3, 10, 6, -1, -1, Charte.RAYON_CARTE)
-		focus_case.border_color = Charte.OR
-		focus_case.set_border_width_all(2)
-		b.add_theme_stylebox_override("focus", focus_case)
-		b.add_theme_stylebox_override("pressed", _fond(Charte.PANNEAU_3, 10, 6, -1, -1, Charte.RAYON_CARTE))
-		C.fill(b)
-		var contenu := _v(0)
-		contenu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		contenu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		contenu.offset_left = _d(10)
-		contenu.offset_top = _d(4)
-		contenu.add_child(_texte(signe(ecart) if ecart != 0 else "=", 20, Charte.IVOIRE, Charte.TITRE_GRAS))
-		contenu.add_child(_texte(ecart_texte(ecart, int(v.get("rang", 0))) + ", " + nom, 12, Charte.IVOIRE_2, Charte.TEXTE, true))
-		b.add_child(contenu)
-		b.custom_minimum_size.y = _d(60)
-		b.clip_contents = true
-		cases.add_child(b)
-	return cadre
 
 ## Les autres matchs de la journée (`journee.matchs`, résultats réels du moteur) ; un clic ouvre le calendrier du jour
 ## (le jeu n'a pas d'écran de résumé d'une rencontre : sa fiche est une petite fenêtre). Une colonne avec les noms

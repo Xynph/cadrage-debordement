@@ -14,7 +14,8 @@ extends RefCounted
 ## Réception, puis la salle de presse en plein écran ([{"type": "conference", "id": "<invitation>", "ouvrir": "conference"}]).
 ## Entretien avec un joueur (écran de conversation, 05/12/2026) : commencé et pas fini, il bloque l'avance comme un rendez-vous ;
 ## "conversation" rouvre son panneau (ui/conversation_panneau.gd).
-const TYPES := ["rendez_vous", "selection", "conference", "conversation", "imprevu", "doublon"]
+## Dernier jour des transferts (08/12/2026) : son courrier attend une réponse (« Voir le dernier jour » ou « Laisser filer »).
+const TYPES := ["rendez_vous", "selection", "conference", "conversation", "imprevu", "doublon", "dernier_jour"]
 
 ## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).
 static func en_attente(model: Dictionary) -> Array:
@@ -70,6 +71,16 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 			if not arret is Dictionary: return []
 			var retour := str(arret.get("raison", "")) == "retour"
 			return [{"type": type, "id": "doublon/" + ("retour" if retour else str(arret.get("fixtureId", ""))), "ouvrir": "doublon"}]
+		"dernier_jour":
+			# Seulement le jour même : passé minuit, les offres sont tombées et le courrier ne bloque plus rien.
+			var calendrier: Variant = model.get("mutations")
+			var dj: Variant = calendrier.get("dernierJour") if calendrier is Dictionary else null
+			if not (dj is Dictionary and str(dj.get("etat", "")) == "dernier-jour"): return []
+			var Courrier = load("res://ui/club_mail.gd")
+			for mail: Variant in Courrier.mails(model):
+				if mail is Dictionary and str(mail.get("type", "")) == "transferts_dernier_jour" and Courrier.awaiting(model, mail):
+					return [{"type": type, "id": str(mail.get("id", "")), "ouvrir": "reception"}]
+			return []
 	return []
 
 ## Rendez-vous du club obligatoire : celui de la presse (conférence d'arrivée) passe par son courrier comme la conférence convoquée.

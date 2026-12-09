@@ -67,7 +67,7 @@ try{
   both(x=>settle(x));same('Rendez-vous de la semaine suivante : mêmes décisions et effets réels');release(twin);
   const saved=good(b,'save');assert.ok(fs.existsSync(path.join(saved.meta.dataDir,'donnees.json')));assert.ok(fs.existsSync(path.join(saved.meta.dataDir,'donnees-precedentes.json')));
   exported=good(b,'export').meta.exportText;assert.equal(call(b,'import',{text:'{}'}).ok,false);assert.equal(good(b,'export').meta.exportText,exported);
-  assert.throws(()=>bridge('main'),/utilisé|verrou/i,'double ouverture refusée');
+  assert.throws(()=>bridge('main'),/utilisé|verrou|déjà ouvert/i,'double ouverture refusée');
   good(b,'shutdown');assert.equal(call(b,'train').ok,false);release(b);
  }
  {

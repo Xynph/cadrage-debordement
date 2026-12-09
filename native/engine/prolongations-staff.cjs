@@ -307,7 +307,8 @@ function dsContratsRefusMasse(p,salaire){
 function dsContratsCandidats(bureau){
  const c=club(),decides=new Set(bureau.decisions.map(x=>x.id)),talks=S.economy?.talks||{};
  const enMain=new Set(Object.values(talks).filter(t=>t&&t.kind==='renew'&&['ready','counter','withdrawn'].includes(t.status)).map(t=>t.id));
- return c.players.filter(p=>p.contractEnd===S.season&&!decides.has(p.id)&&!enMain.has(p.id)&&!p.espoirLoan&&!(typeof onLoan==='function'&&onLoan(p.id))&&dsContratsDuree(p)>=1);
+ const choisis=recapContratsChoix();
+ return c.players.filter(p=>p.contractEnd===S.season&&!decides.has(p.id)&&!enMain.has(p.id)&&choisis[p.id]!=='prolonger'&&choisis[p.id]!=='partir'&&!p.espoirLoan&&!(typeof onLoan==='function'&&onLoan(p.id))&&dsContratsDuree(p)>=1);
 }
 // Tranche toutes les fins de contrat encore ouvertes. final : bascule de saison (pas de courrier, filet seulement).
 function dsContratsTrancher(final){
@@ -429,6 +430,49 @@ function dsContratsConseils(){
  }
  return out;
 }
+// Décisions du manager depuis le récap de la saison (écran 7, choix de Léo du 08/12/2026) : des intentions, changées d'un
+// clic jusqu'à « Nouvelle saison ». S.manager.recapContrats = {season, choix:{id:'prolonger'|'partir'|'plus_tard'}}, écrit
+// seulement par la commande recap_contract : un ancien journal n'en a pas, il se rejoue à l'identique.
+function recapContratsChoix(){const r=S.manager?.recapContrats;return r&&r.season===S.season?r.choix:{};}
+// Prolongation impossible : '' sinon 'ailleurs' (pré-contrat signé) ou 'retraite'.
+function recapContratBlocage(p){
+ if(typeof preContratRefusProlongation==='function'&&preContratRefusProlongation(p.id))return 'ailleurs';
+ return p.dev&&dsContratsDuree(p)<1?'retraite':'';
+}
+// Lecture seule (season-recap.cjs) : état d'un contrat qui s'achève.
+function recapContratEtat(p){
+ if(!dsContratsMonde())return null;
+ const b=S.manager.contractDesk,e=b&&b.season===S.season?b.decisions.find(x=>x.id===p.id):null;
+ return {choix:recapContratsChoix()[p.id]||'',blocage:recapContratBlocage(p),staffDepart:!!e&&(e.d==='libere'&&e.etat==='actif'||e.etat==='annule'),delegue:dsContratsActif()};
+}
+function recapContratChoisir(id,choix){
+ const p=dsContratsMonde()?club().players.find(x=>x.id===id):null;
+ if(!p||!(p.contractEnd<=S.season)||!nativeProlongations.CHOIX_RECAP.includes(choix))throw Error('Ce contrat ne se décide pas ici.');
+ if(choix==='prolonger'&&recapContratBlocage(p))throw Error('Ce joueur ne peut plus être prolongé.');
+ S.manager.recapContrats={season:S.season,choix:{...recapContratsChoix(),[p.id]:choix}};
+ return {recapContract:{playerId:p.id,choice:choix}};
+}
+// Au passage de saison, avant la bascule : les prolongations voulues sont négociées avec les règles ordinaires
+// (nativeContratSigner : trésorerie, durée, patience de l'agent). Rien n'est acquis : une contre-demande n'est suivie que
+// de 10 % au plus et dans la masse du club ; sinon le joueur part à l'échéance.
+function recapContratsAppliquer(){
+ for(const [id,choix] of Object.entries(recapContratsChoix())){
+  if(choix!=='prolonger')continue;
+  const p=club().players.find(x=>x.id===id);
+  if(!p||!(p.contractEnd<=S.season)||recapContratBlocage(p))continue;
+  const plancher=typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():1000;
+  const salaire=Math.min(CONTRACT_MAX_WEEKLY_WAGE,Math.max(plancher,Math.round(dsContratsSalaireDemande(p))));
+  try{
+   const r=nativeContratSigner('extend_contract',{playerId:id,salary:salaire,years:dsContratsDuree(p),confirmed:true});
+   const cle=talkKey(id,'renew'),t=S.economy.talks[cle];
+   if(r.negotiation.status==='counter'&&t&&Number.isSafeInteger(t.acceptedSalary)&&t.acceptedSalary<=salaire*1.1&&!dsContratsRefusMasse(p,t.acceptedSalary)
+     &&confirmContract(cle)&&typeof calendrierApresProlongation==='function')calendrierApresProlongation(id);
+  }catch(e){}
+  const b=S.manager.contractDesk;
+  if(p.contractEnd>S.season&&b&&b.season===S.season)b.decisions=b.decisions.filter(x=>x.id!==id);
+  else if(!(p.contractEnd>S.season))news(p.name+' n’a pas trouvé d’accord avec le club.');
+ }
+}
 // Filet de la bascule de saison : ce qui n'a pas été tranché l'est avant le départ des joueurs libres.
 const dsContratsSettleV1=settleContracts;
 settleContracts=function(){
@@ -450,12 +494,17 @@ settleContracts=function(){
 };
 `;
 
+const CHOIX_RECAP = Object.freeze(['prolonger', 'partir', 'plus_tard']);
+
 // Validation de sauvegarde (exécutée dans le moteur, S en argument implicite) : réglages et bureau du directeur sportif.
 function valider(m, saison) {
   if (!m || typeof m !== 'object') return true;
   const d = m.delegation || {};
   if (d.contracts !== undefined && typeof d.contracts !== 'boolean') throw Error('Sauvegarde invalide : délégation des prolongations.');
   if (d.contractsPolicy !== undefined && !CONSIGNES[d.contractsPolicy]) throw Error('Sauvegarde invalide : consigne du directeur sportif.');
+  const r = m.recapContrats;
+  if (r !== undefined && !(r && typeof r === 'object' && Number.isSafeInteger(r.season) && r.season >= 1 && r.season <= saison && r.choix && typeof r.choix === 'object'
+    && Object.keys(r.choix).length <= 200 && Object.entries(r.choix).every(([id, c]) => id.length <= 180 && CHOIX_RECAP.includes(c)))) throw Error('Sauvegarde invalide : décisions de contrats du récap.');
   const b = m.contractDesk;
   if (b === undefined) return true;
   const ok = b && typeof b === 'object' && Number.isSafeInteger(b.season) && b.season >= 1 && b.season <= saison && Array.isArray(b.decisions) && b.decisions.length <= 80
@@ -465,4 +514,4 @@ function valider(m, saison) {
   return true;
 }
 
-module.exports = Object.freeze({ FENETRE, CONSIGNES, RAISONS, CONSEILS, RAISONS_CONSEIL, valeur, planifier, conseiller, saisonsAjoutees, joueurEnAttente, conditionsSignature, annonce, corrigerPromesses, valider, BRANCHEMENT });
+module.exports = Object.freeze({ CHOIX_RECAP, FENETRE, CONSIGNES, RAISONS, CONSEILS, RAISONS_CONSEIL, valeur, planifier, conseiller, saisonsAjoutees, joueurEnAttente, conditionsSignature, annonce, corrigerPromesses, valider, BRANCHEMENT });

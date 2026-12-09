@@ -1,13 +1,13 @@
 extends "res://ui/contextual/apres_match_finisseurs.gd"
-## Après-match (design/ux/15-apres-match.md ; choix de Léo du 19/11/2026 : « verdict en tête » avec le classement
-## complet de la division). Posé par la vue du direct (live_view.gd) une fois tout le match montré et avant la
-## validation du résultat : bandeau vestiaire, pastille V/N/D en pilule et score, les trois raisons du « Pourquoi » avec
-## leur levier, fil du score, Gabi ; à droite le classement complet après la journée (zones réelles du championnat),
-## ta place, les autres matchs de la journée et le seul aplat doré de l’écran, « Valider le résultat ».
-## Tout ce qui ressemble à un lien ouvre un écran du jeu par `director.consulter(cible)` (match_immersed laisse alors
-## naviguer ; « Continuer » de la coque ou Espace ramène ici). Aucune donnée inventée : une donnée absente est omise.
-## Données : `live.direct` (pourquoi, hommeDuMatch, marques, notes, journee, statsRows, camp) et le modèle.
-## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← finisseurs ← apres_match.gd.
+## Après-match « Bilan en chiffres » (choix de Léo du 08/12/2026 : « C mais avec grand bandeau du score du B » ;
+## maquettes captures/revue-nuit-20261208/maquettes/apres-match/). Posé par la vue du direct (live_view.gd) une fois
+## tout le match montré et avant la validation du résultat : grand bandeau du score ; à gauche sept grandes barres
+## comparées (chaque statistique à levier porte son bouton) et le fil du score en escalier ; à droite les 3 meilleurs et
+## les 3 moins bons, le chantier de Gabi en une puce, le classement avec ▲▼, les autres matchs et le seul aplat doré de
+## l'écran, « Valider le résultat » (Espace). Tout ce qui ressemble à un lien ouvre un écran du jeu par
+## `director.consulter(cible)` (« Continuer » de la coque ou Espace ramène ici). Aucune donnée inventée.
+## Données : `live.direct` (statsRows, marques, notes, pourquoi, hommeDuMatch, journee, camp) et le modèle.
+## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← bilan ← classement ← finisseurs ← apres_match.gd.
 
 func _ready() -> void:
 	name = "ApresMatch"
@@ -23,8 +23,8 @@ func _reconstruire() -> void:
 	if not is_inside_tree(): return
 	var vue := get_viewport_rect().size
 	_e = clampf(minf(vue.x / 1920.0, vue.y / 1080.0), 0.5, 2.0)
-	var cle := JSON.stringify([vue, detail, _live().get("score"), _live().get("finished"), _direct().get("pourquoi"), _direct().get("hommeDuMatch"), _direct().get("marques"),
-		_journee(), _direct().get("notes"), _direct().get("statsRows"), _live().get("events", []).size(), _fixture().get("label"), phrase_gabi(), bilan_touche(),
+	var cle := JSON.stringify([vue, detail, _live().get("score"), _live().get("finished"), _live().get("decision"), _direct().get("pourquoi"), _direct().get("hommeDuMatch"), _direct().get("marques"),
+		_journee(), _direct().get("notes"), _direct().get("statsRows"), _live().get("statsRows"), _live().get("events", []).size(), _fixture().get("label"), _fixture().get("phase"), phrase_gabi(), bilan_touche(),
 		page_finisseurs, [] if _entres().is_empty() else [_finisseurs().get("entres"), _finisseurs().get("bilan"), _live().get("lineup"), _live().get("reserves"), _live().get("numeros")]])
 	if cle == _cle: return
 	_cle = cle
@@ -33,11 +33,10 @@ func _reconstruire() -> void:
 		remove_child(enfant)
 		enfant.queue_free()
 	bouton_valider = null
-	_ta_place = null
+	_tableau_cadre = null
 	_fil_cadre = null
-	_fil_flux = null
-	_fil_court = false
 	_autres = null
+	_cibles_posees = []
 	_droite = null
 	_gauche = null
 	if _entres().is_empty(): page_finisseurs = false
@@ -52,39 +51,36 @@ func _reconstruire() -> void:
 		_page_des_finisseurs(self)
 		_finir_construction()
 		return
-	var colonne := _v(16)
-	colonne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(colonne)
-	colonne.add_child(_bandeau())
 	var marge := MarginContainer.new()
-	for bord: String in ["left", "right"]: marge.add_theme_constant_override("margin_" + bord, _d(24))
-	marge.add_theme_constant_override("margin_bottom", _d(40))
-	marge.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	colonne.add_child(marge)
+	marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for bord: Array in [["left", 24], ["right", 24], ["top", 16], ["bottom", 24]]: marge.add_theme_constant_override("margin_" + str(bord[0]), _d(bord[1]))
+	add_child(marge)
+	var colonne := _v(16)
+	marge.add_child(colonne)
+	colonne.add_child(_bandeau())
 	var corps := _h(24)
-	marge.add_child(corps)
-	var gauche := _v(12)
+	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	colonne.add_child(corps)
+	var gauche := _v(16)
 	gauche.name = "ApresMatchGauche"
 	_gauche = gauche
-	C.fill(gauche, true, 1116)
+	C.fill(gauche, true, 1112)
 	corps.add_child(gauche)
-	_droite = _v(10 if _e >= 0.8 else 5)
+	_droite = _v(12 if _e >= 0.8 else 8)
 	_droite.name = "ApresMatchDroite"
-	C.fill(_droite, true, 732)
+	C.fill(_droite, true, 736)
 	corps.add_child(_droite)
 	if detail: _sous_page(gauche)
 	else:
-		_pourquoi(gauche)
-		var vide := Control.new()
-		vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		gauche.add_child(vide)
+		_bilan_chiffres(gauche)
 		_fil_du_score(gauche)
-		var vide_bas := Control.new()
-		vide_bas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		vide_bas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		gauche.add_child(vide_bas)
-		_gabi(gauche)
+		if _fil_cadre == null:
+			var vide := Control.new()
+			vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			gauche.add_child(vide)
+	_notes(_droite)
+	_gabi(_droite)
 	_colonne_classement(_droite)
 	_finir_construction()
 	_ajuster.call_deferred()
@@ -106,100 +102,41 @@ func _image_suivante() -> bool:
 	await get_tree().process_frame
 	return is_inside_tree()
 
-## La colonne de droite tient dans l'écran : « Ta place » passe sur une ligne, puis les autres matchs en sigles.
-## Rien n'est retiré.
+## Hauteur disponible sous le haut d'une colonne (marge basse de l'écran déduite).
+func _dispo(colonne: Control) -> float:
+	return get_viewport_rect().size.y - colonne.get_global_rect().position.y - float(_d(24))
+
+## Page sans défilement : la colonne de droite tient dans l'écran (la légende des zones s'efface, puis le classement se
+## resserre autour de notre place, le classement complet restant à un clic) ; à gauche, le fil du score cède sa hauteur.
+## Aucune action ne disparaît.
 func _ajuster() -> void:
 	if not is_inside_tree(): return
 	if not await _image_suivante(): return
 	if not is_instance_valid(_droite) or not _droite.is_inside_tree(): return
-	var dispo := get_viewport_rect().size.y - _droite.get_global_rect().position.y - float(_d(40))
+	var dispo := _dispo(_droite)
 	if dispo <= 0: return
-	if is_instance_valid(_ta_place) and not bool(_ta_place.get_meta("condense", false)) and _droite.get_combined_minimum_size().y > dispo + 1.0:
-		_remplacer(_ta_place, _place(_classement(), true))
+	var legende := find_child("ApresMatchLegende", true, false) as Control
+	if legende != null and _droite.get_combined_minimum_size().y > dispo + 1.0:
+		legende.visible = false
 		if not await _image_suivante(): return
 		if not is_instance_valid(_droite): return
-	if is_instance_valid(_autres) and not bool(_autres.get_meta("sigles", false)) and _droite.get_combined_minimum_size().y > dispo + 1.0:
-		_remplacer(_autres, _autres_matchs(true))
+	if is_instance_valid(_tableau_cadre) and not bool(_tableau_cadre.get_meta("resserre", false)) and _droite.get_combined_minimum_size().y > dispo + 1.0:
+		var nouveau := _tableau(true)
+		var index := _tableau_cadre.get_index()
+		_droite.remove_child(_tableau_cadre)
+		_tableau_cadre.queue_free()
+		_droite.add_child(nouveau)
+		_droite.move_child(nouveau, index)
+		_tableau_cadre = nouveau
+		var leg := nouveau.find_child("ApresMatchLegende", true, false) as Control
+		if leg != null: leg.visible = false
 		if not await _image_suivante(): return
-	# Dernier recours (petites hauteurs) : la colonne de gauche a de la place libre, les autres matchs y passent ; le bouton doré
-	# garde ainsi sa marge basse. Rien n'est retiré.
-	if not detail and is_instance_valid(_droite) and is_instance_valid(_gauche) and is_instance_valid(_autres) and _autres.get_parent() == _droite and _droite.get_combined_minimum_size().y > dispo + 1.0:
-		var besoin := _autres.get_combined_minimum_size().y + float(_d(12))
-		if _gauche.get_combined_minimum_size().y + besoin <= dispo:
-			_droite.remove_child(_autres)
-			_gauche.add_child(_autres)
-			_gauche.move_child(_autres, maxi(0, _gauche.get_child_count() - 3))
-			if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
-	# Toujours trop haut : la légende des zones s'efface (chaque ligne garde son symbole, le nom de la zone reste en infobulle).
-	if not await _image_suivante(): return
-	var legende := find_child("ApresMatchLegende", true, false) as Control
-	if legende != null and is_instance_valid(_droite) and _droite.get_combined_minimum_size().y > dispo + 1.0: legende.visible = false
-	await _ajuster_gauche(dispo)
-
-## Colonne de gauche trop haute (match chargé : trois raisons, fil du score de seize lignes) : le fil écrit ses natures en
-## court, puis, si cela ne suffit pas, défile dans la place qui reste. Le bouton doré et Gabi restent entiers dans l'écran.
-func _ajuster_gauche(dispo: float) -> void:
-	if detail or not is_instance_valid(_gauche) or not is_instance_valid(_fil_cadre): return
-	var exces := _gauche.get_combined_minimum_size().y - dispo
-	if exces > 1.0 and not _fil_court:
-		_fil_court = true
-		var index := _fil_cadre.get_index()
-		_gauche.remove_child(_fil_cadre)
-		_fil_cadre.queue_free()
-		_fil_du_score(_gauche)
-		_gauche.move_child(_fil_cadre, index)
-		if not await _image_suivante(): return
-		if not is_instance_valid(_gauche) or not is_instance_valid(_fil_flux): return
-		exces = _gauche.get_combined_minimum_size().y - dispo
-	if exces <= 1.0 or not is_instance_valid(_fil_flux) or _fil_flux.get_parent() is ScrollContainer: return
-	var haut := _fil_flux.get_combined_minimum_size().y
-	var defile := ScrollContainer.new()
-	defile.name = "ApresMatchFilDefile"
-	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	defile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var cible := maxf(float(_d(56)), haut - exces - 2.0)
-	defile.custom_minimum_size.y = cible
-	var parent := _fil_flux.get_parent()
-	var place := _fil_flux.get_index()
-	parent.remove_child(_fil_flux)
-	_fil_flux.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	defile.add_child(_fil_flux)
-	parent.add_child(defile)
-	parent.move_child(defile, place)
-	# La zone se cale sur un nombre entier de rangées (jamais une rangée coupée à mi-hauteur en bas) : on mesure les rangées
-	# une fois la largeur définitive (la barre de défilement la réduit un peu).
-	if not await _image_suivante(): return
-	if not await _image_suivante(): return
-	_caler_defile(defile, cible)
-	if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
-
-## Hauteur de la zone de défilement du fil : le bas de la dernière rangée entière qui tient dans `cible` (au moins la première).
-func _caler_defile(defile: ScrollContainer, cible: float) -> void:
-	if not is_instance_valid(defile) or not is_instance_valid(_fil_flux): return
-	var bas := {}
-	for enfant: Node in _fil_flux.get_children():
-		var c := enfant as Control
-		if c == null or not c.visible: continue
-		var cle := roundi(c.position.y)
-		bas[cle] = maxf(float(bas.get(cle, 0.0)), c.position.y + c.size.y)
-	var tops: Array = bas.keys()
-	tops.sort()
-	var choisi := -1.0
-	for t: Variant in tops:
-		if float(bas[t]) <= cible + 0.5: choisi = float(bas[t])
-	if choisi < 0.0 and not tops.is_empty(): choisi = float(bas[tops[0]])
-	if choisi > 0.0: defile.custom_minimum_size.y = choisi
-
-func _remplacer(ancien: Control, nouveau: Control) -> void:
-	if not is_instance_valid(ancien) or nouveau == null: return
-	var parent := ancien.get_parent()
-	var index := ancien.get_index()
-	parent.remove_child(ancien)
-	ancien.queue_free()
-	parent.add_child(nouveau)
-	parent.move_child(nouveau, index)
-	if ancien == _ta_place: _ta_place = nouveau
-	elif ancien == _autres: _autres = nouveau
+		if not is_instance_valid(_droite): return
+		# Toujours trop haut : la légende revient si la place le permet (elle était cachée par prudence).
+		if leg != null and is_instance_valid(leg) and _droite.get_combined_minimum_size().y + leg.get_combined_minimum_size().y <= dispo: leg.visible = true
+	if is_instance_valid(_gauche) and is_instance_valid(_fil_cadre) and _gauche.get_combined_minimum_size().y > _dispo(_gauche) + 1.0:
+		var courbe := _fil_cadre.find_child("ApresMatchFilCourbe", true, false) as Control
+		if courbe != null: courbe.custom_minimum_size.y = float(_d(90))
 	if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
 
 func _input(event: InputEvent) -> void:

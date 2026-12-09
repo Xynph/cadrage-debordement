@@ -130,7 +130,7 @@ static func render(app: Control) -> bool:
 		photo.texture = BanqueImages.texture(fond)
 		photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		photo.modulate = Color(1, 1, 1, FOND_OPACITE)
+		photo.modulate = Color(1, 1, 1, FOND_OPACITE_BUREAU if app.route == "Bureau" else FOND_OPACITE)
 		photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		photo.set_meta("banque_image", fond)
@@ -210,6 +210,17 @@ static func render(app: Control) -> bool:
 		var bureau: Control = OfficeCanvas.build(app) if physical.x >= OFFICE_CANVAS_MIN_WIDTH else Office.build(app)
 		app.body.add_child(bureau)
 		page_entree = bureau
+		# Bureau sur une page, composé pour la taille de la fenêtre (planchers des corps, colonnes, terrain) : une fenêtre
+		# redimensionnée le recompose au lieu de le rapetisser (bas coupé, défilement).
+		var taille_vue := Vector2(physical)
+		var recomposer := func():
+			if not is_instance_valid(bureau) or not bureau.is_inside_tree() or app.route != "Bureau": return
+			if Vector2(app.get_window().size).distance_to(taille_vue) < 2.0 or app.has_meta("bureau_recompose"): return
+			app.set_meta("bureau_recompose", true)
+			(func():
+				app.remove_meta("bureau_recompose")
+				if is_instance_valid(bureau) and bureau.is_inside_tree() and app.route == "Bureau": app._render()).call_deferred()
+		app.root_content.resized.connect(recomposer)
 	else: _existing_page(app,immersive_match)
 	# Arrivée sur une page : blocs en cascade et jauges qui se remplissent (pas à chaque rafraîchissement).
 	# Page classique : un seul enfant dans le corps (souvent un conteneur) → on anime ses blocs à lui.
@@ -449,6 +460,8 @@ static func _existing_page(app: Control, immersive_match: bool) -> void:
 ## (liste dans la PR « fonds photo par page »). Écrans plein écran (direct, réunion, avant-match) hors coque : sans fond.
 const FOND_PHOTO := true
 const FOND_OPACITE := 0.16
+## Bureau C2 (Léo, 08/12/2026 : « remets l'image de fond ») : la photo du bureau se voit, ses panneaux restent voilés.
+const FOND_OPACITE_BUREAU := 0.62
 const FONDS := {"Bureau":"fond-bureau", "Réception":"mail-finances", "Effectif":"fond-effectif",
 	"Vestiaire":"vestiaire-avant-match-neutre", "Composition":"fond-composition", "Préparation":"fond-tactique",
 	"Plan de jeu":"mail-meteo-alerte", "Recrutement":"fond-transferts", "Club":"tribune-vide", "Stratégie":"mail-sponsor",

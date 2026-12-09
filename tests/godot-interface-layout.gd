@@ -25,9 +25,9 @@ func command(id: String, payload: Dictionary = {}) -> void:
 	check(app.bridge.last_response_ok,"Worker réel " + id+" "+app.last_error)
 func named(id: String) -> Control: return app.find_child(id,true,false)
 ## Place du guide : dock du pied de page (ancienne coque) ; coque de la charte : médaillon de Gabi dans le bandeau,
-## ou sa zone en pied au Bureau (le médaillon y est masqué).
+## Bureau compris (Bureau C2 : plus de Gabi en pied).
 func guide_place() -> Control:
-	for id in ["CoachCompactDock", "GabiMedaillon", "GabiBureau"]:
+	for id in ["CoachCompactDock", "GabiMedaillon"]:
 		var place := named(id)
 		if place != null and place.is_visible_in_tree(): return place
 	return named("GabiMedaillon")

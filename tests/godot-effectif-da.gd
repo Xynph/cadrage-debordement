@@ -20,6 +20,10 @@ func check(ok: bool, message: String) -> void:
 		printerr("FAIL: " + message)
 
 func settle(frames := 6) -> void:
+	# Sous rendu logiciel, une requête du moteur tient la navigation en attente : on attend le moteur libre (30 s au plus).
+	if is_instance_valid(app):
+		var limite := Time.get_ticks_msec() + 30000
+		while app.waiting and Time.get_ticks_msec() < limite: await process_frame
 	for frame in frames: await process_frame
 
 func wait_idle(limit_ms := 240000) -> void:
@@ -369,8 +373,8 @@ func run() -> void:
 		await process_frame
 	await settle(4)
 	check(app.route == "Comparateur" and (app.find_child("RadarAxeFenetre", true, false) == null or app.find_child("RadarAxeFenetre", true, false).is_queued_for_deletion()), "Échap ferme d'abord la petite fenêtre")
-	await press("RadarSynthese0_Pointfort")
-	check(app.find_child("RadarAxeFenetre", true, false) != null, "Clic sur le point fort : petite fenêtre de l'axe")
+	await press("RadarAxe1")
+	check(app.find_child("RadarAxeFenetre", true, false) != null, "Clic sur Physique : petite fenêtre de l'axe (point fort retiré, maquette A du 07/12)")
 	var croix := app.find_child("RadarAxeFenetreFermer", true, false) as Button
 	if croix != null:
 		croix.pressed.emit()

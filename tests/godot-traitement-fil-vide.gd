@@ -4,7 +4,7 @@ extends SceneTree
 ##  - fil vide → prochain match en grand, dernière nouvelle, ce qui vient, sur au moins la moitié de la colonne ;
 ##  - courrier du jour de départ arrivé après l'heure du départ, et courrier qui a arrêté l'avance : dans le fil ;
 ##    courrier du jour de départ déjà là au départ : absent (pas de doublon avec l'avance précédente) ;
-##  - amicaux de la préparation sur leurs pastilles des 14 jours ;
+##  - amicaux de la préparation sur les pastilles de la semaine ou « à venir » ;
 ##  - rien de coupé à 1280×720, 1920×1080 et 2560×1440, taille de la maquette gardée.
 ## CD_TRAITEMENT_CAPTURES=<dossier> : captures vide-<largeur> et charge-<largeur> (rendu fenêtré requis).
 const Flow = preload("helpers/contextual_flow.gd")
@@ -92,7 +92,7 @@ func colonne_remplie(fenetre: Control, quand: String) -> void:
 		if l.is_visible_in_tree():
 			for interdit: String in ["Aucun", "Rien", "Pas de"]: check(not l.text.begins_with(interdit), "%s : aucune phrase d'explication (%s)" % [quand, l.text])
 
-## Amicaux de la préparation dans les 14 jours : une pastille d'amical chacun.
+## Amicaux de la préparation dans la semaine montrée : une pastille d'amical chacun. Compte aussi ceux listés « à venir ».
 func amicaux_en_pastille(fenetre: Control, quand: String) -> int:
 	var grille := n(fenetre.card, "ContinueProgressCalendarGrid")
 	var vus := 0
@@ -101,7 +101,7 @@ func amicaux_en_pastille(fenetre: Control, quand: String) -> int:
 		if cell == null: continue
 		vus += 1
 		check(cell.find_child("ContinueProgressFriendly", true, false) != null, "%s : amical du %s sur sa pastille" % [quand, d])
-	return vus
+	return vus + fenetre.card.find_children("ContinueProgressIdleFriendly*", "PanelContainer", true, false).filter(func(c: Node): return not c.is_queued_for_deletion() and (c as Control).is_visible_in_tree()).size()
 
 ## Décisions de la préparation (La reprise) encore à prendre : confiées au staff, comme un joueur pressé.
 func decisions_en_attente() -> Array:
@@ -185,7 +185,7 @@ func run() -> void:
 		fenetre.dismiss()
 		await settle(2)
 	check(vides > 0, "Début de carrière : au moins une arrivée sans fil observée (%d)" % vides)
-	check(amicaux_vus > 0, "Préparation : au moins un amical dans les 14 jours (%d)" % amicaux_vus)
+	check(amicaux_vus > 0, "Préparation : au moins un amical montré, dans la semaine ou « à venir » (%d)" % amicaux_vus)
 	# 2. Courriers du jour de départ : arrivé après l'heure du départ → dans le fil ; déjà là au départ → absent.
 	var jour := today()
 	var depart: Dictionary = app.model.duplicate(false)
@@ -220,7 +220,7 @@ func run() -> void:
 	fenetre._closing.stop()
 	await settle(6)
 	check(fenetre._courriers.is_empty(), "Courrier déjà montré : il ne revient pas dans le fil (%s)" % str(fenetre._courriers.keys()))
-	check(fenetre.title.is_visible_in_tree() and fenetre.detail.is_visible_in_tree() and fenetre.detail.text == "Le staff technique : Arrivé pendant", "Courrier déjà montré : motif de l'arrêt à gauche")
+	check(fenetre.title.is_visible_in_tree() and fenetre.detail.is_visible_in_tree() and fenetre.detail.text == "Le staff technique : Arrivé pendant", "Courrier déjà montré : motif de l'arrêt au-dessus du fil")
 	check((n(fenetre.card, "ContinueProgressCountMails") as Label).text == "0" and not n(fenetre.card, "ContinueProgressNewCount").is_visible_in_tree(), "Courrier déjà montré : ni compté, ni « 1 NOUVEAU »")
 	colonne_remplie(fenetre, "Arrêt sur un courrier déjà montré")
 	fenetre.dismiss()

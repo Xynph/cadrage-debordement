@@ -24,11 +24,13 @@ func key(code: Key) -> void:
 		var event := InputEventKey.new(); event.keycode = code; event.pressed = down
 		Input.parse_input_event(event); await process_frame
 	await settle()
+# Une carrière Monde se crée en 15 à 20 s sur un poste libre, davantage sur un exécuteur chargé : la réponse est attendue 120 s.
 func command(id: String, payload: Dictionary = {}) -> void:
+	var start := Time.get_ticks_msec()
 	app._command(id,payload)
-	var deadline := Time.get_ticks_msec()+30000
+	var deadline := start+120000
 	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
-	check(not app.waiting and app.bridge.last_response_ok,"Worker réel : "+id+" · "+str(app.last_error))
+	check(not app.waiting and app.bridge.last_response_ok,"Worker réel : "+id+" · "+str(app.last_error)+(" · sans réponse après %d ms" % (Time.get_ticks_msec()-start) if app.waiting else ""))
 	app.timer.stop(); await settle()
 func bone_poses(skeleton: Skeleton3D) -> Array[Transform3D]:
 	var poses: Array[Transform3D] = []

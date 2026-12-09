@@ -80,7 +80,7 @@ func carte_coloree(taille: Vector2i) -> void:
 		for noeud: Node in carte_match.find_children("*", "BaseButton", true, false):
 			var commande := noeud as Control
 			if commande.is_visible_in_tree():
-				check(carte_match.get_global_rect().grow(.5).encloses(commande.get_global_rect()), "Commande « " + str(commande.name) + " » entière dans la carte du match" + suffixe)
+				check(carte_match.get_global_rect().grow(.5).encloses(commande.get_global_rect()), "Commande « " + str(commande.name) + " » entière dans la carte du match" + suffixe + " " + str(commande.get_global_rect()) + " dans " + str(carte_match.get_global_rect()))
 
 func scenario(taille: Vector2i) -> void:
 	var suffixe := " (%d×%d)" % [taille.x, taille.y]
@@ -104,11 +104,16 @@ func scenario(taille: Vector2i) -> void:
 	var fenetre := Rect2(Vector2.ZERO, Vector2(root.size))
 	var guide: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
 	var carte_match: Control = app.root_content.find_child("OfficeFixture", true, false)
-	var continuer: Control = app.root_content.find_child("OfficePreparationAction", true, false)
+	# Bureau C2 : « Continuer » est celui de la barre (toujours entier dans la fenêtre) ; la porte d'avant-match, quand il y en a
+	# une (pas pour un amical), est en pied du XV et reste entière dans son bloc.
+	var continuer: Control = app.find_child("ImmersiveContinue", true, false)
+	var porte_match: Control = app.root_content.find_child("OfficePreparationAction", true, false)
+	var carte_xv: Control = app.root_content.find_child("OfficeXv", true, false)
 	var classement: Control = app.root_content.find_child("OfficeStandings", true, false)
 	check(guide != null and fenetre.encloses(guide.get_global_rect()), "Le guide est entier dans la fenêtre" + suffixe)
 	check(carte_match != null and guide != null and guide.get_global_rect().end.y <= carte_match.get_global_rect().position.y + 1.0, "Le guide est posé au-dessus de la carte du match" + suffixe)
-	check(carte_match != null and continuer != null and carte_match.get_global_rect().grow(.5).encloses(continuer.get_global_rect()), "Le bouton Continuer est entier dans la carte du match" + suffixe)
+	check(continuer != null and fenetre.encloses(continuer.get_global_rect()), "Le bouton Continuer est entier dans la fenêtre" + suffixe)
+	check(porte_match == null or (carte_xv != null and carte_xv.get_global_rect().grow(.5).encloses(porte_match.get_global_rect())), "La porte d'avant-match est entière dans le bloc du XV" + suffixe)
 	check(classement != null and fenetre.encloses(classement.get_global_rect()), "Le Bureau tient dans la fenêtre, sans défilement" + suffixe)
 	var cible: Control = app.root_content.find_child("GabiPremiersPasAction", true, false)
 	check(cible != null and cible.get_global_rect().size.y >= 24.0 - .01, "Le bouton du guide fait au moins 24 px de haut" + suffixe)

@@ -198,7 +198,7 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
-    timeout-minutes: 85
+    timeout-minutes: 100
     env:
       # Version exacte épinglée : archive officielle godotengine/godot-builds, somme
       # SHA-256 vérifiée à chaque exécution (y compris depuis le cache). Concorde avec
@@ -278,7 +278,7 @@ jobs:
         shell: bash
         # Délai d'étape (échec) plus court que celui du job (annulation) : un
         # dépassement ne doit pas faire passer le run entier à « cancelled ».
-        timeout-minutes: 75
+        timeout-minutes: 90
         env:
           SHARD: ${{ matrix.shard }}
           CD_RAPIDE: ${{ needs.classification.outputs.rapide == 'true' && '1' || '0' }}

@@ -33,6 +33,10 @@ var app: Control
 var model: Dictionary = {}
 var recap: Dictionary = {}
 var page := 0
+## Écran Joueurs : joueur mis en scène à gauche ("" = joueur de la saison).
+var joueur_vu := ""
+## Écran du conseil : page de la liste des contrats qui expirent.
+var page_contrats := 0
 var etapes: Array = []
 var ui: Control
 var toile: Control
@@ -59,7 +63,7 @@ func update_frame(value: Dictionary, _data: Dictionary = {}) -> void:
 func _rafraichir() -> void:
 	etapes = _etapes()
 	page = clampi(page, 0, etapes.size() - 1)
-	var empreinte := JSON.stringify([recap, page, get_viewport_rect().size])
+	var empreinte := JSON.stringify([recap, page, joueur_vu, page_contrats, get_viewport_rect().size])
 	if empreinte == _empreinte: return
 	_empreinte = empreinte
 	_dessiner()
@@ -68,11 +72,16 @@ func _etapes() -> Array:
 	var notes: Dictionary = recap.get("grades", {}) if recap.get("grades") is Dictionary else {}
 	var liste := [{"cle":"verdict", "libelle":"Verdict", "note":str(notes.get("gen", ""))},
 		{"cle":"res", "libelle":"Résultats", "note":str(notes.get("res", ""))}]
-	if not xv_joueurs().is_empty(): liste.append({"cle":"xv", "libelle":"XV de la saison", "note":"XV"})
+	if not club_xv_joueurs().is_empty() or not xv_joueurs().is_empty(): liste.append({"cle":"xv", "libelle":"XV de la saison", "note":"XV"})
 	for cle in ["jou", "rel", "fin", "con"]: liste.append({"cle":cle, "libelle":MATIERES[cle][1], "note":str(notes.get(cle, ""))})
 	return liste
 
-## Joueurs du XV de la saison, chacun avec ses matchs dits par périmètre : `matchsChamp` (championnat, celui du XV)
+## Notre XV de la saison (écran 3), un joueur par numéro pourvu.
+func club_xv_joueurs() -> Array:
+	var xv: Variant = recap.get("clubXv")
+	return xv.players if xv is Dictionary and xv.get("players") is Array else []
+
+## Joueurs du XV du championnat, chacun avec ses matchs dits par périmètre : `matchsChamp` (championnat, celui du XV)
 ## et, pour nos joueurs présents dans la liste de l'effectif, `matchs` (toutes compétitions) et leurs chiffres de la saison.
 func xv_joueurs() -> Array:
 	var xv: Variant = recap.get("xv")
@@ -318,6 +327,8 @@ func _peindre_maintien() -> void:
 func aller(i: int) -> void:
 	if i < 0 or i >= etapes.size() or i == page: return
 	page = i
+	joueur_vu = ""
+	page_contrats = 0
 	_empreinte = ""
 	_rafraichir()
 
@@ -354,6 +365,23 @@ func _input(event: InputEvent) -> void:
 		KEY_SPACE: suivant()
 		_: return
 	get_viewport().set_input_as_handled()
+
+## Écran Joueurs : un clic sur une ligne du mur met ce joueur en scène ("" = retour au joueur de la saison).
+func voir_joueur(id: String) -> void:
+	joueur_vu = id
+	_empreinte = ""
+	# Différé : l'écran est redessiné après le clic du bouton qui l'a demandé.
+	_rafraichir.call_deferred()
+
+func tourner_contrats(n: int) -> void:
+	page_contrats = n
+	_empreinte = ""
+	_rafraichir.call_deferred()
+
+## Écran du conseil : un clic choisit et transmet la décision au moteur (appliquée au passage de saison).
+func choisir_contrat(id: String, choix: String) -> void:
+	if app == null or bool(app.get("waiting")): return
+	app._command.call_deferred("recap_contract", {"playerId":id, "choice":choix})
 
 # --- Staff qui signe chaque matière ---
 

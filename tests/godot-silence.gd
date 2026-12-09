@@ -73,6 +73,8 @@ func executer() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	verifier(bool(ProjectSettings.get_setting("audio/rl27/son_coupe", false)), "son coupé dans le projet")
+	var gabi: Script = load("res://guide/guide_speech.gd")
+	verifier(gabi.has_method("voix_systeme_permise") and not gabi.voix_systeme_permise(), "la voix du système (Gabi) reste muette au démarrage")
 	var carte_du_i := false
 	for route: String in ["Bureau", "Effectif", "Sélections", "Recrutement", "Compétitions", "Club", "Réglages"]:
 		app._navigate(route); await poser(10); await attendre_moteur()

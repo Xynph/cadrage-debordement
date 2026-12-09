@@ -3,10 +3,11 @@ extends "res://ui/contextual/live_view_journal.gd"
 
 const FocusLater = preload("res://ui/focus_later.gd")
 const ReglagesFenetre = preload("res://ui/contextual/match_reglages.gd")
+const PauseBarre = preload("res://ui/contextual/match_pause_barre.gd")
 
-## Menu du match (maquette 13-match-direct-3, exception de Léo à la règle « jamais de petite fenêtre ») :
-## voile noir à 70 % sous le bandeau (score et minute lisibles), panneau de 480 px, « Reprendre » en tête.
-## `mode` « deleguer » : la confirmation de « Confier la fin à l'adjoint », dans le même panneau.
+## Menu du match = barre de pause façon console (choix C de Léo, 08/12/2026) : voile sur le match (le bandeau du score
+## reste lisible), « PAUSE » en grand au centre, sept gros boutons à icône en bas (Reprendre doré … Quitter en rouge).
+## `mode` « deleguer » : la confirmation de « Confier la fin à l'adjoint », dans la même barre (Confirmer, Annuler).
 func ouvrir_menu(mode: String = "menu") -> void:
 	if _live().is_empty(): return
 	_suspendre()
@@ -43,9 +44,10 @@ func fermer_menu(reprendre: bool = true) -> void:
 func _construire_menu() -> void:
 	_menu_voile = ColorRect.new()
 	_menu_voile.name = "MatchMenuVeil"
-	_menu_voile.color = Color(Charte.NUIT, 0.7)
+	# L'écran 2D reste deviné sous le voile ; assez sombre pour que « PAUSE » se lise sur un écran chargé.
+	_menu_voile.color = Color(Charte.NUIT, 0.72)
 	_menu_voile.mouse_filter = Control.MOUSE_FILTER_STOP
-	# Un clic sur le voile, hors du panneau, ferme le menu comme Échap (reprise du match ; délégation annulée).
+	# Un clic sur le voile, hors de la barre, ferme le menu comme Échap (reprise du match ; délégation annulée).
 	_menu_voile.gui_input.connect(func(evenement: InputEvent):
 		var clic := evenement as InputEventMouseButton
 		if clic != null and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT and menu.visible:
@@ -58,175 +60,114 @@ func _construire_menu() -> void:
 	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.full(menu)
 	add_child(menu)
+	_menu_titre = VBoxContainer.new()
+	_menu_titre.name = "MatchMenuHead"
+	_menu_titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu_titre.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu.add_child(_menu_titre)
 	_menu_panneau = PanelContainer.new()
 	_menu_panneau.name = "MatchMenuPanel"
-	# Menu pause : la seule fenêtre permise (charte finale §7.1), panneau rayon 18 sur l'écran voilé.
-	_menu_panneau.add_theme_stylebox_override("panel", _fond_hud(Vector4(12, 20, 12, 4), Charte.PANNEAU))
 	menu.add_child(_menu_panneau)
-	var colonne := VBoxContainer.new()
-	colonne.name = "MatchMenuColumn"
-	colonne.add_theme_constant_override("separation", 0)
-	_menu_panneau.add_child(colonne)
+	var rangee := HBoxContainer.new()
+	rangee.name = "MatchMenuColumn"
+	_menu_panneau.add_child(rangee)
 	menu.hide()
 
-## Contenu du panneau selon le mode (menu, délégation) et l'état du match ; reconstruit seulement quand
+## Contenu du titre et de la barre selon le mode (menu, délégation) et l'état du match ; reconstruit seulement quand
 ## ce qu'il dit change (le focus clavier est gardé).
 func _actualiser_menu() -> void:
 	if not is_instance_valid(_menu_panneau): return
 	var reprise_en_match: bool = app.match_resumes_in_play()
-	var cle := JSON.stringify([_menu_mode, _menu_quitter_arme, reprise_en_match, int(_montre().get("minute", 0)), _vitesse_libelle(), echelle])
+	var minute := int(_montre().get("minute", 0))
+	var cle := JSON.stringify([_menu_mode, _menu_quitter_arme, reprise_en_match, minute, score.text, periode_texte(_live()), _vitesse_libelle(), echelle, roundi(size.x), _banc_cris() != null])
 	if cle == _menu_cle: return
 	_menu_cle = cle
-	var colonne: VBoxContainer = _menu_panneau.get_child(0)
+	var rangee: HBoxContainer = _menu_panneau.get_child(0)
 	var focus_avant := ""
 	var focalise := get_viewport().gui_get_focus_owner()
-	if focalise != null and colonne.is_ancestor_of(focalise): focus_avant = focalise.name
-	S.clear(colonne)
-	var e := echelle
-	var tete := MarginContainer.new()
-	for bord in ["left", "right"]: tete.add_theme_constant_override("margin_" + bord, roundi(12 * e))
-	tete.add_theme_constant_override("margin_bottom", roundi(14 * e))
-	colonne.add_child(tete)
-	var pile := VBoxContainer.new()
-	pile.add_theme_constant_override("separation", roundi(4 * e))
-	tete.add_child(pile)
-	var minute := int(_montre().get("minute", 0))
-	var titre := _texte("CONFIER LA FIN À L’ADJOINT" if _menu_mode == "deleguer" else "MENU DU MATCH", Charte.TITRE_GRAS, Charte.IVOIRE)
+	if focalise != null and _menu_panneau.is_ancestor_of(focalise): focus_avant = focalise.name
+	S.clear(rangee)
+	S.clear(_menu_titre)
+	var e := PauseBarre.echelle(echelle, size.x, MARGE * echelle)
+	_menu_panneau.add_theme_stylebox_override("panel", PauseBarre.cadre(e))
+	rangee.add_theme_constant_override("separation", roundi(PauseBarre.ECART * e))
+	# Titre : « PAUSE » en grand ; dessous la minute, la période et le score montrés, puis le « ? » des raccourcis.
+	var deleguer := _menu_mode == "deleguer"
+	var titre := _texte("CONFIER LA FIN À L’ADJOINT" if deleguer else "PAUSE", Charte.TITRE_GRAS, Charte.IVOIRE)
 	titre.name = "MatchMenuTitle"
-	titre.add_theme_font_size_override("font_size", roundi(24 * e))
-	pile.add_child(titre)
-	# Plus de phrase : la minute d'arrêt est une pastille, le titre dit déjà ce que fait le menu.
-	var arret := _pastille_hud("Pause · %d’" % maxi(1, minute), "MatchMenuMinute")
-	pile.add_child(arret)
-	colonne.add_child(_filet())
-	if _menu_mode == "deleguer":
-		colonne.add_child(_option("MatchMenuConfirmer", "Confirmer : l’adjoint finit le match", "", ["Entrée"], func():
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titre.add_theme_font_size_override("font_size", roundi((64.0 if deleguer else 136.0) * echelle))
+	titre.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
+	titre.add_theme_constant_override("shadow_offset_y", roundi(3 * echelle))
+	titre.add_theme_constant_override("shadow_outline_size", roundi(6 * echelle))
+	_menu_titre.add_child(titre)
+	var sous := HBoxContainer.new()
+	sous.alignment = BoxContainer.ALIGNMENT_CENTER
+	sous.add_theme_constant_override("separation", roundi(12 * echelle))
+	_menu_titre.add_child(sous)
+	var periode := str({"1re MT": "1re mi-temps", "2e MT": "2e mi-temps", "Prol.": "Prolongation"}.get(periode_texte(_live()), ""))
+	var rappel := _texte(" · ".join(PackedStringArray(["%d’" % maxi(1, minute), periode, score.text.replace("—", "–")].filter(func(t: String) -> bool: return not t.is_empty()))), Charte.TITRE_GRAS, Charte.IVOIRE)
+	rappel.name = "MatchMenuMinute"
+	rappel.add_theme_font_size_override("font_size", maxi(12, roundi(24 * echelle)))
+	rappel.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
+	rappel.add_theme_constant_override("shadow_outline_size", roundi(4 * echelle))
+	sous.add_child(rappel)
+	# Raccourcis clavier : derrière un « ? » (jamais en ligne).
+	sous.add_child(_aide_touches("← →  choisir   ·   Entrée  valider   ·   " + ("Échap  annuler" if deleguer else "Espace / Échap  reprendre   ·   T  équipe   ·   ↑ ↓  vitesse"), "MatchMenuAide"))
+	if deleguer:
+		rangee.add_child(PauseBarre.bouton("MatchMenuConfirmer", "Confirmer", "Entrée", "coche", "or", e, func():
 			fermer_menu(false)
 			director.command("delegate")))
-		colonne.add_child(_option("MatchMenuAnnuler", "Annuler et reprendre le match", "", ["Échap"], func(): fermer_menu(true)))
+		rangee.add_child(PauseBarre.bouton("MatchMenuAnnuler", "Annuler", "Échap", "croix", "", e, func(): fermer_menu(true)))
 	else:
-		colonne.add_child(_option("MatchMenuReprendre", "Reprendre le match", "", ["Échap", "Espace"], func(): fermer_menu(true)))
-		colonne.add_child(_option("MatchMenuReglages", "Réglages", "", "›", func(): ouvrir_reglages()))
-		colonne.add_child(_option("MatchMenuVitesse", "Vitesse du match", "", {"vitesse": _vitesse_libelle()}, func(): _changer_vitesse(1)))
-		var quitter_sous := "Appuie encore pour fermer" if _menu_quitter_arme else "Rejoué depuis le coup d’envoi"
-		if reprise_en_match and not _menu_quitter_arme: quitter_sous = "Reprise à la minute enregistrée"
-		# Seule option qui ferme le jeu : dit à droite, en mots, ce qu'elle fait (pas la couleur seule).
-		colonne.add_child(_option("MatchMenuQuitter", "Quitter le match", quitter_sous, "Ferme le jeu", _quitter))
-	var pied := HBoxContainer.new()
-	pied.name = "MatchMenuKeys"
-	pied.add_theme_constant_override("separation", roundi(18 * e))
-	var marge_pied := MarginContainer.new()
-	for bord in ["left", "right"]: marge_pied.add_theme_constant_override("margin_" + bord, roundi(12 * e))
-	for bord in ["top", "bottom"]: marge_pied.add_theme_constant_override("margin_" + bord, roundi(12 * e))
-	marge_pied.add_child(pied)
-	colonne.add_child(marge_pied)
-	# Raccourcis clavier : derrière un « ? » (les puces de touche des options restent à droite des lignes).
-	pied.add_child(_aide_touches("↑ ↓  choisir   ·   Entrée  valider   ·   Échap  " + ("reprendre" if _menu_mode == "menu" else "annuler"), "MatchMenuAide"))
-	_menu_panneau.custom_minimum_size.x = roundf(480 * e)
+		rangee.add_child(PauseBarre.bouton("MatchMenuReprendre", "Reprendre", "Espace", "reprendre", "or", e, func(): fermer_menu(true)))
+		rangee.add_child(PauseBarre.bouton("MatchMenuEquipe", "Équipe", "T", "equipe", "", e, func(): call("ouvrir_equipe")))
+		rangee.add_child(PauseBarre.bouton("MatchMenuConsignes", "Consignes", "", "consignes", "", e, _menu_consignes))
+		var cris := PauseBarre.bouton("MatchMenuCris", "Cris", "", "cris", "", e, _menu_cris)
+		# Sans écran 2D (repli sans régie), pas de banc : le bouton est grisé, jamais un faux bouton.
+		cris.disabled = _banc_cris() == null
+		rangee.add_child(cris)
+		rangee.add_child(PauseBarre.bouton("MatchMenuVitesse", "Vitesse", PauseBarre.reglage_vitesse(_vitesse_libelle(), e, _changer_vitesse), "vitesse", "", e, func(): _changer_vitesse(1)))
+		rangee.add_child(PauseBarre.bouton("MatchMenuReglages", "Réglages", "", "reglages", "", e, func(): ouvrir_reglages()))
+		# Quitter ferme le jeu : un premier appui arme ; dessous, où la carrière reprendra.
+		var quitter_sous := "Appuie encore" if _menu_quitter_arme else ("↺ minute enregistrée" if reprise_en_match else "↺ coup d’envoi")
+		var quitter := PauseBarre.bouton("MatchMenuQuitter", "Quitter", quitter_sous, "quitter", "rouge", e, _quitter)
+		quitter.tooltip_text = "Ferme le jeu"
+		rangee.add_child(quitter)
+	# Le focus clavier reste dans la barre : ← → (et Tab) tournent d'un bouton à l'autre, ↑ ↓ ne sortent pas.
+	var boutons := rangee.get_children()
+	for i in boutons.size():
+		var b: Control = boutons[i]
+		var avant: NodePath = b.get_path_to(boutons[wrapi(i - 1, 0, boutons.size())])
+		var apres: NodePath = b.get_path_to(boutons[wrapi(i + 1, 0, boutons.size())])
+		b.focus_neighbor_left = avant
+		b.focus_previous = avant
+		b.focus_neighbor_right = apres
+		b.focus_next = apres
+		b.focus_neighbor_top = NodePath(".")
+		b.focus_neighbor_bottom = NodePath(".")
 	_menu_panneau.reset_size()
 	_placer_menu()
 	if not focus_avant.is_empty():
-		var retrouve: Control = colonne.find_child(focus_avant, true, false)
+		var retrouve: Control = rangee.find_child(focus_avant, true, false)
 		FocusLater.grab(retrouve)
 
-## Option du menu : ligne de 52 px (1080p), libellé, précision en gris-vert, indication à droite ; survol en
-## panneau plus clair (rayon 12), focus en panneau choisi avec l'anneau doré de la charte et le marqueur crème à gauche.
-func _option(nom: String, libelle: String, precision: String, droite: Variant, action: Callable) -> Button:
-	var e := echelle
-	var bouton := Button.new()
-	bouton.name = nom
-	bouton.focus_mode = Control.FOCUS_ALL
-	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	bouton.pressed.connect(action)
-	bouton.set_meta("contextual_enabled", true)
-	for etat in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var fond := Color(0, 0, 0, 0)
-		if etat in ["hover", "pressed"]: fond = Charte.PANNEAU_2
-		if etat == "focus": fond = Charte.PANNEAU_3
-		var style := _fond_hud(Vector4.ZERO, fond, Charte.RAYON_CARTE)
-		if etat == "focus":
-			style.border_color = Charte.OR
-			style.set_border_width_all(2)
-			style.set_expand_margin_all(2)
-		bouton.add_theme_stylebox_override(etat, style)
-	var rangee := HBoxContainer.new()
-	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rangee.add_theme_constant_override("separation", roundi(12 * e))
-	S.full(rangee)
-	rangee.offset_left = roundf(16 * e)
-	rangee.offset_right = -roundf(12 * e)
-	bouton.add_child(rangee)
-	var marqueur := Marqueur.new()
-	marqueur.name = "Marqueur"
-	marqueur.custom_minimum_size = Vector2(roundf(6 * e), roundf(26 * e))
-	marqueur.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	marqueur.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	marqueur.modulate.a = 0.0
-	rangee.add_child(marqueur)
-	bouton.focus_entered.connect(func(): marqueur.modulate.a = 1.0)
-	bouton.focus_exited.connect(func(): marqueur.modulate.a = 0.0)
-	var pile := VBoxContainer.new()
-	pile.alignment = BoxContainer.ALIGNMENT_CENTER
-	pile.add_theme_constant_override("separation", 0)
-	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	C.fill(pile)
-	rangee.add_child(pile)
-	var titre := _texte(libelle, Charte.texte_moyen(), Charte.IVOIRE)
-	titre.name = "Libelle"
-	titre.add_theme_font_size_override("font_size", maxi(12, roundi(17 * e)))
-	pile.add_child(titre)
-	if not precision.is_empty():
-		var sous := _texte(precision, Charte.TEXTE, Charte.IVOIRE_2)
-		sous.name = "Precision"
-		sous.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		sous.add_theme_font_size_override("font_size", maxi(12, roundi(13 * e)))
-		pile.add_child(sous)
-	if droite is Dictionary:
-		# Vitesse : ◂ ralentit, ▸ accélère (deux zones distinctes) ; la ligne elle-même avance d'un cran.
-		var reglage := HBoxContainer.new()
-		reglage.name = "Droite"
-		reglage.add_theme_constant_override("separation", roundi(6 * e))
-		reglage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		for sens: int in [-1, 1]:
-			var fleche := Button.new()
-			fleche.name = "MatchMenuVitesseMoins" if sens < 0 else "MatchMenuVitessePlus"
-			fleche.text = "◂" if sens < 0 else "▸"
-			fleche.focus_mode = Control.FOCUS_NONE
-			fleche.tooltip_text = "Plus lent" if sens < 0 else "Plus rapide"
-			fleche.set_meta("contextual_enabled", true)
-			fleche.pressed.connect(_changer_vitesse.bind(sens))
-			C.style_bouton_lien(fleche, 16)
-			fleche.add_theme_font_override("font", Charte.texte_moyen())
-			fleche.add_theme_font_size_override("font_size", maxi(12, roundi(16 * e)))
-			fleche.custom_minimum_size = Vector2(roundf(28 * e), roundf(32 * e))
-			fleche.alignment = HORIZONTAL_ALIGNMENT_CENTER
-			if sens > 0:
-				var valeur := _texte(str(droite.get("vitesse", "")), Charte.texte_moyen(), Charte.IVOIRE)
-				valeur.name = "Valeur"
-				valeur.add_theme_font_size_override("font_size", maxi(12, roundi(16 * e)))
-				reglage.add_child(valeur)
-			reglage.add_child(fleche)
-		rangee.add_child(reglage)
-	elif droite is Array:
-		# Touches du raccourci (« Échap », « Espace ») en puces, comme la maquette.
-		var touches := HBoxContainer.new()
-		touches.name = "Droite"
-		touches.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		touches.add_theme_constant_override("separation", roundi(6 * e))
-		touches.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		for nom_touche: Variant in droite:
-			var puce := _touche(str(nom_touche))
-			(puce.get_child(0) as Label).add_theme_font_size_override("font_size", maxi(12, roundi(13 * e)))
-			touches.add_child(puce)
-		rangee.add_child(touches)
-	elif not str(droite).is_empty():
-		var texte_droite := str(droite)
-		var indication := _texte(texte_droite, Charte.texte_moyen(), Charte.IVOIRE if texte_droite.begins_with("◂") else Charte.IVOIRE_2)
-		indication.name = "Droite"
-		indication.add_theme_font_size_override("font_size", maxi(12, roundi((16 if texte_droite.begins_with("◂") else 15) * e)))
-		rangee.add_child(indication)
-	bouton.custom_minimum_size.y = maxf(roundf(52 * e), (pile.get_combined_minimum_size().y if not precision.is_empty() else 0.0) + roundf(16 * e))
-	return bouton
+## Banc du direct (bouton « Cris » de l'écran 2D), s'il existe.
+func _banc_cris() -> Node:
+	if regie == null or not is_instance_valid(regie.between): return null
+	return regie.between.get_node_or_null("MatchFmBanc")
+
+## « Cris » de la barre : le menu des cris sous le bouton « Cris » du haut ; le match reste en pause.
+func _menu_cris() -> void:
+	var banc := _banc_cris()
+	if banc == null: return
+	_cacher_menu()
+	banc.ouvrir_menu()
+
+## « Consignes » de la barre : la petite fenêtre des consignes ; le match reste en pause tant qu'elle est ouverte.
+func _menu_consignes() -> void:
+	_cacher_menu()
+	ouvrir_fenetre_consignes(Callable(regie, "envoyer_consigne") if regie != null and regie.has_method("envoyer_consigne") else Callable())
 
 func _changer_vitesse(sens: int) -> void:
 	if regie != null:

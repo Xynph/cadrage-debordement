@@ -638,6 +638,18 @@
       ],
       "reponses": []
     },
+    "transferts_dernier_jour": {
+      "categorie": "transferts", "declencheur": "transferts_dernier_jour", "priorite": 6, "nature": "action", "ecran": "dernier_jour", "liste": true,
+      "expediteur": "Le directeur sportif",
+      "formulations": [
+        {"sujet":"Dernier jour des transferts","corps":"Coach, c’est le dernier jour des transferts : tout se ferme ce soir à minuit.\n\n{offres}\n• {offre_a}\n• {offre_b}\n\n{suite}"},
+        {"sujet":"Transferts : dernière minute","corps":"Coach, dernière journée pour les transferts, le téléphone n’arrête pas de sonner. À minuit, c’est fini.\n\n{offres}\n• {offre_a}\n• {offre_b}\n\n{suite}"}
+      ],
+      "reponses": [
+        {"id":"voir","libelle":"Voir le dernier jour","effets":{},"resultat":"L’écran du dernier jour s’ouvre.","ouvrir":true},
+        {"id":"laisser","libelle":"Laisser filer","effets":{},"resultat":"Tu laisses passer la journée : les offres tomberont à minuit."}
+      ]
+    },
     "reprise_president": {
       "categorie": "direction", "declencheur": "reprise_president", "priorite": 9, "nature": "action", "ecran": "Effectif",
       "expediteur": "Le président",
@@ -888,6 +900,15 @@
         {"id":"pied","libelle":"Axer sur le jeu au pied","effets":{"focus":"pied"},"resultat":"Préparation collective orientée occupation et tirs au but."},
         {"id":"plan","libelle":"Garder notre plan","effets":{},"resultat":"Préparation inchangée."}
       ]
+    },
+    "bilan_championnat": {
+      "categorie": "competition", "declencheur": "bilan_championnat", "priorite": 25, "nature": "info", "ecran": "Classements",
+      "expediteur": "Le service communication",
+      "formulations": [
+        {"sujet":"Bilan du championnat","corps":"Champion : {champion}\nFinaliste : {finaliste}\nNotre classement : {rang}"},
+        {"sujet":"Le championnat est terminé","corps":"Champion : {champion}\nFinaliste : {finaliste}\nNotre classement : {rang}"}
+      ],
+      "reponses": []
     },
     "tour_championnats": {
       "categorie": "competition", "declencheur": "tour_championnats", "priorite": 30, "nature": "routine", "ecran": "Classements",

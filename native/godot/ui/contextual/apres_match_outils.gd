@@ -1,6 +1,6 @@
 extends "res://ui/contextual/apres_match_socle.gd"
 ## Après-match (apres_match.gd), morceau : mise à l'échelle, textes, boîtes, fonds, panneaux, liens vers les écrans du jeu, écussons, pastilles V/N/D, triangles.
-## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← apres_match.gd.
+## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← bilan ← classement ← apres_match.gd.
 
 func _d(valeur: float) -> int: return roundi(valeur * _e)
 
@@ -178,6 +178,16 @@ func _pastille(lettre: String, largeur: float, hauteur: float, taille: float) ->
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	return p
+
+## Forme en lettres V / N / D. Le moteur (CDWorldCareer.rows, via match-multiplex.cjs) l'écrit déjà en V / N / D, où
+## D veut dire défaite ; une forme brute W / D / L (D = nul) est reconnue à ses W ou L et convertie (W→V, D→N, L→D).
+static func forme_vnd(forme: Array) -> Array[String]:
+	var brute := forme.any(func(x: Variant): return str(x) in ["W", "L"])
+	var table: Dictionary = {"W": "V", "D": "N", "L": "D"} if brute else {"V": "V", "N": "N", "D": "D"}
+	var sortie: Array[String] = []
+	for x: Variant in forme:
+		if table.has(str(x)): sortie.append(str(table[str(x)]))
+	return sortie
 
 func _triangle(haut: bool, couleur: Color, cote: float = 10) -> Control:
 	var t := Trace.new("haut" if haut else "bas", couleur)

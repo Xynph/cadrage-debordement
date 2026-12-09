@@ -137,6 +137,9 @@ function identifiantTechnique(texte, source, position, fichier) {
   }
   if (texte !== 'pack') return false;
   if (fichier === 'native/engine/club-support.cjs' && /keys\(b\.strength,\[$/u.test(avant)) return true;
+  // Plan de briefing « pack » = le paquet d'avants (identifiant technique d'un plan de jeu, pas un pack de données).
+  if (fichier === 'native/engine/club-support.cjs' && /adviceBriefing=/u.test(ligne)) return true;
+  if (fichier === 'native/godot/ui/immersive08/travail_semaine.gd' && /\{"neutre": /u.test(ligne)) return true;
   if (/^native\/godot\/match_(?:formations|gestes(?:_essai)?|view|vue_visee)\.gd$/u.test(fichier)) {
     return /\b(?:role|roles)\b|\bretenus\s*=|^\s*var roles:/u.test(ligne);
   }

@@ -9,6 +9,10 @@ var app: Control
 var parcours_fini := false	# vrai seulement si la portée jouée est allée jusqu'à sa dernière ligne
 
 func settle() -> void:
+	# Sous rendu logiciel, une requête du moteur tient la navigation en attente : on attend le moteur libre (30 s au plus).
+	if is_instance_valid(app):
+		var limite := Time.get_ticks_msec() + 30000
+		while app.waiting and Time.get_ticks_msec() < limite: await process_frame
 	for i in 8: await process_frame
 
 ## Une fenêtre (AcceptDialog, Popup…) visible sous l'application ?
@@ -104,10 +108,7 @@ func reference_rects(expected: Dictionary) -> void:
 		var node := app.find_child(id,true,false) as Control
 		var actual := node.get_global_transform()*Rect2(Vector2.ZERO,node.size) if node!=null else Rect2()
 		var source: Rect2 = approved_rect(expected[id])
-		# Frise et Gabi en pied descendent jusqu'au pied de page : la barre haute plus basse (64 au lieu de 78) leur
-		# laisse quelques pixels de plus en hauteur ; largeur et position restent celles du gabarit.
-		var height_ok := actual.size.y>=source.size.y-1.5 if id in ["GabiBureau"] else absf(actual.size.y-source.size.y)<=1.5
-		check(node!=null and actual.position.distance_to(source.position)<=1.5 and absf(actual.size.x-source.size.x)<=1.5 and height_ok,
+		check(node!=null and actual.position.distance_to(source.position)<=1.5 and absf(actual.size.x-source.size.x)<=1.5 and absf(actual.size.y-source.size.y)<=1.5,
 			"Rectangle du gabarit approuvé · %s · %s / %s" % [id,str(actual),str(source)])
 
 ## Les gabarits approuvés ont été relevés dans l'ancienne coque (rail de 248, bandeau de 78, en pixels de référence).
@@ -276,7 +277,8 @@ func pacific() -> void:
 	app._navigate("Bureau")
 	await settle()
 	var office := app.find_child("OfficePreparationAction",true,false) as Button
-	check(office!=null and office.text.contains("PRÉPARATION"),"Le Bureau expose la préparation avant le premier match")
+	# Bureau C2 (08/12/2026) : la préparation est la porte « Avant-match » du bloc du XV ; le Bureau n'agit plus sur place.
+	check(office!=null and (office.accessibility_name.begins_with("Avant-match") or office.accessibility_name.to_upper().begins_with(str(app.continue_name()))),"Le Bureau expose la préparation avant le premier match")
 	await capture("44-pacifique-bureau-2560x1440")
 	app._navigate("Calendrier")
 	await settle()
@@ -298,11 +300,8 @@ func pacific() -> void:
 	check(app.bridge.last_response_ok and int(app.model.meta.week)==start+mini(4,int(preparation.weeksUntil)),"Le clic effectue au plus quatre semaines réelles")
 	app._navigate("Bureau")
 	await settle()
-	office=app.find_child("OfficePreparationAction",true,false)
 	start=int(app.model.meta.week)
-	await click(office)
-	await worker()
-	await ContextualFlow.settle_club_meetings(app, self, check)
+	if not await advance_until("ImmersiveContinue", func(): return int(app.model.meta.week)>start): return
 	check(app.bridge.last_response_ok and int(app.model.meta.week)>start,"Le Bureau fait avancer la même préparation")
 	app._navigate("Rivalités")
 	await settle()
@@ -317,19 +316,26 @@ func pacific() -> void:
 	app._navigate("Bureau")
 	await settle()
 	var date := app.find_child("OfficeFixtureDate",true,false) as Label
-	var venue := app.find_child("OfficeFixtureVenue",true,false) as Label
 	check(date!=null and date.text.begins_with("13/02/2027"),"Bureau 1440p : date réelle du prochain match")
-	check(venue!=null and venue.text=="Terrain désigné","Bureau 1440p : terrain encore à désigner")
+	# Bureau C2 : le nom du terrain n'est plus au Bureau, il se lit au Calendrier.
+	app._navigate("Calendrier")
+	await settle()
+	var venue := app.find_child("CompetitionNextVenue",true,false) as Label
+	check(venue!=null and venue.text=="Terrain désigné","Calendrier 1440p : terrain encore à désigner")
+	app._navigate("Bureau")
+	await settle()
 	await capture("47-pacifique-premier-match-2560x1440")
 	root.size=Vector2i(1280,720)
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	await settle()
 	app._navigate("Calendrier")
+	await settle()
+	venue=app.find_child("CompetitionNextVenue",true,false) as Label
+	check(venue!=null and venue.text=="Terrain désigné","Calendrier 720p : le terrain est préservé")
 	app._navigate("Bureau")
 	await settle()
 	date=app.find_child("OfficeFixtureDate",true,false) as Label
-	venue=app.find_child("OfficeFixtureVenue",true,false) as Label
-	check(date!=null and date.text.begins_with("13/02/2027") and venue!=null and venue.text=="Terrain désigné","Bureau 720p : date et terrain sont préservés")
+	check(date!=null and date.text.begins_with("13/02/2027"),"Bureau 720p : la date est préservée")
 	await capture("48-pacifique-premier-match-1280x720")
 	app._navigate("Presse")
 	await settle()
@@ -468,7 +474,8 @@ func japan(compact: bool) -> void:
 	await settle()
 	check(app.model.next==null and meta.get("japanPreparation",{}).get("nextDate")=="2026-12-13","Premier match annoncé par le moteur pendant l’attente")
 	await capture(("58" if compact else "55")+"-japon-bureau-"+dimensions)
-	var actions := ["OfficePreparationAction","JapanPreparationAdvance","JapanPreparationDossierAdvance","ImmersiveContinue"]
+	# Bureau C2 : depuis le Bureau, l'avance passe par « Continuer » (la porte « Avant-match » ouvre seulement le dossier).
+	var actions := ["ImmersiveContinue","JapanPreparationAdvance","JapanPreparationDossierAdvance","ImmersiveContinue"]
 	for i in actions.size():
 		match i:
 			1:
@@ -492,11 +499,16 @@ func japan(compact: bool) -> void:
 	check(next is Dictionary and next.get("competitionId")==division and next.get("date")=="2026-12-13","L’avance s’arrête au vrai premier match de la division")
 	if not next is Dictionary: return
 	var date := app.find_child("OfficeFixtureDate",true,false) as Label
-	var venue := app.find_child("OfficeFixtureVenue",true,false) as Label
 	var projection := preload("res://ui/immersive08/projection.gd")
-	# Carte « Jour de match » (#1425) : la date s’affiche en grand « DIM. 13 DÉC. », la date complète est en info-bulle.
-	check(date!=null and date.text=="DIM. 13 DÉC." and date.tooltip_text.begins_with("13/12/2026") and venue!=null and venue.text==projection.fixture_venue(next),"Le Bureau montre la date et le lieu réels à " + dimensions)
+	# Bureau C2 (08/12/2026) : la date réelle est dans le bloc « Prochain adversaire » ; le nom du terrain se lit au Calendrier.
+	check(date!=null and date.text.begins_with("13/12/2026"),"Le Bureau montre la date réelle à " + dimensions)
 	await capture(("60" if compact else "57")+"-japon-premier-match-"+dimensions)
+	app._navigate("Calendrier")
+	await settle()
+	var venue := app.find_child("CompetitionNextVenue",true,false) as Label
+	check(venue!=null and venue.text==projection.fixture_venue(next),"Le Calendrier montre le lieu réel à " + dimensions)
+	app._navigate("Bureau")
+	await settle()
 	if not await edition_action("OfficePreparationAction"): return
 	check(app.route=="Préparation" and app.find_child("JapanPreparationDossierAdvance",true,false)==null,"Le vrai dossier de match a remplacé l’avance")
 	# Calendrier quotidien : le coup d’envoi n’existe que le jour du match.
@@ -577,9 +589,9 @@ func nationale(compact: bool) -> void:
 	check(fixture is Dictionary and fixture.get("date")=="2026-08-21" and fixture.get("kickoffLocal")=="19:30","Le moteur annonce la date et l’heure locales de la première journée")
 	if not fixture is Dictionary: return
 	var date := app.find_child("OfficeFixtureDate",true,false) as Label
-	var venue := app.find_child("OfficeFixtureVenue",true,false) as Label
 	var projection := preload("res://ui/immersive08/projection.gd")
-	check(date!=null and date.text.contains("21/08/2026 · 19:30") and venue!=null and venue.text==projection.fixture_venue(fixture),"Le Bureau affiche l’heure et le terrain projetés à " + dimensions)
+	# Bureau C2 : le terrain n'est plus au Bureau, il est contrôlé juste après au Calendrier (CompetitionNextVenue).
+	check(date!=null and date.text.contains("21/08/2026 · 19:30"),"Le Bureau affiche la date et l’heure projetées à " + dimensions)
 	await capture(("65" if compact else "64")+"-nationale-bureau-"+dimensions)
 	app._navigate("Calendrier")
 	await settle()
@@ -704,9 +716,10 @@ func champ(compact: bool) -> void:
 	var first: Dictionary = app.model.calendar.front()
 	check(app.model.get("next")==null and first.date=="2026-09-19" and first.timezone=="Europe/London" and str(first.scheduleSource).begins_with("rfu-published"),"La préparation précède le vrai premier match publié")
 	# La frise des échéances n'existe plus (30/11) : la carte du Bureau affiche la date et l'heure du premier match publié.
+	# Bureau C2 (08/12/2026) : le bloc « Prochain adversaire » les porte dans « OfficeFixtureDate » (« 19/09/2026 · 15:00 · lieu »).
 	app._navigate("Bureau")
 	await settle()
-	var when := app.find_child("UpcomingWhen", true, false) as Label
+	var when := app.find_child("OfficeFixtureDate", true, false) as Label
 	check(when!=null and when.text.contains("19/09/2026") and when.text.contains(first.kickoffLocal),"La carte du Bureau affiche la date et l’heure du premier match")
 	await capture(("73" if compact else "72")+"-champ-bureau-"+dimensions)
 	# Recrutement, aide de Gabi ouverte (mode grand, bandeau en service) : « Approcher le joueur » reste dégagé.
@@ -894,7 +907,9 @@ func resize_shell() -> void:
 	await settle()
 	var fixture: Control = app.find_child("OfficeFixture",true,false)
 	var journal: Control = app.find_child("OfficeJournal",true,false)
-	check(app.find_child("OfficeRecentScore",true,false)==null,"Les résultats attendent le premier match joué")
+	var score_ecrit := RegEx.create_from_string("^\\d+-\\d+$")
+	var calendrier: Control = app.find_child("OfficeCalendar",true,false)
+	check(calendrier!=null and calendrier.find_children("*","Label",true,false).filter(func(l: Label): return score_ecrit.search(l.text)!=null).is_empty(),"Les résultats attendent le premier match joué")
 	var action: Button = app.find_child("ImmersiveContinue",true,false)
 	var history: Array = app.navigation_controller.history.duplicate(true)
 	for size in [Vector2i(1920,1080),Vector2i(1600,900),Vector2i(1280,720),Vector2i(1440,900),Vector2i(2560,1440)]:
@@ -904,12 +919,16 @@ func resize_shell() -> void:
 		await settle()
 		var screen := Rect2(Vector2.ZERO,Vector2(root.size))
 		check(root.size==size and app.size==Vector2(size),"Fenêtre et canvas natif redimensionnés à "+str(size))
-		check(app.find_child("OfficeFixture",true,false)==fixture and app.navigation_controller.history==history,"Le resize conserve contrôles et navigation à "+str(size))
+		# Bureau C2 (08/12/2026) : le Bureau est recomposé au redimensionnement, ses contrôles sont donc des instances neuves : on les
+		# relit par leur nom, et on vérifie qu'ils existent toujours et que la navigation est intacte.
+		fixture = app.find_child("OfficeFixture",true,false)
+		journal = app.find_child("OfficeJournal",true,false)
+		action = app.find_child("ImmersiveContinue",true,false)
+		check(fixture!=null and journal!=null and action!=null and app.navigation_controller.history==history,"Le resize conserve contrôles et navigation à "+str(size))
+		if fixture==null or journal==null or action==null: continue
 		for control: Control in [fixture,journal,action]:
 			var box := control.get_global_transform()*Rect2(Vector2.ZERO,control.size)
-			# Composition large « Affiche et Gabi » (≥ 1600 px) : la page défile ; seule la largeur doit tenir dans l'écran.
-			var defile: bool = app.find_child("OfficeFixtureBody",true,false) != null and control.name != "ImmersiveContinue"
-			check(screen.grow(1).encloses(box) or (defile and box.position.x >= -1.0 and box.end.x <= screen.end.x + 1.0),"%s entièrement visible à %s" % [control.name,str(size)])
+			check(screen.grow(1).encloses(box),"%s entièrement visible à %s" % [control.name,str(size)])
 		if size in [Vector2i(1280,720),Vector2i(1440,900)]:
 			await capture("06-bureau-redimensionne-%dx%d" % [size.x,size.y])
 	root.size = Vector2i(1440,900)
@@ -971,33 +990,25 @@ func recent_office_results() -> void:
 	root.size = Vector2i(1440,900)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await settle()
+	# Bureau C2 (08/12/2026) : le prochain match est le bloc « Prochain adversaire » (écusson, nom, lien du club, lieu).
 	var card: Control = app.find_child("OfficeFixture",true,false)
-	var band: Control = app.find_child("OfficeFaceAFace",true,false)
-	var next_opponent: Dictionary = fixtures[6].away if fixtures[6].home.id == app.model.club.id else fixtures[6].home
-	# La frise « Prochains matchs » n'existe plus (30/11) : la carte du prochain match montre l'écusson et le nom de l'adversaire.
-	var side := "Home" if fixtures[6].home.id == next_opponent.id else "Away"
-	var next_crest := card.find_child("OfficeNext%sClubCrest" % side,true,false)
-	# Le nom en grand est un Label de la carte ; le lien du nom (bouton transparent posé dessus) porte « Ouvrir · NOM ».
-	var next_name := card.find_child("OfficeNext%sClubName" % side,true,false) as Control
-	var nom_adverse := str(next_opponent.name).to_upper()
-	var nom_ecrit := card.find_children("*","Label",true,false).any(func(label: Label): return label.text.contains(nom_adverse))
-	check(next_crest!=null and next_name!=null and next_name.accessibility_name.contains(nom_adverse) and nom_ecrit,"La carte du prochain match affiche le blason et le nom de l'adversaire")
-	# Maison / bus / drapeau : la pastille de lieu de la carte (une seule rencontre à la fois).
-	var place := card.find_child("OfficeFixtureLocation",true,false)
-	# Le lieu est un libellé (« À DOMICILE ») précédé de son icône (maison, bus, drapeau), frères dans la carte.
-	var icone_lieu := place != null and place.get_index() > 0 and card.get_child(place.get_index() - 2) is Panel and card.get_child(place.get_index() - 1) is TextureRect
-	check(place is Label and not (place as Label).text.strip_edges().is_empty() and icone_lieu,"Le lieu du prochain match est affiché sur la carte")
-	if band != null:
-		var scores := card.find_children("OfficeRecentScore*","Label",true,false)
-		check(scores.size()==5 and scores[scores.size()-1].text=="20-21","Cinq résultats du plus ancien au plus récent, score du club à gauche · "+str(scores.map(func(label: Label): return label.text)))
-		var crests := card.find_children("OfficeRecentClubCrest_*","Control",true,false)
-		var last_opponent: Dictionary = fixtures[5].away if fixtures[5].home.id == app.model.club.id else fixtures[5].home
-		check(crests.size()==5 and crests[crests.size()-1].get_meta("opponent_id")==last_opponent.id,"Les cinq derniers résultats affichent les blasons adverses")
-		var viewport: Control = app.body_scroll
-		viewport.ensure_control_visible(band)
-		await settle()
-		check(viewport.get_global_rect().grow(1).encloses(band.get_global_rect()),"Cinq résultats entièrement visibles à 1440 × 900 une fois amenés à l'écran")
-	check(band!=null,"La bande des résultats apparaît après des matchs joués")
+	var skin := preload("res://ui/game_skin.gd")
+	var next_opponent: Dictionary = other.call(fixtures[6])
+	var next_crest := card.find_child("OfficeOpponentCrest",true,false)
+	var next_name := card.find_child("OfficeScheduledOpponent",true,false) as Label
+	var next_link := card.find_child("OfficeOpponentFileAction",true,false) as Button
+	var nom_adverse: String = skin.club_name(next_opponent)
+	check(next_crest!=null and next_name!=null and next_name.text==nom_adverse and next_link!=null and next_link.accessibility_name==nom_adverse,"Le bloc du prochain match affiche le blason et le nom de l'adversaire")
+	var place := card.find_child("OfficeFixtureDate",true,false) as Label
+	check(place!=null and place.text.ends_with("domicile"),"Le lieu du prochain match est affiché dans le bloc · " + (place.text if place!=null else "absent"))
+	# La bande des cinq résultats n'existe plus : le calendrier du Bureau montre les deux derniers, score du club à gauche.
+	var calendrier: Control = app.find_child("OfficeCalendar",true,false)
+	var score_ecrit := RegEx.create_from_string("^\\d+-\\d+$")
+	var scores: Array = calendrier.find_children("*","Label",true,false).filter(func(l: Label): return score_ecrit.search(l.text)!=null) if calendrier!=null else []
+	check(scores.size()==2 and scores[scores.size()-1].text=="20-21","Les deux derniers résultats du plus ancien au plus récent, score du club à gauche · "+str(scores.map(func(label: Label): return label.text)))
+	var last_row := app.find_child("OfficeCalendrier2",true,false) as Button
+	check(last_row!=null and last_row.accessibility_name.begins_with(skin.club_name(other.call(fixtures[5]))),"La ligne du dernier résultat nomme son adversaire")
+	check(calendrier!=null and app.body_scroll.get_global_rect().grow(1).encloses(calendrier.get_global_rect()),"Résultats entièrement visibles à 1440 × 900 sans défiler")
 	await capture("48-bureau-cinq-resultats-1440x900")
 	app.model = original
 	root.size = Vector2i(2560,1440)
@@ -1248,7 +1259,7 @@ func rich_720_subpages() -> void:
 func navigation_flow() -> void:
 	app._navigate("Bureau")
 	await settle()
-	await click(app.find_child("OfficeTrainingAction",true,false))
+	await click(app.find_child("OfficeTrainingPorte",true,false))
 	await settle()
 	check(app.find_child("ImmersiveTraining",true,false)!=null,"Le dossier d’entraînement du Bureau ouvre sa vraie page")
 	var command_id: int = app.bridge._next_id
@@ -1334,13 +1345,9 @@ func dialogs() -> void:
 	app._navigate("Bureau")
 	await settle()
 	var open_notebook: Button = app.find_child("OpenCoachNotebook",true,false)
-	# Composition large (DA du 19/11/2026) : plus de lien « carnet personnel » (une fenêtre) au Bureau ; le carnet reste ouvrable
-	# par programme (compact, raccourcis) : la recette garde la vérification de l'éditeur.
-	var large: bool = app.find_child("OfficeFixtureBody",true,false)!=null
-	check(open_notebook!=null or large,"Le Bureau donne accès au carnet personnel")
-	if open_notebook==null and large: preload("res://ui/immersive08/office.gd").open_notebook(app)
-	if open_notebook!=null or large:
-		if open_notebook!=null: await click(open_notebook)
+	check(open_notebook!=null,"Le Bureau donne accès au carnet personnel")
+	if open_notebook!=null:
+		await click(open_notebook)
 		await settle()
 		var notebook: AcceptDialog = app.get_node_or_null("CoachNotebook")
 		check(notebook!=null and notebook.visible and notebook.find_child("CoachNoteText",true,false)!=null,
@@ -1598,27 +1605,30 @@ func run() -> void:
 		var bytes := FileAccess.get_file_as_bytes(disk)
 		check(shell.render(app), "Rendu natif du Bureau pris en charge")
 		await settle()
-		for id in ["ImmersiveShell", "ImmersiveSidebar", "ImmersiveTopbar", "OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal"]:
+		for id in ["ImmersiveShell", "ImmersiveSidebar", "ImmersiveTopbar", "OfficeFixture", "OfficeXv", "OfficeGroup", "OfficeStandings", "OfficeJournal"]:
 			check(app.find_child(id, true, false) != null, "Élément réel : " + id)
 		check(app.size.x >= 2500, "2560p exploités sans agrandir un canvas 1600p")
-		for id in ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal"]:
+		for id in ["OfficeFixture", "OfficeXv", "OfficeGroup", "OfficeStandings", "OfficeJournal"]:
 			var tile: Control = app.find_child(id, true, false)
 			if tile == null: continue
 			check(tile.get_global_rect().end.x <= app.size.x + 1, "Tuile dans la largeur : " + id)
 			check(tile.size.x >= 300, "Largeur utile en 1440p : " + id)
-			# La page défile : seuls l'affiche, les priorités et le groupe tiennent dans le premier écran.
-			if id in ["OfficeFixture", "OfficeDecisions", "OfficeGroup"]: check(tile.get_global_rect().end.y <= app.body_scroll.get_global_rect().end.y + 1, "Tuile entièrement visible en 1440p : " + id)
-		# Refonte du 30/11 (accord de Léo via le directeur) : la carte du prochain match porte la photo du stade ; les aperçus
-		# ville / stade de l'ancien Bureau compact ne sont plus affichés.
-		var stadium := app.find_child("OfficeFixturePhoto", true, false) as TextureRect
-		check(stadium != null and stadium.texture != null, "Le Bureau de base affiche la photo du stade sur la carte du prochain match")
-		# Composition du 30/11/2026 (rectangles mesurés dans le vrai jeu à 2560x1440, avant le 1er match : sans bande du bas) :
-		# carte du prochain match pleine largeur, puis trois colonnes (classement ; action à faire et groupe ; courrier et saison).
-		var rects := {"OfficeFixture":Rect2(280,196,2248,330.3), "OfficeStandings":Rect2(280,542.3,740,880),
-			"OfficeDecisions":Rect2(1036,542.3,740,244), "OfficeGroup":Rect2(1036,802.3,740,620),
-			"OfficeJournal":Rect2(1792,542.3,736,378)}
-		if app.coach.bureau_disponible(): rects["GabiBureau"] = Rect2(1792,936.3,736,486)
-		reference_rects(rects)
+			# Le Bureau tient sur une page (30/11) : chaque bloc est entier dans le premier écran.
+			check(tile.get_global_rect().end.y <= app.body_scroll.get_global_rect().end.y + 1, "Tuile entièrement visible en 1440p : " + id)
+		# Composition « C2 Grand terrain » (08/12/2026) : quatre colonnes alignées en haut, dans l'ordre, sans se toucher
+		# (messages ; mon XV ; classement ; prochain adversaire), le XV le plus large, XV et dernière colonne au même pied.
+		var tetes: Array = ["OfficeJournal", "OfficeXv", "OfficeStandings", "OfficeFixture"].map(func(id: String): return app.find_child(id, true, false))
+		var pied := app.find_child("OfficeClub", true, false) as Control
+		check(tetes.all(func(bloc: Variant): return bloc != null) and pied != null, "Les quatre colonnes du Bureau sont présentes")
+		if tetes.all(func(bloc: Variant): return bloc != null) and pied != null:
+			var cadres: Array = tetes.map(func(bloc: Control): return bloc.get_rect())
+			var largeur: float = cadres[0].size.x
+			var parts := [1.08, 1.52, 1.04, .92]
+			for i in 4:
+				check(absf(cadres[i].position.y - cadres[0].position.y) <= 1.5, "Colonnes alignées en haut · %d · %s" % [i, str(cadres[i])])
+				check(absf(cadres[i].size.x / largeur - parts[i] / parts[0]) <= .03, "Largeur de colonne du gabarit C2 · %d · %s" % [i, str(cadres[i])])
+				if i > 0: check(cadres[i].position.x >= cadres[i - 1].end.x, "Colonnes sans chevauchement · %d" % i)
+			check(absf(cadres[1].end.y - pied.get_rect().end.y) <= 4.0, "XV et dernière colonne au même pied · %s / %s" % [str(cadres[1]), str(pied.get_rect())])
 		await capture("01-bureau-2560x1440")
 		app._navigate("Effectif")
 		shell.render(app)
@@ -1786,7 +1796,7 @@ func run() -> void:
 			check(app.find_child("Art_tactics_briefing",true,false)==null and app.find_child("TacticsIdentity",true,false)==null,"Plus de bandeau photo ni de colonne « Identité de jeu »")
 			check(app.find_child("TacticsValidate",true,false)!=null and app.find_child("LineupAutomatic",true,false)!=null,"Valider la feuille et Proposition du staff dans l’en-tête de l’écran")
 			await capture("03-tactique-2560x1440")
-		for pair in [["OfficePreparationAction", "Préparation"], ["OfficeSquadAction", "Effectif"], ["OfficeStandingsAction", "Classements"], ["OfficeCalendarAction", "Calendrier"]]:
+		for pair in [["OfficePreparationAction", "Préparation"], ["OfficeGroupPorte", "Effectif"], ["OfficeStandingsPorte", "Classements"], ["OfficeCalendarPorte", "Calendrier"]]:
 			app._navigate("Bureau")
 			shell.render(app)
 			await settle()

@@ -1,6 +1,6 @@
 extends "res://ui/contextual/apres_match_outils.gd"
 ## Après-match (apres_match.gd), morceau : noms de joueurs liés (fiche, mini-fiche) et mini-fiche d'un joueur adverse.
-## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← apres_match.gd.
+## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← bilan ← classement ← apres_match.gd.
 
 ## Nom d'un joueur : notre effectif = fiche complète au clic ; adversaire = mini-fiche au clic (celle du jeu s'il le connaît,
 ## sinon ce que ce match en dit). Survol du nom = rien ; le (i) à côté du nom ouvre la mini-fiche après 0,5 s.

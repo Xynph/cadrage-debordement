@@ -131,20 +131,9 @@ func _assert_selected_portrait() -> void:
 
 func _visit_office(shot: String) -> void:
 	await _visit("Bureau", "OfficeFixture", "", "")
-	var identity := G.identity(app.model.club)
-	var photos: Dictionary = identity.get("photos", {})
-	var has_territory := false
-	var illustrated := true
-	for info in [["city", "OfficeCityPreview"], ["stadium", "OfficeStadiumPreview"]]:
-		var place: Variant = identity.get(info[0])
-		if (place == null or str(place).strip_edges().is_empty()) and photos.get(info[0], {}).is_empty(): continue
-		has_territory = true
-		var preview := app.root_content.find_child(info[1], true, false) as Control
-		illustrated = illustrated and preview != null and preview.get_child_count() > 0 and _has_visible_texture(preview.get_child(0) as TextureRect)
-	if not has_territory:
-		_assert_art(P.fixture_ground(app.model.meta, "office-hero"))
-	else:
-		_check(illustrated, "Illustrations du territoire du club affichées au Bureau")
+	# Bureau C2 (08/12/2026) : plus d'aperçus ville / stade ni d'affiche illustrée ; reste la photo de fond du Bureau.
+	var fond := app.root_content.find_child("ScreenBackdrop", true, false) as TextureRect
+	_check(_has_visible_texture(fond), "Photo de fond affichée au Bureau")
 	await _capture(shot)
 
 func _visit(route: String, expected: String, art: String, shot: String) -> void:

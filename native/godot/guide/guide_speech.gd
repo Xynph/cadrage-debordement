@@ -160,7 +160,11 @@ func speak(text: String) -> void:
 	requested.emit(text)
 	_system_active = true
 	_speak_system(text, roundi(float(clampi(volume, 0, 100)) * global_volume / 100.0), _active)
+## Son coupé pour le moment (project.godot) : la voix du système, qui ignore le pilote audio muet, se tait aussi.
+static func voix_systeme_permise() -> bool:
+	return not preload("res://audio/sound_preferences.gd").coupe()
 func _speak_system(text: String, gain: int, id: int) -> void:
+	if not voix_systeme_permise(): return
 	DisplayServer.tts_speak(text, voice_id, gain, 1.0, rate, id, true)
 func _stop_system() -> void:
 	DisplayServer.tts_stop()

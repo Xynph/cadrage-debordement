@@ -97,12 +97,6 @@ func essai(route: String, prefixe: String, libelle: String, arrivee: Callable, f
 	check(ok, "%s · %s → %s (route %s)" % [route, prefixe, libelle, app.route])
 	print("REPERES : ", route, " · ", prefixe, " → ", libelle, " : ", "ok" if ok else "ÉCHEC")
 
-func tuile_bureau(legende: String) -> String:
-	for n: Node in app.root_content.find_children("OfficePriorityTile*", "Panel", true, false):
-		var l := n.find_child("TuileLegende", true, false) as Label
-		if l != null and l.text.contains(legende): return str(n.name)
-	return "OfficePriorityTileAbsente"
-
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate(); root.add_child(app)
@@ -115,16 +109,12 @@ func run() -> void:
 	root.mode = Window.MODE_WINDOWED
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	base = app.model.duplicate(true)
-	# Bureau
-	await ecran("Bureau")
-	var blesses := tuile_bureau("BLESS")
-	var contrats := tuile_bureau("CONTRAT")
-	await essai("Bureau", blesses, "Effectif filtré sur les blessés", func(): return app.route == "Effectif" and str(app.management_ui.roster.family) == "Blessés", blesses == "OfficePriorityTileAbsente")
-	await essai("Bureau", contrats, "Effectif › Contrats, fins de saison", func(): return app.route == "Effectif" and int(app.management_ui.roster.get("immersive_tab", 0)) == 2, contrats == "OfficePriorityTileAbsente")
-	await essai("Bureau", "OfficePriorityDeadline1Fond", "l'écran de la priorité", func(): return app.route != "Bureau" or fiche_ouverte())
-	await essai("Bureau", "OfficeJournalBlessure1Fond", "fiche du joueur blessé", func(): return fiche_ouverte() or app.route != "Bureau")
-	await essai("Bureau", "OfficeFatigueActionTexteFond", "composition", func(): return app.route == "Composition", true)
-	await essai("Bureau", "OfficeWatchedActionTexteFond", "Effectif filtré surveillés", func(): return app.route == "Effectif", true)
+	# Bureau C2 (08/12/2026) : infirmerie, fins de contrat, lettre, portes du XV et de l'effectif.
+	await essai("Bureau", "OfficeInfirmerie1", "fiche du joueur blessé", func(): return fiche_ouverte() or app.route != "Bureau")
+	await essai("Bureau", "OfficeClubContrats", "Effectif › Contrats, fins de saison", func(): return app.route == "Effectif" and int(app.management_ui.roster.get("immersive_tab", 0)) == 2)
+	await essai("Bureau", "OfficeJournalMessage1", "la lettre", func(): return app.route != "Bureau" or fiche_ouverte())
+	await essai("Bureau", "OfficeXvPorte", "composition", func(): return app.route == "Composition")
+	await essai("Bureau", "OfficeGroupPorte", "Effectif", func(): return app.route == "Effectif")
 	await essai("Bureau", "GabiLigne_conseil_plus", "composition", func(): return app.route == "Composition", true)
 	# Effectif
 	await essai("Effectif", "RosterGroupAvants", "filtre Avants", func(): return app.route == "Effectif" and str(app.management_ui.roster.family) == "Avants")

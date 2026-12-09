@@ -7,6 +7,7 @@ const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 
 ## Seuil unique : le panneau d’attente n’apparaît qu’au-delà de 0,5 s (sinon simple flash).
 const COMMAND_WAIT_REVEAL_SECONDS := 0.5
+const Semaine = preload("res://ui/semaine_defile.gd")
 const COMMAND_WAIT_MESSAGES := {
 	"new_career": "Création de la carrière…",
 	"import": "Importation de la carrière…",
@@ -21,7 +22,7 @@ const COMMAND_WAIT_MESSAGES := {
 	"begin_match": "Préparation du coup d’envoi…",
 	"delegate": "Simulation de la rencontre…",
 	"finish_round": "Mise à jour de la journée…",
-	"advance_day": "Passage au jour suivant…",
+	"advance_day": "Jour suivant",
 	"preseason_advance": "Avance de l’avant-saison…",
 	"next_season": "Préparation de la nouvelle saison…",
 	"advance_pacific_preparation": "Avance de la préparation…",
@@ -132,7 +133,7 @@ static func command_wait_context(m: Control, command: String) -> Dictionary:
 	for index in maxi(tips.size(), facts.size()):
 		if index < facts.size(): notes.append({"kind":"fact", "title":"Au club", "text":facts[index]})
 		if index < tips.size(): notes.append(tips[index])
-	return {
+	var contexte := {
 		"kicker": COMMAND_WAIT_KICKERS.get(command, "En coulisses"),
 		"date": str(meta.get("calendarToday", "")),
 		"flip": command == "advance_day",
@@ -148,6 +149,12 @@ static func command_wait_context(m: Control, command: String) -> Dictionary:
 		# Vrais chargements longs : photo plein écran de la banque d'images derrière le panneau.
 		"photo": command in ["snapshot", "new_career", "import", "restore_checkpoint", "next_season", "begin_match", "national_play_match"]
 	}
+	# « La semaine qui défile » du passage de jour : jours, numéro de semaine et moral lus dans le modèle.
+	var today := str(meta.get("calendarToday", ""))
+	if command == "advance_day" and Semaine.date_valide(today):
+		contexte["semaine"] = {"jours": Semaine.donnees(m.model, today, Semaine.courriers_du_modele(m.model)),
+			"titre": Semaine.titre(m.model, today), "moral": Semaine.moral(m.model)}
+	return contexte
 
 ## Nom du championnat du club (lu dans le modèle) ; vide si inconnu.
 static func wait_division(m: Control) -> String:

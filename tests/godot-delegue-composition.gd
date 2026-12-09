@@ -27,6 +27,11 @@ func wait_model() -> void:
 	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < until: await process_frame
 	check(not app.waiting and not app.model.is_empty(), "Moteur réel disponible")
 
+## Sous rendu logiciel, une requête du moteur peut tenir la navigation en attente : on attend la condition jusqu'à 30 s.
+func attendre(condition: Callable, secondes: float = 30.0) -> void:
+	var jusque := Time.get_ticks_msec() + int(secondes * 1000)
+	while not condition.call() and Time.get_ticks_msec() < jusque: await process_frame
+
 func settle(frames: int = 24) -> void:
 	await create_timer(.25).timeout
 	for i in frames: await process_frame
@@ -145,7 +150,8 @@ func bulle_et_carnet() -> void:
 	# Règle de Léo (02/12/2026, accord via le directeur) : Gabi signale l'alerte par l'indice du bandeau, jamais par une
 	# bulle ouverte d'elle-même ; elle s'ouvre au clic sur lui.
 	check(not fatigue_bulle() and fatigue_attente(), "Alerte de fatigue en attente du clic (pas de bulle d'elle-même)")
-	var figure: Control = coach._bureau_figure
+	# Bureau C2 (08/12/2026) : plus de Gabi en pied, on clique Gabi dans le bandeau.
+	var figure: Control = app.root_content.find_child("GabiBandeau", true, false)
 	var figure_visible := is_instance_valid(figure) and figure.is_visible_in_tree()
 	check(figure_visible, "Gabi visible au Bureau pour ouvrir l’alerte de fatigue")
 	if figure_visible:
@@ -168,9 +174,9 @@ func bulle_et_carnet() -> void:
 	coach.fermer_bulle(); await settle()
 	# Carnet du Bureau : alerte et conseil avec « Suivre le conseil ».
 	app._navigate("Bureau"); await settle(40)
-	# Alerte en pastille de l'État du groupe (« 3 < 70 % »), noms « sortant → entrant » dans la bulle de Gabi (+ autres changements).
-	var alerte: Label = app.find_child("OfficeFatigueActionTexte", true, false)
-	check(alerte != null and alerte.text.contains("< 70 %"), "Bureau : pastille d'alerte sous 70 %")
+	# Bureau C2 : la fatigue se lit dans le bloc Infirmerie (« nom · 63 % »), noms « sortant → entrant » dans la bulle de Gabi.
+	var alertes: Array = app.find_children("OfficeInfirmerie*", "Button", true, false).filter(func(b: Button): return b.accessibility_name.ends_with(" %") and float(b.accessibility_name.get_slice(" · ", 1).trim_suffix(" %")) < 70.0)
+	check(not alertes.is_empty(), "Bureau : l'infirmerie signale un joueur sous 70 %")
 	# Choix de Léo (02/12) : le carnet n'est plus au Bureau, le même conseil se lit dans la bulle, « sortant → entrant ».
 	# Règle de Léo (02/12, accord via le directeur) : cette bulle s'ouvre au clic sur Gabi, plus d'elle-même.
 	await ouvrir_conseil()
@@ -210,14 +216,14 @@ func suivre() -> void:
 	app.coach.fermer_bulle()
 
 ## Règle de Léo (02/12/2026, accord via le directeur) : plus de bulle fixe au Bureau ; le conseil (noms « sortant →
-## entrant » et « Suivre le conseil ») s'ouvre d'un vrai clic sur Gabi en pied. Un mot daté en attente passe d'abord :
+## entrant » et « Suivre le conseil ») s'ouvre d'un vrai clic sur Gabi dans le bandeau. Un mot daté en attente passe d'abord :
 ## on le referme et on reclique (2 essais).
 func ouvrir_conseil() -> void:
 	var coach: Control = app.coach
 	for essai in 2:
 		coach.fermer_bulle(); await settle(4)
-		var figure: Control = coach._bureau_figure
-		if not is_instance_valid(figure) or not figure.is_visible_in_tree(): check(false, "Gabi en pied au Bureau (clic pour son conseil)"); return
+		var figure: Control = app.root_content.find_child("GabiBandeau", true, false)
+		if not is_instance_valid(figure) or not figure.is_visible_in_tree(): check(false, "Gabi dans le bandeau du Bureau (clic pour son conseil)"); return
 		await clic(figure.get_global_rect().get_center())
 		if coach._bulle.visible and str(coach._contenu.get("titre", "")) == "GABI · MON CONSEIL": return
 	check(false, "Clic sur Gabi au Bureau : sa bulle ouvre le conseil de la semaine (%s)" % str(coach._contenu.get("titre", "")))
@@ -355,10 +361,14 @@ func delegation() -> void:
 	check(await ContextualFlow.prepare_match_day(app, self, check), "Jour de match atteint")
 	app.timer.stop()
 	app._navigate("Match"); await settle(40)
+	await attendre(func() -> bool:
+		var attendu := app.find_child("MatchOpenDelegation", true, false) as Button
+		return not app.waiting and attendu != null and attendu.is_visible_in_tree() and not attendu.disabled)
 	var bouton: Button = app.find_child("MatchOpenDelegation", true, false)
 	check(bouton != null and bouton.is_visible_in_tree() and not bouton.disabled, "Bouton « Déléguer le match » visible avant le coup d'envoi")
 	if bouton == null or bouton.disabled: return
 	bouton.pressed.emit(); await settle(30)
+	await attendre(func() -> bool: return app.find_child("MatchDelegationPage", true, false) != null)
 	# Plus de fenêtre : la délégation est une sous-page de l'avant-match (décision de Léo du 19/11/2026).
 	check(app.get_node_or_null("MatchDelegationDialog") == null, "Aucune fenêtre de délégation")
 	var dialogue: Control = app.find_child("MatchDelegationPage", true, false)

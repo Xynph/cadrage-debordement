@@ -502,7 +502,7 @@ func run() -> void:
 	check(nom_banniere.mouse_filter == Control.MOUSE_FILTER_IGNORE and not souligne.visible, "Bannière : marqueur adverse en texte inerte, sans soulignement")
 	view.regie.bandeau.hide()
 
-	# 5. Échap : pause et menu du match (Reprendre en tête, Réglages, Vitesse, Quitter), voile sous le bandeau.
+	# 5. Échap : pause et barre de pause (choix C du 08/12 : Reprendre doré en tête … Quitter), voile sous le bandeau.
 	if app.model.live.get("paused", false): await command("pause", {"paused": false})
 	# Échap pendant le ralenti d'un essai n'abrège que le ralenti (voulu) : on attend la fin du ralenti avant d'appuyer.
 	await until(func(): return not view.regie.rejeu_en_cours(), 60000)
@@ -516,15 +516,16 @@ func run() -> void:
 		return
 	check(menu != null and menu.visible and app.model.live.paused, "Échap : match en pause et menu du match ouvert")
 	check(app.find_child("ImmersivePauseMenu", true, false) == null and fenetres().is_empty(), "Échap n'ouvre jamais le menu de carrière ni une fenêtre")
-	var noms := ["MatchMenuReprendre", "MatchMenuReglages", "MatchMenuVitesse", "MatchMenuQuitter"]
-	check(noms.all(func(n: String) -> bool: return menu.find_child(n, true, false) != null), "Options du menu : Reprendre, Réglages, Vitesse, Quitter")
+	var noms := ["MatchMenuReprendre", "MatchMenuEquipe", "MatchMenuConsignes", "MatchMenuCris", "MatchMenuVitesse", "MatchMenuReglages", "MatchMenuQuitter"]
+	check(noms.all(func(n: String) -> bool: return menu.find_child(n, true, false) != null), "Barre de pause : Reprendre, Équipe, Consignes, Cris, Vitesse, Réglages, Quitter")
 	# Lot 10 : plus de phrase d'explication ; la minute est une pastille, les raccourcis sont derrière un « ? ».
 	check(menu.find_child("MatchMenuMinute", true, false) != null and menu.find_child("MatchMenuAide", true, false) != null, "Menu du match : pastille de la minute et « ? » des raccourcis")
 	for etiquette in menu.find_children("*", "Label", true, false):
 		var ligne := (etiquette as Label).text
 		check(not ligne.contains("carrière reste fermé") and not ligne.contains("s’applique dès") and not ligne.contains("son, image"), "Menu du match : phrase retirée absente (« %s »)" % ligne)
 	var panneau: Control = view.get("_menu_panneau")
-	check(absf(panneau.size.x - 480.0) <= 2.0, "Panneau de 480 px : " + str(panneau.size))
+	var barre := panneau.get_global_rect()
+	check(Rect2(Vector2.ZERO, view.size).encloses(barre) and barre.end.y >= view.size.y * 0.8 and absf(barre.get_center().x - view.size.x * 0.5) <= 2.0, "Barre de pause centrée en bas de l'écran : " + str(barre))
 	var voile: Control = view.get("_menu_voile")
 	var rangee_haut: Control = view.get("_rangee_haut")
 	check(voile.visible and voile.get_index() > view.score.find_parent("MatchHud").get_parent().get_index() and bandeau.z_index > voile.z_index and rangee_haut.z_index <= voile.z_index, "Voile sur le jeu, l'entracte et les commandes ; seul le bandeau du score passe au-dessus")
@@ -577,12 +578,12 @@ func run() -> void:
 	await settle(2)
 	var indice: Control = view.get("indice_menu")
 	check(angles_droits(menu).is_empty() and angles_droits(view.play).is_empty() and angles_droits(indice).is_empty(), "Menu, Pause, rappel Échap : aucun aplat à angles droits : " + str(angles_droits(menu) + angles_droits(view.play) + angles_droits(indice)))
-	check(rayon(panneau, "panel") == Charte.RAYON_PANNEAU and rayon(view.play, "normal") >= Charte.RAYON_PILULE and rayon(indice, "normal") >= Charte.RAYON_PILULE and rayon(view.play.get_node("Touche"), "panel") == Charte.RAYON_PETIT, "Menu en panneau 18, Pause et rappel en pilule, puce de touche en case 6")
+	check(int(panneau.get_theme_stylebox("panel").get("rayon")) == Charte.RAYON_PANNEAU and rayon(view.play, "normal") >= Charte.RAYON_PILULE and rayon(indice, "normal") >= Charte.RAYON_PILULE and rayon(view.play.get_node("Touche"), "panel") == Charte.RAYON_PETIT, "Barre en panneau satiné 18, Pause et rappel en pilule, puce de touche en case 6")
 	var focus_pause := view.play.get_theme_stylebox("focus") as StyleBoxFlat
 	check(focus_pause != null and dore(focus_pause.border_color) and focus_pause.border_width_left == 2 and focus_pause.border_width_bottom == 2, "Focus de Pause : anneau doré de 2 px")
-	check(aplats_or(menu).is_empty(), "Menu du match : aucun aplat doré : " + str(aplats_or(menu)))
-	var droite_quitter: Label = menu.find_child("MatchMenuQuitter", true, false).find_child("Droite", true, false) as Label
-	check(droite_quitter != null and droite_quitter.text.to_lower().contains("ferme le jeu"), "Quitter le match : dit qu'il ferme le jeu")
+	check(aplats_or(menu).size() == 1 and aplats_or(menu)[0] == "MatchMenuReprendre", "Barre de pause : un seul aplat doré, Reprendre : " + str(aplats_or(menu)))
+	var quitter_bouton := menu.find_child("MatchMenuQuitter", true, false) as Button
+	check(quitter_bouton != null and quitter_bouton.tooltip_text.to_lower().contains("ferme le jeu"), "Quitter le match : dit qu'il ferme le jeu")
 	var clic_voile := InputEventMouseButton.new()
 	clic_voile.button_index = MOUSE_BUTTON_LEFT
 	clic_voile.pressed = true

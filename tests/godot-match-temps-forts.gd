@@ -45,6 +45,15 @@ func check(value: bool, message: String) -> void:
 		failures.append(message)
 		printerr("FAIL: " + message)
 
+## État qui explique une pause manquante : moteur, file de commandes, demandes mémorisées de l'écran, régie, bandeau.
+func diagnostic_pause(view: Control) -> String:
+	var regie = view.get("regie")
+	var etat: Dictionary = view._etat_bandeau()
+	return JSON.stringify({"paused": app.model.live.get("paused"), "waiting": app.waiting, "last": app.last_command, "file": str(app.queued_action.get("command", "")),
+		"voulue": view.get("_pause_voulue"), "apres": view.get("_reprendre_apres"), "en_route": view.get("_reprise_en_route"),
+		"regie": regie.etat if regie != null else -1, "gel": regie.gel if regie != null else null, "pause_manager": regie.pause_manager if regie != null else null,
+		"image_seule": regie.image_seule() if regie != null else null, "bandeau": etat, "atBreak": app.model.live.get("atBreak"), "arret": regie != null and not regie.arret.is_empty(), "fenetre": view.fenetre_ouverte()})
+
 func settle(frames: int = 8) -> void:
 	for i in frames: await process_frame
 
@@ -834,9 +843,14 @@ func interval(view: Control) -> void:
 	var passer_vu := false
 	var debut := Time.get_ticks_msec()
 	var depart_tf: int = regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size()
-	while regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size() < depart_tf + 2 and Time.get_ticks_msec() - debut < 240000:
+	# Deux temps forts de plus ET trois heures « m:ss » vues en 2D : l'écart entre deux temps forts dépend du match joué
+	# (le moteur décide quand ils partent, parfois à quelques images l'un de l'autre), l'horloge est observée jusqu'à ce
+	# qu'elle ait eu le temps de défiler (butée inchangée : 240 s).
+	var roulantes_vues := 0
+	while (regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size() < depart_tf + 2 or roulantes_vues < 3) and Time.get_ticks_msec() - debut < 240000:
 		await process_frame
 		if regie.etat != regie.JEU:
+			if ":" in view.clock.text and not horloges.has(view.clock.text): roulantes_vues += 1
 			horloges[view.clock.text] = true
 			if between.find_children("*", "Button", true, false).any(func(b: Button): return b.is_visible_in_tree() and ("Passer" in b.text or "Skip" in b.name)): passer_vu = true
 	var attendu: float = (Time.get_ticks_msec() - debut) / 1000.0
@@ -1797,7 +1811,10 @@ func terrain2d(view: Control) -> void:
 		var panneau: Control = hote.find_child("MatchFenetreJoueurPanneau", true, false) if hote != null else null
 		check(between.get("fiche_match") == null and panneau != null and str(panneau.get_meta("player_id", "")) == str(lineup[2].id), "Nom du 3 : sa petite fenêtre s'ouvre par-dessus l'entracte")
 		# La fenêtre de la carte (juste avant) a relancé le match en se fermant : la pause revient avec la commande du jeu.
-		check(await until(func(): return bool(app.model.live.get("paused", false)), 10000), "Fenêtre ouverte : le match est en pause")
+		# La pause part derrière la minute en route (file du jeu) : sur un exécuteur lent, cette minute peut durer plus de 10 s ;
+		# l'exigence reste la même (fenêtre ouverte = match en pause), seule l'attente de la réponse du moteur est élargie.
+		var en_pause := await until(func(): return bool(app.model.live.get("paused", false)), 40000)
+		check(en_pause, "Fenêtre ouverte : le match est en pause" + ("" if en_pause else " · " + diagnostic_pause(view)))
 		var echap := InputEventKey.new()
 		echap.keycode = KEY_ESCAPE
 		echap.pressed = true

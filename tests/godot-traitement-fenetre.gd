@@ -1,7 +1,7 @@
 extends SceneTree
 ## Fenêtre TRAITEMENT de « Continuer » (« horloge et fil en direct », maquette B choisie par Léo le 07/12/2026) dans le vrai
-## jeu, worker réel, carrière Monde au 13/07/2026 : fenêtre posée sur l'écran pendant l'avance avec ses 4 zones (horloge,
-## 14 jours, prochain match, fil par jour), courriers avec leur heure, « Arrêter » et Espace (la fenêtre reste), croix =
+## jeu, worker réel, carrière Monde au 13/07/2026 : fenêtre posée sur l'écran pendant l'avance avec ses 4 zones (en-tête
+## avec l'heure, semaine de 7 jours — option C du 08/12 —, prochain match, fil par jour), courriers avec leur heure, « Arrêter » et Espace (la fenêtre reste), croix =
 ## fenêtre fermée + barre en TRAITEMENT + arrêt au plus tôt (aucune journée après la fermeture), filtres, lignes
 ## cliquables, mode calme.
 ## CD_TRAITEMENT_CAPTURES=<dossier> : captures de la fenêtre en 1280×720, 1920×1080 et 2560×1440 (rendu fenêtré requis).
@@ -207,14 +207,25 @@ func run() -> void:
 	check(n(carte, "ContinueProgressKicker") != null and (n(carte, "ContinueProgressKicker") as Label).text == "TRAITEMENT", "Titre TRAITEMENT")
 	var croix := n(carte, "ContinueProgressStop") as Button
 	check(croix != null and croix.is_visible_in_tree() and croix.text == "✕", "Croix de fermeture")
-	for zone: String in ["ContinueProgressSheet", "ContinueProgressMessages", "ContinueProgressClock", "ContinueProgressCalendar"]:
+	for zone: String in ["ContinueProgressSheet", "ContinueProgressMessages", "ContinueProgressHead", "ContinueProgressCalendar", "ContinueProgressCalendarLink", "ContinueProgressInboxLink", "ContinueProgressRange"]:
 		var z := n(carte, zone)
 		check(z != null and z.is_visible_in_tree() and r.grow(1.0).encloses(z.get_global_rect()), "Zone présente dans la fenêtre : " + zone)
 	verifier_affiche(fenetre, "1920", 0.0)
 	var grille := n(carte, "ContinueProgressCalendarGrid") as GridContainer
 	var cases := grille.get_children().filter(func(c): return str(c.name).begins_with("ContinueProgressDay_")) if grille != null else []
-	check(grille != null and grille.columns == 7 and cases.size() == 14, "Calendrier : 2 lignes de 7 jours (%d)" % cases.size())
-	check(n(grille, "ContinueProgressMatch") != null or n(grille, "ContinueProgressSession") != null, "Calendrier : séances ou match")
+	check(grille != null and grille.columns == 7 and cases.size() == 7, "Calendrier : la semaine, 7 jours (%d)" % cases.size())
+	check((n(carte, "ContinueProgressWeek") as Label).text == "SEMAINE %d" % (int(app.model.meta.get("week", 0)) + 1), "Semaine du modèle en tête (%s)" % (n(carte, "ContinueProgressWeek") as Label).text)
+	var gabi_chip := n(carte, "ContinueProgressGabiText") as Label
+	check(not app.model.meta.has("morale") or (gabi_chip != null and gabi_chip.text == "GABI · MORAL DU GROUPE %d" % int(app.model.meta.morale)), "Chiffre de Gabi : moral du modèle")
+	# La semaine montrée dit le programme du club : séance, match, amical ou repos sur chaque jour. Une semaine creuse
+	# (20/07 : aucune séance avant l’été) se lit en « Repos » ; dès qu'une séance du modèle tombe dans la semaine sans
+	# match ni amical, sa pastille est là.
+	var dim: String = fenetre._shift(fenetre._grille_lundi, 6)
+	var planning: Dictionary = app.model.get("calendarPlanning", {}) if app.model.get("calendarPlanning") is Dictionary else {}
+	var seances_semaine: Array = (planning.get("sessions", []) as Array).filter(func(s: Variant) -> bool: return s is Dictionary and str(s.get("date", "")) >= fenetre._grille_lundi and str(s.get("date", "")) <= dim)
+	var genres := ["Match", "Friendly", "Session", "Rest"].filter(func(g: String) -> bool: return n(grille, "ContinueProgress" + g) != null)
+	check(not genres.is_empty(), "Calendrier : séances, match ou repos sur la semaine (%s)" % str(genres))
+	check(seances_semaine.is_empty() or "Session" in genres or "Match" in genres or "Friendly" in genres, "Calendrier : les %d séances de la semaine sont montrées (%s)" % [seances_semaine.size(), str(genres)])
 	verifier_horloge(fenetre, "Départ")
 	var arreter := n(carte, "ContinueProgressHalt") as Button
 	check(arreter != null and arreter.is_visible_in_tree() and (n(arreter, "ContinueProgressHaltText") as Label).text == "Arrêter" and (n(arreter, "ContinueProgressHaltKey") as Label).is_visible_in_tree(), "Bouton « Arrêter » avec sa touche Espace")
@@ -342,17 +353,20 @@ func run() -> void:
 	await arreter_et_fil(OS.get_environment("CD_TRAITEMENT_CAPTURES"))
 	finish()
 
-## Horloge : jour, date et mois du jour atteint ; heure = celle de la barre du haut (même présentation).
+## Horloge : jour atteint éclairé dans la semaine, mois en tête ; heure = celle de la barre du haut (même présentation).
 func verifier_horloge(fenetre: Control, quand: String) -> void:
 	var p: Dictionary = fenetre._parts(fenetre._today)
-	var num := n(fenetre.card, "ContinueProgressClockDay") as Label
-	var jour := n(fenetre.card, "ContinueProgressClockWeekday") as Label
+	var case := n(fenetre.card, "ContinueProgressDay_" + str(fenetre._today))
+	var num: Label = n(case, "ContinueProgressDayNumber") as Label if case != null else null
+	var jour: Label = n(case, "ContinueProgressDayName") as Label if case != null else null
 	var mois := n(fenetre.card, "ContinueProgressClockMonth") as Label
-	check(num != null and num.is_visible_in_tree() and num.text == str(p.get("day", "?")), "%s : grande date du jour dans l'horloge (%s)" % [quand, num.text if num != null else "absent"])
-	check(jour != null and not jour.text.is_empty() and mois != null and not mois.text.is_empty(), "%s : jour et mois dans l'horloge" % quand)
+	var barre_jour := n(fenetre.card, "ContinueProgressBar")
+	check(num != null and num.is_visible_in_tree() and num.text == str(p.get("day", "?")) and bool(case.get_meta("courant", false)), "%s : jour atteint éclairé dans la semaine (%s)" % [quand, num.text if num != null else "absent"])
+	check(barre_jour != null and case != null and case.is_ancestor_of(barre_jour), "%s : barre sur le jour en cours" % quand)
+	check(jour != null and not jour.text.is_empty() and mois != null and not mois.text.is_empty(), "%s : jour et mois affichés" % quand)
 	var heure := n(fenetre.card, "ContinueProgressClockHour") as Label
 	var barre := app.find_child("BarreHeure", true, false) as Label
-	check(heure != null and RegEx.create_from_string("^\\d\\d:\\d\\d$").search(heure.text) != null, "%s : heure dans l'horloge (%s)" % [quand, heure.text if heure != null else "absent"])
+	check(heure != null and RegEx.create_from_string("^\\d\\d:\\d\\d$").search(heure.text) != null, "%s : heure dans la fenêtre (%s)" % [quand, heure.text if heure != null else "absent"])
 	if not fenetre.running and barre != null: check(heure.text == barre.text, "%s : même heure que la barre du haut (%s / %s)" % [quand, heure.text, barre.text])
 
 func lignes_fil(carte: Control) -> Array:
@@ -739,8 +753,8 @@ func verifier_affiche(fenetre: Control, quand: String, mini: float) -> void:
 	var delai := n(sheet, "ContinueProgressNextWhen") as Label
 	check(delai != null and RegEx.create_from_string("^(J-\\d+|Jour J)$").search(delai.text) != null, "%s : délai du match (%s)" % [quand, delai.text if delai != null else "absent"])
 
-## Fenêtre imagée : visage ou pictogramme sur chaque ligne du fil, trophée sur chaque pastille de match des 14 jours (et
-## pastille du prochain match s'il tombe dans ces deux semaines).
+## Fenêtre imagée : visage ou pictogramme sur chaque ligne du fil, trophée sur chaque pastille de match de la semaine (et
+## pastille du prochain match s'il tombe dans cette semaine).
 func verifier_images(fenetre: Control, quand: String) -> void:
 	var carte: Control = fenetre.card
 	var liste := n(carte, "ContinueProgressMessagesList")
@@ -764,8 +778,8 @@ func verifier_images(fenetre: Control, quand: String) -> void:
 		check(b != null and b.is_visible_in_tree() and b.texture != null and str(puce.get_meta("icone", "")) == "trophy", "%s : trophée sur la pastille de match" % quand)
 	var f: Dictionary = fenetre._prochain_match()
 	var d := str(f.get("date", "")).left(10)
-	if not d.is_empty() and d >= fenetre._grille_lundi and d <= fenetre._shift(fenetre._grille_lundi, 13):
-		check(not puces.is_empty(), "%s : pastille du prochain match dans les 14 jours (%s)" % [quand, d])
+	if not d.is_empty() and d >= fenetre._grille_lundi and d <= fenetre._shift(fenetre._grille_lundi, 6):
+		check(not puces.is_empty(), "%s : pastille du prochain match dans la semaine (%s)" % [quand, d])
 
 ## Fin de parcours : Continuer jusqu'à deux semaines du prochain match, puis une avance réelle pendant laquelle la fenêtre
 ## est vérifiée (barre en TRAITEMENT, nom du prochain match, horloge) et capturée en 1280, 1920 et 2560.

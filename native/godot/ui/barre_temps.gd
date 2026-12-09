@@ -156,6 +156,11 @@ static func jour_de_date(date: String) -> String:
 ## Prochain match du club : {adversaire, delai} ; {} sans match à venir. Même source que le compte à rebours.
 ## `aujourd_hui` : date atteinte par une tranche d'avance (le modèle, lui, reste au jour de départ jusqu'à l'arrêt).
 static func prochain(model: Dictionary, aujourd_hui: String = "") -> Dictionary:
+	# Dernier jour des transferts (maquette C, 08/12/2026) : la 2e ligne le dit ce jour-là.
+	var calendrier: Variant = model.get("mutations")
+	var dj: Variant = calendrier.get("dernierJour") if calendrier is Dictionary else null
+	if dj is Dictionary and str(dj.get("etat", "")) == "dernier-jour" and typeof(dj.get("restants")) in [TYPE_INT, TYPE_FLOAT] and int(dj.restants) == 0 and (aujourd_hui.length() < 10 or aujourd_hui.left(10) == str(dj.get("today", ""))):
+		return {"adversaire": "", "sigle": "", "delai": "Dernier jour des transferts"}
 	var suite := Rebours.prochain(model)
 	if suite.is_empty(): return {}
 	var jours := int(suite.jours)

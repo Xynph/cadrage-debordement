@@ -14,7 +14,7 @@ try {
   const resultat = spawnSync(godot, ['--headless', '--audio-driver', 'Dummy', '--path',
     path.resolve(__dirname, '../native/godot'), '--script', path.join(__dirname, 'godot-match-robustesse.gd')], {
     encoding: 'utf8', windowsHide: true, timeout: 240000,
-    env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath,
+    env: { ...process.env, CD_GODOT_SEED: '777', CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath,
       CD_GODOT_DATA_DIR: profil, CD_MATCH_TEMPS_FORTS: '1', CD_MATCH_TEMPS_FORTS_NIVEAU: 'aucun',
       CD_MATCH_TEMPS_FORTS_HORLOGE: 'eclair', CD_MATCH_TEMPS_FORTS_VITESSE: '4' },
   });

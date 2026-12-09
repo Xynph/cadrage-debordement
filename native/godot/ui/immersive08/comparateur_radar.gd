@@ -3,15 +3,13 @@ extends RefCounted
 ## radar à 8 axes rugby en deux couleurs (turquoise ● pour le premier, orange ■ pour le second : la forme du repère
 ## double toujours la couleur). Chaque axe est la moyenne d'attributs existants du moteur (attributesV2, 36 clés,
 ## chacune dans un seul axe), rien de nouveau n'est calculé par le moteur.
-## Grand radar entre deux colonnes de synthèse (note au poste principal en lettre du staff E- à S+, jamais de chiffre ni
-## d'étoiles : décisions de Léo des 23 et 24/11/2026) ; clic sur un axe ou sur le point fort / faible = petite fenêtre visuelle des attributs de
-## l'axe en barres miroir.
+## Toile au centre de l'écran, entre les colonnes de comparateur_colonnes.gd (maquette A du 07/12/2026) ; clic sur un
+## axe = petite fenêtre visuelle des attributs de l'axe en barres miroir. Valeur inconnue : « — », jamais « ? ».
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
-const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Attributs = preload("res://ui/player_attributes.gd")
 const Base = preload("res://ui/immersive08/recruitment_comparison.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
@@ -100,7 +98,7 @@ static func lettre_poste(app: Control, joueur: Dictionary) -> Dictionary:
 	return Notation.lettre_poste(app.model, joueur, numero, bool(joueur.get("__own", false)))
 
 static func _texte(v: Variant) -> String:
-	return str(int(v)) if v != null else "?"
+	return str(int(v)) if v != null else "—"
 
 ## 0 ou 1 si un joueur a strictement plus, -1 sinon.
 static func _meilleur(a: Variant, b: Variant) -> int:
@@ -158,17 +156,9 @@ static func _series(joueurs: Array) -> Array:
 		series.append({"rang": i, "couleur": COULEURS[i], "valeurs": axes(joueurs[i])})
 	return series
 
-## Bandeau de couleur sous l'en-tête de chaque joueur (repère du radar).
-static func liseres(page: Control, joueurs: Array, xs: Array, largeur: float, y: float) -> void:
-	for i in mini(2, joueurs.size()):
-		if (joueurs[i] as Dictionary).is_empty(): continue
-		var bande := D.rect(page, Rect2(float(xs[i]), y, largeur, 6), COULEURS[i], 3)
-		bande.name = "RadarLisere" + str(i)
-		D.text(page, float(xs[i]) + largeur - 4, y - 12, MARQUES[i], 26, COULEURS[i], 800, 40, HORIZONTAL_ALIGNMENT_RIGHT)
-
-static func construire(app: Control, page: Control, joueurs: Array, y0: float) -> void:
-	var centre := Vector2(1124, y0 + 470)
-	var rayon := 318.0
+## Toile au centre de l'écran (maquette A du 07/12/2026) : centre et rayon en unités du gabarit ; libellés des axes de
+## côté larges de `largeur_axe` pour tenir entre les deux colonnes.
+static func construire(_app: Control, page: Control, joueurs: Array, centre: Vector2, rayon: float, largeur_axe: float = 210.0) -> void:
 	radar(page, centre, rayon, _series(joueurs), -1, "RadarDessin")
 	for i in AXES.size():
 		var d := _direction(i)
@@ -183,7 +173,7 @@ static func construire(app: Control, page: Control, joueurs: Array, y0: float) -
 		bouton.accessibility_name = str(AXES[i][0])
 		Kit.styler_ligne(bouton, Color.TRANSPARENT)
 		page.add_child(bouton)
-		var largeur := 210.0
+		var largeur := 210.0 if absf(d.x) <= .3 else largeur_axe
 		var x := ancre.x - largeur / 2.0
 		if d.x > .3: x = ancre.x - 20.0
 		elif d.x < -.3: x = ancre.x - largeur + 20.0
@@ -215,81 +205,6 @@ static func construire(app: Control, page: Control, joueurs: Array, y0: float) -
 			chiffre.add_theme_font_override("font", C.EXTRA_BOLD)
 			chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			depart += largeurs[k] + 18.0
-	for k in mini(2, joueurs.size()):
-		_colonne_synthese(app, page, joueurs, k, Rect2(0.0 if k == 0 else 1728.0, y0 + 24, 520, 860))
-
-## Colonne de synthèse d'un joueur (grammaire de l'Effectif : libellé gris, chiffre coloré, ▲ au meilleur).
-static func _colonne_synthese(app: Control, page: Control, joueurs: Array, k: int, zone: Rect2) -> void:
-	var joueur: Dictionary = joueurs[k]
-	if joueur.is_empty(): return
-	var autre: Dictionary = joueurs[1 - k] if joueurs.size() > 1 else {}
-	var panneau := Panel.new()
-	panneau.name = "RadarSynthese" + str(k)
-	panneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panneau.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.NOIR_PANNEAU, Charte.RAYON_PANNEAU))
-	page.add_child(panneau)
-	D.place(panneau, zone)
-	var droite := k == 1
-	var marge := 28.0
-	var t := Kit.titre(panneau, marge, 50, MARQUES[k] + "  " + Kit.casse(str(joueur.get("name", "")), true).to_upper(), 26, zone.size.x - 2 * marge)
-	t.add_theme_color_override("font_color", COULEURS[k])
-	if droite: t.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var lignes: Array = []
-	var propre := bool(joueur.get("__own", false))
-	# Niveau, Potentiel et Au poste : lettres du staff en pastille, ▲ comparé sur les lettres MONTRÉES (aucun chiffre,
-	# aucune fuite de la valeur cachée en mode fourchette).
-	var propre_autre := bool(autre.get("__own", false)) if not autre.is_empty() else false
-	var l_niv := Notation.lettre_champ(joueur, "rating", propre, app.model)
-	var l_pot := Notation.lettre_champ(joueur, "potential", propre, app.model)
-	var l_poste := lettre_poste(app, joueur)
-	var rang := func(l: Dictionary) -> Variant: return Notation.rang_lettre(l) if Notation.rang_lettre(l) >= 0.0 else null
-	var sans := autre.is_empty()
-	lignes.append(["Niveau", "", rang.call(l_niv), null if sans else rang.call(Notation.lettre_champ(autre, "rating", propre_autre, app.model)), true, l_niv])
-	lignes.append(["Potentiel", "", rang.call(l_pot), null if sans else rang.call(Notation.lettre_champ(autre, "potential", propre_autre, app.model)), true, l_pot])
-	var forme: Variant = Commune.condition(joueur)
-	lignes.append(["Condition", "%d %%" % roundi(float(forme)) if forme != null else "—", forme, Commune.condition(autre) if not autre.is_empty() else null, true, null])
-	lignes.append(["Au poste", "", rang.call(l_poste), null if sans else rang.call(lettre_poste(app, autre)), true, l_poste])
-	lignes.append(["Âge", G.n(joueur.get("age", "—")) + " ans", null, null, false, null])
-	lignes.append(["Contrat", Commune.echeance(app, joueur), null, null, false, null])
-	var valeurs := axes(joueur)
-	var meilleur := -1
-	for i in valeurs.size():
-		if valeurs[i] != null and (meilleur < 0 or float(valeurs[i]) > float(valeurs[meilleur])): meilleur = i
-	var faible := -1
-	for i in valeurs.size():
-		if valeurs[i] != null and (faible < 0 or float(valeurs[i]) < float(valeurs[faible])): faible = i
-	var y := 96.0
-	for ligne: Array in lignes:
-		D.line(panneau, Vector2(marge, y + 50), Vector2(zone.size.x - marge, y + 50), Color(Charte.FILET, .8))
-		var mieux: bool = bool(ligne[4]) and Base.numeric(ligne[2]) and Base.numeric(ligne[3]) and float(ligne[2]) > float(ligne[3])
-		var couleur: Color = Charte.IVOIRE
-		if str(ligne[0]) == "Condition" and Base.numeric(ligne[2]): couleur = Charte.CONDITION
-		D.text(panneau, zone.size.x - marge if droite else marge, y + 34, str(ligne[0]), 19, Charte.IVOIRE_2, 500, 200, HORIZONTAL_ALIGNMENT_RIGHT if droite else HORIZONTAL_ALIGNMENT_LEFT, true)
-		var valeur := D.text(panneau, marge if droite else zone.size.x - marge, y + 36, (("▲ " if mieux else "") + str(ligne[1])) if droite else (str(ligne[1]) + (" ▲" if mieux else "")), 26, couleur, 800, zone.size.x - 2 * marge - 210, HORIZONTAL_ALIGNMENT_LEFT if droite else HORIZONTAL_ALIGNMENT_RIGHT)
-		valeur.name = "RadarSynthese%d_%s" % [k, str(ligne[0]).replace(" ", "")]
-		if droite: valeur.position.x = C.px(marge)
-		valeur.add_theme_font_override("font", C.EXTRA_BOLD)
-		if ligne[5] is Dictionary:
-			var lettre: Dictionary = ligne[5]
-			valeur.add_theme_color_override("font_color", Charte.GAIN)
-			var taille := 40.0
-			var w := Notation.largeur_note(lettre, taille)
-			var decale := 34.0 if mieux else 0.0
-			Notation.pastille_note(panneau, marge + decale if droite else zone.size.x - marge - decale - w, y + 26, lettre, taille, "RadarSynthese%d_%sLettre" % [k, str(ligne[0]).replace(" ", "")])
-			if str(ligne[0]) == "Au poste":
-				# Emplacement réservé au futur mot de familiarité au poste (système en préparation) : vide pour l'instant.
-				var familiarite := D.text(panneau, zone.size.x - marge - 96 if droite else marge + 96, y + 34, "", 19, Charte.IVOIRE_2, 600, 160, HORIZONTAL_ALIGNMENT_RIGHT if droite else HORIZONTAL_ALIGNMENT_LEFT, true)
-				familiarite.name = "RadarFamiliarite%d" % k
-		y += 60.0
-	y += 26.0
-	for paire: Array in [["Point fort", meilleur, Charte.GAIN, "▲"], ["Point faible", faible, Charte.PERTE, "▼"]]:
-		if int(paire[1]) < 0: continue
-		D.text(panneau, zone.size.x - marge if droite else marge, y + 34, str(paire[0]), 19, Charte.IVOIRE_2, 500, 200, HORIZONTAL_ALIGNMENT_RIGHT if droite else HORIZONTAL_ALIGNMENT_LEFT, true)
-		var texte := "%s %s %s" % [str(paire[3]), str(AXES[int(paire[1])][0]), texte_valeur(valeurs[int(paire[1])], plage_axe(joueur, int(paire[1])))]
-		var lien := Kit.lien(panneau, Rect2(marge if droite else zone.size.x - marge - 300, y + 4, 300, 44), texte, func(): fenetre_axe(page, joueurs, int(paire[1]), null), "RadarSynthese%d_%s" % [k, str(paire[0]).replace(" ", "")], 22, false)
-		lien.add_theme_color_override("font_color", paire[2])
-		lien.alignment = HORIZONTAL_ALIGNMENT_LEFT if droite else HORIZONTAL_ALIGNMENT_RIGHT
-		y += 60.0
 
 ## Petite fenêtre visuelle d'un axe : un attribut par ligne, barres miroir aux couleurs des deux joueurs.
 static func fenetre_axe(page: Control, joueurs: Array, i: int, retour: Control) -> void:
