@@ -101,7 +101,7 @@ func run() -> void:
 
 ## Aucune couleur écrite en dur dans les deux écrans : tout vient de la charte.
 func sources() -> void:
-	for path: String in ["res://ui/command_wait_overlay.gd", "res://ui/continue_progress.gd"]:
+	for path: String in ["res://ui/command_wait_overlay.gd", "res://ui/continue_progress.gd", "res://ui/semaine_defile.gd"]:
 		var text := FileAccess.get_file_as_string(path)
 		var hard := RegEx.create_from_string("Color\\(\\s*\"|Color\\(\\s*-?[0-9]|Color\\.[A-Z]+[^_a-z]")
 		var hits := hard.search_all(text).filter(func(m: RegExMatch) -> bool: return not m.get_string().begins_with("Color.WHITE"))
@@ -126,8 +126,12 @@ func synthetic() -> void:
 	await settle()
 	var frame: Control = panel.get_node("CommandWaitFrame")
 	check(not panel.stage_mode() and panel.panel_visible(), "Court : panneau sur le bureau")
-	var ratio := frame.size.x / panel.size.x
-	check(ratio > 0.36 and ratio < 0.44, "Court : ≈ 40 %% de la largeur (%.2f)" % ratio)
+	var ratio := frame.size.x * frame.scale.x / panel.size.x
+	check(panel.week_mode() and ratio > 0.55 and ratio < 0.85, "Passage de jour : la semaine sur l'écran (%.2f)" % ratio)
+	check(panel.get_node("CommandWaitFrame/CommandWaitKicker").text == "SEMAINE DU 16 NOV.", "Semaine : titre sans numéro inventé (%s)" % panel.get_node("CommandWaitFrame/CommandWaitKicker").text)
+	check(panel.get_node("CommandWaitFrame/CommandWaitDetail").text == "mar. 17 → mer. 18", "Semaine : jour → lendemain (%s)" % panel.get_node("CommandWaitFrame/CommandWaitDetail").text)
+	check(not panel.get_node("CommandWaitFrame/CommandWaitNote").visible, "Semaine : aucune phrase de conseil")
+	check(panel.find_child("CommandWaitGabiChip", true, false) == null, "Semaine : sans moral connu, pas de chiffre de Gabi")
 	check(not panel.get_node("CommandWaitFrame/CommandWaitStop").visible, "Court : pas d'« Arrêter » avant 20 s")
 	check(not panel.get_node("CommandWaitFrame/CommandWaitLong").visible, "Court : pas de « Plus long que prévu » avant 20 s")
 	panel._since_ms -= 21000
@@ -150,6 +154,8 @@ func synthetic() -> void:
 	check(gold_count(panel) == 0, "Panneau : aucun or")
 	check(windows().is_empty(), "Panneau : aucune fenêtre")
 	panel.get_parent().queue_free()
+
+	semaine_donnees()
 
 	# 2. Le stade, puis le terrain.
 	var notes := [{"kind": "fact", "title": "Au club", "text": "Première anecdote réelle."}, {"kind": "tip", "title": "Le conseil de Gabi", "text": "Seconde anecdote réelle."}]
@@ -206,8 +212,13 @@ func synthetic() -> void:
 	check(absf(ring.bar.value - 0.5) < 0.01, "Continuer : 2 jours sur 4 = 50 %% (%.2f)" % ring.bar.value)
 	check(not ring.detail.visible, "Continuer : plus de ligne « Arrêt prévu » (%s)" % ring.detail.text)
 	check(ring.stop_button.visible and not ring.stop_button.disabled, "Continuer : croix présente")
-	# Maquette B (07/12) : un seul aplat doré cliquable, « Arrêter » (l'action principale de la fenêtre).
-	check(gold_clickable(ring) == 1 and gold_on(ring.halt_button), "Continuer : seul « Arrêter » est un contrôle cliquable doré (%d)" % gold_clickable(ring))
+	# Maquette C (08/12) : « Arrêter » en contour rouge, aucun contrôle cliquable doré ; liens Calendrier et Réception.
+	var contour := ring.halt_button.get_theme_stylebox("normal") as StyleBoxFlat
+	check(gold_clickable(ring) == 0 and contour != null and close(contour.border_color, Charte.PERTE), "Continuer : « Arrêter » en contour rouge, aucun contrôle cliquable doré (%d)" % gold_clickable(ring))
+	for lien: Array in [["ContinueProgressCalendarLink", "Calendrier →"], ["ContinueProgressInboxLink", "Réception →"]]:
+		var b := ring.find_child(lien[0], true, false) as Button
+		check(b != null and b.is_visible_in_tree() and b.text == lien[1], "Continuer : lien %s" % lien[1])
+	check(ring.find_child("ContinueProgressRange", true, false).text == "mar. 17 → jeu. 19", "Continuer : intervalle parcouru (%s)" % ring.find_child("ContinueProgressRange", true, false).text)
 	ring.stop_button.pressed.emit()
 	check(ring.stopping and stopped[0] == 1, "Continuer : la croix agit")
 	ring.finish({"days": 2, "to": "2026-11-19", "stop": {"label": "Jour de match", "detail": "Rien d'autre."}})
@@ -223,6 +234,27 @@ func synthetic() -> void:
 	check(windows().is_empty(), "Continuer : aucune fenêtre")
 	ring.dismiss()
 	host.queue_free()
+
+## Données de la semaine : seulement ce que le modèle contient, rien après le jour montré hors programme et rencontres.
+func semaine_donnees() -> void:
+	var S: Variant = load("res://ui/semaine_defile.gd")
+	var model := {"meta": {"calendarToday": "2026-09-23", "week": 5, "morale": 72, "horloge": {"heure": "12:00", "courriers": {"tard": "18:00"}}},
+		"club": {"id": 1},
+		"calendar": [{"date": "2026-09-26", "home": {"id": 1, "name": "Club Essai"}, "away": {"id": 2, "name": "Rival"}}],
+		"calendarPlanning": {"sessions": [{"date": "2026-09-21", "kind": "recovery", "label": "Récupération"}]},
+		"squad": [{"id": "j1", "injury": 2, "injuryDate": "2026-09-22"}],
+		"clubLife": {"clubMail": {"mails": [{"id": "a", "date": "2026-09-23"}, {"id": "tard", "date": "2026-09-23"}, {"id": "futur", "date": "2026-09-24"}]}}}
+	var courriers: Array = S.courriers_du_modele(model)
+	check(courriers.size() == 1 and str(courriers[0].id) == "a", "Semaine : courrier pas encore arrivé absent (%d)" % courriers.size())
+	var jours: Array = S.donnees(model, "2026-09-23", courriers + [{"id": "a", "date": "2026-09-23"}, {"id": "s", "date": "2026-09-22", "type": "selection_jeune"}])
+	var genres: Array = jours.map(func(j: Dictionary): return j.pastilles.map(func(p: Dictionary): return p.genre))
+	check(jours.size() == 7 and str(jours[0].iso) == "2026-09-21" and str(jours[6].iso) == "2026-09-27", "Semaine : du lundi au dimanche")
+	check(genres == [["Session"], ["Rest", "Injury", "Selection", "Mail"], ["Rest", "Mail"], ["Rest"], ["Rest"], ["Match"], ["Rest"]], "Semaine : pastilles de chaque jour (%s)" % str(genres))
+	check(str(jours[2].pastilles[1].texte) == "Courrier +1", "Semaine : courrier compté une fois (%s)" % str(jours[2].pastilles[1].texte))
+	check(S.titre(model, "2026-09-23") == "SEMAINE 6" and S.titre(model, "2026-09-29") == "SEMAINE DU 28 SEPT.", "Semaine : numéro du modèle, jamais calculé au-delà")
+	check(S.intervalle("2026-09-26", "2026-09-27") == "sam. 26 → dim. 27" and S.intervalle("2026-09-26", "2026-09-26") == "sam. 26", "Semaine : intervalle")
+	check(S.moral(model) == 72 and S.moral({}) == -1, "Semaine : moral lu du modèle, jamais inventé")
+	check(S.donnees({}, "2026-09-23", []).all(func(j: Dictionary): return j.pastilles.is_empty()), "Semaine : modèle vide, aucune pastille")
 
 func in_game() -> void:
 	var club: Dictionary = app.model.club

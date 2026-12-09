@@ -1,12 +1,14 @@
 extends Control
-## Fenêtre « TRAITEMENT » de « Continuer » (avance jusqu'au prochain événement, native/engine/continuer.cjs), « horloge
-## et fil en direct » façon Football Manager (maquette B choisie par Léo le 07/12/2026). Fenêtre posée sur l'écran :
-##  - à gauche : le jour et l'heure en grand dans l'anneau (arc de l'avance vers l'arrêt prévu), les 14 jours en
-##    pastilles (séances de calendarPlanning.sessions, matchs du club, repos), les comptes (séances faites, blessés,
-##    courriers), le prochain match (qui reçoit à gauche) et « Arrêter » (Espace) ;
-##  - à droite : « Ce qui se passe », fil par jour des courriers du club (`progress.messages` des tranches, puis
+## Fenêtre « TRAITEMENT » de « Continuer » (avance jusqu'au prochain événement, native/engine/continuer.cjs), « la
+## semaine qui défile » (option C choisie par Léo le 08/12/2026) sur le temps qui défile façon Football Manager :
+##  - en tête : la semaine, les comptes (séances faites, blessés, courriers), le moral du groupe (Gabi), l'heure, la croix ;
+##  - les 7 jours de la semaine (ui/semaine_defile.gd) : jour en cours éclairé avec sa barre (avance vers l'arrêt prévu),
+##    pastilles du jour (match, amical, séance, repos, blessure, sélections, courriers) ; un clic ouvre le Calendrier ;
+##  - « Ce qui se passe », fil par jour des courriers du club (`progress.messages` des tranches, puis
 ##    `clubLife.clubMail` et `meta.horloge.courriers` à l'arrivée) et des séances terminées, avec filtres par service.
-##    Un clic sur une ligne l'ouvre (courrier en Réception, séance à l'Entraînement) ; pendant l'avance, il l'arrête d'abord.
+##    Un clic sur une ligne l'ouvre (courrier en Réception, séance à l'Entraînement) ; pendant l'avance, il l'arrête d'abord ;
+##  - en pied : « Arrêter » (Espace), « Calendrier → », « Réception → », le prochain match (qui reçoit à gauche) et
+##    l'intervalle parcouru.
 ## L'heure est celle de la barre du haut (ui/barre_temps.gd, présentation) ; les séances n'ont pas d'heure dans le jeu.
 ## Seuls des visuels du jeu de base : blasons (GameSkin.crest), drapeaux (InternationalView.nation_badge), portraits
 ## (GameSkin.portrait, banque d'images), pictogrammes du jeu.
@@ -15,7 +17,7 @@ extends Control
 ## au plus tôt ({stop:true} à la tranche suivante). Un clic sur TRAITEMENT la rouvre (rouvrir, décision de Léo du 04/12
 ## « comme FM ») sans rien envoyer au moteur.
 ## À l'arrêt : motif (libellé, détail du moteur), puis effacement (ou croix) ; un clic dans la fenêtre la garde ouverte.
-## Mode calme : l'anneau ne tourne pas, les lignes apparaissent sans fondu.
+## Mode calme : la barre ne glisse pas, les lignes apparaissent sans fondu.
 ## Aucun texte d'explication : chiffres, étiquettes, icônes. Couleurs, polices, formes : ui/charte.gd.
 
 signal stop_requested
@@ -24,6 +26,7 @@ signal ouverture_demandee(cible: Dictionary)
 
 const Charte = preload("res://ui/charte.gd")
 const Amicaux = preload("res://ui/amicaux.gd")
+const Semaine = preload("res://ui/semaine_defile.gd")
 ## Fond ou filet invisible.
 const RIEN := Color(Charte.PANNEAU, 0.0)
 const MONTHS := ["JANV.", "FÉVR.", "MARS", "AVRIL", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
@@ -37,7 +40,6 @@ const VERDICT_SECONDS := 2.4
 const GRANDE := Vector2(1400, 880)
 const PART_LARGE := 0.922
 const PART_HAUTE := 0.917
-const GAUCHE := 460.0
 const PLUS_PETIT := 14
 ## Courriers montrés au plus (le moteur en rend 30 par tranche).
 const MAX_MESSAGES := 30
@@ -63,53 +65,17 @@ const SERVICE_CATEGORIE := {
 	"recrutement": "rec", "transferts": "rec", "contrats": "rec", "staff": "ent", "analyse": "ent", "vestiaire": "ves",
 	"competition": "com", "meteo": "com", "formation": "clu", "moments": "clu",
 }
-const TYPES_SELECTION := ["selection_jeune", "doublon", "cellule_repos"]
+const TYPES_SELECTION := Semaine.TYPES_SELECTION
 ## Visage d'un courrier (médical : joueur concerné ou médecin ; joueur qui signe), règle commune avec la Réception et le Bureau.
 const ExpediteurCourrier = preload("res://ui/immersive08/expediteur_courrier.gd")
-
-
-## Anneau de l'horloge : piste, arc de l'avance vers l'arrêt prévu (`value`, si `determinate`), et un court éclat qui
-## tourne pendant l'avance (absent si mouvements réduits).
-class Anneau extends Control:
-	const Charte = preload("res://ui/charte.gd")
-	var value := 0.0:
-		set(v):
-			value = clampf(v, 0.0, 1.0)
-			queue_redraw()
-	var determinate := false:
-		set(v):
-			determinate = v
-			queue_redraw()
-	var motion := true
-	var _clock := 0.0
-
-	func _init() -> void:
-		name = "ContinueProgressBar"
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _process(delta: float) -> void:
-		if motion:
-			_clock += delta
-			queue_redraw()
-
-	func _draw() -> void:
-		var c := size * 0.5
-		var r := minf(size.x, size.y) * 0.5 - 12.0
-		draw_arc(c, r, 0.0, TAU, 96, Color(Charte.IVOIRE, 0.08), 10.0, true)
-		if determinate and value > 0.0:
-			var fin := -PI * 0.5 + TAU * value
-			draw_arc(c, r, -PI * 0.5, fin, 96, Charte.OR, 10.0, true)
-			for angle: float in [-PI * 0.5, fin]: draw_circle(c + Vector2.from_angle(angle) * r, 5.0, Charte.OR)
-		if motion and is_processing():
-			var debut := -PI * 0.5 + _clock * 4.0
-			draw_arc(c, r, debut, debut + TAU * 0.07, 24, Charte.OR_VIF, 4.0, true)
 
 
 var card := PanelContainer.new()
 var kicker := Label.new()
 var title := Label.new()
 var detail := Label.new()
-var bar := Anneau.new()
+var _grille := Semaine.new("ContinueProgress")
+var bar: Semaine.Barre = _grille.barre
 ## Croix pendant l'avance (ferme et arrête au plus tôt) et croix de l'arrivée.
 var stop_button := Button.new()
 var close_button := Button.new()
@@ -120,15 +86,16 @@ var stopping := false
 ## Fenêtre fermée par le joueur pendant l'avance : elle ne revient pas à l'arrivée.
 var ferme := false
 
-var _gauche := PanelContainer.new()
-var _gauche_col := VBoxContainer.new()
-var _droite_marge := MarginContainer.new()
-var _horloge := Control.new()
-var _jour_nom := Label.new()
-var _jour_num := Label.new()
+var _marge := MarginContainer.new()
+var _pile := VBoxContainer.new()
+var _titre_semaine := Label.new()
 var _jour_mois := Label.new()
 var _heure := Label.new()
-var _grille := GridContainer.new()
+var _gabi := HBoxContainer.new()
+var _gabi_cle := ""
+## Moral du groupe au départ : ▲ ou ▼ à l'arrivée seulement s'il a bougé.
+var _moral_depart := -1
+var _range := Label.new()
 var _comptes: Array = []
 var _sheet := PanelContainer.new()
 var _next_when := Label.new()
@@ -137,6 +104,8 @@ var _away_crest := CenterContainer.new()
 var _adversaire := Label.new()
 var _next_line := Label.new()
 var _halt_carre := Panel.new()
+var _lien_calendrier := Button.new()
+var _lien_reception := Button.new()
 var _halt_texte := Label.new()
 var _halt_touche := Label.new()
 var _nouveaux := PanelContainer.new()
@@ -168,12 +137,12 @@ var _grille_lundi := ""
 ## Heure du moteur au départ (meta.horloge.heure) : les courriers du jour de départ arrivés plus tard sont de l'avance.
 var _heure_depart := ""
 ## Fil vide : la colonne montre le prochain match, la dernière nouvelle du monde et ce qui vient (amicaux, matchs).
-var _repos := VBoxContainer.new()
+var _repos := HBoxContainer.new()
 var _repos_cle := ""
 var _repos_de: Dictionary = {}
 var _serre := false
 ## Courriers déjà montrés dans une avance précédente (id → vrai) : ils ne reviennent pas dans le fil, même s'ils arrêtent
-## l'avance suivante (le motif reste alors à gauche). Remis à zéro pour un autre club ou un retour en arrière (chargement).
+## l'avance suivante (le motif reste alors au-dessus du fil). Remis à zéro pour un autre club ou un retour en arrière (chargement).
 var _deja_montres: Dictionary = {}
 var _montres_club: Variant = null
 var _montres_jour := ""
@@ -193,11 +162,16 @@ func _ready() -> void:
 	fond.set_content_margin_all(1)
 	card.add_theme_stylebox_override("panel", fond)
 	add_child(card)
-	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", 0)
-	card.add_child(body)
-	body.add_child(_colonne_gauche())
-	body.add_child(_colonne_droite())
+	_marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(_marge)
+	_pile.add_theme_constant_override("separation", 10)
+	_pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_marge.add_child(_pile)
+	_pile.add_child(_tete())
+	_pile.add_child(_semaine())
+	_pile.add_child(_motif())
+	_pile.add_child(_fil())
+	_pile.add_child(_pied())
 	_closing.one_shot = true
 	add_child(_closing)
 	_closing.timeout.connect(_fade_out)
@@ -206,106 +180,128 @@ func _ready() -> void:
 	hide()
 
 
-func _colonne_gauche() -> Control:
-	_gauche.name = "ContinueProgressLeft"
-	_gauche.custom_minimum_size = Vector2(GAUCHE, 0)
-	_gauche.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_gauche_col.add_theme_constant_override("separation", 10)
-	_gauche.add_child(_gauche_col)
-	# Surtitre.
+## En tête : surtitre, semaine et mois, comptes de la période, Gabi, heure, croix.
+func _tete() -> Control:
 	var tete := HBoxContainer.new()
-	tete.add_theme_constant_override("separation", 8)
-	_gauche_col.add_child(tete)
-	tete.add_child(_picto("clock", Charte.OR, 18))
+	tete.name = "ContinueProgressHead"
+	tete.add_theme_constant_override("separation", 12)
+	tete.add_child(_picto("calendar", Charte.OR, 20))
 	_style_label(kicker, "TRAITEMENT", 15, Charte.OR, Charte.TITRE_GRAS)
 	kicker.name = "ContinueProgressKicker"
 	tete.add_child(kicker)
-	# Horloge : l'anneau, et dedans le jour, la date, le mois, l'heure.
-	_horloge.name = "ContinueProgressClock"
-	_horloge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_horloge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_gauche_col.add_child(_horloge)
-	_horloge.add_child(bar)
-	bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dedans := VBoxContainer.new()
-	dedans.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dedans.alignment = BoxContainer.ALIGNMENT_CENTER
-	dedans.add_theme_constant_override("separation", -8)
-	dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_horloge.add_child(dedans)
-	for ligne: Array in [[_jour_nom, "ContinueProgressClockWeekday", 24, Charte.IVOIRE_2, Charte.TITRE_GRAS],
-		[_jour_num, "ContinueProgressClockDay", 120, Charte.IVOIRE, Charte.TITRE_EXTRA],
-		[_jour_mois, "ContinueProgressClockMonth", 24, Charte.IVOIRE_2, Charte.TITRE_GRAS],
-		[_heure, "ContinueProgressClockHour", 40, Charte.OR, Charte.TITRE_EXTRA]]:
-		var l: Label = ligne[0]
-		_style_label(l, "", ligne[2], ligne[3], ligne[4], HORIZONTAL_ALIGNMENT_CENTER)
-		l.name = ligne[1]
-		dedans.add_child(l)
-	# 14 jours en pastilles.
+	_style_label(_titre_semaine, "", 30, Charte.IVOIRE, Charte.TITRE_EXTRA)
+	_titre_semaine.name = "ContinueProgressWeek"
+	tete.add_child(_titre_semaine)
+	_style_label(_jour_mois, "", 18, Charte.IVOIRE_2, Charte.TITRE_GRAS)
+	_jour_mois.name = "ContinueProgressClockMonth"
+	tete.add_child(_jour_mois)
+	var vide := Control.new()
+	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tete.add_child(vide)
+	var comptes := HBoxContainer.new()
+	comptes.name = "ContinueProgressCounts"
+	comptes.add_theme_constant_override("separation", 14)
+	tete.add_child(comptes)
+	for compte: Array in [["ContinueProgressCountSessions", Charte.CONDITION, "Séance", "Séances"],
+		["ContinueProgressCountInjured", Charte.PERTE, "Blessé", "Blessés"],
+		["ContinueProgressCountMails", Charte.CONFIANCE, "Courrier", "Courriers"]]:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 5)
+		comptes.add_child(h)
+		var n := Label.new()
+		_style_label(n, "0", 28, compte[1], Charte.TITRE_EXTRA)
+		n.name = compte[0]
+		h.add_child(n)
+		var mot := Label.new()
+		_style_label(mot, str(compte[3]).to_upper(), 14, Charte.IVOIRE_3, Charte.TITRE_GRAS)
+		mot.name = str(compte[0]) + "Label"
+		h.add_child(mot)
+		_comptes.append([n, mot, compte[2], compte[3]])
+	_gabi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tete.add_child(_gabi)
+	_style_label(_heure, "", 40, Charte.OR, Charte.TITRE_EXTRA, HORIZONTAL_ALIGNMENT_RIGHT)
+	_heure.name = "ContinueProgressClockHour"
+	_heure.custom_minimum_size = Vector2(92, 0)
+	tete.add_child(_heure)
+	_croix(tete)
+	return tete
+
+
+## Les 7 jours de la semaine.
+func _semaine() -> Control:
 	var calendrier := PanelContainer.new()
 	calendrier.name = "ContinueProgressCalendar"
 	calendrier.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	calendrier.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	_gauche_col.add_child(calendrier)
-	_grille.name = "ContinueProgressCalendarGrid"
-	_grille.columns = 7
-	_grille.add_theme_constant_override("h_separation", 6)
-	_grille.add_theme_constant_override("v_separation", 6)
+	_grille.au_clic = func() -> void: _ouvrir({"route": "Calendrier"})
 	calendrier.add_child(_grille)
-	# Comptes de la période.
-	var comptes := HBoxContainer.new()
-	comptes.name = "ContinueProgressCounts"
-	comptes.add_theme_constant_override("separation", 0)
-	_gauche_col.add_child(comptes)
-	for compte: Array in [["ContinueProgressCountSessions", Charte.CONDITION, "Séance", "Séances"],
-		["ContinueProgressCountInjured", Charte.PERTE, "Blessé", "Blessés"],
-		["ContinueProgressCountMails", Charte.MORAL, "Courrier", "Courriers"]]:
-		if not _comptes.is_empty():
-			var trait_v := ColorRect.new()
-			trait_v.color = Charte.FILET
-			trait_v.custom_minimum_size = Vector2(1, 0)
-			trait_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			comptes.add_child(trait_v)
-		var v := VBoxContainer.new()
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_theme_constant_override("separation", -4)
-		comptes.add_child(v)
-		var n := Label.new()
-		_style_label(n, "0", 44, compte[1], Charte.TITRE_EXTRA, HORIZONTAL_ALIGNMENT_CENTER)
-		n.name = compte[0]
-		v.add_child(n)
-		var mot := Label.new()
-		_style_label(mot, str(compte[3]).to_upper(), 14, Charte.IVOIRE_3, Charte.TITRE_GRAS, HORIZONTAL_ALIGNMENT_CENTER)
-		mot.name = str(compte[0]) + "Label"
-		v.add_child(mot)
-		_comptes.append([n, mot, compte[2], compte[3]])
-	# Motif de l'arrêt, à l'arrivée seulement.
-	var largeur := GAUCHE - 64.0
-	_style_label(title, "", 22, Charte.IVOIRE, Charte.TITRE_EXTRA, HORIZONTAL_ALIGNMENT_CENTER)
+	return calendrier
+
+
+## Motif de l'arrêt, à l'arrivée seulement.
+func _motif() -> Control:
+	var motif := VBoxContainer.new()
+	motif.name = "ContinueProgressMotif"
+	motif.add_theme_constant_override("separation", 0)
+	motif.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_style_label(title, "", 22, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	title.name = "ContinueProgressTitle"
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.custom_minimum_size = Vector2(largeur, 0)
+	title.custom_minimum_size = Vector2(600, 0)
 	title.accessibility_live = AccessibilityServer.LIVE_POLITE
-	_gauche_col.add_child(title)
-	_style_label(detail, "", 15, Charte.IVOIRE_2, Charte.TEXTE, HORIZONTAL_ALIGNMENT_CENTER)
+	motif.add_child(title)
+	_style_label(detail, "", 15, Charte.IVOIRE_2, Charte.TEXTE)
 	detail.name = "ContinueProgressDetail"
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail.custom_minimum_size = Vector2(largeur, 0)
-	_gauche_col.add_child(detail)
+	detail.custom_minimum_size = Vector2(600, 0)
+	motif.add_child(detail)
+	return motif
+
+
+## En pied : « Arrêter », liens vers le Calendrier et la Réception, prochain match, intervalle parcouru.
+func _pied() -> Control:
+	var pied := HBoxContainer.new()
+	pied.name = "ContinueProgressFooter"
+	pied.add_theme_constant_override("separation", 12)
+	pied.add_child(_bouton_arret())
+	for lien: Array in [[_lien_calendrier, "ContinueProgressCalendarLink", "Calendrier →", "Calendrier"], [_lien_reception, "ContinueProgressInboxLink", "Réception →", "Réception"]]:
+		var b: Button = lien[0]
+		b.name = lien[1]
+		b.text = lien[2]
+		b.custom_minimum_size = Vector2(0, 40)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.focus_mode = Control.FOCUS_ALL
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.add_theme_font_override("font", Charte.TITRE_GRAS)
+		b.add_theme_font_size_override("font_size", 16)
+		for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, Charte.IVOIRE)
+		b.add_theme_stylebox_override("normal", Charte.style_pilule(RIEN, Charte.FILET, 14, 4))
+		b.add_theme_stylebox_override("hover", Charte.style_pilule(Charte.PANNEAU_3, Charte.IVOIRE_3, 14, 4))
+		b.add_theme_stylebox_override("pressed", Charte.style_pilule(Charte.PANNEAU_3, Charte.IVOIRE_3, 14, 4))
+		b.add_theme_stylebox_override("focus", Charte.style_pilule(RIEN, Charte.IVOIRE, 14, 4))
+		var route := str(lien[3])
+		b.pressed.connect(func() -> void: _ouvrir({"route": route}))
+		pied.add_child(b)
 	var vide := Control.new()
-	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_gauche_col.add_child(vide)
-	_gauche_col.add_child(_affiche())
-	_gauche_col.add_child(_bouton_arret())
-	return _gauche
+	pied.add_child(vide)
+	pied.add_child(_affiche())
+	_style_label(_range, "", 30, Charte.IVOIRE, Charte.TITRE_EXTRA, HORIZONTAL_ALIGNMENT_RIGHT)
+	_range.name = "ContinueProgressRange"
+	_range.custom_minimum_size = Vector2(230, 0)
+	pied.add_child(_range)
+	return pied
 
 
 ## Prochain match : blasons (qui reçoit à gauche), délai au milieu, adversaire, jour, lieu et heure.
 func _affiche() -> Control:
 	_sheet.name = "ContinueProgressSheet"
 	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fond := Charte.sans_ombre(Charte.style_panneau(Color(Charte.PERTE, 0.10), 16, 12))
+	# Hauteur réservée au nom sur deux lignes et à sa ligne de lieu : sans elle, à 1920, le texte sortait du cadre.
+	_sheet.custom_minimum_size = Vector2(0, 86)
+	var fond := Charte.sans_ombre(Charte.style_panneau(Color(Charte.PERTE, 0.10), 16, 8))
 	fond.border_color = Color(Charte.PERTE, 0.45)
 	fond.set_border_width_all(1)
 	_sheet.add_theme_stylebox_override("panel", fond)
@@ -343,14 +339,13 @@ func _affiche() -> Control:
 	return _sheet
 
 
+## « Arrêter » en contour rouge (maquette C), « Fermer » en contour clair à l'arrivée (_habiller_bas).
 func _bouton_arret() -> Control:
 	halt_button.name = "ContinueProgressHalt"
-	halt_button.custom_minimum_size = Vector2(0, 52)
+	halt_button.custom_minimum_size = Vector2(220, 52)
+	halt_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	halt_button.focus_mode = Control.FOCUS_ALL
 	halt_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	for etat: Array in [["normal", Charte.OR], ["hover", Charte.OR_VIF], ["pressed", Charte.OR_VIF]]:
-		halt_button.add_theme_stylebox_override(etat[0], Charte.style_pilule(etat[1]))
-	halt_button.add_theme_stylebox_override("disabled", Charte.style_pilule(Color(Charte.OR, 0.45)))
 	halt_button.add_theme_stylebox_override("focus", Charte.style_pilule(RIEN, Charte.IVOIRE))
 	halt_button.pressed.connect(_appui_bas)
 	var dedans := HBoxContainer.new()
@@ -363,48 +358,23 @@ func _bouton_arret() -> Control:
 	_halt_carre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_halt_carre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var carre := StyleBoxFlat.new()
-	carre.bg_color = RIEN
-	carre.border_color = Charte.ENCRE
-	carre.set_border_width_all(2)
+	carre.bg_color = Charte.PERTE
 	_halt_carre.add_theme_stylebox_override("panel", carre)
 	dedans.add_child(_halt_carre)
-	_style_label(_halt_texte, "Arrêter", 22, Charte.ENCRE, Charte.TITRE_GRAS)
+	_style_label(_halt_texte, "Arrêter", 22, Charte.PERTE, Charte.TITRE_GRAS)
 	_halt_texte.name = "ContinueProgressHaltText"
 	dedans.add_child(_halt_texte)
-	_style_label(_halt_touche, "Espace", 14, Charte.ENCRE_2, Charte.TITRE)
+	_style_label(_halt_touche, "Espace", 14, Charte.IVOIRE_3, Charte.TITRE)
 	_halt_touche.name = "ContinueProgressHaltKey"
 	dedans.add_child(_halt_touche)
 	return halt_button
 
 
-func _colonne_droite() -> Control:
-	_droite_marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_droite_marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var droite := VBoxContainer.new()
-	droite.add_theme_constant_override("separation", 14)
-	_droite_marge.add_child(droite)
-	# Titre, nombre de courriers arrivés, croix.
-	var tete := HBoxContainer.new()
-	tete.add_theme_constant_override("separation", 12)
-	droite.add_child(tete)
-	var titre := Label.new()
-	_style_label(titre, "CE QUI SE PASSE", 32, Charte.IVOIRE, Charte.TITRE_EXTRA)
-	titre.name = "ContinueProgressFeedTitle"
-	tete.add_child(titre)
-	_nouveaux.name = "ContinueProgressNewCount"
-	_nouveaux.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_nouveaux.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_nouveaux.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.VOILE_DORE, RIEN, 10, 2))
-	_style_label(_nouveaux_texte, "", 14, Charte.OR, Charte.TITRE_GRAS)
-	_nouveaux.add_child(_nouveaux_texte)
-	tete.add_child(_nouveaux)
-	var vide := Control.new()
-	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tete.add_child(vide)
+func _croix(tete: HBoxContainer) -> void:
 	for b: Button in [stop_button, close_button]:
 		b.text = "✕"
 		b.custom_minimum_size = Vector2(40, 40)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", Charte.TEXTE)
@@ -424,15 +394,38 @@ func _colonne_droite() -> Control:
 	close_button.tooltip_text = "Fermer (Échap)"
 	close_button.pressed.connect(dismiss)
 	close_button.hide()
+
+
+## « Ce qui se passe » : titre, nombre de courriers arrivés et filtres sur une ligne, puis le fil (seule liste qui défile).
+func _fil() -> Control:
+	var corps := VBoxContainer.new()
+	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corps.add_theme_constant_override("separation", 10)
+	corps.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tete := HBoxContainer.new()
+	tete.add_theme_constant_override("separation", 12)
+	corps.add_child(tete)
+	var titre := Label.new()
+	_style_label(titre, "CE QUI SE PASSE", 26, Charte.IVOIRE, Charte.TITRE_EXTRA)
+	titre.name = "ContinueProgressFeedTitle"
+	tete.add_child(titre)
+	_nouveaux.name = "ContinueProgressNewCount"
+	_nouveaux.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_nouveaux.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_nouveaux.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.VOILE_DORE, RIEN, 10, 2))
+	_style_label(_nouveaux_texte, "", 14, Charte.OR, Charte.TITRE_GRAS)
+	_nouveaux.add_child(_nouveaux_texte)
+	tete.add_child(_nouveaux)
 	_filtres.name = "ContinueProgressFilters"
+	_filtres.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_filtres.alignment = FlowContainer.ALIGNMENT_END
 	_filtres.add_theme_constant_override("h_separation", 8)
 	_filtres.add_theme_constant_override("v_separation", 8)
-	droite.add_child(_filtres)
-	# Fil : seule cette liste défile.
+	tete.add_child(_filtres)
 	_messages_box.name = "ContinueProgressMessages"
 	_messages_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_messages_box.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	droite.add_child(_messages_box)
+	corps.add_child(_messages_box)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
@@ -442,11 +435,11 @@ func _colonne_droite() -> Control:
 	_messages.add_theme_constant_override("separation", 2)
 	scroll.add_child(_messages)
 	_repos.name = "ContinueProgressIdle"
-	_repos.add_theme_constant_override("separation", 12)
+	_repos.add_theme_constant_override("separation", 16)
 	_repos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_repos.hide()
 	_messages_box.add_child(_repos)
-	return _droite_marge
+	return corps
 
 
 func _style_label(label: Label, value: String, size_px: int, color: Color, font: Font, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
@@ -519,7 +512,7 @@ func _est_arret(event: InputEvent) -> bool:
 
 ## Échelle de la fenêtre : celle de l'écran (maquette à 1920×1080), jamais sous 12 px réels pour les plus petits textes,
 ## toujours entière dans l'écran. Sous 1920, la fenêtre garde plus de place que la simple réduction (1180×660 à 1280×720)
-## et se resserre (anneau et marges).
+## et se resserre (jours et marges).
 func _layout() -> void:
 	if not is_node_ready() or size.x < 10.0: return
 	var s := maxf(minf(size.x / 1920.0, size.y / 1080.0), 12.0 / float(PLUS_PETIT) + 0.002)
@@ -537,23 +530,14 @@ func _layout() -> void:
 func _resserrer(serre: bool) -> void:
 	if serre != _serre:
 		_serre = serre
+		_grille.serre = serre
+		_show_calendar()
 		if _repos.visible:
 			_repos_cle = ""
 			_remplir_repos()
-	var cote := 256.0 if serre else 300.0
-	_horloge.custom_minimum_size = Vector2(cote, cote)
-	_jour_num.add_theme_font_size_override("font_size", 100 if serre else 120)
-	_heure.add_theme_font_size_override("font_size", 36 if serre else 40)
-	_gauche_col.add_theme_constant_override("separation", 6 if serre else 12)
-	var marge := 22 if serre else 30
-	var fond := Charte.sans_ombre(Charte.style_panneau(Charte.PANNEAU_2, 21, marge))
-	fond.corner_radius_top_right = 0
-	fond.corner_radius_bottom_right = 0
-	fond.content_margin_left = 32
-	fond.content_margin_right = 32
-	_gauche.add_theme_stylebox_override("panel", fond)
-	for bord: String in ["margin_top", "margin_bottom"]: _droite_marge.add_theme_constant_override(bord, marge)
-	for bord: String in ["margin_left", "margin_right"]: _droite_marge.add_theme_constant_override(bord, 32)
+	var marge := 18 if serre else 24
+	for bord: String in ["margin_top", "margin_bottom"]: _marge.add_theme_constant_override(bord, marge)
+	for bord: String in ["margin_left", "margin_right"]: _marge.add_theme_constant_override(bord, 28)
 
 
 ## Début d'une avance. `context` : date du jour, prochaine rencontre ({date, opponent}), modèle.
@@ -581,7 +565,7 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	_habiller_bas()
 	title.text = ""
 	title.hide()
-	# Pendant l'avance : plus de ligne « Arrêt prévu » (choix de Léo, 04/12) ; l'arrêt visé guide seulement l'anneau.
+	# Pendant l'avance : plus de ligne « Arrêt prévu » (choix de Léo, 04/12) ; l'arrêt visé guide seulement la barre du jour.
 	# La ligne ne sert plus qu'au motif de l'arrêt, une fois arrêté (finish).
 	detail.text = ""
 	detail.hide()
@@ -592,6 +576,7 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	_mail_arret = ""
 	_grille_lundi = ""
 	_repos_cle = ""
+	_moral_depart = Semaine.moral(_model)
 	var horloge: Variant = _model.get("meta", {}).get("horloge") if _model.get("meta") is Dictionary else null
 	_heure_depart = str(horloge.get("heure", "")) if horloge is Dictionary else ""
 	var club_id: Variant = _model.get("club", {}).get("id") if _model.get("club") is Dictionary else null
@@ -630,7 +615,7 @@ func advance_to(progress: Dictionary) -> void:
 	if _today != avant: _rebuild_messages()
 
 
-## Heure montrée dans l'anneau : celle qui défile dans la barre du haut pendant l'avance.
+## Heure montrée en tête : celle qui défile dans la barre du haut pendant l'avance.
 func heure(texte: String) -> void:
 	if running: _ecrire_heure(texte)
 
@@ -660,8 +645,13 @@ func _appui_bas() -> void:
 func _habiller_bas() -> void:
 	halt_button.disabled = running and stopping
 	_halt_texte.text = "Arrêter" if running else "Fermer"
+	_halt_texte.add_theme_color_override("font_color", Charte.PERTE if running else Charte.IVOIRE)
 	_halt_carre.visible = running
 	_halt_touche.visible = running
+	var trait_c: Color = Charte.PERTE if running else Charte.IVOIRE_3
+	halt_button.add_theme_stylebox_override("normal", Charte.style_pilule(RIEN, trait_c))
+	for etat: String in ["hover", "pressed"]: halt_button.add_theme_stylebox_override(etat, Charte.style_pilule(Color(trait_c, 0.16), trait_c))
+	halt_button.add_theme_stylebox_override("disabled", Charte.style_pilule(RIEN, Color(trait_c, 0.45)))
 
 
 ## Fermeture pendant l'avance (croix, Échap) : la fenêtre se cache, l'avance s'arrête au plus tôt (tranche suivante du moteur, comme « Continuer » sur main). Une
@@ -728,18 +718,18 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	# tête, visible sans défiler. Tout autre motif reste affiché.
 	var motif_en_liste := not _mail_arret.is_empty() and _courriers.has(_mail_arret)
 	if motif_en_liste: _filtre = ""
-	_rebuild_messages()
-	for id: String in _courriers.keys(): _deja_montres[id] = true
-	_montres_jour = jour
-	if not _mail_arret.is_empty():
-		var defilement := _messages.get_parent() as ScrollContainer
-		if defilement != null: defilement.scroll_vertical = 0
 	title.text = str(stop.get("label", "Avance arrêtée"))
 	var queued := int(info.get("queued", 0))
 	if queued > 0: title.text += "  +%d" % queued
 	detail.text = str(stop.get("detail", "")) if stop.get("detail") != null else ""
 	detail.visible = not detail.text.is_empty() and not motif_en_liste
 	title.visible = not motif_en_liste
+	_rebuild_messages()
+	for id: String in _courriers.keys(): _deja_montres[id] = true
+	_montres_jour = jour
+	if not _mail_arret.is_empty():
+		var defilement := _messages.get_parent() as ScrollContainer
+		if defilement != null: defilement.scroll_vertical = 0
 	stop_button.hide()
 	close_button.show()
 	_habiller_bas()
@@ -784,23 +774,46 @@ func _kill_tween() -> void:
 	_tween = null
 
 
-# ---------------------------------------------------------------- horloge, comptes, prochain match
+# ---------------------------------------------------------------- semaine, comptes, prochain match
 
 func _show_date(iso: String) -> void:
 	var p := _parts(iso)
 	if not p.is_empty(): _today = iso
 	p = _parts(_today)
 	if not p.is_empty():
-		_jour_nom.text = str(JOURS_ENTIERS[int(p.wd)]).to_upper()
-		_jour_num.text = str(p.day)
 		_jour_mois.text = str(MOIS_ENTIERS[int(_today.substr(5, 2)) - 1]).to_upper()
+		_titre_semaine.text = Semaine.titre(_model, _today)
+		# Pendant l'avance, au moins le lendemain du départ ; à l'arrivée, le jour réellement atteint.
+		var vers := _today
+		if running and Semaine.date_valide(_from) and vers <= _from: vers = Semaine.decaler(_from, 1)
+		_range.text = Semaine.intervalle(_from, vers)
 	var span := _day_number(_target) - _day_number(_from) if not _target.is_empty() and not _from.is_empty() else 0
 	var pos := _day_number(_today) - _day_number(_from) if not _from.is_empty() else 0
 	bar.determinate = span > 0
 	bar.value = clampf(float(pos) / float(span), 0.0, 1.0) if span > 0 else 0.0
+	_show_gabi()
 	_show_next()
 	_show_calendar()
 	_compter()
+
+
+## Chiffre de Gabi : moral du groupe du modèle ; rien quand le modèle ne le donne pas.
+func _show_gabi() -> void:
+	var valeur := Semaine.moral(_model)
+	var cle := "%d|%d" % [valeur, _moral_depart]
+	if cle == _gabi_cle: return
+	_gabi_cle = cle
+	for child in _gabi.get_children():
+		_gabi.remove_child(child)
+		child.queue_free()
+	_gabi.visible = valeur >= 0
+	if valeur >= 0: _gabi.add_child(Semaine.puce_gabi(valeur, _moral_depart, "ContinueProgressGabi"))
+
+
+func _show_calendar() -> void:
+	if _parts(_today).is_empty(): return
+	_grille_lundi = Semaine.lundi_de(_today)
+	_grille.remplir(Semaine.donnees(_model, _today, _courriers.values() + Semaine.courriers_du_modele(_model)), _today)
 
 
 func _compter() -> void:
@@ -1050,6 +1063,7 @@ func _rebuild_messages() -> void:
 	(_messages.get_parent() as Control).visible = not vide
 	_repos.visible = vide
 	if vide: _remplir_repos()
+	_show_calendar()
 	_compter()
 
 
@@ -1127,7 +1141,7 @@ const BLASON_ACTU := 34
 ## Fil vide : prochain match en grand, dernière nouvelle du monde, puis ce qui vient (amicaux, matchs). Données du jeu
 ## seulement ; refait au changement de jour, de modèle ou de taille.
 func _remplir_repos() -> void:
-	var cle := "%s|%s" % [_today, str(_serre)]
+	var cle := "%s|%s|%s" % [_today, str(_serre), str(title.visible)]
 	if cle == _repos_cle and is_same(_repos_de, _model): return
 	_repos_cle = cle
 	_repos_de = _model
@@ -1137,19 +1151,29 @@ func _remplir_repos() -> void:
 	var officiel := _prochain_match()
 	var amical := _prochain_amical(officiel)
 	var f := officiel if amical.is_empty() else amical
-	if not f.is_empty(): _repos.add_child(_repos_match(f))
 	var a := _derniere_nouvelle()
 	if a.is_empty(): a = _affiche_du_club(officiel)
-	if not a.is_empty():
-		_repos.add_child(_intertitre("À la une", "ContinueProgressIdleNewsHead"))
-		_repos.add_child(_repos_une(a))
+	var gauche := _colonne_repos()
+	if not f.is_empty(): gauche.add_child(_repos_match(f))
 	var suite := _a_venir(f)
-	var places := 3
-	if _serre: places = 2 if not a.is_empty() else 4
-	elif a.is_empty(): places = 5
+	# Le motif de l'arrêt prend une ligne : une rencontre à venir de moins.
+	var places := (2 if _serre else 3) - (1 if title.visible else 0)
 	if not suite.is_empty():
-		_repos.add_child(_intertitre("À venir", "ContinueProgressIdleNextHead"))
-		for e: Dictionary in suite.slice(0, places): _repos.add_child(_repos_ligne(e))
+		gauche.add_child(_intertitre("À venir", "ContinueProgressIdleNextHead"))
+		for e: Dictionary in suite.slice(0, places): gauche.add_child(_repos_ligne(e))
+	if not a.is_empty():
+		var droite := _colonne_repos()
+		droite.add_child(_intertitre("À la une", "ContinueProgressIdleNewsHead"))
+		droite.add_child(_repos_une(a))
+
+
+func _colonne_repos() -> VBoxContainer:
+	var colonne := VBoxContainer.new()
+	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonne.add_theme_constant_override("separation", 12)
+	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_repos.add_child(colonne)
+	return colonne
 
 
 func _intertitre(texte: String, nom: String) -> Label:
@@ -1317,7 +1341,7 @@ func _repos_une(a: Dictionary) -> Control:
 	carte.add_child(rangee)
 	var image := _image(actus.texture(str(a.get("image", ""))), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
 	image.name = "ContinueProgressIdleNewsImage"
-	image.custom_minimum_size = Vector2(260, 170) if _serre else Vector2(320, 210)
+	image.custom_minimum_size = Vector2(190, 170) if _serre else Vector2(240, 210)
 	image.clip_contents = true
 	rangee.add_child(image)
 	var texte := VBoxContainer.new()
@@ -1397,20 +1421,9 @@ func _prochain_amical(officiel: Dictionary) -> Dictionary:
 	return {}
 
 
-## Dates des amicaux de la préparation en cours (La reprise), saison en cours seulement : celles des amicaux figés
-## dès qu'ils le sont.
+## Dates des amicaux de la préparation en cours (voir ui/semaine_defile.gd).
 func _amicaux() -> Array:
-	var figes := Amicaux.liste(_model)
-	if not figes.is_empty(): return figes.map(func(f: Dictionary): return str(f.get("date", "")))
-	var vie: Variant = _model.get("clubLife")
-	var r: Variant = vie.get("reprise") if vie is Dictionary else null
-	if not r is Dictionary or not bool(r.get("available", false)) or bool(r.get("nextSeason", false)): return []
-	var club: Variant = r.get("club")
-	var dates: Variant = club.get("friendlies") if club is Dictionary else null
-	if not dates is Array: return []
-	var out: Array = []
-	for d: Variant in dates: out.append(str(d).left(10))
-	return out
+	return Semaine.dates_amicaux(_model)
 
 
 ## Ce qui vient après aujourd'hui, hors prochain match déjà en grand : amicaux et matchs du club, par date.
@@ -1619,104 +1632,6 @@ func _avatar(c: Dictionary, cle: String) -> Control:
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(image)
 	return cadre
-
-
-# ---------------------------------------------------------------- 14 jours
-
-func _show_calendar() -> void:
-	var p := _parts(_today)
-	if p.is_empty(): return
-	var lundi := _shift(_today, -posmod(int(p.wd) + 6, 7))
-	if lundi == _grille_lundi:
-		_surligner()
-		return
-	_grille_lundi = lundi
-	for child in _grille.get_children():
-		_grille.remove_child(child)
-		child.queue_free()
-	var seances := {}
-	var planning: Variant = _model.get("calendarPlanning")
-	if planning is Dictionary and planning.get("sessions") is Array:
-		for s: Variant in planning.sessions:
-			if s is Dictionary: (seances.get_or_add(str(s.get("date", "")), []) as Array).append(s)
-	var matchs := {}
-	for f: Dictionary in _matchs_du_club(): matchs[str(f.date).left(10)] = f
-	var amicaux := {}
-	for d: String in _amicaux(): amicaux[d] = true
-	for i in 14:
-		var iso := _shift(lundi, i)
-		_grille.add_child(_case(iso, seances.get(iso, []), matchs.get(iso, {}), amicaux.has(iso)))
-	_surligner()
-
-
-## Famille d'une séance → [pictogramme, couleur].
-func _style_seance(s: Dictionary) -> Array:
-	match str(s.get("kind", "")):
-		"recovery": return ["heart", Charte.REPOS]
-		"strength", "speed": return ["train", Charte.CONDITION]
-		"video": return ["search", Charte.CONFIANCE]
-		"tactics": return ["check", Charte.ATTRIBUT_55] if str(s.get("label", "")).begins_with("Mise en place") else ["tactic", Charte.CONDITION]
-		"team": return ["people", Charte.CONDITION]
-	return ["ball", Charte.CONDITION]
-
-
-## Jour en pastille : match (trophée rouge), amical de la préparation (ballon rouge), séance principale du jour, sinon
-## repos ; « L21 » dessous.
-func _case(iso: String, seances: Array, f: Dictionary, amical := false) -> Control:
-	var cell := VBoxContainer.new()
-	cell.name = "ContinueProgressDay_" + iso
-	cell.set_meta("iso", iso)
-	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cell.add_theme_constant_override("separation", 2)
-	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var principale: Dictionary = {}
-	for s: Dictionary in seances:
-		if principale.is_empty() or str(principale.get("kind", "")) == "video": principale = s
-	var icone := "moon"
-	var couleur: Color = Charte.IVOIRE_2
-	var rond := PanelContainer.new()
-	# Repos compris : chaque jour a sa pastille.
-	rond.name = "ContinueProgressSession"
-	if not f.is_empty():
-		icone = "trophy"
-		couleur = Charte.PERTE
-		rond.name = "ContinueProgressMatch"
-	elif amical:
-		icone = "ball"
-		couleur = Charte.PERTE
-		rond.name = "ContinueProgressFriendly"
-	elif not principale.is_empty():
-		var style := _style_seance(principale)
-		icone = style[0]
-		couleur = style[1]
-		rond.name = "ContinueProgressSession"
-	rond.custom_minimum_size = Vector2(32, 32)
-	rond.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rond.set_meta("icone", icone)
-	rond.set_meta("fond", Color(couleur, 0.60 if not f.is_empty() else 0.22))
-	var image := _picto(icone, Color.WHITE if not f.is_empty() else couleur, 16)
-	image.name = "ContinueProgressDayIcon"
-	rond.add_child(image)
-	cell.add_child(rond)
-	var p := _parts(iso)
-	var jour := Label.new()
-	_style_label(jour, "%s%s" % [str(JOURS_ENTIERS[int(p.wd)]).left(1), p.day], 14, Charte.IVOIRE_3, Charte.TITRE_GRAS, HORIZONTAL_ALIGNMENT_CENTER)
-	jour.name = "ContinueProgressDayNumber"
-	cell.add_child(jour)
-	return cell
-
-
-## Jour courant cerclé d'or, jours passés atténués.
-func _surligner() -> void:
-	for cell in _grille.get_children():
-		if not cell.has_meta("iso"): continue
-		var iso := str(cell.get_meta("iso"))
-		var rond := cell.get_child(0) as PanelContainer
-		var fond := Charte.style_pilule(rond.get_meta("fond"), Charte.OR if iso == _today else RIEN, 7, 7)
-		if iso == _today: fond.set_border_width_all(3)
-		rond.add_theme_stylebox_override("panel", fond)
-		(cell as Control).modulate.a = 0.45 if iso < _today else 1.0
 
 
 # ---------------------------------------------------------------- dates
