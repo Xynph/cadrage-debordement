@@ -105,6 +105,8 @@ declare -A suite_limits=(
   [tests/godot-prets.cjs]=600
   # Avant-match « Dernière rencontre » : carrière Monde jusqu'au 1er match, match délégué, match suivant, 3 tailles.
   [tests/godot-avant-match-bilan.cjs]=900
+  # Après-match « Bilan en chiffres » : carrière Monde jusqu'au 1er match, match délégué, vrais clics, 3 tailles.
+  [tests/godot-apres-match-bilan.cjs]=900
   # Notes de match : préparation Node de la carrière Monde (~68 jours jusqu'au premier match, 3 matchs), puis Godot.
   # Mesuré sur runner le 13/11 (run 43474285948) : 311 s, suite verte ; plafond 600 s = marge d'environ deux fois.
   [tests/godot-notes-match.cjs]=600

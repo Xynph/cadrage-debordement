@@ -1,63 +1,47 @@
 extends "res://ui/contextual/apres_match_joueurs.gd"
-## Après-match (apres_match.gd), morceau : bandeau vestiaire : menu Plus, score, plaques des clubs, lignes d'information.
-## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← apres_match.gd.
+## Après-match (apres_match.gd), morceau : grand bandeau du score (choix de Léo du 08/12/2026, « C mais avec grand bandeau
+## du score du B ») : les deux clubs aux bords, au centre le résultat, le score géant, puis essais, classement, homme du
+## match, bonus et forme. Le menu Plus garde ses entrées (statistiques, classements, calendrier du jour).
+## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← bilan ← classement ← apres_match.gd.
 
 func _bandeau() -> Control:
-	var bandeau := Control.new()
+	var bandeau := PanelContainer.new()
 	bandeau.name = "ApresMatchBandeau"
-	bandeau.custom_minimum_size.y = _d(324)
-	bandeau.clip_contents = true
-	var photo := C.photo("lockerroom", Vector2.ZERO, true, 0.30)
-	photo.tooltip_text = ""
-	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bandeau.add_child(photo)
-	_voile_anthracite(bandeau)
+	bandeau.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU, 0, 0, -1, -1, Charte.RAYON_PANNEAU))
+	bandeau.custom_minimum_size.y = _d(150)
+	# Les teintes des deux clubs (exception de Léo : bandeaux aux couleurs des clubs) restent dans l'arrondi du panneau.
+	bandeau.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	_voile_clubs(bandeau)
 	var marge := MarginContainer.new()
-	marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	marge.add_theme_constant_override("margin_left", _d(48))
-	marge.add_theme_constant_override("margin_top", _d(20))
-	marge.add_theme_constant_override("margin_right", _d(24))
+	for bord: Array in [["left", 36], ["right", 36], ["top", 10], ["bottom", 12]]: marge.add_theme_constant_override("margin_" + str(bord[0]), _d(bord[1]))
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bandeau.add_child(marge)
-	var col := _v(10)
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	marge.add_child(col)
-	# Ligne du haut : FIN, compétition · étape · stade · date, et le menu Plus à droite.
-	var haut := _h(12)
-	col.add_child(haut)
-	var fin := PanelContainer.new()
-	fin.add_theme_stylebox_override("panel", _fond(Charte.PANNEAU_3, 6, 1, -1, -1, Charte.RAYON_PETIT))
-	fin.add_child(_texte("FIN", 12, Charte.IVOIRE, Charte.TITRE_GRAS))
-	fin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	haut.add_child(fin)
-	var lieu: Array[String] = []
-	for morceau: String in [_nom_competition(), _etape_courte(), P.fixture_venue(_fixture(), false) if not _fixture().is_empty() else "", P.fixture_date(_fixture()) if not _fixture().is_empty() else ""]:
-		if not morceau.is_empty(): lieu.append(morceau)
-	var contexte := _texte(" · ".join(PackedStringArray(lieu)), 13, Charte.IVOIRE_2)
-	contexte.name = "ApresMatchContexte"
-	C.fill(contexte)
-	haut.add_child(contexte)
-	haut.add_child(_menu_plus())
-	# Verdict : pastille V/N/D en pilule et mot.
-	var verdict := _h(16)
-	col.add_child(verdict)
-	var lettre: String = {"victoire": "V", "defaite": "D", "nul": "N"}.get(issue(), "N")
-	verdict.add_child(_pastille(lettre, 72, 48, 32))
-	var mot := _texte({"victoire": "Victoire", "defaite": "Défaite", "nul": "Match nul"}.get(issue(), "Match nul").to_upper(), 28, Charte.IVOIRE, Charte.TITRE_EXTRA)
-	mot.name = "ApresMatchVerdict"
-	verdict.add_child(mot)
-	col.add_child(_ligne_score())
-	for ligne: HBoxContainer in _meta(): col.add_child(ligne)
+	var ligne := _h(16)
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marge.add_child(ligne)
+	var equipes: Array = _live().get("teams", [])
+	var plaques: Array[Control] = []
+	for cote in 2:
+		var club: Dictionary = equipes[cote] if cote < equipes.size() and equipes[cote] is Dictionary else {}
+		plaques.append(_plaque(club, cote))
+	ligne.add_child(plaques[0])
+	ligne.add_child(_centre_score())
+	ligne.add_child(plaques[1])
 	return bandeau
 
-## Voile du bandeau : même dégradé que `C.veil`, mais neutre (anthracite du fond de l'écran, aucune teinte verte).
-func _voile_anthracite(parent: Control) -> void:
-	var base := MenuJoueur.teinte_bloc(Charte.FOND)
+## Teinte sombre de chaque club sur son bord, rien au centre (le score reste sur le panneau).
+func _voile_clubs(parent: Control) -> void:
+	var equipes: Array = _live().get("teams", [])
+	var teintes: Array[Color] = []
+	for cote in 2:
+		var club: Dictionary = equipes[cote] if cote < equipes.size() and equipes[cote] is Dictionary else {}
+		var c := _couleur(club)
+		teintes.append(Color(C.readable_primary_fill(c), 0.55) if c.a > 0 else Color(Charte.PANNEAU_3, 0.0))
 	var gradient := Gradient.new()
-	gradient.set_color(0, Color(base, 1.0))
-	gradient.set_color(1, Color(base, 0.0))
-	gradient.add_point(.48, Color(base, .97))
-	gradient.add_point(.73, Color(base, .4))
+	gradient.set_color(0, teintes[0])
+	gradient.set_color(1, teintes[1])
+	gradient.add_point(0.38, Color(teintes[0], 0.0))
+	gradient.add_point(0.62, Color(teintes[1], 0.0))
 	var image := GradientTexture2D.new()
 	image.gradient = gradient
 	image.fill_from = Vector2.ZERO
@@ -65,23 +49,84 @@ func _voile_anthracite(parent: Control) -> void:
 	var voile := TextureRect.new()
 	voile.name = "ApresMatchVoile"
 	voile.texture = image
+	voile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	voile.stretch_mode = TextureRect.STRETCH_SCALE
 	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(voile)
+
+## Centre du bandeau : résultat et lieu, score géant, lignes d'information.
+func _centre_score() -> VBoxContainer:
+	var centre := _v(2)
+	centre.name = "ApresMatchCentre"
+	centre.alignment = BoxContainer.ALIGNMENT_CENTER
+	C.fill(centre, false, 1.7)
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var haut := HFlowContainer.new()
+	haut.alignment = FlowContainer.ALIGNMENT_CENTER
+	haut.add_theme_constant_override("h_separation", _d(12))
+	haut.add_theme_constant_override("v_separation", _d(2))
+	haut.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centre.add_child(haut)
+	var verdict := _h(8)
+	verdict.name = "ApresMatchResultat"
+	var lettre: String = {"victoire": "V", "defaite": "D", "nul": "N"}.get(issue(), "N")
+	verdict.add_child(_pastille(lettre, 40, 28, 18))
+	var mot := _texte({"victoire": "Victoire", "defaite": "Défaite", "nul": "Match nul"}.get(issue(), "Match nul").to_upper(), 22, Charte.IVOIRE, Charte.TITRE_EXTRA)
+	mot.name = "ApresMatchVerdict"
+	verdict.add_child(mot)
+	haut.add_child(verdict)
+	var departage := texte_departage()
+	if not departage.is_empty():
+		var d := _texte(departage, 16, Charte.OR, Charte.TITRE_GRAS)
+		d.name = "ApresMatchDepartage"
+		haut.add_child(d)
+	var lieu: Array[String] = []
+	for morceau: String in [_nom_competition(), _etape_courte(), P.fixture_venue(_fixture(), false) if not _fixture().is_empty() else "", P.fixture_date(_fixture()) if not _fixture().is_empty() else ""]:
+		if not morceau.is_empty(): lieu.append(morceau)
+	if not lieu.is_empty():
+		var contexte := _texte(" · ".join(PackedStringArray(lieu)), 14, Charte.IVOIRE_2)
+		contexte.name = "ApresMatchContexte"
+		haut.add_child(contexte)
+	haut.add_child(_menu_plus())
+	var score: Array = _live().get("score", [0, 0])
+	var chiffres := _texte("%d – %d" % [int(score[0]) if score.size() > 0 else 0, int(score[1]) if score.size() > 1 else 0], 88, Charte.IVOIRE, Charte.TITRE_EXTRA)
+	chiffres.name = "ApresMatchScoreChiffres"
+	chiffres.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	centre.add_child(chiffres)
+	var infos := _infos()
+	if infos != null: centre.add_child(infos)
+	return centre
+
+## Mot du départage, écrit seulement quand il existe : tour à élimination (qualification / élimination), prolongation,
+## motif du moteur (« aux tirs au but », « au nombre d’essais »…).
+func texte_departage() -> String:
+	var decision: Variant = _live().get("decision")
+	var motif := str(decision.get("motif", "")) if decision is Dictionary else ""
+	var prolongation := decision is Dictionary and bool(decision.get("extraTime", false))
+	var tour: bool = str(_fixture().get("phase", "")) in ["barrage", "r16", "quarter", "elimination", "semi"]
+	var suite: Array[String] = []
+	if prolongation: suite.append("APRÈS PROLONGATION")
+	if not motif.is_empty(): suite.append(motif.to_upper())
+	var texte := " · ".join(PackedStringArray(suite))
+	if tour and issue() != "nul": texte = ("QUALIFICATION" if issue() == "victoire" else "ÉLIMINATION") + (" " + texte if not texte.is_empty() else "")
+	return texte
 
 func _menu_plus() -> MenuButton:
 	var plus := MenuButton.new()
 	plus.name = "ApresMatchPlus"
 	plus.text = "Plus  ▾"
 	plus.flat = false
-	# Bouton secondaire de la charte : pilule à contour FILET sur un panneau (lisible sur la photo voilée), focus doré.
-	C.style_bouton_contour(plus, 15)
+	# Bouton secondaire de la charte : pilule à contour FILET, focus doré.
+	C.style_bouton_contour(plus, 13)
 	for look in ["normal", "disabled"]:
 		var s := (plus.get_theme_stylebox(look) as StyleBoxFlat).duplicate() as StyleBoxFlat
 		s.bg_color = Color(Charte.PANNEAU, 0.85)
+		s.content_margin_top = _d(2)
+		s.content_margin_bottom = _d(2)
 		plus.add_theme_stylebox_override(look, s)
 	plus.add_theme_font_override("font", Charte.TEXTE)
-	plus.add_theme_font_size_override("font_size", _f(15))
+	plus.add_theme_font_size_override("font_size", _f(13))
 	plus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	plus.set_meta("contextual_enabled", true)
 	var menu := plus.get_popup()
@@ -102,47 +147,32 @@ func _menu_plus() -> MenuButton:
 	menu.id_pressed.connect(func(id: int): if id >= 0 and id < cibles.size(): ouvrir(cibles[id]))
 	return plus
 
-## Score : un seul panneau (PANNEAU 90 %, rayon 18) qui porte les deux clubs (écusson et nom, lien vers sa fiche) et le
-## score crème 48 px. Pas de fond à la couleur des clubs : elle reste sur leur écusson.
-func _ligne_score() -> PanelContainer:
-	var cadre := PanelContainer.new()
-	cadre.name = "ApresMatchScoreCadre"
-	cadre.add_theme_stylebox_override("panel", _fond(Color(Charte.PANNEAU, 0.9), 16, 0, -1, -1, Charte.RAYON_PANNEAU))
-	cadre.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var ligne := _h(0)
-	ligne.name = "ApresMatchScore"
-	cadre.add_child(ligne)
-	var equipes: Array = _live().get("teams", [])
-	var score: Array = _live().get("score", [0, 0])
-	for cote in 2:
-		var club: Dictionary = equipes[cote] if cote < equipes.size() and equipes[cote] is Dictionary else {}
-		if cote == 1:
-			var chiffre := PanelContainer.new()
-			chiffre.add_theme_stylebox_override("panel", _fond(Color(0, 0, 0, 0), 20, 0))
-			var texte := _texte("%d – %d" % [int(score[0]) if score.size() > 0 else 0, int(score[1]) if score.size() > 1 else 0], 48, Charte.IVOIRE, Charte.TITRE_EXTRA)
-			texte.name = "ApresMatchScoreChiffres"
-			chiffre.add_child(texte)
-			ligne.add_child(chiffre)
-		ligne.add_child(_plaque(club, cote))
-	return cadre
-
-## Plaque d'un club dans le panneau du score : son écusson et son nom (lien vers sa fiche), sans fond.
+## Plaque d'un club au bord du bandeau : grand écusson et nom (lien vers sa fiche ; sigle si le nom ne tient pas).
 func _plaque(club: Dictionary, cote: int) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.name = "ApresMatchPlaque%d" % cote
 	p.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	p.custom_minimum_size.y = _d(52)
-	var marge := MarginContainer.new()
-	marge.add_theme_constant_override("margin_left", _d(0 if cote == 0 else 4))
-	marge.add_theme_constant_override("margin_right", _d(4 if cote == 0 else 0))
-	p.add_child(marge)
-	var rang := _h(10)
-	marge.add_child(rang)
-	var sigle := _sigle(club, 48, 34, 19)
+	C.fill(p)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var rang := _h(18)
+	rang.alignment = BoxContainer.ALIGNMENT_BEGIN if cote == 0 else BoxContainer.ALIGNMENT_END
+	p.add_child(rang)
+	var sigle := _sigle(club, 64, 56, 24)
+	var complet := G.club_name(club).to_upper()
 	var nom: Control
-	if club.get("id") != null: nom = _lien(G.club_name(club).to_upper(), {"kind": "club", "id": _cle_id(club.get("id"))}, 26)
-	else: nom = _texte(G.club_name(club).to_upper(), 26)
-	nom.add_theme_font_override("font", Charte.TITRE_GRAS)
+	if club.get("id") != null:
+		var lien := _lien(complet, {"kind": "club", "id": _cle_id(club.get("id"))}, 34)
+		lien.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		lien.alignment = HORIZONTAL_ALIGNMENT_LEFT if cote == 0 else HORIZONTAL_ALIGNMENT_RIGHT
+		C.fill(lien)
+		_lien_adaptatif(lien, complet, G.club_abbr(club))
+		lien.tooltip_text = G.club_name(club)
+		nom = lien
+	else:
+		nom = _texte(complet, 34, Charte.IVOIRE, Charte.TITRE_EXTRA)
+		C.fill(nom)
+		(nom as Label).clip_text = true
+		(nom as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if cote == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 	nom.name = "ApresMatchClub%d" % cote
 	if cote == 0:
 		rang.add_child(sigle)
@@ -152,14 +182,29 @@ func _plaque(club: Dictionary, cote: int) -> PanelContainer:
 		rang.add_child(sigle)
 	return p
 
-## Lignes d'information sous le score : classement avant → après, homme du match, essais, bonus de la journée.
-func _meta() -> Array[HBoxContainer]:
-	var lignes: Array[HBoxContainer] = []
-	var une := _h(22)
-	var deux := _h(22)
-	var nous := {}
+func _notre_ligne() -> Dictionary:
 	for r: Variant in _classement():
-		if r is Dictionary and bool(r.get("nous", false)): nous = r
+		if r is Dictionary and bool(r.get("nous", false)): return r
+	return {}
+
+## Lignes d'information sous le score : essais, classement avant → après (▲▼), homme du match et sa note, bonus de la
+## journée des deux clubs, forme. Une donnée absente (match amical, sélection : pas de classement) est omise.
+func _infos() -> Control:
+	var flux := HFlowContainer.new()
+	flux.name = "ApresMatchInfos"
+	flux.alignment = FlowContainer.ALIGNMENT_CENTER
+	flux.add_theme_constant_override("h_separation", _d(14))
+	flux.add_theme_constant_override("v_separation", _d(2))
+	flux.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var blocs: Array[Control] = []
+	var essais: Variant = _live().get("tries")
+	if essais is Array and essais.size() == 2:
+		var bloc := _h(6)
+		bloc.name = "ApresMatchEssais"
+		bloc.add_child(_texte("Essais", 15, Charte.IVOIRE_2))
+		bloc.add_child(_texte("%d – %d" % [int(essais[0]), int(essais[1])], 15, Charte.IVOIRE, texte_gras()))
+		blocs.append(bloc)
+	var nous := _notre_ligne()
 	if not nous.is_empty():
 		var bloc := _h(5)
 		bloc.name = "ApresMatchRang"
@@ -175,36 +220,75 @@ func _meta() -> Array[HBoxContainer]:
 			lien_rang.add_theme_font_override("font", texte_gras())
 			_aide(lien_rang, "Classements de la compétition")
 			bloc.add_child(lien_rang)
-		var delta := int(nous.get("delta", 0))
 		if avant is float or avant is int:
-			if delta != 0: bloc.add_child(_triangle(delta > 0, Charte.V if delta > 0 else Charte.D))
-			bloc.add_child(_texte(("%s place%s" % [signe(delta), "s" if absi(delta) > 1 else ""]) if delta != 0 else "même place", 15, Charte.IVOIRE_2))
-		une.add_child(bloc)
+			var delta := int(nous.get("delta", 0))
+			if delta != 0:
+				bloc.add_child(_triangle(delta > 0, Charte.GAIN if delta > 0 else Charte.PERTE))
+				var ecart := _texte(str(absi(delta)), 15, Charte.GAIN if delta > 0 else Charte.PERTE, texte_gras())
+				ecart.name = "ApresMatchRangDelta"
+				bloc.add_child(ecart)
+			else: bloc.add_child(_texte("=", 15, Charte.IVOIRE_2, texte_gras()))
+		blocs.append(bloc)
 	var homme: Variant = _direct().get("hommeDuMatch")
 	if homme is Dictionary and not str(homme.get("nom", "")).is_empty():
 		var bloc := _h(5)
 		bloc.name = "ApresMatchHomme"
 		bloc.add_child(_texte("Homme du match", 15, Charte.IVOIRE_2))
 		bloc.add_child(_lien_joueur(str(homme.get("joueur", "")), str(homme.get("nom", "")), int(homme.get("camp", -1)), 15, texte_gras()))
-		var note := note_texte(homme.get("note"))
-		if not note.is_empty(): bloc.add_child(_texte("(%s)" % note, 15, Charte.IVOIRE_2))
-		(une if nous.is_empty() else deux).add_child(bloc)
-	var essais: Variant = _live().get("tries")
-	if essais is Array and essais.size() == 2:
-		var bloc := _h(5)
-		bloc.add_child(_texte("Essais", 15, Charte.IVOIRE_2))
-		bloc.add_child(_texte("%d – %d" % [int(essais[0]), int(essais[1])], 15, Charte.IVOIRE, texte_gras()))
-		deux.add_child(bloc)
+		if homme.get("note") is float or homme.get("note") is int: bloc.add_child(_pastille_note(float(homme.note), 15))
+		blocs.append(bloc)
+	var bonus := _bonus()
+	if not bonus.is_empty():
+		var bloc := _h(6)
+		bloc.name = "ApresMatchBonus"
+		bloc.add_child(_texte("Bonus", 15, Charte.IVOIRE_2))
+		bloc.add_child(_texte("%d – %d" % [bonus[0], bonus[1]], 15, Charte.IVOIRE, texte_gras()))
+		blocs.append(bloc)
+	var forme := forme_vnd(nous.get("forme", []) if nous.get("forme") is Array else [])
+	if not forme.is_empty():
+		var bloc := _h(3)
+		bloc.name = "ApresMatchForme"
+		var titre := _texte("Forme", 15, Charte.IVOIRE_2)
+		titre.custom_minimum_size.x = titre.get_minimum_size().x + _d(3)
+		bloc.add_child(titre)
+		for lettre: String in forme.slice(maxi(0, forme.size() - 5)): bloc.add_child(_pastille(lettre, 22, 16, 11))
+		blocs.append(bloc)
+	if blocs.is_empty(): return null
+	for k in blocs.size():
+		if k > 0:
+			var point := _texte("·", 15, Charte.IVOIRE_3)
+			flux.add_child(point)
+		flux.add_child(blocs[k])
+	return flux
+
+## Points de bonus de la journée des deux clubs du match, dans l'ordre du score ; [] sans classement.
+func _bonus() -> Array:
 	var equipes: Array = _live().get("teams", [])
-	for r: Variant in _classement():
-		if not r is Dictionary: continue
-		var dans := false
-		for e: Variant in equipes:
-			if e is Dictionary and _cle_id(e.get("id")) == _cle_id(r.get("clubId")): dans = true
-		if not dans: continue
-		var nom := G.club_name(_club(r.get("clubId"))) if not _club(r.get("clubId")).is_empty() else str(r.get("nom", ""))
-		for bonus: Array in [["bonusOff", "Point de bonus offensif"], ["bonusDef", "Point de bonus défensif"]]:
-			if int(r.get(bonus[0], 0)) > 0: deux.add_child(_texte("%s pour %s" % [bonus[1], nom], 15, Charte.IVOIRE_2))
-	for ligne in [une, deux]:
-		if ligne.get_child_count() > 0: lignes.append(ligne)
-	return lignes
+	if equipes.size() != 2: return []
+	var sortie: Array = []
+	for e: Variant in equipes:
+		var trouve := false
+		for r: Variant in _classement():
+			if r is Dictionary and e is Dictionary and _cle_id(e.get("id")) == _cle_id(r.get("clubId")):
+				sortie.append(int(r.get("bonusOff", 0)) + int(r.get("bonusDef", 0)))
+				trouve = true
+		if not trouve: return []
+	return sortie
+
+## Note de match dans sa pastille (barème unique des notes, chiffre toujours écrit).
+func _pastille_note(note: float, taille: float = 13) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.name = "PastilleNote"
+	var s := StyleBoxFlat.new()
+	s.bg_color = Charte.couleur_note(note)
+	s.set_corner_radius_all(Charte.RAYON_PETIT)
+	s.anti_aliasing = true
+	s.content_margin_left = _d(6)
+	s.content_margin_right = _d(6)
+	p.add_theme_stylebox_override("panel", s)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := _texte(note_texte(note), taille, Charte.encre_note(note), Charte.TITRE_EXTRA)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p.add_child(l)
+	return p

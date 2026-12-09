@@ -818,6 +818,7 @@
       "tests/godot-credits.cjs": 40,
       "tests/godot-aide-coach-mesure.cjs": 30,
       "tests/godot-analyste-video.cjs": 223,
+      "tests/godot-apres-match-bilan.cjs": 190,
       "tests/godot-apres-match-jeu.cjs": 191,
       "tests/godot-apres-match.cjs": 7,
       "tests/godot-argent-proprietaire.cjs": 53,
