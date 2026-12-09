@@ -26,6 +26,53 @@ static func settle_club_meetings(app: Control, tree: SceneTree, check: Callable,
 	if not await settle_reprise_decisions(app, tree, check): return false
 	return await Runner.settle_club_meetings(app, tree, check, stop_before_kind) if decided else true
 
+# Actions obligatoires (ui/action_obligatoire.gd) qui refusent l'avance (« Jour suivant », « Continuer ») : imprévu
+# (fenêtre Traitement) et conférence convoquée par courrier, réglés par les mêmes commandes publiques que leurs écrans.
+# Appelé seulement juste avant une avance du calendrier (sinon refusée) ; les rendez-vous du club restent à
+# settle_club_meetings ; une autre action en attente est signalée telle quelle.
+static func settle_mandatory_actions(app: Control, tree: SceneTree, check: Callable, stop_before_kind: String = "") -> bool:
+	var Action = load("res://ui/action_obligatoire.gd")
+	for attempt in 12:
+		var actions: Array = Action.en_attente(app.model).filter(func(a: Dictionary): return str(a.type) != "rendez_vous")
+		if actions.is_empty(): return true
+		var action: Dictionary = actions[0]
+		match str(action.type):
+			"imprevu":
+				var attente: Dictionary = load("res://ui/imprevu_fenetre.gd").attente(app.model)
+				var choix: Array = attente.get("choix", [])
+				check.call(not choix.is_empty(), "Imprévu en attente avec ses choix")
+				if choix.is_empty(): return false
+				var retenu: Dictionary = choix[0]
+				for c: Dictionary in choix:
+					if c.get("conseille", false): retenu = c; break
+				if not await _progression_command(app, tree, check, "imprevu_decider", {"id": str(attente.id), "choix": str(retenu.id)}): return false
+			"conference":
+				if stop_before_kind == "press": return true
+				var press: Dictionary = app.model.get("clubLife", {}).get("press", {})
+				var conference: Dictionary = press.get("conference", {})
+				var questions: Array = conference.get("questions", [])
+				check.call(conference.get("available", false) and not questions.is_empty(), "Conférence convoquée : vraies questions disponibles")
+				if questions.is_empty(): return false
+				var answers: Array = []
+				for question: Dictionary in questions:
+					var offered: Array = question.get("answers", [])
+					if offered.is_empty(): check.call(false, "Question réelle sans réponse autorisée"); return false
+					answers.append({"questionId": question.id, "answerId": offered[0].id})
+				var payload := {"context": press.get("context"), "answers": answers}
+				if conference.get("invitationId") is String: payload.invitationId = conference.invitationId
+				if not await _progression_command(app, tree, check, "press_conference", payload): return false
+			# Semaine de doublon (doublon_page.gd) : « Suivre le staff » au retour des internationaux comme au départ.
+			"doublon":
+				var arret: Variant = load("res://ui/immersive08/doublon_page.gd").donnees(app.model).get("arret")
+				var retour: bool = arret is Dictionary and str(arret.get("raison", "")) == "retour"
+				var charge := {"staff": true} if retour else {"fixtureId": arret.get("fixtureId") if arret is Dictionary else null}
+				if not await _progression_command(app, tree, check, "doublon_retour" if retour else "doublon_staff", charge): return false
+			_:
+				check.call(false, "Action obligatoire non réglée par le parcours de test : %s (%s)" % [action.type, action.id])
+				return false
+	check.call(false, "Actions obligatoires toujours en attente après 12 réponses")
+	return false
+
 # « Doit répondre » de la pré-saison (reprise.cjs, clubLife.reprise.due) : « Continuer » ne repart pas sans réponse.
 # Les suites qui ne testent pas ces décisions les confient à Gabi par la commande publique et referment
 # « La reprise » ouverte par l'arrêt.
@@ -56,6 +103,7 @@ static func prepare_match_day(app: Control, tree: SceneTree, check: Callable) ->
 		var can_advance: bool = cadence.get("canAdvance", false)
 		check.call(can_advance, "Calendrier réel : prochaine journée de préparation autorisée")
 		if not can_advance: return false
+		if not await settle_mandatory_actions(app, tree, check): return false
 		if not await _progression_command(app, tree, check, "advance_day", {"fromDate":app.model.meta.calendarToday}): return false
 	check.call(false, "Calendrier réel : coup d’envoi non atteint dans les " + str(MAX_PREPARATION_DAYS) + " jours de préparation")
 	return false
@@ -70,6 +118,7 @@ static func finish_match_week(app: Control, tree: SceneTree, check: Callable, pr
 		var can_advance: bool = cadence.get("canAdvance", false)
 		check.call(can_advance, "Calendrier réel : journée restante autorisée après confirmation du résultat")
 		if not can_advance: return false
+		if not await settle_mandatory_actions(app, tree, check): return false
 		if not await _progression_command(app, tree, check, "advance_day", {"fromDate":app.model.meta.calendarToday}): return false
 	if not await settle_club_meetings(app, tree, check): return false
 	var closed: bool = int(app.model.get("meta", {}).get("week", -1)) != previous_week

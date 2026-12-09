@@ -23,6 +23,8 @@ const MARQUES := [["cartons", "Carton rapide", "Carton rare"], ["rucks", "Rucks 
 const PAYS := {"FR": "France", "GB": "Royaume-Uni", "IE": "Irlande", "IT": "Italie", "NZ": "Nouvelle-Zélande", "ZA": "Afrique du Sud", "AU": "Australie", "AR": "Argentine", "JP": "Japon", "GE": "Géorgie"}
 ## Hauteur de la fiche (unités du gabarit) : titre, portrait et habitudes, matchs.
 const HAUTEUR := 668.0
+## Sans match avec nous cette saison : titre, portrait et habitudes seulement.
+const HAUTEUR_SANS_MATCH := 520.0
 
 ## Fiche du courrier ouvert, ou null (autre courrier, ou arbitre inconnu).
 static func fiche(app: Control, mail: Variant) -> Dictionary:
@@ -43,8 +45,10 @@ static func bloc_mail(app: Control, mail: Variant, largeur: float, sujet: String
 	if f.is_empty(): return null
 	var bloc := Control.new()
 	bloc.name = "InboxArbitre"
-	bloc.custom_minimum_size = Vector2(C.px(largeur), C.px(HAUTEUR))
-	bloc.set_meta("hauteur_px", float(C.px(HAUTEUR)))
+	# Sans rencontre avec nous cette saison, la rangée des matchs n'est pas dessinée : la fiche s'arrête sous les cartes.
+	var hauteur := HAUTEUR if not (f.get("derniers", []) as Array).is_empty() else HAUTEUR_SANS_MATCH
+	bloc.custom_minimum_size = Vector2(C.px(largeur), C.px(hauteur))
+	bloc.set_meta("hauteur_px", float(C.px(hauteur)))
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	_titre(app, bloc, f, largeur, sujet, echeance, urgent)
 	var carte_largeur := 360.0
@@ -84,7 +88,7 @@ static func _titre(app: Control, bloc: Control, f: Dictionary, largeur: float, s
 		mot = "À FAIRE · " + echeance.to_upper()
 		l_pilule = 12.0 + 22.0 + 7.0 + R.largeur(mot, 20) + 2.0 + 12.0
 	var taille := 52
-	while taille > 30 and R.largeur(sujet.to_upper(), taille, 800) > x - l_pilule - 32.0: taille -= 2
+	while taille > 22 and R.largeur(sujet.to_upper(), taille, 800) > x - l_pilule - 32.0: taille -= 2
 	var l_titre := minf(R.largeur(sujet.to_upper(), taille, 800) + 6.0, x - l_pilule - 32.0)
 	var titre := D.text(bloc, 0, 50, sujet.to_upper(), taille, Charte.IVOIRE, 800, l_titre)
 	titre.name = "InboxTitle"

@@ -299,7 +299,12 @@ static func _plaque(app: Control, page: Control, x: float, club: Dictionary, cou
 
 static func _ouvrir_club(app: Control, club: Dictionary) -> void:
 	var id: Variant = club.get("id")
-	if (id is int or id is float or (id is String and not str(id).is_empty())) and app.navigation_controller.open_entity({"kind": "club", "id": CarteClub.cle(id)}): return
+	if id is int or id is float or (id is String and not str(id).is_empty()):
+		var cible := {"kind": "club", "id": CarteClub.cle(id)}
+		# Clic pendant une réponse du moteur : la fiche s'ouvre dès la réponse (open_entity la garde), jamais les Classements.
+		if app.navigation_controller.entity_available(cible):
+			app.navigation_controller.open_entity(cible)
+			return
 	app._navigate("Classements")
 
 ## Tuile date / heure : carte rayon 12, icône calendrier, date puis heure du coup d'envoi en grand. Clic → Calendrier
