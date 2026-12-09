@@ -271,25 +271,9 @@ func lien_depuis_la_liste() -> void:
 	check(node("RapportRecruteurNom") != null and str((node("RapportRecruteurNom") as Button).text) == str(piste().get("name", "")), "Le rapport suit la piste choisie")
 	var valeurs: Array[Node] = app.root_content.find_children("RapportRecruteurQualite_*", "Label", true, false)
 	check(not valeurs.is_empty(), "Qualités présentes en mode Précises")
-	# Choix de Léo (07/12/2026) : en « Précises », un joueur jamais observé reste en fourchette ; observé = en clair.
-	var p := piste()
-	var jamais_vu: bool = p.get("knowledge", {}).get("stage", "") == "unobserved" and p.get("knowledge", {}).get("exact", false) != true
+	# Léo, 09/12/2026 : en « Précises », la qualité s'affiche en clair, joueur jamais observé compris.
 	for valeur: Label in valeurs:
-		if jamais_vu:
-			var plage: Dictionary = p.get("attributesV2Range", {}).get(str(valeur.name).trim_prefix("RapportRecruteurQualite_"), {})
-			check(not plage.is_empty() and valeur.text == "%d–%d" % [plage.get("min", 0), plage.get("max", 0)], "Jamais observé : la qualité s’affiche en fourchette (%s)" % valeur.text)
-		else:
-			check(valeur.text.is_valid_int(), "En mode Précises, la qualité s’affiche en clair")
-	if jamais_vu:
-		var avant := p.duplicate(true)
-		p.knowledge = {"owned": false, "stage": "observed", "exact": true, "version": 1}
-		p.erase("attributesV2Range")
-		await ouvrir_rapport()
-		var claires: Array[Node] = app.root_content.find_children("RapportRecruteurQualite_*", "Label", true, false)
-		check(not claires.is_empty() and claires.all(func(l: Label) -> bool: return l.text.is_valid_int()), "En mode Précises, la qualité d’un joueur observé s’affiche en clair")
-		p.clear()
-		p.merge(avant)
-		await ouvrir_rapport()
+		check(valeur.text.is_valid_int(), "En mode Précises, la qualité s’affiche en clair (%s)" % valeur.text)
 	check(await press("RecrutementRetour") and page_kind().is_empty(), "Retour : la liste du recrutement")
 
 ## Recrue pas encore observée (note au poste jamais publiée) : la piste choisie si elle l'est, sinon une autre du marché
