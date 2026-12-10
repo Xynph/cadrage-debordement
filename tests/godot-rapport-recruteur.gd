@@ -342,6 +342,15 @@ func sans_note_pas_de_rang() -> void:
 	check("—" in textes and not textes.any(func(x: String): return x.contains("/")), "Jamais observé : aucun rang au barème (%s)" % str(textes))
 	check(await press("RapportRecruteurBaremeFermer"), "Jamais observé : barème refermé")
 	await settle(4)
+	# Même règle chez l'agent (vérificateur du lot A, 10/12/2026 : « Rang chez nous 4 / 4 » pour un « ? »).
+	check(await presser("RapportAgentOuvrirLien") and trouver("AgentRapportLigne") != null, "Jamais observé : discussion avec l'agent ouverte")
+	var ligne := trouver("AgentRapportLigne")
+	var chez_nous: Array = ligne.find_children("*", "Label", true, false).map(func(l: Label): return l.text) if ligne != null else []
+	check("—" in chez_nous and not chez_nous.any(func(x: String): return x.contains("/")), "Jamais observé : l'agent n'annonce aucun rang chez nous (%s)" % str(chez_nous))
+	await settle(8)
+	shot("agent-jamais-observe-%d" % root.size.x)
+	check(await presser("AgentRapportLigne"), "Jamais observé : discussion refermée")
+	await settle(6)
 
 ## Piste OBSERVÉE de loin, fourchette de niveau large (12 points), aucune note au poste publiée (ajout du 04/12/2026,
 ## demande du directeur : le contrôle « fourchette large » de lettre_inconnue n'était jamais exercé, la piste y étant
