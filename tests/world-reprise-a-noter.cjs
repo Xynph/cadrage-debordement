@@ -32,12 +32,14 @@ test('À noter : arrêts informatifs regroupés par jour, Continuer repart sans 
   const arrets = [];
   for (let i = 0; i < 30; i++) {
     m = j.regler(m);
+    // Jour d'amical (lot 4) : « Jour suivant » le laisse au staff, « Continuer » repart ensuite.
+    if (m.next?.competitionId === 'amical' && m.meta.calendarCadence?.matchReady) m = j.regler(j.go('advance_day', { fromDate: m.meta.calendarToday }));
     const r = j.brut('advance_until_event', { fromDate: m.meta.calendarToday, stops: { messages: 'aucun' } });
     assert.equal(r.ok, true, 'un arrêt informatif n’empêche jamais de repartir : ' + r.error);
     m = r.model;
     const a = m.meta.advanceUntilEvent;
     arrets.push([a.to, a.stop.kind, a.stop.detail]);
-    if (a.stop.kind === 'match') break;
+    if (a.stop.kind === 'match' && m.next?.competitionId !== 'amical') break;
     if (a.stop.kind === 'a_noter') assert.equal(m.meta.decisionsDue.length, 0, 'aucune réponse attendue');
   }
   console.log('Arrêts :', JSON.stringify(arrets));
@@ -47,7 +49,8 @@ test('À noter : arrêts informatifs regroupés par jour, Continuer repart sans 
   const resume = notes.map(x => x[2]).join(' | ');
   assert.ok(notes.every(x => /^Ta semaine de préparation : /.test(x[2])), resume);
   assert.match(resume, /stage [a-zé-]+ terminé/, 'bilan du stage');
-  assert.match(resume, /amical 1\/\d (gagné|perdu|nul) \d+-\d+ /, 'compte rendu d’amical');
+  // L'amical ne passe plus en silence (lot 4) : « Continuer » s'arrête sur son jour, son courrier arrive ensuite.
+  assert.ok(arrets.some(x => x[1] === 'match' && x[0] < '2026-09-05'), 'arrêt sur le jour d’amical');
   const retour = s.reprise.notes.find(x => x.startsWith('retour:'));
   assert.ok(retour, JSON.stringify(s.reprise.notes));
   assert.match(resume, /internationa(l|ux) de retour/, 'retour des internationaux résumé');
