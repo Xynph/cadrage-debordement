@@ -20,6 +20,7 @@ const Tests = preload("res://ui/immersive08/tests_physiques.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Choix = preload("res://ui/choix_match.gd")
 const Delegation = preload("res://ui/delegation_dialog.gd")
+const Confirmation = preload("res://ui/immersive08/confirmation_staff.gd")
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const JOURS := ["DIM.", "LUN.", "MAR.", "MER.", "JEU.", "VEN.", "SAM."]
 ## Photo du tunnel selon la météo annoncée (forte pluie > pluie > vent > chaleur > sec ; sans annonce : neutre).

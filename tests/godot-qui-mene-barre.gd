@@ -158,13 +158,114 @@ func run() -> void:
 		(noeud("QuiMeneStaff") as Button).pressed.emit(); await settle(12)
 		check(app._live().is_empty() and not app.waiting, "%s : changer de choix ne lance rien" % taille)
 
-	# Le grand bouton : le match confié, d'un clic.
-	(noeud("MatchKickoff") as Button).pressed.emit()
-	await wait_engine()
-	check(app.model.get("live") is Dictionary and not app.model.live.is_empty() and app.model.live.get("finished", false), "Match joué par le staff (%s)" % str(app.last_command))
-	check(str(app.last_command) == "delegate" and str(app.management_ui.get("avant_page", "")).is_empty(), "Délégation sans page en plus")
+	await confirmations()
+
+	# « Oui » (depuis Continuer, sur le Bureau) : le match est joué hors écran, on arrive au résultat.
+	await taille_ecran(Vector2i(1920, 1080))
+	app.primary_action(); await settle(6)
+	await oui_sans_image_du_match("depuis Continuer")
+	await resultat("depuis Continuer")
+	for taille: Vector2i in TAILLES:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		await settle(40)
+		await capture("resultat")
 	await feuille_a_22()
 	finir()
+
+## La confirmation : ouverte par chaque chemin qui lancerait le match, refermée sans rien changer.
+func confirmations() -> void:
+	for taille: Vector2i in TAILLES:
+		await avant_match(taille)
+		(noeud("MatchKickoff") as Button).pressed.emit(); await settle(12)
+		confirmation_tient("grand bouton %s" % taille)
+		check(root.gui_get_focus_owner() == noeud("ConfirmationStaffNon"), "%s : le focus attend sur « Non »" % taille)
+		await capture("confirmation")
+		for code: Key in [KEY_TAB, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_UP, KEY_TAB]:
+			await touche(code)
+			var cible := root.gui_get_focus_owner()
+			check(cible != null and cible.name in [&"ConfirmationStaffNon", &"ConfirmationStaffOui"], "%s : le focus reste dans la fenêtre (%s)" % [taille, "aucun" if cible == null else str(cible.name)])
+		(noeud("ConfirmationStaffNon") as Button).pressed.emit(); await settle(8)
+		check(noeud("ConfirmationStaff") == null and app.route == "Match" and noeud("MatchKickoff") != null, "%s : « Non » rend l'avant-match" % taille)
+	# Échap ferme la fenêtre et rien d'autre.
+	(noeud("MatchKickoff") as Button).pressed.emit(); await settle(8)
+	await touche(KEY_ESCAPE)
+	check(noeud("ConfirmationStaff") == null and app.route == "Match" and app._live().is_empty(), "Échap : comme « Non »")
+	# Page « Détail » : le visage de Gabi demande la même confirmation.
+	(noeud("MatchOpenDelegation") as Button).pressed.emit(); await settle(16)
+	(noeud("MatchDelegationConfirm") as Button).pressed.emit(); await settle(8)
+	confirmation_tient("page de délégation")
+	(noeud("ConfirmationStaffNon") as Button).pressed.emit(); await settle(8)
+	check(noeud("MatchDelegationPage") != null, "« Non » rend la page de délégation")
+	(noeud("MatchDelegationCancel") as Button).pressed.emit(); await settle(12)
+	# Continuer, les boutons qui le répètent et « Jour suivant » : sur place, sans changer d'écran.
+	for route: String in ["Bureau", "Préparation"]:
+		app._navigate(route); await settle(16); await wait_engine()
+		check(app.primary_text().begins_with("SIMULER"), "%s : Continuer annonce « Simuler » (%s)" % [route, app.primary_text()])
+		app.primary_action(); await settle(8)
+		confirmation_tient("Continuer sur " + route)
+		(noeud("ConfirmationStaffNon") as Button).pressed.emit(); await settle(8)
+		check(noeud("ConfirmationStaff") == null and app.route == route, "%s : « Non » laisse où on était" % route)
+		app.next_day_action(); await settle(8)
+		confirmation_tient("Jour suivant sur " + route)
+		# Espace répété : la fenêtre se referme, aucun match n'est lancé.
+		await touche(KEY_SPACE)
+		check(app._live().is_empty() and not app.waiting, "%s : Espace ne simule pas" % route)
+		var reste := noeud("ConfirmationStaffNon") as Button
+		if reste != null: reste.pressed.emit(); await settle(8)
+	# « Je dirige » : Continuer garde son chemin habituel, sans fenêtre.
+	app._navigate("Préparation"); await settle(16)
+	(noeud("QuiMeneMoi") as Button).pressed.emit(); await settle(8)
+	app._navigate("Bureau"); await settle(16)
+	check(app.primary_text().begins_with("PRÉPARATION"), "Je dirige : Continuer inchangé (%s)" % app.primary_text())
+	app.primary_action(); await settle(16)
+	check(noeud("ConfirmationStaff") == null and app.route == "Préparation", "Je dirige : Continuer mène à la préparation")
+	(noeud("QuiMeneStaff") as Button).pressed.emit(); await settle(8)
+	check(app._live().is_empty(), "Rien n'a été lancé pendant les refus")
+
+func touche(code: Key) -> void:
+	for appuyee in [true, false]:
+		var evenement := InputEventKey.new()
+		evenement.keycode = code
+		evenement.physical_keycode = code
+		evenement.pressed = appuyee
+		root.push_input(evenement)
+		await process_frame
+	await settle(8)
+
+func confirmation_tient(ou: String) -> void:
+	var panneau := noeud("ConfirmationStaffPanneau")
+	check(panneau != null and panneau.is_visible_in_tree() and app._live().is_empty() and not app.waiting, "Confirmation (%s) : ouverte, rien n'est lancé" % ou)
+	if panneau == null: return
+	var cadre := Rect2(Vector2.ZERO, root.get_visible_rect().size)
+	check(cadre.encloses(panneau.get_global_rect()), "Confirmation (%s) : entière à l'écran" % ou)
+	for nom in ["ConfirmationStaffTitre", "ConfirmationStaffHome", "ConfirmationStaffGabi", "ConfirmationStaffAway", "ConfirmationStaffDate", "ConfirmationStaffNon", "ConfirmationStaffOui"]:
+		check(noeud(nom) != null and panneau.get_global_rect().grow(1.0).encloses(noeud(nom).get_global_rect()), "Confirmation (%s) : %s dans la fenêtre" % [ou, nom])
+
+## « Oui », puis chaque image jusqu'à la fin des commandes : ni causerie ni direct avant le résultat.
+func oui_sans_image_du_match(ou: String) -> void:
+	(noeud("ConfirmationStaffOui") as Button).pressed.emit()
+	var vus: Array[String] = []
+	var images := 0
+	var until := Time.get_ticks_msec() + 120000
+	while (app.waiting or not app.queued_action.is_empty()) and Time.get_ticks_msec() < until:
+		await process_frame
+		images += 1
+		var directeur: Node = app.contextual_director
+		var fini: bool = app.model.get("live") is Dictionary and bool(app.model.live.get("finished", false))
+		if directeur.active() and not (directeur.kind == "live" and fini) and not str(directeur.kind) in vus: vus.append(str(directeur.kind))
+		if not fini and is_instance_valid(app.match_screen) and app.match_screen.is_visible_in_tree() and not app._live().is_empty() and noeud("MatchPoster") == null and not "direct" in vus: vus.append("direct")
+	check(images > 0 and vus.is_empty(), "%s : aucune scène du match avant le résultat (%s)" % [ou, vus])
+	await wait_engine()
+
+## Après « Oui » : match terminé, bilan à l'écran, plus de fenêtre ni de page.
+func resultat(ou: String) -> void:
+	check(app.model.get("live") is Dictionary and not app.model.live.is_empty() and app.model.live.get("finished", false), "Résultat %s : match joué par le staff (%s)" % [ou, str(app.last_command)])
+	var until := Time.get_ticks_msec() + 20000
+	while noeud("ApresMatch") == null and Time.get_ticks_msec() < until: await process_frame
+	var bilan := noeud("ApresMatch")
+	check(bilan != null and bilan.is_visible_in_tree(), "Résultat %s : l'écran du résultat s'ouvre seul" % ou)
+	check(noeud("ConfirmationStaff") == null and str(app.management_ui.get("avant_page", "")).is_empty(), "Résultat %s : plus de fenêtre ni de page" % ou)
 
 ## Feuille à 22 (pilier manquant) : « Simuler » ouvre la page de délégation, où l'on choisit, au lieu de lancer.
 ## Un autre match : le choix fait pour le précédent ne le suit pas.
@@ -179,6 +280,10 @@ func feuille_a_22() -> void:
 	(noeud("QuiMeneStaff") as Button).pressed.emit(); await settle(12)
 	(noeud("MatchKickoff") as Button).pressed.emit(); await settle(16)
 	check(noeud("MatchDelegationPage") != null and app._live().is_empty(), "Feuille à 22 : « Simuler » ouvre le choix, rien n'est lancé")
+	(noeud("MatchDelegationConfirm") as Button).pressed.emit(); await settle(8)
+	confirmation_tient("feuille à 22")
+	await oui_sans_image_du_match("à 22")
+	await resultat("à 22")
 
 func finir() -> void:
 	print("QUI_MENE ", JSON.stringify({"checks": checks, "failures": failures}))

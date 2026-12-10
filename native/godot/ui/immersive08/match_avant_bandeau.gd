@@ -237,8 +237,8 @@ func _bouton_coup_d_envoi(play: Button) -> Control:
 func _on_kickoff() -> void:
 	if _on_kickoff_cb.is_valid(): _on_kickoff_cb.call()
 
-## Le grand bouton lance ce qui est choisi, d'un clic : le coup d'envoi, ou le match confié au staff. Feuille à 22 ou
-## espoir à appeler : la page de délégation, où ce choix-là se fait.
+## Le grand bouton lance ce qui est choisi : le coup d'envoi d'un clic, ou, pour le staff, la confirmation
+## (confirmation_staff.gd). Feuille à 22 ou espoir à appeler : la page de délégation, où ce choix-là se fait.
 func _lancer() -> void:
 	if Choix.qui(app) != "staff":
 		_on_kickoff()
@@ -247,7 +247,7 @@ func _lancer() -> void:
 	if Present.reduced_bench_number(app.model) != 0 or not Espoir.offer(app.model).is_empty():
 		ouvrir_page("delegation")
 		return
-	Delegation.valider(app, {"delegated": true, "composition": Delegation.composition_confiee(app.model)})
+	Confirmation.ouvrir(app)
 
 func verrou_actif() -> bool:
 	return float(Time.get_ticks_msec() - _ouvert_a) / 1000.0 < VERROU_SECONDES
