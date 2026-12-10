@@ -113,7 +113,7 @@ m=settleClubMeetings(j.go('conversation_staff_ouvrir',{context:ctx(),staffId:med
 let c=cs().courante;
 assert.equal(c.staffId,med.staffId);assert.equal(c.role,'medical');assert.equal(c.titre,'Point médical');assert.equal(c.temperament,'','tempérament inconnu');
 assert.ok(!/[0-9]/.test(JSON.stringify({fil:c.fil,phrases:c.phrases})),'aucun chiffre dans le panneau');
-assert.ok(c.phrases.length>=2&&c.phrases.length<=3);
+assert.ok(c.phrases.length>=2&&c.phrases.length<=4);
 const conseil=c.phrases.find(p=>p.conseil);assert.ok(conseil,'conseil proposé dès l’ouverture');
 assert.ok(!cs().discussions.some(x=>x.staffId===med.staffId),'plus proposé cette semaine');
 // Une relance d'abord (le fil avance), puis on suit le conseil.
@@ -155,7 +155,7 @@ function jouer(role,suivreConseil){
  assert.ok(/\S/.test(cc.fil[0].texte)&&!/[0-9{}]/.test(cc.fil[0].texte),role+' : estimation en mots');
  while(!cc.fini){
   assert.ok(!/[0-9]/.test(cc.phrases.map(p=>p.texte).join(' ')),role+' : aucun chiffre');
-  const ph=suivreConseil?cc.phrases.find(p=>p.conseil)||cc.phrases[0]:cc.phrases.find(p=>!D.phrases[p.id].fin)||cc.phrases.find(p=>!p.conseil)||cc.phrases[0];
+  const ph=suivreConseil?cc.phrases.find(p=>p.conseil)||cc.phrases[0]:cc.phrases.find(p=>!D.phrases[p.id].fin)||cc.phrases.find(p=>!p.conseil&&!p.impose)||cc.phrases[0];
   m=j.go('conversation_staff_dire',{context:ctx(),id:cc.id,phrase:ph.id});cc=cs().courante;}
  assert.ok(['conclue','close','rupture','limite'].includes(cc.issue),role+' : '+cc.issue);assert.ok(cc.echange>=1&&cc.echange<=4);
  return cc;
@@ -169,7 +169,7 @@ const prep=jouer('preparateur',false);assert.equal(prep.suivi,false);
 j.forcer('S.economy.week+=1');m=settleClubMeetings(j.go('snapshot'),j.go);
 const med2=cs().discussions.find(x=>x.staffId===med.staffId);assert.ok(med2,'semaine suivante : de nouveau possible');
 m=j.go('conversation_staff_ouvrir',{context:ctx(),staffId:med.staffId,sujet:med2.sujet});c=cs().courante;
-while(!c.fini){m=j.go('conversation_staff_dire',{context:ctx(),id:c.id,phrase:c.phrases.find(p=>!p.conseil&&D.phrases[p.id].fin)?.id||c.phrases.find(p=>!p.conseil).id});c=cs().courante;}
+while(!c.fini){m=j.go('conversation_staff_dire',{context:ctx(),id:c.id,phrase:c.phrases.find(p=>!p.conseil&&!p.impose&&D.phrases[p.id].fin)?.id||c.phrases.find(p=>!p.conseil&&!p.impose).id});c=cs().courante;}
 assert.ok(['Franc','Prudent','Pédagogue','Râleur','Enthousiaste'].includes(c.temperament),'tempérament découvert');
 assert.equal(c.temperament.normalize('NFD').replace(/[̀-ͯ]/g,''),T.temperament(med.staffId),'tempérament tiré de l’identifiant');
 const texte=j.go('export').meta.exportText;assert.match(texte,/"conversationsStaff"/);
@@ -194,7 +194,7 @@ if(cible){
  const rctx=m.clubLife.conversationsStaff.context;
  m=r.go('conversation_staff_ouvrir',{context:rctx,staffId:cible.staffId,sujet:cible.sujet,invitation:inv.id});c=m.clubLife.conversationsStaff.courante;
  assert.equal(c.invitation,inv.id);
- while(!c.fini){m=r.go('conversation_staff_dire',{context:rctx,id:c.id,phrase:c.phrases.find(p=>!p.conseil&&D.phrases[p.id].fin)?.id||c.phrases.find(p=>!p.conseil).id});c=m.clubLife.conversationsStaff.courante;}
+ while(!c.fini){m=r.go('conversation_staff_dire',{context:rctx,id:c.id,phrase:c.phrases.find(p=>!p.conseil&&!p.impose&&D.phrases[p.id].fin)?.id||c.phrases.find(p=>!p.conseil&&!p.impose).id});c=m.clubLife.conversationsStaff.courante;}
  const e=JSON.parse(r.b.vm.run(`JSON.stringify(S.sceneInvitations.invitations.find(e=>e.id===${JSON.stringify(inv.id)}))`));
  assert.equal(e.status,'completed');assert.equal(e.decision.effect,'staff_receipt','reçu habituel écrit');
  assert.equal(r.b.vm.run('S.sceneInvitations.activeId'),null);

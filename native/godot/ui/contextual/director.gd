@@ -339,8 +339,9 @@ func command(command_name: String, payload: Dictionary = {}) -> void:
 
 func open_invitation(id: String) -> void:
 	if match_immersed(): return
-	# Lot 4 : l'entretien demandé par un membre du staff (private_staff) s'ouvre dans le panneau de conversation de droite quand
-	# ce membre peut être reçu cette semaine (conversationsStaff.discussions) ; sinon l'ancien écran, inchangé.
+	# Le fil (10/12/2026) : tout entretien individuel demandé par la Réception (joueur ou staff, prise de fonctions comprise)
+	# se tient dans le fil de conversation ; l'ancien écran (sans décor) ne reste qu'en repli.
+	if not app.waiting and load("res://ui/conversation_panneau.gd").parler_invitation(app, id): return
 	if not app.waiting and _invitation_staff_panneau(id): return
 	# Lot 6 : la réunion du groupe se tient dans le même panneau quand c'est possible (capitaine disponible, réunion de la
 	# semaine libre, partie récente : conversationsGroupe.reunions) ; sinon l'ancien écran, inchangé.

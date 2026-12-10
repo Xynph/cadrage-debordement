@@ -166,7 +166,7 @@
     {"t":"Je voulais faire un point avec toi sur le groupe, boss."}
    ],
    "geste": ["Carnet posé sur la table.","Dos appuyé contre le mur.","Regard jeté vers le terrain."],
-   "choix": ["grp.p.ecoute","grp.p.exigence","grp.p.soutien","grp.p.conseil","grp.p.conclure"]
+   "choix": ["grp.p.ecoute","grp.p.exigence","grp.p.soutien","grp.p.imposer","grp.p.conseil","grp.p.conclure"]
   },
   "grp.detail": {
    "dit": [
@@ -178,7 +178,7 @@
     {"t":"Un groupe, ça se sent au quotidien. Je garde un œil dessus, boss."}
    ],
    "geste": ["Hochement de tête.","Carnet refermé.","Bras croisés."],
-   "choix": ["grp.p.franchise","grp.p.collectif","grp.p.conseil","grp.p.conclure"]
+   "choix": ["grp.p.franchise","grp.p.collectif","grp.p.imposer","grp.p.conseil","grp.p.conclure"]
   },
   "grp.doute": {
    "dit": [
@@ -190,7 +190,7 @@
     {"t":"Je vois que ça passe mal. Dis-moi ce que tu veux, on cherche ensemble."}
    ],
    "geste": ["Épaules redressées.","Un soupir.","Le ton baisse un peu."],
-   "choix": ["grp.p.eloge","grp.p.ecoute_bis","grp.p.conseil","grp.p.conclure"]
+   "choix": ["grp.p.eloge","grp.p.ecoute_bis","grp.p.imposer","grp.p.conseil","grp.p.conclure"]
   },
   "med.debut": {
    "dit": [
@@ -203,7 +203,7 @@
     {"t":"Je voulais faire le point avec toi sur l’infirmerie, boss."}
    ],
    "geste": ["Dossier médical ouvert sur les genoux.","Lunettes ôtées, regard posé.","Mallette posée au sol."],
-   "choix": ["med.p.ecoute","med.p.exigence","med.p.soutien","med.p.conseil","med.p.conclure"]
+   "choix": ["med.p.ecoute","med.p.exigence","med.p.soutien","med.p.imposer","med.p.conseil","med.p.conclure"]
   },
   "med.detail": {
    "dit": [
@@ -215,7 +215,7 @@
     {"t":"Le corps donne ses signaux, je les écoute. C’est tout mon métier, boss."}
    ],
    "geste": ["Hochement de tête.","Dossier refermé.","Main passée sur le menton."],
-   "choix": ["med.p.franchise","med.p.collectif","med.p.conseil","med.p.conclure"]
+   "choix": ["med.p.franchise","med.p.collectif","med.p.imposer","med.p.conseil","med.p.conclure"]
   },
   "med.doute": {
    "dit": [
@@ -227,7 +227,7 @@
     {"t":"Je sens que ça coince. Dis-moi ce qui te gêne, on regarde ça ensemble."}
    ],
    "geste": ["Lunettes remises.","Un soupir.","Mains gardées dans les poches."],
-   "choix": ["med.p.eloge","med.p.ecoute_bis","med.p.conseil","med.p.conclure"]
+   "choix": ["med.p.eloge","med.p.ecoute_bis","med.p.imposer","med.p.conseil","med.p.conclure"]
   },
   "medc.debut": {
    "dit": [
@@ -276,7 +276,7 @@
     {"t":"Je voulais te faire un point sur la forme du groupe, boss."}
    ],
    "geste": ["Tablette consultée.","Plannings déroulés.","Main passée sur la nuque."],
-   "choix": ["frm.p.ecoute","frm.p.exigence","frm.p.soutien","frm.p.conseil","frm.p.conclure"]
+   "choix": ["frm.p.ecoute","frm.p.exigence","frm.p.soutien","frm.p.imposer","frm.p.conseil","frm.p.conclure"]
   },
   "frm.detail": {
    "dit": [
@@ -288,7 +288,7 @@
     {"t":"Le corps ne ment pas. Je lis les signaux, boss, et je te les traduis."}
    ],
    "geste": ["Hochement de tête.","Tablette rangée.","Bras croisés."],
-   "choix": ["frm.p.franchise","frm.p.collectif","frm.p.conseil","frm.p.conclure"]
+   "choix": ["frm.p.franchise","frm.p.collectif","frm.p.imposer","frm.p.conseil","frm.p.conclure"]
   },
   "frm.doute": {
    "dit": [
@@ -300,7 +300,7 @@
     {"t":"Je vois que ça coince. Dis-moi ce que tu veux, on ajuste ensemble."}
    ],
    "geste": ["Tablette posée.","Un soupir.","Haussement d’épaules."],
-   "choix": ["frm.p.eloge","frm.p.ecoute_bis","frm.p.conseil","frm.p.conclure"]
+   "choix": ["frm.p.eloge","frm.p.ecoute_bis","frm.p.imposer","frm.p.conseil","frm.p.conclure"]
   }
  },
  "phrases": {
@@ -311,6 +311,7 @@
   "grp.p.collectif": {"nature":"collectif","texte":"Le groupe doit tenir ensemble. Le reste suivra.","suite":{"bien":"grp.detail","neutre":"grp.detail","mal":"grp.doute"}},
   "grp.p.eloge": {"nature":"eloge","texte":"Ton avis compte. Tu sens bien un vestiaire.","suite":{"bien":"grp.detail","neutre":"grp.detail","mal":"grp.doute"}},
   "grp.p.ecoute_bis": {"nature":"ecoute","texte":"Je t’écoute. Qu’est-ce qui te fait douter ?","suite":{"bien":"grp.detail","neutre":"grp.doute","mal":"grp.doute"}},
+  "grp.p.imposer": {"nature":"exigence","texte":"Je tranche autrement. C’est moi qui assume.","fin":true,"impose":true},
   "grp.p.conseil": {"nature":"soutien","texte":"On fait comme tu dis.","fin":true,"conseil":true},
   "grp.p.conclure": {"nature":"conclure","texte":"Merci. Garde-moi au courant.","fin":true},
   "med.p.ecoute": {"nature":"ecoute","texte":"Explique-moi où on en est, simplement.","suite":{"bien":"med.detail","neutre":"med.detail","mal":"med.doute"}},
@@ -320,6 +321,7 @@
   "med.p.collectif": {"nature":"collectif","texte":"Le groupe doit sentir qu’on prend soin de chacun.","suite":{"bien":"med.detail","neutre":"med.detail","mal":"med.doute"}},
   "med.p.eloge": {"nature":"eloge","texte":"Sur la santé des gars, je te fais confiance.","suite":{"bien":"med.detail","neutre":"med.detail","mal":"med.doute"}},
   "med.p.ecoute_bis": {"nature":"ecoute","texte":"Qu’est-ce qui t’inquiète, au juste ?","suite":{"bien":"med.detail","neutre":"med.doute","mal":"med.doute"}},
+  "med.p.imposer": {"nature":"exigence","texte":"Je prends le risque. C’est moi qui assume.","fin":true,"impose":true},
   "med.p.conseil": {"nature":"soutien","texte":"Va pour ton plan.","fin":true,"conseil":true},
   "med.p.conclure": {"nature":"conclure","texte":"Tiens-moi au courant.","fin":true},
   "medc.p.ecoute": {"nature":"ecoute","texte":"Comment tu trouves le groupe, côté santé ?","suite":{"bien":"medc.detail","neutre":"medc.detail","mal":"medc.doute"}},
@@ -338,6 +340,7 @@
   "frm.p.collectif": {"nature":"collectif","texte":"Le physique, ça se construit à tous. Pas seulement aux titulaires.","suite":{"bien":"frm.detail","neutre":"frm.detail","mal":"frm.doute"}},
   "frm.p.eloge": {"nature":"eloge","texte":"Ton œil de préparateur compte. Je te fais confiance.","suite":{"bien":"frm.detail","neutre":"frm.detail","mal":"frm.doute"}},
   "frm.p.ecoute_bis": {"nature":"ecoute","texte":"Je t’écoute. Qu’est-ce qui te fait douter ?","suite":{"bien":"frm.detail","neutre":"frm.doute","mal":"frm.doute"}},
+  "frm.p.imposer": {"nature":"exigence","texte":"On fait autrement cette semaine. J’assume.","fin":true,"impose":true},
   "frm.p.conseil": {"nature":"soutien","texte":"Va pour ton plan.","fin":true,"conseil":true},
   "frm.p.conclure": {"nature":"conclure","texte":"Garde-moi au courant.","fin":true}
  }

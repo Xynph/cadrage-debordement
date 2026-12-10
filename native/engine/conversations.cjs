@@ -30,6 +30,10 @@
 // l'ouverture reconnaît qu'il a écrit. À la fin (hors interruption), le courrier reçoit sa réponse par la commande existante
 // club_mail_reply : « Le recevoir » (aucun effet de plus), ou, sur une bonne fin, la réponse existante en tête à tête du courrier
 // (cadre_rdv : « Le recevoir tout de suite », promesse_rompue : « S'expliquer en tête à tête ») avec ses effets habituels.
+// Le fil (10/12/2026, proposition A choisie par Léo) : l'entretien individuel demandé par la Réception (prise de fonctions, rôle,
+// temps de jeu, contrat, moral : invitations private_player de scene-invitations.cjs) se tient ici, champ `invitation`, sujet de
+// « Discuter », même après une discussion de la semaine ; à la fin son reçu est consigné sans rejouer d'effet. La vue donne
+// l'accord et la patience (jauges), la promesse et son suivi (matchs joués sur trois), et le moral du groupe réellement bougé.
 const DATA=require('./conversations-repliques.json');
 const files=Object.freeze([]),commands=Object.freeze(['conversation_ouvrir','conversation_dire']);
 const prelude='const nativeConversationsData=JSON.parse('+JSON.stringify(JSON.stringify(DATA))+');';
@@ -71,6 +75,16 @@ function factory(donnees){
  const SEUILS_ATTITUDE=Object.freeze([30,45,55,65,80]);
  const BORNE=5,BORNE_TOTAL=6,MAX_TOURS=4,MAX_HISTORIQUE=60,MAX_JOUEURS=400,MEMOIRE=8,DECOUVERTE=2;
  const PATIENTS=Object.freeze(['Loyal','Discret','Collectif','Protecteur']),IMPATIENTS=Object.freeze(['Ambitieux','Exigeant']);
+ const TITRES_INVITATION=Object.freeze({intro:'Prise de fonctions',role:'Son rôle',playtime:'Temps de jeu',contract:'Son contrat',morale:'Moral'});
+ const PROMESSES=Object.freeze({rotation:'Rotation',regulier:'Temps de jeu régulier',titulaire:'Titulaire'}),MATCHS_PROMESSE=3;
+ const patienceDe=(trait,sat)=>borne(3+(PATIENTS.includes(trait)?1:0)-(IMPATIENTS.includes(trait)?1:0)-(sat<35?1:0),2,4);
+ const INV=()=>typeof nativeSystems!=='undefined'?nativeSystems.domain('sceneInvitations'):null;
+ // Invitation de la Réception encore ouverte pour ce joueur (null sinon).
+ function invitationDe(s,id,playerId){
+  const e=Array.isArray(s?.sceneInvitations?.invitations)?s.sceneInvitations.invitations.find(x=>x&&x.id===id):null;
+  if(!e||e.kind!=='private_player'||e.status!=='pending'||e.decision||e.participantId!==playerId)return null;
+  const inv=INV();return !inv||typeof inv.disponible!=='function'||inv.disponible(id,'private_player')?e:null;
+ }
  const vm=()=>typeof S==='undefined'?null:S;
  const borne=(x,a,b)=>Math.max(a,Math.min(b,x));
  const entier=(x,a=-1e9,b=1e9)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
@@ -219,7 +233,10 @@ function factory(donnees){
   // Courrier : le sujet vient de son type (il a écrit), pas de la situation du moment.
   const mail=p.courrier===undefined?null:texte(p.courrier,40)?courrierDe(s,p.courrier,id):null;
   if(p.courrier!==undefined&&(!mail||!reponseLibre(s)))throw Error('Conversation : courrier indisponible.');
-  if(mail){if(!sujet(p.sujet)||COURRIERS[mail.type]!==p.sujet)throw Error('Conversation : sujet indisponible pour ce joueur.');}
+  const invite=p.invitation===undefined?null:texte(p.invitation,240)&&p.courrier===undefined?invitationDe(s,p.invitation,id):null;
+  if(p.invitation!==undefined&&(!invite||!reponseLibre(s)))throw Error('Conversation : invitation indisponible.');
+  if(invite){if(!sujet(p.sujet)||sujetDiscuter(pj,s)!==p.sujet)throw Error('Conversation : sujet indisponible pour ce joueur.');}
+  else if(mail){if(!sujet(p.sujet)||COURRIERS[mail.type]!==p.sujet)throw Error('Conversation : sujet indisponible pour ce joueur.');}
   else{
    const su=sujetPossible(pj,s);
    const ancien=p.sujet==='temps_jeu'&&!(Number(pj?.injury)>0)&&situationDe(pj,s)==='peu_utilise'; // anciennes sauvegardes : le peu utilisé pouvait demander à te voir
@@ -228,7 +245,8 @@ function factory(donnees){
   // Tout est vérifié avant d'écrire : une ouverture refusée ne crée pas S.conversations.
   // Une seule discussion par joueur et par semaine, toutes commandes confondues (« Discuter », entretien, conversation).
   const rdv=pj.satisfaction?.coachMeeting;
-  if(faiteCetteSemaine(etat(s,false),id,s)||(rdv&&rdv.season===s.season&&rdv.week===semaine(s)))throw Error('Conversation : déjà tenue cette semaine.');
+  // L'invitation de la Réception est un rendez-vous à part : elle se tient même après une discussion de la semaine.
+  if(!invite&&(faiteCetteSemaine(etat(s,false),id,s)||(rdv&&rdv.season===s.season&&rdv.week===semaine(s))))throw Error('Conversation : déjà tenue cette semaine.');
   if(Object.keys(s.economy?.talks||{}).length)throw Error('Conversation : indisponible pendant une négociation.');
   const su2=sujet(p.sujet),debut=mail&&moment(su2.courrier?.[mail.type])?su2.courrier[mail.type]:su2.ouverture,m=moment(debut);
   if(!m)throw Error('Conversation : sujet indisponible pour ce joueur.');
@@ -240,16 +258,16 @@ function factory(donnees){
   if(typeof ensureSatisfaction==='function')ensureSatisfaction(pj);
   // L'entretien de la semaine est tenu : « Discuter », l'entretien en scène et coachConversation le refusent ensuite.
   if(pj.satisfaction)pj.satisfaction.coachMeeting={season:s.season,week:semaine(s),choice:'ecouter'};
-  const patience=borne(3+(PATIENTS.includes(trait)?1:0)-(IMPATIENTS.includes(trait)?1:0)-(score(pj)<35?1:0),2,4);
-  e.courante={id:s.season+':'+semaine(s)+':'+id,playerId:id,sujet:p.sujet,season:s.season,week:semaine(s),trait,
-   rang:rangDe(pj,s),avant:score(pj),patience,moment:debut,ouverture:{t:dit.t,g:geste(m,cle)},tours:[],effet:0,fin:'',...(mail?{courrier:mail.id}:{})};
+  const patience=patienceDe(trait,score(pj));
+  e.courante={id:s.season+':'+semaine(s)+':'+id+(invite?':'+invite.id:''),playerId:id,sujet:p.sujet,season:s.season,week:semaine(s),trait,
+   rang:rangDe(pj,s),avant:score(pj),patience,moment:debut,ouverture:{t:dit.t,g:geste(m,cle)},tours:[],effet:0,fin:'',...(mail?{courrier:mail.id}:{}),...(invite?{invitation:invite.id}:{})};
   noterDit(e,id,dit.cle);
  }
  const reponseCourrier=(type,issue,effet)=>issue!=='rupture'&&effet>0&&REPONSE_BONNE[type]||REPONSE;
  function clore(s,e,issue){
   const c=e.courante;c.fin=issue;c.moment='';
   const pj=joueur(s,c.playerId);
-  if(issue!=='interrompue'&&typeof CDDiscussionJoueur!=='undefined')s.morale=borne(s.morale+CDDiscussionJoueur.moralGroupe(c.rang,c.effet),25,98);
+  if(issue!=='interrompue'&&typeof CDDiscussionJoueur!=='undefined'){const avant=s.morale;s.morale=borne(s.morale+CDDiscussionJoueur.moralGroupe(c.rang,c.effet),25,98);if(Number.isFinite(avant)&&Number.isFinite(s.morale)&&s.morale!==avant)c.moral=Math.sign(s.morale-avant);}
   e.connus[c.playerId]=(e.connus[c.playerId]||0)+1;
   const ids=Object.keys(e.connus);if(ids.length>MAX_JOUEURS)for(const k of ids.slice(0,ids.length-MAX_JOUEURS))delete e.connus[k];
   e.historique.unshift({id:c.id,playerId:c.playerId,sujet:c.sujet,season:c.season,week:c.week,chemin:c.tours.map(t=>t.p),
@@ -258,6 +276,9 @@ function factory(donnees){
   // Courrier reçu en tête à tête : sa réponse par le domaine du courrier (commande existante) ; bonne fin = réponse existante du courrier.
   const mail=c.courrier&&issue!=='interrompue'&&typeof nativeSystems!=='undefined'&&reponseLibre(s)?courrierDe(s,c.courrier,c.playerId):null;
   if(mail)nativeSystems.domain('clubMail').execute('club_mail_reply',{id:c.courrier,choice:reponseCourrier(mail.type,issue,c.effet)});
+  // Invitation de la Réception : son reçu, sans rejouer d'effet (humeur, moral et promesse sont déjà appliqués).
+  const inv=c.invitation&&issue!=='interrompue'?INV():null;
+  if(inv&&typeof inv.consigner==='function'&&invitationDe(s,c.invitation,c.playerId))inv.consigner(c.invitation,issue==='rupture'?'Entretien tenu : il s’est levé.':'Entretien tenu.');
  }
  function dire(s,p){
   const e=etat(s,false),c=e.courante;
@@ -290,12 +311,15 @@ function factory(donnees){
   const pj=joueur(s,c.playerId),vars=pj?variables(pj,s):{};
   const fil=[{qui:'lui',texte:c.ouverture.t,...(c.ouverture.g?{geste:c.ouverture.g}:{})}];
   for(const t of c.tours){const ph=phrase(t.p);
-   fil.push({qui:'toi',texte:ph?remplir(ph.texte,vars):'',nature:ph?.nature||'',...(ph?.promesse?{promesse:true}:{})});
+   fil.push({qui:'toi',id:t.p,texte:ph?remplir(ph.texte,vars):'',nature:ph?.nature||'',...(ph?.promesse?{promesse:true}:{})});
    fil.push({qui:'lui',texte:t.t,...(t.g?{geste:t.g}:{})});}
   const avant=palier(c.avant),apres=borne(avant+(c.effet>=3?2:c.effet>0?1:c.effet<=-3?-2:c.effet<0?-1:0),0,5);
-  return {id:c.id,playerId:c.playerId,nom:pj?.name||'',sujet:c.sujet,titre:sujet(c.sujet)?.titre||'',echange:c.tours.length,
+  const topic=c.invitation?s.sceneInvitations?.invitations?.find(x=>x&&x.id===c.invitation)?.topic:'';
+  const pr=pj?.satisfaction?.promise,promise=pr&&Object.hasOwn(PROMESSES,pr.target)&&pr.season===s.season?{cible:pr.target,libelle:PROMESSES[pr.target],joues:borne(Number(pr.completed)||0,0,MATCHS_PROMESSE),sur:MATCHS_PROMESSE,ici:c.tours.some(t=>!!phrase(t.p)?.promesse)}:null;
+  return {id:c.id,playerId:c.playerId,nom:pj?.name||'',sujet:c.sujet,titre:TITRES_INVITATION[topic]||sujet(c.sujet)?.titre||'',echange:c.tours.length,
+   patience:borne(c.patience,0,4),patienceMax:patienceDe(c.trait,c.avant),tours:MAX_TOURS,...(promise?{promesse:promise}:{}),...(c.invitation?{invitation:c.invitation}:{}),
    attitudeAvant:avant,attitude:apres,caractere:(e.connus[c.playerId]||0)>=DECOUVERTE||(c.fin&&(e.connus[c.playerId]||0)>=DECOUVERTE)?c.trait:'',
-   fil,phrases:pj&&!c.fin?options(c,pj,s):[],fini:!!c.fin,issue:c.fin||'',...(c.courrier?{courrier:c.courrier}:{}),...(c.fin?{bilan:{satisfaction:tendance(c.effet)}}:{})};
+   fil,phrases:pj&&!c.fin?options(c,pj,s):[],fini:!!c.fin,issue:c.fin||'',...(c.courrier?{courrier:c.courrier}:{}),...(c.fin?{bilan:{satisfaction:tendance(c.effet),...(c.moral?{moral:c.moral>0?'▲':'▼'}:{})}}:{})};
  }
  function project(){
   const s=vm();if(!s||s.satisfactionVersion!==1)return null;
@@ -311,15 +335,22 @@ function factory(donnees){
    const p=joueur(s,ml.player),su=COURRIERS[ml.type];
    if(p&&moment(sujet(su)?.ouverture)&&!faiteCetteSemaine(e,p.id,s)&&!(p.satisfaction?.coachMeeting?.season===s.season&&p.satisfaction.coachMeeting.week===semaine(s)))courriers.push({mailId:ml.id,playerId:p.id,sujet:su});
   }
+  // Invitations de la Réception (entretien individuel) tenables dans le fil.
+  const invitations=[];
+  if(libre)for(const x of Array.isArray(s.sceneInvitations?.invitations)?s.sceneInvitations.invitations:[]){
+   if(x?.kind!=='private_player'||e.courante?.invitation===x.id||!invitationDe(s,x.id,x.participantId))continue;
+   const p=joueur(s,x.participantId),su=p?sujetDiscuter(p,s):'';
+   if(su&&moment(sujet(su)?.ouverture))invitations.push({invitation:x.id,playerId:p.id,sujet:su,titre:TITRES_INVITATION[x.topic]||''});
+  }
   const c=e.courante&&e.courante.season===s.season&&e.courante.week===semaine(s)?e.courante:null;
-  return {version:1,sujets,discussions,courriers,courante:c?vue(c,s,e):null};
+  return {version:1,sujets,discussions,courriers,invitations,courante:c?vue(c,s,e):null};
  }
  const context=s=>({season:s.season,week:semaine(s),club:s.club});
  function execute(command,p){
   const s=vm();if(!s)throw Error('Aucune carrière.');
   if(!objet(p)||!cles(p.context,['season','week','club'])||JSON.stringify(context(s))!==JSON.stringify({season:p.context.season,week:p.context.week,club:p.context.club}))throw Error('Conversation : contexte périmé.');
   if(s.live&&!s.live.finished)throw Error('Conversation : indisponible pendant un match.');
-  if(command==='conversation_ouvrir'){if(!cles(p,['context','playerId','sujet','courrier']))throw Error('Conversation invalide.');ouvrir(s,p);}
+  if(command==='conversation_ouvrir'){if(!cles(p,['context','playerId','sujet','courrier','invitation']))throw Error('Conversation invalide.');ouvrir(s,p);}
   else if(command==='conversation_dire'){if(!cles(p,['context','id','phrase']))throw Error('Conversation invalide.');dire(s,p);}
   else throw Error('Commande de conversation inconnue.');
   validate(s);
@@ -327,11 +358,11 @@ function factory(donnees){
  }
  // --- Validation stricte de la sauvegarde --------------------------------------------------------------------------
  const tourValide=t=>cles(t,['p','r','t','g'])&&texte(t.p,80)&&entier(t.r,-BORNE,BORNE)&&texte(t.t)&&typeof t.g==='string'&&t.g.length<=80;
- const courValide=c=>c===null||(cles(c,['id','playerId','sujet','season','week','trait','rang','avant','patience','moment','ouverture','tours','effet','fin','courrier'])
+ const courValide=c=>c===null||(cles(c,['id','playerId','sujet','season','week','trait','rang','avant','patience','moment','ouverture','tours','effet','fin','courrier','invitation','moral'])
   &&texte(c.id,250)&&texte(c.playerId,180)&&texte(c.sujet,40)&&entier(c.season,1)&&entier(c.week,0)&&typeof c.trait==='string'&&c.trait.length<=40
   &&Object.hasOwn(RANGS,c.rang)&&Number.isFinite(c.avant)&&entier(c.patience,-2,4)&&typeof c.moment==='string'&&c.moment.length<=80
   &&cles(c.ouverture,['t','g'])&&texte(c.ouverture.t)&&typeof c.ouverture.g==='string'&&Array.isArray(c.tours)&&c.tours.length<=MAX_TOURS&&c.tours.every(tourValide)
-  &&entier(c.effet,-BORNE_TOTAL,BORNE_TOTAL)&&['','conclue','close','rupture','limite','interrompue'].includes(c.fin)&&(c.courrier===undefined||/^mail-\d{1,9}$/.test(c.courrier)));
+  &&entier(c.effet,-BORNE_TOTAL,BORNE_TOTAL)&&['','conclue','close','rupture','limite','interrompue'].includes(c.fin)&&(c.courrier===undefined||/^mail-\d{1,9}$/.test(c.courrier))&&(c.invitation===undefined||texte(c.invitation,240))&&(c.moral===undefined||c.moral===1||c.moral===-1));
  const histValide=h=>cles(h,['id','playerId','sujet','season','week','chemin','reactions','effet','issue','avant','apres'])&&texte(h.id,250)&&texte(h.playerId,180)
   &&texte(h.sujet,40)&&entier(h.season,1)&&entier(h.week,0)&&Array.isArray(h.chemin)&&h.chemin.length<=MAX_TOURS&&h.chemin.every(x=>texte(x,80))
   &&Array.isArray(h.reactions)&&h.reactions.length===h.chemin.length&&h.reactions.every(x=>entier(x,-BORNE,BORNE))&&entier(h.effet,-BORNE_TOTAL,BORNE_TOTAL)

@@ -102,7 +102,7 @@ func run() -> void:
 	check(ecran != null and ecran.find_child("ConversationEcranPanneau", true, false) != null, "Panneau de droite")
 	var panneau := ecran.find_child("ConversationEcranPanneau", true, false) as Control
 	var fenetre := hote.get_viewport_rect().size
-	check(panneau != null and panneau.size.x > fenetre.x * 0.38 and panneau.size.x < fenetre.x * 0.44 and absf(panneau.size.y - fenetre.y) < 2 and panneau.position.x > fenetre.x * 0.55, "Panneau à droite, pleine hauteur, environ 41 pour cent de la largeur : %s %s" % [panneau.position, panneau.size])
+	check(panneau != null and panneau.size.x > fenetre.x * 0.6 and absf(panneau.position.x + panneau.size.x - fenetre.x) < 2 and ecran.find_child("ConversationDossier", true, false) != null and ecran.find_child("ConversationEchange", true, false) != null and (ecran.find_child("ConversationDossier", true, false) as Control).global_position.x < (ecran.find_child("ConversationEchange", true, false) as Control).global_position.x and absf(panneau.size.y - fenetre.y) < 2, "Le fil : dossier à gauche, conversation à droite, pleine hauteur : %s %s" % [panneau.position, panneau.size])
 	for nom: String in ["ConversationBandeau", "ConversationPoints", "ConversationFiche", "ConversationSujet", "ConversationNom", "ConversationNote", "ConversationAttitude", "ConversationCaractere",
 			"ConversationFaitMinutes", "ConversationFaitEntrees", "ConversationFaitProchain", "ConversationFaitDevant", "ConversationBulleLui0"]:
 		check(ecran.find_child(nom, true, false) != null, "Présent : " + nom)
@@ -117,13 +117,13 @@ func run() -> void:
 	check(pilules.size() == 3 and pilules.all(func(b: Button): return not b.disabled), "Trois pilules actives")
 	for b: Button in ecran.find_children("*", "Button", true, false):
 		check(not b.text.to_lower().contains("valider") and not b.text.to_lower().contains("confirmer"), "Aucun bouton Valider ni Confirmer")
-	check(textes(ecran.find_child("ConversationPilules", true, false)).has("PROMESSE") and textes(ecran).has("FRANCHISE") and textes(ecran).has("ÉCOUTE"), "Étiquettes de nature : %s" % [textes(ecran.find_child("ConversationPilules", true, false))])
+	check(textes(ecran.find_child("ConversationPilules", true, false)).any(func(t: String): return t.ends_with("PROMETTRE")) and textes(ecran).any(func(t: String): return t.ends_with("CONTREDIRE")) and textes(ecran).any(func(t: String): return t.ends_with("ÉCOUTER")), "Étiquettes de nature : %s" % [textes(ecran.find_child("ConversationPilules", true, false))])
 	# Scène obligatoire : l'avance est bloquée tant que l'entretien n'est pas fini.
 	var attente := Obligatoire.en_attente(hote.model)
 	check(attente.size() == 1 and attente[0].ouvrir == "conversation", "Entretien commencé : action obligatoire")
-	# Clavier avalé : Ctrl+J, Espace sans focus, 1, Échap n'atteignent pas la coque ; Échap ne ferme pas.
+	# Clavier avalé : Ctrl+J, Espace sans focus, 9, Échap n'atteignent pas la coque ; Échap ne ferme pas.
 	hote.touches.clear()
-	for code: int in [KEY_J, KEY_1, KEY_ESCAPE]:
+	for code: int in [KEY_J, KEY_9, KEY_ESCAPE]:
 		var ev := InputEventKey.new()
 		ev.pressed = true; ev.keycode = code as Key; ev.physical_keycode = code as Key; ev.ctrl_pressed = code == KEY_J
 		Input.parse_input_event(ev)
@@ -220,7 +220,7 @@ func run() -> void:
 	var ecran_discu: Control = Panneau.ouvert(discu)
 	var sujet_pastille: Node = ecran_discu.find_child("ConversationSujet", true, false)
 	check(sujet_pastille != null and textes(sujet_pastille)[0].contains("FORME") and textes(sujet_pastille)[0].contains("FAIT VENIR") and not textes(sujet_pastille)[0].contains("DEMANDÉ"), "Pastille « TU L'AS FAIT VENIR » pour un sujet voulu par le manager")
-	check(ecran_discu.find_child("ConversationPhrase_ef_eloge", true, false) != null and textes(ecran_discu).has("ÉLOGE"), "Pilule d'éloge avec son étiquette")
+	check(ecran_discu.find_child("ConversationPhrase_ef_eloge", true, false) != null and textes(ecran_discu).any(func(t: String): return t.ends_with("VALORISER")), "Pilule d'éloge avec son étiquette")
 	# Une discussion déjà ouverte avec ce joueur : « Discuter » la rouvre (aucune nouvelle commande).
 	Panneau.fermer(discu); await settle()
 	discu.commands.clear()
@@ -230,6 +230,17 @@ func run() -> void:
 	Panneau.fermer(discu)
 	discu.model = modele(null); discu.model.clubLife.conversations = {}
 	check(Panneau.sujet_discuter(discu.model, "p1") == "" and Panneau.sujet_de(discu.model, "p1") == "", "Pas de sujet sans projection")
+	# Le fil : une invitation de la Réception (prise de fonctions) se tient dans le panneau, avec son titre, sans autre écran.
+	discu.model = modele(null)
+	discu.model.clubLife.conversations["invitations"] = [{"invitation": "scene:1:3:29:1", "playerId": "p2", "sujet": "normal", "titre": "Prise de fonctions"}]
+	discu.commands.clear()
+	check(not Panneau.parler_invitation(discu, "scene:inconnue"), "Invitation inconnue : le fil ne la tient pas")
+	check(Panneau.parler_invitation(discu, "scene:1:3:29:1"), "Invitation tenue dans le fil")
+	await settle()
+	check(not discu.commands.is_empty() and discu.commands.back()[0] == "conversation_ouvrir" and discu.commands.back()[1].get("invitation") == "scene:1:3:29:1" and discu.commands.back()[1].get("playerId") == "p2",
+		"L'invitation part avec conversation_ouvrir : %s" % [discu.commands])
+	check(Panneau.ouvert(discu) != null and textes(Panneau.ouvert(discu)).any(func(t: String): return t.to_upper().contains("PRISE DE FONCTIONS")), "Titre « Prise de fonctions » en attendant le moteur : %s" % [textes(Panneau.ouvert(discu)) if Panneau.ouvert(discu) != null else []])
+	Panneau.fermer(discu)
 	await reception_courrier()
 	print("CONVERSATIONS_ECRAN checks=%d failures=%d" % [checks, failures.size()])
 	quit(1 if not failures.is_empty() else 0)

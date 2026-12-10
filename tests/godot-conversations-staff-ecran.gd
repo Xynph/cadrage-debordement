@@ -115,7 +115,7 @@ func run() -> void:
 	var ecran: Control = Panneau.ouvert(hote)
 	var panneau := ecran.find_child("ConversationEcranPanneau", true, false) as Control
 	var fenetre := hote.get_viewport_rect().size
-	check(panneau != null and panneau.size.x > fenetre.x * 0.38 and panneau.size.x < fenetre.x * 0.44 and panneau.position.x > fenetre.x * 0.55, "Même panneau de droite : %s %s" % [panneau.position, panneau.size])
+	check(panneau != null and panneau.size.x > fenetre.x * 0.6 and absf(panneau.position.x + panneau.size.x - fenetre.x) < 2 and ecran.find_child("ConversationDossier", true, false) != null and ecran.find_child("ConversationEchange", true, false) != null and (ecran.find_child("ConversationDossier", true, false) as Control).global_position.x < (ecran.find_child("ConversationEchange", true, false) as Control).global_position.x and true, "Même fil : %s %s" % [panneau.position, panneau.size])
 	for nom: String in ["ConversationBandeau", "ConversationFiche", "ConversationPortrait", "ConversationSujet", "ConversationNom", "ConversationNote", "ConversationAttitude", "ConversationIdentite", "ConversationBulleLui0"]:
 		check(ecran.find_child(nom, true, false) != null, "Présent : " + nom)
 	check(ecran.find_child("ConversationFaits", true, false) == null, "Pas de faits de joueur (minutes, concurrent) pour le staff")
@@ -130,7 +130,7 @@ func run() -> void:
 	check(sans_niveau, "Aucun chiffre de Niveau dans le panneau : %s" % [textes(ecran)])
 	var pilules := ecran.find_children("ConversationPhrase_*", "Button", true, false)
 	check(pilules.size() == 3 and pilules.all(func(b: Button): return not b.disabled), "Trois pilules actives")
-	check(textes(ecran.find_child("ConversationPilules", true, false)).has("CONSEIL") and textes(ecran).has("ÉCOUTE"), "Étiquette « CONSEIL » : %s" % [textes(ecran.find_child("ConversationPilules", true, false))])
+	check(textes(ecran.find_child("ConversationPilules", true, false)).any(func(t: String): return t.ends_with("CONCLURE")) and textes(ecran).any(func(t: String): return t.ends_with("ÉCOUTER")), "Étiquette « CONSEIL » : %s" % [textes(ecran.find_child("ConversationPilules", true, false))])
 	for b: Button in ecran.find_children("*", "Button", true, false):
 		check(not b.text.to_lower().contains("valider") and not b.text.to_lower().contains("confirmer"), "Aucun bouton Valider ni Confirmer")
 	var obligation := Obligatoire.en_attente(hote.model)
@@ -156,7 +156,7 @@ func run() -> void:
 	(ecran.find_child("ConversationPhrase_med_p_conseil", true, false) as Button).pressed.emit(); await settle()
 	check(hote.commands.size() == 1 and hote.commands[0][0] == "conversation_staff_dire" and hote.commands[0][1].get("phrase") == "med.p.conseil", "Le conseil part d'un clic, sans autre commande : %s" % [hote.commands])
 	ecran = Panneau.ouvert(hote)
-	check(textes(ecran.find_child("ConversationBulleToi3", true, false)).has("CONSEIL"), "Bulle « CONSEIL » dans le fil")
+	check(textes(ecran.find_child("ConversationBulleToi3", true, false)).has("CONCLURE"), "Bulle « CONCLURE » (son conseil suivi) dans le fil")
 	hote.waiting = false
 	hote.model = modele(courante(2, true)); await settle()
 	ecran = Panneau.ouvert(hote)

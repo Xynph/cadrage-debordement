@@ -157,7 +157,18 @@ module.exports={
   }
   function guard(command){if(command==='begin_match'&&S?.sceneInvitations?.activeId)throw Error('Ferme l’entretien actif avant le coup d’envoi.');return true;}
   function installHooks(){return true;}
+  // Entretien individuel tenu dans le fil (conversations.cjs, conversations-staff.cjs, 10/12/2026) : l'invitation reçoit son
+  // reçu sans rejouer d'effet (l'entretien a déjà appliqué les siens : humeur, moral, décision du staff). Rend vrai si consigné.
+  function disponible(id,kind){const e=S?.sceneInvitations?.invitations?.find(x=>x.id===id);return !!e&&e.kind===kind&&e.status==='pending'&&!e.decision&&!expired(e)?e:null;}
+  function consigner(id,summary){
+   const st=S?.sceneInvitations,e=st?.invitations.find(x=>x.id===id);
+   if(!e||e.kind==='team_meeting'||e.status!=='pending'||e.decision||S.live||S.phase==='ended'||!(st.activeId===null||st.activeId===e.id))return false;
+   const choice=options(e)[0];if(!choice||!text(summary,500))return false;
+   e.decision={id:e.id+':reply',choiceId:choice.id,...context(),effect:e.kind==='private_player'?'relationship':'staff_receipt',nextStep:e.kind==='private_player'?'relationships':(e.topic==='load'?'training':'staff'),summary};
+   e.status='completed';if(st.activeId===e.id)st.activeId=null;
+   validate(S);return true;
+  }
   // teamChoice : réponse de l’ancien écran -> choix de v39TeamTalk ; lu par la réunion jouée dans le panneau (conversations-groupe.cjs).
-  return {project,execute,validate,installHooks,observe,guard,teamChoice};
+  return {project,execute,validate,installHooks,observe,guard,teamChoice,disponible,consigner};
  }
 };
