@@ -144,12 +144,15 @@ function rejouer(sansRepere) {
 // Fonctions génériques du staff (08/12/2026, accord du directeur) : seuls 12 staffCareer.people[].roleLabel changent dans
 // les deux états (comparaison complète avec l’état sans #1708). Empreintes précédentes : 9eed2c6c… (sans repère),
 // 02e912e3… (avec).
-assert.equal(rejouer(true), 'de4ce027572f097fcfe6c22bdfbb8d3d29990d2f5fb7d25b7e99e7f2da0f6b25');
+// Revue des dialogues (10/12/2026) : seuls des textes changent (motifs des invitations de la Réception, questions et réponses de
+// presse archivées, un mot du président) ; comparaison clé à clé avec l’état d’avant : 24 textes, aucun effet, score, finance,
+// id ni graine. Empreintes précédentes : de4ce027… (sans repère), a9e58d96… (avec).
+assert.equal(rejouer(true), '017ada220209b753a87accf383d8e5925dbbfa44013f32941922f84a8452a6df');
 // Noms par nationalité (07/12/2026, accord du directeur, #1625) : la carrière de départ créée par le test porte le repère,
 // donc d'autres noms inventés (joueurs, staff, dirigeants), les textes qui les citent (actualités, courrier, registre des
 // comptes, transferts, bureau des contrats), generation.nation et nameSalt du staff et le repère, plus les noms de la base
 // qui détonnaient avec la nationalité affichée (258 noms de joueurs au total) ; aucune longueur de liste, id, note, score,
 // finance ni graine. Empreinte avant ce lot : d1fbc2b9… (ci-dessus) ; versions précédentes de #1625 : 9b71d2cb… (sans les
 // joueurs de la base), 81a1e08fd337aece91ac33a9054857b6058b361175e0224c2c5e564c7f1eea15 (règle des noms de la base plus stricte).
-assert.equal(rejouer(false), 'a9e58d96bd1a485a2b852d707b478b983aa9728fba4de0f2590afd2b1b952de6');
+assert.equal(rejouer(false), 'c3968690bf54f92fb22c66a02eb9e3667060061976d26f0f7de5c338f1beb124');
 console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).');

@@ -89,13 +89,16 @@ return [...new Set(t)];}
 // qu'une éventuelle conférence d'avant-match ; ses déclarations portent slot:'apres' dans l'historique.
 const afterMatch=s=>!!s?.live?.finished&&s.worldMode?.resultConfirmed===true;
 const slotOf=h=>h&&h.slot==='apres'?'apres':null;
+// Rejeu d’un journal écrit avant le filtre des questions (10/12/2026) : mêmes questions qu’à l’époque.
+let legacy=false;
+function sansFiltre(fn){legacy=true;try{return fn();}finally{legacy=false;}}
 function prepare(s,priorityThemes=[],count,slot=null,subjects=null){
 if(!s||s.live&&!(slot==='apres'&&afterMatch(s)))return null;
 validate(s);
 const old=snapshot(s),season=s.season,week=weekOf(s);
 if(slot!=='apres'&&s.pressRelations?.clubId==='club-'+s.club&&s.pressRelations.used?.some(id=>id.startsWith(season+':'+week+':')))return null;
 if(old.history.some(h=>h.season===season&&h.week===week&&(h.club===undefined||h.club===s.club)&&slotOf(h)===(slot==='apres'?'apres':null)))return null;
-const known=facts(s,slot);
+const known=legacy?null:facts(s,slot);
 return bank.pick({season,week,history:old.history,context:{...(known?{allow:q=>allowed(known,q)}:{}),themes:[...new Set([...priorityThemes,...chooseThemes(s)])],...(subjects&&typeof subjects==='object'?{subjects}:{})},count:Number.isInteger(count)&&count>=2&&count<=4?count:2+((week+season)%3),seed:s.club,region:bank.regionFor(s),seasonWeeks:s.franceMode?.version===1?34:29});
 }
 function apply(s,selected,priorityThemes=[],count,extra){
@@ -134,6 +137,6 @@ document.addEventListener('change',e=>{const el=e.target;if(!el||!el.hasAttribut
 document.addEventListener('click',e=>{if(!e.target?.matches?.('#cd-v60-rich [data-v60-submit]'))return;try{apply(current(),answers);pending=null;answers=[];}catch(error){if(typeof toast==='function')toast(error.message);}});
 }
 function install(){if(typeof root.managerOffice!=='function'||root.managerOffice.__richV60)return false;const previous=root.managerOffice;const wrapped=function(){return previous()+view();};wrapped.__richV60=true;root.managerOffice=wrapped;return true;}
-const api=Object.freeze({validate,prepare,apply,install,situation});
+const api=Object.freeze({validate,prepare,apply,install,situation,sansFiltre});
 root.CDV60RichPress=api;if(typeof module==='object'&&module.exports)module.exports=api;if(!root.CDNativeHeadless)install();
 })(typeof globalThis==='object'?globalThis:window);

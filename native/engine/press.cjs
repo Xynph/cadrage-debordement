@@ -722,13 +722,16 @@ function factory(){
   check(JSON.stringify(context(S))===JSON.stringify({season:payload.context.season,week:payload.context.week,club:payload.context.club,...(payload.context.slot!==undefined?{slot:payload.context.slot}:{})}),'Préparation de conférence périmée.');
   const invitation=pendingInvitation(S);
   if(mandatory()||payload.invitationId!==undefined)check(!!invitation&&payload.invitationId===invitation.id,'Invitation de presse périmée ou inconnue.');
-  const questions=prepareConference(S,invitation);check(!!questions,'Conférence déjà réalisée cette semaine.');
+  let ancien=false,questions=prepareConference(S,invitation);check(!!questions,'Conférence déjà réalisée cette semaine.');
+  // Réponses préparées avant le filtre des questions (journal ou écran d’une ancienne version) : les questions d’alors.
+  const memes=qs=>!!qs&&qs.length===payload.answers.length&&qs.every((q,i)=>payload.answers[i]?.questionId===q.id);
+  if(!memes(questions)&&typeof CDV60RichPress.sansFiltre==='function'){const avant=CDV60RichPress.sansFiltre(()=>prepareConference(S,invitation));if(memes(avant)){questions=avant;ancien=true;}}
   check(payload.answers.length===questions.length,'Réponses de conférence incomplètes.');
   questions.forEach((q,i)=>check(keys(payload.answers[i],['questionId','answerId'])&&payload.answers[i].questionId===q.id&&q.answers.some(a=>a.id===payload.answers[i].answerId),'Question ou réponse de conférence périmée.'));
   // Objectif public facultatif : vérifié avant la publication, annoncé juste après (même commande, même sauvegarde).
   const promise=payload.promise;
   if(promise!==undefined){check(!!promises(),'Promesses publiques indisponibles.');promises().assertChoice(S,promise,invitation);}
-  const published=publish(invitation,questions,payload.answers,null);
+  const published=ancien?CDV60RichPress.sansFiltre(()=>publish(invitation,questions,payload.answers,null)):publish(invitation,questions,payload.answers,null);
   if(promise!==undefined){published.pressPromise=promises().announce(S,promise,invitation);promises().validate(S);}
   return published;
  }
