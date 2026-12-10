@@ -162,11 +162,12 @@ function factory(){
   return top.some(p=>p.joinedSeason===s.season&&p.joinedRound===s.round&&!p.academy&&p.trainingOrigin?.clubId!==ownId(s));};
  // Rumeur de départ : le vendredi, dès la 5e semaine, un des 8 meilleurs joueurs en fin de contrat (comme la rumeur du
  // courrier du club) ; une seule conférence de ce type par saison.
+ const expiringStar=s=>[...(s.clubs?.[s.club]?.players||[])].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,8).find(p=>p.contractEnd===s.season&&!(p.joinedSeason===s.season&&s.round-p.joinedRound<4));
  function rumour(s){
   if(s.worldMode?.day===undefined||!(s.round>=4))return false;
   if(new Date(CDWorldCareer.calendarToday(s)+'T00:00:00Z').getUTCDay()!==5)return false;
   if((s.pressInvitations?.entries||[]).some(e=>e.kind==='rumeur'&&e.context.season===s.season&&e.context.club===s.club))return false;
-  return [...(s.clubs?.[s.club]?.players||[])].sort((a,b)=>b.rating-a.rating).slice(0,8).some(p=>p.contractEnd===s.season);
+  return !!expiringStar(s);
  }
  // Conférence obligatoire « de temps en temps » (décision de Léo, 30/11/2026) : elle arrive par un courrier et arrête
  // « Continuer » jusqu'aux réponses, sans délégation. Pour ne pas en avoir à chaque match, seuls l'arrivée (ou la
@@ -412,7 +413,8 @@ function factory(){
  const NEWS_FALLBACK=['forme','recrue','jeune','meforme','cadre'];
  const THEME_NEWS={blessures:['blesse'],formation:['jeune'],recrutement:['recrue'],contrats:['recrue','cadre'],crise:['meforme'],vestiaire:['meforme','cadre'],rotation:['meforme','jeune'],attaque:['forme'],defense:['forme','cadre'],avant_match:['forme'],phase_finale:['forme','cadre'],joueurs:['jeune','forme'],classement:['forme']};
  const PLAYER_TONE={forme:{confident:3,honest:2,aggressive:-1,cautious:1,humour:2},meforme:{confident:1,honest:2,aggressive:-4,cautious:1,humour:-1},blesse:{confident:2,honest:2,aggressive:-3,cautious:1,humour:-2},recrue:{confident:3,honest:1,aggressive:-2,cautious:1,humour:2},jeune:{confident:3,honest:2,aggressive:-3,cautious:0,humour:1},cadre:{confident:2,honest:1,aggressive:-2,cautious:0,humour:1}};
- const LEADS={blesse:n=>n+' est à l’infirmerie.',forme:(n,p,i)=>n+[' enchaîne les grosses performances.',' est en forme en ce moment.',' reste sur de bons matchs.',' monte en puissance.'][i%4],meforme:(n,p,i)=>n+[' traverse une période difficile.',' est moins bien en ce moment.',' cherche encore son meilleur niveau.',' reste sur des matchs compliqués.'][i%4],recrue:n=>n+' est l’une des recrues de la saison.',jeune:(n,p)=>n+(Number.isFinite(p.age)?', '+p.age+' ans,':'')+' commence à percer.',cadre:(n,p,i)=>n+[' est l’un des cadres du groupe.',' fait partie des leaders du vestiaire.',' compte parmi les joueurs les plus solides de l’effectif.',' est l’une des voix écoutées du groupe.'][i%4]};
+ // Phrase d'accroche seulement quand la question parle de ce que le joueur vit : un jeune sur les questions de jeunes.
+ const LEADS={jeune:(n,p)=>n+(Number.isFinite(p.age)?', '+p.age+' ans,':'')+' commence à percer.'};
  function playerNews(s){
   const players=(s.clubs?.[s.club]?.players||[]).filter(p=>p&&p.id!==undefined&&nameOf(p.name));
   const form=p=>{const f=s.matchNotes?.joueurs?.[p.id]?.f;return Array.isArray(f)&&f.length>=2?f.slice(-3).reduce((a,b)=>a+b,0)/Math.min(3,f.length)/10:null;};
@@ -441,7 +443,7 @@ function factory(){
   });
   return questions.map(({about,...q},i)=>{
    const pick=picks[i];if(!pick)return q;
-   const name=nameOf(pick.p.name),lead=q.followUp||q.question.includes(name)?'':LEADS[pick.news](name,pick.p,i)+' ';
+   const name=nameOf(pick.p.name),youth=q.theme==='formation'||q.id.startsWith('joueurs-0-'),lead=q.followUp||q.question.includes(name)||!(youth&&LEADS[pick.news])?'':LEADS[pick.news](name,pick.p)+' ';
    return {...q,question:lead+q.question,player:{id:pick.p.id,name,news:pick.news}};
   });
  }
@@ -524,7 +526,7 @@ function factory(){
     'Au moins, il nous reste de la marge pour progresser. Beaucoup de marge.'
    ]);
   }
-  if(result&&!facts.reviewed&&['attaque','defense'].includes(q.theme)){
+  if(result&&!facts.reviewed&&(q.theme==='defense'&&result.against>=30||q.theme==='attaque'&&result.for<=20)){
    // Une seule question par conférence revient sur le score ; l'autre reste une question de jeu de la banque.
    facts.reviewed=true;
    const match=result.for+'–'+result.against+' face à '+result.opponent;
@@ -576,7 +578,7 @@ function factory(){
   const players=(s.clubs?.[s.club]?.players||[]).filter(p=>p&&nameOf(p.name)).sort((a,b)=>(b.rating||0)-(a.rating||0));
   const named=p=>p?{id:p.id,name:nameOf(p.name)}:null;
   if(invitation?.kind==='recrue')return {recruit:named(players.find(p=>p.joinedSeason===s.season&&p.joinedRound===s.round&&!p.academy&&p.trainingOrigin?.clubId!==ownId(s)))};
-  if(invitation?.kind==='rumeur')return {expiring:named(players.slice(0,8).find(p=>p.contractEnd===s.season))};
+  if(invitation?.kind==='rumeur')return {expiring:named(expiringStar(s))};
   if(invitation?.kind!=='season_review'||!world(s))return {};
   try{const rows=CDWorldCareer.ranked(s,CDWorldCareer.leagueId(s,ownId(s))),place=rows.findIndex(r=>r.id===ownId(s));return place<0?{}:{finish:{rank:place+1,size:rows.length}};}catch(e){return {};}
  }
@@ -589,10 +591,13 @@ function factory(){
   const facts={...conferenceFacts(s),...eventFacts(s,invitation)};
   // Une relance au plus par conférence, et pas deux conférences rapprochées de suite avec la même source.
   let relanced=false;
+  // Un rappel porte sur le même sujet ; jamais sur une question de match ni sur un joueur nommé (autre adversaire, autre joueur).
+  const subjectOf=id=>id.slice(0,id.lastIndexOf('-')),aboutMatch=t=>/(^|\. )(Pour (le|la) [^.?]*face à |Après le \d)/.test(t);
+  const tied=(base,question)=>['avant_match','phase_finale','victoire','defaite','derby'].includes(base.theme)||aboutMatch(question)||/ (vient de signer au club|est en fin de contrat|est indisponible)\./.test(question);
   const prepared=questions.map(base=>{
    const q=accorderQuestion(contextualQuestion(base,facts));
-   const sources=history.filter(h=>h.journalist?.id===q.journalist.id&&h.club===s.club&&h.season===s.season&&int(h.week,0,weekOf(s)-1)&&CDPressQuestionBank.questions.some(source=>source.id===h.id&&source.theme===q.theme)&&text(h.questionText)&&text(h.answerText)&&!h.questionText.startsWith(prefix)&&!delegatedAt(s,{season:h.season,week:h.week,club:h.club,...(slotOf(h)?{slot:'apres'}:{})}));
-   for(const h of relanced?[]:sources.slice().reverse()){
+   const sources=history.filter(h=>h.journalist?.id===q.journalist.id&&h.club===s.club&&h.season===s.season&&int(h.week,0,weekOf(s)-1)&&CDPressQuestionBank.questions.some(source=>source.id===h.id&&source.theme===q.theme&&subjectOf(source.id)===subjectOf(q.id))&&text(h.questionText)&&text(h.answerText)&&!h.questionText.startsWith(prefix)&&!delegatedAt(s,{season:h.season,week:h.week,club:h.club,...(slotOf(h)?{slot:'apres'}:{})}));
+   for(const h of relanced||tied(base,q.question)?[]:sources.slice().reverse().filter(x=>!aboutMatch(x.questionText))){
     // Citer une réponse proposée à nouveau mot pour mot ne relance rien.
     if(q.answers.some(a=>a.text===h.answerText))continue;
     const reminder=prefix+(typeof libelleSaison==='function'?libelleSaison:String)(h.season)+', semaine '+(h.week+1)+', tu avais répondu : « '+h.answerText+' »'+(/[.!?]$/.test(h.answerText)?' ':'. ');
