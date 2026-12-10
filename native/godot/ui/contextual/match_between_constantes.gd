@@ -111,8 +111,7 @@ const ETATS_ARRET := {"try": "Essai — %s", "transformation": "Transformation �
 ## Note de départ du moteur (match-direct.cjs, NOTE_DEPART) : titulaire au coup d'envoi, remplaçant à son entrée.
 const NOTE_DEPART := 6.5
 
-const PORTRAIT = preload("res://guide/assets/coach-poses.png")
-const MATTE = preload("res://guide/coach_matte.gdshader")
+const PORTRAIT = preload("res://guide/coach_portrait.gd")
 
 const LEVIER_TEINTES := {"composition": Charte.IVOIRE, "condition": Charte.V, "tactique": Charte.ATTRIBUT_55, "discipline": Charte.ATTRIBUT_40, "preparation": Charte.IVOIRE_2}
 

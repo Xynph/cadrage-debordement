@@ -1,14 +1,13 @@
 extends "res://ui/immersive08/coach_bureau.gd"
-## Le guide de carrière utilise le portrait 3D quand son GLB est installé (ou le Gabi Mixamo privé,
-## voir coach_portrait_3d.gd).
+## Gabi est une image fixe (guide/coach_portrait.gd).
 ##
 ## Gabi adjoint (choix de Léo, 13/11/2026 à 23h53 : option « A + C ») :
-## A. Gabi vit dans le bandeau du haut (shell.gd, zone « GabiBandeau ») : son visage 3D animé dans un disque,
+## A. Gabi vit dans le bandeau du haut (shell.gd, zone « GabiBandeau ») : son visage dans un ovale,
 ##    sa remarque du moment sur une ligne (défilante si longue, façon fil d'info), un indice discret (point
 ##    or et carnet) quand il a quelque chose à dire. Un clic ouvre son avis (« Ton avis, Gabi ? » + menu :
 ##    aide de l'écran, visite guidée) dans une bulle qui descend du bandeau, se ferme d'un clic ailleurs
 ##    et ne reste pas ouverte. Il ne recouvre rien et ne prend aucune place : le bandeau existait déjà.
-## C. Au Bureau, Gabi est chez lui : debout, en entier (3D animé, carnet contre lui), dans une vraie zone de
+## C. Au Bureau, Gabi est chez lui : carnet contre lui, dans une vraie zone de
 ##    l'écran (office_canvas.gd, « GabiBureau »), sous son carnet de la semaine (gabi_semaine.gd).
 ## Conservés de #684 : conseils avec « Suivre le conseil » (composition, recrutement, et au Bureau le conseil
 ## de la semaine), moments clés en grand avec écran assombri (début de carrière, veille de finale, fin de
@@ -327,4 +326,3 @@ func _process(delta: float) -> void:
 	if _adjoint_actif():
 		_maj_remarque()
 		if not _bandeau_masque and not _bandeau_compact: _defiler(delta)
-	_maj_pied()
