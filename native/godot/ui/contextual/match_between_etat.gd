@@ -99,6 +99,11 @@ var arret_titre: Label
 var arret_texte: Label
 var arret_sous_titre: Label
 var arret_aide: Label
+## Arrêt sur incident quand la place manque : la carte de Gabi cède (`_gabi_cede` ; `_gabi_voulu` retient sa visibilité
+## ordinaire), puis le panneau se resserre (`_arret_resserre`). Voir match_between_xv.gd.
+var _gabi_cede := false
+var _gabi_voulu := true
+var _arret_resserre := false
 var arret_options: VBoxContainer
 var arret_reprendre: Button
 ## Choix du manager déjà envoyé pour l'arrêt montré : {cle, id, nom} (vide sinon).

@@ -80,8 +80,12 @@ test('jamais observé : « Précises » = qualités exactes sans Niveau ni Poten
  assert.deepEqual(p.attributesV2,qualites,'qualités exactes');assert.equal(p.attributesV2Range,undefined);assert.equal(p.knowledge.stage,'unobserved');assert.equal(p.knowledge.exact,true);assert.equal(p.knowledge.qualitesLargeur,undefined);
  for(const x of ['rating','ratingRange','potential','potentialRange'])assert.equal(p[x],null,x);
  assert.equal(p.niveauCalcule,undefined,'aucune source de lettre de Niveau');assert.equal(p.sansNiveau,undefined);assert.equal(JSON.stringify(precis),avant,'lecture seule');
+ // Léo, 10/12/2026 : la note au poste trahissait le Niveau ; le poste reste affiché.
+ assert.deepEqual(p.positionRatings,{},'note au poste masquée');assert.deepEqual(p.primaryPositions,[1],'poste affiché');
+ const copie={players:[{id:'foreign',name:'A',pos:'Pilier gauche',details:{positionRatings:{1:70},positionNotes:{1:70},_familyNotes:{pilier:70},roleRatings:{x:70}}}]};k.project(copie,k.visibility(precis));
+ assert.deepEqual(copie.players[0].details,{positionRatings:{},positionNotes:{},_familyNotes:{},roleRatings:{}},'aucune copie de la note');
  const b=k.before(precis);mission(precis,1);k.observe(precis,b,'advance_day');m=doc();k.project(m,k.visibility(precis));p=m.players[0];
- assert.ok(p.ratingRange&&p.potentialRange&&p.niveauCalcule,'observé : Niveau et Potentiel connus du staff');
+ assert.ok(p.ratingRange&&p.potentialRange&&p.niveauCalcule,'observé : Niveau et Potentiel connus du staff');assert.deepEqual(Object.keys(p.positionRatings),['1'],'observé : note au poste connue');
  // Comme le moteur dans ce mode, la ligne n'arrive avec aucun Niveau calculé.
  m=doc();delete m.players[0].niveauCalcule;k.project(m,k.visibility(fixture()));p=m.players[0];
  assert.deepEqual(p.attributesV2,{},'fourchette, jamais observé : aucune qualité');assert.equal(p.knowledge.exact,undefined);assert.equal(p.niveauCalcule,undefined);assert.equal(p.ratingRange,null);

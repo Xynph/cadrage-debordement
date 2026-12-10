@@ -80,7 +80,9 @@ func run() -> void:
 	var primary_header:=app.find_child("RosterColumn_POSTE",true,false) as Label
 	var secondary_header:=app.find_child("RosterColumnSecondaryPositions",true,false) as Label
 	check(primary_header!=null and primary_header.text.begins_with("POSTE"),"Colonne Poste (poste principal)")
-	check(secondary_header==null and app.find_child("Sort_Autres postes",true,false)==null,"Colonne AUTRES retirée (décision de la revue du 19/11) : les autres postes sont en infobulle du poste")
+	check(secondary_header!=null and secondary_header.text.begins_with("AUTRES") and app.find_child("Sort_Autres postes",true,false)!=null,"Colonne AUTRES dans la vue d'origine, triable (Léo, 10/12/2026)")
+	var ordre:Array=page()._colonnes_actives.map(func(c:Dictionary):return str(c.k))
+	check(ordre.find("autres")==ordre.find("poste")+1,"Autres postes juste à droite du poste principal : "+str(ordre))
 	check(app.find_child("Sort_Poste",true,false)!=null,"En-tête Poste triable")
 	var items: Array=page().rows.get_children().filter(func(node:Node):return node is Button and node.has_meta("player_id"))
 	check(items.size()==original.squad.size(),"Toutes les lignes sont conservées sans pagination")

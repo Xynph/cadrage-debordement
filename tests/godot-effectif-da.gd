@@ -403,7 +403,17 @@ func run() -> void:
 	await settle(12)
 	app._navigate("Effectif")
 	await settle(12)
-	check(page() != null and app.find_child("Sort_Autres postes", true, false) == null, "1280 : colonne Autres postes retirée")
+	check(page() != null and app.find_child("Sort_Autres postes", true, false) != null, "1280 : colonne Autres postes dans la vue d'origine (Léo, 10/12/2026)")
+	var places: Array = page()._colonnes_actives
+	# La case « joueur » s'arrête avant INFO à l'écran (le nom est vérifié plus bas) : contrôle à partir d'INFO.
+	for i in range(1, places.size()):
+		if str(places[i - 1].k) == "joueur": continue
+		check(float(places[i - 1].x) + float(places[i - 1].w) <= float(places[i].x) + 1.0, "1280 : %s ne mord pas sur %s" % [places[i - 1].k, places[i].k])
+	var coupes := 0
+	for rangee: Control in player_rows():
+		var nom := rangee.find_child("RosterNom", true, false) as Label
+		if nom != null and nom.get_theme_font("font").get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x > nom.size.x + .5: coupes += 1
+	check(coupes == 0, "1280 : aucun nom coupé (%d)" % coupes)
 	check(app.find_child("Sort_Nom", true, false) != null and app.find_child("Sort_Statut", true, false) != null, "1280 : nom et statut conservés")
 	var small := 0
 	for label: Node in page().find_children("*", "Label", true, false):

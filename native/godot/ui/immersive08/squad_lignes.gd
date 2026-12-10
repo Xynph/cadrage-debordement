@@ -100,7 +100,24 @@ func _row(player:Dictionary,index:int) -> void:
 					D.text(row, x + 44, base, G.n(numero), 20, C.IVORY, 600, 44).name = "RosterNumero"
 				else:
 					D.text(row, x + 4, base, "—", 20, C.FAINT, 600, 30).name = "RosterNumero"
-			"joueur": _cellule_joueur(row, player, index, h, base)
+			"joueur": _cellule_joueur(row, player, index, h, base, x, x + l if colonne.get("compose", false) else 548.0)
+			"salaire":
+				var salaire: Variant = player.get("salary")
+				D.text(row,x+l,base,G.salary_amount(salaire) + " " + G.salary_period(true) if salaire is float or salaire is int else "—",18,C.MUTED,500,l,HORIZONTAL_ALIGNMENT_RIGHT,true).name = "RosterSalary"
+			"moral":
+				var palier: Variant = player.get("palierMoral")
+				var vertical: Script = load("res://ui/immersive08/tactics_vertical.gd")
+				if palier != null:
+					var cote := h - 12.0
+					vertical.humeur(row, Rect2(x, (h - cote) / 2.0, cote, cote), int(palier)).name = "RosterMood"
+					if l >= 130.0: D.text(row, x + cote + 8, base, vertical.mot_moral(int(palier)), 18, vertical.couleur_moral(int(palier)), 600, l - cote - 8, HORIZONTAL_ALIGNMENT_LEFT, true).name = "RosterMoodWord"
+				else: D.text(row, x, base, "—", 19, C.FAINT, 500, l, HORIZONTAL_ALIGNMENT_LEFT, true)
+			"taille", "poids", "selections":
+				var faits_joueur: Dictionary = player.get("playerFacts", {}) if player.get("playerFacts") is Dictionary else {}
+				var fait: Variant = faits_joueur.get({"taille": "heightCm", "poids": "weightKg", "selections": "seniorCaps"}[str(colonne.k)])
+				var texte_fait := "—"
+				if fait is float or fait is int: texte_fait = str(int(fait)) + str({"taille": " cm", "poids": " kg", "selections": ""}[str(colonne.k)])
+				D.text(row,x+l,base,texte_fait,19,C.MUTED,500,l,HORIZONTAL_ALIGNMENT_RIGHT,true).name = "RosterFait_" + str(colonne.k)
 			"info": Sante.poser(app, row, Rect2(x, 0, l, h - 1), player)
 			"poste":
 				var poste := D.text(row,x,base,primary_caption(player),19,C.IVORY,500,l,HORIZONTAL_ALIGNMENT_LEFT,true)
@@ -127,10 +144,10 @@ func _row(player:Dictionary,index:int) -> void:
 			"autres":
 				var autres := D.text(row,x,base,secondary_caption(player),18,C.MUTED,600,l,HORIZONTAL_ALIGNMENT_LEFT,true)
 				autres.name = "RosterSecondaryPositions"
-				autres.mouse_filter = Control.MOUSE_FILTER_PASS
-				autres.tooltip_text = secondary_tooltip(player,app.model)
-				autres.accessibility_name = "Autres postes · "+autres.tooltip_text.replace("\n"," ; ")
-				row.accessibility_name += " · autres postes " + autres.tooltip_text.replace("\n"," ; ")
+				# Pas de bulle ici : le poste principal garde la sienne, qui les détaille.
+				var detail := secondary_tooltip(player,app.model).replace("\n"," ; ")
+				autres.accessibility_name = "Autres postes · " + detail
+				row.accessibility_name += " · autres postes " + detail
 			"niveau":
 				# Notation façon FM (planche 24/11) : lettre du staff, relative à notre effectif.
 				var note_n := Notation.resume(app.model,player,true)
@@ -231,12 +248,13 @@ func _repere_comparaison(id: String) -> String:
 	return "" if rang < 0 else ["A", "B"][rang]
 
 ## Portrait, drapeau, nom (souligné au survol) et « i » : le nom ouvre la fiche, le survol montre la carte joueur.
-func _cellule_joueur(row: Control, player: Dictionary, index: int, h: float, base: float) -> void:
+## `xn` : début du nom (portrait et drapeau à sa gauche) ; `fin` : bord droit des badges.
+func _cellule_joueur(row: Control, player: Dictionary, index: int, h: float, base: float, xn: float = 176.0, fin: float = 548.0) -> void:
 	var id := str(player.id)
 	var portrait: Control = G.portrait_lazy(int(player.get("portraitIndex", 0)), C.px(31), player) if not id.is_empty() else C.photo("player-%02d" % posmod(int(player.get("portraitIndex", index)), 16))
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(portrait)
-	D.place(portrait, Rect2(96, (h - 30) / 2.0, 31, 30))
+	D.place(portrait, Rect2(xn - 80, (h - 30) / 2.0, 31, 30))
 	var faits: Dictionary = player.get("playerFacts", {}) if player.get("playerFacts") is Dictionary else {}
 	var code := str(faits.get("flagCode", "")) if faits.get("flagCode") is String else ""
 	var drapeau := Identity.flag_texture(code)
@@ -249,11 +267,11 @@ func _cellule_joueur(row: Control, player: Dictionary, index: int, h: float, bas
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		image.tooltip_text = str(faits.get("nationality", ""))
 		row.add_child(image)
-		D.place(image, Rect2(138, h / 2.0 - 9, 28, 18))
+		D.place(image, Rect2(xn - 38, h / 2.0 - 9, 28, 18))
 	var sale: Variant = player.get("sale")
 	var en_vente: bool = sale is Dictionary and bool(sale.get("listed", false)) and not sale.get("pending") is Dictionary
-	var largeur_max := 190.0 if en_vente else 340.0
-	var nom := D.text(row, 176, base, player.name, 20, C.IVORY, 600, largeur_max, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var largeur_max := minf(190.0 if en_vente else 340.0, maxf(80.0, fin - xn - 40.0))
+	var nom := D.text(row, xn, base, player.name, 20, C.IVORY, 600, largeur_max, HORIZONTAL_ALIGNMENT_LEFT, true)
 	nom.name = "RosterNom"
 	var largeur_nom := minf(largeur_max, _largeur(str(player.name), 20))
 	var soulignement := ColorRect.new()
@@ -262,19 +280,19 @@ func _cellule_joueur(row: Control, player: Dictionary, index: int, h: float, bas
 	soulignement.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	soulignement.visible = false
 	row.add_child(soulignement)
-	D.place(soulignement, Rect2(176, base + 4, largeur_nom, 1.5))
-	var lien := _lien_lecture(row, Rect2(96, 2, 80 + largeur_nom + 12, h - 4), player, "", "SquadOpenPlayer_")
+	D.place(soulignement, Rect2(xn, base + 4, largeur_nom, 1.5))
+	var lien := _lien_lecture(row, Rect2(xn - 80, 2, 80 + largeur_nom + 12, h - 4), player, "", "SquadOpenPlayer_")
 	lien.mouse_entered.connect(func(): soulignement.visible = true)
 	lien.mouse_exited.connect(func(): soulignement.visible = false)
 	var taille_i := maxf(20.0, ceilf(16.0 / C.density))
-	CarteSurvol.icone(app, row, Rect2(176 + largeur_nom + 12, (h - taille_i) / 2.0, taille_i, taille_i), id, "squad")
-	var apres := 176 + largeur_nom + 12 + taille_i + 10
+	CarteSurvol.icone(app, row, Rect2(xn + largeur_nom + 12, (h - taille_i) / 2.0, taille_i, taille_i), id, "squad")
+	var apres := xn + largeur_nom + 12 + taille_i + 10
 	if en_vente:
 		_pastille_en_vente(row, player, apres, base, h)
 		apres += R.largeur("En vente", 19) + 2.0 + 12.0 + 21.0 + 7.0 + 12.0 + 6.0
 	# Badges courts derrière le nom (Offre, Départ, Jeune), dans la largeur de la colonne JOUEUR ; la santé et les
 	# absences sont dans la colonne INFO.
-	Etoiles.poser_badges(self, app, row, player, {}, apres, base, 548.0 - apres)
+	Etoiles.poser_badges(self, app, row, player, {}, apres, base, fin - apres)
 
 ## Pastille « En vente » (bleu de la charte + pièces + mot) : le clic ouvre la fiche sur l'onglet Contrat (offres, retrait du marché).
 func _pastille_en_vente(row: Control, player: Dictionary, x: float, base: float, h: float) -> void:

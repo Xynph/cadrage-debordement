@@ -27,6 +27,13 @@ func _tenir_gauche() -> void:
 		rangs += 1
 		if c != grille: autres += c.get_combined_minimum_size().y
 	var dispo_grille := h_page - autres - ecart * maxf(0.0, rangs - 1)
+	if is_instance_valid(arret) and not _arret.is_empty() and arret.visible:
+		if avec_banc:
+			_defile_banc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+			if not is_equal_approx(_defile_banc.custom_minimum_size.y, h_banc): _defile_banc.custom_minimum_size.y = h_banc
+		_tenir_arret(dispo_grille, cadre.size.x if cadre != null else _page_fm.size.x)
+		return
+	_rendre_gabi()
 	# Le cadre des événements disparaît quand il n'a rien à montrer (aucun fait, ou pas la place d'une ligne). Les calculs
 	# ne dépendent pas de l'état masqué ou non : aucune oscillation.
 	var avec_cadre := is_instance_valid(colonne_droite) and colonne_droite.get_parent() == _colonne_gauche and is_instance_valid(panneau_chiffres) and panneau_chiffres.visible
@@ -40,6 +47,98 @@ func _tenir_gauche() -> void:
 	if not avec_banc: return
 	_defile_banc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	if not is_equal_approx(_defile_banc.custom_minimum_size.y, h_banc): _defile_banc.custom_minimum_size.y = h_banc
+
+## Panneau d'arrêt ordinaire ou resserré (marges, titre, lignes de choix, phrases d'accompagnement) : la forme resserrée
+## ne garde que l'événement, les joueurs proposés (puis le seul retenu, le choix fait) et les deux actions, sur une ligne.
+func _resserrer_arret(serre: bool) -> void:
+	if not is_instance_valid(arret) or not is_instance_valid(arret_titre): return
+	_arret_resserre = serre
+	var colonne := arret_titre.get_parent().get_parent() as VBoxContainer
+	var bord := colonne.get_parent() as MarginContainer
+	for cote: String in ["margin_left", "margin_top", "margin_right", "margin_bottom"]: bord.add_theme_constant_override(cote, px(10 if serre else 20))
+	colonne.add_theme_constant_override("separation", px(4 if serre else 12))
+	arret_titre.add_theme_font_size_override("font_size", fpx(22 if serre else 30))
+	arret_sous_titre.visible = not serre and arret_options.visible
+	var attente := _choix_en_attente()
+	arret_aide.visible = not serre and attente
+	# Choix à faire : la coche et « Valider le choix » disent déjà qui le staff propose ; l'événement seul reste écrit.
+	arret_texte.max_lines_visible = -1
+	if serre and attente and _largeur_arret() > 0.0:
+		arret_texte.max_lines_visible = _lignes_texte(arret_texte, str(_arret.get("texte", "")), _largeur_arret())
+	var actions := colonne.find_child("MatchBetweenStopActions", true, false) as HBoxContainer
+	(actions.find_child("MatchBetweenStopKey", true, false) as Control).visible = not serre
+	actions.add_theme_constant_override("separation", px(8 if serre else 16))
+	var vers_equipe := arret.find_child("MatchBetweenStopTeam", true, false) as Control
+	var place: Node = actions if serre else colonne
+	if vers_equipe.get_parent() != place:
+		var avait_focus := vers_equipe.has_focus()
+		vers_equipe.reparent(place, false)
+		if avait_focus: vers_equipe.grab_focus()
+	for bouton: Node in arret_options.get_children():
+		var option := bouton as Button
+		if option == null: continue
+		option.custom_minimum_size.y = maxi(24, px(34)) if serre else maxi(26, px(46))
+		option.visible = not serre or attente or option.has_meta("retenue")
+		for etat_bouton: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+			var style := option.get_theme_stylebox(etat_bouton) as StyleBoxFlat
+			if style != null:
+				style.content_margin_top = px(1 if serre else 6)
+				style.content_margin_bottom = style.content_margin_top
+
+## Largeur des phrases du panneau d'arrêt, d'après la colonne (celle du panneau tout juste montré n'est pas à jour).
+func _largeur_arret() -> float:
+	var bord := arret_titre.get_parent().get_parent().get_parent() as MarginContainer
+	var style := (bord.get_parent() as PanelContainer).get_theme_stylebox("panel")
+	return _colonne_gauche.size.x - style.get_minimum_size().x - bord.get_theme_constant("margin_left") - bord.get_theme_constant("margin_right")
+
+func _lignes_texte(etiquette: Label, texte: String, largeur: float) -> int:
+	var police := etiquette.get_theme_font("font")
+	var corps := etiquette.get_theme_font_size("font_size")
+	return maxi(1, roundi(police.get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, largeur, corps).y / police.get_height(corps)))
+
+func _hauteur_phrase(etiquette: Label, largeur: float) -> float:
+	var lignes := _lignes_texte(etiquette, etiquette.text, largeur)
+	if etiquette.max_lines_visible > 0: lignes = mini(lignes, etiquette.max_lines_visible)
+	return ceilf(lignes * etiquette.get_theme_font("font").get_height(etiquette.get_theme_font_size("font_size")) + (lignes - 1) * etiquette.get_theme_constant("line_spacing"))
+
+## Hauteur de la colonne de gauche. Une phrase qui vient d'apparaître garde sa largeur d'avant et annonce une hauteur
+## démesurée (le panneau se resserrait alors même avec de la place) : l'excédent est retiré, sans toucher à la mise en page.
+func _hauteur_gauche() -> float:
+	var hauteur := _colonne_gauche.get_combined_minimum_size().y
+	var largeur := _largeur_arret()
+	if largeur < 1.0: return hauteur
+	hauteur -= maxf(0.0, arret_texte.get_combined_minimum_size().y - _hauteur_phrase(arret_texte, largeur))
+	if not arret_aide.visible: return hauteur
+	var actions := arret_aide.get_parent() as HBoxContainer
+	var voisins := 0.0
+	for voisin: Node in actions.get_children():
+		var c := voisin as Control
+		if c == null or c == arret_aide or not c.visible: continue
+		largeur -= c.get_combined_minimum_size().x + actions.get_theme_constant("separation")
+		voisins = maxf(voisins, c.get_combined_minimum_size().y)
+	return hauteur - maxf(0.0, actions.get_combined_minimum_size().y - maxf(voisins, _hauteur_phrase(arret_aide, maxf(1.0, largeur))))
+
+## Arrêt sur incident (blessure, carton ; Léo, 10/12/2026) : la décision, le bonus et le banc passent avant Gabi. Sa
+## carte cède dès que la colonne manque de hauteur ou la page de largeur ; le banc et la tuile du bonus restent entiers.
+## Si la place manque encore (petite fenêtre), le panneau de l'arrêt se resserre et la règle du bonus se replie comme sur
+## l'écran ordinaire. Aucune oscillation.
+func _tenir_arret(dispo_grille: float, largeur_cadre: float) -> void:
+	if not is_instance_valid(adjoint_cadre): return
+	colonne_droite.visible = true
+	_resserrer_arret(false)
+	# Mesuré avec lui, puis masqué s'il le faut : le résultat ne dépend pas de l'état d'avant.
+	adjoint_cadre.visible = _gabi_voulu
+	_gabi_cede = _gabi_voulu and (_hauteur_gauche() > dispo_grille + 0.5 or _page_fm.get_combined_minimum_size().x > largeur_cadre + 0.5)
+	adjoint_cadre.visible = _gabi_voulu and not _gabi_cede
+	if _hauteur_gauche() > dispo_grille + 0.5: _resserrer_arret(true)
+	_tenir_bonus(dispo_grille - _hauteur_gauche(), 0.0)
+
+## L'arrêt refermé : Gabi reprend sa place et le panneau sa forme ordinaire.
+func _rendre_gabi() -> void:
+	if _arret_resserre: _resserrer_arret(false)
+	if not _gabi_cede: return
+	_gabi_cede = false
+	if is_instance_valid(adjoint_cadre): adjoint_cadre.visible = _gabi_voulu
 
 ## Mise en page tardive : la tenue de la colonne se refait à l'image suivante, au plus une fois par image.
 func _demander_tenue() -> void:
