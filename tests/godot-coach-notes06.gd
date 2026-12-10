@@ -45,7 +45,7 @@ func run() -> void:
 	var cancel: Button = popup.find_child("CoachNoteCancel",true,false)
 	var status: Label = popup.find_child("CoachNoteStatus",true,false)
 	check(editor != null and editor.text.contains("😀"),"Note existante lisible en Unicode")
-	check(popup.size.y <= 660 and editor.size.y < popup.size.y,"Popup et éditeur bornés à720p : %s / %s" % [popup.size,editor.size])
+	check(popup.size.y <= root.get_visible_rect().size.y - 80 and editor.size.y < popup.size.y,"Popup et éditeur bornés à720p : %s / %s" % [popup.size,editor.size])
 	check(app.bridge.model_changed.get_connections().size() == 1,"Connexion unique au modèle")
 	check(ui.open(app) == popup,"Réouverture réutilise le popup")
 	check(app.bridge.model_changed.get_connections().size() == 1,"Réouverture sans connexion doublée")
