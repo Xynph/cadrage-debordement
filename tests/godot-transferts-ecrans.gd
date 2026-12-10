@@ -199,8 +199,13 @@ func niveau_observe() -> void:
 		recherche.text = str(candidat_marche(id).get("name", ""))
 		recherche.text_changed.emit(recherche.text)
 		await settle(6)
-	var etiquette := node("InterclubNiveau_" + id.validate_node_name()) as Label
-	check(etiquette != null and etiquette.text not in ["—", ""], "Marché entre clubs : joueur observé = lettre en colonne Niv. (%s)" % (etiquette.text if etiquette != null else "ligne absente"))
+	# Variante C : la ligne peut être dans une section repliée ; la lettre est une pastille (méta « lettre »).
+	for section: String in ["hors", "indispos"]:
+		if node("InterclubDeplier_" + section) != null: await press("InterclubDeplier_" + section)
+	await settle(6)
+	var pastille := node("InterclubNiveau_" + id.validate_node_name())
+	var lettre := str(pastille.get_meta("lettre", "")) if pastille != null else "ligne absente"
+	check(pastille != null and lettre not in ["?", "—", ""], "Marché entre clubs : joueur observé = lettre en colonne Niv. (%s)" % lettre)
 
 ## « Affaires en cours » sans affaire : pastille « Aucune affaire », retour au recrutement.
 func liste_vide() -> void:
