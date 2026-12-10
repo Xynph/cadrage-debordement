@@ -103,10 +103,9 @@ func run() -> void:
 	app.set_meta("immersive08_full_player",false)
 	app._navigate("Recrutement");await settle()
 	var target: Dictionary=original.market.filter(func(p:Dictionary):return p.get("scouting",{}).get("available",false))[0]
-	# Option « Précises » : un joueur d'un autre club jamais observé reste incertain (choix de Léo, 07/12/2026) : une lettre
-	# estimée et des qualités en fourchette ; son potentiel reste inconnu.
-	check(not K.exact(target) and G.rating_text(target)!="?" and not G.rating_text(target).is_valid_int() and G.potential_text(target)=="?","Étranger non observé (Précises) : Niveau en lettre, potentiel inconnu")
-	check(A.detail(target).size()==36,"Étranger non observé (Précises) : 36 qualités estimées visibles")
+	# Option « Précises » (Léo, 09/12/2026) : joueur jamais observé, qualités exactes ; Niveau et Potentiel inconnus.
+	check(K.exact(target) and not target.has("attributesV2Range") and G.rating_text(target)=="?" and G.potential_text(target)=="?","Étranger non observé (Précises) : Niveau et potentiel inconnus")
+	check(A.detail(target).size()==36,"Étranger non observé (Précises) : 36 qualités visibles")
 	var fiche_roles_inconnus = preload("res://ui/immersive08/fiche_roles.gd")
 	check(fiche_roles_inconnus.note_role(A.detail(target),fiche_roles_inconnus.ROLES[0])>=0.0,"Qualités visibles : note du rôle calculée")
 	check(fiche_roles_inconnus.note_role(A.detail({}),fiche_roles_inconnus.ROLES[0])==-1.0,"Qualités inconnues : note du rôle en « ? », jamais inventée")

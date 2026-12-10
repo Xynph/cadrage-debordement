@@ -105,7 +105,7 @@ static func _nav(app: Control) -> Node:
 ## Ouvre une entité du jeu (joueur, club, date, match) ; sinon l'écran de secours.
 static func ouvrir(app: Control, cible: Dictionary, secours: String = "") -> void:
 	var nav := _nav(app)
-	if nav != null and not cible.is_empty() and nav.entity_available(cible) and nav.open_entity(cible): return
+	if nav != null and not cible.is_empty() and nav.entity_available(cible) and (nav.open_entity(cible) or nav.en_attente(cible)): return
 	if not secours.is_empty(): app._navigate(secours)
 
 static func ouvrir_joueur(app: Control, id: String) -> void:

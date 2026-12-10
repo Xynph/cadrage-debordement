@@ -14,7 +14,8 @@ const FocusLater = preload("res://ui/focus_later.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PremiersPasGuide = preload("res://guide/gabi_premiers_pas.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
-const Raccourcis = preload("res://ui/raccourcis_clavier.gd")
+## Touches du direct (live_view.gd `_input`), pas celles de la carrière : [touche, action].
+const TOUCHES := [["Espace", "Pause / Reprendre"], ["T", "Équipe"], ["Échap", "Menu du match / Fermer"], ["← →", "Choisir (en pause)"], ["↑ ↓", "Vitesse (en pause)"]]
 const Salaires = preload("res://ui/salary_display.gd")
 
 const BLEU := Color("56a8f5")
@@ -442,17 +443,15 @@ func _habiller_liste(deroulant: PopupMenu) -> void:
 	for cle in ["radio_checked", "radio_checked_disabled"]: deroulant.add_theme_icon_override(cle, mis)
 	for cle in ["radio_unchecked", "radio_unchecked_disabled"]: deroulant.add_theme_icon_override(cle, vide)
 
-## Touches : une puce et le nom de l'action ; l'explication reste au survol.
+## Touches : une puce et le nom de l'action.
 func _touches() -> void:
 	var titre := _groupe("Raccourcis clavier", "clavier", VIOLET)
 	titre.name = "PreferencesShortcuts"
-	for raccourci: Array in Raccourcis.TABLE:
+	for raccourci: Array in TOUCHES:
 		var ligne := _ligne(str(raccourci[1]), "clavier", VIOLET)
 		var puce := _capsule(_texte(str(raccourci[0]), Charte.TITRE_GRAS, m(17, 15), Charte.IVOIRE), Color(1, 1, 1, .10), 3, 12, 6)
 		puce.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		puce.mouse_filter = Control.MOUSE_FILTER_STOP
-		puce.tooltip_text = str(raccourci[2])
-		puce.accessibility_name = str(raccourci[2])
+		puce.accessibility_name = "%s : %s" % [raccourci[0], raccourci[1]]
 		ligne.add_child(puce)
 
 # --- Pièces ---------------------------------------------------------------------------------------

@@ -133,6 +133,8 @@ func open_squad_comparison(first_id: String) -> void:
 	check(button!=null and not button.disabled,"Bouton COMPARER de l’Effectif")
 	if button!=null: button.pressed.emit()
 	await settle(24)
+	var nom_a := app.find_child("ComparateurNom0",true,false) as Control
+	check(nom_a!=null and nom_a.has_focus() and not nom_a.has_focus(true),"Ouverture à la souris : aucun cadre de focus sur le nom de gauche")
 
 ## Case de droite vide exigée, puis second joueur choisi par de vrais clics.
 func choose_second(first_id: String, label: String) -> void:
