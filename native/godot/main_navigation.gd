@@ -7,6 +7,7 @@ const Immersive = preload("res://ui/immersive08/shell.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const RegleCourrier = preload("res://ui/regle_courrier.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
+const ConfirmationStaff = preload("res://ui/immersive08/confirmation_staff.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const BarreTemps = preload("res://ui/barre_temps.gd")
 const ManagementState = preload("res://ui/management_state.gd")
@@ -219,6 +220,7 @@ static func continue_name(m: Control) -> String:
 	# Courrier obligatoire en attente (match de sélection, rendez-vous, conférence…) : bouton rouge « ACTION À FAIRE », pas d'écran nommé.
 	if not ActionObligatoire.en_attente(m.model).is_empty(): return ""
 	if m.model.get("meta", {}).get("canAdvanceSeason", false): return "NOUVELLE SAISON"
+	if match_au_staff(m): return "SIMULER"
 	var daily: Dictionary = m._daily_progression()
 	if not daily.is_empty(): return str(daily.get("nom", ""))
 	if not SeasonPreparation.data(m.model.get("meta", {})).is_empty(): return ""
@@ -252,6 +254,13 @@ static func primary_text(m: Control) -> String:
 	if not ActionObligatoire.en_attente(m.model).is_empty(): return ACTION_A_FAIRE
 	return CareerProgression.label_for(continue_name(m))
 
+## Le prochain clic de Continuer lancerait le match du jour, confié au staff.
+static func match_au_staff(m: Control) -> bool:
+	if Immersive.Selections.nation_only(m.model) or not ConfirmationStaff.attend(m): return false
+	var daily: Dictionary = m._daily_progression()
+	if daily.is_empty(): return SeasonPreparation.data(m.model.get("meta", {})).is_empty()
+	return str(daily.get("route", "")) in ["Préparation", "Match"]
+
 ## Libellé du bouton ROUGE qui remplace Continuer tant qu'un courrier obligatoire attend (ui/action_obligatoire.gd).
 const ACTION_A_FAIRE := "ACTION À FAIRE"
 
@@ -280,6 +289,10 @@ static func primary_action(m: Control) -> void:
 	if BarreTemps.clic_messages(m): return
 	if m.model.meta.get("canAdvanceSeason",false):
 		if not (is_instance_valid(m.contextual_director) and m.contextual_director.open_recap()): confirmer_nouvelle_saison(m)
+		return
+	# Jour de match confié au staff : la confirmation, sur place (« Non » ne change rien, « Oui » mène au résultat).
+	if match_au_staff(m):
+		ConfirmationStaff.ouvrir(m)
 		return
 	var daily: Dictionary = m._daily_progression()
 	if not daily.is_empty():

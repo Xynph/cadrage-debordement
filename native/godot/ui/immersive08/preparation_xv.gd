@@ -209,7 +209,8 @@ func _pas_ligne() -> float:
 	return 50.0 if C.dense() else 56.0
 
 ## La disposition la plus aérée qui liste tous les absents : grandes cartes puis une colonne avec remplaçants, cartes sur une
-## ligne, deux colonnes, enfin les trois à surveiller côte à côte. Rend {mode, colonnes, haut (liste des absents), pas}.
+## ligne, deux colonnes, enfin les trois à surveiller côte à côte. Rend {mode, colonnes, haut (liste des absents), pas,
+## tient (tous les absents entrent dans la hauteur donnée)}.
 func _plan_colonne(menaces: int, absents: int, hauteur: float) -> Dictionary:
 	var mini_rang := C.reach(36.0)
 	var plan := {}
@@ -219,8 +220,8 @@ func _plan_colonne(menaces: int, absents: int, hauteur: float) -> Dictionary:
 		elif essai[0] == "tuiles": haut = 40.0 + (104.0 if menaces > 0 else 50.0) + 34.0
 		var rangs := maxi(1, ceili(absents / float(essai[1])))
 		var libre := hauteur - haut - 2.0
-		plan = {"mode": essai[0], "colonnes": essai[1], "haut": haut, "pas": minf(64.0, libre / rangs)}
-		if rangs * float(essai[2]) <= libre: break
+		plan = {"mode": essai[0], "colonnes": essai[1], "haut": haut, "pas": minf(64.0, libre / rangs), "tient": rangs * float(essai[2]) <= libre}
+		if plan.tient: break
 	return plan
 
 ## Tous les titulaires habituels indisponibles, par numéro. Une colonne : avec le joueur probable à leur maillot ; deux

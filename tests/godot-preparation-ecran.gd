@@ -60,6 +60,8 @@ func gold_used(node: Node) -> int:
 	var count := 0
 	for control: Node in node.find_children("*", "Control", true, false):
 		if str(control.name) in ADOPTER: continue
+		# Barre « Qui mène le match ? » : contour doré de la maquette choisie par Léo (10/12/2026), sans aplat.
+		if str(control.name) == "QuiMeneBarre" or (control as Control).find_parent("QuiMeneBarre") != null: continue
 		# Charte finale : le doré de l'adversaire dans une comparaison (barres du rapport de force) n'est pas une action.
 		if str(control.name).begins_with("PreparationBarreAdverse"): continue
 		# Charte finale : un texte doré (attention, toujours avec un mot) est permis ; seul l'aplat doré est réservé à Continuer.
@@ -379,6 +381,8 @@ func maquettes_du_07_12() -> void:
 					if bloc != null: bas = maxf(bas, bloc.get_global_rect().end.y)
 				var panneau := app.find_child({"": "PreparationTheirXI", "adversaire": "RapportAdverseAttaque", "conseils": "PreparationAdvice"}[vue[0]], true, false) as Control
 				bas = panneau.get_global_rect().end.y if panneau != null else bas
+				# Le dossier finit par la barre « Qui mène le match ? », sous le XV.
+				if vue[0] == "" and named("QuiMeneBarre") != null: bas = (named("QuiMeneBarre") as Control).get_global_rect().end.y
 				check(fond - bas >= -1.0 and fond - bas <= taille.y * .008, "%s : panneaux jusqu'en bas (reste %.0f px)" % [titre, fond - bas])
 			var page := app.find_child("ImmersivePreparation", true, false)
 			var mauvais := coupes(page) if page != null else ["page absente"]

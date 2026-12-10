@@ -1,5 +1,6 @@
 extends "res://ui/immersive08/match_avant_outils.gd"
-## Écran « Avant-match » (voir match_avant.gd) — Bandeau haut : Menu, statut de la feuille, date, « Déléguer le match » et bouton « COUP D'ENVOI » (verrou d'ouverture).
+## Écran « Avant-match » (voir match_avant.gd) — Bandeau haut : Menu, statut de la feuille, date et bouton « COUP D'ENVOI »
+## (« SIMULER » quand le match est confié au staff ; verrou d'ouverture).
 
 func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -> Control:
 	var barre := MarginContainer.new()
@@ -84,17 +85,8 @@ func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -
 	match_date.add_theme_font_override("font", C.BODY)
 	match_date.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(match_date)
-	delegate = Button.new()
-	delegate.name = "MatchOpenDelegation"
-	delegate.text = "Déléguer le match →"
-	delegate.set_meta("immersive_style_applied", true)
-	C.style_bouton_lien(delegate, roundi(15 / .75))
-	delegate.add_theme_font_override("font", C.BODY)
-	delegate.pressed.connect(func(): ouvrir_page("delegation"))
-	delegate.visible = not next.is_empty() and not en_page
-	delegate.disabled = play.disabled
-	delegate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ligne.add_child(delegate)
+	# La délégation se choisit sur la barre du bas (_qui_mene), qui garde le lien vers sa page détaillée.
+	delegate = null
 	_raison = null
 	if not next.is_empty() and not en_page:
 		var manque := FeuilleMatch.incomplete(_model.get("meta", {}))
@@ -176,15 +168,17 @@ class PlaqueOr extends Control:
 		draw_style_box(forme, Rect2(Vector2.ZERO, size))
 
 func _bouton_coup_d_envoi(play: Button) -> Control:
-	var on_kickoff: Callable = _on_kickoff
+	var au_staff := Choix.qui(app) == "staff"
+	var mot := "Simuler" if au_staff else play.text
 	kickoff = Button.new()
 	kickoff.name = "MatchKickoff"
-	kickoff.text = play.text
+	kickoff.text = mot.to_upper() if au_staff else play.text
 	kickoff.set_meta("immersive_style_applied", true)
 	kickoff.disabled = play.disabled
-	kickoff.tooltip_text = play.tooltip_text
-	kickoff.accessibility_name = "%s · Entrée" % play.text.capitalize()
-	kickoff.custom_minimum_size = Vector2(M(250), M(48))
+	kickoff.tooltip_text = play.tooltip_text if play.disabled or not au_staff else ""
+	kickoff.accessibility_name = "%s · Entrée" % mot.capitalize()
+	var large_mot := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(mot.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(roundi(24 / .75))).x
+	kickoff.custom_minimum_size = Vector2(maxf(M(250), large_mot + M(22 + 96 + 12)), M(48))
 	for look in ["normal", "hover", "pressed", "disabled"]: kickoff.add_theme_stylebox_override(look, StyleBoxEmpty.new())
 	var focus := StyleBoxFlat.new()
 	focus.bg_color = Color.TRANSPARENT
@@ -202,7 +196,7 @@ func _bouton_coup_d_envoi(play: Button) -> Control:
 	plaque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	kickoff.add_child(plaque)
 	var encre := Charte.NUIT if not play.disabled else Charte.IVOIRE_3
-	var libelle := italique(texte(play.text.to_upper(), 24, encre, true, 800), true)
+	var libelle := italique(texte(mot.to_upper(), 24, encre, true, 800), true)
 	libelle.name = "MatchKickoffLabel"
 	libelle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	libelle.offset_left = M(22)
@@ -232,7 +226,7 @@ func _bouton_coup_d_envoi(play: Button) -> Control:
 	_indice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_indice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kickoff.add_child(_indice)
-	kickoff.pressed.connect(on_kickoff)
+	kickoff.pressed.connect(_lancer)
 	# Verrou d'ouverture : Entrée, Espace et touche maintenue sont ignorés pendant 0,5 s (fiche UX 12 §7) ; la souris non.
 	kickoff.gui_input.connect(_garde_ouverture)
 	if not play.disabled and verrou_actif():
@@ -242,6 +236,18 @@ func _bouton_coup_d_envoi(play: Button) -> Control:
 
 func _on_kickoff() -> void:
 	if _on_kickoff_cb.is_valid(): _on_kickoff_cb.call()
+
+## Le grand bouton lance ce qui est choisi : le coup d'envoi d'un clic, ou, pour le staff, la confirmation
+## (confirmation_staff.gd). Feuille à 22 ou espoir à appeler : la page de délégation, où ce choix-là se fait.
+func _lancer() -> void:
+	if Choix.qui(app) != "staff":
+		_on_kickoff()
+		return
+	if app.waiting or (_play != null and _play.disabled): return
+	if Present.reduced_bench_number(app.model) != 0 or not Espoir.offer(app.model).is_empty():
+		ouvrir_page("delegation")
+		return
+	Confirmation.ouvrir(app)
 
 func verrou_actif() -> bool:
 	return float(Time.get_ticks_msec() - _ouvert_a) / 1000.0 < VERROU_SECONDES
