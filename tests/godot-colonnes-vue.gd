@@ -113,6 +113,57 @@ func sans_chevauchement(contexte: String) -> void:
 		check(liste[i - 1].x + liste[i - 1].w <= liste[i].x + 1.0, "%s : %s ne mord pas sur %s" % [contexte, liste[i - 1].k, liste[i].k])
 	check(liste[-1].x + liste[-1].w <= page._lt - 70.0, "%s : la dernière colonne laisse le comparateur" % contexte)
 
+## Composition : aucune valeur d'une colonne ajoutée n'est coupée (vérificateur du lot A, 10/12/2026 : « 200 cm »
+## affiché « 200 c » à 1280 sans la colonne « État »). Les lignes hors écran sont posées aussi.
+func valeurs_entieres(contexte: String) -> void:
+	var liste := noeud("TacticsListe")
+	var lues := 0
+	var coupees: Array = []
+	for e: Node in liste.find_children("TacticsRow_*", "Label", true, false):
+		var l := e as Label
+		if l.is_queued_for_deletion(): continue
+		lues += 1
+		var voulu := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+		if voulu > l.size.x + 0.5: coupees.append("%s (%.0f pour %.0f)" % [l.text, voulu, l.size.x])
+	check(lues > 20 and coupees.is_empty(), "%s : valeurs entières (%d lues, coupées : %s)" % [contexte, lues, coupees.slice(0, 6)])
+
+func capture(nom: String) -> void:
+	var dossier := OS.get_environment("CD_COLONNES_CAPTURES")
+	if DisplayServer.get_name() == "headless" or dossier.is_empty(): return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(dossier.path_join(nom + ".png"))
+
+func composition_chargee() -> void:
+	var Vue: Script = load("res://ui/immersive08/colonnes_vue.gd")
+	var grands := 0
+	for p: Dictionary in app.model.squad:
+		var faits: Variant = p.get("playerFacts")
+		if faits is Dictionary:
+			faits["heightCm"] = [200, 202, 208][grands % 3]
+			faits["weightKg"] = 148
+			grands += 1
+	var vues := {
+		"sans-etat": ["pos", "name", "info", "note", "condition", "forme", "salaire", "taille", "poids"],
+		"avec-etat": ["pos", "name", "info", "note", "condition", "salaire", "taille", "poids", "etat"],
+		"tout": ["pos", "autres", "name", "info", "note", "potentiel", "condition", "forme", "moral", "moyenne", "fatigue", "minutes", "age", "contrat", "salaire", "taille", "poids"],
+	}
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.size = taille
+		await settle()
+		for nom: String in vues:
+			Vue.enregistrer(app, "tactique", vues[nom])
+			app._navigate("Bureau")
+			await settle()
+			app._navigate("Composition")
+			await settle()
+			var contexte := "%d %s" % [taille.x, nom]
+			var montrees := colonnes_tactique()
+			# « tout » demande plus que la place : les dernières colonnes s'effacent, celles qui restent sont entières.
+			if nom != "tout": check(vues[nom].all(func(c: String): return c in montrees), "%s : toutes les colonnes demandées (%s)" % [contexte, montrees])
+			valeurs_entieres(contexte)
+			await capture("composition-%d-%s" % [taille.x, nom])
+	Vue.oublier(app, "tactique")
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	await ouvrir_jeu()
@@ -234,6 +285,8 @@ func run() -> void:
 	await cliquer("ColonnesDefaut")
 	check(fichier().is_empty(), "Vue de la Tactique oubliée")
 	check(colonnes_tactique() == tactique, "Tactique d'origine retrouvée")
+	load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+	await composition_chargee()
 	await fermer_jeu()
 	print("COLONNES %d vérifications, %d échec(s)" % [checks, failures.size()])
 	quit(1 if not failures.is_empty() else 0)

@@ -220,10 +220,22 @@ static func _cle_vue(app: Control) -> String:
 static func _connues(app: Control) -> Array:
 	return CATALOGUE_NATION if Selection.nation(app) else CATALOGUE.keys()
 
-static func _tailles() -> Dictionary:
+static func _tailles(app: Control) -> Dictionary:
 	var tailles := {}
 	var k := 1.12 if C.dense() else 1.0
 	for cle: String in CATALOGUE: tailles[cle] = [CATALOGUE[cle][1] * k, CATALOGUE[cle][2] * k]
+	# Une valeur n'est jamais coupée : aux petites fenêtres le plancher de police élargit le texte, la colonne suit
+	# (« 200 cm » devenait « 200 c » à 1280, 10/12/2026).
+	var corps := maxi(C.plancher, C.px((23 if C.dense() else 18) - 1))
+	var besoins := {"salaire": ["000 €"], "taille": ["200 cm"], "poids": ["150 kg"]}
+	for joueur: Dictionary in app.model.get("squad", []):
+		var montant: Variant = joueur.get("salary")
+		if montant is float or montant is int: besoins.salaire.append(G.salary_amount(montant) + " " + G.salary_period(true))
+	for cle: String in besoins:
+		var large := 0.0
+		for texte: String in besoins[cle]: large = maxf(large, C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x)
+		large = ceilf(large / C.density) + 4.0
+		tailles[cle] = [maxf(tailles[cle][0], large), maxf(tailles[cle][1], large)]
 	# Jamais plus étroite que son en-tête : deux titres voisins ne se collent pas (« MORALÂGE »).
 	for colonne: Array in TRIS:
 		if not tailles.has(colonne[0]): continue
@@ -245,7 +257,7 @@ static func places(app: Control) -> Dictionary:
 	var vue := ColonnesVue.lire(app, _cle_vue(app), _connues(app), "name")
 	var origine := colonnes(Selection.nation(app))
 	if vue.is_empty(): return origine
-	var tailles := _tailles()
+	var tailles := _tailles(app)
 	var ordre := vue.duplicate()
 	vue = ColonnesVue.qui_tiennent(ordre, tailles, BANDE.y - BANDE.x, ECART_COLONNES, "name")
 	var bande := _bande(vue)
@@ -297,7 +309,7 @@ static func _bande(cles: Array) -> Vector2:
 
 static func fenetre_colonnes(app: Control, page: Control) -> void:
 	var ordre := _ordre_vue(app)
-	var tailles := _tailles()
+	var tailles := _tailles(app)
 	var entrees: Array = []
 	for cle: String in _connues(app):
 		var coche: bool = cle in ordre
