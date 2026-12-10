@@ -18,6 +18,8 @@ const Bilan = preload("res://ui/immersive08/avant_match_bilan.gd")
 const FaceAFace = preload("res://ui/immersive08/avant_match_terrain.gd")
 const Tests = preload("res://ui/immersive08/tests_physiques.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
+const Choix = preload("res://ui/choix_match.gd")
+const Delegation = preload("res://ui/delegation_dialog.gd")
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const JOURS := ["DIM.", "LUN.", "MAR.", "MER.", "JEU.", "VEN.", "SAM."]
 ## Photo du tunnel selon la météo annoncée (forte pluie > pluie > vent > chaleur > sec ; sans annonce : neutre).
@@ -236,7 +238,7 @@ func refresh(model: Dictionary, play: Button) -> void:
 	var key := JSON.stringify([next, model.get("clubLife", {}).get("avantMatch"), selection.get("slots", []), selection.get("valid", false), selection.get("errors", []),
 		model.get("squad", []).map(func(p: Dictionary): return [p.get("id"), p.get("condition"), p.get("injury")]), model.get("meta", {}).get("calendarToday"),
 		page, play.text, play.disabled, play.tooltip_text, etat.mot, app.accent.to_html(), model.get("decisions", {}).get("delegation"), model.get("meta", {}).get("feuilleMode"),
-		model.clubSheet.get("id") if model.get("clubSheet") is Dictionary and FaceAFace.visible() else null, C.dense()])
+		model.clubSheet.get("id") if model.get("clubSheet") is Dictionary and FaceAFace.visible() else null, C.dense(), Choix.qui(app)])
 	if key == _key: return
 	_key = key
 	_page_ouverte = page

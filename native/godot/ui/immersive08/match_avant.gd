@@ -12,6 +12,7 @@ extends "res://ui/immersive08/match_avant_adversaire.gd"
 ## Tailles données en pixels d'un écran 1080p (`M`), à l'échelle de la fenêtre comme le reste de l'interface.
 
 const Delegue = preload("res://ui/immersive08/avant_match_delegation.gd")
+const BarreQuiMene = preload("res://ui/immersive08/barre_qui_mene.gd")
 
 ## Le corps est réparti en chaîne d'héritage (même objet, mêmes noms) : match_avant_socle.gd ← match_avant_outils.gd ← match_avant_bandeau.gd ← match_avant_affiche.gd ← match_avant_verifications.gd ← match_avant_adversaire.gd ← ce fichier (construction de l'écran).
 
@@ -56,8 +57,32 @@ func _construire(model: Dictionary, next: Dictionary, play: Button, etat: Dictio
 		vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		colonne.add_child(vide)
 	colonne.add_child(_verifications(model, next, data, cote, etat))
+	colonne.add_child(_qui_mene(next, play))
 	colonne.add_child(_pied(false))
 	_donner_le_focus.call_deferred(page)
+
+## La barre « Qui mène le match ? » : le grand bouton suit le choix. « Détail » ouvre la page de délégation (ce qu'on
+## recevra, qui fait la feuille).
+func _qui_mene(next: Dictionary, play: Button) -> Control:
+	delegate = _bouton_lien("Détail →", func(): ouvrir_page("delegation"), "MatchOpenDelegation", 15)
+	delegate.disabled = play.disabled
+	var marge := MarginContainer.new()
+	marge.name = "MatchQuiMene"
+	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for edge in ["left", "right"]: marge.add_theme_constant_override("margin_" + edge, M(32))
+	marge.add_theme_constant_override("margin_top", M(10))
+	marge.add_child(BarreQuiMene.creer(app, next, _qui_mene_choisi, delegate))
+	return marge
+
+## Reconstruit l'écran (le grand bouton change de nom) et rend le focus au choix cliqué.
+func _qui_mene_choisi(qui: String) -> void:
+	_key = ""
+	refresh(_model, _play)
+	_reprendre_le_choix.call_deferred("QuiMeneStaff" if qui == "staff" else "QuiMeneMoi")
+
+func _reprendre_le_choix(nom: String) -> void:
+	var bouton := content.find_child(nom, true, false) as Button
+	if bouton != null and bouton.is_inside_tree(): bouton.grab_focus()
 
 func _donner_le_focus(page: String) -> void:
 	if not is_instance_valid(kickoff) or not kickoff.is_inside_tree() or not page.is_empty(): return

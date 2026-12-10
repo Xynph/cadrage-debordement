@@ -34,6 +34,7 @@ static func compact(app: Control) -> Control:
 			# Sous la bannière de la page, au-dessus de la barre d'onglets.
 			var banner := dossier.get_node_or_null("PreparationBanner")
 			dossier.move_child(context,banner.get_index() + 1 if banner != null else 0)
+		if next is Dictionary and not next.is_empty() and app._live().is_empty(): dossier.add_child(BarreQuiMene.creer(app, next))
 		return dossier
 	var preparation := SeasonPreparation.data(app.model.meta)
 	if preparation.is_empty() and not next is Dictionary: return dossier
@@ -425,9 +426,12 @@ func _dossier() -> float:
 		_rapport(section, Rect2(0, 0, 1514, 440))
 		_a_faire(section, Rect2(1532, 0, 716, 232))
 		_forme(section, Rect2(1532, 246, 716, 194))
+	# La barre « Qui mène le match ? » prend le bas de la page : le XV et la colonne se resserrent d'autant.
+	var bande := 552.0 + supplement - (BarreQuiMene.HAUTEUR + 14.0 if _qui_mene_visible() else 0.0)
 	if not opponent.is_empty():
-		_xv_bande(section, Rect2(0, 454, 1514, 552 + supplement), opponent)
-		_surveiller(section, Rect2(1532, 454, 716, 552 + supplement))
+		_xv_bande(section, Rect2(0, 454, 1514, bande), opponent)
+		_surveiller(section, Rect2(1532, 454, 716, bande))
+	_qui_mene(section)
 	if sous == "reperes": _fenetre_reperes()
 	return HAUT + 1006.0 + supplement
 
@@ -436,3 +440,15 @@ func _dossier() -> float:
 ## Une tuile à schéma de terrain par intention (preparation_consignes.gd).
 func _consignes() -> void:
 	Consignes.consignes(self)
+	if _qui_mene_visible(): _qui_mene(_section("PreparationQuiMene", HAUT))
+
+## Une rencontre à venir, pas encore commencée.
+func _qui_mene_visible() -> bool:
+	return not fixture.is_empty() and app._live().is_empty()
+
+## Au même endroit sur le dossier et sur les consignes : en bas de la page.
+func _qui_mene(section: Control) -> void:
+	if not _qui_mene_visible(): return
+	var barre := BarreQuiMene.creer(app, fixture)
+	section.add_child(barre)
+	D.place(barre, Rect2(0, 1006.0 + supplement - BarreQuiMene.HAUTEUR, 2248, BarreQuiMene.HAUTEUR))

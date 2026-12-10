@@ -15,6 +15,7 @@ const BanqueImages = preload("res://ui/banque_images.gd")
 const MeteoTexte = preload("res://ui/contextual/meteo_texte.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const Delegation = preload("res://ui/delegation_dialog.gd")
+const Choix = preload("res://ui/choix_match.gd")
 const Feuille = preload("res://ui/feuille_match.gd")
 const GabiVivant = preload("res://guide/coach_portrait_3d.gd")
 const GabiPoses = preload("res://guide/coach_portrait.gd")
@@ -305,6 +306,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 	gabi.pressed.connect(func():
 		var payload := {"delegated": true, "composition": Delegation.composition_confiee(app.model)}
 		if choisi[0].is_valid(): payload.merge(choisi[0].call().payload)
+		Choix.choisir(app, "staff")
 		Delegation.valider(app, payload))
 	var meta: Dictionary = model.get("meta", {})
 	if Feuille.incomplete(meta):
@@ -313,6 +315,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 	# « Moi » : le même geste que le bouton « Coup d'envoi » de l'avant-match (feuille incomplète : sa propre page).
 	moi.pressed.connect(func():
 		if app.waiting: return
+		Choix.choisir(app, "moi")
 		ecran._on_kickoff()
 		if str(app.management_ui.get("avant_page", "")) == "delegation": app.management_ui["avant_page"] = "")
 	if play != null and play.disabled:
@@ -443,8 +446,10 @@ static func _visage_moi(ecran, carte: Button) -> void:
 ## Gabi : le même visage que dans le bandeau du jeu (buste 3D), sinon sa planche de poses. Rend le visage posé, repris
 ## par la petite tête de la frise.
 static func _visage_gabi(ecran, app: Control, carte: Button) -> TextureRect:
-	var disque: Disque = carte.get_meta("disque")
-	var d: float = ecran.M(VISAGE)
+	return visage_gabi(app, carte.get_meta("disque"), ecran.M(VISAGE))
+
+## Le visage de Gabi dans un disque de diamètre `d` (aussi sur la barre « Qui mène le match ? »).
+static func visage_gabi(app: Control, disque: Disque, d: float) -> TextureRect:
 	var coach: Variant = app.get("coach")
 	if coach is Node and is_instance_valid(coach) and coach.get("portrait") is GabiVivant:
 		var vivant := GabiVivant.new()
