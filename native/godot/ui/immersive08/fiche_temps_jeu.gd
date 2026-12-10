@@ -143,7 +143,7 @@ static func primes(card: Panel, app: Control, player: Dictionary, largeur: float
 	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
 	var role := role_de(player)
 	var actuel := int(player.get("salary", 0))
-	var demande: Variant = renewal.get("salary")
+	var demande: Variant = renewal.get("ouverture", renewal.get("salary"))
 	var ecart := (int(demande) - actuel) if (demande is int or demande is float) else 0
 	var vente := Sales.short(player)
 	var lignes := [

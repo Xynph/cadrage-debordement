@@ -101,11 +101,16 @@ func mise_en_page(suffixe: String) -> void:
 		for nom: String in ["GabiSceneAllons", "GabiScenePlusTard", "GabiSceneParole"]:
 			var n: Control = g.find_child(nom, true, false)
 			check(n != null and (g.scene.bulle as Rect2).grow(1).encloses(rect(n)), "« %s » tient dans la bulle" % nom + suffixe)
+		var f: Rect2 = g.scene.figure
+		var bout: Vector2 = g.scene.bout
+		check(absf(bout.y - f.position.y - f.size.y * 111.0 / 302.0) < 2.0 and f.has_point(bout) and not (g.scene.bulle as Rect2).has_point(bout), "Pointe à hauteur de la bouche %s" % bout + suffixe)
 		return
 	check(g.bulle.size.x > 0.0 and fenetre.encloses(g.bulle), "Bulle entière dans la fenêtre" + suffixe)
 	check(g.disque.size.x > 0.0 and fenetre.encloses(g.disque), "Gabi entier dans la fenêtre" + suffixe)
 	check(g.cible.size.x > 0.0, "Cible montrée : " + str(g.nom_cible) + suffixe)
 	check(g.bulle.size.y >= 24.0, "Bulle lisible (%.0f px de haut)" % g.bulle.size.y + suffixe)
+	var queue: Vector2 = g.bout_de_queue(1.0)
+	check(queue.x > g.disque.end.x and queue.y > g.disque.position.y + g.disque.size.y * .4 and queue.y < g.disque.position.y + g.disque.size.y * .65 and fenetre.has_point(queue), "Queue à hauteur de la bouche, à côté du visage" + suffixe)
 	for noeud: Node in app.find_children("*", "BaseButton", true, false):
 		var bouton := noeud as Control
 		if not bouton.is_visible_in_tree() or bouton.mouse_filter == Control.MOUSE_FILTER_IGNORE: continue

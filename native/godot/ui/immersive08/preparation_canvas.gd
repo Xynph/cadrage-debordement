@@ -34,7 +34,7 @@ static func compact(app: Control) -> Control:
 			# Sous la bannière de la page, au-dessus de la barre d'onglets.
 			var banner := dossier.get_node_or_null("PreparationBanner")
 			dossier.move_child(context,banner.get_index() + 1 if banner != null else 0)
-		if next is Dictionary and not next.is_empty() and app._live().is_empty(): dossier.add_child(BarreQuiMene.creer(app, next))
+		if next is Dictionary and not next.is_empty() and app._live().is_empty(): dossier.add_child(BarreQuiMene.creer(app, next, Callable(), BarreQuiMene.lien_reglages(app)))
 		return dossier
 	var preparation := SeasonPreparation.data(app.model.meta)
 	if preparation.is_empty() and not next is Dictionary: return dossier
@@ -458,7 +458,7 @@ func _qui_mene_visible() -> bool:
 ## Au même endroit sur le dossier et sur les consignes : en bas de la page.
 func _qui_mene(section: Control, largeur: float = 2248.0) -> void:
 	if not _qui_mene_visible(): return
-	var barre := BarreQuiMene.creer(app, fixture)
+	var barre := BarreQuiMene.creer(app, fixture, Callable(), BarreQuiMene.lien_reglages(app) if largeur >= 2248.0 else null)
 	# Barre raccourcie (sans lien à droite) : la marge de droite rend sa place à la date.
 	if largeur < 2248.0: (barre.find_child("QuiMeneDroite", true, false) as Control).size_flags_horizontal = Control.SIZE_FILL
 	section.add_child(barre)

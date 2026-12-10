@@ -40,6 +40,7 @@ test('Prolongation : échanges, contre-proposition, effets des clauses signées'
   assert.equal(d.statut, 'ouvert'); assert.equal(d.tour, 0); assert.equal(d.humeur, 'ouvert');
   assert.ok(d.agent?.nom && d.agent.caractere, 'agent et caractère');
   assert.ok(d.accord.salaire >= p.renewal.salary - 100, 'il ouvre à sa demande publique au moins');
+  assert.equal(d.ouverture, p.renewal.ouverture, 'la fiche annonce le salaire auquel l’agent ouvre');
   assert.ok(d.jetons.length >= 3, 'des jetons à donner : ' + JSON.stringify(d.jetons));
   assert.doesNotMatch(JSON.stringify(m.clubLife.negoDonnant), INTERDIT, 'rien de caché dans la projection');
   const B = lire(`S.negoDonnant.dossiers[${JSON.stringify(cle)}].B`);

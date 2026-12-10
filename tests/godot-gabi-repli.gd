@@ -1,9 +1,9 @@
 extends SceneTree
 ## Gabi est une image, partout (choix de Léo du 10/12/2026) : ni 3D ni animation. Le visage du bandeau et les petits
-## ronds serrent la tête de la planche détourée ; aucun script du jeu n'ouvre plus le portrait 3D.
+## ronds serrent la tête de l'image détourée ; aucun script du jeu n'ouvre plus le portrait 3D.
 const Medaillon = preload("res://guide/gabi_medaillon.gd")
 const Portrait = preload("res://guide/coach_portrait.gd")
-## Boîte de la tête dans une case de la planche (cheveux, barbe, oreilles), la même à quelques pixels près.
+## Boîte de la tête (cheveux, barbe, oreilles) dans le repère de coach_portrait.gd, la même à quelques unités près.
 const TETE := Rect2(106, 28, 104, 122)
 var checks := 0
 var failures := 0
@@ -18,9 +18,9 @@ func _check(condition: bool, message: String) -> void:
 		printerr("FAIL: ", message)
 
 func _case(portrait: TextureRect) -> Rect2:
+	var echelle: Vector2 = portrait.frame_texture.atlas.get_size() / Vector2(Portrait.CASE, Portrait.BAS)
 	var zone: Rect2 = portrait.frame_texture.region
-	zone.position -= Vector2((portrait.pose_index % 4) * Portrait.CASE, int(portrait.pose_index / 4) * Portrait.CASE)
-	return zone
+	return Rect2(zone.position / echelle, zone.size / echelle)
 
 func _scripts(dossier: String) -> Array[String]:
 	var trouves: Array[String] = []
@@ -31,11 +31,13 @@ func _scripts(dossier: String) -> Array[String]:
 	return trouves
 
 func _run() -> void:
-	var planche := Image.load_from_file(ProjectSettings.globalize_path(Portrait.PLANCHE))
-	for i in 16:
-		var coin := Vector2i((i % 4) * 313.5, int(i / 4) * 313.5)
-		_check(planche.get_pixelv(coin + Vector2i(8, 8)).a == 0.0 and planche.get_pixelv(coin + Vector2i(305, 40)).a == 0.0, "Vue %d : fond transparent" % i)
-		_check(planche.get_pixelv(coin + Vector2i(158, 90)).a == 1.0, "Vue %d : visage opaque" % i)
+	var poses: Array = Portrait.POSES_PAGES.values() + Portrait.POSES_MOMENTS.values() + [Portrait.REPOS]
+	for pose: int in poses:
+		var image := Image.load_from_file(ProjectSettings.globalize_path(Portrait.IMAGE % pose))
+		var echelle := Vector2(image.get_size()) / Vector2(Portrait.CASE, Portrait.BAS)
+		var a := func(x: float, y: float) -> float: return image.get_pixelv(Vector2i(Vector2(x, y) * echelle)).a
+		_check(a.call(8, 8) == 0.0 and a.call(305, 40) == 0.0, "Pose %d : fond transparent" % pose)
+		_check(a.call(Portrait.TETE_X, 90) == 1.0, "Pose %d : visage opaque" % pose)
 	# Cadrages : la tête entière et centrée, dans un rond comme dans l'ovale 3:2 du bandeau.
 	for forme: Vector2 in [Vector2(48, 48), Vector2(72, 48), Vector2(200, 200)]:
 		for cadrage in ["visage", "medaillon"]:
@@ -50,7 +52,7 @@ func _run() -> void:
 			visage.free()
 	var entier := Portrait.new()
 	root.add_child(entier)
-	_check(_case(entier) == Rect2(0, 0, Portrait.CASE, Portrait.BAS), "Gabi entier : toute la case, sans marge sous le pull")
+	_check(_case(entier).is_equal_approx(Rect2(0, 0, Portrait.CASE, Portrait.BAS)), "Gabi entier : toute l'image, sans marge sous le pull")
 	entier.free()
 	for ovale in [false, true]:
 		var medaillon: Control = Medaillon.new()

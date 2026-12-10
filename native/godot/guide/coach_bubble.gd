@@ -19,12 +19,13 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 	if is_instance_valid(speaker): speaker.item_rect_changed.connect(queue_redraw)
 
+## Pointe [base, bout, base] : le bout à hauteur de la bouche de Gabi, à côté de son visage.
 func get_tail_points() -> PackedVector2Array:
-	var mouth_y := size.y * 0.45
+	var bout := Vector2(size.x, size.y * 0.45)
 	if is_instance_valid(speaker):
-		mouth_y = speaker.get_global_rect().position.y + speaker.size.y * 0.42 - global_position.y
-	var y := clampf(mouth_y, 25.0, maxf(25.0, size.y - 25.0))
-	return PackedVector2Array([Vector2(size.x - 22, y - 11), Vector2(size.x + 0, y + 6), Vector2(size.x - 22, y + 13)])
+		bout = speaker.global_position + speaker.au_coin_de_la_bouche(-1.0) - global_position
+	var y := clampf(bout.y, 25.0, maxf(25.0, size.y - 25.0))
+	return PackedVector2Array([Vector2(size.x - 22, y - 12), Vector2(maxf(size.x, bout.x), bout.y), Vector2(size.x - 22, y + 12)])
 
 ## Vraie bulle de BD (décision de Léo, 01/12) : panneau arrondi de la charte (sans bordure) et une seule pointe vers Gabi.
 func _draw() -> void:

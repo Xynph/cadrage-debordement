@@ -15,4 +15,4 @@ Références : native/godot/guide/assets/coach-sprites.png et direction-artistiq
 Cet asset est une illustration raster ; ce n’est pas un modèle 3D, un rig ou une voix. Les 16 vues permettent des changements de pose et d’expression, pas une animation faciale continue.
 
 
-Copie embarquée dans le projet : `coach-poses.png` (inchangée), carte `coach-poses-manifest.json`. Le jeu affiche `coach-poses-detoure.png`, la même planche au fond rendu transparent par `scripts/detourer-gabi.py` (aucune image générée).
+Le 10 décembre 2026, les sept poses utilisées (00, 03, 06, 08, 10, 12, 14) ont été refaites en 1254 × 1254 sur fond anthracite uni, à la demande du projet. Originaux inchangés : `direction-artistique/gabi-net-20261210/`. Le jeu affiche `gabi/pose-NN.png`, les mêmes images détourées, réduites et cadrées par `scripts/detourer-gabi.py`. L'ancienne planche des seize vues n'est plus embarquée.

@@ -197,6 +197,34 @@ function factory() {
   return { salaire: 0, saisons, role, prime: 0, clause: 0, logement: 0, primeMatch: 0, primeSelection: 0, hausse: 0, departDescente: false };
  }
 
+ // Salaire et exigences à l'ouverture (sans rien écrire) : sert à l'ouverture et à la demande annoncée sur la fiche.
+ function composer(s, d, c) {
+  const pr = profil(s, d, c);
+  Object.assign(d, { B: pr.B, attendu: pr.attendu, sujets: pr.sujets, caractere: pr.caractere });
+  // Accord de départ : ses exigences, la durée juste sous celle qu'il veut (la saison de plus est un jeton), le rôle attendu.
+  const saisons0 = borne(pr.voulues > c.min ? pr.voulues - 1 : pr.voulues, c.min, c.max);
+  const a = accordVide(d, saisons0, pr.attendu);
+  for (const x of EXIGENCES) if (d.sujets[x]?.exigence) a[x === 'clause' ? 'clause' : x] = d.sujets[x].valeur;
+  const affiche = demandeAffichee(c.p, d);
+  const sansSalaire = valeur(d, a);
+  const k = R().etoilesSalaire[d.sujets.salaire.etoiles];
+  const cible = d.B * (1 + marge(R(), d, 0) + R().ouvertureEnPlus) - (sansSalaire / k);
+  a.salaire = Math.min(typeof CONTRACT_MAX_WEEKLY_WAGE !== 'undefined' ? CONTRACT_MAX_WEEKLY_WAGE : 100000, Math.max(c100(cible), entier(affiche) ? c100(affiche) : 0, 1000));
+  d.ouverture = a.salaire;
+  d.accord = a;
+  return pr;
+ }
+ // Demande annoncée d'une prolongation (squad[].renewal.ouverture) : le salaire auquel l'agent ouvrira.
+ function annonce(joueurId) {
+  const s = vm(); if (!actif(s)) return null;
+  const ancien = etat(false).dossiers['renew:' + joueurId];
+  if (ancien && ancien.statut === 'ouvert' && ancien.saison === s.season) return ancien.ouverture;
+  const d = { cle: 'renew:' + joueurId, playerId: joueurId, kind: 'renew', libre: false, graine: graine(s) };
+  const c = cadre(s, d); if (!c) return null;
+  composer(s, d, c);
+  return d.ouverture;
+ }
+
  function ouvrir(p) {
   if (Object.keys(p).some(k => !['playerId', 'kind', 'id'].includes(k)) || typeof p.playerId !== 'string' || !['renew', 'recruit'].includes(p.kind) || (p.id !== undefined && typeof p.id !== 'string')) fail('Négociation invalide.');
   const s = vm(); if (!actif(s)) fail('Négociation indisponible.'); if (!libreMatch(s)) fail('Indisponible pendant un match.');
@@ -217,23 +245,11 @@ function factory() {
   const d = { cle, playerId: p.playerId, kind: p.kind, ...(affaire ? { affaireId: affaire.id, vendeur: affaire.clubId } : {}), libre: p.kind === 'recruit' && !affaire,
    saison: s.season, journee: journee(s), graine: graine(s), statut: 'ouvert', tour: 0, questions: 0, patience: 0, echanges: [], connus: {}, contre: null };
   const c = cadre(s, d); if (!c) fail('Sa carrière ne permet plus ce contrat.');
-  const pr = profil(s, d, c);
-  Object.assign(d, { B: pr.B, attendu: pr.attendu, sujets: pr.sujets, caractere: pr.caractere });
+  const pr = composer(s, d, c);
   const ag = agentDe(p.playerId);
   const base = typeof tonAgentPatience === 'function' ? tonAgentPatience(p.playerId) : 3;
   d.patience = d.patienceMax = Math.max(3, base + 1 + (R().marges[d.caractere] || R().marges['']).patience);
   if (talk && talk.status === 'withdrawn' && talk.week === s.economy?.week) { d.statut = 'rompu'; d.patience = 0; }
-  // Accord de départ : ses exigences, la durée juste sous celle qu'il veut (la saison de plus est un jeton), le rôle attendu.
-  const saisons0 = borne(pr.voulues > c.min ? pr.voulues - 1 : pr.voulues, c.min, c.max);
-  const a = accordVide(d, saisons0, pr.attendu);
-  for (const x of EXIGENCES) if (d.sujets[x]?.exigence) a[x === 'clause' ? 'clause' : x] = d.sujets[x].valeur;
-  const affiche = demandeAffichee(c.p, d);
-  const sansSalaire = valeur(d, a);
-  const k = R().etoilesSalaire[d.sujets.salaire.etoiles];
-  const cible = d.B * (1 + marge(R(), d, 0) + R().ouvertureEnPlus) - (sansSalaire / k);
-  a.salaire = Math.min(typeof CONTRACT_MAX_WEEKLY_WAGE !== 'undefined' ? CONTRACT_MAX_WEEKLY_WAGE : 100000, Math.max(c100(cible), entier(affiche) ? c100(affiche) : 0, 1000));
-  d.ouverture = a.salaire;
-  d.accord = a;
   // La priorité la plus forte se dit d'emblée (« Il veut être titulaire. »).
   const top = ['role', 'primeSelection', 'logement', 'clause', 'departDescente', 'saisons'].filter(x => d.sujets[x]?.souhait).sort((x, y) => d.sujets[y].etoiles - d.sujets[x].etoiles)[0];
   if (top) d.connus[top] = true;
@@ -575,6 +591,7 @@ function factory() {
  function installHooks() {
   globalThis.negoAvantagesHebdo = c => avantagesHebdo(c);
   globalThis.negoAvantagesJoueur = p => joueur(p);
+  globalThis.negoDemandeAnnoncee = p => { try { return annonce(p.id); } catch { return null; } };
   if (installe) return true; installe = true;
   if (typeof recordDevelopmentMatch === 'function') {
    const avant = recordDevelopmentMatch;

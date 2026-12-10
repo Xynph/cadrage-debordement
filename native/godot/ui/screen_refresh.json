@@ -88,6 +88,7 @@
         "ui/immersive08/match_canvas.gd",
         "ui/immersive08/organigramme_donnees.gd",
         "ui/immersive08/organigramme_fiche.gd",
+        "ui/immersive08/staff_responsabilites.gd",
         "ui/immersive08/staff_services.gd",
         "ui/immersive08/training_canvas.gd",
         "ui/immersive08/travail_semaine.gd",

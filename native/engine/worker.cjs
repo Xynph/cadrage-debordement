@@ -668,6 +668,33 @@ function createBridge(options={}){
   const ancienProgramme=options.testVm===true&&options.ancienProgrammeSemaine===true;
   // Échec du calcul : aucun programme (semaine standard) dans le jeu ; erreur levée dans les tests (testVm).
   const lireProgrammeCourant=()=>{try{return programmeDeLaCarriere();}catch(error){if(options.testVm===true)throw error;return null;}};
+  // Séances confiées à l'adjoint (responsabilites.cjs, delegation.seances) : sa semaine est posée une seule fois, quand la
+  // semaine n'est pas encore composée ; les retouches du manager restent. Planning hors de la VM, comme « Suivre l'adjoint ».
+  function semaineConfiee(refaire=false){
+   if(!peek("!!S&&S.manager?.delegation?.seances===true&&!S.live&&S.phase!=='ended'"))return;
+   const model=JSON.parse(run('JSON.stringify('+PROGRAMME_CONTEXTE+')'));
+   if(!model)return;
+   {const over=national.calendarOverride();if(over){if(over.today)model.meta.calendarToday=over.today;if(over.empty)model.calendar=[];}}
+   const {fixtures,today,simulatedDates}=calendarContext(model);
+   if(simulatedDates||!today)return;
+   const stored=calendarState(),lundi=calendarPlanning.weekStart(today);
+   const posee=stored.planning?.season===model.meta.season?stored.planning.weeks?.[lundi]:null;
+   // Changer d'adjoint recompose la semaine que le staff avait posée.
+   if(posee&&!(refaire&&posee.adjoint===true))return;
+   const mail=calendarMail.observe(fixtures,stored.mail,{today,clubId:model.club.id,season:model.meta.season});
+   let planning;
+   // Semaine qui ne se compose plus (séance passée, jour de match) : l'adjoint reprend à la suivante.
+   try{planning=calendarPlanning.followAssistant({...model,calendar:fixtures},stored.planning,{weekStart:lundi},today,{anchors:calendarMail.anchors(mail),trained:peek('S.trained===true'),staff:adjointChoisi(lundi)});}
+   catch(error){return;}
+   validateCalendarState({planning,mail:stored.mail});
+   ctx.nativeCalendarState=JSON.parse(JSON.stringify(planning));
+   try{run('S.calendarPlanning=nativeCalendarState;');}finally{delete ctx.nativeCalendarState;}
+  }
+  function adjointChoisi(lundi){
+   const staff=adjointEntrainement().staff,lv=peek("typeof nativeResponsableNiveau==='function'?nativeResponsableNiveau('seances'):null");
+   if(lv===null||lv===undefined)return staff;
+   return {...staff,niveau:lv,brouillon:peek('nativeResponsableBrouillon('+JSON.stringify(String(lundi))+')')===true};
+  }
   const poserProgrammeCourant=()=>{if(ancienProgramme)return;try{ctx.nativeProgrammeEffets=lireProgrammeCourant();}catch(error){ctx.nativeProgrammeEffets=null;throw error;}};
   // Le Bilan peut s'ouvrir après la clôture ou un import, quand le programme des commandes est périmé.
   ctx.nativeProgrammeBilan=()=>ancienProgramme?undefined:lireProgrammeCourant();
@@ -698,7 +725,7 @@ function createBridge(options={}){
    }else if(Object.hasOwn(CALENDAR_CAMPS,operation?.command??'')){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     planning=calendarPlanning[CALENDAR_CAMPS[operation.command]](planningModel,planning,operation.payload,today,{anchors:calendarMail.anchors(mail),trained:model.meta?.trained===true,
-     ...(operation.command==='calendar_follow_assistant'?{staff:adjointEntrainement().staff}:{})});
+     ...(operation.command==='calendar_follow_assistant'?{staff:adjointChoisi(operation.payload?.weekStart)}:{})});
    }else if(operation?.command==='calendar_mail_decide'){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     const anchors=calendarMail.anchors(mail);
@@ -2090,6 +2117,10 @@ function createBridge(options={}){
      // Joker médical (joker-medical.cjs) : absences, retenue du blessé et départs, avant le courrier du médecin.
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('jokerMedical').observe();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
+     // Responsabilités confiées au staff (responsabilites.cjs) : après le courrier du jour, avant l'arrêt de « Continuer » ;
+     // rien sans tâche confiée.
+     if(advancesCareer)run("nativeSystems.domain('responsabilites').observe();");
+     if(advancesCareer||command==='responsabilite')semaineConfiee(command==='responsabilite'&&payload?.key==='qui:seances');
       // Reprendre le réglage d'avant le repos après les soins, les rechutes et le calendrier médical.
       if(!stateVersions.untouched(command,payload).includes('clubs'))run('if(S&&typeof CDTrainingPlansV67==="object")for(const p of S.clubs?.[S.club]?.players||[])CDTrainingPlansV67.restoreAfterInjury(p);');
      // Maillots reposés (position-aptitudes.cjs) : oubliés une fois leur match joué.

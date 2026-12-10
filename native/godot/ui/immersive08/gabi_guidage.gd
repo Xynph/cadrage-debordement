@@ -386,15 +386,18 @@ func _dessiner_fleche(k: float) -> void:
 	var pointe := maxf(12.0, 24.0 * k)
 	draw_colored_polygon(PackedVector2Array([arrivee, arrivee - dir * pointe + dir.orthogonal() * pointe * .6, arrivee - dir * pointe - dir.orthogonal() * pointe * .6]), Charte.CREME)
 
-## Bulle de BD : coins ronds, une seule queue (vers Gabi, en dessous), ombre de la charte ; numéro du pas + un mot,
+## Bout de la queue : à hauteur de la bouche de Gabi (le disque du guide), juste à droite de son visage.
+func bout_de_queue(k: float) -> Vector2:
+	return Vector2(disque.end.x + maxf(6.0, 10.0 * k), disque.position.y + _portrait.au_coin_de_la_bouche(1.0).y)
+
+## Bulle de BD : coins ronds, une seule queue (vers la bouche de Gabi, en dessous), ombre de la charte ; numéro du pas + un mot,
 ## ou ✓ FAIT pendant la réaction.
 func _dessiner_bulle(k: float) -> void:
 	var r := bulle
 	var rayon := r.size.y * .42
 	var base_l := .36 * r.size.y
-	var centre_gabi := disque.get_center()
-	var x := clampf(centre_gabi.x, r.position.x + rayon + base_l / 2.0, r.end.x - rayon - base_l / 2.0)
-	var pointe := Vector2(lerpf(x, centre_gabi.x, .5), minf(r.end.y + .62 * r.size.y, disque.position.y - 3.0))
+	var pointe := bout_de_queue(k)
+	var x := clampf(pointe.x + 8.0 * k, r.position.x + rayon + base_l / 2.0, r.end.x - rayon - base_l / 2.0)
 	var queue := PackedVector2Array([Vector2(x - base_l / 2.0, r.end.y - 4.0), pointe, Vector2(x + base_l / 2.0, r.end.y - 4.0)])
 	var forme: PackedVector2Array = Geometry2D.merge_polygons(_rectangle_rond(r, rayon), queue)[0]
 	for i in 3:

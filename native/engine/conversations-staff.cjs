@@ -249,6 +249,8 @@ function factory(donnees,outils){
   if(lu.vars.conseil&&!dit.t.includes(lu.vars.conseil)&&Array.isArray(su.conseil)){const k=J().choisir(su.conseil,p.sujet+'.conseil',t,'neutre',lu.vars,[],cle+':conseil');if(k)dit.t+=' '+k.t;}
   // Réception : mot d'accueil à la prise de fonctions.
   if(invite&&BANQUE.accueil?.bienvenue&&invitationDe(s,pm,p.invitation)?.topic==='staff_alignment')dit.t=BANQUE.accueil.bienvenue+' '+dit.t;
+  // Un seul « boss » à l'ouverture (mot d'accueil, réplique et conseil mis bout à bout).
+  let appels=0;dit.t=dit.t.replace(/, boss(?=\s*[.!?:,])/g,x=>appels++?'':x);
   const e=etat(s,true);
   if(e.courante&&!e.courante.fin)clore(s,e,'interrompue');
   const patience=patienceDe(t);
