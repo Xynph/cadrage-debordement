@@ -8,7 +8,6 @@ const Charte = preload("res://ui/charte.gd")
 const ClubUI = preload("res://ui/immersive08/club_ui.gd")
 const Link = preload("res://ui/entity_link.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
-const GabiPortrait = preload("res://guide/coach_portrait_3d.gd")
 const Avis = preload("res://guide/gabi_avis.gd")
 const Semaine = preload("res://guide/gabi_semaine.gd")
 const Medaillon = preload("res://guide/gabi_medaillon.gd")
@@ -42,8 +41,7 @@ const MOMENTS_CLES := {
 	"crise": ["bureau", "Ça ne va pas, et tout le monde le voit. On ne repeint pas une armoire bancale : on revient aux bases, la conquête, la défense, et on se serre les coudes."],
 }
 
-## Portraits hors mode grand : vivants (animés, rendus) mais posés hors de l'écran ; le bandeau et le Bureau
-## n'affichent que leur texture.
+## Portrait de la grande bulle, rangé hors de l'écran quand elle est fermée.
 var _coulisse: Control
 
 ## Bandeau du haut (reconstruit à chaque écran par shell.gd).
@@ -90,8 +88,6 @@ var _bulle_tween: Tween
 var _voile: ColorRect
 
 ## Zone de Gabi au Bureau (reconstruite à chaque affichage du Bureau par office_canvas.gd).
-var _pied: TextureRect
-
 var _bureau: Control
 var _bureau_figure: TextureRect
 var _bureau_suivre: Button
@@ -128,25 +124,13 @@ var _accueil_attente := 0.0
 
 const PLAFOND_CANDIDATS := 28
 
-func _make_portrait() -> TextureRect:
-	var model := GabiPortrait.load_model()
-	if model == null: return super._make_portrait()
-	var display := GabiPortrait.new()
-	display.model = model
-	return display
-
-func _portrait_extent(short_layout: bool) -> Vector2:
-	if not portrait is GabiPortrait: return super._portrait_extent(short_layout)
+func _portrait_extent(_short_layout: bool) -> Vector2:
 	var height := app.get_window().size.y
 	var side := 320.0 if height >= 1440 else (256.0 if height >= 1080 else 152.0)
 	return Vector2(side, side)
 
 func _allows_automatic_speech() -> bool:
 	return false
-
-func _request_portrait_gesture(opening: bool) -> void:
-	if portrait is GabiPortrait:
-		portrait.request_gesture(opening and app._has_career())
 
 func _label(parent: Node, text: String, size: int = 13) -> Label:
 	var label := super._label(parent,text,size)
@@ -175,7 +159,7 @@ func _adjoint_actif() -> bool:
 	return is_instance_valid(_bandeau) and _bandeau.is_inside_tree() and _bandeau.is_visible_in_tree() and (_bandeau.size.x >= (20.0 if _bandeau_compact else 40.0) or _bandeau_masque)
 
 ## Mode grand (moments clés, aide, visite) ou écran sans bandeau : le portrait rejoint la grande bulle.
-## Sinon il reste en coulisse, cadré sur le visage, et le bandeau affiche sa texture.
+## Sinon il reste en coulisse (le bandeau a son propre visage).
 func _place_portrait() -> void:
 	if not is_instance_valid(portrait) or not is_instance_valid(_coulisse): return
 	var grand := expanded or not _adjoint_actif()
@@ -183,13 +167,11 @@ func _place_portrait() -> void:
 		if portrait.get_parent() != null: portrait.get_parent().remove_child(portrait)
 		_body.add_child(portrait); _body.move_child(portrait, 0)
 		_balloon.speaker = portrait
-		if portrait.has_method("set_framing"): portrait.set_framing("portrait")
 	elif not grand and portrait.get_parent() != _coulisse:
 		if portrait.get_parent() != null: portrait.get_parent().remove_child(portrait)
 		_coulisse.add_child(portrait)
 		portrait.position = Vector2.ZERO
 		portrait.size = Vector2(4, 4)
-		if portrait.has_method("set_framing"): portrait.set_framing("visage")
 
 func _layout() -> void:
 	if not is_instance_valid(_compact): return

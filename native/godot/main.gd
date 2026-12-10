@@ -172,7 +172,8 @@ func _receive_model(value: Dictionary) -> void:
 	var live_opening: bool = bridge.last_response_ok and last_command != "tick" and _opens_live_view(value) and is_instance_valid(command_wait_overlay)
 	if live_opening:
 		if not command_wait_overlay.panel_visible(): command_wait_overlay.set_context(_command_wait_context(last_command))
-		command_wait_overlay.reveal_now(LIVE_VIEW_WAIT_MESSAGE)
+		# Match confié au staff : le panneau garde « Simulation de la rencontre… », personne n'entre à l'écran.
+		command_wait_overlay.reveal_now("" if last_command == "delegate" else LIVE_VIEW_WAIT_MESSAGE)
 		await get_tree().process_frame
 		await get_tree().process_frame
 		if closing: return

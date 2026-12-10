@@ -1,8 +1,8 @@
 extends RefCounted
 ## Sous-page « Déléguer le match » de l'avant-match (maquette avant-match-delegation C, choix de Léo du 07/12/2026) :
 ## l'affiche du match à gauche sur la photo, « Qui mène le match ? » à droite avec un visage par choix. Un clic sur un
-## visage valide : « Moi » = le coup d'envoi, « Gabi » = le match confié (begin_match { delegated, composition } puis
-## delegate, chaînés par app.queued_action). Le survol ou le focus d'un visage montre ce qu'on recevra, jamais un effet
+## visage valide : « Moi » = le coup d'envoi, « Gabi » = la confirmation puis le match confié (begin_match { delegated,
+## composition } puis delegate, chaînés par app.queued_action). Le survol ou le focus d'un visage montre ce qu'on recevra, jamais un effet
 ## ni un résultat. La feuille de match (réglage partagé avec la Composition) et, quand la feuille est incomplète, le choix
 ## « espoir ou match à 22 » restent sur la page. `ecran` : l'avant-match (match_avant.gd).
 const C = preload("res://ui/immersive08/components.gd")
@@ -15,9 +15,10 @@ const BanqueImages = preload("res://ui/banque_images.gd")
 const MeteoTexte = preload("res://ui/contextual/meteo_texte.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const Delegation = preload("res://ui/delegation_dialog.gd")
+const Choix = preload("res://ui/choix_match.gd")
+const Confirmation = preload("res://ui/immersive08/confirmation_staff.gd")
 const Feuille = preload("res://ui/feuille_match.gd")
-const GabiVivant = preload("res://guide/coach_portrait_3d.gd")
-const GabiPoses = preload("res://guide/coach_portrait.gd")
+const GabiPortrait = preload("res://guide/coach_portrait.gd")
 
 ## Part de la largeur prise par l'affiche : 900 px sur 1920 ; 40 % en petite fenêtre (1280 × 720).
 const PART_AFFICHE := 900.0 / 1920.0
@@ -213,7 +214,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 	visages.add_child(moi)
 	visages.add_child(gabi)
 	_visage_moi(ecran, moi)
-	var portrait := _visage_gabi(ecran, app, gabi)
+	var portrait := _visage_gabi((gabi.get_meta("disque") as Disque).fond, ecran.M(VISAGE))
 
 	var pointe := Pointe.new()
 	pointe.name = "MatchDelegationPointe"
@@ -305,7 +306,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 	gabi.pressed.connect(func():
 		var payload := {"delegated": true, "composition": Delegation.composition_confiee(app.model)}
 		if choisi[0].is_valid(): payload.merge(choisi[0].call().payload)
-		Delegation.valider(app, payload))
+		Confirmation.ouvrir(app, payload))
 	var meta: Dictionary = model.get("meta", {})
 	if Feuille.incomplete(meta):
 		gabi.disabled = true
@@ -313,6 +314,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 	# « Moi » : le même geste que le bouton « Coup d'envoi » de l'avant-match (feuille incomplète : sa propre page).
 	moi.pressed.connect(func():
 		if app.waiting: return
+		Choix.choisir(app, "moi")
 		ecran._on_kickoff()
 		if str(app.management_ui.get("avant_page", "")) == "delegation": app.management_ui["avant_page"] = "")
 	if play != null and play.disabled:
@@ -440,33 +442,14 @@ static func _visage_moi(ecran, carte: Button) -> void:
 	icone.position = Vector2(d, d) * .26
 	icone.size = Vector2(d, d) * .48
 
-## Gabi : le même visage que dans le bandeau du jeu (buste 3D), sinon sa planche de poses. Rend le visage posé, repris
-## par la petite tête de la frise.
-static func _visage_gabi(ecran, app: Control, carte: Button) -> TextureRect:
-	var disque: Disque = carte.get_meta("disque")
-	var d: float = ecran.M(VISAGE)
-	var coach: Variant = app.get("coach")
-	if coach is Node and is_instance_valid(coach) and coach.get("portrait") is GabiVivant:
-		var vivant := GabiVivant.new()
-		vivant.model = coach.portrait.model
-		vivant.framing = "visage"
-		vivant.reduced_motion = coach.portrait.reduced_motion
-		disque.fond.add_child(vivant)
-		vivant.position = Vector2.ZERO
-		vivant.size = Vector2(d, d)
-		vivant.set_render_size(Vector2i.ONE * roundi(d * 2.0))
-		return vivant
-	return _poses(disque.fond, d)
-
-## Planche de poses de Gabi, cadrée sur le visage dans un disque de diamètre `d`.
-static func _poses(parent: Control, d: float) -> TextureRect:
-	var poses := GabiPoses.new()
-	parent.add_child(poses)
-	var agrandi := Vector2(d, d) * 1.45
-	poses.size = agrandi
-	poses.position = Vector2(d, d) / 2.0 - Vector2(.52, .42) * agrandi
-	poses.set_context("territoire")
-	return poses
+## Visage de Gabi (le même que dans le bandeau) dans un disque de diamètre `d`. Rend le visage posé.
+static func _visage_gabi(parent: Control, d: float) -> TextureRect:
+	var visage := GabiPortrait.new()
+	visage.framing = "visage"
+	parent.add_child(visage)
+	visage.position = Vector2.ZERO
+	visage.size = Vector2(d, d)
+	return visage
 
 ## Visage rond cerclé de la couleur du choix.
 class Disque extends Control:
@@ -539,14 +522,7 @@ static func _frise(ecran, mot: String, icone: String, couleur: Color, portrait: 
 		mini.couleur = couleur
 		mini.custom_minimum_size = Vector2(ecran.M(28), ecran.M(28))
 		mini.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		if portrait is GabiVivant:
-			var image := _image(ecran, null, 0)
-			mini.fond.add_child(image)
-			image.size = mini.custom_minimum_size
-			# Le buste ne pose sa texture qu'à son entrée dans l'écran : la petite tête la reprend alors.
-			portrait.ready.connect(func(): image.texture = portrait.texture)
-		else:
-			_poses(mini.fond, ecran.M(28))
+		_visage_gabi(mini.fond, ecran.M(28))
 		ligne.add_child(mini)
 	bande.add_child(ligne)
 	frise.add_child(bande)

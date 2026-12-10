@@ -33,7 +33,7 @@ function factory(){
  const KEPT={modeste:{fanTrust:2,mediaTrust:1,boardPressure:-1,trust:1,credibility:2},realiste:{fanTrust:5,mediaTrust:2,boardPressure:-3,trust:3,credibility:5},ambitieux:{fanTrust:8,mediaTrust:3,boardPressure:-5,trust:5,credibility:8},irrealiste:{fanTrust:10,mediaTrust:4,boardPressure:-6,trust:6,credibility:10}};
  const BROKEN={modeste:{fanTrust:-8,mediaTrust:-3,boardPressure:6,trust:-6,credibility:-10},realiste:{fanTrust:-6,mediaTrust:-2,boardPressure:5,trust:-4,credibility:-7},ambitieux:{fanTrust:-5,mediaTrust:-2,boardPressure:4,trust:-3,credibility:-5},irrealiste:{fanTrust:-7,mediaTrust:-4,boardPressure:7,trust:-5,credibility:-9}};
  const GAUGES=['fanTrust','mediaTrust','boardPressure','trust'];
- const QUESTION='Les supporters veulent un chiffre : quel objectif annonces-tu publiquement pour cette saison ?';
+ const QUESTION='Les supporters veulent un cap : quel objectif annonces-tu publiquement pour cette saison ?';
  const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n));
  const effectText=e=>'Supporters '+signed(e.fanTrust)+' · médias '+signed(e.mediaTrust)+' · confiance '+signed(e.trust)+' · pression '+signed(e.boardPressure);
  const ordinal=n=>n===1?'1re':n+'e';

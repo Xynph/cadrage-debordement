@@ -4,13 +4,13 @@ extends Control
 ## on ne sort qu'en répondant. Ni son ni bulle au survol, aucune écriture de carrière ni de profil.
 ##
 ## Entrée :
-##     var scene = preload("res://guide/gabi_vestiaire.gd").ouvrir(app, app.model, mouvement_reduit)
+##     var scene = preload("res://guide/gabi_vestiaire.gd").ouvrir(app, app.model)
 ##     scene.termine.connect(func(reponse: String): ...)   # "voyons", "ambition" ou "connais"
 ## La scène se retire d'elle-même juste après le signal.
 
 signal termine(reponse: String)
 
-const Portrait = preload("res://guide/coach_portrait_3d.gd")
+const Portrait = preload("res://guide/coach_portrait.gd")
 const Charte = preload("res://ui/charte.gd")
 const FOND = preload("res://art/immersive08/lockerroom.png")
 const CORPS = preload("res://fonts/DMSans.ttf")
@@ -38,7 +38,7 @@ const OBJECTIFS := {
 	"Se mêler à la lutte pour les finales": ["les phases finales", "Faut s’accrocher."],
 	"Maintien": ["le maintien", "Et ça se gagne."],
 }
-## Réponse → réaction de Gabi, catégorie de geste (gabi_moments.gd) et ton du visage.
+## Réponse → réaction de Gabi et catégorie du moment (sa pose).
 const REACTIONS := {
 	"voyons": {"texte": "Bon réflexe. On écoute, on regarde le groupe,\net après on décide.", "categorie": "approbation", "ton": "positif"},
 	"ambition": {"texte": "Ah, ça me plaît !\nGarde cette tête-là, les gars en auront besoin.", "categorie": "bonne_nouvelle", "ton": "positif"},
@@ -46,7 +46,6 @@ const REACTIONS := {
 }
 
 var modele := {}
-var mouvement_reduit := false
 var reponse := ""
 
 var _portrait: TextureRect
@@ -61,10 +60,9 @@ var _texte := Label.new()
 var _boutons: Array[Button] = []
 var _pas: Array[ColorRect] = []
 
-static func ouvrir(parent: Control, donnees: Dictionary, reduit := false) -> Control:
+static func ouvrir(parent: Control, donnees: Dictionary) -> Control:
 	var scene: Control = load("res://guide/gabi_vestiaire.gd").new()
 	scene.modele = donnees
-	scene.mouvement_reduit = reduit
 	parent.add_child(scene)
 	return scene
 
@@ -110,13 +108,9 @@ func _ready() -> void:
 	degrade.gradient.colors = PackedColorArray([Color(0.04, 0.03, 0.02, 0.0), Color(0.04, 0.03, 0.02, 0.92)])
 	degrade.fill_to = Vector2(0, 1)
 	_image(_ombre, degrade, TextureRect.STRETCH_SCALE)
-	var gabi := Portrait.load_model()
-	if gabi != null:
-		_portrait = Portrait.new()
-		_portrait.model = gabi
-		_portrait.framing = "buste"
-		_portrait.reduced_motion = mouvement_reduit
-		add_child(_portrait)
+	_portrait = Portrait.new()
+	_portrait.name = "GabiVestiairePortrait"
+	add_child(_portrait)
 	for noeud: Control in [_panneau, _cartouche]:
 		noeud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(noeud)
@@ -136,12 +130,6 @@ func _ready() -> void:
 	resized.connect(_poser)
 	_poser()
 	_boutons[0].grab_focus.call_deferred()
-	_saluer.call_deferred()
-
-func _saluer() -> void:
-	if _portrait == null: return
-	_portrait.request_gesture(true)
-	_portrait.mime(_texte.text)
 
 func _image(noeud: TextureRect, texture: Texture2D, etirement: TextureRect.StretchMode) -> void:
 	noeud.texture = texture
@@ -188,11 +176,7 @@ func _poser() -> void:
 		plein.size = size
 	_ombre.position = Vector2(0, size.y * 0.55)
 	_ombre.size = Vector2(size.x, size.y * 0.45)
-	if _portrait != null:
-		# Plus large que haut : la main qui salue reste dans l'image. Rendu aux proportions affichées (1024 de large au plus).
-		pose.call(_portrait, 63, 62, 1200, 720)
-		var pixels := _portrait.size * get_viewport().get_final_transform().get_scale()
-		_portrait.set_render_size(Vector2i(pixels * minf(1.0, 1024.0 / pixels.x)))
+	pose.call(_portrait, 63, 62, 1200, 720)
 	pose.call(_panneau, 150, 760, 1620, 262)
 	var fond := _boite(PANNEAU, 18 * k)
 	fond.border_color = DORE
@@ -241,9 +225,7 @@ func _repondre(id: String) -> void:
 	_bouton("suite", "Allons-y", _finir)
 	_poser()
 	_boutons[0].grab_focus()
-	if _portrait != null:
-		_portrait.set_moment({"id": "vestiaire-" + id, "categorie": reaction.categorie, "ton": reaction.ton})
-		_portrait.mime(_texte.text)
+	_portrait.set_moment({"id": "vestiaire-" + id, "categorie": reaction.categorie, "ton": reaction.ton})
 
 func _finir() -> void:
 	if is_queued_for_deletion(): return

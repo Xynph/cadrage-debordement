@@ -146,8 +146,6 @@ static func apply_user_preferences(m: Control) -> void:
 	m.user_preferences.apply_audio()
 	if is_instance_valid(m.coach) and is_instance_valid(m.coach.speech):
 		m.coach.speech.set_global_volume(int(m.user_preferences.data.volume))
-	if is_instance_valid(m.coach) and is_instance_valid(m.coach.portrait):
-		m.coach.portrait.set_reduced_motion(bool(m.user_preferences.data.reduced_motion))
 	if is_instance_valid(m.match_screen) and m.match_screen.has_method("apply_preferences"):
 		m.match_screen.apply_preferences()
 

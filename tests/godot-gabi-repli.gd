@@ -1,11 +1,10 @@
 extends SceneTree
-## Repli du visage de Gabi (disque du bandeau du haut, 14/11/2026) : sans fichier Mixamo privé (Gabi d'origine,
-## buste 3D) et sans GLB du guide (portrait 2D zoomé en disque, avec un souffle léger), sans asset nouveau.
-## Le disque n'affiche que la texture du portrait : le portrait reste au guide (jamais déplacé ni libéré), ce
-## qui permet de reconstruire le bandeau à chaque écran sans recréer Gabi.
+## Gabi est une image, partout (choix de Léo du 10/12/2026) : ni 3D ni animation. Le visage du bandeau et les petits
+## ronds serrent la tête de la planche détourée ; aucun script du jeu n'ouvre plus le portrait 3D.
 const Medaillon = preload("res://guide/gabi_medaillon.gd")
-const Portrait3D = preload("res://guide/coach_portrait_3d.gd")
-const Portrait2D = preload("res://guide/coach_portrait.gd")
+const Portrait = preload("res://guide/coach_portrait.gd")
+## Boîte de la tête dans une case de la planche (cheveux, barbe, oreilles), la même à quelques pixels près.
+const TETE := Rect2(106, 28, 104, 122)
 var checks := 0
 var failures := 0
 
@@ -18,74 +17,60 @@ func _check(condition: bool, message: String) -> void:
 		failures += 1
 		printerr("FAIL: ", message)
 
-func _run() -> void:
-	# Jeu de base : aucune donnée privée -> le Gabi d'origine du dépôt, pas de modèle nul.
-	var model := Portrait3D.load_model("/chemin/inexistant")
-	_check(model != null, "Sans fichier privé, le Gabi d'origine est chargé")
-	_check(model != null and model.resource_path == "res://guide/assets/gabi.glb", "Le modèle de repli est le GLB du dépôt public")
-	var original := Portrait3D.new()
-	original.model = model
-	var medaillon: Control = Medaillon.new()
-	medaillon.size = Vector2(120, 120)
-	root.add_child(medaillon)
-	root.add_child(original)
-	medaillon.afficher(original)
-	for i in 3: await process_frame
-	_check(medaillon.portrait == original and medaillon._image.material is ShaderMaterial and medaillon._image.material.shader.resource_path.ends_with("gabi_medaillon_masque.gdshader"), "Buste 3D : masque rond conservé")
-	_check(medaillon._image.texture == original.texture and original.texture is ViewportTexture, "Buste 3D : le disque affiche la texture du portrait")
-	_check(original.get_parent() == root, "Buste 3D : le portrait reste au guide")
-	_check(medaillon._disque == null, "Buste 3D : pas de repli 2D")
-	# Cadrages hors mode grand : visage (bandeau) et en pied (Bureau), rendu à la taille demandée.
-	original.set_framing("visage")
-	original.set_render_size(Vector2i(120, 120))
-	_check(original._viewport.size == Vector2i(120, 120), "Visage : rendu à la taille du disque")
-	original.set_framing("pied")
-	original.set_render_size(Vector2i(300, 520))
-	_check(original._viewport.size == Vector2i(300, 520) and is_equal_approx(original._camera.size, original.CADRAGES.pied.size), "En pied : Gabi en entier, rendu à la taille de sa zone")
-	original.set_framing("portrait")
-	_check(original._viewport.size == original.RENDER_SIZE, "Mode grand : rendu du portrait")
-	original.set_process(false)
-	medaillon.liberer()
-	_check(medaillon.portrait == null and original.get_parent() == root, "Disque vidé, portrait intact")
-	original.free()
-	medaillon.free()
+func _case(portrait: TextureRect) -> Rect2:
+	var zone: Rect2 = portrait.frame_texture.region
+	zone.position -= Vector2((portrait.pose_index % 4) * Portrait.CASE, int(portrait.pose_index / 4) * Portrait.CASE)
+	return zone
 
-	# Sans GLB : portrait 2D de Gabi, zoomé en disque et vivant.
-	medaillon = Medaillon.new()
-	medaillon.size = Vector2(120, 120)
-	root.add_child(medaillon)
-	var flat: TextureRect = Portrait2D.new()
-	root.add_child(flat)
-	medaillon.afficher(flat)
-	for i in 3: await process_frame
-	var disque: Control = medaillon._disque
-	var souffle: Control = medaillon._souffle
-	var image: TextureRect = medaillon._image
-	_check(disque != null and souffle != null, "Repli 2D : disque et souffle créés")
-	_check(disque.clip_children == CanvasItem.CLIP_CHILDREN_ONLY, "Repli 2D : le portrait est découpé en disque")
-	_check(image.get_parent() == souffle and souffle.get_parent() == disque, "Repli 2D : portrait dans le disque")
-	_check(image.texture == flat.texture and flat.get_parent() == root, "Repli 2D : texture du portrait partagée, portrait resté au guide")
-	_check(image.material is ShaderMaterial and image.material.shader.resource_path.ends_with("coach_matte.gdshader"), "Repli 2D : détourage du fond conservé")
-	var inner := disque.size
-	_check(souffle.size.x > inner.x * 1.3, "Repli 2D : zoom sur la tête et les épaules")
-	var head := souffle.position + Vector2(0.52, 0.30) * souffle.size
-	_check(Rect2(Vector2.ZERO, inner).has_point(head), "Repli 2D : la tête reste dans le disque (%s)" % head)
-	var hands := souffle.position + Vector2(0.5, 0.88) * souffle.size
-	_check(not Rect2(Vector2.ZERO, inner).has_point(hands), "Repli 2D : mains et carnet hors du disque")
-	var seen := {}
-	for i in 140:
-		medaillon._process(1.0 / 30.0)
-		seen[snappedf(souffle.scale.y, 0.0005)] = true
-		_check(souffle.scale.y >= 1.0 and souffle.scale.y <= 1.0 + medaillon.BREATH_DEPTH + 0.0001, "Souffle borné (%f)" % souffle.scale.y)
-	_check(seen.size() > 10, "Repli 2D : le portrait respire (%d valeurs)" % seen.size())
-	_check(is_equal_approx(souffle.scale.x, 1.0), "Souffle : largeur inchangée")
-	medaillon.reduced_motion = true
-	medaillon._process(0.1)
-	_check(souffle.scale == Vector2.ONE, "Mouvement réduit : portrait immobile")
-	medaillon.liberer()
-	_check(flat.get_parent() == root and is_instance_valid(flat), "Disque vidé : le portrait du guide est intact")
-	_check(medaillon.portrait == null and medaillon._disque == null, "Disque vidé")
-	flat.free()
-	medaillon.free()
+func _scripts(dossier: String) -> Array[String]:
+	var trouves: Array[String] = []
+	for fichier in DirAccess.get_files_at(dossier):
+		if fichier.ends_with(".gd"): trouves.append(dossier.path_join(fichier))
+	for sous in DirAccess.get_directories_at(dossier):
+		if not sous.begins_with("."): trouves.append_array(_scripts(dossier.path_join(sous)))
+	return trouves
+
+func _run() -> void:
+	var planche := Image.load_from_file(ProjectSettings.globalize_path(Portrait.PLANCHE))
+	for i in 16:
+		var coin := Vector2i((i % 4) * 313.5, int(i / 4) * 313.5)
+		_check(planche.get_pixelv(coin + Vector2i(8, 8)).a == 0.0 and planche.get_pixelv(coin + Vector2i(305, 40)).a == 0.0, "Vue %d : fond transparent" % i)
+		_check(planche.get_pixelv(coin + Vector2i(158, 90)).a == 1.0, "Vue %d : visage opaque" % i)
+	# Cadrages : la tête entière et centrée, dans un rond comme dans l'ovale 3:2 du bandeau.
+	for forme: Vector2 in [Vector2(48, 48), Vector2(72, 48), Vector2(200, 200)]:
+		for cadrage in ["visage", "medaillon"]:
+			var visage := Portrait.new()
+			visage.framing = cadrage
+			root.add_child(visage)
+			visage.size = forme
+			var zone := _case(visage)
+			_check(zone.encloses(TETE), "%s %s : tête entière (%s)" % [cadrage, forme, zone])
+			_check(absf(zone.get_center().x - Portrait.TETE_X) < 1.0 and absf(zone.size.x / zone.size.y - forme.x / forme.y) < .02, "%s %s : tête centrée, forme du cadre" % [cadrage, forme])
+			_check(zone.end.y < 215.0, "%s %s : mains et carnet hors du cadre" % [cadrage, forme])
+			visage.free()
+	var entier := Portrait.new()
+	root.add_child(entier)
+	_check(_case(entier) == Rect2(0, 0, Portrait.CASE, Portrait.BAS), "Gabi entier : toute la case, sans marge sous le pull")
+	entier.free()
+	for ovale in [false, true]:
+		var medaillon: Control = Medaillon.new()
+		medaillon.ovale = ovale
+		medaillon.size = Vector2(120, 80) if ovale else Vector2(120, 120)
+		root.add_child(medaillon)
+		for i in 3: await process_frame
+		var image: TextureRect = medaillon.find_child("GabiVisageImage", true, false)
+		var disque: Control = medaillon.find_child("GabiDisque", true, false)
+		_check(image != null and disque != null and disque.clip_children == CanvasItem.CLIP_CHILDREN_ONLY and image.get_parent() == disque, "Médaillon : visage découpé")
+		_check(image != null and image.texture is AtlasTexture and image.framing == "visage" and image.size == disque.size, "Médaillon : la tête de l'image remplit le disque")
+		_check(medaillon.find_children("*", "SubViewport", true, false).is_empty(), "Médaillon sans scène 3D")
+		if image != null:
+			var avant: Rect2 = image.frame_texture.region
+			var place := image.get_global_rect()
+			for i in 40: await process_frame
+			_check(image.frame_texture.region == avant and image.get_global_rect() == place and image.scale == Vector2.ONE, "Médaillon immobile")
+		medaillon.free()
+	var restes: Array = _scripts("res://").filter(func(chemin: String) -> bool:
+		return chemin != "res://guide/coach_portrait_3d.gd" and "coach_portrait_3d" in FileAccess.get_file_as_string(chemin))
+	_check(restes.is_empty(), "Aucun écran n'ouvre le Gabi 3D : %s" % [restes])
 	print("GABI_REPLI %d controles, %d echec%s" % [checks, failures, "s" if failures > 1 else ""])
 	quit(1 if failures > 0 else 0)

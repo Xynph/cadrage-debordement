@@ -25,6 +25,8 @@ func _ready() -> void:
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport.msaa_3d = Viewport.MSAA_2X
+	# Match en 2D (match_3d.gd) : le stade 3D n'est jamais dessiné, quel que soit l'écran posé dessus.
+	viewport.disable_3d = not Match3D.actif()
 	container.add_child(viewport)
 	_viewport = viewport
 	stage = load("res://match_view.gd").new()

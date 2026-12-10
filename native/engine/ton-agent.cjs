@@ -169,6 +169,11 @@ function factory(){
  const euros=v=>Math.round(v).toLocaleString('fr-FR')+' €';
  // Répliques de l'agent qui se durcissent avec l'humeur.
  const REPLIQUES=Object.freeze({calme:'On peut encore en parler.',agace:'Mon client commence à s’impatienter.',tendu:'Ne me faites pas perdre mon temps.'});
+ // Offre revue à la hausse, à la baisse ou répétée : l'agent répond à ce qui vient d'être proposé (mêmes trois humeurs).
+ const HAUSSE=Object.freeze({calme:'C’est mieux. On peut encore en parler.',agace:'C’est mieux, mais mon client commence à s’impatienter.',tendu:'C’est mieux, mais ne me faites pas perdre mon temps.'});
+ const BAISSE=Object.freeze({calme:'Vous revenez avec moins ? On s’éloigne.',agace:'Vous baissez votre offre ? Mon client n’apprécie pas.',tendu:'Moins qu’avant ? Vous vous moquez de nous.'});
+ const PAREIL=Object.freeze({calme:'C’est la même offre. Il faut faire un pas.',agace:'Toujours la même offre ? Mon client s’impatiente.',tendu:'Ne me faites pas répéter la même réponse.'});
+ const replique=(h,avant,offre)=>(!Number.isFinite(avant)||!Number.isFinite(offre)?REPLIQUES:offre>avant?HAUSSE:offre<avant?BAISSE:PAREIL)[h];
  // Relation avec l'agent, remise en fin de liste (les plus anciennes sortent au-delà de MAX_RELATIONS).
  function changerRelation(id,delta,s=vm()){
   if(!delta||!s)return;
@@ -199,6 +204,7 @@ function factory(){
   const ridicule=!!p&&Number.isFinite(salaire)&&typeof askingWage==='function'&&salaire<askingWage(p,'recruit')*RIDICULE;
   // Au-delà de la 3e : la 3e contre-offre reste ouverte, le moteur compte cet essai comme le 3e.
   const suite=deja>=PATIENCE_BASE&&deja<max&&avant?.status==='counter'&&avant.attempts===PATIENCE_BASE;
+  const precedente=avant?.salary;
   if(suite)avant.attempts=PATIENCE_BASE-1;
   let ok;
   try{ok=fn();}finally{if(suite&&s.economy.talks[key]===avant)avant.attempts=PATIENCE_BASE;}
@@ -213,12 +219,12 @@ function factory(){
     t.message=nomAgent(id)+' coupe court : son client met fin aux échanges pour cette journée.';
    }else{
     if(t.status==='withdrawn')t.status='counter';
-    t.message=`${nomAgent(id)} refuse pour son client et demande ${euros(t.demandeExterne??t.acceptedSalary)} par semaine sur ${t.years} saison(s).`;
+    t.message=`${nomAgent(id)} refuse pour son client et demande ${euros(t.demandeExterne??t.acceptedSalary)} par semaine sur ${t.years} saison${t.years>1?'s':''}.`;
    }
   }
   const vexe=ridicule&&!j?.vexe;
   noterJour(id,n,!!j?.vexe||vexe,s);
-  if(t.status==='counter')t.message+=' '+REPLIQUES[humeur(id,s)];
+  if(t.status==='counter')t.message+=' '+replique(humeur(id,s),precedente,salaire);
   changerRelation(id,(t.status==='ready'||t.status==='signed'?1:0)+(vexe?-1:0)+(t.status==='withdrawn'?-1:0),s);
   return ok;
  }

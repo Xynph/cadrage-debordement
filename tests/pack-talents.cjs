@@ -12,8 +12,8 @@ function archive(manifest){
  const file=path.join(root,'pack-'+(++seq)+'.zip');fs.writeFileSync(file,Buffer.concat([...blocks,cd,end]));return file;
 }
 const mode='world-champ',CLUB=39,SEED=4823;
-function session(dir){
- const b=createBridge({dataDir:path.join(root,dir),seed:SEED,now:1788134400000});
+function session(dir,options={}){
+ const b=createBridge({dataDir:path.join(root,dir),seed:SEED,now:1788134400000,internationalCareer:true,dailyCalendar:true,...options});
  const raw=(command,payload={})=>b.handle({id:++seq,command,payload});
  const good=(command,payload={})=>{const r=raw(command,payload);assert.equal(r.ok,true,command+' : '+r.error);return r.model;};
  const settle=m=>settleClubMeetings(m,(c,p)=>good(c,p));
@@ -82,6 +82,47 @@ test('Rubrique talents : potentiels relevés et joueurs ajoutés à la création
   m=s.settle(s.good('import',{text}));
   for(let i=0;i<3;i++)m=s.settle(s.good('advance_day',{fromDate:m.meta.calendarToday}));
   assert.ok(players(s.state()).has('pack:temoin-1'));
+  // Sélections : la nation d'un joueur ajouté vient de sa fiche, jamais de son identifiant.
+  const mineur=players(s.state()).get('pack:temoin-1');
+  const {nationalFacts}=require('../native/engine/worker.cjs');
+  assert.deepEqual(Object.keys(nationalFacts.nations).filter(n=>nationalFacts.eligible(mineur.id,n,mineur)),['FIJ']);
+  // Carrière lancée avant la correction : rangé dans la liste d'un autre pays sans y avoir joué, il en sort à la relecture.
+  for(let i=0;i<40&&!s.state().national.career.callups.some(c=>c.nation!=='FIJ');i++)m=s.settle(s.good('advance_day',{fromDate:m.meta.calendarToday}));
+  s.b.close();
+  const file=path.join(root,'pack','PrototypeGodot','donnees.json'),disk=JSON.parse(fs.readFileSync(file,'utf8')),saved=JSON.parse(disk.store['bdt-v1']);
+  const camp=saved.national.career.callups.find(c=>c.nation!=='FIJ');
+  assert.ok(camp,'une liste ouverte');
+  const taille=camp.playerIds.length;camp.playerIds[taille-1]=mineur.id;
+  disk.store['bdt-v1']=JSON.stringify(saved);fs.writeFileSync(file,JSON.stringify(disk));
+  const reopened=session('pack');
+  try{
+   const repaired=reopened.state().national.career.callups.find(c=>c.competitionId===camp.competitionId&&c.nation===camp.nation&&c.from===camp.from);
+   assert.equal(repaired.playerIds.length,taille);
+   assert.ok(!repaired.playerIds.includes(mineur.id),'retiré de la liste '+camp.nation);
+  }finally{reopened.b.close();}
+ }finally{s.b.close();}
+});
+
+test('Temps forts du match : les panneaux suivent les noms du pack, comme le fil',()=>{
+ const s=session('direct',{matchHighlights:'dynamique'});
+ try{
+  let m=s.settle(s.good('new_career',{mode,club:13}));
+  // Tous les joueurs de tous les clubs sont renommés : aucun nom de base ne doit rester à l'écran pendant le match.
+  const all=[...players(s.state()).values()],base=new Set(all.map(p=>p.name));
+  const manifest={schema:'cd-identity-pack-v2',id:'temoin-direct',name:'Témoin direct',version:'1',databaseId:m.meta.champDatabase.id,rightsStatus:'test-local',clubs:[],
+   players:all.filter(p=>!/^(?:depth|youth)-|^p[0-9]/.test(p.id)).map((p,i)=>({id:p.id,name:'Témoin '+i+' Zed'})),staff:[],assets:[]};
+  const renamed=new Set(manifest.players.map(p=>p.id)),hidden=all.filter(p=>renamed.has(p.id)).map(p=>p.name).filter(name=>all.filter(q=>q.name===name).length===1&&base.has(name));
+  const zip=archive(manifest),preview=s.good('pack_inspect',{path:zip,mode}).packs.preview;
+  s.good('pack_install',{path:zip,digest:preview.digest,mode});
+  m=s.settle(s.good('pack_select',{scope:'career',id:preview.id,mode}));let refus='';
+  let started=null;
+  for(let i=0;i<60&&!started;i++){const r=s.raw('begin_match');if(r.ok)started=r.model;else if((refus=r.error)&&true)m=s.settle(s.good('advance_day',{fromDate:m.meta.calendarToday}));}
+  assert.ok(started?.live?.direct,'temps forts ouverts : '+refus+' '+(started?.live?.directError??''));
+  const check=(model,when)=>{const text=JSON.stringify(model.live);const left=hidden.filter(name=>text.includes(name));assert.deepEqual(left,[],when);};
+  check(started,'au coup d’envoi');
+  const played=s.good('delegate');
+  assert.ok(played.live.direct.marques.length,'des points marqués');
+  check(played,'à la fin du match');
  }finally{s.b.close();}
 });
 

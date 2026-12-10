@@ -398,6 +398,8 @@ func delegation() -> void:
 	if dialogue == null: return
 	var lineup_avant := bool(app.model.decisions.delegation.get("lineup", false))
 	(dialogue.find_child("MatchDelegationConfirm", true, false) as Button).pressed.emit()
+	await process_frame
+	(app.find_child("ConfirmationStaffOui", true, false) as Button).pressed.emit()
 	# begin_match { delegated, composition } puis delegate, chaînés : le match est joué jusqu'au bout.
 	var until := Time.get_ticks_msec() + 180000
 	while Time.get_ticks_msec() < until:

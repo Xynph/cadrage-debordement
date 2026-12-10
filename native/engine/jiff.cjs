@@ -84,10 +84,10 @@ function factory(){
   const pid=p.id;if(eqpMemo.has(pid))return eqpMemo.get(pid);
   let yes=false;
   try{
-   yes=nativeFacts.eligible(pid,'ENG')===true;
+   yes=nativeFacts.eligible(pid,'ENG',p)===true;
    if(!yes&&typeof nativeFacts.source==='function'&&typeof nativeFacts.origin==='function'){
     const r=nativeFacts.source(pid)||{};
-    if(!r.seniorNation&&!(r.eligibilityNations||[]).length)yes=nativeFacts.origin(pid)==='ENG';
+    if(!r.seniorNation&&!(r.eligibilityNations||[]).length)yes=nativeFacts.origin(pid,p)==='ENG';
    }
   }catch{yes=false;}
   eqpMemo.set(pid,yes);return yes;
@@ -147,7 +147,7 @@ function factory(){
  // la formation française se lit à sa nation d'origine ; même empreinte, environ 70 % de JIFF. Calculé, jamais tiré :
  // le même avant et après la signature. Les jeunes des centres (youth-) gagnent le leur par leurs saisons.
  function unrecorded(s,p){
-  const yes=lnr(s)&&!String(p.id).startsWith('youth-')&&typeof nativeFacts!=='undefined'&&typeof nativeFacts?.origin==='function'&&nativeFacts.origin(p.id)==='FRA'&&hash(p.id+':jiff')%10<7;
+  const yes=lnr(s)&&!String(p.id).startsWith('youth-')&&typeof nativeFacts!=='undefined'&&typeof nativeFacts?.origin==='function'&&nativeFacts.origin(p.id,p)==='FRA'&&hash(p.id+':jiff')%10<7;
   return yes?[1,0,5]:[0,0,0];
  }
  function entry(s,p){return getStatus(s,p.id)||unrecorded(s,p);}

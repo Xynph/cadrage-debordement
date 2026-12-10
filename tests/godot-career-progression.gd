@@ -31,14 +31,14 @@ func _initialize() -> void:
 	var preseason := {"calendarToday": "2026-07-13", "calendarCadence": {"matchReady": false, "canAdvance": true, "preseason": true}}
 	check(progression.daily(preseason, null, "Bureau").get("command") == "advance_until_event", "L’avant-saison avance aussi jusqu’au prochain événement (plus de « + 7 jours »).")
 	check(progression.continue_stops({}) == {"messages": "importants", "blessures": "titulaires"}, "Arrêts par défaut : messages importants, blessures des titulaires.")
-	check(progression.continue_stops({"continue_messages": "aucun", "continue_injuries": "effectif", "continue_flow": "complet"}) == {"messages": "aucun", "blessures": "effectif"}, "Réglages d’arrêt du joueur transmis au moteur ; l’ancien flux n’est plus envoyé (pas de niveaux).")
+	check(progression.continue_stops({"continue_messages": "aucun", "continue_injuries": "effectif", "continue_flow": "complet"}) == {"messages": "importants", "blessures": "effectif"}, "Réglages d’arrêt du joueur (les messages ne se règlent plus) transmis au moteur ; l’ancien flux n’est plus envoyé (pas de niveaux).")
 	# « Doit répondre » : une décision due change le bouton, qui ouvre « La reprise » au lieu d'avancer.
 	var due := {"calendarToday": date, "calendarCadence": {"matchReady": false, "canAdvance": true}, "decisionsDue": ["amicaux"]}
 	var answer: Dictionary = progression.daily(due, fixture, "Bureau")
 	check(answer.get("open") == "reprise" and answer.get("label") == "LA REPRISE  →" and not answer.has("state") and not answer.has("command"), "Décision attendue : le bouton nomme « La reprise » (plus de pastille redondante) et n’avance pas.")
 	planned.continuePlan = {"kind": "a_noter", "date": "2026-09-14", "detail": "bilan du stage"}
 	check(str(progression.daily(planned, fixture, "Bureau").get("tooltip", "")).is_empty(), "Info-bulle : le prochain élément à noter n’est plus annoncé.")
-	check(progression.continue_stops({"continue_messages": "x"}).messages == "importants", "Réglage inconnu : valeur par défaut.")
+	check(progression.continue_stops({"continue_messages": "x"}).messages == "importants", "Ancien réglage des messages ignoré.")
 	check(not progression.kickoff_allowed(meta), "Le coup d’envoi est fermé avant le jour du match.")
 	meta.calendarCadence = {"matchReady": true, "canAdvance": false}
 	check(progression.daily(meta, fixture, "Bureau").get("route") == "Préparation" and progression.daily(meta, fixture, "Bureau").get("label") == "PRÉPARATION  →", "Le jour du match ouvre la préparation depuis le Bureau, et le bouton la nomme.")

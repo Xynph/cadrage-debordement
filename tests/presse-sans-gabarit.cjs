@@ -67,7 +67,7 @@ test('Vraie conférence en carrière Monde : questions contextuelles comprises',
     assert.ok(questions.length >= 2, 'une conférence a eu lieu avant le 1er match');
     for (const q of questions) {
       // Seul rappel autorisé entre guillemets : la citation d'une vraie réponse passée du manager.
-      const texte = q.question.replace(/tu avais répondu : « [^»]+ »\. /, '');
+      const texte = q.question.replace(/tu avais répondu : « [^»]+ »\.? /, '');
       propre(texte, 'conférence ' + q.id);
       for (const a of q.answers) propre(a.text, 'conférence ' + q.id + '/' + a.id);
     }

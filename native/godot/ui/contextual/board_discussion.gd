@@ -36,6 +36,8 @@ const REPLIQUES := {
 		"{club} t’attendait. Fais-nous une belle saison."],
 	"ouverture_point": ["Point d’étape. On est {rang}, et le conseil veut toujours finir {cap}.", "Quatre semaines de plus. On est {rang} ; le cap reste de finir {cap}.",
 		"On fait le point. {rang_maj} au classement, objectif : finir {cap}."],
+	"ouverture_point_retard": ["Point d’étape. On est {rang}, et le conseil veut finir {cap}. On n’y est pas.", "Quatre semaines de plus et on est {rang}. Le conseil attend mieux : finir {cap}.",
+		"On fait le point. {rang_maj}, c’est trop bas pour finir {cap}."],
 	"ouverture_point_sans_rang": ["Point d’étape. Le cap ne bouge pas : finir {cap}.", "Quatre semaines de plus. Le conseil veut toujours finir {cap}.",
 		"On fait le point. L’objectif reste de finir {cap}."],
 	"ouverture_point_sans_cap": ["Point d’étape. Le conseil veut savoir où on en est.", "Quatre semaines de plus. Faisons le point.",
@@ -43,6 +45,8 @@ const REPLIQUES := {
 	"ouverture_tenu": ["Un jalon est tenu. Le conseil le note.", "Jalon tenu. C’est ce qu’on attendait de toi.", "Engagement tenu. Continuons comme ça."],
 	"ouverture_manque": ["Un jalon est manqué. Le conseil n’aime pas ça.", "Jalon manqué. Il va falloir réagir.", "Un engagement n’est pas tenu. On doit en parler."],
 	"ouverture_rouge": ["Les comptes passent dans le rouge. Il faut en parler.", "La trésorerie m’inquiète. On doit se voir.", "Les finances glissent. Le conseil veut des réponses."],
+	# Rendez-vous provoqué (jalon, comptes) : le cap est rappelé, pour que les réponses y répondent.
+	"cap_rappel": ["Et le conseil veut toujours finir {cap}.", "Au classement, le cap reste de finir {cap}.", "Et on vise toujours de finir {cap}."],
 	"cap_ok": ["Les {n} premiers, c’est entendu.", "{n_maj} premiers. Compris.", "Les {n} premiers, on y va."],
 	"cap_ok_titre": ["Le titre, c’est entendu.", "La première place. Compris.", "Le titre, on y va."],
 	"cap_ok_libre": ["C’est entendu.", "Compris.", "On y va."],
@@ -87,7 +91,7 @@ const REACTIONS := {
 	"wins_bas": [["ds", ["Prudent.", "Raisonnable.", "C’est jouable."], "neutre"]],
 	"wins_milieu": [["ds", ["Jouable.", "Ça me va.", "Bon objectif."], "content"]],
 	"wins_haut": [["ds", ["Ambitieux !", "Ça, c’est un cap !", "On va devoir être bons."], "content"], ["tres", ["Avec quel budget ?", "Ça coûtera cher.", "Pas de folies pour autant."], "neutre"]],
-	"proj_video": [["com", ["Les partenaires aimeront les images.", "Bon pour l’image du club.", "Belles vidéos en vue."], "content"], ["tres", ["{c}. Ça passe.", "{c}, je valide.", "{c}. D’accord."], "neutre"]],
+	"proj_video": [["com", ["Les partenaires aiment un club bien équipé.", "Bon pour l’image du club.", "Ça fait sérieux auprès des partenaires."], "content"], ["tres", ["{c}. Ça passe.", "{c}, je valide.", "{c}. D’accord."], "neutre"]],
 	"proj_medical": [["tres", ["{c}… je grince des dents.", "{c}, ça pique.", "{c}… soit."], "mecontent"], ["form", ["Mes jeunes en profiteront.", "Le centre aussi en profitera.", "Bonne idée pour tout le monde."], "content"]],
 	"proj_logistique": [["tres", ["Raisonnable.", "{c}, ça me va.", "Bon choix."], "content"], ["ds", ["Le groupe voyagera mieux.", "Bien vu.", "Le staff respirera."], "content"]],
 	"proj_rien": [["tres", ["Merci.", "Sage.", "La caisse te dit merci."], "content"], ["ds", ["Dommage.", "On attendra, alors.", "Tant pis."], "neutre"]],
@@ -279,6 +283,15 @@ static func _equipes(model: Dictionary) -> int:
 			if r is Dictionary and str(r.get("id", "")) == own: return (l.rows as Array).size()
 	return 0
 
+## Journées déjà jouées par le club ; -1 sans classement dans la projection.
+static func _joues(model: Dictionary) -> int:
+	var own := str(model.get("club", {}).get("id", "")) if model.get("club") is Dictionary else ""
+	for l: Variant in model.get("leagues", []) if model.get("leagues") is Array else []:
+		if not l is Dictionary or not l.get("rows") is Array: continue
+		for r: Variant in l.rows:
+			if r is Dictionary and str(r.get("id", "")) == own and nombre(r.get("played")): return int(r.played)
+	return -1
+
 static func _matchs(model: Dictionary, jusqua: int) -> int:
 	var own := str(model.get("club", {}).get("id", "")) if model.get("club") is Dictionary else ""
 	var saison: Variant = strategie(model).get("context", {}).get("season")
@@ -340,14 +353,17 @@ static func contexte(model: Dictionary, meeting: Dictionary) -> Dictionary:
 	var t := int(c.get("target", 0)) if nombre(c.get("target")) else 0
 	var metrics: Variant = strategie(model).get("board", {}).get("metrics", {})
 	var rang: Variant = metrics.get("rank") if metrics is Dictionary else null
+	# Avant la première journée, le classement ne veut rien dire : on n'annonce pas de rang.
+	if _joues(model) == 0: rang = null
 	var v := {"club": str(club.get("name", "")), "c_target": t}
 	v["cap"] = "en tête" if t == 1 else "dans les %s premiers" % _mot(t) if t > 1 else ""
-	v["cap_court"] = "la première place" if t == 1 else _mot(t) if t > 1 else ""
-	v["cap_court_maj"] = str(v.cap_court).capitalize() if t != 1 else "La première place"
+	v["cap_court"] = "la première place" if t == 1 else "le top %s" % _mot(t) if t > 1 else ""
+	v["cap_court_maj"] = "La première place" if t == 1 else "Le top %s" % _mot(t) if t > 1 else ""
 	v["n"] = _mot(t)
 	v["n_maj"] = _mot(t).capitalize()
 	v["rang"] = ("%s" % rang_mot(int(rang))) if nombre(rang) and int(rang) > 0 else ""
-	v["rang_maj"] = ("%s" % rang_mot(int(rang))).capitalize() if nombre(rang) and int(rang) > 0 else ""
+	v["rang_maj"] = v.rang
+	v["rang_n"] = int(rang) if nombre(rang) else 0
 	var o: Dictionary = ctx.cash
 	if not o.is_empty():
 		v["x"] = keur(o.cible)
@@ -384,12 +400,14 @@ static func ouverture(ctx: Dictionary) -> String:
 	var sans_cap := str(v.get("cap", "")).is_empty()
 	var raison := str(ctx.get("raison", ""))
 	var source := str(ctx.get("source", ""))
+	var rappel := "" if sans_cap else " " + replique("cap_rappel", ctx)
 	if source.begins_with("board:objective:"):
-		return replique("ouverture_tenu" if source.ends_with(":met") else "ouverture_manque", ctx)
-	if source.begins_with("board:finance:"): return replique("ouverture_rouge", ctx)
+		return replique("ouverture_tenu" if source.ends_with(":met") else "ouverture_manque", ctx) + rappel
+	if source.begins_with("board:finance:"): return replique("ouverture_rouge", ctx) + rappel
 	if source.begins_with("board:periodic:") or raison.begins_with("Faire le bilan"):
 		if sans_cap: return replique("ouverture_point_sans_cap", ctx)
-		return replique("ouverture_point" if not str(v.get("rang", "")).is_empty() else "ouverture_point_sans_rang", ctx)
+		if str(v.get("rang", "")).is_empty(): return replique("ouverture_point_sans_rang", ctx)
+		return replique("ouverture_point_retard" if int(v.get("rang_n", 0)) > int(v.get("c_target", 0)) else "ouverture_point", ctx)
 	return replique("ouverture_intro_sans_cap" if sans_cap else "ouverture_intro", ctx)
 
 ## Nœud de la discussion : {cle, qui, texte, sujet, colonnes, reponses:[{id, texte, icone, couleur, cout, action…, reactions}]}.
@@ -405,8 +423,9 @@ static func noeud(cle: String, ctx: Dictionary) -> Dictionary:
 			var t := int(v.get("c_target", 0))
 			var ok := "cap_ok_titre" if t == 1 else "cap_ok" if t > 1 else "cap_ok_libre"
 			n.reponses = [_rep("ok", replique(ok, ctx), "check", Charte.GAIN, reactions("cap_ok", ctx))]
-			# Viser plus haut que la première place n'a pas de sens.
-			if t != 1: n.reponses.append(_rep("haut", replique("cap_haut", ctx), "arrow", Charte.DORE, reactions("cap_haut" if t > 0 else "cap_haut_sans_cap", ctx)))
+			# Viser plus haut n'a pas de sens quand le cap est la première place, ni quand l'équipe est derrière le cap.
+			var derriere := str(ctx.get("source", "")).begins_with("board:periodic:") and t > 0 and int(v.get("rang_n", 0)) > t
+			if t != 1 and not derriere: n.reponses.append(_rep("haut", replique("cap_haut", ctx), "arrow", Charte.DORE, reactions("cap_haut" if t > 0 else "cap_haut_sans_cap", ctx)))
 			n.reponses.append(_rep("serre", replique("cap_serre", ctx), "warning", Charte.INTENSIF, reactions("cap_serre", ctx) if t > 0 else reactions("cap_serre", ctx).slice(1)))
 		"prio":
 			n.qui = "ds"

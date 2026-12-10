@@ -161,17 +161,15 @@ func _montrer(contenu: Dictionary) -> void:
 	call_deferred("_layout_bulle")
 	if not was_open: _descendre()
 	_moment_portraits({"id": "adjoint:" + str(hash(_bulle_texte.text)), "categorie": str(contenu.get("categorie", "consigne")), "ton": str(contenu.get("ton", Avis.NEUTRE))})
-	if portrait.has_method("mime"): portrait.mime(_bulle_texte.text)
 	_maj_indice()
 
 ## Lignes « sortant → entrant » de la bulle (redéfini au Bureau, coach_bureau.gd) : rien ailleurs.
 func _garnir_noms(_action: Dictionary) -> void:
 	pass
 
-## Geste de Gabi (catégorie et ton du moment) dans le bandeau et, s'il est affiché, au Bureau.
+## Pose de Gabi selon la catégorie du moment (grande bulle).
 func _moment_portraits(moment: Dictionary) -> void:
-	if portrait.has_method("set_moment"): portrait.set_moment(moment)
-	if is_instance_valid(_pied) and _pied.has_method("set_moment"): _pied.set_moment(moment)
+	portrait.set_moment(moment)
 
 ## La bulle descend du bandeau (sans animation si le mouvement est réduit).
 func _descendre() -> void:

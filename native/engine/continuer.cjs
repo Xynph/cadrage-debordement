@@ -120,6 +120,9 @@ const SIGNAL_SOURCE = `(function(){
   imprevu:(()=>{try{return nativeSystems.domain('imprevus').arret(s);}catch(e){return null;}})(),
   doublon:(()=>{try{const a=nativeSystems.domain('semaineDoublon').arret(s);return a?{raison:a.raison,cle:a.raison+':'+(a.fixtureId??a.playerIds.join(','))}:null;}catch(e){return null;}})(),
   courrier:(()=>{try{return nativeSystems.domain('clubMail').stops(s);}catch(e){return [];}})(),
+  // Tout ce qui arrive en Réception ce jour (réglage d'arrêt \`courrier\`) : courrier du club et actualités.
+  boite:(()=>{try{return today?nativeSystems.domain('clubMail').recus(s,new Date(Date.parse(today)-86400000).toISOString().slice(0,10),60).map(m=>({id:m.id,sujet:m.sujet})):[];}catch(e){return [];}})(),
+  actualites:(s.news||[]).slice(0,40).map(String),
   // Feuille de 23 impossible avec les seuls pros disponibles au prochain match (espoirs-match.cjs shortage).
   court:world&&today?(()=>{try{return nativeSystems.domain('espoirsMatch').shortage(s);}catch(e){return null;}})():null,
   ...(world&&today?saison(s,today,fixtures,next,name,byId,players):{})};
@@ -164,14 +167,14 @@ const SIGNAL_SOURCE = `(function(){
 
 function options(payload = {}) {
   const stops = payload.stops ?? {};
-  if (typeof stops !== 'object' || stops === null || Array.isArray(stops) || Object.keys(stops).some(k => !['messages', 'blessures', 'ignorer', 'flux'].includes(k)))
+  if (typeof stops !== 'object' || stops === null || Array.isArray(stops) || Object.keys(stops).some(k => !['messages', 'blessures', 'ignorer', 'flux', 'courrier'].includes(k)) || (stops.courrier !== undefined && typeof stops.courrier !== 'boolean'))
     throw Error('Réglages d’arrêt invalides.');
   const messages = stops.messages ?? 'importants', blessures = stops.blessures ?? 'titulaires';
   if (!MESSAGE_MODES.includes(messages) || !INJURY_MODES.includes(blessures) || (stops.flux !== undefined && typeof stops.flux !== 'string')) throw Error('Réglages d’arrêt invalides.');
   // Arrêts facultatifs ignorés (outils, essais, réglage avancé) : jamais un arrêt obligatoire.
   const ignorer = stops.ignorer ?? [];
   if (!Array.isArray(ignorer) || ignorer.length > 20 || ignorer.some(k => !STOPS[k] || STOPS[k].mandatory)) throw Error('Arrêt obligatoire ou inconnu : il ne peut pas être ignoré.');
-  return { messages, blessures, ignorer: [...new Set(ignorer)] };
+  return { messages, blessures, ignorer: [...new Set(ignorer)], ...(stops.courrier === true ? { courrier: true } : {}) };
 }
 
 function validate(payload) {
@@ -403,6 +406,24 @@ function arretInfo(items) {
       : TYPES[lead.type]?.ecran ? { ecran: TYPES[lead.type].ecran, ...(lead.joueur ? { joueur: lead.joueur } : {}) } : {}),
     ...(mails.length ? { mails } : {}), elements: ordre.length };
 }
+// Premier courrier arrivé en Réception entre `before` et `after` (son objet ou son texte), null sinon.
+function arrivee(before, after) {
+  const connus = new Set((before?.boite || []).map(m => m.id));
+  const club = (after?.boite || []).find(m => !connus.has(m.id));
+  if (club) return String(club.sujet || '');
+  const restants = new Map();
+  for (const t of before?.actualites || []) restants.set(t, (restants.get(t) || 0) + 1);
+  for (const t of after?.actualites || []) {
+    const n = restants.get(t) || 0;
+    if (!n) return t;
+    restants.set(t, n - 1);
+  }
+  for (const [champ, titres] of [['national', after?.nationalTitles], ['pressIds'], ['sceneIds']]) {
+    const neufs = added(before?.[champ] || [], after?.[champ] || []);
+    if (neufs.length) return String(titres?.[neufs[0]] || '');
+  }
+  return null;
+}
 // Arrêts du jour : l'arrêt principal (detect), puis l'arrêt d'info du jour (un seul), puis un arrêt par courrier qui
 // attend une réponse (agent, joueur qui veut parler, contrat, décision…). Rend {stop, queue} : `queue` = arrêts
 // suivants du même jour, montrés à chaque nouvel appui sur Continuer sans avancer (worker.cjs).
@@ -413,6 +434,11 @@ function arrets(before, after, settings, repriseDate = null) {
   const info = arretInfo(items.filter(i => i.nature !== 'action'));
   const actions = items.filter(i => i.nature === 'action').map(infoStop);
   const all = [...(primary ? [primary] : []), ...(info ? [info] : []), ...actions];
+  // Règle du courrier du jeu : un jour qui apporte du courrier ne se passe pas, même sans autre raison de s'arrêter.
+  if (!all.length && settings.courrier) {
+    const titre = arrivee(before, after);
+    if (titre !== null) all.push({ kind: 'message', label: STOPS.message.label, detail: titre || 'Nouveau message en Réception.' });
+  }
   return { stop: all[0] || null, queue: all.slice(1) };
 }
 
@@ -445,4 +471,4 @@ function plan(after, repriseDate = null, ignorer = []) {
   return candidates[0] || null;
 }
 
-module.exports = { plan, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };
+module.exports = { arrivee, plan, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };

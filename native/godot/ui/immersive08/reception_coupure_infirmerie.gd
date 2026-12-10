@@ -14,12 +14,13 @@ const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 ## Coupure de journal : carte crème, titre du média, rubrique, grand titre, chapeau en italique, texte sur deux
 ## colonnes, photo seulement si la banque d'images en a une pour ce papier (aucun cadre vide).
 static func _clipping(app: Control, message: Dictionary, mail: Dictionary, width: float) -> Control:
-	var ink := C.Charte.ENCRE
+	var ink := C.Charte.CREME
 	var paper := PanelContainer.new()
 	paper.name = "InboxPressClipping"
-	var style := C.box(C.Charte.PAPIER, Color.TRANSPARENT, 0, 34)
-	# Coupure de presse : une carte posée sur la lettre, ombre portée de la charte (choix de Léo du 20/11/2026).
-	paper.add_theme_stylebox_override("panel", C.Charte.ombrer(style, C.Charte.RAYON_CARTE))
+	# Coupure de presse : titre, rubrique et colonnes sur une carte sombre, comme le reste du courrier ouvert.
+	var style := C.box(C.Charte.PANNEAU_2, Color.TRANSPARENT, 12, 34)
+	C.Charte.sans_ombre(style)
+	paper.add_theme_stylebox_override("panel", style)
 	paper.custom_minimum_size.x = C.px(width)
 	var column := C.v(10)
 	paper.add_child(column)
@@ -37,7 +38,7 @@ static func _clipping(app: Control, message: Dictionary, mail: Dictionary, width
 	rule.color = Color(ink,.85)
 	rule.custom_minimum_size.y = maxi(2, C.px(4))
 	column.add_child(rule)
-	var rubrique := C.label(Canvas.RUBRIQUES.get(str(mail.get("type", "")), "SPORT"), 17, C.Charte.D_PAPIER, true, 700)
+	var rubrique := C.label(Canvas.RUBRIQUES.get(str(mail.get("type", "")), "SPORT"), 17, C.Charte.DORE, true, 700)
 	rubrique.name = "InboxPressRubrique"
 	column.add_child(rubrique)
 	var headline := C.wrap("", 54, ink, true, 800)

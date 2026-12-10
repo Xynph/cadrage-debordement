@@ -48,6 +48,17 @@ func taille(t: Vector2i) -> void:
 	root.content_scale_size = t
 	await settle(20)
 
+## Aucune scène 3D ne peut se dessiner à l'écran (Léo, 10/12/2026 : « plus de décor 3D nulle part ») : toute fenêtre 3D
+## affichée a son rendu 3D coupé. Gabi (personnage, pas un décor) n'est pas concerné.
+func aucune_image_3d(cas: String) -> void:
+	var trouvees: Array[String] = []
+	for noeud: Node in root.find_children("*", "SubViewport", true, false):
+		var fenetre := noeud as SubViewport
+		var support := fenetre.get_parent() as CanvasItem
+		if fenetre.disable_3d or str(fenetre.name) == "GabiPortraitViewport" or support == null or not support.is_visible_in_tree(): continue
+		if not fenetre.find_children("*", "Camera3D", true, false).is_empty(): trouvees.append(str(fenetre.get_path()))
+	check(trouvees.is_empty(), "%s : aucune scène 3D affichée %s" % [cas, str(trouvees.slice(0, 3))])
+
 ## Aucun texte ni infobulle visible ne propose ou ne mentionne le match 3D, où que ce soit à l'écran.
 func aucun_choix_3d(cas: String) -> void:
 	var trouves: Array[String] = []
@@ -115,7 +126,21 @@ func run() -> void:
 	await settle(20)
 	await wait_command()
 	aucun_choix_3d("avant-match")
+	aucune_image_3d("avant-match")
 	await capture("avant-match")
+	# Fenêtre plus petite que l'écran riche : l'ancienne page de match, sans le stade 3D.
+	await taille(Vector2i(1152, 648))
+	app._render(false)
+	await wait_command()
+	await settle(20)
+	var stade := root.find_child("MatchStadiumPhoto", true, false) as TextureRect
+	check(stade != null and stade.is_visible_in_tree() and stade.texture != null, "petite fenêtre : photo du stade à la place de la scène 3D")
+	aucune_image_3d("avant-match, petite fenêtre")
+	await capture("avant-match-petite-fenetre")
+	await taille(Vector2i(1920, 1080))
+	app._render(false)
+	await wait_command()
+	await settle(20)
 
 	# Coup d'envoi : le direct s'ouvre en 2D.
 	await command("begin_match")
@@ -143,7 +168,9 @@ func run() -> void:
 	var regie: Node = view.regie
 	check(str(regie.niveau) == "aucun", "réglage « match complet » enregistré, match en 2D (niveau %s)" % str(regie.niveau))
 	check(regie.between.is_visible_in_tree(), "terrain 2D à l'écran")
+	check(view.get("_viewport").disable_3d, "en match : le rendu de la scène 3D est coupé")
 	aucun_choix_3d("en match")
+	aucune_image_3d("en match")
 	await capture("match-2d")
 
 	# Menu « Plus » : aucune caméra, la vitesse reste.

@@ -14,7 +14,7 @@ extends Control
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const PremiersPas = preload("res://guide/gabi_premiers_pas.gd")
-const GabiPortrait = preload("res://guide/coach_portrait_3d.gd")
+const GabiPortrait = preload("res://guide/coach_portrait.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Scene = preload("res://ui/immersive08/gabi_scene_bureau.gd")
 
@@ -78,21 +78,12 @@ func _ready() -> void:
 	rond.anti_aliasing = true
 	_cadre.add_theme_stylebox_override("panel", rond)
 	add_child(_cadre)
-	if coach.portrait is GabiPortrait:
-		var vivant := GabiPortrait.new()
-		vivant.model = coach.portrait.model
-		vivant.framing = "medaillon"
-		_portrait = vivant
-	else:
-		_portrait = TextureRect.new()
-		_portrait.texture = coach.portrait.texture if coach.portrait != null else null
+	_portrait = GabiPortrait.new()
 	_portrait.name = "GabiGuidageVisage"
-	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait.framing = "medaillon"
 	_cadre.add_child(_portrait)
 	scene = Scene.new()
-	scene.installer(coach.portrait)
+	scene.installer()
 	scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scene.visible = false
 	scene.allons_y.connect(_suivre)
@@ -156,7 +147,6 @@ func actualiser() -> void:
 	var faits := PremiersPas.faits(liste)
 	if _faits >= 0 and faits > _faits:
 		reaction = REACTION
-		if _portrait is GabiPortrait: (_portrait as GabiPortrait).set_moment({"id": "premiers_pas:%d" % faits, "categorie": "approbation", "ton": "positif"})
 	_faits = faits
 	# Spot levé (clic ailleurs, Échap) pour ce pas sur cet écran : un nouveau pas ou un autre écran le rallume.
 	var ecran := str(courant.get("cle", "")) + "|" + str(coach.app.route)
@@ -262,7 +252,6 @@ func _disposer() -> void:
 	_cadre.size = disque.size
 	_portrait.position = Vector2.ZERO
 	_portrait.size = disque.size
-	if _portrait is GabiPortrait and disque.size.x > 8.0: (_portrait as GabiPortrait).set_render_size(Vector2i(roundi(disque.size.x * 1.5), roundi(disque.size.y * 1.5)))
 	_disposer_scene()
 	# Une autre bulle de Gabi (aide de l'écran) ne se pose jamais sur la cible.
 	if not grand and cible.size.x > 0.0 and "_bulle" in coach and is_instance_valid(coach._bulle) and coach._bulle.visible and coach._bulle.get_global_rect().intersects(cible): coach.fermer_bulle()

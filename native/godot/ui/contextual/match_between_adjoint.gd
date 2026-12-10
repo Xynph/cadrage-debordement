@@ -104,21 +104,11 @@ func _remplir_adjoint(conseil: Variant, live: Dictionary, direct: Dictionary, ap
 	adjoint_cadre.visible = _gabi_voulu and not _gabi_cede
 	var carte := S.G.h(px(18))
 	adjoint.add_child(carte)
-	var portrait := TextureRect.new()
-	var image := AtlasTexture.new()
-	image.atlas = PORTRAIT
-	image.region = Rect2(0, 0, 313.5, 313.5)
-	image.filter_clip = true
-	portrait.texture = image
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var portrait := PORTRAIT.new()
+	portrait.framing = "medaillon"
 	# Carte de hauteur bornée (celle du portrait) ; la phrase sur deux lignes au plus (le reste en infobulle).
 	portrait.custom_minimum_size = Vector2(px(84), px(84))
 	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var matte := ShaderMaterial.new()
-	matte.shader = MATTE
-	portrait.material = matte
 	carte.add_child(portrait)
 	# Liseré droit à la couleur de notre club (liseré permis par la charte), entre le portrait et la parole de Gabi.
 	var trait_club := Control.new()

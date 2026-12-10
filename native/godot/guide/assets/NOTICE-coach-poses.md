@@ -15,4 +15,4 @@ Références : native/godot/guide/assets/coach-sprites.png et direction-artistiq
 Cet asset est une illustration raster ; ce n’est pas un modèle 3D, un rig ou une voix. Les 16 vues permettent des changements de pose et d’expression, pas une animation faciale continue.
 
 
-Copie embarquée dans le projet : `coach-poses.png`, carte `coach-poses-manifest.json`. Le PNG reste inchangé ; `coach_matte.gdshader` masque le fond anthracite uniquement au rendu, sans création d’une image retouchée.
+Copie embarquée dans le projet : `coach-poses.png` (inchangée), carte `coach-poses-manifest.json`. Le jeu affiche `coach-poses-detoure.png`, la même planche au fond rendu transparent par `scripts/detourer-gabi.py` (aucune image générée).

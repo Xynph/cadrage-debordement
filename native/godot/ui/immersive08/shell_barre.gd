@@ -463,6 +463,8 @@ static func sync_continue(app: Control) -> void:
 	if rouge and str(actions[0].get("type", "")) == "imprevu": load("res://ui/imprevu_fenetre.gd").ouvrir.call_deferred(app)
 	# TRAITEMENT pendant l'avance, MESSAGES quand des courriers de l'avance restent à lire (ui/barre_temps.gd) ; le rouge prime.
 	var etat: String = Temps.etat(app, rouge)
+	# Le courrier non lu se lit avant l'action obligatoire : le bouton dit ce que fait l'appui.
+	if etat == "messages": rouge = false
 	if etat == "traitement": label.text = "TRAITEMENT"
 	elif etat == "messages": label.text = "MESSAGES"
 	# « Espace » au repos ; « ! » + état court seulement quand rien ne nomme l'écran (main.continue_block : moteur arrêté,

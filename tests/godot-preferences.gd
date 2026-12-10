@@ -32,11 +32,6 @@ func command(id: String, payload: Dictionary = {}) -> void:
 	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
 	check(not app.waiting and app.bridge.last_response_ok,"Worker réel : "+id+" · "+str(app.last_error)+(" · sans réponse après %d ms" % (Time.get_ticks_msec()-start) if app.waiting else ""))
 	app.timer.stop(); await settle()
-func bone_poses(skeleton: Skeleton3D) -> Array[Transform3D]:
-	var poses: Array[Transform3D] = []
-	for index in skeleton.get_bone_count(): poses.append(skeleton.get_bone_pose(index))
-	return poses
-
 func prepare_real_match() -> void:
 	for day in 40:
 		var cadence: Dictionary = app.model.meta.get("calendarCadence", {})
@@ -334,29 +329,13 @@ func dialog_cases() -> void:
 	await settle()
 	var camera_before: Transform3D = stage._camera.transform
 	check(p.set_value("volume",39) and stage._camera.transform == camera_before,"Volume seul conserve la position de caméra sans réinitialisation")
-	app.coach.portrait.set_speaking(true)
-	check(p.set_value("reduced_motion",true) and stage._camera_mode == "tactical" and not stage._action_motion and app.coach.portrait.reduced_motion,"Mode calme raccordé à la scène et au vrai portrait")
+	check(p.set_value("reduced_motion",true) and stage._camera_mode == "tactical" and not stage._action_motion,"Mode calme raccordé à la scène")
 	var fixed_camera: Transform3D = stage._camera.transform
 	var portrait: TextureRect = app.coach.portrait
-	if portrait.texture is ViewportTexture:
-		var player := portrait.find_child("AnimationPlayer", true, false) as AnimationPlayer
-		var skeleton: Skeleton3D
-		for node in portrait.find_children("*", "Skeleton3D", true, false):
-			skeleton = node
-			break
-		check(player != null and skeleton != null and skeleton.get_bone_count() == 20, "Le vrai portrait 3D chargé conserve son rig de vingt os")
-		if player != null and skeleton != null:
-			var fixed_pose := bone_poses(skeleton)
-			portrait.set_speaking(true)
-			portrait._process(2.0)
-			await create_timer(0.25).timeout
-			check(stage._camera.transform == fixed_camera and bone_poses(skeleton) == fixed_pose and not player.is_playing() and not portrait.is_processing(), "Caméra et vingt os fixes en mode calme malgré une demande de parole")
-			check(app.coach.speech.muted and app.coach.speech.player == null, "Le guide 3D de carrière reste silencieux, sans lecteur vocal")
-	else:
-		var fixed_pose: int = portrait.pose_index
-		portrait._process(2.0)
-		await settle()
-		check(stage._camera.transform == fixed_camera and portrait.pose_index == fixed_pose and portrait.speaking,"Caméra/pose atlas fixes même en parole, sans désactiver l'état de parole")
+	var fixed_region: Rect2 = portrait.frame_texture.region
+	await create_timer(0.25).timeout
+	check(stage._camera.transform == fixed_camera and portrait.frame_texture.region == fixed_region and not portrait.is_processing(), "Caméra fixe en mode calme, Gabi en image fixe")
+	check(app.coach.speech.muted and app.coach.speech.player == null, "Le guide de carrière reste silencieux, sans lecteur vocal")
 	check(app.match_screen._camera_controls.all(func(button): return button.disabled) and stage._actors.size() == 30,"Caméras verrouillées en mode calme et joueurs conservés")
 	check(JSON.stringify(app.model.live) == engine_before,"Confort ne change ni temps, ni positions moteur, ni RNG du vrai match")
 	if OS.get_environment("CD_PREFERENCES_GRAPHICS") == "1":
@@ -364,7 +343,7 @@ func dialog_cases() -> void:
 		root.get_texture().get_image().save_png(directory.path_join("preferences-match-calme.png"))
 		var calm_dialog: AcceptDialog = app.find_child("PreferencesDialog",true,false)
 		calm_dialog.hide(); calm_dialog.queue_free(); await settle()
-	check(p.set_value("reduced_motion",false) and stage._camera_mode == "action" and stage._action_motion and not app.coach.portrait.reduced_motion,"Désactiver calme restaure caméra action et animation portrait")
+	check(p.set_value("reduced_motion",false) and stage._camera_mode == "action" and stage._action_motion,"Désactiver calme restaure la caméra action")
 	var stage_id := stage.get_instance_id()
 	app._navigate("Bureau"); await settle(); app._navigate("Match"); await settle()
 	check(app.route == "Match" and app.match_view.get_instance_id() == stage_id and app.match_view._camera_mode == "action" and app.match_view._quality == "economy" and not app.root_content.is_visible_in_tree(),"Navigation gestion refusée pendant le match conserve scène, caméra et qualité")
@@ -380,7 +359,7 @@ func dialog_cases() -> void:
 	app._navigate("Match"); await settle()
 	check(p.data.volume == 39 and p.data.camera == "action" and p.data.quality == "economy" and p.data.reduced_motion,"Redémarrage complet du vrai shell recharge les préférences distinctes")
 	check(app.coach.speech.global_volume == 39,"Redémarrage réel réapplique aussi le gain global TTS")
-	check(app.match_view._camera_mode == "tactical" and app.match_view._quality == "economy" and app.coach.portrait.reduced_motion and is_equal_approx(AudioServer.get_bus_volume_linear(0),0.39),"Redémarrage réapplique scène, portrait et volume")
+	check(app.match_view._camera_mode == "tactical" and app.match_view._quality == "economy" and is_equal_approx(AudioServer.get_bus_volume_linear(0),0.39),"Redémarrage réapplique scène et volume")
 	var restarted_stadium: Node3D = app.match_view.get_node_or_null("StadiumEvening")
 	check(p.data.get("stadium") == "evening" and p.data.display_screen == 1 and restarted_stadium != null and restarted_stadium.visible,"Redémarrage réapplique l’éclairage de soirée et conserve le moniteur")
 	var confirmation := ConfirmationDialog.new(); app._prepare_dialog(confirmation,500); app.add_child(confirmation); confirmation.popup_centered(Vector2i(500,180)); await settle()

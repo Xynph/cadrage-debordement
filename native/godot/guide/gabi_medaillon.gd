@@ -1,8 +1,6 @@
 extends Control
-## Visage rond de Gabi, dans le bandeau du haut (shell.gd, zone « GabiBandeau ») : le buste 3D vivant de
-## Gabi dans un disque vert sombre cerclé d'or. Un point or et un petit carnet signalent qu'il a quelque
-## chose à dire. Le disque n'affiche que la texture du portrait (rendu par la SubViewport du portrait, qui
-## reste au guide) : rien n'est déplacé d'un nœud à l'autre quand le bandeau est reconstruit.
+## Visage de Gabi dans le bandeau du haut (shell.gd, zone « GabiBandeau ») : la tête de son image (coach_portrait.gd),
+## découpée en disque ou en ovale. Un point or et un petit carnet signalent qu'il a quelque chose à dire.
 ## Le médaillon du coin bas droit (#684) est retiré : ce disque vit dans le bandeau, qui existait déjà.
 signal pressed
 
@@ -13,7 +11,7 @@ const GOLD := Color("bdb4a2")
 const GREEN := Color("201d19")
 const DEEP := Color("171512")
 const IVORY := Color("f6eedc")
-const MASK := preload("res://guide/gabi_medaillon_masque.gdshader")
+const Portrait = preload("res://guide/coach_portrait.gd")
 
 var indice := false:
 	set(value):
@@ -25,109 +23,26 @@ var reduced_motion := false
 ## Coque commune (charte §3B) : portrait découpé en ovale (rapport 1,5:1) et ovale tracé ivoire-2 en deux virgules qui
 ## s'affinent, sans disque ni pastille d'indice (l'attente d'un message est dite par l'infobulle et le nom accessible).
 var ovale := false
-## Portrait affiché (portrait 3D ou repli 2D du guide) : sa texture est partagée, le nœud reste au guide.
-var portrait: TextureRect
 var _image: TextureRect
+var _disque: Control
 var _pulse := 0.0
 var _hover := false
-var _mask := ShaderMaterial.new()
-## Repli sans buste 3D (GLB du guide absent) : le portrait 2D (coach_portrait.gd) est zoomé sur la tête et les
-## épaules, découpé en disque (clip_children) ; le détourage du portrait est conservé et un souffle léger
-## (respiration) l'anime en code. Le masque 3D, fait pour des UV de 0 à 1, ne convient pas à une planche de poses.
-const FLAT_ZOOM := 1.5
-const FLAT_CENTER := Vector2(0.52, 0.42)
-const BREATH_PERIOD := 4.2
-const BREATH_DEPTH := 0.014
-var _disque: Control
-var _souffle: Control
-var _breath := 0.0
 
 func _init() -> void:
 	name = "GabiMedaillon"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mask.shader = MASK
 	resized.connect(_fit_portrait)
 
-## Montre le portrait du guide dans le disque, par sa texture (3D : masque rond ; 2D : disque et souffle).
-func afficher(display: TextureRect) -> void:
-	liberer()
-	portrait = display
-	if display == null: return
-	_image = TextureRect.new()
-	_image.name = "GabiVisageImage"
-	_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_image.texture = display.texture
-	if ovale:
-		_disque = Disque.new()
-		_disque.ovale = true
-		add_child(_disque)
-		move_child(_disque, 0)
-		if display.has_method("set_framing"):
-			_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			_disque.add_child(_image)
-		else:
-			_souffle = Control.new()
-			_souffle.name = "GabiSouffle"
-			_souffle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_disque.add_child(_souffle)
-			_image.material = display.material
-			_souffle.add_child(_image)
-	elif display.has_method("set_framing"):
-		_image.material = _mask
-		add_child(_image)
-		move_child(_image, 0)
-	else:
-		_disque = Disque.new()
-		add_child(_disque)
-		move_child(_disque, 0)
-		_souffle = Control.new()
-		_souffle.name = "GabiSouffle"
-		_souffle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_disque.add_child(_souffle)
-		_image.material = display.material
-		_souffle.add_child(_image)
-	_fit_portrait()
-
-## Vide le disque (le portrait du guide n'est jamais déplacé ni libéré ici).
-func liberer() -> void:
-	if _disque != null:
-		_disque.queue_free()
-		_disque = null
-		_souffle = null
-	elif _image != null:
-		_image.queue_free()
-	_image = null
-	portrait = null
-
-## Remet le disque et le portrait à la taille actuelle du médaillon (à rappeler quand la zone a pris sa taille).
+## Remet le disque et le visage à la taille actuelle du médaillon (à rappeler quand la zone a pris sa taille).
 func ajuster() -> void:
 	_fit_portrait()
 
 func _fit_portrait() -> void:
-	if _image == null: return
-	if _disque != null:
-		var gap := maxf(2.0, size.x * 0.045)
-		_disque.position = Vector2(gap, gap)
-		_disque.size = size - Vector2(gap, gap) * 2.0
-		if _souffle == null:
-			_image.position = Vector2.ZERO
-			_image.size = _disque.size
-			queue_redraw()
-			return
-		var zoomed := _disque.size * FLAT_ZOOM
-		_souffle.size = zoomed
-		_souffle.position = _disque.size / 2.0 - FLAT_CENTER * zoomed
-		_souffle.pivot_offset = Vector2(zoomed.x * 0.5, zoomed.y * 0.9)
-		_image.position = Vector2.ZERO
-		_image.size = zoomed
-		queue_redraw()
-		return
-	var inset := maxf(2.0, size.x * 0.045)
-	_image.position = Vector2(inset, inset)
-	_image.size = size - Vector2(inset, inset) * 2.0
+	if _disque == null: return
+	var gap := maxf(2.0, size.x * 0.045)
+	_disque.position = Vector2(gap, gap)
+	_disque.size = (size - Vector2(gap, gap) * 2.0).max(Vector2.ZERO)
+	_image.size = _disque.size
 	queue_redraw()
 
 func set_hover(value: bool) -> void:
@@ -135,13 +50,7 @@ func set_hover(value: bool) -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
-	if reduced_motion:
-		if _souffle != null: _souffle.scale = Vector2.ONE
-		return
-	if _souffle != null:
-		_breath = fmod(_breath + delta, BREATH_PERIOD)
-		_souffle.scale = Vector2(1.0, 1.0 + BREATH_DEPTH * (sin(_breath / BREATH_PERIOD * TAU) + 1.0) * 0.5)
-	if not indice: return
+	if reduced_motion or not indice: return
 	_pulse = fmod(_pulse + delta, 2.4)
 	queue_redraw()
 
@@ -149,13 +58,13 @@ func _draw() -> void:
 	if ovale: return
 	var center := size / 2.0
 	var radius := minf(size.x, size.y) / 2.0
-	# Ombre portée douce, disque vert sombre (fond du buste), lumière chaude derrière la tête.
+	# Ombre portée douce, disque vert sombre derrière la tête, lumière chaude.
 	draw_circle(center, radius, DEEP)
 	draw_circle(center, radius - 2.0, GREEN)
 	for i in 6:
 		draw_circle(center + Vector2(0, -radius * 0.18), radius * (0.78 - i * 0.1), Color(GOLD, 0.035))
 
-## Disque qui découpe ses enfants (repli 2D) : seul son canal alpha compte.
+## Disque (ou ovale) qui découpe le visage : seul son canal alpha compte.
 class Disque extends Control:
 	var ovale := false
 	func _init() -> void:
@@ -223,8 +132,16 @@ class Cadre extends Control:
 var _cadre := Cadre.new()
 
 func _ready() -> void:
+	_disque = Disque.new()
+	_disque.ovale = ovale
+	add_child(_disque)
+	_image = Portrait.new()
+	_image.name = "GabiVisageImage"
+	_image.framing = "visage"
+	_disque.add_child(_image)
 	_cadre.owner_medaillon = self
 	add_child(_cadre)
 	_cadre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fit_portrait()
 	set_process(true)
 	draw.connect(func(): _cadre.queue_redraw())

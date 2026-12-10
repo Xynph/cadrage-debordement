@@ -88,6 +88,19 @@ static func jour_vu(app: Control, message: Dictionary) -> String:
 	if carriere.is_empty(): return ""
 	return str(carriere.vus.get(cle(message), ""))
 
+## Jour depuis lequel la règle du courrier retient le temps dans cette carrière (ui/regle_courrier.gd) : le début d'une
+## carrière neuve, ou le jour où une carrière en cours l'a rencontrée. Mémoire coupée : le premier jour vu en session.
+static func debut_regle(app: Control) -> String:
+	var carriere := _carriere(app)
+	if str(carriere.get("regle", "")).length() >= 10: return str(carriere.regle)
+	var aujourd_hui := str(app.model.get("meta", {}).get("calendarToday", "")).left(10)
+	var cle_c := cle_carriere(app.model)
+	var seance: Dictionary = app.get_meta("regle_courrier_depuis", {})
+	if not seance.has(cle_c) or str(seance[cle_c]) > aujourd_hui:
+		seance[cle_c] = aujourd_hui
+		app.set_meta("regle_courrier_depuis", seance)
+	return str(seance[cle_c])
+
 ## Réponse du moteur reçue : mémoire de la carrière ouverte, jours oubliés si la date a reculé, marques rendues.
 static func recevoir(app: Control, commande: String, reponse_ok: bool) -> void:
 	var memoire := _memoire(app)
@@ -101,6 +114,7 @@ static func recevoir(app: Control, commande: String, reponse_ok: bool) -> void:
 	if creee: carrieres[cle_c] = {"cree": aujourd_hui, "marques": {}, "vus": {}}
 	var carriere: Dictionary = carrieres[cle_c]
 	var recul := _oublier_futur(carriere, aujourd_hui)
+	if str(carriere.get("regle", "")).length() < 10 or str(carriere.regle) > aujourd_hui: carriere.regle = aujourd_hui
 	var Canvas: Variant = app.Immersive.Reception
 	var messages: Array = Canvas._messages(app)
 	# Courriers sans date : jour d'apparition (à la création de la mémoire d'une carrière déjà en cours : aucun).

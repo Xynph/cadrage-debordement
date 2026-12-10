@@ -65,6 +65,9 @@ function factory(donnees,outils,invitations){
   l.sort((a,b)=>a.satisfaction.score-b.satisfaction.score||(a.id<b.id?-1:1));
   return l[0]||null;
  }
+ // Le mécontent parle de sa situation : blessé, titulaire, ou hors du quinze.
+ const momentVoix=(s,v)=>Number(v.injury)>0?'grp.voix.blesse':Array.isArray(s.lineup)&&s.lineup.slice(0,15).includes(v.id)?'grp.voix.titulaire':'grp.voix';
+ const enVoix=id=>id==='grp.voix'||id==='grp.voix.titulaire'||id==='grp.voix.blesse';
  // Réunion de la semaine encore libre (v39TeamTalk refuserait sinon : l'ancien écran garde la main).
  const reunionLibre=s=>typeof v39Active==='function'&&typeof v39Week==='function'&&typeof v39TeamTalk==='function'&&v39Active()&&s.v39.lastTalk!==v39Week();
  const etatG=s=>objet(s?.conversationsGroupe)?s.conversationsGroupe:null;
@@ -145,17 +148,18 @@ function factory(donnees,outils,invitations){
    if(!ph.decision)throw Error('Réunion : phrase indisponible.');
    decider(s,c,ph.decision);c.decision=ph.decision;
    const r=reaction(ph.nature,c.trait,SUJETS_MOD[c.sujet]?.[ph.decision]||0,cle),d=J().degreDe(r),b=bucket(d);
-   const base='grp.cap.'+ph.decision+'.'+b,m=moment(base);
+   // Après une victoire, exiger mal reçu n'est pas « les gars pointés du doigt » : ils voulaient savourer.
+   const base='grp.cap.'+ph.decision+'.'+b+(ph.decision==='exiger'&&b==='mal'&&c.sujet!=='repartir'?'.serie':''),m=moment(base);
    const dits=[{q:'cap',t:dire1(e,m.dit,base,c.trait,d,cle),g:geste(m,cle)}];
    const v=c.voix?joueur(s,c.voix):null;
-   if(v){const mv=moment('grp.voix');dits.push({q:'voix',t:dire1(e,mv.dit,'grp.voix',c.traitVoix,'neutre',cle+':voix'),g:geste(mv,cle+':voix')});c.moment='grp.voix';}
+   if(v){const bv=momentVoix(s,v),mv=moment(bv);dits.push({q:'voix',t:dire1(e,mv.dit,bv,c.traitVoix,'neutre',cle+':voix'),g:geste(mv,cle+':voix')});c.moment=bv;}
    else if(b!=='bien'){const mr=moment('grp.relance');dits[0].t+=' '+dire1(e,mr.dit,'grp.relance',c.trait,'neutre',cle+':relance');c.moment='grp.relance';}
    c.tours.push({p:p.phrase,r,dits});
-   if(c.moment!=='grp.voix'&&c.moment!=='grp.relance')clore(e,'close');
+   if(!enVoix(c.moment)&&c.moment!=='grp.relance')clore(e,'close');
    return;
   }
   // 2e et dernier échange : à la voix discordante, ou au capitaine qui relance.
-  const voix=c.moment==='grp.voix',v=voix?joueur(s,c.voix):null;
+  const voix=enVoix(c.moment),v=voix?joueur(s,c.voix):null;
   if(voix&&!v)throw Error('Réunion : joueur absent de l’effectif.');
   const r=voix?reaction(ph.nature,c.traitVoix,(VOIX_MOD[ph.nature]||0)+(score(v)<35?-1:0),cle):reaction(ph.nature,c.trait,0,cle);
   const d=J().degreDe(r),b=bucket(d),dits=[];
@@ -236,7 +240,7 @@ function verifierBanque(d=DATA){
  if(/[0-9]/.test(tout.replace(/"version":\s*1/,'')))err.push('chiffre dans la banque');
  if(/\b(vous|votre|vos)\b/i.test(tout))err.push('vouvoiement');
  for(const [id,s] of Object.entries(d.sujets||{}))if(!d.moments?.[s.ouverture]||typeof s.titre!=='string')err.push(id+' : ouverture ou titre');
- const requis=['grp.voix','grp.relance'];
+ const requis=['grp.voix','grp.voix.titulaire','grp.voix.blesse','grp.relance','grp.cap.exiger.mal.serie'];
  for(const dec of ['rassembler','exiger','apaiser'])for(const b of ['bien','neutre','mal'])requis.push('grp.cap.'+dec+'.'+b);
  for(const b of ['bien','neutre','mal'])requis.push('grp.voix.fin.'+b,'grp.cap.fin.'+b);
  for(const id of requis)if(!d.moments?.[id])err.push(id+' : absent');

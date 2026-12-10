@@ -10,6 +10,7 @@ const P = preload("res://ui/immersive08/projection.gd")
 const Charte = preload("res://ui/charte.gd")
 const Mois = preload("res://ui/immersive08/training_mois.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
+const BarreQuiMene = preload("res://ui/immersive08/barre_qui_mene.gd")
 
 const LIGNES := ["avants", "arrieres"]
 const NOMS_LIGNE := {"avants": "AVANTS", "arrieres": "TROIS-\nQUARTS", "collectif": "COLLECTIF"}
@@ -58,6 +59,10 @@ class Marque extends Control:
 			draw_line(c - d, c + d, Color.WHITE, rayon * .22, true)
 
 var page: Control
+## Hauteurs de la grille, resserrées quand la barre « Qui mène le match ? » manque de place.
+var h_semaine := H_SEMAINE
+var h_cases := H_CASES
+var y_palette := Y_PALETTE
 var app: Control
 var camps: Dictionary
 var etat: Dictionary
@@ -98,9 +103,30 @@ func _monter() -> void:
 	depart = clampi(int(etat.get("cal_semaine", 0)), 0, maxi(0, semaines.size() - 2))
 	etat.cal_semaine = depart
 	_entete()
+	_qui_mene()
 	for rang in mini(2, semaines.size() - depart):
-		_semaine(semaines[depart + rang], depart + rang, HAUT_SEMAINE + rang * (H_SEMAINE + 10))
+		_semaine(semaines[depart + rang], depart + rang, HAUT_SEMAINE + rang * (h_semaine + 10))
 	_palette()
+
+## La barre « Qui mène le match ? » en bas : elle prend la place libre sous la page ; ce qui manque (720p) est repris
+## sur la hauteur des deux semaines, sans rien retirer.
+func _qui_mene() -> void:
+	h_semaine = H_SEMAINE
+	h_cases = H_CASES
+	y_palette = Y_PALETTE
+	var next: Variant = app.model.get("next")
+	if not next is Dictionary or next.is_empty() or not app._live().is_empty(): return
+	var libre := BarreQuiMene.place_en_plus(app)
+	# La palette finit à 1220 ; la barre et son écart demandent 80 unités de plus que la place libre.
+	var manque := maxf(0.0, 80.0 - libre)
+	h_semaine -= manque / 2.0
+	h_cases -= manque / 2.0
+	y_palette -= manque
+	var barre := BarreQuiMene.creer(app, next)
+	add_child(barre)
+	D.place(barre, Rect2(0, 1230.0 + libre - BarreQuiMene.HAUTEUR, 2248, BarreQuiMene.HAUTEUR))
+	var conteneur := page.get_parent() as Control
+	if conteneur != null: conteneur.custom_minimum_size.y = maxf(conteneur.custom_minimum_size.y, C.px(1230.0 + libre))
 
 # --- En-tête -------------------------------------------------------------------------------------------------------
 
@@ -203,14 +229,14 @@ func _priorites(collectif: Dictionary) -> void:
 # --- Semaines ------------------------------------------------------------------------------------------------------
 
 func _semaine(s: Dictionary, indice: int, y: float) -> void:
-	var bloc := D.rect(self, Rect2(0, y, 2248, H_SEMAINE), Color(Charte.PANNEAU, .92), 14)
+	var bloc := D.rect(self, Rect2(0, y, 2248, h_semaine), Color(Charte.PANNEAU, .92), 14)
 	bloc.name = "TrainingWeek_%d" % (indice - depart)
 	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if bool(s.get("adjointSuivi", false)):
 		var suivi := D.text(self, 94, y + 29, "✓ ADJOINT", 22, Charte.GAIN, 800, 160, HORIZONTAL_ALIGNMENT_CENTER)
 		suivi.name = "TrainingWeekFollowed_%d" % (indice - depart)
 	for l in 2:
-		var h := (H_CASES - 8) / 2.0
+		var h := (h_cases - 8) / 2.0
 		var etiquette := D.rect(self, Rect2(12, y + Y_CASES + l * (h + 8), 164, h), TEINTE_LIGNE[LIGNES[l]], 10)
 		etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var lignes: PackedStringArray = str(NOMS_LIGNE[LIGNES[l]]).split("\n")
@@ -229,7 +255,7 @@ func _jour(s: Dictionary, j: Dictionary, i: int, x: float, y: float) -> void:
 	var colonne := Control.new()
 	colonne.name = "TrainingDayColumn_" + date
 	add_child(colonne)
-	D.place(colonne, Rect2(x, y + Y_CASES, L_JOUR, H_CASES))
+	D.place(colonne, Rect2(x, y + Y_CASES, L_JOUR, h_cases))
 	colonne.set_drag_forwarding(Callable(), _peut.bind(date, "", colonne), _lacher.bind(date, "", colonne))
 	if passe: colonne.modulate = Color(1, 1, 1, .45)
 	var ouvert := not passe and bool(s.get("modifiable", false)) and not verrou
@@ -244,7 +270,7 @@ func _jour(s: Dictionary, j: Dictionary, i: int, x: float, y: float) -> void:
 				vues[seance.id] = true
 			else: propres[ligne].append(seance)
 	var match_jour: Variant = j.get("match")
-	var moitie := (H_CASES - 8) / 2.0
+	var moitie := (h_cases - 8) / 2.0
 	var haut := 0.0
 	var rects := {"avants": Rect2(x, y + Y_CASES, L_JOUR, moitie), "arrieres": Rect2(x, y + Y_CASES + moitie + 8, L_JOUR, moitie)}
 
@@ -255,16 +281,16 @@ func _jour(s: Dictionary, j: Dictionary, i: int, x: float, y: float) -> void:
 		if communes.is_empty() and ouvert:
 			_creneau(colonne, Rect2(0, 0, L_JOUR, 56), date, "", "TrainingSlot_%s_match" % date)
 			haut = 62
-		_match(colonne, Rect2(0, haut, L_JOUR, H_CASES - haut), match_jour, date)
+		_match(colonne, Rect2(0, haut, L_JOUR, h_cases - haut), match_jour, date)
 	elif propres.avants.is_empty() and propres.arrieres.is_empty() and not communes.is_empty():
-		var h := (H_CASES - 8 * (communes.size() - 1)) / communes.size()
+		var h := (h_cases - 8 * (communes.size() - 1)) / communes.size()
 		for k in communes.size():
 			_seance(colonne, Rect2(0, k * (h + 8), L_JOUR, h), communes[k], date, "", ouvert)
 	else:
 		for seance: Dictionary in communes:
 			_seance(colonne, Rect2(0, haut, L_JOUR, 52), seance, date, "", ouvert)
 			haut += 58
-		var reste := (H_CASES - haut - 8) / 2.0
+		var reste := (h_cases - haut - 8) / 2.0
 		for l in 2:
 			var ligne: String = LIGNES[l]
 			var haut_ligne := haut + l * (reste + 8)
@@ -285,7 +311,7 @@ func _jour(s: Dictionary, j: Dictionary, i: int, x: float, y: float) -> void:
 		cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cadre.add_theme_stylebox_override("panel", C.box(Color.TRANSPARENT, Charte.DORE, 10, 4))
 		add_child(cadre)
-		D.place(cadre, Rect2(x - 4, y + Y_CASES - 4, L_JOUR + 8, H_CASES + 8))
+		D.place(cadre, Rect2(x - 4, y + Y_CASES - 4, L_JOUR + 8, h_cases + 8))
 
 static func couleur(kind: String) -> Color:
 	return Mois.FAMILLES[Mois.FAMILLE_DE.get(kind, "technique")][1]
@@ -397,7 +423,7 @@ func _adversaire(rencontre: Dictionary) -> Dictionary:
 # --- Palette -------------------------------------------------------------------------------------------------------
 
 func _palette() -> void:
-	var fond := D.rect(self, Rect2(0, Y_PALETTE, 2248, H_PALETTE), Color(Charte.PANNEAU, .92), 14)
+	var fond := D.rect(self, Rect2(0, y_palette, 2248, H_PALETTE), Color(Charte.PANNEAU, .92), 14)
 	fond.name = "TrainingPalette"
 	fond.set_drag_forwarding(Callable(), _peut_retirer, _retirer)
 	var rangees := {"collectif": [], "avants": [], "arrieres": []}

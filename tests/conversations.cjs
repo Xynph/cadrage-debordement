@@ -140,7 +140,8 @@ k.forcer('S.conversations.courante.patience=0');m=k.go('snapshot');c=kcv().coura
 const pasFin=c.phrases.find(p=>!D.phrases[p.id].fin);assert.ok(pasFin);
 m=k.go('conversation_dire',{context:kctx(),id:c.id,phrase:pasFin.id});c=kcv().courante;
 assert.equal(c.issue,'rupture');assert.equal(c.fini,true);
-const ruptures=D.sujets.temps_jeu.rupture.map(x=>x.t);assert.ok(ruptures.some(t=>c.fil.at(-1).texte===t||t.includes('{')),'réplique de rupture');
+// Patience épuisée sur un bilan positif : le joueur s'arrête sans claquer la porte.
+const ruptures=(c.bilan.satisfaction.startsWith('▲')?D.rupture_calme:D.sujets.temps_jeu.rupture).map(x=>x.t);assert.ok(ruptures.some(t=>c.fil.at(-1).texte===t||t.includes('{')),'réplique de rupture');
 // Promesse : semaine suivante, chemin qui propose une promesse de temps de jeu ; elle passe par le suivi existant.
 k.forcer('S.economy.week+=1');m=k.go('snapshot');
 m=k.go('conversation_ouvrir',{context:kctx(),playerId:E,sujet:'temps_jeu'});c=kcv().courante;
@@ -197,7 +198,7 @@ for(const [id,su] of Object.entries(attendus))if(id!==N1)jouerSujet(id,su);
 // Anciennes sauvegardes : un joueur peu utilisé pouvait demander à te voir (sujet temps_jeu) ; une reprise en pleine conversation doit rester possible.
 jouerSujet(NA,'temps_jeu');
 // Aucun chiffre ni nombre de matchs dans les répliques des sujets voulus par le manager.
-for(const su of ['blesse','banc','en_forme','normal'])for(const mo of Object.entries(D.moments).filter(([k])=>k.startsWith(D.sujets[su].ouverture.split('.')[0]+'.')))assert.ok(!/{(matchs|minutes)}|[0-9]/.test(JSON.stringify(mo[1].dit)),mo[0]+' : aucun chiffre dans ses mots');
+for(const su of ['blesse','banc','en_forme','normal'])for(const mo of Object.entries(D.moments).filter(([k])=>k.startsWith(D.sujets[su].ouverture.split('.')[0]+'.')))assert.ok(!/{(matchs|minutes)}|[0-9]/.test(JSON.stringify([mo[1].dit||[],(mo[1].choix||[]).map(p=>D.phrases[p].reponses||{})])),mo[0]+' : aucun chiffre dans ses mots');
 assert.ok(vuesNatures.has('eloge'),'une phrase d’éloge est proposée au moins une fois');
 // L'ancienne commande reste utilisable sur un autre joueur (anciennes parties et journaux rejouables).
 const [N6]=JSON.parse(q.forcer(`JSON.stringify(S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction&&p.satisfaction.coachMeeting===undefined).slice(6,7).map(p=>p.id))`));

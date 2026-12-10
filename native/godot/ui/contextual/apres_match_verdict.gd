@@ -363,18 +363,8 @@ func _gabi(parent: VBoxContainer) -> void:
 	cadre_portrait.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	cadre_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rang.add_child(cadre_portrait)
-	var portrait := TextureRect.new()
-	var image := AtlasTexture.new()
-	image.atlas = PORTRAIT
-	image.region = Rect2(0, 0, 313.5, 313.5)
-	image.filter_clip = true
-	portrait.texture = image
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var matte := ShaderMaterial.new()
-	matte.shader = MATTE
-	portrait.material = matte
+	var portrait := PORTRAIT.new()
+	portrait.framing = "visage"
 	cadre_portrait.add_child(portrait)
 	var col := _v(0)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER

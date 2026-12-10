@@ -11,8 +11,7 @@ const Zones = preload("res://ui/immersive08/standings_zones.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
-const PORTRAIT = preload("res://guide/assets/coach-poses.png")
-const MATTE = preload("res://guide/coach_matte.gdshader")
+const PORTRAIT = preload("res://guide/coach_portrait.gd")
 
 ## Dessin de la charte finale : forme arrondie droite (`pave` : écusson et sigle de club à 6 px, pastille V/N/D et bouton
 ## doré en pilule, liseré) ou triangle (▲ ▼ : aucune police du jeu n'a ces glyphes), avec un contour facultatif.

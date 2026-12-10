@@ -302,8 +302,7 @@ func bureau() -> void:
 	# Synthèse de la semaine : le bloc « Prochain adversaire » dit le match (ou mène au calendrier sans match).
 	var carte_match: Control = app.root_content.find_child("OfficeFixture", true, false)
 	check(carte_match != null and carte_match.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and not l.text.strip_edges().is_empty()), "Synthèse de la semaine : match (bloc du prochain adversaire)")
-	if is_instance_valid(coach._pied):
-		check(coach._pied.visible, "Gabi animé pendant l'affichage du Bureau")
+	check(coach.portrait.texture is AtlasTexture and app.find_children("GabiPortraitViewport", "SubViewport", true, false).is_empty(), "Gabi en image, aucun Gabi 3D au Bureau")
 	# Blocs du Bureau : aucun bouton n'en recouvre un autre ni un texte (correction de « Préparer la suite »).
 	var planning: Control = app.root_content.find_child("OfficeManagerPlanning", true, false)
 	var calendar: Control = app.root_content.find_child("OfficeCalendarPorte", true, false)
