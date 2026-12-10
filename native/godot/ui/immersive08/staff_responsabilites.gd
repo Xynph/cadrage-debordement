@@ -296,8 +296,8 @@ static func _qui_fait_quoi(app: Control, p: Panel, taille: Vector2, liste: Array
 		var rangee := _rangee(lignes, 70)
 		_visage(app, rangee, Rect2(6, 8, 52, 52), avec)
 		_mot(rangee, Rect2(72, 8, zone.size.x - 140, 28), str(avec.get("name", "")), 22, Charte.IVOIRE, 700, false)
-		_mot(rangee, Rect2(72, 36, zone.size.x - 140, 24), _role(avec), 17, Charte.IVOIRE_3, 500, false)
-		_mot(rangee, Rect2(zone.size.x - 66, 14, 40, 40), str(comptes[str(avec.get("id", avec.get("name", "")))]), 30, Charte.IVOIRE, 800).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_mot(rangee, Rect2(72, 38, zone.size.x - 92, 24), _role(avec), 17, Charte.IVOIRE_3, 500, false)
+		_mot(rangee, Rect2(zone.size.x - 66, 6, 40, 32), str(comptes[str(avec.get("id", avec.get("name", "")))]), 30, Charte.IVOIRE, 800).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		D.line(rangee, Vector2(4, 69), Vector2(zone.size.x - 20, 69), Charte.FILET)
 	if porteurs.is_empty():
 		_mot(_rangee(lignes, 48), Rect2(6, 8, zone.size.x - 20, 32), "Tu gères tout toi-même.", 19, Charte.IVOIRE_2, 500, false)

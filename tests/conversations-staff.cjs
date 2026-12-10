@@ -91,6 +91,7 @@ assert.equal(T.enMots([1,3],'gars',false),'un à trois gars');
   assert.match(T.project().courante.fil[0].texte,attendu,role+' : son domaine');
   if(su==='accueil')assert.ok(!T.project().courante.phrases.some(x=>x.conseil||x.impose),role+' : aucune décision');
   assert.match(T.project().courante.fil[0].texte,/^Bienvenue/,role+' : accueil');
+  assert.ok((T.project().courante.fil[0].texte.match(/boss/g)||[]).length<=1,role+' : un seul « boss » à l’ouverture');
   delete globalThis.S.conversationsStaff;assert.throws(()=>T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:p.id,sujet:su}),/staff/,role+' : pas hors invitation');}
  assert.equal(T.enMots([21,23],'gars',false),'plus de vingt gars');assert.equal(T.enMots([18,21],'gars',false),'une bonne vingtaine de gars');
  for(const k of [...Object.keys(leviers),'S'])delete globalThis[k];
