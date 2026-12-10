@@ -910,7 +910,8 @@ const budgetForces=(liguesProjetees=null)=>{
  return S.clubs.map((c,i)=>{const f={id:c.id,division:ligues[i],base:c.base,statut:statuts[i]},b=budgetBilletterieClub(c,{statuts,ligues,i});if(Number.isFinite(b))f.billetterie=b;return f;});
 };
 const budgetSemaineNo=()=>S.franceMode?S.franceMode.week:S.worldMode.week;
-const budgetMasse=c=>c.players.reduce((s,p)=>s+p.salary,0);
+// Avantages en nature du club joué (logement, nego-donnant.cjs) : payés avec les salaires et comptés dans le plafond, comme en Top 14.
+const budgetMasse=c=>c.players.reduce((s,p)=>s+p.salary,0)+(typeof negoAvantagesHebdo==='function'?negoAvantagesHebdo(c):0);
 // Source unique des masses salariales affichées (Finances, Club, Bureau) : trois mesures nommées, jamais confondues.
 //   joueursHebdo : somme des salaires des contrats (base de 52 semaines, celle des tables de contrats) ;
 //   verseHebdo : ce même salaire versé sur les semaines de gestion de la saison ; chargeHebdo : versé + cotisations.

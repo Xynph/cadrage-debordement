@@ -161,6 +161,11 @@ func _retour() -> bool:
 		charge.pressed.emit()
 		return true
 	
+	# Négociation donnant-donnant : Échap revient à l'écran d'origine.
+	var nego: Button = app.root_content.find_child("NegoDonnantRetour", true, false) as Button
+	if is_instance_valid(nego) and nego.is_visible_in_tree():
+		nego.pressed.emit()
+		return true
 	# Avant-match : Échap referme la sous-page ouverte (délégation, feuille incomplète) ; sans elle, c'est le menu de la carrière.
 	var ecran: Variant = app.get("match_screen")
 	if app.route == "Match" and is_instance_valid(ecran) and ecran.get("opening") != null and is_instance_valid(ecran.opening) and not str(ecran.opening.page_ouverte()).is_empty():
