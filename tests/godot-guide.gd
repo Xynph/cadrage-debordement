@@ -304,8 +304,8 @@ func run() -> void:
 	await press("GuideMute"); check(guide.profile.data.muted and not guide.speech.speaking, "Muet arrête immédiatement")
 	await press("GuideMute")
 	await press("GuideOptions")
-	var image := Image.load_from_file(ProjectSettings.globalize_path("res://guide/assets/coach-poses-detoure.png"))
-	check(image.get_size() == Vector2i(1254,1254) and image.detect_alpha() != Image.ALPHA_NONE and image.get_pixel(2, 2).a == 0.0 and guide.portrait.frame_texture.region.size.x == 313.5 and guide.portrait.material == null, "Planche détourée des seize poses : fond transparent, cellules exactes")
+	var image := Image.load_from_file(ProjectSettings.globalize_path("res://guide/assets/gabi/pose-%02d.png" % guide.portrait.pose_index))
+	check(image.get_size() == Vector2i(1003,966) and image.detect_alpha() != Image.ALPHA_NONE and image.get_pixel(2, 2).a == 0.0 and guide.portrait.frame_texture.region.size.x <= 1003.5 and guide.portrait.material == null, "Image détourée de la pose : fond transparent")
 	var first: Rect2 = guide.portrait.frame_texture.region
 	var portrait_position: Vector2 = guide.portrait.position
 	await create_timer(0.6).timeout

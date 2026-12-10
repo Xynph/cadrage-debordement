@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bh0531cgvgldu"
-path="res://.godot/imported/coach-poses-detoure.png-8f4eeeab510c065c79ccda8a3b57e8dd.ctex"
+uid="uid://gi7dybh8tdgc"
+path="res://.godot/imported/pose-10.png-fd55f1182e370edd01ee5db17e592e84.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://guide/assets/coach-poses-detoure.png"
-dest_files=["res://.godot/imported/coach-poses-detoure.png-8f4eeeab510c065c79ccda8a3b57e8dd.ctex"]
+source_file="res://guide/assets/gabi/pose-10.png"
+dest_files=["res://.godot/imported/pose-10.png-fd55f1182e370edd01ee5db17e592e84.ctex"]
 
 [params]
 
