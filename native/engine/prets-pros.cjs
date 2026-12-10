@@ -441,7 +441,8 @@ function factory(){
   }
   return true;
  }
- return {REGLES,project,validate,execute,installHooks,run,creer,feuille,conclure,destination,division,ouvert,eligible,quotas,lister,offresSemaine,reponseJoueur,accepter,refuser,rappeler,renvoyer,allersRetours,periodeDoublon,semaine,finSaison,clubSuivi,limite};
+ const courant=s=>s.pretsPros&&s.pretsPros.saison===s.season?s.pretsPros:vierge(s);
+ return {REGLES,project,validate,execute,installHooks,run,courant,creer,feuille,conclure,destination,division,ouvert,eligible,quotas,lister,offresSemaine,reponseJoueur,accepter,refuser,rappeler,renvoyer,allersRetours,periodeDoublon,semaine,finSaison,clubSuivi,limite};
 }
 // Joueurs concernés par un prêt de pro de la saison (en cours ou rappelé), au format des prêts du centre ({id, from, to,
 // season}) : le marché (interclub-market.cjs, vente-joueurs.cjs, calendrier-mutations.cjs) et les clubs de l'ordinateur

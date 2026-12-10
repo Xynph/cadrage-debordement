@@ -105,7 +105,7 @@ func run() -> void:
 		finir()
 		return
 	var cles: Array = Resp.taches(app).map(func(t: Dictionary): return t.cle)
-	for cle in ["officiels", "feuille", "briefing", "consignes", "finisseurs", "seances", "training", "individuel", "charges", "medical", "courrier", "ete", "jeunes", "contratsJoueurs", "contratsStaff"]:
+	for cle in ["officiels", "feuille", "briefing", "consignes", "finisseurs", "seances", "training", "individuel", "charges", "medical", "courrier", "ete", "jeunes", "contratsJoueurs", "contratsStaff", "offres", "ventes", "prets"]:
 		check(cle in cles, "Tâche proposée : %s (%s)" % [cle, cles])
 	# Une carrière où l'on n'a rien touché : seuls les réglages déjà en place sont au staff.
 	var confiees: Array = Resp.taches(app).filter(func(t: Dictionary): return t.delegue).map(func(t: Dictionary): return t.cle)
@@ -184,6 +184,23 @@ func run() -> void:
 	await cliquer("RespFiltre_semaine")
 	check(noeud("RespTache_seances") != null and noeud("RespTache_officiels") == null, "Filtre « La semaine »")
 	await capture("responsabilites-filtre")
+	await cliquer("RespFiltre_tout")
+
+	# Recrutement : les trois lignes et la consigne des offres.
+	await cliquer("RespFiltre_recrutement")
+	check(noeud("RespTache_offres") != null and noeud("RespTache_ventes") != null and noeud("RespTache_prets") != null and noeud("RespTache_seances") == null, "Filtre « Recrutement »")
+	var offres := noeud("RespConsigneOffres") as OptionButton
+	check(offres != null and not offres.disabled, "Consigne des offres réglable")
+	if offres != null:
+		offres.select(1)
+		offres.item_selected.emit(1)
+		await wait_engine()
+		check(str(tache("offres").get("consigne", "")) == "tout", "Consigne des offres enregistrée")
+	for taille: Vector2i in TAILLES:
+		await taille_ecran(taille)
+		app._navigate("Staff"); await settle(16); await wait_engine()
+		check(noeud("RespConsigneOffres").get_global_rect().position.x >= noeud("RespChoix_offres").get_global_rect().end.x and noeud("RespConsigneOffres").get_global_rect().end.x <= noeud("RespAvec_offres").get_global_rect().position.x + 1.0, "%s : consigne des offres à sa place" % taille)
+		await capture("responsabilites-recrutement")
 	await cliquer("RespFiltre_tout")
 
 	# Tout reprendre.

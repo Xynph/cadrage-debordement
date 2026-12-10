@@ -12,6 +12,11 @@
 //  - consignes : le staff ajuste les consignes pendant les matchs que le manager dirige ;
 //  - courrier : Gabi répond au courrier courant (jamais la presse, une promesse, une dépense, un contrat ou un transfert) ;
 //  - contractsStaff : contrats du staff séparés de ceux des joueurs (absente = comme `contracts`).
+// Recrutement (volet 3), une fois par semaine à la clôture (`recrutement`, avant le courrier) ; aucune indemnité n'est
+// dépensée, aucune vente n'est acceptée, personne n'est recruté ni promu :
+//  - offres : le staff refuse les offres trop basses pour mes joueurs, les autres restent au manager ;
+//  - ventes : il propose aux autres clubs des joueurs d'au moins 24 ans, quatrième choix ou plus à leur poste ;
+//  - prets : il prête un jeune (23 ans au plus) qui sera titulaire ailleurs, le club d'accueil payant 80 % du salaire.
 // Qui s'en charge (d.qui.<tâche> = identifiant du membre, commande `responsabilite {key:'qui:<tâche>'}`) : sans choix,
 // rien ne change ; avec un choix, le niveau de ce membre pèse sur la décision. Parti ou en fin de contrat : ignoré.
 const files=Object.freeze([]),commands=Object.freeze(['responsabilite']);
@@ -22,9 +27,13 @@ function factory(){
  const FONCTIONS=Object.freeze({officiels:TERRAIN,feuille:TERRAIN,consignes:TERRAIN,individuel:TERRAIN,
   seances:[...TERRAIN,'fitnessLead','conditioning'],training:['fitnessLead','conditioning'],
   charges:['physio','rehab','doctor','fitnessLead','conditioning'],
-  briefing:[...TERRAIN,'analyst'],billets:['teamManager','equipment']});
+  briefing:[...TERRAIN,'analyst'],billets:['teamManager','equipment'],offres:['scout'],ventes:['scout'],prets:['scout','formation']});
  const TACHES=Object.freeze(Object.keys(FONCTIONS));
- const INTERRUPTEURS=Object.freeze(['seances','charges','individuel','doublon','ete','jeunes','consignes','courrier']);
+ const INTERRUPTEURS=Object.freeze(['seances','charges','individuel','doublon','ete','jeunes','consignes','courrier','offres','ventes','prets']);
+ const RECRUTEMENT=Object.freeze(['offres','ventes','prets']);
+ // valeur : sous la valeur du joueur ; tout : en plus, toute approche pour un joueur que je n'ai pas proposé.
+ const CONSIGNES_OFFRES=Object.freeze(['valeur','tout']);
+ const PRETS_PAR_SAISON=3,VENTES_PROPOSEES=3;
  const CONSIGNES=Object.freeze(['equilibre','econome','jeunes']);
  const COURRIER=Object.freeze(['moral_groupe','promesse_tenue','recrue','supporters_derby','anniversaire','jalon','jalon_carriere','serie','meteo','plan_adverse','tour_championnats']);
  // Ces courriers changent le travail ou les soins : Gabi n'y répond que si la tâche correspondante est confiée aussi.
@@ -146,9 +155,93 @@ function factory(){
   return true;
  }
 
+ // ------------------------------------------------------------------ recrutement (une fois par semaine)
+ // Nombre de joueurs de l'effectif meilleurs que lui à son poste (0 = le premier choix).
+ const rang=(s,p)=>s.clubs[s.club].players.filter(x=>x.id!==p.id&&x.pos===p.pos&&niveauMatch(x)>niveauMatch(p)).length;
+ const feuille=s=>new Set([...(s.lineup||[]),...(s.reserves||[])]);
+ const parNiveau=liste=>[...liste].sort((a,b)=>niveauMatch(a)-niveauMatch(b)||String(a.id).localeCompare(String(b.id)));
+ function offres(s,d){
+  if(!confie(s,'offres')||typeof venteRepondre!=='function')return;
+  const qui=acteur('offres'),tout=d.offresConsigne==='tout';
+  for(const o of [...(s.economy.offers||[])]){
+   const p=s.clubs[s.club].players.find(x=>x.id===o.playerId),buyer=s.clubs[o.buyer];
+   // Une offre que le manager a déjà discutée (« demander plus ») reste la sienne.
+   if(!p||!buyer||o.countered||o.expires<s.economy.week)continue;
+   const approche=!!o.spontaneous;
+   let seuil=transferValue(p)*(!approche?.9:rang(s,p)<2?1.2:1);
+   if(qui&&trompe(qui,o.id))seuil*=.85;
+   if(!(tout&&approche)&&o.fee>=seuil)continue;
+   const reponse={offerId:o.id,action:'decline'},fee=o.fee;
+   try{typeof affairesVenteReponse==='function'?affairesVenteReponse(reponse,()=>venteRepondre(reponse)):venteRepondre(reponse);}catch(e){continue;}
+   transferEvent('Le staff a refusé l’offre de '+buyer.name+' pour '+p.name+' ('+venteEuros(fee)+').');
+  }
+ }
+ // Retire de la vente un joueur proposé par le staff ; avec une offre en attente, il reste proposé : la retirer la perdrait.
+ const retirer=(s,id)=>{
+  if(!s.economy?.listings?.[id]||!s.clubs[s.club].players.some(p=>p.id===id))return true;
+  if((s.economy.offers||[]).some(o=>o.playerId===id&&!o.spontaneous))return false;
+  venteListe({playerId:id,listed:false});return true;
+ };
+ // d.ventesStaff : joueurs proposés par le staff. Retiré par le manager, il n'est pas reproposé.
+ function ventes(s,d){
+  if(!confie(s,'ventes')||typeof venteListe!=='function')return;
+  const qui=acteur('ventes'),listes=s.economy.listings,effectif=s.clubs[s.club].players,titulaires=feuille(s),memo=[];
+  for(const id of d.ventesStaff||[]){
+   const p=effectif.find(x=>x.id===id);
+   if(!p)continue;
+   if(!titulaires.has(id)&&rang(s,p)>=2)memo.push(id);
+   else if(!retirer(s,id))memo.push(id);
+  }
+  let proposes=memo.filter(id=>listes[id]).length;
+  for(const p of parNiveau(effectif)){
+   if(proposes>=VENTES_PROPOSEES)break;
+   if(memo.includes(p.id)||listes[p.id]||titulaires.has(p.id)||p.injury>0||!(p.age>=24)||!(p.contractEnd>s.season))continue;
+   if(rang(s,p)<(qui&&trompe(qui,p.id)?2:3)||venteRaisonListe(p)||venteGarde(p))continue;
+   venteListe({playerId:p.id,listed:true});memo.push(p.id);proposes++;
+   transferEvent('Le staff propose '+p.name+' aux autres clubs.');
+  }
+  if(memo.length)d.ventesStaff=memo;else delete d.ventesStaff;
+ }
+ // « Moi » : les joueurs proposés par le staff sont retirés de la liste, sauf ceux qui ont une offre à trancher.
+ function rendreVentes(s,d){
+  if(typeof venteListe==='function')for(const id of d.ventesStaff||[])retirer(s,id);
+  delete d.ventesStaff;
+ }
+ // Un prêt par semaine au plus. d.pretsStaff : ceux de la saison, pour le plafond.
+ function prets(s,d){
+  if(!confie(s,'prets')||typeof venteJour!=='function')return;
+  const domaine=nativeSystems.domain('pretsPros'),jour=venteJour();
+  if(!jour||!domaine.ouvert(s))return;
+  const st=domaine.courant(s),deja=st.prets.filter(l=>l.saison===s.season&&d.pretsStaff?.includes(l.joueur)).map(l=>l.joueur);
+  if(deja.length>=PRETS_PAR_SAISON)return;
+  const qui=acteur('prets'),titulaires=feuille(s),ordre=['elite','accession','nationale'];
+  const accueils=s.clubs.filter(c=>c.id!==s.club&&domaine.REGLES.destinations.includes(domaine.division(s,c.id)));
+  for(const p of parNiveau(s.clubs[s.club].players).reverse()){
+   if(!(p.age<=23)||titulaires.has(p.id)||s.economy.listings[p.id]||rang(s,p)<2||!domaine.eligible(s,st,p)||venteGarde(p))continue;
+   // Titulaire seulement : c'est la plus petite part de salaire gardée.
+   const ouverts=accueils.filter(c=>{const x=domaine.destination(s,st,p,c,jour);return !x.blocage&&x.temps==='titulaire';})
+    .sort((a,b)=>ordre.indexOf(domaine.division(s,a.id))-ordre.indexOf(domaine.division(s,b.id))||a.id-b.id);
+   if(!ouverts.length)continue;
+   // Un responsable moins bon se contente du niveau le plus bas.
+   const club=qui&&trompe(qui,p.id)?ouverts[ouverts.length-1]:ouverts[0];
+   try{domaine.conclure(s,p.id,club.id,jour);}catch(e){continue;}
+   d.pretsStaff=[...deja,p.id];
+   transferEvent('Le staff prête '+p.name+' à '+club.name+'.');
+   return;
+  }
+ }
+ function recrutement(){
+  const s=state(),d=delegation(s);
+  if(!libre(s)||!s.worldMode||!s.economy||!RECRUTEMENT.some(k=>confie(s,k)))return false;
+  if(d.recrutementSemaine===s.economy.week)return false;
+  d.recrutementSemaine=s.economy.week;
+  offres(s,d);ventes(s,d);prets(s,d);
+  return true;
+ }
+
  // ------------------------------------------------------------------ « Tout reprendre »
  function reprendre(s,d){
-  rendreCharges(s,d);
+  rendreCharges(s,d);rendreVentes(s,d);
   for(const key of INTERRUPTEURS)delete d[key];
   delete d.qui;
   d.training=false;
@@ -175,11 +268,14 @@ function factory(){
    if(d.qui&&!Object.keys(d.qui).length)delete d.qui;
    if(tache==='individuel'&&confie(s,'individuel')&&libre(s))individuel(s,true);
   }
+  else if(key==='consigneOffres'){check(CONSIGNES_OFFRES.includes(value),'Consigne indisponible.');d.offresConsigne=value;}
   else if(key==='consigne'){check(contrats()&&CONSIGNES.includes(value),'Consigne indisponible.');d.contractsPolicy=value;}
   else{
    check(typeof value==='boolean','Réglage invalide.');
    if(INTERRUPTEURS.includes(key)){
-    if(value)d[key]=true;else{delete d[key];if(key==='charges')rendreCharges(s,d);}
+    if(value)d[key]=true;else{delete d[key];if(key==='charges')rendreCharges(s,d);if(key==='ventes')rendreVentes(s,d);}
+    // Le recrutement commence à la prochaine clôture de semaine, jamais au clic.
+    if(value&&RECRUTEMENT.includes(key)&&s.economy)d.recrutementSemaine=s.economy.week;
     // Les deux tâches qui arrêtent « Continuer » : traitées tout de suite si elles attendent.
     if(value&&libre(s)){if(key==='doublon')doublon(s);if(key==='ete')ete(s);}
    }else if(key==='contratsJoueurs'){
@@ -197,10 +293,13 @@ function factory(){
   if(!d)return {available:false};
   const juges=typeof staffJudges==='function'?Object.values(staffJudges(s.club)).sort((a,b)=>b.level-a.level||String(a.id).localeCompare(String(b.id))):[];
   const dir=contrats()?dsContratsDirecteur():null;
+  const marche=!!s.worldMode&&typeof venteListe==='function';
   return {available:true,
    valeurs:Object.fromEntries(INTERRUPTEURS.map(key=>[key,d[key]===true])),
    disponibles:{doublon:!!s.worldMode&&typeof nativeSemaineDoublon!=='undefined'&&nativeSemaineDoublon===true&&s.national?.role?.club!==false,
-    ete:!!s.reprise,jeunes:s.academyGroupPolicy===3},
+    ete:!!s.reprise,jeunes:s.academyGroupPolicy===3,
+    offres:marche,ventes:marche,prets:marche&&nativeSystems.domain('pretsPros').ouvert(s)},
+   consigneOffres:CONSIGNES_OFFRES.includes(d.offresConsigne)?d.offresConsigne:'valeur',
    contrats:dir?{joueurs:d.contracts!==false,staff:contratsStaff(d),consigne:CONSIGNES.includes(d.contractsPolicy)?d.contractsPolicy:'equilibre',directeur:{name:dir.nom,level:dir.evaluation}}:null,
    qui:Object.fromEntries(TACHES.map(t=>[t,choisi(s,t)?.id??null])),
    candidats:Object.fromEntries(TACHES.map(t=>[t,candidats(s,t).map(p=>p.id)])),
@@ -213,6 +312,9 @@ function factory(){
   const memo=d.chargesStaff;
   const qui=d.qui;
   check(qui===undefined||!!qui&&typeof qui==='object'&&!Array.isArray(qui)&&Object.entries(qui).every(([t,id])=>TACHES.includes(t)&&typeof id==='string'&&id.length<=200),'Responsable du staff invalide.');
+  check(d.offresConsigne===undefined||CONSIGNES_OFFRES.includes(d.offresConsigne),'Consigne des offres invalide.');
+  check(d.recrutementSemaine===undefined||Number.isInteger(d.recrutementSemaine),'Semaine de recrutement invalide.');
+  for(const liste of [d.ventesStaff,d.pretsStaff])check(liste===undefined||Array.isArray(liste)&&liste.length<=200&&liste.every(x=>typeof x==='string'&&x.length<=200),'Joueurs suivis par le staff invalides.');
   const travaux=d.individuelStaff;
   check(travaux===undefined||!!travaux&&typeof travaux==='object'&&!Array.isArray(travaux)&&Object.values(travaux).every(x=>typeof x==='string'&&x.length<=60),'Travaux posés par le staff invalides.');
   check(memo===undefined||!!memo&&typeof memo==='object'&&!Array.isArray(memo)&&Object.values(memo).every(x=>Array.isArray(x)&&x.length===2&&x.every(plan=>PLANS.includes(plan))),'Charges réglées par le staff invalides.');
@@ -263,7 +365,7 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,observe};
+ return {project,validate,execute,installHooks,observe,recrutement};
 }
 // La politique des capacités du staff est recomposée dans la fabrique sérialisée (même procédé que staff-services.cjs).
 const serializedFactory=Function('return ('+factory.toString().replace('function staffCompletionPolicy(){return null;}',require('./staff-completion.cjs').factory.toString())+')')();
