@@ -144,10 +144,10 @@ func _row(player:Dictionary,index:int) -> void:
 			"autres":
 				var autres := D.text(row,x,base,secondary_caption(player),18,C.MUTED,600,l,HORIZONTAL_ALIGNMENT_LEFT,true)
 				autres.name = "RosterSecondaryPositions"
-				autres.mouse_filter = Control.MOUSE_FILTER_PASS
-				autres.tooltip_text = secondary_tooltip(player,app.model)
-				autres.accessibility_name = "Autres postes · "+autres.tooltip_text.replace("\n"," ; ")
-				row.accessibility_name += " · autres postes " + autres.tooltip_text.replace("\n"," ; ")
+				# Pas de bulle ici : le poste principal garde la sienne, qui les détaille.
+				var detail := secondary_tooltip(player,app.model).replace("\n"," ; ")
+				autres.accessibility_name = "Autres postes · " + detail
+				row.accessibility_name += " · autres postes " + detail
 			"niveau":
 				# Notation façon FM (planche 24/11) : lettre du staff, relative à notre effectif.
 				var note_n := Notation.resume(app.model,player,true)

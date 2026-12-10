@@ -127,6 +127,7 @@ func run() -> void:
 	await settle()
 	var origine := colonnes_effectif()
 	check(fichier().is_empty(), "Aucune vue enregistrée au départ")
+	check(origine.find("autres") == origine.find("poste") + 1, "Origine : autres postes à droite du poste")
 	check(origine.find("niveau") < origine.find("age"), "Origine : Niveau avant Âge")
 	var tri_avant := [app.management_ui.roster.sort, app.management_ui.roster.descending]
 	await glisser("Sort_Âge", "Sort_Niveau")
@@ -151,6 +152,8 @@ func run() -> void:
 	await cliquer("ColonnesTuile_salaire")
 	check("salaire" in colonnes_effectif(), "Salaire ajouté")
 	check(noeud("RosterSalary") != null, "Les lignes montrent le salaire")
+	await cliquer("ColonnesTuile_autres")
+	check("autres" not in colonnes_effectif(), "Autres postes retiré")
 	await cliquer("ColonnesTuile_autres")
 	var avec_autres := colonnes_effectif()
 	check(avec_autres.find("autres") == avec_autres.find("poste") + 1, "Autres postes juste à côté du poste : " + str(avec_autres))
