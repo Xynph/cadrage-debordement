@@ -43,8 +43,8 @@ const LIGNE_L := DROITE_L - 48.0
 const Y_ENTETE := 70.0
 const Y_LISTE := 120.0
 const H_PIED := 78.0
-## Colonnes [clé de tri, en-tête, x] (x dans la ligne).
-const COLONNES := [["nom", "Joueur", 66], ["club", "Club", 372], ["age", "Âge", 640], ["niveau", "Niv.", 696], ["potentiel", "Pot.", 756], ["fee", "Indemnité", 830], ["salary", "Salaire", 976], ["fin", "Fin", 1180]]
+## Colonnes [clé de tri, en-tête, x] (x dans la ligne ; « Indemnité » : x = bord droit, comme les montants).
+const COLONNES := [["nom", "Joueur", 66], ["club", "Club", 372], ["age", "Âge", 640], ["niveau", "Niv.", 699], ["potentiel", "Pot.", 750], ["fee", "Indemnité", 962], ["salary", "Salaire", 986], ["fin", "Fin", 1156]]
 ## Nos postes : [mot, clé, débuts du poste chez les autres clubs (le moteur donne parfois la seule famille), nos numéros].
 ## Le Numéro 8 compte en 3e ligne ; minimum : deux joueurs aptes par maillot (seuil de « Équilibre par poste »).
 const GROUPES := [["Piliers", "Pilier", ["Pilier"], [1, 3]], ["Talonneurs", "Talonneur", ["Talonneur"], [2]],
@@ -239,10 +239,8 @@ static func _entete_page(app: Control, titre: Label, e: Dictionary) -> void:
 	var page := titre.get_parent() as Control
 	if page == null: return
 	var g := groupe(str(e.famille))
-	var n := candidats(app).filter(func(p: Variant) -> bool: return p is Dictionary and dans_groupe(p, str(e.famille)) and _age_ok(p, e)).size()
 	var x := Charte.TITRE_FICHE.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density + 26.0
-	var mot := ("Joueurs suivis" if str(e.vue) == "suivis" else str(g[0]) if not g.is_empty() else "") + ("" if str(e.vue) == "suivis" else " · %s joueur%s" % [_milliers(n), "s" if n > 1 else ""])
-	T.texte(page, x, 96, mot, Charte.IVOIRE_2, 22, 420).name = "InterclubSousTitre"
+	T.texte(page, x, 96, sous_titre(app), Charte.IVOIRE_2, 22, 420).name = "InterclubSousTitre"
 	var droite := LARGEUR
 	var ouvertes := T.affaires(app).filter(func(a: Variant) -> bool: return a is Dictionary and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"]).size()
 	var n_suivis := suivis(app).filter(func(id: String) -> bool: return not candidat(app, id).is_empty()).size()
@@ -261,6 +259,32 @@ static func _entete_page(app: Control, titre: Label, e: Dictionary) -> void:
 		var b := Kit.lien(page, Rect2(droite, 70, 0, 38), str(lien[0]), lien[2], str(lien[1]), 20, true)
 		C.style_bouton_lien(b, 20)
 		droite = b.position.x / C.density - 28.0
+
+## « Centres · 738 joueurs » ; « 12 joueurs » quand une recherche ou un club filtre tous les postes ; « Joueurs suivis ».
+static func sous_titre(app: Control) -> String:
+	var e := etat(app)
+	if str(e.vue) == "suivis": return "Joueurs suivis"
+	suivis_cache = suivis(app)
+	var n := candidats(app).filter(func(p: Variant) -> bool: return p is Dictionary and _garde(p, e)).size()
+	var compte := "%s joueur%s" % [_milliers(n), "s" if n > 1 else ""]
+	var g := groupe(str(e.famille))
+	return compte if large(e) or g.is_empty() else "%s · %s" % [str(g[0]), compte]
+
+## Frappe dans la recherche : sous-titre, titre du panneau et poste marqué à gauche suivent sans refaire la page.
+static func _suivre_la_recherche(app: Control, racine: Control) -> void:
+	var e := etat(app)
+	var sous := app.root_content.find_child("InterclubSousTitre", true, false) as Label
+	if sous != null: sous.text = sous_titre(app)
+	var poste := racine.find_child("InterclubPosteChoisi", true, false) as Control
+	if poste != null: poste.visible = not large(e)
+	for g: Array in GROUPES:
+		var fond := racine.find_child("InterclubPoste_" + str(g[1]).validate_node_name(), true, false) as Panel
+		if fond == null: continue
+		var choisi := not large(e) and str(e.famille) == str(g[1])
+		fond.set_meta("choisi", choisi)
+		var style := (fond.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+		style.bg_color = Charte.PANNEAU_3 if choisi else Color.TRANSPARENT
+		fond.add_theme_stylebox_override("panel", style)
 
 ## Période des transferts dans le bandeau du budget : ouverte (vert) ou fermée (orange), la date en infobulle. Pas de
 ## compte des jours : le moteur ne le donne pas.
@@ -311,12 +335,6 @@ static func _milliers(valeur: int) -> String:
 		chiffres = chiffres.left(chiffres.length() - 3)
 	return ("-" if valeur < 0 else "") + chiffres + sortie
 
-## Nom de club tenant dans `largeur` (unités) à la taille `taille` : mots entiers retirés depuis la fin, jamais un mot coupé.
-static func nom_club_court(nom: String, largeur: float, taille: int) -> String:
-	var mots := nom.split(" ", false)
-	while mots.size() > 1 and Kit.largeur(" ".join(mots), taille) > largeur: mots.remove_at(mots.size() - 1)
-	return " ".join(mots)
-
 static func _pastille_filtre(app: Control, racine: Control, x: float, y: float, mot: String, actif: bool, id: String, action: Callable, forme: String = "") -> float:
 	var largeur := T.pastille(racine, x, y, mot, Charte.IVOIRE if actif else Charte.IVOIRE_3, forme if not forme.is_empty() else ("check" if actif else ""), id, func():
 		action.call()
@@ -347,7 +365,9 @@ static func _panneau(app: Control, racine: Control, e: Dictionary) -> void:
 	elif str(e.vue) == "suivis":
 		x += _pastille_filtre(app, panneau, x, 20, "Joueurs suivis  ×", true, "InterclubFiltreSuivis", func(): e.vue = "poste", "star") + 12
 	elif not g.is_empty():
-		Kit.titre(panneau, x, 50, str(g[0]), 30, 600).name = "InterclubPosteChoisi"
+		var poste := Kit.titre(panneau, x, 50, str(g[0]), 30, 600)
+		poste.name = "InterclubPosteChoisi"
+		poste.visible = not large(e)
 	var recherche := LineEdit.new()
 	recherche.name = "InterclubSearch"
 	recherche.placeholder_text = "Nom, club"
@@ -365,7 +385,8 @@ static func _panneau(app: Control, racine: Control, e: Dictionary) -> void:
 	recherche.text_changed.connect(func(valeur: String):
 		e.nom = valeur
 		e.limite = PAR_LOT
-		_lignes(app, racine))
+		_lignes(app, racine)
+		_suivre_la_recherche(app, racine))
 	_entete(app, panneau)
 	var defile := ScrollContainer.new()
 	defile.name = "InterclubRows"
@@ -390,7 +411,9 @@ static func _entete(app: Control, panneau: Control) -> void:
 		var cle := str(col[0])
 		var x := float(col[2])
 		var fleche := (" ▼" if bool(e.desc) else " ▲") if str(e.tri) == cle else ""
-		var lien := Kit.lien(bande, Rect2(x - 6, maxf(0.0, (42.0 - C.reach(36.0)) / 2.0), Kit.largeur(str(col[1]).to_upper() + fleche, 18) + 16, maxf(36.0, C.reach(36.0))), str(col[1]).to_upper() + fleche, func():
+		var large_mot := Kit.largeur(str(col[1]).to_upper() + fleche, 18)
+		if cle == "fee": x -= large_mot + 4.0
+		var lien := Kit.lien(bande, Rect2(x - 6, maxf(0.0, (42.0 - C.reach(36.0)) / 2.0), large_mot + 16, maxf(36.0, C.reach(36.0))), str(col[1]).to_upper() + fleche, func():
 			if str(e.tri) == cle: e.desc = not bool(e.desc)
 			else:
 				e.tri = cle
@@ -594,6 +617,13 @@ static func _bande(app: Control, racine: Control, contenu: Control, y: float, cl
 	plus.accessibility_name = "%s · %d" % [str(SECTIONS[cle][0]), liste_section.size()]
 	return y + 76.0
 
+## Offre possible : le moteur l'accepte, et la clause qui seule libère le joueur tient dans le disponible (le moteur juge
+## le budget sur l'indemnité demandée, plus basse que la clause).
+static func offre_possible(app: Control, p: Dictionary) -> bool:
+	if not p.get("available", false): return false
+	var budget := Budget.data(app.model)
+	return budget.is_empty() or not p.get("clauseRequise", false) or int(p.get("clause", 0)) <= int(budget.get("disponible", 0))
+
 static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang: int, budget: Dictionary, suivi: bool) -> void:
 	var id := str(p.get("id", ""))
 	var cle := id.validate_node_name()
@@ -617,24 +647,35 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	T.ecusson(app, ligne, Rect2(372, 14, 30, 30), p.get("clubId"), str(p.get("club", "")))
 	var club_id: Variant = p.get("clubId")
 	var nom_club := str(p.get("club", ""))
-	var court := nom_club_court(nom_club, 208.0, 19)
-	var lien_club := Kit.lien(ligne, Rect2(410, 9, 222, 40), court, func(): T.ouvrir_club(app, club_id), "InterclubClub_" + cle, 19)
-	if court != nom_club: lien_club.tooltip_text = nom_club
+	var long := Kit.largeur(nom_club, 19) > 208.0
+	var lien_club := Kit.lien(ligne, Rect2(410, 2 if long else 9, 222, 54 if long else 40), nom_club, func(): T.ouvrir_club(app, club_id), "InterclubClub_" + cle, 16 if long else 19)
 	lien_club.accessibility_name = nom_club
 	lien_club.clip_text = true
-	lien_club.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if long:
+		# Sans marges : deux lignes tiennent dans la rangée, même à 1280.
+		for etat_bouton: String in ["normal", "hover", "pressed", "focus"]:
+			var style := lien_club.get_theme_stylebox(etat_bouton).duplicate() as StyleBox
+			style.content_margin_top = 0
+			style.content_margin_bottom = 0
+			style.content_margin_left = 0
+			style.content_margin_right = 0
+			lien_club.add_theme_stylebox_override(etat_bouton, style)
+		lien_club.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lien_club.add_theme_constant_override("line_spacing", -3)
+		D.place(lien_club, Rect2(416, 0, 216, 58))
+	else: lien_club.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	lien_club.add_theme_color_override("font_color", Charte.IVOIRE)
 	T.texte(ligne, 640, 37, G.n(p.get("age", "—")), Charte.IVOIRE, 19, 50)
 	var niveau := _lettre_niveau(app, p)
-	Staff.pastille_note(ligne, 696, 29, niveau, 32, "InterclubNiveau_" + cle)
-	Staff.pastille(ligne, 756, 29, _potentiel(app, p), 32, "InterclubPotentiel_" + cle)
+	Staff.pastille_note(ligne, 699, 29, niveau, 32, "InterclubNiveau_" + cle)
+	Staff.pastille(ligne, 750, 29, _potentiel(app, p), 32, "InterclubPotentiel_" + cle)
 	# Indemnité : vert dans le budget, rouge au-delà ; la clause libératoire seule libère un joueur « non vendable ».
 	var montant := int(_valeur_tri(p, "fee"))
 	var hors := not budget.is_empty() and montant > int(budget.get("disponible", 0))
-	T.chiffre(ligne, 960, 40, G.euros(montant), Pieces.ROUGE if hors else Pieces.VERT, 24, 160, HORIZONTAL_ALIGNMENT_RIGHT).name = "InterclubIndemnite_" + cle
-	T.texte(ligne, 976, 37, G.salary(p.get("salary", 0)), Charte.IVOIRE_2, 18, 200).name = "InterclubSalaire_" + cle
+	T.chiffre(ligne, 962, 40, G.euros(montant), Pieces.ROUGE if hors else Pieces.VERT, 24, 150, HORIZONTAL_ALIGNMENT_RIGHT).name = "InterclubIndemnite_" + cle
+	T.texte(ligne, 986, 37, G.salary(p.get("salary", 0)), Charte.IVOIRE_2, 18, 170).name = "InterclubSalaire_" + cle
 	var pre_fin := p.get("preContract") is Dictionary
-	T.texte(ligne, 1180, 37, G.contract_year(p.get("contractEnd", 0)), Pieces.ORANGE if pre_fin else Charte.IVOIRE_2, 18, 70, HORIZONTAL_ALIGNMENT_LEFT, 700)
+	T.texte(ligne, 1156, 37, G.contract_year(p.get("contractEnd", 0)), Pieces.ORANGE if pre_fin else Charte.IVOIRE_2, 18, 70, HORIZONTAL_ALIGNMENT_LEFT, 700).name = "InterclubFin_" + cle
 	# Actions à droite : comparer, suivre, « Faire une offre » (grisé quand le moteur refuse), puis l'état (pré-contrat,
 	# clause, indisponible) à sa gauche.
 	var x := LIGNE_L - 8.0
@@ -645,11 +686,11 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 		if app.waiting: return
 		T.envoyer(app, "interclub_follow", {"playerId": id, "follow": not suivi}))
 	bouton_suivi.set_meta("suivi", suivi)
-	var offre_large := 244.0 if C.dense() else 216.0
+	var offre_large := 224.0 if C.dense() else 216.0
 	x -= 10.0 + offre_large
 	var offre := T.action(ligne, Rect2(x, 2 if C.dense() else 7, offre_large, 54 if C.dense() else 44), "Faire une offre", "InterclubTransfertOffre", func(): T.approcher(app, id, {"kind": "interclub"}), true)
 	offre.set_meta("player_id", id)
-	offre.disabled = app.waiting or not p.get("available", false)
+	offre.disabled = app.waiting or not offre_possible(app, p)
 	if offre.disabled: offre.modulate.a = .4
 	_etat(app, ligne, p, cle, x - 10.0)
 
@@ -685,14 +726,14 @@ static func _etat(app: Control, ligne: Control, p: Dictionary, cle: String, droi
 	elif pre.get("available", false):
 		mot = "Pré-contrat"; couleur = Charte.CONFIANCE; forme = "calendar"; action = vue; genre = "precontrat"
 	elif not pre.is_empty() and T.jours_avant(app, pre.get("opens")) > 0:
-		# Pas encore ouvert (1er janvier) : bouton grisé qui dit la date.
-		# Petite fenêtre : la date seule (place de la colonne Fin).
-		mot = ("" if C.dense() else "Pré-contrat · ") + T.date_courte(pre.get("opens")); forme = "calendar"; genre = "fin"
+		# Pas encore ouvert (1er janvier) : bouton grisé avec la date seule (la section dit déjà « pré-contrat », et la place
+		# est celle de la colonne Fin).
+		mot = T.date_courte(pre.get("opens")); forme = "calendar"; genre = "fin"
 	elif not pre.is_empty():
 		mot = "Pré-contrat"; genre = "fin"; bulle = T.sans_mutations(str(pre.get("reason", "")))
 	elif p.get("clauseRequise", false) and not p.get("vedette", false):
 		mot = "Clause"; couleur = Pieces.ORANGE; genre = "clause"; bulle = T.sans_mutations(str(p.get("garde", "")))
-	elif not p.get("available", false):
+	elif not p.get("available", false) and not str(p.get("reason", "")).begins_with(Budget.REFUSAL):
 		mot = "Indisponible"; genre = "indisponible"; bulle = T.sans_mutations(str(p.get("reason", "")))
 	else:
 		# Demande au-delà de la marge salariale (offre encore possible plus bas) : avertissement sur la ligne.
