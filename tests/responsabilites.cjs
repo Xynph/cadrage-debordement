@@ -90,7 +90,7 @@ try {
   assert.deepEqual(vestiaire.filter(x => x.choice === 'sortie'), [], 'jamais une dépense');
 
   // La personne : sans choix, rien ne change ; avec un choix, son niveau pèse.
-  const A_QUI = ['officiels', 'feuille', 'consignes', 'individuel', 'seances', 'training', 'charges', 'medical', 'briefing', 'billets'];
+  const A_QUI = ['officiels', 'feuille', 'consignes', 'individuel', 'seances', 'training', 'charges', 'briefing', 'billets'];
   const staff = () => jeu.call('snapshot').clubLife.responsabilites;
   const membre = id => lire('S.staffCareer.people.flat().find(p=>p&&p.id===' + JSON.stringify(id) + ')');
   const choisir = (tache, id) => confier('qui:' + tache, id).clubLife.responsabilites;
@@ -128,8 +128,25 @@ try {
   r = staff();
   r = choisir('billets', dernier('billets'));
   assert.equal(billetterie().fans.ticketing.estimatedBy.name, membre(dernier('billets')).name);
+  assert.equal(r.candidats.medical, undefined, 'pas de menu pour les soins : le point médical reste au manager');
+  // Travail individuel : une autre personne reprend les travaux que le staff avait posés, jamais ceux du manager.
+  const travaux = () => lire('Object.fromEntries(S.clubs[29].players.map(p=>[p.id,p.dev?.specialization?.focus??null]))');
+  const travauxStaff = travaux();
+  r = choisir('individuel', dernier('individuel'));
+  const travauxFaible = travaux();
+  assert.notDeepEqual(travauxFaible, travauxStaff, 'un moins bon entraîneur change des travaux');
+  assert.equal(travauxFaible[choisi], 'stamina', 'le choix du manager reste');
+  r = choisir('individuel', '');
+  assert.deepEqual(travaux(), travauxStaff, 'retour au staff : les travaux conseillés');
+  // Séances : un moins bon adjoint laisse des semaines moins détaillées.
+  r = choisir('seances', dernier('seances'));
+  const brouillons = () => Array.from({ length: 30 }, (_, i) => lire('nativeResponsableBrouillon("semaine-' + i + '")')).filter(Boolean).length;
+  const faibles = brouillons();
+  assert.ok(faibles > 0 || membre(dernier('seances')).level >= 85, 'semaines moins détaillées : ' + faibles);
+  r = choisir('seances', r.candidats.seances[0]);
+  assert.ok(brouillons() <= faibles, 'le meilleur en laisse moins');
   // Consignes, matchs confiés et autres tâches : le choix est gardé.
-  for (const tache of ['officiels', 'consignes', 'individuel', 'seances', 'charges', 'medical', 'briefing']) r = choisir(tache, dernier(tache));
+  for (const tache of ['officiels', 'consignes', 'individuel', 'seances', 'charges', 'briefing']) r = choisir(tache, dernier(tache));
   const officiel = r.qui.officiels;
 
   // Consignes en direct : pendant un match que le manager dirige, le staff les ajuste.

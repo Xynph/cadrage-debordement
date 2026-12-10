@@ -21,7 +21,7 @@ function factory(){
  const TERRAIN=['assistant','forwards','backs','defence'];
  const FONCTIONS=Object.freeze({officiels:TERRAIN,feuille:TERRAIN,consignes:TERRAIN,individuel:TERRAIN,
   seances:[...TERRAIN,'fitnessLead','conditioning'],training:['fitnessLead','conditioning'],
-  charges:['physio','rehab','doctor','fitnessLead','conditioning'],medical:['doctor','physio','rehab'],
+  charges:['physio','rehab','doctor','fitnessLead','conditioning'],
   briefing:[...TERRAIN,'analyst'],billets:['teamManager','equipment']});
  const TACHES=Object.freeze(Object.keys(FONCTIONS));
  const INTERRUPTEURS=Object.freeze(['seances','charges','individuel','doublon','ete','jeunes','consignes','courrier']);
@@ -55,6 +55,10 @@ function factory(){
  const ecart=lv=>Math.max(-10,Math.min(10,Math.round((lv-65)/2)));
  const empreinte=x=>{let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
  const bref=p=>({id:p.id,level:p.level,name:p.name,roleLabel:p.roleLabel||null});
+ // Chance de se tromper d'un membre choisi : nulle au niveau 85, une fois sur trois vers 52. Aucun tirage.
+ const trompe=(p,cle,facteur=1)=>empreinte(p.id+'|'+cle)%100<Math.max(0,Math.min(90,(85-p.level)*facteur));
+ // Un adjoint choisi moins bon laisse certaines semaines sans le détail par camp (calendar-planning.cjs).
+ const brouillon=lundi=>{const p=acteur('seances');return !!p&&trompe(p,lundi,2);};
  let juge=null;
  const avec=(p,fn)=>{const avant=juge;if(p)juge=bref(p);try{return fn();}finally{juge=avant;}};
 
@@ -88,15 +92,20 @@ function factory(){
   }
   delete d.chargesStaff;
  }
- // Un entraîneur faible (niveau sous 60) se trompe de travail pour un joueur sur trois.
- function individuel(s){
-  const qui=acteur('individuel');
+ // d.individuelStaff : travail posé par le staff, par joueur. `revoir` (nouvelle personne) : il reprend ceux-là, jamais
+ // un travail que le manager a choisi ou changé.
+ function individuel(s,revoir=false){
+  const d=delegation(s),qui=acteur('individuel');
   for(const p of s.clubs[s.club].players){
-   if(p.dev?.specialization||p.lnrRatingsVersion===1&&typeof nativeInSeasonDevelopment==='undefined')continue;
+   if(p.lnrRatingsVersion===1&&typeof nativeInSeasonDevelopment==='undefined')continue;
+   const pose=p.dev?.specialization;
+   if(pose&&!(revoir&&d.individuelStaff?.[p.id]===pose.focus))continue;
    const options=developmentFocusOptions(p);
    let focus=developmentFocusRecommendation(p);
-   if(qui&&qui.level<60&&empreinte(qui.id+'|'+p.id)%3===0)focus=options.find(o=>o!==focus)||focus;
-   if(options.includes(focus))ensureSpecialization(p).focus=focus;
+   if(qui&&trompe(qui,p.id))focus=options.find(o=>o!==focus)||focus;
+   if(!options.includes(focus))continue;
+   ensureSpecialization(p).focus=focus;
+   (d.individuelStaff||(d.individuelStaff={}))[p.id]=focus;
   }
  }
 
@@ -163,6 +172,7 @@ function factory(){
    if(value){check(candidats(s,tache).some(p=>p.id===value),'Ce membre ne peut pas s’en charger.');(d.qui||(d.qui={}))[tache]=value;}
    else if(d.qui)delete d.qui[tache];
    if(d.qui&&!Object.keys(d.qui).length)delete d.qui;
+   if(tache==='individuel'&&confie(s,'individuel')&&libre(s))individuel(s,true);
   }
   else if(key==='consigne'){check(contrats()&&CONSIGNES.includes(value),'Consigne indisponible.');d.contractsPolicy=value;}
   else{
@@ -202,6 +212,8 @@ function factory(){
   const memo=d.chargesStaff;
   const qui=d.qui;
   check(qui===undefined||!!qui&&typeof qui==='object'&&!Array.isArray(qui)&&Object.entries(qui).every(([t,id])=>TACHES.includes(t)&&typeof id==='string'&&id.length<=200),'Responsable du staff invalide.');
+  const travaux=d.individuelStaff;
+  check(travaux===undefined||!!travaux&&typeof travaux==='object'&&!Array.isArray(travaux)&&Object.values(travaux).every(x=>typeof x==='string'&&x.length<=60),'Travaux posés par le staff invalides.');
   check(memo===undefined||!!memo&&typeof memo==='object'&&!Array.isArray(memo)&&Object.values(memo).every(x=>Array.isArray(x)&&x.length===2&&x.every(plan=>PLANS.includes(plan))),'Charges réglées par le staff invalides.');
   return true;
  }
@@ -210,6 +222,7 @@ function factory(){
   installe=true;
   globalThis.nativeResponsableNiveau=niveau;
   globalThis.nativeResponsableActeur=acteur;
+  globalThis.nativeResponsableBrouillon=brouillon;
   if(typeof staffJudges==='function'){
    const juges=staffJudges;
    staffJudges=function(clubId){return juge&&clubId===S.club?{avants:juge,arrieres:juge}:juges.apply(this,arguments);};
