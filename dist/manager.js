@@ -25,7 +25,7 @@ function reglerFeuille(mode){
  S.manager.delegation.lineup=mode==='staff';
 }
 function setDelegation(key,value){
- if(S.live||!['training','lineup'].includes(key))return;
+ if(S.live&&!(S.live.finished&&S.worldMode?.resultConfirmed===true)||!['training','lineup'].includes(key))return;
  if(key==='lineup'&&feuilleMode()!=='historique'){
   if(value||feuilleMode()==='staff')reglerFeuille(value?'staff':'manuel');
  }else S.manager.delegation[key]=!!value;

@@ -175,6 +175,23 @@ try {
   jeu.call('delegate', {});
   assert.equal(lire('S.live?.staffJudges?.[S.live.userSide]?.avants?.id??null'), officiel, 'son jugement pour les changements');
 
+  // Résultat validé, journée pas encore close : chaque réglage de l'onglet répond.
+  m = jeu.call('snapshot');
+  if (scene()) m = jeu.call('match_talk_continue', { key: scene().key, phase: scene().phase, skip: true });
+  assert.equal(etat().live.finished, true);
+  if (!etat().worldMode.resultConfirmed) m = jeu.call('finish_round');
+  if (scene()) m = jeu.call('match_talk_continue', { key: scene().key, phase: scene().phase, skip: true });
+  assert.ok(etat().live && etat().worldMode.resultConfirmed, 'match gardé après validation');
+  confier('consignes', false);
+  confier('consignes');
+  const contexte = () => jeu.call('snapshot').clubLife.clubSupport.context;
+  for (const key of ['medical', 'briefing']) for (const enabled of [true, false]) jeu.call('support_delegate', { context: contexte(), key, enabled });
+  for (const enabled of [false, true]) jeu.call('set_delegation', { key: 'training', enabled });
+  for (const mode of ['staff', 'vides', 'manuel']) jeu.call('set_delegation', { key: 'feuille', mode });
+  assert.equal(etat().manager.delegation.feuille, 'manuel');
+  for (const demander of [true, false]) jeu.call('finisseurs_plan', { demander });
+  for (const delegue of [false, true]) jeu.call('club_ticket_delegate', { delegue, context: jeu.call('snapshot').clubLife.clubStrategy.context });
+
   // Tout reprendre : plus rien n'est confié.
   jeu.bridge.close();
   jeu = ouvrir({ dataDir, journal: true, testVm: true });

@@ -12,6 +12,7 @@ const ClubMail = preload("res://ui/club_mail.gd")
 const Link = preload("res://ui/entity_link.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const Messages = preload("res://ui/immersive08/reception_messages.gd")
+const PortraitGabi = preload("res://guide/coach_portrait.gd")
 
 const Tableau = preload("res://ui/immersive08/reception_tableau.gd")
 
@@ -40,8 +41,19 @@ static func staff_expediteur(app: Control, message: Dictionary) -> Dictionary:
 				if (famille[1] as Array).any(func(mot: String) -> bool: return role.contains(mot)): return member
 	return {}
 
-## Visage de l'expéditeur : joueur ou membre du staff identifié, sinon pictogramme du service dans sa couleur.
+## Visage de l'expéditeur : Gabi (son image), joueur ou membre du staff identifié, sinon pictogramme du service.
 static func visage_expediteur(parent: Control, app: Control, message: Dictionary, zone: Rect2) -> Control:
+	# « Gabi, ton adjoint » : jamais la photo de l'entraîneur adjoint du club.
+	if Canvas._sender(app, message).begins_with("Gabi,"):
+		var rond := D.rect(parent, zone, C.Charte.PANNEAU_3, ceili(zone.size.x / 2.0))
+		rond.name = "InboxSenderFace"
+		rond.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+		var gabi := PortraitGabi.new()
+		gabi.framing = "visage"
+		rond.add_child(gabi)
+		D.place(gabi, Rect2(Vector2.ZERO, zone.size))
+		rond.set_meta("person_id", "gabi")
+		return rond
 	var personne := Canvas._sender_player(app, message)
 	if personne.is_empty(): personne = staff_expediteur(app, message)
 	if not personne.is_empty():
