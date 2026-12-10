@@ -22,6 +22,9 @@ after(() => { if (racine) fs.rmSync(racine, { recursive: true, force: true }); }
 
 const amicaux = jeu => A.lire(jeu, 'S.reprise.amicaux??null');
 const officiel = jeu => A.lire(jeu, '[S.history.length,S.clubs[S.club].points,S.clubs[S.club].played,S.morale-(S.contextualMatch?.receipts||[]).reduce((n,x)=>n+x.moraleDelta,0),S.trained,(S.pressInvitations?.entries||[]).length,S.clubs[S.club].players.map(p=>p.dev?.appearances??0)]');
+// Ce qu'un amical ne doit pas nourrir : bilans et distinctions de la saison, temps de jeu promis au contrat,
+// confrontations archivées, « Homme du match » annoncé.
+const saison = jeu => A.lire(jeu, '[S.matchNotes?.joueurs??{},S.matchNotes?.detail??{},S.matchNotes?.recompenses??[],S.matchNotes?.semaine?.notes??[],S.clubs[S.club].players.map(p=>p.tempsJeu??null),S.clubSheet?.duels??{},S.playerMatchHistory?.matches??[],S.news.filter(x=>x.startsWith("Homme du match")).length]');
 const continuer = (jeu, model) => jeu.brut('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'aucun', ignorer: A.ignorer } });
 function jusquAuMatch(jeu, model, date) {
   for (let i = 0; i < 60 && model.meta.calendarToday < date; i++) {
@@ -63,7 +66,7 @@ test('Amical joué : arrêt, rencontre du jour, direct, validation à part, jour
     assert.equal(refus.ok, false);
     assert.match(refus.error, /amical/u);
 
-    const avant = officiel(jeu);
+    const avant = officiel(jeu), bilans = saison(jeu);
     if (!model.selection.valid) model = jeu.call('auto_lineup');
     model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
     assert.equal(model.live ? model.meta.calendarToday : null, '2026-08-01', 'l’avant-saison continue');
@@ -86,6 +89,8 @@ test('Amical joué : arrêt, rencontre du jour, direct, validation à part, jour
     const r = amicaux(jeu).matchs[0].r;
     assert.ok(r && r.nous + r.eux > 0, 'résultat enregistré');
     assert.deepEqual(officiel(jeu), avant, 'ni résultat officiel, ni classement, ni moral, ni statistiques, ni presse');
+    assert.deepEqual(saison(jeu), bilans, 'ni statistiques de saison, ni temps de jeu promis, ni confrontations');
+    assert.equal(A.lire(jeu, 'S.matchNotes?.dernier?.comp??null'), 'amical', 'les notes de l’après-match restent lisibles');
     assert.ok(amicaux(jeu).joueurs.length >= 15);
     assert.ok(A.lire(jeu, 'S.news').some(x => x.startsWith('Match amical 1/3 : ')), 'courrier');
     assert.equal(model.meta.calendarCadence.matchReady, false);
@@ -106,6 +111,12 @@ test('Amical joué : arrêt, rencontre du jour, direct, validation à part, jour
     assert.deepEqual(officiel(jeu).slice(0, 3), veille.slice(0, 3));
     model = jeu.regler(jeu.call('advance_day', { fromDate: model.meta.calendarToday }));
     assert.equal(model.next?.competitionId === 'amical', false, 'le championnat reprend sa place');
+    // Match officiel joué et validé : il n'est plus annoncé comme prochain match.
+    const jour = '2026-09-05';
+    model = jusquAuMatch(jeu, model, jour);
+    assert.equal(model.next.date ?? jour, jour);
+    model = jouer(jeu, model);
+    assert.equal(model.next, null, 'le match joué n’est plus le prochain');
   } finally { jeu.bridge.close(); }
   // Sauvegarde relue : validée à l'identique.
   jeu = A.ouvrir(partie);

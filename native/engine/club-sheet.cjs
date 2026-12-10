@@ -543,7 +543,7 @@ function factory(){
  }
  function installHooks(){
   if(typeof recordDevelopmentMatch==='function'&&!recordDevelopmentMatch.__clubSheet){
-   const original=recordDevelopmentMatch,wrapped=function(l){try{if(l&&!l.developmentRecorded)enregistrer(l);}catch(e){}return original.apply(this,arguments);};
+   const original=recordDevelopmentMatch,wrapped=function(l){try{if(l&&!l.developmentRecorded&&l?.worldContext?.competitionId!=='amical')enregistrer(l);}catch(e){}return original.apply(this,arguments);};
    Object.assign(wrapped,original);wrapped.__clubSheet=true;recordDevelopmentMatch=wrapped;
   }
   if(typeof finishRound==='function'&&!finishRound.__clubSheet){

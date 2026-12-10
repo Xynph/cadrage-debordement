@@ -83,7 +83,7 @@ function factory(){
  }
  function installHooks(){
   if(typeof recordDevelopmentMatch!=='function'||recordDevelopmentMatch.__measuredPlayerHistory)return true;
-  const original=recordDevelopmentMatch,wrapped=function(l){const result=original.apply(this,arguments);capture(l);return result;};
+  const original=recordDevelopmentMatch,wrapped=function(l){const result=original.apply(this,arguments);if(l?.worldContext?.competitionId!=='amical')capture(l);return result;};
   Object.assign(wrapped,original);wrapped.__measuredPlayerHistory=true;recordDevelopmentMatch=wrapped;return true;
  }
  return {project,validate,execute,installHooks,capture};
