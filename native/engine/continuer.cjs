@@ -471,4 +471,4 @@ function plan(after, repriseDate = null, ignorer = []) {
   return candidates[0] || null;
 }
 
-module.exports = { plan, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };
+module.exports = { arrivee, plan, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };

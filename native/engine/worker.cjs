@@ -1944,8 +1944,11 @@ function createBridge(options={}){
       if(!eligible)throw Error('Avance de préparation indisponible cette semaine.');
       // Advance only while the newly reached week has no required invitation.
       for(let i=0;i<4&&run("S.phase!=='ended'&&!S.live&&!nextMatch()");i++){
+       // Règle du courrier (payload.courrier) : l’avance s’arrête aussi la semaine où un courrier arrive.
+       const avant=payload.courrier===true?advanceSignal():null;
        const requiresPress=run('finishRound();nativeSystems.domain("press").observeInvitation();nativeSystems.domain("press").requiresConference()');
        if(requiresPress)break;
+       if(avant&&continuer.arrivee(avant,advanceSignal())!==null)break;
       }
      }else if(command==='import'){
       if(typeof payload.text!=='string')throw Error('Texte JSON d’import requis.');

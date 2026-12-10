@@ -315,6 +315,8 @@ static func send_command(m: Control, command: String, payload: Dictionary, targe
 	# Courrier non lu ou à trancher : aucune avance du temps, quel que soit le chemin ; le courrier s'ouvre à la place.
 	if (command in ["advance_until_event", "advance_day", "preseason_advance", "next_season"] or SeasonPreparation.is_advance(command)) \
 			and (RegleCourrier.ouvrir_plus_ancien(m) or ActionObligatoire.ouvrir(m, m.model)): return false
+	# Les avances de préparation (jusqu'à 4 semaines) s'arrêtent aussi à l'arrivée d'un courrier.
+	if SeasonPreparation.is_advance(command) and RegleCourrier.active(): payload = payload.merged({"courrier": true})
 	if m.waiting:
 		if command == "tick": return false
 		# Chaque désignation doit parvenir au moteur dans l'ordre des clics.
@@ -367,7 +369,8 @@ static func send_command(m: Control, command: String, payload: Dictionary, targe
 	if command == CareerProgression.CONTINUE_COMMAND:
 		payload = m._continue_payload(str(payload.get("fromDate", "")))
 		m.continue_progress.begin(m._continue_context(), not m.user_preferences.data.reduced_motion)
-	else: m._present_command_wait(command)
+	# Match confié au staff : le premier panneau d'attente est déjà celui de la simulation, sans « coup d'envoi ».
+	else: m._present_command_wait("delegate" if command == "begin_match" and bool(payload.get("delegated", false)) else command)
 	m.bridge.send(command, payload)
 	return m.waiting
 

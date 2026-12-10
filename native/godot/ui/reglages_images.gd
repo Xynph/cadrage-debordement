@@ -271,13 +271,6 @@ static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, ma
 		(colonne as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 		zone.add_child(colonne)
 	var aide := "Les matchs, rendez-vous et décisions obligatoires arrêtent toujours « Continuer », comme les moments à savoir (veille et lendemain de match, rapport médical, fin de phase, mi-saison, marché, recruteur), parfois plusieurs fois le même jour."
-	var messages := _groupe(colonne, "ARRÊT SUR MESSAGES")
-	if cote_a_cote:
-		C.fill(messages)
-		zone.add_child(_filet_vertical(0))
-	_segments(messages, "PreferencesContinueMessages", ["Importants", "Tous", "Aucun"], ["importants", "tous", "aucun"], majs,
-		func() -> String: return str(profile.data.get("continue_messages", "importants")),
-		func(v: String): regler.call("continue_messages", v)).tooltip_text = aide
 	var blessures := _groupe(colonne, "ARRÊT SUR BLESSURES")
 	if cote_a_cote: C.fill(blessures)
 	_segments(blessures, "PreferencesContinueInjuries", ["Titulaires", "Tout l’effectif"], ["titulaires", "effectif"], majs,

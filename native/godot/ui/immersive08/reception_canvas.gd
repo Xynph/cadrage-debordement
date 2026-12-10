@@ -490,10 +490,10 @@ static func _tasks(app: Control) -> Array:
 	if not app.model.get("selection", {}).get("valid", false): tasks.append(["Compléter la feuille de match", "Composition"])
 	if not app.model.get("meta", {}).get("trained", false): tasks.append(["Organiser la charge de la semaine", "Entraînement"])
 	var contracts := P.contracts_ending(app.model)
-	if not contracts.is_empty(): tasks.append(["Examiner %s de contrat en fin de saison" % P.plural(contracts.size(), "échéance", "échéances"), "Effectif"])
-	if P.group(app.model).injured > 0: tasks.append(["Consulter les indisponibilités de l’effectif", "Effectif"])
+	if not contracts.is_empty(): tasks.append(["Examiner %s" % P.plural(contracts.size(), "fin de contrat", "fins de contrat"), "Effectif"])
+	if P.group(app.model).injured > 0: tasks.append(["Voir les indisponibilités", "Effectif"])
 	var reports: Array = app.model.get("decisions", {}).get("recruitment", {}).get("reports", [])
-	if not reports.is_empty(): tasks.append(["Consulter %s de recrutement" % P.plural(reports.size(), "rapport", "rapports"), "Recrutement"])
+	if not reports.is_empty(): tasks.append(["Lire %s" % P.plural(reports.size(), "rapport", "rapports"), "Recrutement"])
 	return tasks
 
 static func heading(row: Control, app: Control) -> Label:

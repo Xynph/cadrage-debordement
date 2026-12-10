@@ -66,14 +66,12 @@ func page_entiere(cas: String) -> void:
 			var b := nomme(nom)
 			verifier(b != null and b.get_global_rect().end.x <= float(root.size.x), cas + " : " + nom + " dans la fenêtre")
 
-## Son coupé : la bande Continuer reste seule sur sa rangée, ses deux réglages côte à côte et répartis (pas une bande à moitié vide).
+## Son coupé : la bande Continuer reste seule sur sa rangée, son réglage réparti (pas une bande à moitié vide).
 func continuer_rempli(cas: String) -> void:
 	var bande := nomme("ReglagesBandeContinuer")
-	var messages := nomme("PreferencesContinueMessages")
 	var blessures := nomme("PreferencesContinueInjuries")
-	if bande == null or messages == null or blessures == null or nomme("ReglagesBandeSon").is_visible_in_tree(): return
+	if bande == null or blessures == null or nomme("ReglagesBandeSon").is_visible_in_tree(): return
 	var cadre := bande.get_global_rect()
-	verifier(blessures.get_global_rect().position.x >= messages.get_global_rect().end.x, cas + " : Continuer, les deux réglages côte à côte")
 	verifier(blessures.get_global_rect().end.x >= cadre.position.x + cadre.size.x * 0.5, cas + " : Continuer répartie sur la bande (bord droit des réglages %d / %d)" % [blessures.get_global_rect().end.x, cadre.end.x])
 
 func executer() -> void:
@@ -91,7 +89,6 @@ func executer() -> void:
 	for choix: Array in [["PreferencesCamera_action", "camera", "action"], ["PreferencesCamera_tactical", "camera", "tactical"], ["PreferencesCamera_tv", "camera", "tv"],
 		["PreferencesQuality_economy", "quality", "economy"], ["PreferencesQuality_detail", "quality", "detail"], ["PreferencesQuality_balanced", "quality", "balanced"],
 		["PreferencesStadiumLighting_evening", "stadium", "evening"], ["PreferencesStadiumLighting_day", "stadium", "day"],
-		["PreferencesContinueMessages_tous", "continue_messages", "tous"], ["PreferencesContinueMessages_aucun", "continue_messages", "aucun"], ["PreferencesContinueMessages_importants", "continue_messages", "importants"],
 		["PreferencesContinueInjuries_effectif", "continue_injuries", "effectif"], ["PreferencesContinueInjuries_titulaires", "continue_injuries", "titulaires"],
 		["PreferencesAutosave_jour", "autosave", "jour"], ["PreferencesAutosave_mois", "autosave", "mois"], ["PreferencesAutosave_semaine", "autosave", "semaine"]]:
 		await appuyer(choix[0])

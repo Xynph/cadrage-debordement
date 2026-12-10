@@ -57,9 +57,9 @@ static func next_day(meta: Dictionary, fixture: Variant) -> Dictionary:
 
 ## Réglages d'arrêt de « Continuer » transmis au moteur (préférences du joueur).
 static func continue_stops(preferences: Dictionary) -> Dictionary:
-	var messages := str(preferences.get("continue_messages", "importants"))
 	var blessures := str(preferences.get("continue_injuries", "titulaires"))
-	return {"messages": messages if messages in ["importants", "tous", "aucun"] else "importants", "blessures": blessures if blessures in ["titulaires", "effectif"] else "titulaires"}
+	# « messages » n'est plus réglable : tout courrier qui arrive arrête l'avance (ui/regle_courrier.gd).
+	return {"messages": "importants", "blessures": blessures if blessures in ["titulaires", "effectif"] else "titulaires"}
 
 ## Sauvegarde complète due entre `last` et `now` (AAAA-MM-JJ) pour la fréquence des Réglages : même règle que
 ## `due` dans native/engine/action-journal.cjs (jour : date changée ; semaine : autre lundi ; mois : autre mois).
