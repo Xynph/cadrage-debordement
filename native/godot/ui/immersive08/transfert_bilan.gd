@@ -20,7 +20,7 @@ static func ajouter(cadre: Control, recap: Control, zone: Rect2, bilan: Dictiona
 	var bascule := func():
 		panneau.visible = not panneau.visible
 		recap.visible = not panneau.visible
-	var bouton := T.action(cadre, Rect2(zone.position.x, T.PIED_Y, 420, 52), "Bilan de la recrue",
+	var bouton := T.action(cadre, Rect2(zone.position.x, T.pied_y(), 420, 52), "Bilan de la recrue",
 		"Transfert_bilan_ouvrir", bascule)
 	bouton.pressed.connect(func():
 		bouton.text = "Revenir à l’accord" if panneau.visible else "Bilan de la recrue"

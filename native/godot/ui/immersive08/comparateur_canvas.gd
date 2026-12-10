@@ -54,9 +54,7 @@ static func ouvrir(app: Control, ajouter: String = "") -> void:
 ## Retour à l'écran d'où l'on vient (même mécanisme que Précédent).
 static func retour(app: Control) -> void:
 	var navigation: Node = app.get("navigation_controller")
-	if is_instance_valid(navigation) and navigation._destination(-1) >= 0:
-		navigation._travel(-1)
-		return
+	if is_instance_valid(navigation) and navigation.revenir(): return
 	app._navigate(str(app.management_ui.get("comparateur_origine", "Effectif")))
 
 static func _origine(app: Control) -> String:
@@ -76,6 +74,16 @@ static func _construire(app: Control, page: Control) -> void:
 	var reserve: Array = Base.pool(app.model)
 	var propres: Array = app.model.get("squad", []).map(func(p: Dictionary): return str(p.get("id", "")))
 	var memoire: Array = app.management_ui.compare
+	# Joueur d'un autre club ajouté depuis le marché entre clubs (08/12/2026) : pris dans le marché entre clubs (mêmes données
+	# que son dossier, fiche du club vendeur demandée pour ses qualités), seulement s'il est dans la mémoire du comparateur.
+	for id: Variant in memoire:
+		if reserve.any(func(p: Dictionary): return str(p.get("id", "")) == str(id)): continue
+		var autre: Dictionary = load("res://ui/prospect_profile.gd").projected_person(app, "interclub", str(id))
+		if autre.is_empty(): continue
+		autre["id"] = str(id)
+		autre["__interclub"] = true
+		load("res://ui/prospect_profile.gd").demander_qualites(app, autre)
+		reserve.append(autre)
 	var ids: Array = memoire.filter(func(id): return reserve.any(func(p: Dictionary): return str(p.get("id", "")) == str(id))).slice(0, MAX)
 	memoire.assign(ids)
 	var retour_lien := Kit.lien(page, Rect2(0, 4, 0, 38), _origine(app), func(): retour(app), "ComparateurRetour", 20)
@@ -170,7 +178,7 @@ static func _tete(app: Control, page: Control, i: int, x: float, joueur: Diction
 	focus.set_border_width_all(2)
 	for etat: String in ["normal", "hover", "pressed"]: nom.add_theme_stylebox_override(etat, plat)
 	nom.add_theme_stylebox_override("focus", focus)
-	var source := "squad" if mien else "market"
+	var source := "squad" if mien else "adverse" if joueur.get("__interclub", false) else "market"
 	nom.pressed.connect(func(): _ouvrir_fiche(app, id, source))
 	carte.add_child(nom)
 	D.place(nom, Rect2(L_CARTE - bord - 44.0 - l_nom if droite else bord + 34.0, 12, l_nom, 60))
@@ -328,4 +336,7 @@ static func _choisir(app: Control, colonne: int, id: String) -> void:
 	if cible != null: cible.grab_focus.call_deferred()
 
 static func _ouvrir_fiche(app: Control, id: String, source: String) -> void:
+	if source == "adverse":
+		load("res://ui/immersive08/transfert_kit.gd").ouvrir_fiche(app, id)
+		return
 	app.navigation_controller.open_entity({"kind": "player" if source == "squad" else "market", "id": id})

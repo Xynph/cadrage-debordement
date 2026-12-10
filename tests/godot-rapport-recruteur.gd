@@ -321,7 +321,36 @@ func lettre_inconnue() -> void:
 	if p.get("ratingRange") is Dictionary and float(p.ratingRange.max) - float(p.ratingRange.min) >= 8.0: check(note != "" and note in Notation.LETTRES and not note.contains("/") and not note.contains("?"), "Fourchette de niveau large : une seule lettre estimée (%s)" % note)
 	check(chiffres_note().is_empty(), "Piste non observée : aucun chiffre de note au poste (%s)" % str(chiffres_note().slice(0, 4)))
 	shot("rapport-recruteur-a-observer-" + ("2560x1440" if root.size.x >= 2560 else "1920x1080"))
+	await sans_note_pas_de_rang()
 	piste_id = choisie
+
+## Joueur jamais observé, sans note au poste : le barème ne le classe pas (il affichait « 4 / 4 rang au poste »).
+func sans_note_pas_de_rang() -> void:
+	var p := piste()
+	p.positionRatings = {}
+	p.attributesV2 = {}
+	p.rating = null
+	p.erase("niveauCalcule")
+	p.ratingRange = null
+	p.erase("attributesV2Range")
+	p.knowledge = {"owned": false, "stage": "unobserved"}
+	await ouvrir_rapport()
+	check(lettre_de("RapportRecruteurNoteLettre") == "?", "Jamais observé : note au poste « ? »")
+	check(await press("RapportRecruteurLettre"), "Jamais observé : lettre cliquable")
+	var case_rang := node("BaremeRang")
+	var textes: Array = case_rang.find_children("*", "Label", true, false).map(func(l: Label): return l.text) if case_rang != null else []
+	check("—" in textes and not textes.any(func(x: String): return x.contains("/")), "Jamais observé : aucun rang au barème (%s)" % str(textes))
+	check(await press("RapportRecruteurBaremeFermer"), "Jamais observé : barème refermé")
+	await settle(4)
+	# Même règle chez l'agent (vérificateur du lot A, 10/12/2026 : « Rang chez nous 4 / 4 » pour un « ? »).
+	check(await presser("RapportAgentOuvrirLien") and trouver("AgentRapportLigne") != null, "Jamais observé : discussion avec l'agent ouverte")
+	var ligne := trouver("AgentRapportLigne")
+	var chez_nous: Array = ligne.find_children("*", "Label", true, false).map(func(l: Label): return l.text) if ligne != null else []
+	check("—" in chez_nous and not chez_nous.any(func(x: String): return x.contains("/")), "Jamais observé : l'agent n'annonce aucun rang chez nous (%s)" % str(chez_nous))
+	await settle(8)
+	shot("agent-jamais-observe-%d" % root.size.x)
+	check(await presser("AgentRapportLigne"), "Jamais observé : discussion refermée")
+	await settle(6)
 
 ## Piste OBSERVÉE de loin, fourchette de niveau large (12 points), aucune note au poste publiée (ajout du 04/12/2026,
 ## demande du directeur : le contrôle « fourchette large » de lettre_inconnue n'était jamais exercé, la piste y étant

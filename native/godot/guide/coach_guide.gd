@@ -810,6 +810,8 @@ func _go() -> void:
 	var destination := str(Content.page(current_id)[0])
 	if destination == "Création" and AccueilPages.depuis_creation(app):
 		AccueilPages.fermer(app)
+	elif destination == "Création":
+		load("res://ui/entry_screens.gd").ouvrir_creation(app)
 	elif destination == "Accueil" and _accueil_sous_page():
 		AccueilPages.fermer(app)
 	else:

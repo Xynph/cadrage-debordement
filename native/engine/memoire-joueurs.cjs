@@ -339,6 +339,6 @@ function factory(){
   Object.assign(wrapped,original);wrapped.__memoireJoueurs=true;advanceSeason=wrapped;
   return true;
  }
- return {project,validate,execute(){throw Error('Aucune commande de la mémoire des joueurs.');},installHooks,observe(){return observer(etat());},observer,ligneSaison};
+ return {project,validate,execute(){throw Error('Aucune commande de la mémoire des joueurs.');},installHooks,observe(){return observer(etat());},observer,ligneSaison,dernierDomicile};
 }
 module.exports={files,commands,factory};

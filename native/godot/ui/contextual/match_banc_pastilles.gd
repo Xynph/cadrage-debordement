@@ -7,9 +7,11 @@ extends RefCounted
 ## les pièces ignorent la souris, le clic revient à la tuile qui les porte) :
 ##  - etat_dispo(joueur, live, poste) -> {id, mot, couleur, icone, peut_entrer, aide} : état typé (Prêt, Blessé, Choc,
 ##    Carton, Exclu, Déjà sorti) et autorisation du moteur au poste demandé (ou à un poste quelconque).
-##  - pastille_dispo(joueur, live, k) -> Control « BancDispo » : icône + UN mot, à la couleur de l'état.
+##  - pastille_dispo(joueur, live, k, poste, court) -> Control « BancDispo » : icône + UN mot, à la couleur de l'état ;
+##    `court` (banc étroit) : « Sorti » au lieu de « Déjà sorti ».
 ##  - fraicheur(joueur, k, largeur_jauge) -> Control « BancFraicheur » : jauge de condition + minutes jouées en petit
 ##    chiffre (« 12′ ») seulement si minutes > 0 ; ou séparément jauge_fraicheur(…) et minutes_jouees(…) (null si 0).
+##    `une_seule` (banc étroit) : les minutes prennent la place de la jauge (l'anneau du visage dit déjà la fraîcheur).
 ##    Jamais le moindre effet du moteur.
 ##  - niveau_au_poste(joueur, numero) -> int : familiarité 0..4 au maillot `numero` (1-15), -1 si inconnue.
 ##  - classe_poste(niveau) -> « naturel » | « depanne » | « hors » | « » ; mot_poste, couleur_poste, icone_poste.
@@ -30,7 +32,7 @@ const ETATS := {
 	"hia": {"mot": "Choc", "icone": "choc", "aide": "Contrôle commotion (HIA) : ne peut pas entrer."},
 	"carton": {"mot": "Carton", "icone": "carton", "aide": "Carton : ne peut pas entrer."},
 	"exclu": {"mot": "Exclu", "icone": "carton", "aide": "Exclu : ne peut plus entrer."},
-	"sorti": {"mot": "Déjà sorti", "icone": "sorti", "aide": "Déjà sorti."},
+	"sorti": {"mot": "Déjà sorti", "court": "Sorti", "icone": "sorti", "aide": "Déjà sorti."},
 }
 
 static func _couleur_etat(id: String) -> Color:
@@ -72,7 +74,7 @@ static func etat_dispo(joueur: Dictionary, live: Dictionary = {}, poste: int = -
 		if (restants is int or restants is float) and int(restants) <= 0:
 			peut = false
 			aide += " Plus aucun changement."
-	return {"id": id, "mot": str(def.mot), "couleur": _couleur_etat(id), "icone": str(def.icone), "peut_entrer": peut, "aide": aide}
+	return {"id": id, "mot": str(def.mot), "court": str(def.get("court", def.mot)), "couleur": _couleur_etat(id), "icone": str(def.icone), "peut_entrer": peut, "aide": aide}
 
 # --- Icônes dessinées (aucune dépendance aux glyphes de la police) ----------------------------------------------------
 
@@ -189,19 +191,20 @@ static func _pilule(couleur: Color, k: float) -> PanelContainer:
 	return pilule
 
 ## Pilule teintée : icône + un mot. Méta : `etat`, `mot`, `peut_entrer`.
-static func pastille_dispo(joueur: Dictionary, live: Dictionary = {}, k: float = 1.0, poste: int = -1) -> Control:
+static func pastille_dispo(joueur: Dictionary, live: Dictionary = {}, k: float = 1.0, poste: int = -1, court: bool = false) -> Control:
 	var e := etat_dispo(joueur, live, poste)
+	var ecrit := str(e.court if court else e.mot)
 	var pilule := _pilule(e.couleur, k)
 	pilule.name = "BancDispo"
 	var rangee := HBoxContainer.new()
 	rangee.add_theme_constant_override("separation", roundi(3.0 * k))
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rangee.add_child(_icone(str(e.icone), e.couleur, roundi(13.0 * k)))
-	rangee.add_child(_etiquette(str(e.mot), Charte.IVOIRE, k))
+	rangee.add_child(_etiquette(ecrit, Charte.IVOIRE, k))
 	pilule.add_child(rangee)
 	pilule.tooltip_text = str(e.aide)
 	pilule.set_meta("etat", str(e.id))
-	pilule.set_meta("mot", str(e.mot))
+	pilule.set_meta("mot", ecrit)
 	pilule.set_meta("peut_entrer", bool(e.peut_entrer))
 	return pilule
 
@@ -249,19 +252,21 @@ static func minutes_jouees(joueur: Dictionary, k: float = 1.0) -> Label:
 	return m
 
 ## Jauge + minutes jouées côte à côte (pièce d'un seul tenant, pour le banc de l'écran 2D). Méta : `condition`, `minutes`.
-static func fraicheur(joueur: Dictionary, k: float = 1.0, largeur_jauge: float = 40.0) -> Control:
+static func fraicheur(joueur: Dictionary, k: float = 1.0, largeur_jauge: float = 40.0, une_seule: bool = false) -> Control:
 	var rangee := HBoxContainer.new()
 	rangee.name = "BancFraicheur"
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rangee.add_theme_constant_override("separation", roundi(3.0 * k))
 	rangee.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var jauge := jauge_fraicheur(joueur, k, largeur_jauge * k)
-	rangee.add_child(jauge)
+	var condition := int(jauge.get_meta("condition"))
 	var m := minutes_jouees(joueur, k)
+	if une_seule and m != null: jauge.free()
+	else: rangee.add_child(jauge)
 	if m != null: rangee.add_child(m)
-	rangee.set_meta("condition", int(jauge.get_meta("condition")))
+	rangee.set_meta("condition", condition)
 	rangee.set_meta("minutes", int(m.get_meta("minutes")) if m != null else 0)
-	rangee.tooltip_text = "Fraîcheur %d %%%s" % [int(jauge.get_meta("condition")), (" · %d′ jouées" % int(m.get_meta("minutes"))) if m != null else ""]
+	rangee.tooltip_text = "Fraîcheur %d %%%s" % [condition, (" · %d′ jouées" % int(m.get_meta("minutes"))) if m != null else ""]
 	return rangee
 
 # --- Au poste ---------------------------------------------------------------------------------------------------------

@@ -75,10 +75,10 @@ Legende = {
   non aligné : `match: null` (aucun bloc à l'écran).
   Avant ce match : `scenes` vide.
 
-## Point d'accroche proposé pour la scène
+## Courrier d'adieux (`club-mail.cjs`, type `adieux`)
 
-Plein écran ouvert par le **courrier** (comme la conférence de presse obligatoire) : le lendemain du dernier match à
-domicile, un courrier « Les adieux de … » dans la Réception ; l'ouvrir montre la scène (boutons « Au Panthéon », « Saluer »).
-En attendant ce courrier (chantier suivant : type de courrier `adieux` écrit sous la marque `memoireJoueurs`, sans hasard),
-la scène s'ouvre depuis le bouton « Les adieux » de la ligne du cadre, quand `scenes` le contient ; l'écran garde `cle`
-pour ne pas la remontrer.
+Dès le dernier match à domicile joué (plus aucun au calendrier), un courrier « Les adieux de … » par cadre qui part (même
+règle que « Bientôt les adieux », `cadresPartants`), écrit dans la boîte, hors quotas, sans hasard ; lignes de journal sans
+la marque `adieuxCourrier` : rien. Son bouton « Les adieux » ouvre la scène en un clic ; la saison passée, il mène à
+Club › Histoire › Légendes. Un cadre prolongé après l'annonce : courrier de la saison non montré.
+La scène s'ouvre aussi depuis le bouton « Les adieux » de la ligne du cadre, quand `scenes` le contient.

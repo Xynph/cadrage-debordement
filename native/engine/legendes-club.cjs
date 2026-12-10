@@ -60,6 +60,26 @@ const somme = (a, b) => a === null || b === null ? null : a + b;
 const tri = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
+ * Cadres sur le départ : règle unique de « Bientôt les adieux » et du courrier d'adieux. Autonome (aucune référence
+ * extérieure) : son texte est aussi injecté dans la VM du moteur (club-mail.cjs).
+ * @param {object} releve   clubLife.memoireJoueurs
+ * @param {Map<string,number|null>} matchs joueurs connus du club → matchs pour le club (null : total inconnu)
+ * @param {{matchs:number,saisons:number}} cadre seuils (CADRE)
+ * @returns {Array<[string,"retraite"|"finContrat"]>}
+ */
+function cadresPartants(releve, matchs, cadre) {
+  const saisonsAuClub = new Map();
+  for (const [, , joueurs] of releve.saisons || []) for (const [id] of joueurs) saisonsAuClub.set(id, (saisonsAuClub.get(id) || 0) + 1);
+  const out = [];
+  for (const [id, , finContrat, retraite] of releve.effectif || []) {
+    const motif = retraite === releve.saison ? 'retraite' : finContrat !== null && finContrat <= releve.saison ? 'finContrat' : null;
+    if (!motif || !matchs.has(id) || !((matchs.get(id) ?? 0) >= cadre.matchs || (saisonsAuClub.get(id) || 0) >= cadre.saisons)) continue;
+    out.push([id, motif]);
+  }
+  return out;
+}
+
+/**
  * @param {object} p
  * @param {object} p.releve     clubLife.memoireJoueurs (memoire-joueurs.cjs) ou null
  * @param {object} [p.records]  clubLife.recordsClubReleve (totaux de carrière pour le club)
@@ -80,10 +100,8 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
   const effectif = new Map(array(releve.effectif).map(e => [e[0], e]));
   const totaux = new Map((records?.type === 'club' && records.club === releve.club ? array(records.totaux) : []).map(t => [t[0], t]));
   // Saisons jouées pour le club par joueur (minutes > 0) : titres et saisons au club.
-  const joueesPar = new Map(), presentPar = new Map();
+  const joueesPar = new Map();
   for (const [s, , joueurs] of array(releve.saisons)) for (const [id, minutes] of joueurs) {
-    if (!presentPar.has(id)) presentPar.set(id, new Set());
-    presentPar.get(id).add(s);
     if (minutes > 0) { if (!joueesPar.has(id)) joueesPar.set(id, new Set()); joueesPar.get(id).add(s); }
   }
   const capitaines = new Map();
@@ -196,14 +214,8 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
 
   // Bientôt les adieux : cadres de l'effectif dont la retraite est annoncée pour la fin de la saison ou dont le contrat
   // s'achève (sans prolongation).
-  const adieux = [];
-  for (const [id, , finContrat, retraite] of effectif.values()) {
-    const motif = retraite === saison ? 'retraite' : finContrat !== null && finContrat <= saison ? 'finContrat' : null;
-    if (!motif) continue;
-    const x = parId.get(id), saisonsAuClub = (presentPar.get(id) ?? new Set()).size;
-    if (!x || !((x.matchs ?? 0) >= CADRE.matchs || saisonsAuClub >= CADRE.saisons)) continue;
-    adieux.push({ ...vue(x), motif });
-  }
+  const connus = new Map([...parId].map(([id, x]) => [id, x.matchs]));
+  const adieux = cadresPartants(releve, connus, CADRE).map(([id, motif]) => ({ ...vue(parId.get(id)), motif }));
   adieux.sort((a, b) => (b.matchs ?? -1) - (a.matchs ?? -1) || tri(a.nom ?? "", b.nom ?? ""));
 
   // Les cadres (montrés quand personne n'est sur le départ) : l'effectif au plus grand nombre de matchs pour le club.
@@ -240,4 +252,4 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
   };
 }
 
-module.exports = { build, famille, LEGENDE_MATCHS, PANTHEON, POIDS_TITRE, CADRE, POSTES };
+module.exports = { build, famille, cadresPartants, LEGENDE_MATCHS, PANTHEON, POIDS_TITRE, CADRE, POSTES };

@@ -1,6 +1,6 @@
 extends Control
 ## Scène d'adieux d'un cadre (maquette « adieux », 07/12/2026), plein écran, ouverte par le bouton « Les adieux » de Club ›
-## Histoire › Légendes (le courrier viendra plus tard). Données : une entrée de model.legendesClub.scenes. Le calque avale
+## Histoire › Légendes ou du courrier « Les adieux de … » (club_mail.gd). Données : une entrée de model.legendesClub.scenes. Le calque avale
 ## la souris et le clavier ; la scène étant montrée d'un seul tenant, on en sort par « Au Panthéon », « Saluer » ou Échap.
 ## Clic sur le visage d'un joueur de l'effectif : sa mini-fiche (petite fenêtre), sans quitter la scène.
 const C = preload("res://ui/immersive08/components.gd")
@@ -22,6 +22,21 @@ var scene: Dictionary
 ## Chargé à l'usage : histoire_legendes précharge ce script.
 static func _page() -> Script:
 	return load("res://ui/immersive08/histoire_legendes.gd")
+
+## La scène de ce joueur, tant que la saison dure ({} sinon).
+static func scene_de(model: Dictionary, joueur: String) -> Dictionary:
+	var legendes: Variant = model.get("legendesClub")
+	if not legendes is Dictionary: return {}
+	for s: Variant in legendes.get("scenes", []):
+		if s is Dictionary and s.get("joueur") is Dictionary and str(s.joueur.get("id", "")) == joueur: return s
+	return {}
+
+## Prépare Club › Histoire › Légendes (la route « Club » reste à ouvrir).
+static func viser_legendes(application: Control) -> void:
+	application.management_ui[load("res://ui/immersive08/club_socle.gd").KEY] = "history"
+	application.management_ui.club_tab = 1
+	application.management_ui.erase("club_page")
+	application.management_ui[_page().Records.KEY] = "legendes"
 
 static func ouvrir(application: Control, donnees: Dictionary) -> void:
 	var ancien := application.get_node_or_null(NOM)
@@ -66,7 +81,12 @@ func au_pantheon() -> void:
 	var application := app
 	application.management_ui[_page().SURLIGNE] = str(scene.get("joueur", {}).get("id", ""))
 	fermer()
-	application._render()
+	# Ouverte depuis le courrier : on rejoint Club › Histoire › Légendes.
+	if application.find_child("ClubHistorySub_legendes", true, false) != null:
+		application._render()
+		return
+	viser_legendes(application)
+	application._navigate("Club")
 
 func rendre() -> void:
 	for enfant: Node in get_children():

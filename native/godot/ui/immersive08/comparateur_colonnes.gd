@@ -130,7 +130,8 @@ static func _colonne(app: Control, page: Control, joueurs: Array, k: int, zone: 
 	_valeur(panneau, y, G.salary_amount(joueur.get("salary")), Charte.IVOIRE, "ComparateurSalaire%d" % k)
 	y += LIGNE
 	_ligne(panneau, y, "Indemnité")
-	var indemnite: Variant = null if propre else joueur.get("fee", joueur.get("price"))
+	# Joueur d'un autre club qu'on ne libère que par sa clause : c'est elle, comme sur le marché entre clubs.
+	var indemnite: Variant = null if propre else joueur.get("clause") if bool(joueur.get("clauseRequise", false)) else joueur.get("fee", joueur.get("price"))
 	var connue := Base.numeric(indemnite)
 	_valeur(panneau, y, G.euros(indemnite) if connue else "—", Charte.IVOIRE if connue else Charte.IVOIRE_3, "ComparateurIndemnite%d" % k)
 	y += LIGNE
@@ -205,6 +206,14 @@ static func _actions(app: Control, panneau: Control, joueur: Dictionary, k: int,
 		# Même règle que la fiche joueur : prolongation fermée par le moteur = bouton grisé, motif en infobulle.
 		var renewal: Dictionary = original.get("renewal", {}) if original.get("renewal") is Dictionary else {}
 		boutons.append(["Prolonger", "ComparateurProlonger%d" % k, func(): app.SquadViews.contract(app, original, false), verrou or not renewal.get("available", false), false, str(renewal.get("reason", ""))])
+	elif bool(joueur.get("__interclub", false)):
+		# Joueur sous contrat ailleurs : mêmes règles et même liste de suivis que le marché entre clubs.
+		var Marche: Script = load("res://ui/immersive08/marche_entre_clubs.gd")
+		var T: Script = load("res://ui/immersive08/transfert_kit.gd")
+		var possible: bool = Marche.offre_possible(app, Marche.candidat(app, id))
+		boutons.append(["→ Approcher", "ComparateurApprocher%d" % k, func(): T.approcher(app, id, T.origine(app)), verrou or not possible, true])
+		var suivi: bool = id in Marche.suivis(app)
+		boutons.append(["★ Suivi" if suivi else "☆ Suivre", "ComparateurSuivre%d" % k, func(): T.envoyer(app, "interclub_follow", {"playerId": id, "follow": not suivi}), verrou, false])
 	else:
 		var original := _original(app, "market", id)
 		var T: Script = load("res://ui/immersive08/transfert_kit.gd")

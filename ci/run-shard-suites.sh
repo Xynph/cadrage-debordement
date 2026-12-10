@@ -285,7 +285,9 @@ budget() {
     # Rivalités (carrière Monde, 3 matchs puis changement de saison) : ≈ 86 s en local (08/12/2026), limite ≈ 3,5 fois.
     tests/rivalites.cjs) echo 300s ;;
     # Les deux interclubs Monde se partagent les 180 s historiques de interclub-market.cjs.
-    tests/interclub-market-monde.cjs) echo 120s ;;
+    # 10/12/2026 : second parcours (suivre un joueur d'un autre club, seconde carrière Monde) : 88 s en local, coupée à 126 s en CI
+    # (run 48533760127) ; limite 300 s, contrôles inchangés.
+    tests/interclub-market-monde.cjs) echo 300s ;;
     tests/interclub-market-champ-monde.cjs) echo 60s ;;
     # Lot 03 (Monde) : mesures locales sous charge (créneaux partagés) : lifecycle-native 214 s (8 tests, carrières de ~1 Go de tas),
     # match-direct 370 s (5 tests, 3 carrières), management-france-day-worker 200 s (avant-saison jouée jour par jour) ; assertions inchangées.

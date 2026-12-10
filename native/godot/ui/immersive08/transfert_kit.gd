@@ -25,7 +25,50 @@ const HAUTEUR := 1000.0
 const FIL := Rect2(24, 96, 520, 806)
 const CORPS_X := 560.0
 const CORPS_L := 1664.0
-const PIED_Y := 924.0
+## Le cadre suit la place visible sous le titre (plus de vide en bas sur les grands écrans), HAUTEUR au moins, jamais
+## assez pour faire défiler la page. Hauteur du cadre de la page en cours ; le pied reste à son bas.
+const H_MAX := 1500.0
+const MARGE_BAS := 20.0
+static var hauteur := HAUTEUR
+
+static func pied_y() -> float:
+	return hauteur - 76.0
+
+## Pose le cadre à la hauteur mesurée pour cette taille d'écran (HAUTEUR à la première image) et renvoie le supplément.
+static func poser_cadre(app: Control, cadre: Control) -> float:
+	var memo: Variant = app.get_meta("transfert_hauteur", {})
+	var ecran := app.get_viewport().get_visible_rect().size if app.get_viewport() != null else Vector2.ZERO
+	hauteur = float(memo.h) if memo is Dictionary and (memo as Dictionary).get("ecran") == ecran else HAUTEUR
+	D.place(cadre, Rect2(0, 146, LARGEUR, hauteur))
+	# Page et toile du Recrutement à la hauteur du cadre (sinon le bas sortirait de la zone de la page).
+	var page := cadre.get_parent() as Control
+	if page != null:
+		var besoin := (146.0 + hauteur) * C.density
+		if page.size.y < besoin: page.size.y = besoin
+		var toile := page.get_parent() as Control
+		if toile != null and toile.custom_minimum_size.y < besoin: toile.custom_minimum_size.y = besoin
+	_mesurer(app, cadre, hauteur)
+	return hauteur - HAUTEUR
+
+## Après la première image : place visible sous le cadre (bas du corps de page défilant). Une hauteur nouvelle est gardée pour
+## cette taille d'écran et la page est redessinée une fois.
+static func _mesurer(app: Control, cadre: Control, h: float) -> void:
+	var arbre := cadre.get_tree() if cadre.is_inside_tree() else app.get_tree()
+	if arbre == null: return
+	var cadre_id := cadre.get_instance_id()
+	arbre.process_frame.connect(func() -> void:
+		var c := instance_from_id(cadre_id) as Control
+		if c == null or not c.is_inside_tree() or not is_instance_valid(app): return
+		var vue: Variant = app.get("body_scroll")
+		if not vue is ScrollContainer or not (vue as Control).is_inside_tree() or (vue as Control).size.y <= 0: return
+		var echelle := c.get_global_transform().get_scale().y * C.density
+		if echelle <= 0.0: return
+		var libre_sous := ((vue as Control).get_global_rect().end.y - c.get_global_rect().end.y) / echelle - MARGE_BAS
+		var nouvelle := clampf(floorf(h + libre_sous), HAUTEUR, H_MAX)
+		var ecran := app.get_viewport().get_visible_rect().size
+		app.set_meta("transfert_hauteur", {"ecran": ecran, "h": nouvelle})
+		if absf(nouvelle - h) > 4.0 and not app.waiting: app._render(), CONNECT_ONE_SHOT)
+
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const ETAPES_ACHAT := ["Offre", "Réponse", "Contrat", "Accord"]
 const ETAPES_VENTE := ["Offre reçue", "Réponse", "Vente conclue"]
@@ -358,6 +401,12 @@ static func jours_avant(app: Control, iso: Variant) -> int:
 	var b := Time.get_unix_time_from_datetime_string(str(iso).left(10) + "T00:00:00")
 	return roundi((b - a) / 86400.0)
 
+## Texte du moteur affiché sur les écrans de transfert (raisons, notes de période) : on écrit « transferts », jamais
+## « mutations » (consigne de Léo du 08/12/2026). Remplacé à l'affichage seulement : les textes enregistrés dans la
+## carrière (journal, courriers) restent ceux du moteur, pour le rejeu.
+static func sans_mutations(texte: String) -> String:
+	return texte.replace("mutations", "transferts").replace("Mutations", "Transferts").replace("mutation", "transfert").replace("Mutation", "Transfert")
+
 static func argent(v: Variant) -> String:
 	return G.euros(v)
 
@@ -525,9 +574,9 @@ static func bandeau_rival(app: Control, cadre: Control, zone: Rect2, a: Dictiona
 			bouton.set_meta("palier", palier)
 		else:
 			carte.modulate = Color(1, 1, 1, .72)
-			carte.tooltip_text = str(bloque)
+			carte.tooltip_text = sans_mutations(str(bloque))
 			carte.mouse_filter = Control.MOUSE_FILTER_STOP
-			pastille(carte, 18, y_pastille, "Bloqué", Pieces.ROUGE, "lock", nom_carte + "_bloque", Callable(), str(bloque))
+			pastille(carte, 18, y_pastille, "Bloqué", Pieces.ROUGE, "lock", nom_carte + "_bloque", Callable(), sans_mutations(str(bloque)))
 	return fond
 
 ## Affaire perdue (le rival a pris le joueur) : état fermé à la façon de `_ferme`, écusson du rival et « Perdu ».
@@ -552,12 +601,12 @@ static func ferme_perdu(app: Control, cadre: Control, zone: Rect2, a: Dictionary
 	D.text(etat, 62, 46, "PERDU", 32, Charte.PERTE, 800, 150).name = etat.name + "Texte"
 	return fond
 
-## Période des mutations : « Ouvertes jusqu'au 30 juin » ou « Fermées », puis l'arrivée du joueur. Renvoie la largeur posée.
+## Période des transferts : « Ouverts jusqu'au 30 juin » ou « Fermés », puis l'arrivée du joueur. Renvoie la largeur posée.
 static func pastilles_periode(parent: Node, x: float, y: float, periode: Dictionary, id: String = "Transfert_commun_periode") -> float:
 	var arrivee := str(periode.get("arrivee", ""))
 	var immediate := bool(periode.get("immediate", arrivee == "immediate"))
 	var ouverte := bool(periode.get("ouverte", immediate))
-	var pose := pastille(parent, x, y, "Ouvertes" if ouverte else "Fermées", Pieces.VERT if ouverte else Pieces.ROUGE, "check" if ouverte else "lock", id + "Mutations")
+	var pose := pastille(parent, x, y, "Ouverts" if ouverte else "Fermés", Pieces.VERT if ouverte else Pieces.ROUGE, "check" if ouverte else "lock", id + "Mutations")
 	var x2 := x + pose + 12
 	var date: Variant = periode.get("rouvre") if not ouverte else periode.get("jusqu", periode.get("fin"))
 	if date != null and not str(date).is_empty():
@@ -883,12 +932,12 @@ static func carte_palier(parent: Control, zone: Rect2, mot_montant: String, id: 
 
 ## Pied de page : « ← Retour » à gauche, « Abandonner » (rouge, contour) à droite ; renvoie le bord gauche libre à droite.
 static func pied(app: Control, cadre: Control, etape: String, retour: Callable, abandonner: Callable = Callable(), libelle_abandon: String = "Abandonner") -> float:
-	var bouton := Kit.bouton_ivoire(cadre, Rect2(24, PIED_Y, 260, 52), "← Retour", retour, "Transfert_%s_retour" % etape)
+	var bouton := Kit.bouton_ivoire(cadre, Rect2(24, pied_y(), 260, 52), "← Retour", retour, "Transfert_%s_retour" % etape)
 	bouton.accessibility_name = "Retour"
 	var gauche := LARGEUR - 24.0
 	if abandonner.is_valid():
 		gauche -= 300.0
-		var rouge := Kit.bouton_ivoire(cadre, Rect2(gauche, PIED_Y, 300, 52), "× " + libelle_abandon, abandonner, "Transfert_%s_abandonner" % etape)
+		var rouge := Kit.bouton_ivoire(cadre, Rect2(gauche, pied_y(), 300, 52), "× " + libelle_abandon, abandonner, "Transfert_%s_abandonner" % etape)
 		rouge.accessibility_name = libelle_abandon
 		for etat in ["normal", "hover", "pressed"]:
 			var style := C.box(Color(Pieces.ROUGE, .10) if etat != "normal" else Color.TRANSPARENT, Pieces.ROUGE, Charte.RAYON_PILULE, 18)
@@ -912,11 +961,11 @@ static func action(cadre: Control, zone: Rect2, libelle: String, id: String, app
 
 # --- Squelette commun -----------------------------------------------------------------------------------------------------
 
-## Pose le cadre de la page (2248 × 1000), la frise (sur la page), le bandeau du budget, le fil et le bandeau du joueur.
+## Pose le cadre de la page (2248 de large, 1000 de haut au moins), la frise (sur la page), le budget, le fil et le joueur.
 ## Renvoie {corps: Rect2, a: Dictionary, nom_club, nom_agent}. `a` : l'affaire (peut être vide). `joueur` : {nom, poste, age,
 ## contratFin}. `courante` : étape en cours (1-4 achat, 1-3 vente).
 static func squelette(app: Control, cadre: Control, titre: Label, libelle_titre: String, courante: int, a: Dictionary, joueur: Dictionary, player_id: String, club_id: Variant, club_nom: String, nom_agent: String = "Agent", rallonge: int = 0, etapes: Array = ETAPES_ACHAT, nom_fil: String = "") -> Dictionary:
-	D.place(cadre, Rect2(0, 146, LARGEUR, HAUTEUR))
+	var plus := poser_cadre(app, cadre)
 	titre.text = libelle_titre.to_upper()
 	# Joueur libre : frise à 2 étapes (Contrat, Accord), rang décalé de l'étape du moteur.
 	if etapes == ETAPES_ACHAT and libre(a):
@@ -924,9 +973,9 @@ static func squelette(app: Control, cadre: Control, titre: Label, libelle_titre:
 		courante = rang_frise(a, courante)
 	frise(cadre.get_parent() as Control, etapes, courante)
 	bandeau_budget(app, cadre, Rect2(24, 18, LARGEUR - 48, 62), rallonge)
-	fil(app, cadre, FIL, a, club_nom if nom_fil.is_empty() else nom_fil, nom_agent)
+	fil(app, cadre, Rect2(FIL.position, FIL.size + Vector2(0, plus)), a, club_nom if nom_fil.is_empty() else nom_fil, nom_agent)
 	bandeau_joueur(app, cadre, Rect2(CORPS_X, 96, CORPS_L, 124), player_id, joueur, club_id, club_nom)
-	return {"corps": Rect2(CORPS_X, 236, CORPS_L, PIED_Y - 252.0), "a": a}
+	return {"corps": Rect2(CORPS_X, 236, CORPS_L, pied_y() - 252.0), "a": a}
 
 ## Page sans contenu encore (étape non reprise ici) : le squelette suffit pour naviguer.
 static func page_vide(app: Control, cadre: Control, titre: Label, courant: Dictionary, libelle: String, etape: int, nom_etape: String, etapes: Array = ETAPES_ACHAT) -> void:

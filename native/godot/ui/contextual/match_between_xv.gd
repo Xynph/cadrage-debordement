@@ -631,7 +631,7 @@ func _remplir_banc(live: Dictionary) -> void:
 	var reserves: Array = live.get("reserves", []) if live.get("reserves") is Array else []
 	var restants: Variant = live.get("remplacementsRestants", live.get("substitutionsLeft"))
 	var sortant := _sortant_designe()
-	var cle := JSON.stringify([reserves.map(func(j: Variant): return [j.get("id"), j.get("name"), j.get("pos"), j.get("dispo"), j.get("minutes"), roundi(float(j.get("condition", 100))), j.get("injury")] if j is Dictionary else null), restants, live.get("retoursTactiquesRestants"), live.get("substitutions"), changement_poste, sortant, _densite, live.get("numeros")])
+	var cle := JSON.stringify([reserves.map(func(j: Variant): return [j.get("id"), j.get("name"), j.get("pos"), j.get("dispo"), j.get("minutes"), roundi(float(j.get("condition", 100))), j.get("injury")] if j is Dictionary else null), restants, live.get("retoursTactiquesRestants"), live.get("substitutions"), changement_poste, sortant, _densite, _fenetre_compacte, live.get("numeros")])
 	if cle == _banc_cle: return
 	_banc_cle = cle
 	S.clear(banc)
@@ -643,6 +643,7 @@ func _remplir_banc(live: Dictionary) -> void:
 		banc.add_child(vide_banc)
 		return
 	var k := maxf(1.0, _densite * 1.35)
+	var colonnes_fin: Array = [[], []]
 	for n in reserves.size():
 		var joueur: Variant = reserves[n]
 		if not joueur is Dictionary: continue
@@ -675,15 +676,16 @@ func _remplir_banc(live: Dictionary) -> void:
 		var marque_poste := ""
 		if not sortant.is_empty() and str(etat.id) == "dispo" and bool(etat.peut_entrer) and str(joueur.get("id", "")) != str(sortant.id):
 			var niveau := Pastilles.niveau_au_poste(_joueur_banc_complet(joueur), int(sortant.numero))
-			marque = Pastilles.marqueur_poste(niveau, k, true)
+			marque = Pastilles.marqueur_poste(niveau, k, not _fenetre_compacte)
 			if marque.get_child_count() > 0: marque_poste = Pastilles.mot_poste(niveau)
-		var dispo: Control = Pastilles.pastille_dispo(joueur, live, k, changement_poste)
+		var dispo: Control = Pastilles.pastille_dispo(joueur, live, k, changement_poste, _fenetre_compacte)
 		var piece: Control = marque if not marque_poste.is_empty() else dispo
 		for inutile: Control in [dispo, marque]:
 			if inutile != null and inutile != piece: inutile.free()
-		ligne.add_child(_cellule_banc(piece, Pastilles.largeur_pilule(k)))
-		var fraicheur := Pastilles.fraicheur(joueur, k, 20.0)
-		ligne.add_child(_cellule_banc(fraicheur, Pastilles.largeur_fraicheur(k, 20.0)))
+		colonnes_fin[0].append(_cellule_banc(piece, 0))
+		ligne.add_child(colonnes_fin[0].back())
+		colonnes_fin[1].append(_cellule_banc(Pastilles.fraicheur(joueur, k, 20.0, _fenetre_compacte), 0))
+		ligne.add_child(colonnes_fin[1].back())
 		# La ligne est au moins aussi haute que ce qu'elle porte (visage, pastille, minutes) : la zone du banc annonce sa vraie
 		# hauteur à la colonne, qui la lui garde (relevé à 2560 × 1440 : lignes de 22 px sous un visage de 32, 8e ligne rognée).
 		# La pastille est mesurée par sa police, pas par son minimum avant d'entrer dans l'arbre (23 px au lieu de 18).
@@ -698,6 +700,14 @@ func _remplir_banc(live: Dictionary) -> void:
 		case.set_meta("player_id", str(joueur.get("id", "")))
 		case.set_meta("etat_dispo", str(etat.id))
 		banc.add_child(case)
+	# Chaque colonne de fin ne réserve que ce que ce banc montre : à 1280, la place gardée pour « Hors poste » et pour
+	# des minutes absentes coupait les noms (« É. BI… », 10/12/2026). Fenêtre étroite : un sorti ou un marqueur de poste
+	# élargit ces colonnes pour les huit lignes, d'où « Sorti », le marqueur sans son mot et les minutes sans la jauge
+	# (« M. BO… » dès le premier changement, 10/12/2026).
+	for colonne: Array in colonnes_fin:
+		var large := 0.0
+		for cellule: Control in colonne: large = maxf(large, (cellule.get_child(0) as Control).get_combined_minimum_size().x)
+		for cellule: Control in colonne: cellule.custom_minimum_size.x = ceilf(large)
 
 ## Ligne « Équipe » sous un XV : plaquages de toute l'équipe (feuille de statistiques), remplaçants sortis
 ## compris ; l'écart avec la somme des quinze lignes est le travail des joueurs déjà remplacés (infobulle).

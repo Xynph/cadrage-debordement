@@ -199,8 +199,13 @@ func niveau_observe() -> void:
 		recherche.text = str(candidat_marche(id).get("name", ""))
 		recherche.text_changed.emit(recherche.text)
 		await settle(6)
-	var etiquette := node("InterclubNiveau_" + id.validate_node_name()) as Label
-	check(etiquette != null and etiquette.text not in ["—", ""], "Marché entre clubs : joueur observé = lettre en colonne Niv. (%s)" % (etiquette.text if etiquette != null else "ligne absente"))
+	# Variante C : la ligne peut être dans une section repliée ; la lettre est une pastille (méta « lettre »).
+	for section: String in ["hors", "indispos"]:
+		if node("InterclubDeplier_" + section) != null: await press("InterclubDeplier_" + section)
+	await settle(6)
+	var pastille := node("InterclubNiveau_" + id.validate_node_name())
+	var lettre := str(pastille.get_meta("lettre", "")) if pastille != null else "ligne absente"
+	check(pastille != null and lettre not in ["?", "—", ""], "Marché entre clubs : joueur observé = lettre en colonne Niv. (%s)" % lettre)
 
 ## « Affaires en cours » sans affaire : pastille « Aucune affaire », retour au recrutement.
 func liste_vide() -> void:
@@ -249,14 +254,15 @@ func offre_depuis_le_dossier() -> void:
 		for ligne: Node in app.root_content.find_children("InterclubLigne_*", "Button", true, false): ids.append(str(ligne.get_meta("player_id", "")))
 		return ids
 	# Règle de Léo (09/12) : le niveau d'un joueur jamais observé reste inconnu (la lettre d'un joueur observé : niveau_observe).
+	# Variante C (08/12) : la lettre est une pastille ronde du staff (méta « lettre »), « ? » quand le staff ne sait rien.
 	var inconnus := 0
 	var devines: Array = []
-	for etiquette: Node in app.root_content.find_children("InterclubNiveau_*", "Label", true, false):
+	for etiquette: Node in app.root_content.find_children("InterclubNiveau_*", "", true, false):
 		var joueur := str(etiquette.get_parent().get_meta("player_id", ""))
 		if str(candidat_marche(joueur).get("knowledge", {}).get("stage", "")) != "unobserved": continue
 		inconnus += 1
-		if (etiquette as Label).text != "—": devines.append("%s %s" % [joueur, (etiquette as Label).text])
-	check(inconnus >= 1 and devines.is_empty(), "Marché entre clubs : jamais observé = « — » en colonne Niv. (%d lignes, %s)" % [inconnus, str(devines.slice(0, 3))])
+		if str(etiquette.get_meta("lettre", "")) != "?": devines.append("%s %s" % [joueur, str(etiquette.get_meta("lettre", ""))])
+	check(inconnus >= 1 and devines.is_empty(), "Marché entre clubs : jamais observé = « ? » en colonne Niv. (%d lignes, %s)" % [inconnus, str(devines.slice(0, 3))])
 	var avant: Array = ordre.call()
 	check(await press("InterclubTri_niveau"), "Marché entre clubs : en-tête Niv. cliquable")
 	await settle(10)
@@ -293,6 +299,8 @@ func offre_depuis_le_dossier() -> void:
 			if lien_nom.begins_with("InterclubClub_"):
 				var police := lien.get_theme_font("font")
 				largeur_lien = police.get_string_size(lien.text, HORIZONTAL_ALIGNMENT_LEFT, -1, lien.get_theme_font_size("font_size")).x if police != null else lien.size.x
+				# Nom long sur deux lignes : rien n'est dessiné au-delà de la boîte du lien.
+				if lien.autowrap_mode != TextServer.AUTOWRAP_OFF: largeur_lien = minf(largeur_lien, lien.size.x)
 			check(principal.size.y > lien.size.y and principal.size.x > largeur_lien, "Marché entre clubs : « Faire une offre » plus grand que le lien discret %s (%s contre %s × %d)" % [lien_nom, str(principal.size), str(lien.size.y), int(largeur_lien)])
 			var plat := lien.get_theme_stylebox("normal") as StyleBoxFlat
 			check(plat == null or plat.border_width_left == 0, "Marché entre clubs : aucun contour sur le lien discret " + lien_nom)

@@ -302,7 +302,9 @@ static func _sujet(app: Control, page: Control, f: Control, zone: Rect2, d: Dict
 	Kit.etiquette(ligne, 270, 26, "Familiarité", 200)
 	Familiarite.poser(ligne, 270, 58, Familiarite.niveau(r.piste, int(r.numero)), 20, "AgentFamiliarite")
 	Kit.etiquette(ligne, 500, 26, "Rang chez nous", 200)
-	var rang := D.text(ligne, 500, 62, "%d / %d" % [int(r.rang), int(r.total)], 30, Pastilles.VERT if int(r.rang) == 1 else Charte.IVOIRE, 800, 190)
+	# Sans note au poste (jamais observé), la piste n'est pas classée : même règle que le barème du rapport.
+	var classe := float(r.note) >= 0
+	var rang := D.text(ligne, 500, 62, "%d / %d" % [int(r.rang), int(r.total)] if classe else "—", 30, Pastilles.VERT if classe and int(r.rang) == 1 else Charte.IVOIRE, 800, 190)
 	rang.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 	for enfant in ligne.get_children():
 		if enfant is Control: (enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE

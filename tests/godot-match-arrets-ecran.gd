@@ -43,7 +43,7 @@ func surface() -> Control:
 	return app.contextual_director.view if app.contextual_director.active() and app.contextual_director.kind == "live" else null
 
 func capture(nom: String) -> void:
-	if DisplayServer.get_name() == "headless" or captures >= 7: return
+	if DisplayServer.get_name() == "headless" or captures >= 20: return
 	captures += 1
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(proof.path_join("%d-%s.png" % [captures, nom]))
@@ -308,6 +308,11 @@ func run() -> void:
 		await settle(3)
 		lu_2d.append(str(ecran.etat.text))
 		if k == 2: await capture("ecran-en-avant-B")
+	# Hors arrêt, « Équipe » en action principale : la rangée du haut n'élargit pas la page (10/12/2026, 1920).
+	await settle(6)
+	for nom: String in ["MatchBetweenStandingsColumn", "MatchPauseButton"]:
+		var bloc := view.find_child(nom, true, false) as Control
+		check(bloc != null and bloc.get_global_rect().end.x <= root.size.x - 18.0, "Hors arrêt : %s garde sa marge à droite (%.0f pour %d)" % [nom, bloc.get_global_rect().end.x if bloc != null else -1.0, root.size.x])
 	check(lu_2d == ["En-avant — " + nom_a, "Mêlée pour " + nom_b, "En-avant — " + nom_b, "Mêlée pour " + nom_a],
 		"Écran intermédiaire : en-avant de A, mêlée, en-avant de B, mêlée, chaque en-avant avec l'équipe fautive (%s)" % str(lu_2d))
 
@@ -348,6 +353,7 @@ func run() -> void:
 	check(not str(ecran.etat.text).contains("Carton") and not pastille(ecran), "Blessure après le carton : ni carton ni pastille au bandeau (%s)" % str(ecran.etat.text))
 	await capture("blessure-apres-carton")
 	await remplacement_force(view)
+	await banc_apres_changements()
 	finir()
 
 ## 4. Remplacement forcé à choisir (Léo, 10/12/2026) : la colonne de gauche débordait. La carte de Gabi cède la place ;
@@ -374,6 +380,9 @@ func remplacement_force(view: Control) -> void:
 		var gabi := ecran.find_child("MatchBetweenAdviceCard", true, false) as Control
 		check(gabi != null and not gabi.visible, "%d : Gabi cède la place pendant l'arrêt" % taille.x)
 		grille_tenue(ecran, "%d, choix à faire" % taille.x)
+		var banc_noms: Array = ecran.find_child("MatchBetweenBenchTile", true, false).find_children("MatchBetweenPlayerName_*", "Button", true, false)
+		var coupes: Array = banc_noms.map(func(b: Button): return b.text).filter(func(nom: String): return nom.ends_with("…"))
+		check(banc_noms.size() == 8 and coupes.is_empty(), "%d, arrêt sur blessure : noms du banc entiers (%d noms, coupés : %s)" % [taille.x, banc_noms.size(), coupes])
 		# La place ne manque qu'à 1280 : à 1920, le panneau garde ses phrases.
 		check(ecran.arret_aide.visible == (taille.x >= 1920), "%d : panneau resserré seulement quand la place manque" % taille.x)
 		await capture("choix-%d" % taille.x)
@@ -384,6 +393,61 @@ func remplacement_force(view: Control) -> void:
 		ecran.montrer_arret({})
 		await settle(10)
 		check(gabi != null and gabi.visible, "%d : Gabi revient après l'arrêt" % taille.x)
+
+## 5. Banc après des changements (vérificateur du lot A, 10/12/2026 : « M. BO… » dès le premier changement, jusqu'à la
+## fin). Un sorti prend la place de son remplaçant dans les réserves, comme au moteur (« sorti », minutes jouées) ; les
+## titulaires aux noms les plus longs sortent d'abord. Avec puis sans titulaire usé (marqueurs « Hors poste »).
+func banc_apres_changements() -> void:
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.size = taille
+		root.content_scale_size = taille
+		await settle(24)
+		var view := surface()
+		var ecran: Control = view.regie.between if view != null else null
+		check(ecran != null and ecran.is_visible_in_tree(), "%d : écran intermédiaire affiché après changements" % taille.x)
+		if ecran == null: return
+		var depart: Array = ecran._brut.duplicate()
+		for cas: Array in [[1, false], [5, false], [5, true]]:
+			var live: Dictionary = (depart[1] as Dictionary).duplicate(true)
+			var titulaires: Array = live.get("lineup", [])
+			var reserves: Array = live.get("reserves", [])
+			var ordre: Array = range(titulaires.size())
+			ordre.sort_custom(func(a: int, b: int) -> bool: return str(titulaires[a].get("name", "")).length() > str(titulaires[b].get("name", "")).length())
+			var sortis: Array = []
+			for k in int(cas[0]):
+				var sorti: Dictionary = (titulaires[ordre[k]] as Dictionary).duplicate()
+				sorti.merge({"dispo": "sorti", "minutes": 33 + k * 6, "condition": 58, "injury": 0}, true)
+				titulaires[ordre[k]] = reserves[k]
+				reserves[k] = sorti
+				sortis.append(str(sorti.get("id", "")))
+			for joueur: Dictionary in titulaires: joueur["condition"] = 90
+			if cas[1]: titulaires[ordre[-1]]["condition"] = 25
+			ecran.update_frame(depart[0], live, depart[2], depart[3])
+			await settle(16)
+			var contexte := "%d, %d changement(s)%s" % [taille.x, cas[0], ", un titulaire usé" if cas[1] else ""]
+			var tuile := ecran.find_child("MatchBetweenBenchTile", true, false) as Control
+			var noms: Array = tuile.find_children("MatchBetweenPlayerName_*", "Button", true, false).filter(func(b: Button) -> bool: return not b.is_queued_for_deletion())
+			var coupes: Array = noms.map(func(b: Button): return b.text).filter(func(nom: String): return nom.ends_with("…"))
+			check(noms.size() == 8 and coupes.is_empty(), "%s : noms du banc entiers (%d noms, coupés : %s)" % [contexte, noms.size(), coupes])
+			var rognes: Array = noms.filter(func(b: Button) -> bool: return b.get_combined_minimum_size().x > (b.get_parent().get_parent() as Control).size.x + 1.0).map(func(b: Button): return b.text)
+			check(rognes.is_empty(), "%s : aucun nom rogné par sa colonne (%s)" % [contexte, rognes])
+			for id: String in sortis:
+				var ligne: Array = noms.filter(func(b: Button) -> bool: return str(b.get_meta("player_id", "")) == id)
+				if ligne.is_empty(): continue
+				var case: Node = ligne[0].get_parent().get_parent().get_parent().get_parent()
+				var pilule := case.find_child("BancDispo", true, false) as Control
+				var minutes := case.find_child("BancMinutes", true, false) as Control
+				var mot: Array = pilule.find_children("*", "Label", true, false) if pilule != null else []
+				check(pilule != null and str(pilule.get_meta("etat", "")) == "sorti" and not mot.is_empty() and str(mot[0].text).to_lower().contains("sorti"), "%s : le sorti reste écrit" % contexte)
+				check(minutes != null and minutes.is_visible_in_tree() and tuile.get_global_rect().grow(1.0).encloses(minutes.get_global_rect()), "%s : ses minutes jouées restent à l'écran" % contexte)
+			for piece: Node in tuile.find_children("Banc*", "Control", true, false):
+				if (piece as Control).is_visible_in_tree() and not piece.is_queued_for_deletion():
+					check((piece as Control).get_global_rect().end.x <= tuile.get_global_rect().end.x + 1.0, "%s : %s ne déborde pas du banc" % [contexte, piece.name])
+			await capture("banc-%d-%d%s" % [taille.x, cas[0], "-use" if cas[1] else ""])
+			var rangee: Control = noms[0].get_parent().get_parent().get_parent()
+			print("BANC_APRES_MESURE ", contexte, " densite=", ecran._densite, " rangee=", rangee.size.x, " colonnes=", rangee.get_children().map(func(c: Control): return c.size.x))
+		ecran.update_frame(depart[0], depart[1], depart[2], depart[3])
+		await settle(8)
 
 ## La grille reste dans le cadre de l'écran (pas seulement dans la fenêtre) et aucun bloc n'est écrasé.
 func grille_tenue(ecran: Control, contexte: String) -> void:

@@ -220,10 +220,22 @@ static func _cle_vue(app: Control) -> String:
 static func _connues(app: Control) -> Array:
 	return CATALOGUE_NATION if Selection.nation(app) else CATALOGUE.keys()
 
-static func _tailles() -> Dictionary:
+static func _tailles(app: Control) -> Dictionary:
 	var tailles := {}
 	var k := 1.12 if C.dense() else 1.0
 	for cle: String in CATALOGUE: tailles[cle] = [CATALOGUE[cle][1] * k, CATALOGUE[cle][2] * k]
+	# Une valeur n'est jamais coupée : aux petites fenêtres le plancher de police élargit le texte, la colonne suit
+	# (« 200 cm » devenait « 200 c » à 1280, 10/12/2026).
+	var corps := maxi(C.plancher, C.px((23 if C.dense() else 18) - 1))
+	var besoins := {"salaire": ["000 €"], "taille": ["200 cm"], "poids": ["150 kg"]}
+	for joueur: Dictionary in app.model.get("squad", []):
+		var montant: Variant = joueur.get("salary")
+		if montant is float or montant is int: besoins.salaire.append(G.salary_amount(montant) + " " + G.salary_period(true))
+	for cle: String in besoins:
+		var large := 0.0
+		for texte: String in besoins[cle]: large = maxf(large, C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x)
+		large = ceilf(large / C.density) + 4.0
+		tailles[cle] = [maxf(tailles[cle][0], large), maxf(tailles[cle][1], large)]
 	# Jamais plus étroite que son en-tête : deux titres voisins ne se collent pas (« MORALÂGE »).
 	for colonne: Array in TRIS:
 		if not tailles.has(colonne[0]): continue
@@ -245,9 +257,12 @@ static func places(app: Control) -> Dictionary:
 	var vue := ColonnesVue.lire(app, _cle_vue(app), _connues(app), "name")
 	var origine := colonnes(Selection.nation(app))
 	if vue.is_empty(): return origine
-	var tailles := _tailles()
-	vue = ColonnesVue.qui_tiennent(vue, tailles, BANDE.y - BANDE.x, ECART_COLONNES, "name")
-	var posees := ColonnesVue.disposer(vue, tailles, BANDE.x, BANDE.y, ECART_COLONNES, 40.0)
+	var tailles := _tailles(app)
+	var ordre := vue.duplicate()
+	vue = ColonnesVue.qui_tiennent(ordre, tailles, BANDE.y - BANDE.x, ECART_COLONNES, "name")
+	var bande := _bande(vue)
+	if bande != BANDE: vue = ColonnesVue.qui_tiennent(vue, tailles, bande.y - bande.x, ECART_COLONNES, "name")
+	var posees := ColonnesVue.disposer(vue, tailles, bande.x, bande.y, ECART_COLONNES, 40.0)
 	var resultat := {"grip": origine.grip, "slot": origine.slot}
 	for cle: String in vue: resultat[cle] = posees[cle]
 	var cote: float = origine.face[1]
@@ -287,15 +302,22 @@ static func _rouvrir_colonnes(app: Control, focus: String) -> void:
 	var cible := page.find_child(focus, true, false) as Control
 	if cible != null and cible.is_inside_tree(): cible.grab_focus()
 
+## Sans la colonne « État », « Candidats → » et « ✕ » gardent leur place au bout de la ligne, hors des colonnes.
+static func _bande(cles: Array) -> Vector2:
+	if "etat" in cles: return BANDE
+	return Vector2(BANDE.x, BANDE.y - Kit.largeur("Candidats →", 20 if C.dense() else 16) - Kit.largeur("✕", 20) - 40.0)
+
 static func fenetre_colonnes(app: Control, page: Control) -> void:
 	var ordre := _ordre_vue(app)
-	var tailles := _tailles()
+	var tailles := _tailles(app)
 	var entrees: Array = []
 	for cle: String in _connues(app):
 		var coche: bool = cle in ordre
-		var plein: bool = not coche and ColonnesVue.largeur_mini(ordre + [cle], tailles, ECART_COLONNES) > BANDE.y - BANDE.x
+		var avec := _bande(ordre + [cle])
+		var plein: bool = not coche and ColonnesVue.largeur_mini(ordre + [cle], tailles, ECART_COLONNES) > avec.y - avec.x
 		entrees.append({"cle": cle, "titre": CATALOGUE[cle][0], "coche": coche, "bloque": cle == "name" or plein})
-	ColonnesVue.ouvrir(page, entrees, ColonnesVue.largeur_mini(ordre, tailles, ECART_COLONNES) / (BANDE.y - BANDE.x),
+	var bande := _bande(ordre)
+	ColonnesVue.ouvrir(page, entrees, ColonnesVue.largeur_mini(ordre, tailles, ECART_COLONNES) / (bande.y - bande.x),
 		func(cle: String): _basculer_colonne(app, cle), func(): _colonnes_d_origine(app))
 
 ## Bouton « Colonnes » après les onglets de la feuille ; étroit (icône seule) si les filtres arrivent jusque-là.

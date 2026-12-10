@@ -1,6 +1,6 @@
 extends RefCounted
 ## A1 · « Faire une offre au club » (achat d'un joueur sous contrat) : joueur et club vendeur, valeur estimée par le staff
-## (pastille), autres clubs intéressés, période des mutations, budget, cinq paliers d'indemnité cliquables (un clic = l'offre
+## (pastille), autres clubs intéressés, période des transferts, budget, cinq paliers d'indemnité cliquables (un clic = l'offre
 ## part, jamais de bouton Confirmer ; chaque palier porte la pastille du staff et l'accueil attendu). Maquette opt-1 écran 1.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -36,26 +36,30 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		if not erreur.is_empty() and not app.waiting: T.pastille(cadre, corps.position.x, corps.position.y + 8, erreur, Pieces.ROUGE, "warning", "Transfert_offre_refus")
 		else: T.pastille(cadre, corps.position.x, corps.position.y + 8, "Estimation du staff", Pieces.BLEU, "clock", "Transfert_offre_attente")
 	else:
-		_lignes(app, cadre, corps, d, club)
-		_paliers(app, cadre, Rect2(corps.position.x, corps.position.y + 332, corps.size.x, 300), d, player_id, seller_id)
+		var plus := T.hauteur - T.HAUTEUR
+		_lignes(app, cadre, Rect2(corps.position, Vector2(corps.size.x, 316 + plus)), d, club)
+		_paliers(app, cadre, Rect2(corps.position.x, corps.position.y + 332 + plus, corps.size.x, 300), d, player_id, seller_id)
 	var abandon: Callable = (func(): T.envoyer(app, "affaire_abandonner", {"id": str(a.get("id", ""))})) if not a.is_empty() else func(): Pages.retour(app)
 	pied_gauche = T.pied(app, cadre, "offre", func(): Pages.retour(app), abandon)
 	cadre.set_meta("page", {"etape": "offre", "joueur": player_id, "paliers": paliers.size(), "pied": pied_gauche})
 
-## Club vendeur, valeur du joueur, autres clubs intéressés, mutations.
+## Club vendeur, valeur du joueur, autres clubs intéressés, transferts.
 static func _lignes(app: Control, cadre: Control, corps: Rect2, d: Dictionary, club: Dictionary) -> void:
-	var fond := D.rect(cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 316), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	var fond := D.rect(cadre, corps, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_offre_lignes"
-	var rangees := [["shield", "Club vendeur"], ["money", "Valeur du joueur"], ["people", "Autres clubs intéressés"], ["calendar", "Mutations"]]
+	var rangees := [["shield", "Club vendeur"], ["money", "Valeur du joueur"], ["people", "Autres clubs intéressés"], ["calendar", "Transferts"]]
+	# Rangées réparties sur la hauteur de la carte (76 au gabarit), contenu centré dans chacune.
+	var pas := (corps.size.y - 12.0) / rangees.size()
+	var centre := (pas - 76.0) / 2.0
 	for i in rangees.size():
-		var y := 8.0 + i * 76.0
+		var y := 8.0 + i * pas
 		if i > 0: D.line(fond, Vector2(20, y), Vector2(corps.size.x - 20, y), Charte.FILET)
 		var icone := C.icon(rangees[i][0], 22, Charte.IVOIRE_3)
 		fond.add_child(icone)
-		D.place(icone, Rect2(24, y + 27, 22, 22))
-		T.legende(fond, 60, y + 44, rangees[i][1], 300)
+		D.place(icone, Rect2(24, y + centre + 27, 22, 22))
+		T.legende(fond, 60, y + centre + 44, rangees[i][1], 300)
 	# Club vendeur : écusson, nom (fiche du club), classement.
-	var vendeur := 8.0
+	var vendeur := 8.0 + centre
 	var x := 380.0
 	x += T.club(app, fond, x, vendeur + 14, club.get("id"), str(club.get("nom", "—")), 48, 26, "Transfert_offre_vendeur") + 18
 	var rang: Dictionary = T.classement(app, club.get("id"))
@@ -65,14 +69,14 @@ static func _lignes(app: Control, cadre: Control, corps: Rect2, d: Dictionary, c
 		T.pastille(fond, x, vendeur + 21, "%d pts" % int(rang.points), Charte.IVOIRE_2, "", "Transfert_offre_points")
 	# Valeur : estimation du staff en pastille (jamais le prix).
 	var valeur: Dictionary = d.get("valeur", {}) if d.get("valeur") is Dictionary else {}
-	T.texte(fond, 380, 8 + 76 + 44, "Staff", Charte.IVOIRE_2, 19)
-	T.pastille_valeur(fond, 450, 8 + 76 + 21, str(valeur.get("pastille", "")), "Transfert_offre_valeur")
+	T.texte(fond, 380, vendeur + pas + 44, "Staff", Charte.IVOIRE_2, 19)
+	T.pastille_valeur(fond, 450, vendeur + pas + 21, str(valeur.get("pastille", "")), "Transfert_offre_valeur")
 	# Autres clubs intéressés.
 	# Clubs gérés qui pourraient surgir dans l'affaire : « En embuscade » et leurs écussons (jamais de montant).
-	T.embuscade(app, fond, 380, 8.0 + 2 * 76.0 + 14, d, "offre")
-	# Mutations : période et arrivée.
+	T.embuscade(app, fond, 380, vendeur + 2 * pas + 14, d, "offre")
+	# Transferts : période et arrivée.
 	var periode: Dictionary = d.get("periode", {}) if d.get("periode") is Dictionary else {}
-	T.pastilles_periode(fond, 380, 8 + 3 * 76 + 21, periode, "Transfert_offre_periode")
+	T.pastilles_periode(fond, 380, vendeur + 3 * pas + 21, periode, "Transfert_offre_periode")
 
 ## Cinq paliers d'indemnité : un clic sur un palier envoie l'offre.
 static func _paliers(app: Control, cadre: Control, zone: Rect2, d: Dictionary, player_id: String, seller_id: int) -> void:

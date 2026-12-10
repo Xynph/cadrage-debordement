@@ -136,7 +136,7 @@ static func home(app: Control) -> Control:
 		choices.add_child(G.button("RÉCUPÉRER LE PROFIL", app.recover_profile))
 	elif app.connection_error or not app.last_error.is_empty():
 		choices.add_child(G.wrap(app.last_error, 13, G.ALERT))
-		choices.add_child(G.button("RÉESSAYER LA CONNEXION", app.reconnect) if app.connection_error else G.button("CHOISIR À NOUVEAU UN CLUB",func():app._navigate("Création")))
+		choices.add_child(G.button("RÉESSAYER LA CONNEXION", app.reconnect) if app.connection_error else G.button("CHOISIR À NOUVEAU UN CLUB",func():ouvrir_creation(app)))
 	over.add_child(G.spacer())
 	var footer := G.h()
 	over.add_child(footer)
@@ -171,6 +171,20 @@ static func creation_season(app: Control, division: String) -> String:
 ## Création remise à zéro. `identite` (boutons « Nouvelle carrière » du joueur) : la création s'ouvre sur l'étape
 ## « 1 Toi » (qui es-tu ?, creation_identite.gd) ; sans elle (outils, tests), directement sur le choix du club.
 static func begin_creation(app: Control, identite: bool = false) -> void:
+	preparer_creation(app, identite)
+	app._navigate("Création")
+
+## Porte d'entrée vers la création hors des boutons « Nouvelle carrière » de l'accueil (page d'un fichier, Gabi…) : une
+## création déjà commencée reprend où elle en était ; sinon elle commence par le manager (jamais directement au club).
+static func ouvrir_creation(app: Control) -> void:
+	if creation_en_cours(app): app._navigate("Création")
+	else: begin_creation(app, true)
+
+static func creation_en_cours(app: Control) -> bool:
+	return app.management_ui.has(CREATION_STEP) or app.management_ui.has("creation_manager")
+
+## Remise à zéro seule, sans changer d'écran (le choix d'un fichier ouvre la création à la réponse du moteur).
+static func preparer_creation(app: Control, identite: bool) -> void:
 	app.management_ui.erase(CREATION_SELECTION)
 	app.management_ui.erase(CREATION_STEP)
 	app.management_ui.erase("creation_manager")
@@ -186,7 +200,6 @@ static func begin_creation(app: Control, identite: bool = false) -> void:
 	app.management_ui.erase("creation_start")
 	app.management_ui.erase(Defis.CHOIX)
 	app.management_ui.erase("creation_connu")
-	app._navigate("Création")
 
 static func _creation_country(club: Dictionary) -> String:
 	if club.get("division") in ["urc", "srp"]: return "international"

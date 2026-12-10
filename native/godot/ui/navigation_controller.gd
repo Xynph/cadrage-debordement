@@ -542,9 +542,13 @@ func _destination(direction: int) -> int:
 	return -1
 
 ## « ← Retour » d'une sous-page ouverte depuis un autre écran : une étape en arrière dans l'historique ; faux s'il n'y en a pas.
+## Cliqué pendant que le moteur répond (le comparateur demande la fiche du club vendeur), il est gardé et fait dès la réponse.
 func revenir() -> bool:
 	if app == null or _destination(-1) < 0: return false
-	_travel(-1)
+	if _attente_seule():
+		nouvelle_navigation()
+		_differee = [{"kind":"retour"}, null]
+	else: _travel(-1)
 	return true
 
 func _travel(direction: int) -> void:
@@ -631,6 +635,9 @@ func reprendre_differee() -> void:
 	if _differee.is_empty() or app == null or app.waiting: return
 	var attente: Array = _differee
 	_differee = []
+	if str(attente[0].get("kind", "")) == "retour":
+		_travel(-1)
+		return
 	var fenetre: Window = attente[1] if is_instance_valid(attente[1]) else null
 	open_entity(attente[0], fenetre)
 
