@@ -43,7 +43,7 @@ func _ready() -> void:
 	name = "ContextualConversation"
 	app = director.app
 	var active: Dictionary = app.model.get("clubLife", {}).get("sceneInvitations", {}).get("active", {})
-	S.room(self, "locker" if active.get("kind") == "team_meeting" else "office", app.model.get("club", {}))
+	S.room(self, "locker" if active.get("kind") == "team_meeting" else "office", app.model.get("club", {}), "", true)
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
 func _on_viewport_resized() -> void:

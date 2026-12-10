@@ -68,10 +68,13 @@ static func frame(parent: Control, padding: int = 20) -> VBoxContainer:
 ## image de la banque aux couleurs du club quand elle le permet, et un voile. Les salles 3D (rooms/) restent dans le
 ## dépôt, plus rien ne les construit dans le jeu.
 const FONDS := {"locker": "vestiaire-avant-match", "office": "fond-bureau", "medical": "fond-medical"}
-## Voile sur l'image ; plus dense à l'infirmerie, dont la fenêtre claire passe derrière le nom du médecin.
-const VOILES := {"medical": 0.52}
+## Voile sur l'image de la causerie.
+const VOILE := 0.21
+## Infirmerie et entretien (Léo, 10/12/2026 : photos « beaucoup trop sombres ») : pas de voile, les ombres de la photo
+## sont relevées (gamma < 1, les lumières ne brûlent pas) et seuls les coins du haut s'assombrissent, derrière l'en-tête.
+const CLARTE := 0.68
 
-static func room(parent: Control, kind: String, club: Dictionary, image: String = "") -> TextureRect:
+static func room(parent: Control, kind: String, club: Dictionary, image: String = "", eclaircie: bool = false) -> TextureRect:
 	var fond := ColorRect.new()
 	fond.name = "ContextualRoomBackdrop"
 	fond.color = Charte.FOND
@@ -91,12 +94,52 @@ static func room(parent: Control, kind: String, club: Dictionary, image: String 
 	BanqueImages.recolorer(photo, id, RoomIdentity.primary(identite), RoomIdentity.secondary(identite))
 	full(photo)
 	parent.add_child(photo)
+	if eclaircie:
+		_eclaircir(photo)
+		parent.add_child(_voile_entete())
+		return photo
 	var shade := ColorRect.new()
-	shade.color = Color(Charte.NUIT, float(VOILES.get(kind, 0.21)))
+	shade.color = Color(Charte.NUIT, VOILE)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	full(shade)
 	parent.add_child(shade)
 	return photo
+
+static func _eclaircir(photo: TextureRect) -> void:
+	var materiau := photo.material as ShaderMaterial
+	if materiau == null:
+		materiau = ShaderMaterial.new()
+		materiau.shader = preload("res://shaders/eclaircir_photo.gdshader")
+		photo.material = materiau
+	materiau.set_shader_parameter("clarte", CLARTE)
+
+## Ombre douce dans les deux coins du haut, seuls endroits où un texte est posé sur la photo (titre à gauche, nom du
+## médecin à droite, devant une fenêtre claire). Le reste de la photo n'est pas assombri.
+static func _voile_entete() -> Control:
+	var voile := Control.new()
+	voile.name = "ContextualRoomHeaderShade"
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	full(voile)
+	for coin: float in [0.0, 1.0]:
+		var degrade := Gradient.new()
+		degrade.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
+		degrade.colors = PackedColorArray([Color(Charte.NUIT, 0.9), Color(Charte.NUIT, 0.76), Color(Charte.NUIT, 0.0)])
+		var texture := GradientTexture2D.new()
+		texture.gradient = degrade
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(coin, 0)
+		texture.fill_to = Vector2(1.0 - coin, 0)
+		texture.width = 256
+		texture.height = 256
+		var ombre := TextureRect.new()
+		ombre.texture = texture
+		ombre.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ombre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ombre.anchor_left = 0.0 if coin == 0.0 else 0.62
+		ombre.anchor_right = 0.48 if coin == 0.0 else 1.0
+		ombre.anchor_bottom = 0.27
+		voile.add_child(ombre)
+	return voile
 
 static func person(model: Dictionary, id: Variant) -> Dictionary:
 	for player: Dictionary in model.get("squad", []):

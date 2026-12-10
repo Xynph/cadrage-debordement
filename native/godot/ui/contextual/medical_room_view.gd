@@ -56,7 +56,7 @@ var _sortie_apres_ack := false
 func _ready() -> void:
 	name = "ContextualMedical"
 	app = director.app
-	S.room(self, "medical", app.model.get("club", {}))
+	S.room(self, "medical", app.model.get("club", {}), "", true)
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
 func _on_viewport_resized() -> void:
