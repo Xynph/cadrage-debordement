@@ -71,6 +71,23 @@ assert.equal(T.enMots([1,3],'gars',false),'un à trois gars');
  assert.equal(T.sujetDe(staff.find(p=>p.role==='medical'),globalThis.S),'medical');
  const m0=staff.find(p=>p.role==='medical');delete globalThis.S.conversationsStaff;T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:m0.id,sujet:'medical'});
  assert.ok(!T.project().courante.phrases.some(x=>x.conseil),'commotion : décision médicale, aucun conseil');
+ assert.match(T.project().courante.fil[0].texte,/commotion/i,'commotion : il la nomme');
+ // Sans conseil : jamais la pilule « trancher » (elle n'aurait rien à appliquer), et jamais deux fois la même chose.
+ for(const p of staff){delete globalThis.S.conversationsStaff;const su=T.sujetDe(p,globalThis.S);
+  if(p.role!=='medical')Object.assign(globalThis,{CDStaffMeetingV65:{available:()=>false},CDTrainingPlansV67:{allowed:()=>false}});
+  T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:p.id,sujet:su});let c=T.project().courante;const dites=[];
+  while(!c.fini){assert.ok(!c.phrases.some(x=>x.impose),p.id+' : rien à trancher sans conseil');
+   const ph=c.phrases[0];assert.ok(!dites.includes(ph.id),p.id+' : phrase déjà dite reproposée');dites.push(ph.id);
+   T.execute('conversation_staff_dire',{context:ctxPur,id:c.id,phrase:ph.id});c=T.project().courante;}
+  const lui=c.fil.filter(m=>m.qui==='lui').map(m=>m.texte);assert.equal(new Set(lui).size,lui.length,p.id+' : réplique répétée '+lui.join(' / '));}
+ // Réception : un membre sans sujet propre (entraîneur, recruteur) ouvre bien son entretien.
+ for(const role of ['coach','scout']){delete globalThis.S.conversationsStaff;
+  const p={id:'sans-'+role,role,roleLabel:role,level:60,clubId:0,name:'Membre'};staff.push(p);
+  globalThis.S.sceneInvitations={invitations:[{id:'inv',kind:'private_staff',status:'pending',participantId:p.id,topic:'staff_alignment'}]};
+  T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:p.id,sujet:'groupe',invitation:'inv'});
+  assert.match(T.project().courante.fil[0].texte,/^Bienvenue/,role+' : accueil');
+  delete globalThis.S.conversationsStaff;assert.throws(()=>T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:p.id,sujet:'groupe'}),/staff/,role+' : pas hors invitation');}
+ assert.equal(T.enMots([21,23],'gars',false),'plus de vingt gars');assert.equal(T.enMots([18,21],'gars',false),'une bonne vingtaine de gars');
  for(const k of [...Object.keys(leviers),'S'])delete globalThis[k];
 }
 

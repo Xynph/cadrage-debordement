@@ -67,6 +67,8 @@ function factory(donnees,outils){
   const u=n=>unite==='semaine'?(n>1?'semaines':'semaine'):unite;
   // Effectifs : toujours au pluriel (« un ou deux gars au plus »), jamais « personne » ni « un gars » (accords des répliques).
   if(unite!=='semaine'&&haut<=1)return 'un ou deux '+unite+' au plus';
+  // Au-delà de vingt, une seule tournure (jamais « plus de vingt à plus de vingt »).
+  if(unite!=='semaine'&&haut>20)return bas>20?'plus de vingt '+unite:bas>=17?'une bonne vingtaine de '+unite:'au moins '+lettres(bas,fem)+' '+unite;
   if(bas===haut)return lettres(bas,fem)+' '+u(bas);
   if(bas===0)return lettres(haut,fem)+' '+u(haut)+' au plus';
   return lettres(bas,fem)+' à '+lettres(haut,fem)+' '+u(haut);
@@ -87,13 +89,20 @@ function factory(donnees,outils){
  const MOTS_REUNION=Object.freeze({recuperation:'la récupération',cohesion:'la cohésion',exigence:'l’exigence'});
  const MOTS_PROTOCOLE=Object.freeze({prudent:'la rééducation prudente',standard:'le suivi standard',accelere:'le retour accéléré'});
  const MOTS_PLAN=Object.freeze({proteger:'protéger le quinze',relever:'faire progresser la relève',equilibrer:'équilibrer les charges'});
+ // Pourquoi il conseille cela (dit quand on le fait développer), tiré de la même situation que le conseil.
+ const RAISONS=Object.freeze({
+  fatigue:'Les gars ont trop tiré, les jambes ne répondent plus.',moral:'Le moral est bas : il faut d’abord les ressouder.',
+  direction:'Les dirigeants nous attendent au tournant : montrons qu’on bosse dur.',calme:'Rien ne cloche : c’est le bon moment pour souder le groupe.',
+  prudent:'Une absence longue, ça ne se bâcle pas.',standard:'C’est court : un suivi normal suffit.',commotion:'Après une commotion, c’est le protocole qui décide, pas nous.',
+  proteger:'Trop de titulaires sont entamés, il faut les faire souffler.',relever:'Les titulaires tiennent et les jeunes sont frais : on peut les pousser.',
+  equilibrer:'Certains sont chargés, d’autres non : on dose au cas par cas.',frais:'Personne n’est dans le rouge : chacun peut s’entraîner selon sa forme.'});
  // Trancher autrement : l'autre choix de la même commande (le plus opposé à son conseil).
  const ALTERNATIVES=Object.freeze({staff_meeting:Object.freeze({recuperation:'exigence',cohesion:'exigence',exigence:'cohesion'}),
   training_plan:Object.freeze({proteger:'relever',relever:'proteger',equilibrer:'relever'}),medical_protocol:Object.freeze({prudent:'accelere',standard:'accelere'})});
  // Effets réels de chaque décision, tels que les modules les appliquent (staff-meeting-v65, training-plans-v67, medical-decisions-v68).
  const EFFETS=Object.freeze({
   staff_meeting:Object.freeze({recuperation:[['Condition','▲'],['Confiance du conseil','▼']],cohesion:[['Moral','▲'],['Condition','▼']],exigence:[['Confiance du conseil','▲'],['Moral','▼'],['Condition','▼']]}),
-  training_plan:Object.freeze({proteger:[['Titulaires','repos'],['Remplaçants','normal']],relever:[['Jeunes frais','intensif'],['Titulaires usés','repos']],equilibrer:[['Joueurs usés','repos'],['Les autres','collectif']]}),
+  training_plan:Object.freeze({proteger:[['Titulaires','repos'],['Remplaçants','normal']],relever:[['Jeunes frais','intensif'],['Titulaires usés','repos']],equilibrer:[['Joueurs usés','repos'],['Les autres','auto']]}),
   medical_protocol:Object.freeze({prudent:[['Condition','▲'],['Fatigue','▼']],standard:[['Condition','▲'],['Fatigue','▼']],accelere:[['Condition','▼'],['Fatigue','▲'],['Rechute','risque']]})});
  const planDe=k=>k.commande==='medical_protocol'?k.charge.protocol:k.charge.plan;
  function autre(k){
@@ -110,17 +119,21 @@ function factory(donnees,outils){
  const soinsLibres=(s,id)=>typeof CDMedicalV68!=='undefined'&&CDMedicalV68.canManage(s)&&effectif(s).some(p=>p.id===id&&Number(p.injury)>0&&!commotion(p));
  // Ce que le membre estime et conseille maintenant (texte des variables et commande existante, ou null).
  function lecture(p,s,su){
-  const cle=graine(s)+':'+s.season+':'+semaine(s)+':'+p.id+':estimation',v={};let conseil=null;
+  const cle=graine(s)+':'+s.season+':'+semaine(s)+':'+p.id+':estimation',v={};let conseil=null,ouverture='';
   const niveau=Number.isFinite(p.level)?p.level:50;
   if(su==='groupe'){
    const d=typeof CDStaffAdvisorV66!=='undefined'&&typeof CDStaffMeetingV65!=='undefined'?CDStaffAdvisorV66.diagnostic(s,CDStaffMeetingV65):null;
    const fatigues=d&&Number.isInteger(d.tired)?d.tired:effectif(s).filter(x=>!(Number(x.injury)>0)&&Number(x.condition)<85).length;
    v.estimation=enMots(fourchette(fatigues,niveau,0,cle),'gars',false);
+   // Il parle de ce qui motive son conseil : fatigue, moral, dirigeants, ou rien à signaler.
+   const climat=!d?(fatigues>=3?'fatigue':'calme'):d.recommended==='recuperation'?'fatigue':d.recommended==='exigence'?'direction':Number.isFinite(s.morale)&&s.morale<68?'moral':'calme';
+   ouverture={fatigue:'grp.debut',moral:'grp.moral',direction:'grp.direction',calme:'grp.calme'}[climat];v.raison=RAISONS[climat];
    if(d&&Object.hasOwn(MOTS_REUNION,d.recommended)&&reunionLibre(s)){v.conseil=MOTS_REUNION[d.recommended];conseil={commande:'staff_meeting',charge:{plan:d.recommended}};}
   }else if(su==='medical'){
    const b=absent(s);
    if(b){v.joueur=String(b.name||'');v.estimation=enMots(fourchette(Math.max(1,Math.round(b.injury)),niveau,1,cle),'semaine',true);
     const pr=b.injury>=4?'prudent':'standard';
+    ouverture=commotion(b)?'med.commotion':pr==='standard'?'med.court':'med.debut';v.raison=RAISONS[commotion(b)?'commotion':pr];
     if(soinsLibres(s,b.id)){v.conseil=MOTS_PROTOCOLE[pr];conseil={commande:'medical_protocol',charge:{id:b.id,protocol:pr}};}}
   }else if(su==='forme'){
    const titulaires=new Set(Array.isArray(s.lineup)?s.lineup:[]),aptes=effectif(s).filter(x=>!(Number(x.injury)>0));
@@ -129,9 +142,10 @@ function factory(donnees,outils){
    const jeunes=aptes.filter(x=>Number(x.age)<=23&&Number(x.condition)>=80&&!(Number(x.physicalLoad?.fatigue)>=35)).length;
    v.estimation=enMots(fourchette(n,niveau,0,cle),'gars',false);
    const plan=usés>=4?'proteger':jeunes>=3&&usés<=1?'relever':'equilibrer';
+   ouverture=n<=2&&plan!=='proteger'?'frm.frais':'frm.debut';v.raison=RAISONS[plan==='equilibrer'&&n===0?'frais':plan];
    if(planLibre(s)){v.conseil=MOTS_PLAN[plan];conseil={commande:'training_plan',charge:{plan}};}
   }
-  return {vars:v,conseil};
+  return {vars:v,conseil,ouverture};
  }
  function conseilPossible(c,s){
   const k=c.conseil;if(!k)return false;
@@ -169,12 +183,13 @@ function factory(donnees,outils){
   ||!!(e.courante&&e.courante.staffId===id&&e.courante.season===s.season&&e.courante.week===semaine(s));
  const geste=(m,cle)=>Array.isArray(m?.geste)&&m.geste.length?m.geste[hache(cle+':geste')%m.geste.length]:'';
  // Phrases proposées : deux relances au plus, puis le conseil s'il est encore possible, sinon (dès le 2e échange) la conclusion.
- function options(c,s){
+ function options(c,s,tout=false){
   if(!c||c.fin)return [];
   const m=moment(c.moment);if(!m)return [];
-  const ok=(m.choix||[]).filter(id=>{const ph=phrase(id);return ph&&J().choisir([{t:ph.texte}],'',c.temperament,'neutre',c.vars,[],'')!==null;});
+  const dites=new Set(tout?[]:c.tours.map(t=>t.p));
+  const ok=(m.choix||[]).filter(id=>{const ph=phrase(id);return ph&&(ph.fin||!dites.has(id))&&J().choisir([{t:ph.texte}],'',c.temperament,'neutre',c.vars,[],'')!==null;});
   const l=ok.filter(id=>!phrase(id).fin).slice(0,2);
-  const conseil=ok.find(id=>phrase(id).conseil),conclure=ok.find(id=>phrase(id).fin&&!phrase(id).conseil);
+  const conseil=ok.find(id=>phrase(id).conseil),conclure=ok.find(id=>phrase(id).fin&&!phrase(id).conseil&&!phrase(id).impose);
   // La pilule « conseil » ne vient qu'une fois le conseil dit dans le fil, et elle nomme la décision.
   const imposer=ok.find(id=>phrase(id).impose);
   if(conseil&&conseilPossible(c,s)&&conseilDit(c)){if(imposer&&autre(c.conseil))l.push(imposer);l.push(conseil);}
@@ -215,23 +230,28 @@ function factory(donnees,outils){
  }
  function ouvrir(s,p){
   const pm=membre(s,p.staffId);
-  if(!texte(p.staffId,240)||!pm||!roleDe(pm))throw Error('Conversation : membre du staff absent du club.');
+  if(!texte(p.staffId,240)||!pm||(!roleDe(pm)&&p.invitation===undefined))throw Error('Conversation : membre du staff absent du club.');
   const invite=p.invitation!==undefined;
   if(!sujet(p.sujet)||(invite?sujetInvitation(pm,s):sujetDe(pm,s))!==p.sujet)throw Error('Conversation : sujet indisponible pour ce membre du staff.');
   // L'invitation de la Réception est un rendez-vous à part : elle se tient même après une discussion de la semaine.
   if(!invite&&faiteCetteSemaine(etat(s,false),pm.id,s))throw Error('Conversation : déjà tenue cette semaine.');
   if(invite&&!invitationLibre(s,pm,p.invitation))throw Error('Conversation : invitation indisponible.');
-  const su=sujet(p.sujet),m=moment(su.ouverture);if(!m)throw Error('Conversation : sujet indisponible pour ce membre du staff.');
-  const t=temperament(pm.id),cle=graine(s)+':'+s.season+':'+semaine(s)+':'+pm.id+':staff:0',lu=lecture(pm,s,p.sujet);
-  const dit=J().choisir(m.dit,su.ouverture,t,'neutre',lu.vars,etat(s,false).dits[pm.id]||[],cle);
+  const su=sujet(p.sujet),t=temperament(pm.id),cle=graine(s)+':'+s.season+':'+semaine(s)+':'+pm.id+':staff:0',lu=lecture(pm,s,p.sujet);
+  const ouv=moment(lu.ouverture)?lu.ouverture:su.ouverture,m=moment(ouv);if(!m)throw Error('Conversation : sujet indisponible pour ce membre du staff.');
+  const dit=J().choisir(m.dit,ouv,t,'neutre',lu.vars,etat(s,false).dits[pm.id]||[],cle);
   if(!dit)throw Error('Conversation : sujet indisponible pour ce membre du staff.');
   // Le conseil est dit dès l'ouverture, dans la voix de son tempérament, s'il ne l'est pas déjà.
   if(lu.vars.conseil&&!dit.t.includes(lu.vars.conseil)&&Array.isArray(su.conseil)){const k=J().choisir(su.conseil,p.sujet+'.conseil',t,'neutre',lu.vars,[],cle+':conseil');if(k)dit.t+=' '+k.t;}
+  // Réception : mot d'accueil à la prise de fonctions ; hors terrain (recruteur, analyste…), il le dit.
+  if(invite){const avant=[];
+   if(invitationDe(s,pm,p.invitation)?.topic==='staff_alignment')avant.push(BANQUE.accueil?.bienvenue);
+   if(!roleDe(pm)&&pm.role!=='coach')avant.push(BANQUE.accueil?.hors_domaine);
+   dit.t=[...avant.filter(Boolean),dit.t].join(' ');}
   const e=etat(s,true);
   if(e.courante&&!e.courante.fin)clore(s,e,'interrompue');
   const patience=patienceDe(t);
   e.courante={id:s.season+':'+semaine(s)+':'+pm.id+(invite?':'+p.invitation:''),staffId:pm.id,sujet:p.sujet,season:s.season,week:semaine(s),temperament:t,patience,
-   moment:su.ouverture,vars:lu.vars,conseil:lu.conseil,ouverture:{t:dit.t,g:geste(m,cle)},tours:[],effet:0,suivi:false,fin:'',
+   moment:ouv,vars:lu.vars,conseil:lu.conseil,ouverture:{t:dit.t,g:geste(m,cle)},tours:[],effet:0,suivi:false,fin:'',
    ...(p.invitation!==undefined?{invitation:p.invitation}:{})};
   noterDit(e,pm.id,dit.cle);
  }
@@ -253,8 +273,7 @@ function factory(donnees,outils){
   if(!c||c.fin||c.id!==p.id)throw Error('Conversation : aucune conversation en cours.');
   if(c.season!==s.season||c.week!==semaine(s))throw Error('Conversation périmée.');
   if(!membre(s,c.staffId))throw Error('Conversation : membre du staff absent du club.');
-  const offertes=options(c,s);
-  if(!texte(p.phrase,80)||!offertes.some(o=>o.id===p.phrase))throw Error('Conversation : phrase indisponible.');
+  if(!texte(p.phrase,80)||![...options(c,s),...options(c,s,true)].some(o=>o.id===p.phrase))throw Error('Conversation : phrase indisponible.');
   const ph=phrase(p.phrase),i=c.tours.length,cle=graine(s)+':'+s.season+':'+semaine(s)+':'+c.staffId+':staff:'+(i+1)+':'+p.phrase;
   // Suivre son conseil : la commande existante, par son domaine (mêmes contrôles) ; un refus annule toute la commande.
   // Trancher autrement : sa réaction d'abord (tempérament, accord déjà gagné) ; très mal reçu, il refuse et rien n'est appliqué.
@@ -270,11 +289,14 @@ function factory(donnees,outils){
   const rs=[...c.tours.map(t=>t.r),r];c.effet=total(rs);
   c.patience-=d==='tres_mal'?2:d==='mal'?1:0;
   const su=sujet(c.sujet);let issue='',m=null,base,liste;
-  if(refus){issue='refus';base=c.sujet+'.rupture';liste=su.rupture;}
+  if(refus){issue='refus';base=c.sujet+(su.refus?'.refus':'.rupture');liste=su.refus||su.rupture;}
   else if(ph.fin){issue='conclue';base=c.sujet+'.fin.'+d;liste=su.fins[d];}
   else if(c.patience<=0){issue='rupture';base=c.sujet+'.rupture';liste=su.rupture;}
   else{const suite=ph.suite[bucket(d)];m=moment(suite);base=suite;liste=m.dit;if(m.final)issue='close';}
-  const rep=J().choisir(liste,base,c.temperament,d,c.vars,deja,cle);
+  // Jamais deux fois la même réplique dans un entretien : les variantes déjà dites sont écartées (variable absente).
+  const dites=[c.ouverture.t,...c.tours.map(t=>t.t)];
+  const neuves=liste.map(x=>dites.some(t=>t.includes(x.t.replace(/\{(\w+)\}/g,(a,k)=>c.vars[k]??a)))?{...x,t:'{deja}'}:x);
+  const rep=J().choisir(neuves,base,c.temperament,d,c.vars,deja,cle)||J().choisir(liste,base,c.temperament,d,c.vars,deja,cle);
   c.tours.push({p:p.phrase,r,t:rep.t,g:m?geste(m,cle):''});
   noterDit(e,c.staffId,rep.cle);
   if(!issue&&m)c.moment=base;
@@ -324,7 +346,7 @@ function factory(donnees,outils){
   return {conversationStaff:{command,context:context(s)}};
  }
  // --- Validation stricte de la sauvegarde -------------------------------------------------------------------------------
- const varsValides=v=>cles(v,['estimation','joueur','conseil'])&&Object.values(v).every(x=>typeof x==='string'&&x.length<=120);
+ const varsValides=v=>cles(v,['estimation','joueur','conseil','raison'])&&Object.values(v).every(x=>typeof x==='string'&&x.length<=120);
  const conseilValide=k=>k===null||(cles(k,['commande','charge'])&&(
   (k.commande==='staff_meeting'&&cles(k.charge,['plan'])&&Object.hasOwn(MOTS_REUNION,k.charge.plan))
   ||(k.commande==='training_plan'&&cles(k.charge,['plan'])&&Object.hasOwn(MOTS_PLAN,k.charge.plan))
