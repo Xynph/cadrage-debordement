@@ -7,6 +7,9 @@
    "courrier": {"temps_de_jeu":"tjc.ecrit","relance_temps_de_jeu":"tjc.relance","promesse_rompue":"tjc.rompue"},
    "fins": {
     "tres_bien": [
+     {"t":"Message reçu. Je vais te montrer ça sur le terrain.","fort":true},
+     {"t":"Là, je sais où je vais. Merci.","fort":true},
+     {"t":"Je repars gonflé à bloc, coach.","fort":true},
      {"t":"Ça, c’est clair. Merci, coach. Je te décevrai pas.","fort":true},
      {"t":"Merci, coach. Ça me fait du bien d’entendre ça."},
      {"t":"Compris. Je vais prendre ma place, coach.","car":"Ambitieux"},
@@ -46,6 +49,9 @@
    "ouverture": "mec.debut",
    "fins": {
     "tres_bien": [
+     {"t":"Je repars soulagé, coach. Merci.","fort":true},
+     {"t":"Ça faisait un moment que j’attendais cette discussion.","fort":true},
+     {"t":"On est repartis sur de bonnes bases.","fort":true},
      {"t":"Merci, coach. Ça m’a fait du bien d’en parler.","fort":true},
      {"t":"Merci, coach. Je me sens plus léger que quand je suis arrivé."},
      {"t":"Merci… J’en avais vraiment besoin. Ça m’a touché.","car":"Sensible"},
@@ -85,6 +91,9 @@
    "ouverture": "bl.debut",
    "fins": {
     "tres_bien": [
+     {"t":"Je repars avec le moral. Je vais soigner ça à fond.","fort":true},
+     {"t":"Ça compte, ce que tu viens de dire. Merci.","fort":true},
+     {"t":"Je me sens moins seul avec cette blessure.","fort":true},
      {"t":"Merci, coach. Ça me redonne de l’énergie pour la suite.","fort":true},
      {"t":"Ça fait du bien de sentir que le club est derrière moi. Merci, coach."},
      {"t":"Merci, coach. Je vais bosser comme jamais pour revenir.","car":"Ambitieux"},
@@ -124,6 +133,9 @@
    "ouverture": "bc.debut",
    "fins": {
     "tres_bien": [
+     {"t":"Message reçu. Je serai prêt.","fort":true},
+     {"t":"Je ne pensais pas que tu suivais ça de si près.","fort":true},
+     {"t":"Là, j’ai envie d’y retourner tout de suite.","fort":true},
      {"t":"Merci, coach. Franchement, ça fait du bien qu’on me voie. Tu peux compter sur moi.","fort":true},
      {"t":"Je repars avec la pêche, coach. Merci d’avoir pris le temps."},
      {"t":"Tu m’as donné envie de tout donner. Merci, coach. Je vais saisir ma chance.","car":"Ambitieux"},
@@ -163,6 +175,9 @@
    "ouverture": "ef.debut",
    "fins": {
     "tres_bien": [
+     {"t":"Ça booste. Je vais garder le même sérieux.","fort":true},
+     {"t":"Content que tu l’aies vu. On continue.","fort":true},
+     {"t":"Je savoure, et lundi je remets ça.","fort":true},
      {"t":"Merci, coach. Ça fait du bien de voir que ça se remarque. Je vais continuer comme ça.","fort":true},
      {"t":"Merci, coach. Avec ce genre de mots, j’ai envie de tout donner le week-end prochain."},
      {"t":"Compris, coach. Je reste à ce niveau, je te le promets.","car":"Ambitieux"},
@@ -202,6 +217,11 @@
    "ouverture": "no.debut",
    "fins": {
     "tres_bien": [
+     {"t":"C’était un bon moment, coach. Merci.","fort":true},
+     {"t":"Je repars avec le sourire.","fort":true},
+     {"t":"Ça fait du bien de parler sans qu’il y ait un problème.","fort":true},
+     {"t":"Content d’être passé. À l’entraînement, coach.","fort":true},
+     {"t":"Je sais que je peux venir te voir. Ça compte.","fort":true},
      {"t":"Merci, coach. Ça fait plaisir de sentir que le club compte sur moi.","fort":true},
      {"t":"Ça me donne envie de me lever tôt demain. Merci, coach."},
      {"t":"Je ressors de là avec le sourire. Je vais tout donner, coach.","car":"Ambitieux"},
@@ -241,6 +261,9 @@
    "ouverture": "cad.debut",
    "fins": {
     "tres_bien": [
+     {"t":"On a bien fait de se parler. Je m’en occupe.","fort":true},
+     {"t":"Les anciens vont apprécier. Merci.","fort":true},
+     {"t":"Là, on tient quelque chose. Au travail.","fort":true},
      {"t":"Ça, les gars vont l’entendre. Merci, coach. On repart au combat.","fort":true},
      {"t":"Merci, coach. Je passe le message ce soir, ils seront derrière toi."},
      {"t":"Merci de nous avoir écoutés. On va sortir de cette série ensemble.","car":"Collectif"},
@@ -1933,7 +1956,10 @@
   "no.eloge_progres": {"texte":"Tu travailles bien. Ça se voit, et Gabi me le dit aussi.","nature":"eloge","suite":{"bien":"no.merci","neutre":"no.detendu","mal":"no.vague"},"reponses":{
    "bien": [
     {"t":"Merci. Gabi me pousse bien, ça paye."},
-    {"t":"Ça fait plaisir. Je vais continuer."}
+    {"t":"Ça fait plaisir. Je vais continuer."},
+    {"t":"Content que ça se voie."},
+    {"t":"Les séances se passent bien. Je m’accroche."},
+    {"t":"Merci, coach. Ça récompense le boulot."}
    ],
    "neutre": [
     {"t":"Merci. Je me sens bien en ce moment."},
@@ -2448,10 +2474,18 @@
  },
  "fin_limite": {
   "tres_bien": [
+   {"t":"Merci, coach. Je sais que tu es là."},
+   {"t":"Ça, je ne l’oublierai pas. Merci, coach."},
+   {"t":"Je suis content d’être venu. On avance."},
+   {"t":"C’est ce que j’avais besoin d’entendre. Merci."},
    {"t":"J’ai entendu, coach. Cette discussion m’a fait du bien."},
    {"t":"Merci, coach. Je repars mieux que je suis arrivé."}
   ],
   "bien": [
+   {"t":"Ça me va, coach. À l’entraînement."},
+   {"t":"Bien. Au moins, je sais où j’en suis."},
+   {"t":"Merci d’avoir pris le temps, coach."},
+   {"t":"C’est noté. Je repars plus tranquille."},
    {"t":"OK, coach. Je garde tout ça en tête. Merci."},
    {"t":"D’accord. Ça valait le coup d’en parler."}
   ],
@@ -2468,6 +2502,14 @@
    {"t":"Laisse, coach. Je repars plus mal qu’en arrivant."}
   ]
  },
+ "fin_mitigee": [
+  {"t":"Tout n’est pas réglé, coach. Mais c’est mieux qu’en arrivant."},
+  {"t":"Je ne suis pas d’accord sur tout. Au moins, on s’est parlé."},
+  {"t":"OK. Je prends, même s’il y a des choses qui me restent en travers."},
+  {"t":"On verra sur la durée, coach. Pour aujourd’hui, ça me va."},
+  {"t":"Je préfère ça au silence. Le reste, j’attends de voir."},
+  {"t":"Bon. Il y a du mieux, mais j’ai encore à digérer."}
+ ],
  "rupture_calme": [
   {"t":"Je vais m’arrêter là, coach. On s’est quand même dit des choses utiles."},
   {"t":"Restons-en là pour aujourd’hui, coach. Ça m’a quand même aidé."}
