@@ -43,7 +43,7 @@ func surface() -> Control:
 	return app.contextual_director.view if app.contextual_director.active() and app.contextual_director.kind == "live" else null
 
 func capture(nom: String) -> void:
-	if DisplayServer.get_name() == "headless" or captures >= 7: return
+	if DisplayServer.get_name() == "headless" or captures >= 11: return
 	captures += 1
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(proof.path_join("%d-%s.png" % [captures, nom]))
@@ -308,6 +308,11 @@ func run() -> void:
 		await settle(3)
 		lu_2d.append(str(ecran.etat.text))
 		if k == 2: await capture("ecran-en-avant-B")
+	# Hors arrêt, « Équipe » en action principale : la rangée du haut n'élargit pas la page (10/12/2026, 1920).
+	await settle(6)
+	for nom: String in ["MatchBetweenStandingsColumn", "MatchPauseButton"]:
+		var bloc := view.find_child(nom, true, false) as Control
+		check(bloc != null and bloc.get_global_rect().end.x <= root.size.x - 18.0, "Hors arrêt : %s garde sa marge à droite (%.0f pour %d)" % [nom, bloc.get_global_rect().end.x if bloc != null else -1.0, root.size.x])
 	check(lu_2d == ["En-avant — " + nom_a, "Mêlée pour " + nom_b, "En-avant — " + nom_b, "Mêlée pour " + nom_a],
 		"Écran intermédiaire : en-avant de A, mêlée, en-avant de B, mêlée, chaque en-avant avec l'équipe fautive (%s)" % str(lu_2d))
 
@@ -374,6 +379,9 @@ func remplacement_force(view: Control) -> void:
 		var gabi := ecran.find_child("MatchBetweenAdviceCard", true, false) as Control
 		check(gabi != null and not gabi.visible, "%d : Gabi cède la place pendant l'arrêt" % taille.x)
 		grille_tenue(ecran, "%d, choix à faire" % taille.x)
+		var banc_noms: Array = ecran.find_child("MatchBetweenBenchTile", true, false).find_children("MatchBetweenPlayerName_*", "Button", true, false)
+		var coupes: Array = banc_noms.map(func(b: Button): return b.text).filter(func(nom: String): return nom.ends_with("…"))
+		check(banc_noms.size() == 8 and coupes.is_empty(), "%d, arrêt sur blessure : noms du banc entiers (%d noms, coupés : %s)" % [taille.x, banc_noms.size(), coupes])
 		# La place ne manque qu'à 1280 : à 1920, le panneau garde ses phrases.
 		check(ecran.arret_aide.visible == (taille.x >= 1920), "%d : panneau resserré seulement quand la place manque" % taille.x)
 		await capture("choix-%d" % taille.x)

@@ -34,7 +34,10 @@ func _poser_plaques(teams: Array) -> void:
 		var police: Font = nom.get_theme_font("font")
 		var taille := nom.get_theme_font_size("font_size")
 		# Petite fenêtre (échelle sous 1) : le même nom qu'avant, la plaque réduite avec le bandeau.
-		var plafond := clampf((get_viewport_rect().size.x / maxf(echelle, 1.0) - 1000.0) * 0.55, 140.0, 300.0) * echelle
+		# Jusqu'à une largeur de 1920, 220 px au plus : au-delà, « Reprendre » et les commandes poussaient toute la page et la
+		# colonne de droite touchait le bord (10/12/2026).
+		var large := get_viewport_rect().size.x / maxf(echelle, 1.0)
+		var plafond := clampf(minf((large - 1000.0) * 0.55, maxf(220.0, large - 1700.0)), 140.0, 300.0) * echelle
 		nom.text = nom_court(complet, _sigles[cote].text, police, taille, plafond)
 		nom.custom_minimum_size.x = police.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x + 2.0
 		plaques[cote].tooltip_text = complet
