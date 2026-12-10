@@ -45,14 +45,22 @@ module.exports={
    const g=teamLevel(actifs(l.userSide))-teamLevel(actifs(1-l.userSide)),seuil=typeof RELACHEMENT!=='undefined'?RELACHEMENT.seuil:3;
    return g>=seuil?'favorite':g<=-seuil?'underdog':null;
   }
+  // Écart au score (nous contre eux) : les paroles d'un match serré et d'une correction diffèrent.
+  const ecart=c=>Math.abs(c.score[c.userSide]-c.score[1-c.userSide]);
   function facts(phase,c){
    if(phase==='pre')return {...(c.venue==='neutral'?{}:{home:c.venue==='home',away:c.venue==='away'}),...(c.pronostic?{[c.pronostic]:true}:{})};
-   if(phase==='half')return {winning:c.scoreState==='winning',drawing:c.scoreState==='drawing',losing:c.scoreState==='losing'};
-   return {result_win:c.result==='win',result_draw:c.result==='draw',result_loss:c.result==='loss'};
+   if(phase==='half')return {winning:c.scoreState==='winning',drawing:c.scoreState==='drawing',losing:c.scoreState==='losing',margin_large:ecart(c)>=14};
+   return {result_win:c.result==='win',result_draw:c.result==='draw',result_loss:c.result==='loss',margin_large:ecart(c)>=20,margin_close:ecart(c)<=7};
   }
   function options(key,p){
    return CDSceneDialogues.byTone(bankPhases[p.phase],facts(p.phase,p.context),key+':'+p.phase,tones)
     .map(e=>({id:e.id,text:e.text,tone:e.tone,toneLabel:toneLabel(e.tone),intent:e.intent}));
+  }
+  // Parole enregistrée : toute déclaration de la banque pour cette phase. La banque évolue (texte réécrit, déclaration
+  // propre à une situation) : une sauvegarde garde l'identifiant et le texte prononcé, pas forcément reproposés.
+  function declaration(phase,id){
+   const e=CDSceneDialogues.find(id);
+   return e&&e.phase===bankPhases[phase]&&tones.includes(e.tone)?{id:e.id,tone:e.tone,toneLabel:toneLabel(e.tone),intent:e.intent}:null;
   }
   const pending=r=>r?.phases.find(p=>!p.closed)||null;
   function roster(s,r){return s.clubs[r.context.club].players;}
@@ -102,7 +110,7 @@ module.exports={
     validateContext(s,rec.context);validatePhaseContext(rec.phaseContext,rec.phase,rec.context);
     check(rec.key===matchKey(rec.context)&&!receiptKeys.has(rec.key+':'+rec.phase)&&number(rec.moraleDelta,-2,2)&&Array.isArray(rec.playerIds)&&rec.playerIds.length<=23&&rec.playerIds.every(id=>text(id))&&new Set(rec.playerIds).size===rec.playerIds.length,'unicité et bornes du reçu');
     receiptKeys.add(rec.key+':'+rec.phase);
-    if(rec.choiceId!==null)check(rec.status!=='skipped'&&options(rec.key,{phase:rec.phase,context:rec.phaseContext}).some(o=>o.id===rec.choiceId)&&['group','forwards','backs','players'].includes(rec.audience)&&rec.playerIds.length>0,'choix du reçu');
+    if(rec.choiceId!==null)check(rec.status!=='skipped'&&declaration(rec.phase,rec.choiceId)&&['group','forwards','backs','players'].includes(rec.audience)&&rec.playerIds.length>0,'choix du reçu');
     else check(rec.status!=='decided'&&rec.audience===null&&rec.playerIds.length===0&&rec.moraleDelta===0,'reçu sans parole');
    }
    const r=st.current;if(!r)return true;
@@ -125,8 +133,8 @@ module.exports={
     if(!p.closed)open=true;
     const offered=options(r.key,p);check(offered.length===6&&new Set(offered.map(o=>o.id)).size===6,'six déclarations');
     if(p.decision!==null){
-     const d=p.decision,choice=offered.find(o=>o.id===d.choiceId);
-     check(keys(d,['choiceId','text','tone','toneLabel','intent','audience','playerIds','reactions','moraleBefore','moraleAfter','moraleDelta','par'])&&choice&&d.text===choice.text&&d.tone===choice.tone&&d.toneLabel===choice.toneLabel&&d.intent===choice.intent&&['manager','staff'].includes(d.par),'déclaration enregistrée');
+     const d=p.decision,choice=declaration(p.phase,d.choiceId);
+     check(keys(d,['choiceId','text','tone','toneLabel','intent','audience','playerIds','reactions','moraleBefore','moraleAfter','moraleDelta','par'])&&choice&&text(d.text)&&d.tone===choice.tone&&d.toneLabel===choice.toneLabel&&d.intent===choice.intent&&['manager','staff'].includes(d.par),'déclaration enregistrée');
      const ids=audienceIds(r,d.audience,d.playerIds);
      check(equal(ids,d.playerIds)&&Array.isArray(d.reactions)&&d.reactions.length===ids.length&&d.reactions.every((x,i)=>reactionValide(x,ids[i]))&&number(d.moraleBefore,0,100)&&number(d.moraleAfter,0,100)&&number(d.moraleDelta,-2,2),'réactions enregistrées');
      check(d.moraleDelta===d.moraleAfter-d.moraleBefore&&(d.audience!=='players'||d.moraleDelta===0),'effet borné');

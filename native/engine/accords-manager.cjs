@@ -74,7 +74,7 @@ const CAUSERIES = [
   'Je suis déçu[|e] de votre engagement. J’en attends davantage.',
   'Je veux être clair[|e] sur ce que je peux engager pour ton contrat.',
   'Favoris ? Alors jouez comme tels, ou je serai [furieux|furieuse] à la pause.',
-  'Un nul qu’on a laissé filer. Je suis [furieux|furieuse] de ce manque d’appétit.',
+  'Ce nul, je ne le digère pas. Je suis [furieux|furieuse] de ce manque d’appétit.',
 ];
 
 // Conversations avec les joueurs et le staff (conversations-repliques.json, conversations-staff-repliques.json).
