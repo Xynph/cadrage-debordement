@@ -87,7 +87,7 @@ function factory(){
   const r=liveResult(s);if(!r)return {themes:['attaque','defense','discipline'],subjects:null};
   const gap=r.for-r.against,favori=top15(s.clubs[r.rival])>=top15(s.clubs[s.club])+2,run=streak(s);
   if(gap>0){
-   const subjects=[...(r.triesFor>=4&&r.triesFor-r.triesAgainst>=3?['bonus offensif']:[]),...(gap<=7?['succès arraché en fin de match']:[]),...(favori?['succès contre un favori']:[]),...(!r.home?['victoire à l’extérieur',"victoire à l'extérieur"]:[]),'domination en conquête'];
+   const subjects=[...(r.triesFor>=4&&r.triesFor-r.triesAgainst>=3?['bonus offensif']:[]),...(gap<=7?['succès arraché en fin de match']:[]),...(favori?['succès contre un favori']:[]),...(!r.home?['victoire à l’extérieur',"victoire à l'extérieur"]:[])];
    return {themes:['victoire',...(run>=3?['serie']:[]),'attaque','defense'],subjects:{victoire:subjects,serie:['enchaînement de succès','risque de relâchement']}};
   }
   if(gap<0){
@@ -385,7 +385,8 @@ function factory(){
     if(hasCalendar&&typeof CDFranceCompetition!=='undefined')scheduled=CDFranceCompetition.userFixture?.(s);
    }else if(typeof nextMatch==='function'&&typeof S!=='undefined'&&s===S)scheduled={pair:nextMatch(),phase:s.phase};
   }
-  const nextOpponent=scheduled&&opponent(scheduled.pair??[scheduled.homeId,scheduled.awayId]);
+  // Après le coup de sifflet, la rencontre de la semaine est jouée : elle n'est plus « à venir ».
+  const nextOpponent=!afterMatch(s)&&scheduled&&opponent(scheduled.pair??[scheduled.homeId,scheduled.awayId]);
   const fixture=nextOpponent?{opponent:nextOpponent,stage:Object.hasOwn(fixtureStages,scheduled.phase)?fixtureStages[scheduled.phase]:null}:null;
   const week=weekOf(s);
   let result=null;
@@ -411,7 +412,7 @@ function factory(){
  const NEWS_FALLBACK=['forme','recrue','jeune','meforme','cadre'];
  const THEME_NEWS={blessures:['blesse'],formation:['jeune'],recrutement:['recrue'],contrats:['recrue','cadre'],crise:['meforme'],vestiaire:['meforme','cadre'],rotation:['meforme','jeune'],attaque:['forme'],defense:['forme','cadre'],avant_match:['forme'],phase_finale:['forme','cadre'],joueurs:['jeune','forme'],classement:['forme']};
  const PLAYER_TONE={forme:{confident:3,honest:2,aggressive:-1,cautious:1,humour:2},meforme:{confident:1,honest:2,aggressive:-4,cautious:1,humour:-1},blesse:{confident:2,honest:2,aggressive:-3,cautious:1,humour:-2},recrue:{confident:3,honest:1,aggressive:-2,cautious:1,humour:2},jeune:{confident:3,honest:2,aggressive:-3,cautious:0,humour:1},cadre:{confident:2,honest:1,aggressive:-2,cautious:0,humour:1}};
- const LEADS={blesse:n=>n+' est à l’infirmerie.',forme:n=>n+' enchaîne les grosses performances.',meforme:n=>n+' traverse une période difficile.',recrue:n=>n+' vient d’arriver au club.',jeune:(n,p)=>n+(Number.isFinite(p.age)?', '+p.age+' ans,':'')+' commence à percer.',cadre:(n,p,i)=>n+[' est l’un des cadres du groupe.',' fait partie des leaders du vestiaire.',' compte parmi les joueurs les plus solides de l’effectif.',' est l’une des voix écoutées du groupe.'][i%4]};
+ const LEADS={blesse:n=>n+' est à l’infirmerie.',forme:(n,p,i)=>n+[' enchaîne les grosses performances.',' est en forme en ce moment.',' reste sur de bons matchs.',' monte en puissance.'][i%4],meforme:(n,p,i)=>n+[' traverse une période difficile.',' est moins bien en ce moment.',' cherche encore son meilleur niveau.',' reste sur des matchs compliqués.'][i%4],recrue:n=>n+' est l’une des recrues de la saison.',jeune:(n,p)=>n+(Number.isFinite(p.age)?', '+p.age+' ans,':'')+' commence à percer.',cadre:(n,p,i)=>n+[' est l’un des cadres du groupe.',' fait partie des leaders du vestiaire.',' compte parmi les joueurs les plus solides de l’effectif.',' est l’une des voix écoutées du groupe.'][i%4]};
  function playerNews(s){
   const players=(s.clubs?.[s.club]?.players||[]).filter(p=>p&&p.id!==undefined&&nameOf(p.name));
   const form=p=>{const f=s.matchNotes?.joueurs?.[p.id]?.f;return Array.isArray(f)&&f.length>=2?f.slice(-3).reduce((a,b)=>a+b,0)/Math.min(3,f.length)/10:null;};
@@ -427,14 +428,18 @@ function factory(){
  }
  function assignPlayers(s,questions,facts){
   const lists=playerNews(s),used=new Set(),picks=new Array(questions.length).fill(null);
+  // Un blessé n'est présenté ni en forme, ni en méforme, ni comme jeune qui perce.
+  for(const news of ['forme','recrue','jeune','meforme'])lists[news]=lists[news].filter(p=>!(Number.isFinite(p.injury)&&p.injury>0));
   const take=(i,p,news)=>{used.add(p.id);picks[i]={p,news};};
   // Le blessé nommé par la question des blessures passe d'abord : la question et la carte parlent du même joueur.
   questions.forEach((q,i)=>{if(q.theme==='blessures'&&facts.injuredId!==undefined){const p=lists.blesse.find(x=>x.id===facts.injuredId);if(p)take(i,p,'blesse');}});
+  // De même pour la recrue ou le joueur en fin de contrat que la question nomme.
+  questions.forEach((q,i)=>{if(picks[i]||!q.about)return;const found=Object.entries(lists).flatMap(([news,list])=>list.map(p=>[news,p])).find(([,p])=>p.id===q.about);if(found)take(i,found[1],found[0]);});
   questions.forEach((q,i)=>{
    if(picks[i])return;
    for(const news of [...(THEME_NEWS[q.theme]||[]),...NEWS_FALLBACK]){const p=lists[news].find(x=>!used.has(x.id));if(p){take(i,p,news);break;}}
   });
-  return questions.map((q,i)=>{
+  return questions.map(({about,...q},i)=>{
    const pick=picks[i];if(!pick)return q;
    const name=nameOf(pick.p.name),lead=q.followUp||q.question.includes(name)?'':LEADS[pick.news](name,pick.p,i)+' ';
    return {...q,question:lead+q.question,player:{id:pick.p.id,name,news:pick.news}};
@@ -442,126 +447,86 @@ function factory(){
  }
  const playerMorale=(s,id)=>{const p=s.clubs?.[s.club]?.players?.find(x=>x?.id===id);return Number.isFinite(p?.satisfaction?.score)?p.satisfaction.score:s.satisfactionVersion===1?65:null;};
  const playerDelta=(s,q,tone)=>{const before=q.player?playerMorale(s,q.player.id):null;if(before===null)return 0;return Math.max(20,Math.min(95,before+(PLAYER_TONE[q.player.news]?.[tone]??0)))-before;};
- const preparationReplies={
-  avant_match:[
-   'Je veux des sorties de camp propres et des soutiens proches du porteur dès nos premières possessions.',
-   'Je vérifierai nos annonces en touche et nos réceptions de renvoi avant de demander plus de vitesse.',
-   'Je veux jouer dans leur camp et obliger leur défense à se retourner. Il faudra suivre chaque coup de pied.',
-   'Je fixerai une consigne simple pour nos premières possessions, puis nous adapterons le rythme.',
-   'Le tableau noir a déjà assez de flèches. Je veux surtout que le porteur trouve quelqu’un à côté de lui.'
-  ],
-  attaque:[
-   'Je veux deux soutiens proches du porteur pour garder le ballon vivant après le premier contact.',
-   'Je regarderai nos sorties de camp et le placement du premier receveur avant de demander plus de passes.',
-   'Je veux fixer la défense dans l’axe, puis attaquer l’espace avec des joueurs lancés.',
-   'Je préfère une sortie de ruck propre à une passe précipitée. La vitesse doit venir du placement.',
-   'Le ballon peut aller vite sans que tout le monde coure après. Je veux des soutiens déjà en place.'
-  ],
-  defense:[
-   'Je veux un appel clair pour monter ensemble et un joueur qui garde la profondeur derrière le premier rideau.',
-   'Je reprendrai les rôles du premier plaqueur et de son soutien avant de changer notre organisation.',
-   'Je veux fermer l’axe et accompagner le porteur vers la touche, sans ouvrir un intervalle à l’intérieur.',
-   'Je travaillerai d’abord le replacement après une perte de balle. Chacun doit retrouver son rôle.',
-   'Quinze départs individuels ne font pas une montée collective. Je veux un seul signal bien entendu.'
-  ],
-  joueurs:[
-   'Je veux une tâche précise sur le terrain et un partenaire proche pour aider le joueur à la remplir.',
-   'Je reprendrai les séquences à la vidéo avec lui avant de modifier ses consignes.',
-   'Je veux qu’il demande le ballon et annonce clairement ses intentions à ses partenaires.',
-   'Je regarderai sa disponibilité et son rôle dans le collectif avant de décider de son utilisation.',
-   'Un nom sur la feuille ne fait pas avancer le ballon. Je veux surtout des appels et des soutiens autour de lui.'
-  ],
-  supporters:[
-   'Je veux qu’ils voient une équipe qui poursuit ses courses, suit ses coups de pied et se replace ensemble.',
-   'Je leur dois des réponses sur le terrain. Je commencerai par des consignes que le groupe peut appliquer.',
-   'Je veux mettre de l’intensité dès les premiers contacts et donner au public des raisons de pousser avec nous.',
-   'Je préfère parler de notre préparation et des choix de jeu plutôt que promettre un résultat.',
-   'Les tribunes ne peuvent pas faire nos replis à notre place. À nous de leur donner envie de chanter.'
-  ],
-  calendrier:[
-   'Je veux garder de la fraîcheur pour les séances avec ballon et ajuster la charge entre deux rencontres.',
-   'Je regarderai la récupération et les joueurs disponibles avant de fixer la durée des oppositions.',
-   'Je veux préparer nos annonces et nos sorties de camp sans ajouter de fatigue inutile.',
-   'Je déciderai des rotations après avoir fait le point sur les disponibilités et les séances de la semaine.',
-   'Ajouter des cases au tableau ne rajoute pas des jambes. Je veux des séances utiles et du temps pour récupérer.'
-  ],
-  carriere:[
-   'Je veux construire une équipe reconnaissable dans ses soutiens, sa défense et sa façon de sortir de son camp.',
-   'Je jugerai mon travail sur les décisions prises avec le groupe et sur ce qu’il arrive à reproduire en match.',
-   'Je veux assumer mes choix de jeu et donner des responsabilités claires au staff comme aux joueurs.',
-   'Je me concentre sur la préparation du groupe et les décisions du club avant de parler de mon avenir.',
-   'Mon avenir n’a pas sa place sur le tableau des combinaisons. Pour l’instant, je veux que nos annonces soient comprises.'
-  ],
-  direction:[
-   'Je présenterai à la direction nos priorités de travail et les choix d’effectif nécessaires pour les tenir.',
-   'Je veux expliquer mes décisions avec les résultats et les disponibilités du groupe, sans chercher d’excuse.',
-   'J’assumerai le plan de jeu et les choix de joueurs qui l’accompagnent devant la direction.',
-   'Je préfère fixer les étapes de travail avec la direction avant de prendre un engagement public.',
-   'Une réunion ne fait pas gagner une touche. Je veux en sortir avec des priorités que le staff peut vraiment travailler.'
-  ],
-  crise:[
-   'Je veux resserrer nos consignes sur les sorties de camp, les renvois et le replacement défensif.',
-   'Je reprendrai les décisions à la vidéo avec le staff et le groupe, en gardant une correction claire par secteur.',
-   'J’assume mes choix. Je veux que chacun sache où intervenir au prochain entraînement.',
-   'Je préfère corriger une séquence à la fois plutôt que changer toute l’organisation dans l’urgence.',
-   'Le tableau noir n’a pas besoin d’une mêlée supplémentaire. Je veux quelques consignes que les quinze comprennent.'
-  ],
-  vestiaire:[
-   'Je veux que titulaires et remplaçants connaissent leur rôle, notamment sur les annonces et les fins de séquence.',
-   'Je prendrai les joueurs à part pour écouter leurs attentes avant de remettre une consigne commune au groupe.',
-   'Je veux que les responsabilités soient dites clairement, puis assumées sur le terrain.',
-   'Je garderai les échanges individuels dans le vestiaire. Les consignes collectives doivent rester simples.',
-   'Le banc a des sièges, mais chacun doit avoir un rôle. Je veux préparer ce que les entrants apporteront au jeu.'
-  ],
-  rotation:[
-   'Je veux préparer les remplaçants aux mêmes annonces que les titulaires pour garder nos repères quand le quinze change.',
-   'Je regarderai la récupération, la disponibilité et les associations travaillées avant de choisir le groupe.',
-   'Je veux une concurrence qui se voit dans les courses de soutien et les efforts de replacement à l’entraînement.',
-   'Je déciderai poste par poste. Une rotation doit servir le jeu et tenir compte des joueurs disponibles.',
-   'Changer les noms ne suffit pas à changer le rythme. Je veux que les entrants sachent déjà quelle annonce arrive.'
-  ],
-  blessures:[
-   'Je veux préparer plusieurs joueurs aux annonces essentielles pour garder une solution quand un poste se découvre.',
-   'Je ferai le point sur les disponibilités avec le staff avant de choisir les associations à travailler.',
-   'Je veux que les joueurs disponibles prennent des responsabilités dans les séances et sur les annonces.',
-   'Je m’appuierai sur les disponibilités confirmées. Je ne fixerai pas un retour pour remplir une feuille de match.',
-   'Le tableau des blessés n’est pas une feuille de composition. Je veux travailler avec les joueurs disponibles.'
-  ],
-  classement:[
-   'Je veux prendre les points par notre travail sur les sorties de camp, les renvois et la maîtrise du ballon.',
-   'Je regarderai les résultats enregistrés avant de fixer la priorité de la prochaine préparation.',
-   'Je veux qu’on joue pour gagner notre rencontre, en gardant la maîtrise de nos décisions au pied et à la main.',
-   'Je préfère préparer le prochain match avant de faire des calculs sur ceux des autres.',
-   'La calculatrice ne plaque personne. Je veux d’abord une équipe qui garde ses repères sous pression.'
-  ],
-  phase_finale:[
-   'Je veux préparer les renvois, les sorties de camp et les annonces qui nous permettent de garder le ballon sous pression.',
-   'Je travaillerai les décisions au pied et à la main selon le score, avec des consignes courtes pour les leaders.',
-   'Je veux qu’on prenne l’initiative dans l’axe et qu’on poursuive nos efforts jusqu’au soutien suivant.',
-   'Je préparerai les rôles du banc et les décisions de fin de rencontre, en tenant compte du groupe disponible.',
-   'Un match couperet ne demande pas des discours deux fois plus longs. Je veux des annonces courtes et bien comprises.'
-  ],
-  formation:[
-   'Je veux donner aux jeunes une tâche claire sur la réception, la passe et le placement défensif, puis la reprendre avec eux.',
-   'Je regarderai ce qu’ils reproduisent dans les oppositions avant de décider de leur place dans le groupe.',
-   'Je veux qu’ils prennent la parole sur les annonces et qu’ils demandent le ballon dans les exercices.',
-   'Je déciderai de leur utilisation avec le staff, selon leurs repères et leur disponibilité.',
-   'Un nouveau survêtement ne fait pas encore un joueur prêt. Je veux d’abord des repères solides autour du ballon.'
-  ]
- };
- function contextualQuestion(q,{fixture,result,injured}){
-  const write=(question,answers)=>({...q,question,answers:q.answers.map((a,i)=>({...a,text:answers[i]}))});
+ const formationReplies=[
+  'Je veux leur donner une tâche claire sur la réception, la passe et le placement défensif, puis la reprendre avec eux.',
+  'Ils ne sont pas tous prêts. Je regarderai ce qu’ils reproduisent à l’entraînement.',
+  'Qu’ils viennent prendre la place. Celui qui demande le ballon aura sa chance.',
+  'Je déciderai avec le staff, sans les brûler.',
+  'Un nouveau survêtement ne fait pas encore un joueur. Qu’ils commencent par porter les ballons.'
+ ];
+ const MATCH_REPLIES=[
+  ['quelle est ta priorité ?',(m,o)=>[
+   'Pour '+m+', je veux qu’on impose notre jeu : sortir proprement de chez nous, puis accélérer.',
+   'On perd encore trop de ballons sur nos lancements. C’est ce qu’on a travaillé toute la semaine.',
+   'Les agresser dès le coup d’envoi. À eux de subir.',
+   'D’abord sécuriser les renvois et nos premiers ballons. Le reste viendra.',
+   'Marquer plus de points qu’eux. Pour le détail, mon tableau noir ne parle pas à la presse.']],
+  ['qu’attends-tu des vingt premières minutes ?',(m,o)=>[
+   'Qu’on prenne le match à notre compte et que '+o+' coure après le ballon.',
+   'Qu’on évite l’entame ratée. Ça peut nous arriver, et on en a parlé.',
+   'Du combat. Je veux qu’ils sentent chaque plaquage.',
+   'De la discipline et de l’occupation. On verra ensuite ce que le match nous donne.',
+   'Que je puisse finir mon café sans trembler.']],
+  ['où se jouera la différence ?',(m,o)=>[
+   'Chez nous. Si on joue à notre niveau, '+o+' aura du mal à suivre.',
+   'Devant. Ils peuvent nous faire mal en conquête, il ne faut pas se mentir.',
+   'Dans le combat, et on ne reculera pas d’un mètre.',
+   'Sur des détails : la discipline, les touches, les ballons au sol.',
+   'Au tableau d’affichage. C’est là qu’elle se voit le mieux.']],
+  ['ton groupe est-il prêt ?',(m,o)=>[
+   'Oui. La semaine a été bonne et les gars ont hâte de jouer '+o+'.',
+   'Pas à cent pour cent, il reste des réglages. On y va quand même avec envie.',
+   'Prêt à leur rentrer dedans, oui. Qu’ils se préparent.',
+   'On le saura au coup d’envoi. La semaine s’est passée normalement.',
+   'Ils ont leurs crampons et leurs protège-dents. Pour le reste, on improvise le moins possible.']]
+ ];
+ function contextualQuestion(q,facts){
+  const {fixture,result,injured}=facts;
+  const write=(question,answers,about)=>({...q,question,...(about===undefined?{}:{about}),answers:q.answers.map((a,i)=>({...a,text:answers[i]}))});
   if(fixture&&(q.theme==='avant_match'||q.theme==='phase_finale'&&fixture.stage)){
-   const match=(fixture.stage||'le match')+' face à '+fixture.opponent;
-   return write('Pour '+match+', quelle est ta priorité ?',[
-    'Pour '+match+', je veux qu’on sorte proprement de nos 22 mètres avant de chercher les extérieurs.',
-    'Je privilégierai les joueurs qui connaissent nos annonces en touche. Chaque changement devra servir le plan de match.',
-    'Je veux qu’on joue dans leur camp dès le coup d’envoi. À nous de leur faire remonter le terrain.',
-    'Je garde la composition pour le groupe. La priorité, c’est de sécuriser les renvois et nos premières possessions.',
-    'Les flèches du tableau noir ne gagneront pas un mètre. Je veux d’abord des soutiens proches du porteur.'
+   const match=(fixture.stage||'le match')+' face à '+fixture.opponent,[asked,replies]=MATCH_REPLIES[(Number(q.id.split('-')[2])||0)%MATCH_REPLIES.length];
+   return write('Pour '+match+', '+asked,replies(match,fixture.opponent));
+  }
+  // Conférence d'événement : la première question du thème parle de la recrue ou du joueur en fin de contrat.
+  if(facts.recruit&&q.theme==='recrutement'){
+   const {name,id}=facts.recruit;facts.recruit=null;
+   return write(name+' vient de signer au club. Qu’attends-tu de lui ?',[
+    'Beaucoup. Il a le niveau pour s’imposer vite, et il le sait.',
+    'Il lui faudra du temps pour prendre nos repères. Je ne vais pas lui demander de tout porter.',
+    'Qu’il gagne sa place comme les autres. S’il vient vivre sur son nom, il verra le banc.',
+    'On le laisse arriver tranquillement. Je jugerai après quelques semaines avec le groupe.',
+    'Qu’il apprenne vite nos annonces et qu’il paie sa tournée au vestiaire.'
+   ],id);
+  }
+  if(facts.expiring&&q.theme==='contrats'){
+   const {name,id}=facts.expiring;facts.expiring=null;
+   return write(name+' est en fin de contrat. Comptes-tu le garder ?',[
+    'Oui. Je compte sur lui et je veux qu’il reste.',
+    'Je ne peux rien garantir. Rien n’est signé, et il a son mot à dire.',
+    'Ceux qui tournent autour de lui sont prévenus : on ne le laissera pas partir sans se battre.',
+    'Ça se discute entre lui, le club et moi. Pas ici.',
+    'Je lui ai confisqué son stylo, par précaution.'
+   ],id);
+  }
+  if(facts.finish&&q.theme==='classement'){
+   const {rank,size}=facts.finish,high=rank<=Math.ceil(size/2);facts.finish=null;
+   return write('La saison régulière s’achève à la '+(rank===1?'1re':rank+'e')+' place. Que t’inspire ce classement ?',high?[
+    'De la fierté. Le groupe a tenu son rang et il peut viser encore plus haut.',
+    'C’est bien, mais on a laissé des points en route. Il ne faut pas se raconter d’histoires.',
+    'Ceux qui ne nous voyaient pas là peuvent revoir leurs pronostics.',
+    'On fera le bilan à froid, avec le club et le staff.',
+    'Je l’encadre et je l’accroche dans mon bureau, à côté de la machine à café.'
+   ]:[
+    'On vaut mieux que ça, et on le montrera la saison prochaine.',
+    'C’est décevant. On n’a pas été au niveau, et j’en prends ma part.',
+    'Je n’accepte pas cette place. Il y aura des changements dans nos exigences.',
+    'On fera le bilan à froid, avec le club et le staff.',
+    'Au moins, il nous reste de la marge pour progresser. Beaucoup de marge.'
    ]);
   }
-  if(result&&['attaque','defense'].includes(q.theme)){
+  if(result&&!facts.reviewed&&['attaque','defense'].includes(q.theme)){
+   // Une seule question par conférence revient sur le score ; l'autre reste une question de jeu de la banque.
+   facts.reviewed=true;
    const match=result.for+'–'+result.against+' face à '+result.opponent;
    const defense=q.theme==='defense';
    let review;
@@ -577,9 +542,9 @@ function factory(){
    if(defense)return write('Après le '+match+', que veux-tu travailler en défense ?',[
     'Je veux que le premier rideau monte ensemble et que le fond du terrain reste couvert.',
     review,
-    'Nous devons fermer l’axe et pousser l’adversaire vers la touche.',
+    'Fermer l’axe et les pousser en touche. Celui qui hésite à plaquer sortira.',
     'Je veux revoir nos replis après perte de balle avant de changer l’organisation.',
-    'Le plus court chemin vers le bon plaquage commence souvent par un pas ensemble.'
+    'Je vais conseiller aux gars de se parler en défense. Il paraît que ça marche.'
    ]);
    return write('Après le '+match+', quelle priorité fixes-tu à ton attaque ?',[
     'Je veux des soutiens proches du porteur pour pouvoir rejouer vite après le premier contact.',
@@ -591,23 +556,29 @@ function factory(){
   }
   if(injured&&q.theme==='blessures')return write(injured+' est indisponible. Comment gères-tu cette absence ?',[
    'Pendant l’absence de '+injured+', je prépare un joueur qui connaît déjà les annonces du poste.',
-   'Je ne donnerai pas de date pour '+injured+'. Nous préparerons la suite avec le groupe disponible.',
-   'Je veux que les joueurs disponibles prennent leur place. Le groupe doit pouvoir avancer pendant cette absence.',
+   'C’est un coup dur, je ne vais pas dire le contraire. Et je ne donnerai pas de date pour '+injured+'.',
+   'Pas d’excuses. Son remplaçant prend le maillot et j’attends qu’il s’impose.',
    'Je garderai les détails pour le joueur et le staff. Le retour dépendra de sa disponibilité.',
    'Le calendrier ne soigne personne. Je préfère travailler dès maintenant la couverture du poste.'
   ]);
   if(q.id.startsWith('joueurs-0-'))return write('Quelle place veux-tu donner aux jeunes dans ton groupe ?',[
-   'Je veux travailler avec eux la réception, la passe sous pression et le placement en défense, avec une consigne claire à chaque exercice.',
-   'Je regarderai ce qu’ils arrivent à reproduire dans les oppositions avant de décider de leur rôle dans le groupe.',
-   'Je veux qu’ils demandent le ballon et annoncent leurs intentions. Leur place se construit aussi dans les soutiens et les replis.',
-   'Je préparerai leur utilisation avec le staff, selon leurs repères et leur disponibilité. Je ne fixerai pas une titularisation à l’avance.',
-   'Les jeunes n’ont pas besoin de porter tout le club sur leurs épaules. Je veux d’abord des passes et des soutiens autour d’eux.'
+   'Une vraie place. On travaille avec eux la réception, la passe sous pression et le placement en défense.',
+   'Franchement, ils ne sont pas tous prêts. Je regarderai ce qu’ils tiennent à l’entraînement avant de les lancer.',
+   'Qu’ils viennent prendre la place. Je ne donne rien à l’âge : ils demandent le ballon ou ils attendent.',
+   'Je préparerai leur utilisation avec le staff. Je ne promets de titularisation à personne.',
+   'Qu’ils commencent par porter les ballons à l’entraînement. Le club, ils le porteront plus tard.'
   ]);
-  const questions={blessures:'Comment prépares-tu ton effectif aux indisponibilités ?',
-   formation:'Comment prépares-tu les jeunes à trouver leur place dans le groupe ?',
-   crise:'Quand la confiance est sous pression, quelle priorité gardes-tu pour le groupe ?',
-   phase_finale:'Comment prépares-tu un match à élimination directe ?'};
-  return preparationReplies[q.theme]?write(questions[q.theme]||q.question,preparationReplies[q.theme]):q;
+  // Hors de ces situations, la banque est lue telle quelle : ses réponses répondent à sa question.
+  return q.theme==='formation'?write('Comment prépares-tu les jeunes à trouver leur place dans le groupe ?',formationReplies):q;
+ }
+ // Joueur ou classement dont parle la conférence du jour (recrue, rumeur de départ, bilan).
+ function eventFacts(s,invitation){
+  const players=(s.clubs?.[s.club]?.players||[]).filter(p=>p&&nameOf(p.name)).sort((a,b)=>(b.rating||0)-(a.rating||0));
+  const named=p=>p?{id:p.id,name:nameOf(p.name)}:null;
+  if(invitation?.kind==='recrue')return {recruit:named(players.find(p=>p.joinedSeason===s.season&&p.joinedRound===s.round&&!p.academy&&p.trainingOrigin?.clubId!==ownId(s)))};
+  if(invitation?.kind==='rumeur')return {expiring:named(players.slice(0,8).find(p=>p.contractEnd===s.season))};
+  if(invitation?.kind!=='season_review'||!world(s))return {};
+  try{const rows=CDWorldCareer.ranked(s,CDWorldCareer.leagueId(s,ownId(s))),place=rows.findIndex(r=>r.id===ownId(s));return place<0?{}:{finish:{rank:place+1,size:rows.length}};}catch(e){return {};}
  }
  // A callback is a quotation from this saved career, never a reconstruction
  // from a tone or the question bank. Its exact displayed text is archived below.
@@ -615,14 +586,19 @@ function factory(){
   const questions=mandatory()&&!invitation?null:prepareBase(s,invitation,questionCount(s,invitation));
   if(!questions||questions.length<2)return null;
   const history=s.pressConference?.history||[],prefix='Lors de notre échange de saison ';
-  const facts=conferenceFacts(s);
+  const facts={...conferenceFacts(s),...eventFacts(s,invitation)};
+  // Une relance au plus par conférence, et pas deux conférences rapprochées de suite avec la même source.
+  let relanced=false;
   const prepared=questions.map(base=>{
    const q=accorderQuestion(contextualQuestion(base,facts));
    const sources=history.filter(h=>h.journalist?.id===q.journalist.id&&h.club===s.club&&h.season===s.season&&int(h.week,0,weekOf(s)-1)&&CDPressQuestionBank.questions.some(source=>source.id===h.id&&source.theme===q.theme)&&text(h.questionText)&&text(h.answerText)&&!h.questionText.startsWith(prefix)&&!delegatedAt(s,{season:h.season,week:h.week,club:h.club,...(slotOf(h)?{slot:'apres'}:{})}));
-   for(const h of sources.slice().reverse()){
-    const reminder=prefix+(typeof libelleSaison==='function'?libelleSaison:String)(h.season)+', semaine '+(h.week+1)+', pour ce club, tu avais répondu : « '+h.answerText+' ». ';
+   for(const h of relanced?[]:sources.slice().reverse()){
+    // Citer une réponse proposée à nouveau mot pour mot ne relance rien.
+    if(q.answers.some(a=>a.text===h.answerText))continue;
+    const reminder=prefix+(typeof libelleSaison==='function'?libelleSaison:String)(h.season)+', semaine '+(h.week+1)+', tu avais répondu : « '+h.answerText+' »'+(/[.!?]$/.test(h.answerText)?' ':'. ');
     if(history.some(p=>p.journalist?.id===q.journalist.id&&p.club===s.club&&p.season===s.season&&p.questionText?.startsWith(reminder)))continue;
     const question=reminder+q.question;if(!text(question))continue;
+    relanced=true;
     return {...q,question,followUp:{context:{season:h.season,week:h.week,club:h.club},quote:h.answerText,question:h.questionText,label:'Déclaration archivée · saison '+(typeof libelleSaison==='function'?libelleSaison:String)(h.season)+' · semaine '+(h.week+1)+' · même club et même journaliste'}};
    }
    return q;
@@ -657,7 +633,7 @@ function factory(){
   // qui remplace « Continuer » (PR #1416) ouvre ce courrier en Réception. Nul quand rien n'est dû.
   const reason=S.live&&!afterMatch(S)?'Conférence indisponible pendant un match.':required?requiredReason:
    questions?'':mandatory()?'Aucune conférence de presse prévue.':'Conférence déjà réalisée cette semaine.';
-  return {context:context(S),notice:'Dialogues et personnalités simulés. Catalogue de journalistes référencés et de personnages fictifs ; aucune citation réelle. Les relations sont personnelles '+(typeof accordManager==='function'?accordManager('au coach','à la coach'):'au coach')+'.',journal:{divisions},metrics:measures(S),people,invitations,mandatoryMail:required&&invitation?{id:invitation.id,kind:'presse',route:'Réception'}:null,conference:{available:!!questions,required,invitationId:invitation?.id??null,reason,moment:questions?moment(S,invitation):null,promise:questions?promises()?.offer(S,invitation,moment(S,invitation))??null:null,questionLimit:questions?questions.length:0,situation:sit?{...sit,label:sit.slump?'Deux défaites de suite':sit.run?'Deux victoires de suite':sit.derby?'Derby':''}:null,delegation:delegationState(S,invitation,questions),memoryNotice:'Une relance cite une déclaration archivée du même journaliste, du même club et de cette saison. Une archive absente ou déjà relancée ne devient pas un souvenir inventé.',questions:projected||[]},history:copy((S.pressConference?.history||[]).slice(-40)).map(h=>({...h,...(delegatedAt(S,{season:h.season,week:h.week,club:h.club,...(slotOf(h)?{slot:'apres'}:{})})?{delegated:true}:{}),...(h.journalist&&reporter(h.journalist.id)?{journalist:signature(h.journalist.id)}:{}),question:h.questionText??null,answer:h.answerText??null})),lastOutcome};
+  return {context:context(S),notice:'Dialogues et personnalités simulés. Catalogue de journalistes référencés et de personnages fictifs ; aucune citation réelle. Les relations sont personnelles '+(typeof accordManager==='function'?accordManager('au coach','à la coach'):'au coach')+'.',journal:{divisions},metrics:measures(S),people,invitations,mandatoryMail:required&&invitation?{id:invitation.id,kind:'presse',route:'Réception'}:null,conference:{available:!!questions,required,invitationId:invitation?.id??null,reason,moment:questions?moment(S,invitation):null,promise:questions?promises()?.offer(S,invitation,moment(S,invitation))??null:null,questionLimit:questions?questions.length:0,situation:sit?{...sit,label:streak(S)<=-2?'Deux défaites de suite':streak(S)>=2?'Deux victoires de suite':sit.derby?'Derby':''}:null,delegation:delegationState(S,invitation,questions),memoryNotice:'Une relance cite une déclaration archivée du même journaliste, du même club et de cette saison. Une archive absente ou déjà relancée ne devient pas un souvenir inventé.',questions:projected||[]},history:copy((S.pressConference?.history||[]).slice(-40)).map(h=>({...h,...(delegatedAt(S,{season:h.season,week:h.week,club:h.club,...(slotOf(h)?{slot:'apres'}:{})})?{delegated:true}:{}),...(h.journalist&&reporter(h.journalist.id)?{journalist:signature(h.journalist.id)}:{}),question:h.questionText??null,answer:h.answerText??null})),lastOutcome};
  }
  // Série de conférences déléguées en cours : nombre de conférences consécutives tenues par l'adjoint juste avant
  // celle-ci (une conférence menée en personne remet la série à zéro).
