@@ -74,15 +74,12 @@ func _qui_mene(next: Dictionary, play: Button) -> Control:
 	marge.add_child(BarreQuiMene.creer(app, next, _qui_mene_choisi, delegate))
 	return marge
 
-## Reconstruit l'écran (le grand bouton change de nom) et rend le focus au choix cliqué.
-func _qui_mene_choisi(qui: String) -> void:
+## Reconstruit l'écran (le grand bouton change de nom) : le focus revient au grand bouton, qu'« Entrée » lance. Le verrou
+## d'ouverture repart, pour qu'une double frappe sur un choix ne lance pas le match.
+func _qui_mene_choisi(_qui: String) -> void:
+	_ouvert_a = Time.get_ticks_msec()
 	_key = ""
 	refresh(_model, _play)
-	_reprendre_le_choix.call_deferred("QuiMeneStaff" if qui == "staff" else "QuiMeneMoi")
-
-func _reprendre_le_choix(nom: String) -> void:
-	var bouton := content.find_child(nom, true, false) as Button
-	if bouton != null and bouton.is_inside_tree(): bouton.grab_focus()
 
 func _donner_le_focus(page: String) -> void:
 	if not is_instance_valid(kickoff) or not kickoff.is_inside_tree() or not page.is_empty(): return

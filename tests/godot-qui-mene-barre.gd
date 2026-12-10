@@ -125,6 +125,8 @@ func run() -> void:
 		(noeud("PreparationTabConsignes") as Button).pressed.emit(); await settle(16)
 		barre_tient("Consignes", taille)
 		check(choisi("QuiMeneStaff") and not app.body_scroll.get_v_scroll_bar().visible, "Consignes %s : même choix, sans défilement" % taille)
+		for nom in ["PreparationAttack", "PreparationDefense", "PreparationPlaybookNote", "PreparationOpenZones"]:
+			check(noeud(nom) != null and not noeud(nom).get_global_rect().intersects(noeud("QuiMeneBarre").get_global_rect()), "Consignes %s : %s au-dessus de la barre" % [taille, nom])
 		await capture("consignes")
 		(noeud("PreparationTabEntrainement") as Button).pressed.emit(); await settle(20); await wait_engine()
 		barre_tient("Entraînement", taille)
@@ -150,7 +152,7 @@ func run() -> void:
 		await capture("avant-match-staff")
 		(noeud("QuiMeneMoi") as Button).pressed.emit(); await settle(12)
 		check((noeud("MatchKickoffLabel") as Label).text != "SIMULER" and choisi("QuiMeneMoi"), "%s : « Je dirige » rend le coup d'envoi" % taille)
-		check(root.gui_get_focus_owner() == noeud("QuiMeneMoi"), "%s : le focus reste sur le choix cliqué" % taille)
+		check(root.gui_get_focus_owner() == noeud("MatchKickoff"), "%s : le focus revient au grand bouton" % taille)
 		barre_tient("Avant-match je dirige", taille)
 		await capture("avant-match-moi")
 		(noeud("QuiMeneStaff") as Button).pressed.emit(); await settle(12)

@@ -42,6 +42,7 @@ static func creer(app: Control, next: Dictionary, apres: Callable = Callable(), 
 	ligne.add_child(moi)
 	ligne.add_child(staff)
 	var droite := _cote()
+	droite.name = "QuiMeneDroite"
 	droite.alignment = BoxContainer.ALIGNMENT_END
 	ligne.add_child(droite)
 	if lien != null:
