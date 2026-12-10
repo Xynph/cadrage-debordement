@@ -207,7 +207,7 @@ static func _nos_postes(app: Control, racine: Control, groupes: Array, e: Dictio
 		D.rect(fond, Rect2(10, 12, 6, 56), _couleur_poste(i), 3).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Kit.titre(fond, 30, 36, str(g.mot), 26, zone.size.x - 120).name = "InterclubPosteNom"
 		T.texte(fond, 30, 66, "%d · %s" % [int(g.n), str(g.lettres)] if int(g.n) > 0 else "0", Charte.IVOIRE_2, 18, zone.size.x - 120).name = "InterclubPosteLettres"
-		var signe := D.text(fond, zone.size.x - 96, 52, BESOINS[int(g.besoin)], 26, _couleur_besoin(int(g.besoin)), 800, 80, HORIZONTAL_ALIGNMENT_RIGHT)
+		var signe := D.text(fond, zone.size.x - 16, 52,BESOINS[int(g.besoin)], 26, _couleur_besoin(int(g.besoin)), 800, 80, HORIZONTAL_ALIGNMENT_RIGHT)
 		signe.name = "InterclubPosteBesoin"
 		var cle := str(g.cle)
 		var choisir := func():

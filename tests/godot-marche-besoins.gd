@@ -101,6 +101,13 @@ func nos_postes() -> void:
 	for g: Dictionary in postes:
 		var entree := node("InterclubPoste_" + str(g.cle).validate_node_name())
 		check(entree != null and entree.find_child("InterclubPosteBesoin", true, false) != null, "poste %s : besoin affiché" % g.mot)
+		# Le signe du besoin est au bord droit de la ligne, jamais sur les lettres des joueurs (aligné à droite).
+		var signe := entree.find_child("InterclubPosteBesoin", true, false) as Label if entree != null else null
+		if signe != null:
+			var lettres := entree.find_child("InterclubPosteLettres", true, false) as Label
+			var large := signe.get_theme_font("font").get_string_size(signe.text, HORIZONTAL_ALIGNMENT_LEFT, -1, signe.get_theme_font_size("font_size")).x
+			var debut := signe.get_global_rect().end.x - large * signe.get_global_transform().get_scale().x
+			check(lettres.get_global_rect().end.x <= debut + 0.5, "poste %s : signe du besoin hors des lettres (%.0f > %.0f)" % [g.mot, lettres.get_global_rect().end.x, debut])
 		if entree != null and bool(entree.get_meta("choisi", false)): choisi = str(g.cle)
 	var urgent := ""
 	for g: Dictionary in postes:
