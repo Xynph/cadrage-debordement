@@ -358,7 +358,8 @@ static func _bareme(app: Control, cadre: Control, r: Dictionary, origine: Contro
 		var taille := 64.0 if actif else 50.0
 		Notation.pastille(fond, x, 136.0, i, taille, "Bareme_" + str(Notation.LETTRES[i]).replace("+", "plus").replace("-", "moins"))
 		x += taille + 8.0
-	Pieces.tuile(fond, Rect2(28, 220, 200, 96), "%d / %d" % [r.rang, r.total], "rang au poste", Charte.IVOIRE, "BaremeRang", 34)
+	# Sans note au poste (jamais observé), la piste n'est pas classée.
+	Pieces.tuile(fond, Rect2(28, 220, 200, 96), "%d / %d" % [r.rang, r.total] if float(r.note) >= 0 else "—", "rang au poste", Charte.IVOIRE, "BaremeRang", 34)
 	_tuile_lettre(fond, Rect2(244, 220, 200, 96), r.lettre_poste, "note au poste", "BaremeNote", 50.0)
 	if not r.autres.is_empty():
 		var premier: Dictionary = r.autres[0].joueur
