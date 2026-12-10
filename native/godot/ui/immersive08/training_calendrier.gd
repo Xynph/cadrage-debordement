@@ -122,7 +122,7 @@ func _qui_mene() -> void:
 	h_semaine -= manque / 2.0
 	h_cases -= manque / 2.0
 	y_palette -= manque
-	var barre := BarreQuiMene.creer(app, next)
+	var barre := BarreQuiMene.creer(app, next, Callable(), BarreQuiMene.lien_reglages(app))
 	add_child(barre)
 	D.place(barre, Rect2(0, 1230.0 + libre - BarreQuiMene.HAUTEUR, 2248, BarreQuiMene.HAUTEUR))
 	var conteneur := page.get_parent() as Control

@@ -184,12 +184,16 @@ static func _gras(l: Label) -> Label:
 	l.add_theme_font_override("font", Kit.texte_gras())
 	return l
 
-## Bascule « Par service / Tout le staff », à droite des onglets du Club (corps décalé : y 152 = rangée des onglets).
-static func bascule(app: Control, parent: Control, services: bool) -> void:
+## Bascule « Par service / Tout le staff / Responsabilités », à droite des onglets du Club (corps décalé : y 152 = rangée
+## des onglets). « Responsabilités » (staff_responsabilites.gd) n'apparaît que si le moteur le projette.
+static func bascule(app: Control, parent: Control, vue_active: String) -> void:
 	if projection(app).is_empty(): return
 	var x := W
-	for item: Array in [["tous", "Tout le staff"], ["services", "Par service"]]:
-		var choisi: bool = (item[0] == "services") == services
+	var vues: Array = [["tous", "Tout le staff"], ["services", "Par service"]]
+	var responsabilites: Variant = app.model.get("clubLife", {}).get("responsabilites")
+	if responsabilites is Dictionary and responsabilites.get("available", false) == true: vues.push_front(["responsabilites", "Responsabilités"])
+	for item: Array in vues:
+		var choisi: bool = str(item[0]) == vue_active
 		var largeur := C.DISPLAY.get_string_size(str(item[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 40
 		x -= largeur + 8
 		var b := Button.new()
@@ -211,7 +215,7 @@ static func bascule(app: Control, parent: Control, services: bool) -> void:
 
 ## Deux colonnes façon Effectif (maquette « staff-services-renfort » A, choix de Léo du 07/12/2026), puis la bande basse.
 static func build(app: Control, corps: Control) -> void:
-	bascule(app, corps, true)
+	bascule(app, corps, "services")
 	var par := repartition(app)
 	var services := {}
 	for s: Dictionary in projection(app).get("services", []): services[str(s.id)] = s
