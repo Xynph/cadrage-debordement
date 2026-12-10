@@ -136,7 +136,7 @@ static func page(app: Control, profile: RefCounted) -> Control:
 		rafraichir.call()
 
 	var haut := C.h(0)
-	# Son coupé : Continuer reste seule sur sa rangée ; elle se range en deux colonnes, sur une rangée plus basse.
+	# Son coupé : Continuer reste seule sur sa rangée, plus basse.
 	C.fill(haut, true, 0.62 if SonPrefs.coupe() else 1.18)
 	bandes.add_child(haut)
 	_bande_son(haut, profile, son, majs, rafraichir)
@@ -266,13 +266,15 @@ static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, ma
 	var zone: HBoxContainer = parts[2]
 	var colonne: Control = zone
 	var cote_a_cote := SonPrefs.coupe()
-	if not cote_a_cote:
+	if cote_a_cote:
+		# Un seul réglage sur la bande restée seule : au milieu, pas dans un coin.
+		zone.alignment = BoxContainer.ALIGNMENT_CENTER
+	else:
 		colonne = C.v(10)
 		(colonne as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 		zone.add_child(colonne)
 	var aide := "Les matchs, rendez-vous et décisions obligatoires arrêtent toujours « Continuer », comme les moments à savoir (veille et lendemain de match, rapport médical, fin de phase, mi-saison, marché, recruteur), parfois plusieurs fois le même jour."
 	var blessures := _groupe(colonne, "ARRÊT SUR BLESSURES")
-	if cote_a_cote: C.fill(blessures)
 	_segments(blessures, "PreferencesContinueInjuries", ["Titulaires", "Tout l’effectif"], ["titulaires", "effectif"], majs,
 		func() -> String: return str(profile.data.get("continue_injuries", "titulaires")),
 		func(v: String): regler.call("continue_injuries", v)).tooltip_text = aide
