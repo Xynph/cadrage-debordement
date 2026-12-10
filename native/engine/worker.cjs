@@ -670,7 +670,7 @@ function createBridge(options={}){
   const lireProgrammeCourant=()=>{try{return programmeDeLaCarriere();}catch(error){if(options.testVm===true)throw error;return null;}};
   // Séances confiées à l'adjoint (responsabilites.cjs, delegation.seances) : sa semaine est posée une seule fois, quand la
   // semaine n'est pas encore composée ; les retouches du manager restent. Planning hors de la VM, comme « Suivre l'adjoint ».
-  function semaineConfiee(){
+  function semaineConfiee(refaire=false){
    if(!peek("!!S&&S.manager?.delegation?.seances===true&&!S.live&&S.phase!=='ended'"))return;
    const model=JSON.parse(run('JSON.stringify('+PROGRAMME_CONTEXTE+')'));
    if(!model)return;
@@ -678,15 +678,21 @@ function createBridge(options={}){
    const {fixtures,today,simulatedDates}=calendarContext(model);
    if(simulatedDates||!today)return;
    const stored=calendarState(),lundi=calendarPlanning.weekStart(today);
-   if(stored.planning?.season===model.meta.season&&stored.planning.weeks?.[lundi])return;
+   const posee=stored.planning?.season===model.meta.season?stored.planning.weeks?.[lundi]:null;
+   // Changer d'adjoint recompose la semaine que le staff avait posée.
+   if(posee&&!(refaire&&posee.adjoint===true))return;
    const mail=calendarMail.observe(fixtures,stored.mail,{today,clubId:model.club.id,season:model.meta.season});
    let planning;
    // Semaine qui ne se compose plus (séance passée, jour de match) : l'adjoint reprend à la suivante.
-   try{planning=calendarPlanning.followAssistant({...model,calendar:fixtures},stored.planning,{weekStart:lundi},today,{anchors:calendarMail.anchors(mail),trained:peek('S.trained===true'),staff:adjointEntrainement().staff});}
+   try{planning=calendarPlanning.followAssistant({...model,calendar:fixtures},stored.planning,{weekStart:lundi},today,{anchors:calendarMail.anchors(mail),trained:peek('S.trained===true'),staff:adjointChoisi()});}
    catch(error){return;}
    validateCalendarState({planning,mail:stored.mail});
    ctx.nativeCalendarState=JSON.parse(JSON.stringify(planning));
    try{run('S.calendarPlanning=nativeCalendarState;');}finally{delete ctx.nativeCalendarState;}
+  }
+  function adjointChoisi(){
+   const staff=adjointEntrainement().staff,lv=peek("typeof nativeResponsableNiveau==='function'?nativeResponsableNiveau('seances'):null");
+   return lv===null||lv===undefined?staff:{...staff,niveau:lv};
   }
   const poserProgrammeCourant=()=>{if(ancienProgramme)return;try{ctx.nativeProgrammeEffets=lireProgrammeCourant();}catch(error){ctx.nativeProgrammeEffets=null;throw error;}};
   // Le Bilan peut s'ouvrir après la clôture ou un import, quand le programme des commandes est périmé.
@@ -2106,7 +2112,7 @@ function createBridge(options={}){
      // Responsabilités confiées au staff (responsabilites.cjs) : après le courrier du jour, avant l'arrêt de « Continuer » ;
      // rien sans tâche confiée.
      if(advancesCareer)run("nativeSystems.domain('responsabilites').observe();");
-     if(advancesCareer||command==='responsabilite')semaineConfiee();
+     if(advancesCareer||command==='responsabilite')semaineConfiee(command==='responsabilite'&&payload?.key==='qui:seances');
       // Reprendre le réglage d'avant le repos après les soins, les rechutes et le calendrier médical.
       if(!stateVersions.untouched(command,payload).includes('clubs'))run('if(S&&typeof CDTrainingPlansV67==="object")for(const p of S.clubs?.[S.club]?.players||[])CDTrainingPlansV67.restoreAfterInjury(p);');
      // Maillots reposés (position-aptitudes.cjs) : oubliés une fois leur match joué.

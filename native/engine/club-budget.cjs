@@ -1169,7 +1169,9 @@ function budgetResponsable(c){
  const gens=(S.staffCareer?.people||[]).flat().filter(p=>p&&p.clubId===c.id&&p.historical!==true);
  if(!gens.length)return null;
  const parNiveau=(x,y)=>(y.level||0)-(x.level||0)||(x.id<y.id?-1:1),encadrement=gens.filter(p=>p.role==='support').sort(parNiveau);
- const p=encadrement[0]||gens.sort(parNiveau)[0];
+ // Billetterie confiée à un membre choisi (responsabilites.cjs) : c'est lui qui estime.
+ const choisi=c.id===S.club&&typeof nativeResponsableActeur==='function'?nativeResponsableActeur('billets'):null;
+ const p=choisi||encadrement[0]||gens.sort(parNiveau)[0];
  // Fiche réduite pour le portrait de l'écran (mêmes champs que l'annuaire du staff).
  const fiche=Object.fromEntries(['id','name','role','roleLabel','age','appearanceId','appearanceAge','appearanceBankVersion','portraitStatus','identityStatus','sourceKind','level'].filter(k=>p[k]!==undefined).map(k=>[k,p[k]]));
  return {id:p.id,nom:p.name,niveau:Number.isFinite(p.level)?p.level:55,fiche};
