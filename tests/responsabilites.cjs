@@ -54,6 +54,8 @@ try {
   assert.equal(semaine()?.adjoint, true, 'semaine de l’adjoint posée le ' + aujourdHui);
 
   // Charge et travail individuels : appliqués à la séance.
+  const plans = () => lire('S.clubs[29].players.map(p=>[p.id,p.physicalLoad?.plan||"collective"])');
+  const plansAvant = plans();
   confier('charges');
   confier('individuel');
   const sansChoix = () => etat().clubs[29].players.filter(p => !p.dev?.specialization).length;
@@ -67,6 +69,12 @@ try {
   assert.equal(lire('S.clubs[29].players.find(p=>p.id===' + JSON.stringify(choisi) + ').dev.specialization.focus'), 'stamina', 'le choix du manager reste');
   assert.notEqual(lundi(jour()), premiereSemaine);
   assert.equal(semaine()?.adjoint, true, 'la semaine suivante aussi');
+  // Reprendre les charges rend à chaque joueur le réglage qu'il avait.
+  assert.notDeepEqual(plans(), plansAvant, 'le staff a bien réglé des charges');
+  confier('charges', false);
+  assert.deepEqual(plans(), plansAvant, 'charges remises comme avant');
+  assert.equal(etat().manager.delegation.chargesStaff, undefined);
+  confier('charges');
 
   // Courrier courant : Gabi répond aux courriers ordinaires, jamais à ceux qui engagent.
   confier('courrier');
@@ -76,6 +84,10 @@ try {
   assert.ok(parGabi.length > 0, 'au moins un courrier traité par Gabi');
   const interdits = ['temps_de_jeu', 'relance_temps_de_jeu', 'promesse_rompue', 'cadre_rdv', 'ds_prolongation', 'ds_depart', 'ds_staff', 'agent', 'prolongation', 'transferts_dernier_jour', 'discipline', 'sponsor', 'investissements'];
   assert.deepEqual(parGabi.filter(x => interdits.includes(x.type)).map(x => x.type), [], 'rien d’engageant');
+  assert.deepEqual(parGabi.filter(x => ['article', 'rumeur', 'critique', 'une_derby'].includes(x.type)).map(x => x.type), [], 'jamais la presse');
+  const vestiaire = parGabi.filter(x => x.type === 'moral_groupe');
+  assert.ok(vestiaire.length > 0, 'un mot du capitaine traité');
+  assert.deepEqual(vestiaire.filter(x => x.choice === 'sortie'), [], 'jamais une dépense');
 
   // Consignes en direct : pendant un match que le manager dirige, le staff les ajuste.
   confier('consignes');

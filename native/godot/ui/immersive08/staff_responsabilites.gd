@@ -159,7 +159,10 @@ static func taches(app: Control) -> Array:
 		for item: Array in [["contratsJoueurs", "joueurs", "Contrats des joueurs"], ["contratsStaff", "staff", "Contrats du staff"]]:
 			var cle := str(item[0])
 			var options := {"niveau": true, "bloque": en_match}
-			if str(item[1]) == "joueurs": options.consigne = str(contrats.get("consigne", "equilibre"))
+			if str(item[1]) == "joueurs":
+				options.consigne = str(contrats.get("consigne", "equilibre"))
+				# La consigne vaut aussi pour les contrats du staff.
+				options.consigne_active = bool(contrats.get("joueurs", false)) or bool(contrats.get("staff", false))
 			liste.append(_tache(cle, "club", str(item[2]), bool(contrats.get(item[1], false)), ds,
 				func(valeur: String): app._command("responsabilite", {"key": cle, "value": valeur == "staff"}), options))
 	var strategie: Dictionary = vie.get("clubStrategy") if vie.get("clubStrategy") is Dictionary else {}
@@ -424,7 +427,7 @@ static func _consigne(app: Control, rangee: Control, t: Dictionary, x: float, la
 		liste.add_item(str(item[1]))
 		liste.set_item_metadata(liste.item_count - 1, str(item[0]))
 		if str(item[0]) == str(t.consigne): liste.select(liste.item_count - 1)
-	liste.disabled = bool(t.bloque) or not t.delegue
+	liste.disabled = bool(t.bloque) or not t.get("consigne_active", false)
 	liste.item_selected.connect(func(i: int): app._command("responsabilite", {"key": "consigne", "value": str(CONSIGNES[i][0])}))
 	Kit.styler_liste(liste)
 	rangee.add_child(liste)
