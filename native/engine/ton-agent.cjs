@@ -219,7 +219,7 @@ function factory(){
     t.message=nomAgent(id)+' coupe court : son client met fin aux échanges pour cette journée.';
    }else{
     if(t.status==='withdrawn')t.status='counter';
-    t.message=`${nomAgent(id)} refuse pour son client et demande ${euros(t.demandeExterne??t.acceptedSalary)} par semaine sur ${t.years} saison(s).`;
+    t.message=`${nomAgent(id)} refuse pour son client et demande ${euros(t.demandeExterne??t.acceptedSalary)} par semaine sur ${t.years} saison${t.years>1?'s':''}.`;
    }
   }
   const vexe=ridicule&&!j?.vexe;

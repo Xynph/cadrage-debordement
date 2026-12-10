@@ -60,6 +60,6 @@ test('Monde : la vente pour rembourser le prêt décidée sur main garde sa rép
   reprendre(cas, jeu => {
     const texte = jeu.bridge.vm.run(`(()=>{const m=S.clubMail.mails.find(x=>x.type==='pret_actionnaire');
       return nativeSystems.domain('clubMail').project().mails.find(x=>x.id===m.id)?.resultat??null;})()`);
-    assert.equal(texte, 'La vente est conclue : son prix rembourse le prêt de l\'actionnaire, le président apprécie. Le prêt est remboursé tout de suite ; le joueur partira au changement de saison, le 1er juillet.');
+    assert.equal(texte, 'La vente est conclue : son prix rembourse le prêt de l’actionnaire, le président apprécie. Le prêt est remboursé tout de suite ; le joueur partira au changement de saison, le 1er juillet.');
   });
 });
