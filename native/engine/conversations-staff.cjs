@@ -379,7 +379,7 @@ function factory(donnees,outils){
 }
 // Contrôle de la banque du staff : celui de la banque des joueurs, plus les rôles, le conseil et l'absence de chiffres.
 function verifierBanque(d=DATA){
- const err=require('./conversations.cjs').verifierBanque(d);
+ const err=require('./conversations.cjs').verifierBanque(d,{parPhrase:false});
  const temps=['Franc','Prudent','Pedagogue','Raleur','Enthousiaste'];
  if(/[0-9]/.test(JSON.stringify(d).replace(/"version":\s*1/,'')))err.push('chiffre dans la banque');
  for(const [id,s] of Object.entries(d.sujets||{}))if(!['adjoint','medical','preparateur','autre'].includes(s.role))err.push(id+' : rôle');

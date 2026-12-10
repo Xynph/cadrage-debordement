@@ -402,7 +402,8 @@ function factory(donnees){
   reaction,options,sujetPossible,sujetDiscuter,variables,choisir,hache,courrierTenu,COURRIERS,REPONSE,REPONSE_BONNE,reponseCourrier};
 }
 // Contrôle de la banque (tests et chargement) : sujets, moments, phrases, suites, natures, longueurs.
-function verifierBanque(d=DATA){
+// `parPhrase` : banque des joueurs, où chaque phrase porte ses réponses (le staff répond encore par moment).
+function verifierBanque(d=DATA,{parPhrase=true}={}){
  const err=[],natures=['ecoute','soutien','eloge','franchise','exigence','collectif','promesse','conclure'],degres=['tres_bien','bien','neutre','mal','tres_mal'];
  const variante=(x,ou)=>{if(!x||typeof x.t!=='string'||x.t.length<4||x.t.length>220)err.push(ou+' : texte');if(/'/.test(x?.t||''))err.push(ou+' : apostrophe droite');
   for(const k of Object.keys(x||{}))if(!['t','car','fort'].includes(k))err.push(ou+' : champ '+k);};
@@ -416,16 +417,16 @@ function verifierBanque(d=DATA){
  }
  for(const [motif,x] of Object.entries(d.invitations||{}))if(!d.moments[x?.moment]||d.moments[x.moment].final||!Array.isArray(x.sujets)||!x.sujets.every(k=>d.sujets[k]))err.push(motif+' : ouverture de l’invitation');
  const ouvertures=new Set([...Object.values(d.sujets||{}).flatMap(s=>[s.ouverture,...Object.values(s.courrier||{})]),...Object.values(d.invitations||{}).map(x=>x?.moment)]);
- for(const g of degres)liste(d.fin_limite?.[g],'fin_limite.'+g);liste(d.rupture_calme,'rupture_calme');
+ if(parPhrase){for(const g of degres)liste(d.fin_limite?.[g],'fin_limite.'+g);liste(d.rupture_calme,'rupture_calme');}
  for(const [id,m] of Object.entries(d.moments||{})){
-  if(ouvertures.has(id))liste(m.dit,id);
+  if(!parPhrase||ouvertures.has(id))liste(m.dit,id);
   if(!m.final&&(!Array.isArray(m.choix)||m.choix.length<2))err.push(id+' : moins de 2 phrases');
   for(const p of m.choix||[])if(!d.phrases[p])err.push(id+' : phrase absente '+p);
  }
  for(const [id,p] of Object.entries(d.phrases||{})){
   if(!natures.includes(p.nature))err.push(id+' : nature');
   if(typeof p.texte!=='string'||p.texte.length<4||p.texte.length>140||/'/.test(p.texte))err.push(id+' : texte');
-  if(p.fin!==true)for(const b of ['bien','neutre','mal']){if(!d.moments[p.suite?.[b]])err.push(id+' : suite '+b);liste(p.reponses?.[b],id+'.'+b);}
+  if(p.fin!==true)for(const b of ['bien','neutre','mal']){if(!d.moments[p.suite?.[b]])err.push(id+' : suite '+b);if(parPhrase)liste(p.reponses?.[b],id+'.'+b);}
   if(p.promesse!==undefined&&!['rotation','regulier','titulaire'].includes(p.promesse))err.push(id+' : promesse');
  }
  return err;

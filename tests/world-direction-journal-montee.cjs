@@ -51,7 +51,10 @@ test('Monde : un journal de main après une montée se rejoue avec le courrier d
       courrier:(S.clubMail?.mails||[]).filter(m=>m.type==='president').map(m=>[m.date,m.vars.message]),
       objectif:S.nativeBoardCalendar.objectives.filter(o=>o.type==='rank').map(o=>[o.target,o.division]),
       clubs:Object.fromEntries(Object.entries(S.clubDirections.clubs).map(([k,x])=>[k,[x.coach.id,x.coach.since,x.confidence,x.marks?.fired??null]]))})`));
-    assert.deepEqual(etat.courrier, attendu.courrier, 'courrier du président de la partie notée');
+    // Le texte du président suit les deux derniers résultats depuis la revue des dialogues (10/12/2026) : mêmes lettres aux
+    // mêmes dates, et toujours sans le jalon du conseil ajouté au courrier.
+    assert.deepEqual(etat.courrier.map(([date]) => date), attendu.courrier.map(([date]) => date), 'courrier du président de la partie notée');
+    assert.ok(etat.courrier.every(([, texte]) => !texte.includes('Objectif du conseil')), 'courrier sans jalon ajouté au rejeu');
     assert.ok(etat.courrier.some(([date]) => date === '2027-09-13'), 'courrier du président rejoué');
     const ecarts = Object.keys(attendu.clubs).filter(k => JSON.stringify(etat.clubs[k]) !== JSON.stringify(attendu.clubs[k]));
     assert.deepEqual(ecarts.map(k => [k, etat.clubs[k]]), [], 'entraîneurs, confiance et renvois des clubs IA de la partie notée');

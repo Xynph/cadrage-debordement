@@ -19,7 +19,7 @@ test('Monde : la coupure après une offre à un libre conserve sa demande de 112
     function verifierDemande() {
       const { run } = jeu.bridge.vm;
       assert.equal(run(`nativeModel().market.find(p => p.id === ${id}).negotiation.salary`), 112000);
-      assert.equal(run(`S.economy.talks[talkKey(${id}, 'recruit')].message`), origine.message);
+      assert.equal(run(`S.economy.talks[talkKey(${id}, 'recruit')].message`), origine.message.replace('saison(s)', 'saisons')); // accord corrigé (revue des dialogues, 10/12)
       const e = JSON.parse(run(`JSON.stringify(S.economy.relationLog.find(x => x.playerId === ${id} && x.kind === 'offer'))`));
       const { demandeExterne, ...offre } = e;
       assert.deepEqual({ ...offre, minimum: demandeExterne ?? offre.minimum }, origine.historique);

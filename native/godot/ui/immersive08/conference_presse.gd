@@ -322,13 +322,14 @@ static func _reponses(view: Control, page: Control, q: Dictionary, choix: Dictio
 			var ton: Array = TONS.get(str(r.tone), ["", Charte.IVOIRE, "info"])
 			var retenue := not dite.is_empty() and str(dite.get("id", "")) == str(r.id)
 			var eteinte := not dite.is_empty() and not retenue
-			var h := 196.0 if retenue else 120.0
+			# Jusqu'à cinq réponses, la carte a la place de deux lignes aussi à 1280.
+			var h := 196.0 if retenue else (138.0 if q.get("answers", []).size() <= 5 else 120.0)
 			var carte := D.rect(droite, Rect2(28, y, 1102, h), Color(ton[1], .06 if eteinte else .14), Charte.RAYON_CARTE, Charte.IVOIRE if retenue else Color.TRANSPARENT)
 			carte.name = "PressAnswerCard_" + str(r.id)
 			if eteinte: carte.modulate = Color(1, 1, 1, .45)
 			D.rect(carte, Rect2(0, 0, 6, h), ton[1], 3).mouse_filter = Control.MOUSE_FILTER_IGNORE
 			Pieces.pastille(carte, 22, 14, str(ton[0]), str(ton[2]), "PressAnswerTone_" + str(r.id), "", ton[1])
-			_para(carte, Rect2(22, 54, 1060, 60), str(r.text), 19, Charte.IVOIRE, 500)
+			_para(carte, Rect2(22, 54, 1060, 82 if h >= 138.0 else 60), str(r.text), 19, Charte.IVOIRE, 500)
 			if retenue: _fleches(carte, Vector2(22, 140), r.get("effects", {}), 180.0, "PressAnswerReaction_")
 			elif dite.is_empty():
 				var qid := str(q.get("id", ""))

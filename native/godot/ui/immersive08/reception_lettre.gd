@@ -346,7 +346,8 @@ static func _entete(card: Panel, app: Control, state: Dictionary, message: Dicti
 		pill.size = dims
 		poser.call()
 		poser.call_deferred()
-		fin_titre -= maxf(dims.x, float(C.px(280.0))) / C.density + 16.0
+		# La pastille posée est plus large que son calcul à 1280 : place réservée en conséquence, l’objet ne passe pas dessous.
+		fin_titre -= maxf(dims.x, float(C.px(390.0))) / C.density + 16.0
 	if not titre_propre:
 		var subject := str(message.get("subject", Canvas._subject(str(message.text))))
 		var place := fin_titre - hx
