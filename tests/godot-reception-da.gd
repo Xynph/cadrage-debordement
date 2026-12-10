@@ -123,9 +123,10 @@ func entities_are_links() -> void:
 
 func paper_and_colors() -> void:
 	var letters: Array = app.root_content.find_children("InboxLetter", "", true, false) + app.root_content.find_children("InboxPressClipping", "", true, false)
-	check(letters.size() == 1, "Une seule lettre papier à l'écran (%d)" % letters.size())
+	check(letters.size() == 1, "Un seul courrier ouvert à l'écran (%d)" % letters.size())
 	var letter := letters[0] as PanelContainer if not letters.is_empty() else null
-	if letter != null: check(close((letter.get_theme_stylebox("panel") as StyleBoxFlat).bg_color, Charte.PAPIER), "La lettre est sur papier")
+	# « Le tableau » (Léo, 10/12/2026) : plus de feuille crème, le courrier se lit sur le fond sombre.
+	if letter != null: check(not close((letter.get_theme_stylebox("panel") as StyleBoxFlat).bg_color, Charte.PAPIER), "Le courrier n'est plus sur papier crème")
 	var list := node("InboxMessages")
 	var dark := true
 	for panel: Node in list.find_children("*", "Panel", true, false):
@@ -135,8 +136,8 @@ func paper_and_colors() -> void:
 	var title := node("InboxTitle") as Label
 	var body := node("InboxMessageText")
 	if node("InboxLetter") != null:
-		check(title != null and close(title.get_theme_color("font_color"), Charte.ENCRE), "Titre de la lettre à l'encre")
-		check(body is RichTextLabel and close(body.get_theme_color("default_color"), Charte.ENCRE), "Texte de la lettre à l'encre")
+		check(title != null and close(title.get_theme_color("font_color"), Charte.CREME), "Objet en crème sur fond sombre")
+		if body != null: check(body is RichTextLabel and close(body.get_theme_color("default_color"), Charte.CREME), "Texte en crème sur fond sombre")
 	var golds: Array[String] = []
 	for zone in ["InboxMessages", "InboxDetail"]:
 		var root_zone := node(zone)

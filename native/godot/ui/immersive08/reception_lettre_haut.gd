@@ -1,7 +1,6 @@
 extends RefCounted
-## Réception, haut de la lettre (direction A choisie par Léo le 05/12/2026) : visage de l'expéditeur et pastille de sa
-## famille dans l'en-tête ; dans la lettre, bandeau du joueur concerné (visage, numéro, drapeau, poste, âge, note) avec
-## les faits en pastilles colorées, et les joueurs « à son poste » sous le texte quand il manque.
+## Réception, haut du courrier ouvert : visage de l'expéditeur et pastille de sa famille dans l'en-tête, carte du joueur
+## concerné (visage, numéro, drapeau, poste, âge, faits en pastilles, niveau, potentiel) et ses remplaçants au poste.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -14,8 +13,9 @@ const Link = preload("res://ui/entity_link.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const Messages = preload("res://ui/immersive08/reception_messages.gd")
 
-const BANDEAU := 88.0
-const POSTE := 56.0
+const Tableau = preload("res://ui/immersive08/reception_tableau.gd")
+
+const BANDEAU := 164.0
 
 ## Membre du staff du club qui signe le courrier (« Le médecin du club » → le médecin) ; vide sinon.
 static func staff_expediteur(app: Control, message: Dictionary) -> Dictionary:
@@ -56,7 +56,13 @@ static func visage_expediteur(parent: Control, app: Control, message: Dictionary
 		return cadre
 	var service := Canvas._service(message)
 	var couleur: Color = Messages.couleur(service)
-	var tuile := D.rect(parent, zone, Color(couleur, .14), ceili(zone.size.x / 2.0), Color(couleur, .6))
+	var tuile := D.rect(parent, zone, Color.TRANSPARENT)
+	# Rond dessiné : un fond à coins arrondis translucide trace un trait au milieu du cercle.
+	tuile.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	tuile.draw.connect(func():
+		var centre := tuile.size / 2.0
+		tuile.draw_circle(centre, centre.x - 1.0, Color(couleur, .14), true, -1.0, true)
+		tuile.draw_arc(centre, centre.x - 1.0, 0.0, TAU, 64, Color(couleur, .6), 1.0, true))
 	tuile.name = "InboxSenderFace"
 	Canvas._icon(tuile, Canvas.SERVICE_ICONS.get(service, "home"), Rect2(zone.size.x * .25, zone.size.y * .25, zone.size.x * .5, zone.size.y * .5), couleur)
 	return tuile
@@ -130,81 +136,81 @@ static func _pastille_fait(parent: Control, fait: Array) -> Array:
 	C.Charte.sans_ombre(cadre.get_theme_stylebox("panel") as StyleBoxFlat)
 	cadre.name = str(fait[2]) + "Pastille"
 	cadre.set_meta("couleur", couleur)
-	var mot := _etiquette(cadre, str(fait[0]), 17, C.Charte.ENCRE, 700, str(fait[2]))
+	var mot := _etiquette(cadre, str(fait[0]), 17, C.IVORY, 700, str(fait[2]))
 	var w := _dim(mot).x / C.density + 26.0
 	var h := maxf(34.0, _dim(mot).y / C.density + 8.0)
 	cadre.size = Vector2(w, h) * C.density
 	mot.position = (cadre.size - _dim(mot)) / 2.0
 	return [cadre, w, h]
 
-## Bandeau du joueur concerné, posé dans la lettre (papier) : hauteur connue (meta « hauteur_px »).
-## Identité (numéro, nom en lien, drapeau, poste, âge) mesurée sur les vrais textes, puis note, puis faits en pastilles
-## qui passent à la ligne si la place manque.
+## Carte du joueur concerné, en tête du courrier : hauteur connue (meta « hauteur_px »). Visage, numéro, nom en lien,
+## drapeau, poste, âge, faits en pastilles ; à droite Niveau et Potentiel du staff (masquages compris).
 static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary, largeur: float) -> Control:
 	var bandeau := Control.new()
 	bandeau.name = "InboxPlayerBanner"
 	bandeau.set_meta("player_id", str(player.get("id", "")))
-	var fond := D.rect(bandeau, Rect2(0, 0, 10, 10), Color(C.Charte.ENCRE, .07), C.Charte.RAYON_PETIT)
+	var id := str(player.get("id", ""))
+	var fond := D.rect(bandeau, Rect2(0, 0, 10, 10), C.Charte.PANNEAU_2, 12)
 	fond.name = "InboxPlayerBannerFond"
 	C.Charte.sans_ombre(fond.get_theme_stylebox("panel") as StyleBoxFlat)
-	var visage := D.rect(bandeau, Rect2(12, 0, 64, 64), C.Charte.PANNEAU_3, 8)
+	var couleur: Color = Messages.couleur(Canvas._service(message))
+	var visage := D.rect(bandeau, Rect2(24, 0, 128, 128), C.Charte.PANNEAU_3, 63, couleur)
+	C.Charte.sans_ombre(visage.get_theme_stylebox("panel") as StyleBoxFlat)
 	visage.name = "InboxPlayerFace"
 	visage.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	var image: Control = G.portrait_lazy(int(player.get("portraitIndex", 0)), C.px(64), player)
+	var image: Control = G.portrait_lazy(int(player.get("portraitIndex", 0)), C.px(128), player)
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visage.add_child(image)
-	D.place(image, Rect2(0, 2, 64, 70))
-	# Identité : deux lignes mesurées.
-	var x0 := 90.0
+	D.place(image, Rect2(0, 4, 128, 141))
+	# Niveau et Potentiel, à droite.
+	var notre: bool = Tableau._notre(app, id)
+	var resume: Dictionary = Notation.resume(app.model, player, notre)
+	var droite := largeur - 360.0
+	var x0 := 178.0
 	var nom := str(player.get("name", ""))
 	var numero: Variant = player.get("shirtNumber")
-	var n_label: Label = _etiquette(bandeau, str(int(numero)), 22, C.Charte.ENCRE_2, 800, "InboxPlayerNumber") if (numero is int or numero is float) else null
-	var nx := x0 + (_dim(n_label).x / C.density + 8.0 if n_label != null else 0.0)
-	var essai := _etiquette(bandeau, nom, 21, C.Charte.ENCRE, 700)
-	var nom_w := _dim(essai).x / C.density + 16.0
-	var ligne1 := _dim(essai).y / C.density
+	var n_label: Label = _etiquette(bandeau, str(int(numero)), 30, C.MUTED, 800, "InboxPlayerNumber") if (numero is int or numero is float) else null
+	var nx := x0 + (_dim(n_label).x / C.density + 12.0 if n_label != null else 0.0)
+	var essai := _etiquette(bandeau, nom, 36, C.IVORY, 800)
+	essai.add_theme_font_override("font", C.Charte.TITRE_FICHE)
+	var corps := essai.get_theme_font_size("font_size")
+	var nom_w := minf(droite - nx - 50.0, C.Charte.TITRE_FICHE.get_string_size(essai.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x / C.density + 24.0)
+	var ligne1 := C.Charte.TITRE_FICHE.get_height(corps) / C.density
 	bandeau.remove_child(essai)
 	essai.free()
-	var info_w := 30.0
-	var faits_joueur: Dictionary = player.get("playerFacts", {}) if player.get("playerFacts") is Dictionary else {}
-	var code_drapeau: Variant = faits_joueur.get("flagCode", player.get("flagCode"))
-	var drapeau := Identity.flag_texture(str(code_drapeau) if code_drapeau is String else "")
+	var drapeau := Tableau.drapeau_joueur(player)
 	var morceaux: Array[String] = []
 	if not str(player.get("pos", "")).is_empty(): morceaux.append(str(player.pos))
 	if player.get("age") is int or player.get("age") is float: morceaux.append("%d ans" % int(player.age))
-	var role := _etiquette(bandeau, " · ".join(morceaux), 17, C.Charte.ENCRE_2, 600, "InboxPlayerRole")
-	var rx := x0 + (30.0 if drapeau != null else 0.0)
+	var role := _etiquette(bandeau, " · ".join(morceaux), 20, C.MUTED, 600, "InboxPlayerRole")
+	var rx := x0 + (40.0 if drapeau != null else 0.0)
 	var ligne2 := _dim(role).y / C.density
-	var identite := maxf(nx - x0 + nom_w + info_w, rx - x0 + _dim(role).x / C.density) + 16.0
-	var note: Dictionary = Notation.resume(app.model, player, true).niveau_note
-	var note_w := Notation.largeur_note(note, 34)
-	# Faits : à droite de la note ; à la ligne si la place manque.
-	var fx0 := x0 + identite + note_w + 20.0
+	# Faits : sous l'identité ; à la ligne si la place manque.
 	var pastilles: Array = []
 	for fait: Array in faits(app, player): pastilles.append(_pastille_fait(bandeau, fait))
 	var lignes: Array = [[]]
-	var cursor := fx0
+	var cursor := x0
 	for p: Array in pastilles:
-		if cursor > fx0 and cursor + float(p[1]) > largeur - 12.0:
+		if cursor > x0 and cursor + float(p[1]) > droite - 20.0:
 			lignes.append([])
-			cursor = fx0
+			cursor = x0
 		(lignes[-1] as Array).append(p)
 		cursor += float(p[1]) + 10.0
 	var h_pastille := 34.0
 	for p: Array in pastilles: h_pastille = maxf(h_pastille, float(p[2]))
 	var h_faits := lignes.size() * h_pastille + (lignes.size() - 1) * 8.0
-	var h_identite := ligne1 + 10.0 + ligne2
-	var hauteur := maxf(BANDEAU, maxf(h_faits, h_identite) + 20.0)
+	var contenu := ligne1 + 6.0 + ligne2 + 12.0 + h_faits
+	var hauteur := maxf(BANDEAU, contenu + 36.0)
 	# Placement.
 	bandeau.custom_minimum_size = Vector2(0, C.px(hauteur))
 	bandeau.set_meta("hauteur_px", float(C.px(hauteur)))
 	D.place(fond, Rect2(0, 0, largeur, hauteur))
-	D.place(visage, Rect2(12, (hauteur - 64) / 2.0, 64, 64))
-	var haut := (hauteur - h_identite) / 2.0
+	D.place(visage, Rect2(24, (hauteur - 128) / 2.0, 128, 128))
+	var haut := (hauteur - contenu) / 2.0
 	if n_label != null: n_label.position = Vector2(C.px(x0), C.px(haut) + (C.px(ligne1) - _dim(n_label).y) / 2.0)
-	var lien := _nom_joueur(app, message, bandeau, Rect2(nx - 6, haut - 4.0, nom_w, ligne1 + 10.0), player, nom)
-	CarteSurvol.lier_info(app, lien, str(player.get("id", "")), "squad", Callable(), false)
-	var y2 := haut + ligne1 + 10.0
+	var lien := _nom_joueur(app, message, bandeau, Rect2(nx - 6, haut, nom_w, ligne1), player, nom)
+	CarteSurvol.lier_info(app, lien, id, "squad", Callable(), false)
+	var y2 := haut + ligne1 + 6.0
 	if drapeau != null:
 		var tex := TextureRect.new()
 		tex.name = "InboxPlayerFlag"
@@ -213,18 +219,24 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bandeau.add_child(tex)
-		D.place(tex, Rect2(x0, y2 + (ligne2 - 16.0) / 2.0, 24, 16))
+		D.place(tex, Rect2(x0, y2 + (ligne2 - 22.0) / 2.0, 32, 22))
 	role.position = Vector2(C.px(rx), C.px(y2))
-	# Note : une seule, celle que le staff donne (même pastille que l'Effectif).
-	var pastille := Notation.pastille_note(bandeau, x0 + identite, hauteur / 2.0, note, 34, "InboxPlayerNote")
-	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var y := (hauteur - h_faits) / 2.0
+	var y := y2 + ligne2 + 12.0
 	for ligne: Array in lignes:
-		var fx := fx0
+		var fx := x0
 		for p: Array in ligne:
 			(p[0] as Control).position = Vector2(C.px(fx), C.px(y + (h_pastille - float(p[2])) / 2.0))
 			fx += float(p[1]) + 10.0
 		y += h_pastille + 8.0
+	var milieu := hauteur / 2.0
+	D.text(bandeau, droite + 70, milieu - 42, "NIVEAU", 17, C.MUTED, 800, 130, HORIZONTAL_ALIGNMENT_CENTER)
+	var note: Dictionary = resume.niveau_note
+	var pastille := Notation.pastille_note(bandeau, droite + 70 - Notation.largeur_note(note, 68) / 2.0, milieu + 12, note, 68, "InboxPlayerNote")
+	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	D.text(bandeau, droite + 245, milieu - 42, "POTENTIEL", 17, C.MUTED, 800, 180, HORIZONTAL_ALIGNMENT_CENTER)
+	var rang := int(resume.potentiel)
+	var potentiel := D.text(bandeau, droite + 245, milieu + 32, Notation.texte_lettre(rang), 56, C.Charte.VERT_CLAIR if rang >= 0 else C.FAINT, 800, 180, HORIZONTAL_ALIGNMENT_CENTER)
+	potentiel.name = "InboxPlayerPotential"
 	return bandeau
 
 
@@ -232,15 +244,15 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 static func _nom_joueur(app: Control, message: Dictionary, parent: Control, zone: Rect2, player: Dictionary, nom: String) -> Control:
 	var id := str(player.get("id", ""))
 	if not Link.available(app, "player", id):
-		var inerte := D.text(parent, zone.position.x + 6, zone.position.y + 26, nom, 21, C.Charte.ENCRE, 700, zone.size.x)
+		var inerte := D.text(parent, zone.position.x + 6, zone.position.y + 40, nom, 36, C.IVORY, 800, zone.size.x)
+		inerte.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 		inerte.name = "InboxConcernedName"
 		return inerte
 	var bouton := C.button(nom, func(): pass)
 	bouton.name = "InboxConcernedName"
 	Link.bind(bouton, app, Link.target("player", id), nom)
-	C.style_bouton_lien(bouton, 21, false)
-	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		bouton.add_theme_color_override(etat, C.Charte.ENCRE)
+	C.style_bouton_lien(bouton, 36, false)
+	bouton.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 	bouton.clip_text = true
 	bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bouton.accessibility_name = "Ouvrir la fiche de " + nom
@@ -263,52 +275,3 @@ static func remplacants(app: Control, player: Dictionary) -> Array:
 		var rb: float = rang.call(b)
 		return ra > rb if ra != rb else str(a.get("name", "")) < str(b.get("name", "")))
 	return liste.slice(0, 3)
-
-## Rangée « À SON POSTE » sous le texte, quand le joueur concerné manque : visages, noms, note ; clic = fiche.
-static func a_son_poste(app: Control, message: Dictionary, player: Dictionary, largeur: float) -> Control:
-	var semaines := float(player.get("injury", 0)) if (player.get("injury") is int or player.get("injury") is float) else 0.0
-	if semaines <= 0.0: return null
-	var liste := remplacants(app, player)
-	if liste.is_empty(): return null
-	var rangee := Control.new()
-	rangee.name = "InboxSamePosition"
-	rangee.custom_minimum_size = Vector2(0, C.px(POSTE))
-	rangee.set_meta("hauteur_px", float(C.px(POSTE)))
-	var titre := _etiquette(rangee, "À SON POSTE", 15, C.Charte.ENCRE_2, 700, "InboxSamePositionTitle")
-	titre.position = Vector2(0, C.px(4) + (C.px(48) - _dim(titre).y) / 2.0)
-	var x := _dim(titre).x / C.density + 16.0
-	for index in liste.size():
-		var p: Dictionary = liste[index]
-		var nom := str(p.get("name", ""))
-		var note: Dictionary = Notation.resume(app.model, p, true).niveau_note
-		var w_note := Notation.largeur_note(note, 26)
-		var police: Font = C.font(700)
-		var w_nom := police.get_string_size(C.Base.Accord.texte(nom), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(17)).x / C.density + 10.0
-		var w := 6.0 + 36.0 + 8.0 + w_nom + w_note + 12.0
-		if x + w > largeur: break
-		var puce := Button.new()
-		puce.name = "InboxSamePosition_%d" % index
-		puce.set_meta("player_id", str(p.get("id", "")))
-		puce.flat = true
-		puce.focus_mode = Control.FOCUS_ALL
-		puce.accessibility_name = "Ouvrir la fiche de " + nom
-		var style := C.box(Color(C.Charte.ENCRE, .07), Color.TRANSPARENT, 26, 0)
-		C.Charte.sans_ombre(style)
-		for etat in ["normal", "hover", "pressed", "focus"]: puce.add_theme_stylebox_override(etat, style if etat != "hover" else C.Charte.sans_ombre(C.box(Color(C.Charte.ENCRE, .14), Color.TRANSPARENT, 26, 0)))
-		rangee.add_child(puce)
-		D.place(puce, Rect2(x, 4, w, 48))
-		var id := str(p.get("id", ""))
-		puce.pressed.connect(func():
-			if is_instance_valid(app.navigation_controller): Canvas._open_related(app, message, func(): app.navigation_controller.open_entity({"kind":"player", "id":id})))
-		var visage := D.rect(puce, Rect2(6, 6, 36, 36), C.Charte.PANNEAU_3, 18)
-		visage.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-		var image: Control = G.portrait_lazy(int(p.get("portraitIndex", 0)), C.px(36), p)
-		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		visage.add_child(image)
-		D.place(image, Rect2(0, 1, 36, 40))
-		var etiquette := _etiquette(puce, nom, 17, C.Charte.ENCRE, 700)
-		etiquette.position = Vector2(C.px(50), (C.px(48) - _dim(etiquette).y) / 2.0)
-		var pastille := Notation.pastille_note(puce, 50 + w_nom, 24, note, 26, "InboxSamePositionNote")
-		pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		x += w + 10.0
-	return rangee

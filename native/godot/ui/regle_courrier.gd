@@ -1,0 +1,62 @@
+extends RefCounted
+## Règle du courrier (demande de Léo du 10/12/2026) : aucun passage au jour suivant avec du courrier non lu, ni avec un
+## courrier qui exige une décision. Continuer (Espace) ouvre le plus ancien non lu, un par appui, sans avancer le temps ;
+## les décisions bloquent comme les autres actions obligatoires (ui/action_obligatoire.gd, type « courrier »), et
+## « Continuer » s'arrête au jour où un courrier arrive (native/engine/continuer.cjs, réglage d'arrêt `courrier`).
+##
+## Courrier arrivé avant la mise en place de la règle dans une carrière en cours (reception_memoire.gd, `regle`) : jamais
+## bloquant, une ancienne sauvegarde ne se retrouve pas devant des dizaines de lettres à ouvrir.
+##
+## CD_HARNAIS_COURRIER_LU=1 : suites écrites avant la règle (le courrier y est tenu pour lu et tranché), posé par la CI
+## (ci/suite-tmp.sh) ; les suites de la règle y reçoivent 0.
+const HARNAIS := "CD_HARNAIS_COURRIER_LU"
+const META_DEPUIS := "regle_courrier_depuis"
+
+static func active() -> bool:
+	return OS.get_environment(HARNAIS) != "1"
+
+## Courriers non lus qui retiennent le temps, le plus ancien d'abord ([] en match, hors carrière ou sous le harnais).
+static func non_lus(app: Control) -> Array:
+	if not active() or not is_instance_valid(app) or app.model.is_empty(): return []
+	if not app.has_method("_has_career") or not app._has_career() or not app._live().is_empty(): return []
+	var reception: Variant = load("res://ui/immersive08/reception_canvas.gd")
+	var depuis: String = load("res://ui/immersive08/reception_memoire.gd").debut_regle(app)
+	var marks: Dictionary = reception._state(app).marks
+	var result: Array = reception.display_order(app).filter(func(message: Dictionary):
+		var jour: String = reception._day(message)
+		return jour.length() >= 10 and jour >= depuis and reception._any_unread(marks, message))
+	result.sort_custom(func(a: Dictionary, b: Dictionary): return reception._plus_recent(b, a))
+	return result
+
+static func compte(app: Control) -> int:
+	return non_lus(app).size()
+
+## Ouvre le plus ancien courrier non lu. Faux quand tout est lu.
+static func ouvrir_plus_ancien(app: Control) -> bool:
+	var attente := non_lus(app)
+	if attente.is_empty(): return false
+	load("res://ui/immersive08/reception_canvas.gd").ouvrir_non_lu(app, attente[0])
+	return true
+
+## Courrier du club qui exige une décision le jour même : le moteur attend une réponse (`arret`, nature « action ») et
+## au moins une est possible. Le dernier jour des transferts a sa propre règle ; le bulletin météo n'attend rien.
+static func exige_decision(model: Dictionary, mail: Dictionary) -> bool:
+	if not active() or not bool(mail.get("arret", false)) or str(mail.get("categorie", "")) == "meteo": return false
+	if str(mail.get("type", "")) == "transferts_dernier_jour": return false
+	if not load("res://ui/club_mail.gd").awaiting(model, mail): return false
+	return (mail.get("reponses", []) as Array).any(func(r: Variant): return r is Dictionary and bool(r.get("disponible", true)))
+
+## Identifiants des courriers à trancher (courrier du club, changements de date), le plus ancien d'abord.
+static func decisions(model: Dictionary) -> Array:
+	if not active() or load("res://ui/immersive08/shell.gd").Selections.nation_only(model): return []
+	var result: Array = []
+	var avis: Variant = model.get("calendarMail")
+	if avis is Array:
+		for notice: Variant in avis:
+			if notice is Dictionary and str(notice.get("status", "")) == "pending": result.append(str(notice.get("id", "")))
+	var club: Array = []
+	for mail: Variant in load("res://ui/club_mail.gd").mails(model):
+		if mail is Dictionary and exige_decision(model, mail): club.append(mail)
+	club.sort_custom(func(a: Dictionary, b: Dictionary): return [str(a.get("date", "")), str(a.get("id", "")).length(), str(a.get("id", ""))] < [str(b.get("date", "")), str(b.get("id", "")).length(), str(b.get("id", ""))])
+	for mail: Dictionary in club: result.append(str(mail.get("id", "")))
+	return result

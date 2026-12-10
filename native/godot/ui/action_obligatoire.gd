@@ -15,7 +15,9 @@ extends RefCounted
 ## Entretien avec un joueur (écran de conversation, 05/12/2026) : commencé et pas fini, il bloque l'avance comme un rendez-vous ;
 ## "conversation" rouvre son panneau (ui/conversation_panneau.gd).
 ## Dernier jour des transferts (08/12/2026) : son courrier attend une réponse (« Voir le dernier jour » ou « Laisser filer »).
-const TYPES := ["rendez_vous", "selection", "conference", "conversation", "imprevu", "doublon", "dernier_jour"]
+## Courrier à trancher le jour même (ui/regle_courrier.gd, 10/12/2026) : courrier du club qui exige une réponse, et
+## changement de date d'une rencontre.
+const TYPES := ["rendez_vous", "selection", "conference", "conversation", "imprevu", "doublon", "dernier_jour", "courrier"]
 
 ## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).
 static func en_attente(model: Dictionary) -> Array:
@@ -81,6 +83,8 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 				if mail is Dictionary and str(mail.get("type", "")) == "transferts_dernier_jour" and Courrier.awaiting(model, mail):
 					return [{"type": type, "id": str(mail.get("id", "")), "ouvrir": "reception"}]
 			return []
+		"courrier":
+			return load("res://ui/regle_courrier.gd").decisions(model).map(func(id: String): return {"type": type, "id": id, "ouvrir": "reception"})
 	return []
 
 ## Rendez-vous du club obligatoire : celui de la presse (conférence d'arrivée) passe par son courrier comme la conférence convoquée.

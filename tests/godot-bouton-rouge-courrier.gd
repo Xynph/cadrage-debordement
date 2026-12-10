@@ -89,7 +89,7 @@ func rendez_vous() -> Dictionary:
 
 func archiver(id: String) -> bool:
 	var bouton := visible("InboxToggleArchive") as Button
-	if not check(bouton != null and bouton.text == "Archiver" and not bouton.tooltip_text.to_lower().contains("traité"), "Archiver ne promet pas de traiter le courrier obligatoire"): return false
+	if not check(bouton != null and bouton.accessibility_name == "Archiver" and not bouton.tooltip_text.to_lower().contains("traité"), "Archiver ne promet pas de traiter le courrier obligatoire"): return false
 	if not await clic("InboxToggleArchive"): return false
 	return await attendre(func(): return reception().marks.get(id, {}).get("archived", false) and ligne(id) == null, "Courrier rangé et masqué dans la boîte principale")
 
@@ -139,7 +139,7 @@ func presse_et_relecture() -> bool:
 	if not await ouvrir_archives(): return false
 	if not await attendre(func(): return ligne(id) != null, "La convocation rangée est présente dans les Archives"): return false
 	ligne(id).pressed.emit()
-	if not await attendre(func(): return reception().get("selected") == id and visible("InboxToggleArchive") != null and (visible("InboxToggleArchive") as Button).text == "Désarchiver", "La convocation rangée propose de la désarchiver"): return false
+	if not await attendre(func(): return reception().get("selected") == id and visible("InboxToggleArchive") != null and (visible("InboxToggleArchive") as Button).accessibility_name == "Désarchiver", "La convocation rangée propose de la désarchiver"): return false
 	if not await clic("InboxToggleArchive"): return false
 	if not await attendre(func(): return not reception().marks.get(id, {}).get("archived", false), "La convocation est rouverte"): return false
 	if not await archiver_convocation(id): return false

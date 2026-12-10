@@ -20,6 +20,7 @@ const Liste = preload("res://ui/immersive08/reception_liste.gd")
 const Lettre = preload("res://ui/immersive08/reception_lettre.gd")
 const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
+const RegleCourrier = preload("res://ui/regle_courrier.gd")
 const BarreTemps = preload("res://ui/barre_temps.gd")
 
 const CATEGORIES = ["Tous", "Staff", "Médical", "Conseil", "Transferts", "Compétitions"]
@@ -416,7 +417,8 @@ static func open_message(app: Control, id: String) -> void:
 	app._navigate("Réception")
 
 ## Prochain message non lu, dans l'ordre d'affichage de la boîte (priorités en tête, jours, fils, lignes « ×N »).
-## Dictionnaire vide s'il n'en reste aucun. Sert au raccourci Espace (ui/raccourcis_clavier.gd).
+## Dictionnaire vide s'il n'en reste aucun. Sert au bouton « Non lu suivant » ; Continuer et Espace prennent le plus
+## ancien (ui/regle_courrier.gd).
 static func next_unread(app: Control, skip_id: String = "") -> Dictionary:
 	var marks: Dictionary = _state(app).marks
 	for message: Dictionary in display_order(app):
@@ -428,6 +430,11 @@ static func next_unread(app: Control, skip_id: String = "") -> Dictionary:
 static func open_next_unread(app: Control, skip_id: String = "") -> bool:
 	var message := next_unread(app, skip_id)
 	if message.is_empty(): return false
+	ouvrir_non_lu(app, message)
+	return true
+
+## Ouvre `message` en Réception : sélection, marqué lu, dossier et filtres remis à « Tous ».
+static func ouvrir_non_lu(app: Control, message: Dictionary) -> void:
 	var state := _state(app)
 	state.folder = 0
 	state.category = "Tous"
@@ -440,7 +447,6 @@ static func open_next_unread(app: Control, skip_id: String = "") -> bool:
 	_mark_members(state, message, "read", true)
 	if app.route == "Réception": app._render()
 	else: app._navigate("Réception")
-	return true
 
 ## Vue « À faire » : courrier qui suit `id` dans la file affichée (au bout de la file : le premier restant) ; {} s'il n'en
 ## reste aucun. À lire AVANT d'envoyer la réponse, tant que `id` est encore dans la file.
@@ -603,6 +609,9 @@ static func _mark_members(state: Dictionary, message: Dictionary, key: String, v
 static func _deadline(app: Control, message: Dictionary, long: bool = false) -> String:
 	var today := _today(app)
 	var mail: Dictionary = message.get("club_mail", {})
+	# Décision à prendre le jour même (ui/regle_courrier.gd) : courrier du club qui l'exige, changement de date.
+	if RegleCourrier.exige_decision(app.model, mail) or (RegleCourrier.active() and message.get("calendar_notice", {}).get("status") == "pending"):
+		return "aujourd'hui"
 	if not mail.is_empty() and ClubMail.awaiting(app.model, mail) and str(mail.get("categorie", "")) != "meteo" and str(mail.get("date", "")).length() >= 10:
 		var limit := _shift(str(mail.date).left(10), DELAI_REPONSE)
 		return "avant le %s" % _short_date(limit, today, false)
