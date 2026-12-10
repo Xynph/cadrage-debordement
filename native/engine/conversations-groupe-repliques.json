@@ -81,6 +81,14 @@
     {"t":"Les gars ont besoin qu’on les protège, pas qu’on les enfonce.","car":"Protecteur"}
    ]
   },
+  "grp.cap.exiger.mal.serie": {
+   "geste": ["Il hausse un sourcil.","Les sourires retombent un peu."],
+   "dit": [
+    {"t":"Les gars auraient aimé savourer un peu, coach."},
+    {"t":"Ça refroidit un peu, ça, coach.","car":"Sensible"},
+    {"t":"Ils viennent de gagner, coach. Laisse-les respirer.","car":"Protecteur"}
+   ]
+  },
   "grp.cap.apaiser.bien": {
    "geste": ["Les épaules se relâchent dans le vestiaire.","Il sourit franchement."],
    "dit": [
@@ -147,9 +155,9 @@
   },
   "grp.voix.fin.bien": {
    "dit": [
-    {"t":"Merci, coach. Ça fait du bien d’être entendu."},
+    {"t":"OK, coach. Ça me va."},
     {"t":"OK. Je vais te le prouver.","car":"Ambitieux"},
-    {"t":"Merci… Ça me touche.","car":"Sensible"}
+    {"t":"D’accord… merci, coach.","car":"Sensible"}
    ]
   },
   "grp.voix.fin.neutre": {
@@ -198,7 +206,7 @@
   "grp.d.rebond.rassembler": {"nature":"collectif","decision":"rassembler","texte":"Cette victoire, on est allés la chercher ensemble. On garde ce lien."},
   "grp.d.rebond.exiger": {"nature":"exigence","decision":"exiger","texte":"Une victoire ne fait pas une saison. On reste au travail."},
   "grp.d.rebond.apaiser": {"nature":"soutien","decision":"apaiser","texte":"Ça fait du bien. On souffle un peu, on l’a mérité."},
-  "grp.r.franchise": {"nature":"franchise","texte":"On garde le même plan. Il faut juste mieux l’appliquer."},
+  "grp.r.franchise": {"nature":"franchise","texte":"On garde le même plan, et on l’applique à fond."},
   "grp.r.collectif": {"nature":"collectif","texte":"Chacun tire dans le même sens. Le reste suivra."},
   "grp.r.conclure": {"nature":"conclure","texte":"C’est tout pour aujourd’hui. Au travail."},
   "grp.v.ecoute": {"nature":"ecoute","texte":"Je t’entends. Ce que tu ressens compte aussi."},

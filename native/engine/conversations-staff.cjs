@@ -18,7 +18,7 @@
 // Commandes : conversation_staff_ouvrir {context, staffId, sujet[, invitation]}, conversation_staff_dire {context, id, phrase}.
 // Projection : model.clubLife.conversationsStaff = {version, context, discussions:[{staffId, sourceId, role, sujet}], invitations, courante, echanges?}.
 // Le fil (10/12/2026, proposition A choisie par Léo) : tout entretien du staff passe par ce domaine, y compris l'invitation de la
-// Réception (prise de fonctions, charge) avec n'importe quel membre du staff (rôle sans sujet propre -> « groupe »), même si une
+// Réception (prise de fonctions, charge) avec n'importe quel membre du staff (entraîneur -> « groupe », autre rôle -> « accueil »), même si une
 // discussion a déjà eu lieu cette semaine. Décision finale réelle : suivre son conseil (commande existante) ou TRANCHER
 // autrement (la commande existante avec l'autre choix, ALTERNATIVES) ; trancher contre lui se prend selon son tempérament et
 // son accord, et il peut refuser (aucune commande appliquée, issue « refus »). La vue donne l'accord et la patience (jauges),
@@ -145,6 +145,7 @@ function factory(donnees,outils){
    ouverture=n<=2&&plan!=='proteger'?'frm.frais':'frm.debut';v.raison=RAISONS[plan==='equilibrer'&&n===0?'frais':plan];
    if(planLibre(s)){v.conseil=MOTS_PLAN[plan];conseil={commande:'training_plan',charge:{plan}};}
   }
+  if(su==='accueil'&&moment('acc.'+p.role))ouverture='acc.'+p.role;
   return {vars:v,conseil,ouverture};
  }
  function conseilPossible(c,s){
@@ -192,7 +193,10 @@ function factory(donnees,outils){
   const conseil=ok.find(id=>phrase(id).conseil),conclure=ok.find(id=>phrase(id).fin&&!phrase(id).conseil&&!phrase(id).impose);
   // La pilule « conseil » ne vient qu'une fois le conseil dit dans le fil, et elle nomme la décision.
   const imposer=ok.find(id=>phrase(id).impose);
-  if(conseil&&conseilPossible(c,s)&&conseilDit(c)){if(imposer&&autre(c.conseil))l.push(imposer);l.push(conseil);}
+  if(conseil&&conseilPossible(c,s)&&conseilDit(c)){
+   // Plus de relance neuve : on peut encore sortir sans rien décider.
+   if(!l.length&&conclure)l.push(conclure);
+   if(imposer&&autre(c.conseil))l.push(imposer);l.push(conseil);}
   else if(conclure&&(c.tours.length>=1||l.length<2))l.push(conclure);
   else{const autre=ok.filter(id=>!phrase(id).fin)[2];if(autre)l.push(autre);}
   return l.map(id=>({id,texte:texteDe(c,id),nature:phrase(id).nature,...(phrase(id).conseil?{conseil:true}:{}),...(phrase(id).impose?{impose:true}:{})}));
@@ -217,8 +221,9 @@ function factory(donnees,outils){
   e.dits[id]=l.slice(-MEMOIRE);
  }
  const patienceDe=t=>borne(3+(t==='Pedagogue'?1:0)-(t==='Raleur'?1:0),2,4);
- // Sujet de l'entretien demandé par la Réception : celui de son rôle, sinon le point sur le groupe.
- const sujetInvitation=(p,s)=>roleDe(p)?sujetDe(p,s):'groupe';
+ // Sujet de l'entretien demandé par la Réception : celui de son rôle ; un entraîneur parle du groupe ; les autres (recrutement,
+ // vidéo, formation, intendance) font connaissance dans leur domaine, sans décision.
+ const sujetInvitation=(p,s)=>roleDe(p)?sujetDe(p,s):p.role==='coach'?'groupe':'accueil';
  const INV=()=>typeof nativeSystems!=='undefined'?nativeSystems.domain('sceneInvitations'):null;
  function invitationLibre(s,pm,id){
   const e=invitationDe(s,pm,id),inv=INV();
@@ -242,11 +247,8 @@ function factory(donnees,outils){
   if(!dit)throw Error('Conversation : sujet indisponible pour ce membre du staff.');
   // Le conseil est dit dès l'ouverture, dans la voix de son tempérament, s'il ne l'est pas déjà.
   if(lu.vars.conseil&&!dit.t.includes(lu.vars.conseil)&&Array.isArray(su.conseil)){const k=J().choisir(su.conseil,p.sujet+'.conseil',t,'neutre',lu.vars,[],cle+':conseil');if(k)dit.t+=' '+k.t;}
-  // Réception : mot d'accueil à la prise de fonctions ; hors terrain (recruteur, analyste…), il le dit.
-  if(invite){const avant=[];
-   if(invitationDe(s,pm,p.invitation)?.topic==='staff_alignment')avant.push(BANQUE.accueil?.bienvenue);
-   if(!roleDe(pm)&&pm.role!=='coach')avant.push(BANQUE.accueil?.hors_domaine);
-   dit.t=[...avant.filter(Boolean),dit.t].join(' ');}
+  // Réception : mot d'accueil à la prise de fonctions.
+  if(invite&&BANQUE.accueil?.bienvenue&&invitationDe(s,pm,p.invitation)?.topic==='staff_alignment')dit.t=BANQUE.accueil.bienvenue+' '+dit.t;
   const e=etat(s,true);
   if(e.courante&&!e.courante.fin)clore(s,e,'interrompue');
   const patience=patienceDe(t);
@@ -380,7 +382,7 @@ function verifierBanque(d=DATA){
  const err=require('./conversations.cjs').verifierBanque(d);
  const temps=['Franc','Prudent','Pedagogue','Raleur','Enthousiaste'];
  if(/[0-9]/.test(JSON.stringify(d).replace(/"version":\s*1/,'')))err.push('chiffre dans la banque');
- for(const [id,s] of Object.entries(d.sujets||{}))if(!['adjoint','medical','preparateur'].includes(s.role))err.push(id+' : rôle');
+ for(const [id,s] of Object.entries(d.sujets||{}))if(!['adjoint','medical','preparateur','autre'].includes(s.role))err.push(id+' : rôle');
  for(const [id,p] of Object.entries(d.phrases||{})){if(p.nature==='promesse')err.push(id+' : promesse');if(p.conseil!==undefined&&(p.conseil!==true||p.fin!==true))err.push(id+' : conseil');if(p.impose!==undefined&&(p.impose!==true||p.fin!==true||p.conseil))err.push(id+' : trancher');}
  for(const [id,m] of Object.entries(d.moments||{}))for(const x of m.dit||[])if(x.car!==undefined&&!temps.includes(x.car))err.push(id+' : tempérament '+x.car);
  return err;

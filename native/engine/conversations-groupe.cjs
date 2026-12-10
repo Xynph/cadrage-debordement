@@ -148,7 +148,8 @@ function factory(donnees,outils,invitations){
    if(!ph.decision)throw Error('Réunion : phrase indisponible.');
    decider(s,c,ph.decision);c.decision=ph.decision;
    const r=reaction(ph.nature,c.trait,SUJETS_MOD[c.sujet]?.[ph.decision]||0,cle),d=J().degreDe(r),b=bucket(d);
-   const base='grp.cap.'+ph.decision+'.'+b,m=moment(base);
+   // Après une victoire, exiger mal reçu n'est pas « les gars pointés du doigt » : ils voulaient savourer.
+   const base='grp.cap.'+ph.decision+'.'+b+(ph.decision==='exiger'&&b==='mal'&&c.sujet!=='repartir'?'.serie':''),m=moment(base);
    const dits=[{q:'cap',t:dire1(e,m.dit,base,c.trait,d,cle),g:geste(m,cle)}];
    const v=c.voix?joueur(s,c.voix):null;
    if(v){const bv=momentVoix(s,v),mv=moment(bv);dits.push({q:'voix',t:dire1(e,mv.dit,bv,c.traitVoix,'neutre',cle+':voix'),g:geste(mv,cle+':voix')});c.moment=bv;}
@@ -239,7 +240,7 @@ function verifierBanque(d=DATA){
  if(/[0-9]/.test(tout.replace(/"version":\s*1/,'')))err.push('chiffre dans la banque');
  if(/\b(vous|votre|vos)\b/i.test(tout))err.push('vouvoiement');
  for(const [id,s] of Object.entries(d.sujets||{}))if(!d.moments?.[s.ouverture]||typeof s.titre!=='string')err.push(id+' : ouverture ou titre');
- const requis=['grp.voix','grp.voix.titulaire','grp.voix.blesse','grp.relance'];
+ const requis=['grp.voix','grp.voix.titulaire','grp.voix.blesse','grp.relance','grp.cap.exiger.mal.serie'];
  for(const dec of ['rassembler','exiger','apaiser'])for(const b of ['bien','neutre','mal'])requis.push('grp.cap.'+dec+'.'+b);
  for(const b of ['bien','neutre','mal'])requis.push('grp.voix.fin.'+b,'grp.cap.fin.'+b);
  for(const id of requis)if(!d.moments?.[id])err.push(id+' : absent');

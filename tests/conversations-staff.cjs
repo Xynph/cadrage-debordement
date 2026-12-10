@@ -15,11 +15,13 @@ const TEMPS=['Franc','Prudent','Pedagogue','Raleur','Enthousiaste'];
 assert.deepEqual(Staff.verifierBanque(),[],'banque du staff valide');
 assert.ok(!/[0-9]/.test(JSON.stringify(D).replace(/"version":\s*1/,'')),'aucun chiffre dans la banque');
 assert.ok(!/\b(fictif|IA|pack)\b/i.test(JSON.stringify(D)),'aucune mention hors jeu');
-assert.deepEqual(Object.values(D.sujets).map(s=>s.role).sort(),['adjoint','medical','medical','preparateur']);
+assert.deepEqual(Object.values(D.sujets).map(s=>s.role).sort(),['adjoint','autre','medical','medical','preparateur']);
 const proposees=new Set(Object.values(D.moments).flatMap(m=>m.choix||[]));
 for(const id of Object.keys(D.phrases))assert.ok(proposees.has(id),id+' proposée');
-for(const [id,m] of Object.entries(D.moments))for(const t of TEMPS)assert.ok(m.dit.some(x=>x.car===t),id+' : voix '+t);
-for(const su of Object.values(D.sujets))assert.ok(D.moments[su.ouverture].choix.some(id=>D.phrases[id].conseil),su.titre+' : conseil proposé');
+// Faire connaissance (recrutement, vidéo…) : formulations communes, ni voix de tempérament ni conseil.
+const METIER=Object.entries(D.moments).filter(([id])=>!id.startsWith('acc.')),SUJETS=Object.entries(D.sujets).filter(([,s])=>s.role!=='autre');
+for(const [id,m] of METIER)for(const t of TEMPS)assert.ok(m.dit.some(x=>x.car===t),id+' : voix '+t);
+for(const [,su] of SUJETS)assert.ok(D.moments[su.ouverture].choix.some(id=>D.phrases[id].conseil),su.titre+' : conseil proposé');
 
 // --- Règles pures : tempérament, estimation -------------------------------------------------------------------------
 const vus=new Set();for(let i=0;i<200;i++)vus.add(T.temperament('staff-'+i));
@@ -32,7 +34,7 @@ assert.equal(T.enMots([3,3],'semaine',true),'trois semaines');assert.equal(T.enM
 assert.equal(T.enMots([2,5],'semaine',true),'deux à cinq semaines');assert.equal(T.enMots([0,2],'gars',false),'deux gars au plus');
 // Trois rôles x cinq tempéraments : l'ouverture prend la voix du tempérament.
 const J=Conv.factory(Conv.DATA);
-for(const [sid,su] of Object.entries(D.sujets))for(const t of TEMPS){
+for(const [sid,su] of SUJETS)for(const t of TEMPS){
  const vars={estimation:'trois semaines',joueur:'Untel',conseil:'la cohésion'};
  const dit=J.choisir(D.moments[su.ouverture].dit,su.ouverture,t,'neutre',vars,[],'k');
  assert.equal(D.moments[su.ouverture].dit[dit.i].car,t,sid+' : voix '+t);assert.ok(!/[0-9{}]/.test(dit.t),sid+' : texte rempli sans chiffre');
@@ -81,12 +83,15 @@ assert.equal(T.enMots([1,3],'gars',false),'un à trois gars');
    T.execute('conversation_staff_dire',{context:ctxPur,id:c.id,phrase:ph.id});c=T.project().courante;}
   const lui=c.fil.filter(m=>m.qui==='lui').map(m=>m.texte);assert.equal(new Set(lui).size,lui.length,p.id+' : réplique répétée '+lui.join(' / '));}
  // Réception : un membre sans sujet propre (entraîneur, recruteur) ouvre bien son entretien.
- for(const role of ['coach','scout']){delete globalThis.S.conversationsStaff;
+ for(const [role,su,attendu] of [['coach','groupe',/groupe|dirigeants|moral|cram|tir|jambes|fatigu/i],['scout','accueil',/recrutement|terrains/],['analyst','accueil',/vidéo|image/]]){delete globalThis.S.conversationsStaff;
   const p={id:'sans-'+role,role,roleLabel:role,level:60,clubId:0,name:'Membre'};staff.push(p);
   globalThis.S.sceneInvitations={invitations:[{id:'inv',kind:'private_staff',status:'pending',participantId:p.id,topic:'staff_alignment'}]};
-  T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:p.id,sujet:'groupe',invitation:'inv'});
+  assert.equal(T.sujetInvitation(p,globalThis.S),su);
+  T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:p.id,sujet:su,invitation:'inv'});
+  assert.match(T.project().courante.fil[0].texte,attendu,role+' : son domaine');
+  if(su==='accueil')assert.ok(!T.project().courante.phrases.some(x=>x.conseil||x.impose),role+' : aucune décision');
   assert.match(T.project().courante.fil[0].texte,/^Bienvenue/,role+' : accueil');
-  delete globalThis.S.conversationsStaff;assert.throws(()=>T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:p.id,sujet:'groupe'}),/staff/,role+' : pas hors invitation');}
+  delete globalThis.S.conversationsStaff;assert.throws(()=>T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:p.id,sujet:su}),/staff/,role+' : pas hors invitation');}
  assert.equal(T.enMots([21,23],'gars',false),'plus de vingt gars');assert.equal(T.enMots([18,21],'gars',false),'une bonne vingtaine de gars');
  for(const k of [...Object.keys(leviers),'S'])delete globalThis[k];
 }
