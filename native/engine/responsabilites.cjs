@@ -165,7 +165,7 @@ function factory(){
   const s=state(),d=delegation(s);
   check(command==='responsabilite'&&!!payload&&Object.keys(payload).length===2&&typeof payload.key==='string','Réglage inconnu.');
   check(!!d,'Crée ou importe une carrière.');
-  check(!s.live,'Réglage indisponible pendant un match.');
+  check(!s.live||s.live.finished&&s.worldMode?.resultConfirmed===true,'Réglage indisponible pendant un match.');
   const {key,value}=payload;
   if(key.startsWith('qui:')){
    const tache=key.slice(4);

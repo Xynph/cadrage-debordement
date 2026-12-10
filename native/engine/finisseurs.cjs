@@ -250,7 +250,7 @@ function factory(){
   return {finisseurs:{annulee:i}};
  }
  function executePlan(payload){
-  check(!S.live,'Le plan se prépare avant le match.');
+  check(!(S.live&&!(S.live.finished&&S.worldMode?.resultConfirmed===true)),'Le plan se prépare avant le match.');
   check(!!S.worldMode,'Plan de finisseurs indisponible.');
   const f=S.finisseurs?copie(S.finisseurs):{v:1,demander:false,plans:{}};
   if(payload.staff===true)f.plans={};

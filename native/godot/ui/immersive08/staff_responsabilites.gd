@@ -175,7 +175,7 @@ static func taches(app: Control) -> Array:
 		personne.merge({"name": str(par_qui.get("name", "")), "level": par_qui.get("level"), "roleLabel": "Billetterie"}, true)
 		liste.append(_tache("billets", "club", "Prix des billets", bool(billets.get("delegated", false)), personne,
 			func(valeur: String): app._command("club_ticket_delegate", {"delegue": valeur == "staff", "context": strategie.get("context", {})}),
-			{"niveau": true, "bloque": bloque or strategie.get("available", false) != true}))
+			{"niveau": true, "bloque": bloque}))
 	# Qui peut s'en charger, et le membre choisi : son niveau compte alors sur toutes ces lignes.
 	for t: Dictionary in liste:
 		var ids: Array = (r.get("candidats", {}) as Dictionary).get(t.cle, [])
