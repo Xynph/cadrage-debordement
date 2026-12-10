@@ -171,12 +171,12 @@ test('Fiche club en carrière Monde : feuilles réelles, XV type recalculé, lec
     assert.equal(jeu.bridge.vm.run('nativeSystems.domain("clubSheet").validate(S)'), true, 'état valide avec les derniers XV');
     // Mode « Précises » (défaut, décision de Léo du 25/11/2026) : niveau et qualités des joueurs adverses visibles (exacts) ; le potentiel reste une estimation.
     // Le masquage en mode « fourchette » est couvert par tests/qualites-fourchette.cjs.
-    // Joueur jamais observé : incertain même en « Précises » (choix de Léo, 07/12/2026, tests/vedettes-petits-clubs.cjs).
+    // Joueur jamais observé compris : qualités précises (Léo, 09/12/2026), sans Niveau calculé.
     assert.ok(fiche.squad.every(p => p.knowledge?.owned || (p.rating === null && p.attributesV2 && typeof p.attributesV2 === "object")), 'niveau caché (rating null), qualités présentes en mode Précises');
     for (const p of fiche.squad) {
       if (p.knowledge?.owned) continue;
-      if (p.knowledge?.stage === 'unobserved') assert.ok(p.knowledge.exact !== true && p.knowledge.qualitesLargeur === 17 && Object.keys(p.attributesV2Range || {}).length >= 20, 'jamais observé : qualités en fourchette, ' + p.name);
-      else assert.equal(p.knowledge?.exact, true, 'observé : qualités précises, ' + p.name);
+      assert.ok(p.knowledge?.exact === true && p.attributesV2Range === undefined, 'qualités précises, ' + p.name);
+      if (p.knowledge.stage === 'unobserved') assert.equal(p.niveauCalcule, undefined, 'jamais observé : Niveau inconnu, ' + p.name);
     }
     assert.ok(fiche.squad.every(p => p.knowledge?.owned || p.potential === null), 'potentiel adverse jamais exact');
     // Votre club : niveau exact connu.

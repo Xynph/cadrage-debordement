@@ -58,8 +58,7 @@ test('mode fourchette : aucune qualité exacte d’un autre club dans aucune cop
 });
 test('mode Précises (défaut) : qualités et notes au poste des autres clubs exactes, Niveau et Potentiel cachés',()=>{
  const s=fixturePrecise();
- // Jamais observé : incertain (choix de Léo, 07/12/2026).
- const jamais=k.visibility(s).foreign;assert.equal(jamais.knowledge.exact,undefined);assert.equal(jamais.knowledge.qualitesLargeur,17);assert.equal(jamais.potentialRange,null,'non observé : potentiel inconnu');
+ const jamais=k.visibility(s).foreign;assert.equal(jamais.knowledge.exact,true);assert.equal(jamais.potentialRange,null,'non observé : potentiel inconnu');
  const avant=k.before(s);mission(s,1);k.observe(s,avant,'advance_day');const v=k.visibility(s);
  assert.equal(v.foreign.rating,null,'Niveau caché');assert.equal(v.foreign.knowledge.exact,true);assert.equal(v.foreign.knowledge.owned,false);assert.equal(v.foreign.knowledge.qualitesLargeur,undefined);assert.equal(v.foreign.potential,null);
  const doc=()=>({players:[{id:'foreign',rating:74,potential:86,attributesV2:{tackling:70,passing:55},positionRatings:{1:60},positionNotes:{1:60},_familyNotes:{pilier:60},roleRatings:{x:71},evidence:{noteMin:70,noteMax:76,potentialMin:80,potentialMax:90,label:'foo'},assessment:{observed:['Niveau : 74 / 100.','Prime relevée : 3000 € à cette date.'],estimates:['Potentiel : 80–90 / 100.','Autre estimation.']}}]});
@@ -71,6 +70,21 @@ test('mode Précises (défaut) : qualités et notes au poste des autres clubs ex
  // Observé : potentiel = fourchette du staff, jamais la valeur exacte.
  const b=k.before(s);mission(s,1);k.observe(s,b,'advance_day');const vo=k.visibility(s).foreign;assert.equal(vo.rating,null);assert.equal(vo.potential,null);assert.ok(vo.potentialRange&&vo.potentialRange.max-vo.potentialRange.min===10);
  m=doc();k.project(m,k.visibility(s));assert.equal(m.players[0].potential,null);assert.equal(m.players[0].attributesV2.tackling,70);assert.equal(m.players[0].attributesV2Range,undefined);
+});
+// Léo, 09/12/2026 (comme Football Manager) : par défaut les qualités se voient sans observation, le Niveau et le
+// Potentiel non ; l'option « fourchette » ne change pas.
+test('jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = rien',()=>{
+ const qualites=Object.fromEntries(require('../native/engine/niveau-calcule.cjs').CLES.map(c=>[c,64]));
+ const doc=()=>({players:[{id:'foreign',name:'A',pos:'Pilier gauche',primaryPositions:[1],rating:74,potential:86,attributesV2:{...qualites},positionRatings:{1:70},niveauCalcule:{niveau:74,role:'x',roles:{x:74}}}]});
+ const precis=fixturePrecise(),avant=JSON.stringify(precis);let m=doc();k.project(m,k.visibility(precis));let p=m.players[0];
+ assert.deepEqual(p.attributesV2,qualites,'qualités exactes');assert.equal(p.attributesV2Range,undefined);assert.equal(p.knowledge.stage,'unobserved');assert.equal(p.knowledge.exact,true);assert.equal(p.knowledge.qualitesLargeur,undefined);
+ for(const x of ['rating','ratingRange','potential','potentialRange'])assert.equal(p[x],null,x);
+ assert.equal(p.niveauCalcule,undefined,'aucune source de lettre de Niveau');assert.equal(p.sansNiveau,undefined);assert.equal(JSON.stringify(precis),avant,'lecture seule');
+ const b=k.before(precis);mission(precis,1);k.observe(precis,b,'advance_day');m=doc();k.project(m,k.visibility(precis));p=m.players[0];
+ assert.ok(p.ratingRange&&p.potentialRange&&p.niveauCalcule,'observé : Niveau et Potentiel connus du staff');
+ // Comme le moteur dans ce mode, la ligne n'arrive avec aucun Niveau calculé.
+ m=doc();delete m.players[0].niveauCalcule;k.project(m,k.visibility(fixture()));p=m.players[0];
+ assert.deepEqual(p.attributesV2,{},'fourchette, jamais observé : aucune qualité');assert.equal(p.knowledge.exact,undefined);assert.equal(p.niveauCalcule,undefined);assert.equal(p.ratingRange,null);
 });
 test('mode Précises : joueur parti ou revenu et archive inconnue ; l’ID inconnu reste masqué',()=>{
  const s=fixturePrecise(),b=k.before(s),p=s.clubs[0].players.pop();s.clubs[1].players.push(p);k.observe(s,b,'interclub_accept');const v=k.visibility(s).own;assert.equal(v.rating,null,'joueur d’un autre club : Niveau caché');assert.equal(v.knowledge.owned,false);assert.equal(v.knowledge.exact,true);assert.equal(v.potential,null);

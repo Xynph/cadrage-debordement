@@ -24,7 +24,7 @@ static func build(app: Control) -> Control:
 	var ctx := {"app": app, "state": state, "hote": null, "page": null}
 	ctx.reconstruire = func(): app._render()
 	var notes := G.panel(page, .55)
-	G.chapter(notes, "13", "Centre de formation", "", app.accent, "Suivre la progression, sans rien décider ici. Génération, promotions et premiers contrats : Formation et Centre.")
+	G.chapter(notes, "", "Centre de formation", "", app.accent, "Suivre la progression, sans rien décider ici. Génération, promotions et premiers contrats : Formation et Centre.")
 	var text := G.scroll(notes)
 	if not data.get("available", false):
 		text.add_child(P.pastille("Centre à ouvrir", P.ORANGE, "lock", "Le suivi des Juniors et des Espoirs s’ouvre avec les groupes du centre de formation."))
@@ -41,7 +41,7 @@ static func build(app: Control) -> Control:
 	text.add_child(gerer)
 	var body := G.panel(page, 1.9)
 	var title := "Les Juniors" if mode == "juniors" else "Les Espoirs"
-	G.chapter(body, "14", title, "", app.accent)
+	G.chapter(body, "", title, "", app.accent)
 	var groupes := {"juniors": 0, "espoirs": 0}
 	var people: Array = []
 	for person: Dictionary in data.get("players", []):

@@ -250,6 +250,14 @@ func run() -> void:
 		check(not boutons_levier.is_empty() and boutons_levier.all(func(x: Button): return x.is_visible_in_tree() and (x.get_parent() is VBoxContainer) == (t.x < 1500)), "%d×%d : leviers %s" % [t.x, t.y, "en puces" if t.x < 1500 else "en colonne"])
 		var valider_t := ecran.find_child("ApresMatchValider", true, false) as Control
 		check(valider_t != null and valider_t.get_global_rect().end.y <= t.y - marge, "%d×%d : Valider le résultat dans l'écran" % [t.x, t.y])
+		var infos := ecran.find_child("ApresMatchInfos", true, false) as Control
+		var seuls: Array[String] = []
+		for i in range(1, infos.get_child_count() - 1) if infos != null else []:
+			var point := infos.get_child(i) as Label
+			if point == null or point.self_modulate.a < 0.5: continue
+			for voisin: Control in [infos.get_child(i - 1), infos.get_child(i + 1)]:
+				if absf(voisin.get_rect().get_center().y - point.get_rect().get_center().y) > point.size.y * 0.5: seuls.append(str(point.name))
+		check(infos != null and seuls.is_empty(), "%d×%d : aucun « · » en bout de ligne %s" % [t.x, t.y, str(seuls)])
 		await capture("final-%d" % t.x, t)
 	await taille_ecran(Vector2i(1920, 1080))
 	ecran = apres()

@@ -143,6 +143,10 @@ static func casse(nom_complet: String, court: bool = false) -> String:
 				sortie += lettre.to_upper() if majuscule else lettre
 				majuscule = lettre in ["-", "'", "’"]
 			mot = sortie
+		# « Mcculloch » → « McCulloch » : préfixe Mc en tête de mot ou après un trait d'union.
+		for i in range(mot.length() - 2):
+			if mot.substr(i, 2) == "Mc" and (i == 0 or mot[i - 1] == "-"):
+				mot = mot.left(i + 2) + mot[i + 2].to_upper() + mot.substr(i + 3)
 		mots.append(mot)
 	if mots.is_empty(): return ""
 	if not court or mots.size() == 1: return " ".join(mots)

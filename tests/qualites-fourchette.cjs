@@ -148,31 +148,35 @@ const vraisJoueurs = jeu => {
   return new Map(etat.clubs.flatMap(c => c.players.map(p => [String(p.id), p])));
 };
 
-test('Précises (défaut) : joueur du marché et fiche d’un club adverse incertains tant qu’ils ne sont pas observés, exacts ensuite', () => {
+test('Précises (défaut) : joueur jamais observé, qualités exactes, Niveau et Potentiel inconnus tant qu’il n’est pas observé', () => {
   const jeu = ouvrir({ hebdomadaire: true, testVm: true });
   try {
     const model = creer(jeu);
     const vrais = vraisJoueurs(jeu);
-    const flou = p => {
+    const jamaisVu = p => {
       assert.equal(p.knowledge.owned, false);
-      assert.equal(p.knowledge.exact, undefined, p.id);
-      assert.equal(p.knowledge.qualitesLargeur, 17, p.id);
-      assert.equal(Object.keys(p.attributesV2Range).length, 36, p.id);
-      assert.ok(Object.values(p.attributesV2Range).every(r => r.max - r.min === 16), p.id);
-      assert.equal(p.niveauCalcule?.exact, undefined);
-      assert.equal(p.rating, null);
-      assert.equal(p.potential, null, 'le potentiel reste une estimation');
+      assert.equal(p.knowledge.stage, 'unobserved', p.id);
+      assert.equal(p.knowledge.exact, true, p.id);
+      assert.equal(p.knowledge.qualitesLargeur, undefined, p.id);
+      assert.equal(p.attributesV2Range, undefined, p.id);
+      assert.equal(Object.keys(p.attributesV2).length, 36, p.id);
       const vrai = vrais.get(String(p.id));
-      if (vrai) assert.notDeepEqual(p.attributesV2, vrai.attributesV2, 'jamais les vraies qualités');
-      assert.doesNotMatch(JSON.stringify(p.assessment || {}), /Niveau : d|Potentiel : d/);
+      if (vrai?.attributesV2) assert.deepEqual(p.attributesV2, vrai.attributesV2, 'qualités exactes');
+      // Aucune source de lettre : ni chiffre, ni fourchette, ni Niveau calculé.
+      assert.equal(p.niveauCalcule, undefined, p.id);
+      assert.equal(p.rating, null);
+      assert.equal(p.ratingRange, null);
+      assert.equal(p.potential, null);
+      assert.equal(p.potentialRange, null);
+      assert.doesNotMatch(JSON.stringify(p.assessment || {}), /Niveau : \d|Potentiel : \d/);
     };
     const marche = model.market.slice(0, 5);
     assert.ok(marche.length > 0, 'des pistes au marché');
-    marche.forEach(flou);
+    marche.forEach(jamaisVu);
     const adverse = autreClub(model);
     const fiche = jeu.call('club_sheet', { club: adverse }).clubSheet;
     assert.ok(fiche.squad.length > 20);
-    fiche.squad.forEach(flou);
+    fiche.squad.forEach(jamaisVu);
     // Observé (rapport de mission) : qualités, notes au poste et Niveau précis.
     const cible = fiche.squad[0].id;
     jeu.bridge.vm.run(`S.manager.reports.unshift({playerId:${JSON.stringify(cible)},mission:'mission-test',note:70,potential:80,season:S.season,week:S.round})`);

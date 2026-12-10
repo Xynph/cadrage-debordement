@@ -43,9 +43,13 @@ static func ouvrir(app: Control, ajouter: String = "") -> void:
 		if memoire.size() >= MAX: memoire.remove_at(0)
 		memoire.append(ajouter)
 	if app.route != ROUTE: app.management_ui.comparateur_origine = app.route
+	# Cadre de focus à l'ouverture seulement si l'on vient au clavier (focus déjà visible) ; à la souris, le focus est posé
+	# sans cadre et la première touche de navigation le montre.
+	var avant := app.get_viewport().gui_get_focus_owner()
+	var au_clavier := avant != null and avant.has_focus(true)
 	app._navigate(ROUTE)
 	var premier := app.root_content.find_child("ComparateurNom0", true, false) as Control
-	if premier != null: premier.grab_focus.call_deferred()
+	if premier != null: premier.grab_focus.call_deferred(not au_clavier)
 
 ## Retour à l'écran d'où l'on vient (même mécanisme que Précédent).
 static func retour(app: Control) -> void:

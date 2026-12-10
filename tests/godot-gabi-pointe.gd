@@ -507,6 +507,9 @@ func run() -> void:
 		print("GABI_POINTE %s bulle=%s buste=%s" % [nom, cadre, figure])
 		check(cadre.intersection(figure).get_area() < 1.0, nom + " : la bulle ne recouvre pas Gabi " + str(cadre.intersection(figure)))
 		vise(nom + " bulle ouverte", cadre, pointe(bulle), figure)
+		# « Saison · semaine » entier quand le glissement ne coûte rien (à 1280 la bulle garde sa place sous Gabi).
+		if t.x > 1280: check(not cadre.intersects(coach._texte_saison()), nom + " : la bulle ne coupe pas « Saison · semaine »")
+		check(cadre.position.y - figure.end.y <= 30.0 * app.size.y / 720.0, "%s : la pointe reste sur le médaillon (%d px)" % [nom, cadre.position.y - figure.end.y])
 		# Zéro élément cliquable couvert, aux trois tailles, sans tolérance.
 		var sous := couvertes(cadre)
 		print("GABI_COUVRE %s %s" % [nom, sous])

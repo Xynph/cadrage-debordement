@@ -32,6 +32,7 @@ func _arret_decision() -> void:
 	arret_reprendre = _bouton("REPRENDRE LE MATCH", _valider_arret, true, true)
 	arret_reprendre.name = "MatchBetweenStopResume"
 	arret_reprendre.add_theme_font_override("font", TITRES_EXTRA)
+	arret_reprendre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	choix.add_child(arret_reprendre)
 	choix.add_child(_touche("Entrée"))
 	arret_aide = _texte("Équipe, Réglages, Mon XV et le banc reviennent après ce choix.", 17, DOUX, true)
@@ -371,8 +372,9 @@ func montrer_arret(valeur: Dictionary) -> void:
 		var app_arret: Object = _app()
 		if app_arret is Control and id != null and not str(id).is_empty():
 			load("res://ui/carte_joueur_survol.gd").lier(app_arret, bouton, str(id), "squad")
-			# « i » à droite de la ligne : la fiche complète (le clic sur la ligne reste le choix).
+			# (i) du jeu à droite de la ligne : la fiche complète (le clic sur la ligne reste le choix).
 			var info := _lien("i", ouvrir_fiche.bind(str(id)), "MatchBetweenStopInfo")
+			_habiller_info(info)
 			info.tooltip_text = "Sa fiche complète (le choix attend) · survol de la ligne : sa mini-fiche"
 			info.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 			info.offset_left = -px(44)
@@ -395,6 +397,26 @@ func montrer_arret(valeur: Dictionary) -> void:
 	montrer_droite(vue_droite)
 	# Clavier et manette : le choix du staff a le focus (Entrée le confirme), puis Reprendre.
 	if focus != null: focus.call_deferred("grab_focus")
+
+## Lien vers la fiche dessiné comme le (i) des autres écrans (carte_joueur_survol.gd) : l'icône « info », sans lettre
+## ni soulignement (le texte « i » reste, invisible, comme nom du bouton) ; focus : anneau doré.
+func _habiller_info(info: Button) -> void:
+	for etat_bouton in ["normal", "hover", "pressed", "disabled"]: info.add_theme_stylebox_override(etat_bouton, StyleBoxEmpty.new())
+	var anneau := _case(Color(0, 0, 0, 0))
+	_anneau(anneau)
+	anneau.set_expand_margin_all(0)
+	info.add_theme_stylebox_override("focus", anneau)
+	for couleur in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color", "font_disabled_color"]:
+		info.add_theme_color_override(couleur, Color(0, 0, 0, 0))
+	var image := C.icon("info", 18, Charte.IVOIRE_2)
+	var cote := maxf(14.0, image.custom_minimum_size.x)
+	image.custom_minimum_size = Vector2(cote, cote)
+	image.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	image.offset_left = -cote / 2.0
+	image.offset_right = cote / 2.0
+	image.offset_top = -cote / 2.0
+	image.offset_bottom = cote / 2.0
+	info.add_child(image)
 
 ## Bouton du panneau d'arrêt : « Valider le choix » tant que le choix est à faire, puis « Reprendre le match ».
 func _poser_arret_bouton() -> void:
@@ -432,6 +454,8 @@ func _style_option(bouton: Button, retenue: bool) -> void:
 	bouton.add_theme_color_override("font_disabled_color", IVOIRE if retenue else FAIBLE)
 	bouton.add_theme_font_override("font", Charte.texte_moyen())
 	bouton.add_theme_font_size_override("font_size", fpx(20))
+	# Coche à la taille du texte (elle doublait la hauteur de la ligne retenue).
+	bouton.add_theme_constant_override("icon_max_width", fpx(18))
 	bouton.custom_minimum_size.y = maxi(26, px(46))
 
 ## Titre du panneau d'arrêt selon le motif projeté par le moteur (`live.direct.arret.raison`).

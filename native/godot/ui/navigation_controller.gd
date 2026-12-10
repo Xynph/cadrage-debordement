@@ -621,6 +621,10 @@ func nouvelle_navigation() -> void:
 	navigation_revision += 1
 	_differee = []
 
+## Vrai si ce clic est gardé jusqu'à la réponse du moteur : l'appelant n'ouvre pas d'écran de secours, qui l'effacerait.
+func en_attente(target: Dictionary) -> bool:
+	return not _differee.is_empty() and _differee[0] == target
+
 ## Ouvre la fiche cliquée pendant la requête précédente, une fois le moteur libre (appelé en différé après chaque
 ## réponse) ; abandonnée si une fenêtre, un rendez-vous ou une erreur est apparu entre-temps, ou après une nouvelle navigation.
 func reprendre_differee() -> void:
