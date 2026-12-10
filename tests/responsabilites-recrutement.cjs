@@ -90,6 +90,22 @@ try {
   const offertes = lire('S.economy.offers.filter(o=>!o.spontaneous).map(o=>o.playerId)');
   assert.deepEqual(encore.filter(p => lire('!!S.economy.listings[' + JSON.stringify(p.id) + ']') !== offertes.includes(p.id)), []);
   assert.ok(offres().includes('essai-attente'), 'l’offre à trancher reste');
+  // Plafond d'indemnité sous le seuil du staff : l'offre maximale reste au manager.
+  confier('consigneOffres', 'valeur');
+  faire('S.clubs[S.club].players[3].salary=100');
+  const [max, valeur] = lire('(p=>[calIndemnite(p,1e9),transferValue(p)])(S.clubs[S.club].players[3])');
+  assert.ok(max < valeur * .9, 'plafond sous la valeur : ' + max + ' / ' + valeur);
+  offrir('essai-plafond', 3, 1);
+  faire('S.economy.offers.at(-1).fee=' + max);
+  clore();
+  assert.ok(offres().includes('essai-plafond'), 'offre au maximum autorisé non refusée');
+
+  // Nouvelle saison : les joueurs proposés l'an passé redeviennent proposables.
+  confier('ventes');
+  faire('S.manager.delegation.ventesStaff=[' + JSON.stringify(liste[0].id) + '];S.manager.delegation.ventesSaison=S.season-1');
+  clore();
+  assert.equal(lire('S.manager.delegation.ventesSaison'), lire('S.season'));
+
   console.log('Recrutement confié au staff : PASS (' + liste.length + ' proposés, ' + pretes.length + ' prêtés)');
 } finally {
   jeu.bridge.close();

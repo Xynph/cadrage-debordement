@@ -61,6 +61,10 @@ func carte_coloree(taille: Vector2i) -> void:
 	for tour in 40:
 		await ContextualFlow.settle_club_meetings(app, self, check)
 		var aujourdhui := str(app.model.get("meta", {}).get("calendarToday", ""))
+		# Un amical arrête « Continuer » : « Jour suivant » le confie au staff.
+		if ContextualFlow.friendly_day(app.model):
+			if not await ContextualFlow.pass_friendly(app, self, check): break
+			continue
 		if aujourdhui >= "2026-08-29": proche = true; break
 		if not await ContextualFlow.command_wait(app, self, check, "advance_until_event", {"fromDate": aujourdhui}): break
 	check(proche, "Jour de match proche atteint" + suffixe)

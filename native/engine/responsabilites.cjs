@@ -163,13 +163,16 @@ function factory(){
  function offres(s,d){
   if(!confie(s,'offres')||typeof venteRepondre!=='function')return;
   const qui=acteur('offres'),tout=d.offresConsigne==='tout';
+  // Jamais d'exigence au-dessus du plafond d'indemnité : l'offre maximale doit parvenir au manager.
+  const plafonne=(p,f)=>typeof calIndemnite==='function'?calIndemnite(p,f):f;
   for(const o of [...(s.economy.offers||[])]){
    const p=s.clubs[s.club].players.find(x=>x.id===o.playerId),buyer=s.clubs[o.buyer];
    // Une offre que le manager a déjà discutée (« demander plus ») reste la sienne.
    if(!p||!buyer||o.countered||o.expires<s.economy.week)continue;
    const approche=!!o.spontaneous;
-   let seuil=transferValue(p)*(!approche?.9:rang(s,p)<2?1.2:1);
+   let seuil=plafonne(p,transferValue(p))*(!approche?.9:rang(s,p)<2?1.2:1);
    if(qui&&trompe(qui,o.id))seuil*=.85;
+   seuil=plafonne(p,seuil);
    if(!(tout&&approche)&&o.fee>=seuil)continue;
    const reponse={offerId:o.id,action:'decline'},fee=o.fee;
    try{typeof affairesVenteReponse==='function'?affairesVenteReponse(reponse,()=>venteRepondre(reponse)):venteRepondre(reponse);}catch(e){continue;}
@@ -186,6 +189,8 @@ function factory(){
  function ventes(s,d){
   if(!confie(s,'ventes')||typeof venteListe!=='function')return;
   const qui=acteur('ventes'),listes=s.economy.listings,effectif=s.clubs[s.club].players,titulaires=feuille(s),memo=[];
+  // Les listes de vente sont vidées au changement de saison : les propositions de l'an passé redeviennent possibles.
+  if(d.ventesSaison!==s.season){delete d.ventesStaff;d.ventesSaison=s.season;}
   for(const id of d.ventesStaff||[]){
    const p=effectif.find(x=>x.id===id);
    if(!p)continue;

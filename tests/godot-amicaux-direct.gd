@@ -130,6 +130,7 @@ func attendre_apres(limite_ms := 300000) -> Control:
 		if apres() != null: return apres()
 		if not app.waiting and causerie() is Dictionary: await passer_causerie()
 		await settle(10)
+	print("DIAG route=", app.route, " dernier=", app.last_command, " en direct=", app.model.get("live") is Dictionary, " confirmation=", noeud("ConfirmationStaff") != null, " erreur=", app.last_error)
 	return null
 
 ## Avance jour par jour (commandes publiques) jusqu'à la date de l'amical.
@@ -268,9 +269,16 @@ func run() -> void:
 	var plus := noeud("MatchBetweenMore") as MenuButton
 	check(plus != null, "moi : menu Plus du direct")
 	if plus == null: return finish()
-	plus.get_popup().id_pressed.emit(2)
-	await settle(20)
-	await cliquer("MatchBetweenHandOverConfirm")
+	# Un ordre donné pendant qu'une réponse est attendue n'est pas retenu : comme un joueur, on le redonne.
+	for essai in 3:
+		await wait_idle()
+		plus = noeud("MatchBetweenMore") as MenuButton
+		if apres() != null or plus == null: break
+		plus.get_popup().id_pressed.emit(2)
+		await settle(20)
+		await cliquer("MatchBetweenHandOverConfirm")
+		await wait_idle()
+		if await attendre_apres(60000) != null: break
 	await apres_match("moi", 0)
 
 	# 2e amical : « Gabi ».
@@ -284,6 +292,9 @@ func run() -> void:
 	check(noeud("ConfirmationStaff") != null, "gabi : confirmation avant de confier le match")
 	sans_championnat(noeud("ConfirmationStaff"), "confirmation de Gabi")
 	await capture("amical-confirmation-gabi")
+	# La fenêtre ignore la souris à son ouverture (garde contre le double clic) et pendant une lecture en cours.
+	await create_timer(0.8).timeout
+	await wait_idle()
 	await cliquer("ConfirmationStaffOui")
 	await wait_idle()
 	await apres_match("gabi", 1)

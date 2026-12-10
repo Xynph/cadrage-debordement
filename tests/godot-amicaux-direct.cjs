@@ -20,7 +20,7 @@ test('Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (
       '--script', path.resolve(__dirname, 'godot-amicaux-direct.gd'),
     ], { env, encoding: 'utf8', windowsHide: true, timeout: 1100000, maxBuffer: 64 * 1024 * 1024 });
     const output = (result.stdout || '') + (result.stderr || '');
-    console.log(output.trim().split('\n').filter(l => /contrôles|FAIL|ERROR/.test(l)).join('\n'));
+    console.log(output.trim().split('\n').filter(l => /contrôles|FAIL|ERROR|DIAG/.test(l)).join('\n'));
     if (result.error) throw result.error;
     assert.equal(result.status, 0, output.slice(-6000));
     assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error/);
