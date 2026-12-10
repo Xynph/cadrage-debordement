@@ -331,6 +331,7 @@ static func _entete(card: Panel, app: Control, state: Dictionary, message: Dicti
 	D.text(card, x, ligne, "· " + when + ("" if agent.is_empty() else "  ·  " + str(agent.get("agence", ""))), 19, C.MUTED, 600, maxf(80.0, tools_x - x - 12.0))
 	var due := Canvas._deadline(app, message, true)
 	var fin_titre := tools_x - 18.0
+	var pastille: Control = null
 	# Fiche arbitrale ou bilan : leur propre échéance ; la coupure de presse n'en a pas, l'en-tête la porte.
 	if not due.is_empty() and (not titre_propre or not _press_mail(message).is_empty()):
 		var pill := _deadline_pill("À FAIRE · " + due, bool(Reading.status(message, app.model).get("urgent", false)))
@@ -346,8 +347,8 @@ static func _entete(card: Panel, app: Control, state: Dictionary, message: Dicti
 		pill.size = dims
 		poser.call()
 		poser.call_deferred()
-		# La pastille posée est plus large que son calcul à 1280 : place réservée en conséquence, l’objet ne passe pas dessous.
-		fin_titre -= maxf(dims.x, float(C.px(390.0))) / C.density + 16.0
+		fin_titre -= maxf(dims.x, float(C.px(280.0))) / C.density + 16.0
+		pastille = pill
 	if not titre_propre:
 		var subject := str(message.get("subject", Canvas._subject(str(message.text))))
 		var place := fin_titre - hx
@@ -364,6 +365,17 @@ static func _entete(card: Panel, app: Control, state: Dictionary, message: Dicti
 		title.max_lines_visible = 2
 		card.add_child(title)
 		D.place(title, Rect2(hx, 62 if une_ligne else 58, place, 66 if une_ligne else 74))
+		if pastille != null:
+			# La largeur de la pastille n’est exacte qu’une fois posée : l’objet se resserre alors sur son bord gauche.
+			var ajuster := func():
+				if not is_instance_valid(pastille) or not is_instance_valid(title): return
+				var libre: float = minf(place, (pastille.position.x - float(C.px(hx))) / C.density - 16.0)
+				if libre >= place: return
+				var tient := police.get_string_size(subject.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(42)).x / C.density <= libre - 4.0
+				title.add_theme_font_size_override("font_size", C.font_px(42 if tient else 28))
+				D.place(title, Rect2(hx, 62 if tient else 58, libre, 66 if tient else 74))
+			pastille.resized.connect(ajuster)
+			ajuster.call_deferred()
 	var y := 40.0
 	_outil(card, Rect2(tools_x, y, cote, cote), "star", "InboxToggleFavorite", "Retirer des favoris" if mark.get("favorite", false) else "Favori", bool(mark.get("favorite", false)), func():
 		Canvas._mark_members(state, message, "favorite", not mark.get("favorite", false))
