@@ -90,7 +90,10 @@ func parcours(ecran: Control) -> void:
 	await souris(origine + Vector2(place.x + 20, 10))
 	verifier(t.tri_colonne == "niveau" and t.tri_decroissant, "un clic sur Niveau classe du meilleur au moins bon")
 	mesures["tri_40_ms"] = t.duree_dernier_tri_ms()
-	var piliers: Array = t.lignes_visibles().filter(func(j: Dictionary): return int(j.fam) == 0).map(func(j: Dictionary): return int(j.rating))
+	# Le tri suit la lettre montrée par le staff, jamais le chiffre caché (24/11 et 04/12/2026).
+	var Notation = load("res://ui/notation_staff.gd")
+	var montre := func(j: Dictionary) -> float: return Notation.rang_tri(j, "rating", true)
+	var piliers: Array = t.lignes_visibles().filter(func(j: Dictionary): return int(j.fam) == 0).map(montre)
 	var attendus := piliers.duplicate(); attendus.sort(); attendus.reverse()
 	verifier(piliers == attendus, "les piliers sont classés par niveau dans leur ligne")
 	await souris(origine + Vector2(place.x + 20, 10))
@@ -101,7 +104,7 @@ func parcours(ecran: Control) -> void:
 	# Sans groupes.
 	var grouper: Button = ecran.find_child("GrouperParLigne", true, false)
 	grouper.pressed.emit(); await poser()
-	var tous: Array = t.lignes_visibles().map(func(j: Dictionary): return int(j.rating))
+	var tous: Array = t.lignes_visibles().map(montre)
 	attendus = tous.duplicate(); attendus.sort(); attendus.reverse()
 	verifier(tous == attendus, "sans groupes, tout l'effectif est classé par niveau")
 	await capture("socle-sans-groupes")

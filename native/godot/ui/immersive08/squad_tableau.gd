@@ -114,6 +114,16 @@ func _tailles_colonnes() -> Dictionary:
 	# Poste choisi sur le terrain XV : note au poste, familiarité et poste du joueur dans la même colonne.
 	if _poste > 0: tailles.poste = [340.0, 290.0]
 	tailles.motif = [330.0, 220.0]
+	# Une valeur n'est jamais coupée : aux petites fenêtres le plancher de police élargit le texte, la colonne suit.
+	var largeur := func(texte: String, corps_police: int) -> float:
+		return ceilf(C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(corps_police)).x / C.density) + 4.0
+	var salaire := 0.0
+	for joueur: Dictionary in app.model.get("squad", []):
+		var montant: Variant = joueur.get("salary")
+		if montant is float or montant is int: salaire = maxf(salaire, largeur.call(G.salary_amount(montant) + " " + G.salary_period(true), 18))
+	var besoins := {"salaire": salaire, "taille": largeur.call("200 cm", 19), "poids": largeur.call("150 kg", 19), "statut": largeur.call("Hors groupe", 19)}
+	for cle: String in besoins:
+		tailles[cle] = [maxf(tailles[cle][0], besoins[cle]), maxf(tailles[cle][1], besoins[cle])]
 	return tailles
 
 ## Vue composée de cet onglet, sinon les colonnes d'origine montrées (point de départ d'un premier changement).
