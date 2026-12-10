@@ -440,6 +440,11 @@ func _ligne(cible: String, index: int) -> Button:
 	if cible != "career": faits.append("Mon club" if _au_club(cible) else "Ailleurs")
 	if not entry.is_empty(): faits.append(_date(entry))
 	elif not _ajout and cible != "career": faits.append("Nouvelle")
+	# Liste étroite : la date passe sur sa propre ligne, sinon « … · S1 · se… » au poste long.
+	if _etroit and faits.size() > 2:
+		b.custom_minimum_size.y = _px(80)
+		textes.add_child(_coupe(_texte(" · ".join(faits.slice(0, 2)), 13, Charte.IVOIRE_2)))
+		faits = faits.slice(2)
 	textes.add_child(_coupe(_texte(" · ".join(faits), 13, Charte.IVOIRE_2)))
 	if not _etroit and not entry.is_empty() and not _ajout:
 		textes.add_child(_coupe(_texte(str(entry.text).replace("\n", " "), 14, Charte.IVOIRE_3)))

@@ -154,6 +154,32 @@ func verifier_mesure(etape: String, ecran: Vector2i) -> void:
 	var hauteur := int(minf(800.0 * clampf(ecran.y / 1080.0, .74, 1.35), ecran.y - 80.0))
 	check(absi(popup.size.y - hauteur) <= 4, "%s : carnet à la mesure de la fenêtre : %s (hauteur attendue %d)" % [etape, popup.size, hauteur])
 
+## Liste de gauche : poste, club et date de chaque note se lisent en entier (vérificateur du lot A, 10/12/2026 :
+## « Troisième ligne · Mon club · S1 · se… » à 1280). Seul l'extrait de la note s'abrège.
+func lignes_lisibles() -> void:
+	var longs: Array = app.model.squad.duplicate()
+	longs.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.get("pos", "")).length() > str(b.get("pos", "")).length())
+	for i in 3: await noter(str(longs[i].id), "Poste long à relire.")
+	for ecran: Vector2i in [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1920, 1080)]:
+		await redimensionner(ecran)
+		popup = load("res://ui/coach_notes_view.gd").open(app, "career")
+		await settle(20)
+		var coupes: Array = []
+		var dehors: Array = []
+		var lues := 0
+		for b: Button in lignes():
+			var cible := str(b.get_meta("target"))
+			var extraits: Array = app.model.clubLife.coachNotebook.entries.filter(func(e: Dictionary): return e.target == cible).map(func(e: Dictionary): return str(e.text).replace("\n", " "))
+			for l: Label in b.find_children("*", "Label", true, false):
+				if not l.is_visible_in_tree() or l.text == str(b.get_meta("caption")) or l.text in extraits or l.get_parent() is not BoxContainer: continue
+				lues += 1
+				if l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 0.5: coupes.append(l.text)
+				if not b.get_global_rect().grow(1.0).encloses(l.get_global_rect()): dehors.append(l.text)
+		check(lues >= lignes().size() and coupes.is_empty(), "%d : détail des notes entier (%d lus, coupés : %s)" % [ecran.x, lues, coupes.slice(0, 4)])
+		check(dehors.is_empty(), "%d : détail dans sa ligne (%s)" % [ecran.x, dehors.slice(0, 4)])
+		await capture("carnet-lignes")
+		await presser("CoachNoteClose")
+
 func appliquer_taille() -> void:
 	root.mode = Window.MODE_WINDOWED
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
@@ -290,6 +316,7 @@ func run() -> void:
 	await taper(KEY_ESCAPE)
 	await settle(10)
 	check(app.get_node_or_null("CoachNotebook") == null and app.get_node_or_null("CoachNoteVeil") == null, "Sans brouillon, Échap ferme le carnet")
+	await lignes_lisibles()
 	print("CARNET ECRAN %d controles, %d echec(s)" % [checks, failures.size()])
 	app.closing = true
 	app.bridge.stop()
