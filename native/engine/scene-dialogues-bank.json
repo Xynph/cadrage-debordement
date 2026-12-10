@@ -512,7 +512,7 @@
         "any": [],
         "none": []
       },
-      "text": "En conquête, une annonce claire et tout le monde ensemble."
+      "text": "Soignez la conquête : une annonce claire, et chacun à son poste."
     },
     {
       "id": "pre_014",
@@ -647,7 +647,7 @@
         "any": [],
         "none": []
       },
-      "text": "Restez connectés. Une annonce, et tout le monde suit."
+      "text": "À l’extérieur, on garde la tête froide. Parlez-vous tout le temps."
     },
     {
       "id": "pre_023",
@@ -1442,7 +1442,7 @@
         "any": [],
         "none": []
       },
-      "text": "Ne jouez pas pour protéger le score. Continuez comme à 0-0."
+      "text": "Ne jouez pas pour protéger le score. Continuez comme s’il y avait 0-0."
     },
     {
       "id": "half_016",
@@ -1502,7 +1502,7 @@
         "any": [],
         "none": []
       },
-      "text": "Restez soudés et on finit le travail."
+      "text": "Restez soudés et finissez le travail."
     },
     {
       "id": "half_020",
@@ -1727,7 +1727,7 @@
         "any": [],
         "none": []
       },
-      "text": "Chacun règle son propre boulot avant de regarder le voisin."
+      "text": "Chacun fait d’abord son boulot, avant de regarder celui du voisin."
     },
     {
       "id": "half_035",
@@ -2312,7 +2312,7 @@
         "any": [],
         "none": []
       },
-      "text": "C’est dans la poche. Récupérez bien avant de reprendre le travail."
+      "text": "Match gagné. Soignez-vous et récupérez bien avant de reprendre."
     },
     {
       "id": "post_014",
@@ -2342,7 +2342,7 @@
         "any": [],
         "none": []
       },
-      "text": "Bravo à vous. Savourez, cette victoire, vous êtes allés la chercher."
+      "text": "Bravo à vous. Savourez : cette victoire, vous êtes allés la chercher."
     },
     {
       "id": "post_016",
@@ -2357,7 +2357,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous avons gagné. Gardez l’ambition d’aller encore plus loin."
+      "text": "On a gagné. Gardez l’ambition d’aller encore plus loin."
     },
     {
       "id": "post_017",
@@ -2387,7 +2387,7 @@
         "any": [],
         "none": []
       },
-      "text": "On gagne, mais chacun reverra quand même son match."
+      "text": "On a gagné, mais chacun reverra quand même son match."
     },
     {
       "id": "post_019",
@@ -2507,7 +2507,7 @@
         "any": [],
         "none": []
       },
-      "text": "Le résultat est nul. Préparons la suite avec des idées claires."
+      "text": "Ni gagné ni perdu. Préparons la suite avec des idées claires."
     },
     {
       "id": "post_027",
@@ -2597,7 +2597,7 @@
         "any": [],
         "none": []
       },
-      "text": "La défaite fait mal. J’attends une réaction dans le travail."
+      "text": "La défaite fait mal. J’attends une réaction à l’entraînement."
     },
     {
       "id": "post_033",
@@ -3776,7 +3776,7 @@
         "any": [],
         "none": []
       },
-      "text": "Pas de match à moitié aujourd’hui. Sinon, on en reparlera."
+      "text": "Je ne veux pas d’un match à moitié. Sinon, on en reparlera."
     },
     {
       "id": "pre_062",
@@ -4063,7 +4063,7 @@
         "any": [],
         "none": []
       },
-      "text": "Le score est lourd, n’y pensez plus. Gagnez d’abord cette mi-temps."
+      "text": "Le score est lourd, n’y pensez plus. Gagnez d’abord la seconde période."
     },
     {
       "id": "half_069",
