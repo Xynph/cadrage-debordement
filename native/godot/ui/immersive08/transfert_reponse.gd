@@ -36,8 +36,10 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var corps: Rect2 = zones.corps
 	var demande: Variant = club.get("demandeMin")
 	var offre := notre_offre(a)
-	_demande(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 250), a, club_id, nom_club, demande, offre, statut)
-	var zone_bas := Rect2(corps.position.x, corps.position.y + 266, corps.size.x, 240)
+	# La place en plus d'un grand écran est partagée : carte de la demande (contenu centré) et rangées du contexte.
+	var plus := T.hauteur - T.HAUTEUR
+	_demande(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 250 + plus / 2.0), a, club_id, nom_club, demande, offre, statut)
+	var zone_bas := Rect2(corps.position.x, corps.position.y + 266 + plus / 2.0, corps.size.x, 240)
 	cadre.set_meta("page", {"etape": "reponse", "affaire": str(a.get("id", "")), "statut": statut, "rival": str(T.rival_de(a).get("statut", ""))})
 	# Rival en lice : surenchérir (léger / fort) ou se retirer ; perdue : état fermé avec l'écusson du rival.
 	if T.rival_en_lice(a): T.bandeau_rival(app, cadre, zone_bas, a, "reponse")
@@ -45,12 +47,16 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	elif statut != "abandonne":
 		# Autres clubs et période : lus dans le devis (consultation, rien n'est écrit).
 		var d := T.devis_offre(app, player_id, int(float(str(club_id))))
-		if not d.is_empty(): _contexte(app, cadre, Rect2(corps.position.x, corps.position.y + 266, corps.size.x, 150), d, str(a.get("id", "")))
+		if not d.is_empty(): _contexte(app, cadre, Rect2(zone_bas.position, Vector2(corps.size.x, 150 + plus / 2.0)), d, str(a.get("id", "")))
 	_pied(app, cadre, a, demande, statut, etape)
 
 static func _demande(app: Control, cadre: Control, zone: Rect2, a: Dictionary, club_id: Variant, nom_club: String, demande: Variant, offre: Dictionary, statut: String) -> void:
-	var fond := D.rect(cadre, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	fond.name = "Transfert_reponse_demande"
+	var carte := D.rect(cadre, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	carte.name = "Transfert_reponse_demande"
+	var fond := Control.new()
+	fond.mouse_filter = Control.MOUSE_FILTER_PASS
+	carte.add_child(fond)
+	D.place(fond, Rect2(0, (zone.size.y - 250.0) / 2.0, zone.size.x, 250))
 	T.ecusson(app, fond, Rect2(28, 62, 128, 128), club_id, nom_club)
 	var prop: Dictionary = a.get("propositions", {"n": 0, "max": 3}) if a.get("propositions") is Dictionary else {"n": 0, "max": 3}
 	T.propositions(fond, 28, 14, int(prop.get("n", 0)), int(prop.get("max", 3)), "Transfert_reponse_propositions")
@@ -90,15 +96,17 @@ static func _contexte(app: Control, cadre: Control, zone: Rect2, d: Dictionary, 
 	var fond := D.rect(cadre, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_reponse_contexte"
 	var rangees := [["people", "Autres clubs intéressés"], ["calendar", "Mutations"]]
+	var pas := (zone.size.y - 10.0) / rangees.size()
+	var centre := (pas - 70.0) / 2.0
 	for i in rangees.size():
-		var y := 6.0 + i * 70.0
+		var y := 6.0 + i * pas
 		if i > 0: D.line(fond, Vector2(20, y), Vector2(zone.size.x - 20, y), Charte.FILET)
 		var icone := C.icon(rangees[i][0], 22, Charte.IVOIRE_3)
 		fond.add_child(icone)
-		D.place(icone, Rect2(24, y + 24, 22, 22))
-		T.legende(fond, 60, y + 42, rangees[i][1], 300)
-	T.embuscade(app, fond, 380, 17, d, "reponse")
-	T.pastilles_periode(fond, 380, 94, d.get("periode", {}) if d.get("periode") is Dictionary else {}, "Transfert_reponse_periode")
+		D.place(icone, Rect2(24, y + centre + 24, 22, 22))
+		T.legende(fond, 60, y + centre + 42, rangees[i][1], 300)
+	T.embuscade(app, fond, 380, 17 + centre, d, "reponse")
+	T.pastilles_periode(fond, 380, pas + centre + 24, d.get("periode", {}) if d.get("periode") is Dictionary else {}, "Transfert_reponse_periode")
 
 static func _pied(app: Control, cadre: Control, a: Dictionary, demande: Variant, statut: String, etape: int) -> void:
 	var id := str(a.get("id", ""))
@@ -112,13 +120,13 @@ static func _pied(app: Control, cadre: Control, a: Dictionary, demande: Variant,
 		return
 	var gauche := T.pied(app, cadre, "reponse", func(): Pages.retour(app), func(): T.envoyer(app, "affaire_abandonner", {"id": id}))
 	if etape >= 3 or statut == "conclu":
-		T.action(cadre, Rect2(gauche - 340, T.PIED_Y, 320, 52), "Suivre l’affaire", "Transfert_reponse_suite", func(): T.ouvrir_affaire(app, a), true)
+		T.action(cadre, Rect2(gauche - 340, T.pied_y(), 320, 52), "Suivre l’affaire", "Transfert_reponse_suite", func(): T.ouvrir_affaire(app, a), true)
 		return
 	gauche -= 20
 	if demande != null and statut != "refuse":
 		gauche -= 520
-		T.action(cadre, Rect2(gauche, T.PIED_Y, 520, 52), "✓ Accepter sa demande · " + T.argent(demande), "Transfert_reponse_accepter", func(): T.envoyer(app, "affaire_accepter_demande", {"id": id}), true)
+		T.action(cadre, Rect2(gauche, T.pied_y(), 520, 52), "✓ Accepter sa demande · " + T.argent(demande), "Transfert_reponse_accepter", func(): T.envoyer(app, "affaire_accepter_demande", {"id": id}), true)
 		gauche -= 20
 	gauche -= 300
-	var revoir := T.action(cadre, Rect2(gauche, T.PIED_Y, 300, 52), "← Revoir l’offre", "Transfert_reponse_revoir", func(): T.ouvrir(app, "offre_club", {"id": id, "player_id": str(a.get("playerId", "")), "seller_id": int(float(str(a.get("clubId", -1))))}))
+	var revoir := T.action(cadre, Rect2(gauche, T.pied_y(), 300, 52), "← Revoir l’offre", "Transfert_reponse_revoir", func(): T.ouvrir(app, "offre_club", {"id": id, "player_id": str(a.get("playerId", "")), "seller_id": int(float(str(a.get("clubId", -1))))}))
 	revoir.disabled = int(prop.get("n", 0)) >= int(prop.get("max", 3))

@@ -51,7 +51,7 @@ static func _garde(a: Dictionary, sens: String, etat: String) -> bool:
 	return statut == etat
 
 static func construire(app: Control, cadre: Control, titre: Label, _courant: Dictionary) -> void:
-	D.place(cadre, Rect2(0, 146, T.LARGEUR, T.HAUTEUR))
+	var maximum := MAX_LIGNES + int(T.poser_cadre(app, cadre) / LIGNE)
 	titre.text = "AFFAIRES EN COURS"
 	T.bandeau_budget(app, cadre, Rect2(24, 18, T.LARGEUR - 48, 62))
 	var toutes := T.affaires(app)
@@ -68,8 +68,8 @@ static func construire(app: Control, cadre: Control, titre: Label, _courant: Dic
 		Kit.lien(vide, Rect2(260, 58, 0, 36), "Marché entre clubs →", func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub"), "Transfert_affaires_marche", 20)
 		return
 	_entete(cadre)
-	for i in mini(visibles.size(), MAX_LIGNES): _ligne(app, cadre, visibles[i], i)
-	if visibles.size() > MAX_LIGNES: T.pastille(cadre, 24, HAUT_LISTE + MAX_LIGNES * LIGNE + 12, "+ %d autres" % (visibles.size() - MAX_LIGNES), Charte.IVOIRE_2, "", "Transfert_affaires_reste")
+	for i in mini(visibles.size(), maximum): _ligne(app, cadre, visibles[i], i)
+	if visibles.size() > maximum: T.pastille(cadre, 24, HAUT_LISTE + maximum * LIGNE + 12, "+ %d autres" % (visibles.size() - maximum), Charte.IVOIRE_2, "", "Transfert_affaires_reste")
 
 ## Filtres en pastilles : sens (tous, achats, ventes) puis état (tous, à traiter, en attente, conclues) ; chacun avec son compte.
 static func _filtres(app: Control, cadre: Control, toutes: Array, sens: String, statut: String) -> void:

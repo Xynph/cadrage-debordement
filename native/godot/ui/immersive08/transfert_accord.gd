@@ -65,7 +65,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	if libre: rangees.remove_at(5)
 	# Joker médical : un salaire jusqu'à une date, rien d'autre à payer.
 	if a.get("joker") is Dictionary:
-		_joker(app, cadre, a, accord, Rect2(corps.position.x, corps.position.y + 100, corps.size.x, 5 * LIGNE + 12.0), conclu)
+		_joker(app, cadre, a, accord, Rect2(corps.position.x, corps.position.y + 100, corps.size.x, 5 * LIGNE + 12.0 + T.hauteur - T.HAUTEUR), conclu)
 		return
 	# Joueur libre : rôle promis et clause convenus (affaire.contrat du moteur, lecture seule), sous le contrat.
 	var contrat: Dictionary = a.get("contrat", {}) if a.get("contrat") is Dictionary else {}
@@ -73,31 +73,35 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	if libre:
 		rangees.insert(2, ["flag", "Rôle promis"])
 		rangees.insert(3, ["lock", libelle_clause(app, player_id)])
-	var zone_recap := Rect2(corps.position.x, corps.position.y + 100, corps.size.x, float(rangees.size()) * LIGNE + 12.0)
+	# Rangées écartées sur un grand écran (contenu centré dans chacune).
+	var plus := T.hauteur - T.HAUTEUR
+	var pas := LIGNE + plus / rangees.size()
+	var haut := func(i: int) -> float: return 6.0 + i * pas + (pas - LIGNE) / 2.0
+	var zone_recap := Rect2(corps.position.x, corps.position.y + 100, corps.size.x, float(rangees.size()) * pas + 12.0)
 	var fond := D.rect(cadre, zone_recap, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_accord_recap"
 	fond.set_meta("libre", libre)
 	for i in rangees.size():
-		var y := 6.0 + i * LIGNE
-		if i > 0: D.line(fond, Vector2(20, y), Vector2(corps.size.x - 20, y), Charte.FILET)
+		var y: float = haut.call(i)
+		if i > 0: D.line(fond, Vector2(20, 6.0 + i * pas), Vector2(corps.size.x - 20, 6.0 + i * pas), Charte.FILET)
 		var icone := C.icon(str(rangees[i][0]), 22, Charte.IVOIRE_3)
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + 24, 22, 22))
 		T.legende(fond, 60, y + 43, str(rangees[i][1]), 300)
-	_indemnite(app, fond, 6.0, accord, club, seller_id, nom_club, libre, conclu or statut == "a_traiter")
-	_contrat(fond, 6.0 + LIGNE, accord, conclu)
-	if libre: _role_clause(fond, 6.0 + 2 * LIGNE, contrat)
+	_indemnite(app, fond, haut.call(0), accord, club, seller_id, nom_club, libre, conclu or statut == "a_traiter")
+	_contrat(fond, haut.call(1), accord, conclu)
+	if libre: _role_clause(fond, haut.call(2), contrat, pas)
 	if conclu or statut == "a_traiter":
-		_arrivee(app, fond, 6.0 + (2 + k) * LIGNE, accord, conclu, bilan)
-		_budget(app, fond, 6.0 + (3 + k) * LIGNE, accord)
-		_masse(app, fond, 6.0 + (4 + k) * LIGNE, accord)
-		_effectif(app, fond, 6.0 + (rangees.size() - 1) * LIGNE, accord, joueur, player_id)
+		_arrivee(app, fond, haut.call(2 + k), accord, conclu, bilan)
+		_budget(app, fond, haut.call(3 + k), accord)
+		_masse(app, fond, haut.call(4 + k), accord)
+		_effectif(app, fond, haut.call(rangees.size() - 1), accord, joueur, player_id)
 	else:
 		for rang: int in [2 + k, 3 + k, 4 + k, rangees.size() - 1]:
-			T.chiffre(fond, 380, 6.0 + rang * LIGNE + 52, "—", Charte.IVOIRE_3, 38, 120)
-	if not libre: _ecartes(app, fond, 6.0 + 5 * LIGNE, a)
+			T.chiffre(fond, 380, haut.call(rang) + 52, "—", Charte.IVOIRE_3, 38, 120)
+	if not libre: _ecartes(app, fond, haut.call(5), a)
 	if conclu and not bilan.is_empty():
-		Bilan.ajouter(cadre, fond, Rect2(zone_recap.position, Vector2(zone_recap.size.x, 502.0)), bilan, libre)
+		Bilan.ajouter(cadre, fond, Rect2(zone_recap.position, Vector2(zone_recap.size.x, maxf(502.0, zone_recap.size.y))), bilan, libre)
 	_pied(app, cadre, a, accord, conclu, id, player_id)
 	# Accord à signer : la barre montre « avant › après » (masse et joueurs formés).
 	if statut == "a_traiter" and accord.get("salaire") != null and accord.get("saisons") != null:
@@ -144,12 +148,12 @@ static func libelle_clause(app: Control, player_id: String) -> String:
 	return "Clause de départ" if depart else "Clause libératoire"
 
 ## Rôle promis et clause du contrat convenu (lecture seule) : Transfert_accord_role, Transfert_accord_clause.
-static func _role_clause(fond: Control, y: float, contrat: Dictionary) -> void:
+static func _role_clause(fond: Control, y: float, contrat: Dictionary, pas: float) -> void:
 	var Role: Script = load("res://ui/role_contrat.gd")
 	var role := str(contrat.get("role", ""))
 	T.chiffre(fond, 380, y + 52, str(Role.libelle(role)) if not role.is_empty() else "—", Role.couleur(role) if not role.is_empty() else Charte.IVOIRE_3, 38, 400).name = "Transfert_accord_role"
 	var montant := int(contrat.get("clauseMontant", 0)) if contrat.get("clauseMontant") is int or contrat.get("clauseMontant") is float else 0
-	T.chiffre(fond, 380, y + LIGNE + 52, T.argent(montant) if montant > 0 else "Sans", Pieces.ORANGE if montant > 0 else Charte.IVOIRE_3, 38, 400).name = "Transfert_accord_clause"
+	T.chiffre(fond, 380, y + pas + 52, T.argent(montant) if montant > 0 else "Sans", Pieces.ORANGE if montant > 0 else Charte.IVOIRE_3, 38, 400).name = "Transfert_accord_clause"
 
 static func _joker(app: Control, cadre: Control, a: Dictionary, accord: Dictionary, zone: Rect2, conclu: bool) -> void:
 	var joker: Dictionary = a.joker
@@ -159,35 +163,37 @@ static func _joker(app: Control, cadre: Control, a: Dictionary, accord: Dictiona
 	fond.name = "Transfert_accord_recap"
 	fond.set_meta("joker", true)
 	var rangees := [["mail", "Contrat"], ["lock", "Fin de contrat"], ["arrow", "Arrivée"], ["rating", "Masse salariale"], ["people", "Effectif"]]
+	var pas := (zone.size.y - 12.0) / rangees.size()
+	var haut := func(i: int) -> float: return 6.0 + i * pas + (pas - LIGNE) / 2.0
 	for i in rangees.size():
-		var y := 6.0 + i * LIGNE
-		if i > 0: D.line(fond, Vector2(20, y), Vector2(zone.size.x - 20, y), Charte.FILET)
+		var y: float = haut.call(i)
+		if i > 0: D.line(fond, Vector2(20, 6.0 + i * pas), Vector2(zone.size.x - 20, 6.0 + i * pas), Charte.FILET)
 		var icone := C.icon(str(rangees[i][0]), 22, Charte.IVOIRE_3)
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + 24, 22, 22))
 		T.legende(fond, 60, y + 43, str(rangees[i][1]), 300)
-	T.chiffre(fond, 380, 6.0 + 52, Salary.exact(accord.get("salaire", 0)), Charte.IVOIRE, 38, 280).name = "Transfert_accord_salaire"
+	T.chiffre(fond, 380, haut.call(0) + 52, Salary.exact(accord.get("salaire", 0)), Charte.IVOIRE, 38, 280).name = "Transfert_accord_salaire"
 	var fin := str(joker.get("fin", ""))
-	T.chiffre(fond, 380, 6.0 + LIGNE + 52, fin.substr(8, 2) + "/" + fin.substr(5, 2) + "/" + fin.left(4), Charte.IVOIRE, 38, 280).name = "Transfert_accord_fin"
+	T.chiffre(fond, 380, haut.call(1) + 52, fin.substr(8, 2) + "/" + fin.substr(5, 2) + "/" + fin.left(4), Charte.IVOIRE, 38, 280).name = "Transfert_accord_fin"
 	if statut == "refuse":
-		T.pastille(fond, 380, 6.0 + 2 * LIGNE + 18, "Refus de son club", Pieces.ROUGE, "glyphe:×", "Transfert_accord_refus_club")
+		T.pastille(fond, 380, haut.call(2) + 18, "Refus de son club", Pieces.ROUGE, "glyphe:×", "Transfert_accord_refus_club")
 	elif conclu or statut == "a_traiter":
-		pastille_arrivee(fond, 380, 6.0 + 2 * LIGNE + 18, "immediate", "Transfert_accord_arrivee")
-		if bool(joker.get("horsPlafond", false)): T.pastille(fond, 700, 6.0 + 3 * LIGNE + 18, "Hors plafond", Pieces.VERT, "shield", "Transfert_accord_hors_plafond")
-		T.chiffre(fond, 380, 6.0 + 3 * LIGNE + 52, G.salary(float(accord.get("masseApres", 0))), Charte.IVOIRE, 38, 300).name = "Transfert_accord_masse_apres"
-		_effectif(app, fond, 6.0 + 4 * LIGNE, accord, a.get("joueur", {}), player_id)
+		pastille_arrivee(fond, 380, haut.call(2) + 18, "immediate", "Transfert_accord_arrivee")
+		if bool(joker.get("horsPlafond", false)): T.pastille(fond, 700, haut.call(3) + 18, "Hors plafond", Pieces.VERT, "shield", "Transfert_accord_hors_plafond")
+		T.chiffre(fond, 380, haut.call(3) + 52, G.salary(float(accord.get("masseApres", 0))), Charte.IVOIRE, 38, 300).name = "Transfert_accord_masse_apres"
+		_effectif(app, fond, haut.call(4), accord, a.get("joueur", {}), player_id)
 	if conclu:
 		T.pied(app, cadre, "accord", func(): Pages.retour(app))
 		var droite := T.LARGEUR - 24.0 - 400.0
-		T.action(cadre, Rect2(droite, T.PIED_Y, 400, 52), "Retour au recrutement →", "Transfert_accord_recrutement", func(): Pages.fermer(app), true)
-		T.action(cadre, Rect2(droite - 320, T.PIED_Y, 300, 52), "Voir la fiche", "Transfert_accord_fiche", func(): T.ouvrir_fiche(app, player_id))
+		T.action(cadre, Rect2(droite, T.pied_y(), 400, 52), "Retour au recrutement →", "Transfert_accord_recrutement", func(): Pages.fermer(app), true)
+		T.action(cadre, Rect2(droite - 320, T.pied_y(), 300, 52), "Voir la fiche", "Transfert_accord_fiche", func(): T.ouvrir_fiche(app, player_id))
 		return
 	var id := str(a.get("id", ""))
 	if statut != "a_traiter":
 		T.pied(app, cadre, "accord", func(): Pages.retour(app))
 		return
 	var gauche := T.pied(app, cadre, "accord", func(): Pages.retour(app), func(): T.envoyer(app, "affaire_abandonner", {"id": id}))
-	T.action(cadre, Rect2(gauche - 500, T.PIED_Y, 480, 52), "✓ Signer le joker", "Transfert_accord_signer", func(): T.envoyer(app, "affaire_signer", {"id": id}), true)
+	T.action(cadre, Rect2(gauche - 500, T.pied_y(), 480, 52), "✓ Signer le joker", "Transfert_accord_signer", func(): T.envoyer(app, "affaire_signer", {"id": id}), true)
 
 static func _contrat(fond: Control, y: float, accord: Dictionary, conclu: bool) -> void:
 	var salaire := T.chiffre(fond, 380, y + 52, Salary.exact(accord.get("salaire", 0)), Charte.IVOIRE, 38, 280)
@@ -281,12 +287,12 @@ static func _pied(app: Control, cadre: Control, a: Dictionary, accord: Dictionar
 	if conclu:
 		T.pied(app, cadre, "accord", func(): Pages.retour(app))
 		var droite := T.LARGEUR - 24.0 - 400.0
-		T.action(cadre, Rect2(droite, T.PIED_Y, 400, 52), "Retour au recrutement →", "Transfert_accord_recrutement", func(): Pages.fermer(app), true)
-		T.action(cadre, Rect2(droite - 320, T.PIED_Y, 300, 52), "Voir la fiche", "Transfert_accord_fiche", func(): T.ouvrir_fiche(app, player_id))
+		T.action(cadre, Rect2(droite, T.pied_y(), 400, 52), "Retour au recrutement →", "Transfert_accord_recrutement", func(): Pages.fermer(app), true)
+		T.action(cadre, Rect2(droite - 320, T.pied_y(), 300, 52), "Voir la fiche", "Transfert_accord_fiche", func(): T.ouvrir_fiche(app, player_id))
 		return
 	if str(a.get("statut", "")) != "a_traiter":
 		T.pied(app, cadre, "accord", func(): Pages.retour(app))
 		return
 	var gauche := T.pied(app, cadre, "accord", func(): Pages.retour(app), func(): T.envoyer(app, "affaire_abandonner", {"id": id}))
 	gauche -= 20.0
-	T.action(cadre, Rect2(gauche - 480, T.PIED_Y, 480, 52), "✓ Signer · " + T.argent(accord.get("indemnite", 0)), "Transfert_accord_signer", func(): T.envoyer(app, "affaire_signer", {"id": id}), true)
+	T.action(cadre, Rect2(gauche - 480, T.pied_y(), 480, 52), "✓ Signer · " + T.argent(accord.get("indemnite", 0)), "Transfert_accord_signer", func(): T.envoyer(app, "affaire_signer", {"id": id}), true)
