@@ -59,7 +59,7 @@ const ROSTER = `(()=>{const liste=typeof nativeSystems!=='undefined'?nativeSyste
     id:p.id,name:p.name,pos:p.pos,fam:p.fam,age:p.age,rating:p.rating,note:roleNote(p),condition:p.condition,
     ...nativePositionAptitudes.project(p),injury:p.injury,suspension:p.suspension,nationaleQualifications:p.nationaleQualifications,clubId:club.id,
     formeMatch:typeof CDMatchNotes!=='undefined'?CDMatchNotes.effets.selection(p.id):0,
-    listeElite:liste.has(p.id)
+    listeElite:liste.has(p.id),...(p.nationCode?{nationCode:p.nationCode}:{})
   })));})()`;
 // `peek` (facultatif) : lecture immédiate de l'état sans minuterie de garde (worker.cjs). `reglages.posteDirect` : harnais
 // réservé aux tests et outils (worker.cjs, carrières créées sans `partieJoueur`) ; un poste libre se prend alors aussi sans
@@ -411,6 +411,13 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       const upgraded = career.upgrade?.(previous.career) ?? previous.career;
       if (upgraded !== previous.career) {
         const profile = advanceProfile({...previous,career:upgraded},upgraded.date,true);
+        validate(profile);
+        write(profile);
+      }
+      const current = read();
+      const repaired = career.repairCallups(current.career, roster());
+      if (repaired !== current.career) {
+        const profile = {...current,career:repaired};
         validate(profile);
         write(profile);
       }
