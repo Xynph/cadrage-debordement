@@ -124,7 +124,8 @@ function recruter(manques, candidats, plafond, medicaux = null) {
 }
 
 const BRANCHEMENT = `
-const dsStaffActif=()=>typeof dsContratsActif==='function'&&dsContratsActif()&&S.staffCareer?.version===1&&typeof CDStaffCareer!=='undefined';
+// Contrats du staff : réglage propre (delegation.contractsStaff, Responsabilités), sinon la case des prolongations.
+const dsStaffActif=()=>typeof dsContratsMonde==='function'&&dsContratsMonde()&&(S.manager.delegation.contractsStaff??S.manager.delegation.contracts!==false)&&S.staffCareer?.version===1&&typeof CDStaffCareer!=='undefined';
 const dsStaffBureau=()=>{const m=S.manager;if(!m.staffDesk||m.staffDesk.season!==S.season)m.staffDesk={season:S.season,decisions:[],lots:m.staffDesk?.lots||[]};return m.staffDesk;};
 const dsStaffPeople=()=>S.staffCareer.people.flat();
 function dsStaffEstime(p,ev){return Math.round((p.level+(dsContratsHash('ds-staff|'+S.club+'|'+p.id+'|'+S.season)-.5)*2*(2+(100-ev)*.08))*10)/10;}

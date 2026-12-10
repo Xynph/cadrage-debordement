@@ -1,0 +1,157 @@
+'use strict';
+// Responsabilités confiées au staff (Club › Staff › Responsabilités, demande de Léo du 10/12/2026).
+// Les réglages qui existaient gardent leurs commandes (feuille, charge collective, soins, briefing, finisseurs, billets) ;
+// ce domaine ajoute les nouvelles tâches dans S.manager.delegation.<clé>, absentes = éteintes : une carrière où rien
+// n'est coché se rejoue à l'identique (aucune écriture, aucun tirage).
+//  - seances : l'adjoint pose chaque semaine les séances collectives (worker.cjs, le planning est hors de la VM) ;
+//  - charges : avant la séance, chaque joueur valide reçoit l'intensité conseillée par le kiné ;
+//  - individuel : un joueur sans travail individuel choisi reçoit celui que le staff recommande pour son poste ;
+//  - doublon : relais des absents et répartition des revenants ;
+//  - ete : programme des amicaux et stage, le jour où la décision tombe ;
+//  - jeunes : la nouvelle génération du centre est retenue à son arrivée ;
+//  - consignes : le staff ajuste les consignes pendant les matchs que le manager dirige ;
+//  - courrier : Gabi répond au courrier courant (jamais la presse, une promesse, de l'argent, un contrat ou un transfert) ;
+//  - contractsStaff : contrats du staff séparés de ceux des joueurs (absente = comme `contracts`).
+const files=Object.freeze([]),commands=Object.freeze(['responsabilite']);
+function factory(){
+ const INTERRUPTEURS=Object.freeze(['seances','charges','individuel','doublon','ete','jeunes','consignes','courrier']);
+ const CONSIGNES=Object.freeze(['equilibre','econome','jeunes']);
+ const COURRIER=Object.freeze(['moral_groupe','promesse_tenue','recrue','article','rumeur','critique','une_derby','supporters_derby','arbitre','anniversaire','jalon','jalon_carriere','serie','meteo','plan_adverse','tour_championnats']);
+ // Ces courriers changent le travail ou les soins : Gabi n'y répond que si la tâche correspondante est confiée aussi.
+ const COURRIER_LIE=Object.freeze({seance_adjoint:'training',tests_physiques:'training',surcharge:'charges',kine_bilan:'charges',gene:'medical',retour_blesse:'medical',entraineur_avants:'seances',entraineur_arrieres:'seances',analyste:'seances',bilan_match:'seances'});
+ const check=(yes,message)=>{if(!yes)throw Error(message);};
+ const state=()=>typeof S==='undefined'?null:S;
+ const delegation=s=>s?.manager?.delegation||null;
+ const confie=(s,key)=>delegation(s)?.[key]===true;
+ const libre=s=>!!s&&!s.live&&s.phase!=='ended'&&!!delegation(s);
+ const contrats=()=>typeof dsContratsMonde==='function'&&dsContratsMonde();
+ const contratsStaff=d=>d.contractsStaff??d.contracts!==false;
+ let installe=false;
+
+ // ------------------------------------------------------------------ entraînement (avant la séance)
+ // Même règle que « Appliquer à tous » de l'avis du kiné, sans enregistrement au milieu de la séance.
+ function charges(s){
+  for(const p of s.clubs[s.club].players){
+   if(p.injury>0)continue;
+   const avis=avisKine(p);
+   if(physicalModeFor(p,s.club)===avis)continue;
+   ensurePhysicalLoad(p).plan=intensiteAutoPour(p)===avis?'collective':avis;
+  }
+ }
+ function individuel(s){
+  for(const p of s.clubs[s.club].players){
+   if(p.dev?.specialization||p.lnrRatingsVersion===1&&typeof nativeInSeasonDevelopment==='undefined')continue;
+   const focus=developmentFocusRecommendation(p);
+   if(developmentFocusOptions(p).includes(focus))ensureSpecialization(p).focus=focus;
+  }
+ }
+
+ // ------------------------------------------------------------------ après une avance du temps
+ function jeunes(s){if(confie(s,'jeunes')&&typeof CDNativeAcademyGroups!=='undefined')CDNativeAcademyGroups.settleIntake(s);}
+ function ete(s){
+  if(!confie(s,'ete')||typeof CDReprise==='undefined')return;
+  for(const decision of CDReprise.due(s))nativeSystems.domain('reprise').execute('reprise_decide',{decision,option:'staff'});
+ }
+ function doublon(s){
+  if(!confie(s,'doublon'))return;
+  const domaine=nativeSystems.domain('semaineDoublon');
+  let p=domaine.project();
+  if(!p.available)return;
+  if(p.fixtureId&&!p.traitee){domaine.execute('doublon_staff',{fixtureId:p.fixtureId});p=domaine.project();}
+  if(p.retours.some(r=>r.choix===null))domaine.execute('doublon_retour',{staff:true});
+ }
+ function courrier(s){
+  if(!confie(s,'courrier')||!Array.isArray(s.clubMail?.mails))return;
+  const boite=nativeSystems.domain('clubMail');
+  for(const m of s.clubMail.mails.filter(x=>x.status==='nouveau')){
+   const lie=COURRIER_LIE[m.type];
+   if(lie?!confie(s,lie):!COURRIER.includes(m.type))continue;
+   // Aucune réponse possible hors écran, ou plus possible aujourd'hui : le courrier reste au manager.
+   try{boite.execute('club_mail_reply',{id:m.id,choice:'deleguer'});}catch(e){}
+  }
+ }
+ function observe(){
+  const s=state();
+  if(!libre(s))return false;
+  jeunes(s);ete(s);doublon(s);courrier(s);
+  return true;
+ }
+
+ // ------------------------------------------------------------------ « Tout reprendre »
+ function reprendre(s,d){
+  for(const key of INTERRUPTEURS)delete d[key];
+  d.training=false;
+  if(d.medical!==undefined)d.medical=false;
+  if(d.briefing!==undefined)d.briefing=false;
+  if(typeof feuilleMode==='function'&&feuilleMode()!=='historique')reglerFeuille('manuel');else d.lineup=false;
+  if(contrats()){d.contracts=false;d.contractsStaff=false;}
+  if(s.worldMode&&!s.finisseurs?.demander)nativeSystems.domain('finisseurs').execute('finisseurs_plan',{demander:true});
+  if(s.billetterie?.delegue&&typeof budgetBilletterieCommande==='function'){try{budgetBilletterieCommande('club_ticket_delegate',{delegue:false});}catch(e){s.billetterie.delegue=false;}}
+ }
+
+ // ------------------------------------------------------------------ domaine
+ function execute(command,payload){
+  const s=state(),d=delegation(s);
+  check(command==='responsabilite'&&!!payload&&Object.keys(payload).length===2&&typeof payload.key==='string','Réglage inconnu.');
+  check(!!d,'Crée ou importe une carrière.');
+  check(!s.live,'Réglage indisponible pendant un match.');
+  const {key,value}=payload;
+  if(key==='consigne'){check(contrats()&&CONSIGNES.includes(value),'Consigne indisponible.');d.contractsPolicy=value;}
+  else{
+   check(typeof value==='boolean','Réglage invalide.');
+   if(INTERRUPTEURS.includes(key)){
+    if(value)d[key]=true;else delete d[key];
+    // Les deux tâches qui arrêtent « Continuer » : traitées tout de suite si elles attendent.
+    if(value&&libre(s)){if(key==='doublon')doublon(s);if(key==='ete')ete(s);}
+   }else if(key==='contratsJoueurs'){
+    check(contrats(),'Délégation des contrats indisponible.');
+    if(d.contractsStaff===undefined)d.contractsStaff=contratsStaff(d);
+    d.contracts=value;
+   }else if(key==='contratsStaff'){check(contrats(),'Délégation des contrats indisponible.');d.contractsStaff=value;}
+   else{check(key==='reprendre'&&value===true,'Réglage inconnu.');reprendre(s,d);}
+  }
+  return {responsabilite:{key,value}};
+ }
+ const juge=j=>j&&j.name?{id:String(j.id),name:j.name,level:j.level,roleLabel:j.roleLabel}:null;
+ function project(){
+  const s=state(),d=delegation(s);
+  if(!d)return {available:false};
+  const juges=typeof staffJudges==='function'?Object.values(staffJudges(s.club)).sort((a,b)=>b.level-a.level||String(a.id).localeCompare(String(b.id))):[];
+  const dir=contrats()?dsContratsDirecteur():null;
+  return {available:true,
+   valeurs:Object.fromEntries(INTERRUPTEURS.map(key=>[key,d[key]===true])),
+   disponibles:{doublon:!!s.worldMode&&typeof nativeSemaineDoublon!=='undefined'&&nativeSemaineDoublon===true&&s.national?.role?.club!==false,
+    ete:!!s.reprise,jeunes:s.academyGroupPolicy===3},
+   contrats:dir?{joueurs:d.contracts!==false,staff:contratsStaff(d),consigne:CONSIGNES.includes(d.contractsPolicy)?d.contractsPolicy:'equilibre',directeur:{name:dir.nom,level:dir.evaluation}}:null,
+   juge:juge(juges[0])};
+ }
+ function validate(s){
+  const d=delegation(s);
+  if(!d)return true;
+  for(const key of [...INTERRUPTEURS,'contractsStaff'])check(d[key]===undefined||typeof d[key]==='boolean','Responsabilité du staff invalide.');
+  return true;
+ }
+ function installHooks(){
+  if(installe||typeof trainWeek!=='function')return true;
+  installe=true;
+  const seance=trainWeek;
+  trainWeek=function(){
+   const s=state();
+   if(libre(s)&&!s.trained){if(confie(s,'individuel'))individuel(s);if(confie(s,'charges'))charges(s);}
+   return seance.apply(this,arguments);
+  };
+  Object.assign(trainWeek,seance);
+  if(typeof advanceRugby==='function'){
+   const avance=advanceRugby;
+   advanceRugby=function(l){
+    const result=avance.apply(this,arguments),s=state();
+    if(l&&s&&l===s.live&&l.userSide>=0&&!l.finished&&confie(s,'consignes')&&typeof pilotageStaff==='function')pilotageStaff(l);
+    return result;
+   };
+   Object.assign(advanceRugby,avance);
+  }
+  return true;
+ }
+ return {project,validate,execute,installHooks,observe};
+}
+module.exports={files,commands,factory};

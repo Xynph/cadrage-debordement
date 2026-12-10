@@ -1,0 +1,137 @@
+'use strict';
+// Responsabilités confiées au staff (native/engine/responsabilites.cjs) : tout est à la main au départ et absent de la
+// carrière ; chaque tâche confiée agit vraiment ; « Tout reprendre » rend la main ; le journal rejoue à l'identique.
+// Carrière Monde journalière, vrai worker.
+const assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { ouvrir, jusquAuMatch, jouerLeMatch, jusquALaSemaineSuivante } = require('./helpers/carriere-monde.cjs');
+const { signerExport } = require('./helpers/signature-export.cjs');
+
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-responsabilites-'));
+let jeu = ouvrir({ dataDir, journal: true, testVm: true });
+const doc = () => JSON.parse(jeu.call('export').meta.exportText);
+const etat = () => jeu.bridge.vm.run('S');
+const lire = expression => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + expression + ')'));
+const confier = (key, value = true) => jeu.call('responsabilite', { key, value });
+const refuse = (command, payload) => assert.equal(jeu.brut(command, payload).ok, false, command + ' doit être refusé');
+const NOUVELLES = ['seances', 'charges', 'individuel', 'doublon', 'ete', 'jeunes', 'consignes', 'courrier'];
+
+try {
+  let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29 }));
+  let r = m.clubLife.responsabilites;
+  assert.equal(r.available, true);
+  assert.deepEqual(r.valeurs, Object.fromEntries(NOUVELLES.map(k => [k, false])), 'tout à la main au départ');
+  assert.ok(r.contrats.joueurs && r.contrats.staff, 'contrats confiés comme avant');
+  assert.equal(r.contrats.consigne, 'equilibre');
+  assert.ok(r.juge?.name, 'un membre du staff juge les consignes');
+  for (const key of [...NOUVELLES, 'contractsStaff']) assert.equal(etat().manager.delegation[key], undefined, key + ' absente tant qu’on n’y touche pas');
+  refuse('responsabilite', { key: 'courrier', value: 'oui' });
+  refuse('responsabilite', { key: 'inconnu', value: true });
+  refuse('responsabilite', { key: 'consigne', value: 'riche' });
+  refuse('responsabilite', { key: 'reprendre', value: false });
+
+  // Contrats : joueurs et staff séparés.
+  r = confier('contratsJoueurs', false).clubLife.responsabilites;
+  assert.deepEqual([r.contrats.joueurs, r.contrats.staff], [false, true], 'le staff ne suit plus la case des joueurs');
+  assert.equal(lire('dsContratsActif()'), false);
+  assert.equal(lire('dsStaffActif()'), true);
+  r = confier('contratsStaff', false).clubLife.responsabilites;
+  assert.deepEqual([r.contrats.joueurs, r.contrats.staff], [false, false]);
+  r = confier('contratsJoueurs', true).clubLife.responsabilites;
+  assert.deepEqual([r.contrats.joueurs, r.contrats.staff], [true, false]);
+  r = confier('consigne', 'jeunes').clubLife.responsabilites;
+  assert.equal(r.contrats.consigne, 'jeunes');
+
+  // Séances de la semaine : posées par l'adjoint dès qu'on les confie.
+  // Première semaine de championnat passée : on travaille ensuite sur des semaines ordinaires.
+  const semaineSuivante = () => jusquALaSemaineSuivante(jeu, jouerLeMatch(jeu, jusquAuMatch(jeu, jeu.call('snapshot'))));
+  m = semaineSuivante();
+  const lundi = date => { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+  const jour = () => jeu.call('snapshot').meta.calendarToday;
+  const semaine = () => etat().calendarPlanning?.weeks?.[lundi(jour())];
+  assert.ok(!semaine(), 'semaine pas encore composée');
+  confier('seances');
+  const aujourdHui = jour();
+  assert.equal(semaine()?.adjoint, true, 'semaine de l’adjoint posée le ' + aujourdHui);
+
+  // Charge et travail individuels : appliqués à la séance.
+  confier('charges');
+  confier('individuel');
+  const sansChoix = () => etat().clubs[29].players.filter(p => !p.dev?.specialization).length;
+  const avant = sansChoix();
+  assert.ok(avant > 0);
+  const choisi = etat().clubs[29].players.find(p => !p.dev?.specialization).id;
+  jeu.call('set_development_focus', { playerId: choisi, focus: 'stamina' });
+  const premiereSemaine = lundi(aujourdHui);
+  m = semaineSuivante();
+  assert.equal(sansChoix(), 0, 'chaque joueur a un travail individuel');
+  assert.equal(lire('S.clubs[29].players.find(p=>p.id===' + JSON.stringify(choisi) + ').dev.specialization.focus'), 'stamina', 'le choix du manager reste');
+  assert.notEqual(lundi(jour()), premiereSemaine);
+  assert.equal(semaine()?.adjoint, true, 'la semaine suivante aussi');
+
+  // Courrier courant : Gabi répond aux courriers ordinaires, jamais à ceux qui engagent.
+  confier('courrier');
+  for (let i = 0; i < 5; i++) m = semaineSuivante();
+  const mails = lire('S.clubMail.mails');
+  const parGabi = mails.filter(x => x.delegue);
+  assert.ok(parGabi.length > 0, 'au moins un courrier traité par Gabi');
+  const interdits = ['temps_de_jeu', 'relance_temps_de_jeu', 'promesse_rompue', 'cadre_rdv', 'ds_prolongation', 'ds_depart', 'ds_staff', 'agent', 'prolongation', 'transferts_dernier_jour', 'discipline', 'sponsor', 'investissements'];
+  assert.deepEqual(parGabi.filter(x => interdits.includes(x.type)).map(x => x.type), [], 'rien d’engageant');
+
+  // Consignes en direct : pendant un match que le manager dirige, le staff les ajuste.
+  confier('consignes');
+  confier('doublon');
+  confier('ete');
+  confier('jeunes');
+  m = jeu.regler(jusquAuMatch(jeu, m));
+  if (!m.selection.valid) m = jeu.call('auto_lineup');
+  m = jeu.call('begin_match', { delegated: false });
+  refuse('responsabilite', { key: 'consignes', value: false });
+  const scene = () => m.clubLife.matchTalks?.scene;
+  for (let i = 0; i < 80 && m.live && !m.live.finished; i++) {
+    if (scene()) m = jeu.call('match_talk_continue', { key: scene().key, phase: scene().phase, skip: true });
+    else if (m.live.paused) m = jeu.call('pause', { paused: false });
+    m = jeu.call('tick', { steps: 120 });
+    if (jeu.bridge.vm.run("!!S.live&&S.live.pilotage?.journal?.some(x=>x.auteur==='staff')")) break;
+  }
+  const journalMatch = lire('S.live?.pilotage?.journal||[]');
+  assert.ok(journalMatch.some(x => x.auteur === 'staff'), 'consigne ajustée par le staff : ' + JSON.stringify(journalMatch.slice(-3)));
+
+  // Tout reprendre : plus rien n'est confié.
+  jeu.bridge.close();
+  jeu = ouvrir({ dataDir, journal: true, testVm: true });
+  m = jeu.call('snapshot');
+  for (const key of NOUVELLES) assert.equal(m.clubLife.responsabilites.valeurs[key], true, key + ' gardée après réouverture');
+  m = jeu.regler(m);
+  r = confier('reprendre').clubLife.responsabilites;
+  assert.deepEqual(r.valeurs, Object.fromEntries(NOUVELLES.map(k => [k, false])));
+  assert.deepEqual([r.contrats.joueurs, r.contrats.staff], [false, false]);
+  const d = etat().manager.delegation;
+  assert.equal(d.training, false);
+  assert.equal(lire('S.finisseurs?.demander'), true, 'finisseurs : « Me demander »');
+
+  // Valeur hostile refusée à l'import.
+  const hostile = doc();
+  hostile.state.manager.delegation.courrier = 'oui';
+  signerExport(hostile, jeu.bridge.vm);
+  refuse('import', { text: JSON.stringify(hostile) });
+  jeu.bridge.close();
+
+  // Journal (arrêt imprévu) : les décisions du staff se rejouent à l'identique.
+  const source = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-responsabilites-journal-')), copie = source + '-copie';
+  const differe = dossier => ouvrir({ dataDir: dossier, journal: true, deferredCommits: true, savePolicy: 'mois', testVm: true });
+  jeu = differe(source);
+  m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29 }));
+  for (const key of NOUVELLES) confier(key);
+  for (let i = 0; i < 3; i++) m = semaineSuivante();
+  const empreinte = () => ({ graine: jeu.bridge.vm.seed(), suite: lire('[S.manager.delegation,S.calendarPlanning,S.clubs[29].players.map(p=>[p.id,p.physicalLoad,p.dev?.specialization?.focus]),S.clubMail.mails.map(x=>[x.id,x.status,x.choice||null])]') });
+  const attendu = empreinte();
+  fs.cpSync(source, copie, { recursive: true, filter: f => !/lock/i.test(path.basename(f)) });
+  jeu.bridge.close();
+  jeu = differe(copie);
+  const notice = jeu.call('snapshot').meta.autosave.notice;
+  assert.ok(notice && !notice.alert && notice.replayed > 0 && notice.replayed === notice.total, 'journal rejoué : ' + notice?.text);
+  assert.deepEqual(empreinte(), attendu, 'même carrière après rejeu');
+  console.log('Responsabilités confiées au staff : PASS (' + notice.replayed + ' actions rejouées)');
+} finally {
+  jeu.bridge.close();
+}
