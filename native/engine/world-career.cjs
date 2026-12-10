@@ -57,20 +57,21 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  // Fixe la météo du prochain match du club à partir de la veille (calendrier journalier). Rien pendant un match.
  function fixerMeteo(s){
   if(!active(s)||s.worldMode.day===undefined||s.live||!hasClubRole(s))return null;
-  const f=userFixture(s);
-  if(!f||daysTo(s,f.date)>1||daysTo(s,f.date)<0)return null;
+  // L'amical est la rencontre d'aujourd'hui (date d'avant-saison, hors calendrier du championnat).
+  const a=amical(s),f=a||userFixture(s);
+  if(!f||!a&&(daysTo(s,f.date)>1||daysTo(s,f.date)<0))return null;
   if(s.worldMode.meteo?.fixtureId!==f.id)s.worldMode.meteo=meteoPrevue(s,f);
   return s.worldMode.meteo;
  }
  // Météo annoncée du prochain match du club (null avant la veille ou sans annonce) : lecture seule.
  function meteoAnnoncee(s){
   if(!active(s)||!hasClubRole(s))return null;
-  const f=userFixture(s),m=s.worldMode.meteo;
+  const f=matchFixture(s),m=s.worldMode.meteo;
   return f&&m&&m.fixtureId===f.id?copy(m):null;
  }
  // Météo à reprendre au coup d'envoi de cette affiche (createRugbyMatch) : seulement la rencontre annoncée.
  function meteoMatch(s,pair){
-  const m=meteoAnnoncee(s),f=m&&userFixture(s);
+  const m=meteoAnnoncee(s),f=m&&matchFixture(s);
   return f&&f.homeId===pair[0]&&f.awayId===pair[1]?m:null;
  }
  const callups=s=>s.national?.career?.callups??[];

@@ -57,6 +57,7 @@ test('Amical joué : arrêt, rencontre du jour, direct, validation à part, jour
     assert.equal(model.meta.calendarCadence.matchReady, true);
     assert.equal(model.next.competitionId, 'amical');
     assert.deepEqual(model.next.pair, [9, premier.adv]);
+    assert.ok(model.next.meteo, 'météo annoncée pour l’amical');
     assert.equal(amicaux(jeu).matchs[0].r, null, 'pas disputé sans le manager');
     const refus = continuer(jeu, model);
     assert.equal(refus.ok, false);
