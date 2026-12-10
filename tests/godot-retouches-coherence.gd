@@ -272,6 +272,8 @@ func delegation_a_22() -> void:
 	check(liste != null and liste.item_count == 3 and liste.selected == 2 and liste.text == "Le staff fait la composition", "La liste de la feuille affiche le choix historique du staff")
 	await capture("delegation-22")
 	confirmer.pressed.emit()
+	await process_frame
+	(app.find_child("ConfirmationStaffOui", true, false) as Button).pressed.emit()
 	var until := Time.get_ticks_msec() + 180000
 	while Time.get_ticks_msec() < until:
 		await process_frame

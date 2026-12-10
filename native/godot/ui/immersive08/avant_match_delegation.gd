@@ -1,8 +1,8 @@
 extends RefCounted
 ## Sous-page « Déléguer le match » de l'avant-match (maquette avant-match-delegation C, choix de Léo du 07/12/2026) :
 ## l'affiche du match à gauche sur la photo, « Qui mène le match ? » à droite avec un visage par choix. Un clic sur un
-## visage valide : « Moi » = le coup d'envoi, « Gabi » = le match confié (begin_match { delegated, composition } puis
-## delegate, chaînés par app.queued_action). Le survol ou le focus d'un visage montre ce qu'on recevra, jamais un effet
+## visage valide : « Moi » = le coup d'envoi, « Gabi » = la confirmation puis le match confié (begin_match { delegated,
+## composition } puis delegate, chaînés par app.queued_action). Le survol ou le focus d'un visage montre ce qu'on recevra, jamais un effet
 ## ni un résultat. La feuille de match (réglage partagé avec la Composition) et, quand la feuille est incomplète, le choix
 ## « espoir ou match à 22 » restent sur la page. `ecran` : l'avant-match (match_avant.gd).
 const C = preload("res://ui/immersive08/components.gd")
@@ -16,6 +16,7 @@ const MeteoTexte = preload("res://ui/contextual/meteo_texte.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const Delegation = preload("res://ui/delegation_dialog.gd")
 const Choix = preload("res://ui/choix_match.gd")
+const Confirmation = preload("res://ui/immersive08/confirmation_staff.gd")
 const Feuille = preload("res://ui/feuille_match.gd")
 const GabiVivant = preload("res://guide/coach_portrait_3d.gd")
 const GabiPoses = preload("res://guide/coach_portrait.gd")
@@ -306,8 +307,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 	gabi.pressed.connect(func():
 		var payload := {"delegated": true, "composition": Delegation.composition_confiee(app.model)}
 		if choisi[0].is_valid(): payload.merge(choisi[0].call().payload)
-		Choix.choisir(app, "staff")
-		Delegation.valider(app, payload))
+		Confirmation.ouvrir(app, payload))
 	var meta: Dictionary = model.get("meta", {})
 	if Feuille.incomplete(meta):
 		gabi.disabled = true
