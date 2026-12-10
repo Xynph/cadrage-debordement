@@ -10,15 +10,18 @@
 //  - ete : programme des amicaux et stage, le jour où la décision tombe ;
 //  - jeunes : la nouvelle génération du centre est retenue à son arrivée ;
 //  - consignes : le staff ajuste les consignes pendant les matchs que le manager dirige ;
-//  - courrier : Gabi répond au courrier courant (jamais la presse, une promesse, de l'argent, un contrat ou un transfert) ;
+//  - courrier : Gabi répond au courrier courant (jamais la presse, une promesse, une dépense, un contrat ou un transfert) ;
 //  - contractsStaff : contrats du staff séparés de ceux des joueurs (absente = comme `contracts`).
 const files=Object.freeze([]),commands=Object.freeze(['responsabilite']);
 function factory(){
  const INTERRUPTEURS=Object.freeze(['seances','charges','individuel','doublon','ete','jeunes','consignes','courrier']);
  const CONSIGNES=Object.freeze(['equilibre','econome','jeunes']);
- const COURRIER=Object.freeze(['moral_groupe','promesse_tenue','recrue','article','rumeur','critique','une_derby','supporters_derby','arbitre','anniversaire','jalon','jalon_carriere','serie','meteo','plan_adverse','tour_championnats']);
+ const COURRIER=Object.freeze(['moral_groupe','promesse_tenue','recrue','supporters_derby','anniversaire','jalon','jalon_carriere','serie','meteo','plan_adverse','tour_championnats']);
  // Ces courriers changent le travail ou les soins : Gabi n'y répond que si la tâche correspondante est confiée aussi.
- const COURRIER_LIE=Object.freeze({seance_adjoint:'training',tests_physiques:'training',surcharge:'charges',kine_bilan:'charges',gene:'medical',retour_blesse:'medical',entraineur_avants:'seances',entraineur_arrieres:'seances',analyste:'seances',bilan_match:'seances'});
+ const COURRIER_LIE=Object.freeze({seance_adjoint:'training',tests_physiques:'training',kine_bilan:'training',surcharge:'charges',gene:'medical',retour_blesse:'medical',entraineur_avants:'seances',entraineur_arrieres:'seances',analyste:'seances',bilan_match:'seances',arbitre:'seances'});
+ // Une réponse qui coûte à la caisse reste au manager.
+ const depense=r=>r.effets?.caisse<0||!!r.effets?.appel;
+ const PLANS=Object.freeze(['collective','repos','normal','intense']);
  const check=(yes,message)=>{if(!yes)throw Error(message);};
  const state=()=>typeof S==='undefined'?null:S;
  const delegation=s=>s?.manager?.delegation||null;
@@ -30,13 +33,27 @@ function factory(){
 
  // ------------------------------------------------------------------ entraînement (avant la séance)
  // Même règle que « Appliquer à tous » de l'avis du kiné, sans enregistrement au milieu de la séance.
+ // d.chargesStaff : par joueur réglé, [réglage qu'il avait, réglage posé par le staff].
  function charges(s){
+  const d=delegation(s);
   for(const p of s.clubs[s.club].players){
    if(p.injury>0)continue;
    const avis=avisKine(p);
    if(physicalModeFor(p,s.club)===avis)continue;
-   ensurePhysicalLoad(p).plan=intensiteAutoPour(p)===avis?'collective':avis;
+   const load=ensurePhysicalLoad(p),avant=d.chargesStaff?.[p.id]?.[0]??load.plan;
+   load.plan=intensiteAutoPour(p)===avis?'collective':avis;
+   (d.chargesStaff||(d.chargesStaff={}))[p.id]=[avant,load.plan];
   }
+ }
+ // « Moi » : chaque joueur retrouve le réglage qu'il avait, sauf ceux retouchés depuis.
+ function rendreCharges(s,d){
+  for(const p of s.clubs[s.club].players){
+   const memo=d.chargesStaff?.[p.id],load=p.physicalLoad;
+   if(!memo||!load)continue;
+   if(load.plan===memo[1])load.plan=memo[0];
+   if(load.returnPlanAfterInjury===memo[1])load.returnPlanAfterInjury=memo[0];
+  }
+  delete d.chargesStaff;
  }
  function individuel(s){
   for(const p of s.clubs[s.club].players){
@@ -67,7 +84,12 @@ function factory(){
    const lie=COURRIER_LIE[m.type];
    if(lie?!confie(s,lie):!COURRIER.includes(m.type))continue;
    // Aucune réponse possible hors écran, ou plus possible aujourd'hui : le courrier reste au manager.
-   try{boite.execute('club_mail_reply',{id:m.id,choice:'deleguer'});}catch(e){}
+   try{
+    const choice=boite.adjoint(s,m.id,depense);
+    if(!choice)continue;
+    boite.execute('club_mail_reply',{id:m.id,choice});
+    m.delegue=true;
+   }catch(e){}
   }
  }
  function observe(){
@@ -79,6 +101,7 @@ function factory(){
 
  // ------------------------------------------------------------------ « Tout reprendre »
  function reprendre(s,d){
+  rendreCharges(s,d);
   for(const key of INTERRUPTEURS)delete d[key];
   d.training=false;
   if(d.medical!==undefined)d.medical=false;
@@ -100,7 +123,7 @@ function factory(){
   else{
    check(typeof value==='boolean','Réglage invalide.');
    if(INTERRUPTEURS.includes(key)){
-    if(value)d[key]=true;else delete d[key];
+    if(value)d[key]=true;else{delete d[key];if(key==='charges')rendreCharges(s,d);}
     // Les deux tâches qui arrêtent « Continuer » : traitées tout de suite si elles attendent.
     if(value&&libre(s)){if(key==='doublon')doublon(s);if(key==='ete')ete(s);}
    }else if(key==='contratsJoueurs'){
@@ -129,6 +152,8 @@ function factory(){
   const d=delegation(s);
   if(!d)return true;
   for(const key of [...INTERRUPTEURS,'contractsStaff'])check(d[key]===undefined||typeof d[key]==='boolean','Responsabilité du staff invalide.');
+  const memo=d.chargesStaff;
+  check(memo===undefined||!!memo&&typeof memo==='object'&&!Array.isArray(memo)&&Object.values(memo).every(x=>Array.isArray(x)&&x.length===2&&x.every(plan=>PLANS.includes(plan))),'Charges réglées par le staff invalides.');
   return true;
  }
  function installHooks(){

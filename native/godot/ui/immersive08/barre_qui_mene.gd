@@ -70,6 +70,7 @@ static func lien_reglages(app: Control) -> Button:
 	lien.set_meta("immersive_style_applied", true)
 	lien.flat = true
 	lien.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	lien.custom_minimum_size.y = maxf(26.0, C.px(52))
 	lien.add_theme_font_override("font", C.BODY)
 	lien.add_theme_font_size_override("font_size", C.font_px(19))
 	lien.add_theme_color_override("font_color", Charte.IVOIRE_2)
