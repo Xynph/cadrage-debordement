@@ -246,8 +246,11 @@ static func places(app: Control) -> Dictionary:
 	var origine := colonnes(Selection.nation(app))
 	if vue.is_empty(): return origine
 	var tailles := _tailles()
-	vue = ColonnesVue.qui_tiennent(vue, tailles, BANDE.y - BANDE.x, ECART_COLONNES, "name")
-	var posees := ColonnesVue.disposer(vue, tailles, BANDE.x, BANDE.y, ECART_COLONNES, 40.0)
+	var ordre := vue.duplicate()
+	vue = ColonnesVue.qui_tiennent(ordre, tailles, BANDE.y - BANDE.x, ECART_COLONNES, "name")
+	var bande := _bande(vue)
+	if bande != BANDE: vue = ColonnesVue.qui_tiennent(vue, tailles, bande.y - bande.x, ECART_COLONNES, "name")
+	var posees := ColonnesVue.disposer(vue, tailles, bande.x, bande.y, ECART_COLONNES, 40.0)
 	var resultat := {"grip": origine.grip, "slot": origine.slot}
 	for cle: String in vue: resultat[cle] = posees[cle]
 	var cote: float = origine.face[1]
@@ -287,15 +290,22 @@ static func _rouvrir_colonnes(app: Control, focus: String) -> void:
 	var cible := page.find_child(focus, true, false) as Control
 	if cible != null and cible.is_inside_tree(): cible.grab_focus()
 
+## Sans la colonne « État », « Candidats → » et « ✕ » gardent leur place au bout de la ligne, hors des colonnes.
+static func _bande(cles: Array) -> Vector2:
+	if "etat" in cles: return BANDE
+	return Vector2(BANDE.x, BANDE.y - Kit.largeur("Candidats →", 20 if C.dense() else 16) - Kit.largeur("✕", 20) - 40.0)
+
 static func fenetre_colonnes(app: Control, page: Control) -> void:
 	var ordre := _ordre_vue(app)
 	var tailles := _tailles()
 	var entrees: Array = []
 	for cle: String in _connues(app):
 		var coche: bool = cle in ordre
-		var plein: bool = not coche and ColonnesVue.largeur_mini(ordre + [cle], tailles, ECART_COLONNES) > BANDE.y - BANDE.x
+		var avec := _bande(ordre + [cle])
+		var plein: bool = not coche and ColonnesVue.largeur_mini(ordre + [cle], tailles, ECART_COLONNES) > avec.y - avec.x
 		entrees.append({"cle": cle, "titre": CATALOGUE[cle][0], "coche": coche, "bloque": cle == "name" or plein})
-	ColonnesVue.ouvrir(page, entrees, ColonnesVue.largeur_mini(ordre, tailles, ECART_COLONNES) / (BANDE.y - BANDE.x),
+	var bande := _bande(ordre)
+	ColonnesVue.ouvrir(page, entrees, ColonnesVue.largeur_mini(ordre, tailles, ECART_COLONNES) / (bande.y - bande.x),
 		func(cle: String): _basculer_colonne(app, cle), func(): _colonnes_d_origine(app))
 
 ## Bouton « Colonnes » après les onglets de la feuille ; étroit (icône seule) si les filtres arrivent jusque-là.
