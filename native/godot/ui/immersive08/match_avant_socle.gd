@@ -18,6 +18,8 @@ const Bilan = preload("res://ui/immersive08/avant_match_bilan.gd")
 const FaceAFace = preload("res://ui/immersive08/avant_match_terrain.gd")
 const Tests = preload("res://ui/immersive08/tests_physiques.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
+const CompetitionTag = preload("res://ui/competition_tag.gd")
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const JOURS := ["DIM.", "LUN.", "MAR.", "MER.", "JEU.", "VEN.", "SAM."]
 ## Photo du tunnel selon la météo annoncée (forte pluie > pluie > vent > chaleur > sec ; sans annonce : neutre).

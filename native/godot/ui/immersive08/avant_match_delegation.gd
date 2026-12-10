@@ -16,6 +16,8 @@ const MeteoTexte = preload("res://ui/contextual/meteo_texte.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const Delegation = preload("res://ui/delegation_dialog.gd")
 const Feuille = preload("res://ui/feuille_match.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
+const CompetitionTag = preload("res://ui/competition_tag.gd")
 const GabiVivant = preload("res://guide/coach_portrait_3d.gd")
 const GabiPoses = preload("res://guide/coach_portrait.gd")
 
@@ -114,7 +116,14 @@ static func _affiche(ecran, app: Control, next: Dictionary, data: Dictionary, pi
 	journee.clip_text = true
 	journee.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	C.fill(journee)
-	heure_ligne.add_child(journee)
+	if Amicaux.est(next):
+		journee.clip_text = false
+		journee.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		var amical := CompetitionTag.rangee(journee, "amical", app.model, "MatchDelegationCompetition", ecran.M(28))
+		amical.alignment = BoxContainer.ALIGNMENT_BEGIN
+		C.fill(amical)
+		heure_ligne.add_child(amical)
+	else: heure_ligne.add_child(journee)
 	pile.add_child(heure_ligne)
 	pile.add_child(_equipe(ecran, next.get("away", {}), "MatchDelegationAway", largeur))
 	var infos := HFlowContainer.new()

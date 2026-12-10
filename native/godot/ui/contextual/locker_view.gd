@@ -1,4 +1,5 @@
 extends Control
+const Amicaux = preload("res://ui/amicaux.gd")
 const S = preload("res://ui/contextual/skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const Meteo = preload("res://ui/contextual/meteo_texte.gd")
@@ -188,7 +189,7 @@ func _entete(column: VBoxContainer, live: Dictionary, phase: String) -> void:
 func _journee(live: Dictionary) -> String:
 	var calendrier: Variant = model.get("calendar", [])
 	var teams: Array = live.get("teams", [])
-	if not calendrier is Array or teams.size() != 2: return ""
+	if not calendrier is Array or teams.size() != 2 or Amicaux.est(model.get("next")): return ""
 	for rencontre: Variant in calendrier:
 		if not rencontre is Dictionary or str(rencontre.get("phase", "")) != "league" or bool(rencontre.get("played", false)): continue
 		var nom := str(rencontre.get("label", ""))
@@ -235,7 +236,7 @@ func _enjeu(parent: Control, live: Dictionary) -> void:
 	if camp < 0 or camp > 1: return
 	var nous := _ligne_classement(teams[camp])
 	var eux := _ligne_classement(teams[1 - camp])
-	var classes: bool = int(nous.get("played", 0)) > 0 and int(eux.get("played", 0)) > 0 and int(nous.get("rank", 0)) > 0 and int(eux.get("rank", 0)) > 0
+	var classes: bool = not Amicaux.est(model.get("next")) and int(nous.get("played", 0)) > 0 and int(eux.get("played", 0)) > 0 and int(nous.get("rank", 0)) > 0 and int(eux.get("rank", 0)) > 0
 	var formes: Array = []
 	for item: Array in [["Notre forme", nous], ["Leur forme", eux]]:
 		var forme: Variant = (item[1] as Dictionary).get("form", [])

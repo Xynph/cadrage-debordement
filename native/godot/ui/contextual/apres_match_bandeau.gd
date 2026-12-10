@@ -87,7 +87,8 @@ func _centre_score() -> VBoxContainer:
 	if not lieu.is_empty():
 		var contexte := _texte(" · ".join(PackedStringArray(lieu)), 14, Charte.IVOIRE_2)
 		contexte.name = "ApresMatchContexte"
-		haut.add_child(contexte)
+		if Amicaux.est(_fixture()): haut.add_child(CompetitionTag.rangee(contexte, "amical", model, "ApresMatchCompetition", _d(22)))
+		else: haut.add_child(contexte)
 	haut.add_child(_menu_plus())
 	var score: Array = _live().get("score", [0, 0])
 	var chiffres := _texte("%d – %d" % [int(score[0]) if score.size() > 0 else 0, int(score[1]) if score.size() > 1 else 0], 88, Charte.IVOIRE, Charte.TITRE_EXTRA)

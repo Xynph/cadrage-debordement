@@ -77,6 +77,28 @@ static func texte(id: String, model: Dictionary, court: bool = false, impose: St
 	if nom.is_empty(): nom = "Compétition" if id.is_empty() else id
 	return nom
 
+## Logo de la compétition devant un texte déjà posé, écrit dans sa couleur (rangée pour les conteneurs).
+static func rangee(etiquette: Label, id: String, model: Dictionary, nom: String, cote: int) -> HBoxContainer:
+	var ligne := HBoxContainer.new()
+	ligne.name = nom
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne.alignment = BoxContainer.ALIGNMENT_CENTER
+	ligne.add_theme_constant_override("separation", roundi(cote * .4))
+	var image := TextureRect.new()
+	image.name = "CompetitionTagLogo"
+	image.texture = logo(id, model)
+	image.custom_minimum_size = Vector2(cote, cote)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne.add_child(image)
+	etiquette.add_theme_color_override("font_color", couleur(id, model))
+	etiquette.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(etiquette)
+	ligne.set_meta("competition_id", id)
+	return ligne
+
 ## Largeur (unités du gabarit) d'une ligne logo + texte à la taille donnée.
 static func largeur(texte_affiche: String, taille: int, poids: int, logo_taille: float, ecart: float) -> float:
 	var police := C.font(poids)

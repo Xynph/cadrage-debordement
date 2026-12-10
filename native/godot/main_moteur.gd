@@ -2,6 +2,7 @@ extends RefCounted
 ## Coque du jeu (main.gd) : dialogue avec le moteur (commande envoyée, réponse reçue, refus, « Continuer » par
 ## tranches, affichage anticipé d'une décision, horloge du direct d'origine).
 ## Fonctions statiques ; `m` est la coque (main.gd), qui garde l’état et les noms appelés de l’extérieur.
+const Amicaux = preload("res://ui/amicaux.gd")
 const G = preload("res://ui/game_skin.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const CareerProgression = preload("res://ui/career_progression.gd")
@@ -179,6 +180,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		MainNavigation.arrive_at(m, "Composition")
 	if response_ok and received_command == "match_talk_continue" and m._live().is_empty():
 		m.route = "Réception"
+	# Amical validé (ni résultat officiel ni presse) : retour au Bureau.
+	if response_ok and received_command in ["finish_round", "match_talk_continue"] and m._live().is_empty() and model_before.get("live") is Dictionary and Amicaux.est(model_before.get("next")):
+		MainNavigation.arrive_at(m, "Bureau")
 	var mentorat_affecte: bool = response_ok and received_command == "staff_mentor_assign" and load("res://ui/immersive08/club_pages.gd").apres_affectation(m)
 	var contextual_handled: bool = is_instance_valid(m.contextual_director) and m.contextual_director.sync(received_command, response_ok)
 	if contextual_handled:

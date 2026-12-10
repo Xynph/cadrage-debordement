@@ -160,7 +160,7 @@ func _heading() -> void:
 
 ## « J2 », ou le nom du tour hors championnat.
 func _journee() -> String:
-	if str(fixture.get("phase", "")) == "league" and _nombre(fixture.get("round")): return "J%d" % (int(fixture.round) + 1)
+	if not Amicaux.est(fixture) and str(fixture.get("phase", "")) == "league" and _nombre(fixture.get("round")): return "J%d" % (int(fixture.round) + 1)
 	var morceaux := str(fixture.get("label", "")).split(" · ", false)
 	return morceaux[morceaux.size() - 1] if not morceaux.is_empty() else ""
 
