@@ -145,7 +145,12 @@ test('Recrues : joueur libre et achat entre clubs signés à l’accord trouvé'
   const libre = m.market.filter(x => x.available && x.agent).sort((a, b) => b.salary - a.salary)[0];
   assert.ok(libre && libre.salary >= plancher + 500, 'un joueur libre · plancher ' + plancher);
   const cle = 'recruit:' + libre.id;
+  // La demande annoncée est le salaire auquel l’agent ouvre, plancher compris (petits salaires : 300 € affichés pour 1 000 €).
+  const petit = m.market.filter(x => x.available && x.agent && x.id !== libre.id).sort((a, b) => a.salary - b.salary)[0];
+  assert.ok(m.market.every(x => !x.available || x.salary >= 1000), 'aucune demande sous le plancher de l’agent');
+  assert.equal(vue(jeu.call('nego_ouvrir', { playerId: petit.id, kind: 'recruit' }), 'recruit:' + petit.id).ouverture, petit.salary);
   m = jeu.call('nego_ouvrir', { playerId: libre.id, kind: 'recruit' });
+  assert.equal(vue(m, 'recruit:' + libre.id).ouverture, libre.salary, 'la liste annonce l’ouverture');
   let d = vue(m, cle);
   assert.equal(d.libre, true); assert.equal(d.statut, 'ouvert');
   assert.ok(d.jetons.some(j => j.sujet === 'logement'), 'logement proposé à une recrue');

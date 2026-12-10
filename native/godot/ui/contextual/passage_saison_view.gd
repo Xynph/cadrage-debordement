@@ -4,6 +4,7 @@ extends Control
 ## réglé, d'après le moteur seulement :
 ## - fins de contrat : la liste des contrats arrivés à échéance gardée AVANT le passage (`seasonRecap.contracts`),
 ##   comparée au nouvel effectif (`squad`) : encore là avec un contrat plus long = prolongé, absent = parti ;
+##   les retraites (`seasonRecap.retraites`, sous contrat ou non) viennent en tête ;
 ## - mouvements de division : classement archivé de la saison finie (`archives.seasons`) comparé aux championnats de la
 ##   nouvelle saison (`leagues[].rows`) ; le sens (montée, descente) est celui que le moteur archive (`movement`,
 ##   `nationale.movement`, `japan`), tous les mouvements de notre championnat sont montrés (« +N » au-delà) ;
@@ -60,7 +61,7 @@ static func cle(v: Variant) -> String:
 	if v is float and is_equal_approx(v, roundf(v)): return str(int(v))
 	return str(v)
 
-## Contrats arrivés à échéance : [{joueur, statut: "prolonge" | "parti"}] ; vide si le manager a changé de club.
+## Retraites puis contrats arrivés à échéance : [{joueur, statut: "retraite" | "prolonge" | "parti"}] ; vide si le manager a changé de club.
 static func contrats(m: Dictionary, av: Dictionary) -> Array:
 	var club_id := cle(m.get("club", {}).get("id", "")) if m.get("club") is Dictionary else ""
 	if cle(av.get("clubId", "")) != club_id: return []
@@ -69,8 +70,13 @@ static func contrats(m: Dictionary, av: Dictionary) -> Array:
 	for j: Variant in m.get("squad", []):
 		if j is Dictionary: effectif[cle(j.get("id", ""))] = j
 	var sortie: Array = []
+	var retraites := {}
+	for j: Variant in av.get("retraites", []):
+		if not j is Dictionary or effectif.has(cle(j.get("id", ""))): continue
+		retraites[cle(j.get("id", ""))] = true
+		sortie.append({"joueur": j, "statut": "retraite"})
 	for j: Variant in av.get("contracts", []):
-		if not j is Dictionary: continue
+		if not j is Dictionary or retraites.has(cle(j.get("id", ""))): continue
 		var reste: Variant = effectif.get(cle(j.get("id", "")))
 		var prolonge: bool = reste is Dictionary and Outils.nb(reste.get("contractEnd"), 0) > saison
 		sortie.append({"joueur": j, "statut": "prolonge" if prolonge else "parti"})
@@ -241,9 +247,10 @@ func _carte_contrats(x: float, y: float, w: float, h: float) -> void:
 	if cle(avant.get("clubId", "")) != club_id: return   # nouveau club : ses contrats ne sont pas ceux d'hier
 	# Personne de prolongé (cas courant : le moteur libère les contrats échus que rien n'a tranchés) : la carte dit
 	# « DÉPARTS », en rouge. Les prolongations signées en cours de saison n'ont pas de relevé fiable dans le modèle.
-	var que_departs := liste.all(func(e: Dictionary) -> bool: return e.statut == "parti")
+	var que_departs := liste.all(func(e: Dictionary) -> bool: return e.statut != "prolonge")
+	var avec_retraite := liste.any(func(e: Dictionary) -> bool: return e.statut == "retraite")
 	var teinte := ROUGE if que_departs and not liste.is_empty() else BLEU
-	var c := _cadre(x, y, w, h, "PassageContrats", "contrat", "DÉPARTS" if que_departs and not liste.is_empty() else "FINS DE CONTRAT", teinte)
+	var c := _cadre(x, y, w, h, "PassageContrats", "contrat", "DÉPARTS" if que_departs and not liste.is_empty() else "CONTRATS ET RETRAITES" if avec_retraite else "FINS DE CONTRAT", teinte)
 	var n := str(liste.size())
 	o.texte(c, n, Outils.ANTON, 50, teinte, w - 40 - o.largeur(n, Outils.ANTON, 50), 24).name = "PassageContratsNombre"
 	var col_w := (w - 68 - 24) * 0.5
@@ -266,7 +273,7 @@ func _carte_contrats(x: float, y: float, w: float, h: float) -> void:
 		var b := o.boite(c, lx, ly, col_w, ligne_h, "PassageContrat_%d" % i)
 		o.portrait(b, 0, 13, 58, j, Color(1, 1, 1, 0.18), 2)
 		var prolonge := str(e.statut) == "prolonge"
-		var pil := ("PROLONGÉ" if prolonge else "PARTI")
+		var pil := ("PROLONGÉ" if prolonge else "RETRAITE" if str(e.statut) == "retraite" else "PARTI")
 		var pw := o.largeur(pil, Outils.BARLOW_GRAS, 24) + 80.0
 		var nom_w := col_w - 76 - pw - 12
 		o.texte(b, Outils.nom_famille(str(j.get("name", ""))).to_upper(), Outils.BARLOW, 27, Charte.CREME, 76, 12, nom_w)

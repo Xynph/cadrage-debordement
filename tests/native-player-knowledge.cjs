@@ -157,3 +157,14 @@ test('historical academy plans and unknown playerId copies cannot leak a lone le
 test('normalized scene actors and selection references preserve their exact transport shape',()=>{
  const visible=k.visibility(fixture()),scene={players:[{id:'own',side:0,slot:0,x:25,y:40,featured:false},{id:'foreign',side:1,slot:1,x:75,y:40,featured:true}]},slots=[{slot:0,playerId:'own',eligibleIds:['own']}],raw=clone({scene,slots});k.project(raw,visible);assert.deepEqual(raw,{scene,slots});
 });
+// Saison 2 (10/12/2026) : le masquage effaçait la note des derniers matchs d'un joueur non observé, et la ligne de
+// Recrutement ne se dessinait plus.
+test('recent form keeps its public match marks for an unobserved player while the level stays hidden',()=>{
+ const forme={forme:[6.4,7.1],matchs:[{note:6.4},{note:7.1,semaine:3,adversaire:'X'}]};
+ for(const state of [fixture(),fixturePrecise()]){
+  const m={market:[{id:'foreign',name:'F',pos:'Pilier',rating:74,note:74,formeRecente:clone(forme)}],targets:[{id:'foreign',name:'F',pos:'Pilier',forme:clone(forme)}]};
+  k.project(m,k.visibility(state));
+  assert.equal(m.market[0].note,null);assert.equal(m.market[0].rating,null);
+  assert.deepEqual(m.market[0].formeRecente,forme);assert.deepEqual(m.targets[0].forme,forme);
+ }
+});

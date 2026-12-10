@@ -347,6 +347,9 @@ function factory(){
    for(const key of Object.keys(value)){
     if(key==='knowledge'||key==='ratingRange'||key==='potentialRange')continue;
     const child=value[key];
+    // Forme récente (match-notes.cjs, formeJoueur) : ses « note » sont des notes de match publiques sur 10, jamais le
+    // Niveau ; masquées, la liste de recrutement ne se dessinait plus en saison 2.
+    if((key==='formeRecente'||key==='forme')&&object(child)&&Array.isArray(child.matchs))continue;
     if(ceilingSet.has(key)){value[key]=null;continue;}
     if(ownPerson&&boundKeys.has(key)){value[key]=key==='noteMin'?ownPerson.ratingRange?.min??null:key==='noteMax'?ownPerson.ratingRange?.max??null:key==='potentialMin'?ownPerson.potentialRange?.min??null:ownPerson.potentialRange?.max??null;continue;}
     if(ownPerson&&!ownPerson.knowledge.owned&&!ownPerson.knowledge.selection&&(levelSet.has(key)||key==='rating')){value[key]=null;continue;}

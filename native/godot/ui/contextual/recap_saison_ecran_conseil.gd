@@ -180,11 +180,23 @@ static func _supporters(v: Control, d: Control, y: float) -> float:
 		y += 56.0
 	return y + 8.0
 
+## Retraites de fin de saison (sous contrat ou non) : annoncées à droite du titre, la liste en un clic.
+static func _retraites(v: Control, d: Control, y: float) -> void:
+	var o: Outils = v.o
+	var liste := _a(v.recap, "retraites").filter(func(j: Variant) -> bool: return j is Dictionary)
+	if liste.is_empty(): return
+	var mot := "%d retraite%s" % [liste.size(), "s" if liste.size() > 1 else ""]
+	var tp := maxf(22.0, float(Outils.PLANCHER_PX) / o.k)
+	var w := o.largeur(mot, Outils.DM, tp) + 44.0 * 0.8 + tp * 1.35
+	var z := o.zone(d, 1108.0 - w, y + 4, w, 44, func() -> void: Fenetres.liste_joueurs(v, "Retraites", "RETRAITES", liste, Charte.MORAL), "RecapRetraitesListe", 999)
+	o.pilule(z, 0, 0, mot, Charte.PANNEAU_3, Charte.CREME, tp, "gens", 44)
+
 static func _contrats(v: Control, d: Control, y: float) -> void:
 	var o: Outils = v.o
 	var contrats := _a(v.recap, "contracts").filter(func(j: Variant) -> bool: return j is Dictionary)
 	if y + 120.0 > 1220.0: return
 	_titre_section(o, d, y, "CONTRATS QUI EXPIRENT")
+	_retraites(v, d, y)
 	if contrats.is_empty():
 		Fenetres.tuile(o, d, 44, y + 56, 1064, minf(150.0, 1220.0 - y - 56.0), "0", "Contrat à renouveler", Charte.GAIN, 70.0)
 		return

@@ -298,6 +298,8 @@ module.exports=function nativeSeasonRecapFactory(){
   const mood=typeof budgetHumeur==='function'?budgetHumeur():null;
   const fans={mood:num(mood)?mood:null,moraleStart:groups.length?groups[0].morale:null,moraleEnd:groups.length?groups[groups.length-1].morale:null};
   const contracts=squad.filter(x=>Number.isInteger(x.p.contractEnd)&&x.p.contractEnd<=season).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne,...(typeof recapContratEtat==='function'?recapContratEtat(x.p):null)}));
+  // Retraites au passage (rollDevelopmentYear : âge + 1 ≥ retireAge), sous contrat ou non : comptées dans les départs.
+  const retraites=squad.filter(x=>Number.isInteger(x.p.dev?.retireAge)&&x.p.age+1>=x.p.dev.retireAge).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne}));
   const trophies=(m.leagues||[]).filter(l=>l.champion?.id===clubId).map(l=>l.name);
 
   // Blessures survenues pendant la saison (S.blessuresSaison, compteur persisté ; absent : ancienne sauvegarde → zéro).
@@ -316,7 +318,7 @@ module.exports=function nativeSeasonRecapFactory(){
    league:{id:leagueId,name:mLeague?.name||leagueId,rounds:leagueRounds},verdict,highlight,record,rounds,rankBest,rankWorst,winStreak:streak,knockouts,standings,xv,clubXv,bilanCourrier:!!S.clubMail?.mails?.some(c=>c.type==='bilan_championnat'&&c.bilan?.saison===season),
    players:{seasonPlayer,list,totals:playerTotals},
    youth:{launched,progressions},injuries,availability,
-   finances,board:boardOut,fans,contracts,trophies,grades:letters,mentions,quotes:quotes(facts,idx,season+':'+clubId)};
+   finances,board:boardOut,fans,contracts,retraites,trophies,grades:letters,mentions,quotes:quotes(facts,idx,season+':'+clubId)};
  }
 
  return {
