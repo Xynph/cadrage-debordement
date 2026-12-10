@@ -10,6 +10,11 @@ const CASE := 313.5
 const BAS := 302.0
 ## Milieu de la tête (le même à 1,5 près sur les sept poses).
 const TETE_X := 160.0
+## La bouche, la distance du milieu du visage au dehors des oreilles, et les bords gauche et droit de la silhouette
+## entière : une pointe de bulle arrive à hauteur de la bouche, à côté du visage, sans que la bulle le couvre.
+const BOUCHE := Vector2(160.0, 111.0)
+const DEMI_VISAGE := 56.0
+const EPAULES := Vector2(26.0, 292.0)
 ## Cadrages serrés : [haut, hauteur].
 const CADRAGES := {"visage": [19.0, 142.0], "medaillon": [16.0, 182.0]}
 const REPOS := 3
@@ -45,6 +50,13 @@ func set_context(id: String) -> void:
 ## Pose d'un moment {id, categorie, ton}.
 func set_moment(moment: Dictionary) -> void:
 	_poser(int(POSES_MOMENTS.get(str(moment.get("categorie", "")), REPOS)))
+
+## Bout d'une pointe de bulle, dans le contrôle : à côté de la bouche (cote -1 à gauche à l'écran, +1 à droite).
+func au_coin_de_la_bouche(cote: float) -> Vector2:
+	var echelle := frame_texture.atlas.get_size() / Vector2(CASE, BAS)
+	var zone := Rect2(frame_texture.region.position / echelle, frame_texture.region.size / echelle)
+	var k := minf(size.x / zone.size.x, size.y / zone.size.y)
+	return (size - zone.size * k) / 2.0 + (BOUCHE + Vector2(cote * DEMI_VISAGE, 0.0) - zone.position) * k
 
 func _poser(index: int) -> void:
 	pose_index = index

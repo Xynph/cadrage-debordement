@@ -21,6 +21,8 @@ const PAROLES := {
 ## Place de Gabi et de sa bulle à l'écran (vides : pas de place sans couvrir la cible).
 var figure := Rect2()
 var bulle := Rect2()
+## Bout de la pointe de la bulle (à l'écran) : à hauteur de la bouche de Gabi, à côté de son visage.
+var bout := Vector2.ZERO
 var _cible := Rect2()
 var _miroir := false
 var _gabi: TextureRect
@@ -101,11 +103,15 @@ func disposer(cle: String, cible: Rect2, bord_gauche: float, etats: Array) -> bo
 			# Gabi est posé sur son bas : l'image a la largeur de la place et sa propre hauteur.
 			var haut := fw * GabiPortrait.BAS / GabiPortrait.CASE
 			var f := Rect2(size.x - 50.0 * s - fw if miroir else bord_gauche + 40.0 * s, bas - haut, fw, haut)
-			var y := maxf(20.0 * s, bas - minf(200.0 * s, fh * .35) - bh)
-			var b := Rect2(f.position.x - 56.0 * s - bw if miroir else f.end.x + 56.0 * s, y, bw, bh)
+			# La bulle se tient à la hauteur de la bouche, contre le bord des épaules.
+			var u := fw / GabiPortrait.CASE
+			var bouche := f.position.y + GabiPortrait.BOUCHE.y * u
+			var y := clampf(bouche - bh * .45, 20.0 * s, maxf(20.0 * s, size.y - bh - 20.0 * s))
+			var b := Rect2(f.position.x + GabiPortrait.EPAULES.x * u - 16.0 * s - bw if miroir else f.position.x + GabiPortrait.EPAULES.y * u + 16.0 * s, y, bw, bh)
 			if f.intersects(trou) or b.intersects(trou) or not ecran.encloses(b) or not ecran.grow(1).encloses(f): continue
 			figure = f
 			bulle = b
+			bout = Vector2(f.position.x + (GabiPortrait.BOUCHE.x + (-1.0 if miroir else 1.0) * GabiPortrait.DEMI_VISAGE) * u, bouche)
 			_miroir = miroir
 			break
 		if bulle.size.x > 0.0: break
@@ -138,11 +144,11 @@ func _dessiner_bulle() -> void:
 	style.shadow_color = Color(0, 0, 0, .35)
 	style.shadow_size = roundi(14.0 * s)
 	_boite.draw_style_box(style, r)
-	# Une seule queue, tournée vers Gabi.
+	# Une seule queue, vers la bouche de Gabi.
 	var x := r.size.x - 2.0 if _miroir else 2.0
-	var vers := 1.0 if _miroir else -1.0
-	var y := r.size.y * .3
-	_boite.draw_colored_polygon(PackedVector2Array([Vector2(x, y - 6.0 * s), Vector2(x + vers * 78.0 * s, y - 28.0 * s), Vector2(x, y + 56.0 * s)]), Charte.CREME)
+	var pointe := bout - bulle.position
+	var y := clampf(pointe.y, 74.0 * s, maxf(74.0 * s, r.size.y - 74.0 * s))
+	_boite.draw_colored_polygon(PackedVector2Array([Vector2(x, y - 28.0 * s), pointe, Vector2(x, y + 28.0 * s)]), Charte.CREME)
 	# Les pas en tirets : faits, celui-ci, à venir.
 	var long := 22.0 * s
 	var pas := 30.0 * s
