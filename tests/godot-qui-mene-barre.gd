@@ -163,8 +163,7 @@ func run() -> void:
 	# « Oui » (depuis Continuer, sur le Bureau) : le match est joué hors écran, on arrive au résultat.
 	await taille_ecran(Vector2i(1920, 1080))
 	app.primary_action(); await settle(6)
-	(noeud("ConfirmationStaffOui") as Button).pressed.emit()
-	await wait_engine()
+	await oui_sans_image_du_match("depuis Continuer")
 	await resultat("depuis Continuer")
 	for taille: Vector2i in TAILLES:
 		root.size = taille
@@ -182,6 +181,10 @@ func confirmations() -> void:
 		confirmation_tient("grand bouton %s" % taille)
 		check(root.gui_get_focus_owner() == noeud("ConfirmationStaffNon"), "%s : le focus attend sur « Non »" % taille)
 		await capture("confirmation")
+		for code: Key in [KEY_TAB, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_UP, KEY_TAB]:
+			await touche(code)
+			var cible := root.gui_get_focus_owner()
+			check(cible != null and cible.name in [&"ConfirmationStaffNon", &"ConfirmationStaffOui"], "%s : le focus reste dans la fenêtre (%s)" % [taille, "aucun" if cible == null else str(cible.name)])
 		(noeud("ConfirmationStaffNon") as Button).pressed.emit(); await settle(8)
 		check(noeud("ConfirmationStaff") == null and app.route == "Match" and noeud("MatchKickoff") != null, "%s : « Non » rend l'avant-match" % taille)
 	# Échap ferme la fenêtre et rien d'autre.
@@ -239,6 +242,22 @@ func confirmation_tient(ou: String) -> void:
 	for nom in ["ConfirmationStaffTitre", "ConfirmationStaffHome", "ConfirmationStaffGabi", "ConfirmationStaffAway", "ConfirmationStaffDate", "ConfirmationStaffNon", "ConfirmationStaffOui"]:
 		check(noeud(nom) != null and panneau.get_global_rect().grow(1.0).encloses(noeud(nom).get_global_rect()), "Confirmation (%s) : %s dans la fenêtre" % [ou, nom])
 
+## « Oui », puis chaque image jusqu'à la fin des commandes : ni causerie ni direct avant le résultat.
+func oui_sans_image_du_match(ou: String) -> void:
+	(noeud("ConfirmationStaffOui") as Button).pressed.emit()
+	var vus: Array[String] = []
+	var images := 0
+	var until := Time.get_ticks_msec() + 120000
+	while (app.waiting or not app.queued_action.is_empty()) and Time.get_ticks_msec() < until:
+		await process_frame
+		images += 1
+		var directeur: Node = app.contextual_director
+		var fini: bool = app.model.get("live") is Dictionary and bool(app.model.live.get("finished", false))
+		if directeur.active() and not (directeur.kind == "live" and fini) and not str(directeur.kind) in vus: vus.append(str(directeur.kind))
+		if not fini and is_instance_valid(app.match_screen) and app.match_screen.is_visible_in_tree() and not app._live().is_empty() and noeud("MatchPoster") == null and not "direct" in vus: vus.append("direct")
+	check(images > 0 and vus.is_empty(), "%s : aucune scène du match avant le résultat (%s)" % [ou, vus])
+	await wait_engine()
+
 ## Après « Oui » : match terminé, bilan à l'écran, plus de fenêtre ni de page.
 func resultat(ou: String) -> void:
 	check(app.model.get("live") is Dictionary and not app.model.live.is_empty() and app.model.live.get("finished", false), "Résultat %s : match joué par le staff (%s)" % [ou, str(app.last_command)])
@@ -263,8 +282,7 @@ func feuille_a_22() -> void:
 	check(noeud("MatchDelegationPage") != null and app._live().is_empty(), "Feuille à 22 : « Simuler » ouvre le choix, rien n'est lancé")
 	(noeud("MatchDelegationConfirm") as Button).pressed.emit(); await settle(8)
 	confirmation_tient("feuille à 22")
-	(noeud("ConfirmationStaffOui") as Button).pressed.emit()
-	await wait_engine()
+	await oui_sans_image_du_match("à 22")
 	await resultat("à 22")
 
 func finir() -> void:

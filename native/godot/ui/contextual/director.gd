@@ -187,8 +187,14 @@ func _live() -> Dictionary:
 func oublier_demandes_match() -> void:
 	if view is Live: view.oublier_demandes_panneaux()
 
+## Match confié au staff avant le coup d'envoi (begin_match puis delegate) : entre les deux, ni causerie ni direct ;
+## l'écran et son panneau d'attente restent jusqu'au résultat. La délégation en cours de match garde sa scène.
+func _delegation_avant_match() -> bool:
+	return not active() and (str(app.queued_action.get("command", "")) == "delegate" or (app.waiting and str(app.last_command) == "delegate"))
+
 func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 	if app == null: return false
+	if _response_ok and _delegation_avant_match(): return true
 	if _received_command == "finish_round" and not atelier_apres_validation.is_empty():
 		var cible := atelier_apres_validation
 		atelier_apres_validation = {}

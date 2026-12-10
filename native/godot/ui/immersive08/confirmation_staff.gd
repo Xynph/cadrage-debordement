@@ -16,12 +16,15 @@ const CareerProgression = preload("res://ui/career_progression.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 
 const NOM := "ConfirmationStaff"
+## Souris ignorée à l'ouverture : le second clic d'un double clic ne répond pas à la question.
+const GARDE_CLIC_MS := 400
 
 var app: Control
 var _payload := {}
 var _rencontre := ""
 var _route := ""
 var _retour: Control
+var _ouverte_a := 0
 
 ## Jour de match confié au staff et prêt à partir : « Continuer » mène alors à cette fenêtre. Feuille à 22 ou espoir à
 ## appeler : non, ce choix-là se fait d'abord sur la page de délégation de l'avant-match.
@@ -60,6 +63,10 @@ func _init() -> void:
 	PetiteFenetre.enregistrer(self, fermer)
 	PetiteFenetre.rendre_muet(self)
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and Time.get_ticks_msec() - _ouverte_a < GARDE_CLIC_MS:
+		get_viewport().set_input_as_handled()
+
 ## La rencontre a changé ou l'écran dessous a été quitté au clavier : la question n'a plus d'objet.
 func _process(_delta: float) -> void:
 	if not is_instance_valid(app): return
@@ -81,6 +88,7 @@ func _confirmer() -> void:
 	Delegation.valider(cible, payload)
 
 func _ready() -> void:
+	_ouverte_a = Time.get_ticks_msec()
 	var next: Dictionary = app.model.next
 	var voile := Button.new()
 	voile.name = NOM + "Voile"
@@ -136,6 +144,12 @@ func _ready() -> void:
 	oui.add_theme_stylebox_override("focus", anneau)
 	oui.pressed.connect(_confirmer)
 	boutons.add_child(oui)
+	# Tabulation et flèches tournent entre les deux réponses, sans passer derrière le voile.
+	for paire: Array in [[non, oui], [oui, non]]:
+		var ici: Button = paire[0]
+		var autre: NodePath = ici.get_path_to(paire[1])
+		for cote in ["focus_neighbor_left", "focus_neighbor_right", "focus_next", "focus_previous"]: ici.set(cote, autre)
+		for cote in ["focus_neighbor_top", "focus_neighbor_bottom"]: ici.set(cote, ici.get_path_to(ici))
 	# Le focus part sur « Non » : une touche répétée (Continuer, Entrée) ne simule jamais un match.
 	non.grab_focus.call_deferred()
 
