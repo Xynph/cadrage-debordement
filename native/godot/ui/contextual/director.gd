@@ -114,6 +114,7 @@ func nouvelle_saison() -> void:
 	var recap: Dictionary = app.model.get("seasonRecap")
 	passage_avant = {"contracts": (recap.get("contracts") as Array).duplicate(true) if recap.get("contracts") is Array else [],
 		"club": recap.get("club", {}) if recap.get("club") is Dictionary else {},
+		"retraites": (recap.get("retraites") as Array).duplicate(true) if recap.get("retraites") is Array else [],
 		"clubId": app.model.get("club", {}).get("id", "") if app.model.get("club") is Dictionary else "",
 		"season": int(app.model.get("meta", {}).get("season", recap.get("season", 0)))}
 	if not app._command("next_season", {"confirmed":true}): passage_avant = {}

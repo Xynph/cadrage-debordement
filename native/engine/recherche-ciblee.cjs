@@ -204,7 +204,7 @@ function factory(){
    }
    if(!Object.keys(postes).length)continue;
    const cond=conditions(s,p,x.club);
-   out.push({id:p.id,nom:p.name,poste:p.pos,age:p.age,club:x.club?{id:x.club.id,nom:x.club.short||x.club.name||''}:null,indemnite:cond.indemnite,salaire:cond.salaire,
+   out.push({id:p.id,nom:p.name,poste:p.pos,age:p.age,club:x.club?{id:x.club.id,nom:x.club.short||x.club.name||''}:null,indemnite:cond.indemnite,salaire:(!x.club&&typeof negoDemandeLibre==='function'&&negoDemandeLibre(p))||cond.salaire,
     maillots:(a.primaryPositions||[]).slice(),familiarite:niveaux,estime:{postes,roles,potentiel:Math.round((r.pr[0]+r.pr[1])/2)},suivi:r.stage,vu:{saison:r.season,semaine:r.week}});
   }
   return out;
