@@ -280,6 +280,11 @@ func run() -> void:
 	await cliquer("MatchOpenDelegation")
 	await settle(20)
 	await cliquer("MatchDelegationConfirm")
+	await settle(20)
+	check(noeud("ConfirmationStaff") != null, "gabi : confirmation avant de confier le match")
+	sans_championnat(noeud("ConfirmationStaff"), "confirmation de Gabi")
+	await capture("amical-confirmation-gabi")
+	await cliquer("ConfirmationStaffOui")
 	await wait_idle()
 	await apres_match("gabi", 1)
 
