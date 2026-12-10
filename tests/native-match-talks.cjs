@@ -57,6 +57,18 @@ for(let i=0;i<6;i++){const trial=harness(),s=trial.begin();trial.decide(s,{choic
 assert.ok(effects.some(n=>n!==0),'some offered declarations must have a meaningful bounded effect');assert.ok(effects.some(n=>n<=0),'declaring a talk cannot guarantee positive morale');
 for(const phase of ['semi','final']){const f=harness();f.state.phase=phase;const s=f.begin();assert.equal(s.context.venue,'neutral');assert.ok(s.options.every(o=>!require('../dist/native-scene-dialogues.js').find(o.id).conditions.all.some(tag=>tag==='home'||tag==='away')));}
 for(const neutral of [true,false]){const f=harness();f.state.phase='final';const s=f.begin({worldContext:{id:'world-cup-semi-42',phase:'semi',neutral}});assert.equal(s.context.venue,neutral?'neutral':'home','world fixture venue overrides generic career phase');assert.equal(s.context.fixture,'world-cup-semi-42');assert.equal(s.context.competitionPhase,'semi');f.call('validate',f.state);}
+// Les paroles suivent l'écart au score : correction, large victoire et défaite d'un rien ont les leurs.
+const phrases=(score)=>{const f=harness();f.begin();f.state.contextualMatch.current.phases[0].closed=true;f.state.contextualMatch.current.phases[0].status='skipped';
+ Object.assign(f.state.live,{minute:80,score,finished:true});f.state.contextualMatch.current.phases.push({phase:'half',context:{venue:'home',score,userSide:0,scoreState:score[0]>score[1]?'winning':'losing',result:null},decision:null,closed:true,status:'skipped'});
+ f.call('observe','tick');return f.call('project').scene.options.map(o=>o.id);};
+assert.ok(phrases([5,52]).includes('post_068'));assert.ok(phrases([52,5]).includes('post_067'));assert.ok(phrases([19,20]).includes('post_069'));
+assert.ok(!phrases([27,17]).some(id=>['post_067','post_068','post_069'].includes(id)));
+// Sauvegarde antérieure : parole enregistrée avec son ancien texte, ou qui n'est plus reproposée, toujours chargée.
+const ancienne=harness();ancienne.decide(ancienne.begin());const ph=ancienne.state.contextualMatch.current.phases[0];
+ph.decision.text='Ancien texte de la banque.';ancienne.call('validate',ancienne.state);
+const autre=require('../dist/native-scene-dialogues.js').find('pre_001');
+Object.assign(ph.decision,{choiceId:autre.id,tone:autre.tone,toneLabel:require('../dist/match-pilotage.js').TONS_LABELS[autre.tone],intent:autre.intent});ancienne.call('validate',ancienne.state);
+ph.decision.choiceId='post_001';assert.throws(()=>ancienne.call('validate',ancienne.state),'déclaration d’une autre phase refusée');
 console.log('Native match talks VM: contextual phases, six choices, audience authority, once-only effects, saved decisions, halftime, post validation, delegation and hostile state PASS.');
 
 function workerTests(){

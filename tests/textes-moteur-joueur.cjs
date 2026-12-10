@@ -94,20 +94,20 @@ test('Les deux courriers de chaque changement de propriétaire accordent les art
 });
 
 test('Un rachat enregistré sans ancien propriétaire annonce le rachat dans les deux formulations', () => {
-  assert.match(courrier('proprietaire_arrivee', 0, {}).corps, /J'ai racheté les parts et je compte investir/);
-  assert.match(courrier('proprietaire_arrivee', 1, {}).corps, /je rachète le club\. À partir d'aujourd'hui/);
+  assert.match(courrier('proprietaire_arrivee', 0, {}).corps, /J’ai racheté les parts et je compte investir/);
+  assert.match(courrier('proprietaire_arrivee', 1, {}).corps, /je rachète le club\. À partir d’aujourd’hui/);
 });
 
 test('Une amende EQP enregistrée sans moyenne explique la sanction dans les deux formulations', () => {
   const faits = { ligue: 'la Premiership', objectif: 15, feuilles: 26, montant: '50 000 €' };
   const saison = courrier('quota_amende', 0, faits).corps;
   const bilan = courrier('quota_amende', 1, faits).corps;
-  assert.match(saison, /Sur la saison de l’Élite anglaise, le quota de joueurs sélectionnables pour l'Angleterre n'a pas été atteint\. La ligue nous inflige une amende de 50 000 €/);
-  assert.match(bilan, /Le quota EQP de l’Élite anglaise n'a pas été atteint sur 26 journées\. Amende : 50 000 €/);
-  assert.match(courrier('quota_amende', 1, { ...faits, feuilles: undefined }).corps, /Le quota EQP de l’Élite anglaise n'a pas été atteint\. Amende : 50 000 €/);
+  assert.match(saison, /Sur la saison de l’Élite anglaise, le quota de joueurs sélectionnables pour l’Angleterre n’a pas été atteint\. La ligue nous inflige une amende de 50 000 €/);
+  assert.match(bilan, /Le quota EQP de l’Élite anglaise n’a pas été atteint sur 26 journées\. Amende : 50 000 €/);
+  assert.match(courrier('quota_amende', 1, { ...faits, feuilles: undefined }).corps, /Le quota EQP de l’Élite anglaise n’a pas été atteint\. Amende : 50 000 €/);
   for (const [moyenne, joueurs] of [[0, 'joueur sélectionnable'], ['1,5', 'joueur sélectionnable'], ['2,5', 'joueurs sélectionnables']]) {
     const avecMoyenne = { ...faits, moyenne };
-    assert.ok(courrier('quota_amende', 0, avecMoyenne).corps.includes(`ont compté ${moyenne} ${joueurs} pour l'Angleterre`));
+    assert.ok(courrier('quota_amende', 0, avecMoyenne).corps.includes(`ont compté ${moyenne} ${joueurs} pour l’Angleterre`));
     assert.ok(courrier('quota_amende', 1, avecMoyenne).corps.includes(`La moyenne de ${moyenne} EQP par feuille`));
   }
 });
@@ -187,7 +187,7 @@ test('Les anciens courriers accordent leurs décomptes au rendu', () => {
     ['temps_de_jeu', 1, { minutes: 0 }, /0 minute depuis la reprise/],
     ['entraineur_avants', 0, { melees: 1, melees_total: 4, touches: 2, touches_total: 7 }, /1 mêlée gagnée sur 4, 2 touches sur 7/],
     ['rapport_centre', 0, { n: 1, liste: 'Alex' }, /1 jeune entre[^\n]*\n\nLe plus prometteur : Alex\. Il s’entraîne bien et commence/],
-    ['rapport_centre', 1, { n: 2 }, /2 jeunes à l'entraînement/],
+    ['rapport_centre', 1, { n: 2 }, /2 jeunes à l’entraînement/],
     ['ds_staff', 0, { resume: 'Note.\n\n1 signature n’ont pas pu se faire, faute de moyens.' }, /1 signature n’a pas pu se faire/],
     ['pret_actionnaire', 1, { saisons: 1 }, /pendant 1 saison\./],
     ['quota_amende', 0, { moyenne: '1,5' }, /1,5 joueur sélectionnable/],
@@ -252,5 +252,5 @@ test('La Réception reprend les noms du pack sans changer les courriers sauvegar
   assert.equal(mails.find(mail => mail.id === doublon.id).sujet, 'Doublon face à Sporting (s) : 1 international manque');
   const amende = mails.find(mail => mail.id === quota.id);
   assert.equal(amende.status, 'classe');
-  assert.ok(amende.corps.includes(`Le quota EQP de la ${nomLigue} n'a pas été atteint sur 26 journées`), amende.corps);
+  assert.ok(amende.corps.includes(`Le quota EQP de la ${nomLigue} n’a pas été atteint sur 26 journées`), amende.corps);
 });

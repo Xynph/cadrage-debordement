@@ -23,7 +23,7 @@ try {
   assert.deepEqual(bilan().ouvertes[id], [3, 3]);
 
   model = jeu.call('club_mail_reply', { id: mail.id, choice: 'repos' });
-  assert.match(model.meta.clubMailReply.resultat, /une semaine d'arrêt de plus/);
+  assert.match(model.meta.clubMailReply.resultat, /une semaine d’arrêt de plus/);
   const verifier = modele => {
     assert.equal(bulletin(modele).status, 'repondu');
     assert.equal(bulletin(modele).choice, 'repos');

@@ -47,6 +47,10 @@ const RELATIONS := AgentJoueur.RELATIONS
 const QUESTIONS := {"role": {"texte": "Quel rôle il attend chez nous ?", "icone": "flag", "couleur": Pastilles.VIOLET},
 	"duree": {"texte": "Il signerait pour combien de saisons ?", "icone": "calendar", "couleur": Pastilles.TURQUOISE}}
 
+## Rôle attendu, dit par l'agent.
+const ROLES_ATTENDUS := {"titulaire": "Mon client vient pour être titulaire.", "rotation": "Mon client accepte la rotation, s’il joue souvent.",
+	"espoir": "Mon client vient apprendre et gagner sa place.", "appoint": "Mon client sait qu’il viendrait en appoint."}
+
 static func cran(r: int) -> int:
 	return 0 if r <= -6 else 1 if r <= -2 else 2 if r < 2 else 3 if r < 6 else 4
 
@@ -166,7 +170,7 @@ static func reponse_ton(d: Dictionary) -> String:
 
 static func reponse_question(d: Dictionary, q: String) -> String:
 	if q == "role":
-		return "Mon client se voit %s." % Role.libelle(str(d.attendu)).to_lower() if not str(d.attendu).is_empty() else "Mon client veut jouer, c’est tout."
+		return str(ROLES_ATTENDUS.get(str(d.attendu), "Mon client veut jouer, c’est tout."))
 	var n := clampi(int(d.max), 1, 3)
 	return "Mon client signe pour une saison, pas plus." if n == 1 else "Mon client signerait jusqu’à %d saisons." % n
 

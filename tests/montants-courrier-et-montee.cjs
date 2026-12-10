@@ -13,7 +13,7 @@ test('Monde : le montant relu dans la réponse de l’agent suit son ancienne co
     const [ancienne, offre, consolidee] = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
       const p = S.market[0], key = talkKey(p.id, 'recruit');
       const texte = tonAgentNom(p.id) + ' refuse pour son client et demande ' +
-        (112000).toLocaleString('fr-FR') + ' € par semaine sur 2 saison(s). On peut encore en parler.';
+        (112000).toLocaleString('fr-FR') + ' € par semaine sur 2 saisons. On peut encore en parler.';
       S.economy.talks[key] = { id: p.id, kind: 'recruit', week: S.economy.week, attempts: 1,
         years: 2, salary: 95000, acceptedSalary: 112000, status: 'counter', message: texte,
         end: contractBase() + 1, fee: contractFee(p, 'recruit') };

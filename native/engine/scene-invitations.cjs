@@ -79,8 +79,8 @@ module.exports={
    const outcome=r=>{const i=r.pair.indexOf(S.club);return Math.sign(r.score[i]-r.score[1-i]);};
    const last=outcome(rows.at(-1));let run=0;for(let i=rows.length-1;i>=0&&outcome(rows[i])===last;i--)run++;
    const key=r=>r.fixtureId||[r.phase,r.round,r.week??'',r.pair.join('-'),r.score.join('-')].join(':');
-   if(run>=3&&last!==0)return {topic:last>0?'consolider':'repartir',reason:last>0?'3 victoires consécutives sont enregistrées dans les résultats de l’équipe.':'3 défaites consécutives sont enregistrées dans les résultats de l’équipe.',key:(last>0?'wins:':'losses:')+key(rows[rows.length-run])};
-   if(last>0&&run===1){let n=0;for(let i=rows.length-2;i>=0&&outcome(rows[i])<=0;i--)n++;if(n>=4)return {topic:'rebond',reason:'Une victoire est enregistrée après '+n+' rencontres consécutives sans victoire.',key:'rebound:'+key(rows.at(-1))};}
+   if(run>=3&&last!==0)return {topic:last>0?'consolider':'repartir',reason:last>0?'L’équipe reste sur 3 victoires ou plus : le moment de parler au groupe.':'L’équipe reste sur 3 défaites ou plus : le groupe attend que tu lui parles.',key:(last>0?'wins:':'losses:')+key(rows[rows.length-run])};
+   if(last>0&&run===1){let n=0;for(let i=rows.length-2;i>=0&&outcome(rows[i])<=0;i--)n++;if(n>=4)return {topic:'rebond',reason:'Première victoire après '+n+' matchs sans gagner.',key:'rebound:'+key(rows.at(-1))};}
    return null;
   }
   function observe(command){
@@ -94,25 +94,25 @@ module.exports={
    if(command==='new_career'){
     st=state();const leader=roster().find(p=>p.id===S.v39?.leader)||roster()[0],colleague=staff()[0],prefix='intro:'+S.season+':'+S.club+':';
     const arrivee=typeof accordManager==='function'?accordManager('Le nouveau manager','La nouvelle manager'):'Le nouveau manager';
-    if(leader)add(st,'private_player','intro',leader.id,arrivee+' prend ses fonctions : présenter ta manière de travailler et écouter le joueur.',prefix+'player');
-    if(colleague)add(st,'private_staff','staff_alignment',colleague.id,arrivee+' prend ses fonctions : faire connaissance et accorder le travail du staff.',prefix+'staff');
+    if(leader)add(st,'private_player','intro',leader.id,arrivee+' prend ses fonctions : le joueur veut connaître ta façon de travailler.',prefix+'player');
+    if(colleague)add(st,'private_staff','staff_alignment',colleague.id,arrivee+' prend ses fonctions : faites connaissance et répartissez le travail du staff.',prefix+'staff');
     return;
    }
    // Do not create a namespace while inspecting or importing an old save; the next
    // actual management action can create a factual invitation.
    const unseen=(topic,p)=>!st?.seen.includes(topic+':'+S.season+':'+S.club+':'+p.id);
    const candidate=roster().find(p=>Number.isFinite(p.satisfaction?.score)&&p.satisfaction.score<=40&&unseen('role',p));
-   if(candidate){st=state();add(st,'private_player','role',candidate.id,'La satisfaction enregistrée du joueur est de '+candidate.satisfaction.score+'/100 : faire le point sur son rôle.','role:'+S.season+':'+S.club+':'+candidate.id);}
-   else if(S.round>=20){const p=roster().find(p=>p.contractEnd===S.season&&unseen('contract',p));if(p){st=state();add(st,'private_player','contract',p.id,'Le contrat actuel du joueur se termine à la fin de la saison '+(typeof libelleSaison==='function'?libelleSaison:String)(S.season)+'. Un entretien ne vaut pas prolongation.','contract:'+S.season+':'+S.club+':'+p.id);}}
+   if(candidate){st=state();add(st,'private_player','role',candidate.id,'Le joueur n’est pas content (satisfaction '+candidate.satisfaction.score+'/100) : il veut parler de son rôle.','role:'+S.season+':'+S.club+':'+candidate.id);}
+   else if(S.round>=20){const p=roster().find(p=>p.contractEnd===S.season&&unseen('contract',p));if(p){st=state();add(st,'private_player','contract',p.id,'Son contrat se termine à la fin de la saison '+(typeof libelleSaison==='function'?libelleSaison:String)(S.season)+' : il veut savoir ce que tu prévois.','contract:'+S.season+':'+S.club+':'+p.id);}}
    else {
     const games=(S.history||[]).filter(r=>r.pair?.includes(S.club)&&Array.isArray(r.score)&&(!r.season||r.season===S.season)).length;
     const p=games>=4&&roster().find(p=>integer(p.dev?.minutes,0,59)&&!p.injury&&unseen('playtime',p));
-    if(p){st=state();add(st,'private_player','playtime',p.id,p.dev.minutes+' minute(s) de jeu sont enregistrées cette saison après '+games+' rencontres de l’équipe. Discuter des possibilités sans garantir une place.','playtime:'+S.season+':'+S.club+':'+p.id);}
+    if(p){st=state();add(st,'private_player','playtime',p.id,'Seulement '+p.dev.minutes+' minute'+(p.dev.minutes>1?'s':'')+' de jeu cette saison en '+games+' matchs : il attend une explication.','playtime:'+S.season+':'+S.club+':'+p.id);}
    }
    const measured=roster().filter(p=>Number.isFinite(p.condition));
    if(measured.length===roster().length&&measured.length&&measured.reduce((n,p)=>n+p.condition,0)/measured.length<65){
     const colleague=staff().find(p=>/fitness|physiq|prépar|prepar/i.test(p.role))||staff()[0];
-    if(colleague){st=state();add(st,'private_staff','load',colleague.id,'La condition moyenne mesurée du groupe est de '+Math.round(measured.reduce((n,p)=>n+p.condition,0)/measured.length)+'/100. Faire le point sur la préparation avant de régler la séance.','load:'+S.season+':'+S.club+':'+Math.floor(S.economy.week/3));}
+    if(colleague){st=state();add(st,'private_staff','load',colleague.id,'Le groupe est fatigué (condition moyenne '+Math.round(measured.reduce((n,p)=>n+p.condition,0)/measured.length)+'/100) : à voir avant de régler la séance.','load:'+S.season+':'+S.club+':'+Math.floor(S.economy.week/3));}
    }
    const trigger=resultTrigger();
    if(trigger&&(!st?.lastTeamDecision||st.lastTeamDecision.club!==S.club||st.lastTeamDecision.season!==S.season||S.economy.week-st.lastTeamDecision.week>=3)){
@@ -141,13 +141,13 @@ module.exports={
      if(e.kind==='private_player'){
       const relationships=nativeSystems.domain('relationships');check(!!relationships,'suivi des relations absent');
       relationships.execute('relationship_conversation',{context:context(),playerId:e.participantId,choice:relationshipChoice(choice)});
-      effect='relationship';nextStep='relationships';summary='Entretien enregistré par le suivi des relations. Aucune promesse de contrat ou de temps de jeu n’a été créée.';
+      effect='relationship';nextStep='relationships';summary='Entretien tenu. Tu n’as rien promis sur son contrat ni sur son temps de jeu.';
      }else if(e.kind==='private_staff'){
-      effect='staff_receipt';nextStep=e.topic==='load'?'training':'staff';summary='Ta réponse est consignée. Reprends les responsabilités du staff ou les réglages de préparation pour appliquer la suite du travail.';
+      effect='staff_receipt';nextStep=e.topic==='load'?'training':'staff';summary=e.topic==='load'?'C’est noté. Passe à l’entraînement pour régler la séance.':'C’est noté. La répartition des tâches se règle avec le staff.';
      }else{
       const available=typeof v39Active==='function'?v39Active():!!S.v39;
-      if(available&&typeof v39TeamTalk==='function'){check(v39TeamTalk(teamChoice(choice))===true,'réunion déjà utilisée cette semaine');effect='team_talk';summary='Réunion enregistrée par la vie du groupe ; ses effets habituels sont appliqués une seule fois.';}
-      else{effect='team_receipt';summary='La déclaration au groupe est consignée. Le suivi de cohésion est inactif : poursuis dans la préparation collective.';}
+      if(available&&typeof v39TeamTalk==='function'){check(v39TeamTalk(teamChoice(choice))===true,'réunion déjà utilisée cette semaine');effect='team_talk';summary='Réunion tenue : le groupe a entendu ton message.';}
+      else{effect='team_receipt';summary='Réunion tenue. La suite se joue à l’entraînement.';}
       nextStep='preparation';st.lastTeamDecision=context();
      }
      e.decision={id:e.id+':reply',choiceId:choice.id,...context(),effect,nextStep,summary};

@@ -19,6 +19,8 @@
 //    tendances (▲▲ … ▼▼). Le caractère est découvert (mot affiché) après 2 conversations avec le joueur.
 //  - Variantes : 1 à n formulations par moment, filtrées par caractère et intensité, jamais une formulation dite
 //    récemment à ce joueur (mémoire des 8 dernières).
+// Répliques (10/12/2026) : chaque phrase du manager a ses propres réponses (`reponses` bien / neutre / mal), le moment de
+// suite ne donne que les phrases et le geste. Les mots de la fin suivent le bilan cumulé (celui des flèches), pas le dernier tour.
 // Sauvegarde (créée à la première conversation seulement : une carrière qui n'en ouvre aucune reste identique) :
 // S.conversations = {version:1, courante:C|null, historique:[H] (60 au plus), connus:{idJoueur:n}, dits:{idJoueur:[clé]}}.
 // Commandes : conversation_ouvrir {context, playerId, sujet[, courrier]}, conversation_dire {context, id, phrase}.
@@ -32,7 +34,7 @@
 // (cadre_rdv : « Le recevoir tout de suite », promesse_rompue : « S'expliquer en tête à tête ») avec ses effets habituels.
 // Le fil (10/12/2026, proposition A choisie par Léo) : l'entretien individuel demandé par la Réception (prise de fonctions, rôle,
 // temps de jeu, contrat, moral : invitations private_player de scene-invitations.cjs) se tient ici, champ `invitation`, sujet de
-// « Discuter », même après une discussion de la semaine ; à la fin son reçu est consigné sans rejouer d'effet. La vue donne
+// « Discuter », même après une discussion de la semaine ; `invitations` de la banque donne l'ouverture propre au motif ; à la fin son reçu est consigné sans rejouer d'effet. La vue donne
 // l'accord et la patience (jauges), la promesse et son suivi (matchs joués sur trois), et le moral du groupe réellement bougé.
 const DATA=require('./conversations-repliques.json');
 const files=Object.freeze([]),commands=Object.freeze(['conversation_ouvrir','conversation_dire']);
@@ -143,7 +145,8 @@ function factory(donnees){
  function variables(p,s){
   const v={};
   const t=typeof roleContratTempsJeu==='function'?roleContratTempsJeu(p):null;
-  if(t&&Number.isInteger(t.juges)&&t.juges>0){v.minutes=String(t.moyenne);v.matchs=String(t.juges);}
+  // Moyenne nulle ou d'une minute : la formulation à chiffre est écartée (« 1 minutes »).
+  if(t&&Number.isInteger(t.juges)&&t.juges>0){if(t.moyenne>=2)v.minutes=String(t.moyenne);v.matchs=String(t.juges);}
   const rivaux=effectif(s).filter(x=>x&&x.id!==p.id&&x.pos===p.pos&&!(Number(x.injury)>0)&&Number.isFinite(x.rating)&&x.rating>(p.rating||0));
   rivaux.sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:1));
   if(rivaux[0]&&texte(rivaux[0].name,80))v.concurrent=rivaux[0].name;
@@ -156,10 +159,12 @@ function factory(donnees){
  function choisir(liste,cleBase,trait,degre,vars,deja,cle){
   const ok=liste.map((x,i)=>({x,i})).filter(({x})=>complet(x.t,vars));
   const car=ok.filter(({x})=>x.car&&[].concat(x.car).includes(trait)),gen=ok.filter(({x})=>!x.car);
-  let pool=car.length?car:gen;if(!pool.length)pool=ok;
+  // Les formulations du caractère d'abord ; toutes déjà dites : une générique encore neuve plutôt qu'une redite.
+  const frais=l=>l.some(({i})=>!deja.includes(cleBase+'#'+i));
+  let pool=frais(car)?car:frais(gen)?gen:car.length?car:gen;if(!pool.length)pool=ok;
+  const neufs=pool.filter(({i})=>!deja.includes(cleBase+'#'+i));if(neufs.length)pool=neufs;
   const extreme=degre==='tres_bien'||degre==='tres_mal';
   const fort=pool.filter(({x})=>!!x.fort===extreme);if(fort.length)pool=fort;
-  const neufs=pool.filter(({i})=>!deja.includes(cleBase+'#'+i));if(neufs.length)pool=neufs;
   if(!pool.length)return null;
   const c=pool[hache(cle)%pool.length];
   return {i:c.i,cle:cleBase+'#'+c.i,t:remplir(c.x.t,vars)};
@@ -197,13 +202,21 @@ function factory(donnees){
   if(s.satisfactionVersion!==1||s.live||s.phase!=='league'||s.round>23||Object.keys(s.economy?.talks||{}).length)return false;
   return !!p&&!(Number(p.injury)>0)&&!p.satisfaction?.promise;
  }
- // Phrases proposées au manager dans le moment courant (3 au plus ; à partir du 2e échange, une conclusion au moins).
+ // Une promesse n'est proposée que si elle a un sens : joueur disponible (ni suspendu ni absent) et pas déjà à ce temps de jeu.
+ function promesseUtile(p,cible){
+  if(Number(p?.suspension)>0||(typeof clubMatchAbsence==='function'&&clubMatchAbsence(p)))return false;
+  const t=typeof roleContratTempsJeu==='function'?roleContratTempsJeu(p):null;
+  return !(t&&t.juges>=3&&t.moyenne>=PROMISE_MINUTES[cible]/MATCHS_PROMESSE);
+ }
+ // Phrases proposées au manager dans le moment courant (3 au plus, jamais une déjà dite ; à partir du 2e échange, une conclusion au moins).
  function options(c,p,s){
   if(!c||c.fin)return [];
   const m=moment(c.moment);if(!m)return [];
-  const vars=variables(p,s);
-  let l=m.choix.filter(id=>{const ph=phrase(id);return ph&&complet(ph.texte,vars)&&(!ph.promesse||promessePossible(p,s,ph.promesse));});
+  const vars=variables(p,s),blesse=Number(p?.injury)>0;
+  // Un blessé (courrier reçu après sa blessure) n'est jamais renvoyé à l'entraînement.
+  let l=m.choix.filter(id=>{const ph=phrase(id);return ph&&complet(ph.texte,vars)&&!c.tours.some(t=>t.p===id)&&!(blesse&&ph.terrain)&&(!ph.promesse||(promessePossible(p,s,ph.promesse)&&promesseUtile(p,ph.promesse)));});
   const fins=l.filter(id=>phrase(id).fin);
+  if(blesse&&c.tours.length>=1&&!fins.length&&phrase('tj.conclure_porte')){fins.push('tj.conclure_porte');l.push('tj.conclure_porte');}
   l=l.slice(0,3);
   if(c.tours.length>=1&&!l.some(id=>phrase(id).fin)&&fins.length)l[Math.min(l.length,3)-1]=fins[0];
   return l.map(id=>({id,texte:remplir(phrase(id).texte,vars),nature:phrase(id).nature,...(phrase(id).promesse?{promesse:true}:{})}));
@@ -248,7 +261,10 @@ function factory(donnees){
   // L'invitation de la Réception est un rendez-vous à part : elle se tient même après une discussion de la semaine.
   if(!invite&&(faiteCetteSemaine(etat(s,false),id,s)||(rdv&&rdv.season===s.season&&rdv.week===semaine(s))))throw Error('Conversation : déjà tenue cette semaine.');
   if(Object.keys(s.economy?.talks||{}).length)throw Error('Conversation : indisponible pendant une négociation.');
-  const su2=sujet(p.sujet),debut=mail&&moment(su2.courrier?.[mail.type])?su2.courrier[mail.type]:su2.ouverture,m=moment(debut);
+  // Ouverture : celle du courrier (il a écrit), sinon celle du motif de l'invitation, sinon celle du sujet.
+  const motif=invite&&BANQUE.invitations&&Object.hasOwn(BANQUE.invitations,invite.topic)?BANQUE.invitations[invite.topic]:null;
+  const propre=motif&&motif.sujets.includes(p.sujet)&&(invite.topic!=='contract'||pj.contractEnd===s.season)&&moment(motif.moment)?motif.moment:'';
+  const su2=sujet(p.sujet),debut=mail&&moment(su2.courrier?.[mail.type])?su2.courrier[mail.type]:propre||su2.ouverture,m=moment(debut);
   if(!m)throw Error('Conversation : sujet indisponible pour ce joueur.');
   const trait=traitDe(pj),cle=graine(s)+':'+s.season+':'+semaine(s)+':'+id+':conv:0',vars=variables(pj,s);
   const dit=choisir(m.dit,debut,trait,'neutre',vars,etat(s,false).dits[id]||[],cle);
@@ -267,7 +283,8 @@ function factory(donnees){
  function clore(s,e,issue){
   const c=e.courante;c.fin=issue;c.moment='';
   const pj=joueur(s,c.playerId);
-  if(issue!=='interrompue'&&typeof CDDiscussionJoueur!=='undefined'){const avant=s.morale;s.morale=borne(s.morale+CDDiscussionJoueur.moralGroupe(c.rang,c.effet),25,98);if(Number.isFinite(avant)&&Number.isFinite(s.morale)&&s.morale!==avant)c.moral=Math.sign(s.morale-avant);}
+  // La flèche « Moral » ne montre que ce que l'entretien a fait bouger (pas le seul écrêtage d'un moral déjà au-delà de 98).
+  if(issue!=='interrompue'&&typeof CDDiscussionJoueur!=='undefined'){const avant=s.morale,delta=CDDiscussionJoueur.moralGroupe(c.rang,c.effet);s.morale=borne(s.morale+delta,25,98);if(delta&&Math.sign(s.morale-avant)===Math.sign(delta))c.moral=Math.sign(delta);}
   e.connus[c.playerId]=(e.connus[c.playerId]||0)+1;
   const ids=Object.keys(e.connus);if(ids.length>MAX_JOUEURS)for(const k of ids.slice(0,ids.length-MAX_JOUEURS))delete e.connus[k];
   e.historique.unshift({id:c.id,playerId:c.playerId,sujet:c.sujet,season:c.season,week:c.week,chemin:c.tours.map(t=>t.p),
@@ -295,15 +312,19 @@ function factory(donnees){
   if(st&&Number.isFinite(st.score))st.score=borne(Math.round(st.score+tot-c.effet),20,95);
   c.effet=tot;
   c.patience-=d==='tres_mal'?2:d==='mal'?1:0;
-  const su=sujet(c.sujet);let issue='',m=null,base,liste;
-  if(ph.fin){issue='conclue';base=c.sujet+'.fin.'+d;liste=su.fins[d];}
-  else if(c.patience<=0){issue='rupture';base=c.sujet+'.rupture';liste=su.rupture;}
-  else{const suite=ph.suite[bucket(d)];m=moment(suite);base=suite;liste=m.dit;if(m.final)issue='close';}
-  const rep=choisir(liste,base,c.trait,d,vars,deja,cle);
-  c.tours.push({p:p.phrase,r,t:rep.t,g:m?geste(m,cle):''});
+  const su=sujet(c.sujet),bilan=degreDe(tot),b=bucket(d);let issue='',suite='',m=null,base,liste,ton=d;
+  const conclusion=()=>{base='limite.'+bilan;liste=BANQUE.fin_limite[bilan];ton=bilan;};
+  if(ph.fin){issue='conclue';ton=bilan;
+   // À la Réception, c'est lui qui est venu : la fin commune, pas celle d'un sujet où tu l'as fait venir.
+   if(c.invitation)conclusion();else{base=c.sujet+'.fin.'+bilan;liste=su.fins[bilan];}}
+  else if(c.patience<=0){issue='rupture';if(tot>0){base='rupture.calme';liste=BANQUE.rupture_calme;}else{base=c.sujet+'.rupture';liste=su.rupture;}}
+  else{suite=ph.suite[b];m=moment(suite);base=p.phrase+'.'+b;liste=ph.reponses[b];if(m.final)issue='close';
+   // Dernier mot : plafond d'échanges, ou réplique finale qui contredirait le bilan.
+   if(i+1>=MAX_TOURS||(m.final&&((b==='bien'&&tot<0)||(b==='mal'&&tot>0)||(b==='neutre'&&Math.abs(tot)>=3)))){issue=issue||'limite';conclusion();}}
+  const rep=choisir(liste,base,c.trait,ton,vars,deja,cle);
+  c.tours.push({p:p.phrase,r,t:rep.t,g:m&&base===p.phrase+'.'+b?geste(m,cle):''});
   noterDit(e,c.playerId,rep.cle);
-  if(!issue&&m)c.moment=base;
-  if(!issue&&c.tours.length>=MAX_TOURS)issue='limite';
+  if(!issue)c.moment=suite;
   if(issue)clore(s,e,issue);
  }
  // --- Vue (rien de chiffré) ----------------------------------------------------------------------------------------
@@ -311,7 +332,7 @@ function factory(donnees){
   const pj=joueur(s,c.playerId),vars=pj?variables(pj,s):{};
   const fil=[{qui:'lui',texte:c.ouverture.t,...(c.ouverture.g?{geste:c.ouverture.g}:{})}];
   for(const t of c.tours){const ph=phrase(t.p);
-   fil.push({qui:'toi',id:t.p,texte:ph?remplir(ph.texte,vars):'',nature:ph?.nature||'',...(ph?.promesse?{promesse:true}:{})});
+   fil.push({qui:'toi',id:t.p,texte:ph?remplir(ph.texte,{concurrent:'Ton concurrent',...vars}):'',nature:ph?.nature||'',...(ph?.promesse?{promesse:true}:{})});
    fil.push({qui:'lui',texte:t.t,...(t.g?{geste:t.g}:{})});}
   const avant=palier(c.avant),apres=borne(avant+(c.effet>=3?2:c.effet>0?1:c.effet<=-3?-2:c.effet<0?-1:0),0,5);
   const topic=c.invitation?s.sceneInvitations?.invitations?.find(x=>x&&x.id===c.invitation)?.topic:'';
@@ -393,15 +414,18 @@ function verifierBanque(d=DATA){
   for(const [type,mo] of Object.entries(s.courrier||{}))if(!d.moments[mo]||d.moments[mo].final)err.push(id+' : ouverture du courrier '+type);
   for(const g of degres)liste(s.fins?.[g],id+'.fin.'+g);liste(s.rupture,id+'.rupture');
  }
+ for(const [motif,x] of Object.entries(d.invitations||{}))if(!d.moments[x?.moment]||d.moments[x.moment].final||!Array.isArray(x.sujets)||!x.sujets.every(k=>d.sujets[k]))err.push(motif+' : ouverture de l’invitation');
+ const ouvertures=new Set([...Object.values(d.sujets||{}).flatMap(s=>[s.ouverture,...Object.values(s.courrier||{})]),...Object.values(d.invitations||{}).map(x=>x?.moment)]);
+ for(const g of degres)liste(d.fin_limite?.[g],'fin_limite.'+g);liste(d.rupture_calme,'rupture_calme');
  for(const [id,m] of Object.entries(d.moments||{})){
-  liste(m.dit,id);
+  if(ouvertures.has(id))liste(m.dit,id);
   if(!m.final&&(!Array.isArray(m.choix)||m.choix.length<2))err.push(id+' : moins de 2 phrases');
   for(const p of m.choix||[])if(!d.phrases[p])err.push(id+' : phrase absente '+p);
  }
  for(const [id,p] of Object.entries(d.phrases||{})){
   if(!natures.includes(p.nature))err.push(id+' : nature');
   if(typeof p.texte!=='string'||p.texte.length<4||p.texte.length>140||/'/.test(p.texte))err.push(id+' : texte');
-  if(p.fin!==true)for(const b of ['bien','neutre','mal'])if(!d.moments[p.suite?.[b]])err.push(id+' : suite '+b);
+  if(p.fin!==true)for(const b of ['bien','neutre','mal']){if(!d.moments[p.suite?.[b]])err.push(id+' : suite '+b);liste(p.reponses?.[b],id+'.'+b);}
   if(p.promesse!==undefined&&!['rotation','regulier','titulaire'].includes(p.promesse))err.push(id+' : promesse');
  }
  return err;

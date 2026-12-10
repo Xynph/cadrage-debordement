@@ -5,8 +5,8 @@ const ctx=vm.createContext({libelleSaison:require('../dist/season-label.js').lib
 const run=s=>vm.runInContext(s,ctx),read=s=>JSON.parse(run('JSON.stringify('+s+')'));
 for(const f of press.files)run(fs.readFileSync(path.join(__dirname,'../dist',f),'utf8'));
 run(`S={season:2,round:5,club:0,morale:65,trust:65,live:null,clubs:Array.from({length:30},(_,id)=>({id,name:'Club '+id,players:[]})),history:[],franceMode:{version:1,week:5,leagues:{elite:{members:[0]},accession:{members:[29]}}}};const p=(${press.factory.toString()})();`);
-const original=read('p.project()'),question=original.conference.questions[0];
-const source={id:bank.questions.find(q=>q.theme===question.theme&&q.id!==question.id).id,season:2,week:1,club:0,answerId:'r4',questionText:'Quel projet pour le groupe ?',answerText:'Nous avançons avec méthode, même sous la pluie à Béziers — sans promesse de victoire.',journalist:{id:question.journalist.id,name:question.journalist.name,outlet:question.journalist.outlet}};
+const original=read('p.project()'),question=original.conference.questions.find(q=>!['avant_match','phase_finale','victoire','defaite','derby'].includes(q.theme));
+const source={id:bank.questions.find(q=>q.id.slice(0,q.id.lastIndexOf('-'))===question.id.slice(0,question.id.lastIndexOf('-'))&&q.id!==question.id).id,season:2,week:1,club:0,answerId:'r4',questionText:'Quel projet pour le groupe ?',answerText:'Nous avançons avec méthode, même sous la pluie à Béziers — sans promesse de victoire.',journalist:{id:question.journalist.id,name:question.journalist.name,outlet:question.journalist.outlet}};
 ctx.archive=source;run('S.pressConference={version:1,history:[JSON.parse(JSON.stringify(archive))]};p.validate(S)');
 const saved=run('JSON.stringify(S)'),projected=read('p.project()'),follow=projected.conference.questions.find(q=>q.id===question.id);
 assert.ok(follow.followUp,'Le journaliste relance sa déclaration réellement archivée');
@@ -18,6 +18,7 @@ for(const alteration of ['S.pressConference.history[0].club=29','S.pressConferen
  run('S='+saved);run(alteration);assert.ok(read('p.project().conference.questions').every(q=>!q.followUp),'Pas de fausse mémoire : '+alteration);
 }
 run('S='+saved);ctx.unrelated=bank.questions.find(q=>q.theme!==question.theme).id;run('S.pressConference.history[0].id=unrelated');assert.ok(!read('p.project().conference.questions').find(q=>q.id===question.id).followUp,'La déclaration rappelée doit concerner le thème de cette question');
+run('S='+saved);ctx.unrelated=bank.questions.find(q=>q.theme===question.theme&&q.id.slice(0,q.id.lastIndexOf('-'))!==question.id.slice(0,question.id.lastIndexOf('-'))).id;run('S.pressConference.history[0].id=unrelated');assert.ok(!read('p.project().conference.questions').find(q=>q.id===question.id).followUp,'Un autre sujet du même thème ne relance pas');
 run('S='+saved);ctx.payload={context:projected.context,answers:projected.conference.questions.map(q=>({questionId:q.id,answerId:'r1'}))};run("p.execute('press_conference',payload);p.validate(S)");
 const executed=read('S.pressConference.history').find(h=>h.id===question.id&&h.week===5);
 assert.equal(executed.questionText,follow.question,'Texte réellement présenté conservé, pas la question de base');
