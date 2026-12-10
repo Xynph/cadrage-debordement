@@ -2070,6 +2070,8 @@ function createBridge(options={}){
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('roleContrat').observe();");
      // Clause libératoire payée par un club géré (clauses-contrat.cjs) : période des mutations, une semaine tirée, rare.
      if(advancesCareer)run("nativeSystems.domain('clausesContrat').observe();");
+     // Recrue arrivée à date différée après une négociation donnant-donnant (nego-donnant.cjs) : ses clauses sont posées.
+     if(advancesCareer)run("if(S&&S.negoDonnant)nativeSystems.domain('negoDonnant').observe();");
      // Dernier jour des transferts (dernier-jour-mutations.cjs) : offres et rumeurs du dernier jour, clôture le lendemain ;
      // avant le courrier qui l'annonce. Sans le marqueur de création : rien.
      if(advancesCareer)run("if(typeof djObserver==='function')djObserver();");

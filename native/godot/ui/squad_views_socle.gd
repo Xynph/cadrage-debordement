@@ -158,7 +158,9 @@ static func contract(app:Control,p:Dictionary,recruiting:bool) -> void:
 			retour = {"kind":"fiche", "fiche":(fiche as Dictionary).duplicate(true)}
 		T.approcher(app, str(p.get("id","")), retour)
 		return
-	# Prolongation : la fenêtre de négociation (inchangée).
+	# Prolongation : négociation donnant-donnant (maquette B, 10/12/2026) ; l'ancienne fenêtre reste pour `nego_classique`.
+	var NegoB: Script = load("res://ui/immersive08/nego_donnant.gd")
+	if NegoB.disponible(app) and NegoB.ouvrir(app, str(p.get("id","")), "renew"): return
 	preload("res://ui/contract_negotiation.gd").open(app,p,recruiting)
 
 static func _context_text(parent:Node,text:String,id:String="") -> Label:

@@ -160,6 +160,14 @@ static func primes(card: Panel, app: Control, player: Dictionary, largeur: float
 	if clause is Dictionary and (clause.get("montant") is int or clause.get("montant") is float):
 		ligne_clause = lignes.size() - 1
 		lignes.insert(ligne_clause, ["Clause de départ" if bool(clause.get("depart", false)) else "Clause libératoire", G.euros(clause.montant), Pieces.ORANGE, ""])
+	# Clauses négociées « donnant-donnant » (moteur : squad[].avantagesContrat) : logement, primes, hausse, départ si relégation.
+	var av: Variant = player.get("avantagesContrat")
+	if av is Dictionary and not (av as Dictionary).is_empty():
+		var NegoB: Script = load("res://ui/immersive08/nego_donnant.gd")
+		var mots: Array = []
+		for k: String in ["logement", "primeMatch", "primeSelection", "hausse", "departDescente"]:
+			if av.has(k): mots.append(NegoB.jeton(k, av[k]) + ("" if k in ["hausse", "departDescente"] else " " + NegoB.valeur(k, av[k])))
+		lignes.append(["Clauses", " · ".join(mots), Pieces.BLEU, "avantages"])
 	# Une ligne de plus : même cadre, lignes un peu plus serrées.
 	var p := pas * 6.0 / lignes.size() if lignes.size() > 6 else pas
 	for i in lignes.size():
@@ -168,6 +176,7 @@ static func primes(card: Panel, app: Control, player: Dictionary, largeur: float
 		if l[3] == "prolonger" and _prolongation_disponible(app, player): action = func(): _prolonger(app, player)
 		elif l[3] == "temps": action = func(): _ouvrir_historique(app)
 		var id := "TempsJeuClause" if i == ligne_clause else "TempsJeuPrime" + str(i if ligne_clause < 0 or i < ligne_clause else i - 1)
+		if l[3] == "avantages": id = "TempsJeuAvantages"
 		_ligne(card, i, y0 + i * p, p, largeur, l[0], l[1], l[2], id, action, 24 if p >= 50 else 21)
 
 # --- Temps de jeu : rôle, 10 pastilles, liste des matchs, satisfaction -----------------------------------------------

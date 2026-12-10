@@ -30,6 +30,7 @@ function bootstrap(){
  ${domains.pretsPros.prelude}
  ${domains.imprevus.prelude}
  ${domains.affairesTransferts.prelude}
+ ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
  ${domains.conversationsGroupe.prelude}
@@ -235,6 +236,8 @@ domains.imprevus=require('./imprevus-carriere.cjs');
 domains.staffNegociation=require('./staff-negociation.cjs');
 // Joker médical du club du manager (native/engine/joker-medical.cjs), nouvelles carrières seulement.
 domains.jokerMedical=require('./joker-medical.cjs');
+// Négociation salariale « donnant-donnant » (maquette B, 10/12/2026) : prolongations, recrues, joueurs libres (native/engine/nego-donnant.cjs).
+domains.negoDonnant=require('./nego-donnant.cjs');
 const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
 const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.finisseurs.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands,...domains.semaineDoublon.commands,...domains.imprevus.commands,...domains.staffNegociation.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');
@@ -244,4 +247,4 @@ const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands
 if(new Set(commandesPrets).size!==commandesPrets.length)throw Error('Commandes natives de domaine en double.');
 // Liste européenne validée par le manager (native/engine/liste-europe.cjs).
 domains.listeEurope=require('./liste-europe.cjs');
-module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands]),bootstrap};
+module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands]),bootstrap};
