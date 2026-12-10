@@ -410,10 +410,9 @@ static func _entete(app: Control, panneau: Control) -> void:
 	for col: Array in COLONNES:
 		var cle := str(col[0])
 		var x := float(col[2])
-		var fleche := (" ▼" if bool(e.desc) else " ▲") if str(e.tri) == cle else ""
-		var large_mot := Kit.largeur(str(col[1]).to_upper() + fleche, 18)
+		var large_mot := Kit.largeur(str(col[1]).to_upper(), 18)
 		if cle == "fee": x -= large_mot + 4.0
-		var lien := Kit.lien(bande, Rect2(x - 6, maxf(0.0, (42.0 - C.reach(36.0)) / 2.0), large_mot + 16, maxf(36.0, C.reach(36.0))), str(col[1]).to_upper() + fleche, func():
+		var lien := Kit.lien(bande, Rect2(x - 6, maxf(0.0, (42.0 - C.reach(36.0)) / 2.0), large_mot + 16, maxf(36.0, C.reach(36.0))), str(col[1]).to_upper(), func():
 			if str(e.tri) == cle: e.desc = not bool(e.desc)
 			else:
 				e.tri = cle
@@ -421,6 +420,21 @@ static func _entete(app: Control, panneau: Control) -> void:
 			e.limite = PAR_LOT
 			app._render(false), "InterclubTri_" + cle, 18)
 		lien.add_theme_color_override("font_color", Charte.IVOIRE if str(e.tri) == cle else Charte.IVOIRE_3)
+		# Sens du tri sous le titre : à côté, la flèche élargissait « Niv. » jusque sur « Pot. » (10/12/2026).
+		if str(e.tri) == cle:
+			var sens := SensTri.new()
+			sens.name = "InterclubSens"
+			sens.descendant = bool(e.desc)
+			sens.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bande.add_child(sens)
+			D.place(sens, Rect2(x - 6 + (large_mot + 16) / 2.0 - 8, 33, 16, 8))
+
+## Triangle du sens de tri : pointe en bas pour un tri décroissant.
+class SensTri extends Control:
+	var descendant := false
+	func _draw() -> void:
+		var points := PackedVector2Array([Vector2(0, 0), Vector2(size.x, 0), Vector2(size.x / 2.0, size.y)]) if descendant 			else PackedVector2Array([Vector2(size.x / 2.0, 0), Vector2(size.x, size.y), Vector2(0, size.y)])
+		draw_colored_polygon(points, Charte.IVOIRE)
 
 # --- Lignes ---------------------------------------------------------------------------------------------------------------
 
@@ -603,11 +617,13 @@ static func _bande(app: Control, racine: Control, contenu: Control, y: float, cl
 		var somme := G.euros(int(_valeur_tri(p, "fee")))
 		var l_nom := Kit.largeur(nom, 19) + 12.0
 		var l_somme := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(somme, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(22))).x / C.density + 8.0
-		var largeur := 40.0 + l_nom + 6.0 + (l_somme if cle == "hors" else 0.0) + 26.0
+		# Place du (i) que `T.nom` pose après le nom : sans elle, il recouvrait le début du prix (10/12/2026).
+		var l_info := (maxf(14.0, C.px(18)) + 4.0) / C.density + 6.0
+		var largeur := 40.0 + l_nom + l_info + (l_somme if cle == "hors" else 0.0) + 20.0
 		if x + largeur > fin: break
 		Staff.pastille_note(bande, x, 31, _lettre_niveau(app, p), 32)
 		T.nom(app, bande, Rect2(x + 40, 13, l_nom, 36), nom, id, "InterclubBandeNom_" + id.validate_node_name(), 19)
-		if cle == "hors": T.chiffre(bande, x + 46 + l_nom, 41, somme, Pieces.ROUGE, 22, l_somme)
+		if cle == "hors": T.chiffre(bande, x + 40 + l_nom + l_info, 41, somme, Pieces.ROUGE, 22, l_somme)
 		x += largeur
 		montres += 1
 	var reste := liste_section.size() - montres
@@ -661,8 +677,9 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 			style.content_margin_right = 0
 			lien_club.add_theme_stylebox_override(etat_bouton, style)
 		lien_club.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lien_club.add_theme_constant_override("line_spacing", -3)
-		D.place(lien_club, Rect2(416, 0, 216, 58))
+		# Fenêtre étroite : deux lignes restent moins hautes que « Faire une offre ».
+		lien_club.add_theme_constant_override("line_spacing", -5 if C.dense() else -3)
+		D.place(lien_club, Rect2(416, 2, 216, 54))
 	else: lien_club.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	lien_club.add_theme_color_override("font_color", Charte.IVOIRE)
 	T.texte(ligne, 640, 37, G.n(p.get("age", "—")), Charte.IVOIRE, 19, 50)
@@ -688,7 +705,7 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	bouton_suivi.set_meta("suivi", suivi)
 	var offre_large := 224.0 if C.dense() else 216.0
 	x -= 10.0 + offre_large
-	var offre := T.action(ligne, Rect2(x, 2 if C.dense() else 7, offre_large, 54 if C.dense() else 44), "Faire une offre", "InterclubTransfertOffre", func(): T.approcher(app, id, {"kind": "interclub"}), true)
+	var offre := T.action(ligne, Rect2(x, 1 if C.dense() else 7, offre_large, 56 if C.dense() else 44), "Faire une offre", "InterclubTransfertOffre", func(): T.approcher(app, id, {"kind": "interclub"}), true)
 	offre.set_meta("player_id", id)
 	offre.disabled = app.waiting or not offre_possible(app, p)
 	if offre.disabled: offre.modulate.a = .4

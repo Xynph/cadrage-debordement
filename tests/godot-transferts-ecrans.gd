@@ -299,6 +299,8 @@ func offre_depuis_le_dossier() -> void:
 			if lien_nom.begins_with("InterclubClub_"):
 				var police := lien.get_theme_font("font")
 				largeur_lien = police.get_string_size(lien.text, HORIZONTAL_ALIGNMENT_LEFT, -1, lien.get_theme_font_size("font_size")).x if police != null else lien.size.x
+				# Nom long sur deux lignes : rien n'est dessiné au-delà de la boîte du lien.
+				if lien.autowrap_mode != TextServer.AUTOWRAP_OFF: largeur_lien = minf(largeur_lien, lien.size.x)
 			check(principal.size.y > lien.size.y and principal.size.x > largeur_lien, "Marché entre clubs : « Faire une offre » plus grand que le lien discret %s (%s contre %s × %d)" % [lien_nom, str(principal.size), str(lien.size.y), int(largeur_lien)])
 			var plat := lien.get_theme_stylebox("normal") as StyleBoxFlat
 			check(plat == null or plat.border_width_left == 0, "Marché entre clubs : aucun contour sur le lien discret " + lien_nom)

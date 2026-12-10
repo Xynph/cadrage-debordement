@@ -185,6 +185,74 @@ func entetes_separes() -> void:
 		check(debut >= fin_precedente + 4.0, "en-tête %s séparé du précédent (%d < %d)" % [b.text, int(debut), int(fin_precedente + 4.0)])
 		fin_precedente = debut + large * echelle
 
+## En-têtes séparés quelle que soit la colonne triée : sa flèche élargit le titre (vérificateur du lot A, 10/12/2026 :
+## « NIV. ▼ » recouvrait « POT. »).
+func entetes_de_chaque_tri() -> void:
+	var tri := str(Marche.etat(app).tri)
+	var desc := bool(Marche.etat(app).desc)
+	for col: Array in Marche.COLONNES:
+		check(await press("InterclubTri_" + str(col[0])), "en-tête %s cliquable" % col[1])
+		await settle(4)
+		entetes_separes()
+		var sens := node("InterclubSens")
+		var titre := node("InterclubTri_" + str(col[0]))
+		var centre := sens.get_global_rect().get_center().x if sens != null else -1.0
+		check(sens != null and titre != null and absf(centre - titre.get_global_rect().get_center().x) <= 2.0, "sens du tri sous « %s »" % col[1])
+		if str(col[0]) == "niveau": shot("marche-besoins-tri-niveau")
+	Marche.etat(app).tri = tri
+	Marche.etat(app).desc = desc
+	app._render(false)
+	await settle(6)
+
+func _encre(c: Control) -> Rect2:
+	var r := c.get_global_rect()
+	if c is Label:
+		var large := (c as Label).get_theme_font("font").get_string_size((c as Label).text, HORIZONTAL_ALIGNMENT_LEFT, -1, (c as Label).get_theme_font_size("font_size")).x
+		r.size.x = large * c.get_global_transform().get_scale().x
+	return r
+
+## Bande « Hors budget » : chaque prix se lit en entier, rien n'est posé dessus (vérificateur du lot A, 10/12/2026 : le (i)
+## recouvrait le début du prix, 100 000 € se lisait « 00 000 € »).
+func bande_lisible() -> void:
+	var famille := str(Marche.etat(app).famille)
+	var bandes := 0
+	for g: Array in Marche.GROUPES:
+		Marche.etat(app).famille = str(g[1])
+		if Marche.sections(app).hors.is_empty(): continue
+		app._render(false)
+		await settle(6)
+		var bande := node("InterclubBande_hors")
+		if bande == null: continue
+		bandes += 1
+		var pieces: Array = []
+		var coupes: Array = []
+		var prix := 0
+		for c: Node in bande.find_children("*", "", true, false):
+			var est_prix: bool = c is Label and (c as Label).text.contains("€")
+			var est_info := str(c.name).begins_with("CarteJoueurInfo_")
+			var est_nom := str(c.name).begins_with("InterclubBandeNom_")
+			var est_rond: bool = c is Panel and c.get_parent() == bande
+			if not (est_prix or est_info or est_nom or est_rond or str(c.name) == "InterclubDeplier_hors"): continue
+			var piece := c as Control
+			if est_prix:
+				prix += 1
+				if _encre(piece).size.x > piece.get_global_rect().size.x + 1.0: coupes.append((c as Label).text)
+			pieces.append([str(c.get("text")) if est_prix or est_nom else str(c.name), _encre(piece)])
+		var heurts: Array = []
+		for i in pieces.size():
+			for j in range(i + 1, pieces.size()):
+				if (pieces[i][1] as Rect2).grow(-0.5).intersects((pieces[j][1] as Rect2).grow(-0.5)): heurts.append("%s / %s" % [pieces[i][0], pieces[j][0]])
+		check(prix >= 1 and coupes.is_empty(), "%s : prix de la bande entiers (%d, coupés : %s)" % [g[0], prix, coupes])
+		check(heurts.is_empty(), "%s : rien ne se recouvre dans la bande (%d : %s)" % [g[0], heurts.size(), str(heurts.slice(0, 3))])
+		check(pieces.all(func(x: Array) -> bool: return bande.get_global_rect().grow(1.0).encloses(x[1])), "%s : tout tient dans la bande" % g[0])
+		if str(g[1]) == "Troisième":
+			await montrer_section("hors")
+			shot("marche-besoins-bande")
+	check(bandes >= 1, "au moins une bande « Hors budget » relue")
+	Marche.etat(app).famille = famille
+	app._render(false)
+	await settle(6)
+
 func page_sans_defilement(contexte: String) -> void:
 	var defile := app.body_scroll as ScrollContainer
 	if defile != null:
@@ -217,6 +285,8 @@ func hors_budget() -> void:
 		page = node("InterclubMarket").get_meta("page", {})
 	check(int(page.get("hors", 0)) > 0, "au moins un joueur hors budget")
 	check(node("InterclubBande_hors") != null, "hors budget replié en bande")
+	await bande_lisible()
+	await entetes_de_chaque_tri()
 	var hors_ids: Array = Marche.sections(app).hors.map(func(p: Dictionary) -> String: return str(p.id))
 	check(not ids().any(func(i: String) -> bool: return i in hors_ids), "replié : aucune ligne hors budget")
 	check(await press("InterclubDeplier_hors"), "« +N → » déplie le hors budget")
