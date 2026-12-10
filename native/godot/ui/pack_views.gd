@@ -521,11 +521,17 @@ static func _create_with_pack(app: Control, id: String) -> void:
 	if app.waiting:
 		app._refuse_action("Attends la fin du traitement avant de continuer.")
 		return
+	var pages = load("res://ui/immersive08/accueil_pages.gd")
+	var entree = load("res://ui/entry_screens.gd")
+	# Page ouverte depuis une création en cours : on la reprend. Sinon (Paramètres de l'accueil) : carrière neuve, qui
+	# commence par le manager.
+	var reprise: bool = pages.depuis_creation(app) or (app.route == "Packs" and app.pack_manager.return_route == "Création" and entree.creation_en_cours(app))
 	if id == app.pack_manager.selected_id("creation"):
-		var pages = load("res://ui/immersive08/accueil_pages.gd")
 		if pages.depuis_creation(app): pages.fermer(app)
-		else: app._navigate("Création")
+		elif reprise: app._navigate("Création")
+		else: entree.begin_creation(app, true)
 	else:
+		if not reprise: entree.preparer_creation(app, true)
 		app._command("pack_select", {"id":id, "scope":"creation", "mode":app.pack_manager.mode("creation")}, "Création")
 
 static func _inventory(parent: VBoxContainer, pack: Dictionary, playable_clubs: int = -1, serre: bool = false) -> void:
