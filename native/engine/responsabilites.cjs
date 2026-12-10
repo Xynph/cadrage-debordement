@@ -104,7 +104,8 @@ function factory(){
    let focus=developmentFocusRecommendation(p);
    if(qui&&trompe(qui,p.id))focus=options.find(o=>o!==focus)||focus;
    if(!options.includes(focus))continue;
-   ensureSpecialization(p).focus=focus;
+   const spec=ensureSpecialization(p);
+   if(spec.focus!==focus){spec.focus=focus;spec.xp=0;} // comme à la main : pas d'XP reportée
    (d.individuelStaff||(d.individuelStaff={}))[p.id]=focus;
   }
  }

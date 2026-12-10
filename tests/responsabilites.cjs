@@ -6,7 +6,8 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), os = requ
 const { ouvrir, jusquAuMatch, jouerLeMatch, jusquALaSemaineSuivante } = require('./helpers/carriere-monde.cjs');
 const { signerExport } = require('./helpers/signature-export.cjs');
 
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-responsabilites-'));
+const dossiers = [], dossier = prefixe => { const d = fs.mkdtempSync(path.join(os.tmpdir(), prefixe)); dossiers.push(d); return d; };
+const dataDir = dossier('cd-responsabilites-');
 let jeu = ouvrir({ dataDir, journal: true, testVm: true });
 const doc = () => JSON.parse(jeu.call('export').meta.exportText);
 const etat = () => jeu.bridge.vm.run('S');
@@ -136,6 +137,9 @@ try {
   const travauxFaible = travaux();
   assert.notDeepEqual(travauxFaible, travauxStaff, 'un moins bon entraîneur change des travaux');
   assert.equal(travauxFaible[choisi], 'stamina', 'le choix du manager reste');
+  // Comme à la main : un travail qui change repart de zéro.
+  const acquis = lire('Object.fromEntries(S.clubs[29].players.map(p=>[p.id,p.dev?.specialization?.xp??0]))');
+  assert.deepEqual(Object.keys(travauxStaff).filter(id => travauxFaible[id] !== travauxStaff[id] && acquis[id] !== 0), [], 'pas d’expérience reportée sur le nouveau travail');
   r = choisir('individuel', '');
   assert.deepEqual(travaux(), travauxStaff, 'retour au staff : les travaux conseillés');
   // Séances : un moins bon adjoint laisse des semaines moins détaillées.
@@ -194,7 +198,8 @@ try {
   jeu.bridge.close();
 
   // Journal (arrêt imprévu) : les décisions du staff se rejouent à l'identique.
-  const source = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-responsabilites-journal-')), copie = source + '-copie';
+  const source = dossier('cd-responsabilites-journal-'), copie = source + '-copie';
+  dossiers.push(copie);
   const differe = dossier => ouvrir({ dataDir: dossier, journal: true, deferredCommits: true, savePolicy: 'mois', testVm: true });
   jeu = differe(source);
   m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29 }));
@@ -214,4 +219,5 @@ try {
   console.log('Responsabilités confiées au staff : PASS (' + notice.replayed + ' actions rejouées)');
 } finally {
   jeu.bridge.close();
+  for (const d of dossiers) fs.rmSync(d, { recursive: true, force: true });
 }
