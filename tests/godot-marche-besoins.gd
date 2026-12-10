@@ -83,6 +83,8 @@ func run() -> void:
 	await hors_budget()
 	await poste_et_age()
 	await suivre_et_comparer()
+	await recherche_et_club()
+	await clause_hors_budget()
 	await sans_mutations()
 	print("MARCHE_BESOINS ", JSON.stringify({"checks": checks, "failures": failures}))
 	quit(1 if failures.size() > 0 else 0)
@@ -141,23 +143,47 @@ func sections_et_regles() -> void:
 			if etat != null and not bool(pre.get("available", false)) and not (pre.get("signed") is Dictionary) and T.jours_avant(app, pre.get("opens")) > 0:
 				var mot := etat.find_child("*Texte", true, false) as Label
 				check(etat.find_child("*Lien", true, false) == null and mot != null and mot.text.contains(T.date_courte(pre.get("opens"))), "pré-contrat avant l'ouverture : grisé, avec la date (%s)" % (mot.text if mot else "—"))
-		# Rien ne se chevauche sur la ligne.
-		var zones: Array = []
-		for nom: String in ["InterclubNom_" + cle, "InterclubClub_" + cle, "InterclubNiveau_" + cle, "InterclubPotentiel_" + cle, "InterclubIndemnite_" + cle, "InterclubEtat_" + cle, "InterclubSuivre_" + cle, "InterclubComparer_" + cle]:
-			var c := ligne.find_child(nom, true, false) as Control
-			if c == null: continue
-			var r := c.get_global_rect()
-			if c is Label:
-				var encre := minf(r.size.x, (c as Label).get_theme_font("font").get_string_size((c as Label).text, HORIZONTAL_ALIGNMENT_LEFT, -1, (c as Label).get_theme_font_size("font_size")).x)
-				if (c as Label).horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: r.position.x = r.end.x - encre
-				r.size.x = encre
-			check((ligne as Control).get_global_rect().grow(1.0).encloses(r), "%s dans la ligne" % nom)
-			for autre: Array in zones: check(not (autre[1] as Rect2).grow(-1.0).intersects(r.grow(-1.0)), "%s ne chevauche pas %s" % [nom, autre[0]])
-			zones.append([nom, r])
-		if offre != null:
-			for z: Array in zones: check(not (z[1] as Rect2).grow(-1.0).intersects(offre.get_global_rect().grow(-1.0)), "offre ne chevauche pas " + str(z[0]))
+		sans_chevauchement(ligne as Control)
 		vus += 1
 		if vus >= 12: break
+
+## Rien ne se chevauche sur la ligne.
+func sans_chevauchement(ligne: Control, contexte := "") -> void:
+	var cle := str(ligne.get_meta("player_id", "")).validate_node_name()
+	var zones: Array = []
+	for nom: String in ["InterclubNom_" + cle, "InterclubClub_" + cle, "InterclubNiveau_" + cle, "InterclubPotentiel_" + cle, "InterclubIndemnite_" + cle, "InterclubSalaire_" + cle, "InterclubFin_" + cle, "InterclubEtat_" + cle, "InterclubSuivre_" + cle, "InterclubComparer_" + cle]:
+		var c := ligne.find_child(nom, true, false) as Control
+		if c == null: continue
+		var r := c.get_global_rect()
+		if c is Label:
+			var encre := minf(r.size.x, (c as Label).get_theme_font("font").get_string_size((c as Label).text, HORIZONTAL_ALIGNMENT_LEFT, -1, (c as Label).get_theme_font_size("font_size")).x)
+			if (c as Label).horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: r.position.x = r.end.x - encre
+			r.size.x = encre
+		check(ligne.get_global_rect().grow(1.0).encloses(r), "%s%s dans la ligne" % [contexte, nom])
+		for autre: Array in zones: check(not (autre[1] as Rect2).grow(-1.0).intersects(r.grow(-1.0)), "%s%s ne chevauche pas %s" % [contexte, nom, autre[0]])
+		zones.append([nom, r])
+	var offre := ligne.find_child("InterclubTransfertOffre", true, false) as Control
+	if offre != null:
+		for z: Array in zones: check(not (z[1] as Rect2).grow(-1.0).intersects(offre.get_global_rect().grow(-1.0)), "%soffre ne chevauche pas %s" % [contexte, z[0]])
+
+## Les six premières lignes d'une section.
+func section_nette(cle: String) -> void:
+	var ids_section: Array = Marche.sections(app)[cle].slice(0, 6).map(func(p: Dictionary) -> String: return str(p.id))
+	for l: Node in lignes():
+		if str(l.get_meta("player_id", "")) in ids_section: sans_chevauchement(l as Control, cle + " · ")
+
+## En-têtes de colonnes : le texte de l'un ne mord pas sur le suivant.
+func entetes_separes() -> void:
+	var fin_precedente := -INF
+	for col: Array in Marche.COLONNES:
+		var b := node("InterclubTri_" + str(col[0])) as Button
+		if b == null: continue
+		var large := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+		var centre := b.get_global_rect().get_center().x
+		var echelle := b.get_global_transform().get_scale().x
+		var debut := centre - large * echelle / 2.0
+		check(debut >= fin_precedente + 4.0, "en-tête %s séparé du précédent (%d < %d)" % [b.text, int(debut), int(fin_precedente + 4.0)])
+		fin_precedente = debut + large * echelle
 
 func page_sans_defilement(contexte: String) -> void:
 	var defile := app.body_scroll as ScrollContainer
@@ -196,10 +222,24 @@ func hors_budget() -> void:
 	check(await press("InterclubDeplier_hors"), "« +N → » déplie le hors budget")
 	await settle(4)
 	check(ids().any(func(i: String) -> bool: return i in hors_ids), "déplié : lignes hors budget")
+	section_nette("hors")
+	for p: Dictionary in Marche.sections(app).hors.slice(0, 6):
+		if str(p.get("reason", "")).begins_with("Hors budget"):
+			check(node("InterclubEtat_" + str(p.id).validate_node_name()) == null, "hors budget seul : pas de pastille « Indisponible » · " + str(p.name))
+	entetes_separes()
+	await montrer_section("hors")
 	shot("marche-besoins-hors-budget")
 	check(await press("InterclubReplier_hors"), "« Replier » referme le hors budget")
 	await settle(4)
 	check(node("InterclubBande_hors") != null, "hors budget replié de nouveau")
+
+## Captures seulement : la section demandée en haut de la liste.
+func montrer_section(cle: String) -> void:
+	var defile := node("InterclubRows") as ScrollContainer
+	var titre := node("InterclubSection_" + cle)
+	if defile == null or titre == null: return
+	defile.scroll_vertical = int(titre.position.y)
+	await settle(4)
 
 ## Un clic sur un poste le choisit ; le filtre d'âge restreint la liste.
 func poste_et_age() -> void:
@@ -261,17 +301,122 @@ func suivre_et_comparer() -> void:
 	check(not Marche.suivis(app).has(id), "suivi retiré")
 	await press("InterclubFiltreSuivisLien")
 	await settle(4)
-	var autre := str(ids()[0]) if not ids().is_empty() else ""
-	check(await press("InterclubComparer_" + autre.validate_node_name()), "comparer depuis la liste")
+	await comparer_puis_revenir()
+
+## Comparer depuis la liste : le joueur de l'autre club, ses deux actions, et « ← Retour » qui n'est jamais perdu, même
+## cliqué pendant que le moteur répond (la fiche du club vendeur est demandée à l'ouverture).
+func comparer_puis_revenir() -> void:
+	var offrables: Array = ids().filter(func(i: String) -> bool: return bool(Marche.candidat(app, i).get("available", false)))
+	check(not offrables.is_empty(), "une ligne où l'offre est possible")
+	if offrables.is_empty(): return
+	var autre := str(offrables[0])
+	var cle := autre.validate_node_name()
+	var famille := str(Marche.etat(app).famille)
+	check(await press("InterclubComparer_" + cle), "comparer depuis la liste")
 	await settle(8)
+	await wait_engine()
 	check(app.route == "Comparateur", "comparateur ouvert (%s)" % app.route)
 	var nom := node("ComparateurNom0") as Button
-	check(nom != null and nom.text == str(Marche.candidat(app, autre).get("name", "?")), "joueur de l'autre club dans le comparateur (%s)" % (nom.text if nom else "—"))
+	check(nom != null and nom.text == load("res://ui/immersive08/tactics_kit.gd").casse(str(Marche.candidat(app, autre).get("name", "?")), true).to_upper(), "joueur de l'autre club dans le comparateur (%s)" % (nom.text if nom else "—"))
 	shot("marche-besoins-comparateur")
-	load("res://ui/immersive08/comparateur_canvas.gd").retour(app)
+	var approcher := node("ComparateurApprocher0") as Button
+	check(approcher != null and not approcher.disabled, "comparateur : « Approcher » actif pour un joueur offrable")
+	check(await press("ComparateurSuivre0"), "comparateur : « Suivre » cliquable")
+	check(app.last_command == "interclub_follow" and app.bridge.last_response_ok and Marche.suivis(app).has(autre), "comparateur : suivi du joueur d'un autre club (%s %s)" % [app.last_command, app.last_error])
+	await settle(4)
+	check((node("ComparateurSuivre0") as Button).text.begins_with("★"), "comparateur : « ★ Suivi »")
+	await press("ComparateurSuivre0")
+	check(not Marche.suivis(app).has(autre), "comparateur : suivi retiré")
+	await settle(4)
+	check(await press("ComparateurApprocher0"), "comparateur : « Approcher » ouvre l'offre")
+	await settle(8)
 	await wait_engine()
-	await settle(30)
-	check(node("InterclubMarket") != null, "retour au marché entre clubs (écran %s, venu de %s, onglet %s)" % [app.route, str(app.management_ui.get("comparateur_origine", "?")), str(app.management_ui.get("recruitment_page", app.management_ui.get("recrutement_page", "?")))])
+	check(app.route == "Recrutement" and str(Pages.actuelle(app)) == "offre_club", "écran « Faire une offre » (%s / %s)" % [app.route, Pages.actuelle(app)])
+	check(await press("RecrutementRetour"), "retour depuis l'offre")
+	await settle(8)
+	await wait_engine()
+	check(app.route == "Comparateur", "retour au comparateur (%s / %s)" % [app.route, Pages.actuelle(app)])
+	# Moteur occupé : le clic sur « ← Retour » est gardé, puis fait dès la réponse.
+	var club := int(float(str(Marche.candidat(app, autre).get("clubId", -1))))
+	check(app._command("club_sheet", {"club": club}) and app.waiting, "le moteur répond encore")
+	var retour := node("ComparateurRetour") as Button
+	check(retour != null, "« ← Retour » présent")
+	if retour != null: retour.pressed.emit()
+	await wait_engine()
+	await settle(8)
+	check(app.route == "Recrutement" and node("InterclubMarket") != null, "retour cliqué pendant la réponse : marché entre clubs (%s)" % app.route)
+	check(str(Marche.etat(app).famille) == famille and node("InterclubLigne_" + cle) != null, "retour : même poste et même liste")
+	# Précédent / Échap sans attente : même chemin.
+	check(await press("InterclubComparer_" + cle), "comparer de nouveau")
+	await settle(8)
+	await wait_engine()
+	check(await press("ComparateurRetour"), "« ← Retour » au repos")
+	await settle(8)
+	check(node("InterclubMarket") != null, "retour au marché entre clubs")
+
+## Recherche ou club choisi : le sous-titre compte la liste affichée (tous postes), aucun poste n'est annoncé.
+func recherche_et_club() -> void:
+	var champ := node("InterclubSearch") as LineEdit
+	var premier := Marche.candidat(app, str(ids()[0]))
+	var terme := str(premier.get("club", ""))
+	champ.text = terme
+	champ.text_changed.emit(terme)
+	await settle(6)
+	_titres_larges("recherche", int(node("InterclubMarket").get_meta("page", {}).get("visibles", -1)))
+	shot("marche-besoins-recherche")
+	section_nette("libres")
+	await montrer_section("libres")
+	shot("marche-besoins-libres")
+	champ = node("InterclubSearch") as LineEdit
+	champ.text = ""
+	champ.text_changed.emit("")
+	await settle(6)
+	var sous := node("InterclubSousTitre") as Label
+	check(sous.text.contains("·") and node("InterclubPosteChoisi") != null and node("InterclubPosteChoisi").visible, "recherche effacée : le poste revient (%s)" % sous.text)
+	Pages.ouvrir(app, "interclub", {"club_id": int(float(str(premier.get("clubId", -1))))})
+	await settle(8)
+	await wait_engine()
+	_titres_larges("club choisi", int(node("InterclubMarket").get_meta("page", {}).get("visibles", -1)))
+	check(await press("InterclubFiltreClubLien"), "filtre du club retiré")
+	await settle(6)
+
+func _titres_larges(contexte: String, visibles: int) -> void:
+	var sous := node("InterclubSousTitre") as Label
+	var attendu := "%s joueur%s" % [Marche._milliers(visibles), "s" if visibles > 1 else ""]
+	check(visibles > 0 and sous.text == attendu, "%s : sous-titre = la liste (%s, attendu %s)" % [contexte, sous.text, attendu])
+	var poste := node("InterclubPosteChoisi")
+	check(poste == null or not poste.is_visible_in_tree(), "%s : aucun titre de poste sur la liste" % contexte)
+	var choisis: Array = app.root_content.find_children("InterclubPoste_*", "Panel", true, false).filter(func(n: Node) -> bool:
+		return bool(n.get_meta("choisi", false)))
+	check(choisis.is_empty(), "%s : aucun poste marqué à gauche (%d)" % [contexte, choisis.size()])
+
+## Clause de départ au-delà du disponible (le moteur la juge sur l'indemnité demandée) : rangée « Hors budget », offre grisée.
+func clause_hors_budget() -> void:
+	Pages.ouvrir(app, "interclub")
+	await settle(8)
+	await wait_engine()
+	var dispo := int(load("res://ui/transfer_budget.gd").data(app.model).get("disponible", 0))
+	var offrables: Array = ids().filter(func(i: String) -> bool: return bool(Marche.candidat(app, i).get("available", false)))
+	check(not offrables.is_empty() and dispo > 0, "un joueur offrable et un disponible")
+	if offrables.is_empty(): return
+	var id := str(offrables[0])
+	var p := Marche.candidat(app, id)
+	var avant := p.duplicate()
+	p["clauseRequise"] = true
+	p["clause"] = dispo + 50000
+	Marche.etat(app).hors = true
+	app._render(false)
+	await settle(8)
+	var ligne := node("InterclubLigne_" + id.validate_node_name())
+	check(ligne != null, "joueur à clause rangé hors budget, ligne affichée")
+	if ligne != null:
+		var offre := ligne.find_child("InterclubTransfertOffre", true, false) as Button
+		check(offre != null and offre.disabled, "clause hors budget : « Faire une offre » grisé")
+	p.clear()
+	p.merge(avant)
+	Marche.etat(app).hors = false
+	app._render(false)
+	await settle(6)
 
 ## On écrit « transferts », jamais « mutations » (textes affichés et infobulles de la page).
 func sans_mutations() -> void:

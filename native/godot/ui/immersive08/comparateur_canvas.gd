@@ -54,9 +54,7 @@ static func ouvrir(app: Control, ajouter: String = "") -> void:
 ## Retour à l'écran d'où l'on vient (même mécanisme que Précédent).
 static func retour(app: Control) -> void:
 	var navigation: Node = app.get("navigation_controller")
-	if is_instance_valid(navigation) and navigation._destination(-1) >= 0:
-		navigation._travel(-1)
-		return
+	if is_instance_valid(navigation) and navigation.revenir(): return
 	app._navigate(str(app.management_ui.get("comparateur_origine", "Effectif")))
 
 static func _origine(app: Control) -> String:
