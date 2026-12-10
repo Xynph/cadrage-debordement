@@ -157,9 +157,9 @@ func run() -> void:
 		await settle(6)
 
 	# La personne : la fiche ouvre le menu des visages, un clic désigne, « Le staff choisit » revient au réglage d'avant.
-	for cle: String in ["officiels", "feuille", "consignes", "seances", "training", "individuel", "charges", "medical", "briefing"]:
+	for cle: String in ["officiels", "feuille", "consignes", "seances", "training", "individuel", "charges", "briefing"]:
 		check((tache(cle).get("candidats", []) as Array).size() > 1 and noeud("RespQui_" + cle) != null, "Menu des visages : %s" % cle)
-	check(noeud("RespQui_courrier") == null and noeud("RespQui_finisseurs") == null, "Pas de menu là où la personne ne change rien")
+	check(noeud("RespQui_courrier") == null and noeud("RespQui_finisseurs") == null and noeud("RespQui_medical") == null, "Pas de menu là où la personne ne change rien")
 	check(noeud("RespNiveau_charges") == null, "Pas de lettre tant que le niveau ne compte pas")
 	for taille: Vector2i in TAILLES:
 		await taille_ecran(taille)

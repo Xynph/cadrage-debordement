@@ -194,12 +194,10 @@ function factory(){
  // confier) : il reprend aussi les blessés restés au suivi standard.
  function staffMedical(s,takeOver=false){
   if(!CDMedicalV68.canManage(s))return;
-  // Un soignant choisi de niveau faible (sous 60) n'impose pas la rééducation prudente.
-  const lv=responsable('medical'),soin=lv!==null&&lv<60?'standard':'prudent';
   for(const p of s.clubs[s.club].players){
    if(protocolOf(p))continue;
    const m=p.medicalV68;
-   if(p.injury>0){if(!m||m.stage!=='blesse'||takeOver&&m.protocol==='standard')CDMedicalV68.choose(s,p.id,soin,{save:()=>true});}
+   if(p.injury>0){if(!m||m.stage!=='blesse'||takeOver&&m.protocol==='standard')CDMedicalV68.choose(s,p.id,'prudent',{save:()=>true});}
    else if(m?.stage==='reprise')CDMedicalV68.returnToPlay(s,p.id,'progressif',{save:()=>true});
   }
  }

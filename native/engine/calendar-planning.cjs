@@ -648,7 +648,7 @@ function followAssistant(model,state,{weekStart:lundi} = {},date,{anchors = [],t
  // Semaine sans match proche (avant-saison, longue coupure) : la semaine de travail libre du staff.
  if (!propose.length) propose = REGULAR.map(slot=>nue(makeSession(null,dayOffset(lundi,slot[0]),slot,0))).filter(session=>!plan.matchs.has(session.date));
  const programme = propose.filter(session=>session.date >= plan.today && !ids.has(session.id));
- entry.sessions = [...passees,...semaineAdjoint(composerCamps(programme,plan.matchs),staff)];
+ entry.sessions = [...passees,...semaineAdjoint(staff?.brouillon ? programme : composerCamps(programme,plan.matchs),staff)];
  entry.adjoint = true;
  return plan.fermer();
 }

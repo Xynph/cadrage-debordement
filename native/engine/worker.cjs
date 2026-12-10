@@ -684,15 +684,16 @@ function createBridge(options={}){
    const mail=calendarMail.observe(fixtures,stored.mail,{today,clubId:model.club.id,season:model.meta.season});
    let planning;
    // Semaine qui ne se compose plus (séance passée, jour de match) : l'adjoint reprend à la suivante.
-   try{planning=calendarPlanning.followAssistant({...model,calendar:fixtures},stored.planning,{weekStart:lundi},today,{anchors:calendarMail.anchors(mail),trained:peek('S.trained===true'),staff:adjointChoisi()});}
+   try{planning=calendarPlanning.followAssistant({...model,calendar:fixtures},stored.planning,{weekStart:lundi},today,{anchors:calendarMail.anchors(mail),trained:peek('S.trained===true'),staff:adjointChoisi(lundi)});}
    catch(error){return;}
    validateCalendarState({planning,mail:stored.mail});
    ctx.nativeCalendarState=JSON.parse(JSON.stringify(planning));
    try{run('S.calendarPlanning=nativeCalendarState;');}finally{delete ctx.nativeCalendarState;}
   }
-  function adjointChoisi(){
+  function adjointChoisi(lundi){
    const staff=adjointEntrainement().staff,lv=peek("typeof nativeResponsableNiveau==='function'?nativeResponsableNiveau('seances'):null");
-   return lv===null||lv===undefined?staff:{...staff,niveau:lv};
+   if(lv===null||lv===undefined)return staff;
+   return {...staff,niveau:lv,brouillon:peek('nativeResponsableBrouillon('+JSON.stringify(String(lundi))+')')===true};
   }
   const poserProgrammeCourant=()=>{if(ancienProgramme)return;try{ctx.nativeProgrammeEffets=lireProgrammeCourant();}catch(error){ctx.nativeProgrammeEffets=null;throw error;}};
   // Le Bilan peut s'ouvrir après la clôture ou un import, quand le programme des commandes est périmé.
@@ -724,7 +725,7 @@ function createBridge(options={}){
    }else if(Object.hasOwn(CALENDAR_CAMPS,operation?.command??'')){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     planning=calendarPlanning[CALENDAR_CAMPS[operation.command]](planningModel,planning,operation.payload,today,{anchors:calendarMail.anchors(mail),trained:model.meta?.trained===true,
-     ...(operation.command==='calendar_follow_assistant'?{staff:adjointEntrainement().staff}:{})});
+     ...(operation.command==='calendar_follow_assistant'?{staff:adjointChoisi(operation.payload?.weekStart)}:{})});
    }else if(operation?.command==='calendar_mail_decide'){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     const anchors=calendarMail.anchors(mail);
