@@ -60,6 +60,23 @@ static func creer(app: Control, next: Dictionary, apres: Callable = Callable(), 
 			if apres.is_valid(): apres.call(str(paire[1])))
 	return barre
 
+## Lien du bout droit : la présélection se règle dans Club › Staff › Responsabilités. Nul si l'onglet n'existe pas.
+static func lien_reglages(app: Control) -> Button:
+	var projection: Variant = app.model.get("clubLife", {}).get("responsabilites")
+	if not (projection is Dictionary and projection.get("available", false) == true): return null
+	var lien := Button.new()
+	lien.name = "QuiMeneReglages"
+	lien.text = "Réglages du staff →"
+	lien.set_meta("immersive_style_applied", true)
+	lien.flat = true
+	lien.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	lien.add_theme_font_override("font", C.BODY)
+	lien.add_theme_font_size_override("font_size", C.font_px(19))
+	lien.add_theme_color_override("font_color", Charte.IVOIRE_2)
+	lien.add_theme_color_override("font_hover_color", Charte.OR)
+	lien.pressed.connect(func(): load("res://ui/immersive08/staff_responsabilites.gd").ouvrir(app))
+	return lien
+
 ## Hauteur libre de l'espace de travail au-delà des 1230 unités de la page (le Bureau descend jusque-là). Calculée avant
 ## la mise en page, avec les mesures de la coque (shell.gd) : barre du haut, rail, marges et pied de page.
 static func place_en_plus(app: Control) -> float:
