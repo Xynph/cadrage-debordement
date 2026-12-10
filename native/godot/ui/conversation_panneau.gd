@@ -38,7 +38,11 @@ const CLE := "conversation"
 const MAX_ECHANGES := 4
 ## Réunion du groupe : au plus deux échanges.
 const MAX_ECHANGES_GROUPE := 2
-const PART := 0.41
+## Part de la largeur utile donnée au dossier de la personne (gauche), le reste à la conversation.
+const DOSSIER := 0.34
+const PAGE := Color("121c1e")
+## Nos bulles : vert du club assombri, texte crème (maquette A).
+const TOI := Color("2b5a44")
 const FOND := Color("0c1719")
 const BULLE_LUI := Color("d6d1c1")
 ## Nature d'une phrase : [étiquette, icône, couleur de la charte].
@@ -51,7 +55,10 @@ const TITRES := {"temps_jeu": "Temps de jeu", "mecontent": "Moral", "blesse": "B
 ## Sujets qu'un joueur demande lui-même (courrier, humeur) ; les autres sont ceux d'un « Discuter » voulu par le manager.
 const SUJETS_DEMANDES := ["temps_jeu", "mecontent", "cadre"]
 ## Fin de l'entretien, en deux mots (jamais une phrase).
-const ISSUES := {"conclue": "Entretien conclu", "close": "Sujet clos", "rupture": "Il se lève", "limite": "On s'arrête là", "interrompue": "Interrompu"}
+const ISSUES := {"conclue": "Entretien conclu", "close": "Sujet clos", "rupture": "Il se lève", "limite": "On s'arrête là", "interrompue": "Interrompu", "refus": "Il refuse"}
+## Verbe de chaque nature de phrase sur les cartes de réponse et dans le fil.
+const VERBES := {"ecoute": "Écouter", "soutien": "Rassurer", "eloge": "Valoriser", "franchise": "Contredire", "exigence": "Exiger",
+	"collectif": "Rassembler", "promesse": "Promettre", "conclure": "Conclure"}
 ## Staff : titre de l'entretien selon le rôle (en attendant la réponse du moteur, qui donne le sien).
 const TITRES_STAFF := {"adjoint": "Point sur le groupe", "medical": "Point médical", "preparateur": "Point forme"}
 ## Réunion du groupe : titre selon la série (en attendant la réponse du moteur).
@@ -166,6 +173,30 @@ static func sujet_discuter(model: Dictionary, id: String) -> String:
 		if s is Dictionary and str(s.get("playerId", "")) == id: return str(s.get("sujet", ""))
 	return ""
 
+# ---- Invitations de la Réception (le fil, 10/12/2026) ----------------------------------------------------------------
+
+## Entretien individuel demandé par la Réception, tenable dans le fil : {invitation, playerId, sujet, titre} ou {invitation, staffId,
+## sourceId, role, sujet} ; {} sinon (déjà tenu, négociation en cours, ancienne partie : l'ancien écran, sans décor).
+static func invitation(model: Dictionary, id: String) -> Dictionary:
+	if id.is_empty(): return {}
+	for d: Variant in donnees(model).get("invitations", []):
+		if d is Dictionary and str(d.get("invitation", "")) == id: return d
+	for d: Variant in donnees_staff(model).get("invitations", []):
+		if d is Dictionary and str(d.get("invitation", "")) == id: return d
+	return {}
+
+## Tient l'entretien d'une invitation dans le fil (reprend celui qui est commencé). Rend faux si le fil ne peut pas le tenir.
+static func parler_invitation(app: Control, id: String) -> bool:
+	for c: Dictionary in [courante(app.model), courante_staff(app.model)]:
+		if not c.is_empty() and str(c.get("invitation", "")) == id and not bool(c.get("fini", false)):
+			ouvrir(app, c.has("staffId"))
+			return true
+	var d := invitation(app.model, id)
+	if d.is_empty(): return false
+	if d.has("staffId"): parler_staff(app, str(d.staffId), str(d.get("sujet", "")), str(d.get("role", "")), id)
+	else: parler(app, str(d.get("playerId", "")), str(d.get("sujet", "")), "", id, str(d.get("titre", "")))
+	return true
+
 # ---- Réunion du groupe (lot 6) ------------------------------------------------------------------------------------
 
 static func donnees_groupe(model: Dictionary) -> Dictionary:
@@ -265,7 +296,7 @@ static func discuter(app: Control, id: String) -> void:
 
 ## Reçoit le joueur : reprend l'entretien en cours, sinon l'ouvre (commande conversation_ouvrir) et affiche le panneau.
 ## `courrier` : id du mail de la Réception où il demande à te voir (lot 5).
-static func parler(app: Control, id: String, sujet: String, courrier: String = "") -> void:
+static func parler(app: Control, id: String, sujet: String, courrier: String = "", invitation: String = "", titre: String = "") -> void:
 	var c := courante(app.model)
 	if not c.is_empty() and not bool(c.get("fini", false)):
 		ouvrir(app)
@@ -274,9 +305,11 @@ static func parler(app: Control, id: String, sujet: String, courrier: String = "
 	var st := etat(app)
 	st.erase("envoi")
 	st.erase("cible")
-	st["attend"] = {"playerId": id, "sujet": sujet, "courrier": courrier, "t": Time.get_ticks_msec()}
+	st["attend"] = {"playerId": id, "sujet": sujet, "courrier": courrier, "invitation": invitation, "ancien": str(c.get("id", "")), "t": Time.get_ticks_msec()}
+	if not titre.is_empty(): st.attend["titre"] = titre
 	var charge := {"context": _contexte(app), "playerId": id, "sujet": sujet}
 	if not courrier.is_empty(): charge["courrier"] = courrier
+	if not invitation.is_empty(): charge["invitation"] = invitation
 	app._command("conversation_ouvrir", charge)
 	ouvrir(app)
 
@@ -323,7 +356,7 @@ static func parler_staff(app: Control, staff_id: String, sujet: String, role: St
 	var st := etat(app)
 	st.erase("envoi")
 	st["cible"] = "staff"
-	st["attend"] = {"staffId": staff_id, "sujet": sujet, "role": role, "ancien": str(c.get("id", "")), "t": Time.get_ticks_msec()}
+	st["attend"] = {"staffId": staff_id, "sujet": sujet, "role": role, "invitation": invitation, "ancien": str(c.get("id", "")), "t": Time.get_ticks_msec()}
 	var charge := {"context": _contexte_staff(app.model), "staffId": staff_id, "sujet": sujet}
 	if not invitation.is_empty(): charge["invitation"] = invitation
 	app._command("conversation_staff_ouvrir", charge)
@@ -435,69 +468,170 @@ static func rendre(app: Control, ecran) -> void:
 			var role := str(st.attend.get("role", ""))
 			c = {"staffId": sid, "nom": str(membre.get("name", "")), "role": role, "roleLabel": str(membre.get("roleLabel", "")), "niveau": membre.get("level"),
 				"titre": str(TITRES_STAFF.get(role, "")), "echange": 0, "attitude": 2, "attitudeAvant": 2, "temperament": "", "fil": [], "phrases": [], "fini": false}
+			if not str(st.attend.get("invitation", "")).is_empty(): c["invitation"] = st.attend.invitation
 		else:
 			var id := str(st.attend.get("playerId", ""))
-			c = {"playerId": id, "nom": str(Fiche.joueur(app.model, id).get("name", "")), "sujet": str(st.attend.get("sujet", "")), "titre": str(TITRES.get(str(st.attend.get("sujet", "")), "")), "echange": 0, "attitude": 2, "attitudeAvant": 2, "caractere": "", "fil": [], "phrases": [], "fini": false}
+			c = {"playerId": id, "nom": str(Fiche.joueur(app.model, id).get("name", "")), "sujet": str(st.attend.get("sujet", "")), "titre": str(st.attend.get("titre", TITRES.get(str(st.attend.get("sujet", "")), ""))), "echange": 0, "attitude": 2, "attitudeAvant": 2, "caractere": "", "fil": [], "phrases": [], "fini": false}
 	var p := Fiche.visage_staff(app.model, c) if staff else Fiche.joueur(app.model, str(c.get("playerId", "")))
 	var fini := bool(c.get("fini", false))
+	var envoi: Dictionary = st.get("envoi", {}) if st.get("envoi") is Dictionary else {}
+	# Le fil (proposition A) : la barre de gauche reste visible mais inerte ; à droite, le dossier de la personne et la conversation.
 	var voile := ColorRect.new()
 	voile.name = NOM + "Voile"
-	voile.color = Color(0, 0, 0, .62)
+	voile.color = Color(0, 0, 0, .18)
 	voile.mouse_filter = Control.MOUSE_FILTER_STOP
 	ecran.add_child(voile)
 	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var largeur := roundf(taille.x * PART)
+	var gauche := _gauche(app, ecran)
 	var panneau := PanelContainer.new()
 	panneau.name = NOM + "Panneau"
-	var style := _fond(FOND, 0)
-	style.border_width_left = maxi(2, C.px(4))
-	style.border_color = Charte.DORE
-	panneau.add_theme_stylebox_override("panel", style)
+	panneau.add_theme_stylebox_override("panel", _fond(PAGE, 0))
 	panneau.mouse_filter = Control.MOUSE_FILTER_STOP
 	ecran.add_child(panneau)
-	panneau.anchor_left = 1.0
+	panneau.anchor_left = 0.0
 	panneau.anchor_right = 1.0
 	panneau.anchor_top = 0.0
 	panneau.anchor_bottom = 1.0
-	panneau.offset_left = -largeur
+	panneau.offset_left = gauche
 	panneau.offset_right = 0.0
 	panneau.offset_top = 0.0
 	panneau.offset_bottom = 0.0
+	var marge_x := 26
+	var page := C.v(16)
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panneau.add_child(_marge_xy(page, marge_x, 16, 20))
+	# Haut : fil d'Ariane, état de l'entretien.
+	var haut := C.h(18)
+	haut.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ariane := C.label(_ariane(c, staff, groupe), 24, Charte.IVOIRE_2, false, 600)
+	ariane.name = "ConversationAriane"
+	ariane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ariane.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ariane.clip_text = true
+	ariane.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	haut.add_child(ariane)
+	haut.add_child(Fiche.bandeau(c, MAX_ECHANGES_GROUPE if groupe else MAX_ECHANGES))
+	page.add_child(haut)
+	# Corps : dossier à gauche, échange à droite.
+	var corps := C.h(22)
+	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corps.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(corps)
+	var utile := taille.x - gauche - float(C.px(marge_x * 2))
+	var large_dossier := roundf(clampf(utile * DOSSIER, float(C.px(560)), float(C.px(760))))
+	var dossier := PanelContainer.new()
+	dossier.name = "ConversationDossier"
+	dossier.add_theme_stylebox_override("panel", _carte_style())
+	dossier.custom_minimum_size.x = large_dossier
+	dossier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pile := C.v(18)
+	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pile.add_child(Fiche.fiche_staff(app.model, c, p) if staff else Fiche.fiche(app.model, c, p))
+	var faits := Fiche.dossier_staff(app.model, c) if staff else Fiche.dossier_joueur(app.model, c, p, groupe)
+	if faits.get_child_count() > 0: pile.add_child(faits)
+	dossier.add_child(_marge(pile, 22, 22))
+	corps.add_child(dossier)
+	var echange := PanelContainer.new()
+	echange.name = "ConversationEchange"
+	echange.add_theme_stylebox_override("panel", _carte_style())
+	echange.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	echange.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corps.add_child(echange)
 	var colonne := VBoxContainer.new()
 	colonne.add_theme_constant_override("separation", 0)
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panneau.add_child(colonne)
-	# Haut olive : bandeau et fiche.
-	var haut := PanelContainer.new()
-	haut.add_theme_stylebox_override("panel", _fond(Fiche.OLIVE, 0))
-	haut.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pile := C.v(18)
-	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pile.add_child(Fiche.bandeau(c, MAX_ECHANGES_GROUPE if groupe else MAX_ECHANGES))
-	pile.add_child(Fiche.fiche_staff(app.model, c, p) if staff else Fiche.fiche(app.model, c, p))
-	haut.add_child(_marge(pile, 24, 18))
-	colonne.add_child(haut)
-	# Faits (joueur seulement : minutes, prochain match, concurrent).
-	if not staff and not groupe:
-		var faits := Fiche.faits(app.model, p)
-		if faits.get_child_count() > 0: colonne.add_child(_marge(faits, 24, 14))
+	echange.add_child(colonne)
+	colonne.add_child(_marge(_jauges(c, groupe), 24, 16))
+	colonne.add_child(_filet())
+	var fil_largeur := utile - large_dossier - float(C.px(22)) - float(C.px(24 * 2))
+	colonne.add_child(_fil(app, c, p, fil_largeur, envoi))
+	colonne.add_child(_filet())
+	# Pied : quatre réponses (1 à 4), ou, l'entretien fini, le bilan et Fermer.
+	var pied := _bilan(app, c) if fini else _pilules(app, c, envoi)
+	colonne.add_child(_marge(pied, 20, 16))
+	# Raccourcis du pied de page, comme sur la maquette (aucune phrase d'aide).
+	var touches := C.label("Échap Fermer      1 à 4 Réponses" if fini else "1 à 4 Réponses", 20, Charte.IVOIRE_3, false, 500)
+	touches.name = "ConversationTouches"
+	page.add_child(touches)
+	_focaliser.call_deferred(ecran, fini)
+
+## Bord droit de la barre de gauche (elle reste visible derrière le voile) ; 0 sans barre.
+static func _gauche(app: Control, ecran: Control) -> float:
+	var rail := app.find_child("ImmersiveSidebar", true, false) as Control
+	if rail == null or not rail.is_visible_in_tree(): return 0.0
+	var bord := rail.get_global_rect().end.x - ecran.get_global_rect().position.x
+	return clampf(bord, 0.0, ecran.get_viewport_rect().size.x * .3)
+
+static func _ariane(c: Dictionary, staff: bool, groupe: bool) -> String:
+	var nom := str(Fiche.noms(str(c.get("nom", "")))[1])
+	if groupe: return "Réception  /  Réunion du groupe"
+	var lieu := "Staff" if staff else ("Réception" if not str(c.get("invitation", c.get("courrier", ""))).is_empty() else "Effectif")
+	return "%s  /  Entretien%s" % [lieu, (" · " + _casse_nom(nom)) if not nom.is_empty() else ""]
+
+static func _casse_nom(nom: String) -> String:
+	var t := nom.to_lower()
+	return t.substr(0, 1).to_upper() + t.substr(1)
+
+static func _carte_style() -> StyleBoxFlat:
+	var style := _fond(Charte.NOIR_PANNEAU, 14)
+	style.set_border_width_all(maxi(1, C.px(2)))
+	style.border_color = Charte.FILET
+	return style
+
+static func _filet() -> ColorRect:
 	var filet := ColorRect.new()
 	filet.color = Charte.FILET
 	filet.custom_minimum_size.y = maxi(1, C.px(2))
 	filet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	colonne.add_child(filet)
-	# Fil.
-	var fil_largeur := largeur - float(C.px(24 * 2)) - float(C.px(14))
-	colonne.add_child(_fil(app, c, p, fil_largeur, st.get("envoi", {}) if st.get("envoi") is Dictionary else {}))
-	var filet_bas := ColorRect.new()
-	filet_bas.color = Charte.FILET
-	filet_bas.custom_minimum_size.y = maxi(1, C.px(2))
-	filet_bas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	colonne.add_child(filet_bas)
-	# Pied : pilules, ou bilan et bouton de fermeture.
-	var pied := _bilan(app, c) if fini else _pilules(app, c, st.get("envoi", {}) if st.get("envoi") is Dictionary else {})
-	colonne.add_child(_marge(pied, 24, 18))
-	_focaliser.call_deferred(ecran, fini)
+	return filet
+
+static func _marge_xy(contenu: Control, x: int, haut: int, bas: int) -> MarginContainer:
+	var m := _marge(contenu, x, haut)
+	m.add_theme_constant_override("margin_bottom", C.px(bas))
+	return m
+
+## Jauges : ACCORD (attitude, cinq crans) et son mot ; PATIENCE (ce qu'il lui en reste) et le tour. Aucun chiffre d'effet.
+static func _jauges(c: Dictionary, groupe: bool) -> Control:
+	var ligne := C.h(14)
+	ligne.name = "ConversationJauges"
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var a := clampi(int(c.get("attitude", 2)), 0, Discussion.ATTITUDES.size() - 1)
+	var att: Array = Discussion.ATTITUDES[a]
+	ligne.add_child(_titre_jauge("ACCORD"))
+	ligne.add_child(_crans("ConversationAccord", a, Discussion.ATTITUDES.size() - 1, att[1]))
+	ligne.add_child(Fiche._attitude(c, not str(c.get("staffId", "")).is_empty()))
+	var vide := Control.new()
+	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne.add_child(vide)
+	var max_tours := MAX_ECHANGES_GROUPE if groupe else int(c.get("tours", MAX_ECHANGES))
+	if c.has("patienceMax"):
+		ligne.add_child(_titre_jauge("PATIENCE"))
+		ligne.add_child(_crans("ConversationPatience", clampi(int(c.get("patience", 0)), 0, 4), clampi(int(c.get("patienceMax", 4)), 1, 4), Pastilles.BLEU))
+	var dits := int(c.get("echange", 0))
+	var tour := dits if bool(c.get("fini", false)) else mini(dits + 1, max_tours)
+	ligne.add_child(Pastilles.pastille("TOUR %d / %d" % [maxi(tour, 1), max_tours], Charte.IVOIRE_2, "", "Tour", 20, "ConversationTour"))
+	return ligne
+
+static func _titre_jauge(texte: String) -> Label:
+	var mot := C.label(texte, 26, Charte.CREME, true, 800)
+	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return mot
+
+static func _crans(nom: String, pleins: int, total: int, couleur: Color) -> Control:
+	var rangee := C.h(6)
+	rangee.name = nom
+	rangee.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in total:
+		var cran := PanelContainer.new()
+		cran.name = "%sCran%d" % [nom, i]
+		cran.add_theme_stylebox_override("panel", _fond(couleur if i < pleins else Charte.PANNEAU_3, 3))
+		cran.custom_minimum_size = Vector2(C.px(58), maxi(4, C.px(14)))
+		cran.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rangee.add_child(cran)
+	rangee.set_meta("pleins", pleins)
+	return rangee
 
 static func _focaliser(ecran, fini: bool) -> void:
 	if not is_instance_valid(ecran) or not ecran.is_inside_tree(): return
@@ -527,7 +661,7 @@ static func _fil(app: Control, c: Dictionary, p: Dictionary, largeur: float, env
 	for i in messages.size():
 		if str(messages[i].get("qui", "")) == "lui": derniere_lui = i
 	var fini := bool(c.get("fini", false))
-	var max_bulle := largeur * 0.80 - float(C.px(56 + 14))
+	var max_bulle := largeur * 0.82 - float(C.px(48 + 14))
 	for i in messages.size():
 		var m: Dictionary = messages[i]
 		if str(m.get("qui", "")) == "lui":
@@ -537,7 +671,10 @@ static func _fil(app: Control, c: Dictionary, p: Dictionary, largeur: float, env
 			liste.add_child(_bulle_lui(c, qui, m, i, i == derniere_lui and not fini and envoi.is_empty(), max_bulle))
 		else: liste.add_child(_bulle_toi(m, i, max_bulle))
 	if not envoi.is_empty():
-		liste.add_child(_bulle_toi({"texte": str(envoi.get("texte", "")), "nature": str(envoi.get("nature", "")), "promesse": envoi.get("promesse", false), "conseil": envoi.get("conseil", false), "decision": envoi.get("decision", "")}, messages.size(), max_bulle))
+		liste.add_child(_bulle_toi({"id": str(envoi.get("id", "")), "texte": str(envoi.get("texte", "")), "nature": str(envoi.get("nature", "")), "promesse": envoi.get("promesse", false), "conseil": envoi.get("conseil", false), "impose": envoi.get("impose", false), "decision": envoi.get("decision", "")}, messages.size(), max_bulle))
+	# La décision finale s'affiche dans le fil, avec ses effets réels (jamais un effet qui n'existe pas).
+	var bandeau := _decision(app, c)
+	if bandeau != null: liste.add_child(bandeau)
 	var marge := _marge(liste, 24, 16)
 	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	defile.add_child(marge)
@@ -567,7 +704,7 @@ static func _bulle_lui(c: Dictionary, p: Dictionary, m: Dictionary, rang: int, d
 	var ligne := C.h(14)
 	ligne.name = "ConversationBulleLui%d" % rang
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_child(_visage(p, c, 56))
+	ligne.add_child(_visage(p, c, 48))
 	var bulle := PanelContainer.new()
 	bulle.name = ligne.name + "Bulle"
 	var style := _fond(Charte.CREME if derniere else BULLE_LUI, 22, 24, 16)
@@ -614,17 +751,17 @@ static func _bulle_toi(m: Dictionary, rang: int, max_px: float) -> Control:
 	ligne.add_child(vide)
 	var bulle := PanelContainer.new()
 	bulle.name = ligne.name + "Bulle"
-	bulle.add_theme_stylebox_override("panel", _fond(couleur, 22, 24, 14))
+	bulle.add_theme_stylebox_override("panel", _fond(TOI, 18, 22, 12))
 	bulle.size_flags_horizontal = Control.SIZE_SHRINK_END
 	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var dedans := C.v(2)
 	dedans.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var etiquette := C.label(_etiquette(m, nat), 22, Color(Charte.ENCRE, .72), true, 800)
+	var etiquette := C.label(_etiquette(m, nat), 20, couleur.lerp(Charte.DORE, .55), true, 800)
 	etiquette.name = ligne.name + "Nature"
 	dedans.add_child(etiquette)
-	var texte := C.wrap(str(m.get("texte", "")), 28, Charte.ENCRE, false, 500)
+	var texte := C.wrap(str(m.get("texte", "")), 27, Charte.CREME, false, 500)
 	texte.name = ligne.name + "Texte"
-	texte.custom_minimum_size.x = _largeur_texte(str(m.get("texte", "")), C.BODY, C.font_px(28), max_px - float(C.px(48)))
+	texte.custom_minimum_size.x = _largeur_texte(str(m.get("texte", "")), C.BODY, C.font_px(27), max_px - float(C.px(48)))
 	dedans.add_child(texte)
 	bulle.add_child(dedans)
 	ligne.add_child(bulle)
@@ -633,56 +770,137 @@ static func _bulle_toi(m: Dictionary, rang: int, max_px: float) -> Control:
 # ---- Pied : pilules ou bilan --------------------------------------------------------------------------------------
 
 static func _pilules(app: Control, c: Dictionary, envoi: Dictionary) -> Control:
-	var colonne := C.v(12)
-	colonne.name = "ConversationPilules"
-	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rangee := C.h(12)
+	rangee.name = "ConversationPilules"
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var libre: bool = envoi.is_empty() and not app.waiting
 	var phrases: Array = c.get("phrases", []) if c.get("phrases") is Array else []
 	if not envoi.is_empty() and phrases.is_empty(): phrases = [envoi]
+	var rang := 0
 	for ph: Variant in phrases:
 		if not (ph is Dictionary): continue
+		rang += 1
 		var choisi := not envoi.is_empty() and str(envoi.get("id", "")) == str(ph.get("id", ""))
-		colonne.add_child(_pilule(app, c, ph, libre, choisi))
-	return colonne
+		rangee.add_child(_pilule(app, c, ph, libre, choisi, rang))
+	return rangee
 
-static func _pilule(app: Control, c: Dictionary, ph: Dictionary, libre: bool, choisi: bool) -> Control:
+static func _pilule(app: Control, c: Dictionary, ph: Dictionary, libre: bool, choisi: bool, rang: int = 1) -> Control:
 	var nat: Array = NATURES.get(str(ph.get("nature", "")), NATURES.conclure)
 	var couleur: Color = nat[2]
-	var ligne := C.h(18)
-	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_child(Fiche.carre_icone(str(nat[1]), couleur, 56))
-	var phrase := C.wrap(str(ph.get("texte", "")), 30, Charte.CREME, false, 600)
+	var pile := C.v(6)
+	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mot := C.label("%d · %s" % [rang, _etiquette(ph, nat)], 22, couleur, true, 800)
+	mot.name = "ConversationPhraseNature"
+	pile.add_child(mot)
+	var phrase := C.wrap(str(ph.get("texte", "")), 25, Charte.CREME, false, 600)
 	phrase.name = "ConversationPhraseTexte"
 	phrase.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	phrase.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ligne.add_child(phrase)
-	var mot := C.label(_etiquette(ph, nat), 24, couleur, true, 800)
-	mot.name = "ConversationPhraseNature"
-	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ligne.add_child(mot)
+	pile.add_child(phrase)
 	var id := str(ph.get("id", ""))
-	var carte := V.carte(ligne, func(): _dire(app, c, ph), "ConversationPhrase_" + id.replace(".", "_"), str(ph.get("texte", "")), couleur, libre, choisi)
+	var carte := V.carte(pile, func(): _dire(app, c, ph), "ConversationPhrase_" + id.replace(".", "_"), str(ph.get("texte", "")), couleur, libre, choisi)
+	carte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	carte.size_flags_stretch_ratio = 1.0
+	carte.custom_minimum_size.y = C.px(118)
 	var fond := carte.get_theme_stylebox("panel") as StyleBoxFlat
 	if fond != null:
 		fond.set_border_width_all(maxi(2, C.px(3)) if choisi else maxi(1, C.px(2)))
-		fond.border_color = couleur if choisi else Color(couleur, .55)
+		fond.border_color = couleur if choisi else Color(couleur, .45)
 	if not libre and not choisi: carte.modulate = Color(1, 1, 1, .5)
+	carte.set_meta("rang", rang)
 	return carte
 
-## Étiquette d'une phrase : « PROMESSE » (joueur), « CONSEIL » (staff : suivre son conseil), la décision (réunion du groupe :
-## « RASSEMBLER », « EXIGER », « APAISER »), sinon sa nature.
+## Verbe d'une phrase, comme sur la maquette du fil : ÉCOUTER, CREUSER, CONTREDIRE, CONCLURE… ; le staff : CONCLURE (suivre son
+## conseil) et TRANCHER (décider autrement) ; la réunion du groupe : sa décision (RASSEMBLER, EXIGER, APAISER).
 static func _etiquette(ph: Dictionary, nat: Array) -> String:
 	if not str(ph.get("decision", "")).is_empty(): return str(ph.decision).to_upper()
-	if bool(ph.get("conseil", false)): return "CONSEIL"
-	if bool(ph.get("promesse", false)): return "PROMESSE"
-	return str(nat[0]).to_upper()
+	if bool(ph.get("impose", false)): return "TRANCHER"
+	if bool(ph.get("conseil", false)): return "CONCLURE"
+	if bool(ph.get("promesse", false)): return "PROMETTRE"
+	if str(ph.get("id", "")).ends_with("ecoute_bis"): return "CREUSER"
+	return str(VERBES.get(str(ph.get("nature", "")), nat[0])).to_upper()
+
+## Touche 1 à 4 : la n-ième réponse proposée (même effet qu'un clic).
+static func choisir(app: Control, rang: int) -> void:
+	var c := actuelle(app)
+	if c.is_empty() or bool(c.get("fini", false)): return
+	var phrases: Array = c.get("phrases", []) if c.get("phrases") is Array else []
+	var dicts := phrases.filter(func(x): return x is Dictionary)
+	if rang >= 1 and rang <= dicts.size(): _dire(app, c, dicts[rang - 1])
+
+## Bandeau de décision dans le fil (entretien fini) : décision ou promesse, et ses effets réels en pastilles.
+static func _decision(app: Control, c: Dictionary) -> Control:
+	if not bool(c.get("fini", false)): return null
+	var marque := ""
+	var titre := ""
+	var effets: Array = []
+	var couleur := Charte.DORE
+	var bilan: Dictionary = c.get("bilan", {}) if c.get("bilan") is Dictionary else {}
+	if est_groupe(app):
+		if str(c.get("decision", "")).is_empty(): return null
+		marque = "✓ DÉCIDÉ"
+		titre = str(c.decision)
+		effets = [["Moral", str(bilan.get("moral", "="))], ["Cohésion", str(bilan.get("cohesion", "="))]]
+	elif c.get("decision") is Dictionary:
+		var d: Dictionary = c.decision
+		titre = str(d.get("texte", ""))
+		if bool(d.get("refus", false)):
+			marque = "✗ REFUSÉ"
+			couleur = Pastilles.ROUGE
+		else: marque = "✓ TRANCHÉ" if bool(d.get("impose", false)) else "✓ DÉCIDÉ"
+		for e: Variant in d.get("effets", []):
+			if e is Dictionary: effets.append([str(e.get("libelle", "")), str(e.get("signe", ""))])
+	elif c.get("promesse") is Dictionary and bool(c.promesse.get("ici", false)):
+		var pr: Dictionary = c.promesse
+		marque = "✓ PROMESSE"
+		titre = "%s · %d matchs" % [str(pr.get("libelle", "")), int(pr.get("sur", 3))]
+		effets = [["Humeur", str(bilan.get("satisfaction", "="))], ["%d / %d" % [int(pr.get("joues", 0)), int(pr.get("sur", 3))], "suivie"]]
+		if bilan.has("moral"): effets.insert(1, ["Moral", str(bilan.moral)])
+	elif not str(c.get("playerId", "")).is_empty():
+		marque = "✓ " + str(ISSUES.get(str(c.get("issue", "")), "Entretien terminé")).to_upper()
+		titre = str(c.get("titre", ""))
+		effets = [["Humeur", str(bilan.get("satisfaction", "="))]]
+		if bilan.has("moral"): effets.append(["Moral", str(bilan.moral)])
+	else:
+		return null
+	var cadre := PanelContainer.new()
+	cadre.name = "ConversationDecisionFil"
+	var style := _fond(Color(couleur, .08), 12, 18, 12)
+	style.set_border_width_all(maxi(2, C.px(3)))
+	style.border_color = couleur
+	cadre.add_theme_stylebox_override("panel", style)
+	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ligne := C.h(16)
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tag := Pastilles.pastille(marque, couleur, "", "Décision", 20, "ConversationDecisionMarque")
+	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(tag)
+	var mot := C.label(titre.to_upper(), 30, Charte.CREME, true, 800)
+	mot.name = "ConversationDecisionTitre"
+	mot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mot.clip_text = true
+	mot.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	ligne.add_child(mot)
+	var i := 0
+	for e: Array in effets:
+		var signe := str(e[1])
+		var teinte: Color = Pastilles.VERT if signe.begins_with("▲") else (Pastilles.ROUGE if signe.begins_with("▼") else Pastilles.VIOLET)
+		# Condition qui baisse, fatigue qui monte, rechute : lus dans le bon sens.
+		var libelle := str(e[0])
+		if libelle in ["Fatigue", "Rechute"]: teinte = Pastilles.ROUGE if signe.begins_with("▲") or signe == "risque" else Pastilles.VERT
+		var pastille := Pastilles.pastille(("%s %s" % [libelle, signe]).to_upper(), teinte, "", libelle, 20, "ConversationEffet%d" % i)
+		pastille.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ligne.add_child(pastille)
+		i += 1
+	cadre.add_child(ligne)
+	return cadre
 
 ## Un clic dit la phrase : elle s'affiche aussitôt dans le fil, le moteur répond, le panneau suit le modèle. Aucun bouton Confirmer.
 ## Staff : la phrase « CONSEIL » est finale et le moteur applique lui-même la décision conseillée (aucune autre commande ici).
 static func _dire(app: Control, c: Dictionary, ph: Dictionary) -> void:
 	if app.waiting or etat(app).has("envoi"): return
 	etat(app)["envoi"] = {"id": str(ph.get("id", "")), "texte": str(ph.get("texte", "")), "nature": str(ph.get("nature", "")), "promesse": bool(ph.get("promesse", false)),
-		"conseil": bool(ph.get("conseil", false)), "decision": str(ph.get("decision", "")), "echange": int(c.get("echange", 0)), "t": Time.get_ticks_msec()}
+		"conseil": bool(ph.get("conseil", false)), "impose": bool(ph.get("impose", false)), "decision": str(ph.get("decision", "")), "echange": int(c.get("echange", 0)), "t": Time.get_ticks_msec()}
 	var ecran: Variant = ouvert(app)
 	if ecran != null: rendre(app, ecran)
 	app._command("conversation_groupe_dire" if est_groupe(app) else ("conversation_staff_dire" if est_staff(app) else "conversation_dire"), {"context": _contexte(app), "id": str(c.get("id", "")), "phrase": str(ph.get("id", ""))})
@@ -694,13 +912,15 @@ static func tendance(libelle: String, signe: String, id: String) -> Control:
 	return Pastilles.pastille("%s %s" % [libelle, signe], couleur, "", libelle, 28, id)
 
 static func _bilan(app: Control, c: Dictionary) -> Control:
-	var colonne := C.v(16)
+	var colonne := C.h(16)
 	colonne.name = "ConversationBilan"
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var etats := HFlowContainer.new()
 	etats.add_theme_constant_override("h_separation", C.px(12))
 	etats.add_theme_constant_override("v_separation", C.px(10))
 	etats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	etats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	etats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var issue := str(c.get("issue", ""))
 	var fin := "Réunion terminée" if est_groupe(app) else str(ISSUES.get(issue, "Entretien terminé"))
 	etats.add_child(Pastilles.pastille(fin, Charte.DORE, "check", "Fin de l'entretien", 28, "ConversationIssue"))
@@ -738,6 +958,7 @@ static func _bouton_fermer(app: Control) -> Button:
 	fermer_bouton.name = "ConversationFermer"
 	fermer_bouton.focus_mode = Control.FOCUS_ALL
 	fermer_bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	fermer_bouton.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	fermer_bouton.custom_minimum_size.x = C.px(360)
+	fermer_bouton.size_flags_horizontal = Control.SIZE_SHRINK_END
+	fermer_bouton.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fermer_bouton.custom_minimum_size.x = C.px(320)
 	return fermer_bouton
