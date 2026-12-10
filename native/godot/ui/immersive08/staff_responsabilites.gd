@@ -35,7 +35,7 @@ const X_AVEC := 1250.0
 const X_NIVEAU := 1690.0
 const FAMILLES := [["match", "Jour de match"], ["semaine", "La semaine"], ["ete", "Été et centre"], ["recrutement", "Recrutement"], ["club", "Le club"]]
 const CONSIGNES := [["equilibre", "Consigne : équilibre"], ["econome", "Consigne : économe"], ["jeunes", "Consigne : les jeunes"]]
-const CONSIGNES_OFFRES := [["valeur", "Refuser sous la valeur"], ["tout", "Refuser les approches"]]
+const CONSIGNES_OFFRES := [["valeur", "Refuser sous la valeur"], ["tout", "Refuser aussi les approches"]]
 
 static func projection(app: Control) -> Dictionary:
 	var p: Variant = app.model.get("clubLife", {}).get("responsabilites")

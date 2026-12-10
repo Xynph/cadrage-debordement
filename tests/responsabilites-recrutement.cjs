@@ -35,6 +35,16 @@ try {
   const clore = () => faire("delete S.manager.delegation.recrutementSemaine;nativeSystems.domain('responsabilites').recrutement();");
   const offrir = (id, rang, facteur, plus = '') => faire('S.economy.offers.push({id:"' + id + '",playerId:S.clubs[S.club].players[' + rang + '].id,buyer:S.clubs.find(c=>c.id!==S.club).id,fee:Math.round(transferValue(S.clubs[S.club].players[' + rang + '])*' + facteur + '),expires:S.economy.week+1' + plus + '})');
   const offres = () => lire('S.economy.offers.map(o=>o.id)').filter(id => id.startsWith('essai-'));
+  // Un jeune vendu (départ différé) ou visé par une offre n’est jamais prêté.
+  const pretables = () => lire("S.clubs[S.club].players.filter(p=>p.age<=23).map(p=>p.id)");
+  const [vendu, ...vises] = pretables();
+  faire('S.venteJoueurs??={version:1,accords:[],evenements:[],seq:0};S.venteJoueurs.accords.push({id:"accord-essai",clubId:S.club,playerId:' + JSON.stringify(vendu) + ',joueur:"Essai",buyer:S.clubs.find(c=>c.id!==S.club).id,acheteur:"Essai",fee:1,date:"2099-07-01",conclu:""})');
+  for (const id of vises) faire('S.economy.offers.push({id:"essai-vise-' + id + '",playerId:' + JSON.stringify(id) + ',buyer:S.clubs.find(c=>c.id!==S.club).id,fee:1,countered:10,expires:S.economy.week+1})');
+  const prets = () => lire("(S.pretsPros?.prets||[]).map(l=>l.joueur)"), deja = prets();
+  clore();
+  assert.deepEqual(prets(), deja, 'ni vendu ni visé par une offre');
+  faire('S.venteJoueurs.accords=S.venteJoueurs.accords.filter(a=>a.id!=="accord-essai");S.economy.offers=S.economy.offers.filter(o=>!o.id.startsWith("essai-vise-"))');
+
   offrir('essai-basse', 0, .4);
   offrir('essai-haute', 1, 2);
   offrir('essai-discutee', 2, .4, ',countered:10');
