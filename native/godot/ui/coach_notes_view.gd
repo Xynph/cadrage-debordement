@@ -36,6 +36,7 @@ var _k := 1.0
 var _etroit := false
 var _taille := Vector2i(1420, 800)
 var _voile: ColorRect
+var _volets: HBoxContainer
 var _noms := Noms.new()
 var _aiguilles: Dictionary = {}
 var _compte: Label
@@ -74,18 +75,15 @@ func _setup(app: Control, target: String) -> void:
 	_app = app
 	_target = target
 	_data = app.model.get("clubLife", {}).get("coachNotebook", {})
-	var vue := app.get_viewport_rect().size
-	_k = clampf(vue.y / 1080.0, .74, 1.35)
-	_etroit = vue.x < 1500.0
-	_taille = Vector2i(int(minf(1420.0 * _k, vue.x - 40.0)), int(minf(800.0 * _k, vue.y - 80.0)))
-	if _etroit: _taille.x = int(vue.x - 60.0)
+	_mesurer()
 	name = "CoachNotebook"
 	title = "Mon carnet"
 	app._prepare_dialog(self, _taille.x)
+	# Branché avant le recadrage des fenêtres (Dialogs) : il doit lire la mesure neuve, pas celle de l'ouverture.
+	app.get_viewport().size_changed.connect(_retailler, CONNECT_DEFERRED)
 	# Non exclusive : le voile reçoit le clic « à côté » et rend la main au carnet.
 	exclusive = false
 	borderless = true
-	add_theme_stylebox_override("panel", _boite(FOND, 22, 0, Color(Charte.IVOIRE, .16)))
 	add_theme_constant_override("buttons_separation", 0)
 	get_ok_button().visible = false
 	# Échap passe par _touche : un brouillon ne se perd pas en fermant.
@@ -106,20 +104,63 @@ func _setup(app: Control, target: String) -> void:
 			_editor.grab_focus())
 	tree_exiting.connect(func(): if is_instance_valid(_voile): _voile.queue_free())
 
-	var volets := HBoxContainer.new()
-	volets.set_meta("immersive_style_applied", true)
-	volets.add_theme_constant_override("separation", 0)
-	add_child(volets)
-	_volet_notes(volets)
-	var trait_vertical := ColorRect.new()
-	trait_vertical.color = Color(Charte.IVOIRE, .12)
-	trait_vertical.custom_minimum_size.x = 1
-	volets.add_child(trait_vertical)
-	_volet_page(volets)
+	_construire()
 	_indexer_noms()
 	_load_target(target)
 	app.bridge.model_changed.connect(_on_model)
 	app.bridge.command_failed.connect(_on_failure)
+
+# ------------------------------------------------------------------ à la mesure de la fenêtre du jeu
+
+func _mesurer() -> void:
+	var vue := _app.get_viewport_rect().size
+	_k = clampf(vue.y / 1080.0, .74, 1.35)
+	_etroit = vue.x < 1500.0
+	_taille = Vector2i(int(minf(1420.0 * _k, vue.x - 40.0)), int(minf(800.0 * _k, vue.y - 80.0)))
+	if _etroit: _taille.x = int(vue.x - 60.0)
+
+## Les deux volets à l'échelle courante. La page et la recherche sont reprises telles quelles si elles existent :
+## la saisie, le curseur et l'annulation survivent à un changement de taille.
+func _construire() -> void:
+	add_theme_stylebox_override("panel", _boite(FOND, 22, 0, Color(Charte.IVOIRE, .16)))
+	_filtres.clear()
+	_volets = HBoxContainer.new()
+	_volets.set_meta("immersive_style_applied", true)
+	_volets.add_theme_constant_override("separation", 0)
+	add_child(_volets)
+	_volet_notes(_volets)
+	var trait_vertical := ColorRect.new()
+	trait_vertical.color = Color(Charte.IVOIRE, .12)
+	trait_vertical.custom_minimum_size.x = 1
+	_volets.add_child(trait_vertical)
+	_volet_page(_volets)
+
+## La fenêtre du jeu change de taille : le carnet reprend la taille d'une ouverture neuve, au milieu.
+func _retailler() -> void:
+	if not is_inside_tree() or is_queued_for_deletion(): return
+	var avant := [_k, _etroit, _taille]
+	_mesurer()
+	if avant != [_k, _etroit, _taille]:
+		var focus := gui_get_focus_owner()
+		var statut := _status.text
+		var teinte := _status.get_theme_color("font_color")
+		for garde: Control in [_editor, _recherche]: garde.get_parent().remove_child(garde)
+		remove_child(_volets)
+		_volets.queue_free()
+		_construire()
+		_fill_head()
+		_fill_list()
+		_changed()
+		_status.text = statut
+		_status.add_theme_color_override("font_color", teinte)
+		if focus == _editor or focus == _recherche: focus.grab_focus()
+		# Le recadrage des fenêtres (Dialogs) lit ces mesures pour placer le carnet au milieu.
+		set_meta("immersive_dialog_minimum", Vector2i(_taille.x, 0))
+		set_meta("immersive_dialog_size", _taille)
+		min_size = Vector2i(_taille.x, 0)
+		size = _taille
+	var confirmation := get_node_or_null("CoachNoteDeleteConfirm") as Window
+	if confirmation != null: _centrer(confirmation)
 
 # ------------------------------------------------------------------ briques
 
@@ -234,10 +275,12 @@ func _volet_notes(parent: HBoxContainer) -> void:
 	tete.add_child(_compte)
 	var barre := _rangee(8)
 	colonne.add_child(barre)
-	_recherche = LineEdit.new()
-	_recherche.name = "CoachNoteSearch"
-	_recherche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_recherche.clear_button_enabled = true
+	if _recherche == null:
+		_recherche = LineEdit.new()
+		_recherche.name = "CoachNoteSearch"
+		_recherche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_recherche.clear_button_enabled = true
+		_recherche.text_changed.connect(func(_t: String): _fill_list())
 	_recherche.add_theme_font_override("font", C.BODY)
 	_recherche.add_theme_font_size_override("font_size", maxi(12, _px(15)))
 	_recherche.add_theme_color_override("font_color", Charte.IVOIRE)
@@ -248,7 +291,6 @@ func _volet_notes(parent: HBoxContainer) -> void:
 	champ.content_margin_bottom = _px(6)
 	_recherche.add_theme_stylebox_override("normal", champ)
 	_recherche.add_theme_stylebox_override("focus", _boite(Color.TRANSPARENT, 99, 0, Charte.DORE))
-	_recherche.text_changed.connect(func(_t: String): _fill_list())
 	barre.add_child(_recherche)
 	_ajouter = _pilule("+ Joueur", func():
 		_ajout = not _ajout
@@ -417,11 +459,15 @@ func _volet_page(parent: HBoxContainer) -> void:
 	parent.add_child(marge)
 	_tete = _rangee(14)
 	colonne.add_child(_tete)
-	_editor = TextEdit.new()
-	_editor.name = "CoachNoteText"
-	_editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_editor.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	_editor.syntax_highlighter = _noms
+	if _editor == null:
+		_editor = TextEdit.new()
+		_editor.name = "CoachNoteText"
+		_editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_editor.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+		_editor.syntax_highlighter = _noms
+		_editor.draw.connect(_lignes_de_page)
+		_editor.text_changed.connect(_changed)
+		_editor.gui_input.connect(_saisie)
 	_editor.add_theme_font_override("font", C.BODY)
 	_editor.add_theme_font_size_override("font_size", maxi(13, _px(18)))
 	_editor.add_theme_constant_override("line_spacing", _px(8))
@@ -431,9 +477,6 @@ func _volet_page(parent: HBoxContainer) -> void:
 	_editor.add_theme_stylebox_override("normal", page)
 	_editor.add_theme_stylebox_override("read_only", page)
 	_editor.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	_editor.draw.connect(_lignes_de_page)
-	_editor.text_changed.connect(_changed)
-	_editor.gui_input.connect(_saisie)
 	colonne.add_child(_editor)
 	var pied := _rangee(10)
 	colonne.add_child(pied)
@@ -452,7 +495,6 @@ func _volet_page(parent: HBoxContainer) -> void:
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pied.add_child(_status)
 	_save_button = _pilule("✓ Enregistrer", _save_note, "CoachNoteSave", VERT)
-	_save_button.tooltip_text = "Ctrl + Entrée"
 	pied.add_child(_save_button)
 	_cancel_button = _pilule("← Annuler" if _etroit else "← Annuler la saisie", func(): _load_target(_target), "CoachNoteCancel")
 	pied.add_child(_cancel_button)
@@ -688,10 +730,13 @@ func _confirm_remove() -> void:
 	# Fenêtre dans la fenêtre : son centrage se compte depuis le carnet, pas depuis le coin de l’écran.
 	_centrer(confirmation)
 
-## Après le recadrage différé des fenêtres (Dialogs), qui prend le carnet pour l’écran.
+## Après le recadrage différé des fenêtres (Dialogs), qui prend le carnet pour l’écran ; quand la fenêtre du jeu
+## change de taille, ce recadrage ne passe qu'une fois le carnet lui-même replacé.
 func _centrer(fenetre: Window) -> void:
-	for image in 4: await get_tree().process_frame
-	if is_instance_valid(fenetre): fenetre.position = position + (size - fenetre.size) / 2
+	for image in 10:
+		if not is_inside_tree(): return
+		await get_tree().process_frame
+	if is_instance_valid(fenetre) and is_inside_tree(): fenetre.position = position + (size - fenetre.size) / 2
 
 func _on_model(model: Dictionary) -> void:
 	if _app.bridge.last_response_ok and _app.last_command in ["new_career", "import", "recover_profile", "restore_checkpoint"]:
@@ -716,7 +761,6 @@ func _on_failure(message: String) -> void:
 	if _pending.is_empty(): return
 	_pending.clear()
 	_status.text = "Non enregistré · " + message
-	_status.tooltip_text = _status.text
 	_changed()
 
 func _exit_tree() -> void:

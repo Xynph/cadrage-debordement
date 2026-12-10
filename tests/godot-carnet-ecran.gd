@@ -78,6 +78,82 @@ func capture(nom: String) -> void:
 	var image := root.get_texture().get_image()
 	if image != null: image.save_png(captures.path_join("%s-%d.png" % [nom, taille.x]))
 
+## Fenêtre du carnet entière, au milieu de l'écran, boutons dedans.
+func verifier_place(etape: String) -> void:
+	var ecran := root.get_visible_rect().size
+	var cadre := Rect2(Vector2(popup.position), Vector2(popup.size))
+	check(ouvert() and Rect2(Vector2.ZERO, ecran).encloses(cadre), "%s : carnet entier dans l’écran %s : %s" % [etape, ecran, cadre])
+	check(cadre.get_center().distance_to(ecran / 2.0) <= 2.0, "%s : carnet au milieu : %s pour %s" % [etape, cadre.get_center(), ecran / 2.0])
+	for id: String in ["CoachNoteClose", "CoachNoteSave", "CoachNoteRemove", "CoachNoteSearch", "CoachNoteText"]:
+		var piece := trouve(id) as Control
+		check(piece != null and Rect2(Vector2.ZERO, cadre.size).encloses(piece.get_global_rect()), "%s : %s dans la fenêtre : %s" % [etape, id, piece.get_global_rect() if piece != null else Rect2()])
+
+func redimensionner(neuve: Vector2i) -> void:
+	taille = neuve
+	await appliquer_taille()
+	await settle(30)
+
+## Carnet ouvert, la fenêtre du jeu change de taille : il reste au milieu, à la mesure de l'écran, sans rien perdre.
+func suivre_la_fenetre() -> void:
+	var depart := taille
+	var autre := Vector2i(1280, 720) if depart.x >= 1600 else Vector2i(1920, 1080)
+	var page := trouve("CoachNoteText") as TextEdit
+	page.text = "Brouillon pendant le changement de taille."
+	page.text_changed.emit()
+	page.grab_focus()
+	page.set_caret_column(9)
+	await presser("CoachNoteFilter1")
+	var liste := cibles()
+	for etape: Vector2i in [autre, depart, Vector2i(1600, 900), Vector2i(1920, 1009), Vector2i(2560, 1440), autre]:
+		await redimensionner(etape)
+		var nom := "%dx%d" % [etape.x, etape.y]
+		verifier_place(nom)
+		page = trouve("CoachNoteText") as TextEdit
+		check(page != null and page.text == "Brouillon pendant le changement de taille." and page.get_caret_column() == 9, "%s : brouillon et curseur gardés" % nom)
+		check((trouve("CoachNoteDirty") as Control).visible and cibles() == liste, "%s : filtre et pastille gardés : %s" % [nom, cibles()])
+		verifier_mesure(nom, etape)
+		await capture("carnet-apres-%d" % etape.y)
+	await redimensionner(depart)
+	verifier_place("retour")
+	await capture("carnet-retour")
+	await presser("CoachNoteCancel")
+	await presser("CoachNoteFilter0")
+	# La confirmation suit aussi.
+	await presser("CoachNoteRemove")
+	await settle(20)
+	await redimensionner(autre)
+	var confirmation := popup.get_node_or_null("CoachNoteDeleteConfirm") as ConfirmationDialog
+	if confirmation != null:
+		var milieu := Vector2(confirmation.position) + Vector2(confirmation.size) / 2.0
+		check(milieu.distance_to(root.get_visible_rect().size / 2.0) < 60.0, "Confirmation au milieu après redimensionnement : %s" % milieu)
+	check(confirmation != null and confirmation.visible, "Confirmation encore là après redimensionnement")
+	await capture("carnet-supprimer-redimensionne")
+	if confirmation != null: confirmation.get_cancel_button().pressed.emit()
+	await settle(10) # la fenêtre fermée d'abord : redimensionner dans la même image plante le moteur
+	await redimensionner(depart)
+	verifier_place("après confirmation")
+
+	# Ouvert en grand puis rétréci : le cas qui sortait le carnet de l'écran (godot-immersive08).
+	for paire: Array in [[Vector2i(2560, 1440), Vector2i(1280, 720)], [Vector2i(1280, 720), Vector2i(2560, 1440)]]:
+		await presser("CoachNoteClose")
+		await redimensionner(paire[0])
+		popup = load("res://ui/coach_notes_view.gd").open(app, "career")
+		await settle(30)
+		page = trouve("CoachNoteText") as TextEdit
+		page.grab_focus()
+		await redimensionner(paire[1])
+		var passage := "ouvert en %d, passé en %d" % [paire[0].x, paire[1].x]
+		verifier_place(passage)
+		verifier_mesure(passage, paire[1])
+		check((trouve("CoachNoteText") as TextEdit).has_focus(), passage + " : la page garde le clavier")
+		await capture("carnet-ouvert-%d-passe" % paire[0].x)
+	await redimensionner(depart)
+
+## La taille d'une ouverture neuve dans cette fenêtre, pas celle de l'ancienne.
+func verifier_mesure(etape: String, ecran: Vector2i) -> void:
+	var hauteur := int(minf(800.0 * clampf(ecran.y / 1080.0, .74, 1.35), ecran.y - 80.0))
+	check(absi(popup.size.y - hauteur) <= 4, "%s : carnet à la mesure de la fenêtre : %s (hauteur attendue %d)" % [etape, popup.size, hauteur])
+
 func appliquer_taille() -> void:
 	root.mode = Window.MODE_WINDOWED
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
@@ -94,6 +170,10 @@ func run() -> void:
 	root.add_child(app)
 	app.coach.speech.set_muted(true)
 	await wait_worker()
+	# Hors rendu muet, le jeu remaximise toute fenêtre : le test choisit lui-même les tailles.
+	var remaximiser := Callable(app, "_keep_filled_display")
+	if root.size_changed.is_connected(remaximiser): root.size_changed.disconnect(remaximiser)
+	if root.focus_entered.is_connected(remaximiser): root.focus_entered.disconnect(remaximiser)
 	# Le jeu règle sa fenêtre au démarrage : on la remet à la taille demandée.
 	await appliquer_taille()
 	app._command("new_career", {"mode": "world-champ", "club": 0})
@@ -132,7 +212,10 @@ func run() -> void:
 	check(fermer != null and fermer.get_global_rect().end.x <= popup.size.x, "Croix dans la fenêtre")
 	var supprimer := trouve("CoachNoteRemove") as Button
 	check(supprimer.get_global_rect().end.x <= popup.size.x and supprimer.get_global_rect().end.y <= popup.size.y, "Boutons du bas dans la fenêtre : %s" % supprimer.get_global_rect())
+	verifier_place("ouverture")
 	await capture("carnet")
+	await suivre_la_fenetre()
+	page = trouve("CoachNoteText") as TextEdit
 
 	await presser("CoachNoteFilter1")
 	check(cibles().size() == 3 and not autre in cibles(), "Filtre Mon club : %s" % [cibles()])
