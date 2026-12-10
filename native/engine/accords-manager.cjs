@@ -81,7 +81,7 @@ const CAUSERIES = [
 const CONVERSATIONS = [
   'Je croyais que tu serais content[|e] de moi. J’ai dû me tromper, coach.',
   'Merci d’être [franc|franche], coach. Je préfère ça aux compliments pour rien.',
-  'Ton rôle, pour l’instant, c’est de rester prêt. Je préfère être clair[|e].',
+  'Rien n’est acquis pour toi. Je préfère être clair[|e].',
   'Comme tu veux, boss. Mais je t’aurai prévenu[|e].',
 ];
 
