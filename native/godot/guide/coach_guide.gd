@@ -812,6 +812,8 @@ func _go() -> void:
 		AccueilPages.fermer(app)
 	elif destination == "Accueil" and _accueil_sous_page():
 		AccueilPages.fermer(app)
+	elif destination == "Création":
+		load("res://ui/entry_screens.gd").ouvrir_creation(app)
 	else:
 		app._navigate(destination)
 	refresh()
