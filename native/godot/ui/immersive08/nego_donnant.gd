@@ -301,7 +301,7 @@ static func _balance(app: Control, page: Control, d: Dictionary, b: Dictionary) 
 		var couleur: Color = (Pieces.VERT if int(m[1]) == 0 else Pieces.ORANGE) if actif else Charte.IVOIRE_3
 		px += Pieces.pastille(p, px, 372, str(m[0]).to_upper(), "", "NegoDonnantEstimation_%d" % (int(m[1]) + 1), "", couleur, Charte.PANNEAU_3 if actif else Charte.PANNEAU) + 14
 	var e: Variant = d.get("estimation")
-	var qui := ("Estimation de l’adjoint · " + str(e.get("nom", ""))) if e is Dictionary else "Sans adjoint"
+	var qui := ("Estimation de l’adjoint · " + str(e.get("nom", ""))) if e is Dictionary else ("Sans adjoint" if ouvert else "")
 	Kit.etiquette(p, 110, 440, qui, w - 220)
 	# Échange proposé : tu donnes ⇄ tu demandes, puis tes jetons et ses exigences.
 	if not ouvert: return

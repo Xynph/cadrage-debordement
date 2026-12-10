@@ -666,6 +666,8 @@ func controle_du_verificateur() -> void:
 		joueur["injury"] = 0
 		joueur["suspension"] = 0
 		joueur["onInternationalDuty"] = false
+		# Adversaire observé : sans observation, aucun joueur d'un autre club n'a de lettre à montrer.
+		if not joueur.get("niveauCalcule") is Dictionary: joueur["niveauCalcule"] = {"niveau": 72.0}
 		if not maillot.values().has(str(joueur.get("id", ""))): libres.append(str(joueur.get("id", "")))
 	check(libres.size() >= 4, "Carrière d'essai : remplaçants disponibles")
 	var probable: Array = []

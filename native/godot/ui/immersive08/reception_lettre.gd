@@ -352,8 +352,11 @@ static func _entete(card: Panel, app: Control, state: Dictionary, message: Dicti
 		var place := fin_titre - hx
 		var police: Font = C.Charte.TITRE_FICHE
 		var une_ligne := police.get_string_size(subject.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(42)).x / C.density <= place - 4.0
-		var title := C.wrap(subject, 42 if une_ligne else 28, C.IVORY, true, 800)
-		title.uppercase = true
+		var objet_moteur := message.has("club_mail")
+		var title := C.wrap("" if objet_moteur else subject.to_upper(), 42 if une_ligne else 28, C.IVORY, true, 800)
+		if objet_moteur:
+			title.text = subject
+			title.uppercase = true
 		title.name = "InboxTitle"
 		title.add_theme_font_override("font", police)
 		title.add_theme_constant_override("line_spacing", 0)

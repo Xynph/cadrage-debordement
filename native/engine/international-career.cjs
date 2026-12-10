@@ -52,7 +52,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   }
   return names ? rows.map((row, i) => names[i] ? { ...row, name: names[i] } : row) : rows;
  };
- const addedPlayer = id => id.startsWith('pack:');
+ const addedPlayer = id => /^pack:/u.test(id);
  const isReserve = (id, nation) => new RegExp('^national-' + nation + '-(?:0[1-9]|[12][0-9]|3[0-3])$').test(id);
  const campSize = competitionId => worldCup(competitionId) ? 33 : 30;
  const archiveDate = date => (yearOf(date) - 1) + '-01-01';
