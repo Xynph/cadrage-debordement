@@ -53,6 +53,10 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 				else:
 					caption = "Joueur parti du club"
 					indisponible = true
+		# Courrier d'adieux : la scène en un clic tant que la saison dure, ensuite les Légendes du club.
+		if ecran == "adieux":
+			var scene: Dictionary = load("res://ui/immersive08/histoire_adieux.gd").scene_de(app.model, joueur)
+			caption = "Voir les Légendes" if scene.is_empty() else "Les adieux"
 		# Courrier de doublon : l’écran des absents et des relais.
 		if ecran == "doublon":
 			caption = "Préparer le doublon"

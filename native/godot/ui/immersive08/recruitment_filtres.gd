@@ -1,5 +1,12 @@
 extends "res://ui/immersive08/recruitment_entete.gd"
 ## Écran Recrutement : recherche, menus de filtre, liens d'action, pastilles de poste (découpe de recruitment_canvas.gd, sans changement).
+## Recherches gardées (recherches_gardees.gd) : « Garder » à côté des actions, puis leur rangée sous les postes.
+const Gardees = preload("res://ui/immersive08/recherches_gardees.gd")
+## Recherches gardées par rangée (au-delà, une deuxième rangée) et pas entre rangées.
+const GARDEES_PAR_RANGEE := 4
+const GARDEES_PAS := 48.0
+var _garder: Button
+var _gardee_active := -2
 
 func _filters(positions: Array) -> void:
 	var recherche := LineEdit.new()
@@ -115,6 +122,14 @@ func _filters(positions: Array) -> void:
 	ciblee.tooltip_text = "Recherche ciblée du recruteur"
 	ciblee.accessibility_name = "Recherche ciblée du recruteur"
 	droite -= ciblee.size.x / C.density + 8.0
+	if tab != 3:
+		var pleine := Gardees.liste(app).size() >= Gardees.MAX
+		_garder = _pastille(self, droite, y_actions, "Garder %d/%d" % [Gardees.MAX, Gardees.MAX] if pleine else "Garder", "save", "MarketSaveSearch", Charte.IVOIRE_2, func():
+			Gardees.garder(app, state)
+			state.focus = "SavedSearch_%d" % (Gardees.liste(app).size() - 1)
+			app._render(false), false, true)
+		_garder.accessibility_name = "Garder cette recherche"
+		droite -= _garder.size.x / C.density + 8.0
 	for lien: Array in _liens_filtre:
 		var bouton := _pastille(self, droite, y_actions, str(lien[1]), str(lien[4]), str(lien[0]), lien[5], lien[2], false, true)
 		bouton.tooltip_text = str(lien[6])
@@ -158,6 +173,8 @@ func _pastilles_postes() -> void:
 	# Le bandeau des filtres finit au-dessus du tableau ; Rapports : filtres seuls, sans pastilles de poste.
 	var bas := Y_FILTRES + 38.0 + 10.0
 	if tab != 3: bas += 48.0
+	var gardees := Gardees.liste(app).size()
+	if tab != 3 and gardees > 0: bas += 48.0 + GARDEES_PAS * float((gardees - 1) / GARDEES_PAR_RANGEE)
 	_dy = bas + Bandeau.ECART_LIGNES - TABLE_TOP
 	Bandeau.poser(self, Rect2(0, Y_BANDEAU, WIDTH, bas - Y_BANDEAU))
 	if tab == 3: return
@@ -177,3 +194,57 @@ func _pastilles_postes() -> void:
 		b.accessibility_name = "%s, %d%s" % [str(d[1]), int(d[2]), " · actif" if est else ""]
 		if id.is_empty(): _degager_recherche(b)
 		x += b.size.x / C.density + 8.0
+
+
+# --- Recherches gardées -----------------------------------------------------------------------------------------
+
+## « Garder » : éteint sans rien à garder ou si c'est déjà fait ; la recherche gardée affichée est allumée. Appelé à chaque
+## rafraîchissement de la liste (saisie et tri ne reconstruisent pas l'écran).
+func _maj_gardees() -> void:
+	if tab == 3 or _garder == null: return
+	var recherches := Gardees.liste(app)
+	var courante := Gardees.criteres(state)
+	var active := recherches.find(courante) if str(state.get("navigation_id", "")).is_empty() else -1
+	_garder.disabled = Gardees.vierge(courante) or active >= 0 or recherches.size() >= Gardees.MAX
+	if active == _gardee_active: return
+	_gardee_active = active
+	var ancienne := get_node_or_null("MarketSavedSearches")
+	if ancienne != null:
+		remove_child(ancienne)
+		ancienne.queue_free()
+	if recherches.is_empty(): return
+	var rangee := Control.new()
+	rangee.name = "MarketSavedSearches"
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rangee)
+	var y := Y_FILTRES + 97.0
+	var x := Bandeau.MARGE
+	var icone := C.icon("save", 20, Charte.IVOIRE_3)
+	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_child(icone)
+	D.place(icone, Rect2(x, y + 7, 20, 20))
+	x += 30.0
+	var debut := x
+	# Chaque recherche : sa pastille et sa croix ; quatre par rangée au plus (mots abrégés au besoin).
+	var croix := _largeur_pastille("", true)
+	var maximum := (float(WIDTH) - x - Bandeau.MARGE) / mini(recherches.size(), GARDEES_PAR_RANGEE) - croix - 16.0
+	for i in recherches.size():
+		if i > 0 and i % GARDEES_PAR_RANGEE == 0:
+			x = debut
+			y += GARDEES_PAS
+		var c: Dictionary = recherches[i]
+		var texte := Gardees.libelle(c)
+		var entier := texte
+		while texte.length() > 4 and _largeur_pastille(texte, true) > maximum: texte = texte.left(texte.length() - 2).strip_edges() + "…"
+		var b := _pastille(rangee, x, y, texte, "search", "SavedSearch_%d" % i, Charte.IVOIRE, func():
+			Gardees.appliquer(state, c)
+			state.focus = "SavedSearch_%d" % i
+			app._render(false), i == active)
+		b.accessibility_name = entier + (" · actif" if i == active else "")
+		x += b.size.x / C.density + 2.0
+		var supprimer := _pastille(rangee, x, y, "", "close", "SavedSearchDelete_%d" % i, Charte.IVOIRE_2, func():
+			Gardees.supprimer(app, i)
+			state.focus = "MarketSearch"
+			app._render(false))
+		supprimer.accessibility_name = "Supprimer la recherche · " + entier
+		x += supprimer.size.x / C.density + 14.0

@@ -19,6 +19,12 @@
 //    (continuer.cjs). Rien ne disparaît : tout reste en Réception.
 const DATA = require('./club-mail.json');
 const { baseName, deChampionnat, nameOf } = require('./competition-identities.cjs');
+const { cadresPartants, CADRE } = require('./legendes-club.cjs');
+// Matchs d'avant carrière des légendes qui ont un joueur du jeu, par club : le courrier d'adieux compte les mêmes cadres que
+// Club › Histoire › Légendes.
+const AVANT_CARRIERE = {};
+for (const [club, entree] of Object.entries(require('./records-historiques.json').clubs || {}))
+  for (const l of entree?.legendes || []) if (l?.id && l.nom) (AVANT_CARRIERE[club] ??= {})[l.id] = Number.isSafeInteger(l.matchs) ? l.matchs : null;
 // Noms lus à la source unique (competition-identities.cjs), précédés de l'article (« de l’Élite… » → « l’Élite… »).
 const LIGUES_QUOTA = Object.fromEntries(['elite', 'accession', 'prem'].map(id => [id, deChampionnat(baseName(id)).replace(/^de /, '')]));
 const COUPES = { champions: nameOf('champions'), challenge: nameOf('challenge') };
@@ -42,7 +48,10 @@ const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.str
   + 'const nativeClubMailLiguesQuota=' + JSON.stringify(LIGUES_QUOTA) + ';'
   + 'const nativeClubMailQuotasPublics=' + JSON.stringify(QUOTAS_PUBLICS) + ';'
   + 'const nativeClubMailCoupes=' + JSON.stringify(COUPES) + ';'
-  + 'const nativeClubMailAnciens=' + JSON.stringify(ANCIENS) + ';';
+  + 'const nativeClubMailAnciens=' + JSON.stringify(ANCIENS) + ';'
+  + 'const nativeClubMailAvantCarriere=' + JSON.stringify(AVANT_CARRIERE) + ';'
+  + 'const nativeClubMailCadre=' + JSON.stringify(CADRE) + ';'
+  + 'const nativeClubMailCadresPartants=(' + cadresPartants.toString() + ');';
 
 function factory() {
   const D = typeof nativeClubMailData !== 'undefined' ? nativeClubMailData : { types: {}, cadence: {}, categories: {} };
@@ -1385,7 +1394,7 @@ function factory() {
   }
   function project() {
     if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
-    const st = S.clubMail, list = st.mails.slice(-(C.projection ?? 80)).reverse();
+    const st = S.clubMail, list = sansAdieuxAnnules(S, st.mails.slice(-(C.projection ?? 80))).reverse();
     const reponses = {};
     for (const m of st.mails) if (m.choice) reponses[m.id] = m.choice;
     const medecin = medecinPreparation();
@@ -1592,11 +1601,52 @@ function factory() {
       nous, meilleurs, marqueur, xv };
   }
 
-  function observe() {
+  // Cadres du club du manager sur le départ (même règle que Club › Histoire › Légendes), d'après la mémoire des joueurs
+  // et les totaux de carrière pour le club.
+  function partants(s) {
+    const releve = nativeSystems.domain('memoireJoueurs')?.project();
+    if (!releve) return { releve: null, liste: [] };
+    const totaux = nativeSystems.domain('recordsClubReleve')?.project();
+    const matchs = new Map(Object.entries(nativeClubMailAvantCarriere[String(releve.club)] || {}));
+    if (totaux?.type === 'club' && totaux.club === releve.club) for (const [id, , joues] of totaux.totaux || [])
+      matchs.set(id, !matchs.has(id) ? joues : matchs.get(id) === null ? null : matchs.get(id) + joues);
+    return { releve, liste: nativeClubMailCadresPartants(releve, matchs, nativeClubMailCadre) };
+  }
+  // Courrier « Les adieux de … » : une fois le dernier match à domicile de la saison joué, un par cadre qui part (la scène
+  // existe alors). Hors quotas, sans tirage ; n'écrit que la boîte. Journal d'avant le marqueur adieuxCourrier : rien.
+  function annoncerAdieux(s, commande) {
+    if (globalThis.nativeAncienAdieux === true || commande === 'set_tactics' || !obj(s.clubMail) || !TYPES.adieux) return false;
+    const memoire = nativeSystems.domain('memoireJoueurs'), d = todayOf(s), st = s.clubMail;
+    if (!date(d) || s.national?.role?.club === false || memoire?.dernierDomicile?.(s)?.dernier !== true) return false;
+    const { releve, liste } = partants(s);
+    let ecrit = false;
+    for (const [id, motif] of liste) {
+      const key = 'adieux:' + s.season + ':' + id;
+      if (st.sent[key] || st.mails.some(m => m.type === 'adieux' && m.player === id && m.vars.saison === s.season)) continue;
+      const fiche = releve.fiches.find(f => f[0] === id);
+      if (!fiche) continue;
+      st.sent[key] = d;
+      st.mails.push({ id: 'mail-' + (++st.seq), type: 'adieux', date: d, f: hash(key) % TYPES.adieux.formulations.length,
+        vars: sanitize({ joueur: fiche[1], saison: s.season, motif: motif === 'retraite' ? 'Il raccroche les crampons.' : 'Son contrat s’achève.' }),
+        player: id, status: 'info', choice: null });
+      ecrit = true;
+    }
+    const max = C.boite ?? 160;
+    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return ecrit;
+  }
+  // Un cadre prolongé après l'annonce ne fait plus ses adieux : son courrier de la saison n'est plus montré.
+  function sansAdieuxAnnules(s, mails) {
+    if (!mails.some(m => m.type === 'adieux' && m.vars.saison === s.season)) return mails;
+    const restent = new Set(partants(s).liste.map(x => x[0]));
+    return mails.filter(m => m.type !== 'adieux' || m.vars.saison !== s.season || restent.has(m.player));
+  }
+
+  function observe(commande) {
     if (typeof S === 'undefined' || !S || !world(S) || pending(S)) return false;
     // Avant le garde « saison terminée » : la finale est souvent le dernier match de la saison.
-    const bilan = bilanChampionnat(S);
-    if (S.phase === 'ended') return bilan;
+    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande);
+    if (S.phase === 'ended') return bilan || adieux;
     const d = todayOf(S);
     typeInjuries(S, d);
     if (!date(d) || S.clubMail?.last === d) return false;
