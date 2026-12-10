@@ -254,9 +254,13 @@ static func consignes(page) -> void:
 	var section: Control = page._section("PreparationConsignes")
 	page.match_context.consignes = section
 	var tactics: Dictionary = page.app.model.get("tactics", {})
+	# Barre « Qui mène le match ? » en bas : ce qui manque sous la page (720p) est repris sur le pied, puis les cartes.
+	var manque: float = maxf(0.0, 83.0 - page.supplement) if page._qui_mene_visible() else 0.0
+	var serre := minf(manque, 27.0)
+	var rogne := manque - serre
 	for i in 2:
 		var pair: Array = [["attack", "attacks", "Avec le ballon", "Attack", "ball"], ["defense", "defenses", "Sans le ballon", "Defense", "shield"]][i]
-		var card := D.panel(section, Rect2(i * 1132, 0, 1116, 853), pair[2], pair[4], "", "Preparation" + str(pair[3]))
+		var card := D.panel(section, Rect2(i * 1132, 0, 1116, 853 - rogne), pair[2], pair[4], "", "Preparation" + str(pair[3]))
 		var options: Array = tactics.get(pair[1], [])
 		var choisie := str(tactics.get(pair[0], ""))
 		var nom_choisi := ""
@@ -288,7 +292,7 @@ static func consignes(page) -> void:
 		defilement.follow_focus = true
 		defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		card.add_child(defilement)
-		D.place(defilement, Rect2(17, 84, 1081, 751))
+		D.place(defilement, Rect2(17, 84, 1081, 751 - rogne))
 		var cle: String = pair[0]
 		defilement.get_v_scroll_bar().value_changed.connect(func(value: float):
 			if page.focus_ready: page.state[cle] = int(value))
@@ -301,10 +305,10 @@ static func consignes(page) -> void:
 			D.text(zone, 6, 40, "—", 26, C.MUTED, 600)
 			continue
 		_lignes_schema(page, zone, pair, options, choisie)
-	var foot := D.panel(section, Rect2(0, 871, 2248, 95), "", "", "", "PreparationPlaybookNote")
-	D.text(foot, 23, 58, "Consignes par zone", 30, C.IVORY, 700, 600)
-	R.rond(foot, 23 + R.largeur("Consignes par zone", 30) + 18, 47, "Les consignes locales et les phases arrêtées se règlent dans le carnet de jeu.", "i", "PreparationZonesInfo")
-	page._bouton(foot, Rect2(1702, 20, 523, 55), "Consignes par zone et phases arrêtées", func(): page.app._navigate("Plan de jeu"), "lien", "arrow", "PreparationOpenZones")
+	var foot := D.panel(section, Rect2(0, 871 - rogne, 2248, 95 - serre), "", "", "", "PreparationPlaybookNote")
+	D.text(foot, 23, 58 - serre / 2.0, "Consignes par zone", 30, C.IVORY, 700, 600)
+	R.rond(foot, 23 + R.largeur("Consignes par zone", 30) + 18, 47 - serre / 2.0, "Les consignes locales et les phases arrêtées se règlent dans le carnet de jeu.", "i", "PreparationZonesInfo")
+	page._bouton(foot, Rect2(1702, 20 - serre / 2.0, 523, 55), "Consignes par zone et phases arrêtées", func(): page.app._navigate("Plan de jeu"), "lien", "arrow", "PreparationOpenZones")
 
 ## Liste à lignes (Léo, 29/11/2026 : « pas de tuiles », référence Effectif) : une ligne par intention — rond du côté
 ## (ballon bleu / bouclier violet), miniature du schéma (un clic l'agrandit en petite fenêtre), nom, pastilles d'effet,

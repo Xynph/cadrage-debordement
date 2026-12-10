@@ -17,9 +17,6 @@ func installer_bureau(zone: Control, extra: Callable = Callable()) -> void:
 	_semaine = Semaine.synthese(app.model)
 	zone.resized.connect(_disposer_bureau.bind(zone))
 	_disposer_bureau(zone)
-	var conseil: Dictionary = _semaine.get("conseil", {})
-	if is_instance_valid(_pied) and _pied.has_method("set_moment") and not conseil.is_empty():
-		_pied.set_moment({"id": "semaine:" + _career_context(app.model) + ":" + str(hash(conseil.get("texte", ""))), "categorie": str(conseil.get("categorie", "consigne")), "ton": str(conseil.get("ton", Avis.NEUTRE))})
 
 ## Bureau C2 (08/12/2026) : plus de zone de Gabi en pied. Le Bureau garde le suivi des premiers pas, le conseil de la
 ## semaine (bandeau du haut) et le guidage qui pointe ses cibles.
@@ -29,9 +26,6 @@ func bureau_sans_zone() -> void:
 	_bureau_figure = null
 	PremiersPas.observer(profile, str(app.route), app.model, str(app.last_command), bool(app.bridge.last_response_ok))
 	_semaine = Semaine.synthese(app.model)
-	var conseil: Dictionary = _semaine.get("conseil", {})
-	if is_instance_valid(_pied) and _pied.has_method("set_moment") and not conseil.is_empty():
-		_pied.set_moment({"id": "semaine:" + _career_context(app.model) + ":" + str(hash(conseil.get("texte", ""))), "categorie": str(conseil.get("categorie", "consigne")), "ton": str(conseil.get("ton", Avis.NEUTRE))})
 	load("res://ui/immersive08/gabi_guidage.gd").maj(self)
 
 func _couleur(nom: String) -> Color:
@@ -183,11 +177,8 @@ func _parole_conseil(conseil: Dictionary) -> String:
 
 ## Buste de Gabi en bas à droite de sa zone du Bureau (clic : son avis).
 func _poser_figure_bureau(zone: Control, w: float, h: float, pad: float, buste_w: float, buste_h: float) -> void:
-	_bureau_figure = TextureRect.new()
+	_bureau_figure = Portrait.new()
 	_bureau_figure.name = "GabiBureauFigure"
-	_bureau_figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_bureau_figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_bureau_figure.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_bureau_figure.mouse_filter = Control.MOUSE_FILTER_STOP
 	_bureau_figure.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_bureau_figure.tooltip_text = "Gabi · clic : son avis"
@@ -203,14 +194,6 @@ func _poser_figure_bureau(zone: Control, w: float, h: float, pad: float, buste_w
 	# Gabi en pied revient une fois les pas faits ou le guide masqué. Sa place reste réservée : rien ne bouge.
 	var guide := app.get_node_or_null("GabiGuidage")
 	_bureau_figure.visible = not premiers_pas_visibles() or (guide != null and guide.remis())
-	var source := _source_pied()
-	if source == null: return
-	_bureau_figure.texture = source.texture
-	_bureau_figure.material = source.material if not source is GabiPortrait else null
-	if source is GabiPortrait:
-		var physical := _bureau_figure.size * _bureau_figure.get_global_transform_with_canvas().get_scale().y
-		if physical.x < 8: physical = _bureau_figure.size
-		source.set_render_size(Vector2i(roundi(physical.x * 1.25), roundi(physical.y * 1.25)))
 
 ## Écran ouvert par une ligne du carnet de la semaine : le match → Préparation, le groupe → Effectif, l'alerte → Composition.
 func _ouvrir_ligne(cle: String) -> Callable:
@@ -239,8 +222,7 @@ func rencontre_au_vestiaire() -> void:
 	if not app._has_career() or str(app.model.get("meta", {}).get("mode", "")) != "world" or app.route in ["Accueil", "Création", "Packs"]: return
 	app.set_meta("gabi_vestiaire", false)
 	_bienvenue_dite()
-	var reduit: bool = is_instance_valid(app.user_preferences) and bool(app.user_preferences.data.get("reduced_motion", false))
-	Vestiaire.ouvrir(app, app.model, reduit).termine.connect(_sortir_du_vestiaire)
+	Vestiaire.ouvrir(app, app.model).termine.connect(_sortir_du_vestiaire)
 
 ## Puis le Bureau, où Gabi montre le premier pas ; « Je connais la maison » lui épargne la visite (Réglages la remet).
 func _sortir_du_vestiaire(reponse: String) -> void:
@@ -355,27 +337,6 @@ func _suivre_premier_pas(action: Dictionary) -> void:
 	if app.waiting or not app._live().is_empty(): return
 	if str(action.get("type", "")) == "reprise": app._open_reprise_decision()
 	else: suivre_conseil(action)
-
-## Gabi en pied : un second portrait 3D (même modèle), cadré en entier ; repli : le portrait 2D du guide.
-func _source_pied() -> TextureRect:
-	if not portrait is GabiPortrait: return portrait
-	if not is_instance_valid(_pied):
-		_pied = GabiPortrait.new()
-		_pied.model = portrait.model
-		_pied.framing = "buste"
-		_pied.name = "GabiPortraitPied"
-		_coulisse.add_child(_pied)
-		_pied.size = Vector2(4, 4)
-		_pied.visible = false
-		var reduced: bool = is_instance_valid(app.user_preferences) and bool(app.user_preferences.data.get("reduced_motion", false))
-		_pied.set_reduced_motion(reduced)
-	return _pied
-
-## Gabi en pied ne vit (et ne se rend) que pendant l'affichage du Bureau.
-func _maj_pied() -> void:
-	if not is_instance_valid(_pied): return
-	var montrer := is_instance_valid(_bureau_figure) and _bureau_figure.is_visible_in_tree() and visible
-	if _pied.visible != montrer: _pied.visible = montrer
 
 func _ligne_carnet(parent: Control, pad: float, y: float, text_w: float, libelle: String, texte: String, icone: String, couleur: Color, id: String, ouvrir: Callable = Callable()) -> float:
 	var x0 := pad

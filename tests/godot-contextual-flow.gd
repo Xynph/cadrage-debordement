@@ -70,6 +70,12 @@ func viewport_check(container_name: String) -> void:
 		var viewport: SubViewport = container.get_child(0)
 		check(viewport.size == root.size, "Native viewport pixels follow application")
 
+## Plus de décor 3D (Léo, 10/12/2026) : une image de la banque couvre l'application, aucune salle n'est construite.
+func backdrop_check() -> void:
+	var photo: TextureRect = director.view.find_child("ContextualRoomPhoto", true, false)
+	check(photo != null and photo.texture != null and photo.size.distance_to(Vector2(root.size)) < 1.0, "Locker backdrop photo covers application at " + str(root.size))
+	check(director.view.find_children("*", "SubViewportContainer", true, false).is_empty(), "No 3D room behind the talk")
+
 func immersive_check(kind: String) -> void:
 	check(director.active() and director.kind == kind, "Contextual director displays " + kind)
 	check(not app.root_content.is_visible_in_tree(), "Career management shell hidden during " + kind)
@@ -81,7 +87,7 @@ func immersive_check(kind: String) -> void:
 func locker_check(phase: String) -> void:
 	check(talk().get("phase") == phase, "Real career phase " + phase)
 	immersive_check("locker")
-	viewport_check("ContextualRoomViewport")
+	backdrop_check()
 	var grid: GridContainer = director.view.find_child("TalkDeclarations", true, false)
 	check(grid != null and grid.get_child_count() == 6, phase + " has exactly six declaration buttons")
 	if grid != null:

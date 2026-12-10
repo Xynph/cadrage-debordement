@@ -145,7 +145,16 @@ module.exports = function playerFacts(catalogue = {}, origins = {}, clubs = {}, 
     return documented ? nation === documented : null;
   }
 
-  function eligible(id, nation) {
+  // Joueur ajouté (rubrique talents) : inconnu des faits, sa nation est portée par le joueur (nationCode). Sans elle,
+  // l'identifiant seul tirerait un pays au hasard.
+  const declared = (id, player) => {
+    const r = source(id);
+    return !r.seniorNation && !r.eligibilityNations?.length && !r.flagCode && Object.hasOwn(nations, player?.nationCode ?? '') ? player.nationCode : null;
+  };
+
+  function eligible(id, nation, player = null) {
+    const own = declared(id, player);
+    if (own) return nation === own;
     const record = source(id);
     if (record.seniorNation) return nation === record.seniorNation;
     if (record.eligibilityNations?.length) return record.eligibilityNations.includes(nation);
@@ -161,7 +170,10 @@ module.exports = function playerFacts(catalogue = {}, origins = {}, clubs = {}, 
   function project(id, appearance = null, player = null) {
     // Joueur ajouté par un pack (rubrique talents) : sa nation documentée est portée par le joueur (nationCode).
     const added = !source(id).nationality && Object.hasOwn(nations, player?.nationCode ?? '') ? nations[player.nationCode] : null;
-    const record = added ? { ...source(id), nationality: added[0], flagCode: added[1] } : source(id);
+    // Éligibilité documentée sans nationalité écrite : on affiche le pays qui le sélectionne, pas celui de son club.
+    const only = !source(id).nationality && nations[source(id).seniorNation ?? source(id).eligibilityNations?.[0]];
+    const shown = added || only;
+    const record = shown ? { ...source(id), nationality: shown[0], flagCode: shown[1] } : source(id);
     const inferred = record.nationality ? null : estimate(id);
     const origin = nations[inferred];
     const seniorNation = appearance?.nation ?? record.seniorNation ?? null;
@@ -181,7 +193,9 @@ module.exports = function playerFacts(catalogue = {}, origins = {}, clubs = {}, 
   }
 
   // Code de la nation d'origine (documentée par le drapeau, sinon estimée) : sert à orienter les portraits.
-  function origin(id) {
+  function origin(id, player = null) {
+    const own = declared(id, player);
+    if (own) return own;
     const record = source(id);
     return (record.flagCode && byFlag.get(record.flagCode)) || estimate(id);
   }

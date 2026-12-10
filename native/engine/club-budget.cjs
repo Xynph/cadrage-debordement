@@ -910,7 +910,8 @@ const budgetForces=(liguesProjetees=null)=>{
  return S.clubs.map((c,i)=>{const f={id:c.id,division:ligues[i],base:c.base,statut:statuts[i]},b=budgetBilletterieClub(c,{statuts,ligues,i});if(Number.isFinite(b))f.billetterie=b;return f;});
 };
 const budgetSemaineNo=()=>S.franceMode?S.franceMode.week:S.worldMode.week;
-const budgetMasse=c=>c.players.reduce((s,p)=>s+p.salary,0);
+// Avantages en nature du club joué (logement, nego-donnant.cjs) : payés avec les salaires et comptés dans le plafond.
+const budgetMasse=c=>c.players.reduce((s,p)=>s+p.salary,0)+(typeof negoAvantagesHebdo==='function'?negoAvantagesHebdo(c):0);
 // Source unique des masses salariales affichées (Finances, Club, Bureau) : trois mesures nommées, jamais confondues.
 //   joueursHebdo : somme des salaires des contrats (base de 52 semaines, celle des tables de contrats) ;
 //   verseHebdo : ce même salaire versé sur les semaines de gestion de la saison ; chargeHebdo : versé + cotisations.
@@ -1169,7 +1170,9 @@ function budgetResponsable(c){
  const gens=(S.staffCareer?.people||[]).flat().filter(p=>p&&p.clubId===c.id&&p.historical!==true);
  if(!gens.length)return null;
  const parNiveau=(x,y)=>(y.level||0)-(x.level||0)||(x.id<y.id?-1:1),encadrement=gens.filter(p=>p.role==='support').sort(parNiveau);
- const p=encadrement[0]||gens.sort(parNiveau)[0];
+ // Billetterie confiée à un membre choisi (responsabilites.cjs) : c'est lui qui estime.
+ const choisi=c.id===S.club&&typeof nativeResponsableActeur==='function'?nativeResponsableActeur('billets'):null;
+ const p=choisi||encadrement[0]||gens.sort(parNiveau)[0];
  // Fiche réduite pour le portrait de l'écran (mêmes champs que l'annuaire du staff).
  const fiche=Object.fromEntries(['id','name','role','roleLabel','age','appearanceId','appearanceAge','appearanceBankVersion','portraitStatus','identityStatus','sourceKind','level'].filter(k=>p[k]!==undefined).map(k=>[k,p[k]]));
  return {id:p.id,nom:p.name,niveau:Number.isFinite(p.level)?p.level:55,fiche};

@@ -1,6 +1,7 @@
 extends Control
 const Amicaux = preload("res://ui/amicaux.gd")
 const S = preload("res://ui/contextual/skin.gd")
+const BanqueImages = preload("res://ui/banque_images.gd")
 const Charte = preload("res://ui/charte.gd")
 const Meteo = preload("res://ui/contextual/meteo_texte.gd")
 const Pilotage = preload("res://ui/contextual/match_consignes.gd")
@@ -73,8 +74,24 @@ var _mini: VBoxContainer
 func _ready() -> void:
 	name = "ContextualLocker"
 	app = director.app
-	S.room(self, "locker", app.model.get("club", {}))
+	S.room(self, "locker", app.model.get("club", {}), _image_du_moment())
 	get_viewport().size_changed.connect(_on_viewport_resized)
+
+## Vestiaire de la banque d'images selon le moment de la causerie : avant-match, mi-temps, puis victoire ou défaite.
+## La vue est reconstruite à chaque moment (director.gd), le choix se fait donc à son ouverture.
+func _image_du_moment() -> String:
+	var causerie: Dictionary = director._talk()
+	var phase := str(causerie.get("phase", "pre"))
+	var criteres := {"phase": phase, "resultat": "neutre"}
+	if phase == "post":
+		var live: Dictionary = director._live()
+		var teams: Array = live.get("teams", []) if live.get("teams") is Array else []
+		var camp := -1
+		for index in teams.size():
+			if teams[index] is Dictionary and str(teams[index].get("id", "")) == str(app.model.get("club", {}).get("id", "")): camp = index
+		criteres.resultat = BanqueImages.resultat(live.get("score"), camp)
+		if criteres.resultat in ["", "nul"]: criteres = {"phase": "pre"}
+	return BanqueImages.choisir("vestiaire", criteres)
 
 func _on_viewport_resized() -> void:
 	if get_viewport_rect().size != _vp and not scene.is_empty():

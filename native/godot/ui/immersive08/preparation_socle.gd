@@ -8,6 +8,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Amicaux = preload("res://ui/amicaux.gd")
+const BarreQuiMene = preload("res://ui/immersive08/barre_qui_mene.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const World = preload("res://ui/immersive08/world_archive.gd")
 const Decisions = preload("res://ui/decision_views.gd")
@@ -90,27 +91,8 @@ func _degrade(parent: Node, rectangle: Rect2, arrets: Array, rayon: float = 24.0
 static func _large_police(texte: String, police: Font, taille: int) -> float:
 	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(taille)).x / maxf(.01, C.density)
 
-## Hauteur libre de l'espace de travail au-delà des 1230 unités de la page (le Bureau descend jusque-là). Calculée avant
-## la mise en page, avec les mesures de la coque (shell.gd) : barre du haut, rail, marges et pied de page.
 func _place_en_plus() -> float:
-	var marge: Control = app.get("workspace_inset")
-	if marge == null or not is_instance_valid(marge): return 0.0
-	var scene := marge.get_parent() as Control
-	var travail := scene.get_parent() as Control
-	var coque := travail.get_parent() as Control
-	var gabarit := coque.get_parent() as Control
-	var dessus := 0.0
-	for enfant: Control in travail.get_children():
-		if enfant != scene and enfant.visible: dessus += enfant.get_combined_minimum_size().y
-	var rail := 0.0
-	for enfant: Control in coque.get_children():
-		if enfant != travail and enfant.visible: rail += enfant.get_combined_minimum_size().x
-	var facteur := minf(1.0, (gabarit.size.x - rail) / float(C.px(2312)))
-	if facteur <= 0.0 or gabarit.scale.y <= 0.0: return 0.0
-	var pied := maxf(C.px(44), 38.0 / gabarit.scale.y)
-	var libre := (gabarit.size.y - dessus) / facteur - marge.get_theme_constant("margin_top") - marge.get_theme_constant("margin_bottom") - pied - C.px(16)
-	# 4 unités de marge : les arrondis au pixel ne font jamais apparaître de barre de défilement (720p).
-	return clampf(floorf(libre / C.density - 1230.0) - 4.0, 0.0, 160.0)
+	return BarreQuiMene.place_en_plus(app)
 
 func _icone(parent: Node, x: float, centre_y: float, cote: float, id: String, couleur: Color) -> TextureRect:
 	var image := C.icon(id, int(cote), couleur)

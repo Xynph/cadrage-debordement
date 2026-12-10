@@ -205,7 +205,7 @@ func _gabi(parent: Control, rectangle: Rect2, libelle: String, action: Callable,
 	disque.couleur = PRET
 	bouton.add_child(disque)
 	D.place(disque, Rect2(8, 5, h, h))
-	Delegation._poses(disque.fond, float(C.px(h)))
+	Delegation._visage_gabi(disque.fond, float(C.px(h)))
 	var texte := D.text(bouton, h + 20, rectangle.size.y / 2.0 + 8, libelle, 23, Charte.IVOIRE, 700, rectangle.size.x - h - 28)
 	texte.add_theme_font_override("font", Charte.TITRE_GRAS)
 

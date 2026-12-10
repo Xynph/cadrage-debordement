@@ -668,6 +668,33 @@ function createBridge(options={}){
   const ancienProgramme=options.testVm===true&&options.ancienProgrammeSemaine===true;
   // Échec du calcul : aucun programme (semaine standard) dans le jeu ; erreur levée dans les tests (testVm).
   const lireProgrammeCourant=()=>{try{return programmeDeLaCarriere();}catch(error){if(options.testVm===true)throw error;return null;}};
+  // Séances confiées à l'adjoint (responsabilites.cjs, delegation.seances) : sa semaine est posée une seule fois, quand la
+  // semaine n'est pas encore composée ; les retouches du manager restent. Planning hors de la VM, comme « Suivre l'adjoint ».
+  function semaineConfiee(refaire=false){
+   if(!peek("!!S&&S.manager?.delegation?.seances===true&&!S.live&&S.phase!=='ended'"))return;
+   const model=JSON.parse(run('JSON.stringify('+PROGRAMME_CONTEXTE+')'));
+   if(!model)return;
+   {const over=national.calendarOverride();if(over){if(over.today)model.meta.calendarToday=over.today;if(over.empty)model.calendar=[];}}
+   const {fixtures,today,simulatedDates}=calendarContext(model);
+   if(simulatedDates||!today)return;
+   const stored=calendarState(),lundi=calendarPlanning.weekStart(today);
+   const posee=stored.planning?.season===model.meta.season?stored.planning.weeks?.[lundi]:null;
+   // Changer d'adjoint recompose la semaine que le staff avait posée.
+   if(posee&&!(refaire&&posee.adjoint===true))return;
+   const mail=calendarMail.observe(fixtures,stored.mail,{today,clubId:model.club.id,season:model.meta.season});
+   let planning;
+   // Semaine qui ne se compose plus (séance passée, jour de match) : l'adjoint reprend à la suivante.
+   try{planning=calendarPlanning.followAssistant({...model,calendar:fixtures},stored.planning,{weekStart:lundi},today,{anchors:calendarMail.anchors(mail),trained:peek('S.trained===true'),staff:adjointChoisi(lundi)});}
+   catch(error){return;}
+   validateCalendarState({planning,mail:stored.mail});
+   ctx.nativeCalendarState=JSON.parse(JSON.stringify(planning));
+   try{run('S.calendarPlanning=nativeCalendarState;');}finally{delete ctx.nativeCalendarState;}
+  }
+  function adjointChoisi(lundi){
+   const staff=adjointEntrainement().staff,lv=peek("typeof nativeResponsableNiveau==='function'?nativeResponsableNiveau('seances'):null");
+   if(lv===null||lv===undefined)return staff;
+   return {...staff,niveau:lv,brouillon:peek('nativeResponsableBrouillon('+JSON.stringify(String(lundi))+')')===true};
+  }
   const poserProgrammeCourant=()=>{if(ancienProgramme)return;try{ctx.nativeProgrammeEffets=lireProgrammeCourant();}catch(error){ctx.nativeProgrammeEffets=null;throw error;}};
   // Le Bilan peut s'ouvrir après la clôture ou un import, quand le programme des commandes est périmé.
   ctx.nativeProgrammeBilan=()=>ancienProgramme?undefined:lireProgrammeCourant();
@@ -698,7 +725,7 @@ function createBridge(options={}){
    }else if(Object.hasOwn(CALENDAR_CAMPS,operation?.command??'')){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     planning=calendarPlanning[CALENDAR_CAMPS[operation.command]](planningModel,planning,operation.payload,today,{anchors:calendarMail.anchors(mail),trained:model.meta?.trained===true,
-     ...(operation.command==='calendar_follow_assistant'?{staff:adjointEntrainement().staff}:{})});
+     ...(operation.command==='calendar_follow_assistant'?{staff:adjointChoisi(operation.payload?.weekStart)}:{})});
    }else if(operation?.command==='calendar_mail_decide'){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     const anchors=calendarMail.anchors(mail);
@@ -1039,7 +1066,7 @@ function createBridge(options={}){
    }
   };
   const snapshotProjection=(operation,bypass=true)=>{updatePressPolicy();projectionState=null;const [m,catalogueTokens]=sub('model',()=>sectionsOn?JSON.parse(run('nativeCatalogueSections.read()')):[readProjection('nativeModel()'),null]);if(sectionsOn&&peek('!!S'))projectionState={sections:true,bypass,live:!!operation&&LIVE_COMMANDS.has(operation.command)&&!!m.live&&!m.live.finished&&!(operation.command==='match_talk_continue'&&operation.payload?.phase==='post'),staff:null,result:null};if(projectionState){sub('versions',()=>refreshVersions(operation));sub('visibility',()=>beginSections(m));}if(catalogueTokens)sub('catalogues',()=>carryCatalogues(m,catalogueTokens));sub('france',()=>projectFranceCalendar(m));if(projectionState)m.decisions=sub('decisions',()=>projectDecisionSections());else{m.decisions=sub('decisions',()=>readProjection('nativeDecisions()'));if(m.decisions?.recruitment)sub('reports',()=>m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)')));}if(projectionState){try{m.clubLife=sub('clubLife',()=>projectLifeSections(m,operation));}catch(error){if(ctx.nativeVerifyMemo||verifyProjection)throw error;/* Repli : calcul complet comme avant (la mémoire ne fait jamais perdre une réponse). */sectionMemo.abort();projectionState=null;run('nativeSystems.clearMemo();nativeStateVersions.reset();');m.decisions=readProjection('nativeDecisions()');if(m.decisions?.recruitment)m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)'));m.clubLife=readProjection('nativeSystems.project()');}}else m.clubLife=sub('clubLife',()=>memoDomains?projectClubLife():readProjection('nativeSystems.project()'));
-   const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null,JSON.parse(peek('JSON.stringify(S?.clubCree?{cree:S.clubCree,origine:(({name,stadium})=>({name,stadium}))(CDWorldCareer.edition(S).registry.clubs[S.clubCree.clubId])}:null)'))));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('coupes',()=>packs.projectLate(epcrPreparation.project(result)));if(!(leanModel))result.tirages=sub('tirages',()=>tiragesProjection.project(result,JSON.parse(peek("JSON.stringify(typeof S!=='undefined'&&S&&typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.tirageEurope==='function'?CDWorldCareer.tirageEurope(S):null)"))));sub('calendar',()=>projectCalendar(result,operation));if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */try{result.live.direct=sub('direct',()=>matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography}));}catch(error){result.live.directError=String(error?.message||error);}}return result;};
+   const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null,JSON.parse(peek('JSON.stringify(S?.clubCree?{cree:S.clubCree,origine:(({name,stadium})=>({name,stadium}))(CDWorldCareer.edition(S).registry.clubs[S.clubCree.clubId])}:null)'))));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('coupes',()=>packs.projectLate(epcrPreparation.project(result)));if(!(leanModel))result.tirages=sub('tirages',()=>tiragesProjection.project(result,JSON.parse(peek("JSON.stringify(typeof S!=='undefined'&&S&&typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.tirageEurope==='function'?CDWorldCareer.tirageEurope(S):null)"))));sub('calendar',()=>projectCalendar(result,operation));if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */try{result.live.direct=sub('direct',()=>packs.projectExtra(matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography})));}catch(error){result.live.directError=String(error?.message||error);}}return result;};
   // Raw models stay private; every protocol path still applies the final
   // knowledge boundary after attaching receipts, previews or export metadata.
   const snapshot=operation=>{const m=snapshotRaw(operation);continuePlan(m);return projectKnowledge(m);};
@@ -1948,8 +1975,11 @@ function createBridge(options={}){
       if(!eligible)throw Error('Avance de préparation indisponible cette semaine.');
       // Advance only while the newly reached week has no required invitation.
       for(let i=0;i<4&&run("S.phase!=='ended'&&!S.live&&!nextMatch()");i++){
+       // Règle du courrier (payload.courrier) : l’avance s’arrête aussi la semaine où un courrier arrive.
+       const avant=payload.courrier===true?advanceSignal():null;
        const requiresPress=run('finishRound();nativeSystems.domain("press").observeInvitation();nativeSystems.domain("press").requiresConference()');
        if(requiresPress)break;
+       if(avant&&continuer.arrivee(avant,advanceSignal())!==null)break;
       }
      }else if(command==='import'){
       if(typeof payload.text!=='string')throw Error('Texte JSON d’import requis.');
@@ -2074,6 +2104,8 @@ function createBridge(options={}){
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('roleContrat').observe();");
      // Clause libératoire payée par un club géré (clauses-contrat.cjs) : période des mutations, une semaine tirée, rare.
      if(advancesCareer)run("nativeSystems.domain('clausesContrat').observe();");
+     // Recrue arrivée à date différée après une négociation donnant-donnant (nego-donnant.cjs) : ses clauses sont posées.
+     if(advancesCareer)run("if(S&&S.negoDonnant)nativeSystems.domain('negoDonnant').observe();");
      // Dernier jour des transferts (dernier-jour-mutations.cjs) : offres et rumeurs du dernier jour, clôture le lendemain ;
      // avant le courrier qui l'annonce. Sans le marqueur de création : rien.
      if(advancesCareer)run("if(typeof djObserver==='function')djObserver();");
@@ -2089,6 +2121,10 @@ function createBridge(options={}){
      // Joker médical (joker-medical.cjs) : absences, retenue du blessé et départs, avant le courrier du médecin.
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('jokerMedical').observe();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
+     // Responsabilités confiées au staff (responsabilites.cjs) : après le courrier du jour, avant l'arrêt de « Continuer » ;
+     // rien sans tâche confiée.
+     if(advancesCareer)run("nativeSystems.domain('responsabilites').observe();");
+     if(advancesCareer||command==='responsabilite')semaineConfiee(command==='responsabilite'&&payload?.key==='qui:seances');
       // Reprendre le réglage d'avant le repos après les soins, les rechutes et le calendrier médical.
       if(!stateVersions.untouched(command,payload).includes('clubs'))run('if(S&&typeof CDTrainingPlansV67==="object")for(const p of S.clubs?.[S.club]?.players||[])CDTrainingPlansV67.restoreAfterInjury(p);');
      // Maillots reposés (position-aptitudes.cjs) : oubliés une fois leur match joué.

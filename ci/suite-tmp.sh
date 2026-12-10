@@ -28,4 +28,17 @@ cd_feuille_harnais() {
     tests/godot-delegue-composition.cjs|tests/godot-premiere-heure.cjs|tests/godot-doublon-ecran.cjs) export CD_HARNAIS_FEUILLE_HISTORIQUE=0 ;;
     *) export CD_HARNAIS_FEUILLE_HISTORIQUE=1 ;;
   esac
+  # Négociation salariale « donnant-donnant » (10/12/2026) : les suites écrites pour l'ancienne fenêtre de prolongation et
+  # l'ancien « Contrat avec l'agent » les gardent (CD_HARNAIS_NEGO_CLASSIQUE=1, lu par ui/immersive08/nego_donnant.gd) ;
+  # le jeu livré et les autres suites ouvrent la nouvelle négociation.
+  case "$1" in
+    tests/godot-budget-transferts.cjs|tests/godot-comparateur-joueurs.cjs|tests/godot-contract-negotiation.cjs|tests/godot-contract-review.cjs|    tests/godot-finances-ecran.cjs|tests/godot-gestion-carnet.cjs|tests/godot-guide-integration.cjs|tests/godot-interface-layout.cjs|    tests/godot-jauges-reglement.cjs|tests/godot-joker-medical.cjs|tests/godot-nuit10-gestion.cjs|tests/godot-prolongation-attente.cjs|    tests/godot-prolongations-staff-carriere.cjs|tests/godot-rapport-recruteur.cjs|tests/godot-readability06.cjs|tests/godot-recrutement-da.cjs|    tests/godot-salaires-affichage.cjs|tests/godot-salary-preference-live.cjs|tests/godot-transferts-ecrans.cjs|tests/godot-transferts-rival.cjs|    tests/godot-youth-scout-ui.cjs|tests/small-window-contracts.cjs|tests/godot-small-window*.cjs) export CD_HARNAIS_NEGO_CLASSIQUE=1 ;;
+    *) export CD_HARNAIS_NEGO_CLASSIQUE=0 ;;
+  esac
+  # Règle du courrier (10/12/2026) : on n'avance pas avec du courrier non lu ou à trancher. Les suites écrites avant la
+  # règle le tiennent pour lu et tranché (ui/regle_courrier.gd) ; la suite de la règle y reçoit 0.
+  case "$1" in
+    tests/godot-regle-courrier.cjs) export CD_HARNAIS_COURRIER_LU=0 ;;
+    *) export CD_HARNAIS_COURRIER_LU=1 ;;
+  esac
 }

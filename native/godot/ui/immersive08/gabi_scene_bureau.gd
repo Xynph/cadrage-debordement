@@ -8,7 +8,7 @@ signal plus_tard
 
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
-const GabiPortrait = preload("res://guide/coach_portrait_3d.gd")
+const GabiPortrait = preload("res://guide/coach_portrait.gd")
 
 const PAROLES := {
 	"conseil": "Salut coach !\nViens voir ce que le conseil attend de toi.",
@@ -21,6 +21,8 @@ const PAROLES := {
 ## Place de Gabi et de sa bulle à l'écran (vides : pas de place sans couvrir la cible).
 var figure := Rect2()
 var bulle := Rect2()
+## Bout de la pointe de la bulle (à l'écran) : à hauteur de la bouche de Gabi, à côté de son visage.
+var bout := Vector2.ZERO
 var _cible := Rect2()
 var _miroir := false
 var _gabi: TextureRect
@@ -31,20 +33,11 @@ var _non: Button
 var _points: Array = []
 var _index := 0
 
-func installer(source: TextureRect) -> void:
+func installer() -> void:
 	name = "GabiScene"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if source is GabiPortrait:
-		var vivant := GabiPortrait.new()
-		vivant.model = (source as GabiPortrait).model
-		vivant.framing = "scene"
-		_gabi = vivant
-	else:
-		_gabi = TextureRect.new()
-		_gabi.texture = source.texture if source != null else null
+	_gabi = GabiPortrait.new()
 	_gabi.name = "GabiSceneFigure"
-	_gabi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_gabi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(_gabi)
 	_boite = Control.new()
 	_boite.name = "GabiSceneBulle"
@@ -107,22 +100,27 @@ func disposer(cle: String, cible: Rect2, bord_gauche: float, etats: Array) -> bo
 		if fh < 300.0 * s: continue
 		var fw := fh * .76
 		for miroir: bool in [false, true]:
-			var f := Rect2(size.x - 50.0 * s - fw if miroir else bord_gauche + 40.0 * s, bas - fh, fw, fh)
-			var y := maxf(20.0 * s, bas - minf(200.0 * s, fh * .35) - bh)
-			var b := Rect2(f.position.x - 56.0 * s - bw if miroir else f.end.x + 56.0 * s, y, bw, bh)
+			# Gabi est posé sur son bas : l'image a la largeur de la place et sa propre hauteur.
+			var haut := fw * GabiPortrait.BAS / GabiPortrait.CASE
+			var f := Rect2(size.x - 50.0 * s - fw if miroir else bord_gauche + 40.0 * s, bas - haut, fw, haut)
+			# La bulle se tient à la hauteur de la bouche, contre le bord des épaules.
+			var u := fw / GabiPortrait.CASE
+			var bouche := f.position.y + GabiPortrait.BOUCHE.y * u
+			var y := clampf(bouche - bh * .45, 20.0 * s, maxf(20.0 * s, size.y - bh - 20.0 * s))
+			var b := Rect2(f.position.x + GabiPortrait.EPAULES.x * u - 16.0 * s - bw if miroir else f.position.x + GabiPortrait.EPAULES.y * u + 16.0 * s, y, bw, bh)
 			if f.intersects(trou) or b.intersects(trou) or not ecran.encloses(b) or not ecran.grow(1).encloses(f): continue
 			figure = f
 			bulle = b
+			bout = Vector2(f.position.x + (GabiPortrait.BOUCHE.x + (-1.0 if miroir else 1.0) * GabiPortrait.DEMI_VISAGE) * u, bouche)
 			_miroir = miroir
 			break
 		if bulle.size.x > 0.0: break
 	visible = bulle.size.x > 0.0
 	if not visible: return false
-	# Reposé ici : une fois dans l'arbre, le portrait vivant se met seul en « laisse passer », et le clic atteindrait l'écran.
+	# Le portrait « laisse passer » par défaut : ici il arrête le clic, qui sinon atteindrait l'écran.
 	_gabi.mouse_filter = Control.MOUSE_FILTER_STOP
 	_gabi.position = figure.position
 	_gabi.size = figure.size
-	if _gabi is GabiPortrait: (_gabi as GabiPortrait).set_render_size(Vector2i(roundi(figure.size.x * 1.25), roundi(figure.size.y * 1.25)))
 	_boite.position = bulle.position
 	_boite.size = bulle.size
 	_texte.position = Vector2(marge, 34.0 * s)
@@ -146,11 +144,11 @@ func _dessiner_bulle() -> void:
 	style.shadow_color = Color(0, 0, 0, .35)
 	style.shadow_size = roundi(14.0 * s)
 	_boite.draw_style_box(style, r)
-	# Une seule queue, tournée vers Gabi.
+	# Une seule queue, vers la bouche de Gabi.
 	var x := r.size.x - 2.0 if _miroir else 2.0
-	var vers := 1.0 if _miroir else -1.0
-	var y := r.size.y * .3
-	_boite.draw_colored_polygon(PackedVector2Array([Vector2(x, y - 6.0 * s), Vector2(x + vers * 78.0 * s, y - 28.0 * s), Vector2(x, y + 56.0 * s)]), Charte.CREME)
+	var pointe := bout - bulle.position
+	var y := clampf(pointe.y, 74.0 * s, maxf(74.0 * s, r.size.y - 74.0 * s))
+	_boite.draw_colored_polygon(PackedVector2Array([Vector2(x, y - 28.0 * s), pointe, Vector2(x, y + 28.0 * s)]), Charte.CREME)
 	# Les pas en tirets : faits, celui-ci, à venir.
 	var long := 22.0 * s
 	var pas := 30.0 * s

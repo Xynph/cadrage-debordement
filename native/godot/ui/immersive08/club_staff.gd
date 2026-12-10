@@ -114,10 +114,14 @@ static func _staff_contrats(card: Control, app: Control) -> void:
 
 static func _staff_detail(app: Control, canvas: Control) -> void:
 	# Revue FM27 n° 22 (choix A de Léo) : vue « par service » par défaut ; « Tout le staff » rend ce tableau.
+	# Troisième pastille « Responsabilités » : qui fait quoi (maquette responsabilites-A, 10/12/2026).
+	if Responsabilites.actif(app):
+		Responsabilites.build(app, canvas)
+		return
 	if StaffServices.actif(app):
 		StaffServices.build(app, canvas)
 		return
-	if app.route == "Staff": StaffServices.bascule(app, canvas, false)
+	if app.route == "Staff": StaffServices.bascule(app, canvas, "tous")
 	# Travail du club : « Ta semaine en 5 gestes » (maquette B du 08/12/2026), sur toute la largeur.
 	if app.route == "Travail du club":
 		var semaine: Control = app.SupportViews.build(app)

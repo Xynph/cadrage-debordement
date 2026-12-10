@@ -24,11 +24,11 @@ try{
  for(let i=0;i<2;i++)m=playNextMatch(good('snapshot'),good,{settle:i<1});
  assert.ok(m.decisions.recruitment.reports.length>0,'Vrais rapports après deux journées de travail natives : '+JSON.stringify({missions:m.decisions.recruitment.missions,messages:m.messages.slice(0,3)}));
  assert.ok(m.decisions.recruitment.reports.every(r=>r.assessment&&r.assessment.observed.length&&r.assessment.source.includes('Saison')));
- const doc=JSON.parse(good('export').meta.exportText),q=m.clubLife.press.conference.questions[0];
+ const doc=JSON.parse(good('export').meta.exportText),q=m.clubLife.press.conference.questions.find(q=>!['avant_match','phase_finale','victoire','defaite','derby'].includes(q.theme)&&!/^(Pour |Après le )/.test(q.question));
  // Explicit archive fixture to test native persistence, never a real-world quotation.
  const history=doc.state.pressConference?.history||[];
  const archiveWeek=Array.from({length:doc.state.round},(_,week)=>week).reverse().find(week=>history.filter(h=>h.season===doc.state.season&&h.week===week&&h.club===doc.state.club).length<4);assert.notEqual(archiveWeek,undefined,'Une conférence passée peut recevoir cet échange sans dépasser quatre questions');
- const source=require('../dist/press-question-bank.js').questions.find(source=>source.theme===q.theme&&source.id!==q.id&&!history.some(h=>h.id===source.id&&h.season===doc.state.season&&h.week===archiveWeek&&h.club===doc.state.club));assert.ok(source);
+ const source=require('../dist/press-question-bank.js').questions.find(source=>source.theme===q.theme&&source.id.slice(0,source.id.lastIndexOf('-'))===q.id.slice(0,q.id.lastIndexOf('-'))&&source.id!==q.id&&!history.some(h=>h.id===source.id&&h.season===doc.state.season&&h.week===archiveWeek&&h.club===doc.state.club));assert.ok(source);
  const quotation='Nous avançons ensemble à Béziers, sans promettre le résultat.';
  // Keep the real conferences backing journalist memory; add a separate,
  // coherent archive entry rather than overwriting an existing exchange.

@@ -12,6 +12,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Rebours = preload("res://ui/rebours_match.gd")
 const G = preload("res://ui/game_skin.gd")
+const RegleCourrier = preload("res://ui/regle_courrier.gd")
 
 ## Courriers déjà connus au départ de la dernière avance (identifiants de la Réception) ; absent hors avance récente.
 const META_AVANCE := "barre_avance"
@@ -102,6 +103,8 @@ static func debut_avance(app: Control) -> void:
 
 ## « repos », « traitement », « messages » ou « rouge » (priorité : rouge, traitement, messages).
 static func etat(app: Control, rouge: bool) -> String:
+	# Courrier non lu qui retient le temps (ui/regle_courrier.gd) : MESSAGES avant tout, l'appui ouvre le plus ancien.
+	if not en_traitement(app) and RegleCourrier.compte(app) > 0: return "messages"
 	if rouge: return "rouge"
 	if en_traitement(app): return "traitement"
 	if app.has_meta(META_AVANCE):
@@ -381,7 +384,8 @@ static func habiller_bouton(button: Button, label: Label, etat: String, hauteur:
 		rond.queue_free()
 	# Pastille rouge du nombre de courriers non lus (rouge réservé : même couleur « perte » que le bouton d'action).
 	if messages:
-		var nombre := non_lus_avance(app)
+		var retenus := RegleCourrier.compte(app)
+		var nombre := retenus if retenus > 0 else non_lus_avance(app)
 		var diametre := hauteur * .5
 		var x: float = 24.0 + outils._rw(C.BOLD, label.text, taille_label) + 10.0
 		if compte == null:

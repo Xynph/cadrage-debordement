@@ -219,7 +219,10 @@ assert.equal(new Set(visees.map(q => q.player.id)).size, visees.length, 'Un joue
 for (const q of visees) {
   assert.ok(['blesse','forme','recrue','jeune','meforme','cadre'].includes(q.player.news));
   assert.equal(q.player.id, q.player.news, 'Joueur choisi selon son actualité : ' + q.player.id);
-  assert.ok(q.question.includes(q.player.name), 'La question nomme le joueur');
+  // Le joueur n'est nommé que si la question parle de lui (blessé nommé, jeune sur une question de jeunes).
+  const parle = q.theme === 'blessures' && q.player.news === 'blesse' || q.player.news === 'jeune' && (q.theme === 'formation' || q.id.startsWith('joueurs-0-'));
+  if (parle) assert.ok(q.question.includes(q.player.name), 'La question nomme le joueur');
+  else assert.ok(!q.question.includes(q.player.name), 'Pas d’accroche sans rapport : ' + q.question);
   assert.ok(q.answers.every(a => Number.isInteger(a.effects.player)), 'Effet sur le moral du joueur projeté');
 }
 const avant = Object.fromEntries(visees.map(q => [q.player.id, read(`S.clubs[29].players.find(p=>p.id==='${q.player.id}').satisfaction?.score??65`)]));

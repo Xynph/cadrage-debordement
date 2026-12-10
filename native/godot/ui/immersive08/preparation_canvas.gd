@@ -34,6 +34,7 @@ static func compact(app: Control) -> Control:
 			# Sous la bannière de la page, au-dessus de la barre d'onglets.
 			var banner := dossier.get_node_or_null("PreparationBanner")
 			dossier.move_child(context,banner.get_index() + 1 if banner != null else 0)
+		if next is Dictionary and not next.is_empty() and app._live().is_empty(): dossier.add_child(BarreQuiMene.creer(app, next, Callable(), BarreQuiMene.lien_reglages(app)))
 		return dossier
 	var preparation := SeasonPreparation.data(app.model.meta)
 	if preparation.is_empty() and not next is Dictionary: return dossier
@@ -425,9 +426,21 @@ func _dossier() -> float:
 		_rapport(section, Rect2(0, 0, 1514, 440))
 		_a_faire(section, Rect2(1532, 0, 716, 232))
 		_forme(section, Rect2(1532, 246, 716, 194))
+	# La barre « Qui mène le match ? » prend le bas de la page : le XV et la colonne se resserrent d'autant. Trop
+	# d'absents pour la colonne raccourcie (720p) : elle garde sa hauteur et la barre s'arrête sous le XV, rien n'est retiré.
+	var pleine := 552.0 + supplement
+	var bande := pleine - (BarreQuiMene.HAUTEUR + 14.0 if _qui_mene_visible() else 0.0)
+	var colonne := bande
+	var large_barre := 2248.0
+	if bande < pleine and not opponent.is_empty():
+		var absents: int = _xv_adverse(int(opponent.get("id", -1))).get("absents", []).size()
+		if not _plan_colonne(mini(3, reports.get("threats", []).size()), absents, bande).tient:
+			colonne = pleine
+			large_barre = 1514.0
 	if not opponent.is_empty():
-		_xv_bande(section, Rect2(0, 454, 1514, 552 + supplement), opponent)
-		_surveiller(section, Rect2(1532, 454, 716, 552 + supplement))
+		_xv_bande(section, Rect2(0, 454, 1514, bande), opponent)
+		_surveiller(section, Rect2(1532, 454, 716, colonne))
+	_qui_mene(section, large_barre)
 	if sous == "reperes": _fenetre_reperes()
 	return HAUT + 1006.0 + supplement
 
@@ -436,3 +449,17 @@ func _dossier() -> float:
 ## Une tuile à schéma de terrain par intention (preparation_consignes.gd).
 func _consignes() -> void:
 	Consignes.consignes(self)
+	if _qui_mene_visible(): _qui_mene(_section("PreparationQuiMene", HAUT))
+
+## Une rencontre à venir, pas encore commencée.
+func _qui_mene_visible() -> bool:
+	return not fixture.is_empty() and app._live().is_empty()
+
+## Au même endroit sur le dossier et sur les consignes : en bas de la page.
+func _qui_mene(section: Control, largeur: float = 2248.0) -> void:
+	if not _qui_mene_visible(): return
+	var barre := BarreQuiMene.creer(app, fixture, Callable(), BarreQuiMene.lien_reglages(app) if largeur >= 2248.0 else null)
+	# Barre raccourcie (sans lien à droite) : la marge de droite rend sa place à la date.
+	if largeur < 2248.0: (barre.find_child("QuiMeneDroite", true, false) as Control).size_flags_horizontal = Control.SIZE_FILL
+	section.add_child(barre)
+	D.place(barre, Rect2(0, 1006.0 + supplement - BarreQuiMene.HAUTEUR, largeur, BarreQuiMene.HAUTEUR))

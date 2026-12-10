@@ -179,9 +179,21 @@ static func ouvrir_liste(app: Control, sens: String = "vente") -> void:
 	ouvrir(app, "affaires")
 
 static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
+	# Contrat avec l'agent (joueur libre ou achat à l'étape 3, hors joker médical) : négociation donnant-donnant (maquette B).
+	if page == "contrat_agent" and _donnant(app, args): return
 	oublier_devis(app)
 	cache(app).erase("rallonge")
 	load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, page, args)
+
+static func _donnant(app: Control, args: Dictionary) -> bool:
+	var NegoB: Script = load("res://ui/immersive08/nego_donnant.gd")
+	if args.has("joker") or not NegoB.disponible(app): return false
+	var id := str(args.get("id", ""))
+	if not id.is_empty():
+		var a := affaire(app, id)
+		if a.is_empty() or bool(a.get("joker", false)) or str(a.get("statut", "")) != "a_traiter" or int(a.get("etape", 0)) != 3: return false
+		if libre(a): id = ""
+	return NegoB.ouvrir(app, str(args.get("player_id", "")), "recruit", id)
 
 const DEVIS := ["affaire_devis", "affaire_devis_contrat"]
 

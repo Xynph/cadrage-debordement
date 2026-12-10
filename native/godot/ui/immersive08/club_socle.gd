@@ -28,6 +28,7 @@ const StaffTable = preload("res://ui/staff_career_view.gd")
 const ConseilLettre = preload("res://ui/immersive08/conseil_lettre.gd")
 const ConseilJeu = preload("res://ui/immersive08/conseil_jeu.gd")
 const StaffServices = preload("res://ui/immersive08/staff_services.gd")
+const Responsabilites = preload("res://ui/immersive08/staff_responsabilites.gd")
 ## Organigramme du club en cercles (planche du 24/11/2026, organigramme.gd).
 const Organigramme = preload("res://ui/immersive08/organigramme.gd")
 const KEY = "immersive08_club_tab"

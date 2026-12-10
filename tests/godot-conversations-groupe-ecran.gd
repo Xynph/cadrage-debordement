@@ -106,7 +106,7 @@ func run() -> void:
 	var ecran: Control = Panneau.ouvert(hote)
 	var panneau := ecran.find_child("ConversationEcranPanneau", true, false) as Control
 	var fenetre := hote.get_viewport_rect().size
-	check(panneau != null and panneau.size.x > fenetre.x * 0.38 and panneau.size.x < fenetre.x * 0.44 and panneau.position.x > fenetre.x * 0.55, "Même panneau de droite : %s %s" % [panneau.position, panneau.size])
+	check(panneau != null and panneau.size.x > fenetre.x * 0.6 and absf(panneau.position.x + panneau.size.x - fenetre.x) < 2 and ecran.find_child("ConversationDossier", true, false) != null and ecran.find_child("ConversationEchange", true, false) != null and (ecran.find_child("ConversationDossier", true, false) as Control).global_position.x < (ecran.find_child("ConversationEchange", true, false) as Control).global_position.x and true, "Même fil : %s %s" % [panneau.position, panneau.size])
 	for nom: String in ["ConversationBandeau", "ConversationFiche", "ConversationPortrait", "ConversationSujet", "ConversationNom", "ConversationNote", "ConversationBulleLui0", "ConversationBulleLui0Qui"]:
 		check(ecran.find_child(nom, true, false) != null, "Présent : " + nom)
 	check(ecran.find_child("ConversationFaits", true, false) == null, "Pas de faits de joueur (minutes, concurrent) pour la réunion")
@@ -122,7 +122,7 @@ func run() -> void:
 	var pilules := ecran.find_children("ConversationPhrase_*", "Button", true, false)
 	check(pilules.size() == 3 and pilules.all(func(b: Button): return not b.disabled), "Trois pilules actives")
 	var etiquettes := textes(ecran.find_child("ConversationPilules", true, false))
-	for d: String in ["RASSEMBLER", "EXIGER", "APAISER"]: check(etiquettes.has(d), "Étiquette « %s » : %s" % [d, etiquettes])
+	for d: String in ["RASSEMBLER", "EXIGER", "APAISER"]: check(etiquettes.any(func(t: String): return t.ends_with(d)), "Étiquette « %s » : %s" % [d, etiquettes])
 	for b: Button in ecran.find_children("*", "Button", true, false):
 		check(not b.text.to_lower().contains("valider") and not b.text.to_lower().contains("confirmer"), "Aucun bouton Valider ni Confirmer")
 	var obligation := Obligatoire.en_attente(hote.model)

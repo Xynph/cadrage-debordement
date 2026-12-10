@@ -106,7 +106,7 @@ static func bande(card: Panel, app: Control, message: Dictionary, largeur: float
 	var ouverte := attend(app, message)
 	var zone := Panel.new()
 	zone.name = "InboxReplyBand" if ouverte else "InboxReplyDone"
-	var fond := C.box(Charte.PANNEAU.lerp(Charte.PERTE, .2) if ouverte and requise else C.PANEL.darkened(.25), Color.TRANSPARENT, 0, 0)
+	var fond := C.box(C.PANEL.darkened(.25), Color.TRANSPARENT, 0, 0)
 	Charte.sans_ombre(fond)
 	zone.add_theme_stylebox_override("panel", fond)
 	card.add_child(zone)
@@ -231,7 +231,7 @@ static func _tuile(zone: Panel, app: Control, rect: Rect2, nom: String, libelle:
 	tuile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for etat in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var voile := .08 if etat == "disabled" else .32 if etat in ["hover", "pressed"] else .18
-		var s := C.box(Color(teinte if etat != "disabled" else Charte.GRIS_VERT, voile), teinte if etat in ["hover", "focus"] else Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
+		var s := C.box(Color(teinte if etat != "disabled" else Charte.GRIS_VERT, voile), teinte if etat in ["hover", "focus"] else Color(teinte, .0 if etat == "disabled" else .55), Charte.RAYON_PETIT, 0)
 		Charte.sans_ombre(s)
 		tuile.add_theme_stylebox_override(etat, s)
 	tuile.disabled = not actif or app.waiting

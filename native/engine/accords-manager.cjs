@@ -74,14 +74,14 @@ const CAUSERIES = [
   'Je suis déçu[|e] de votre engagement. J’en attends davantage.',
   'Je veux être clair[|e] sur ce que je peux engager pour ton contrat.',
   'Favoris ? Alors jouez comme tels, ou je serai [furieux|furieuse] à la pause.',
-  'Un nul qu’on a laissé filer. Je suis [furieux|furieuse] de ce manque d’appétit.',
+  'Ce nul, je ne le digère pas. Je suis [furieux|furieuse] de ce manque d’appétit.',
 ];
 
 // Conversations avec les joueurs et le staff (conversations-repliques.json, conversations-staff-repliques.json).
 const CONVERSATIONS = [
   'Je croyais que tu serais content[|e] de moi. J’ai dû me tromper, coach.',
   'Merci d’être [franc|franche], coach. Je préfère ça aux compliments pour rien.',
-  'Ton rôle, pour l’instant, c’est de rester prêt. Je préfère être clair[|e].',
+  'Rien n’est acquis pour toi. Je préfère être clair[|e].',
   'Comme tu veux, boss. Mais je t’aurai prévenu[|e].',
 ];
 

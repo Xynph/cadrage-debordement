@@ -149,7 +149,7 @@ func filmer_staff(o: Dictionary, taille: Vector2i, role: String) -> void:
 		if tour >= 1:
 			for k in libres.size():
 				var etiquette := (libres[k] as Button).get_parent().find_child("ConversationPhraseNature", true, false) as Label
-				if etiquette != null and etiquette.text == "CONSEIL": rang = k
+				if etiquette != null and (etiquette.text.ends_with("CONCLURE") or etiquette.text.ends_with("TRANCHER")) and rang == mini(1, libres.size() - 1): rang = k
 		(libres[rang] as Button).pressed.emit()
 		await stabiliser()
 		tour += 1
@@ -232,7 +232,7 @@ func filmer_courrier(o: Dictionary, taille: Vector2i) -> void:
 		if tour >= 2:
 			for k in libres.size():
 				var etiquette := (libres[k] as Button).get_parent().find_child("ConversationPhraseNature", true, false) as Label
-				if etiquette != null and etiquette.text == "CONCLURE": rang = k
+				if etiquette != null and etiquette.text.ends_with("CONCLURE"): rang = k
 		(libres[rang] as Button).pressed.emit()
 		await stabiliser()
 		tour += 1
@@ -453,7 +453,7 @@ func run() -> void:
 			if tour >= 2:
 				for k in libres.size():
 					if str(libres[k].name).begins_with("ConversationPhrase_") and (libres[k] as Button).tooltip_text.length() > 0 and libres[k].get_parent().find_child("ConversationPhraseNature", true, false) != null:
-						if (libres[k].get_parent().find_child("ConversationPhraseNature", true, false) as Label).text == "CONCLURE": rang = k
+						if (libres[k].get_parent().find_child("ConversationPhraseNature", true, false) as Label).text.ends_with("CONCLURE"): rang = k
 			(libres[rang] as Button).pressed.emit()
 			await stabiliser()
 			tour += 1

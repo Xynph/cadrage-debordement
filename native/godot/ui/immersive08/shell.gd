@@ -318,6 +318,8 @@ static func open_preparation(app: Control, tab: int) -> void:
 static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 	# Recherche (Ctrl K) : gabarit à l'échelle à toutes les tailles, sans défilement.
 	if app.route == "Recherche": return SearchPage
+	# Négociation donnant-donnant (prolongation, recrue) : page dédiée sur la route d'où on l'ouvre, à toutes les tailles.
+	if not load("res://ui/immersive08/nego_donnant.gd").actuelle(app).is_empty(): return load("res://ui/immersive08/nego_donnant.gd")
 	# Fiche d'un club : gabarit à l'échelle, lisible dès 1280 × 720.
 	if app.route == ClubSheet.ROUTE: return ClubSheet
 	if app.route == Comparateur.ROUTE: return Comparateur

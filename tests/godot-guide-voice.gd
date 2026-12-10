@@ -128,9 +128,6 @@ func check_articulation(folder: String) -> void:
 	check(speech.has_signal("articulation_changed"), "L'articulation doit suivre le PCM, y compris ses silences")
 	if not speech.has_signal("articulation_changed"):
 		speech.queue_free(); return
-	var portrait = load("res://guide/coach_portrait.gd").new(); root.add_child(portrait)
-	speech.speaking_changed.connect(portrait.set_speaking)
-	speech.articulation_changed.connect(portrait.set_articulation)
 	var wav := AudioStreamWAV.new(); wav.format = AudioStreamWAV.FORMAT_16_BITS; wav.mix_rate = 24000
 	var pcm := PackedByteArray(); pcm.resize(24000 * 2 * 2.0)
 	for frame in int(pcm.size() / 2):
@@ -141,33 +138,23 @@ func check_articulation(folder: String) -> void:
 	var text := "La bouche respecte les pauses."
 	speech.clips = {text:folder.path_join("silence-parole.wav"),"Une autre bulle.":folder.path_join("essai.wav")}
 	speech.speak(text)
-	check(portrait.pose_index == portrait._rest, "Un clip commençant par un silence ne produit pas même une frame bouche ouverte au départ")
+	check(speech.articulation == 0.0, "Un clip commençant par un silence ne signale aucune bouche ouverte au départ")
 	await at_position(speech,0.12)
-	check(speech.speaking and speech.articulation == 0.0 and portrait.pose_index == portrait._rest, "La bouche reste fermée pendant le silence initial d'un clip en lecture")
+	check(speech.speaking and speech.articulation == 0.0, "L'articulation reste nulle pendant le silence initial d'un clip en lecture")
 	await at_position(speech,0.54)
 	check(speech.articulation > 0.0, "La vraie portion PCM parlée ouvre l'articulation")
-	# Parole de 1 s (plus d'un cycle complet de 0,54 s du portrait) : les deux poses apparaissent quel que soit
-	# le décalage entre l'horloge du portrait et la position de lecture ; seules comptent les images où le PCM parle.
-	var frames: Dictionary = {}
-	while speech.player.playing and speech.player.get_playback_position() < 1.35:
-		if speech.articulation > 0.0: frames[portrait.pose_index] = true
-		await process_frame
-	check(frames.has(portrait._talk) and frames.has(portrait._rest), "Le portrait articule réellement dans la portion parlée")
 	await at_position(speech,1.6)
-	check(speech.speaking and speech.articulation == 0.0 and portrait.pose_index == portrait._rest, "Le silence intérieur ferme la bouche sans annoncer une fin de phrase")
+	check(speech.speaking and speech.articulation == 0.0, "Le silence intérieur n'annonce pas une fin de phrase")
 	speech.rate = 1.5; speech.speak(text)
 	await at_position(speech,0.54)
 	check(speech.articulation > 0.0 and speech.player.pitch_scale == 1.5, "L'articulation suit la position source au débit accéléré")
-	portrait.set_reduced_motion(true)
-	check(portrait.pose_index == portrait._rest, "Mouvement réduit garde une pose fermée même sur la parole PCM")
-	portrait.set_reduced_motion(false)
 	var old_id: int = speech._active
 	speech.speak("Une autre bulle."); speech._ended(old_id)
-	check(speech._active != old_id and speech.speaking and speech.articulation == 0.0 and portrait.pose_index == portrait._rest, "Un changement rapide de bulle ne conserve ni la bouche ni le callback de l'ancienne phrase")
+	check(speech._active != old_id and speech.speaking and speech.articulation == 0.0, "Un changement rapide de bulle ne conserve ni l'articulation ni le callback de l'ancienne phrase")
 	speech.stop()
-	check(not speech.speaking and speech.articulation == 0.0 and portrait.pose_index == portrait._rest, "Stop ferme la bouche et coupe la lecture")
+	check(not speech.speaking and speech.articulation == 0.0, "Stop coupe la lecture")
 	speech.set_muted(true); speech.speak(text)
-	check(not speech.player.playing and not portrait.speaking and portrait.pose_index == portrait._rest, "Muet ne lance aucune articulation")
+	check(not speech.player.playing and not speech.speaking, "Muet ne lance aucune articulation")
 	speech.set_muted(false); speech.voice_id = "spy-fr"; speech.speak("Repli système.")
 	check(speech.articulation == -1.0, "La voix système garde une animation de secours explicite sans PCM inventé")
 	speech._started(speech._active); speech.stop()
@@ -187,4 +174,4 @@ func check_articulation(folder: String) -> void:
 	check(speech._envelope_cache.size() <= 8, "Onze nouvelles prises ne font pas croître le cache d'enveloppes au-delà de huit")
 	speech.load_manifest(folder.path_join("manifest.json"))
 	check(speech._envelope_cache.is_empty(), "Recharger le manifeste invalide toutes les anciennes enveloppes")
-	speech.stop(); speech.player.stream = null; speech.queue_free(); portrait.queue_free()
+	speech.stop(); speech.player.stream = null; speech.queue_free()

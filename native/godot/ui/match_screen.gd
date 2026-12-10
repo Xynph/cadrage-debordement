@@ -111,6 +111,7 @@ func _ready() -> void:
 	container.add_child(viewport)
 	stage=load("res://match_view.gd").new()
 	viewport.add_child(stage)
+	if not Match3D.actif():_stade_en_photo(container,viewport)
 	var panel:=G.panel(center)
 	_notebook = panel.get_parent()
 	panel.get_parent().name="MatchNotebook"
@@ -234,6 +235,28 @@ func _layout_short_height() -> void:
 			style.content_margin_top = 5 if compact else 12
 			style.content_margin_bottom = 5 if compact else 12
 			control.add_theme_stylebox_override(state, style)
+
+## Match en 2D (match_3d.gd, « plus de décor 3D nulle part ») : la photo d'avant-match (météo et heure, comme l'écran
+## « Avant-match ») prend la place de la scène 3D, qui n'est jamais dessinée. La SubViewport reste le premier enfant
+## (match_canvas.gd).
+func _stade_en_photo(container: SubViewportContainer, viewport: SubViewport) -> void:
+	viewport.disable_3d=true
+	viewport.transparent_bg=true
+	var next:Dictionary=app.model.next if app.model.get("next") is Dictionary else {}
+	var id:String=load("res://ui/immersive08/match_avant.gd").photo_meteo(next)
+	var photo:TextureRect=preload("res://ui/immersive08/components.gd").photo(id)
+	photo.name="MatchStadiumPhoto"
+	photo.tooltip_text=""
+	var identite:Dictionary=G.identity(app.model.get("club",{}))
+	var tenue:=preload("res://ui/contextual/rooms/room_identity.gd")
+	preload("res://ui/banque_images.gd").recolorer(photo,id,tenue.primary(identite),tenue.secondary(identite))
+	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.add_child(photo)
+	var voile:=ColorRect.new()
+	voile.color=Color(preload("res://ui/charte.gd").NUIT,.35)
+	voile.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.add_child(voile)
 
 func _choose_camera(mode: String) -> void:
 	var preferences: Variant = app.get("user_preferences")

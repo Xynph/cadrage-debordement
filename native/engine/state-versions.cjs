@@ -47,6 +47,8 @@ const UNTOUCHED = Object.freeze({
   calendar_session_add: NONE, calendar_session_remove: NONE, calendar_session_move: NONE, calendar_week_copy: NONE, calendar_follow_assistant: except('clubs'),
   // Ton donné à l'agent d'une piste (ton-agent.cjs) : section légère tonAgent seulement.
   agent_ton: NONE, agent_question: NONE,
+  // Négociation donnant-donnant (nego-donnant.cjs) : S.negoDonnant et S.tonAgent (sections légères) ; nego_signer relit tout.
+  nego_ouvrir: NONE, nego_echange: NONE, nego_question: NONE, nego_rompre: NONE,
   // Conversations (conversations.cjs) : S.conversations et le moral (sections légères) ; satisfaction du joueur et promesse
   // de temps de jeu dans la section des clubs (joueur du club du manager seulement).
   conversation_ouvrir: except('clubs'), conversation_dire: except('clubs'),

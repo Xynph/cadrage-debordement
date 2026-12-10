@@ -185,7 +185,9 @@ function factory(){
  // « Confié au staff » : suivi médical et briefing du match (S.manager.delegation.medical / .briefing, absentes = éteintes :
  // les carrières d'avant se rejouent à l'identique). L'avis affiché est exactement ce que le staff ferait.
  // Adjoint : fermer le large si leur vitesse domine nos plaquages, sinon appuyer notre point fort, sinon rester ouvert.
- const adviceBriefing=d=>{const e=v69Evidence(d);return e.danger>=4?'couverture':Math.max(e.pack,e.backs)>=4?(e.pack>=e.backs?'pack':'espaces'):'neutre';};
+ // Membre choisi (responsabilites.cjs) : un moins bon ne voit qu'un danger ou un point fort très net.
+ const responsable=tache=>typeof nativeResponsableNiveau==='function'?nativeResponsableNiveau(tache):null;
+ const adviceBriefing=d=>{const e=v69Evidence(d),lv=responsable('briefing'),seuil=lv===null?4:lv<55?6:lv<65?5:lv>=75?3:4;return e.danger>=seuil?'couverture':Math.max(e.pack,e.backs)>=seuil?(e.pack>=e.backs?'pack':'espaces'):'neutre';};
  // Préparateur : mêmes seuils que son alerte (charge d'un titulaire à 45 et plus, ou XV sous 70 de condition).
  const adviceTraining=()=>{const xv=starters();return xv.some(p=>physicalLoadValue(p)>=45)||xv.length&&xv.reduce((a,p)=>a+p.condition,0)/xv.length<70?'proteger':'equilibrer';};
  // Médecin : rééducation prudente pour les blessés sans choix, reprise progressive au retour. `takeOver` (au moment de

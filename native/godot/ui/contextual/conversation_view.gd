@@ -42,8 +42,10 @@ var _page_fiche: Control
 func _ready() -> void:
 	name = "ContextualConversation"
 	app = director.app
+	# Le fil (10/12/2026) : cet écran ne reste que le repli d'une invitation que le fil ne peut pas tenir
+	# (réunion sans capitaine, ancienne partie) : photo éclaircie du lieu, jamais de décor 3D.
 	var active: Dictionary = app.model.get("clubLife", {}).get("sceneInvitations", {}).get("active", {})
-	S.room(self, "locker" if active.get("kind") == "team_meeting" else "office", app.model.get("club", {}))
+	S.room(self, "locker" if active.get("kind") == "team_meeting" else "office", app.model.get("club", {}), "", true)
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
 func _on_viewport_resized() -> void:

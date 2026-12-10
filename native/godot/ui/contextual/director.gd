@@ -187,8 +187,14 @@ func _live() -> Dictionary:
 func oublier_demandes_match() -> void:
 	if view is Live: view.oublier_demandes_panneaux()
 
+## Match confié au staff avant le coup d'envoi (begin_match puis delegate) : entre les deux, ni causerie ni direct ;
+## l'écran et son panneau d'attente restent jusqu'au résultat. La délégation en cours de match garde sa scène.
+func _delegation_avant_match() -> bool:
+	return not active() and (str(app.queued_action.get("command", "")) == "delegate" or (app.waiting and str(app.last_command) == "delegate"))
+
 func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 	if app == null: return false
+	if _response_ok and _delegation_avant_match(): return true
 	if _received_command == "finish_round" and not atelier_apres_validation.is_empty():
 		var cible := atelier_apres_validation
 		atelier_apres_validation = {}
@@ -339,8 +345,9 @@ func command(command_name: String, payload: Dictionary = {}) -> void:
 
 func open_invitation(id: String) -> void:
 	if match_immersed(): return
-	# Lot 4 : l'entretien demandé par un membre du staff (private_staff) s'ouvre dans le panneau de conversation de droite quand
-	# ce membre peut être reçu cette semaine (conversationsStaff.discussions) ; sinon l'ancien écran, inchangé.
+	# Le fil (10/12/2026) : tout entretien individuel demandé par la Réception (joueur ou staff, prise de fonctions comprise)
+	# se tient dans le fil de conversation ; l'ancien écran (sans décor) ne reste qu'en repli.
+	if not app.waiting and load("res://ui/conversation_panneau.gd").parler_invitation(app, id): return
 	if not app.waiting and _invitation_staff_panneau(id): return
 	# Lot 6 : la réunion du groupe se tient dans le même panneau quand c'est possible (capitaine disponible, réunion de la
 	# semaine libre, partie récente : conversationsGroupe.reunions) ; sinon l'ancien écran, inchangé.

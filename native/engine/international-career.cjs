@@ -45,13 +45,14 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   let names = nommer(nation, ids, homonymes);
   for (let tour = 0; names && tour < 8; tour++) {
    const donnes = new Set(names.filter(Boolean).map(plie));
-   const pris = players.filter(p => p.name && donnes.has(plie(p.name)) && knownEligibility(p.id, nation));
+   const pris = players.filter(p => p.name && donnes.has(plie(p.name)) && knownEligibility(p.id, nation, p));
    if (!pris.length) break;
    homonymes.push(...pris.map(p => p.name));
    names = nommer(nation, ids, homonymes);
   }
   return names ? rows.map((row, i) => names[i] ? { ...row, name: names[i] } : row) : rows;
  };
+ const addedPlayer = id => /^pack:/u.test(id);
  const isReserve = (id, nation) => new RegExp('^national-' + nation + '-(?:0[1-9]|[12][0-9]|3[0-3])$').test(id);
  const campSize = competitionId => worldCup(competitionId) ? 33 : 30;
  const archiveDate = date => (yearOf(date) - 1) + '-01-01';
@@ -211,9 +212,9 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   })).sort((a, b) => compare(a.from, b.from) || compare(campKey(a), campKey(b)));
  }
 
- function knownEligibility(id, nation) {
-  if (nation === lions) return homeUnions.some(union => knownEligibility(id, union));
-  if (typeof playerFacts.eligible === 'function') return playerFacts.eligible(id, nation);
+ function knownEligibility(id, nation, player = null) {
+  if (nation === lions) return homeUnions.some(union => knownEligibility(id, union, player));
+  if (typeof playerFacts.eligible === 'function') return playerFacts.eligible(id, nation, player);
   const documented = Object.hasOwn(facts, id) ? facts[id] : null;
   return documented?.seniorNation ? documented.seniorNation === nation :
    documented?.eligibilityNations?.includes(nation) === true;
@@ -251,7 +252,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    const playerIds = callups.selectCallups({
     players: [...players, ...pool(camp.nation, players)], nation: camp.nation, date,
     size: campSize(camp.competitionId), unavailableIds,
-    isEligible: (player, nation) => knownEligibility(player.id, nation) && mayRepresent(represented, player.id, nation),
+    isEligible: (player, nation) => knownEligibility(player.id, nation, player) && mayRepresent(represented, player.id, nation),
    });
    state.callups.push({ ...camp, playerIds });
    if (date !== camp.from && !notifyActive) continue;
@@ -430,7 +431,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    check(expected && !seen.has(key) && camp.from <= state.date && camp.through === expected.through && camp.through >= cutoff &&
     Array.isArray(camp.playerIds) && camp.playerIds.length === campSize(camp.competitionId) &&
     new Set(camp.playerIds).size === camp.playerIds.length && camp.playerIds.every(id => validId(id) &&
-     (isReserve(id, camp.nation) || knownEligibility(id, camp.nation))), 'Rassemblement international invalide.');
+     (isReserve(id, camp.nation) || addedPlayer(id) || knownEligibility(id, camp.nation))), 'Rassemblement international invalide.');
    seen.add(key);
    const side = camp.competitionId + '/' + camp.nation;
    if (!campsBySide.has(side)) campsBySide.set(side, []);
@@ -452,7 +453,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
     check(object(bucket), 'Archives des sélections invalides.');
     for (const [id, count] of Object.entries(bucket)) {
      check(validId(id) && group === callups.capBucket(id) && Number.isInteger(count) && count >= 1 && count <= matches &&
-      (nation === lions || !represented.has(id)) && (isReserve(id, nation) || knownEligibility(id, nation)), 'Archives des sélections invalides.');
+      (nation === lions || !represented.has(id)) && (isReserve(id, nation) || addedPlayer(id) || knownEligibility(id, nation)), 'Archives des sélections invalides.');
      total += count;
      if (nation !== lions) represented.set(id, nation);
     }
@@ -549,6 +550,34 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   return { state: next, mail };
  }
 
+ // Carrière déjà lancée : un joueur ajouté rangé dans le mauvais pays quitte la liste, et la sélection qu'il y a prise
+ // passe à son remplaçant (sinon il resterait lié à ce pays pour toute la carrière).
+ function repairCallups(state, players) {
+  const added = new Map(players.filter(p => addedPlayer(p.id) && p.nationCode).map(p => [p.id, p]));
+  if (!added.size) return state;
+  const wrong = (id, nation) => added.has(id) && !knownEligibility(id, nation, added.get(id));
+  if (!state.callups.some(camp => camp.playerIds.some(id => wrong(id, camp.nation)))) return state;
+  const represented = representedNations(state);
+  for (const [id, nation] of represented) if (wrong(id, nation)) represented.delete(id);
+  const lists = state.callups.map(camp => ({ ...camp, playerIds: [...camp.playerIds] }));
+  let appearances = state.appearances;
+  for (const camp of lists) {
+   for (const [index, id] of camp.playerIds.entries()) {
+    if (!wrong(id, camp.nation)) continue;
+    const next = callups.selectCallups({
+     players: [...players, ...pool(camp.nation, players)], nation: camp.nation, date: state.date,
+     size: campSize(camp.competitionId), unavailableIds: lists.filter(row => overlap(row, camp)).flatMap(row => row.playerIds),
+     isEligible: (candidate, nation) => knownEligibility(candidate.id, nation, candidate) && mayRepresent(represented, candidate.id, nation),
+    })[0];
+    if (!next) continue;
+    camp.playerIds[index] = next;
+    appearances = appearances.map(row => row.nation === camp.nation && isActive(camp, row.date) && row.playedIds.includes(id) ?
+     { ...row, playedIds: row.playedIds.map(played => played === id ? next : played) } : row);
+   }
+  }
+  return { ...state, callups: lists, appearances };
+ }
+
  // Pressentis (30/11/2026) : pour la prochaine fenêtre (premières périodes qui commencent dans les 14 jours
  // suivant la plus proche), rang de chaque joueur du club dans la liste que le moteur choisirait aujourd'hui
  // (même tri que les convocations réelles : feuille de match puis forme, mêmes règles d'éligibilité).
@@ -563,7 +592,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    const unavailableIds = state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds);
    const ids = callups.selectCallups({
     players: [...players, ...pool(camp.nation, players)], nation: camp.nation, date, size: 33, unavailableIds,
-    isEligible: (player, nation) => knownEligibility(player.id, nation) && mayRepresent(represented, player.id, nation),
+    isEligible: (player, nation) => knownEligibility(player.id, nation, player) && mayRepresent(represented, player.id, nation),
    });
    ids.forEach((id, rank) => { if (club.has(id)) rows.push({ playerId: id, nation: camp.nation, competitionId: camp.competitionId,
     from: camp.from, through: camp.through, rank, size: campSize(camp.competitionId), worldCup: worldCup(camp.competitionId) }); });
@@ -574,13 +603,13 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
  // Listes encore à annoncer qui peuvent prendre un joueur du club (écran Disponibilités, 08/12/2026) : les fenêtres
  // sans liste, et les jours qu'ajouterait une rencontre dont les équipes restent à désigner (phase finale : un
  // rassemblement prolongé, ou un nouveau). Tant qu'un jour y figure, ses absents ne sont pas connus. Lecture seule.
- function pendingLists(state, editions, shown, clubPlayerIds) {
-  const club = new Set(clubPlayerIds);
+ function pendingLists(state, editions, shown, clubPlayerIds, players = []) {
+  const club = new Set(clubPlayerIds), byId = new Map(players.map(player => [player.id, player]));
   if (!club.size) return [];
   const represented = representedNations(state);
   const eligible = new Map();
   const mayCall = nation => {
-   if (!eligible.has(nation)) eligible.set(nation, [...club].some(id => knownEligibility(id, nation) && mayRepresent(represented, id, nation)));
+   if (!eligible.has(nation)) eligible.set(nation, [...club].some(id => knownEligibility(id, nation, byId.get(id)) && mayRepresent(represented, id, nation)));
    return eligible.get(nation);
   };
   const announced = new Map(state.callups.filter(camp => camp.from <= shown).map(camp => [campKey(camp), camp]));
@@ -691,7 +720,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    date, competitions: competitionViews, archivedEditions, fixtures: fixtureList, callups: arrived,
    releaseWindows: windows(editions), rankingPoints: rankingPoints(snapshot, [...new Set([...startPoints.keys(), ...nations.keys()])].filter(id => id !== lions)),
    prospects: prospects(snapshot, editions, date, players, clubPlayerIds),
-   pendingLists: pendingLists(snapshot, editions, shown, clubPlayerIds),
+   pendingLists: pendingLists(snapshot, editions, shown, clubPlayerIds, players),
    appearances: snapshot.appearances, currentFixture, nextFixture, squad: squad.map(player => ({
     id: player.id, name: player.name, pos: player.pos, fam: player.fam, age: player.age,
     rating: player.rating, condition: player.condition, injury: player.injury,
@@ -720,7 +749,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    const playerIds = callups.selectCallups({
     players: [...players, ...pool(nation)], nation, date, size: campSize(period.competitionId),
     unavailableIds: current.callups.filter(row => overlap(row, period)).flatMap(row => row.playerIds),
-    isEligible: (player, id) => knownEligibility(player.id, id) && mayRepresent(represented, player.id, id),
+    isEligible: (player, id) => knownEligibility(player.id, id, player) && mayRepresent(represented, player.id, id),
    });
    camp = { ...period, playerIds };
    callups_ = [...current.callups, camp];
@@ -738,7 +767,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    .find(fixture => fixture.date === state.date && !fixture.result && involves(fixture, nation)) ?? null;
  }
 
- return Object.freeze({ initial, upgrade, validate, advance, play, project, probableSheet, currentFixture, archivedEdition,
+ return Object.freeze({ initial, upgrade, repairCallups, validate, advance, play, project, probableSheet, currentFixture, archivedEdition,
   rankingPoints: (state, ids) => rankingPoints(state, ids) });
 }
 

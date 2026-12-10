@@ -960,6 +960,53 @@ function factory() {
   a.suiviRecrue = suivi;
   return reponse(a, res);
  }
+ // Négociation « donnant-donnant » (nego-donnant.cjs) : l'accord est trouvé avec l'agent sur son propre écran ; l'affaire passe
+ // à l'accord (étape 4) avec le salaire et la durée convenus, puis se signe par le chemin habituel (signer). Achat entre clubs :
+ // {id, playerId, salaire, saisons} ; joueur libre : {playerId, salaire, saisons, role?, prime?, clauseMontant?}.
+ function accordDonnant(p) {
+  const s = vm(), e = etat(true);
+  expirer(e);
+  const achat = typeof p.id === 'string' && e.affaires[p.id]?.libre !== true;
+  if (!entier(p.salaire) || p.salaire < (achat ? 1000 : plancherLibre()) || p.salaire > SALAIRE_MAX || ![1, 2, 3].includes(p.saisons)) fail('proposition de contrat invalide');
+  if (achat) {
+   const a = affaireContrat(p.id, 3), t = trouver(a.playerId, a.clubId);
+   if (!t || a.playerId !== p.playerId) fail('joueur introuvable');
+   if (a.rival?.statut === 'en_lice') fail(RIVAL_EN_LICE);
+   if (p.saisons > saisonsMax(t.p)) fail('cette durée dépasse la retraite prévue du joueur');
+   const tropHaut = salaireTropHaut(t.p, a, p.salaire); if (tropHaut) throw Error(tropHaut);
+   const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
+   ouvrirEchange(a, { de: 'nous', kind: 'offre', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: 'ok', delta: null });
+   ouvrirEchange(a, { de: 'agent', kind: 'accord', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: null });
+   a.reaction = 'satisfait'; a.contrat = { salaire: p.salaire, saisons: p.saisons }; a.agent.demande = null; a.etape = 4;
+   a.accord = accordAchat(s, a, p.salaire, p.saisons);
+   if (typeof tonAgentRelationAffaire === 'function') tonAgentRelationAffaire(t.p.id, 1);
+   return signer({ id: a.id });
+  }
+  const o = optionsOffre({ ...(p.role !== undefined ? { role: p.role } : {}), ...(p.prime !== undefined ? { prime: p.prime } : {}), ...(p.clauseMontant !== undefined ? { clauseMontant: p.clauseMontant } : {}) });
+  let a = libreOuverte(e, p.playerId);
+  if (a && a.etape !== 3) fail('un accord est déjà trouvé avec l’agent');
+  const pl = trouverMarche(p.playerId);
+  if (!pl) fail('joueur absent du marché');
+  if (p.saisons > saisonsMax(pl)) fail('cette durée dépasse la retraite prévue du joueur');
+  const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
+  avecOffre(pl, o, p.saisons, () => {
+   const prime = contractFee(pl, 'recruit'), refus = refusLibre(pl, prime, o).filter(r => r.code !== 'ferme');
+   if (refus.length) throw Error(refus[0].raison);
+   if (!a) {
+    const nid = 'a' + e.suivant++;
+    a = e.affaires[nid] = { id: nid, sens: 'achat', libre: true, playerId: pl.id, clubId: -1, etape: 3, statut: 'a_traiter', ouverteJour: jourEcritA(), journee: journee(s), echeanceJour: null, reponseJour: null, echanges: [],
+     propositions: { n: 0, max: R().propositionsMax }, reaction: null, club: { demandeMin: null }, agent: { demande: null }, accord: null, nom: pl.name, poste: pl.pos, age: pl.age, indemnite: prime, contrat: null };
+    purger(e);
+   }
+   a.indemnite = prime;
+   ouvrirEchange(a, { de: 'nous', kind: 'offre', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: 'ok', delta: null });
+   ouvrirEchange(a, { de: 'agent', kind: 'accord', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: null });
+   a.reaction = 'satisfait'; a.contrat = { salaire: p.salaire, saisons: p.saisons, ...o }; a.agent.demande = null; a.etape = 4;
+   const v = budgetVue();
+   a.accord = { indemnite: prime, salaire: p.salaire, saisons: p.saisons, arrivee: 'immediate', budgetApres: v.actif ? Math.max(0, v.disponible - prime) : Math.max(0, Math.round(s.clubs[s.club].cash) - prime), masseApres: masse() + p.salaire };
+  });
+  return signer({ id: a.id });
+ }
  function abandonner(p) {
   if (Object.keys(p).length !== 1 || typeof p.id !== 'string') fail('affaire invalide');
   const a = etat(true).affaires[p.id];
@@ -1077,6 +1124,7 @@ function factory() {
  function installHooks() {
   globalThis.affairesDemandeRecrue = (pl, clubId) => demandeRecrue(pl, clubId);
   globalThis.affairesDemandeLibre = pl => demandeLibre0(pl);
+  globalThis.affairesAccordDonnant = p => accordDonnant(p);
   globalThis.affairesVenteReponse = (p, fn) => venteReponse(p, fn);
   globalThis.affairesTransfertsCourriers = s => courriers(s);
   globalThis.affairesTransfertsCourriersLibres = s => courriersLibres(s);

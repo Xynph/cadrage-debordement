@@ -49,7 +49,7 @@ function factory(){
  function buildList(s){
   const pool=[];
   for(const c of s.clubs)for(const p of c.players){
-   if((p.age||0)<18||typeof nativeFacts==='undefined'||!nativeFacts.eligible(p.id,NATION))continue;
+   if((p.age||0)<18||typeof nativeFacts==='undefined'||!nativeFacts.eligible(p.id,NATION,p))continue;
    const f=nativeFacts.source(p.id)||{},caps=Number.isInteger(f.seniorCaps)?f.seniorCaps:0;
    pool.push({id:p.id,fam:p.fam,documented:f.seniorNation===NATION?1:0,score:(typeof niveauMatch==='function'?niveauMatch(p):p.rating||0)+0.1*Math.min(caps,80)});
   }

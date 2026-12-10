@@ -115,6 +115,12 @@ une partie du raisonnement sont perdus au changement).
     feuille l'ancien comportement (le staff compose) ; les suites de la vraie règle y reçoivent `0`. Lancement local
     d'une suite écrite avant ce réglage : `CD_HARNAIS_FEUILLE_HISTORIQUE=1 node tests/<suite>.cjs` (PowerShell :
     `$env:CD_HARNAIS_FEUILLE_HISTORIQUE='1'`) ; `bash ci/run-godot-suites.sh` et `ci/run-shard-suites.sh` le font seuls ;
+  - négociation « donnant-donnant » (10/12/2026) : les suites Godot écrites pour l'ancienne fenêtre de prolongation ou
+    l'ancien « Contrat avec l'agent » reçoivent `CD_HARNAIS_NEGO_CLASSIQUE=1` du même `cd_feuille_harnais` (liste
+    dans `ci/suite-tmp.sh`) ; en local, poser la variable à la main pour elles ;
+  - règle du courrier (10/12/2026) : on n'avance pas avec du courrier non lu ou à trancher. La CI pose
+    `CD_HARNAIS_COURRIER_LU=1` (courrier tenu pour lu et tranché) sauf pour `tests/godot-regle-courrier.cjs` ;
+    en local, poser la variable à la main pour les suites écrites avant la règle ;
   - projet Godot : `godot --path native/godot`.
 - PC de Léo indisponible : voir `AGENTS.md` (tests en ligne via `bash ci/en-ligne.sh`).
 

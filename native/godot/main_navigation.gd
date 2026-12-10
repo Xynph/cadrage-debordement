@@ -5,7 +5,9 @@ extends RefCounted
 const CareerProgression = preload("res://ui/career_progression.gd")
 const Immersive = preload("res://ui/immersive08/shell.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
+const RegleCourrier = preload("res://ui/regle_courrier.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
+const ConfirmationStaff = preload("res://ui/immersive08/confirmation_staff.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const BarreTemps = preload("res://ui/barre_temps.gd")
 const ManagementState = preload("res://ui/management_state.gd")
@@ -214,9 +216,11 @@ static func continue_name(m: Control) -> String:
 	if m.connection_error and m.bridge.child_pid <= 0: return ""
 	var live: Dictionary = m._live()
 	if not live.is_empty(): return "APRÈS-MATCH" if live.get("finished", false) else "DIRECT"
+	if RegleCourrier.compte(m) > 0: return ""
 	# Courrier obligatoire en attente (match de sélection, rendez-vous, conférence…) : bouton rouge « ACTION À FAIRE », pas d'écran nommé.
 	if not ActionObligatoire.en_attente(m.model).is_empty(): return ""
 	if m.model.get("meta", {}).get("canAdvanceSeason", false): return "NOUVELLE SAISON"
+	if match_au_staff(m): return "SIMULER"
 	var daily: Dictionary = m._daily_progression()
 	if not daily.is_empty(): return str(daily.get("nom", ""))
 	if not SeasonPreparation.data(m.model.get("meta", {})).is_empty(): return ""
@@ -240,14 +244,22 @@ static func primary_tooltip(m: Control) -> String:
 ## Vide dès que le libellé nomme déjà l'écran (la pastille serait redondante). Ne dépend pas de l'état désactivé du bouton.
 static func continue_block(m: Control) -> String:
 	if m.connection_error and m.bridge.child_pid <= 0: return "Moteur arrêté"
-	if not continue_name(m).is_empty(): return ""
+	if not continue_name(m).is_empty() or RegleCourrier.compte(m) > 0: return ""
 	var daily: Dictionary = m._daily_progression()
 	return str(daily.get("state", ""))
 
 ## Libellé du bouton principal : « CONTINUER » pour une avance ordinaire, le nom de l'écran obligatoire suivi de la flèche sinon.
 static func primary_text(m: Control) -> String:
+	if RegleCourrier.compte(m) > 0: return "MESSAGES"
 	if not ActionObligatoire.en_attente(m.model).is_empty(): return ACTION_A_FAIRE
 	return CareerProgression.label_for(continue_name(m))
+
+## Le prochain clic de Continuer lancerait le match du jour, confié au staff.
+static func match_au_staff(m: Control) -> bool:
+	if Immersive.Selections.nation_only(m.model) or not ConfirmationStaff.attend(m): return false
+	var daily: Dictionary = m._daily_progression()
+	if daily.is_empty(): return SeasonPreparation.data(m.model.get("meta", {})).is_empty()
+	return str(daily.get("route", "")) in ["Préparation", "Match"]
 
 ## Libellé du bouton ROUGE qui remplace Continuer tant qu'un courrier obligatoire attend (ui/action_obligatoire.gd).
 const ACTION_A_FAIRE := "ACTION À FAIRE"
@@ -269,12 +281,18 @@ static func primary_action(m: Control) -> void:
 		elif m._live().get("finished",false): m._command("finish_round")
 		else: m._navigate("Match")
 		return
+	# Courrier non lu : le plus ancien d'abord, un par appui, sans avancer le temps (ui/regle_courrier.gd).
+	if RegleCourrier.ouvrir_plus_ancien(m): return
 	# Courrier obligatoire en attente : on l'ouvre (le plus ancien d'abord), aucune avance possible tant qu'il n'est pas traité.
 	if ActionObligatoire.ouvrir(m, m.model): return
 	# MESSAGES (le temps qui défile) : l'appui ouvre la Réception ; l'appui suivant avance (CONTINUER).
 	if BarreTemps.clic_messages(m): return
 	if m.model.meta.get("canAdvanceSeason",false):
 		if not (is_instance_valid(m.contextual_director) and m.contextual_director.open_recap()): confirmer_nouvelle_saison(m)
+		return
+	# Jour de match confié au staff : la confirmation, sur place (« Non » ne change rien, « Oui » mène au résultat).
+	if match_au_staff(m):
+		ConfirmationStaff.ouvrir(m)
 		return
 	var daily: Dictionary = m._daily_progression()
 	if not daily.is_empty():

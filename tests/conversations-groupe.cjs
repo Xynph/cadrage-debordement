@@ -28,6 +28,11 @@ for(const [id,su] of Object.entries(D.sujets))
 assert.ok(Object.values(D.moments).some(m=>m.dit.some(x=>x.car==='Exigeant'&&/oncrètement/.test(x.t))));
 assert.ok(Object.values(D.moments).some(m=>m.dit.some(x=>x.car==='Discret'&&/…/.test(x.t))));
 
+// La réponse « exigeante » au mécontent suit sa situation : jamais « ta place se gagne » à un titulaire ou à un blessé.
+assert.ok(D.moments['grp.voix'].choix.includes('grp.v.exigence'));
+assert.ok(D.moments['grp.voix.titulaire'].choix.includes('grp.v.exigence_titulaire'));
+assert.ok(D.moments['grp.voix.blesse'].choix.includes('grp.v.exigence_blesse'));
+
 // --- Carrière Monde (une base, reprise par copie du journal) ---------------------------------------------------------------
 const dossiers=[];
 const OPTIONS={testVm:true,seed:371,now:1700000000000,journal:true,deferredCommits:true,savePolicy:'mois'};
@@ -124,6 +129,12 @@ for(const decision of ['rassembler','exiger','apaiser']){
  assert.ok(['▲▲','▲','='].includes(c.bilan.voix));
  const ex=etat(A.b),eo=etat(O.b);ex.clubs[ex.club].players.find(p=>p.id===V).satisfaction.score=avant;
  assert.deepEqual(sans(ex),sans(eo),'hors la voix discordante, même état que l’ancien choix');
+ // Mécontent blessé : il parle de sa blessure, et la réponse exigeante aussi.
+ remettre(A);const B=A.forcer(VOIX);A.forcer(`S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(B)}).injury=4`);A.m=settleClubMeetings(A.go('snapshot'),A.go);A.m=A.go('snapshot');
+ const ctx=grp(A).context;A.m=settleClubMeetings(A.go('conversation_groupe_ouvrir',{context:ctx,invitation:REP}),A.go);A.m=A.go('snapshot');
+ A.m=A.go('conversation_groupe_dire',{context:ctx,id:grp(A).courante.id,phrase:grp(A).courante.phrases[0].id});
+ assert.ok(grp(A).courante.phrases.some(p=>p.id==='grp.v.exigence_blesse'),'blessé : réponse adaptée');
+ assert.ok(!grp(A).courante.phrases.some(p=>p.id==='grp.v.exigence'));
 }
 
 // --- Refus sans rien écrire, journal repris deux fois à l'identique -----------------------------------------------------------

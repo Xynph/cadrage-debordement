@@ -334,7 +334,7 @@ function factory() {
     const e = s.economy, own = s.clubs?.[s.club]; if (!e || !own || !Array.isArray(e.offers)) return [];
     return e.offers.filter(o => o.expires >= e.week).map(o => {
       const p = own.players.find(x => x.id === o.playerId), b = s.clubs[o.buyer];
-      return p && b ? { id: 'o:' + o.id, texte: b.name + ' propose ' + montant(o.fee) + ' pour ' + p.name + ' (' + p.pos + ')' } : null;
+      return p && b ? { id: 'o:' + o.id, texte: b.name + ' propose ' + montant(o.fee) + ' pour ' + p.name + ' (' + String(p.pos || '').toLowerCase() + ')' } : null;
     }).filter(Boolean);
   }
   // Accords conclus par le club (ventes et achats), qui prennent effet à la bascule de saison.
@@ -588,7 +588,7 @@ function factory() {
       const list = F.players.filter(p => p.contractEnd === F.s.season).sort((a, b) => b.rating - a.rating);
       if (!list.length) return [];
       const relais = typeof dsContratsActif === 'function' && dsContratsActif() ? ' Comme convenu, ceux que tu n’auras pas réglés d’ici mars, je les trancherai moi-même et je te tiendrai au courant.' : '';
-      return [{ key: F.d.slice(0, 7), vars: { relais, n: list.length, liste: list.slice(0, 5).map(p => p.name + ' (' + p.pos + ')').join(', ') + (list.length > 5 ? ' et ' + (list.length - 5) + ' autre(s)' : '') } }];
+      return [{ key: F.d.slice(0, 7), vars: { relais, n: list.length, liste: list.slice(0, 5).map(p => p.name + ' (' + String(p.pos || '').toLowerCase() + ')').join(', ') + (list.length > 5 ? ' et ' + (list.length - 5) + ' autre(s)' : '') } }];
     },
     prolongation(F) {
       if (!(F.s.round >= 8) || F.dow !== 1) return [];
@@ -633,7 +633,11 @@ function factory() {
     president(F, t) {
       if (F.dow !== 0 || !(F.s.round >= 3)) return [];
       const c = Math.round(F.s.trust ?? 50), band = c >= 70 ? 'haute' : c >= 45 ? 'moyenne' : 'basse';
-      return [{ key: F.d, vars: { confiance: c, niveau: { haute: 'solide', moyenne: 'réelle mais conditionnelle', basse: 'entamée' }[band], message: [pick(t.variantes?.[band], F.d), ancienCourrier() ? '' : objectifConseil(F)].filter(Boolean).join(' ') } }];
+      // Le mot du président suit aussi les derniers résultats : pas de félicitations après deux défaites de suite, pas de
+      // reproche sur la régularité après deux victoires.
+      const fin = F.outcome ? F.season.slice(-2).map(F.outcome).join('') : '';
+      const serie = fin === 'DD' && band !== 'basse' ? t.variantes?.serie_noire : fin === 'VV' && band !== 'haute' ? t.variantes?.releve : null;
+      return [{ key: F.d, vars: { confiance: c, niveau: { haute: 'solide', moyenne: 'réelle mais conditionnelle', basse: 'entamée' }[band], message: [pick(serie || t.variantes?.[band], F.d), ancienCourrier() ? '' : objectifConseil(F)].filter(Boolean).join(' ') } }];
     },
     // Décision de l'A2R (a2r.cjs) : un courrier par audition, du type qui correspond au niveau décidé.
     a2r(F, t) {
@@ -816,7 +820,7 @@ function factory() {
       const academy = F.s.development?.academy || [];
       if (!academy.length) return [];
       const best = [...academy].sort((a, b) => (b.dev?.potential || 0) - (a.dev?.potential || 0) || String(a.id).localeCompare(String(b.id))).slice(0, 3);
-      return [{ key: F.d.slice(0, 7), vars: { n: academy.length, note: Math.round(F.mean(academy.map(p => p.rating))), liste: best.map(p => p.name + ' (' + p.pos + ', ' + p.age + ' ans)').join(', ') } }];
+      return [{ key: F.d.slice(0, 7), vars: { n: academy.length, note: Math.round(F.mean(academy.map(p => p.rating))), liste: best.map(p => p.name + ' (' + String(p.pos || '').toLowerCase() + ', ' + p.age + ' ans)').join(', ') } }];
     },
     selection_jeune(F, t, st) {
       const played = F.s.youthNational?.played?.[String(F.s.season)];
@@ -1077,7 +1081,8 @@ function factory() {
   }
 
   // ------------------------------------------------------------------ affichage
-  const fill = (template, vars) => String(template || '').replace(/\{([^}]+)\}/g, (_, k) => vars[k] === undefined ? '' : String(vars[k]));
+  // {poste_bas} se déduit du poste au rendu : vaut aussi pour les courriers déjà enregistrés.
+  const fill = (template, vars) => String(template || '').replace(/\{([^}]+)\}/g, (_, k) => k === 'poste_bas' ? String(vars.poste ?? '').toLowerCase() : vars[k] === undefined ? '' : String(vars[k]));
   const pluriel = n => Number(n) > 1 ? 's' : '';
   const accorderListe = liste => String(liste ?? '').replace(/( et (\d+) autre)\(s\)$/, (_, texte, n) => texte + pluriel(n));
   // Commotion : la date du protocole fait foi partout (bulletin, bilan d'infirmerie, dossier). Tout ce qui suit ne
@@ -1746,7 +1751,7 @@ function factory() {
     }
     return true;
   }
-  return { project, validate, execute, observe, deposer, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

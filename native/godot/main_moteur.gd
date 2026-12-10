@@ -13,6 +13,7 @@ const ScreenRefresh = preload("res://ui/screen_refresh.gd")
 const PortraitWarmup = preload("res://ui/portrait_warmup.gd")
 const Immersive = preload("res://ui/immersive08/shell.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
+const RegleCourrier = preload("res://ui/regle_courrier.gd")
 const SquadViews = preload("res://ui/squad_views.gd")
 const Rythme = preload("res://match_rythme.gd")
 const Etat = preload("res://main_etat.gd")
@@ -315,8 +316,11 @@ static func send_command(m: Control, command: String, payload: Dictionary, targe
 	if m.connection_error or m.bridge.child_pid <= 0 or m.bridge._stopping:
 		if command == "league_benchmark": m.management_ui.erase("league_benchmark_requested")
 		return false
-	# Courrier obligatoire en attente : aucune avance (jour, avance jusqu'à l'événement), le courrier s'ouvre à la place.
-	if command in ["advance_until_event", "advance_day"] and ActionObligatoire.ouvrir(m, m.model): return false
+	# Courrier non lu ou à trancher : aucune avance du temps, quel que soit le chemin ; le courrier s'ouvre à la place.
+	if (command in ["advance_until_event", "advance_day", "preseason_advance", "next_season"] or SeasonPreparation.is_advance(command)) \
+			and (RegleCourrier.ouvrir_plus_ancien(m) or ActionObligatoire.ouvrir(m, m.model)): return false
+	# Les avances de préparation (jusqu'à 4 semaines) s'arrêtent aussi à l'arrivée d'un courrier.
+	if SeasonPreparation.is_advance(command) and RegleCourrier.active(): payload = payload.merged({"courrier": true})
 	if m.waiting:
 		if command == "tick": return false
 		# Chaque désignation doit parvenir au moteur dans l'ordre des clics.
@@ -369,7 +373,8 @@ static func send_command(m: Control, command: String, payload: Dictionary, targe
 	if command == CareerProgression.CONTINUE_COMMAND:
 		payload = m._continue_payload(str(payload.get("fromDate", "")))
 		m.continue_progress.begin(m._continue_context(), not m.user_preferences.data.reduced_motion)
-	else: m._present_command_wait(command)
+	# Match confié au staff : le premier panneau d'attente est déjà celui de la simulation, sans « coup d'envoi ».
+	else: m._present_command_wait("delegate" if command == "begin_match" and bool(payload.get("delegated", false)) else command)
 	m.bridge.send(command, payload)
 	return m.waiting
 
@@ -432,7 +437,10 @@ static func render_on_release(m: Control) -> void:
 ## « Continuer » : tranches partielles (le moteur répond au bout de CONTINUE_SLICE_MS avec la date atteinte),
 ## arrêts réglés dans les préférences. Les arrêts obligatoires (match, rendez-vous, presse) ne se règlent pas.
 static func continue_payload(m: Control, from_date: String) -> Dictionary:
-	return {"fromDate": from_date, "budgetMs": CONTINUE_SLICE_MS, "partial": true, "stops": CareerProgression.continue_stops(m.user_preferences.data)}
+	var stops := CareerProgression.continue_stops(m.user_preferences.data)
+	# L'avance de plusieurs jours s'arrête au jour où un courrier arrive (ui/regle_courrier.gd).
+	if RegleCourrier.active(): stops.courrier = true
+	return {"fromDate": from_date, "budgetMs": CONTINUE_SLICE_MS, "partial": true, "stops": stops}
 
 static func continue_context(m: Control) -> Dictionary:
 	var meta: Dictionary = m.model.get("meta", {}) if m.model.get("meta") is Dictionary else {}
