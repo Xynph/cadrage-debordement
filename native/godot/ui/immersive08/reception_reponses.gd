@@ -107,17 +107,27 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 				caption = "Voir les échéances actuelles (%d)" % current.count
 				open = _open_expiry_roster.bind(app, current.roster)
 		D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, open),true,"arrow",false,app.accent,"InboxOpenMessageAction")
-	# Une seule action principale (ivoire plein) par écran : celle qui ouvre l'écran du courrier ; si le courrier attend une
-	# réponse, c'est « Envoyer la réponse » et les autres actions deviennent des liens texte.
-	var awaiting_reply: bool = message.has("club_mail") and ClubMail.awaiting(app.model, message.club_mail) and not (message.club_mail.get("reponses", []) as Array).is_empty()
+	# Écrans liés en pilules à contour : les réponses du courrier sont les tuiles en pied.
 	for action in card.find_children("*", "Button", true, false):
 		var id := str(action.name)
 		if id.begins_with("InboxOpen") or id in ["InboxClubMailOpen", "InboxRecalibratePreparation"]:
-			if awaiting_reply: C.style_bouton_lien(action, 19)
-			else: C.style_bouton_contour(action, 19)
+			C.style_bouton_contour(action, 19)
 		# « Le recevoir » (lot 5) reste l'action principale (aplat doré) : c'est elle qui ouvre l'entretien.
 		elif id == "InboxKeepPreparation":
 			C.style_bouton_lien(action, 19)
+	_serrer(card)
+
+## Chaque action à la largeur de son libellé, côte à côte.
+static func _serrer(card: Panel) -> void:
+	var actions: Array = card.get_children().filter(func(n: Node) -> bool: return n is Button and (str(n.name).begins_with("InboxOpen") or str(n.name) in ["InboxClubMailOpen", "InboxClubMailRecevoir", "InboxTirageOpen", "InboxRecalibratePreparation", "InboxKeepPreparation"]))
+	actions.sort_custom(func(a: Button, b: Button) -> bool: return a.position.x < b.position.x)
+	var x := float(C.px(Canvas.PAD))
+	for action: Button in actions:
+		var texte := action.get_theme_font("font").get_string_size(action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, action.get_theme_font_size("font_size")).x
+		action.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		action.size.x = maxf(C.px(240), texte + C.px(96 if action.icon != null else 64))
+		action.position.x = x
+		x += action.size.x + C.px(14)
 
 static func _art_fade(parent: Node, area: Rect2, horizontal: bool = true) -> GradientTexture2D:
 	var fade := Control.new()

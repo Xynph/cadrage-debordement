@@ -433,9 +433,13 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 		var size_name := "normal_font_size" if text is RichTextLabel else "font_size"
 		check(text.get_theme_font_size(size_name) >= maxi(12, roundi(20 * C.density)), "Texte du lettre lisible (%d px) · %s" % [text.get_theme_font_size(size_name), tag])
 		var scroll := node("InboxReadingScroll") as ScrollContainer
-		if scroll != null: check(not scroll.get_v_scroll_bar().visible, "Pas de défilement inutile du mail · %s · dépasse de %.0f px" % [tag, scroll.get_v_scroll_bar().max_value - scroll.get_v_scroll_bar().page])
+		# Courrier « tableau » (10/12/2026) : sur une décision de joueur, la carte et la comparaison tiennent sans défiler, le
+		# texte suit dessous ; sans tableau, le mail tient entier.
+		var tableau := node("InboxSamePosition")
+		if scroll != null and tableau != null: check(scroll.get_global_rect().grow(1).encloses(tableau.get_global_rect()), "Carte et comparaison visibles sans défiler · %s · %s %s" % [tag, scroll.get_global_rect(), tableau.get_global_rect()])
+		elif scroll != null: check(not scroll.get_v_scroll_bar().visible, "Pas de défilement inutile du mail · %s · dépasse de %.0f px" % [tag, scroll.get_v_scroll_bar().max_value - scroll.get_v_scroll_bar().page])
 		var letter := node("InboxLetter") as PanelContainer
-		check(letter != null and (letter.get_theme_stylebox("panel") as StyleBoxFlat).bg_color == C.Charte.PAPIER and app.root_content.find_children("InboxLetter", "", true, false).size() == 1, "La lettre ouverte est le seul document papier de l'écran · " + tag)
+		check(letter != null and (letter.get_theme_stylebox("panel") as StyleBoxFlat).bg_color != C.Charte.PAPIER and app.root_content.find_children("InboxLetter", "", true, false).size() == 1, "Un seul courrier ouvert, sans feuille crème · " + tag)
 	var actions: Array = detail.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree())
 	var replies: Array = actions.filter(func(b: Button) -> bool: return str(b.name).begins_with("InboxClubMailReply_"))
 	check(not replies.is_empty(), "Réponses du courrier affichées · " + tag)
@@ -695,16 +699,16 @@ func direction_a(mail: Dictionary) -> void:
 	app._render()
 	await settle(8)
 	check(node("InboxConcernedName") == null, "Rangée « Concerné » masquée sans élément lié")
-	# Mail court (« Soins de routine. ») : le bas du panneau se complète (expéditeur, réception, état, courrier suivant).
+	# Mail court (« Soins de routine. ») : l'expéditeur est en en-tête, « Non lu suivant » reste en pied.
 	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		root.size = size
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(size)
 		app._render()
 		await settle(10)
 		var context := node("InboxMailContext")
-		check(context != null and context.is_visible_in_tree(), "Mail court complété par le dossier du courrier · %dx%d" % [size.x, size.y])
-		check(context == null or node("InboxDetail").get_global_rect().grow(1).encloses(context.get_global_rect()), "Dossier du courrier dans le mail · %dx%d" % [size.x, size.y])
-		check(node("InboxMailContext_0") != null and (node("InboxMailContext_0") as Label).text == "Le kiné du club", "Expéditeur dans le dossier du courrier · %dx%d" % [size.x, size.y])
+		check(context != null and context.is_visible_in_tree() and node("InboxMailContextNext") != null, "Pied du courrier : courrier non lu suivant · %dx%d" % [size.x, size.y])
+		check(context == null or node("InboxDetail").get_global_rect().grow(1).encloses(context.get_global_rect()), "Pied dans le courrier · %dx%d" % [size.x, size.y])
+		check(node("InboxMailContext_0") == null and node("InboxSenderName") != null and (node("InboxSenderName") as Label).text == "Le kiné du club", "Expéditeur en en-tête, plus de pied « Expéditeur / Reçu / État » · %dx%d" % [size.x, size.y])
 		check(mail_void(node("InboxDetail")) <= .30, "Mail court sans vide > 30 %% · %dx%d (%d %%)" % [size.x, size.y, roundi(mail_void(node("InboxDetail")) * 100)])
 	root.size = Vector2i(1920, 1080)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
