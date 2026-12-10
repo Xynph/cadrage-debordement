@@ -89,6 +89,49 @@ try {
   assert.ok(vestiaire.length > 0, 'un mot du capitaine traité');
   assert.deepEqual(vestiaire.filter(x => x.choice === 'sortie'), [], 'jamais une dépense');
 
+  // La personne : sans choix, rien ne change ; avec un choix, son niveau pèse.
+  const A_QUI = ['officiels', 'feuille', 'consignes', 'individuel', 'seances', 'training', 'charges', 'medical', 'briefing', 'billets'];
+  const staff = () => jeu.call('snapshot').clubLife.responsabilites;
+  const membre = id => lire('S.staffCareer.people.flat().find(p=>p&&p.id===' + JSON.stringify(id) + ')');
+  const choisir = (tache, id) => confier('qui:' + tache, id).clubLife.responsabilites;
+  r = staff();
+  for (const tache of A_QUI) {
+    assert.equal(r.qui[tache], null, tache + ' : personne de choisi au départ');
+    assert.ok(r.candidats[tache].length >= 1, tache + ' : au moins un membre capable');
+  }
+  assert.equal(etat().manager.delegation.qui, undefined);
+  refuse('responsabilite', { key: 'qui:feuille', value: 'inconnu' });
+  refuse('responsabilite', { key: 'qui:courrier', value: r.candidats.feuille[0] });
+  const dernier = tache => r.candidats[tache].at(-1);
+  // Feuille : c'est lui qui juge nos joueurs.
+  r = choisir('feuille', dernier('feuille'));
+  assert.equal(r.qui.feuille, dernier('feuille'));
+  assert.equal(lire('staffSheetJudges(S.clubs[S.club]).avants.id'), dernier('feuille'));
+  // Préparateur : le même XV, à 78 de forme, mis au repos ou non selon son niveau.
+  jeu.call('set_delegation', { key: 'training', enabled: true });
+  const decision = () => lire('staffTrainingDecision({...S,clubs:S.clubs.map((c,i)=>i!==S.club?c:{...c,players:c.players.map(p=>({...p,condition:78}))})},"normal")').mode;
+  assert.equal(decision(), 'normal', 'sans choix : seuil habituel');
+  const preparateurs = r.candidats.training.map(membre);
+  r = choisir('training', preparateurs[0].id);
+  assert.equal(lire("nativeResponsableNiveau('training')"), preparateurs[0].level);
+  assert.equal(decision(), preparateurs[0].level >= 72 ? 'repos' : 'normal', 'niveau ' + preparateurs[0].level);
+  // Parti ou en fin de contrat : le choix est ignoré.
+  const fin = lire('S.staffCareer.people.flat().find(p=>p&&p.id===' + JSON.stringify(preparateurs[0].id) + ').contractEnd??null');
+  const contrat = valeur => jeu.bridge.vm.run('S.staffCareer.people.flat().find(p=>p&&p.id===' + JSON.stringify(preparateurs[0].id) + ').contractEnd=' + JSON.stringify(valeur));
+  contrat(etat().season - 1);
+  assert.equal(lire("nativeResponsableNiveau('training')"), null);
+  contrat(fin);
+  // Billets : l'estimation affichée vient de la personne choisie.
+  const billetterie = () => jeu.call('snapshot').clubLife.clubStrategy;
+  const strategie = billetterie();
+  jeu.call('club_ticket_delegate', { delegue: true, context: strategie.context });
+  r = staff();
+  r = choisir('billets', dernier('billets'));
+  assert.equal(billetterie().fans.ticketing.estimatedBy.name, membre(dernier('billets')).name);
+  // Consignes, matchs confiés et autres tâches : le choix est gardé.
+  for (const tache of ['officiels', 'consignes', 'individuel', 'seances', 'charges', 'medical', 'briefing']) r = choisir(tache, dernier(tache));
+  const officiel = r.qui.officiels;
+
   // Consignes en direct : pendant un match que le manager dirige, le staff les ajuste.
   confier('consignes');
   confier('doublon');
@@ -107,6 +150,9 @@ try {
   }
   const journalMatch = lire('S.live?.pilotage?.journal||[]');
   assert.ok(journalMatch.some(x => x.auteur === 'staff'), 'consigne ajustée par le staff : ' + JSON.stringify(journalMatch.slice(-3)));
+  // Le match confié en cours de route : la personne choisie pour les matchs officiels prend le banc.
+  jeu.call('delegate', {});
+  assert.equal(lire('S.live?.staffJudges?.[S.live.userSide]?.avants?.id??null'), officiel, 'son jugement pour les changements');
 
   // Tout reprendre : plus rien n'est confié.
   jeu.bridge.close();
@@ -117,7 +163,9 @@ try {
   r = confier('reprendre').clubLife.responsabilites;
   assert.deepEqual(r.valeurs, Object.fromEntries(NOUVELLES.map(k => [k, false])));
   assert.deepEqual([r.contrats.joueurs, r.contrats.staff], [false, false]);
+  assert.ok(Object.values(r.qui).every(id => id === null), 'plus personne de désigné');
   const d = etat().manager.delegation;
+  assert.equal(d.qui, undefined);
   assert.equal(d.training, false);
   assert.equal(lire('S.finisseurs?.demander'), true, 'finisseurs : « Me demander »');
 
@@ -134,6 +182,9 @@ try {
   jeu = differe(source);
   m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29 }));
   for (const key of NOUVELLES) confier(key);
+  jeu.call('set_delegation', { key: 'training', enabled: true });
+  const candidats = jeu.call('snapshot').clubLife.responsabilites.candidats;
+  for (const tache of Object.keys(candidats)) confier('qui:' + tache, candidats[tache].at(-1));
   for (let i = 0; i < 3; i++) m = semaineSuivante();
   const empreinte = () => ({ graine: jeu.bridge.vm.seed(), suite: lire('[S.manager.delegation,S.calendarPlanning,S.clubs[29].players.map(p=>[p.id,p.physicalLoad,p.dev?.specialization?.focus]),S.clubMail.mails.map(x=>[x.id,x.status,x.choice||null])]') });
   const attendu = empreinte();

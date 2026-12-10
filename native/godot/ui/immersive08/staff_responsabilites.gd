@@ -2,7 +2,7 @@ extends RefCounted
 ## Club › Staff › Responsabilités (maquette « responsabilites-A » choisie par Léo le 10/12/2026). À gauche « Qui fait
 ## quoi » : tâches à moi, tâches du staff, qui en porte combien, « Tout reprendre ». À droite la liste par famille, avec un
 ## filtre et un défilement : « Moi » ou « Staff » d'un clic, la personne qui s'en charge et son niveau en lettre là où il
-## change vraiment le résultat. Une ligne n'apparaît que si la tâche agit dans cette partie. Les réglages d'avant gardent
+## change vraiment le résultat ; un clic sur elle choisit un autre membre. Une ligne n'apparaît que si la tâche agit dans cette partie. Les réglages d'avant gardent
 ## leurs commandes (mêmes valeurs que leurs écrans) ; les autres passent par `responsabilite` (responsabilites.cjs).
 ## « Matchs officiels » ne fait que présélectionner la barre « Qui mène le match ? » (choix_match.gd).
 const C = preload("res://ui/immersive08/components.gd")
@@ -15,8 +15,10 @@ const Services = preload("res://ui/immersive08/staff_services.gd")
 const Choix = preload("res://ui/choix_match.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Delegue = preload("res://ui/immersive08/avant_match_delegation.gd")
+const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 
 const VUE := "responsabilites"
+const FENETRE := "RespQuiFenetre"
 const CLE_FILTRE := "responsabilites_filtre"
 const CLE_DEFIL := "responsabilites_defil"
 const W := 2248.0
@@ -174,6 +176,17 @@ static func taches(app: Control) -> Array:
 		liste.append(_tache("billets", "club", "Prix des billets", bool(billets.get("delegated", false)), personne,
 			func(valeur: String): app._command("club_ticket_delegate", {"delegue": valeur == "staff", "context": strategie.get("context", {})}),
 			{"niveau": true, "bloque": bloque or strategie.get("available", false) != true}))
+	# Qui peut s'en charger, et le membre choisi : son niveau compte alors sur toutes ces lignes.
+	for t: Dictionary in liste:
+		var ids: Array = (r.get("candidats", {}) as Dictionary).get(t.cle, [])
+		if ids.is_empty(): continue
+		t.candidats = ids.map(func(id: Variant): return _membre(app, str(id))).filter(func(p: Dictionary): return not p.is_empty())
+		var choisi := str((r.get("qui", {}) as Dictionary).get(t.cle, ""))
+		t.choisi = "" if choisi == "<null>" else choisi
+		var membre := _membre(app, t.choisi) if not str(t.choisi).is_empty() else {}
+		if membre.is_empty(): continue
+		t.avec = membre
+		t.niveau = true
 	return liste
 
 # --- Écran -----------------------------------------------------------------------------------------------------------
@@ -396,6 +409,21 @@ static func _ligne(app: Control, rangee: Control, t: Dictionary, largeur: float)
 	var bloc := Control.new()
 	bloc.name = "RespAvec_" + cle
 	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Plusieurs personnes possibles et la tâche confiée : la fiche devient le menu des visages.
+	var menu: bool = t.delegue and not t.bloque and (t.get("candidats", []) as Array).size() > 1
+	if menu:
+		var ouvre := Button.new()
+		ouvre.name = "RespQui_" + cle
+		ouvre.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		ouvre.set_meta("immersive_style_applied", true)
+		ouvre.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 14, 0))
+		ouvre.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2.lightened(.08), Color.TRANSPARENT, 14, 0))
+		ouvre.add_theme_stylebox_override("pressed", C.box(Charte.PANNEAU_2.lightened(.08), Color.TRANSPARENT, 14, 0))
+		ouvre.accessibility_name = "%s · choisir la personne" % t.titre
+		ouvre.pressed.connect(func(): _choisir_personne(app, rangee, t))
+		rangee.add_child(ouvre)
+		D.place(ouvre, Rect2(X_AVEC + d - 10, 6, X_NIVEAU - X_AVEC - 14, 62))
+		_mot(ouvre, Rect2(X_NIVEAU - X_AVEC - 52, 14, 28, 30), "⌄", 24, Charte.IVOIRE_2, 800)
 	rangee.add_child(bloc)
 	D.place(bloc, Rect2(X_AVEC + d, 8, X_NIVEAU - X_AVEC - 16, 58))
 	if avec.is_empty():
@@ -415,6 +443,48 @@ static func _ligne(app: Control, rangee: Control, t: Dictionary, largeur: float)
 		Services._lettre(pastille, 0, 23, avec, 46)
 		if efface: pastille.modulate.a = .45
 	D.line(rangee, Vector2(8, H_LIGNE - 1), Vector2(largeur - 8, H_LIGNE - 1), Charte.FILET)
+
+## Petite fenêtre des visages : « Le staff choisit » (comme sans réglage), puis chaque membre capable et sa lettre.
+static func _choisir_personne(app: Control, depuis: Control, t: Dictionary) -> void:
+	var page: Node = depuis
+	while page != null and page.find_child("RespListe", false, false) == null: page = page.get_parent()
+	if page == null: return
+	var gens: Array = t.candidats
+	var largeur := 700.0
+	var hauteur := minf(100.0 + (gens.size() + 1) * 72.0 + 20.0, 940.0)
+	var fond := Fenetre.ouvrir(page as Control, FENETRE, str(t.titre), "", largeur, hauteur)
+	D.place(page.find_child(FENETRE + "Voile", true, false) as Control, Rect2(0, 0, W, BAS))
+	var zone := Rect2(20, 86, largeur - 40, hauteur - 106)
+	var lignes := _defilement(app, fond, zone, "RespPersonnes", "responsabilites_personnes")
+	for p: Dictionary in [{}] + gens:
+		var id := str(p.get("id", ""))
+		var retenu := id == str(t.choisi)
+		var rangee := _rangee(lignes, 72)
+		var b := Button.new()
+		b.name = ("RespPersonne_" + (id if not id.is_empty() else "staff")).validate_node_name()
+		b.set_meta("immersive_style_applied", true)
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var fond_ligne := C.box(Charte.VERT_FRANC.darkened(.45) if retenu else Color.TRANSPARENT, Color.TRANSPARENT, 12, 0)
+		b.add_theme_stylebox_override("normal", fond_ligne)
+		b.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2.lightened(.08), Color.TRANSPARENT, 12, 0))
+		b.add_theme_stylebox_override("pressed", fond_ligne)
+		b.accessibility_name = "%s%s" % [p.get("name", "Le staff choisit"), " (choisi)" if retenu else ""]
+		b.pressed.connect(func():
+			Fenetre.fermer(page, FENETRE)
+			if not retenu: app._command("responsabilite", {"key": "qui:" + str(t.cle), "value": id}))
+		rangee.add_child(b)
+		D.place(b, Rect2(0, 3, zone.size.x - 20, 66))
+		if p.is_empty():
+			_mot(b, Rect2(76, 18, 440, 30), "Le staff choisit", 23, Charte.IVOIRE, 700, false)
+			continue
+		_visage(app, b, Rect2(10, 8, 50, 50), p)
+		_mot(b, Rect2(76, 8, zone.size.x - 180, 28), str(p.get("name", "")), 22, Charte.IVOIRE, 700, false)
+		_mot(b, Rect2(76, 36, zone.size.x - 180, 22), _role(p), 17, Charte.IVOIRE_3, 500, false)
+		var pastille := Control.new()
+		pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(pastille)
+		D.place(pastille, Rect2(zone.size.x - 86, 10, 46, 46))
+		Services._lettre(pastille, 0, 23, p, 46)
 
 static func _consigne(app: Control, rangee: Control, t: Dictionary, x: float, largeur: float) -> void:
 	var liste := OptionButton.new()

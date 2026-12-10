@@ -156,6 +156,30 @@ func run() -> void:
 		defile.scroll_vertical = 0
 		await settle(6)
 
+	# La personne : la fiche ouvre le menu des visages, un clic désigne, « Le staff choisit » revient au réglage d'avant.
+	for cle: String in ["officiels", "feuille", "consignes", "seances", "training", "individuel", "charges", "medical", "briefing"]:
+		check((tache(cle).get("candidats", []) as Array).size() > 1 and noeud("RespQui_" + cle) != null, "Menu des visages : %s" % cle)
+	check(noeud("RespQui_courrier") == null and noeud("RespQui_finisseurs") == null, "Pas de menu là où la personne ne change rien")
+	check(noeud("RespNiveau_charges") == null, "Pas de lettre tant que le niveau ne compte pas")
+	for taille: Vector2i in TAILLES:
+		await taille_ecran(taille)
+		app._navigate("Staff"); await settle(16); await wait_engine()
+		await cliquer("RespQui_charges")
+		var panneau := noeud("RespQuiFenetrePanneau")
+		check(panneau != null and Rect2(Vector2.ZERO, root.get_visible_rect().size).grow(1.0).encloses(panneau.get_global_rect()), "%s : menu des visages à l'écran" % taille)
+		await capture("responsabilites-visages")
+		await cliquer("RespQuiFenetreFermer")
+		check(noeud("RespQuiFenetrePanneau") == null, "%s : menu refermé" % taille)
+	var autre := str((tache("charges").candidats as Array)[-1].id)
+	await cliquer("RespQui_charges")
+	await cliquer(("RespPersonne_" + autre).validate_node_name())
+	check(str(tache("charges").get("choisi", "")) == autre and str((tache("charges").avec as Dictionary).get("id", "")) == autre, "Personne désignée")
+	check(noeud("RespNiveau_charges") != null, "La lettre apparaît : son niveau compte")
+	await capture("responsabilites-personne")
+	await cliquer("RespQui_charges")
+	await cliquer("RespPersonne_staff")
+	check(str(tache("charges").get("choisi", "")).is_empty(), "Retour au choix du staff")
+
 	# Filtre par famille.
 	await cliquer("RespFiltre_semaine")
 	check(noeud("RespTache_seances") != null and noeud("RespTache_officiels") == null, "Filtre « La semaine »")
