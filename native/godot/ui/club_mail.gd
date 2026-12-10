@@ -90,6 +90,7 @@ static func caption(ecran: String, affaire: String = "") -> String:
 
 static func route_of(ecran: String) -> String:
 	if ecran == "doublon": return "Doublon"
+	if ecran == "adieux": return "Club"
 	if ecran in ["infirmerie", "contrats"]: return "Effectif"
 	# Consignes de match (réponse « Régler les consignes » du plan adverse de la veille).
 	if ecran == "Plan de jeu": return ecran
@@ -110,6 +111,16 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			return ""
 		return "Recrutement"
 	match ecran:
+		# Courrier d'adieux : la scène par-dessus l'écran en cours ; saison passée, Club › Histoire › Légendes.
+		"adieux":
+			var Adieux: Script = load("res://ui/immersive08/histoire_adieux.gd")
+			var scene: Dictionary = Adieux.scene_de(app.model, joueur)
+			if scene.is_empty():
+				Adieux.viser_legendes(app)
+				return "Club"
+			if deferred: Adieux.call_deferred("ouvrir", app, scene)
+			else: Adieux.ouvrir(app, scene)
+			return ""
 		"joker":
 			# Courrier du médecin : onglet « Joker médical » du Recrutement, sur ce blessé.
 			load("res://ui/immersive08/joker_medical_page.gd").preparer(app, joueur)

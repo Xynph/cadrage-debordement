@@ -232,6 +232,7 @@ func _refresh() -> void:
 		state["report_id" if tab == 3 else "player_id"] = current
 	_refresh_count()
 	_sort_arrows()
+	_maj_gardees()
 	var selected_index := -1
 	_selected = {}
 	for i in results.size():

@@ -901,6 +901,15 @@
         {"id":"plan","libelle":"Garder notre plan","effets":{},"resultat":"Préparation inchangée."}
       ]
     },
+    "adieux": {
+      "categorie": "moments", "declencheur": "adieux", "priorite": 20, "nature": "info", "ecran": "adieux",
+      "expediteur": "Le service communication",
+      "formulations": [
+        {"sujet":"Les adieux de {joueur}","corps":"Le stade salue {joueur}.\n{motif}"},
+        {"sujet":"{joueur} fait ses adieux","corps":"Le club salue {joueur}.\n{motif}"}
+      ],
+      "reponses": []
+    },
     "bilan_championnat": {
       "categorie": "competition", "declencheur": "bilan_championnat", "priorite": 25, "nature": "info", "ecran": "Classements",
       "expediteur": "Le service communication",
