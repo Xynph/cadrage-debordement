@@ -30,7 +30,7 @@ test('Gestion : sept gênes d’affichage corrigées', { skip: !godot && 'SDK Go
       affaire = jeu.call('affaire_signer', { id: offre.id }).meta.affaire;
       jeu.call('save');
     } finally { jeu.fermer(); }
-    for (const taille of captures ? ['1920x1080', '1280x720'] : ['1920x1080']) {
+    for (const taille of ['1920x1080', '1280x720']) {
       const affichage = captures ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', taille] : ['--headless'];
       const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-nuit10-gestion.gd')], {
         cwd: racine, encoding: 'utf8', timeout: 200000, windowsHide: true,

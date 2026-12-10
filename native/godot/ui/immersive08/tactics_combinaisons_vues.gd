@@ -176,15 +176,19 @@ static func _ligne_combo(app: Control, parent: Control, rect: Rect2, i: int, com
 		mots.append(("▲" if v > 0 else ("▼" if v < 0 else "=")) + " " + mot.left(1).to_upper() + mot.substr(1))
 	var taille := 16
 	while taille > 12 and mots.reduce(func(total: float, m: String): return total + Kit.largeur(m, taille) + 16.0, 0.0) > 400.0: taille -= 1
+	# Nom et effets ne tiennent pas sur la même ligne (1280) : les effets descendent à droite des pastilles de choix.
+	var total: float = mots.reduce(func(somme: float, m: String): return somme + Kit.largeur(m, taille) + 16.0, 0.0)
+	var nom_large := t.get_theme_font("font").get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x / C.density
+	var dessous := 70.0 + nom_large > ex - total and x <= ex - total
 	for j in range(effets.size() - 1, -1, -1):
 		var f := K.favorable(effets[j])
 		var w := Kit.largeur(mots[j], taille) + 8
 		ex -= w
-		var effet_texte := D.text(b, ex, 40, mots[j], taille, Charte.GAIN if f > 0 else (Charte.PERTE if f < 0 else Charte.IVOIRE_3), 700, w)
+		var effet_texte := D.text(b, ex, 82 if dessous else 40, mots[j], taille, Charte.GAIN if f > 0 else (Charte.PERTE if f < 0 else Charte.IVOIRE_3), 700, w)
 		effet_texte.name = "CombiEffet%d_%d" % [i, j]
 		effet_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ex -= 8
-	t.size.x = minf(t.size.x, float(C.px(ex - 70)))
+	t.size.x = minf(t.size.x, float(C.px(rect.size.x - 86 if dessous else ex - 70)))
 
 ## Une ligne d'option d'une étape : rond coché, libellé, ▲/▼ de ses effets ; un clic l'applique.
 static func _ligne_choix(app: Control, parent: Control, rect: Rect2, cle: String, o: Dictionary, oui: bool, couleur: Color, avec_effets: bool) -> void:

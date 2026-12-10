@@ -132,6 +132,19 @@ func phases_arretees() -> void:
 		check(vus > 0 and fautes.is_empty(), "3 · effets en mots entiers %s %s : %s" % [phase[0], phase[1], ", ".join(fautes)])
 		for l: Label in effets:
 			check(ligne.get_global_rect().encloses(l.get_global_rect()) and (titre == null or not titre.get_global_rect().intersects(l.get_global_rect())), "3 · effet à côté du nom · " + l.text)
+		for pastille: Control in ligne.find_children("CombiResume0_*", "Control", true, false):
+			if pastille is Label: continue
+			for l: Label in effets: check(not pastille.get_global_rect().intersects(l.get_global_rect()), "3 · effet sur une pastille de choix %s %s · %s" % [phase[0], phase[1], l.text])
+		# Le nom de chaque combinaison tient en entier à côté des effets en toutes lettres.
+		var i := 0
+		while noeud("CombiLigneB%d" % i) != null:
+			for l: Label in noeud("CombiLigneB%d" % i).find_children("*", "Label", true, false):
+				if l.text.length() > 2 and l.text == l.text.to_upper() and not l.text.left(1) in ["▲", "▼", "="]:
+					var tient := entier(l) if l.autowrap_mode == TextServer.AUTOWRAP_OFF else l.get_line_count() == l.get_visible_line_count()
+					check(tient, "3 · nom coupé %s %s : %s (%d px pour %d)" % [phase[0], phase[1], l.text, int(l.size.x), int(l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x)])
+					break
+			i += 1
+		if phase[0] == "scrum": await capture("3-melee-defense")
 		if phase[0] == "lineout" and phase[1] == "attaque": await capture("3-phases")
 
 # 4
