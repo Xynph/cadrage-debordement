@@ -1,6 +1,6 @@
 'use strict';
-// Amicaux confiés au staff (lot 1), saison 2 : l'été n'est pas vécu jour par jour ; les amicaux d'avant l'ouverture du
-// calendrier sont disputés d'un bond et leurs blessés soignés semaine par semaine jusqu'à l'ouverture.
+// Amicaux confiés au staff (lot 1), saison 2 : l'été est vécu jour par jour (lot 4) ; les amicaux laissés au staff sont
+// disputés et leurs blessés soignés semaine par semaine jusqu'à l'ouverture.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const A = require('./helpers/amicaux.cjs');
@@ -10,13 +10,15 @@ const { terminerCalendrier } = require('./helpers/calendrier-monde-synthetique.c
 const effectif = jeu => A.lire(jeu, 'Object.fromEntries(S.clubs[S.club].players.map(p=>[p.id,{nom:p.name,blessure:p.injury||0}]))');
 const amicaux = jeu => A.lire(jeu, 'S.reprise.amicaux??null');
 
-test('Nouvelle saison d’un bond : les amicaux de l’été sont disputés et soignés jusqu’à l’ouverture', { timeout: 1800000 }, () => {
+test('Nouvelle saison : les amicaux de l’été laissés au staff sont disputés et soignés jusqu’à l’ouverture', { timeout: 1800000 }, () => {
   const jeu = M.ouvrir({ testVm: true, rapide: true, mandatoryPress: false, internationalCareer: false });
   try {
     jeu.call('new_career', { mode: 'world-champ', club: 9, start: 'premiers-clubs' });
     terminerCalendrier(jeu.bridge.vm);
-    const model = jeu.call('next_season', { confirmed: true });
+    let model = jeu.call('next_season', { confirmed: true });
     assert.equal(model.meta.season, 2);
+    assert.ok(model.meta.preseason, 'été vécu');
+    for (let i = 0; i < 90 && model.meta.preseason; i++) { model = jeu.regler(model); model = jeu.call('advance_day', { fromDate: model.meta.calendarToday }); }
     const b = amicaux(jeu), ouverture = A.lire(jeu, 'CDWorldCareer.calendarToday(S)');
     assert.equal(b.season, 2);
     const passes = b.matchs.filter(m => m.date <= ouverture);
