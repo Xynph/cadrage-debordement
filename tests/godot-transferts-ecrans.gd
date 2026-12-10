@@ -126,6 +126,7 @@ func run() -> void:
 	etape("libre_contrat_et_accord"); await libre_contrat_et_accord()
 	etape("libre_rupture"); await libre_rupture()
 	etape("abandon"); await abandon()
+	etape("niveau_observe"); await niveau_observe()
 	finish()
 
 ## Trace de progression (lue avec CD_TRANSFERTS_VERBOSE=1) : étape, contrôles faits, page ouverte.
@@ -164,6 +165,42 @@ func choisir_candidat() -> void:
 		if int(c.get("fee", 0)) < 30000 or int(c.get("fee", 0)) > 70000: continue
 		if second.is_empty() or int(c.fee) > int(second.fee): second = c
 	check(not second.is_empty(), "Un second joueur d'un autre club achetable (rupture avec l'agent)")
+
+func candidat_marche(id: String) -> Dictionary:
+	for c: Variant in app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", []):
+		if c is Dictionary and str(c.get("id", "")) == id: return c
+	return {}
+
+## Un joueur observé par la commande du jeu montre sa lettre en colonne Niv. En dernier : le calendrier avance.
+func niveau_observe() -> void:
+	var id := ""
+	for c: Variant in app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", []):
+		if c is Dictionary and c.get("knowledge", {}).get("stage", "") == "unobserved" and c.get("scouting", {}).get("available", false):
+			id = str(c.id)
+			break
+	check(not id.is_empty(), "Un joueur d'un autre club observable")
+	if id.is_empty(): return
+	if not await command("observe_player", {"playerId": id, "confirmed": true, "context": candidat_marche(id).scouting.get("context", {})}): return
+	for _jour in 22:
+		await Flow.settle_club_meetings(app, self, check)
+		if not candidat_marche(id).get("scouting", {}).get("pending", false):
+			await command("snapshot")
+			if candidat_marche(id).get("knowledge", {}).get("stage", "") != "unobserved": break
+		if app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false):
+			if not await Flow.play_to_result(app, self, check): return
+		elif not await command("advance_day", {"fromDate": app.model.meta.calendarToday}): return
+	check(candidat_marche(id).get("knowledge", {}).get("stage", "") == "observed", "Rapport d'observation reçu")
+	app._navigate("Recrutement", false)
+	await settle(6)
+	Pages.ouvrir(app, "interclub")
+	await settle(10)
+	var recherche := node("InterclubSearch") as LineEdit
+	if recherche != null:
+		recherche.text = str(candidat_marche(id).get("name", ""))
+		recherche.text_changed.emit(recherche.text)
+		await settle(6)
+	var etiquette := node("InterclubNiveau_" + id.validate_node_name()) as Label
+	check(etiquette != null and etiquette.text not in ["—", ""], "Marché entre clubs : joueur observé = lettre en colonne Niv. (%s)" % (etiquette.text if etiquette != null else "ligne absente"))
 
 ## « Affaires en cours » sans affaire : pastille « Aucune affaire », retour au recrutement.
 func liste_vide() -> void:
@@ -211,10 +248,15 @@ func offre_depuis_le_dossier() -> void:
 		var ids: Array = []
 		for ligne: Node in app.root_content.find_children("InterclubLigne_*", "Button", true, false): ids.append(str(ligne.get_meta("player_id", "")))
 		return ids
-	var lettres := 0
+	# Règle de Léo (09/12) : le niveau d'un joueur jamais observé reste inconnu (la lettre d'un joueur observé : niveau_observe).
+	var inconnus := 0
+	var devines: Array = []
 	for etiquette: Node in app.root_content.find_children("InterclubNiveau_*", "Label", true, false):
-		if str((etiquette as Label).text) not in ["—", ""]: lettres += 1
-	check(lettres >= 1, "Marché entre clubs : au moins une ligne porte la lettre de niveau du staff (%d)" % lettres)
+		var joueur := str(etiquette.get_parent().get_meta("player_id", ""))
+		if str(candidat_marche(joueur).get("knowledge", {}).get("stage", "")) != "unobserved": continue
+		inconnus += 1
+		if (etiquette as Label).text != "—": devines.append("%s %s" % [joueur, (etiquette as Label).text])
+	check(inconnus >= 1 and devines.is_empty(), "Marché entre clubs : jamais observé = « — » en colonne Niv. (%d lignes, %s)" % [inconnus, str(devines.slice(0, 3))])
 	var avant: Array = ordre.call()
 	check(await press("InterclubTri_niveau"), "Marché entre clubs : en-tête Niv. cliquable")
 	await settle(10)
