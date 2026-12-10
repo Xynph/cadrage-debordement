@@ -23,6 +23,7 @@ const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Etoiles = preload("res://ui/immersive08/liste_etoiles.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const NotesMatch = preload("res://ui/notes_match.gd")
+const ColonnesVue = preload("res://ui/immersive08/colonnes_vue.gd")
 const Visuels = preload("res://ui/contextual/training_visuels.gd")
 const TableOrder = preload("res://ui/player_table_order.gd")
 const FocusLater := preload("res://ui/focus_later.gd")
@@ -35,7 +36,23 @@ const LARGEUR := 1454.0
 const FILTRES := [["tous", "Tous", []], ["avants", "Avants", [1, 2, 3, 4, 5, 6, 7, 8]], ["arrieres", "Arrières", [9, 10, 11, 12, 13, 14, 15]]]
 ## Colonnes triables : [clé, titre, titre court].
 const TRIS := [["slot", "N°", "N°"], ["pos", "Poste", "Pte"], ["name", "Joueur", "Joueur"], ["note", "Niveau", "Niveau"],
-	["condition", "Condition", "Condition"], ["forme", "Forme", "Forme"], ["moral", "Moral", "Moral"]]
+	["condition", "Condition", "Condition"], ["forme", "Forme", "Forme"], ["moral", "Moral", "Moral"], ["potentiel", "Potentiel", "Pot."],
+	["age", "Âge", "Âge"], ["fatigue", "Fatigue", "Fat."], ["minutes", "Minutes", "Min."], ["moyenne", "Moyenne", "Moy."],
+	["contrat", "Contrat", "Fin"], ["salaire", "Salaire", "Salaire"], ["taille", "Taille", "Taille"], ["poids", "Poids", "Poids"]]
+## Colonnes qu'on peut composer (colonnes_vue.gd) : clé → [nom de la tuile, largeur, largeur minimale]. La poignée et
+## le numéro de la feuille restent au bord gauche ; « name » (portrait et nom) est toujours là.
+const CATALOGUE := {
+	"pos": ["Poste", 54.0, 50.0], "autres": ["Autres postes", 120.0, 90.0], "name": ["Nom", 270.0, 224.0], "info": ["Info", 62.0, 56.0],
+	"note": ["Niveau", 96.0, 70.0], "potentiel": ["Potentiel", 72.0, 56.0], "condition": ["Condition", 200.0, 150.0],
+	"forme": ["Forme", 80.0, 68.0], "moral": ["Moral", 148.0, 56.0], "moyenne": ["Moyenne", 70.0, 60.0], "fatigue": ["Fatigue", 70.0, 56.0],
+	"minutes": ["Minutes", 70.0, 60.0], "age": ["Âge", 54.0, 46.0], "contrat": ["Fin de contrat", 76.0, 66.0],
+	"salaire": ["Salaire", 148.0, 140.0], "taille": ["Taille", 82.0, 74.0], "poids": ["Poids", 76.0, 70.0], "etat": ["État", 232.0, 150.0],
+}
+## La feuille de la sélection : ni moral, ni notes de match, ni contrat de club.
+const CATALOGUE_NATION := ["pos", "autres", "name", "info", "note", "condition", "age", "taille", "poids", "etat"]
+const ECART_COLONNES := 10.0
+## Bande des colonnes composées, après le numéro de la feuille.
+const BANDE := Vector2(88.0, LARGEUR - 24.0)
 
 ## Vue du panneau : "feuille", "face" (club seulement), "doublures", "premiere".
 static func vue(app: Control) -> String:
@@ -114,6 +131,7 @@ static func _onglets(app: Control, bloc: Control, courante: String, ctx: Diction
 			var cible: Control = app.root_content.find_child("TacticsVue_" + cle, true, false)
 			if cible != null: FocusLater.grab(cible))
 		x += l + 8
+	if courante == "feuille": _bouton_colonnes(app, bloc, x)
 
 ## Écarts face à l'adversaire (mêmes duels que le détail) : [["▲2", vert], ["▼3", rouge]] ; vide sans rapport.
 static func _ecarts(app: Control) -> Array:
@@ -180,24 +198,115 @@ static func _recherche(app: Control, bloc: Control, remplir: Callable) -> void:
 # --- La liste --------------------------------------------------------------------------------------------------------
 
 ## Colonnes [x, largeur] dans la liste ; écran compact : moral en visage seul, pas d'autres postes (maquette A à 1280).
+## Vue d'origine : les autres postes juste après le poste (Léo, 10/12/2026), aux deux tailles.
 static func colonnes(nation: bool) -> Dictionary:
-	var c: Dictionary
-	if C.dense():
-		c = {"grip":[4, 18], "slot":[24, 52], "pos":[84, 54], "face":[142, 36], "name":[188, 248], "info":[438, 74], "note":[514, 96],
-			"condition":[626, 220], "forme":[860, 86], "moral":[956, 84], "etat":[1048, 382]}
-	else:
-		c = {"grip":[4, 18], "slot":[26, 50], "pos":[88, 54], "face":[146, 32], "name":[188, 228], "info":[418, 58], "note":[478, 96],
-			"condition":[592, 196], "forme":[804, 80], "moral":[900, 148], "autres":[1060, 128], "etat":[1200, 232]}
 	if nation:
-		c.erase("forme")
-		c.erase("moral")
 		if C.dense():
-			c.autres = [866, 270]
-			c.etat = [1144, 286]
-		else:
-			c.autres = [820, 260]
-			c.etat = [1090, 342]
-	return c
+			return {"grip":[4, 18], "slot":[24, 52], "pos":[84, 54], "autres":[142, 170], "face":[322, 36], "name":[368, 270], "info":[642, 74],
+				"note":[720, 96], "condition":[828, 292], "etat":[1144, 286]}
+		return {"grip":[4, 18], "slot":[26, 50], "pos":[88, 54], "autres":[152, 170], "face":[332, 32], "name":[374, 260], "info":[640, 58],
+			"note":[704, 96], "condition":[820, 244], "etat":[1090, 342]}
+	if C.dense():
+		return {"grip":[4, 18], "slot":[24, 52], "pos":[84, 54], "autres":[142, 104], "face":[252, 36], "name":[298, 248], "info":[546, 74],
+			"note":[620, 96], "condition":[728, 196], "forme":[936, 86], "moral":[1030, 84], "etat":[1124, 306]}
+	return {"grip":[4, 18], "slot":[26, 50], "pos":[88, 54], "autres":[152, 118], "face":[280, 32], "name":[322, 228], "info":[552, 58],
+		"note":[612, 96], "condition":[722, 196], "forme":[930, 80], "moral":[1022, 160], "etat":[1200, 232]}
+
+# --- Vue composée (colonnes_vue.gd) ----------------------------------------------------------------------------------
+
+static func _cle_vue(app: Control) -> String:
+	return "tactique_nation" if Selection.nation(app) else "tactique"
+
+static func _connues(app: Control) -> Array:
+	return CATALOGUE_NATION if Selection.nation(app) else CATALOGUE.keys()
+
+static func _tailles() -> Dictionary:
+	var tailles := {}
+	var k := 1.12 if C.dense() else 1.0
+	for cle: String in CATALOGUE: tailles[cle] = [CATALOGUE[cle][1] * k, CATALOGUE[cle][2] * k]
+	# Jamais plus étroite que son en-tête : deux titres voisins ne se collent pas (« MORALÂGE »).
+	for colonne: Array in TRIS:
+		if not tailles.has(colonne[0]): continue
+		var titre := Kit.largeur(str(colonne[2] if C.dense() else colonne[1]).to_upper(), 15) + 8.0
+		tailles[colonne[0]] = [maxf(tailles[colonne[0]][0], titre), maxf(tailles[colonne[0]][1], titre)]
+	return tailles
+
+## Vue composée, sinon les colonnes d'origine de gauche à droite (point de départ d'un premier changement).
+static func _ordre_vue(app: Control) -> Array:
+	var vue := ColonnesVue.lire(app, _cle_vue(app), _connues(app), "name")
+	if not vue.is_empty(): return vue
+	var origine := colonnes(Selection.nation(app))
+	vue = origine.keys().filter(func(c: String): return CATALOGUE.has(c))
+	vue.sort_custom(func(a: String, b: String): return origine[a][0] < origine[b][0])
+	return vue
+
+## Places des colonnes à l'écran : la vue d'origine réglée à la main, ou la vue composée posée de gauche à droite.
+static func places(app: Control) -> Dictionary:
+	var vue := ColonnesVue.lire(app, _cle_vue(app), _connues(app), "name")
+	var origine := colonnes(Selection.nation(app))
+	if vue.is_empty(): return origine
+	var tailles := _tailles()
+	vue = ColonnesVue.qui_tiennent(vue, tailles, BANDE.y - BANDE.x, ECART_COLONNES, "name")
+	var posees := ColonnesVue.disposer(vue, tailles, BANDE.x, BANDE.y, ECART_COLONNES, 40.0)
+	var resultat := {"grip": origine.grip, "slot": origine.slot}
+	for cle: String in vue: resultat[cle] = posees[cle]
+	var cote: float = origine.face[1]
+	resultat.face = [resultat.name[0], cote]
+	resultat.name = [resultat.name[0] + cote + 10.0, resultat.name[1] - cote - 10.0]
+	return resultat
+
+static func _deplacer_colonne(app: Control, source: String, cible: String) -> void:
+	ColonnesVue.enregistrer(app, _cle_vue(app), ColonnesVue.deplacer(_ordre_vue(app), source, cible))
+	app._render()
+
+static func _basculer_colonne(app: Control, cle: String) -> void:
+	var ordre := _ordre_vue(app)
+	if cle in ordre:
+		ordre.erase(cle)
+		var lecture: Variant = app.management_ui.get("bench_reading")
+		if lecture is Dictionary and lecture.get("key") == cle:
+			lecture.key = "slot"
+			lecture.descending = false
+	# Les autres postes arrivent juste à côté du poste, le reste avant l'état, qui ferme la ligne.
+	elif cle == "autres" and "pos" in ordre: ordre.insert(ordre.find("pos") + 1, cle)
+	else: ordre.insert(ordre.find("etat") if "etat" in ordre else ordre.size(), cle)
+	ColonnesVue.enregistrer(app, _cle_vue(app), ordre)
+	_rouvrir_colonnes(app, "ColonnesTuile_" + cle)
+
+static func _colonnes_d_origine(app: Control) -> void:
+	ColonnesVue.oublier(app, _cle_vue(app))
+	_rouvrir_colonnes(app, "ColonnesDefaut")
+
+## L'écran est reconstruit avec la nouvelle vue, la fenêtre reste ouverte sur la tuile cliquée.
+static func _rouvrir_colonnes(app: Control, focus: String) -> void:
+	app._render()
+	var entete: Node = app.root_content.find_child("TacticsListeEntete", true, false)
+	if entete == null: return
+	var page: Control = entete.get_parent().get_parent()
+	fenetre_colonnes(app, page)
+	var cible := page.find_child(focus, true, false) as Control
+	if cible != null and cible.is_inside_tree(): cible.grab_focus()
+
+static func fenetre_colonnes(app: Control, page: Control) -> void:
+	var ordre := _ordre_vue(app)
+	var tailles := _tailles()
+	var entrees: Array = []
+	for cle: String in _connues(app):
+		var coche: bool = cle in ordre
+		var plein: bool = not coche and ColonnesVue.largeur_mini(ordre + [cle], tailles, ECART_COLONNES) > BANDE.y - BANDE.x
+		entrees.append({"cle": cle, "titre": CATALOGUE[cle][0], "coche": coche, "bloque": cle == "name" or plein})
+	ColonnesVue.ouvrir(page, entrees, ColonnesVue.largeur_mini(ordre, tailles, ECART_COLONNES) / (BANDE.y - BANDE.x),
+		func(cle: String): _basculer_colonne(app, cle), func(): _colonnes_d_origine(app))
+
+## Bouton « Colonnes » après les onglets de la feuille ; étroit (icône seule) si les filtres arrivent jusque-là.
+static func _bouton_colonnes(app: Control, bloc: Control, x: float) -> void:
+	var limite := LARGEUR - 190.0
+	if not C.dense():
+		for f: Array in FILTRES: limite -= Kit.largeur(str(f[1]).to_upper(), 17) + 38.0
+	var large := Kit.largeur("▥ Colonnes", 18) + 30.0
+	var etroit := x + large > limite
+	var bouton := ColonnesVue.bouton(bloc, Rect2(x, 10, 44.0 if etroit else large, 36), "TacticsColumnsOpen", func(): fenetre_colonnes(app, bloc.get_parent()))
+	if etroit: bouton.text = "▥"
 
 static func _hauteur_ligne() -> float:
 	return 44.0 if C.dense() else 35.0
@@ -207,7 +316,7 @@ static func _hauteur_groupe() -> float:
 
 static func _feuille(app: Control, bloc: Control, hauteur: float, ctx: Dictionary) -> void:
 	var etat := Selection.state(app)
-	var cols := colonnes(Selection.nation(app))
+	var cols := places(app)
 	var entete := Control.new()
 	entete.name = "TacticsListeEntete"
 	entete.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -285,7 +394,9 @@ static func _entete(app: Control, entete: Control, cols: Dictionary) -> void:
 		var centre := cle in ["note", "slot"]
 		var l := maxf(float(place[1]), Kit.largeur(texte, 15) + 8)
 		var x := float(place[0]) + (float(place[1]) - l) / 2.0 if centre else float(place[0])
-		var tri := Button.new()
+		var tri := ColonnesVue.Entete.new()
+		tri.brancher(_cle_vue(app), cle if CATALOGUE.has(cle) else "", str(CATALOGUE[cle][0]) if CATALOGUE.has(cle) else "",
+			func(source: String, cible: String): _deplacer_colonne(app, source, cible), func(): fenetre_colonnes(app, entete.get_parent().get_parent()))
 		tri.name = "BenchSort_" + cle
 		tri.text = texte
 		tri.alignment = HORIZONTAL_ALIGNMENT_CENTER if centre else HORIZONTAL_ALIGNMENT_LEFT
@@ -307,7 +418,7 @@ static func _entete(app: Control, entete: Control, cols: Dictionary) -> void:
 		tri.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tri.tooltip_text = "Trier par " + str(colonne[1]).to_lower()
 		tri.pressed.connect(func():
-			lecture.descending = not lecture.descending if lecture.key == cle else cle in ["note", "condition", "forme", "moral"]
+			lecture.descending = not lecture.descending if lecture.key == cle else cle in ["note", "condition", "forme", "moral", "potentiel", "fatigue", "minutes", "moyenne", "salaire", "taille", "poids"]
 			lecture.key = cle
 			app._render()
 			var cible: Control = app.root_content.find_child("BenchSort_" + cle, true, false)
@@ -316,11 +427,16 @@ static func _entete(app: Control, entete: Control, cols: Dictionary) -> void:
 		D.place(tri, Rect2(x, 0, l, 28))
 		# Colonne du niveau : toujours soulignée, c'est celle qu'on lit de haut en bas.
 		if cle == "note": D.rect(entete, Rect2(x + 14, 26, l - 28, 2), Charte.IVOIRE, 0)
-	if cols.has("autres"): Kit.etiquette(entete, cols.autres[0], 20, "Autres postes", cols.autres[1], false, Charte.IVOIRE_3)
-	Kit.etiquette(entete, cols.etat[0], 20, "État", 120, false, Charte.IVOIRE_3)
-	var info := Kit.etiquette(entete, cols.info[0], 20, "Info", cols.info[1], false, Charte.IVOIRE_3)
-	info.name = "TacticsColonneInfo"
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if cols.has("autres"): Kit.etiquette(entete, cols.autres[0], 20, "Autres postes" if Kit.largeur("AUTRES POSTES", 15) <= float(cols.autres[1]) else "Autres", cols.autres[1], false, Charte.IVOIRE_3)
+	if cols.has("etat"): Kit.etiquette(entete, cols.etat[0], 20, "État", 120, false, Charte.IVOIRE_3)
+	if cols.has("info"):
+		var info := Kit.etiquette(entete, cols.info[0], 20, "Info", cols.info[1], false, Charte.IVOIRE_3)
+		info.name = "TacticsColonneInfo"
+		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for cle: String in ["autres", "etat", "info"]:
+		if not cols.has(cle): continue
+		ColonnesVue.poignee(entete, Rect2(cols[cle][0], 0, cols[cle][1], 28), "ColonnePoignee_" + cle, _cle_vue(app), cle, CATALOGUE[cle][0],
+			func(source: String, cible: String): _deplacer_colonne(app, source, cible), func(): fenetre_colonnes(app, entete.get_parent().get_parent()))
 
 ## Moral et attitude des joueurs (vestiaire du moteur) : id → entrée de clubLife.relationships.players.
 static func _relations(app: Control) -> Dictionary:
@@ -358,7 +474,40 @@ static func _valeur(app: Control, entree: Dictionary, cle: String, ctx: Dictiona
 			return float(v) if v is int or v is float else null
 		"forme": return forme(app, id)
 		"moral": return Vertical.palier_moral(ctx.scores.get(id))
+		"potentiel":
+			var potentiel := int(Notation.resume(app.model, person, true).potentiel)
+			return potentiel if potentiel >= 0 else null
+		"age", "fatigue", "minutes", "contrat", "salaire", "moyenne", "taille", "poids": return _donnee(app, person, cle)
 	return str(person.get("name", ""))
+
+## Valeur chiffrée d'une colonne ajoutée (déjà connue ailleurs dans le jeu), ou null.
+static func _donnee(app: Control, person: Dictionary, cle: String) -> Variant:
+	var v: Variant = null
+	match cle:
+		"moyenne": v = NotesMatch.joueur(app.model, str(person.get("id", ""))).get("moyenne")
+		"taille", "poids":
+			var faits: Variant = person.get("playerFacts")
+			if faits is Dictionary: v = faits.get("heightCm" if cle == "taille" else "weightKg")
+		_: v = person.get({"age": "age", "fatigue": "physicalLoad", "minutes": "minutes", "contrat": "contractEnd", "salaire": "salary"}[cle])
+	return v if v is int or v is float else null
+
+## Cellule d'une colonne ajoutée : texte simple, aligné à gauche sous son en-tête.
+static func _cellule_ajoutee(app: Control, contenu: Control, cle: String, place: Array, person: Dictionary, base: float, taille: int, h: float) -> void:
+	if cle == "potentiel":
+		var rang := int(Notation.resume(app.model, person, true).potentiel)
+		Notation.pastille(contenu, float(place[0]) + 4, h / 2.0, rang, h - 12.0, "TacticsRowPotential")
+		return
+	var v: Variant = _donnee(app, person, cle)
+	var texte := "—"
+	if v != null:
+		match cle:
+			"moyenne": texte = NotesMatch.texte_note(v)
+			"contrat": texte = G.contract_year(v)
+			"salaire": texte = G.salary_amount(v) + " " + G.salary_period(true)
+			"taille": texte = "%d cm" % int(v)
+			"poids": texte = "%d kg" % int(v)
+			_: texte = str(roundi(float(v)))
+	D.text(contenu, place[0], base, texte, taille - 1, Charte.IVOIRE_2, 600, place[1], HORIZONTAL_ALIGNMENT_LEFT, true).name = "TacticsRow_" + cle
 
 ## Lettre d'une ligne : au poste de la place pour le XV (la même que sur le maillot), au poste principal sinon.
 static func _lettre(app: Control, person: Dictionary, slot: int) -> Dictionary:
@@ -624,7 +773,7 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 	var dispo: Dictionary = Commune.disponibilite(app, person, "squad") if not person.is_empty() else {"etat":"apte", "texte":""}
 	var indispo: bool = dispo.etat in ["blesse", "suspendu"]
 	D.line(bouton, Vector2(0, h - 1), Vector2(w, h - 1), Charte.PANNEAU_2)
-	D.rect(bouton, Rect2(cols.note[0], 0, cols.note[1], h - 1), Color(Charte.IVOIRE, .045), 0).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if cols.has("note"): D.rect(bouton, Rect2(cols.note[0], 0, cols.note[1], h - 1), Color(Charte.IVOIRE, .045), 0).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if choisi: Kit.marqueur(bouton, Rect2(0, 3, 4, h - 6))
 	var contenu := Control.new()
 	contenu.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -648,10 +797,11 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 	var n := D.text(contenu, cols.slot[0] + cols.slot[1] / 2.0, base, str(slot + 1) if slot >= 0 else "–", taille, Charte.ENCRE if numero.genre == 0 else Charte.IVOIRE, 700, cols.slot[1], HORIZONTAL_ALIGNMENT_CENTER, true)
 	n.add_theme_font_override("font", Kit.texte_gras())
 
-	var abrege := Etoiles.abrege(person) if not person.is_empty() else str(Etoiles.SIGLES.get(Selection.number(app.model, slot), ""))
-	var sigle := D.text(contenu, cols.pos[0], base, abrege if not abrege.is_empty() else "—", taille - 1, Charte.IVOIRE_2, 700, cols.pos[1], HORIZONTAL_ALIGNMENT_LEFT, true)
-	sigle.add_theme_font_override("font", Kit.texte_gras())
-	sigle.name = "Sigle"
+	if cols.has("pos"):
+		var abrege := Etoiles.abrege(person) if not person.is_empty() else str(Etoiles.SIGLES.get(Selection.number(app.model, slot), ""))
+		var sigle := D.text(contenu, cols.pos[0], base, abrege if not abrege.is_empty() else "—", taille - 1, Charte.IVOIRE_2, 700, cols.pos[1], HORIZONTAL_ALIGNMENT_LEFT, true)
+		sigle.add_theme_font_override("font", Kit.texte_gras())
+		sigle.name = "Sigle"
 
 	var accessible := ("Hors groupe · " if slot < 0 else ("Titulaire n° %d · " if slot < 15 else "Remplaçant n° %d · ") % (slot + 1))
 	var xn := float(cols.name[0])
@@ -683,11 +833,11 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 		if slot >= 15: id_note = "TacticsBenchRating%02d" % (slot + 1)
 		elif slot >= 0: id_note = "TacticsRowRating%02d" % (slot + 1)
 		var dn := maxf(32.0, d)
-		Poste.poser(contenu, Rect2(float(cols.note[0]) + (float(cols.note[1]) - dn) / 2.0, h / 2.0 - dn / 3.2, dn, dn / 1.6), note, 3, id_note)
+		if cols.has("note"): Poste.poser(contenu, Rect2(float(cols.note[0]) + (float(cols.note[1]) - dn) / 2.0, h / 2.0 - dn / 3.2, dn, dn / 1.6), note, 3, id_note)
 		accessible += "%s · %s" % [nom_complet, Poste.accessible(note, -1)]
 
 		var v: Variant = person.get("condition")
-		if v is int or v is float:
+		if cols.has("condition") and (v is int or v is float):
 			var teinte := Visuels.couleur_condition(float(v))
 			var barre := float(cols.condition[1]) - 82.0
 			D.rect(contenu, Rect2(cols.condition[0], h / 2.0 - 5, barre, 10), Charte.PANNEAU_3, Charte.RAYON_PILULE)
@@ -718,7 +868,7 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 				var humeur := Vertical.humeur(contenu, Rect2(cols.moral[0], (h - cote) / 2.0, cote, cote), int(palier))
 				humeur.name = "TacticsRowMood"
 				var mot := Vertical.mot_moral(int(palier))
-				if not C.dense():
+				if not C.dense() and float(cols.moral[1]) >= cote + 70.0:
 					var texte := D.text(contenu, float(cols.moral[0]) + cote + 8, base, mot, taille - 1, Vertical.couleur_moral(int(palier)), 600, float(cols.moral[1]) - cote - 8, HORIZONTAL_ALIGNMENT_LEFT, true)
 					texte.name = "TacticsRowMoodWord"
 				accessible += " · moral : " + mot.to_lower()
@@ -736,9 +886,12 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 			D.text(contenu, cols.autres[0], base, texte, ta, Charte.IVOIRE_2, 600, cols.autres[1], HORIZONTAL_ALIGNMENT_LEFT, true).name = "TacticsRowOthers"
 			if not autres.is_empty(): accessible += " · autres postes " + " · ".join(autres)
 
+		for cle: String in ["potentiel", "moyenne", "fatigue", "minutes", "age", "contrat", "salaire", "taille", "poids"]:
+			if cols.has(cle): _cellule_ajoutee(app, contenu, cle, cols[cle], person, base, taille, h)
+
 	# Santé et absences : colonne INFO commune à toutes les listes (pastilles_sante.gd), hors du contenu grisé.
 	if not person.is_empty():
-		Sante.poser(app, bouton, Rect2(cols.info[0], 0, cols.info[1], h - 1), person)
+		if cols.has("info"): Sante.poser(app, bouton, Rect2(cols.info[0], 0, cols.info[1], h - 1), person)
 		var sante := Sante.texte(app, person)
 		if not sante.is_empty(): accessible += " · " + sante
 	accessible += _etats(app, bouton, contenu, zone, entree, ctx, dispo, choisi)
@@ -759,8 +912,10 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 	var slot: int = entree.slot
 	var cols: Dictionary = ctx.cols
 	var h := zone.size.y
-	var x := float(cols.etat[0])
-	var fin := float(cols.etat[0]) + float(cols.etat[1])
+	# Colonne retirée : plus d'étiquettes, les actions de la place choisie restent au bout de la ligne.
+	var avec_colonne := cols.has("etat")
+	var x := float(cols.etat[0]) if avec_colonne else zone.size.x
+	var fin := float(cols.etat[0]) + float(cols.etat[1]) if avec_colonne else zone.size.x - 4.0
 	var taille := 20 if C.dense() else 15
 	var lu := ""
 	var tags: Array = []
@@ -783,6 +938,10 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 		lu += " · " + str(dispo.texte)
 	# Actions de la place choisie, à droite de la colonne.
 	if choisi and Selection.editable(app):
+		var voile: Panel = null
+		if not avec_colonne:
+			voile = D.rect(bouton, Rect2(fin - 10, 2, 10, h - 4), Charte.PANNEAU_3, Charte.RAYON_PETIT)
+			voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if not person.is_empty():
 			var retirer := Kit.lien(bouton, Rect2(fin, 0, 0, h), "✕", func(): Candidats.liberer(app, str(person.get("id", "")), slot), "TacticsRowRelease", 20, true)
 			retirer.accessibility_name = "Libérer le n° %d" % (slot + 1)
@@ -791,6 +950,7 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 		var voir := Kit.lien(bouton, Rect2(fin, 0, 0, h), "Candidats →", func(): ctx.candidats.call(slot), "TacticsRowCandidates", 16 if not C.dense() else 20, true)
 		voir.focus_mode = Control.FOCUS_NONE
 		fin -= voir.size.x / C.density + 6
+		if voile != null: D.place(voile, Rect2(fin - 4, 2, zone.size.x - fin + 4, h - 4))
 	for tag: Array in tags:
 		var texte := str(tag[0])
 		var l := Kit.largeur(texte, taille) + 18

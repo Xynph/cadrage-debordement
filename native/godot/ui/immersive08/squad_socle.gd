@@ -22,6 +22,7 @@ const Courbe = preload("res://ui/mini_courbe_survol.gd")
 const Etoiles = preload("res://ui/immersive08/liste_etoiles.gd")
 const Sante = preload("res://ui/pastilles_sante.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
+const ColonnesVue = preload("res://ui/immersive08/colonnes_vue.gd")
 const ROW_HEIGHT := 34
 const GROUP_HEIGHT := 30
 const FIRST_ROWS := 26
@@ -67,6 +68,15 @@ var _poste := 0
 
 func _etroit() -> bool:
 	return C.density < .7
+
+## Palier d'attitude (vestiaire) d'un joueur, ou null : colonne « Moral » des vues composées et son tri.
+func _palier_moral(id: String) -> Variant:
+	var vie: Variant = app.model.get("clubLife", {})
+	var relations: Variant = vie.get("relationships", {}) if vie is Dictionary else {}
+	if not relations is Dictionary: return null
+	for p: Variant in relations.get("players", []):
+		if p is Dictionary and str(p.get("id", "")) == id: return load("res://ui/immersive08/tactics_vertical.gd").palier_moral(p)
+	return null
 
 ## Rafraîchit le tableau : défini dans squad_tableau.gd ; déclaré ici pour que les puces, les menus et la recherche l'appellent.
 func _refresh(_reveal: bool) -> void:
@@ -233,6 +243,11 @@ static func sort_value(player: Dictionary, key: String) -> Variant:
 		for role: String in secondary_roles(player): order.append(roles.find(role))
 		return order if not order.is_empty() else null
 	if key == "Info": return player.get("gravite")
+	if key == "Moral": return player.get("palierMoral")
+	if key in ["Taille","Poids","Sélections"]:
+		var faits: Variant = player.get("playerFacts")
+		var fait: Variant = faits.get({"Taille":"heightCm","Poids":"weightKg","Sélections":"seniorCaps"}[key]) if faits is Dictionary else null
+		return fait if _known_number(fait) else null
 	if key == "Statut":
 		if _known_number(player.get("injury")) and float(player.injury) > 0: return U.fold("Blessé")
 		var status: Variant = player.get("status")

@@ -28,13 +28,16 @@ func _arret_decision() -> void:
 	arret_options.hide()
 	colonne.add_child(arret_options)
 	var choix := S.G.h(px(16))
+	choix.name = "MatchBetweenStopActions"
 	colonne.add_child(choix)
 	arret_reprendre = _bouton("REPRENDRE LE MATCH", _valider_arret, true, true)
 	arret_reprendre.name = "MatchBetweenStopResume"
 	arret_reprendre.add_theme_font_override("font", TITRES_EXTRA)
 	arret_reprendre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	choix.add_child(arret_reprendre)
-	choix.add_child(_touche("Entrée"))
+	var entree := _touche("Entrée")
+	entree.name = "MatchBetweenStopKey"
+	choix.add_child(entree)
 	arret_aide = _texte("Équipe, Réglages, Mon XV et le banc reviennent après ce choix.", 17, DOUX, true)
 	arret_aide.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	S.G.fill(arret_aide)
@@ -97,7 +100,8 @@ func _remplir_adjoint(conseil: Variant, live: Dictionary, direct: Dictionary, ap
 	var fini: bool = live.get("finished", false)
 	var homme: Variant = direct.get("hommeDuMatch")
 	var pourquoi: Variant = direct.get("pourquoi")
-	adjoint_cadre.visible = not fini or homme is Dictionary or (pourquoi is Dictionary and not (pourquoi.get("raisons", []) as Array).is_empty())
+	_gabi_voulu = not fini or homme is Dictionary or (pourquoi is Dictionary and not (pourquoi.get("raisons", []) as Array).is_empty())
+	adjoint_cadre.visible = _gabi_voulu and not _gabi_cede
 	var carte := S.G.h(px(18))
 	adjoint.add_child(carte)
 	var portrait := TextureRect.new()
@@ -326,6 +330,7 @@ func montrer_entracte(texte: String, bouton: bool, _force: bool = false) -> void
 
 func montrer_arret(valeur: Dictionary) -> void:
 	_arret = valeur
+	_resserrer_arret(false)
 	_poser_arret_commandes()
 	# La ligne d'état et sa phrase de jeu suivent l'arrêt ouvert ou fermé (carte « CARTON JAUNE » ouverte alors que le
 	# terrain 2D, en retard, disait encore « X a le ballon » ; godot-match-arrets-ecran).
@@ -422,7 +427,7 @@ func _habiller_info(info: Button) -> void:
 func _poser_arret_bouton() -> void:
 	var attente := _choix_en_attente()
 	arret_reprendre.text = "VALIDER LE CHOIX" if attente else "REPRENDRE LE MATCH"
-	arret_aide.visible = attente
+	arret_aide.visible = attente and not _arret_resserre
 	_poser_arret_commandes()
 	var equipe_lien := find_child("MatchBetweenStopTeam", true, false) as Button
 	if equipe_lien != null:
@@ -505,4 +510,5 @@ func _suivre_choix(live: Dictionary) -> void:
 	arret_texte.text = str(_arret.get("texte", "")) + "\nLe staff garde sa décision. Reprends quand tu veux."
 	_poser_arret_bouton()
 	_poser_arret_commandes()
+	_demander_tenue()
 	if cle != "" and arret.visible: arret_reprendre.call_deferred("grab_focus")

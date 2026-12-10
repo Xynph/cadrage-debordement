@@ -347,7 +347,63 @@ func run() -> void:
 	check(horloge_b.split(":")[0] == str(m0 + 3), "Blessure : carte et horloge à la même minute (%s)" % horloge_b)
 	check(not str(ecran.etat.text).contains("Carton") and not pastille(ecran), "Blessure après le carton : ni carton ni pastille au bandeau (%s)" % str(ecran.etat.text))
 	await capture("blessure-apres-carton")
+	await remplacement_force(view)
 	finir()
+
+## 4. Remplacement forcé à choisir (Léo, 10/12/2026) : la colonne de gauche débordait. La carte de Gabi cède la place ;
+## le panneau d'arrêt, le bonus, le banc et la barre de Mon XV restent entiers dans la fenêtre, à 1920 puis à 1280.
+func remplacement_force(view: Control) -> void:
+	var options: Array = []
+	for j: Variant in app.model.live.get("reserves", []):
+		if options.size() < 3 and j is Dictionary:
+			options.append({"id": str(j.get("id", "")), "nom": str(j.get("name", "")), "poste": str(j.get("pos", "")), "energie": 90, "actuel": options.is_empty()})
+	check(options.size() == 3, "Trois remplaçants à proposer (%d)" % options.size())
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		root.size = taille
+		root.content_scale_size = taille
+		await settle(20)
+		view = surface()
+		var ecran: Control = view.regie.between if view != null else null
+		check(ecran != null and ecran.is_visible_in_tree(), "%d : écran intermédiaire affiché" % taille.x)
+		if ecran == null: return
+		var cle := "incident-choix-%d" % taille.x
+		if ecran._dernier.size() > 1: ecran._dernier[1].incidentChoix = {"cle": cle}
+		ecran.montrer_arret({"cle": cle, "raison": "blessure", "horloge": "34′", "texte": "Blessure : Jean MARTIN doit quitter le terrain, %s le remplace." % str(options[0].nom),
+			"choix": {"type": "entrant", "options": options}})
+		await settle(12)
+		var gabi := ecran.find_child("MatchBetweenAdviceCard", true, false) as Control
+		check(gabi != null and not gabi.visible, "%d : Gabi cède la place pendant l'arrêt" % taille.x)
+		grille_tenue(ecran, "%d, choix à faire" % taille.x)
+		# La place ne manque qu'à 1280 : à 1920, le panneau garde ses phrases.
+		check(ecran.arret_aide.visible == (taille.x >= 1920), "%d : panneau resserré seulement quand la place manque" % taille.x)
+		await capture("choix-%d" % taille.x)
+		ecran._choix_fait = {"cle": cle, "id": options[1].id, "nom": options[1].nom}
+		ecran.montrer_arret(ecran._arret)
+		await settle(12)
+		grille_tenue(ecran, "%d, choix fait" % taille.x)
+		ecran.montrer_arret({})
+		await settle(10)
+		check(gabi != null and gabi.visible, "%d : Gabi revient après l'arrêt" % taille.x)
+
+## La grille reste dans le cadre de l'écran (pas seulement dans la fenêtre) et aucun bloc n'est écrasé.
+func grille_tenue(ecran: Control, contexte: String) -> void:
+	var hote := ecran.get_global_rect()
+	for nom: String in ["MatchBetweenStop", "MatchBetweenStopResume", "MatchBetweenStopTeam", "MatchBetweenBonus", "MatchBetweenBenchTile", "MatchBetweenSquadBar"]:
+		var bloc := ecran.find_child(nom, true, false) as Control
+		if bloc == null or not bloc.is_visible_in_tree():
+			check(nom == "MatchBetweenBonus", "%s : %s présent" % [contexte, nom])
+			continue
+		var cadre := bloc.get_global_rect()
+		check(cadre.end.y <= hote.end.y + 1.0 and cadre.end.x <= hote.end.x + 1.0, "%s : %s ne déborde pas (%s dans %s)" % [contexte, nom, cadre, hote])
+		check(cadre.size.y + 1.0 >= bloc.get_combined_minimum_size().y, "%s : %s pas écrasé" % [contexte, nom])
+	var panneau := ecran.find_child("MatchBetweenStop", true, false) as Control
+	var bonus := ecran.find_child("MatchBetweenBonus", true, false) as Control
+	for nom: String in ["MatchBetweenStopOptions", "MatchBetweenStopResume", "MatchBetweenStopTeam"]:
+		var dedans := ecran.find_child(nom, true, false) as Control
+		if dedans == null or not dedans.is_visible_in_tree(): continue
+		var cadre_dedans := dedans.get_global_rect()
+		check(panneau.get_global_rect().grow(1.0).encloses(cadre_dedans), "%s : %s reste dans le panneau (%s dans %s)" % [contexte, nom, cadre_dedans, panneau.get_global_rect()])
+		if bonus != null and bonus.is_visible_in_tree(): check(not bonus.get_global_rect().intersects(cadre_dedans), "%s : %s n'est pas sous le bonus" % [contexte, nom])
 
 func finir() -> void:
 	print("MATCH_ARRETS_ECRAN %d controles, %d echec" % [checks, failures.size()])

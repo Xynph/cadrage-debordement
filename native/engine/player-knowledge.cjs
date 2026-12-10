@@ -211,13 +211,14 @@ function factory(){
   return semaines>=8?0:semaines>=4?5:9;
  }
  // Qualités des joueurs des autres clubs (décision de Léo du 25/11/2026, « comme FM ») :
- //  • « Précises » (défaut) : qualités et notes au poste de TOUS les joueurs visibles, autres clubs compris
+ //  • « Précises » (défaut) : qualités de TOUS les joueurs visibles (notes au poste des seuls joueurs observés), autres clubs compris
  //    (knowledge.exact) ; Niveau et Potentiel restent cachés (précision de Léo, 25/11) : jamais un chiffre.
  //  • « En fourchette » : aucun chiffre exact hors de notre club ; joueur pas observé = qualités inconnues ; observé =
  //    qualités en fourchette de 9 points ; suivi en profondeur = fourchette de 5 (knowledge.qualitesLargeur).
  const fourchette=s=>object(s?.qualitesJoueurs)&&s.qualitesJoueurs.mode==='fourchette';
- // « Précises », joueur d'un autre club jamais observé (Léo, 09/12/2026, comme Football Manager) : qualités et notes au
- // poste exactes ; Niveau et Potentiel inconnus (`sansNiveau`, interne, jamais envoyé à l'écran) jusqu'à l'observation.
+ // « Précises », joueur d'un autre club jamais observé (Léo, 09/12/2026, comme Football Manager) : qualités et poste
+ // visibles ; Niveau, Potentiel et notes au poste inconnus (`sansNiveau`, interne, jamais envoyé à l'écran) jusqu'à
+ // l'observation. La note au poste est masquée depuis le 10/12/2026 (Léo : elle trahissait le Niveau).
  // Convoqués du rassemblement en cours de SA sélection : le sélectionneur les connaît, ils ne sont jamais « jamais observés »
  // (une seule note, sur sa feuille comme sur la fiche de leur club).
  function convoquesSelection(s){
@@ -272,6 +273,7 @@ function factory(){
   const roles={};for(const f of familles)for(const r of nc.niveauJoueur(value,{famille:f})?.roles||[])roles[r.id]=r.niveau;
   value.niveauCalcule={niveau:principal.niveau,role:principal.role,roles};
  }
+ const NOTES_POSTE=['positionRatings','positionNotes','_familyNotes','roleRatings'];
  function project(model,visible){
   if(!object(model))return model;
   const attrs=['attributes','attributesV2','skills','nativeAttributesV1','rosterProfile','worldProfile','lnrProfile','skillBase'];
@@ -330,12 +332,14 @@ function factory(){
      value.assessment.estimates=(value.assessment.estimates||[]).filter(x=>!/^Potentiel/.test(x));
     }
    }
+   // Jamais observé : ni note au poste ni note de rôle ne partent (sur la fiche comme dans ses sous-objets).
+   if(ownPerson?.sansNiveau)for(const key of NOTES_POSTE)if(Object.hasOwn(value,key))value[key]={};
    if(niveauSelection)value.niveauCalcule=niveauSelection;
    if(ownPerson&&!exacte(ownPerson.knowledge)){
     const k=ownPerson.knowledge,porte=pid&&hasPlayerData||looksLikePlayer;
     // Joueur vu en fourchette : ses notes au poste (décalées vers le milieu des fourchettes par derive) restent sur sa
     // fiche ; toute autre copie chiffrée (sous-objets, notes par rôle) part.
-    for(const key of ['positionRatings','positionNotes','_familyNotes','roleRatings'])if(Object.hasOwn(value,key)&&!(key==='positionRatings'&&porte&&voit(k)))value[key]={};
+    for(const key of NOTES_POSTE)if(Object.hasOwn(value,key)&&!(key==='positionRatings'&&porte&&voit(k)))value[key]={};
     if(!voit(k))for(const key of attrs)if(Object.hasOwn(value,key))value[key]=key==='skillBase'?null:{};
     else for(const key of attrs)if(key!=='attributesV2'&&Object.hasOwn(value,key))value[key]=key==='skillBase'?null:{};
     if(voit(k)&&!porte&&Object.hasOwn(value,'attributesV2'))value.attributesV2={};

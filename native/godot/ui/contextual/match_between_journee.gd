@@ -288,6 +288,8 @@ func montrer_droite(vue: String) -> void:
 	# La colonne a pu être masquée (rien à montrer) ; un autre panneau la rouvre.
 	colonne_droite.visible = true
 	call_deferred("_tenir_gauche")
+	# Le panneau d'arrêt n'a ses hauteurs définitives qu'après sa mise en page : la colonne se retient à l'image suivante.
+	call_deferred("_demander_tenue")
 	panneau_chiffres.visible = not arret_montre and vue_droite == "chiffres"
 	panneau_parametres.visible = not arret_montre and vue_droite == "reglages"
 	panneau_journee.visible = not arret_montre and vue_droite == "journee"

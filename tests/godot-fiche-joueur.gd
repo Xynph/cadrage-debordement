@@ -388,7 +388,7 @@ func run() -> void:
 	await settle(6)
 	check(not app.get_meta("immersive08_full_player", false) and app.route == "Effectif", "Retour à l'effectif")
 
-	# Option « Précises » (défaut, 25/11/2026) : une piste d'un autre club montre ses 36 qualités et sa note au poste en lettre.
+	# Option « Précises » (défaut, 25/11/2026) : une piste d'un autre club montre ses 36 qualités.
 	# Jamais observée comprise (Léo, 09/12/2026) : des chiffres ; Niveau et Potentiel inconnus.
 	var visible_piste: Dictionary = {}
 	for player: Dictionary in app.model.get("market", []):
@@ -399,7 +399,9 @@ func run() -> void:
 	if not visible_piste.is_empty():
 		check(PlayerAttributes.detail(visible_piste).size() == 36 and Notation.texte_champ(visible_piste, "rating", false, app.model) == "?" and Notation.texte_champ(visible_piste, "potential", false, app.model) == "?", "Précises, jamais observée : Niveau et Potentiel inconnus")
 		var principaux: Array = visible_piste.get("primaryPositions", [])
-		if not principaux.is_empty(): check(int(Notation.lettre_poste(app.model, visible_piste, int(principaux[0]), false).bas) >= 0, "Précises : note au poste de la piste en lettre")
+		# Jamais observée : sa note au poste est masquée comme son Niveau (Léo, 10/12/2026) ; observée : en lettre.
+		var jamais: bool = str(visible_piste.get("knowledge", {}).get("stage", "")) == "unobserved"
+		if not principaux.is_empty(): check((int(Notation.lettre_poste(app.model, visible_piste, int(principaux[0]), false).bas) < 0) == jamais, "Précises : note au poste de la piste masquée si jamais observée, en lettre sinon")
 	# Option « En fourchette », joueur pas observé : le moteur ne publie aucune qualité, on retire ce qu'il ne publierait pas.
 	var piste: Dictionary = {}
 	for player: Dictionary in app.model.get("market", []):
