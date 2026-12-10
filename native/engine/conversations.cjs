@@ -217,6 +217,8 @@ function factory(donnees){
   let l=m.choix.filter(id=>{const ph=phrase(id);return ph&&complet(ph.texte,vars)&&!c.tours.some(t=>t.p===id)&&!(blesse&&ph.terrain)&&(!ph.promesse||(promessePossible(p,s,ph.promesse)&&promesseUtile(p,ph.promesse)));});
   const fins=l.filter(id=>phrase(id).fin);
   if(blesse&&c.tours.length>=1&&!fins.length&&phrase('tj.conclure_porte')){fins.push('tj.conclure_porte');l.push('tj.conclure_porte');}
+  // Jamais un menu à un seul choix : des mots de la fin neutres complètent.
+  for(const id of ['tj.conclure_porte','ro.fin2']){if(l.length>=2)break;if(phrase(id)&&!l.includes(id)&&!c.tours.some(t=>t.p===id)){l.push(id);fins.push(id);}}
   l=l.slice(0,3);
   if(c.tours.length>=1&&!l.some(id=>phrase(id).fin)&&fins.length)l[Math.min(l.length,3)-1]=fins[0];
   return l.map(id=>({id,texte:remplir(phrase(id).texte,vars),nature:phrase(id).nature,...(phrase(id).promesse?{promesse:true}:{})}));
@@ -313,14 +315,16 @@ function factory(donnees){
   c.effet=tot;
   c.patience-=d==='tres_mal'?2:d==='mal'?1:0;
   const su=sujet(c.sujet),bilan=degreDe(tot),b=bucket(d);let issue='',suite='',m=null,base,liste,ton=d;
-  const conclusion=()=>{base='limite.'+bilan;liste=BANQUE.fin_limite[bilan];ton=bilan;};
+  // Bilan en hausse après un moment tendu (ou un dernier mot tiède) : une fin mitigée, pas un grand merci.
+  const mitigee=tot>0&&!!BANQUE.fin_mitigee&&(rs.some(x=>x<0)||!ph.fin&&r<=0);
+  const conclusion=()=>{base=mitigee?'mitigee':'limite.'+bilan;liste=mitigee?BANQUE.fin_mitigee:BANQUE.fin_limite[bilan];ton=bilan;};
   if(ph.fin){issue='conclue';ton=bilan;
    // À la Réception, c'est lui qui est venu : la fin commune, pas celle d'un sujet où tu l'as fait venir.
-   if(c.invitation)conclusion();else{base=c.sujet+'.fin.'+bilan;liste=su.fins[bilan];}}
+   if(c.invitation||mitigee)conclusion();else{base=c.sujet+'.fin.'+bilan;liste=su.fins[bilan];}}
   else if(c.patience<=0){issue='rupture';if(tot>0){base='rupture.calme';liste=BANQUE.rupture_calme;}else{base=c.sujet+'.rupture';liste=su.rupture;}}
   else{suite=ph.suite[b];m=moment(suite);base=p.phrase+'.'+b;liste=ph.reponses[b];if(m.final)issue='close';
    // Dernier mot : plafond d'échanges, ou réplique finale qui contredirait le bilan.
-   if(i+1>=MAX_TOURS||(m.final&&((b==='bien'&&tot<0)||(b==='mal'&&tot>0)||(b==='neutre'&&Math.abs(tot)>=3)))){issue=issue||'limite';conclusion();}}
+   if(i+1>=MAX_TOURS||(m.final&&((b==='bien'&&tot<0)||(b!=='bien'&&tot>0)||(b==='neutre'&&tot<=-3)))){issue=issue||'limite';conclusion();}}
   const rep=choisir(liste,base,c.trait,ton,vars,deja,cle);
   c.tours.push({p:p.phrase,r,t:rep.t,g:m&&base===p.phrase+'.'+b?geste(m,cle):''});
   noterDit(e,c.playerId,rep.cle);
@@ -417,7 +421,7 @@ function verifierBanque(d=DATA,{parPhrase=true}={}){
  }
  for(const [motif,x] of Object.entries(d.invitations||{}))if(!d.moments[x?.moment]||d.moments[x.moment].final||!Array.isArray(x.sujets)||!x.sujets.every(k=>d.sujets[k]))err.push(motif+' : ouverture de l’invitation');
  const ouvertures=new Set([...Object.values(d.sujets||{}).flatMap(s=>[s.ouverture,...Object.values(s.courrier||{})]),...Object.values(d.invitations||{}).map(x=>x?.moment)]);
- if(parPhrase){for(const g of degres)liste(d.fin_limite?.[g],'fin_limite.'+g);liste(d.rupture_calme,'rupture_calme');}
+ if(parPhrase){for(const g of degres)liste(d.fin_limite?.[g],'fin_limite.'+g);liste(d.rupture_calme,'rupture_calme');liste(d.fin_mitigee,'fin_mitigee');}
  for(const [id,m] of Object.entries(d.moments||{})){
   if(!parPhrase||ouvertures.has(id))liste(m.dit,id);
   if(!m.final&&(!Array.isArray(m.choix)||m.choix.length<2))err.push(id+' : moins de 2 phrases');

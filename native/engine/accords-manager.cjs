@@ -8,9 +8,9 @@
 
 // Conférence de presse (dist/press-question-bank.js) : questions au manager et ses réponses.
 const PRESSE = [
-  'Quelle concession es-tu prêt[|e] à faire pour réunir le vestiaire ?',
-  'Quelle promesse publique es-tu certain[|e] de pouvoir tenir ?',
-  'Quel message du vestiaire t’a convaincu[|e] que le groupe était prêt ?',
+  'Quelle concession êtes-vous prêt[|e] à faire pour réunir le vestiaire ?',
+  'Quelle promesse publique êtes-vous certain[|e] de pouvoir tenir ?',
+  'Quel message du vestiaire vous a convaincu[|e] que le groupe était prêt ?',
   'Une option tactique que les joueurs maîtrisent à fond ; nous la gardons pour nous, et je suis très serein[|e] là-dessus.',
   'Leur vitesse de ballon ; nous avons adapté nos plaquages et notre alignement, et je suis confiant[|e] sur notre réponse.',
   'Je veux de l’ambition et des moyens à la hauteur. Si le club veut grandir, je suis prêt[|e] à l’y aider.',
