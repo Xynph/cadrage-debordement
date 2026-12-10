@@ -42,6 +42,7 @@ var _page_fiche: Control
 func _ready() -> void:
 	name = "ContextualConversation"
 	app = director.app
+<<<<<<< HEAD
 	# Le fil (10/12/2026) : plus de décor 3D derrière un entretien. Cet écran ne reste que le repli d'une invitation que le fil
 	# ne peut pas tenir (réunion sans capitaine, ancienne partie) : un simple fond sombre.
 	var fond := ColorRect.new()
@@ -50,6 +51,10 @@ func _ready() -> void:
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fond)
 	S.full(fond)
+=======
+	var active: Dictionary = app.model.get("clubLife", {}).get("sceneInvitations", {}).get("active", {})
+	S.room(self, "locker" if active.get("kind") == "team_meeting" else "office", app.model.get("club", {}), "", true)
+>>>>>>> origin/claude/sans-decor-3d-1012
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
 func _on_viewport_resized() -> void:

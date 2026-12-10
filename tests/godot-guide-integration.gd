@@ -263,13 +263,9 @@ func run() -> void:
 	if has_coach:
 		check(is_instance_valid(app.coach), "Une instance native de coach")
 		var portrait: TextureRect = app.coach.portrait
-		var uses_3d := ResourceLoader.exists("res://guide/assets/gabi.glb", "PackedScene")
-		guide_width_limit = 700.0 if uses_3d else 500.0
-		if uses_3d:
-			check(portrait.texture is ViewportTexture and portrait.find_child("AnimationPlayer", true, false) != null,
-				"Portrait 3D réellement chargé et animé")
-		else:
-			check(portrait.texture is AtlasTexture and portrait.texture.atlas != null, "Atlas original réellement chargé")
+		guide_width_limit = 700.0
+		check(portrait.texture is AtlasTexture and portrait.texture.atlas != null and portrait.find_child("*", true, false) == null,
+			"Gabi est une image, sans scène 3D")
 		app.coach.speech.set_muted(true)
 		for resolution in tailles_creation():
 			root.size = resolution

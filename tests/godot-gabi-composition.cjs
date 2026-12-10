@@ -9,7 +9,7 @@ const { test } = require('node:test');
 
 const godot = process.env.CD_GODOT_EXE || process.env.CD_GODOT_EXECUTABLE;
 
-test('Gabi : réaction de composition silencieuse et respect de la parole', {
+test('Gabi : image fixe, pose selon la page et le moment', {
   skip: !godot && 'SDK Godot requis pour la réception du portrait',
 }, () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-gabi-composition-'));

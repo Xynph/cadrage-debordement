@@ -123,7 +123,7 @@ func local_voice_cases() -> void:
 	guide.speech.speak(exact)
 	var deadline := Time.get_ticks_msec() + 3000
 	while ends.is_empty() and Time.get_ticks_msec() < deadline: await process_frame
-	check(starts.size() == 1 and ends == starts and not guide.portrait.speaking, "Lecture WAV réelle et signaux début/fin identiques")
+	check(starts.size() == 1 and ends == starts and not guide.speech.speaking, "Lecture WAV réelle et signaux début/fin identiques")
 	guide.speech.speak(exact); guide.speech.stop()
 	check(not guide.speech.speaking and not guide.speech.player.playing, "Arrêter coupe le lecteur local")
 	guide.speech.set_muted(true); var count := spoken.size(); guide.speech.speak(exact)
@@ -147,16 +147,16 @@ func tts_real() -> void:
 	var until := Time.get_ticks_msec() + 12000
 	while ends.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	check(starts.size() == 1 and ends.size() == 1 and starts[0] == ends[0], "Signaux TTS système réels : début puis fin du même identifiant")
-	check(not guide.portrait.speaking, "Animation arrêtée après la vraie fin TTS")
+	check(not guide.speech.speaking, "Parole terminée après la vraie fin TTS")
 	check(spoken.back() == "Bonjour.", "Réécouter lit exactement la bulle")
 	print("TTS RÉEL : ", starts.size(), " début ; ", ends.size(), " fin ; voix ", guide.speech.voice_id)
 	guide.bubble.text = "Cette phrase de réception doit être interrompue immédiatement par votre commande. ".repeat(4)
 	await press("GuideReplay")
 	until = Time.get_ticks_msec() + 5000
 	while not guide.speech.speaking and Time.get_ticks_msec() < until: await process_frame
-	check(guide.speech.speaking and guide.portrait.speaking, "Vrai début vocal anime le portrait")
+	check(guide.speech.speaking, "Vrai début vocal")
 	await press("GuideStop")
-	check(not guide.speech.speaking and not guide.portrait.speaking, "Arrêter coupe parole et animation")
+	check(not guide.speech.speaking, "Arrêter coupe la parole")
 	guide.bubble.text = saved_text
 func error_label(node: Node) -> Label:
 	if node is Label and node.is_visible_in_tree() and not guide.profile.last_error.is_empty() and node.text.contains(guide.profile.last_error): return node
@@ -304,18 +304,13 @@ func run() -> void:
 	await press("GuideMute"); check(guide.profile.data.muted and not guide.speech.speaking, "Muet arrête immédiatement")
 	await press("GuideMute")
 	await press("GuideOptions")
-	var image := Image.load_from_file(ProjectSettings.globalize_path("res://guide/assets/coach-poses.png"))
-	check(image.get_size() == Vector2i(1254,1254) and guide.portrait.frame_texture.region.size == Vector2(313.5,313.5) and guide.portrait.material is ShaderMaterial, "Atlas original seize poses, cellules exactes et détourage matériel")
-	guide.speech.stop()
-	guide.portrait.set_articulation(-1.0) # Explicit cosmetic fallback, not a silent PCM clip.
-	guide.portrait.set_speaking(true)
+	var image := Image.load_from_file(ProjectSettings.globalize_path("res://guide/assets/coach-poses-detoure.png"))
+	check(image.get_size() == Vector2i(1254,1254) and image.detect_alpha() != Image.ALPHA_NONE and image.get_pixel(2, 2).a == 0.0 and guide.portrait.frame_texture.region.size.x == 313.5 and guide.portrait.material == null, "Planche détourée des seize poses : fond transparent, cellules exactes")
 	var first: Rect2 = guide.portrait.frame_texture.region
 	var portrait_position: Vector2 = guide.portrait.position
-	await create_timer(0.21).timeout
-	check(first != guide.portrait.frame_texture.region, "Cadence de secours : changement réel de frame atlas")
-	check(guide.portrait.position == portrait_position, "Portrait stable sans flottement")
-	guide.portrait.set_speaking(false)
-	check(guide.portrait.pose_index == guide.portrait._rest, "Fin de parole : pose repos")
+	await create_timer(0.6).timeout
+	check(first == guide.portrait.frame_texture.region and guide.portrait.position == portrait_position, "Gabi est une image fixe")
+	guide.speech.stop()
 	app.waiting = true; guide.refresh()
 	check(not guide.expanded and not guide.speech.speaking, "Commande en attente : aide réduite et parole arrêtée")
 	app.waiting = false

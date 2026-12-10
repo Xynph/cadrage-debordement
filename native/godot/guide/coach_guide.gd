@@ -70,8 +70,6 @@ func setup(application: Control, voice_enabled: bool = true) -> void:
 	speech = Speech.new(); add_child(speech)
 	speech.setup(profile.data.voice, profile.data.rate, profile.data.muted, _voice_enabled)
 	_build()
-	speech.speaking_changed.connect(portrait.set_speaking)
-	speech.articulation_changed.connect(portrait.set_articulation)
 	speech.status_changed.connect(_status)
 	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -145,17 +143,11 @@ func _label(parent: Node, text: String, size: int = 13) -> Label:
 func _primary(button: Button, active: bool) -> void:
 	_habiller(button, active)
 
-func _make_portrait() -> TextureRect:
-	return Portrait.new()
-
 func _portrait_extent(short_layout: bool) -> Vector2:
 	return Vector2(104,104) if short_layout else Vector2(136,136)
 
 func _allows_automatic_speech() -> bool:
 	return true
-
-func _request_portrait_gesture(_opening: bool) -> void:
-	pass
 
 func _build() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -186,7 +178,7 @@ func _build() -> void:
 	var fermer := _button(top, "×", "GuideClose", close)
 	fermer.tooltip_text = "Réduire Gabi"; fermer.custom_minimum_size.x = 36
 	_body = Control.new(); _body.custom_minimum_size = Vector2(492, 150); _body.mouse_filter = Control.MOUSE_FILTER_IGNORE; _expanded.add_child(_body)
-	portrait = _make_portrait(); portrait.position = Vector2(356, 16); portrait.size = Vector2(136,136); _body.add_child(portrait)
+	portrait = Portrait.new(); portrait.position = Vector2(356, 16); portrait.size = Vector2(136,136); _body.add_child(portrait)
 	_balloon = Balloon.new(); _balloon.speaker = portrait; _balloon.size = Vector2(354,132); _body.add_child(_balloon)
 	var scroll := ScrollContainer.new(); scroll.name = "GuideTextScroll"
 	scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -720,11 +712,9 @@ func open_help() -> void:
 
 func _open() -> void:
 	if _blocked(): return
-	var opening := not expanded
 	_deferred_context.clear(); _status()
 	profile.data.enabled = true; visible = true; expanded = true
 	_show_page(true); _layout(); _save()
-	if expanded: _request_portrait_gesture(opening)
 
 func toggle() -> void:
 	if expanded: close()
@@ -761,9 +751,8 @@ func _show_page(force: bool, request_speech: bool = true) -> void:
 	var key := mode + ":" + id + ":" + str(fragment_index) + ":" + route
 	current_id = id
 	_title.text = "GABI · " + page[1]
-	# Portrait 3D : le geste suit le moment de la bulle (catégorie et ton, voir gabi_moments.gd).
-	if portrait.has_method("set_moment"): portrait.set_moment(Moments.moment(id, fragment_id, app.model))
-	else: portrait.set_context(id)
+	# La pose de Gabi suit le moment de la bulle (catégorie, voir gabi_moments.gd).
+	portrait.set_moment(Moments.moment(id, fragment_id, app.model))
 	_progress.text = "%d/%d" % [fragment_index + 1, fragments.size()]
 	bubble.text = Content.accorder(app.model, str(fragments[fragment_index].text))
 	_previous.visible = mode != "context"; _next.visible = true
@@ -783,8 +772,6 @@ func _show_page(force: bool, request_speech: bool = true) -> void:
 		var scroll: ScrollContainer = find_child("GuideTextScroll", true, false); scroll.scroll_vertical = 0
 		if _allows_automatic_speech() and not Content.voix(bubble.text).is_empty(): speech.speak(Content.voix(bubble.text))
 		else: speech.stop()
-		# Sans voix (muet, mode texte, voix désactivée) : Gabi remue les lèvres à l'apparition de la bulle.
-		if speech._active < 0 and portrait.has_method("mime"): portrait.mime(bubble.text)
 
 func _step(direction: int, skip_page: bool = false) -> void:
 	if _blocked(): return
@@ -792,7 +779,6 @@ func _step(direction: int, skip_page: bool = false) -> void:
 	var fragments: Array = _fragments_aide(current_id)
 	if not skip_page and fragment_index + direction >= 0 and fragment_index + direction < fragments.size():
 		fragment_index += direction; _show_page(true)
-		_request_portrait_gesture(false)
 		return
 	if mode != "tour": close(); return
 	var index: int = Content.TOUR.find(profile.data.step)
@@ -802,7 +788,6 @@ func _step(direction: int, skip_page: bool = false) -> void:
 	fragment_index = Content.fragments(profile.data.step).size() - 1 if direction < 0 else 0
 	current_id = profile.data.step
 	_save(); _show_page(true)
-	_request_portrait_gesture(false)
 
 func _go() -> void:
 	if _blocked() or _navigate.disabled: return

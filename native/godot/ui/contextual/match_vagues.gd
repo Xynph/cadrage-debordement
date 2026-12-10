@@ -9,8 +9,7 @@ const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const S = preload("res://ui/contextual/skin.gd")
 const Fin = preload("res://ui/finisseurs_commun.gd")
-const PORTRAIT_GABI = preload("res://guide/assets/coach-poses.png")
-const MATTE = preload("res://guide/coach_matte.gdshader")
+const PORTRAIT_GABI = preload("res://guide/coach_portrait.gd")
 const PAL: Dictionary = MenuJoueur.PAL
 
 const NOM := "MatchVagues"
@@ -540,18 +539,8 @@ func _bulle_gabi(page: Control, i: int) -> void:
 	rond.custom_minimum_size = Vector2(cote, cote)
 	rond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(rond)
-	var portrait := TextureRect.new()
-	var image := AtlasTexture.new()
-	image.atlas = PORTRAIT_GABI
-	image.region = Rect2(0, 0, 313.5, 313.5)
-	image.filter_clip = true
-	portrait.texture = image
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var matte := ShaderMaterial.new()
-	matte.shader = MATTE
-	portrait.material = matte
+	var portrait := PORTRAIT_GABI.new()
+	portrait.framing = "visage"
 	rond.add_child(portrait)
 	var b := Button.new()
 	b.name = "MatchVaguesGabi"

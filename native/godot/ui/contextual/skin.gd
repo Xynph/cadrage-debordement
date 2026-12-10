@@ -1,7 +1,8 @@
 extends RefCounted
 # Contextual views only render career projections. They never compute outcomes.
 const G = preload("res://ui/carnet_skin.gd")
-const RoomFactory = preload("res://ui/contextual/rooms/room_factory.gd")
+const BanqueImages = preload("res://ui/banque_images.gd")
+const RoomIdentity = preload("res://ui/contextual/rooms/room_identity.gd")
 const Base = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 # Jetons de la charte (design/art/art-bible.md) : crème, gris-vert et doré sur panneaux noirs.
@@ -63,27 +64,82 @@ static func frame(parent: Control, padding: int = 20) -> VBoxContainer:
 	margin.add_child(column)
 	return column
 
-static func room(parent: Control, kind: String, club: Dictionary) -> Node3D:
-	var container := SubViewportContainer.new()
-	container.name = "ContextualRoomViewport"
-	container.stretch = true
-	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	full(container)
-	parent.add_child(container)
-	var viewport := SubViewport.new()
-	viewport.size = Vector2i(1280, 720)
-	viewport.own_world_3d = true
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	viewport.msaa_3d = Viewport.MSAA_2X
-	container.add_child(viewport)
-	var world := RoomFactory.build(kind, club)
-	if world != null: viewport.add_child(world)
+## Fond d'une scène plein écran (Léo, 10/12/2026 : « je veux plus de décor 3D nulle part ») : l'aplat de la charte, une
+## image de la banque aux couleurs du club quand elle le permet, et un voile. Les salles 3D (rooms/) restent dans le
+## dépôt, plus rien ne les construit dans le jeu.
+const FONDS := {"locker": "vestiaire-avant-match", "office": "fond-bureau", "medical": "fond-medical"}
+## Voile sur l'image de la causerie.
+const VOILE := 0.21
+## Infirmerie et entretien (Léo, 10/12/2026 : photos « beaucoup trop sombres ») : pas de voile, les ombres de la photo
+## sont relevées (gamma < 1, les lumières ne brûlent pas) et seuls les coins du haut s'assombrissent, derrière l'en-tête.
+const CLARTE := 0.68
+
+static func room(parent: Control, kind: String, club: Dictionary, image: String = "", eclaircie: bool = false) -> TextureRect:
+	var fond := ColorRect.new()
+	fond.name = "ContextualRoomBackdrop"
+	fond.color = Charte.FOND
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	full(fond)
+	parent.add_child(fond)
+	var id := image if BanqueImages.existe(image) else str(FONDS.get(kind, "fond-bureau"))
+	var photo := TextureRect.new()
+	photo.name = "ContextualRoomPhoto"
+	photo.texture = BanqueImages.texture(id)
+	photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	photo.set_meta("banque_image", id)
+	var identite := Base.identity(club).duplicate()
+	if not identite.has("color") and club.has("color"): identite["color"] = club.color
+	BanqueImages.recolorer(photo, id, RoomIdentity.primary(identite), RoomIdentity.secondary(identite))
+	full(photo)
+	parent.add_child(photo)
+	if eclaircie:
+		_eclaircir(photo)
+		parent.add_child(_voile_entete())
+		return photo
 	var shade := ColorRect.new()
-	shade.color = Color(Charte.NUIT, 0.21)
+	shade.color = Color(Charte.NUIT, VOILE)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	full(shade)
 	parent.add_child(shade)
-	return world
+	return photo
+
+static func _eclaircir(photo: TextureRect) -> void:
+	var materiau := photo.material as ShaderMaterial
+	if materiau == null:
+		materiau = ShaderMaterial.new()
+		materiau.shader = preload("res://shaders/eclaircir_photo.gdshader")
+		photo.material = materiau
+	materiau.set_shader_parameter("clarte", CLARTE)
+
+## Ombre douce dans les deux coins du haut, seuls endroits où un texte est posé sur la photo (titre à gauche, nom du
+## médecin à droite, devant une fenêtre claire). Le reste de la photo n'est pas assombri.
+static func _voile_entete() -> Control:
+	var voile := Control.new()
+	voile.name = "ContextualRoomHeaderShade"
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	full(voile)
+	for coin: float in [0.0, 1.0]:
+		var degrade := Gradient.new()
+		degrade.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
+		degrade.colors = PackedColorArray([Color(Charte.NUIT, 0.9), Color(Charte.NUIT, 0.76), Color(Charte.NUIT, 0.0)])
+		var texture := GradientTexture2D.new()
+		texture.gradient = degrade
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(coin, 0)
+		texture.fill_to = Vector2(1.0 - coin, 0)
+		texture.width = 256
+		texture.height = 256
+		var ombre := TextureRect.new()
+		ombre.texture = texture
+		ombre.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ombre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ombre.anchor_left = 0.0 if coin == 0.0 else 0.62
+		ombre.anchor_right = 0.48 if coin == 0.0 else 1.0
+		ombre.anchor_bottom = 0.27
+		voile.add_child(ombre)
+	return voile
 
 static func person(model: Dictionary, id: Variant) -> Dictionary:
 	for player: Dictionary in model.get("squad", []):

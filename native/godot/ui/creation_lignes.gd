@@ -1137,9 +1137,7 @@ static func _bloc_gabi(app: Control, parent: Node, start: String) -> void:
 	medaillon.custom_minimum_size = Vector2(C.px(64), C.px(64))
 	medaillon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.add_child(_centrer(medaillon))
-	var visage = load("res://guide/coach_portrait.gd").new()
-	medaillon.disc.add_child(visage)
-	visage.set_context("territoire")
+	medaillon.disc.add_child(load("res://guide/coach_portrait.gd").new())
 	var bulle_gabi := bulle(mot_gabi(start), "CreationGabiSpeech", 18)
 	r.add_child(bulle_gabi)
 	r.add_theme_constant_override("separation", C.px(10))

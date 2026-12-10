@@ -115,8 +115,8 @@ func run() -> void:
 	check(director.overlay.get_global_rect().size == host.size, "overlay covers full viewport")
 	var photos := director.view.find_children("ParticipantPortrait", "TextureRect", true, false)
 	check(photos.size() == 23, "all 23 actual projected participants have portraits")
-	var viewport := director.view.find_child("ContextualRoomViewport", true, false)
-	check(viewport is SubViewportContainer and viewport.stretch and viewport.get_child(0).own_world_3d, "native full viewport room")
+	var fond := director.view.find_child("ContextualRoomPhoto", true, false)
+	check(fond is TextureRect and fond.texture != null and director.view.find_children("*", "SubViewportContainer", true, false).is_empty(), "locker photograph, no 3D room")
 	var cartes: Array = Causerie.joueurs(director.view)
 	check(cartes.size() == 23 and cartes.all(func(c: Node) -> bool: return not str(c.get_meta("position", "")).is_empty()), "each actual participant carries his position")
 	for card: Node in cartes:

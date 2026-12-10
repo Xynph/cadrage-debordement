@@ -750,9 +750,7 @@ static func _gabi(app: Control, more: VBoxContainer, ctx: Dictionary) -> void:
 	medal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(medal)
-	var face := PORTRAIT.new() as TextureRect
-	medal.disc.add_child(face)
-	face.set_context("territoire")
+	medal.disc.add_child(PORTRAIT.new())
 	# Conseil de Gabi en bulle de BD courte, pointe vers son médaillon.
 	row.add_child(load("res://ui/creation_lignes.gd").bulle(conseil_gabi(ctx), "CreationGabiAdviceText", 18))
 
@@ -785,10 +783,9 @@ class Medaillon extends Control:
 		disc.size = size - Vector2(gap, gap) * 2.0
 		disc.queue_redraw()
 		if disc.get_child_count() > 0:
-			var face := disc.get_child(0) as Control
-			var zoomed := disc.size * 1.45
-			face.size = zoomed
-			face.position = disc.size / 2.0 - Vector2(.52, .42) * zoomed
+			var face := disc.get_child(0) as PORTRAIT
+			face.framing = "medaillon"
+			face.size = disc.size
 		queue_redraw()
 	func _draw() -> void:
 		var center := size / 2.0

@@ -8,7 +8,7 @@ signal plus_tard
 
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
-const GabiPortrait = preload("res://guide/coach_portrait_3d.gd")
+const GabiPortrait = preload("res://guide/coach_portrait.gd")
 
 const PAROLES := {
 	"conseil": "Salut coach !\nViens voir ce que le conseil attend de toi.",
@@ -31,20 +31,11 @@ var _non: Button
 var _points: Array = []
 var _index := 0
 
-func installer(source: TextureRect) -> void:
+func installer() -> void:
 	name = "GabiScene"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if source is GabiPortrait:
-		var vivant := GabiPortrait.new()
-		vivant.model = (source as GabiPortrait).model
-		vivant.framing = "scene"
-		_gabi = vivant
-	else:
-		_gabi = TextureRect.new()
-		_gabi.texture = source.texture if source != null else null
+	_gabi = GabiPortrait.new()
 	_gabi.name = "GabiSceneFigure"
-	_gabi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_gabi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(_gabi)
 	_boite = Control.new()
 	_boite.name = "GabiSceneBulle"
@@ -107,7 +98,9 @@ func disposer(cle: String, cible: Rect2, bord_gauche: float, etats: Array) -> bo
 		if fh < 300.0 * s: continue
 		var fw := fh * .76
 		for miroir: bool in [false, true]:
-			var f := Rect2(size.x - 50.0 * s - fw if miroir else bord_gauche + 40.0 * s, bas - fh, fw, fh)
+			# Gabi est posé sur son bas : l'image a la largeur de la place et sa propre hauteur.
+			var haut := fw * GabiPortrait.BAS / GabiPortrait.CASE
+			var f := Rect2(size.x - 50.0 * s - fw if miroir else bord_gauche + 40.0 * s, bas - haut, fw, haut)
 			var y := maxf(20.0 * s, bas - minf(200.0 * s, fh * .35) - bh)
 			var b := Rect2(f.position.x - 56.0 * s - bw if miroir else f.end.x + 56.0 * s, y, bw, bh)
 			if f.intersects(trou) or b.intersects(trou) or not ecran.encloses(b) or not ecran.grow(1).encloses(f): continue
@@ -118,11 +111,10 @@ func disposer(cle: String, cible: Rect2, bord_gauche: float, etats: Array) -> bo
 		if bulle.size.x > 0.0: break
 	visible = bulle.size.x > 0.0
 	if not visible: return false
-	# Reposé ici : une fois dans l'arbre, le portrait vivant se met seul en « laisse passer », et le clic atteindrait l'écran.
+	# Le portrait « laisse passer » par défaut : ici il arrête le clic, qui sinon atteindrait l'écran.
 	_gabi.mouse_filter = Control.MOUSE_FILTER_STOP
 	_gabi.position = figure.position
 	_gabi.size = figure.size
-	if _gabi is GabiPortrait: (_gabi as GabiPortrait).set_render_size(Vector2i(roundi(figure.size.x * 1.25), roundi(figure.size.y * 1.25)))
 	_boite.position = bulle.position
 	_boite.size = bulle.size
 	_texte.position = Vector2(marge, 34.0 * s)

@@ -12,7 +12,7 @@ const Preferences = preload("res://ui/preferences_dialog.gd")
 const Raccourcis = preload("res://ui/raccourcis_clavier.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PremiersPasGuide = preload("res://guide/gabi_premiers_pas.gd")
-const GabiPortrait = preload("res://guide/coach_portrait_3d.gd")
+const GabiPortrait = preload("res://guide/coach_portrait.gd")
 const Match3D = preload("res://match_3d.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 const Pays = preload("res://ui/creation_options/leagues.gd")
@@ -657,23 +657,11 @@ static func _gabi(parent: Node, app: Control) -> void:
 		rond.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 		rond.add_theme_stylebox_override("panel", _pastille(Charte.VERT_FRANC, 0))
 		bloc.add_child(rond)
-		var visage: TextureRect
-		if coach.portrait is GabiPortrait:
-			visage = GabiPortrait.new()
-			visage.model = coach.portrait.model
-			visage.framing = "medaillon"
-		else:
-			visage = TextureRect.new()
-			visage.texture = coach.portrait.texture
+		var visage := GabiPortrait.new()
 		visage.name = "ReglagesGabiVisage"
-		visage.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		visage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visage.framing = "medaillon"
 		rond.add_child(visage)
 		visage.size = Vector2(cote, cote)
-		if visage is GabiPortrait:
-			visage.set_render_size(Vector2i(roundi(cote * 1.5), roundi(cote * 1.5)))
-			visage.set_reduced_motion(is_instance_valid(app.user_preferences) and bool(app.user_preferences.data.get("reduced_motion", false)))
 	var colonne := C.v(8)
 	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
 	bloc.add_child(colonne)

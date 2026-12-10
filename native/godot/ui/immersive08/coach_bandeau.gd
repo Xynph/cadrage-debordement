@@ -28,7 +28,6 @@ func installer_bandeau(zone: Control) -> void:
 	_visage = Medaillon.new()
 	_visage.ovale = _bandeau_compact
 	zone.add_child(_visage)
-	_visage.afficher(portrait)
 	if _bandeau_compact:
 		zone.accessibility_name = "Gabi, ton adjoint · F1"
 		zone.tooltip_text = "Gabi, ton adjoint · clic : son avis sur cet écran · F1 : l'aide"
@@ -103,8 +102,6 @@ func _disposer_bandeau() -> void:
 		_visage.size = s
 		_visage.ajuster()
 		_style_pastille()
-		if not _bandeau_masque and portrait is GabiPortrait and portrait.framing == "visage":
-			portrait.set_render_size(Vector2i(roundi(s.x * _bandeau.get_global_transform_with_canvas().get_scale().x * 2.0), roundi(h * _bandeau.get_global_transform_with_canvas().get_scale().y * 2.0)))
 		return
 	var d := roundf(h * 0.97)
 	_visage.position = Vector2(0, (h - d) / 2.0)
@@ -131,10 +128,7 @@ func _disposer_bandeau() -> void:
 	_fil_marge = roundf(maxf(4.0, h * 0.12))
 	_fil_fondu_gauche.position = Vector2.ZERO
 	_fil_fondu_gauche.size = Vector2(h * 0.4, line_h)
-	# Rendu net : deux fois les pixels physiques du disque, ni plus ni moins.
-	var physical := d * _bandeau.get_global_transform_with_canvas().get_scale().y
 	if _bandeau_masque: return
-	if portrait is GabiPortrait and portrait.framing == "visage": portrait.set_render_size(Vector2i.ONE * roundi(physical * 2.0))
 	_fil_regle(true)
 
 func _entree_bandeau(event: InputEvent) -> void:
