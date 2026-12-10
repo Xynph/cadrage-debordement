@@ -28,4 +28,10 @@ cd_feuille_harnais() {
     tests/godot-delegue-composition.cjs|tests/godot-premiere-heure.cjs|tests/godot-doublon-ecran.cjs) export CD_HARNAIS_FEUILLE_HISTORIQUE=0 ;;
     *) export CD_HARNAIS_FEUILLE_HISTORIQUE=1 ;;
   esac
+  # Règle du courrier (10/12/2026) : on n'avance pas avec du courrier non lu ou à trancher. Les suites écrites avant la
+  # règle le tiennent pour lu et tranché (ui/regle_courrier.gd) ; la suite de la règle y reçoit 0.
+  case "$1" in
+    tests/godot-regle-courrier.cjs) export CD_HARNAIS_COURRIER_LU=0 ;;
+    *) export CD_HARNAIS_COURRIER_LU=1 ;;
+  esac
 }

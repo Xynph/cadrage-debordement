@@ -5,6 +5,7 @@ extends Node
 #   Échap : referme la fiche ouverte (sinon le menu de la carrière, déjà géré)      Ctrl+F : accès rapide (Ctrl+K)
 # Jamais actif : champ de saisie ayant le focus, fenêtre ou dialogue ouvert, réunion ou match en cours, intro.
 # Les autres raccourcis (Ctrl+S, Ctrl+J, Ctrl+K, F1, Alt+←/→) restent dans navigation_controller.gd.
+const RegleCourrier = preload("res://ui/regle_courrier.gd")
 const NOM := "RaccourcisClavier"
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
@@ -55,8 +56,9 @@ func _ajouter_indice(bouton: Button) -> void:
 	for indice: String in INDICES: texte = texte.trim_suffix(indice)
 	bouton.tooltip_text = texte + INDICES[0]
 
-## Passe avant les contrôles uniquement quand Espace tombe sur « Continuer » lui-même, resté ciblé après un clic : il doit alors ouvrir le courrier non lu.
-## Tout autre contrôle (bouton, liste, arbre, dialogue) reçoit Espace d'abord ; le gestionnaire ne voit la touche que par `_unhandled_key_input`.
+## Passe avant les contrôles quand Espace tombe sur « Continuer » lui-même, resté ciblé après un clic, ou sur un bouton
+## ciblé à la souris alors que du courrier attend. Sinon le contrôle reçoit Espace d'abord ; le gestionnaire ne voit la
+## touche que par `_unhandled_key_input`.
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed: _focus_clavier = false
 	var touche := _touche(event)
@@ -75,7 +77,18 @@ func _input(event: InputEvent) -> void:
 		return
 	if _focus_clavier or not _est_continuer(touche) or not is_instance_valid(app): return
 	var focus := app.get_viewport().gui_get_focus_owner()
-	if focus != null and focus == app.get("primary_button") and _continuer(): get_viewport().set_input_as_handled()
+	if focus != null and focus == app.get("primary_button"):
+		if _continuer(): get_viewport().set_input_as_handled()
+	# Courrier à lire ou à trancher (ui/regle_courrier.gd) : Espace y va aussi quand un clic a laissé le focus sur une
+	# ligne de la boîte ou un autre bouton. Au clavier (Tab, flèches), le contrôle ciblé garde Espace.
+	elif focus is BaseButton and _courrier_attend() and actif():
+		var bouton: Button = app.primary_button
+		if is_instance_valid(bouton) and not bouton.disabled and bouton.is_visible_in_tree():
+			get_viewport().set_input_as_handled()
+			bouton.pressed.emit()
+
+func _courrier_attend() -> bool:
+	return RegleCourrier.compte(app) > 0 or (not app.model.is_empty() and not RegleCourrier.decisions(app.model).is_empty())
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var touche := _touche(event)
