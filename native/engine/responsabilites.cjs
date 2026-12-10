@@ -216,7 +216,10 @@ function factory(){
   if(deja.length>=PRETS_PAR_SAISON)return;
   const qui=acteur('prets'),titulaires=feuille(s),ordre=['elite','accession','nationale'];
   const accueils=s.clubs.filter(c=>c.id!==s.club&&domaine.REGLES.destinations.includes(domaine.division(s,c.id)));
+  // Une offre en attente reste à trancher ; vendu, pré-contrat, appelé du centre : mêmes refus qu’à la vente.
+  const attendus=new Set((s.economy.offers||[]).filter(o=>o.expires>=s.economy.week).map(o=>o.playerId));
   for(const p of parNiveau(s.clubs[s.club].players).reverse()){
+   if(attendus.has(p.id)||venteRaisonListe(p))continue;
    if(!(p.age<=23)||titulaires.has(p.id)||s.economy.listings[p.id]||rang(s,p)<2||!domaine.eligible(s,st,p)||venteGarde(p))continue;
    // Titulaire seulement : c'est la plus petite part de salaire gardée.
    const ouverts=accueils.filter(c=>{const x=domaine.destination(s,st,p,c,jour);return !x.blocage&&x.temps==='titulaire';})
