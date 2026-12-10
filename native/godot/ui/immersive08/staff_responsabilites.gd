@@ -230,7 +230,7 @@ static func _visage(app: Control, parent: Control, zone: Rect2, p: Dictionary) -
 		disque.couleur = Charte.MORAL
 		parent.add_child(disque)
 		D.place(disque, zone)
-		Delegue.visage_gabi(app, disque, float(C.px(zone.size.x)))
+		Delegue._visage_gabi(disque.fond, float(C.px(zone.size.x)))
 		return
 	var fiche := p.duplicate(true)
 	fiche.portraitRole = "staff"
