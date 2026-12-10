@@ -624,7 +624,11 @@ function factory() {
     president(F, t) {
       if (F.dow !== 0 || !(F.s.round >= 3)) return [];
       const c = Math.round(F.s.trust ?? 50), band = c >= 70 ? 'haute' : c >= 45 ? 'moyenne' : 'basse';
-      return [{ key: F.d, vars: { confiance: c, niveau: { haute: 'solide', moyenne: 'réelle mais conditionnelle', basse: 'entamée' }[band], message: [pick(t.variantes?.[band], F.d), ancienCourrier() ? '' : objectifConseil(F)].filter(Boolean).join(' ') } }];
+      // Le mot du président suit aussi les derniers résultats : pas de félicitations après deux défaites de suite, pas de
+      // reproche sur la régularité après deux victoires.
+      const fin = F.outcome ? F.season.slice(-2).map(F.outcome).join('') : '';
+      const serie = fin === 'DD' && band !== 'basse' ? t.variantes?.serie_noire : fin === 'VV' && band !== 'haute' ? t.variantes?.releve : null;
+      return [{ key: F.d, vars: { confiance: c, niveau: { haute: 'solide', moyenne: 'réelle mais conditionnelle', basse: 'entamée' }[band], message: [pick(serie || t.variantes?.[band], F.d), ancienCourrier() ? '' : objectifConseil(F)].filter(Boolean).join(' ') } }];
     },
     // Décision de l'A2R (a2r.cjs) : un courrier par audition, du type qui correspond au niveau décidé.
     a2r(F, t) {
