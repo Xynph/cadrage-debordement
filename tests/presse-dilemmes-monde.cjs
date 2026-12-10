@@ -98,10 +98,13 @@ before(() => {
 after(() => { if (racine) fs.rmSync(racine, { recursive: true, force: true }); });
 
 const conferenceOuverte = model => model.clubLife?.press?.conference?.available === true;
+// Jour d'amical (lot 4) : « Continuer » le refuse, « Jour suivant » le laisse au staff.
+const passerAmical = (jeu, model) => model.next?.competitionId === 'amical' && model.meta.calendarCadence?.matchReady
+  ? jeu.regler(jeu.call('advance_day', { fromDate: model.meta.calendarToday })) : model;
 // Avance (décisions de reprise et rendez-vous hors presse réglés) jusqu'à la conférence d'arrivée : lundi de la semaine du 1er match.
 function jusquALArrivee(jeu, model, garde = 40) {
   for (let i = 0; i < garde; i++) {
-    model = jeu.reglerSaufPresse(model);
+    model = passerAmical(jeu, jeu.reglerSaufPresse(model));
     if (conferenceOuverte(model)) return model;
     model = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'aucun', ignorer: FACULTATIFS } });
   }

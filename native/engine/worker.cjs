@@ -2239,7 +2239,7 @@ function createBridge(options={}){
   var horlogeCourante=null; // var : lue par horodater (projectKnowledge) même pendant l'initialisation du pont.
   const coupDEnvoiDuJour=date=>{
    if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
-   try{return run(`(()=>{const s=typeof S==='undefined'?null:S;if(!s?.worldMode)return null;const f=(s.worldMode.fixtures||[]).find(f=>f.date==='${date}'&&(f.homeId===s.club||f.awayId===s.club));if(!f)return null;return nativeWorldSchedule(f,CDWorldCareer.edition(s).registry).kickoffLocal||null})()`);}catch{return null;}
+   try{return run(`(()=>{const s=typeof S==='undefined'?null:S;if(!s?.worldMode)return null;const f=(s.worldMode.fixtures||[]).find(f=>f.date==='${date}'&&(f.homeId===s.club||f.awayId===s.club))??(typeof CDReprise!=='undefined'?[CDReprise.rencontre(s)].find(a=>a?.date==='${date}'):null);if(!f)return null;return nativeWorldSchedule(f,CDWorldCareer.edition(s).registry).kickoffLocal||null})()`);}catch{return null;}
   };
   // Fenêtre Traitement : courriers du club arrivés depuis le début de l'avance, lus dans S sans projection, sans
   // écriture ni tirage (club-mail.cjs recus), chacun avec son heure (horloge.cjs). Ni dans S ni au journal.
