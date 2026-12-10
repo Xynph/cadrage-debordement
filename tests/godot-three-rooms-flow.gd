@@ -558,15 +558,11 @@ func room_check(kind: String, resolution: Vector2i) -> void:
 		check(director.view.find_children("*", "SubViewport", true, false).is_empty(), "No 3D room behind the press conference")
 		no_global_modal()
 		return
-	var container: SubViewportContainer = director.view.find_child("ContextualRoomViewport", true, false)
-	check(container != null and container.stretch, "Meeting renders an actual native room viewport")
-	if container != null:
-		check(container.get_global_rect().position.distance_to(Vector2.ZERO) < 1.0 and container.size.distance_to(Vector2(resolution)) < 1.0, "3D room covers the full client area")
-		var viewport: SubViewport = container.get_child(0)
-		check(viewport.size == resolution and viewport.get_child_count() > 0, "3D pixels and geometry follow actual client resolution")
-		var room: Node3D = viewport.get_child(0)
-		check(room != null and room.get_child_count() > 10, "Room is actual native geometry, not a still image")
-		check(room.get("club").get("name", "") == app.model.club.get("presentation", {}).get("name", app.model.club.get("name", "")), "Physical room resolves the current club identity")
+	# Point médical : image de l'infirmerie, plein cadre, sans salle 3D (Léo, 10/12/2026).
+	var fond: TextureRect = director.view.find_child("ContextualRoomPhoto", true, false)
+	check(fond != null and fond.texture != null and str(fond.get_meta("banque_image", "")) == "fond-medical", "Medical meeting stands on the infirmary picture")
+	if fond != null: check(fond.get_global_rect().position.distance_to(Vector2.ZERO) < 1.0 and fond.size.distance_to(Vector2(resolution)) < 1.0, "Infirmary picture covers the full client area")
+	check(director.view.find_children("*", "SubViewport", true, false).is_empty(), "No 3D room behind the medical meeting")
 	no_global_modal()
 
 func assert_visible_action(name: String) -> void:

@@ -1,7 +1,8 @@
 extends RefCounted
 # Contextual views only render career projections. They never compute outcomes.
 const G = preload("res://ui/carnet_skin.gd")
-const RoomFactory = preload("res://ui/contextual/rooms/room_factory.gd")
+const BanqueImages = preload("res://ui/banque_images.gd")
+const RoomIdentity = preload("res://ui/contextual/rooms/room_identity.gd")
 const Base = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 # Jetons de la charte (design/art/art-bible.md) : crème, gris-vert et doré sur panneaux noirs.
@@ -63,27 +64,39 @@ static func frame(parent: Control, padding: int = 20) -> VBoxContainer:
 	margin.add_child(column)
 	return column
 
-static func room(parent: Control, kind: String, club: Dictionary) -> Node3D:
-	var container := SubViewportContainer.new()
-	container.name = "ContextualRoomViewport"
-	container.stretch = true
-	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	full(container)
-	parent.add_child(container)
-	var viewport := SubViewport.new()
-	viewport.size = Vector2i(1280, 720)
-	viewport.own_world_3d = true
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	viewport.msaa_3d = Viewport.MSAA_2X
-	container.add_child(viewport)
-	var world := RoomFactory.build(kind, club)
-	if world != null: viewport.add_child(world)
+## Fond d'une scène plein écran (Léo, 10/12/2026 : « je veux plus de décor 3D nulle part ») : l'aplat de la charte, une
+## image de la banque aux couleurs du club quand elle le permet, et un voile. Les salles 3D (rooms/) restent dans le
+## dépôt, plus rien ne les construit dans le jeu.
+const FONDS := {"locker": "vestiaire-avant-match", "office": "fond-bureau", "medical": "fond-medical"}
+## Voile sur l'image ; plus dense à l'infirmerie, dont la fenêtre claire passe derrière le nom du médecin.
+const VOILES := {"medical": 0.52}
+
+static func room(parent: Control, kind: String, club: Dictionary, image: String = "") -> TextureRect:
+	var fond := ColorRect.new()
+	fond.name = "ContextualRoomBackdrop"
+	fond.color = Charte.FOND
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	full(fond)
+	parent.add_child(fond)
+	var id := image if BanqueImages.existe(image) else str(FONDS.get(kind, "fond-bureau"))
+	var photo := TextureRect.new()
+	photo.name = "ContextualRoomPhoto"
+	photo.texture = BanqueImages.texture(id)
+	photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	photo.set_meta("banque_image", id)
+	var identite := Base.identity(club).duplicate()
+	if not identite.has("color") and club.has("color"): identite["color"] = club.color
+	BanqueImages.recolorer(photo, id, RoomIdentity.primary(identite), RoomIdentity.secondary(identite))
+	full(photo)
+	parent.add_child(photo)
 	var shade := ColorRect.new()
-	shade.color = Color(Charte.NUIT, 0.21)
+	shade.color = Color(Charte.NUIT, float(VOILES.get(kind, 0.21)))
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	full(shade)
 	parent.add_child(shade)
-	return world
+	return photo
 
 static func person(model: Dictionary, id: Variant) -> Dictionary:
 	for player: Dictionary in model.get("squad", []):
