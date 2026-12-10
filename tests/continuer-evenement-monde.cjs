@@ -228,6 +228,8 @@ test('Même graine : état et profil identiques à N « Jour suivant » successi
     dates.push([model.meta.calendarToday, model.meta.advanceUntilEvent.stop.kind]);
     for (let arret = 0; arret < 4; arret++) {
       model = A.regler(model);
+      // Arrêté un jour d'amical : « Jour suivant » le laisse au staff (parcours B fait de même).
+      if (model.meta.calendarCadence?.matchReady && model.next?.competitionId === 'amical') model = A.regler(A.call('advance_day', { fromDate: model.meta.calendarToday }));
       let r = avancerParTranche(model.meta.calendarToday);
       while (r.ok && !r.model) {
         partielles++;
