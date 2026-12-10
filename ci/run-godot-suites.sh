@@ -163,6 +163,7 @@ declare -A suite_limits=(
   # Joker médical et amicaux jouent aussi une carrière.
   [tests/godot-joker-medical.cjs]=900
   [tests/godot-amicaux-choix.cjs]=900
+  [tests/godot-amicaux-direct.cjs]=1200
   [tests/godot-phases.cjs]=600
 )
 # Suites INFORMATIVES : exécutées et journalisées, mais un échec n'empêche pas le job (avertissement + ligne

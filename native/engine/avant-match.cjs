@@ -28,7 +28,7 @@ function factory(){
  const matchs=(s,id,saison)=>(s.history||[]).filter(r=>valide(r)&&r.pair.includes(id)&&(saison===undefined||(r.season??s.season)===saison)).sort(ordre);
  function fixture(s){
   if(!s||!s.worldMode||s.live||s.worldMode.resultConfirmed||typeof CDWorldCareer==='undefined'||typeof CDWorldCareer.userFixture!=='function')return null;
-  try{const f=CDWorldCareer.userFixture(s);return f&&f.homeId!=null&&f.awayId!=null?f:null;}catch(e){return null;}
+  try{const f=CDWorldCareer.matchFixture(s);return f&&f.homeId!=null&&f.awayId!=null?f:null;}catch(e){return null;}
  }
  function forme(s,id){return matchs(s,id,s.season).slice(-5).map(r=>issue(r,id));}
  function totaux(s,id,saison){

@@ -7,6 +7,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 const BarreQuiMene = preload("res://ui/immersive08/barre_qui_mene.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const World = preload("res://ui/immersive08/world_archive.gd")
@@ -627,9 +628,9 @@ func _intitule(parent: Node, x: float, baseline: float, valeur: String, taille: 
 	label.name = "CardTitle"
 	return label
 
-## « 2e · 4 pts » ; vide tant que le classement n'est pas ouvert.
+## « 2e · 4 pts » ; vide tant que le classement n'est pas ouvert, et le jour d'un amical.
 func _classement_court(club: Dictionary) -> String:
-	if club.is_empty() or not P.standings_open(club) or P.rank_ordinal(club) == "—" or not _nombre(club.get("points")): return ""
+	if Amicaux.est(app.model.get("next")) or club.is_empty() or not P.standings_open(club) or P.rank_ordinal(club) == "—" or not _nombre(club.get("points")): return ""
 	return "%s · %d pt%s" % [P.rank_ordinal(club), int(club.points), "s" if absi(int(club.points)) > 1 else ""]
 
 func _position_courte() -> String:

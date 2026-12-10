@@ -46,11 +46,14 @@ const scenePresse = model => model.clubLife?.clubMeetings?.scene?.kind === 'pres
 const prudentes = conf => conf.questions.map(q => ({ questionId: q.id, answerId: q.answers.find(a => a.tone === 'cautious').id }));
 
 // Avance avec « Continuer » (décisions de reprise et rendez-vous hors presse réglés) jusqu'à l'ouverture de la
+// Jour d'amical (lot 4) : « Continuer » le refuse, « Jour suivant » le laisse au staff.
+const passerAmical = (jeu, model) => model.next?.competitionId === 'amical' && model.meta.calendarCadence?.matchReady
+  ? jeu.regler(jeu.call('advance_day', { fromDate: model.meta.calendarToday })) : model;
 // conférence d'arrivée : le lundi de la semaine du 1er match, jamais à la création de la carrière.
 function jusquALArrivee(jeu, model, garde = 40) {
   assert.equal(conferenceOuverte(model), false, 'pas de conférence à la création de la carrière');
   for (let i = 0; i < garde; i++) {
-    model = jeu.reglerSaufPresse(model);
+    model = passerAmical(jeu, jeu.reglerSaufPresse(model));
     if (conferenceOuverte(model)) return model;
     model = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'aucun', ignorer: FACULTATIFS } });
   }
@@ -85,7 +88,7 @@ function jusquAuResultat(jeu, model) {
 function jusquALaConference(jeu, model, garde = 40) {
   for (let i = 0; i < garde; i++) {
     if (conferenceOuverte(model)) return model;
-    model = jeu.regler(model);
+    model = passerAmical(jeu, jeu.regler(model));
     if (conferenceOuverte(model)) return model;
     model = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'importants', ignorer: FACULTATIFS } });
     if (model.meta.advanceUntilEvent?.stop?.kind === 'match') model = jouerSansRegler(jeu, model);
@@ -174,7 +177,7 @@ test('Plus de réglage « envoyer l’adjoint » : Continuer s’arrête sur cha
     assert.equal(model.clubLife.press.policy, undefined, 'plus de réglage « Conférences ordinaires »');
     let arretsPresse = 0, jours = 0, matchs = 0, apresMatchs = 0;
     for (let i = 0; i < 40 && matchs < 4; i++) {
-      model = jeu.regler(model);
+      model = passerAmical(jeu, jeu.regler(model));
       model = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'importants', ignorer: FACULTATIFS } });
       const a = model.meta.advanceUntilEvent;
       jours += a.days;

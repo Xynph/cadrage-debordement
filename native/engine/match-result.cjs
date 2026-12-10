@@ -2,6 +2,8 @@
 // Serialized into the career VM. Confirming a daily result keeps the live
 // evidence until the actual weekly close; historical weekly careers close now.
 module.exports=function nativeConfirmMatchResult(){
+ // Amical joué : sa propre clôture (reprise.cjs), jamais la journée officielle.
+ if(S.live?.worldContext?.competitionId==='amical'){CDReprise.clore(S);view='dashboard';return true;}
  if(S.franceCalendar!==undefined){
   S.franceCalendar=nativeFranceCalendar.confirm(S);view='dashboard';
  }else if(S.worldMode?.day!==undefined){

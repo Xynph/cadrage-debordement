@@ -595,7 +595,7 @@ function factory() {
   if (installe) return true; installe = true;
   if (typeof recordDevelopmentMatch === 'function') {
    const avant = recordDevelopmentMatch;
-   recordDevelopmentMatch = function(l) { const premier = !!l && !l.developmentRecorded, r = avant.apply(this, arguments); if (premier && l.developmentRecorded) primesMatch(l); return r; };
+   recordDevelopmentMatch = function(l) { const premier = !!l && !l.developmentRecorded, r = avant.apply(this, arguments); if (premier && l.developmentRecorded && l?.worldContext?.competitionId!=='amical') primesMatch(l); return r; };
    Object.assign(recordDevelopmentMatch, avant);
   }
   if (typeof trainWeek === 'function') {

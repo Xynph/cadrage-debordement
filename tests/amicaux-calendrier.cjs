@@ -40,7 +40,7 @@ test('Amicaux au calendrier : adversaire et date figés, score une fois joués, 
     assert.equal(JSON.stringify([model.calendar, model.next, model.figures.nextFixtureId]), officiel, 'calendrier officiel et prochain match inchangés');
     const avant = classements(model);
 
-    model = A.jusqua(jeu, model, '2026-08-01');
+    model = A.jusqua(jeu, model, '2026-08-02');
     const [premier] = A.lire(jeu, 'S.reprise.amicaux.matchs'), joue = model.amicaux[0];
     assert.equal(joue.played, true);
     assert.deepEqual(joue.score, premier.dom ? [premier.r.nous, premier.r.eux] : [premier.r.eux, premier.r.nous], 'score dans l’ordre domicile-extérieur');
@@ -49,7 +49,7 @@ test('Amicaux au calendrier : adversaire et date figés, score une fois joués, 
     assert.equal(model.calendar.some(f => f.competitionId === 'amical'), false, 'jamais dans le calendrier officiel');
 
     // Amical à l'extérieur : le score reste dans l'ordre domicile-extérieur.
-    model = A.jusqua(jeu, model, '2026-08-15');
+    model = A.jusqua(jeu, model, '2026-08-16');
     const second = A.lire(jeu, 'S.reprise.amicaux.matchs')[1];
     assert.equal(second.dom, false);
     assert.deepEqual(model.amicaux[1].score, [second.r.eux, second.r.nous]);

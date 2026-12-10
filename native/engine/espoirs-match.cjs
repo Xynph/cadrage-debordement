@@ -247,7 +247,7 @@ function factory(){
  const slotNumber=slot=>typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes.positionNumber(slot):slot+1;
  // Marqueur de prêt du club du joueur : identifiant de la rencontre pour laquelle le jeune est appelé (texte compact) ;
  // le jeune est rendu au centre dès que cette rencontre est passée. Les clubs de l'ordinateur posent simplement `true`.
- const ownFixtureId=s=>{try{return CDWorldCareer.userFixture(s)?.id??null;}catch(e){return null;}};
+ const ownFixtureId=s=>{try{return CDWorldCareer.matchFixture(s)?.id??null;}catch(e){return null;}};
  let inReturn=false;
  const callable=(s,p)=>clubMatchEligible(p)&&id(p.id)&&!p.espoirLoan&&p.age>=OWN_MIN_AGE;
  // Places restant vides après le travail du staff sur la feuille actuelle (copie : aucun effet de bord).

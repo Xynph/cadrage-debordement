@@ -89,7 +89,8 @@ test('Choisir ses adversaires amicaux : propositions, choix, Gabi, effets et jou
     assert.ok(bloc(jeu).matchs.every(m => m.choisi === undefined));
     const releve = vue(model).matches[0].proposals[1];
     model = jeu.regler(jeu.call('reprise_amical', { date: m1.date, adv: releve.adv }));
-    model = A.jusqua(jeu, model, '2026-08-01');
+    // Le jour même l'amical attend le manager : le lendemain, « Jour suivant » l'a laissé au staff.
+    model = A.jusqua(jeu, model, '2026-08-02');
     b = bloc(jeu);
     assert.ok(b.matchs[0].r && b.matchs[0].adv === releve.adv, 'l’adversaire choisi est joué');
     const nom = A.lire(jeu, `S.clubs[${releve.adv}].name`);
@@ -200,7 +201,7 @@ test('Après un amical joué : toute proposition affichée se choisit, jamais le
   try {
     const [m1, m2] = vue(model).matches, choisi = m1.proposals[2].adv;
     model = jeu.regler(jeu.call('reprise_amical', { date: m1.date, adv: choisi }));
-    model = A.jusqua(jeu, model, m1.date);
+    model = A.jusqua(jeu, model, new Date(Date.parse(m1.date) + 86400000).toISOString().slice(0, 10));
     assert.ok(bloc(jeu).matchs[0].r, 'premier amical joué');
     const bilan = vue(model).matches[0].report;
     assert.ok(bilan && Array.isArray(bilan.blesses) && Array.isArray(bilan.jeunes), 'compte rendu de l’amical joué');

@@ -130,7 +130,11 @@ func _affiche(model: Dictionary, next: Dictionary, data: Dictionary, nous: int) 
 	haut.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	haut.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	haut.clip_text = true
-	pile.add_child(haut)
+	if Amicaux.est(next):
+		haut.clip_text = false
+		haut.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		pile.add_child(CompetitionTag.rangee(haut, "amical", model, "MatchFixtureCompetition", M(26)))
+	else: pile.add_child(haut)
 	var clubs := [next.get("home", {}), next.get("away", {})]
 	var couleurs: Array[Color] = []
 	for club: Dictionary in clubs: couleurs.append(RI.primary(G.identity(club)))
@@ -161,7 +165,7 @@ func _affiche(model: Dictionary, next: Dictionary, data: Dictionary, nous: int) 
 		plaques.append(plaque)
 		colonne.add_child(plaque)
 		var detail_forme: Array = data.get("formeMatchs", [[], []])
-		colonne.add_child(_classement(clubs[side], side, forme[side] if forme.size() > side and forme[side] is Array else [], detail_forme[side] if detail_forme.size() > side and detail_forme[side] is Array else []))
+		colonne.add_child(_classement(clubs[side], side, forme[side] if forme.size() > side and forme[side] is Array else [], detail_forme[side] if detail_forme.size() > side and detail_forme[side] is Array else [], not Amicaux.est(next)))
 	rangee.add_child(colonnes[0])
 	rangee.add_child(_centre(next, data, nous))
 	rangee.add_child(colonnes[1])
@@ -197,17 +201,18 @@ func _centre(next: Dictionary, data: Dictionary, nous: int) -> Control:
 	return colonne
 
 ## Rang, points et forme d'un club : rang cliquable (Classements), pastilles V / N / D à lettre et forme.
-func _classement(club: Dictionary, side: int, forme: Array, matchs: Array = []) -> Control:
+func _classement(club: Dictionary, side: int, forme: Array, matchs: Array = [], classe := true) -> Control:
 	var ligne := HBoxContainer.new()
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_theme_constant_override("separation", M(8))
 	ligne.alignment = BoxContainer.ALIGNMENT_BEGIN if side == 0 else BoxContainer.ALIGNMENT_END
 	ligne.name = "MatchPosterRank%d" % side
-	var ouvert := Present.standings_open(club)
-	var rang := "%s · %s pts" % [Present.rank_ordinal(club), G.n(club.get("points", 0))] if ouvert else "Classement ouvert après la 1re journée"
-	var lien := _bouton_lien(rang, func(): _aller("Classements"), "MatchPosterStanding%d" % side, 14)
-	lien.tooltip_text = "Ouvrir le classement"
-	ligne.add_child(lien)
+	# Amical : la forme seule, ni classement ni rang.
+	if classe:
+		var rang := "%s · %s pts" % [Present.rank_ordinal(club), G.n(club.get("points", 0))] if Present.standings_open(club) else "Classement ouvert après la 1re journée"
+		var lien := _bouton_lien(rang, func(): _aller("Classements"), "MatchPosterStanding%d" % side, 14)
+		lien.tooltip_text = "Ouvrir le classement"
+		ligne.add_child(lien)
 	var pastilles := HBoxContainer.new()
 	pastilles.name = "MatchPosterForm"
 	pastilles.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -192,7 +192,8 @@ func run() -> void:
 	if amicaux.size() == 3:
 		var date := str(amicaux[0].date)
 		for essai in 60:
-			if today() >= date: break
+			# L'amical attend son jour : « Jour suivant » ce jour-là le confie au staff.
+			if today() > date: break
 			var r: Variant = app.model.get("clubLife", {}).get("reprise")
 			if r is Dictionary:
 				for d: Dictionary in r.get("decisions", []):

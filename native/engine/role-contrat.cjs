@@ -199,7 +199,7 @@ function factory(){
   }
   if(typeof recordDevelopmentMatch==='function'){
    const avant=recordDevelopmentMatch;
-   recordDevelopmentMatch=function(l){const premier=!!l&&!l.developmentRecorded,r=avant.apply(this,arguments);if(premier&&l.developmentRecorded)apresMatch(l);return r;};
+   recordDevelopmentMatch=function(l){const premier=!!l&&!l.developmentRecorded,r=avant.apply(this,arguments);if(premier&&l.developmentRecorded&&l?.worldContext?.competitionId!=='amical')apresMatch(l);return r;};
    Object.assign(recordDevelopmentMatch,avant);
   }
   return true;
