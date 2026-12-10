@@ -161,7 +161,7 @@ function factory(){
  function installHooks(){
   if(typeof applyMatchInjuries==='function'&&!applyMatchInjuries.__suspensions){
    const original=applyMatchInjuries,wrapped=function(l){
-    if(etat(S)&&l?.worldContext)noter(l.worldContext.id,'moteur',lire(l));
+    if(etat(S)&&l?.worldContext&&l.worldContext.competitionId!=='amical')noter(l.worldContext.id,'moteur',lire(l));
     return original.apply(this,arguments);
    };
    Object.assign(wrapped,original);wrapped.__suspensions=true;applyMatchInjuries=wrapped;

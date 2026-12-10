@@ -91,6 +91,8 @@ const SIGNAL_SOURCE = `(function(){
  const fixtures=world?(s.worldMode.fixtures||[]).filter(f=>f.homeId===s.club||f.awayId===s.club):[];
  const next=fixtures.filter(f=>today&&f.date>=today).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)[0]||null;
  const name=id=>s.clubs?.[id]?.name||'';
+ const prevu=typeof CDReprise!=='undefined'&&today&&s.worldMode?.day!==undefined?CDReprise.amicauxVus(s).find(m=>!m.score&&m.date>=today):null;
+ const friendly=prevu?{date:prevu.date,opponent:name(prevu.adv)}:null;
  return {today,matchReady:!!d?.matchReady,canAdvance:waiting||(d?d.canAdvance!==false:false),ended:s.phase==='ended'&&!waiting,live:!!s.live&&!(d?.resultConfirmed===true),
   ...(d?.feuille?{feuille:d.feuille}:{}),
   meeting:meeting&&!meeting.completed?{kind:meeting.kind,id:meeting.id}:meeting?{kind:meeting.kind,id:meeting.id,completed:true}:null,press,
@@ -102,7 +104,9 @@ const SIGNAL_SOURCE = `(function(){
   national:(s.national?.mail||[]).map(m=>m.id),
   nationalTitles:Object.fromEntries((s.national?.mail||[]).slice(-12).map(m=>[m.id,String(m.title||'')])),
   fixtures:fixtures.map(f=>f.id+'@'+f.date).join('|'),
-  next:next?{date:next.date,opponent:name(next.homeId===s.club?next.awayId:next.homeId)}:null,
+  // Le jour d'un amical à jouer, c'est lui « la prochaine rencontre » ; sinon il reste à part (arrêt prévu).
+  next:friendly&&friendly.date===today?friendly:next?{date:next.date,opponent:name(next.homeId===s.club?next.awayId:next.homeId)}:null,
+  amical:friendly,
   starters:starters.map(p=>p.id),
   injured:players.filter(p=>p.injury>0).map(p=>p.id),
   names:Object.fromEntries(players.filter(p=>p.injury>0||(p.condition??100)<70).map(p=>[p.id,p.name])),
@@ -432,6 +436,7 @@ function plan(after, repriseDate = null, ignorer = []) {
     if (types.has('mi_saison') && after.halfDate) { const d = shift(after.halfDate, 1); if (d > after.today) candidates.push({ kind: 'info', date: d, detail: 'mi-saison' }); }
   }
   if (after.next && after.next.date >= after.today) candidates.push({ kind: 'match', date: after.next.date, opponent: after.next.opponent });
+  if (after.amical && after.amical.date > after.today) candidates.push({ kind: 'match', date: after.amical.date, opponent: after.amical.opponent });
   // Une décision due le jour de la reprise passe avant elle (tri stable).
   if (after.decisionNext && after.decisionNext.date > after.today) candidates.push({ kind: 'decision', date: after.decisionNext.date, detail: after.decisionNext.detail });
   const note = ign.includes('a_noter') ? null : nextDigest(after.notes, after.notesNext, after.today);

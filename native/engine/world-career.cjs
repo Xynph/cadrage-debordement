@@ -35,6 +35,9 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  const fixtureShape=(s,f)=>({...copy(f),season:s.season,fixtureId:f.id,week:weekOf(s,f.date),neutral:!!f.neutral});
  const fixtures=s=>s.worldMode.fixtures.filter(f=>f.week===s.round);
  const userFixture=s=>fixtures(s).find(f=>f.homeId===s.club||f.awayId===s.club)||null;
+ // Amical du jour ou en direct (reprise.cjs) : la rencontre que joue le moteur de match, hors calendrier officiel.
+ const amical=s=>typeof CDReprise!=='undefined'?CDReprise.rencontre(s):null;
+ const matchFixture=s=>amical(s)||userFixture(s);
  const hasClubRole=s=>s.national?.role?.club!==false;
  // Météo annoncée la veille (17/11/2026, docs/meteo-match-20261116.md « Météo connue la veille ») : le ciel, son
  // intensité et le sens du vent du match du club sont fixés dès la veille et gardés dans `worldMode.meteo`, puis
@@ -77,13 +80,15 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  // et 27-28 fév. 2027). Le club libère donc ses joueurs à partir du lundi ; le rassemblement, lui, reste daté du dimanche.
  const clubFrom=call=>{const monday=new Date(call.from+'T00:00:00Z').getUTCDay()===0?new Date(Date.parse(call.from+'T00:00:00Z')+86400000).toISOString().slice(0,10):call.from;return monday<=call.through?monday:call.from;};
  const during=(call,date)=>clubFrom(call)<=date&&date<=call.through;
- const releasedIds=(s,date)=>new Set(callups(s).filter(call=>during(call,date)).flatMap(call=>call.playerIds));
- function clubReleaseOn(s,id,date=userFixture(s)?.date){
-  return date ? callups(s).find(call=>during(call,date)&&call.playerIds.includes(id))??null : null;
+ // Le jour d'un amical, les internationaux encore en tournée ou en congés manquent comme des convoqués.
+ const absences=(s,date)=>typeof CDReprise!=='undefined'?CDReprise.absentsAmical(s,date):[];
+ const releasedIds=(s,date)=>new Set([...callups(s).filter(call=>during(call,date)),...absences(s,date)].flatMap(call=>call.playerIds));
+ function clubReleaseOn(s,id,date=matchFixture(s)?.date){
+  return date ? callups(s).find(call=>during(call,date)&&call.playerIds.includes(id))??absences(s,date).find(call=>call.playerIds.includes(id))??null : null;
  }
  function clearReleasedSlots(s){
-  const date=userFixture(s)?.date;
-  if(!date||!callups(s).length)return [];
+  const date=matchFixture(s)?.date;
+  if(!date||!callups(s).length&&!absences(s,date).length)return [];
   const released=releasedIds(s,date),selected=[...s.lineup,...s.reserves];
   if(!selected.some(id=>released.has(id)))return [];
   const names=s.clubs[s.club].players.filter(p=>released.has(p.id)&&selected.includes(p.id)).map(p=>p.name);
@@ -92,13 +97,14 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   return names;
  }
  function prepareDailySheet(s){
-  if(feuilleMode()==='historique'||userFixture(s)?.date!==calendarToday(s))return;
+  if(feuilleMode()==='historique'||!amical(s)&&userFixture(s)?.date!==calendarToday(s))return;
   clearReleasedSlots(s);
   if(feuilleMode()==='vides'&&sheetErrors().length)repairSheet();
  }
  function matchRoster(s,team){
-  if(!callups(s).length)return team;
-  const fixture=fixtures(s).find(f=>f.homeId===team.id||f.awayId===team.id);
+  const friendly=amical(s);
+  if(!callups(s).length&&!friendly)return team;
+  const fixture=friendly&&(friendly.homeId===team.id||friendly.awayId===team.id)?friendly:fixtures(s).find(f=>f.homeId===team.id||f.awayId===team.id);
   if(!fixture)return team;
   const released=releasedIds(s,fixture.date);
   if(!released.size)return team;
@@ -125,16 +131,18 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   // Impasse le jour du match (aucune feuille professionnelle possible) : le coup d'envoi reste ouvert et appelle
   // d'office un jeune du centre (worker.cjs, begin_match) ; jamais de carrière bloquée. En « Je fais moi-même », la
   // feuille n'est prête que lorsque seules les places impossibles restent ouvertes : les autres restent au manager.
-  const espoirs=!complete&&userFixture(s)?.date===calendarToday(s)&&typeof nativeSystems!=='undefined'&&nativeSystems.domain('espoirsMatch');
+  const espoirs=!complete&&(!!amical(s)||userFixture(s)?.date===calendarToday(s))&&typeof nativeSystems!=='undefined'&&nativeSystems.domain('espoirsMatch');
   const impasse=!!espoirs&&(mode==='manuel'?espoirs.manualImpasse(s):espoirs.impasse(s));
   return {complete:complete||impasse,compte,requis,...(impasse?{impasse:true}:{})};
  }
  function dailyStatus(s){
   const {day,resultConfirmed}=s.worldMode;
   if(day===undefined)return null;
-  const matchReady=hasClubRole(s)&&!resultConfirmed&&userFixture(s)?.date===calendarToday(s);
+  const officiel=hasClubRole(s)&&!resultConfirmed&&userFixture(s)?.date===calendarToday(s)&&!s.preseason;
   const feuille=feuilleStatus(s);
-  return {day,matchReady,canAdvance:s.phase!=='ended'&&(!s.live||resultConfirmed===true)&&!matchReady,...(resultConfirmed?{resultConfirmed:true}:{}),...(feuille?{feuille}:{})};
+  // Jour d'amical : coup d'envoi proposé, mais « Jour suivant » reste permis et le laisse au staff.
+  const matchReady=officiel||!!amical(s);
+  return {day,matchReady,canAdvance:s.phase!=='ended'&&(!s.live||resultConfirmed===true)&&!officiel,...(resultConfirmed?{resultConfirmed:true}:{}),...(feuille?{feuille}:{})};
  }
  function advanceDay(s,fromDate,advanceNational){
   const status=dailyStatus(s);
@@ -211,7 +219,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  // Places qualificatives de la phase de classement (enjeu d'un point de bonus pour l'IA) ; 0 si le profil ne le dit pas.
  function qualifyingPlaces(id){try{if(id==='srp'&&SRP)return SRP.rules().playoffs|0;return C.rules(id).playoffs|0;}catch{return 0;}}
  const worldRanked=(s,id=leagueId(s))=>rows(s,id).map(r=>({...s.clubs[r.clubId],...r,id:r.clubId}));
- function worldLabel(s){if(s.phase==='ended')return'Saison terminée';const f=userFixture(s);return f?`${REG.leagues.find(l=>l.id===f.competitionId)?.name||({champions:'Coupe continentale Élite',challenge:'Coupe continentale Accession',access:'Barrage d’accession','jlo-d1-d2':'Barrage Japon D1 / D2','access-nationale':'Barrage Accession / Fédérale'})[f.competitionId]||f.competitionId} · ${f.phase==='league'||f.phase==='pool'?'Journée '+(f.round+1):({barrage:'Barrages',elimination:'Match de barrage',quarter:'Quarts de finale',semi:'Demi-finales',final:'Finale',r16:'Huitièmes de finale',access:'Barrage d’accession','third-place':'Petite finale',promotion:'Manche '+(f.round+1)})[f.phase]||f.phase}`:'Semaine '+(s.round+1)+' · Préparation';}
+ function worldLabel(s){if(s.phase==='ended')return'Saison terminée';if(amical(s))return'Match amical';const f=userFixture(s);return f?`${REG.leagues.find(l=>l.id===f.competitionId)?.name||({champions:'Coupe continentale Élite',challenge:'Coupe continentale Accession',access:'Barrage d’accession','jlo-d1-d2':'Barrage Japon D1 / D2','access-nationale':'Barrage Accession / Fédérale'})[f.competitionId]||f.competitionId} · ${f.phase==='league'||f.phase==='pool'?'Journée '+(f.round+1):({barrage:'Barrages',elimination:'Match de barrage',quarter:'Quarts de finale',semi:'Demi-finales',final:'Finale',r16:'Huitièmes de finale',access:'Barrage d’accession','third-place':'Petite finale',promotion:'Manche '+(f.round+1)})[f.phase]||f.phase}`:'Semaine '+(s.round+1)+' · Préparation';}
  function installFixture(s,f){
   const item=fixtureShape(s,f);delete item.bancVersion;delete item.renvoiScoreVersion;
   // Banc v1 (dist/rugby.js, Règle 3) : seules les rencontres mises au calendrier par une action du lot y ont droit ;
@@ -696,7 +704,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   if(feuille!==undefined){setupManager();reglerFeuille(feuille);}
   feuilleDepart(true);refreshMarket();setupManager();careerSetup();worldSetup();save();view='dashboard';entryScreen='game';
  }
- function context(pair){const f=fixtures(S).find(f=>f.homeId===pair[0]&&f.awayId===pair[1]);check(!!f,'rencontre hors calendrier.');return copy(f);}
+ function context(pair,direct=false){const a=direct?amical(S):null;if(a&&a.homeId===pair[0]&&a.awayId===pair[1])return copy(a);const f=fixtures(S).find(f=>f.homeId===pair[0]&&f.awayId===pair[1]);check(!!f,'rencontre hors calendrier.');return copy(f);}
  function createClubMatch(create,fixture,pair,legacy,automated,preparation){
   const coachClub=S.club,anchor=automated&&!hasClubRole(S)&&pair.includes(coachClub);
   const released=releasedIds(S,fixture.date);
@@ -1022,8 +1030,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   if(w.resultConfirmed!==undefined)check(w.resultConfirmed===true&&w.day!==undefined&&s.live?.finished===true,'confirmation de résultat incohérente.');
   if(w.day!==undefined){
    check(saveInt(w.day,0,6)&&(s.phase!=='ended'||w.day===0),'jour de carrière incohérent.');
-   const f=userFixture(s),today=calendarToday(s);
-   const coherent=!hasClubRole(s)?!s.live&&!w.resultConfirmed:w.resultConfirmed?f&&today>=f.date:(!f||today<=f.date)&&(!s.live||today===f?.date);
+   const f=userFixture(s),today=calendarToday(s),friendly=s.live?.worldContext?.competitionId==='amical';
+   const coherent=!hasClubRole(s)?!s.live&&!w.resultConfirmed:w.resultConfirmed?f&&today>=f.date:(!f||today<=f.date)&&(!s.live||friendly||today===f?.date);
    check(coherent,'jour de carrière incohérent.');
   }
   const validCredits=credits=>saveArray(credits,200)&&credits.every(saveId)&&new Set(credits).size===credits.length;
@@ -1041,10 +1049,13 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    }
   }
   if(s.live){
-   V.live(s.live,userFixture(s),edition.version);
+   const friendly=s.live.worldContext?.competitionId==='amical';
+   if(friendly)check(typeof CDReprise!=='undefined'&&CDReprise.liveValide(s),'match amical en cours hors préparation.');
+   const rencontre=friendly?s.live.worldContext:userFixture(s);
+   V.live(s.live,rencontre,edition.version);
    // Renvoi disputé après des points : seulement pour une rencontre mise au calendrier depuis le lot. Contrôlé contre le
    // calendrier de la sauvegarde (CDWorldValidation.live, appelé seul sur une rencontre décrite à part, reste celui de main).
-   check(s.live.renvoiScoreVersion===undefined||userFixture(s).renvoiScoreVersion===1,'version du renvoi hors de sa rencontre.');
+   check(s.live.renvoiScoreVersion===undefined||rencontre.renvoiScoreVersion===1,'version du renvoi hors de sa rencontre.');
    const credits=s.live.suspensionCredits;
    if(credits!==undefined){
     const suspended=new Set(s.live.pair.flatMap(id=>s.clubs[id].players.filter(p=>p.suspension>0).map(p=>p.id)));
@@ -1082,7 +1093,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   const oldBuild=buildSheet,oldBegin=rugbyBegin,oldTrain=trainWeek;
   ranked=function(){return active(S)?worldRanked(S):oldRanked();};
   roundPairs=function(){return active(S)?fixtures(S).map(f=>[f.homeId,f.awayId]):oldPairs();};
-  nextMatch=function(){if(!active(S))return oldNext();const f=hasClubRole(S)?userFixture(S):null;return f?[f.homeId,f.awayId]:undefined;};
+  nextMatch=function(){if(!active(S))return oldNext();const f=hasClubRole(S)?matchFixture(S):null;return f?[f.homeId,f.awayId]:undefined;};
   buildSheet=function(team,preferred=[],bench=[]){return oldBuild(active(S)?matchRoster(S,team):team,preferred,bench);};
   trainWeek=function(){
    if(active(S)&&S.worldMode.day===undefined&&!S.trained)rememberSuspensionsBeforeTraining(S);
@@ -1091,7 +1102,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   rugbyBegin=function(reducedBench=false,afterTraining=null){
    if(active(S)&&!S.live&&S.phase!=='ended'){
     check(hasClubRole(S),'aucun mandat en club.');
-    const fixture=userFixture(S);
+    const fixture=matchFixture(S);
     if(fixture&&[...S.lineup,...S.reserves].some(id=>id&&clubReleaseOn(S,id,fixture.date))){
      if(feuilleMode()==='historique'){
       const sheet=buildSheet(matchRoster(S,club()),S.lineup,S.reserves);
@@ -1103,6 +1114,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
      }
     }
    }
+   if(active(S)&&!S.live&&amical(S))return kickoffFriendly();
    return oldBegin(reducedBench,afterTraining);
   };
   label=function(){return active(S)?worldLabel(S):oldLabel();};
@@ -1110,7 +1122,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   finishRugbyMatch=function(l){if(!active(S)||!l.worldContext)return oldFinishMatch(l);if(l.worldContext.competitionId==='srp'?CDWorldSRPMatch.finish(l):JP&&CDWorldJapanMatch.isFixture(l.worldContext)?CDWorldJapanMatch.finish(l):CH&&CDWorldChampMatch.applies(l)?CDWorldChampMatch.finish(l):N&&typeof CDWorldNationaleMatch!=='undefined'&&CDWorldNationaleMatch.applies(l)?CDWorldNationaleMatch.finish(l):!japanPromotion(l.worldContext.competitionId)&&CDWorldKnockout.finish(l,edition.version))return;l.finished=true;l.paused=false;addEvent(l,'Coup de sifflet final.','end');};
   createRugbyMatch=function(pair,legacy=null,automated=false,preparation=null){
    if(!active(S))return oldCreate(pair,legacy,automated,preparation);
-   const fixture=context(pair);
+   const fixture=context(pair,!automated&&!legacy);
    // Rencontre sans version du banc (au calendrier avant le lot) : son match, direct ou de l'IA, garde l'ancien banc.
    // Pendant le rejeu du journal, une rencontre en banc v1 le garde même sous une ligne sans marque (worker.cjs).
    // Le contexte vm garde une copie des globales écrites de l'intérieur : bancForce (dist/rugby.js) plutôt que nativeBancVersion.
@@ -1124,7 +1136,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    // (une ligne de journal écrite avant le lot se rejoue avec l'ancien renvoi).
    if(fixture.renvoiScoreVersion===1&&typeof versionRenvoiScoreCreation!=='undefined'&&versionRenvoiScoreCreation===1)match.renvoiScoreVersion=1;
    // Le direct peut être clôturé un autre jour, après un changement de disponibilité.
-   if(!automated&&!legacy)match.suspensionCredits=suspensionCredits(S,fixture);
+   if(!automated&&!legacy&&fixture.competitionId!=='amical')match.suspensionCredits=suspensionCredits(S,fixture);
    // Relâchement du favori (dist/tactical-plans.js) : tiré à la création, avant que la rencontre connaisse son
    // calendrier ; la clé n'avait pas l'identifiant du match (même tirage pour toutes les affiches d'une paire et d'une
    // journée, différent de celui du résultat rapide). On le retire une fois la rencontre rattachée à son match.
@@ -1132,6 +1144,19 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    return match;
   };
  }
+ // Coup d'envoi d'un amical : celui de dist/rugby.js sans la séance d'entraînement qu'il déclenche.
+ function kickoffFriendly(){
+  if([...S.lineup,...S.reserves].some(id=>player(id)?.suspension>0))repairSheet();
+  const preparation=matchDossier();
+  if(S.manager?.delegation.lineup)autoLineup();
+  if(sheetErrors().length)return;
+  applyStaffSelection(23);
+  if(sheetErrors().length)return;
+  S.live=createRugbyMatch(nextMatch(),null,false,preparation);
+  if(typeof initPilotage==='function')initPilotage(S.live);
+  playback(S.live).cursor=0;if(!restartRules(S.live))addEvent(S.live,`Coup d’envoi. Météo : ${meteoLibelle(S.live)}.`);
+  view='match';save();render();startTimer();
+ }
  // Aliases prevent named inner functions shadowing the globals they replace.
- return Object.freeze({active,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
+ return Object.freeze({active,matchFixture,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
 };

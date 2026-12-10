@@ -41,7 +41,7 @@ function factory(){
  const keyOf=(s,own)=>[s.season,s.round,s.club,own.id].join('|');
  const cached=(s,key)=>cache&&cache.key===key&&s?.live&&cache.renvoiScoreVersion===versionAction();
  function ownFixture(s){
-  if(!world(s))return null;
+  if(!world(s)||s.live?.worldContext?.competitionId==='amical')return null;
   try{return CDWorldCareer.userFixture(s);}catch{return null;}
  }
  const others=(s,own)=>CDWorldCareer.fixtures(s).filter(f=>f.competitionId===own.competitionId&&f.id!==own.id&&!s.history.some(r=>r.fixtureId===f.id));
