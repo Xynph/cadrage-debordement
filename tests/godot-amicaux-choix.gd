@@ -243,7 +243,8 @@ func joue() -> void:
 	app._command("reprise_decide", {"decision": "amicaux", "option": "equilibre"})
 	await wait_idle()
 	for essai in 60:
-		if str(app.model.meta.calendarToday) >= date: break
+		# L'amical attend son jour : « Jour suivant » ce jour-là le confie au staff.
+		if str(app.model.meta.calendarToday) > date: break
 		for d: Dictionary in app.model.clubLife.reprise.get("decisions", []):
 			if bool(d.get("pending", false)):
 				app._command("reprise_decide", {"decision": d.key, "option": "staff"})
