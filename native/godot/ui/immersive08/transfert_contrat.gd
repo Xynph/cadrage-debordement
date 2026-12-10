@@ -35,60 +35,20 @@ const MOT_REFUS := {"match": "Match en cours", "calendrier": "Marché fermé", "
 const ICONE_REFUS := {"match": "clock", "calendrier": "lock", "ferme": "lock", "places": "people", "caisse": "money", "budget": "shield", "retraite": "hourglass", "role": "flag",
 	"joker": "lock", "indisponible": "lock", "plafond": "shield", "non_forme": "people", "refus_club": "lock", "gestion": "shield", "ambition": "star"}
 
-## Gabarit (unités du cadre, 2248 de large) : discussion à gauche, récapitulatif à droite. La hauteur suit la place visible
-## du corps de page (image B : fil et récapitulatif jusqu'en bas), 1000 au moins ; la barre « Ta réplique » garde sa hauteur,
-## le fil prend le reste.
+## Gabarit (unités du cadre, 2248 de large) : discussion à gauche, récapitulatif à droite. La hauteur suit celle du cadre
+## (transfert_kit.poser_cadre) ; la barre « Ta réplique » garde sa hauteur, le fil prend le reste.
 const Y_SUJETS := 166.0
 const FIL_Y := 228.0
 const H_BARRE := 254.0
-## Marge laissée sous le cadre (unités), pour ne jamais faire défiler la page.
-const MARGE_BAS := 20.0
-const H_MAX := 1500.0
-static var hauteur_cadre := T.HAUTEUR
 
 static func discussion() -> Rect2:
-	return Rect2(24, 8, 1640, hauteur_cadre - 100.0)
+	return Rect2(24, 8, 1640, T.hauteur - 100.0)
 
 static func recap_zone() -> Rect2:
-	return Rect2(1680, 8, 544, hauteur_cadre - 100.0)
+	return Rect2(1680, 8, 544, T.hauteur - 100.0)
 
 static func barre_y() -> float:
 	return discussion().size.y - H_BARRE
-
-## Hauteur mesurée pour cette taille d'écran (après la première image), sinon 1000.
-static func hauteur_memorisee(app: Control) -> float:
-	var memo: Variant = app.get_meta("transfert_contrat_hauteur", {})
-	var ecran := app.get_viewport().get_visible_rect().size if app.get_viewport() != null else Vector2.ZERO
-	if memo is Dictionary and (memo as Dictionary).get("ecran") == ecran: return float(memo.h)
-	return T.HAUTEUR
-
-## Après la première image : place visible sous le cadre (bas du corps de page défilant). Une hauteur nouvelle est gardée pour
-## cette taille d'écran et la page est redessinée une fois.
-static func _mesurer(app: Control, cadre: Control, h: float) -> void:
-	var arbre := cadre.get_tree() if cadre.is_inside_tree() else app.get_tree()
-	if arbre == null: return
-	var cadre_id := cadre.get_instance_id()
-	arbre.process_frame.connect(func() -> void:
-		var c := instance_from_id(cadre_id) as Control
-		if c == null or not c.is_inside_tree() or not is_instance_valid(app): return
-		var vue: Variant = app.get("body_scroll")
-		if not vue is ScrollContainer or not (vue as Control).is_inside_tree() or (vue as Control).size.y <= 0: return
-		var echelle := c.get_global_transform().get_scale().y * C.density
-		if echelle <= 0.0: return
-		var libre := ((vue as Control).get_global_rect().end.y - c.get_global_rect().end.y) / echelle - MARGE_BAS
-		var nouvelle := clampf(floorf(h + libre), T.HAUTEUR, H_MAX)
-		var ecran := app.get_viewport().get_visible_rect().size
-		app.set_meta("transfert_contrat_hauteur", {"ecran": ecran, "h": nouvelle})
-		if absf(nouvelle - h) > 4.0 and not app.waiting: app._render(), CONNECT_ONE_SHOT)
-
-## Page et toile du Recrutement à la hauteur du cadre (sinon le bas sortirait de la zone de la page).
-static func _agrandir_page(cadre: Control) -> void:
-	var page := cadre.get_parent() as Control
-	if page == null: return
-	var besoin := (146.0 + hauteur_cadre) * C.density
-	if page.size.y < besoin: page.size.y = besoin
-	var toile := page.get_parent() as Control
-	if toile != null and toile.custom_minimum_size.y < besoin: toile.custom_minimum_size.y = besoin
 
 # --- Données ---------------------------------------------------------------------------------------------------------------
 
@@ -318,10 +278,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var ag := Agent.de_joueur(app, player_id)
 	var devis_nom: Dictionary = d if not d.is_empty() else T.cache(app).dernier.get("contrat|" + id, {})
 	var nom_agent := str(devis_nom.get("agent", {}).get("nom", ag.get("nom", "Agent"))) if devis_nom.get("agent") is Dictionary else str(ag.get("nom", "Agent"))
-	hauteur_cadre = hauteur_memorisee(app)
-	D.place(cadre, Rect2(0, 146, T.LARGEUR, hauteur_cadre))
-	_agrandir_page(cadre)
-	_mesurer(app, cadre, hauteur_cadre)
+	T.poser_cadre(app, cadre)
 	titre.text = "CONTRAT AVEC L’AGENT" if blesse.is_empty() else "JOKER MÉDICAL"
 	T.frise(cadre.get_parent() as Control, T.ETAPES_LIBRE if libre else T.ETAPES_ACHAT, 1 if libre else 3)
 	var reaction := str(a.get("reaction", "")) if a.get("reaction") != null else ""
@@ -383,11 +340,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var abandon: Callable = (func(): T.envoyer(app, "affaire_abandonner", {"id": id})) if statut == "a_traiter" and not id.is_empty() else Callable()
 	var gauche := T.pied(app, cadre, "contrat", func(): Pages.retour(app), abandon, "Se retirer" if en_lice else "Abandonner")
 	if (etape >= 4 or statut == "conclu") and statut not in ["perdu", "abandonne"]:
-		T.action(cadre, Rect2(gauche - 340, T.PIED_Y, 320, 52), "Accord à signer →", "Transfert_contrat_suite", func(): T.ouvrir_affaire(app, a), true)
-	# Pied posé par le kit sous un cadre de 1000 : il suit le bas du cadre.
-	for nom: String in ["Transfert_contrat_retour", "Transfert_contrat_abandonner", "Transfert_contrat_suite"]:
-		var b := cadre.get_node_or_null(nom) as Control
-		if b != null: b.position.y += C.px(hauteur_cadre - T.HAUTEUR)
+		T.action(cadre, Rect2(gauche - 340, T.pied_y(), 320, 52), "Accord à signer →", "Transfert_contrat_suite", func(): T.ouvrir_affaire(app, a), true)
 	var refus: Array = d.get("refus", []) if d.get("refus") is Array else []
 	cadre.set_meta("page", {"etape": "contrat", "joueur": player_id, "sujet": str(c.sujet), "salaire": int(c.salaire), "duree": int(c.duree), "envoi": bool(etat_page.get("envoi", false)),
 		"reaction": reaction, "statut": statut, "libre": libre, "joker": blesse, "affaire": id, "rival": str(T.rival_de(a).get("statut", "")),

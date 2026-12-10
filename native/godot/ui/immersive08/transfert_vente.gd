@@ -98,32 +98,35 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var avec_bandeau := etat != "recue"
 	var dy := 100.0 if avec_bandeau else 0.0
 	if avec_bandeau: _bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, offre, etat, joueur, nom_acheteur)
-	var fond := D.rect(cadre, Rect2(corps.position.x, corps.position.y + dy, corps.size.x, 6.0 * LIGNE + 12.0), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	# Rangées écartées sur un grand écran (contenu centré dans chacune).
+	var pas := LIGNE + (T.hauteur - T.HAUTEUR) / 6.0
+	var centre := (pas - LIGNE) / 2.0
+	var fond := D.rect(cadre, Rect2(corps.position.x, corps.position.y + dy, corps.size.x, 6.0 * pas + 12.0), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_vente_recap"
 	fond.set_meta("etat", etat)
 	var rangees := [["shield", "Club acheteur"], ["money", "Offre"], ["rating", "Reviendra au budget"], ["people", "Effectif après"], ["heart", "Climat"], ["calendar", "Transferts"]]
 	for i in rangees.size():
-		var y := 6.0 + i * LIGNE
-		if i > 0: D.line(fond, Vector2(20, y), Vector2(corps.size.x - 20, y), Charte.FILET)
+		var y := 6.0 + i * pas + centre
+		if i > 0: D.line(fond, Vector2(20, y - centre), Vector2(corps.size.x - 20, y - centre), Charte.FILET)
 		var icone := C.icon(str(rangees[i][0]), 22, Charte.IVOIRE_3)
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + 22, 22, 22))
 		T.legende(fond, 60, y + 41, str(rangees[i][1]), 300)
 	var fee := montant_de(a, offre)
-	_acheteur(app, fond, 6.0, club, nom_acheteur, offre, etat)
-	_offre(fond, 6.0 + LIGNE, fee, offre, a, etat)
+	_acheteur(app, fond, 6.0 + centre, club, nom_acheteur, offre, etat)
+	_offre(fond, 6.0 + pas + centre, fee, offre, a, etat)
 	var avant: Dictionary = T.cache(app).avant.get(id, {})
-	_budget(app, fond, 6.0 + 2.0 * LIGNE, offre, a, etat, fee)
-	_effectif(app, fond, 6.0 + 3.0 * LIGNE, etat, joueur, player_id, avant)
-	_climat(fond, 6.0 + 4.0 * LIGNE, offre, avant)
-	_mutations(app, fond, 6.0 + 5.0 * LIGNE, offre, a)
+	_budget(app, fond, 6.0 + 2.0 * pas + centre, offre, a, etat, fee)
+	_effectif(app, fond, 6.0 + 3.0 * pas + centre, etat, joueur, player_id, avant)
+	_climat(fond, 6.0 + 4.0 * pas + centre, offre, avant)
+	_mutations(app, fond, 6.0 + 5.0 * pas + centre, offre, a)
 	var pied_gauche := T.pied(app, cadre, "vente", func(): Pages.retour(app))
 	if ouvert:
-		_actions(app, cadre, Rect2(corps.position.x, corps.position.y + dy + 6.0 * LIGNE + 28.0, corps.size.x, 150.0 if avec_bandeau else 170.0), offre, id)
+		_actions(app, cadre, Rect2(corps.position.x, corps.position.y + dy + 6.0 * pas + 28.0, corps.size.x, 150.0 if avec_bandeau else 170.0), offre, id)
 	elif etat == "conclue":
-		T.action(cadre, Rect2(T.LARGEUR - 24.0 - 400.0, T.PIED_Y, 400, 52), "Retour au recrutement →", "Transfert_vente_recrutement", func(): Pages.fermer(app), true)
+		T.action(cadre, Rect2(T.LARGEUR - 24.0 - 400.0, T.pied_y(), 400, 52), "Retour au recrutement →", "Transfert_vente_recrutement", func(): Pages.fermer(app), true)
 	else:
-		T.action(cadre, Rect2(pied_gauche - 360, T.PIED_Y, 340, 52), "Voir les affaires →", "Transfert_vente_affaires", func(): Pages.ouvrir(app, "affaires"), true)
+		T.action(cadre, Rect2(pied_gauche - 360, T.pied_y(), 340, 52), "Voir les affaires →", "Transfert_vente_affaires", func(): Pages.ouvrir(app, "affaires"), true)
 	cadre.set_meta("page", {"etape": "vente", "etat": etat, "joueur": player_id})
 
 ## Montant de l'offre : celle en cours, sinon celle de l'accord, sinon la dernière du club.
