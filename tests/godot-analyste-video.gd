@@ -197,13 +197,16 @@ func run() -> void:
 			var panneau := trouver(Analyste.FENETRE + "Panneau")
 			await cliquer_point(Vector2(rect(panneau).position.x * .5, rect(panneau).get_center().y) if panneau != null else Vector2(8, 300))
 			check(fenetre() == null, "%s : clic à côté ferme la fenêtre" % nom)
-	# Ballon d'un essai → fiche du marqueur (un de nos essais).
+	# Ballon d'un essai → fiche du marqueur (un de nos essais). Un essai de pénalité n'a pas de marqueur : ballon écarté.
 	await taille(Vector2i(1920, 1080))
 	await ouvrir_message(id)
 	var lien_essai: Button = null
 	for b: Node in app.find_children("AnalysteEssaiLien%d_*" % nous, "Button", true, false):
+		if b.is_queued_for_deletion() or (b as Button).tooltip_text.ends_with("· —"): continue
 		lien_essai = b as Button
 		break
+	var marques: bool = report.get("essais", []).any(func(e: Dictionary) -> bool: return int(e.side) == nous and e.get("id") != null)
+	check((lien_essai != null) == marques, "Un ballon cliquable quand un de nos essais a un marqueur")
 	if lien_essai != null:
 		lien_essai.pressed.emit()
 		await settle(12)

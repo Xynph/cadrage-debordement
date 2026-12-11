@@ -32,6 +32,10 @@ func wait_model() -> void:
 	check(not app.waiting and not app.model.is_empty(), "Moteur réel disponible")
 
 func settle(n := 8) -> void:
+	# Sous rendu logiciel, une requête du moteur tient la navigation en attente : on attend le moteur libre (30 s au plus).
+	if is_instance_valid(app):
+		var libre := Time.get_ticks_msec() + 30000
+		while app.waiting and Time.get_ticks_msec() < libre: await process_frame
 	for i in n: await process_frame
 
 func taille(t: Vector2i) -> void:

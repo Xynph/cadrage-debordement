@@ -46,7 +46,7 @@ test('Dernier jour des transferts : courrier, page « Dernière minute », accep
     const commande = graphique && !process.env.DISPLAY && process.platform !== 'win32' ? 'xvfb-run' : godot;
     const complet = commande === 'xvfb-run' ? ['-a', '-s', '-screen 0 2560x1440x24', godot, ...args] : args;
     const r = spawnSync(commande, complet, { cwd: racine, encoding: 'utf8', timeout: 600000, windowsHide: true, maxBuffer: 16 * 1024 * 1024,
-      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil,
+      env: { ...process.env, CD_GODOT_SEED: process.env.CD_GODOT_SEED || '777', CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil,
         CD_DJ_OUTPUT: sortie, CD_DJ_ATTENDU: JSON.stringify(attendu) } });
     const journal = (r.stdout || '') + (r.stderr || '');
     if (r.error) throw r.error;

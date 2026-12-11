@@ -15,7 +15,7 @@ test('Réception : message « Analyse vidéo » du dernier match', { skip: !godo
     const affichage = captures ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-analyste-video.gd')], {
       cwd: racine, encoding: 'utf8', timeout: 600000, windowsHide: true,
-      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: process.env.CD_GODOT_DATA_DIR || profil, CD_ANALYSTE_CAPTURES: captures ? path.resolve(captures) : '' },
+      env: { ...process.env, CD_GODOT_SELF_TEST: '0', /* Graine imposée : tirage où notre premier essai est un essai de pénalité (sans marqueur). */ CD_GODOT_SEED: '777', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: process.env.CD_GODOT_DATA_DIR || profil, CD_ANALYSTE_CAPTURES: captures ? path.resolve(captures) : '' },
     });
     const journal = (r.stdout || '') + (r.stderr || '');
     if (r.error) throw new Error(r.error.message + '\n' + journal.slice(-4000));

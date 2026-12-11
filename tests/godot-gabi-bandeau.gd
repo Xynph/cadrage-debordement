@@ -31,6 +31,10 @@ func wait_model() -> void:
 ## Attente légère : quelques images pour la mise en page, puis la fin de l'animation d'ouverture de la bulle
 ## (signal d'état plutôt que délai fixe de 0,3 s + 10 images, appelé ~60 fois).
 func settle() -> void:
+	# Sous rendu logiciel, une requête du moteur tient la navigation en attente : on attend le moteur libre (30 s au plus).
+	if is_instance_valid(app):
+		var libre := Time.get_ticks_msec() + 30000
+		while app.waiting and Time.get_ticks_msec() < libre: await process_frame
 	for i in 4: await process_frame
 	var coach: Control = app.coach if app != null else null
 	var until := Time.get_ticks_msec() + 2000

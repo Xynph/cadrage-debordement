@@ -26,7 +26,7 @@ test('Effectif : filtres sans chevauchement à 1366×768, 1920×1080 et 2560×14
   try {
     preparer(profil);
     const args = ['--headless', '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-effectif-1366.gd')];
-    const r = spawnSync(godot, args, { cwd: racine, encoding: 'utf8', timeout: 300000, env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil } });
+    const r = spawnSync(godot, args, { cwd: racine, encoding: 'utf8', timeout: 300000, env: { ...process.env, CD_GODOT_SEED: process.env.CD_GODOT_SEED || '777', CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil } });
     const journal = (r.stdout || '') + (r.stderr || '');
     if (r.error) throw r.error;
     assert.doesNotMatch(journal, /SCRIPT ERROR|Parse Error/, journal.slice(-3000));

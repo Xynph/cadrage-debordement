@@ -18,8 +18,10 @@
 // 06/12/2026 : dix-sept lots (accord du directeur) : le run de main 47694710293 a duré 49 min au pire lot à quinze (coupure à 50 min) ; poids relevés, pire lot simulé 38 min à quinze, 34 min à dix-sept (45 min à 1,3 fois plus lent).
 // 07/12/2026 : limite du job « Suites i/17 » relevée de 50 à 90 min (tests.yml) : le lot 4 du run de main 47707165061 (simulé 38,8 min) a été coupé à 50 min sur un runner ~1,3 fois plus lent que les poids ; poids de planification de six suites grossies relevés (ci/suite-weights-planification.json), nombre de lots inchangé.
 const SHARD_COUNT = 17;
-// Sauvegarde de fin de saison (étape hors suites, dans le dernier lot) : médiane de 18 mesures 863 s, +15 %.
-const MOBILITE_PREPARATION_S = 992;
+// Sauvegarde de fin de saison (étape hors suites, dans le dernier lot) : médiane de 18 mesures 863 s, +15 % (992 s) ; relevé du
+// 09/12/2026 : 1009, 1299, 1537 et 1548 s sur les quatre batteries de main du jour (cache absent), médiane 1418 s, +15 % = 1630 s.
+// Sous-estimée, elle laissait au dernier lot 25 min de suites de trop (run 48250238491 : lot 17/17 à 71 min).
+const MOBILITE_PREPARATION_S = 1630;
 const SHARD_PARALLEL = 3;
 const PHYSICAL_CORES = 2;
 const EXCLUSIVE_CAP = PHYSICAL_CORES;

@@ -32,7 +32,7 @@ const sauvegarde = path.join(root, 'feuille-a-22.json');
 const sortie = process.env.CD_RETOUCHES_OUTPUT || root;
 const result = spawnSync(godot, [...(process.env.CD_RETOUCHES_CAPTURE ? ['--display-driver', 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless']), '--max-fps', '120', '--audio-driver', 'Dummy', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-retouches-coherence.gd')], {
   windowsHide: true, encoding: 'utf8', timeout: 900000,
-  env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: path.join(root, 'PrototypeGodot'), CD_RETOUCHES_SAUVEGARDE: sauvegarde, CD_RETOUCHES_OUTPUT: sortie },
+  env: { ...process.env, CD_GODOT_SEED: process.env.CD_GODOT_SEED || '777', CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: path.join(root, 'PrototypeGodot'), CD_RETOUCHES_SAUVEGARDE: sauvegarde, CD_RETOUCHES_OUTPUT: sortie },
 });
 const log = (result.stdout || '') + (result.stderr || '');
 fs.writeFileSync(path.join(root, 'godot.log'), log);
