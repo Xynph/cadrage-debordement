@@ -29,6 +29,8 @@ function factory(){
  }
  // Prêts du centre et prêts de pros sortants (prets-pros.cjs) : ni achat, ni vente.
  const loans=()=>[S.v78to81,...Object.values(S.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===S.season).concat((typeof pretsProsSortants==='function'?pretsProsSortants(S):[]));
+ // Place de la saison suivante du club joué : la même pour toutes les lignes d'une passe de la liste (recrueMemoValeur).
+ const placeSuivante=own=>{const f=()=>calRaisonPlaceSuivante(own).replace(/\.$/,'');return typeof recrueMemoValeur==='function'&&own===S.clubs[S.club]?recrueMemoValeur('placeSuivante',f):f();};
  // execution : revérification d'un accord au changement de saison (phase de fin de saison acceptée, engagements ignorés).
  function quote(c,p,loanIds=new Set(loans().map(l=>l.id)),budget=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null,execution=false){
   const own=S.clubs[S.club],weeks=wageForecastWeeks(S),sourceSalary=p.salary,contractEnd=p.contractEnd;
@@ -58,7 +60,7 @@ function factory(){
   if(garde&&!clause)reason=garde;
   const releaseReason=reason;
   // v2 : place de la saison suivante (contrats qui continuent, arrivées et départs conclus), réservée dès l'accord.
-  const pleine=v2&&typeof calRaisonPlaceSuivante==='function'?(reason?'':calRaisonPlaceSuivante(own).replace(/\.$/,'')):professionalPlaces(own,S)<=0?'Effectif acheteur complet':'';
+  const pleine=v2&&typeof calRaisonPlaceSuivante==='function'?(reason?'':placeSuivante(own)):professionalPlaces(own,S)<=0?'Effectif acheteur complet':'';
   if(!reason&&pleine)reason=pleine;
   else if(!reason&&typeof a2rRefusRecrue==='function'&&a2rRefusRecrue(salary))reason=a2rRefusRecrue(salary);
   else if(own.cash<fee+400000)reason='Réserve de trésorerie de 400 000 € requise après indemnité';
@@ -87,7 +89,7 @@ function factory(){
   // Niveau calculé (niveau-calcule.cjs) pour la lettre « Niv. » du staff, sans charger la fiche du club vendeur : option
   // « Précises » seulement (qualités visibles, comme la fiche du club) ; « En fourchette » : rien (accord de Léo via le directeur, 30/11).
   const NCq=typeof CDNiveauCalcule!=='undefined'?CDNiveauCalcule:null;let niv=null;
-  if(NCq&&!execution&&S.qualitesJoueurs?.mode!=='fourchette'){try{const q=NCq.niveauJoueur(p);if(q&&Number.isFinite(q.niveau))niv=Math.round(q.niveau*10)/10;}catch(e){niv=null;}}
+  if(NCq&&!execution&&S.qualitesJoueurs?.mode!=='fourchette'){try{const q=typeof recrueNiveauJoueur==='function'?recrueNiveauJoueur(p):NCq.niveauJoueur(p);if(q&&Number.isFinite(q.niveau))niv=Math.round(q.niveau*10)/10;}catch(e){niv=null;}}
   // Chiffre affiché : la demande d'ouverture (hors exécution d'un accord) ; au-delà de la marge, avertissement en infobulle.
   const affiche=!execution&&demandeUnique()?Math.max(1000,affairesDemandeRecrue(p,c.id)):salary;
   const salaryWarning=affiche>salary&&!reason&&typeof a2rRefusRecrue==='function'?a2rRefusRecrue(affiche):'';

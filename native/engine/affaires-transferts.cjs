@@ -461,9 +461,10 @@ function factory() {
  // Salaires de l'agent pour ce joueur : demande (publique) et minimum (caché, bruité par la relation, le caractère et le hasard du jour).
  function salaires(pl, years) {
   const ask = askingWage(pl, 'recruit');
-  return { ask: typeof tonAgentDemandeAffaire === 'function' ? tonAgentDemandeAffaire(ask, pl.id) : ask,
-   min: years ? (typeof tonAgentSeuilAffaire === 'function' ? tonAgentSeuilAffaire(reservationWage(pl, 'recruit', years), pl.id) : reservationWage(pl, 'recruit', years)) : null };
+  return { ask: typeof tonAgentDemandeAffaire === 'function' ? tonAgentDemandeAffaire(ask, pl.id) : ask, min: years ? minimumAgent(pl, years) : null };
  }
+ // Minimum seul (ouverture de l'agent) : la demande publique, lue seulement, n'est pas recalculée pour rien.
+ const minimumAgent = (pl, years) => typeof tonAgentSeuilAffaire === 'function' ? tonAgentSeuilAffaire(reservationWage(pl, 'recruit', years), pl.id) : reservationWage(pl, 'recruit', years);
  // Demande unique d'une recrue (vRecrue 1, 04/12/2026) : la demande d'OUVERTURE de l'agent est le chiffre de la liste
  // « Entre clubs », de la recherche ciblée et du pré-contrat. Seule cette ouverture change : minimum de l'agent, accord,
  // contre-demandes, paliers de la grille et contrôles d'argent restent ceux de main (marge salariale contrôlée sur le
@@ -482,7 +483,7 @@ function factory() {
   const ask = Math.max(ecart, actuel), max = saisonsMax(pl);
   if (max < 1) return { salaire: Math.max(1000, ask), saisons: 0 };
   const voulues = Math.min(saisonsVoulues(pl), max);
-  return { salaire: Math.max(1000, ask, salaires(pl, voulues).min), saisons: voulues };
+  return { salaire: Math.max(1000, ask, minimumAgent(pl, voulues)), saisons: voulues };
  }
  // Contre-demandes ouvertes (achat entre clubs, étape 3) par joueur ET vendeur : relues une fois par passe de la liste
  // (recrueMemoValeur). Affaire perdue (joueur pris ailleurs) ou close : ignorée.
