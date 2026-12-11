@@ -303,8 +303,12 @@ func _air_du_niveau(colonnes: Array) -> void:
 		var debut: float = float(suivante.x) + (float(suivante.w) / 2.0 - 19.0 if pot else 0.0)
 		var manque: float = float(colonnes[i].x) + float(colonnes[i].w) / 2.0 + 56.0 - debut
 		if manque <= 0.0: continue
+		# Le blanc qui sépare cette colonne de la suivante absorbe d'abord le décalage : la jauge de condition (largeur − 110)
+		# disparaissait si la largeur était rognée d'autant.
+		var apres: float = float(colonnes[i + 2].x) if i + 2 < colonnes.size() else _lt
+		var libre: float = maxf(apres - float(suivante.x) - float(suivante.w), 0.0)
 		suivante.x = float(suivante.x) + manque
-		if not pot: suivante.w = float(suivante.w) - manque
+		if not pot: suivante.w = float(suivante.w) - maxf(manque - libre, 0.0)
 
 func _players() -> Array:
 	# Les notes de match (clubLife.matchNotes) accompagnent chaque joueur pour le tri.
