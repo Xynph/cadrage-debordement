@@ -141,10 +141,16 @@ function budgetTransfertsEtat(ecrire=true){
 function budgetTransfertsFixer(){if(budgetTransfertsActif())S.budgetTransferts=budgetTransfertsNeuf();}
 const budgetOuvrirTransfertsV1=budgetOuvrir;
 budgetOuvrir=function(annoncer){const r=budgetOuvrirTransfertsV1.apply(this,arguments);if(annoncer===true)budgetTransfertsFixer();return r;};
-// Contexte d'un calcul (à réutiliser pour une liste de devis).
+// Contexte d'un calcul (à réutiliser pour une liste de devis). Seuls la trésorerie, la réserve et les recettes en
+// servent : ni la confiance ni la division ni le type de propriétaire ne sont lus (la liste « Entre clubs », mémorisée
+// sur les parties de la carrière qu'elle lit, n'est plus recalculée quand seule la confiance du président change).
+function budgetTransfertsArgent(){
+ const k=budgetLisible(S.clubBudget)&&S.clubBudget.saison===S.season?S.clubBudget.clubs[S.club]:null,forces=budgetForces();
+ return {recettes:nativeClubBudget.recettes(forces).get(S.club)||0,cash:club().cash,reserve:Number.isFinite(k?.reserve)&&k.reserve>0?k.reserve:null};
+}
 function budgetTransfertsContexte(){
  if(!budgetTransfertsActif())return null;
- const x=budgetTransfertsEntrees(),e=budgetTransfertsEtat(false);
+ const x=budgetTransfertsArgent(),e=budgetTransfertsEtat(false);
  return {e,cash:x.cash,matelas:nativeBudgetTransferts.matelas(x.reserve,nativeBudgetTransferts.REGLAGES),recettes:x.recettes};
 }
 // Raison du refus d'une prime ou d'une indemnité, ou null (hors budget de saison : toujours null).

@@ -1648,13 +1648,14 @@ const recrueRegleMain=()=>globalThis.nativeReglesRecrueJournal===0;
 const VEDETTE_ECART=10,VEDETTE_MOTIF='Il vise un club plus ambitieux.',VEDETTE_MARGE_QUALITES=22;
 function vedetteRefus(p){
  if(globalThis.nativeAncienVedettes||!Number.isFinite(p?.rating))return '';
- const notes=(S?.clubs?.[S.club]?.players||[]).map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);
- if(notes.length<15)return '';
+ // Moyenne de nos 15 meilleurs : lue une fois par passe de la liste « Entre clubs » (recrueMemoValeur), même calcul.
+ const moyenne=recrueMemoValeur('vedette:moyenne',()=>{const notes=(S?.clubs?.[S.club]?.players||[]).map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);return notes.length<15?null:notes.reduce((n,v)=>n+v,0)/notes.length;});
+ if(moyenne===null)return '';
  let ambition=50;try{ambition=nativePotentialEvolution.traits(p).ambition;}catch(e){ambition=50;}
- const seuil=notes.reduce((n,v)=>n+v,0)/notes.length+VEDETTE_ECART+(ambition>=70?-2:ambition<=35?3:0)+(p.age>=33?6:0);
+ const seuil=moyenne+VEDETTE_ECART+(ambition>=70?-2:ambition<=35?3:0)+(p.age>=33?6:0);
  let force=p.rating;
  // Niveau des qualités : seulement quand il peut changer la réponse (des milliers de joueurs dans la liste entre clubs).
- if(force<=seuil&&force+VEDETTE_MARGE_QUALITES>seuil&&typeof CDNiveauCalcule!=='undefined'){try{const n=CDNiveauCalcule.niveauJoueur(p)?.niveau;if(Number.isFinite(n))force=Math.max(force,n);}catch(e){force=p.rating;}}
+ if(force<=seuil&&force+VEDETTE_MARGE_QUALITES>seuil&&typeof CDNiveauCalcule!=='undefined'){try{const n=recrueNiveauJoueur(p)?.niveau;if(Number.isFinite(n))force=Math.max(force,n);}catch(e){force=p.rating;}}
  return force>seuil?VEDETTE_MOTIF:'';
 }
 
@@ -1685,6 +1686,14 @@ globalThis.recrueDemandeOuverture=p=>{if(recruePlancherActif)return askingWage(p
 let recrueMemo=null,recrueMemoValeurs=null;
 globalThis.recrueMemoAvec=fn=>{if(recrueMemo)return fn();recrueMemo=[new Map(),new Map()];recrueMemoValeurs=new Map();try{return fn();}finally{recrueMemo=null;recrueMemoValeurs=null;}};
 globalThis.recrueMemoValeur=(cle,fn)=>{if(!recrueMemoValeurs)return fn();if(!recrueMemoValeurs.has(cle))recrueMemoValeurs.set(cle,fn());return recrueMemoValeurs.get(cle);};
+// Niveau calculé d'un joueur (niveau-calcule.cjs), lu par la vedette et par la lettre « Niv. » de la même ligne : une fois
+// par joueur et par passe (même objet rendu, lu seulement ; une erreur est rendue telle quelle à chaque lecture).
+globalThis.recrueNiveauJoueur=p=>{
+ if(!recrueMemoValeurs||!p||typeof p!=='object')return CDNiveauCalcule.niveauJoueur(p);
+ const m=recrueMemoValeur('niveaux',()=>new Map());let r=m.get(p);
+ if(!r){try{r={v:CDNiveauCalcule.niveauJoueur(p)};}catch(e){r={e};}m.set(p,r);}
+ if('e' in r)throw r.e;return r.v;
+};
 // Salaire demandé au club joué : même règle que les salaires de départ, puis l'attrait du championnat pour une recrue.
 salaryDemandBreakdown=function(p,kind='renew',s=S){
  if(recrueMemo&&kind==='recruit'&&s===S&&p&&typeof p==='object'){
@@ -1702,14 +1711,22 @@ function recrueJuste(p){
  return juste;
 }
 function salaryDemandBreakdownRecrue(p,kind,s){
- const r=salaryDemandBreakdownV1(p,kind,s);
+ // Dans une passe de lecture, la demande avec plancher (ouverture de l'agent) et sans plancher (son minimum) partagent le
+ // calcul de base et l'attrait du championnat : calculés une fois par joueur (seul le plancher les distingue).
+ const commun=recrueMemo&&kind==='recruit'&&s===S&&p&&typeof p==='object'?recrueMemoValeur('recrue:commun',()=>new Map()):null;
+ let c=commun?commun.get(p):undefined;
+ if(!c){c={r:salaryDemandBreakdownV1(p,kind,s)};if(commun)commun.set(p,c);}
+ const r=c.r;
  const plancher=recruePlancherActif&&kind==='recruit'&&s===S&&!recrueRegleMain()&&recrueSousContrat(p)?p.salary*recruePlancher():0;
  if(s!==S||!budgetActif()||!p||typeof p.id!=='string')return plancher?{...r,asked:Math.max(r.asked,Math.round(plancher/10)*10)}:r;
  const juste=recrueMemo?recrueJuste(p):nativeStartingSalaries.demande(S,budgetForcesDemande(),S.club,p,nativeLeagueEconomy);
  if(kind==='renew'){const base=Math.max(p.salary,juste);return {...r,base,asked:Math.max(p.salary,Math.round(base*(1+(r.modifier||0))/10)*10)};}
- const clubNomme=nom=>typeof nativeClubCree!=='undefined'?nativeClubCree.designe(S,nom):S.clubs.find(x=>x.name===nom);
- const parNom=nom=>{const c=clubNomme(nom);return c?budgetLigue(c.id):null;},passe=nativeLeagueEconomy.dernierClub(p);
- const a=nativeLeagueEconomy.attrait({origine:nativeLeagueEconomy.origine(p,id=>S.clubs[id]?budgetLigue(id):null,parNom),destination:budgetLigue(S.club),joueurId:p.id,age:p.age,situation:nativeLeagueEconomy.situation(p,S.season,S.club,passe&&clubNomme(passe)?.id===S.club?passe:club().name)});
+ const attrait=()=>{
+  const clubNomme=nom=>typeof nativeClubCree!=='undefined'?nativeClubCree.designe(S,nom):S.clubs.find(x=>x.name===nom);
+  const parNom=nom=>{const c=clubNomme(nom);return c?budgetLigue(c.id):null;},passe=nativeLeagueEconomy.dernierClub(p);
+  return nativeLeagueEconomy.attrait({origine:nativeLeagueEconomy.origine(p,id=>S.clubs[id]?budgetLigue(id):null,parNom),destination:budgetLigue(S.club),joueurId:p.id,age:p.age,situation:nativeLeagueEconomy.situation(p,S.season,S.club,passe&&clubNomme(passe)?.id===S.club?passe:club().name)});
+ };
+ const a=c.a??(c.a=attrait());
  if(plancher)return {...r,base:juste,asked:Math.max(Math.ceil(p.salary/10)*10,Math.round(Math.max(juste,plancher)*a.multiplicateur/10)*10)};
  return {...r,base:juste,asked:Math.max(10,Math.round(juste*a.multiplicateur/10)*10)};
 }
