@@ -340,10 +340,12 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    const playedIds = sheet.lineup.concat(sheet.reserves.slice(0, 4 + hash % 5));
    return { nation, sheet, strength, playedIds };
   });
-  const result = imposed ? imposed.result : competitions.simulateResult(edition, fixture.id, {
+  let result = imposed ? imposed.result : competitions.simulateResult(edition, fixture.id, {
    seed: state.seed, homeStrength: sides[0].strength, awayStrength: sides[1].strength,
   });
   const updated = competitions.recordResult(edition, fixture.id, result);
+  // Score imposé : rangé sous sa forme canonique (winnerId, null pour un nul hors couperet), celle que relit `validate`.
+  if (imposed) result = updated.fixtures.find(row => row.id === fixture.id).result;
   for (const { nation, sheet, playedIds } of sides) callups.recordInternationalAppearances(state.appearances, {
    fixtureId: fixture.id, date: fixture.date, nation, ...sheet, playedIds, completed: true,
   });

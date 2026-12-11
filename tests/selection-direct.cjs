@@ -65,6 +65,29 @@ function feuille(jeu, model) {
 }
 const reel = jeu => lire(jeu, 'S.clubs.map(c=>c.players.map(p=>[p.id,p.condition,p.injury||0,p.dev?.minutes??null,p.commotion??null]))');
 
+// Score imposé (résultat du direct, international-native.cjs directClore) : rangé sous sa forme canonique (winnerId, y
+// compris null pour un nul hors phase couperet), sinon le profil rechargé est illisible (« Résultat international invalide. »).
+test('Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)', () => {
+  const competitions = require('../native/engine/international-competitions.cjs');
+  const callups = require('../native/engine/international-callups.cjs');
+  const joueurs = [{ id: 'lnr:hook', pos: 'Talonneur', fam: 1, rating: 84, age: 29 }];
+  const game = require('../native/engine/international-career.cjs').createInternationalCareer(competitions, callups,
+    { players: { 'lnr:hook': { seniorNation: 'FRA', seniorCaps: 12 } } });
+  const start = game.advance(game.initial('2026-12-01', 42), { from: '2026-12-01', to: '2027-02-06', players: joueurs,
+    clubPlayerIds: ['lnr:hook'], managedNation: 'FRA' }).state;
+  const fixtureId = 'six-nations-2027-r1-3', base = { date: start.date, fixtureId, managedNation: 'FRA', players: joueurs };
+  const { fixture, sides } = game.sheets(start, base);
+  assert.equal(fixture.phase, 'league');
+  const imposees = Object.fromEntries(sides.map(s => [s.nation, { lineup: s.lineup, reserves: s.reserves, playedIds: s.lineup }]));
+  for (const [score, winnerId] of [[[24, 17, 3, 2], fixture.homeId], [[14, 14, 2, 2], null]]) {
+    const [home, away, homeTries, awayTries] = score;
+    const joue = game.play(start, { ...base, imposed: { result: { home, away, homeTries, awayTries }, sides: imposees } });
+    const r = joue.state.results[2027][fixtureId];
+    assert.deepEqual(r, { home, away, homeTries, awayTries, winnerId }, 'forme canonique');
+    assert.equal(game.validate(JSON.parse(JSON.stringify(joue.state))), true, 'profil relu');
+  }
+});
+
 test('Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant', { timeout: 1800000 }, () => {
   jourDouble();
   const jeu = ouvrir('direct');
@@ -76,11 +99,17 @@ test('Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture
     assert.equal(model.next.international.opponent, 'USA');
     assert.equal(model.meta.calendarCadence.matchReady, true);
     assert.equal(model.meta.calendarCadence.canAdvance, false);
-    // Avant-match de la sélection : les convoqués, à chaque réponse (section `international` reprise comprise).
-    assert.deepEqual(ids(model.squad), ids(model.international.squad), 'convoqués après le club');
+    // Hors du direct de la sélection, model.squad reste l'effectif du club, à chaque réponse (section `international`
+    // reprise comprise) : l'infirmerie du club ouverte après le match du club lit ses blessés (les écrans de la sélection
+    // lisent les convoqués dans model.international, tactics_nation.gd).
+    for (const m of [model, jeu.call('snapshot')]) {
+      assert.equal(m.next?.competitionId, 'selection');
+      console.log('# rendez-vous du club :', JSON.stringify(m.clubLife?.clubMeetings?.scene ? { kind: m.clubLife.clubMeetings.scene.kind, playerId: m.clubLife.clubMeetings.scene.playerId } : null));
+      assert.deepEqual(ids(m.squad), duClub(jeu), 'effectif du club après le match du club');
+      const rdv = m.clubLife?.clubMeetings?.scene;
+      if (rdv?.playerId) assert.ok(ids(m.squad).includes(rdv.playerId), 'infirmerie : joueur du dossier dans l’effectif (' + rdv.kind + ')');
+    }
     model = jeu.call('snapshot');
-    assert.equal(model.next?.competitionId, 'selection');
-    assert.deepEqual(ids(model.squad), ids(model.international.squad), 'convoqués à la réponse suivante');
     assert.equal(model.meta.calendarCadence.feuille?.mode, model.international.feuille.mode, 'feuille du jour = celle de la sélection');
     // Avant-match comme au club : heure du coup d'envoi, météo de la rencontre, mot de Gabi avec ses clés.
     assert.match(String(model.next.kickoffLocal), /^\d\d:\d\d$/u, 'heure du coup d’envoi');
@@ -104,6 +133,9 @@ test('Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture
     const avant = reel(jeu);
     model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
     assert.ok(model.live, 'direct ouvert');
+    const convoques = ids(model.international.squad);
+    const desConvoques = m => ids(m.squad).filter(id => convoques.includes(id)).length;
+    assert.ok(desConvoques(model) >= 15 && desConvoques(model) === ids(model.squad).filter(id => !/^national-/u.test(id)).length, 'pendant le direct : model.squad = joueurs de la feuille de la bulle');
     assert.deepEqual(model.live.teams.map(t => t.nation), ['JPN', 'USA']);
     assert.equal(model.live.meteo?.libelle, meteoAvant.libelle, 'le direct reprend la météo annoncée');
     assert.deepEqual(model.next.meteo, meteoAvant, 'même météo pendant le direct');
@@ -115,6 +147,7 @@ test('Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture
     assert.equal(refusJour.ok, false, 'pas de jour suivant pendant le direct');
     // Pause du direct (mi-temps, essai, carton) : reprise comme à l'écran.
     while (!model.live.finished) model = model.live.paused ? jeu.call('pause', { paused: false }) : jeu.call('tick', { steps: 60 });
+    assert.ok(desConvoques(model) >= 15, 'après-match de la sélection : encore les convoqués');
     model = jeu.regler(skipMatchTalk(jeu.call('finish_round'), jeu.call));
     assert.ok(!model.live);
     const r = lire(jeu, `S.national.career.results[2026][${JSON.stringify(FIXTURE)}]`);
@@ -179,6 +212,41 @@ test('Sélection en direct : fermer le jeu pendant le direct reprend avant le co
   } finally { jeu.bridge.close(); }
 });
 
+// Profil écrit sur disque après la clôture, relu pour de vrai (jeu simple, puis jeu avec journal et écritures différées) ;
+// le jour suivant joué sur l'état relu et sur l'état vivant donne le même S. En mode journal, nul imposé en demi-finale
+// (phase couperet : qualification aux tirs au but).
+for (const [mode, opts, nul] of [['simple', {}, false], ['journal', { deferredCommits: true, journal: true }, true]]) {
+  test(`Sélection en direct : profil relu après la clôture (${mode}${nul ? ', nul en couperet' : ''})`, { timeout: 1800000 }, () => {
+    const dir = path.join(racine, 'relu-' + mode); couper(base, dir);
+    const jeu = M.ouvrir({ dataDir: dir, testVm: true, ...opts });
+    try {
+      let model = feuille(jeu, clubJoue(jeu));
+      model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
+      model = skipMatchTalk(jeu.call('delegate'), jeu.call);
+      assert.ok(model.live.finished);
+      if (nul) jeu.bridge.vm.run('CDSelectionDirect.dans(()=>{S.live.score=[14,14];S.live.tries=[2,2];})');
+      model = jeu.regler(skipMatchTalk(jeu.call('finish_round'), jeu.call));
+      const r = lire(jeu, `S.national.career.results[2026][${JSON.stringify(FIXTURE)}]`);
+      if (nul) assert.deepEqual([r.home, r.away, r.decidedBy], [14, 14, 'kicking-competition']);
+      assert.ok(Object.hasOwn(r, 'winnerId'), 'résultat canonique');
+      jeu.bridge.handle?.flush?.();
+      const relu = path.join(racine, 'relu-' + mode + '-copie'); couper(dir, relu);
+      const autre = M.ouvrir({ dataDir: relu, testVm: true, ...opts });
+      try {
+        const m = autre.call('snapshot');
+        assert.ok(!m.meta.profileError, 'profil lisible : ' + m.meta.profileError);
+        assert.equal(m.meta.calendarToday, JOUR);
+        assert.deepEqual(lire(autre, `S.national.career.results[2026][${JSON.stringify(FIXTURE)}]`), r);
+        const vivant = jeu.regler(jeu.call('advance_day', { fromDate: JOUR }));
+        const repris = autre.regler(autre.call('advance_day', { fromDate: JOUR }));
+        assert.ok(vivant.meta.calendarToday > JOUR);
+        assert.equal(repris.meta.calendarToday, vivant.meta.calendarToday);
+        assert.equal(autre.bridge.vm.run('JSON.stringify(S)'), jeu.bridge.vm.run('JSON.stringify(S)'), 'jour suivant identique');
+      } finally { autre.bridge.close(); }
+    } finally { jeu.bridge.close(); }
+  });
+}
+
 // Jour double OFFICIEL (19/09/2026) : le club joue en championnat (son direct fini et validé reste dans S jusqu'à la fin
 // de semaine) et le Japon la finale contre les Fidji (demi-finale confiée au staff le 12/09).
 const FINALE = 'pacific-nations-cup-2026-final', JOUR2 = '2026-09-19';
@@ -195,7 +263,7 @@ test('Sélection en direct un jour de championnat du club : direct, clôture pro
     assert.equal(model.meta.calendarToday, JOUR2);
     assert.equal(model.next?.international?.fixtureId, FINALE);
     assert.ok(lire(jeu, '!!S.live&&S.live.finished&&S.worldMode.resultConfirmed===true'), 'match de championnat du club joué et validé');
-    assert.deepEqual(ids(model.squad), ids(model.international.squad), 'convoqués');
+    assert.deepEqual(ids(model.squad), duClub(jeu), 'effectif du club avant le direct de la sélection');
     model = feuille(jeu, model);
     model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
     assert.deepEqual(model.live.teams.map(t => t.nation).sort(), ['FIJ', 'JPN']);
@@ -218,6 +286,30 @@ test('Sélection en direct un jour de championnat du club : direct, clôture pro
       model = jeu.regler(r.model);
     }
     assert.ok(model.meta.calendarToday > JOUR2, 'Continuer : jour suivant');
+  } finally { jeu.bridge.close(); }
+});
+
+// « Le staff s'en charge » en double poste : même voie que la délégation du club (delegation_dialog.gd, valider) : coup
+// d'envoi délégué dans la bulle, match joué au moteur de match jusqu'au bout, après-match, compte rendu complet.
+test('Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet', { timeout: 1800000 }, () => {
+  const jeu = ouvrir('staff-delegue');
+  try {
+    let model = feuille(jeu, clubJoue(jeu));
+    model = skipMatchTalk(jeu.call('begin_match', { delegated: true, composition: true }), jeu.call);
+    assert.equal(model.meta.selectionDirect?.actif, true, 'coup d’envoi dans la bulle');
+    model = skipMatchTalk(jeu.call('delegate'), jeu.call);
+    assert.ok(model.live?.finished, 'match joué jusqu’au bout');
+    assert.deepEqual(model.live.teams.map(t => t.nation), ['JPN', 'USA']);
+    model = jeu.regler(skipMatchTalk(jeu.call('finish_round'), jeu.call));
+    const r = lire(jeu, `S.national.career.results[2026][${JSON.stringify(FIXTURE)}]`);
+    assert.ok(r && Object.hasOwn(r, 'winnerId'), 'résultat écrit');
+    const courrier = model.international.mail.find(m => m.id === 'result/' + FIXTURE);
+    assert.ok(courrier, 'courrier du résultat');
+    assert.match(courrier.body, /\d+ – \d+/u, 'score');
+    assert.match(courrier.body, /Essais — |Aucun essai\./u, 'marqueurs');
+    assert.match(courrier.body, /Homme du match : /u, 'homme du match');
+    assert.ok(F.jouee(jeu, FIXTURE, 'JPN')?.length >= 15, 'apparitions');
+    assert.notEqual(model.next?.competitionId, 'selection');
   } finally { jeu.bridge.close(); }
 });
 

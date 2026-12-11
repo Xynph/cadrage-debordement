@@ -670,9 +670,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       if (!jour) return;
       next = directRencontre(jour.fixture, jour.nation, [...[0, 1].map(k => run('S.clubs.length') + k)], run('S.round'));
       model.live = null;
-      // Avant-match : les convoqués de la sélection (lignes de international.squad).
-      // Section `international` reprise (sentinelle) : sa présentation mémorisée (sinon l'effectif du club restait).
-      if (Array.isArray(lire()?.squad)) model.squad = lire().squad.map(p => ({ ...p }));
+      // Avant le coup d'envoi, model.squad reste l'effectif du club (infirmerie, rendez-vous et écrans du club du même
+      // jour) : les écrans de la sélection lisent les convoqués dans model.international (tactics_nation.gd, modele).
+      // Les convoqués ne remplacent model.squad que pendant le direct de la sélection et son après-match (bulle ouverte).
     }
     // Météo de la rencontre (world-career.cjs, meteoSelection : celle que le direct reprend au coup d'envoi), même forme
     // que celle du club ; avant le coup d'envoi, le mot de Gabi (avant-match.cjs, gabiSelection).
