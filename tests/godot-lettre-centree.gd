@@ -394,9 +394,9 @@ func banc_essai() -> void:
 	C.density = avant
 
 func lien_club_autre() -> BaseButton:
-	var own := int(app.model.club.id)
+	var adversaire := int(OS.get_environment("CD_LETTRE_ADVERSAIRE"))
 	for n: Node in app.root_content.find_children("*", "BaseButton", true, false):
-		if n.get_meta("entity_kind", "") == "club" and (n as Control).is_visible_in_tree() and int(n.get_meta("entity_id", "-1")) != own: return n
+		if n.get_meta("entity_kind", "") == "club" and (n as Control).is_visible_in_tree() and int(n.get_meta("entity_id", "-1")) == adversaire: return n
 	return null
 
 func ecrans() -> void:
@@ -426,7 +426,7 @@ func ecrans() -> void:
 	app._navigate("Classements")
 	await poser(20)
 	var lien := lien_club_autre()
-	verifier(lien != null, "un autre club cliquable au classement @ " + resolution)
+	verifier(lien != null, "l'adversaire déjà affronté, cliquable au classement @ " + resolution)
 	if lien == null: return
 	lien.pressed.emit()
 	await attendre("fiche club")

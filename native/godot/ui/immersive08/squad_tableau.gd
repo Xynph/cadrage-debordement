@@ -219,6 +219,7 @@ func _tableau() -> void:
 		_colonnes_actives = _colonnes(int(state.get("immersive_tab", 0)), _etroit(), state.family == U.WATCH_FILTER)
 		if _lt < LARGEUR: _colonnes_actives = _resserrer(_colonnes_actives)
 	else: _colonnes_actives = _colonnes_composees(vue, state.family == U.WATCH_FILTER)
+	_air_du_niveau(_colonnes_actives)
 	var entete := Control.new()
 	entete.name = "RosterHeader"
 	entete.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -290,6 +291,23 @@ func _resserrer(colonnes: Array) -> Array:
 			d.w = float(d.w) * k
 		sortie.append(d)
 	return sortie
+
+## La lettre du Niveau et sa tendance (jusqu'à 40 unités à droite du milieu) ne rétrécissent pas avec la colonne. Quand
+## ce qui suit (potentiel, jauge de condition, texte calé à gauche, portrait) est trop près, la tendance s'affine puis
+## l'ensemble recule dans le blanc de gauche. Aucune colonne ne bouge : rien d'autre n'est rétréci ni recouvert.
+func _air_du_niveau(colonnes: Array) -> void:
+	_niveau_rogne = 0.0
+	_niveau_recul = 0.0
+	for i in colonnes.size() - 1:
+		if colonnes[i].k != "niveau": continue
+		var suivante: Dictionary = colonnes[i + 1]
+		var debut: float = float(suivante.x)
+		if suivante.k == "pot": debut += float(suivante.w) / 2.0 - 19.0
+		elif suivante.k == "joueur": debut -= RETRAIT_NOM
+		elif suivante.a != HORIZONTAL_ALIGNMENT_LEFT: continue
+		var manque := maxf(float(colonnes[i].x) + float(colonnes[i].w) / 2.0 + 55.0 - debut, 0.0)
+		_niveau_rogne = minf(manque, 12.0)
+		_niveau_recul = manque - _niveau_rogne
 
 func _players() -> Array:
 	# Les notes de match (clubLife.matchNotes) accompagnent chaque joueur pour le tri.

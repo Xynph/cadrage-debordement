@@ -28,10 +28,12 @@ function selectionneur(role, mode, options = {}) {
   } catch (error) { jeu.fermer(); throw error; }
 }
 
-// « Continuer » jusqu'à la condition (rendez-vous et décisions du club réglés en chemin).
+// « Continuer » jusqu'à la condition (rendez-vous et décisions du club réglés en chemin). Le jour d'un amical du club
+// (double poste), « Continuer » refuse : « Jour suivant » le laisse à Gabi, comme le manager.
 function jusqua(jeu, model, condition, ou) {
   for (let n = 0; n < 30 && !condition(model); n++) {
-    model = jeu.regler(jeu.call('advance_until_event', { fromDate: model.meta.calendarToday }));
+    const amical = model.meta.calendarCadence?.matchReady && model.next?.competitionId === 'amical';
+    model = jeu.regler(jeu.call(amical ? 'advance_day' : 'advance_until_event', { fromDate: model.meta.calendarToday }));
   }
   assert.ok(condition(model), ou + ' : non atteint au ' + model.meta.calendarToday);
   return model;

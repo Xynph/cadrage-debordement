@@ -3,6 +3,10 @@ extends "res://ui/immersive08/squad_entete.gd"
 
 # ---------------------------------------------------------------- lignes
 
+## Niveau à l'étroit (réglé par le tableau, en unités) : tendance affinée, puis lettre et tendance reculées vers la gauche.
+var _niveau_rogne := 0.0
+var _niveau_recul := 0.0
+
 ## « 12/01 » : date du jour (état de la carrière) plus `jours`, ou "" si la date du jour est inconnue.
 func _date_retour(jours: int) -> String:
 	var meta: Dictionary = app.model.get("meta", {})
@@ -152,10 +156,13 @@ func _row(player:Dictionary,index:int) -> void:
 				# Notation façon FM (planche 24/11) : lettre du staff, relative à notre effectif.
 				var note_n := Notation.resume(app.model,player,true)
 				var w_n := Notation.largeur_note(note_n.niveau_note, 32)
-				# Lettre et tendance un peu à gauche du milieu : de l'air avant la colonne suivante (jauge de condition).
-				Notation.pastille_note(row,x+l/2.0-w_n/2.0-14,h/2.0,note_n.niveau_note,32,"RosterLevel")
+				# Lettre et tendance un peu à gauche du milieu : de l'air avant la colonne suivante (jauge de condition). À l'étroit
+				# (_air_du_niveau) l'écart entre elles se ferme, la tendance s'affine et l'ensemble recule.
+				var milieu: float = x + l / 2.0 - _niveau_recul
+				var serre := minf(_niveau_rogne, 2.0)
+				Notation.pastille_note(row,milieu-w_n/2.0-14,h/2.0,note_n.niveau_note,32,"RosterLevel")
 				var fl_niveau: Dictionary = Fleches.donnees(app, player).get("niveau", {})
-				if not fl_niveau.is_empty(): Fleches.poser(app, row, Rect2(x+l/2.0+w_n/2.0-12, h/2.0-14, 36, 28), int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
+				if not fl_niveau.is_empty(): Fleches.poser(app, row, Rect2(milieu+w_n/2.0-12-serre, h/2.0-14, 36-(_niveau_rogne-serre), 28), int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
 			"pot":
 				var note_p := Notation.resume(app.model,player,true)
 				Notation.pastille(row,x+l/2.0-19,h/2.0,int(note_p.potentiel),32,"RosterPotential")

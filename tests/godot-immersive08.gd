@@ -391,6 +391,14 @@ func close_progress() -> void:
 func advance_until(id: String, reached: Callable) -> bool:
 	var place: String = app.route
 	for press in 60:
+		# Lot D (#1795) : les amicaux se jouent, « Continuer » s'arrête leur jour ; on le confie au staff par « Jour suivant ».
+		if ContextualFlow.friendly_day(app.model):
+			if not await ContextualFlow.pass_friendly(app, self, check): return false
+			await ContextualFlow.settle_club_meetings(app, self, check)
+			await close_progress()
+			app._navigate(place)
+			await settle()
+			if reached.call(): break
 		# Un amical avant le match officiel : la carte du calendrier porte son propre « Continuer » (#1665).
 		var bouton := id
 		if id=="CompetitionChampAdvance" and not Amicaux.prochain(app.model).is_empty(): bouton = "CompetitionFriendlyAdvance"
@@ -739,7 +747,7 @@ func champ(compact: bool) -> void:
 		await settle()
 	app._navigate("Rivalités" if compact else "Calendrier")
 	await settle()
-	if not await advance_until("ChampPreparationAdvance" if compact else "CompetitionChampAdvance", func(): return app.model.get("next") is Dictionary): return
+	if not await advance_until("ChampPreparationAdvance" if compact else "CompetitionChampAdvance", func(): return app.model.get("next") is Dictionary and not Amicaux.est(app.model.next)): return
 	var upcoming: Variant = app.model.get("next")
 	check(app.bridge.last_response_ok and app.model.meta.week==first.week and upcoming is Dictionary and upcoming.date==first.date and upcoming.venue==first.venue,"La vraie commande s’arrête au prochain match, avec sa date et son terrain")
 	if not upcoming is Dictionary: return

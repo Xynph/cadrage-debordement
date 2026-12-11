@@ -65,7 +65,7 @@ test('Analyse, Club et Bureau graphiques : résultat réel, lecteurs et retours 
     const remaining = deadline - Date.now() - 1000;
     assert.ok(remaining > 0, 'Budget global de 540 s épuisé avant le replay');
     result = spawnSync(process.env.CD_GODOT_EXECUTABLE, [
-      '--display-driver', 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '2560x1440',
+      '--display-driver', process.platform === 'win32' ? 'windows' : 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '2560x1440',
       '--audio-driver', 'Dummy', '--max-fps', '120', '--path', 'native/godot',
       '--script', path.resolve(__dirname, 'godot-analysis-club-graphics.gd'),
     ], {

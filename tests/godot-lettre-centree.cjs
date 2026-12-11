@@ -18,8 +18,13 @@ test('Lettre de Niveau centrée dans son rond, partout et à toute taille (carri
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-lettre-profil-'));
   try {
     const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false });
+    // Un match joué d’abord : la fiche d’un autre club se mesure chez cet adversaire, dont des joueurs sont observés (un
+    // club jamais observé n’a aucun Niveau, donc aucune pastille : Léo, 09/12/2026).
+    let adversaire;
     try {
       let m = M.jusquAuMatch(jeu, M.creer(jeu, 102));
+      adversaire = m.next.pair.find(club => club !== m.club.id);
+      m = M.jusquAuMatch(jeu, M.jusquALaSemaineSuivante(jeu, M.jouerLeMatch(jeu, m)));
       if (!m.selection.valid) m = jeu.call('auto_lineup');
       if (!m.selection.valid) m = jeu.call('promote_cover', { confirmed: true });
       jeu.call('save');
@@ -30,7 +35,7 @@ test('Lettre de Niveau centrée dans son rond, partout et à toute taille (carri
     const args = [...(graphique ? [...(process.platform === 'win32' ? [] : ['--display-driver', 'x11']), '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless']), '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-lettre-centree.gd')];
     const commande = graphique && process.platform !== 'win32' && !process.env.DISPLAY ? 'xvfb-run' : godot;
     const complet = commande === 'xvfb-run' ? ['-a', '-s', '-screen 0 2560x1440x24', godot, ...args] : args;
-    const r = spawnSync(commande, complet, { cwd: racine, encoding: 'utf8', timeout: 1200000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil, CD_LETTRE_OUTPUT: sortie } });
+    const r = spawnSync(commande, complet, { cwd: racine, encoding: 'utf8', timeout: 1200000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil, CD_LETTRE_OUTPUT: sortie, CD_LETTRE_ADVERSAIRE: String(adversaire) } });
     const journal = (r.stdout || '') + (r.stderr || '');
     fs.writeFileSync(path.join(profil, 'godot.log'), journal);
     if (r.error) { console.log('Fin du journal Godot avant arrêt : ' + journal.slice(-3000)); throw r.error; }
