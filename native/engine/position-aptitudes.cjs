@@ -311,7 +311,7 @@ module.exports=function positionAptitudes(){
   }
   // En Nationale, la même règle qu'au coup d'envoi peut autoriser le banc à sept après une promotion.
   if(pool.length>=22&&typeof CDNationaleReducedBench!=='undefined'&&CDNationaleReducedBench&&team.id===S?.club
-   &&CDWorldCareer.userFixture(S)?.competitionId==='nationale'){
+   &&(CDWorldCareer.userFixture(S)?.competitionId==='nationale'||CDWorldCareer.leagueId(S,S.club)==='nationale'&&typeof CDReprise!=='undefined'&&!!CDReprise.rencontre(S))){
    const a22=places=>{
     for(const k of [16,17]){
      const feuille=meilleure(places,22,k);

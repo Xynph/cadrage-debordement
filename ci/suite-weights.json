@@ -31,6 +31,8 @@
       "tests/amicaux-staff.cjs": 200,
       "tests/amicaux-choix.cjs": 220,
       "tests/amicaux-calendrier.cjs": 64,
+      "tests/amicaux-suite.cjs": 60,
+      "tests/amicaux-banc-22.cjs": 50,
       "tests/selection-direct.cjs": 220,
       "tests/academy-follow-up-career.cjs": 79,
       "tests/accord-libre-repris.cjs": 68,
