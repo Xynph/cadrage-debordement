@@ -200,7 +200,7 @@ function createBridge(options={}){
     if(!dead)throw e;
     fs.unlinkSync(lock);lockFd=fs.openSync(lock,'wx');
    }
-   fs.writeFileSync(lockFd,ownership);identity=fs.fstatSync(lockFd);
+   fs.writeFileSync(lockFd,ownership);identity=fs.fstatSync(lockFd,{bigint:true});
   });
  }catch(e){if(lockFd!==undefined)fs.closeSync(lockFd);throw Error(e.code==='EEXIST'?'Le jeu est déjà ouvert sur cet ordinateur. Ferme l’autre fenêtre, puis relance-le.':'Ta sauvegarde est inaccessible pour le moment. Ferme les autres fenêtres du jeu, puis relance-le.');}
  let closed=false,store={},seed=(options.seed??Math.floor(Math.random()*0xffffffff))>>>0,clock=options.now??Date.now();
@@ -211,7 +211,7 @@ function createBridge(options={}){
   try{flushBeforeClose();}catch{}
   closed=true;
   try{exclusive(()=>{
-   const current=fs.lstatSync(lock);
+   const current=fs.lstatSync(lock,{bigint:true});
    if(current.isSymbolicLink()||current.dev!==identity.dev||current.ino!==identity.ino||fs.readFileSync(lock,'utf8')!==ownership)throw Error('Le verrou de profil n’appartient plus à ce processus.');
    fs.unlinkSync(lock);
   });}finally{fs.closeSync(lockFd);}

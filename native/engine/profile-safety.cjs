@@ -162,15 +162,17 @@ function createStore(dataDir) {
   }
   // legacyProfile : profil natif dont seule la copie d'avant import peut dépasser le plafond (lecture compactée).
   function read(file, max, legacyProfile = false, hash = null) {
-    const initial = fs.lstatSync(file);
+    // bigint : arrondi au-delà de 2^53, un fichier remplacé garderait le même numéro.
+    const initial = fs.lstatSync(file, { bigint: true });
     if (!initial.isFile() || initial.isSymbolicLink() || (!legacyProfile && initial.size > max)) refusal('fichier non ordinaire ou trop volumineux.');
     const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
     try {
-      const actual = fs.fstatSync(fd);
+      const actual = fs.fstatSync(fd, { bigint: true });
+      const size = Number(actual.size);
       if (!actual.isFile() || actual.size !== initial.size || actual.dev !== initial.dev || actual.ino !== initial.ino) refusal('fichier remplacé pendant sa lecture.');
       // overCap marque (tooLarge) un refus dû au seul plafond (le menu des carrières dit « Sauvegarde trop volumineuse »).
       const overCap = error => Object.assign(error instanceof Error ? error : Error(String(error)), { tooLarge: true });
-      if (actual.size > max) { try { return readLegacyProfile(fd, actual.size, hash); } catch (error) { throw error?.unreadable ? error : overCap(error); } }
+      if (size > max) { try { return readLegacyProfile(fd, size, hash); } catch (error) { throw error?.unreadable ? error : overCap(error); } }
       const bytes = fs.readFileSync(fd);
       if (bytes.length > max) { try { refusal('fichier non ordinaire ou trop volumineux.'); } catch (error) { throw overCap(error); } }
       if (hash) hash.update(bytes);
