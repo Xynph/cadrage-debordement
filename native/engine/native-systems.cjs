@@ -6,6 +6,8 @@ const matchStats=require('./match-stats.cjs');
 const accordsManager=require('./accords-manager.cjs');
 // Effets d'un match simulé sur les joueurs (effets-simules.cjs) : installé tel quel dans la VM (CDEffetsSimules).
 const effetsSimules=require('./effets-simules.cjs');
+// Direct du match de la sélection dirigée (selection-direct.cjs, « bulle ») : installé tel quel dans la VM (CDSelectionDirect).
+const selectionDirect=require('./selection-direct.cjs');
 // Règles de la liste européenne (CDEpcr, liste-europe.cjs) : chargées hors du texte injecté, pour que le nom du
 // fichier ne soit pas lu comme un texte du jeu (tests/jeu-base-sans-nom-reel.cjs).
 const reglesListeEurope=require('./epcr-eligibility.cjs');
@@ -43,6 +45,7 @@ function bootstrap(){
  const CDMatchNotesMoteur=(${matchNotes.moteur.toString()})();
  const CDMatchStats=(${matchStats.fabrique.toString()})();
  const CDEffetsSimules=(${effetsSimules.fabrique.toString()})();
+ const CDSelectionDirect=(${selectionDirect.fabrique.toString()})();
  const CDEpcr=(${reglesListeEurope.factory.toString()})();
  const nativeSystems=(()=>{
   const domains={${definitions}},owners=new Map(),memo=new Map(),memoStats={};

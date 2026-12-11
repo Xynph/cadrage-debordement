@@ -14,6 +14,7 @@ const Espoir = preload("res://ui/espoir_appel.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const CareerProgression = preload("res://ui/career_progression.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 
 const NOM := "ConfirmationStaff"
 ## Souris ignorée à l'ouverture : le second clic d'un double clic ne répond pas à la question.
@@ -34,6 +35,7 @@ static func attend(app_: Control) -> bool:
 	var meta: Dictionary = model.get("meta", {})
 	if meta.get("canAdvanceSeason", false) or not CareerProgression.kickoff_allowed(meta): return false
 	if FeuilleMatch.incomplete(meta) or ActionObligatoire.conference_en_attente(model): return false
+	if Amicaux.selection(model.get("next")): return true
 	return Present.reduced_bench_number(model) == 0 and Espoir.offer(model).is_empty()
 
 static func ouverte(app_: Node) -> Control:
@@ -85,6 +87,8 @@ func _confirmer() -> void:
 	if cible.waiting: return
 	fermer()
 	Choix.choisir(cible, "staff")
+	# Club comme sélection (double poste) : coup d'envoi délégué puis match joué par le staff jusqu'au bout, après-match et
+	# compte rendu complet (score, marqueurs, homme du match) ; le moteur ouvre la bulle de la sélection.
 	Delegation.valider(cible, payload)
 
 func _ready() -> void:

@@ -10,6 +10,7 @@ const Availability = preload("res://ui/international_availability.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const SelVue = preload("res://ui/selections_vue.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 
 ## Mise en page de la vue d'ensemble : "A" = cartes, puis [groupe + frise | calendrier], puis la liste des 24 sélections
 ## en pleine largeur dessous (la page défile) ; "B" = cartes, puis [groupe + frise + calendrier | liste défilante dans sa colonne].
@@ -156,7 +157,31 @@ static func _editable_fixture(model: Dictionary) -> Dictionary:
 	var upcoming: Variant = model.get("international", {}).get("nextManagedFixture")
 	return upcoming if upcoming is Dictionary and upcoming.has("id") else {}
 
-static func play_current(app: Control) -> void:
+## « Jouer » de la sélection (11/12/2026). Double poste : le match se joue avec les écrans du club (avant-match, direct,
+## après-match) dès qu'il est la rencontre du jour ; avant, le club joue d'abord (bouton grisé, `jouer_permis`).
+## Sélectionneur seul : simulation, comme avant.
+static func ouvrir_avant_match(app: Control) -> void:
+	if Amicaux.selection(app.model.get("next")):
+		app._navigate("Match")
+	elif nation_only(app.model):
+		jouer_au_staff(app)
+
+## « Jouer » actif : feuille complète et, en double poste, le match de la sélection est la rencontre du jour.
+static func jouer_permis(app: Control) -> bool:
+	if app.waiting or Sheet.incomplete(international_de(app.model)): return false
+	return nation_only(app.model) or Amicaux.selection(app.model.get("next"))
+
+## Info-bulle de « Jouer » inactif : le compteur de la feuille ; rien tant que le club n'a pas joué (jour double).
+static func jouer_infobulle(app: Control) -> String:
+	if not nation_only(app.model) and not Amicaux.selection(app.model.get("next")): return ""
+	return Sheet.compteur(international_de(app.model)) if Sheet.incomplete(international_de(app.model)) else ""
+
+static func international_de(model: Dictionary) -> Dictionary:
+	var valeur: Variant = model.get("international")
+	return valeur if valeur is Dictionary else {}
+
+## Match de la sélection simulé (« Le staff s'en charge », sélectionneur seul) : national_play_match.
+static func jouer_au_staff(app: Control) -> void:
 	var fixture := current_fixture(app.model)
 	if fixture.is_empty(): return
 	var payload := {"fixtureId":fixture.id, "fromDate":fixture.date}
@@ -196,10 +221,10 @@ static func _fixture_name(fixture: Dictionary, names: Dictionary) -> String:
 static func _add_play_button(app: Control, parent: Control, international: Dictionary, names: Dictionary) -> void:
 	var fixture := current_fixture(app.model)
 	if not fixture.is_empty():
-		var play := G.button("Jouer · " + _fixture_name(fixture, names), play_current.bind(app), true)
+		var play := G.button("Jouer · " + _fixture_name(fixture, names), ouvrir_avant_match.bind(app), true)
 		play.name = "NationalPlayMatch"
-		play.disabled = app.waiting or Sheet.incomplete(international)
-		if Sheet.incomplete(international): play.tooltip_text = Sheet.compteur(international)
+		play.disabled = not jouer_permis(app)
+		play.tooltip_text = jouer_infobulle(app)
 		parent.add_child(play)
 	elif international.get("nextManagedFixture") is Dictionary:
 		var next: Dictionary = international.nextManagedFixture

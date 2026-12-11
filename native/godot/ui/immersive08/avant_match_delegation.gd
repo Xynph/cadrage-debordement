@@ -117,7 +117,7 @@ static func _affiche(ecran, app: Control, next: Dictionary, data: Dictionary, pi
 	journee.clip_text = true
 	journee.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	C.fill(journee)
-	if Amicaux.est(next):
+	if Amicaux.hors_championnat(next):
 		journee.clip_text = false
 		journee.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		var amical := CompetitionTag.rangee(journee, "amical", app.model, "MatchDelegationCompetition", ecran.M(28))

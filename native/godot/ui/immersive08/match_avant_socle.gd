@@ -181,10 +181,39 @@ func _ouvrir_preparation() -> void:
 	app._navigate("Préparation")
 
 func _ouvrir_joueur(id: String) -> void:
-	if app.navigation_controller.open_entity({"kind": "player", "id": id}): return
+	# Match de la sélection : la fiche du convoqué (feuille de la sélection), pas un joueur de l'effectif du club.
+	var cible := {"kind": "player", "id": id}
+	if Amicaux.selection(app.model.get("next")): cible.selection = true
+	if app.navigation_controller.open_entity(cible): return
 	_ouvrir_preparation()
 
+## Source des cartes de survol des joueurs de la feuille du jour : convoqués de la sélection ou effectif du club.
+func _source_joueurs() -> String:
+	return "selection" if app != null and Amicaux.selection(app.model.get("next")) else "squad"
+
+## Feuille du jour : la Composition du club, ou l'onglet Feuille de match de Sélections pour le match de la sélection.
+func _aller_composition() -> void:
+	if Amicaux.selection(app.model.get("next")): app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
+	else: _aller("Composition")
+
+## « État du groupe » : l'Effectif du club, ou la feuille de la sélection pour le match de la sélection (jamais l'Effectif du club).
+func _aller_etat_groupe() -> void:
+	if Amicaux.selection(app.model.get("next")): _aller_composition()
+	else: _aller("Effectif")
+
+## Modèle montré : celui du club, ou, pour le match de la sélection, la feuille de la sélection à la forme du club
+## (places, convoqués et leur Niveau : tactics_nation.modele).
+func _modele_du_jour(model: Dictionary) -> Dictionary:
+	if not Amicaux.selection(model.get("next")) or app == null: return model
+	var Nation: Script = load("res://ui/immersive08/tactics_nation.gd")
+	if load("res://ui/national_sheet.gd").slots(Nation.international(app)).size() < 23: return model
+	return Nation.modele(app)
+
 func _ouvrir_club(club: Dictionary) -> void:
+	# Sélection : la fiche de la nation (les identifiants des équipes sont des index de rencontre).
+	if not str(club.get("nation", "")).is_empty():
+		app.navigation_controller.open_entity({"kind": "nation", "id": str(club.nation)})
+		return
 	var id: Variant = club.get("id")
 	if not (id is int or id is float): return
 	if not app.navigation_controller.open_entity({"kind": "club", "id": str(int(id))}): _aller("Classements")
@@ -204,6 +233,7 @@ func _retour_precedent() -> void:
 func ouvrir_page(nom: String) -> void:
 	if app == null or app.waiting or not app._live().is_empty() or not app.model.get("next") is Dictionary: return
 	if nom == "delegation" and FeuilleMatch.incomplete(app.model.get("meta", {})): return
+	if Amicaux.selection(app.model.get("next")): return
 	if nom == "espoir" and Espoir.offer(app.model).is_empty() and Present.reduced_bench_number(app.model) == 0: return
 	_changer_page(nom)
 
@@ -228,7 +258,8 @@ func _changer_page(nom: String) -> void:
 	if not _model.is_empty() and is_instance_valid(_play): refresh(_model, _play)
 
 ## Rafraîchit l'écran (reconstruit seulement quand les données montrées changent).
-func refresh(model: Dictionary, play: Button) -> void:
+func refresh(model_recu: Dictionary, play: Button) -> void:
+	var model := _modele_du_jour(model_recu)
 	_model = model
 	_play = play
 	var next: Dictionary = model.next if model.get("next") is Dictionary else {}
@@ -256,6 +287,8 @@ func _construire(_model_: Dictionary, _next: Dictionary, _play_: Button, _etat: 
 
 func _page_possible(model: Dictionary, page: String) -> bool:
 	if not model.get("next") is Dictionary or model.next.is_empty(): return false
+	# Sélection : ni délégation détaillée, ni espoir, ni tests physiques (données du club).
+	if Amicaux.selection(model.next): return false
 	if page == "espoir": return not Espoir.offer(model).is_empty() or Present.reduced_bench_number(model) != 0
 	if page == "tests": return not Tests.lignes(model).is_empty()
 	return page == "delegation" and not FeuilleMatch.incomplete(model.get("meta", {}))

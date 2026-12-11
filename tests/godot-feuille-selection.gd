@@ -306,6 +306,9 @@ func mini_fiche_et_liberer() -> void:
 		await souris(Vector2(4, 4))
 		await attendre_ms(300)
 	# « Libérer » (Suppr sur le n° 1) : fenêtre « LIBÉRER » ; l'écran redessiné la ferme (pas de rappel sur un relais libéré).
+	# Le survol du (i) demande la fiche du club du candidat. Machine chargée, la réponse arrivait après Suppr : la feuille
+	# n'est pas modifiable pendant l'attente (Selection.editable), Suppr était ignoré. On attend la réponse, comme le joueur.
+	if app.waiting: await attendre_moteur()
 	(noeud("LineupSlot01") as Button).grab_focus()
 	for i in 3: await process_frame
 	await touche(KEY_DELETE)
@@ -663,6 +666,9 @@ func mini_fiche(id: String) -> Control:
 	var Carte: Script = load("res://ui/carte_joueur_survol.gd")
 	var carte: Control = null
 	for essai in 3:
+		# Réponse du moteur encore attendue (fiche de club demandée plus tôt, machine chargée) : la feuille n'est pas
+		# modifiable et sa réponse redessinerait l'écran ; on la laisse arriver avant d'ouvrir.
+		if app.waiting: await attendre_moteur()
 		var relais := noeud("NationalSheetRelay")
 		var ancre := noeud("LineupSlot01")
 		if relais == null or ancre == null: return null

@@ -211,7 +211,8 @@ function factory(){
   const plan=data.planAdverse;
   // Le plan probable passe avant tout sauf un vent fort : c'est ce que le manager doit préparer.
   if(plan)ajoute('plan-adverse',90,plan.titre,plan.raison+(plan.confiance==='incertaine'?' (lecture incertaine)':''));
-  const m=meteo(s,f);
+  for(const c of data.clesEnPlus||[])ajoute(c.id,c.priorite,c.titre,c.detail);
+  const m=data.meteo!==undefined?data.meteo:meteo(s,f);
   if(ventOriente(m)){
    const fort=m.vent===2?10:0;
    if(m.sens===nous){ajoute('vent-dos',88+fort,'Marquer tôt avec le vent','il est dans notre dos en 1re période');ajoute('vent-face-2',62+fort,'Tenir après la pause','le vent nous fera face en 2e période');}
@@ -234,7 +235,7 @@ function factory(){
    if(a.melees!==null&&b.melees!==null&&b.melees-a.melees>=5)ajoute('melee-tenir',53,'Tenir en mêlée','leur mêlée gagne '+b.melees+' % de ses introductions');
   }
   // Complaisance (tactical-plans.js, RELACHEMENT) : gros favori → risque de jour sans, qu'une causerie exigeante annule.
-  const ecart=ecartNiveau(s,own,adv);
+  const ecart=data.ecart!==undefined?data.ecart:ecartNiveau(s,own,adv);
   if(ecart!==null&&typeof RELACHEMENT!=='undefined'&&ecart>=RELACHEMENT.seuil)ajoute('relachement',84,'Pas de relâchement','on est favoris : causerie exigeante avant le coup d’envoi');
   const leur=data.forme[eux]||[],victoires=leur.filter(x=>x==='V').length;
   if(leur.length>=4&&victoires>=4)ajoute('dynamique',48,'Casser leur dynamique',victoires+' victoires sur leurs '+leur.length+' derniers matchs');
@@ -248,11 +249,34 @@ function factory(){
   const retenues=[];for(const c of cles){if(retenues.length>=3)break;if(c.id.endsWith('-2')&&!retenues.some(x=>x.id.startsWith('vent-')))continue;retenues.push(c);}
   let phrase='';
   const rang=data.rangs[eux];
-  if(fo&&rang)phrase='Ils sont '+(rang===1?'1ers':rang+'es')+' et prennent '+virgule(fo.equipes[eux].encaisses,0)+' points par match.';
+  if(data.phrase)phrase=data.phrase;
+  else if(fo&&rang)phrase='Ils sont '+(rang===1?'1ers':rang+'es')+' et prennent '+virgule(fo.equipes[eux].encaisses,0)+' points par match.';
   else if(fo)phrase='Ils marquent '+virgule(fo.equipes[eux].essais)+' essais et prennent '+virgule(fo.equipes[eux].encaisses,0)+' points par match.';
   else if(leur.length)phrase='Ils restent sur '+victoires+' victoire'+(victoires>1?'s':'')+' en '+leur.length+' match'+(leur.length>1?'s':'')+'.';
   else phrase='Premier match de la saison pour eux comme pour nous.';
   return {phrase:phrase+' Trois clés pour moi :',cles:retenues.map(({titre,detail})=>({titre,detail}))};
+ }
+ // Mot de Gabi pour le match de la sélection dirigée (international-native.cjs, directProjection) : mêmes clés que le
+ // club (météo de la rencontre, clés de toujours), plus ce que le staff sait d'une sélection : la condition des
+ // convoqués et le rang mondial des deux sélections. `r` = model.next (forme du contrat), `convoques` = lignes de
+ // international.squad, `classement` = international.rankings. Lecture seule, sans tirage.
+ const ORDINAL=n=>n===1?'1ers':n+'es';
+ function gabiSelection(s,{r,meteo:m=null,convoques=[],classement=[]}={}){
+  if(!r||!r.international)return null;
+  const nation=r.international.nation,adverse=r.international.opponent;
+  const nous=r.home?.nation===nation?0:1;
+  const f={id:r.international.fixtureId,competitionId:r.international.competitionId,homeId:nous===0?'nous':'eux',awayId:nous===0?'eux':'nous'};
+  const plus=[];
+  const joueurs=convoques.filter(p=>p&&!p.nationalReserve);
+  const fatigues=joueurs.filter(p=>!(p.injury>0)&&Number(p.condition)<85).length;
+  if(fatigues>=3)plus.push({id:'fraicheur',priorite:70,titre:'Ménager les organismes',detail:fatigues+' convoqués sous 85 % de condition'});
+  const rang=id=>classement.find(x=>x&&x.nation===id)?.rank??null,a=rang(nation),b=rang(adverse);
+  const nom=r[nous===0?'away':'home']?.name||adverse;
+  if(a&&b&&b<a)plus.push({id:'outsider',priorite:74,titre:'Les faire douter tôt',detail:nom+' est '+(b===1?'1re':b+'e')+' nation mondiale'});
+  if(a&&b&&b-a>=5)plus.push({id:'relachement',priorite:84,titre:'Pas de relâchement',detail:'on est favoris, ils n’ont rien à perdre'});
+  const phrase=a&&b?'Ils sont '+ORDINAL(b)+' mondiaux, nous '+ORDINAL(a)+'.':'On prépare ce match ensemble.';
+  return gabi(s,f,'nous','eux',{planAdverse:null,aSurveiller:{joueurs:[]},forces:null,forme:[[],[]],rangs:[null,null],arbitre:null,
+   meteo:m,ecart:null,clesEnPlus:plus,phrase});
  }
  function rangs(s,pair){
   return pair.map(id=>{
@@ -348,6 +372,6 @@ function factory(){
  function validate(){return true;}
  function execute(){throw Error('Avant-match : aucune commande.');}
  function installHooks(){return true;}
- return {project,validate,execute,installHooks,rencontre,forme,forces,confrontations,aSurveiller,gabi,planAdverse,PLAN};
+ return {project,validate,execute,installHooks,rencontre,forme,forces,confrontations,aSurveiller,gabi,gabiSelection,planAdverse,PLAN};
 }
 module.exports={files,commands,factory};

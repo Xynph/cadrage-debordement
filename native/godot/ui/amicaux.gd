@@ -12,6 +12,24 @@ static func liste(model: Dictionary) -> Array:
 static func est(rencontre: Variant) -> bool:
 	return rencontre is Dictionary and str(rencontre.get("competitionId", "")) == "amical"
 
+## Match de la sélection dirigée joué avec les écrans du club (double poste, 11/12/2026) : model.next le jour venu.
+static func selection(rencontre: Variant) -> bool:
+	return rencontre is Dictionary and str(rencontre.get("competitionId", "")) == "selection"
+
+## Hors championnat (amical ou sélection) : ni classement, ni rang, ni journée, ni presse.
+static func hors_championnat(rencontre: Variant) -> bool:
+	return est(rencontre) or selection(rencontre)
+
+## Côté du manager dans la rencontre (0 : domicile, 1 : extérieur). Sélection : la nation dirigée (`international.nation`) ;
+## les identifiants des deux équipes sont des index de rencontre, jamais ceux des clubs.
+static func cote_nous(model: Dictionary, rencontre: Variant) -> int:
+	if not rencontre is Dictionary: return 0
+	if selection(rencontre):
+		var nation := str(rencontre.get("international", {}).get("nation", ""))
+		return 1 if not nation.is_empty() and str(rencontre.get("away", {}).get("nation", "")) == nation else 0
+	var club_id: Variant = model.get("club", {}).get("id") if model.get("club") is Dictionary else null
+	return 1 if club_id != null and rencontre.get("away", {}).get("id") == club_id else 0
+
 ## Le prochain amical quand c'est le prochain match du club (avant la prochaine rencontre officielle) ; {} sinon.
 static func prochain(model: Dictionary) -> Dictionary:
 	if liste(model).is_empty(): return {}

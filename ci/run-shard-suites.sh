@@ -98,6 +98,8 @@ budget() {
     tests/amicaux-choix.cjs) echo 600s ;;
     # Amicaux au calendrier (07/12/2026) : carrière jusqu'au 15 août, 30 s en local.
     tests/amicaux-calendrier.cjs) echo 420s ;;
+    # Direct du match de la sélection (11/12/2026) : carrière jusqu'au jour double, match du club joué une fois puis repris : 196 s en local sous charge.
+    tests/selection-direct.cjs) echo 900s ;;
     # Archives détaillées (08/12/2026) : six fins de saison Monde (scores posés) et un journal court : 231 s en local.
     tests/archives.cjs) echo 900s ;;
     # Réputation du sélectionneur sans club (07/12/2026) : trois carrières jusqu'à début septembre, 170 s en local.

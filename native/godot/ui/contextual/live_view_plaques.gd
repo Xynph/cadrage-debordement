@@ -91,6 +91,11 @@ func ecusson_club(club: Dictionary, largeur: int) -> Control:
 		dessin.position = Vector2.ONE * float(largeur - dessin_taille) / 2.0
 		ecusson = Control.new()
 		ecusson.custom_minimum_size = Vector2.ONE * largeur
+		# Drapeau (sélection) : il remplit sa largeur, sans marge transparente ; la case prend sa largeur pour que le nom
+		# garde son écart des deux côtés.
+		if not str(club.get("flagCode", "")).is_empty():
+			ecusson.custom_minimum_size.x = dessin_taille
+			dessin.position.x = 0.0
 		ecusson.add_child(dessin)
 		# Initiales jamais masquées (l'écusson les cache sous 11 px) et toujours lues : ivoire, contour sombre.
 		for initiales in dessin.find_children("*", "Label", true, false):

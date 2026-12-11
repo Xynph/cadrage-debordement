@@ -133,8 +133,10 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     finally { delete ctx.nativeLignesNiveau; }
   }
   const clubReleaseFrom = run('typeof CDWorldCareer !== "undefined" && typeof CDWorldCareer.clubReleaseFrom === "function" ? camp => CDWorldCareer.clubReleaseFrom(S, camp) : camp => camp.from');
-  function write(profile) {
-    const avant = rencontresJouees();
+  // `dejaJoues` (clés fixtureId/nation) : camps dont les effets sont déjà appliqués (direct de la sélection, selection-direct.cjs).
+  function write(profile, { dejaJoues = [] } = {}) {
+    const lus = rencontresJouees();
+    const avant = lus && [...lus, ...dejaJoues];
     ctx.nativeNationalWrite = profile;
     try { run('S.national=JSON.parse(JSON.stringify(nativeNationalWrite))'); }
     finally { delete ctx.nativeNationalWrite; }
@@ -591,6 +593,146 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     write(opened);
   }
 
+  // ------------------------------------------------------------ direct de la sélection dirigée (double poste, 11/12/2026)
+  // Contrat « bulle » (selection-direct.cjs) : le jour d'un match de la sélection, une fois le match du club du jour
+  // validé (ou sans match du club ce jour-là), la rencontre de la sélection devient LA rencontre du jour (model.next) ;
+  // coup d'envoi avec la feuille de la sélection, direct hors de S, clôture par career.play au score joué. Sélectionneur
+  // seul : rien ne change (simulation, national_play_match). « Le staff s'en charge » = national_play_match, inchangé.
+  function directDuJour() {
+    if (!supported()) return null;
+    const profile = read();
+    const managed = role(profile);
+    if (!profile || !managed.club || !managed.nation || profile.career.date !== worldDay()) return null;
+    if (run("(()=>{const d=CDWorldCareer.dailyStatus(S);return S.phase==='ended'||!!(d&&d.matchReady)||!!(S.live&&S.worldMode.resultConfirmed!==true)})()")) return null;
+    const fixture = career.currentFixture(profile.career, managed.nation);
+    if (!fixture || fixture.result || !fixture.homeId || !fixture.awayId) return null;
+    return { profile, fixture, nation: managed.nation, opponent: fixture.homeId === managed.nation ? fixture.awayId : fixture.homeId };
+  }
+  const editionDe = fixture => fixture.competitionId ?? (/^(.*?-\d{4})(?:-|$)/.exec(fixture.id)?.[1] || fixture.id);
+  const PALETTE = ['#1d3c78','#9b1c2c','#1f6b3a','#5b2a86','#b35a00','#0f5e6b','#7a1f4d','#3d4a1c'];
+  const couleur = nation => PALETTE[Math.floor(empreinte('couleur|' + nation) * PALETTE.length)];
+  const equipe = (id, nation) => ({ id, name: teamNames[nation] ?? nation, abbr: nation, color: couleur(nation), flagCode: facts.nations[nation]?.[1] ?? null, nation });
+  // Rencontre du jour vue par les écrans (forme du contrat, §3) ; `pair` = index des clubs de la bulle.
+  // Heure du coup d'envoi : celle publiée, sinon la règle des rencontres du calendrier Monde (world-model.cjs,
+  // nativeWorldSchedule : jour de la semaine, fuseau du pays qui reçoit).
+  function horaire(fixture) {
+    if (typeof fixture.kickoffLocal === 'string' && fixture.kickoffLocal) return fixture.kickoffLocal;
+    const f = { id: fixture.id, competitionId: editionDe(fixture), date: fixture.date, homeId: fixture.homeId, awayId: fixture.awayId, neutral: !!fixture.neutralVenue };
+    try { return run(`(()=>{try{return nativeWorldSchedule(${JSON.stringify(f)},CDWorldCareer.edition(S).registry).kickoffLocal||null}catch(e){return null}})()`) || null; } catch (_) { return null; }
+  }
+  function directRencontre(fixture, nation, pair, week) {
+    const edition = editionDe(fixture), opponent = fixture.homeId === nation ? fixture.awayId : fixture.homeId;
+    const kickoffLocal = horaire(fixture);
+    return { pair, home: equipe(pair[0], fixture.homeId), away: equipe(pair[1], fixture.awayId), label: competitionName(edition),
+      competitionId: 'selection', date: fixture.date, round: 0, week, phase: 'league', neutral: !!fixture.neutralVenue, kickoffLocal,
+      international: { fixtureId: fixture.id, competitionId: edition, phase: fixture.phase, venue: fixture.venue ?? null, kickoffLocal,
+        neutralVenue: !!fixture.neutralVenue, nation, opponent } };
+  }
+  // Feuilles du coup d'envoi : « Je fais moi-même » exige les 23 places ; sinon le staff complète (même composition que
+  // national_play_match). Lu aussi par la VM (nativeSelectionFeuilles, CDSelectionDirect.essai).
+  function directFeuilles() {
+    const jour = directDuJour();
+    if (!jour) throw Error('Aucun match de sélection à jouer aujourd’hui.');
+    const { profile, fixture, nation } = jour;
+    const mode = sheetMode(profile);
+    let lineup, reserves;
+    if (mode === 'manuel' || profile.sheet) {
+      const ids = storedSheet(profile, sheetContext(profile)?.choices);
+      const count = ids.filter(Boolean).length;
+      if (mode === 'manuel' && count < SHEET_SIZE) throw Error('Feuille ' + count + '/' + SHEET_SIZE + ' : complète la feuille de match.');
+      lineup = ids.slice(0, 15); reserves = ids.slice(15);
+    }
+    const f = career.sheets(profile.career, { date: profile.career.date, fixtureId: fixture.id, managedNation: nation, players: roster(), lineup, reserves });
+    const { pair, ...rencontre } = directRencontre(fixture, nation, [0, 1], run('S.round'));
+    return { nation, fixture: { ...rencontre, id: 'selection-' + fixture.id, fixtureId: 'selection-' + fixture.id, season: run('S.season') },
+      sides: f.sides.map(side => ({ ...equipe(null, side.nation), lineup: side.lineup, reserves: side.reserves, renforts: side.renforts })) };
+  }
+  ctx.nativeSelectionFeuilles = directFeuilles;
+  // Après la projection : rencontre du jour, direct de la bulle et cadence (« Continuer » s'arrête, pas de jour suivant).
+  // `international()` : section `international` du modèle, ou sa présentation reprise quand la projection par sections
+  // la reprend (worker.cjs : à ce stade model.international n'en porte que managerReputation et jobs) ; sans lui,
+  // model.international est lu tel quel.
+  function directProjection(model, { international = () => model.international } = {}) {
+    const actif = run("typeof CDSelectionDirect!=='undefined'&&CDSelectionDirect.actif()");
+    let intl;
+    const lire = () => intl === undefined ? (intl = international() ?? null) : intl;
+    let next = null;
+    if (actif) {
+      const info = JSON.parse(run('JSON.stringify(CDSelectionDirect.etat())'));
+      const f = info.fixture, intl = f.international;
+      const fixture = { id: intl.fixtureId, date: f.date, phase: intl.phase, venue: intl.venue, kickoffLocal: intl.kickoffLocal, neutralVenue: intl.neutralVenue,
+        competitionId: intl.competitionId, homeId: f.home?.nation ?? null, awayId: f.away?.nation ?? null };
+      next = { ...directRencontre(fixture, intl.nation, f.pair, f.week), home: { ...f.home, id: f.pair[0] }, away: { ...f.away, id: f.pair[1] } };
+      model.live = JSON.parse(run('JSON.stringify(CDSelectionDirect.vue())'));
+      model.squad = JSON.parse(run('JSON.stringify(CDSelectionDirect.effectif())'));
+    } else {
+      const jour = directDuJour();
+      if (!jour) return;
+      next = directRencontre(jour.fixture, jour.nation, [...[0, 1].map(k => run('S.clubs.length') + k)], run('S.round'));
+      model.live = null;
+      // Avant le coup d'envoi, model.squad reste l'effectif du club (infirmerie, rendez-vous et écrans du club du même
+      // jour) : les écrans de la sélection lisent les convoqués dans model.international (tactics_nation.gd, modele).
+      // Les convoqués ne remplacent model.squad que pendant le direct de la sélection et son après-match (bulle ouverte).
+    }
+    // Météo de la rencontre (world-career.cjs, meteoSelection : celle que le direct reprend au coup d'envoi), même forme
+    // que celle du club ; avant le coup d'envoi, le mot de Gabi (avant-match.cjs, gabiSelection).
+    try {
+      const brute = run(`JSON.stringify(CDWorldCareer.meteoSelection(S,${JSON.stringify(next)}))`);
+      const meteo = brute && brute !== 'null' ? JSON.parse(run(`JSON.stringify(nativeBaseModel({meteoAffiche:{meteo:${brute},pair:[0,1]}}))`)) : null;
+      if (meteo) next.meteo = meteo;
+      if (!actif) {
+        const gabi = JSON.parse(run(`JSON.stringify(nativeSystems.domain('avantMatch').gabiSelection(S,${JSON.stringify({ r: next, meteo: brute && brute !== 'null' ? JSON.parse(brute) : null,
+          convoques: (lire()?.squad ?? []).map(p => ({ condition: p.condition, injury: p.injury, nationalReserve: p.nationalReserve })), classement: (lire()?.rankings ?? []).map(x => ({ nation: x.nation, rank: x.rank })) })}))`));
+        if (gabi) model.clubLife = { ...(model.clubLife ?? {}), avantMatch: { fixtureId: next.international.fixtureId, gabi } };
+      }
+    } catch (_) { /* présentation seule */ }
+    model.next = next;
+    // Résultat du jour « non confirmé » tant que la sélection n'est pas jouée (career_progression.kickoff_allowed).
+    const { resultConfirmed, ...cadence } = model.meta.calendarCadence ?? {};
+    // Feuille du jour = celle de la sélection (international.feuille : mode, compte, complete).
+    model.meta.calendarCadence = { ...cadence, matchReady: true, canAdvance: false, resultConfirmed: false,
+      ...(lire()?.feuille ? { feuille: { ...lire().feuille } } : {}) };
+    model.meta.selectionDirect = { actif: !!actif, fixtureId: next.international.fixtureId };
+  }
+  // Clôture : effets recopiés sur les vrais joueurs (bulle), score écrit par career.play (résultat imposé), effets simulés
+  // de ce match non rejoués (dejaJoues), compte rendu au courrier (score, marqueurs, homme du match).
+  function directClore() {
+    const profile = read();
+    const managed = role(profile);
+    const fixture = career.currentFixture(profile.career, managed.nation);
+    const r = JSON.parse(run('JSON.stringify(CDSelectionDirect.clore())'));
+    if (!fixture || 'selection-' + fixture.id !== r.fixtureId) throw Error('La rencontre internationale a changé.');
+    const [h, a] = r.nations[0] === fixture.homeId ? [0, 1] : [1, 0];
+    const result = { home: r.score[h], away: r.score[a], homeTries: r.tries[h], awayTries: r.tries[a] };
+    // Nul en phase couperet : le moteur de match ne joue ni prolongation ni tirs au but ; épreuve des tirs au but tirée.
+    if (result.home === result.away && !['league', 'pool', 'test', 'placement'].includes(fixture.phase)) {
+      result.winnerId = empreinte('tirs|' + profile.career.seed + '|' + fixture.id) < 0.5 ? fixture.homeId : fixture.awayId;
+      result.decidedBy = 'kicking-competition';
+    }
+    const parCamp = [0, 1].map(k => r.essais.filter(e => e[0] === k && e[1]).map(e => e[1] + (e[2] > 1 ? ' (' + e[2] + ')' : '')));
+    const essais = parCamp.flatMap((noms, k) => noms.length ? [r.noms[k] + ' : ' + noms.join(', ')] : []);
+    const compteRendu = (essais.length ? 'Essais — ' + essais.join(' ; ') + '.' : 'Aucun essai.') +
+      (result.decidedBy ? ' Qualification de ' + (teamNames[result.winnerId] ?? result.winnerId) + ' aux tirs au but.' : '') +
+      (r.homme ? ' Homme du match : ' + r.homme + '.' : '');
+    const mine = r.sides[managed.nation];
+    const played = career.play(profile.career, { date: profile.career.date, fixtureId: fixture.id, managedNation: managed.nation,
+      players: roster(), lineup: mine.lineup, reserves: mine.reserves, imposed: { result, sides: r.sides, compteRendu } });
+    write(suivreResultats({...profile,career:played.state,mail:append({...profile,mail:syncMailDates(profile,played.state)},played.mail)},profile.career),
+      { dejaJoues: [fixture.id + '/' + fixture.homeId, fixture.id + '/' + fixture.awayId] });
+    // Discipline : celle des matchs de sélection simulés (CDDiscipline.selections : même clé, même compteur d'édition, courrier
+    // pour la sélection dirigée), à partir des cartons réels du direct ; effetsSelections ne la rejoue pas (dejaJoues).
+    // Renforts du vivier (absents de S.clubs) ignorés, comme les figurants de la simulation.
+    const edition = /^(.*?-\d{4})(?:-|$)/.exec(fixture.id)?.[1] || fixture.id;
+    ctx.nativeCartonsSelection = Object.entries(r.cartons || {}).map(([nation, cartons]) => ({
+      cle: 'selection|' + profile.career.seed + '|' + fixture.id + '|' + nation, compteur: edition.slice(0, 60), nation, cartons }));
+    try {
+      run(`(()=>{if(typeof CDDiscipline==='undefined')return;const dirigee=S.national?.role?.nation;
+        for(const g of nativeCartonsSelection)CDDiscipline.appliquer(S,g.cartons,{cle:g.cle,compteur:g.compteur,avertir:()=>!!dirigee&&g.nation===dirigee});
+        if(typeof viderIndisponiblesFeuille==='function')viderIndisponiblesFeuille();})()`);
+    } finally { delete ctx.nativeCartonsSelection; }
+    run('CDSelectionDirect.fermer()');
+  }
+
   // Jour de la reconstruction : avant-saison d'un club neuf (« ouverture »), sélections à l'ouverture, aucune apparition,
   // aucun classement, aucun mandat antérieur ; sinon null (double poste, anciennes parties, après le 17/08 : rien ne change).
   function rebuildDay(profile) {
@@ -987,6 +1129,6 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return out;
   }
 
-  return { initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
+  return { directDuJour, directFeuilles, directProjection, directClore, initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
 };
 module.exports.regleAttenteReouverture = regleAttenteReouverture;

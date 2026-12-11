@@ -34,10 +34,18 @@ static func liste(app: Control, historique_staff: bool) -> OptionButton:
 	Kit.styler_liste(choix)
 	return choix
 
+## Feuille du jour : celle du club, ou, le jour du match de la sélection joué avec les écrans du club (meta.selectionDirect),
+## celle de la sélection que le moteur recopie dans la cadence (international.feuille : mode, compte, complete).
+static func statut(meta: Dictionary) -> Variant:
+	if meta.get("selectionDirect") is Dictionary:
+		var cadence: Variant = meta.get("calendarCadence")
+		return cadence.get("feuille") if cadence is Dictionary else null
+	return meta.get("feuille")
+
 static func incomplete(meta: Dictionary) -> bool:
-	var statut: Variant = meta.get("feuille")
-	return statut is Dictionary and statut.get("complete", true) == false
+	var feuille: Variant = statut(meta)
+	return feuille is Dictionary and feuille.get("complete", true) == false
 
 static func infobulle(meta: Dictionary) -> String:
-	var statut: Dictionary = meta.feuille
-	return "Feuille %d/%d" % [int(statut.compte), int(statut.requis)]
+	var feuille: Dictionary = statut(meta)
+	return "Feuille %d/%d" % [int(feuille.get("compte", 0)), int(feuille.get("requis", 23))]

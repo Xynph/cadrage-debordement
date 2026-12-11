@@ -383,6 +383,8 @@ func _gabi(parent: VBoxContainer) -> void:
 	actions.add_theme_constant_override("v_separation", _d(4))
 	actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rang.add_child(actions)
+	# Sélection : les leviers mènent tous à des écrans du club.
+	if Amicaux.selection(_fixture()): return
 	var leviers: Array = []
 	for r: Variant in _raisons():
 		if r is Dictionary and not str(r.get("levier", "")) in leviers: leviers.append(r)

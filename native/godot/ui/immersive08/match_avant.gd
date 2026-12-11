@@ -49,7 +49,8 @@ func _construire(model: Dictionary, next: Dictionary, play: Button, etat: Dictio
 	var cote := _cote(model, next)
 	colonne.add_child(_affiche(model, next, data, cote))
 	# Les deux XV face à face sur un terrain, météo dessus, dans l'espace libre sous l'affiche (hors petite fenêtre).
-	if FaceAFace.visible():
+	# Sélection : pas de face-à-face (il lit la fiche du club adverse).
+	if FaceAFace.visible() and not Amicaux.selection(next):
 		colonne.add_child(FaceAFace.section(self, app, model, next, cote))
 	else:
 		var vide := Control.new()
@@ -71,7 +72,12 @@ func _qui_mene(next: Dictionary, play: Button) -> Control:
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for edge in ["left", "right"]: marge.add_theme_constant_override("margin_" + edge, M(32))
 	marge.add_theme_constant_override("margin_top", M(10))
-	marge.add_child(BarreQuiMene.creer(app, next, _qui_mene_choisi, delegate))
+	# Sélection : pas de page de délégation (ni espoir, ni feuille à 22) ; le grand bouton mène à la confirmation du staff.
+	var lien: Control = null if Amicaux.selection(next) else delegate
+	if lien == null:
+		delegate.queue_free()
+		delegate = null
+	marge.add_child(BarreQuiMene.creer(app, next, _qui_mene_choisi, lien))
 	return marge
 
 ## Reconstruit l'écran (le grand bouton change de nom) : le focus revient au grand bouton, qu'« Entrée » lance. Le verrou
@@ -88,8 +94,7 @@ func _donner_le_focus(page: String) -> void:
 	if not kickoff.disabled: kickoff.grab_focus()
 
 func _cote(model: Dictionary, next: Dictionary) -> int:
-	var club_id: Variant = model.get("club", {}).get("id")
-	return 1 if next.get("away", {}).get("id") == club_id and club_id != null else 0
+	return Amicaux.cote_nous(model, next)
 
 func _vide(model: Dictionary) -> Control:
 	var zone := CenterContainer.new()

@@ -6,6 +6,7 @@ const CareerProgression = preload("res://ui/career_progression.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 const MeteoTexte = preload("res://ui/contextual/meteo_texte.gd")
 const Match3D = preload("res://match_3d.gd")
 var app: Control
@@ -576,7 +577,9 @@ func _act() -> void:
 		# Feuille incomplète : « Appeler un espoir » (défaut) ou « Jouer à 22 », au choix, avant le coup d'envoi.
 		# Jamais de fenêtre (décision de Léo, 19/11/2026) : un espoir à appeler se choisit dans la sous-page de la Composition ;
 		# sans espoir disponible, le match à 22 (seul choix restant) se lance directement.
-		if not Espoir.offer(model).is_empty(): app._navigate("Composition")
+		# Sélection : sa feuille est gardée par le moteur (ni espoir ni match à 22).
+		if Amicaux.selection(model.get("next")): app._command("begin_match")
+		elif not Espoir.offer(model).is_empty(): app._navigate("Composition")
 		elif MatchProjection.reduced_bench_number(model) != 0: app._command("begin_match", {"reducedBench": true})
 		else: app._command("begin_match")
 	else:

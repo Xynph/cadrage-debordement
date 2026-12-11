@@ -154,9 +154,13 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	x += w0 + GAP
 	# 2. Mon XV.
 	var w1: float = cols[1]
-	var places := feuille(app.model)
+	# Jour du match de la sélection : XV et banc de sa feuille (tactics_nation.modele, comme l'avant-match), lien vers elle.
+	var feuille_xv := feuille_du_jour(app)
+	var places := feuille(feuille_xv)
 	var remplacer := a_remplacer(places)
-	_xv(_bloc(page, Rect2(x, y, w1, hc), titre_xv(app.model), "OfficeXv", "Composition", func(): app._navigate("Composition"), ("%d à remplacer" % remplacer) if remplacer > 0 else "", ROUGE), app, w1, hc, places)
+	var vers_compo := func(): app._navigate("Composition")
+	if not is_same(feuille_xv, app.model): vers_compo = func(): app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
+	_xv(_bloc(page, Rect2(x, y, w1, hc), titre_xv(app.model), "OfficeXv", "Composition", vers_compo, ("%d à remplacer" % remplacer) if remplacer > 0 else "", ROUGE), app, w1, hc, places)
 	x += w1 + GAP
 	# 3. Classement complet, calendrier, mes joueurs.
 	var w2: float = cols[2]

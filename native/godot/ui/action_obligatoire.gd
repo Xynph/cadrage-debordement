@@ -41,6 +41,8 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 		# Courrier de match de sélection du jour (carrière de sélectionneur) : le match se prépare depuis la Réception.
 		"selection":
 			var Immersive = load("res://ui/immersive08/shell.gd")
+			# Double poste (11/12/2026) : le match de la sélection se prépare et se joue comme celui du club (Continuer).
+			if not Immersive.Selections.nation_only(model): return []
 			var match_du_jour: Dictionary = Immersive.Selections.current_fixture(model)
 			if match_du_jour.is_empty(): return []
 			# Feuille incomplète en « Je fais moi-même » (04/12/2026) : on mène à la Feuille de match de la sélection.

@@ -150,6 +150,16 @@ static func prochain_match(model: Dictionary) -> Dictionary:
 	var amical := Amicaux.prochain(model)
 	return amical if not amical.is_empty() else P.next_fixture(model)
 
+## Adversaire de la rencontre : pour une sélection, l'équipe d'en face de la nation dirigée ; sinon celle du club.
+static func adversaire_de(model: Dictionary, f: Dictionary) -> Dictionary:
+	if Amicaux.selection(f): return f.get("home", {}) if Amicaux.cote_nous(model, f) == 1 else f.get("away", {})
+	return Office.fixture_opponent(model, f)
+
+## Identifiant de « notre » équipe dans la rencontre : la nation dirigée pour une sélection, sinon le club.
+static func notre_id(model: Dictionary, f: Dictionary) -> Variant:
+	if Amicaux.selection(f): return (f.get("away", {}) if Amicaux.cote_nous(model, f) == 1 else f.get("home", {})).get("id")
+	return model.get("club", {}).get("id")
+
 static func est_amical(model: Dictionary, f: Dictionary) -> bool:
 	return str(f.get("competitionId", "")) == "amical" or (not f.is_empty() and f == Amicaux.prochain(model))
 
@@ -173,6 +183,14 @@ static func absence(p: Dictionary) -> String:
 static func condition(p: Dictionary) -> String:
 	# Même arrondi que la Composition, la fiche et l'infirmerie médicale (roundi) : 74,6 se lit « 75 % » partout.
 	return "%d %%" % roundi(float(p.condition)) if _num(p.get("condition")) else TIRET
+
+## Modèle de la feuille du jour : celui du club, ou, quand la rencontre du jour est la sélection, sa feuille à la forme
+## du club (tactics_nation.modele, même règle que l'avant-match : match_avant_socle._modele_du_jour).
+static func feuille_du_jour(app: Control) -> Dictionary:
+	if not Amicaux.selection(app.model.get("next")): return app.model
+	var Nation: Script = load("res://ui/immersive08/tactics_nation.gd")
+	if load("res://ui/national_sheet.gd").slots(Nation.international(app)).size() < 23: return app.model
+	return Nation.modele(app)
 
 ## Feuille de match : 23 places {numero, joueur} (joueur vide si la place l'est), de la sélection du moteur.
 static func feuille(model: Dictionary) -> Array:

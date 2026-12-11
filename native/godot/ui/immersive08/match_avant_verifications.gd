@@ -48,7 +48,7 @@ func _feuille(model: Dictionary, etat: Dictionary) -> Control:
 			barre.accessibility_name = "N° %d, %s, condition %d %%" % [i + 1, noms[i], roundi(conditions[i])]
 			var id: String = ids[i]
 			barre.pressed.connect(func(): _ouvrir_joueur(id))
-			CarteSurvol.lier_info(app, barre, id, "squad", Callable(), true)
+			CarteSurvol.lier_info(app, barre, id, _source_joueurs(), Callable(), true)
 			# Le (i) occupe sa propre rangée en haut de la barre (sinon il recouvre la valeur de condition).
 			var info_barre := barre.find_child("CarteJoueurInfo_*", true, false) as Control
 			if info_barre != null:
@@ -96,7 +96,7 @@ func _feuille(model: Dictionary, etat: Dictionary) -> Control:
 			var identifiant := str(b.id)
 			var nom_lien := _bouton_lien(str(b.name), _ouvrir_joueur.bind(identifiant), "FeuilleAlerteNom_" + identifiant.validate_node_name(), 13, true)
 			nom_lien.tooltip_text = ""
-			CarteSurvol.lier_info(app, nom_lien, identifiant, "squad", Callable(), false)
+			CarteSurvol.lier_info(app, nom_lien, identifiant, _source_joueurs(), Callable(), false)
 			flux.add_child(nom_lien)
 			# Place du bouton (i) posé à droite du nom : sans elle, il recouvre « (n° 13) ».
 			var place_info := Control.new()
@@ -110,11 +110,11 @@ func _feuille(model: Dictionary, etat: Dictionary) -> Control:
 	column.add_child(note)
 	# L'état du groupe est un lien entier (blessés, fatigue, forme) vers l'Effectif.
 	var injured := int(Present.group(model).get("injured", 0))
-	var groupe := _bouton_lien(("%d blessé%s écarté%s" % [injured, "s" if injured > 1 else "", "s" if injured > 1 else ""] if injured > 0 else "Aucun blessé") + " · état du groupe →", func(): _aller("Effectif"), "MatchOpenSquad", 13)
-	groupe.tooltip_text = "Ouvrir l'effectif : blessures, fatigue, forme"
+	var groupe := _bouton_lien(("%d blessé%s écarté%s" % [injured, "s" if injured > 1 else "", "s" if injured > 1 else ""] if injured > 0 else "Aucun blessé") + " · état du groupe →", func(): _aller_etat_groupe(), "MatchOpenSquad", 13)
+	groupe.tooltip_text = "Ouvrir la feuille de la sélection : blessures, fatigue, forme" if Amicaux.selection(model.get("next")) else "Ouvrir l'effectif : blessures, fatigue, forme"
 	column.add_child(groupe)
 	_pousse(column)
-	var liens_feuille: Array = [["Vérifier la feuille →", func(): _aller("Composition"), "MatchOpenSheet", "Ouvrir la composition"]]
+	var liens_feuille: Array = [["Vérifier la feuille →", func(): _aller_composition(), "MatchOpenSheet", "Ouvrir la composition"]]
 	# Tests physiques des joueurs revenus de blessure (idée FM27 n° 36) : sous-page de l'avant-match.
 	var lien_tests: Array = Tests.lien(self, model)
 	if not lien_tests.is_empty(): liens_feuille.append(lien_tests)
@@ -165,6 +165,8 @@ func _meteo(model: Dictionary, next: Dictionary, nous: int, data: Dictionary) ->
 	var column := _tuile("TuileMeteo", "Conditions du match", legende)
 	var annonce := MeteoTexte.annonce(next)
 	var arbitre: Dictionary = data.get("arbitre") if data.get("arbitre") is Dictionary and not str(data.arbitre.get("nom", "")).is_empty() else {}
+	# Sélection : pas de lien vers le plan de jeu du club.
+	var selection := Amicaux.selection(next)
 	if annonce.is_empty():
 		var message := lignes(str(bloc.conseil), 15, Charte.IVOIRE, 2, false, 600)
 		message.name = "MeteoAnnonce"
@@ -211,7 +213,7 @@ func _meteo(model: Dictionary, next: Dictionary, nous: int, data: Dictionary) ->
 			column.add_child(conseil)
 	if not arbitre.is_empty(): _arbitre(column, arbitre)
 	_pousse(column)
-	_liens(column, [["Adapter le plan de jeu →", func(): _aller("Plan de jeu"), "MatchOpenWeatherPlan", "Ouvrir le plan de jeu"]])
+	if not selection: _liens(column, [["Adapter le plan de jeu →", func(): _aller("Plan de jeu"), "MatchOpenWeatherPlan", "Ouvrir le plan de jeu"]])
 	return _tile_of(column)
 
 func _jauge_vent(level: int) -> Control:
