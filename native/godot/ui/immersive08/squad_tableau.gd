@@ -219,6 +219,7 @@ func _tableau() -> void:
 		_colonnes_actives = _colonnes(int(state.get("immersive_tab", 0)), _etroit(), state.family == U.WATCH_FILTER)
 		if _lt < LARGEUR: _colonnes_actives = _resserrer(_colonnes_actives)
 	else: _colonnes_actives = _colonnes_composees(vue, state.family == U.WATCH_FILTER)
+	_air_du_niveau(_colonnes_actives)
 	var entete := Control.new()
 	entete.name = "RosterHeader"
 	entete.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -290,6 +291,20 @@ func _resserrer(colonnes: Array) -> Array:
 			d.w = float(d.w) * k
 		sortie.append(d)
 	return sortie
+
+## La lettre du Niveau et sa tendance ne rétrécissent pas avec la colonne (elles vont jusqu'à 40 unités à droite de son
+## milieu) : la colonne suivante (potentiel, jauge de condition, texte calé à gauche) leur laisse de l'air.
+func _air_du_niveau(colonnes: Array) -> void:
+	for i in colonnes.size() - 1:
+		if colonnes[i].k != "niveau": continue
+		var suivante: Dictionary = colonnes[i + 1]
+		var pot: bool = suivante.k == "pot"
+		if not pot and suivante.a != HORIZONTAL_ALIGNMENT_LEFT: continue
+		var debut: float = float(suivante.x) + (float(suivante.w) / 2.0 - 19.0 if pot else 0.0)
+		var manque: float = float(colonnes[i].x) + float(colonnes[i].w) / 2.0 + 56.0 - debut
+		if manque <= 0.0: continue
+		suivante.x = float(suivante.x) + manque
+		if not pot: suivante.w = float(suivante.w) - manque
 
 func _players() -> Array:
 	# Les notes de match (clubLife.matchNotes) accompagnent chaque joueur pour le tri.
