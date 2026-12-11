@@ -42,14 +42,6 @@ static func statut(meta: Dictionary) -> Variant:
 		return cadence.get("feuille") if cadence is Dictionary else null
 	return meta.get("feuille")
 
-## Contrat moteur ↔ écrans (11/12/2026) : le jour du match de la sélection, la feuille de la cadence est celle de la
-## sélection. Le moteur y laisse encore celle du club : on y recopie international.feuille à la réception du modèle.
-static func accorder(model: Dictionary) -> void:
-	var meta: Variant = model.get("meta")
-	if not meta is Dictionary or not meta.get("selectionDirect") is Dictionary: return
-	var feuille: Variant = model.get("international", {}).get("feuille") if model.get("international") is Dictionary else null
-	if feuille is Dictionary and meta.get("calendarCadence") is Dictionary: meta.calendarCadence.feuille = feuille.duplicate()
-
 static func incomplete(meta: Dictionary) -> bool:
 	var feuille: Variant = statut(meta)
 	return feuille is Dictionary and feuille.get("complete", true) == false
