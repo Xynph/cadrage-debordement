@@ -292,23 +292,22 @@ func _resserrer(colonnes: Array) -> Array:
 		sortie.append(d)
 	return sortie
 
-## La lettre du Niveau et sa tendance ne rétrécissent pas avec la colonne (elles vont jusqu'à 40 unités à droite de son
-## milieu) : la colonne suivante (potentiel, jauge de condition, texte calé à gauche) leur laisse de l'air.
+## La lettre du Niveau et sa tendance (jusqu'à 40 unités à droite du milieu) ne rétrécissent pas avec la colonne. Quand
+## ce qui suit (potentiel, jauge de condition, texte calé à gauche, portrait) est trop près, la tendance s'affine puis
+## l'ensemble recule dans le blanc de gauche. Aucune colonne ne bouge : rien d'autre n'est rétréci ni recouvert.
 func _air_du_niveau(colonnes: Array) -> void:
+	_niveau_rogne = 0.0
+	_niveau_recul = 0.0
 	for i in colonnes.size() - 1:
 		if colonnes[i].k != "niveau": continue
 		var suivante: Dictionary = colonnes[i + 1]
-		var pot: bool = suivante.k == "pot"
-		if not pot and suivante.a != HORIZONTAL_ALIGNMENT_LEFT: continue
-		var debut: float = float(suivante.x) + (float(suivante.w) / 2.0 - 19.0 if pot else 0.0)
-		var manque: float = float(colonnes[i].x) + float(colonnes[i].w) / 2.0 + 56.0 - debut
-		if manque <= 0.0: continue
-		# Le blanc qui sépare cette colonne de la suivante absorbe d'abord le décalage : la jauge de condition (largeur − 110)
-		# disparaissait si la largeur était rognée d'autant.
-		var apres: float = float(colonnes[i + 2].x) if i + 2 < colonnes.size() else _lt
-		var libre: float = maxf(apres - float(suivante.x) - float(suivante.w), 0.0)
-		suivante.x = float(suivante.x) + manque
-		if not pot: suivante.w = float(suivante.w) - maxf(manque - libre, 0.0)
+		var debut: float = float(suivante.x)
+		if suivante.k == "pot": debut += float(suivante.w) / 2.0 - 19.0
+		elif suivante.k == "joueur": debut -= RETRAIT_NOM
+		elif suivante.a != HORIZONTAL_ALIGNMENT_LEFT: continue
+		var manque := maxf(float(colonnes[i].x) + float(colonnes[i].w) / 2.0 + 55.0 - debut, 0.0)
+		_niveau_rogne = minf(manque, 12.0)
+		_niveau_recul = manque - _niveau_rogne
 
 func _players() -> Array:
 	# Les notes de match (clubLife.matchNotes) accompagnent chaque joueur pour le tri.
