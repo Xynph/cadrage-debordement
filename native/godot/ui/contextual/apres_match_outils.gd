@@ -141,6 +141,12 @@ func _sigle(club: Dictionary, largeur: float, hauteur: float, taille: float) -> 
 	p.custom_minimum_size = Vector2(_d(largeur), _d(hauteur))
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Nation (match de la sélection) : son drapeau à la place de l'écusson.
+	if not str(G.identity(club).get("flagCode", "")).is_empty():
+		var drapeau: Control = load("res://ui/international_view.gd").nation_badge(G.identity(club), roundi(_d(largeur)))
+		drapeau.name = "Ecusson"
+		p.add_child(drapeau)
+		return p
 	var couleur := _couleur(club)
 	var t := Trace.new("pave", C.readable_primary_fill(couleur) if couleur.a > 0 else Charte.PANNEAU_3, _d(Charte.RAYON_PETIT))
 	t.name = "Ecusson"

@@ -219,7 +219,6 @@ func composer() -> bool:
 	app._navigate("Bureau")
 	await settle(10)
 	await degager()
-	print("DIAG feuille=", app.model.international.get("feuille"), " cadence=", app.model.meta.calendarCadence.get("feuille"), " direct=", app.model.meta.get("selectionDirect"), " role=", app.model.international.get("role"))
 	check(app.primary_text() == "COMPOSITION  →", "Feuille vide : « Continuer » nomme la composition (%s)" % app.primary_text())
 	await cliquer_noeud(app.primary_button, "Bouton principal")
 	await settle(10)
@@ -300,13 +299,22 @@ func direct_et_apres() -> void:
 	await create_timer(3.0).timeout
 	sans_classement(app.contextual_director.view, "Direct")
 	await capture("selection-direct")
-	for essai in 3:
+	# « Plus » → « Confier la fin à l'adjoint » et sa confirmation ; un arrêt du direct (décision attendue) passe devant :
+	# on le reprend d'abord, comme un joueur.
+	for essai in 8:
 		await wait_idle()
+		if apres() != null: break
+		if noeud("MatchBetweenStopResume") != null:
+			await cliquer("MatchBetweenStopResume")
+			await wait_idle()
+			continue
 		var plus := noeud("MatchBetweenMore") as MenuButton
-		if apres() != null or plus == null: break
+		if plus == null: break
 		plus.get_popup().id_pressed.emit(2)
 		await settle(20)
-		await cliquer("MatchBetweenHandOverConfirm")
+		var confirmer := noeud("MatchBetweenHandOverConfirm")
+		if confirmer == null: continue
+		await cliquer_noeud(confirmer, "MatchBetweenHandOverConfirm")
 		await wait_idle()
 		if await attendre_apres(90000) != null: break
 	var ecran := await attendre_apres()
