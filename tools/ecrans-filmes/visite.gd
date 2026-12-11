@@ -164,6 +164,11 @@ const EXTRAS := [
 	{"id": "club-organigramme", "libelle": "Club · onglet Organigramme", "type": "onglet_cle", "route": "Club", "cle": "immersive08_club_tab", "onglet": "organigramme", "repos": "overview"},
 	{"id": "club-organigramme-fenetre", "libelle": "Club · Organigramme, fiche d’un membre", "type": "onglet_cle", "route": "Club", "cle": "immersive08_club_tab", "onglet": "organigramme", "repos": "overview", "presser": "OrgaMedecin"},
 	## Staff par service (23/11/2026) : un poste en plus visé (même commande que le clic « + ») dans chaque service qui a un membre en surnombre.
+	## Staff, les deux autres vues de la bascule (11/12/2026) : le tableau « Tout le staff » et « Responsabilités ».
+	{"id": "staff-tout", "libelle": "Staff · vue Tout le staff", "type": "staff_vue", "vue": "tous"},
+	{"id": "staff-responsabilites", "libelle": "Staff · vue Responsabilités", "type": "staff_vue", "vue": "responsabilites"},
+	{"id": "staff-responsabilites-ete", "libelle": "Staff · Responsabilités, filtre Été et centre", "type": "staff_vue", "vue": "responsabilites", "filtre": "ete"},
+	{"id": "staff-fiche-formation", "libelle": "Staff · fiche du responsable de la formation", "type": "staff_fiche", "role": "formation"},
 	{"id": "staff-services-renfort", "libelle": "Staff par service · postes en plus visés", "type": "staff_services"},
 	{"id": "vestiaire-entretiens", "libelle": "Vestiaire · onglet Entretiens et duos", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week"},
 	{"id": "selections-offres", "libelle": "Sélections · onglet Offres", "type": "onglet_cle", "route": "Sélections", "cle": "international_section", "onglet": "offers", "repos": "callups"},
@@ -1078,6 +1083,24 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			suivi.pressed.emit()
 			await stabiliser()
 			if app.find_child("FormationRetour", true, false) == null: return {"statut": "echec", "note": "la sous-page ne s'est pas ouverte"}
+		"staff_vue":
+			app.management_ui["staff_services_vue"] = str(ecran.vue)
+			app.management_ui["responsabilites_filtre"] = str(ecran.get("filtre", "tout"))
+			app.StaffViews.reading(app).navigation_id = ""
+			app._navigate("Staff")
+			await stabiliser()
+			if app.find_child("StaffVue_" + str(ecran.vue), true, false) == null: return {"statut": "indisponible", "note": "vue %s absente" % ecran.vue}
+		"staff_fiche":
+			var choisi_staff := ""
+			for team: Dictionary in app.model.get("staff", {}).get("teams", []):
+				if int(team.get("id", -1)) != int(app.model.club.id): continue
+				for p: Dictionary in team.get("members", []):
+					if str(p.get("role", "")) == str(ecran.role) and choisi_staff.is_empty(): choisi_staff = str(p.get("id", ""))
+			if choisi_staff.is_empty(): return {"statut": "indisponible", "note": "aucun membre %s" % ecran.role}
+			app.management_ui["staff_services_vue"] = "tous"
+			app.StaffViews.reading(app).navigation_id = choisi_staff
+			app._navigate("Staff")
+			await stabiliser()
 		"staff_services":
 			var services: Array = app.model.get("clubLife", {}).get("staffServices", {}).get("services", [])
 			if services.is_empty(): return {"statut": "indisponible", "note": "staff par service absent"}

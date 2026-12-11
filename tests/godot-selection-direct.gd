@@ -372,7 +372,8 @@ func composer() -> bool:
 			if Nation.FAMILLES[int(n) - 1] != int(p.get("fam", -1)): hors_famille.append("%s:%d" % [p.get("name", ""), int(n)])
 	check(hors_famille.is_empty(), "Feuille : autres postes de la famille du joueur (%s)" % [hors_famille.slice(0, 5)])
 	var jouer := noeud("NationalPlayMatch") as Button
-	check(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 0/23", "Feuille vide : « Jouer » inactif")
+	check(jouer != null and jouer.disabled and jouer.text.to_lower() == "jouer · feuille" and jouer.tooltip_text.is_empty(), "Feuille vide : « Jouer » inactif, motif « Feuille » écrit sur le bouton, pas de bulle (%s)" % (jouer.text if jouer != null else "absent"))
+	await capture("selection-feuille-vide")
 	await cliquer("NationalSheetStaff")
 	await wait_idle()
 	var statut: Dictionary = app.model.international.get("feuille", {})
@@ -624,10 +625,11 @@ func run() -> void:
 	check(str(app.model.get("next", {}).get("competitionId", "")) == "amical", "Le club d'abord : l'amical est la rencontre du jour")
 	if not app._has_career(): return finish()
 	print("Parcours : ", variante, " · ", app.model.international.get("nation"), " · ", app.model.meta.calendarToday)
-	# Jour double, club pas encore joué : « Jouer » de la sélection grisé, sans texte.
+	# Jour double, club pas encore joué : « Jouer » de la sélection grisé, motif « Club » écrit sur le bouton (pas de bulle).
 	await ouvrir_feuille()
 	var jouer := noeud("NationalPlayMatch") as Button
-	check(jouer != null and jouer.disabled and jouer.tooltip_text.is_empty(), "Club d'abord : « Jouer » de la sélection grisé sans texte (%s)" % (jouer.tooltip_text if jouer != null else "absent"))
+	check(jouer != null and jouer.disabled and jouer.text.to_lower() == "jouer · club" and jouer.tooltip_text.is_empty(), "Club d'abord : « Jouer » de la sélection grisé, motif « Club » sur le bouton, pas de bulle (%s)" % (jouer.text if jouer != null else "absent"))
+	await capture("selection-club-d-abord")
 	if not await jouer_le_club(): return finish()
 	check(selection_du_jour(), "Après le club : la sélection est la rencontre du jour")
 	check(bool(app.model.meta.calendarCadence.get("matchReady", false)) and not bool(app.model.meta.calendarCadence.get("canAdvance", true)), "Jour de la sélection : coup d'envoi permis, pas de jour suivant")

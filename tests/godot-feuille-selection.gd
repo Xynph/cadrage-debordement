@@ -23,6 +23,7 @@ func verifier(condition: bool, message: String) -> void:
 	if condition: return
 	echecs += 1
 	printerr(message)
+	print("ECHEC : ", message)
 
 func attendre_moteur() -> bool:
 	var limite := Time.get_ticks_msec() + 180000
@@ -125,7 +126,7 @@ func tester() -> void:
 	verifier(vus >= 23, "Fiche ouverte depuis la feuille : Niveau du convoqué comme sur la feuille (%d)" % vus)
 	verifier(FichePage.convoque(app, {"id": "inconnu-hors-selection", "rating": null}).get("rating") == null, "Fiche d'un autre joueur : Niveau inchangé")
 	var jouer := noeud("NationalPlayMatch") as Button
-	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 0/23", "Feuille vide : Jouer inactif")
+	verifier(jouer != null and jouer.disabled and jouer.text.to_lower() == "jouer · feuille" and jouer.tooltip_text.is_empty(), "Feuille vide : Jouer inactif, motif « Feuille » sur le bouton")
 
 	# Dix choix, un clic sur la place puis un clic sur un candidat : enregistrés par le moteur, compteur 10/23.
 	for slot in 10:
@@ -169,7 +170,7 @@ func tester() -> void:
 			statut = app.model.international.get("feuille", {})
 			verifier(Array(statut.lineup)[0] == premier_id and int(statut.compte) == 10, "Le n° 1 reposé au XV (échange, compteur inchangé)")
 	jouer = noeud("NationalPlayMatch") as Button
-	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 10/23", "Feuille partielle : Jouer inactif")
+	verifier(jouer != null and jouer.disabled and jouer.text.to_lower() == "jouer · feuille" and jouer.tooltip_text.is_empty(), "Feuille partielle : Jouer inactif, motif « Feuille » sur le bouton")
 	lettres_avant_survol()
 	await noms_des_convoques()
 	await mini_fiche_et_liberer()
