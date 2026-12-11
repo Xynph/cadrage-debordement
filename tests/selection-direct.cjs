@@ -44,6 +44,17 @@ function jourDouble() {
   } finally { jeu.bridge.close(); }
 }
 const ouvrir = nom => { const dir = path.join(racine, nom); couper(base, dir); return M.ouvrir({ dataDir: dir, testVm: true }); };
+// Profil enregistré juste après le match du club (amical joué et validé, la sélection attend) : posé une fois par le
+// premier test (club joué en continu), repris par les suivants (≈ 13 s de match du club en moins par test, budget de la CI).
+let pret;
+const ouvrirPret = (nom, opts = {}) => {
+  assert.ok(pret, 'profil après le match du club posé par le premier test');
+  const dir = path.join(racine, nom); couper(pret, dir);
+  const jeu = M.ouvrir({ dataDir: dir, testVm: true, ...opts });
+  const model = jeu.regler(jeu.call('snapshot'));
+  assert.equal(model.next?.competitionId, 'selection', 'profil repris : la sélection attend');
+  return { jeu, dir, model };
+};
 const lire = F.lire;
 // Le club d'abord : l'amical du jour joué et validé.
 const ids = liste => (liste || []).map(p => p.id).sort();
@@ -94,6 +105,8 @@ test('Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture
   try {
     let model = clubJoue(jeu);
     assert.equal(model.next?.competitionId, 'selection', 'la sélection après le club');
+    jeu.call('save');
+    pret = path.join(racine, 'pret'); couper(path.join(racine, 'direct'), pret);
     assert.equal(model.next.international.fixtureId, FIXTURE);
     assert.equal(model.next.international.nation, 'JPN');
     assert.equal(model.next.international.opponent, 'USA');
@@ -165,9 +178,9 @@ test('Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture
 });
 
 test('Sélection en direct : « confier la fin », sans double compte des effets', { timeout: 1800000 }, () => {
-  const jeu = ouvrir('delegue');
+  const { jeu, model: pretModel } = ouvrirPret('delegue');
   try {
-    let model = feuille(jeu, clubJoue(jeu));
+    let model = feuille(jeu, pretModel);
     model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
     model = jeu.call('tick', { steps: 5 });
     jeu.bridge.vm.run('globalThis.__effetsSelection=0;{const a=CDEffetsSimules.appliquer;CDEffetsSimules.appliquer=function(s,o){if(String(o?.cle).includes("' + FIXTURE + '"))__effetsSelection++;return a.apply(this,arguments);};}');
@@ -201,9 +214,9 @@ test('Sélection en direct : « confier la fin », sans double compte des effets
 });
 
 test('Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi', { timeout: 1800000 }, () => {
-  const jeu = ouvrir('coupure');
+  const { jeu, model: pretModel } = ouvrirPret('coupure');
   try {
-    let model = feuille(jeu, clubJoue(jeu));
+    let model = feuille(jeu, pretModel);
     model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
     for (let i = 0; i < 3; i++) model = jeu.call('tick', { steps: 10 });
     const coupe = path.join(racine, 'coupe');
@@ -224,10 +237,9 @@ test('Sélection en direct : fermer le jeu pendant le direct reprend avant le co
 // (phase couperet : qualification aux tirs au but).
 for (const [mode, opts, nul] of [['simple', {}, false], ['journal', { deferredCommits: true, journal: true }, true]]) {
   test(`Sélection en direct : profil relu après la clôture (${mode}${nul ? ', nul en couperet' : ''})`, { timeout: 1800000 }, () => {
-    const dir = path.join(racine, 'relu-' + mode); couper(base, dir);
-    const jeu = M.ouvrir({ dataDir: dir, testVm: true, ...opts });
+    const { jeu, dir, model: pretModel } = ouvrirPret('relu-' + mode, opts);
     try {
-      let model = feuille(jeu, clubJoue(jeu));
+      let model = feuille(jeu, pretModel);
       model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
       model = skipMatchTalk(jeu.call('delegate'), jeu.call);
       assert.ok(model.live.finished);
@@ -258,9 +270,9 @@ for (const [mode, opts, nul] of [['simple', {}, false], ['journal', { deferredCo
 // de semaine) et le Japon la finale contre les Fidji (demi-finale confiée au staff le 12/09).
 const FINALE = 'pacific-nations-cup-2026-final', JOUR2 = '2026-09-19';
 test('Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer', { timeout: 1800000 }, () => {
-  const jeu = ouvrir('officiel');
+  const { jeu, model: pretModel } = ouvrirPret('officiel');
   try {
-    let model = feuille(jeu, clubJoue(jeu));
+    let model = feuille(jeu, pretModel);
     model = jeu.regler(jeu.call('national_play_match', { fromDate: JOUR, fixtureId: FIXTURE }));
     for (let n = 0; n < 20 && model.next?.competitionId !== 'selection'; n++) {
       if (model.meta.calendarCadence?.matchReady && model.next) { model = jeu.regler(M.jouerLeMatch(jeu, model)); continue; }
@@ -299,9 +311,9 @@ test('Sélection en direct un jour de championnat du club : direct, clôture pro
 // « Le staff s'en charge » en double poste : même voie que la délégation du club (delegation_dialog.gd, valider) : coup
 // d'envoi délégué dans la bulle, match joué au moteur de match jusqu'au bout, après-match, compte rendu complet.
 test('Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet', { timeout: 1800000 }, () => {
-  const jeu = ouvrir('staff-delegue');
+  const { jeu, model: pretModel } = ouvrirPret('staff-delegue');
   try {
-    let model = feuille(jeu, clubJoue(jeu));
+    let model = feuille(jeu, pretModel);
     model = skipMatchTalk(jeu.call('begin_match', { delegated: true, composition: true }), jeu.call);
     assert.equal(model.meta.selectionDirect?.actif, true, 'coup d’envoi dans la bulle');
     model = skipMatchTalk(jeu.call('delegate'), jeu.call);
@@ -321,9 +333,9 @@ test('Le staff s’en charge (double poste) : coup d’envoi délégué, match j
 });
 
 test('Le staff s’en charge : national_play_match inchangé', { timeout: 1800000 }, () => {
-  const jeu = ouvrir('staff');
+  const { jeu, model: pretModel } = ouvrirPret('staff');
   try {
-    let model = feuille(jeu, clubJoue(jeu));
+    let model = feuille(jeu, pretModel);
     model = jeu.regler(jeu.call('national_play_match', { fromDate: JOUR, fixtureId: FIXTURE }));
     assert.ok(lire(jeu, `S.national.career.results[2026][${JSON.stringify(FIXTURE)}]`), 'simulé au score');
     assert.notEqual(model.next?.competitionId, 'selection');
