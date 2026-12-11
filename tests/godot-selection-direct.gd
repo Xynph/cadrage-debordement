@@ -11,6 +11,7 @@ const Flow = preload("helpers/contextual_flow.gd")
 const G = preload("res://ui/game_skin.gd")
 const Rebours = preload("res://ui/rebours_match.gd")
 const Bilan = preload("res://ui/immersive08/avant_match_bilan.gd")
+const Espoir = preload("res://ui/espoir_appel.gd")
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -455,6 +456,15 @@ func direct_et_apres() -> void:
 	await cliquer("QuiMeneMoi")
 	await settle(10)
 	await create_timer(0.6).timeout
+	# B-1 (12/12/2026) : `model.selection` est la feuille du CLUB. Feuille du club incomplète avec un espoir à appeler (cas
+	# vu en reprenant la carrière après une fermeture en plein direct) : le coup d'envoi de la sélection partait vers la
+	# sous-page « espoir », que l'avant-match refuse pour la sélection, et rien ne se passait. Il doit lancer le direct.
+	var feuille_club: Variant = app.model.get("selection")
+	var club_incomplet: Dictionary = (feuille_club as Dictionary).duplicate() if feuille_club is Dictionary else {}
+	club_incomplet["valid"] = false
+	club_incomplet["espoirs"] = {"available": true, "slots": [{"slot": 22, "candidates": [{"id": "espoir-harnais", "name": "Jeune", "age": 19, "pos": "Pilier"}]}]}
+	app.model["selection"] = club_incomplet
+	check(not Espoir.offer(app.model).is_empty(), "Feuille du club incomplète avec un espoir à appeler (précondition)")
 	await cliquer("MatchKickoff")
 	await wait_idle()
 	await settle(20)
