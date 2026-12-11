@@ -303,9 +303,22 @@ func low_offer_contrat(id: String) -> void:
 func demande_exacte_premier_clic(deja: String) -> void:
 	var plancher := float(app.model.get("finance",{}).get("salaryFloor",1000))
 	var pistes: Array = []
+	# La liste montre le salaire d'ouverture de la négociation donnant-donnant (lot D, `salaireOuverture`), arrondi à la
+	# centaine : la demande brute de cet écran se lit dans le devis de la piste (lecture seule).
+	var sondees := 0
 	for player: Dictionary in app.model.market:
-		if str(player.id) != deja and player.available and int(player.salary) % 100 != 0 and float(player.salary) > plancher: pistes.append(str(player.id))
+		if str(player.id) == deja or not player.available or float(player.salary) <= plancher: continue
+		var devis := T.devis_libre(app,"",str(player.id))
+		for essai in 20:
+			if not devis.is_empty(): break
+			await wait_engine()
+			devis = T.devis_libre(app,"",str(player.id))
+		var brute := int(((devis.get("agent",{}) as Dictionary).get("demande",{}) as Dictionary).get("salaire",0))
+		if brute % 100 != 0 and float(brute) > plancher: pistes.append(str(player.id))
+		sondees += 1
+		if pistes.size() >= 8 or sondees >= 80: break
 	check(pistes.size() >= 3,"Pistes à demande non multiple de 100 : %d" % pistes.size())
+	print("PISTES_NON_MULTIPLES ",pistes.size()," sur ",sondees," sondées")
 	var essais := 0
 	for pid: String in pistes.slice(0, 8):
 		if contrat_page() != null: Pages.fermer(app);await settle()

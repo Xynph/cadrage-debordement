@@ -115,6 +115,11 @@ func libelle() -> String:
 ## Prépare le Bureau et clique sur Continuer.
 func cliquer_continuer() -> bool:
 	await Flow.settle_club_meetings(app, self, check)
+	# Jour d'amical (lot D) : la barre propose la préparation du match, pas « Continuer ». « Jour suivant » le laisse au
+	# staff, comme les autres parcours ; jamais le match officiel.
+	if Flow.friendly_day(app.model):
+		await Flow.pass_friendly(app, self, check)
+		await Flow.settle_club_meetings(app, self, check)
 	app._navigate("Bureau")
 	await settle(3)
 	var b := app.find_child("ImmersiveContinue", true, false) as Button

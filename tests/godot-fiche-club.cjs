@@ -19,11 +19,14 @@ function preparer(profil, journees = 3) {
   const bridge = createBridge({ dataDir: profil, seed: 4242, now: 1794315600000 });
   let id = 0, model;
   const call = (command, payload = {}) => { const r = bridge.handle({ id: ++id, command, payload }); assert.equal(r.ok, true, command + ' : ' + r.error); model = r.model; return model; };
+  // Clubs déjà affrontés : leurs joueurs sont observés. Un club jamais observé n’a aucun Niveau (Léo, 09/12/2026).
+  const adversaires = new Set();
   try {
     call('new_career', { mode: 'world-champ', club: 0 });
     for (let j = 0, garde = 0; j < journees && garde < 40; garde++) {
       model = settleClubMeetings(model, call) || model;
       if (model.next) {
+        for (const club of model.next.pair) if (club !== model.club.id) adversaires.add(club);
         if (!model.selection.valid) call('auto_lineup');
         model = skipMatchTalk(call('begin_match'), call);
         call('delegate'); j++;
@@ -34,6 +37,7 @@ function preparer(profil, journees = 3) {
       if (r.ok) model = r.model;
     }
     call('save');
+    fs.writeFileSync(path.join(profil, 'adversaires.json'), JSON.stringify([...adversaires]));
     return model;
   } finally { bridge.close(); }
 }
@@ -47,7 +51,9 @@ function lancer(profil, sortie, largeur, hauteur, captures) {
   const args = [...(graphique ? ['--display-driver', affichage, '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', largeur + 'x' + hauteur] : ['--headless']), '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-fiche-club.gd')];
   const commande = graphique && linux && !process.env.DISPLAY ? 'xvfb-run' : godot;
   const complet = commande === 'xvfb-run' ? ['-a', '-s', '-screen 0 ' + largeur + 'x' + hauteur + 'x24', godot, ...args] : args;
-  const r = spawnSync(commande, complet, { cwd: racine, encoding: 'utf8', timeout: 840000, windowsHide: true, env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_FICHE_OUTPUT: sortie, CD_FICHE_SIZE: largeur + 'x' + hauteur, CD_FICHE_CAPTURE: captures ? '1' : '0' } });
+  const liste = path.join(profil, 'adversaires.json');
+  const adversaires = fs.existsSync(liste) ? JSON.parse(fs.readFileSync(liste, 'utf8')).join(',') : '';
+  const r = spawnSync(commande, complet, { cwd: racine, encoding: 'utf8', timeout: 840000, windowsHide: true, env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_FICHE_OUTPUT: sortie, CD_FICHE_SIZE: largeur + 'x' + hauteur, CD_FICHE_CAPTURE: captures ? '1' : '0', CD_FICHE_ADVERSAIRES: adversaires } });
   const journal = (r.stdout || '') + (r.stderr || '');
   if (r.error) throw new Error(r.error.message + '\n' + journal.slice(-4000));
   assert.doesNotMatch(journal, /SCRIPT ERROR|Parse Error/, journal.slice(-4000));

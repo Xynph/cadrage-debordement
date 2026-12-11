@@ -13,16 +13,22 @@ test('Champ Rugby : une seule conférence avant le 1er match, pas d’après-mat
   try {
     let model = jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' });
     const conferences = [];
-    // Avance jusqu'au jour du 1er match en notant chaque conférence ouverte.
-    for (let j = 0; j < 160 && !(model.meta.calendarCadence?.matchReady && model.next); j++) {
+    // 1er match officiel : les amicaux (jouables, 11/12/2026) précèdent la rentrée et sont ici laissés à Gabi par « Jour
+    // suivant » ; ils ne convoquent aucune conférence.
+    const jourOfficiel = m => !!(m.meta.calendarCadence?.matchReady && m.next && m.next.competitionId !== 'amical');
+    const amicaux = new Set();
+    // Avance jusqu'au jour du 1er match officiel en notant chaque conférence ouverte.
+    for (let j = 0; j < 160 && !jourOfficiel(model); j++) {
       const c = model.clubLife?.press?.conference;
       if (c?.available) conferences.push({ date: model.meta.calendarToday, moment: c.moment?.label || '', n: c.questions.length });
       model = settleClubMeetings(model, jeu.call);
       for (const decision of model?.clubLife?.reprise?.due || []) model = jeu.call('reprise_decide', { decision, option: 'staff' });
-      if (model.meta.calendarCadence?.matchReady && model.next) break;
+      if (jourOfficiel(model)) break;
+      if (model.meta.calendarCadence?.matchReady && model.next?.competitionId === 'amical') amicaux.add(model.meta.calendarToday);
       model = jeu.call('advance_day', { fromDate: model.meta.calendarToday });
     }
-    assert.ok(model.meta.calendarCadence?.matchReady, 'jour du 1er match atteint');
+    assert.ok(jourOfficiel(model), 'jour du 1er match officiel atteint');
+    assert.ok(amicaux.size > 0, 'des amicaux traversés avant le 1er match officiel');
     assert.equal(conferences.length, 1, 'une seule conférence avant le 1er match : ' + JSON.stringify(conferences));
     assert.match(conferences[0].moment, /Arrivée au club|Conférence de rentrée/);
     const premierMatch = Date.parse(model.meta.calendarToday);

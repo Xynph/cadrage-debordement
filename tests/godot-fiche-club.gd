@@ -110,21 +110,23 @@ func executer() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	var own := int(app.model.club.id)
-	# 1. Depuis le classement : le premier autre club de la liste.
+	# 1. Depuis le classement : un club déjà affronté (joueurs observés), sinon le premier autre club de la liste.
+	var affrontes := Array(OS.get_environment("CD_FICHE_ADVERSAIRES").split(",", false)).map(func(v): return int(v))
 	app._navigate("Classements"); await poser(30)
 	var lien: BaseButton = null
 	var lien_mien: BaseButton = null
 	for n: Node in app.root_content.find_children("*", "BaseButton", true, false):
 		if n.get_meta("entity_kind", "") != "club" or not (n as Control).is_visible_in_tree(): continue
 		if int(n.get_meta("entity_id", "-1")) == own: lien_mien = n
-		elif lien == null: lien = n
+		elif lien == null or (int(lien.get_meta("entity_id", "-1")) not in affrontes and int(n.get_meta("entity_id", "-1")) in affrontes): lien = n
 	verifier(lien != null, "un nom de club cliquable dans le classement")
 	if lien_mien == null:
 		lien_mien = await trouver_mien(own)
 		# Le changement de page a reconstruit les lignes : reprendre un lien de la page courante.
 		lien = null
 		for n: Node in app.root_content.find_children("*", "BaseButton", true, false):
-			if n.get_meta("entity_kind", "") == "club" and (n as Control).is_visible_in_tree() and int(n.get_meta("entity_id", "-1")) != own: lien = n; break
+			if n.get_meta("entity_kind", "") != "club" or not (n as Control).is_visible_in_tree() or int(n.get_meta("entity_id", "-1")) == own: continue
+			if lien == null or (int(lien.get_meta("entity_id", "-1")) not in affrontes and int(n.get_meta("entity_id", "-1")) in affrontes): lien = n
 	verifier(lien_mien != null, "votre club cliquable dans le classement")
 	var cible := int(lien.get_meta("entity_id", "-1")) if lien else -1
 	if lien: lien.pressed.emit()
@@ -175,6 +177,9 @@ func executer() -> void:
 	mesures.effectif = lignes
 	var pastilles := page.find_children("ClubSheetNiveau*", "", true, false)
 	verifier(pastilles.size() > 0, "effectif : colonne Niveau en pastilles (%d)" % pastilles.size())
+	# Une pastille par joueur au Niveau connu du staff, aucune pour un joueur jamais observé.
+	var connus: Array = ClubSheet.cached(app, cible).get("squad", []).filter(func(p: Dictionary): return p.get("niveauCalcule") is Dictionary)
+	verifier(pastilles.size() == connus.size(), "effectif : une pastille par Niveau connu, pas davantage (%d pastilles, %d connus)" % [pastilles.size(), connus.size()])
 	verifier(pastilles.all(func(n: Node): return str(n.get_meta("lettre", "")) != "" and not str(n.get_meta("lettre", "")).is_valid_int()), "effectif : pastilles de lettres, jamais de chiffre")
 	chevauchements(page, "effectif")
 	await capture("fiche-club-effectif")
