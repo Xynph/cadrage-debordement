@@ -184,6 +184,14 @@ static func condition(p: Dictionary) -> String:
 	# Même arrondi que la Composition, la fiche et l'infirmerie médicale (roundi) : 74,6 se lit « 75 % » partout.
 	return "%d %%" % roundi(float(p.condition)) if _num(p.get("condition")) else TIRET
 
+## Modèle de la feuille du jour : celui du club, ou, quand la rencontre du jour est la sélection, sa feuille à la forme
+## du club (tactics_nation.modele, même règle que l'avant-match : match_avant_socle._modele_du_jour).
+static func feuille_du_jour(app: Control) -> Dictionary:
+	if not Amicaux.selection(app.model.get("next")): return app.model
+	var Nation: Script = load("res://ui/immersive08/tactics_nation.gd")
+	if load("res://ui/national_sheet.gd").slots(Nation.international(app)).size() < 23: return app.model
+	return Nation.modele(app)
+
 ## Feuille de match : 23 places {numero, joueur} (joueur vide si la place l'est), de la sélection du moteur.
 static func feuille(model: Dictionary) -> Array:
 	var places: Array = []

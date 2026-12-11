@@ -165,7 +165,26 @@ func bureau_selection() -> void:
 	check(date != null and not tag.is_empty() and date.text.begins_with(tag), "Bureau : badge de la compétition internationale (%s / %s)" % [date.text if date != null else "absent", tag])
 	var porte := noeud("OfficePreparationAction")
 	if porte != null: check(textes(porte.get_parent()).any(func(t: String): return t == G.club_name(eux)), "Bureau : porte de l'avant-match vers l'adversaire de la sélection")
+
+## Bureau le jour de la sélection, feuille faite : « Mon XV » montre le XV et le banc de la feuille de la sélection, et
+## son lien « Composition → » ramène à cette feuille.
+func bureau_xv() -> void:
+	app._navigate("Bureau")
+	await settle(10)
+	await degager()
+	check(noeud("OfficeXvPastille") == null, "Bureau : aucune place à remplacer dans « Mon XV »")
+	var manquants: Array = []
+	for n in range(1, 16):
+		if noeud("OfficeXvVisage%d" % n) == null: manquants.append(n)
+	for n in range(16, 24):
+		if noeud("OfficeXvBanc%d" % n) == null: manquants.append(n)
+	check(manquants.is_empty(), "Bureau : XV et banc de la feuille de la sélection (places vides : %s)" % str(manquants))
 	await capture("selection-bureau")
+	check(await cliquer("OfficeXvPorte"), "Bureau : lien « Composition → »")
+	await settle(10)
+	await degager()
+	check(app.route == "Sélections" and str(app.management_ui.get("international_section", "")) == "sheet", "Bureau : « Composition → » ouvre la feuille de la sélection (%s)" % app.route)
+	if noeud("NationalPlayMatch") == null: await ouvrir_feuille()
 
 ## Drapeaux des deux nations (international_view.nation_badge) à la place des écussons.
 func drapeaux(sous: Node, ecran: String) -> void:
@@ -276,6 +295,7 @@ func composer() -> bool:
 			await glisser(rect(depart).get_center(), rect(arrivee).get_center())
 			statut = app.model.international.get("feuille", {})
 			check(str(Array(statut.reserves)[1]) == premier and int(statut.compte) == 23, "Glisser-déposer enregistré par le moteur (%s)" % str(statut.reserves))
+	await bureau_xv()
 	jouer = noeud("NationalPlayMatch") as Button
 	check(jouer != null and not jouer.disabled, "Feuille complète : « Jouer » actif")
 	return jouer != null and not jouer.disabled
@@ -299,9 +319,17 @@ func avant_match() -> bool:
 	var autre := noeud("MatchPosterSide%d" % (1 - nous)) as Label
 	check(etiquette != null and etiquette.text.begins_with("TON ÉQUIPE") and autre != null and not autre.text.begins_with("TON ÉQUIPE"), "« TON ÉQUIPE » du côté de la nation dirigée (%d)" % nous)
 	check(noeud("QuiMeneMoi") != null and noeud("QuiMeneStaff") != null, "Barre « Qui mène le match ? »")
-	sans_reste_du_club(ecran, "Avant-match", ["MatchOpenWeatherPlan", "MatchOpenPreparation", "MatchOpenPlaybook", "MatchOpenTalk", "MatchCounterPlan"], ["Gabi n'a pas de clés", "Bulletin météo la veille", "Annoncées la veille"])
+	# Météo et heure annoncées comme au club (12/12 : le moteur les donne à la rencontre de la sélection).
+	sans_reste_du_club(ecran, "Avant-match", ["MatchOpenWeatherPlan", "MatchOpenPreparation", "MatchOpenPlaybook", "MatchOpenTalk", "MatchCounterPlan"], ["Gabi n'a pas de clés", "Bulletin météo la veille"])
 	var heure := noeud("MatchPosterTime") as Label
-	check(heure == null or heure.text != "—", "Avant-match : pas d'heure de coup d'envoi « — »")
+	var coup_envoi := str(app.model.next.get("kickoffLocal", ""))
+	check(heure != null and heure.is_visible_in_tree() and not coup_envoi.is_empty() and heure.text == coup_envoi, "Avant-match : heure du coup d'envoi (%s / %s)" % [heure.text if heure != null else "absente", coup_envoi])
+	var ciel := noeud("MeteoCiel") as Label
+	check(ciel != null and ciel.is_visible_in_tree() and not ciel.text.is_empty(), "Avant-match : météo de la rencontre (%s)" % (ciel.text if ciel != null else "absente"))
+	var cles := noeud("GabiCles")
+	check(cles != null and cles.get_child_count() == 3, "Avant-match : trois clés de Gabi (%d)" % (cles.get_child_count() if cles != null else -1))
+	var amorce := noeud("GabiPhrase") as Label
+	check(amorce != null and amorce.text.contains("mondiaux"), "Avant-match : mot de Gabi sur l'adversaire (%s)" % (amorce.text if amorce != null else "absent"))
 	await capture("selection-avant-match")
 	return true
 
