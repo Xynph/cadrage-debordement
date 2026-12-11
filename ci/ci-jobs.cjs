@@ -24,6 +24,11 @@ const SHARD_PARALLEL = 3;
 const PHYSICAL_CORES = 2;
 const EXCLUSIVE_CAP = PHYSICAL_CORES;
 const EXCLUSIVE_WEIGHT = 30;
+// Suites qui occupent à elles seules les deux cœurs physiques pendant 35 à 75 min : chaque rechargement du budget joue deux
+// carrières en processus séparés (cpu_pct 187 à 204 %). Une voisine de lot tourne alors à trois processus sur deux cœurs,
+// environ une fois et demie plus lentement : recherche-ciblee 253 à 326 s au lieu de 152 s, puis coupée à 426 s sur un
+// runner lent (main 2c490ece1 et 06af1fe14, lot 4). La répartition (ci/shard-tests.cjs) les compte pour deux suites.
+const SUITES_DOUBLES = Object.freeze(['tests/budget-rechargement-2026.cjs', 'tests/budget-rechargement-7.cjs']);
 // Jobs Godot : SDK 4.7.2 installé en CI, suites natives sous xvfb. Bloquants (14/11) : « Validation CI »
 // en dépend dans le workflow ; sautés (donc sans effet) quand aucun fichier Godot ne change.
 // 19/11/2026 : cinq jobs Godot. 26/11/2026 : six (les suites durent 218 min au total, 44 min par job à cinq, au bord du délai de 45 min ; 36 min à six).
@@ -83,6 +88,6 @@ function shardSeries(jobs) {
 }
 
 module.exports = {
-  MOBILITE_PREPARATION_S, SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
+  SUITES_DOUBLES, MOBILITE_PREPARATION_S, SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
   GODOT_JOBS, GODOT_JOB_SKIPPED, isInformativeJob, officialJobs, shardSeries, shardJob
 };
