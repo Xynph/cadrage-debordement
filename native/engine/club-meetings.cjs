@@ -168,7 +168,9 @@ module.exports={
    // Un joueur déjà observé blessé ou en reprise ne rouvre pas de rendez-vous au changement de saison : son dossier médical a déjà
    // été ouvert (et décidé ou lu) la saison d'avant. Seul un vrai changement d'état en crée un (nouvelle blessure, guérison).
    const memoire=!!previous&&command!=='new_career'&&previous.context.club===c.club;
-   const oldPlayers=new Map((memoire?previous.players:[]).map(p=>[p.id,p]));
+   // Exception : un blessé resté sans protocole choisi (blessé après la fin de la saison, où le protocole n'est pas exigé) garde son alerte.
+   const nouvelleSaison=!!previous&&previous.context.season!==c.season;
+   const oldPlayers=new Map((memoire?previous.players:[]).filter(p=>!(nouvelleSaison&&p.injured&&p.stage!=='blesse')).map(p=>[p.id,p]));
    const players=roster().map(p=>{const old=oldPlayers.get(p.id),injured=p.injury>0;return {id:p.id,injured,stage:stage(p),episode:(old?.episode||0)+(injured&&!old?.injured?1:0)};});
    const support=nativeSystems.domain('clubSupport');
    // Liste médicale seule (club-support.cjs, medicalPlayers) : sans projeter tout le domaine à chaque commande.

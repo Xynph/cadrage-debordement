@@ -44,6 +44,13 @@ test('Nouvelle saison : pas de rendez-vous médical pour un joueur déjà en rep
       a.injury = 0; a.medicalV68 = { version: 1, protocol: 'standard', stage: 'reprise' };
       b.injury = 30; b.medicalV68 = { version: 1, protocol: 'standard', stage: 'blesse' };
     })(); ''`, 900000);
+    // Un blessé de la dernière heure (F) : blessé après la fin de la saison 1, où le protocole n'est pas exigé, donc sans protocole choisi.
+    const f = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+      const p = S.clubs[S.club].players.find(p => !p.injury && !p.medicalV68 && p.id !== ${JSON.stringify(a)} && p.id !== ${JSON.stringify(b)});
+      p.injury = 30; delete p.medicalV68;
+      S.clubMeetings.observed.players = S.clubMeetings.observed.players.filter(x => x.id !== p.id).concat([{ id: p.id, injured: true, stage: null, episode: 1 }]);
+      return p.id;
+    })())`));
     model = jeu.call('snapshot');
     assert.equal(model.meta.season, 1);
     assert.equal(model.meta.phase, 'ended');
@@ -53,6 +60,8 @@ test('Nouvelle saison : pas de rendez-vous médical pour un joueur déjà en rep
     const ouverts = medicaux(model);
     assert.ok(!ouverts.some(e => e.id === a), 'saison 2 : A, déjà en reprise, n\'ouvre pas de rendez-vous : ' + JSON.stringify(ouverts));
     assert.ok(!ouverts.some(e => e.id === b), 'saison 2 : B, déjà blessé au protocole choisi, n\'ouvre pas de rendez-vous : ' + JSON.stringify(ouverts));
+    assert.deepEqual(ouverts.filter(e => e.id === f), [{ id: f, motif: 'injury' }], 'saison 2 : F, blessé sans protocole choisi, garde son alerte');
+    assert.equal(rendezVous(model).find(e => e.playerId === f).ackAllowed, false, 'le protocole de F est exigé');
 
     // Les vrais besoins restent : une blessure neuve (C) demande son protocole, une guérison neuve (D) son point de reprise.
     model = jeu.regler(model);
