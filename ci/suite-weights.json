@@ -1005,6 +1005,7 @@
       "tests/godot-amicaux-calendrier.cjs": 120,
       "tests/godot-amicaux-choix.cjs": 180,
       "tests/godot-amicaux-direct.cjs": 150,
+      "tests/godot-echelle-4k.cjs": 120,
       "tests/godot-resolutions.cjs": 53,
       "tests/godot-retouches-coherence.cjs": 99,
       "tests/godot-sante-financiere.cjs": 34,

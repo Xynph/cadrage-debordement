@@ -23,7 +23,9 @@ func _ready() -> void:
 func get_tail_points() -> PackedVector2Array:
 	var bout := Vector2(size.x, size.y * 0.45)
 	if is_instance_valid(speaker):
-		bout = speaker.global_position + speaker.au_coin_de_la_bouche(-1.0) - global_position
+		# Le guide peut être mis à l'échelle (4K) : la pointe se calcule dans les coordonnées de la bulle.
+		var echelle := maxf(0.01, get_global_transform().get_scale().x)
+		bout = (speaker.global_position + speaker.au_coin_de_la_bouche(-1.0) * echelle - global_position) / echelle
 	var y := clampf(bout.y, 25.0, maxf(25.0, size.y - 25.0))
 	return PackedVector2Array([Vector2(size.x - 22, y - 12), Vector2(maxf(size.x, bout.x), bout.y), Vector2(size.x - 22, y + 12)])
 

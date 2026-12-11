@@ -31,6 +31,7 @@ const Fiche = preload("res://ui/conversation_fiche.gd")
 const V = preload("res://ui/relationships_visuals.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Ecran = preload("res://ui/conversation_ecran.gd")
+const Echelle = preload("res://ui/echelle_ecran.gd")
 const ITALIQUE = preload("res://ui/immersive08/fonts/BarlowCondensed-SemiBoldItalic.ttf")
 
 const NOM := "ConversationEcran"
@@ -452,8 +453,19 @@ static func rendre(app: Control, ecran) -> void:
 	for enfant in ecran.get_children():
 		ecran.remove_child(enfant)
 		enfant.queue_free()
-	var taille: Vector2 = ecran.get_viewport_rect().size
-	ecran.signature = "%s|%s|%s|%s" % [str(actuelle(app)), app.waiting, etat(app).has("envoi"), taille]
+	var vue: Vector2 = ecran.get_viewport_rect().size
+	var k := Echelle.facteur(vue)
+	# 4K : le calque grandit comme la coque ; en dessous de 2560 × 1440 il reste plein cadre, sans échelle.
+	if k > 1.0:
+		ecran.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		ecran.position = Vector2.ZERO
+		ecran.size = vue / k
+		ecran.scale = Vector2.ONE * k
+	else:
+		ecran.scale = Vector2.ONE
+		ecran.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var taille: Vector2 = vue / k
+	ecran.signature = "%s|%s|%s|%s" % [str(actuelle(app)), app.waiting, etat(app).has("envoi"), vue]
 	var st := etat(app)
 	var staff := est_staff(app)
 	var groupe := est_groupe(app)
@@ -560,7 +572,9 @@ static func _gauche(app: Control, ecran: Control) -> float:
 	var rail := app.find_child("ImmersiveSidebar", true, false) as Control
 	if rail == null or not rail.is_visible_in_tree(): return 0.0
 	var bord := rail.get_global_rect().end.x - ecran.get_global_rect().position.x
-	return clampf(bord, 0.0, ecran.get_viewport_rect().size.x * .3)
+	var vue: Vector2 = ecran.get_viewport_rect().size
+	var k := Echelle.facteur(vue)
+	return clampf(bord / k, 0.0, vue.x / k * .3)
 
 static func _ariane(c: Dictionary, staff: bool, groupe: bool) -> String:
 	var nom := str(Fiche.noms(str(c.get("nom", "")))[1])

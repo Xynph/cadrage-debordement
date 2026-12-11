@@ -8,6 +8,7 @@ const Portrait = preload("res://guide/coach_portrait.gd")
 const Balloon = preload("res://guide/coach_bubble.gd")
 const Moments = preload("res://guide/gabi_moments.gd")
 const Palette = preload("res://ui/charte.gd")
+const Echelle = preload("res://ui/echelle_ecran.gd")
 const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 const INK := Palette.CREME
 const GOLD := Palette.GRIS_VERT
@@ -57,6 +58,9 @@ var _deferred_context: Dictionary = {}
 ## Invitation « Gabi · conseil » cliquée : le conseil s'ouvre même sans place libre, comme toute aide demandée.
 var _invitation_demandee := false
 var _dock: Control
+## Calque mis à l'échelle (ui/echelle_ecran.gd) : tout ce que Gabi dessine y est placé en coordonnées de la mise en page de base.
+var _echelle_noeud: Control
+var _k_eff := 1.0
 var _voice_enabled := true
 
 func setup(application: Control, voice_enabled: bool = true) -> void:
@@ -74,6 +78,8 @@ func setup(application: Control, voice_enabled: bool = true) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(func(): queue_redraw())
+	# Changement de taille de la fenêtre (4K comprise) : la bulle reprend l'échelle de la coque.
+	app.get_viewport().size_changed.connect(func(): call_deferred("_layout"))
 	z_index = 10
 	current_id = profile.data.step
 	visible = profile.data.enabled
@@ -151,7 +157,8 @@ func _allows_automatic_speech() -> bool:
 
 func _build() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_compact = HBoxContainer.new(); _compact.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_compact)
+	_echelle_noeud = Control.new(); _echelle_noeud.name = "GuideEchelle"; _echelle_noeud.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_echelle_noeud)
+	_compact = HBoxContainer.new(); _compact.mouse_filter = Control.MOUSE_FILTER_IGNORE; _echelle_noeud.add_child(_compact)
 	_compact.add_theme_constant_override("separation",4)
 	_invitation = _label(_compact, "", 13); _invitation.hide()
 	var help := _button(_compact, "Gabi · ?", "GuideHelp", _open_invitation)
@@ -163,7 +170,7 @@ func _build() -> void:
 	var visite := _button(_compact, "Visite", "GuideTour", open_tour)
 	visite.tooltip_text = "Visite guidée du club"
 	_habiller(visite, false, Palette.PANNEAU)
-	_expanded = VBoxContainer.new(); _expanded.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_expanded)
+	_expanded = VBoxContainer.new(); _expanded.mouse_filter = Control.MOUSE_FILTER_IGNORE; _echelle_noeud.add_child(_expanded)
 	# Aide ou visite en grand (visible seulement ouverte) : 1 à 9 et Espace muets sur l'écran derrière.
 	preload("res://ui/petite_fenetre.gd").rendre_muet(_expanded, self)
 	_expanded.add_theme_constant_override("separation", 3)
@@ -207,7 +214,7 @@ func _build() -> void:
 	var options_bouton := _button(actions, "···", "GuideOptions", func(): _settings_open = not _settings_open; _layout())
 	options_bouton.tooltip_text = "Voix et options" if _voice_enabled else "Options du guide"; options_bouton.custom_minimum_size.x = 32
 	_settings_panel = PanelContainer.new(); _settings_panel.name = "GuideSettingsPanel"
-	_settings_panel.size = Vector2(492,154); add_child(_settings_panel)
+	_settings_panel.size = Vector2(492,154); _echelle_noeud.add_child(_settings_panel)
 	_settings_panel.add_theme_stylebox_override("panel", Palette.style_panneau(Palette.PANNEAU, Palette.RAYON_PANNEAU, 14))
 	_settings_panel.minimum_size_changed.connect(func():
 		if _settings_panel.visible: call_deferred("_layout")
@@ -244,7 +251,7 @@ func _build() -> void:
 	_button(controls, "Désactiver", "GuideDisable", disable)
 
 	_notice = _label(_options, "", 13); _notice.name = "GuideStatus"; _notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_error_panel = PanelContainer.new(); _error_panel.size = Vector2(492,96); add_child(_error_panel)
+	_error_panel = PanelContainer.new(); _error_panel.size = Vector2(492,96); _echelle_noeud.add_child(_error_panel)
 	_error_panel.add_theme_stylebox_override("panel", Palette.style_panneau(Palette.PANNEAU, Palette.RAYON_PANNEAU, 14))
 	_error_panel.minimum_size_changed.connect(func():
 		if _error_panel.visible: call_deferred("_layout")
@@ -403,12 +410,17 @@ func _layout() -> void:
 	portrait.size = portrait_extent
 	var height := (expanded_height if expanded else 34.0) + extra + error_height
 	custom_minimum_size = Vector2.ZERO
-	size = Vector2(width, height)
+	# 4K : la bulle grandit comme le reste de l'interface. Posée dans le pied (compacte), elle garde la taille de son emplacement.
+	_k_eff = 1.0 if (docked and not expanded) else Echelle.facteur(app.size)
+	_echelle_noeud.scale = Vector2.ONE * _k_eff
+	_echelle_noeud.position = Vector2.ZERO
+	_echelle_noeud.size = Vector2(width, height)
+	size = Vector2(width, height) * _k_eff
 	anchor_left = 0.0 if _corner_left else 1.0; anchor_right = anchor_left
-	offset_left = _left_edge() if _corner_left else -width - 18.0
-	offset_right = offset_left + width
+	offset_left = _left_edge() if _corner_left else -width * _k_eff - 18.0
+	offset_right = offset_left + width * _k_eff
 	var bottom_gap := 18.0 if docked else maxf(18.0, app.size.y - _footer_top() + 8.0)
-	offset_top = -height - bottom_gap; offset_bottom = -bottom_gap
+	offset_top = -height * _k_eff - bottom_gap; offset_bottom = -bottom_gap
 	_compact.position = Vector2(0, extra); _compact.size = Vector2(width,34)
 	_expanded.position = Vector2(0,extra); _expanded.size = Vector2(width,expanded_height)
 	_settings_panel.position = Vector2.ZERO; _settings_panel.size = Vector2(width,settings_height)
@@ -421,9 +433,9 @@ func _layout() -> void:
 		else:
 			# All painted speech/options/errors end above the existing footer.
 			# Compact controls alone use the footer proxy; nothing is reparented.
-			global_position.y = _footer_top() - 8.0 - height
+			global_position.y = _footer_top() - 8.0 - height * _k_eff
 			if not expanded:
-				global_position.y = _footer_top() - 8.0 - error_height
+				global_position.y = _footer_top() - 8.0 - error_height * _k_eff
 				size.y = dock_rect.end.y - global_position.y
 				_error_panel.position = Vector2.ZERO
 				_compact.global_position = dock_rect.position; _compact.size = dock_rect.size
@@ -583,7 +595,7 @@ func _painted_offsets() -> Array[Rect2]:
 	var origin := global_position
 	for control in _painted_controls():
 		var rect := control.get_global_rect()
-		if rect.has_area(): result.append(Rect2(rect.position - origin, rect.size))
+		if rect.has_area(): result.append(Rect2(rect.position - origin, rect.size * _k_eff))
 	return result
 
 func _content_overlap(painted: Array[Rect2], at: Vector2, content: Array[Rect2]) -> float:
