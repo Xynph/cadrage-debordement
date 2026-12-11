@@ -118,3 +118,12 @@ test('une tentative répétée à une autre heure ne consomme pas une nouvelle c
   assert.equal(store.checkpoint(second).id, original.id);
   assert.equal(store.project().entries.length, 1);
 });
+test('relecture : un fichier remplacé est vu même avec des numéros voisins au-delà de 2^53', t => {
+  const { root, store } = fixture(t);
+  const file = path.join(root, 'profil.json'); fs.writeFileSync(file, '{}');
+  const lstat = fs.lstatSync, fstat = fs.fstatSync;
+  const numbered = (stat, options, id) => Object.assign(stat, { ino: options?.bigint ? id : Number(id) });
+  t.mock.method(fs, 'lstatSync', (target, options) => target === file ? numbered(lstat(target, options), options, 2n ** 60n + 1n) : lstat(target, options));
+  t.mock.method(fs, 'fstatSync', (fd, options) => numbered(fstat(fd, options), options, 2n ** 60n + 2n));
+  assert.throws(() => store.readProfile(file), /remplacé pendant sa lecture/);
+});
