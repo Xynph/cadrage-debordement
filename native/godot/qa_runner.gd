@@ -3,8 +3,9 @@ extends Node
 # Fixed, in-process reception of the exact shipped app; no external UI inputs.
 # It refuses existing data and only runs with an explicit disposable profile.
 const Amicaux = preload("res://ui/amicaux.gd")
+const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const TransfertKit = preload("res://ui/immersive08/transfert_kit.gd")
-const RecruitmentPages = preload("res://ui/immersive08/recruitment_pages.gd")
+const NegoDonnant = preload("res://ui/immersive08/nego_donnant.gd")
 
 var app:Control
 var auto_start := true
@@ -217,12 +218,14 @@ func _wait(limit_ms:int=120000) -> bool:
 func _ask(command:String,payload:Dictionary={},allow_refusal:bool=false) -> bool:
 	if command in ["advance_day","begin_match","finish_round","next_season"] and not await _publish_press_invitation():
 		return false
-	app._command(command,payload)
-	await _wait()
-	var success:bool=app.bridge.last_response_ok
+	# Une commande retenue par l'interface (action obligatoire, courrier, décision en cours) n'a rien envoyé : c'est un
+	# échec, la réponse précédente du moteur ne dit rien d'elle.
+	var sent: bool = app._command(command,payload)
+	if sent: await _wait()
+	var success:bool=sent and app.bridge.last_response_ok
 	if success and command == "begin_match" and app.model.get("live") is Dictionary: journey.matches_started += 1
 	if success and command == "delegate" and app.model.get("live") is Dictionary and app.model.live.get("finished", false): journey.matches_finished += 1
-	if not allow_refusal:_check(success,command+" succeeds: "+app.last_error)
+	if not allow_refusal:_check(success,command+" succeeds: "+app.last_error+("" if sent else " (non envoyée par l'interface)"))
 	return success
 
 func _dismiss() -> void:
@@ -545,10 +548,9 @@ func _run() -> void:
 			await _capture(page.to_lower()+"-"+str(resolution.x))
 			_keyboard_focus()
 	# Submit a real offer through the transfer screens rather than a synthetic UI value.
-	# Accord du directeur, 04/12 : l'ancienne page de négociation (RecrutementSubpage_negociation) a été retirée (#1422) ;
-	# une piste libre du marché s'ouvre sur l'écran « Contrat avec l'agent » (transfert_kit.approcher). Mêmes contrôles :
-	# rien n'est signé avant l'action d'offre (ni à l'ouverture, ni au rôle promis), l'offre part d'un clic sur une case,
-	# et seule la signature confirmée (« ✓ Signer », affaire conclue) ajoute la recrue.
+	# Accord du directeur, 04/12, puis négociation « donnant-donnant » du 10/12 : une piste libre du marché s'ouvre sur cet
+	# écran (transfert_kit.approcher). Rien n'est signé avant la signature explicite, l'offre part d'un clic, et seule la
+	# signature (affaire conclue) ajoute la recrue.
 	app._navigate("Recrutement")
 	for candidate in app.model.get("market",[]):
 		if not candidate.get("available",false):continue
@@ -586,13 +588,7 @@ func _run() -> void:
 	app._navigate("Préparation")
 	app.Immersive.open_training(app)
 	await _settle()
-	_press_named("TrainingValidateWeek")
-	await _settle()
-	var session: AcceptDialog = app.get_node_or_null("TrainingSessionDialog")
-	_check(session != null and session.visible, "Weekly training requires an explicit load choice")
-	if session != null: _press_named("PreparationTrain_normal", session)
-	await _wait()
-	_check(app.model.meta.trained,"Training performed via real control")
+	await _training_reception()
 	if not await _publish_press_invitation(): await _finish(); return
 	if not await _reach_world_match_day(): await _finish(); return
 	var first_match_week: int = int(app.model.meta.week)
@@ -730,6 +726,25 @@ func _run() -> void:
 	await _readonly_export_reception()
 	await _finish()
 
+## Séance de la semaine par les vrais écrans (calendrier d'entraînement, 08/12) : « Voir l'entraînement », la charge
+## choisie sur sa tuile, puis « Effectuer la séance ». Ouvrir l'écran ou choisir la charge n'effectue rien.
+func _training_reception() -> void:
+	if not _press_named("ContextualObserveTraining"): return
+	await _settle()
+	var director: Node = app.contextual_director
+	var opened: bool = director.active() and director.view != null and director.view.name == "ContextualTraining"
+	_check(opened, "Weekly training screen opens from the calendar")
+	if not opened: return
+	# La tuile porte le nom de la charge, son bouton transparent est « Bouton » (training_visuels.cliquable).
+	var tile: Node = director.view.find_child("TrainingMode_normal", true, false)
+	_check(tile != null, "Weekly training offers the load choice")
+	if tile != null and _press_named("Bouton", tile): await _settle()
+	_check(not app.model.meta.get("trained", false), "Weekly training requires an explicit load choice")
+	if _press_named("TrainingPerform", director.view): await _wait()
+	_check(app.model.meta.trained and str(app.model.meta.get("training", "")) == "normal", "Training performed via real control")
+	director.close_training()
+	await _settle()
+
 func _visible_node(id: String) -> Control:
 	var node: Control = app.root_content.find_child(id, true, false) as Control if is_instance_valid(app.root_content) else null
 	return node if node != null and node.is_visible_in_tree() else null
@@ -739,10 +754,6 @@ func _transfer_idle() -> void:
 	var deadline := Time.get_ticks_msec() + 45000
 	while (app.waiting or not app.queued_action.is_empty()) and Time.get_ticks_msec() < deadline: await get_tree().process_frame
 	await _settle()
-
-func _contract_cases() -> Array:
-	# Discussion sujet par sujet (07/12) : un seul « Envoyer l'offre » (offre entière) remplace les cases salaire × durée.
-	return app.root_content.find_children("Transfert_contrat_envoyer", "Button", true, false).filter(func(b: Node): return not b.is_queued_for_deletion() and (b as Button).is_visible_in_tree() and not (b as Button).disabled)
 
 func _in_squad(player_id: String) -> bool:
 	return app.model.get("squad", []).any(func(p: Dictionary): return str(p.get("id", "")) == player_id)
@@ -754,98 +765,74 @@ func _player_deal(player_id: String) -> Dictionary:
 		if deal is Dictionary and str(deal.get("playerId", "")) == player_id and (latest.is_empty() or int(str(deal.get("id", "a0")).substr(1)) > int(str(latest.get("id", "a0")).substr(1))): latest = deal
 	return latest
 
-## Offre de contrat à une piste libre du marché par les vrais écrans de transfert (accord du directeur, 04/12) :
-## « Contrat avec l'agent » (rôle promis, puis un clic sur une case = la proposition part), puis « ✓ Signer » si accord.
+## Offre de contrat à une piste libre du marché par le vrai écran, la négociation « donnant-donnant » (maquette B du 10/12,
+## qui remplace « Contrat avec l'agent ») : un échange composé au clic (un jeton donné, une baisse de salaire demandée),
+## « Proposer l'échange », puis « Signer l'accord actuel ». Rien n'est signé avant la signature explicite.
 func _contract_offer_reception(candidate: Dictionary) -> void:
 	var player_id := str(candidate.get("id", ""))
 	var cash: Variant = app.model.get("finance", {}).get("cash")
 	var count: int = app.model.get("squad", []).size()
+	var unsigned := func() -> bool: return not _in_squad(player_id) and _player_deal(player_id).is_empty() and app.model.squad.size() == count and app.model.finance.cash == cash
 	app.SquadViews.contract(app, candidate, true)
 	for attempt in 20:
 		await _transfer_idle()
-		if _visible_node("Transfert_contrat_grille") != null or _visible_node("Transfert_contrat_ferme") != null: break
+		if _visible_node("NegoDonnant") != null: break
 	await _capture("offre-contrat")
-	var page := _visible_node("RecrutementSubpage_contrat_agent")
-	var state: Variant = app.management_ui.get("recrutement_page")
-	var opened: bool = page != null and state is Dictionary and state.get("kind") == "contrat_agent" and str(state.get("player_id", "")) == player_id
-	var unsigned: bool = not _in_squad(player_id) and _player_deal(player_id).is_empty() and app.model.squad.size() == count and app.model.finance.cash == cash
-	if not opened or not unsigned: printerr("QA contract offer: route=", app.route, " page=", JSON.stringify(state), " in_squad=", _in_squad(player_id), " deal=", JSON.stringify(_player_deal(player_id)).left(300))
-	_check(opened and unsigned, "Contract offer is explicit before signature")
+	var file: Dictionary = NegoDonnant.actuelle(app)
+	var opened: bool = _visible_node("NegoDonnant") != null and str(file.get("playerId", "")) == player_id and str(file.get("statut", "")) == "ouvert"
+	if not opened or not unsigned.call(): printerr("QA contract offer: route=", app.route, " dossier=", JSON.stringify(file).left(300), " in_squad=", _in_squad(player_id), " deal=", JSON.stringify(_player_deal(player_id)).left(300), " error=", app.last_error)
+	_check(opened and unsigned.call(), "Contract offer is explicit before signature")
 	if not opened:
-		RecruitmentPages.fermer(app); await _settle()
+		NegoDonnant.fermer(app); await _settle()
 		return
-	# Rôle promis obligatoire avant toute case cliquable : le promettre ne signe ni n'envoie rien.
-	if str(TransfertKit.charge_libre(app, player_id).get("role", "")).is_empty():
-		var promised := false
-		for role in ["rotation", "titulaire", "espoir", "appoint"]:
-			var link := _visible_node("Transfert_contrat_role_%sLien" % role) as Button
-			if link == null: continue
-			link.pressed.emit()
-			promised = true
-			for attempt in 20:
-				await _transfer_idle()
-				if not _contract_cases().is_empty(): break
-			break
-		_check(promised, "Contract offer requires a promised role from the offer page")
-	_check(not _in_squad(player_id) and _player_deal(player_id).is_empty() and app.model.squad.size() == count and app.model.finance.cash == cash, "Contract offer is explicit before signature: nothing is signed until the offer is sent")
-	# Offre la plus généreuse proposée par l'écran (l'ancien contrôle offrait le double de la demande, plafonné).
-	# Plus haut palier de la barre « Ta réplique », saisi au réglage du salaire comme le joueur.
-	var bar := _visible_node("Transfert_contrat_grille")
-	var steps: Array = bar.get_meta("paliers", []) if bar != null else []
-	var amount := _visible_node("Transfert_contrat_salaire_valeur") as Button
-	_check(not steps.is_empty() and amount != null, "Contract offer page exposes the salary steps and the salary entry")
-	var entered := false
-	if not steps.is_empty() and amount != null:
-		amount.pressed.emit()
-		await get_tree().process_frame
-		var field := _visible_node("Transfert_contrat_salaire_saisie") as LineEdit
-		_check(field != null, "Contract salary entry opens on click")
-		if field != null:
-			field.text = str(int(steps[-1]))
-			field.text_submitted.emit(field.text)
-			for attempt in 20:
-				await _transfer_idle()
-				var ready := _contract_cases()
-				if not ready.is_empty() and int((ready[0] as Button).get_meta("salaire", 0)) == int(steps[-1]):
-					entered = true
-					break
-	# Saisie ratée : l'offre par défaut n'est jamais envoyée à sa place.
-	_check(entered, "Contract offer carries the entered salary %s" % str(steps[-1] if not steps.is_empty() else "—"))
-	var offer: Button = null
-	if entered:
-		for button: Button in _contract_cases(): offer = button
-	_check(offer != null, "Contract offer can be sent from the offer page")
-	if offer == null:
-		RecruitmentPages.fermer(app); await _settle()
+	# Le rôle promis est écrit dans « Accord actuel » avant tout envoi ; le jeton du rôle part de préférence.
+	var role := _visible_node("NegoDonnantAccord_" + "Rôle".validate_node_name()) as Label
+	_check(role != null and not role.text.is_empty(), "Contract offer requires a promised role from the offer page")
+	var tokens: Array = file.get("jetons", [])
+	var topic := str(tokens[0].sujet) if not tokens.is_empty() else ""
+	for token: Dictionary in tokens:
+		if str(token.sujet) == "role": topic = "role"
+	if _press_named("NegoDonnantJeton_" + topic + "Lien"): await _settle()
+	_check(_visible_node("NegoDonnantDonne_" + topic) != null, "Contract offer concession is placed in the exchange by click")
+	# Salaire : un cran de 100 € demandé en moins, comme le joueur.
+	var reduction := 100
+	if _press_named("NegoDonnantPlusLien"): await _settle()
+	_check(_visible_node("NegoDonnantClubBaisse") != null and int(NegoDonnant.brouillon(app, NegoDonnant.actuelle(app)).baisse) == reduction, "Contract salary entry applies on click")
+	file = NegoDonnant.actuelle(app)
+	_check(int(file.get("tour", 0)) == 0 and (file.get("echanges", []) as Array).is_empty() and unsigned.call(), "Contract offer is explicit before signature: nothing is signed until the offer is sent")
+	var offer := _visible_node("NegoDonnantProposer") as Button
+	_check(offer != null and not offer.disabled, "Contract offer can be sent from the offer page")
+	if offer == null or offer.disabled:
+		NegoDonnant.fermer(app); await _settle()
 		return
 	offer.pressed.emit()
 	for attempt in 30:
 		await _transfer_idle()
-		if not _player_deal(player_id).is_empty(): break
-	var deal := _player_deal(player_id)
-	_check(app.bridge.last_response_ok and not deal.is_empty(), "Native negotiation returns through UI: " + str(app.last_error))
+		if int(NegoDonnant.actuelle(app).get("tour", 0)) > 0: break
+	file = NegoDonnant.actuelle(app)
+	var exchanges: Array = file.get("echanges", [])
+	var line: Dictionary = exchanges[-1] if not exchanges.is_empty() else {}
+	_check(app.bridge.last_response_ok and int(file.get("tour", 0)) == 1 and str(line.get("issue", "")) in ["accepte", "contre", "refuse", "insulte"], "Native negotiation returns through UI: " + str(app.last_error))
+	_check(line.get("donne", []) == [topic] and int(line.get("demande", {}).get("salaire", 0)) == reduction, "Contract offer carries the composed exchange %s" % JSON.stringify(line).left(200))
 	_check(not _in_squad(player_id) and app.model.squad.size() == count, "Only confirmed negotiation adds recruited player: the offer alone signs nothing")
-	if str(deal.get("statut", "")) == "a_traiter" and int(deal.get("etape", 0)) >= 4:
-		TransfertKit.ouvrir_affaire(app, deal)
-		for attempt in 20:
+	var sign := _visible_node("NegoDonnantSigner") as Button
+	_check(sign != null and not sign.disabled, "Agreed contract exposes its explicit signature")
+	var agreed: Dictionary = file.get("accord", {})
+	if sign != null and not sign.disabled:
+		sign.pressed.emit()
+		for attempt in 30:
 			await _transfer_idle()
-			if _visible_node("Transfert_accord_signer") != null: break
-		var sign := _visible_node("Transfert_accord_signer") as Button
-		_check(sign != null and not sign.disabled, "Agreed contract exposes its explicit signature")
-		if sign != null and not sign.disabled:
-			sign.pressed.emit()
-			for attempt in 30:
-				await _transfer_idle()
-				if str(_player_deal(player_id).get("statut", "")) != "a_traiter": break
-			# Un « ✓ Signer » refusé ou sans effet doit échouer : l'égalité finale resterait vraie (faux = faux).
-			_check(app.bridge.last_response_ok and str(_player_deal(player_id).get("statut", "")) == "conclu" and _in_squad(player_id), "Agreed contract signature concludes the deal: " + str(app.last_error))
-	else:
-		print("QA contract signature not played: offer not agreed, deal=", JSON.stringify(deal).left(300))
-	deal = _player_deal(player_id)
+			if str(NegoDonnant.actuelle(app).get("statut", "")) != "ouvert": break
+		var salary := -1
+		for player: Dictionary in app.model.squad:
+			if str(player.get("id", "")) == player_id: salary = int(player.get("salary", 0))
+		# Un « Signer » refusé ou sans effet doit échouer : l'égalité finale resterait vraie (faux = faux).
+		_check(app.bridge.last_response_ok and str(NegoDonnant.actuelle(app).get("statut", "")) == "signe" and str(_player_deal(player_id).get("statut", "")) == "conclu" and _in_squad(player_id) and salary == int(agreed.get("salaire", 0)), "Agreed contract signature concludes the deal: " + str(app.last_error))
+	var deal := _player_deal(player_id)
 	var signed := _in_squad(player_id)
 	if signed != (str(deal.get("statut", "")) == "conclu"): printerr("QA contract signature: in_squad=", signed, " deal=", JSON.stringify(deal).left(300), " error=", app.last_error)
 	_check(signed == (str(deal.get("statut", "")) == "conclu"), "Only confirmed negotiation adds recruited player")
-	RecruitmentPages.fermer(app)
+	NegoDonnant.fermer(app)
 	await _settle()
 
 func _readonly_export_reception() -> void:
@@ -893,7 +880,8 @@ func _systems_reception() -> void:
 	# Rentrée façon FM (#928) : la conférence arrive la semaine du 1er match officiel, pas au changement de saison.
 	# Comme le joueur : avant-saison, rendez-vous du club (point médical…), puis un jour à la fois ; arrêt dès
 	# que la conférence de rentrée est proposée, avant que l'avance suivante ne la publie.
-	if not press.conference.available and await _advance_preseason():
+	# Été vécu de la saison 2 : les rendez-vous obligatoires qui l'attendent se règlent avant d'avancer.
+	if not press.conference.available and await _settle_required_meetings() and await _advance_preseason():
 		press = app.model.clubLife.press
 		for day in range(120):
 			if press.conference.available or not await _settle_required_meetings(): break
@@ -989,7 +977,38 @@ func _systems_reception() -> void:
 	_check(app.user_preferences.data.camera == "action" and app.user_preferences.data.volume == 40, "Career import preserves the independent local preferences")
 	systems_reception = {"passed":failures.size() == initial_failures,"domains":domains,"academy_active":app.model.clubLife.academyPathways.active,"press_five_tones":five_tones,"staff_decision":app.model.clubLife.clubSupport.meeting.lastDecision != null,"board_priority":app.model.clubLife.clubStrategy.board.priority,"atomic_preferences":app.user_preferences.data.camera == "action" and app.user_preferences.data.volume == 40,"exact_import":exact_import,"rng_preserved":private_after.seed == private_before.seed}
 
+## Actions obligatoires hors rendez-vous du club (semaine de doublon, imprévu, dernier jour des transferts) : comme un
+## joueur, « ACTION À FAIRE » (ui/action_obligatoire.gd) ouvre la plus ancienne, puis le vrai bouton de la décision.
+func _settle_mandatory_actions() -> bool:
+	for count in 20:
+		var actions: Array = ActionObligatoire.en_attente(app.model)
+		if actions.is_empty() or str(actions[0].type) not in ["doublon", "imprevu", "dernier_jour"]: return true
+		var action: Dictionary = actions[0]
+		var prior_route: String = app.route
+		_check(ActionObligatoire.ouvrir(app, app.model), "The mandatory action opens: " + str(action.type))
+		await _settle_idle()
+		var pressed := false
+		if str(action.type) == "doublon":
+			pressed = _press_named("DoublonSuivreStaff" if str(action.id) == "doublon/retour" else "DoublonMode_staff")
+		elif str(action.type) == "imprevu":
+			var window: Node = app.get_node_or_null("ImprevuFenetre")
+			var choices: Array = window.find_children("ImprevuFenetreChoix_*", "Button", true, false) if window != null else []
+			_check(not choices.is_empty(), "The incident window offers its choices")
+			if not choices.is_empty(): pressed = _press_named(str(choices[0].name), window)
+		else:
+			pressed = _press_named("InboxClubMailReply_laisser")
+		if not pressed: return false
+		await _wait()
+		await _settle_idle()
+		var done: bool = app.bridge.last_response_ok and not ActionObligatoire.en_attente(app.model).any(func(a: Dictionary): return a.type == action.type and a.id == action.id)
+		_check(done, "The mandatory action is settled by its real control: " + str(action.type) + " " + str(action.id) + ("" if done else " · " + str(app.last_error)))
+		if not done: return false
+		app._navigate(prior_route)
+	_check(false, "Mandatory actions finish within the bounded queue")
+	return false
+
 func _advance_world_day() -> bool:
+	if not await _settle_mandatory_actions(): return false
 	var today: String = app.model.meta.get("calendarToday", "")
 	var cadence: Dictionary = app.model.meta.get("calendarCadence", {})
 	var previous_week: int = app.model.meta.week
