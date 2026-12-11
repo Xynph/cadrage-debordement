@@ -104,7 +104,6 @@ test('Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture
     // lisent les convoqués dans model.international, tactics_nation.gd).
     for (const m of [model, jeu.call('snapshot')]) {
       assert.equal(m.next?.competitionId, 'selection');
-      console.log('# rendez-vous du club :', JSON.stringify(m.clubLife?.clubMeetings?.scene ? { kind: m.clubLife.clubMeetings.scene.kind, playerId: m.clubLife.clubMeetings.scene.playerId } : null));
       assert.deepEqual(ids(m.squad), duClub(jeu), 'effectif du club après le match du club');
       const rdv = m.clubLife?.clubMeetings?.scene;
       if (rdv?.playerId) assert.ok(ids(m.squad).includes(rdv.playerId), 'infirmerie : joueur du dossier dans l’effectif (' + rdv.kind + ')');
@@ -185,7 +184,15 @@ test('Sélection en direct : « confier la fin », sans double compte des effets
     assert.notEqual(avantSusp, null, 'titulaire réel');
     jeu.bridge.vm.run('globalThis.__disciplineSelections=0;{const d=CDDiscipline,a=d.selections;d.selections=function(s,g){if(g.some(x=>x.fixtureId==="' + FIXTURE + '"))__disciplineSelections++;return a.apply(this,arguments);};}');
     assert.match(jeu.bridge.vm.run('String(CDDiscipline.selections)'), /__disciplineSelections/u, 'sonde posée');
+    // Changement du vrai joueur pendant le direct (commande encore permise : contrat, prolongation…) : la clôture ne recopie
+    // que ce que le match a changé, le reste du joueur réel est gardé.
+    const joueurReel = `(()=>{for(const c of S.clubs){const p=c.players.find(p=>p.id===${JSON.stringify(double)});if(p)return p;}return null})()`;
+    const minutesAvant = lire(jeu, joueurReel + '.dev?.minutes??0');
+    jeu.bridge.vm.run(`(()=>{const p=${joueurReel};p.pendantLeDirect='gardé';p.dev=p.dev||{};p.dev.pendantLeDirect=7;})()`);
     model = jeu.regler(skipMatchTalk(jeu.call('finish_round'), jeu.call));
+    assert.equal(lire(jeu, joueurReel + '.pendantLeDirect??null'), 'gardé', 'changement du joueur réel pendant le direct gardé');
+    assert.equal(lire(jeu, joueurReel + '.dev?.pendantLeDirect??null'), 7, 'changement imbriqué gardé');
+    assert.ok(lire(jeu, joueurReel + '.dev.minutes') > minutesAvant, 'minutes du match recopiées');
     assert.equal(suspendu(), avantSusp + 1, 'deux jaunes du direct : un match de suspension');
     assert.equal(lire(jeu, '__disciplineSelections'), 0, 'discipline simulée non rejouée pour ce match');
     assert.equal(lire(jeu, '__effetsSelection'), 0, 'effets simulés non rejoués pour ce match');

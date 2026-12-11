@@ -42,6 +42,8 @@ function fabrique() {
         base: 70, cash: 0, goal: '', stadium: '', stadiumCapacity: 0, points: 0, played: 0, won: 0, drawn: 0, lost: 0, pf: 0, pa: 0,
         bonus: 0, form: [], morale: 70, players };
     });
+    // Joueurs réels des feuilles au coup d'envoi : la clôture ne recopie que ce que le match a changé (clore, recopier).
+    const avant = Object.fromEntries(clubs.flatMap(c => c.players).filter(p => !p.renfortSelection).map(p => [p.id, copie(p)]));
     etat.clubs.push(...clubs);
     const pair = [n, n + 1], mien = d.sides.findIndex(side => side.nation === d.nation);
     const fixture = { ...d.fixture, homeId: n, awayId: n + 1, pair };
@@ -63,7 +65,26 @@ function fabrique() {
       playback(l).cursor = 0;
       if (!restartRules(l)) addEvent(l, 'Coup d’envoi.');
     } finally { S = reel; }
-    return { etat, fixture };
+    return { etat, fixture, avant };
+  }
+  // Recopie sur le joueur réel `p` de ce que le match a changé sur sa copie `x` depuis le coup d'envoi (`a`), champ par champ
+  // (un niveau d'objet de plus : dev, …) ; un champ que le match n'a pas touché garde la valeur réelle, même changée pendant
+  // le direct par une commande encore permise (contrat, prolongation…).
+  const meme = (u, v) => JSON.stringify(u) === JSON.stringify(v);
+  const objet = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  function recopier(p, x, a) {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(x)])) {
+      if (meme(a[k], x[k])) continue;
+      if (!Object.hasOwn(x, k)) { delete p[k]; continue; }
+      if (objet(x[k]) && objet(a[k]) && objet(p[k])) {
+        for (const s of new Set([...Object.keys(a[k]), ...Object.keys(x[k])])) {
+          if (meme(a[k][s], x[k][s])) continue;
+          if (Object.hasOwn(x[k], s)) p[k][s] = copie(x[k][s]); else delete p[k][s];
+        }
+        continue;
+      }
+      p[k] = copie(x[k]);
+    }
   }
   let enregistrement = null;
   function entrer() {
@@ -150,12 +171,11 @@ function fabrique() {
       return { fixtureId: info.fixture.fixtureId, score: l.score.slice(), tries: l.tries.slice(), nations: info.sides.map(s => s.nation),
         noms: info.sides.map(s => s.name), sides, essais, homme, cartons, joueurs: copie(joueurs) };
     });
-    // Effets sur les vrais joueurs : chaque joueur réel des feuilles reprend sa copie jouée (inchangé depuis le coup d'envoi).
+    // Effets sur les vrais joueurs : ce que le match a changé sur leur copie depuis le coup d'envoi, et rien d'autre.
     const parId = new Map(sortie.joueurs.map(p => [p.id, p]));
     for (const c of S.clubs) for (const p of c.players) {
       const x = parId.get(p.id); if (!x) continue;
-      for (const k of Object.keys(p)) if (!Object.hasOwn(x, k)) delete p[k];
-      Object.assign(p, x);
+      recopier(p, x, (bulle.avant && bulle.avant[p.id]) || {});
     }
     delete sortie.joueurs;
     return sortie;
