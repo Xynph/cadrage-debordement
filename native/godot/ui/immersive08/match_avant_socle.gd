@@ -181,8 +181,15 @@ func _ouvrir_preparation() -> void:
 	app._navigate("Préparation")
 
 func _ouvrir_joueur(id: String) -> void:
-	if app.navigation_controller.open_entity({"kind": "player", "id": id}): return
+	# Match de la sélection : la fiche du convoqué (feuille de la sélection), pas un joueur de l'effectif du club.
+	var cible := {"kind": "player", "id": id}
+	if Amicaux.selection(app.model.get("next")): cible.selection = true
+	if app.navigation_controller.open_entity(cible): return
 	_ouvrir_preparation()
+
+## Source des cartes de survol des joueurs de la feuille du jour : convoqués de la sélection ou effectif du club.
+func _source_joueurs() -> String:
+	return "selection" if app != null and Amicaux.selection(app.model.get("next")) else "squad"
 
 ## Feuille du jour : la Composition du club, ou l'onglet Feuille de match de Sélections pour le match de la sélection.
 func _aller_composition() -> void:

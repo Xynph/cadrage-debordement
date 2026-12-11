@@ -3,7 +3,7 @@
 // (club 102, graine 4242, Japon ; le 12/09/2026 le club joue un amical, le Japon la demi-finale contre les États-Unis),
 // puis le vrai jeu Godot en vrais clics (tests/godot-selection-direct.gd) : « Jouer » grisé tant que le club n'a pas joué,
 // club d'abord, « Continuer » → feuille de la sélection (glisser-déposer), avant-match, « Moi », direct, après-match,
-// Réception et compte rendu ; puis, sur une copie du même jour, « Le staff s'en charge » (national_play_match).
+// Réception et compte rendu ; puis, sur une copie du même jour, « Le staff s’en charge » (coup d’envoi délégué, match joué, compte rendu complet).
 // CD_SELECTION_DIRECT_CAPTURES=<dossier> : lancement fenêtré (bureau caché) et captures 1280×720 et 2560×1440.
 if (!process.execArgv.some(a => a.startsWith('--max-old-space-size'))) {
   const r = require('node:child_process').spawnSync(process.execPath, ['--max-old-space-size=4096', ...process.execArgv, __filename, ...process.argv.slice(2)], { stdio: 'inherit' });

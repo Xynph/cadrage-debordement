@@ -244,7 +244,8 @@ func _lancer() -> void:
 		_on_kickoff()
 		return
 	if app.waiting or (_play != null and _play.disabled): return
-	if not Amicaux.selection(app.model.get("next")) and Present.reduced_bench_number(app.model) != 0 or not Espoir.offer(app.model).is_empty():
+	# Feuille à 22 et espoirs : choix du club seulement (jamais pour le match de la sélection).
+	if not Amicaux.selection(app.model.get("next")) and (Present.reduced_bench_number(app.model) != 0 or not Espoir.offer(app.model).is_empty()):
 		ouvrir_page("delegation")
 		return
 	Confirmation.ouvrir(app)

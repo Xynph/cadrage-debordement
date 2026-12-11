@@ -4,7 +4,7 @@ extends SceneTree
 # « Jouer » de la sélection grisé sans texte tant que le club n'a pas joué ; le club d'abord ; « Continuer » → feuille de la
 # sélection (Niveau des convoqués, proposition du staff, glisser-déposer) ; « Jouer » → avant-match ; « Je dirige » → direct
 # (pas de causerie) → « confier la fin » → après-match → Réception et compte rendu. Variante « staff » : « Le staff s'en
-# charge » → confirmation → national_play_match. Jamais de classement, rang, journée ni presse ; drapeaux des nations ;
+# charge » → confirmation → coup d’envoi délégué, après-match, compte rendu complet. Jamais de classement, rang, journée ni presse ; drapeaux des nations ;
 # « TON ÉQUIPE » du côté de la nation dirigée ; aucune fiche de club demandée pour une nation.
 # CD_SELECTION_DIRECT_CAPTURES=<dossier> (rendu graphique) : captures 1280×720 et 2560×1440.
 const Flow = preload("helpers/contextual_flow.gd")
@@ -236,22 +236,90 @@ func ouvrir_feuille() -> void:
 	await settle(10)
 	await degager()
 
-## Le club d'abord : l'amical du jour, délégué, puis validé.
+## Le club d'abord, en clics : bouton principal jusqu'à l'avant-match, « Je dirige », coup d'envoi, l'adjoint pour la fin,
+## « Valider » ; l'infirmerie du club (blessé du match) se traverse comme un joueur : dossier du blessé lu dans l'effectif du
+## club (jamais « JOUEUR PARTI »), un suivi choisi, « Continuer ». Puis « Continuer » mène à la sélection.
+var infirmeries := 0
 func jouer_le_club() -> bool:
 	app._navigate("Bureau")
 	await settle(10)
+	# Feuille du club : la proposition du staff (comme « Proposer » à l'écran de composition).
 	if not bool(app.model.get("selection", {}).get("valid", false)):
 		if not await Flow.command_wait(app, self, check, "auto_lineup"): return false
-	if not await Flow.command_wait(app, self, check, "begin_match"): return false
-	await Flow._skip_scene_talk(app, self, check)
-	if not await Flow.command_wait(app, self, check, "delegate"): return false
-	await Flow._skip_scene_talk(app, self, check)
-	if app.model.get("live") is Dictionary:
-		if not await Flow.command_wait(app, self, check, "finish_round"): return false
-		await Flow._skip_scene_talk(app, self, check)
+	var valide := false
+	for i in 160:
+		await wait_idle()
+		await degager()
+		var salle: Variant = app.contextual_director.view if app.contextual_director.active() and app.contextual_director.kind == "medical" else null
+		if salle is Control and is_instance_valid(salle):
+			if not await infirmerie(salle as Control): return false
+			continue
+		if valide and not app.model.get("live") is Dictionary and apres() == null:
+			await Flow.settle_mandatory_actions(app, self, check)
+			await settle(20)
+			await degager()
+			if app.contextual_director.active() and app.contextual_director.kind == "medical": continue
+			break
+		if apres() != null:
+			check(not selection_du_jour(), "Après-match du club avant la sélection")
+			await cliquer_noeud(apres().find_child("ApresMatchValider", true, false), "ApresMatchValider (club)")
+			valide = true
+			continue
+		if not app.waiting and causerie() is Dictionary:
+			await passer_causerie()
+			continue
+		if noeud("MatchKickoff") != null and not app.model.get("live") is Dictionary:
+			if noeud("QuiMeneMoi") != null: await cliquer("QuiMeneMoi")
+			await create_timer(0.6).timeout
+			await cliquer("MatchKickoff")
+			continue
+		if noeud("MatchBetweenStopResume") != null:
+			await cliquer("MatchBetweenStopResume")
+			continue
+		var plus := noeud("MatchBetweenMore") as MenuButton
+		if plus != null:
+			plus.get_popup().id_pressed.emit(2)
+			await settle(20)
+			var confirmer := noeud("MatchBetweenHandOverConfirm")
+			if confirmer != null: await cliquer_noeud(confirmer, "MatchBetweenHandOverConfirm (club)")
+			continue
+		if app.model.get("live") is Dictionary:
+			await settle(20)
+			continue
+		var bouton: Button = app.primary_button
+		if bouton != null and bouton.is_visible_in_tree() and not bouton.disabled:
+			await cliquer_noeud(bouton, "Bouton principal (club : %s)" % app.primary_text())
+			continue
+		await settle(30)
+	check(valide, "Club : amical joué et validé en clics (%s)" % app.last_error)
+	print("Infirmeries du club traversées : ", infirmeries)
 	await Flow.settle_club_meetings(app, self, check)
 	await settle(20)
 	await degager()
+	return valide
+
+## Infirmerie du club ouverte après le match du club (la sélection est déjà la rencontre du jour) : ses données sont celles
+## du club, le dossier se traite et « Continuer » la referme.
+func infirmerie(salle: Control) -> bool:
+	infirmeries += 1
+	var scene: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+	var pid := str(scene.get("playerId", "")) if scene is Dictionary else ""
+	var effectif: Array = Array(app.model.get("squad", [])).map(func(p: Dictionary): return str(p.get("id", "")))
+	check(pid.is_empty() or pid in effectif, "Infirmerie du club : le blessé %s est dans l'effectif du club" % pid)
+	check(not textes(salle).has("JOUEUR PARTI"), "Infirmerie du club : jamais « JOUEUR PARTI »")
+	await capture("club-infirmerie")
+	for option: Node in salle.find_children("MedicalProtocol_*", "Button", true, false):
+		if not (option as Button).disabled:
+			await cliquer_noeud(option as Control, str(option.name))
+			await wait_idle()
+			break
+	var continuer := salle.find_child("MedicalClose", true, false) as Button if is_instance_valid(salle) else null
+	if continuer == null: return true
+	check(not continuer.disabled, "Infirmerie du club : « Continuer » actif")
+	if continuer.disabled: return false
+	await cliquer_noeud(continuer, "MedicalClose")
+	await wait_idle()
+	await settle(20)
 	return true
 
 ## Feuille de la sélection : « Continuer » y mène, Niveau des convoqués lisible, proposition du staff en un clic, puis un
@@ -276,12 +344,22 @@ func composer() -> bool:
 	for p: Dictionary in app.model.international.get("squad", []):
 		if camp.has(p.id) and G.rating_text(p) != "?": lisibles += 1
 	check(lisibles >= 23, "Niveau des convoqués lisible (%d)" % lisibles)
+	# Colonne « Autres postes » : seulement des postes de la famille du joueur (un pilier n'est jamais 4·6·8·9·10…).
+	var Nation: Script = load("res://ui/immersive08/tactics_nation.gd")
+	var hors_famille: Array = []
+	for p: Dictionary in Nation.modele(app).get("squad", []):
+		for n: Variant in p.get("secondaryPositions", []):
+			if Nation.FAMILLES[int(n) - 1] != int(p.get("fam", -1)): hors_famille.append("%s:%d" % [p.get("name", ""), int(n)])
+	check(hors_famille.is_empty(), "Feuille : autres postes de la famille du joueur (%s)" % [hors_famille.slice(0, 5)])
 	var jouer := noeud("NationalPlayMatch") as Button
 	check(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 0/23", "Feuille vide : « Jouer » inactif")
 	await cliquer("NationalSheetStaff")
 	await wait_idle()
 	var statut: Dictionary = app.model.international.get("feuille", {})
 	check(int(statut.get("compte", 0)) == 23, "Proposition du staff enregistrée (%s)" % str(statut.get("compte")))
+	if variante == "moi":
+		await degager()
+		await capture("selection-feuille")
 	if variante == "moi":
 		var vue := noeud("TacticsVue_feuille") as Button
 		if vue != null:
@@ -361,7 +439,22 @@ func direct_et_apres() -> void:
 		var dessin := rect(ecusson.get_child(0) as Control)
 		var ecart := rect(nom).position.x - dessin.end.x if cote == 0 else dessin.position.x - rect(nom).end.x
 		check(ecart >= 2.0, "Direct : écart entre drapeau et nom du côté %d (%.1f px)" % [cote, ecart])
+	entetes_mini_terrains("1920x1080")
 	await capture("selection-direct")
+	# Même contrôle à 1280×720, 2560×1440 et 3840×2160 (fenêtre réelle seulement), capture des en-têtes en 4K.
+	if DisplayServer.get_name() != "headless":
+		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(3840, 2160)]:
+			DisplayServer.window_set_size(taille)
+			root.size = taille
+			for i in 30: await process_frame
+			await RenderingServer.frame_post_draw
+			entetes_mini_terrains("%dx%d" % [taille.x, taille.y])
+			if taille.x == 3840:
+				var image := root.get_texture().get_image()
+				image.save_png(OS.get_environment("CD_SELECTION_DIRECT_CAPTURES").path_join("selection-direct-3840x2160.png"))
+		root.size = Vector2i(1920, 1080)
+		DisplayServer.window_set_size(root.size)
+		await settle(10)
 	# « Plus » → « Confier la fin à l'adjoint » et sa confirmation ; un arrêt du direct (décision attendue) passe devant :
 	# on le reprend d'abord, comme un joueur.
 	for essai in 8:
@@ -407,7 +500,18 @@ func direct_et_apres() -> void:
 	check(not courrier.is_empty() and str(courrier[0].get("body", "")).contains("Homme du match"), "Compte rendu au courrier (%s)" % fixture)
 	check(bool(app.model.meta.calendarCadence.get("canAdvance", false)), "Jour suivant permis après la sélection")
 
-## « Le staff s'en charge » : barre « Qui mène le match ? », confirmation, national_play_match.
+## En-têtes des deux mini-terrains du direct (drapeau, nom de la nation) : le drapeau ne mord jamais la première lettre.
+func entetes_mini_terrains(taille: String) -> void:
+	for k in 2:
+		var tete := noeud("MatchBetweenLineupHead%d" % k)
+		check(tete != null and tete.get_child_count() >= 2, "Direct %s : en-tête du mini-terrain %d" % [taille, k])
+		if tete == null or tete.get_child_count() < 2 or tete.get_child(0).get_child_count() == 0: continue
+		var drapeau := rect(tete.get_child(0).get_child(0) as Control)
+		var titre := rect(tete.get_child(1) as Control)
+		check(titre.position.x - drapeau.end.x >= 2.0, "Direct %s : écart entre drapeau et nom du mini-terrain %d (%.1f px)" % [taille, k, titre.position.x - drapeau.end.x])
+
+## « Le staff s'en charge » : barre « Qui mène le match ? », confirmation, puis la voie du club : coup d'envoi délégué,
+## match joué par le staff jusqu'au bout, après-match, « Valider », compte rendu complet (score, marqueurs, homme du match).
 func au_staff() -> void:
 	var fixture := str(app.model.next.international.fixtureId)
 	await cliquer("QuiMeneStaff")
@@ -420,14 +524,42 @@ func au_staff() -> void:
 	await create_timer(0.8).timeout
 	await wait_idle()
 	await cliquer("ConfirmationStaffOui")
-	check(app.last_command == "national_play_match", "Staff : national_play_match (%s)" % app.last_command)
 	await wait_idle()
+	check(app.last_command in ["begin_match", "delegate"], "Staff : coup d'envoi délégué, pas de simulation au score (%s)" % app.last_command)
+	var ecran := await attendre_apres()
+	check(ecran != null, "Staff : après-match affiché")
+	if ecran == null: return
+	await settle(20)
+	ecran = apres()
+	var live: Variant = app.model.get("live")
+	check(live is Dictionary and bool(live.get("finished", false)), "Staff : match joué jusqu'au bout")
+	drapeaux(ecran, "Après-match (staff)")
+	sans_classement(ecran, "Après-match (staff)")
+	await cliquer("ApresMatchValider")
+	var limite := Time.get_ticks_msec() + 180000
+	while (app.waiting or app.model.get("live") is Dictionary) and Time.get_ticks_msec() < limite: await settle(10)
 	await settle(30)
 	_suivi = false
 	check(not app.model.get("live") is Dictionary and not selection_du_jour(), "Staff : match de la sélection joué")
 	check(app.route == "Réception", "Staff : résultat en Réception (%s)" % app.route)
-	var courrier: Array = app.model.international.get("mail", []).filter(func(m: Dictionary): return str(m.get("id", "")).ends_with(fixture))
+	var courrier: Array = app.model.international.get("mail", []).filter(func(m: Dictionary): return str(m.get("id", "")) == "result/" + fixture)
+	var corps := str(courrier[0].get("body", "")) if not courrier.is_empty() else ""
 	check(not courrier.is_empty(), "Staff : courrier du résultat (%s)" % fixture)
+	check(corps.contains(" – ") and (corps.contains("Essais — ") or corps.contains("Aucun essai.")) and corps.contains("Homme du match : "), "Staff : compte rendu avec score, marqueurs et homme du match (%s)" % corps)
+	app._reset_reception("international:result/" + fixture)
+	app._navigate("Réception")
+	await settle(20)
+	await degager()
+	await create_timer(1.5).timeout
+	await settle(10)
+	var lu := false
+	for n: Node in app.find_children("*", "Control", true, false):
+		if not (n as Control).is_visible_in_tree(): continue
+		var texte := (n as RichTextLabel).get_parsed_text() if n is RichTextLabel else ((n as Label).text if n is Label else "")
+		if texte.contains("Homme du match"): lu = true
+	check(lu, "Staff : compte rendu lisible en Réception")
+	await degager()
+	await capture("selection-staff-courrier")
 
 func run() -> void:
 	variante = OS.get_environment("CD_SELECTION_DIRECT_VARIANTE")

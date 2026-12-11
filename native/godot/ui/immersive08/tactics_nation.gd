@@ -23,6 +23,9 @@ const SECTIONS := [["callups", "Convocations"], ["editions", "Compétitions"], [
 ## Poste de chaque place du banc (mêmes libellés que la feuille de la sélection) : talonneur, piliers, 2e et 3e ligne,
 ## demi de mêlée, ouvreur (lignes arrière), arrière (trois-quarts / arrière).
 const BANC_POSTES := [2, 1, 3, 4, 6, 9, 10, 15]
+## Famille de chaque poste du XV (international-callups.cjs, families) : 0 piliers, 1 talonneur, 2 deuxième ligne, 3 troisième
+## ligne, 4 demi de mêlée, 5 ouvreur, 6 ailiers, 7 centres, 8 arrière ; même code que le champ `fam` d'un convoqué.
+const FAMILLES := [0, 1, 0, 2, 2, 3, 3, 3, 4, 5, 6, 7, 7, 6, 8]
 const MODES := [["manuel", "Je fais moi-même"], ["vides", "Le staff complète"]]
 
 ## Relais de l'application pour l'écran de composition : même interface que main.gd pour ce que l'écran lit, modèle de
@@ -108,15 +111,16 @@ static func modele(app: Control) -> Dictionary:
 	for person: Variant in inter.get("squad", []):
 		if not person is Dictionary: continue
 		var copie := _avec_niveau(app, person)
-		# Postes (colonne Postes, doublures, familiarité) : poste du joueur, puis les autres postes du XV où le moteur le
-		# propose.
+		# Postes (colonne Postes, doublures, familiarité) : poste du joueur, puis les autres postes de sa famille où le moteur
+		# le propose. Le moteur propose un joueur de club à toute place hors première ligne (international-callups.cjs,
+		# isSlotEligible) : ces places-là ne disent rien de ses postes (un pilier n'est pas « 4·6·8·9·10·11·12·15 »).
 		if not person.has("primaryPosition"):
 			var postes: Array[int] = []
 			var principal := Sheet.XV.find(str(person.get("pos", ""))) + 1
 			if principal > 0: postes.append(principal)
 			for place: Dictionary in slots.slice(0, 15):
 				var numero := int(place.positionNumber)
-				if str(person.get("id", "")) in place.eligibleIds and Selection.ROLES[numero - 1] not in postes.map(func(n: int): return Selection.ROLES[n - 1]): postes.append(numero)
+				if str(person.get("id", "")) in place.eligibleIds and FAMILLES[numero - 1] == int(person.get("fam", -1)) and Selection.ROLES[numero - 1] not in postes.map(func(n: int): return Selection.ROLES[n - 1]): postes.append(numero)
 			if not postes.is_empty():
 				copie.primaryPosition = postes[0]
 				copie.secondaryPositions = postes.slice(1)

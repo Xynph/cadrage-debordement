@@ -87,9 +87,9 @@ func _confirmer() -> void:
 	if cible.waiting: return
 	fermer()
 	Choix.choisir(cible, "staff")
-	# Sélection : la simulation du match de la sélection (national_play_match), résultat en Réception.
-	if Amicaux.selection(cible.model.get("next")): load("res://ui/international_view.gd").jouer_au_staff(cible)
-	else: Delegation.valider(cible, payload)
+	# Club comme sélection (double poste) : coup d'envoi délégué puis match joué par le staff jusqu'au bout, après-match et
+	# compte rendu complet (score, marqueurs, homme du match) ; le moteur ouvre la bulle de la sélection.
+	Delegation.valider(cible, payload)
 
 func _ready() -> void:
 	_ouverte_a = Time.get_ticks_msec()

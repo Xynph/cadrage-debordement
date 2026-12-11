@@ -48,7 +48,7 @@ func _feuille(model: Dictionary, etat: Dictionary) -> Control:
 			barre.accessibility_name = "N° %d, %s, condition %d %%" % [i + 1, noms[i], roundi(conditions[i])]
 			var id: String = ids[i]
 			barre.pressed.connect(func(): _ouvrir_joueur(id))
-			CarteSurvol.lier_info(app, barre, id, "squad", Callable(), true)
+			CarteSurvol.lier_info(app, barre, id, _source_joueurs(), Callable(), true)
 			# Le (i) occupe sa propre rangée en haut de la barre (sinon il recouvre la valeur de condition).
 			var info_barre := barre.find_child("CarteJoueurInfo_*", true, false) as Control
 			if info_barre != null:
@@ -96,7 +96,7 @@ func _feuille(model: Dictionary, etat: Dictionary) -> Control:
 			var identifiant := str(b.id)
 			var nom_lien := _bouton_lien(str(b.name), _ouvrir_joueur.bind(identifiant), "FeuilleAlerteNom_" + identifiant.validate_node_name(), 13, true)
 			nom_lien.tooltip_text = ""
-			CarteSurvol.lier_info(app, nom_lien, identifiant, "squad", Callable(), false)
+			CarteSurvol.lier_info(app, nom_lien, identifiant, _source_joueurs(), Callable(), false)
 			flux.add_child(nom_lien)
 			# Place du bouton (i) posé à droite du nom : sans elle, il recouvre « (n° 13) ».
 			var place_info := Control.new()
