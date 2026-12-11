@@ -58,10 +58,10 @@ func _adversaire(model: Dictionary, next: Dictionary, data: Dictionary, nous: in
 	_force_relative(column, data, nous)
 	_pousse(column)
 	var liens: Array = []
-	if not plan.is_empty():
+	if not plan.is_empty() and not Amicaux.selection(next):
 		var route := "Plan de jeu" if str(plan.get("action", "")) == "consignes" else "Composition"
 		liens.append([str(plan.get("libelle", "Ouvrir la composition")) + " →", func(): _aller(route), "MatchCounterPlan", "Conseil de Gabi : " + str(plan.get("conseil", ""))])
-	liens.append(["Dossier adverse →", _ouvrir_preparation, "MatchOpenPreparation", "Préparation : dossier de l'adversaire et rapport de force"])
+	if not Amicaux.selection(next): liens.append(["Dossier adverse →", _ouvrir_preparation, "MatchOpenPreparation", "Préparation : dossier de l'adversaire et rapport de force"])
 	_liens(column, liens)
 	return _tile_of(column)
 
@@ -222,7 +222,8 @@ func _gabi(data: Dictionary) -> Control:
 	cles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(cles)
 	var liste: Array = gabi.get("cles", []) if gabi.get("cles") is Array else []
-	if liste.is_empty():
+	var selection := Amicaux.selection(app.model.get("next")) if app != null else false
+	if liste.is_empty() and not selection:
 		cles.add_child(lignes("Gabi n'a pas de clés pour ce match.", 13, Charte.IVOIRE_2, 2))
 	var rang := 0
 	for cle: Dictionary in liste:
@@ -259,6 +260,9 @@ func _gabi(data: Dictionary) -> Control:
 	var plan := _bouton_lien("Ouvrir le plan de jeu →", func(): _aller("Plan de jeu"), "MatchOpenPlaybook", 14)
 	var causerie := _bouton_lien("Préparer la causerie →", func(): _aller("Vestiaire"), "MatchOpenTalk", 14)
 	causerie.tooltip_text = "La causerie se tient au vestiaire, au coup d'envoi : l'humeur du groupe pour la préparer."
+	# Sélection : ni plan de jeu ni causerie du club.
+	plan.visible = not selection
+	causerie.visible = not selection
 	liens.add_child(plan)
 	liens.add_child(causerie)
 	var medaillon := Control.new()

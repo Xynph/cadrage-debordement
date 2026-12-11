@@ -150,6 +150,16 @@ static func prochain_match(model: Dictionary) -> Dictionary:
 	var amical := Amicaux.prochain(model)
 	return amical if not amical.is_empty() else P.next_fixture(model)
 
+## Adversaire de la rencontre : pour une sélection, l'équipe d'en face de la nation dirigée ; sinon celle du club.
+static func adversaire_de(model: Dictionary, f: Dictionary) -> Dictionary:
+	if Amicaux.selection(f): return f.get("home", {}) if Amicaux.cote_nous(model, f) == 1 else f.get("away", {})
+	return Office.fixture_opponent(model, f)
+
+## Identifiant de « notre » équipe dans la rencontre : la nation dirigée pour une sélection, sinon le club.
+static func notre_id(model: Dictionary, f: Dictionary) -> Variant:
+	if Amicaux.selection(f): return (f.get("away", {}) if Amicaux.cote_nous(model, f) == 1 else f.get("home", {})).get("id")
+	return model.get("club", {}).get("id")
+
 static func est_amical(model: Dictionary, f: Dictionary) -> bool:
 	return str(f.get("competitionId", "")) == "amical" or (not f.is_empty() and f == Amicaux.prochain(model))
 

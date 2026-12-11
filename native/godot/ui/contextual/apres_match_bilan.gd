@@ -238,7 +238,8 @@ func _ligne_bilan(l: Dictionary, compact: bool) -> PanelContainer:
 	ligne.custom_minimum_size.y = _d(56)
 	var r := _h(14)
 	ligne.add_child(r)
-	var levier := levier_stat(str(regle.get("levier", "")))
+	# Sélection : aucun lien vers les écrans du club (consignes, composition, atelier, entraînement).
+	var levier := {} if Amicaux.selection(_fixture()) else levier_stat(str(regle.get("levier", "")))
 	var bouton: Button = null
 	if not levier.is_empty():
 		bouton = _bouton_levier(str(levier.libelle), levier.cible, faible, 12 if compact else 14)

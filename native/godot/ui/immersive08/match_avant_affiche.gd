@@ -181,6 +181,8 @@ func _centre(next: Dictionary, data: Dictionary, nous: int) -> Control:
 	var heure := texte(str(next.get("kickoffLocal", "")) if next.get("kickoffLocal") is String else "—", 64, Charte.IVOIRE, true, 800)
 	italique(heure, true)
 	heure.name = "MatchPosterTime"
+	# Sélection sans heure de coup d'envoi connue : pas de « — ».
+	heure.visible = not (Amicaux.selection(next) and not next.get("kickoffLocal") is String)
 	heure.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	colonne.add_child(heure)
 	var jour := texte("coup d'envoi · " + date_courte(str(next.get("date", ""))), 14, Charte.IVOIRE, false, 500)

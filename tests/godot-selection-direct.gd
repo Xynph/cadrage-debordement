@@ -145,6 +145,28 @@ func sans_classement(sous: Node, ecran: String) -> void:
 	for texte: String in textes(sous):
 		check(rang.search(texte.to_upper()) == null, "%s : ni classement, ni rang, ni journée, ni presse (%s)" % [ecran, texte])
 
+## Aucun lien vers un écran du club, aucune ligne vide de sens (masquages de la sélection, 11/12/2026).
+func sans_reste_du_club(sous: Node, ecran: String, noms: Array, phrases: Array) -> void:
+	if sous == null: return
+	for nom: String in noms:
+		for n: Node in sous.find_children(nom, "Control", true, false):
+			check(not (n as Control).is_visible_in_tree() or n.is_queued_for_deletion(), "%s : pas de %s (%s)" % [ecran, n.name, (n as Button).text if n is Button else ""])
+	for texte: String in textes(sous):
+		for phrase: String in phrases: check(not texte.contains(phrase), "%s : pas de « %s »" % [ecran, phrase])
+
+## Bureau le jour de la sélection : adversaire = l'équipe d'en face de la nation dirigée, badge de la compétition internationale.
+func bureau_selection() -> void:
+	var CompetitionTag = load("res://ui/competition_tag.gd")
+	var eux: Dictionary = app.model.next.get("home" if notre_cote() == 1 else "away", {})
+	var adversaire := noeud("OfficeScheduledOpponent") as Label
+	check(adversaire != null and adversaire.text == G.club_name(eux), "Bureau : adversaire de la sélection (%s)" % (adversaire.text if adversaire != null else "absent"))
+	var tag: String = CompetitionTag.texte(str(app.model.next.international.get("competitionId", "")), app.model)
+	var date := noeud("OfficeFixtureDate") as Label
+	check(date != null and not tag.is_empty() and date.text.begins_with(tag), "Bureau : badge de la compétition internationale (%s / %s)" % [date.text if date != null else "absent", tag])
+	var porte := noeud("OfficePreparationAction")
+	if porte != null: check(textes(porte.get_parent()).any(func(t: String): return t == G.club_name(eux)), "Bureau : porte de l'avant-match vers l'adversaire de la sélection")
+	await capture("selection-bureau")
+
 ## Drapeaux des deux nations (international_view.nation_badge) à la place des écussons.
 func drapeaux(sous: Node, ecran: String) -> void:
 	var codes := {}
@@ -219,6 +241,7 @@ func composer() -> bool:
 	app._navigate("Bureau")
 	await settle(10)
 	await degager()
+	await bureau_selection()
 	check(app.primary_text() == "COMPOSITION  →", "Feuille vide : « Continuer » nomme la composition (%s)" % app.primary_text())
 	await cliquer_noeud(app.primary_button, "Bouton principal")
 	await settle(10)
@@ -276,6 +299,9 @@ func avant_match() -> bool:
 	var autre := noeud("MatchPosterSide%d" % (1 - nous)) as Label
 	check(etiquette != null and etiquette.text.begins_with("TON ÉQUIPE") and autre != null and not autre.text.begins_with("TON ÉQUIPE"), "« TON ÉQUIPE » du côté de la nation dirigée (%d)" % nous)
 	check(noeud("QuiMeneMoi") != null and noeud("QuiMeneStaff") != null, "Barre « Qui mène le match ? »")
+	sans_reste_du_club(ecran, "Avant-match", ["MatchOpenWeatherPlan", "MatchOpenPreparation", "MatchOpenPlaybook", "MatchOpenTalk", "MatchCounterPlan"], ["Gabi n'a pas de clés", "Bulletin météo la veille", "Annoncées la veille"])
+	var heure := noeud("MatchPosterTime") as Label
+	check(heure == null or heure.text != "—", "Avant-match : pas d'heure de coup d'envoi « — »")
 	await capture("selection-avant-match")
 	return true
 
@@ -298,6 +324,15 @@ func direct_et_apres() -> void:
 	while noeud("MatchBetweenMore") == null and Time.get_ticks_msec() < limite: await settle(10)
 	await create_timer(3.0).timeout
 	sans_classement(app.contextual_director.view, "Direct")
+	# Bandeau : le drapeau ne touche jamais le nom, des deux côtés.
+	for cote in 2:
+		var ecusson := noeud("MatchClubCrest%d" % cote)
+		var nom := noeud("MatchHomeName" if cote == 0 else "MatchAwayName")
+		check(ecusson != null and nom != null and ecusson.get_child_count() > 0, "Direct : drapeau et nom du côté %d" % cote)
+		if ecusson == null or nom == null or ecusson.get_child_count() == 0: continue
+		var dessin := rect(ecusson.get_child(0) as Control)
+		var ecart := rect(nom).position.x - dessin.end.x if cote == 0 else dessin.position.x - rect(nom).end.x
+		check(ecart >= 2.0, "Direct : écart entre drapeau et nom du côté %d (%.1f px)" % [cote, ecart])
 	await capture("selection-direct")
 	# « Plus » → « Confier la fin à l'adjoint » et sa confirmation ; un arrêt du direct (décision attendue) passe devant :
 	# on le reprend d'abord, comme un joueur.
@@ -326,6 +361,9 @@ func direct_et_apres() -> void:
 		check(ecran.find_child(nom, true, false) == null, "Après-match : pas de " + nom)
 	sans_classement(ecran, "Après-match")
 	drapeaux(ecran, "Après-match")
+	sans_reste_du_club(ecran, "Après-match", ["ApresMatchStatLevier_*", "ApresMatchAtelierTouche", "ApresMatchLevier_*"], [])
+	check(ecran.find_children("ApresMatchStat_*", "Control", true, false).size() >= 3, "Après-match : statistiques gardées")
+	check(ecran.find_child("ApresMatchGabi", true, false) != null, "Après-match : carte de Gabi gardée")
 	await capture("selection-apres-match")
 	var fixture := str(app.model.next.international.fixtureId)
 	await cliquer("ApresMatchValider")

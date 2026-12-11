@@ -165,7 +165,10 @@ func _meteo(model: Dictionary, next: Dictionary, nous: int, data: Dictionary) ->
 	var column := _tuile("TuileMeteo", "Conditions du match", legende)
 	var annonce := MeteoTexte.annonce(next)
 	var arbitre: Dictionary = data.get("arbitre") if data.get("arbitre") is Dictionary and not str(data.arbitre.get("nom", "")).is_empty() else {}
-	if annonce.is_empty():
+	# Sélection sans bulletin : rien à annoncer (pas de météo pour la sélection), ni lien vers le plan de jeu du club.
+	var selection := Amicaux.selection(next)
+	if annonce.is_empty() and selection: pass
+	elif annonce.is_empty():
 		var message := lignes(str(bloc.conseil), 15, Charte.IVOIRE, 2, false, 600)
 		message.name = "MeteoAnnonce"
 		column.add_child(message)
@@ -211,7 +214,7 @@ func _meteo(model: Dictionary, next: Dictionary, nous: int, data: Dictionary) ->
 			column.add_child(conseil)
 	if not arbitre.is_empty(): _arbitre(column, arbitre)
 	_pousse(column)
-	_liens(column, [["Adapter le plan de jeu →", func(): _aller("Plan de jeu"), "MatchOpenWeatherPlan", "Ouvrir le plan de jeu"]])
+	if not selection: _liens(column, [["Adapter le plan de jeu →", func(): _aller("Plan de jeu"), "MatchOpenWeatherPlan", "Ouvrir le plan de jeu"]])
 	return _tile_of(column)
 
 func _jauge_vent(level: int) -> Control:

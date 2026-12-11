@@ -127,10 +127,15 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var home: Dictionary = next.get("home", {})
 	var away: Dictionary = next.get("away", {})
 	var own: Variant = model.get("club", {}).get("id")
+	# Sélection : « nous » = la nation dirigée (les identifiants des deux équipes sont des index de rencontre).
+	var selection := Amicaux.selection(next)
+	if selection: own = (away if Amicaux.cote_nous(model, next) == 1 else home).get("id")
 	var adversaire: Dictionary = away if home.get("id") == own else home
-	forme_vide = bande_vide(app)
+	forme_vide = bande_vide(app) or selection
 	# Amical : pas encore jouable, donc ni feuille, ni préparation, ni dossier adverse (ils visent le match officiel).
-	var amical := str(next.get("competitionId", "")) == "amical"
+	# Sélection : rien du club non plus (feuille, préparation, dossier, classement, forme).
+	var amical := str(next.get("competitionId", "")) == "amical" or selection
+	var tag := str(next.get("international", {}).get("competitionId", "")) if selection else "amical"
 	var teintes := _teintes(model, adversaire)
 	var encre: Color = teintes.encre
 	var style := (card.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
@@ -157,7 +162,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var centre := w / 2.0
 	var largeur_centre := w - 2.0 * (BLOC_CLUB + 24.0)
 	# Badge de compétition : couleur fixe de la ligue ; clic = calendrier.
-	var competition := CompetitionTag.texte("amical", model) if amical else Office.fixture_competition(model, next)
+	var competition := CompetitionTag.texte(tag, model) if amical else Office.fixture_competition(model, next)
 	var couleur_ligue: Color = CouleursLigues.couleur(str(next.get("competitionId", next.get("leagueId", model.get("meta", {}).get("leagueId", "")))))
 	var encre_ligue := Charte.NUIT if Charte.contraste(Charte.NUIT, couleur_ligue) >= Charte.contraste(Charte.IVOIRE, couleur_ligue) else Charte.IVOIRE
 	var badge_w := minf(largeur_centre, _largeur(competition, 22, C.font(700)) + 84)
@@ -183,7 +188,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var bas_lignes := maxf(haut + 42, base_journee) if cote_a_cote else base_journee
 	# Badge de compétition : couleur fixe de la ligue ; clic = calendrier.
 	if amical:
-		CompetitionTag.build(card, Rect2(x_badge, haut, badge_w, 42), "amical", model, {"taille": 22, "poids": 700, "logo": 30, "pastille": true, "nom": "OfficeFixtureCompetition"})
+		CompetitionTag.build(card, Rect2(x_badge, haut, badge_w, 42), tag, model, {"taille": 22, "poids": 700, "logo": 30, "pastille": true, "nom": "OfficeFixtureCompetition"})
 	else:
 		var badge := D.rect(card, Rect2(x_badge, haut, badge_w, 42), couleur_ligue, 21)
 		badge.name = "OfficeFixtureCompetition"

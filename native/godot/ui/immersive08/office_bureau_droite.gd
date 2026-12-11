@@ -258,11 +258,12 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 		_ligne(card, Rect2(10, y, w - 20, pas(40, 20)), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier")
 		_t(card, 20, y + pas(40, 20) / 2.0 + asc(20) * .4, TIRET, 20, Charte.IVOIRE_3)
 		return
-	var adv := Office.fixture_opponent(app.model, next)
-	var own: Variant = app.model.get("club", {}).get("id")
+	var adv := adversaire_de(app.model, next)
+	var own: Variant = notre_id(app.model, next)
+	var selection := Amicaux.selection(next)
 	var bloc := maxf(64.0, lh(24, 800) + lh(15, 600) + 10.0)
 	# Amical : ni dossier adverse ni avant-match (comme l'ancienne affiche) ; le bloc reste informatif.
-	var match_amical := est_amical(app.model, next)
+	var match_amical := est_amical(app.model, next) or selection
 	if not match_amical: _ligne(card, Rect2(10, y, w - 20, bloc), func(): ouvrir_club(app, adv), "OfficeOpponentFileAction", G.club_name(adv))
 	var ec := minf(56.0, bloc - 8.0)
 	_blason_couleurs(card, adv, Rect2(20, y + (bloc - ec) / 2.0, ec, ec)).name = "OfficeOpponentCrest"
@@ -279,7 +280,8 @@ static func _adversaire(card: Panel, app: Control, w: float, h: float) -> void:
 		puce.tooltip_text = ""
 		puce.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var quand := P.fixture_date(next)
-	var amical := "%s %d/%d" % [CompetitionTag.texte("amical", app.model), int(next.get("numero", 1)), int(next.get("total", 1))] if match_amical else ""
+	var amical := "%s %d/%d" % [CompetitionTag.texte("amical", app.model), int(next.get("numero", 1)), int(next.get("total", 1))] if match_amical and not selection else ""
+	if selection: amical = CompetitionTag.texte(str(next.get("international", {}).get("competitionId", "")), app.model)
 	var detail := " · ".join([amical, quand, lieu].filter(func(t: String): return not t.is_empty()))
 	# Ligne trop longue (amical en petite fenêtre) : le lieu, puis l'heure, s'effacent plutôt que de couper.
 	if lw(detail, 15, 600) > w - 24 - x: detail = " · ".join([amical, quand].filter(func(t: String): return not t.is_empty()))
