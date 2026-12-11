@@ -91,7 +91,9 @@ function factory(){
   const NCq=typeof CDNiveauCalcule!=='undefined'?CDNiveauCalcule:null;let niv=null;
   if(NCq&&!execution&&S.qualitesJoueurs?.mode!=='fourchette'){try{const q=typeof recrueNiveauJoueur==='function'?recrueNiveauJoueur(p):NCq.niveauJoueur(p);if(q&&Number.isFinite(q.niveau))niv=Math.round(q.niveau*10)/10;}catch(e){niv=null;}}
   // Chiffre affiché : la demande d'ouverture (hors exécution d'un accord) ; au-delà de la marge, avertissement en infobulle.
-  const affiche=!execution&&demandeUnique()?Math.max(1000,affairesDemandeRecrue(p,c.id)):salary;
+  // C'est le salaire auquel l'agent ouvre la négociation (nego-donnant.cjs, negoDemandeRecrue), comme pour un joueur libre.
+  const ouverture=!execution&&demandeUnique()&&typeof negoDemandeRecrue==='function'?negoDemandeRecrue(p,c.id):null;
+  const affiche=!execution&&demandeUnique()?Math.max(1000,Number.isFinite(ouverture)?ouverture:affairesDemandeRecrue(p,c.id)):salary;
   const salaryWarning=affiche>salary&&!reason&&typeof a2rRefusRecrue==='function'?a2rRefusRecrue(affiche):'';
   return {id:p.id,name:p.name,clubId:c.id,club:c.name,pos:p.pos,family:p.fam,age:p.age,contractEnd,sourceSalary,fee,salary:affiche,available:!reason,reason,releaseReason,...(vedette?{vedette:true}:{}),...(salaryWarning?{salaryWarning}:{}),
    ...(clause?{clause:clause.montant}:{}),...(garde&&clause?{clauseRequise:true,garde}:{}),

@@ -134,9 +134,12 @@ function factory(){
   // ligne de journal sans marque vRecrue (moteur de main) : salaire actuel (libre) ou actuel × 1,05.
   const unique=globalThis.nativeReglesRecrueJournal!==0&&typeof affairesDemandeRecrue==='function';
   if(!club)return {indemnite:Math.max(0,Math.round(p.price||0)),salaire:unique?Math.max(1000,Math.round(affairesDemandeLibre(p))):Math.round(p.salary||0)};
+  // Joueur sous contrat : le salaire du rapport est celui auquel l'agent ouvre la négociation (nego-donnant.cjs) ; sans lui
+  // (hors Monde, pré-contrat d'un contrat qui s'achève), la demande de l'affaire. Les joueurs libres : negoDemandeLibre à l'affichage.
+  const ouverture=typeof negoDemandeRecrue==='function'?negoDemandeRecrue(p,club.id):null;
   const semaines=typeof wageForecastWeeks==='function'?wageForecastWeeks(s):40,annees=Math.max(1,(p.contractEnd??s.season)-s.season+1);
   const brut=Math.max(20000,Math.ceil((p.salary||0)*semaines*annees/20000)*10000);
-  return {indemnite:typeof calIndemnite==='function'?calIndemnite(p,brut):brut,salaire:unique?Math.max(1000,affairesDemandeRecrue(p,club.id)):Math.max(1000,Math.ceil((p.salary||0)*1.05/100)*100)};
+  return {indemnite:typeof calIndemnite==='function'?calIndemnite(p,brut):brut,salaire:Number.isFinite(ouverture)?Math.max(1000,ouverture):unique?Math.max(1000,affairesDemandeRecrue(p,club.id)):Math.max(1000,Math.ceil((p.salary||0)*1.05/100)*100)};
  }
  const engage=p=>typeof calIAIndisponible==='function'&&!!calIAIndisponible(p.id,p);
  // Candidats qui passent tous les critères, classés (rôle choisi : 60 % note du rôle, 40 % note au poste).

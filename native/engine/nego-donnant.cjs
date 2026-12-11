@@ -248,6 +248,40 @@ function factory() {
   return d.ouverture;
  }
 
+ // Demande annoncée d'un joueur sous contrat ailleurs (liste « Entre clubs », recherche ciblée, rapports du recruteur) :
+ // le salaire auquel son agent ouvrira l'étape du contrat d'une affaire d'achat (même dossier que `ouvrir`, jamais écrit).
+ // `p` : le joueur, `clubId` : son club (vendeur). Lecture seule ; null hors Monde ou si sa carrière ne permet plus de contrat.
+ function annonceRecrue(p, clubId) {
+  const joueurId = p.id;
+  const s = vm(); if (!actif(s) || !entier(clubId) || clubId === s.club) return null;
+  // Contrat qui s'achève cette saison : pré-contrat (calendrier-mutations.cjs), dont le devis donne la demande affichée.
+  if (p.contractEnd === s.season) return null;
+  const ancien = etat(false).dossiers['recruit:' + joueurId];
+  if (ancien && ancien.statut === 'ouvert' && ancien.saison === s.season && ancien.libre === false && ancien.vendeur === clubId) return ancien.ouverture;
+  // `affaireId` : seule sa présence compte (le minimum de l'agent est celui d'une affaire entre clubs).
+  const d = { cle: 'recruit:' + joueurId, playerId: joueurId, kind: 'recruit', libre: false, affaireId: 'annonce', vendeur: clubId, graine: graine(s) };
+  const c = cadre(s, d, { p, clubId }); if (!c) return null;
+  if (demandeAffichee(p, d) <= 1000 && minimum(p, 'recruit', d, c.max) * 1.5 <= 1000) return 1000;
+  composer(s, d, c);
+  return d.ouverture;
+ }
+ // Demande annoncée d'un joueur quelconque (rapports du recruteur déjà enregistrés) : libre ou sous contrat ailleurs ;
+ // null s'il est introuvable ou dans notre effectif.
+ function annonceJoueur(id) {
+  const s = vm(); if (!actif(s)) return null;
+  for (const c of s.clubs) {
+   const p = c.players.find(x => x.id === id);
+   if (!p) continue;
+   if (c.id === s.club) return null;
+   const ouverture = annonceRecrue(p, c.id);
+   // Contrat qui s'achève (pré-contrat) : la demande du devis, chiffre de la liste « Entre clubs ».
+   if (ouverture === null && p.contractEnd === s.season && globalThis.nativeReglesRecrueJournal !== 0 && typeof affairesDemandeRecrue === 'function') return Math.max(1000, affairesDemandeRecrue(p, c.id));
+   return ouverture;
+  }
+  const p = (Array.isArray(s.market) ? s.market : []).find(x => x && x.id === id) || (s.economy?.freeAgents || []).find(x => x && x.id === id);
+  return p ? annonceLibre(p) : null;
+ }
+
  function ouvrir(p) {
   if (Object.keys(p).some(k => !['playerId', 'kind', 'id'].includes(k)) || typeof p.playerId !== 'string' || !['renew', 'recruit'].includes(p.kind) || (p.id !== undefined && typeof p.id !== 'string')) fail('Négociation invalide.');
   const s = vm(); if (!actif(s)) fail('Négociation indisponible.'); if (!libreMatch(s)) fail('Indisponible pendant un match.');
@@ -616,6 +650,8 @@ function factory() {
   globalThis.negoAvantagesJoueur = p => joueur(p);
   globalThis.negoDemandeAnnoncee = p => { try { return annonce(p.id); } catch { return null; } };
   globalThis.negoDemandeLibre = p => { try { return annonceLibre(p); } catch { return null; } };
+  globalThis.negoDemandeRecrue = (p, clubId) => { try { return annonceRecrue(p, clubId); } catch { return null; } };
+  globalThis.negoDemandeJoueur = id => { try { return annonceJoueur(id); } catch { return null; } };
   if (installe) return true; installe = true;
   if (typeof recordDevelopmentMatch === 'function') {
    const avant = recordDevelopmentMatch;

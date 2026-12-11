@@ -141,6 +141,7 @@ const EXTRAS := [
 	{"id": "recrutement-releve", "libelle": "Recrutement · source Relève du tableau (origine, besoins, suivis, vivier)", "type": "recrutement_sous", "page": "releve"},
 	{"id": "recrutement-entre-clubs", "libelle": "Recrutement · sous-page Marché entre clubs", "type": "recrutement_sous", "page": "interclub"},
 	{"id": "recrutement-entre-clubs-offre", "libelle": "Recrutement · Marché entre clubs, pré-contrat en clic direct", "type": "recrutement_sous", "page": "interclub", "offre": true},
+	{"id": "recrutement-rapports", "libelle": "Recrutement · onglet Rapports du recruteur (salaire demandé)", "type": "recrutement_onglet", "presser": "MarketTab3"},
 	{"id": "recherche-ciblee", "libelle": "Recrutement · recherche ciblée (poste, rôle, critères, joueurs observés)", "type": "recherche_ciblee"},
 	{"id": "recrutement-comparer", "libelle": "Recrutement · pastille Comparer (page Comparateur : mon joueur contre la piste)", "type": "recrutement_comparer"},
 	{"id": "recrutement-rapport-recruteur", "libelle": "Recrutement · Rapport du recruteur", "type": "recrutement_sous", "page": "recruteur"},
@@ -1054,6 +1055,16 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				app._render(false)
 				await stabiliser()
 				if app.find_child("PreContractCible", true, false) == null: return {"statut": "echec", "note": "vue du pré-contrat absente"}
+		"recrutement_onglet":
+			# Onglet du tableau du Recrutement (MarketTab0..3), ouvert par son bouton.
+			app.management_ui.erase("recrutement_page")
+			app._navigate("Recrutement")
+			await stabiliser()
+			if app.route != "Recrutement": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
+			var onglet := app.find_child(str(ecran.presser), true, false) as Button
+			if onglet == null: return {"statut": "echec", "note": "onglet %s absent" % ecran.presser}
+			onglet.pressed.emit()
+			await stabiliser()
 		"classements_page":
 			# Sous-pages de Classements (décision de Léo du 19/11/2026 : plus de petite fenêtre) : une rencontre du calendrier du club, les archives.
 			app.management_ui.erase("competition_page")
