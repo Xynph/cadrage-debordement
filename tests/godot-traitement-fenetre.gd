@@ -290,13 +290,16 @@ func run() -> void:
 	check(not fenetre.visible and fenetre.stopping, "Croix : fenêtre fermée, arrêt demandé")
 	# Lu tout de suite : une avance courte peut être finie avant le retour de Gabi (une demi-seconde).
 	check(app.waiting and libelle() == "TRAITEMENT", "Croix : le temps continue dans la barre (« %s »)" % libelle())
+	arrivee_avant_degagement = {}
 	await gabi_revient("la croix pendant l'avance")
 	await wait_idle()
 	app.bridge.progressed.disconnect(suivi)
-	var info: Dictionary = app.model.get("meta", {}).get("advanceUntilEvent", {})
+	# Jour atteint par l'avance : relevé avant qu'un amical soit passé pour retrouver Gabi (degager_gabi).
+	var atteint: String = arrivee_avant_degagement.get("jour", today())
+	var info: Dictionary = arrivee_avant_degagement.get("info", app.model.get("meta", {}).get("advanceUntilEvent", {}))
 	var dernier: String = tranches.back() if not tranches.is_empty() else depart
 	check(apres_fermeture.size() <= 1, "Aucune tranche entamée après la fermeture : " + str(apres_fermeture))
-	check(today() == dernier or str(info.get("stop", {}).get("kind", "")) != "arret", "Arrêt au plus tôt : arrivée le jour atteint à la fermeture (%s ; tranches %s)" % [today(), str(tranches)])
+	check(atteint == dernier or str(info.get("stop", {}).get("kind", "")) != "arret", "Arrêt au plus tôt : arrivée le jour atteint à la fermeture (%s ; tranches %s)" % [atteint, str(tranches)])
 	check(not fenetre.visible, "Fenêtre fermée : elle ne revient pas à l'arrivée")
 	await reouverture(fenetre, OS.get_environment("CD_TRAITEMENT_CAPTURES"))
 	# 4. Mode calme : rond immobile, messages sans fondu.
@@ -332,7 +335,9 @@ func run() -> void:
 	await gabi_revient("Échap pendant l'avance")
 	await wait_idle()
 	await settle(2)
-	check(not fenetre.visible and gabi().visible, "Échap : à l'arrivée, ni fenêtre ni Gabi caché")
+	check(not fenetre.visible, "Échap : à l'arrivée, la fenêtre reste fermée")
+	await degager_gabi("Échap pendant l'avance, à l'arrivée")
+	check(not fenetre.visible and gabi().visible, "Échap : à l'arrivée, ni fenêtre ni Gabi caché · " + etat_gabi())
 	check(await cliquer_continuer(), "Continuer pour l'Échap d'arrivée")
 	await wait_idle()
 	await settle(2)
@@ -341,10 +346,6 @@ func run() -> void:
 	echap()
 	await settle(2)
 	check(not fenetre.visible, "Échap à l'arrivée : fenêtre fermée")
-	# L'arrivée peut tomber sur un rendez-vous obligatoire du club : il passe avant Gabi, qui revient après lui.
-	if app.contextual_director.active():
-		check(not gabi().visible, "Échap à l'arrivée : le rendez-vous du club passe avant Gabi")
-		await Flow.settle_club_meetings(app, self, check)
 	await gabi_revient("Échap à l'arrivée")
 	await avance_tardive(OS.get_environment("CD_TRAITEMENT_CAPTURES"), jour_debut)
 	check(motifs_vus > 0, "Au moins une arrivée avec un motif d'arrêt affiché (%d)" % motifs_vus)
@@ -958,12 +959,42 @@ func pas_attendu() -> String:
 	var pp: GDScript = load("res://guide/gabi_premiers_pas.gd")
 	return str(pp.courant(pp.objectifs(app.model, app.coach.profile.data)).get("cle", ""))
 
+## Arrivée relevée avant le premier geste de degager_gabi ({} : rien eu à dégager).
+var arrivee_avant_degagement: Dictionary = {}
+
+## Le monde étant tiré au hasard et l'arrêt demandé tombant plus ou moins tôt, une avance peut finir sur ce qui passe
+## avant Gabi : un rendez-vous obligatoire du club, ou un jour de match (« premiers pas » s'effacent). Elle doit alors
+## être cachée ; le test s'en acquitte comme le joueur (rendez-vous réglé, amical laissé au staff). Rien pendant l'avance.
+func degager_gabi(quand: String) -> void:
+	for essai in 4:
+		if app.waiting: return
+		# Gabi se relit toutes les 0,3 s : l'arrivée peut dater d'un instant.
+		await create_timer(0.5).timeout
+		await settle(3)
+		var rendez_vous: bool = app.contextual_director.active()
+		if not rendez_vous and not Flow.friendly_day(app.model): return
+		print("%s : %s à passer avant les contrôles de Gabi (%s)" % [quand, "rendez-vous du club" if rendez_vous else "jour d'amical", today()])
+		if arrivee_avant_degagement.is_empty(): arrivee_avant_degagement = {"jour": today(), "info": app.model.get("meta", {}).get("advanceUntilEvent", {})}
+		if rendez_vous:
+			check(not gabi().visible, "%s : le rendez-vous du club passe avant Gabi" % quand)
+			await Flow.settle_club_meetings(app, self, check)
+		else:
+			check(not gabi().visible, "%s : jour d'amical, Gabi s'efface · %s" % [quand, etat_gabi()])
+			await Flow.pass_friendly(app, self, check)
+
+## État de Gabi et de ce qui peut la retenir (diagnostic des échecs).
+func etat_gabi() -> String:
+	var g = gabi()
+	var c: Control = app.coach
+	return "gabi=%s spot_levé=%s remise=%s premiers_pas=%s aide=%s rendez_vous=%s fenêtre=%s écran=%s jour=%s" % [g != null and g.visible, g != null and g.spot_leve, g != null and g.remis(), c.premiers_pas_visibles(), c.expanded, app.contextual_director.kind, app.continue_progress.visible, app.route, today()]
+
 func gabi_revient(quand: String) -> void:
 	await create_timer(0.5).timeout
 	await settle(3)
+	await degager_gabi(quand)
 	var g = gabi()
 	var cle := str(g.courant.get("cle", "")) if g != null else "absent"
-	check(g != null and g.visible and not g.spot_leve and cle == pas_attendu() and not cle.is_empty(), "Gabi revient après %s, sur le même pas (%s / %s)" % [quand, cle, pas_attendu()])
+	check(g != null and g.visible and not g.spot_leve and cle == pas_attendu() and not cle.is_empty(), "Gabi revient après %s, sur le même pas (%s / %s) · %s" % [quand, cle, pas_attendu(), etat_gabi()])
 
 func echap() -> void:
 	var ev := InputEventKey.new()
