@@ -61,7 +61,8 @@ func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -
 			# pour que le coup d'envoi reste à l'écran.
 			ligne.pre_sort_children.connect(_statut_souple.bind(barre, ligne, statut.get_child(0)))
 		# Pastille du dernier match (choix de Léo du 21/11) : ouvre la petite fenêtre du bilan ; absente sans match joué.
-		var dernier: Control = Bilan.pastille_bandeau(self, _model) if not next.is_empty() else null
+		# Jamais pour la sélection : le dernier match du moteur est celui du club (même jour officiel), pas celui de la nation.
+		var dernier: Control = Bilan.pastille_bandeau(self, _model) if not next.is_empty() and not Amicaux.selection(next) else null
 		if dernier != null: ligne.add_child(dernier)
 	var espace := Control.new()
 	espace.mouse_filter = Control.MOUSE_FILTER_IGNORE

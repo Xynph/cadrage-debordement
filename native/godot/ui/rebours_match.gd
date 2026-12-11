@@ -6,6 +6,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Charte = preload("res://ui/charte.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 const PLEINE := 262.0
 const COURTE := 194.0
 const ECART := 20.0
@@ -29,6 +30,8 @@ static func prochain(model: Dictionary) -> Dictionary:
 	var h: Dictionary = f.get("home", {}) if f.get("home") is Dictionary else {}
 	var a: Dictionary = f.get("away", {}) if f.get("away") is Dictionary else {}
 	var dom := str(h.get("id", "")) == nous
+	# Sélection : les équipes de la rencontre n'ont pas d'identifiant de club, le côté est celui de la nation dirigée.
+	if Amicaux.selection(f): dom = Amicaux.cote_nous(model, f) == 0
 	var n := jours(str(model.get("meta", {}).get("calendarToday", "")), str(f.get("date", "")))
 	if n < 0: return {}
 	return {"adversaire": a if dom else h, "domicile": dom, "jours": n}

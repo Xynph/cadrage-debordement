@@ -9,6 +9,8 @@ extends SceneTree
 # CD_SELECTION_DIRECT_CAPTURES=<dossier> (rendu graphique) : captures 1280×720 et 2560×1440.
 const Flow = preload("helpers/contextual_flow.gd")
 const G = preload("res://ui/game_skin.gd")
+const Rebours = preload("res://ui/rebours_match.gd")
+const Bilan = preload("res://ui/immersive08/avant_match_bilan.gd")
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -17,6 +19,7 @@ var variante := "moi"
 var _suivi := false
 var _vu_id := 0
 var fiches_club := 0
+var bilan_du_club_pose := false
 
 func _initialize() -> void: call_deferred("run")
 
@@ -231,6 +234,22 @@ func notre_cote() -> int:
 	var nation := str(app.model.international.get("nation", ""))
 	return 1 if str(app.model.next.get("away", {}).get("nation", "")) == nation else 0
 
+## Compte à rebours de la barre haute (écrans hors avant-match) : domicile ou extérieur de la nation dirigée, adversaire = l'autre
+## nation (jamais calculés pour le club, dont les identifiants ne sont pas ceux de la rencontre).
+func rebours_barre(ecran: String) -> void:
+	var nous := notre_cote()
+	var bouton := noeud("ImmersiveMatchCountdown") as Button
+	check(bouton != null, "%s : compte à rebours dans la barre haute" % ecran)
+	if bouton == null: return
+	var rencontre: Dictionary = app.model.next
+	var adverse := G.club_name(rencontre.get("home" if nous == 1 else "away", {}))
+	var notre := G.club_name(rencontre.get("home" if nous == 0 else "away", {}))
+	check(bouton.accessibility_name.contains(adverse) and not bouton.accessibility_name.contains(notre), "%s : le compte à rebours nomme l'adversaire (%s / attendu %s)" % [ecran, bouton.accessibility_name, adverse])
+	check(bool(Rebours.prochain(app.model).get("domicile", false)) == (nous == 0), "%s : domicile ou extérieur de la nation dirigée (côté %d)" % [ecran, nous])
+	var lieu := noeud("ReboursLieu")
+	var mots := textes(lieu) if lieu != null else []
+	if not mots.is_empty(): check(mots.has("DOM." if nous == 0 else "EXT."), "%s : pastille %s (%s)" % [ecran, "DOM." if nous == 0 else "EXT.", mots])
+
 func ouvrir_feuille() -> void:
 	app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
 	await settle(10)
@@ -335,6 +354,7 @@ func composer() -> bool:
 	await degager()
 	check(app.route == "Sélections" and str(app.management_ui.get("international_section", "")) == "sheet", "« Continuer » ouvre la feuille de la sélection (%s)" % app.route)
 	check(noeud("NationalSheetRelay") != null and noeud("LineupSlot01") != null, "Écran de composition du club pour la sélection")
+	rebours_barre("Feuille de la sélection")
 	check(noeud("NationalSheetMode_manuel") != null and noeud("NationalSheetMode_vides") != null, "Réglages « Je fais moi-même » et « Le staff complète » visibles")
 	var camp := {}
 	for c: Dictionary in app.model.international.get("callups", []):
@@ -381,6 +401,13 @@ func composer() -> bool:
 ## « Jouer » de la sélection → avant-match du club pour la rencontre de la sélection.
 func avant_match() -> bool:
 	_suivi = true
+	# Jour officiel (club et sélection le même jour) : le moteur garde le compte rendu du match du club (decisions.report).
+	# Ici le club n'a joué qu'un amical : on pose un compte rendu de match du club pour que la pastille « V · score » soit
+	# possible, comme le 19/09.
+	var decisions: Dictionary = app.model.get("decisions", {}) if app.model.get("decisions") is Dictionary else {}
+	decisions["report"] = {"score": [28, 25], "side": 0, "teams": [{"id": app.model.club.get("id"), "name": str(app.model.club.get("name", "Club"))}, {"id": 99999, "name": "Adversaire du club"}]}
+	app.model["decisions"] = decisions
+	bilan_du_club_pose = true
 	await cliquer("NationalPlayMatch")
 	await wait_idle()
 	await settle(30)
@@ -390,6 +417,9 @@ func avant_match() -> bool:
 	check(app.route == "Match" and ecran != null and selection_du_jour(), "« Jouer » ouvre l'avant-match de la sélection (%s)" % app.route)
 	if ecran == null: return false
 	check(noeud("MatchPosterStanding0") == null and noeud("MatchPosterStanding1") == null, "Avant-match : ni classement ni rang")
+	# Le bilan du match du club joué le même jour (« V · écusson · score ») n'a rien à faire sur l'avant-match de la sélection.
+	check(bilan_du_club_pose and Bilan.rapport(app.model).size() > 0, "Avant-match : le bilan d'un match du club existe dans le modèle (précondition)")
+	check(noeud("MatchLastMatchChip") == null and noeud("MatchLastMatchOpen") == null, "Avant-match : pas de pastille du dernier match du club")
 	sans_classement(ecran, "Avant-match")
 	drapeaux(ecran, "Avant-match")
 	var nous := notre_cote()
