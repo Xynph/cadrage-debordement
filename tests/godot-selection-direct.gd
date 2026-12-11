@@ -1,0 +1,391 @@
+extends SceneTree
+# Match de la sélection joué avec les écrans du club (double poste, 11/12/2026), vrais clics, carrière préparée par
+# tests/godot-selection-direct.cjs au jour double (le club joue un amical, le Japon une demi-finale). Variante « moi » :
+# « Jouer » de la sélection grisé sans texte tant que le club n'a pas joué ; le club d'abord ; « Continuer » → feuille de la
+# sélection (Niveau des convoqués, proposition du staff, glisser-déposer) ; « Jouer » → avant-match ; « Je dirige » → direct
+# (pas de causerie) → « confier la fin » → après-match → Réception et compte rendu. Variante « staff » : « Le staff s'en
+# charge » → confirmation → national_play_match. Jamais de classement, rang, journée ni presse ; drapeaux des nations ;
+# « TON ÉQUIPE » du côté de la nation dirigée ; aucune fiche de club demandée pour une nation.
+# CD_SELECTION_DIRECT_CAPTURES=<dossier> (rendu graphique) : captures 1280×720 et 2560×1440.
+const Flow = preload("helpers/contextual_flow.gd")
+const G = preload("res://ui/game_skin.gd")
+var app: Control
+var failures: Array[String] = []
+var checks := 0
+var variante := "moi"
+## Commandes envoyées au moteur suivies image par image (bridge.sent_commands est tronqué à 256).
+var _suivi := false
+var _vu_id := 0
+var fiches_club := 0
+
+func _initialize() -> void: call_deferred("run")
+
+func _process(_delta: float) -> bool:
+	if app == null or not is_instance_valid(app) or app.bridge == null: return false
+	var id := int(app.bridge._next_id)
+	var envoyes: Array = app.bridge.sent_commands
+	if _suivi and id > _vu_id:
+		for commande: Variant in envoyes.slice(maxi(0, envoyes.size() - (id - _vu_id))):
+			if str(commande) == "club_sheet":
+				fiches_club += 1
+				printerr("FAIL: fiche de club demandée pendant le match de la sélection")
+	_vu_id = id
+	return false
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(message)
+		printerr("FAIL: " + message)
+
+func settle(frames := 10) -> void:
+	for frame in frames: await process_frame
+
+func wait_idle(limit_ms := 180000) -> void:
+	var until := Time.get_ticks_msec() + limit_ms
+	while (app.waiting or not app.queued_action.is_empty()) and Time.get_ticks_msec() < until: await process_frame
+	await settle()
+
+func finish() -> void:
+	print("SELECTION EN DIRECT (", variante, ") : ", checks, " contrôles ; ", failures.size(), " échec(s)")
+	if app != null:
+		app.closing = true
+		app.bridge.stop()
+	quit(0 if failures.is_empty() else 1)
+
+func degager() -> void:
+	if is_instance_valid(app.coach): app.coach.close()
+	var guidage := app.get_node_or_null("GabiGuidage")
+	if guidage != null: guidage.queue_free()
+	await settle(4)
+
+func noeud(nom: String) -> Control:
+	for n: Node in app.find_children(nom, "Control", true, false):
+		if (n as Control).is_visible_in_tree() and not n.is_queued_for_deletion(): return n
+	return null
+
+func rect(n: Control) -> Rect2:
+	var t := n.get_global_transform_with_canvas()
+	return Rect2(t * Vector2.ZERO, t.basis_xform(n.size))
+
+var _souris_avant := Vector2.ZERO
+func souris(position: Vector2, masque := 0) -> void:
+	var mouvement := InputEventMouseMotion.new()
+	mouvement.position = position
+	mouvement.global_position = position
+	mouvement.relative = position - _souris_avant
+	_souris_avant = position
+	mouvement.button_mask = masque
+	root.push_input(mouvement)
+	await process_frame
+
+func appui(position: Vector2, bas: bool) -> void:
+	var clic := InputEventMouseButton.new()
+	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.pressed = bas
+	clic.button_mask = MOUSE_BUTTON_MASK_LEFT if bas else 0
+	clic.position = position
+	clic.global_position = position
+	root.push_input(clic)
+	await process_frame
+
+## Vrai clic au centre du contrôle.
+func cliquer_noeud(n: Control, nom: String) -> bool:
+	check(n != null, "Contrôle présent : " + nom)
+	if n == null: return false
+	var point := rect(n).get_center()
+	await souris(point)
+	await appui(point, true)
+	await appui(point, false)
+	await settle()
+	return true
+
+func cliquer(nom: String) -> bool:
+	return await cliquer_noeud(noeud(nom), nom)
+
+## Vrai glisser-déposer : appui, déplacement par petits pas, relâche sur la cible ; attend la réponse du moteur.
+func glisser(depart: Vector2, arrivee: Vector2) -> void:
+	await souris(depart)
+	await appui(depart, true)
+	for etape in range(1, 16): await souris(depart.lerp(arrivee, etape / 15.0), MOUSE_BUTTON_MASK_LEFT)
+	await souris(arrivee + Vector2(1, 1), MOUSE_BUTTON_MASK_LEFT)
+	await settle(2)
+	await appui(arrivee, false)
+	await wait_idle()
+	await settle()
+
+func capture(nom: String) -> void:
+	var dossier := OS.get_environment("CD_SELECTION_DIRECT_CAPTURES")
+	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
+	DirAccess.make_dir_recursive_absolute(dossier)
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		DisplayServer.window_set_size(taille)
+		root.size = taille
+		for i in 30: await process_frame
+		await RenderingServer.frame_post_draw
+		var image := root.get_texture().get_image()
+		check(image.get_size() == taille and image.save_png(dossier.path_join("%s-%dx%d.png" % [nom, taille.x, taille.y])) == OK, "Capture %s %dx%d" % [nom, taille.x, taille.y])
+	root.size = Vector2i(1920, 1080)
+	DisplayServer.window_set_size(root.size)
+	await settle(10)
+
+## Tous les textes à l'écran.
+func textes(sous: Node) -> Array[String]:
+	var out: Array[String] = []
+	for n: Node in sous.find_children("*", "Control", true, false):
+		if not (n as Control).is_visible_in_tree(): continue
+		if n is Label: out.append((n as Label).text)
+		elif n is Button: out.append((n as Button).text)
+	return out
+
+func sans_classement(sous: Node, ecran: String) -> void:
+	check(sous != null, ecran + " : écran présent")
+	if sous == null: return
+	var rang := RegEx.create_from_string("\\b(1er|\\d+e) · \\d+ pts?\\b|CLASSEMENT|JOURNÉE|\\bJ\\d+\\b|CONFÉRENCE|PRESSE")
+	for texte: String in textes(sous):
+		check(rang.search(texte.to_upper()) == null, "%s : ni classement, ni rang, ni journée, ni presse (%s)" % [ecran, texte])
+
+## Drapeaux des deux nations (international_view.nation_badge) à la place des écussons.
+func drapeaux(sous: Node, ecran: String) -> void:
+	var codes := {}
+	for n: Node in sous.find_children("*", "TextureRect", true, false):
+		var image := (n as TextureRect).texture
+		if (n as Control).is_visible_in_tree() and image != null and image.resource_path.contains("res://art/flags/"): codes[image.resource_path] = true
+	var attendus := {}
+	for cote: String in ["home", "away"]:
+		var code := str(app.model.next.get(cote, {}).get("flagCode", ""))
+		if not code.is_empty(): attendus["res://art/flags/%s.svg" % code.to_lower()] = true
+	check(not attendus.is_empty(), ecran + " : codes des drapeaux connus")
+	for chemin: String in attendus: check(codes.has(chemin), "%s : drapeau %s (%s)" % [ecran, chemin, codes.keys()])
+
+func causerie() -> Variant:
+	return app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
+
+func apres() -> Control:
+	var director: Node = app.contextual_director
+	if not director.active() or director.kind != "live": return null
+	var vue: Variant = director.view.get("apres_match")
+	return vue if vue is Control and is_instance_valid(vue) and (vue as Control).is_visible_in_tree() else null
+
+func passer_causerie() -> void:
+	var nom := "TalkSkip" if noeud("TalkSkip") != null else "TalkContinue"
+	if noeud(nom) == null: return
+	await cliquer(nom)
+	await wait_idle()
+
+func attendre_apres(limite_ms := 300000) -> Control:
+	var limite := Time.get_ticks_msec() + limite_ms
+	while Time.get_ticks_msec() < limite:
+		if apres() != null: return apres()
+		if not app.waiting and causerie() is Dictionary: await passer_causerie()
+		await settle(10)
+	print("DIAG route=", app.route, " dernier=", app.last_command, " en direct=", app.model.get("live") is Dictionary, " erreur=", app.last_error)
+	return null
+
+func selection_du_jour() -> bool:
+	return app.model.get("next") is Dictionary and str(app.model.next.get("competitionId", "")) == "selection"
+
+## Côté de la nation dirigée dans la rencontre du jour (0 : domicile).
+func notre_cote() -> int:
+	var nation := str(app.model.international.get("nation", ""))
+	return 1 if str(app.model.next.get("away", {}).get("nation", "")) == nation else 0
+
+func ouvrir_feuille() -> void:
+	app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
+	await settle(10)
+	await degager()
+
+## Le club d'abord : l'amical du jour, délégué, puis validé.
+func jouer_le_club() -> bool:
+	app._navigate("Bureau")
+	await settle(10)
+	if not bool(app.model.get("selection", {}).get("valid", false)):
+		if not await Flow.command_wait(app, self, check, "auto_lineup"): return false
+	if not await Flow.command_wait(app, self, check, "begin_match"): return false
+	await Flow._skip_scene_talk(app, self, check)
+	if not await Flow.command_wait(app, self, check, "delegate"): return false
+	await Flow._skip_scene_talk(app, self, check)
+	if app.model.get("live") is Dictionary:
+		if not await Flow.command_wait(app, self, check, "finish_round"): return false
+		await Flow._skip_scene_talk(app, self, check)
+	await Flow.settle_club_meetings(app, self, check)
+	await settle(20)
+	await degager()
+	return true
+
+## Feuille de la sélection : « Continuer » y mène, Niveau des convoqués lisible, proposition du staff en un clic, puis un
+## vrai glisser-déposer du n° 1 vers la place de pilier du banc (échange enregistré par le moteur).
+func composer() -> bool:
+	app._navigate("Bureau")
+	await settle(10)
+	await degager()
+	check(app.primary_text() == "COMPOSITION  →", "Feuille vide : « Continuer » nomme la composition (%s)" % app.primary_text())
+	await cliquer_noeud(app.primary_button, "Bouton principal")
+	await settle(10)
+	await degager()
+	check(app.route == "Sélections" and str(app.management_ui.get("international_section", "")) == "sheet", "« Continuer » ouvre la feuille de la sélection (%s)" % app.route)
+	check(noeud("NationalSheetRelay") != null and noeud("LineupSlot01") != null, "Écran de composition du club pour la sélection")
+	check(noeud("NationalSheetMode_manuel") != null and noeud("NationalSheetMode_vides") != null, "Réglages « Je fais moi-même » et « Le staff complète » visibles")
+	var camp := {}
+	for c: Dictionary in app.model.international.get("callups", []):
+		if c.get("nation") == app.model.international.get("nation"):
+			for id: String in c.get("playerIds", []): camp[id] = true
+	var lisibles := 0
+	for p: Dictionary in app.model.international.get("squad", []):
+		if camp.has(p.id) and G.rating_text(p) != "?": lisibles += 1
+	check(lisibles >= 23, "Niveau des convoqués lisible (%d)" % lisibles)
+	var jouer := noeud("NationalPlayMatch") as Button
+	check(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 0/23", "Feuille vide : « Jouer » inactif")
+	await cliquer("NationalSheetStaff")
+	await wait_idle()
+	var statut: Dictionary = app.model.international.get("feuille", {})
+	check(int(statut.get("compte", 0)) == 23, "Proposition du staff enregistrée (%s)" % str(statut.get("compte")))
+	if variante == "moi":
+		var vue := noeud("TacticsVue_feuille") as Button
+		if vue != null:
+			vue.pressed.emit()
+			await settle(5)
+		var premier := str(Array(statut.lineup)[0])
+		var depart := noeud("LineupSlot01")
+		var arrivee := noeud("LineupSlot17")
+		check(depart != null and arrivee != null, "Maillot n° 1 et place de pilier du banc")
+		if depart != null and arrivee != null:
+			await glisser(rect(depart).get_center(), rect(arrivee).get_center())
+			statut = app.model.international.get("feuille", {})
+			check(str(Array(statut.reserves)[1]) == premier and int(statut.compte) == 23, "Glisser-déposer enregistré par le moteur (%s)" % str(statut.reserves))
+	jouer = noeud("NationalPlayMatch") as Button
+	check(jouer != null and not jouer.disabled, "Feuille complète : « Jouer » actif")
+	return jouer != null and not jouer.disabled
+
+## « Jouer » de la sélection → avant-match du club pour la rencontre de la sélection.
+func avant_match() -> bool:
+	_suivi = true
+	await cliquer("NationalPlayMatch")
+	await wait_idle()
+	await settle(30)
+	await degager()
+	check(app.last_command != "national_play_match", "« Jouer » ne simule plus le match")
+	var ecran := noeud("MatchOpening")
+	check(app.route == "Match" and ecran != null and selection_du_jour(), "« Jouer » ouvre l'avant-match de la sélection (%s)" % app.route)
+	if ecran == null: return false
+	check(noeud("MatchPosterStanding0") == null and noeud("MatchPosterStanding1") == null, "Avant-match : ni classement ni rang")
+	sans_classement(ecran, "Avant-match")
+	drapeaux(ecran, "Avant-match")
+	var nous := notre_cote()
+	var etiquette := noeud("MatchPosterSide%d" % nous) as Label
+	var autre := noeud("MatchPosterSide%d" % (1 - nous)) as Label
+	check(etiquette != null and etiquette.text.begins_with("TON ÉQUIPE") and autre != null and not autre.text.begins_with("TON ÉQUIPE"), "« TON ÉQUIPE » du côté de la nation dirigée (%d)" % nous)
+	check(noeud("QuiMeneMoi") != null and noeud("QuiMeneStaff") != null, "Barre « Qui mène le match ? »")
+	await capture("selection-avant-match")
+	return true
+
+func direct_et_apres() -> void:
+	await cliquer("QuiMeneMoi")
+	await settle(10)
+	await create_timer(0.6).timeout
+	await cliquer("MatchKickoff")
+	await wait_idle()
+	await settle(20)
+	check(not causerie() is Dictionary, "Pas de causerie pour la sélection")
+	var live: Variant = app.model.get("live")
+	check(live is Dictionary and not bool(live.get("finished", false)), "Direct de la sélection ouvert (%s)" % app.last_error)
+	if not live is Dictionary: return
+	check(app.contextual_director.active() and app.contextual_director.kind == "live", "Écran du direct")
+	var nations: Array = Array(live.get("teams", [])).map(func(t: Dictionary): return str(t.get("nation", "")))
+	check(nations == [str(app.model.next.home.get("nation", "")), str(app.model.next.away.get("nation", ""))], "Direct : les deux nations (%s)" % [nations])
+	check(int(live.get("camp", -1)) == notre_cote(), "Direct : camp du manager")
+	var limite := Time.get_ticks_msec() + 60000
+	while noeud("MatchBetweenMore") == null and Time.get_ticks_msec() < limite: await settle(10)
+	await create_timer(3.0).timeout
+	sans_classement(app.contextual_director.view, "Direct")
+	await capture("selection-direct")
+	for essai in 3:
+		await wait_idle()
+		var plus := noeud("MatchBetweenMore") as MenuButton
+		if apres() != null or plus == null: break
+		plus.get_popup().id_pressed.emit(2)
+		await settle(20)
+		await cliquer("MatchBetweenHandOverConfirm")
+		await wait_idle()
+		if await attendre_apres(90000) != null: break
+	var ecran := await attendre_apres()
+	check(ecran != null, "Après-match affiché")
+	if ecran == null: return
+	await settle(20)
+	ecran = apres()
+	for nom: String in ["ApresMatchClassement", "ApresMatchAutresMatchs", "ApresMatchRang"]:
+		check(ecran.find_child(nom, true, false) == null, "Après-match : pas de " + nom)
+	sans_classement(ecran, "Après-match")
+	drapeaux(ecran, "Après-match")
+	await capture("selection-apres-match")
+	var fixture := str(app.model.next.international.fixtureId)
+	await cliquer("ApresMatchValider")
+	limite = Time.get_ticks_msec() + 180000
+	while (app.waiting or app.model.get("live") is Dictionary) and Time.get_ticks_msec() < limite: await settle(10)
+	await settle(30)
+	_suivi = false
+	check(not app.model.get("live") is Dictionary and not selection_du_jour(), "Match de la sélection clos")
+	check(app.route == "Réception", "Retour à la Réception (%s)" % app.route)
+	check(not app.contextual_director.active() or app.contextual_director.kind == "medical", "Aucune conférence après la sélection (%s)" % app.contextual_director.kind)
+	check(not bool(app.model.get("clubLife", {}).get("press", {}).get("conference", {}).get("available", false)), "Pas de conférence de presse")
+	var courrier: Array = app.model.international.get("mail", []).filter(func(m: Dictionary): return str(m.get("id", "")) == "result/" + fixture)
+	check(not courrier.is_empty() and str(courrier[0].get("body", "")).contains("Homme du match"), "Compte rendu au courrier (%s)" % fixture)
+	check(bool(app.model.meta.calendarCadence.get("canAdvance", false)), "Jour suivant permis après la sélection")
+
+## « Le staff s'en charge » : barre « Qui mène le match ? », confirmation, national_play_match.
+func au_staff() -> void:
+	var fixture := str(app.model.next.international.fixtureId)
+	await cliquer("QuiMeneStaff")
+	await settle(10)
+	await create_timer(0.6).timeout
+	await cliquer("MatchKickoff")
+	await settle(10)
+	check(noeud("ConfirmationStaff") != null, "Staff : confirmation avant de confier le match")
+	drapeaux(noeud("ConfirmationStaff"), "Confirmation du staff")
+	await create_timer(0.8).timeout
+	await wait_idle()
+	await cliquer("ConfirmationStaffOui")
+	check(app.last_command == "national_play_match", "Staff : national_play_match (%s)" % app.last_command)
+	await wait_idle()
+	await settle(30)
+	_suivi = false
+	check(not app.model.get("live") is Dictionary and not selection_du_jour(), "Staff : match de la sélection joué")
+	check(app.route == "Réception", "Staff : résultat en Réception (%s)" % app.route)
+	var courrier: Array = app.model.international.get("mail", []).filter(func(m: Dictionary): return str(m.get("id", "")).ends_with(fixture))
+	check(not courrier.is_empty(), "Staff : courrier du résultat (%s)" % fixture)
+
+func run() -> void:
+	variante = OS.get_environment("CD_SELECTION_DIRECT_VARIANTE")
+	if variante.is_empty(): variante = "moi"
+	create_timer(1000.0).timeout.connect(func():
+		check(false, "Blocage : test non terminé en 1000 s")
+		finish())
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
+	var until := Time.get_ticks_msec() + 180000
+	while (app.waiting or app.model.is_empty() or not app._has_career()) and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	await settle(10)
+	await degager()
+	check(app._has_career() and str(app.model.meta.calendarToday) == "2026-09-12", "Carrière au jour double (%s)" % str(app.model.get("meta", {}).get("calendarToday", "")))
+	check(app.model.international.get("role") == "dual", "Double poste")
+	check(str(app.model.get("next", {}).get("competitionId", "")) == "amical", "Le club d'abord : l'amical est la rencontre du jour")
+	if not app._has_career(): return finish()
+	print("Parcours : ", variante, " · ", app.model.international.get("nation"), " · ", app.model.meta.calendarToday)
+	# Jour double, club pas encore joué : « Jouer » de la sélection grisé, sans texte.
+	await ouvrir_feuille()
+	var jouer := noeud("NationalPlayMatch") as Button
+	check(jouer != null and jouer.disabled and jouer.tooltip_text.is_empty(), "Club d'abord : « Jouer » de la sélection grisé sans texte (%s)" % (jouer.tooltip_text if jouer != null else "absent"))
+	if not await jouer_le_club(): return finish()
+	check(selection_du_jour(), "Après le club : la sélection est la rencontre du jour")
+	check(bool(app.model.meta.calendarCadence.get("matchReady", false)) and not bool(app.model.meta.calendarCadence.get("canAdvance", true)), "Jour de la sélection : coup d'envoi permis, pas de jour suivant")
+	if not selection_du_jour(): return finish()
+	if not await composer(): return finish()
+	if not await avant_match(): return finish()
+	if variante == "staff": await au_staff()
+	else: await direct_et_apres()
+	check(fiches_club == 0, "Aucune fiche de club demandée pour une nation (%d)" % fiches_club)
+	finish()
