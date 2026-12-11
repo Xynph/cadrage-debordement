@@ -82,6 +82,15 @@ test('Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture
     assert.equal(model.next?.competitionId, 'selection');
     assert.deepEqual(ids(model.squad), ids(model.international.squad), 'convoqués à la réponse suivante');
     assert.equal(model.meta.calendarCadence.feuille?.mode, model.international.feuille.mode, 'feuille du jour = celle de la sélection');
+    // Avant-match comme au club : heure du coup d'envoi, météo de la rencontre, mot de Gabi avec ses clés.
+    assert.match(String(model.next.kickoffLocal), /^\d\d:\d\d$/u, 'heure du coup d’envoi');
+    assert.equal(model.next.international.kickoffLocal, model.next.kickoffLocal);
+    assert.equal(typeof model.next.meteo?.libelle, 'string', 'météo de la rencontre');
+    assert.equal(model.next.meteo.date, JOUR);
+    const gabi = model.clubLife?.avantMatch?.gabi;
+    assert.ok(gabi && Array.isArray(gabi.cles) && gabi.cles.length === 3, 'trois clés de Gabi');
+    assert.match(gabi.phrase, /mondiaux/u);
+    const meteoAvant = model.next.meteo;
     const refus = jeu.brut('begin_match');
     assert.equal(refus.ok, false, 'feuille 0/23 en « Je fais moi-même »');
     assert.match(refus.error, /23/u);
@@ -96,6 +105,8 @@ test('Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture
     model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
     assert.ok(model.live, 'direct ouvert');
     assert.deepEqual(model.live.teams.map(t => t.nation), ['JPN', 'USA']);
+    assert.equal(model.live.meteo?.libelle, meteoAvant.libelle, 'le direct reprend la météo annoncée');
+    assert.deepEqual(model.next.meteo, meteoAvant, 'même météo pendant le direct');
     assert.equal(lire(jeu, 'S.live'), null, 'le direct vit hors de S');
     for (let i = 0; i < 3; i++) model = jeu.call('tick', { steps: 10 });
     assert.ok(model.live.minute > 0);

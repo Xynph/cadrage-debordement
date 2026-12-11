@@ -72,7 +72,14 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   return f&&m&&m.fixtureId===f.id?copy(m):null;
  }
  // Météo à reprendre au coup d'envoi de cette affiche (createRugbyMatch) : seulement la rencontre annoncée.
+ // Rencontre de la sélection (bulle du direct, ou `next` de l'avant-match : même forme, international-native.cjs) :
+ // même tirage sans aléa, sur la rencontre internationale ; rien n'est gardé dans S (la sauvegarde ne change pas).
+ function meteoSelection(s,r){
+  return r&&r.international?meteoPrevue(s,{id:r.international.fixtureId,date:r.date,homeId:r.home?.nation,awayId:r.away?.nation}):null;
+ }
  function meteoMatch(s,pair){
+  const sel=selectionDirecte(s);
+  if(sel)return active(s)&&Array.isArray(sel.pair)&&sel.pair[0]===pair[0]&&sel.pair[1]===pair[1]?meteoSelection(s,sel):null;
   const m=meteoAnnoncee(s),f=m&&matchFixture(s);
   return f&&f.homeId===pair[0]&&f.awayId===pair[1]?m:null;
  }
@@ -1163,5 +1170,5 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   view='match';save();render();startTimer();
  }
  // Aliases prevent named inner functions shadowing the globals they replace.
- return Object.freeze({active,matchFixture,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
+ return Object.freeze({active,matchFixture,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,meteoSelection,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
 };

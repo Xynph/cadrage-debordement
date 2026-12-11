@@ -613,11 +613,19 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   const couleur = nation => PALETTE[Math.floor(empreinte('couleur|' + nation) * PALETTE.length)];
   const equipe = (id, nation) => ({ id, name: teamNames[nation] ?? nation, abbr: nation, color: couleur(nation), flagCode: facts.nations[nation]?.[1] ?? null, nation });
   // Rencontre du jour vue par les écrans (forme du contrat, §3) ; `pair` = index des clubs de la bulle.
+  // Heure du coup d'envoi : celle publiée, sinon la règle des rencontres du calendrier Monde (world-model.cjs,
+  // nativeWorldSchedule : jour de la semaine, fuseau du pays qui reçoit).
+  function horaire(fixture) {
+    if (typeof fixture.kickoffLocal === 'string' && fixture.kickoffLocal) return fixture.kickoffLocal;
+    const f = { id: fixture.id, competitionId: editionDe(fixture), date: fixture.date, homeId: fixture.homeId, awayId: fixture.awayId, neutral: !!fixture.neutralVenue };
+    try { return run(`(()=>{try{return nativeWorldSchedule(${JSON.stringify(f)},CDWorldCareer.edition(S).registry).kickoffLocal||null}catch(e){return null}})()`) || null; } catch (_) { return null; }
+  }
   function directRencontre(fixture, nation, pair, week) {
     const edition = editionDe(fixture), opponent = fixture.homeId === nation ? fixture.awayId : fixture.homeId;
+    const kickoffLocal = horaire(fixture);
     return { pair, home: equipe(pair[0], fixture.homeId), away: equipe(pair[1], fixture.awayId), label: competitionName(edition),
-      competitionId: 'selection', date: fixture.date, round: 0, week, phase: 'league', neutral: !!fixture.neutralVenue,
-      international: { fixtureId: fixture.id, competitionId: edition, phase: fixture.phase, venue: fixture.venue ?? null, kickoffLocal: fixture.kickoffLocal ?? null,
+      competitionId: 'selection', date: fixture.date, round: 0, week, phase: 'league', neutral: !!fixture.neutralVenue, kickoffLocal,
+      international: { fixtureId: fixture.id, competitionId: edition, phase: fixture.phase, venue: fixture.venue ?? null, kickoffLocal,
         neutralVenue: !!fixture.neutralVenue, nation, opponent } };
   }
   // Feuilles du coup d'envoi : « Je fais moi-même » exige les 23 places ; sinon le staff complète (même composition que
@@ -666,6 +674,18 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       // Section `international` reprise (sentinelle) : sa présentation mémorisée (sinon l'effectif du club restait).
       if (Array.isArray(lire()?.squad)) model.squad = lire().squad.map(p => ({ ...p }));
     }
+    // Météo de la rencontre (world-career.cjs, meteoSelection : celle que le direct reprend au coup d'envoi), même forme
+    // que celle du club ; avant le coup d'envoi, le mot de Gabi (avant-match.cjs, gabiSelection).
+    try {
+      const brute = run(`JSON.stringify(CDWorldCareer.meteoSelection(S,${JSON.stringify(next)}))`);
+      const meteo = brute && brute !== 'null' ? JSON.parse(run(`JSON.stringify(nativeBaseModel({meteoAffiche:{meteo:${brute},pair:[0,1]}}))`)) : null;
+      if (meteo) next.meteo = meteo;
+      if (!actif) {
+        const gabi = JSON.parse(run(`JSON.stringify(nativeSystems.domain('avantMatch').gabiSelection(S,${JSON.stringify({ r: next, meteo: brute && brute !== 'null' ? JSON.parse(brute) : null,
+          convoques: (lire()?.squad ?? []).map(p => ({ condition: p.condition, injury: p.injury, nationalReserve: p.nationalReserve })), classement: (lire()?.rankings ?? []).map(x => ({ nation: x.nation, rank: x.rank })) })}))`));
+        if (gabi) model.clubLife = { ...(model.clubLife ?? {}), avantMatch: { fixtureId: next.international.fixtureId, gabi } };
+      }
+    } catch (_) { /* présentation seule */ }
     model.next = next;
     // Résultat du jour « non confirmé » tant que la sélection n'est pas jouée (career_progression.kickoff_allowed).
     const { resultConfirmed, ...cadence } = model.meta.calendarCadence ?? {};

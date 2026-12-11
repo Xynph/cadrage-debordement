@@ -14,6 +14,8 @@ module.exports=function nativeModel(){
  if(S?.clubCree)meta.clubCree=JSON.parse(JSON.stringify(S.clubCree));
  if(!S)return {protocol:1,club:null,league:[],squad:[],next:null,history:[],messages:[],ledger:[],live:null,meta};
  // Direct seul (selection-direct.cjs) : le bloc `live`, sans le reste du modèle.
+ // Météo seule (rencontre de la sélection, international-native.cjs) : même présentation que `next.meteo`.
+ if(arguments[0]?.meteoAffiche){try{return meteoAffiche(arguments[0].meteoAffiche.meteo,arguments[0].meteoAffiche.pair);}catch(e){return null;}}
  if(arguments[0]?.directSeul)return S.live?vueDirect(S.live,club(),arguments[0].directSeul.fixture??null,arguments[0].directSeul.summary):null;
  const sorted=ranked(),divisionRankings=france?Object.fromEntries(['elite','accession'].map(id=>[id,CDFranceCompetition.ranked(S,id)])):null;
  const summary=c=>({id:c.id,name:c.name,abbr:c.abbr,color:c.color,stadium:c.stadium,cash:c.cash,goal:c.goal,points:c.points-(france&&typeof CDJiff!=='undefined'?CDJiff.deduction(S,c.id):0),rank:rankedFor(c).findIndex(x=>x.id===c.id)+1,presentation:presentation(S.customCompetition?c:CDFranceClubs.forCareer(S,c.id))});
@@ -110,11 +112,14 @@ module.exports=function nativeModel(){
  function liveMeteo(l){if(typeof meteoLibelle!=='function')return null;const actif=meteoActive(l),m=actif?l.meteo:{};
   return {libelle:meteoLibelle(l),conseil:actif?meteoConseilBase(l,m):null,pluie:m.pluie||0,vent:m.vent||0,chaleur:m.chaleur||0,terrain:m.terrain||null,
    ventDos:ventSensActif(l)?[l.meteo.sens,1-l.meteo.sens]:null};}
+ // Météo annoncée {weather, pluie, vent, chaleur, terrain, sens, date} → forme de `next.meteo` (hissée : aussi lue
+ // seule, `meteoAffiche`, pour la rencontre de la sélection, international-native.cjs).
+ function meteoAffiche(m,pair){if(!m||typeof WEATHER_RULES==='undefined')return null;
+  const f={pair,weather:m.weather,...(WEATHER_RULES?{weatherVersion:1,meteo:{pluie:m.pluie,vent:m.vent,chaleur:m.chaleur,terrain:m.terrain,sens:m.sens},...(typeof WIND_DIRECTION_RULES!=='undefined'&&WIND_DIRECTION_RULES?{windVersion:1}:{})}:{})};
+  return {...liveMeteo(f),date:m.date};}
  // Météo annoncée la veille du prochain match du club (world-career.cjs), même format que `live.meteo` : la
  // rencontre fictive porte les mêmes versions de règles que celle du coup d'envoi. null avant la veille.
- const nextMeteo=()=>{try{const m=typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.meteoAnnoncee==='function'?CDWorldCareer.meteoAnnoncee(S):null;if(!m||!pair||typeof WEATHER_RULES==='undefined')return null;
-  const f={pair,weather:m.weather,...(WEATHER_RULES?{weatherVersion:1,meteo:{pluie:m.pluie,vent:m.vent,chaleur:m.chaleur,terrain:m.terrain,sens:m.sens},...(typeof WIND_DIRECTION_RULES!=='undefined'&&WIND_DIRECTION_RULES?{windVersion:1}:{})}:{})};
-  return {...liveMeteo(f),date:m.date};}catch(e){return null;}};
+ const nextMeteo=()=>{try{const m=typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.meteoAnnoncee==='function'?CDWorldCareer.meteoAnnoncee(S):null;return pair?meteoAffiche(m,pair):null;}catch(e){return null;}};
  const fixture=france?CDFranceCompetition.userFixture(S):null;
  const errors=sheetErrors(),all=[...S.lineup,...S.reserves];
  const selection={valid:errors.length===0,errors,slots:all.map((playerId,slot)=>({
