@@ -196,6 +196,11 @@ func _aller_composition() -> void:
 	if Amicaux.selection(app.model.get("next")): app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
 	else: _aller("Composition")
 
+## « État du groupe » : l'Effectif du club, ou la feuille de la sélection pour le match de la sélection (jamais l'Effectif du club).
+func _aller_etat_groupe() -> void:
+	if Amicaux.selection(app.model.get("next")): _aller_composition()
+	else: _aller("Effectif")
+
 ## Modèle montré : celui du club, ou, pour le match de la sélection, la feuille de la sélection à la forme du club
 ## (places, convoqués et leur Niveau : tactics_nation.modele).
 func _modele_du_jour(model: Dictionary) -> Dictionary:

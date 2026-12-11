@@ -408,6 +408,15 @@ func avant_match() -> bool:
 	check(cles != null and cles.get_child_count() == 3, "Avant-match : trois clés de Gabi (%d)" % (cles.get_child_count() if cles != null else -1))
 	var amorce := noeud("GabiPhrase") as Label
 	check(amorce != null and amorce.text.contains("mondiaux"), "Avant-match : mot de Gabi sur l'adversaire (%s)" % (amorce.text if amorce != null else "absent"))
+	# « Aucun blessé · état du groupe → » : la feuille de la sélection (ou pas de lien), jamais l'Effectif du club.
+	var etat := noeud("MatchOpenSquad")
+	if etat != null:
+		await cliquer("MatchOpenSquad")
+		check(app.route == "Sélections" and str(app.management_ui.get("international_section", "")) == "sheet", "Avant-match : « état du groupe » ouvre la feuille de la sélection (%s)" % app.route)
+		app._navigate("Match")
+		await settle(30)
+		await degager()
+		check(app.route == "Match" and noeud("MatchOpening") != null and selection_du_jour(), "Avant-match : retour à l'avant-match de la sélection (%s)" % app.route)
 	await capture("selection-avant-match")
 	return true
 
@@ -559,6 +568,9 @@ func au_staff() -> void:
 		if texte.contains("Homme du match"): lu = true
 	check(lu, "Staff : compte rendu lisible en Réception")
 	await degager()
+	# Bulle d'aide de Gabi (« Le courrier ») : fermée pour que le compte rendu se lise en entier sur la capture.
+	if is_instance_valid(app.coach) and app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
+	await settle(4)
 	await capture("selection-staff-courrier")
 
 func run() -> void:

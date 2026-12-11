@@ -110,8 +110,8 @@ func _feuille(model: Dictionary, etat: Dictionary) -> Control:
 	column.add_child(note)
 	# L'état du groupe est un lien entier (blessés, fatigue, forme) vers l'Effectif.
 	var injured := int(Present.group(model).get("injured", 0))
-	var groupe := _bouton_lien(("%d blessé%s écarté%s" % [injured, "s" if injured > 1 else "", "s" if injured > 1 else ""] if injured > 0 else "Aucun blessé") + " · état du groupe →", func(): _aller("Effectif"), "MatchOpenSquad", 13)
-	groupe.tooltip_text = "Ouvrir l'effectif : blessures, fatigue, forme"
+	var groupe := _bouton_lien(("%d blessé%s écarté%s" % [injured, "s" if injured > 1 else "", "s" if injured > 1 else ""] if injured > 0 else "Aucun blessé") + " · état du groupe →", func(): _aller_etat_groupe(), "MatchOpenSquad", 13)
+	groupe.tooltip_text = "Ouvrir la feuille de la sélection : blessures, fatigue, forme" if Amicaux.selection(model.get("next")) else "Ouvrir l'effectif : blessures, fatigue, forme"
 	column.add_child(groupe)
 	_pousse(column)
 	var liens_feuille: Array = [["Vérifier la feuille →", func(): _aller_composition(), "MatchOpenSheet", "Ouvrir la composition"]]
