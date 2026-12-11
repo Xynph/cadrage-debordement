@@ -13,6 +13,8 @@ module.exports=function nativeModel(){
  // Club créé par le joueur (club-cree.cjs) ; absent des autres carrières (rien n'est ajouté).
  if(S?.clubCree)meta.clubCree=JSON.parse(JSON.stringify(S.clubCree));
  if(!S)return {protocol:1,club:null,league:[],squad:[],next:null,history:[],messages:[],ledger:[],live:null,meta};
+ // Direct seul (selection-direct.cjs) : le bloc `live`, sans le reste du modèle.
+ if(arguments[0]?.directSeul)return S.live?vueDirect(S.live,club(),arguments[0].directSeul.fixture??null,arguments[0].directSeul.summary):null;
  const sorted=ranked(),divisionRankings=france?Object.fromEntries(['elite','accession'].map(id=>[id,CDFranceCompetition.ranked(S,id)])):null;
  const summary=c=>({id:c.id,name:c.name,abbr:c.abbr,color:c.color,stadium:c.stadium,cash:c.cash,goal:c.goal,points:c.points-(france&&typeof CDJiff!=='undefined'?CDJiff.deduction(S,c.id):0),rank:rankedFor(c).findIndex(x=>x.id===c.id)+1,presentation:presentation(S.customCompetition?c:CDFranceClubs.forCareer(S,c.id))});
  const own=club();
@@ -158,42 +160,47 @@ module.exports=function nativeModel(){
  const calendar=S.schedule.flatMap((pairs,r)=>pairs.filter(p=>p.includes(S.club)).map(p=>{const result=S.history.find(x=>x.phase==='league'&&x.round===r&&x.pair[0]===p[0]&&x.pair[1]===p[1]);return {id:result?.fixtureId||'calendar-'+r,label:'Journée '+(r+1),week:france?CDFranceCompetition.regularWeek(leagueId,r):r,home:summary(S.clubs[p[0]]),away:summary(S.clubs[p[1]]),score:result?.score||null,played:!!result,phase:'league',leagueId,neutral:false};}));
  for(const r of S.history.filter(x=>x.phase!=='league'&&x.pair.includes(S.club)))calendar.push({id:r.fixtureId||r.phase,label:r.phase,week:r.week??S.round,home:summary(S.clubs[r.pair[0]]),away:summary(S.clubs[r.pair[1]]),score:r.score,played:true,phase:r.phase,leagueId:r.leagueId||leagueId,neutral:r.neutral??['semi','final'].includes(r.phase)});
  if(fixture&&fixture.phase!=='league')calendar.push({id:fixture.fixtureId,label:label(),week:fixture.week,home:summary(S.clubs[fixture.pair[0]]),away:summary(S.clubs[fixture.pair[1]]),score:null,played:false,phase:fixture.phase,leagueId:fixture.leagueId,neutral:fixture.neutral});
- const resultDecision=l?.finished?(()=>{const winner=l.winner??(l.score[0]===l.score[1]?null:l.pair[l.score[0]>l.score[1]?0:1]),kind=l.decision?.method||(winner===null?'draw':'score'),reason={tries:'au nombre d’essais',penalties:'au nombre de pénalités réussies',drops:'au nombre de drops',redCards:'au nombre d’exclusions',shootout:'aux tirs au but'}[kind];return {...(l.decision||{}),kind,winner,...(reason?{motif:reason}:{}),label:winner===null?'Match nul.':(reason?'Qualification de ':'Victoire de ')+S.clubs[winner].name+(reason?' '+reason:'')+'.'};})():null;
- const livePlayer=id=>{const p=own.players.find(x=>x.id===id);return p?{...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),id:p.id,name:p.name,pos:p.pos,condition:p.condition,injury:p.injury,rating:p.rating}:null;};
- // Banc lisible (écran Équipe / match 2D) : minutes jouées et disponibilité typée de chaque joueur du XV et du banc.
- // `minutes` : entier, sh.minutes[id] (0 si absent). `dispo`, par priorité : 'exclu' (carton rouge) > 'carton'
- // (exclusion temporaire en cours) > 'blesse' (injury>0, ou sorti sur incident de match : blessure ou saignement, l.incidents) > 'hia' (choc à la tête : évaluation ou sortie sur commotion, l.hia) > 'sorti' (déjà
- // entré dans le match et plus sur le terrain : un retour tactique reste possible tant que `retoursTactiquesRestants`
- // > 0, règles révisées) > 'dispo'. Aucun poids d'effet du moteur n'est exposé (jamais l'effet exact avant d'agir).
- const livePlayerMatch=(id,l,enJeu)=>{const b=livePlayer(id);if(!b)return b;const sh=l.sheets[l.userSide],side=l.userSide,tient=h=>h.side===side&&h.id===id&&(h.etat==='en_cours'||h.etat==='definitif'),
-   incidentBloque=Array.isArray(l.incidents)&&l.incidents.some(tient),hiaBloque=Array.isArray(l.hia)&&l.hia.some(tient);
-  const dispo=sh.sentOff?.includes(id)?'exclu':sh.cards?.some(c=>c.id===id&&c.until>l.minute)?'carton':b.injury>0||incidentBloque?'blesse':hiaBloque?'hia':!enJeu&&sh.used?.includes(id)?'sorti':'dispo';
-  return {...b,minutes:Math.max(0,Math.floor(Number(sh.minutes?.[id])||0)),dispo};};
- // XV de la fenêtre Équipe : un pilier ou talonneur en exclusion temporaire garde son poste (pastille Carton), comme tout
- // joueur exclu ; le moteur (dist/frontrow.js) vide sa place et le range sur le banc jusqu'à la mêlée qui fait entrer un
- // spécialiste. Rouge ou joueur sorti pour ce spécialiste : poste vacant, l'équipe joue vraiment à moins.
- const xvDirect=l?(()=>{const sh=l.sheets[l.userSide],on=sh.on.map((id,slot)=>id??(sh.front?.exclusions||[]).filter(e=>e.slot===slot&&e.kind==='yellow'&&!e.closed&&sh.bench.includes(e.id)).at(-1)?.id??null);return {on,bench:sh.bench.filter(id=>!on.includes(id))};})():null;
- // Sans pilotage, le banc indique qui pourra entrer une fois le match en pause.
- const changementOuvert=l&&!l.finished&&(l.pilotageVersion===1&&l.pilotage||l.paused&&!presentationPending(l));
- // Ancien direct (sans banc v1) : options de main, à l'identique ; le banc 2D garde alors son affichage de main.
- const ancienBanc=!!l&&!bancRules(l);
- const substitutions=ancienBanc?l.sheets[l.userSide].on.map((outId,i)=>({slot:i,label:POS[i],outId,inIds:changementOuvert?eligibleChanges(l,l.userSide,i).map(p=>p.id):[]})):l?.sheets[l.userSide].on.map((outId,slot)=>{
-  const eligibleIds=l.finished?[]:eligibleChanges(l,l.userSide,slot).map(p=>p.id);
-  return {slot,label:POS[slot],outId,inIds:changementOuvert?eligibleIds:[],...(!changementOuvert&&!l.finished?{eligibleIds}:{})};
- });
- let statsRows=[];
- if(l){const [a,b]=l.stats,total=a.possession+b.possession;statsRows=[
-  ['Possession',total?Math.round(a.possession/total*100)+'%':'—',total?Math.round(b.possession/total*100)+'%':'—'],
-  ['Territoire',total?Math.round(a.territory/total)+'%':'—',total?Math.round(b.territory/total)+'%':'—'],
-  ['Mêlées conservées',a.scrumsWon+' / '+a.scrums,b.scrumsWon+' / '+b.scrums],
-  ...(l.uncontestedScrums?.some(count=>count>0)?[['Dont non disputées',...l.uncontestedScrums]]:[]),
-  // Arbitrage fin (dist/arbitrage.js) : sous le compte, une ligne courte par équipe (lancers pas droits ; pénalités par famille).
-  ['Touches conservées',a.lineoutsWon+' / '+a.lineouts,b.lineoutsWon+' / '+b.lineouts,a.lineoutNotStraight||b.lineoutNotStraight?l.pair.map((ci,s)=>{const n=l.stats[s].lineoutNotStraight||0;return S.clubs[ci].abbr+' · '+(n?n+' lancer'+(n>1?'s':'')+' pas droit'+(n>1?'s':''):'aucun lancer pas droit')}):null],
-  ['Pénalités concédées',a.penalties,b.penalties,typeof arbitrageResume==='function'&&a.penaltyFamilies&&b.penaltyFamilies?l.pair.map((ci,s)=>S.clubs[ci].abbr+' · '+arbitrageResume(l.stats[s])):null],['Cartons jaunes',a.yellows,b.yellows],
-  // Drops (dropAttempts, drops) : comptés avec les buts du moteur, retirés des tirs de pénalité affichés.
-  ['Tirs de pénalité',(a.goals-(a.drops||0))+' / '+(a.goalAttempts-(a.dropAttempts||0)),(b.goals-(b.drops||0))+' / '+(b.goalAttempts-(b.dropAttempts||0))],
-  ['Transformations',(a.conversions-(a.penaltyTries||0))+' / '+(a.conversionAttempts-(a.penaltyTries||0)),(b.conversions-(b.penaltyTries||0))+' / '+(b.conversionAttempts-(b.penaltyTries||0))]
- ].map(([label,home,away,detail])=>({label,home,away,...(detail?{detail}:{})}));}
+ // Bloc `live` du modèle (direct en cours), aussi appelé seul : direct de la sélection dirigée (selection-direct.cjs),
+ // avec ses propres résumés d’équipes (`summary`).
+ function vueDirect(l,own,fixture,summary){
+  const resultDecision=l?.finished?(()=>{const winner=l.winner??(l.score[0]===l.score[1]?null:l.pair[l.score[0]>l.score[1]?0:1]),kind=l.decision?.method||(winner===null?'draw':'score'),reason={tries:'au nombre d’essais',penalties:'au nombre de pénalités réussies',drops:'au nombre de drops',redCards:'au nombre d’exclusions',shootout:'aux tirs au but'}[kind];return {...(l.decision||{}),kind,winner,...(reason?{motif:reason}:{}),label:winner===null?'Match nul.':(reason?'Qualification de ':'Victoire de ')+S.clubs[winner].name+(reason?' '+reason:'')+'.'};})():null;
+  const livePlayer=id=>{const p=own.players.find(x=>x.id===id);return p?{...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),id:p.id,name:p.name,pos:p.pos,condition:p.condition,injury:p.injury,rating:p.rating}:null;};
+  // Banc lisible (écran Équipe / match 2D) : minutes jouées et disponibilité typée de chaque joueur du XV et du banc.
+  // `minutes` : entier, sh.minutes[id] (0 si absent). `dispo`, par priorité : 'exclu' (carton rouge) > 'carton'
+  // (exclusion temporaire en cours) > 'blesse' (injury>0, ou sorti sur incident de match : blessure ou saignement, l.incidents) > 'hia' (choc à la tête : évaluation ou sortie sur commotion, l.hia) > 'sorti' (déjà
+  // entré dans le match et plus sur le terrain : un retour tactique reste possible tant que `retoursTactiquesRestants`
+  // > 0, règles révisées) > 'dispo'. Aucun poids d'effet du moteur n'est exposé (jamais l'effet exact avant d'agir).
+  const livePlayerMatch=(id,l,enJeu)=>{const b=livePlayer(id);if(!b)return b;const sh=l.sheets[l.userSide],side=l.userSide,tient=h=>h.side===side&&h.id===id&&(h.etat==='en_cours'||h.etat==='definitif'),
+    incidentBloque=Array.isArray(l.incidents)&&l.incidents.some(tient),hiaBloque=Array.isArray(l.hia)&&l.hia.some(tient);
+   const dispo=sh.sentOff?.includes(id)?'exclu':sh.cards?.some(c=>c.id===id&&c.until>l.minute)?'carton':b.injury>0||incidentBloque?'blesse':hiaBloque?'hia':!enJeu&&sh.used?.includes(id)?'sorti':'dispo';
+   return {...b,minutes:Math.max(0,Math.floor(Number(sh.minutes?.[id])||0)),dispo};};
+  // XV de la fenêtre Équipe : un pilier ou talonneur en exclusion temporaire garde son poste (pastille Carton), comme tout
+  // joueur exclu ; le moteur (dist/frontrow.js) vide sa place et le range sur le banc jusqu'à la mêlée qui fait entrer un
+  // spécialiste. Rouge ou joueur sorti pour ce spécialiste : poste vacant, l'équipe joue vraiment à moins.
+  const xvDirect=l?(()=>{const sh=l.sheets[l.userSide],on=sh.on.map((id,slot)=>id??(sh.front?.exclusions||[]).filter(e=>e.slot===slot&&e.kind==='yellow'&&!e.closed&&sh.bench.includes(e.id)).at(-1)?.id??null);return {on,bench:sh.bench.filter(id=>!on.includes(id))};})():null;
+  // Sans pilotage, le banc indique qui pourra entrer une fois le match en pause.
+  const changementOuvert=l&&!l.finished&&(l.pilotageVersion===1&&l.pilotage||l.paused&&!presentationPending(l));
+  // Ancien direct (sans banc v1) : options de main, à l'identique ; le banc 2D garde alors son affichage de main.
+  const ancienBanc=!!l&&!bancRules(l);
+  const substitutions=ancienBanc?l.sheets[l.userSide].on.map((outId,i)=>({slot:i,label:POS[i],outId,inIds:changementOuvert?eligibleChanges(l,l.userSide,i).map(p=>p.id):[]})):l?.sheets[l.userSide].on.map((outId,slot)=>{
+   const eligibleIds=l.finished?[]:eligibleChanges(l,l.userSide,slot).map(p=>p.id);
+   return {slot,label:POS[slot],outId,inIds:changementOuvert?eligibleIds:[],...(!changementOuvert&&!l.finished?{eligibleIds}:{})};
+  });
+  let statsRows=[];
+  if(l){const [a,b]=l.stats,total=a.possession+b.possession;statsRows=[
+   ['Possession',total?Math.round(a.possession/total*100)+'%':'—',total?Math.round(b.possession/total*100)+'%':'—'],
+   ['Territoire',total?Math.round(a.territory/total)+'%':'—',total?Math.round(b.territory/total)+'%':'—'],
+   ['Mêlées conservées',a.scrumsWon+' / '+a.scrums,b.scrumsWon+' / '+b.scrums],
+   ...(l.uncontestedScrums?.some(count=>count>0)?[['Dont non disputées',...l.uncontestedScrums]]:[]),
+   // Arbitrage fin (dist/arbitrage.js) : sous le compte, une ligne courte par équipe (lancers pas droits ; pénalités par famille).
+   ['Touches conservées',a.lineoutsWon+' / '+a.lineouts,b.lineoutsWon+' / '+b.lineouts,a.lineoutNotStraight||b.lineoutNotStraight?l.pair.map((ci,s)=>{const n=l.stats[s].lineoutNotStraight||0;return S.clubs[ci].abbr+' · '+(n?n+' lancer'+(n>1?'s':'')+' pas droit'+(n>1?'s':''):'aucun lancer pas droit')}):null],
+   ['Pénalités concédées',a.penalties,b.penalties,typeof arbitrageResume==='function'&&a.penaltyFamilies&&b.penaltyFamilies?l.pair.map((ci,s)=>S.clubs[ci].abbr+' · '+arbitrageResume(l.stats[s])):null],['Cartons jaunes',a.yellows,b.yellows],
+   // Drops (dropAttempts, drops) : comptés avec les buts du moteur, retirés des tirs de pénalité affichés.
+   ['Tirs de pénalité',(a.goals-(a.drops||0))+' / '+(a.goalAttempts-(a.dropAttempts||0)),(b.goals-(b.drops||0))+' / '+(b.goalAttempts-(b.dropAttempts||0))],
+   ['Transformations',(a.conversions-(a.penaltyTries||0))+' / '+(a.conversionAttempts-(a.penaltyTries||0)),(b.conversions-(b.penaltyTries||0))+' / '+(b.conversionAttempts-(b.penaltyTries||0))]
+  ].map(([label,home,away,detail])=>({label,home,away,...(detail?{detail}:{})}));}
+  return {lineup:xvDirect.on.map(id=>livePlayerMatch(id,l,true)),reserves:xvDirect.bench.map(id=>livePlayerMatch(id,l,false)),remplacementsRestants:replacementsLeft(l,l.userSide),retoursTactiquesRestants:bancRules(l)?0:Math.max(0,4-(l.sheets[l.userSide].tacticalReturns||0)),substitutions,...(ancienBanc?{ancienBanc}:{}),numeros:Object.fromEntries(l.sheets.flatMap(sh=>(Array.isArray(sh.nominated)?sh.nominated:[]).map((id,i)=>[id,i+1]))),tactics:{attack:l.tactics[l.userSide],defense:l.defences?.[l.userSide]||'equilibre'},decision:resultDecision,neutral:fixture?.neutral??false,minute:l.minute,horloge:matchClock(l),period:l.flow?.period??(l.minute>40?2:1),score:l.score,tries:l.tries,paused:l.paused,finished:l.finished,halftime:l.halftime,atBreak:atHalftime(l),weather:l.weather,meteo:liveMeteo(l),pair:l.pair,teams:l.pair.map(id=>summary(S.clubs[id])),events:l.events,stats:l.stats,statsRows,...(typeof nativeSystems!=='undefined'&&nativeSystems.domain('matchIncidents')?nativeSystems.domain('matchIncidents').live(l):{}),...(typeof pilotageProjection==='function'&&l.pilotage?{pilotage:pilotageProjection(l)}:{}),...(typeof CDFinisseurs!=='undefined'?CDFinisseurs.live(l):{}),scene:CDMatch3DAdapter.normalize(matchScene(l))};
+ }
  const indisponibles=new Set(squad.filter(p=>!clubMatchEligible(p)).map(p=>p.id));
  if(indisponibles.size)for(const slot of selection.slots)slot.eligibleIds=slot.eligibleIds.filter(id=>!indisponibles.has(id));
  // Les actualités et la boîte du manager gardent le même ordre de réception.
@@ -214,5 +221,5 @@ module.exports=function nativeModel(){
  })(),groupHistory:Array.isArray(S.groupHistory)?S.groupHistory.map(x=>({...x})):[],finance:{cash:own.cash,wage:own.players.reduce((n,p)=>n+p.salary,0),ledger:S.ledger,cashHistory:Array.isArray(S.cashHistory)?S.cashHistory.map(x=>({...x})):[],...(typeof budgetTransfertsVue==='function'?{transferBudget:budgetTransfertsVue()}:{}),...(typeof santeClassement==='function'&&budgetActif()?{clubs:santeClassement(S.club),health:santeFiche(S.club)}:{}),...(typeof budgetActif==='function'&&budgetActif()?{notice:'Salaires dus sur 52 semaines, payés sur les '+wageForecastWeeks()+' semaines de la saison.',salaryFloor:budgetPlancherHebdo()}:{notice:'Montants fictifs. '+(france?'34 semaines payées par saison. Monde fermé sans Division fédérale française.':'29 semaines payées par saison.')})},club:summary(own),league:sorted.map(c=>({...summary(c),played:c.played,won:c.won,drawn:c.drawn,lost:c.lost,pf:c.pf,pa:c.pa,bonus:c.bonus,form:c.form})),squad,
   next:pair?{pair,home:summary(S.clubs[pair[0]]),away:summary(S.clubs[pair[1]]),label:label(),round:S.round,week:meta.week,neutral:fixture?.neutral??['semi','final'].includes(S.phase),phase:fixture?.phase??S.phase,...(()=>{const m=nextMeteo();return m?{meteo:m}:{};})()}:null,
   archives,history:S.history,messages:S.news,corpsActualites,ledger:S.ledger,
-  live:l?{lineup:xvDirect.on.map(id=>livePlayerMatch(id,l,true)),reserves:xvDirect.bench.map(id=>livePlayerMatch(id,l,false)),remplacementsRestants:replacementsLeft(l,l.userSide),retoursTactiquesRestants:bancRules(l)?0:Math.max(0,4-(l.sheets[l.userSide].tacticalReturns||0)),substitutions,...(ancienBanc?{ancienBanc}:{}),numeros:Object.fromEntries(l.sheets.flatMap(sh=>(Array.isArray(sh.nominated)?sh.nominated:[]).map((id,i)=>[id,i+1]))),tactics:{attack:l.tactics[l.userSide],defense:l.defences?.[l.userSide]||'equilibre'},decision:resultDecision,neutral:fixture?.neutral??false,minute:l.minute,horloge:matchClock(l),period:l.flow?.period??(l.minute>40?2:1),score:l.score,tries:l.tries,paused:l.paused,finished:l.finished,halftime:l.halftime,atBreak:atHalftime(l),weather:l.weather,meteo:liveMeteo(l),pair:l.pair,teams:l.pair.map(id=>summary(S.clubs[id])),events:l.events,stats:l.stats,statsRows,...(typeof nativeSystems!=='undefined'&&nativeSystems.domain('matchIncidents')?nativeSystems.domain('matchIncidents').live(l):{}),...(typeof pilotageProjection==='function'&&l.pilotage?{pilotage:pilotageProjection(l)}:{}),...(typeof CDFinisseurs!=='undefined'?CDFinisseurs.live(l):{}),scene:CDMatch3DAdapter.normalize(matchScene(l))}:null,meta};
+  live:l?vueDirect(l,own,fixture,summary):null,meta};
 };

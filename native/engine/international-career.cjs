@@ -319,8 +319,15 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   return { sheet, byId, campIds: camp.playerIds, calledIds: options.calledIds };
  }
 
- function playFixture(state, edition, fixture, players, preferredNation = null, lineup, reserves) {
+ // `imposed` (direct de la sélection dirigée, selection-direct.cjs) : feuilles, joueurs entrés et score du match joué au
+ // moteur de match, recopiés tels quels (mêmes invariants que le score simulé : canonicalResult).
+ function playFixture(state, edition, fixture, players, preferredNation = null, lineup, reserves, imposed = null) {
   const sides = [fixture.homeId, fixture.awayId].map(nation => {
+   if (imposed) {
+    const side = imposed.sides[nation];
+    check(side && Array.isArray(side.lineup) && Array.isArray(side.reserves) && Array.isArray(side.playedIds), 'Feuille du direct invalide.');
+    return { nation, sheet: { lineup: side.lineup.slice(), reserves: side.reserves.slice() }, strength: null, playedIds: side.playedIds.slice() };
+   }
    const { sheet, byId } = nationalSheet(state, fixture, nation, players,
     nation === preferredNation ? lineup : undefined, nation === preferredNation ? reserves : undefined);
    const strength = sheet.lineup.reduce((sum, id, slot) => {
@@ -333,7 +340,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    const playedIds = sheet.lineup.concat(sheet.reserves.slice(0, 4 + hash % 5));
    return { nation, sheet, strength, playedIds };
   });
-  const result = competitions.simulateResult(edition, fixture.id, {
+  const result = imposed ? imposed.result : competitions.simulateResult(edition, fixture.id, {
    seed: state.seed, homeStrength: sides[0].strength, awayStrength: sides[1].strength,
   });
   const updated = competitions.recordResult(edition, fixture.id, result);
@@ -528,7 +535,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   return { state: next, mail };
  }
 
- function play(state, { date, fixtureId, managedNation, players = [], lineup = [], reserves = [] }) {
+ function play(state, { date, fixtureId, managedNation, players = [], lineup = [], reserves = [], imposed = null }) {
   check(validDate(date) && date === state.date && nations.has(managedNation), 'Match international indisponible.');
   check(Array.isArray(lineup) && lineup.length <= 15 && Array.isArray(reserves) && reserves.length <= 8 &&
    [...lineup, ...reserves].every(id => id == null || validId(id)), 'Composition internationale invalide.');
@@ -540,11 +547,12 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    'Match international indisponible.');
   if (fixture.result) return { state, mail: [] };
   openCamps(next, editions, date, players, managedNation, new Set(), []);
-  editions[i] = playFixture(next, editions[i], fixture, players, managedNation, lineup, reserves);
+  editions[i] = playFixture(next, editions[i], fixture, players, managedNation, lineup, reserves, imposed);
   refreshWindows(next, [editions[i]]);
   const result = next.results[yearOf(date)][fixture.id];
   const mail = [message('result/' + fixture.id, 'international_result', 'Résultat international',
-   nations.get(fixture.homeId) + ' ' + result.home + ' – ' + result.away + ' ' + nations.get(fixture.awayId) + '.',
+   nations.get(fixture.homeId) + ' ' + result.home + ' – ' + result.away + ' ' + nations.get(fixture.awayId) + '.' +
+   (typeof imposed?.compteRendu === 'string' && imposed.compteRendu ? ' ' + imposed.compteRendu : ''),
    date, managedNation)];
   announceNextHost(next, editions[i], date, mail);
   return { state: next, mail };
@@ -767,7 +775,26 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    .find(fixture => fixture.date === state.date && !fixture.result && involves(fixture, nation)) ?? null;
  }
 
- return Object.freeze({ initial, upgrade, repairCallups, validate, advance, play, project, probableSheet, currentFixture, archivedEdition,
+ // Feuilles des deux camps de la rencontre du jour (direct de la sélection dirigée) : même composition que la simulation
+ // (nationalSheet), la sélection dirigée gardant les choix du sélectionneur ; joueurs du vivier compris (`renforts`).
+ function sheets(state, { date, fixtureId, managedNation, players = [], lineup = [], reserves = [] }) {
+  check(validDate(date) && date === state.date && nations.has(managedNation), 'Match international indisponible.');
+  const next = copy(upgrade(state));
+  const editions = restore(next, calendar(next, yearOf(date), yearOf(date)));
+  const fixture = editions.flatMap(edition => edition.fixtures).find(row => row.id === fixtureId);
+  check(fixture?.date === date && fixture.homeId && fixture.awayId && !fixture.result && involves(fixture, managedNation),
+   'Match international indisponible.');
+  openCamps(next, editions, date, players, managedNation, new Set(), []);
+  return { fixture: copy(fixture), sides: [fixture.homeId, fixture.awayId].map(nation => {
+   const { sheet, byId } = nationalSheet(next, fixture, nation, players,
+    nation === managedNation ? lineup : undefined, nation === managedNation ? reserves : undefined);
+   const ids = [...sheet.lineup, ...sheet.reserves];
+   return { nation, lineup: sheet.lineup.slice(), reserves: sheet.reserves.slice(),
+    renforts: ids.filter(id => byId.get(id)?.nationalReserve).map(id => copy(byId.get(id))) };
+  }) };
+ }
+
+ return Object.freeze({ initial, upgrade, repairCallups, validate, advance, play, sheets, project, probableSheet, currentFixture, archivedEdition,
   rankingPoints: (state, ids) => rankingPoints(state, ids) });
 }
 
