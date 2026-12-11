@@ -191,15 +191,13 @@ static func avis(app: Control, data: Dictionary, event: Dictionary, choix: Strin
 ## Adjoint du staff du club ; {} si le club n'en a pas.
 static func adjoint(model: Dictionary) -> Dictionary:
 	var club: Variant = model.get("club", {}).get("id")
-	var trouve := {}
 	for equipe: Variant in model.get("staff", {}).get("teams", []):
 		if not equipe is Dictionary or equipe.get("id") != club: continue
 		for membre: Variant in equipe.get("members", []):
 			if not membre is Dictionary: continue
 			var fonction := (str(membre.get("roleLabel", "")) + " " + str(membre.get("role", ""))).to_lower()
 			if fonction.contains("adjoint") or str(membre.get("role", "")) == "assistant": return membre
-			if trouve.is_empty(): trouve = membre
-	return trouve
+	return {}
 
 ## Promesses en cours : rôles confiés ouverts et promesses de temps de jeu.
 static func promesses_en_cours(data: Dictionary) -> int:

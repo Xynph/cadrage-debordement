@@ -263,7 +263,14 @@ func run() -> void:
 		await ouvrir()
 		await create_timer(3.0).timeout
 
-	for t: Vector2i in [Vector2i(2560, 1440), Vector2i(1280, 720), Vector2i(1920, 1080)]:
+	var tailles: Array[Vector2i] = [Vector2i(2560, 1440), Vector2i(1280, 720), Vector2i(1920, 1080)]
+	# CD_VESTIAIRE_TAILLES=1280,3840 : largeurs voulues (16:9), prises en compte seulement pour les captures.
+	var voulues := OS.get_environment("CD_VESTIAIRE_TAILLES")
+	if not captures.is_empty() and not voulues.is_empty():
+		tailles.clear()
+		for w in voulues.split(",", false):
+			tailles.append(Vector2i(int(w), int(w) * 9 / 16))
+	for t: Vector2i in tailles:
 		await taille(t)
 		await ouvrir()
 		await capture("vestiaire-semaine")
