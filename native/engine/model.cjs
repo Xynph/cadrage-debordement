@@ -106,9 +106,10 @@ module.exports=function nativeModel(){
  const pair=nextMatch(),l=S.live;
  // Météo vue par le manager : libellé, conseil du staff (sans la phrase du vent, composée par l'écran avec
  // les noms affichés) et camp qui a le vent dans le dos à chaque période ([1re, 2e]), null sans vent orienté.
- const liveMeteo=l=>{if(typeof meteoLibelle!=='function')return null;const actif=meteoActive(l),m=actif?l.meteo:{};
+ // Déclaration de fonction (hissée) : aussi lue par le direct seul (vueDirect, directSeul), qui répond avant ce point.
+ function liveMeteo(l){if(typeof meteoLibelle!=='function')return null;const actif=meteoActive(l),m=actif?l.meteo:{};
   return {libelle:meteoLibelle(l),conseil:actif?meteoConseilBase(l,m):null,pluie:m.pluie||0,vent:m.vent||0,chaleur:m.chaleur||0,terrain:m.terrain||null,
-   ventDos:ventSensActif(l)?[l.meteo.sens,1-l.meteo.sens]:null};};
+   ventDos:ventSensActif(l)?[l.meteo.sens,1-l.meteo.sens]:null};}
  // Météo annoncée la veille du prochain match du club (world-career.cjs), même format que `live.meteo` : la
  // rencontre fictive porte les mêmes versions de règles que celle du coup d'envoi. null avant la veille.
  const nextMeteo=()=>{try{const m=typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.meteoAnnoncee==='function'?CDWorldCareer.meteoAnnoncee(S):null;if(!m||!pair||typeof WEATHER_RULES==='undefined')return null;

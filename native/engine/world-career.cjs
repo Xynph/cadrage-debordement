@@ -38,6 +38,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  // Amical du jour ou en direct (reprise.cjs) : la rencontre que joue le moteur de match, hors calendrier officiel.
  const amical=s=>typeof CDReprise!=='undefined'?CDReprise.rencontre(s):null;
  const matchFixture=s=>amical(s)||userFixture(s);
+ // Rencontre de la bulle du direct de sélection (selection-direct.cjs) : seulement dans la copie de S où il se joue.
+ const selectionDirecte=s=>typeof CDSelectionDirect!=='undefined'?CDSelectionDirect.rencontre(s):null;
  const hasClubRole=s=>s.national?.role?.club!==false;
  // Météo annoncée la veille (17/11/2026, docs/meteo-match-20261116.md « Météo connue la veille ») : le ciel, son
  // intensité et le sens du vent du match du club sont fixés dès la veille et gardés dans `worldMode.meteo`, puis
@@ -103,6 +105,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   if(feuilleMode()==='vides'&&sheetErrors().length)repairSheet();
  }
  function matchRoster(s,team){
+  const sel=selectionDirecte(s);if(sel&&(sel.homeId===team.id||sel.awayId===team.id))return team;
   const friendly=amical(s);
   if(!callups(s).length&&!friendly)return team;
   const fixture=friendly&&(friendly.homeId===team.id||friendly.awayId===team.id)?friendly:fixtures(s).find(f=>f.homeId===team.id||f.awayId===team.id);
@@ -705,12 +708,13 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   if(feuille!==undefined){setupManager();reglerFeuille(feuille);}
   feuilleDepart(true);refreshMarket();setupManager();careerSetup();worldSetup();save();view='dashboard';entryScreen='game';
  }
- function context(pair,direct=false){const a=direct?amical(S):null;if(a&&a.homeId===pair[0]&&a.awayId===pair[1])return copy(a);const f=fixtures(S).find(f=>f.homeId===pair[0]&&f.awayId===pair[1]);check(!!f,'rencontre hors calendrier.');return copy(f);}
+ function context(pair,direct=false){const sel=selectionDirecte(S);if(sel&&sel.homeId===pair[0]&&sel.awayId===pair[1])return copy(sel);const a=direct?amical(S):null;if(a&&a.homeId===pair[0]&&a.awayId===pair[1])return copy(a);const f=fixtures(S).find(f=>f.homeId===pair[0]&&f.awayId===pair[1]);check(!!f,'rencontre hors calendrier.');return copy(f);}
  function createClubMatch(create,fixture,pair,legacy,automated,preparation){
   const coachClub=S.club,anchor=automated&&!hasClubRole(S)&&pair.includes(coachClub);
   const released=releasedIds(S,fixture.date);
   const filtered=pair.map(id=>S.clubs[id]).filter(team=>team.players.some(p=>released.has(p.id)));
-  if(legacy||!anchor&&!filtered.length)return create(pair,legacy,automated,preparation);
+  // Rencontre de sélection (bulle) : les joueurs libérés pour la sélection sont justement ceux de la feuille.
+  if(legacy||fixture.competitionId==='selection'||!anchor&&!filtered.length)return create(pair,legacy,automated,preparation);
   const rosters=filtered.map(team=>[team,team.players]);
   try{
    for(const [team,roster] of rosters)team.players=roster.filter(p=>!released.has(p.id));
@@ -1137,7 +1141,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    // (une ligne de journal écrite avant le lot se rejoue avec l'ancien renvoi).
    if(fixture.renvoiScoreVersion===1&&typeof versionRenvoiScoreCreation!=='undefined'&&versionRenvoiScoreCreation===1)match.renvoiScoreVersion=1;
    // Le direct peut être clôturé un autre jour, après un changement de disponibilité.
-   if(!automated&&!legacy&&fixture.competitionId!=='amical')match.suspensionCredits=suspensionCredits(S,fixture);
+   if(!automated&&!legacy&&fixture.competitionId!=='amical'&&fixture.competitionId!=='selection')match.suspensionCredits=suspensionCredits(S,fixture);
    // Relâchement du favori (dist/tactical-plans.js) : tiré à la création, avant que la rencontre connaisse son
    // calendrier ; la clé n'avait pas l'identifiant du match (même tirage pour toutes les affiches d'une paire et d'une
    // journée, différent de celui du résultat rapide). On le retire une fois la rencontre rattachée à son match.

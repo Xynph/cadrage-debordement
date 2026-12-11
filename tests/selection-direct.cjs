@@ -93,7 +93,8 @@ test('Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture
     assert.deepEqual(reel(jeu), avant, 'aucun effet sur les vrais joueurs avant la clôture');
     const refusJour = jeu.brut('advance_day', { fromDate: JOUR });
     assert.equal(refusJour.ok, false, 'pas de jour suivant pendant le direct');
-    while (!model.live.finished) model = jeu.call('tick', { steps: 60 });
+    // Pause du direct (mi-temps, essai, carton) : reprise comme à l'écran.
+    while (!model.live.finished) model = model.live.paused ? jeu.call('pause', { paused: false }) : jeu.call('tick', { steps: 60 });
     model = jeu.regler(skipMatchTalk(jeu.call('finish_round'), jeu.call));
     assert.ok(!model.live);
     const r = lire(jeu, `S.national.career.results[2026][${JSON.stringify(FIXTURE)}]`);
