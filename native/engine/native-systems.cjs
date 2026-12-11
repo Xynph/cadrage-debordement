@@ -252,4 +252,6 @@ const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands
 if(new Set(commandesPrets).size!==commandesPrets.length)throw Error('Commandes natives de domaine en double.');
 // Liste européenne validée par le manager (native/engine/liste-europe.cjs).
 domains.listeEurope=require('./liste-europe.cjs');
-module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands]),bootstrap};
+// « Même chose que la semaine dernière » : feuille et entraînement de la semaine passée repris en un clic (native/engine/meme-semaine.cjs).
+domains.memeSemaine=require('./meme-semaine.cjs');
+module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands]),bootstrap};

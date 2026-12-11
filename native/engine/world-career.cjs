@@ -833,6 +833,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   check(active(S)&&S.round<WEEKS&&!(S.live&&!S.live.finished),'semaine indisponible.');
   // Quotas JIFF/EQP (jiff.cjs) : feuilles de la semaine comptées ici, aussi en calendrier journalier.
   if(typeof CDJiff!=='undefined'&&CDJiff&&typeof CDJiff.beforeWeek==='function')withMatchSuspensions(S,fixtures(S),()=>CDJiff.beforeWeek(S));
+  // Ce que le manager avait réglé cette semaine, pour « Même chose que la semaine dernière » (meme-semaine.cjs).
+  if(typeof nativeSystems!=='undefined')nativeSystems.domain('memeSemaine')?.retenir();
   trainWeek();
   // Le dimanche, la séance fournit l'état du coup d'envoi avant les convocations du lundi.
   afterTraining?.();
