@@ -115,7 +115,7 @@ func _statut_feuille(etat: Dictionary) -> Control:
 	suite.append("%d / %d" % [etat.remplis, etat.total])
 	if etat.moyenne >= 0: suite.append("condition moyenne %d %%" % roundi(etat.moyenne))
 	# Toute la ligne est un seul lien (symbole, mot et détail) vers la Composition.
-	var lien := _bouton_lien("%s  %s" % [etat.mot, " · ".join(suite)], func(): _aller("Composition"), "MatchOpenSheetStatus", 15)
+	var lien := _bouton_lien("%s  %s" % [etat.mot, " · ".join(suite)], func(): _aller_composition(), "MatchOpenSheetStatus", 15)
 	_icone_dans_lien(lien, C.icon_texture("warning" if alerte else "check", Charte.D if etat.incomplete else Charte.N if alerte else Charte.V), 16)
 	lien.tooltip_text = "Ouvrir la composition"
 	lien.accessibility_name = "%s, %s. Ouvrir la composition" % [etat.mot, " · ".join(suite)]
@@ -244,7 +244,7 @@ func _lancer() -> void:
 		_on_kickoff()
 		return
 	if app.waiting or (_play != null and _play.disabled): return
-	if Present.reduced_bench_number(app.model) != 0 or not Espoir.offer(app.model).is_empty():
+	if not Amicaux.selection(app.model.get("next")) and Present.reduced_bench_number(app.model) != 0 or not Espoir.offer(app.model).is_empty():
 		ouvrir_page("delegation")
 		return
 	Confirmation.ouvrir(app)

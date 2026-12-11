@@ -348,6 +348,8 @@ func _club_adverse() -> int:
 	var live := _live()
 	var teams: Array = live.get("teams", [])
 	var eux := 1 - _camp_stats(live)
+	# Sélection : l'adversaire est une nation (identifiant de rencontre, pas un club) : aucune fiche de club.
+	if teams.size() >= 2 and teams[eux] is Dictionary and not str(teams[eux].get("nation", "")).is_empty(): return -1
 	return int(float(str(teams[eux].get("id", -1)))) if teams.size() >= 2 and teams[eux] is Dictionary else -1
 
 ## Fiche du club adverse (lecture seule, la même que l'avant-match) : mini-fiches et qualités d'avant-match.

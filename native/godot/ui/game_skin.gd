@@ -190,6 +190,8 @@ static func club_abbr(club: Dictionary) -> String:
 ## `seuil_initiales` : corps (px) sous lequel les initiales sont masquées (11 par défaut ; plus bas pour les écrans de transfert).
 static func crest(club: Dictionary, width: int = 56, seuil_initiales: float = 11.0) -> Control:
 	var c := identity(club)
+	# Nation (match de la sélection joué avec les écrans du club) : son drapeau à la place de l'écusson.
+	if not str(c.get("flagCode", "")).is_empty(): return load("res://ui/international_view.gd").nation_badge(c, width)
 	# Club créé (clé `blason`, absente des clubs existants) : blason dessiné par ui/blason.gd, avant tout pack.
 	if c.get("blason") is Dictionary: return Blason.controle(c.blason, width)
 	var provided := _pack_texture(str(c.get("logoPath", club.get("logoPath", "")))) != null

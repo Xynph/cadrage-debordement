@@ -97,6 +97,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	if not response_ok and not m.queued_action.is_empty(): m.set_meta(ROLE_QUEUE_REFUSAL, true)
 	# Décision suivante déjà en file et déjà affichée : elle reste affichée jusqu'à sa propre réponse.
 	if response_ok and m.queued_action.get("optimistic") is Array: m.model = Optimistic.apply(m.model, m.queued_action.optimistic)
+	FeuilleMatch.accorder(m.model)
 	if m.model.get("meta", {}).has("seasonStartYear"): SeasonLabel.start_year = int(m.model.meta.seasonStartYear)
 	# Écrans de transfert : l'affaire change d'étape, la page suit (rien ne s'affiche ici, le rendu qui suit la lit).
 	if response_ok and (received_command.begins_with("affaire_") or received_command in ["transfer_budget_extension", "sale_answer"]): load("res://ui/immersive08/transfert_kit.gd").apres_reponse(m, received_command, response_ok)

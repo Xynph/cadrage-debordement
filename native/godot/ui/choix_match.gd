@@ -32,6 +32,9 @@ static func choisir(app: Control, qui_mene: String) -> void:
 
 ## Présélection de la carrière : « moi » tant que rien n'est réglé.
 static func defaut(app: Control) -> String:
+	# Match de la sélection : « Je dirige » présélectionné (la présélection des Responsabilités vaut pour le club).
+	var next: Variant = app.model.get("next")
+	if next is Dictionary and str(next.get("competitionId", "")) == "selection": return "moi"
 	return "staff" if str(_memoire(app).defauts.get(_carriere(app.model), "")) == "staff" else "moi"
 
 ## Nouvelle présélection : elle vaut aussi pour la rencontre qui attend.

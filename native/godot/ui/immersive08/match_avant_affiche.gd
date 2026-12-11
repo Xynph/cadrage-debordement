@@ -130,10 +130,11 @@ func _affiche(model: Dictionary, next: Dictionary, data: Dictionary, nous: int) 
 	haut.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	haut.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	haut.clip_text = true
-	if Amicaux.est(next):
+	if Amicaux.hors_championnat(next):
 		haut.clip_text = false
 		haut.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-		pile.add_child(CompetitionTag.rangee(haut, "amical", model, "MatchFixtureCompetition", M(26)))
+		var competition := str(next.get("international", {}).get("competitionId", "")) if Amicaux.selection(next) else "amical"
+		pile.add_child(CompetitionTag.rangee(haut, competition, model, "MatchFixtureCompetition", M(26)))
 	else: pile.add_child(haut)
 	var clubs := [next.get("home", {}), next.get("away", {})]
 	var couleurs: Array[Color] = []
@@ -165,7 +166,7 @@ func _affiche(model: Dictionary, next: Dictionary, data: Dictionary, nous: int) 
 		plaques.append(plaque)
 		colonne.add_child(plaque)
 		var detail_forme: Array = data.get("formeMatchs", [[], []])
-		colonne.add_child(_classement(clubs[side], side, forme[side] if forme.size() > side and forme[side] is Array else [], detail_forme[side] if detail_forme.size() > side and detail_forme[side] is Array else [], not Amicaux.est(next)))
+		colonne.add_child(_classement(clubs[side], side, forme[side] if forme.size() > side and forme[side] is Array else [], detail_forme[side] if detail_forme.size() > side and detail_forme[side] is Array else [], not Amicaux.hors_championnat(next)))
 	rangee.add_child(colonnes[0])
 	rangee.add_child(_centre(next, data, nous))
 	rangee.add_child(colonnes[1])

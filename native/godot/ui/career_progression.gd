@@ -25,6 +25,11 @@ static func tooltip_for(nom: String) -> String:
 static func daily(meta: Dictionary, fixture: Variant, route: String) -> Dictionary:
 	var cadence: Dictionary = meta.get("calendarCadence", {})
 	var jour_match := fixture is Dictionary and kickoff_allowed(meta)
+	# Match de la sélection (double poste) : sa feuille dans Sélections, puis directement l'avant-match.
+	if jour_match and Amicaux.selection(fixture):
+		if FeuilleMatch.incomplete(meta):
+			return {"entity": {"kind": "menu", "route": "Sélections", "section": "sheet"}, "nom": "COMPOSITION", "label": label_for("COMPOSITION"), "short": "Continuer", "tooltip": FeuilleMatch.infobulle(meta)}
+		return {"route": "Match", "nom": "AVANT-MATCH", "label": label_for("AVANT-MATCH"), "short": "Continuer"}
 	if jour_match and FeuilleMatch.incomplete(meta):
 		return {"route": "Composition", "nom": "COMPOSITION", "label": label_for("COMPOSITION"), "short": "Continuer", "tooltip": FeuilleMatch.infobulle(meta)}
 	if cadence.is_empty(): return {}

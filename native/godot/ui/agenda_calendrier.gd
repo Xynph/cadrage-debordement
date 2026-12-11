@@ -904,11 +904,10 @@ static func nation(app: Control) -> Control:
 		ajouts.append(feuille)
 	elif not iv.current_fixture(app.model).is_empty():
 		# Rencontre du jour sans feuille à préparer : on la joue d'ici, comme sur l'ancienne page.
-		var jouer := Visuel._pilule("Jouer", Charte.GAIN, func(): iv.play_current(app), "NationalPlayMatch", "ball", 19)
+		var jouer := Visuel._pilule("Jouer", Charte.GAIN, func(): iv.ouvrir_avant_match(app), "NationalPlayMatch", "ball", 19)
 		jouer.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
-		var international: Dictionary = app.model.get("international", {})
-		jouer.disabled = bool(app.waiting) or iv.Sheet.incomplete(international)
-		if iv.Sheet.incomplete(international): jouer.tooltip_text = iv.Sheet.compteur(international)
+		jouer.disabled = not iv.jouer_permis(app)
+		jouer.tooltip_text = iv.jouer_infobulle(app)
 		ajouts.append(jouer)
 	var page: Control = _page_a(app, lignes, ajouts)
 	Visuel.marquer(page)

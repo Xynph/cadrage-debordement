@@ -196,9 +196,9 @@ static func entete(relais: Control, page: Control, rappels: Dictionary) -> void:
 	var jour: Variant = inter.get("currentManagedFixture")
 	var jouer: Button = null
 	if jour is Dictionary:
-		jouer = Entete.bouton(page, droite, "Jouer", "ball", func(): vue.play_current(app), "NationalPlayMatch", true)
-		jouer.disabled = app.waiting or Sheet.incomplete(inter)
-		if Sheet.incomplete(inter): jouer.tooltip_text = Sheet.compteur(inter)
+		jouer = Entete.bouton(page, droite, "Jouer", "ball", func(): vue.ouvrir_avant_match(app), "NationalPlayMatch", true)
+		jouer.disabled = not vue.jouer_permis(app)
+		jouer.tooltip_text = vue.jouer_infobulle(app)
 		droite -= jouer.size.x / C.density + 16
 	var suggestion: Variant = inter.get("sheet")
 	var staff := Entete.bouton(page, droite, "Proposition du staff", "people", func():

@@ -8,7 +8,7 @@ func _adversaire(model: Dictionary, next: Dictionary, data: Dictionary, nous: in
 	var plan: Dictionary = data.get("planAdverse") if data.get("planAdverse") is Dictionary else {}
 	var eux: Dictionary = next.get("away", {}) if nous == 0 else next.get("home", {})
 	var legende := ""
-	if not Amicaux.est(next) and Present.standings_open(eux): legende = "%s · %s pts" % [Present.rank_ordinal(eux), G.n(eux.get("points", 0))]
+	if not Amicaux.hors_championnat(next) and Present.standings_open(eux): legende = "%s · %s pts" % [Present.rank_ordinal(eux), G.n(eux.get("points", 0))]
 	var column := _tuile("TuileJoueurs", "L’adversaire", legende)
 	if not plan.is_empty(): _plan_adverse(column, plan)
 	else:

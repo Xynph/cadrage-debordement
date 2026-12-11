@@ -34,10 +34,26 @@ static func liste(app: Control, historique_staff: bool) -> OptionButton:
 	Kit.styler_liste(choix)
 	return choix
 
+## Feuille du jour : celle du club, ou, le jour du match de la sélection joué avec les écrans du club (meta.selectionDirect),
+## celle de la sélection que le moteur recopie dans la cadence (international.feuille : mode, compte, complete).
+static func statut(meta: Dictionary) -> Variant:
+	if meta.get("selectionDirect") is Dictionary:
+		var cadence: Variant = meta.get("calendarCadence")
+		return cadence.get("feuille") if cadence is Dictionary else null
+	return meta.get("feuille")
+
+## Contrat moteur ↔ écrans (11/12/2026) : le jour du match de la sélection, la feuille de la cadence est celle de la
+## sélection. Le moteur y laisse encore celle du club : on y recopie international.feuille à la réception du modèle.
+static func accorder(model: Dictionary) -> void:
+	var meta: Variant = model.get("meta")
+	if not meta is Dictionary or not meta.get("selectionDirect") is Dictionary: return
+	var feuille: Variant = model.get("international", {}).get("feuille") if model.get("international") is Dictionary else null
+	if feuille is Dictionary and meta.get("calendarCadence") is Dictionary: meta.calendarCadence.feuille = feuille.duplicate()
+
 static func incomplete(meta: Dictionary) -> bool:
-	var statut: Variant = meta.get("feuille")
-	return statut is Dictionary and statut.get("complete", true) == false
+	var feuille: Variant = statut(meta)
+	return feuille is Dictionary and feuille.get("complete", true) == false
 
 static func infobulle(meta: Dictionary) -> String:
-	var statut: Dictionary = meta.feuille
-	return "Feuille %d/%d" % [int(statut.compte), int(statut.requis)]
+	var feuille: Dictionary = statut(meta)
+	return "Feuille %d/%d" % [int(feuille.get("compte", 0)), int(feuille.get("requis", 23))]

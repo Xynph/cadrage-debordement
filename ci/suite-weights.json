@@ -1071,6 +1071,7 @@
       "tests/godot-feuille-continuer.cjs": 70,
       "tests/godot-feuille-fm.cjs": 104,
       "tests/godot-feuille-selection.cjs": 44,
+      "tests/godot-selection-direct.cjs": 420,
       "tests/godot-fiche-club-identite.cjs": 58,
       "tests/godot-fiches-limites.cjs": 97,
       "tests/godot-finance-titre-affiche.cjs": 2,

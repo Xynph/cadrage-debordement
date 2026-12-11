@@ -114,7 +114,7 @@ func _feuille(model: Dictionary, etat: Dictionary) -> Control:
 	groupe.tooltip_text = "Ouvrir l'effectif : blessures, fatigue, forme"
 	column.add_child(groupe)
 	_pousse(column)
-	var liens_feuille: Array = [["Vérifier la feuille →", func(): _aller("Composition"), "MatchOpenSheet", "Ouvrir la composition"]]
+	var liens_feuille: Array = [["Vérifier la feuille →", func(): _aller_composition(), "MatchOpenSheet", "Ouvrir la composition"]]
 	# Tests physiques des joueurs revenus de blessure (idée FM27 n° 36) : sous-page de l'avant-match.
 	var lien_tests: Array = Tests.lien(self, model)
 	if not lien_tests.is_empty(): liens_feuille.append(lien_tests)

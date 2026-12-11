@@ -630,7 +630,7 @@ func _intitule(parent: Node, x: float, baseline: float, valeur: String, taille: 
 
 ## « 2e · 4 pts » ; vide tant que le classement n'est pas ouvert, et le jour d'un amical.
 func _classement_court(club: Dictionary) -> String:
-	if Amicaux.est(app.model.get("next")) or club.is_empty() or not P.standings_open(club) or P.rank_ordinal(club) == "—" or not _nombre(club.get("points")): return ""
+	if Amicaux.hors_championnat(app.model.get("next")) or club.is_empty() or not P.standings_open(club) or P.rank_ordinal(club) == "—" or not _nombre(club.get("points")): return ""
 	return "%s · %d pt%s" % [P.rank_ordinal(club), int(club.points), "s" if absi(int(club.points)) > 1 else ""]
 
 func _position_courte() -> String:

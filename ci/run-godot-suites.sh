@@ -164,6 +164,8 @@ declare -A suite_limits=(
   [tests/godot-joker-medical.cjs]=900
   [tests/godot-amicaux-choix.cjs]=900
   [tests/godot-amicaux-direct.cjs]=1200
+  # Sélection en direct (11/12/2026) : jour double côté Node (~70 s), puis deux passages Godot (direct, puis staff).
+  [tests/godot-selection-direct.cjs]=1800
   [tests/godot-phases.cjs]=600
 )
 # Suites INFORMATIVES : exécutées et journalisées, mais un échec n'empêche pas le job (avertissement + ligne

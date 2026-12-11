@@ -219,6 +219,7 @@ func composer() -> bool:
 	app._navigate("Bureau")
 	await settle(10)
 	await degager()
+	print("DIAG feuille=", app.model.international.get("feuille"), " cadence=", app.model.meta.calendarCadence.get("feuille"), " direct=", app.model.meta.get("selectionDirect"), " role=", app.model.international.get("role"))
 	check(app.primary_text() == "COMPOSITION  →", "Feuille vide : « Continuer » nomme la composition (%s)" % app.primary_text())
 	await cliquer_noeud(app.primary_button, "Bouton principal")
 	await settle(10)
