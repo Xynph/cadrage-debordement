@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { legacySuites } = require('./legacy-modes.cjs');
-const { SHARD_COUNT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, MOBILITE_PREPARATION_S } = require('./ci-jobs.cjs');
+const { SHARD_COUNT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, MOBILITE_PREPARATION_S, SUITES_DOUBLES } = require('./ci-jobs.cjs');
 
 const PROFILE = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights.json'), 'utf8'));
 // Mesures locales du 03/12/2026, utilisées pour équilibrer les lots. Le profil
@@ -197,7 +197,17 @@ function planJs(suites, count) {
     initial[target] += g.charge;
     fixes[target].push(...g.files);
   }
-  const plan = autres.length ? planShards(autres, WEIGHTS_SECONDS, count, DEFAULT_WEIGHT, initial) : fixes.map(() => []);
+  // Suites doubles (ci/ci-jobs.cjs) : placées d'avance et comptées deux fois, pour les deux cœurs qu'elles occupent. Leur
+  // lot ne se complète donc qu'à la fin du glouton, avec de petites suites dont la limite est large devant leur durée.
+  const doubles = SUITES_DOUBLES.filter(x => autres.includes(x));
+  for (const file of doubles) {
+    let target = 0;
+    for (let i = 1; i < count; i++) if (initial[i] < initial[target]) target = i;
+    initial[target] += PHYSICAL_CORES * planLoads([[file]])[0];
+    fixes[target].push(file);
+  }
+  const reste = autres.filter(f => !doubles.includes(f));
+  const plan = reste.length ? planShards(reste, WEIGHTS_SECONDS, count, DEFAULT_WEIGHT, initial) : fixes.map(() => []);
   return plan.map((g, i) => [...g, ...fixes[i]].sort(lexical));
 }
 // Suites d'un shard pour une couverture donnée. « godot » : suites SDK, poids godot.

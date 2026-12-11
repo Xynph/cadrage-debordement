@@ -5,7 +5,7 @@
 const assert = require('node:assert/strict');
 const { allTestFiles, testFilesOnDisk, legacyTestFiles, planShards, planLoads, WEIGHTS_SECONDS, godotTestFiles, GODOT_WEIGHTS_SECONDS,
   GODOT_DEFAULT_WEIGHT, suitesForShard, simulateShard, MEMORY, isExclusive, canStart } = require('../ci/shard-tests.cjs');
-const { SHARD_COUNT, SHARD_PARALLEL, GODOT_SHARD_COUNT } = require('../ci/ci-jobs.cjs');
+const { SHARD_COUNT, SHARD_PARALLEL, GODOT_SHARD_COUNT, SUITES_DOUBLES } = require('../ci/ci-jobs.cjs');
 const PROFILE = require('./fixtures/ci/profile-runs-20261128.json');
 const LEGACY = require('./fixtures/ci/weights-5-shards-20261111.json');
 const weights = require('../ci/suite-weights.json');
@@ -114,6 +114,27 @@ assert.ok(isExclusive('tests/world-worker-season.cjs'), 'saison exclusive');
 const loads = planLoads(current);
 assert.ok(Math.max(...loads) - Math.min(...loads) <= 5, 'Déséquilibre : ' + loads.join('/'));
 assert.ok(Math.max(...Object.values(WEIGHTS_SECONDS)) <= Math.max(...loads));
+
+// Plan réel des lots (11/12/2026) : un rechargement du budget joue deux carrières en parallèle pendant 35 à 75 min et
+// occupe les deux cœurs. Compté pour une suite, il laissait son lot rempli comme les autres : à trois processus sur deux
+// cœurs, recherche-ciblee passait de 152 s à plus de 250 s et sa limite de 426 s sautait sur un runner lent
+// (main 2c490ece1 et 06af1fe14).
+{
+  assert.ok(SUITES_DOUBLES.length > 0);
+  for (const f of SUITES_DOUBLES) assert.ok(files.includes(f), 'Suite double absente de tests/ : ' + f);
+  const plan = Array.from({ length: SHARD_COUNT }, (_, i) => suitesForShard(i + 1, 'full'));
+  assert.deepEqual(plan.flat().sort(), files, 'Plan réel : chaque suite exactement une fois');
+  const doubles = group => group.filter(f => SUITES_DOUBLES.includes(f));
+  // Charge en cœurs : une suite double compte une seconde fois. Son lot ne dépasse pas les autres.
+  const charges = planLoads(plan).map((load, i) => load + planLoads([doubles(plan[i])])[0]);
+  const autres = Math.max(...charges.filter((_, i) => !doubles(plan[i]).length));
+  plan.forEach((group, i) => {
+    if (!doubles(group).length) return;
+    assert.ok(charges[i] <= autres + 5, 'Lot ' + (i + 1) + ' surchargé par ' + doubles(group) + ' : ' + charges[i] + ' pour ' + autres);
+    for (const f of ['tests/match-cris-joueur.cjs', 'tests/recherche-ciblee.cjs'])
+      assert.ok(!group.includes(f), f + ' à côté de ' + doubles(group));
+  });
+}
 
 // Jobs Godot : suites qui lisent CD_GODOT_EXE ou CD_GODOT_EXECUTABLE, réparties sans perte.
 const godot = godotTestFiles(files);
