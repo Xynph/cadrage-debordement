@@ -171,10 +171,18 @@ static func jouer_permis(app: Control) -> bool:
 	if app.waiting or Sheet.incomplete(international_de(app.model)): return false
 	return nation_only(app.model) or Amicaux.selection(app.model.get("next"))
 
-## Info-bulle de « Jouer » inactif : le compteur de la feuille ; rien tant que le club n'a pas joué (jour double).
-static func jouer_infobulle(app: Control) -> String:
-	if not nation_only(app.model) and not Amicaux.selection(app.model.get("next")): return ""
-	return Sheet.compteur(international_de(app.model)) if Sheet.incomplete(international_de(app.model)) else ""
+## Motif de « Jouer » grisé, en un mot écrit sur le bouton (jamais de bulle) :
+## « Club » tant que le club n'a pas joué (jour double : le motif qu'on ne règle pas ici passe en premier), « Feuille » tant
+## qu'elle est incomplète. Vide si « Jouer » est actif ou en attente du moteur.
+static func jouer_motif(app: Control) -> String:
+	if app.waiting: return ""
+	if not nation_only(app.model) and not Amicaux.selection(app.model.get("next")): return "Club"
+	return "Feuille" if Sheet.incomplete(international_de(app.model)) else ""
+
+## Texte du bouton : « Jouer », suivi du motif quand il est grisé.
+static func jouer_texte(app: Control, base := "Jouer") -> String:
+	var motif := jouer_motif(app)
+	return base if motif.is_empty() else base + " · " + motif
 
 static func international_de(model: Dictionary) -> Dictionary:
 	var valeur: Variant = model.get("international")
@@ -221,10 +229,9 @@ static func _fixture_name(fixture: Dictionary, names: Dictionary) -> String:
 static func _add_play_button(app: Control, parent: Control, international: Dictionary, names: Dictionary) -> void:
 	var fixture := current_fixture(app.model)
 	if not fixture.is_empty():
-		var play := G.button("Jouer · " + _fixture_name(fixture, names), ouvrir_avant_match.bind(app), true)
+		var play := G.button(jouer_texte(app, "Jouer · " + _fixture_name(fixture, names)), ouvrir_avant_match.bind(app), true)
 		play.name = "NationalPlayMatch"
 		play.disabled = not jouer_permis(app)
-		play.tooltip_text = jouer_infobulle(app)
 		parent.add_child(play)
 	elif international.get("nextManagedFixture") is Dictionary:
 		var next: Dictionary = international.nextManagedFixture

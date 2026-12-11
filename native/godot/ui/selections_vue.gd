@@ -14,7 +14,7 @@ const Groupes = preload("res://ui/selections_groupes.gd")
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const MOIS_LONGS := ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
 ## Colonnes de la liste : clé de tri, titre, poids de largeur.
-const COLONNES := [["rang", "N°", 1.0], ["nation", "SÉLECTION", 2.8], ["competition", "COMPÉTITION", 2.9], ["fenetre", "FENÊTRE", 1.65], ["retour", "RETOUR", 1.25], ["match", "PROCHAIN MATCH", 3.45], ["joueurs", "JOUEURS", 1.5]]
+const COLONNES := [["rang", "N°", 1.0], ["nation", "SÉLECTION", 2.8], ["competition", "COMPÉTITION", 3.4], ["fenetre", "FENÊTRE", 1.65], ["retour", "RETOUR", 1.25], ["match", "PROCHAIN MATCH", 3.45], ["joueurs", "JOUEURS", 1.2]]
 
 static func _iv() -> GDScript: return load("res://ui/international_view.gd")
 
@@ -511,7 +511,7 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	C.fill(titre)
 	tete.add_child(titre)
 	tete.add_child(_pastille("Aujourd'hui · %s" % _jour_mois(today), Charte.DORE, "flag", 18))
-	var gauche := C.px(300)
+	var gauche := C.px(330)
 	# « +N » : lignes masquées faute de place ; un clic ouvre la petite fenêtre avec toutes les lignes (même principe que
 	# DispoFrisePlus). Le texte et la visibilité sont mis à jour par la colonne ajustée.
 	var plus_lignes: Button = load("res://ui/selections_visuel.gd")._pilule("+1", Charte.DORE, func(): _fenetre_lignes_frise(app, bandes), "InternationalFrisePlus", "calendar", 16)
@@ -618,9 +618,13 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 		etiquette.text = str(b.libelle)
 		etiquette.clip_text = true
 		etiquette.icon = C.icon_texture("trophy", b.couleur)
-		etiquette.add_theme_constant_override("icon_max_width", C.px(20))
+		etiquette.add_theme_constant_override("icon_max_width", C.px(16))
 		etiquette.add_theme_font_override("font", C.BOLD)
-		etiquette.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+		# Le nom entier d'abord : la police rétrécit (jusqu'à 11 px) plutôt que de couper « Championnat des Hémisphères ».
+		var corps_nom := maxi(12, C.px(20))
+		var place_nom := float(gauche) - float(C.px(16)) - float(C.px(14))
+		while corps_nom > 11 and C.BOLD.get_string_size(str(b.libelle), HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom: corps_nom -= 1
+		etiquette.add_theme_font_size_override("font_size", corps_nom)
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: etiquette.add_theme_color_override(etat, b.couleur)
 		etiquette.custom_minimum_size = Vector2(gauche, hauteur)
 		etiquette.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

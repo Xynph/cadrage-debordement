@@ -280,6 +280,66 @@ func composition() -> void:
 	print("DEFAUTS_1280 Encart première ligne : %d textes, %d chevauchements" % [boites.size(), chevauchements.size()])
 	await capture("composition", func(): app._navigate("Composition"))
 
+# --- Staff, tableau « Tout le staff » (11/12/2026) --------------------------------------------------------------------
+
+## Texte visible dont le cadre dépasse celui d'un parent qui découpe son contenu (lien « Retraite » rogné), ou dont le
+## texte est plus large que sa boîte (fonction coupée).
+func coupes_staff(racine: Node) -> Array[String]:
+	var sortie_liste: Array[String] = []
+	for n: Node in racine.find_children("*", "Control", true, false):
+		if not (n is Label or n is Button) or not visible(n) or str(n.text).strip_edges().is_empty(): continue
+		var c := n as Control
+		var r := c.get_global_rect()
+		if r.size.x < 4.0: continue
+		var texte := str(n.text)
+		var police: Font = c.get_theme_font("font")
+		var corps: int = c.get_theme_font_size("font_size")
+		var voulu := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x * absf(c.get_global_transform().get_scale().x)
+		if (n is Label and (n as Label).clip_text or n is Label and (n as Label).text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING) and voulu > r.size.x + 1.0:
+			sortie_liste.append("%s « %s » coupé" % [c.name, texte.left(30)])
+		var parent := c.get_parent()
+		while parent != null:
+			if parent is Control and ((parent as Control).clip_contents or parent is ScrollContainer):
+				var cadre := (parent as Control).get_global_rect()
+				if r.end.x > cadre.end.x + 1.0 and r.position.x < cadre.end.x:
+					sortie_liste.append("%s « %s » rogné par %s" % [c.name, texte.left(30), parent.name])
+				break
+			parent = parent.get_parent()
+	return sortie_liste
+
+func staff_tout() -> void:
+	app.management_ui["staff_services_vue"] = "tous"
+	app.StaffViews.reading(app).navigation_id = ""
+	app._navigate("Staff")
+	await poser(24)
+	var page: Node = app.root_content
+	var lignes := page.find_children("StaffRenew", "", true, false).size()
+	verifier(lignes >= 3, "Staff 1280 : tableau « Tout le staff » affiché (%d lignes)" % lignes)
+	var coupes := coupes_staff(page)
+	verifier(coupes.is_empty(), "Staff 1280 : rien de coupé ni de rogné dans « Tout le staff » (%d) : %s" % [coupes.size(), " ; ".join(coupes.slice(0, 6))])
+	var fin := page.find_child("StaffRecruitment", true, false) as Control
+	verifier(fin != null and fin.get_global_rect().end.x <= root.size.x - 8.0, "Staff 1280 : « Recrutement → » entier dans la fenêtre")
+	# Deux membres du staff du club ne portent jamais le même visage (même image de la banque).
+	var Regen: Script = load("res://ui/regen_portrait.gd")
+	var vus := {}
+	var doubles: Array[String] = []
+	var membres := 0
+	for equipe: Dictionary in app.model.get("staff", {}).get("teams", []):
+		if int(equipe.get("id", -1)) != int(app.model.club.id): continue
+		for p: Dictionary in equipe.get("members", []):
+			var fiche: Dictionary = p.duplicate(true)
+			fiche["portraitRole"] = "staff"
+			var d: Dictionary = Regen.describe(fiche)
+			var cle := "%s#%s" % [str(d.get("assetPath", "res://art/regen-staff-atlas.png")), str(d.get("assetCell", d.get("cell", 0)))]
+			membres += 1
+			if vus.has(cle): doubles.append("%s = %s" % [str(p.get("name", "")), vus[cle]])
+			else: vus[cle] = str(p.get("name", ""))
+	verifier(membres >= 12 and doubles.is_empty(), "Staff : %d membres, aucun visage en double (%s)" % [membres, ", ".join(doubles)])
+	print("DEFAUTS_1280 Staff : %d lignes, %d coupés" % [lignes, coupes.size()])
+	await capture("staff-tout", func():
+		app.management_ui["staff_services_vue"] = "tous"
+		app._navigate("Staff"))
+
 func _nom(n: Node) -> String:
 	return "%s « %s »" % [n.name, str(n.get("text")).left(24)] if n is Label or n is Button else str(n.name)
 
@@ -326,5 +386,6 @@ func executer() -> void:
 	await fiche(joueur)
 	await fiches_effectif()
 	await composition()
+	await staff_tout()
 	print("DEFAUTS_1280_RAPPORT ", JSON.stringify({"controles": controles, "echecs": echecs}))
 	quit(0 if echecs.is_empty() else 1)

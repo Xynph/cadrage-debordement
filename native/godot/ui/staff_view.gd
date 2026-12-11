@@ -68,10 +68,10 @@ static func _profile(app: Control, parent: Container, person: Dictionary) -> voi
 ## Délégations du staff (adjoint, préparateur) et accès rapides, sous le tableau.
 static func _delegations(app: Control, page: Container) -> void:
 	Career.filet(page)
-	var bloc := Career.rangee(20)
+	var bloc := Career.rangee(10)
 	bloc.name = "StaffDuties"
 	page.add_child(bloc)
-	bloc.add_child(Career.etiquette("Délégations", 150))
+	bloc.add_child(Career.etiquette("Délégations", 120))
 	var decisions: Dictionary = app.model.get("decisions", {})
 	var delegation: Dictionary = decisions.get("delegation", {})
 	var indisponible: bool = not app._live().is_empty() or not decisions.has("delegation") or app.model.meta.get("phase") == "ended"

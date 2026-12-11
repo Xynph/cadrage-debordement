@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const registry=require('./staff-registry.json');
 const worldRegistry=require('./world-staff-registry.json');
 const completion=require('./staff-completion.cjs');
+const portraits=require('./portraits.cjs');
 // Présentation des fonctions : d'anciennes sauvegardes ont recopié des intitulés d'un registre antérieur, propres à une
 // organisation. Leurs données restent intactes (validation et rejeu identiques) ; seul l'affichage est remplacé, partout où
 // le moteur les recopie (fiches, avis, courriers, phrases). Les intitulés d'origine sont reconnus par leur empreinte, jamais
@@ -190,12 +191,31 @@ function project(model){
  const teams=selected?selected.clubs.map(c=>({id:c.id,name:model.meta.catalogue.find(x=>x.id===c.id)?.name||'Club '+c.id,members:c.members.map(p=>/^\s*directeur sportif\s*$/i.test(String(p.roleLabel??p.role??''))?{...p,roleLabel:'Responsable du recrutement'}:{...p})})):[];
  return {...model,staff:{version:registry.version,observedAt:[PACIFIC_ID,JAPAN_ID,NATIONALE_ID,CHAMP_ID].includes(id)?selected.observedAt:registry.observedAt,teams,notice:'Retrouve les membres du staff et leurs fonctions. Les anciens membres restent consultables dans les archives.'}};
 }
+// Deux membres du staff d'un même club ne portent jamais le même visage : la banque d'origine n'a que quatre visages par
+// tranche d'âge, donc les doublons étaient fréquents. Le premier garde son visage ; le suivant passe à la grande banque,
+// puis, au besoin, change d'identifiant d'apparence (affichage seulement : l'identité et les sauvegardes ne bougent pas).
+function cleVisage(p){const d=portraits.describe(p);return d.bankVersion===2?(d.origin==='staff'&&d.cell%10>=4?'B':'A')+d.assetCell:d.origin==='staff'?'A'+d.cell:'P'+d.cell;}
+function dedoublerVisages(members){
+ const vus=new Set();
+ for(const p of members||[]){
+  if(!p||typeof p!=='object')continue;
+  let cle=cleVisage(p);
+  if(vus.has(cle)){
+   const base=p.appearanceId||p.sourcePlayerId||p.id;
+   const age0=Number.isInteger(p.appearanceAge)?p.appearanceAge:Number.isInteger(p.age)?p.age:50;
+   for(let n=0;n<300&&vus.has(cle);n++){p.appearanceBankVersion=2;if(n>0)p.appearanceId=base+':v'+n;const t=Math.floor(n/40);p.appearanceAge=age0+[0,-10,10,-20,20,-30,30][t];cle=cleVisage(p);}
+  }
+  vus.add(cle);
+ }
+}
 function applyCareerPresentation(model){
  const career=model.clubLife?.staffCareer;if(!career?.active)return model;
  const person=p=>{const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=identity.role;if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
  for(const team of model.staff?.teams||[])for(const p of team.members)person(p);
  for(const team of career.teams||[])for(const p of team.members)person(p);
  for(const list of [career.candidates,career.market])for(const p of list||[])person(p);
+ for(const team of model.staff?.teams||[])dedoublerVisages(team.members);
+ for(const team of career.teams||[])dedoublerVisages(team.members);
  return model;
 }
-module.exports={project,applyCareerPresentation,presentateur,TEXTES_ENREGISTRES,anterieurs:ANTERIEURS,signature,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};
+module.exports={project,applyCareerPresentation,dedoublerVisages,cleVisage,presentateur,TEXTES_ENREGISTRES,anterieurs:ANTERIEURS,signature,ids,registry,worldIds,worldRegistry,isWorld,forDatabase};

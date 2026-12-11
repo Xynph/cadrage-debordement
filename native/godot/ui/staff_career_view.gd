@@ -13,7 +13,7 @@ const Charte = preload("res://ui/charte.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PAGE_SIZE := 20
 ## Colonnes du tableau (unités du gabarit) : libellé, largeur, aligné à droite.
-const COLONNES := [["Rôle", 330.0, false], ["Nom", 310.0, false], ["Âge", 64.0, true], ["Niveau", 84.0, true], ["Contrat", 200.0, true], ["€ / sem.", 130.0, true]]
+const COLONNES := [["Rôle", 350.0, false], ["Nom", 260.0, false], ["Âge", 56.0, true], ["Niveau", 72.0, true], ["Contrat", 170.0, true], ["€ / sem.", 130.0, true]]
 ## Ligne de tableau : 35 unités ≈ 26 px à 1920 (densité FM, choix de Léo du 20/11/2026).
 const LIGNE := 35.0
 const RAYON_LIGNE := Charte.RAYON_PETIT
@@ -251,7 +251,7 @@ static func build(app: Control, parent: Container, data: Dictionary) -> void:
 	search.placeholder_text = "Nom ou rôle…"
 	search.text = str(reading.get("search", ""))
 	styler_champ(search)
-	search.custom_minimum_size.x = C.px(340)
+	search.custom_minimum_size.x = C.px(260)
 	outils.add_child(search)
 	var count := texte("", 17, Charte.IVOIRE_2, 0.0, true)
 	count.name = "StaffCount"
