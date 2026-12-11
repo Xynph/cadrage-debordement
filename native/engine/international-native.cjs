@@ -641,8 +641,13 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   }
   ctx.nativeSelectionFeuilles = directFeuilles;
   // Après la projection : rencontre du jour, direct de la bulle et cadence (« Continuer » s'arrête, pas de jour suivant).
-  function directProjection(model) {
+  // `international()` : section `international` du modèle, ou sa présentation reprise quand la projection par sections
+  // la reprend (worker.cjs : à ce stade model.international n'en porte que managerReputation et jobs) ; sans lui,
+  // model.international est lu tel quel.
+  function directProjection(model, { international = () => model.international } = {}) {
     const actif = run("typeof CDSelectionDirect!=='undefined'&&CDSelectionDirect.actif()");
+    let intl;
+    const lire = () => intl === undefined ? (intl = international() ?? null) : intl;
     let next = null;
     if (actif) {
       const info = JSON.parse(run('JSON.stringify(CDSelectionDirect.etat())'));
@@ -658,14 +663,15 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       next = directRencontre(jour.fixture, jour.nation, [...[0, 1].map(k => run('S.clubs.length') + k)], run('S.round'));
       model.live = null;
       // Avant-match : les convoqués de la sélection (lignes de international.squad).
-      if (Array.isArray(model.international?.squad)) model.squad = model.international.squad.map(p => ({ ...p }));
+      // Section `international` reprise (sentinelle) : sa présentation mémorisée (sinon l'effectif du club restait).
+      if (Array.isArray(lire()?.squad)) model.squad = lire().squad.map(p => ({ ...p }));
     }
     model.next = next;
     // Résultat du jour « non confirmé » tant que la sélection n'est pas jouée (career_progression.kickoff_allowed).
     const { resultConfirmed, ...cadence } = model.meta.calendarCadence ?? {};
     // Feuille du jour = celle de la sélection (international.feuille : mode, compte, complete).
     model.meta.calendarCadence = { ...cadence, matchReady: true, canAdvance: false, resultConfirmed: false,
-      ...(model.international?.feuille ? { feuille: { ...model.international.feuille } } : {}) };
+      ...(lire()?.feuille ? { feuille: { ...lire().feuille } } : {}) };
     model.meta.selectionDirect = { actif: !!actif, fixtureId: next.international.fixtureId };
   }
   // Clôture : effets recopiés sur les vrais joueurs (bulle), score écrit par career.play (résultat imposé), effets simulés
@@ -693,6 +699,17 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       players: roster(), lineup: mine.lineup, reserves: mine.reserves, imposed: { result, sides: r.sides, compteRendu } });
     write(suivreResultats({...profile,career:played.state,mail:append({...profile,mail:syncMailDates(profile,played.state)},played.mail)},profile.career),
       { dejaJoues: [fixture.id + '/' + fixture.homeId, fixture.id + '/' + fixture.awayId] });
+    // Discipline : celle des matchs de sélection simulés (CDDiscipline.selections : même clé, même compteur d'édition, courrier
+    // pour la sélection dirigée), à partir des cartons réels du direct ; effetsSelections ne la rejoue pas (dejaJoues).
+    // Renforts du vivier (absents de S.clubs) ignorés, comme les figurants de la simulation.
+    const edition = /^(.*?-\d{4})(?:-|$)/.exec(fixture.id)?.[1] || fixture.id;
+    ctx.nativeCartonsSelection = Object.entries(r.cartons || {}).map(([nation, cartons]) => ({
+      cle: 'selection|' + profile.career.seed + '|' + fixture.id + '|' + nation, compteur: edition.slice(0, 60), nation, cartons }));
+    try {
+      run(`(()=>{if(typeof CDDiscipline==='undefined')return;const dirigee=S.national?.role?.nation;
+        for(const g of nativeCartonsSelection)CDDiscipline.appliquer(S,g.cartons,{cle:g.cle,compteur:g.compteur,avertir:()=>!!dirigee&&g.nation===dirigee});
+        if(typeof viderIndisponiblesFeuille==='function')viderIndisponiblesFeuille();})()`);
+    } finally { delete ctx.nativeCartonsSelection; }
     run('CDSelectionDirect.fermer()');
   }
 

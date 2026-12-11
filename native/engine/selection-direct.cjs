@@ -51,6 +51,9 @@ function fabrique() {
     etat.reserves = d.sides[mien].reserves.slice(0, 8);
     etat.live = null;
     if (etat.worldMode) delete etat.worldMode.resultConfirmed;
+    // Aucune causerie pour la sélection : la scène du match du club (jour double officiel, son direct fini reste dans S
+    // jusqu'à la fin de semaine) ne suit pas la bulle (match-talks.cjs comparerait son contexte au direct de la sélection).
+    if (etat.contextualMatch) etat.contextualMatch.current = null;
     const reel = S;
     S = etat;
     try {
@@ -135,6 +138,9 @@ function fabrique() {
           .filter(id => id && !lineup.includes(id)).slice(0, 8);
         sides[info.sides[side].nation] = { lineup, reserves, playedIds: [...lineup, ...entres.filter(id => reserves.includes(id))] };
       });
+      // Cartons réels du direct, par sélection (suspensions.cjs, lire) : discipline appliquée à la clôture sur S réel.
+      const cartons = {};
+      l.pair.forEach((ci, side) => { cartons[info.sides[side].nation] = typeof CDDiscipline !== 'undefined' ? CDDiscipline.lire({ sheets: [l.sheets[side]] }) : []; });
       // Effets d'un vrai match dans la bulle (blessures, commotion, fatigue, minutes) ; les matchs de club ne comptent pas.
       const joueurs = l.pair.flatMap(ci => S.clubs[ci].players).filter(p => !p.renfortSelection);
       const matchs = joueurs.map(p => [p, p.dev ? p.dev.appearances : undefined]);
@@ -142,7 +148,7 @@ function fabrique() {
       for (const [p, n] of matchs) if (p.dev && n !== undefined) p.dev.appearances = n;
       const homme = notes && notes.hommeDuMatch != null ? nom(notes.hommeDuMatch) : null;
       return { fixtureId: info.fixture.fixtureId, score: l.score.slice(), tries: l.tries.slice(), nations: info.sides.map(s => s.nation),
-        noms: info.sides.map(s => s.name), sides, essais, homme, joueurs: copie(joueurs) };
+        noms: info.sides.map(s => s.name), sides, essais, homme, cartons, joueurs: copie(joueurs) };
     });
     // Effets sur les vrais joueurs : chaque joueur réel des feuilles reprend sa copie jouée (inchangé depuis le coup d'envoi).
     const parId = new Map(sortie.joueurs.map(p => [p.id, p]));

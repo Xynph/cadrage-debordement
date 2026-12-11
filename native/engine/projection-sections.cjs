@@ -90,6 +90,9 @@ function createSectionMemo() {
     for (const entry of active.bypassed.values()) if (entry.packSig !== signature) { const error = Error('Sections à recalculer (pack).'); error.code = RETRY; throw error; }
   }
   const carriedOf = path => cache.get(path)?.carried ?? null;
+  // Copie de la présentation reprise d'une section (`kept`, absente du modèle pendant le parcours) : lecteurs qui en
+  // recopient une partie ailleurs (direct de la sélection : model.squad = convoqués de `international`).
+  const finalCopy = path => { const text = active?.bypassed.get(path)?.text; return typeof text === 'string' ? JSON.parse(text) : null; };
   const recordCarried = (path, entries) => { if (active) active.carried.set(path, entries); };
   // Lecteurs en lecture seule après la connaissance : objets finals mémorisés à la place des sentinelles.
   function reveal(model) {
@@ -153,7 +156,7 @@ function createSectionMemo() {
   }
   function abort() { active = null; }
   function clear() { cache.clear(); active = null; }
-  return { begin, take, takeAll, note, keep, kept, available, packSignature, carriedOf, recordCarried, reveal, finish, abort, clear, sentinel, size: () => cache.size };
+  return { begin, take, takeAll, note, keep, kept, available, packSignature, carriedOf, finalCopy, recordCarried, reveal, finish, abort, clear, sentinel, size: () => cache.size };
 }
 
 // Vérification : textes de deux modèles comparés section par section (chemins « clé » ou « clé.sous-clé »).
