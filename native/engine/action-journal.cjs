@@ -61,6 +61,8 @@
 // club est classé sans réponse (club-mail.cjs, quitterClub) ; sans ce champ, la boîte passe telle quelle, comme avant.
 // "dispoHebdo":true : relevé hebdomadaire du groupe avec le nombre de joueurs disponibles (club-budget.cjs, récap de
 // saison) ; sans ce champ, le relevé reste celui d'avant.
+// "repriseConseillee":true : médical non confié, un joueur resté « en reprise » sans décision du manager reçoit à la
+// séance suivante la reprise progressive conseillée (club-support.cjs) ; sans ce champ, il reste en reprise, comme avant.
 // "bilanCourrier":true : courrier récapitulatif à la fin de notre championnat (club-mail.cjs) ; sans ce champ, aucun
 // courrier et aucune mémoire écrite.
 // "adieuxCourrier":true : courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs) ; sans ce champ,
