@@ -82,7 +82,8 @@ static func dessiner_forme(page: Control, parent: Control, zone: Rect2, notes: D
 	groupe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(groupe)
 	D.place(groupe, zone)
-	var matchs := cinq_derniers(notes)
+	# Un match sans note ne se dessine pas (jamais une ligne à moitié dessinée).
+	var matchs := cinq_derniers(notes).filter(func(m: Dictionary) -> bool: return m.get("note") != null)
 	var depart := 5 - matchs.size()
 	var cote := Vector2(largeur_case, zone.size.y - 4.0)
 	var ecart := 6.0

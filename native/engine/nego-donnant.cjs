@@ -113,8 +113,8 @@ function factory() {
  const caractereDe = id => { const ag = agentDe(id); const c = ag && typeof agentJoueurCaractere === 'function' ? agentJoueurCaractere(ag.id) : ''; return Object.hasOwn(R().marges, c) ? c : ''; };
 
  // ------------------------------------------------------------------ cadre d'une négociation (durées, minimum, montants)
- function cadre(s, d) {
-  const t = trouver(d.playerId); if (!t) return null;
+ function cadre(s, d, trouve) {
+  const t = trouve || trouver(d.playerId); if (!t) return null;
   const p = t.p, kind = d.kind, max = Math.min(3, typeof careerContractYears === 'function' ? careerContractYears(p) : 3);
   const min = kind === 'renew' ? Math.max(1, p.contractEnd - contractBase() + 2) : 1;
   if (max < min) return null;
@@ -221,6 +221,29 @@ function factory() {
   if (ancien && ancien.statut === 'ouvert' && ancien.saison === s.season) return ancien.ouverture;
   const d = { cle: 'renew:' + joueurId, playerId: joueurId, kind: 'renew', libre: false, graine: graine(s) };
   const c = cadre(s, d); if (!c) return null;
+  composer(s, d, c);
+  return d.ouverture;
+ }
+
+ // Demande annoncée d'un joueur libre (Recrutement, fiche, recherche) : le salaire auquel l'agent ouvrira, plancher de
+ // composer() compris. `p` : joueur sans club donné par l'appelant (aucune recherche dans les effectifs, le marché de
+ // saison 2 compte près de mille joueurs). Lecture seule.
+ // Joueurs au plancher déjà calculés (par carrière, jusqu'au lendemain) : mémoire de lecture, jamais dans S.
+ const auPlancher = new WeakMap();
+ function annonceLibre(p) {
+  const joueurId = p.id;
+  const s = vm(); if (!actif(s)) return null;
+  const ancien = etat(false).dossiers['recruit:' + joueurId];
+  if (ancien && ancien.statut === 'ouvert' && ancien.saison === s.season && ancien.libre) return ancien.ouverture;
+  const jour = s.season + ':' + journee(s) + ':' + s.club;
+  let memo = auPlancher.get(s);
+  if (!memo || memo.jour !== jour) auPlancher.set(s, memo = { jour, ids: new Set() });
+  if (memo.ids.has(joueurId)) return 1000;
+  const d = { cle: 'recruit:' + joueurId, playerId: joueurId, kind: 'recruit', libre: true, graine: graine(s) };
+  const c = cadre(s, d, { p, clubId: -1 }); if (!c) return null;
+  // Petits salaires (l'immense majorité du marché) : sous le plancher quoi qu'il demande (accord d'ouverture jamais
+  // au-delà de 1,5 fois son minimum), sans composer tout son dossier à chaque vue.
+  if (demandeAffichee(p, d) <= 1000 && minimum(p, 'recruit', d, c.max) * 1.5 <= 1000) { memo.ids.add(joueurId); return 1000; }
   composer(s, d, c);
   return d.ouverture;
  }
@@ -592,10 +615,11 @@ function factory() {
   globalThis.negoAvantagesHebdo = c => avantagesHebdo(c);
   globalThis.negoAvantagesJoueur = p => joueur(p);
   globalThis.negoDemandeAnnoncee = p => { try { return annonce(p.id); } catch { return null; } };
+  globalThis.negoDemandeLibre = p => { try { return annonceLibre(p); } catch { return null; } };
   if (installe) return true; installe = true;
   if (typeof recordDevelopmentMatch === 'function') {
    const avant = recordDevelopmentMatch;
-   recordDevelopmentMatch = function(l) { const premier = !!l && !l.developmentRecorded, r = avant.apply(this, arguments); if (premier && l.developmentRecorded) primesMatch(l); return r; };
+   recordDevelopmentMatch = function(l) { const premier = !!l && !l.developmentRecorded, r = avant.apply(this, arguments); if (premier && l.developmentRecorded && l?.worldContext?.competitionId!=='amical') primesMatch(l); return r; };
    Object.assign(recordDevelopmentMatch, avant);
   }
   if (typeof trainWeek === 'function') {

@@ -405,7 +405,12 @@ function factory(){
   const live=liveResult(s);
   if(live){const rival=nameOf(s.clubs?.[live.rival]?.name);if(rival)result={opponent:rival,week,for:live.for,against:live.against};}
   const injured=club(s.club)?.players?.find(p=>Number.isFinite(p?.injury)&&p.injury>0&&nameOf(p.name));
-  return {fixture,result,injured:nameOf(injured?.name),injuredId:injured?.id};
+  // Supporters « qui se déplacent » : seulement autour d'un match à l'extérieur.
+  const own=ownId(s),away=live?!live.home:scheduled?.homeId!==undefined?scheduled.homeId!==own&&scheduled.homeId!==s.club:undefined;
+  // Questions des deux dernières conférences du club : on ne repose pas la même d'une conférence à la suivante.
+  const mine=(s.pressConference?.history||[]).filter(h=>h.club===s.club&&text(h.questionText)),key=h=>h.season+':'+h.week+':'+(slotOf(h)||''),lastKeys=[...new Set(mine.map(key))].slice(-2);
+  const said=mine.filter(h=>lastKeys.includes(key(h))).map(h=>h.questionText);
+  return {fixture,result,injured:nameOf(injured?.name),injuredId:injured?.id,away,said};
  }
  // Joueur concerné (idée FM27 n° 27, choix de Léo du 23/11/2026) : chaque question vise un vrai joueur de l'effectif,
  // choisi selon l'actualité (blessé, en forme, recrue, jeune qui perce, méforme ; à défaut un cadre), jamais au hasard.
@@ -457,13 +462,13 @@ function factory(){
   'Un nouveau survêtement ne fait pas encore un joueur. Qu’ils commencent par porter les ballons.'
  ];
  const MATCH_REPLIES=[
-  ['quelle est ta priorité ?',(m,o)=>[
+  ['quelle est votre priorité ?',(m,o)=>[
    'Pour '+m+', je veux qu’on impose notre jeu : sortir proprement de chez nous, puis accélérer.',
    'On perd encore trop de ballons sur nos lancements. C’est ce qu’on a travaillé toute la semaine.',
    'Les agresser dès le coup d’envoi. À eux de subir.',
    'D’abord sécuriser les renvois et nos premiers ballons. Le reste viendra.',
    'Marquer plus de points qu’eux. Pour le détail, mon tableau noir ne parle pas à la presse.']],
-  ['qu’attends-tu des vingt premières minutes ?',(m,o)=>[
+  ['qu’attendez-vous des vingt premières minutes ?',(m,o)=>[
    'Qu’on prenne le match à notre compte et que '+o+' coure après le ballon.',
    'Qu’on évite l’entame ratée. Ça peut nous arriver, et on en a parlé.',
    'Du combat. Je veux qu’ils sentent chaque plaquage.',
@@ -475,7 +480,7 @@ function factory(){
    'Dans le combat, et on ne reculera pas d’un mètre.',
    'Sur des détails : la discipline, les touches, les ballons au sol.',
    'Au tableau d’affichage. C’est là qu’elle se voit le mieux.']],
-  ['ton groupe est-il prêt ?',(m,o)=>[
+  ['votre groupe est-il prêt ?',(m,o)=>[
    'Oui. La semaine a été bonne et les gars ont hâte de jouer '+o+'.',
    'Pas à cent pour cent, il reste des réglages. On y va quand même avec envie.',
    'Prêt à leur rentrer dedans, oui. Qu’ils se préparent.',
@@ -483,16 +488,16 @@ function factory(){
    'Ils ont leurs crampons et leurs protège-dents. Pour le reste, on improvise le moins possible.']]
  ];
  function contextualQuestion(q,facts){
-  const {fixture,result,injured}=facts;
+  const {fixture,result,injured}=facts,heard=part=>(facts.said||[]).some(t=>t.includes(part));
   const write=(question,answers,about)=>({...q,question,...(about===undefined?{}:{about}),answers:q.answers.map((a,i)=>({...a,text:answers[i]}))});
   if(fixture&&(q.theme==='avant_match'||q.theme==='phase_finale'&&fixture.stage)){
-   const match=(fixture.stage||'le match')+' face à '+fixture.opponent,[asked,replies]=MATCH_REPLIES[(Number(q.id.split('-')[2])||0)%MATCH_REPLIES.length];
+   const match=(fixture.stage||'le match')+' face à '+fixture.opponent,first=Number(q.id.split('-')[2])||0,turn=MATCH_REPLIES.map((_,i)=>MATCH_REPLIES[(first+i)%MATCH_REPLIES.length]),[asked,replies]=turn.find(([a])=>!heard(a))||turn[0];
    return write('Pour '+match+', '+asked,replies(match,fixture.opponent));
   }
   // Conférence d'événement : la première question du thème parle de la recrue ou du joueur en fin de contrat.
   if(facts.recruit&&q.theme==='recrutement'){
    const {name,id}=facts.recruit;facts.recruit=null;
-   return write(name+' vient de signer au club. Qu’attends-tu de lui ?',[
+   return write(name+' vient de signer au club. Qu’attendez-vous de lui ?',[
     'Beaucoup. Il a le niveau pour s’imposer vite, et il le sait.',
     'Il lui faudra du temps pour prendre nos repères. Je ne vais pas lui demander de tout porter.',
     'Qu’il gagne sa place comme les autres. S’il vient vivre sur son nom, il verra le banc.',
@@ -502,7 +507,7 @@ function factory(){
   }
   if(facts.expiring&&q.theme==='contrats'){
    const {name,id}=facts.expiring;facts.expiring=null;
-   return write(name+' est en fin de contrat. Comptes-tu le garder ?',[
+   return write(name+' est en fin de contrat. Comptez-vous le garder ?',[
     'Oui. Je compte sur lui et je veux qu’il reste.',
     'Je ne peux rien garantir. Rien n’est signé, et il a son mot à dire.',
     'Ceux qui tournent autour de lui sont prévenus : on ne le laissera pas partir sans se battre.',
@@ -512,7 +517,7 @@ function factory(){
   }
   if(facts.finish&&q.theme==='classement'){
    const {rank,size}=facts.finish,high=rank<=Math.ceil(size/2);facts.finish=null;
-   return write('La saison régulière s’achève à la '+(rank===1?'1re':rank+'e')+' place. Que t’inspire ce classement ?',high?[
+   return write('La saison régulière s’achève à la '+(rank===1?'1re':rank+'e')+' place. Que vous inspire ce classement ?',high?[
     'De la fierté. Le groupe a tenu son rang et il peut viser encore plus haut.',
     'C’est bien, mais on a laissé des points en route. Il ne faut pas se raconter d’histoires.',
     'Ceux qui ne nous voyaient pas là peuvent revoir leurs pronostics.',
@@ -526,7 +531,7 @@ function factory(){
     'Au moins, il nous reste de la marge pour progresser. Beaucoup de marge.'
    ]);
   }
-  if(result&&!facts.reviewed&&(q.theme==='defense'&&result.against>=30||q.theme==='attaque'&&result.for<=20)){
+  if(result&&!facts.reviewed&&(q.theme==='defense'&&result.against>=30&&!heard('travailler en défense ?')||q.theme==='attaque'&&result.for<=20&&!heard('à votre attaque ?'))){
    // Une seule question par conférence revient sur le score ; l'autre reste une question de jeu de la banque.
    facts.reviewed=true;
    const match=result.for+'–'+result.against+' face à '+result.opponent;
@@ -541,14 +546,14 @@ function factory(){
    else review='Le score de '+match+' est resté à égalité. '+(defense
     ?'Je veux travailler la relance après récupération pour tirer profit d’un ballon gagné.'
     :'Je veux travailler comment transformer les possessions près de la ligne en points.');
-   if(defense)return write('Après le '+match+', que veux-tu travailler en défense ?',[
+   if(defense)return write('Après le '+match+', que voulez-vous travailler en défense ?',[
     'Je veux que le premier rideau monte ensemble et que le fond du terrain reste couvert.',
     review,
     'Fermer l’axe et les pousser en touche. Celui qui hésite à plaquer sortira.',
     'Je veux revoir nos replis après perte de balle avant de changer l’organisation.',
     'Je vais conseiller aux gars de se parler en défense. Il paraît que ça marche.'
    ]);
-   return write('Après le '+match+', quelle priorité fixes-tu à ton attaque ?',[
+   return write('Après le '+match+', quelle priorité fixez-vous à votre attaque ?',[
     'Je veux des soutiens proches du porteur pour pouvoir rejouer vite après le premier contact.',
     review,
     'Je veux qu’on attaque l’axe avant d’écarter. À nous de fixer leur défense.',
@@ -556,22 +561,53 @@ function factory(){
     'Un porteur ne devrait pas avoir à lancer un avis de recherche. Je veux du soutien dès le contact.'
    ]);
   }
-  if(injured&&q.theme==='blessures')return write(injured+' est indisponible. Comment gères-tu cette absence ?',[
+  if(injured&&q.theme==='blessures'&&heard(injured+' est indisponible.'))return write(injured+' manque toujours à l’appel. Qui prend sa place ?',[
+   'Un joueur du groupe, qui s’y prépare déjà. Je lui fais confiance.',
+   'Il n’y a pas de doublure parfaite pour '+injured+'. On adaptera aussi le jeu.',
+   'Celui qui le mérite à l’entraînement. La place est à prendre.',
+   'Je trancherai avec le staff après les dernières séances.',
+   'Pas vous, je le crains : le casting est complet.'
+  ]);
+  if(injured&&q.theme==='blessures')return write(injured+' est indisponible. Comment gérez-vous cette absence ?',[
    'Pendant l’absence de '+injured+', je prépare un joueur qui connaît déjà les annonces du poste.',
    'C’est un coup dur, je ne vais pas dire le contraire. Et je ne donnerai pas de date pour '+injured+'.',
    'Pas d’excuses. Son remplaçant prend le maillot et j’attends qu’il s’impose.',
    'Je garderai les détails pour le joueur et le staff. Le retour dépendra de sa disponibilité.',
    'Le calendrier ne soigne personne. Je préfère travailler dès maintenant la couverture du poste.'
   ]);
-  if(q.id.startsWith('joueurs-0-'))return write('Quelle place veux-tu donner aux jeunes dans ton groupe ?',[
-   'Une vraie place. On travaille avec eux la réception, la passe sous pression et le placement en défense.',
-   'Franchement, ils ne sont pas tous prêts. Je regarderai ce qu’ils tiennent à l’entraînement avant de les lancer.',
-   'Qu’ils viennent prendre la place. Je ne donne rien à l’âge : ils demandent le ballon ou ils attendent.',
-   'Je préparerai leur utilisation avec le staff. Je ne promets de titularisation à personne.',
-   'Qu’ils commencent par porter les ballons à l’entraînement. Le club, ils le porteront plus tard.'
-  ]);
+  // Les jeunes : jamais la même formule que dans les deux conférences précédentes.
+  if(q.id.startsWith('joueurs-0-')||q.theme==='formation'){
+   const forms=[
+    q.theme==='formation'?['Comment préparez-vous les jeunes à trouver leur place dans le groupe ?',formationReplies]:['Quelle place voulez-vous donner aux jeunes dans votre groupe ?',[
+     'Une vraie place. On travaille avec eux la réception, la passe sous pression et le placement en défense.',
+     'Franchement, ils ne sont pas tous prêts. Je regarderai ce qu’ils tiennent à l’entraînement avant de les lancer.',
+     'Qu’ils viennent prendre la place. Je ne donne rien à l’âge : ils demandent le ballon ou ils attendent.',
+     'Je préparerai leur utilisation avec le staff. Je ne promets de titularisation à personne.',
+     'Qu’ils commencent par porter les ballons à l’entraînement. Le club, ils le porteront plus tard.']],
+    ['Un de vos jeunes peut-il bousculer la hiérarchie cette saison ?',[
+     'Oui. Il y a du talent, et celui qui est prêt jouera.',
+     'Pas tout de suite. Il leur manque encore du métier et du physique.',
+     'Je l’espère. Les anciens n’ont aucune place réservée.',
+     'On avance match après match, sans leur mettre cette étiquette.',
+     'Ils bousculent déjà la file à la cantine, c’est un début.']],
+    ['Que manque-t-il à vos jeunes pour s’installer chez les professionnels ?',[
+     'Peu de chose : de la répétition, et on va la leur donner.',
+     'De la régularité. Un bon match ne suffit pas encore.',
+     'Du caractère. Qu’ils arrêtent d’attendre qu’on les invite.',
+     'Du temps. Je ne veux brûler personne.',
+     'Une dizaine de kilos pour certains, un réveil pour d’autres.']]];
+   const [question,replies]=forms.find(([f])=>!heard(f))||forms[0];
+   return write(question,replies);
+  }
+  // Remercier des supporters en déplacement n'a de sens qu'autour d'un match à l'extérieur.
+  if(facts.away===false&&(q.id==='supporters-1-0'||q.id==='supporters-1-2'))return write('Qu’attendez-vous de vos supporters à domicile ?',[
+   'Qu’ils poussent dès le coup d’envoi. À nous de leur donner de quoi le faire.',
+   'Qu’ils restent avec nous quand ça se complique. On en aura besoin.',
+   'Du bruit. Je veux que l’adversaire n’ait pas envie de revenir.',
+   'Leur présence compte. Le reste, c’est à nous de le mériter.',
+   'Qu’ils crient fort, mais pas les annonces en touche.']);
   // Hors de ces situations, la banque est lue telle quelle : ses réponses répondent à sa question.
-  return q.theme==='formation'?write('Comment prépares-tu les jeunes à trouver leur place dans le groupe ?',formationReplies):q;
+  return q;
  }
  // Joueur ou classement dont parle la conférence du jour (recrue, rumeur de départ, bilan).
  function eventFacts(s,invitation){
@@ -587,7 +623,7 @@ function factory(){
  function prepareConference(s,invitation){
   const questions=mandatory()&&!invitation?null:prepareBase(s,invitation,questionCount(s,invitation));
   if(!questions||questions.length<2)return null;
-  const history=s.pressConference?.history||[],prefix='Lors de notre échange de saison ';
+  const history=s.pressConference?.history||[],isReminder=t=>/^(Lors de notre échange de saison |La semaine dernière, vous|Il y a \d+ semaines, vous)/.test(t);
   const facts={...conferenceFacts(s),...eventFacts(s,invitation)};
   // Une relance au plus par conférence, et pas deux conférences rapprochées de suite avec la même source.
   let relanced=false;
@@ -596,12 +632,12 @@ function factory(){
   const tied=(base,question)=>['avant_match','phase_finale','victoire','defaite','derby'].includes(base.theme)||aboutMatch(question)||/ (vient de signer au club|est en fin de contrat|est indisponible)\./.test(question);
   const prepared=questions.map(base=>{
    const q=accorderQuestion(contextualQuestion(base,facts));
-   const sources=history.filter(h=>h.journalist?.id===q.journalist.id&&h.club===s.club&&h.season===s.season&&int(h.week,0,weekOf(s)-1)&&CDPressQuestionBank.questions.some(source=>source.id===h.id&&source.theme===q.theme&&subjectOf(source.id)===subjectOf(q.id))&&text(h.questionText)&&text(h.answerText)&&!h.questionText.startsWith(prefix)&&!delegatedAt(s,{season:h.season,week:h.week,club:h.club,...(slotOf(h)?{slot:'apres'}:{})}));
+   const sources=history.filter(h=>h.journalist?.id===q.journalist.id&&h.club===s.club&&h.season===s.season&&int(h.week,0,weekOf(s)-1)&&CDPressQuestionBank.questions.some(source=>source.id===h.id&&source.theme===q.theme&&subjectOf(source.id)===subjectOf(q.id))&&text(h.questionText)&&text(h.answerText)&&!isReminder(h.questionText)&&!delegatedAt(s,{season:h.season,week:h.week,club:h.club,...(slotOf(h)?{slot:'apres'}:{})}));
    for(const h of relanced||tied(base,q.question)?[]:sources.slice().reverse().filter(x=>!aboutMatch(x.questionText))){
     // Citer une réponse proposée à nouveau mot pour mot ne relance rien.
     if(q.answers.some(a=>a.text===h.answerText))continue;
-    const reminder=prefix+(typeof libelleSaison==='function'?libelleSaison:String)(h.season)+', semaine '+(h.week+1)+', tu avais répondu : « '+h.answerText+' »'+(/[.!?]$/.test(h.answerText)?' ':'. ');
-    if(history.some(p=>p.journalist?.id===q.journalist.id&&p.club===s.club&&p.season===s.season&&p.questionText?.startsWith(reminder)))continue;
+    const ago=weekOf(s)-h.week,reminder=(ago===1?'La semaine dernière':'Il y a '+ago+' semaines')+', vous m’aviez répondu : « '+h.answerText+' »'+(/[.!?]$/.test(h.answerText)?' ':'. ');
+    if(history.some(p=>p.journalist?.id===q.journalist.id&&p.club===s.club&&p.season===s.season&&isReminder(p.questionText||'')&&p.questionText.includes('« '+h.answerText+' »')))continue;
     const question=reminder+q.question;if(!text(question))continue;
     relanced=true;
     return {...q,question,followUp:{context:{season:h.season,week:h.week,club:h.club},quote:h.answerText,question:h.questionText,label:'Déclaration archivée · saison '+(typeof libelleSaison==='function'?libelleSaison:String)(h.season)+' · semaine '+(h.week+1)+' · même club et même journaliste'}};

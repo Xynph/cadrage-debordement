@@ -92,11 +92,21 @@ static func settle_reprise_decisions(app: Control, tree: SceneTree, check: Calla
 # La saison Monde compte plusieurs semaines de préparation avant le premier match du club : la boucle
 # s'arrête au jour de match (`matchReady`) ; le plafond n'est qu'une garde contre une boucle sans fin.
 const MAX_PREPARATION_DAYS := 150
+# Jour d'amical : coup d'envoi proposé mais facultatif ; « Jour suivant » le confie au staff. Les parcours qui visent le
+# prochain match officiel passent ainsi ce jour-là.
+static func friendly_day(model: Dictionary) -> bool:
+	var next: Variant = model.get("next")
+	return bool(model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false)) and next is Dictionary and str(next.get("competitionId", "")) == "amical"
+
+static func pass_friendly(app: Control, tree: SceneTree, check: Callable, stop_before_kind: String = "") -> bool:
+	if not await settle_mandatory_actions(app, tree, check, stop_before_kind): return false
+	return await _progression_command(app, tree, check, "advance_day", {"fromDate":app.model.meta.calendarToday})
+
 static func prepare_match_day(app: Control, tree: SceneTree, check: Callable) -> bool:
 	for day in MAX_PREPARATION_DAYS:
 		if not await settle_club_meetings(app, tree, check): return false
 		var cadence: Dictionary = app.model.get("meta", {}).get("calendarCadence", {})
-		if cadence.is_empty() or cadence.get("matchReady", false):
+		if cadence.is_empty() or (cadence.get("matchReady", false) and not friendly_day(app.model)):
 			var ready: bool = app.model.get("next") is Dictionary
 			check.call(ready, "Calendrier réel : rencontre disponible le jour du coup d’envoi")
 			return ready
@@ -161,6 +171,9 @@ static func reach_press_conference(app: Control, tree: SceneTree, check: Callabl
 		if not await settle_club_meetings(app, tree, check, "press"): return false
 		if app.model.get("clubLife", {}).get("press", {}).get("conference", {}).get("available", false): return true
 		var cadence: Dictionary = app.model.get("meta", {}).get("calendarCadence", {})
+		if friendly_day(app.model):
+			if not await pass_friendly(app, tree, check, "press"): return false
+			continue
 		if cadence.get("matchReady", false):
 			check.call(false, "Jour de match atteint sans conférence ouverte (" + str(app.model.get("meta", {}).get("calendarToday", "")) + ")")
 			return false
@@ -187,6 +200,9 @@ static func reach_next_press_conference(app: Control, tree: SceneTree, check: Ca
 	for attempt in attempts:
 		if not await settle_club_meetings(app, tree, check, "press"): return false
 		if app.model.get("clubLife", {}).get("press", {}).get("conference", {}).get("available", false): return true
+		if friendly_day(app.model):
+			if not await pass_friendly(app, tree, check, "press"): return false
+			continue
 		if app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false):
 			if not await play_to_result(app, tree, check): return false
 			continue

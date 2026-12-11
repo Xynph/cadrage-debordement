@@ -47,7 +47,8 @@ test('Amicaux confiés au staff : figés, disputés, fatigue et blessures, été
     const avant = effectif(jeu), officielAvant = officiel(jeu);
     assert.deepEqual(amicaux(jeu).matchs.map(m => m.adv), fige.matchs.map(m => m.adv), 'adversaires inchangés');
 
-    model = A.jusqua(jeu, model, '2026-08-01');
+    // Le jour même, l'amical attend le manager ; « Jour suivant » le laisse au staff.
+    model = A.jusqua(jeu, model, '2026-08-02');
     const b = amicaux(jeu), r = b.matchs[0].r;
     assert.ok(r && r.nous > 0 && r.eux > 0, 'résultat enregistré');
     const apres = effectif(jeu);

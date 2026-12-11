@@ -19,6 +19,10 @@
 //    résultat calculé comme les matchs simulés (league-detail.cjs, amical), fatigue, blessures et commotion
 //    (effets-simules.cjs), récupération semaine par semaine jusqu'à l'ouverture du calendrier, courrier avec les blessés.
 //    Une ligne de journal sans la marque `amicauxJouables` (worker.cjs) se rejoue comme avant : score au courrier seul.
+// 6. Jouer un amical (10/12/2026, lots 4 et 5) : le jour venu, l'amical devient LA rencontre du jour (avant-match,
+//    « Qui mène le match ? », direct, après-match) ; « Continuer » s'y arrête, « Jour suivant » le laisse au staff comme
+//    au lot 1. Clôture à part (`clore`) : ni résultat officiel, ni classement, ni statistiques, ni moral. Dès la saison 2,
+//    l'été est vécu jour par jour à partir de la reprise du club. Marque de journal : `amicalDirect`.
 // 5. Adversaires choisis par le manager (08/12/2026, maquette B) : quatre propositions par date, « Gabi choisit » (les
 //    adversaires que le jeu retient de lui-même). Sans choix, rien ne change. Une date choisie porte `choisi` : adversaire
 //    habituel, écart de recette (ajouté au barème du programme) et intensité (fatigue et risque) ; en intersaison, les
@@ -554,12 +558,86 @@ function factory(){
   b.joueurs=[...new Set([...b.joueurs,...seniors.map(x=>x.p.id),...alignes.map(x=>x.p.id)])];
   if(b.soin===null)b.soin=match.date;
  }
- // Amicaux arrivés à leur date (un à un, récupération entre deux), puis récupération jusqu'à aujourd'hui.
+ // ------------------------------------------------------------ amical joué par le manager (lots 4 et 5)
+ // Calendrier au jour le jour seulement : en cadence hebdomadaire, aucun jour ne se prête à jouer.
+ const direct=s=>g.nativeAncienAmicalDirect!==true&&jouable(s)&&s.worldMode?.day!==undefined;
+ // Amical du jour, pas encore disputé, qui attend le choix du manager.
+ function amicalDuJour(s){
+  if(!direct(s))return null;
+  const b=bloc(s),first=fmDay(s,s.club);if(!b||first===null)return null;
+  const now=today(s);
+  return now>first?null:b.matchs.find(m=>!m.r&&dayOf(m.date)===now)||null;
+ }
+ // La rencontre que le moteur de match joue : celle du direct en cours, sinon celle du jour.
+ function rencontre(s){
+  if(!s?.reprise)return null;
+  if(s.live)return s.live.worldContext?.competitionId==='amical'?s.live.worldContext:null;
+  const m=amicalDuJour(s);if(!m)return null;
+  const id='amical-'+m.date;
+  return {id,fixtureId:id,date:m.date,competitionId:'amical',phase:'league',round:s.reprise.amicaux.matchs.indexOf(m),
+   homeId:m.dom?s.club:m.adv,awayId:m.dom?m.adv:s.club,season:s.season,week:s.round,neutral:false,renvoiScoreVersion:1,
+   ...(typeof bancRegime==='function'&&bancRegime()===BANC_VERSION?{bancVersion:BANC_VERSION}:{})};
+ }
+ // Internationaux de la tournée d'été pas encore rentrés à la date de l'amical : indisponibles pour les deux clubs.
+ function absentsAmical(s,date){
+  const f=rencontre(s);if(!f||f.date!==date)return [];
+  const day=dayOf(date),tour=tourists(s),out=new Map();
+  for(const id of [f.homeId,f.awayId])for(const p of s.clubs[id].players){
+   const t=tour.get(p.id);if(!t||t.back<=day)continue;
+   if(!out.has(t.nation))out.set(t.nation,{nation:t.nation,from:date,through:date,playerIds:[]});
+   out.get(t.nation).playerIds.push(p.id);
+  }
+  return [...out.values()];
+ }
+ // Direct d'amical d'une sauvegarde : il doit être celui d'un amical figé, pas encore disputé, daté d'aujourd'hui.
+ function liveValide(s){
+  const f=s.live?.worldContext,b=s.reprise?.amicaux;
+  if(f?.competitionId!=='amical'||!b||b.season!==s.season||b.club!==s.club)return false;
+  const m=b.matchs.find(x=>x.date===f.date&&!x.r);
+  return !!m&&f.id==='amical-'+m.date&&f.homeId===(m.dom?s.club:m.adv)&&f.awayId===(m.dom?m.adv:s.club)&&today(s)===dayOf(m.date)&&!s.worldMode.resultConfirmed;
+ }
+ // Clôture d'un amical joué : les effets d'un vrai match (blessures, commotion, fatigue, minutes, progression) pour le
+ // club dirigé seul ; ni résultat officiel, ni sélections, ni moral, ni statistiques. Les jeunes du centre ne comptent
+ // que les minutes réellement jouées.
+ function clore(s){
+  const l=s.live;if(!l||!liveValide(s))throw Error('Aucun match amical à valider.');
+  if(!l.finished)throw Error('Termine le match avant de valider le résultat.');
+  const f=l.worldContext,b=s.reprise.amicaux,match=b.matchs.find(m=>m.date===f.date&&!m.r),side=l.userSide,club=s.clubs[s.club];
+  const sheet=l.sheets[side],joue=id=>Math.round(clamp(sheet.minutes[id]||0,0,80));
+  const alignes=sheet.used.map(id=>club.players.find(p=>p.id===id)).filter(p=>p&&joue(p.id)>0);
+  const jeunes={};for(const p of alignes)if(p.espoirLoan&&Object.keys(jeunes).length<YOUTH_MAX)jeunes[p.id]=joue(p.id);
+  const avant=new Map(club.players.map(p=>[p.id,p.injury||0]));
+  const matchsComptes=alignes.map(p=>[p,p.dev?.appearances??0]);
+  const adverse=s.clubs[match.adv].players.map(p=>[p,JSON.stringify(p)]);
+  const audits=s.v39?.audits?.slice();
+  applyMatchInjuries(l);
+  for(const [p,n] of matchsComptes)if(p.dev)p.dev.appearances=n;
+  for(const [p,texte] of adverse){const x=JSON.parse(texte);for(const k of Object.keys(p))if(!Object.hasOwn(x,k))delete p[k];Object.assign(p,x);}
+  if(audits)s.v39.audits=audits;
+  const us=l.score[side],them=l.score[1-side],partis=[...alignes,...academyOf(s,s.club).filter(p=>jeunes[p.id]!==undefined)];
+  const blesses=[];
+  for(const p of partis){
+   if(!((p.injury||0)>(avant.get(p.id)||0))||blesses.some(x=>x.id===p.id))continue;
+   blesses.push({id:p.id,semaines:Math.round(clamp(p.injury,1,104)),commotion:p.commotion?.protocole?.date===match.date});
+   p.injuryOrigin={type:'match',fixtureId:null,opp:match.adv,oppName:s.clubs[match.adv].name,home:match.dom,neutral:false,us,them,date:match.date,season:s.season,round:s.round};
+  }
+  match.r={nous:us,eux:them,jeunes,blesses:blesses.slice(0,40)};
+  b.joueurs=[...new Set([...b.joueurs,...alignes.map(p=>p.id)])];
+  if(b.soin===null)b.soin=match.date;
+  s.lineup=[...sheet.initial];
+  s.live=null;
+  deliver(s);
+  applyDue(s);
+  return match.r;
+ }
+
+ // Amicaux arrivés à leur date (un à un, récupération entre deux), puis récupération jusqu'à aujourd'hui. Celui du jour
+ // attend le manager (amicalDuJour) tant que la date n'est pas passée.
  function jouerAmicaux(s){
   const b=figer(s);if(!b||s.live&&!s.live.finished)return false;
   const now=today(s),first=fmDay(s,s.club);let joue=false;
   if(first!==null&&now<=first)for(const m of b.matchs){
-   if(m.r||dayOf(m.date)>now)continue;
+   if(m.r||dayOf(m.date)>now||dayOf(m.date)===now&&direct(s))continue;
    convalescence(s,dayOf(m.date));disputer(s,b,m);joue=true;
   }
   convalescence(s,now);
@@ -1139,7 +1217,17 @@ function factory(){
   // Nouvelle saison : la décision prise en fin de saison s'applique, sinon la date habituelle.
   wrap('advanceSeason',()=>{const s=live();if(!s)return;const st=s.reprise;
    const keep=st.season===s.season;st.season=s.season;st.auto=false;if(!keep){st.choice=null;st.youth=null;st.program=null;st.camp=null;}if(Array.isArray(st.notes))st.notes=[];
-   handover(s);},()=>retainNextDefault(live()));
+   if(!ete(s))handover(s);},()=>retainNextDefault(live()));
+  return true;
+ }
+ // Dès la saison 2 : l'été vécu jour par jour, de la reprise du club à l'ouverture du calendrier, quand un amical tombe
+ // avant elle. Le plan de la saison se fige à l'ouverture, comme en saison 1 (sync).
+ function ete(s){
+  if(g.nativeAncienAmicalDirect===true||g.nativeAncienAmicaux===true||!active(s)||!hasClub(s)||s.worldMode?.day===undefined||typeof CDPreseason==='undefined')return false;
+  const rep=decide(s,s.club,s.reprise),opening=engineStart(s);
+  if(rep===null||rep>=opening||!datesAmicaux(s).some(d=>d<opening))return false;
+  s.reprise.plan=null;s.reprise.report=null;
+  CDPreseason.summer(s,iso(rep));
   return true;
  }
  // Internationaux du club encore en tournée ou en congés à la date de la carrière : même liste et mêmes dates
@@ -1151,7 +1239,7 @@ function factory(){
    return {id:p.id,name:p.name,pos:p.pos,nation:x.nation,from:iso(dayOf(year(season)+'-'+(NC.has(x.nation)?'07-04':'06-27'))),through:iso(x.back-1),returnDate:iso(x.back)};
   }).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||(a.id<b.id?-1:1));
  }
- const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,retainNextDefault,journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus});
+ const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,retainNextDefault,journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus,rencontre,amicalDuJour,absentsAmical,liveValide,clore});
  g.CDReprise=api;
  return {project,validate,execute,installHooks,create,sync,pending,creation};
 }

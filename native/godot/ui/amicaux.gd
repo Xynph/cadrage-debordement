@@ -8,11 +8,17 @@ static func liste(model: Dictionary) -> Array:
 	var valeur: Variant = model.get("amicaux")
 	return valeur if valeur is Array else []
 
+## La rencontre est-elle un amical (model.next le jour venu, ou une ligne de model.amicaux) ?
+static func est(rencontre: Variant) -> bool:
+	return rencontre is Dictionary and str(rencontre.get("competitionId", "")) == "amical"
+
 ## Le prochain amical quand c'est le prochain match du club (avant la prochaine rencontre officielle) ; {} sinon.
 static func prochain(model: Dictionary) -> Dictionary:
 	if liste(model).is_empty(): return {}
 	var aujourdhui := str(model.get("meta", {}).get("calendarToday", ""))
-	var officielle := str(P.next_fixture(model).get("date", ""))
+	# Le jour venu, la rencontre du moteur est l'amical lui-même : il reste le prochain match.
+	var rencontre := P.next_fixture(model)
+	var officielle := "" if est(rencontre) else str(rencontre.get("date", ""))
 	for amical: Dictionary in liste(model):
 		if bool(amical.get("played", false)) or str(amical.get("date", "")) < aujourdhui: continue
 		return amical if officielle.is_empty() or str(amical.date) < officielle else {}

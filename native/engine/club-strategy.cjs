@@ -108,7 +108,7 @@ function factory(){
  function execute(command,p){
   if(world(S)&&own(S).stadiumCapacity===undefined&&knownCapacity(S)!==undefined)own(S).stadiumCapacity=knownCapacity(S);
   requireThat(p&&p.context&&p.context.season===S.season&&p.context.week===week(S)&&p.context.club===S.club,'Cette décision est périmée : actualise le carnet.');
-  requireThat(!S.live&&S.phase!=='ended','Décision indisponible pendant le match ou en fin de saison.');
+  requireThat((!S.live||command==='club_ticket_delegate'&&S.live.finished&&S.worldMode?.resultConfirmed===true)&&S.phase!=='ended','Décision indisponible pendant le match ou en fin de saison.');
   const save=()=>true,before=own(S).cash;let ok=false,label='Décision du club';
   if(command==='club_academy_investment'){requireThat(p.confirmed===true,'Confirme l’engagement hebdomadaire.');if(!careerIntegrated())requireThat(careerEnable(),'Gestion intégrée indisponible.');ok=careerSetAcademyInvestment(p.amount);}
   else if(command==='club_facility_upgrade'){requireThat(p.confirmed===true,'Confirme le coût des installations.');if(!worldActive())requireThat(worldEnable(),'Installations indisponibles.');const q=worldFacilityQuote(S.club);requireThat(q&&p.cost===q.cost&&p.level===worldClub(S.club).facilities,'Le devis des installations a changé.');ok=worldUpgradeFacility();}

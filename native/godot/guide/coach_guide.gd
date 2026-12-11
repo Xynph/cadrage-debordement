@@ -184,12 +184,17 @@ func _build() -> void:
 	scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scroll.get_v_scroll_bar().mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Jamais de barre : elle rétrécirait le texte d'une ligne de plus. La bulle suit la hauteur réelle du libellé.
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_balloon.add_child(scroll)
 	bubble = _label(scroll, "", 15); bubble.name = "GuideBubble"
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bubble.add_theme_color_override("font_color", Palette.ENCRE)
 	bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bubble.minimum_size_changed.connect(func():
+		if expanded: call_deferred("_layout")
+	)
 	var actions := HBoxContainer.new(); actions.mouse_filter = Control.MOUSE_FILTER_IGNORE; actions.add_theme_constant_override("separation", 4); _expanded.add_child(actions)
 	_previous = _button(actions, "‹", "GuidePrevious", func(): _step(-1)); _previous.tooltip_text = "Bulle précédente"; _previous.custom_minimum_size.x = 32
 	_next = _button(actions, "Suite ›", "GuideNext", func(): _step(1))
@@ -384,6 +389,8 @@ func _layout() -> void:
 	var text_height := bubble.get_theme_font("font").get_multiline_string_size(bubble.text,HORIZONTAL_ALIGNMENT_LEFT,balloon_width - 45.0,15,-1,TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y
 	var line_count := ceili(text_height / bubble.get_theme_font("font").get_height(15))
 	text_height += maxi(0,line_count - 1) * bubble.get_theme_constant("line_spacing")
+	# L'estimation peut compter une ligne de moins que le libellé : posé à la bonne largeur, c'est lui qui fait foi.
+	if absf(bubble.size.x - (balloon_width - 45.0)) < 1.0: text_height = bubble.get_combined_minimum_size().y
 	# La bulle s'étend à la hauteur du texte (jamais de barre de défilement ni de phrase coupée).
 	var balloon_height := maxf(114.0 if short_layout else 132.0,ceilf(text_height) + 24.0)
 	if _settings_panel.visible: width = maxf(492.0, width)
@@ -778,7 +785,7 @@ func _step(direction: int, skip_page: bool = false) -> void:
 	if mode == "context": close(); return
 	var fragments: Array = _fragments_aide(current_id)
 	if not skip_page and fragment_index + direction >= 0 and fragment_index + direction < fragments.size():
-		fragment_index += direction; _show_page(true)
+		fragment_index += direction; _show_page(true); _layout()
 		return
 	if mode != "tour": close(); return
 	var index: int = Content.TOUR.find(profile.data.step)
@@ -787,7 +794,7 @@ func _step(direction: int, skip_page: bool = false) -> void:
 	profile.data.step = Content.TOUR[clampi(index + direction, 0, Content.TOUR.size() - 1)]
 	fragment_index = Content.fragments(profile.data.step).size() - 1 if direction < 0 else 0
 	current_id = profile.data.step
-	_save(); _show_page(true)
+	_save(); _show_page(true); _layout()
 
 func _go() -> void:
 	if _blocked() or _navigate.disabled: return

@@ -10,20 +10,21 @@ module.exports=function nativeGestion(command,p){
  // « Confier aussi les prolongations au staff » (prolongations-staff.cjs) : réglable aussi entre deux saisons, mode Monde.
  if(command==='set_delegation'&&p.key==='contracts'){requireThat(!S.live&&typeof p.enabled==='boolean'&&typeof dsContratsMonde==='function'&&dsContratsMonde(),'Délégation des prolongations indisponible.');S.manager.delegation.contracts=p.enabled;save();render();return;}
  if(command==='set_delegation'&&p.key==='feuille'){
-  requireThat(!S.live&&FEUILLE_MODES.includes(p.mode),'Délégation indisponible ou invalide.');
+  requireThat(!(S.live&&!(S.live.finished&&S.worldMode?.resultConfirmed===true))&&FEUILLE_MODES.includes(p.mode),'Délégation indisponible ou invalide.');
   reglerFeuille(p.mode);
-  if(p.mode==='vides')repairSheet();
+  // Résultat validé : seul le réglage change, le staff composera au prochain match.
+  if(p.mode==='vides'&&!S.live)repairSheet();
   if(p.mode==='manuel')viderIndisponiblesFeuille();
   // « Le staff fait la composition » : le staff compose dès le choix.
-  if(p.mode==='staff')autoLineup();
+  if(p.mode==='staff'&&!S.live)autoLineup();
   save();render();return;
  }
  if(command==='set_delegation'){
-  requireThat(!S.live&&S.phase!=='ended'&&['lineup','training'].includes(p.key)&&typeof p.enabled==='boolean','Délégation indisponible ou invalide.');
+  requireThat(!(S.live&&!(S.live.finished&&S.worldMode?.resultConfirmed===true))&&S.phase!=='ended'&&['lineup','training'].includes(p.key)&&typeof p.enabled==='boolean','Délégation indisponible ou invalide.');
   const avant=feuilleMode();
   setDelegation(p.key,p.enabled);
   // « Sélection des 23 » confiée hors « historique » : même choix que « Le staff fait la composition », composé aussitôt.
-  if(p.key==='lineup'&&avant!=='historique'&&avant!=='staff'&&feuilleMode()==='staff'){autoLineup();save();render();}
+  if(p.key==='lineup'&&!S.live&&avant!=='historique'&&avant!=='staff'&&feuilleMode()==='staff'){autoLineup();save();render();}
   return;
  }
  if(command==='set_development_focus'){

@@ -207,7 +207,7 @@ static func _bandeau(app: Control, page: Control, d: Dictionary) -> void:
 	nom.name = "NegoDonnantJoueur"
 	if str(d.get("kind", "")) == "renew" and j.get("actuel") != null:
 		var reste := int(j.get("fin", 0)) - int(vue(app).get("context", {}).get("season", 0)) + 1
-		T.legende(p, 166, 138, "Actuel %s · encore %d saison%s" % [Salary.exact(int(j.actuel)), maxi(reste, 1), "s" if reste > 1 else ""], 900)
+		T.legende(p, 166, 138, "Actuel %s · encore %d saison%s" % [Salary.format(int(j.actuel)), maxi(reste, 1), "s" if reste > 1 else ""], 900)
 	var ag: Dictionary = d.get("agent", {}) if d.get("agent") is Dictionary else {}
 	if not ag.is_empty():
 		var fiche := Agent.de_joueur(app, pid)

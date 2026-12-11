@@ -106,6 +106,10 @@ func balayage(etat: String) -> void:
 func parcours(limite: int, jusqu_au_match: bool) -> void:
 	for clic in limite:
 		await Flow.settle_club_meetings(app, self, check)
+		# Jour d'amical : confié au staff, le parcours vise le match officiel.
+		if Flow.friendly_day(app.model):
+			await Flow.pass_friendly(app, self, check)
+			await Flow.settle_club_meetings(app, self, check)
 		var cadence: Dictionary = app.model.get("meta", {}).get("calendarCadence", {})
 		if (jusqu_au_match and cadence.get("matchReady", false)) or not cadence.get("canAdvance", false): break
 		var bouton := app.find_child("ImmersiveContinue", true, false) as Button

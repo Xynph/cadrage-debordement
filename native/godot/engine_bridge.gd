@@ -310,6 +310,13 @@ static func apply_patch(previous: Dictionary, patch: Dictionary, changes: Dictio
 			if not next.has(key): changes[key] = true
 	return next
 
+## Joueur libre : les écrans montrent le salaire auquel l'agent ouvrira (`salaireOuverture`), pas le devis du marché.
+static func annoncer_ouvertures(valeur: Dictionary) -> void:
+	var marche: Variant = valeur.get("market")
+	if not marche is Array: return
+	for piste: Variant in marche:
+		if piste is Dictionary and piste.has("salaireOuverture"): piste["salary"] = piste["salaireOuverture"]
+
 ## Réponse discrète : seul `model` change ; `last_response_ok`, `last_changes` et `last_timing` restent ceux de la
 ## dernière demande du jeu.
 func _accept_discret(response: Dictionary) -> void:
@@ -321,6 +328,7 @@ func _accept_discret(response: Dictionary) -> void:
 			return
 		if not next.is_empty(): model = next
 	elif response.get("model") is Dictionary: model = response.model
+	annoncer_ouvertures(model)
 	discret_recu.emit("" if response.get("ok", false) else str(response.get("error", "Commande refusée.")))
 
 func _accept(response: Dictionary) -> void:
@@ -355,6 +363,7 @@ func _accept(response: Dictionary) -> void:
 		last_changes = {}
 	if response.get("model") is Dictionary:
 		model = response.model
+		annoncer_ouvertures(model)
 		model_changed.emit(model)
 	elif last_response_ok and response.get("progress") is Dictionary:
 		progressed.emit(response.progress)

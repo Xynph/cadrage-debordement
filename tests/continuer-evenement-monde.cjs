@@ -146,13 +146,14 @@ test('Une seule commande : du 13/07 au jour du premier match', { timeout: 150000
     assert.equal(a.stop.kind, 'match', JSON.stringify(a));
     assert.equal(model.meta.calendarCadence.matchReady, true, 'le jour du match est atteint, jamais dépassé');
     assert.equal(model.next.date ?? model.meta.calendarToday, model.meta.calendarToday);
-    assert.ok(a.days > 40, 'plusieurs semaines avancées en une commande');
+    // La première rencontre est désormais un amical (lot 4, « jouer les amicaux »).
+    assert.ok(a.days > 14, 'plusieurs semaines avancées en une commande');
     // Sauvegarde garantie à l'arrêt : le profil écrit est la carrière en mémoire.
     assert.equal(jeu.call('export', { proof: true }).meta.exportRoundTripSha256, sha(enregistre(dir)));
     // Le match ne peut pas être sauté : Continuer est refusé le jour du match, comme « Jour suivant ».
     const refus = jeu.brut('advance_until_event', { fromDate: model.meta.calendarToday });
     assert.equal(refus.ok, false);
-    assert.match(refus.error, /rencontre/i);
+    assert.match(refus.error, /rencontre|amical/i);
     // Le prochain arrêt annoncé (info-bulle) était bien ce match.
     assert.equal(model.meta.continuePlan?.kind, 'match', JSON.stringify(model.meta.continuePlan));
     assert.equal(model.meta.continuePlan.date, model.meta.calendarToday);
@@ -175,6 +176,11 @@ test('Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas rég
     let model = jeu.call('snapshot');
     for (const decision of ['amicaux', 'stage']) model = jeu.call('reprise_decide', { decision, option: 'equilibre' });
     model = avancer(jeu, model, { stops: { messages: 'aucun', ignorer: FACULTATIFS } });
+    // Les jours d'amical arrêtent aussi « Continuer » : le match joué, on repart jusqu'au rendez-vous.
+    for (let i = 0; i < 4 && model.meta.advanceUntilEvent.stop.kind === 'match'; i++) {
+      model = M.jouerLeMatch(jeu, model);
+      model = avancer(jeu, model, { stops: { messages: 'aucun', ignorer: FACULTATIFS } });
+    }
     const a = model.meta.advanceUntilEvent;
     assert.equal(a.stop.kind, 'rendez_vous', JSON.stringify(a));
     assert.ok(model.clubLife.clubMeetings.scene, 'le rendez-vous est là, en Réception');
@@ -222,6 +228,8 @@ test('Même graine : état et profil identiques à N « Jour suivant » successi
     dates.push([model.meta.calendarToday, model.meta.advanceUntilEvent.stop.kind]);
     for (let arret = 0; arret < 4; arret++) {
       model = A.regler(model);
+      // Arrêté un jour d'amical : « Jour suivant » le laisse au staff (parcours B fait de même).
+      if (model.meta.calendarCadence?.matchReady && model.next?.competitionId === 'amical') model = A.regler(A.call('advance_day', { fromDate: model.meta.calendarToday }));
       let r = avancerParTranche(model.meta.calendarToday);
       while (r.ok && !r.model) {
         partielles++;

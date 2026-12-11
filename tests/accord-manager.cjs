@@ -69,7 +69,7 @@ function jouer(identite, matchs) {
     const etat = JSON.parse(vm('JSON.stringify(S)'));
     const vus = new Set(JSON.parse(vm('JSON.stringify([...nativeAccordVus])')));
     for (const cle of ['questions', 'reponses', 'causeries']) for (const t of textes[cle]) {
-      if (t.startsWith('Lors de notre échange')) continue; // relance : question accordée, précédée de la citation
+      if (/^(La semaine dernière|Il y a \d+ semaines), vous/.test(t)) continue; // relance : question accordée, précédée de la citation
       // Une question peut être précédée d'une phrase sur le joueur dont elle parle (press.cjs, LEADS).
       const sansJoueur = cle === 'questions' ? t.slice(t.indexOf('. ') + 2) : t;
       assert.ok(vus.has(t) || vus.has(sansJoueur), cle + ' hors de l’accord : ' + t);

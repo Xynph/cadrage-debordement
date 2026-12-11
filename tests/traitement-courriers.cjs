@@ -38,6 +38,8 @@ function parcours(origine, tranches) {
     for (let i = 0; i < APPUIS; i++) {
       m = jeu.regler(m);
       for (const decision of m.clubLife?.reprise?.due || []) m = jeu.regler(jeu.call('reprise_decide', { decision, option: 'equilibre' }));
+      // Jour d'amical (lot 4) : « Jour suivant » le laisse au staff.
+      if (m.next?.competitionId === 'amical' && m.meta.calendarCadence?.matchReady) { m = jeu.regler(jeu.call('advance_day', { fromDate: m.meta.calendarToday })); i--; continue; }
       if (m.meta.calendarCadence?.matchReady && m.next) { m = M.jouerLeMatch(jeu, m); continue; }
       const depart = m.meta.calendarToday;
       let r;

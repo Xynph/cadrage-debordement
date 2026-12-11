@@ -189,8 +189,8 @@ static func next_day_available(m: Control) -> bool:
 	if not Immersive.Selections.current_fixture(m.model).is_empty() or m.model.get("meta",{}).get("canAdvanceSeason",false): return false
 	# Courrier obligatoire en attente : aucune avance (même d'un jour), le bouton rouge ouvre le courrier.
 	if not ActionObligatoire.en_attente(m.model).is_empty(): return false
-	var daily: Dictionary = m._daily_progression()
-	return daily.has("command") and not bool(daily.get("disabled", false))
+	var fixture: Variant = null if Immersive.Selections.nation_only(m.model) else m.model.get("next")
+	return not CareerProgression.next_day(m.model.get("meta", {}), fixture).is_empty()
 
 ## Salle de presse ouverte (plein écran obligatoire) : ni « Continuer » ni « Jour suivant » n'agissent, même appelés
 ## directement par le code ; on en sort seulement par son « Continuer » une fois le compte rendu affiché.

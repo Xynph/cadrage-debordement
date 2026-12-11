@@ -14,7 +14,7 @@ const etat = () => jeu.bridge.vm.run('S');
 const lire = expression => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + expression + ')'));
 const confier = (key, value = true) => jeu.call('responsabilite', { key, value });
 const refuse = (command, payload) => assert.equal(jeu.brut(command, payload).ok, false, command + ' doit être refusé');
-const NOUVELLES = ['seances', 'charges', 'individuel', 'doublon', 'ete', 'jeunes', 'consignes', 'courrier'];
+const NOUVELLES = ['seances', 'charges', 'individuel', 'doublon', 'ete', 'jeunes', 'consignes', 'courrier', 'offres', 'ventes', 'prets'];
 
 try {
   let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29 }));
@@ -157,7 +157,7 @@ try {
   confier('consignes');
   confier('doublon');
   confier('ete');
-  confier('jeunes');
+  confier('jeunes'); for (const key of ['offres', 'ventes', 'prets']) confier(key);
   m = jeu.regler(jusquAuMatch(jeu, m));
   if (!m.selection.valid) m = jeu.call('auto_lineup');
   m = jeu.call('begin_match', { delegated: false });
@@ -174,6 +174,23 @@ try {
   // Le match confié en cours de route : la personne choisie pour les matchs officiels prend le banc.
   jeu.call('delegate', {});
   assert.equal(lire('S.live?.staffJudges?.[S.live.userSide]?.avants?.id??null'), officiel, 'son jugement pour les changements');
+
+  // Résultat validé, journée pas encore close : chaque réglage de l'onglet répond.
+  m = jeu.call('snapshot');
+  if (scene()) m = jeu.call('match_talk_continue', { key: scene().key, phase: scene().phase, skip: true });
+  assert.equal(etat().live.finished, true);
+  if (!etat().worldMode.resultConfirmed) m = jeu.call('finish_round');
+  if (scene()) m = jeu.call('match_talk_continue', { key: scene().key, phase: scene().phase, skip: true });
+  assert.ok(etat().live && etat().worldMode.resultConfirmed, 'match gardé après validation');
+  confier('consignes', false);
+  confier('consignes');
+  const contexte = () => jeu.call('snapshot').clubLife.clubSupport.context;
+  for (const key of ['medical', 'briefing']) for (const enabled of [true, false]) jeu.call('support_delegate', { context: contexte(), key, enabled });
+  for (const enabled of [false, true]) jeu.call('set_delegation', { key: 'training', enabled });
+  for (const mode of ['staff', 'vides', 'manuel']) jeu.call('set_delegation', { key: 'feuille', mode });
+  assert.equal(etat().manager.delegation.feuille, 'manuel');
+  for (const demander of [true, false]) jeu.call('finisseurs_plan', { demander });
+  for (const delegue of [false, true]) jeu.call('club_ticket_delegate', { delegue, context: jeu.call('snapshot').clubLife.clubStrategy.context });
 
   // Tout reprendre : plus rien n'est confié.
   jeu.bridge.close();
@@ -208,7 +225,7 @@ try {
   const candidats = jeu.call('snapshot').clubLife.responsabilites.candidats;
   for (const tache of Object.keys(candidats)) confier('qui:' + tache, candidats[tache].at(-1));
   for (let i = 0; i < 3; i++) m = semaineSuivante();
-  const empreinte = () => ({ graine: jeu.bridge.vm.seed(), suite: lire('[S.manager.delegation,S.calendarPlanning,S.clubs[29].players.map(p=>[p.id,p.physicalLoad,p.dev?.specialization?.focus]),S.clubMail.mails.map(x=>[x.id,x.status,x.choice||null])]') });
+  const empreinte = () => ({ graine: jeu.bridge.vm.seed(), suite: lire('[S.manager.delegation,S.calendarPlanning,S.clubs[29].players.map(p=>[p.id,p.physicalLoad,p.dev?.specialization?.focus]),S.clubMail.mails.map(x=>[x.id,x.status,x.choice||null]),S.economy.listings,S.economy.offers,S.pretsPros?.prets??null]') });
   const attendu = empreinte();
   fs.cpSync(source, copie, { recursive: true, filter: f => !/lock/i.test(path.basename(f)) });
   jeu.bridge.close();

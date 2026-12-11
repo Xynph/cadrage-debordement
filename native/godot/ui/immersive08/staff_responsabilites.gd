@@ -33,8 +33,9 @@ const X_TACHE := 40.0
 const X_QUI := 520.0
 const X_AVEC := 1250.0
 const X_NIVEAU := 1690.0
-const FAMILLES := [["match", "Jour de match"], ["semaine", "La semaine"], ["ete", "Été et centre"], ["club", "Le club"]]
+const FAMILLES := [["match", "Jour de match"], ["semaine", "La semaine"], ["ete", "Été et centre"], ["recrutement", "Recrutement"], ["club", "Le club"]]
 const CONSIGNES := [["equilibre", "Consigne : équilibre"], ["econome", "Consigne : économe"], ["jeunes", "Consigne : les jeunes"]]
+const CONSIGNES_OFFRES := [["valeur", "Refuser sous la valeur"], ["tout", "Refuser aussi les approches"]]
 
 static func projection(app: Control) -> Dictionary:
 	var p: Variant = app.model.get("clubLife", {}).get("responsabilites")
@@ -152,6 +153,18 @@ static func taches(app: Control) -> Array:
 	if disponibles.get("jeunes", false) == true:
 		liste.append(nouvelle.call("jeunes", "ete", "Génération de jeunes", _premier(par, ["formation"]), {"note": "Qui entre au centre"}))
 
+	# Recrutement : rien n'est vendu ni recruté sans le manager.
+	var recruteur := _premier(par, ["scout"])
+	if disponibles.get("offres", false) == true:
+		liste.append(nouvelle.call("offres", "recrutement", "Offres pour mes joueurs", recruteur, {"note": "Aucune vente sans toi",
+			"consigne": str(r.get("consigneOffres", "valeur")), "consigne_active": bool(valeurs.get("offres", false)),
+			"consignes": CONSIGNES_OFFRES, "consigne_cle": "consigneOffres", "consigne_nom": "RespConsigneOffres",
+			"consigne_titre": "Consigne pour les offres"}))
+	if disponibles.get("ventes", false) == true:
+		liste.append(nouvelle.call("ventes", "recrutement", "Joueurs à vendre", recruteur, {"note": "Trois au plus, hors des premiers choix"}))
+	if disponibles.get("prets", false) == true:
+		liste.append(nouvelle.call("prets", "recrutement", "Prêts des jeunes", recruteur, {"note": "Titulaires ailleurs · tu paies 20 %"}))
+
 	# Le club.
 	if r.get("contrats") is Dictionary:
 		var contrats: Dictionary = r.contrats
@@ -175,7 +188,7 @@ static func taches(app: Control) -> Array:
 		personne.merge({"name": str(par_qui.get("name", "")), "level": par_qui.get("level"), "roleLabel": "Billetterie"}, true)
 		liste.append(_tache("billets", "club", "Prix des billets", bool(billets.get("delegated", false)), personne,
 			func(valeur: String): app._command("club_ticket_delegate", {"delegue": valeur == "staff", "context": strategie.get("context", {})}),
-			{"niveau": true, "bloque": bloque or strategie.get("available", false) != true}))
+			{"niveau": true, "bloque": bloque}))
 	# Qui peut s'en charger, et le membre choisi : son niveau compte alors sur toutes ces lignes.
 	for t: Dictionary in liste:
 		var ids: Array = (r.get("candidats", {}) as Dictionary).get(t.cle, [])
@@ -487,18 +500,20 @@ static func _choisir_personne(app: Control, depuis: Control, t: Dictionary) -> v
 		Services._lettre(pastille, 0, 23, p, 46)
 
 static func _consigne(app: Control, rangee: Control, t: Dictionary, x: float, largeur: float) -> void:
+	var consignes: Array = t.get("consignes", CONSIGNES)
+	var cle := str(t.get("consigne_cle", "consigne"))
 	var liste := OptionButton.new()
-	liste.name = "RespConsigne"
-	liste.accessibility_name = "Consigne du directeur sportif"
+	liste.name = str(t.get("consigne_nom", "RespConsigne"))
+	liste.accessibility_name = str(t.get("consigne_titre", "Consigne du directeur sportif"))
 	liste.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	liste.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	liste.clip_text = true
-	for item: Array in CONSIGNES:
+	for item: Array in consignes:
 		liste.add_item(str(item[1]))
 		liste.set_item_metadata(liste.item_count - 1, str(item[0]))
 		if str(item[0]) == str(t.consigne): liste.select(liste.item_count - 1)
 	liste.disabled = bool(t.bloque) or not t.get("consigne_active", false)
-	liste.item_selected.connect(func(i: int): app._command("responsabilite", {"key": "consigne", "value": str(CONSIGNES[i][0])}))
+	liste.item_selected.connect(func(i: int): app._command("responsabilite", {"key": cle, "value": str(consignes[i][0])}))
 	Kit.styler_liste(liste)
 	rangee.add_child(liste)
 	D.place(liste, Rect2(x, 16, minf(largeur, 320), 42))

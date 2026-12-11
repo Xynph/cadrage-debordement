@@ -1,6 +1,7 @@
 extends RefCounted
 
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 
 static func kickoff_allowed(meta: Dictionary) -> bool:
 	var cadence: Dictionary = meta.get("calendarCadence", {})
@@ -49,10 +50,11 @@ static func daily(meta: Dictionary, fixture: Variant, route: String) -> Dictiona
 
 const CONTINUE_COMMAND := "advance_until_event"
 
-## « Jour suivant » reste accessible (petit bouton du bandeau, Ctrl+J) : un seul jour, jamais un match sauté.
+## « Jour suivant » reste accessible (petit bouton du bandeau, Ctrl+J) : un seul jour, jamais un match officiel sauté.
+## Jour d'amical : permis, le moteur le confie alors au staff.
 static func next_day(meta: Dictionary, fixture: Variant) -> Dictionary:
-	var step := daily(meta, fixture, "")
-	if not step.has("command"): return {}
+	var amical := Amicaux.est(fixture) and bool(meta.get("calendarCadence", {}).get("canAdvance", false))
+	if not amical and not daily(meta, fixture, "").has("command"): return {}
 	return {"command": "advance_day", "payload": {"fromDate": str(meta.get("calendarToday", ""))}, "label": "JOUR SUIVANT", "short": "Jour suivant"}
 
 ## Réglages d'arrêt de « Continuer » transmis au moteur (préférences du joueur).

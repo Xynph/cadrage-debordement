@@ -2,6 +2,7 @@ extends Node
 
 # Fixed, in-process reception of the exact shipped app; no external UI inputs.
 # It refuses existing data and only runs with an explicit disposable profile.
+const Amicaux = preload("res://ui/amicaux.gd")
 const TransfertKit = preload("res://ui/immersive08/transfert_kit.gd")
 const RecruitmentPages = preload("res://ui/immersive08/recruitment_pages.gd")
 
@@ -897,7 +898,7 @@ func _systems_reception() -> void:
 		for day in range(120):
 			if press.conference.available or not await _settle_required_meetings(): break
 			press = app.model.clubLife.press
-			if press.conference.available or app.model.meta.get("calendarCadence", {}).get("matchReady", false): break
+			if press.conference.available or (app.model.meta.get("calendarCadence", {}).get("matchReady", false) and not Amicaux.est(app.model.get("next"))): break
 			if not await _advance_world_day(): break
 			press = app.model.clubLife.press
 	five_tones = press.conference.available
@@ -1030,7 +1031,8 @@ func _reach_world_match_day() -> bool:
 	# The longest preparation includes the 23 weeks before the Pacific opener.
 	for day in range(197):
 		if not await _settle_required_meetings(): return false
-		if app.model.meta.get("calendarCadence", {}).get("matchReady", false):
+		# Un amical ne retient pas le parcours : « Jour suivant » le confie au staff.
+		if app.model.meta.get("calendarCadence", {}).get("matchReady", false) and not Amicaux.est(app.model.get("next")):
 			var fixture: Variant = app.model.get("next")
 			var ready: bool = fixture is Dictionary and fixture.get("date", app.model.meta.calendarToday) == app.model.meta.calendarToday
 			_check(ready, "Kickoff is available on the fixture date")

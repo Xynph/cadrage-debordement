@@ -377,10 +377,18 @@ function factory(){
  }
  function clubIdDe(l,side){return l.pair[side];}
  function competition(l){const c=l.worldContext||l.franceContext;return String(c?.competitionId||c?.competition||c?.phase||state()?.phase||'championnat').slice(0,40);}
+ // Résumé du dernier match du manager (homme du match et notes), lu par l'après-match.
+ function resume(s,l,r,w,comp){
+  const h=r.hommeDuMatch,side=h!=null?r.joueurs[h].cote:-1,hp=h!=null?matchPlayer(l,side,h):null;
+  return {saison:s.season,semaine:w,pair:l.pair.slice(),score:l.score.slice(),comp,hommeDuMatch:hp?{id:h,nom:hp.name,club:l.pair[side],note:r.joueurs[h].note,essais:r.joueurs[h].essais,plaquages:r.joueurs[h].plaquages,metres:r.joueurs[h].metres}:null,
+    notes:Object.entries(r.joueurs).filter(([,n])=>n.minutes>0).map(([id,n])=>({id,cote:n.cote,note:n.note,minutes:n.minutes,essais:n.essais,plaquages:n.plaquages,metres:n.metres}))};
+ }
  function enregistrer(l){
   const s=state();if(!s||!l?.finished||l.matchNotesRecorded)return null;
   l.matchNotesRecorded=true;
   const st=etat(s),r=noterMatch(l),w=semaine(s),comp=competition(l),user=l.pair.indexOf(s.club);
+  // Amical : ni statistiques, ni distinction, ni moral ; seules les notes de l'après-match sont gardées.
+  if(l.worldContext?.competitionId==='amical'){if(user>=0)st.dernier=resume(s,l,r,w,comp);return r;}
   // Nouvelle journée : la précédente est d'abord close (carrières sans `finishRound`, calendrier quotidien).
   const cle=s.season+':'+w;
   if(st.semaine?.cle!==cle){if(st.semaine&&!st.semaine.annoncee){try{finJournee();}catch(e){}}st.semaine={cle,comp:null,notes:[],matchs:[]};}
@@ -417,8 +425,7 @@ function factory(){
   if(user>=0){
    st.semaine.comp=comp;
    const h=r.hommeDuMatch,side=h!=null?r.joueurs[h].cote:-1,hp=h!=null?matchPlayer(l,side,h):null;
-   st.dernier={saison:s.season,semaine:w,pair:l.pair.slice(),score:l.score.slice(),comp,hommeDuMatch:hp?{id:h,nom:hp.name,club:l.pair[side],note:r.joueurs[h].note,essais:r.joueurs[h].essais,plaquages:r.joueurs[h].plaquages,metres:r.joueurs[h].metres}:null,
-    notes:Object.entries(r.joueurs).filter(([,n])=>n.minutes>0).map(([id,n])=>({id,cote:n.cote,note:n.note,minutes:n.minutes,essais:n.essais,plaquages:n.plaquages,metres:n.metres}))};
+   st.dernier=resume(s,l,r,w,comp);
    if(hp){distinction(s,'hdm',h,hp.name,l.pair[side],Math.round(r.joueurs[h].note*10));if(typeof news==='function')news('Homme du match : '+hp.name+' ('+String(r.joueurs[h].note).replace('.',',')+'), '+(s.clubs[l.pair[side]]?.name||'')+'.');}
    moral(s,l,r,user);
   }

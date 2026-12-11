@@ -1144,7 +1144,7 @@ function factory() {
   if (typeof recordDevelopmentMatch === 'function') {
    const enregistrer = recordDevelopmentMatch;
    const enveloppe = function(l) {
-    const s = vm(), recrues = recrutementsDuMatch(s, l), resultat = enregistrer.apply(this, arguments);
+    const s = vm(), recrues = l?.worldContext?.competitionId!=='amical' ? recrutementsDuMatch(s, l) : [], resultat = enregistrer.apply(this, arguments);
     for (const recrue of recrues) renseignerMatch(s, recrue);
     return resultat;
    };

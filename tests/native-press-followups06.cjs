@@ -11,7 +11,7 @@ ctx.archive=source;run('S.pressConference={version:1,history:[JSON.parse(JSON.st
 const saved=run('JSON.stringify(S)'),projected=read('p.project()'),follow=projected.conference.questions.find(q=>q.id===question.id);
 assert.ok(follow.followUp,'Le journaliste relance sa déclaration réellement archivée');
 assert.equal(follow.followUp.quote,source.answerText);assert.deepEqual(follow.followUp.context,{season:2,week:1,club:0});
-assert.ok(follow.question.includes(source.answerText));assert.match(follow.question,/saison 2027-2028, semaine 2/);assert.ok(follow.question.endsWith(question.question));
+assert.ok(follow.question.includes(source.answerText));assert.match(follow.question,/^Il y a 4 semaines, vous m’aviez répondu/);assert.ok(follow.question.endsWith(question.question));
 assert.equal(follow.answers.length,5);assert.deepEqual(follow.answers,question.answers,'Choix et effets inchangés');
 for(let i=0;i<4;i++)assert.deepEqual(read('p.project()'),projected);assert.equal(run('JSON.stringify(S)'),saved);
 for(const alteration of ['S.pressConference.history[0].club=29','S.pressConference.history[0].season=1','S.pressConference.history[0].week=6',"S.pressConference.history[0].journalist.id='fiction-19'",'delete S.pressConference.history[0].answerText','delete S.pressConference.history[0].questionText']){

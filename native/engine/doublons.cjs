@@ -415,7 +415,7 @@ function factory(){
   }
   if(typeof applyMatchInjuries==='function'&&!applyMatchInjuries.__doublons){
    const original=applyMatchInjuries,wrapped=function(l){
-    try{record(l);}catch(e){/* le suivi ne doit jamais empêcher un match */}
+    try{if(l?.worldContext?.competitionId!=='amical')record(l);}catch(e){/* le suivi ne doit jamais empêcher un match */}
     return original.apply(this,arguments);
    };
    Object.assign(wrapped,original);wrapped.__doublons=true;applyMatchInjuries=wrapped;

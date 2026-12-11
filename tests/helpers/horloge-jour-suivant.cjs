@@ -14,7 +14,7 @@ const min = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
 // Écritures comme dans le jeu (journal des décisions, sauvegarde différée) : sans le journal, chaque commande
 // réécrivait toute la carrière.
 const ouvrir = dataDir => M.ouvrir({ dataDir, deferredCommits: true, journal: true, testVm: true, mandatoryPress: false });
-const coupDEnvoi = jeu => jeu.bridge.vm.run(`(()=>{const f=CDWorldCareer.userFixture(S);return f?nativeWorldSchedule(f,CDWorldCareer.edition(S).registry).kickoffLocal:null})()`);
+const coupDEnvoi = jeu => jeu.bridge.vm.run(`(()=>{const f=CDWorldCareer.matchFixture(S);return f?nativeWorldSchedule(f,CDWorldCareer.edition(S).registry).kickoffLocal:null})()`);
 
 // Chemin « Jour suivant » (hors Continuer), carrière neuve : jour par jour jusqu'au jour de match, puis rechargement.
 function jouer(dir) {

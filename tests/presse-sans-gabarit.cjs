@@ -59,6 +59,8 @@ test('Vraie conférence en carrière Monde : questions contextuelles comprises',
       model = settleClubMeetings(model, jeu.call);
       if (model.clubLife?.press?.conference?.questions?.length) break;
       for (const decision of model?.clubLife?.reprise?.due || []) model = jeu.call('reprise_decide', { decision, option: 'equilibre' });
+      // Jour d'amical (lot 4) : « Continuer » le refuse, « Jour suivant » le laisse au staff.
+      if (model.next?.competitionId === 'amical' && model.meta.calendarCadence?.matchReady) { model = jeu.call('advance_day', { fromDate: model.meta.calendarToday }); continue; }
       const r = jeu.brut('advance_until_event', { fromDate: model.meta.calendarToday });
       if (!r.ok) break;
       model = r.model;
@@ -67,7 +69,7 @@ test('Vraie conférence en carrière Monde : questions contextuelles comprises',
     assert.ok(questions.length >= 2, 'une conférence a eu lieu avant le 1er match');
     for (const q of questions) {
       // Seul rappel autorisé entre guillemets : la citation d'une vraie réponse passée du manager.
-      const texte = q.question.replace(/tu avais répondu : « [^»]+ »\.? /, '');
+      const texte = q.question.replace(/vous m’aviez répondu : « [^»]+ ».? /, '');
       propre(texte, 'conférence ' + q.id);
       for (const a of q.answers) propre(a.text, 'conférence ' + q.id + '/' + a.id);
     }

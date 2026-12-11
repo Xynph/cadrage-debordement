@@ -45,8 +45,10 @@ const taux = r => ({ teamMatches: r.teamMatches, app: r.app, blessures100: r.app
 // Un pas d'avance comme le manager : match du jour joué (délégué), sinon jour suivant ou « Continuer ».
 function avancer(jeu, model, continuer = false) {
   model = jeu.regler(model);
-  if (model.meta.calendarCadence?.matchReady && model.next) return jeu.regler(M.jouerLeMatch(jeu, model));
-  if (continuer) return jeu.regler(jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'aucun', ignorer } }));
+  // Amical du jour : laissé au staff par « Jour suivant » (« Continuer » le refuse).
+  const amical = !!model.meta.calendarCadence?.matchReady && model.next?.competitionId === 'amical';
+  if (!amical && model.meta.calendarCadence?.matchReady && model.next) return jeu.regler(M.jouerLeMatch(jeu, model));
+  if (continuer && !amical) return jeu.regler(jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'aucun', ignorer } }));
   return jeu.regler(jeu.call('advance_day', { fromDate: model.meta.calendarToday }));
 }
 
