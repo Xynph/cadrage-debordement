@@ -609,6 +609,7 @@
       "tests/horloge-retour-carton.cjs": 51,
       "tests/identite-manager.cjs": 163,
       "tests/infirmerie-decision-reprise.cjs": 61,
+      "tests/infirmerie-saison-suivante.cjs": 230,
       "tests/international-archives-consultation-monde.cjs": 18,
       "tests/international-availability.cjs": 4,
       "tests/international-avant-saison.cjs": 56,

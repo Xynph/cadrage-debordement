@@ -69,6 +69,7 @@
     "tests/godot-match-gestes-scenes.cjs": 25,
     "tests/godot-match-gestes.cjs": 25,
     "tests/infirmerie-decision-reprise.cjs": 76,
+    "tests/infirmerie-saison-suivante.cjs": 230,
     "tests/intensite-auto.cjs": 154,
     "tests/interclub-market-champ-monde.cjs": 34,
     "tests/interclub-market-monde.cjs": 69,
