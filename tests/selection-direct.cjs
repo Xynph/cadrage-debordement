@@ -283,6 +283,14 @@ test('Sélection en direct un jour de championnat du club : direct, clôture pro
     assert.equal(model.next?.international?.fixtureId, FINALE);
     assert.ok(lire(jeu, '!!S.live&&S.live.finished&&S.worldMode.resultConfirmed===true'), 'match de championnat du club joué et validé');
     assert.deepEqual(ids(model.squad), duClub(jeu), 'effectif du club avant le direct de la sélection');
+    // B-5 (12/12/2026) : avant-match de la finale, le mot de Gabi de la sélection (trois clés, rangs mondiaux), pas
+    // l'avant-match du club repris de la mémoire de projection (null après le match du club) ; à chaque réponse.
+    for (const m of [model, jeu.call('snapshot')]) {
+      const avant = m.clubLife?.avantMatch;
+      assert.equal(avant?.fixtureId, FINALE, 'avant-match de la sélection');
+      assert.equal(avant?.gabi?.cles?.length, 3, 'trois clés de Gabi');
+      assert.match(avant.gabi.phrase, /mondiaux/u);
+    }
     model = feuille(jeu, model);
     model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
     assert.deepEqual(model.live.teams.map(t => t.nation).sort(), ['FIJ', 'JPN']);
