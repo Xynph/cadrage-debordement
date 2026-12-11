@@ -14,6 +14,7 @@ const FocusLater = preload("res://ui/focus_later.gd")
 const Cercle = preload("res://ui/contextual/locker_cercle.gd")
 const VisageManager = preload("res://ui/visage_manager.gd")
 const Constantes = preload("res://ui/contextual/live_view_constantes.gd")
+const Echelle = preload("res://ui/echelle_ecran.gd")
 const MOMENTS := [["pre", "Avant-match"], ["half", "Mi-temps"], ["post", "Après-match"]]
 const DESTINATAIRES := [["group", "Groupe", "Parler à tout le groupe"], ["forwards", "Avants", "Parler aux avants"], ["backs", "Arrières", "Parler aux arrières"], ["players", "Joueurs", "Viser des joueurs"]]
 ## Six tons de causerie (match-pilotage.js, TONS_LABELS) : libellé de repli quand le moteur n'en donne pas.
@@ -122,8 +123,9 @@ func _composer() -> void:
 	var fiche_id := str(_page_fiche.get_meta("player_id")) if is_instance_valid(_page_fiche) else ""
 	if is_instance_valid(ui): remove_child(ui); ui.queue_free()
 	_vp = get_viewport_rect().size
-	_k = clampf(minf(_vp.y / 720.0, _vp.x / 1280.0), 1.0, 2.0)
-	_s = clampf(minf(_vp.y / 1080.0, _vp.x / 1920.0), .6, 1.4)
+	# Jusqu'à 2560 × 1440 la mise en page suit la fenêtre ; au-delà (4K) elle grandit comme la coque (ui/echelle_ecran.gd).
+	_k = clampf(minf(_vp.y / 720.0, _vp.x / 1280.0), 1.0, 2.0 * maxf(1.0, Echelle.facteur(_vp)))
+	_s = clampf(minf(_vp.y / 1080.0, _vp.x / 1920.0), .6, 1.4 * maxf(1.0, Echelle.facteur(_vp)))
 	ui = Control.new()
 	S.full(ui)
 	add_child(ui)
@@ -367,7 +369,8 @@ func _mini_fiche() -> void:
 ## Lien vers la fiche complète : le texte seul, souligné, sur une cible d'au moins 24 px.
 func _lien_nom(id: Variant, texte: String, taille: int, alignement: HorizontalAlignment, souligne: bool = true) -> Button:
 	var lien := S.button("", func(): _ouvrir_depuis_nom(id))
-	lien.custom_minimum_size = Vector2(0, 24)
+	# 24 px au moins ; au-delà de 1440p (4K) la cible suit la hauteur du texte, qui grandit avec l'écran.
+	lien.custom_minimum_size = Vector2(0, maxi(24, roundi(taille * 1.15)))
 	for etat in ["normal", "disabled", "pressed"]: lien.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
 	lien.add_theme_stylebox_override("hover", _fond_ligne(Color(Charte.CREME, .10)))
 	lien.add_theme_stylebox_override("focus", _fond_ligne(Color.TRANSPARENT, Charte.CREME))
