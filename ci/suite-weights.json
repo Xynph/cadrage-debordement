@@ -553,6 +553,7 @@
       "tests/conversations.cjs": 289,
       "tests/coupures-courrier-mars-monde.cjs": 23,
       "tests/courrier-bilan-staff-sauts-de-ligne.cjs": 34,
+      "tests/courrier-changement-club.cjs": 30,
       "tests/courrier-offre-expiree.cjs": 32,
       "tests/courrier-signature-rejeu-ancien.cjs": 34,
       "tests/courrier-signature-unique.cjs": 37,
