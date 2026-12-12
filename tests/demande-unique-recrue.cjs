@@ -34,8 +34,12 @@ test('Affiché = demandé : liste « Entre clubs », recherche ciblée et agent 
       jeu.call('affaire_devis', args);
       const a = jeu.call('affaire_offre', { ...args, fee: Math.ceil(c.fee * 1.08 / 10000) * 10000 }).meta.affaire;
       assert.equal(a.etape, 3, 'le club accepte : ' + JSON.stringify(a.echanges));
+      // Négociation donnant-donnant (nego-donnant.cjs, 10/12/2026) : l'agent OUVRE au chiffre de la liste (11/12/2026) ;
+      // l'ancien devis du contrat (écran classique) ne demande jamais plus.
       const devis = jeu.call('affaire_devis_contrat', { id: a.id }).meta.devis;
-      assert.equal(devis.agent.demande.salaire, c.salary, 'agent = liste ' + c.id);
+      assert.ok(devis.agent.demande.salaire <= c.salary, 'ancien devis ≤ liste ' + c.id);
+      const ouverte = jeu.call('nego_ouvrir', { playerId: c.id, kind: 'recruit', id: a.id });
+      assert.equal(ouverte.clubLife.negoDonnant.dossiers['recruit:' + c.id].ouverture, c.salary, 'agent = liste ' + c.id);
       // Après l'ouverture de l'affaire, la liste annonce toujours le même chiffre.
       const apres = lire(`nativeSystems.domain('interclubMarket').project().candidates.find(x=>x.id===${JSON.stringify(c.id)}).salary`);
       assert.equal(apres, c.salary);

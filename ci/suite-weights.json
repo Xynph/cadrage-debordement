@@ -347,6 +347,7 @@
       "tests/role-joueur-niveau.cjs": 36,
       "tests/rotation-premiere-ligne.cjs": 24,
       "tests/rugby.cjs": 61,
+      "tests/salaire-annonce-recrue.cjs": 110,
       "tests/salary-floor-resume.cjs": 24,
       "tests/sante-financiere.cjs": 23,
       "tests/sauvegarde-compressee-monde.cjs": 45,
