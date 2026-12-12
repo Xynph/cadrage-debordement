@@ -672,6 +672,7 @@
       "tests/potentiel-reprise-export-base-monde.cjs": 36,
       "tests/precontrat-echeance-bascule.cjs": 68,
       "tests/precontrat-echeance-retroactive.cjs": 33,
+      "tests/precontrat-place-saison-suivante.cjs": 60,
       "tests/precontrat-rejeu-ancienne-cloture.cjs": 18,
       "tests/precontrat-rejeu-prime-budget.cjs": 30,
       "tests/precontrat-remboursement-budget.cjs": 26,

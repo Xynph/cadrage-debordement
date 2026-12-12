@@ -269,6 +269,10 @@ function calRaisonPreContrat(c,p){
  if(j<d.debut)return 'Pré-contrat possible à partir du '+calDateFr(d.debut)+', à moins de '+P.moisAvantFin+' mois de la fin de son contrat.';
  if(j>d.fin)return 'Son contrat est arrivé à échéance.';
  if(typeof careerContractYears==='function'&&careerContractYears(p)<2)return 'Il arrêtera sa carrière à la fin de son contrat.';
+ // Place de la saison suivante (même contrôle et même message que les achats, GDD § 3 règle 6) : un pré-contrat ajoute lui aussi
+ // un arrivant au 1er juillet. Lue une fois par passe de la liste « Entre clubs » (recrueMemoValeur). Jamais au rejeu du journal :
+ // un pré-contrat accepté avant ce contrôle (carrière existante) est repris tel quel.
+ const pleine=globalThis.nativeJournalReplay===true?'':typeof recrueMemoValeur==='function'?recrueMemoValeur('placeSuivante:pre',()=>calRaisonPlaceSuivante()):calRaisonPlaceSuivante();if(pleine)return pleine;
  const max=P.maxParSaison;if(Number.isInteger(max)&&max>=0&&calPreSignesSaison()>=max)return 'Tu as déjà signé '+max+' pré-contrat'+(max>1?'s':'')+' cette saison ('+max+' au plus) : les suivants attendront la saison prochaine.';
  return '';
 }
