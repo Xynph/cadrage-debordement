@@ -174,7 +174,8 @@ module.exports=function positionAptitudes(){
  function availablePool(team){
   let pool=team.players.filter(clubMatchEligible);
   if(typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)){
-   const fixture=CDWorldCareer.fixtures(S).find(f=>f.homeId===team.id||f.awayId===team.id);if(fixture)pool=pool.filter(p=>!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date));
+   const amical=typeof CDReprise!=='undefined'?CDReprise.rencontre(S):null;
+   const fixture=amical&&(amical.homeId===team.id||amical.awayId===team.id)?amical:CDWorldCareer.fixtures(S).find(f=>f.homeId===team.id||f.awayId===team.id);if(fixture)pool=pool.filter(p=>!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date));
   }
   if(typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,team.id)){
    const registered=CDWorldJapanQuota.registrationIds(S,team);pool=pool.filter(p=>registered.has(p.id));

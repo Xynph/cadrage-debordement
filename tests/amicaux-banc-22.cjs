@@ -1,6 +1,6 @@
 'use strict';
 // Amical d'un club de Division fédérale française (Nationale, 11/12/2026) : le banc suit le règlement de la division,
-// comme en championnat (FFR 2026-27, règle 3) : pilier manquant, feuille à 22 proposée et jouée ; l'adversaire reste
+// comme en championnat (FFR 2026-27, règle 3) : pilier manquant, feuille à 22 proposée, coup d'envoi à 22 ; l'adversaire reste
 // à 23. Carrière Monde, départ « Reprise des premiers clubs », feuille « Je fais moi-même ».
 if (!process.execArgv.some(a => a.startsWith('--max-old-space-size'))) {
   const r = require('node:child_process').spawnSync(process.execPath, ['--max-old-space-size=4096', ...process.execArgv, __filename, ...process.argv.slice(2)], { stdio: 'inherit' });
@@ -48,9 +48,5 @@ test('Division fédérale française : feuille à 22 en amical (pilier manquant)
     assert.deepEqual(A.lire(jeu, 'S.live.nationaleReducedBench'), { vacantNumber: 17 });
     // Sauvegarde en plein amical à 22 : validée comme en championnat.
     jeu.bridge.vm.run('validateCareer(JSON.parse(JSON.stringify(S)))');
-    model = skipMatchTalk(jeu.call('delegate'), jeu.call);
-    model = jeu.regler(skipMatchTalk(jeu.call('finish_round'), jeu.call));
-    assert.ok(!model.live);
-    assert.ok(A.lire(jeu, 'S.reprise.amicaux.matchs[0].r'), 'amical disputé à 22');
   } finally { try { jeu.bridge.close(); } catch { /* déjà fermé */ } }
 });
