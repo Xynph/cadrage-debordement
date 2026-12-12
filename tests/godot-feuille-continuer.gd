@@ -1,7 +1,7 @@
 extends SceneTree
 ## Vraie règle de la composition « comme FM », dans le vrai jeu : une carrière créée par le jeu commence en
-## « Je fais moi-même » avec une feuille vide ; « Continuer » mène au jour du match, où la feuille vide bloque
-## le coup d'envoi et renvoie à la Composition ; une fois la feuille faite, le coup d'envoi part.
+## « Je fais moi-même » avec une feuille vide ; « Continuer » mène au jour du match et, du même appui, à la
+## Composition (avant : un jour passé sans changer d'écran, puis un second appui) ; la feuille vide bloque le coup d'envoi ; une fois la feuille faite, le coup d'envoi part.
 
 const Parcours = preload("helpers/contextual_flow.gd")
 
@@ -46,16 +46,26 @@ func tester() -> void:
 
 	# « Continuer » jusqu'au jour du match, rendez-vous du club réglés en chemin.
 	var jour_de_match := false
+	var route_arrivee := ""
 	for essai in 40:
 		if not await Parcours.settle_club_meetings(app, self, verifier): return
 		if app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false):
 			jour_de_match = true
 			break
+		# Appui depuis le Bureau : l'écran d'arrivée vient de l'appui lui-même, pas d'un arrêt précédent (veille → Composition).
+		app._navigate("Bureau")
+		await process_frame
 		if not await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": str(app.model.meta.calendarToday)}): return
+		route_arrivee = app.route
 	verifier(jour_de_match, "Continuer mène au jour du match")
 	if not jour_de_match: return
 	var statut: Dictionary = app.model.meta.get("feuille", {})
 	verifier(statut.get("complete") == false and int(statut.get("compte", -1)) == 0, "Jour du match : feuille toujours vide (le staff n'a rien écrit)")
+	# Le même appui qui arrive au jour du match ouvre la Composition (l'arrêt « match » du moteur la désigne).
+	var avance: Variant = app.model.meta.get("advanceUntilEvent")
+	var arret: Variant = avance.get("stop") if avance is Dictionary else null
+	verifier(arret is Dictionary and str(arret.get("kind", "")) == "match" and str(arret.get("ecran", "")) == "Composition", "Arrêt du moteur : jour de match, écran Composition (%s)" % str(arret))
+	verifier(route_arrivee == "Composition", "Feuille vide : l'appui qui arrive au jour du match ouvre la Composition (route %s)" % route_arrivee)
 
 	# Blocage visible : Continuer annonce la Composition et y mène ; coup d'envoi et délégation inactifs.
 	app._navigate("Bureau")

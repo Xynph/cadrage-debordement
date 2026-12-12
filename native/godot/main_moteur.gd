@@ -167,6 +167,10 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		elif received_command == CareerProgression.CONTINUE_COMMAND and m._stop_kind(m.model) == "info":
 			var info_route := ClubMail.stop_route(m, m.model.meta.advanceUntilEvent.stop)
 			if not info_route.is_empty(): m.route = info_route
+		# Jour de match, feuille à faire : l'arrêt du moteur désigne la Composition, on y arrive tout de suite (un clic, pas
+		# un jour passé sur place puis un second appui).
+		elif received_command == CareerProgression.CONTINUE_COMMAND and m._stop_kind(m.model) == "match" and str(m.model.meta.advanceUntilEvent.stop.get("ecran", "")) == "Composition" and FeuilleMatch.incomplete(m.model.meta):
+			MainNavigation.arrive_at(m, "Composition")
 		# Mémoire de « Continuer » : le dernier écran où il a mené (tirage varié ou écran imposé par le moteur).
 		if received_command == CareerProgression.CONTINUE_COMMAND and arrivee.is_empty() and m.route != route_before:
 			ContinuerArrivee.memoriser_destination(m, m.route)
