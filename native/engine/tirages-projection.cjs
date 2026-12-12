@@ -122,7 +122,9 @@ function mondialDuJour(aujourdhui) {
 
 function project(model, entreeEurope) {
   const aujourdhui = String(model?.meta?.calendarToday || '');
-  return { europe: sur(() => europe(entreeEurope)) || [], mondial: sur(() => mondialDuJour(aujourdhui)) || [] };
+  // Sélectionneur seul : le club gardé par la partie n'est pas le sien, aucune coupe ne l'engage (ni courrier de tirage).
+  const entree = entreeEurope && model?.international?.role === 'nation' ? { ...entreeEurope, club: null } : entreeEurope;
+  return { europe: sur(() => europe(entree)) || [], mondial: sur(() => mondialDuJour(aujourdhui)) || [] };
 }
 
 module.exports = { project, europe, mondial, mondialDuJour, PREMIER_MONDIAL_TIRE };

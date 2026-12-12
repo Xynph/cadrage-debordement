@@ -55,6 +55,16 @@ test('Club non engagé : la cérémonie existe mais n’impose rien', () => {
   assert.equal(c.engage, false);
 });
 
+test('Sélectionneur seul : le club gardé par la partie n’est engagé dans aucune coupe (pas de courrier de tirage)', () => {
+  const entree = entreeElite(4, eliteEntrants[4]);
+  const vue = role => P.project({ meta: { calendarToday: '2027-08-16' }, international: { role } }, entree).europe[0];
+  assert.equal(vue('nation').engage, false);
+  assert.deepEqual(vue('nation').poules, entree.coupes.champions.pools, 'la cérémonie reste servie (Compétitions)');
+  assert.equal(vue('dual').engage, true, 'double poste : son club est engagé');
+  assert.equal(vue('club').engage, true);
+  assert.equal(entree.club, eliteEntrants[4], 'entrée non modifiée');
+});
+
 test('Coupe Accession : tirage équilibré déroulé ; ancien tirage sans politique = pas de cérémonie, jamais d’erreur', () => {
   const base = R.initialEurope.challenge.flat();
   const clubsR = R.clubs.map(c => ({ id: c.id, leagueId: c.leagueId, shield: c.shield ?? null }));
