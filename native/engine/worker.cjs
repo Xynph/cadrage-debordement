@@ -739,6 +739,11 @@ function createBridge(options={}){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     planning=calendarPlanning[CALENDAR_CAMPS[operation.command]](planningModel,planning,operation.payload,today,{anchors:calendarMail.anchors(mail),trained:model.meta?.trained===true,
      ...(operation.command==='calendar_follow_assistant'?{staff:adjointChoisi(operation.payload?.weekStart)}:{})});
+   }else if(operation?.command==='meme_semaine'){
+    // Séances de la semaine d'avant recopiées sur la semaine en cours quand c'est possible (sinon le calendrier reste tel quel).
+    if(today&&!simulatedDates&&!model.live&&model.meta?.trained!==true){
+     try{planning=calendarPlanning.copyWeek(planningModel,planning,{weekStart:calendarPlanning.weekStart(today)},today,{anchors:calendarMail.anchors(mail),trained:false});}catch(e){/* aucune séance à recopier */}
+    }
    }else if(operation?.command==='calendar_mail_decide'){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     const anchors=calendarMail.anchors(mail);

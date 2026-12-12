@@ -23,6 +23,7 @@ const CarteClub = preload("res://ui/carte_club_survol.gd")
 const RI = preload("res://ui/contextual/rooms/room_identity.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Dialogue = preload("res://ui/delegation_dialog.gd")
+const MemeSemaine = preload("res://ui/immersive08/meme_semaine.gd")
 ## Deux couleurs de club plus proches que cela : l'adversaire passe en anneau (comme l'Avant-match).
 const CLUBS_PROCHES := 0.22
 const LIGNE_1 := 12.0
@@ -395,3 +396,9 @@ static func plan(app: Control, page: Control, plan_: String, defense: String, fi
 	var besoin := Charte.TEXTE.get_string_size(mode_feuille.get_item_text(mode_feuille.selected), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density + 64
 	var largeur := minf(maxf(400, besoin), x - fin_alertes - 24)
 	D.place(mode_feuille, Rect2(x - largeur - 12, 132, largeur, 44))
+	# « Comme la semaine dernière » : à gauche du réglage de la feuille ; absent au premier tour (aucune semaine passée).
+	if MemeSemaine.visible(app):
+		var semaine := bouton(page, x - largeur - 24, MemeSemaine.LIBELLE, MemeSemaine.ICONE, func(): MemeSemaine.agir(app), MemeSemaine.ID)
+		semaine.disabled = not MemeSemaine.possible(app) or not Selection.editable(app)
+		var l_semaine := semaine.size.x / C.density
+		D.place(semaine, Rect2(x - largeur - 24 - l_semaine, 132, l_semaine, 44))
