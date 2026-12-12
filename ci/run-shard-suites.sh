@@ -423,9 +423,6 @@ budget() {
     # Intitulés de staff (08/12/2026) : quatre carrières Monde dont une partie jouée 16 matchs avec toutes les réponses
     # balayées ; 664 s en local sous charge, coupée à 180 s en CI. Budget ≈ 2 fois la mesure, contrôles inchangés.
     tests/staff-intitules-anterieurs.cjs) echo 1500s ;;
-    # « Nouvelle saison » sans recul de date (12/12/2026) : deux fins de saison Monde avec sélections menées jusqu'au
-    # 16 août, puis deux semaines jour par jour et trois rechargements ; ≈ 6 min en local sous charge. Budget ≈ 2,5 fois.
-    tests/nouvelle-saison-date-sans-recul.cjs) echo 1500s ;;
     *) echo 900s ;; # Défaut relevé de 180 à 900 s (08/12/2026, accord du directeur) : durée de contrôle seulement.
   esac
 }

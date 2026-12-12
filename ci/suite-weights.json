@@ -659,7 +659,7 @@
       "tests/niveau-calcule.cjs": 2,
       "tests/noms-nationalite.cjs": 72,
       "tests/noms-renforts-selections.cjs": 16,
-      "tests/nouvelle-saison-date-sans-recul.cjs": 60,
+      "tests/nouvelle-saison-date-sans-recul.cjs": 102,
       "tests/offre-gardee.cjs": 92,
       "tests/pack-entraineur-portrait-nom.cjs": 28,
       "tests/pack-entraineur-staff-id.cjs": 31,
