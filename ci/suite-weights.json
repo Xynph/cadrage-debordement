@@ -1128,6 +1128,7 @@
       "tests/godot-traitement-fenetre.cjs": 75,
       "tests/godot-traitement-fil-vide.cjs": 47,
       "tests/godot-transfert-vente-plafond.cjs": 17,
+      "tests/godot-transferts-remplissage.cjs": 25,
       "tests/godot-transferts-rival.cjs": 63,
       "tests/godot-visage-photo.cjs": 6,
       "tests/godot-fenetre-rencontre.cjs": 15,

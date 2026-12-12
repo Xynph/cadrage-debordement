@@ -37,9 +37,11 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var demande: Variant = club.get("demandeMin")
 	var offre := notre_offre(a)
 	# La place en plus d'un grand écran est partagée : carte de la demande (contenu centré) et rangées du contexte.
-	var plus := T.hauteur - T.HAUTEUR
-	_demande(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 250 + plus / 2.0), a, club_id, nom_club, demande, offre, statut)
-	var zone_bas := Rect2(corps.position.x, corps.position.y + 266 + plus / 2.0, corps.size.x, 240)
+	# Tout le corps est occupé : 60 % de la place libre à la carte, le reste aux rangées du contexte (hauteurs du gabarit : 250 et 150).
+	var libre := maxf(0.0, corps.size.y - (250.0 + 16.0 + 150.0))
+	var haut_carte := 250.0 + roundf(libre * 0.6)
+	var zone_bas := Rect2(corps.position.x, corps.position.y + haut_carte + 16.0, corps.size.x, 150.0 + libre - roundf(libre * 0.6))
+	_demande(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, haut_carte), a, club_id, nom_club, demande, offre, statut)
 	cadre.set_meta("page", {"etape": "reponse", "affaire": str(a.get("id", "")), "statut": statut, "rival": str(T.rival_de(a).get("statut", ""))})
 	# Rival en lice : surenchérir (léger / fort) ou se retirer ; perdue : état fermé avec l'écusson du rival.
 	if T.rival_en_lice(a): T.bandeau_rival(app, cadre, zone_bas, a, "reponse")
@@ -47,7 +49,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	elif statut != "abandonne":
 		# Autres clubs et période : lus dans le devis (consultation, rien n'est écrit).
 		var d := T.devis_offre(app, player_id, int(float(str(club_id))))
-		if not d.is_empty(): _contexte(app, cadre, Rect2(zone_bas.position, Vector2(corps.size.x, 150 + plus / 2.0)), d, str(a.get("id", "")))
+		if not d.is_empty(): _contexte(app, cadre, zone_bas, d, str(a.get("id", "")))
 	_pied(app, cadre, a, demande, statut, etape)
 
 static func _demande(app: Control, cadre: Control, zone: Rect2, a: Dictionary, club_id: Variant, nom_club: String, demande: Variant, offre: Dictionary, statut: String) -> void:
