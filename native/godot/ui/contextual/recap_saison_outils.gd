@@ -211,6 +211,10 @@ static func nb(valeur: Variant, defaut: float = 0.0) -> float:
 static func ent(valeur: Variant, defaut: int = 0) -> int:
 	return int(valeur) if valeur is float or valeur is int else defaut
 
+## La valeur est un nombre (un null ou un texte n'en est pas un).
+static func est_nombre(valeur: Variant) -> bool:
+	return valeur is int or valeur is float
+
 ## Le champ existe et n'est pas null.
 static func a(d: Dictionary, cle: String) -> bool:
 	return d.get(cle) != null
@@ -370,6 +374,7 @@ static func legende(valeur: Variant, texte: String) -> String:
 
 ## Nombre avec espaces des milliers (« 3 850 »).
 static func milliers(valeur: Variant) -> String:
+	if not (valeur is int or valeur is float or (valeur is String and str(valeur).is_valid_int())): return "—"
 	var chiffres := str(absi(int(valeur)))
 	var sortie := ""
 	for i in chiffres.length():
