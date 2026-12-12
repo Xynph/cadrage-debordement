@@ -174,7 +174,9 @@ module.exports=function positionAptitudes(){
  function availablePool(team){
   let pool=team.players.filter(clubMatchEligible);
   if(typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)){
-   const fixture=CDWorldCareer.fixtures(S).find(f=>f.homeId===team.id||f.awayId===team.id);if(fixture)pool=pool.filter(p=>!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date));
+   // Le jour d'un amical, la rencontre est l'amical (feuilleAmicale, 12/12/2026) : ses absents ne sont pas rappelés sur la feuille.
+   const amicale=globalThis.nativeAncienFeuilleAmicale!==true&&team.id===S.club&&typeof CDReprise!=='undefined'?CDReprise.rencontre(S):null;
+   const fixture=amicale||CDWorldCareer.fixtures(S).find(f=>f.homeId===team.id||f.awayId===team.id);if(fixture)pool=pool.filter(p=>!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date));
   }
   if(typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,team.id)){
    const registered=CDWorldJapanQuota.registrationIds(S,team);pool=pool.filter(p=>registered.has(p.id));

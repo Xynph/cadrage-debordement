@@ -72,7 +72,13 @@ function factory(){
   if(follows(s))followTo(iso(Math.min(next,dayOf(opening(s)))));
   if(next>=dayOf(opening(s)))open(s);else st.today=iso(next);
   reponsesSelections();
+  feuilleAmical(s);
   return true;
+ }
+ // Jour d'un amical : les internationaux encore en tournée quittent la feuille du manager dès le passage du jour (comme
+ // aux jours du calendrier, world-career.cjs prepareDailySheet), pas seulement au coup d'envoi (défaut du 12/12/2026).
+ function feuilleAmical(s){
+  if(g.nativeAncienFeuilleAmicale!==true&&pending(s)&&typeof CDReprise!=='undefined'&&CDReprise.rencontre(s))W()?.prepareDailySheet?.(s);
  }
  // Candidatures aux postes de sélectionneur (international-native.cjs, avantSaison, 07/12/2026) : les réponses suivent le
  // jour de l'avant-saison même quand les sélections restent datées de l'ouverture.
@@ -90,6 +96,7 @@ function factory(){
   }
   if(goal>=dayOf(opening(s)))open(s);else st.today=iso(goal);
   reponsesSelections();
+  feuilleAmical(s);
   return {preseasonAdvance:{today:pending(s)?.today??null}};
  }
  function execute(command,payload){
