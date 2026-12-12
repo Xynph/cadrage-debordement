@@ -50,5 +50,10 @@ test('Amical de saison 2 : la proposition du staff écarte les internationaux en
     assert.equal(feuille.filter(Boolean).length, 23);
     model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
     assert.ok(model.live, 'coup d’envoi sans recomposer');
+    // Quota JIFF complété le jour de l'amical : seuls les touristes seraient JIFF hors de la feuille ; ils restent dehors.
+    const complete = A.lire(jeu, `(()=>{const t=${JSON.stringify(touristes)},c=S.clubs[S.club],sh={lineup:S.lineup.slice(),bench:S.reserves.slice()};
+     for(const p of c.players)CDJiff.setStatus(S,p.id,t.includes(p.id)?[1,0,5]:[0,0,0]);
+     const r=CDJiff.comply(S,c,sh);return [...r.lineup,...r.bench].filter(id=>t.includes(id));})()`);
+    assert.deepEqual(complete, [], 'quota JIFF complété sans touriste');
   } finally { try { jeu.bridge.close(); } catch { /* déjà fermé */ } }
 });
