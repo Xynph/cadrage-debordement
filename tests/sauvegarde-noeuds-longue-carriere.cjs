@@ -1,7 +1,7 @@
 'use strict';
-// Carrière Monde longue : le compte de nœuds de la sauvegarde monte d'environ 2,3 M au début de la saison 5 à plus de 2,6 M
-// vers sa fin (mesuré sur la graine 7 : « Le fichier est trop complexe » à la clôture de la saison 5, sauvegarde refusée),
-// puis d'environ 50 000 par saison. L'édition 5 accepte 4,2 M nœuds : une carrière de plus de vingt saisons tient.
+// Carrière Monde longue : le compte de nœuds de la sauvegarde plafonne autour de 2,3 M au début des saisons 5 à 7 mais
+// monte d'environ 0,27 M pendant la saison (mesuré, graine 7 : 2,29 M au début de la saison 5, plus de 2,6 M vers sa fin :
+// « Le fichier est trop complexe », clôture refusée). L'édition 5 accepte désormais 4,2 M nœuds (≈ 60 % de marge).
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { ouvrir } = require('./helpers/carriere-monde.cjs');

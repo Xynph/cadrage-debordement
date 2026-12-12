@@ -38,7 +38,7 @@ try{
  m=good('coach_note_save',{context:m.clubLife.coachNotebook.context,target:id,text:'Dossier sorti, note conservée'});assert.equal(m.clubLife.coachNotebook.entries[0].text,'Dossier sorti, note conservée');
  good('import',{text:legacy});assert.equal(good('snapshot').clubLife.coachNotebook.entries.length,0,'Ancien import sans domaine');
  m=good('coach_note_save',{context:good('snapshot').clubLife.coachNotebook.context,target:'career',text:'Nouvelle intention'});settleClubMeetings(good('new_career',{mode:'world-champ',club:0}),good);assert.equal(good('snapshot').clubLife.coachNotebook.entries.length,0,'Nouvelle carrière du même club sans fuite');
- // Monde : le budget général de nœuds de l'édition v5 (world-editions.cjs : maxSaveNodes 2 600 000, contre 200 000 dans l'ancien mode)
+ // Monde : le budget général de nœuds de l'édition v5 (world-editions.cjs : maxSaveNodes 4 200 000, contre 200 000 dans l'ancien mode)
  // est hors d'atteinte du carnet (100 notes de 2000 points au plus, soit 200 000 nœuds). L'ancien contrôle « les points comptés épuisent
  // le budget » est remplacé par son équivalent Monde : la charge maximale légitime (100 notes de 2000 points) est acceptée à l'identique,
  // une 101e note est refusée, à l'import comme par la commande, sans aucun effet sur la mémoire ni sur le disque.

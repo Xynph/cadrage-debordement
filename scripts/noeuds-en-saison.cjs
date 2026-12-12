@@ -14,7 +14,7 @@ const COMPTE = `(()=>{const K=S.playerKnowledge,E=S.potentialEvolution;let c=0,k
  c++;for(const [key,x] of Object.entries(S))visit(x,x===K&&K!==undefined,x===E&&E!==undefined,key);
  return JSON.stringify({c,k,e,round:S.round,phase:S.phase,top:Object.entries(par).sort((a,b)=>b[1]-a[1]).slice(0,8)});})()`;
 let model = depart;
-const ligne = () => { const r = JSON.parse(run(COMPTE)); console.log(`semaine ${r.round} (${r.phase}) : général ${r.c} / 2600000, connaissance ${r.k}, évolution ${r.e} | ` + r.top.map(([a, b]) => a + ':' + Math.round(b / 1000) + 'k').join(' ')); return r; };
+const ligne = () => { const r = JSON.parse(run(COMPTE)); console.log(`semaine ${r.round} (${r.phase}) : général ${r.c} / plafond de l\'édition (4 200 000), connaissance ${r.k}, évolution ${r.e} | ` + r.top.map(([a, b]) => a + ':' + Math.round(b / 1000) + 'k').join(' ')); return r; };
 ligne();
 try {
   for (let g = 0; g < 200 && run('S.phase') !== 'ended'; g++) {
