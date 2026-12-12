@@ -253,7 +253,7 @@ func run() -> void:
 	app.primary_action()
 	await settle()
 	var signe: Variant = app.get_node_or_null("SigneDecision")
-	check(signe!=null and is_instance_valid(signe.cible) and str(signe.cible.name)=="RepriseDecision_amicaux","Reprise déjà ouverte : le choix des amicaux s’allume")
+	check(signe!=null and is_instance_valid(signe.cible) and str(signe.cible.name)=="RepriseDecisionOptions_amicaux","Reprise déjà ouverte : le choix des amicaux s’allume")
 	check(app.bridge._next_id==commande_signe and str(app.model.meta.get("calendarToday",""))==jour_signe and app.route=="Préparation","Reprise déjà ouverte : aucune avance, même écran")
 	rodage = app.find_child("RepriseDecisionOption_amicaux_rodage",true,false) as Button
 	if rodage != null:

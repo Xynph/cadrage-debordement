@@ -123,7 +123,11 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 	elif str(action.ouvrir) == "imprevu":
 		load("res://ui/imprevu_fenetre.gd").ouvrir(app)
 	elif str(action.ouvrir) == "doublon":
-		load("res://ui/immersive08/doublon_page.gd").open(app, "retour" if str(action.id) == "doublon/retour" else "depart")
+		var retour := str(action.id) == "doublon/retour"
+		var deja_doublon: bool = app.route == "Doublon"
+		load("res://ui/immersive08/doublon_page.gd").open(app, "retour" if retour else "depart")
+		# Page déjà ouverte : le choix attendu s'allume (ui/signe_decision.gd), comme pour le courrier.
+		if deja_doublon: load("res://ui/signe_decision.gd").signaler_plus_tard(app, "DoublonSuivreStaff" if retour else "DoublonMode_*")
 	elif str(action.ouvrir) == "conversation":
 		load("res://ui/conversation_panneau.gd").ouvrir(app)
 	elif str(action.ouvrir) == "conversation_staff":
