@@ -134,7 +134,11 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		var directeur: Variant = app.get("contextual_director")
 		if is_instance_valid(directeur): directeur.render_if_needed()
 	else:
+		# Déjà en Réception (le courrier y est souvent déjà ouvert, sélectionné ou affiché par défaut) : ses réponses s'allument
+		# (ui/signe_decision.gd), sinon l'appui semblerait mort.
+		var deja: bool = app.route == "Réception"
 		ouvrir_courrier(app, str(action.id))
+		if deja: load("res://ui/signe_decision.gd").signaler_plus_tard(app, "InboxReplyBand")
 	return true
 
 ## Ouvre la lettre dans son dossier et laisse son action au manager.

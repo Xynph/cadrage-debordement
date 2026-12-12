@@ -296,7 +296,12 @@ static func primary_action(m: Control) -> void:
 		return
 	var daily: Dictionary = m._daily_progression()
 	if not daily.is_empty():
-		if daily.has("open"): m._open_reprise_decision()
+		if daily.has("open"):
+			# « La reprise » déjà ouverte : rien de neuf à ouvrir, le choix attendu s'allume (ui/signe_decision.gd).
+			var preparation: Variant = m.management_ui.get("preparation")
+			var deja: bool = m.route == "Préparation" and preparation is Dictionary and str(preparation.get("sub", "")) == "reprise"
+			m._open_reprise_decision()
+			if deja: load("res://ui/signe_decision.gd").signaler_plus_tard(m, "RepriseDecision_*")
 		# Feuille de la sélection à compléter (double poste) : l'onglet Feuille de match de Sélections.
 		elif daily.has("entity"): m.navigation_controller.open_entity(daily.entity)
 		elif daily.has("route"):
