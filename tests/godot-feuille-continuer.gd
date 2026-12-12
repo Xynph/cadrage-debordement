@@ -91,6 +91,7 @@ func tester() -> void:
 	if not await Parcours.command_wait(app, self, verifier, "auto_lineup"): return
 	verifier(app.model.meta.get("feuille", {}).get("complete") == true, "Feuille complète après la Composition")
 	verifier(app.model.meta.get("feuilleMode") == "manuel", "Composer ne change pas le réglage")
+	await joueur_parti()
 	app._navigate("Bureau")
 	await process_frame
 	app.primary_action()
@@ -107,3 +108,25 @@ func tester() -> void:
 	verifier(app.last_command == "begin_match", "Le coup d’envoi lance le match")
 	if not await attendre_moteur(): return
 	verifier(app.model.get("live") is Dictionary, "Match en cours après le coup d’envoi")
+
+## Feuille pleine mais un joueur parti le jour du match (convoqué, absent de l'amical) : le moteur ne le compte pas et
+## ne le propose plus à sa place (tests/feuille-fm-11.cjs). L'écran ne dit pas « Valide », Valider est inactif, et
+## Continuer, déjà sur la Composition, ouvre les candidats de sa place (avant : rien ne bougeait).
+func joueur_parti() -> void:
+	var copie: Dictionary = app.model.duplicate(true)
+	var place: Dictionary = app.model.selection.slots[10]
+	(place.eligibleIds as Array).erase(place.playerId)
+	app.model.meta.feuille = {"complete": false, "compte": 22, "requis": 23}
+	app._navigate("Composition")
+	for i in 3: await process_frame
+	verifier(app.primary_text() == "COMPOSITION  →", "Joueur parti : Continuer annonce la Composition")
+	var valider := app.find_child("TacticsValidate", true, false) as Button
+	verifier(valider != null and valider.disabled, "Joueur parti : Valider la feuille inactif")
+	verifier(app.find_child("TacticsCorriger", true, false) != null, "Joueur parti : la feuille n'est pas « Valide »")
+	app.selected_slot = 3
+	app.primary_action()
+	await process_frame
+	verifier(app.route == "Composition" and app.selected_slot == 10, "Joueur parti : Continuer ouvre sa place (%d)" % app.selected_slot)
+	verifier(app.find_child("TacticsCandidates", true, false) != null, "Joueur parti : candidats de sa place affichés")
+	app.model = copie
+	app.selected_slot = -1
