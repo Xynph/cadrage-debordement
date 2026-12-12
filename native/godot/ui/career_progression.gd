@@ -59,6 +59,9 @@ const CONTINUE_COMMAND := "advance_until_event"
 ## Jour d'amical : permis, le moteur le confie alors au staff.
 static func next_day(meta: Dictionary, fixture: Variant) -> Dictionary:
 	var amical := Amicaux.est(fixture) and bool(meta.get("calendarCadence", {}).get("canAdvance", false))
+	# Jour de l'amical, feuille à faire par le manager (non confiée au staff) : pas joué à sa place ; Ctrl+J mène,
+	# comme Continuer, à la Composition.
+	if amical and fixture is Dictionary and kickoff_allowed(meta) and FeuilleMatch.incomplete(meta): return {}
 	if not amical and not daily(meta, fixture, "").has("command"): return {}
 	return {"command": "advance_day", "payload": {"fromDate": str(meta.get("calendarToday", ""))}, "label": "JOUR SUIVANT", "short": "Jour suivant"}
 
