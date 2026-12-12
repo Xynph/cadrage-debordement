@@ -149,6 +149,18 @@ static func _annonce_presente(view: Control) -> bool:
 		if view._context_key(promesse) == view._context: return true
 	return false
 
+## Hauteur (unités du gabarit) que prend le texte d'un paragraphe sur toutes ses lignes ; le paragraphe
+## est agrandi d'autant pour que rien ne soit caché.
+static func _hauteur_texte(texte: Label) -> float:
+	# Lignes comptées d'après la police et la largeur (le compte du Label n'est pas encore à jour à la construction).
+	var police := texte.get_theme_font("font")
+	var taille := texte.get_theme_font_size("font_size")
+	var mesure := police.get_multiline_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, texte.size.x, taille, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE)
+	var lignes := maxi(1, roundi(mesure.y / maxf(1.0, police.get_height(taille))))
+	var hauteur := float(lignes) * (police.get_height(taille) + texte.get_theme_constant("line_spacing")) / maxf(C.density, .01)
+	texte.size.y = hauteur * C.density
+	return hauteur
+
 ## Déclarations ; elles prennent toute la largeur quand la colonne de gauche n'a rien à montrer.
 static func _droite(view: Control, page: Control, y: float, pleine := false) -> void:
 	var colonne := Control.new()
@@ -164,13 +176,24 @@ static func _droite(view: Control, page: Control, y: float, pleine := false) -> 
 		vus += 1
 		var journaliste: Dictionary = fiche.get("journalist", {})
 		var carte := D.rect(colonne, Rect2(0, cy, lw, 204), Charte.PANNEAU, Charte.RAYON_CARTE)
-		D.rect(carte, Rect2(0, 14, 6, 176), Charte.DORE, 3)
+		var barre := D.rect(carte, Rect2(0, 14, 6, 176), Charte.DORE, 3)
 		D.text(carte, 32, 44, str(journaliste.get("name", "Identité indisponible")) + " · " + str(journaliste.get("outlet", "")), 24, Charte.DORE, 800, lw - 68.0)
 		var question: Variant = fiche.get("question", fiche.get("questionText"))
 		var reponse: Variant = fiche.get("answer", fiche.get("answerText"))
-		if question is String: Fm._para(carte, Rect2(32, 50, lw - 64.0, 64), question, 21, Charte.IVOIRE_2, 500)
-		if reponse is String: Fm._para(carte, Rect2(32, 116, lw - 64.0, 84), ("Gabi : " if fiche.get("delegated", false) else "") + reponse, 24, Charte.IVOIRE, 700)
-		cy += 212.0
+		# La carte s'agrandit avec le texte : la relance (« Il y a 38 semaines, vous m'aviez répondu : « … » ») et la réponse
+		# s'affichent en entier, sur autant de lignes qu'il en faut (jamais coupées par la hauteur de la carte).
+		var bas := 50.0
+		if question is String:
+			var q := Fm._para(carte, Rect2(32, bas, lw - 64.0, 64), question, 21, Charte.IVOIRE_2, 500)
+			bas += _hauteur_texte(q) + 8.0
+		else: bas = 116.0
+		if reponse is String:
+			var r := Fm._para(carte, Rect2(32, maxf(bas, 116.0), lw - 64.0, 84), ("Gabi : " if fiche.get("delegated", false) else "") + reponse, 24, Charte.IVOIRE, 700)
+			bas = maxf(bas, 116.0) + _hauteur_texte(r)
+		var haut := maxf(204.0, bas + 14.0)
+		D.place(carte, Rect2(0, cy, lw, haut))
+		D.place(barre, Rect2(0, 14, 6, haut - 28.0))
+		cy += haut + 8.0
 
 ## Objectif annoncé avec la dernière réponse : réactions des supporters, médias, direction, pression.
 static func _annonce(view: Control, page: Control, y: float) -> void:

@@ -98,6 +98,7 @@ func run() -> void:
 	app._navigate("Recrutement", false)
 	await settle(10)
 	await layout()
+	await besoins_sans_chevauchement()
 	await bas_du_tableau()
 	await tuiles_cliquables()
 	await names_open_sheets()
@@ -595,6 +596,63 @@ func needs_and_sort() -> void:
 		etoile.pressed.emit()
 		await settle(6)
 		check(str(app.management_ui.market.get("sort", "")) == "Suivi", "★ trie les pistes suivies d'abord")
+
+## Rectangle occupé par ce qu'on voit : pour un texte, la largeur réelle du texte (pas celle, plus large, du cadre).
+func _rect_vu(controle: Control) -> Rect2:
+	var rect := controle.get_global_rect()
+	if controle is Label:
+		var texte := controle as Label
+		var vrai := texte.get_theme_font("font").get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.get_theme_font_size("font_size")).x
+		rect.size.x = minf(rect.size.x, vrai)
+	return rect
+
+## Besoins du club (D9, chasse du 11/12/2026) : la pastille « relève contractuelle insuffisante » ne passe ni sur le nom du poste,
+## ni sur une autre pastille, ni hors de la carte, et aucun texte n'est coupé (1280x720 à 3840x2160).
+func besoins_sans_chevauchement() -> void:
+	var postes: Array[String] = []
+	for joueur: Dictionary in app.model.get("market", []):
+		var poste := str(joueur.get("pos", ""))
+		if not poste.is_empty() and not postes.has(poste): postes.append(poste)
+		if postes.size() == 3: break
+	check(postes.size() == 3, "Besoins : trois postes avec des pistes sur le marché (%d)" % postes.size())
+	var recrutement: Dictionary = app.model.decisions.recruitment
+	var avant: Variant = recrutement.get("needs")
+	var besoins: Array = []
+	for poste in postes: besoins.append({"pos": poste, "need": true, "reasons": ["relève contractuelle insuffisante"]})
+	recrutement["needs"] = besoins
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]:
+		root.size = taille
+		await settle(10)
+		app._navigate("Recrutement", false)
+		await settle(10)
+		for i in postes.size():
+			var carte := node("MarketNeed_" + str(i))
+			check(carte != null, "Besoin %d présent à %s" % [i, taille])
+			if carte == null: continue
+			var cadre := carte.get_global_rect()
+			var blocs: Array = []
+			for enfant in carte.get_children():
+				if enfant is Label and ((enfant as Label).text == postes[i] or (enfant as Label).text.begins_with("PRIORITÉ") or (enfant as Label).text.begins_with("À SURVEILLER")):
+					blocs.append(enfant)
+				elif enfant is Panel and (str(enfant.name).begins_with("MarketNeedReason_") or str(enfant.name).begins_with("MarketNeedStock_") or str(enfant.name).begins_with("MarketNeedFollowed_") or str(enfant.name) == "MarketPriorityStock"):
+					blocs.append(enfant)
+					var texte := enfant.find_child(str(enfant.name) + "Texte", false, false) as Label
+					if texte != null:
+						var police := texte.get_theme_font("font")
+						var vrai := police.get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.get_theme_font_size("font_size")).x
+						check(vrai <= texte.size.x + 1.0 and not str(texte.text).ends_with("…"), "Besoin %d à %s : « %s » entier (%d px dans %d)" % [i, taille, texte.text, roundi(vrai), roundi(texte.size.x)])
+			check(blocs.size() >= 5, "Besoin %d à %s : titre, nom et 3 pastilles lus (%d)" % [i, taille, blocs.size()])
+			for a in blocs.size():
+				var ra := _rect_vu(blocs[a] as Control)
+				check(cadre.grow(1.0).encloses(ra), "Besoin %d à %s : « %s » reste dans la carte (%s hors de %s)" % [i, taille, blocs[a].name, ra, cadre])
+				for b in range(a + 1, blocs.size()):
+					var rb := _rect_vu(blocs[b] as Control)
+					check(not ra.grow(-1.0).intersects(rb.grow(-1.0)), "Besoin %d à %s : %s et %s ne se chevauchent pas (%s / %s)" % [i, taille, blocs[a].name, blocs[b].name, ra, rb])
+	recrutement["needs"] = avant
+	root.size = Vector2i(1920, 1080)
+	await settle(10)
+	app._navigate("Recrutement", false)
+	await settle(10)
 
 ## Listes (choix de Léo du 21/11/2026) : en-tête trié souligné ▲/▼, pastilles de poste, forme récente en cases.
 func listes() -> void:

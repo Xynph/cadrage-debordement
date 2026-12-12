@@ -125,6 +125,12 @@ static func _raison_courte(raison: String) -> String:
 	if lecture != null: return "%s fin%s" % [lecture.get_string(1), "s" if int(lecture.get_string(1)) > 1 else ""]
 	return raison
 
+## Largeur (unités du gabarit) du plus large des deux textes à gauche d'une carte de besoin : petit titre et nom du poste.
+static func _largeur_titre(role: String, mot: String) -> float:
+	var nom := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(role, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(34))).x
+	var petit := C.font(700).get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(16))).x
+	return maxf(nom, petit) / maxf(C.density, .01)
+
 func _needs() -> void:
 	var needs: Array = []
 	var seen: Array = []
@@ -182,11 +188,21 @@ func _needs() -> void:
 		if stock > 0:
 			pastilles.append([P.plural(stock, "piste", "pistes"), "MarketPriorityStock" if i == 0 else "MarketNeedStock_" + str(i), "", Pieces.BLEU, func(): Decisions.open_market_position(app, role)])
 			pastilles.append([P.plural(suivies, "suivie", "suivies"), "MarketNeedFollowed_" + str(i), "", Pieces.TURQUOISE, func(): _ouvrir_onglet(2)])
+		# Une seule rangée si tout tient à droite du titre du poste ; sinon la raison monte sur une rangée au-dessus (à droite
+		# du petit titre) et les pistes restent en dessous : jamais de pastille sur le nom du poste ni sur une autre pastille.
+		var largeurs: Array[float] = []
+		var total := 8.0 * maxi(0, pastilles.size() - 1)
+		for pastille: Array in pastilles:
+			largeurs.append(Pieces.largeur_pastille(str(pastille[0])))
+			total += largeurs.back()
+		var bord_titre := 44.0 + _largeur_titre(role, mot) + 16.0
+		var deux_rangees := total > largeur - 20.0 - bord_titre and pastilles.size() > 1 and not raison.is_empty()
 		var droite_pastille := largeur - 20.0
 		for k in range(pastilles.size() - 1, -1, -1):
-			var largeur_pastille := minf(Pieces.largeur_pastille(str(pastilles[k][0])), 300.0)
-			droite_pastille -= largeur_pastille
-			Pieces.pastille(carte, droite_pastille, 28, str(pastilles[k][0]), "", str(pastilles[k][1]), str(pastilles[k][2]), pastilles[k][3], Charte.FILET if choisi else Charte.PANNEAU_3, pastilles[k][4])
+			var en_haut := deux_rangees and k == 0
+			if en_haut: droite_pastille = largeur - 20.0
+			droite_pastille -= largeurs[k]
+			Pieces.pastille(carte, droite_pastille, 6 if en_haut else (50 if deux_rangees else 28), str(pastilles[k][0]), "", str(pastilles[k][1]), str(pastilles[k][2]), pastilles[k][3], Charte.FILET if choisi else Charte.PANNEAU_3, pastilles[k][4])
 			_cible_pastille(carte, str(pastilles[k][1]))
 			droite_pastille -= 8.0
 		for enfant in carte.get_children():
