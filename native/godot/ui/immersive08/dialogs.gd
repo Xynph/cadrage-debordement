@@ -16,6 +16,45 @@ static func watch_file_picker(dialog: FileDialog) -> void:
 		if dialog.visible: _fit.call_deferred(dialog.get_instance_id()))
 	_watch_host(dialog)
 
+## Échelle des fenêtres d'alerte et de confirmation : 1 jusqu'à 1920 x 1080 (aucun changement en 1280 x 720), puis
+## proportionnelle à la fenêtre (1,33 en 2560 x 1440, 2 en 3840 x 2160).
+static func echelle(ecran: Vector2) -> float:
+	return maxf(1.0, minf(ecran.x / 1920.0, ecran.y / 1080.0))
+
+## Ouvre au centre une petite fenêtre d'alerte dessinée pour `base` (pixels à l'échelle 1) : taille et contenu à
+## l'échelle de la fenêtre du jeu, recadrés si la fenêtre change de taille (voir _fit).
+static func show_scaled(dialog: AcceptDialog, base: Vector2i) -> void:
+	dialog.set_meta("immersive_dialog_base", base)
+	var k := _appliquer_echelle(dialog)
+	show_centered(dialog, Vector2i((Vector2(base) * k).round()))
+
+static func _appliquer_echelle(dialog: AcceptDialog) -> float:
+	var base: Vector2i = dialog.get_meta("immersive_dialog_base", Vector2i.ZERO)
+	var host := dialog.get_parent()
+	var k := 1.0
+	if host != null and host.get_viewport() != null: k = echelle(host.get_viewport().get_visible_rect().size)
+	dialog.content_scale_factor = k
+	# Barre de titre (hors du contenu à l'échelle) : texte et hauteur suivent ; rien ne change en 1280 x 720.
+	if k > 1.0 or dialog.has_meta("immersive_titre_origine"):
+		if not dialog.has_meta("immersive_titre_origine"):
+			dialog.set_meta("immersive_titre_origine", [dialog.get_theme_font_size("title_font_size", "Window"), dialog.get_theme_constant("title_height", "Window")])
+		var origine: Array = dialog.get_meta("immersive_titre_origine")
+		dialog.add_theme_font_size_override("title_font_size", roundi(int(origine[0]) * k))
+		dialog.add_theme_constant_override("title_height", roundi(int(origine[1]) * k))
+		for etat in ["embedded_border", "embedded_unfocused_border"]:
+			var fond := dialog.get_theme_stylebox(etat, "Window").duplicate() as StyleBoxFlat
+			if fond == null: continue
+			if not dialog.has_meta("immersive_bord_" + etat): dialog.set_meta("immersive_bord_" + etat, [fond.expand_margin_top, fond.get_margin(SIDE_TOP)])
+			var bord: Array = dialog.get_meta("immersive_bord_" + etat)
+			fond.expand_margin_top = float(bord[0]) * k
+			fond.set_content_margin(SIDE_TOP, float(bord[1]) * k)
+			dialog.add_theme_stylebox_override(etat, fond)
+	var minimum := Vector2i(Vector2(base.x, 0) * k)
+	dialog.set_meta("immersive_dialog_minimum", minimum)
+	dialog.min_size = minimum
+	dialog.set_meta("immersive_dialog_size", Vector2i((Vector2(base) * k).round()))
+	return k
+
 static func show_centered(dialog: AcceptDialog, requested: Vector2i) -> void:
 	# Fenêtre adoptée par une sous-page (recruitment_pages.gd) : son contenu est affiché dans la page, jamais en fenêtre.
 	if dialog.get_meta("en_page", false): return
@@ -89,6 +128,7 @@ static func _fit(dialog_id: int) -> void:
 	if not is_instance_valid(dialog) or not dialog.is_inside_tree() or not dialog.visible: return
 	var screen := Vector2i(dialog.get_parent().get_viewport().get_visible_rect().size)
 	if screen.x<720 or screen.y<520: return
+	if dialog.has_meta("immersive_dialog_base"): _appliquer_echelle(dialog)
 	var file_picker := dialog is FileDialog
 	var target: Vector2i = dialog.get_meta("immersive_dialog_size",dialog.size)
 	# Les sélecteurs peuvent se replier à leur minimum avant le layout de leur liste.
@@ -105,4 +145,5 @@ static func _fit(dialog_id: int) -> void:
 	var minimum_top := maxi(30,title_height)
 	if available.x<0 or available.y<minimum_top: return
 	if file_picker or dialog.has_meta("immersive_dialog_size") or dialog.position.x<0 or dialog.position.y<minimum_top or dialog.position.x>available.x or dialog.position.y>available.y:
-		dialog.position=(available+Vector2i(0,title_height))/2
+		# Alertes à l'échelle : même centrage que popup_centered (la fenêtre d'origine, en 1280 x 720, ne bouge pas).
+		dialog.position=available/2 if dialog.has_meta("immersive_dialog_base") else (available+Vector2i(0,title_height))/2
