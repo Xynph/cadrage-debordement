@@ -1215,16 +1215,22 @@ function factory(){
   wrap('applyMatchInjuries',(result,l)=>extraInjuries(l),null);
   wrap('initializeCollectivePreparation',(result,l)=>scaleCollective(l));
   // Nouvelle saison : la décision prise en fin de saison s'applique, sinon la date habituelle.
-  wrap('advanceSeason',()=>{const s=live();if(!s)return;const st=s.reprise;
+  // Jour du jeu au clic (intersaison, sélections comprises) : l'été de la saison suivante ne commence jamais avant lui.
+  let jourDuClic=null;
+  wrap('advanceSeason',()=>{const s=live();const plancher=jourDuClic;jourDuClic=null;if(!s)return;const st=s.reprise;
    const keep=st.season===s.season;st.season=s.season;st.auto=false;if(!keep){st.choice=null;st.youth=null;st.program=null;st.camp=null;}if(Array.isArray(st.notes))st.notes=[];
-   if(!ete(s))handover(s);},()=>retainNextDefault(live()));
+   if(!ete(s,plancher))handover(s);},()=>{const s=live();jourDuClic=s&&g.nativeAncienEteRecul!==true&&s.phase==='ended'?today(s):null;retainNextDefault(s);});
   return true;
  }
  // Dès la saison 2 : l'été vécu jour par jour, de la reprise du club à l'ouverture du calendrier, quand un amical tombe
  // avant elle. Le plan de la saison se fige à l'ouverture, comme en saison 1 (sync).
- function ete(s){
+ // `plancher` (jour du jeu au clic « Nouvelle saison », 12/12/2026) : la date ne recule jamais ; l'été commence au plus tôt
+ // ce jour-là, et il est sauté quand le clic tombe à l'ouverture (intersaison des sélections vécue jusqu'au 16 août) : les
+ // amicaux d'avant l'ouverture se disputent alors d'un bond, comme avant l'été des saisons suivantes. Ligne de journal
+ // sans la marque `eteSansRecul` (worker.cjs) : été à la date de reprise, comme avant.
+ function ete(s,plancher=null){
   if(g.nativeAncienAmicalDirect===true||g.nativeAncienAmicaux===true||!active(s)||!hasClub(s)||s.worldMode?.day===undefined||typeof CDPreseason==='undefined')return false;
-  const rep=decide(s,s.club,s.reprise),opening=engineStart(s);
+  const opening=engineStart(s),repriseClub=decide(s,s.club,s.reprise),rep=repriseClub===null||plancher===null?repriseClub:Math.max(repriseClub,plancher);
   if(rep===null||rep>=opening||!datesAmicaux(s).some(d=>d<opening))return false;
   s.reprise.plan=null;s.reprise.report=null;
   CDPreseason.summer(s,iso(rep));

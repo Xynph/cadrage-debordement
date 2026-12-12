@@ -45,6 +45,8 @@
 // (academy.cjs) ; sans ce champ, rien n'est noté et la saison s'affiche inconnue.
 // "archivesDetaillees":true : la saison close garde aussi ses lignes finales et ses phases finales (`detail` de l'archive,
 // world-career.cjs, 08/12/2026) ; sans ce champ, archive d'avant (rangs, champion, finaliste). Écrit sur la seule ligne next_season.
+// "eteSansRecul":true : à « Nouvelle saison », l'été de la saison suivante ne commence jamais avant le jour du clic (reprise.cjs,
+// ete, 12/12/2026) ; sans ce champ, il repart de la reprise du club, même passée. Écrit sur la seule ligne next_season.
 // "listeEurope":1 : sur la seule commande epcr_validate, version des règles de la liste européenne (liste-europe.cjs) ;
 // les journaux d'avant n'ont ni cette commande ni cette marque et se rejouent sans rien écrire de plus.
 // "equilibreTactique":true : seulement sur la ligne qui a créé le match du manager, avec l'équilibre des consignes du
