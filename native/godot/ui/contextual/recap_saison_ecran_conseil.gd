@@ -42,7 +42,8 @@ static func conseil(v: Control, p: Control) -> void:
 				if objectifs[i] is Dictionary: _case_objectif(v, d, objectifs[i], 44.0 + (i % 2) * 540.0, y + floori(i / 2.0) * 66.0)
 			y += 66.0 * ceili(objectifs.size() / 2.0)
 		y += 10.0
-	y = _supporters(v, d, y)
+	# Un bloc qui échoue ne ramène jamais la suite au-dessus de lui : la liste des contrats reste sous les blocs déjà posés.
+	y = maxf(y, _supporters(v, d, y))
 	_contrats(v, d, y)
 
 ## Cadran rouge → vert (mêmes bornes que la note du conseil) : aiguille sur la confiance, départ en pointillés.
@@ -142,6 +143,13 @@ static func _supporters(v: Control, d: Control, y: float) -> float:
 	var r: Dictionary = v.recap
 	var fans := _d(r, "fans")
 	if fans.is_empty(): return y
+	# Les champs existent mais valent null quand le moteur n'a pas la donnée : une barre n'est dessinée qu'avec un chiffre.
+	var lignes: Array = []
+	if Outils.est_nombre(fans.get("mood")): lignes.append(["gens", "Supporters", -1, Outils.ent(fans.mood), Charte.REPOS])
+	if Outils.est_nombre(fans.get("moraleEnd")):
+		var depart := Outils.ent(fans.get("moraleStart", fans.moraleEnd), -1)
+		lignes.append(["bouclier", "Vestiaire", depart, Outils.ent(fans.moraleEnd), Charte.MORAL])
+	if lignes.is_empty(): return y
 	var notes := _d(r, "grades")
 	var mentions := _d(r, "mentions")
 	if notes.has("sup"):
@@ -155,9 +163,6 @@ static func _supporters(v: Control, d: Control, y: float) -> float:
 	o.photo_ronde(zs, 0, 4, 48, str(s.photo), Outils.couleur_lettre(str(notes.get("sup", ""))), 2)
 	o.texte(zs, str(s.nom), Outils.BARLOW_GRAS, 22, Charte.CREME, 58, 14, 218)
 	y += 58.0
-	var lignes: Array = []
-	if fans.has("mood"): lignes.append(["gens", "Supporters", -1, int(fans.mood), Charte.REPOS])
-	if fans.has("moraleEnd"): lignes.append(["bouclier", "Vestiaire", Outils.ent(fans.get("moraleStart", fans.moraleEnd)), int(fans.moraleEnd), Charte.MORAL])
 	for l: Array in lignes:
 		var vals: Array = l
 		var z := o.zone(d, 44, y, 1064, 56, func() -> void: Fenetres.chiffres(v, "Groupe", str(vals[1]).to_upper(),
