@@ -92,7 +92,7 @@ module.exports=function nativeModel(){
  };
  // Salaire auquel l'agent ouvrira (nego-donnant.cjs) : montré par l'écran à la place de `salary`, qui reste le devis du marché.
  const annonceLibre=source=>{const n=typeof negoDemandeLibre==='function'&&negoDemandeLibre(source);return n?{salaireOuverture:n}:{};};
- const market=S.market.map(source=>{
+ const market=(typeof recrueMemoAvec==='function'?recrueMemoAvec:f=>f())(()=>(typeof nativeProjectionMinimale!=='undefined'&&nativeProjectionMinimale===true?[]:S.market).map(source=>{
   const p=JSON.parse(JSON.stringify(source));
   const negotiation=currentNegotiation(p.id,'recruit'),maxYears=Math.min(3,careerContractYears(p));
   const withdrawn=negotiation?.status==='withdrawn';
@@ -104,7 +104,7 @@ module.exports=function nativeModel(){
   return {...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),id:p.id,name:p.name,pos:p.pos,age:p.age,rating:p.rating,...nativePlayerAttributes(p),
    ...(typeof salaireMaxVue==='function'?salaireMaxVue(p,'recruit'):{}),
    salary:askingWage(p,'recruit'),...annonceLibre(source),fee,minYears:1,maxYears,available,reason,...(vedette?{vedette:true}:{}),loan:pretPiste(p),...(typeof clausesOffre==='function'?{offre:clausesOffre(p,'recruit')}:{}),...(negotiation?{negotiation}:{}),...(quotaBadge(p)?{quota:quotaBadge(p)}:{}),...(formeRecente(p.id)?{formeRecente:formeRecente(p.id)}:{}),...(typeof roleContratRoles==='function'?{roles:roleContratRoles(source,'recruit')}:{}),...(typeof tonAgentVue==='function'?{agent:tonAgentVue(p.id)}:{})};
- });
+ }));
  const pair=nextMatch(),l=S.live;
  // Météo vue par le manager : libellé, conseil du staff (sans la phrase du vent, composée par l'écran avec
  // les noms affichés) et camp qui a le vent dans le dos à chaque période ([1re, 2e]), null sans vent orienté.

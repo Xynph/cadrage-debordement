@@ -4,6 +4,7 @@
 // soldes et effectifs des clubs (transferts), graine du hasard et empreinte de chaque section de l'état S
 // (classements, calendrier, marché…). Deux sorties de même graine se comparent avec --comparer.
 // Usage : node scripts/carriere-chrono.cjs --graine 7 --saisons 2 --sortie e.json [--club 29] [--complet] [--depuis 2] [--phases]
+//   --minimal : projection minimale des simulations (option projectionMinimale : ni marché ni domaines lourds non lus par le harnais) ;
 //   --complet : modèle complet de l'interface (sans le mode rapide) ; --depuis n : part du point de reprise du début
 //   de la saison n (tests/helpers/carriere-reprise.cjs ; joué puis gardé s'il manque) ; CD_REPRISES=0 : aucun point.
 //   node scripts/carriere-chrono.cjs --comparer a.json b.json : sections, soldes et effectifs identiques ?
@@ -35,7 +36,7 @@ if (args[0] === '--comparer') {
 const GRAINE = Number(opt('--graine', 4242)), SAISONS = Number(opt('--saisons', 1)), CLUB = Number(opt('--club', 29)), SORTIE = opt('--sortie', null);
 const DEPUIS = Number(opt('--depuis', 1)), PHASES = args.includes('--phases'), COMPLET = args.includes('--complet');
 const t0 = Date.now();
-const options = { ...(COMPLET ? { rapide: false, simulation: true } : {}), ...(PHASES ? { timing: true } : {}) };
+const options = { ...(COMPLET ? { rapide: false, simulation: true } : {}), ...(PHASES ? { timing: true } : {}), ...(args.includes('--minimal') ? { projectionMinimale: true } : {}) };
 const chrono = {}, phases = {};
 const { jeu, model: depart, repriseDe, garder } = ouvrirSaison({ graine: GRAINE, saison: DEPUIS, carriere: { club: CLUB }, options });
 const handle = jeu.bridge.handle;

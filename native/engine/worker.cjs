@@ -341,6 +341,8 @@ function createBridge(options={}){
   ctx.nativeSemaineDoublon=options.semaineDoublon===true;
   // Essais seulement : plafond d'export abaissé pour exercer la réduction sans perte des grands exports.
   if(Number.isInteger(options.saveBytes)&&options.saveBytes>0)ctx.nativeSaveBytes=options.saveBytes;
+  // Simulations seulement (harnais testVm) : projection minimale, sans les domaines lourds que le harnais ne lit pas ni la liste du marché.
+  if(options.testVm===true&&options.projectionMinimale===true)ctx.nativeProjectionMinimale=true;
   // Export compressé sans perte (exportVersion 4, dist/saves.js) : gzip + base64 quand le document dépasse le plafond.
   saveCompression.install(ctx);
   ctx.nativeLegacyModes=legacyModes;ctx.nativeLegacyCareerMessage=LEGACY_CAREER_MESSAGE;
