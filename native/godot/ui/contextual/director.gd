@@ -340,9 +340,19 @@ func _close(restore: bool = true) -> void:
 		if is_instance_valid(app.coach): app.coach.visible = _coach_visible
 
 func command(command_name: String, payload: Dictionary = {}) -> void:
-	if app.waiting: return
+	if app.waiting and not _ordre_retenu_pendant_attente(command_name): return
 	app._command(command_name, payload)
 	_refresh_controls()
+
+## « Confier la fin » cliqué pendant qu'une minute du direct (ou une décision légère) attend le moteur : l'ordre n'est pas jeté, la
+## coque le met en file (une seule place) et l'envoie dès la réponse ; jamais deux fois, jamais le match une fois fini.
+func _ordre_retenu_pendant_attente(command_name: String) -> bool:
+	if command_name != "delegate" or kind != "live" or not app.queued_action.is_empty(): return false
+	# Attente d'une décision légère du direct (minute, pause, changement…) : la coque sait la mettre en file. Pas derrière
+	# un chargement à panneau d'attente ni un autre « Confier la fin ».
+	var attente := str(app.last_command)
+	if attente in ["delegate", "snapshot"] or load("res://main_etat.gd").shows_wait_panel(attente): return false
+	return not _live().is_empty() and not bool(_live().get("finished", false))
 
 func open_invitation(id: String) -> void:
 	if match_immersed(): return

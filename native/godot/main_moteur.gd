@@ -240,6 +240,10 @@ static func _send_queued_action(m: Control) -> void:
 	if m.closing or m.waiting or m.queued_action.is_empty(): return
 	var next: Dictionary = m.queued_action.duplicate(true)
 	m.queued_action.clear()
+	# « Confier la fin » resté en file derrière une minute qui a fini le match : plus rien à confier, jamais envoyé.
+	if next.command == "delegate" and m.model.get("live") is Dictionary and bool(m.model.live.get("finished", false)):
+		m.command_wait_overlay.dismiss()
+		return
 	var suite_roles: Array = next.get("suite_roles", [])
 	if not suite_roles.is_empty():
 		m.queued_action = suite_roles.pop_front()
