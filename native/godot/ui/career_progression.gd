@@ -66,7 +66,11 @@ static func next_day(meta: Dictionary, fixture: Variant) -> Dictionary:
 static func continue_stops(preferences: Dictionary) -> Dictionary:
 	var blessures := str(preferences.get("continue_injuries", "titulaires"))
 	# « messages » n'est plus réglable : tout courrier qui arrive arrête l'avance (ui/regle_courrier.gd).
-	return {"messages": "importants", "blessures": blessures if blessures in ["titulaires", "effectif"] else "titulaires"}
+	var stops := {"messages": "importants", "blessures": blessures if blessures in ["titulaires", "effectif"] else "titulaires"}
+	# Rythme d'avancée : « équilibré » (défaut) n'ajoute rien, le dictionnaire reste celui d'avant.
+	var rythme := str(preferences.get("continue_rythme", "equilibre"))
+	if rythme in ["express", "complet"]: stops["rythme"] = rythme
+	return stops
 
 ## Sauvegarde complète due entre `last` et `now` (AAAA-MM-JJ) pour la fréquence des Réglages : même règle que
 ## `due` dans native/engine/action-journal.cjs (jour : date changée ; semaine : autre lundi ; mois : autre mois).

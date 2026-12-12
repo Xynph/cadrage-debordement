@@ -847,6 +847,7 @@
       "tests/godot-centre-parcours-fenetre.cjs": 73,
       "tests/godot-championnats-suivis.cjs": 36,
       "tests/godot-reglages-images.cjs": 95,
+      "tests/godot-rythme-avancee.cjs": 45,
       "tests/godot-chargement-da.cjs": 33,
       "tests/godot-club-da.cjs": 58,
       "tests/godot-club-history-clicks.cjs": 93,

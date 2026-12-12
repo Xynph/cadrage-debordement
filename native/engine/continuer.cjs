@@ -41,6 +41,8 @@ const STOPS = Object.freeze({
   marche: { mandatory: false, label: 'Fenêtre des transferts' },
   offre: { mandatory: false, label: 'Offre pour un joueur' },
   fatigue: { mandatory: false, label: 'Gabi : titulaires fatigués' },
+  // Retour de blessure : seulement au rythme Complet (continuer-arrets.json, rythmes).
+  retour: { mandatory: false, label: 'Retour de blessure' },
   reprise: { mandatory: false, label: 'Reprise de l’entraînement' },
   // Éléments informatifs de la pré-saison (reprise.cjs, courrier en Réception) : arrêt sans réponse attendue ; un
   // nouvel appui sur Continuer repart. Un seul arrêt par semaine, qui résume tous les éléments de la semaine.
@@ -60,6 +62,8 @@ const ARRETS = require('./continuer-arrets.json');
 // Règle d'attente de la réouverture de la sélection : seule source, reprise telle quelle dans SIGNAL_SOURCE.
 const { regleAttenteReouverture } = require('./international-native.cjs');
 const MESSAGE_MODES = ['importants', 'tous', 'aucun'];
+// Rythme d'avancée : Équilibré est le comportement d'avant le réglage (défaut, jamais envoyé à part).
+const RYTHMES = ARRETS.rythmes.liste, RYTHME_DEFAUT = ARRETS.rythmes.defaut;
 // Pas de niveaux (décision de Léo, 16/11/2026) : tous les éléments informatifs arrêtent l'avance ; le joueur ne
 // choisit que les messages et les blessures. L'ancien réglage `stops.flux` est encore accepté, et ignoré.
 const NOTE_LABELS = { retour: 'retour des internationaux', amical: 'compte rendu de match amical', stage: 'bilan du stage', recrutement: 'dernier point recrutement', veille: 'veille de la 1re journée' };
@@ -171,14 +175,29 @@ const SIGNAL_SOURCE = `(function(){
 
 function options(payload = {}) {
   const stops = payload.stops ?? {};
-  if (typeof stops !== 'object' || stops === null || Array.isArray(stops) || Object.keys(stops).some(k => !['messages', 'blessures', 'ignorer', 'flux', 'courrier'].includes(k)) || (stops.courrier !== undefined && typeof stops.courrier !== 'boolean'))
+  if (typeof stops !== 'object' || stops === null || Array.isArray(stops) || Object.keys(stops).some(k => !['messages', 'blessures', 'ignorer', 'flux', 'courrier', 'rythme'].includes(k)) || (stops.courrier !== undefined && typeof stops.courrier !== 'boolean'))
     throw Error('Réglages d’arrêt invalides.');
+  const rythme = stops.rythme ?? RYTHME_DEFAUT;
+  if (!RYTHMES.includes(rythme)) throw Error('Rythme d’avancée inconnu.');
   const messages = stops.messages ?? 'importants', blessures = stops.blessures ?? 'titulaires';
   if (!MESSAGE_MODES.includes(messages) || !INJURY_MODES.includes(blessures) || (stops.flux !== undefined && typeof stops.flux !== 'string')) throw Error('Réglages d’arrêt invalides.');
   // Arrêts facultatifs ignorés (outils, essais, réglage avancé) : jamais un arrêt obligatoire.
   const ignorer = stops.ignorer ?? [];
   if (!Array.isArray(ignorer) || ignorer.length > 20 || ignorer.some(k => !STOPS[k] || STOPS[k].mandatory)) throw Error('Arrêt obligatoire ou inconnu : il ne peut pas être ignoré.');
-  return { messages, blessures, ignorer: [...new Set(ignorer)], ...(stops.courrier === true ? { courrier: true } : {}) };
+  return reglagesRythme({ messages, blessures, ignorer: [...new Set(ignorer)], ...(stops.courrier === true ? { courrier: true } : {}) }, rythme);
+}
+// Rythme d'avancée appliqué aux réglages d'arrêt. Équilibré : tels quels (aucune clé en plus : même résultat qu'avant
+// le réglage). Express : tous les arrêts facultatifs ignorés (le courrier à réponse reste, voir informatifs) et plus
+// d'arrêt « un courrier est arrivé ». Complet : blessures et messages au plus large.
+function reglagesRythme(base, rythme) {
+  if (rythme === 'equilibre') return base;
+  const r = ARRETS.rythmes[rythme];
+  if (rythme === 'express') {
+    const gardes = new Set(r.garde || []);
+    const { courrier, ...reste } = base;
+    return { ...reste, rythme, ignorer: [...new Set([...base.ignorer, ...Object.keys(STOPS).filter(k => !STOPS[k].mandatory && !gardes.has(k))])] };
+  }
+  return { ...base, rythme, messages: r.messages ?? base.messages, blessures: r.blessures ?? base.blessures };
 }
 
 function validate(payload) {
@@ -258,6 +277,12 @@ function detect(before, after, settings, repriseDate = null) {
       const hurt = added(before.injured, after.injured).filter(id => !pool || pool.has(id));
       return hurt.length && (after.names[hurt[0]] || 'Un joueur') + (hurt.length > 1 ? ' et ' + (hurt.length - 1) + ' autre' + (hurt.length > 2 ? 's' : '') : '') + (hurt.length > 1 ? ' blessés' : ' blessé') + (pool ? ' (titulaire' + (hurt.length > 1 ? 's' : '') + ').' : '.');
     }],
+    ['retour', () => {
+      if (settings.rythme !== 'complet') return false;
+      const club = new Set(String(after.squad || '').split(','));
+      const back = (before.injured || []).filter(id => !(after.injured || []).includes(id) && club.has(String(id)));
+      return back.length && (before.names?.[back[0]] || 'Un joueur') + (back.length > 1 ? ' et ' + (back.length - 1) + ' autre' + (back.length > 2 ? 's' : '') + ' sont de retour' : ' est de retour') + ' de blessure.';
+    }],
     ['effectif', () => after.squad !== before.squad && 'Un joueur est arrivé ou a quitté le club.'],
     ['marche', () => after.window !== before.window && after.window !== null && 'Les clubs ont bougé sur le marché des transferts.'],
     ['offre', () => { const known = new Set((before.offers || []).map(o => o.id)), fresh = (after.offers || []).filter(o => !known.has(o.id));
@@ -266,7 +291,7 @@ function detect(before, after, settings, repriseDate = null) {
       const tired = added(before.tired, after.tired);
       if (!tired.length || !after.next) return false;
       const days = Math.round((Date.parse(after.next.date) - Date.parse(after.today)) / 86400000);
-      return days >= 0 && days <= 7 && (after.names[tired[0]] || 'Un titulaire') + ' est sous 70 % de condition avant le match du ' + shortDate(after.next.date) + '.';
+      return days >= 0 && (days <= 7 || settings.rythme === 'complet') && (after.names[tired[0]] || 'Un titulaire') + ' est sous 70 % de condition avant le match du ' + shortDate(after.next.date) + '.';
     }],
     ['a_noter', () => noteDigest(before, after)],
     ['reprise', () => repriseDate && after.today === repriseDate && before.today !== repriseDate && 'Le groupe reprend l’entraînement aujourd’hui.'],
@@ -300,7 +325,8 @@ const pts = st => st && st.rank ? ordinal(st.rank) + (st.size ? ' sur ' + st.siz
 // [{type, key, label, detail, nature}]. Vide si l'arrêt « info » est ignoré.
 function informatifs(before, after, settings = {}) {
   if (!before || !after || !after.today || before.today === after.today) return [];
-  if ((settings.ignorer || []).includes('info')) return [];
+  // Express : « info » est ignoré avec tous les facultatifs, mais un courrier qui attend une réponse arrête toujours.
+  if ((settings.ignorer || []).includes('info') && settings.rythme !== 'express') return [];
   const allowed = new Set(Object.keys(TYPES)), out = [];
   const push = (type, key, detail, extra = {}) => { if (allowed.has(type) && detail) out.push({ type, key: type + ':' + key, label: TYPES[type].label, detail, nature: 'info', ...extra }); };
   const v = after.veille;
@@ -350,7 +376,8 @@ function informatifs(before, after, settings = {}) {
   const lus = new Set((before.courrier || []).map(x => x.id));
   for (const c of (after.courrier || []).filter(x => !lus.has(x.id)))
     push('courrier', c.id, c.expediteur + ' : ' + c.sujet, { mail: c.id, nature: NATURES.includes(c.nature) ? c.nature : 'action', priorite: c.priorite, ...(c.joueur ? { joueur: c.joueur } : {}) });
-  return out.sort((a, b) => rangItem(a) - rangItem(b) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  return out.filter(i => settings.rythme !== 'express' || (i.type === 'courrier' && i.nature === 'action'))
+    .sort((a, b) => rangItem(a) - rangItem(b) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
 // Manque d'effectif pour la feuille de 23 : clé (rencontre + places) tant que la rencontre est dans la fenêtre
 // d'alerte (continuer-arrets.json, effectif_court.joursAvant), sinon null.
@@ -443,6 +470,14 @@ function arrets(before, after, settings, repriseDate = null) {
     const titre = arrivee(before, after);
     if (titre !== null) all.push({ kind: 'message', label: STOPS.message.label, detail: titre || 'Nouveau message en Réception.' });
   }
+  // Rythme Complet : chaque message du jour a son arrêt (Équilibré n'en montre qu'un, le dernier arrivé) ; les autres
+  // suivent le même jour, sans avancer (file des arrêts du jour).
+  if (settings.rythme === 'complet' && after && before && after.serial > before.serial) {
+    const fresh = (after.inbox || []).filter(m => m.n > before.serial);
+    // Celui que montre déjà l'arrêt principal (detect : le dernier de la liste) n'est pas répété.
+    const montres = primary && primary.kind === 'message' ? fresh.slice(-1) : [];
+    for (const m of [...fresh].sort((a, b) => a.n - b.n)) if (!montres.includes(m)) all.push({ kind: 'message', label: STOPS.message.label, detail: m.title || 'Nouveau message en Réception.' });
+  }
   return { stop: all[0] || null, queue: all.slice(1) };
 }
 
@@ -467,7 +502,7 @@ function plan(after, repriseDate = null, ignorer = []) {
   if (after.decisionNext && after.decisionNext.date > after.today) candidates.push({ kind: 'decision', date: after.decisionNext.date, detail: after.decisionNext.detail });
   const note = ign.includes('a_noter') ? null : nextDigest(after.notes, after.notesNext, after.today);
   if (note) candidates.push({ kind: 'a_noter', date: note.date, detail: note.detail });
-  if (repriseDate && repriseDate > after.today) candidates.push({ kind: 'reprise', date: repriseDate });
+  if (repriseDate && repriseDate > after.today && !ign.includes('reprise')) candidates.push({ kind: 'reprise', date: repriseDate });
   if (after.meeting && !after.meeting.completed) {
     const label = ({ press: 'Conférence de presse', medical: 'Point médical', board: 'Rendez-vous avec la direction' })[after.meeting.kind] || 'Rendez-vous du club';
     candidates.push({ kind: 'rendez_vous', date: new Date(Date.parse(after.today) + 86400000).toISOString().slice(0, 10), detail: label });
@@ -476,4 +511,4 @@ function plan(after, repriseDate = null, ignorer = []) {
   return candidates[0] || null;
 }
 
-module.exports = { arrivee, plan, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };
+module.exports = { RYTHMES, RYTHME_DEFAUT, arrivee, plan, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };

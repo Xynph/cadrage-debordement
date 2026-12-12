@@ -274,7 +274,14 @@ static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, ma
 		(colonne as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 		zone.add_child(colonne)
 	var aide := "Les matchs, rendez-vous et décisions obligatoires arrêtent toujours « Continuer », comme les moments à savoir (veille et lendemain de match, rapport médical, fin de phase, mi-saison, marché, recruteur), parfois plusieurs fois le même jour."
+	# Rythme d'avancée : Express et Complet décident seuls des arrêts, la rangée « Blessures » ne reste qu'en Équilibré.
+	var rythme := _groupe(colonne, "RYTHME")
+	_segments(rythme, "PreferencesContinueRythme", ["Express", "Équilibré", "Complet"], ["express", "equilibre", "complet"], majs,
+		func() -> String: return str(profile.data.get("continue_rythme", "equilibre")),
+		func(v: String): regler.call("continue_rythme", v))
 	var blessures := _groupe(colonne, "ARRÊT SUR BLESSURES")
+	blessures.name = "PreferencesContinueBlessures"
+	majs.append(func(): blessures.visible = str(profile.data.get("continue_rythme", "equilibre")) == "equilibre")
 	_segments(blessures, "PreferencesContinueInjuries", ["Titulaires", "Tout l’effectif"], ["titulaires", "effectif"], majs,
 		func() -> String: return str(profile.data.get("continue_injuries", "titulaires")),
 		func(v: String): regler.call("continue_injuries", v)).tooltip_text = aide
