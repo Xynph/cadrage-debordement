@@ -131,7 +131,7 @@ static func _professionals(list: VBoxContainer, app: Control, data: Dictionary, 
 		var options: Array = [[-1,"Choisir le club d’accueil"]]
 		for club: Dictionary in data.loanClubs: options.append([club.id,club.name])
 		var choice := _choice(list, p.name, options, func(value):
-			if int(value) >= 0: _send(app,data,"academy_loan",{"playerId":p.id,"to":value},"Confirmer le prêt",p.name + " sera transféré dans l’effectif choisi jusqu’à l’intersaison."))
+			if int(value) >= 0: _send(app,data,"academy_loan",{"playerId":p.id,"to":value,"confirmed":true}))
 		choice.name = "YouthPathwayLoanClub"
 		choice.set_meta("player_id",p.id)
 		choice.disabled = data.locked or app.waiting

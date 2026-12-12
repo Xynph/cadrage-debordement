@@ -1048,6 +1048,7 @@
       "tests/small-window-contracts.cjs": 100,
       "tests/godot-recherche.cjs": 105,
       "tests/godot-centre-passerelle.cjs": 40,
+      "tests/godot-fenetres-natives.cjs": 45,
       "tests/godot-personnalisation-affiches.cjs": 45,
       "tests/godot-centre-generations.cjs": 60,
       "tests/godot-centre-filieres.cjs": 86,

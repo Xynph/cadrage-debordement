@@ -137,7 +137,9 @@ func pret() -> void:
 	var hote_nom := clubs.get_item_text(1)
 	clubs.select(1)
 	clubs.item_selected.emit(1)
-	if not press("AdoptedConfirmationOk") or not await wait_engine(): return
+	# Un clic sur le club prête directement : aucun bloc de confirmation ne s'ouvre (règle de Léo).
+	check(controle("AdoptedConfirmationOk") == null, "3 · prêt sans confirmation")
+	if not await wait_engine(): return
 	var parcours: Dictionary = app.model.clubLife.academyPathways
 	check(parcours.loans.any(func(p: Dictionary): return p.id == id and p.to == hote_id), "3 · prêt confirmé dans le modèle")
 	check(Pages.actuelle(app) == "pret" and controle("YouthPathwayLoanClub") == null, "3 · la même page a retiré le choix du club")

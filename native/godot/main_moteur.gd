@@ -581,7 +581,7 @@ static func failed(m: Control, message: String) -> void:
 		d.canceled.connect(d.queue_free)
 	m.add_child(d)
 	if is_instance_valid(m.navigation_controller): d.visibility_changed.connect(m.navigation_controller._refresh_controls)
-	d.popup_centered(Vector2i(590, 180))
+	preload("res://ui/immersive08/dialogs.gd").show_scaled(d, Vector2i(590, 180))
 	d.confirmed.connect(d.queue_free)
 	var acquitter := func(): m.set_meta("refus_acquitte", true)
 	d.confirmed.connect(acquitter)
