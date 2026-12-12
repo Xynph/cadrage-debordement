@@ -414,4 +414,4 @@ static func _fenetre_pret(ctx: Dictionary, id: String) -> void:
 	clubs.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.name) < str(b.name))
 	var elements: Array = []
 	for cl: Dictionary in clubs: elements.append({"id": int(cl.id), "libelle": str(cl.name)})
-	V.fenetre_liste(ctx, "PasserellePretFenetre", "Club d’accueil", "bus", elements, func(to: Variant): V.envoyer(ctx, "academy_loan", {"playerId": id, "to": to}, 0, "Confirmer le prêt"))
+	V.fenetre_liste(ctx, "PasserellePretFenetre", "Club d’accueil", "bus", elements, func(to: Variant): V.envoyer(ctx, "academy_loan", {"playerId": id, "to": to, "confirmed": true}))
