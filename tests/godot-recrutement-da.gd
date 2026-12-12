@@ -668,8 +668,37 @@ func listes() -> void:
 	app._navigate("Recrutement", false)
 	await settle(8)
 
+## Onglet Contrat d'un dossier ouvert en sous-page : chaque ligne d'argent se lit sur le fond de l'onglet (contraste WCAG ≥ 4,5:1 ;
+## avant : encre du carnet 0b1517 sur panneau sombre, environ 1,1:1, les chiffres étaient là mais invisibles).
+func contrat_lisible(debuts: Array, contexte: String) -> void:
+	var onglets := node("ProspectProfileTabs") as TabContainer
+	check(onglets != null, "Dossier (%s) : onglets présents" % contexte)
+	if onglets == null: return
+	for i in onglets.get_tab_count():
+		if onglets.get_tab_title(i) == "Contrat": onglets.current_tab = i
+	await settle(4)
+	var fond := Charte.PANNEAU
+	var style := onglets.get_theme_stylebox("panel") as StyleBoxFlat
+	if style != null and style.bg_color.a > .95: fond = style.bg_color
+	for debut: String in debuts:
+		var lignes: Array = onglets.find_children("*", "Label", true, false).filter(func(l: Node) -> bool: return (l as Label).text.begins_with(debut))
+		check(lignes.size() == 1 and (lignes[0] as Label).is_visible_in_tree(), "Dossier (%s) : une ligne « %s » visible" % [contexte, debut])
+		if lignes.size() != 1: continue
+		var rapport := Charte.contraste((lignes[0] as Label).get_theme_color("font_color"), fond)
+		check(rapport >= 4.5, "Dossier (%s) : « %s » lisible sur le fond de l'onglet (contraste %.2f:1, 4,5 attendu)" % [contexte, debut, rapport])
+
 ## Dossier : sous-page (retour au catalogue, Échap), jamais une fenêtre.
 func dossier_page() -> void:
+	# Joueur d'un autre club (marché entre clubs) : Indemnité au club / Salaire proposé lisibles.
+	var vendeurs: Array = app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", [])
+	check(not vendeurs.is_empty(), "Marché entre clubs : au moins un joueur d'un autre club")
+	if not vendeurs.is_empty():
+		var vendeur := str(vendeurs[0].get("playerId", vendeurs[0].get("id", "")))
+		check(load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app, "interclub", vendeur), "Dossier d'un joueur d'un autre club ouvert en sous-page")
+		await settle(10)
+		await contrat_lisible(["Indemnité au club", "Salaire proposé"], "joueur d'un autre club")
+		load("res://ui/immersive08/recruitment_pages.gd").fermer(app)
+		await settle(10)
 	# Accord de Léo via le directeur, 30/11 (D7) : dans la relève (source du tableau), le nom d'une piste ouvre la fiche
 	# complète (règle du 25/11), plus le dossier ; mêmes contrôles : aucune fenêtre, retour au catalogue d'origine.
 	await press("OpenRegenScouting")
@@ -693,6 +722,7 @@ func dossier_page() -> void:
 		for i in onglets.get_tab_count(): noms.append(onglets.get_tab_title(i))
 	var retour := node("RecrutementRetour") as Button
 	check(onglets != null and noms == ["Profil", "Observation", "Contrat", "Ton effectif"] and retour != null, "Dossier : onglets et retour au catalogue (%s)" % str(noms))
+	await contrat_lisible(["Prime à la signature", "Salaire demandé"], "piste de la relève")
 	if retour != null: retour.pressed.emit()
 	await settle(10)
 	check(app.route == "Recrutement" and str(app.management_ui.market.get("source", "")) == "releve" and node("ImmersivePlayerFull") == null, "Retour du dossier : la relève")

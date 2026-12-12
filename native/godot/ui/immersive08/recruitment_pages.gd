@@ -368,7 +368,18 @@ static func _dossier(app: Control, cadre: Control, titre: Label, courant: Dictio
 	var effectif: VBoxContainer = G.scroll(onglets)
 	effectif.get_parent().name = "Ton effectif"
 	Prospect._squad(effectif, app.model.get("squad", []), personne)
+	_encre_claire(onglets)
 	_charte(cadre)
+
+## Le dossier est posé sur le panneau sombre de la page, mais ses lignes sont écrites avec l'encre du carnet (feuille claire) :
+## sombre sur sombre, illisibles (Indemnité au club, Salaire proposé…). Encre → ivoire, encre secondaire → ivoire secondaire.
+static func _encre_claire(racine: Node) -> void:
+	for noeud: Node in racine.find_children("*", "Label", true, false):
+		var etiquette := noeud as Label
+		if not etiquette.has_theme_color_override("font_color"): continue
+		var couleur := etiquette.get_theme_color("font_color")
+		if couleur == Charte.ENCRE: etiquette.add_theme_color_override("font_color", Charte.IVOIRE)
+		elif couleur == Charte.ENCRE_2: etiquette.add_theme_color_override("font_color", Charte.IVOIRE_2)
 
 ## Hôte du contenu adopté pour cette page : créé au premier affichage (construit la fenêtre d'origine puis l'adopte).
 static func _hote(app: Control, kind: String) -> Control:
