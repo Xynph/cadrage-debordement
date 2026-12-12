@@ -468,6 +468,7 @@
       "tests/reprise-date-commande-bascule.cjs": 45,
       "tests/reprise-date-internationale.cjs": 38,
       "tests/reprise-dates-passees.cjs": 11,
+      "tests/reprise-decision-lectures.cjs": 25,
       "tests/reprise-journal-date-exclusive.cjs": 27,
       "tests/reprise-rejeu-date.cjs": 55,
       "tests/season-recap-tresorerie.cjs": 89,

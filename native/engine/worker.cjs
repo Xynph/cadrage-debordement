@@ -1545,14 +1545,14 @@ function createBridge(options={}){
      ctx.nativePayload={club:payload.club};
      const model=snapshotRaw();model.clubSheet=JSON.parse(run('JSON.stringify(nativeSystems.domain("clubSheet").sheet(nativePayload.club))'));model.clubSheet.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,payload.club,clubHistory[payload.club]),archives:model.archives,clubId:payload.club,clubName:model.clubSheet.name});
      // La fiche est lue à part : même présentation que le modèle (noms, logos, compétitions du pack actif).
-     model.clubSheet=packs.projectExtra(model.clubSheet);
+     model.clubSheet=packs.projectExtra(model.clubSheet);continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Onglet Effectif › Prêts (lecture seule, rien n'est écrit) : native/engine/prets-pros.cjs, `feuille`.
     if(command==='prets_sheet'){
      if(Object.keys(payload).length)throw Error('Paramètres des prêts invalides.');
      if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
-     const model=snapshotRaw();model.pretsSheet=packs.projectExtra(JSON.parse(run('JSON.stringify(nativeSystems.domain("pretsPros").feuille())')));
+     const model=snapshotRaw();model.pretsSheet=packs.projectExtra(JSON.parse(run('JSON.stringify(nativeSystems.domain("pretsPros").feuille())')));continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Page d'une rencontre (lecture seule, rien n'est écrit) : native/engine/avant-match.cjs, `rencontre`.
@@ -1562,7 +1562,7 @@ function createBridge(options={}){
      ctx.nativePayload={fixture:payload.fixture};
      const model=snapshotRaw(),lu=JSON.parse(run('JSON.stringify(nativeSystems.domain("avantMatch").rencontre(nativePayload.fixture))'));
      // Rencontre inconnue : réponse vide mais datée, la page ne la redemande pas.
-     model.matchSheet=packs.projectExtra(lu||{fixtureId:payload.fixture,inconnue:true});
+     model.matchSheet=packs.projectExtra(lu||{fixtureId:payload.fixture,inconnue:true});continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Compétitions › Statistiques (lecture seule, rien n'est écrit) : native/engine/stats-competition.cjs.
@@ -1571,7 +1571,7 @@ function createBridge(options={}){
      if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
      const priorPayload=ctx.nativePayload;ctx.nativePayload=voulu;
      let brut;try{brut=JSON.parse(run(statsCompetition.VM_SOURCE));}finally{if(priorPayload===undefined)delete ctx.nativePayload;else ctx.nativePayload=priorPayload;}
-     const model=snapshotRaw();model.competitionStats=packs.projectExtra(brut);
+     const model=snapshotRaw();model.competitionStats=packs.projectExtra(brut);continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Aperçu d'un club à la création (écran « Options de carrière ») : lecture seule, sans carrière requise,
@@ -2351,6 +2351,8 @@ function createBridge(options={}){
   // l'entraînement ou rendez-vous en file. Lecture seule, seulement en calendrier journalier.
   const repriseDate=()=>run("(()=>{try{return CDReprise.project()?.club?.date??null}catch(e){return null}})()");
   var continueIgnore=[]; // var : lisible par continuePlan même pendant l'initialisation du pont.
+  // Aussi sur les lectures à part (fiche club, prêts, rencontre, statistiques) : leur modèle remplace celui de l'écran, et
+  // sans decisionsDue le bouton principal redevenait « Continuer » sur « La reprise » (chasse du 12/12/2026).
   function continuePlan(model){
    if(!model?.meta?.calendarCadence)return;
    // Arrêts facultatifs ignorés par la dernière avance demandée (outils, essais) : aucun par défaut.
