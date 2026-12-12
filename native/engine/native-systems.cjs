@@ -52,6 +52,8 @@ function bootstrap(){
   // Domaines mémorisables : projections coûteuses relues sans changement entre deux décisions (marché entre clubs,
   // carrière du manager, staff…), sans état transitoire ni dépendance au déroulé d'une commande.
   const MEMO_DOMAINS=new Set(['interclubMarket','managerCareer','regenScouting','clubSupport','staffCareer','coachNotebook','youthDevelopment','staffMentoring','clubWorld','performanceAnalysis','staffEmployment','staffNegociation','press','rechercheCiblee','conseilJeu']);
+  // Domaines mémorisables que les simulations du harnais lisent (rendez-vous médicaux, conférence de presse).
+  const MINIMAL_GARDES=new Set(['clubSupport','press']);
   // Réglage hors de S dont dépend une projection mémorisée (d.memoKey, ex. presse obligatoire) : un autre réglage périme la mémoire.
   const extraOf=d=>typeof d.memoKey==='function'?String(d.memoKey()):'';
   ${Object.entries(domains).map(([key,d])=>d.commands.map(c=>`owners.set(${JSON.stringify(c)},domains[${JSON.stringify(key)}]);`).join('')).join('')}
@@ -74,8 +76,12 @@ function bootstrap(){
    projectParts(sections,skip=null){
     if(!S)return [];
     const parts=[];
+    // Simulations de carrière (option projectionMinimale, harnais testVm) : les domaines lourds que le harnais ne lit pas
+    // (marché, staff, centre…) ne sont ni calculés ni rendus ; seuls ceux de MINIMAL_GARDES le sont.
+    const minimale=typeof nativeProjectionMinimale!=='undefined'&&nativeProjectionMinimale===true;
     for(const [key,d] of Object.entries(domains)){
      let text;
+     if(minimale&&MEMO_DOMAINS.has(key)&&!MINIMAL_GARDES.has(key)){continue;}
      if(skip&&skip.has(key)&&MEMO_DOMAINS.has(key)){parts.push([key,null]);continue;}
      if(!MEMO_DOMAINS.has(key)){text=JSON.stringify(d.project());}
      else{

@@ -28,7 +28,7 @@ function createWorldEditions(base,pacific=null,japan=null,nationale=null,champ=n
   if(version===3)check(registry.clubs.every(c=>c.id>=68?c.leagueId===(c.id<80?'jlo-d1':'jlo-d2'):c.leagueId===pacific.clubs[c.id].leagueId));
   if(version===4)check(registry.clubs.every(c=>c.id>=88?c.leagueId==='nationale'&&c.key==='nat:slot-'+c.id:c.leagueId===japan.clubs[c.id].leagueId));
   if(version===5)check(registry.clubs.every(c=>c.id>=102?c.leagueId==='champ'&&c.key==='champ:slot-'+c.id:c.leagueId===nationale.clubs[c.id].leagueId));
-  const limits=Object.freeze(version===5?{maxMatches:1600,saveBytes:24*1024*1024,maxSaveNodes:2600000,requestBytes:50*1024*1024}:{maxMatches:version===4?1400:1200,saveBytes:(version===4?20:16)*1024*1024,maxSaveNodes:version===4?2100000:1500000,requestBytes:(version===4?42:34)*1024*1024});
+  const limits=Object.freeze(version===5?{maxMatches:1600,saveBytes:24*1024*1024,maxSaveNodes:4200000,requestBytes:50*1024*1024}:{maxMatches:version===4?1400:1200,saveBytes:(version===4?20:16)*1024*1024,maxSaveNodes:version===4?2100000:1500000,requestBytes:(version===4?42:34)*1024*1024});
   return Object.freeze({...def,limits,leagueIds:Object.freeze(leagueIds),members:Object.freeze(members),playable:Object.freeze(registry.clubs.filter(c=>Object.hasOwn(members,c.leagueId)).map(c=>c.id)),guests:Object.freeze(guests)});
  });
  // Recherche par identifiant ou par mode : index (première édition de chaque valeur, comme entries.find).
