@@ -1038,6 +1038,7 @@
       "tests/godot-transfert-bilan.cjs": 125,
       "tests/godot-transferts-ecrans.cjs": 129,
       "tests/godot-vente-joueurs.cjs": 56,
+      "tests/godot-vestiaire-semaine.cjs": 175,
       "tests/godot-world-entity-targets.cjs": 4,
       "tests/godot-zones-classement.cjs": 3,
       "tests/match-pass-live.cjs": 3,
