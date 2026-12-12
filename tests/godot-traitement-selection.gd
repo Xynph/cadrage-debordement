@@ -31,9 +31,9 @@ func modele(role := "nation") -> Dictionary:
 
 func titres(panneau: Control) -> Array:
 	var out: Array = []
-	# Lignes du fil (Godot numérote les homonymes : ContinueProgressMessage2…), hors pastille d'avatar.
-	for ligne: Node in panneau.find_children("ContinueProgressMessage*", "PanelContainer", true, false):
-		if ligne.is_queued_for_deletion() or str(ligne.name).contains("Avatar"): continue
+	# Lignes du fil : enfants directs de la liste (les homonymes sont renommés par Godot).
+	for ligne: Node in panneau._messages.get_children():
+		if ligne.is_queued_for_deletion(): continue
 		var titre := ligne.find_child("ContinueProgressMessageTitle", true, false) as Label
 		if titre != null: out.append(titre.text)
 	return out
@@ -56,10 +56,10 @@ func run() -> void:
 	check(vus == ["Jour de match avec ta sélection"], "Ce qui se passe : le courrier de la sélection arrivé pendant l'avance, seul (%s)" % str(vus))
 	check(panneau._courriers.size() == 1 and panneau._courriers.has("international:match-day/eng-ire"), "Compté une fois, identifiant de la Réception (%s)" % str(panneau._courriers.keys()))
 	var c: Dictionary = panneau._courriers.get("international:match-day/eng-ire", {})
-	check(Continue.service(c) == "sel", "Service Sélections")
+	check(Continue.service(c) == "sel" and str(c.get("heure", "")) == "09:00", "Service Sélections, heure de la Réception (%s)" % str(c.get("heure", "")))
 	# Sélectionneur seul (chasse du 11/12, A2-2) : rien du club qu'il n'a plus (courrier, séances, blessés).
 	check(panneau._seances_faites().is_empty() and panneau._blesses() == 0, "Sélectionneur seul : ni séance ni blessé du club (%d, %d)" % [panneau._seances_faites().size(), panneau._blesses()])
-	# Club (double poste) : son courrier, ses séances et ses blessés restent, avec le courrier de la sélection.
+	# Double poste : comme avant, le courrier, les séances et les blessés du club (fil du club inchangé).
 	var club := modele("dual")
 	club.meta.calendarToday = "2026-07-13"
 	panneau.begin({"date": "2026-07-13", "model": club}, false)
@@ -68,7 +68,7 @@ func run() -> void:
 	await settle(6)
 	var cles: Array = panneau._courriers.keys()
 	cles.sort()
-	check(cles == ["club-medecin", "club-president", "international:match-day/eng-ire"], "Club : courriers du club et de la sélection (%s)" % str(cles))
+	check(cles == ["club-medecin", "club-president"], "Double poste : courriers du club, comme avant (%s)" % str(cles))
 	check(panneau._seances_faites().size() == 1 and panneau._blesses() == 1, "Club : séance et blessé comptés")
 	panneau.dismiss()
 	panneau.queue_free()

@@ -1028,17 +1028,22 @@ func _courriers_du_modele(model: Dictionary, to: String) -> void:
 	_ajouter_courriers(liste)
 
 
-## Courrier des sélections (`international.mail`, hors `clubMail`) arrivé pendant l'avance : mêmes identifiant, objet et
-## expéditeur qu'en Réception (reception_canvas.gd), service Sélections. Ceux du jour de départ y étaient déjà.
+## Sélectionneur seul : courrier des sélections (`international.mail`, hors `clubMail`) arrivé pendant l'avance, avec
+## l'identifiant, l'objet, l'expéditeur et l'heure de la Réception (reception_canvas.gd : début de journée du moteur, jamais
+## après l'horloge le jour même), service Sélections. Ceux du jour de départ y étaient déjà. Club et double poste : inchangé.
 func _courriers_internationaux(model: Dictionary, to: String) -> Array:
 	var liste: Array = []
+	if not Selections.nation_only(model): return liste
 	var Reception: Script = load("res://ui/immersive08/reception_canvas.gd")
-	var seul: bool = Selections.nation_only(model)
+	var horloge: Variant = model.get("meta", {}).get("horloge") if model.get("meta") is Dictionary else null
+	var maintenant := str(horloge.get("heure", "")) if horloge is Dictionary else ""
+	var debut := "%02d:%02d" % [Reception.DEBUT_JOURNEE / 60, Reception.DEBUT_JOURNEE % 60]
 	for event: Dictionary in Reception.international_mail(model):
 		var id := "international:" + str(event.id)
 		var d := str(event.get("date", ""))
 		if _deja_montres.has(id) or d.length() < 10 or d <= _from or (to.length() >= 10 and d > to): continue
-		liste.append({"id": id, "date": d, "heure": "", "categorie": "", "categorieLabel": "", "expediteur": "Fédération" if seul else "Sélections",
+		var heure := maintenant if d == to and maintenant.length() == 5 and maintenant < debut else debut
+		liste.append({"id": id, "date": d, "heure": heure, "categorie": "", "categorieLabel": "", "expediteur": "Fédération",
 			"sujet": str(event.get("title", "Sélections internationales")), "type": null, "joueur": null, "club": null, "agent": null, "selection": true})
 	return liste
 
