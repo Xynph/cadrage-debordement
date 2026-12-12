@@ -246,6 +246,16 @@ func run() -> void:
 	check(app.find_child("RepriseDialog",true,false)!=null,"La reprise s’ouvre d’elle-même sur la décision")
 	var rodage := app.find_child("RepriseDecisionOption_amicaux_rodage",true,false) as Button
 	check(rodage!=null and not rodage.disabled,"Option rodage à domicile disponible")
+	# « LA REPRISE → » pressé alors que La reprise est déjà ouverte : rien n'avance, le choix attendu s'allume (jamais un clic mort).
+	check(app.primary_text().begins_with("LA REPRISE"),"Continuer annonce La reprise (« %s »)" % app.primary_text())
+	var jour_signe := str(app.model.meta.get("calendarToday",""))
+	var commande_signe: int = app.bridge._next_id
+	app.primary_action()
+	await settle()
+	var signe: Variant = app.get_node_or_null("SigneDecision")
+	check(signe!=null and is_instance_valid(signe.cible) and str(signe.cible.name)=="RepriseDecisionOptions_amicaux","Reprise déjà ouverte : le choix des amicaux s’allume")
+	check(app.bridge._next_id==commande_signe and str(app.model.meta.get("calendarToday",""))==jour_signe and app.route=="Préparation","Reprise déjà ouverte : aucune avance, même écran")
+	rodage = app.find_child("RepriseDecisionOption_amicaux_rodage",true,false) as Button
 	if rodage != null:
 		await press(rodage); await response()
 	var chosen: Array = app.model.clubLife.reprise.decisions.filter(func(d): return d.key=="amicaux")

@@ -54,7 +54,7 @@ static func _actions(app: Control, page: Control, rappels: Dictionary) -> float:
 	droite -= Kit.touche(page, droite, 40, "Ctrl Entrée", true) + 14
 	var selection: Dictionary = app.model.get("selection", {})
 	var valider := bouton(page, droite, "Valider la feuille", "check", rappels.valider, "TacticsValidate", true)
-	valider.disabled = not selection.get("valid", false) or not Selection.editable(app)
+	valider.disabled = not selection.get("valid", false) or int(rappels.get("corriger", -1)) >= 0 or not Selection.editable(app)
 	valider.tooltip_text = "Valider la feuille et passer à la préparation · Ctrl+Entrée" if not valider.disabled else "Feuille à compléter"
 	droite -= valider.size.x / C.density + 16
 	if not Roles.view(app.model).is_empty():
@@ -111,7 +111,8 @@ static func _pastille(parent: Control, x: float, y: float, texte: String, icone:
 
 static func _feuille(app: Control, page: Control, x: float, limite: float, rappels: Dictionary) -> void:
 	var selection: Dictionary = app.model.get("selection", {})
-	var valide := bool(selection.get("valid", false))
+	# Un joueur parti (sélection, absent de l'amical) encore sur la feuille : place à corriger, la feuille n'est pas valide.
+	var valide := bool(selection.get("valid", false)) and int(rappels.get("corriger", -1)) < 0
 	var erreurs: Array = selection.get("errors", [])
 	var choisir: Callable = rappels.choisir
 	var titulaires := 0

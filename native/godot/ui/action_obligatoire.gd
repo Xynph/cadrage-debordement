@@ -123,7 +123,11 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 	elif str(action.ouvrir) == "imprevu":
 		load("res://ui/imprevu_fenetre.gd").ouvrir(app)
 	elif str(action.ouvrir) == "doublon":
-		load("res://ui/immersive08/doublon_page.gd").open(app, "retour" if str(action.id) == "doublon/retour" else "depart")
+		var retour := str(action.id) == "doublon/retour"
+		var deja_doublon: bool = app.route == "Doublon"
+		load("res://ui/immersive08/doublon_page.gd").open(app, "retour" if retour else "depart")
+		# Page déjà ouverte : le choix attendu s'allume (ui/signe_decision.gd), comme pour le courrier.
+		if deja_doublon: load("res://ui/signe_decision.gd").signaler_plus_tard(app, "DoublonSuivreStaff" if retour else "DoublonMode_*")
 	elif str(action.ouvrir) == "conversation":
 		load("res://ui/conversation_panneau.gd").ouvrir(app)
 	elif str(action.ouvrir) == "conversation_staff":
@@ -134,7 +138,11 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		var directeur: Variant = app.get("contextual_director")
 		if is_instance_valid(directeur): directeur.render_if_needed()
 	else:
+		# Déjà en Réception (le courrier y est souvent déjà ouvert, sélectionné ou affiché par défaut) : ses réponses s'allument
+		# (ui/signe_decision.gd), sinon l'appui semblerait mort.
+		var deja: bool = app.route == "Réception"
 		ouvrir_courrier(app, str(action.id))
+		if deja: load("res://ui/signe_decision.gd").signaler_plus_tard(app, "InboxReplyBand")
 	return true
 
 ## Ouvre la lettre dans son dossier et laisse son action au manager.

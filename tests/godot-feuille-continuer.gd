@@ -1,7 +1,7 @@
 extends SceneTree
 ## Vraie règle de la composition « comme FM », dans le vrai jeu : une carrière créée par le jeu commence en
-## « Je fais moi-même » avec une feuille vide ; « Continuer » mène au jour du match, où la feuille vide bloque
-## le coup d'envoi et renvoie à la Composition ; une fois la feuille faite, le coup d'envoi part.
+## « Je fais moi-même » avec une feuille vide ; « Continuer » mène au jour du match et, du même appui, à la
+## Composition (avant : un jour passé sans changer d'écran, puis un second appui) ; la feuille vide bloque le coup d'envoi ; une fois la feuille faite, le coup d'envoi part.
 
 const Parcours = preload("helpers/contextual_flow.gd")
 
@@ -46,16 +46,26 @@ func tester() -> void:
 
 	# « Continuer » jusqu'au jour du match, rendez-vous du club réglés en chemin.
 	var jour_de_match := false
+	var route_arrivee := ""
 	for essai in 40:
 		if not await Parcours.settle_club_meetings(app, self, verifier): return
 		if app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false):
 			jour_de_match = true
 			break
+		# Appui depuis le Bureau : l'écran d'arrivée vient de l'appui lui-même, pas d'un arrêt précédent (veille → Composition).
+		app._navigate("Bureau")
+		await process_frame
 		if not await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": str(app.model.meta.calendarToday)}): return
+		route_arrivee = app.route
 	verifier(jour_de_match, "Continuer mène au jour du match")
 	if not jour_de_match: return
 	var statut: Dictionary = app.model.meta.get("feuille", {})
 	verifier(statut.get("complete") == false and int(statut.get("compte", -1)) == 0, "Jour du match : feuille toujours vide (le staff n'a rien écrit)")
+	# Le même appui qui arrive au jour du match ouvre la Composition (l'arrêt « match » du moteur la désigne).
+	var avance: Variant = app.model.meta.get("advanceUntilEvent")
+	var arret: Variant = avance.get("stop") if avance is Dictionary else null
+	verifier(arret is Dictionary and str(arret.get("kind", "")) == "match" and str(arret.get("ecran", "")) == "Composition", "Arrêt du moteur : jour de match, écran Composition (%s)" % str(arret))
+	verifier(route_arrivee == "Composition", "Feuille vide : l'appui qui arrive au jour du match ouvre la Composition (route %s)" % route_arrivee)
 
 	# Blocage visible : Continuer annonce la Composition et y mène ; coup d'envoi et délégation inactifs.
 	app._navigate("Bureau")
@@ -81,6 +91,7 @@ func tester() -> void:
 	if not await Parcours.command_wait(app, self, verifier, "auto_lineup"): return
 	verifier(app.model.meta.get("feuille", {}).get("complete") == true, "Feuille complète après la Composition")
 	verifier(app.model.meta.get("feuilleMode") == "manuel", "Composer ne change pas le réglage")
+	await joueur_parti()
 	app._navigate("Bureau")
 	await process_frame
 	app.primary_action()
@@ -97,3 +108,25 @@ func tester() -> void:
 	verifier(app.last_command == "begin_match", "Le coup d’envoi lance le match")
 	if not await attendre_moteur(): return
 	verifier(app.model.get("live") is Dictionary, "Match en cours après le coup d’envoi")
+
+## Feuille pleine mais un joueur parti le jour du match (convoqué, absent de l'amical) : le moteur ne le compte pas et
+## ne le propose plus à sa place (tests/feuille-fm-11.cjs). L'écran ne dit pas « Valide », Valider est inactif, et
+## Continuer, déjà sur la Composition, ouvre les candidats de sa place (avant : rien ne bougeait).
+func joueur_parti() -> void:
+	var copie: Dictionary = app.model.duplicate(true)
+	var place: Dictionary = app.model.selection.slots[10]
+	(place.eligibleIds as Array).erase(place.playerId)
+	app.model.meta.feuille = {"complete": false, "compte": 22, "requis": 23}
+	app._navigate("Composition")
+	for i in 3: await process_frame
+	verifier(app.primary_text() == "COMPOSITION  →", "Joueur parti : Continuer annonce la Composition")
+	var valider := app.find_child("TacticsValidate", true, false) as Button
+	verifier(valider != null and valider.disabled, "Joueur parti : Valider la feuille inactif")
+	verifier(app.find_child("TacticsCorriger", true, false) != null, "Joueur parti : la feuille n'est pas « Valide »")
+	app.selected_slot = 3
+	app.primary_action()
+	await process_frame
+	verifier(app.route == "Composition" and app.selected_slot == 10, "Joueur parti : Continuer ouvre sa place (%d)" % app.selected_slot)
+	verifier(app.find_child("TacticsCandidates", true, false) != null, "Joueur parti : candidats de sa place affichés")
+	app.model = copie
+	app.selected_slot = -1

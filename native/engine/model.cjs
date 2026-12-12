@@ -122,12 +122,15 @@ module.exports=function nativeModel(){
  const nextMeteo=()=>{try{const m=typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.meteoAnnoncee==='function'?CDWorldCareer.meteoAnnoncee(S):null;return pair?meteoAffiche(m,pair):null;}catch(e){return null;}};
  const fixture=france?CDFranceCompetition.userFixture(S):null;
  const errors=sheetErrors(),all=[...S.lineup,...S.reserves];
+ // Convoqués ou absents le jour du prochain match (tournée, congés d'un amical) : jamais proposés sur la feuille, et
+ // celui qui y reste est une place à corriger, comme le compte de la feuille du moteur (world-career.cjs, feuilleStatus).
+ const partis=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)&&!S.live?new Set(own.players.filter(p=>CDWorldCareer.clubReleaseOn(S,p.id)).map(p=>p.id)):new Set();
  const selection={valid:errors.length===0,errors,slots:all.map((playerId,slot)=>({
   slot,
   ...(typeof nativePositionAptitudes==='undefined'?{}:{positionNumber:nativePositionAptitudes.positionNumber(slot)}),
   label:slot<15?POS[slot]:BENCH_LABELS[slot-15],
   playerId,
-  eligibleIds:own.players.filter(p=>!p.injury&&(slot<15?slotEligible(p,slot):benchEligible(p,slot-15))).map(p=>p.id)
+  eligibleIds:own.players.filter(p=>!p.injury&&!partis.has(p.id)&&(slot<15?slotEligible(p,slot):benchEligible(p,slot-15))).map(p=>p.id)
  }))};
  // Alerte de fatigue (Gabi) : titulaires de la feuille du prochain match sous 70 % de condition et remplaçants frais.
  if(!errors.length&&!l&&pair&&S.phase!=='ended'&&typeof nativePositionAptitudes!=='undefined'){const advice=nativePositionAptitudes.fatigueAdvice(own,S.lineup,S.reserves,70);if(advice)selection.fatigue=advice;}
