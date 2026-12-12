@@ -84,6 +84,7 @@ func remplit(nom: String, vide_max := 64.0) -> void:
 			app._render()
 			await wait_engine()
 		var vide := vide_bas()
+		print("VIDE_BAS %s %dx%d : %d (au plus %d)" % [nom, taille.x, taille.y, int(vide), int(vide_max)])
 		check(vide >= 0.0 and vide <= vide_max, "%s à %d×%d : le corps occupe la hauteur (vide sous le dernier bloc : %d, au plus %d)" % [nom, taille.x, taille.y, int(vide), int(vide_max)])
 	root.size = origine
 	for i in 3:
