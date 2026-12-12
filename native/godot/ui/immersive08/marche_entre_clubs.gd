@@ -999,10 +999,7 @@ static func _cible_heros(app: Control, racine: Control, zone: Rect2, p: Dictiona
 			T.legende(fond, x, ligne, "Pot.")
 			Staff.pastille(fond, x + 62, ligne - 9, int(Staff.resume(app.model, q, false).potentiel), 44, "PreContractPotentiel")
 	# Chiffres exacts du jeu : fin de contrat, salaire, indemnité (ou clause), demande du pré-contrat s'il est ouvert.
-	var cases: Array = [["Fin de contrat", str(pre.get("endsLabel", G.contract_year(p.get("contractEnd", 0)))), Pieces.ORANGE, "PreContractFin"],
-		["Salaire", G.salary(p.get("salary", 0)), Pieces.BLEU, "PreContractSalaireActuel"],
-		["Clause" if p.get("clauseRequise", false) else "Indemnité", G.euros(int(_valeur_tri(p, "fee"))), Pieces.TURQUOISE, "PreContractIndemnite"]]
-	if ouvert: cases.append(["Demande", Salaire.exact(pre.get("salary", 0)), Charte.CONFIANCE, "PreContractDemande"])
+	var cases := chiffres_cible(p, pre, est_signe, ouvert)
 	var largeur := minf(zone.size.x - x0 - 40, 1500.0)
 	var bande := D.rect(fond, Rect2(x0, haut + 214, largeur, 96), Color(0, 0, 0, .34), Charte.RAYON_CARTE)
 	bande.name = "PreContractChiffres"
@@ -1012,6 +1009,20 @@ static func _cible_heros(app: Control, racine: Control, zone: Rect2, p: Dictiona
 		if i > 0: D.rect(bande, Rect2(i * lc, 16, 1, 64), Color(Charte.IVOIRE, .12))
 		T.legende(bande, i * lc + 28, 34, str(c[0]), lc - 40)
 		T.chiffre(bande, i * lc + 28, 76, str(c[1]), c[2], 38, lc - 40).name = str(c[3])
+
+## Cases du bandeau [légende, texte, couleur, nom du nœud] : fin de contrat, salaire, prime à la signature, demande ouverte.
+## Un pré-contrat se fait sans indemnité (le calendrier le dit) : le seul argent est la prime, celle du devis (ouvert) ou
+## celle réellement débitée (signé) ; « — » quand le moteur n'en annonce pas (fermé). Jamais la valeur de transfert du joueur.
+static func chiffres_cible(p: Dictionary, pre: Dictionary, est_signe: bool, ouvert: bool) -> Array:
+	var prime := "—"
+	var signe: Dictionary = pre.get("signed") if pre.get("signed") is Dictionary else {}
+	if est_signe and signe.has("premium"): prime = G.euros(int(signe.premium))
+	elif ouvert and pre.has("premium"): prime = G.euros(int(pre.premium))
+	var cases: Array = [["Fin de contrat", str(pre.get("endsLabel", G.contract_year(p.get("contractEnd", 0)))), Pieces.ORANGE, "PreContractFin"],
+		["Salaire", G.salary(p.get("salary", 0)), Pieces.BLEU, "PreContractSalaireActuel"],
+		["Prime à la signature", prime, Pieces.TURQUOISE, "PreContractPrimeCase"]]
+	if ouvert: cases.append(["Demande", Salaire.exact(pre.get("salary", 0)), Charte.CONFIANCE, "PreContractDemande"])
+	return cases
 
 ## En-tête de la carte : titre, ce que vaut l'accord, puis à droite le compte à rebours (une seule fois) et le budget.
 static func _entete_calendrier(app: Control, carte: Control, largeur: float, pre: Dictionary, est_signe: bool, ouvert: bool) -> void:
