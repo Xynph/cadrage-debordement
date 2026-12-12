@@ -142,6 +142,14 @@ func run() -> void:
 	if attendu == null: await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
 	await Flow.settle_club_meetings(app, self, check)
 	choisir_candidat()
+	# Sous-ensemble « remplissage » (tests/godot-transferts-remplissage.cjs) : seulement les pages Réponse du club, Offre reçue et
+	# Vente conclue, pour mesurer que leur corps occupe la hauteur sans dépendre des autres parcours.
+	if OS.get_environment("CD_TRANSFERTS_SOUS_ENSEMBLE") == "remplissage":
+		etape("offre_seule"); await offre_seule()
+		etape("reponse_du_club"); await reponse_du_club()
+		etape("vente_reception"); await vente_reception()
+		finish()
+		return
 	etape("liste_vide"); await liste_vide()
 	etape("offre_depuis_le_dossier"); await offre_depuis_le_dossier()
 	etape("reponse_du_club"); await reponse_du_club()
@@ -383,6 +391,18 @@ func offre_depuis_le_dossier() -> void:
 
 ## Un clic sur le palier le plus bas : l'offre part, l'étape change. Si le club accepte tout de suite (étape 3), on tente
 ## les joueurs suivants du marché jusqu'à une contre-proposition.
+## Ouvre la page A1 depuis le dossier du candidat (sans le parcours complet du marché entre clubs).
+func offre_seule() -> void:
+	if candidat.is_empty(): return
+	check(Pages.ouvrir_dossier(app, "interclub", str(candidat.id)), "Dossier du joueur d'un autre club ouvert")
+	await settle(10)
+	var faire := node("TransfertFaireUneOffre") as Button
+	check(faire != null, "Bouton « Faire une offre » sur le dossier")
+	if faire != null: faire.pressed.emit()
+	await wait_engine()
+	await attendre("Transfert_offre_paliers")
+	check(page_kind() == "offre_club", "« Faire une offre » → page A1")
+
 func reponse_du_club() -> void:
 	if candidat.is_empty() or page_kind() != "offre_club": return
 	var premier := 0
