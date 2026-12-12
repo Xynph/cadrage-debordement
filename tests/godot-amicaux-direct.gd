@@ -4,6 +4,7 @@ extends SceneTree
 # le laisse au staff. Jamais de classement, de rang, de conférence ni du nom du championnat.
 # CD_AMICAUX_DIRECT_CAPTURES=<dossier> (et un rendu graphique) : captures.
 const Flow = preload("helpers/contextual_flow.gd")
+const MainMoteur = preload("res://main_moteur.gd")
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -67,6 +68,20 @@ func cliquer(nom: String) -> bool:
 		await process_frame
 	await settle()
 	return true
+
+## Vrai clic de souris poussé tout de suite (dans l'image où l'état vient d'être lu : pas d'image de plus avant l'appui).
+func clic_immediat(point: Vector2) -> void:
+	var mouvement := InputEventMouseMotion.new()
+	mouvement.position = point
+	mouvement.global_position = point
+	root.push_input(mouvement, true)
+	for appui: bool in [true, false]:
+		var clic := InputEventMouseButton.new()
+		clic.button_index = MOUSE_BUTTON_LEFT
+		clic.pressed = appui
+		clic.position = point
+		clic.global_position = point
+		root.push_input(clic, true)
 
 func capture(nom: String) -> void:
 	var dossier := OS.get_environment("CD_AMICAUX_DIRECT_CAPTURES")
@@ -269,16 +284,34 @@ func run() -> void:
 	var plus := noeud("MatchBetweenMore") as MenuButton
 	check(plus != null, "moi : menu Plus du direct")
 	if plus == null: return finish()
-	# Un ordre donné pendant qu'une réponse est attendue n'est pas retenu : comme un joueur, on le redonne.
-	for essai in 3:
-		await wait_idle()
-		plus = noeud("MatchBetweenMore") as MenuButton
-		if apres() != null or plus == null: break
-		plus.get_popup().id_pressed.emit(2)
-		await settle(20)
-		await cliquer("MatchBetweenHandOverConfirm")
-		await wait_idle()
-		if await attendre_apres(60000) != null: break
+	# « Confier la fin » cliqué (vrai clic) pendant qu'une minute du direct est en route : le bouton n'est pas grisé, l'ordre est
+	# retenu et joué dès la réponse (plus de redonne), une seule fois, même redonné ; jamais envoyé quand le match est fini.
+	plus.get_popup().id_pressed.emit(2)
+	await settle(10)
+	var confirmer := noeud("MatchBetweenHandOverConfirm") as Button
+	check(confirmer != null, "moi : panneau « Confier la fin à l'adjoint »")
+	if confirmer == null: return finish()
+	var delegations := func() -> int: return Array(app.bridge.sent_commands).count("delegate")
+	check(delegations.call() == 0, "moi : aucun ordre envoyé avant le clic")
+	var fenetre := Time.get_ticks_msec() + 90000
+	while not (app.waiting and str(app.last_command) == "tick" and app.queued_action.is_empty()) and Time.get_ticks_msec() < fenetre: await process_frame
+	check(app.waiting and str(app.last_command) == "tick", "moi : une minute du direct est en route (%s)" % str(app.last_command))
+	check(not confirmer.disabled, "moi : « Confier la fin à l'adjoint → » n'est pas grisé pendant la minute en route")
+	clic_immediat(rect(confirmer).get_center())
+	# Le même ordre redonné aussitôt (double clic) ne part pas deux fois.
+	if app.waiting: app.contextual_director.command("delegate")
+	var retenu := func() -> bool: return delegations.call() > 0 or str(app.queued_action.get("command", "")) == "delegate" or str(app.last_command) == "delegate"
+	fenetre = Time.get_ticks_msec() + 5000
+	while not retenu.call() and Time.get_ticks_msec() < fenetre: await process_frame
+	check(retenu.call(), "moi : l'ordre cliqué pendant la minute en route est retenu")
+	await wait_idle()
+	if await attendre_apres(60000) != null:
+		check(delegations.call() == 1, "moi : l'ordre n'est envoyé qu'une fois (%d)" % delegations.call())
+		# Un ordre resté en file alors que le match est fini n'est jamais envoyé.
+		app.queued_action = {"command": "delegate", "payload": {}, "target_route": ""}
+		MainMoteur._send_queued_action(app)
+		await settle(10)
+		check(delegations.call() == 1 and app.queued_action.is_empty(), "moi : un ordre en file après la fin du match n'est pas envoyé")
 	await apres_match("moi", 0)
 
 	# 2e amical : « Gabi ».
