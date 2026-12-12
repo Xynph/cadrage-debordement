@@ -190,7 +190,8 @@ function factory(){
  const adviceBriefing=d=>{const e=v69Evidence(d),lv=responsable('briefing'),seuil=lv===null?4:lv<55?6:lv<65?5:lv>=75?3:4;return e.danger>=seuil?'couverture':Math.max(e.pack,e.backs)>=seuil?(e.pack>=e.backs?'pack':'espaces'):'neutre';};
  // Préparateur : mêmes seuils que son alerte (charge d'un titulaire à 45 et plus, ou XV sous 70 de condition).
  const adviceTraining=()=>{const xv=starters();return xv.some(p=>physicalLoadValue(p)>=45)||xv.length&&xv.reduce((a,p)=>a+p.condition,0)/xv.length<70?'proteger':'equilibrer';};
- // Médecin : rééducation prudente pour les blessés sans choix, reprise progressive au retour. `takeOver` (au moment de
+ // Médecin : rééducation prudente pour les blessés sans choix, reprise progressive au retour (sans délégation, seulement
+ // pour le joueur resté en reprise une semaine sans décision : installHooks, repriseConseillee). `takeOver` (au moment de
  // confier) : il reprend aussi les blessés restés au suivi standard.
  function staffMedical(s,takeOver=false){
   if(!CDMedicalV68.canManage(s))return;
@@ -266,7 +267,11 @@ function factory(){
  function installHooks(){
   if(trainWeek.__nativeSupportMedical)return true;
   // Joueurs en protocole commotion : hors des protocoles génériques (décision médicale), disponibilité recalée au jour.
-  const prior=trainWeek,wrapped=function(...args){const state=S,trained=state?.trained;if(state&&!trained&&!state.live&&delegated(state,'medical'))staffMedical(state);const before=new Map((state?.clubs?.[state.club]?.players||[]).filter(p=>!protocolOf(p)).map(p=>[p.id,{injury:p.injury,protocol:CDMedicalV68.treatment(p)}]));const result=prior.apply(this,args);if(state&&S===state&&!trained&&state.trained){CDMedicalV68.completeTraining(state,before);const ref=referenceDay(state);if(ref)syncAt(state,ref);}return result;};wrapped.__nativeSupportMedical=true;trainWeek=wrapped;
+  // Médical non confié (11/12/2026) : un joueur guéri resté « en reprise » sans décision du manager depuis la séance
+  // précédente reçoit à celle-ci le choix conseillé du médecin (reprise progressive). Ligne de journal sans la marque
+  // `repriseConseillee` (worker.cjs, nativeAncienneReprise) : il reste en reprise, comme avant.
+  const repriseConseillee=s=>{if(globalThis.nativeAncienneReprise===true||!CDMedicalV68.canManage(s))return;for(const p of s.clubs[s.club].players)if(!protocolOf(p)&&!(p.injury>0)&&p.medicalV68?.stage==='reprise')CDMedicalV68.returnToPlay(s,p.id,'progressif',{save:()=>true});};
+  const prior=trainWeek,wrapped=function(...args){const state=S,trained=state?.trained;if(state&&!trained&&!state.live){if(delegated(state,'medical'))staffMedical(state);else repriseConseillee(state);}const before=new Map((state?.clubs?.[state.club]?.players||[]).filter(p=>!protocolOf(p)).map(p=>[p.id,{injury:p.injury,protocol:CDMedicalV68.treatment(p)}]));const result=prior.apply(this,args);if(state&&S===state&&!trained&&state.trained){CDMedicalV68.completeTraining(state,before);const ref=referenceDay(state);if(ref)syncAt(state,ref);}return result;};wrapped.__nativeSupportMedical=true;trainWeek=wrapped;
   // Briefing confié : sans choix du manager pour cette rencontre, le plan de l'adjoint vaut au coup d'envoi.
   const select=v69Selection;v69Selection=function(d){const key=v69Context(d);return key&&delegated(S,'briefing')&&S.v69Briefing?.context!==key?adviceBriefing(d):select(d);};
   return true;
