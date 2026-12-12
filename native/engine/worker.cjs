@@ -1288,7 +1288,7 @@ function createBridge(options={}){
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
     // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
     // ne s'écrivent qu'au passage de saison.
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -1486,6 +1486,8 @@ function createBridge(options={}){
      ctx.nativeAncienRiviere=replay.riviereCentre!==true;
      // Avant archivesDetaillees : saison close archivée sans lignes finales ni phases finales (world-career.cjs, archiveDetail).
      ctx.nativeAncienArchives=replay.archivesDetaillees!==true;
+     // Avant courrierMutation : à la prise de poste, le courrier « à répondre » de l'ancien club restait ouvert (club-mail.cjs).
+     ctx.nativeAncienCourrierMutation=replay.courrierMutation!==true;
      // Avant vedettes : aucun joueur ne refuse de venir pour la taille du club (club-budget.cjs, vedetteRefus).
      ctx.nativeAncienVedettes=replay.vedettes!==true;
      // Avant memoireJoueurs : ni identité, ni mouvement, ni effectif de saison des joueurs du club (memoire-joueurs.cjs, 07/12/2026).
@@ -1556,14 +1558,14 @@ function createBridge(options={}){
      ctx.nativePayload={club:payload.club};
      const model=snapshotRaw();model.clubSheet=JSON.parse(run('JSON.stringify(nativeSystems.domain("clubSheet").sheet(nativePayload.club))'));model.clubSheet.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,payload.club,clubHistory[payload.club]),archives:model.archives,clubId:payload.club,clubName:model.clubSheet.name});
      // La fiche est lue à part : même présentation que le modèle (noms, logos, compétitions du pack actif).
-     model.clubSheet=packs.projectExtra(model.clubSheet);
+     model.clubSheet=packs.projectExtra(model.clubSheet);continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Onglet Effectif › Prêts (lecture seule, rien n'est écrit) : native/engine/prets-pros.cjs, `feuille`.
     if(command==='prets_sheet'){
      if(Object.keys(payload).length)throw Error('Paramètres des prêts invalides.');
      if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
-     const model=snapshotRaw();model.pretsSheet=packs.projectExtra(JSON.parse(run('JSON.stringify(nativeSystems.domain("pretsPros").feuille())')));
+     const model=snapshotRaw();model.pretsSheet=packs.projectExtra(JSON.parse(run('JSON.stringify(nativeSystems.domain("pretsPros").feuille())')));continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Page d'une rencontre (lecture seule, rien n'est écrit) : native/engine/avant-match.cjs, `rencontre`.
@@ -1573,7 +1575,7 @@ function createBridge(options={}){
      ctx.nativePayload={fixture:payload.fixture};
      const model=snapshotRaw(),lu=JSON.parse(run('JSON.stringify(nativeSystems.domain("avantMatch").rencontre(nativePayload.fixture))'));
      // Rencontre inconnue : réponse vide mais datée, la page ne la redemande pas.
-     model.matchSheet=packs.projectExtra(lu||{fixtureId:payload.fixture,inconnue:true});
+     model.matchSheet=packs.projectExtra(lu||{fixtureId:payload.fixture,inconnue:true});continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Compétitions › Statistiques (lecture seule, rien n'est écrit) : native/engine/stats-competition.cjs.
@@ -1582,7 +1584,7 @@ function createBridge(options={}){
      if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
      const priorPayload=ctx.nativePayload;ctx.nativePayload=voulu;
      let brut;try{brut=JSON.parse(run(statsCompetition.VM_SOURCE));}finally{if(priorPayload===undefined)delete ctx.nativePayload;else ctx.nativePayload=priorPayload;}
-     const model=snapshotRaw();model.competitionStats=packs.projectExtra(brut);
+     const model=snapshotRaw();model.competitionStats=packs.projectExtra(brut);continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Aperçu d'un club à la création (écran « Options de carrière ») : lecture seule, sans carrière requise,
@@ -2289,6 +2291,7 @@ function createBridge(options={}){
      ctx.nativeSemaineDoublon=options.semaineDoublon===true;
      delete ctx.nativeAncienRiviere;
      delete ctx.nativeAncienArchives;
+     delete ctx.nativeAncienCourrierMutation;
      delete ctx.nativeAncienVedettes;
      delete ctx.nativeAncienMemoireJoueurs;
      delete ctx.nativeAncienMentoratSuivi;
@@ -2361,6 +2364,8 @@ function createBridge(options={}){
   // l'entraînement ou rendez-vous en file. Lecture seule, seulement en calendrier journalier.
   const repriseDate=()=>run("(()=>{try{return CDReprise.project()?.club?.date??null}catch(e){return null}})()");
   var continueIgnore=[]; // var : lisible par continuePlan même pendant l'initialisation du pont.
+  // Aussi sur les lectures à part (fiche club, prêts, rencontre, statistiques) : leur modèle remplace celui de l'écran, et
+  // sans decisionsDue le bouton principal redevenait « Continuer » sur « La reprise » (chasse du 12/12/2026).
   function continuePlan(model){
    if(!model?.meta?.calendarCadence)return;
    // Arrêts facultatifs ignorés par la dernière avance demandée (outils, essais) : aucun par défaut.
