@@ -94,6 +94,10 @@ function createSectionMemo() {
   // recopient une partie ailleurs (direct de la sélection : model.squad = convoqués de `international`).
   const finalCopy = path => { const text = active?.bypassed.get(path)?.text; return typeof text === 'string' ? JSON.parse(text) : null; };
   const recordCarried = (path, entries) => { if (active) active.carried.set(path, entries); };
+  // Section reprise puis remplacée dans le modèle après coup (avant-match de la sélection, international-native.cjs) :
+  // son texte est celui du modèle final, jamais celui de la mémoire, et il n'est pas mémorisé (la mémoire garde la
+  // présentation calculée pour son texte brut).
+  function release(path) { if (active) { active.bypassed.delete(path); active.computed.delete(path); active.expected.delete(path); } }
   // Lecteurs en lecture seule après la connaissance : objets finals mémorisés à la place des sentinelles.
   function reveal(model) {
     if (!active) return;
@@ -156,7 +160,7 @@ function createSectionMemo() {
   }
   function abort() { active = null; }
   function clear() { cache.clear(); active = null; }
-  return { begin, take, takeAll, note, keep, kept, available, packSignature, carriedOf, finalCopy, recordCarried, reveal, finish, abort, clear, sentinel, size: () => cache.size };
+  return { begin, take, takeAll, note, keep, kept, available, packSignature, carriedOf, finalCopy, recordCarried, release, reveal, finish, abort, clear, sentinel, size: () => cache.size };
 }
 
 // Vérification : textes de deux modèles comparés section par section (chemins « clé » ou « clé.sous-clé »).
