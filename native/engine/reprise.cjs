@@ -572,7 +572,18 @@ function factory(){
  function rencontre(s){
   if(!s?.reprise)return null;
   if(s.live)return s.live.worldContext?.competitionId==='amical'?s.live.worldContext:null;
-  const m=amicalDuJour(s);if(!m)return null;
+  const m=amicalDuJour(s);return m?affiche(s,m):null;
+ }
+ // Amical de demain, pas encore disputé : sa météo est décidée et annoncée la veille (world-career.cjs fixerMeteo),
+ // sur la même rencontre que celle du jour (même tirage sans aléa, même identifiant).
+ function amicalVeille(s){
+  if(!s?.reprise||s.live||!direct(s))return null;
+  const b=bloc(s),first=fmDay(s,s.club);if(!b||first===null)return null;
+  const demain=today(s)+1;if(demain>first)return null;
+  const m=b.matchs.find(x=>!x.r&&dayOf(x.date)===demain);
+  return m?affiche(s,m):null;
+ }
+ function affiche(s,m){
   const id='amical-'+m.date;
   return {id,fixtureId:id,date:m.date,competitionId:'amical',phase:'league',round:s.reprise.amicaux.matchs.indexOf(m),
    homeId:m.dom?s.club:m.adv,awayId:m.dom?m.adv:s.club,season:s.season,week:s.round,neutral:false,renvoiScoreVersion:1,
@@ -1239,7 +1250,7 @@ function factory(){
    return {id:p.id,name:p.name,pos:p.pos,nation:x.nation,from:iso(dayOf(year(season)+'-'+(NC.has(x.nation)?'07-04':'06-27'))),through:iso(x.back-1),returnDate:iso(x.back)};
   }).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||(a.id<b.id?-1:1));
  }
- const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,retainNextDefault,journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus,rencontre,amicalDuJour,absentsAmical,liveValide,clore});
+ const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,retainNextDefault,journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus,rencontre,amicalDuJour,amicalVeille,absentsAmical,liveValide,clore});
  g.CDReprise=api;
  return {project,validate,execute,installHooks,create,sync,pending,creation};
 }

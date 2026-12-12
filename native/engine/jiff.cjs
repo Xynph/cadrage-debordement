@@ -306,7 +306,9 @@ function factory(){
   const q=quota(s,c.id);if(!q)return sheet;
   const target=q.target,yes=qualifier(s,q),players=new Map(c.players.map(p=>[p.id,p])),used=new Set([...sheet.lineup,...sheet.bench].filter(Boolean));
   // Carrière Monde : un joueur retenu en sélection à la date du match n'est jamais appelé.
-  const fixture=worldActive(s)&&typeof CDWorldCareer.fixtures==='function'?CDWorldCareer.fixtures(s).find(f=>f.homeId===c.id||f.awayId===c.id):null;
+  // Le jour d'un amical (reprise.cjs), c'est sa date qui compte : internationaux encore en tournée.
+  const amical=worldActive(s)&&typeof CDReprise!=='undefined'?CDReprise.rencontre(s):null;
+  const fixture=amical&&(amical.homeId===c.id||amical.awayId===c.id)?amical:worldActive(s)&&typeof CDWorldCareer.fixtures==='function'?CDWorldCareer.fixtures(s).find(f=>f.homeId===c.id||f.awayId===c.id):null;
   const released=p=>!!fixture&&typeof CDWorldCareer.clubReleaseOn==='function'&&!!CDWorldCareer.clubReleaseOn(s,p.id,fixture.date);
   let count=[...used].filter(x=>yes(players.get(x))).length;
   const swap=(list,i,eligible)=>{

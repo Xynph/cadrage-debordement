@@ -434,13 +434,24 @@ function createBridge(options={}){
    function nativeValidateSaved(full){nativeSafeTreeArmed=full?null:S;try{return validateCareer(S);}finally{nativeSafeTreeArmed=null;}}validatingStartup=false;const nativeCareerVariation=(${careerVariation.toString()})();const nativeDepthOptions=${JSON.stringify({managedFloor:process.env.CD_PLANCHER_CLUBS_GERES!=='0'})};const nativeProfessionalDepth=(${professionalDepth.toString()})();${worldVm.bootstrap()}const nativePositionAptitudes=(${positionAptitudes.toString()})();nativePositionAptitudes.installHooks();const CDCommonCareer=(${common.toString()})(CDWorldSeniorCalibration);const nativeAttributeStore=(${playerAttributes.toString()})();const nativeFacts=(${makePlayerFacts.toString()})(${JSON.stringify(playerFactsCatalogue)},${JSON.stringify(factOrigins)},${JSON.stringify(factClubs)},${JSON.stringify({regles:eqpEligibilite,homes:factHomes})});const nativeNomsNationalite=(${nomsNationalite.toString()})(${JSON.stringify(factClubs)},id=>nativeFacts.origin(id),${JSON.stringify(nomsNationalite.reservesDeBase(dist))});const nativeNomsCreation=${JSON.stringify(process.env.CD_NOMS_NATIONALITE!=='0')};
    const nativeCallups=(${internationalCallups.toString()})();
    const nativeInternationalStatus=new WeakMap();
+   // Jour d'amical (reprise.cjs) : les internationaux encore en tournée d'été sont retenus en sélection, comme des convoqués.
+   let nativeTournee=null;
+   const nativeEnTournee=id=>{
+    // Sortie rapide hors avant-saison : plus aucun amical à disputer.
+    if(!S?.reprise?.amicaux?.matchs?.some(m=>!m.r)||typeof CDReprise==='undefined'||!CDWorldCareer.active(S))return false;
+    const f=CDReprise.rencontre(S);
+    if(!f)return false;
+    const tour=CDReprise.tourists(S),effectifs=S.clubs[f.homeId].players.length+':'+S.clubs[f.awayId].players.length;
+    if(nativeTournee?.s!==S||nativeTournee.id!==f.id||nativeTournee.tour!==tour||nativeTournee.effectifs!==effectifs)nativeTournee={s:S,id:f.id,tour,effectifs,ids:new Set(CDReprise.absentsAmical(S,f.date).flatMap(a=>a.playerIds))};
+    return nativeTournee.ids.has(id);
+   };
    const nativePlayerAttributes=p=>{
     const career=S?.national?.career;
     // Avant-saison : « En sélection » suit le jour du jeu, pas la date (ouverture) de la carrière internationale.
     const today=career&&S?.preseason!==undefined&&typeof CDPreseason!=='undefined'&&CDPreseason.pending(S)&&CDPreseason.opening(S)===career.date?CDPreseason.pending(S).today:undefined;
     let status=career&&nativeInternationalStatus.get(career);
     if(career&&(!status||status.today!==today)){status={...nativeCallups.internationalStatus(career,CDWorldCareer.active(S)?camp=>CDWorldCareer.clubReleaseFrom(S,camp):undefined,today),today};nativeInternationalStatus.set(career,status);}
-    return {...nativeAttributeStore.project(p),...nativePositionAptitudes.project(p),playerFacts:{...nativeFacts.project(p.id,status?.caps.get(p.id),p),onInternationalDuty:status?.released.has(p.id)??false,listeElite:nativeSystems.domain('doublons').isListed(S,p.id)}};
+    return {...nativeAttributeStore.project(p),...nativePositionAptitudes.project(p),playerFacts:{...nativeFacts.project(p.id,status?.caps.get(p.id),p),onInternationalDuty:(status?.released.has(p.id)??false)||nativeEnTournee(p.id),listeElite:nativeSystems.domain('doublons').isListed(S,p.id)}};
    };
    const nativePublishedVenue=(${publishedVenue.factory.toString()})(${JSON.stringify(publishedVenue.data)});
    const nativeWorldVenue=(${publishedVenue.resolve.toString()}).bind(null,nativePublishedVenue);
