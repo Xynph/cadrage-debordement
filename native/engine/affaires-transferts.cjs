@@ -404,6 +404,8 @@ function factory() {
   if (keys.length !== 3 || typeof p.playerId !== 'string' || !entier(p.sellerId) || !entier(p.fee) || p.fee < 10000 || p.fee > 1e9) fail('offre invalide');
   const dv = IM().devisVendeur(p.playerId, p.sellerId);
   if (dv.releaseReason) throw Error(dv.releaseReason + '.');
+  // Accord déjà conclu pour ce joueur (transfert pas encore effectué) : pas de nouvelle négociation (défaut du 11/12/2026).
+  if (typeof calAccordAchat === 'function' && calAccordAchat(p.playerId)) fail('accord déjà conclu pour ce joueur');
   refuserVedette(dv.player);
   const e = etat(true), max = R().propositionsMax;
   let a = Object.values(e.affaires).find(x => x.sens === 'achat' && x.playerId === p.playerId && x.clubId === p.sellerId && x.statut === 'a_traiter');

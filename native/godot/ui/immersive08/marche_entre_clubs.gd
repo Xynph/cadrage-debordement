@@ -740,6 +740,9 @@ static func _etat(app: Control, ligne: Control, p: Dictionary, cle: String, droi
 	if signe:
 		mot = "Signé"; couleur = Pieces.VERT; forme = "check"; action = vue; genre = "signe"
 		bulle = str(pre.get("signed", {}).get("label", p.get("reason", ""))) if pre.get("signed") is Dictionary else str(p.get("reason", ""))
+	elif p.get("pending") is Dictionary:
+		# Accord conclu, transfert pas encore effectué : un mot, ni offre ni négociation (défaut du 11/12/2026).
+		mot = "Accord"; couleur = Pieces.VERT; forme = "check"; genre = "accord"
 	elif pre.get("available", false):
 		mot = "Pré-contrat"; couleur = Charte.CONFIANCE; forme = "calendar"; action = vue; genre = "precontrat"
 	elif not pre.is_empty() and T.jours_avant(app, pre.get("opens")) > 0:
