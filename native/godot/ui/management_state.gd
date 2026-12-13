@@ -127,7 +127,8 @@ static func remember(app:Control) -> void:
 		state.caret=search.caret_column
 		state.selection_from=search.get_selection_from_column() if search.has_selection() else -1
 		state.selection_to=search.get_selection_to_column() if search.has_selection() else -1
-		var scrollers:Array=app.root_content.find_children(pair[2],"ScrollContainer",true,false)
+		# Seule la liste affichée compte : une liste restée dans une page cachée (autre club) ne réécrit pas l'état remis à zéro.
+		var scrollers:Array=app.root_content.find_children(pair[2],"ScrollContainer",true,false).filter(func(n:Node):return n.is_visible_in_tree())
 		if not scrollers.is_empty():state.scroll=scrollers[0].scroll_vertical
 	var profiles:Array=app.root_content.find_children("ProfileScroll","ScrollContainer",true,false)
 	if not profiles.is_empty():app.management_ui.profile_scroll=profiles[0].scroll_vertical
