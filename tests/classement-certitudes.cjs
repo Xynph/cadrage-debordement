@@ -1,0 +1,188 @@
+'use strict';
+// Certitudes de classement (native/engine/classement-certitudes.cjs) : cas écrits à la main, barème relu sur les
+// règles du moteur, puis vérification par force brute sur de petits championnats : tous les résultats possibles des
+// matchs restants sont joués, et une certitude annoncée ne doit JAMAIS pouvoir être fausse.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { factory } = require('../native/engine/world-competitions.cjs');
+const K = require('../native/engine/classement-certitudes.cjs');
+const C = factory();
+
+const bareme = id => K.baremeDe(C, id);
+const lignes = pts => pts.map((points, i) => ({ clubId: i + 1, points }));
+const par = res => Object.fromEntries(res.map(r => [r.clubId, r]));
+
+// Issues réelles d'un match (points du domicile, du déplacement) : on sonde le vrai barème du moteur
+// (C.matchBonus) sur une grille de scores et d'essais, sans recopier de seuil.
+function issuesReelles(competitionId) {
+  const out = new Set();
+  for (let a = 0; a <= 30; a++) for (let b = 0; b <= 30; b++) for (let ta = 0; ta <= 5; ta++) for (let tb = 0; tb <= 5; tb++) {
+    const bon = C.matchBonus(competitionId, [a, b], [ta, tb]), r = C.rules(competitionId);
+    const pts = side => (a === b ? r.draw : (side === 0 ? a > b : b > a) ? r.win : r.loss) + (bon[side].bo ? 1 : 0) + (bon[side].bd ? 1 : 0);
+    out.add(pts(0) + ',' + pts(1));
+  }
+  return [...out].map(s => s.split(',').map(Number));
+}
+
+test('barème : min et max d\'un match lus sur les règles du moteur, pour chaque championnat', () => {
+  for (const id of ['elite', 'accession', 'prem', 'urc']) {
+    const sonde = issuesReelles(id).flat(), b = K.bornesMatch(bareme(id));
+    assert.equal(b.max, Math.max(...sonde), id + ' : maximum d\'un match');
+    assert.equal(b.min, Math.min(...sonde), id + ' : minimum d\'un match');
+  }
+  assert.deepEqual(K.bornesMatch(bareme('elite')), { min: 0, max: 5 });
+  assert.deepEqual(K.bornesMatch({ victoire: 3, nul: 1, defaite: 0 }), { min: 0, max: 3 }, 'sans bonus : la victoire seule');
+});
+
+test('Top 14 à la main : qualifié certain, éliminé certain, incertain, avec deux journées restantes', () => {
+  // 14 clubs classés dans l'ordre ; 2 journées restantes : au plus 10 points chacun.
+  const pts = [80, 79, 70, 60, 50, 40, 30, 20, 19, 18, 17, 16, 15, 5];
+  const matchs = [];
+  for (let i = 1; i <= 13; i += 2) matchs.push({ homeId: i, awayId: i + 1 });
+  for (const [a, b] of [[1, 3], [2, 4], [5, 7], [6, 8], [9, 11], [10, 12], [13, 14]]) matchs.push({ homeId: a, awayId: b });
+  const r = par(K.evaluer({ classement: lignes(pts), restants: matchs, bareme: bareme('elite'), zones: K.zonesDe('elite') }));
+  // Le meneur (80, ptsMin 80) : sûrement devant les 11 derniers (leur maximum est < 80 jusqu'au 4e, 70 + 10 = 80 non strict).
+  assert.deepEqual([r[1].rangMin, r[1].rangMax], [1, 3]);
+  assert.equal(r[1].statut, 'qualifie'); assert.equal(r[1].cible, 'phase-finale');
+  assert.equal(r[1].zones['demi-directe'], 'ouvert', 'rang 3 encore possible : pas de demi-finale directe acquise');
+  // Le 4e (60) : au pire 5e (le 5e peut le rejoindre à 60, jamais le dépasser strictement) : phase finale et Europe acquises.
+  assert.deepEqual([r[4].rangMin, r[4].rangMax], [3, 5]);
+  assert.equal(r[4].zones['phase-finale'], 'acquis'); assert.equal(r[4].zones.europe, 'acquis');
+  // Le 8e (20, max 30) : six clubs sont sûrement devant (≥ 40 points), la phase finale est perdue ; maintien encore ouvert.
+  assert.equal(r[8].zones['phase-finale'], 'perdu'); assert.equal(r[8].statut, 'elimine'); assert.equal(r[8].zones.maintien, 'ouvert');
+  // Le 7e (30, max 40) : peut encore finir 6e (égalité à 40 avec le 6e) : incertain.
+  assert.equal(r[7].zones['phase-finale'], 'ouvert'); assert.equal(r[7].statut, 'maintenu', 'maintenu certain (rang ≤ 12), phase finale encore ouverte');
+  // Le dernier (5, max 15) : douze clubs ont au moins 16 points ; le 13e (15) peut le rejoindre : rang 13 ou 14.
+  assert.deepEqual([r[14].rangMin, r[14].rangMax], [13, 14]);
+  assert.equal(r[14].statut, 'elimine', 'le 13e rang joue le barrage : pas encore « relégué » d\'office');
+  for (const x of Object.values(r)) assert.ok(x.rangMin <= x.rangMax);
+});
+
+test('cas simples : un seul match restant', () => {
+  // 4 clubs, tout le monde a joué, rien à jouer : le classement est acquis (sauf égalités, jamais tranchées).
+  const fin = K.evaluer({ classement: lignes([20, 15, 10, 5]), restants: [], bareme: bareme('elite'),
+    zones: [{ id: 'haut', nature: 'qualification', entree: 2, sortie: 2, principale: true }, { id: 'bas', nature: 'maintien', entree: 3, sortie: 3 }] });
+  assert.deepEqual(fin.map(x => x.statut), ['qualifie', 'qualifie', 'plus-de-course', 'relegue']);
+  assert.deepEqual(fin.map(x => [x.rangMin, x.rangMax]), [[1, 1], [2, 2], [3, 3], [4, 4]]);
+  // Égalité de points : jamais tranchée, donc rien d'acquis ni de perdu pour la place disputée.
+  const egal = K.evaluer({ classement: lignes([10, 10, 5, 0]), restants: [], bareme: bareme('elite'),
+    zones: [{ id: 'haut', nature: 'qualification', entree: 1, sortie: 1, principale: true }] });
+  assert.equal(egal[0].zones.haut, 'ouvert'); assert.equal(egal[1].zones.haut, 'ouvert');
+  assert.equal(egal[2].zones.haut, 'perdu');
+});
+
+test('la marge de 5 points par match restant : 6 points d\'avance avec un match, 5 sans', () => {
+  const zones = [{ id: 'haut', nature: 'qualification', entree: 1, sortie: 1, principale: true }];
+  const a = par(K.evaluer({ classement: lignes([16, 10]), restants: [{ homeId: 1, awayId: 2 }], bareme: bareme('elite'), zones }));
+  // Le 1 finit au pire à 16, le 2 au mieux à 15 : 1er assuré, le 2e hors de la 1re place.
+  assert.equal(a[1].zones.haut, 'acquis'); assert.equal(a[2].zones.haut, 'perdu');
+  const b = par(K.evaluer({ classement: lignes([15, 10]), restants: [{ homeId: 1, awayId: 2 }], bareme: bareme('elite'), zones }));
+  assert.equal(b[1].zones.haut, 'ouvert', 'à égalité possible (15 contre 15) : jamais de certitude');
+});
+
+test('Europe : acquis seulement au 6e rang (quota pris par les tenants), perdu seulement au-delà du 8e', () => {
+  const z = K.zonesDe('elite').find(x => x.id === 'europe');
+  assert.deepEqual([z.entree, z.sortie], [6, 8]);
+  const pts = [50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 3, 2, 1, 0];
+  const r = par(K.evaluer({ classement: lignes(pts), restants: [], bareme: bareme('elite'), zones: K.zonesDe('elite') }));
+  assert.equal(r[6].zones.europe, 'acquis'); assert.equal(r[7].zones.europe, 'ouvert'); assert.equal(r[8].zones.europe, 'ouvert');
+  assert.equal(r[9].zones.europe, 'perdu');
+  assert.equal(r[14].statut, 'relegue', 'dernier : maintien perdu (au-delà du 13e rang, barrage)');
+  assert.equal(r[13].zones.maintien, 'ouvert', 'le 13e joue le barrage : ni maintenu ni relégué d\'office');
+  assert.equal(r[12].zones.maintien, 'acquis'); assert.equal(r[12].statut, 'plus-de-course', 'tout est joué pour lui');
+});
+
+test('entrées invalides refusées', () => {
+  assert.throws(() => K.evaluer({ classement: [], restants: [], bareme: bareme('elite') }));
+  assert.throws(() => K.evaluer({ classement: lignes([1, 2]), restants: [{ homeId: 1, awayId: 9 }], bareme: bareme('elite') }));
+  assert.throws(() => K.evaluer({ classement: lignes([1, 2]), restants: [{ homeId: 1, awayId: 1 }], bareme: bareme('elite') }));
+  assert.throws(() => K.evaluer({ classement: [{ clubId: 1, points: 1 }, { clubId: 1, points: 2 }], bareme: bareme('elite') }));
+  assert.throws(() => K.evaluer({ classement: lignes([1, 2]), bareme: bareme('elite'), zones: [{ id: 'x', nature: 'qualification', entree: 5, sortie: 5 }] }));
+});
+
+test('un retrait de points encore possible ne peut qu\'affaiblir les certitudes', () => {
+  const zones = [{ id: 'haut', nature: 'qualification', entree: 1, sortie: 1, principale: true }];
+  const base = { classement: lignes([16, 10]), restants: [{ homeId: 1, awayId: 2 }], bareme: bareme('elite'), zones };
+  assert.equal(par(K.evaluer(base))[1].zones.haut, 'acquis');
+  assert.equal(par(K.evaluer({ ...base, retraitsPossibles: { 1: 2 } }))[1].zones.haut, 'ouvert');
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Force brute : tous les résultats possibles, sur de petits championnats.
+function prng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// Vecteurs de points finaux atteignables (déduits des issues réelles), puis rang le meilleur et le pire de chaque club
+// (égalité à l'avantage pour le meilleur rang, contre le club pour le pire rang : même convention que le module).
+function verite(points, restants, issues) {
+  const n = points.length, F = 64; // base de codage d'un vecteur (points finaux < 64)
+  let vecteurs = new Set([points.reduce((acc, p, i) => acc + p * F ** i, 0)]);
+  for (const m of restants) {
+    const suivant = new Set(), a = m.homeId - 1, b = m.awayId - 1;
+    for (const v of vecteurs) for (const [pa, pb] of issues) suivant.add(v + pa * F ** a + pb * F ** b);
+    vecteurs = suivant;
+    if (vecteurs.size > 4e5) return null; // scénario trop gros pour la force brute : écarté (compté)
+  }
+  const best = Array(n).fill(Infinity), worst = Array(n).fill(0);
+  for (const v of vecteurs) {
+    const p = []; let x = v; for (let i = 0; i < n; i++) { p.push(x % F); x = Math.floor(x / F); }
+    for (let i = 0; i < n; i++) {
+      let devant = 0, egalOuDevant = 0;
+      for (let j = 0; j < n; j++) if (j !== i) { if (p[j] > p[i]) devant++; if (p[j] >= p[i]) egalOuDevant++; }
+      best[i] = Math.min(best[i], 1 + devant); worst[i] = Math.max(worst[i], 1 + egalOuDevant);
+    }
+  }
+  return { best, worst, nVecteurs: vecteurs.size };
+}
+
+function scenario(rand, n, journees) {
+  const joue = Math.floor(rand() * 8) + 1; // journées déjà jouées : points de départ plausibles
+  const points = Array.from({ length: n }, () => Math.floor(rand() * 5 * joue));
+  const restants = [];
+  for (let j = 0; j < journees; j++) {
+    const ordre = [...Array(n).keys()].map(i => i + 1).sort(() => rand() - 0.5);
+    for (let i = 0; i + 1 < ordre.length; i += 2) restants.push(rand() < 0.5 ? { homeId: ordre[i], awayId: ordre[i + 1] } : { homeId: ordre[i + 1], awayId: ordre[i] });
+  }
+  return { points, restants };
+}
+
+// Issues réduites (extrêmes réels : victoire 5-0, 4-2, 4-0, nuls 2-2 et 3-3 et leurs miroirs) pour 5 et 6 clubs : le
+// jeu complet d'issues réelles (4 clubs) y donnerait des milliards de combinaisons.
+const reduites = issues => issues.filter(([a, b]) => [[5, 0], [4, 2], [4, 0], [2, 2], [3, 3]].some(([x, y]) => (a === x && b === y) || (a === y && b === x)));
+for (const [id, graines, taille] of [['elite', 100, [[4, 5], [4, 4], [5, 3], [6, 3], [5, 4], [6, 4]]], ['prem', 100, [[4, 5], [4, 4], [5, 3], [6, 3], [5, 4], [6, 4]]]]) {
+  test(`force brute (${id}) : jamais une certitude fausse, et combien de certitudes évidentes sont trouvées`, () => {
+    const issues = issuesReelles(id), b = bareme(id), rand = prng(20261214 + id.length);
+    let ecartes = 0, analyses = 0, vraiesAcquises = 0, trouveesAcquises = 0, vraiesPerdues = 0, trouveesPerdues = 0, vraiesTot = 0, trouveesTot = 0;
+    for (let s = 0; s < graines; s++) {
+      const [n, journees] = taille[s % taille.length];
+      const { points, restants } = scenario(rand, n, journees);
+      const t = verite(points, restants, n >= 5 ? reduites(issues) : issues);
+      if (!t) { ecartes++; continue; }
+      // Zones tirées au sort, y compris asymétriques (entrée ≠ sortie).
+      const k = 1 + Math.floor(rand() * (n - 1)), ecart = Math.floor(rand() * 2);
+      const zones = [{ id: 'haut', nature: 'qualification', entree: k, sortie: Math.min(n, k + ecart), principale: true }, { id: 'bas', nature: 'maintien', entree: Math.max(0, n - 2), sortie: Math.max(n - 2, n - 1) }];
+      const res = K.evaluer({ classement: lignes(points), restants, bareme: b, zones });
+      res.forEach((r, i) => {
+        analyses++;
+        // 1. L'intervalle de rang annoncé contient tous les rangs possibles.
+        assert.ok(r.rangMin <= t.best[i] && r.rangMax >= t.worst[i], `${id} #${s} club ${i + 1} : [${r.rangMin},${r.rangMax}] ne couvre pas [${t.best[i]},${t.worst[i]}]`);
+        for (const z of zones) {
+          // 2. « acquis » ⇒ vrai dans tous les résultats ; « perdu » ⇒ faux dans tous.
+          if (r.zones[z.id] === 'acquis') assert.ok(t.worst[i] <= z.entree, `${id} #${s} club ${i + 1} : ${z.id} annoncé acquis à tort`);
+          if (r.zones[z.id] === 'perdu') assert.ok(t.best[i] > z.sortie, `${id} #${s} club ${i + 1} : ${z.id} annoncé perdu à tort`);
+          const vraiA = t.worst[i] <= z.entree, vraiP = t.best[i] > z.sortie;
+          vraiesAcquises += vraiA; trouveesAcquises += vraiA && r.zones[z.id] === 'acquis';
+          vraiesPerdues += vraiP; trouveesPerdues += vraiP && r.zones[z.id] === 'perdu';
+        }
+        // 3. Le statut résumé suit la même règle.
+        if (r.statut === 'relegue') assert.ok(t.best[i] > zones[1].sortie);
+        if (r.statut === 'qualifie') assert.ok(t.worst[i] <= zones[0].entree);
+        if (r.statut === 'maintenu') assert.ok(t.worst[i] <= zones[1].entree);
+        if (r.statut === 'elimine') assert.ok(t.best[i] > zones[0].sortie);
+      });
+      vraiesTot = vraiesAcquises + vraiesPerdues; trouveesTot = trouveesAcquises + trouveesPerdues;
+    }
+    const pc = (a, b2) => b2 ? Math.round(100 * a / b2) + ' %' : 'n/a';
+    console.log(`[force brute ${id}] ${graines} championnats, ${analyses} clubs : certitudes réelles trouvées ${trouveesTot}/${vraiesTot} (${pc(trouveesTot, vraiesTot)}) — acquises ${trouveesAcquises}/${vraiesAcquises}, perdues ${trouveesPerdues}/${vraiesPerdues} ; fausses annoncées : 0 ; scénarios écartés (trop gros) : ${ecartes}`);
+    assert.ok(vraiesTot > 0);
+  });
+}

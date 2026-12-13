@@ -1,0 +1,113 @@
+'use strict';
+// Certitudes de classement (14/12/2026) : à partir du classement actuel et des matchs restants d'un championnat,
+// ce qui est MATHÉMATIQUEMENT acquis ou perdu pour chaque club, jamais « probablement ».
+//
+// Module pur : il ne lit ni n'écrit aucun état de carrière, ne change aucune règle de classement et n'ajoute aucun
+// champ de sauvegarde. L'appelant lui donne le classement (clubId, points), les matchs restants (homeId, awayId) et
+// les zones à surveiller ; l'affichage n'est pas branché (maquettes : docs/maquettes/classement-certitudes/).
+//
+// Méthode (volontairement prudente) :
+//  1. Chaque club peut gagner, par match restant, au plus `max` points et au moins `min` points (barème de la
+//     compétition, bonus compris : une victoire avec bonus offensif en vaut 5 au Top 14). Bornes de points
+//     [ptsMin, ptsMax] = points actuels + restants × [min, max], indépendantes d'un club à l'autre (on suppose
+//     le pire pour chaque comparaison, même quand deux rivaux se rencontrent).
+//  2. Un rival Y est « sûrement devant » X si ptsMin(Y) > ptsMax(X), et « sûrement derrière » si ptsMax(Y) < ptsMin(X).
+//     Une égalité de points n'est JAMAIS tranchée (départage : confrontations, différence, essais, tirage, etc.) :
+//     elle compte contre le club dont on veut la certitude. D'où l'intervalle de rang prouvé :
+//        meilleur rang  = 1 + (nombre de rivaux sûrement devant)
+//        pire rang      = effectif − (nombre de rivaux sûrement derrière)
+//  3. Une zone « les k premiers » est ACQUISE si pire rang ≤ k, PERDUE si meilleur rang > k, sinon OUVERTE
+//     (ici : « incertain », on n'affiche rien).
+// La méthode ne dit jamais faux ; elle peut taire une certitude réelle (c'est mesuré dans le test de force brute).
+
+// Barème d'un match, vu d'un seul club : [min, max] de points gagnés. Les bonus s'ajoutent à toute issue où ils sont
+// possibles (un nul peut valoir un bonus offensif ; une défaite peut valoir les deux bonus).
+function bornesMatch(bareme) {
+  const { victoire, nul, defaite = 0, bonusOffensif = false, bonusDefensif = false } = bareme || {};
+  for (const v of [victoire, nul, defaite]) if (!Number.isSafeInteger(v) || v < 0) throw new Error('barème de points invalide');
+  const bo = bonusOffensif ? 1 : 0, bd = bonusDefensif ? 1 : 0;
+  const issues = [victoire + bo, nul + bo, defaite + bo + bd, victoire, nul, defaite];
+  return { min: Math.min(victoire, nul, defaite), max: Math.max(...issues) };
+}
+
+// Barème lu sur les règles du moteur (CDWorldCompetitions.rules) : rien n'est recopié ici.
+function baremeDe(C, competitionId) {
+  const r = C.rules(competitionId);
+  return { victoire: r.win, nul: r.draw, defaite: r.loss, bonusOffensif: !!r.bonus, bonusDefensif: !!r.bonus };
+}
+
+// Zones par défaut des championnats du mode Monde (docs/rugby-rules-reference.md, « Classement, phases finales,
+// accession et relégation — saison 2026/27 »). `entree` : rang le plus bas qui garantit la zone ; `sortie` : dernier
+// rang qui la permet encore. Les deux diffèrent quand une règle extérieure au classement peut déplacer la limite :
+//  - Europe (8 places par championnat) : un tenant d'un titre européen classé hors du top 8 prend une place du quota
+//    (world-competitions.qualifyEurope), au plus deux tenants (Champions et Challenge) : acquis seulement au 6e rang,
+//    perdu seulement au-delà du 8e ;
+//  - Top 14 / Pro D2 : le 13e / le 15e jouent un barrage (ni maintenus ni relégués d'office) : maintenu jusqu'au 12e /
+//    14e rang, relégué d'office seulement 14e / 16e.
+// Ordre de la liste = priorité d'affichage (la meilleure zone d'abord). Ce tableau est une donnée, pas une règle de
+// classement : l'appelant peut passer ses propres zones (Super Rugby, Japon, Nationale, Champ : non couverts ici).
+function zonesDe(competitionId) {
+  const Z = (id, nature, entree, sortie = entree, principale = false) => ({ id, nature, entree, sortie, principale });
+  switch (competitionId) {
+    case 'elite': return [Z('demi-directe', 'qualification', 2), Z('phase-finale', 'qualification', 6, 6, true), Z('europe', 'qualification', 6, 8), Z('maintien', 'maintien', 12, 13)];
+    case 'accession': return [Z('demi-directe', 'qualification', 2), Z('phase-finale', 'qualification', 6, 6, true), Z('maintien', 'maintien', 14, 15)];
+    case 'prem': return [Z('demi-directe', 'qualification', 2), Z('phase-finale', 'qualification', 4, 4, true), Z('europe', 'qualification', 6, 8)];
+    case 'urc': return [Z('phase-finale', 'qualification', 8, 8, true), Z('europe', 'qualification', 6, 8)];
+    default: throw new Error('zones inconnues pour ' + competitionId);
+  }
+}
+
+function entierPositif(v, msg) { if (!Number.isSafeInteger(v) || v < 0) throw new Error(msg); return v; }
+
+// evaluer({ classement:[{clubId, points}], restants:[{homeId, awayId}], bareme, zones, retraitsPossibles })
+//  - classement : une ligne par club du championnat (points déjà nets des retraits connus) ;
+//  - restants   : uniquement les matchs de classement pas encore joués (un match joué ou en cours n'y figure pas :
+//                 le fournir comme restant reste correct, il est alors simplement traité comme encore ouvert) ;
+//  - retraitsPossibles : { clubId: points } retrait de points encore possible avant la fin (défaut : aucun).
+// Rend un tableau (ordre du classement fourni) : { clubId, points, restants, ptsMin, ptsMax, rangMin, rangMax,
+//   zones:{ [id]:'acquis'|'perdu'|'ouvert' }, statut, cible } ; statut ∈ 'relegue' | 'qualifie' | 'maintenu' |
+//   'elimine' | 'plus-de-course' | null (incertain).
+function evaluer({ classement, restants = [], bareme, zones = [], retraitsPossibles = {} }) {
+  if (!Array.isArray(classement) || !classement.length) throw new Error('classement requis');
+  if (!Array.isArray(restants)) throw new Error('matchs restants : tableau requis');
+  const { min, max } = bornesMatch(bareme);
+  const ids = new Set(), restantsDe = new Map();
+  for (const l of classement) {
+    entierPositif(l.clubId, 'identifiant de club invalide'); entierPositif(l.points, 'points invalides');
+    if (ids.has(l.clubId)) throw new Error('club en double'); ids.add(l.clubId); restantsDe.set(l.clubId, 0);
+  }
+  for (const m of restants) {
+    if (!ids.has(m.homeId) || !ids.has(m.awayId) || m.homeId === m.awayId) throw new Error('match restant hors championnat');
+    restantsDe.set(m.homeId, restantsDe.get(m.homeId) + 1); restantsDe.set(m.awayId, restantsDe.get(m.awayId) + 1);
+  }
+  const n = classement.length;
+  for (const z of zones) if (!['qualification', 'maintien'].includes(z.nature) || !(z.entree >= 0 && z.entree <= z.sortie && z.sortie <= n)) throw new Error('zone invalide : ' + z.id);
+  const bornes = classement.map(l => ({ clubId: l.clubId, points: l.points, restants: restantsDe.get(l.clubId), ptsMin: l.points + restantsDe.get(l.clubId) * min - (retraitsPossibles[l.clubId] || 0), ptsMax: l.points + restantsDe.get(l.clubId) * max }));
+  return bornes.map(b => {
+    let devant = 0, derriere = 0;
+    for (const o of bornes) {
+      if (o === b) continue;
+      if (o.ptsMin > b.ptsMax) devant++;
+      else if (o.ptsMax < b.ptsMin) derriere++;
+    }
+    const rangMin = 1 + devant, rangMax = n - derriere;
+    const etat = {};
+    for (const z of zones) etat[z.id] = rangMax <= z.entree ? 'acquis' : rangMin > z.sortie ? 'perdu' : 'ouvert';
+    const parZone = z => zones.filter(x => x.nature === z);
+    const maintien = parZone('maintien')[0], quals = parZone('qualification');
+    const toutDecide = zones.length > 0 && zones.every(z => etat[z.id] !== 'ouvert');
+    let statut = null, cible = null;
+    if (maintien && etat[maintien.id] === 'perdu') { statut = 'relegue'; cible = maintien.id; }
+    else {
+      const acquise = quals.find(z => etat[z.id] === 'acquis');
+      if (acquise) { statut = 'qualifie'; cible = acquise.id; }
+      else if (maintien && etat[maintien.id] === 'acquis') { statut = 'maintenu'; cible = maintien.id; }
+      else { const p = quals.find(z => z.principale); if (p && etat[p.id] === 'perdu') { statut = 'elimine'; cible = p.id; } }
+      if (toutDecide && (statut === 'maintenu' || statut === 'elimine')) statut = 'plus-de-course';
+      if (toutDecide && statut === null) statut = 'plus-de-course';
+    }
+    return { clubId: b.clubId, points: b.points, restants: b.restants, ptsMin: b.ptsMin, ptsMax: b.ptsMax, rangMin, rangMax, zones: etat, statut, cible };
+  });
+}
+
+module.exports = { bornesMatch, baremeDe, zonesDe, evaluer };
