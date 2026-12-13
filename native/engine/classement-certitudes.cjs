@@ -2,6 +2,10 @@
 // Certitudes de classement (14/12/2026) : à partir du classement actuel et des matchs restants d'un championnat,
 // ce qui est MATHÉMATIQUEMENT acquis ou perdu pour chaque club, jamais « probablement ».
 //
+// CONTRAT D'ENTRÉE : `restants` doit contenir TOUT match de classement non terminé : un match EN COURS (pas encore
+// joué jusqu'au bout) et un match à forfait non encore enregistré y restent ; sinon les points maximums des clubs
+// sont sous-estimés et une certitude fausse peut être annoncée. `classement` ne compte que des matchs terminés.
+//
 // Module pur : il ne lit ni n'écrit aucun état de carrière, ne change aucune règle de classement et n'ajoute aucun
 // champ de sauvegarde. L'appelant lui donne le classement (clubId, points), les matchs restants (homeId, awayId) et
 // les zones à surveiller ; l'affichage n'est pas branché (maquettes : docs/maquettes/classement-certitudes/).
@@ -39,9 +43,13 @@ function baremeDe(C, competitionId) {
 // Zones par défaut des championnats du mode Monde (docs/rugby-rules-reference.md, « Classement, phases finales,
 // accession et relégation — saison 2026/27 »). `entree` : rang le plus bas qui garantit la zone ; `sortie` : dernier
 // rang qui la permet encore. Les deux diffèrent quand une règle extérieure au classement peut déplacer la limite :
-//  - Europe (8 places par championnat) : un tenant d'un titre européen classé hors du top 8 prend une place du quota
-//    (world-competitions.qualifyEurope), au plus deux tenants (Champions et Challenge) : acquis seulement au 6e rang,
-//    perdu seulement au-delà du 8e ;
+//  - Europe (8 places par championnat) : la zone dépend de règles extérieures au classement que ce module ne connaît
+//    pas (les tenants de la Champions Cup et du Challenge, et au URC le champion, passent en priorité, même classés hors
+//    du top 8 : world-competitions.qualifyEurope). Prouvé par énumération de tous les choix de tenants avec la vraie
+//    fonction : sont toujours qualifiés les rangs 1 à 6 au Top 14 et à la PREM, 1 à 5 à l'URC (jusqu'à trois
+//    prioritaires hors du top 8 : champion URC 7e/8e, tenants Champions et Challenge) ; en revanche un club peut se
+//    qualifier à n'importe quel rang (jusqu'au 14e au Top 14, 10e à la PREM, 16e à l'URC) s'il tient un titre européen.
+//    Donc : « acquis » seulement aux rangs sûrs, JAMAIS « perdu » (sortie = dernier rang du championnat) ;
 //  - Top 14 / Pro D2 : le 13e / le 15e jouent un barrage (ni maintenus ni relégués d'office) : maintenu jusqu'au 12e /
 //    14e rang, relégué d'office seulement 14e / 16e.
 // Ordre de la liste = priorité d'affichage (la meilleure zone d'abord). Ce tableau est une donnée, pas une règle de
@@ -49,10 +57,10 @@ function baremeDe(C, competitionId) {
 function zonesDe(competitionId) {
   const Z = (id, nature, entree, sortie = entree, principale = false) => ({ id, nature, entree, sortie, principale });
   switch (competitionId) {
-    case 'elite': return [Z('demi-directe', 'qualification', 2), Z('phase-finale', 'qualification', 6, 6, true), Z('europe', 'qualification', 6, 8), Z('maintien', 'maintien', 12, 13)];
+    case 'elite': return [Z('demi-directe', 'qualification', 2), Z('phase-finale', 'qualification', 6, 6, true), Z('europe', 'qualification', 6, 14), Z('maintien', 'maintien', 12, 13)];
     case 'accession': return [Z('demi-directe', 'qualification', 2), Z('phase-finale', 'qualification', 6, 6, true), Z('maintien', 'maintien', 14, 15)];
-    case 'prem': return [Z('demi-directe', 'qualification', 2), Z('phase-finale', 'qualification', 4, 4, true), Z('europe', 'qualification', 6, 8)];
-    case 'urc': return [Z('phase-finale', 'qualification', 8, 8, true), Z('europe', 'qualification', 6, 8)];
+    case 'prem': return [Z('demi-directe', 'qualification', 2), Z('phase-finale', 'qualification', 4, 4, true), Z('europe', 'qualification', 6, 10)];
+    case 'urc': return [Z('phase-finale', 'qualification', 8, 8, true), Z('europe', 'qualification', 5, 16)];
     default: throw new Error('zones inconnues pour ' + competitionId);
   }
 }

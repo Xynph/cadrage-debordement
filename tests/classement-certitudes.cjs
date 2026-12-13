@@ -80,16 +80,62 @@ test('la marge de 5 points par match restant : 6 points d\'avance avec un match,
   assert.equal(b[1].zones.haut, 'ouvert', 'à égalité possible (15 contre 15) : jamais de certitude');
 });
 
-test('Europe : acquis seulement au 6e rang (quota pris par les tenants), perdu seulement au-delà du 8e', () => {
-  const z = K.zonesDe('elite').find(x => x.id === 'europe');
-  assert.deepEqual([z.entree, z.sortie], [6, 8]);
+test('Europe : acquis seulement aux rangs sûrs, jamais « perdu » (les tenants d\'un titre européen peuvent entrer de loin)', () => {
+  assert.deepEqual(K.zonesDe('elite').find(x => x.id === 'europe'), { id: 'europe', nature: 'qualification', entree: 6, sortie: 14, principale: false });
+  assert.deepEqual(K.zonesDe('prem').find(x => x.id === 'europe'), { id: 'europe', nature: 'qualification', entree: 6, sortie: 10, principale: false });
+  assert.deepEqual(K.zonesDe('urc').find(x => x.id === 'europe'), { id: 'europe', nature: 'qualification', entree: 5, sortie: 16, principale: false });
   const pts = [50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 3, 2, 1, 0];
   const r = par(K.evaluer({ classement: lignes(pts), restants: [], bareme: bareme('elite'), zones: K.zonesDe('elite') }));
-  assert.equal(r[6].zones.europe, 'acquis'); assert.equal(r[7].zones.europe, 'ouvert'); assert.equal(r[8].zones.europe, 'ouvert');
-  assert.equal(r[9].zones.europe, 'perdu');
+  assert.equal(r[6].zones.europe, 'acquis'); assert.equal(r[7].zones.europe, 'ouvert'); assert.equal(r[9].zones.europe, 'ouvert');
+  assert.equal(r[14].zones.europe, 'ouvert', 'même dernier : un tenant européen peut être qualifié');
   assert.equal(r[14].statut, 'relegue', 'dernier : maintien perdu (au-delà du 13e rang, barrage)');
   assert.equal(r[13].zones.maintien, 'ouvert', 'le 13e joue le barrage : ni maintenu ni relégué d\'office');
-  assert.equal(r[12].zones.maintien, 'acquis'); assert.equal(r[12].statut, 'plus-de-course', 'tout est joué pour lui');
+  assert.equal(r[12].zones.maintien, 'acquis'); assert.equal(r[12].statut, 'maintenu');
+});
+
+// Contrôle par énumération avec la VRAIE fonction qualifyEurope : tous les choix de tenants (Champions, Challenge,
+// champion URC, champion et finaliste PREM) ; ce qui est annoncé acquis doit être qualifié dans tous, et un rang
+// jamais annoncé « perdu » ; les rangs sûrs sont exactement ceux du module.
+test('Europe : zonesDe contre qualifyEurope sur tous les choix de tenants', () => {
+  const L = { elite: 14, prem: 10, urc: 16, accession: 16 }, clubs = [], tab = {};
+  let id = 1;
+  for (const l of Object.keys(L)) { tab[l] = []; for (let i = 0; i < L[l]; i++) { clubs.push({ id, leagueId: l }); tab[l].push(id++); } }
+  clubs.push({ id: 900, leagueId: 'guest' }, { id: 901, leagueId: 'guest' });
+  const cand = [undefined, ...tab.elite, ...tab.prem, ...tab.urc];
+  const sures = { elite: new Set(tab.elite.map((_, i) => i + 1)), prem: new Set(tab.prem.map((_, i) => i + 1)), urc: new Set(tab.urc.map((_, i) => i + 1)) };
+  const vues = { elite: new Set(), prem: new Set(), urc: new Set() };
+  let configs = 0;
+  for (const ch of cand) for (const cc of cand) for (const uc of [undefined, ...tab.urc.slice(0, 8)]) for (const pf of [undefined, ...tab.prem.slice(0, 4)]) {
+    const titles = {};
+    if (ch) titles.champions = ch; if (cc) titles.challenge = cc; if (uc) titles.urc = uc; if (pf) titles.prem = pf;
+    let r; try { r = C.qualifyEurope({ tables: tab, clubs, season: 2027, titles, invitations: [900, 901] }); } catch (e) { continue; }
+    configs++;
+    for (const l of ['elite', 'prem', 'urc']) {
+      const sel = new Set(r.byLeague[l]);
+      tab[l].forEach((c, i) => { if (!sel.has(c)) sures[l].delete(i + 1); else vues[l].add(i + 1); });
+    }
+  }
+  assert.ok(configs > 1000);
+  for (const l of ['elite', 'prem', 'urc']) {
+    const z = K.zonesDe(l).find(x => x.id === 'europe'), n = L[l];
+    // « acquis » (rang ≤ entree) : qualifié dans tous les choix de tenants.
+    for (let rang = 1; rang <= z.entree; rang++) assert.ok(sures[l].has(rang), `${l} : le rang ${rang} annoncé acquis peut être éliminé`);
+    // « perdu » (rang > sortie) : jamais possible si un tenant peut s'y qualifier.
+    for (let rang = z.sortie + 1; rang <= n; rang++) assert.ok(!vues[l].has(rang), `${l} : le rang ${rang} annoncé perdu peut se qualifier`);
+    // Et les bornes sont serrées (aucune certitude réelle de plus ni de moins qu'annoncé).
+    assert.equal(Math.max(...sures[l]), z.entree, l + ' : dernier rang toujours qualifié');
+    assert.equal(Math.max(...vues[l]), z.sortie, l + ' : dernier rang pouvant se qualifier');
+  }
+});
+
+test('Europe : le 9e du Top 14, de la PREM (10 clubs) et de l\'URC n\'est jamais « perdu » ; le 6e de l\'URC jamais « acquis »', () => {
+  for (const [id, n] of [['elite', 14], ['prem', 10], ['urc', 16]]) {
+    const pts = Array.from({ length: n }, (_, i) => 100 - 5 * i);
+    const r = par(K.evaluer({ classement: lignes(pts), restants: [], bareme: bareme(id), zones: K.zonesDe(id) }));
+    for (let rang = 1; rang <= n; rang++) assert.notEqual(r[rang].zones.europe, 'perdu', `${id} : rang ${rang} annoncé perdu`);
+    if (n >= 9) assert.equal(r[9].zones.europe, 'ouvert');
+    if (id === 'urc') { assert.equal(r[6].zones.europe, 'ouvert'); assert.equal(r[5].zones.europe, 'acquis'); }
+  }
 });
 
 test('entrées invalides refusées', () => {
