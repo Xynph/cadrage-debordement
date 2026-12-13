@@ -20,8 +20,8 @@ const TABLE := [
 	["Ctrl F", "Rechercher", "Cherche un joueur, un club ou un écran (Ctrl K aussi).", true],
 	["F1", "Aide", "Les conseils de Gabi pour l'écran en cours.", true],
 	["Ctrl S", "Sauvegarder", "Enregistre la carrière.", false],
-	["Alt ← / →", "Historique", "Revient à l'écran précédent ou suivant (boutons latéraux de la souris aussi).", false],
-	["Ctrl Tab", "Onglets", "Passe à l'onglet suivant (Ctrl Maj Tab : le précédent).", false],
+	["Alt ← / →", "Historique", "Revient à l'écran précédent ou suivant.", false],
+	["Ctrl Tab", "Onglets", "Onglet suivant ou précédent.", false],
 ]
 var app: Control
 # Vrai après Tab ou une flèche : Espace appartient alors au bouton ciblé, pas à « Continuer ».
@@ -77,8 +77,9 @@ func _input(event: InputEvent) -> void:
 	# Ctrl+Tab / Ctrl+Maj+Tab (Ctrl+PgDn / PgUp aussi) : onglet voisin, avant le focus du moteur.
 	if touche.ctrl_pressed and not touche.alt_pressed and not touche.meta_pressed and touche.keycode in [KEY_TAB, KEY_BACKTAB, KEY_PAGEUP, KEY_PAGEDOWN]:
 		var vers_avant: bool = touche.keycode == KEY_PAGEDOWN or (touche.keycode == KEY_TAB and not touche.shift_pressed)
-		if _onglet_voisin(vers_avant): get_viewport().set_input_as_handled()
-		return
+		if _onglet_voisin(vers_avant):
+			get_viewport().set_input_as_handled()
+			return
 	if touche.keycode in [KEY_TAB, KEY_BACKTAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]: _focus_clavier = true
 	# Petite fenêtre, bulle de Gabi ou panneau de conversation ouvert : Espace n'active pas le bouton resté ciblé derrière
 	# (« Continuer » après un clic) ; un bouton de la fenêtre elle-même le garde, un champ de saisie aussi (il l'écrit).

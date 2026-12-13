@@ -136,6 +136,28 @@ func run() -> void:
 	rangee.queue_free()
 	await settle()
 
+	# Écrans réels qui gèrent déjà Ctrl+Tab (Effectif, Finances) : un seul onglet par frappe, pas de double saut.
+	app._navigate("Effectif")
+	await settle()
+	var lecture: Dictionary = app.management_ui.roster
+	var avant := int(lecture.get("immersive_tab", 0))
+	await key(KEY_TAB, true)
+	var apres := int(app.management_ui.roster.get("immersive_tab", 0))
+	var pas := posmod(apres - avant, 5)
+	check(pas == 1, "Effectif : Ctrl+Tab saute un seul onglet (%d → %d)" % [avant, apres])
+	app._navigate("Finances")
+	await settle()
+	var cles := ["summary", "cash", "wages", "transfers", "budget", "clubs"]
+	var f0 := cles.find(str(app.management_ui.get("immersive08_finance_tab", "summary")))
+	await key(KEY_TAB, true)
+	await settle(3)
+	var f1 := cles.find(str(app.management_ui.get("immersive08_finance_tab", "summary")))
+	check(f1 == posmod(f0 + 1, cles.size()) or (f0 + 1 < cles.size() and f1 == f0 + 1), "Finances : Ctrl+Tab saute un seul onglet (%d → %d)" % [f0, f1])
+	await key(KEY_TAB, true, true)
+	await settle(3)
+	var f2 := cles.find(str(app.management_ui.get("immersive08_finance_tab", "summary")))
+	check(f2 == f0, "Finances : Ctrl+Maj+Tab revient d'un onglet (%d → %d)" % [f1, f2])
+
 	# Boutons latéraux : historique Alt+←/→.
 	app._navigate("Bureau")
 	await settle()
