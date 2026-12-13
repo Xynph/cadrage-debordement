@@ -831,5 +831,14 @@ func run() -> void:
 		var taille := label.get_theme_font_size("font_size") * label.get_global_transform_with_canvas().get_scale().y
 		if taille < 11.4: petits.append("%s (%.1f px)" % [label.text.left(20), taille])
 	check(petits.is_empty(), "1280 × 720 : aucun texte sous 12 px : " + ", ".join(petits.slice(0, 6)))
+	var codes := 0
+	var codes_petits: Array[String] = []
+	for node in app.root_content.find_children("Code", "Label", true, false):
+		var code := node as Label
+		if not code.is_visible_in_tree() or not code.get_parent().has_meta("etat"): continue
+		codes += 1
+		var rendu := code.get_theme_font_size("font_size") * code.get_global_transform_with_canvas().get_scale().y
+		if rendu < 11.9: codes_petits.append("%s %.1f px" % [code.text, rendu])
+	check(codes_petits.is_empty(), "1280 × 720 : codes santé de 12 px RENDUS au moins : " + ", ".join(codes_petits.slice(0, 4)))
 	await capture("composition-1280")
 	finish()
