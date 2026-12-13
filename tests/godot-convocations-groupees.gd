@@ -83,7 +83,8 @@ func fixture() -> Dictionary:
 	var saison: Array = []
 	for w: Array in [["world-rugby-nations-cup", "World Rugby Nations Cup 2026", "2026-07-04", "2026-07-19"], ["tests-juillet", "Tests de juillet 2026", "2026-07-04", "2026-07-19"],
 			["pacific", "Pacific Nations Cup 2026", "2026-07-10", "2026-07-26"], ["europe", "Rugby Europe Championship 2027", "2027-02-05", "2027-03-15"],
-			["six-nations-2027", "Tournoi des Six Nations 2027", "2027-02-05", "2027-03-20"]]:
+			["six-nations-2027", "Tournoi des Six Nations 2027", "2027-02-05", "2027-03-20"],
+			["nations-europeennes", "Championnat des Nations européennes 2027", "2026-07-03", "2026-07-20"]]:
 		saison.append({"competitionId": w[0], "competitionName": w[1], "from": w[2], "through": w[3], "status": "a_venir", "nations": [{"id": A, "name": A}]})
 	intl.availability = {"date": DATE, "clubManaged": true, "absentCount": ABSENTS, "nextReturn": "2026-07-19", "horizonDate": "2026-10-13",
 		"clubCallupCounts": {A: 3, B: 3}, "positions": [], "players": lignes, "returned": [], "windows": [], "seasonWindows": saison}
@@ -259,6 +260,8 @@ func verifier_frise_libelles() -> void:
 		var taille_police := c.get_theme_font_size("font_size")
 		var largeur := police.get_string_size(str(c.text), HORIZONTAL_ALIGNMENT_LEFT, -1, taille_police).x
 		var place := r.size.x
+		# Marges internes du bouton (boîte de style) : le texte ne dispose que de ce qui reste.
+		if c is Button: place -= (c.get_theme_stylebox("normal").get_content_margin(SIDE_LEFT) + c.get_theme_stylebox("normal").get_content_margin(SIDE_RIGHT))
 		if c is Button and (c as Button).icon != null: place -= float((c as Button).get_theme_constant("icon_max_width")) + float((c as Button).get_theme_constant("h_separation"))
 		check(largeur <= place + 1.0, "Frise 1280 · « %s » entier (%.0f px pour %.0f)" % [c.text, largeur, place])
 	for i in lib.size():
