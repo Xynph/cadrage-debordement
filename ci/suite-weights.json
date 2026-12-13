@@ -931,6 +931,7 @@
       "tests/godot-ecrans-chargement.cjs": 72,
       "tests/godot-effectif-da.cjs": 28,
       "tests/godot-effectif-tri-niveau.cjs": 40,
+      "tests/godot-effectif-retour-fiche.cjs": 70,
       "tests/godot-equilibre-postes.cjs": 30,
       "tests/godot-engine.cjs": 443,
       "tests/godot-equipe-type.cjs": 278,
