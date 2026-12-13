@@ -94,8 +94,10 @@ function empreinte(jeu) {
   // exceptée, doivent rester identiques au parent.
   // Mémoire consultable : interclubWorld et memoireJoueurs (passés au club ; accord du directeur, 08/12/2026). Seule
   // différence avec main : la section S.memoireJoueurs ajoutée, tout le reste identique au bit près.
+  // « Même chose que la semaine dernière » (#1820, 12/12/2026) : S.memeSemaine (feuille et entraînement de la semaine
+  // passée, posée à chaque clôture de semaine) est la seule clé ajoutée ; exclue de l'empreinte, contrôlée plus bas.
   return hash(jeu.bridge.vm.run(`JSON.stringify(S, (key, value) =>
-    key === 'interclubWorld' || key === 'memoireJoueurs' ? undefined : value)`));
+    key === 'interclubWorld' || key === 'memoireJoueurs' || key === 'memeSemaine' ? undefined : value)`));
 }
 
 // Deux carrières de départ : créée comme avant les noms par nationalité (CD_NOMS_NATIONALITE=0, sans repère), puis
@@ -125,6 +127,7 @@ function rejouer(sansRepere) {
       assert.equal(reprise.bridge.vm.run('S.nomsNationaliteVersion'), sansRepere ? undefined : 1, 'repère des noms par nationalité');
       // Exclue de l'empreinte, donc contrôlée ici : la mémoire des joueurs est bien remplie.
       assert.ok(reprise.bridge.vm.run('S.memoireJoueurs?.courant?.club === S.club && S.memoireJoueurs.courant.joueurs.length >= 23'), 'mémoire des joueurs remplie');
+      assert.equal(reprise.bridge.vm.run('S.memeSemaine?.v'), 1, 'historique de la semaine posé');
       return empreinte(reprise);
     } finally { reprise.fermer(); }
   } finally {
