@@ -820,7 +820,7 @@ func _show_calendar() -> void:
 
 func _compter() -> void:
 	# Le courrier qui a arrêté l'avance compte, même absent du modèle rendu, sauf s'il a déjà été montré.
-	var arret_hors_fil := 1 if not _mail_arret.is_empty() and not _courriers.has(_mail_arret) and not _deja_montres.has(_mail_arret) else 0
+	var arret_hors_fil := 1 if not _seul() and not _mail_arret.is_empty() and not _courriers.has(_mail_arret) and not _deja_montres.has(_mail_arret) else 0
 	var valeurs := [_seances_faites().size(), _blesses(), _courriers.size() + arret_hors_fil]
 	for i in _comptes.size():
 		var c: Array = _comptes[i]

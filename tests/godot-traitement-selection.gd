@@ -59,6 +59,12 @@ func run() -> void:
 	check(Continue.service(c) == "sel" and str(c.get("heure", "")) == "09:00", "Service Sélections, heure de la Réception (%s)" % str(c.get("heure", "")))
 	# Sélectionneur seul (chasse du 11/12, A2-2) : rien du club qu'il n'a plus (courrier, séances, blessés).
 	check(panneau._seances_faites().is_empty() and panneau._blesses() == 0, "Sélectionneur seul : ni séance ni blessé du club (%d, %d)" % [panneau._seances_faites().size(), panneau._blesses()])
+	# Courrier du club qui a arrêté l avance : masqué pour le sélectionneur seul, donc pas compté non plus.
+	panneau.begin({"date": "2026-07-13", "model": depart}, false)
+	panneau.finish({"to": "2026-07-18", "stop": {"type": "courrier", "mail": "club-medecin", "label": "Courrier", "detail": ""}}, modele())
+	await settle(6)
+	var compte := (panneau._comptes[2][0] as Label).text
+	check(compte == str(titres(panneau).size()), "Sélectionneur seul : compteur de courrier égal aux lignes du fil (%s pour %s)" % [compte, str(titres(panneau))])
 	# Double poste : comme avant, le courrier, les séances et les blessés du club (fil du club inchangé).
 	var club := modele("dual")
 	club.meta.calendarToday = "2026-07-13"
