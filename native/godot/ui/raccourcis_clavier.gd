@@ -21,7 +21,7 @@ const TABLE := [
 	["F1", "Aide", "Les conseils de Gabi pour l'écran en cours.", true],
 	["Ctrl S", "Sauvegarder", "Enregistre la carrière.", false],
 	["Alt ← / →", "Historique", "Revient à l'écran précédent ou suivant.", false],
-	["Ctrl Tab", "Onglets", "Onglet suivant ou précédent.", false],
+	["Ctrl Tab", "Onglets", "Onglet voisin", false],
 ]
 var app: Control
 # Vrai après Tab ou une flèche : Espace appartient alors au bouton ciblé, pas à « Continuer ».
