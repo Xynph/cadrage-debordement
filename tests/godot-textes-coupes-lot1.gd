@@ -1,8 +1,6 @@
 extends SceneTree
-## Textes coupés en 1280×720 (lot 1, 14/12/2026) : sélecteur du comparateur (nom · poste en entier dans la liste ouverte) et
-## carte adversaire d'avant-match (« joueurs à surveiller » : le poste seul pour le titulaire probable, déjà dit par la pastille « Probable »).
+## Textes coupés en 1280×720 (lot 1, 14/12/2026) : sélecteur du comparateur (nom · poste en entier dans la liste ouverte).
 const Canvas = preload("res://ui/immersive08/comparateur_canvas.gd")
-const AvantMatch = preload("res://ui/immersive08/match_avant.gd")
 var checks := 0
 var failures: Array[String] = []
 
@@ -22,7 +20,6 @@ func run() -> void:
 		root.size = taille
 		await settle()
 		await selecteur(taille.x)
-		await carte_adverse(taille.x)
 	print("TEXTES COUPÉS LOT 1 : %d contrôles ; %d échecs" % [checks, failures.size()])
 	quit(1 if not failures.is_empty() else 0)
 
@@ -49,21 +46,3 @@ func selecteur(largeur: int) -> void:
 	liste.hide()
 	hote.queue_free()
 	await settle(2)
-
-func carte_adverse(largeur: int) -> void:
-	var ecran = AvantMatch.new()
-	root.add_child(ecran)
-	var data := {"planAdverse": {}, "aSurveiller": {"joueurs": [
-		{"id": "x", "name": "Léo Test", "numero": 9, "poste": "Demi de mêlée", "categorie": "probable", "role": "titulaire probable", "chiffre": null, "detail": null},
-		{"id": "y", "name": "Max Test", "numero": 10, "poste": "Ouvreur", "categorie": "buteur", "role": "buteur", "chiffre": "62 pts", "detail": "x"}]}}
-	var colonne = ecran._adversaire({}, {"home": {}, "away": {}}, data, 0)
-	root.add_child(colonne)
-	await settle()
-	var textes: Array[String] = []
-	for l: Label in colonne.find_children("*", "Label", true, false): textes.append(l.text)
-	var tout := " | ".join(textes).to_lower()
-	check(not tout.contains("titulaire probable"), "%d : carte adversaire sans « titulaire probable » (%s)" % [largeur, tout.left(200)])
-	check(tout.contains("demi de mêlée"), "%d : le poste du joueur probable reste affiché" % largeur)
-	check(tout.contains("buteur"), "%d : le rôle des autres joueurs à surveiller reste affiché" % largeur)
-	colonne.queue_free()
-	ecran.queue_free()

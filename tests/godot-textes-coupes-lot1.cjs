@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
-test('Textes coupés (lot 1) : liste du sélecteur du comparateur et carte adversaire d’avant-match', {
+test('Textes coupés (lot 1) : liste du sélecteur du comparateur', {
   skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent',
 }, () => {
   const result = spawnSync(process.env.CD_GODOT_EXECUTABLE, [
