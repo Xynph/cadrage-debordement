@@ -152,6 +152,9 @@ try {
   // Consignes, matchs confiés et autres tâches : le choix est gardé.
   for (const tache of ['officiels', 'consignes', 'individuel', 'seances', 'charges', 'briefing']) r = choisir(tache, dernier(tache));
   const officiel = r.qui.officiels;
+  // Consignes en direct : l'avis du staff est relu toutes les 5 minutes et « peut ne rien voir » selon sa compétence : on prend ici le meilleur
+  // candidat (le moins bon, choisi ci-dessus, peut laisser passer tout un match).
+  r = choisir('consignes', r.candidats.consignes[0]);
 
   // Consignes en direct : pendant un match que le manager dirige, le staff les ajuste.
   confier('consignes');
@@ -166,6 +169,9 @@ try {
   for (let i = 0; i < 80 && m.live && !m.live.finished; i++) {
     if (scene()) m = jeu.call('match_talk_continue', { key: scene().key, phase: scene().phase, skip: true });
     else if (m.live.paused) m = jeu.call('pause', { paused: false });
+    // Le staff corrige la discipline après deux pénalités concédées en 5 minutes : on les concède à chaque pas pour que le test ne dépende pas
+    // de l'allure du match (elle change avec la carrière jouée avant, ex. la reprise conseillée) ; seul le tirage « il voit ou non » reste.
+    jeu.bridge.vm.run('(()=>{const l=S.live;if(l&&!l.finished){const s=l.stats[l.userSide];s.penalties=(s.penalties||0)+2}})()');
     m = jeu.call('tick', { steps: 120 });
     if (jeu.bridge.vm.run("!!S.live&&S.live.pilotage?.journal?.some(x=>x.auteur==='staff')")) break;
   }
