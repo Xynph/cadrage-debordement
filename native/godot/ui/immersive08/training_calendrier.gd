@@ -153,8 +153,8 @@ func _entete() -> void:
 		var b := _bouton(self, Rect2(1398, 4, 326, 68), _deux_lignes(nom) + "  ▾", "TrainingPriority", Charte.INTENSIF, false, "flag", func(): _priorites(collectif))
 		b.disabled = not collectif.get("available", false)
 		b.accessibility_name = "Priorité de la semaine : " + nom
-	_adjoint(Rect2(798, 12, 350, 60))
-	_recopier(Rect2(1158, 4, 230, 68))
+	_adjoint(Rect2(798, 12, 320, 60))
+	_recopier(Rect2(1128, 4, 260, 68))
 
 ## Libellé long coupé en deux lignes à l'espace le plus proche du milieu : jamais tronqué.
 static func _deux_lignes(texte: String) -> String:
@@ -210,9 +210,11 @@ func _adjoint(r: Rect2) -> void:
 ## Un clic : la semaine visée reprend les séances de la semaine d'avant (jours de match et jours passés inchangés).
 func _recopier(r: Rect2) -> void:
 	var semaine := _semaine_adjoint()
-	var b := _bouton(self, r, "Recopier la\nsemaine d’avant", "TrainingCopyWeek", Charte.IVOIRE_2, false, "", func():
+	var b := _bouton(self, r, "Recopier la semaine", "TrainingCopyWeek", Charte.IVOIRE_2, false, "", func():
 		var s := _semaine_adjoint()
 		if not s.is_empty(): app._command("calendar_week_copy", {"weekStart": s.weekStart}))
+	# Une seule ligne : « Recopier la semaine » à la taille des petits boutons tient dans la place et reste lisible (≥ 11 px).
+	b.add_theme_font_size_override("font_size", C.font_px(21))
 	b.disabled = verrou or not bool(semaine.get("recopiable", false))
 	b.accessibility_name = "Recopier la semaine d’avant"
 
