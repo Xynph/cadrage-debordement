@@ -15,6 +15,12 @@ const AUTOSAVE := ["jour","semaine","mois"]
 ## « Continuer » s'arrête aussi sur : nouveaux messages (importants, tous, aucun) et blessures (titulaires ou tout l'effectif).
 const CONTINUE_MESSAGES := ["importants","tous","aucun"]
 const CONTINUE_INJURIES := ["titulaires","effectif"]
+## Rythme d'avancée de « Continuer » : Express (obligatoire et courriers à réponse seulement), Équilibré (par défaut, comportement historique), Complet.
+const CONTINUE_RYTHMES := ["express","equilibre","complet"]
+## Clé facultative (comme les panneaux de l'Effectif) : écrite seulement quand le manager règle le rythme, pour que les profils
+## existants restent identiques et qu'un ancien jeu ne refuse pas le fichier. Absente = « equilibre ».
+const RYTHME_KEY := "continue_rythme"
+const RYTHME_DEFAUT := "equilibre"
 ## Ce que le match montre : des temps forts choisis (« dynamique » par défaut) au match complet.
 const MATCH_HIGHLIGHTS := ["aucun","resume","cles","etendus","dynamique","integral"]
 ## Anciennes clés ignorées à la lecture (jamais refusées, jamais réécrites) : l'introduction se joue toujours en entier.
@@ -39,7 +45,7 @@ func _validated(candidate: Variant) -> Dictionary:
 		return {}
 	for key in candidate:
 		if key in RETIRED_KEYS: continue
-		if not DEFAULTS.has(key) and key not in LEGACY_KEYS and key != PANNEAUX_KEY:
+		if not DEFAULTS.has(key) and key not in LEGACY_KEYS and key != PANNEAUX_KEY and key != RYTHME_KEY:
 			_fail("Préférences refusées : champ inconnu « %s ». Le fichier original est conservé." % key)
 			return {}
 	for key in DEFAULTS:
@@ -75,7 +81,8 @@ func _validated(candidate: Variant) -> Dictionary:
 		return {}
 	var continue_messages: Variant = candidate.get("continue_messages",DEFAULTS.continue_messages)
 	var continue_injuries: Variant = candidate.get("continue_injuries",DEFAULTS.continue_injuries)
-	if not continue_messages is String or continue_messages not in CONTINUE_MESSAGES or not continue_injuries is String or continue_injuries not in CONTINUE_INJURIES:
+	var continue_rythme: Variant = candidate.get(RYTHME_KEY,RYTHME_DEFAUT)
+	if not continue_messages is String or continue_messages not in CONTINUE_MESSAGES or not continue_injuries is String or continue_injuries not in CONTINUE_INJURIES or not continue_rythme is String or continue_rythme not in CONTINUE_RYTHMES:
 		_fail("Arrêts de « Continuer » refusés : choisis un réglage proposé.")
 		return {}
 	var autosave: Variant = candidate.get("autosave",DEFAULTS.autosave)
@@ -83,6 +90,7 @@ func _validated(candidate: Variant) -> Dictionary:
 		_fail("Fréquence de sauvegarde refusée : choisis chaque jour, chaque semaine ou chaque mois.")
 		return {}
 	var sortie := {"version":1,"volume":int(volume),"reduced_motion":candidate.reduced_motion,"quality":candidate.quality,"camera":candidate.camera,"display_screen":int(screen),"stadium":stadium,"salary_period":salary_period,"match_highlights":match_highlights,"continue_messages":continue_messages,"continue_injuries":continue_injuries,"autosave":autosave}
+	if candidate.has(RYTHME_KEY): sortie[RYTHME_KEY] = continue_rythme
 	if candidate.has(PANNEAUX_KEY):
 		var panneaux: Variant = candidate[PANNEAUX_KEY]
 		if not panneaux is Dictionary or panneaux.keys().any(func(k): return not PANNEAUX_DEFAULTS.has(k)) or panneaux.values().any(func(v): return not v is bool):
@@ -157,7 +165,7 @@ func _save(candidate: Dictionary) -> bool:
 func set_value(key: String, value: Variant) -> bool:
 	if not _available:
 		return _fail(last_error if not last_error.is_empty() else "Préférences non chargées : aucun dossier de repli ne sera utilisé.")
-	if key == "version" or (not DEFAULTS.has(key) and key != PANNEAUX_KEY): return _fail("Préférence inconnue : « %s »." % key)
+	if key == "version" or (not DEFAULTS.has(key) and key != PANNEAUX_KEY and key != RYTHME_KEY): return _fail("Préférence inconnue : « %s »." % key)
 	var candidate := data.duplicate(true)
 	candidate[key] = value
 	var normalized := _validated(candidate)

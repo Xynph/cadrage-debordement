@@ -228,6 +228,9 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var continue_row := G.h(12); display.add_child(continue_row)
 	var continue_label := G.label("Continuer s’arrête sur",14); G.fill(continue_label); continue_row.add_child(continue_label)
 	var continue_aide := "Les matchs, rendez-vous et décisions obligatoires arrêtent toujours « Continuer », comme les moments à savoir (veille et lendemain de match, rapport médical, fin de phase, mi-saison, marché, recruteur), parfois plusieurs fois le même jour."
+	# Rythme d'avancée : Express et Complet décident seuls des arrêts, « Blessures » ne reste qu'en Équilibré.
+	var continue_rythme := _option(continue_row,["Rythme : Express","Rythme : Équilibré","Rythme : Complet"],"PreferencesContinueRythme")
+	continue_rythme.custom_minimum_size.x = 170
 	var continue_injuries := _option(continue_row,["Blessures : titulaires","Blessures : tout l’effectif"],"PreferencesContinueInjuries")
 	continue_injuries.tooltip_text = continue_aide
 	stadium.tooltip_text = "Le réglage s’applique au stade 3D et est conservé pour les prochains matchs."
@@ -251,6 +254,8 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		salary_period.select(["weekly","monthly","annual"].find(profile.data.salary_period))
 		stadium.select(1 if profile.data.stadium == "evening" else 0)
 		continue_injuries.select(1 if profile.data.get("continue_injuries") == "effectif" else 0)
+		continue_rythme.select(maxi(0,["express","equilibre","complet"].find(str(profile.data.get("continue_rythme","equilibre")))))
+		continue_injuries.visible = str(profile.data.get("continue_rythme","equilibre")) == "equilibre"
 		autosave.select(maxi(0,profile.AUTOSAVE.find(str(profile.data.get("autosave","semaine")))))
 		if screen.item_count > screen_labels.size(): screen.remove_item(screen.item_count-1)
 		var saved_screen: int = profile.data.display_screen
@@ -284,6 +289,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	quality.item_selected.connect(func(index: int): profile.set_value("quality",["economy","balanced","detail"][index]); refresh.call())
 	screen.item_selected.connect(func(index: int): profile.set_value("display_screen",index-1); refresh.call())
 	stadium.item_selected.connect(func(index: int): profile.set_value("stadium",["day","evening"][index]); refresh.call())
+	continue_rythme.item_selected.connect(func(index: int): profile.set_value("continue_rythme",["express","equilibre","complet"][index]); refresh.call())
 	continue_injuries.item_selected.connect(func(index: int): profile.set_value("continue_injuries",["titulaires","effectif"][index]); refresh.call())
 	autosave.item_selected.connect(func(index: int): profile.set_value("autosave",profile.AUTOSAVE[index]); refresh.call())
 	interface_volume.value_changed.connect(func(value: float):

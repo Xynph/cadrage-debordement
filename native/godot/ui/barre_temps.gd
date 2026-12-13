@@ -91,6 +91,8 @@ static func _messages_recus(app: Control) -> int:
 ## Courriers non lus arrivés pendant la dernière avance de Continuer.
 static func non_lus_avance(app: Control) -> int:
 	if app.model.is_empty() or not app.has_method("_has_career") or not app._has_career(): return 0
+	# Express : les courriers de l'avance n'arrêtent pas (ceux qui exigent une décision passent par RegleCourrier.compte).
+	if RegleCourrier.rythme(app) == "express": return 0
 	return _messages_recus(app)
 
 ## Départ d'une avance de Continuer : mémorise les courriers déjà là (les nouveaux seront ceux qui s'y ajoutent).
