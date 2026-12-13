@@ -102,6 +102,8 @@ budget() {
     tests/selection-direct.cjs) echo 900s ;;
     # Infirmerie de la saison 2 (11/12/2026) : une saison Monde jouée par le moteur puis « Nouvelle saison » : 165 à 203 s en local sous charge.
     tests/infirmerie-saison-suivante.cjs) echo 900s ;;
+    # Reprise sans décision (12/12/2026) : une carrière Monde à la semaine, deux rejeux du journal : 107 s en local sous charge.
+    tests/infirmerie-reprise-sans-decision.cjs) echo 300s ;;
     # Archives détaillées (08/12/2026) : six fins de saison Monde (scores posés) et un journal court : 231 s en local.
     tests/archives.cjs) echo 900s ;;
     # Réputation du sélectionneur sans club (07/12/2026) : trois carrières jusqu'à début septembre, 170 s en local.
